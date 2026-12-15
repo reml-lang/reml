@@ -43,3 +43,7 @@ Linuxでは `UISURFACE_WAYLAND=ON` を指定します。`uisurface/wayland.h` �
 `uisurface_wayland_present` は保持済みのRGBA8を `wl_shm` のARGB8888へ変換し、`wl_surface.damage_buffer` に更新矩形を渡します。共有メモリーバッファは2枚で、コンポジターから `wl_buffer.release` が届いたものを再使用します。2枚とも使用中のときはイベントを配送してから再試行できます。まだ描画されていない世代は `UISURFACE_STALE` を返します。描画先を破棄する前に `uisurface_detach` を呼びます。
 
 `surface.wayland` は実際のWaylandクライアント・サーバー間で、1.25×の部分更新、解放待ちと再試行、周囲の画素保持、リサイズを照合します。試験のビルドには `wayland-server` も必要です。移設したパッケージの試験では `tests/consumer` に `-DUSE_WAYLAND=ON` を指定します。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

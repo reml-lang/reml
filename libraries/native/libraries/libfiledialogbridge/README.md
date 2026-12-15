@@ -4,7 +4,7 @@ macOS のビルドには `libcocoa::libcocoa` が必要です。単体で構成�
 
 既存の GUI ウィンドウを親として OS の「開く」「保存」ダイアログを表示し、選択結果を非同期で返す C ライブラリです。開く操作では単一・複数ファイルを選択できます。保存先選択では上書き確認を各プラットフォームのダイアログに任せ、確定したパスを 1 件返します。ファイルの読み書きや文書への取り込みはホストが担当します。
 
-リポジトリは [dolphilia/libfiledialogbridge](https://github.com/dolphilia/libfiledialogbridge) です。ビルドには CMake 3.21 以降と C17 に対応するコンパイラが必要です。共通ヘッダーは C99 と C++ から利用できます。
+ビルドには CMake 3.21 以降と C17 に対応するコンパイラが必要です。共通ヘッダーは C99 と C++ から利用できます。
 
 | プラットフォーム | 開始関数 | 追加要件 |
 | --- | --- | --- |
@@ -144,3 +144,7 @@ FILEDIALOGBRIDGE_SAMPLE_DIR="$fixtures" \
 | シート表示中に Window B の `Close Other Window` を押す | 親の閉鎖でシートが閉じ、取消しが返る。`Show Other Window` で親を再表示すると再び開始できる |
 
 macOS 15.8.3 以外の OS バージョンと Intel Mac での実行は未検証です。DirectMusic Producer への組み込みは別タスクです。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

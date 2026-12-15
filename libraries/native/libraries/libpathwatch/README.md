@@ -26,3 +26,7 @@ cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on
 ```
 
 利用側は `find_package(pathwatch CONFIG REQUIRED)` の後、`pathwatch::pathwatch` をリンクします。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

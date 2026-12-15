@@ -23,3 +23,7 @@ ctest --test-dir ../build-gpusurface --output-on-failure
 ```
 
 Unix 系向けの[ライフサイクル試験](tests/lifecycle.c)はテスト用 EGL を使うため GPU を必要としない。実窓への提示はホスト側で検証する。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

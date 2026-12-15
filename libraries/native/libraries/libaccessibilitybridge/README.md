@@ -83,3 +83,7 @@ Macアダプターは、フォーカス先を含む階層のメニュー開閉�
 `ab_linux_attach` で接続し、ホストのイベントループで `ab_linux_event_fd` の読み取り可能状態を監視して `ab_linux_dispatch` を所有スレッドから呼びます。AccessKitの別スレッドのコールバックへ初回のツリーを渡し、操作は所有スレッドへの配送後にIDと状態を再検証します。Waylandではウィンドウ内の論理座標を渡します。切断・破棄の前にイベントループから監視対象を外します。
 
 `ACCESSIBILITYBRIDGE_LINUX_EXTERNAL_TEST=ON` はlibatspiを使う別プロセスから、行の役割・矩形、無効項目、チェック変更、子メニューと終了後のフォーカスを取得します。試験にはlibatspiとGIOの開発ファイル、`dbus-run-session`、AT-SPIの利用者向けバスサービスが必要です。移設したパッケージの試験では `tests/consumer` に `-DUSE_LINUX=ON` を指定します。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

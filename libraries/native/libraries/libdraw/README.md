@@ -17,3 +17,7 @@ ctest --test-dir ../build-draw --output-on-failure
 ## 組み込み
 
 親で `textlayout` と `reskia` ターゲットを用意し、`add_subdirectory` で追加して `draw` にリンクする。`gpusurface::gpusurface` と `ANGLE_INCLUDE_DIR` も用意すると [Ganesh 接続](include/draw/ganesh.h) の `draw_ganesh` を構築できる。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

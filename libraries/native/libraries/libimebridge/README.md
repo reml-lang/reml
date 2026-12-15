@@ -81,7 +81,7 @@ target_link_libraries(my_app PRIVATE imebridge::imebridge)
 
 ネイティブイベントの接続方法はバックエンドごとに異なります。
 
-- **AppKit** は `<ime/ime_macos.h>` の `ime_macos_attach` と `ime_macos_bind` をメインスレッドで使います。ホストビューの `inputContext` からブリッジの `textInputContext` を返し、キーやマウスイベントを `handleEvent:` に渡します。パスワード入力には `NSSecureTextField` などの専用入力欄を使います。 [macOS サンプル](examples/macos/main.m)
+- **AppKit** は `<ime/ime_macos.h>` の `ime_macos_attach` と `ime_macos_bind` をメインスレッドで使います。ホストビューの `inputContext` からブリッジの `textInputContext` を返し、キーやマウスイベントを `handleEvent:` に渡します。パスワード入力には `NSSecureTextField` などの専用入力欄を使います。 [macOS サンプル](examples/macos/main.c)
 - **IMM32** は `<ime/ime_win32.h>` の `ime_win32_attach` を使います。Unicode ウィンドウのプロシージャの先頭で `ime_win32_handle_message` を呼び、消費された場合は受け取った `LRESULT` を返します。処理を続ける場合は更新された `lparam` を使います。 [Win32 サンプル](examples/win32/main.c)
 - **TSF** は `<ime/ime_win32_tsf.h>` で `IME_BACKEND_WIN32_TSF` を選択し、ウィンドウを所有する STA スレッドで `ime_win32_tsf_attach` を呼びます。メッセージループでは `TranslateMessage` の前に `ime_win32_tsf_handle_key` を呼びます。消費されなかったキーと `WM_CHAR` はホストが処理します。 [Win32 サンプル](examples/win32/main.c)
 - **Wayland** は `ime_wayland_attach` に、レジストリの `zwp_text_input_manager_v3` の名前とバージョン、既存の `wl_seat` と `wl_surface` を渡します。イベントのディスパッチはホストが行います。座席ごとに1つのランタイムを作り、複数の窓を同じランタイムに接続します。窓ごとに独立した入力欄を持ち、座席の入力接続と通し番号を共有します。同じ窓を重複して接続すると `IME_BUSY`、別の座席を同じランタイムに接続すると `IME_INVALID_ARGUMENT` を返します。最後の接続を破棄するまで座席を維持してください。 [Wayland ヘッダー](include/ime/ime_wayland.h)
@@ -97,4 +97,4 @@ target_link_libraries(my_app PRIVATE imebridge::imebridge)
 
 ## ライセンス
 
-libimebridge は BSD Zero Clause License（SPDX 識別子 `0BSD`）で提供します。 [ライセンス本文](LICENSE)
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

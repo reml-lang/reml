@@ -40,7 +40,7 @@ int pair(float output[640])
 
 ## 依存物と単独ビルド
 
-[外部依存の miniaudio 0.11.26](https://github.com/mackron/miniaudio/releases/tag/0.11.26) は MIT-0 を選択した。同じディレクトリに [ヘッダー](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/miniaudio.h) と [LICENSE](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/LICENSE) を置く。単独構成では CMake が両方の SHA-256 を検査する。自作部分の一般向けライセンスは未指定。
+[外部依存の miniaudio 0.11.26](https://github.com/mackron/miniaudio/releases/tag/0.11.26) は MIT-0 を選択した。同じディレクトリに [ヘッダー](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/miniaudio.h) と [LICENSE](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/LICENSE) を置く。単独構成では CMake が両方の SHA-256 を検査する。
 
 miniaudio 0.11.26 の `miniaudio.h` を `$sdk` に置き、外部の作業用ディレクトリを設定する。
 
@@ -51,3 +51,7 @@ ctest --test-dir "$out" --output-on-failure
 ```
 
 [WAV](tests/wave.c) と[発音管理](tests/mixer.c)は機器や GUI に依存しない。ほかの miniaudio 利用者と結合するときは、同じ設定の `audio_miniaudio` ターゲットを親で一度だけ定義する。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)
