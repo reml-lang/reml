@@ -10,6 +10,9 @@ use std::{
 };
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
+mod cache;
+#[cfg(unix)]
+mod expire;
 mod preview;
 mod retention;
 mod run;

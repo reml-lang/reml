@@ -13,7 +13,7 @@ use std::{
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
 pub(crate) const RUN_USAGE: &str =
-    "artifacts run --runs <dir> --input <file> [--require <relative-file>] [--keep] -- <program> [args...]";
+    "artifacts run --runs <dir> --input <file> [--require <relative-file>] [--keep] [--cache] -- <program> [args...]";
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -47,7 +47,7 @@ impl Output {
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Registration {
-    id: String,
+    pub id: String,
     started_at: String,
     checkout: PathBuf,
     revision: String,
@@ -55,20 +55,24 @@ pub(super) struct Registration {
     required: BTreeSet<PathBuf>,
     command: Vec<String>,
     output: Output,
-    purpose: String,
-    keep: bool,
+    pub purpose: String,
+    pub keep: bool,
+    #[serde(default)]
+    pub cache: Option<super::cache::Build>,
     transcript: PathBuf,
     result: PathBuf,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Completion {
+pub(super) struct Completion {
     ledger_sha256: String,
     transcript_sha256: String,
     results_sha256: BTreeMap<PathBuf, String>,
-    exit_code: Option<i32>,
-    ended_at: String,
+    pub exit_code: Option<i32>,
+    pub ended_at: String,
+    #[serde(default)]
+    pub tree: Option<String>,
 }
 
 fn validate_required(path: &Path) -> Result<()> {
@@ -89,7 +93,7 @@ fn validate_required(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn digest(path: &Path) -> Result<String> {
+pub(super) fn digest(path: &Path) -> Result<String> {
     if !path.symlink_metadata()?.is_file() {
         return Err("照合対象が通常ファイルではありません".into());
     }
@@ -110,6 +114,19 @@ fn save(dir: &Path, name: &str, data: &impl Serialize) -> Result<()> {
 }
 
 impl Registration {
+    #[cfg(unix)]
+    pub fn check_inputs(&self) -> Result<()> {
+        if self.inputs_sha256.is_empty() || !self.checkout.is_dir() {
+            return Err("missing_inputs".into());
+        }
+        for (path, expected) in &self.inputs_sha256 {
+            if digest(&self.checkout.join(path))? != *expected {
+                return Err("input_changed".into());
+            }
+        }
+        Ok(())
+    }
+
     fn results(&self, dir: &Path) -> Result<BTreeMap<PathBuf, String>> {
         let mut files = BTreeMap::new();
         for path in &self.required {
@@ -130,7 +147,12 @@ impl Registration {
     }
 
     fn check_location(&self, dir: &Path) -> Result<()> {
-        if self.purpose != "temporary"
+        if self.purpose
+            != if self.cache.is_some() {
+                "reusable"
+            } else {
+                "temporary"
+            }
             || dir.file_name().and_then(|s| s.to_str()) != Some(&self.id)
             || self.output != Output::inspect(dir)?
             || self.transcript != dir.join("transcript.log")
@@ -142,7 +164,7 @@ impl Registration {
     }
 
     // 台帳内の任意のパスは読まない。照合できない場合は期限を与えない。
-    fn completion(&self, ledger: &Path) -> Result<Option<Completion>> {
+    pub fn completion(&self, ledger: &Path) -> Result<Option<Completion>> {
         let dir = ledger.parent().ok_or("台帳の位置が不明です")?;
         self.check_location(dir)?;
         match self.result.symlink_metadata() {
@@ -182,6 +204,7 @@ pub(super) fn execute(repo: &Path, args: &[String]) -> Result<()> {
     let mut inputs = BTreeMap::new();
     let mut required = BTreeSet::new();
     let mut keep = false;
+    let mut cache = false;
     loop {
         match args.next().map(String::as_str) {
             Some("--runs") if runs.is_none() => {
@@ -197,6 +220,7 @@ pub(super) fn execute(repo: &Path, args: &[String]) -> Result<()> {
                 required.insert(path);
             }
             Some("--keep") if !keep => keep = true,
+            Some("--cache") if !cache => cache = true,
             Some("--") => break,
             _ => return Err(RUN_USAGE.into()),
         }
@@ -205,6 +229,12 @@ pub(super) fn execute(repo: &Path, args: &[String]) -> Result<()> {
     if inputs.is_empty() || command.first().is_none_or(String::is_empty) {
         return Err(RUN_USAGE.into());
     }
+    let build = if cache {
+        required.insert("cargo.jsonl".into());
+        Some(super::cache::Build::capture(repo, command)?)
+    } else {
+        None
+    };
     let rev = Command::new("git")
         .current_dir(repo)
         .args(["rev-parse", "--verify", "HEAD"])
@@ -233,7 +263,8 @@ pub(super) fn execute(repo: &Path, args: &[String]) -> Result<()> {
         required,
         command: command.to_vec(),
         output: Output::inspect(&dir)?,
-        purpose: "temporary".into(),
+        purpose: if cache { "reusable" } else { "temporary" }.into(),
+        cache: build,
         keep,
         transcript: dir.join("transcript.log"),
         result: dir.join("result.json"),
@@ -252,6 +283,11 @@ pub(super) fn execute(repo: &Path, args: &[String]) -> Result<()> {
         .open(&registration.transcript)?;
     eprintln!("検証記録: {}", dir.display());
     writeln!(log, "run {}", registration.id)?;
+    let stdout = if cache {
+        File::create_new(dir.join("cargo.jsonl"))?
+    } else {
+        log.try_clone()?
+    };
     let status = Command::new(&command[0])
         .args(&command[1..])
         .current_dir(repo)
@@ -260,11 +296,14 @@ pub(super) fn execute(repo: &Path, args: &[String]) -> Result<()> {
         .env("CARGO_BUILD_TARGET_DIR", &registration.output.path)
         .env("CARGO_BUILD_BUILD_DIR", &registration.output.path)
         .env("TMPDIR", dir.join("tmp"))
-        .stdout(log.try_clone()?)
+        .stdout(stdout)
         .stderr(log.try_clone()?)
         .status()?;
     writeln!(log, "\n{status}")?;
     log.sync_all()?;
+    if cache {
+        File::open(dir.join("cargo.jsonl"))?.sync_all()?;
+    }
     registration.check_location(&dir)?;
     let transcript_sha256 = digest(&registration.transcript)?;
     let mut written = Sha256::new();
@@ -277,6 +316,12 @@ pub(super) fn execute(repo: &Path, args: &[String]) -> Result<()> {
     let result = Completion {
         ledger_sha256,
         transcript_sha256,
+        #[cfg(unix)]
+        tree: super::expire::snapshot(&dir.join("target"))
+            .ok()
+            .map(|s| s.hash),
+        #[cfg(not(unix))]
+        tree: None,
         results_sha256: if status.success() {
             registration.results(&dir)?
         } else {

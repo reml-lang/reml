@@ -90,6 +90,24 @@ fn timestamp(value: Option<&str>) -> Option<OffsetDateTime> {
 }
 
 impl Entry {
+    pub fn cache(id: &str, path: PathBuf, rule: &str, since: &str, last: &str) -> Self {
+        let evidence = match rule {
+            "obsolete" => vec!["retired", "configuration_verified", "unreferenced"],
+            "incremental" => vec!["newer_session"],
+            _ => vec![],
+        };
+        Self {
+            id: id.into(),
+            path,
+            purpose: "reusable".into(),
+            keep: false,
+            state: Some("idle".into()),
+            last_used: Some(last.into()),
+            events: BTreeMap::from([(rule.into(), Some(since.into()))]),
+            evidence: evidence.into_iter().map(String::from).collect(),
+        }
+    }
+
     pub fn dedicated(id: String, state: &str, completed: Option<String>, keep: bool) -> Self {
         let mut entry = Self {
             id,

@@ -55,7 +55,9 @@ Run `cargo xtask artifacts run --runs <existing-dir> --input Cargo.lock -- <comm
 
 ## Preview retention decisions
 
-`cargo xtask clean-artifacts --expired --dry-run --ledger <file>` reports eligible outputs, retained items and reasons as JSON. Use `--as-of <RFC3339>` for a reproducible comparison. Without a ledger the list is empty. This mode requires `--dry-run` and never invokes the cleanup commands below. See the [ledger format and retention rules](../storage/README.md#retention-preview).
+`cargo xtask clean-artifacts --expired --dry-run --ledger <file>` reports eligible outputs, retained items and reasons as JSON. Use `--as-of <RFC3339>` for a reproducible comparison. Without a ledger the list is empty. Manual ledgers only support previews.
+
+Use `artifacts run --cache` to record a separate Cargo generation. Pass `--catalog <file>` to compare retired and active generations. Execution is for isolated tests only. It requires a registered run, an explicit parent and a verified device. It never invokes the bulk cleanup below. See the [retention rules](../storage/README.md#retention-preview) and [execution checks](../storage/README.md#expired-execution).
 
 ## Clean up build artifacts
 

@@ -55,7 +55,9 @@ Git の作業コピーで `cargo xtask artifacts run --runs <既存の親> --inp
 
 ## 保存期限による判定を試す
 
-`cargo xtask clean-artifacts --expired --dry-run --ledger <file>` は候補、保持する項目と判定理由を JSON で表示します。`--as-of <RFC3339>` で判定時刻を固定できます。台帳を省略すると対象は0件です。このモードは `--dry-run` が必須で、下記の整理処理を呼び出しません。[台帳の書式と保存規則](../storage/README.md#retention-preview)を参照してください。
+`cargo xtask clean-artifacts --expired --dry-run --ledger <file>` は候補、保持する項目と判定理由を JSON で表示します。`--as-of <RFC3339>` で判定時刻を固定できます。台帳を省略すると対象は0件です。手動台帳では試行だけが可能です。
+
+`artifacts run --cache` で Cargo 出力を世代ごとに登録し、`--catalog <file>` で廃止済みと現行の世代を照合します。実行は隔離試験用です。実行台帳、許可した親、照合済みのデバイス番号が必要です。下記の一括整理は呼び出しません。[保存規則](../storage/README.md#retention-preview)と[実行前の照合](../storage/README.md#expired-execution)を参照してください。
 
 ## ビルド成果物を整理する
 

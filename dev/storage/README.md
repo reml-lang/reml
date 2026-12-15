@@ -78,7 +78,7 @@ cargo xtask clean-artifacts --expired --dry-run --ledger "$work/ledger.json"
 
 ## 保存期限による判定を試す {#retention-preview}
 
-検証用ディレクトリに台帳を置き、登録した出力だけを読み取る。判定結果は標準出力に返す。`--expired` は `--dry-run` が必須で、一括整理や `cargo clean` を呼ばない。台帳を省略すると対象は0件になる。
+検証用ディレクトリに台帳を置き、登録した出力だけを読み取る。判定結果は標準出力に返す。`--expired` は一括整理や `cargo clean` を呼ばない。以下の手動台帳は試行専用。試行で台帳を省略すると対象は0件になる。
 
 ```sh
 trial=$(mktemp -d) || exit 1
@@ -130,6 +130,56 @@ cargo xtask clean-artifacts --expired --dry-run \
 重複・親子登録、リンク先、領域外と共有するハードリンク、特殊ファイル、証跡不足は回収対象にしない。保護先の実体を確認できない場合は他の候補も保留する。Unix 以外ではファイルの共有を判定できないため回収候補を出さない。
 
 `protected_bytes` は重複や共有のない計測可能な保護項目の論理サイズ。`estimated_reclaim_bytes` は回収候補のファイル割当量の合計で、共有ブロックなどにより実際の空きの増加量と異なる。試行結果を削除命令として使用しない。
+
+## Cargo の構成を世代ごとに比較する {#cache-generation}
+
+同じ親の下に、構成ごとに独立した出力を作る。既存の共有 `target/` を後から登録することはできない。以下は再生成できる試験クレートを使う例。実行ごとに新しい ID が発行される。
+
+```sh
+work=$(CARGO_INCREMENTAL=1 cargo xtask artifacts run --cache \
+  --runs "$runs" --input "$crate/Cargo.lock" --input "$crate/Cargo.toml" \
+  -- cargo build --locked --message-format=json --manifest-path "$crate/Cargo.toml") || exit 1
+cat "$work/cargo.jsonl"
+```
+
+`runs` は接続を確認した既存の親、`crate` はクレートのルート。増分ビルドは明示的に 0 または 1 に固定する。このモードでは Cargo の標準出力を `cargo.jsonl` に分け、終了時に照合する。対象指定は `--target`、機能は `--features` などの引数で渡す。コンパイラを環境変数で差し替える構成や未知の生成記録は扱わない。
+
+全現行構成と廃止判断を確認してから、出力の外に次の形式の JSON を用意する。日時は実際に廃止を確認した時刻を使う。
+
+```json
+{
+  "version": 1,
+  "complete": true,
+  "active": ["reml-check.CURRENT"],
+  "retired": {"reml-check.OLD": "2026-01-10T09:00:00Z"},
+  "protected": [],
+  "binaries": []
+}
+```
+
+- `active` は同じ親の下に登録した全現行世代の ID、`retired` は廃止確認済みの ID と時刻。全構成を把握できない場合は `complete` を `false` にする。
+- `protected` に保持する ID を列挙する。`binaries` に現行世代以外で保持する実行ファイルやデバッグ情報の実体の絶対パスを指定する。記録された現行生成物と指定ファイルから旧出力への絶対パスを検出した場合は保持する。相対参照や圧縮された情報までは検出できない。参照終了を確認できない世代は必ず保持する。
+- ツールの版、対象、プロファイル、機能と生成単位を照合する。異なる構成で廃止済みの世代は7日後から対象になる。同じ構成が現役の場合は、新しい世代の存在を確認できた場合だけ、旧世代の増分ディレクトリに3日の規則を適用する。どちらも廃止確認と終了時刻の遅い方から数える。再利用した出力は新たな実行として登録し直す。
+
+## 期限後の実行前照合と記録 {#expired-execution}
+
+現時点では隔離試験に限る。日常の出力には適用しない。まず対象の実行台帳と理由を確認する。通常の使い捨て実行では `--catalog` を省く。
+
+```sh
+cargo xtask clean-artifacts --expired --dry-run \
+  --ledger "$work/ledger.json" --catalog "$catalog"
+```
+
+実行には Unix、`lsof`、完了時の出力記録を持つ実行台帳が必要。外部ディスクは事前にマウント先と永続識別子を照合し、許可した親の実体の絶対パスを `runs`、確認したデバイス番号（`st_dev`）を `device` に設定する。番号だけでディスクを特定しない。実行で `--as-of` は指定できない。
+
+```sh
+cargo xtask clean-artifacts --expired --ledger "$work/ledger.json" \
+  --catalog "$catalog" --allow-root "$runs" --device "$device"
+```
+
+一度に直下の1実行を扱う。試行結果は入力にせず、保存規則、元の台帳、終了記録、入力、出力ツリーの識別情報と更新時刻を読み直す。親と Cargo の排他を確保し、使用中、状態取得失敗、リンク、別デバイス、記録の変更があれば見送る。確認後に同じ実行領域の `pending-*` へ移して再照合する。処理中は新たなビルドを開始しない。
+
+標準出力と実行領域の `cleanup-*.jsonl` に経過を記録する。入れ子の `report` は実行直前の試行。削除成功は `removed` だけで、見送りは `skipped`、処理停止は `stopped`。空きの差には並行処理も影響する。中断して退避先が残った場合は元の台帳、記録の `holding` と実体を照合し、必要なものを保全してから判断する。退避中の実行を自動で再開しない。
 
 ## 実行領域を保持する条件 {#run-retention}
 

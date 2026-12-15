@@ -1,4 +1,4 @@
-//! 台帳を入力に読み取り専用の試行を行う。実行機能は持たない。
+//! 台帳を毎回読み直して判定する。実行の直前にも同じ判定を使う。
 use super::{
     retention::{Decision, Entry, Outcome, Policy},
     target_usage, Result,
@@ -12,11 +12,11 @@ use std::{
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
 pub(crate) const PREVIEW_USAGE: &str =
-    "clean-artifacts --expired --dry-run [--ledger <json>] [--policy <toml>] [--as-of <RFC3339>]";
+    "clean-artifacts --expired (--dry-run | --allow-root <dir> --device <id>) [--ledger <json>] [--catalog <json>] [--policy <toml>] [--as-of <RFC3339>]";
 
 #[derive(Deserialize)]
 #[serde(tag = "schema", deny_unknown_fields)]
-enum Ledger {
+pub(super) enum Ledger {
     #[serde(rename = "reml.artifacts.ledger/1")]
     Manual { entries: Vec<Entry> },
     #[serde(rename = "reml.artifacts.run/1")]
@@ -86,30 +86,35 @@ fn measure(base: &Path, relative: &Path) -> Result<Measurement> {
 }
 
 #[derive(Serialize)]
-struct Item {
+pub(super) struct Item {
     id: String,
-    path: PathBuf,
+    pub path: PathBuf,
     purpose: String,
     rules: Vec<String>,
     #[serde(flatten)]
-    decision: Decision,
+    pub decision: Decision,
     measurement: Option<Measurement>,
 }
 
 #[derive(Serialize)]
-struct Report {
+pub(super) struct Report {
     schema: &'static str,
     dry_run: bool,
     as_of: String,
     policy: Policy,
     ledger_supplied: bool,
-    candidates: usize,
+    pub candidates: usize,
     estimated_reclaim_bytes: u64,
     protected_bytes: u64,
-    items: Vec<Item>,
+    pub items: Vec<Item>,
 }
 
-fn evaluate(ledger: Option<&Path>, policy: Policy, now: OffsetDateTime) -> Result<Report> {
+pub(super) fn evaluate(
+    ledger: Option<&Path>,
+    policy: Policy,
+    now: OffsetDateTime,
+    catalog: Option<&Path>,
+) -> Result<Report> {
     let mut report = Report {
         schema: "reml.artifacts.preview/1",
         dry_run: true,
@@ -126,9 +131,38 @@ fn evaluate(ledger: Option<&Path>, policy: Policy, now: OffsetDateTime) -> Resul
     };
     let file = file.canonicalize()?;
     let base = file.parent().ok_or("台帳の位置を確認してください")?;
+    let mut hold = None;
     let mut entries = match serde_json::from_reader(fs::File::open(&file)?)? {
         Ledger::Manual { entries } => entries,
-        Ledger::Run { run } => vec![run.entry(&file)],
+        Ledger::Run { run } => {
+            let entry = if run.cache.is_some() {
+                match super::cache::classify(&file, &run, catalog) {
+                    Ok(entry) => entry,
+                    Err(err) => {
+                        let mut entry = run.entry(&file);
+                        entry.purpose = "reusable".into();
+                        entry.events.clear();
+                        hold = Some(err.to_string());
+                        entry
+                    }
+                }
+            } else {
+                run.entry(&file)
+            };
+            #[cfg(unix)]
+            if hold.is_none() && !run.keep {
+                if let Ok(Some(result)) = run.completion(&file) {
+                    if let Some(expected) = result.tree {
+                        if !super::expire::snapshot(&base.join("target"))
+                            .is_ok_and(|s| s.hash == expected)
+                        {
+                            hold = Some("output_changed".to_string());
+                        }
+                    }
+                }
+            }
+            vec![entry]
+        }
     };
     // 不正な登録を黙って捨てると、同じ場所の保護指定を失う恐れがある。
     for e in &entries {
@@ -160,6 +194,19 @@ fn evaluate(ledger: Option<&Path>, policy: Policy, now: OffsetDateTime) -> Resul
     let mut unresolved_protection = false;
     for (e, conflict) in entries.into_iter().zip(overlap) {
         let mut decision = e.decide(&report.policy, now);
+        if let Some(reason) = &hold {
+            decision = if matches!(
+                reason.as_str(),
+                "current_or_protected"
+                    | "current_reference"
+                    | "active_configuration"
+                    | "protected_or_failed"
+            ) {
+                Decision::new(Outcome::Protected, reason)
+            } else {
+                Decision::unknown(reason)
+            };
+        }
         let measurement = if conflict {
             None
         } else {
@@ -218,16 +265,26 @@ pub(super) fn status(args: &[String]) -> Result<()> {
 fn run(args: &[String], cleanup: bool) -> Result<()> {
     let (mut expired, mut dry_run) = (false, false);
     let (mut ledger, mut policy, mut as_of) = (None, None, None);
+    let (mut catalog, mut root, mut device) = (None, None, None);
     let mut args = args.iter();
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--expired" if cleanup && !expired => expired = true,
             "--dry-run" if cleanup && !dry_run => dry_run = true,
+            "--catalog" if catalog.is_none() => {
+                catalog = Some(Path::new(args.next().ok_or(PREVIEW_USAGE)?))
+            }
+            "--allow-root" if cleanup && root.is_none() => {
+                root = Some(Path::new(args.next().ok_or(PREVIEW_USAGE)?))
+            }
+            "--device" if cleanup && device.is_none() => {
+                device = Some(args.next().ok_or(PREVIEW_USAGE)?.parse::<u64>()?)
+            }
             "--ledger" if ledger.is_none() => {
                 ledger = Some(Path::new(args.next().ok_or(PREVIEW_USAGE)?))
             }
             "--policy" if policy.is_none() => {
-                policy = Some(fs::read_to_string(args.next().ok_or(PREVIEW_USAGE)?)?)
+                policy = Some(Path::new(args.next().ok_or(PREVIEW_USAGE)?))
             }
             "--as-of" if as_of.is_none() => {
                 as_of = Some(OffsetDateTime::parse(
@@ -238,13 +295,33 @@ fn run(args: &[String], cleanup: bool) -> Result<()> {
             _ => return Err(PREVIEW_USAGE.into()),
         }
     }
-    if cleanup && !(expired && dry_run) {
-        return Err("期限判定には --expired と --dry-run の両方が必要です".into());
+    if cleanup && !expired {
+        return Err(PREVIEW_USAGE.into());
     }
+    if cleanup && !dry_run {
+        if as_of.is_some() {
+            return Err("実行時に時刻は指定できません".into());
+        }
+        #[cfg(unix)]
+        return super::expire::execute(
+            ledger.ok_or(PREVIEW_USAGE)?,
+            root.ok_or(PREVIEW_USAGE)?,
+            device.ok_or(PREVIEW_USAGE)?,
+            policy,
+            catalog,
+        );
+        #[cfg(not(unix))]
+        return Err("この環境では試行のみ対応しています".into());
+    }
+    if root.is_some() || device.is_some() {
+        return Err(PREVIEW_USAGE.into());
+    }
+    let text = policy.map(fs::read_to_string).transpose()?;
     let report = evaluate(
         ledger,
-        Policy::load(policy.as_deref())?,
+        Policy::load(text.as_deref())?,
         as_of.unwrap_or_else(OffsetDateTime::now_utc),
+        catalog,
     )?;
     println!("{}", serde_json::to_string_pretty(&report)?);
     Ok(())
