@@ -85,6 +85,7 @@ fn print_usage() {
          [--section <Option|Result|Iter|Collector>] [--module <name>] [--strict]"
     );
     eprintln!("  {}", artifacts::USAGE);
+    eprintln!("  {}", artifacts::RUN_USAGE);
     eprintln!("  {}", artifacts::PREVIEW_USAGE);
     eprintln!(
         "  clean-artifacts [--runtime-ttl <hours>] [--snapshot-ttl <hours>] \

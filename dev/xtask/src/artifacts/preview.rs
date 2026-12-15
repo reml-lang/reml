@@ -15,10 +15,12 @@ pub(crate) const PREVIEW_USAGE: &str =
     "clean-artifacts --expired --dry-run [--ledger <json>] [--policy <toml>] [--as-of <RFC3339>]";
 
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Ledger {
-    schema: String,
-    entries: Vec<Entry>,
+#[serde(tag = "schema", deny_unknown_fields)]
+enum Ledger {
+    #[serde(rename = "reml.artifacts.ledger/1")]
+    Manual { entries: Vec<Entry> },
+    #[serde(rename = "reml.artifacts.run/1")]
+    Run { run: Box<super::run::Registration> },
 }
 
 #[derive(Serialize)]
@@ -124,12 +126,12 @@ fn evaluate(ledger: Option<&Path>, policy: Policy, now: OffsetDateTime) -> Resul
     };
     let file = file.canonicalize()?;
     let base = file.parent().ok_or("台帳の位置を確認してください")?;
-    let mut ledger: Ledger = serde_json::from_reader(fs::File::open(&file)?)?;
-    if ledger.schema != "reml.artifacts.ledger/1" {
-        return Err("台帳の形式が異なります".into());
-    }
+    let mut entries = match serde_json::from_reader(fs::File::open(&file)?)? {
+        Ledger::Manual { entries } => entries,
+        Ledger::Run { run } => vec![run.entry(&file)],
+    };
     // 不正な登録を黙って捨てると、同じ場所の保護指定を失う恐れがある。
-    for e in &ledger.entries {
+    for e in &entries {
         if e.id.trim().is_empty()
             || e.path.as_os_str().is_empty()
             || e.path
@@ -140,15 +142,13 @@ fn evaluate(ledger: Option<&Path>, policy: Policy, now: OffsetDateTime) -> Resul
             return Err("実行 ID と台帳からの相対パスを確認してください".into());
         }
     }
-    ledger
-        .entries
-        .sort_by(|a, b| (&a.path, &a.id).cmp(&(&b.path, &b.id)));
+    entries.sort_by(|a, b| (&a.path, &a.id).cmp(&(&b.path, &b.id)));
     // 親子・重複登録は全体を保留し、サイズも二重計上しない。
-    let mut overlap = vec![false; ledger.entries.len()];
+    let mut overlap = vec![false; entries.len()];
     let mut parents: Vec<usize> = Vec::new();
-    for (i, entry) in ledger.entries.iter().enumerate() {
+    for (i, entry) in entries.iter().enumerate() {
         while let Some(&j) = parents.last() {
-            if entry.path.starts_with(&ledger.entries[j].path) {
+            if entry.path.starts_with(&entries[j].path) {
                 overlap[i] = true;
                 overlap[j] = true;
                 break;
@@ -158,7 +158,7 @@ fn evaluate(ledger: Option<&Path>, policy: Policy, now: OffsetDateTime) -> Resul
         parents.push(i);
     }
     let mut unresolved_protection = false;
-    for (e, conflict) in ledger.entries.into_iter().zip(overlap) {
+    for (e, conflict) in entries.into_iter().zip(overlap) {
         let mut decision = e.decide(&report.policy, now);
         let measurement = if conflict {
             None

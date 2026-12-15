@@ -1,4 +1,4 @@
-//! 計測のみ。スナップショットは標準出力に返し、保存場所を決めない。
+//! 計測と期限の試行は読み取り専用。run は新規の専用領域に実行記録を保存する。
 use crate::target_usage;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -12,7 +12,9 @@ use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
 mod preview;
 mod retention;
+mod run;
 pub(super) use preview::{preview, PREVIEW_USAGE};
+pub(super) use run::RUN_USAGE;
 
 #[cfg(test)]
 mod tests;
@@ -287,6 +289,9 @@ pub(super) fn run(repo: &Path, args: &[String]) -> Result<()> {
     let Some((cmd, rest)) = args.split_first() else {
         return Err(USAGE.into());
     };
+    if cmd == "run" {
+        return run::execute(repo, rest);
+    }
     if cmd != "status" {
         return Err(USAGE.into());
     }

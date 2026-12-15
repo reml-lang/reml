@@ -90,6 +90,26 @@ fn timestamp(value: Option<&str>) -> Option<OffsetDateTime> {
 }
 
 impl Entry {
+    pub fn dedicated(id: String, state: &str, completed: Option<String>, keep: bool) -> Self {
+        let mut entry = Self {
+            id,
+            path: "target".into(),
+            purpose: "temporary".into(),
+            keep,
+            state: Some(state.into()),
+            last_used: completed.clone(),
+            events: BTreeMap::new(),
+            evidence: BTreeSet::new(),
+        };
+        if completed.is_some() && state == "idle" {
+            entry.events.insert("temporary".into(), completed);
+            entry
+                .evidence
+                .extend(["completed", "results_saved", "dedicated_output"].map(String::from));
+        }
+        entry
+    }
+
     fn missing_evidence(&self, kind: &str) -> Option<&'static str> {
         let required: &[&str] = match kind {
             "temporary" => &["completed", "results_saved", "dedicated_output"],
@@ -122,6 +142,10 @@ impl Entry {
         match self.state.as_deref() {
             Some("idle") => {}
             Some("active") => return Decision::new(Protected, "in_use"),
+            Some("unfinished") => return Decision::unknown("unfinished"),
+            Some("invalid_evidence") => return Decision::unknown("invalid_evidence"),
+            Some("failed") => return Decision::unknown("run_failed"),
+            Some("interrupted") => return Decision::unknown("interrupted"),
             _ => return Decision::unknown("unconfirmed_state"),
         }
         if self.events.is_empty() {
