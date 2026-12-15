@@ -75,6 +75,9 @@ pub(super) struct Usage {
     pub logical: u64,
     #[cfg(unix)]
     pub allocated: u64,
+    pub special: bool,
+    #[cfg(unix)]
+    pub outside_links: u64,
 }
 
 fn directory_bytes(
@@ -115,13 +118,20 @@ pub(super) fn measure_directory(
                     use std::os::unix::fs::MetadataExt;
                     if meta.nlink() > 1 {
                         let key = (meta.dev(), meta.ino());
-                        if seen.contains(&key) || !links.insert(key) {
+                        if seen.contains(&key) {
                             continue;
                         }
+                        if !links.insert(key) {
+                            usage.outside_links = usage.outside_links.saturating_sub(1);
+                            continue;
+                        }
+                        usage.outside_links += meta.nlink() - 1;
                     }
                     usage.allocated += meta.blocks() * 512;
                 }
                 usage.logical += meta.len();
+            } else {
+                usage.special = true;
             }
         }
     }

@@ -1,0 +1,11 @@
+# 期限の試行に使う保存時間。ログは保管の候補に限る。
+version = 1
+
+[hours]
+object = 24
+temporary = 24
+incremental = 72
+test_binary = 168
+obsolete = 168
+dependency = 336
+log = 720

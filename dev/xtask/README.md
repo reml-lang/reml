@@ -49,6 +49,10 @@ cargo xtask stdlib-contract artifact-scan \
 
 `cargo xtask artifacts status` prints a JSON snapshot of Cargo outputs for all tracked manifests. Use `--previous <file>` to compare logical sizes. To include a dedicated run, add `--all-cargo --root run <id> <dir>`. Keep snapshots private because they contain local paths. See the [storage guide](../storage/README.md#artifact-status) for coverage and limitations.
 
+## Preview retention decisions
+
+`cargo xtask clean-artifacts --expired --dry-run --ledger <file>` reports eligible outputs, retained items and reasons as JSON. Use `--as-of <RFC3339>` for a reproducible comparison. Without a ledger the list is empty. This mode requires `--dry-run` and never invokes the cleanup commands below. See the [ledger format and retention rules](../storage/README.md#retention-preview).
+
 ## Clean up build artifacts
 
 Review candidates with `cargo xtask clean-artifacts --dry-run`. Make sure none are in use before dropping `--dry-run`. Logs go to `reports/build-artifacts/`.

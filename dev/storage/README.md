@@ -52,6 +52,61 @@ cargo xtask artifacts status --all-cargo \
 - Unix ではハードリンクを実体パス順で最初の出力先に一度だけ数える。`allocated_bytes` はファイルの割当量で、削除時の回収量を示さない。`available_bytes` は出力先があるディスクの空きなので合算しない。Unix 以外では両方とも `null` で、ハードリンクは個別に数える。
 - 未作成の Cargo 出力は `missing`、空のディレクトリは 0 バイト。明示したパスが存在しない場合や走査に失敗した場合は `errors` に記録し、部分結果を出力して異常終了する。成功した記録を次の比較に使う。
 
+## 保存期限による判定を試す {#retention-preview}
+
+検証用ディレクトリに台帳を置き、登録した出力だけを読み取る。判定結果は標準出力に返す。`--expired` は `--dry-run` が必須で、一括整理や `cargo clean` を呼ばない。台帳を省略すると対象は0件になる。
+
+```sh
+trial=$(mktemp -d) || exit 1
+mkdir "$trial/output"
+printf 'example' > "$trial/output/result"
+cat > "$trial/ledger.json" <<'JSON'
+{
+  "schema": "reml.artifacts.ledger/1",
+  "entries": [{
+    "id": "trial-1",
+    "path": "output",
+    "purpose": "temporary",
+    "state": "idle",
+    "last_used": "2026-01-01T11:00:00Z",
+    "events": { "temporary": "2026-01-01T10:00:00Z" },
+    "evidence": ["completed", "results_saved", "dedicated_output"]
+  }]
+}
+JSON
+cargo xtask clean-artifacts --expired --dry-run \
+  --ledger "$trial/ledger.json" --as-of 2026-01-02T11:00:00Z
+```
+
+上の例は最終利用から24時間ちょうどで、Unix では `candidate` になる。`cargo xtask artifacts status --ledger <file>` でも同じ判定を確認できる。`--as-of` の既定は現在時刻。台帳、出力、規則、判定時刻を固定すると同じ結果になる。判定記録は端末内に保管する。
+
+### 台帳に記録すること
+
+- `id` は実行 ID、`path` は台帳のあるディレクトリからの相対パス。専用のビルド出力や個々のキャッシュを登録する。作業コピー全体、実行の親ディレクトリ、ソースや入力を含む領域は登録しない。
+- `purpose` は専用出力の `temporary`、再利用する領域の `reusable`、長期保管の `archive`、明示的な保護の `protected`。後者2つと `"keep": true` は常に保持する。`state` は利用終了を確認した場合にのみ `idle` とする。`active` は保護し、それ以外や不明な場合は保留する。
+- `events` には確認した完了・参照終了・設定廃止の時刻を規則ごとに、`last_used` には最終利用時刻を RFC 3339 で記録する。各規則で遅い方から保存時間を数え、最後の期限に到達し、全条件を満たしたときに候補とする。更新日時は期限の根拠にしない。
+- `evidence` には確認済みの事実だけを記録する。実行状態、参照関係、再生成可能性はこの試行では自動検出しない。未確認の値は省略する。台帳の登録・更新は手動で行う。
+
+| 規則 | 既定の保存時間 | 必要な確認 |
+| --- | ---: | --- |
+| `temporary` | 24時間 | 正常完了 `completed`、証跡保存済み `results_saved`、専用出力 `dedicated_output`。用途も `temporary` に限る |
+| `object` | 24時間 | 完成物あり `final_exists`、参照なし `unreferenced`、デバッグ情報からも参照なし `debug_unreferenced` |
+| `incremental` | 3日 | 同じ構成の新しいセッション `newer_session` または構成廃止 `retired` |
+| `test_binary` | 7日 | `unreferenced`、同じ入力で再生成可能 `reproducible` |
+| `obsolete` | 7日 | `retired`、生成記録と全現行構成の照合済み `configuration_verified`、`unreferenced` |
+| `dependency` | 14日 | 他のクレートを含めて `unreferenced`、依存固定 `dependencies_locked`、ソースあり `sources_available` |
+| `log` | 30日 | 圧縮・保管の候補に限る。他の規則を併記しても直接削除の候補にはしない |
+
+保存時間は[既定の設定](cleanup.toml)を複製して `--policy <file>` で指定できる。版と規則名を維持し、全7種類を正の整数時間で指定する。
+
+### 判定結果の読み方
+
+`items` の各項目に判定（`outcome`）、理由（`reason`）、算出できた期限、計測できた場合の識別情報とサイズが入る。`candidate` は回収候補、`archive` は保管候補、`protected` は保護、`retain` は期限前、`undetermined` は判定保留を示す。
+
+重複・親子登録、リンク先、領域外と共有するハードリンク、特殊ファイル、証跡不足は回収対象にしない。保護先の実体を確認できない場合は他の候補も保留する。Unix 以外ではファイルの共有を判定できないため回収候補を出さない。
+
+`protected_bytes` は重複や共有のない計測可能な保護項目の論理サイズ。`estimated_reclaim_bytes` は回収候補のファイル割当量の合計で、共有ブロックなどにより実際の空きの増加量と異なる。試行結果を削除命令として使用しない。
+
 ## 実行領域を保持する条件 {#run-retention}
 
 実行中の作業、未確認の結果、唯一の再現用入力、比較に使う実行ファイルが含まれる間は保存する。コミット、変更点、ツールと依存の版、入力のハッシュ、コマンド、判定結果を記録する。公開するログでは端末固有の絶対パスを相対化する。追跡されていないファイルは Git から復元できない。

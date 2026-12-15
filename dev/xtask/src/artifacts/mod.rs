@@ -10,6 +10,10 @@ use std::{
 };
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
+mod preview;
+mod retention;
+pub(super) use preview::{preview, PREVIEW_USAGE};
+
 #[cfg(test)]
 mod tests;
 
@@ -285,6 +289,9 @@ pub(super) fn run(repo: &Path, args: &[String]) -> Result<()> {
     };
     if cmd != "status" {
         return Err(USAGE.into());
+    }
+    if rest.iter().any(|arg| arg == "--ledger") {
+        return preview::status(rest);
     }
     let report = status(repo, rest)?;
     println!("{}", serde_json::to_string_pretty(&report)?);

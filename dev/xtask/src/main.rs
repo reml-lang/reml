@@ -53,6 +53,8 @@ fn run() -> Result<(), Box<dyn Error>> {
         "parse-evidence" => parse_evidence::run(&rest),
         "prelude-audit" => run_prelude_audit(rest.into_iter()),
         "artifacts" => artifacts::run(&find_repo_root()?, &rest),
+        // 期限の試行は従来の一括整理やフォールバックを一切呼び出さない。
+        "clean-artifacts" if rest.iter().any(|arg| arg == "--expired") => artifacts::preview(&rest),
         "clean-artifacts" => run_clean_artifacts(rest.into_iter()),
         "stdlib-contract" => stdlib_contract::run(rest.into_iter()),
         "net-http-audit" => net_http_audit::run(rest.into_iter()),
@@ -83,6 +85,7 @@ fn print_usage() {
          [--section <Option|Result|Iter|Collector>] [--module <name>] [--strict]"
     );
     eprintln!("  {}", artifacts::USAGE);
+    eprintln!("  {}", artifacts::PREVIEW_USAGE);
     eprintln!(
         "  clean-artifacts [--runtime-ttl <hours>] [--snapshot-ttl <hours>] \
          [--sweep-days <days>] [--target-total-gb <gb>] [--targets <list>] [--dry-run]"

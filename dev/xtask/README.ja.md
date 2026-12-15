@@ -49,6 +49,10 @@ cargo xtask stdlib-contract artifact-scan \
 
 `cargo xtask artifacts status` は追跡中の全マニフェストから Cargo の出力先を調べ、結果を JSON で表示します。`--previous <file>` で論理サイズの前回差を確認できます。専用出力も含めるには `--all-cargo --root run <id> <dir>` を追加します。結果には端末のパスが含まれるので、共有しないでください。計測範囲と制約は[作業領域の手順](../storage/README.md#artifact-status)を参照してください。
 
+## 保存期限による判定を試す
+
+`cargo xtask clean-artifacts --expired --dry-run --ledger <file>` は候補、保持する項目と判定理由を JSON で表示します。`--as-of <RFC3339>` で判定時刻を固定できます。台帳を省略すると対象は0件です。このモードは `--dry-run` が必須で、下記の整理処理を呼び出しません。[台帳の書式と保存規則](../storage/README.md#retention-preview)を参照してください。
+
 ## ビルド成果物を整理する
 
 `cargo xtask clean-artifacts --dry-run` で削除候補を確認し、使用中の成果物が含まれていないことを確かめてから `--dry-run` を外します。記録は `reports/build-artifacts/` に残ります。
