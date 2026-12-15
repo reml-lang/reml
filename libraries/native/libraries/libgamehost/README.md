@@ -17,3 +17,7 @@ ctest --test-dir ../build-gamehost --output-on-failure
 ```
 
 [波形試験](tests/wave.c) は音声機器を使わず、PCM の読み取りと不正な長さの拒否を確認する。ゲームパッドの通知関数は待機解除だけを行い、イベントは `gh_next` から取り出す。窓や通知先を破棄する前に `gh_release` を呼ぶ。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

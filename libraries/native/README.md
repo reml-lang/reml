@@ -1,8 +1,10 @@
 # Reml と軽量 IDE の共通 C ライブラリ
 
-実装計画 ・ 取り込み手順 ・ [反映台帳](sync/README.md)
+[登録情報](sources.toml) ・ [反映台帳](sync/README.md) ・ [回帰試験](tests/README.md)
 
-`libraries/` の各ディレクトリは元のソース構成を保つ。[描画などの4件](sync/README.md#independent-20261215)と[音声の2件](sync/README.md#audio-20261215)を含む15件をここからビルドできる。ビルド先は外部に置き、製品ごとに必要な CMake ターゲットだけを使う。[軽量 IDE](../../tools/ide/native/README.md#ビルドと起動) はこの場所を既定で参照する。コンパイラの固定版と Reskia の指定は独立している。
+`libraries/` の各ディレクトリは元のソース構成を保つ。[reml-lang/native](https://github.com/reml-lang/native) の14件と [libcocoa](libraries/libcocoa) のソースを同梱している。通常のビルドに取り込み元の作業コピーは不要。ビルド先は外部に置き、製品ごとに必要な CMake ターゲットだけを使う。[軽量 IDE](../../tools/ide/native/README.md#ビルドと起動) はこの場所を既定で参照する。コンパイラの固定版と Reskia の指定は独立している。
+
+GUI の移設試験では14件に共通する [許諾](libraries/libimebridge/LICENSE) と両ライセンスの本文を `notices/native/` にまとめる。固定版を更新するときは各ライブラリの3ファイルが一致することを確認し、個別の表示が必要になった場合は収集手順も更新する。
 
 ## サウンドの構成
 
@@ -57,10 +59,10 @@ Rust の `Window::configure_renderer` で窓ごとに初回の描画方式を設
 
 ```sh
 cargo xtask native-sources check
-cargo xtask native-sources check ..
+cargo xtask native-sources check ../upstream
 ```
 
-1行目は [登録情報](sources.toml) と現在の HEAD の Git ツリー ID を照合し、コピー内の未コミット変更も検出する。2行目は取り込み元の作業コピーが揃っている場合に使う。`..` はその親ディレクトリで、任意の場所を指定できる。どちらもネットワークから取得しない。
+1行目は [登録情報](sources.toml) と現在の HEAD の Git ツリー ID を照合し、コピー内の未コミット変更も検出する。2行目は取り込み元の作業コピーが揃っている場合に使う。例では `../upstream/` に [native](https://github.com/reml-lang/native)、[libcocoa](https://github.com/dolphilia/libcocoa)、[reskia](https://github.com/dolphilia/reskia) をそれぞれ同名でクローンしている。親ディレクトリには任意の場所を指定できる。どちらもネットワークから取得しない。
 
 | 登録 | 親ディレクトリからの配置 | `tree` と照合する対象 |
 | --- | --- | --- |
@@ -76,14 +78,14 @@ cargo xtask native-sources check ..
 
 ## 変更を反映する
 
-差分の基準には、対象のライブラリを取り込んだ **Reml 側のコミット** を使う。初回は[組織版の初期コミット](https://github.com/reml-lang/reml/commit/b1e3d173f4647769669a4de22d68ce7c13ed1981)を指定する。再取り込み後は、ライブラリごとにその版を取り込んだコミットに切り替える。`sources.toml` の `revision` は取り込み元のコミットなので、ここでは使わない。
+差分の基準には、対象のライブラリを取り込んだ **Reml 側のコミット** を使う。[反映台帳](sync/README.md)で取り込み時の基準を確認する。再取り込み後は、ライブラリごとにその版を取り込んだコミットに切り替える。`sources.toml` の `revision` は取り込み元のコミットなので、ここでは使わない。
 
 汎用部分と試験をライブラリ単位でコミットし、変更後のツリー ID を登録情報の `local_tree` に記録する。全体取り込みでは `git rev-parse HEAD:libraries/native/libraries/<名前>`、Reskia では `git rev-parse HEAD:libraries/native/overlays/reskia` で取得する。`sync/<名前>.md` に変更番号、理由、試験、依存順、反映先と状態を記す。元の `tree`、`subset_tree`、`revision` は再取り込みまで固定する。
 
-次は初回の3例。リポジトリ直下で実行する。基準コミット内のツリーが `tree`（部分取り込みでは `subset_tree`）と一致しない場合、コマンドは失敗する。
+次は共通リポジトリへの切り替え時の3例。リポジトリ直下で実行する。基準コミット内のツリーが `tree`（部分取り込みでは `subset_tree`）と一致しない場合、コマンドは失敗する。
 
 ```sh
-base=b1e3d173f4647769669a4de22d68ce7c13ed1981
+base=e6e40c2bbc6352beba48ca2345316a5652bc7933
 out=$(mktemp -d "${REML_WORK_ROOT:?}/runs/native-patches.XXXXXXXX") &&
   cargo xtask native-sources patch libwindowhost "$base" > "$out/libwindowhost.patch" &&
   cargo xtask native-sources patch reskia "$base" > "$out/reskia.patch" &&
@@ -93,7 +95,7 @@ out=$(mktemp -d "${REML_WORK_ROOT:?}/runs/native-patches.XXXXXXXX") &&
 
 正常終了すると、基準から HEAD までの差分がライブラリ直下からの相対パスで出力される。内容が同じならパッチは空になる。[反映台帳](sync/README.md)に残る旧履歴のコミット ID は当時の出典として扱う。
 
-複数の変更がある場合は提出対象だけを分けて確認する。元の基準版を展開した独立した作業場所で `git apply --check`、適用、単体試験を行う。`path` がある場合だけ、確認と適用の両方に `--directory=<path>` を付ける。例えば `path = "libraries/libdraw"` なら、共通リポジトリのルートで次を実行する。
+複数の変更がある場合は提出対象だけを分けて確認する。元の基準版を展開した独立した作業場所で `git apply --check`、適用、単体試験を行う。`path` がある場合だけ、確認と適用の両方に `--directory=<path>` を付ける。例えば `path = "libraries/libdraw"` なら、パッチに変更があれば `native` のルートで次を実行する。
 
 ```sh
 git apply --check --directory=libraries/libdraw "$out/libdraw.patch" &&

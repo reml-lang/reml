@@ -11,3 +11,7 @@ ctest --test-dir ../build-textlayout --output-on-failure
 ```
 
 親からは `add_subdirectory` で追加し、`textlayout` にリンクする。[カーソル移動の例と試験](tests/cursor.c) では、結合文字の途中で止まらないことを確認する。同じエンジンの操作は一つのスレッドで行い、行をすべて解放してからエンジンを破棄する。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)

@@ -125,7 +125,10 @@ grep -Eo 'third_party/src/[a-zA-Z0-9_./-]+' "$root/THIRD_PARTY_NOTICES.md" |
 while IFS= read -r notice; do
     install -Dm644 "$root/$notice" "$out/notices/$notice"
 done
-cp libraries/native/libraries/libimebridge/LICENSE "$out/notices/libimebridge.txt"
+mkdir -p "$out/notices/native"
+for license in LICENSE LICENSE-MIT LICENSE-APACHE; do
+    cp "libraries/native/libraries/libimebridge/$license" "$out/notices/native/"
+done
 stage_rust_notices gui runtime runtime/Cargo.lock
 if [ -n "$sdk" ]; then
     dir="$sdk/lib/linux/aarch64/shared"

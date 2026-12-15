@@ -10,7 +10,7 @@
 
 ## 依存物と単独ビルド
 
-[外部依存の miniaudio 0.11.26](https://github.com/mackron/miniaudio/releases/tag/0.11.26) は MIT-0 を選択した。同じディレクトリに [ヘッダー](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/miniaudio.h) と [LICENSE](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/LICENSE) を置く。単独構成では CMake が両方の SHA-256 を検査する。自作部分の一般向けライセンスは未指定。
+[外部依存の miniaudio 0.11.26](https://github.com/mackron/miniaudio/releases/tag/0.11.26) は MIT-0 を選択した。同じディレクトリに [ヘッダー](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/miniaudio.h) と [LICENSE](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/LICENSE) を置く。単独構成では CMake が両方の SHA-256 を検査する。
 
 miniaudio 0.11.26 の `miniaudio.h` を置いたディレクトリを指定し、外部作業領域で実行する。
 
@@ -27,3 +27,7 @@ ctest --test-dir "$out" --output-on-failure
 `ah_open_input` は権限と OS の許可を確認した呼び出し側が、出力とは別のホストで使う。`AH_DEFAULT` は開始時点で既定の入力を見つけ、その機器の ID を指定する。見つからないときは `AH_NO_DEVICE` を返す。機器の再列挙を伴うため、開く前の機器名へのポインターは保持しない。
 
 `ah_capture` は受け取ったフレームを呼び出し中だけ読み取れる。バッファが null の場合も時間は進む。入力の経路変更・中断では `AH_EVENT_LOST` も立て、利用者へ別のマイクの音を転送しない。開始のやり直しにはいったん閉じて入力を明示的に開く。自動試験の録音は `AH_VIRTUAL` のみ。
+
+## ライセンス
+
+自作部分には [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) を選べます。第三者の提供物にはそれぞれの条件が適用されます。[適用範囲](LICENSE)
