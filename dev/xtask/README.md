@@ -45,6 +45,10 @@ cargo xtask stdlib-contract artifact-scan \
   --output reports/build-artifacts/runtime-symbols.json
 ```
 
+## Measure build outputs
+
+`cargo xtask artifacts status` prints a JSON snapshot of Cargo outputs for all tracked manifests. Use `--previous <file>` to compare logical sizes. To include a dedicated run, add `--all-cargo --root run <id> <dir>`. Keep snapshots private because they contain local paths. See the [storage guide](../storage/README.md#artifact-status) for coverage and limitations.
+
 ## Clean up build artifacts
 
 Review candidates with `cargo xtask clean-artifacts --dry-run`. Make sure none are in use before dropping `--dry-run`. Logs go to `reports/build-artifacts/`.

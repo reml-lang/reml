@@ -70,36 +70,63 @@ pub(super) fn remaining_bytes(dir: &Path, removed: &[PathBuf]) -> io::Result<u64
     directory_bytes(dir, &mut HashSet::new(), removed)
 }
 
+#[derive(Default)]
+pub(super) struct Usage {
+    pub logical: u64,
+    #[cfg(unix)]
+    pub allocated: u64,
+}
+
 fn directory_bytes(
     dir: &Path,
     seen: &mut HashSet<(u64, u64)>,
     removed: &[PathBuf],
 ) -> io::Result<u64> {
-    let mut bytes = 0;
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let meta = match entry.metadata() {
-            Ok(meta) => meta,
-            Err(err) if err.kind() == io::ErrorKind::NotFound => continue,
-            Err(err) => return Err(err),
-        };
-        if meta.is_dir() {
-            let path = entry.path();
-            if !removed.contains(&path) {
-                bytes += directory_bytes(&path, seen, removed)?;
-            }
-        } else if meta.is_file() {
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::MetadataExt;
-                if meta.nlink() > 1 && !seen.insert((meta.dev(), meta.ino())) {
-                    continue;
+    Ok(measure_directory(dir, seen, |path| removed.iter().any(|p| p == path), true)?.logical)
+}
+
+/// 登録済みの子はその出力の計測に任せる。失敗した走査の inode は確定しない。
+pub(super) fn measure_directory(
+    dir: &Path,
+    seen: &mut HashSet<(u64, u64)>,
+    skip: impl Fn(&Path) -> bool,
+    ignore_vanished: bool,
+) -> io::Result<Usage> {
+    let mut usage = Usage::default();
+    let mut stack = vec![dir.to_owned()];
+    #[allow(unused_mut)]
+    let mut links = HashSet::<(u64, u64)>::new();
+    while let Some(path) = stack.pop() {
+        for entry in fs::read_dir(path)? {
+            let entry = entry?;
+            // DirEntry::metadata はリンク先を参照しない。
+            let meta = match entry.metadata() {
+                Err(e) if ignore_vanished && e.kind() == io::ErrorKind::NotFound => continue,
+                result => result?,
+            };
+            if meta.is_dir() {
+                let child = entry.path();
+                if !skip(&child) {
+                    stack.push(child);
                 }
+            } else if meta.is_file() {
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::MetadataExt;
+                    if meta.nlink() > 1 {
+                        let key = (meta.dev(), meta.ino());
+                        if seen.contains(&key) || !links.insert(key) {
+                            continue;
+                        }
+                    }
+                    usage.allocated += meta.blocks() * 512;
+                }
+                usage.logical += meta.len();
             }
-            bytes += meta.len();
         }
     }
-    Ok(bytes)
+    seen.extend(links);
+    Ok(usage)
 }
 
 #[cfg(test)]

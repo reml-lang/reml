@@ -11,6 +11,7 @@ use std::{
 };
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
+mod artifacts;
 mod distribution;
 mod local_info;
 mod mlir_compare;
@@ -51,6 +52,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         "native-sources" => native_sources::run(&rest),
         "parse-evidence" => parse_evidence::run(&rest),
         "prelude-audit" => run_prelude_audit(rest.into_iter()),
+        "artifacts" => artifacts::run(&find_repo_root()?, &rest),
         "clean-artifacts" => run_clean_artifacts(rest.into_iter()),
         "stdlib-contract" => stdlib_contract::run(rest.into_iter()),
         "net-http-audit" => net_http_audit::run(rest.into_iter()),
@@ -80,6 +82,7 @@ fn print_usage() {
         "  prelude-audit --inventory <path> [--wbs <id>] [--baseline <path>] \
          [--section <Option|Result|Iter|Collector>] [--module <name>] [--strict]"
     );
+    eprintln!("  {}", artifacts::USAGE);
     eprintln!(
         "  clean-artifacts [--runtime-ttl <hours>] [--snapshot-ttl <hours>] \
          [--sweep-days <days>] [--target-total-gb <gb>] [--targets <list>] [--dry-run]"

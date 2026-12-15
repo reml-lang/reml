@@ -27,6 +27,31 @@ CMake は構成ごとに `-B` で新しいディレクトリを指定する。�
 
 `cargo xtask clean-artifacts --dry-run` はリンク先の `target` や、`CARGO_TARGET_DIR`、`CARGO_BUILD_TARGET_DIR`、`CARGO_BUILD_BUILD_DIR` で指定した出力を計測だけに留める。Unix ではハードリンクを重複計上しない。表示値はファイルの論理サイズの合計で、実際に空く容量とは異なる。別の実行で作った専用ディレクトリや仮想ディスクの使用量は個別に確認する。
 
+## 出力先ごとの増減を調べる {#artifact-status}
+
+リポジトリのルートで実行する。計測結果には端末のパスやエラーの詳細が含まれる。計測範囲と Git の追跡対象から外れた場所に保存する。
+
+```sh
+snapshots=$(mktemp -d) || exit 1
+cargo xtask artifacts status > "$snapshots/before.json"
+# 同じ設定でビルドや試験を実行してから比較する
+cargo xtask artifacts status --previous "$snapshots/before.json" > "$snapshots/after.json"
+```
+
+既定では Git が追跡する各 `Cargo.toml` に対し、オフラインの `cargo metadata` で最終出力と中間出力を調べる。`--manifest-path <Cargo.toml>` で対象を絞れる。`--root <cargo|run|archive|other> <id> <dir>` は通常出力、実行専用、保管、その他のディレクトリを直接指定する。どちらも繰り返し指定できる。通常の全出力も含める場合は次のようにする。
+
+```sh
+cargo xtask artifacts status --all-cargo \
+  --root run trial "$run_dir" --root archive evidence "$archive_dir"
+```
+
+`run_dir` と `archive_dir` には確認済みの実在するディレクトリを指定する。計測処理は成果物を変更しない。起動時に Cargo が xtask 自体をビルドする場合がある。
+
+- `outputs` は実体ごとの結果で、同じ出力先の指定を `sources` にまとめる。登録した子の分は親から除く。指定したルートのリンクは解決し、内部のリンクはたどらない。
+- `logical_bytes` は通常ファイルの論理サイズ、`measured_bytes` は計測できた分の合計。`delta_bytes` は同じ実体パスとデバイスでの前回差で、比較できない場合は `null`。対象範囲を変えると集計の内訳も変わる。
+- Unix ではハードリンクを実体パス順で最初の出力先に一度だけ数える。`allocated_bytes` はファイルの割当量で、削除時の回収量を示さない。`available_bytes` は出力先があるディスクの空きなので合算しない。Unix 以外では両方とも `null` で、ハードリンクは個別に数える。
+- 未作成の Cargo 出力は `missing`、空のディレクトリは 0 バイト。明示したパスが存在しない場合や走査に失敗した場合は `errors` に記録し、部分結果を出力して異常終了する。成功した記録を次の比較に使う。
+
 ## 実行領域を保持する条件 {#run-retention}
 
 実行中の作業、未確認の結果、唯一の再現用入力、比較に使う実行ファイルが含まれる間は保存する。コミット、変更点、ツールと依存の版、入力のハッシュ、コマンド、判定結果を記録する。公開するログでは端末固有の絶対パスを相対化する。追跡されていないファイルは Git から復元できない。

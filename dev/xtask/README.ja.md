@@ -45,6 +45,10 @@ cargo xtask stdlib-contract artifact-scan \
   --output reports/build-artifacts/runtime-symbols.json
 ```
 
+## ビルド出力を計測する
+
+`cargo xtask artifacts status` は追跡中の全マニフェストから Cargo の出力先を調べ、結果を JSON で表示します。`--previous <file>` で論理サイズの前回差を確認できます。専用出力も含めるには `--all-cargo --root run <id> <dir>` を追加します。結果には端末のパスが含まれるので、共有しないでください。計測範囲と制約は[作業領域の手順](../storage/README.md#artifact-status)を参照してください。
+
 ## ビルド成果物を整理する
 
 `cargo xtask clean-artifacts --dry-run` で削除候補を確認し、使用中の成果物が含まれていないことを確かめてから `--dry-run` を外します。記録は `reports/build-artifacts/` に残ります。

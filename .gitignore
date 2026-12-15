@@ -56,6 +56,7 @@ out/
 test-results/
 playwright-report/
 artifacts/
+!/dev/xtask/src/artifacts/
 
 # Python環境（将来的にドキュメント生成ツールを使用する場合）
 __pycache__/

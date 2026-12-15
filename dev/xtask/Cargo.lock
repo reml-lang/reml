@@ -385,6 +385,7 @@ dependencies = [
  "proc-macro2",
  "reml_api_ids",
  "reml_contracts",
+ "rustix",
  "serde",
  "serde_json",
  "sha2",
