@@ -68,17 +68,24 @@ cargo xtask native-sources check ..
 
 ## 変更を反映する
 
-移設前のコミットを指定した場合も、取り込み元と同じ相対パスで差分を出力する。移設だけで内容が変わらない場合は差分が空になる。
+差分の基準には、対象のライブラリを取り込んだ **Reml 側のコミット** を使う。初回は[組織版の初期コミット](https://github.com/reml-lang/reml/commit/b1e3d173f4647769669a4de22d68ce7c13ed1981)を指定する。再取り込み後は、ライブラリごとにその版を取り込んだコミットに切り替える。`sources.toml` の `revision` は取り込み元のコミットなので、ここでは使わない。
 
-汎用部分と試験をライブラリ単位でコミットし、`git rev-parse HEAD:libraries/native/libraries/<名前>` の値を登録情報の `local_tree` に記録する。`sync/<名前>.md` に変更番号、理由、試験、依存順、反映先と状態を記す。元の `tree` と `revision` は再取り込みまで固定する。
+汎用部分と試験をライブラリ単位でコミットし、変更後のツリー ID を登録情報の `local_tree` に記録する。全体取り込みでは `git rev-parse HEAD:libraries/native/libraries/<名前>`、Reskia では `git rev-parse HEAD:libraries/native/overlays/reskia` で取得する。`sync/<名前>.md` に変更番号、理由、試験、依存順、反映先と状態を記す。元の `tree`、`subset_tree`、`revision` は再取り込みまで固定する。
+
+次は初回の3例。リポジトリ直下で実行する。基準コミット内のツリーが `tree`（部分取り込みでは `subset_tree`）と一致しない場合、コマンドは失敗する。
 
 ```sh
-cargo xtask native-sources patch libwindowhost 4290d397 > "${REML_WORK_ROOT:?}/runs/libwindowhost.patch"
-cargo xtask native-sources patch reskia 4290d397 > "${REML_WORK_ROOT:?}/runs/reskia.patch"
-cargo xtask native-sources patch libdraw bfe9e7ab > "${REML_WORK_ROOT:?}/runs/libdraw.patch"
+base=b1e3d173f4647769669a4de22d68ce7c13ed1981
+out=$(mktemp -d "${REML_WORK_ROOT:?}/runs/native-patches.XXXXXXXX") &&
+  cargo xtask native-sources patch libwindowhost "$base" > "$out/libwindowhost.patch" &&
+  cargo xtask native-sources patch reskia "$base" > "$out/reskia.patch" &&
+  cargo xtask native-sources patch libdraw "$base" > "$out/libdraw.patch" &&
+  printf '%s\n' "$out"
 ```
 
-`4290d397` は[5件の同期時](sync/README.md#sync-20261215)、`bfe9e7ab` は[4件の独立時](sync/README.md#independent-20261215)の基準ツリーを含む Reml 側のコミット。指定したコミットから HEAD までのライブラリ内の差分を出力する。同期直後はパッチが空になる。複数の変更がある場合は提出対象だけを分けて確認する。元の基準版を展開した独立した作業場所で `git apply --check`、適用、単体試験を行う。元側での採用後は採用版を再取り込みし、残差がなくなったら `local_tree` を外す。IDE と Reml の回帰試験まで台帳に残す。
+正常終了すると、基準から HEAD までの差分が取り込み元と同じ相対パスで出力される。内容が同じならパッチは空になる。[反映台帳](sync/README.md)に残る旧履歴のコミット ID は当時の出典として扱う。
+
+複数の変更がある場合は提出対象だけを分けて確認する。元の基準版を展開した独立した作業場所で `git apply --check`、適用、単体試験を行う。元側での採用後は採用版を再取り込みし、残差がなくなったら `local_tree` を外す。IDE と Reml の回帰試験まで台帳に残す。
 
 ## デスクトップの部品と入力
 
