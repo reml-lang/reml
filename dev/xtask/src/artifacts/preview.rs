@@ -12,7 +12,7 @@ use std::{
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
 pub(crate) const PREVIEW_USAGE: &str =
-    "clean-artifacts --expired (--dry-run | --allow-root <dir> --device <id>) [--ledger <json>] [--catalog <json>] [--policy <toml>] [--as-of <RFC3339>]";
+    "clean-artifacts --expired (--dry-run | --allow-root <dir> --device <id>) [--ledger <json>] [--catalog <json>] [--policy <toml>] [--as-of <RFC3339>]\n  clean-artifacts --expired --pressure [--dry-run] --allow-root <dir> --device <id> --policy <toml> [--reserved-bytes <n>] [--required-bytes <n>] [--ledger <json> ...] [--catalog <json>]";
 
 #[derive(Deserialize)]
 #[serde(tag = "schema", deny_unknown_fields)]
@@ -90,7 +90,7 @@ pub(super) struct Item {
     id: String,
     pub path: PathBuf,
     purpose: String,
-    rules: Vec<String>,
+    pub rules: Vec<String>,
     #[serde(flatten)]
     pub decision: Decision,
     measurement: Option<Measurement>,
@@ -104,7 +104,7 @@ pub(super) struct Report {
     policy: Policy,
     ledger_supplied: bool,
     pub candidates: usize,
-    estimated_reclaim_bytes: u64,
+    pub estimated_reclaim_bytes: u64,
     protected_bytes: u64,
     pub items: Vec<Item>,
 }
@@ -264,7 +264,9 @@ pub(super) fn status(args: &[String]) -> Result<()> {
 
 fn run(args: &[String], cleanup: bool) -> Result<()> {
     let (mut expired, mut dry_run) = (false, false);
-    let (mut ledger, mut policy, mut as_of) = (None, None, None);
+    let mut ledgers = Vec::new();
+    let (mut policy, mut as_of) = (None, None);
+    let (mut pressure, mut reserved, mut required) = (false, None, None);
     let (mut catalog, mut root, mut device) = (None, None, None);
     let mut args = args.iter();
     while let Some(arg) = args.next() {
@@ -280,8 +282,13 @@ fn run(args: &[String], cleanup: bool) -> Result<()> {
             "--device" if cleanup && device.is_none() => {
                 device = Some(args.next().ok_or(PREVIEW_USAGE)?.parse::<u64>()?)
             }
-            "--ledger" if ledger.is_none() => {
-                ledger = Some(Path::new(args.next().ok_or(PREVIEW_USAGE)?))
+            "--ledger" => ledgers.push(Path::new(args.next().ok_or(PREVIEW_USAGE)?)),
+            "--pressure" if cleanup && !pressure => pressure = true,
+            "--reserved-bytes" if reserved.is_none() => {
+                reserved = Some(args.next().ok_or(PREVIEW_USAGE)?.parse::<u64>()?)
+            }
+            "--required-bytes" if required.is_none() => {
+                required = Some(args.next().ok_or(PREVIEW_USAGE)?.parse::<u64>()?)
             }
             "--policy" if policy.is_none() => {
                 policy = Some(Path::new(args.next().ok_or(PREVIEW_USAGE)?))
@@ -298,6 +305,28 @@ fn run(args: &[String], cleanup: bool) -> Result<()> {
     if cleanup && !expired {
         return Err(PREVIEW_USAGE.into());
     }
+    if pressure {
+        if !dry_run && as_of.is_some() {
+            return Err("実行時に時刻は指定できません".into());
+        }
+        #[cfg(unix)]
+        return super::expire::pressure::Batch {
+            root: root.ok_or(PREVIEW_USAGE)?,
+            device: device.ok_or(PREVIEW_USAGE)?,
+            policy: policy.ok_or(PREVIEW_USAGE)?,
+            catalog,
+            now: as_of.unwrap_or_else(OffsetDateTime::now_utc),
+            reserved: reserved.unwrap_or(0),
+            required: required.unwrap_or(0),
+        }
+        .run(&ledgers, dry_run);
+        #[cfg(not(unix))]
+        return Err("空き容量による制御には Unix が必要です".into());
+    }
+    if ledgers.len() > 1 || reserved.is_some() || required.is_some() {
+        return Err(PREVIEW_USAGE.into());
+    }
+    let ledger = ledgers.pop();
     if cleanup && !dry_run {
         if as_of.is_some() {
             return Err("実行時に時刻は指定できません".into());

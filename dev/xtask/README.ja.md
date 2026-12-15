@@ -59,6 +59,8 @@ Git の作業コピーで `cargo xtask artifacts run --runs <既存の親> --inp
 
 `artifacts run --cache` で Cargo 出力を世代ごとに登録し、`--catalog <file>` で廃止済みと現行の世代を照合します。実行は隔離試験用です。実行台帳、許可した親、照合済みのデバイス番号が必要です。下記の一括整理は呼び出しません。[保存規則](../storage/README.md#retention-preview)と[実行前の照合](../storage/README.md#expired-execution)を参照してください。
 
+隔離試験で `--pressure --dry-run` を加えると、[予約を差し引いた空き容量](../storage/README.md#space-pressure)と候補の処理順を確認できます。一度に扱うのは照合済みの親一つです。
+
 ## ビルド成果物を整理する
 
 `cargo xtask clean-artifacts --dry-run` で削除候補を確認し、使用中の成果物が含まれていないことを確かめてから `--dry-run` を外します。記録は `reports/build-artifacts/` に残ります。

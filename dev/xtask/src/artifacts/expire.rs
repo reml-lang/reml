@@ -1,4 +1,4 @@
-//! 明示した一つの登録だけを再照合する。試行 JSON や手動台帳は実行に使わない。
+//! 明示した登録を一件ずつ再照合する。試行 JSON や手動台帳は実行に使わない。
 use super::{
     cache,
     preview::{self, Ledger, Report},
@@ -17,6 +17,7 @@ use std::{
 };
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
+pub(super) mod pressure;
 #[cfg(test)]
 mod tests;
 
@@ -159,7 +160,9 @@ fn ensure_dir(path: &Path, dev: u64) -> Result<fs::Metadata> {
 
 fn available(path: &Path) -> Result<u64> {
     let stat = rustix::fs::statvfs(path)?;
-    Ok(stat.f_bavail * stat.f_frsize)
+    stat.f_bavail
+        .checked_mul(stat.f_frsize)
+        .ok_or_else(|| "invalid_capacity".into())
 }
 
 fn emit(log: &mut File, event: serde_json::Value) -> Result<()> {
@@ -230,7 +233,12 @@ impl Request<'_> {
         Ok(())
     }
 
-    fn process(&self, log: &mut File, before_commit: impl FnOnce()) -> Result<()> {
+    fn process(
+        &self,
+        log: &mut File,
+        before_commit: impl FnOnce(),
+        allow_move: impl FnOnce(&Report, &[String]) -> Result<bool>,
+    ) -> Result<bool> {
         let dir = self.location()?;
         let Ledger::Run { run } = serde_json::from_reader(File::open(self.ledger)?)? else {
             return Err("manual_ledger".into());
@@ -242,14 +250,16 @@ impl Request<'_> {
             }
         }
         if !target.try_exists()? {
-            return emit(log, json!({"status":"skipped","reason":"absent"}));
+            emit(log, json!({"status":"skipped","reason":"absent"}))?;
+            return Ok(false);
         }
         ensure_dir(&target, self.device)?;
         let evidence = self.evidence()?;
         let report = self.evaluate()?;
         emit(log, json!({"status":"evaluated","report":report}))?;
         if report.candidates != 1 || report.items.len() != 1 {
-            return emit(log, json!({"status":"skipped","reason":"not_eligible"}));
+            emit(log, json!({"status":"skipped","reason":"not_eligible"}))?;
+            return Ok(false);
         }
         let item = &report.items[0];
         let path = dir.join(&item.path);
@@ -291,6 +301,10 @@ impl Request<'_> {
         }
         self.location()?;
         ensure_dir(&path, self.device)?;
+        if !allow_move(&report, &evidence)? {
+            emit(log, json!({"status":"skipped","reason":"space_recovered"}))?;
+            return Ok(false);
+        }
         // 退避後に不一致や中断があれば、ログに記録した場所に残す。
         use std::os::unix::fs::DirBuilderExt;
         fs::DirBuilder::new().mode(0o700).create(&holding)?;
@@ -309,12 +323,14 @@ impl Request<'_> {
         }
         fs::remove_dir_all(&moved)?;
         fs::remove_dir(&holding)?;
+        self.location()?;
         let after = available(dir)?;
         emit(
             log,
             json!({"status":"removed","id":run.id,"path":item.path,
             "available_before":initial,"available_after":after,"delta_bytes":i128::from(after)-i128::from(initial)}),
-        )
+        )?;
+        Ok(true)
     }
 
     fn apply(&self, before_commit: impl FnOnce()) -> Result<()> {
@@ -337,7 +353,7 @@ impl Request<'_> {
             &mut log,
             json!({"status":"started","at":self.now.format(&Rfc3339)?}),
         )?;
-        if let Err(e) = self.process(&mut log, before_commit) {
+        if let Err(e) = self.process(&mut log, before_commit, |_, _| Ok(true)) {
             emit(&mut log, json!({"status":"stopped","reason":e.to_string()}))?;
             return Err(e);
         }

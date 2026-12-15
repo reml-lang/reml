@@ -17,6 +17,16 @@ const DEFAULTS: &str = include_str!("../../../storage/cleanup.toml");
 pub(super) struct Policy {
     version: u32,
     hours: BTreeMap<String, u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub space: Option<Thresholds>,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Thresholds {
+    pub critical_gib: u32,
+    pub recover_gib: u32,
+    pub normal_gib: u32,
 }
 
 impl Policy {
@@ -28,9 +38,16 @@ impl Policy {
         let custom: Self = toml::from_str(text)?;
         if custom.version != defaults.version
             || custom.hours.keys().ne(defaults.hours.keys())
+            || custom.space.is_some_and(|s| {
+                !(0 < s.critical_gib
+                    && s.critical_gib < s.recover_gib
+                    && s.recover_gib < s.normal_gib)
+            })
             || custom.hours.values().any(|&v| v == 0)
         {
-            return Err("保存規則の版・種類・保存時間を確認してください".into());
+            return Err(
+                "保存規則の版・種類・保存時間・空き容量のしきい値を確認してください".into(),
+            );
         }
         Ok(custom)
     }

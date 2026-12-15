@@ -59,6 +59,8 @@ Run `cargo xtask artifacts run --runs <existing-dir> --input Cargo.lock -- <comm
 
 Use `artifacts run --cache` to record a separate Cargo generation. Pass `--catalog <file>` to compare retired and active generations. Execution is for isolated tests only. It requires a registered run, an explicit parent and a verified device. It never invokes the bulk cleanup below. See the [retention rules](../storage/README.md#retention-preview) and [execution checks](../storage/README.md#expired-execution).
 
+For isolated tests, add `--pressure --dry-run` to [check available space](../storage/README.md#space-pressure) after reservations and see the order of eligible runs. Each batch covers one verified parent.
+
 ## Clean up build artifacts
 
 Review candidates with `cargo xtask clean-artifacts --dry-run`. Make sure none are in use before dropping `--dry-run`. Logs go to `reports/build-artifacts/`.
