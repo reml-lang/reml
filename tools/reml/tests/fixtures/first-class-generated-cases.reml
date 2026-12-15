@@ -1,0 +1,20 @@
+use std.errors.diagnostic as Diag
+use std.text as Text
+use std.tools.test as Test
+
+fn failure() -> Diagnostic {
+  Diag.builder("生成入力の失敗").with_code("testing.assertion_failed").finish()
+}
+
+test generated_cases "同じ名前" {
+  let config = { seed: Text.utf8.encode("A"), max_cases: 3, max_bytes: 4 }
+  let result = Test.fuzz_bytes(config, |bytes| {
+    match Text.utf8.decode(bytes) with
+      | Ok(value) -> if value == "" then Ok(()) else Err(failure())
+      | Err(_) -> Err(failure())
+  })
+  let passed = match result with
+    | Ok(_) -> true
+    | Err(_) -> false
+  expect passed
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "reml.fixed-integer-semantics/1",
+  "cases": [
+    {
+      "id": "int8.add.maximum-overflow",
+      "operation": "add",
+      "left": { "ty": { "signed": true, "bits": 8 }, "decimal": "127" },
+      "right": { "ty": { "signed": true, "bits": 8 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "int16.add.maximum-overflow",
+      "operation": "add",
+      "left": { "ty": { "signed": true, "bits": 16 }, "decimal": "32767" },
+      "right": { "ty": { "signed": true, "bits": 16 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "int32.add.maximum-overflow",
+      "operation": "add",
+      "left": { "ty": { "signed": true, "bits": 32 }, "decimal": "2147483647" },
+      "right": { "ty": { "signed": true, "bits": 32 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "int64.add.maximum-overflow",
+      "operation": "add",
+      "left": { "ty": { "signed": true, "bits": 64 }, "decimal": "9223372036854775807" },
+      "right": { "ty": { "signed": true, "bits": 64 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "uint8.add.maximum-overflow",
+      "operation": "add",
+      "left": { "ty": { "signed": false, "bits": 8 }, "decimal": "255" },
+      "right": { "ty": { "signed": false, "bits": 8 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "uint16.add.maximum-overflow",
+      "operation": "add",
+      "left": { "ty": { "signed": false, "bits": 16 }, "decimal": "65535" },
+      "right": { "ty": { "signed": false, "bits": 16 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "uint32.add.maximum-overflow",
+      "operation": "add",
+      "left": { "ty": { "signed": false, "bits": 32 }, "decimal": "4294967295" },
+      "right": { "ty": { "signed": false, "bits": 32 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "uint64.add.maximum-overflow",
+      "operation": "add",
+      "left": { "ty": { "signed": false, "bits": 64 }, "decimal": "18446744073709551615" },
+      "right": { "ty": { "signed": false, "bits": 64 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "int8.divide.minimum-by-negative-one",
+      "operation": "divide",
+      "left": { "ty": { "signed": true, "bits": 8 }, "decimal": "-128" },
+      "right": { "ty": { "signed": true, "bits": 8 }, "decimal": "-1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "int64.divide.by-zero",
+      "operation": "divide",
+      "left": { "ty": { "signed": true, "bits": 64 }, "decimal": "10" },
+      "right": { "ty": { "signed": true, "bits": 64 }, "decimal": "0" },
+      "expected": { "status": "division_by_zero" }
+    },
+    {
+      "id": "uint64.remainder.by-zero",
+      "operation": "remainder",
+      "left": { "ty": { "signed": false, "bits": 64 }, "decimal": "10" },
+      "right": { "ty": { "signed": false, "bits": 64 }, "decimal": "0" },
+      "expected": { "status": "division_by_zero" }
+    },
+    {
+      "id": "int64.divide.truncates-toward-zero",
+      "operation": "divide",
+      "left": { "ty": { "signed": true, "bits": 64 }, "decimal": "-7" },
+      "right": { "ty": { "signed": true, "bits": 64 }, "decimal": "3" },
+      "expected": { "status": "value", "ty": { "signed": true, "bits": 64 }, "decimal": "-2" }
+    },
+    {
+      "id": "int64.remainder.follows-dividend-sign",
+      "operation": "remainder",
+      "left": { "ty": { "signed": true, "bits": 64 }, "decimal": "-7" },
+      "right": { "ty": { "signed": true, "bits": 64 }, "decimal": "3" },
+      "expected": { "status": "value", "ty": { "signed": true, "bits": 64 }, "decimal": "-1" }
+    },
+    {
+      "id": "int16.multiply.in-range",
+      "operation": "multiply",
+      "left": { "ty": { "signed": true, "bits": 16 }, "decimal": "-12" },
+      "right": { "ty": { "signed": true, "bits": 16 }, "decimal": "11" },
+      "expected": { "status": "value", "ty": { "signed": true, "bits": 16 }, "decimal": "-132" }
+    },
+    {
+      "id": "uint8.subtract.underflow",
+      "operation": "subtract",
+      "left": { "ty": { "signed": false, "bits": 8 }, "decimal": "0" },
+      "right": { "ty": { "signed": false, "bits": 8 }, "decimal": "1" },
+      "expected": { "status": "overflow" }
+    },
+    {
+      "id": "cast.int16-127-to-int8",
+      "operation": "cast",
+      "left": { "ty": { "signed": true, "bits": 16 }, "decimal": "127" },
+      "target": { "signed": true, "bits": 8 },
+      "expected": { "status": "value", "ty": { "signed": true, "bits": 8 }, "decimal": "127" }
+    },
+    {
+      "id": "cast.int16-128-to-int8",
+      "operation": "cast",
+      "left": { "ty": { "signed": true, "bits": 16 }, "decimal": "128" },
+      "target": { "signed": true, "bits": 8 },
+      "expected": { "status": "invalid_cast" }
+    },
+    {
+      "id": "cast.negative-int-to-uint",
+      "operation": "cast",
+      "left": { "ty": { "signed": true, "bits": 64 }, "decimal": "-1" },
+      "target": { "signed": false, "bits": 64 },
+      "expected": { "status": "invalid_cast" }
+    },
+    {
+      "id": "cast.uint8-to-int16",
+      "operation": "cast",
+      "left": { "ty": { "signed": false, "bits": 8 }, "decimal": "255" },
+      "target": { "signed": true, "bits": 16 },
+      "expected": { "status": "value", "ty": { "signed": true, "bits": 16 }, "decimal": "255" }
+    },
+    {
+      "id": "cast.uint64-max-to-int64",
+      "operation": "cast",
+      "left": { "ty": { "signed": false, "bits": 64 }, "decimal": "18446744073709551615" },
+      "target": { "signed": true, "bits": 64 },
+      "expected": { "status": "invalid_cast" }
+    }
+  ]
+}

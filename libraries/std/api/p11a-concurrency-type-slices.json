@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "reml.stdlib-type-implementation-slices/1",
+  "workPackage": "P11a-concurrency-types",
+  "typeCount": 10,
+  "sliceCount": 3,
+  "slices": [
+    {
+      "sliceId": "P11A-01-actor-core",
+      "family": "concurrency-actor",
+      "typeApiIds": [
+        "CURRENT-concurrency-type:ActorContext",
+        "CURRENT-concurrency-type:ActorRef",
+        "CURRENT-concurrency-type:ActorSystem"
+      ],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "spawn_actor・tell・ask・ask_withの署名を共有するopaque actor identity 3型を、既存close candidateの関数挙動を変更せず、構築権限・clone/drop・scheduler capability・停止後利用まで一組で確定する"
+    },
+    {
+      "sliceId": "P11A-02-channel-metrics",
+      "family": "concurrency-channel-metrics",
+      "typeApiIds": [
+        "CURRENT-concurrency-type:ChannelId",
+        "CURRENT-concurrency-type:ChannelMetricOptions",
+        "CURRENT-concurrency-type:ChannelMetricsHandle",
+        "CURRENT-concurrency-type:ChannelMetricsSample"
+      ],
+      "dependsOn": ["P11A-01-actor-core"],
+      "state": "complete",
+      "reason": "channel_metrics・snapshot_channel_metricsの識別子、設定、観測handle、snapshot recordを同じproducer/consumer境界とclock domainで閉じる"
+    },
+    {
+      "sliceId": "P11A-03-channel-codec-endpoints",
+      "family": "concurrency-channel-dsl",
+      "typeApiIds": [
+        "CURRENT-concurrency-type:Codec",
+        "CURRENT-concurrency-type:DslReceiver",
+        "CURRENT-concurrency-type:DslSender"
+      ],
+      "dependsOn": ["P11A-02-channel-metrics"],
+      "state": "complete",
+      "reason": "create_channel・send・receive・close_channelが共有するcodecとendpoint identityを、identity codec限定の現行実装、backpressure、close後利用、型parameter保持と合わせて確定する"
+    }
+  ],
+  "closureEvidenceSchema": "reml.stdlib-api-gate-evidence/2",
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

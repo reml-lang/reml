@@ -1,0 +1,49 @@
+module Spec.Matrix.S2_2.A4.Repetition
+
+use std.parse as Parse
+
+let sc = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+let list0 = Parse.sep_by(sym("a"), sym(","))
+let list1 = Parse.sep_by1(sym("b"), sym(","))
+let maybe = Parse.opt(sym("c"))
+let many_items = Parse.many(sym("d"))
+let many1_items = Parse.many1(sym("e"))
+let limited = Parse.repeat(sym("f"), 1, Some(2))
+let until = Parse.many_till(sym("g"), sym(";"))
+
+let parser =
+  Parse.skip_r(
+    Parse.map(
+      Parse.then_(
+        Parse.then_(
+          Parse.then_(
+            Parse.then_(
+              Parse.then_(
+                Parse.then_(list0, Parse.skip_l(sym("|"), list1)),
+                Parse.skip_l(sym("|"), maybe)
+              ),
+              Parse.skip_l(sym("|"), many_items)
+            ),
+            Parse.skip_l(sym("|"), many1_items)
+          ),
+          Parse.skip_l(sym("|"), limited)
+        ),
+        Parse.skip_l(sym("|"), until)
+      ),
+      |_| ()
+    ),
+    Parse.eof()
+  )
+
+fn main() -> Str {
+  let input = "a,a|b,b|c|ddd|ee|ff|ggg;"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

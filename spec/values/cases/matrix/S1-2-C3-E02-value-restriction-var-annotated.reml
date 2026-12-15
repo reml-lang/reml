@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_2.C3.ValueRestrictionVarAnnotated
+
+use std.errors
+
+fn main() -> Int {
+  var id: (Int) -> Int = |x| x
+  let result = id(10)
+  result
+}

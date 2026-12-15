@@ -1,0 +1,12 @@
+type Reading = | Measured(int) | Missing
+
+fn score(value: Reading) -> int =
+  match value with
+  | Measured(amount) when amount > 0 -> amount
+  | Measured(_) -> 0
+  | Reading.Missing -> 0
+
+fn main() -> int {
+  let (value, _) = (Measured(42), true)
+  score(value)
+}

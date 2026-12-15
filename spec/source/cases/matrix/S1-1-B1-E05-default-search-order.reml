@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.B1.DefaultSearchOrder
+
+use package.Current.CurrentSymbol
+use package.Parent.ParentSymbol
+use package.Root.RootSymbol
+use std.errors
+
+fn main() -> Int {
+  0
+}

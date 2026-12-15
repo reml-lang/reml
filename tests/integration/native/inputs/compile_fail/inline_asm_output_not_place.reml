@@ -1,0 +1,14 @@
+module Examples.Native.CompileFail.InlineAsmOutputNotPlace
+
+@cfg(target_family: "unix")
+@unstable("inline_asm")
+unsafe fn invalid_output() -> Unit !{native}
+{
+  unsafe {
+    inline_asm(
+      "nop",
+      outputs("=r": 0),
+      options("volatile")
+    )
+  }
+}

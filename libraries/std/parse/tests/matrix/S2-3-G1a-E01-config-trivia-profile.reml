@@ -1,0 +1,81 @@
+module Spec.Matrix.S2_3.G1a.ConfigTriviaProfile
+
+use std.errors
+use std.parse as Parse
+use std.parse as Lex
+
+fn is_some<T>(value: Option<T>) -> Bool =
+  match value with
+    | Some(_) -> true
+    | Option.None -> false
+
+fn is_none<T>(value: Option<T>) -> Bool =
+  match value with
+    | Some(_) -> false
+    | Option.None -> true
+
+let strict_profile = {
+  block: [],
+  doc_comment: None,
+  hash_inline: false,
+  line: [],
+  shebang: false,
+}
+
+let json_profile = {
+  block: [
+    { start: "/*", end: "*/", nested: false }
+  ],
+  doc_comment: None,
+  hash_inline: false,
+  line: ["//"],
+  shebang: true,
+}
+
+let toml_profile = {
+  block: [],
+  doc_comment: None,
+  hash_inline: true,
+  line: ["#", "//"],
+  shebang: false,
+}
+
+let parser_strict =
+  then_(
+    Lex.config_symbol(strict_profile, "{"),
+    then_(
+      Lex.config_lexeme(strict_profile, Lex.string("key")),
+      Lex.config_symbol(strict_profile, "}")
+    )
+  )
+
+let parser_json =
+  then_(
+    Lex.config_trivia(json_profile),
+    then_(
+      Lex.config_symbol(json_profile, "{"),
+      then_(
+        Lex.config_lexeme(json_profile, Lex.string("key")),
+        Lex.config_symbol(json_profile, "}")
+      )
+    )
+  )
+
+let parser_toml =
+  then_(
+    Lex.config_lexeme(toml_profile, Lex.string("key")),
+    then_(
+      Lex.config_symbol(toml_profile, "="),
+      Lex.config_lexeme(toml_profile, Lex.string("value"))
+    )
+  )
+
+fn main() -> Str {
+  let strict_input = "{ // comment\n key }"
+  let json_input = "#!reml\n{ // comment\n key /* tail */ }"
+  let toml_input = "key = value # trailing\n"
+  let strict_ok = is_none(Parse.run(parser_strict, strict_input, Parse.run_config.default()).value)
+  let json_ok = is_some(Parse.run(parser_json, json_input, Parse.run_config.default()).value)
+  let toml_ok = is_some(Parse.run(parser_toml, toml_input, Parse.run_config.default()).value)
+  if strict_ok && json_ok && toml_ok then "ok" else "error"
+}

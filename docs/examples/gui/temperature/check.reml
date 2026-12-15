@@ -1,0 +1,28 @@
+fn show(m: Model) {
+  let nodes = view(m).nodes
+  assert(nodes[3].node.label == m.celsius)
+  assert(nodes[6].node.label == m.fahrenheit)
+  let _ = println("{m.celsius} °C  =  {m.fahrenheit} °F")
+}
+
+fn main() -> int {
+  let empty = initial()
+  assert(!view(empty).nodes[7].node.enabled)
+
+  let ice = update(empty, .Celsius("0"))
+  show(ice)
+  let warm = update(ice, .Fahrenheit("98.6"))
+  show(warm)
+  let cold = update(warm, .Celsius("-40"))
+  show(cold)
+  let third = update(cold, .Fahrenheit("33"))
+  assert(third.celsius == "0.56")
+
+  let invalid = update(third, .Celsius("-"))
+  assert(invalid.celsius == "-" && invalid.fahrenheit == "")
+  let _ = println(view(invalid).nodes[8].node.label)
+  let clear = update(invalid, .Clear)
+  assert(clear.error == "" && !view(clear).nodes[7].node.enabled)
+  assert(update(ice, .Fahrenheit("")).celsius == "")
+  0
+}

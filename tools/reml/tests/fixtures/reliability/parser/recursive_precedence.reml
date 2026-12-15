@@ -1,0 +1,24 @@
+use std.parse as Parse
+
+fn atom() -> Parser<int> = Parse.string("1").map(|_| 1)
+fn add(left: int, right: int) -> int = left + right
+
+fn grammar() -> Parser<int> =
+  Parse.recursive("expression", |expr| {
+    let operand = atom().or(Parse.between(Parse.string("("), expr, Parse.string(")")))
+    let plus = Parse.string("+").map(|_| add)
+    Parse.op.precedence(operand, {})
+      .level(|level| level.infixl(plus))
+      .build()
+  })
+
+fn main() -> int {
+  let parser = grammar()
+  let nested = Parse.parse_all(parser, "(1+(1+1))+1").value
+  let missing_close = Parse.parse_all(parser, "(1+1").value
+  let trailing = Parse.parse_all(parser, "1+1)").value
+  let direct = Parse.run(parser, "(1+1)", Parse.run_config.default()).value
+  match (nested, missing_close, trailing, direct) with
+  | (Some(4), Option.None, Option.None, Some(2)) -> 0
+  | _ -> 1
+}

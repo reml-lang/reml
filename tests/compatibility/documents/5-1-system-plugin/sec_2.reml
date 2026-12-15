@@ -1,0 +1,26 @@
+use std.interop.c.types.size_t
+
+pub type Ptr<T>
+pub type MutPtr<T>
+pub type SyscallError
+pub type i32
+pub type u8
+pub type Option<T>
+pub type WindowsSyscalls
+pub type MacOSSyscalls
+pub type WasiSyscalls
+
+pub type alias LinuxSyscalls = {
+  sys_read: fn(fd: Int32, buf: MutPtr<UInt8>, len: size_t) -> Result<size_t, SyscallError>,
+  sys_write: fn(fd: Int32, buf: Ptr<UInt8>, len: size_t) -> Result<size_t, SyscallError>,
+  sys_openat: fn(dirfd: Int32, path: Ptr<UInt8>, flags: Int32, mode: Int32) -> Result<Int32, SyscallError>,
+  sys_close: fn(fd: Int32) -> Result<(), SyscallError>,
+  // 追加候補: epoll, mmap, clone 等
+}
+
+pub type PlatformSyscalls = {
+  linux: Option<LinuxSyscalls>,
+  windows: Option<WindowsSyscalls>,
+  macos: Option<MacOSSyscalls>,
+  wasi: Option<WasiSyscalls>,
+}

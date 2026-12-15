@@ -1,0 +1,22 @@
+use std.random as Random
+
+fn main() -> int {
+  let weather = ["晴れ", "曇り", "雨"]
+  // 行は今日、列は翌日の天気。各行の合計は8。
+  let transition: int[3][3] = [
+    [6, 2, 0],
+    [2, 4, 2],
+    [1, 3, 4],
+  ]
+
+  let rng = Random.seeded(1, RandomAlgorithm.Stable)
+  var state = 0
+  let _ = printf("0日目 {}\n", weather[state])
+  for day in 1..=12 {
+    state = match Random.weighted_index(rng, transition[state]) with
+    | Ok(next) -> next
+    | Err(_) -> panic("遷移の重みが不正です")
+    let _ = printf("{}日目 {}\n", day, weather[state])
+  }
+  0
+}

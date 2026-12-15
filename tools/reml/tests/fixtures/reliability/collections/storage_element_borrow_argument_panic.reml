@@ -1,0 +1,13 @@
+use std.collections.buffer as Work
+use std.io as Io
+
+fn read(element: &Slot<int>, _marker: int) -> int = element.value
+
+fn main() -> int {
+  let items = Buffer([Slot(7)])
+  defer {
+    Work.push(items, Slot(9))
+    if Work.len(items) == 2 then Io.println("cleanup") else Io.println("invalid length")
+  }
+  read(Work.borrow_at(items, 0), panic("後続引数の中断"))
+}

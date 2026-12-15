@@ -1,0 +1,9 @@
+module Runtime.Smoke.P30017OrdinaryCollectionsAotTarget
+
+use std.collections.map as Map
+
+fn main() -> Int {
+  let map = Map.empty_map()
+    |> Map.insert(7, "seven")
+  if Map.contains_key(map, 7) then 0 else 1
+}

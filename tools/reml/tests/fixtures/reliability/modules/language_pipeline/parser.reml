@@ -1,0 +1,21 @@
+module Parser
+
+use std.text as Text
+
+enum Expr =
+  | Number(Int)
+  | Add(Expr, Expr)
+  | Multiply(Expr, Expr)
+
+fn evaluate(expr: Expr) -> Int {
+  match expr with
+  | Number(value) -> value
+  | Add(left, right) -> evaluate(left) + evaluate(right)
+  | Multiply(left, right) -> evaluate(left) * evaluate(right)
+}
+
+pub fn parse_expression(source: Str) -> Int {
+  if Text.starts_with(source, "1 + 2 * 3") then
+    evaluate(Add(Number(1), Multiply(Number(2), Number(3))))
+  else 0
+}

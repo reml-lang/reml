@@ -1,0 +1,13 @@
+module Runtime.Smoke.AuthoringEncodeThirdTypeAot
+
+fn schema_record_identity(value: SchemaRecord<Json>) -> SchemaRecord<Json> = {
+  let _copy = value
+  value
+}
+
+fn type_ref_identity(value: TypeRef<Json>) -> TypeRef<Json> = {
+  let _copy = value
+  value
+}
+
+fn main() -> Int = 0

@@ -1,0 +1,15 @@
+module Runtime.Smoke.P30025OrdinaryTextCompatibility
+
+use std.collections.list as List
+use std.text as Text
+
+fn main() -> Int {
+  let chars = Text.string.chars("A🙂é")
+  let parts = Text.string.split("a🙂🙂b", "🙂")
+  let empty = Text.string.is_empty("")
+  let trimmed = Text.string.trim(" legacy　")
+  if empty
+    && trimmed == "legacy"
+  then 0
+  else 1
+}

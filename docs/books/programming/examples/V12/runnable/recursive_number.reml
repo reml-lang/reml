@@ -1,0 +1,20 @@
+module Book.V12.RecursiveNumber
+
+use std.parse as Parse
+
+fn no_space() -> Parser<()> = Parse.ok(())
+fn sym(text: string) -> Parser<()> = Parse.symbol(no_space(), text)
+fn number() -> Parser<string> = Parse.int10()
+
+fn nested_number() -> Parser<string> {
+  Parse.recursive("nested_number", |self| {
+    number().or(sym("(").skip_l(self).skip_r(sym(")")))
+  })
+}
+
+fn main() -> int {
+  let result = Parse.run(nested_number(), "(((42)))", Parse.run_config.default())
+  match result.value with
+  | Some("42") -> { let _ = println("V12 recursive-number=ok"); 0 }
+  | _ -> { let _ = println("V12 recursive-number=ng"); 1 }
+}

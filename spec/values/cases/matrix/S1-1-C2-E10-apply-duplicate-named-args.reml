@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.C2.ApplyDuplicateNamedArgs
+
+use std.errors
+
+fn add(a: Int, b: Int) -> Int = a + b
+
+fn main() -> Int {
+  add(a: 1, a: 2)
+}

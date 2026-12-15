@@ -1,0 +1,10 @@
+module Examples.Practical.StdToolsTest.Snapshot.BasicOk
+
+use std.tools.test as Test
+
+fn main() -> string {
+  let outcome = Test.assert_snapshot("std_tools_test_basic", "alpha")
+  match outcome with
+    | Ok(_) -> "snapshot:ok"
+    | Err(_) -> "snapshot:error"
+}

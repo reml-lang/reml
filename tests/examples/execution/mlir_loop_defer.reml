@@ -1,0 +1,41 @@
+fn record(value: i64) -> i64 {
+  let _ = std.io.println("break value")
+  value
+}
+
+fn main() -> i64 {
+  var attempt: i64 = 0
+  var trace: i64 = 0
+  let result = loop {
+    attempt = attempt + 1
+    defer {
+      let _ = std.io.println("outer first")
+      trace = trace * 10 + 1
+    }
+    defer {
+      let _ = std.io.println("outer last")
+      trace = trace * 10 + 2
+    }
+    let _ = {
+      defer {
+        let _ = std.io.println("inner first")
+        trace = trace * 10 + 3
+      }
+      if attempt == 1 then {
+        let _ = std.io.println("continue")
+        continue
+      }
+      defer {
+        let _ = std.io.println("inner last")
+        trace = trace * 10 + 4
+      }
+      break record(trace - 279)
+    }
+  }
+  if result == 42 {
+    if trace == 3214321 {
+      let _ = std.io.println("loop value 42")
+      result
+    } else { 1 }
+  } else { 2 }
+}

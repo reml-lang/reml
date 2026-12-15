@@ -1,0 +1,21 @@
+module Runtime.Smoke.StdCanonicalTask
+
+use std.concurrency.task as Task
+
+fn main() -> Int {
+  let _ = println("[std-canonical-task] start")
+  let token = Task.cancel_token_new()
+  let _ = println("[std-canonical-task] checkpoint: sleep payload")
+  let _ = Task.sleep_ms_payload(1)
+  let _ = println("[std-canonical-task] checkpoint: io payload")
+  let payload = Task.wait_io_ms_payload(0)
+  let _ = println("[std-canonical-task] checkpoint: timeout payload")
+  let _ = Task.timeout_payload(payload, 0, "runtime_bridge")
+  let _ = println("[std-canonical-task] checkpoint: cancel-after payload")
+  let _ = Task.cancel_after_ms_payload(5, token)
+  let _ = println("[std-canonical-task] checkpoint: cancel and free token")
+  let _ = Task.cancel_token_cancel(token)
+  let _ = Task.cancel_token_free(token)
+  let _ = println("[std-canonical-task] end")
+  0
+}

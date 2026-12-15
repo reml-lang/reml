@@ -1,0 +1,8 @@
+fn main() -> int {
+  var remaining = 20
+  let completed = loop {
+    if remaining == 0 then { break 20 }
+    remaining = remaining - 1
+  }
+  completed + 22
+}

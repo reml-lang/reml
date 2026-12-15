@@ -1,0 +1,20 @@
+type FlowController = {
+  mode: FlowMode,
+  high_watermark: Int,
+  low_watermark: Int,
+  policy: FlowPolicy
+}
+
+enum FlowMode = Auto | Push | Pull | Hybrid
+
+type FlowPolicy =
+  | Manual { on_demand: fn() -> Demand }
+  | Auto { backpressure: BackpressureSpec }
+
+type Demand = { bytes: Int, frames: Int }
+
+type alias BackpressureSpec = {
+  max_lag: Option<Duration>,
+  debounce: Option<Duration>,
+  throttle: Option<Duration>
+}

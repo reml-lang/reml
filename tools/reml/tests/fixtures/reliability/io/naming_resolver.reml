@@ -1,0 +1,110 @@
+use std.net.naming as Naming
+use std.concurrency.task as Task
+use std.time as Clock
+
+fn marked(path: Str) -> Bool !{io, io.blocking} {
+  Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
+}
+
+fn mark(path: Str) -> Bool !{io, io.blocking} {
+  Result.is_ok(std.io.with_writer(std.path.from_string(path), |_writer| Ok(())))
+}
+
+fn token(cancel: Bool) -> Result<Cancellation, AsyncError> {
+  Task.with_task_scope(|scope| {
+    let cancellation = Task.cancellation(scope)
+    if cancel { let _ = Task.task_scope.cancel_all(scope, None) }
+    Ok(cancellation)
+  })
+}
+
+fn options(deadline: Option<Deadline>, cancellation: Cancellation) -> ResolveOptions {
+  {ipv4: true, ipv6: true, max_results: 8 as UInt, deadline: deadline, cancellation: cancellation}
+}
+
+fn error_is(result: Result<List<SocketAddress>, ResolveError>, kind: Str) -> Bool {
+  match result with
+  | Err(error) -> Naming.error_kind(error) == kind
+  | Ok(_) -> false
+}
+
+fn has_addresses(result: Result<List<SocketAddress>, ResolveError>) -> Bool {
+  match result with
+  | Ok(addresses) -> !std.collections.list.is_empty(addresses)
+  | Err(_) -> false
+}
+
+fn check_preflight(cancellation: Cancellation, cancelled: Cancellation, expired: Deadline) -> Bool {
+  let host = "resolver-before.localhost"
+  let expired_options = options(Some(expired), cancellation)
+  let cancelled_options = options(None, cancelled)
+  error_is(Naming.resolve(host, Some("443"), expired_options), "deadline_expired") &&
+  error_is(Naming.resolve_async(host, Some("443"), expired_options), "deadline_expired") &&
+  error_is(Naming.resolve(host, Some("443"), cancelled_options), "cancelled") &&
+  error_is(Naming.resolve_async(host, Some("443"), cancelled_options), "cancelled") &&
+  !marked("unexpected-started")
+}
+
+fn check_async_wait(cancellation: Cancellation) -> Bool {
+  let waiting = spawn async {
+    match Clock.deadline.after(Clock.duration.from_millis(650)) with
+    | Ok(deadline) -> {
+      let result = Naming.resolve_async("resolver-async.localhost", Some("443"), options(Some(deadline), cancellation))
+      let returned = mark("async-returned")
+      returned && error_is(result, "deadline_expired") && !marked("async-finished")
+    }
+    | Err(_) -> false
+  }
+  while !marked("async-started") { () }
+  let peer = spawn async { mark("scheduler-peer") && !marked("async-returned") }
+  let peer_ran = match join peer with
+  | Ok(value) -> value
+  | Err(_) -> false
+  let returned_early = match join waiting with
+  | Ok(value) -> value
+  | Err(_) -> false
+  let released = mark("async-release")
+  while !marked("async-finished") { () }
+  peer_ran && returned_early && released && has_addresses(Naming.resolve_async("localhost", Some("443"), options(None, cancellation)))
+}
+
+fn check_sync_wait(cancellation: Cancellation) -> Bool {
+  match Clock.deadline.after(Clock.duration.from_millis(80)) with
+  | Ok(deadline) -> {
+    let result = Naming.resolve("resolver-sync.localhost", Some("443"), options(Some(deadline), cancellation))
+    marked("sync-finished") && error_is(result, "deadline_expired")
+  }
+  | Err(_) -> false
+}
+
+fn check_active_cancellation() -> Result<Bool, AsyncError> {
+  Task.with_task_scope(|scope| {
+    let cancellation = Task.cancellation(scope)
+    let trigger = spawn async {
+      while !marked("cancel-started") { () }
+      let _ = Task.task_scope.cancel_all(scope, None)
+    }
+    let result = Naming.resolve_async("resolver-cancel.localhost", Some("443"), options(None, cancellation))
+    let stopped_early = error_is(result, "cancelled") && !marked("cancel-finished")
+    let released = mark("cancel-release")
+    let _ = join trigger
+    while !marked("cancel-finished") { () }
+    Ok(stopped_early && released)
+  })
+}
+
+fn main() -> Int64 {
+  match (token(false), token(true), Clock.deadline.after(Clock.duration.from_millis(0))) with
+  | (Ok(cancellation), Ok(cancelled), Ok(expired)) -> {
+    if !check_preflight(cancellation, cancelled, expired) { 2 }
+    else if !check_async_wait(cancellation) { 3 }
+    else if !check_sync_wait(cancellation) { 4 }
+    else if !error_is(Naming.resolve_async("resolver-fail.localhost", Some("443"), options(None, cancellation)), "lookup_failed") { 5 }
+    else {
+      match check_active_cancellation() with
+      | Ok(true) -> 42
+      | _ -> 6
+    }
+  }
+  | _ -> 1
+}

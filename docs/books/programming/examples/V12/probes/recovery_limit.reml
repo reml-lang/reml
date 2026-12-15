@@ -1,0 +1,24 @@
+module Book.V12.ProbeRecoveryLimit
+use std.parse as Parse
+
+let trailing = Parse.ok(())
+
+fn sync() -> Parser<()> {
+  Parse.symbol(trailing, ";")
+}
+
+fn main() -> int {
+  let profile = Parse.recovery_profile.with_sync_token(
+    Parse.recovery_profile.new(Parse.recovery_mode.collect(), 0),
+    ";",
+  )
+  let config = Parse.run_config.with_recovery(Parse.run_config.default(), profile)
+  let result = Parse.run(
+    Parse.recover_with_default(Parse.int10(), sync(), "default"),
+    "x;rest",
+    config,
+  )
+  match result.value with
+  | Option.None -> if result.recovered then 1 else 0
+  | Some(_) -> 1
+}

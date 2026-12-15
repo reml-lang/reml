@@ -1,0 +1,6 @@
+module Book.V07.FormatHex
+
+fn main() -> int {
+  let rendered = format("code={:x}", 255)
+  if rendered == "code=ff" then 0 else 1
+}

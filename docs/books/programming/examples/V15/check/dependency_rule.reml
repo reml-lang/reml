@@ -1,0 +1,13 @@
+module Book.V15.DependencyRule
+
+use std.collections.list as List
+
+type ModuleRule = { owner: string, imports_platform: bool, effects: List<string> }
+
+fn domain_safe(rule: ModuleRule) -> bool {
+  !rule.imports_platform && List.is_empty(rule.effects)
+}
+
+fn main() -> int {
+  if domain_safe({ owner: "session.domain", imports_platform: false, effects: List.empty() }) then 0 else 1
+}

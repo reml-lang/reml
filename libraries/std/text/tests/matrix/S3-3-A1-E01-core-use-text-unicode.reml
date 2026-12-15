@@ -1,0 +1,14 @@
+module Spec.Matrix.S3_3.A1.StdUseTextUnicode
+
+use std as Core
+use std.text as Text
+use std.text.unicode as Unicode
+
+type alias Grapheme = Str
+
+fn Unicode.segment_graphemes(text: Str) -> List<Grapheme> = [text]
+
+fn main() -> Int {
+  let _parts = Unicode.segment_graphemes("hi")
+  0
+}

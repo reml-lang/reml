@@ -1,0 +1,28 @@
+module Examples.Landscape
+use package(Gui).gui as Gui
+use package(Gui).gui.{View, Column, CanvasView, Button}
+use package(Draw).draw as Draw
+
+type Msg = | Toggle
+
+fn update(night: bool, msg: Msg) -> bool =
+  match msg with
+  | .Toggle -> !night
+
+fn paint(canvas: &write Canvas, night: bool) -> Result<(), GuiError> !{gui, write} {
+  let sky = if night then 0x182444 else 0x8CD6F7
+  let sea = if night then 0x123053 else 0x007C91
+  let light = if night then 0xFFF4D2 else 0xFFB329
+  try Draw.clear(canvas, Draw.size(288, 144), Draw.hex(sky))
+  try Draw.fill(canvas, Draw.rect(204, 20, 40, 40), Draw.hex(light))
+  Draw.fill(canvas, Draw.rect(0, 96, 288, 48), Draw.hex(sea))
+}
+
+fn view(night: bool) -> View<Msg> = Column([
+  CanvasView(|canvas| paint(canvas, night), key: 10, width: 288, height: 144,
+    alt: if night then "夜の海と月" else "昼の海と太陽"),
+  Button(if night then "昼にする" else "夜にする", on_press: .Toggle),
+], padding: 16, gap: 8)
+
+fn main() -> int =
+  Gui.run(title: "海辺の風景", size: (320, 222), initial: false, update: update, view: view)

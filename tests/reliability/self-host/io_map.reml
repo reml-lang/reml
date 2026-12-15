@@ -1,0 +1,18 @@
+module Survey.IoMap
+use builtin.std.io as IO
+use builtin.std.path as PathApi
+use builtin.std.collections.map as Map
+fn main() -> Int !{io, io_blocking, mut} {
+  let original = Map::insert(Map::empty(), "symbol", 41)
+  let updated = Map::insert(original, "symbol", 42)
+  let map_ok = match (Map::get(original, "symbol"), Map::get(updated, "symbol")) with
+    | (Some(41), Some(42)) -> true
+    | _ -> false
+  let path = PathApi::from_string("reports/build-artifacts/self-host-readiness-20260923/fixtures/io-roundtrip.txt")
+  let options: FileOptions = { append: false, truncate: true, permissions: None }
+  match IO::write_text(path, "Reml構文\n", options) with
+  | Err(_) -> 11
+  | Ok(_) -> match IO::read_text(path, 1024, IO::decode_options_default()) with
+    | Err(_) -> 12
+    | Ok(text) -> if text == "Reml構文\n" && map_ok then 0 else 13
+}

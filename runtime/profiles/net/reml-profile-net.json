@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "reml.runtime-profile-contract/1",
+  "profile": {
+    "id": "reml-profile-net",
+    "namespace": "profile.net",
+    "version": "0.1.0",
+    "versioningOwner": "PROFILE-NET",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:LocalSocketName", "canonicalPath": "profile.net.LocalSocketName", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:LocalListener", "canonicalPath": "profile.net.LocalListener", "declarationKind": "opaque-shared-resource"},
+    {"surfaceKey": "type:LocalStream", "canonicalPath": "profile.net.LocalStream", "declarationKind": "opaque-shared-resource"},
+    {"surfaceKey": "type:ListenOptions", "canonicalPath": "profile.net.ListenOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:ConnectOptions", "canonicalPath": "profile.net.ConnectOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:SocketResource", "canonicalPath": "profile.net.SocketResource", "declarationKind": "sealed-trait"},
+    {"surfaceKey": "type:ShutdownDirection", "canonicalPath": "profile.net.ShutdownDirection", "declarationKind": "sum"},
+    {"surfaceKey": "type:UdpOptions", "canonicalPath": "profile.net.UdpOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:Datagram", "canonicalPath": "profile.net.Datagram", "declarationKind": "operation-generated-readonly-record"}
+  ],
+  "values": [
+    "profile.net.local.bind",
+    "profile.net.local.connect",
+    "profile.net.tcp.accept",
+    "profile.net.tcp.bind",
+    "profile.net.tcp.close",
+    "profile.net.tcp.connect",
+    "profile.net.tcp.local_address",
+    "profile.net.tcp.read",
+    "profile.net.tcp.shutdown",
+    "profile.net.tcp.write",
+    "profile.net.udp.bind",
+    "profile.net.udp.close",
+    "profile.net.udp.local_address",
+    "profile.net.udp.receive_from",
+    "profile.net.udp.send_to"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "Bytes"},
+    {"kind": "named", "path": "Cancellation"},
+    {"kind": "named", "path": "ConnectOptions"},
+    {"kind": "named", "path": "Deadline"},
+    {"kind": "named", "path": "Datagram"},
+    {"kind": "named", "path": "ListenOptions"},
+    {"kind": "named", "path": "LocalListener"},
+    {"kind": "named", "path": "LocalSocketName"},
+    {"kind": "named", "path": "LocalStream"},
+    {"kind": "named", "path": "NetError"},
+    {"kind": "named", "path": "Option"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "ShutdownDirection"},
+    {"kind": "named", "path": "SocketAddress"},
+    {"kind": "named", "path": "SocketResource"},
+    {"kind": "named", "path": "TcpListener"},
+    {"kind": "named", "path": "TcpStream"},
+    {"kind": "named", "path": "UdpOptions"},
+    {"kind": "named", "path": "UdpSocket"},
+    {"kind": "named", "path": "USize"}
+  ],
+  "abi": {
+    "variant": "reml-profile-net-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "versioned-runtime-value",
+    "resultCarrier": "owned-recursive-result-value",
+    "releaseSymbol": "reml_profile_net_value_release_v1",
+    "descriptorSymbol": "reml_profile_net_descriptor_bundle_v1",
+    "routes": [
+      {"path": "profile.net.local.bind", "symbol": "reml_profile_net_local_bind_v1"},
+      {"path": "profile.net.local.connect", "symbol": "reml_profile_net_local_connect_v1"},
+      {"path": "profile.net.tcp.accept", "symbol": "reml_profile_net_tcp_accept_v1"},
+      {"path": "profile.net.tcp.bind", "symbol": "reml_profile_net_tcp_bind_v1"},
+      {"path": "profile.net.tcp.close", "symbol": "reml_profile_net_tcp_close_v2"},
+      {"path": "profile.net.tcp.connect", "symbol": "reml_profile_net_tcp_connect_v2"},
+      {"path": "profile.net.tcp.local_address", "symbol": "reml_profile_net_tcp_local_address_v1"},
+      {"path": "profile.net.tcp.read", "symbol": "reml_profile_net_tcp_read_v1"},
+      {"path": "profile.net.tcp.shutdown", "symbol": "reml_profile_net_tcp_shutdown_v1"},
+      {"path": "profile.net.tcp.write", "symbol": "reml_profile_net_tcp_write_v1"},
+      {"path": "profile.net.udp.bind", "symbol": "reml_profile_net_udp_bind_v1"},
+      {"path": "profile.net.udp.close", "symbol": "reml_profile_net_udp_close_v1"},
+      {"path": "profile.net.udp.local_address", "symbol": "reml_profile_net_udp_local_address_v1"},
+      {"path": "profile.net.udp.receive_from", "symbol": "reml_profile_net_udp_receive_from_v2"},
+      {"path": "profile.net.udp.send_to", "symbol": "reml_profile_net_udp_send_to_v2"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "native-network-provider",
+    "runtimeOwner": "runtime/profiles/net/src/mod.rs",
+    "ambientOsAuthority": false,
+    "target": "aarch64-apple-darwin",
+    "otherTargets": "not-audited",
+    "wasm32": "unsupported",
+    "limits": {
+      "localSocketNameBytes": 103,
+      "listenBacklogMin": 1,
+      "listenBacklogMax": 4096,
+      "readMaxBytes": 16777216,
+      "tcpWriteMaxBytes": 16777216,
+      "udpPayloadMaxBytes": 65507,
+      "udpReceiveMaxBytes": 65507
+    },
+    "cancellationPolicy": "TCP connect checks before transport and before publishing the stream. TCP data I/O and UDP check before each OS attempt and return any result already committed by the OS.",
+    "closePolicy": "TCP validates the sealed SocketResource descriptor. TCP and UDP borrow the shared handle, release the OS socket once, and wake pending I/O. The last owner releases an open socket."
+  }
+}

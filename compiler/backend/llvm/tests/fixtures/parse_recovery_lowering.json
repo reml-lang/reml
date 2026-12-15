@@ -1,0 +1,97 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_recover(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_ternary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_recover\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRecover",
+    "operand": "%parse_ternary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_recover_with_default(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_ternary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_recover_with_default\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRecoverWithDefault",
+    "operand": "%parse_ternary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_recover_until(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_ternary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_recover_until\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRecoverUntil",
+    "operand": "%parse_ternary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_std_parse_recover_with_insert(ptr, ptr, ptr, ptr)",
+      "declare ptr @reml_box_i64(i64)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg2\" }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg3\")] }, Call { result: Some(\"%parse_recover_value3\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_recover_with_insert\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%box2\")] }]",
+    "kind": "ParseRecoverWithInsert",
+    "operand": "%parse_recover_value3",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_std_parse_recover_with_context(ptr, ptr, ptr, ptr)",
+      "declare ptr @reml_box_i64(i64)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg2\" }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg3\")] }, Call { result: Some(\"%parse_recover_value3\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_recover_with_context\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%box2\")] }]",
+    "kind": "ParseRecoverWithContext",
+    "operand": "%parse_recover_value3",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_std_parse_recover_missing(ptr, ptr, ptr, ptr)",
+      "declare ptr @reml_box_i64(i64)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg2\" }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg3\")] }, Call { result: Some(\"%parse_recover_value3\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_recover_missing\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%box2\")] }]",
+    "kind": "ParseRecoverMissing",
+    "operand": "%parse_recover_value3",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_panic_until(ptr, ptr, ptr)",
+      "declare ptr @reml_box_i64(i64)"
+    ],
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg2\")] }, Call { result: Some(\"%parse_recover_value2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_panic_until\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%box1\")] }]",
+    "kind": "ParsePanicUntil",
+    "operand": "%parse_recover_value2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_panic_block(ptr, ptr, ptr, ptr)",
+      "declare ptr @reml_box_i64(i64)"
+    ],
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg3\")] }, Call { result: Some(\"%parse_recover_value2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_panic_block\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%arg2\"), (\"ptr\", \"%box1\")] }]",
+    "kind": "ParsePanicBlock",
+    "operand": "%parse_recover_value2",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_sync_to(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_sync_to\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseSyncTo",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  }
+]

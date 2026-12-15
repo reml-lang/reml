@@ -1,0 +1,344 @@
+module music
+
+// 四分音符を1拍とする。拍位置と長さを区別し、時刻に直す前に約分する。
+pub type Beat = { n: int, d: int }
+pub type Beats = { count: Beat }
+pub type Note<A> = { at: Beat, length: Beats, value: A }
+pub type Score<A> = { notes: List<Note<A>>, length: Beats }
+pub type Pattern<A> = { values: List<A>, per_bar: int, gate: Beats }
+pub type MusicError = InvalidBeat | InvalidPattern | InvalidPitch | Overflow | InvalidClock | Committed | Paused
+
+fn gcd(a: int, b: int) -> int {
+  var x = a
+  var y = b
+  while y != 0 {
+    let r = x % y
+    x = y
+    y = r
+  }
+  x
+}
+
+fn valid(p: Beat) -> bool =
+  p.n >= 0 && p.n <= 2000000000 && p.d > 0 && p.d <= 2000000000
+
+pub fn beat(n: int, d: int = 1) -> Result<Beat, MusicError> {
+  if n < 0 || d <= 0 then return Err(.InvalidBeat)
+  let g = gcd(n, d)
+  let result: Beat = { n: n / g, d: d / g }
+  if valid(result) then Ok(result) else Err(.Overflow)
+}
+
+pub fn beats(n: int, d: int = 1) -> Result<Beats, MusicError> {
+  try let count = beat(n, d)
+  Ok({ count: count })
+}
+
+fn before(a: Beat, b: Beat) -> bool = a.n * b.d < b.n * a.d
+
+pub fn advance(at: Beat, length: Beats) -> Result<Beat, MusicError> {
+  let b = length.count
+  if !valid(at) || !valid(b) then return Err(.InvalidBeat)
+  beat(at.n * b.d + b.n * at.d, at.d * b.d)
+}
+
+fn distance(a: Beat, b: Beat) -> Result<Beats, MusicError> =
+  beats(b.n * a.d - a.n * b.d, a.d * b.d)
+
+pub fn rest<A>(length: Beats) -> Score<A> = { length, notes: [] }
+
+pub fn chord<A>(values: List<A>, length: Beats) -> Score<A> {
+  let start: Beat = { n: 0, d: 1 }
+  { length, notes: [for value in values -> { at: start, length, value }] }
+}
+
+pub fn delay<A>(score: Score<A>, by: Beats) -> Result<Score<A>, MusicError> {
+  try let end = advance(score.length.count, by)
+  let notes = [for entry in score.notes -> {
+    try let at = advance(entry.at, by)
+    entry with { at }
+  }]
+  Ok({ notes, length: { count: end } })
+}
+
+// 同時刻の項目もそのまま残す。列挙の順番はパート順、次に各パート内の順。
+pub fn parallel<A>(parts: List<Score<A>>) -> Score<A> {
+  var length: Beats = { count: { n: 0, d: 1 } }
+  for part in parts {
+    if before(length.count, part.length.count) { length = part.length }
+  }
+  { length, notes: [for part in parts -> for entry in part.notes -> entry] }
+}
+
+pub fn sequence<A>(parts: List<Score<A>>) -> Result<Score<A>, MusicError> {
+  try var offset = beats(0)
+  let shifted = [for part in parts -> {
+    try let placed = delay(part, offset)
+    offset = placed.length
+    placed
+  }]
+  Ok(parallel(shifted))
+}
+
+pub fn repeat_score<A>(score: Score<A>, times: int) -> Result<Score<A>, MusicError> {
+  if times < 0 then return Err(.InvalidPattern)
+  let parts = [for i in 0..times -> score]
+  sequence(parts)
+}
+
+fn earlier(a: Beat, b: Beat) -> Beat = if before(a, b) then a else b
+fn later(a: Beat, b: Beat) -> Beat = if before(a, b) then b else a
+
+// 区間は半開。区間をまたぐ音符は切り詰めて、区間の先頭を新しい原点にする。
+pub fn slice<A>(score: Score<A>, start: Beat, length: Beats) -> Result<Score<A>, MusicError> {
+  try let end = advance(start, length)
+  if length.count.n == 0 then return Ok(rest(length))
+  let notes = [for entry in score.notes ->
+    when before(entry.at, end) && before(start, try advance(entry.at, entry.length)) then {
+      try let stop = advance(entry.at, entry.length)
+      let left = later(entry.at, start)
+      let right = earlier(end, stop)
+      try let offset = distance(start, left)
+      try let clipped = distance(left, right)
+      { at: offset.count, length: clipped, value: entry.value }
+    }]
+  Ok({ notes, length })
+}
+
+pub fn pattern<A>(values: List<A>, per_bar: int, gate: Beats) -> Result<Pattern<A>, MusicError> =
+  if len(values) == 0 || per_bar < 1 || !valid(gate.count) || gate.count.n == 0
+  then Err(.InvalidPattern) else Ok({ values, per_bar, gate })
+
+pub fn take_bars<A>(pattern: Pattern<A>, bars: int, beats_per_bar: int = 4) -> Result<Score<A>, MusicError> {
+  if bars < 0 || beats_per_bar < 1 || pattern.per_bar < 1 || len(pattern.values) == 0
+    then return Err(.InvalidPattern)
+  if bars > 2000000000 / beats_per_bar || bars > 2000000000 / pattern.per_bar
+    then return Err(.Overflow)
+  try let length = beats(bars * beats_per_bar)
+  let count = bars * pattern.per_bar
+  let notes = [for i in 0..count -> {
+    try let at = beat(i * beats_per_bar, pattern.per_bar)
+    { at, length: pattern.gate, value: pattern.values[i % len(pattern.values)] }
+  }]
+  Ok({ length, notes })
+}
+
+pub fn transpose(score: Score<int>, semitones: int) -> Result<Score<int>, MusicError> {
+  let notes: List<Note<int>> = [for entry in score.notes -> {
+    if entry.value < 0 || entry.value > 127 || semitones < -entry.value || semitones > 127 - entry.value
+      then return Err(.InvalidPitch)
+    entry with { value: entry.value + semitones }
+  }]
+  Ok(score with { notes })
+}
+
+pub fn midi_hz(pitch: int) -> Result<float, MusicError> {
+  if pitch < 0 || pitch > 127 then return Err(.InvalidPitch)
+  var hz = 440.0
+  let ratio = 1.0594630943592953
+  if pitch > 69 {
+    for i in 69..pitch { hz = hz * ratio }
+  } else {
+    for i in pitch..69 { hz = hz / ratio }
+  }
+  Ok(hz)
+}
+
+// 曲頭のフレームと、四分音符を1とする拍子・テンポ表。表は拍0から昇順。
+pub type Tempo = { at: Beat, bpm: int }
+pub type Transport = {
+  rate: int, origin: int, bar: Beats, tempos: List<Tempo>,
+  boundary: int, paused: bool, cancelled: bool
+}
+pub type Late = Skip | Immediately
+pub type Scheduled<A> = { start: int, stop: int, value: A, late: bool, skipped: bool }
+
+pub fn transport(rate: int, origin: int, tempos: List<Tempo>, top: int = 4, bottom: int = 4)
+    -> Result<Transport, MusicError> {
+  if (rate != 44100 && rate != 48000) || origin < 0 || len(tempos) == 0
+    then return Err(.InvalidClock)
+  if top < 1 || top > 128 || bottom < 1 || bottom > 128 then return Err(.InvalidClock)
+  var unit = bottom
+  while unit % 2 == 0 { unit = unit / 2 }
+  if unit != 1 || tempos[0].at.n != 0 then return Err(.InvalidClock)
+  for i in 0..len(tempos) {
+    let row = tempos[i]
+    if !valid(row.at) || row.bpm < 1 || row.bpm > 1000 then return Err(.InvalidClock)
+    if i > 0 {
+      if !before(tempos[i - 1].at, row.at) then return Err(.InvalidClock)
+    }
+  }
+  try let bar = beats(top * 4, bottom)
+  Ok({ rate, origin, bar, tempos, boundary: 0, paused: false, cancelled: false })
+}
+
+fn plus(a: int, b: int) -> Result<int, MusicError> =
+  if a < 0 || b < 0 || a > 9223372036854775807 - b then Err(.Overflow) else Ok(a + b)
+
+// 区間をまたいでも端数を残す。分子・分母が演算可能な範囲を超えたら拒否する。
+pub fn frame_at(t: Transport, at: Beat) -> Result<int, MusicError> {
+  if !valid(at) || len(t.tempos) == 0 then return Err(.InvalidBeat)
+  var whole = t.origin
+  try var fraction = beat(0)
+  for i in 0..len(t.tempos) {
+    let row = t.tempos[i]
+    if !before(row.at, at) then return Ok(whole)
+    var end = at
+    if i + 1 < len(t.tempos) { end = earlier(at, t.tempos[i + 1].at) }
+    try let span = distance(row.at, end)
+    let n = span.count.n * 60 * t.rate
+    let d = span.count.d * row.bpm
+    try let remainder = beats(n % d, d)
+    try let total = advance(fraction, remainder)
+    try let next = plus(whole, n / d + total.n / total.d)
+    whole = next
+    fraction = { n: total.n % total.d, d: total.d }
+  }
+  Ok(whole)
+}
+
+fn bar_start(t: Transport, index: int) -> Result<int, MusicError> {
+  try let at = beat(index * t.bar.count.n, t.bar.count.d)
+  frame_at(t, at)
+}
+
+pub fn next_bar(t: Transport) -> Result<int, MusicError> {
+  if t.paused then return Err(.Paused)
+  if t.boundary <= t.origin then return Ok(t.origin)
+  var left = 0
+  var right = 1
+  while (try bar_start(t, right)) <= t.boundary {
+    left = right
+    right = right * 2
+  }
+  while left + 1 < right {
+    let middle = (left + right) / 2
+    try let at = bar_start(t, middle)
+    if at <= t.boundary { left = middle } else { right = middle }
+  }
+  bar_start(t, right)
+}
+
+// 受理済みの区間は [0, boundary)。休止中は機器だけを進め、再開時に原点をずらす。
+pub fn commit(t: Transport, until: int) -> Result<Transport, MusicError> {
+  if t.paused then return Err(.Paused)
+  if until < t.boundary then return Err(.Committed)
+  Ok(t with { boundary: until })
+}
+
+pub fn pause(t: Transport) -> Transport = t with { paused: true }
+
+pub fn resume(t: Transport, now: int) -> Result<Transport, MusicError> {
+  if !t.paused || now < t.boundary then return Err(.InvalidClock)
+  try let origin = plus(t.origin, now - t.boundary)
+  Ok(t with { origin, boundary: now, paused: false })
+}
+
+pub fn cancel(t: Transport) -> Transport = t with { cancelled: true }
+
+// 指定位置以降のテンポを置き換える。変更が効く時刻は frame_at で得る。
+pub fn tempo(t: Transport, change: Tempo) -> Result<Transport, MusicError> {
+  if change.bpm < 1 || change.bpm > 1000 then return Err(.InvalidClock)
+  try let first = frame_at(t, change.at)
+  if first < t.boundary then return Err(.Committed)
+  let rows = [for row in t.tempos -> when before(row.at, change.at) then row, change]
+  Ok(t with { tempos: rows })
+}
+
+fn timing<A>(t: Transport, entry: Note<A>, now: int, late: Late) -> Result<Scheduled<A>, MusicError> {
+  try let at = frame_at(t, entry.at)
+  try let end = advance(entry.at, entry.length)
+  try let stop = frame_at(t, end)
+  if stop <= at then return Err(.InvalidBeat)
+  let skip = match late with
+    | .Skip -> true
+    | .Immediately -> false
+  if at < now && !skip {
+    try let last = plus(now, stop - at)
+    return Ok({ start: now, stop: last, value: entry.value, late: true, skipped: false })
+  }
+  Ok({ start: at, stop, value: entry.value, late: at < now, skipped: at < now })
+}
+
+// 呼出側は返った予約の受理後に commit する。前回以降に機器が進んだ分は遅延として報告。
+pub fn window<A>(t: Transport, score: Score<A>, now: int, until: int, late: Late = Late.Skip)
+    -> Result<List<Scheduled<A>>, MusicError> {
+  if t.paused then return Err(.Paused)
+  if now < t.boundary || until <= now then return Err(.Committed)
+  if t.cancelled then return Ok([])
+  let notes = [for entry in score.notes -> {
+    try let start = frame_at(t, entry.at)
+    { entry, start }
+  }]
+  Ok([for item in notes ->
+    when t.boundary <= item.start && item.start < until then try timing(t, item.entry, now, late)])
+}
+
+pub type Bpm = { per_minute: int }
+
+pub fn bpm(value: int) -> Bpm = { per_minute: value }
+
+pub fn clock(rate: int, speed: Bpm, top: int = 4, bottom: int = 4) -> Result<Transport, MusicError> {
+  try let start = beat(0)
+  transport(rate, 0, [{ at: start, bpm: speed.per_minute }], top, bottom)
+}
+
+// 国際式の音名。C4 を中央のド、A4 を 440 Hz とする。
+pub type Pitch = { midi: int }
+pub type Name = C | Cs | Db | D | Ds | Eb | E | F | Fs | Gb | G | Gs | Ab | A | As | Bb | B
+
+pub fn pitch(name: Name, octave: int) -> Result<Pitch, MusicError> {
+  if octave < -1 || octave > 9 then return Err(.InvalidPitch)
+  let offset = match name with
+    | .C -> 0
+    | .Cs | .Db -> 1
+    | .D -> 2
+    | .Ds | .Eb -> 3
+    | .E -> 4
+    | .F -> 5
+    | .Fs | .Gb -> 6
+    | .G -> 7
+    | .Gs | .Ab -> 8
+    | .A -> 9
+    | .As | .Bb -> 10
+    | .B -> 11
+  let midi = (octave + 1) * 12 + offset
+  if midi > 127 then Err(.InvalidPitch) else Ok({ midi: midi })
+}
+
+pub fn frequency(p: Pitch) -> Result<float, MusicError> = midi_hz(p.midi)
+
+pub fn quarter() -> Beats = { count: { n: 1, d: 1 } }
+pub fn eighth() -> Beats = { count: { n: 1, d: 2 } }
+pub fn half() -> Beats = { count: { n: 2, d: 1 } }
+pub fn note(value: Pitch, length: Beats) -> Score<Pitch> = chord([value], length)
+
+pub fn shift(score: Score<Pitch>, semitones: int) -> Result<Score<Pitch>, MusicError> {
+  let notes: List<Note<Pitch>> = [for item in score.notes -> {
+    let n = item.value.midi
+    if n < 0 || n > 127 || semitones < -n || semitones > 127 - n then return Err(.InvalidPitch)
+    item with { value: { midi: n + semitones } }
+  }]
+  Ok(score with { notes })
+}
+
+pub fn cycle<A>(values: List<A>) -> Pattern<A> =
+  { values, per_bar: len(values), gate: eighth() }
+
+pub fn divide<A>(p: Pattern<A>, count: int) -> Pattern<A> = p with { per_bar: count }
+pub fn gate<A>(p: Pattern<A>, length: Beats) -> Pattern<A> = p with { gate: length }
+
+// 拍子が小数拍でも小節頭からの有理数で求める。音列は小節線で巻き戻さない。
+pub fn bars<A>(p: Pattern<A>, count: int, clock: Transport) -> Result<Score<A>, MusicError> {
+  let b = clock.bar.count
+  if !valid(b) || b.n == 0 || count < 0 || p.per_bar < 1 || len(p.values) == 0 ||
+      !valid(p.gate.count) || p.gate.count.n == 0 then return Err(.InvalidPattern)
+  if count > 2000000000 / b.n || count > 2000000000 / p.per_bar ||
+      p.per_bar > 2000000000 / b.d then return Err(.Overflow)
+  try let length = beats(count * b.n, b.d)
+  let notes = [for i in 0..(count * p.per_bar) -> {
+    try let at = beat(i * b.n, p.per_bar * b.d)
+    { at, length: p.gate, value: p.values[i % len(p.values)] }
+  }]
+  Ok({ length, notes })
+}

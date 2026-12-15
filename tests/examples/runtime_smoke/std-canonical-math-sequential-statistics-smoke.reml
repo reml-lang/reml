@@ -1,0 +1,69 @@
+module Runtime.Smoke.SequentialStatistics
+
+use std.math as Math
+use std.collections.list as List
+use std.collections.iter as Iter
+
+fn pair(left: Float, right: Float) -> List<Float> {
+  List.push_back(List.singleton(left), right)
+}
+
+fn average_and_variance(items: List<Float>) -> Result<(Float, Float), StatisticsError> {
+  let average = try Math.mean(List.iter(items))
+  let variance = try Math.variance(List.iter(items))
+  Ok((average, variance))
+}
+
+fn values_work() -> Bool {
+  let samples = Iter.map(List.iter(pair(1.0, 3.0)), |value| value * 2.0)
+  match (average_and_variance(pair(1.0, 3.0)), average_and_variance(List.singleton(4.0)), Math.mean(samples)) with
+    | (Ok((average, population)), Ok((single, spread)), Ok(mapped_average)) ->
+      average == 2.0 && population == 1.0 && single == 4.0 && spread == 0.0 && mapped_average == 4.0
+    | _ -> false
+}
+
+fn extremes_work() -> Bool {
+  let extremes = pair(-1e308, 1e308)
+  let representable = pair(-1e154, 1e154)
+  let recovering = List.push_back(List.push_back(pair(-1.35e154, 1.35e154), 0.0), 0.0)
+  match (Math.mean(List.iter(extremes)), Math.variance(List.iter(extremes)), Math.variance(List.iter(representable)), Math.variance(List.iter(recovering))) with
+    | (Ok(average), Err(error), Ok(variance), Ok(recovered)) ->
+      match error.kind with
+        | StatisticsErrorKind.NumericalInstability ->
+          average == 0.0 && variance > 9e307 && variance < 1.1e308 &&
+            recovered > 9e307 && recovered < 9.2e307
+        | _ -> false
+    | _ -> false
+}
+
+fn detects_empty(result: Result<Float, StatisticsError>) -> Bool {
+  match result with
+    | Err(error) ->
+      match error.kind with
+        | StatisticsErrorKind.InsufficientData -> true
+        | _ -> false
+    | _ -> false
+}
+
+fn rejects_non_finite(result: Result<Float, StatisticsError>) -> Bool {
+  match result with
+    | Err(error) ->
+      match error.kind with
+        | StatisticsErrorKind.NonFiniteInput -> true
+        | _ -> false
+    | _ -> false
+}
+
+fn main() -> Int {
+  let empty: List<Float> = List.empty()
+  let nan = 0.0 / 0.0
+  let infinity = 1.0 / 0.0
+  if !values_work() then 1
+  else if !extremes_work() then 2
+  else if !detects_empty(Math.mean(List.iter(empty))) then 3
+  else if !detects_empty(Math.variance(List.iter(empty))) then 4
+  else if !rejects_non_finite(Math.mean(List.iter(pair(1.0, nan)))) then 5
+  else if !rejects_non_finite(Math.variance(List.iter(pair(1.0, infinity)))) then 6
+  else if !rejects_non_finite(Math.mean(List.iter(pair(-infinity, 1.0)))) then 7
+  else 0
+}

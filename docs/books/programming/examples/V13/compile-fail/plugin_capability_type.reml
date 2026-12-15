@@ -1,0 +1,8 @@
+module Book.V13.PluginCapabilityType
+
+use std.system.runtime as Runtime
+
+fn main() -> int {
+  let _ = Runtime.has_capability(42)
+  0
+}

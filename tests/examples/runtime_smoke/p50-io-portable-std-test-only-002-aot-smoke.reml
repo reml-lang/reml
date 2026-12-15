@@ -1,0 +1,37 @@
+module Runtime.Smoke.P50IoPortableStdTestOnly002Aot
+
+use std.io as IO
+use std.path as Path
+
+fn main() -> Int !{io, io_blocking, mut, panic, read} {
+  let input_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-002/runtime-fixture/input.txt"
+  let created_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-002/runtime-fixture/created.txt"
+  let scoped_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-002/runtime-fixture/scoped.txt"
+  let created: Path = Path.from_string(created_text)
+  let scoped: Path = Path.from_string(scoped_text)
+  let options: FileOptions = { append : false, truncate : true, permissions : None }
+
+  let line_ok = match IO.reader_open(input_text) with
+    | Err(_) -> false
+    | Ok(reader) -> match IO.buffered(reader, 4096) with
+      | Err(_) -> false
+      | Ok(buffered) -> match IO.read_line(buffered) with
+        | Ok(Some(line)) -> line == "Reml IO input"
+        | _ -> false
+
+  let sync_ok = match IO.create(created, options) with
+    | Err(_) -> false
+    | Ok(file) -> Result.is_ok(IO.sync_data(file)) && Result.is_ok(IO.sync_all(file))
+
+  let writer_ok = Result.is_ok(IO.writer_create(created_text))
+  let scoped_reader_ok = Result.is_ok(IO.with_reader(
+    Path.from_string(input_text),
+    |reader| Ok(())
+  ))
+  let scoped_writer_ok = Result.is_ok(IO.with_writer(
+    scoped,
+    |writer| Ok(())
+  ))
+
+  if line_ok && sync_ok && writer_ok && scoped_reader_ok && scoped_writer_ok then 0 else 1
+}

@@ -1,0 +1,12 @@
+module Spec.Language.Chapter1.Attributes.MissingFlag
+
+use std.errors
+
+@cfg(target: "quantum")
+fn hidden() {
+  println("never enabled")
+}
+
+fn main() -> Str {
+  "attribute-target-error"
+}

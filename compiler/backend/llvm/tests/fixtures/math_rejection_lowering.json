@@ -1,0 +1,170 @@
+[
+  {
+    "counter": 1,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathAbs",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathCheckedAdd",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathCheckedDiv",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathCheckedMul",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathCheckedSub",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathTryInto",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathRoundInto",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 1,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathCos",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathExp",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathSin",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathSqrt",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathTan",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathLog",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathMax",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathMin",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathPow",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathSaturatingAdd",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathSaturatingSub",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathWrappingAdd",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "Result<Int, NumericConversionError>",
+    "kind": "MathSign",
+    "source_type": "Bool"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": null,
+    "kind": "MathTryInto",
+    "source_type": "Int"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "invalid result",
+    "kind": "MathTryInto",
+    "source_type": "Int"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": null,
+    "kind": "MathRoundInto",
+    "source_type": "Float"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "hint": "invalid result",
+    "kind": "MathRoundInto",
+    "source_type": "Float"
+  }
+]

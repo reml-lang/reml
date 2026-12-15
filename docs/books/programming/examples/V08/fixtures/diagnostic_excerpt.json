@@ -1,0 +1,26 @@
+{
+  "schema_version": "4.0.0",
+  "position_encoding": "utf8-byte",
+  "line_base": 1,
+  "column_base": 1,
+  "end_exclusive": true,
+  "source": {
+    "path": "examples/book/V08/compile-fail/format_argument_count.reml",
+    "sha256": "1bdf5590927712c338a48c703798b5e25d5a82027eabaafc06fcf883acb5def2",
+    "version": null
+  },
+  "severity": "error",
+  "code": "language.format.argument_count_mismatch",
+  "location": {
+    "file": "examples/book/V08/compile-fail/format_argument_count.reml",
+    "line": 4,
+    "column": 11,
+    "end_line": 4,
+    "end_column": 45
+  },
+  "notes": [
+    {
+      "message": "placeholder: 2 / 引数: 1"
+    }
+  ]
+}

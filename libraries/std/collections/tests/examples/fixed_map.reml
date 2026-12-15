@@ -1,0 +1,9 @@
+use std.collections.array as Array
+
+fn double(n: int) -> int = n * 2
+
+fn main() -> int {
+  let values = Array.map([1, 2, 3], double)
+  println("{values[2]}")
+  0
+}

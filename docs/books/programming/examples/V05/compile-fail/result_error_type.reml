@@ -1,0 +1,9 @@
+module Book.V05.ResultErrorType
+
+fn positive(value: int) -> Result<int, string> {
+  if value > 0 then Ok(value) else Err(404)
+}
+
+fn main() -> int {
+  0
+}

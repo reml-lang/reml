@@ -1,0 +1,37 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": { "name": "reml-frontend", "version": "0.0.0" },
+  "target_contract": { "name": "reml-backend-mir", "version": "0.4" },
+  "functions": [
+    {
+      "name": "main",
+      "params": [],
+      "return_type": "Bool",
+      "body": 3,
+      "exprs": [
+        {
+          "id": 0,
+          "ty": "(Bool,Str)->Bool",
+          "std_api_id": 2333240171978723547,
+          "kind": { "kind": "identifier", "ident": { "name": "std.tools.test.check" } }
+        },
+        {
+          "id": 1,
+          "ty": "Bool",
+          "kind": { "kind": "literal", "value": { "kind": "bool", "value": true } }
+        },
+        {
+          "id": 2,
+          "ty": "Str",
+          "kind": { "kind": "literal", "value": { "kind": "string", "value": "named-check", "string_kind": "normal" } }
+        },
+        {
+          "id": 3,
+          "ty": "Bool",
+          "std_api_id": 2333240171978723547,
+          "kind": { "kind": "call", "callee": 0, "args": [1, 2] }
+        }
+      ]
+    }
+  ]
+}

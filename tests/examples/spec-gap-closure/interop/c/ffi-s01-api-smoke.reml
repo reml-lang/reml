@@ -1,0 +1,15 @@
+module Spec.GapClosure.Stdstd.interop.c.S01
+
+use builtin.std.interop.c
+
+extern "C" {
+  @link_name("puts")
+  fn puts(x: Int) -> Int;
+}
+
+fn main() -> Int {
+  let _ = println("[interop-c-s01] start")
+  let _ = println("[interop-c-s01] extern C contract loaded")
+  let _ = println("[interop-c-s01] end")
+  0
+}

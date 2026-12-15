@@ -1,0 +1,56 @@
+fn timeout() -> Duration = std.time.duration.from_millis(0)
+
+fn check_legacy_state(child: ProcessHandle) -> Int64 {
+  if std.platform.posix.process.wait(child) != 0 { 19 }
+  else {
+    let into_child = std.platform.system.process.into_child
+    let from_child = std.platform.system.process.from_child
+    match into_child(child) with
+    | Err(_) -> 20
+    | Ok(standard) -> match from_child(standard) with
+      | Err(_) -> 21
+      | Ok(returned) -> if std.platform.posix.process.wait(returned) == -1 { 42 } else { 22 }
+  }
+}
+
+fn check_cached(child: Child) -> Int64 {
+  match std.system.process.wait(child, None) with
+  | Err(_) -> 13
+  | Ok(cached) -> match std.system.process.exit_signal(cached) with
+    | Option.Some(9) -> match std.platform.system.process.from_child(child) with
+      | Err(_) -> 14
+      | Ok(platform) -> match std.platform.system.process.wait(platform, Some(timeout())) with
+        | Err(_) -> 15
+        | Ok(status) -> match std.system.process.exit_signal(status) with
+          | Option.Some(9) -> check_legacy_state(platform)
+          | _ -> 16
+    | _ -> 17
+}
+
+fn check_standard(child: Child) -> Int64 {
+  match std.time.deadline.after(timeout()) with
+  | Err(_) -> 7
+  | Ok(deadline) -> match std.system.process.wait(child, Some(deadline)) with
+    | Ok(_) -> 8
+    | Err(error) -> match error.kind with
+      | ProcessErrorKind.TimedOut -> match std.system.process.terminate(child, timeout()) with
+        | Err(_) -> 9
+        | Ok(status) -> match std.system.process.exit_signal(status) with
+          | Option.Some(9) -> check_cached(child)
+          | _ -> 10
+      | _ -> 11
+}
+
+fn main() -> Int64 {
+  let command = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "15")
+  let options: SpawnOptions = { stdin: None, stdout: None, stderr: None, detach: false }
+  match std.platform.system.process.spawn(command, options) with
+  | Err(_) -> 1
+  | Ok(original_handle) -> match std.platform.system.process.wait(original_handle, Some(timeout())) with
+    | Ok(_) -> 2
+    | Err(error) -> match error.kind with
+      | ProcessErrorKind.TimedOut -> match std.platform.system.process.into_child(original_handle) with
+        | Err(_) -> 3
+        | Ok(child) -> check_standard(child)
+      | _ -> 4
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "reml.stdlib-p20b-constructor-alias-equivalence/1", "sliceId": "P20b-025", "status": "PASS", "family": "time", "forwardingSemantics": "exact-one-to-one",
+  "targets": [
+    {"canonicalApiId": "CTOR-Custom", "canonicalName": "std.time.TimeFormat::Custom", "contractPath": "TimeFormat::Custom", "ultimateCanonicalName": "std.time.TimeFormat::Custom", "canonicalResolution": "physical-canonical", "ownerType": "TimeFormat", "payload": ["String"], "explicitTag": 2, "aliases": ["Custom", "TimeFormat.Custom"]},
+    {"canonicalApiId": "CTOR-Rfc3339", "canonicalName": "std.time.TimeFormat::Rfc3339", "contractPath": "TimeFormat::Rfc3339", "ultimateCanonicalName": "std.time.TimeFormat::Rfc3339", "canonicalResolution": "physical-canonical", "ownerType": "TimeFormat", "payload": [], "explicitTag": 0, "aliases": ["Rfc3339", "TimeFormat.Rfc3339"]},
+    {"canonicalApiId": "CTOR-TimeFormat-Unix", "canonicalName": "std.time.TimeFormat::Unix", "contractPath": "TimeFormat::Unix", "ultimateCanonicalName": "std.time.TimeFormat::Unix", "canonicalResolution": "physical-canonical", "ownerType": "TimeFormat", "payload": [], "explicitTag": 1, "aliases": ["TimeFormat.Unix", "Unix"]}
+  ],
+  "aliasContract": {"aliasOwner": "P20b-025", "frontendRole": "CompatibilityAlias", "removalGate": "M4-major-review", "removalAuthorized": false, "canonicalIdentityShared": true},
+  "counts": {"canonicalConstructorCount": 3, "compatibilityAliasCount": 6, "familyLogicalSurfaceCount": 22, "familyLogicalConstructorCount": 7, "familyAliasCount": 6, "physicalSurfaceCount": 1432, "projectionFileCount": 137},
+  "findingDisposition": [
+    {"findingId": "P20B-025-F01", "status": "resolved-a1"}, {"findingId": "P20B-025-F02", "status": "resolved-a1"},
+    {"findingId": "P20B-025-F03", "status": "deferred-a2"}, {"findingId": "P20B-025-F04", "status": "resolved-a1"}
+  ],
+  "checks": [
+    {"name": "contract-focused-alias-equivalence", "result": "PASS", "assertions": 1},
+    {"name": "frontend-focused-compatibility-metadata", "result": "PASS", "assertions": 1},
+    {"name": "frontend-time-integration", "result": "PASS", "tests": 6},
+    {"name": "contracts-full", "result": "PASS", "tests": 297},
+    {"name": "stdlib-contract-projection", "result": "PASS", "files": 137}
+  ],
+  "sourceSnapshot": [
+    {"path": "compiler/contracts/src/stdlib/v3/time_catalog.rs", "sha256": "5a8ffc1d8d269153e239684d10fac1baf666b308ce35e6262d5142c2d0482931"},
+    {"path": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs", "sha256": "631bf5b6b42e05d15bbc1436d3ab141af63de353f3d156f7d15dc0c2fadcfe0c"},
+    {"path": "compiler/analysis/src/typeck/env.rs", "sha256": "f8f1c2082014a4701e723ec8f61a8592a2855d86c3d6634c2b5b165d3ae6a275"},
+    {"path": "compiler/frontend/tests/typeck_std_time_bindings.rs", "sha256": "701f14c1f36d407d2b764199e41fc7b59997f61341462826731a3e4c4fa3de96"},
+    {"path": "compiler/contracts/src/stdlib/v3/legacy.rs", "sha256": "de6529fd62b9e1e27be0e24ac95c6a8fb35d2b1ce5be4ae8857afaef7b3eaa4a"},
+    {"path": "compiler/contracts/src/stdlib_consolidation_control.rs", "sha256": "5456eca459f05effaed3518edaf22023d7f487e82e15562e0b76a4089a7e80a4"},
+    {"path": "compiler/contracts/src/stdlib/v3/mod.rs", "sha256": "f470afb0f6f4f2cf8600cbf824cfa853ec9d71ecdccb1acf8c73ea5c6614f496"},
+    {"path": "compiler/contracts/data/stdlib/v3/families/time.json", "sha256": "1f62a333247a78ec2d14fa05e59d7fb383831367b1a15205b89102b2de57f5c6"},
+    {"path": "compiler/contracts/data/stdlib_legacy_composite_catalog.json", "sha256": "d793e13e1ac6ecff16578dbab2a635868aca080bdba125d4b552a7df5e48762c"},
+    {"path": "docs/plans/reml-stdlib-name-migration-workbench-20260903/data/name-migration-ledger.csv", "sha256": "1063899949edc48e9e8449c0b18f7ba0f38935160ea3e1a854fe079198b4eb30"}
+  ],
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

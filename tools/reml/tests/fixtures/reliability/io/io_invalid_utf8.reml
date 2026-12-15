@@ -1,0 +1,14 @@
+module Reliability.IoInvalidUtf8
+
+use std.io as IO
+use std.path as PathApi
+
+fn main() -> Int !{io, io_blocking, mut} {
+  let path = PathApi.from_string("rrcr-invalid-utf8.bin")
+  match IO.read_text(path, 16, IO.decode_options_default()) with
+  | Ok(_) -> 21
+  | Err(error) -> match (error.kind, error.operation, error.path) with
+    | (IoErrorKind.InvalidInput, Some("ReadText"), Some(target)) ->
+      if PathApi.to_string(target) == "rrcr-invalid-utf8.bin" then 0 else 23
+    | _ -> 22
+}

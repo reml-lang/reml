@@ -1,0 +1,4 @@
+fn main() -> int {
+  Some(1)
+  0
+}

@@ -1,0 +1,2 @@
+module Chain6
+pub fn value() -> Int { 0 }

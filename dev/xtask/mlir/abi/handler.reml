@@ -1,0 +1,9 @@
+effect Gate : state { operation get : Unit -> Int }
+
+fn main() -> i64 {
+  let result = handle perform Gate::get(()) with handler Gate {
+    operation get(resume) { resume(40) }
+    return value { value + 2 }
+  }
+  result
+}

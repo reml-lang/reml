@@ -1,0 +1,32 @@
+module Book.V06.MapSetSemantics
+
+use std.collections.list as List
+use std.collections.map as Map
+use std.collections.set as Set
+
+fn main() -> int {
+  let map = Map.empty_map()
+    |> Map.insert("beta", 2)
+    |> Map.insert("alpha", 1)
+    |> Map.insert("beta", 3)
+  let ordered = Map.to_list(map)
+  let set = List.empty()
+    |> List.push_back(3)
+    |> List.push_back(1)
+    |> List.push_back(3)
+    |> Set.from_list
+    |> Set.to_list
+
+  match List.pop_front(ordered) with
+  | Some((("alpha", 1), rest)) ->
+    match List.pop_front(rest) with
+    | Some((("beta", 3), _)) ->
+      match List.pop_front(set) with
+      | Some((1, set_rest)) ->
+        match List.pop_front(set_rest) with
+        | Some((3, _)) -> 0
+        | _ -> 4
+      | _ -> 3
+    | _ -> 2
+  | _ -> 1
+}

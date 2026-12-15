@@ -1,0 +1,13 @@
+{
+  "name": "reml-wasm-browser-profile",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "package:fixtures": "node package-browser.mjs ../../tests/examples/wasm/core_control.reml .tmp/control && node package-browser.mjs ../../tests/examples/wasm/core_trap_divide_by_zero.reml .tmp/trap",
+    "test": "npm run package:fixtures && playwright test -c playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.59.1"
+  }
+}

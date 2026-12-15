@@ -1,0 +1,26 @@
+module Book.V13.ConductorTails
+
+fn parser() -> int = 1
+
+@dsl_export(name: "pipeline")
+pub fn pipeline() -> ExecutionGraph<(), int> =
+  std.concurrency.plan.flow(parser)
+
+fn options() -> PlanRunOptions = {
+  execution: {
+    strategy: ExecutionStrategy.Serial,
+    error: ErrorPropagationPolicy.FailFast,
+    scheduling: SchedulingPolicy.Auto,
+    backpressure: BackpressurePolicy.Block,
+  },
+  resources: std.concurrency.resource.resource_limit_set.new(
+    match std.concurrency.resource.memory_limit.mebibytes(128) with
+    | Ok(limit) -> Some(limit)
+    | Err(_) -> None,
+    match std.concurrency.resource.cpu_quota.cores(1) with
+    | Ok(quota) -> Some(quota)
+    | Err(_) -> None,
+  ),
+}
+
+fn main() -> int { 0 }

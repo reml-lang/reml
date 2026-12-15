@@ -1,0 +1,146 @@
+module performance
+use package(Music).music as Score
+use package(Music).music.{Pitch, Transport}
+use package(AudioProfile).profile.audio as Low
+use package(Sound).sound as Sound
+use package(Graph).graph as Graph
+
+// 楽譜は実行時の発音番号を持たない。サンプルもセッションごとに一度だけ復号する。
+pub type Instrument = Sample(Bytes, float, float) | Synth((int, int) -> Graph.Graph)
+pub type Part = { score: Score.Score<Pitch>, instrument: Instrument }
+type Hit = { at: int, stop: int, midi: int }
+type Line = { hits: List<Hit>, instrument: Instrument, ordered: bool }
+pub type Song = { rate: int, lines: List<Line>, frames: int }
+pub type Report = { frames: int, started: int, finished: int, clipped: int, peak_voices: int }
+
+pub fn part(score: Score.Score<Pitch>, instrument: Instrument) -> Part = { score, instrument }
+
+pub fn song(clock: Transport, parts: List<Part>) -> Result<Song, Score.MusicError> {
+  if clock.cancelled || clock.boundary != 0 || len(parts) == 0 then return Err(.InvalidClock)
+  var frames = 0
+  let lines: List<Line> = [for p in parts -> {
+    try let end = Score.frame_at(clock, p.score.length.count)
+    if end > frames { frames = end }
+    try let timed = Score.window(clock, p.score, 0, 9223372036854775807)
+    var previous = 0
+    var ordered = true
+    let hits: List<Hit> = [for item in timed -> {
+      let midi = item.value.midi
+      if midi < 0 || midi > 127 then return Err(.InvalidPitch)
+      if item.stop > frames { frames = item.stop }
+      if item.start < previous { ordered = false }
+      previous = item.start
+      { at: item.start, stop: item.stop, midi }
+    }]
+    { hits, instrument: p.instrument, ordered }
+  }]
+  if frames == 0 then return Err(.InvalidBeat)
+  Ok({ rate: clock.rate, frames, lines })
+}
+
+type Loaded = Source(AudioClip, float, float) | Tone((int, int) -> Graph.Graph)
+type Track = { hits: List<Hit>, sound: Loaded, ordered: bool }
+
+fn load(s: &mut AudioSession, instrument: Instrument) -> Result<Loaded, AudioError> =
+  match instrument with
+  | .Sample(bytes, gain, pan) -> {
+      try let clip = Sound.decode(s, bytes)
+      Ok(.Source(clip, gain, pan))
+    }
+  | .Synth(make) -> Ok(.Tone(make))
+
+fn schedule(s: &mut AudioSession, sound: Loaded, hit: Hit) -> Result<int, AudioError> =
+  match sound with
+  | .Source(clip, gain, pan) -> {
+      let cue = Sound.cue(Sound.frame(hit.at)) with { gain, pan }
+      try let voice = Sound.play(s, clip, cue)
+      try Sound.stop(s, voice, Sound.frame(hit.stop))
+      Ok(hit.stop)
+    }
+  | .Tone(make) -> {
+      let tone = make(hit.midi, hit.stop - hit.at)
+      try Graph.play(s, tone, hit.at)
+      Ok(hit.at + tone.frames)
+    }
+
+fn collect(s: &mut AudioSession, trace: (bool, int) -> ()) -> Result<(int, int), AudioError> {
+  var started = 0
+  var finished = 0
+  loop {
+    try let next = Sound.poll(s)
+    match next with
+    | Some({ kind, frame, voice }) -> {
+        let on = kind == AudioEventKind.Started
+        trace(on, frame)
+        if on { started += 1 } else { finished += 1 }
+      }
+    | _ -> return Ok((started, finished))
+  }
+}
+
+fn render(s: &mut AudioSession, music: Song, destination: Option<string>, trace: (bool, int) -> ())
+    -> Result<Report, AudioError> {
+  let tracks: List<Track> = [for line in music.lines -> {
+    try let sound = load(s, line.instrument)
+    { hits: line.hits, sound, ordered: line.ordered }
+  }]
+  var total = music.frames
+  var now = 0
+  var started = 0
+  var finished = 0
+  var clipped = 0
+  var peak = 0
+  var cursors: List<int> = [for track in tracks -> 0]
+  while now < total {
+    let until = if total - now > 4096 then now + 4096 else total
+    var reserved = started - finished
+    // 通常の時刻順のパートは未予約の先頭だけ覚える。並行合成で順序が
+    // 入れ替わった譜面では、同時刻の発音順を変えずに全件を調べる。
+    let indices = [for i in 0..len(tracks) -> {
+      let track = tracks[i]
+      var j = cursors[i]
+      while j < len(track.hits) {
+        let hit = track.hits[j]
+        if track.ordered && hit.at >= until then break
+        if now <= hit.at && hit.at < until {
+          try let end = schedule(s, track.sound, hit)
+          if end > total { total = end }
+          reserved += 1
+        }
+        j += 1
+      }
+      if track.ordered then j else 0
+    }]
+    cursors = indices
+    if reserved > peak { peak = reserved }
+    match destination with
+    | Some(path) -> {
+        try let count = Low.write_chunk(s, path, until - now, until == total)
+        clipped += count
+      }
+    | .None -> { try Low.queue_output(s, until - now) }
+    now = until
+    let (on, off) = try collect(s, trace)
+    started += on
+    finished += off
+  }
+  if let .None = destination { try Sound.wait_output(s, Sound.frames(0)) }
+  // 半開区間の右端ちょうどで切るサンプルには、追加の無音を書かずに停止を通知する。
+  if finished < started {
+    try Sound.stop_all(s)
+    let (on, off) = try collect(s, trace)
+    started += on
+    finished += off
+  }
+  Ok({ frames: total, started, finished, clipped, peak_voices: peak })
+}
+
+fn audio_format(song: Song) -> AudioFormat =
+  Sound.stereo() with { rate: song.rate, voices: 256, clips: len(song.lines) }
+
+pub fn play(song: Song, trace: (bool, int) -> () = |on, at| ()) -> Result<Report, Sound.SessionError> =
+  Sound.with_output(audio_format(song)) with |s| { render(s, song, None, trace) }
+
+pub fn write_wav(path: string, song: Song, trace: (bool, int) -> () = |on, at| ())
+    -> Result<Report, Sound.SessionError> =
+  Sound.with_offline(audio_format(song)) with |s| { render(s, song, Some(path), trace) }

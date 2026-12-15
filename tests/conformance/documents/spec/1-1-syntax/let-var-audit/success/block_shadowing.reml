@@ -1,0 +1,10 @@
+module Spec.Syntax.LetVarAudit.Success.BlockShadowing
+
+fn main() -> Int {
+  let total = 1
+  let scoped = {
+    let total = 40
+    total + 1
+  }
+  if total + scoped == 42 then 0 else 1
+}

@@ -1,0 +1,50 @@
+module Runtime.Smoke.AuthoringParsePortableTestEleventh
+
+use std.parse as Parse
+use std.text as Text
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let lookahead_ok = match Parse.run(
+    Parse.skip_l(Parse.lookahead(Parse.string("a")), Parse.string("a")),
+    "a",
+    config,
+  ).value with | Some("a") -> true | _ -> false
+  let many_ok = match Parse.run(Parse.many(Parse.string("a")), "aaa", config).value with
+    | Some(_) -> true | Option.None -> false
+  let many1_ok = match Parse.run(Parse.many1(Parse.string("a")), "aaa", config).value with
+    | Some(_) -> true | Option.None -> false
+  let many1_reject = match Parse.run(Parse.many1(Parse.string("a")), "", config).value with
+    | Option.None -> true | Some(_) -> false
+  let many_till_ok = match Parse.run(
+    Parse.skip_l(Parse.many_till(Parse.string("a"), Parse.string("!")), Parse.string("z")),
+    "aa!z",
+    config,
+  ).value with | Some("z") -> true | _ -> false
+  let many_empty_reject = match Parse.run(Parse.many(Parse.ok("x")), "x", config).value with
+    | Option.None -> true | Some(_) -> false
+  let map_ok = match Parse.run(
+    Parse.map(Parse.string("a"), |value| Text.append(value, "!")),
+    "a",
+    config,
+  ).value with | Some("a!") -> true | _ -> false
+  let map_with_ok = match Parse.run(
+    Parse.map_with(Parse.string("a"), |value| Text.append(value, "?")),
+    "a",
+    config,
+  ).value with | Some("a?") -> true | _ -> false
+  let none_of_ok = match Parse.run(Parse.none_of("ab"), "λ", config).value with
+    | Some('λ') -> true | _ -> false
+  let none_of_reject = match Parse.run(Parse.none_of("ab"), "a", config).value with
+    | Option.None -> true | Some(_) -> false
+  let merge_ok = match Parse.run(Parse.located(Parse.string("ab")), "ab", config).value with
+    | Some(item) -> {
+        let merged = Parse.location.merge(item, item.span)
+        merged.value == "ab" && merged.span.start.byte == 0 && merged.span.end.byte == 2 && !merged.synthetic
+      }
+    | Option.None -> false
+  if lookahead_ok && many_ok && many1_ok && many1_reject && many_till_ok &&
+    many_empty_reject && map_ok && map_with_ok && none_of_ok && none_of_reject && merge_ok
+  then { let _ = println("portable parse test eleventh=ok"); 0 }
+  else { let _ = println("portable parse test eleventh=ng"); 1 }
+}

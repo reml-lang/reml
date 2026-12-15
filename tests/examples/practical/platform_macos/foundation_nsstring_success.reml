@@ -1,0 +1,7 @@
+module Examples.Practical.PlatformMacOS.FoundationNsStringSuccess
+use std.text as Text
+
+fn main() -> int {
+  let api = "std.platform.mac.cocoa.foundation.nsstring_utf16_len"
+  if Text.is_empty(api) then 1 else 0
+}

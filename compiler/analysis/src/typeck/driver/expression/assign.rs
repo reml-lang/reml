@@ -1,0 +1,300 @@
+//! Infers assignment expressions. The driver entry point handles shared counting and preliminary resolution.
+use super::super::{
+    coerce_expected_literal, expand_type_aliases, infer_expr_with_state, make_typed, typed,
+    unify_with_span, validate_assignment_target_mutability, BuiltinType, Expr, ExprKind,
+    InferState, Literal, LiteralKind, Span, Type, TypecheckViolation, TypedExprDraft,
+    TypedExprKindDraft, TypedStmtDraft, TypedStmtKindDraft, ViolationNote,
+};
+use reml_contracts::stdlib::v3::{BUFFER_SET, SLOT_SET};
+
+pub(super) fn storage_receiver(
+    receiver: &TypedExprDraft,
+    container: &str,
+    state: &mut InferState<'_, '_>,
+) -> bool {
+    let ty = state.solver.substitution().apply(&receiver.ty);
+    let ty = expand_type_aliases(&ty, state.env, state.violations);
+    let accessed = match &ty {
+        Type::Ref { target, .. } => target.as_ref(),
+        _ => &ty,
+    };
+    matches!(
+        accessed,
+        Type::App { constructor, arguments } if constructor.as_str() == container && arguments.len() == 1
+    )
+}
+
+pub(super) fn infer_statement(
+    span: Span,
+    target: &Expr,
+    value: &Expr,
+    state: &mut InferState<'_, '_>,
+) -> (TypedStmtDraft, Vec<typed::DictRefId>) {
+    let mut fixed_array_length = None;
+    let mut writable_integer_slice = false;
+    let mut array_is_borrowed = false;
+    let mut borrowed_array_is_writable = false;
+    let mut matrix_row = None;
+    let mut sum_place = None;
+    let target_result = match &target.kind {
+        ExprKind::Unary {
+            operator: crate::parser::ast::UnaryOp::Deref,
+            expr: place,
+        } => {
+            let inferred = infer_expr_with_state(place, state);
+            let ty = state.solver.substitution().apply(&inferred.ty);
+            let referent = super::super::algebraic_place::writable_sum(&ty, state.env);
+            sum_place = referent
+                .filter(|ty| super::super::algebraic_place::can_borrow(ty, state))
+                .cloned();
+            inferred
+        }
+        ExprKind::FieldAccess {
+            target: receiver,
+            field,
+            static_access: false,
+        } => {
+            let inferred = infer_expr_with_state(receiver, state);
+            if super::super::c_structs::is_pointer_value(&inferred, state) {
+                let (operation, operands) =
+                    super::super::c_structs::field_operation(receiver, field, Some(value));
+                return store(span, operation, operands, inferred, state);
+            }
+            if field.name == "value" && storage_receiver(&inferred, "Slot", state) {
+                return store(
+                    span,
+                    SLOT_SET,
+                    vec![(**receiver).clone(), value.clone()],
+                    inferred,
+                    state,
+                );
+            }
+            super::field_access::infer_with_receiver(target, Some(inferred), state)
+        }
+        ExprKind::Index {
+            target: receiver,
+            index,
+        } => {
+            let inferred = infer_expr_with_state(receiver, state);
+            if storage_receiver(&inferred, "Buffer", state) {
+                return store(
+                    span,
+                    BUFFER_SET,
+                    vec![(**receiver).clone(), (**index).clone(), value.clone()],
+                    inferred,
+                    state,
+                );
+            }
+            let ty = state.solver.substitution().apply(&inferred.ty);
+            let ty = expand_type_aliases(&ty, state.env, state.violations);
+            let array_ty = match &ty {
+                Type::Ref { target, mutable } => {
+                    array_is_borrowed = true;
+                    borrowed_array_is_writable =
+                        *mutable && matches!(receiver.kind, ExprKind::Identifier(_));
+                    target.as_ref()
+                }
+                _ => &ty,
+            };
+            if let Type::FixedArray { element, length } = array_ty {
+                if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer() || *builtin == BuiltinType::Float)
+                {
+                    fixed_array_length = Some(*length);
+                }
+            }
+            if let (
+                Some(_),
+                ExprKind::Index {
+                    target: base,
+                    index: row,
+                },
+                TypedExprKindDraft::Index {
+                    target: typed_base, ..
+                },
+            ) = (fixed_array_length, &receiver.kind, &inferred.kind)
+            {
+                let base_ty = state.solver.substitution().apply(&typed_base.ty);
+                let base_ty = expand_type_aliases(&base_ty, state.env, state.violations);
+                let matrix = match &base_ty {
+                    Type::Ref { target, mutable } => {
+                        array_is_borrowed = true;
+                        borrowed_array_is_writable =
+                            *mutable && matches!(base.kind, ExprKind::Identifier(_));
+                        target.as_ref()
+                    }
+                    _ => &base_ty,
+                };
+                if let Type::FixedArray { element, length } = matrix {
+                    if matches!(element.as_ref(), Type::FixedArray { element, .. }
+                        if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer()))
+                    {
+                        matrix_row = Some((base.as_ref(), row.as_ref(), *length));
+                    }
+                }
+            }
+            writable_integer_slice = borrowed_array_is_writable
+                && matches!(array_ty, Type::Slice { element }
+                    if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer()));
+            super::index::infer_with_receiver(target, Some(inferred), state)
+        }
+        _ => infer_expr_with_state(target, state),
+    };
+    let place = match &target.kind {
+        ExprKind::Index { target: array, .. }
+            if fixed_array_length.is_some() && !array_is_borrowed =>
+        {
+            matrix_row.map_or(array.as_ref(), |(base, _, _)| base)
+        }
+        _ => target,
+    };
+    let local_var = match &place.kind {
+        ExprKind::Identifier(ident) => state
+            .env
+            .lookup(&ident.name)
+            .and_then(|binding| binding.local_var_span),
+        _ => None,
+    };
+    let expected = sum_place
+        .clone()
+        .unwrap_or_else(|| state.solver.substitution().apply(&target_result.ty));
+    let mut value_result = super::propagate::site(value, Some(&expected), state);
+    coerce_expected_literal(&mut value_result, &expected, state);
+    match (&target.kind, fixed_array_length) {
+        (ExprKind::Unary { .. }, _) if sum_place.is_some() => {}
+        (ExprKind::Identifier(_) | ExprKind::FieldAccess { .. }, _) => {
+            validate_assignment_target_mutability(target, state.env, state.violations);
+        }
+        (ExprKind::Index { index, .. }, Some(length))
+            if local_var.is_some() || borrowed_array_is_writable =>
+        {
+            if let Some((_, row, rows)) = matrix_row {
+                check_constant_index(row, rows, state);
+            }
+            check_constant_index(index, length, state);
+        }
+        (ExprKind::Index { .. }, _) if writable_integer_slice => {}
+        (ExprKind::Index { .. }, _) => {
+            let mut violation = TypecheckViolation::immutable_assignment(target.span, "要素");
+            violation.code = "language.collection.immutable_assignment";
+            violation.message = "配列・列の要素に `=` で直接書き込めません。".to_string();
+            violation.notes = vec![ViolationNote::plain(
+                "再代入する場合は `var` の束縛全体を置き換えてください。",
+            )];
+            state.violations.push(violation);
+        }
+        _ => {
+            let mut violation = TypecheckViolation::immutable_assignment(target.span, "代入先");
+            violation.code = "language.assignment.invalid_target";
+            violation.message = "左辺は書き込み可能な場所を指定してください。".to_string();
+            violation.notes.clear();
+            state.violations.push(violation);
+        }
+    }
+    unify_with_span(
+        state.env,
+        state.solver,
+        expected.clone(),
+        value_result.ty.clone(),
+        value.span(),
+        state.violations,
+    );
+    super::comparison::prepare_reference(
+        &mut value_result,
+        &expected,
+        value.span.start as usize,
+        0,
+        state,
+    );
+    let mut dicts = target_result.dict_ref_ids.clone();
+    dicts.extend_from_slice(&value_result.dict_ref_ids);
+    (
+        TypedStmtDraft {
+            span,
+            kind: TypedStmtKindDraft::Assign {
+                target: Box::new(target_result),
+                value: Box::new(value_result),
+                local_var,
+            },
+        },
+        dicts,
+    )
+}
+
+fn check_constant_index(index: &Expr, length: u64, state: &mut InferState<'_, '_>) {
+    let value = match &index.kind {
+        ExprKind::Literal(Literal {
+            value: LiteralKind::Int { value, .. },
+        }) => Some(*value),
+        ExprKind::Unary {
+            operator: crate::parser::ast::UnaryOp::Neg,
+            expr: operand,
+        } => match &operand.kind {
+            ExprKind::Literal(Literal {
+                value: LiteralKind::Int { value, .. },
+            }) => value.checked_neg(),
+            _ => None,
+        },
+        _ => None,
+    };
+    if let Some(value) = value.filter(|value| *value < 0 || *value >= i128::from(length)) {
+        let mut violation = TypecheckViolation::integer_constant_overflow(index.span, "Int");
+        violation.code = "language.collection.index_out_of_bounds";
+        violation.message = format!("添字 {value} は長さ {length} の配列の範囲外です。");
+        state.violations.push(violation);
+    }
+}
+
+fn store(
+    span: Span,
+    operation: &str,
+    operands: Vec<Expr>,
+    receiver: TypedExprDraft,
+    state: &mut InferState<'_, '_>,
+) -> (TypedStmtDraft, Vec<typed::DictRefId>) {
+    let call = super::call::infer_storage_call(operation, span, operands, receiver, state);
+    let dicts = call.dict_ref_ids.clone();
+    (
+        TypedStmtDraft {
+            span,
+            kind: TypedStmtKindDraft::Expr {
+                expr: Box::new(call),
+            },
+        },
+        dicts,
+    )
+}
+
+pub(in crate::typeck::driver) fn infer(
+    expr: &Expr,
+    state: &mut InferState<'_, '_>,
+) -> TypedExprDraft {
+    let ExprKind::Assign { target, value } = &expr.kind else {
+        unreachable!("式dispatchの担当不一致")
+    };
+    {
+        let (statement, dicts) = infer_statement(expr.span, target, value, state);
+        let unit_expr = TypedExprDraft {
+            span: expr.span,
+            kind: TypedExprKindDraft::Literal(Literal {
+                value: LiteralKind::Unit,
+            }),
+            ty: Type::builtin(BuiltinType::Unit),
+            std_api_id: None,
+            runtime_call_id: None,
+            factory_layout: None,
+            pending_assertion: None,
+            dict_ref_ids: Vec::new(),
+        };
+        make_typed(
+            expr,
+            TypedExprKindDraft::Block {
+                comptime: false,
+                statements: vec![statement],
+                tail: Some(Box::new(unit_expr)),
+                defers: Vec::new(),
+            },
+            Type::builtin(BuiltinType::Unit),
+            dicts,
+        )
+    }
+}

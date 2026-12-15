@@ -1,0 +1,42 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_skip_many_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_skip_many_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "LexSkipMany",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_till_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_till_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "LexTill",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_trim_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_trim_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "LexTrim",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_token_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_token_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "LexToken",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  }
+]

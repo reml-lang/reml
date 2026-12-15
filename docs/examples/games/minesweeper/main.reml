@@ -1,0 +1,168 @@
+module Examples.Minesweeper
+
+use package(Game).game as Game
+use package(Game).game.{Binding, Display, bind}
+use package(Draw).draw as Draw
+use std.collections.list as List
+
+type Action = Left | Right | Up | Down | Open | Flag | Reset
+type Phase = Playing | Lost | Won
+type Model = {
+  cursor: int, clues: List<int>, opened: List<int>,
+  flags: List<int>, phase: Phase
+}
+
+fn initial() -> Model =
+  { cursor: 27, clues: [], opened: [], flags: [], phase: Phase.Playing }
+
+fn contains(cells: List<int>, cell: int) -> bool {
+  for i in cells {
+    if i == cell then return true
+  }
+  false
+}
+
+fn neighbors(cell: int) -> List<int> {
+  var cells: List<int> = []
+  for dy in [-1, 0, 1] {
+    for dx in [-1, 0, 1] {
+      let x = cell % 8 + dx
+      let y = cell / 8 + dy
+      if (dx != 0 || dy != 0) && x >= 0 && x < 8 && y >= 0 && y < 8 {
+        cells = cells.push_front(y * 8 + x)
+      }
+    }
+  }
+  cells
+}
+
+// 最初のマスとその周囲を避ける。初手と更新番号が同じなら配置も同じ。
+fn layout(first: int, tick: int) -> List<int> {
+  let safe = neighbors(first)
+  var mines: List<int> = []
+  var seed = tick % 2147483646 + 1
+  while List.len(mines) < 10 {
+    seed = seed * 48271 % 2147483647
+    let cell = seed % 64
+    if cell != first && !contains(safe, cell) && !contains(mines, cell) {
+      mines = mines.push_front(cell)
+    }
+  }
+
+  // 地雷は -1、それ以外は隣接する地雷の個数に変換する。
+  [for i in 0..64 -> {
+    var n = 0
+    for other in neighbors(i) {
+      if contains(mines, other) { n += 1 }
+    }
+    if contains(mines, i) then -1 else n
+  }]
+}
+
+fn toggle(m: Model) -> Model {
+  if contains(m.opened, m.cursor) then return m
+  let flags = if contains(m.flags, m.cursor) then
+    [for i in m.flags -> when i != m.cursor then i]
+    else m.flags.push_front(m.cursor)
+  m with { flags: flags }
+}
+
+fn reveal(m: Model, tick: int) -> Model {
+  if contains(m.flags, m.cursor) || contains(m.opened, m.cursor) then return m
+  let clues =
+    if List.len(m.clues) == 0 then layout(m.cursor, tick) else m.clues
+  if clues[m.cursor] < 0 then return m with { phase: Phase.Lost }
+
+  // 空白の隣だけを次に調べる。数字と旗に出会ったら、そこで止める。
+  var opened = m.opened
+  var pending: List<int> = [m.cursor]
+  while List.len(pending) > 0 {
+    var next: List<int> = []
+    for cell in pending {
+      if contains(opened, cell) || contains(m.flags, cell) then continue
+      opened = opened.push_front(cell)
+      if clues[cell] == 0 {
+        for other in neighbors(cell) {
+          next = next.push_front(other)
+        }
+      }
+    }
+    pending = next
+  }
+  let phase = if List.len(opened) == 54 then Phase.Won else Phase.Playing
+  m with { clues: clues, opened: opened, phase: phase }
+}
+
+fn move_cursor(cell: int, input: Game.Input<Action>) -> int {
+  if Game.pressed(input, Action.Left) && cell % 8 > 0 then return cell - 1
+  if Game.pressed(input, Action.Right) && cell % 8 < 7 then return cell + 1
+  if Game.pressed(input, Action.Up) && cell >= 8 then return cell - 8
+  if Game.pressed(input, Action.Down) && cell < 56 then return cell + 8
+  cell
+}
+
+fn update(m: Model, input: Game.Input<Action>,
+    display: Display<Model>) -> Model {
+  if Game.pressed(input, Action.Reset) then return initial()
+  if m.phase != Phase.Playing {
+    if Game.pressed(input, Action.Open) then return initial()
+    return m
+  }
+  if Game.pressed(input, Action.Flag) then return toggle(m)
+  if Game.pressed(input, Action.Open) then return reveal(m, input.number)
+  m with { cursor: move_cursor(m.cursor, input) }
+}
+
+fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {
+  try Draw.clear(canvas, Draw.size(432, 508), Draw.hex(0x18233C))
+  let flags = List.len(m.flags)
+  let opened = List.len(m.opened)
+  try Draw.text(canvas, Draw.point(24, 35),
+    "地雷 10　　旗 {flags}　　開いたマス {opened} / 54", size: 18)
+
+  for i in 0..64 {
+    let x = 24 + 48 * (i % 8)
+    let y = 58 + 48 * (i / 8)
+    let visible = contains(m.opened, i)
+    let mine = m.phase == Phase.Lost && m.clues[i] < 0
+    if i == m.cursor {
+      try Draw.fill(canvas, Draw.rect(x, y, 48, 48), Draw.hex(0xFFD670))
+    }
+    let tile =
+      if mine then 0xCC494F else if visible then 0xDDEAF0 else 0x42638B
+    try Draw.fill(canvas, Draw.rect(x + 3, y + 3, 42, 42), Draw.hex(tile))
+    if mine {
+      try Draw.text(canvas, Draw.point(x + 13, y + 34), "×", size: 28)
+    } else if visible {
+      let n = m.clues[i]
+      if n > 0 {
+        let color = if n == 1 then 0x1553B3
+          else if n == 2 then 0x147151 else 0xA53244
+        try Draw.text(canvas, Draw.point(x + 17, y + 33), "{n}",
+          size: 24, color: Draw.hex(color))
+      }
+    } else if contains(m.flags, i) {
+      try Draw.fill(canvas, Draw.rect(x + 16, y + 11, 3, 26),
+        Draw.hex(0xF1FAFF))
+      try Draw.fill(canvas, Draw.rect(x + 19, y + 11, 15, 11),
+        Draw.hex(0xFFB358))
+    }
+  }
+
+  let hint = match m.phase with
+    | .Playing -> "矢印で移動　空白で開く　Enter で旗"
+    | .Lost -> "地雷！　空白キーで再挑戦"
+    | .Won -> "すべて開いた！　空白キーで再挑戦"
+  Draw.text(canvas, Draw.point(24, 481), hint)
+}
+
+fn bindings() -> List<Binding<Action>> = [
+  bind(.Left, [.Left, .PadLeft]), bind(.Right, [.Right, .PadRight]),
+  bind(.Up, [.Up, .PadUp]), bind(.Down, [.Down, .PadDown]),
+  bind(.Open, [.Space, .PadA]), bind(.Flag, [.Enter, .PadB]),
+  bind(.Reset, [.Escape]),
+]
+
+fn main() -> int =
+  Game.run(title: "マインスイーパー", size: (432, 508), initial: initial(),
+    bindings: bindings(), update: update, draw: draw)

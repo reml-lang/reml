@@ -1,0 +1,20 @@
+module Examples.Practical.StdIo.TextEncode
+
+// role: text stream encode practical representative for std.io writer_create/encode_options_default/encode_stream
+use std.io as IO
+
+fn create_writer(path: string) -> Result<Writer, IoError> !{io, io_blocking} {
+  IO.writer_create(path)
+}
+
+fn encode_text(path: string) -> Result<int, Diagnostic> !{io, io_blocking} {
+  let writer: Writer = try create_writer(path)
+  let options: TextEncodeOptions = IO.encode_options_default()
+  IO.encode_stream(writer, "Reml", options)
+}
+
+fn main() -> int !{io, io_blocking} {
+  let path = "reports/build-artifacts/stdlib-rebuild-pipeline/core-io-text-encode/runtime-fixture/output.txt"
+  let _encoded = encode_text(path)
+  0
+}

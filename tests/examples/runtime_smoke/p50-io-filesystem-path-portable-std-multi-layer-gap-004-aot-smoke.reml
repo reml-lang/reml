@@ -1,0 +1,36 @@
+module Runtime.Smoke.P50IoFilesystemPathPortableStdMultiLayerGap004Aot
+
+use std.io as IO
+use std.path as PathApi
+use std.collections.list as List
+
+fn check_path(path_buf: PathBuf, absolute: Path) -> Bool {
+  let components = PathApi.components(path_buf)
+  let extension_ok = Option.is_some(PathApi.extension(path_buf))
+  let filename_ok = Option.is_some(PathApi.filename(path_buf))
+  let parent_ok = Option.is_some(PathApi.parent(path_buf))
+  let join_ok = Result.is_ok(PathApi.join(path_buf, "child.txt"))
+  let normalize_ok = Result.is_ok(PathApi.normalize_lexically(absolute))
+  List.length(components) == 5
+    && extension_ok
+    && filename_ok
+    && parent_ok
+    && PathApi.is_absolute(absolute)
+    && join_ok
+    && normalize_ok
+}
+
+fn main() -> Int !{io, io_blocking, mut} {
+  let output: Path = PathApi.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-004/runtime-fixture/output.txt")
+  let absolute: Path = PathApi.from_string("/srv/app/config/data.json")
+  let options: FileOptions = { append : false, truncate : true, permissions : None }
+  match PathApi.path("/srv/app/config/data.json") with
+  | Err(_) -> 1
+  | Ok(path_buf) -> {
+    let write_ok = Result.is_ok(IO.write_text_with_options(output, "Reml ✓", options))
+    if write_ok && check_path(path_buf, absolute) then {
+      IO.print("p50-io-fourth-aot")
+      0
+    } else { 2 }
+  }
+}

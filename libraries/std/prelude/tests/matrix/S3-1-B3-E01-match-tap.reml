@@ -1,0 +1,28 @@
+module Spec.Matrix.S3_1.B3.MatchTap
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+fn Option.tap_some(value: Option<Int>, f: (Int) -> ()) -> Option<Int> {
+  match value with
+    Some(v) -> {
+      f(v)
+      Some(v)
+    }
+    Option.None -> None
+}
+
+fn Option.unwrap_or_else(value: Option<Int>, default: () -> Int) -> Int {
+  match value with
+    Some(v) -> v
+    Option.None -> default()
+}
+
+fn main() -> Int {
+  Some(3)
+    |> Option.tap_some(|_v| ())
+    |> Option.unwrap_or_else(|| 0)
+}

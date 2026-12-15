@@ -1,0 +1,18 @@
+enum 状態 = | 完了 | fail(Int)
+
+fn score(value: 状態) -> Int =
+  match value with
+  | 状態.完了 -> 21
+  | fail(理由) -> 理由
+
+fn unwrap(value: Option<Int>) -> Int =
+  match value with
+  | None ->
+    match None with
+    | Option.None -> 0
+    | Some(中身) -> 中身
+
+fn main() -> Int {
+  let Result = score(状態.完了) + score(状態.fail(unwrap(Some(21))))
+  if Result == 42 && unwrap(Option.None) == 0 then 0 else 1
+}

@@ -1,0 +1,76 @@
+use std.collections.buffer as Buffer
+use std.math.bits as Bits
+use std.random as Random
+
+const GENE_BITS: int = 16
+const INDEX_BITS: int = 5
+const POPULATION_SIZE: int = 1 << INDEX_BITS
+const MAX_GENERATIONS: int = 100
+const GENE_MASK: uint = 0xffff
+const TARGET: u16 = 0b1011001010101101
+
+fn fitness(gene: u16) -> int =
+  GENE_BITS - Bits.count_ones(gene ^ TARGET)
+
+fn fitter(a: u16, b: u16) -> u16 =
+  if fitness(a) >= fitness(b) then a else b
+
+fn best_in(population: &u16[*]) -> u16 =
+  match Buffer.max_by_key(population, fitness) with
+  | Some(gene) -> gene
+  | None -> panic("集団が空です")
+
+// 2個体を復元抽出し、適応度の高い方を親にする。
+fn select_parent(population: &u16[*], draw: uint) -> u16 {
+  let index_mask = (POPULATION_SIZE - 1) as uint
+  let i = (draw & index_mask) as int
+  let j = ((draw >> INDEX_BITS) & index_mask) as int
+  fitter(population[i], population[j])
+}
+
+fn gene_from_word(word: uint) -> u16 = (word & GENE_MASK) as u16
+
+fn offspring(a: u16, b: u16, from_a: u16, mutation: uint) -> u16 {
+  var child = (a & from_a) | (b & ~from_a)
+
+  // 4分の1の確率で、ランダムな1ビットを反転する。
+  if (mutation & 3) == 0 {
+    let bit = ((mutation >> 2) & ((GENE_BITS - 1) as uint)) as int
+    child ^= (1 as u16) << bit
+  }
+  child
+}
+
+fn main() -> int {
+  let rng = Random.seeded(42, RandomAlgorithm.Stable)
+  var population: u16[*] = [*]
+  var next: u16[*] = [*]
+  for _ in 0..POPULATION_SIZE {
+    population.push(gene_from_word(Random.next_u64(rng)))
+    next.push(0)
+  }
+
+  var generation = 0
+  var best = best_in(population)
+  let initial_score = fitness(best)
+  while generation < MAX_GENERATIONS && best != TARGET {
+    next[0] = best  // 最良個体をそのまま次世代に残す。
+    for i in 1..len(next) {
+      let a = select_parent(population, Random.next_u64(rng))
+      let b = select_parent(population, Random.next_u64(rng))
+      let from_a = gene_from_word(Random.next_u64(rng))
+      let mutation = Random.next_u64(rng)
+      next[i] = offspring(a, b, from_a, mutation)
+    }
+    let previous = population
+    population = next
+    next = previous
+    best = best_in(population)
+    generation += 1
+  }
+
+  let _ = printf("目標 {:016b}\n", TARGET)
+  let _ = println("世代 0 の最良適応度 {initial_score}/{GENE_BITS}")
+  let _ = printf("世代 {} の最良個体 {:016b}（適応度 {}/{}）\n", generation, best, fitness(best), GENE_BITS)
+  if best == TARGET then 0 else 1
+}

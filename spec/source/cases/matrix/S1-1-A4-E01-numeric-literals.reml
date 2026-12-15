@@ -1,0 +1,25 @@
+module Spec.Matrix.S1_1.A4.NumericLiterals
+
+use std.errors
+
+fn main() -> Int {
+  let dec = 42
+  let bin = 0b1010
+  let oct = 0o755
+  let hex = 0xFF
+  let separated = 1_000_000
+  let float1 = 3.14
+  let float2 = 1e-3
+  let float3 = 2_048.0
+  let truth = true
+  let _ = dec
+  let _ = bin
+  let _ = oct
+  let _ = hex
+  let _ = separated
+  let _ = truth
+  let _ = float1
+  let _ = float2
+  let _ = float3
+  0
+}

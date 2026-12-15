@@ -1,0 +1,7 @@
+module Measure
+
+fn offset() -> i64 = 1
+pub fn convert(value: f64) -> i64 {
+  let n = std.math.round_to(value, 0)
+  (n as i64) + offset()
+}

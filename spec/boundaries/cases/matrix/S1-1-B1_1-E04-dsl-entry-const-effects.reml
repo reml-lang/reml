@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.B1_1.DslEntryConstEffects
+
+type alias Parser<T> = T
+
+@dsl_export(category: "config", allows_effects: ["io"])
+pub let entry_const: Parser<Int> = 2
+
+fn main() -> Int {
+  entry_const
+}

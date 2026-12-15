@@ -1,0 +1,24 @@
+module Runtime.Smoke.AuthoringParseLimitsReturnMove
+
+use std.parse as Parse
+
+fn make_limits() -> ParseLimits {
+  let limits = Parse.parse_limits.new(-1, -1, -1, -1, -1)
+  limits
+}
+
+fn main() -> Int {
+  let limits = make_limits()
+  let config = Parse.run_config.with_limits(Parse.run_config.default(), limits)
+  let parsed = Parse.run(Parse.string("x"), "x", config)
+  let accepted = match parsed.value with
+    | Some("x") -> true
+    | _ -> false
+  if accepted then {
+    println("authoring parse limits return move=ok")
+    0
+  } else {
+    println("authoring parse limits return move=ng")
+    1
+  }
+}

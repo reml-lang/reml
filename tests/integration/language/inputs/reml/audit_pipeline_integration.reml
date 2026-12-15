@@ -1,0 +1,53 @@
+module samples.language_impl_samples.audit_pipeline_integration
+
+use builtin.std.tools.test as Test
+
+/// 固定clock/IDを注入した診断・audit pipelineのin-memory統合例。
+type Severity = | Info | Warning | Error
+type AuditContext = { run_id: Str, clock: Int, allow_audit: Bool, fail_stage: Bool }
+type EventMeta = { run_id: Str, at: Int }
+type DiagnosticMeta = { code: Str, severity: Severity, at: Int }
+type FinishedMeta = { run_id: Str, succeeded: Bool, at: Int }
+type Event = | Started(EventMeta) | Diagnostic(DiagnosticMeta) | Finished(FinishedMeta)
+type PipelineOutcome = | Completed(Int) | InvalidClock | MissingRunId | CapabilityDenied
+
+fn started_event(run_id: Str, at: Int) -> Event = Started({ run_id: run_id, at: at })
+fn diagnostic_event(code: Str, severity: Severity, at: Int) -> Event =
+  Diagnostic({ code: code, severity: severity, at: at })
+fn finished_event(run_id: Str, succeeded: Bool, at: Int) -> Event =
+  Finished({ run_id: run_id, succeeded: succeeded, at: at })
+
+fn run_pipeline(context: AuditContext) -> PipelineOutcome {
+  if context.clock < 0 then InvalidClock
+  else if std.text.len(context.run_id) == 0 then MissingRunId
+  else if !context.allow_audit then CapabilityDenied
+  else {
+    let started = started_event(context.run_id, context.clock)
+    let diagnostic = if context.fail_stage then diagnostic_event("pipeline.stage_failed", Error, context.clock + 1) else diagnostic_event("pipeline.ok", Info, context.clock + 1)
+    let finished = finished_event(context.run_id, !context.fail_stage, context.clock + 2)
+    Completed(event_weight(started) + event_weight(diagnostic) + event_weight(finished))
+  }
+}
+
+fn event_weight(event: Event) -> Int {
+  match event with
+  | Started(_) -> 1
+  | Diagnostic(value) -> diagnostic_weight(value.severity)
+  | Finished(value) -> if value.succeeded then 5 else 6
+}
+fn diagnostic_weight(severity: Severity) -> Int = match severity with | Severity.Info -> 2 | Severity.Warning -> 3 | Severity.Error -> 4
+fn expect_completed(result: PipelineOutcome, expected: Int) -> Bool = match result with | Completed(value) -> value == expected | _ -> false
+fn is_clock_error(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.InvalidClock -> true | _ -> false
+fn is_id_error(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.MissingRunId -> true | _ -> false
+fn is_denied(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.CapabilityDenied -> true | _ -> false
+fn context(run_id: Str, clock: Int, allowed: Bool, fail_stage: Bool) -> AuditContext =
+  { run_id: run_id, clock: clock, allow_audit: allowed, fail_stage: fail_stage }
+
+fn main() -> Int {
+  if !expect_completed(run_pipeline(context("run-0001", 1000, true, false)), 8) then Test.fail("audit success trace failed")
+  else if !expect_completed(run_pipeline(context("run-0002", 1000, true, true)), 11) then Test.fail("audit failure trace failed")
+  else if !is_clock_error(run_pipeline(context("run", -1, true, false))) then Test.fail("audit clock guard failed")
+  else if !is_id_error(run_pipeline(context("", 0, true, false))) then Test.fail("audit id guard failed")
+  else if !is_denied(run_pipeline(context("run", 0, false, false))) then Test.fail("audit capability guard failed")
+  else { let _ = println("audit_pipeline_integration result=ok"); 0 }
+}

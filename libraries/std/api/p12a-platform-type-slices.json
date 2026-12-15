@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "reml.stdlib-type-implementation-slices/1",
+  "workPackage": "P12a-platform-types",
+  "sourceArtifact": "docs/plans/reml-stdlib-type-contract-workbench-20260903/data/implementation-alignment-queue.csv + docs/plans/reml-stdlib-canonical-manifest-20260903/data/post-freeze-api-decisions.json",
+  "typeCount": 12,
+  "sliceCount": 3,
+  "preflight": {
+    "status": "PASS",
+    "checkedAt": "2026-09-04T19:58:00+09:00",
+    "targetPolicy": {
+      "macos": "required when a provider exists on this host",
+      "linux": "unsupported or not-audited until CI evidence exists",
+      "windows": "unsupported or not-audited until CI evidence exists",
+      "wasm_wasi": "unsupported or not-audited until a component provider exists",
+      "jit": "not-audited until a JIT provider is exercised"
+    },
+    "stopConditions": [
+      "do not treat the historical integer process_spawn bridge as a typed ProcessHandle producer",
+      "do not expose Rust Child or raw pid/handle representation",
+      "do not project an unaudited target as supported",
+      "do not change process functions while closing type shape without a separate function judgment"
+    ]
+  },
+  "slices": [
+    {
+      "sliceId": "P12A-01-process-identity-handle",
+      "family": "platform-process-identity",
+      "typeApiIds": [
+        "CURRENT-platform-type:ProcessId",
+        "CURRENT-platform-type:ExitStatus",
+        "CURRENT-platform-type:ProcessHandle"
+      ],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "OS process identity, normalized exit observation, and owned child-resource lifetime must be resolved together without leaking native pid/Child layout"
+    },
+    {
+      "sliceId": "P12A-02-command-spawn-contract",
+      "family": "platform-process-command",
+      "typeApiIds": [
+        "CURRENT-platform-type:Command",
+        "CURRENT-platform-type:SpawnOptions",
+        "CURRENT-platform-type:ProcessError",
+        "P12A-platform-type:ProcessErrorKind"
+      ],
+      "dependsOn": ["P12A-01-process-identity-handle"],
+      "state": "complete",
+      "reason": "command and spawn configuration records share validation, path/environment ownership, and normalized process failure; ProcessErrorKind was added as a post-freeze signature-reference gap correction"
+    },
+    {
+      "sliceId": "P12A-03-daemon-environment-records",
+      "family": "platform-daemon-environment",
+      "typeApiIds": [
+        "CURRENT-platform-type:DaemonOptions",
+        "CURRENT-platform-type:DaemonError",
+        "P12A-platform-type:DaemonErrorKind",
+        "CURRENT-platform-type:EnvError",
+        "P12A-platform-type:EnvErrorKind"
+      ],
+      "dependsOn": ["P12A-02-command-spawn-contract"],
+      "state": "complete",
+      "reason": "readonly daemon options and normalized platform errors share Path/String aggregate ownership and target-specific fail-closed behavior; DaemonErrorKind and EnvErrorKind are post-freeze signature-reference gap corrections"
+    }
+  ],
+  "closureEvidenceSchema": "reml.stdlib-api-gate-evidence/2",
+  "providerTargetMatrixRequired": true,
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

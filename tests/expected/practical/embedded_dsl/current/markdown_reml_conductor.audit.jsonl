@@ -1,0 +1,1 @@
+{"event":"parse_diagnostic","dsl.id":"reml","dsl.parent_id":"markdown","dsl.graph.root_id":"markdown","dsl.graph.path":["markdown","reml"],"dsl.graph.depth":1,"dsl.graph.edges":[{"parent_id":"markdown","child_id":"reml"}],"dsl.embedding.span":{"start":0,"end":0},"dsl.embedding.mode":"ParallelSafe","dsl.embedding.start":"```reml","dsl.embedding.end":"```"}

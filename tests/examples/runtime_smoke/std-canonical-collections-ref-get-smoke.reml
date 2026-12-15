@@ -1,0 +1,10 @@
+module Runtime.Smoke.StdCanonicalCollectionsSlotRead
+
+fn main() -> Int {
+  let shared = Slot(30)
+  let value = shared.value
+  if value == 30 then
+    0
+  else
+    1
+}

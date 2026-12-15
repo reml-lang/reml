@@ -1,0 +1,12 @@
+module Spec.Syntax.LetVarAudit.Success.TopLevelCache
+
+let cached_value = {
+  let _ = println("[let-var-audit] cached initializer")
+  42
+}
+
+fn main() -> Int {
+  let first = cached_value
+  let second = cached_value
+  if first == 42 && second == 42 then 0 else 1
+}

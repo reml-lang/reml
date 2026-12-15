@@ -1,0 +1,6 @@
+module Runtime.Smoke.AuthoringConcurrencyResourceUnsupported
+
+fn main() -> Int {
+  let _ = std.concurrency.resource.memory_limit.mebibytes(128)
+  0
+}

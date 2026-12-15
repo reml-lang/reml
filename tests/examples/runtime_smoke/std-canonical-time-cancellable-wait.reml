@@ -1,0 +1,59 @@
+module Runtime.Smoke.CanonicalTimeCancellableWait
+
+use std.time as Clock
+use std.concurrency.task as Task
+
+effect Time : time {
+  operation sleep : (Duration, Cancellation) -> Result<(), AsyncError>
+}
+
+fn via_effect(duration: Duration, cancellation: Cancellation) -> Result<(), AsyncError> !{time, io.async} {
+  perform Time.sleep((duration, cancellation))
+}
+
+fn sample(cancel_before: Bool) -> Result<Int, AsyncError> {
+  Task.with_task_scope(|scope| {
+    let cancellation = Task.cancellation(scope)
+    let duration = Clock.duration.from_millis(5)
+    if cancel_before {
+      let _ = Task.task_scope.cancel_all(scope, None)
+      let module_cancelled = match Clock.sleep(duration, cancellation) with
+      | Err(error) -> match error.kind with
+        | AsyncErrorKind.Cancelled -> true
+        | _ -> false
+      | Ok(_) -> false
+      let effect_cancelled = match via_effect(duration, cancellation) with
+      | Err(error) -> match error.kind with
+        | AsyncErrorKind.Cancelled -> true
+        | _ -> false
+      | Ok(_) -> false
+      Ok(if module_cancelled && effect_cancelled { 0 } else { 1 })
+    } else {
+      let module_result = Clock.sleep(duration, cancellation)
+      let effect_result = via_effect(duration, cancellation)
+      match (module_result, effect_result) with
+      | (Ok(_), Ok(_)) -> match Clock.deadline.after(duration) with
+        | Err(_) -> Ok(2)
+        | Ok(deadline) -> match Clock.sleep_until(deadline, cancellation) with
+          | Ok(_) -> Ok(0)
+          | Err(_) -> Ok(2)
+      | (Err(first), Err(second)) -> match (first.kind, second.kind) with
+        | (AsyncErrorKind.RuntimeUnavailable, AsyncErrorKind.RuntimeUnavailable) ->
+          if std.collections.list.is_empty(first.cause) || std.collections.list.is_empty(second.cause) {
+            Ok(2)
+          } else {
+            Ok(3)
+          }
+        | _ -> Ok(2)
+      | _ -> Ok(2)
+    }
+  })
+}
+
+fn main() -> Int {
+  match sample(true) with
+  | Ok(0) -> match sample(false) with
+    | Ok(status) -> status
+    | Err(_) -> 5
+  | _ -> 4
+}

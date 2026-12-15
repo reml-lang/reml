@@ -1,0 +1,22 @@
+{
+  "schema": "reml.test-discovery/1",
+  "package": "cart@1.0.0",
+  "module": "Cart.Price",
+  "tests": [
+    {
+      "id": "cart@1.0.0::Cart.Price::adds",
+      "identifier": "adds",
+      "source": {
+        "logical_path": "src/cart/price.reml",
+        "span": { "start": 18, "end": 70 },
+        "sha256": "not-a-sha256"
+      },
+      "tags": [],
+      "effects": [],
+      "capabilities": [],
+      "harness_symbol": "adds",
+      "body_hash": "missing",
+      "dependency_hash": "missing"
+    }
+  ]
+}

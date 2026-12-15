@@ -1,0 +1,45 @@
+module tooling.e2e.io_virtualization_audit_only
+
+
+pub type IoHandle
+pub type IoError
+
+pub enum IoOpenMode = Read | Write | Append | Create | Truncate
+
+effect Io : io {
+  operation open : (Str, IoOpenMode) -> Result<IoHandle, IoError>
+  operation read : (IoHandle, Int) -> Result<Str, IoError>
+  operation write : (IoHandle, Str) -> Result<Int, IoError>
+  operation close : IoHandle -> Result<Unit, IoError>
+  operation log : Str -> Result<Unit, IoError>
+}
+
+fn _touch_open_modes() -> IoOpenMode {
+  let _ = Read
+  let _ = Write
+  let _ = Append
+  let _ = Create
+  let _ = Truncate
+  Read
+}
+
+pub fn main() -> Int {
+  let _ = _touch_open_modes()
+  let path = "io_virtualization_audit_only.txt"
+  match perform Io.open((path, Create)) with
+  | Ok(io_handle) -> {
+    let _ = perform Io.write((io_handle, "hello"))
+    let _ = perform Io.close(io_handle)
+    match perform Io.open((path, Read)) with
+    | Ok(reader_handle) -> {
+      match perform Io.read((reader_handle, 5)) with
+      | Ok(value) -> {
+        let _ = perform Io.close(reader_handle)
+        if value == "" then 42 else 1
+      }
+      | Err(_) -> 2
+    }
+    | Err(_) -> 3
+  }
+  | Err(_) -> 4
+}

@@ -1,0 +1,19 @@
+module Spec.StdConcurrency.ThreadEffectAudit.SpawnJoinRuntimeFallback
+
+use builtin.std.errors
+
+type Fiber = Int
+
+effect Thread : fiber {
+  operation spawn : (fn() -> Int) -> Fiber
+  operation join : Fiber -> Int
+}
+
+fn worker() -> Int {
+  11
+}
+
+fn main() -> Int {
+  let fiber = perform Thread::spawn(worker)
+  perform Thread::join(fiber)
+}

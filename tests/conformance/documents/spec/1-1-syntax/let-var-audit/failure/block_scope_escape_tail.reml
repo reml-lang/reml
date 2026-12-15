@@ -1,0 +1,9 @@
+module Spec.Syntax.LetVarAudit.Failure.BlockScopeEscapeTail
+
+fn main() -> Int {
+  let total = {
+    let hidden = 41
+    hidden
+  }
+  hidden
+}

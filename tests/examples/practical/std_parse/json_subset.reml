@@ -1,0 +1,11 @@
+module Examples.Practical.StdParse.JsonSubset
+
+use std.parse as Parse
+fn main() -> int {
+  let grammar = Parse.string("[")
+    .then(Parse.int10())
+    .then(Parse.string("]"))
+  match Parse.parse_all(grammar, "[42]").value with
+    | Some(_) -> { let _ = println("json:ok"); 0 }
+    | Option.None -> 1
+}

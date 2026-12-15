@@ -1,0 +1,52 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @Lsp_u002Eserver()"
+    ],
+    "instructions": "[Call { result: Some(\"%lsp_server1\"), ret_ty: \"ptr\", callee: \"@Lsp_u002Eserver\", args: [] }]",
+    "kind": "LspServer",
+    "operand": "%lsp_server1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @Lsp_u002EDiagnosticSeverity_u003A_u003AError()"
+    ],
+    "instructions": "[Call { result: Some(\"%lsp_diagnostic_severity1\"), ret_ty: \"ptr\", callee: \"@Lsp_u002EDiagnosticSeverity_u003A_u003AError\", args: [] }]",
+    "kind": "LspDiagnosticSeverityError",
+    "operand": "%lsp_diagnostic_severity1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @Lsp_u002EDiagnosticSeverity_u003A_u003AWarning()"
+    ],
+    "instructions": "[Call { result: Some(\"%lsp_diagnostic_severity1\"), ret_ty: \"ptr\", callee: \"@Lsp_u002EDiagnosticSeverity_u003A_u003AWarning\", args: [] }]",
+    "kind": "LspDiagnosticSeverityWarning",
+    "operand": "%lsp_diagnostic_severity1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @Lsp_u002EDiagnosticSeverity_u003A_u003AInformation()"
+    ],
+    "instructions": "[Call { result: Some(\"%lsp_diagnostic_severity1\"), ret_ty: \"ptr\", callee: \"@Lsp_u002EDiagnosticSeverity_u003A_u003AInformation\", args: [] }]",
+    "kind": "LspDiagnosticSeverityInformation",
+    "operand": "%lsp_diagnostic_severity1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @Lsp_u002EDiagnosticSeverity_u003A_u003AHint()"
+    ],
+    "instructions": "[Call { result: Some(\"%lsp_diagnostic_severity1\"), ret_ty: \"ptr\", callee: \"@Lsp_u002EDiagnosticSeverity_u003A_u003AHint\", args: [] }]",
+    "kind": "LspDiagnosticSeverityHint",
+    "operand": "%lsp_diagnostic_severity1",
+    "type": "ptr"
+  }
+]

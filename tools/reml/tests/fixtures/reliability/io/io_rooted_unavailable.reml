@@ -1,0 +1,11 @@
+use std.io.fs as FS
+use std.path as Path
+
+fn main() -> Int !{io, io.blocking} {
+  match FS.open_root(Path.from_string("fixture-root")) with
+  | Err(error) ->
+    match error.kind with
+    | IoErrorKind.UnsupportedPlatform -> 42
+    | _ -> 1
+  | Ok(_) -> 2
+}

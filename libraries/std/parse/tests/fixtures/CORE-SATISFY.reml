@@ -1,0 +1,14 @@
+module StdParse.G3.CoreSatisfy
+
+use std.parse as Parse
+
+fn is_a(ch: Char) -> Bool {
+  ch == 'a'
+}
+
+fn main() -> Int {
+  let parser = Parse.satisfy(is_a).skip_r(Parse.eof())
+  match Parse.run(parser, "a", Parse.run_config.default()).value with
+  | Some('a') -> 0
+  | _ -> 1
+}

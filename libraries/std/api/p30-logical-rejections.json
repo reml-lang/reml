@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "reml.stdlib-p30-logical-rejections/1",
+  "rejections": [
+    {
+      "apiId": "IAPI-4D2A73DFB154",
+      "canonicalName": "std.concurrency.task.join",
+      "replacementApiId": "IAPI-E0A2C1CC1879",
+      "replacementName": "std.concurrency.task.join_task",
+      "reason": "join is reserved concurrency syntax and is not a normal module member",
+      "judgment": "libraries/std/api/p30-019-ordinary-public-concurrency-reopen-judgment.md"
+    },
+    {
+      "apiId": "IAPI-54FF474F021F",
+      "canonicalName": "std.concurrency.task.scope",
+      "replacementApiId": "IAPI-D45366C5C077",
+      "replacementName": "std.concurrency.task.with_task_scope",
+      "reason": "scope has no specified callable contract and loses structured-lifetime semantics",
+      "judgment": "libraries/std/api/p30-019-ordinary-public-concurrency-reopen-judgment.md"
+    }
+  ]
+}

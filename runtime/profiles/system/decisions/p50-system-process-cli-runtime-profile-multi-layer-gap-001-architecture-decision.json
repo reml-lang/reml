@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "reml.p50-profile-system-signal-architecture-decision/1",
+  "sliceId": "P50-system-process-cli-runtime-profile-multi-layer-gap-001",
+  "checkpoint": "C1-contract-architecture",
+  "status": "complete",
+  "apiCount": 6,
+  "decisions": {
+    "newTypes": {
+      "SignalSubscription": "copy/clone禁止、creator threadとsignal mask snapshotを所有するunique opaque resource",
+      "SignalOptions": "queue_capacity 1..1024とcoalesceを持つreadonly bounded record",
+      "SignalEvent": "Signalとcoalesced countを持つoperation-generated readonly record"
+    },
+    "typeReuse": "SignalとSignalErrorはstd.platform、Cancellationはstd.concurrencyの既存identityを共有する",
+    "signatures": {
+      "profile.system.signal.cancellation": "fn cancellation(subscription: SignalSubscription) -> Cancellation",
+      "profile.system.signal.close": "fn close(subscription: SignalSubscription) -> Result<(), SignalError> !{signal}",
+      "profile.system.signal.receive": "fn receive(subscription: &mut SignalSubscription, cancellation: Cancellation) -> Result<SignalEvent, SignalError> !{signal, io.async}",
+      "profile.system.signal.restore": "fn restore(subscription: &mut SignalSubscription, signal: Signal) -> Result<(), SignalError> !{signal}",
+      "profile.system.signal.subscribe": "fn subscribe(signals: Set<Signal>, options: SignalOptions) -> Result<SignalSubscription, SignalError> !{signal}",
+      "profile.system.signal.termination": "fn termination() -> Result<SignalSubscription, SignalError> !{signal}"
+    },
+    "defaults": "frontendはdefault引数を補わずCancellationとSignalOptionsを明示必須にする",
+    "subscriptionStateMachine": "subscribeでmask snapshotを取得し、receive/restoreはmutable borrow、cancellationはnon-consuming borrow、closeだけがconsumeしてmaskを復元する",
+    "queuePolicy": "finite queue capacityを検証し、初期Darwin providerはPOSIX standard signal coalescingだけを受理する",
+    "artifactBoundary": "reml-profile-system@0.1.xの解決済みartifactとreml-profile-system-0.1-v1 ABIだけで公開し、core登録やportable wait fallbackを禁止する",
+    "availability": "Darwin arm64 native providerを接続し、Linux/Windows/JIT/interpreterはnot-audited、Wasm/WASIはprofile.system.signal.unsupported_targetでfail-closeする"
+  },
+  "evidenceRefs": [
+    "docs/spec/1-12-runtime-profile-system.md",
+    "compiler/contracts/src/stdlib/v3/profile_system_catalog.rs",
+    "compiler/contracts/data/stdlib/v3/runtime-profiles/reml-profile-system.json",
+    "compiler/frontend/tests/typeck_p50_profile_system_signal_boundaries.rs",
+    "compiler/backend/llvm/src/builtin_api_routes.rs",
+    "runtime/src/profile_system.rs"
+  ],
+  "nextCheckpoint": "C2でnative AOT、signal delivery、restore/close/cancellation、lifecycle収支、unsupported target fail-closeを固定する"
+}

@@ -1,0 +1,60 @@
+module Spec.Matrix.S3_11.H1.StdToolsTestDslBasic
+
+use std.parse as Parse
+use std.tools.test as Test
+use std.tools.test.dsl as Dsl
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type TestError = {
+  message: Str,
+}
+
+type alias Parser = Str
+
+type AstMatcher =
+  | Pattern(Str)
+
+type ErrorExpectation = {
+  code: Str,
+  at: Option<AtSpec>,
+  message: Option<Str>,
+}
+
+type AtSpec =
+  | Offset(Int)
+  | LineCol(line: Int, col: Int)
+
+type DslExpectation =
+  | Ast(AstMatcher)
+  | Error(ErrorExpectation)
+
+type DslCase = {
+  name: Option<Str>,
+  source: Str,
+  expect: DslExpectation,
+}
+
+fn test_parser(parser: Parser, cases: List<DslCase>) -> Result<(), TestError> {
+  let _ = parser
+  let _ = cases
+  Ok(())
+}
+
+fn main() -> Int {
+  let parser: Parser = "expr"
+  let cases: List<DslCase> = [
+    { name: None, source: "1 + 2", expect: Ast(Pattern("Add(Int(1), Int(2))")) },
+    { name: None, source: "1 + ", expect: Error({ code: "parser.unexpected_eof", at: Some(Offset(4)), message: None }) },
+  ]
+  let outcome = test_parser(parser, cases)
+  match outcome with
+    Ok(_) -> 0
+    Err(_) -> 1
+}

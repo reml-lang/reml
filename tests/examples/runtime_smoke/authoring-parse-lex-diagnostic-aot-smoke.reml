@@ -1,0 +1,8 @@
+module Runtime.Smoke.AuthoringParseLexDiagnosticAot
+
+fn diagnostic_code(diagnostic: LexDiagnostic) -> Str = diagnostic.code
+
+fn main() -> Int {
+  println("authoring parse lex diagnostic aot=ok")
+  0
+}

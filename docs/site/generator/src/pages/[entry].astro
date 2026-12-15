@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Entry from '../layouts/Entry.astro';
+import { sitePages, describe } from '../lib/docs.mjs';
+
+export function getStaticPaths() {
+  return sitePages.filter((x) => x.page.url !== '/').map((x) => ({ params: { entry: x.page.url.slice(1, -1) }, props: { url: x.page.url } }));
+}
+
+const { page, label } = sitePages.find((x) => x.page.url === Astro.props.url);
+---
+<Base title={page.title} description={describe(page)} current={page.url} crumbs={[{ label }]}>
+  <Entry page={page} />
+</Base>

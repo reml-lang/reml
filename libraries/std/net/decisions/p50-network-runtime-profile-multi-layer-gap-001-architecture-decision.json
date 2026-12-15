@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "reml.stdlib-api-p50-architecture-decision/1",
+  "sliceId": "P50-network-runtime-profile-multi-layer-gap-001",
+  "status": "PASS",
+  "apiIds": ["IAPI-FBB8A4F35348", "IAPI-8A11323E6F4B", "IAPI-9C6ABB9ABE2E", "IAPI-84E54BD3F64F", "IAPI-80FE22EFE858", "IAPI-1D894C8BEDB9", "IAPI-D10E0BF4FE33", "IAPI-21D8E64CDB97"],
+  "signatures": {
+    "profile.net.local.bind": "fn bind(name: LocalSocketName) -> Result<LocalListener, NetError> !{net}",
+    "profile.net.local.connect": "fn connect(name: LocalSocketName, deadline: Option<Deadline>) -> Result<LocalStream, NetError> !{net, io.async}",
+    "profile.net.tcp.accept": "fn accept(listener: &mut TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> !{net, io.async}",
+    "profile.net.tcp.bind": "fn bind(address: SocketAddress, options: ListenOptions) -> Result<TcpListener, NetError> !{net}",
+    "profile.net.tcp.close": "fn close<T: SocketResource>(resource: T) -> Result<(), NetError> !{net}",
+    "profile.net.tcp.connect": "fn connect(address: SocketAddress, options: ConnectOptions) -> Result<TcpStream, NetError> !{net, io.async}",
+    "profile.net.tcp.read": "fn read(stream: &mut TcpStream, max_bytes: usize, cancellation: Cancellation) -> Result<Bytes, NetError> !{net, io.async}",
+    "profile.net.tcp.shutdown": "fn shutdown(stream: &mut TcpStream, direction: ShutdownDirection) -> Result<(), NetError> !{net}"
+  },
+  "typeClosure": {
+    "new": {
+      "LocalSocketName": "user-constructible readonly record { value: Str }",
+      "LocalListener": "opaque shared foreign-owner handle",
+      "LocalStream": "opaque shared foreign-owner handle",
+      "ListenOptions": "user-constructible readonly record { backlog: Int, reuse_address: Bool }",
+      "ConnectOptions": "user-constructible readonly record { deadline: Option<Deadline>, cancellation: Cancellation }",
+      "SocketResource": "sealed profile trait implemented by TcpStream and TcpListener",
+      "ShutdownDirection": "closed enum Read | Write | Both"
+    },
+    "reused": ["SocketAddress", "TcpStream", "TcpListener", "NetError", "Cancellation", "Deadline", "Bytes", "Option", "Result"]
+  },
+  "effects": {"sync": ["local.bind", "tcp.bind", "tcp.close", "tcp.shutdown"], "async": ["local.connect", "tcp.accept", "tcp.connect", "tcp.read"]},
+  "ownership": {"inputs": "borrowed except generic tcp.close consumes its typed resource", "handles": "shared typed-ARC foreign-owner", "results": "owned recursive Result graph", "close": "exactly once; no runtime resource-kind guessing"},
+  "providers": {"canonicalSymbols": "reml_profile_net_{local|tcp}_<operation>_v1", "sourceAdapters": "Tcp_u002E* may be called internally only after explicit conversion and policy checks", "sourceRemovalAuthorized": false},
+  "limits": {"localName": "non-empty, no NUL, provider target bound", "listenBacklog": "1..=4096", "readMaxBytes": "1..=16777216", "cancellation": "check before blocking and before publishing outputs"},
+  "availability": {"explicitProfileImport": "required", "macosArm64": "C2 required", "linux": "not-audited", "windows": "not-audited; no named-pipe inference", "wasm32Wasip2": "unsupported until a compatible profile host is present", "jit": "not-audited", "interpreter": "not-audited"},
+  "nextCheckpoint": "C2でprofile net v3 catalog、7型frontend shape、explicit package import、8 provider/adapter、negative/lifecycle/AOT/unsupported証拠を実装する"
+}

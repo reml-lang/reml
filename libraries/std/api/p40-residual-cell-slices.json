@@ -1,0 +1,993 @@
+{
+  "schemaVersion": "reml.stdlib-api-p40-residual-cell-slices/1",
+  "workPackage": "P40-residual-cells",
+  "state": "ready",
+  "sourceArtifact": "docs/plans/reml-stdlib-partial-closure-reassessment-20260903/data/partial-closure-reassessment.csv",
+  "cellCount": 17,
+  "sliceCount": 17,
+  "selectionPolicy": "remain-partial cellをclosure_key単位で一意分割し、既存契約辺と証拠を先に監査する。新APIは必要性が証明された場合だけ提案する。",
+  "slices": [
+    {
+      "sliceId": "P40-001-lt-02-testability",
+      "state": "deferred",
+      "closureKey": "LT-02::testability",
+      "taskId": "LT-02",
+      "taskName": "recursive finder",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-A2C51EF089F1",
+        "IAPI-BFBE6C9865D0",
+        "IAPI-6049516734A9",
+        "IAPI-5EA0F26DE9B3",
+        "IAPI-F3ACB830632F",
+        "IAPI-0079298A3FDE",
+        "IAPI-00EEEC078454",
+        "IAPI-320B4DC39BB4",
+        "IAPI-894A828BF71D",
+        "IAPI-57F8B8777369",
+        "IAPI-D3CD82B03137",
+        "IAPI-5D3B4FCFC9C2",
+        "IAPI-1818F6C7CAE2"
+      ],
+      "draftFunctionIds": [
+        "DF-B7022BDA43C6",
+        "DF-31E0762A9754",
+        "DF-F2CD591E7AA8",
+        "DF-B073BB6AF896"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-360ABE651061"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "P50でstd.io.fs.walkとprovider injection seamのphysical ownerを確定した時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-001-lt-02-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-001-lt-02-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-001-lt-02-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-001-lt-02-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-001-lt-02-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-001-lt-02-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T11-35-06-206Z-slice-P40-001-lt-02-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-002-lt-04-testability",
+      "state": "deferred",
+      "closureKey": "LT-04::testability",
+      "taskId": "LT-04",
+      "taskName": "checksum manifest",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-F0360A941902",
+        "IAPI-6049516734A9",
+        "IAPI-B2EC520F5997",
+        "IAPI-6161FC3B78E9",
+        "IAPI-5B0D5CC8C2F6",
+        "IAPI-3399E019942C",
+        "IAPI-414741BFD374",
+        "IAPI-E057760EAFFC",
+        "IAPI-78FE0CE8486A",
+        "IAPI-5EA0F26DE9B3",
+        "IAPI-F3ACB830632F",
+        "IAPI-0079298A3FDE",
+        "IAPI-00EEEC078454"
+      ],
+      "draftFunctionIds": [
+        "DF-A738DCFC9123",
+        "DF-740E5634491A",
+        "DF-5FBD1DE930F4",
+        "DF-99542455CCB2"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-7F5DC40B4491"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "P50でdigest、std.io.fs.walk、std.io.streamのphysical owner graphとprovider injection routeを確定した時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-002-lt-04-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-002-lt-04-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-002-lt-04-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-002-lt-04-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-002-lt-04-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-002-lt-04-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T11-50-22-935Z-slice-P40-002-lt-04-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-003-dc-01-testability",
+      "state": "deferred",
+      "closureKey": "DC-01::testability",
+      "taskId": "DC-01",
+      "taskName": "typed JSON configuration",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-A389DA6AD945",
+        "IAPI-874D50079806",
+        "IAPI-E244AC4F41E5",
+        "IAPI-68BEAFA8896B",
+        "IAPI-156295059BDC"
+      ],
+      "draftFunctionIds": [
+        "DF-59A44C3C4AF8",
+        "DF-E63DF44F8AD6",
+        "DF-928118374F39",
+        "DF-462E9396A955"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-E7347C94346D"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "P50でconfig load/validateとJSON decode/parse/readのphysical execution graphとprovider injection routeを確定した時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-003-dc-01-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-003-dc-01-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-003-dc-01-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-003-dc-01-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-003-dc-01-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-003-dc-01-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T12-04-28-784Z-slice-P40-003-dc-01-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-004-dc-02-testability",
+      "state": "deferred",
+      "closureKey": "DC-02::testability",
+      "taskId": "DC-02",
+      "taskName": "JSON transform",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-E244AC4F41E5",
+        "IAPI-FC23B33D5BDF",
+        "IAPI-68BEAFA8896B",
+        "IAPI-F230B5A81C5D",
+        "IAPI-D905BF50B8C9",
+        "IAPI-F5F5297CC9D7",
+        "IAPI-156295059BDC",
+        "IAPI-A4813A1C6B43"
+      ],
+      "draftFunctionIds": [
+        "DF-B7022BDA43C6",
+        "DF-31E0762A9754",
+        "DF-F2CD591E7AA8",
+        "DF-B073BB6AF896"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-EB3A122F0753"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "P50で8 JSON codec APIのphysical execution graphとReader/Writer injection routeを確定した時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-004-dc-02-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-004-dc-02-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-004-dc-02-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-004-dc-02-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-004-dc-02-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-004-dc-02-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T12-15-07-027Z-slice-P40-004-dc-02-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-005-dc-03-testability",
+      "state": "deferred",
+      "closureKey": "DC-03::testability",
+      "taskId": "DC-03",
+      "taskName": "CSV conversion",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-86FCC375496A",
+        "IAPI-C73DF45AE218",
+        "IAPI-4A63C5516D0D",
+        "IAPI-BC4012F38E77",
+        "IAPI-F5B6114CCC48",
+        "IAPI-93E9A40EA85A",
+        "IAPI-6ADC275BB704",
+        "IAPI-CEDB464AC79F"
+      ],
+      "draftFunctionIds": [
+        "DF-6CB46DBC1F6F",
+        "DF-4F37A9727431",
+        "DF-859C2F8EB66A",
+        "DF-6E0DEE5CB8D9"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-DA5553570786"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "P50でCSV codec/scalar physical graphをload_csvのReader/Writer injection routeへ接続した時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-005-dc-03-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-005-dc-03-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-005-dc-03-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-005-dc-03-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-005-dc-03-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-005-dc-03-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T12-25-05-826Z-slice-P40-005-dc-03-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-006-dc-05-limit",
+      "state": "deferred",
+      "closureKey": "DC-05::limit",
+      "taskId": "DC-05",
+      "taskName": "date exchange",
+      "closureDimension": "limit",
+      "apiIds": [
+        "IAPI-AFB3BFE62C6D",
+        "IAPI-7D2706D6BD9E",
+        "IAPI-D9156F08200F",
+        "IAPI-724C1990B13A",
+        "IAPI-329F24D8941C",
+        "IAPI-45810FBD1570",
+        "IAPI-640665573162",
+        "IAPI-81B8BF677648",
+        "IAPI-58CF5745133E",
+        "IAPI-9EC360328D9B",
+        "IAPI-E60CD0DED264",
+        "IAPI-928BA7076E31",
+        "IAPI-18517A59A1A5",
+        "IAPI-6D1BECE8E512",
+        "IAPI-A29A65B209FA",
+        "IAPI-E91D452E8AA4",
+        "IAPI-2016600FA745",
+        "IAPI-859694C9C5C6",
+        "IAPI-60C511FE4116",
+        "IAPI-7D6A6B1FC58E"
+      ],
+      "draftFunctionIds": [
+        "DF-82870F98E10A",
+        "DF-A9FF808F9F75",
+        "DF-E6BC028B3030",
+        "DF-A10C7B135929"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-041CABDE358B"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "P50でdate/time logical ownerのphysical projectionと文字列・calendar・timezone database・epoch・duration・precisionの有限policyを確定した時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-006-dc-05-limit-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-006-dc-05-limit-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-006-dc-05-limit-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-006-dc-05-limit-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-006-dc-05-limit-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-006-dc-05-limit-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T12-39-43-101Z-slice-P40-006-dc-05-limit.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-007-cc-03-limit",
+      "state": "deferred",
+      "closureKey": "CC-03::limit",
+      "taskId": "CC-03",
+      "taskName": "scoped cancellation",
+      "closureDimension": "limit",
+      "apiIds": [
+        "IAPI-C66799C79861",
+        "IAPI-8CC9EC1A7D45",
+        "IAPI-EAE481069A1E",
+        "IAPI-BABA6ED215FA",
+        "IAPI-D45366C5C077",
+        "IAPI-FA1851633138",
+        "IAPI-2F23463C72B1",
+        "IAPI-2DA0EC5710A2",
+        "IAPI-056934529B26",
+        "IAPI-EE3BE7DF0110",
+        "IAPI-FDDD60B2CA2A",
+        "IAPI-E0A2C1CC1879",
+        "IAPI-887425A9FE74",
+        "IAPI-E3D1E539B5F6",
+        "IAPI-BC9264135735",
+        "IAPI-A00F5BF68F09",
+        "IAPI-37AD7095AE54",
+        "IAPI-9E0F1EC84C02",
+        "IAPI-656B15484AF7"
+      ],
+      "draftFunctionIds": [
+        "DF-18307BC3E182",
+        "DF-E968289AA2C9",
+        "DF-53AB32D48670",
+        "DF-9DE239BBD7A2"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-25CE486650A8"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "P50でscope/cancel/deadline physical graphと有限TaskScopeOptions/resource-limit policyを確定した時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-007-cc-03-limit-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-007-cc-03-limit-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-007-cc-03-limit-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-007-cc-03-limit-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-007-cc-03-limit-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-007-cc-03-limit-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T13-03-05-801Z-slice-P40-007-cc-03-limit.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-008-ts-03-resource",
+      "state": "deferred",
+      "closureKey": "TS-03::resource",
+      "taskId": "TS-03",
+      "taskName": "fake clock and random test",
+      "closureDimension": "resource",
+      "apiIds": [
+        "IAPI-A69F0498DE05",
+        "IAPI-C66799C79861",
+        "IAPI-8CC9EC1A7D45",
+        "IAPI-EAE481069A1E",
+        "IAPI-BABA6ED215FA",
+        "IAPI-9E0F1EC84C02",
+        "IAPI-656B15484AF7",
+        "IAPI-AE188D04D64C",
+        "IAPI-CAFA9484C492",
+        "IAPI-294C1A5F83FA",
+        "IAPI-B04CF78684DD",
+        "IAPI-3A147A168320",
+        "IAPI-F98BE6E6E7F4",
+        "IAPI-DFB2C096A938",
+        "IAPI-00C14A1A94D8",
+        "IAPI-470F14B173E0",
+        "IAPI-2B007642F88E",
+        "IAPI-CDAF4A4591B3",
+        "IAPI-7283D7E1C2D4",
+        "IAPI-55BE45E1132C",
+        "IAPI-75841F3D4DB2",
+        "IAPI-59EE2B4527B4",
+        "IAPI-826450148841"
+      ],
+      "draftFunctionIds": [
+        "DF-18307BC3E182",
+        "DF-E968289AA2C9",
+        "DF-53AB32D48670",
+        "DF-9DE239BBD7A2"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-8E70E9347BAE"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "P50でsingle cleanup ownerを持つfixture/time/random physical graphを確定した時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-008-ts-03-resource-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-008-ts-03-resource-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-008-ts-03-resource-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-008-ts-03-resource-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-008-ts-03-resource-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-008-ts-03-resource-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T13-15-45-999Z-slice-P40-008-ts-03-resource.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-009-op-01-limit",
+      "state": "deferred",
+      "closureKey": "OP-01::limit",
+      "taskId": "OP-01",
+      "taskName": "structured event",
+      "closureDimension": "limit",
+      "apiIds": [
+        "IAPI-E9E84E8BCA48",
+        "IAPI-88207DC19641",
+        "IAPI-E5E91BD81E3B",
+        "IAPI-5634F7999956",
+        "IAPI-ECF9B42DB193",
+        "IAPI-FBFBD26961EA",
+        "IAPI-5C20C898811E",
+        "IAPI-34AC782721F1"
+      ],
+      "draftFunctionIds": [
+        "DF-87798F57DFEB",
+        "DF-F66B5B48E671",
+        "DF-265D5681D65F",
+        "DF-0C3AA23DB3C8"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-4BD845AE259A"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-009-op-01-limit-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-009-op-01-limit-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-009-op-01-limit-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-009-op-01-limit-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-009-op-01-limit-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-009-op-01-limit-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T13-31-13-504Z-slice-P40-009-op-01-limit.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-010-ma-01-testability",
+      "state": "deferred",
+      "closureKey": "MA-01::testability",
+      "taskId": "MA-01",
+      "taskName": "scalar parse compute format",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-73BD69440EBA",
+        "IAPI-F2C477C7A814",
+        "IAPI-F5B6114CCC48",
+        "IAPI-93E9A40EA85A",
+        "IAPI-6ADC275BB704",
+        "IAPI-CEDB464AC79F",
+        "IAPI-0491FFD34A95",
+        "IAPI-5782E94B07BE",
+        "IAPI-ABAB49BEAC71",
+        "IAPI-E72DA8F17477",
+        "IAPI-41024BCB84EA",
+        "IAPI-13866BBD0677",
+        "IAPI-25ED4BF893A3",
+        "IAPI-77038DEC4E3D",
+        "IAPI-DAF5BB537919",
+        "IAPI-32A9A5C2BFD9",
+        "IAPI-5DB62FFABF78",
+        "IAPI-F8DD37AF498F",
+        "IAPI-A34962EECBFA",
+        "IAPI-E91C517D97C3",
+        "IAPI-98CBB146E206",
+        "IAPI-2CB53B5DD444",
+        "IAPI-A9ECCB172D09",
+        "IAPI-BAFE3AD732D3",
+        "IAPI-0DA54E429815",
+        "IAPI-6461F0A52AFD",
+        "IAPI-C93B9540E72F",
+        "IAPI-EBCFF7A72B9C",
+        "IAPI-53EAEB5BA375",
+        "IAPI-EA89EFF6D3C6",
+        "IAPI-9F808EF82007"
+      ],
+      "draftFunctionIds": [
+        "DF-6CB46DBC1F6F",
+        "DF-4F37A9727431",
+        "DF-859C2F8EB66A",
+        "DF-6E0DEE5CB8D9"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-8437AAAD36EE"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-010-ma-01-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-010-ma-01-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-010-ma-01-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-010-ma-01-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-010-ma-01-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-010-ma-01-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T13-43-44-454Z-slice-P40-010-ma-01-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-011-ma-02-policy",
+      "state": "deferred",
+      "closureKey": "MA-02::policy",
+      "taskId": "MA-02",
+      "taskName": "array transform reduction statistics",
+      "closureDimension": "policy",
+      "apiIds": [
+        "IAPI-D1AE1C0D0B45",
+        "IAPI-A8037E401B62",
+        "IAPI-6892F9179F5D",
+        "IAPI-24DE2F811A7D",
+        "IAPI-3598DEE20115",
+        "IAPI-D8132295C82D",
+        "IAPI-7A462A5661A2",
+        "IAPI-44C7D4401A0F",
+        "IAPI-C2202CD10B8A",
+        "IAPI-06781E31155B"
+      ],
+      "draftFunctionIds": [
+        "DF-45DE43B03B8B",
+        "DF-E637B3D339CB",
+        "DF-FD5055875133",
+        "DF-4245B7F8768D"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-91929AAB9222"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-011-ma-02-policy-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-011-ma-02-policy-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-011-ma-02-policy-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-011-ma-02-policy-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-011-ma-02-policy-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-011-ma-02-policy-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T13-52-57-324Z-slice-P40-011-ma-02-policy.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-012-ma-02-testability",
+      "state": "deferred",
+      "closureKey": "MA-02::testability",
+      "taskId": "MA-02",
+      "taskName": "array transform reduction statistics",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-D1AE1C0D0B45",
+        "IAPI-A8037E401B62",
+        "IAPI-6892F9179F5D",
+        "IAPI-24DE2F811A7D",
+        "IAPI-3598DEE20115",
+        "IAPI-D8132295C82D",
+        "IAPI-7A462A5661A2",
+        "IAPI-44C7D4401A0F",
+        "IAPI-C2202CD10B8A",
+        "IAPI-06781E31155B"
+      ],
+      "draftFunctionIds": [
+        "DF-4DCCCC72D81D",
+        "DF-581B48DE089B",
+        "DF-5CD590A78E67",
+        "DF-9BBD9DF00326"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-DAE8E9ED14DD"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-012-ma-02-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-012-ma-02-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-012-ma-02-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-012-ma-02-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-012-ma-02-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-012-ma-02-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T14-09-54-659Z-slice-P40-012-ma-02-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-013-ma-03-testability",
+      "state": "deferred",
+      "closureKey": "MA-03::testability",
+      "taskId": "MA-03",
+      "taskName": "deterministic parallel aggregate",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-D1AE1C0D0B45",
+        "IAPI-A8037E401B62",
+        "IAPI-6892F9179F5D",
+        "IAPI-24DE2F811A7D",
+        "IAPI-3598DEE20115",
+        "IAPI-D8132295C82D",
+        "IAPI-7A462A5661A2",
+        "IAPI-44C7D4401A0F",
+        "IAPI-C2202CD10B8A",
+        "IAPI-06781E31155B",
+        "IAPI-CAFA9484C492",
+        "IAPI-B04CF78684DD",
+        "IAPI-3A147A168320",
+        "IAPI-F98BE6E6E7F4",
+        "IAPI-DFB2C096A938",
+        "IAPI-D45366C5C077",
+        "IAPI-FDDD60B2CA2A",
+        "IAPI-A00F5BF68F09",
+        "IAPI-D6532089C2A3",
+        "IAPI-E3FFEFEC51CB",
+        "IAPI-4E53DCFFA921",
+        "IAPI-FE14E8FDFF37",
+        "IAPI-460CA10C017E",
+        "IAPI-507E969C7D50",
+        "IAPI-761D932DEFC9"
+      ],
+      "draftFunctionIds": [
+        "DF-2C6A9A4E4432",
+        "DF-7A2968305FDE",
+        "DF-EDCB09405A8B",
+        "DF-B1A3662A177A"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-263274A5C64A"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-013-ma-03-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-013-ma-03-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-013-ma-03-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-013-ma-03-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-013-ma-03-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-013-ma-03-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T14-24-39-798Z-slice-P40-013-ma-03-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-014-pk-01-testability",
+      "state": "deferred",
+      "closureKey": "PK-01::testability",
+      "taskId": "PK-01",
+      "taskName": "versioned package delivery",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-D77E5F32D6D1",
+        "IAPI-64702913945B",
+        "IAPI-C15E2C755BF5",
+        "IAPI-DAE185BC42D7",
+        "IAPI-1163FA2A900E",
+        "IAPI-8ED0F889966C",
+        "IAPI-0A1C79BE8223",
+        "IAPI-E7E6FCA4C775",
+        "IAPI-443C7EEF1135",
+        "IAPI-61DC44422938",
+        "IAPI-2B9C056CD7C1",
+        "IAPI-16184D2DC603",
+        "IAPI-F0360A941902",
+        "IAPI-6B929974FE33",
+        "IAPI-A43ABE8A1C5C",
+        "IAPI-3D740D76C3BD",
+        "IAPI-BE8F660BF2A4",
+        "IAPI-BAE6A76B4059",
+        "IAPI-8EF2513948D1",
+        "IAPI-84734B49BB06"
+      ],
+      "draftFunctionIds": [
+        "DF-DF2728973469",
+        "DF-BC0FBC048A9B",
+        "DF-3ED36A376052",
+        "DF-9461A16587CB"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-3207DEC59ADE"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-014-pk-01-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-014-pk-01-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-014-pk-01-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-014-pk-01-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-014-pk-01-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-014-pk-01-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T14-32-53-872Z-slice-P40-014-pk-01-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-015-lc-01-testability",
+      "state": "deferred",
+      "closureKey": "LC-01::testability",
+      "taskId": "LC-01",
+      "taskName": "localized message and sort",
+      "closureDimension": "testability",
+      "apiIds": [
+        "IAPI-754DF0EFF56C",
+        "IAPI-3BC7AAEFC3A1",
+        "IAPI-44C588BCFA18",
+        "IAPI-D79CE0364185",
+        "IAPI-215A7E30902E",
+        "IAPI-483892587006",
+        "IAPI-BE267F73F24A",
+        "IAPI-91517CA05597",
+        "IAPI-3A621A123922",
+        "IAPI-A82A55CCD335",
+        "IAPI-1D2518FFFF32",
+        "IAPI-4F1FED8AB5F9",
+        "IAPI-249E428C956B",
+        "IAPI-7969FBE63B2E",
+        "IAPI-919DB93AE973",
+        "IAPI-2BB696EA9EBC",
+        "IAPI-727BD96851F5",
+        "IAPI-92623B6F3D7B"
+      ],
+      "draftFunctionIds": [
+        "DF-59A44C3C4AF8",
+        "DF-E63DF44F8AD6",
+        "DF-928118374F39",
+        "DF-462E9396A955"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-E9A7111F784B"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-015-lc-01-testability-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-015-lc-01-testability-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-015-lc-01-testability-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-015-lc-01-testability-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-015-lc-01-testability-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-015-lc-01-testability-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T14-39-57-879Z-slice-P40-015-lc-01-testability.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-016-tx-01-resource",
+      "state": "deferred",
+      "closureKey": "TX-01::resource",
+      "taskId": "TX-01",
+      "taskName": "bounded regular-expression extract replace",
+      "closureDimension": "resource",
+      "apiIds": [
+        "IAPI-A19C3A449F96",
+        "IAPI-CBC1A7460D1B",
+        "IAPI-9A3967B8DF67",
+        "IAPI-E03D9BD890C8",
+        "IAPI-9C9BC93DB2D6",
+        "IAPI-505EC38460D0",
+        "IAPI-D5B0C79B661E",
+        "IAPI-DEDF00DCE98E",
+        "IAPI-3A63920D0C48",
+        "IAPI-1BC49FED196B",
+        "IAPI-71B23A4A9569",
+        "IAPI-C8299C492752",
+        "IAPI-16104A12CB7B",
+        "IAPI-C5F339B7CB88",
+        "IAPI-811D14C2BBC8",
+        "IAPI-759C52D36D81",
+        "IAPI-7BE11EAC4674",
+        "IAPI-0A13113A7CC3",
+        "IAPI-BB997A1C223D",
+        "IAPI-8A066380A25A",
+        "IAPI-4F1FED8AB5F9",
+        "IAPI-249E428C956B",
+        "IAPI-7969FBE63B2E",
+        "IAPI-919DB93AE973",
+        "IAPI-2BB696EA9EBC",
+        "IAPI-727BD96851F5",
+        "IAPI-92623B6F3D7B"
+      ],
+      "draftFunctionIds": [
+        "DF-59A44C3C4AF8",
+        "DF-E63DF44F8AD6",
+        "DF-928118374F39",
+        "DF-462E9396A955"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-2C30A178544C"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-016-tx-01-resource-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-016-tx-01-resource-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-016-tx-01-resource-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-016-tx-01-resource-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-016-tx-01-resource-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-016-tx-01-resource-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T14-47-31-409Z-slice-P40-016-tx-01-resource.json"
+        ]
+      }
+    },
+    {
+      "sliceId": "P40-017-tx-01-lifecycle",
+      "state": "deferred",
+      "closureKey": "TX-01::lifecycle",
+      "taskId": "TX-01",
+      "taskName": "bounded regular-expression extract replace",
+      "closureDimension": "lifecycle",
+      "apiIds": [
+        "IAPI-A19C3A449F96",
+        "IAPI-CBC1A7460D1B",
+        "IAPI-9A3967B8DF67",
+        "IAPI-E03D9BD890C8",
+        "IAPI-9C9BC93DB2D6",
+        "IAPI-505EC38460D0",
+        "IAPI-D5B0C79B661E",
+        "IAPI-DEDF00DCE98E",
+        "IAPI-3A63920D0C48",
+        "IAPI-1BC49FED196B",
+        "IAPI-71B23A4A9569",
+        "IAPI-C8299C492752",
+        "IAPI-16104A12CB7B",
+        "IAPI-C5F339B7CB88",
+        "IAPI-811D14C2BBC8",
+        "IAPI-759C52D36D81",
+        "IAPI-7BE11EAC4674",
+        "IAPI-0A13113A7CC3",
+        "IAPI-BB997A1C223D",
+        "IAPI-8A066380A25A",
+        "IAPI-4F1FED8AB5F9",
+        "IAPI-249E428C956B",
+        "IAPI-7969FBE63B2E",
+        "IAPI-919DB93AE973",
+        "IAPI-2BB696EA9EBC",
+        "IAPI-727BD96851F5",
+        "IAPI-92623B6F3D7B"
+      ],
+      "draftFunctionIds": [
+        "DF-59A44C3C4AF8",
+        "DF-E63DF44F8AD6",
+        "DF-928118374F39",
+        "DF-462E9396A955"
+      ],
+      "previousEvidenceIds": [
+        "EV-G7-41B6ECDA0355"
+      ],
+      "implementationChangeAtEntry": "none",
+      "entryEvidence": "既存G7 evidenceを維持",
+      "revisitTrigger": "既存関数・共通契約辺の追加判断または正準manifest差分監査時",
+      "checkpoints": {
+        "C0-edge-audit": "complete",
+        "C1-contract-evidence": "complete",
+        "C2-closure-judgment": "complete",
+        "C3-formal-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-edge-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-017-tx-01-lifecycle-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-017-tx-01-lifecycle-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p40-017-tx-01-lifecycle-checklist.md"
+        ],
+        "C1-contract-evidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-017-tx-01-lifecycle-contract-evidence.json",
+        "C2-closure-judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-017-tx-01-lifecycle-contract-evidence.json",
+        "C3-formal-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p40-017-tx-01-lifecycle-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T14-53-28-552Z-slice-P40-017-tx-01-lifecycle.json"
+        ]
+      }
+    }
+  ]
+}

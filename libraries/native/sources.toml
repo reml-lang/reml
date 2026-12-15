@@ -1,0 +1,100 @@
+# libraries は元リポジトリのルート全体、overlays は対象ファイルだけを取り込む。tree は Git のツリー ID。
+# license は Reml に同梱した版の許諾。取り込み時の判断と適用範囲は sync/README.md。
+# 個別の変更は sync/ に記録し、再取り込みまで基準版を保持する。
+
+[libaudiohost]
+origin = "https://github.com/dolphilia/libaudiohost.git"
+revision = "24b4a97ebb1545e124691bafc2ac0b7de9a1cfab"
+tree = "7f846acbb77a2ec307e270dbe27079223677b90e"
+license = "MIT OR Apache-2.0"
+
+[libaudiomix]
+origin = "https://github.com/dolphilia/libaudiomix.git"
+revision = "acd34b1ef9d53f7a462d44e509ea1035e2d5493a"
+tree = "07dc5c322f9abe30df506418f5ff709d30f72647"
+license = "MIT OR Apache-2.0"
+
+[libcocoa]
+origin = "https://github.com/dolphilia/libcocoa.git"
+revision = "2148a91b2f9530eeefd5011072951de15d933835"
+tree = "740493ec4ecf139f1fba1bfa8e95a2614a473fd6"
+license = "MIT"
+
+[libwindowhost]
+origin = "https://github.com/dolphilia/libwindowhost.git"
+revision = "6a28e78ee2f0ce29cf0d4cc7a35275d03be8af8b"
+tree = "e588dc85729823fa7b925406593ef3369bdd6ae8"
+license = "MIT OR Apache-2.0"
+
+[libuisurface]
+origin = "https://github.com/dolphilia/libuisurface.git"
+revision = "bef65b85ec94b3ee11789ccb37ab7ae1a9159007"
+tree = "db2b6f0a000e9bd524e14b2841c5ec2eed9300f5"
+license = "MIT OR Apache-2.0"
+
+[libimebridge]
+origin = "https://github.com/dolphilia/libimebridge.git"
+revision = "cd2649a84e4d7c98a5984e513df98bccd8f72ffa"
+tree = "abd13c5e8e7de483f5130341b02cf244a124c1cb"
+license = "0BSD"
+
+[libatomicwrite]
+origin = "https://github.com/dolphilia/libatomicwrite.git"
+revision = "12ff6b8b12cf8e0d27fd37dffa0fab59bfc529a4"
+tree = "f9d7ef2a3bfe5e288b68bd122b1f2339196381ba"
+license = "MIT OR Apache-2.0"
+
+[libfiledialogbridge]
+origin = "https://github.com/dolphilia/libfiledialogbridge.git"
+revision = "3038c481f78101ce61a4a405a2d1204e31134625"
+tree = "7d3e2c805c81aa81b7b02a5e2b889286fadeaa1a"
+license = "MIT OR Apache-2.0"
+
+[libuicomponents]
+origin = "https://github.com/dolphilia/libuicomponents.git"
+revision = "2cb45d45bd6595fdf7b4c12845ad18baf83a6f24"
+tree = "fe7a4840058aa2d2f2f6837b5954c61a94f19d9c"
+license = "MIT OR Apache-2.0"
+
+[libpathwatch]
+origin = "https://github.com/dolphilia/libpathwatch.git"
+revision = "a305a4debbf62560f9d4d1f032b3c4cccedb6140"
+tree = "971e3000348479bc2fe7f04a41bd1a34ae6be0b2"
+license = "MIT OR Apache-2.0"
+
+[libaccessibilitybridge]
+origin = "https://github.com/dolphilia/libaccessibilitybridge.git"
+revision = "a9c6bee08e68f3cdd0e047d77f15844cfaea0e82"
+tree = "aa881b6c8913f351cf6c20436f732c4ca3b42c43"
+license = "MIT OR Apache-2.0"
+
+[libgpusurface]
+origin = "https://github.com/dolphilia/libgpusurface.git"
+revision = "0f1b8b736f09e69b13875429c37ce9cab7bf00b8"
+tree = "ffd8ed41f59464b0a1e7b4dc9042b95af60411b5"
+license = "MIT OR Apache-2.0"
+
+[libdraw]
+origin = "https://github.com/dolphilia/libdraw.git"
+revision = "b6b144805e211e4be9766b66b6a7d3a819785df9"
+tree = "03cbcd7e3dbb00a0d65d6a2804eb81378c6e6150"
+license = "MIT OR Apache-2.0"
+
+[libtextlayout]
+origin = "https://github.com/dolphilia/libtextlayout.git"
+revision = "74d7c884b392c2e8c82b87aba6b7c6f5409e4302"
+tree = "72d7492236c31b1770d2166857f2b688364cc328"
+license = "MIT OR Apache-2.0"
+
+[libgamehost]
+origin = "https://github.com/dolphilia/libgamehost.git"
+revision = "4faecba5f60e54fa995c4671edc30d3d6b019dd0"
+tree = "e7eeed05e7d96b3054775f17a1a794e1f3fb6b83"
+license = "MIT OR Apache-2.0"
+
+[reskia]
+origin = "https://github.com/dolphilia/reskia.git"
+revision = "579b026e0c95cffa439bdd646de0e97a41c50ddb"
+tree = "3a4ae7b86bd12e16f030b17d892a74289b6427d7"
+subset_tree = "71ebb47aec1c7c8910c93bae9276709e99fad8c6"
+license = "BSD-3-Clause"

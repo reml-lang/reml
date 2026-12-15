@@ -1,0 +1,1 @@
+algebraic_effects result=ok

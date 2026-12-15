@@ -1,0 +1,12 @@
+@pure
+fn parseFile(path: Str) -> Result<AST, Error> = {
+  // error: io 効果の `readFile` は @pure で禁止
+  let s = try readFile(path)
+  parseModule(s)
+}
+
+fn parseFile(path: Str) -> Result<AST, Error> = {
+  // OK: 効果は境界関数に出す
+  let s = try readFile(path)            // io
+  parseModule(s)                     // pure
+}

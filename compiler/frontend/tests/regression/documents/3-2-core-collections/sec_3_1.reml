@@ -1,0 +1,13 @@
+use std.collections.buffer as Work
+use std.collections.list as List
+
+fn main() -> int {
+  let values = Buffer([7, 8])
+  Work.push(values, 42)
+  let snapshot = Work.freeze(values)
+  let removed = Work.pop(values)
+  match (removed, List.get(snapshot, 2)) with
+    | (Some(last), Some(saved)) ->
+        if last == 42 && saved == 42 && Work.len(values) == 2 then 0 else 1
+    | _ -> 1
+}

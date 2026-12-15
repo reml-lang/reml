@@ -1,0 +1,72 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_int_v1(i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_int1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_int_v1\", args: [(\"i64\", \"%arg0\")] }]",
+    "kind": "LexInt",
+    "operand": "%lex_int1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_take_v1(i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_take1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_take_v1\", args: [(\"i64\", \"%arg0\")] }]",
+    "kind": "LexTake",
+    "operand": "%lex_take1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_take_codepoints_v1(i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_take_codepoints1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_take_codepoints_v1\", args: [(\"i64\", \"%arg0\")] }]",
+    "kind": "LexTakeCodepoints",
+    "operand": "%lex_take_codepoints1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_indent_eq_v1(i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_indent1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_indent_eq_v1\", args: [(\"i64\", \"%arg0\")] }]",
+    "kind": "LexIndentEq",
+    "operand": "%lex_indent1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_indent_gt_v1(i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_indent1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_indent_gt_v1\", args: [(\"i64\", \"%arg0\")] }]",
+    "kind": "LexIndentGt",
+    "operand": "%lex_indent1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_string_raw_hash_v1(i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_string_raw_hash1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_string_raw_hash_v1\", args: [(\"i64\", \"%arg0\")] }]",
+    "kind": "LexStringRawHash",
+    "operand": "%lex_string_raw_hash1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_string_multiline_v1(i1)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_string_multiline1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_string_multiline_v1\", args: [(\"i1\", \"%arg0\")] }]",
+    "kind": "LexStringMultiline",
+    "operand": "%lex_string_multiline1",
+    "type": "ptr"
+  }
+]

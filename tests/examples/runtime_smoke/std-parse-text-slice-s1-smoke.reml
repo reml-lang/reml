@@ -1,0 +1,56 @@
+module Runtime.Smoke.StdParseTextSliceS1
+
+use std.parse as Parse
+
+fn is_ab(ch: Char) -> Bool {
+  ch == 'a' || ch == 'b'
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let take_consumes = match Parse.run(Parse.skip_l(Parse.take(2), Parse.string("z")), "abz", config).value with
+    | Some("z") -> true
+    | _ -> false
+  let take_boundary = match Parse.run(Parse.take(1), "é", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let take_short = match Parse.run(Parse.take(3), "ab", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let codepoints = match Parse.run_partial(Parse.take_codepoints(2), "éa!", config).result.value with
+    | Some("éa") -> true
+    | _ -> false
+  let codepoints_short = match Parse.run(Parse.take_codepoints(3), "éa", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let while_many = match Parse.run_partial(Parse.take_while(is_ab), "abba!", config).result.value with
+    | Some("abba") -> true
+    | _ -> false
+  let while_empty = match Parse.run_partial(Parse.take_while(is_ab), "!", config).result.value with
+    | Some("") -> true
+    | _ -> false
+  let while_one = match Parse.run_partial(Parse.take_while1(is_ab), "ab!", config).result.value with
+    | Some("ab") -> true
+    | _ -> false
+  let while_one_reject = match Parse.run(Parse.take_while1(is_ab), "!", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let till = match Parse.run_partial(Parse.till(Parse.string("END")), "abcEND", config).result.value with
+    | Some("abc") -> true
+    | _ -> false
+  let till_non_consuming_end = match Parse.run(
+    Parse.skip_l(Parse.till(Parse.string("END")), Parse.string("END")),
+    "abcEND",
+    config
+  ).value with
+    | Some("END") -> true
+    | _ -> false
+  let till_missing = match Parse.run(Parse.till(Parse.string("END")), "abc", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  if take_consumes && take_boundary && take_short && codepoints && codepoints_short &&
+    while_many && while_empty && while_one && while_one_reject &&
+    till && till_non_consuming_end && till_missing
+  then { println("std.parse text slice=ok"); 0 }
+  else { println("std.parse text slice=ng"); 1 }
+}

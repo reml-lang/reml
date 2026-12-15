@@ -1,0 +1,84 @@
+module Profiles.SystemImageIo
+use package(MediaProfile).profile.media as Media
+
+fn check_frame(frames: List<MediaFrame>) -> Bool {
+  match std.collections.list.head(frames) with
+    | Some(frame) -> {
+        std.collections.list.len(frames) == 1 &&
+        frame.format.mime_type == "application/x-reml-rgba8" &&
+        frame.format.codec == "reml.media.rgba8-premultiplied/1" &&
+        frame.timestamp_micros == 0 && frame.key_frame &&
+        std.encode.hex.encode(frame.data) == "0200000002000000ff0000ff00ff00ff0000ffff80800080"
+      }
+    | None -> false
+}
+
+fn decode_png(opened: MediaDecoder, prefix: Bytes, suffix: Bytes, full: Bytes) -> Bool {
+  var decoder = opened
+  let buffered = match Media.decode(decoder, prefix) with
+    | Ok(frames) -> std.collections.list.is_empty(frames)
+    | Err(_) -> false
+  let limited = match Media.decode(decoder, full) with
+    | Err(error) -> error.kind == MediaErrorKind.LimitExceeded && error.code == "profile.media.input_limit"
+    | Ok(_) -> false
+  let decoded = Media.decode(decoder, suffix)
+  let drained = Media.finish(decoder)
+  match (decoded, drained) with
+    | (Ok(ready), Ok(final_frames)) -> {
+        buffered && limited &&
+          ((check_frame(ready) && std.collections.list.is_empty(final_frames)) ||
+           (std.collections.list.is_empty(ready) && check_frame(final_frames)))
+      }
+    | _ -> false
+}
+
+fn accepts_png(format: MediaFormat) -> Bool {
+  let options: DecoderOptions = { max_input_bytes: 77, max_frames_per_call: 1 }
+  let prefix = std.encode.hex.decode("89504e470d0a1a0a")
+  let suffix = std.encode.hex.decode("0000000d494844520000000200000002080600000072b60d240000001449444154789c63f8cfc0f01f0c81341030340000474b087913f160d00000000049454e44ae426082")
+  let full = std.encode.hex.decode("89504e470d0a1a0a0000000d494844520000000200000002080600000072b60d240000001449444154789c63f8cfc0f01f0c81341030340000474b087913f160d00000000049454e44ae426082")
+  match (prefix, suffix, full) with
+    | (Ok(first), Ok(rest), Ok(image)) -> {
+        let truncated = match Media.decoder(format, options) with
+          | Err(_) -> false
+          | Ok(opened) -> {
+              var decoder = opened
+              let accepted = Result.is_ok(Media.decode(decoder, first))
+              match Media.finish(decoder) with
+                | Err(error) -> accepted && error.kind == MediaErrorKind.InvalidInput
+                | Ok(_) -> false
+            }
+        match Media.decoder(format, options) with
+          | Err(_) -> false
+          | Ok(opened) -> truncated && decode_png(opened, first, rest, image)
+      }
+    | _ -> false
+}
+
+fn has_no_echo() -> Bool {
+  let echo: MediaFormat = { mime_type: "application/octet-stream", codec: "reml.media.echo/1" }
+  match Media.decoders(echo) with
+    | Ok(infos) -> std.collections.list.is_empty(infos)
+    | Err(_) -> false
+}
+
+fn main() -> Int {
+  let png: MediaFormat = { mime_type: "image/png", codec: "png" }
+  match Media.decoders(png) with
+    | Err(error) -> {
+        if error.kind == MediaErrorKind.Denied && error.code == "profile.media.denied" then 43
+        else if error.kind == MediaErrorKind.ProviderMissing then 44 else 1
+      }
+    | Ok(infos) -> {
+        match std.collections.list.head(infos) with
+          | Some(info) -> {
+              let descriptor_ok = info.id == "apple-imageio-png" && info.codec == "png" &&
+                info.format.mime_type == "image/png" &&
+                info.max_input_bytes == 1048576 && info.max_frames_per_call == 1
+              if !descriptor_ok then 3
+              else if !has_no_echo() then 4
+              else if accepts_png(png) then 0 else 5
+            }
+          | None -> 2
+      }
+}

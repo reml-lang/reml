@@ -1,0 +1,13 @@
+@pure
+fn sum_every_second(start: int, last: int) -> int {
+  var value = start
+  var acc = 0
+  while value <= last {
+    acc = acc + value
+    value = value + 2
+  }
+  acc
+}
+
+@pure
+fn main() -> int = sum_every_second(12, 16)

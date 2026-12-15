@@ -1,0 +1,80 @@
+use std.testing as Testing
+use std.time as Clock
+use std.collections.list as List
+
+fn fail_with_diagnostic(context: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> {
+  try Testing.assert(context.seed == 73 && context.output_byte_limit == 4096, "context field mismatch")
+  try Testing.assert_equal("given", "expected")
+  Ok(None)
+}
+
+test shared_failure "same" {
+  expect true
+  Testing.assert_equal("given", "expected")
+}
+
+fn panic_in_case(_: TestContext) -> Result<Unit, std.testing.TestFailure> = panic("case panic")
+
+fn pass_with_context(context: TestContext) -> Result<Unit, std.testing.TestFailure> {
+  Testing.assert(context.seed == 75 && context.output_byte_limit == 4096, "next seed")
+}
+
+fn skip_case(_: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> {
+  let skip: TestSkip = { reason: "fixture unavailable" }
+  Ok(Some(skip))
+}
+
+fn run_cases(deadline: Deadline) -> TestReport {
+  let first = Testing.test_with_id("workspace::std-testing-value-runner.reml::shared_failure", "same", fail_with_diagnostic)
+  let second = Testing.test("panic", panic_in_case)
+  let third = Testing.test("same", pass_with_context)
+  let fourth = Testing.test_with_id("project::explicit_skip", "skip", skip_case)
+  let fifth = Testing.test_with_id("project::limited", "limited", skip_case)
+  let initial = List.push_back(List.push_back(List.singleton(first), second), third)
+  let cases = List.push_back(List.push_back(initial, fourth), fifth)
+  let seed: UInt = 73
+  let case_limit: UInt = 4
+  let byte_limit: UInt = 4096
+  let options: TestOptions = { seed: seed, case_limit: case_limit, output_byte_limit: byte_limit, deadline: deadline }
+  Testing.run(cases, options)
+}
+
+fn duplicate_id_report(deadline: Deadline) -> TestReport {
+  let first = Testing.test_with_id("project::duplicate", "first", skip_case)
+  let second = Testing.test_with_id("project::duplicate", "second", skip_case)
+  let seed: UInt = 73
+  let case_limit: UInt = 2
+  let byte_limit: UInt = 4096
+  let options: TestOptions = { seed: seed, case_limit: case_limit, output_byte_limit: byte_limit, deadline: deadline }
+  Testing.run(List.push_back(List.singleton(first), second), options)
+}
+
+fn format_json(report: TestReport, format: ReportFormat) -> Str = Testing.render(report, format)
+
+fn format_human(report: TestReport) -> Str {
+  let render = Testing.render
+  render(report, ReportFormat.Human)
+}
+
+fn main() -> Int {
+  match Clock.deadline.after(Clock.duration.from_millis(5000)) with
+    | Err(_) -> 2
+    | Ok(deadline) -> {
+      let _ = println(format_json(run_cases(deadline), ReportFormat.Json))
+      let _ = println(format_json(duplicate_id_report(deadline), ReportFormat.Json))
+      let _ = println(format_human(run_cases(deadline)))
+      let report = run_cases(deadline)
+      match (List.pop_front(report.cases), List.pop_front(report.failures)) with
+        | (Some((case, _)), Some((failure, rest))) -> match (case.status, failure.diagnostic, List.pop_front(rest)) with
+          | (TestCaseStatus.Failed, Some(diagnostic), Some((panicked, _))) -> {
+            let _ = println(case.id)
+            let _ = println(failure.code)
+            let _ = println(failure.message)
+            let _ = println(diagnostic.message)
+            let _ = println(panicked.code)
+            0
+          }
+          | _ -> 3
+        | _ -> 4
+    }
+}

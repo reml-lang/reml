@@ -1,0 +1,9 @@
+module Examples.Audio.Attenuate
+
+// この関数だけを単純な数値演算の試験用として取り出す。
+@no_alloc
+pub fn attenuate(sample: float, gain: float) -> float =
+  sample * gain
+
+fn main() -> int =
+  if attenuate(-0.5, 0.25) == -0.125 then 0 else 1

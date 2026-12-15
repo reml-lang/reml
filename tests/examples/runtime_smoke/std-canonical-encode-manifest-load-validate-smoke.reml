@@ -1,0 +1,14 @@
+module Runtime.Smoke.StdCanonicalEncodeManifestLoadValidate
+
+use std.encode.manifest as Manifest
+use std.path as Path
+
+fn load_and_validate(path: Path) -> Result<(), Diagnostic> !{io, config} {
+  let manifest = try Manifest.load_manifest(path)
+  Manifest.validate_manifest(manifest)
+}
+
+fn main() -> Int !{io, config} {
+  let path = Path.from_string("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml")
+  Result.match(load_and_validate(path), |_unit| 0, |_diagnostic| 1)
+}

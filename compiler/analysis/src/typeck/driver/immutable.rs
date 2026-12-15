@@ -1,0 +1,306 @@
+//! 値の表現に基づく不変性、共有、安定したキー比較、タプルのコピーの証明。
+
+use super::{
+    apply_substitution_fully, builtin_c_integer, lookup_named_type_decl,
+    type_from_annotation_with_alias_args, BuiltinType, DeclKind, HashMap, Module, Span, Substitution,
+    TraitIdentity, TraitObligation, Type, TypeDeclBody, TypeDeclKind, TypeDeclVariantPayload,
+    TypeEnv, TypecheckViolation,
+};
+use crate::parser::ast::TypeAnnot;
+use crate::typeck::traits::solve::TRAIT_SOLVER_MAX_DEPTH;
+
+pub(super) fn identity() -> TraitIdentity {
+    TraitIdentity::local("language.prelude", "Immutable")
+}
+
+pub(super) fn collection_key_identity() -> TraitIdentity {
+    TraitIdentity::local("language.prelude", "CollectionKey")
+}
+
+pub(super) fn shareable_identity() -> TraitIdentity {
+    TraitIdentity::local("language.prelude", "Shareable")
+}
+
+fn copy_identity() -> TraitIdentity {
+    TraitIdentity::local("language.prelude", "Copy")
+}
+
+pub(super) fn copy_scalar_types() -> impl Iterator<Item = BuiltinType> {
+    [
+        BuiltinType::Int,
+        BuiltinType::Int8,
+        BuiltinType::Int16,
+        BuiltinType::Int32,
+        BuiltinType::UInt,
+        BuiltinType::UInt8,
+        BuiltinType::UInt16,
+        BuiltinType::UInt32,
+        BuiltinType::Float,
+        BuiltinType::Float32,
+        BuiltinType::MemorySize,
+        BuiltinType::MemoryOffset,
+        BuiltinType::MemoryAddress,
+        BuiltinType::CSize,
+        BuiltinType::CPtrDiff,
+        BuiltinType::Bool,
+        BuiltinType::Char,
+        BuiltinType::Unit,
+    ]
+    .into_iter()
+    .chain(
+        reml_mir::c_scalar::CIntegerType::ALL
+            .iter()
+            .filter_map(|ty| match builtin_c_integer(ty.mir_token()) {
+                ty @ Some(BuiltinType::CInteger(_)) => ty,
+                _ => None,
+            }),
+    )
+}
+
+pub(super) fn requirement_proof<'a>(
+    env: &'a TypeEnv,
+    assumptions: &'a [TraitObligation],
+    substitution: &'a Substitution,
+) -> impl Fn(&TraitIdentity, &Type) -> Option<bool> + 'a {
+    let immutable = identity();
+    let collection_key = collection_key_identity();
+    let shareable = shareable_identity();
+    let copy = copy_identity();
+    let integer = TraitIdentity::local("language.prelude", "Integer");
+    move |trait_identity, target| {
+        if *trait_identity == integer {
+            let target = apply_substitution_fully(substitution, target);
+            return target.free_type_variables().is_empty().then(|| {
+                matches!(target, Type::Builtin(builtin) if builtin.is_integer())
+            });
+        }
+        let guarantee = if *trait_identity == immutable {
+            Guarantee::Immutable
+        } else if *trait_identity == collection_key {
+            Guarantee::CollectionKey
+        } else if *trait_identity == shareable {
+            Guarantee::Shareable
+        } else if *trait_identity == copy
+            && matches!(target, Type::App { constructor, .. } if constructor == "Tuple")
+        {
+            Guarantee::TupleCopy
+        } else {
+            return None;
+        };
+        let target = apply_substitution_fully(substitution, target);
+        let proven = proves(&target, env, assumptions, substitution, guarantee);
+        if guarantee == Guarantee::TupleCopy && !proven {
+            // 構造的な証明が得られない場合は、通常のトレイト解決へ戻す。
+            None
+        } else {
+            Some(proven)
+        }
+    }
+}
+
+fn proves(
+    target: &Type,
+    env: &TypeEnv,
+    assumptions: &[TraitObligation],
+    substitution: &Substitution,
+    guarantee: Guarantee,
+) -> bool {
+    let marker = match guarantee {
+        Guarantee::Immutable => identity(),
+        Guarantee::CollectionKey => collection_key_identity(),
+        Guarantee::Shareable => shareable_identity(),
+        Guarantee::TupleCopy => copy_identity(),
+    };
+    let assumptions = assumptions
+        .iter()
+        .filter(|bound| bound.trait_identity == marker)
+        .map(|bound| apply_substitution_fully(substitution, &bound.target_ty))
+        .filter(|ty| !ty.free_type_variables().is_empty())
+        .collect();
+    Proof {
+        env,
+        assumptions,
+        visiting: Vec::new(),
+        guarantee,
+    }
+    .check(target)
+}
+
+pub(super) fn can_copy(ty: &Type, state: &super::InferState<'_, '_>) -> bool {
+    proves(
+        ty,
+        state.env,
+        state.context.where_trait_obligations,
+        state.solver.substitution(),
+        Guarantee::TupleCopy,
+    )
+}
+
+pub(super) fn validate_declarations(module: &Module) -> Vec<TypecheckViolation> {
+    module
+        .decls
+        .iter()
+        .filter_map(|declaration| {
+            let name = match &declaration.kind {
+                DeclKind::Trait(declaration) => &declaration.name,
+                DeclKind::Impl(declaration) => &declaration.trait_ref.as_ref()?.name,
+                _ => return None,
+            };
+            let (code, message) = match name.name.as_str() {
+                "Immutable" => (
+                    "type.immutable.sealed",
+                    "Immutable は値の表現から型検査器が判定します。宣言や手書きの実装はできません。",
+                ),
+                "CollectionKey" => (
+                    "type.collection_key.sealed",
+                    "CollectionKey は値の比較規則から型検査器が判定します。宣言や手書きの実装はできません。",
+                ),
+                "Shareable" => (
+                    "type.shareable.sealed",
+                    "Shareable は値の所有権に基づいて型検査器が判定します。宣言や手書きの実装はできません。",
+                ),
+                _ => return None,
+            };
+            Some(TypecheckViolation::unique_ownership(name.span, code, message, Vec::new()))
+        })
+        .collect()
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Guarantee {
+    Immutable,
+    Shareable,
+    CollectionKey,
+    TupleCopy,
+}
+
+struct Proof<'a> {
+    env: &'a TypeEnv,
+    assumptions: Vec<Type>,
+    visiting: Vec<(String, Vec<Type>)>,
+    guarantee: Guarantee,
+}
+
+impl Proof<'_> {
+    fn check(&mut self, ty: &Type) -> bool {
+        if self.assumptions.contains(ty) {
+            return true;
+        }
+        match ty {
+            Type::Builtin(ty) => match self.guarantee {
+                Guarantee::Immutable | Guarantee::Shareable => {
+                    !matches!(ty, BuiltinType::MemoryAddress | BuiltinType::Unknown)
+                }
+                Guarantee::CollectionKey => {
+                    ty.is_numeric()
+                        || matches!(
+                            ty,
+                            BuiltinType::Bool
+                                | BuiltinType::Char
+                                | BuiltinType::Str
+                                | BuiltinType::Bytes
+                                | BuiltinType::Unit
+                        )
+                }
+                Guarantee::TupleCopy => copy_scalar_types().any(|scalar| scalar == *ty),
+            },
+            Type::App { constructor, arguments } if constructor == "Tuple" => {
+                arguments.iter().all(|ty| self.check(ty))
+            }
+            _ if self.guarantee == Guarantee::TupleCopy => false,
+            Type::Record { fields } => fields.values().all(|ty| self.check(ty)),
+            Type::Slice { element } | Type::FixedArray { element, .. }
+                if self.guarantee != Guarantee::CollectionKey =>
+            {
+                self.check(element)
+            }
+            Type::App {
+                constructor,
+                arguments,
+            } => self.check_declared(constructor, arguments),
+            _ => false,
+        }
+    }
+
+    fn check_declared(&mut self, name: &str, arguments: &[Type]) -> bool {
+        let Some(declaration) = lookup_named_type_decl(self.env, name) else {
+            return false;
+        };
+        if declaration.generics.len() != arguments.len() {
+            return false;
+        }
+        if declaration.span == Span::default() {
+            match (self.guarantee, declaration.name.as_str()) {
+                (_, "Option" | "Result")
+                | (Guarantee::Immutable | Guarantee::Shareable, "List" | "Map" | "Set")
+                | (Guarantee::Immutable, "Box") => {
+                    return arguments.iter().all(|ty| self.check(ty));
+                }
+                (Guarantee::Immutable | Guarantee::Shareable, "Grapheme" | "Json" | "Ordering") => {
+                    return true
+                }
+                _ => {}
+            }
+        }
+        if declaration.kind == TypeDeclKind::Opaque {
+            return false;
+        }
+
+        // 同じ実体型への再帰を許す。関連型の選択に影響する型引数も照合する。
+        let key = (name.to_owned(), arguments.to_vec());
+        if self.visiting.contains(&key) {
+            return true;
+        }
+        if self.visiting.len() >= TRAIT_SOLVER_MAX_DEPTH {
+            return false;
+        }
+        self.visiting.push(key);
+        let arguments = declaration
+            .generics
+            .iter()
+            .cloned()
+            .zip(arguments.iter().cloned())
+            .collect();
+        let immutable = declaration
+            .record_fields
+            .iter()
+            .all(|field| self.check_field(&field.ty, &arguments))
+            && match &declaration.body {
+                Some(TypeDeclBody::Alias { ty } | TypeDeclBody::Newtype { ty }) => {
+                    self.check_field(ty, &arguments)
+                }
+                Some(TypeDeclBody::Sum { variants }) => {
+                    variants.iter().all(|variant| match &variant.payload {
+                        Some(TypeDeclVariantPayload::Tuple { elements }) => elements
+                            .iter()
+                            .all(|item| self.check_field(&item.ty, &arguments)),
+                        Some(TypeDeclVariantPayload::Record { fields, has_rest }) => {
+                            !has_rest
+                                && fields
+                                    .iter()
+                                    .all(|field| self.check_field(&field.ty, &arguments))
+                        }
+                        None => true,
+                    })
+                }
+                None => {
+                    declaration.kind == TypeDeclKind::CStruct
+                        && !declaration.record_fields.is_empty()
+                }
+            };
+        self.visiting.pop();
+        immutable
+    }
+
+    fn check_field(&mut self, field: &TypeAnnot, arguments: &HashMap<String, Type>) -> bool {
+        let mut diagnostics = Vec::new();
+        let ty = type_from_annotation_with_alias_args(
+            field,
+            None,
+            Some(arguments),
+            self.env,
+            &mut diagnostics,
+        );
+        diagnostics.is_empty() && ty.is_some_and(|ty| self.check(&ty))
+    }
+}

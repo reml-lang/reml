@@ -1,0 +1,13 @@
+module Data
+
+pub enum Flag =
+  | On
+  | Off
+
+pub fn make() -> Flag { On }
+
+pub fn score(flag: Flag) -> Int {
+  match flag with
+  | Flag.On -> 10
+  | Flag.Off -> 0
+}

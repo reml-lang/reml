@@ -1,0 +1,57 @@
+module Examples.Lanterns
+use package(Game).game as Game
+use package(Game).game.{Binding, Display, bind}
+use package(Draw).draw as Draw
+use package(Draw).draw.{Color}
+
+type Action = Left | Right | Switch | Reset
+type Model = { cursor: int, lamps: List<bool>, moves: int }
+
+fn initial() -> Model = { cursor: 0, lamps: [false, false, false, false, false], moves: 0 }
+
+fn solved(m: Model) -> bool {
+  for lamp in m.lamps {
+    if !lamp then return false
+  }
+  true
+}
+
+fn update(m: Model, input: Game.Input<Action>, display: Display<Model>) -> Model {
+  if Game.pressed(input, Action.Reset) then return initial()
+  if solved(m) then return m
+  if Game.pressed(input, Action.Left) then return m with { cursor: (m.cursor + 4) % 5 }
+  if Game.pressed(input, Action.Right) then return m with { cursor: (m.cursor + 1) % 5 }
+  if Game.pressed(input, Action.Switch) {
+    let lamps = [for i in 0..5 ->
+      if m.cursor - 1 <= i && i <= m.cursor + 1 then !m.lamps[i] else m.lamps[i]]
+    return m with { lamps: lamps, moves: m.moves + 1 }
+  }
+  m
+}
+
+fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {
+  try Draw.clear(canvas, Draw.size(400, 216), Draw.hex(0x191C38))
+  try Draw.text(canvas, Draw.point(22, 32), "五つの灯り　{m.moves} 手", size: 18)
+  try Draw.fill(canvas, Draw.rect(0, 54, 400, 2), Draw.hex(0x63658B))
+  for i in 0..5 {
+    let x = 32 + 72 * i
+    let light = if m.lamps[i] then 0xFFD36E else 0x41456B
+    try Draw.fill(canvas, Draw.rect(x + 12, 54, 24, 76), Draw.hex(0x927359))
+    try Draw.fill(canvas, Draw.rect(x, 64, 48, 56), Draw.hex(light))
+    if m.lamps[i] {
+      try Draw.fill(canvas, Draw.rect(x + 8, 72, 6, 32), Draw.hex(0xFFF4C1))
+    }
+  }
+  try Draw.fill(canvas, Draw.rect(32 + 72 * m.cursor, 140, 48, 5), Draw.hex(0x72EFCE))
+  let hint = if solved(m) then "全部点灯！　Enter で再挑戦" else "左右で選び、空白キーで両隣も反転"
+  Draw.text(canvas, Draw.point(22, 188), hint, color: Color.White)
+}
+
+fn bindings() -> List<Binding<Action>> = [
+  bind(.Left, [.Left, .PadLeft]), bind(.Right, [.Right, .PadRight]),
+  bind(.Switch, [.Space, .PadA]), bind(.Reset, [.Enter, .PadB]),
+]
+
+fn main() -> int =
+  Game.run(title: "五つの灯り", size: (400, 216), initial: initial(),
+    bindings: bindings(), update: update, draw: draw)

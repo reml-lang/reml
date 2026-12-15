@@ -1,0 +1,14 @@
+module Runtime.Smoke.AuthoringPlatformPortableTestFirst
+
+use std.platform.system.env as Env
+
+fn main() -> Int {
+  let _ = Env.platform_info()
+  if !Env.has_capability("runtime.async") then return 1
+  match Env.remove_env("REML_P50_PLATFORM_AOT_ABSENT") with
+    | Err(_) -> 2
+    | Ok(_) -> {
+        println("portable platform test first=ok")
+        0
+      }
+}

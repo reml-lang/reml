@@ -1,0 +1,16 @@
+module Book.V04.OrderLabelFunction
+
+type Order = { item_count: int }
+
+fn order_label(order: Order) -> int {
+  order.item_count
+}
+
+fn apply_label<T>(value: T, labeler: fn(T) -> int) -> int {
+  labeler(value)
+}
+
+fn main() -> int {
+  let order = Order { item_count: 4 }
+  apply_label(order, order_label) - 4
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {
+    "id": "reml-official-time",
+    "namespace": "official.time",
+    "version": "0.1.0",
+    "versioningOwner": "PKG-OFFICIAL-TIME",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey":"type:TimeZoneDatabase","canonicalPath":"TimeZoneDatabase","declarationKind":"closed-sum"},
+    {"surfaceKey":"type:OffsetDateTime","canonicalPath":"OffsetDateTime","declarationKind":"operation-generated-readonly-record"},
+    {"surfaceKey":"type:TimePrecision","canonicalPath":"TimePrecision","declarationKind":"closed-sum"},
+    {"surfaceKey":"type:TimeZone","canonicalPath":"TimeZone","declarationKind":"opaque-immutable-provider-value"},
+    {"surfaceKey":"type:TimeZoneError","canonicalPath":"TimeZoneError","declarationKind":"operation-generated-readonly-record"},
+    {"surfaceKey":"type:DateTimeParseError","canonicalPath":"DateTimeParseError","declarationKind":"operation-generated-readonly-record"},
+    {"surfaceKey":"type:LocalDateTime","canonicalPath":"LocalDateTime","declarationKind":"operation-generated-readonly-record"},
+    {"surfaceKey":"type:LocalTimePolicy","canonicalPath":"LocalTimePolicy","declarationKind":"closed-sum"},
+    {"surfaceKey":"type:LocalTimeError","canonicalPath":"LocalTimeError","declarationKind":"operation-generated-readonly-record"},
+    {"surfaceKey":"type:ZonedDateTime","canonicalPath":"ZonedDateTime","declarationKind":"opaque-immutable-provider-value"},
+    {"surfaceKey":"type:LocalizedDateTimeError","canonicalPath":"LocalizedDateTimeError","declarationKind":"operation-generated-readonly-record"}
+  ],
+  "values": [
+    "official.time.civil.database_version",
+    "official.time.civil.format_iso8601",
+    "official.time.civil.format_localized",
+    "official.time.civil.in_zone",
+    "official.time.civil.load_zone",
+    "official.time.civil.local_datetime",
+    "official.time.civil.locale_data_version",
+    "official.time.civil.parse_rfc3339",
+    "official.time.civil.resolve_local",
+    "official.time.civil.to_timestamp"
+  ],
+  "referencedTypes": [
+    {"kind":"named","path":"Str"},
+    {"kind":"named","path":"Int"},
+    {"kind":"named","path":"Result"},
+    {"kind":"named","path":"Timestamp"},
+    {"kind":"named","path":"LocaleId"},
+    {"kind":"named","path":"TimeZoneDatabase"},
+    {"kind":"named","path":"OffsetDateTime"},
+    {"kind":"named","path":"TimePrecision"},
+    {"kind":"named","path":"TimeZone"},
+    {"kind":"named","path":"TimeZoneError"},
+    {"kind":"named","path":"DateTimeParseError"},
+    {"kind":"named","path":"LocalDateTime"},
+    {"kind":"named","path":"LocalTimePolicy"},
+    {"kind":"named","path":"LocalTimeError"},
+    {"kind":"named","path":"ZonedDateTime"},
+    {"kind":"named","path":"LocalizedDateTimeError"}
+  ],
+  "semantics": {
+    "databaseIdentity":"same database version yields reproducible lookup and transitions",
+    "rfc3339":"strict offset-required parse, 0-9 fractional digits, no leap-second coercion",
+    "dst":"unique succeeds; fold uses Reject/Earlier/Later; gap always errors",
+    "ownership":"TimeZone and ZonedDateTime are immutable nested owners",
+    "localizedDateTime":"explicit LocaleId and pinned compiled Gregorian date/time data"
+  },
+  "abi": {
+    "variant":"reml-official-time-0.1-v1",
+    "artifactKind":"rust-staticlib",
+    "target":"macos-arm64",
+    "providerStrength":"strong-rust",
+    "symbolPrefix":"reml_official_time_"
+  },
+  "availability": {
+    "supportedEngines":["frontend","direct-runtime","llvm-aot"],
+    "unsupportedEngines":["wasm"],
+    "notAuditedEngines":["jit","interpreter"],
+    "supportedTargets":["macos-arm64"],
+    "unsupportedTargets":["wasm32-*"],
+    "notAuditedTargets":["other"]
+  }
+}

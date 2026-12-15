@@ -1,0 +1,32 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_config_trivia_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_config_trivia1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_config_trivia_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "LexConfigTrivia",
+    "operand": "%lex_config_trivia1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_config_lexeme_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_config_lexeme1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_config_lexeme_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "LexConfigLexeme",
+    "operand": "%lex_config_lexeme1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_config_symbol_v1(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%lex_config_symbol2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_config_symbol_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\")] }]",
+    "kind": "LexConfigSymbol",
+    "operand": "%lex_config_symbol2",
+    "type": "ptr"
+  }
+]

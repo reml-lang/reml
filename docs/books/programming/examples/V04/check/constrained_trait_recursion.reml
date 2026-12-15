@@ -1,0 +1,11 @@
+module Book.V04.ConstrainedTraitRecursion
+
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+
+fn repeat_show<T>(value: T, count: i64) -> i64 where Show<T> {
+  if count <= 1 then Show.show(value)
+  else repeat_show(value, count - 1)
+}
+
+fn main() -> i64 { repeat_show(42, 2) }

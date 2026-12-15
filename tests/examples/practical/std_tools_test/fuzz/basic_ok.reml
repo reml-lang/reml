@@ -1,0 +1,16 @@
+module Examples.Practical.StdToolsTest.Fuzz.BasicOk
+
+use std.tools.test as Test
+use std.text as Text
+
+fn main() -> string {
+  let config = {
+    seed : Text.utf8.encode("seed"),
+    max_cases : 4,
+    max_bytes : 8,
+  }
+  let outcome = Test.fuzz_bytes(config, |_| Ok(()))
+  match outcome with
+    | Ok(_) -> "fuzz:ok"
+    | Err(_) -> "fuzz:error"
+}

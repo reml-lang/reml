@@ -1,0 +1,100 @@
+module Runtime.Smoke.StdCanonicalInspectDiagnosticsAuditCapability
+
+use std.system.runtime as Runtime
+use std.system.inspect.ExecutionMetricsScope
+use std.system.diagnostics as SysDiag
+use std.system.audit as Audit
+
+fn reml_runtime_inspect_scope_from_execution_scope(
+  scope_result: Result<ExecutionMetricsScope, CapabilityError>
+) -> ExecutionMetricsScope
+fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_capability_id(scope: ExecutionMetricsScope) -> CapabilityId
+fn reml_runtime_inspect_stage_requirement(scope: ExecutionMetricsScope) -> StageRequirement
+fn reml_rt_test_build_inspect_diagnostic_v1(scope: ExecutionMetricsScope) -> Diagnostic
+fn reml_rt_test_emit_inspect_audit_v1(scope: ExecutionMetricsScope) !{audit}
+
+fn derive_inspect_capability_registry_code(scope: ExecutionMetricsScope) -> Str {
+  reml_runtime_inspect_registry_code(scope)
+}
+
+fn derive_inspect_capability_limits_hint(scope: ExecutionMetricsScope) -> Str {
+  reml_runtime_inspect_limits_hint(scope)
+}
+
+fn derive_inspect_capability_audit_event(scope: ExecutionMetricsScope) -> Str {
+  reml_runtime_inspect_audit_event(scope)
+}
+
+fn derive_inspect_capability_capability_id(
+  scope: ExecutionMetricsScope
+) -> CapabilityId {
+  let _: Str = derive_inspect_capability_registry_code(scope)
+  reml_runtime_inspect_capability_id(scope)
+}
+
+fn derive_inspect_capability_requirement(
+  scope: ExecutionMetricsScope
+) -> StageRequirement {
+  let _: Str = derive_inspect_capability_limits_hint(scope)
+  reml_runtime_inspect_stage_requirement(scope)
+}
+
+fn verify_inspect_capability_capability_stage(
+  scope: ExecutionMetricsScope
+) -> Result<CapabilityHandle, CapabilityError> {
+  let capability_id: CapabilityId = derive_inspect_capability_capability_id(scope)
+  let requirement: StageRequirement = derive_inspect_capability_requirement(scope)
+  Runtime.verify_capability_stage(capability_id, requirement)
+}
+
+fn build_inspect_capability_diagnostic(scope: ExecutionMetricsScope) -> Diagnostic {
+  let registry_code: Str = derive_inspect_capability_registry_code(scope)
+  let limits_hint: Str = derive_inspect_capability_limits_hint(scope)
+  let _: Str = registry_code
+  let _: Str = limits_hint
+  reml_rt_test_build_inspect_diagnostic_v1(scope)
+}
+
+fn emit_inspect_capability_audit(scope: ExecutionMetricsScope) !{audit} = {
+  let audit_event: Str = derive_inspect_capability_audit_event(scope)
+  let _: Str = audit_event
+  let _ = Audit
+  reml_rt_test_emit_inspect_audit_v1(scope)
+}
+
+fn run_inspect_capability() -> Int {
+  let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
+    "std_canonical_inspect_diagnostics_audit_capability",
+    "inspect_capability",
+    ["pipeline", "diagnostics", "audit", "guard"],
+    None,
+    None
+  )
+  let root_scope: ExecutionMetricsScope =
+    reml_runtime_inspect_scope_from_execution_scope(scope_result)
+  let nested_scope: ExecutionMetricsScope =
+    std.system.inspect.execution_metrics_scope.sub_scope(root_scope, ["pipeline", "diagnostics", "audit", "guard"])
+  let capability_id: CapabilityId = derive_inspect_capability_capability_id(nested_scope)
+  let requirement: StageRequirement = derive_inspect_capability_requirement(nested_scope)
+  let registry_code: Str = derive_inspect_capability_registry_code(nested_scope)
+  let limits_hint: Str = derive_inspect_capability_limits_hint(nested_scope)
+  let audit_event: Str = derive_inspect_capability_audit_event(nested_scope)
+  let _: CapabilityId = capability_id
+  let _: StageRequirement = requirement
+  let _: Str = registry_code
+  let _: Str = limits_hint
+  let _: Str = audit_event
+  let _: Result<CapabilityHandle, CapabilityError> =
+    verify_inspect_capability_capability_stage(nested_scope)
+  let diagnostic = build_inspect_capability_diagnostic(nested_scope)
+  SysDiag.emit(diagnostic)
+  let _ = emit_inspect_capability_audit(nested_scope)
+  0
+}
+
+fn main() -> Int {
+  run_inspect_capability()
+}

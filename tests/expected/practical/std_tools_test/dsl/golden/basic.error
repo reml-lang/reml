@@ -1,0 +1,5 @@
+{
+  "schema_version": "3.0.0-alpha",
+  "scenario": "tests/examples/practical/std_tools_test/dsl/golden/basic.input",
+  "diagnostics": []
+}

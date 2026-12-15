@@ -1,0 +1,15 @@
+module Runtime.Smoke.AuthoringIoInvalidBeforeRead
+use std.io as IO
+fn main() -> Int !{io, io_blocking} {
+  match IO.reader_open("input.txt") with
+  | Err(_) -> 1
+  | Ok(reader) -> {
+    let bad: TextDecodeOptions = { buffer_size : 1048577, bom_handling : BomHandling.Auto, invalid_sequence : InvalidSequenceStrategy.Error, max_output_bytes: Option.None }
+    let rejected = IO.decode_stream(reader, bad)
+    if Result.is_err(rejected) {
+      match IO.decode_stream(reader, IO.decode_options_default()) with
+      | Err(_) -> 2
+      | Ok(text) -> { let _ = println(text); 0 }
+    } else { 3 }
+  }
+}

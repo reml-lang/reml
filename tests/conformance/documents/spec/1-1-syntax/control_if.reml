@@ -1,0 +1,7 @@
+fn by_then(cond: bool) -> int = if cond then 40 else 2
+
+fn by_block(cond: bool) -> int {
+  if cond { 40 } else { 2 }
+}
+
+fn main() -> int = by_then(true) + by_block(false)

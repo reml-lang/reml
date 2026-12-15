@@ -1,0 +1,9 @@
+fixture_id,input_kind,logical_bytes,schedules,oracle,required_observation,state
+PH3-STREAM-TEXT-1G,text,1073741824,"one-byte;fixed-64k;seeded-random",logical-count,"peak-retained;reclaim-count;throughput;p99-feed",green
+PH3-STREAM-BINARY-1G,bytes,1073741824,"prefix-split;fixed-64k;seeded-random",frame-count-and-checksum,"peak-retained;reclaim-count;throughput;p99-feed",green
+PH3-STREAM-UTF8,text,generated,"every-byte-split",batch,"value;absolute-span;diagnostic-order",green
+PH3-STREAM-EARLY-REST,bytes,generated,"every-byte-split",byte-conservation,"consumed-prefix;owned-rest;early-complete",green
+PH3-STREAM-CHECKPOINT,text,generated,"adversarial-prefix",batch,"commit-watermark;reclaim-watermark;stable-limit",green
+PH3-STREAM-DIAGNOSTIC,text,generated,"before-at-after-span",batch,"absolute-span;excerpt-state;excerpt-budget",green
+PH3-STREAM-LIFECYCLE,both,generated,"transition-matrix",contract,"empty-feed;half-close;cancel;feeder-error;terminal-reuse",green
+PH3-STREAM-RECLAIM-BLOCKED,both,generated,"minimum-window",resource-diagnostic,"no-growth;stable-code;retention-root",green

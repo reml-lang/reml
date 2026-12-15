@@ -1,0 +1,11 @@
+{
+  "schema": "reml.canonical-language-profile/1",
+  "profileId": "reml.canonical",
+  "version": 1,
+  "edition": "profile-1",
+  "entries": [
+    { "id": "type.str", "construct": "builtin_type.str", "role": "builtin_type_name", "canonicalSpelling": "Str", "owners": ["typeck"] },
+    { "id": "type.string", "construct": "builtin_type.str", "role": "builtin_type_name", "canonicalSpelling": "String", "owners": ["typeck"] }
+  ],
+  "aliases": []
+}

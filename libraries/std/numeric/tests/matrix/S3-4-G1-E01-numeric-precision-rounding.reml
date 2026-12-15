@@ -1,0 +1,27 @@
+module Spec.Matrix.S3_4.G1.NumericPrecisionRounding
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias NumericError = { message: Str }
+
+type Precision =
+  | Float32
+  | Float64
+  | Decimal(scale: UInt8, precision: UInt8) // `decimal` feature 必須
+  | Arbitrary
+
+trait Numeric<T> {
+}
+
+fn with_precision<T>(value: T, precision: Precision) -> Result<T, NumericError> =
+  Ok(value)
+
+fn round_to<T: Numeric>(value: T, places: UInt8) -> T = value
+
+fn truncate_to<T: Numeric>(value: T, places: UInt8) -> T = value
+
+fn main() -> Result<Int, NumericError> {
+  with_precision(42, Float64)
+}

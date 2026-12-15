@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.C2.ApplyNamedArgs
+
+use std.errors
+
+fn add(a: Int, b: Int, c: Int) -> Int = a + b + c
+
+fn main() -> Int {
+  let total = add(a: 1, b: 2, c: 3)
+  total
+}

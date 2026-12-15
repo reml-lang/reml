@@ -1,0 +1,102 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_satisfy_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_pred1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_satisfy_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "LexSatisfy",
+    "operand": "%lex_pred1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_take_while_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_pred1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_take_while_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "LexTakeWhile",
+    "operand": "%lex_pred1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_take_while1_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_pred1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_take_while1_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "LexTakeWhile1",
+    "operand": "%lex_pred1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_string_v1(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%lex_string2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_string_v1\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "LexString",
+    "operand": "%lex_string2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_one_of_v1(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%lex_string2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_one_of_v1\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "LexOneOf",
+    "operand": "%lex_string2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_none_of_v1(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%lex_string2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_none_of_v1\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "LexNoneOf",
+    "operand": "%lex_string2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_comment_line_v1(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%lex_string2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_comment_line_v1\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "LexCommentLine",
+    "operand": "%lex_string2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_unicode_category_v1(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%lex_string2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_unicode_category_v1\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "LexUnicodeCategory",
+    "operand": "%lex_string2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_unicode_script_v1(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%lex_string2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_unicode_script_v1\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "LexUnicodeScript",
+    "operand": "%lex_string2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_unicode_property_v1(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%lex_string2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_unicode_property_v1\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "LexUnicodeProperty",
+    "operand": "%lex_string2",
+    "type": "ptr"
+  }
+]

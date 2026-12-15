@@ -1,0 +1,46 @@
+type Step<T, E> = | Skip | Pair(T, T) | Done(E)
+
+fn step(index: i64) -> Step<i64, bool> {
+  if index == 1 { Step.Skip }
+  else if index == 2 { Step.Pair(20, 2) }
+  else { Step.Done(true) }
+}
+
+fn finish() -> Step<bool, i64> { Step.Done(20) }
+
+fn main() -> i64 {
+  var total: i64 = 0
+  defer { let _ = std.io.println("関数の後始末") }
+  for index in 1..5 {
+    defer { let _ = std.io.println("反復の後始末") }
+    let delta = match step(index) with
+    | Step.Skip -> {
+        defer { let _ = std.io.println("Skip の後始末") }
+        let _ = std.io.println("Skip を選択")
+        continue
+      }
+    | Step.Pair(left, right) when left > 0 -> {
+        defer { let _ = std.io.println("Pair の後始末") }
+        let _ = std.io.println("Pair の i64 を分解")
+        left + right
+      }
+    | Step.Pair(_, _) -> 1
+    | Step.Done(done) -> {
+        defer { let _ = std.io.println("Done の後始末") }
+        if done {
+          let _ = std.io.println("Done の bool と i64 を分解")
+          let extra = match finish() with
+          | Step.Done(value) -> value
+          | _ -> 0
+          total = total + extra
+          break
+        } else { 1 }
+      }
+    total = total + delta
+    defer { let _ = std.io.println("match 後に登録した後始末") }
+  }
+  if total == 42 {
+    let _ = std.io.println("分岐結果は 42")
+    total
+  } else { 1 }
+}

@@ -1,0 +1,16 @@
+module Runtime.Smoke.AuthoringParseLexProfileLifecycle
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let original = Parse.lex_profile.new(
+    Parse.skip_many(Parse.whitespace()),
+    Parse.identifier_profile.unicode(),
+  )
+  let copied = original
+  let config = Parse.run_config.with_lex(Parse.run_config.default(), copied)
+  let result = Parse.run(Parse.int10(), "42", config)
+  match result.value with
+  | Some("42") -> { println("authoring parse lex profile lifecycle=ok"); 0 }
+  | _ -> { println("authoring parse lex profile lifecycle=ng"); 1 }
+}

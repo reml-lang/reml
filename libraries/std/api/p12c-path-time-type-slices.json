@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "reml.stdlib-type-implementation-slices/1",
+  "workPackage": "P12c-path-time-types",
+  "sourceArtifact": "docs/plans/reml-stdlib-type-contract-workbench-20260903/data/implementation-alignment-queue.csv",
+  "typeCount": 4,
+  "sliceCount": 2,
+  "approvedPostFreezeAdditions": {
+    "owningSlice": "P12C-01-path-security-contract",
+    "apiIds": [
+      "P12C-path-type:PathSecurityErrorKind",
+      "P12C-path-ctor:PathSecurityErrorKind:InvalidInput",
+      "P12C-path-ctor:PathSecurityErrorKind:SandboxViolation",
+      "P12C-path-ctor:PathSecurityErrorKind:SymlinkViolation",
+      "P12C-path-ctor:PathSecurityErrorKind:CapabilityDenied",
+      "P12C-path-ctor:PathSecurityErrorKind:Io"
+    ],
+    "expectedCountDelta": {
+      "candidate": 6,
+      "logical": 6,
+      "publicLogical": 6,
+      "types": 1,
+      "constructors": 5,
+      "physical": 6,
+      "physicalConstructors": 5
+    },
+    "applicationRule": "入口元台帳は既存3型。承認済み1型・5 constructorを実装へ反映したため実行queueのtypeCountは4とし、6 APIのpost-freeze lineage・物理manifest・release-surface-baselineを同時に再生成する"
+  },
+  "preflight": {
+    "status": "PASS",
+    "checkedAt": "2026-09-04T23:46:00+09:00",
+    "targetPolicy": {
+      "macos": "required when the canonical provider and lifecycle evidence exist on this host",
+      "linux": "not-audited until CI evidence exists",
+      "windows": "not-audited until CI evidence exists",
+      "wasm_wasi": "unsupported or not-audited until a component provider exists",
+      "jit": "not-audited until a JIT provider is exercised"
+    },
+    "stopConditions": [
+      "do not expose Rust enum layout, native path objects, OS error numbers, or physical record slots",
+      "do not make SecurityPolicy traversal or symlink permissions more permissive by default",
+      "do not mix wall-clock and monotonic Timestamp values or silently substitute epoch zero",
+      "do not upgrade unconnected path/time functions to supported from type evidence alone"
+    ],
+    "implementationDecisionGate": {
+      "status": "approved",
+      "requiredBeforeContractMutation": true,
+      "judgmentArtifact": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p12c-01-path-security-contract-first-judgment.md",
+      "findings": [
+        {
+          "id": "P12C-PF01",
+          "kind": "referenced-public-type-gap",
+          "finding": "PathSecurityError.kindがPathSecurityErrorKindを参照し、正準仕様は5 constructorを定義するが、候補台帳とv3型surfaceには型・constructorが存在しない",
+          "requiredDecision": "公開closed sumとして理由付きpost-freeze追補するか、公開field契約を変更するかをseparate judgmentで確定する",
+          "decision": "PathSecurityErrorKindと5 constructorを公開closed sumとして追補する"
+        },
+        {
+          "id": "P12C-PF02",
+          "kind": "semantic-vocabulary-conflict",
+          "finding": "SecurityPolicyの判断台帳・仕様はallow_traversalを公開する一方、Rust providerはallow_relativeを保持しtraversalを常に拒否する。両者は同義ではない",
+          "requiredDecision": "relative path許可とparent traversal許可を分離し、公開field・factory・runtime検査の一対一対応を確定する",
+          "decision": "正準fieldはallow_relative、parent traversalは常に拒否し、allow_traversalはdeprecated source-field aliasとする"
+        },
+        {
+          "id": "P12C-PF03",
+          "kind": "normalization-strength-conflict",
+          "finding": "判断台帳はallowed rootのcanonical化を要求するが、Rust providerのadd_allowed_rootは字句normalizeのみを行いfilesystem canonicalizationとsymlink解決を行わない",
+          "requiredDecision": "字句正規化とfilesystem canonicalizationのeffect・失敗・symlink順序を別契約として固定する",
+          "decision": "policyとsandbox_pathは字句正規化、filesystem canonicalizationとsymlink検査はI/O付き別経路とする"
+        },
+        {
+          "id": "P12C-PF04",
+          "kind": "construction-authority-conflict",
+          "finding": "SecurityPolicyは公開factoryを正準とする判断だが、frontendは現在structural record aliasとして任意literalを受理する",
+          "requiredDecision": "安全なfactory検証を通すnominal readonly recordにするか、literal構築時の静的・動的検証規則を定義する",
+          "decision": "利用者構築可能readonly recordとし、pureな構築後に操作境界で不変条件をfail-closed検証する"
+        },
+        {
+          "id": "P12C-PF05",
+          "kind": "provider-strength-gap",
+          "finding": "native sandbox_path weak providerは文字列tagとnullだけを検査してborrowed pathを成功として返し、Rust providerのcontainment・capability意味論と同値でない",
+          "requiredDecision": "同値providerを実装するまで該当routeをunsupportedにするか、完全なfail-closed native providerへ収束する",
+          "decision": "sandbox_pathを字句containmentへ統一しnative providerを強化する。未接続validate_path/is_safe_symlinkはunsupportedを維持する"
+        }
+      ],
+      "exitCriteria": [
+        "5 findingすべてに採用判断、非採用理由、実装owner、試験ownerがある",
+        "追加surfaceがある場合はpost-freeze decision、baseline delta、物理投影を同じsliceに含める",
+        "公開語彙とRust field/methodの対応表に一対多・同義語の取り違えがない",
+        "弱いproviderを強いproviderのavailability証拠として扱わない"
+      ]
+    }
+  },
+  "slices": [
+    {
+      "sliceId": "P12C-01-path-security-contract",
+      "family": "path-security",
+      "typeApiIds": [
+        "CURRENT-path-type:PathSecurityError",
+        "CURRENT-path-type:SecurityPolicy",
+        "P12C-path-type:PathSecurityErrorKind"
+      ],
+      "dependsOn": [],
+      "state": "complete",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p12c-01-path-security-contract-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-04T16-09-28-202Z-slice-P12C-01-path-security-contract.json",
+      "plannedOutputs": {
+        "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p12c-01-path-security-contract-first-judgment.md",
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p12c-01-path-security-contract-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p12c-01-path-security-contract-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P12C-01-path-security-contract.json"
+      },
+      "reason": "approved security error shape, error-kind closure, policy construction authority, relative/traversal vocabulary, lexical/canonical path ownership, provider equivalence, and symlink fail-closed behavior must be implemented and verified together"
+    },
+    {
+      "sliceId": "P12C-02-timestamp-clock-domain",
+      "family": "time-clock-domain",
+      "typeApiIds": [
+        "CURRENT-time-type:Timestamp"
+      ],
+      "dependsOn": ["P12C-01-path-security-contract"],
+      "state": "complete",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p12c-02-timestamp-clock-domain-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-04T16-29-53-919Z-slice-P12C-02-timestamp-clock-domain.json",
+      "plannedOutputs": {
+        "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p12c-02-timestamp-clock-domain-first-judgment.md",
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p12c-02-timestamp-clock-domain-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p12c-02-timestamp-clock-domain-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P12C-02-timestamp-clock-domain.json"
+      },
+      "reason": "Timestamp must become an opaque normalized value with an explicit clock domain without confusing wall and monotonic providers"
+    }
+  ],
+  "closureEvidenceSchema": "reml.stdlib-api-gate-evidence/2",
+  "providerTargetMatrixRequired": true,
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

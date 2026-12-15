@@ -1,0 +1,14 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": { "name": "reml-frontend", "version": "0.0.0" },
+  "target_contract": { "name": "reml-backend-mir", "version": "0.4" },
+  "functions": [{
+    "name": "main", "params": [], "return_type": "i64", "body": 3,
+    "exprs": [
+      { "id": 0, "ty": "i64", "kind": { "kind": "literal", "value": { "kind": "int", "value": 1, "raw": "1", "base": "base10" } } },
+      { "id": 1, "ty": "i64", "kind": { "kind": "literal", "value": { "kind": "int", "value": 0, "raw": "0", "base": "base10" } } },
+      { "id": 2, "ty": "i64", "kind": { "kind": "literal", "value": { "kind": "int", "value": 2, "raw": "2", "base": "base10" } } },
+      { "id": 3, "ty": "i64", "kind": { "kind": "if_else", "condition": 0, "then_branch": 1, "else_branch": 2 } }
+    ]
+  }]
+}

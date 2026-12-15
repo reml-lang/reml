@@ -1,0 +1,8 @@
+[project]
+name = "book-v01-local-success"
+version = "0.1.0"
+stage = "minimal"
+
+[build]
+entry = "src/main.reml"
+

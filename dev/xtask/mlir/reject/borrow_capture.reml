@@ -1,0 +1,4 @@
+fn escape(slot: &Slot<i64>) -> (i64) -> i64 {
+  |x: i64| -> i64 { x + slot.value }
+}
+fn main() -> i64 = 42

@@ -1,0 +1,46 @@
+module Spec.Matrix.S2_2.A1.LanguageBasics
+
+use std.parse as Parse
+
+let sc = Parse.space()
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+fn kw(text: Str) -> Parser<()> {
+  Parse.keyword(sc, text)
+}
+
+let entry =
+  Parse.label("let-stmt",
+    Parse.rule(
+      "entry",
+      Parse.map(
+        Parse.then_(
+          Parse.then_(kw("let"), sym("x")),
+          Parse.skip_l(sym("="), sym("1"))
+        ),
+        |_| ()
+      )
+    )
+  )
+
+let parser =
+  Parse.rule(
+    "root",
+    Parse.skip_r(
+      Parse.choice([
+        entry,
+        Parse.or(Parse.fail("no-match"), Parse.ok(())),
+      ]),
+      Parse.eof()
+    )
+  )
+
+fn main() -> Str {
+  let result = Parse.run(parser, "let x=1", Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

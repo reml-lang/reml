@@ -1,0 +1,19 @@
+type CstNode = {
+  kind: Str,
+  children: List<CstChild>,
+  trivia_leading: List<Trivia>,
+  trivia_trailing: List<Trivia>,
+  span: Span,
+}
+
+type CstChild =
+  | Node(CstNode)
+  | Token(Token)
+
+type Trivia = {
+  kind: TriviaKind,
+  text: Str,
+  span: Span,
+}
+
+type TriviaKind = Whitespace | Comment | Layout

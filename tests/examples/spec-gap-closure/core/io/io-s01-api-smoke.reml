@@ -1,0 +1,14 @@
+module Spec.GapClosure.Std.Io.S01
+
+use builtin.std.io
+use builtin.std.path
+
+fn main() -> Int {
+  let _ = println("[io-s01] start")
+  let _ = Path.normalize_path_str("/srv/app/../tmp", Native)
+  let _ = println("[io-s01] normalize_path_str done")
+  let _ = Path.is_absolute_str("/srv/app", Native)
+  let _ = println("[io-s01] is_absolute_str done")
+  let _ = println("[io-s01] end")
+  0
+}

@@ -1,0 +1,20 @@
+module Examples.Wasm.CoreOptionResult
+
+type Choice =
+  | Some(Int)
+  | None
+
+type Outcome =
+  | Ok(Int)
+  | Err(Int)
+
+// option/result相当のvariant payload round-tripを検証する。
+fn main() -> Int {
+  let choice = Choice.Some(4)
+  let outcome = match choice with
+    | Choice.Some(value) -> Outcome.Ok(value + 5)
+    | Choice.None -> Outcome.Err(1)
+  match outcome with
+    | Outcome.Ok(value) -> value
+    | Outcome.Err(code) -> code
+}

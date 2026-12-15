@@ -1,0 +1,12 @@
+module Book.V11.WireEnvelope
+
+type Envelope = new { version: int, kind: string, payload: string }
+
+fn accepts(message: Envelope) -> bool {
+  message.version == 1 && message.kind == "session"
+}
+
+fn main() -> int {
+  let message = Envelope({ version : 1, kind : "session", payload : "42" })
+  if accepts(message) then 0 else 1
+}

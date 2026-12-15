@@ -1,0 +1,5 @@
+// canonical re-export conflict fixture.
+module Spec.Matrix.S1_1.B2.ReexportConflict
+
+pub use std.errors as shared
+pub use std.parse as shared

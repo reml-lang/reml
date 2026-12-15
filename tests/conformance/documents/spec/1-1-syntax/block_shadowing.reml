@@ -1,0 +1,9 @@
+fn main() -> int {
+  let x = 40
+  let total = {
+    let x = 1
+    let y = 2
+    x + y // 内側のxを使い、totalは3になる
+  }
+  x + total // ここでは外側のxを使うため、仕様上は43
+}

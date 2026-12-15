@@ -1,0 +1,185 @@
+module samples.language_impl_samples.pratt_parser
+
+use builtin.std.collections.list as List
+use builtin.std.parse as Parse
+use builtin.std.text as Text
+use builtin.std.tools.test as Test
+
+/// Pratt法で四則演算・累乗・単項演算を解析する実行可能サンプル。
+type Token =
+  | Number(Int)
+  | Plus
+  | Minus
+  | Star
+  | Slash
+  | Power
+  | LParen
+  | RParen
+
+type Expr =
+  | Num(Int)
+  | Binary(BinOp, Expr, Expr)
+  | Unary(Expr)
+
+type BinOp = Add | Sub | Mul | Div | Pow
+type ParseError = Str
+
+fn tokenize(source: Str) -> Result<List<Token>, ParseError> {
+  let s1 = try replace_literal(source, "(", " ( ")
+  let s2 = try replace_literal(s1, ")", " ) ")
+  let s3 = try replace_literal(s2, "+", " + ")
+  let s4 = try replace_literal(s3, "-", " - ")
+  let s5 = try replace_literal(s4, "*", " * ")
+  let s6 = try replace_literal(s5, "/", " / ")
+  let s7 = try replace_literal(s6, "^", " ^ ")
+  tokenize_words(Text.split_whitespace(s7), List.empty())
+}
+
+fn replace_literal(source: Str, pattern: Str, replacement: Str) -> Result<Str, ParseError> {
+  match Text.replace(source, TextPattern.Literal(pattern), replacement) with
+  | Ok(replaced) -> Ok(replaced)
+  | Err(_) -> Err("文字列の置換に失敗しました")
+}
+
+fn tokenize_words(words: List<Str>, acc: List<Token>) -> Result<List<Token>, ParseError> {
+  match List.pop_front(words) with
+  | Option.None -> Ok(acc)
+  | Some((word, rest)) ->
+    match token_from_word(word) with
+    | Ok(token) -> tokenize_words(rest, List.push_back(acc, token))
+    | Err(message) -> Err(message)
+}
+
+fn token_from_word(word: Str) -> Result<Token, ParseError> {
+  match word with
+  | "+" -> Ok(Plus)
+  | "-" -> Ok(Minus)
+  | "*" -> Ok(Star)
+  | "/" -> Ok(Slash)
+  | "^" -> Ok(Power)
+  | "(" -> Ok(LParen)
+  | ")" -> Ok(RParen)
+  | _ ->
+    match Parse.parse_i64(word, 10) with
+    | Ok(value) -> Ok(Number(value))
+    | Err(_) -> Err("整数または演算子が必要です")
+}
+
+fn parse(source: Str) -> Result<Expr, ParseError> {
+  match tokenize(source) with
+  | Err(message) -> Err(message)
+  | Ok(tokens) ->
+    match parse_expr(tokens, 0) with
+    | Err(message) -> Err(message)
+    | Ok((expr, rest)) ->
+      if List.is_empty(rest) then Ok(expr) else Err("式の末尾に余分なトークンがあります")
+}
+
+fn parse_expr(tokens: List<Token>, min_bp: Int) -> Result<(Expr, List<Token>), ParseError> {
+  match parse_prefix(tokens) with
+  | Err(message) -> Err(message)
+  | Ok((left, rest)) -> parse_infix(left, rest, min_bp)
+}
+
+fn parse_prefix(tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err("式が必要です")
+  | Some((token, rest)) ->
+    match token with
+    | Number(value) -> Ok((Num(value), rest))
+    | Token.Minus -> parse_unary(rest)
+    | Token.Plus -> parse_expr(rest, 50)
+    | Token.LParen -> parse_parenthesized(rest)
+    | _ -> Err("前置位置に置けないトークンです")
+}
+
+fn parse_unary(tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match parse_expr(tokens, 50) with
+  | Ok((expr, rest)) -> Ok((Unary(expr), rest))
+  | Err(message) -> Err(message)
+}
+
+fn parse_parenthesized(tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match parse_expr(tokens, 0) with
+  | Err(message) -> Err(message)
+  | Ok((expr, rest)) ->
+    match List.pop_front(rest) with
+    | Some((Token.RParen, tail)) -> Ok((expr, tail))
+    | _ -> Err("閉じ括弧が必要です")
+}
+
+fn infix_power(token: Token) -> Option<(Int, Int, BinOp)> {
+  match token with
+  | Token.Plus -> Some((20, 21, Add))
+  | Token.Minus -> Some((20, 21, Sub))
+  | Token.Star -> Some((30, 31, Mul))
+  | Token.Slash -> Some((30, 31, Div))
+  | Token.Power -> Some((40, 39, Pow))
+  | _ -> None
+}
+
+fn parse_infix(left: Expr, tokens: List<Token>, min_bp: Int) -> Result<(Expr, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Ok((left, tokens))
+  | Some((token, rest)) ->
+    match infix_power(token) with
+    | Option.None -> Ok((left, tokens))
+    | Some((left_bp, right_bp, op)) ->
+      if left_bp < min_bp then {
+        Ok((left, tokens))
+      } else {
+        match parse_expr(rest, right_bp) with
+        | Err(message) -> Err(message)
+        | Ok((right, tail)) -> parse_infix(Binary(op, left, right), tail, min_bp)
+      }
+}
+
+fn eval(expr: Expr) -> Int {
+  match expr with
+  | Num(value) -> value
+  | Binary(BinOp.Add, left, right) -> eval(left) + eval(right)
+  | Binary(BinOp.Sub, left, right) -> eval(left) - eval(right)
+  | Binary(BinOp.Mul, left, right) -> eval(left) * eval(right)
+  | Binary(BinOp.Div, left, right) -> eval(left) / eval(right)
+  | Binary(BinOp.Pow, left, right) -> pow_int(eval(left), eval(right))
+  | Unary(value) -> -eval(value)
+}
+
+fn pow_int(base: Int, exponent: Int) -> Int {
+  if exponent == 0 then 1 else base * pow_int(base, exponent - 1)
+}
+
+fn expect_value(source: Str, expected: Int) -> Bool {
+  match parse(source) with
+  | Ok(expr) -> eval(expr) == expected
+  | Err(_) -> false
+}
+
+fn expect_error(source: Str) -> Bool {
+  match parse(source) with
+  | Ok(_) -> false
+  | Err(_) -> true
+}
+
+
+fn main() -> Int {
+  let passed =
+    Test.check(expect_value("2 + 3 * 4", 14), "pratt case 1 failed") &&
+    Test.check(expect_value("2 * 3 + 4", 10), "pratt case 2 failed") &&
+    Test.check(expect_value("2 ^ 3 ^ 2", 512), "pratt case 3 failed") &&
+    Test.check(expect_value("(1 + 2) * 3", 9), "pratt case 4 failed") &&
+    Test.check(expect_value("-5 + 3", -2), "pratt case 5 failed") &&
+    Test.check(expect_value("2 * -3", -6), "pratt case 6 failed") &&
+    Test.check(expect_value("10 - 2 - 3", 5), "pratt case 7 failed") &&
+    Test.check(expect_value("2 + 3 * 4 ^ 2", 50), "pratt case 8 failed") &&
+    Test.check(expect_error("1 +"), "pratt negative case 1 failed") &&
+    Test.check(expect_error("(1 + 2"), "pratt negative case 2 failed") &&
+    Test.check(expect_error("unknown"), "pratt negative case 3 failed")
+  if passed then {
+    let _ = println("pratt_parser result=ok")
+    0
+  } else {
+    let _ = println("pratt_parser result=ng")
+    1
+  }
+}

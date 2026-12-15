@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "reml.stdlib-p30-projection-evidence/1",
+  "sliceId": "P30-023-ordinary-public-path",
+  "status": "PASS",
+  "sourceApiCount": 3,
+  "targetApiCount": 2,
+  "corrections": [
+    {
+      "apiId": "IAPI-0B02C08C3790",
+      "observedName": "std.path.is_absolute_str",
+      "canonicalTargetApiId": "IAPI-DFC23D133893",
+      "canonicalTarget": "std.path.is_absolute",
+      "sourceSignature": "fn(text: Str, style: PathStyle) -> Bool",
+      "canonicalSignature": "fn(path: Path) -> Bool",
+      "compatibilityLaw": "is_absolute_str(text, style) equals is_absolute on a Path carrier adapted with the same text and style"
+    },
+    {
+      "apiId": "IAPI-311E555133BA",
+      "observedName": "std.path.normalize",
+      "canonicalTargetApiId": "IAPI-5EA0F26DE9B3",
+      "canonicalTarget": "std.path.normalize_lexically",
+      "sourceSignature": "fn(path: PathBuf) -> PathBuf",
+      "canonicalSignature": "fn(path: Path) -> Result<Path, PathError>",
+      "compatibilityLaw": "normalize(path_buf) adapts the valid PathBuf view through normalize_lexically and owns a new PathBuf; its non-failing form is limited to the PathBuf invariant"
+    },
+    {
+      "apiId": "IAPI-307687099E1D",
+      "observedName": "std.path.normalize_path_str",
+      "canonicalTargetApiId": "IAPI-5EA0F26DE9B3",
+      "canonicalTarget": "std.path.normalize_lexically",
+      "sourceSignature": "fn(text: Str, style: PathStyle) -> Result<Str, PathError>",
+      "canonicalSignature": "fn(path: Path) -> Result<Path, PathError>",
+      "compatibilityLaw": "normalize_path_str adapts text with the supplied style, applies normalize_lexically, and renders Ok with the same style while preserving PathError"
+    }
+  ],
+  "logicalProjection": {
+    "previousResolvedCanonicalLogicalCount": 1771,
+    "currentResolvedCanonicalLogicalCount": 1771,
+    "previousResolvedFunctionCount": 1114,
+    "currentResolvedFunctionCount": 1114,
+    "retainedTargets": ["std.path.is_absolute", "std.path.normalize_lexically"],
+    "collapsedSources": ["std.path.is_absolute_str", "std.path.normalize", "std.path.normalize_path_str"]
+  },
+  "physicalProjection": {
+    "previousPhysicalSurfaceCount": 1434,
+    "currentPhysicalSurfaceCount": 1434,
+    "preservedCompatibilitySurfaces": [
+      "value:std.path.is_absolute_str",
+      "value:std.path.normalize",
+      "value:std.path.normalize_path_str"
+    ],
+    "addedSurfaces": [],
+    "removedSurfaces": [],
+    "relation": "boundary-compatibility"
+  },
+  "contractProjection": {
+    "spec": "the two canonical Path-carrier signatures, three conversion laws, style preservation, error mapping, lexical-only behavior, and ownership are normative",
+    "authoring": "the three historical physical surfaces retain their distinct signatures and declare custom boundary-forwarder schemes",
+    "frontend": "the two canonical names are primary registrations; the three historical spellings are public compatibility adapters with their own signatures and preserved physical lowering IDs; their logical targets remain owned by the compatibility catalog",
+    "preludeReexport": false
+  },
+  "baseline": {
+    "candidateDecisionCount": 1834,
+    "resolvedCanonicalLogicalCount": 1771,
+    "resolvedFunctionCount": 1114,
+    "resolvedTypeCount": 334,
+    "resolvedConstructorCount": 323,
+    "physicalSurfaceCount": 1434
+  },
+  "artifactHashes": {
+    "docs/plans/reml-stdlib-public-boundary-workbench-20260903/data/boundary-decisions.csv": "fd4c7818b89aae6db0dc8f98a0e165e25ded6a6fd2236bcca3789bb5eeca32c2",
+    "docs/plans/reml-stdlib-public-boundary-workbench-20260903/validation-report.json": "949240694e708ca6c6fb237f901157aadde1c0120f51e96b369ebfc6be28855f",
+    "compiler/contracts/data/stdlib/logical/canonical-logical-index.json": "00540a1c59a6bec92be03ddc53c4f03364db73a0a71f2b9399d1b1bce1709cbf",
+    "compiler/contracts/data/stdlib/logical/logical-physical-edges.json": "adba539dbb5c2f99d9df20274531cbd13e99861a6efc46bf23702c6de5d429f1",
+    "compiler/contracts/data/stdlib/logical/products/portable-std.json": "45943acb03793ded0f441bcd7aa9e38c1810160b132555a162d571518045a354",
+    "compiler/contracts/data/stdlib/logical/projection-summary.json": "5f2630c3b86b9fc2be84efef67ce749829ea38dd3935dd4d279b3a6f842b22c4",
+    "docs/plans/reml-stdlib-api-implementation-master-20260903/data/release-surface-baseline.json": "a4383c3b8151028ebe800b6b19171150a06922ad15b98a2ee4cb50f90f497133",
+    "docs/spec/2-8-std-path.md": "14f3b1189b17bb9ed6559f77eade0f8ddb10fe69fcbb6c15f2561e58eae00ac3",
+    "compiler/contracts/src/stdlib/v3/path_catalog.rs": "3e776798741a6940c96b1f48e8349c2dd98c9184fa1c5df9034e241dc34bb745",
+    "compiler/contracts/data/stdlib/v3/families/path.json": "a6fe8761119ffb91c0ab8781f1259916848a96e493667723d717394fecd2a213",
+    "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs": "89752d696ad38b764ebea6ad3c509728cd54003c8e7e579ed90204e5e49e4101",
+    "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs": "8265a18bd6fa08e493edbace123368e62d362f4f2e9f118b861c8c2713f14bfa",
+    "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/path.rs": "b598e47a13512734565f6bd4cc97186fc3dd18e53a9237016d4f1ea4890a9afd",
+    "compiler/frontend/tests/typeck_p30_ordinary_path_forwarders.rs": "48ef5b30d44e2c6bdc1409d7905807fe8758dc63ab7ffafda798763cd4bd49a2"
+  },
+  "checks": {
+    "boundaryValidation": "PASS (existing validated decision source)",
+    "productProjection": "PASS unchanged",
+    "releaseSurfaceBaseline": "PASS unchanged",
+    "stdlibContractProjection": "PASS (137 files generated)",
+    "contractFocused": "1 passed",
+    "frontendFocused": "5 passed plus existing 14-value registration test"
+  }
+}

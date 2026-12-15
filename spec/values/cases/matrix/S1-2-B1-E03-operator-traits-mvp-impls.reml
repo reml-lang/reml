@@ -1,0 +1,51 @@
+module Spec.Matrix.S1_2.B1.OperatorTraitMvpImpls
+
+use std.errors
+
+trait Add<A, B, R> { fn add(a: A, b: B) -> R; }
+trait Sub<A, B, R> { fn sub(a: A, b: B) -> R; }
+trait Mul<A, B, R> { fn mul(a: A, b: B) -> R; }
+trait Div<A, B, R> { fn div(a: A, b: B) -> R; }
+trait Rem<A, B, R> { fn rem(a: A, b: B) -> R; }
+trait Neg<A, R> { fn neg(a: A) -> R; }
+trait Eq<A, B> { fn eq(a: A, b: B) -> Bool; }
+trait Lt<A, B> { fn lt(a: A, b: B) -> Bool; }
+trait Le<A, B> { fn le(a: A, b: B) -> Bool; }
+trait Gt<A, B> { fn gt(a: A, b: B) -> Bool; }
+trait Ge<A, B> { fn ge(a: A, b: B) -> Bool; }
+
+impl Add<Int64, Int64, Int64> for Int64 { fn add(a: Int64, b: Int64) -> Int64 = 0 }
+impl Sub<Int64, Int64, Int64> for Int64 { fn sub(a: Int64, b: Int64) -> Int64 = 0 }
+impl Mul<Int64, Int64, Int64> for Int64 { fn mul(a: Int64, b: Int64) -> Int64 = 0 }
+impl Div<Int64, Int64, Int64> for Int64 { fn div(a: Int64, b: Int64) -> Int64 = 0 }
+impl Rem<Int64, Int64, Int64> for Int64 { fn rem(a: Int64, b: Int64) -> Int64 = 0 }
+impl Neg<Int64, Int64> for Int64 { fn neg(a: Int64) -> Int64 = 0 }
+impl Eq<Int64, Int64> for Int64 { fn eq(a: Int64, b: Int64) -> Bool = true }
+impl Lt<Int64, Int64> for Int64 { fn lt(a: Int64, b: Int64) -> Bool = true }
+impl Le<Int64, Int64> for Int64 { fn le(a: Int64, b: Int64) -> Bool = true }
+impl Gt<Int64, Int64> for Int64 { fn gt(a: Int64, b: Int64) -> Bool = true }
+impl Ge<Int64, Int64> for Int64 { fn ge(a: Int64, b: Int64) -> Bool = true }
+
+impl Add<Float64, Float64, Float64> for Float64 { fn add(a: Float64, b: Float64) -> Float64 = 0.0 }
+impl Sub<Float64, Float64, Float64> for Float64 { fn sub(a: Float64, b: Float64) -> Float64 = 0.0 }
+impl Mul<Float64, Float64, Float64> for Float64 { fn mul(a: Float64, b: Float64) -> Float64 = 0.0 }
+impl Div<Float64, Float64, Float64> for Float64 { fn div(a: Float64, b: Float64) -> Float64 = 0.0 }
+impl Rem<Float64, Float64, Float64> for Float64 { fn rem(a: Float64, b: Float64) -> Float64 = 0.0 }
+impl Neg<Float64, Float64> for Float64 { fn neg(a: Float64) -> Float64 = 0.0 }
+impl Eq<Float64, Float64> for Float64 { fn eq(a: Float64, b: Float64) -> Bool = true }
+impl Lt<Float64, Float64> for Float64 { fn lt(a: Float64, b: Float64) -> Bool = true }
+impl Le<Float64, Float64> for Float64 { fn le(a: Float64, b: Float64) -> Bool = true }
+impl Gt<Float64, Float64> for Float64 { fn gt(a: Float64, b: Float64) -> Bool = true }
+impl Ge<Float64, Float64> for Float64 { fn ge(a: Float64, b: Float64) -> Bool = true }
+
+impl Eq<Bool, Bool> for Bool { fn eq(a: Bool, b: Bool) -> Bool = true }
+
+impl Add<Str, Str, Str> for Str {
+  fn add(a: Str, b: Str) -> Str = "ok"
+}
+
+impl Eq<Str, Str> for Str {
+  fn eq(a: Str, b: Str) -> Bool = true
+}
+
+fn main() -> Int64 = 0

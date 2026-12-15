@@ -1,0 +1,6 @@
+module Book.V07.FormatInvalidSpecifier
+
+fn main() -> int {
+  let _ = format("{:q}", 1)
+  0
+}

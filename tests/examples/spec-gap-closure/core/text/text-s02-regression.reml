@@ -1,0 +1,14 @@
+module Spec.GapClosure.Std.Text.S02
+
+use builtin.std.text
+
+fn main() -> Int {
+  let _ = println("[text-s02] start")
+  let base = "re"
+  let merged = std.text.append(base, "ml")
+  let _ = println("[text-s02] append done")
+  let total = std.text.len(merged)
+  let prefixed = std.text.starts_with(merged, "rem")
+  let _ = println("[text-s02] len/prefix checked")
+  if total == 4 && prefixed then 0 else 1
+}

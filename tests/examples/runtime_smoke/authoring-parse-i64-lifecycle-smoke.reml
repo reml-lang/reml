@@ -1,0 +1,15 @@
+module Runtime.Smoke.AuthoringParseI64Lifecycle
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let parsed = Parse.parse_i64("42", 10)
+  let parsed_alias = parsed
+  let invalid = Parse.parse_i64("not-an-int", 10)
+  let normal_ok = match parsed with | Ok(42) -> true | _ -> false
+  let alias_ok = match parsed_alias with | Ok(42) -> true | _ -> false
+  let invalid_ok = match invalid with | Err(_) -> true | _ -> false
+  if normal_ok && alias_ok && invalid_ok
+  then { println("authoring parse i64 lifecycle=ok"); 0 }
+  else { println("authoring parse i64 lifecycle=ng"); 1 }
+}

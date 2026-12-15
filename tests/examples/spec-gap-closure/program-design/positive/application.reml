@@ -1,0 +1,6 @@
+module Session.Application.Collect
+
+use package.Session.Domain.Session
+use package.Session.Adapter.Memory
+
+fn main() -> Int = 0

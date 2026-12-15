@@ -1,0 +1,7 @@
+use package(WebProfile).profile.web as Web
+
+fn fetch(request: WebRequest, options: FetchOptions) -> Result<WebResponse, WebError> {
+    Web.fetch(request, options)
+}
+
+fn main() -> Int { 42 }

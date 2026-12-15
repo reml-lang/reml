@@ -1,0 +1,20 @@
+module span
+
+enum SpanData = Checked(Int64, Int64)
+pub type alias CheckedSpan = SpanData
+pub enum SpanError = Reversed
+
+pub fn make(start: Int64, end: Int64) -> Result<CheckedSpan, SpanError> =
+  if start <= end then Ok(SpanData.Checked(start, end))
+  else Err(SpanError.Reversed)
+
+pub fn start(span: CheckedSpan) -> Int64 =
+  match span with
+  | SpanData.Checked(first, _) -> first
+
+pub fn end(span: CheckedSpan) -> Int64 =
+  match span with
+  | SpanData.Checked(_, last) -> last
+
+pub fn with_end(span: CheckedSpan, last: Int64) -> Result<CheckedSpan, SpanError> =
+  make(start(span), last)

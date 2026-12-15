@@ -1,0 +1,8 @@
+module Runtime.Smoke.AuthoringTextUnicodeOwnedBoundary
+
+use std.text as Text
+
+fn main() -> Int {
+  let width = Text.display_width("A🙂")
+  if width == 3 then { 0 } else { 1 }
+}

@@ -1,0 +1,19 @@
+module spec_core.match_guard
+
+use std.errors as Prelude
+use std.parse.{op, bytes.{u8, u16_be}}
+
+// BNF: CompilationUnit / UseDecl（docs/spec/1-5-formal-grammar-bnf.md §1）
+fn describe_imports() -> Str {
+  format(
+    "module=%s | use=%s",
+    [
+      "spec_core.match_guard",
+      "std.parse.{op, bytes.{u8, u16_be}}"
+    ]
+  )
+}
+
+fn main() -> Str {
+  describe_imports()
+}

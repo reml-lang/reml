@@ -1,0 +1,30 @@
+module Spec.Matrix.S2_3.D1.IdentifierProfileAscii
+
+use std.parse as Parse
+use std.parse as Lex
+use std.errors
+
+let parser =
+  rule(
+    "root",
+    skip_r(
+      Lex.identifier(),
+      eof()
+    )
+  )
+
+fn ascii_config() -> RunConfig {
+  RunConfig.builder()
+    .with_extension("lex", {
+      identifier_profile: "ascii-compat",
+    })
+    .finish()
+}
+
+fn main() -> Str {
+  let input = "α"
+  let result = Parse.run(parser, input, ascii_config())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

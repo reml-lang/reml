@@ -1,0 +1,23 @@
+module examples.ffi.macos.malloc_arm64
+
+use std.interop.c.types.size_t
+
+extern "C" {
+  @target("arm64-apple-darwin")
+  @link_name("malloc")
+  @callconv("aapcs64")
+  @ownership(result: true, mode: "owned", allocator: "libc", destructor: "free", mutability: "mut")
+  fn malloc(size: size_t) -> Ptr<UInt8>;
+
+  @target("arm64-apple-darwin")
+  @link_name("free")
+  @callconv("aapcs64")
+  @ownership(parameter: "ptr", mode: "transferred", allocator: "libc", destructor: "free", mutability: "mut")
+  fn free(ptr: Ptr<UInt8>) -> ();
+}
+
+pub fn main() -> Int64 {
+  let ptr = malloc(64);
+  free(ptr);
+  0
+}

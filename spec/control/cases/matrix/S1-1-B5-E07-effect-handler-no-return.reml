@@ -1,0 +1,17 @@
+module Spec.Matrix.S1_1.B5.EffectHandlerNoReturn
+
+effect Console : io {
+  operation log : Str -> Unit
+}
+
+fn run() -> Unit {
+  handle perform Console.log("hello") with handler Console {
+    operation log(message, resume) {
+      resume(())
+    }
+  }
+}
+
+fn main() -> Int {
+  0
+}

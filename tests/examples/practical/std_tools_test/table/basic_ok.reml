@@ -1,0 +1,16 @@
+module Examples.Practical.StdToolsTest.Table.BasicOk
+
+use std.tools.test as Test
+
+fn render(value: string) -> string { value }
+
+fn main() -> string {
+  let cases: List<{ input: string, expected: string }> = [
+    { input : "alpha", expected : "alpha" },
+    { input : "beta", expected : "beta" },
+  ]
+  let outcome = Test.table_test(cases, render)
+  match outcome with
+    | Ok(_) -> "table:ok"
+    | Err(_) -> "table:error"
+}

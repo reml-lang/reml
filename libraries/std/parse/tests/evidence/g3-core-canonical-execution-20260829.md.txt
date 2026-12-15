@@ -1,0 +1,70 @@
+# G3 core canonical execution evidence
+
+更新日時: 2026-08-29 12:17 JST
+
+状態: `G3 pass candidate`
+
+## 1. Canonical owner と production adapter
+
+`compiler/parse-plan` を core combinator の意味 owner とし、Rust runtime FFI と MIR interpreter の公開 `std.parse.run` 経路を同じ verifier / evaluator へ接続した。engine adapter が所有するのは plan 構築、Reml value 投影、callback 呼び出しだけであり、node の parse 意味は複製していない。
+
+共有 node は24種、G3 public lowering inventoryは21件である。primitive、composition、repetition、control、position、callback、default recoveryを表現する。公開名に `before`、`pair`、`fold`、`context` は存在しないため、`before` は `skip_r`、`pair` は `then`、`fold` は `repeat + map` で表現し、context semantics は共有 `Context` nodeとnested diagnostic testで固定した。存在しない公開 alias は追加していない。
+
+`keyword` は identifier boundary を必要とし、単なる literal plan への lowering では意味が変わるためG3対象から外した。既存 Rust reference を維持し、G4/G5 lexer contractで正規に移行する。
+
+## 2. Differential と engine parity
+
+次の8 fixtureを同一sourceのままMIR / native AOTで実行し、双方8/8、exit status 0を確認した。
+
+- `ARCH-E001`: integer、separated、map、eof
+- `ARCH-E002`: consumed failure、attempt、choice
+- `ARCH-E003`: cut、label、fallback禁止
+- `ARCH-E005-CLOSURE`: closure callback
+- `ARCH-E005-NAMED`: named callback
+- `CORE-LOOKAHEAD-OPTIONAL`: literal、lookahead、optional、not-followed-by
+- `CORE-POSITION-REPEAT`: position、bounded repeat、list / tuple projection
+- `CORE-SATISFY`: Char predicate callback、Char result
+
+runtime differential testはRust combinator referenceと共有 evaluatorについて、成功/失敗、診断有無、cursorを比較する。`between` / `preceded` / `terminated` / `delimited` が値をUnitへ捨てていた既存ABI不整合も修正し、中央または指定側の値を保持するplanへ移行した。
+
+## 3. Fail-closed と safety
+
+- 登録済みplanに未知nodeを注入し、legacy parserへfallbackせず `parse.plan.unknown_operation` を返すことをruntime公開境界で確認した。
+- empty-success repeat、step、depth、diagnostic、output item上限を共有 evaluator testで確認した。
+- commit後choice、attempt rewind、nested context、UTF-8 byte boundary、`require_eof` を明示テストした。
+- `Position` はbyte / line / columnを持つstart/end recordを返す。
+- `Optional` は`Some` / `None`を返し、`Satisfy` はUnitではなくCharを返す。
+
+AOT検証中、`Some(())` とtuple内UnitをRust側sentinelのままnative refcount aggregateへ渡すとSIGBUSになる不具合を検出した。ADT、tuple、list、recordへ格納する全境界でUnitをnative ABIのnullへ正規化し、`optional_unitはnative_adtへ安全に投影される` を追加した。
+
+`std.parse.satisfy` はcontract上unsupportedだったため generic callback callへ落ちていた。stdlib v3 contractを `custom_llvm` へ昇格し、generated projectionとtyped handlerを同期した。parse routeは17 direct / 119 custom / 14 unsupportedになり、AOT callback fixtureが成功した。
+
+## 4. Performance gate
+
+G1と同じrelease workloadを7 processで再測定した。cached workloadでplanを毎回cloneしていた測定器の誤りを発見したため、cached/large/recoveryはverify済みplanを借用して再利用し、uncachedだけJSON decodeする定義へ修正した。
+
+| workload | G3 representative | maximum RSS | budget | 判定 |
+|---|---:|---:|---:|---|
+| cached callback | 495.701 ns | 1,622,016 bytes | 1.0 µs以下 | pass |
+| uncached callback | 1,778.361 ns | 1,736,704 bytes | 2.5 µs以下 | pass |
+| 1 MiB large batch | 8.446 GB/s | 7,159,808 bytes | 4.0 GB/s以上 / 16 MiB以下 | pass |
+| 20,000 recovery | 14.469 ms / 2.765 MB/s | 59,555,840 bytes | 2.0 MB/s以上 / 64 MiB以下 | pass |
+
+G0同型workloadの再測定はsmall attempt 701 ns（+1.9%）、large valid 74.928 ms（-1.6%）、large invalid 76.112 ms（-1.2%）で、25%退行上限内だった。
+
+## 5. Verification
+
+- `reml_parse_plan`: 8 pass
+- `reml_runtime --lib`: 411 pass
+- runtime `parse_combinator`: 28 pass
+- `reml_interpreter --lib`: 42 pass
+- LLVM backend: 143 pass、2 ignored
+- parse-plan / runtime / interpreter / backend clippy `-D warnings`: pass
+- `stdlib-contract check`: 135 files pass
+- MIR / native AOT public fixture: 8/8 / 8/8
+
+機械可読summaryは `reports/build-artifacts/std-parse-practicalization/g3-core-20260829/summary.csv` に置く。build後cleanupは `clean-artifacts-20260829-121642.log` と `clean-artifacts-20260829-121647.log` で確認し、target合計を61.1 GBから25.0 GBへ戻した。
+
+## 6. 結論
+
+G3完了条件であるRust reference / MIR / native AOT同値、未知nodeの構造化fail-closed、明示safety test、固定性能budgetを満たす。lexer境界を持つkeyword、recovery全体系、CST、streamingは後続gateのままであり、G3 passをそれらの完成とは扱わない。

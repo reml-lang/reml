@@ -1,0 +1,30 @@
+module Runtime.Smoke.P50IoFilesystemPathPortableStdMultiLayerGap001Aot
+
+use std.io as IO
+use std.path as Path
+
+fn main() -> Int !{io, io_blocking, mut} {
+  let root_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-001/runtime-fixture"
+  let child_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-001/runtime-fixture/child"
+  let source_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-001/runtime-fixture/source.txt"
+  let copied_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-001/runtime-fixture/copied.txt"
+  let moved_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-001/runtime-fixture/moved.txt"
+  let replacement_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-001/runtime-fixture/replacement.txt"
+  let root: Path = Path.from_string(root_text)
+  let child: Path = Path.from_string(child_text)
+  let source: Path = Path.from_string(source_text)
+  let copied: Path = Path.from_string(copied_text)
+  let moved: Path = Path.from_string(moved_text)
+  let replacement: Path = Path.from_string(replacement_text)
+
+  IO.eprintln("p50-io-filesystem-aot")
+  let mkdir_ok = Result.is_ok(IO.fs.create_dir(child))
+  let copy_ok = Result.is_ok(IO.fs.copy_file(source, copied))
+  let move_ok = Result.is_ok(IO.fs.move_path(copied, moved))
+  let replace_ok = Result.is_ok(IO.fs.atomic_replace(replacement, moved))
+  let metadata_ok = Result.is_ok(IO.fs.metadata(moved))
+  let read_dir_ok = Result.is_ok(IO.fs.read_dir(root))
+  let remove_ok = Result.is_ok(IO.fs.remove(source))
+
+  if mkdir_ok && copy_ok && move_ok && replace_ok && metadata_ok && read_dir_ok && remove_ok then 0 else 1
+}

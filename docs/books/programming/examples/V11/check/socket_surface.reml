@@ -1,0 +1,11 @@
+module Book.V11.SocketSurface
+
+use std.net.socket.tcp as Tcp
+use std.net.socket.udp as Udp
+
+fn main() -> int {
+  let _: Url -> Result<TcpStream, NetError> = Tcp.connect
+  let _: Url -> Result<TcpListener, NetError> = Tcp.listen
+  let _: Url -> Result<UdpSocket, NetError> = Udp.bind
+  0
+}

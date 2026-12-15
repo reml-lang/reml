@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "reml.stdlib-p20a-name-slices/1",
+  "workPackageId": "P20a-callable-constant-names",
+  "migrationCount": 23,
+  "slices": [
+    {"sliceId": "P20a-01", "family": "concurrency", "state": "complete", "apiIds": ["IAPI-D0DE254550D1", "IAPI-6433426C0238", "IAPI-FD405336768C", "IAPI-17641DB7E908", "IAPI-785C649215F1"], "summary": "StreamBatch 5 callable paths"},
+    {"sliceId": "P20a-02", "family": "concurrency", "state": "complete", "apiIds": ["IAPI-FD4A86C85C89", "IAPI-E367B6E9E3BB", "IAPI-056934529B26", "IAPI-2DA0EC5710A2", "IAPI-2F23463C72B1"], "summary": "Future / RestartStrategy / TaskScope 5 callable paths"},
+    {"sliceId": "P20a-03", "family": "interop", "state": "complete", "apiIds": ["IAPI-15FB46056674"], "summary": "FfiLibrary.bind_fn callable path"},
+    {"sliceId": "P20a-04", "family": "parse", "state": "complete", "apiIds": ["IAPI-88EA3FA7DFC0"], "summary": "OpBuilder.new callable path"},
+    {"sliceId": "P20a-05", "family": "system", "state": "complete", "apiIds": ["IAPI-49E568BB43D9", "IAPI-BDB8A8AC8FF5", "IAPI-C2EBBABC9175", "IAPI-888E781D46DD", "IAPI-F783ECA88079", "IAPI-9A858AD84CEF"], "summary": "ConfigCompatibility / ExecutionMetricsScope / Plugin 6 callable paths"},
+    {"sliceId": "P20a-06", "family": "text", "state": "complete", "apiIds": ["IAPI-EE78BAE8A283", "IAPI-9659247FF551"], "summary": "Grapheme 2 callable paths"},
+    {"sliceId": "P20a-07", "family": "path", "state": "complete", "apiIds": ["IAPI-1EEA2882F821", "IAPI-CF979C68E80D", "IAPI-B232B881F8D8"], "summary": "NATIVE / POSIX / WINDOWS constants"}
+  ]
+}

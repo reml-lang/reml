@@ -1,0 +1,57 @@
+module Runtime.Smoke.StdParseErrorPartialS1
+
+use std.parse as Parse
+
+fn overflow_parser() -> Parser<Int> {
+  Parse.fail_error(Parse.numeric_overflow_error(
+    "9223372036854775808",
+    "-9223372036854775808",
+    "9223372036854775807",
+    "i64",
+    10,
+    Parse.span(0, 1, 1, 19, 1, 20)
+  ))
+}
+
+fn invalid_parser() -> Parser<Float> {
+  Parse.fail_error(Parse.numeric_parse_error(
+    "1e9999",
+    "overflow",
+    Parse.span(0, 1, 1, 6, 1, 7)
+  ))
+}
+
+fn plain_parser() -> Parser<Int> {
+  Parse.fail("plain failure")
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let overflow = Parse.run(overflow_parser(), "9223372036854775808", config)
+  let invalid = Parse.run(invalid_parser(), "1e9999", config)
+  let plain = Parse.run(plain_parser(), "unchanged", config)
+  let overflow_ok = match overflow.value with
+    | Option.None -> Parse.diagnostics_first_message(overflow) == "numeric overflow: 9223372036854775808"
+    | _ -> false
+  let invalid_ok = match invalid.value with
+    | Option.None -> Parse.diagnostics_first_message(invalid) == "invalid numeric literal: 1e9999"
+    | _ -> false
+  let plain_ok = match plain.value with
+    | Option.None -> Parse.diagnostics_first_message(plain) == "plain failure"
+    | _ -> false
+  let partial = Parse.run_partial(Parse.string("ab"), "abcd", config)
+  let partial_ok = match partial.result.value with
+    | Some("ab") -> match partial.rest with
+      | Some(_) -> true
+      | Option.None -> false
+    | _ -> false
+  let failed_partial = Parse.run_partial(Parse.string("z"), "abcd", config)
+  let failed_partial_ok = match failed_partial.result.value with
+    | Option.None -> match failed_partial.rest with
+      | Option.None -> true
+      | Some(_) -> false
+    | _ -> false
+  if overflow_ok && invalid_ok && plain_ok && partial_ok && failed_partial_ok
+  then { println("std.parse error partial=ok"); 0 }
+  else { println("std.parse error partial=ng"); 1 }
+}

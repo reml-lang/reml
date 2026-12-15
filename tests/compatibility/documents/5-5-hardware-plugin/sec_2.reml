@@ -1,0 +1,27 @@
+pub type CpuId = {
+  vendor: Str,
+  model: Str,
+  family: UInt32,
+  stepping: UInt32,
+}
+
+pub type CpuFeatures = {
+  sse: Bool,
+  sse2: Bool,
+  sse3: Bool,
+  sse4_1: Bool,
+  sse4_2: Bool,
+  avx: Bool,
+  avx2: Bool,
+  avx512: Bool,
+  aes: Bool,
+  sha: Bool,
+  neon: Bool,
+  custom: Set<Str>,
+}
+
+pub type NumaNode = {
+  id: UInt32,
+  cpus: Set<UInt32>,
+  memory_bytes: Int,
+}

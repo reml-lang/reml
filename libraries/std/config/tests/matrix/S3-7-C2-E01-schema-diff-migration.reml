@@ -1,0 +1,21 @@
+module Spec.Matrix.S3_7.C2.SchemaDiffMigration
+
+use std.db.migration as Migration
+use std.encode.schema as Schema
+
+fn diff_json(old: Schema<Json>, next_schema: Schema<Json>) -> SchemaDiff<Json> =
+  Schema.diff(old, next_schema)
+
+fn apply_patch_json(schema: Schema<Json>, patch: Patch<Json>) -> Schema<Json> =
+  Schema.apply_patch(schema, patch)
+
+fn plan_json(old: Schema<Json>, next_schema: Schema<Json>) -> ChangeSet =
+  Schema.plan(old, next_schema)
+
+fn validate_migration_json(old: Schema<Json>, next_schema: Schema<Json>) -> Result<MigrationPlan<Json>, MigrationError> =
+  Migration.validate_migration(old, next_schema)
+
+fn estimate_migration_cost_json(plan: MigrationPlan<Json>) -> Result<MigrationCost, MigrationError> =
+  Migration.estimate_migration_cost(plan)
+
+fn main() -> Int = 0

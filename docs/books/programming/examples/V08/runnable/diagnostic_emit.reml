@@ -1,0 +1,13 @@
+module Book.V08.DiagnosticEmit
+
+use std.errors.diagnostic as Diag
+use std.system.diagnostics as Diagnostics
+
+fn main() -> int {
+  let diagnostic = Diag.builder("minutes must be positive")
+    .with_code("minutes.non_positive")
+    .add_hint(Diag.hint_text("pass a value greater than zero"))
+    .finish()
+  let _ = Diagnostics.emit(diagnostic)
+  0
+}

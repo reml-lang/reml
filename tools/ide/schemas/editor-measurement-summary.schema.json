@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/editor-measurement-summary.schema.json",
+  "title": "Reml editor software measurement summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "prototype", "workload", "build_profile", "environment", "total_events", "successful_events", "failed_events", "incomplete_events", "warmup_excluded", "metrics_ns"],
+  "properties": {
+    "schema": { "const": "reml.editor-measurement-summary/2" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "prototype": { "type": "string", "minLength": 1 },
+    "workload": { "type": "string", "minLength": 1 },
+    "build_profile": { "enum": ["release", "debug"] },
+    "environment": { "$ref": "editor-measurement.schema.json#/definitions/environment" },
+    "total_events": { "type": "integer", "minimum": 1 },
+    "successful_events": { "type": "integer", "minimum": 0 },
+    "failed_events": { "type": "integer", "minimum": 0 },
+    "incomplete_events": { "type": "integer", "minimum": 0 },
+    "warmup_excluded": { "type": "integer", "minimum": 0 },
+    "metrics_ns": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/metric" }
+    }
+  },
+  "definitions": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["samples", "min", "p50", "p95", "p99", "max", "median_absolute_deviation", "over_8_33_ms", "over_16_67_ms", "over_8_33_ms_ratio", "over_16_67_ms_ratio"],
+      "properties": {
+        "samples": { "type": "integer", "minimum": 1 },
+        "min": { "type": "integer", "minimum": 0 },
+        "p50": { "type": "integer", "minimum": 0 },
+        "p95": { "type": "integer", "minimum": 0 },
+        "p99": { "type": "integer", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 0 },
+        "median_absolute_deviation": { "type": "integer", "minimum": 0 },
+        "over_8_33_ms": { "type": "integer", "minimum": 0 },
+        "over_16_67_ms": { "type": "integer", "minimum": 0 },
+        "over_8_33_ms_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "over_16_67_ms_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

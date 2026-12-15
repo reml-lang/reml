@@ -1,0 +1,53 @@
+module Examples.Sunset
+use package(Game).game as Game
+use package(Game).game.{Binding, Display, bind}
+use package(Draw).draw as Draw
+use package(Draw).draw.{Rect, Color}
+
+type Action = | Shutter
+type Model = { x: int, shots: int, score: int }
+
+fn initial() -> Model = { x: 0, shots: 0, score: 0 }
+fn sun(x: int) -> Rect = Draw.rect(x, 82, 32, 32)
+fn frame() -> Rect = Draw.rect(160, 58, 80, 80)
+
+fn points(x: int) -> int =
+  if 180 <= x && x <= 188 then 2
+  else if Draw.encloses(frame(), sun(x)) then 1
+  else 0
+
+fn update(m: Model, input: Game.Input<Action>, display: Display<Model>) -> Model {
+  if let Some(seen) = Game.at_press(input, Action.Shutter, display) {
+    // 同じ一枚の表示からは二度撮らない。
+    if seen.shots == m.shots {
+      if m.shots == 5 then return initial()
+      let next = if m.shots == 4 then seen.x else 0
+      return { x: next, shots: m.shots + 1, score: m.score + points(seen.x) }
+    }
+  }
+  if m.shots == 5 then return m
+  m with { x: (m.x + 2 + m.shots) % 369 }
+}
+
+fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {
+  let hint = if m.shots == 5 then "撮影終了！　空白キーで再挑戦" else "枠の中央で空白キーを押そう"
+  Draw.draw(canvas, [
+    .Fill(Draw.rect(0, 0, 400, 232), Draw.hex(0x713D70)),
+    .Fill(Draw.rect(0, 48, 400, 100), Draw.hex(0xF28569)),
+    .Fill(Draw.rect(157, 55, 86, 86), Color.White),
+    .Fill(frame(), Draw.hex(0xF28569)),
+    .Fill(Draw.rect(198, 58, 4, 12), Color.White),
+    .Fill(sun(m.x), Draw.hex(0xFFF3AA)),
+    .Fill(Draw.rect(0, 148, 400, 84), Draw.hex(0x363864)),
+    .Fill(Draw.rect(m.x, 156, 32, 4), Draw.hex(0xFFB375)),
+    .Fill(Draw.rect(m.x + 6, 166, 20, 3), Draw.hex(0xFFB375)),
+    .Text(Draw.point(18, 30), "撮影 {m.shots} / 5　得点 {m.score}", 18, Color.White),
+    .Text(Draw.point(18, 211), hint, 16, Color.White),
+  ])
+}
+
+fn bindings() -> List<Binding<Action>> = [bind(.Shutter, [.Space, .PadA])]
+
+fn main() -> int =
+  Game.run(title: "夕日を撮ろう", size: (400, 232), initial: initial(),
+    bindings: bindings(), update: update, draw: draw)

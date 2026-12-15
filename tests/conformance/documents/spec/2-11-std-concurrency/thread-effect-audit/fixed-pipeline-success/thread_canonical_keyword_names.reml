@@ -1,0 +1,15 @@
+module Spec.StdConcurrency.ThreadEffectAudit.CanonicalKeywordNames
+
+use builtin.std.errors
+
+type Fiber = Int
+
+effect Thread : fiber {
+  operation spawn : Unit -> Fiber
+  operation yield : Unit -> Unit
+  operation join : Fiber -> Int
+}
+
+fn main() -> Int {
+  0
+}

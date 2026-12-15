@@ -1,0 +1,13 @@
+fn main() -> i64 {
+  let contents: List<i64> = [20, 22]
+  let values = Buffer(contents)
+  defer {
+    values[0] = 42
+    let _ = std.io.println("借用を解放してから外側で更新")
+  }
+  for value in values {
+    defer { let _ = std.io.println("反復内の後始末") }
+    if value == 22 then { panic("走査中の失敗") }
+  }
+  42
+}

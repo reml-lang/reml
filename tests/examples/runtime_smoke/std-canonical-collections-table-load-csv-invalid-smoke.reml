@@ -1,0 +1,19 @@
+module Runtime.Smoke.StdCanonicalCollectionsTableLoadCsvInvalid
+
+use std.collections.table as Table
+use std.path as Path
+
+fn missing_fixture() -> Path =
+  Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-invalid-smoke/runtime-fixture/missing.csv")
+
+fn main() -> Int !{io} {
+  let _ = println("[std-canonical-collections-table-load-csv-invalid] start")
+  let result = Table.load_csv(missing_fixture())
+  if Result.is_err(result) then {
+    let _ = println("[std-canonical-collections-table-load-csv-invalid] checkpoint: invalid")
+    let _ = println("[std-canonical-collections-table-load-csv-invalid] end")
+    0
+  } else {
+    1
+  }
+}

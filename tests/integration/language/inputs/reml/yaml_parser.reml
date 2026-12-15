@@ -1,0 +1,61 @@
+module samples.language_impl_samples.yaml_parser
+
+use builtin.std.text as Text
+use builtin.std.tools.test as Test
+
+/// indentation-sensitiveなmap/list YAML subset parser。
+type YamlOutcome = | Parsed(Int) | InvalidIndent | MissingColon | DepthLimit
+
+fn read_line(source: Str, index: Int, acc: Str) -> (Str, Int) {
+  if index >= Text.len(source) then (acc, index) else {
+    let ch = Text.char_at(source, index)
+    if ch == '\n' then (acc, increment(index)) else read_line(source, index + 1, Text.append(acc, Text.from_char(ch)))
+  }
+}
+fn increment(value: Int) -> Int = value + 1
+fn count_spaces(text: Str, index: Int) -> Int {
+  if index < Text.len(text) && Text.char_at(text, index) == ' ' then count_spaces(text, index + 1) else index
+}
+fn find_char(text: Str, target: Char, index: Int) -> Int {
+  if index >= Text.len(text) then -1
+  else if Text.char_at(text, index) == target then index
+  else find_char(text, target, index + 1)
+}
+fn slice_from(text: Str, start: Int) -> Str = slice_at(text, start, Text.empty())
+fn slice_at(text: Str, index: Int, acc: Str) -> Str {
+  if index >= Text.len(text) then acc
+  else slice_at(text, index + 1, Text.append(acc, Text.from_char(Text.char_at(text, index))))
+}
+
+fn parse_yaml(source: Str) -> YamlOutcome = parse_lines(source, 0, 0, 0)
+fn parse_lines(source: Str, index: Int, previous_level: Int, score: Int) -> YamlOutcome {
+  if index >= Text.len(source) then Parsed(score) else {
+    let (line, next_index) = read_line(source, index, Text.empty())
+    let spaces = count_spaces(line, 0)
+    let content = slice_from(line, spaces)
+    if Text.len(content) == 0 || Text.starts_with(content, "#") then parse_lines(source, next_index, previous_level, score)
+    else if spaces % 2 != 0 then InvalidIndent
+    else {
+      let level = spaces / 2
+      if level > 8 then DepthLimit
+      else if level > previous_level + 1 then InvalidIndent
+      else if Text.starts_with(content, "- ") then parse_lines(source, next_index, level, score + 2)
+      else if find_char(content, ':', 0) <= 0 then MissingColon
+      else parse_lines(source, next_index, level, score + 1)
+    }
+  }
+}
+
+fn expect_score(source: Str, score: Int) -> Bool = match parse_yaml(source) with | Parsed(value) -> value == score | _ -> false
+fn is_invalid_indent(source: Str) -> Bool = match parse_yaml(source) with | YamlOutcome.InvalidIndent -> true | _ -> false
+fn is_missing_colon(source: Str) -> Bool = match parse_yaml(source) with | YamlOutcome.MissingColon -> true | _ -> false
+fn is_depth_limit(source: Str) -> Bool = match parse_yaml(source) with | YamlOutcome.DepthLimit -> true | _ -> false
+
+fn main() -> Int {
+  if !expect_score("name: Reml\nitems:\n  - parser\n  - runtime\n", 6) then Test.fail("yaml normal map/list failed")
+  else if !expect_score("日本:\n  名前: Reml\n", 2) then Test.fail("yaml normal unicode failed")
+  else if !is_invalid_indent("root:\n child: bad\n") then Test.fail("yaml invalid indent failed")
+  else if !is_missing_colon("broken line\n") then Test.fail("yaml missing colon failed")
+  else if !is_depth_limit("root:\n                  value: deep\n") then Test.fail("yaml depth limit failed")
+  else { let _ = println("yaml_parser result=ok"); 0 }
+}

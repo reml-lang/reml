@@ -1,0 +1,2433 @@
+{
+  "schemaVersion": "reml.stdlib-release-surface-baseline/1",
+  "status": "frozen-p06-amended-p10b-p12a-p12b-p12c-p13-errors-p13-collections-p13-text-followup-p13-time-p13-io-p13-path-p13-net-p13-concurrency-p13-plan-resource-p13-task-scope-p13-parse-first-p13-parse-second-p13-parse-third-p13-parse-fourth-p13-encode-first-p13-encode-second-p13-encode-third-p13-interop-first-p13-interop-second-p13-platform-signal-p13-system-first-p13-system-second-p13-system-third-p13-system-fourth-p13-system-fifth-p13-system-sixth-p13-db-p13-tools-p30-system-cli-types-p50-collections-first-p50-collections-second-p50-collections-third-p50-concurrency-first-p50-concurrency-second-p50-concurrency-third-p50-concurrency-fourth-p50-concurrency-fifth-p50-official-db-first-p50-official-db-second-p50-official-db-third-p50-profile-host-first-p50-encode-second-p50-encode-third-p50-encode-fourth-p50-encode-fifth-p50-official-encoding-first-p50-official-encoding-second-p50-portable-encoding-first-p50-portable-encoding-second-p50-official-encoding-third-p50-portable-encoding-third-p50-errors-first-p50-errors-second-p50-errors-third-p50-interop-platform-first-p50-interop-platform-second-p50-io-filesystem-first-p50-io-filesystem-second-p50-io-filesystem-third-p50-io-filesystem-fourth-p50-io-filesystem-fifth-p50-official-locale-first-p50-profile-gpu-gui-first-p50-profile-gui-media-second-p50-profile-media-finish-p50-official-math-first-p50-portable-math-first-p50-portable-math-second-p50-portable-math-third-p50-portable-math-test-first-p50-portable-math-test-second-p50-portable-net-test-first-p50-portable-net-first-p50-official-net-first-p50-official-net-second-p50-official-net-third-p50-portable-observe-first-p50-parse-portable-first-p50-random-crypto-identity-first-p50-random-crypto-identity-second-p50-random-crypto-identity-third-p50-profile-service-first-p50-profile-service-second-p50-system-cli-first-p50-system-process-third-p50-system-process-fourth-p50-official-time-first-p50-time-portable-first-p50-time-portable-second-p50-time-portable-test-third-p50-time-portable-test-first-p50-tools-portable-test-first-p50-tools-portable-test-second-p50-tools-portable-test-third-p50-tools-portable-test-sixth-p50-tools-portable-test-fourth",
+  "frozenByWorkPackage": "P06-signature-type-closure",
+  "amendedByWorkPackage": "P50-function-drift",
+  "refreezeRequiredAfter": null,
+  "counts": {
+    "candidateDecisionCount": 2419,
+    "resolvedCanonicalLogicalCount": 2356,
+    "resolvedFunctionCount": 1114,
+    "resolvedTypeCount": 645,
+    "resolvedConstructorCount": 597,
+    "publicCanonicalLogicalCount": 2347,
+    "internalLogicalCount": 9,
+    "runtimeProfileLogicalCount": 293,
+    "officialPackageLogicalCount": 320,
+    "physicalSurfaceCount": 1945,
+    "physicalConstructorSurfaceCount": 538,
+    "compatibilityForwarderCandidates": 61,
+    "resolvedFunctionSliceCount": 156,
+    "candidateFunctionCount": 1170,
+    "candidateTypeCount": 645,
+    "candidateConstructorCount": 604,
+    "candidateFunctionSliceCount": 173,
+    "packageRelocations": 11,
+    "spellingMigrations": 187
+  },
+  "sources": [
+    "compiler/contracts/data/stdlib/logical/canonical-logical-index.json",
+    "compiler/contracts/data/stdlib/logical/projection-summary.json",
+    "compiler/contracts/data/stdlib/logical/resolved-function-slices.json",
+    "docs/plans/reml-stdlib-api-implementation-master-20260903/data/implementation-ledger.json",
+    "docs/plans/reml-stdlib-api-implementation-master-20260903/data/logical-physical-edges.json"
+  ],
+  "postFreezeCorrections": [
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.parse 2 runnerを既存ParseResult carrierへ接続し、6 parser namespace綴りを既存canonical ownerへ収束した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-parse-portable-std-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-EBCFF7A72B9C",
+        "IAPI-53EAEB5BA375",
+        "IAPI-8F19A0A3D474",
+        "IAPI-A9FD38799540",
+        "IAPI-7F5B3ADE9016",
+        "IAPI-00AA00BDB9D1",
+        "IAPI-E8E7D6271FBC",
+        "IAPI-3E094D008173"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 2
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.observability.log 8関数をpersistent builder、bounded FIFO、pre-retention redaction、finite flushへ収束し、4型・12 constructor closureを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-observability-portable-std-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-portable-observe-type:LogLevel",
+        "P50-portable-observe-type:LogEvent",
+        "P50-portable-observe-type:LogError",
+        "P50-portable-observe-type:LogValue",
+        "P50-portable-observe-ctor:LogLevel:Debug",
+        "P50-portable-observe-ctor:LogLevel:Info",
+        "P50-portable-observe-ctor:LogLevel:Warn",
+        "P50-portable-observe-ctor:LogLevel:Error",
+        "P50-portable-observe-ctor:LogError:InvalidEvent",
+        "P50-portable-observe-ctor:LogError:InvalidField",
+        "P50-portable-observe-ctor:LogError:LimitExceeded",
+        "P50-portable-observe-ctor:LogError:SerializationFailed",
+        "P50-portable-observe-ctor:LogError:Backpressure",
+        "P50-portable-observe-ctor:LogError:SinkFailed",
+        "P50-portable-observe-ctor:LogError:DeadlineExpired",
+        "P50-portable-observe-ctor:LogError:Internal"
+      ],
+      "amendedApiIds": [
+        "IAPI-E9E84E8BCA48",
+        "IAPI-88207DC19641",
+        "IAPI-E5E91BD81E3B",
+        "IAPI-5634F7999956",
+        "IAPI-ECF9B42DB193",
+        "IAPI-FBFBD26961EA",
+        "IAPI-5C20C898811E",
+        "IAPI-34AC782721F1"
+      ],
+      "countDelta": {
+        "candidate": 16,
+        "logical": 16,
+        "functions": 0,
+        "types": 4,
+        "constructors": 12,
+        "physical": 24
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.net address・naming・URL resolve 6関数の完全署名と5型closure、bounded resolver、target境界を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-network-portable-std-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-portable-net-type:IpAddress",
+        "P50-portable-net-type:SocketAddress",
+        "P50-portable-net-type:AddressError",
+        "P50-portable-net-type:ResolveOptions",
+        "P50-portable-net-type:ResolveError"
+      ],
+      "amendedApiIds": [
+        "IAPI-9A563B312E02",
+        "IAPI-E76B7D78A8F7",
+        "IAPI-FFAF3E5164B9",
+        "IAPI-FA04437B2C4E",
+        "IAPI-997C6CCB3291",
+        "IAPI-9A2E0F77AC01"
+      ],
+      "countDelta": {
+        "candidate": 5,
+        "logical": 5,
+        "functions": 0,
+        "types": 5,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official.net WebSocket 6関数を既存package artifactへ追加し、5型・2constructor closureとstate/limit/target境界を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-network-official-package-multi-layer-gap-003-architecture-decision.md",
+      "addedApiIds": [
+        "P50-official-net-type:official.net.websocket:WebSocketOptions",
+        "P50-official-net-type:official.net.websocket:WebSocket",
+        "P50-official-net-type:official.net.websocket:WebSocketError",
+        "P50-official-net-type:official.net.websocket:Message",
+        "P50-official-net-type:official.net.websocket:CloseCode",
+        "P50-official-net-ctor:Message:Text",
+        "P50-official-net-ctor:Message:Binary"
+      ],
+      "amendedApiIds": [
+        "IAPI-79504925C169",
+        "IAPI-03E59E734ADB",
+        "IAPI-EAC7829135A2",
+        "IAPI-924D6A4DF383",
+        "IAPI-F486225663E2",
+        "IAPI-C9ABFC7CE34F"
+      ],
+      "countDelta": {
+        "candidate": 7,
+        "logical": 7,
+        "functions": 0,
+        "types": 5,
+        "constructors": 2,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official.net HTTP後半・TLS前半8関数を既存package artifactへ追加し、5型closureとresource/limit/target境界を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-network-official-package-multi-layer-gap-002-architecture-decision.md",
+      "addedApiIds": [
+        "P50-official-net-type:official.net.tls:TlsClientOptions",
+        "P50-official-net-type:official.net.tls:TlsClient",
+        "P50-official-net-type:official.net.tls:TlsStream",
+        "P50-official-net-type:official.net.tls:TlsError",
+        "P50-official-net-type:official.net.tls:CertificateInfo"
+      ],
+      "amendedApiIds": [
+        "IAPI-0C36354B909D",
+        "IAPI-DD9A7152F5E8",
+        "IAPI-FE64B34347A7",
+        "IAPI-FD6AD642A6EE",
+        "IAPI-07B924F068F3",
+        "IAPI-2D54083A16D0",
+        "IAPI-B4B6E5801837",
+        "IAPI-1C6F7D14BE4C"
+      ],
+      "countDelta": {
+        "candidate": 5,
+        "logical": 5,
+        "functions": 0,
+        "types": 5,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official.net HTTP第1波8関数を独立package artifactへ収束し、既存std.net ABI再利用と5型閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-network-official-package-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-official-net-type:official.net.http:Body",
+        "P50-official-net-type:official.net.http:BodyReader",
+        "P50-official-net-type:official.net.http:ClientOptions",
+        "P50-official-net-type:official.net.http:HeaderName",
+        "P50-official-net-type:official.net.http:RequestOptions"
+      ],
+      "amendedApiIds": [
+        "IAPI-5C9499B70397",
+        "IAPI-C9382D6CF202",
+        "IAPI-432CF067EF32",
+        "IAPI-C4E62B4F3243",
+        "IAPI-2536811285E5",
+        "IAPI-AF94F8F05859",
+        "IAPI-CEBB8D85FFED",
+        "IAPI-BEC23CB082E0"
+      ],
+      "countDelta": {
+        "candidate": 5,
+        "logical": 5,
+        "functions": 0,
+        "types": 5,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.net test-first 2関数の既存実行ABI、effect、borrow/owned lifecycle、target境界を正準化した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-net-portable-std-test-only-001-architecture-decision.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-3B1BA073B320",
+        "IAPI-27D59C8A54D0"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.math test-second 2関数の既存実行ABI、数値境界、target境界を正準化した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-portable-std-test-only-002-architecture-decision.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-5569302A7370",
+        "IAPI-AF9DBC56B76A"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.math test-first 8関数の既存実行ABI、aggregate ownership、target境界を正準化した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-portable-std-test-only-001-architecture-decision.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-5782E94B07BE",
+        "IAPI-265C95DF51EC",
+        "IAPI-EB465FF592C3",
+        "IAPI-82E842B9AB34",
+        "IAPI-6A11B4481A5D",
+        "IAPI-C2202CD10B8A",
+        "IAPI-9AF57BF2DA24",
+        "IAPI-B5B4E4DA4784"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.math第3波4関数のgeneric契約と5 concrete ABIを実装した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-portable-std-multi-layer-gap-003-architecture-decision.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-32A9A5C2BFD9",
+        "IAPI-5DB62FFABF78",
+        "IAPI-F8DD37AF498F",
+        "IAPI-C93B9540E72F"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 4
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.math第2波8関数のgeneric契約を実装し、DomainErrorと3 constructorを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-portable-std-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-portable-math-type:DomainError",
+        "P50-portable-math-ctor:DomainError:NonPositiveValue",
+        "P50-portable-math-ctor:DomainError:InvalidBase",
+        "P50-portable-math-ctor:DomainError:NonFinite"
+      ],
+      "amendedApiIds": [
+        "IAPI-E72DA8F17477",
+        "IAPI-41024BCB84EA",
+        "IAPI-13866BBD0677",
+        "IAPI-25ED4BF893A3",
+        "IAPI-77038DEC4E3D",
+        "IAPI-0DA54E429815",
+        "IAPI-6461F0A52AFD",
+        "IAPI-DAF5BB537919"
+      ],
+      "countDelta": {
+        "candidate": 4,
+        "logical": 4,
+        "functions": 0,
+        "types": 1,
+        "constructors": 3,
+        "physical": 12
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std.math 8関数のgeneric数値契約を維持し、3 closed sum型・10 constructorの公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-portable-std-multi-layer-gap-004-architecture-decision.md",
+      "addedApiIds": [
+        "P50-portable-math-type:ArithmeticError",
+        "P50-portable-math-type:NumericConversionError",
+        "P50-portable-math-type:RoundingMode",
+        "P50-portable-math-ctor:ArithmeticError:DivisionByZero",
+        "P50-portable-math-ctor:ArithmeticError:Overflow",
+        "P50-portable-math-ctor:NumericConversionError:NonFinite",
+        "P50-portable-math-ctor:NumericConversionError:OutOfRange",
+        "P50-portable-math-ctor:NumericConversionError:Inexact",
+        "P50-portable-math-ctor:RoundingMode:NearestEven",
+        "P50-portable-math-ctor:RoundingMode:HalfAwayFromZero",
+        "P50-portable-math-ctor:RoundingMode:TowardZero",
+        "P50-portable-math-ctor:RoundingMode:Floor",
+        "P50-portable-math-ctor:RoundingMode:Ceiling"
+      ],
+      "amendedApiIds": [
+        "IAPI-0491FFD34A95",
+        "IAPI-A34962EECBFA",
+        "IAPI-E91C517D97C3",
+        "IAPI-98CBB146E206",
+        "IAPI-2CB53B5DD444",
+        "IAPI-A9ECCB172D09",
+        "IAPI-BAFE3AD732D3",
+        "IAPI-ABAB49BEAC71"
+      ],
+      "countDelta": {
+        "candidate": 13,
+        "logical": 13,
+        "functions": 0,
+        "types": 3,
+        "constructors": 10,
+        "physical": 13
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official.math 7関数を独立package artifactへ収束し、8型・17 constructorの公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-official-package-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-official-math-type:Array",
+        "P50-official-math-type:ArrayView",
+        "P50-official-math-type:ShapeError",
+        "P50-official-math-type:StatsOptions",
+        "P50-official-math-type:StatsError",
+        "P50-official-math-type:QuantileMethod",
+        "P50-official-math-type:Reducer",
+        "P50-official-math-type:VarianceOptions",
+        "P50-official-math-ctor:ShapeError:RankMismatch",
+        "P50-official-math-ctor:ShapeError:DimensionMismatch",
+        "P50-official-math-ctor:ShapeError:ElementCountMismatch",
+        "P50-official-math-ctor:ShapeError:LimitExceeded",
+        "P50-official-math-ctor:StatsError:EmptyInput",
+        "P50-official-math-ctor:StatsError:InvalidProbability",
+        "P50-official-math-ctor:StatsError:NonFiniteInput",
+        "P50-official-math-ctor:StatsError:ZeroVariance",
+        "P50-official-math-ctor:StatsError:InsufficientData",
+        "P50-official-math-ctor:StatsError:CallbackFailure",
+        "P50-official-math-ctor:StatsError:LimitExceeded",
+        "P50-official-math-ctor:StatsError:InvalidShape",
+        "P50-official-math-ctor:QuantileMethod:Lower",
+        "P50-official-math-ctor:QuantileMethod:Higher",
+        "P50-official-math-ctor:QuantileMethod:Nearest",
+        "P50-official-math-ctor:QuantileMethod:Midpoint",
+        "P50-official-math-ctor:QuantileMethod:Linear"
+      ],
+      "amendedApiIds": [
+        "IAPI-D1AE1C0D0B45",
+        "IAPI-A8037E401B62",
+        "IAPI-6892F9179F5D",
+        "IAPI-24DE2F811A7D",
+        "IAPI-3598DEE20115",
+        "IAPI-D8132295C82D",
+        "IAPI-7A462A5661A2"
+      ],
+      "countDelta": {
+        "candidate": 25,
+        "logical": 25,
+        "functions": 0,
+        "types": 8,
+        "constructors": 17,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "profile.media.finishのconsuming最終drainとterminal cleanupを既存media artifactへ加算した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-003-architecture-decision.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-F068B87DCBC7"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "profile.gui後半とprofile.media前半8関数をartifact境界へ収束し、11型・13 constructorの公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-002-architecture-decision.md",
+      "addedApiIds": [
+        "P50-profile-gui-type:WindowOptions",
+        "P50-profile-gui-type:EventStream",
+        "P50-profile-gui-type:GuiEvent",
+        "P50-profile-gui-type:Notification",
+        "P50-profile-media-type:MediaFormat",
+        "P50-profile-media-type:MediaDecoderInfo",
+        "P50-profile-media-type:DecoderOptions",
+        "P50-profile-media-type:MediaDecoder",
+        "P50-profile-media-type:MediaError",
+        "P50-profile-media-type:MediaErrorKind",
+        "P50-profile-media-type:MediaFrame",
+        "P50-profile-gui-ctor:GuiEvent:Wake",
+        "P50-profile-gui-ctor:GuiEvent:CloseRequested",
+        "P50-profile-gui-ctor:GuiEvent:RedrawRequested",
+        "P50-profile-media-ctor:MediaErrorKind:ProviderMissing",
+        "P50-profile-media-ctor:MediaErrorKind:Unsupported",
+        "P50-profile-media-ctor:MediaErrorKind:Unavailable",
+        "P50-profile-media-ctor:MediaErrorKind:Denied",
+        "P50-profile-media-ctor:MediaErrorKind:InvalidFormat",
+        "P50-profile-media-ctor:MediaErrorKind:InvalidOptions",
+        "P50-profile-media-ctor:MediaErrorKind:InvalidInput",
+        "P50-profile-media-ctor:MediaErrorKind:LimitExceeded",
+        "P50-profile-media-ctor:MediaErrorKind:Closed",
+        "P50-profile-media-ctor:MediaErrorKind:ProviderFailure"
+      ],
+      "amendedApiIds": [
+        "IAPI-2936391AB095",
+        "IAPI-5093D8660521",
+        "IAPI-3AC77625FF6A",
+        "IAPI-8B758C8955F2",
+        "IAPI-225E75DB4F50",
+        "IAPI-0602414B6816",
+        "IAPI-5CDC1969D970",
+        "IAPI-C0971218432F"
+      ],
+      "countDelta": {
+        "candidate": 24,
+        "logical": 24,
+        "functions": 0,
+        "types": 11,
+        "constructors": 13,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "profile.gpu/profile.gui 8関数を独立runtime-profile artifactへ実装し、14型・20 constructorの公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-profile-gpu-type:GpuDeviceInfo",
+        "P50-profile-gpu-type:DeviceLimits",
+        "P50-profile-gpu-type:CommandBuffer",
+        "P50-profile-gpu-type:GpuDevice",
+        "P50-profile-gpu-type:Submission",
+        "P50-profile-gpu-type:GpuError",
+        "P50-profile-gpu-type:GpuErrorKind",
+        "P50-profile-gui-type:ApplicationOptions",
+        "P50-profile-gui-type:Application",
+        "P50-profile-gui-type:Window",
+        "P50-profile-gui-type:Clipboard",
+        "P50-profile-gui-type:AccessibilityTree",
+        "P50-profile-gui-type:GuiError",
+        "P50-profile-gui-type:GuiErrorKind",
+        "P50-profile-gpu-ctor:GpuErrorKind:ProviderMissing",
+        "P50-profile-gpu-ctor:GpuErrorKind:Unsupported",
+        "P50-profile-gpu-ctor:GpuErrorKind:Unavailable",
+        "P50-profile-gpu-ctor:GpuErrorKind:Denied",
+        "P50-profile-gpu-ctor:GpuErrorKind:InvalidDescriptor",
+        "P50-profile-gpu-ctor:GpuErrorKind:InvalidLimits",
+        "P50-profile-gpu-ctor:GpuErrorKind:InvalidCommands",
+        "P50-profile-gpu-ctor:GpuErrorKind:Busy",
+        "P50-profile-gpu-ctor:GpuErrorKind:Timeout",
+        "P50-profile-gpu-ctor:GpuErrorKind:Closed",
+        "P50-profile-gpu-ctor:GpuErrorKind:ProviderFailure",
+        "P50-profile-gui-ctor:GuiErrorKind:ProviderMissing",
+        "P50-profile-gui-ctor:GuiErrorKind:Unsupported",
+        "P50-profile-gui-ctor:GuiErrorKind:Unavailable",
+        "P50-profile-gui-ctor:GuiErrorKind:Denied",
+        "P50-profile-gui-ctor:GuiErrorKind:InvalidOptions",
+        "P50-profile-gui-ctor:GuiErrorKind:WrongThread",
+        "P50-profile-gui-ctor:GuiErrorKind:Closed",
+        "P50-profile-gui-ctor:GuiErrorKind:LimitExceeded",
+        "P50-profile-gui-ctor:GuiErrorKind:ProviderFailure"
+      ],
+      "amendedApiIds": [
+        "IAPI-04F058DF2FD9",
+        "IAPI-0BB35596AAF0",
+        "IAPI-183C084EB305",
+        "IAPI-1AC31CF60048",
+        "IAPI-1ECE4C2945B3",
+        "IAPI-47656D414498",
+        "IAPI-881ADA43EB2C",
+        "IAPI-C8E733584891"
+      ],
+      "countDelta": {
+        "candidate": 34,
+        "logical": 34,
+        "functions": 0,
+        "types": 14,
+        "constructors": 20,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official.locale 7関数を独立package artifactへ実装し、9 package型・23 constructorとcore Ordering 4 surfaceの公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-localization-gui-media-gpu-official-package-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-prelude-type:Ordering",
+        "P50-prelude-ctor:Ordering:Less",
+        "P50-prelude-ctor:Ordering:Equal",
+        "P50-prelude-ctor:Ordering:Greater",
+        "P50-official-locale-type:LocaleError",
+        "P50-official-locale-type:LocaleErrorKind",
+        "P50-official-locale-type:CollationOptions",
+        "P50-official-locale-type:Collator",
+        "P50-official-locale-type:MessageCatalog",
+        "P50-official-locale-type:MessageValue",
+        "P50-official-locale-type:Decimal",
+        "P50-official-locale-type:PluralKind",
+        "P50-official-locale-type:PluralCategory",
+        "P50-official-locale-ctor:LocaleErrorKind:InvalidLocale",
+        "P50-official-locale-ctor:LocaleErrorKind:UnsupportedLocale",
+        "P50-official-locale-ctor:LocaleErrorKind:InvalidOptions",
+        "P50-official-locale-ctor:LocaleErrorKind:MissingMessage",
+        "P50-official-locale-ctor:LocaleErrorKind:MissingArgument",
+        "P50-official-locale-ctor:LocaleErrorKind:InvalidPattern",
+        "P50-official-locale-ctor:LocaleErrorKind:InvalidDecimal",
+        "P50-official-locale-ctor:LocaleErrorKind:LimitExceeded",
+        "P50-official-locale-ctor:LocaleErrorKind:ProviderUnavailable",
+        "P50-official-locale-ctor:LocaleErrorKind:CapabilityDenied",
+        "P50-official-locale-ctor:LocaleErrorKind:SystemLocaleUnavailable",
+        "P50-official-locale-ctor:MessageValue:Text",
+        "P50-official-locale-ctor:MessageValue:Integer",
+        "P50-official-locale-ctor:MessageValue:Decimal",
+        "P50-official-locale-ctor:MessageValue:Boolean",
+        "P50-official-locale-ctor:PluralKind:Cardinal",
+        "P50-official-locale-ctor:PluralKind:Ordinal",
+        "P50-official-locale-ctor:PluralCategory:Zero",
+        "P50-official-locale-ctor:PluralCategory:One",
+        "P50-official-locale-ctor:PluralCategory:Two",
+        "P50-official-locale-ctor:PluralCategory:Few",
+        "P50-official-locale-ctor:PluralCategory:Many",
+        "P50-official-locale-ctor:PluralCategory:Other"
+      ],
+      "amendedApiIds": [
+        "IAPI-754DF0EFF56C",
+        "IAPI-3BC7AAEFC3A1",
+        "IAPI-44C588BCFA18",
+        "IAPI-D79CE0364185",
+        "IAPI-215A7E30902E",
+        "IAPI-483892587006",
+        "IAPI-BE267F73F24A"
+      ],
+      "countDelta": {
+        "candidate": 36,
+        "logical": 36,
+        "functions": 0,
+        "types": 10,
+        "constructors": 26,
+        "physical": 4
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "std.interop.resourceのexclusive lifecycle 5関数、4参照型、1 constructorを物理surfaceへ追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-interop-platform-portable-std-multi-layer-gap-002-architecture-decision.md",
+      "addedApiIds": [
+        "P50-interop-platform-type:std.interop.c.memory:ForeignPtr",
+        "P50-interop-platform-type:std.interop.resource:ResourceLimit",
+        "P50-interop-platform-type:std.interop.resource:OwnershipTarget",
+        "P50-interop-platform-type:std.interop.resource:TransferredHandle",
+        "P50-interop-platform-ctor:OwnershipTarget:NativeHost"
+      ],
+      "amendedApiIds": [
+        "IAPI-996C13C139E1",
+        "IAPI-60539FAFCE87",
+        "IAPI-B52FCBD7787F",
+        "IAPI-FCD2A30EE731",
+        "IAPI-70ED4859FB0E"
+      ],
+      "countDelta": {
+        "candidate": 5,
+        "logical": 5,
+        "functions": 0,
+        "types": 4,
+        "constructors": 1,
+        "physical": 10
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "高水準std.interop.ffi/resource 8関数の署名参照を閉じる8型1 constructorと物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-interop-platform-portable-std-multi-layer-gap-003-architecture-decision.md",
+      "addedApiIds": [
+        "P50-interop-platform-type:std.interop.ffi:DynamicLibrary",
+        "P50-interop-platform-type:std.interop.ffi:ForeignArena",
+        "P50-interop-platform-type:std.interop.ffi:ForeignFunction",
+        "P50-interop-platform-type:std.interop.ffi:ForeignLayout",
+        "P50-interop-platform-type:std.interop.ffi:ForeignValue",
+        "P50-interop-platform-type:std.interop.ffi:LibraryOptions",
+        "P50-interop-platform-type:std.interop.resource:BorrowedHandle",
+        "P50-interop-platform-type:std.interop.resource:OwnedHandle",
+        "P50-interop-platform-ctor:LibraryOptions:Local"
+      ],
+      "amendedApiIds": [
+        "IAPI-5E8466381E9A",
+        "IAPI-5791FD44AA02",
+        "IAPI-9BE7E34E5D3A",
+        "IAPI-6098D5792C3A",
+        "IAPI-4FC84DA8A710",
+        "IAPI-5D54DDB87405",
+        "IAPI-FD0078EEDA1D",
+        "IAPI-41B40FA00BD2"
+      ],
+      "countDelta": {
+        "candidate": 9,
+        "logical": 9,
+        "functions": 0,
+        "types": 8,
+        "constructors": 1,
+        "physical": 17
+      }
+    },
+    {
+      "workPackage": "P10b-tools-types",
+      "reason": "公開syntax関数の署名に現れるnamed type surfaceがP06 baselineから欠落していたため、既存関数を変更せず2型を追補した",
+      "addedApiIds": [
+        "P10B-tools-type:DeriveModel",
+        "P10B-tools-type:LspCapabilities"
+      ],
+      "countDelta": {
+        "candidate": 2,
+        "logical": 2,
+        "types": 2,
+        "physical": 2
+      }
+    },
+    {
+      "workPackage": "P12a-platform-types",
+      "reason": "ProcessErrorの公開recordが参照するProcessErrorKindと5 constructorが仕様・Rust実装に存在する一方でP06 baselineから欠落していたため、既存関数を変更せず追補した",
+      "addedApiIds": [
+        "P12A-platform-type:ProcessErrorKind",
+        "P12A-platform-ctor:ProcessErrorKind:SpawnFailed",
+        "P12A-platform-ctor:ProcessErrorKind:PermissionDenied",
+        "P12A-platform-ctor:ProcessErrorKind:TimedOut",
+        "P12A-platform-ctor:ProcessErrorKind:TerminatedBySignal",
+        "P12A-platform-ctor:ProcessErrorKind:Unsupported"
+      ],
+      "countDelta": {
+        "candidate": 6,
+        "logical": 6,
+        "types": 1,
+        "constructors": 5,
+        "physical": 6
+      }
+    },
+    {
+      "workPackage": "P12a-platform-types",
+      "reason": "DaemonErrorとEnvErrorの公開recordが参照する2 error kindと9 constructorが仕様・Rust実装に存在する一方でP06 baselineから欠落していたため、既存関数を変更せず追補した",
+      "addedApiIds": [
+        "P12A-platform-type:DaemonErrorKind",
+        "P12A-platform-ctor:DaemonErrorKind:Unsupported",
+        "P12A-platform-ctor:DaemonErrorKind:PermissionDenied",
+        "P12A-platform-ctor:DaemonErrorKind:InvalidConfig",
+        "P12A-platform-ctor:DaemonErrorKind:IoFailure",
+        "P12A-platform-type:EnvErrorKind",
+        "P12A-platform-ctor:EnvErrorKind:NotFound",
+        "P12A-platform-ctor:EnvErrorKind:PermissionDenied",
+        "P12A-platform-ctor:EnvErrorKind:InvalidEncoding",
+        "P12A-platform-ctor:EnvErrorKind:UnsupportedPlatform",
+        "P12A-platform-ctor:EnvErrorKind:IoFailure"
+      ],
+      "countDelta": {
+        "candidate": 11,
+        "logical": 11,
+        "types": 2,
+        "constructors": 9,
+        "physical": 11
+      }
+    },
+    {
+      "workPackage": "P12b-io-types",
+      "reason": "FileOptionsとFileMetadataの公開recordが参照するPermissions型が仕様とruntime record graphに存在する一方でP06 baselineから欠落していたため、既存関数を変更せず追補した",
+      "addedApiIds": [
+        "P12B-io-type:Permissions"
+      ],
+      "countDelta": {
+        "candidate": 1,
+        "logical": 1,
+        "types": 1,
+        "physical": 1
+      }
+    },
+    {
+      "workPackage": "P12b-io-types",
+      "reason": "IoErrorが参照するIoErrorKindと13 constructorの公開surfaceがP06 baselineから欠落し、LimitExceededとClosedを含む閉じた分類とruntime実装を同時に固定する必要があったため追補した",
+      "addedApiIds": [
+        "P12B-io-type:IoErrorKind",
+        "P12B-io-ctor:IoErrorKind:NotFound",
+        "P12B-io-ctor:IoErrorKind:PermissionDenied",
+        "P12B-io-ctor:IoErrorKind:ConnectionRefused",
+        "P12B-io-ctor:IoErrorKind:InvalidInput",
+        "P12B-io-ctor:IoErrorKind:TimedOut",
+        "P12B-io-ctor:IoErrorKind:WriteZero",
+        "P12B-io-ctor:IoErrorKind:Interrupted",
+        "P12B-io-ctor:IoErrorKind:UnexpectedEof",
+        "P12B-io-ctor:IoErrorKind:OutOfMemory",
+        "P12B-io-ctor:IoErrorKind:LimitExceeded",
+        "P12B-io-ctor:IoErrorKind:SecurityViolation",
+        "P12B-io-ctor:IoErrorKind:UnsupportedPlatform",
+        "P12B-io-ctor:IoErrorKind:Closed"
+      ],
+      "countDelta": {
+        "candidate": 14,
+        "logical": 14,
+        "types": 1,
+        "constructors": 13,
+        "physical": 14
+      }
+    },
+    {
+      "workPackage": "P12c-path-time-types",
+      "reason": "PathSecurityErrorが参照するPathSecurityErrorKindと5 constructorの公開surfaceがP06 baselineから欠落し、既存runtime分類とclosed sum契約を同時に固定する必要があったため追補した",
+      "addedApiIds": [
+        "P12C-path-type:PathSecurityErrorKind",
+        "P12C-path-ctor:PathSecurityErrorKind:InvalidInput",
+        "P12C-path-ctor:PathSecurityErrorKind:SandboxViolation",
+        "P12C-path-ctor:PathSecurityErrorKind:SymlinkViolation",
+        "P12C-path-ctor:PathSecurityErrorKind:CapabilityDenied",
+        "P12C-path-ctor:PathSecurityErrorKind:Io"
+      ],
+      "countDelta": {
+        "candidate": 6,
+        "logical": 6,
+        "types": 1,
+        "constructors": 5,
+        "physical": 6
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "共有error recordと23 field Diagnosticが参照する14不足型、およびSeverity・DiagnosticDomainを含む41 constructorが既存closeから欠落し、仕様・contract・JSON wire shapeを同時に補正する必要があったため追補した",
+      "addedApiIds": [
+        "P13-errors-type:MemoryErrorKind",
+        "P13-errors-ctor:MemoryErrorKind:PermissionDenied",
+        "P13-errors-ctor:MemoryErrorKind:InvalidArgument",
+        "P13-errors-ctor:MemoryErrorKind:OutOfMemory",
+        "P13-errors-ctor:MemoryErrorKind:AlignmentError",
+        "P13-errors-ctor:MemoryErrorKind:AlreadyExists",
+        "P13-errors-ctor:MemoryErrorKind:NotFound",
+        "P13-errors-ctor:MemoryErrorKind:Unsupported",
+        "P13-errors-ctor:MemoryErrorKind:PolicyViolation",
+        "P13-errors-type:UnsafeErrorKind",
+        "P13-errors-ctor:UnsafeErrorKind:NullPointer",
+        "P13-errors-ctor:UnsafeErrorKind:OutOfBounds",
+        "P13-errors-ctor:UnsafeErrorKind:InvalidAlignment",
+        "P13-errors-ctor:UnsafeErrorKind:UseAfterFree",
+        "P13-errors-ctor:UnsafeErrorKind:DoubleFree",
+        "P13-errors-ctor:UnsafeErrorKind:MemoryLeak",
+        "P13-errors-type:CodeLocation",
+        "P13-errors-type:Uuid",
+        "P13-errors-type:SpanLabel",
+        "P13-errors-type:DiagnosticNote",
+        "P13-errors-type:StructuredHint",
+        "P13-errors-type:Location",
+        "P13-errors-type:TraceFrame",
+        "P13-errors-type:ExpectedToken",
+        "P13-errors-type:ExpectationSummary",
+        "P13-errors-type:SeverityHint",
+        "P13-errors-ctor:SeverityHint:Rollback",
+        "P13-errors-ctor:SeverityHint:Retry",
+        "P13-errors-ctor:SeverityHint:Ignore",
+        "P13-errors-ctor:SeverityHint:Escalate",
+        "P13-errors-type:FixIt",
+        "P13-errors-ctor:FixIt:Insert",
+        "P13-errors-ctor:FixIt:Replace",
+        "P13-errors-ctor:FixIt:Delete",
+        "P13-errors-type:Recoverability",
+        "P13-errors-ctor:Recoverability:Recoverable",
+        "P13-errors-ctor:Recoverability:Fatal",
+        "P13-errors-ctor:Severity:Error",
+        "P13-errors-ctor:Severity:Warning",
+        "P13-errors-ctor:Severity:Info",
+        "P13-errors-ctor:Severity:Hint",
+        "P13-errors-ctor:DiagnosticDomain:Parser",
+        "P13-errors-ctor:DiagnosticDomain:Effect",
+        "P13-errors-ctor:DiagnosticDomain:Runtime",
+        "P13-errors-ctor:DiagnosticDomain:Time",
+        "P13-errors-ctor:DiagnosticDomain:Text",
+        "P13-errors-ctor:DiagnosticDomain:Template",
+        "P13-errors-ctor:DiagnosticDomain:Io",
+        "P13-errors-ctor:DiagnosticDomain:Path",
+        "P13-errors-ctor:DiagnosticDomain:Net",
+        "P13-errors-ctor:DiagnosticDomain:Config",
+        "P13-errors-ctor:DiagnosticDomain:Data",
+        "P13-errors-ctor:DiagnosticDomain:Type",
+        "P13-errors-ctor:DiagnosticDomain:Target",
+        "P13-errors-ctor:DiagnosticDomain:Bridge"
+      ],
+      "countDelta": {
+        "candidate": 55,
+        "logical": 55,
+        "types": 14,
+        "constructors": 41,
+        "physical": 55
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "collection pipelineの公開record・trait・closed sum再整形で、CollectErrorKindとGenerator依存3型、Collector制約が参照するIntoDiagnostic公開trait、およびTryCollectErrorを含む18 constructorが既存closeから欠落していたため追補した",
+      "addedApiIds": [
+        "P13-collections-type:CollectErrorKind",
+        "P13-collections-ctor:CollectErrorKind:OutOfMemory",
+        "P13-collections-ctor:CollectErrorKind:CapacityOverflow",
+        "P13-collections-ctor:CollectErrorKind:DuplicateKey",
+        "P13-collections-ctor:CollectErrorKind:InvalidEncoding",
+        "P13-collections-ctor:CollectErrorKind:IteratorFailure",
+        "P13-collections-ctor:CollectErrorKind:UnstableOrder",
+        "P13-collections-ctor:CollectErrorKind:CapabilityDenied",
+        "P13-collections-ctor:CollectErrorKind:Custom",
+        "P13-collections-type:GeneratorState",
+        "P13-collections-ctor:GeneratorState:Yielded",
+        "P13-collections-ctor:GeneratorState:Complete",
+        "P13-collections-ctor:GeneratorState:Failed",
+        "P13-collections-type:GeneratorError",
+        "P13-collections-type:GeneratorErrorKind",
+        "P13-collections-ctor:GeneratorErrorKind:InvalidResume",
+        "P13-collections-ctor:GeneratorErrorKind:AlreadyCompleted",
+        "P13-collections-ctor:GeneratorErrorKind:RuntimeViolation",
+        "P13-collections-ctor:GeneratorErrorKind:UnsafeGeneratorState",
+        "P13-collections-ctor:TryCollectError:Item",
+        "P13-collections-ctor:TryCollectError:Collector",
+        "P13-collections-ctor:TryCollectError:Iter",
+        "P13-errors-type:IntoDiagnostic"
+      ],
+      "countDelta": {
+        "candidate": 23,
+        "logical": 23,
+        "types": 5,
+        "constructors": 18,
+        "physical": 23
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "Boxの実在しないstd.collections.ref配置とRust layout ownerを、仕様・frontend・native providerに一致するunqualified identityとnative carrier ownerへ補正した",
+      "amendedApiIds": [
+        "CURRENT-collections-type:Box"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "NormalizationFormの大文字・bare・dot区切り互換綴り20面が独立constructor/tagとして重複していたため、4正準constructorの名称互換aliasへ縮約した",
+      "amendedApiIds": [
+        "CTOR-NFC",
+        "CTOR-NFD",
+        "CTOR-NFKC",
+        "CTOR-NFKD"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": -20
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "TextPatternの4重複物理綴りを2正準constructorのaliasへ縮約し、UnicodeErrorKindのruntime実在7 constructorを追補するとともにTextBuilder・UnicodeErrorの公開形状を再固定した",
+      "addedApiIds": [
+        "P13-text-ctor:UnicodeErrorKind:InvalidUtf8",
+        "P13-text-ctor:UnicodeErrorKind:UnsupportedScalar",
+        "P13-text-ctor:UnicodeErrorKind:UnsupportedLocale",
+        "P13-text-ctor:UnicodeErrorKind:InvalidIdentifier",
+        "P13-text-ctor:UnicodeErrorKind:InvalidRange",
+        "P13-text-ctor:UnicodeErrorKind:DecodeFailure",
+        "P13-text-ctor:UnicodeErrorKind:EncodeFailure"
+      ],
+      "amendedApiIds": [
+        "CURRENT-text-type:TextBuilder",
+        "CURRENT-text-type:TextPattern",
+        "CTOR-GraphemeSeq",
+        "CURRENT-text-type:UnicodeError",
+        "CURRENT-text-type:UnicodeErrorKind"
+      ],
+      "countDelta": {
+        "candidate": 7,
+        "logical": 7,
+        "types": 0,
+        "constructors": 7,
+        "physical": 3
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "TimeError公開fieldの依存TimeErrorKindと4 constructorを追補し、TimeFormatの6互換表記を3正準constructorのaliasへ縮約した",
+      "addedApiIds": [
+        "P13-time-type:TimeErrorKind",
+        "P13-time-ctor:TimeErrorKind:SystemClockUnavailable",
+        "P13-time-ctor:TimeErrorKind:InvalidTimezone",
+        "P13-time-ctor:TimeErrorKind:TimeOverflow",
+        "P13-time-ctor:TimeErrorKind:InvalidFormat"
+      ],
+      "amendedApiIds": [
+        "CURRENT-time-type:Duration",
+        "CURRENT-time-type:TimeError",
+        "CURRENT-time-type:TimeFormat",
+        "CURRENT-time-type:Timezone"
+      ],
+      "countDelta": {
+        "candidate": 5,
+        "logical": 5,
+        "types": 1,
+        "constructors": 4,
+        "physical": -1
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "TextDecodeOptions公開fieldが参照するBomHandling/InvalidSequenceStrategyの欠落2型5 constructorをP13-009判断で追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-io-type:BomHandling",
+        "P13-io-type:InvalidSequenceStrategy",
+        "P13-io-ctor:BomHandling:Auto",
+        "P13-io-ctor:BomHandling:Require",
+        "P13-io-ctor:BomHandling:Ignore",
+        "P13-io-ctor:InvalidSequenceStrategy:Error",
+        "P13-io-ctor:InvalidSequenceStrategy:Replace"
+      ],
+      "amendedApiIds": [
+        "CURRENT-io-type:Reader",
+        "CURRENT-io-type:Writer",
+        "CURRENT-io-type:BufferedReader",
+        "CURRENT-io-type:TextDecodeOptions",
+        "CURRENT-io-type:TextEncodeOptions"
+      ],
+      "countDelta": {
+        "candidate": 7,
+        "logical": 7,
+        "types": 2,
+        "constructors": 5,
+        "physical": 7
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "PathErrorKindの6 constructorとPathStyleの3 constructorを追補し、PathError/PathStyleの公開形状をP13-010判断へ同期した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-path-type:PathErrorKind",
+        "P13-path-ctor:PathErrorKind:Empty",
+        "P13-path-ctor:PathErrorKind:NullByte",
+        "P13-path-ctor:PathErrorKind:InvalidEncoding",
+        "P13-path-ctor:PathErrorKind:InvalidPattern",
+        "P13-path-ctor:PathErrorKind:UnsupportedPlatform",
+        "P13-path-ctor:PathErrorKind:Io",
+        "P13-path-ctor:PathStyle:Native",
+        "P13-path-ctor:PathStyle:Posix",
+        "P13-path-ctor:PathStyle:Windows"
+      ],
+      "amendedApiIds": [
+        "CURRENT-path-type:PathError",
+        "CURRENT-path-type:PathStyle"
+      ],
+      "countDelta": {
+        "candidate": 10,
+        "logical": 10,
+        "types": 1,
+        "constructors": 9,
+        "physical": 10
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "NetErrorKindを仕様/runtimeの9分類へ正準化し、新規6 constructorを追補、旧7 constructorを互換lineageへ解決した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-net-ctor:NetErrorKind:DnsFailure",
+        "P13-net-ctor:NetErrorKind:ConnectionRefused",
+        "P13-net-ctor:NetErrorKind:ConnectionReset",
+        "P13-net-ctor:NetErrorKind:NetworkUnreachable",
+        "P13-net-ctor:NetErrorKind:ProtocolViolation",
+        "P13-net-ctor:NetErrorKind:Unsupported"
+      ],
+      "amendedApiIds": [
+        "CURRENT-net-type:NetErrorKind",
+        "CTOR-NetErrorKind-Timeout",
+        "CTOR-InvalidAddress",
+        "CTOR-NetErrorKind-PermissionDenied",
+        "CTOR-BindFailed",
+        "CTOR-ConnectionClosed",
+        "CTOR-ConnectionFailed",
+        "CTOR-IoError",
+        "CTOR-ListenFailed",
+        "CTOR-NetErrorKind-TlsRequired",
+        "CTOR-NetErrorKind-UnsupportedProtocol"
+      ],
+      "countDelta": {
+        "candidate": 6,
+        "logical": -1,
+        "constructors": -1,
+        "physical": -21
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "AsyncErrorとErrorPropagationPolicyの仕様shapeが参照する4型と12 constructorが公開surfaceから欠落していたため、payloadとownerを保つ署名型closureとして追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reference-type-judgment.md",
+      "addedApiIds": [
+        "P13-concurrency-type:AsyncErrorLink",
+        "P13-concurrency-type:AsyncErrorOrigin",
+        "P13-concurrency-type:RetryPolicy",
+        "P13-concurrency-type:BackoffStrategy",
+        "P13-concurrency-ctor:AsyncErrorOrigin:Task",
+        "P13-concurrency-ctor:AsyncErrorOrigin:Channel",
+        "P13-concurrency-ctor:AsyncErrorOrigin:Actor",
+        "P13-concurrency-ctor:AsyncErrorOrigin:Scheduler",
+        "P13-concurrency-ctor:AsyncErrorOrigin:Timer",
+        "P13-concurrency-ctor:AsyncErrorOrigin:Capability",
+        "P13-concurrency-ctor:AsyncErrorOrigin:Ffi",
+        "P13-concurrency-ctor:AsyncErrorOrigin:Config",
+        "P13-concurrency-ctor:AsyncErrorOrigin:External",
+        "P13-concurrency-ctor:BackoffStrategy:Linear",
+        "P13-concurrency-ctor:BackoffStrategy:Exponential",
+        "P13-concurrency-ctor:BackoffStrategy:Custom"
+      ],
+      "amendedApiIds": [
+        "CURRENT-concurrency-type:AsyncError",
+        "CURRENT-concurrency-type:ErrorPropagationPolicy",
+        "CTOR-ErrorPropagationPolicy-Isolate",
+        "CTOR-ErrorPropagationPolicy-Retry"
+      ],
+      "countDelta": {
+        "candidate": 16,
+        "logical": 16,
+        "types": 4,
+        "constructors": 12,
+        "physical": 16
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "ExecutionStrategy::ParallelとResourceLimitError 5 variantが現行仕様に存在する一方で公開constructor surfaceから欠落していたため追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-concurrency-ctor:ExecutionStrategy:Parallel",
+        "P13-concurrency-ctor:ResourceLimitError:ZeroOrNegative",
+        "P13-concurrency-ctor:ResourceLimitError:PercentageOutOfRange",
+        "P13-concurrency-ctor:ResourceLimitError:MissingBaseline",
+        "P13-concurrency-ctor:ResourceLimitError:ExceedsPhysicalMemory",
+        "P13-concurrency-ctor:ResourceLimitError:SchedulingOverflow"
+      ],
+      "amendedApiIds": [
+        "CURRENT-concurrency-type:ExecutionStrategy",
+        "CTOR-ExecutionStrategy-Streaming",
+        "CURRENT-concurrency-type:ResourceLimitError"
+      ],
+      "countDelta": {
+        "candidate": 6,
+        "logical": 6,
+        "constructors": 6,
+        "physical": 8
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "SchedulingPolicy::Explicitを登録済みSchedulerHandle payloadへ同期し、raw Int SchedulerHandleをopaque runtime ownerへ正準化した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "CURRENT-concurrency-type:SchedulerHandle",
+        "CURRENT-concurrency-type:SchedulingPolicy",
+        "CTOR-Explicit"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "parse first 8型の構築権限・公開record・opaque ownerを正準化し、EmbeddedModeの3正準constructorと6互換表記をalias metadataへ統合した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "CURRENT-parse-type:BinaryUInt",
+        "CURRENT-parse-type:CommentPair",
+        "CURRENT-parse-type:ConfigTriviaProfile",
+        "CURRENT-parse-type:Continuation",
+        "CURRENT-parse-type:DemandHint",
+        "CURRENT-parse-type:EmbeddedMode",
+        "CURRENT-parse-type:EmbeddedNode",
+        "CURRENT-parse-type:Feeder",
+        "CTOR-EmbeddedMode-ParallelSafe",
+        "CTOR-EmbeddedMode-SequentialOnly",
+        "CTOR-EmbeddedMode-Exclusive"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "parse second 8型のinput view、profile、lexer carrier、diagnostic、Located公開shapeとowner/target境界を正準化した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "CURRENT-parse-type:IdentifierProfile",
+        "CURRENT-parse-type:Input",
+        "CURRENT-parse-type:InputPosition",
+        "CURRENT-parse-type:LexDiagnostic",
+        "CURRENT-parse-type:LexProfile",
+        "CURRENT-parse-type:LexerOutput",
+        "CURRENT-parse-type:LexerSpec",
+        "CURRENT-parse-type:Located"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "parse third 8型のParser identity、result aggregate、diagnostic、profile、persistent builderの公開shapeとowner境界を正準化した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "CURRENT-parse-type:OpBuilder",
+        "CURRENT-parse-type:ParseError",
+        "CURRENT-parse-type:ParseFixIt",
+        "CURRENT-parse-type:ParseResult",
+        "CURRENT-parse-type:ParseResultWithRest",
+        "CURRENT-parse-type:Parser",
+        "CURRENT-parse-type:ParserId",
+        "CURRENT-parse-type:ParserProfile"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "parse fourth 5型のReply payload constructor、opaque config/builder、readonly token viewの公開shapeと構築権限を正準化した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-parse-ctor:Reply:Ok",
+        "P13-parse-ctor:Reply:Err"
+      ],
+      "amendedApiIds": [
+        "CURRENT-parse-type:Reply",
+        "CURRENT-parse-type:RunConfig",
+        "CURRENT-parse-type:RunConfigBuilder",
+        "CURRENT-parse-type:TokenView",
+        "CURRENT-parse-type:TypedToken"
+      ],
+      "countDelta": {
+        "candidate": 2,
+        "logical": 2,
+        "types": 0,
+        "constructors": 2,
+        "physical": 2
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "encode first 8型の公開shapeを正準化し、そのrecord宣言が参照する4不足型とQualitySeverity 4 constructorを閉包追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-encode-type:DslCategory",
+        "P13-encode-type:DslExportRef",
+        "P13-encode-type:QualitySeverity",
+        "P13-encode-type:QualityViolation",
+        "P13-encode-ctor:QualitySeverity:Info",
+        "P13-encode-ctor:QualitySeverity:Warning",
+        "P13-encode-ctor:QualitySeverity:Error",
+        "P13-encode-ctor:QualitySeverity:Critical"
+      ],
+      "amendedApiIds": [
+        "CURRENT-encode-type:ChangeSet",
+        "CURRENT-encode-type:ColumnStats",
+        "CURRENT-encode-type:DataError",
+        "CURRENT-encode-type:DataQualityRule",
+        "CURRENT-encode-type:DslEntry",
+        "CURRENT-encode-type:Field",
+        "CURRENT-encode-type:FieldAttribute",
+        "CURRENT-encode-type:FieldChange"
+      ],
+      "countDelta": {
+        "candidate": 8,
+        "logical": 8,
+        "types": 4,
+        "constructors": 4,
+        "physical": 8
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "SignalError公開fieldが参照するSignalErrorKindと5 constructorを追補し、Signal 4型のalias/record/nominal error shapeをP13-027判断へ同期した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-027-platform-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-platform-type:SignalErrorKind",
+        "P13-platform-ctor:SignalErrorKind:Unsupported",
+        "P13-platform-ctor:SignalErrorKind:PermissionDenied",
+        "P13-platform-ctor:SignalErrorKind:TimedOut",
+        "P13-platform-ctor:SignalErrorKind:InvalidSignal",
+        "P13-platform-ctor:SignalErrorKind:RuntimeFailure"
+      ],
+      "amendedApiIds": [
+        "CURRENT-platform-type:Signal",
+        "CURRENT-platform-type:SignalInfo",
+        "CURRENT-platform-type:SignalDetail",
+        "CURRENT-platform-type:SignalError"
+      ],
+      "countDelta": {
+        "candidate": 6,
+        "logical": 6,
+        "types": 1,
+        "constructors": 5,
+        "physical": 6
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "AuditEventの公開15-case sumに必要な15 constructorとCapabilityRegistryの公開fieldが参照する15 opaque capability型を追補し、system capability/stage/auditのshapeとidentityをP13-028判断へ同期した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-028-system-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-system-ctor:AuditEvent:PipelineStarted",
+        "P13-system-ctor:AuditEvent:PipelineCompleted",
+        "P13-system-ctor:AuditEvent:PipelineFailed",
+        "P13-system-ctor:AuditEvent:CapabilityMismatch",
+        "P13-system-ctor:AuditEvent:AsyncSupervisorRestarted",
+        "P13-system-ctor:AuditEvent:AsyncSupervisorExhausted",
+        "P13-system-ctor:AuditEvent:ConfigCompatChanged",
+        "P13-system-ctor:AuditEvent:EnvMutation",
+        "P13-system-ctor:AuditEvent:FiberSpawned",
+        "P13-system-ctor:AuditEvent:FiberYielded",
+        "P13-system-ctor:AuditEvent:FiberParked",
+        "P13-system-ctor:AuditEvent:FiberWoken",
+        "P13-system-ctor:AuditEvent:FiberCompleted",
+        "P13-system-ctor:AuditEvent:FiberDropped",
+        "P13-system-ctor:AuditEvent:Custom",
+        "P13-system-type:GcCapability",
+        "P13-system-type:IoCapability",
+        "P13-system-type:AsyncCapability",
+        "P13-system-type:FiberCapability",
+        "P13-system-type:ActorRuntimeCapability",
+        "P13-system-type:AuditCapability",
+        "P13-system-type:MetricsCapability",
+        "P13-system-type:PluginCapability",
+        "P13-system-type:SyscallCapability",
+        "P13-system-type:ProcessCapability",
+        "P13-system-type:MemoryCapability",
+        "P13-system-type:SignalCapability",
+        "P13-system-type:HardwareCapability",
+        "P13-system-type:RealTimeCapability",
+        "P13-system-type:SecurityCapability"
+      ],
+      "amendedApiIds": [
+        "CURRENT-system-type:CapabilityRegistry",
+        "CURRENT-system-type:EffectTag",
+        "CURRENT-system-type:SourceSpan",
+        "CURRENT-system-type:Stage",
+        "CURRENT-system-type:StageId",
+        "CURRENT-system-type:AuditContext",
+        "CURRENT-system-type:AuditEnvelope",
+        "CURRENT-system-type:AuditEvent"
+      ],
+      "countDelta": {
+        "candidate": 30,
+        "logical": 30,
+        "types": 15,
+        "constructors": 15,
+        "physical": 30
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "AuditPolicy/AuditSinkとconfig compatibility 6型の公開shapeを同期し、不足監査3型とclosed sum 21 constructorを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-029-system-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-system-type:AuditLevel",
+        "P13-system-type:AuditError",
+        "P13-system-type:AuditErrorKind",
+        "P13-system-ctor:AuditLevel:Off",
+        "P13-system-ctor:AuditLevel:Error",
+        "P13-system-ctor:AuditLevel:Warning",
+        "P13-system-ctor:AuditLevel:Info",
+        "P13-system-ctor:AuditLevel:Debug",
+        "P13-system-ctor:AuditLevel:Trace",
+        "P13-system-ctor:AuditErrorKind:Transport",
+        "P13-system-ctor:AuditErrorKind:Encoding",
+        "P13-system-ctor:AuditErrorKind:PolicyViolation",
+        "P13-system-ctor:ConfigFormat:Json",
+        "P13-system-ctor:ConfigFormat:Toml",
+        "P13-system-ctor:ConfigSource:Cli",
+        "P13-system-ctor:ConfigSource:Env",
+        "P13-system-ctor:ConfigSource:Manifest",
+        "P13-system-ctor:ConfigSource:Default",
+        "P13-system-ctor:DuplicateKeyPolicy:Error",
+        "P13-system-ctor:DuplicateKeyPolicy:LastWriteWins",
+        "P13-system-ctor:DuplicateKeyPolicy:CollectAll",
+        "P13-system-ctor:KeyPolicy:Forbid",
+        "P13-system-ctor:KeyPolicy:AllowAlpha",
+        "P13-system-ctor:KeyPolicy:AllowAlphaNumeric"
+      ],
+      "amendedApiIds": [
+        "CURRENT-system-type:AuditPolicy",
+        "CURRENT-system-type:AuditSink",
+        "CURRENT-system-type:CompatibilityLayer",
+        "CURRENT-system-type:ConfigCompatibility",
+        "CURRENT-system-type:ConfigFormat",
+        "CURRENT-system-type:ConfigSource",
+        "CURRENT-system-type:DuplicateKeyPolicy",
+        "CURRENT-system-type:KeyPolicy"
+      ],
+      "countDelta": {
+        "candidate": 24,
+        "logical": 24,
+        "types": 3,
+        "constructors": 21,
+        "physical": 24
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "CapabilityErrorKind、CapabilityDescriptor、CapabilityProviderの3型と25 constructorを追補し、CLI/inspect/capability 8型の公開shapeとprovider境界をP13-031判断へ同期した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-031-system-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-system-type:CapabilityErrorKind",
+        "P13-system-type:CapabilityDescriptor",
+        "P13-system-type:CapabilityProvider",
+        "P13-system-ctor:CapabilityHandle:Gc",
+        "P13-system-ctor:CapabilityHandle:Io",
+        "P13-system-ctor:CapabilityHandle:Async",
+        "P13-system-ctor:CapabilityHandle:Fiber",
+        "P13-system-ctor:CapabilityHandle:Actor",
+        "P13-system-ctor:CapabilityHandle:Audit",
+        "P13-system-ctor:CapabilityHandle:Metrics",
+        "P13-system-ctor:CapabilityHandle:Plugin",
+        "P13-system-ctor:CapabilityHandle:System",
+        "P13-system-ctor:CapabilityHandle:Process",
+        "P13-system-ctor:CapabilityHandle:Memory",
+        "P13-system-ctor:CapabilityHandle:Signal",
+        "P13-system-ctor:CapabilityHandle:Hardware",
+        "P13-system-ctor:CapabilityHandle:RealTime",
+        "P13-system-ctor:CapabilityHandle:Security",
+        "P13-system-ctor:CapabilityErrorKind:NotFound",
+        "P13-system-ctor:CapabilityErrorKind:AlreadyRegistered",
+        "P13-system-ctor:CapabilityErrorKind:InvalidHandle",
+        "P13-system-ctor:CapabilityErrorKind:SecurityViolation",
+        "P13-system-ctor:CapabilityErrorKind:UnsafeViolation",
+        "P13-system-ctor:CapabilityErrorKind:StageViolation",
+        "P13-system-ctor:CapabilityProvider:Core",
+        "P13-system-ctor:CapabilityProvider:Plugin",
+        "P13-system-ctor:CapabilityProvider:ExternalBridge",
+        "P13-system-ctor:CapabilityProvider:RuntimeComponent"
+      ],
+      "amendedApiIds": [
+        "CURRENT-system-type:CliSpec",
+        "CURRENT-system-type:CliValues",
+        "CURRENT-system-type:ExecutionMetricsScope",
+        "CURRENT-system-type:MetricsRegistry",
+        "CURRENT-system-type:ResourceLimitDigest",
+        "CURRENT-system-type:CapabilityError",
+        "CURRENT-system-type:CapabilityHandle",
+        "CURRENT-system-type:CapabilityId"
+      ],
+      "countDelta": {
+        "candidate": 28,
+        "logical": 28,
+        "types": 3,
+        "constructors": 25,
+        "physical": 28
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "RuntimeBridgeReloadSpec、RuntimeBridgeAuditSpec、RuntimeBridgeReloadHandleの3型とRuntimeBridgeError 8 constructorを追補し、Conductor/platform/plugin/runtime bridge 8型の公開shapeとprovider境界をP13-032判断へ同期した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-032-system-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-system-type:RuntimeBridgeReloadSpec",
+        "P13-system-type:RuntimeBridgeAuditSpec",
+        "P13-system-type:RuntimeBridgeReloadHandle",
+        "P13-system-ctor:RuntimeBridgeError:RegistryUnavailable",
+        "P13-system-ctor:RuntimeBridgeError:AlreadyRegistered",
+        "P13-system-ctor:RuntimeBridgeError:NotFound",
+        "P13-system-ctor:RuntimeBridgeError:CapabilityViolation",
+        "P13-system-ctor:RuntimeBridgeError:TargetMismatch",
+        "P13-system-ctor:RuntimeBridgeError:StageViolation",
+        "P13-system-ctor:RuntimeBridgeError:ReloadUnsupported",
+        "P13-system-ctor:RuntimeBridgeError:ReloadFailure"
+      ],
+      "amendedApiIds": [
+        "CURRENT-system-type:CapabilityRequirementSet",
+        "CURRENT-system-type:CapabilityRequirement",
+        "CURRENT-system-type:PlatformInfo",
+        "CURRENT-system-type:PluginInvokeError",
+        "CURRENT-system-type:RuntimeBridgeDescriptor",
+        "CURRENT-system-type:RuntimeBridgeError",
+        "CURRENT-system-type:RuntimeBridgeHandle",
+        "CURRENT-system-type:RuntimeBridgeId"
+      ],
+      "countDelta": {
+        "candidate": 11,
+        "logical": 11,
+        "types": 3,
+        "constructors": 8,
+        "physical": 11
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "RuntimeCapabilityとTargetCapabilityをopen Str alias、StageRequirementをExact/AtLeastの2正準constructorへ固定し、runtime-only Alphaとtarget provider未接続境界をP13-033判断へ同期した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-033-system-reopen-judgment.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "CURRENT-system-type:RuntimeCapability",
+        "CURRENT-system-type:StageRequirement",
+        "CURRENT-system-type:TargetCapability",
+        "CTOR-Exact",
+        "CTOR-AtLeast"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "DB migration 4型をoperation-generated opaque foreign-ownerへ固定し、estimate_migration_costをResult envelopeへ補正した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-034-db-reopen-judgment.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "CURRENT-db-type:BackupHandle",
+        "CURRENT-db-type:MigrationCost",
+        "CURRENT-db-type:MigrationError",
+        "CURRENT-db-type:MigrationPlan",
+        "IAPI-3260A3671735"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P13-existing-types",
+      "reason": "Tools 8型の意味論、DslStageBounds参照型、ContextBridge::inherit、OutputFormat 3 constructor、DiagnosticSeverity 4 provider valueをP13-035判断へ同期した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-035-tools-reopen-judgment.md",
+      "addedApiIds": [
+        "P13-tools-type:DslStageBounds",
+        "P13-tools-function:ContextBridge::inherit"
+      ],
+      "amendedApiIds": [
+        "CURRENT-tools-type:ContextBridge",
+        "CURRENT-tools-type:DslExportSignature",
+        "CURRENT-tools-type:OutputFormat",
+        "CURRENT-tools-type:LspDiagnostic",
+        "CURRENT-tools-type:LspDiagnosticSeverity",
+        "CURRENT-tools-type:LspPosition",
+        "CURRENT-tools-type:LspRange",
+        "CURRENT-tools-type:LspServer",
+        "CTOR-Json",
+        "CTOR-Markdown",
+        "CTOR-Human",
+        "IAPI-90484F881D78",
+        "IAPI-2BB2970CCD7A",
+        "IAPI-EEE3613899E1",
+        "IAPI-D45CA72878EB"
+      ],
+      "countDelta": {
+        "candidate": 2,
+        "logical": 2,
+        "types": 1,
+        "functions": 1,
+        "constructors": 0,
+        "physical": 2
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 collections先頭sliceの8関数を承認済み正準署名へ再投影し、list.insertが参照するBoundsError、BoundsErrorKind、3 constructorのnamed-type closureを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-multi-layer-gap-001-first-judgment.md",
+      "addedApiIds": [
+        "P50-collections-type:BoundsError",
+        "P50-collections-type:BoundsErrorKind",
+        "P50-collections-ctor:BoundsErrorKind:NegativeIndex",
+        "P50-collections-ctor:BoundsErrorKind:IndexOutOfBounds",
+        "P50-collections-ctor:BoundsErrorKind:InvalidRange"
+      ],
+      "amendedApiIds": [
+        "IAPI-AA3C079BBCAB",
+        "IAPI-4D889580A65D",
+        "IAPI-A5C92F5E8EC2",
+        "IAPI-DD67A38C9697",
+        "IAPI-E10A09FA825A",
+        "IAPI-4406BA7BB414",
+        "IAPI-1F8B2BBF2B3A",
+        "IAPI-F4AF903A928C"
+      ],
+      "countDelta": {
+        "candidate": 5,
+        "logical": 5,
+        "functions": 0,
+        "types": 2,
+        "constructors": 3,
+        "physical": 13
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 collections第2 sliceのList/Map 8関数を承認済み正準署名へ再投影し、既存persistent carrierへ接続する物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-multi-layer-gap-002-first-judgment.md",
+      "amendedApiIds": [
+        "IAPI-5978DBC7D957",
+        "IAPI-0FDCDADE6E37",
+        "IAPI-1FD4E7703E28",
+        "IAPI-DA8AC3C32B80",
+        "IAPI-608712500884",
+        "IAPI-1A909C2F550A",
+        "IAPI-C48FB764C0A8",
+        "IAPI-53FD1F484838"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 8
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 collections第3 sliceのSet/Vec 4関数をOrd永続演算、可変owner移送、Int/CollectError容量境界へ再投影し、物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-multi-layer-gap-003-first-judgment.md",
+      "amendedApiIds": [
+        "IAPI-753EA9CBAEA2",
+        "IAPI-21F4D2B291B0",
+        "IAPI-AB3F1CE97222",
+        "IAPI-68476FB31259"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 4
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 concurrency先頭sliceのatomic/channel 8関数を正準署名へ再投影し、Atomic/MemoryOrder、endpoint alias、cancellation/errorを含む7型5 constructorのnamed-type closureと物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-multi-layer-gap-001-first-judgment.md",
+      "addedApiIds": [
+        "P50-concurrency-type:Atomic",
+        "P50-concurrency-type:MemoryOrder",
+        "P50-concurrency-type:Sender",
+        "P50-concurrency-type:Receiver",
+        "P50-concurrency-type:Cancellation",
+        "P50-concurrency-type:ReceiveError",
+        "P50-concurrency-type:SendError",
+        "P50-concurrency-ctor:MemoryOrder:Relaxed",
+        "P50-concurrency-ctor:MemoryOrder:Acquire",
+        "P50-concurrency-ctor:MemoryOrder:Release",
+        "P50-concurrency-ctor:MemoryOrder:AcqRel",
+        "P50-concurrency-ctor:MemoryOrder:SeqCst"
+      ],
+      "amendedApiIds": [
+        "IAPI-247A62578990",
+        "IAPI-06D6214F5365",
+        "IAPI-ED39455DFECC",
+        "IAPI-2151B5504F1F",
+        "IAPI-E3FFEFEC51CB",
+        "IAPI-4E53DCFFA921",
+        "IAPI-FE14E8FDFF37",
+        "IAPI-460CA10C017E"
+      ],
+      "countDelta": {
+        "candidate": 12,
+        "logical": 12,
+        "functions": 0,
+        "types": 7,
+        "constructors": 5,
+        "physical": 20
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 concurrency第2 sliceのtry channel/stream 8関数を正準署名へ再投影し、5型2 constructorと物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-multi-layer-gap-002-first-judgment.md",
+      "addedApiIds": [
+        "P50-concurrency-type:TryReceiveError",
+        "P50-concurrency-type:TrySendError",
+        "P50-concurrency-type:StreamError",
+        "P50-concurrency-type:StreamOrdering",
+        "P50-concurrency-type:CancelReason",
+        "P50-concurrency-ctor:StreamOrdering:Preserve",
+        "P50-concurrency-ctor:StreamOrdering:Unordered"
+      ],
+      "amendedApiIds": [
+        "IAPI-507E969C7D50",
+        "IAPI-761D932DEFC9",
+        "IAPI-1F4B9E645047",
+        "IAPI-61A86EE628F6",
+        "IAPI-2F7C92D1C788",
+        "IAPI-9A823D22004A",
+        "IAPI-FA8FFC57647F",
+        "IAPI-56D23AF5D7ED"
+      ],
+      "countDelta": {
+        "candidate": 7,
+        "logical": 7,
+        "functions": 0,
+        "types": 5,
+        "constructors": 2,
+        "physical": 15
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 concurrency第3 sliceのstream/sync 8関数を正準署名へ再投影し、guard/permit/deadlineを含む10型と物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-multi-layer-gap-005-first-judgment.md",
+      "addedApiIds": [
+        "P50-concurrency-type:Semaphore",
+        "P50-concurrency-type:Deadline",
+        "P50-concurrency-type:Permit",
+        "P50-concurrency-type:LockError",
+        "P50-concurrency-type:Barrier",
+        "P50-concurrency-type:Mutex",
+        "P50-concurrency-type:MutexGuard",
+        "P50-concurrency-type:Once",
+        "P50-concurrency-type:RwLock",
+        "P50-concurrency-type:ReadGuard"
+      ],
+      "amendedApiIds": [
+        "IAPI-10F410E356B7",
+        "IAPI-299D1A6DB525",
+        "IAPI-6C00574B4658",
+        "IAPI-E075006BFFDC",
+        "IAPI-2AA6184AAB3B",
+        "IAPI-6CBD117F1D8C",
+        "IAPI-5899478917B7",
+        "IAPI-48CFC375028A"
+      ],
+      "countDelta": {
+        "candidate": 10,
+        "logical": 10,
+        "functions": 0,
+        "types": 10,
+        "constructors": 0,
+        "physical": 18
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "reml-official-db先頭8関数が参照する16 package型・traitを公開論理閉包として追補し、core std非混入を維持した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-database-official-package-multi-layer-gap-001-first-judgment.md",
+      "addedApiIds": [
+        "P50-official-db-type:Connection",
+        "P50-official-db-type:ConnectOptions",
+        "P50-official-db-type:DbEncode",
+        "P50-official-db-type:DbError",
+        "P50-official-db-type:DbHealth",
+        "P50-official-db-type:DbResource",
+        "P50-official-db-type:MigrationError",
+        "P50-official-db-type:MigrationPlan",
+        "P50-official-db-type:MigrationReport",
+        "P50-official-db-type:Parameter",
+        "P50-official-db-type:Pool",
+        "P50-official-db-type:PooledConnection",
+        "P50-official-db-type:PoolOptions",
+        "P50-official-db-type:RowStream",
+        "P50-official-db-type:SecretText",
+        "P50-official-db-type:Statement"
+      ],
+      "amendedApiIds": [
+        "IAPI-1056978BE56E",
+        "IAPI-0AD2D7EBB2DF",
+        "IAPI-1EEC3DD1577C",
+        "IAPI-4B61443E600E",
+        "IAPI-CE4041C16203",
+        "IAPI-D2E125C54235",
+        "IAPI-B19E9138D335",
+        "IAPI-3AA94C860139"
+      ],
+      "countDelta": {
+        "candidate": 16,
+        "logical": 16,
+        "functions": 0,
+        "types": 16,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 embedded-host先頭8関数をartifact-gated runtime profileへ実装し、公開署名を閉じる8型11 constructorを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-embedded-host-runtime-profile-multi-layer-gap-001-first-judgment.md",
+      "addedApiIds": [
+        "P50-profile-host-type:CapabilityManifest",
+        "P50-profile-host-type:Host",
+        "P50-profile-host-type:CapabilityGrant",
+        "P50-profile-host-type:EventLoop",
+        "P50-profile-host-type:CapabilityStatus",
+        "P50-profile-host-type:HostErrorKind",
+        "P50-profile-host-type:HostError",
+        "P50-profile-host-type:EventLoopOptions",
+        "P50-profile-host-ctor:CapabilityStatus:Granted",
+        "P50-profile-host-ctor:CapabilityStatus:Denied",
+        "P50-profile-host-ctor:CapabilityStatus:Unsupported",
+        "P50-profile-host-ctor:CapabilityStatus:Unavailable",
+        "P50-profile-host-ctor:HostErrorKind:Denied",
+        "P50-profile-host-ctor:HostErrorKind:Unsupported",
+        "P50-profile-host-ctor:HostErrorKind:Unavailable",
+        "P50-profile-host-ctor:HostErrorKind:QuotaExceeded",
+        "P50-profile-host-ctor:HostErrorKind:Timeout",
+        "P50-profile-host-ctor:HostErrorKind:HostFailure",
+        "P50-profile-host-ctor:HostErrorKind:CleanupFailed"
+      ],
+      "amendedApiIds": [
+        "IAPI-78A4B065BE35",
+        "IAPI-52E56F4E0005",
+        "IAPI-FFA322B61C42",
+        "IAPI-A85AE08A7E8A",
+        "IAPI-E03059AC9F57",
+        "IAPI-980B26170CF1",
+        "IAPI-252B08D24FF1",
+        "IAPI-BB9F9C2B32CA"
+      ],
+      "countDelta": {
+        "candidate": 19,
+        "logical": 19,
+        "functions": 0,
+        "types": 8,
+        "constructors": 11,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 encode第3 sliceのschema diff/infer/map/stats 8関数を正準署名へ再投影し、FieldMappingとMappingErrorの2型および物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encode-portable-std-test-only-003-first-judgment.md",
+      "addedApiIds": [
+        "P50-encode-type:FieldMapping",
+        "P50-encode-type:MappingError"
+      ],
+      "amendedApiIds": [
+        "IAPI-D8291518FF32",
+        "IAPI-2015B33A2459",
+        "IAPI-41BB05490415",
+        "IAPI-8CD035D44139",
+        "IAPI-3643667D4BC1",
+        "IAPI-DBBD2BC03175",
+        "IAPI-F58268CE166C",
+        "IAPI-7219C8B9038C"
+      ],
+      "countDelta": {
+        "candidate": 2,
+        "logical": 2,
+        "functions": 0,
+        "types": 2,
+        "constructors": 0,
+        "physical": 2
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 encode第4 sliceのschema build/patch/set/transform/stats 8関数を正準署名へ再投影し、TransformError型および物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encode-portable-std-test-only-004-first-judgment.md",
+      "addedApiIds": [
+        "P50-encode-type:TransformError"
+      ],
+      "amendedApiIds": [
+        "IAPI-8F282DC85EFA",
+        "IAPI-852D859275BB",
+        "IAPI-A50979E441F8",
+        "IAPI-0F6CEB5C8011",
+        "IAPI-6A50B0F8F192",
+        "IAPI-AC732870B00B",
+        "IAPI-A4698E1F7410",
+        "IAPI-79D7C682D7A4"
+      ],
+      "countDelta": {
+        "candidate": 1,
+        "logical": 1,
+        "functions": 0,
+        "types": 1,
+        "constructors": 0,
+        "physical": 1
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "P50 encode第5 sliceのvalidate_data_qualityをgeneric callback ABI、pure aggregation、owned QualityReport lifecycleへ正準化した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encode-portable-std-test-only-005-first-judgment.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-8543A0E7C7E1"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official archive 7関数とMIME finishを二つの独立package artifactへ実装し、13 package型の公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-official-package-multi-layer-gap-001-first-judgment.md",
+      "addedApiIds": [
+        "P50-official-encoding-type:official.archive:ArchiveError",
+        "P50-official-encoding-type:official.archive:ArchiveFormat",
+        "P50-official-encoding-type:official.archive:ArchiveLimits",
+        "P50-official-encoding-type:official.archive:ArchiveReader",
+        "P50-official-encoding-type:official.archive:ArchiveEntry",
+        "P50-official-encoding-type:official.archive:ArchiveEntryInfo",
+        "P50-official-encoding-type:official.archive:Compression",
+        "P50-official-encoding-type:official.archive:CompressionReport",
+        "P50-official-encoding-type:official.archive:CreateOptions",
+        "P50-official-encoding-type:official.archive:ExtractPolicy",
+        "P50-official-encoding-type:official.archive:ExtractReport",
+        "P50-official-encoding-type:official.encode:MimeError",
+        "P50-official-encoding-type:official.encode:MultipartWriter"
+      ],
+      "amendedApiIds": [
+        "IAPI-D77E5F32D6D1",
+        "IAPI-3EFC984502DF",
+        "IAPI-5496B2A495A0",
+        "IAPI-64702913945B",
+        "IAPI-8B09EA3BE8BB",
+        "IAPI-C15E2C755BF5",
+        "IAPI-DAE185BC42D7",
+        "IAPI-7F0DF47A4EC8"
+      ],
+      "countDelta": {
+        "candidate": 13,
+        "logical": 13,
+        "functions": 0,
+        "types": 13,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official MIMEのmedia type正準化とbounded multipart read/write 6関数をpackage artifactへ実装し、6 package型の公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-official-package-multi-layer-gap-002-first-judgment.md",
+      "addedApiIds": [
+        "P50-official-encoding-type:official.encode:Boundary",
+        "P50-official-encoding-type:official.encode:MediaType",
+        "P50-official-encoding-type:official.encode:MimePart",
+        "P50-official-encoding-type:official.encode:MimePartReader",
+        "P50-official-encoding-type:official.encode:MultipartLimits",
+        "P50-official-encoding-type:official.encode:MultipartReader"
+      ],
+      "amendedApiIds": [
+        "IAPI-AC966C22FD67",
+        "IAPI-EAF617E7E6BC",
+        "IAPI-87764B6200EE",
+        "IAPI-E24CB3041235",
+        "IAPI-D87FCF1E94A6",
+        "IAPI-F81CEB6EBA98"
+      ],
+      "countDelta": {
+        "candidate": 6,
+        "logical": 6,
+        "functions": 0,
+        "types": 6,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official TOMLのtyped decode/encode 2関数をpackage artifactへ実装し、2 traitとbounded option recordの公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-official-package-multi-layer-gap-003-first-judgment.md",
+      "addedApiIds": [
+        "P50-official-encoding-type:official.encode:TomlDecode",
+        "P50-official-encoding-type:official.encode:TomlEncode",
+        "P50-official-encoding-type:official.encode:TomlOptions"
+      ],
+      "amendedApiIds": [
+        "IAPI-DA3224FC8D9E",
+        "IAPI-7EC1BE7BE20C"
+      ],
+      "countDelta": {
+        "candidate": 3,
+        "logical": 3,
+        "functions": 0,
+        "types": 3,
+        "constructors": 0,
+        "physical": 0
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable stdのbase64、typed binary pilot、stateful CSV 6関数を実装し、8型2 constructorと物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-001-first-judgment.md",
+      "addedApiIds": [
+        "P50-encoding-type:Base64Options",
+        "P50-encoding-type:BinaryDecode",
+        "P50-encoding-type:BinaryEncode",
+        "P50-encoding-type:CsvOptions",
+        "P50-encoding-type:CsvReader",
+        "P50-encoding-type:DecodeError",
+        "P50-encoding-type:EncodeError",
+        "P50-encoding-type:Endian",
+        "P50-encoding-ctor:Endian:Big",
+        "P50-encoding-ctor:Endian:Little"
+      ],
+      "amendedApiIds": [
+        "IAPI-118E9F63F532",
+        "IAPI-115F9FF9898A",
+        "IAPI-BF84FC1E58F0",
+        "IAPI-0688EBB63A21",
+        "IAPI-C73DF45AE218",
+        "IAPI-4A63C5516D0D"
+      ],
+      "countDelta": {
+        "candidate": 10,
+        "logical": 10,
+        "functions": 0,
+        "types": 8,
+        "constructors": 2,
+        "physical": 16
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable stdのCSV writer、hex codec、typed JSON adapter 6関数を実装し、6型2 constructorと物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-003-first-judgment.md",
+      "addedApiIds": [
+        "P50-encoding-type:LetterCase",
+        "P50-encoding-type:JsonDecode",
+        "P50-encoding-type:JsonDecodeOptions",
+        "P50-encoding-type:JsonDecoder",
+        "P50-encoding-type:JsonEncode",
+        "P50-encoding-type:JsonWriteOptions",
+        "P50-encoding-ctor:LetterCase:Lower",
+        "P50-encoding-ctor:LetterCase:Upper"
+      ],
+      "amendedApiIds": [
+        "IAPI-BC4012F38E77",
+        "IAPI-CE1DDCCCA3DB",
+        "IAPI-D721B586AF05",
+        "IAPI-E244AC4F41E5",
+        "IAPI-D905BF50B8C9",
+        "IAPI-FC23B33D5BDF"
+      ],
+      "countDelta": {
+        "candidate": 8,
+        "logical": 8,
+        "functions": 0,
+        "types": 6,
+        "constructors": 2,
+        "physical": 14
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable stdのJSON encoder、parse、stream read/write 4関数を実装し、JsonEncoderとJsonLimitsの公開論理閉包を追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-005-first-judgment.md",
+      "addedApiIds": [
+        "P50-encoding-type:JsonEncoder",
+        "P50-encoding-type:JsonLimits"
+      ],
+      "amendedApiIds": [
+        "IAPI-F5F5297CC9D7",
+        "IAPI-68BEAFA8896B",
+        "IAPI-156295059BDC",
+        "IAPI-A4813A1C6B43"
+      ],
+      "countDelta": {
+        "candidate": 2,
+        "logical": 2,
+        "functions": 0,
+        "types": 2,
+        "constructors": 0,
+        "physical": 6
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "portable std errors 8関数の署名参照を閉じる7型12 constructorと物理surfaceを追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-errors-portable-std-multi-layer-gap-001-first-judgment.md",
+      "addedApiIds": [
+        "P50-errors-type:AvailabilityError",
+        "P50-errors-type:CapabilityInfo",
+        "P50-errors-type:DenialReason",
+        "P50-errors-type:ProfileId",
+        "P50-errors-type:UnavailableReason",
+        "P50-errors-type:RedactionPolicy",
+        "P50-errors-type:DiagnosticStyle",
+        "P50-errors-ctor:DenialReason:MissingGrant",
+        "P50-errors-ctor:DenialReason:PolicyDenied",
+        "P50-errors-ctor:DenialReason:StageMismatch",
+        "P50-errors-ctor:UnavailableReason:ProviderMissing",
+        "P50-errors-ctor:UnavailableReason:FeatureDisabled",
+        "P50-errors-ctor:UnavailableReason:TemporarilyUnavailable",
+        "P50-errors-ctor:RedactionPolicy:None",
+        "P50-errors-ctor:RedactionPolicy:Secrets",
+        "P50-errors-ctor:RedactionPolicy:Strict",
+        "P50-errors-ctor:DiagnosticStyle:Human",
+        "P50-errors-ctor:DiagnosticStyle:Compact",
+        "P50-errors-ctor:DiagnosticStyle:Json"
+      ],
+      "amendedApiIds": [
+        "IAPI-91517CA05597",
+        "IAPI-3A621A123922",
+        "IAPI-A82A55CCD335",
+        "IAPI-1D2518FFFF32",
+        "IAPI-903F828942DB",
+        "IAPI-7EBE583636D2",
+        "IAPI-7BE11EAC4674",
+        "IAPI-0A13113A7CC3"
+      ],
+      "countDelta": {
+        "candidate": 19,
+        "logical": 19,
+        "functions": 0,
+        "types": 7,
+        "constructors": 12,
+        "physical": 27
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "official.encode.toml 2関数の誤ったportable-std分類をreml-official-encode packageへ修正した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-003-first-judgment.md",
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-DA3224FC8D9E",
+        "IAPI-7EC1BE7BE20C"
+      ],
+      "countDelta": {
+        "candidate": 0,
+        "logical": 0,
+        "functions": 0,
+        "types": 0,
+        "constructors": 0,
+        "physical": 0
+      },
+      "productDelta": {
+        "portable-std": -2,
+        "official-package": 2
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "std.crypto.digest 7関数とstd.identity.uuid.formatの完全契約、7公開型、11 constructor、8 physical ABIを追加した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-random-crypto-identity-portable-std-multi-layer-gap-001-first-judgment.md",
+      "addedApiIds": [
+        "P50-random-crypto-identity-type:CryptoError",
+        "P50-random-crypto-identity-ctor:CryptoError:Finalized",
+        "P50-random-crypto-identity-ctor:CryptoError:InputTooLarge",
+        "P50-random-crypto-identity-ctor:CryptoError:Internal",
+        "P50-random-crypto-identity-ctor:CryptoError:InvalidEncoding",
+        "P50-random-crypto-identity-ctor:CryptoError:InvalidLength",
+        "P50-random-crypto-identity-ctor:CryptoError:UnsupportedAlgorithm",
+        "P50-random-crypto-identity-type:Digest",
+        "P50-random-crypto-identity-type:DigestAlgorithm",
+        "P50-random-crypto-identity-ctor:DigestAlgorithm:Sha256",
+        "P50-random-crypto-identity-ctor:DigestAlgorithm:Sha512",
+        "P50-random-crypto-identity-type:DigestEncoding",
+        "P50-random-crypto-identity-ctor:DigestEncoding:Hex",
+        "P50-random-crypto-identity-type:Hasher",
+        "P50-random-crypto-identity-type:SecretBytes",
+        "P50-random-crypto-identity-type:UuidStyle",
+        "P50-random-crypto-identity-ctor:UuidStyle:Hyphenated",
+        "P50-random-crypto-identity-ctor:UuidStyle:Simple"
+      ],
+      "amendedApiIds": [
+        "IAPI-CDCACFEF0648",
+        "IAPI-3CC3B4A819EE",
+        "IAPI-F0360A941902",
+        "IAPI-0D955069A838",
+        "IAPI-33CF2B77C9CE",
+        "IAPI-EE82213AFF18",
+        "IAPI-6B929974FE33",
+        "IAPI-848BA7532F82"
+      ],
+      "countDelta": {
+        "candidate": 18,
+        "logical": 18,
+        "functions": 0,
+        "types": 7,
+        "constructors": 11,
+        "physical": 26
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "UUID生成/変換5関数とdeterministic random 3関数の完全契約、5公開型、13 constructor、8 physical ABIを追加した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-random-crypto-identity-portable-std-multi-layer-gap-002-first-judgment.md",
+      "addedApiIds": [
+        "P50-random-crypto-identity-type:EntropyError",
+        "P50-random-crypto-identity-ctor:EntropyError:Internal",
+        "P50-random-crypto-identity-ctor:EntropyError:Unavailable",
+        "P50-random-crypto-identity-type:IdentityError",
+        "P50-random-crypto-identity-ctor:IdentityError:ClockUnavailable",
+        "P50-random-crypto-identity-ctor:IdentityError:Entropy",
+        "P50-random-crypto-identity-ctor:IdentityError:Internal",
+        "P50-random-crypto-identity-ctor:IdentityError:InvalidTimestamp",
+        "P50-random-crypto-identity-type:UuidError",
+        "P50-random-crypto-identity-ctor:UuidError:InvalidEncoding",
+        "P50-random-crypto-identity-ctor:UuidError:InvalidLength",
+        "P50-random-crypto-identity-ctor:UuidError:InvalidVariant",
+        "P50-random-crypto-identity-ctor:UuidError:InvalidVersion",
+        "P50-random-crypto-identity-type:RangeError",
+        "P50-random-crypto-identity-ctor:RangeError:Empty",
+        "P50-random-crypto-identity-ctor:RangeError:Overflow",
+        "P50-random-crypto-identity-ctor:RangeError:Reversed",
+        "P50-random-crypto-identity-type:Rng"
+      ],
+      "amendedApiIds": [
+        "IAPI-7297F890C712",
+        "IAPI-3E395307C9B8",
+        "IAPI-4E15503DA7C8",
+        "IAPI-FB4FB7D46292",
+        "IAPI-5C7D01417DB2",
+        "IAPI-AE188D04D64C",
+        "IAPI-CAFA9484C492",
+        "IAPI-294C1A5F83FA"
+      ],
+      "countDelta": {
+        "candidate": 18,
+        "logical": 18,
+        "functions": 0,
+        "types": 5,
+        "constructors": 13,
+        "physical": 26
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "random sample/shuffle/seed/splitとsecure bytes/token 6関数の完全契約、4公開型、7 constructor、6 physical ABIを追加した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-random-crypto-identity-portable-std-multi-layer-gap-003-first-judgment.md",
+      "addedApiIds": [
+        "P50-random-crypto-identity-type:RandomAlgorithm",
+        "P50-random-crypto-identity-ctor:RandomAlgorithm:Stable",
+        "P50-random-crypto-identity-type:SampleError",
+        "P50-random-crypto-identity-ctor:SampleError:AllocationFailed",
+        "P50-random-crypto-identity-ctor:SampleError:CountExceedsLength",
+        "P50-random-crypto-identity-ctor:SampleError:RngUnavailable",
+        "P50-random-crypto-identity-type:SecretText",
+        "P50-random-crypto-identity-type:TokenAlphabet",
+        "P50-random-crypto-identity-ctor:TokenAlphabet:Alphanumeric",
+        "P50-random-crypto-identity-ctor:TokenAlphabet:HexLower",
+        "P50-random-crypto-identity-ctor:TokenAlphabet:UrlSafe"
+      ],
+      "amendedApiIds": [
+        "IAPI-B04CF78684DD",
+        "IAPI-00C14A1A94D8",
+        "IAPI-470F14B173E0",
+        "IAPI-3A147A168320",
+        "IAPI-F98BE6E6E7F4",
+        "IAPI-DFB2C096A938"
+      ],
+      "countDelta": {
+        "candidate": 11,
+        "logical": 11,
+        "functions": 0,
+        "types": 4,
+        "constructors": 7,
+        "physical": 17
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "profile.service HTTP 8関数を独立runtime-profile artifact、7公開型、9 constructor、8 versioned ABIへ収束した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-service-lifecycle-runtime-profile-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-profile-service-type:Router",
+        "P50-profile-service-type:ServeReport",
+        "P50-profile-service-type:Server",
+        "P50-profile-service-type:ServerOptions",
+        "P50-profile-service-type:ServiceError",
+        "P50-profile-service-type:ServiceErrorKind",
+        "P50-profile-service-ctor:ServiceErrorKind:BodyTooLarge",
+        "P50-profile-service-ctor:ServiceErrorKind:Closed",
+        "P50-profile-service-ctor:ServiceErrorKind:InvalidAddress",
+        "P50-profile-service-ctor:ServiceErrorKind:InvalidOptions",
+        "P50-profile-service-ctor:ServiceErrorKind:InvalidRoute",
+        "P50-profile-service-ctor:ServiceErrorKind:LimitExceeded",
+        "P50-profile-service-ctor:ServiceErrorKind:ProviderFailure",
+        "P50-profile-service-ctor:ServiceErrorKind:ProviderMissing",
+        "P50-profile-service-ctor:ServiceErrorKind:Unsupported",
+        "P50-profile-service-type:Shutdown"
+      ],
+      "amendedApiIds": [
+        "IAPI-737BA2516B83",
+        "IAPI-B472F6DD4118",
+        "IAPI-6A5C4724EED0",
+        "IAPI-D2252F1B2BB4",
+        "IAPI-273946802B33",
+        "IAPI-3DC53B617DAD",
+        "IAPI-69342B5418D9",
+        "IAPI-4E199C9234D8"
+      ],
+      "countDelta": {
+        "candidate": 16,
+        "logical": 16,
+        "functions": 0,
+        "types": 7,
+        "constructors": 9,
+        "physical": 24
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "profile.service lifecycle/supervisor前半8関数を14公開型、23 constructor、8 versioned ABI、単調shutdown状態機械へ収束した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-service-lifecycle-runtime-profile-multi-layer-gap-002-architecture-decision.md",
+      "addedApiIds": [
+        "P50-profile-service-lifecycle-type:ChildSpec",
+        "P50-profile-service-lifecycle-type:LifecycleError",
+        "P50-profile-service-lifecycle-type:LifecycleErrorKind",
+        "P50-profile-service-lifecycle-ctor:LifecycleErrorKind:Closed",
+        "P50-profile-service-lifecycle-ctor:LifecycleErrorKind:DeadlineExceeded",
+        "P50-profile-service-lifecycle-ctor:LifecycleErrorKind:InvalidOptions",
+        "P50-profile-service-lifecycle-ctor:LifecycleErrorKind:InvalidTransition",
+        "P50-profile-service-lifecycle-ctor:LifecycleErrorKind:ProviderFailure",
+        "P50-profile-service-lifecycle-type:Readiness",
+        "P50-profile-service-lifecycle-ctor:Readiness:Draining",
+        "P50-profile-service-lifecycle-ctor:Readiness:Ready",
+        "P50-profile-service-lifecycle-ctor:Readiness:Starting",
+        "P50-profile-service-lifecycle-ctor:Readiness:Stopped",
+        "P50-profile-service-lifecycle-type:ShutdownController",
+        "P50-profile-service-lifecycle-type:ShutdownOptions",
+        "P50-profile-service-lifecycle-type:ShutdownReason",
+        "P50-profile-service-lifecycle-ctor:ShutdownReason:Failure",
+        "P50-profile-service-lifecycle-ctor:ShutdownReason:ProviderStop",
+        "P50-profile-service-lifecycle-ctor:ShutdownReason:Requested",
+        "P50-profile-service-lifecycle-ctor:ShutdownReason:Signal",
+        "P50-profile-service-lifecycle-type:ShutdownReport",
+        "P50-profile-service-lifecycle-type:Supervisor",
+        "P50-profile-service-lifecycle-type:SupervisorEvent",
+        "P50-profile-service-lifecycle-type:SupervisorEventKind",
+        "P50-profile-service-lifecycle-ctor:SupervisorEventKind:ChildCreated",
+        "P50-profile-service-lifecycle-ctor:SupervisorEventKind:ChildFailed",
+        "P50-profile-service-lifecycle-ctor:SupervisorEventKind:ChildStarted",
+        "P50-profile-service-lifecycle-ctor:SupervisorEventKind:ChildStopped",
+        "P50-profile-service-lifecycle-ctor:SupervisorEventKind:QueueOverflow",
+        "P50-profile-service-lifecycle-ctor:SupervisorEventKind:SupervisorStopped",
+        "P50-profile-service-lifecycle-type:Worker",
+        "P50-profile-service-lifecycle-type:WorkerError",
+        "P50-profile-service-lifecycle-type:WorkerErrorKind",
+        "P50-profile-service-lifecycle-ctor:WorkerErrorKind:DeadlineExceeded",
+        "P50-profile-service-lifecycle-ctor:WorkerErrorKind:ProviderFailure",
+        "P50-profile-service-lifecycle-ctor:WorkerErrorKind:StartFailed",
+        "P50-profile-service-lifecycle-ctor:WorkerErrorKind:Stopped"
+      ],
+      "amendedApiIds": [
+        "IAPI-0B8876E3B060",
+        "IAPI-3A685B812F42",
+        "IAPI-2A613DDD1B1D",
+        "IAPI-7E172A8B7570",
+        "IAPI-DC2A97C02A45",
+        "IAPI-22CE570CC394",
+        "IAPI-3C8319A9AECF",
+        "IAPI-8D6AE37D0684"
+      ],
+      "countDelta": {
+        "candidate": 37,
+        "logical": 37,
+        "functions": 0,
+        "types": 14,
+        "constructors": 23,
+        "physical": 45
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "std.system.cliの公開署名が参照するExitCodeとValueDecoderを正準論理・物理surfaceへ追補した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-process-cli-portable-std-multi-layer-gap-001-architecture-decision.md",
+      "addedApiIds": [
+        "P50-system-cli-type:ExitCode",
+        "P50-system-cli-type:ValueDecoder"
+      ],
+      "amendedApiIds": [
+        "IAPI-79217944A08E",
+        "IAPI-A43ABE8A1C5C",
+        "IAPI-CD4D9AB1C48C",
+        "IAPI-3D740D76C3BD",
+        "IAPI-BE8F660BF2A4",
+        "IAPI-BAE6A76B4059",
+        "IAPI-8EF2513948D1",
+        "IAPI-84734B49BB06"
+      ],
+      "countDelta": {
+        "candidate": 2,
+        "logical": 2,
+        "functions": 0,
+        "types": 2,
+        "constructors": 0,
+        "physical": 2
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "std.system.processの8関数を4参照型、既存platform identity、persistent Command builder、bounded output、unique Child lifecycleへ収束した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-system-process-cli-portable-std-multi-layer-gap-003-architecture-decision.json",
+      "addedApiIds": [
+        "P50-system-process-type:Child",
+        "P50-system-process-type:OutputOptions",
+        "P50-system-process-type:ProcessOutput",
+        "P50-system-process-type:StdioOptions"
+      ],
+      "amendedApiIds": [
+        "CURRENT-platform-type:Command",
+        "IAPI-446804AB964E",
+        "IAPI-38C7C5C071A4",
+        "IAPI-A601E7AF1D0A",
+        "IAPI-09CDD67D8229",
+        "IAPI-6041A16D7F29",
+        "IAPI-580C0D3416B2",
+        "IAPI-670D8C56A41A",
+        "IAPI-E575C4D283FB"
+      ],
+      "countDelta": {
+        "candidate": 4,
+        "logical": 4,
+        "functions": 0,
+        "types": 4,
+        "constructors": 0,
+        "physical": 12
+      }
+    },
+    {
+      "workPackage": "P50-function-drift",
+      "reason": "std.system.process待機とstd.system.terminalの5関数を3参照型、3 constructor、Child状態機械、echo復元契約へ収束した",
+      "judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-system-process-cli-portable-std-multi-layer-gap-004-architecture-decision.json",
+      "addedApiIds": [
+        "P50-system-terminal-type:StandardStream",
+        "P50-system-terminal-type:TerminalError",
+        "P50-system-terminal-type:TerminalSize",
+        "P50-system-terminal-ctor:StandardStream:Stdin",
+        "P50-system-terminal-ctor:StandardStream:Stdout",
+        "P50-system-terminal-ctor:StandardStream:Stderr"
+      ],
+      "amendedApiIds": [
+        "IAPI-6C151CA5B86A",
+        "IAPI-149A4CC8156C",
+        "IAPI-47CC1DBCE62D",
+        "IAPI-BFD39033AE60",
+        "IAPI-3B2F0EECEE5A"
+      ],
+      "countDelta": {
+        "candidate": 6,
+        "logical": 6,
+        "functions": 0,
+        "types": 3,
+        "constructors": 3,
+        "physical": 11
+      }
+    }
+  ],
+  "refreezeConditions": [
+    "Cell、Ref、StatisticsError、StatisticsErrorKindの各判断がfirst judgmentで確定している",
+    "candidate、logical、physical、compatibilityの全投影が再生成済みである",
+    "旧snapshotから新snapshotへの追加・置換・除外理由が機械可読である",
+    "P06完了時にstatusをfrozen-p06へ更新し、後続追補は改訂owner・理由・API ID・件数差分を保存する"
+  ]
+}

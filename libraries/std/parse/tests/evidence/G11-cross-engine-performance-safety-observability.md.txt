@@ -1,0 +1,20 @@
+# G11 judgment: cross-engine / performance / safety / observability
+
+判定日: 2026-08-29
+
+判定: **Pass**
+
+## 根拠
+
+1. M1〜M3の公開corpusはmandatoryなMIR/native AOTで差分ゼロになった。
+2. opt-in observationはversioned schema、plan validation/dump、trace cap、rule timing、backtrack、allocation estimateをtext/bytes双方で提供する。
+3. 1 MiB release benchmarkはthroughput、overhead、RSS、allocation、plan size、compile/verify timeの固定budgetをすべて通過した。
+4. lexer spec、plan verifier、text、token、stream、CSTの12,000 iteration campaignはpanic、hang、unbounded diagnosticがゼロだった。
+5. fuzzで発見したtoken diagnostic explosionをresource limitへ修正し、回帰testで固定した。
+6. JITはblocked、Wasmはunsupportedとして構造化診断で拒否し、supportedとは表示しない。
+
+## 明示的な境界
+
+Miriは現stable toolchainでcomponent unavailableのためblockedであり、実行済みとは判定しない。G11 passは、共有libraryがsafe Rustであること、unit/property/fuzz/clippyがgreenであること、mandatory engineがMIR/nativeであるという計画上の境界に基づく。JIT/Wasmの昇格にはそれぞれruntime symbol setとportable providerの独立gateが必要である。
+
+詳細は[evidence](../evidence/g11-cross-engine-performance-safety-observability-20260829.md)を参照する。

@@ -1,0 +1,18 @@
+module Book.V06.SessionSummary
+
+use std.collections.list as List
+
+fn summarize(values: List<int>, count: int, total: int) -> (int, int) {
+  match List.pop_front(values) with
+  | Option.None -> (count, total)
+  | Some((head, rest)) -> summarize(rest, count + 1, total + head)
+}
+
+fn main() -> int {
+  let values = List.empty()
+    |> List.push_back(30)
+    |> List.push_back(45)
+    |> List.push_back(15)
+  let (count, total) = summarize(values, 0, 0)
+  if count == 3 && total == 90 then 0 else 1
+}

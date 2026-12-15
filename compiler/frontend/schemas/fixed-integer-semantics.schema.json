@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/fixed-integer-semantics-v1.schema.json",
+  "title": "Reml fixed-width integer differential semantics fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "cases"],
+  "properties": {
+    "schema": { "const": "reml.fixed-integer-semantics/1" },
+    "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/case" } }
+  },
+  "$defs": {
+    "integerType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signed", "bits"],
+      "properties": { "signed": { "type": "boolean" }, "bits": { "enum": [8, 16, 32, 64] } }
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ty", "decimal"],
+      "properties": {
+        "ty": { "$ref": "#/$defs/integerType" },
+        "decimal": { "type": "string", "pattern": "^-?(0|[1-9][0-9]*)$" }
+      }
+    },
+    "outcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "ty", "decimal"],
+          "properties": {
+            "status": { "const": "value" },
+            "ty": { "$ref": "#/$defs/integerType" },
+            "decimal": { "type": "string", "pattern": "^-?(0|[1-9][0-9]*)$" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "enum": ["overflow", "division_by_zero", "invalid_cast", "invalid_input", "type_mismatch"] } }
+        }
+      ]
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "operation", "left", "expected"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "operation": { "enum": ["add", "subtract", "multiply", "divide", "remainder", "cast"] },
+        "left": { "$ref": "#/$defs/value" },
+        "right": { "$ref": "#/$defs/value" },
+        "target": { "$ref": "#/$defs/integerType" },
+        "expected": { "$ref": "#/$defs/outcome" }
+      },
+      "allOf": [
+        { "if": { "properties": { "operation": { "const": "cast" } }, "required": ["operation"] }, "then": { "required": ["target"], "not": { "required": ["right"] } } },
+        { "if": { "properties": { "operation": { "enum": ["add", "subtract", "multiply", "divide", "remainder"] } }, "required": ["operation"] }, "then": { "required": ["right"], "not": { "required": ["target"] } } }
+      ]
+    }
+  }
+}

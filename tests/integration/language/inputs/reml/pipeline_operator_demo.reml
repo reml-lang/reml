@@ -1,0 +1,18 @@
+module samples.language_impl_samples.pipeline_operator_demo
+
+use builtin.std.io as IO
+use builtin.std.text as Text
+use builtin.std.text as Str
+
+/// パイプ演算子 `|>` の動作確認サンプル。
+/// 期待: 左項を右項呼び出しの先頭引数として渡すパイプラインが構文・型検査を通過すること。
+fn pipeline_text() -> Str {
+  "Hello"
+    |> std.text.append(", pipeline")
+    |> std.text.append(" operator")
+}
+
+pub fn main() -> Int {
+  println(pipeline_text());
+  0
+}

@@ -1,0 +1,24 @@
+effect Console : io {
+  operation log : Str -> Unit
+  operation ask : Str -> Str
+}
+
+fn greet() -> Str {
+  let name = perform Console::ask("name?")
+  perform Console::log("hi " + name)
+  name
+}
+
+handle greet() with
+  handler Console {
+    operation log(message, resume) {
+      println("LOG: " + message)
+      resume(())
+    }
+    operation ask(prompt, resume) {
+      resume("Reml")
+    }
+    return value {
+      value
+    }
+  }

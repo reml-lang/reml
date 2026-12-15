@@ -1,0 +1,10 @@
+module Book.V14.FfiArgumentType
+
+extern "C" {
+  @link_name("abs")
+  fn foreign_abs(value: int) -> int;
+}
+
+unsafe fn main() -> int !{ffi} {
+  unsafe { foreign_abs("wrong") }
+}

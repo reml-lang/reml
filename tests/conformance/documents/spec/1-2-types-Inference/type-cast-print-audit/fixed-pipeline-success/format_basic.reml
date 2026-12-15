@@ -1,0 +1,8 @@
+module SpecAudit.TypeCastPrint.FormatBasic
+
+fn main() -> Int {
+  let answer = 42
+  let s = format("answer={}", answer)
+  let _ = println(s)
+  0
+}

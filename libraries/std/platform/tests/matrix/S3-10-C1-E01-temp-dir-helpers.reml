@@ -1,0 +1,49 @@
+module Spec.Matrix.S3_10.C1.TempDirHelpers
+
+use std.system.env as Env
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Unit =
+  | Unit
+
+type EnvErrorKind =
+  | NotFound
+  | PermissionDenied
+  | InvalidEncoding
+  | UnsupportedPlatform
+  | IoFailure
+
+type EnvError = {
+  kind: EnvErrorKind,
+  message: Str,
+  key: Option<Str>,
+  context: Option<Str>,
+}
+
+type Path = Str
+
+fn Path.normalize_path(path: Path) -> Path =
+  path
+
+fn Env.get_temp_dir() -> Result<Path, EnvError> =
+  Ok("/tmp")
+
+fn Env.cache_dir(app: Str) -> Result<Path, EnvError> =
+  Ok(Path.normalize_path(app))
+
+fn Env.config_dir(app: Str) -> Result<Path, EnvError> =
+  Ok(Path.normalize_path(app))
+
+fn main() -> Int {
+  let _ = Env.get_temp_dir()
+  let _ = Env.cache_dir("reml")
+  let _ = Env.config_dir("reml")
+  0
+}

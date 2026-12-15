@@ -1,0 +1,51 @@
+---
+import { nav, sitePages } from '../lib/docs.mjs';
+import '../styles/site.css';
+
+const SITE_DESCRIPTION = 'Reml は、パーサーコンビネーターと静的保証に重点を置いたプログラミング言語です。';
+const { title, description, noindex = false, current = '/', crumbs = [] } = Astro.props;
+const trail = [{ label: 'ホーム', url: '/' }, ...crumbs];
+const site = sitePages.map((x) => ({ key: x.page.url, title: x.label, url: x.page.url }));
+const docs = nav.map((s) => ({ key: s.key, title: s.title, url: s.index.url }));
+// 「現在の状況」は文書の後ろに置く
+const top = [...site.slice(0, -1), ...docs, ...site.slice(-1)];
+---
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title ? `${title} — Reml` : 'Reml'}</title>
+  <meta name="description" content={description ?? SITE_DESCRIPTION}>
+  {noindex && <meta name="robots" content="noindex">}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="header-row">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">R</span><span class="brand-name">Reml</span></a>
+      <nav class="global-nav" aria-label="サイト全体">
+        {top.map((t) => <a href={t.url} aria-current={t.key === current ? 'page' : undefined}>{t.title}</a>)}
+      </nav>
+      <span class="channel">開発版（試作）</span>
+    </div>
+    <div class="locbar">
+      <span class="locbar-label">現在地</span>
+      <nav class="crumbs" aria-label="パンくずリスト">
+        <ol>
+          {trail.map((c, i) => (
+            <li>{i === trail.length - 1 ? <span aria-current="page">{c.label}</span> : c.url ? <a href={c.url}>{c.label}</a> : <span>{c.label}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+      <a class="locbar-map" href="/sitemap/">サイトマップ</a>
+    </div>
+  </header>
+  <slot />
+  <footer class="site-footer">
+    <span>本文はリポジトリ内の Markdown から生成しています。</span>
+    <a href="/sitemap/">サイトマップ</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+module tooling.e2e.thread_fiber_min
+
+
+pub type Fiber<T>
+
+effect Thread : fiber {
+  operation spawn : (fn() -> Int) -> Fiber<Int>
+  operation yield : Unit -> Unit
+  operation join : Fiber<Int> -> Int
+}
+
+fn worker(id: Int) -> Int {
+  perform Thread.yield(())
+  id
+}
+
+pub fn main() -> Int {
+  let a = perform Thread.spawn(|| worker(1))
+  let b = perform Thread.spawn(|| worker(2))
+  let _ = perform Thread.join(a)
+  let _ = perform Thread.join(b)
+  0
+}

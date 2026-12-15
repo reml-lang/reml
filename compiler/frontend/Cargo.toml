@@ -1,0 +1,58 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_frontend"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "reml_frontend"
+path = "src/lib.rs"
+doctest = false
+
+[[bin]]
+name = "reml_frontend"
+path = "src/bin/reml_frontend.rs"
+
+[[bin]]
+name = "remlc"
+path = "src/bin/remlc.rs"
+
+[features]
+default = []
+schema = ["schemars", "reml_analysis/schema"]
+time = []
+metrics = []
+
+[dependencies]
+reml_lsp = { path = "../../tools/lsp" }
+reml_fmt = { path = "../../tools/fmt" }
+reml_analysis = { path = "../analysis", features = ["comptime"] }
+ed25519-dalek = "2.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+indexmap = { version = "1.9", features = ["serde"] }
+smallvec = { version = "1.11", features = ["serde"] }
+smol_str = { version = "0.2", features = ["serde"] }
+ureq = "2.10"
+url = "2.5"
+uuid = { version = "1.8", features = ["serde", "v4", "v5"] }
+reml_adapter = { path = "../../runtime/hosts/adapter" }
+reml_analysis_model = { path = "../analysis/model" }
+reml_api_ids = { path = "../../libraries/std/api/ids" }
+reml_mir = { path = "../mir" }
+reml_contracts = { path = "../contracts" }
+reml_interpreter = { path = "../interpreter" }
+reml_runtime = { path = "../../runtime", features = ["metrics"] }
+reml_runtime_core = { path = "../../runtime/core" }
+reml_syntax = { path = "../syntax" }
+schemars = { version = "0.8", optional = true, features = ["uuid1"] }
+tempfile = "3.9"
+toml_edit = "0.22"
+
+[dev-dependencies]
+insta = { version = "1.44", features = ["yaml"] }
+libc = "0.2"
+reml_runtime_ffi = { path = "../../runtime/ffi", features = ["prelude", "link_runtime"] }
+test-case = "3.3"

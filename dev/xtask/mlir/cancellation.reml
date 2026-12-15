@@ -1,0 +1,63 @@
+use std.concurrency.task as Task
+
+fn mark(path: Str) !{io, io.blocking} {
+  let _ = std.io.with_writer(std.path.from_string(path), |_writer| Ok(()))
+}
+
+fn started(path: Str) -> bool !{io, io.blocking} {
+  Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
+}
+
+fn spin(path: Str) -> i64 {
+  defer {
+    var cleanup: i64 = 0
+    while cleanup < 2 { cleanup = cleanup + 1 }
+    if cleanup == 2 then { let _ = std.io.println("同期関数の後始末") }
+  }
+  while true {
+    defer { let _ = std.io.println("外側の後始末") }
+    var first = true
+    while true {
+      if first then {
+        first = false
+        mark(path)
+      }
+    }
+  }
+  0
+}
+
+fn invoke(callback: (Str) -> i64, path: Str) -> i64 {
+  defer { let _ = std.io.println("間接呼び出しの後始末") }
+  callback(path)
+}
+
+fn cancel_running(indirect: bool, path: Str) -> bool {
+  let task = spawn async {
+    if indirect { invoke(spin, path) } else { spin(path) }
+  }
+  while !started(path) { () }
+  Task.cancel(task, Some("反復を取り消す"))
+  match join task with
+  | Err(error) -> match error.kind with
+    | AsyncErrorKind.Cancelled -> error.message == "反復を取り消す"
+    | _ -> false
+  | _ -> false
+}
+
+fn finite() -> i64 {
+  var i: i64 = 0
+  while i < 42 { i = i + 1 }
+  i
+}
+
+fn main() -> i64 {
+  let task = spawn async { finite() }
+  match join task with
+  | Ok(42) -> {
+      if cancel_running(false, "direct-ready") && cancel_running(true, "indirect-ready") {
+        42
+      } else { 1 }
+    }
+  | _ -> 2
+}

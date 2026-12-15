@@ -1,0 +1,15 @@
+module Runtime.Smoke.StdCanonicalRuntimeVerifyRequirementSet
+
+use std.system.runtime as Runtime
+
+fn reml_rt_test_requirement_set_sample_v1(seed: Int) -> CapabilityRequirementSet
+
+fn contract_abi_verify() -> Int {
+  let _ = Runtime.verify_requirement_set(reml_rt_test_requirement_set_sample_v1(10))
+  0
+}
+
+fn main() -> Int {
+  let _ = contract_abi_verify()
+  0
+}

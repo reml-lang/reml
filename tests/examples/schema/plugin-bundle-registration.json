@@ -1,0 +1,24 @@
+{
+  "bundle_id": "bundle.demo",
+  "bundle_version": "0.1.0",
+  "plugins": [
+    {
+      "manifest_path": "plugin/reml.toml",
+      "runtime_artifacts": [
+        {
+          "kind": "wasm",
+          "target": "native",
+          "path_or_uri": "plugin/plugin.wasm",
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "signature": "sig-artifact",
+          "capability_profile": "safe",
+          "stage_requirement": "exact:stable"
+        }
+      ]
+    }
+  ],
+  "signature": {
+    "algorithm": "digest-only-v1",
+    "bundle_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

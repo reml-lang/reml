@@ -1,0 +1,210 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {
+    "name": "reml-frontend",
+    "version": "0.0.0"
+  },
+  "target_contract": {
+    "name": "reml-backend-mir",
+    "version": "0.4"
+  },
+  "functions": [
+    {
+      "name": "effect_wave",
+      "span": {
+        "start": 0,
+        "end": 120
+      },
+      "attributes": [],
+      "params": [],
+      "return_type": "i64",
+      "body": 7,
+      "exprs": [
+        {
+          "id": 0,
+          "span": {
+            "start": 1,
+            "end": 3
+          },
+          "ty": "()",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "unit"
+            }
+          }
+        },
+        {
+          "id": 1,
+          "span": {
+            "start": 4,
+            "end": 20
+          },
+          "ty": "i64",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "perform_call",
+            "call": {
+              "effect_op_id": 6335806727100030653,
+              "effect": {
+                "name": "Counter::next",
+                "span": {
+                  "start": 12,
+                  "end": 18
+                }
+              },
+              "argument": 0
+            }
+          }
+        },
+        {
+          "id": 2,
+          "span": {
+            "start": 21,
+            "end": 22
+          },
+          "ty": "i64",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "int",
+              "value": 1,
+              "raw": "1",
+              "base": "base10"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "span": {
+            "start": 23,
+            "end": 32
+          },
+          "ty": "i64",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "resume",
+            "value": 2
+          }
+        },
+        {
+          "id": 4,
+          "span": {
+            "start": 23,
+            "end": 34
+          },
+          "ty": "i64",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "block",
+            "statements": [],
+            "tail": 3,
+            "defers": [],
+            "defer_lifo": []
+          }
+        },
+        {
+          "id": 5,
+          "span": {
+            "start": 35,
+            "end": 45
+          },
+          "ty": "i64",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "block",
+            "statements": [],
+            "tail": 1,
+            "defers": [],
+            "defer_lifo": []
+          }
+        },
+        {
+          "id": 6,
+          "span": {
+            "start": 35,
+            "end": 90
+          },
+          "ty": "i64",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "handle",
+            "target": 5,
+            "handler": {
+              "name": "Counter",
+              "entries": [
+                {
+                  "kind": "operation",
+                  "name": "next",
+                  "params": [
+                    {
+                      "name": "_unit",
+                      "span": {
+                        "start": 50,
+                        "end": 55
+                      },
+                      "ty": "()"
+                    },
+                    {
+                      "name": "resume",
+                      "span": {
+                        "start": 57,
+                        "end": 63
+                      },
+                      "ty": "fn(i64) -> i64"
+                    }
+                  ],
+                  "body": 4,
+                  "span": {
+                    "start": 46,
+                    "end": 70
+                  }
+                },
+                {
+                  "kind": "return",
+                  "value_ident": "value",
+                  "body": 2,
+                  "span": {
+                    "start": 71,
+                    "end": 84
+                  }
+                }
+              ],
+              "span": {
+                "start": 40,
+                "end": 90
+              },
+              "effect_meta": {
+                "effect_tag": "io",
+                "stage": "experimental",
+                "capability_id": "runtime.effects"
+              }
+            }
+          }
+        },
+        {
+          "id": 7,
+          "span": {
+            "start": 35,
+            "end": 92
+          },
+          "ty": "i64",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "effect_block",
+            "body": 6
+          }
+        }
+      ],
+      "dict_ref_ids": []
+    }
+  ],
+  "active_patterns": [],
+  "dict_refs": [],
+  "impls": {},
+  "qualified_calls": {},
+  "impl_registry_duplicates": [],
+  "impl_registry_unresolved": []
+}

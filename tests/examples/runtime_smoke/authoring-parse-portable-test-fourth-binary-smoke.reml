@@ -1,0 +1,26 @@
+module Runtime.Smoke.AuthoringParsePortableTestFourthBinary
+
+use std.parse as Parse
+use std.text as Text
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let wide_result = Parse.run_bytes(
+    Parse.bytes.varint_wide(10),
+    Text.utf8.encode("@"),
+    config,
+  )
+  let wide_ok = match wide_result.value with
+    | Some(value) -> value.bit_width == 7
+    | Option.None -> false
+  let zigzag_ok = match Parse.run_bytes(
+    Parse.bytes.zigzag(10),
+    Text.utf8.encode("\u{9}"),
+    config,
+  ).value with
+    | Some(value) -> value == -5
+    | Option.None -> false
+  if wide_ok && zigzag_ok
+  then { let _ = println("portable parse test fourth binary=ok"); 0 }
+  else { let _ = println("portable parse test fourth binary=ng"); 1 }
+}

@@ -1,0 +1,31 @@
+pub opaque type PlatformInfo
+
+pub type RunConfigTarget = {
+  features: Set<Str>,
+  extra: Map<Str, Str>,
+}
+
+pub type RunConfigExtensions = {
+  target: RunConfigTarget,
+}
+
+pub type RunConfig = {
+  extensions: RunConfigExtensions,
+}
+
+pub type RuntimeCapability = Str
+pub type TargetCapability = Str
+
+fn platform_info() -> PlatformInfo = todo
+fn platform_features() -> Set<Str> = todo
+fn runtime_capabilities() -> Set<RuntimeCapability> = todo
+fn enable_simd_pipeline() -> () = ()
+fn has_target_capability(cap: TargetCapability) -> Bool = todo
+
+fn apply_platform_defaults(cfg: RunConfig) -> RunConfig {
+  let info = platform_info()
+  let _ = if runtime_capabilities().contains("simd") then enable_simd_pipeline() else ()
+  let _ = if platform_features().contains("packrat_default") then cfg.extensions.target.features.insert("packrat_default") else cfg.extensions.target.features
+  let _ = if has_target_capability("fs.case_insensitive") then cfg.extensions.target.extra.insert("fs.case", "insensitive") else cfg.extensions.target.extra
+  cfg
+}

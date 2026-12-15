@@ -1,0 +1,10 @@
+module Book.V11.UrlSurface
+
+use std.net.url as Url
+
+fn main() -> int {
+  let parsed: Result<Url, UrlError> = Url.parse("https://example.test/v1")
+  match parsed with
+    | Ok(url) -> if Url.to_text(url) == "https://example.test/v1" then 0 else 1
+    | Err(_) -> 1
+}

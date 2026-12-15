@@ -1,0 +1,13 @@
+module Book.V15.ObservabilityBudget
+
+type Budget = { trace_per_mille: int, metric_series: int, log_bytes_per_second: int }
+
+fn within_budget(b: Budget) -> bool {
+  b.trace_per_mille >= 0 && b.trace_per_mille <= 1000 &&
+  b.metric_series >= 0 && b.metric_series <= 500 &&
+  b.log_bytes_per_second >= 0 && b.log_bytes_per_second <= 100000
+}
+
+fn main() -> int {
+  if within_budget({ trace_per_mille: 10, metric_series: 120, log_bytes_per_second: 20000 }) then 0 else 1
+}

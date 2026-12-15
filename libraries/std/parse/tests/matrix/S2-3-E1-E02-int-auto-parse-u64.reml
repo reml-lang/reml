@@ -1,0 +1,19 @@
+module Spec.Matrix.S2_3.E1.IntAutoParseU64
+
+use std.parse as Parse
+let sc: Parser<()> = Parse.skip_many(Parse.whitespace())
+let parser = Parse.lexeme_with(Parse.int_auto(), sc)
+
+fn main() -> Bool {
+  let auto_ok =
+    match Parse.run(parser, "0xff", Parse.run_config.default()).value with
+      | Some(_) -> true
+      | Option.None -> false
+
+  let u64_ok =
+    match Parse.parse_u64("42", 10) with
+      | Ok(value) -> value == 42
+      | Err(_) -> false
+
+  auto_ok && u64_ok
+}

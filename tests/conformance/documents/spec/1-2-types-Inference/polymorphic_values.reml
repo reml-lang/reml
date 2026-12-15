@@ -1,0 +1,6 @@
+fn main() -> int {
+  let id = |value| value
+  let number = id(40)
+  let flag = id(true)
+  if flag then number + 2 else 0
+}

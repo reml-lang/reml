@@ -1,0 +1,11 @@
+pub fn add_small(a: u16, b: u16) -> u16 {
+  a + b
+}
+
+pub fn checked_divide(value: i64) -> i64 {
+  if value == 0 { panic("division by zero") } else { 42 / value }
+}
+
+pub fn do_nothing() -> () {
+  ()
+}

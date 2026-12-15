@@ -1,0 +1,8 @@
+module Spec.Matrix.S2_3.D1.IdentifierProfileConfusableWarn
+
+use std.errors
+
+fn main() -> Int {
+  let pаss = 1
+  0
+}

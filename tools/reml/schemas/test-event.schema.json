@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.dev/schemas/test-event.schema.json",
+  "title": "Reml structured test event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case", "status", "engine"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "case": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["passed", "failed"] },
+    "engine": { "enum": ["aot", "llvm_jit", "mir", "unknown"] },
+    "diagnostic_code": { "type": ["string", "null"] },
+    "actual": { "type": ["string", "null"] },
+    "expected": { "type": ["string", "null"] },
+    "span": { "type": ["string", "null"] }
+  }
+}

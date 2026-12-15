@@ -1,0 +1,18 @@
+extern "C" {
+  fn save_number(value: UInt64) -> ();
+  fn read_number() -> UInt64;
+  fn difference(a: Int32, b: Int32) -> Int32;
+  fn high_bits(value: UInt32) -> UInt32;
+  fn divide_number(a: Float64, b: Float64) -> Float64;
+}
+
+unsafe fn main() -> i64 {
+  unsafe {
+    save_number(9223372036854775850)
+    if read_number() != 9223372036854775850 then { return 1 }
+    if difference(-30, 12) != -42 then { return 2 }
+    if high_bits(42) != 2147483690 then { return 3 }
+    if divide_number(84.0, 2.0) != 42.0 then { return 4 }
+    42
+  }
+}

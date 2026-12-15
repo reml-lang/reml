@@ -1,0 +1,76 @@
+module Runtime.Smoke.AuthoringParsePortableTestThird
+
+use std.parse as Parse
+use std.text as Text
+
+fn int_value_is(result: ParseResult<Int>, expected: Int) -> Bool {
+  match result.value with
+    | Some(value) -> value == expected
+    | Option.None -> false
+}
+
+fn bytes_text_is(value: Bytes, expected: Str) -> Bool {
+  match Text.utf8.decode(value) with
+    | Ok(text) -> text == expected
+    | Err(_) -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let take_ok = match Parse.run_bytes(
+    Parse.bytes.take(2),
+    Text.utf8.encode("ABC"),
+    config,
+  ).value with
+    | Some(value) -> bytes_text_is(value, "AB")
+    | Option.None -> false
+  let take_reject_ok = match Parse.run_bytes(
+    Parse.bytes.take(2),
+    Text.utf8.encode("A"),
+    config,
+  ).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let u8_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.u8(), Text.utf8.encode("A"), config),
+    65,
+  )
+  let u16_be_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.u16_be(), Text.utf8.encode("AB"), config),
+    16706,
+  )
+  let u16_le_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.u16_le(), Text.utf8.encode("AB"), config),
+    16961,
+  )
+  let u32_be_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.u32_be(), Text.utf8.encode("ABCD"), config),
+    1094861636,
+  )
+  let u32_le_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.u32_le(), Text.utf8.encode("ABCD"), config),
+    1145258561,
+  )
+  let wide_ok = match Parse.run_bytes(
+    Parse.bytes.unsigned_wide(8, "big"),
+    Text.utf8.encode("ABCDEFGH"),
+    config,
+  ).value with
+    | Some(value) -> value.bit_width == 63 && bytes_text_is(value.bytes_be, "ABCDEFGH")
+    | Option.None -> false
+  let varint_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.varint(10), Text.utf8.encode("\u{7f}"), config),
+    127,
+  )
+  if take_ok &&
+    take_reject_ok &&
+    u8_ok &&
+    u16_be_ok &&
+    u16_le_ok &&
+    u32_be_ok &&
+    u32_le_ok &&
+    wide_ok &&
+    varint_ok
+  then { let _ = println("portable parse test third=ok"); 0 }
+  else { let _ = println("portable parse test third=ng"); 1 }
+}

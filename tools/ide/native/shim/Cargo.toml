@@ -1,0 +1,21 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_ide_shim"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+doctest = false
+
+[dependencies]
+reml_syntax = { path = "../../../../compiler/syntax" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "debuginfo"
+
+# Keep this crate outside any enclosing workspace.
+[workspace]

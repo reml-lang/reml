@@ -1,0 +1,6 @@
+module Book.V15.RolloutPercentType
+
+type Rollout = { percent: int, rollback: bool }
+fn safe(plan: Rollout) -> bool { plan.percent <= 100 && plan.rollback }
+
+fn main() -> int { if safe({ percent: "five", rollback: true }) then 0 else 1 }

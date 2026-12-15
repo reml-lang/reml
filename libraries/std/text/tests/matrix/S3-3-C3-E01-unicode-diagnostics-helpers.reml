@@ -1,0 +1,23 @@
+module Spec.Matrix.S3_3.C3.UnicodeDiagnosticsHelpers
+
+type alias Span = { start: Int, end: Int }
+
+type UnicodeErrorKind =
+  | InvalidUtf8
+  | UnsupportedScalar
+  | UnsupportedLocale
+
+type alias UnicodeError = { kind: UnicodeErrorKind, message: Str }
+
+type alias ParseError = Str
+type alias GuardDiagnostic = Str
+
+fn unicode_error_to_parse_error(span: Span, err: UnicodeError, phase: Str) -> ParseError =
+  err.message
+
+fn unicode_error_to_diagnostic(span: Span, err: UnicodeError, phase: Str) -> GuardDiagnostic =
+  err.message
+
+fn main() -> GuardDiagnostic {
+  unicode_error_to_diagnostic({ start: 0, end: 1 }, { kind: InvalidUtf8, message: "bad" }, "lex")
+}

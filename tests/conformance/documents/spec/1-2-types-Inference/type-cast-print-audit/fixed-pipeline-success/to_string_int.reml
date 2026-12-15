@@ -1,0 +1,8 @@
+module SpecAudit.TypeCastPrint.ToStringInt
+
+fn main() -> Int {
+  let n = 42
+  let s = n.to_string()
+  let _ = println(s)
+  0
+}

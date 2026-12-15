@@ -1,0 +1,4 @@
+reml fmt --check examples/book/V08/runnable/unit_limit.reml
+reml check examples/book/V08/runnable/unit_limit.reml
+reml test --engine mir --report json examples/book/V08/runnable/unit_limit.reml
+reml run --engine mir examples/book/V08/runnable/unit_limit.reml

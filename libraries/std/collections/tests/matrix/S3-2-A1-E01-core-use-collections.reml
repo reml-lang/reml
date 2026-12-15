@@ -1,0 +1,19 @@
+module Spec.Matrix.S3_2.A1.StdUseCollections
+
+use std.collections.buffer as Work
+use std.collections.list as StdList
+use std.collections.map as StdMap
+use std.collections.set as StdSet
+use std.collections.table as StdTable
+use std.collections.slot as SlotOps
+
+fn main() -> int {
+  let _empty: List<int> = StdList.empty()
+  let items = Buffer([1, 2, 3])
+  let _map: Map<string, int> = StdMap.empty_map()
+  let _set: Set<string> = StdSet.empty()
+  let _table: Table<string, int> = StdTable.new_table()
+  let slot = Slot(1)
+  let _shared = SlotOps.share(slot)
+  if Work.len(items) == 3 then 0 else 1
+}

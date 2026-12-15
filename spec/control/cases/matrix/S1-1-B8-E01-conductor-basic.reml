@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.B8.ConductorBasic
+
+fn parser() -> Int = 1
+
+fn pipeline() -> ExecutionGraph<Unit, Int> =
+  std.concurrency.plan.flow(parser)
+
+fn main() -> Int {
+  0
+}

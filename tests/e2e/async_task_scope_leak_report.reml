@@ -1,0 +1,21 @@
+module tooling.e2e.async_task_scope_leak_report
+
+
+extern "C" fn reml_async_sleep_ms(ms: Int) -> Int;
+extern "C" fn reml_async_task_scope_begin(origin: Int) -> Int;
+extern "C" fn reml_async_task_scope_end(scope_id: Int) -> Unit;
+
+fn run_scope() -> Int {
+  let scope_id = reml_async_task_scope_begin(0)
+  let _ = spawn async {
+    let _ = reml_async_sleep_ms(30)
+    1
+  }
+  reml_async_task_scope_end(scope_id)
+  42
+}
+
+pub fn main() -> Int {
+  let value = run_scope()
+  if value == 42 then 42 else 0
+}

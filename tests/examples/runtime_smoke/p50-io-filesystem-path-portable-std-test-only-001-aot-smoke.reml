@@ -1,0 +1,10 @@
+module Runtime.Smoke.P50IoFilesystemPathPortableStdTestOnly001Aot
+
+use std.io as IO
+
+fn main() -> Int !{io} {
+  let text = "p50-println"
+  IO.println(text)
+  IO.println(text)
+  0
+}

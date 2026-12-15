@@ -1,0 +1,35 @@
+use std.concurrency.resource.resource_limit_set as ResourceLimits
+use std.concurrency.plan as Plan
+
+fn source() -> int = 40
+fn sink(value: int) -> int = value + 2
+
+@dsl_export(name: "pipeline")
+pub fn pipeline() -> ExecutionGraph<(), int> =
+  Plan.then_step(
+    Plan.flow(source),
+    sink,
+  )
+
+fn options() -> PlanRunOptions {
+  let strategy = ExecutionStrategy.Serial
+  let error = ErrorPropagationPolicy.FailFast
+  let scheduling = SchedulingPolicy.Auto
+  let backpressure = BackpressurePolicy.Block
+  let resources = ResourceLimits.new(None, None)
+  {
+    execution: {
+      strategy: strategy,
+      error: error,
+      scheduling: scheduling,
+      backpressure: backpressure,
+    },
+    resources: resources,
+  }
+}
+
+
+fn main() -> Int =
+  match Plan.run(pipeline(), (), options()) with
+  | Ok(value) -> value
+  | Err(_) -> 1

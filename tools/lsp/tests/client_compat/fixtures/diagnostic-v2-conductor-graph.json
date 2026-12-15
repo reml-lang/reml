@@ -1,0 +1,53 @@
+[
+  {
+    "schema_version": "2.0.0-draft",
+    "id": "7ccf53d8-f97a-40e5-9f43-bf2538e59870",
+    "message": "conductor 依存グラフを監査 metadata へ mirror しました",
+    "severity": 3,
+    "domain": "audit",
+    "codes": ["conductor.graph.snapshot"],
+    "primary": {
+      "file": "file:///workspace/tests/integration/language/inputs/reml/conductor_data_pipeline.reml",
+      "start_line": 120,
+      "start_col": 2,
+      "end_line": 120,
+      "end_col": 18
+    },
+    "audit_metadata": {
+      "conductor.id": "data_pipeline",
+      "conductor.node": "transform",
+      "conductor.depends_on": ["source"],
+      "conductor.dependency_graph": {
+        "nodes": ["source", "transform", "sink"],
+        "edges": [
+          { "from": "source", "to": "transform" },
+          { "from": "transform", "to": "sink" }
+        ],
+        "channels": [
+          { "from": "source", "to": "transform", "channel": "source.items" },
+          { "from": "transform", "to": "sink", "channel": "transform.events" }
+        ]
+      }
+    },
+    "audit": {
+      "audit_id": "audit-conductor-graph-01",
+      "metadata": {
+        "conductor.id": "data_pipeline",
+        "conductor.node": "transform",
+        "conductor.depends_on": ["source"],
+        "conductor.dependency_graph": {
+          "nodes": ["source", "transform", "sink"],
+          "edges": [
+            { "from": "source", "to": "transform" },
+            { "from": "transform", "to": "sink" }
+          ],
+          "channels": [
+            { "from": "source", "to": "transform", "channel": "source.items" },
+            { "from": "transform", "to": "sink", "channel": "transform.events" }
+          ]
+        }
+      }
+    },
+    "timestamp": "2026-03-16T11:52:00Z"
+  }
+]

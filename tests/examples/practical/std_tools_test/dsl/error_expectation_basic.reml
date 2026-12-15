@@ -1,0 +1,41 @@
+module Examples.Practical.StdToolsTest.Dsl.ErrorExpectationBasic
+
+use std.parse as Parse
+use std.tools.test as Test
+
+type Expr =
+  | Int(int)
+  | Add(Expr, Expr)
+
+type AtSpec =
+  | Offset(int)
+  | LineCol(line: int, col: int)
+
+type ErrorExpectation = {
+  code: string,
+  at: Option<AtSpec>,
+  message: Option<string>,
+}
+
+type DslExpectation =
+  | Error(ErrorExpectation)
+
+type DslCase = {
+  name: Option<string>,
+  source: string,
+  expect: DslExpectation,
+}
+
+fn main() -> string {
+  let at = match Test.at.offset(3) with
+    | Ok(at) -> at
+    | Err(_) -> return "dsl:error"
+  let error = Test.error_expectation("parser.unexpected_eof", Some(at), None)
+  let expectation = Test.expectation.error(error)
+  let parser_case = Test.case("unexpected_eof", "1 +", expectation)
+  let parser: Parser<Expr> = Parse.ok(Int(1))
+  let outcome = Test.test_parser(parser, [parser_case])
+  match outcome with
+    | Ok(_) -> "dsl:ok"
+    | Err(_) -> "dsl:error"
+}

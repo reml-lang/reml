@@ -1,0 +1,49 @@
+pub type Serialize
+pub type Deserialize
+pub type DslSender<T>
+pub type DslReceiver<T>
+pub type Codec<S, R>
+pub type OverflowPolicy
+pub type AsyncError
+pub type DslSpec<T>
+pub type AsyncStream<T>
+pub type ExecutionStrategy
+pub type ErrorPropagationPolicy
+pub type SchedulingPolicy
+pub type MemoryLimit
+pub type CpuQuota
+pub type Json
+
+pub type Channel<Send, Recv> = {
+  sender: DslSender<Send>,
+  receiver: DslReceiver<Recv>,
+  codec: Codec<Send, Recv>,
+  buffer_size: Int,
+  overflow: OverflowPolicy,
+}
+
+fn create_channel<S, R>(buffer_size: Int, codec: Codec<S, R>) -> Result<(DslSender<S>, DslReceiver<R>), AsyncError> // `effect {io.async}`
+fn merge_channels<T>(receivers: List<DslReceiver<T> >) -> DslReceiver<T>                                            // `effect {io.async}`
+fn split_channel<T>(receiver: DslReceiver<T>, predicate: (T) -> Bool) -> (DslReceiver<T>, DslReceiver<T>)           // `effect {io.async}`
+fn with_execution_plan<T>(dsl: DslSpec<T>, plan: ExecutionPlan) -> DslSpec<T>                                     // `effect {io.async}`
+fn with_plan<T>(stream: AsyncStream<T>, plan: ExecutionPlan) -> AsyncStream<T>                                    // `effect {io.async}`
+fn with_resource_limits<T>(dsl: DslSpec<T>, limits: ResourceLimitSet) -> DslSpec<T>                               // `effect {io.async}`
+
+pub type ExecutionPlan = {
+  strategy: ExecutionStrategy,
+  backpressure: BackpressurePolicy,
+  error: ErrorPropagationPolicy,
+  scheduling: SchedulingPolicy,
+}
+
+pub type ResourceLimitSet = {
+  memory: Option<MemoryLimit>,
+  cpu: Option<CpuQuota>,
+  annotations: Map<Str, Json>,
+}
+
+fn std.concurrency.resource.resource_limit_set.new(memory: Option<MemoryLimit>, cpu: Option<CpuQuota>) -> ResourceLimitSet
+
+pub enum BackpressurePolicy = Drop | DropOldest | Buffer(Int) | Block | Adaptive { high_watermark: Int, low_watermark: Int, strategy: AdaptiveStrategy }
+
+pub enum AdaptiveStrategy = DropNewest | SlowProducer | SignalDownstream

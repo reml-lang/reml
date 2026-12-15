@@ -1,0 +1,11 @@
+module Examples.Practical.StdText.Unicode.GraphemeBoundary
+
+use std.text as Text
+use std.text.unicode as Unicode
+
+fn main() -> int {
+  let sample = "e\u0301"  // 分解形
+  let _ = Unicode.normalize(sample, NormalizationForm.Nfc)
+  let _ = Text.find(sample, TextPattern.GraphemeSeq(Unicode.grapheme.graphemes("e\u0301")))
+  0
+}

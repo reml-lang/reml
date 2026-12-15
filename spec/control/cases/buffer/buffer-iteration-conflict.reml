@@ -1,0 +1,13 @@
+fn main() -> int {
+  let values = [3, 1, *];
+  let shared = std.collections.buffer.share(values);
+  defer {
+    shared.push(8);
+    let _ = println("released");
+  }
+  for value in values {
+    shared.swap(0, 1);
+    let _ = println("unreachable");
+  }
+  1
+}

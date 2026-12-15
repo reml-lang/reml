@@ -1,0 +1,56 @@
+module Spec.Matrix.S3_5.E2.PathSecurityHelpers
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+
+type alias PathBuf = { raw: Str }
+
+type alias SecurityPolicy = {
+  allowed_roots: List<PathBuf>,
+  allow_relative: Bool,
+  allow_symlinks: Bool,
+}
+
+type alias PathSecurityError = {
+  kind: PathSecurityErrorKind,
+  message: Str,
+  path: Option<PathBuf>,
+  reason: Str,
+}
+
+type PathSecurityErrorKind =
+  | InvalidInput
+  | SandboxViolation
+  | SymlinkViolation
+  | CapabilityDenied
+  | Io
+
+type alias SecurityError = PathSecurityError
+type alias SecurityErrorKind = PathSecurityErrorKind
+
+fn path(text: Str) -> Result<PathBuf, PathSecurityError> = Ok({ raw: text })
+fn validate_path(path: PathBuf, policy: SecurityPolicy) -> Result<PathBuf, PathSecurityError> =
+  match policy.allow_relative with
+    true -> Ok(path)
+    false -> Err({ kind: InvalidInput, message: "denied", path: Some(path), reason: "relative_path_denied" })
+fn sandbox_path(path: PathBuf, root: PathBuf) -> Result<PathBuf, PathSecurityError> =
+  Ok({ raw: root.raw + "/" + path.raw })
+fn is_safe_symlink(path: PathBuf) -> Result<Bool, PathSecurityError> = Ok(false)
+
+fn main() -> Result<Bool, PathSecurityError> {
+  let root = { raw: "/srv/app" }
+  let policy = { allowed_roots: [root], allow_relative: false, allow_symlinks: false }
+  let raw = try path("tmp/config.toml")
+  let validated = try validate_path(raw, policy)
+  let sandboxed = try sandbox_path(validated, root)
+  let _ = try is_safe_symlink(sandboxed)
+  Ok(true)
+}

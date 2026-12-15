@@ -1,0 +1,33 @@
+use std.interop.c.types.size_t
+
+extern "C" {
+  @ownership(parameter: "rows", mode: "borrowed", length: "count", empty: "null")
+  fn read_rows(rows: &[[u16; 4]], count: size_t) -> u32;
+
+  @link_name("read_rows")
+  @ownership(parameter: "rows", mode: "borrowed", length: "count", empty: "non_null")
+  fn read_raw_row(rows: Ptr<[u16; 4]>, count: size_t) -> u32;
+}
+
+fn to_length(value: u64) -> Result<size_t, NumericConversionError> =
+  std.math.convert.try_into(value)
+
+unsafe fn main() -> i64 {
+  unsafe {
+    let first: [u16; 4] = [1, 2, 3, 4];
+    let second: [u16; 4] = [5, 6, 7, 14];
+    let rows: [[u16; 4]; 2] = [first, second];
+    let empty: [[u16; 4]; 0] = [];
+    let raw = std.interop.c.raw.addr_of(first);
+    match (to_length(0), to_length(1), to_length(2)) {
+      | (Ok(zero), Ok(one), Ok(two)) -> {
+          let all = read_rows(rows, two);
+          let no_rows = read_rows(empty, zero);
+          let one_row = read_raw_row(raw, one);
+          let addressed_empty = read_raw_row(raw, zero);
+          if all == 42 && no_rows == 10 && one_row == 10 && addressed_empty == 20 { 42 } else { 1 }
+        }
+      | _ -> 2
+    }
+  }
+}

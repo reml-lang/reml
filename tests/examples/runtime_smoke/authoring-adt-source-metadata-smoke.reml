@@ -1,0 +1,26 @@
+module RuntimeSmoke.AuthoringAdtSourceMetadata
+
+type AuthoringValue =
+  | Empty
+  | Count(Int)
+  | Named(Str, Int)
+
+fn build_named(label: Str, value: Int) -> AuthoringValue = Named(label, value)
+
+fn project(value: AuthoringValue) -> Int {
+  match value with
+  | AuthoringValue.Empty -> 0
+  | Count(number) -> number
+  | Named(label, number) -> if label == "answer" then number else -1
+}
+
+fn main() -> Int {
+  let value = build_named("answer", 42)
+  if project(value) == 42 then {
+    let _ = println("authoring_adt_source_metadata result=ok")
+    0
+  } else {
+    let _ = println("authoring_adt_source_metadata result=ng")
+    1
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.dev/schemas/test-event-v2.schema.json",
+  "title": "Reml test event v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "sequence", "event", "attempt", "engine", "profile", "target", "payload"],
+  "properties": {
+    "schema": { "const": "reml.test-event/2" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "event": { "enum": ["run_discovered", "test_queued", "test_started", "assertion_recorded", "test_finished", "run_finished"] },
+    "test_id": { "type": "string", "minLength": 1 },
+    "attempt": { "type": "integer", "minimum": 0 },
+    "engine": { "enum": ["aot", "llvm_jit", "mir", "wasm"] },
+    "profile": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": { "const": "test_finished" },
+          "attempt": { "const": 0 }
+        }
+      },
+      "then": {
+        "required": ["test_id"],
+        "properties": {
+          "payload": {
+            "required": ["test_id", "status", "reason"],
+            "properties": {
+              "test_id": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["skipped", "not_run", "excluded"] },
+              "reason": { "type": "string", "maxLength": 65536 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

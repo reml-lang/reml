@@ -1,0 +1,9 @@
+module Book.V04.InvalidTraitImplSignature
+
+trait Show<T> { fn show(value: T) -> i64; }
+
+impl Show<i64> for i64 {
+  fn show(value: bool) -> bool = value
+}
+
+fn main() -> i64 { 0 }

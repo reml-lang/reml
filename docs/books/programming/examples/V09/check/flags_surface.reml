@@ -1,0 +1,24 @@
+module Book.V09.FlagsSurface
+
+use std.system.cli as Cli
+use std.collections.list as List
+
+fn decode_text(value: string) -> Result<string, CliError> = Ok(value)
+
+fn command() -> CliCommand<(bool, string)> {
+  let verbose = Cli.flag("verbose", "verbose log")
+  let input = Cli.positional("input", "input file", decode_text)
+  Cli.command("tool", "read input", Cli.zip(verbose, input))
+}
+
+fn parse_plan(argv: List<string>) -> Result<(bool, string), CliError> =
+  Cli.parse(command(), argv)
+
+fn main() -> int {
+  let input = List.singleton("sessions.txt")
+  let unknown = parse_plan(List.push_front(input, "--missing"))
+  match parse_plan(List.push_front(input, "--verbose")) with
+  | Ok((verbose, path)) ->
+    if verbose && path == "sessions.txt" && Result.is_err(unknown) then 0 else 1
+  | Err(_) -> 2
+}

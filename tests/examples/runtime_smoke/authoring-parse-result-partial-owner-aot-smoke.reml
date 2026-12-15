@@ -1,0 +1,33 @@
+module Runtime.Smoke.AuthoringParseResultPartialOwnerAot
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let complete = Parse.run(Parse.string("ab"), "ab", config)
+  let complete_ok = match complete.value with
+    | Some("ab") -> true
+    | _ -> false
+
+  let partial = Parse.run_partial(Parse.string("ab"), "abcd", config)
+  let partial_ok = match partial.result.value with
+    | Some("ab") -> match partial.rest with
+      | Some(_) -> true
+      | Option.None -> false
+    | _ -> false
+
+  let failed = Parse.run_partial(Parse.fail("expected value"), "x", config)
+  let failed_ok = match failed.result.value with
+    | Option.None -> match failed.rest with
+      | Option.None -> true
+      | Some(_) -> false
+    | _ -> false
+
+  if complete_ok && partial_ok && failed_ok then {
+    println("authoring parse result partial owner aot=ok")
+    0
+  } else {
+    println("authoring parse result partial owner aot=ng")
+    1
+  }
+}

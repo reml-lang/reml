@@ -1,0 +1,30 @@
+{
+  "schema": "reml.std-parse-stream/2",
+  "semantics_owner": "libraries/std/parse/plan/src/stream.rs",
+  "rollout": "opt_in",
+  "lifecycle": ["open", "finished", "cancelled", "failed"],
+  "outcomes": ["need_more", "complete", "backpressure", "cancelled", "failed"],
+  "offset_unit": "source_byte",
+  "absolute_offset_type": "u64",
+  "watermarks": ["commit", "reclaim"],
+  "reclaim_roots": [
+    "checkpoint",
+    "incomplete_token",
+    "diagnostic",
+    "continuation",
+    "token_or_cst_borrow",
+    "rest"
+  ],
+  "chunk_ownership": "copied_on_accept",
+  "borrowed_view_policy": "generation_guarded_experimental",
+  "excerpt_states": ["available", "snapshot", "unavailable"],
+  "default_window_bytes": 8388608,
+  "window_overhead_bytes": 65536,
+  "default_pending_chunk_bytes": 65536,
+  "max_diagnostic_excerpt_bytes": 65536,
+  "max_excerpt_bytes": 256,
+  "default_max_total_bytes": 1099511627776,
+  "cancel_max_steps": 1,
+  "baseline_api": "stream_session_retained",
+  "unsupported_plan_policy": "reject_on_open"
+}

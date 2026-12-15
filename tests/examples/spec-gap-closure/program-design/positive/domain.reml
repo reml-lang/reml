@@ -1,0 +1,5 @@
+module Session.Domain.Session
+
+type SessionId = Int
+
+fn valid_session_id(value: SessionId) -> Bool = value >= 0

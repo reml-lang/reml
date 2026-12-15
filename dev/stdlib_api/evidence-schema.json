@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/stdlib-api-gate-evidence.schema.json",
+  "title": "Reml stdlib API closure gate evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "level", "scopeId", "apiIds", "applicableOwners", "gateResults", "sourceSnapshot", "environment", "artifacts", "checks"],
+  "properties": {
+    "schemaVersion": { "const": "reml.stdlib-api-gate-evidence/2" },
+    "level": { "enum": ["slice", "family", "full"] },
+    "scopeId": { "type": "string", "minLength": 1 },
+    "apiIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "applicableOwners": {
+      "type": "object",
+      "required": ["contract", "frontend", "test", "docs"],
+      "additionalProperties": { "enum": ["required", "not-applicable", "not-audited"] },
+      "properties": {
+        "contract": { "const": "required" },
+        "frontend": { "const": "required" },
+        "backend": { "enum": ["required", "not-applicable", "not-audited"] },
+        "runtime": { "enum": ["required", "not-applicable", "not-audited"] },
+        "test": { "const": "required" },
+        "docs": { "const": "required" },
+        "typeClosure": { "enum": ["required", "not-applicable", "not-audited"] },
+        "lifecycle": { "enum": ["required", "not-applicable", "not-audited"] },
+        "aggregateOwnership": { "enum": ["required", "not-applicable", "not-audited"] },
+        "unsupported": { "enum": ["required", "not-applicable", "not-audited"] }
+      }
+    },
+    "gateResults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11"],
+      "properties": {
+        "G0": { "$ref": "#/$defs/requiredGate" },
+        "G1": { "$ref": "#/$defs/requiredGate" },
+        "G2": { "$ref": "#/$defs/requiredGate" },
+        "G3": { "$ref": "#/$defs/requiredGate" },
+        "G4": { "$ref": "#/$defs/requiredGate" },
+        "G5": { "$ref": "#/$defs/requiredGate" },
+        "G6": { "$ref": "#/$defs/applicableGate" },
+        "G7": { "$ref": "#/$defs/requiredGate" },
+        "G8": { "$ref": "#/$defs/requiredGate" },
+        "G9": { "$ref": "#/$defs/requiredGate" },
+        "G10": { "$ref": "#/$defs/applicableGate" },
+        "G11": { "$ref": "#/$defs/applicableGate" }
+      }
+    },
+    "sourceSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capturedAt", "repositoryHead", "dirtyWorktree", "inputHashes"],
+      "properties": {
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "repositoryHead": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "dirtyWorktree": { "type": "boolean" },
+        "inputHashes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/hashedPath" } }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "arch", "hostTarget", "toolchains", "profiles"],
+      "properties": {
+        "os": { "type": "string", "minLength": 1 },
+        "arch": { "type": "string", "minLength": 1 },
+        "hostTarget": { "type": "string", "minLength": 1 },
+        "toolchains": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
+        "profiles": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role", "sha256"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "owner", "required", "command", "expectedExitCode", "evidenceRefs"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "required": { "type": "boolean" },
+          "command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "expectedExitCode": { "const": 0 },
+          "evidenceRefs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "proves": { "enum": ["success", "failure", "unsupported", "lifecycle", "compatibility", "schema", "other"] },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "subject", "expected"],
+              "properties": {
+                "kind": { "enum": ["diagnostic-code", "exit-status", "stdout", "stderr", "artifact", "counter", "json-roundtrip", "custom"] },
+                "subject": { "type": "string", "minLength": 1 },
+                "expected": {},
+                "actualEvidenceRef": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "requiredGate": { "const": "passed" },
+    "applicableGate": { "enum": ["passed", "not-applicable"] },
+    "hashedPath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

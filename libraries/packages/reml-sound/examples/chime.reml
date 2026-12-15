@@ -1,0 +1,33 @@
+module Examples.Sound.Chime
+use package(Graph).graph as Graph
+use package(Sound).sound as Sound
+
+@requires_capability(id: "io.fs.write", stage: "stable")
+fn chime(format: AudioFormat) -> Result<int, Sound.TimeError> {
+  let pitches = [523.25, 659.26, 783.99, 987.77, 1174.66]
+  try let shape = Sound.shape(format, attack: Sound.ms(3), release_at: Sound.ms(20),
+    end_at: Sound.ms(450), level: 0.18)
+  try let echo = Sound.length(format, Sound.ms(300))
+  var notes: List<Sound.ScheduledTone> = []
+  for i in 0..len(pitches) {
+    let pan = (i as float) * 0.4 - 0.8
+    let bell = Graph.sine(Graph.hz(pitches[i]))
+      |> Graph.envelope(shape)
+      |> Graph.level(Sound.db(-10.0))
+      |> Graph.pan(Graph.position(pan))
+      |> Graph.taps(every: echo.count, count: 2, decay: 0.35, alternate: true)
+      |> Graph.output_with_tail()
+    try let at = Sound.at(format, Sound.ms(i * 200))
+    match bell with
+    | Err(_) -> return Ok(2)
+    | Ok(tone) -> { notes = [for old in notes -> old, Sound.schedule(tone, at)] }
+  }
+  match Sound.write_sequence("chime.wav", format, notes) with
+  | Err(_) -> Ok(3)
+  | Ok(saved) -> Ok(if saved.clipped == 0 then 0 else 4)
+}
+
+fn main() -> int =
+  match chime(Sound.stereo()) with
+  | Err(_) -> 1
+  | Ok(code) -> code

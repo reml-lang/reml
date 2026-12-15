@@ -1,0 +1,24 @@
+module Runtime.Smoke.AuthoringRandomCryptoIdentityThird
+
+use std.collections.list as ListOps
+use std.random as Random
+
+fn main() -> int !{mem, mut, panic, random, security} {
+  let root = Random.seeded(42, RandomAlgorithm.Stable)
+  let child = Random.split(root)
+  let values = Buffer([10, 20, 30])
+  Random.shuffle(root, values)
+  let sample_values = ListOps.empty() |> ListOps.push_back(10) |> ListOps.push_back(20)
+  let sample_values = sample_values |> ListOps.push_back(30) |> ListOps.push_back(40)
+  match Random.sample(child, sample_values, 3) with
+  | Err(_) -> 1
+  | Ok(_) -> {
+      match Random.secure.bytes(16) with
+      | Err(_) -> 2
+      | Ok(_) -> {
+          match Random.secure.token(32, TokenAlphabet.HexLower) with
+          | Err(_) -> 3
+          | Ok(_) -> 0
+        }
+    }
+}

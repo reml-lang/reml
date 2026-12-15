@@ -1,0 +1,27 @@
+[
+  {
+    "pattern": "runtime/tests/fixtures/path_glob/src/**/*.reml",
+    "expected": [
+      "runtime/tests/fixtures/path_glob/src/lib.reml",
+      "runtime/tests/fixtures/path_glob/src/nested/module.reml"
+    ]
+  },
+  {
+    "pattern": "runtime/tests/fixtures/path_glob/config/**/*.json",
+    "expected": [
+      "runtime/tests/fixtures/path_glob/config/app.json"
+    ]
+  },
+  {
+    "pattern": "runtime/tests/fixtures/path_glob/**/*.yaml",
+    "expected": [
+      "runtime/tests/fixtures/path_glob/config/nested/local.yaml"
+    ]
+  },
+  {
+    "pattern": "runtime/tests/fixtures/path_glob/*.env*",
+    "expected": [
+      "runtime/tests/fixtures/path_glob/.env.local"
+    ]
+  }
+]

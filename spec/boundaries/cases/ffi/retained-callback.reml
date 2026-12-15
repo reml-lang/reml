@@ -1,0 +1,39 @@
+use std.interop.c.dsl as Dsl
+use std.interop.c.function.{bind_fn_ptr, free_callback}
+
+extern "C" {
+  @ownership(parameter: "callback", mode: "borrowed", lifetime: "registration")
+  fn register_timer(callback: CallbackHandle<(), ()>, index: i32) -> i32;
+
+  fn request_timer_close(index: i32, allow: bool) -> i32;
+  fn run_timers() -> i32;
+}
+
+unsafe fn stop_timer(index: i32) -> () {
+  let stopped = unsafe { request_timer_close(index, true) };
+  if stopped != 0 { panic("timer request failed") } else { () }
+}
+
+fn panic_in_timer() -> () = panic("timer callback panic")
+
+unsafe fn main() -> i64 {
+  unsafe {
+    let signature = Dsl.fn_sig([], Dsl.void, false);
+    let first_index: i32 = 0;
+    let notify = || -> () unsafe { stop_timer(first_index) };
+    match (bind_fn_ptr(notify, signature, ()), bind_fn_ptr(panic_in_timer, signature, ())) {
+      | (Ok(first), Ok(second)) -> {
+          let rejected = register_timer(first, -1);
+          let one = register_timer(first, 0);
+          let two = register_timer(second, 1);
+          let stop_failed = request_timer_close(0, false);
+          match (rejected, one, two, free_callback(first), free_callback(second)) {
+            | (Ok(bad), Ok(a), Ok(b), Ok(_), Ok(_)) ->
+                if bad == -7 && a == 0 && b == 0 && stop_failed == -1 { run_timers() as i64 } else { 1 }
+            | _ -> 2
+          }
+        }
+      | _ -> 3
+    }
+  }
+}

@@ -1,0 +1,64 @@
+module Runtime.Smoke.AuthoringNetUrlAuxLifecycle
+
+use std.net.url as Url
+
+fn main() -> Int {
+  let parts = {
+    scheme: "HTTP",
+    user_info: Some("user"),
+    host: "127.0.0.1",
+    port: Some(8080),
+    path: "/health",
+    query: Some("x=1"),
+    fragment: Some("frag"),
+  }
+  let first = Url.build(parts)
+  let second = Url.build(parts)
+  match first with
+  | Err(_) -> 1
+  | Ok(first_url) ->
+      match second with
+      | Err(_) -> 2
+      | Ok(second_url) -> {
+          let second_text = Url.to_text(second_url)
+          if first_url.scheme == "http" then
+            if first_url.authority.host == "127.0.0.1" then
+              match first_url.authority.user_info with
+              | Option.None -> 3
+              | Some(user_info) ->
+                  if user_info == "user" then
+                    if second_text == "http://user@127.0.0.1:8080/health?x=1#frag" then
+                      match Url.build({
+                        scheme: "",
+                        user_info: None,
+                        host: "127.0.0.1",
+                        port: None,
+                        path: "/",
+                        query: None,
+                        fragment: None,
+                      }) with
+                      | Ok(_) -> 20
+                      | Err(error) -> {
+                          let copy = error
+                          let diagnostic_key = copy.diagnostic_key
+                          let message = error.message
+                          if diagnostic_key == "net.url.invalid_scheme" then
+                            if message == "" then 21 else
+                              match copy.kind with
+                              | UrlErrorKind.InvalidScheme -> 0
+                              | UrlErrorKind.InvalidHost -> 22
+                              | UrlErrorKind.InvalidPort -> 23
+                              | UrlErrorKind.InvalidPath -> 24
+                              | UrlErrorKind.InvalidQuery -> 25
+                              | UrlErrorKind.InvalidFragment -> 26
+                              | UrlErrorKind.MissingAuthority -> 27
+                              | UrlErrorKind.UnsupportedScheme -> 28
+                              | UrlErrorKind.InvalidEncoding -> 29
+                          else 30
+                        }
+                    else 4
+                  else 5
+          else 6
+          else 7
+        }
+}

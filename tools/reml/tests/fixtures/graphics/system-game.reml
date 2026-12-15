@@ -1,0 +1,121 @@
+module Profiles.Star
+use package(GuiProfile).profile.gui as Gui
+
+fn score_text(score: int) -> PaintText =
+  { x: 16, baseline: 30, size: 18, argb: 4294967295, label: "得点 {score}" }
+
+fn draw(canvas: &write Canvas, x: int, score: int, paused: bool) -> Result<(), GuiError> !{gui, write} {
+  let sky: PaintRect = { x: 0, y: 0, width: 320, height: 180, argb: 4279313732 }
+  let gold = 4294956592
+  let star: PaintImage = {
+    x: x, y: 88, width: 5, height: 5, scale: 6,
+    pixels: [
+      0, 0, gold, 0, 0,
+      0, gold, gold, gold, 0,
+      gold, gold, 4294967295, gold, gold,
+      0, gold, gold, gold, 0,
+      0, 0, gold, 0, 0
+    ]
+  }
+  let label = score_text(score)
+  let help = if paused then "一時停止中　空白キーで再開" else "A・D で移動　空白キーで休止"
+  let hint: PaintText = { x: 16, baseline: 158, size: 14, argb: 4294967295, label: help }
+  let _ = try Gui.fill(canvas, sky)
+  let _ = try Gui.paint_image(canvas, star)
+  let _ = try Gui.paint_text(canvas, label)
+  Gui.paint_text(canvas, hint)
+}
+
+fn play(child: Window, stream: EventStream<GuiEvent>, automatic: bool) -> Result<int, GuiError> {
+  if automatic && score_text(42).label != "得点 42" then return Ok(34)
+  let _ = try Gui.select_renderer(child, GuiRenderer.Auto)
+  var x = 32
+  var score = 0
+  var left = false
+  var right = false
+  var padLeft = false
+  var padRight = false
+  var paused = automatic
+  var frames = 0
+  var calls = 0
+  while !automatic || calls < 512 {
+    let frame = try Gui.game_frame(child, stream, paused)
+    let event = frame.event
+    if event.kind == GuiMessageKind.CloseRequest {
+      let _ = try Gui.stop_game(child)
+      let _ = try Gui.resolve_close(child, event, true)
+      return Ok(0)
+    }
+    if event.kind == GuiMessageKind.End || event.kind == GuiMessageKind.Closed then return Ok(0)
+    if frame.reset || !frame.running {
+      left = false
+      right = false
+      padLeft = false
+      padRight = false
+    }
+    let down = event.kind == GuiMessageKind.KeyDown
+    if (down && !event.repeat && event.characters == " ") || (frame.button == 1 && frame.down) {
+      paused = !paused
+    }
+    if frame.disconnected {
+      padLeft = false
+      padRight = false
+    }
+    if frame.running && !paused {
+      if (down && !event.repeat) || event.kind == GuiMessageKind.KeyUp {
+        if event.characters == "a" { left = down }
+        if event.characters == "d" { right = down }
+      }
+      if frame.button == 3 { padLeft = frame.down }
+      if frame.button == 4 { padRight = frame.down }
+      var remaining = frame.updates
+      while remaining > 0 {
+        if left || padLeft { x -= 2 }
+        if automatic || right || padRight { x += 2 }
+        if x < 0 { x = 0 }
+        if x > 290 { x = 290 }
+        score += 1
+        remaining -= 1
+      }
+    }
+    if frame.draw {
+      let _ = try Gui.with_frame(child) with |canvas| { draw(canvas, x, score, paused) }
+      frames += 1
+      if automatic && paused {
+        if score != 0 || frame.running then return Ok(31)
+        paused = false
+      }
+      if automatic && frames >= 5 && score >= 6 {
+        if x != 32 + score * 2 then return Ok(32)
+        let _ = try Gui.stop_game(child)
+        let _ = try Gui.stop_game(child)
+        return Ok(0)
+      }
+    }
+    calls += 1
+  }
+  Ok(33)
+}
+
+fn run(opened: Application, automatic: bool) -> Result<int, GuiError> {
+  var app = opened
+  let options: WindowOptions = { title: "小さな星", width: 320, height: 180, visible: true }
+  let events = try Gui.events(app)
+  let child = try Gui.window(app, options)
+  let status = play(child, events, automatic)
+  let _ = try Gui.close(app)
+  status
+}
+
+fn start(automatic: bool) -> int {
+  let options: ApplicationOptions = {
+    identifier: "dev.reml.fixture.game", display_name: "小さな星", background: false
+  }
+  match Gui.application(options) with
+    | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 1
+    | Ok(app) -> match run(app, automatic) with
+        | Ok(status) -> status
+        | Err(_) -> 2
+}
+
+fn main() -> int { start(false) }

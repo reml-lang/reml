@@ -1,0 +1,38 @@
+fn step(m: Model, held: List<Action>) -> Model {
+  let input: Game.Input<Action> = { number: 1, held: held, edges: [] }
+  update(m, input, { samples: [] })
+}
+
+fn start(m: Model) -> Model {
+  let input: Game.Input<Action> = {
+    number: 1, held: [Action.Start], edges: [{ action: Action.Start, down: true, poll: 1 }]
+  }
+  update(m, input, { samples: [] })
+}
+
+fn show(m: Model) {
+  let _ = println("星 {m.score}　ミス {m.misses} / 3")
+}
+
+fn main() -> int {
+  let ready = start(initial())
+  assert(step(ready, [Action.Right]).basket == 173)
+  assert(step(ready, [Action.Left, Action.Right]).basket == 168)
+  assert(step(ready with { basket: 2 }, [Action.Left]).basket == 0)
+  assert(step(ready with { basket: 334 }, [Action.Right]).basket == 336)
+  var m = ready
+  for i in 0..84 { m = step(m, []) }
+  show(m)
+  assert(m.score == 1 && m.y == 48)
+  let edge = m with { y: 214, x: m.basket }
+  assert(step(edge, []).score == 2)
+  for i in 0..3 {
+    m = step(m with { y: 214, x: m.basket + 64 }, [])
+    show(m)
+  }
+  assert(!m.playing)
+  let again = start(m)
+  assert(again.playing)
+  show(again)
+  0
+}

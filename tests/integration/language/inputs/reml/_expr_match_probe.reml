@@ -1,0 +1,26 @@
+module samples.language_impl_samples.expr_match_probe
+
+use builtin.std.errors
+
+// match 時のコンストラクタ解決を検証
+type alias Box<T> = T
+
+type Expr =
+  | Lit(Int)
+  | Add(Box<Expr>, Box<Expr>)
+  | Get
+
+fn eval(expr: Expr) -> Int =
+  match expr with
+  | Lit(n) -> n
+  | Add(l, r) -> eval(l) + eval(r)
+  | Expr.Get -> 0
+
+fn main() -> Int {
+  let nested = Add(Add(Lit(1), Lit(2)), Add(Get, Lit(3)))
+  if eval(nested) == 6 {
+    0
+  } else {
+    1
+  }
+}

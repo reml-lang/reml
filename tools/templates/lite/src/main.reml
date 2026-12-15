@@ -1,0 +1,30 @@
+module Examples.Practical.LiteTemplate.Main
+
+use package.Examples.Practical.LiteTemplate.Parser
+use package.Examples.Practical.LiteTemplate.Parser.{Config, Entry, Value}
+use std.collections.list as List
+
+@dsl_export(name: "LiteDsl", category: "config", version: "0.1")
+pub fn lite_dsl() -> Parser<Config> = Parser.config_parser()
+
+fn render_entries(entries: List<Entry>) -> string {
+  match List.pop_front(entries) with
+  | Some((entry, rest)) -> {
+    let line = match entry.value with
+      | Value.IntValue(value) -> entry.key + "={value}"
+      | Value.StrValue(value) -> entry.key + "=" + value
+    if List.is_empty(rest) then line else line + "\n" + render_entries(rest)
+  }
+  | None -> r"config:{}"
+}
+
+pub fn render_result(input: string) -> string {
+  match Parser.parse_config(input).value with
+  | Some(ast) -> render_entries(ast.entries)
+  | None -> "parse:error"
+}
+
+fn main() -> int {
+  let _ = println(render_result(r"config { port = 8080 }"))
+  0
+}

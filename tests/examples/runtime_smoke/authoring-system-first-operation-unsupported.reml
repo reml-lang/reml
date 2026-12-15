@@ -1,0 +1,8 @@
+module Runtime.Smoke.AuthoringSystemFirstOperationUnsupported
+
+use std.system.runtime as Runtime
+
+fn main() -> Int {
+  let name = Runtime.capability_name("io")
+  if name == "io" then 0 else 1
+}

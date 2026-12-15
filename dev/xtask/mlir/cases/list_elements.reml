@@ -1,0 +1,12 @@
+
+use std.collections.list as List
+fn main() -> i64 {
+  let empty: List<i64> = []
+  let values: List<i64> = [10, 11, 19, 2]
+  let groups: List<List<i64>> = [empty, values]
+  var result: i64 = 0
+  for group in List.to_iter(groups) {
+    for value in group { result = result + value }
+  }
+  result
+}

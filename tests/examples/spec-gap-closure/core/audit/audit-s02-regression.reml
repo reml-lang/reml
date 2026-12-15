@@ -1,0 +1,14 @@
+module Spec.GapClosure.Std.Audit.S02
+
+use builtin.std.system.audit
+
+fn emit_audit(diag: Diagnostic, sink: AuditSink) -> Result<(), AuditError> !{audit} {
+  std.system.audit.emit(diag, sink)
+}
+
+fn main() -> Int {
+  let _ = println("[audit-s02] start")
+  let _ = println("[audit-s02] canonical callback contract ready")
+  let _ = println("[audit-s02] end")
+  0
+}

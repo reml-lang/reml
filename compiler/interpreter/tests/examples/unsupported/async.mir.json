@@ -1,0 +1,14 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": { "name": "reml-frontend", "version": "0.0.0" },
+  "target_contract": { "name": "reml-backend-mir", "version": "0.4" },
+  "functions": [{
+    "name": "main",
+    "return_type": "i64",
+    "body": 1,
+    "exprs": [
+      { "id": 0, "ty": "i64", "kind": { "kind": "literal", "value": { "kind": "int", "value": 0, "raw": "0", "base": "base10" } } },
+      { "id": 1, "ty": "Task<i64>", "kind": { "kind": "async", "body": 0, "is_move": false } }
+    ]
+  }]
+}

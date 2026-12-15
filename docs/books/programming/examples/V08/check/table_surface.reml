@@ -1,0 +1,13 @@
+module Book.V08.TableSurface
+
+use std.tools.test as Test
+
+fn main() -> int {
+  let cases: List<{ input: string, expected: string }> = [
+    { input : "alpha", expected : "alpha" },
+    { input : "beta", expected : "beta" },
+  ]
+  match Test.table_test(cases, |value| value) with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

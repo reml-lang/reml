@@ -1,0 +1,9 @@
+module Book.V05.EffectDeclaration
+
+effect State : state {
+  operation get : () -> int
+}
+
+fn main() -> int {
+  0
+}

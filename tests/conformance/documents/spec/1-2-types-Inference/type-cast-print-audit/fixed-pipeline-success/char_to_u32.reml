@@ -1,0 +1,9 @@
+module SpecAudit.TypeCastPrint.FixedPipeline.CharToU32
+
+fn main() -> Int {
+  let ch = 'A'
+  let code = ch as UInt32
+  let widened = code as Int64
+  let _ = println(format("{}", widened))
+  0
+}

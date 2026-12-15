@@ -1,0 +1,34 @@
+module Spec.Matrix.S2_2.A3a.RecoverSugar
+
+use std.parse as Parse
+
+let sc = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+fn sync() -> Parser<()> {
+  sym(";")
+}
+
+fn stmt() -> Parser<()> {
+  sym("let")
+    .skip_l(sym("x"))
+    .skip_l(sym("="))
+    .skip_l(sym("1"))
+    .skip_r(sym(";"))
+}
+
+let recover_default = Parse.recover_with_default(stmt(), sync(), ())
+let recover_until = Parse.recover_until(stmt(), sync(), ())
+let recover_insert = Parse.recover_with_insert(stmt(), sync(), "=", ())
+let recover_context = Parse.recover_with_context(stmt(), sync(), "expected statement", ())
+
+fn main() -> Str {
+  let _ = recover_default
+  let _ = recover_until
+  let _ = recover_insert
+  let _ = recover_context
+  "ok"
+}

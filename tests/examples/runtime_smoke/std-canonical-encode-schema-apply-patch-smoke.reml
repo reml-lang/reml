@@ -1,0 +1,14 @@
+module Runtime.Smoke.StdCanonicalEncodeSchemaApplyPatch
+
+use std.encode.schema as Schema
+
+fn build_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:int", |_builder| ())
+
+fn identity_patch() -> Patch<Json> =
+  Schema.identity_patch()
+
+fn main() -> Int {
+  let _: Schema<Json> = Schema.apply_patch(build_schema(), identity_patch())
+  0
+}

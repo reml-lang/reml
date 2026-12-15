@@ -1,0 +1,8 @@
+fn add(a: int, b: int = 2, c: int) -> int = a + b + c
+
+fn main() -> int {
+  let total1 = add(a: 1, b: 2, c: 3) // すべて名前付き
+  let total2 = add(a: 1, c: 3)       // bには既定値2を使う
+  let total3 = add(1, c: 3)          // 位置と名前の混在
+  total1 + total2 + total3
+}

@@ -1,0 +1,53 @@
+use std.interop.c.types.size_t
+
+extern "C" {
+  @ownership(parameter: "samples", mode: "borrowed", length: "count", empty: "null")
+  fn inspect_elements(samples: Ptr<u16>, count: size_t) -> u32;
+
+  @ownership(parameter: "samples", mode: "borrowed", length: "count", unit: "bytes",
+             empty: "non_null")
+  fn inspect_bytes(samples: Ptr<u16>, count: size_t) -> u32;
+
+  @link_name("inspect_elements")
+  @ownership(parameter: "samples", mode: "borrowed", length: "count")
+  fn inspect_nonempty(samples: Ptr<u16>, count: size_t) -> u32;
+
+  @link_name("inspect_elements")
+  @ownership(parameter: "samples", mode: "borrowed", length: "count", empty: "null")
+  fn inspect_slice(samples: &[u16], count: size_t) -> u32;
+
+  @link_name("inspect_elements")
+  @ownership(parameter: "samples", mode: "borrowed", length: "count", empty: "non_null")
+  fn inspect_slice_non_null(samples: &[u16], count: size_t) -> u32;
+}
+
+fn to_length(value: u64) -> Result<size_t, NumericConversionError> =
+  std.math.convert.try_into(value)
+
+unsafe fn sum_samples(samples: &[u16]) -> u32 {
+  match to_length(samples.len as u64) {
+    | Ok(count) -> unsafe { inspect_slice(samples, count) }
+    | Err(_) -> 0 as u32
+  }
+}
+
+unsafe fn main() -> i64 {
+  unsafe {
+    let sample: u16 = 42;
+    let pointer = std.interop.c.raw.addr_of(sample);
+    let samples: [u16; 4] = [1, 2, 3, 36];
+    let empty: [u16; 0] = [];
+    match (to_length(0), to_length(1), to_length(2)) {
+      | (Ok(zero), Ok(one), Ok(two)) -> {
+          let empty_null = inspect_elements(pointer, zero);
+          let non_null = inspect_bytes(pointer, zero);
+          let by_element = inspect_elements(pointer, one);
+          let by_byte = inspect_bytes(pointer, two);
+          let by_slice = sum_samples(samples);
+          let empty_slice = inspect_slice_non_null(empty, zero);
+          if empty_null == 10 && non_null == 20 && by_element == 42 && by_byte == 42 && by_slice == 42 && empty_slice == 20 { 42 } else { 2 }
+        }
+      | _ -> 3
+    }
+  }
+}

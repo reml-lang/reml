@@ -1,0 +1,7 @@
+1 行目: 正しい
+2 行目: height 24
+  error[parse.expected] at 7..8: unexpected "2"; expected =
+3 行目: depth = tall
+  error[parse.expected] at 8..9: unexpected "t"; expected integer
+4 行目: = 5
+  error[parse.expected] at 0..1: unexpected "="; expected identifier

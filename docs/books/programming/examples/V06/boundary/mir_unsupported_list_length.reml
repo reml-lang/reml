@@ -1,0 +1,7 @@
+module Book.V06.MirUnsupportedListLength
+
+use std.collections.list as List
+
+fn main() -> int {
+  List.length(List.empty())
+}

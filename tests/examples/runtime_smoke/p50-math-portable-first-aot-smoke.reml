@@ -1,0 +1,18 @@
+module Runtime.Smoke.P50MathPortableFirst
+
+fn abs_int(value: Int) -> Int = std.math.abs(value)
+fn abs_float(value: Float) -> Float = std.math.abs(value)
+fn add_int(left: Int, right: Int) -> Result<Int, ArithmeticError> = std.math.checked.add(left, right)
+fn sub_uint(left: UInt, right: UInt) -> Result<UInt, ArithmeticError> = std.math.checked.sub(left, right)
+fn mul_int(left: Int, right: Int) -> Result<Int, ArithmeticError> = std.math.checked.mul(left, right)
+fn div_uint(left: UInt, right: UInt) -> Result<UInt, ArithmeticError> =
+  std.math.checked.div(left, right)
+fn try_float(value: Int) -> Result<Float, NumericConversionError> =
+  std.math.convert.try_into(value)
+fn round_int(value: Float) -> Result<Int, NumericConversionError> =
+  std.math.convert.round_into(value, RoundingMode.NearestEven)
+fn cosine(value: Float) -> Float = std.math.cos(value)
+
+fn main() -> Int {
+  0
+}

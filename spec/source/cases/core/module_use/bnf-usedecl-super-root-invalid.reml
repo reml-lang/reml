@@ -1,0 +1,9 @@
+// 最上位のモジュールから親を参照しようとする失敗例。
+module SuperDepth
+
+use super.std.errors
+
+// BNF: UseDecl（docs/spec/1-5-formal-grammar-bnf.md §1） invalid case
+fn main() -> Str {
+  "super at root should error"
+}

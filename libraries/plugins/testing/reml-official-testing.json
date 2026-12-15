@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {
+    "id": "reml-official-testing",
+    "namespace": "official.testing",
+    "version": "0.1.0",
+    "versioningOwner": "PKG-OFFICIAL-TESTING",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"canonicalPath":"Arbitrary","declarationKind":"trait"},
+    {"canonicalPath":"Snapshot","declarationKind":"trait"},
+    {"canonicalPath":"BenchmarkContext","declarationKind":"readonly-record"},
+    {"canonicalPath":"Benchmark","declarationKind":"readonly-record"},
+    {"canonicalPath":"DocTest","declarationKind":"readonly-record"},
+    {"canonicalPath":"FuzzTarget","declarationKind":"opaque-unique-owner"},
+    {"canonicalPath":"PropertyTest","declarationKind":"opaque-unique-owner"},
+    {"canonicalPath":"PropertyOptions","declarationKind":"readonly-record"},
+    {"canonicalPath":"PropertyReport","declarationKind":"readonly-record"},
+    {"canonicalPath":"official.testing.CasePolicy","declarationKind":"readonly-record"},
+    {"canonicalPath":"official.testing.CaseReport","declarationKind":"readonly-record"},
+    {"canonicalPath":"official.testing.CaseResult","declarationKind":"readonly-record"},
+    {"canonicalPath":"official.testing.CaseAttempt","declarationKind":"readonly-record"},
+    {"canonicalPath":"official.testing.Counterexample","declarationKind":"readonly-record"},
+    {"canonicalPath":"SnapshotPolicy","declarationKind":"closed-sum"},
+    {"canonicalPath":"official.testing.TestFailure","declarationKind":"readonly-record"},
+    {"canonicalPath":"official.testing.TestOptions","declarationKind":"readonly-record"},
+    {"canonicalPath":"official.testing.TestReport","declarationKind":"readonly-record"}
+  ],
+  "constructorCount": 2,
+  "values": [
+    "official.testing.benchmark.benchmark",
+    "official.testing.doctest.discover",
+    "official.testing.doctest.run",
+    "official.testing.doctest.run_cases",
+    "official.testing.fuzz.target",
+    "official.testing.property.property",
+    "official.testing.property.property_with_shrink",
+    "official.testing.property.run",
+    "official.testing.property.run_cases",
+    "official.testing.snapshot.assert_snapshot"
+  ],
+  "abi": {
+    "variant": "reml-official-testing-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "reml_official_testing_value_v1",
+    "releaseSymbol": "reml_official_testing_value_release_v1",
+    "routes": [
+      {"path":"official.testing.benchmark.benchmark","symbol":"reml_official_testing_benchmark_v1"},
+      {"path":"official.testing.doctest.discover","symbol":"reml_official_testing_doctest_discover_v1"},
+      {"path":"official.testing.doctest.run","symbol":"reml_official_testing_doctest_run_v1"},
+      {"path":"official.testing.doctest.run_cases","symbol":"reml_official_testing_doctest_run_cases_v1"},
+      {"path":"official.testing.fuzz.target","symbol":"reml_official_testing_fuzz_target_v1"},
+      {"path":"official.testing.property.property","symbol":"reml_official_testing_property_v1"},
+      {"path":"official.testing.property.property_with_shrink","symbol":"reml_official_testing_property_with_shrink_v1"},
+      {"path":"official.testing.property.run","symbol":"reml_official_testing_property_run_v1"},
+      {"path":"official.testing.property.run_cases","symbol":"reml_official_testing_property_run_cases_v1"},
+      {"path":"official.testing.snapshot.assert_snapshot","symbol":"reml_official_testing_assert_snapshot_v1"}
+    ],
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "bounded-deterministic-in-process-conformance",
+    "runtimeOwner": "runtime/src/official_testing.rs",
+    "unsupportedDiagnostic": "official.testing.unsupported_target"
+  }
+}

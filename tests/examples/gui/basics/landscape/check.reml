@@ -1,0 +1,13 @@
+fn show(night: bool) {
+  let items = view(night).nodes
+  let _ = println(items[1].node.label)
+  let _ = println(items[2].node.label)
+}
+
+fn main() -> int {
+  show(false)
+  let night = update(false, .Toggle)
+  show(night)
+  show(update(night, .Toggle))
+  0
+}

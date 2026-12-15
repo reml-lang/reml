@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "configurations": [
+    {
+      "id": "example",
+      "name": "Run example",
+      "target_path": "spec/source/cases/core/literals/bnf-literal-string-raw-multiline.reml",
+      "engine": "aot",
+      "profile": "debug",
+      "inherit_environment": false,
+      "engine_options": {
+        "optimization": "0",
+        "keep_artifacts": false
+      }
+    }
+  ]
+}

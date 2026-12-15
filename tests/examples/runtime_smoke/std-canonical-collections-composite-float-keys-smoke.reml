@@ -1,0 +1,102 @@
+module Runtime.Smoke.CollectionsCompositeFloatKeys
+
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+use std.collections.set as Set
+use std.collections.table as Table
+
+type alias Key = (Int, { probe: Option<Float>, suffix: Int })
+
+fn key(value: Float, suffix: Int) -> Key {
+  (7, { probe: Some(value), suffix: suffix })
+}
+
+fn representative(order: Int, value: Key) -> Int {
+  let field = value.1
+  let sign = match field.probe with
+    | Some(probe) -> if 1.0 / probe < 0.0 then 2 else 1
+    | None -> 0
+  order * 10 + sign
+}
+
+fn set_nested(nan: Float, other_nan: Float) -> Bool {
+  let values = List.singleton(key(other_nan, 1))
+    |> List.push_front(key(-0.0, 1))
+    |> List.push_front(key(-0.0, 2))
+    |> List.push_front(key(0.0, 1))
+    |> List.push_front(key(nan, 1))
+  match Iter.collect_set(List.iter(values)) with
+    | Err(_) -> false
+    | Ok(result) -> {
+      let set = result.value
+      let zeros = List.singleton(key(-0.0, 1))
+        |> List.push_front(key(-0.0, 2))
+        |> List.push_front(key(0.0, 1))
+      let kept = match Iter.collect_set(List.iter(zeros)) with
+        | Ok(zero_set) -> Iter.fold(List.iter(Set.to_list(zero_set.value)), 0, representative) == 12
+        | Err(_) -> false
+      Set.len(set) == 3 && Set.contains(set, key(other_nan, 1)) &&
+        Set.contains(set, key(-0.0, 1)) && !Set.contains(set, key(other_nan, 2)) && kept
+    }
+}
+
+fn map_nested(nan: Float, other_nan: Float) -> Bool {
+  let pairs = List.singleton((key(nan, 1), 7))
+    |> List.push_front((key(-0.0, 1), 5))
+    |> List.push_front((key(-0.0, 2), 6))
+  let duplicate = List.push_front(List.singleton((key(other_nan, 1), 8)), (key(nan, 1), 7))
+  let rejected = match Iter.collect_map(List.iter(duplicate)) with
+    | Err(error) -> match error.kind with
+      | CollectErrorKind.DuplicateKey -> true
+      | _ -> false
+    | Ok(_) -> false
+  match Iter.collect_map(List.iter(pairs)) with
+    | Err(_) -> false
+    | Ok(result) -> rejected && Map.contains_key(result.value, key(0.0, 1)) &&
+        Map.contains_key(result.value, key(other_nan, 1)) &&
+        !Map.contains_key(result.value, key(other_nan, 2))
+}
+
+fn table_nested(nan: Float, other_nan: Float) -> Bool {
+  let table = Table.new_table()
+  Table.insert(table, key(nan, 1), 8)
+  Table.insert(table, key(other_nan, 1), 9)
+  let mapped = Table.freeze(table)
+  let before = match Map.get(mapped, key(other_nan, 1)) with
+    | Some(value) -> value == 9
+    | None -> false
+  let removed = match Table.remove(table, key(nan, 1)) with
+    | Some(value) -> value == 9
+    | None -> false
+  before && removed && !Map.contains_key(Table.freeze(table), key(other_nan, 1))
+}
+
+fn f32_keys() -> Bool {
+  let zero: Float32 = 0.0
+  let negative_zero: Float32 = -0.0
+  let one: Float32 = 1.0
+  let inf = one / zero
+  let nan = zero / zero
+  let other_nan = inf - inf
+  let values = List.singleton(nan)
+    |> List.push_front(other_nan)
+    |> List.push_front(negative_zero)
+    |> List.push_front(zero)
+  match Iter.collect_set(List.iter(values)) with
+    | Err(_) -> false
+    | Ok(result) -> Set.len(result.value) == 2 && Set.contains(result.value, negative_zero) &&
+        Set.contains(result.value, nan) && nan != other_nan && zero == negative_zero
+}
+
+fn main() -> Int {
+  let zero = 0.0
+  let nan = zero / zero
+  let inf = 1.0 / zero
+  let other_nan = inf - inf
+  if !set_nested(nan, other_nan) then 21
+  else if !map_nested(nan, other_nan) then 22
+  else if !table_nested(nan, other_nan) then 23
+  else if !f32_keys() then 24
+  else 0
+}

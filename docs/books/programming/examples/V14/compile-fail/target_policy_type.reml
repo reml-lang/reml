@@ -1,0 +1,11 @@
+module Book.V14.TargetPolicyType
+
+type Target = Native | WasmCore | WasiCommand
+
+fn is_wasm(target: Target) -> bool {
+  match target with | Target.Native -> false | _ -> true
+}
+
+fn main() -> int {
+  if is_wasm("wasm32-wasip2") then 0 else 1
+}

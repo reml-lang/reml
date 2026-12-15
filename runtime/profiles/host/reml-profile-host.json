@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "reml.runtime-profile-contract/1",
+  "profile": {
+    "id": "reml-profile-host",
+    "namespace": "profile.host",
+    "version": "0.1.0",
+    "versioningOwner": "PROFILE-HOST",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:CapabilityGrant", "canonicalPath": "profile.host.CapabilityGrant", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:CapabilityManifest", "canonicalPath": "profile.host.CapabilityManifest", "declarationKind": "opaque-value"},
+    {"surfaceKey": "type:CapabilityStatus", "canonicalPath": "profile.host.CapabilityStatus", "declarationKind": "sum"},
+    {"surfaceKey": "type:EventLoop", "canonicalPath": "profile.host.EventLoop", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:EventLoopOptions", "canonicalPath": "profile.host.EventLoopOptions", "declarationKind": "opaque-options"},
+    {"surfaceKey": "type:Host", "canonicalPath": "profile.host.Host", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:HostMessage", "canonicalPath": "profile.host.HostMessage", "declarationKind": "trait"},
+    {"surfaceKey": "type:HostError", "canonicalPath": "profile.host.HostError", "declarationKind": "record-diagnostic"},
+    {"surfaceKey": "type:HostErrorKind", "canonicalPath": "profile.host.HostErrorKind", "declarationKind": "sum"},
+    {"surfaceKey": "type:SuspendToken", "canonicalPath": "profile.host.SuspendToken", "declarationKind": "opaque-resource"}
+  ],
+  "values": [
+    "profile.host.capability.instantiate",
+    "profile.host.capability.manifest",
+    "profile.host.capability.query",
+    "profile.host.capability.request",
+    "profile.host.capability.require",
+    "profile.host.capability.revoke",
+    "profile.host.capability.shutdown",
+    "profile.host.event.create_loop",
+    "profile.host.event.post",
+    "profile.host.event.receive",
+    "profile.host.event.resume",
+    "profile.host.event.suspend",
+    "profile.host.event.terminate"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "CapabilityGrant"},
+    {"kind": "named", "path": "CapabilityId"},
+    {"kind": "named", "path": "CapabilityManifest"},
+    {"kind": "named", "path": "CapabilityStatus"},
+    {"kind": "named", "path": "Cancellation"},
+    {"kind": "named", "path": "Deadline"},
+    {"kind": "named", "path": "EventLoop"},
+    {"kind": "named", "path": "EventLoopOptions"},
+    {"kind": "named", "path": "Host"},
+    {"kind": "named", "path": "HostError"},
+    {"kind": "named", "path": "HostMessage"},
+    {"kind": "named", "path": "ResourceLimitSet"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "SuspendToken"}
+  ],
+  "abi": {
+    "variant": "reml-profile-host-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "versioned-opaque-handle",
+    "resultCarrier": "owned-profile-result-value",
+    "releaseSymbol": "reml_profile_host_value_release_v1",
+    "routes": [
+      {"path": "profile.host.capability.instantiate", "symbol": "reml_profile_host_capability_instantiate_v1"},
+      {"path": "profile.host.capability.manifest", "symbol": "reml_profile_host_capability_manifest_v1"},
+      {"path": "profile.host.capability.query", "symbol": "reml_profile_host_capability_query_v1"},
+      {"path": "profile.host.capability.request", "symbol": "reml_profile_host_capability_request_v1"},
+      {"path": "profile.host.capability.require", "symbol": "reml_profile_host_capability_require_v1"},
+      {"path": "profile.host.capability.revoke", "symbol": "reml_profile_host_capability_revoke_v1"},
+      {"path": "profile.host.capability.shutdown", "symbol": "reml_profile_host_capability_shutdown_v1"},
+      {"path": "profile.host.event.create_loop", "symbol": "reml_profile_host_event_loop_v1"},
+      {"path": "profile.host.event.post", "symbol": "reml_profile_host_event_post_v1"},
+      {"path": "profile.host.event.receive", "symbol": "reml_profile_host_event_receive_v1"},
+      {"path": "profile.host.event.resume", "symbol": "reml_profile_host_event_resume_v1"},
+      {"path": "profile.host.event.suspend", "symbol": "reml_profile_host_event_suspend_v1"},
+      {"path": "profile.host.event.terminate", "symbol": "reml_profile_host_event_terminate_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "deterministic-in-process-fixture",
+    "runtimeOwner": "runtime/profiles/host/src/mod.rs",
+    "ambientOsAuthority": false,
+    "supportedCapabilities": ["clock", "network", "storage"],
+    "target": "native",
+    "eventQueue": {"finite": true, "suspendToken": "one-shot", "termination": "consuming"}
+  }
+}

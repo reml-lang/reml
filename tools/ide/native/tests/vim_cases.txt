@@ -1,0 +1,400 @@
+# name <TAB> text <TAB> keys <TAB> flags (nocursor skips the cursor)
+m00	one two three\nfour five six\nseven eight nine\n	lx<Esc>	
+m01	one two three\nfour five six\nseven eight nine\n	3lx<Esc>	
+m02	one two three\nfour five six\nseven eight nine\n	hx<Esc>	
+m03	one two three\nfour five six\nseven eight nine\n	$x<Esc>	
+m04	one two three\nfour five six\nseven eight nine\n	0x<Esc>	
+m05	one two three\nfour five six\nseven eight nine\n	^x<Esc>	
+m06	one two three\nfour five six\nseven eight nine\n	wx<Esc>	
+m07	one two three\nfour five six\nseven eight nine\n	2wx<Esc>	
+m08	one two three\nfour five six\nseven eight nine\n	3wx<Esc>	
+m09	one two three\nfour five six\nseven eight nine\n	ex<Esc>	
+m10	one two three\nfour five six\nseven eight nine\n	2ex<Esc>	
+m11	one two three\nfour five six\nseven eight nine\n	bx<Esc>	
+m12	one two three\nfour five six\nseven eight nine\n	wbx<Esc>	
+m13	one two three\nfour five six\nseven eight nine\n	wwbx<Esc>	
+m14	one two three\nfour five six\nseven eight nine\n	Wx<Esc>	
+m15	one two three\nfour five six\nseven eight nine\n	Ex<Esc>	
+m16	one two three\nfour five six\nseven eight nine\n	Bx<Esc>	
+m17	one two three\nfour five six\nseven eight nine\n	jx<Esc>	
+m18	one two three\nfour five six\nseven eight nine\n	2jx<Esc>	
+m19	one two three\nfour five six\nseven eight nine\n	kx<Esc>	
+m20	one two three\nfour five six\nseven eight nine\n	jkx<Esc>	
+m21	one two three\nfour five six\nseven eight nine\n	Gx<Esc>	
+m22	one two three\nfour five six\nseven eight nine\n	ggx<Esc>	
+m23	one two three\nfour five six\nseven eight nine\n	2Gx<Esc>	
+m24	one two three\nfour five six\nseven eight nine\n	jjggx<Esc>	
+m25	one two three\nfour five six\nseven eight nine\n	$jx<Esc>	
+m26	one two three\nfour five six\nseven eight nine\n	3l$x<Esc>	
+m27	one two three\nfour five six\nseven eight nine\n	l2jx<Esc>	
+m28	one two three\nfour five six\nseven eight nine\n	ww0x<Esc>	
+m29	one two three\nfour five six\nseven eight nine\n	wwwjkx<Esc>	
+m30	one two three\nfour five six\nseven eight nine\n	fox<Esc>	
+m31	one two three\nfour five six\nseven eight nine\n	fe;x<Esc>	
+m32	one two three\nfour five six\nseven eight nine\n	fe;;x<Esc>	
+m33	one two three\nfour five six\nseven eight nine\n	ttx<Esc>	
+m34	one two three\nfour five six\nseven eight nine\n	Tex<Esc>	
+m35	one two three\nfour five six\nseven eight nine\n	Fo,x<Esc>	
+m36	one two three\nfour five six\nseven eight nine\n	t;x<Esc>	
+m37	one two three\nfour five six\nseven eight nine\n	2fex<Esc>	
+m38	one two three\nfour five six\nseven eight nine\n	$F x<Esc>	
+mw_punct	foo.bar(baz)\nqux\n	wx<Esc>	
+mw_punct2	foo.bar(baz)\nqux\n	wwwx<Esc>	
+mW_punct	foo.bar(baz) qux\n	Wx<Esc>	
+mw_eol	foo\nbar baz\n	wx<Esc>	
+mw_blank	foo\n\nbar\n	wx<Esc>	
+mw_blank2	foo\n\nbar\n	wwx<Esc>	
+me_eol	foo\nbar\n	ex<Esc>	
+me_eol2	foo\nbar\n	eex<Esc>	
+mb_start	foo\nbar baz\n	jwwbx<Esc>	
+mb_blank	foo\n\nbar\n	Gbx<Esc>	
+mge	foo bar\nbaz\n	jgex<Esc>	
+mge2	foo bar baz\n	$gex<Esc>	
+mpercent	a(b[c]{d}e)f\n	f(%x<Esc>	
+mpercent2	a(b[c]{d}e)f\n	%x<Esc>	
+mpercent3	a(b[c]{d}e)f\n	fc;%x<Esc>	
+mpara	a\nb\n\nc\nd\n\ne\n	}x<Esc>	
+mpara2	a\nb\n\nc\nd\n\ne\n	}}x<Esc>	
+mpara3	a\nb\n\nc\nd\n\ne\n	}}}x<Esc>	
+mpara4	a\nb\n\nc\nd\n\ne\n	G{x<Esc>	
+mpara5	a\nb\n\nc\nd\n\ne\n	G{{x<Esc>	
+mpara6	a\nb\n\nc\nd\n\ne\n	2}x<Esc>	
+mvcol	abcdef\nab\nabcdef\n	$jjx<Esc>	
+mvcol2	abcdef\nab\nabcdef\n	4ljjx<Esc>	
+mvcol3	abcdef\nab\nabcdef\n	4ljx<Esc>	
+mvcol4	abcdef\nab\nabcdef\n	4ljkx<Esc>	
+mplus	  a\n  b\nc\n	+x<Esc>	
+mminus	  a\n  b\nc\nd\n	Gk-x<Esc>	
+munder	  a\n  b\nc\n	2_x<Esc>	
+mcr	  a\n  b\nc\n	<CR>x<Esc>	
+mdollar_n	ab\ncd\nef\n	2$x<Esc>	
+mgunder	ab  \ncd\n	g_x<Esc>	
+d00	one two three\nfour five six\nseven eight nine\n	dw<Esc>	
+d01	one two three\nfour five six\nseven eight nine\n	d2w<Esc>	
+d02	one two three\nfour five six\nseven eight nine\n	2dw<Esc>	
+d03	one two three\nfour five six\nseven eight nine\n	dd<Esc>	
+d04	one two three\nfour five six\nseven eight nine\n	3dd<Esc>	
+d05	one two three\nfour five six\nseven eight nine\n	dj<Esc>	
+d06	one two three\nfour five six\nseven eight nine\n	dk<Esc>	
+d07	one two three\nfour five six\nseven eight nine\n	jdk<Esc>	
+d08	one two three\nfour five six\nseven eight nine\n	d$<Esc>	
+d09	one two three\nfour five six\nseven eight nine\n	d0<Esc>	
+d10	one two three\nfour five six\nseven eight nine\n	dl<Esc>	
+d11	one two three\nfour five six\nseven eight nine\n	dh<Esc>	
+d12	one two three\nfour five six\nseven eight nine\n	D<Esc>	
+d13	one two three\nfour five six\nseven eight nine\n	x<Esc>	
+d14	one two three\nfour five six\nseven eight nine\n	X<Esc>	
+d15	one two three\nfour five six\nseven eight nine\n	3x<Esc>	
+d16	one two three\nfour five six\nseven eight nine\n	dG<Esc>	
+d17	one two three\nfour five six\nseven eight nine\n	dgg<Esc>	
+d18	one two three\nfour five six\nseven eight nine\n	jdgg<Esc>	
+d19	one two three\nfour five six\nseven eight nine\n	de<Esc>	
+d20	one two three\nfour five six\nseven eight nine\n	db<Esc>	
+d21	one two three\nfour five six\nseven eight nine\n	dW<Esc>	
+d22	one two three\nfour five six\nseven eight nine\n	dE<Esc>	
+d23	one two three\nfour five six\nseven eight nine\n	dB<Esc>	
+d24	one two three\nfour five six\nseven eight nine\n	dfe<Esc>	
+d25	one two three\nfour five six\nseven eight nine\n	dte<Esc>	
+d26	one two three\nfour five six\nseven eight nine\n	dFe<Esc>	
+d27	one two three\nfour five six\nseven eight nine\n	dTe<Esc>	
+d28	one two three\nfour five six\nseven eight nine\n	df <Esc>	
+d29	one two three\nfour five six\nseven eight nine\n	d/two<CR><Esc>	
+d30	one two three\nfour five six\nseven eight nine\n	d%<Esc>	
+d31	one two three\nfour five six\nseven eight nine\n	d}<Esc>	
+d32	one two three\nfour five six\nseven eight nine\n	dip<Esc>	
+d33	one two three\nfour five six\nseven eight nine\n	dap<Esc>	
+d34	one two three\nfour five six\nseven eight nine\n	daw<Esc>	
+d35	one two three\nfour five six\nseven eight nine\n	diw<Esc>	
+d36	one two three\nfour five six\nseven eight nine\n	d2aw<Esc>	
+d37	one two three\nfour five six\nseven eight nine\n	d3iw<Esc>	
+dw_last	foo bar\nbaz\n	wdw<Esc>	
+dw_last2	foo bar\nbaz\n	w2dw<Esc>	
+dw_eol_blank	foo   \nbaz\n	dw<Esc>	
+dw_nl	foo\nbar\n	dw<Esc>	
+dw_blank	foo\n\nbar\n	jdw<Esc>	
+d_para_start	a\nb\n\nc\n	d}<Esc>	
+d_exclusive_line	  foo bar\nbaz\nqux\n	wd/qux<CR>	
+d_search_back	foo bar\nbaz qux\n	jwd?foo<CR>	
+dd_last	a\nb\nc\n	Gdd<Esc>	
+dd_only	a\n	dd<Esc>	
+dd_count_big	a\nb\nc\n	j5dd<Esc>	
+dj_last	a\nb\n	jdj<Esc>	
+dd_p	a\nb\nc\n	ddp<Esc>	
+dd_P	a\nb\nc\n	jddP<Esc>	
+ddp_last	a\nb\nc\n	Gddp<Esc>	
+yy_p	a\nb\nc\n	yyjp<Esc>	
+yy_3p	a\nb\nc\n	yy3p<Esc>	
+yw_P	foo bar\n	ywwP<Esc>	
+yw_p	foo bar\n	ywwp<Esc>	
+y2w_p	foo bar baz\n	y2w$p<Esc>	
+yj_P	a\nb\nc\n	yjGp<Esc>	
+yk_cursor	abc\ndef\nghi\n	jlykx<Esc>	
+yiw_cursor	foo bar\n	wyiwx<Esc>	
+yb_cursor	foo bar\n	$ybx<Esc>	
+x_p	abc\n	xp<Esc>	
+xp_multi	abcd\n	2xp<Esc>	
+dw_p	foo bar\n	dwP<Esc>	
+dd_reg_a	a\nb\nc\n	"addj"ap<Esc>	
+yank_reg_A	a\nb\nc\n	"ayyj"Ayyj"ap<Esc>	
+reg_0	a\nb\nc\n	yyjddk"0p<Esc>	
+reg_1	a\nb\nc\nd\n	dddd"1p<Esc>	
+reg_2	a\nb\nc\nd\n	dddd"2p<Esc>	
+reg_small	foo bar\nbaz\n	dwjdd"-p<Esc>	
+reg_blackhole	foo bar\n	yw"_dwp<Esc>	
+D_count	ab\ncd\nef\n	l2D<Esc>	
+C	foo bar\n	wCxyz<Esc>	
+cw	foo bar baz\n	cwxyz<Esc>	
+cw_blank	foo  bar\n	3lcwxyz<Esc>	
+c2w	foo bar baz\n	c2wxyz<Esc>	
+cW	a.b c\n	cWxyz<Esc>	
+cc	  foo\nbar\n	ccxyz<Esc>	
+2cc	a\nb\nc\n	2ccxyz<Esc>	
+cj	a\nb\nc\n	cjxyz<Esc>	
+ce	foo bar\n	cexyz<Esc>	
+cb	foo bar\n	$cbxyz<Esc>	
+c$	foo bar\n	wc$xyz<Esc>	
+c0	foo bar\n	wc0xyz<Esc>	
+ciw	foo bar\n	wciwxyz<Esc>	
+caw	foo bar baz\n	wcawxyz<Esc>	
+ci(	f(a, b)\n	fbci(xyz<Esc>	
+ca(	f(a, b)\n	fbca(xyz<Esc>	
+ci"	say "hi there" ok\n	fhci"xyz<Esc>	
+di"_before	say "hi there" ok\n	di"<Esc>	
+da"	say "hi there" ok\n	fhda"<Esc>	
+da"_end	say "hi there"\n	fhda"<Esc>	
+di'	say 'hi' ok\n	fhdi'<Esc>	
+di`	say `hi` ok\n	fhdi`<Esc>	
+ci{multi	fn() {\n    foo\n    bar\n}\n	jci{x<Esc>	
+di{multi	fn() {\n    foo\n    bar\n}\n	jdi{<Esc>	
+da{multi	fn() {\n    foo\n    bar\n}\n	jda{<Esc>	
+di{one	a {b c} d\n	fbdi{<Esc>	
+di(_empty	a () b\n	f(di(<Esc>	
+di(_nested	a (b (c) d) e\n	fcdi(<Esc>	
+d2i(	a (b (c) d) e\n	fcd2i(<Esc>	
+di(_onclose	a (b c) d\n	f)di(<Esc>	
+di[	a[b]c\n	fbdi[<Esc>	
+di<	a<b>c\n	fbdi<lt><Esc>	
+dib	a(b)c\n	fbdib<Esc>	
+diB	a{b}c\n	fbdiB<Esc>	
+dip_blank	a\nb\n\nc\n	djdip<Esc>	
+dip_onblank	a\nb\n\n\nc\n	jjdip<Esc>	
+dap	a\nb\n\nc\nd\n	dap<Esc>	
+dap_last	a\n\nc\nd\n	Gdap<Esc>	
+yip_p	a\nb\n\nc\n	yipGp<Esc>	
+diw_blank	foo   bar\n	4ldiw<Esc>	
+daw_end	foo bar\n	wdaw<Esc>	
+daw_blank	foo   bar\n	4ldaw<Esc>	
+diW	a.b c\n	diW<Esc>	
+daW	a.b c d\n	daW<Esc>	
+yiw_P	foo\n	yiwP<Esc>	
+i	abc\n	ixyz<Esc>	
+a	abc\n	axyz<Esc>	
+a_end	abc\n	$axyz<Esc>	
+I	  abc\n	Ixyz<Esc>	
+A	abc\n	Axyz<Esc>	
+o	a\nb\n	oxyz<Esc>	
+O	a\nb\n	jOxyz<Esc>	
+o_last	a\nb\n	Goxyz<Esc>	
+3i	a\n	3ixy<Esc>	
+3a	a\n	3axy<Esc>	
+3o	a\nb\n	3oxy<Esc>	
+3O	a\nb\n	3Oxy<Esc>	
+i_nl	ab\n	lixy<CR>z<Esc>	
+i_bs	ab\n	$ixy<BS>z<Esc>	
+A_empty	\nb\n	Axyz<Esc>	
+i_esc_col0	abc\n	ix<Esc>x	
+s	abc\n	sxyz<Esc>	
+3s	abcdef\n	3sxyz<Esc>	
+S	  abc\nd\n	Sxyz<Esc>	
+r	abc\n	rx	
+3r	abcdef\n	3rx	
+3r_toolong	ab\n	3rx	
+r_cr	abc\n	lr<CR>	
+tilde	abc\n	~	
+3tilde	abcdef\n	3~	
+tilde_end	abc\n	$~	
+J	a\nb\nc\n	J	
+3J	a\nb\nc\nd\n	3J	
+J_space	a  \n   b\n	J	
+J_paren	a\n)b\n	J	
+J_empty	a\n\nb\n	J	
+J_last	a\nb\n	jJ	
+gJ	a\n  b\n	gJ	
+J_cursor	foo bar\nbaz\n	wJ	
+gUw	foo bar\n	gUw	
+guw	FOO BAR\n	guw	
+g~w	Foo Bar\n	g~w	
+gUU	foo\nbar\n	gUU	
+guu	FOO\nBAR\n	guu	
+g~~	Foo\nBar\n	g~~	
+gUiw	foo bar\n	wgUiw	
+shift_r	a\nb\n	>>	
+shift_r2	a\nb\nc\n	2>>	
+shift_rj	a\nb\nc\n	>j	
+shift_l	\t\ta\n	<<	
+shift_l_sp	  a\n	<<	
+shift_empty	a\n\nb\n	>2j	
+shift_G	a\nb\nc\n	>G	
+shift_ip	a\nb\n\nc\n	>ip	
+undo_x	abc\n	xx<Sync>u	nocursor
+undo_dd	a\nb\nc\n	dd<Sync>u	nocursor
+undo_insert	abc\n	ixyz<Esc><Sync>u	nocursor
+undo_cw	foo bar\n	cwxyz<Esc><Sync>u	nocursor
+undo_2	abc\n	x<Sync>x<Sync>x<Sync>u<Sync>u	nocursor
+redo	abc\n	x<Sync>x<Sync>u<Sync>u<Sync><C-r>	nocursor
+redo2	abc\n	x<Sync>x<Sync>u<Sync>u<Sync><C-r><Sync><C-r>	nocursor
+undo_o	a\nb\n	oxyz<Esc><Sync>u	nocursor
+undo_J	a\nb\n	J<Sync>u	nocursor
+dot_x	abcdef\n	x..	
+dot_dw	a b c d\n	dw.	
+dot_3x	abcdefgh\n	3x.	
+dot_3dot	abcdefgh\n	x3.	
+dot_dd	a\nb\nc\nd\n	dd..	
+dot_cw	foo bar baz\n	cwxyz<Esc>ww.	
+dot_ciw	foo bar baz\n	ciwx<Esc>w.w.	
+dot_A	a\nb\n	Axy<Esc>j.	
+dot_i	a\nb\n	ixy<Esc>j.	
+dot_o	a\nb\n	oxy<Esc>j.	
+dot_3i	a\nb\n	3ixy<Esc>j.	
+dot_p	a\nb\n	yyp.	
+dot_tilde	abcdef\n	~.	
+dot_J	a\nb\nc\nd\n	J.	
+dot_r	abcdef\n	rxl.	
+dot_gUiw	foo bar\n	gUiww.	
+dot_shift	a\nb\n	>>j.	
+dot_D	ab cd\nef gh\n	wDj.	
+dot_s	abcd\n	sx<Esc>l.	
+dot_reg	a\nb\nc\n	"add.	
+v_d	foo bar\n	vld	
+v_w_d	foo bar baz\n	vwd	
+v_e_d	foo bar baz\n	vewd	
+v_y_p	foo bar\n	vey$p	
+v_c	foo bar\n	vecxyz<Esc>	
+V_d	a\nb\nc\n	Vd	
+V_jd	a\nb\nc\n	Vjd	
+V_y_p	a\nb\nc\n	VyGp	
+V_c	a\nb\nc\n	jVcxyz<Esc>	
+v_o	foo bar\n	wvlohd	
+v_V	a b\nc d\n	wvVd	
+V_v	a b\nc d\n	wVvd	
+v_gt	foo bar\n	vl>	
+V_shift	a\nb\nc\n	Vj>	
+V_shift3	a\nb\nc\n	Vj3>	
+v_u	FOO bar\n	veu	
+v_U	foo bar\n	veU	
+v_tilde	foo Bar\n	ve~	
+v_J	a\nb\nc\n	VjJ	
+v_r	abcdef\n	vlrx	
+v_x	foo bar\n	vex	
+v_X	a\nb\nc\n	vX	
+v_D	a\nb\nc\n	jvD	
+v_iw	foo bar baz\n	wviwd	
+v_aw	foo bar baz\n	wvawd	
+v_i(	f(a, b)\n	fbvi(d	
+v_a(	f(a, b)\n	fbva(d	
+v_ip	a\nb\n\nc\n	vipd	
+v_dollar	foo\nbar\n	v$d	
+v_j	abc\ndef\nghi\n	lvjd	
+v_k	abc\ndef\nghi\n	jlvkd	
+v_p	foo bar\n	yiwwviwp	
+v_p_unnamed	foo bar\n	yiwwviwpP	
+V_p	a\nb\nc\n	yyjVp	
+v_p_lines	a\nb\nc\n	yyjvp	
+v_esc	foo bar\n	vl<Esc>x	
+v_gg	a\nb\nc\n	GvggD	
+v_G	a\nb\nc\n	vGd	
+v_search	foo bar baz\n	v/baz<CR>d	
+s_fwd	foo bar\nbaz foo\n	/foo<CR>x<Esc>	
+s_n	foo bar\nbaz foo\nfoo\n	/foo<CR>nx<Esc>	
+s_nn	foo bar\nbaz foo\nfoo\n	/foo<CR>nnx<Esc>	
+s_N	foo bar\nbaz foo\nfoo\n	/foo<CR>Nx<Esc>	
+s_back	foo bar\nbaz foo\nfoo\n	G?foo<CR>x<Esc>	
+s_back_n	foo bar\nbaz foo\nfoo\n	G?foo<CR>nx<Esc>	
+s_star	foo bar foo\nfoo\n	*x<Esc>	
+s_hash	foo bar foo\nfoo\n	$#x<Esc>	
+s_star_word	foo foobar foo\n	*x<Esc>	
+s_star_nonword	  foo bar foo\n	*x<Esc>	
+s_wrap	foo bar\nbaz\n	j/foo<CR>x<Esc>	
+s_nomatch	foo\n	/zzz<CR>x<Esc>	
+s_empty_reuse	foo bar foo\n	/foo<CR>/<CR>x<Esc>	
+s_count	a x b x c x\n	2/x<CR>x<Esc>	
+s_ic	Foo foo\n	:set ic<CR>/FOO<CR>x<Esc>	
+s_scs	foo Foo\n	:set ic scs<CR>/Foo<CR>x<Esc>	
+s_ja	あいう えお あいう\n	/あいう<CR>x<Esc>	
+ex_line	a\nb\nc\n	:2<CR>x	
+ex_last	a\nb\nc\n	:$<CR>x	
+ex_plus	a\nb\nc\n	:+2<CR>x	
+ex_s	foo foo\nfoo\n	:s/foo/bar/<CR>	
+ex_sg	foo foo\nfoo\n	:s/foo/bar/g<CR>	
+ex_pct_s	foo foo\nfoo\n	:%s/foo/bar/g<CR>	
+ex_range_s	foo\nfoo\nfoo\n	:2,3s/foo/bar/<CR>	
+ex_s_amp	foo\n	:s/o/[&]/g<CR>	
+ex_s_delim	a/b\n	:s#/#-#<CR>	
+ex_s_nl	a,b\n	:s/,/\r/<CR>	
+ex_s_empty_rep	foo bar\n	:s/foo //<CR>	
+ex_d	a\nb\nc\n	:2d<CR>	
+ex_range_d	a\nb\nc\nd\n	:2,3d<CR>	
+ex_gt	a\nb\n	:%><CR>	
+ex_visual	a\nb\nc\n	Vj:s/a/!/<CR>	
+ex_s_cursor	a\nfoo\nb\nfoo\n	:%s/foo/x/<CR>x	
+ex_s_ja	あい あい\n	:s/あい/う/g<CR>	
+ja_w	これは テスト です。\n	wx<Esc>	
+ja_w2	これはテストです\n	wx<Esc>	
+ja_w3	漢字ひらがなカタカナabc\n	wx<Esc>	
+ja_w4	漢字ひらがなカタカナabc\n	wwx<Esc>	
+ja_w5	漢字ひらがなカタカナabc\n	wwwx<Esc>	
+ja_e	漢字ひらがなカタカナabc\n	ex<Esc>	
+ja_b	漢字ひらがなカタカナabc\n	$bx<Esc>	
+ja_dw	漢字ひらがな カタカナ\n	dw<Esc>	
+ja_cw	漢字ひらがな カタカナ\n	cwx<Esc>	
+ja_diw	漢字ひらがな カタカナ\n	diw<Esc>	
+ja_daw	漢字 ひらがな カタカナ\n	wdaw<Esc>	
+ja_x	あいう\n	lx<Esc>	
+ja_$	あいう\nabc\n	$jx<Esc>	
+ja_j	あいう\nabcdef\n	ljx<Esc>	
+ja_j2	abcdef\nあいう\n	3ljx<Esc>	
+ja_j3	abcdef\nあいう\n	4ljx<Esc>	
+ja_f	あいうえお\n	fうx<Esc>	
+ja_t	あいうえお\n	tうx<Esc>	
+ja_r	あいう\n	rx	
+ja_tilde	ａｂｃ\n	3~	
+ja_gU	ａｂｃ ａｂｃ\n	gUw	
+ja_ci	「あいう」です\n	lci「x<Esc>	
+ja_ciquote	言う"あいう"です\n	fあci"x<Esc>	
+ja_yp	あい\n	ylp	
+ja_J	あい\nうえ\n	J	
+ja_J2	あい\n うえ\n	J	
+ja_comb	éx\n	lx<Esc>	
+ja_comb2	éxy\n	x<Esc>	
+ja_dd_unicode	あ\nい\n	dd<Esc>	
+ja_i	あい\n	lixy<Esc>	
+ja_a	あい\n	axy<Esc>	
+ja_o	あい\n	oう<Esc>	
+ja_A	あい\n	Aう<Esc>	
+ja_dot	あい\n	Aう<Esc>.	
+ja_tab	\tabc\n	$x<Esc>	
+tab_j	\tabc\nabcdefghijk\n	$jx<Esc>	
+tab_j2	abcdefghijk\n\tabc\n	9ljx<Esc>	
+empty_x	\n	x<Esc>	
+empty_dd	\n	dd<Esc>	
+empty_o	\n	oxy<Esc>	
+empty_p	\n	ifoo<Esc>yyp	
+empty_J	\n	J	
+empty_w	\n	w	
+empty_dw	\n	dw<Esc>	
+last_w	foo\n	wx<Esc>	
+last_w2	foo bar\n	wwx<Esc>	
+one_char	a\n	x<Esc>	
+one_char_dw	a b\n	wdw<Esc>	
+cursor_end_x	abc\n	$xx<Esc>	
+p_empty_line	a\n\nb\n	yyjp	
+p_charwise_end	abc\n	yl$p	
+P_charwise	abc\n	yl$P	
+p_multiline	a b\nc d\n	wy/d<CR>$p	
+count_p	ab\n	yl3p	
+p_cursor_multi	ab cd\nef\n	wd/ef<CR>P	
+esc_pending	abc\n	d<Esc>x	
+esc_count	abc\n	3<Esc>x	
+unknown_key	abc\n	Zx	
+count10	abcdefghijkl\n	10lx<Esc>	
+count_big	abc\n	100lx<Esc>	

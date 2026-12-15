@@ -1,0 +1,13 @@
+fn next_value(index: int) -> Option < int > {
+  if index < 2 then { Some(20 + index * 2) } else { Option.None }
+}
+
+fn main() -> int {
+  var index = 0
+  var total = 0
+  while let Some(value) = next_value(index) {
+    total = total + value
+    index = index + 1
+  }
+  total
+}

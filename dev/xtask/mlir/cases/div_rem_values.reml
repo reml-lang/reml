@@ -1,0 +1,56 @@
+fn divide_i8(a: i8, b: i8) -> i8 { a / b }
+fn remainder_i8(a: i8, b: i8) -> i8 { a % b }
+fn divide_i16(a: i16, b: i16) -> i16 { a / b }
+fn remainder_i16(a: i16, b: i16) -> i16 { a % b }
+fn divide_i32(a: i32, b: i32) -> i32 { a / b }
+fn remainder_i32(a: i32, b: i32) -> i32 { a % b }
+fn divide_i64(a: i64, b: i64) -> i64 { a / b }
+fn remainder_i64(a: i64, b: i64) -> i64 { a % b }
+fn divide_u8(a: u8, b: u8) -> u8 { a / b }
+fn remainder_u8(a: u8, b: u8) -> u8 { a % b }
+fn divide_u16(a: u16, b: u16) -> u16 { a / b }
+fn remainder_u16(a: u16, b: u16) -> u16 { a % b }
+fn divide_u32(a: u32, b: u32) -> u32 { a / b }
+fn remainder_u32(a: u32, b: u32) -> u32 { a % b }
+fn divide_u64(a: u64, b: u64) -> u64 { a / b }
+fn remainder_u64(a: u64, b: u64) -> u64 { a % b }
+fn constant_divide_i64(a: i64) -> i64 { a / -1 }
+fn constant_divide_u64(a: u64) -> u64 { a / 4093 }
+fn constant_remainder_i64(a: i64) -> i64 { a % -1 }
+
+fn main() -> i64 {
+  defer { let _ = std.io.println("呼び出し元の後始末"); };
+  if divide_i8(-9, 4) != -2 { 2 }
+  else if remainder_i8(-9, 4) != -1 { 3 }
+  else if divide_i16(9, -4) != -2 { 4 }
+  else if remainder_i16(9, -4) != 1 { 5 }
+  else if divide_i32(-9, -4) != 2 { 6 }
+  else if remainder_i32(-9, -4) != -1 { 7 }
+  else if divide_i64(-9223372036854775808, 3) != -3074457345618258602 { 8 }
+  else if remainder_i64(-9223372036854775808, 3) != -2 { 9 }
+  else if divide_u8(255, 4) != 63 { 10 }
+  else if remainder_u8(255, 4) != 3 { 11 }
+  else if divide_u16(65535, 257) != 255 { 12 }
+  else if remainder_u16(65535, 257) != 0 { 13 }
+  else if divide_u32(4294967295, 65536) != 65535 { 14 }
+  else if remainder_u32(4294967295, 65536) != 65535 { 15 }
+  else if divide_u64(18446744073709551615, 10) != 1844674407370955161 { 16 }
+  else if remainder_u64(18446744073709551615, 10) != 5 { 17 }
+  else if remainder_i8(-128, -1) != 0 { 18 }
+  else if divide_i8(17, -1) != -17 { 19 }
+  else if remainder_i16(-32768, -1) != 0 { 20 }
+  else if divide_i16(17, -1) != -17 { 21 }
+  else if remainder_i32(-2147483648, -1) != 0 { 22 }
+  else if divide_i32(17, -1) != -17 { 23 }
+  else if remainder_i64(-9223372036854775808, -1) != 0 { 24 }
+  else if divide_i64(17, -1) != -17 { 25 }
+  else if constant_divide_i64(-19) != 19 { 26 }
+  else if constant_divide_u64(18446744073709551615) != 4506900579943696 { 27 }
+  else if constant_remainder_i64(-9223372036854775808) != 0 { 28 }
+  else {
+    defer { let _ = std.io.println("先に登録した後始末"); };
+    defer { let _ = std.io.println("後に登録した後始末"); };
+    let _ = std.io.println("除算・剰余の結果が一致")
+    42
+  }
+}

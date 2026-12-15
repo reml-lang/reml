@@ -1,0 +1,21 @@
+module Runtime.Smoke.AuthoringListHeadOwnerLifecycle
+
+use std.collections.list as List
+
+fn head_of_temporary() -> Int {
+  match List.head(List.range(41, 42)) with
+  | Some(value) -> value
+  | Option.None -> -1
+}
+
+fn main() -> Int {
+  let values = List.range(7, 8)
+  let head = List.head(values)
+  let copied = head
+  let value = match copied with
+    | Some(item) -> item
+    | Option.None -> -1
+
+  println("authoring list head owner lifecycle=ok")
+  if value == 7 && head_of_temporary() == 41 then 0 else 1
+}

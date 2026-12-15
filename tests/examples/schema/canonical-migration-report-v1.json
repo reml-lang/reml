@@ -1,0 +1,26 @@
+{
+  "schema": "reml.canonical-migration-report/1",
+  "profileId": "reml.canonical",
+  "profileVersion": 1,
+  "source": {
+    "path": "example.reml",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "parseComplete": true,
+  "status": "migration_required",
+  "summary": {
+    "occurrences": 1,
+    "fixitSafe": 1,
+    "manualOrSemantic": 0
+  },
+  "occurrences": [
+    {
+      "compatibilityEntryId": "compat.type.string",
+      "role": "builtin_type_name",
+      "spelling": "String",
+      "span": { "start": 20, "end": 26 },
+      "canonicalReplacement": "Str",
+      "fixitSafe": true
+    }
+  ]
+}

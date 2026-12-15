@@ -1,0 +1,7 @@
+module Examples.Wasm.CoreNumeric
+
+// Int以外のscalar、比較、boolean branchを検証する。
+fn main() -> Int {
+  let value = 1.5 + 2.25
+  if value == 3.75 && true then 0 else 1
+}

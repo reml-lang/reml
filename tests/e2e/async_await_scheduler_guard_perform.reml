@@ -1,0 +1,14 @@
+module tooling.e2e.async_await_scheduler_guard_perform
+
+fn sleep_future(ms: Int) -> Future<Int> =
+  async {
+    let _ = await std.concurrency.task.sleep_async(Duration.from_millis(ms))
+    ms
+  }
+
+pub fn main() -> Int {
+  let a = await sleep_future(5)
+  let b = await sleep_future(7)
+  let c = await sleep_future(9)
+  if a + b + c > 0 then 42 else 0
+}

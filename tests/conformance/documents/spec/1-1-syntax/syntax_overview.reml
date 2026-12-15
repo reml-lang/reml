@@ -1,0 +1,36 @@
+use std.text as Text
+use std.collections.iter as Iter
+
+// 値と関数のシンプルな定義
+let sep = ", "
+fn join3(a: string, b: string, c: string) -> string =
+  a + sep + b + sep + c
+
+// 変換結果の個数を数える。数値の合計や成功件数ではない
+let r = "1 2 3"
+  |> Text.split(" ")
+  |> Iter.map(|part| Text.convert.parse_int(part))
+  |> Iter.fold(0, |acc, result| acc + 1)
+
+// 代数的データ型(ADT)とパターンマッチ
+type Expr = | Int(i64) | Add(Expr, Expr) | Neg(Expr)
+fn negate(x: i64) -> i64 = -x
+
+fn eval(e: Expr) -> i64 =
+  match e with
+  | Int(n)     -> n
+  | Neg(x)     -> negate(eval(x))
+  | Add(a, b)  -> eval(a) + eval(b)
+
+// ブロックでは最後の式が自動的に戻り値となる
+fn abs(x: i64) -> i64 {
+  if x < 0 then negate(x) else x
+}
+
+fn main() -> int {
+  let joined = join3("1", "2", "3")
+  let value = eval(Add(Int(40), Neg(Int(2))))
+  let magnitude = abs(-4)
+  if joined == "1, 2, 3" && r == 3 && value == 38 && magnitude == 4
+  then 42 else 0
+}

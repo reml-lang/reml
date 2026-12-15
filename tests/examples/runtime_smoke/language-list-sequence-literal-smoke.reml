@@ -1,0 +1,23 @@
+use std.collections.list as List
+
+comptime let width = 2
+
+fn main() -> int {
+  let left: List<int> = [1, 2]
+  let right: List<int> = [4, 8, 16]
+  let values = List.append(left, right)
+  let fixed: [int; width] = [3, 5]
+  let empty: List<int> = []
+  var total = 0
+  for item in values {
+    if item == 2 then continue else ()
+    if item == 16 then break else ()
+    total = total + item
+  }
+  let middle: List<int> = match values with
+    | [1, ..rest, 16] -> rest
+    | _ -> []
+  if List.is_empty(empty) && List.len(left) == 2 && List.length(right) == 3 && List.len(middle) == 3 then
+    total + middle[1] + fixed[1] + values[4] + 4
+  else 1
+}

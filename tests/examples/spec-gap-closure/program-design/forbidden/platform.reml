@@ -1,0 +1,3 @@
+module Session.Platform.Clock
+
+fn clock_kind() -> Int = 1

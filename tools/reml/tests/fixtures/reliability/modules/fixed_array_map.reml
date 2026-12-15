@@ -1,0 +1,28 @@
+use std.collections.array as Array
+
+fn invoke(f: (int[2]) -> int) -> int = f([3, 9])
+
+fn main() -> int {
+  if invoke(|row| row[0] * 10 + row[1]) != 39 then return 1
+
+  let grid = [[1, 2], [3, 4]]
+  let mapped = Array.map(grid, |row| {
+    let [left, right] = row
+    [right, left]
+  })
+  let [[a, b], [c, d]] = mapped
+  if a != 2 || b != 1 || c != 4 || d != 3 then return 2
+
+  let labels: string[3] = Array.map([1, 2, 3], |value| {
+    let _ = println("{value}")
+    "n={value}"
+  })
+  if len(labels) != 3 || labels[0] != "n=1" || labels[2] != "n=3" then return 3
+  let empty: int[0] = []
+  let mapped_empty: string[0] = Array.map(empty, |_| {
+    let _ = println("empty")
+    ""
+  })
+  if len(mapped_empty) != 0 then return 4
+  0
+}

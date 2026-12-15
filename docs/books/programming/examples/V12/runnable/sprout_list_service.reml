@@ -1,0 +1,92 @@
+module Book.V12.SproutListService
+
+use std.parse as Parse
+use std.text as Text
+
+type Settings = {
+  ports: List<string>,
+  enabled: string,
+}
+
+type Service = {
+  name: string,
+  settings: Settings,
+}
+
+let sc =
+  Parse.whitespace()
+    .or(Parse.comment_line("#"))
+    |> Parse.skip_many
+
+fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
+fn kw(text: string) -> Parser<()> = Parse.keyword(sc, text)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+
+fn integer_list() -> Parser<List<string>> {
+  sym("[")
+    .skip_l(Parse.sep_by(number(), sym(",")))
+    .skip_r(sym("]"))
+}
+
+fn make_service(pair: (string, (List<string>, string))) -> Service {
+  Service {
+    name: pair.0,
+    settings: Settings {
+      ports: (pair.1).0,
+      enabled: (pair.1).1,
+    },
+  }
+}
+
+fn service() -> Parser<Service> {
+  let ports = kw("ports").skip_l(sym("=")).skip_l(integer_list())
+  let enabled =
+    kw("enabled")
+      .skip_l(sym("="))
+      .skip_l(kw("true").map(|_| "true").or(kw("false").map(|_| "false")))
+  let settings = ports.then(enabled)
+  let body =
+    sym(Text.from_char('{'))
+      .skip_l(settings)
+      .skip_r(sym(Text.from_char('}')))
+
+  kw("service")
+    .skip_l(ident())
+    .then(body)
+    .map(make_service)
+}
+
+fn parse_service(source: string) -> ParseResult<Service> {
+  Parse.run(sc.skip_l(service()).skip_r(Parse.eof()), source, Parse.run_config.default())
+}
+
+fn accepted(source: string) -> bool {
+  let result = parse_service(source)
+  match result.value with
+  | Some(_) -> true
+  | Option.None -> false
+}
+
+fn rejected(source: string) -> bool = !accepted(source)
+
+fn braced(body: string) -> string =
+  Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
+
+fn open_braced(body: string) -> string = Text.append(Text.from_char('{'), body)
+
+fn main() -> int {
+  let source = "service api " + braced(" ports = [8080, 8081] enabled = true ")
+  if accepted(source) &&
+       accepted("service empty " + braced(" ports = [] enabled = false ")) &&
+       accepted("service one " + braced(" ports = [1] enabled = true ")) &&
+       accepted("service many " + braced(" ports = [1,2,3] enabled = true ")) &&
+       accepted(" # lead\n service spaced " + braced(" ports = [ 1 , 2 ] enabled = false ")) &&
+       rejected("service broken " + open_braced(" ports = [1, 2 enabled = true ")) &&
+       rejected("service broken " + braced(" ports = [1 2] enabled = true ")) &&
+       rejected("service broken " + braced(" ports = [1,] enabled = true ")) &&
+       rejected("service broken " + braced(" ports = [1, true] enabled = true ")) &&
+       rejected("service broken " + braced(" ports = [[1]] enabled = true "))
+  then { let _ = println("V12 sprout-list-service=ok"); 0 }
+  else { let _ = println("V12 sprout-list-service=ng"); 1 }
+}

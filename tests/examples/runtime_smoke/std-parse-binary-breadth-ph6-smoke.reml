@@ -1,0 +1,120 @@
+module Runtime.Smoke.StdParseBinaryBreadthPh6
+
+use std.parse as Parse
+use std.text as Text
+
+fn int_value_is(result: ParseResult<Int>, expected: Int) -> Bool {
+  match result.value with
+    | Some(value) -> value == expected
+    | Option.None -> false
+}
+
+fn has_bytes(result: ParseResult<Bytes>) -> Bool {
+  match result.value with
+    | Some(_) -> true
+    | Option.None -> false
+}
+
+fn bytes_text_is(value: Bytes, expected: Str) -> Bool {
+  match Text.utf8.decode(value) with
+    | Ok(text) -> text == expected
+    | Err(_) -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let signed_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.signed(1, "big"), Text.utf8.encode("A"), config),
+    65,
+  )
+  let wide_result = Parse.run_bytes(
+    Parse.bytes.unsigned_wide(8, "big"),
+    Text.utf8.encode("ABCDEFGH"),
+    config,
+  )
+  let wide_width_ok = match wide_result.value with
+    | Some(value) -> value.bit_width == 63
+    | Option.None -> false
+  let wide_bytes_ok = match wide_result.value with
+    | Some(value) -> bytes_text_is(value.bytes_be, "ABCDEFGH")
+    | Option.None -> false
+  let wide_ok = match wide_result.value with
+    | Some(value) -> value.bit_width == 63 && bytes_text_is(value.bytes_be, "ABCDEFGH")
+    | Option.None -> false
+  let fields_ok = match Parse.run_bytes(
+    Parse.bytes.bit_fields(Text.utf8.encode("\u{3}\u{5}"), "msb_first", true),
+    Text.utf8.encode("Z"),
+    config,
+  ).value with
+    | Some(_) -> true
+    | Option.None -> false
+  let pattern_ok = match Parse.run_bytes(
+    Parse.bytes.bit_pattern(Text.utf8.encode("P"), 4, "msb_first"),
+    Text.utf8.encode("Z"),
+    config,
+  ).value with
+    | Some(_) -> true
+    | Option.None -> false
+  let varint_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.varint(10), Text.utf8.encode("\u{7f}"), config),
+    127,
+  )
+  let varint_wide_result = Parse.run_bytes(
+    Parse.bytes.varint_wide(10),
+    Text.utf8.encode("@"),
+    config,
+  )
+  let varint_wide_width_ok = match varint_wide_result.value with
+    | Some(value) -> value.bit_width == 7
+    | Option.None -> false
+  let varint_wide_bytes_ok = match varint_wide_result.value with
+    | Some(value) -> bytes_text_is(value.bytes_be, "@")
+    | Option.None -> false
+  let varint_wide_ok = match varint_wide_result.value with
+    | Some(value) -> value.bit_width == 7 && bytes_text_is(value.bytes_be, "@")
+    | Option.None -> false
+  let zigzag_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.zigzag(10), Text.utf8.encode("\u{9}"), config),
+    -5,
+  )
+  let magic_ok = has_bytes(
+    Parse.run_bytes(Parse.bytes.magic(Text.utf8.encode("REML")), Text.utf8.encode("REML"), config),
+  )
+  let crc_result = Parse.run_bytes(
+    Parse.bytes.crc32(1, "big"),
+    Text.utf8.encode("k\u{8}bW]"),
+    config,
+  )
+  let crc_present = match crc_result.value with
+    | Some(_) -> true
+    | Option.None -> false
+  let crc_ok = match crc_result.value with
+    | Some(value) -> bytes_text_is(value, "k")
+    | Option.None -> false
+  if signed_ok then println("std.parse binary signed=ok") else println("std.parse binary signed=ng")
+  if wide_ok then println("std.parse binary wide=ok") else println("std.parse binary wide=ng")
+  if wide_width_ok then println("std.parse binary wide_width=ok") else println("std.parse binary wide_width=ng")
+  if wide_bytes_ok then println("std.parse binary wide_bytes=ok") else println("std.parse binary wide_bytes=ng")
+  if fields_ok then println("std.parse binary fields=ok") else println("std.parse binary fields=ng")
+  if pattern_ok then println("std.parse binary pattern=ok") else println("std.parse binary pattern=ng")
+  if varint_ok then println("std.parse binary varint=ok") else println("std.parse binary varint=ng")
+  if varint_wide_ok then println("std.parse binary varint_wide=ok") else println("std.parse binary varint_wide=ng")
+  if varint_wide_width_ok then println("std.parse binary varint_wide_width=ok") else println("std.parse binary varint_wide_width=ng")
+  if varint_wide_bytes_ok then println("std.parse binary varint_wide_bytes=ok") else println("std.parse binary varint_wide_bytes=ng")
+  if zigzag_ok then println("std.parse binary zigzag=ok") else println("std.parse binary zigzag=ng")
+  if magic_ok then println("std.parse binary magic=ok") else println("std.parse binary magic=ng")
+  if crc_ok then println("std.parse binary crc32=ok") else println("std.parse binary crc32=ng")
+  if crc_present then println("std.parse binary crc32_present=ok") else println("std.parse binary crc32_present=ng")
+  let ok = signed_ok
+    && wide_ok
+    && fields_ok
+    && pattern_ok
+    && varint_ok
+    && varint_wide_ok
+    && zigzag_ok
+    && magic_ok
+    && crc_ok
+  if ok
+  then { println("std.parse binary breadth=ok"); 0 }
+  else { println("std.parse binary breadth=ng"); 1 }
+}

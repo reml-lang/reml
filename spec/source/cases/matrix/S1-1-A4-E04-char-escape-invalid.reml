@@ -1,0 +1,15 @@
+module Spec.Matrix.S1_1.A4.CharEscapeInvalid
+
+use std.errors
+
+fn main() -> Int {
+  let bad_hex = '\u{ZZ}'
+  let out_of_range = '\u{110000}'
+  let empty_unicode = '\u{}'
+  let bad_short = '\x'
+  let _ = bad_hex
+  let _ = out_of_range
+  let _ = empty_unicode
+  let _ = bad_short
+  0
+}

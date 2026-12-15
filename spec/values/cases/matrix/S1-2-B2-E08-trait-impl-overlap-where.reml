@@ -1,0 +1,27 @@
+module Spec.Matrix.S1_2.B2.TraitImplOverlapWhere
+
+use std.errors
+
+trait Add<A, B, R> {
+  fn add(a: A, b: B) -> R;
+}
+
+impl Add<Int64, Int64, Int64> for Int64 {
+  fn add(a: Int64, b: Int64) -> Int64 = a + b
+}
+
+trait Tag<A> {
+  fn tag(a: A) -> Int64;
+}
+
+impl Tag<Int64> for Int64 {
+  fn tag(a: Int64) -> Int64 = a
+}
+
+impl Tag<Int64> for Int64 where Add<Int64, Int64, Int64> {
+  fn tag(a: Int64) -> Int64 = 2
+}
+
+fn main() -> Int64 {
+  0
+}

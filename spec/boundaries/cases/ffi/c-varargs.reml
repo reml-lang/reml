@@ -1,0 +1,20 @@
+use std.interop.c.string.CStrView
+
+extern "C" {
+  fn validate_variadic(kind: i32, ...) -> i32;
+
+  fn validate_fixed(count: i8, fraction: f32, mask: u16, text: CStrView, enabled: bool, wide: u64) -> i32;
+}
+
+unsafe fn main() -> i64 {
+  unsafe {
+    let count: i8 = -9;
+    let fraction: f32 = 0.25;
+    let mask: u16 = 65535;
+    let wide: u64 = 4294967296;
+    let empty = validate_variadic(0);
+    let fixed = validate_fixed(count, fraction, mask, c"C ABI", true, wide);
+    let variadic = validate_variadic(1, count, fraction, mask, c"C ABI", true, wide);
+    if empty == 13 && fixed == variadic { variadic as i64 } else { 1 }
+  }
+}

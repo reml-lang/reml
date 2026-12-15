@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/embedding-map.schema.json",
+  "title": "Reml EmbeddingMapV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "document_uri", "generation", "segments"],
+  "properties": {
+    "schema_version": { "const": "reml.embedding-map/1" },
+    "document_uri": { "type": "string", "minLength": 1 },
+    "generation": { "type": "integer", "minimum": 1 },
+    "segments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/segment" }
+    }
+  },
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "local"],
+      "properties": {
+        "host": { "$ref": "#/$defs/span" },
+        "local": { "$ref": "#/$defs/span" }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dsl_id", "depth", "host", "local_length", "transform"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "dsl_id": { "type": "string", "minLength": 1 },
+        "parent_id": { "type": "string", "minLength": 1 },
+        "depth": { "type": "integer", "minimum": 0 },
+        "host": { "$ref": "#/$defs/span" },
+        "local_length": { "type": "integer", "minimum": 0 },
+        "transform": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/transform" }
+        }
+      }
+    }
+  }
+}

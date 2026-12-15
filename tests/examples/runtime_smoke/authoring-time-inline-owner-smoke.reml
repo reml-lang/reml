@@ -1,0 +1,25 @@
+module Runtime.Smoke.AuthoringTimeInlineOwner
+
+fn kind(format: TimeFormat) -> Int {
+  match format with
+  | TimeFormat.Rfc3339 -> 0
+  | TimeFormat.Unix -> 1
+  | TimeFormat.Custom(_) -> 2
+}
+
+fn main() -> Int {
+  let input = "yyyy" + "-MM"
+  let existing = TimeFormat.Custom(input)
+  let formats = [existing, TimeFormat.Custom(input), TimeFormat.Custom(("y" + "y") + "yy"), Custom(input), TimeFormat.Rfc3339, TimeFormat.Unix, Rfc3339]
+  let pair = (TimeFormat.Custom(input), existing)
+  let record = { wrapped: TimeFormat.Custom(input), text: input, mode: Rfc3339 }
+  let _ = pair
+  let valid = kind(formats[4]) == 0 && kind(formats[5]) == 1 && kind(formats[6]) == 0 && kind(record.mode) == 0 && kind(formats[3]) == 2
+  let format = formats[0]
+  match format with
+  | TimeFormat.Custom(pattern) -> {
+    let _ = println(pattern)
+    if input == "yyyy-MM" && valid { 0 } else { 2 }
+  }
+  | _ -> 1
+}

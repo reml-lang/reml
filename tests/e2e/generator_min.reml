@@ -1,0 +1,26 @@
+module tooling.e2e.generator_min
+
+
+effect Generator: generator {
+  operation yield: Int -> Unit
+}
+
+fn counter() -> Generator<Int> {
+  yield 1
+  yield 2
+  0
+}
+
+pub fn main() -> Int {
+  let _ =
+    handle counter() with handler Generator {
+      operation yield(resume, value) {
+        let _ = value
+        resume(())
+      }
+      return value {
+        value
+      }
+    }
+  0
+}

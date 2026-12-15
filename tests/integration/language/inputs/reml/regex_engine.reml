@@ -1,0 +1,141 @@
+module samples.language_impl_samples.regex_engine
+
+use builtin.std.collections.list as List
+use builtin.std.text as Text
+use builtin.std.tools.test as Test
+
+/// literal、`.`、range class、`*`、`|`を扱うbounded regex engine。
+type Atom = | Literal(Char) | Any | ClassRange(Char, Char) | Star(Atom)
+type Regex = | Sequence(List<Atom>) | Choice(Regex, Regex)
+type RegexError = { code: Str, start: Int, end: Int }
+
+fn error(code: Str, start: Int, end: Int) -> RegexError = { code: code, start: start, end: end }
+
+fn scalar_slice(text: Str, start: Int, end: Int) -> Str = scalar_slice_at(text, start, end, Text.empty())
+fn scalar_slice_at(text: Str, index: Int, end: Int, acc: Str) -> Str {
+  if index >= end || index >= Text.len(text) then acc
+  else scalar_slice_at(text, index + 1, end, Text.append(acc, Text.from_char(Text.char_at(text, index))))
+}
+
+fn find_bar(pattern: Str, index: Int, in_class: Bool) -> Int {
+  if index >= Text.len(pattern) then -1 else {
+    let ch = Text.char_at(pattern, index)
+    if ch == '[' then find_bar(pattern, index + 1, true)
+    else if ch == ']' then find_bar(pattern, index + 1, false)
+    else if ch == '|' && !in_class then index
+    else find_bar(pattern, index + 1, in_class)
+  }
+}
+
+fn compile(pattern: Str) -> Result<Regex, RegexError> {
+  let bar = find_bar(pattern, 0, false)
+  if bar >= 0 then {
+    match compile(scalar_slice(pattern, 0, bar)) with
+    | Err(problem) -> Err(problem)
+    | Ok(left) -> match compile(scalar_slice(pattern, bar + 1, Text.len(pattern))) with
+      | Err(problem) -> Err(problem)
+      | Ok(right) -> Ok(Choice(left, right))
+  } else match parse_atoms(pattern, 0, List.empty()) with
+  | Err(problem) -> Err(problem)
+  | Ok(atoms) -> Ok(Sequence(atoms))
+}
+
+fn parse_atoms(pattern: Str, index: Int, acc: List<Atom>) -> Result<List<Atom>, RegexError> {
+  if index >= Text.len(pattern) then Ok(acc) else {
+    let ch = Text.char_at(pattern, index)
+    if ch == '*' then Err(error("regex.quantifier_without_atom", index, index + 1))
+    else if ch == '[' then parse_class(pattern, index, acc)
+    else if ch == '\\' then {
+      if index + 1 >= Text.len(pattern) then Err(error("regex.trailing_escape", index, index + 1))
+      else append_atom(pattern, index + 2, Literal(Text.char_at(pattern, index + 1)), acc)
+    } else if ch == '.' then append_atom(pattern, index + 1, Any, acc)
+    else append_atom(pattern, index + 1, Literal(ch), acc)
+  }
+}
+
+fn parse_class(pattern: Str, index: Int, acc: List<Atom>) -> Result<List<Atom>, RegexError> {
+  if index + 4 >= Text.len(pattern) || Text.char_at(pattern, index + 2) != '-' || Text.char_at(pattern, index + 4) != ']' then
+    Err(error("regex.invalid_class", index, Text.len(pattern)))
+  else {
+    let first = Text.char_at(pattern, index + 1)
+    let last = Text.char_at(pattern, index + 3)
+    if first > last then Err(error("regex.reversed_range", index, index + 5))
+    else append_atom(pattern, index + 5, ClassRange(first, last), acc)
+  }
+}
+
+fn append_atom(pattern: Str, next: Int, atom: Atom, acc: List<Atom>) -> Result<List<Atom>, RegexError> {
+  if next < Text.len(pattern) && Text.char_at(pattern, next) == '*' then
+    parse_atoms(pattern, next + 1, List.push_back(acc, Star(atom)))
+  else parse_atoms(pattern, next, List.push_back(acc, atom))
+}
+
+fn atom_matches(atom: Atom, ch: Char) -> Bool {
+  match atom with
+  | Star(inner) -> atom_matches(inner, ch)
+  | Literal(expected) -> ch == expected
+  | Atom.Any -> true
+  | ClassRange(first, last) -> ch >= first && ch <= last
+}
+
+fn match_regex(regex: Regex, text: Str, limit: Int) -> Result<Bool, RegexError> {
+  match regex with
+  | Choice(left, right) -> match match_regex(left, text, limit) with
+    | Err(problem) -> Err(problem)
+    | Ok(value) -> if value then Ok(true) else match_regex(right, text, limit)
+  | Sequence(atoms) -> match_atoms(atoms, text, 0, 0, limit)
+}
+
+fn match_atoms(atoms: List<Atom>, text: Str, pos: Int, steps: Int, limit: Int) -> Result<Bool, RegexError> {
+  if steps > limit then Err(error("regex.step_limit", pos, pos)) else {
+    match List.pop_front(atoms) with
+    | Option.None -> Ok(pos == Text.len(text))
+    | Some((atom, rest)) -> match atom with
+      | Star(inner) -> match_star(inner, rest, text, pos, steps + 1, limit)
+      | Literal(expected) ->
+        if pos < Text.len(text) && Text.char_at(text, pos) == expected then
+          match_atoms(rest, text, pos + 1, steps + 1, limit)
+        else Ok(false)
+      | Atom.Any ->
+        if pos < Text.len(text) then
+          match_atoms(rest, text, pos + 1, steps + 1, limit)
+        else Ok(false)
+      | ClassRange(first, last) ->
+        if pos < Text.len(text) && Text.char_at(text, pos) >= first && Text.char_at(text, pos) <= last then
+          match_atoms(rest, text, pos + 1, steps + 1, limit)
+        else Ok(false)
+  }
+}
+
+fn match_star(atom: Atom, rest: List<Atom>, text: Str, pos: Int, steps: Int, limit: Int) -> Result<Bool, RegexError> {
+  if steps > limit then Err(error("regex.step_limit", pos, pos))
+  else if pos < Text.len(text) && atom_matches(atom, Text.char_at(text, pos)) then
+    match_star(atom, rest, text, pos + 1, steps + 1, limit)
+  else match_atoms(rest, text, pos, steps + 1, limit)
+}
+
+fn accepts(pattern: Str, text: Str, limit: Int) -> Bool {
+  match compile(pattern) with
+  | Err(_) -> false
+  | Ok(regex) -> match match_regex(regex, text, limit) with | Ok(value) -> value | Err(_) -> false
+}
+fn expect_compile_error(pattern: Str, code: Str) -> Bool {
+  match compile(pattern) with | Ok(_) -> false | Err(problem) -> problem.code == code
+}
+fn expect_limit(pattern: Str, text: Str, limit: Int) -> Bool {
+  match compile(pattern) with
+  | Err(_) -> false
+  | Ok(regex) -> match match_regex(regex, text, limit) with | Err(problem) -> problem.code == "regex.step_limit" | Ok(_) -> false
+}
+
+fn main() -> Int {
+  if !accepts("Reml", "Reml", 20) then Test.fail("regex normal literal failed")
+  else if !accepts("日本|Reml", "日本", 20) then Test.fail("regex normal unicode choice failed")
+  else if !accepts("a*[0-9]", "aaaa7", 20) then Test.fail("regex normal repeat/class failed")
+  else if !accepts("a*", "", 5) then Test.fail("regex empty match failed")
+  else if !expect_compile_error("*a", "regex.quantifier_without_atom") then Test.fail("regex negative quantifier failed")
+  else if !expect_compile_error("[z-a]", "regex.reversed_range") then Test.fail("regex negative range failed")
+  else if !expect_compile_error("[a-", "regex.invalid_class") then Test.fail("regex negative class failed")
+  else if !expect_limit("a*", "aaaaaaaa", 3) then Test.fail("regex limit failed")
+  else { let _ = println("regex_engine result=ok"); 0 }
+}

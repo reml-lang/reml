@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_1.C7.UnsafeBlock
+
+use std.errors
+
+fn main() -> Int {
+  let value = unsafe { 1 }
+  value
+}

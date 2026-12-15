@@ -1,0 +1,6 @@
+// canonical import conflict fixture.
+module Spec.Matrix.S1_1.B2.UseNameConflict
+
+use std.errors as shared
+
+let shared = 1

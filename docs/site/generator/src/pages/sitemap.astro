@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { nav, sitePages } from '../lib/docs.mjs';
+---
+<Base title="サイトマップ" current="sitemap" crumbs={[{ label: 'サイトマップ' }]}>
+  <main class="wide" id="main">
+    <h1>サイトマップ</h1>
+    <p>{sitePages.map((x, i) => <>{i > 0 && ' · '}<a href={x.page.url}>{x.label}</a></>)}</p>
+    <div class="map-grid">
+      {nav.map((s) => (
+        <section>
+          <h2><a href={s.index.url}>{s.title}</a></h2>
+          {s.groups.map((g) => (
+            <>
+              <h3>{g.title}</h3>
+              <ul>{g.items.map((x) => <li><a href={x.page.url}>{x.label}</a>{x.desc && <p>{x.desc}</p>}</li>)}</ul>
+            </>
+          ))}
+        </section>
+      ))}
+    </div>
+  </main>
+</Base>

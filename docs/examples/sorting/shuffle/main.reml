@@ -1,0 +1,51 @@
+module Examples.Sorting.Shuffle
+
+use std.random as Random
+
+// 1 から n までの整数が昇順に並んだ Buffer を作る。
+fn make_sequence(n: int) -> Result<int[*], CollectError> {
+  Buffer.generate(n, |index| index + 1)
+}
+
+// 標準ライブラリの Fisher–Yates で並びをその場でシャッフルする
+fn shuffle_with_seed(data: &mut int[*], seed: uint) -> () !{mut, panic} {
+  let rng = Random.seeded(seed, RandomAlgorithm.Stable)
+  data.shuffle(rng)
+}
+
+// 線形合同法（LCG）。外部の乱数に頼らず、同じ seed なら同じ結果になる
+fn next_state(state: int) -> int = (state * 1103515245 + 12345) % 2147483648
+
+// Fisher–Yates を手で書いた版。ソートの教材として並びの動きが追える
+fn shuffle_manual(data: &mut int[*], seed: int) -> () !{mut, panic, read} {
+  var state = seed
+  var i = data.len() - 1
+  while i > 0 {
+    state = next_state(state)
+    let j = state % (i + 1)
+    data.swap(i, j)
+    i = i - 1
+  }
+}
+
+fn print_sequence(label: string, data: &int[*]) -> () {
+  let _ = std.io.print(label)
+  for value in data {
+    let _ = std.io.print(format(" {}", value))
+  }
+  let _ = println("")
+}
+
+fn main() -> int {
+  let a = match make_sequence(10) with | Ok(data) -> data | Err(_) -> return 1
+  shuffle_with_seed(a, 42)
+
+  let b = match make_sequence(10) with | Ok(data) -> data | Err(_) -> return 1
+  shuffle_manual(b, 7)
+
+  if a.len() != 10 then return 1
+  if b.len() != 10 then return 2
+  print_sequence("標準の shuffle", a)
+  print_sequence("手書きの Fisher–Yates", b)
+  0
+}

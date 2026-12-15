@@ -1,0 +1,35 @@
+// トレイトの定義（メソッドの要件）
+trait Show<T> {
+  fn show(value: T) -> string
+}
+
+trait Iterator<T> {
+  type Item;
+  comptime let EMPTY: i64 = 0;
+  fn next(value: T) -> Item;
+}
+
+trait ExactIterator<T>: Iterator<T> {
+  fn exact_size(value: T) -> i64;
+}
+
+// 型へのインターフェース実装
+impl Show<i64> for i64 {
+  fn show(value: i64) -> string = "Int64"
+}
+
+fn render<T>(value: T) -> string where Show<T> {
+  Show.show(value)
+}
+
+
+type Counter = | Counter(Int64)
+
+impl Counter {
+  pub fn current(self) -> Int64 =
+    match self with
+    | Counter(value) -> value
+}
+
+fn main() -> Int64 =
+  if render(42) == "Int64" then Counter(42).current() else 1

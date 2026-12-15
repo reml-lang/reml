@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B4a.ConstDecl
+
+comptime let ANSWER: int = 42
+
+fn main() -> Int {
+  ANSWER
+}

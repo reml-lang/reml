@@ -1,0 +1,269 @@
+module samples.language_impl_samples.json_parser
+
+use std.collections.list as List
+use std.parse as Parse
+use std.text as Text
+use std.tools.test as Test
+
+/// 手続き型の字句解析と再帰下降で JSON を解析する実行可能サンプル。
+/// エラーは安定した code と半開区間 [start, end) を持つ。
+type JsonValue =
+  | JNull
+  | JBool(Bool)
+  | JNumber(Float)
+  | JString(Str)
+  | JArray(List<JsonValue>)
+  | JObject(List<JsonMember>)
+
+type JsonMember =
+  | Member(Str, JsonValue)
+
+type Token =
+  | LBrace(Int) | RBrace(Int)
+  | LBracket(Int) | RBracket(Int)
+  | Colon(Int) | Comma(Int)
+  | StringToken(Str, Int, Int)
+  | NumberToken(Float, Int, Int)
+  | BoolToken(Bool, Int, Int)
+  | NullToken(Int, Int)
+
+type ParseError = { code: Str, start: Int, end: Int }
+
+fn error(code: Str, start: Int, end: Int) -> ParseError =
+  { code: code, start: start, end: end }
+
+fn is_space(ch: Char) -> Bool = ch == ' ' || ch == '\n' || ch == '\r' || ch == '\t'
+fn is_digit(ch: Char) -> Bool = ch >= '0' && ch <= '9'
+
+fn tokenize(source: Str) -> Result<List<Token>, ParseError> =
+  tokenize_at(source, 0, List.empty())
+
+fn tokenize_at(source: Str, index: Int, acc: List<Token>) -> Result<List<Token>, ParseError> {
+  if index >= Text.len(source) then Ok(acc) else {
+    let ch = Text.char_at(source, index)
+    if is_space(ch) then tokenize_at(source, index + 1, acc)
+    else if ch == '{' then tokenize_at(source, index + 1, List.push_back(acc, LBrace(index)))
+    else if ch == '}' then tokenize_at(source, index + 1, List.push_back(acc, RBrace(index)))
+    else if ch == '[' then tokenize_at(source, index + 1, List.push_back(acc, LBracket(index)))
+    else if ch == ']' then tokenize_at(source, index + 1, List.push_back(acc, RBracket(index)))
+    else if ch == ':' then tokenize_at(source, index + 1, List.push_back(acc, Colon(index)))
+    else if ch == ',' then tokenize_at(source, index + 1, List.push_back(acc, Comma(index)))
+    else if ch == '"' then {
+      match read_string(source, index + 1, Text.empty(), false) with
+      | Err(problem) -> Err(problem)
+      | Ok((string_value, string_next)) -> tokenize_at(source, string_next, List.push_back(acc, StringToken(string_value, index, string_next)))
+    } else if ch == '-' || is_digit(ch) then {
+      match read_number(source, index) with
+      | Err(problem) -> Err(problem)
+      | Ok((number_value, number_next)) -> tokenize_at(source, number_next, List.push_back(acc, NumberToken(number_value, index, number_next)))
+    } else if starts_at(source, index, "true") then
+      tokenize_at(source, index + 4, List.push_back(acc, BoolToken(true, index, index + 4)))
+    else if starts_at(source, index, "false") then
+      tokenize_at(source, index + 5, List.push_back(acc, BoolToken(false, index, index + 5)))
+    else if starts_at(source, index, "null") then
+      tokenize_at(source, index + 4, List.push_back(acc, NullToken(index, index + 4)))
+    else Err(error("json.invalid_token", index, index + 1))
+  }
+}
+
+fn starts_at(source: Str, index: Int, prefix: Str) -> Bool =
+  Text.starts_with(Text.string.slice_from_scalar(source, index), prefix)
+
+fn read_string(source: Str, index: Int, acc: Str, escaped: Bool) -> Result<(Str, Int), ParseError> {
+  if index >= Text.len(source) then Err(error("json.unclosed_string", index, index)) else {
+    let ch = Text.char_at(source, index)
+    if escaped then {
+      match ch with
+      | '"' -> read_string(source, index + 1, Text.append(acc, "\""), false)
+      | '\\' -> read_string(source, index + 1, Text.append(acc, "\\"), false)
+      | '/' -> read_string(source, index + 1, Text.append(acc, "/"), false)
+      | 'n' -> read_string(source, index + 1, Text.append(acc, "\n"), false)
+      | 'r' -> read_string(source, index + 1, Text.append(acc, "\r"), false)
+      | 't' -> read_string(source, index + 1, Text.append(acc, "\t"), false)
+      | _ -> Err(error("json.invalid_escape", index - 1, index + 1))
+    } else if ch == '\\' then read_string(source, index + 1, acc, true)
+    else if ch == '"' then {
+      let next = index + 1
+      Ok((acc, next))
+    }
+    else if ch < ' ' then Err(error("json.control_character", index, index + 1))
+    else read_string(source, index + 1, Text.append(acc, Text.from_char(ch)), false)
+  }
+}
+
+fn read_number(source: Str, start: Int) -> Result<(Float, Int), ParseError> {
+  let after_sign = if Text.char_at(source, start) == '-' then start + 1 else start
+  let after_integer = scan_digits(source, after_sign)
+  if after_integer == after_sign then Err(error("json.invalid_number", start, after_integer)) else {
+    let after_fraction =
+      if after_integer < Text.len(source) && Text.char_at(source, after_integer) == '.' then
+        scan_digits(source, after_integer + 1)
+      else after_integer
+    if after_fraction == after_integer + 1 then Err(error("json.invalid_number", start, after_fraction)) else {
+      let after_exponent = scan_exponent(source, after_fraction)
+      let text = Text.string.slice_by_scalar(source, start, after_exponent)
+      match Parse.parse_f64(text) with
+      | Ok(value) -> Ok((value, after_exponent))
+      | Err(_) -> Err(error("json.invalid_number", start, after_exponent))
+    }
+  }
+}
+
+fn scan_digits(source: Str, index: Int) -> Int {
+  if index < Text.len(source) && is_digit(Text.char_at(source, index)) then
+    scan_digits(source, index + 1)
+  else index
+}
+
+fn scan_exponent(source: Str, index: Int) -> Int {
+  if index < Text.len(source) && (Text.char_at(source, index) == 'e' || Text.char_at(source, index) == 'E') then {
+    let first = index + 1
+    let digits = if first < Text.len(source) && (Text.char_at(source, first) == '+' || Text.char_at(source, first) == '-') then first + 1 else first
+    scan_digits(source, digits)
+  } else index
+}
+
+fn parse_json(source: Str) -> Result<JsonValue, ParseError> {
+  match tokenize(source) with
+  | Err(problem) -> Err(problem)
+  | Ok(tokens) ->
+    match parse_value(tokens) with
+    | Err(problem) -> Err(problem)
+    | Ok((value, rest)) ->
+      match List.pop_front(rest) with
+      | Option.None -> Ok(value)
+      | Some((token, _)) -> Err(error("json.trailing_token", token_start(token), token_start(token) + 1))
+}
+
+fn parse_value(tokens: List<Token>) -> Result<(JsonValue, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_value", 0, 0))
+  | Some((token, rest)) ->
+    match token with
+    | NullToken(_, _) -> Ok((JNull, rest))
+    | BoolToken(value, _, _) -> Ok((JBool(value), rest))
+    | NumberToken(value, _, _) -> Ok((JNumber(value), rest))
+    | StringToken(value, _, _) -> Ok((JString(value), rest))
+    | LBracket(_) -> parse_array(rest, List.empty())
+    | LBrace(_) -> parse_object(rest, List.empty())
+    | _ -> Err(error("json.expected_value", token_start(token), token_start(token) + 1))
+}
+
+fn parse_array(tokens: List<Token>, items: List<JsonValue>) -> Result<(JsonValue, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_array_end", 0, 0))
+  | Some((token, rest)) ->
+    match token with
+    | RBracket(_) -> Ok((JArray(items), rest))
+    | _ ->
+      match parse_value(tokens) with
+      | Err(problem) -> Err(problem)
+      | Ok((value, after_value)) -> parse_array_separator(after_value, List.push_back(items, value))
+}
+
+fn parse_array_separator(tokens: List<Token>, items: List<JsonValue>) -> Result<(JsonValue, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((Comma(_), rest)) -> parse_array(rest, items)
+  | Some((RBracket(_), rest)) -> Ok((JArray(items), rest))
+  | Some((token, _)) -> Err(error("json.expected_array_separator", token_start(token), token_start(token) + 1))
+  | Option.None -> Err(error("json.expected_array_end", 0, 0))
+}
+
+fn parse_object(tokens: List<Token>, members: List<JsonMember>) -> Result<(JsonValue, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_object_end", 0, 0))
+  | Some((token, rest)) ->
+    match token with
+    | RBrace(_) -> Ok((JObject(members), rest))
+    | StringToken(key, _, _) -> parse_member_colon(key, rest, members)
+    | _ -> Err(error("json.expected_member_name", token_start(token), token_start(token) + 1))
+}
+
+fn parse_member_colon(key: Str, tokens: List<Token>, members: List<JsonMember>) -> Result<(JsonValue, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((Colon(_), rest)) ->
+    match parse_value(rest) with
+    | Err(problem) -> Err(problem)
+    | Ok((value, after_value)) -> parse_object_separator(after_value, List.push_back(members, Member(key, value)))
+  | Some((token, _)) -> Err(error("json.expected_colon", token_start(token), token_start(token) + 1))
+  | Option.None -> Err(error("json.expected_colon", 0, 0))
+}
+
+fn parse_object_separator(tokens: List<Token>, members: List<JsonMember>) -> Result<(JsonValue, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((Comma(_), rest)) -> parse_object(rest, members)
+  | Some((RBrace(_), rest)) -> Ok((JObject(members), rest))
+  | Some((token, _)) -> Err(error("json.expected_object_separator", token_start(token), token_start(token) + 1))
+  | Option.None -> Err(error("json.expected_object_end", 0, 0))
+}
+
+fn token_start(token: Token) -> Int {
+  match token with
+  | LBrace(pos) -> pos
+  | RBrace(pos) -> pos
+  | LBracket(pos) -> pos
+  | RBracket(pos) -> pos
+  | Colon(pos) -> pos
+  | Comma(pos) -> pos
+  | StringToken(_, pos, _) -> pos
+  | NumberToken(_, pos, _) -> pos
+  | BoolToken(_, pos, _) -> pos
+  | NullToken(pos, _) -> pos
+}
+
+fn value_weight(value: JsonValue) -> Int {
+  match value with
+  | JsonValue.JNull -> 1
+  | JBool(_) -> 1
+  | JNumber(_) -> 1
+  | JString(_) -> 1
+  | JArray(items) -> 1 + values_weight(items)
+  | JObject(members) -> 1 + members_weight(members)
+}
+
+fn values_weight(items: List<JsonValue>) -> Int {
+  match List.pop_front(items) with
+  | Option.None -> 0
+  | Some((value, rest)) -> value_weight(value) + values_weight(rest)
+}
+
+fn members_weight(members: List<JsonMember>) -> Int {
+  match List.pop_front(members) with
+  | Option.None -> 0
+  | Some((Member(_, value), rest)) -> 1 + value_weight(value) + members_weight(rest)
+}
+
+fn parse_weight(source: Str) -> Result<Int, ParseError> {
+  match parse_json(source) with
+  | Ok(value) -> Ok(value_weight(value))
+  | Err(problem) -> Err(problem)
+}
+
+fn braced(body: Str) -> Str =
+  Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
+
+fn run_tests() -> Result<Unit, Diagnostic> {
+  let normal_object = braced("\"name\":\"Reml\",\"values\":[1,true,null]")
+  let normal_array = Text.append("[\"line\\nnext\",-2.5e2,", Text.append(braced(""), "]"))
+  let missing_colon = braced("\"x\" 1")
+  let invalid_escape = Text.append("\"bad", Text.append(Text.from_char('\\'), "q\""))
+  try Test.assert_eq_case("object", parse_weight(normal_object), Ok(8))
+  try Test.assert_eq_case("array", parse_weight(normal_array), Ok(4))
+  try Test.assert_eq_case("array_separator", parse_json("[1 2]"), Err(error("json.expected_array_separator", 3, 4)))
+  try Test.assert_eq_case("missing_colon", parse_json(missing_colon), Err(error("json.expected_colon", 5, 6)))
+  try Test.assert_eq_case("invalid_escape_construction", Text.char_at(invalid_escape, 4), '\\')
+  try Test.assert_eq_case("invalid_escape", parse_json(invalid_escape), Err({ code: "json.invalid_escape", start: 4, end: 6 }))
+  Ok(())
+}
+
+fn main() -> Int {
+  match run_tests() with
+  | Ok(_) -> {
+    let _ = println("json_parser result=ok")
+    0
+  }
+  | Err(_) -> {
+    let _ = println("json_parser result=ng")
+    1
+  }
+}

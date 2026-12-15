@@ -1,0 +1,50 @@
+use std.io as Fs
+use std.errors.result as Errors
+use std.text as Text
+
+type EmptyReader = new Unit
+
+impl Reader for EmptyReader {
+  fn read(self: EmptyReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} {
+    Ok(0)
+  }
+
+  fn read_exact(self: EmptyReader, size: Int) -> Result<Bytes, IoError> !{io, mut} {
+    Ok(Text.utf8.encode("unexpected"))
+  }
+}
+
+fn line_equals(line: Option<Str>, expected: Str) -> Bool {
+  match line with | Some(text) -> text == expected | Option.None -> false
+}
+
+fn at_eof(line: Option<Str>) -> Bool {
+  match line with | Some(_) -> false | Option.None -> true
+}
+
+fn read_lines(buffered: BufferedReader<Reader>) -> Result<Bool, IoError> {
+  let first = try Fs.read_line(buffered)
+  let empty = try Fs.read_line(buffered)
+  let last = try Fs.read_line(buffered)
+  let end = try Fs.read_line(buffered)
+  let repeated_end = try Fs.read_line(buffered)
+  Ok(line_equals(first, "a") && line_equals(empty, "") && line_equals(last, "b")
+     && at_eof(end) && at_eof(repeated_end))
+}
+
+fn verify() -> Result<Bool, IoError> {
+  let opened = try Fs.reader_open("lines.txt")
+  let direct = try read_lines(try Errors.map_error(Fs.buffered(opened, 0), |failure| failure.cause))
+  let custom = try Errors.map_error(Fs.buffered(EmptyReader(()), 0), |failure| failure.cause)
+  let custom_end = try Fs.read_line(custom)
+  let invalid = try Errors.map_error(Fs.buffered(try Fs.reader_open("invalid.txt"), 4096), |failure| failure.cause)
+  let invalid_utf8 = match Fs.read_line(invalid) with
+  | Ok(_) -> false
+  | Err(error) -> match error.kind with | IoErrorKind.InvalidInput -> true | _ -> false
+  let recovered = try Fs.read_line(invalid)
+  Ok(direct && at_eof(custom_end) && invalid_utf8 && line_equals(recovered, "ok"))
+}
+
+fn main() -> Int {
+  match verify() with | Ok(true) -> 42 | _ -> 1
+}

@@ -1,0 +1,26 @@
+module Book.V12.UnclosedService
+
+use std.parse as Parse
+use std.text as Text
+
+let sc = Parse.whitespace() |> Parse.skip_many
+fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
+fn kw(text: string) -> Parser<()> = Parse.keyword(sc, text)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+let setting = ident().skip_r(sym("=")).skip_r(number())
+let service =
+  kw("service")
+    .skip_l(ident())
+    .skip_r(sym(Text.from_char('{')))
+    .skip_r(Parse.many(setting))
+    .skip_r(sym(Text.from_char('}')))
+    .skip_r(Parse.eof())
+
+fn main() -> int {
+  let source = "service api " + Text.from_char('{') + " port = 8080"
+  let result = Parse.run(service, source, Parse.run_config.default())
+  match result.value with
+  | Some(_) -> 0
+  | Option.None -> { let _ = println("V12_PARSE_UNCLOSED_SERVICE"); 1 }
+}

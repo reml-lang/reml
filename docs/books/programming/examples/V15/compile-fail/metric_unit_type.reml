@@ -1,0 +1,6 @@
+module Book.V15.MetricUnitType
+
+type Latency = { milliseconds: int }
+fn within(value: Latency, limit: int) -> bool { value.milliseconds <= limit }
+
+fn main() -> int { if within({ milliseconds: "fast" }, 100) then 0 else 1 }

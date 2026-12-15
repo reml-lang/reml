@@ -1,0 +1,44 @@
+module Examples.Practical.StdIo.FileCopy
+
+// role: Gate 1 file/path practical representative for std.io copy helpers and std.path sandbox_path
+use std.io as IO
+use std.path as Path
+
+type CopyReport = new {
+  bytes: uint,
+}
+
+fn sandbox_destination(dst: PathBuf, root: PathBuf) -> Result<PathBuf, PathSecurityError> {
+  Path.sandbox_path(dst, root)
+}
+
+fn resolve_path_buf(raw: string) -> PathBuf {
+  Result.match(Path.path(raw), |value| value, |_e| resolve_path_buf(raw))
+}
+
+fn copy_into_sandbox(src: Path, dst: Path) -> Result<CopyReport, IoError> !{io, io_blocking} {
+  let bytes = try IO.with_reader(src, |reader| {
+    IO.with_writer(dst, |writer| {
+      IO.stream.copy(reader, writer)
+    })
+  })
+
+  Ok(CopyReport({
+    bytes : bytes,
+  }))
+}
+
+fn run_file_copy(src: Path, dst: Path, dst_buf: PathBuf, root: PathBuf) -> Result<CopyReport, IoError> !{io, io_blocking} {
+  let _ = sandbox_destination(dst_buf, root)
+  let report = try copy_into_sandbox(src, dst)
+  Ok(report)
+}
+
+fn main() -> int !{io, io_blocking} {
+  let src = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/core-io-file-copy/runtime-fixture/input.txt")
+  let dst = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/core-io-file-copy/runtime-fixture/sandbox-root/output.txt")
+  let dst_buf = resolve_path_buf("reports/build-artifacts/stdlib-rebuild-pipeline/core-io-file-copy/runtime-fixture/sandbox-root/output.txt")
+  let root = resolve_path_buf("reports/build-artifacts/stdlib-rebuild-pipeline/core-io-file-copy/runtime-fixture/sandbox-root")
+
+  if Result.is_ok(run_file_copy(src, dst, dst_buf, root)) then 0 else 1
+}

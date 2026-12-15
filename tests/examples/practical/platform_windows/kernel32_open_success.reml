@@ -1,0 +1,7 @@
+module Examples.Practical.PlatformWindows.Kernel32OpenSuccess
+use std.text as Text
+
+fn main() -> int {
+  let api = "std.platform.windows.win32.kernel32.open_read"
+  if Text.is_empty(api) then 1 else 0
+}

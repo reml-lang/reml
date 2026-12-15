@@ -1,0 +1,39 @@
+use std.path as Path
+
+fn exists(path: Path) -> Result<Bool, IoError> !{io, io.blocking} {
+  let present = try Path.exists(path)
+  Ok(present)
+}
+
+fn confirms(text: Str, expected: Bool) -> Bool !{io, io.blocking} {
+  match exists(Path.from_string(text)) with
+  | Ok(present) -> present == expected
+  | Err(_) -> false
+}
+
+fn invalid(path: Path) -> Bool !{io, io.blocking} {
+  match exists(path) with
+  | Err(error) ->
+    match (error.kind, error.operation) with
+    | (IoErrorKind.InvalidInput, Some(operation)) -> operation == "exists"
+    | _ -> false
+  | Ok(_) -> false
+}
+
+fn invalid_style() -> Bool !{io, io.blocking} {
+  match Path.parse_with_style("exists-file.txt", PathStyle.Windows) with
+  | Ok(foreign) -> invalid(foreign)
+  | Err(_) -> false
+}
+
+fn main() -> Int !{io, io.blocking} {
+  if !confirms("exists-file.txt", true) then 1
+  else if !confirms("exists-dir", true) then 2
+  else if !confirms("exists-absent.txt", false) then 3
+  else if !confirms("exists-link", true) then 4
+  else if !confirms("exists-dangling", false) then 5
+  else if !invalid(Path.from_string("")) then 6
+  else if !invalid(Path.from_string("exists-file.txt\u{0}suffix")) then 7
+  else if !invalid_style() then 8
+  else 42
+}

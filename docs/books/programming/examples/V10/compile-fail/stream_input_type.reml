@@ -1,0 +1,6 @@
+module Book.V10.StreamInputType
+
+fn main() -> int {
+  let _ = std.concurrency.stream.from_iter(42)
+  0
+}

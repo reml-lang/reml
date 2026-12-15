@@ -1,0 +1,27 @@
+{
+  "schema": "reml.architecture-policy/1",
+  "strict_parse": true,
+  "default_action": "deny",
+  "external_modules": ["std.*"],
+  "layers": [
+    { "name": "application", "modules": ["Session.Application.*"] },
+    { "name": "domain", "modules": ["Session.Domain.*"] }
+  ],
+  "rules": [
+    {
+      "id": "application-to-domain",
+      "from": { "layer": "application" },
+      "to": { "layer": "domain" },
+      "action": "allow"
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "expired-domain-to-application",
+      "from_module": "Session.Domain.Model",
+      "to_module": "Session.Application.Main",
+      "expires_at_epoch_seconds": 99,
+      "reason": "bounded migration fixture"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+module Runtime.Smoke.AuthoringDbMigrationTypesAot
+
+use std.db.migration as migration
+
+fn copy_backup(value: BackupHandle) -> Int {
+  let copied = value
+  0
+}
+
+fn copy_cost(value: MigrationCost) -> Int {
+  let copied = value
+  0
+}
+
+fn copy_error(value: MigrationError) -> Int {
+  let copied = value
+  0
+}
+
+fn copy_plan(value: MigrationPlan<Str>) -> Int {
+  let copied = value
+  0
+}
+
+fn estimate(value: MigrationPlan<Str>) -> Result<MigrationCost, MigrationError> =
+  migration.estimate_migration_cost(value)
+
+fn main() -> Int = 0

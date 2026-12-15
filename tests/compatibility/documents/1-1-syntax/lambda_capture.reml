@@ -1,0 +1,5 @@
+fn main() -> Int {
+ let offset = 40
+ let add_offset = |value| value + offset
+ add_offset(2)
+}

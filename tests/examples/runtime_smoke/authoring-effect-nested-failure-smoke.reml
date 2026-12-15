@@ -1,0 +1,41 @@
+module RuntimeSmoke.AuthoringEffectNestedFailure
+
+effect State : state { operation get : Unit -> Int }
+effect Except : error { operation raise : Str -> Never }
+
+fn eval(should_fail: Bool) -> Int {
+  if should_fail then perform Except::raise("boom") else perform State::get(())
+}
+
+fn run(should_fail: Bool, initial: Int) -> Result<Int, Str> =
+  handle
+    handle eval(should_fail) with handler State {
+      operation get(resume) { resume(initial) }
+      return value { value }
+    }
+  with handler Except {
+    operation raise(message, resume) { Err(message) }
+    return value { Ok(value) }
+  }
+
+fn succeeds() -> Bool {
+  match run(false, 42) with
+  | Ok(value) -> value == 42
+  | Err(_) -> false
+}
+
+fn fails() -> Bool {
+  match run(true, 0) with
+  | Err(message) -> message == "boom"
+  | Ok(_) -> false
+}
+
+fn main() -> Int {
+  if succeeds() && fails() then {
+    let _ = println("authoring_effect_nested_failure result=ok")
+    0
+  } else {
+    let _ = println("authoring_effect_nested_failure result=ng")
+    1
+  }
+}

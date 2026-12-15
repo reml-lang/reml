@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_2.D1.PatternSliceMismatch
+
+use std.errors
+
+fn main() -> Int {
+  let value = 1
+  match value with
+  | [head, ..tail] -> head
+  | _ -> 0
+}

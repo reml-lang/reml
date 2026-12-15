@@ -1,0 +1,45 @@
+fn mark(label: string, index: int) -> int {
+  let _ = println(label)
+  index
+}
+
+fn set(matrix: &write int[2][3], y: int, x: int, value: int) {
+  matrix[y][x] = value
+}
+
+fn read(matrix: &int[2][3], y: int, x: int) -> int = matrix[y][x]
+
+fn update(matrix: &write int[2][3]) -> int {
+  set(matrix, 0, 1, 99)
+  read(matrix, 0, 1) + matrix[1][2]
+}
+
+fn integral_table(pixels: &int[2][3]) -> int[3][4] {
+  var table = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+  for y in 0..len(pixels) {
+    var row_sum = 0
+    for x in 0..len(pixels[y]) {
+      row_sum += pixels[y][x]
+      table[y + 1][x + 1] = table[y][x + 1] + row_sum
+    }
+  }
+  table
+}
+
+fn main() -> int {
+  var matrix = [[1, 2, 3], [4, 5, 6]]
+  let saved = matrix
+  matrix[mark("row", 1)][mark("column", 2)] = mark("value", 42)
+  if matrix[1][2] != 42 || matrix[0][2] != 3 || saved[1][2] != 6 then return 1
+
+  if update(matrix) != 141 || matrix[0][1] != 99 || saved[0][1] != 2 then return 2
+
+  var bytes: u8[2][2] = [[1, 2], [3, 4]]
+  bytes[1][0] = 255
+  if bytes[1][0] != 255 || bytes[0][0] != 1 then return 3
+
+  let pixels = [[1, 2, 3], [4, 5, 6]]
+  let table = integral_table(pixels)
+  if table[2][3] != 21 || table[1][2] != 3 || table[2][1] != 5 then return 4
+  0
+}

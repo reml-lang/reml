@@ -1,0 +1,18 @@
+module Spec.Matrix.S1_2.B3.TraitConstraintsWhereGeneric
+
+use std.errors
+
+trait Add<A, B, R> { fn add(a: A, b: B) -> R; }
+
+impl Add<Int64, Int64, Int64> for Int64 {
+  fn add(a: Int64, b: Int64) -> Int64 = a + b
+}
+
+fn pick<T>(a: T, b: T) -> T where Add<T, T, T> {
+  let _ = b
+  a
+}
+
+fn main() -> Int64 {
+  pick(40, 2)
+}

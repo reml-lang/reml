@@ -1,0 +1,15 @@
+module Main
+use package.Measure as Measure
+
+fn offset() -> i64 = 2
+fn select(n: f64) -> Str {
+  let code = Measure.convert(n)
+  if code == 42 then "値" + "🌱" else "失敗"
+}
+
+fn main() -> i64 {
+  let text = select(40.8)
+  defer { let _ = std.io.println(text) }
+  let _ = std.io.println(text + "を選択")
+  if text == "値🌱" then 40 + offset() else 1
+}

@@ -1,0 +1,29 @@
+module Runtime.Smoke.P30017OrdinaryCollectionsMirSuccess
+
+use std.collections.buffer as Work
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+
+fn main() -> Int {
+  let values = List.empty()
+    |> List.push_back(3)
+    |> List.push_back(1)
+    |> List.push_back(3)
+  let pairs = List.empty()
+    |> List.push_back((1, "one"))
+    |> List.push_back((2, "two"))
+  let map = Map.empty_map()
+    |> Map.insert(1, "one")
+
+  let as_list = Iter.collect_list(List.iter(values))
+  let as_buffer = Iter.collect_buffer(List.iter(values))
+  let as_set = Iter.collect_set(List.iter(values))
+  let as_map = Iter.collect_map(List.iter(pairs))
+
+  match (as_list, as_buffer, as_set, as_map) with
+  | (Ok(_), Ok(outcome), Ok(_), Ok(_)) ->
+    if Work.len(outcome.value) == 3 && Map.contains(map, 1) && Map.contains_key(map, 1)
+    then 0 else 1
+  | _ -> 2
+}

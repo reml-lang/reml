@@ -1,0 +1,2 @@
+fn sum<T>(xs: List<T>) -> T where Add<T, T, T>, Zero<T> =
+  fold(xs, zero(), Add.add)

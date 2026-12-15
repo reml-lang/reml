@@ -1,0 +1,24 @@
+module Spec.Matrix.S2_3.H1.BolEolIndentColumn
+
+use std.parse as Parse
+use std.parse as Lex
+
+let parser =
+  Lex.bol()
+    |> then_with(Lex.string("head"))
+    |> then_with(Lex.eol())
+    |> then_with(Lex.Parse.line_ending())
+    |> then_with(Lex.Parse.indent_eq(1))
+    |> then_with(Lex.Parse.indent_gt(0))
+    |> then_with(Lex.column() |> map_with(|_| ()))
+    |> then_with(Lex.string("tail"))
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Str {
+  let input = "head\ntail"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

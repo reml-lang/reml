@@ -1,0 +1,19 @@
+{
+  "schema": "reml.std-parse-stream/1",
+  "semantics_owner": "libraries/std/parse/plan/src/stream.rs",
+  "lifecycle": ["open", "finished", "cancelled", "failed"],
+  "outcomes": ["need_more", "complete", "cancelled", "failed"],
+  "terminal_reuse": "reject",
+  "chunk_ownership": "copied_on_feed",
+  "utf8_policy": "validate_on_finish",
+  "limits": [
+    "retained_bytes",
+    "chunk_bytes",
+    "backtrack_bytes",
+    "token_bytes",
+    "diagnostics"
+  ],
+  "default_retained_bytes": 8388608,
+  "hard_max_retained_bytes": 67108864,
+  "cancel_max_steps": 1
+}

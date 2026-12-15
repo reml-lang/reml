@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B4f.ActivePatternPartial
+
+pattern (|IntLit|_|)(src) = Some(src)
+
+fn main() -> Int {
+  0
+}

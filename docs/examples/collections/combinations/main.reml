@@ -1,0 +1,33 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.math.bits as Bits
+use std.text as Text
+
+fn show_combinations(items: List<string>, k: int) -> Result<(), UnicodeError> {
+  let n = List.len(items)
+  if k < 0 || k > n || n >= 64 then return Ok(())
+
+  let limit: u64 = 1 << n
+  for mask in 0..limit {
+    if Bits.count_ones(mask) != k then continue
+
+    let selected = List.iter(items)
+      |> Iter.enumerate
+      |> Iter.filter(|(i, _)| Bits.is_set(mask, i))
+      |> Iter.map(|(_, item)| item)
+
+    let line = try Text.join(selected, ", ")
+    let _ = println("[{line}]")
+  }
+  Ok(())
+}
+
+fn main() -> int {
+  let items: List<string> = ["A", "B", "C", "D"]
+  match show_combinations(items, 2) with
+  | Ok(()) -> 0
+  | Err(_) -> {
+    let _ = println("組み合わせを表示できません")
+    1
+  }
+}

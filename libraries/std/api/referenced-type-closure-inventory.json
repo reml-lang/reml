@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "reml.stdlib-referenced-type-closure/1",
+  "status": "CLOSED",
+  "declaredTypeSurfaceCount": 687,
+  "referencedNamedTypeCount": 581,
+  "intrinsicAllowlist": [
+    {
+      "name": "Bool",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語コアの真偽値型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "Bytes",
+      "specOwner": "spec/values/text-and-unicode.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語コアのbyte列型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "Float",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語レベル数値型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "Float32",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "Float64",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "Int",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語レベル数値型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "Int16",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "Int32",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "Int64",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "Int8",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "MemoryOffset",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "MemorySize",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "ReadOnlySlice",
+      "specOwner": "spec/control/bindings-and-ownership.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
+      "reason": "契約の内部名であり、要素型を一つ受け取り読み取り専用の借用スライスに解決する"
+    },
+    {
+      "name": "Slice",
+      "specOwner": "spec/control/bindings-and-ownership.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語コアの借用slice型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "Str",
+      "specOwner": "spec/values/text-and-unicode.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver/stdlib_surface/types.rs",
+      "reason": "言語コアの文字列borrow viewであり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "Text",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "言語コア文字列Stringと同じ型identityへ正規化される互換表記であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "U8",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver/stdlib_surface/types.rs",
+      "reason": "言語コアの固定幅符号なし8-bit整数aliasであり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "UInt",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語レベル整数型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "UInt16",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "UInt32",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "UInt64",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "UInt8",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "フロントエンドが基本型の注釈として解決する固定幅数値型またはレイアウト型"
+    },
+    {
+      "name": "USize",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "言語コアのplatform幅符号なし整数usizeと同じ型identityへ正規化される互換表記であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "isize",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "言語コアのplatform幅符号付き整数型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "u16",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語コアの固定幅符号なし整数型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "u32",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語コアの固定幅符号なし整数型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "u64",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語コアの固定幅符号なし整数型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "u8",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck/driver.rs",
+      "reason": "言語コアの固定幅符号なし8-bit整数型であり、stdlib独立surfaceではない"
+    },
+    {
+      "name": "usize",
+      "specOwner": "spec/values/values-and-types.md",
+      "frontendOwner": "compiler/frontend/src/typeck",
+      "reason": "言語コアのplatform幅符号なし整数型であり、stdlib独立surfaceではない"
+    }
+  ],
+  "unresolvedReferencedTypes": [],
+  "counts": {
+    "intrinsicAllowlist": 29,
+    "unresolvedReferencedTypes": 0
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "module": "reml_backend_module",
+  "target_triple": "x86_64-pc-windows-msvc",
+  "backend_abi": "system_v",
+  "data_layout": "e-m:w-p:64:64-f64:64:64-v128:128:128-a:0:64",
+  "windows_toolchain": "msvc-llvm-19.1.1",
+  "llvm_decls": [
+    "declare i64 @reml_unbox_i64(ptr)",
+    "declare ptr @reml_box_char(i32)",
+    "declare ptr @reml_std_errors_diagnostic_from_error_closure_v1(ptr, i64, ptr)"
+  ],
+  "llvm_globals": [],
+  "functions": [
+    {
+      "name": "@k__main",
+      "return_layout": "i32",
+      "calling_conv": "ccc",
+      "attributes": [
+        "nounwind",
+        "uwtable"
+      ],
+      "ffi_calls": [
+        "ccc::mem_alloc -> ptr via ccc [windows-msvc-x64/x86_64]",
+        "ccc::panic -> void via ccc [windows-msvc-x64/x86_64]"
+      ],
+      "match_branches": [],
+      "basic_blocks": [],
+      "llvm_blocks": [],
+      "llvm_ir": "define i32 @k__main(ptr %arg0, i64 %arg1) {
+}"
+
+    },
+    {
+      "name": "@reml_closure___u0040k__main",
+      "return_layout": "ptr",
+      "calling_conv": "closure",
+      "attributes": [],
+      "ffi_calls": [],
+      "match_branches": [],
+      "basic_blocks": [
+        "entry:
+  ; ; function wrapper for @k__main
+  ; %argv_ptr1 = getelementptr inbounds ptr, ptr %argv, i64 0
+  ; %argv2 = load ptr, ptr %argv_ptr1
+  ; %argv_ptr3 = getelementptr inbounds ptr, ptr %argv, i64 1
+  ; %argv4 = load ptr, ptr %argv_ptr3
+  ; ; wrapper arg1 unbox
+  ; %arg_unbox5 = call i64 @reml_unbox_i64(ptr %argv4)
+  ; %call6 = call i32 @k__main(ptr %argv2, i64 %arg_unbox5)
+  ; ; call arg boxing -> @reml_box_char
+  ; %box7 = call ptr @reml_box_char(i32 %call6)
+  ret ptr %box7"
+      ],
+      "llvm_blocks": [
+        "entry:
+  ; function wrapper for @k__main
+  %argv_ptr1 = getelementptr inbounds ptr, ptr %argv, i64 0
+  %argv2 = load ptr, ptr %argv_ptr1
+  %argv_ptr3 = getelementptr inbounds ptr, ptr %argv, i64 1
+  %argv4 = load ptr, ptr %argv_ptr3
+  ; wrapper arg1 unbox
+  %arg_unbox5 = call i64 @reml_unbox_i64(ptr %argv4)
+  %call6 = call i32 @k__main(ptr %argv2, i64 %arg_unbox5)
+  ; call arg boxing -> @reml_box_char
+  %box7 = call ptr @reml_box_char(i32 %call6)
+  ret ptr %box7"
+      ],
+      "llvm_ir": "define ptr @reml_closure___u0040k__main(ptr %env, i64 %argc, ptr %argv) {
+entry:
+  ; function wrapper for @k__main
+  %argv_ptr1 = getelementptr inbounds ptr, ptr %argv, i64 0
+  %argv2 = load ptr, ptr %argv_ptr1
+  %argv_ptr3 = getelementptr inbounds ptr, ptr %argv, i64 1
+  %argv4 = load ptr, ptr %argv_ptr3
+  ; wrapper arg1 unbox
+  %arg_unbox5 = call i64 @reml_unbox_i64(ptr %argv4)
+  %call6 = call i32 @k__main(ptr %argv2, i64 %arg_unbox5)
+  ; call arg boxing -> @reml_box_char
+  %box7 = call ptr @reml_box_char(i32 %call6)
+  ret ptr %box7
+}"
+
+    },
+    {
+      "name": "@reml_closure__std_u002Eerrors_u002Ediagnostic_u002Efrom_error",
+      "return_layout": "ptr",
+      "calling_conv": "closure",
+      "attributes": [],
+      "ffi_calls": [],
+      "match_branches": [],
+      "basic_blocks": [
+        "entry:
+  ; %diagnostic = call ptr @reml_std_errors_diagnostic_from_error_closure_v1(ptr %environment, i64 %argument_count, ptr %arguments)
+  ret ptr %diagnostic"
+      ],
+      "llvm_blocks": [
+        "entry:
+  %diagnostic = call ptr @reml_std_errors_diagnostic_from_error_closure_v1(ptr %environment, i64 %argument_count, ptr %arguments)
+  ret ptr %diagnostic"
+      ],
+      "llvm_ir": "define ptr @reml_closure__std_u002Eerrors_u002Ediagnostic_u002Efrom_error(ptr %environment, i64 %argument_count, ptr %arguments) {
+entry:
+  %diagnostic = call ptr @reml_std_errors_diagnostic_from_error_closure_v1(ptr %environment, i64 %argument_count, ptr %arguments)
+  ret ptr %diagnostic
+}"
+
+    }
+  ],
+  "diagnostics": [
+    "Target.target.profile.missing: ターゲットプロファイルが指定されていません",
+    "Target.target.config.mismatch: 要求されたターゲットフィールド (os, family, arch) が実行環境と一致しません"
+  ],
+  "lowering_diagnostics": [],
+  "audit_entries": [
+    "audit.source=opt.verify reml_backend_module",
+    "backend.triple=x86_64-pc-windows-msvc",
+    "backend.abi=system_v",
+    "backend.datalayout=e-m:w-p:64:64-f64:64:64-v128:128:128-a:0:64",
+    "backend.reloc_model=Static",
+    "audit.target=Triple=x86_64-pc-windows-msvc ABI=system_v CPU=x86-64 features=+sse4.2,+popcnt layout=e-m:w-p:64:64-f64:64:64-v128:128:128-a:0:64",
+    "audit.module=reml_backend_module",
+    "compiler.name=reml-llvm-backend",
+    "compiler.version=0.1.0",
+    "native.llvm.required_major=19",
+    "backend.opt_level=O2",
+    "target.requested={\"abi\":\"system_v\",\"arch\":\"x86_64\",\"capabilities\":[],\"diagnostics\":true,\"env\":null,\"extra\":{},\"family\":\"windows\",\"feature_requirements\":[],\"features\":[\"+sse4.2\",\"+popcnt\"],\"os\":\"windows\",\"profile_id\":null,\"runtime_revision\":null,\"stdlib_version\":null,\"triple\":\"x86_64-pc-windows-msvc\",\"vendor\":null}",
+    "target.detected={\"arch\":\"aarch64\",\"family\":\"unix\",\"features\":[],\"os\":\"macos\",\"profile_id\":null,\"runtime_capabilities\":[],\"runtime_revision\":null,\"stdlib_version\":null,\"target_capabilities\":[],\"triple\":null,\"variant\":null}",
+    "target.verdict=\"fail\"",
+    "audit.bridge.version=2",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.stub_index=1",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.stable_id=4ac0b38ea8ed5549",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.extern_name=panic",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.stub_symbol=reml_bridge_stub_panic_4ac0b38ea8ed5549",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.thunk_symbol=reml_bridge_thunk_panic_4ac0b38ea8ed5549",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.target=x86_64-pc-windows-msvc",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.platform=windows-msvc-x64",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.callconv=ccc",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.abi=system_v",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.ownership=borrowed",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.return.ownership=borrowed",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.return.wrap=none",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.return.release_handler=none",
+    "audit.bridge.stub=reml.bridge.stubs[1].bridge.return.rc_adjustment=none",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.stub_index=2",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.stable_id=5da7dc3319680f1d",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.extern_name=mem_alloc",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.stub_symbol=reml_bridge_stub_mem_alloc_5da7dc3319680f1d",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.thunk_symbol=reml_bridge_thunk_mem_alloc_5da7dc3319680f1d",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.target=x86_64-pc-windows-msvc",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.platform=windows-msvc-x64",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.callconv=ccc",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.abi=system_v",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.ownership=borrowed",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.return.ownership=borrowed",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.return.wrap=none",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.return.release_handler=none",
+    "audit.bridge.stub=reml.bridge.stubs[2].bridge.return.rc_adjustment=none",
+    "audit.verdict=fail",
+    "audit.toolchain=msvc-llvm-19.1.1",
+    "audit.llc_path=C:\\llvm-19.1.1\\bin\\llc.exe",
+    "audit.opt_path=C:\\llvm-19.1.1\\bin\\opt.exe"
+  ],
+  "bridge_metadata": [
+    "reml.bridge.version=2",
+    "reml.bridge.stubs[1].bridge.stub_index=1",
+    "reml.bridge.stubs[1].bridge.stable_id=4ac0b38ea8ed5549",
+    "reml.bridge.stubs[1].bridge.extern_name=panic",
+    "reml.bridge.stubs[1].bridge.stub_symbol=reml_bridge_stub_panic_4ac0b38ea8ed5549",
+    "reml.bridge.stubs[1].bridge.thunk_symbol=reml_bridge_thunk_panic_4ac0b38ea8ed5549",
+    "reml.bridge.stubs[1].bridge.target=x86_64-pc-windows-msvc",
+    "reml.bridge.stubs[1].bridge.platform=windows-msvc-x64",
+    "reml.bridge.stubs[1].bridge.callconv=ccc",
+    "reml.bridge.stubs[1].bridge.abi=system_v",
+    "reml.bridge.stubs[1].bridge.ownership=borrowed",
+    "reml.bridge.stubs[1].bridge.return.ownership=borrowed",
+    "reml.bridge.stubs[1].bridge.return.wrap=none",
+    "reml.bridge.stubs[1].bridge.return.release_handler=none",
+    "reml.bridge.stubs[1].bridge.return.rc_adjustment=none",
+    "reml.bridge.stubs[2].bridge.stub_index=2",
+    "reml.bridge.stubs[2].bridge.stable_id=5da7dc3319680f1d",
+    "reml.bridge.stubs[2].bridge.extern_name=mem_alloc",
+    "reml.bridge.stubs[2].bridge.stub_symbol=reml_bridge_stub_mem_alloc_5da7dc3319680f1d",
+    "reml.bridge.stubs[2].bridge.thunk_symbol=reml_bridge_thunk_mem_alloc_5da7dc3319680f1d",
+    "reml.bridge.stubs[2].bridge.target=x86_64-pc-windows-msvc",
+    "reml.bridge.stubs[2].bridge.platform=windows-msvc-x64",
+    "reml.bridge.stubs[2].bridge.callconv=ccc",
+    "reml.bridge.stubs[2].bridge.abi=system_v",
+    "reml.bridge.stubs[2].bridge.ownership=borrowed",
+    "reml.bridge.stubs[2].bridge.return.ownership=borrowed",
+    "reml.bridge.stubs[2].bridge.return.wrap=none",
+    "reml.bridge.stubs[2].bridge.return.release_handler=none",
+    "reml.bridge.stubs[2].bridge.return.rc_adjustment=none"
+  ],
+  "passed": false
+}

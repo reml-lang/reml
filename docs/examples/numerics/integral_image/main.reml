@@ -1,0 +1,65 @@
+use std.collections.buffer as Buffer
+
+type alias Point = (int, int)
+type IntegralImage = { width: int, height: int, sums: int[*] }
+
+fn build_integral_image(pixels: &int[], width: int, height: int) -> Result<IntegralImage, CollectError> {
+  if width <= 0 || height <= 0 || len(pixels) != width * height then
+    panic("画像の幅・高さと画素数が一致しません")
+
+  // 上端と左端を 0 で埋め、各セルに左上からの累積和を格納する。
+  let stride = width + 1
+  let sums = try Buffer.generate(stride * (height + 1), |_| 0)
+
+  for y in 0..height {
+    var row_sum = 0
+    for x in 0..width {
+      row_sum += pixels[y * width + x]
+      let above = y * stride + x + 1
+      sums[above + stride] = sums[above] + row_sum
+    }
+  }
+  Ok(IntegralImage { width, height, sums })
+}
+
+fn prefix_at(image: &IntegralImage, x: int, y: int) -> int =
+  image.sums[y * (image.width + 1) + x]
+
+// 左端・上端を含み、右端・下端を含まない長方形の合計を返す。
+fn rectangle_sum(image: &IntegralImage, (x0, y0): Point, (x1, y1): Point) -> Option<int> {
+  if x0 < 0 || y0 < 0 || x1 < x0 || y1 < y0 || x1 > image.width || y1 > image.height then
+    return None
+
+  let top_left = prefix_at(image, x0, y0)
+  let top_right = prefix_at(image, x1, y0)
+  let bottom_left = prefix_at(image, x0, y1)
+  let bottom_right = prefix_at(image, x1, y1)
+  Some(bottom_right - top_right - bottom_left + top_left)
+}
+
+fn main() -> int {
+  let pixels = [
+     1,  2,  3,  4,
+     5,  6,  7,  8,
+     9, 10, 11, 12,
+  ]
+  let image = match build_integral_image(pixels, width: 4, height: 3) with
+  | Ok(image) -> image
+  | Err(_) -> {
+    let _ = println("積分画像を確保できません")
+    return 1
+  }
+
+  for (label, top_left, bottom_right) in [
+    ("画像全体", (0, 0), (4, 3)),
+    ("中央下の 2×2", (1, 1), (3, 3)),
+    ("左上の 2×2", (0, 0), (2, 2)),
+    ("空の範囲", (2, 1), (2, 3)),
+    ("画像外の範囲", (3, 0), (5, 2)),
+  ] {
+    match rectangle_sum(image, top_left, bottom_right) with
+    | Some(sum) -> { let _ = println("{label} = {sum}") }
+    | None -> { let _ = println("{label} = 無効") }
+  }
+  0
+}

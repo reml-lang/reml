@@ -1,0 +1,31 @@
+fn shoot(m: Model, seen: Model) -> Model {
+  let input: Game.Input<Action> = {
+    number: 12, held: [], edges: [{ action: Action.Shutter, down: true, poll: 8 }]
+  }
+  let display: Display<Model> = {
+    samples: [{ poll: 9, shown: Some(m) }, { poll: 8, shown: Some(seen) }]
+  }
+  update(m, input, display)
+}
+
+fn show(m: Model) {
+  let _ = println("撮影 {m.shots} / 5　得点 {m.score}")
+}
+
+fn main() -> int {
+  assert(points(159) == 0 && points(160) == 1)
+  assert(points(180) == 2 && points(188) == 2)
+  assert(points(208) == 1 && points(209) == 0)
+  let zero = initial()
+  let seen = zero with { x: 188 }
+  var m = shoot(zero with { x: 190 }, seen)
+  show(m)
+  assert(shoot(m, seen).shots == 1)
+  for x in [120, 160, 184, 204] {
+    m = shoot(m, m with { x: x })
+    show(m)
+  }
+  assert(m.x == 204)
+  show(shoot(m, m))
+  0
+}

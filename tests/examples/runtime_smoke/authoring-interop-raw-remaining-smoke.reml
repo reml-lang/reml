@@ -1,0 +1,26 @@
+module examples.runtime_smoke.authoring_interop_raw_remaining_smoke
+
+unsafe fn load_unaligned<T: Copy>(ptr: Ptr<T>) -> Result<T, UnsafeError> {
+  unsafe std.interop.c.raw.read_unaligned(ptr)
+}
+
+fn promote<T>(ptr: Ptr<T>) -> Result<NonNullPtr<T>, UnsafeError> {
+  std.interop.c.raw.require_non_null(ptr)
+}
+
+unsafe fn store<T: Copy>(ptr: MutPtr<T>, value: T) -> Result<Unit, UnsafeError> {
+  unsafe std.interop.c.raw.write(ptr, value)
+}
+
+unsafe fn store_unaligned<T: Copy>(ptr: MutPtr<T>, value: T) -> Result<Unit, UnsafeError> {
+  unsafe std.interop.c.raw.write_unaligned(ptr, value)
+}
+
+fn main() -> Int {
+  let ptr = std.interop.c.raw.addr_of(42)
+  match promote(ptr) with
+  | Err(_) -> 1
+  | Ok(_) -> match (unsafe load_unaligned(ptr)) with
+    | Err(_) -> 2
+    | Ok(value) -> if value == 42 then 0 else 3
+}

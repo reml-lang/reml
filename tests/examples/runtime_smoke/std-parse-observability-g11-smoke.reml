@@ -1,0 +1,16 @@
+module Runtime.Smoke.StdParseObservabilityG11
+
+use std.parse as Parse
+use std.text as Text
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let _ = std.parse.observe(Parse.string("ab"), "ab", config)
+  let _ = std.parse.observe_bytes(
+    std.parse.bytes.u16_be(),
+    Text.utf8.encode("\u{12}4"),
+    config
+  )
+  let _ = println("observed")
+  0
+}

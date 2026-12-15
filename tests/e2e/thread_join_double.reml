@@ -1,0 +1,17 @@
+module tooling.e2e.thread_join_double
+
+
+pub type Fiber<T>
+
+effect Thread : fiber {
+  operation spawn : (fn() -> Int) -> Fiber<Int>
+  operation yield : Unit -> Unit
+  operation join : Fiber<Int> -> Int
+}
+
+pub fn main() -> Int {
+  let fiber = perform Thread.spawn(|| 1)
+  let _ = perform Thread.join(fiber)
+  let _ = perform Thread.join(fiber)
+  0
+}

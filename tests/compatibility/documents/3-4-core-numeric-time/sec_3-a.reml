@@ -1,0 +1,19 @@
+pub type i64
+pub type i32
+pub type TimeError
+
+pub type Timestamp = {
+  seconds: Int64,
+  nanos: Int32,
+}
+
+pub type Duration = {
+  seconds: Int64,
+  nanos: Int32,
+}
+
+fn now() -> Result<Timestamp, TimeError>                      // `effect {time}`
+fn instant_now() -> Result<Instant, TimeError>            // `effect {time}`
+fn duration_between(start: Timestamp, end: Timestamp) -> Duration // `@pure`
+fn add_duration(ts: Timestamp, delta: Duration) -> Timestamp       // `@pure`
+fn sleep(duration: Duration) -> Result<(), TimeError>         // `effect {time}`

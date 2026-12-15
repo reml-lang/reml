@@ -1,0 +1,17 @@
+use std.collections.buffer as Work
+use std.io as Io
+
+fn change(element: &Slot<int>, writer: &mut Buffer<Slot<int>>) -> int {
+  Work.push(writer, Slot(5))
+  element.value
+}
+
+fn main() -> int {
+  let original = Buffer([Slot(9)])
+  let shared = Work.share(original)
+  defer {
+    Work.push(original, Slot(7))
+    if Work.len(original) == 2 then Io.println("cleanup") else Io.println("invalid length")
+  }
+  change(Work.borrow_at(original, 0), shared)
+}

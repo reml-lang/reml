@@ -1,0 +1,100 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.math as Math
+use std.math.complex as C
+
+type alias Z = std.math.complex.Complex
+type alias Samples = List<Z>
+
+fn operand(label: string, value: Z) -> Z {
+  let _ = println(label)
+  value
+}
+
+fn is_quotient(z: Z, w: Z, re: float, im: float) -> bool =
+  match C.checked_div(z, w) with
+  | Ok(q) -> q.re == re && q.im == im
+  | Err(_) -> false
+
+fn observe_samples(samples: Samples) -> Samples {
+  let _ = println("samples")
+  samples
+}
+
+fn check_collections() -> int {
+  let sample = C.new(2.0, -5.0)
+  let samples: Samples = [sample, C.new(-7.0, 3.0)]
+  let empty: Samples = []
+  if len(observe_samples(samples)) != 2 || len(empty) != 0 then return 18
+
+  var count = 0
+  for (index, value) in Iter.enumerate(List.to_iter(samples)) {
+    if index != count then return 19
+    if index == 0 && (value.re != 2.0 || value.im != -5.0) then return 20
+    if index == 1 && (value.re != -7.0 || value.im != 3.0) then return 21
+    count += 1
+  }
+  if count != 2 then return 22
+  for _ in List.to_iter(empty) { return 23 }
+
+  let values: Z[*] = [sample, *]
+  let value = values.read_at(0)
+  if C.to_string(value) != "2 - 5i" || value.re != 2.0 || value.im != -5.0 then return 24
+  0
+}
+
+fn check_polar(inf: float) -> int {
+  let quarter_turn = 1.5707963267948966
+  if Math.sin(quarter_turn) != 1.0 then return 25
+  let cosine = Math.cos(quarter_turn)
+  if Math.cos(0.0) != 1.0 || !(cosine >= -1e-15 && cosine <= 1e-15) then return 26
+  if C.to_string(C.new(0.0, Math.sin(-0.0))) != "0 - 0i" then return 27
+
+  let z = C.from_polar(angle: quarter_turn, radius: 2.0)
+  if !(z.re >= -1e-15 && z.re <= 1e-15) || z.im != 2.0 then return 28
+  let negative = C.from_polar(-2.0, 0.0)
+  if C.to_string(negative) != "-2 - 0i" then return 29
+  let unlimited = C.from_polar(1.0, inf)
+  if unlimited.re == unlimited.re || unlimited.im == unlimited.im then return 30
+  0
+}
+
+fn main() -> int {
+  let z: Z = C.new(im: operand("im", C.new(0.0, 4.0)).im, re: operand("re", C.new(3.0, 0.0)).re)
+  let w = C.new(1.0, -2.0)
+  let product = operand("left", z) * operand("right", w)
+  let sum = z + w
+  let difference = z - w
+  if C.to_string(product) != "11 - 2i" then return 1
+  if C.to_string(sum) != "4 + 2i" || C.to_string(difference) != "2 + 6i" then return 2
+  if C.to_string(C.add(z, w)) != C.to_string(sum) then return 3
+  if C.to_string(C.sub(z, w)) != C.to_string(difference) then return 4
+  if C.to_string(C.mul(z, w)) != C.to_string(product) then return 5
+  if C.to_string(C.conj(z)) != "3 - 4i" then return 6
+  if C.abs(z) != 5.0 || C.abs_squared(z) != 25.0 then return 7
+  if !is_quotient(z, w, -1.0, 2.0) then return 8
+
+  let large = C.new(1e308, 1e308)
+  let small = C.new(1e-200, 1e-200)
+  let tiny = C.new(5e-324, 5e-324)
+  if !is_quotient(large, large, 1.0, 0.0) || !is_quotient(small, small, 1.0, 0.0) then return 9
+  if !is_quotient(tiny, tiny, 1.0, 0.0) then return 10
+  // 実部が範囲外のケースでは、虚部が有限でも Overflow を返す。
+  match C.checked_div(C.new(1e308, 1e-200), C.new(1e-200, 0.0)) with
+  | Err(.Overflow) -> ()
+  | _ -> return 11
+  if !is_quotient(C.new(1e308, 1e-200), C.new(1.0, 0.0), 1e308, 1e-200) then return 12
+  match C.checked_div(z, C.new(-0.0, 0.0)) with
+  | Err(.DivisionByZero) -> ()
+  | _ -> return 13
+  let inf = C.abs_squared(large)
+  match C.checked_div(C.new(inf, 1.0), w) with
+  | Ok(q) -> if q.re == q.re || q.im == q.im then return 14
+  | Err(_) -> return 15
+  if C.abs(large) <= 1e308 || C.abs(large) >= inf then return 16
+  if C.to_string(C.new(0.0, -0.0)) != "0 - 0i" then return 17
+  let _ = println(C.to_string(z * z + w))
+  let status = check_collections()
+  if status != 0 then return status
+  check_polar(inf)
+}

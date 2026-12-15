@@ -1,0 +1,6 @@
+{
+  "schema": "reml.publish-receipt/1",
+  "package": "demo",
+  "idempotency_key": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "status": "published"
+}

@@ -1,0 +1,14 @@
+module Runtime.Smoke.StdParseWasmCallbackFreePh7
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let success = Parse.run(Parse.many(Parse.identifier()), "alpha", config)
+  let failure = Parse.run(Parse.identifier(), "1", config)
+  match success.value with
+    | Option.None -> 1
+    | Some(_) -> match failure.value with
+      | Some(_) -> 2
+      | Option.None -> 0
+}

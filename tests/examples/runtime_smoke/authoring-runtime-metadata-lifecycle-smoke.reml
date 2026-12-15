@@ -1,0 +1,13 @@
+module Runtime.Smoke.AuthoringRuntimeMetadataLifecycle
+
+use std.platform.system.env as Env
+use std.system.runtime as Runtime
+
+fn main() -> Int {
+  let info = Env.platform_info()
+  let info_copy = info
+  let capabilities = Runtime.runtime_capabilities()
+  let capabilities_copy = capabilities
+  println("authoring runtime metadata lifecycle=ok")
+  0
+}

@@ -1,0 +1,61 @@
+module Spec.Matrix.S1_2.A1.PrimitiveTypes
+
+use std.errors
+
+fn accept_primitives(
+  a: Int8,
+  b: Int16,
+  c: Int32,
+  d: Int64,
+  e: Int,
+  f: UInt8,
+  g: UInt16,
+  h: UInt32,
+  i: UInt64,
+  j: UInt,
+  k: Float32,
+  l: Float64,
+  m: Bool,
+  n: Char,
+  o: Str,
+  p: ()
+) -> () {
+  let _ = a
+  let _ = b
+  let _ = c
+  let _ = d
+  let _ = e
+  let _ = f
+  let _ = g
+  let _ = h
+  let _ = i
+  let _ = j
+  let _ = k
+  let _ = l
+  let _ = m
+  let _ = n
+  let _ = o
+  let _ = p;
+  ()
+}
+
+fn main() -> () {
+  accept_primitives(
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    1.25,
+    2.5,
+    true,
+    'x',
+    "ok",
+    ()
+  )
+}

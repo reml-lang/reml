@@ -1,0 +1,35 @@
+{
+  "schema": "reml.wasm-artifact/1",
+  "compiler_version": "0.0.0",
+  "target_contract": {
+    "schema": "reml.execution.target/1",
+    "canonical_target": "wasm32-unknown-unknown",
+    "architecture": "wasm32",
+    "environment": "unknown",
+    "artifact_kind": "core_module",
+    "entry_model": "reactor",
+    "host_profile": "none"
+  },
+  "artifact_kind": "core_module",
+  "entry_model": "reactor",
+  "toolchain": {
+    "clang": "clang version 19.1.7",
+    "llc": "LLVM version 19.1.7",
+    "wasm_ld": "LLD 19.1.7",
+    "wasmparser": "0.255.0"
+  },
+  "digests": {
+    "module": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "imports": [],
+  "exports": ["memory", "reml_core_entry_v1"],
+  "capabilities": [],
+  "validation_passed": true,
+  "size_bytes": 1024,
+  "limits": {
+    "fuel": 10000000,
+    "memory_bytes": 67108864,
+    "timeout_ms": 30000
+  }
+}

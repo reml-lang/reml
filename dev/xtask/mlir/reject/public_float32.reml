@@ -1,0 +1,2 @@
+pub fn echo(value: f32) -> f32 = value
+fn main() -> i64 = 42

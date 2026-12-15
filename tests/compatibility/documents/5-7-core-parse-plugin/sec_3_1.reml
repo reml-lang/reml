@@ -1,0 +1,8 @@
+pub type alias PluginSignature = {
+  algorithm: SignatureAlgorithm,    // "ed25519" など
+  certificate: Option<Base64>,
+  issued_to: Option<Str>,
+  valid_until: Option<Timestamp>,
+}
+
+fn verify_plugin_signature(sig: PluginSignature, policy: VerificationPolicy) -> Result<(), PluginError>

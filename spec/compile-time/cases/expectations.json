@@ -1,0 +1,7 @@
+[
+  {"input": "core/attributes/bnf-attr-cfg-let-gate-ok.reml", "rule": "attributes", "outcome": "accept"},
+  {"input": "matrix/S1-1-B4a-E03-const-decl.reml", "rule": "comptime", "outcome": "accept"},
+  {"input": "matrix/S1-1-B6a-E01-intrinsic-valid.reml", "rule": "attributes", "outcome": "accept"},
+  {"input": "matrix/S1-1-B6a-E02-intrinsic-invalid.reml", "rule": "attributes", "outcome": "reject", "code": "language.attribute.invalid_arguments"},
+  {"input": "matrix/S1-1-B6c-E01-cfg-basic.reml", "rule": "attributes", "outcome": "accept"}
+]

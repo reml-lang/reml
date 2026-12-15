@@ -1,0 +1,4 @@
+module Middle
+use package.Helper.base as starting
+
+pub let result = starting

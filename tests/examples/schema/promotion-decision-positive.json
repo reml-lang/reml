@@ -1,0 +1,10 @@
+{
+  "schema": "reml.promotion-decision/1",
+  "status": "pass",
+  "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "gate_statuses": {
+    "execution": "pass",
+    "wasi": "not_applicable"
+  },
+  "problems": []
+}

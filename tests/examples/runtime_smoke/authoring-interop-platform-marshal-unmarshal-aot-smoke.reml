@@ -1,0 +1,16 @@
+module examples.runtime_smoke.authoring_interop_platform_marshal_unmarshal_aot_smoke
+
+use std.interop.ffi as interop
+
+fn verify(value: Float) -> Int = if value == 12.5 then 0 else 4
+
+fn main() -> Int =
+  effect {ffi, unsafe} {
+    match interop.arena(8 as UInt) with
+    | Err(_) -> 1
+    | Ok(arena) -> match interop.marshal(12.5, arena) with
+      | Err(_) -> 2
+      | Ok(value) -> match interop.unmarshal(value) with
+        | Err(_) -> 3
+        | Ok(decoded) -> verify(decoded)
+  }

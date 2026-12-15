@@ -1,0 +1,41 @@
+module Examples.RuntimeSmoke.P50SystemProcessCliFirstAotSmoke
+
+use std.collections.list as List
+
+fn decode_seven(_value: Str) -> Result<Int, CliError> {
+  Ok(7)
+}
+
+fn run_optional(_value: Option<Int>) -> Result<Int, Diagnostic> {
+  Ok(0)
+}
+
+fn main() -> Int !{process} {
+  let positional = std.system.cli.positional("input", "input value", decode_seven)
+  let positional_command = std.system.cli.command("tool", "tool help", positional)
+  let positional_ok = match std.system.cli.parse(positional_command, List.singleton("source.reml")) with
+  | Ok(7) -> true
+  | _ -> false
+
+  let option = std.system.cli.option("count", "item count", decode_seven)
+  let option_command = std.system.cli.command("tool", "tool help", option)
+  let option_ok = match std.system.cli.parse(option_command, List.empty()) with
+  | Ok(Option.None) -> true
+  | _ -> false
+
+  let flag = std.system.cli.flag("verbose", "verbose output")
+  let child = std.system.cli.command("serve", "serve app", flag)
+  let nested = std.system.cli.subcommand("serve", child)
+  let root = std.system.cli.command("tool", "tool root", nested)
+  let subcommand_args = List.push_back(List.singleton("serve"), "--verbose")
+  let subcommand_ok = match std.system.cli.parse(root, subcommand_args) with
+    | Ok(value) -> value
+    | Err(_) -> false
+  let help_ok = !std.text.string.is_empty(std.system.cli.render_help(root, 80))
+
+  let dispatch_option = std.system.cli.option("count", "item count", decode_seven)
+  let dispatch_command = std.system.cli.command("tool", "tool help", dispatch_option)
+  let exit_code = std.system.cli.dispatch(dispatch_command, run_optional)
+
+  if positional_ok && option_ok && subcommand_ok && help_ok { exit_code } else { 8 }
+}

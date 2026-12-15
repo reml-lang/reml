@@ -1,0 +1,22 @@
+[
+  {
+    "counter": 5,
+    "declarations": [
+      "declare ptr @reml_std_parse_numeric_overflow_error_v1(ptr, ptr, ptr, ptr, i64, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Alloca { result: \"%str_arg2\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg2\", value: \"%arg1\" }, Alloca { result: \"%str_arg3\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg3\", value: \"%arg2\" }, Alloca { result: \"%str_arg4\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg4\", value: \"%arg3\" }, Call { result: Some(\"%lex_numeric_overflow_error5\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_numeric_overflow_error_v1\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%str_arg2\"), (\"ptr\", \"%str_arg3\"), (\"ptr\", \"%str_arg4\"), (\"i64\", \"%arg4\"), (\"ptr\", \"%arg5\")] }]",
+    "kind": "LexNumericOverflowError",
+    "operand": "%lex_numeric_overflow_error5",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_std_parse_numeric_parse_error_v1(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Alloca { result: \"%str_arg2\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg2\", value: \"%arg1\" }, Call { result: Some(\"%lex_numeric_parse_error3\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_numeric_parse_error_v1\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%str_arg2\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "LexNumericParseError",
+    "operand": "%lex_numeric_parse_error3",
+    "type": "ptr"
+  }
+]

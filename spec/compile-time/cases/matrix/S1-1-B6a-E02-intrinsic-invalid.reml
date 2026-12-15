@@ -1,0 +1,4 @@
+module Spec.Matrix.S1_1.B6a.IntrinsicInvalid
+
+@intrinsic(1)
+fn bad_intrinsic(x: Float64) -> Float64 = x

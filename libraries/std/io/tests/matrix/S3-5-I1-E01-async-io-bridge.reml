@@ -1,0 +1,29 @@
+module Spec.Matrix.S3_5.I1.AsyncIoBridge
+
+use std.errors
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+
+type alias Bytes = List<UInt8>
+
+type alias IoError = { message: Str }
+
+type AsyncResult<T> = Result<T, IoError>
+
+type AsyncIter =
+  | AsyncIter(values: List<Bytes>)
+
+type alias Path = { raw: Str }
+
+fn async_read(reader: Bytes) -> AsyncResult<Bytes> = Ok(reader)
+fn async_write(writer: Bytes, data: Bytes) -> AsyncResult<Int> = Ok(0)
+
+fn batch_process_files(paths: List<Path>, processor: (Path) -> Result<Int, IoError>) -> AsyncResult<List<Int>> =
+  Ok([])
+
+fn stream_file_contents(path: Path) -> AsyncResult<AsyncIter> = Ok(AsyncIter([]))
+
+fn main() -> AsyncResult<AsyncIter> = stream_file_contents({ raw: "/srv/app/config.toml" })

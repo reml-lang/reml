@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/stdlib-typed-contract-projection-v1.schema.json",
+  "title": "Reml stdlib typed contract checked projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "source", "entries", "planned", "allowlist"],
+  "properties": {
+    "schemaVersion": { "const": "reml.stdlib-typed-contract-projection/1" },
+    "source": { "type": "string", "minLength": 1 },
+    "entries": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/current" } },
+    "planned": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/planned" } },
+    "allowlist": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/allowlist" } }
+  },
+  "$defs": {
+    "current": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourcePath", "signature", "typeFingerprint", "failureEnvelope", "status", "mirAvailability", "fixtures"],
+      "properties": {
+        "sourcePath": { "type": "string", "pattern": "^std\\." },
+        "signature": { "type": "string", "minLength": 1 },
+        "typeFingerprint": { "type": "string", "pattern": "^fnv1a64:[0-9a-f]{16}$" },
+        "failureEnvelope": { "type": "string", "minLength": 1 },
+        "status": { "const": "current" },
+        "mirAvailability": { "enum": ["supported", "unsupported"] },
+        "fixtures": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "planned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourcePath", "status", "mirAvailability", "owner", "reopenCondition"],
+      "properties": {
+        "sourcePath": { "type": "string", "pattern": "^std\\." },
+        "status": { "const": "planned" },
+        "mirAvailability": { "const": "unsupported" },
+        "owner": { "type": "string", "minLength": 1 },
+        "reopenCondition": { "type": "string", "minLength": 1 }
+      }
+    },
+    "allowlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["findingId", "sourcePath", "owner", "reason", "deadline", "reopenCondition"],
+      "properties": {
+        "findingId": { "type": "string", "pattern": "^RTUCEH-C[0-9]{3}$" },
+        "sourcePath": { "type": "string", "pattern": "^std\\." },
+        "owner": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "deadline": { "type": "string", "minLength": 1 },
+        "reopenCondition": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

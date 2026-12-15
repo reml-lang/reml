@@ -1,0 +1,27 @@
+use builtin.std.parse.{Lex, Op}
+
+// 値と関数
+let sep = ", "
+fn join3(a: Str, b: Str, c: Str) -> Str =
+  a + sep + b + sep + c
+
+// ラムダとパイプ
+let r = "1 2 3"
+  |> split(" ")
+  |> map(|s| parse_int(s))
+  |> fold(0, |acc| acc + 1)
+  //           ↑ パイプ値の占位
+
+// ADT と match
+type Expr = | Int(Int64) | Add(Expr, Expr) | Neg(Expr)
+fn negate(x: Int64) -> Int64 = x
+fn eval(e: Expr) -> Int64 =
+  match e with
+  | Int(n)     -> n
+  | Neg(x)     -> negate(eval(x))
+  | Add(a, b)  -> eval(a) + eval(b)
+
+// ブロックは最後の式が値
+fn abs(x: Int64) -> Int64 {
+  if x < 0 then negate(x) else x
+}

@@ -1,0 +1,24 @@
+[project]
+name = "plugin.demo.runtime_smoke"
+version = "0.1.0"
+kind = "plugin"
+
+[run.target]
+capabilities = [
+  { id = "plugin.demo.runtime_smoke.audit", stage = "beta", declared_effects = ["audit"] },
+  { id = "plugin.demo.audit", stage = "beta", declared_effects = ["audit"] }
+]
+
+[plugin]
+plugin_id = "plugin.demo.runtime_smoke"
+plugin_version = "0.1.0"
+capabilities = ["plugin.demo.runtime_smoke.audit", "plugin.demo.audit"]
+stage = "at_least:beta"
+entrypoints = ["plugin.echo"]
+abi_version = "reml.bytes.v1"
+
+[[plugin.runtime_artifacts]]
+kind = "wasm"
+target = "native"
+path_or_uri = "plugin/plugin.wasm"
+capability_profile = "safe"

@@ -1,0 +1,801 @@
+{
+  "schemaVersion": "reml.stdlib-contract/3",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "contract": {
+    "surfaces": [
+      {
+        "key": "value:std.parse.and_then",
+        "canonicalPath": "std.parse.and_then",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.parse",
+        "catalogFamily": "parse",
+        "subfamily": "composition",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/parse/reference.md"
+      },
+      {
+        "key": "value:std.concurrency.actor.spawn_actor",
+        "canonicalPath": "std.concurrency.actor.spawn_actor",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.concurrency.actor",
+        "catalogFamily": "concurrency",
+        "subfamily": "actor",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/concurrency/reference.md"
+      },
+      {
+        "key": "value:std.interop.c.call_ffi",
+        "canonicalPath": "std.interop.c.call_ffi",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.interop.c",
+        "catalogFamily": "interop",
+        "subfamily": "c",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.platform.mac.cocoa.foundation.nsstring_utf16_len",
+        "canonicalPath": "std.platform.mac.cocoa.foundation.nsstring_utf16_len",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.platform.mac.cocoa.foundation",
+        "catalogFamily": "platform",
+        "subfamily": "mac",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/platform/reference.md"
+      },
+      {
+        "key": "type:Parser",
+        "canonicalPath": "Parser",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "parse",
+        "catalogFamily": "parse",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/native/include/reml_parse.h"
+          }
+        },
+        "specificationOwner": "libraries/std/parse/reference.md"
+      },
+      {
+        "key": "type:PlatformInfo",
+        "canonicalPath": "PlatformInfo",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "platform",
+        "catalogFamily": "platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "os",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "arch",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/platform/reference.md"
+      },
+      {
+        "key": "type:AsyncErrorKind",
+        "canonicalPath": "AsyncErrorKind",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "concurrency",
+        "catalogFamily": "concurrency",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:AsyncErrorKind.ActorStopped"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/concurrency/reference.md"
+      },
+      {
+        "key": "constructor:AsyncErrorKind.ActorStopped",
+        "canonicalPath": "AsyncErrorKind.ActorStopped",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "AsyncErrorKind",
+        "catalogFamily": "concurrency",
+        "subfamily": "errors",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:AsyncErrorKind",
+          "parameters": [],
+          "tagPolicy": "declaration_order",
+          "explicitTag": null
+        },
+        "specificationOwner": "libraries/std/concurrency/reference.md"
+      }
+    ],
+    "frontend": [
+      {
+        "surfaceKey": "value:std.parse.and_then",
+        "signature": {
+          "id": "parse-and-then-higher-order-model-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "callback",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "any"
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Parser",
+                  "arguments": []
+                },
+                "effects": {
+                  "effects": [
+                    "Parse"
+                  ],
+                  "openRow": "e"
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Parser",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [
+              "Parse"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "opaque_handle"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.parse.and_then.scheme-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:Parser"
+          }
+        ],
+        "produces": [
+          "std.parse.parser-scheme"
+        ],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs"
+      },
+      {
+        "surfaceKey": "value:std.concurrency.actor.spawn_actor",
+        "signature": {
+          "id": "spawn-actor-model-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "any"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "ActorRef",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "base_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.c.call_ffi",
+        "signature": {
+          "id": "interop-call-ffi-pointer-model-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "any"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "any"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "base_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs"
+      },
+      {
+        "surfaceKey": "value:std.platform.mac.cocoa.foundation.nsstring_utf16_len",
+        "signature": {
+          "id": "nsstring-utf16-len-model-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "any"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "int"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "base_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs"
+      },
+      {
+        "surfaceKey": "type:Parser",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:PlatformInfo",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:AsyncErrorKind",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "constructor:AsyncErrorKind.ActorStopped",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:AsyncErrorKind"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      }
+    ],
+    "execution": [
+      {
+        "surfaceKey": "value:std.parse.and_then",
+        "route": {
+          "kind": "custom_llvm",
+          "id": "std.parse.and_then.lowering-v1",
+          "abi_keys": []
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 parse",
+                "evidence": [
+                  "compiler/contracts/src/stdlib/v3/representatives.rs"
+                ],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 parse",
+                "evidence": [
+                  "compiler/contracts/src/stdlib/v3/representatives.rs"
+                ],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "compiler/contracts/src/stdlib/v3/representatives.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-G2 parse representative"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/codegen.rs::ParseAndThen"
+      },
+      {
+        "surfaceKey": "value:std.concurrency.actor.spawn_actor",
+        "route": {
+          "kind": "runtime_operation",
+          "key": "runtime.concurrency.actor.spawn",
+          "abi_key": "abi:value:std.concurrency.actor.spawn_actor"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 concurrency",
+                "evidence": [
+                  "compiler/contracts/src/stdlib/v3/representatives.rs"
+                ],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 concurrency",
+                "evidence": [
+                  "compiler/contracts/src/stdlib/v3/representatives.rs"
+                ],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "compiler/contracts/src/stdlib/v3/representatives.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-G2 concurrency representative"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/codegen.rs::AsyncSpawnActor"
+      },
+      {
+        "surfaceKey": "value:std.interop.c.call_ffi",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.c.call_ffi"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 interop",
+                "evidence": [
+                  "compiler/contracts/src/stdlib/v3/representatives.rs"
+                ],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 interop",
+                "evidence": [
+                  "compiler/contracts/src/stdlib/v3/representatives.rs"
+                ],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            },
+            {
+              "target": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 interop",
+                "evidence": [],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "compiler/contracts/src/stdlib/v3/representatives.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-G2 interop representative"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/codegen.rs::InteropCallFfi"
+      },
+      {
+        "surfaceKey": "value:std.platform.mac.cocoa.foundation.nsstring_utf16_len",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.platform.mac.cocoa.foundation.nsstring_utf16_len"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 platform",
+                "evidence": [
+                  "compiler/contracts/src/stdlib/v3/representatives.rs"
+                ],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 platform",
+                "evidence": [
+                  "compiler/contracts/src/stdlib/v3/representatives.rs"
+                ],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            },
+            {
+              "target": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "SIC2-G2 current source characterization",
+                "owner": "SIC2-G2 platform",
+                "evidence": [],
+                "reopenCondition": "family preflight evidenceで置換する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "compiler/contracts/src/stdlib/v3/representatives.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-G2 platform representative"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/codegen.rs::PlatformMacFoundation"
+      }
+    ],
+    "artifactAbis": [
+      {
+        "abiKey": "abi:value:std.concurrency.actor.spawn_actor",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.concurrency.actor.spawn_actor"
+        },
+        "logicalOperation": "std.concurrency.actor.spawn_actor",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "signature_derived",
+          "signature_id": "spawn-actor-model-v1",
+          "adapter": "spawn-actor-runtime-operation-v1"
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_concurrency_actor_spawn_actor",
+            "role": "internal",
+            "strength": "strong_rust",
+            "abiVariant": "model-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:internal:runtime.concurrency.scheduler.enqueue",
+        "owner": {
+          "kind": "internal_operation",
+          "key": "runtime.concurrency.scheduler.enqueue"
+        },
+        "logicalOperation": "runtime.concurrency.scheduler.enqueue",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "resume_ptr",
+              "ty": {
+                "kind": "pointer",
+                "mutable": false,
+                "pointee": "opaque"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "i64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_async_scheduler_enqueue",
+            "role": "internal",
+            "strength": "strong_rust",
+            "abiVariant": "model-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "runtime/native/src/intrinsics.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.c.call_ffi",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.c.call_ffi"
+        },
+        "logicalOperation": "std.interop.c.call_ffi",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "function_ptr",
+              "ty": {
+                "kind": "pointer",
+                "mutable": false,
+                "pointee": "opaque"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "i64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "host_import",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_interop_c_call_ffi",
+            "role": "host_import",
+            "strength": "imported",
+            "abiVariant": "model-v1",
+            "sourceOwner": "runtime/src/interop.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/interop.rs",
+        "nativeOwner": "host dynamic library"
+      },
+      {
+        "abiKey": "abi:value:std.platform.mac.cocoa.foundation.nsstring_utf16_len",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.platform.mac.cocoa.foundation.nsstring_utf16_len"
+        },
+        "logicalOperation": "std.platform.mac.cocoa.foundation.nsstring_utf16_len",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "ns_string",
+              "ty": {
+                "kind": "pointer",
+                "mutable": false,
+                "pointee": "opaque"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "i64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "aarch64-apple-darwin",
+            "featureCondition": [],
+            "symbol": "reml_std_platform_mac_cocoa_foundation_nsstring_utf16_len",
+            "role": "canonical",
+            "strength": "platform_specific",
+            "abiVariant": "model-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          },
+          {
+            "artifact": "native_archive",
+            "target": "aarch64-apple-darwin",
+            "featureCondition": [],
+            "symbol": "reml_std_platform_mac_cocoa_foundation_nsstring_utf16_len",
+            "role": "canonical",
+            "strength": "weak_c",
+            "abiVariant": "model-v1",
+            "sourceOwner": "runtime/native/src/std_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "runtime/native/src/std_platform_exports.c"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {"name": "reml-frontend", "version": "0.0.0"},
+  "target_contract": {"name": "reml-backend-mir", "version": "0.4"},
+  "functions": [{
+    "name": "capture_register",
+    "span": {"start": 103, "end": 292},
+    "attributes": ["unstable:inline_asm"],
+    "params": [],
+    "return_type": "i64",
+    "is_unsafe": true,
+    "body": 6,
+    "exprs": [
+      {"id": 0, "span": {"start": 184, "end": 185}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "literal", "value": {"kind": "int", "value": 0, "raw": "0", "base": "base10"}}},
+      {"id": 1, "span": {"start": 235, "end": 241}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "identifier", "ident": {"name": "output", "span": {"start": 235, "end": 241}}}},
+      {"id": 2, "span": {"start": 190, "end": 275}, "ty": "()", "dict_ref_ids": [], "kind": {"kind": "inline_asm", "template": "nop", "outputs": [{"constraint": "=r", "target": 1, "operand_type": {"kind": "integer", "bits": 64, "signedness": "signed"}, "writeback": "scalar"}], "inputs": [], "clobbers": [], "options": ["volatile"]}},
+      {"id": 3, "span": {"start": 280, "end": 286}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "identifier", "ident": {"name": "output", "span": {"start": 280, "end": 286}}}},
+      {"id": 4, "span": {"start": 160, "end": 290}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "block", "statements": [{"span": {"start": 166, "end": 185}, "kind": {"kind": "let", "pattern": {"span": {"start": 170, "end": 176}, "kind": {"kind": "var", "name": "output"}}, "value": 0, "mutable": true}}, {"span": {"start": 190, "end": 275}, "kind": {"kind": "expr", "expr": 2}}], "tail": 3}},
+      {"id": 5, "span": {"start": 153, "end": 290}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "unsafe", "body": 4}},
+      {"id": 6, "span": {"start": 149, "end": 292}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "block", "tail": 5}}
+    ],
+    "dict_ref_ids": []
+  }],
+  "active_patterns": [], "dict_refs": [], "impls": {}, "qualified_calls": {},
+  "impl_registry_duplicates": [], "impl_registry_unresolved": []
+}

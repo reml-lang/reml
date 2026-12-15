@@ -1,0 +1,27 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_wasm_observe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "../portable_observe.rs"
+crate-type = ["staticlib"]
+
+[features]
+default = ["builder-values"]
+builder-values = []
+
+[dependencies]
+serde = { version = "=1.0.228", default-features = false, features = ["alloc", "derive"] }
+serde_json = { version = "=1.0.146", default-features = false, features = ["alloc"] }
+
+[profile.release]
+panic = "abort"
+lto = "fat"
+codegen-units = 1
+opt-level = "z"
+strip = "debuginfo"
+
+[workspace]

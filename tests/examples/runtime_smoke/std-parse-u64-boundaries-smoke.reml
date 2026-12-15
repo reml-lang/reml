@@ -1,0 +1,45 @@
+module Runtime.Smoke.StdParseU64Boundaries
+
+use std.parse as Parse
+
+fn accepts(text: Str, radix: Int, expected: UInt) -> Bool =
+  match Parse.parse_u64(text, radix) with
+  | Ok(value) -> value == expected
+  | Err(_) -> false
+
+fn rejects(text: Str, radix: Int, offset: Int, byte: UInt, detail: Str) -> Bool =
+  match Parse.parse_u64(text, radix) with
+  | Ok(_) -> false
+  | Err(error) -> error.offset == offset && error.byte == byte && std.text.contains(error.detail, detail)
+
+fn narrow(value: UInt) -> Result<Int, NumericConversionError> =
+  std.math.convert.try_into(value)
+
+fn main() -> Int {
+  let max: UInt64 = 18446744073709551615
+  let values_ok = accepts("0", 10, 0) &&
+    accepts("9223372036854775807", 10, 9223372036854775807) &&
+    accepts("9223372036854775808", 10, 9223372036854775808) &&
+    accepts("18446744073709551615", 10, max) &&
+    accepts("ffffffffffffffff", 16, max)
+  let failures_ok = rejects("18446744073709551616", 10, 19, 54, "too large") &&
+    rejects("10000000000000000", 16, 16, 48, "too large") &&
+    rejects("-1", 10, 0, 45, "negative sign") &&
+    rejects("1", 1, 0, 0, "invalid radix") &&
+    rejects("12z", 10, 2, 122, "invalid digit") &&
+    rejects("12 ", 10, 2, 32, "invalid digit") &&
+    rejects("12あ", 10, 2, 227, "invalid digit") &&
+    rejects("", 10, 0, 0, "empty")
+  let narrowing_ok =
+    match (Parse.parse_u64("9223372036854775807", 10), Parse.parse_u64("9223372036854775808", 10)) with
+    | (Ok(fits), Ok(over)) ->
+      match (narrow(fits), narrow(over)) with
+      | (Ok(9223372036854775807), Err(NumericConversionError.OutOfRange)) -> true
+      | _ -> false
+    | _ -> false
+
+  if !values_ok then 1
+  else if !failures_ok then 2
+  else if !narrowing_ok then 3
+  else 0
+}

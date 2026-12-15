@@ -1,0 +1,50 @@
+module Spec.Matrix.S3_3.H2.TemplateFilterRegistry
+
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Value = Str
+
+type alias TemplateRenderCtx = Str
+
+type alias CapabilityId = Str
+
+type alias Diagnostic = Str
+
+type TemplateError =
+  | ParseError(Diagnostic)
+  | FilterMissing(Str)
+  | CapabilityMissing(CapabilityId)
+  | RenderPanic(Str)
+  | SinkFailed(Diagnostic)
+
+type alias TemplateFilterError = TemplateError
+
+type alias TemplateFilter = (Value, List<Value>, &TemplateRenderCtx) -> Result<Value, TemplateError>
+
+type alias TemplateFilterId = Int
+
+type alias TemplateFilterRegistry = { entries: List<(Str, TemplateFilterId)> }
+
+fn register_secure(registry: TemplateFilterRegistry, name: Str, filter: TemplateFilter, requires: CapabilityId) -> Result<(), TemplateFilterError> =
+  Ok(())
+
+fn register_pure(registry: TemplateFilterRegistry, name: Str, filter: TemplateFilter) -> Result<(), TemplateFilterError> =
+  Ok(())
+
+fn lookup(registry: TemplateFilterRegistry, id: TemplateFilterId) -> Option<(TemplateFilter, CapabilityId)> =
+  None
+
+type Option<T> =
+  | Some(T)
+  | None
+
+fn filter_trim(value: Value, args: List<Value>, ctx: &TemplateRenderCtx) -> Result<Value, TemplateError> =
+  Ok(value)
+
+fn main() -> Result<(), TemplateFilterError> {
+  let registry = { entries: [] }
+  register_pure(registry, "trim", filter_trim)
+}

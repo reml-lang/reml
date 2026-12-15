@@ -1,0 +1,8 @@
+module Examples.RuntimeSmoke.StdCanonicalMathZScoreSmoke
+
+fn main() -> Int {
+  let ok = Option.is_some(std.math.z_score(50.0, 40.0, 5.0))
+  let invalid = Option.is_none(std.math.z_score(1.0, 0.0, 0.0))
+
+  if ok && invalid { 0 } else { 1 }
+}

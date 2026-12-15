@@ -1,0 +1,55 @@
+use std.parse as Parse
+
+type Json =
+  | Null
+  | Bool { value: bool }
+  | Number { value: string }
+  | Str { value: string }
+  | Array { items: List<Json> }
+
+fn blank() -> Parser<()> = Parse.whitespace() |> Parse.skip_many
+
+fn sym(text: string) -> Parser<()> = Parse.symbol(blank(), text)
+
+fn null_value(_: ()) -> Json = .Null
+fn bool_true(_: ()) -> Json = .Bool { value: true }
+fn bool_false(_: ()) -> Json = .Bool { value: false }
+fn number_value(s: string) -> Json = .Number { value: s }
+fn string_value(s: string) -> Json = .Str { value: s }
+fn array_value(items: List<Json>) -> Json = .Array { items }
+
+fn json() -> Parser<Json> =
+  Parse.recursive("json", |json| {
+    let nothing = sym("null").map(null_value)
+    let yes = sym("true").map(bool_true)
+    let no = sym("false").map(bool_false)
+    let number = Parse.lexeme(blank(), Parse.int10()).map(number_value)
+    let text = Parse.lexeme(blank(), Parse.string_lit()).map(string_value)
+    let array = Parse.between(sym("["), Parse.sep_by(json, sym(",")), sym("]"))
+      .map(array_value)
+    nothing.or(yes).or(no).or(number).or(text).or(array)
+  })
+
+fn depth(value: Json) -> int =
+  match value with
+  | .Array { items } -> {
+    var deepest = 0
+    for item in items {
+      let d = depth(item)
+      if d > deepest {
+        deepest = d
+      }
+    }
+    deepest + 1
+  }
+  | _ -> 0
+
+fn main() -> int {
+  let source = "[1, [true, null], [[\"reml\"]], []]"
+  match Parse.parse_all(blank().skip_l(json()), source).value with
+  | Some(value) -> {
+    let _ = println("入れ子の深さ = {depth(value)}")
+    0
+  }
+  | Option.None -> 1
+}

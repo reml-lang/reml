@@ -1,0 +1,11 @@
+module Examples.RuntimeSmoke.AuthoringIoMetadataMissingInvalidSmoke
+
+use std.io as IO
+use std.path as Path
+
+fn main() -> Int !{io, io_blocking} {
+  let missing: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-io-file-copy/runtime-fixture/missing-input.txt")
+  let metadata_result = IO.metadata(missing)
+  let metadata_alias = metadata_result
+  if Result.is_err(metadata_result) && Result.is_err(metadata_alias) then 0 else 1
+}

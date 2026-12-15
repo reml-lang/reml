@@ -1,0 +1,13 @@
+{
+  "request": {
+    "request_line": "GET /health?x=1 HTTP/1.1",
+    "host": "127.0.0.1:18080",
+    "x_default_region": "local",
+    "x_reml_trace": "runtime_abi4",
+    "fragment_sent": false
+  },
+  "response": {
+    "status": 200,
+    "body": "ok"
+  }
+}

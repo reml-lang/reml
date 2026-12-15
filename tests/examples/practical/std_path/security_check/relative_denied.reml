@@ -1,0 +1,58 @@
+module Examples.Practical.StdPath.SecurityCheck
+
+use std.errors;
+use std.collections.list as List
+use std.path as Path
+use std.system.diagnostics as Diagnostics
+
+type SecurityReport = new {
+  requested: PathBuf,
+  sandboxed: PathBuf,
+  is_symlink: bool,
+}
+
+fn ensure_workspace_path(raw: string, root: PathBuf, policy: SecurityPolicy) -> Result<SecurityReport, Diagnostic> {
+  match Path.path(raw) with
+    | Ok(requested) -> {
+      let normalized = Path.normalize(requested.clone())
+
+      match Path.validate_path(normalized.clone(), policy) with
+        | Ok(_) -> {
+          println("validate_path ok")
+          match Path.sandbox_path(normalized.clone(), root) with
+            | Ok(sandboxed) -> {
+              match Path.is_safe_symlink(sandboxed.clone()) with
+                | Ok(flag) -> {
+                  let report = SecurityReport({
+                    requested : normalized,
+                    sandboxed : sandboxed,
+                    is_symlink : flag,
+                  })
+                  Ok(report)
+                }
+                | Err(io_err) -> Err(io_err.into_diagnostic())
+            }
+            | Err(err) -> Err(err.into_diagnostic())
+        }
+        | Err(err) -> {
+          println("validate_path error")
+          Err(err.into_diagnostic())
+        }
+    }
+    | Err(err) -> Err(err.into_diagnostic())
+}
+
+fn main() -> Result<SecurityReport, Diagnostic> {
+  match Path.path("/srv/app") with
+    | Ok(policy_root) -> {
+      let policy: SecurityPolicy = {
+        allowed_roots: List.singleton(policy_root),
+        allow_relative: false,
+        allow_symlinks: false,
+      }
+      match Path.path("/srv/app/tmp") with
+        | Ok(sandbox_root) -> ensure_workspace_path("secret.txt", sandbox_root, policy)
+        | Err(err) -> Err(err.into_diagnostic())
+    }
+    | Err(err) -> Err(err.into_diagnostic())
+}

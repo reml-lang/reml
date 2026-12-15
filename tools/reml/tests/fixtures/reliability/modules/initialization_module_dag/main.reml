@@ -1,0 +1,4 @@
+module Main
+use package.First as First
+
+fn main() -> Int64 { First.total }

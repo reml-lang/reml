@@ -1,0 +1,32 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_collections_iter_fold(ptr, i64, i32, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%iter_fold1\"), ret_ty: \"i64\", callee: \"@reml_std_collections_iter_fold\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%arg1\"), (\"i32\", \"1\"), (\"ptr\", \"%arg2\")] }]",
+    "operand": "%iter_fold1",
+    "source_type": "Int64",
+    "type": "i64"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_std_collections_iter_fold(ptr, i64, i32, ptr)"
+    ],
+    "instructions": "[Raw(\"%fold_init_zext1 = zext i1 %arg1 to i64\"), Call { result: Some(\"%iter_fold2\"), ret_ty: \"i64\", callee: \"@reml_std_collections_iter_fold\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%fold_init_zext1\"), (\"i32\", \"3\"), (\"ptr\", \"%arg2\")] }, Raw(\"%fold_ret_trunc3 = trunc i64 %iter_fold2 to i1\")]",
+    "operand": "%fold_ret_trunc3",
+    "source_type": "Bool",
+    "type": "i1"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_std_collections_iter_fold(ptr, i64, i32, ptr)"
+    ],
+    "instructions": "[Raw(\"%fold_init_bits1 = bitcast double %arg1 to i64\"), Call { result: Some(\"%iter_fold2\"), ret_ty: \"i64\", callee: \"@reml_std_collections_iter_fold\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%fold_init_bits1\"), (\"i32\", \"2\"), (\"ptr\", \"%arg2\")] }, Raw(\"%fold_ret_double3 = bitcast i64 %iter_fold2 to double\")]",
+    "operand": "%fold_ret_double3",
+    "source_type": "Float64",
+    "type": "double"
+  }
+]

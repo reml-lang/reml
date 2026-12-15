@@ -1,0 +1,10 @@
+module Book.V08.CompileFail.DiagnosticBuilderDoubleFinish
+
+use std.errors.diagnostic as Diag
+
+fn main() -> int {
+  let builder = Diag.builder("single use")
+  let _ = builder.finish()
+  let _ = builder.finish()
+  0
+}

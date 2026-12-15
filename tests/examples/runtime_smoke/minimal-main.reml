@@ -1,0 +1,13 @@
+module Runtime.Smoke.MinimalMain
+
+fn main() -> Int {
+  let _ = println("ok")
+  {
+    let x = 1
+    let _ = x == 1
+    let _ = true && false
+    let _ = (1, 2)
+    let _ = [1, 2, 3]
+    x
+  }
+}

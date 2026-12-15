@@ -1,0 +1,10 @@
+type alias Point = { x: int, y: int }
+fn main() -> int {
+  let x = 10
+  let t = (1, true, "s")
+  let u = ()
+  let p = { x: 10, y: 20, }
+  let p2 = Point { x, y: 30 }
+  let xs = [1, 2, 3,]
+  t.0 + p.x + p2.y + xs[0]
+}

@@ -1,0 +1,20 @@
+module Runtime.Smoke.AuthoringToolsLspRelatedLifecycle
+
+use std.tools.lsp as Lsp
+
+fn main() -> Int {
+  let primary_range = Lsp.range(1, 2, 3, 4)
+  let related_range = Lsp.range(5, 6, 7, 8)
+  let diagnostic = Lsp.diagnostic_related(
+    primary_range,
+    Lsp.DiagnosticSeverity.Information,
+    "related diagnostic",
+    "file:///related.reml",
+    related_range,
+    "related location"
+  )
+  let diagnostic_copy = diagnostic
+  let _ = diagnostic_copy
+  let _ = println("authoring tools lsp related lifecycle=ok")
+  0
+}

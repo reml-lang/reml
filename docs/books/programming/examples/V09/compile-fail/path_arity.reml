@@ -1,0 +1,8 @@
+module Book.V09.PathArity
+
+use std.path as Path
+
+fn main() -> int {
+  let _ = Path.normalize_path_str("/tmp/report")
+  0
+}

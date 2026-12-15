@@ -1,0 +1,27 @@
+fn shell(script: Str) -> Result<ProcessHandle, ProcessError> {
+  let args = std.collections.list.append(std.collections.list.singleton("-c"), std.collections.list.singleton(script))
+  let command = std.system.process.args(
+    std.system.process.command(std.path.from_string("/bin/sh")),
+    std.collections.list.to_iter(args),
+  )
+  let options: SpawnOptions = { stdin: None, stdout: None, stderr: None, detach: false }
+  std.platform.system.process.spawn(command, options)
+}
+
+fn release_running_child() -> Bool {
+  match shell("i=0; while [ ! -e \"$REML_N132_DROP_DIR/finish\" ]; do i=$((i+1)); [ \"$i\" -lt 300 ] || exit 1; /bin/sleep 0.01; done; : > \"$REML_N132_DROP_DIR/completed\"") with
+  | Err(_) -> false
+  | Ok(_) -> true
+}
+
+fn main() -> Int64 {
+  if release_running_child() {
+    match shell(": > \"$REML_N132_DROP_DIR/finish\"; i=0; while [ ! -e \"$REML_N132_DROP_DIR/completed\" ]; do i=$((i+1)); [ \"$i\" -lt 300 ] || exit 1; /bin/sleep 0.01; done; : > \"$REML_N132_DROP_DIR/observed\"") with
+    | Err(_) -> 2
+    | Ok(observer) -> match std.platform.system.process.wait(observer, None) with
+      | Err(_) -> 3
+      | Ok(_) -> 42
+  } else {
+    1
+  }
+}

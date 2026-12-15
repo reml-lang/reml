@@ -1,0 +1,17 @@
+module Runtime.Smoke.AuthoringTimeUnsupportedRoutes
+
+use std.time as Time
+
+fn format_unsupported(ts: Timestamp) -> Result<Str, Diagnostic> {
+  Time.format(ts, TimeFormat.Rfc3339)
+}
+
+fn parse_unsupported() -> Result<Timestamp, Diagnostic> {
+  Time.parse("2026-09-05T00:00:00Z", TimeFormat.Rfc3339)
+}
+
+fn convert_unsupported(ts: Timestamp, from: Timezone, to: Timezone) -> Result<Timestamp, TimeError> {
+  Time.convert_timezone(ts, from, to)
+}
+
+fn main() -> Int { 0 }

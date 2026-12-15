@@ -1,0 +1,52 @@
+fn mark(label: string, value: int) -> int {
+  let _ = println(label)
+  value
+}
+
+fn make_range(start: int, end: int) -> RangeInclusive<int> = start..=end
+
+fn encode(items: RangeInclusive<int>) -> int {
+  var result = 0
+  for item in items do result = result * 10 + item
+  result
+}
+
+fn main() -> int {
+  let items = mark("start", 1)..=mark("end", 3)
+  if encode(items) != 123 || encode(items) != 123 then return 1
+  if encode(make_range(5, 5)) != 5 || encode(3..=2) != 0 then return 2
+
+  var half_open = 0
+  for i in 1..3 do half_open = half_open * 10 + i
+  if half_open != 12 then return 3
+
+  let signed_max: int = 9223372036854775807
+  var signed_count = 0
+  for i in (signed_max - 1)..=signed_max {
+    signed_count += 1
+    if i == signed_max {
+      defer println("last")
+      continue
+    }
+    if i != signed_max - 1 then return 4
+  }
+  if signed_count != 2 then return 5
+
+  let unsigned_max: u64 = 18446744073709551615
+  var unsigned_count = 0
+  for i in unsigned_max..=unsigned_max {
+    if i != unsigned_max then return 6
+    unsigned_count += 1
+  }
+  if unsigned_count != 1 then return 7
+
+  let narrow_max: i8 = 127
+  var narrow_count = 0
+  for i in narrow_max..=narrow_max {
+    if i != narrow_max then return 8
+    narrow_count += 1
+    break
+  }
+  if narrow_count != 1 then return 9
+  0
+}

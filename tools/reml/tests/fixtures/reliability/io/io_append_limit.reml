@@ -1,0 +1,27 @@
+module Reliability.IoAppendLimit
+
+use std.io as IO
+use std.path as PathApi
+
+fn main() -> Int !{io, io_blocking, mut} {
+  let path = PathApi.from_string("rrcr-io-append.txt")
+  let truncate: FileOptions = { append: false, truncate: true, permissions: None }
+  let append: FileOptions = { append: true, truncate: false, permissions: None }
+  let invalid: FileOptions = { append: true, truncate: true, permissions: None }
+  match IO.write_text_with_options(path, "A", truncate) with
+  | Err(_) -> 11
+  | Ok(_) -> match IO.write_text_with_options(path, "B", append) with
+    | Err(_) -> 12
+    | Ok(_) -> match IO.read_text(path, 16, IO.decode_options_default()) with
+      | Err(_) -> 13
+      | Ok(text) -> if text != "AB" then 14 else
+        match IO.read_text(path, 1, IO.decode_options_default()) with
+        | Ok(_) -> 15
+        | Err(error) -> match error.kind with
+          | IoErrorKind.LimitExceeded -> match IO.write_text_with_options(path, "X", invalid) with
+            | Ok(_) -> 16
+            | Err(invalid_error) -> match invalid_error.kind with
+              | IoErrorKind.InvalidInput -> 0
+              | _ -> 17
+          | _ -> 18
+}

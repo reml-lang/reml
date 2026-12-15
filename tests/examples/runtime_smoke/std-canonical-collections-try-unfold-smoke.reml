@@ -1,0 +1,64 @@
+module Runtime.Smoke.CollectionsTryUnfold
+
+use std.collections.iter as Iter
+
+fn normal(state: Int) -> Result<Option<(Int, Int)>, Str> {
+  if state >= 3 then Ok(None) else Ok(Some((state, state + 1)))
+}
+
+fn fail(state: Int) -> Result<Option<(Int, Int)>, Str> {
+  if state >= 3 then Err("original error") else Ok(Some((state, state + 1)))
+}
+
+fn staged(state: Str) -> Result<Option<(Int, Str)>, Str> {
+  if state == "start" then Ok(Some((6, "done"))) else Ok(None)
+}
+
+fn unit_step(_state: Unit) -> Result<Option<(Int, Unit)>, Str> {
+  Err("original error")
+}
+
+fn digits(acc: Int, item: Result<Int, Str>) -> Int {
+  match item with
+    | Ok(value) -> acc * 10 + value
+    | Err(error) -> if error == "original error" then acc * 10 + 9 else 99
+}
+
+fn skip_error(result: Result<Int, Str>) -> Iter<Int> {
+  match result with
+    | Ok(value) -> Iter.once(value)
+    | Err(_) -> Iter.empty()
+}
+
+fn total(acc: Int, value: Int) -> Int { acc + value }
+
+fn propagate(result: Result<Int, Str>) -> Result<Int, Str> {
+  let value = try result
+  Ok(Iter.fold(Iter.once(value), 0, total))
+}
+
+fn main() -> Int {
+  let initially_empty: Iter<Result<Int, Str>> = Iter.try_unfold(3, normal)
+  let normal_items = Iter.try_unfold(1, normal)
+  let immediate_failure = Iter.try_unfold(3, fail)
+  let later_failure = Iter.try_unfold(1, fail)
+  let empty = Iter.fold(initially_empty, 0, digits)
+  let first = Iter.fold(Iter.take(Iter.try_unfold(1, normal), 1), 0, digits)
+  let complete = Iter.fold(normal_items, 0, digits)
+  let first_error = Iter.fold(immediate_failure, 0, digits)
+  let late_error = Iter.fold(later_failure, 0, digits)
+  let kept = Iter.fold(Iter.once(Err("original error")), 0, digits)
+  let skipped = Iter.fold(skip_error(Err("original error")), 0, total)
+  let kept_ok = Iter.fold(skip_error(Ok(8)), 0, total)
+  let staged_value = Iter.fold(Iter.try_unfold("start", staged), 0, digits)
+  let unit_error = Iter.fold(Iter.try_unfold((), unit_step), 0, digits)
+  let propagated = match propagate(Err("original error")) with
+    | Err(error) -> error == "original error"
+    | Ok(_) -> false
+  if empty != 0 || first != 1 || complete != 12 then 1
+  else if first_error != 9 || late_error != 129 then 2
+  else if kept != 9 || skipped != 0 || kept_ok != 8 then 3
+  else if !propagated then 4
+  else if staged_value != 6 || unit_error != 9 then 5
+  else 0
+}

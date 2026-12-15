@@ -1,0 +1,10 @@
+module Book.V12.CstSurface
+
+use std.parse as Parse
+
+fn main() -> int {
+  let parser: Parser<string> = Parse.identifier()
+  let _: ParseResult<CstOutput<string>> =
+    std.parse.cst.run_with_cst(parser, "name", Parse.run_config.default())
+  0
+}

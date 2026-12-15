@@ -1,0 +1,33 @@
+module Examples.Collections.LinkedList
+
+use std.collections.iter as Iter
+use std.collections.iter.{IntoIter}
+
+type Chain<T> =
+  | Nil
+  | Cons { value: T, next: Chain<T> }
+
+impl<T> Chain<T> {
+  fn push_front(self, value: T) -> Chain<T> =
+    Cons({ value: value, next: self })
+}
+
+impl<T> IntoIter for Chain<T> {
+  type Item = T
+
+  fn into_iter(self) -> Iter<T> =
+    Iter.unfold(self, |rest| {
+      match rest with
+      | Cons({ value, next }) -> Some((value, next))
+      | Nil -> None
+    })
+}
+
+fn main() -> int {
+  let empty: Chain<int> = Nil
+  let values = empty.push_front(2).push_front(1).push_front(3)
+  for value in values {
+    let _ = printf("{}\n", value)
+  }
+  0
+}

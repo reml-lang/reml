@@ -1,0 +1,27 @@
+module Runtime.Smoke.StdCanonicalParseRunWithCstTupleAccess
+
+use std.parse as Parse
+
+let sc = Parse.whitespace() |> Parse.skip_many
+
+fn number() -> Parser<Str> {
+  Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-run-with-cst-tuple-access] start")
+  let input = "42"
+  let baseline = Parse.run(number(), input, Parse.run_config.default())
+  let cst = std.parse.cst.run_with_cst(number(), input, Parse.run_config.default())
+  match baseline.value with
+    | Some(_) ->
+        match cst.value with
+          | Some(output) -> {
+            let _ = output.cst
+            let _ = println("[std-canonical-parse-run-with-cst-tuple-access] checkpoint: cst-field")
+            let _ = println("[std-canonical-parse-run-with-cst-tuple-access] end")
+            0
+          }
+          | Option.None -> 2
+    | Option.None -> 1
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/promotion-decision-v2.schema.json",
+  "title": "Reml governed local artifact promotion decision v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "artifact_sha256", "gate_statuses", "governance_checked", "problems"],
+  "properties": {
+    "schema": { "const": "reml.promotion-decision/2" },
+    "status": { "enum": ["pass", "fail", "unknown"] },
+    "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "gate_statuses": { "type": "object", "additionalProperties": { "enum": ["pass", "fail", "unknown", "not_applicable", "waived"] } },
+    "governance_checked": { "const": true },
+    "problems": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}

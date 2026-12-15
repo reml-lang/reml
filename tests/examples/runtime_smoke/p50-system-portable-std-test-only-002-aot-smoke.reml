@@ -1,0 +1,56 @@
+module Runtime.Smoke.P50SystemPortableStdTestOnly002
+
+use std.encode.schema as Schema
+use std.errors.diagnostic as Diag
+use std.io as IO
+use std.errors.result as Errors
+use std.path as Path
+use std.parse as Parse
+use std.system.config as Config
+use std.system.diagnostics as Diagnostics
+use std.system.cli as Cli
+
+fn int_schema() -> Schema<Int> =
+  Schema.schema("P50SystemPortable002Int", |_builder| ())
+
+fn diagnostic() -> Diagnostic =
+  Diag.finish(Diag.with_code(Diag.builder("p50 system portable 002"), "p50.system.portable.002"))
+
+fn parse_stream(path: Path, schema: Schema<Int>) -> Result<Result<Int, Diagnostic>, IoError> !{io, io_blocking, config, mut} {
+  IO.with_reader(path, |reader| {
+    let buffered: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), |failure| failure.cause)
+    Ok(Config.parse_yaml_stream(buffered, schema))
+  })
+}
+
+fn main() -> Int !{io, io_blocking, config, mut} {
+  let path = Path.from_string("tests/examples/runtime_smoke/p50-system-portable-std-test-only-002-config.yaml")
+  let schema = int_schema()
+  let loaded = Config.load(path, schema)
+  let loaded_ok = match loaded with
+  | Ok(value) -> Result.is_ok(Config.validate(value, schema))
+  | Err(_) -> false
+  let stream_schema = int_schema()
+  let stream_status = match parse_stream(path, stream_schema) with
+  | Ok(decoded) -> if Result.is_ok(decoded) then 0 else 4
+  | Err(_) -> 2
+
+  let stable = Config.config_compatibility.stable(ConfigFormat.Toml)
+  let resolved = Config.resolve_compat({
+    format : ConfigFormat.Toml,
+    stage : StageId.Stable,
+    cli : None,
+    env : None,
+    manifest : None,
+  })
+  let run_config = Config.with_compat(Parse.run_config.default(), stable)
+  let run_config_copy = run_config
+
+  let decoder = Cli.flag("trace", "show trace")
+  let decoder_copy = decoder
+  Diagnostics.emit(diagnostic())
+
+  if !loaded_ok then 1
+  else if stream_status != 0 then stream_status
+  else 0
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "reml.test-report/1",
+  "extensions": {
+    "future.example": { "reader_must_ignore": true }
+  },
+  "cases": [
+    {
+      "name": "tests/examples/practical/std_tools_test/snapshot/basic_ok.reml",
+      "status": "passed",
+      "engine": "mir",
+      "exit_code": 0,
+      "diagnostics": [],
+      "extensions": {},
+      "assertions": [
+        {
+          "id": "snapshot-basic",
+          "kind": "test",
+          "status": "passed",
+          "engine": "mir",
+          "diagnostic_code": null,
+          "actual": "alpha",
+          "expected": "alpha",
+          "span": null,
+          "details": {
+            "operation": "std.tools.test.assert_snapshot",
+            "artifact_path": "snapshots/session_status.snap"
+          }
+        }
+      ],
+      "operations": [
+        {
+          "sequence": 1,
+          "operation_path": "std.tools.test.assert_snapshot",
+          "engine": "mir",
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "reproduction": {
+        "command": ["reml", "test", "tests/examples/practical/std_tools_test/snapshot/basic_ok.reml", "--engine", "mir", "--profile", "normal", "--report", "json"],
+        "binary": {
+          "path": "tools/reml/target/debug/reml",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "source": {
+          "path": "tests/examples/practical/std_tools_test/snapshot/basic_ok.reml",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "target": { "triple": "host", "profile": null },
+        "options": {
+          "engine": "mir",
+          "execution_profile": "normal",
+          "capabilities": [],
+          "environment": {"TEST_KEY": "value"},
+          "update_snapshots": false
+        }
+      },
+      "phases": {
+        "source_checked": true,
+        "harness_accepted": true,
+        "main_executed": true
+      },
+      "execution": {
+        "termination": "exited",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "counts": {
+        "discovered_count": 1,
+        "executed_count": 1,
+        "assertion_count": 1,
+        "operation_count": 3
+      }
+    }
+  ],
+  "summary": {
+    "discovered_count": 1,
+    "executed_count": 1,
+    "assertion_count": 1,
+    "operation_count": 3
+  }
+}

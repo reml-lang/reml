@@ -1,0 +1,11 @@
+module Spec.Language.Chapter1.ControlFlow.IfExprRustBlockElseBranchError
+
+use std.errors
+
+// BNF: IfExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
+// block 形式の else 側は Block または if のみ許可されるため、これは構文エラー。
+fn main(flag: Bool) -> Int {
+  if flag {
+    1
+  } else 0
+}

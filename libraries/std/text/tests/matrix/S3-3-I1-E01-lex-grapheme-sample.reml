@@ -1,0 +1,42 @@
+module Spec.Matrix.S3_3.I1.LexGraphemeSample
+
+use std.parse as Lex
+use std.text as Text
+use std.text.unicode as Unicode
+
+type alias Grapheme = Str
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Token =
+  | Identifier(Str)
+  | Emoji(Grapheme)
+
+fn Unicode.prepare_identifier(word: Str) -> Result<Str, Str> =
+  Ok(word)
+
+fn Unicode.segment_words(text: Str) -> List<Str> =
+  [text]
+
+fn Unicode.segment_graphemes(text: Str) -> List<Grapheme> =
+  [text]
+
+
+type alias Parser<T> = T
+
+fn tokenize_identifier(text: Str) -> Token {
+  let normalized = Unicode.prepare_identifier(text)
+  let _ = normalized
+  Identifier(text)
+}
+
+fn tokenize_emoji(text: Str) -> Token {
+  let _ = Unicode.segment_graphemes(text)
+  Emoji(text)
+}
+
+fn main() -> Token {
+  tokenize_identifier("name")
+}

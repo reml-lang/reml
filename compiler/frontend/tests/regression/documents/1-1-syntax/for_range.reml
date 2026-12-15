@@ -1,0 +1,8 @@
+fn main() -> int {
+  let numbers = 9..13
+  var sum = 0
+  for number in numbers {
+    sum = sum + number
+  }
+  sum
+}

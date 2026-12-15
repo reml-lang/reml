@@ -1,0 +1,23 @@
+module Spec.Matrix.S3_18.D1.SystemSignalBasic
+
+use std.platform.system.signal as Signal
+
+fn signal_detail(info: SignalInfo) -> SignalDetail {
+  Signal.from_runtime_info(info)
+}
+
+fn send_signal(pid: ProcessId, sig: Signal) -> Result<(), SignalError> {
+  Signal.send(pid, sig)
+}
+
+fn wait_signal(signals: Set<Signal>, timeout: Duration) -> Result<SignalDetail, SignalError> {
+  Signal.wait(signals, Some(timeout))
+}
+
+fn raise_signal(sig: Signal) -> Result<(), SignalError> {
+  Signal.raise(sig)
+}
+
+fn main() -> Int {
+  0
+}

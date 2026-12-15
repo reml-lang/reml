@@ -1,0 +1,10 @@
+module Book.V05.EffectAnnotation
+
+fn report(value: int) -> int !{io} {
+  let _ = println("V05 effect-annotation=ok")
+  value
+}
+
+fn main() -> int {
+  report(0)
+}

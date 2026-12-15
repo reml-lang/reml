@@ -1,0 +1,62 @@
+fn read(n: int) -> Result<int, int> =
+  if n < 0 then Err(9) else Ok(n)
+
+fn add(n: int, by: int) -> Result<int, int> = read(n + by)
+fn pair() -> Result<(int, int), int> = Ok((20, 22))
+fn step(n: int) -> Result<(), int> = if n == 2 then Err(11) else Ok(())
+
+fn sum() -> Result<int, int> {
+  try let (a, b): (int, int) = pair()
+  try var count = a |> try read |> add(b)
+  let local = { try let count = read(5); count }
+  if local != 5 then return Err(17)
+  try {
+    count = read(39)
+    for i in 0..3 { count += read(1) }
+    let _ = read(count)
+    read(count);
+  }
+  Ok(count)
+}
+
+fn interrupt() -> Result<int, int> {
+  var n = 0
+  defer { let _ = std.io.println("関数の後始末") }
+  try {
+    defer { let _ = std.io.println("内側の後始末") }
+    while n < 3 {
+      n += 1
+      step(n)
+    }
+  }
+  Ok(0)
+}
+
+fn run(f: (int) -> Result<int, int>) -> Result<int, int> {
+  match f(-1) with
+  | Err(e) -> Ok(e)
+  | Ok(_) -> Err(20)
+}
+
+fn callback() -> Result<int, int> =
+  Ok(try {
+    let n = run() with |v| {
+      let r = read(v)
+      let x = try r
+      Ok(x)
+    }
+    n
+  })
+
+fn main() -> int {
+  let score = match sum() with
+    | Ok(n) -> n
+    | Err(_) -> 0
+  let stopped = match interrupt() with
+    | Ok(_) -> 0
+    | Err(e) -> e
+  let recovered = match callback() with
+    | Ok(n) -> n
+    | Err(_) -> 0
+  if stopped == 11 && recovered == 9 then score else 1
+}

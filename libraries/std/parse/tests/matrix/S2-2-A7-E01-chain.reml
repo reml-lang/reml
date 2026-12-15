@@ -1,0 +1,28 @@
+module Spec.Matrix.S2_2.A7.Chain
+
+use std.parse as Parse
+
+let sc = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+let pow_op =
+  Parse.map(sym("^"), |_| (|_, _| ()))
+
+let add_op =
+  Parse.or(
+    Parse.map(sym("+"), |_| (|_, _| ())),
+    Parse.map(sym("-"), |_| (|_, _| ()))
+  )
+
+let power = Parse.chainr1(sym("n"), pow_op)
+let expr = Parse.chainl1(power, add_op)
+
+fn main() -> Str {
+  let result = Parse.run(expr, "n^n^n+n", Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

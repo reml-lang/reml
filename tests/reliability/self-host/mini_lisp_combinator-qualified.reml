@@ -1,0 +1,157 @@
+module samples.language_impl_samples.mini_lisp_combinator
+use builtin.std.io as SurveyIO
+
+use builtin.std.collections.list as List
+use builtin.std.parse as Parse
+use builtin.std.tools.test as Test
+
+/// S 式 AST。
+type Expr =
+  | Number(Float64)
+  | Symbol(Str)
+  | ListExpr(List<Expr>)
+
+/// 評価結果。
+type Value =
+  | VNumber(Float64)
+
+/// 空白とコメントを読み飛ばすスキーマ。
+fn sc() -> Parser<()> {
+  Parse.whitespace()
+    .or(Parse.comment_line(";"))
+    .or(Parse.comment_block("#|", "|#", true))
+    |> Parse.skip_many
+}
+
+fn sym(token: Str) -> Parser<()> = Parse.symbol(sc(), token)
+
+fn number_token() -> Parser<Str> {
+  Parse.token(Parse.int10(), sc()).map(|pair| pair.0)
+}
+
+fn identifier_token() -> Parser<Str> {
+  Parse.token(Parse.identifier(), sc()).map(|pair| pair.0)
+}
+
+fn symbol_token() -> Parser<Str> {
+  let parser =
+    sym("+").map(|_| "+")
+      .or(sym("-").map(|_| "-"))
+      .or(sym("*").map(|_| "*"))
+      .or(sym("/").map(|_| "/"))
+      .or(identifier_token())
+  parser
+}
+
+fn number_expr() -> Parser<Expr> {
+  number_token().map(number_from_token)
+}
+
+fn number_from_token(token: Str) -> Expr =
+  match Parse.parse_f64(token) with | Ok(number) -> Number(number) | Err(_) -> Number(0.0)
+
+fn list_from_items(items: List<Expr>) -> Expr = ListExpr(items)
+fn symbol_from_name(name: Str) -> Expr = Symbol(name)
+
+fn expr_parser() -> Parser<Expr> {
+  Parse.recursive("lisp.expr", |self|
+    sym("(").skip_l(Parse.many(self)).skip_r(sym(")")).map(list_from_items)
+      .or(number_expr())
+      .or(symbol_token().map(symbol_from_name))
+  )
+}
+
+fn parse(source: Str) -> Result<Expr, Str> {
+  let parser = Parse.rule("lisp.document", sc().skip_l(expr_parser()).skip_r(Parse.eof()))
+  let parse_result = Parse.run(parser, source, Parse.run_config.default())
+  match parse_result.value with
+  | Some(expr) -> Ok(expr)
+  | None -> Err("パースエラー: " + Parse.diagnostics_first_message(parse_result))
+}
+
+fn eval(source: Str) -> Result<Value, Str> {
+  match parse(source) with
+  | Ok(parsed) -> eval_expr(parsed)
+  | Err(message) -> Err(message)
+}
+
+fn rejected(result: Result<Value, Str>) -> Bool = match result with | Ok(_) -> false | Err(_) -> true
+
+fn eval_expr(expr: Expr) -> Result<Value, Str> {
+  match expr with
+  | Number(n) -> Ok(VNumber(n))
+  | Symbol(_) -> Err("シンボル単体は評価できません")
+  | ListExpr(items) -> eval_list(items)
+}
+
+fn eval_list(items: List<Expr>) -> Result<Value, Str> {
+  match List.pop_front(items) with
+  | None -> Err("空の式は評価できません")
+  | Some((head, rest)) -> eval_call(head, rest)
+}
+
+fn eval_call(head: Expr, rest: List<Expr>) -> Result<Value, Str> {
+  match head with
+  | Symbol(name) ->
+    match List.pop_front(rest) with
+    | Some((lhs_expr, rest1)) ->
+      match List.pop_front(rest1) with
+      | Some((rhs_expr, tail)) ->
+        match List.pop_front(tail) with
+        | None -> eval_two_args(name, lhs_expr, rhs_expr)
+        | Some(_) -> Err("数値演算は 2 引数のみ対応します")
+      | None -> Err("数値演算は 2 引数のみ対応します")
+    | None -> Err("数値演算は 2 引数のみ対応します")
+  | _ -> Err("リスト先頭はシンボルである必要があります")
+}
+
+fn eval_two_args(name: Str, lhs_expr: Expr, rhs_expr: Expr) -> Result<Value, Str> {
+  match eval_expr(lhs_expr) with
+  | Ok(VNumber(lhs)) ->
+    match eval_expr(rhs_expr) with
+    | Ok(VNumber(rhs)) -> eval_binary(name, lhs, rhs)
+    | Err(message) -> Err(message)
+  | Err(message) -> Err(message)
+}
+
+fn eval_binary(name: Str, lhs: Float64, rhs: Float64) -> Result<Value, Str> {
+  if name == "+" then {
+    Ok(VNumber(lhs + rhs))
+  } else if name == "-" then {
+    Ok(VNumber(lhs - rhs))
+  } else if name == "*" then {
+    Ok(VNumber(lhs * rhs))
+  } else if name == "/" then {
+    Ok(VNumber(lhs / rhs))
+  } else {
+    Err("未定義シンボルです")
+  }
+}
+
+fn run_tests() -> Result<Unit, Diagnostic> {
+  Test.assert_eq_case("addition", eval("(+ 40 2)"), Ok(VNumber(42.0)))?
+  Test.assert_eq_case("subtraction", eval("(- 9 3)"), Ok(VNumber(6.0)))?
+  Test.assert_eq_case("multiplication", eval("(* 6 7)"), Ok(VNumber(42.0)))?
+  Test.assert_eq_case("division", eval("(/ 8 2)"), Ok(VNumber(4.0)))?
+  Test.assert_eq_case("nested", eval("(+ 1 (* 2 3))"), Ok(VNumber(7.0)))?
+  Test.assert_eq_case("two_nested", eval("(* (+ 1 2) (+ 3 4))"), Ok(VNumber(21.0)))?
+  Test.assert_eq_case("empty_list", eval("()"), Err("空の式は評価できません"))?
+  Test.assert_eq_case("missing_argument", eval("(+ 1)"), Err("数値演算は 2 引数のみ対応します"))?
+  Test.assert_eq_case("extra_argument", eval("(+ 1 2 3)"), Err("数値演算は 2 引数のみ対応します"))?
+  Test.assert_eq_case("nested_empty_list", eval("(+ 1 ())"), Err("空の式は評価できません"))?
+  Test.assert_eq_case("unclosed_list", rejected(eval("(+ 1")), true)?
+  Test.assert_eq_case("trailing_token", rejected(eval("1 2")), true)?
+  Ok(())
+}
+
+fn main() -> Int {
+  match run_tests() with
+  | Ok(_) -> {
+    let _ = SurveyIO::println("mini_lisp_combinator result=ok")
+    0
+  }
+  | Err(_) -> {
+    let _ = SurveyIO::println("mini_lisp_combinator result=ng")
+    1
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "reml.stdlib-p31-c-ffi-boundary-slices/1",
+  "workPackage": "P31-c-ffi-boundary",
+  "generatedAt": "2026-09-09T01:43:08+09:00",
+  "sourceArtifact": "docs/plans/reml-stdlib-public-boundary-workbench-20260903/data/ffi-core-boundary-audit.csv",
+  "sourceSha256": "86301c947f50c5f1d1040790d7d35d8b877404da78eec208934fda6c63fa493f",
+  "counts": {"apiCount": 23, "safeDslCount": 11, "rawUnsafeCount": 12, "sliceCount": 4},
+  "entryGate": {"status": "PASS", "uniqueApiCoverage": true, "capability": "c-ffi", "ownershipAndReleaseAudit": "required-per-signature", "shallowReexport": "forbidden"},
+  "slices": [
+    {
+      "sliceId": "P31-001-safe-core", "state": "complete", "lane": "safe-core", "dependsOn": [],
+      "apiIds": ["IAPI-F226D75B1F28", "IAPI-1CBE57E0FA97", "IAPI-F8E9F4818A1C", "IAPI-6AB8A6013C67"],
+      "qualifiedNames": ["std.interop.c.bind_library", "std.interop.c.call_ffi", "std.interop.c.call_with_capability", "std.interop.c.get_function"],
+      "boundaryTier": "advanced-public", "unsafeRequired": false,
+      "checkpointStatus": {"B0-entry-audit": "complete", "B1-contract-boundary": "complete", "B2-native-ownership": "complete", "B3-closure": "complete"},
+      "checkpointEvidence": {
+        "B0-entry-audit": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-001-safe-core-entry-audit.json", "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p31-001-safe-core-reopen-judgment.md"],
+        "B1-contract-boundary": ["docs/spec/2-14-std-interop.md", "compiler/contracts/src/stdlib/v3/interop_values_catalog.rs", "compiler/contracts/data/stdlib/v3/families/interop.json", "compiler/frontend/tests/typeck_p31_safe_core.rs"],
+        "B2-native-ownership": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-001-safe-core-provider-owner.json", "runtime/native/tests/test_std_interop_c_dsl.c", "reports/build-artifacts/stdlib-rebuild-pipeline/p31-001-safe-core/aot-summary.json"],
+        "B3-closure": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-001-safe-core-closure-evidence.json", "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T17-20-45-403Z-slice-P31-001-safe-core.json"]
+      },
+      "plannedOutputs": {"entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-001-safe-core-entry-audit.json", "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-001-safe-core-closure-evidence.json"},
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T17-20-45-403Z-slice-P31-001-safe-core.json"
+    },
+    {
+      "sliceId": "P31-002-safe-dsl", "state": "complete", "lane": "safe-dsl", "dependsOn": ["P31-001-safe-core"],
+      "apiIds": ["IAPI-4058D6877F88", "IAPI-FF8195DA7031", "IAPI-F5C985C48DC0", "IAPI-179E802B9F8D", "IAPI-2146CEB3A815", "IAPI-4205AFB60E68", "IAPI-15FB46056674"],
+      "qualifiedNames": ["std.interop.c.dsl.bind_library", "std.interop.c.dsl.const_ptr", "std.interop.c.dsl.double", "std.interop.c.dsl.fn_sig", "std.interop.c.dsl.ptr", "std.interop.c.dsl.wrap", "std.interop.c.dsl.ffi_library.bind_fn"],
+      "boundaryTier": "advanced-public", "unsafeRequired": false,
+      "checkpointStatus": {"B0-entry-audit": "complete", "B1-contract-boundary": "complete", "B2-native-ownership": "complete", "B3-closure": "complete"},
+      "checkpointEvidence": {
+        "B0-entry-audit": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-002-safe-dsl-entry-audit.json", "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p31-002-safe-dsl-reopen-judgment.md"],
+        "B1-contract-boundary": ["docs/spec/2-14-std-interop.md", "compiler/contracts/src/stdlib/v3/interop_values_catalog.rs", "compiler/contracts/data/stdlib/v3/families/interop.json", "compiler/frontend/src/typeck/driver/stdlib_surface/values/ffi.rs", "compiler/frontend/tests/typeck_p31_safe_dsl.rs", "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p31-002-safe-dsl-implementation-checklist.md"],
+        "B2-native-ownership": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-002-safe-dsl-provider-owner.json", "runtime/native/src/std_interop_c_dsl_exports.c", "runtime/native/tests/test_std_interop_c_dsl.c", "reports/build-artifacts/stdlib-rebuild-pipeline/p31-002-safe-dsl/aot-summary.json"],
+        "B3-closure": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-002-safe-dsl-closure-evidence.json", "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T18-23-31-721Z-slice-P31-002-safe-dsl.json"]
+      },
+      "plannedOutputs": {"entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-002-safe-dsl-entry-audit.json", "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-002-safe-dsl-closure-evidence.json"},
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T18-23-31-721Z-slice-P31-002-safe-dsl.json"
+    },
+    {
+      "sliceId": "P31-003-raw-guards", "state": "complete", "lane": "raw-guards", "dependsOn": ["P31-002-safe-dsl"],
+      "apiIds": ["IAPI-9C3CC4836361", "IAPI-44BBC671BBB1", "IAPI-54464C820FF6", "IAPI-8E06474178D7", "IAPI-CC32DE445523", "IAPI-FFE4D6032A46", "IAPI-857912EE0A40"],
+      "qualifiedNames": ["std.interop.c.raw.addr_of", "std.interop.c.raw.bounds_check", "std.interop.c.raw.check_alignment", "std.interop.c.raw.debug_repr", "std.interop.c.raw.require_non_null", "std.interop.c.raw.span_from_raw_parts", "std.interop.c.raw.span_split_at"],
+      "boundaryTier": "unsafe-opt-in", "unsafeRequired": true,
+      "checkpointStatus": {"B0-entry-audit": "complete", "B1-contract-boundary": "complete", "B2-native-ownership": "complete", "B3-closure": "complete"},
+      "checkpointEvidence": {
+        "B0-entry-audit": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-003-raw-guards-entry-audit.json", "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p31-003-raw-guards-reopen-judgment.md"],
+        "B1-contract-boundary": ["docs/spec/2-14-std-interop.md", "compiler/contracts/src/stdlib/v3/interop_values_catalog.rs", "compiler/contracts/data/stdlib/v3/families/interop.json", "compiler/frontend/src/typeck/driver/stdlib_surface/values/unsafe_memory.rs", "compiler/frontend/tests/typeck_p31_raw_guards.rs", "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p31-003-raw-guards-implementation-checklist.md", "docs/plans/reml-stdlib-api-implementation-master-20260903/data/referenced-type-closure-inventory.json"],
+        "B2-native-ownership": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-003-raw-guards-provider-owner.json", "runtime/src/runtime/unsafe_ops.rs", "runtime/tests/unsafe_ops.rs", "runtime/native/src/std_interop_c_raw_exports.c", "compiler/backend/llvm/src/generated/stdlib_v3/interop.rs", "reports/build-artifacts/stdlib-rebuild-pipeline/p31-003-raw-guards/aot-summary.json"],
+        "B3-closure": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-003-raw-guards-closure-evidence.json", "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T18-59-43-461Z-slice-P31-003-raw-guards.json"]
+      },
+      "plannedOutputs": {"entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-003-raw-guards-entry-audit.json", "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-003-raw-guards-closure-evidence.json"},
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T18-59-43-461Z-slice-P31-003-raw-guards.json"
+    },
+    {
+      "sliceId": "P31-004-raw-memory", "state": "complete", "lane": "raw-memory", "dependsOn": ["P31-003-raw-guards"],
+      "apiIds": ["IAPI-E41E31C95DD0", "IAPI-ABFDDAB60C2F", "IAPI-A08D027448CA", "IAPI-1AFC22C4340B", "IAPI-06A1786B9471"],
+      "qualifiedNames": ["std.interop.c.raw.copy_nonoverlapping", "std.interop.c.raw.copy_to", "std.interop.c.raw.fill", "std.interop.c.raw.read_unaligned", "std.interop.c.raw.write_unaligned"],
+      "boundaryTier": "unsafe-opt-in", "unsafeRequired": true,
+      "checkpointStatus": {"B0-entry-audit": "complete", "B1-contract-boundary": "complete", "B2-native-ownership": "complete", "B3-closure": "complete"},
+      "checkpointEvidence": {
+        "B0-entry-audit": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-004-raw-memory-entry-audit.json", "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p31-004-raw-memory-reopen-judgment.md"],
+        "B1-contract-boundary": ["docs/spec/2-14-std-interop.md", "compiler/contracts/src/stdlib/v3/interop_values_catalog.rs", "compiler/contracts/data/stdlib/v3/families/interop.json", "compiler/frontend/src/typeck/driver.rs", "compiler/frontend/src/typeck/driver/stdlib_surface/values/unsafe_memory.rs", "compiler/frontend/tests/typeck_p31_raw_memory.rs", "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p31-004-raw-memory-implementation-checklist.md", "docs/plans/reml-stdlib-api-implementation-master-20260903/data/referenced-type-closure-inventory.json"],
+        "B2-native-ownership": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-004-raw-memory-provider-owner.json", "runtime/src/runtime/unsafe_ops.rs", "runtime/tests/unsafe_ops.rs", "compiler/backend/llvm/src/generated/stdlib_v3/interop.rs", "reports/build-artifacts/stdlib-rebuild-pipeline/p31-004-raw-memory/aot-summary.json"],
+        "B3-closure": ["docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-004-raw-memory-closure-evidence.json", "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T19-35-15-076Z-slice-P31-004-raw-memory.json"]
+      },
+      "plannedOutputs": {"entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-004-raw-memory-entry-audit.json", "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-004-raw-memory-closure-evidence.json"},
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T19-35-15-076Z-slice-P31-004-raw-memory.json"
+    }
+  ]
+}

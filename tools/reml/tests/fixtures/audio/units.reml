@@ -1,0 +1,46 @@
+module Tests.Sound.Units
+use package(Sound).sound as Sound
+use package(Graph).graph as Graph
+use package(Music).music as Music
+
+fn main() -> int {
+  let f = Sound.stereo()
+  let cd = f with { rate: 44100 }
+  let osc = Graph.sine(Graph.khz(0.88)) |> Graph.level(Sound.db(-10.0))
+  if Result.is_ok(Graph.output_with_tail(osc)) then return 1
+  let shape: Graph.Shape = { attack: 144, release_at: 960, end_at: 21600, level: 0.18 }
+  let dry = osc |> Graph.envelope(shape)
+  let wet = dry |> Graph.taps(every: 14400, count: 2, decay: 0.35)
+  let mixed = wet |> Graph.mix(Graph.branch(dry))
+  match Graph.output_with_tail(mixed) with
+  | Err(_) -> return 2
+  | Ok(tone) -> {
+      if tone.frames != 50400 then return 3
+      let notes: List<Sound.ScheduledTone> = [Sound.schedule(tone, Sound.frame(38400)), Sound.schedule(tone, Sound.frame(0))]
+      match Sound.end_of(notes) with
+      | Ok(size) -> { if size.count != 88800 then return 4 }
+      | Err(_) -> return 5
+      if Result.is_ok(Sound.end_of([Sound.schedule(tone, Sound.frame(9223372036854775807))])) then return 6
+    }
+  if Graph.output(mixed, 30000).frames != 30000 then return 7
+  if Result.is_ok(Graph.output_with_tail(Graph.low_pass(dry, Graph.hz(1000.0)))) then return 8
+  if Result.is_ok(Graph.output_with_tail(Graph.taps(dry, 9223372036854775807, 2, 0.2))) then return 9
+  if Result.is_ok(Sound.length(f, Sound.sec(9223372036854775807))) then return 10
+  if Result.is_ok(Sound.at(f, Sound.ms(-1))) then return 11
+  for rate in [44100, 48000] {
+    let fmt = f with { rate }
+    match Sound.length(fmt, Sound.ms(100)) with
+    | Ok(n) -> { if n.count != rate / 10 then return 12 }
+    | Err(_) -> return 13
+    match Music.clock(rate, Music.bpm(120)) with
+    | Ok(t) -> { if t.rate != rate then return 14 }
+    | Err(_) -> return 15
+  }
+  if Result.is_ok(Music.clock(48000, Music.bpm(0))) then return 16
+  for i in 0..1001 {
+    match Sound.at(cd, Sound.ms(i)) with
+    | Ok(p) -> { if p.index != i * 441 / 10 then return 17 }
+    | Err(_) -> return 18
+  }
+  0
+}

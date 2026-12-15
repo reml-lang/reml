@@ -1,0 +1,84 @@
+module Examples.Audio.Music
+use package(Music).music as Music
+
+fn exercise() -> Result<int, Music.MusicError> {
+  try let gate = Music.beats(11, 50)
+  try let bass = Music.pattern([48, 55, 60, 55, 45, 52, 57, 52], 4, gate)
+  try let bells = Music.pattern([76, 79, 83, 81, 76, 72], 3, gate)
+  try let low = Music.take_bars(bass, 4)
+  try let high = Music.take_bars(bells, 4)
+  let score = Music.parallel([low, high])
+  if len(score.notes) != 28 || high.notes[3].value != 81 then return Ok(1)
+  for note in low.notes { if note.at.d != 1 then return Ok(2) }
+  try let half = Music.beats(1, 2)
+  let rest: Music.Score<int> = Music.rest(half)
+  let chord = Music.chord([60, 64, 67], half)
+  try let measure = Music.sequence([rest, chord])
+  try let phrase = Music.repeat_score(measure, 2)
+  try let higher = Music.transpose(phrase, 12)
+  try let from = Music.beat(3, 4)
+  try let part = Music.slice(higher, from, half)
+  if len(part.notes) != 3 || part.notes[0].value != 72 then return Ok(3)
+  if part.notes[0].at.n != 0 || part.notes[0].length.count.d != 4 then return Ok(4)
+  try let hz = Music.midi_hz(81)
+  if hz < 879.999 || hz > 880.001 then return Ok(5)
+  if Result.is_ok(Music.beat(1, 0)) || Result.is_ok(Music.transpose(phrase, 100)) then return Ok(6)
+  try let zero = Music.beat(0)
+  try let four = Music.beat(4)
+  try let eight = Music.beat(8)
+  let initial: Music.Tempo = { at: zero, bpm: 120 }
+  try let t = Music.transport(48000, 0, [initial])
+  try let notes = Music.window(t, score, 0, 384000)
+  if len(notes) != 28 then return Ok(10)
+  for i in 0..16 { if notes[i].start != 24000 * i then return Ok(11) }
+  for i in 0..12 { if notes[16+i].start != 32000 * i then return Ok(12) }
+  try let first = Music.next_bar(t)
+  try let second = Music.commit(t, 96000)
+  try let next = Music.next_bar(second)
+  if first != 0 || next != 192000 then return Ok(13)
+  try let slower = Music.tempo(second, { at: four, bpm: 60 })
+  try let changed = Music.frame_at(slower, eight)
+  if changed != 288000 then return Ok(14)
+  if Result.is_ok(Music.tempo(second, initial)) then return Ok(15)
+  try let resumed = Music.resume(Music.pause(second), 96100)
+  try let start = Music.frame_at(resumed, four)
+  if start != 96100 then return Ok(16)
+  try let stopped = Music.window(Music.cancel(second), score, 96000, 384000)
+  if len(stopped) != 0 then return Ok(17)
+  try let missed = Music.window(t, score, 100, 24000)
+  try let retry = Music.window(t, score, 100, 24000, .Immediately)
+  if len(missed) != 2 || !missed[1].skipped || retry[0].start != 100 || retry[1].stop != 5380 then return Ok(18)
+  try let other = Music.transport(44100, 17, [initial], 3, 8)
+  for i in 0..36 {
+    try let position = Music.beat(i * 4, 7)
+    try let frame = Music.frame_at(other, position)
+    if frame != 17 + i * 88200 / 7 then return Ok(19)
+  }
+  try let seventh = Music.beat(1, 7)
+  try let piece = Music.tempo(t, { at: seventh, bpm: 120 })
+  try let precise = Music.frame_at(piece, four)
+  if precise != 96000 then return Ok(20)
+  try let beyond = Music.transport(48000, 9223372036854775800, [initial])
+  if Result.is_ok(Music.frame_at(beyond, four)) then return Ok(21)
+  try let a = Music.pitch(.A, 4)
+  try let c = Music.pitch(.C, 4)
+  try let sharp = Music.pitch(.Cs, 4)
+  try let flat = Music.pitch(.Db, 4)
+  if c.midi != 60 || sharp.midi != flat.midi || (try Music.frequency(a)) != 440.0 then return Ok(22)
+  if Result.is_ok(Music.pitch(.B, 9)) || Result.is_ok(Music.pitch(.C, -2)) then return Ok(23)
+  let silence: Music.Score<Music.Pitch> = Music.rest(Music.eighth())
+  try let line = Music.sequence([Music.note(c, Music.quarter()), silence, Music.chord([c, a], Music.half())])
+  try let up = Music.shift(line, 12)
+  if up.notes[1].value.midi != 72 || Result.is_ok(Music.shift(up, 60)) then return Ok(24)
+  try let meter = Music.clock(48000, Music.bpm(120), top: 3, bottom: 8)
+  try let tune = Music.cycle([c, a]) |> Music.divide(3) |> Music.gate(half) |> Music.bars(2, meter)
+  if len(tune.notes) != 6 || tune.notes[3].value.midi != 69 then return Ok(25)
+  if (try Music.frame_at(meter, tune.length.count)) != 72000 then return Ok(26)
+  if Result.is_ok(Music.bars(Music.divide(Music.cycle([a]), 0), 1, meter)) then return Ok(27)
+  Ok(0)
+}
+
+fn main() -> int =
+  match exercise() with
+  | Ok(code) -> code
+  | Err(_) -> 9

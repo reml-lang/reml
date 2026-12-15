@@ -1,0 +1,8 @@
+module Book.V07.CharIndexType
+
+use std.text as Text
+
+fn main() -> int {
+  let _ = Text.char_at("Reml", "zero")
+  0
+}

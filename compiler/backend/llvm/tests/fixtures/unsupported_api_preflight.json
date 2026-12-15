@@ -1,0 +1,922 @@
+[
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.collections.map.contains",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.collections.map.contains",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.collections.map.contains",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.collections.map.contains",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.collections.map.contains",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_source\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_sourceのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_source",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_source\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_source\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_sourceのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_source",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_source\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_source\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_sourceのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_source",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_source\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_source\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_sourceのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_source",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_source\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_source\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_sourceのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_source",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_source\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_step",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_step",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_step",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_step",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.add_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.add_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.add_step",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.add_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.connect\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.connectのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.connect",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.connect\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.connect\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.connectのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.connect",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.connect\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.connect\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.connectのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.connect",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.connect\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.connect\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.connectのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.connect",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.connect\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.connect\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.connectのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.connect",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.connect\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.create\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.createのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.create",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.create\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.create\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.createのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.create",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.create\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.create\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.createのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.create",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.create\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.create\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.createのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.create",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.create\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.create\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.createのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.create",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.create\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.finish\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.finishのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.finish",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.finish\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.finish\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.finishのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.finish",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.finish\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.finish\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.finishのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.finish",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.finish\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.finish\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.finishのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.finish",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.finish\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.finish\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.finishのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.finish",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.finish\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.order_before\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.order_beforeのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.order_before",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.order_before\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.order_before\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.order_beforeのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.order_before",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.order_before\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.order_before\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.order_beforeのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.order_before",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.order_before\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.order_before\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.order_beforeのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.order_before",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.order_before\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.builder.order_before\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.builder.order_beforeのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.builder.order_before",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.builder.order_before\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.fail_on_error\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.fail_on_errorのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.fail_on_error",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.fail_on_error\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.fail_on_error\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.fail_on_errorのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.fail_on_error",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.fail_on_error\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.fail_on_error\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.fail_on_errorのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.fail_on_error",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.fail_on_error\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.fail_on_error\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.fail_on_errorのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.fail_on_error",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.fail_on_error\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.fail_on_error\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.fail_on_errorのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.fail_on_error",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.fail_on_error\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.flow\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.flowのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.flow",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.flow\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.flow\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.flowのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.flow",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.flow\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.flow\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.flowのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.flow",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.flow\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.flow\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.flowのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.flow",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.flow\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.flow\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.flowのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.flow",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.flow\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.run\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.runのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.run",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.run\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.run\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.runのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.run",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.run\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.run\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.runのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.run",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.run\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.run\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.runのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.run",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.run\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.run\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.runのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.run",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.run\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.then_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.then_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.then_step",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.then_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.then_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.then_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.then_step",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.then_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.then_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.then_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.then_step",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.then_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.then_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.then_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.then_step",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.then_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.then_step\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.then_stepのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.then_step",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.then_step\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.validate\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.validateのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.validate",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.validate\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.validate\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.validateのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.validate",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.validate\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.validate\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.validateのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.validate",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.validate\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.validate\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.validateのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.validate",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.validate\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_concurrency_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.concurrency.plan.validate\"), recovery_generated: true, publish_blocking: true, message: \"std.concurrency.plan.validateのLLVM AOT providerは未接続です\" }]",
+    "path": "std.concurrency.plan.validate",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported concurrency API: std.concurrency.plan.validate\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "path": "std.errors.diagnostic.from_str",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"expr#0 unsupported -> fallback null\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "path": "std.errors.diagnostic.from_str",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"expr#0 unsupported -> fallback null\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "path": "std.errors.diagnostic.from_str",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"expr#0 unsupported -> fallback null\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "path": "std.errors.diagnostic.from_str",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"expr#0 unsupported -> fallback null\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "path": "std.errors.diagnostic.from_str",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"expr#0 unsupported -> fallback null\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_from_raw_parts\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_from_raw_partsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_from_raw_parts",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_from_raw_parts\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_from_raw_parts\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_from_raw_partsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_from_raw_parts",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_from_raw_parts\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_from_raw_parts\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_from_raw_partsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_from_raw_parts",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_from_raw_parts\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_from_raw_parts\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_from_raw_partsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_from_raw_parts",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_from_raw_parts\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_from_raw_parts\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_from_raw_partsのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_from_raw_parts",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_from_raw_parts\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_split_at\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_split_atのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_split_at",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_split_at\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_split_at\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_split_atのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_split_at",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_split_at\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_split_at\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_split_atのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_split_at",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_split_at\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_split_at\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_split_atのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_split_at",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_split_at\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_interop_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.interop.c.raw.span_split_at\"), recovery_generated: true, publish_blocking: true, message: \"std.interop.c.raw.span_split_atのLLVM AOT providerは未接続です\" }]",
+    "path": "std.interop.c.raw.span_split_at",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported interop API: std.interop.c.raw.span_split_at\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.cache_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.cache_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.cache_dir",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.cache_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.cache_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.cache_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.cache_dir",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.cache_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.cache_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.cache_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.cache_dir",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.cache_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.cache_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.cache_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.cache_dir",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.cache_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.cache_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.cache_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.cache_dir",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.cache_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.config_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.config_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.config_dir",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.config_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.config_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.config_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.config_dir",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.config_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.config_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.config_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.config_dir",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.config_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.config_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.config_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.config_dir",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.config_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.config_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.config_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.config_dir",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.config_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_env\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_envのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_env",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_env\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_env\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_envのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_env",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_env\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_env\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_envのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_env",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_env\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_env\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_envのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_env",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_env\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_env\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_envのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_env",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_env\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_temp_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_temp_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_temp_dir",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_temp_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_temp_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_temp_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_temp_dir",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_temp_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_temp_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_temp_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_temp_dir",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_temp_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_temp_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_temp_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_temp_dir",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_temp_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_platform_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.platform.system.env.get_temp_dir\"), recovery_generated: true, publish_blocking: true, message: \"std.platform.system.env.get_temp_dirのLLVM AOT providerは未接続です\" }]",
+    "path": "std.platform.system.env.get_temp_dir",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported platform API: std.platform.system.env.get_temp_dir\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.family_tag\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.family_tagのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.family_tag",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported system API: std.system.runtime.family_tag\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.family_tag\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.family_tagのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.family_tag",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported system API: std.system.runtime.family_tag\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.family_tag\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.family_tagのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.family_tag",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported system API: std.system.runtime.family_tag\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.family_tag\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.family_tagのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.family_tag",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported system API: std.system.runtime.family_tag\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.family_tag\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.family_tagのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.family_tag",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported system API: std.system.runtime.family_tag\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_capability_registry\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_capability_registryのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_capability_registry",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_capability_registry\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_capability_registry\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_capability_registryのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_capability_registry",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_capability_registry\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_capability_registry\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_capability_registryのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_capability_registry",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_capability_registry\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_capability_registry\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_capability_registryのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_capability_registry",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_capability_registry\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_capability_registry\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_capability_registryのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_capability_registry",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_capability_registry\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_default_scheduler\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_default_schedulerのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_default_scheduler",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_default_scheduler\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_default_scheduler\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_default_schedulerのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_default_scheduler",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_default_scheduler\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_default_scheduler\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_default_schedulerのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_default_scheduler",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_default_scheduler\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_default_scheduler\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_default_schedulerのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_default_scheduler",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_default_scheduler\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_system_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.system.runtime.get_default_scheduler\"), recovery_generated: true, publish_blocking: true, message: \"std.system.runtime.get_default_schedulerのLLVM AOT providerは未接続です\" }]",
+    "path": "std.system.runtime.get_default_scheduler",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported system API: std.system.runtime.get_default_scheduler\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_tools_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.tools.ContextBridge.inherit\"), recovery_generated: true, publish_blocking: true, message: \"std.tools.ContextBridge.inheritのLLVM AOT providerは未接続です\" }]",
+    "path": "std.tools.ContextBridge::inherit",
+    "result_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported tools API: std.tools.ContextBridge::inherit\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_tools_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.tools.ContextBridge.inherit\"), recovery_generated: true, publish_blocking: true, message: \"std.tools.ContextBridge.inheritのLLVM AOT providerは未接続です\" }]",
+    "path": "std.tools.ContextBridge::inherit",
+    "result_type": "Unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported tools API: std.tools.ContextBridge::inherit\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_tools_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.tools.ContextBridge.inherit\"), recovery_generated: true, publish_blocking: true, message: \"std.tools.ContextBridge.inheritのLLVM AOT providerは未接続です\" }]",
+    "path": "std.tools.ContextBridge::inherit",
+    "result_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported tools API: std.tools.ContextBridge::inherit\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_tools_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.tools.ContextBridge.inherit\"), recovery_generated: true, publish_blocking: true, message: \"std.tools.ContextBridge.inheritのLLVM AOT providerは未接続です\" }]",
+    "path": "std.tools.ContextBridge::inherit",
+    "result_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported tools API: std.tools.ContextBridge::inherit\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_tools_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.tools.ContextBridge.inherit\"), recovery_generated: true, publish_blocking: true, message: \"std.tools.ContextBridge.inheritのLLVM AOT providerは未接続です\" }]",
+    "path": "std.tools.ContextBridge::inherit",
+    "result_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported tools API: std.tools.ContextBridge::inherit\")] }"
+  }
+]

@@ -1,0 +1,34 @@
+module Examples.RuntimeSmoke.P50SystemProcessFourthAotSmoke
+
+fn no_deadline() -> Option<Deadline> = None
+
+fn terminal_checks() -> Int {
+  if std.system.terminal.is_terminal(StandardStream.Stdout) {
+    match std.system.terminal.size(StandardStream.Stdout) with
+    | Err(_) -> 5
+    | Ok(_) -> match std.system.terminal.read_secret("secret: ") with
+      | Err(_) -> 6
+      | Ok(_) -> 0
+  } else {
+    match std.system.terminal.size(StandardStream.Stdout) with
+    | Ok(_) -> 7
+    | Err(_) -> match std.system.terminal.read_secret("secret: ") with
+      | Ok(_) -> 8
+      | Err(_) -> 0
+  }
+}
+
+fn main() -> Int {
+  let command = std.system.process.command(std.path.from_string("/bin/sh"))
+  let child_command = std.system.process.args(
+    command,
+    std.collections.list.to_iter(["-c", "sleep 0.1; exit 0"]),
+  )
+  match std.system.process.spawn(child_command) with
+  | Err(_) -> 1
+  | Ok(child) -> match std.system.process.try_wait(child) with
+    | Err(_) -> 2
+    | Ok(_) -> match std.system.process.wait(child, no_deadline()) with
+      | Err(_) -> 4
+      | Ok(_) -> terminal_checks()
+}

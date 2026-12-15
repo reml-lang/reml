@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/wasi-capability-profile-v2.schema.json",
+  "title": "Reml WASI capability profile v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "canonical_target", "entry_model", "declared", "actual_imports", "effective_grant", "effective_grant_sha256"],
+  "properties": {
+    "schema": { "const": "reml.wasi-capabilities/2" },
+    "canonical_target": { "const": "wasm32-wasip2" },
+    "entry_model": { "const": "command" },
+    "declared": { "$ref": "#/$defs/capabilities" },
+    "actual_imports": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^wasi:" } },
+    "launch_capability_requirements": {
+      "$ref": "wasm-artifact-manifest.schema.json#/$defs/launch_capability_requirements"
+    },
+    "effective_grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "capabilities", "preopen_guest_paths", "environment_keys", "stdio_directions", "clock_policy", "random_policy", "resource_ceilings"],
+      "properties": {
+        "schema": { "const": "reml.wasi-effective-grant/1" },
+        "capabilities": { "$ref": "#/$defs/capabilities" },
+        "launch_capability_grants": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*$" },
+          "additionalProperties": { "enum": ["experimental", "beta", "stable"] }
+        },
+        "preopen_guest_paths": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "environment_keys": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "stdio_directions": { "type": "array", "uniqueItems": true, "items": { "enum": ["stdin", "stdout", "stderr"] } },
+        "clock_policy": { "enum": ["host", "deterministic", "denied"] },
+        "random_policy": { "enum": ["host", "deterministic", "denied"] },
+        "resource_ceilings": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "effective_grant_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "$defs": {
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["wasi.args", "wasi.environment", "wasi.stdio", "wasi.exit", "wasi.clock.wall", "wasi.clock.monotonic", "wasi.random", "wasi.filesystem.preopen"]
+      }
+    }
+  }
+}

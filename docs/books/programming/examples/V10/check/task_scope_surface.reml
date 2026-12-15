@@ -1,0 +1,25 @@
+module Book.V10.TaskScopeSurface
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn run_scope() -> Result<(), AsyncError> {
+  Task.with_task_scope_options(
+    {
+      join_timeout: Some(Duration.seconds(5)),
+      cancel_on_timeout: true,
+      origin: Some("book.v10"),
+    },
+    |scope| {
+      let future: Future<int> =
+        Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 1)
+      let _: Task<int> = Task.task_scope.spawn(scope, future)
+      let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
+      Task.task_scope.cancel_all(scope, None)
+    }
+  )
+}
+
+fn main() -> int {
+  0
+}

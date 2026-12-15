@@ -1,0 +1,3 @@
+theme: 文字列 dark
+font_size: 整数 14
+wrap: 真偽値 true

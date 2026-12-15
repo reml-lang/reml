@@ -1,0 +1,28 @@
+module Spec.Matrix.S3_4.G2.FinanceDecimalHelpers
+
+// 本ファイルの API は `decimal` feature 有効時の契約確認を目的とする。
+
+type alias Iter<T> = List<T>
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Decimal = { value: Int }
+
+type alias CurrencyCode = Str
+
+type alias NumericError = { message: Str }
+
+fn currency_add(a: Decimal, b: Decimal, currency: CurrencyCode) -> Result<Decimal, NumericError> =
+  Ok({ value: a.value + b.value })
+
+fn compound_interest(principal: Decimal, rate: Float, periods: UInt32) -> Result<Decimal, NumericError> =
+  Ok(principal)
+
+fn net_present_value(cashflows: Iter<Decimal>, rate: Float) -> Result<Decimal, NumericError> =
+  Ok({ value: 0 })
+
+fn main() -> Result<Decimal, NumericError> {
+  currency_add({ value: 100 }, { value: 20 }, "JPY")
+}

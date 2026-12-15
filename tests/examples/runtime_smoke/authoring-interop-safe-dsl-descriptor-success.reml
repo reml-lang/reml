@@ -1,0 +1,12 @@
+module Runtime.Smoke.AuthoringInteropSafeDslDescriptorSuccess
+
+use std.interop.c.dsl as ffi
+
+fn main() -> Int {
+  let scalar = ffi.double
+  let pointer = ffi.ptr(scalar)
+  let const_pointer = ffi.const_ptr(pointer)
+  let signature = ffi.fn_sig([const_pointer], ffi.double, false)
+  let signature_alias = signature
+  0
+}

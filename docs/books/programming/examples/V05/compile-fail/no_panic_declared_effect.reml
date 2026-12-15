@@ -1,0 +1,8 @@
+@no_panic
+fn guarded() -> int !{panic} {
+  1
+}
+
+fn main() -> int {
+  guarded()
+}

@@ -1,0 +1,16 @@
+pub fn replay() -> bool {
+  let actions = bindings()
+  let tick: GameTick = { number: 1, held: [1], edges: [1, -1, 1], polls: [8, 8, 8] }
+  let press = Game.test_input(actions, tick)
+  if !Game.pressed(press, Action.Decide) || !Game.released(press, Action.Decide) ||
+      !Game.held(press, Action.Decide) then return false
+  if hit(135) || !hit(136) || !hit(172) || hit(173) then return false
+  let a: Model = { x: 135, score: 0 }
+  let b: Model = { x: 171, score: 0 }
+  let before: Display<Model> = { samples: [{ poll: 8, shown: Some(a) }] }
+  let after: Display<Model> = { samples: [{ poll: 9, shown: Some(a) }, { poll: 8, shown: Some(b) }] }
+  let miss = update({ x: 138, score: 0 }, press, before)
+  let success = update({ x: 174, score: 0 }, press, after)
+  let again = update(success, press, after)
+  miss.score == 0 && success.score == 1 && success.x == 3 && again.score == 1
+}

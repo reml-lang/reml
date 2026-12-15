@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_2.A4.AliasNewtype
+
+use std.errors
+
+type alias Id = Int64
+type UserId = new Int64
+type alias UserName = Str
+
+fn take_id(value: Id) -> Id = value
+
+fn main() -> Id {
+  take_id(42)
+}

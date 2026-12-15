@@ -1,0 +1,25 @@
+module Runtime.Smoke.AuthoringEncodeSecondTypeAot
+
+fn json_identity(value: Json) -> Json = value
+
+fn manifest_identity(value: Manifest) -> Manifest = value
+
+fn metric_timestamp(value: MetricPoint<Int>) -> Timestamp = value.timestamp
+
+fn patch_identity(value: Patch<Json>) -> Patch<Json> = {
+  let copy = value
+  copy
+}
+
+fn quality_report_identity(value: QualityReport) -> QualityReport = value
+
+fn schema_identity(value: Schema<Json>) -> Schema<Json> = {
+  let copy = value
+  copy
+}
+
+fn schema_builder_identity(value: SchemaBuilder<Json>) -> SchemaBuilder<Json> = value
+
+fn schema_diff_identity(value: SchemaDiff<Json>) -> SchemaDiff<Json> = value
+
+fn main() -> Int = 0

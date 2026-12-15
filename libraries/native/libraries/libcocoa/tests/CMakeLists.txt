@@ -1,0 +1,276 @@
+add_executable(libcocoa_smoke smoke.c)
+target_link_libraries(libcocoa_smoke PRIVATE libcocoa)
+
+add_test(NAME libcocoa_smoke COMMAND libcocoa_smoke)
+set_tests_properties(libcocoa_smoke PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_lifecycle lifecycle.c)
+target_link_libraries(libcocoa_lifecycle PRIVATE libcocoa)
+
+add_test(NAME libcocoa_lifecycle COMMAND libcocoa_lifecycle)
+set_tests_properties(libcocoa_lifecycle PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_text_input text_input.c)
+target_link_libraries(libcocoa_text_input PRIVATE libcocoa)
+add_test(NAME libcocoa_text_input COMMAND libcocoa_text_input)
+set_tests_properties(libcocoa_text_input PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_secure_entry secure_entry.c)
+target_link_libraries(libcocoa_secure_entry PRIVATE libcocoa)
+add_test(NAME libcocoa_secure_entry COMMAND libcocoa_secure_entry)
+set_tests_properties(libcocoa_secure_entry PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_entry entry.c)
+target_link_libraries(libcocoa_entry PRIVATE libcocoa)
+add_test(NAME libcocoa_entry COMMAND libcocoa_entry)
+set_tests_properties(libcocoa_entry PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_text_editor text_editor.c)
+target_link_libraries(libcocoa_text_editor PRIVATE libcocoa)
+add_test(NAME libcocoa_text_editor COMMAND libcocoa_text_editor)
+set_tests_properties(libcocoa_text_editor PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_text_observers text_observers.c)
+target_link_libraries(libcocoa_text_observers PRIVATE libcocoa)
+add_test(NAME libcocoa_text_observers COMMAND libcocoa_text_observers)
+set_tests_properties(libcocoa_text_observers PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_text_file text_file.c)
+target_link_libraries(libcocoa_text_file PRIVATE libcocoa)
+add_test(NAME libcocoa_text_file COMMAND libcocoa_text_file)
+set_tests_properties(libcocoa_text_file PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_save_confirmation save_confirmation.c)
+target_link_libraries(libcocoa_save_confirmation PRIVATE libcocoa)
+add_test(NAME libcocoa_save_confirmation COMMAND libcocoa_save_confirmation)
+set_tests_properties(libcocoa_save_confirmation PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_stack_view stack_view.c)
+target_link_libraries(libcocoa_stack_view PRIVATE libcocoa)
+add_test(NAME libcocoa_stack_view COMMAND libcocoa_stack_view)
+set_tests_properties(libcocoa_stack_view PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_grid_view grid_view.c)
+target_link_libraries(libcocoa_grid_view PRIVATE libcocoa)
+add_test(NAME libcocoa_grid_view COMMAND libcocoa_grid_view)
+set_tests_properties(libcocoa_grid_view PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_table_view table_view.c)
+target_link_libraries(libcocoa_table_view PRIVATE libcocoa)
+add_test(NAME libcocoa_table_view COMMAND libcocoa_table_view)
+set_tests_properties(libcocoa_table_view PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_search_field search_field.c)
+target_link_libraries(libcocoa_search_field PRIVATE libcocoa)
+add_test(NAME libcocoa_search_field COMMAND libcocoa_search_field)
+set_tests_properties(libcocoa_search_field PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_popup_button popup_button.c)
+target_link_libraries(libcocoa_popup_button PRIVATE libcocoa)
+add_test(NAME libcocoa_popup_button COMMAND libcocoa_popup_button)
+set_tests_properties(libcocoa_popup_button PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_progress_indicator progress_indicator.c)
+target_link_libraries(libcocoa_progress_indicator PRIVATE libcocoa)
+add_test(NAME libcocoa_progress_indicator COMMAND libcocoa_progress_indicator)
+set_tests_properties(libcocoa_progress_indicator PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_level_indicator level_indicator.c)
+target_link_libraries(libcocoa_level_indicator PRIVATE libcocoa)
+add_test(NAME libcocoa_level_indicator COMMAND libcocoa_level_indicator)
+set_tests_properties(libcocoa_level_indicator PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_date_picker date_picker.c)
+target_link_libraries(libcocoa_date_picker PRIVATE libcocoa)
+add_test(NAME libcocoa_date_picker COMMAND libcocoa_date_picker)
+set_tests_properties(libcocoa_date_picker PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_path_control path_control.c)
+target_link_libraries(libcocoa_path_control PRIVATE libcocoa)
+add_test(NAME libcocoa_path_control COMMAND libcocoa_path_control)
+set_tests_properties(libcocoa_path_control PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_slider slider.c)
+target_link_libraries(libcocoa_slider PRIVATE libcocoa)
+add_test(NAME libcocoa_slider COMMAND libcocoa_slider)
+set_tests_properties(libcocoa_slider PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_stepper stepper.c)
+target_link_libraries(libcocoa_stepper PRIVATE libcocoa)
+add_test(NAME libcocoa_stepper COMMAND libcocoa_stepper)
+set_tests_properties(libcocoa_stepper PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_segmented_control segmented_control.c)
+target_link_libraries(libcocoa_segmented_control PRIVATE libcocoa)
+add_test(NAME libcocoa_segmented_control COMMAND libcocoa_segmented_control)
+set_tests_properties(libcocoa_segmented_control PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_split_view split_view.c)
+target_link_libraries(libcocoa_split_view PRIVATE libcocoa)
+add_test(NAME libcocoa_split_view COMMAND libcocoa_split_view)
+set_tests_properties(libcocoa_split_view PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_window_frame window_frame.c)
+target_link_libraries(libcocoa_window_frame PRIVATE libcocoa)
+add_test(NAME libcocoa_window_frame COMMAND libcocoa_window_frame)
+set_tests_properties(libcocoa_window_frame PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_represented_file represented_file.c)
+target_link_libraries(libcocoa_represented_file PRIVATE libcocoa)
+add_test(NAME libcocoa_represented_file COMMAND libcocoa_represented_file)
+set_tests_properties(libcocoa_represented_file PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_document_edited document_edited.c)
+target_link_libraries(libcocoa_document_edited PRIVATE libcocoa)
+add_test(NAME libcocoa_document_edited COMMAND libcocoa_document_edited)
+set_tests_properties(libcocoa_document_edited PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_window_appearance window_appearance.c)
+target_link_libraries(libcocoa_window_appearance PRIVATE libcocoa)
+add_test(NAME libcocoa_window_appearance COMMAND libcocoa_window_appearance)
+set_tests_properties(libcocoa_window_appearance PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_window_subtitle window_subtitle.c)
+target_link_libraries(libcocoa_window_subtitle PRIVATE libcocoa)
+add_test(NAME libcocoa_window_subtitle COMMAND libcocoa_window_subtitle)
+set_tests_properties(libcocoa_window_subtitle PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_preferences preferences.c)
+target_link_libraries(libcocoa_preferences PRIVATE libcocoa)
+add_test(NAME libcocoa_preferences COMMAND libcocoa_preferences)
+set_tests_properties(libcocoa_preferences PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_checkbox checkbox.c)
+target_link_libraries(libcocoa_checkbox PRIVATE libcocoa)
+add_test(NAME libcocoa_checkbox COMMAND libcocoa_checkbox)
+set_tests_properties(libcocoa_checkbox PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_tab_view tab_view.c)
+target_link_libraries(libcocoa_tab_view PRIVATE libcocoa)
+add_test(NAME libcocoa_tab_view COMMAND libcocoa_tab_view)
+set_tests_properties(libcocoa_tab_view PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_scroll_view scroll_view.c)
+target_link_libraries(libcocoa_scroll_view PRIVATE libcocoa)
+add_test(NAME libcocoa_scroll_view COMMAND libcocoa_scroll_view)
+set_tests_properties(libcocoa_scroll_view PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_popover popover.c)
+target_link_libraries(libcocoa_popover PRIVATE libcocoa)
+add_test(NAME libcocoa_popover COMMAND libcocoa_popover)
+set_tests_properties(libcocoa_popover PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_color_well color_well.c)
+target_link_libraries(libcocoa_color_well PRIVATE libcocoa)
+add_test(NAME libcocoa_color_well COMMAND libcocoa_color_well)
+set_tests_properties(libcocoa_color_well PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_image_view image_view.c)
+target_link_libraries(libcocoa_image_view PRIVATE libcocoa)
+add_test(NAME libcocoa_image_view COMMAND libcocoa_image_view)
+set_tests_properties(libcocoa_image_view PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_file_drop file_drop.c)
+target_link_libraries(libcocoa_file_drop PRIVATE libcocoa)
+add_test(NAME libcocoa_file_drop COMMAND libcocoa_file_drop)
+set_tests_properties(libcocoa_file_drop PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_inset_view inset_view.c)
+target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
+add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)
+set_tests_properties(libcocoa_inset_view PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_box box.c)
+target_link_libraries(libcocoa_box PRIVATE libcocoa)
+add_test(NAME libcocoa_box COMMAND libcocoa_box)
+set_tests_properties(libcocoa_box PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_pasteboard_text pasteboard_text.c)
+target_link_libraries(libcocoa_pasteboard_text PRIVATE libcocoa)
+add_test(NAME libcocoa_pasteboard_text COMMAND libcocoa_pasteboard_text)
+set_tests_properties(libcocoa_pasteboard_text PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_workspace workspace.c)
+target_link_libraries(libcocoa_workspace PRIVATE libcocoa)
+add_test(NAME libcocoa_workspace COMMAND libcocoa_workspace)
+set_tests_properties(libcocoa_workspace PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_workspace_reveal workspace_reveal.c)
+target_link_libraries(libcocoa_workspace_reveal PRIVATE libcocoa)
+add_test(NAME libcocoa_workspace_reveal COMMAND libcocoa_workspace_reveal)
+set_tests_properties(libcocoa_workspace_reveal PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_recent_documents recent_documents.c)
+target_link_libraries(libcocoa_recent_documents PRIVATE libcocoa)
+add_test(NAME libcocoa_recent_documents COMMAND libcocoa_recent_documents)
+set_tests_properties(libcocoa_recent_documents PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_file_icon file_icon.c)
+target_link_libraries(libcocoa_file_icon PRIVATE libcocoa)
+add_test(NAME libcocoa_file_icon COMMAND libcocoa_file_icon)
+set_tests_properties(libcocoa_file_icon PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_file_info file_info.c)
+target_link_libraries(libcocoa_file_info PRIVATE libcocoa)
+add_test(NAME libcocoa_file_info COMMAND libcocoa_file_info)
+set_tests_properties(libcocoa_file_info PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_context_menu context_menu.c)
+target_link_libraries(libcocoa_context_menu PRIVATE libcocoa)
+add_test(NAME libcocoa_context_menu COMMAND libcocoa_context_menu)
+set_tests_properties(libcocoa_context_menu PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_text_layout text_layout.c)
+target_link_libraries(libcocoa_text_layout PRIVATE libcocoa)
+add_test(NAME libcocoa_text_layout COMMAND libcocoa_text_layout)
+set_tests_properties(libcocoa_text_layout PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_open_panel open_panel.c)
+target_link_libraries(libcocoa_open_panel PRIVATE libcocoa)
+add_test(NAME libcocoa_open_panel COMMAND libcocoa_open_panel)
+set_tests_properties(libcocoa_open_panel PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_save_panel save_panel.c)
+target_link_libraries(libcocoa_save_panel PRIVATE libcocoa)
+add_test(NAME libcocoa_save_panel COMMAND libcocoa_save_panel)
+set_tests_properties(libcocoa_save_panel PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_application_termination application_termination.c)
+target_link_libraries(libcocoa_application_termination PRIVATE libcocoa)
+add_test(NAME libcocoa_application_termination COMMAND libcocoa_application_termination)
+set_tests_properties(libcocoa_application_termination PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_watch watch.c)
+target_link_libraries(libcocoa_watch PRIVATE libcocoa)
+add_test(NAME libcocoa_watch COMMAND libcocoa_watch)
+set_tests_properties(libcocoa_watch PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_application_menu application_menu.c)
+target_link_libraries(libcocoa_application_menu PRIVATE libcocoa)
+add_test(NAME libcocoa_application_menu COMMAND libcocoa_application_menu)
+set_tests_properties(libcocoa_application_menu PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_preference_tabs preference_tabs.c)
+target_link_libraries(libcocoa_preference_tabs PRIVATE libcocoa)
+add_test(NAME libcocoa_preference_tabs COMMAND libcocoa_preference_tabs)
+set_tests_properties(libcocoa_preference_tabs PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_appearance appearance.c)
+target_link_libraries(libcocoa_appearance PRIVATE libcocoa)
+add_test(NAME libcocoa_appearance COMMAND libcocoa_appearance)
+set_tests_properties(libcocoa_appearance PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_key_repeat key_repeat.c)
+target_link_libraries(libcocoa_key_repeat PRIVATE libcocoa)
+add_test(NAME libcocoa_key_repeat COMMAND libcocoa_key_repeat)
+set_tests_properties(libcocoa_key_repeat PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_find_controls find_controls.c)
+target_link_libraries(libcocoa_find_controls PRIVATE libcocoa)
+add_test(NAME libcocoa_find_controls COMMAND libcocoa_find_controls)
+set_tests_properties(libcocoa_find_controls PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_pointer_buttons pointer_buttons.c)
+target_link_libraries(libcocoa_pointer_buttons PRIVATE libcocoa)
+add_test(NAME libcocoa_pointer_buttons COMMAND libcocoa_pointer_buttons)
+set_tests_properties(libcocoa_pointer_buttons PROPERTIES TIMEOUT 15)

@@ -1,0 +1,9 @@
+module Book.V06.ListElementTypeDrift
+
+use std.collections.list as List
+
+fn main() -> int {
+  let numbers = List.push_back(List.empty(), 1)
+  let _mixed = List.push_back(numbers, "two")
+  0
+}

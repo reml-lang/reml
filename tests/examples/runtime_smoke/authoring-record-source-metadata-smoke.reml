@@ -1,0 +1,22 @@
+module RuntimeSmoke.AuthoringRecordSourceMetadata
+
+type AuthoringRecord = { label: Str, left: Int, right: Int }
+
+fn build_record(label: Str, left: Int, right: Int) -> AuthoringRecord {
+  { label: label, left: left, right: right }
+}
+
+fn project(record: AuthoringRecord) -> Int {
+  if record.label == "sum" then record.left + record.right else -1
+}
+
+fn main() -> Int {
+  let record = build_record("sum", 19, 23)
+  if project(record) == 42 then {
+    let _ = println("authoring_record_source_metadata result=ok")
+    0
+  } else {
+    let _ = println("authoring_record_source_metadata result=ng")
+    1
+  }
+}

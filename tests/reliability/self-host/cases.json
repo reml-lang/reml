@@ -1,0 +1,1383 @@
+{
+  "source_commit": "c150a73af58659f85a40468ae163698f0b8f5421",
+  "cases": [
+    {
+      "case": "expression-mir",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/expression-mir.json",
+        "tests/reliability/self-host/original/expression.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/examples/practical/std_parse/expression.reml:9:28: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/examples/practical/std_parse/expression.reml:9:28: 型が一致しません: 期待 `('t592) -> 't593`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "bcb8903a982f1c1317d7c738b44dc99424c791735f813eddfd29a2c552f9261b"
+    },
+    {
+      "case": "expression-aot",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/expression-aot.json",
+        "tests/reliability/self-host/original/expression.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/examples/practical/std_parse/expression.reml:9:28: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/examples/practical/std_parse/expression.reml:9:28: 型が一致しません: 期待 `('t592) -> 't593`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "bcb8903a982f1c1317d7c738b44dc99424c791735f813eddfd29a2c552f9261b"
+    },
+    {
+      "case": "mini_lisp_combinator-mir",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/mini_lisp_combinator-mir.json",
+        "tests/reliability/self-host/original/mini_lisp_combinator.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/mini_lisp_combinator.reml:149:13: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/mini_lisp_combinator.reml:149:13: 型が一致しません: 期待 `('t1467) -> 't1468`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/mini_lisp_combinator.reml:153:13: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/mini_lisp_combinator.reml:153:13: 型が一致しません: 期待 `('t1469) -> 't1470`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "9e7ae6bb776c579f61261e47a942bccb9352cabcbcbdbca9caf3e7ba69638285"
+    },
+    {
+      "case": "mini_lisp_combinator-aot",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/mini_lisp_combinator-aot.json",
+        "tests/reliability/self-host/original/mini_lisp_combinator.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/mini_lisp_combinator.reml:149:13: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/mini_lisp_combinator.reml:149:13: 型が一致しません: 期待 `('t1467) -> 't1468`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/mini_lisp_combinator.reml:153:13: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/mini_lisp_combinator.reml:153:13: 型が一致しません: 期待 `('t1469) -> 't1470`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "9e7ae6bb776c579f61261e47a942bccb9352cabcbcbdbca9caf3e7ba69638285"
+    },
+    {
+      "case": "hindley_milner-mir",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "PASS int : Int\nPASS bool : Bool\nPASS identity : ('t -> 't)\nPASS const : ('t -> ('t -> 't))\nPASS application : Int\nPASS let_polymorphism : Int\nPASS compose : (('t -> 't) -> (('t -> 't) -> ('t -> 't)))\nPASS apply : (('t -> 't) -> ('t -> 't))\nPASS recursive_factorial : Int\nPASS type_mismatch : cannot_unify\nPASS occurs_check : occurs_check\nhindley_milner result=ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/hindley_milner-mir.json",
+        "tests/reliability/self-host/original/hindley_milner.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "cb18154935b70aec1287b67fa869333aeb47c19cf50949532f20db7fe9a00be4"
+    },
+    {
+      "case": "hindley_milner-aot",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "PASS int : Int\nPASS bool : Bool\nPASS identity : ('t -> 't)\nPASS const : ('t -> ('t -> 't))\nPASS application : Int\nPASS let_polymorphism : Int\nPASS compose : (('t -> 't) -> (('t -> 't) -> ('t -> 't)))\nPASS apply : (('t -> 't) -> ('t -> 't))\nPASS recursive_factorial : Int\nPASS type_mismatch : cannot_unify\nPASS occurs_check : occurs_check\nhindley_milner result=ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/hindley_milner-aot.json",
+        "tests/reliability/self-host/original/hindley_milner.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "cb18154935b70aec1287b67fa869333aeb47c19cf50949532f20db7fe9a00be4"
+    },
+    {
+      "case": "pratt_parser-mir",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/pratt_parser-mir.json",
+        "tests/reliability/self-host/original/pratt_parser.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:28:33: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:28:33: 型が一致しません: 期待 `('t555) -> 't556`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:29:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:29:29: 型が一致しません: 期待 `('t561) -> 't562`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:29:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:30:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:30:29: 型が一致しません: 期待 `('t567) -> 't568`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:30:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:31:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:31:29: 型が一致しません: 期待 `('t573) -> 't574`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:31:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:32:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:32:29: 型が一致しません: 期待 `('t579) -> 't580`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:32:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:33:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:33:29: 型が一致しません: 期待 `('t585) -> 't586`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:33:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:34:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:34:29: 型が一致しません: 期待 `('t591) -> 't592`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:34:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:35:40: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:173:13: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:173:13: 型が一致しません: 期待 `('t896) -> 't897`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:176:13: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:176:13: 型が一致しません: 期待 `('t898) -> 't899`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "bee63d4bd47342990e7771c47d436dd00b25e19a2b19b54149572c8e9a5e4cf7"
+    },
+    {
+      "case": "pratt_parser-aot",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/pratt_parser-aot.json",
+        "tests/reliability/self-host/original/pratt_parser.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:28:33: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:28:33: 型が一致しません: 期待 `('t555) -> 't556`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:29:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:29:29: 型が一致しません: 期待 `('t561) -> 't562`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:29:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:30:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:30:29: 型が一致しません: 期待 `('t567) -> 't568`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:30:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:31:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:31:29: 型が一致しません: 期待 `('t573) -> 't574`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:31:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:32:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:32:29: 型が一致しません: 期待 `('t579) -> 't580`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:32:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:33:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:33:29: 型が一致しません: 期待 `('t585) -> 't586`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:33:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:34:29: 識別子 `Literal` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:34:29: 型が一致しません: 期待 `('t591) -> 't592`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:34:25: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:35:40: 型が一致しません: 期待 `Str`, 実際 `Result<Str, UnicodeError>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:173:13: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:173:13: 型が一致しません: 期待 `('t896) -> 't897`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:176:13: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pratt_parser.reml:176:13: 型が一致しません: 期待 `('t898) -> 't899`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "bee63d4bd47342990e7771c47d436dd00b25e19a2b19b54149572c8e9a5e4cf7"
+    },
+    {
+      "case": "pl0-mir",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/pl0-mir.json",
+        "tests/reliability/self-host/original/pl0.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:65:12: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:60:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:59:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:58:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:57:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:56:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:55:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:54:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:53:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:52:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:50:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:49:5: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:47:3: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:250:3: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:284:13: 型が一致しません: 期待 `Unknown`, 実際 `Result<'t1186, 't1187>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:285:13: 型が一致しません: 期待 `Unknown`, 実際 `Result<'t1188, 't1189>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:295:7: 型が一致しません: 期待 `Unknown`, 実際 `Result<'t1216, 't1217>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:296:7: 型が一致しません: 期待 `Unknown`, 実際 `Result<'t1218, 't1219>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:326:28: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:326:28: 型が一致しません: 期待 `('t1312) -> 't1313`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:327:18: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:327:18: 型が一致しません: 期待 `('t1314) -> 't1315`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "2c42fed57821530f972aad2107356b904bfc92fc383810f7e88ccb55bc5e52a6"
+    },
+    {
+      "case": "pl0-aot",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/pl0-aot.json",
+        "tests/reliability/self-host/original/pl0.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:65:12: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:60:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:59:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:58:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:57:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:56:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:55:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:54:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:53:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:52:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:50:10: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:49:5: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:47:3: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.inference.return_conflict",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:250:3: if 式の then/else の戻り値型が一致しません",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:284:13: 型が一致しません: 期待 `Unknown`, 実際 `Result<'t1186, 't1187>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:285:13: 型が一致しません: 期待 `Unknown`, 実際 `Result<'t1188, 't1189>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:295:7: 型が一致しません: 期待 `Unknown`, 実際 `Result<'t1216, 't1217>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:296:7: 型が一致しません: 期待 `Unknown`, 実際 `Result<'t1218, 't1219>`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:326:28: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:326:28: 型が一致しません: 期待 `('t1312) -> 't1313`, 実際 `Unknown`",
+          "stage": "frontend"
+        },
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:327:18: 識別子 `println` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "tests/integration/language/inputs/reml/pl0.reml:327:18: 型が一致しません: 期待 `('t1314) -> 't1315`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "2c42fed57821530f972aad2107356b904bfc92fc383810f7e88ccb55bc5e52a6"
+    },
+    {
+      "case": "expression-qualified-mir",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "expression:ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/expression-qualified-mir.json",
+        "tests/reliability/self-host/expression-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "1daa2bbd4414779f7021f25aba89873c37f545988eeb2614626f042eb93c6676"
+    },
+    {
+      "case": "expression-qualified-aot",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "expression:ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/expression-qualified-aot.json",
+        "tests/reliability/self-host/expression-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "1daa2bbd4414779f7021f25aba89873c37f545988eeb2614626f042eb93c6676"
+    },
+    {
+      "case": "mini_lisp_combinator-qualified-mir",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "mini_lisp_combinator result=ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/mini_lisp_combinator-qualified-mir.json",
+        "tests/reliability/self-host/mini_lisp_combinator-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "be5b2ea41cf1b0486cbcb79b8bc7db57ed42b681cce3b6454b0abfc4dd90472a"
+    },
+    {
+      "case": "mini_lisp_combinator-qualified-aot",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "mini_lisp_combinator result=ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/mini_lisp_combinator-qualified-aot.json",
+        "tests/reliability/self-host/mini_lisp_combinator-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "be5b2ea41cf1b0486cbcb79b8bc7db57ed42b681cce3b6454b0abfc4dd90472a"
+    },
+    {
+      "case": "authoring-parser-handle-and-then-smoke-qualified-mir",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/authoring-parser-handle-and-then-smoke-qualified-mir.json",
+        "tests/reliability/self-host/authoring-parser-handle-and-then-smoke-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "7675805ed93f50536703eaf52dfcb0c76bed5cf04033f232e595442b936d10e8"
+    },
+    {
+      "case": "authoring-parser-handle-and-then-smoke-qualified-aot",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/authoring-parser-handle-and-then-smoke-qualified-aot.json",
+        "tests/reliability/self-host/authoring-parser-handle-and-then-smoke-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "7675805ed93f50536703eaf52dfcb0c76bed5cf04033f232e595442b936d10e8"
+    },
+    {
+      "case": "authoring-parse-lexer-owner-aot-smoke-qualified-mir",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "authoring parse lexer owner aot=ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/authoring-parse-lexer-owner-aot-smoke-qualified-mir.json",
+        "tests/reliability/self-host/authoring-parse-lexer-owner-aot-smoke-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "79e8d946af96c643f948bd010480342e985ae30e41f94bb5ed7341610531c991"
+    },
+    {
+      "case": "authoring-parse-lexer-owner-aot-smoke-qualified-aot",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "authoring parse lexer owner aot=ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/authoring-parse-lexer-owner-aot-smoke-qualified-aot.json",
+        "tests/reliability/self-host/authoring-parse-lexer-owner-aot-smoke-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "79e8d946af96c643f948bd010480342e985ae30e41f94bb5ed7341610531c991"
+    },
+    {
+      "case": "authoring-parse-precedence-builder-lifecycle-smoke-qualified-mir",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "authoring parse precedence builder lifecycle=start\nauthoring parse precedence builder lifecycle=ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/authoring-parse-precedence-builder-lifecycle-smoke-qualified-mir.json",
+        "tests/reliability/self-host/authoring-parse-precedence-builder-lifecycle-smoke-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "fcb7b024944cff3bcff7521f2e38723b92455b8b8fb9fc244d9c3d425665275b"
+    },
+    {
+      "case": "authoring-parse-precedence-builder-lifecycle-smoke-qualified-aot",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "authoring parse precedence builder lifecycle=start\nauthoring parse precedence builder lifecycle=ok\n",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/authoring-parse-precedence-builder-lifecycle-smoke-qualified-aot.json",
+        "tests/reliability/self-host/authoring-parse-precedence-builder-lifecycle-smoke-qualified.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "fcb7b024944cff3bcff7521f2e38723b92455b8b8fb9fc244d9c3d425665275b"
+    },
+    {
+      "case": "module_alias-run",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "5000",
+        "--stage-timeout-ms",
+        "20000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/module_alias-run.json",
+        "tests/reliability/self-host/module_alias/main.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "execution.mir.function_unresolved",
+          "message": "identifier is unresolved: helper",
+          "stage": "mir_execute"
+        }
+      ],
+      "source_sha256": "f9cb72c4d89d5001acc323e1f2cae384e3db1127382595259cffd360f6727505"
+    },
+    {
+      "case": "module_alias-build",
+      "status": 1,
+      "termination": "internal_failure",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "build",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "5000",
+        "--stage-timeout-ms",
+        "20000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/module_alias-build.json",
+        "reports/build-artifacts/self-host-readiness-20260923/fixtures/module_alias"
+      ],
+      "diagnostics": [
+        {
+          "code": "execution.aot.backend_failed",
+          "message": "backend stage failed",
+          "stage": "backend"
+        }
+      ]
+    },
+    {
+      "case": "static_import-run",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "5000",
+        "--stage-timeout-ms",
+        "20000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/static_import-run.json",
+        "tests/reliability/self-host/static_import/main.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "reports/build-artifacts/self-host-readiness-20260923/fixtures/static_import/main.reml:3:20: 識別子 `answer` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "reports/build-artifacts/self-host-readiness-20260923/fixtures/static_import/main.reml:3:20: 型が一致しません: 期待 `() -> 't555`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ],
+      "source_sha256": "a0d4706b58ac3573c2077ae2889e1e44a27fe4b05a7d8eac179e14c20bdf1eca"
+    },
+    {
+      "case": "static_import-build",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "build",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "5000",
+        "--stage-timeout-ms",
+        "20000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/static_import-build.json",
+        "reports/build-artifacts/self-host-readiness-20260923/fixtures/static_import"
+      ],
+      "diagnostics": [
+        {
+          "code": "language.scope.unresolved_ident",
+          "message": "reports/build-artifacts/self-host-readiness-20260923/fixtures/static_import/main.reml:3:20: 識別子 `answer` はこのスコープで束縛されていません。",
+          "stage": "frontend"
+        },
+        {
+          "code": "type.mismatch",
+          "message": "reports/build-artifacts/self-host-readiness-20260923/fixtures/static_import/main.reml:3:20: 型が一致しません: 期待 `() -> 't555`, 実際 `Unknown`",
+          "stage": "frontend"
+        }
+      ]
+    },
+    {
+      "case": "modules-build-aot",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "build",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/modules-build-aot.json",
+        "reports/build-artifacts/self-host-readiness-20260923/fixtures/modules"
+      ],
+      "diagnostics": []
+    },
+    {
+      "case": "modules-file-aot",
+      "status": 1,
+      "termination": "exited",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/modules-file-aot.json",
+        "tests/reliability/self-host/modules/main.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "execution.program.panic",
+          "message": "Reml runtime reported a program panic",
+          "stage": "execute"
+        }
+      ],
+      "runtime_panic": "field access type tag mismatch",
+      "source_sha256": "5ddf949357a587869168458898c768c72a984ee46f8cc2aacf07515d2e0f1869"
+    },
+    {
+      "case": "modules-file-mir",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/modules-file-mir.json",
+        "tests/reliability/self-host/modules/main.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "execution.mir.type_contract_missing",
+          "message": "field access target is not a record",
+          "stage": "mir_execute"
+        }
+      ],
+      "source_sha256": "5ddf949357a587869168458898c768c72a984ee46f8cc2aacf07515d2e0f1869"
+    },
+    {
+      "case": "io-map-mir",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/io-map-mir.json",
+        "tests/reliability/self-host/io_map.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "execution.mir.operation_unsupported",
+          "message": "MIR engine does not implement operation: std.io.write_text",
+          "stage": "prelink"
+        }
+      ],
+      "source_sha256": "b3fd9e0a828411143fc948b71d8c2a2c6dcfcfc0703f1d6dec9ff58b5b620d83"
+    },
+    {
+      "case": "io-map-aot",
+      "status": 1,
+      "termination": "exited",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "20000",
+        "--stage-timeout-ms",
+        "45000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/io-map-aot.json",
+        "tests/reliability/self-host/io_map.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "execution.program.panic",
+          "message": "Reml runtime reported a program panic",
+          "stage": "execute"
+        }
+      ],
+      "runtime_panic": "field access type tag mismatch",
+      "source_sha256": "b3fd9e0a828411143fc948b71d8c2a2c6dcfcfc0703f1d6dec9ff58b5b620d83"
+    },
+    {
+      "case": "io_only-mir",
+      "status": 1,
+      "termination": "rejected",
+      "exit_status": null,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "10000",
+        "--stage-timeout-ms",
+        "30000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/io_only-mir.json",
+        "tests/reliability/self-host/io_only.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "execution.mir.operation_unsupported",
+          "message": "MIR engine does not implement operation: std.io.write_text",
+          "stage": "prelink"
+        }
+      ],
+      "source_sha256": "30e7b99875800bde3389e5d707da425e2cf8badd32a94e5e4bd3a2ee553b0a81"
+    },
+    {
+      "case": "io_only-aot",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "10000",
+        "--stage-timeout-ms",
+        "30000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/io_only-aot.json",
+        "tests/reliability/self-host/io_only.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "30e7b99875800bde3389e5d707da425e2cf8badd32a94e5e4bd3a2ee553b0a81"
+    },
+    {
+      "case": "map_only-mir",
+      "status": 13,
+      "termination": "exited",
+      "exit_status": 13,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "10000",
+        "--stage-timeout-ms",
+        "30000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/map_only-mir.json",
+        "tests/reliability/self-host/map_only.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "638df4f0ea9d70fe26b375b20df1189d0c0805249352a5bc52f6c30f67a6f4e4"
+    },
+    {
+      "case": "map_only-aot",
+      "status": 1,
+      "termination": "exited",
+      "exit_status": 1,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "10000",
+        "--stage-timeout-ms",
+        "30000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/map_only-aot.json",
+        "tests/reliability/self-host/map_only.reml"
+      ],
+      "diagnostics": [
+        {
+          "code": "execution.program.panic",
+          "message": "Reml runtime reported a program panic",
+          "stage": "execute"
+        }
+      ],
+      "runtime_panic": "field access type tag mismatch",
+      "source_sha256": "638df4f0ea9d70fe26b375b20df1189d0c0805249352a5bc52f6c30f67a6f4e4"
+    },
+    {
+      "case": "map_separate-mir",
+      "status": 0,
+      "termination": "exited",
+      "exit_status": 0,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "mir",
+        "--timeout-ms",
+        "10000",
+        "--stage-timeout-ms",
+        "30000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/map_separate-mir.json",
+        "tests/reliability/self-host/map_separate.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "e4dbd6896656eb5400223d756d4c3643919e6d2f9653a995967481fcfd5bef77"
+    },
+    {
+      "case": "map_separate-aot",
+      "status": 22,
+      "termination": "exited",
+      "exit_status": 22,
+      "stdout": "",
+      "command": [
+        "tools/reml/target/debug/reml",
+        "run",
+        "--engine",
+        "aot",
+        "--timeout-ms",
+        "10000",
+        "--stage-timeout-ms",
+        "30000",
+        "--outcome",
+        "reports/build-artifacts/self-host-readiness-20260923/fresh/map_separate-aot.json",
+        "tests/reliability/self-host/map_separate.reml"
+      ],
+      "diagnostics": [],
+      "source_sha256": "e4dbd6896656eb5400223d756d4c3643919e6d2f9653a995967481fcfd5bef77"
+    }
+  ]
+}

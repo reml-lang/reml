@@ -1,0 +1,8 @@
+module Runtime.Smoke.AuthoringToolsContextBridgeUnsupported
+
+use std.tools as Tools
+use std.collections.list as List
+
+fn bridge() -> ContextBridge { Tools.ContextBridge.inherit(List.singleton("trace")) }
+
+fn main() -> Int { 0 }

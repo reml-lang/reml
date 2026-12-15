@@ -1,0 +1,1314 @@
+{
+  "schemaVersion": "reml.stdlib-parse-migration-units/1",
+  "source": "compiler/contracts/data/stdlib_api_manifest.json",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "family": "parse",
+  "total": 215,
+  "maximumUnitSize": 40,
+  "countsByUnit": {
+    "01-core-result-error-span-location": 16,
+    "02-primitive-parser-character-token": 34,
+    "03-composition": 25,
+    "04-repetition-separator-between": 8,
+    "05-recovery-cut-sync": 12,
+    "06-lexer-base-whitespace-comment": 24,
+    "07-lexer-literal-numeric-string-unicode": 23,
+    "08-layout-cst": 7,
+    "09-run-config-profile-limits": 23,
+    "10-streaming-continuation": 29,
+    "11-precedence-op-builder": 5,
+    "12-binary-breadth": 9
+  },
+  "entries": [
+    {
+      "canonicalPath": "std.parse.and_then",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.attempt",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.between",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bol",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.any",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.bit_fields",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.bit_pattern",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.byte",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.byte_range",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.crc32",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.length_prefixed_u16_be",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.length_prefixed_u16_le",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.length_prefixed_u8",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.magic",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.remaining",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.signed",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.take",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.u16_be",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.u16_le",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.u32_be",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.u32_le",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.u8",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.unsigned_wide",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.varint",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.varint_wide",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.bytes.zigzag",
+      "unit": "12-binary-breadth",
+      "owner": "SIC2-F1/12-binary-breadth",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.chainl1",
+      "unit": "11-precedence-op-builder",
+      "owner": "SIC2-F1/11-precedence-op-builder",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.chainr1",
+      "unit": "11-precedence-op-builder",
+      "owner": "SIC2-F1/11-precedence-op-builder",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.char",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.char_lit",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.char_where",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.choice",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.column",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.comment_block",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.comment_line",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.config_lexeme",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.config_symbol",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.config_trivia",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.cst.run_with_cst",
+      "unit": "08-layout-cst",
+      "owner": "SIC2-F1/08-layout-cst",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.cst.run_with_cst_shared",
+      "unit": "08-layout-cst",
+      "owner": "SIC2-F1/08-layout-cst",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.cut",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.cut_here",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.delimited",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.diagnostics_first_message",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.do_notation",
+      "unit": "11-precedence-op-builder",
+      "owner": "SIC2-F1/11-precedence-op-builder",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.eof",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.eol",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.expect_keyword",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.expect_symbol",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.fail",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.fail_error",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.fail_with_expectations",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.float",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.forbid_bidi_controls",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.grapheme",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.hspace0",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.hspace1",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.identifier",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.identifier_profile.ascii_compat",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.identifier_profile.unicode",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.indent_eq",
+      "unit": "08-layout-cst",
+      "owner": "SIC2-F1/08-layout-cst",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.indent_gt",
+      "unit": "08-layout-cst",
+      "owner": "SIC2-F1/08-layout-cst",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.int",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.int10",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.int_auto",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.keyword",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.keyword_with",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.label",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.label_with",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.layout",
+      "unit": "08-layout-cst",
+      "owner": "SIC2-F1/08-layout-cst",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.layout_token",
+      "unit": "08-layout-cst",
+      "owner": "SIC2-F1/08-layout-cst",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.leading",
+      "unit": "08-layout-cst",
+      "owner": "SIC2-F1/08-layout-cst",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.lex_profile.new",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.lexeme",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.lexeme_with",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.lexer_output.to_json",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.lexer_spec.decode",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.line_ending",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.located",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.location.map",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.location.merge",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.lookahead",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.many",
+      "unit": "04-repetition-separator-between",
+      "owner": "SIC2-F1/04-repetition-separator-between",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.many1",
+      "unit": "04-repetition-separator-between",
+      "owner": "SIC2-F1/04-repetition-separator-between",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.many_till",
+      "unit": "04-repetition-separator-between",
+      "owner": "SIC2-F1/04-repetition-separator-between",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.map",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.map_with",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.none_of",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.not_followed_by",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.numeric_overflow_error",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.numeric_parse_error",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.observe",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.observe_bytes",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.ok",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.one_of",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.op.op_builder.new",
+      "unit": "11-precedence-op-builder",
+      "owner": "SIC2-F1/11-precedence-op-builder",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.op.precedence",
+      "unit": "11-precedence-op-builder",
+      "owner": "SIC2-F1/11-precedence-op-builder",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.opt",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.or",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.or_with",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.padded",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.parse_all",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.parse_f64",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.parse_i64",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.parse_limits.default",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.parse_limits.new",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.parse_prefix",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.parse_u64",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.peek",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.position",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.preceded",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recover",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recover_until",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recover_with_context",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recover_with_default",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recover_with_insert",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recovery.panic_block",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recovery.panic_until",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recovery.recover_missing",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recovery.sync_to",
+      "unit": "05-recovery-cut-sync",
+      "owner": "SIC2-F1/05-recovery-cut-sync",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recovery_mode.collect",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recovery_mode.fail_fast",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recovery_profile.new",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recovery_profile.with_sync_token",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.recursive",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.repeat",
+      "unit": "04-repetition-separator-between",
+      "owner": "SIC2-F1/04-repetition-separator-between",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.require_nfc",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.rule",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.rule_with",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run_bytes",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run_config.builder",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run_config.default",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run_config.with_lex",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run_config.with_limits",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run_config.with_recovery",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run_partial",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.run_tokens",
+      "unit": "09-run-config-profile-limits",
+      "owner": "SIC2-F1/09-run-config-profile-limits",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.satisfy",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.sep_by",
+      "unit": "04-repetition-separator-between",
+      "owner": "SIC2-F1/04-repetition-separator-between",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.sep_by1",
+      "unit": "04-repetition-separator-between",
+      "owner": "SIC2-F1/04-repetition-separator-between",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.skip_l",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.skip_l_with",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.skip_many",
+      "unit": "04-repetition-separator-between",
+      "owner": "SIC2-F1/04-repetition-separator-between",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.skip_r",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.skip_r_with",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.space",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.spaces0",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.span",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.span.empty",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.spanned",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.DemandHint",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.StreamOutcome",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.cancel",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.cancel_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.config",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.config_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.feeder",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.feeder_bytes",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.feeder_error_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.finish",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.finish_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.received_bytes_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.reclaimed_bytes_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.rest_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.resume",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.resume_bytes",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.resume_bytes_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.resume_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.run_stream",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.run_stream_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.state",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.state_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.status",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.status_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.take_continuation",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.take_continuation_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.to_result",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.to_result_v2",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.stream.with_lex",
+      "unit": "10-streaming-continuation",
+      "owner": "SIC2-F1/10-streaming-continuation",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.string",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.string_case_insensitive",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.string_lit",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.string_multiline",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.string_raw",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.string_raw_hash",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.symbol",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.symbol_with",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.take",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.take_codepoints",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.take_while",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.take_while1",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.terminated",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.then",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.then_with",
+      "unit": "03-composition",
+      "owner": "SIC2-F1/03-composition",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.till",
+      "unit": "04-repetition-separator-between",
+      "owner": "SIC2-F1/04-repetition-separator-between",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token_any",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token_decode",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token_kind",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token_lexeme",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token_position",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token_view_any",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token_view_kind",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.token_view_lexeme",
+      "unit": "02-primitive-parser-character-token",
+      "owner": "SIC2-F1/02-primitive-parser-character-token",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.tokenize",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.trace",
+      "unit": "01-core-result-error-span-location",
+      "owner": "SIC2-F1/01-core-result-error-span-location",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.trim",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.trim_with",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.unicode_category",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.unicode_property",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.unicode_script",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.vspace0",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.warn_confusable",
+      "unit": "07-lexer-literal-numeric-string-unicode",
+      "owner": "SIC2-F1/07-lexer-literal-numeric-string-unicode",
+      "resolutionGate": "SIC2-G9"
+    },
+    {
+      "canonicalPath": "std.parse.whitespace",
+      "unit": "06-lexer-base-whitespace-comment",
+      "owner": "SIC2-F1/06-lexer-base-whitespace-comment",
+      "resolutionGate": "SIC2-G9"
+    }
+  ]
+}

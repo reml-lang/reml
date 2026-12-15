@@ -1,0 +1,5 @@
+{
+  "stable": ["root", "version", "commands.inspect", "engine.inspect", "run"],
+  "experimental_used_in_v01": ["new", "check", "test"]
+}
+

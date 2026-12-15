@@ -1,0 +1,20 @@
+path	classification	current_expectation	note
+tests/examples/spec-gap-closure/dsl/conductor-sequential-smoke.reml	migrated-current	accept	filename is historical; source uses typed ExecutionGraph
+spec/control/cases/core/conductor/bnf-conductor-basic-pipeline-ok.reml	migrated-current	accept	B.8 typed graph representative
+spec/boundaries/cases/matrix/S1-1-B1_1-E02-dsl-entry-conductor.reml	migrated-current	accept	explicit pub @dsl_export
+spec/boundaries/cases/matrix/S1-1-B1_1-E07-dsl-entry-conductor-run.reml	migrated-current	accept	explicit execution graph export
+spec/control/cases/matrix/S1-1-B8-E01-conductor-basic.reml	migrated-current	accept	flow representative
+spec/control/cases/matrix/S1-1-B8-E02-conductor-pipeline-tails.reml	migrated-current	accept	PlanRunOptions representative
+spec/control/cases/matrix/S1-1-B8-E03-conductor-channels.reml	migrated-current	accept	then_step typed edge representative
+spec/control/cases/matrix/S1-1-B8-E04-conductor-execution-block.reml	migrated-current	accept	explicit plan.run representative
+spec/control/cases/matrix/S1-1-B8-E05-conductor-monitoring-block.reml	migrated-current	accept	explicit observation function representative
+docs/books/programming/examples/V13/check/conductor_basic.reml	migrated-current	accept	explicit graph DSL export
+docs/books/programming/examples/V13/check/conductor_channels.reml	migrated-current	accept	typed linear graph
+docs/books/programming/examples/V13/check/conductor_tails.reml	migrated-current	accept	export capability and run options
+tests/examples/practical/embedded_dsl/markdown_reml_conductor.reml	migrated-current	accept	direct embedding metadata and explicit export
+tests/examples/practical/embedded_dsl/markdown_reml_lsp.reml	migrated-current	accept	direct embedding metadata and explicit LSP export
+compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_1_1.reml	migrated-current	documentation	explicit graph export snippet
+compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_8_3_2.reml	migrated-current	documentation	explicit DSL export snippet
+docs/books/programming/examples/V13/compile-fail/conductor_cycle.reml	retirement-negative	reject:language.conductor.retired	old semantic defect is no longer the current oracle
+docs/books/programming/examples/V13/compile-fail/conductor_missing_capability.reml	migrated-current	reject:capability.attribute.grant_missing	書籍の V13-F002 は実行権限が不足する例に更新済み
+docs/books/programming/examples/V13/compile-fail/conductor_unknown_target.reml	retirement-negative	reject:language.conductor.retired	old attribute and declaration are both retired

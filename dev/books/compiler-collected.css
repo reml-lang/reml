@@ -1,0 +1,6 @@
+.part-title, .volume-title, .book-introduction { break-before: page; }
+.part-title { font-size: 28pt; border-bottom-width: 5px; margin-top: 2.5em; }
+.volume-title { font-size: 24pt; }
+.volume-bridge { background: #edf4f7; padding: .65em .8em; border-left: 5px solid #2d718f; }
+nav#TOC { font-size: .78em; }
+nav#TOC > ul { columns: 3; column-gap: 2em; }

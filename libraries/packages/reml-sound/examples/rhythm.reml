@@ -1,0 +1,57 @@
+module Examples.Sound.Rhythm
+use package(Music).music as Score
+use package(Performance).performance as Music
+use package(Graph).graph as Graph
+use std.io as IO
+use std.path as Paths
+
+fn rhythm(bass: Music.Instrument, bell: Music.Instrument) -> Result<Music.Song, Score.MusicError> {
+  try let clock = Score.clock(48000, Score.bpm(120))
+  try let gate = Score.beats(11, 50)
+  try let c3 = Score.pitch(.C, 3)
+  try let g3 = Score.pitch(.G, 3)
+  try let c4 = Score.pitch(.C, 4)
+  try let e5 = Score.pitch(.E, 5)
+  try let g5 = Score.pitch(.G, 5)
+  try let b5 = Score.pitch(.B, 5)
+  try let left = Score.cycle([c3, g3, c4, g3]) |> Score.divide(4) |> Score.gate(gate) |> Score.bars(4, clock)
+  try let right = Score.cycle([e5, g5, b5]) |> Score.divide(3) |> Score.gate(gate) |> Score.bars(4, clock)
+  Music.song(clock, [Music.part(left, bass), Music.part(right, bell)])
+}
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+fn read(name: string) -> Result<Bytes, IoError> =
+  IO.read_bytes(Paths.from_string(name), 4194304)
+
+fn instrument(pitch: int, pan: float, duration: int) -> Graph.Graph {
+  let hz = match Score.midi_hz(pitch) with
+    | Ok(value) -> value
+    | Err(_) -> 0.0
+  let shape: Graph.Shape = { attack: 144, release_at: 2400, end_at: duration, level: 0.25 }
+  Graph.sine(Graph.hz(hz))
+    |> Graph.envelope(shape)
+    |> Graph.gain(0.3)
+    |> Graph.pan(Graph.position(pan))
+    |> Graph.output(frames: duration)
+}
+
+fn trace(on: bool, frame: int) {
+  if on { let _ = println("on {frame}") } else { let _ = println("off {frame}") }
+}
+
+@requires_capability(id: "io.fs.write", stage: "stable")
+fn save(path: string, bass: Music.Instrument, bell: Music.Instrument) -> int =
+  match rhythm(bass, bell) with
+  | Err(_) -> 1
+  | Ok(song) -> match Music.write_wav(path, song, trace) with
+    | Err(_) -> 3
+    | Ok(report) -> if report.finished == report.started && report.clipped == 0 then 0 else 4
+
+fn main() -> int =
+  match (read("preview.wav"), read("star.wav")) with
+  | (Ok(low), Ok(high)) -> {
+      let code = save("rhythm.wav", .Sample(low, 0.4, -1.0), .Sample(high, 0.4, 1.0))
+      if code != 0 then return code
+      save("synth.wav", .Synth(|p, n| instrument(p, -1.0, n)), .Synth(|p, n| instrument(p, 1.0, n)))
+    }
+  | _ -> 2

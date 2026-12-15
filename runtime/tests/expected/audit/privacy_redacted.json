@@ -1,0 +1,18 @@
+{
+  "timestamp": "2025-07-05T12:05:00Z",
+  "envelope": {
+    "audit_id": "00000000-0000-0000-0000-00000000aaaa",
+    "capability": "diagnostics",
+    "metadata": {
+      "schema.version": "3.0.0-alpha",
+      "event.kind": "pipeline_completed",
+      "pipeline.id": "pipeline::diagnostics",
+      "pipeline.dsl_id": "diagnostics",
+      "pipeline.node": "cli",
+      "pipeline.outcome": "success",
+      "pipeline.count": 1,
+      "timestamp": "2025-07-05T12:00:00Z",
+      "privacy.redacted": true
+    }
+  }
+}

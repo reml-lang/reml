@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.B1_1.DslExportMissingSymbol
+
+type alias Parser<T> = T
+
+@dsl_export(category: "language")
+pub fn present_dsl() -> Parser<Int> = 1
+
+fn main() -> Int {
+  present_dsl()
+}

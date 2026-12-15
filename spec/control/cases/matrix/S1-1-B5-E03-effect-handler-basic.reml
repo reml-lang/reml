@@ -1,0 +1,30 @@
+module Spec.Matrix.S1_1.B5.EffectHandlerBasic
+
+effect Console : io {
+  operation log : Str -> Unit
+  operation ask : Str -> Str
+}
+
+fn greet() -> Str {
+  let name = perform Console.ask("name?")
+  perform Console.log("hi " + name)
+  name
+}
+
+fn run() -> Str {
+  handle greet() with handler Console {
+    operation log(msg, resume) {
+      resume(())
+    }
+    operation ask(prompt, resume) {
+      resume("Reml")
+    }
+    return value {
+      value
+    }
+  }
+}
+
+fn main() -> Int {
+  0
+}

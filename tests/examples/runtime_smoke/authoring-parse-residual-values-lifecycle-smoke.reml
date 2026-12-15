@@ -1,0 +1,46 @@
+module Runtime.Smoke.AuthoringParseResidualValuesLifecycle
+
+use std.parse as Parse
+use std.text as Text
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"ok\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":32,\"max_pattern_states\":1024\u007D\u007D"
+
+fn main() -> Int {
+  let parsed_number = Parse.parse_f64("42.5")
+  match parsed_number with
+  | Ok(number) -> {
+      let decoded_specification = Parse.lexer_spec.decode(specification)
+      match decoded_specification with
+      | Ok(lexer) -> {
+          let output = Parse.tokenize(lexer, "residual-owner", "ok")
+          let json = Parse.lexer_output.to_json(output, false)
+          let located_result = Parse.run(
+            Parse.located(Parse.int10()),
+            "42",
+            Parse.run_config.default(),
+          )
+          match located_result.value with
+          | Some(item) -> {
+              let mapped = Parse.location.map(item, |text| Text.append(text, "!"))
+              let merged = Parse.location.merge(mapped, item.span)
+              let outcome = Parse.stream.run_stream_v2(
+                Parse.string("ok"),
+                Parse.stream.feeder("ok-rest", false),
+                Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+              )
+              match Parse.stream.state_v2(outcome) with
+              | Ok(StreamState.Complete(_, rest)) -> {
+                  let rest_alias = rest
+                  if number == 42.5 && json != "" && merged.value == "42!" &&
+                    Text.utf8.decode(rest_alias) == Ok("-rest")
+                  then 0
+                  else 1
+                }
+              | _ -> 1
+            }
+          | _ -> 1
+        }
+      | Err(_) -> 1
+    }
+  | Err(_) -> 1
+}

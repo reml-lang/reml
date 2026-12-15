@@ -1,0 +1,8 @@
+fn verify(flag: bool) -> () {
+  assert(flag)
+}
+
+fn main() -> int {
+  verify(true)
+  0
+}

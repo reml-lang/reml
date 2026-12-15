@@ -1,0 +1,6 @@
+{
+  "diagnostic_key": "net.tcp.connect_refused",
+  "kind": "ConnectionRefused",
+  "message": "connection refused",
+  "url": "http://127.0.0.1:1/"
+}

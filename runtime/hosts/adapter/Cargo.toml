@@ -1,0 +1,15 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_adapter"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "reml_adapter"
+path = "src/lib.rs"
+
+[dependencies]
+getrandom = "0.2"
+serde_json = "1.0"
+thiserror = "1.0"

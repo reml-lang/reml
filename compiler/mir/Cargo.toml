@@ -1,0 +1,13 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_mir"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+reml_analysis_model = { path = "../analysis/model" }
+reml_api_ids = { path = "../../libraries/std/api/ids" }

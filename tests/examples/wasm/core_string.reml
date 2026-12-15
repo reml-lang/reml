@@ -1,0 +1,7 @@
+module Examples.Wasm.CoreString
+
+// target-sized string layoutとportable concatのsmoke。
+fn main() -> Int {
+  let _text = "re" + "ml"
+  0
+}

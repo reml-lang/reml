@@ -1,0 +1,32 @@
+module Runtime.Smoke.AuthoringTimeDynamicPatternLifecycle
+
+fn pattern_text() -> Str {
+  let format = TimeFormat.Custom("yyyy" + "-MM")
+  let copy = format
+  match copy with
+  | TimeFormat.Rfc3339 -> "rfc3339"
+  | TimeFormat.Unix -> "unix"
+  | TimeFormat.Custom(pattern) -> pattern
+}
+
+fn identity(input: Str) -> Str { input }
+
+fn from_input(input: Str) -> Str {
+  let format = TimeFormat.Custom(input)
+  match format with
+  | TimeFormat.Rfc3339 -> "rfc3339"
+  | TimeFormat.Unix -> "unix"
+  | TimeFormat.Custom(pattern) -> { pattern }
+}
+
+fn main() -> Int {
+  let text = pattern_text()
+  let copy = text
+  let returned = identity(copy)
+  let nested = from_input(returned)
+  let _ = println(nested)
+  let _ = println(pattern_text())
+  if text == "yyyy-MM" {
+    if nested == "yyyy-MM" { 0 } else { 21 }
+  } else { 20 }
+}

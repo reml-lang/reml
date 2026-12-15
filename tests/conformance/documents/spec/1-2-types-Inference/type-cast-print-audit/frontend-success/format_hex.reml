@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.FormatHex
+
+fn main() -> Int {
+  let value = 255
+  let s = format("hex={:x}", value)
+  0
+}

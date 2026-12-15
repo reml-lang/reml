@@ -1,0 +1,35 @@
+module Runtime.Smoke.StdParseUnicodeS1
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let grapheme = match Parse.run_partial(Parse.grapheme(), "e\u{301}x", config).result.value with
+    | Some(value) -> value == "e\u{301}"
+    | _ -> false
+  let category = match Parse.run(Parse.unicode_category("Lu"), "A", config).value with
+    | Some('A') -> true
+    | _ -> false
+  let category_reject = match Parse.run(Parse.unicode_category("Lu"), "a", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let script = match Parse.run(Parse.unicode_script("Hiragana"), "あ", config).value with
+    | Some('あ') -> true
+    | _ -> false
+  let property = match Parse.run(Parse.unicode_property("White_Space"), "\u{3000}", config).value with
+    | Some('\u{3000}') -> true
+    | _ -> false
+  let unknown = match Parse.run(Parse.unicode_script("Not_A_Script"), "x", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let bidi_clean = match Parse.run_partial(Parse.forbid_bidi_controls(), "plain", config).result.value with
+    | Some(_) -> true
+    | Option.None -> false
+  let bidi_reject = match Parse.run(Parse.forbid_bidi_controls(), "a\u{202e}b", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  if grapheme && category && category_reject && script && property && unknown &&
+    bidi_clean && bidi_reject
+  then { println("std.parse unicode=ok"); 0 }
+  else { println("std.parse unicode=ng"); 1 }
+}

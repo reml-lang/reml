@@ -1,0 +1,180 @@
+module game
+use package(GuiProfile).profile.gui as Low
+use package(Events).events as Events
+
+pub type Source = Space | Enter | Escape | Left | Right | Up | Down |
+  PadA | PadB | PadLeft | PadRight | PadUp | PadDown
+pub type Binding<A> = { action: A, sources: List<Source> }
+pub type Edge<A> = { action: A, down: bool, poll: int }
+pub type Input<A> = { number: int, held: List<A>, edges: List<Edge<A>> }
+pub type Sample<M> = { poll: int, shown: Option<M> }
+pub type Display<M> = { samples: List<Sample<M>> }
+
+pub fn bind<A>(action: A, sources: List<Source>) -> Binding<A> = { action, sources }
+
+fn source_id(source: Source) -> int =
+  match source with
+  | .Space -> 1
+  | .Enter -> 2
+  | .Escape -> 3
+  | .Left -> 4
+  | .Right -> 5
+  | .Up -> 6
+  | .Down -> 7
+  | .PadA -> 8
+  | .PadB -> 9
+  | .PadLeft -> 10
+  | .PadRight -> 11
+  | .PadUp -> 12
+  | .PadDown -> 13
+
+pub fn mapping<A>(bindings: List<Binding<A>>) -> List<GameBinding> {
+  [for binding in bindings -> for source in binding.sources -> {
+    var id = 0
+    for group in bindings {
+      id += 1
+      if group.action == binding.action then break
+    }
+    { source: source_id(source), action: id }
+  }]
+}
+
+fn edge<A>(bindings: List<Binding<A>>, value: int, poll: int) -> Edge<A> {
+  let id = if value < 0 then -value else value
+  let binding = bindings[id - 1]
+  { action: binding.action, down: value > 0, poll: poll }
+}
+
+pub fn input<A>(bindings: List<Binding<A>>, tick: GameTick) -> Input<A> {
+  var i = 0
+  let edges = [for value in tick.edges -> {
+    let poll = tick.polls[i]
+    i += 1
+    edge(bindings, value, poll)
+  }]
+  { number: tick.number, held: [for id in tick.held -> bindings[id - 1].action], edges: edges }
+}
+
+pub fn pressed<A>(input: Input<A>, action: A) -> bool {
+  for e in input.edges {
+    if e.down && e.action == action then return true
+  }
+  false
+}
+
+pub fn released<A>(input: Input<A>, action: A) -> bool {
+  for e in input.edges {
+    if !e.down && e.action == action then return true
+  }
+  false
+}
+
+pub fn held<A>(input: Input<A>, action: A) -> bool {
+  for active in input.held {
+    if active == action then return true
+  }
+  false
+}
+
+// 表示に成功したモデルだけが候補。入力より後に描いたものは含めない。
+pub fn at_press<A, M>(input: Input<A>, action: A, display: Display<M>) -> Option<M> {
+  for e in input.edges {
+    if e.down && e.action == action {
+      for sample in display.samples {
+        if e.poll == sample.poll then return sample.shown
+      }
+    }
+  }
+  None
+}
+
+fn remember<M>(poll: int, shown: Option<M>, previous: Display<M>) -> Display<M> =
+  { samples: [{ poll, shown }, for entry in previous.samples -> entry] }
+
+fn empty<M>(initial: M) -> Display<M> = { samples: [] }
+fn unseen<M>(initial: M) -> Option<M> = None
+
+fn drive<M, A>(win: &Window, events: &EventStream<GuiEvent>, initial: M,
+    bindings: List<Binding<A>>, update: (M, Input<A>, Display<M>) -> M,
+    draw: (&write Canvas, M) -> Result<(), GuiError>, paused: (M) -> bool,
+    on_resume: (M) -> M) -> Result<(), GuiError> {
+  var model = initial
+  var shown = unseen(initial)
+  var saved = empty(initial)
+  loop {
+    let stopped = paused(model)
+    let frame = try Low.game_frame(win, events, stopped)
+    let event = Events.decode(frame.event)
+    let confirm = match event.body with
+      | .Closed -> return Ok(())
+      | .End -> return Ok(())
+      | .CloseRequest(request) -> {
+          let accepted = try Events.reply(win, request, true)
+          if accepted then return Ok(())
+          false
+        }
+      | .KeyDown(key) -> !key.repeat && key.characters == " "
+      | _ -> false
+    if stopped && (confirm || (frame.button == 1 && frame.down)) {
+      model = on_resume(model)
+    }
+    let display = remember(frame.poll, shown, saved)
+    for tick in frame.ticks {
+      if paused(model) then break
+      model = update(model, input(bindings, tick), display)
+    }
+    if frame.reset || frame.updates > 0 { saved = empty(initial) }
+    if frame.pending { saved = remember(frame.poll, shown, saved) }
+    if frame.draw {
+      let current = model
+      try Low.with_frame(win) with |canvas| { draw(canvas, current) }
+      shown = Some(current)
+    }
+  }
+}
+
+fn play<M, A>(win: Window, events: EventStream<GuiEvent>, initial: M, tick_rate: int,
+    bindings: List<Binding<A>>, update: (M, Input<A>, Display<M>) -> M,
+    draw: (&write Canvas, M) -> Result<(), GuiError>, renderer: GuiRenderer,
+    paused: (M) -> bool, on_resume: (M) -> M) -> Result<(), GuiError> {
+  let _ = try Low.select_renderer(win, renderer)
+  try Low.configure_game(win, tick_rate, mapping(bindings))
+  let result = drive(win, events, initial, bindings, update, draw, paused, on_resume)
+  // 通常の閉鎖は窓が表示通知を解除する。失敗時は窓を閉じる前に解除する。
+  match result with
+  | Err(e) -> {
+      let _ = Low.stop_game(win)
+      Err(e)
+    }
+  | Ok(_) -> Ok(())
+}
+
+pub fn run<M, A>(title: string, size: (int, int), initial: M,
+    bindings: List<Binding<A>>, update: (M, Input<A>, Display<M>) -> M,
+    draw: (&write Canvas, M) -> Result<(), GuiError>, tick_rate: int = 60,
+    renderer: GuiRenderer = GuiRenderer.Auto, identifier: string = "dev.reml.game",
+    paused: (M) -> bool = |m| false, on_resume: (M) -> M = |m| m) -> int {
+  let (width, height) = size
+  let config: ApplicationOptions = { identifier, display_name: title, background: false }
+  let options: WindowOptions = { title, width, height, visible: true }
+  let result = match Low.application(config) with
+    | Err(e) -> Err(e)
+    | Ok(opened) -> {
+        var app = opened
+        let outcome = match Low.events(app) with
+          | Err(e) -> Err(e)
+          | Ok(events) -> match Low.window(app, options) with
+            | Err(e) -> Err(e)
+            | Ok(win) -> play(win, events, initial, tick_rate, bindings, update, draw, renderer, paused, on_resume)
+        let cleanup = Low.close(app)
+        match outcome with
+        | Err(e) -> Err(e)
+        | Ok(_) -> cleanup
+      }
+  match result with
+  | Ok(_) -> 0
+  | Err(e) -> {
+      let _ = std.io.println(e.message)
+      if e.kind == GuiErrorKind.Denied then 43 else 1
+    }
+}

@@ -1,0 +1,31 @@
+module Examples.Practical.StdMath.BaseNumeric.Canonical
+
+use std.collections.list as List
+
+fn samples() -> Iter<float> {
+  let values = List.push_back(
+    List.push_back(
+      List.push_back(List.empty(), 1.0),
+      2.0
+    ),
+    3.0
+  )
+  List.iter(values)
+}
+
+fn basic_statistics() -> Result<(float, float), StatisticsError> {
+  let average = try std.math.mean(samples())
+  let variance = try std.math.variance(samples())
+  Ok((average, variance))
+}
+
+fn main() -> int {
+  let rounded = std.math.round_to(12.345, 2)
+  let truncated = std.math.truncate_to(12.349, 2)
+  let clamped = std.math.clamp(2.5, 0.0, 2.0)
+  let _ = std.math.percentile(samples(), 0.5)
+  let _ = rounded + truncated + clamped
+  match basic_statistics() with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+}

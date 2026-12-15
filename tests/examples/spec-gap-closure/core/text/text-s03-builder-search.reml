@@ -1,0 +1,18 @@
+module Spec.GapClosure.Std.Text.S03
+
+fn main() -> Int {
+  let _ = println("[text-s03] start")
+  let builder = std.text.builder.new()
+  let _ = std.text.builder.push_str(builder, "reml")
+  let built = std.text.builder.finish(builder)
+
+  let pattern = TextPattern.Literal("re")
+  let _ = std.text.find(built, pattern)
+  match std.text.replace(built, pattern, "R") with
+  | Ok(replaced) -> {
+      let prefixed = std.text.starts_with(replaced, "R")
+      let _ = println("[text-s03] builder/search done")
+      if prefixed then 0 else 1
+    }
+  | Err(_) -> 2
+}

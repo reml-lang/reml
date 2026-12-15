@@ -1,0 +1,36 @@
+use std.collections.buffer as Buffer
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.math.complex as C
+use std.math.complex.{Complex}
+
+const TAU: float = 6.283185307179586
+
+fn dft(samples: List<Complex>) -> Result<Complex[*], CollectError> {
+  let size = len(samples)
+  Buffer.generate(size, |k| {
+    let step = -TAU * (k as float) / (size as float)
+    var sum = C.new(0.0, 0.0)
+    for (n, sample) in Iter.enumerate(List.to_iter(samples)) {
+      let angle = step * (n as float)
+      sum += sample * C.from_polar(1.0, angle)
+    }
+    sum
+  })
+}
+
+fn main() -> int {
+  let samples: List<Complex> = [C.new(1.0, 0.0), C.new(2.0, 0.0), C.new(3.0, 0.0), C.new(4.0, 0.0)]
+  match dft(samples) with
+  | Ok(spectrum) -> {
+    for k in 0..len(spectrum) {
+      let value = spectrum.read_at(k)
+      let _ = printf("X[{}] = ({:.6}, {:.6})\n", k, value.re, value.im)
+    }
+    0
+  }
+  | Err(_) -> {
+    let _ = println("変換結果を格納する Buffer を確保できませんでした")
+    1
+  }
+}

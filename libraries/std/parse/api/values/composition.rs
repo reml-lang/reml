@@ -1,0 +1,33 @@
+use super::*;
+pub(super) fn contract() -> StdlibContractV3 {
+    unit_contract(
+        "03-composition",
+        &[
+            "std.parse.and_then",
+            "std.parse.between",
+            "std.parse.choice",
+            "std.parse.delimited",
+            "std.parse.label",
+            "std.parse.label_with",
+            "std.parse.lookahead",
+            "std.parse.map",
+            "std.parse.map_with",
+            "std.parse.not_followed_by",
+            "std.parse.opt",
+            "std.parse.or",
+            "std.parse.or_with",
+            "std.parse.peek",
+            "std.parse.preceded",
+            "std.parse.recursive",
+            "std.parse.rule",
+            "std.parse.rule_with",
+            "std.parse.skip_l",
+            "std.parse.skip_l_with",
+            "std.parse.skip_r",
+            "std.parse.skip_r_with",
+            "std.parse.terminated",
+            "std.parse.then",
+            "std.parse.then_with",
+        ],
+    )
+}

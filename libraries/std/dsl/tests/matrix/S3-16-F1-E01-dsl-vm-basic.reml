@@ -1,0 +1,47 @@
+module Spec.Matrix.S3_16.F1.DslVmBasic
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+
+type VmErrorKind =
+  | Halted
+  | InvalidOpcode
+  | StackUnderflow
+  | RuntimeFailure
+
+type VmError = { kind: VmErrorKind, code: Int }
+
+type VmState = { ip: Int, stack: List<Int> }
+
+type Op =
+  | Push(Int)
+  | Add
+  | Halt
+
+type Bytecode = { ops: List<Op> }
+
+fn exec_op(state: VmState, op: Op) -> Result<VmState, VmError> =
+  match op with
+  | Push(value) -> Ok({ ip: 1, stack: [value] })
+  | Op.Halt -> Err({ kind: Halted, code: 1 })
+  | Op.Add -> Err({ kind: InvalidOpcode, code: 2 })
+
+fn exec_entry(state: VmState, op: Op) -> Result<VmState, VmError> =
+  exec_op(state, op)
+
+fn Vm.run(
+  code: Bytecode,
+  state: VmState,
+  exec: fn(VmState, Op) -> Result<VmState, VmError>
+) -> Result<VmState, VmError> =
+  match code.ops with
+  | [op, .._rest] -> exec(state, op)
+  | [] -> Err({ kind: Halted, code: 3 })
+
+fn main() -> Int {
+  match Vm.run({ ops: [Halt] }, { ip: 0, stack: [] }, exec_entry) with
+  | Ok(_next) -> 1
+  | Err(_err) -> 0
+}

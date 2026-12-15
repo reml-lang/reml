@@ -1,0 +1,11 @@
+module Spec.GapClosure.Std.Path.F01
+
+use builtin.std.path
+
+fn main() -> Int {
+  let _ = println("[path-f01] start")
+  let _ = println("[path-f01] expect arity mismatch at Path.join_paths_str([\"/srv\", \"app\"])")
+  let _ = Path.join_paths_str(["/srv", "app"])
+  let _ = println("[path-f01] unexpected: typecheck passed")
+  0
+}

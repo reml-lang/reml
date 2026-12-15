@@ -1,0 +1,16 @@
+use std.collections.map as Map
+use std.text.template as Template
+
+fn main() -> int {
+  let registry = Template.filter_registry.empty()
+  let context: Map<string, string> = Map.empty_map()
+  match Template.compile("hello reml", registry) with
+  | Ok(program) -> {
+      let _ = Template.render_to_string(program, context)
+      0
+    }
+  | Err(err) -> {
+      let _ = Template.to_diagnostic(err)
+      1
+    }
+}

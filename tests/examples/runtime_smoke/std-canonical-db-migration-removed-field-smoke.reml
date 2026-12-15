@@ -1,0 +1,20 @@
+module Runtime.Smoke.StdCanonicalDbMigrationRemovedField
+
+use std.db.migration as Migration
+use std.encode.schema as Schema
+
+fn build_field_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id", |_builder| ())
+
+fn build_removed_field_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope", |_builder| ())
+
+fn main() -> Int {
+  let old = build_field_schema()
+  let next_schema = build_removed_field_schema()
+  let estimated =
+    Result.map(Migration.validate_migration(old, next_schema), |plan|
+      Migration.estimate_migration_cost(plan)
+    )
+  if Result.is_ok(estimated) then 0 else 1
+}

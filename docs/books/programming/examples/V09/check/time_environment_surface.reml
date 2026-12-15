@@ -1,0 +1,10 @@
+module Book.V09.TimeEnvironmentSurface
+
+use std.system.env as Env
+use std.time as Time
+
+fn main() -> int !{io, runtime, time} {
+  match Env.get("TZ") with
+  | Ok(_) -> if Result.is_ok(Time.now()) then 0 else 1
+  | Err(_) -> 2
+}

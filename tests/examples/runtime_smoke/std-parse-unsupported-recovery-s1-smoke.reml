@@ -1,0 +1,123 @@
+module Runtime.Smoke.StdParseUnsupportedRecoveryS1
+
+use std.parse as Parse
+use std.collections.list as List
+
+fn bracketed() -> Parser<Str> {
+  Parse.do_notation(|bind| {
+    let _open = bind(Parse.string("["))
+    let body = bind(Parse.string("ok"))
+    let _close = bind(Parse.string("]"))
+    Parse.ok(body)
+  })
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let char_ok = match Parse.run(Parse.char('λ'), "λ", config).value with
+    | Some('λ') -> true
+    | _ -> false
+  let char_negative = match Parse.run(Parse.char('x'), "y", config).value with
+    | Option.None -> true
+    | _ -> false
+  println("checkpoint=char")
+  let casefold_ok = match Parse.run(Parse.string_case_insensitive("Straße"), "STRASSE", config).value with
+    | Some("STRASSE") -> true
+    | _ -> false
+  let casefold_negative = match Parse.run(Parse.string_case_insensitive("Straße"), "STRASZE", config).value with
+    | Option.None -> true
+    | _ -> false
+  println("checkpoint=casefold")
+  let keyword_ok = match Parse.run(Parse.expect_keyword("let"), "let", config).value with
+    | Some(()) -> true
+    | _ -> false
+  let keyword_negative = match Parse.run(Parse.expect_keyword("let"), "var", config).value with
+    | Option.None -> true
+    | _ -> false
+  let symbol_ok = match Parse.run(Parse.expect_symbol("=>"), "=>", config).value with
+    | Some(()) -> true
+    | _ -> false
+  println("checkpoint=expect")
+  let expectations = List.push_back(List.push_back(List.empty(), "integer"), "float")
+  let expected_failure = Parse.run(
+    Parse.fail_with_expectations("number required", expectations, "word"),
+    "word",
+    config,
+  )
+  let expected_ok = match expected_failure.value with
+    | Option.None -> Parse.diagnostics_first_message(expected_failure) == "number required"
+    | _ -> false
+  println("checkpoint=expectations")
+  let u64_ok = match Parse.parse_u64("9223372036854775807", 10) with
+    | Ok(9223372036854775807) -> true
+    | _ -> false
+  let u64_negative = match Parse.parse_u64("-1", 10) with
+    | Err(_) -> true
+    | _ -> false
+  let radix_ok = match Parse.parse_u64("ff", 16) with
+    | Ok(255) -> true
+    | _ -> false
+  println("checkpoint=u64")
+  let nfc_ok = match Parse.require_nfc("é") with
+    | Ok("é") -> true
+    | _ -> false
+  let nfc_negative = match Parse.require_nfc("é") with
+    | Err(_) -> true
+    | _ -> false
+  println("checkpoint=nfc")
+  let _clean_warning = Parse.warn_confusable("alpha")
+  let _mixed_warning = Parse.warn_confusable("pаy")
+  println("checkpoint=warning")
+  let empty = Parse.span.empty()
+  let span_ok = empty.start.byte == 0 && empty.end.byte == 0
+  println("checkpoint=span")
+  let _demand = Parse.stream.DemandHint()
+  let synthetic = Parse.stream.StreamOutcome(7)
+  let stream_ok = match Parse.stream.state(synthetic) with
+    | Ok(StreamState.Complete(_, _)) -> true
+    | _ -> false
+  println("checkpoint=stream")
+  let do_ok = match Parse.run(bracketed(), "[ok]", config).value with
+    | Some("ok") -> true
+    | _ -> false
+  let do_negative = match Parse.run(bracketed(), "[ok", config).value with
+    | Option.None -> true
+    | _ -> false
+  println("checkpoint=do")
+  if !char_ok then println("failed=char_ok") else ()
+  if !char_negative then println("failed=char_negative") else ()
+  if !casefold_ok then println("failed=casefold_ok") else ()
+  if !casefold_negative then println("failed=casefold_negative") else ()
+  if !keyword_ok then println("failed=keyword_ok") else ()
+  if !keyword_negative then println("failed=keyword_negative") else ()
+  if !symbol_ok then println("failed=symbol_ok") else ()
+  if !expected_ok then println("failed=expected_ok") else ()
+  if !u64_ok then println("failed=u64_ok") else ()
+  if !u64_negative then println("failed=u64_negative") else ()
+  if !radix_ok then println("failed=radix_ok") else ()
+  if !nfc_ok then println("failed=nfc_ok") else ()
+  if !nfc_negative then println("failed=nfc_negative") else ()
+  if !span_ok then println("failed=span_ok") else ()
+  if !stream_ok then println("failed=stream_ok") else ()
+  if !do_ok then println("failed=do_ok") else ()
+  if !do_negative then println("failed=do_negative") else ()
+  if char_ok &&
+    char_negative &&
+    casefold_ok &&
+    casefold_negative &&
+    keyword_ok &&
+    keyword_negative &&
+    symbol_ok &&
+    expected_ok &&
+    u64_ok &&
+    u64_negative &&
+    radix_ok &&
+    nfc_ok &&
+    nfc_negative &&
+    span_ok &&
+    stream_ok &&
+    do_ok &&
+    do_negative
+  then { println("std.parse unsupported recovery s1=ok"); 0 }
+  else { println("std.parse unsupported recovery s1=ng"); 1 }
+}

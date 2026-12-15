@@ -1,0 +1,30 @@
+module Spec.Matrix.S2_3.B1.SpacesVspace
+
+use std.parse as Parse
+use std.parse as Lex
+
+let parser =
+  rule(
+    "root",
+    map(
+      then_(
+        Lex.spaces0(),
+        then_(
+          Lex.identifier(),
+          then_(
+            Lex.vspace0(),
+            Lex.identifier()
+          )
+        )
+      ),
+      |_| ()
+    )
+  )
+
+fn main() -> Str {
+  let input = "  alpha\n\nbeta"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

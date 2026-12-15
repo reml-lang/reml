@@ -1,0 +1,196 @@
+module samples.language_impl_samples.json_parser_combinator
+
+use builtin.std.collections.list as List
+use builtin.std.parse as Parse
+use builtin.std.text as Text
+use builtin.std.tools.test as Test
+
+/// std.parse で字句層を構築し、再帰下降で JSON AST を組み立てる版。
+type JsonValue =
+  | JNull
+  | JBool(Bool)
+  | JNumber(Float)
+  | JString(Str)
+  | JArray(List<JsonValue>)
+  | JObject(List<JsonMember>)
+
+type JsonMember = | Member(Str, JsonValue)
+
+type Token =
+  | LBrace | RBrace | LBracket | RBracket | Colon | Comma
+  | StringToken(Str) | NumberToken(Str) | WordToken(Str)
+
+type LocatedToken = | At(Token, Int)
+type ParseError = { code: Str, start: Int, end: Int }
+
+fn error(code: Str, start: Int) -> ParseError {
+  let end = start + 1
+  { code: code, start: start, end: end }
+}
+
+fn sc() -> Parser<()> = Parse.whitespace() |> Parse.skip_many
+fn sym(text: Str) -> Parser<()> = Parse.symbol(sc(), text)
+
+fn raw_token() -> Parser<Token> {
+  sym(Text.from_char('{')).map(|_| LBrace)
+    .or(sym(Text.from_char('}')).map(|_| RBrace))
+    .or(sym("[").map(|_| LBracket))
+    .or(sym("]").map(|_| RBracket))
+    .or(sym(":").map(|_| Colon))
+    .or(sym(",").map(|_| Comma))
+    .or(Parse.token(Parse.string_lit(), sc()).map(|pair| StringToken(pair.0)))
+    .or(Parse.token(Parse.int10(), sc()).map(|pair| NumberToken(pair.0)))
+    .or(Parse.token(Parse.identifier(), sc()).map(|pair| WordToken(pair.0)))
+}
+
+fn token_stream() -> Parser<List<Token>> =
+  Parse.rule("json.tokens", sc().skip_l(Parse.many(raw_token())).skip_r(Parse.eof()))
+
+fn tokenize(source: Str) -> Result<List<LocatedToken>, ParseError> {
+  let result = Parse.run(token_stream(), source, Parse.run_config.default())
+  match result.value with
+  | Some(tokens) -> Ok(locate(tokens, 0, List.empty()))
+  | Option.None -> Err(error("json.lexical", 0))
+}
+
+fn locate(tokens: List<Token>, index: Int, acc: List<LocatedToken>) -> List<LocatedToken> {
+  match List.pop_front(tokens) with
+  | Option.None -> acc
+  | Some((token, rest)) -> locate(rest, index + 1, List.push_back(acc, At(token, index)))
+}
+
+fn parse_json(source: Str) -> Result<JsonValue, ParseError> {
+  match tokenize(source) with
+  | Err(problem) -> Err(problem)
+  | Ok(tokens) ->
+    match parse_value(tokens) with
+    | Err(problem) -> Err(problem)
+    | Ok((value, rest)) ->
+      match List.pop_front(rest) with
+      | Option.None -> Ok(value)
+      | Some((At(_, pos), _)) -> Err(error("json.trailing_token", pos))
+}
+
+fn parse_value(tokens: List<LocatedToken>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_value", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | WordToken(word) -> parse_word(word, pos, rest)
+    | StringToken(value) -> Ok((JString(value), rest))
+    | NumberToken(text) ->
+      match Parse.parse_f64(text) with
+      | Ok(value) -> Ok((JNumber(value), rest))
+      | Err(_) -> Err(error("json.invalid_number", pos))
+    | Token.LBracket -> parse_array(rest, List.empty())
+    | Token.LBrace -> parse_object(rest, List.empty())
+    | _ -> Err(error("json.expected_value", pos))
+}
+
+fn parse_word(word: Str, pos: Int, rest: List<LocatedToken>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+  if word == "true" then Ok((JBool(true), rest))
+  else if word == "false" then Ok((JBool(false), rest))
+  else if word == "null" then Ok((JNull, rest))
+  else Err(error("json.invalid_keyword", pos))
+}
+
+fn parse_array(tokens: List<LocatedToken>, items: List<JsonValue>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_array_end", 0))
+  | Some((At(token, _), rest)) ->
+    match token with
+    | Token.RBracket -> Ok((JArray(items), rest))
+    | _ ->
+      match parse_value(tokens) with
+      | Err(problem) -> Err(problem)
+      | Ok((value, after_value)) -> parse_array_separator(after_value, List.push_back(items, value))
+}
+
+fn parse_array_separator(tokens: List<LocatedToken>, items: List<JsonValue>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_array_end", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.Comma -> parse_array(rest, items)
+    | Token.RBracket -> Ok((JArray(items), rest))
+    | _ -> Err(error("json.expected_array_separator", pos))
+}
+
+fn parse_object(tokens: List<LocatedToken>, members: List<JsonMember>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_object_end", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.RBrace -> Ok((JObject(members), rest))
+    | StringToken(key) -> parse_member_colon(key, rest, members)
+    | _ -> Err(error("json.expected_member_name", pos))
+}
+
+fn parse_member_colon(key: Str, tokens: List<LocatedToken>, members: List<JsonMember>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_colon", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.Colon ->
+      match parse_value(rest) with
+      | Err(problem) -> Err(problem)
+      | Ok((value, after_value)) -> parse_object_separator(after_value, List.push_back(members, Member(key, value)))
+    | _ -> Err(error("json.expected_colon", pos))
+}
+
+fn parse_object_separator(tokens: List<LocatedToken>, members: List<JsonMember>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_object_end", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.Comma -> parse_object(rest, members)
+    | Token.RBrace -> Ok((JObject(members), rest))
+    | _ -> Err(error("json.expected_object_separator", pos))
+}
+
+fn value_weight(value: JsonValue) -> Int {
+  match value with
+  | JsonValue.JNull -> 1
+  | JBool(_) -> 1
+  | JNumber(_) -> 1
+  | JString(_) -> 1
+  | JArray(items) -> 1 + values_weight(items)
+  | JObject(members) -> 1 + members_weight(members)
+}
+
+fn values_weight(items: List<JsonValue>) -> Int {
+  match List.pop_front(items) with
+  | Option.None -> 0
+  | Some((value, rest)) -> value_weight(value) + values_weight(rest)
+}
+
+fn members_weight(members: List<JsonMember>) -> Int {
+  match List.pop_front(members) with
+  | Option.None -> 0
+  | Some((Member(_, value), rest)) -> 1 + value_weight(value) + members_weight(rest)
+}
+
+fn parse_weight(source: Str) -> Result<Int, ParseError> {
+  match parse_json(source) with
+  | Ok(value) -> Ok(value_weight(value))
+  | Err(problem) -> Err(problem)
+}
+
+fn braced(body: Str) -> Str = Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
+
+fn run_tests() -> Result<Unit, Diagnostic> {
+  let object_case = braced("\"name\":\"Reml\",\"values\":[1,true,null]")
+  let missing_colon = braced("\"x\" 1")
+  try Test.assert_eq_case("object", parse_weight(object_case), Ok(8))
+  try Test.assert_eq_case("array", parse_weight("[\"text\",25,false]"), Ok(4))
+  try Test.assert_eq_case("array_separator", parse_json("[1 2]"), Err(error("json.expected_array_separator", 2)))
+  try Test.assert_eq_case("missing_colon", parse_json(missing_colon), Err(error("json.expected_colon", 2)))
+  try Test.assert_eq_case("invalid_keyword", parse_json("unknown"), Err(error("json.invalid_keyword", 0)))
+  Ok(())
+}
+
+fn main() -> Int {
+  match run_tests() with
+  | Ok(_) -> { let _ = println("json_parser_combinator result=ok"); 0 }
+  | Err(_) -> { let _ = println("json_parser_combinator result=ng"); 1 }
+}

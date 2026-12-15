@@ -1,0 +1,8 @@
+fn optional_value() -> Option<int> {
+  Some(1)
+}
+
+fn main() -> Result<int, string> {
+  let value = try optional_value()
+  Ok(value)
+}

@@ -1,0 +1,33 @@
+module Runtime.Smoke.AuthoringNetHttpErrorLifecycle
+
+use std.collections.map as Map
+use std.net.http as Http
+use std.net.url as Url
+use std.text as Text
+
+fn main() -> Int {
+  let parsed = Url.parse("http://127.0.0.1:19021/error-owner")
+  match parsed with
+  | Ok(url) -> {
+      let client = Http.client({
+        timeout_ms: Some(250),
+        max_redirects: 0,
+        default_headers: Map.empty_map(),
+      })
+      let request = {
+        method: HttpMethod.Get,
+        url: url,
+        headers: Map.empty_map(),
+        body: Text.utf8.encode(""),
+      }
+      let result = Http.request(client, request)
+      match result with
+      | Err(error) -> {
+          let message = error.message
+          let cause = error.cause
+          0
+        }
+      | Ok(_) -> 1
+    }
+  | Err(_) -> 1
+}

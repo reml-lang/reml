@@ -1,0 +1,12 @@
+module Spec.Matrix.S1_1.E1.ArrayLiteralIndex
+
+use std.errors
+
+fn main() -> Int64 {
+  let xs = [10, 20, 30,]
+  let empty: List<Int64> = []
+  let first = xs[0]
+  let second = xs[1]
+  let _ = empty
+  first + second
+}

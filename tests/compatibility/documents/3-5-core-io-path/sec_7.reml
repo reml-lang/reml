@@ -1,0 +1,28 @@
+use builtin.std as Core;
+use builtin.std.io;
+use builtin.std.path;
+
+use builtin.std.time;
+
+pub type AppConfig
+pub type AuditSink
+pub type Diagnostic
+
+fn load_config(path: Str, audit: AuditSink) -> Result<AppConfig, Diagnostic> {
+  let file_path = try path(path);
+  let start = try std.time.now();
+
+  let config = try with_reader(file_path.clone(), |reader| {
+    reader
+      |> buffered(capacity: 64 * 1024)
+      |> read_line
+      |> Iter.from
+      |> std.collections.iter.take_while(|line| line.is_some())
+      |> std.collections.iter.map(|line| line.expect("line"))
+      |> Config.parse_yaml()
+  });
+
+  let elapsed = std.time.duration_between(try start, try std.time.now());
+  try log_io("config.load", Some(file_path.clone()), elapsed, audit);
+  Ok(config)
+}

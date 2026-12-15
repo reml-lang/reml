@@ -1,0 +1,12 @@
+// 通常文字列（C 風エスケープ、\u{...} は Unicode スカラ値）
+fn stringLit() -> Parser<Str> = todo
+
+// 原文を保持したい場合（アンエスケープしない）
+fn std.parse.string_raw() -> Parser<Str> = todo                // r" ... "
+fn std.parse.string_raw_hash(level: MemorySize) -> Parser<Str> = todo// r#" ... "#, r##" ... "## など
+
+// 複数行（トリプルクォート）。インデント除去オプション
+fn std.parse.string_multiline(dedent: Bool = true) -> Parser<Str> = todo
+
+// 1 文字リテラル（Unicode スカラ値 1 個）
+fn std.parse.char_lit() -> Parser<Char> = todo

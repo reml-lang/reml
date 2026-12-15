@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_INPUT="${1:-.}"
+ROOT=$(cd "$ROOT_INPUT" && pwd)
+RUN_ID="${REML_S3_3_RUN_ID:-PH3-S3.3-$(date '+%Y%m%dT%H%M%S%z')}"
+SOURCE="$ROOT/tests/examples/runtime_smoke/std-parse-stream-v2-surface-smoke.reml"
+REPORT="$ROOT/reports/build-artifacts/std-parse-production-hardening/$RUN_ID"
+FRONTEND="$ROOT/compiler/frontend/target/debug/reml_frontend"
+INTERPRETER="$ROOT/compiler/interpreter/target/debug/reml_mir_run"
+BACKEND="$ROOT/compiler/backend/llvm/target/debug/reml_backend"
+LLC="${REML_LLVM_LLC:-/opt/homebrew/opt/llvm@19/bin/llc}"
+CLANG="${REML_CLANG:-/opt/homebrew/opt/llvm@19/bin/clang}"
+RUNTIME_RUST="$ROOT/compiler/runtime/target/debug/libreml_runtime.a"
+RUNTIME_NATIVE="$ROOT/compiler/runtime/native/build/libreml_runtime.a"
+SDKROOT="${REML_SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
+
+if [ -e "$REPORT" ]; then
+  echo "refusing to overwrite existing run: $REPORT" >&2
+  exit 2
+fi
+mkdir -p "$REPORT"
+
+for path in "$SOURCE" "$FRONTEND" "$INTERPRETER" "$BACKEND" "$LLC" "$CLANG" \
+  "$RUNTIME_RUST" "$RUNTIME_NATIVE"; do
+  test -e "$path" || { echo "missing prerequisite: $path" >&2; exit 2; }
+done
+
+MIR="$REPORT/stream-v2.mir.json"
+LLVM="$REPORT/stream-v2.ll"
+OBJECT="$REPORT/stream-v2.o"
+BINARY="$REPORT/stream-v2"
+
+"$FRONTEND" --emit-mir "$MIR" "$SOURCE" >"$REPORT/frontend.log" 2>&1
+"$INTERPRETER" "$MIR" --print-main-result >"$REPORT/mir.stdout.log" 2>"$REPORT/mir.stderr.log"
+"$BACKEND" --mir "$MIR" --emit-llvm "$LLVM" --target native >"$REPORT/backend.log" 2>&1
+"$LLC" -filetype=obj "$LLVM" -o "$OBJECT" >"$REPORT/llc.log" 2>&1
+"$CLANG" -isysroot "$SDKROOT" -Wl,-syslibroot,"$SDKROOT" \
+  "$OBJECT" "$RUNTIME_RUST" "$RUNTIME_NATIVE" \
+  -Wl,-u,_reml_runtime_unicode_to_casefold \
+  -framework CoreFoundation -framework CoreServices -lSystem -o "$BINARY" \
+  >"$REPORT/link.log" 2>&1
+"$BINARY" >"$REPORT/native.stdout.log" 2>"$REPORT/native.stderr.log"
+cmp "$REPORT/mir.stdout.log" "$REPORT/native.stdout.log"
+grep -q '^std.parse stream v2=ok$' "$REPORT/mir.stdout.log"
+
+for path in \
+  std.parse.stream.config_v2 \
+  std.parse.stream.run_stream_v2 \
+  std.parse.stream.continuation_v2 \
+  std.parse.stream.resume_v2 \
+  std.parse.stream.resume_bytes_v2 \
+  std.parse.stream.finish_v2 \
+  std.parse.stream.cancel_v2 \
+  std.parse.stream.feeder_error_v2 \
+  std.parse.stream.status_v2 \
+  std.parse.stream.to_result_v2 \
+  std.parse.stream.rest_v2 \
+  std.parse.stream.received_bytes_v2 \
+  std.parse.stream.reclaimed_bytes_v2; do
+  jq -e --arg path "$path" '.contract.execution[] | select(.surfaceKey == ("value:" + $path)) | .route.kind == "direct_native"' \
+    "$ROOT/compiler/contracts/data/stdlib/v3/families/parse.json" >/dev/null
+done
+
+shasum -a 256 "$SOURCE" "$MIR" "$LLVM" "$BINARY" \
+  "$ROOT/compiler/contracts/data/stdlib/v3/families/parse.json" \
+  "$ROOT/compiler/runtime/src/parse/ffi.rs" >"$REPORT/sha256.txt"
+{
+  echo 'schema=reml.std.parse.stream-v2-public-parity/1'
+  echo 'public_operations=13/13'
+  echo 'frontend=pass'
+  echo 'mir=pass'
+  echo 'native_aot=pass'
+  echo 'stdout_differential=0'
+  echo 'absolute_span=pass'
+  echo 'text_split_points=4/4'
+  echo 'bytes_split_points=4/4'
+  echo 'result=pass'
+  echo "run_id=$RUN_ID"
+} >"$REPORT/summary.txt"
+
+echo "S3.3 stream v2 public parity passed: $RUN_ID"

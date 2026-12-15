@@ -1,0 +1,220 @@
+[
+  {
+    "name": "reuse_different_index",
+    "stdout": "先行する更新を確認\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "reuse_empty",
+    "stdout": "読み取りで失敗\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "reuse_loop_failure",
+    "stdout": "反復終了\n反復終了\n更新範囲を確認\n",
+    "panic": "integer overflow"
+  },
+  {
+    "name": "unit_update",
+    "stdout": "スライスの重み付き合計 1929664\n"
+  },
+  {
+    "name": "unit_early",
+    "stdout": "反復の後始末\n反復の後始末\n関数の後始末\n"
+  },
+  {
+    "name": "unit_panic",
+    "stdout": "更新の後始末\n更新を確認\n",
+    "panic": "更新の失敗"
+  },
+  {
+    "name": "array_bounds",
+    "stdout": "配列の後始末\n呼び出し元の後始末\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "slice_bounds",
+    "stdout": "スライスの後始末\n呼び出し元の後始末で更新を確認\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "slice_values",
+    "stdout": "全要素が一致\n"
+  },
+  {
+    "name": "array_negative",
+    "stdout": "読み取りの後始末\n呼び出し元の後始末\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "slice_negative",
+    "stdout": "読み取りの後始末\n呼び出し元の後始末\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "slice_length",
+    "stdout": "読み取りの後始末\n呼び出し元の後始末\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "empty_slice",
+    "stdout": "読み取りの後始末\n呼び出し元の後始末\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "empty_array",
+    "stdout": "読み取りの後始末\n呼び出し元の後始末\n",
+    "panic": "array index is out of range"
+  },
+  {
+    "name": "index_effect",
+    "stdout": "添字を評価\n添字を評価\n添字を評価\n添字を評価\n"
+  },
+  {
+    "name": "index_panic",
+    "stdout": "添字の後始末\n呼び出し元の後始末\n",
+    "panic": "添字式の失敗"
+  },
+  {
+    "name": "inclusive_range",
+    "stdout": ""
+  },
+  {
+    "name": "list_elements",
+    "stdout": ""
+  },
+  {
+    "name": "null_element",
+    "stdout": ""
+  },
+  {
+    "name": "nested_empty_head",
+    "stdout": "残りの後始末\n"
+  },
+  {
+    "name": "buffer_borrow_released",
+    "stdout": "反復内の後始末\n反復内の後始末\n借用を解放してから外側で更新\n",
+    "panic": "走査中の失敗"
+  },
+  {
+    "name": "array_overflow",
+    "stdout": "集計の後始末\n呼び出し元の後始末\n",
+    "panic": "integer overflow"
+  },
+  {
+    "name": "integer_values",
+    "stdout": ""
+  },
+  {
+    "name": "sub_mul_values",
+    "stdout": "減算・乗算の結果が一致\n後に登録した後始末\n先に登録した後始末\n呼び出し元の後始末\n"
+  },
+  {
+    "name": "div_rem_values",
+    "stdout": "除算・剰余の結果が一致\n後に登録した後始末\n先に登録した後始末\n呼び出し元の後始末\n"
+  },
+  {
+    "name": "signed_mul_max",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "integer overflow"
+  },
+  {
+    "name": "signed_sub_min",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "integer overflow"
+  },
+  {
+    "name": "unsigned_mul",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "integer overflow"
+  },
+  {
+    "name": "unsigned_sub",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "integer overflow"
+  },
+  {
+    "name": "signed_div_min_i64",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "integer overflow"
+  },
+  {
+    "name": "signed_div_zero",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "division by zero"
+  },
+  {
+    "name": "signed_rem_zero",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "division by zero"
+  },
+  {
+    "name": "unsigned_div_zero",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "division by zero"
+  },
+  {
+    "name": "unsigned_rem_zero",
+    "stdout": "後に登録した後始末\n先に登録した後始末\n演算関数の後始末\n呼び出し元の後始末\n",
+    "panic": "division by zero"
+  },
+  {
+    "name": "number_ieee",
+    "stdout": ""
+  },
+  {
+    "name": "number_round",
+    "stdout": ""
+  },
+  {
+    "name": "number_cast",
+    "stdout": ""
+  },
+  {
+    "name": "number_narrow",
+    "stdout": "内側\n外側\n",
+    "panic": "E7101: integer cast out of range"
+  },
+  {
+    "name": "number_nan",
+    "stdout": "内側\n外側\n",
+    "panic": "E7102: float to int cast out of range"
+  },
+  {
+    "name": "number_infinite",
+    "stdout": "内側\n外側\n",
+    "panic": "E7102: float to int cast out of range"
+  },
+  {
+    "name": "number_range",
+    "stdout": "内側\n外側\n",
+    "panic": "E7102: float to int cast out of range"
+  },
+  {
+    "name": "number_surrogate",
+    "stdout": "内側\n外側\n",
+    "panic": "E7103: invalid char cast"
+  },
+  {
+    "name": "number_scalar",
+    "stdout": "内側\n外側\n",
+    "panic": "E7103: invalid char cast"
+  },
+  {
+    "name": "text_loop",
+    "stdout": "日\n日本\n日本\n終了\n"
+  },
+  {
+    "name": "text_return",
+    "stdout": "日\n終了\n"
+  },
+  {
+    "name": "text_panic",
+    "stdout": "日\n日本\n終了\n",
+    "panic": "文字列中断"
+  },
+  {
+    "name": "text_unicode",
+    "stdout": "é🌱\n"
+  }
+]

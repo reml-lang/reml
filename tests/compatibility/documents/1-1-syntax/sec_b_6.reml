@@ -1,0 +1,11 @@
+@pure
+@no_panic
+pub fn eval(expr: Expr) -> Result<Int64, Error> = try expr
+
+impl Parser<T> {
+  @inline
+  fn map<U>(self, f: T -> U) -> Parser<U> {
+    let _ = f
+    self
+  }
+}

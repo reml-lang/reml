@@ -1,0 +1,6 @@
+module Examples.Practical.PlatformMacOS.FoundationNsStringUnsupported
+
+fn main() -> int {
+  let expected = "unsupported"
+  if expected == "unsupported" then 0 else 1
+}

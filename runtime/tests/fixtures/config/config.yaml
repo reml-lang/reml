@@ -1,0 +1,16 @@
+service:
+  port: 8080
+  name: std-io-config-load
+  host: 127.0.0.1
+  enabled: true
+  tags:
+    - edge
+    - canary
+  timeout_seconds: 1.5
+  notes: null
+schema:
+  manifest_path: null
+  compatibility: yaml-stream-current
+  feature_guard:
+    - config.parse.yaml-stream
+  diff: []

@@ -1,0 +1,22 @@
+module Spec.GapClosure.Std.Parse.S03
+
+use builtin.std.parse as Parse
+
+fn streaming_type_contract(
+  parser: Parser<Int>,
+  feeder: Feeder,
+  cont: Continuation<Int>,
+  cfg: StreamingConfig
+) -> Int {
+  let _: StreamOutcome<Int> = Parse.stream.run_stream(parser, feeder, cfg)
+  let _: StreamOutcome<Int> = Parse.stream.resume(cont, "more")
+  0
+}
+
+fn main() -> Int {
+  let _ = println("[parse-s03] start")
+  let _: DemandHint = Parse.stream.DemandHint()
+  let _: StreamOutcome<Int> = Parse.stream.StreamOutcome(3)
+  let _ = println("[parse-s03] streaming minimal API type contract ok")
+  0
+}

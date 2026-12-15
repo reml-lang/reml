@@ -1,0 +1,7 @@
+fn main() -> i64 {
+  let label = "値"
+  let task = spawn async { if label == "値" then 42 else 1 }
+  match join task with
+  | Ok(n) -> n
+  | Err(_) -> 1
+}

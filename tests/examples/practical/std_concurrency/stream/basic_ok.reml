@@ -1,0 +1,30 @@
+module Examples.Practical.StdConcurrency.Stream.BasicOk
+
+use std.concurrency.resource
+
+fn build() -> AsyncStream<int> {
+  let xs: List<int> = [0, 1, 2]
+  let stream = std.concurrency.stream.from_iter(xs)
+  let plan: ExecutionPlan = {
+    strategy: ExecutionStrategy.Serial,
+    backpressure: BackpressurePolicy.DropOldest,
+    error: ErrorPropagationPolicy.FailFast,
+    scheduling: SchedulingPolicy.Auto,
+  }
+  let limits: ResourceLimitSet =
+    std.concurrency.resource.resource_limit_set.new(
+      match std.concurrency.resource.memory_limit.mebibytes(128) with
+      | Ok(limit) -> Some(limit)
+      | Err(_) -> None,
+      match std.concurrency.resource.cpu_quota.cores(1) with
+      | Ok(quota) -> Some(quota)
+      | Err(_) -> None
+    )
+  let planned = std.concurrency.stream.with_plan(stream, plan)
+  std.concurrency.stream.with_resource_limits(planned, limits)
+}
+
+fn main() -> string {
+  let _: AsyncStream<int> = build()
+  "stream:basic"
+}

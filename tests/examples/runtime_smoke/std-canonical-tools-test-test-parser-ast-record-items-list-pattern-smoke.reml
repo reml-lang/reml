@@ -1,0 +1,47 @@
+module Runtime.Smoke.StdCanonicalToolsTestTestParserAstRecordItemsListPattern
+
+use std.parse as Parse
+use std.tools.test as Test
+
+type Expr =
+  | Int(Int)
+  | Add(Expr, Expr)
+
+type Ast = {
+  tag: Str,
+  items: List<Expr>,
+}
+
+type AstMatcher =
+  | Any
+  | Exact(Int)
+  | Pattern(Str)
+  | List(List<AstMatcher>)
+  | Record(List<(Str, AstMatcher)>)
+
+type DslExpectation =
+  | Ast(AstMatcher)
+
+type DslCase = {
+  source: Str,
+  expect: DslExpectation,
+}
+
+fn parser() -> Parser<Ast> {
+  let ast: Ast = { tag: "expr", items: [Add(Int(1), Int(2))] }
+  Parse.ok(ast)
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-tools-test-test-parser-ast-record-items-list-pattern] start")
+  let items = Test.matcher.list([Test.matcher.pattern("Ctor0(Ctor2(1), Ctor2(2))")])
+  let matcher = Test.matcher.record([("0", items)])
+  let expectation = Test.expectation.ast(matcher)
+  let parser_case = Test.case("ast-record-items", "ignored", expectation)
+  let outcome = Test.test_parser(parser(), [parser_case])
+  let code = match outcome with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  let _ = println("[std-canonical-tools-test-test-parser-ast-record-items-list-pattern] checkpoint: consumed")
+  code
+}

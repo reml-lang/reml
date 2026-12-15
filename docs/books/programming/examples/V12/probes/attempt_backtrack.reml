@@ -1,0 +1,16 @@
+module Book.V12.ProbeAttemptBacktrack
+use std.parse as Parse
+
+let trailing = Parse.ok(())
+
+fn sym(text: string) -> Parser<()> {
+  Parse.symbol(trailing, text)
+}
+
+fn main() -> int {
+  let consumed_then_failed = sym("a").skip_r(sym("b"))
+  let parser = Parse.attempt(consumed_then_failed).or(sym("a"))
+  match Parse.run(parser, "a", Parse.run_config.default()).value with
+  | Some(_) -> 0
+  | Option.None -> 1
+}

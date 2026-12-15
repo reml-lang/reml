@@ -1,0 +1,44 @@
+use std.collections.list as List
+
+type Tree =
+  | Empty
+  | Node { value: int, left: Tree = .Empty, right: Tree = .Empty }
+
+fn insert(tree: Tree, key: int) -> Tree =
+  match tree with
+  | .Empty -> .Node { value: key }
+  | .Node(node) ->
+    match compare(key, node.value) {
+    | .Less -> .Node(node with { left: insert(node.left, key) })
+    | .Greater -> .Node(node with { right: insert(node.right, key) })
+    | .Equal -> tree
+    }
+
+impl Tree {
+  fn contains(&self, key: int) -> bool =
+    match self with
+    | .Empty -> false
+    | .Node { value, left, right } ->
+      match compare(key, value) {
+      | .Less -> left.contains(key)
+      | .Greater -> right.contains(key)
+      | .Equal -> true
+      }
+
+  fn print_sorted(&self) -> () {
+    if let .Node { value, left, right } = self {
+      left.print_sorted()
+      let _ = println("{value}")
+      right.print_sorted()
+    }
+  }
+}
+
+fn main() -> int {
+  let keys: List<int> = [8, 3, 10, 1, 6, 14, 6]
+  let tree = List.fold(keys, Tree.Empty, insert)
+  let _ = println("contains(6) = {tree.contains(6)}")
+  let _ = println("contains(5) = {tree.contains(5)}")
+  tree.print_sorted()
+  0
+}

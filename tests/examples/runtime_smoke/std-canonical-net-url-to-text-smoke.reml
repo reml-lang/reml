@@ -1,0 +1,18 @@
+module Runtime.Smoke.StdCanonicalNetUrlToText
+
+use std.net.url as Url
+
+fn main() -> Int {
+  match Url.build({
+    scheme: "HTTP",
+    user_info: Some("user"),
+    host: "127.0.0.1",
+    port: Some(8080),
+    path: "/health",
+    query: Some("x=1"),
+    fragment: Some("frag"),
+  }) with
+  | Ok(url) ->
+    if Url.to_text(url) == "http://user@127.0.0.1:8080/health?x=1#frag" then 0 else 1
+  | Err(_) -> 1
+}

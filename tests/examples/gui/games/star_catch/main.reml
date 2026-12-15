@@ -1,0 +1,62 @@
+module Examples.StarCatch
+use package(Game).game as Game
+use package(Game).game.{Binding, Display, bind}
+use package(Draw).draw as Draw
+use package(Draw).draw.{Color}
+
+type Action = Left | Right | Start
+type Model = { basket: int, x: int, y: int, score: int, misses: int, playing: bool }
+
+fn initial() -> Model =
+  { basket: 168, x: 200, y: 48, score: 0, misses: 0, playing: false }
+
+fn move_basket(x: int, input: Game.Input<Action>) -> int {
+  let left = if Game.held(input, Action.Left) then 5 else 0
+  let right = if Game.held(input, Action.Right) then 5 else 0
+  let next = x + right - left
+  if next < 0 then 0 else if next > 336 then 336 else next
+}
+
+fn update(m: Model, input: Game.Input<Action>, display: Display<Model>) -> Model {
+  if !m.playing {
+    if Game.pressed(input, Action.Start) {
+      let ready = initial()
+      return ready with { playing: true }
+    }
+    return m
+  }
+  let basket = move_basket(m.basket, input)
+  let y = m.y + (if m.score < 5 then 2 else 3)
+  if y < 216 then return m with { basket: basket, y: y }
+
+  // 星の中心がかごの高さに達した更新で、一度だけ判定する。
+  let caught = basket <= m.x && m.x < basket + 64
+  let misses = if caught then m.misses else m.misses + 1
+  let score = if caught then m.score + 1 else m.score
+  let x = 16 + (m.x - 16 + 137) % 368
+  { basket, x, y: 48, score, misses, playing: misses < 3 }
+}
+
+fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {
+  let hint = if m.playing then "左右でかごを動かす"
+    else if m.misses == 3 then "終了！　空白キーで再挑戦" else "空白キーでスタート"
+  Draw.draw(canvas, [
+    .Fill(Draw.rect(0, 0, 400, 280), Draw.hex(0x102347)),
+    .Text(Draw.point(18, 28), "星 {m.score}　ミス {m.misses} / 3", 17, Color.White),
+    .Fill(Draw.rect(m.x - 2, m.y - 10, 4, 20), Draw.hex(0xFFBC45)),
+    .Fill(Draw.rect(m.x - 9, m.y - 2, 18, 4), Draw.hex(0xFFBC45)),
+    .Fill(Draw.rect(m.x - 5, m.y - 5, 10, 10), Draw.hex(0xFFF7C2)),
+    .Fill(Draw.rect(m.basket + 6, 218, 52, 14), Draw.hex(0x119D95)),
+    .Fill(Draw.rect(m.basket, 216, 64, 6), Draw.hex(0x6DE8D2)),
+    .Text(Draw.point(18, 262), hint, 16, Color.White),
+  ])
+}
+
+fn bindings() -> List<Binding<Action>> = [
+  bind(.Left, [.Left, .PadLeft]), bind(.Right, [.Right, .PadRight]),
+  bind(.Start, [.Space, .PadA]),
+]
+
+fn main() -> int =
+  Game.run(title: "星を集めよう", size: (400, 280), initial: initial(),
+    bindings: bindings(), update: update, draw: draw, tick_rate: 60)

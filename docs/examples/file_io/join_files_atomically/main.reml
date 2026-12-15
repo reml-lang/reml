@@ -1,0 +1,26 @@
+module Examples.Practical.StdIo.JoinFilesAtomically
+
+use std.io as IO
+use std.path as Paths
+
+fn join_files(first: Path, second: Path, dst: Path) -> Result<uint, IoError> {
+  with IO.fs.with_atomic_writer(dst) as out,
+       IO.with_reader(first) as a,
+       IO.with_reader(second) as b {
+    let n = try IO.stream.copy(a, out)
+    let m = try IO.stream.copy(b, out)
+    Ok(n + m)
+  }
+}
+
+fn main() -> int {
+  let first = Paths.from_string("first.txt")
+  let second = Paths.from_string("second.txt")
+  let dst = Paths.from_string("joined.txt")
+  match join_files(first, second, dst) with
+  | Ok(_) -> 0
+  | Err(error) -> {
+    let _ = IO.eprintln_error(error)
+    1
+  }
+}

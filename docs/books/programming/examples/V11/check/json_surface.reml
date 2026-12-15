@@ -1,0 +1,7 @@
+module Book.V11.JsonSurface
+
+use std.encode.json as Json
+
+fn main() -> string {
+  Json.stringify(Some(Json.string("session")))
+}

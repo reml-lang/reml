@@ -1,0 +1,29 @@
+fn update(values: &write i64[], step: i64) -> i64 {
+  let length = len(values)
+  var index: i64 = 0
+  while index < length {
+    values[index] = (values[index] + step) % 4093
+    index = index + 1
+  }
+  length
+}
+
+fn main() -> i64 {
+  var empty: i64[0] = []
+  var single = [4092]
+  var values = [0, 4092, 20]
+  let a = update(empty, 3)
+  let b = update(single, 3)
+  let c = update(values, 3)
+  if a != 0 { 1 }
+  else if b != 1 { 1 }
+  else if c != 3 { 1 }
+  else if single[0] != 2 { 1 }
+  else if values[0] != 3 { 1 }
+  else if values[1] != 2 { 1 }
+  else if values[2] != 23 { 1 }
+  else {
+    let _ = std.io.println("全要素が一致")
+    42
+  }
+}

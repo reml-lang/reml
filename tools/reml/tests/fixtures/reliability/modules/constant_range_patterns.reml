@@ -1,0 +1,30 @@
+const MAX_INDEX: int = 90 + 2
+const MIN_INDEX: int = MAX_INDEX - 91
+const FULL_BYTE: u8 = 255
+const LAST_DIGIT: char = '9'
+const LOCAL_LIMIT: int = 2
+
+fn classify(n: int) -> int =
+  match n with
+  | 0 -> 0
+  | MIN_INDEX..=MAX_INDEX -> 1
+  | _ -> 2
+
+fn whole_byte(n: u8) -> bool =
+  match n with
+  | 0..=FULL_BYTE -> true
+
+fn digit(value: char) -> bool =
+  match value with
+  | '0'..=LAST_DIGIT -> true
+  | _ -> false
+
+fn main() -> int {
+  if classify(-1) != 2 || classify(0) != 0 then return 1
+  if classify(1) != 1 || classify(92) != 1 || classify(93) != 2 then return 2
+  if !whole_byte(0) || !whole_byte(255) then return 3
+  if !digit('0') || !digit('9') || digit('a') then return 4
+  match 2 with
+  | ..=LOCAL_LIMIT -> 0
+  | _ -> 5
+}

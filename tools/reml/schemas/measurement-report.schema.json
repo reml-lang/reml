@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/measurement-report.schema.json",
+  "title": "Reml bounded execution measurement report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "scenario", "warmup_count", "requested_sample_count", "oracle", "summary", "samples", "problems"],
+  "properties": {
+    "schema": { "const": "reml.measurement-report/1" },
+    "status": { "enum": ["pass", "fail"] },
+    "scenario": { "type": "string", "minLength": 1 },
+    "warmup_count": { "type": "integer", "minimum": 0, "maximum": 10 },
+    "requested_sample_count": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_exit_status"],
+      "properties": {
+        "expected_exit_status": { "type": "integer" },
+        "expected_stdout_sha256": { "$ref": "#/definitions/sha256" }
+      }
+    },
+    "identity": { "type": "object" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accepted_samples", "rejected_samples"],
+      "properties": {
+        "accepted_samples": { "type": "integer", "minimum": 0 },
+        "rejected_samples": { "type": "integer", "minimum": 0 },
+        "min_wall_elapsed_ns": { "type": "integer", "minimum": 0 },
+        "median_wall_elapsed_ns": { "type": "integer", "minimum": 0 },
+        "p95_wall_elapsed_ns": { "type": "integer", "minimum": 0 },
+        "p99_wall_elapsed_ns": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "warmup", "wall_elapsed_ns", "correct", "stdout_sha256", "outcome"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "warmup": { "type": "boolean" },
+          "wall_elapsed_ns": { "type": "integer", "minimum": 0 },
+          "correct": { "type": "boolean" },
+          "stdout_sha256": { "$ref": "#/definitions/sha256" },
+          "outcome": {
+            "type": "object",
+            "required": ["schema", "build_engine", "execution_host", "profile", "termination", "stdout", "stderr", "provenance", "resources", "timings"],
+            "properties": { "schema": { "const": "reml.execution.outcome/2" } }
+          }
+        }
+      }
+    },
+    "problems": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  },
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

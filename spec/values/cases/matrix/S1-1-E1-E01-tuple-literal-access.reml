@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_1.E1.TupleLiteralAccess
+
+use std.errors
+
+fn main() -> Int64 {
+  let t = (1, true, "s",)
+  let u = ()
+  let first = t.0
+  let third = t.2
+  let _ = u;
+  let _ = third;
+  first
+}

@@ -1,0 +1,30 @@
+module Examples.Practical.StdConcurrency.Actor.BasicOk
+
+use std.concurrency.actor as Actor
+
+fn identity_int_codec() -> Codec<int, int> {
+  "identity"
+}
+
+fn build() -> Result<(), AsyncError> {
+  let (sender, receiver) =
+    match Actor.create_channel(8, identity_int_codec()) with
+      | Ok(channel) -> channel
+      | Err(_) -> {
+        return Err({
+          kind: AsyncErrorKind.RuntimeUnavailable,
+          message: "channel",
+          span: None,
+          cause: [],
+          metadata: {},
+        })
+      }
+  let _: Future<Result<(), AsyncError>> = Actor.send(sender, 1)
+  let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
+  Ok(())
+}
+
+fn main() -> string {
+  let _: Result<(), AsyncError> = build()
+  "actor:basic"
+}

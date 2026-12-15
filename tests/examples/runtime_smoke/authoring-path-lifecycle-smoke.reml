@@ -1,0 +1,18 @@
+module Runtime.Smoke.AuthoringPathLifecycle
+
+use std.path as Path
+
+fn sandboxed(root: PathBuf) -> Bool {
+  Result.is_ok(Path.sandbox_path(root, root))
+}
+
+fn main() -> Int {
+  let view = Path.from_string("/workspace/input.txt")
+  let _ = view
+
+  Result.match(
+    Path.path("/workspace"),
+    |root| if sandboxed(root) then 0 else 1,
+    |_error| 2,
+  )
+}

@@ -1,0 +1,81 @@
+use std.io as IO
+use std.collections.list as List
+use std.path as Path
+use std.text as Text
+
+fn marker_exists(name: Str) -> Bool !{io, io.blocking} {
+  match Path.exists(Path.from_string(name)) with
+  | Ok(true) -> true
+  | _ -> false
+}
+
+fn record(name: Str, contents: Str) -> Unit !{io, io.blocking} {
+  let _ = IO.fs.write_atomic(Path.from_string(name), Text.utf8.encode(contents), AtomicWriteDurability.VisibilityOnly)
+  ()
+}
+
+fn record_change(path: Path) -> Bool !{io, io.blocking} {
+  let name = Path.to_string(path)
+  record("observed", name)
+  Text.ends_with(name, "/recovered.txt")
+}
+
+fn await_burst() -> Unit !{io, io.blocking, mut} {
+  record("blocked", "blocked")
+  var attempts = 0
+  while attempts < 2000000 && !marker_exists("go") {
+    attempts = attempts + 1
+  }
+  ()
+}
+
+fn record_and_stop(event: WatchEvent, stop: WatchStop) -> Unit !{io, io.blocking, mut} {
+  if marker_exists("burst") && !marker_exists("go") then await_burst() else ()
+  let recovered = match event with
+  | WatchEvent.Created(path) -> record_change(path)
+  | WatchEvent.Modified(path) -> record_change(path)
+  | WatchEvent.Deleted(path) -> record_change(path)
+  | WatchEvent.RescanRequired(paths) -> {
+    match (List.length(paths), List.head(paths)) with
+    | (1, Some(root)) -> record("rescan", Path.to_string(root))
+    | _ -> record("rescan", "wrong-rescan-scope")
+    false
+  }
+  if recovered || !marker_exists("recover") then
+    match IO.request_watch_stop(stop) with
+    | Ok(_) -> record("stopped", "stopped")
+    | Err(_) -> ()
+  else ()
+}
+
+fn observe(watcher: Watcher) -> Result<Bool, IoError> !{io, io.blocking, mut} {
+  let delivered = try IO.dispatch_watcher(watcher, 5000)
+  var active = delivered
+  var remaining = 5
+  while active && remaining > 0 {
+    active = try IO.dispatch_watcher(watcher, 5000)
+    remaining = remaining - 1
+  }
+  let after_stop = try IO.dispatch_watcher(watcher, 0)
+  let _ = try IO.close_watcher(watcher)
+  let _ = try IO.close_watcher(watcher)
+  Ok(delivered && !active && !after_stop && marker_exists("stopped"))
+}
+
+fn main() -> Int !{io, io.blocking, mut} {
+  let burst = marker_exists("burst")
+  let capacity: UInt = if burst then 1 else 1024
+  let one: UInt = 1
+  let limits: WatchLimits = { event_queue_capacity: capacity, exclude_patterns: List.empty(), max_depth: None, max_events_per_second: Some(one) }
+  match IO.watch_with_limits(List.singleton(Path.from_string("watched")), limits, |event, stop| record_and_stop(event, stop)) with
+  | Ok(watcher) -> {
+    record("ready", "ready")
+    match observe(watcher) with
+    | Ok(true) -> 42
+    | _ -> 1
+  }
+  | Err(error) -> match error.kind with
+    | IoErrorKind.PermissionDenied -> 43
+    | IoErrorKind.UnsupportedPlatform -> 44
+    | _ -> 2
+}

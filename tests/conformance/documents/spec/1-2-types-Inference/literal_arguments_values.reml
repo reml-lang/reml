@@ -1,0 +1,6 @@
+fn add(base: int, extra: int = 2) -> int = base + extra
+
+fn main() -> int {
+  let values = [20, 20]
+  add(base: values[0] + values[1])
+}

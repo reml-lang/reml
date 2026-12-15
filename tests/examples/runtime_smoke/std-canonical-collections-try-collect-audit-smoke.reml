@@ -1,0 +1,93 @@
+module Runtime.Smoke.CollectionsTryCollectAudit
+
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+
+fn sample_outcome(value: Int) -> CollectOutcome<List<Int>> {
+  let items: Iter<Int> = if value == 0 then Iter.empty() else Iter.once(value)
+  match Iter.collect_list(items) with
+    | Ok(outcome) -> outcome
+    | Err(_) -> sample_outcome(value)
+}
+
+type LocalCollector = new Int
+
+impl Collector<Int, CollectOutcome<List<Int>>> for LocalCollector {
+  type Error = CollectError
+
+  fn create() -> LocalCollector = LocalCollector(0)
+  fn with_capacity(capacity: Int) -> LocalCollector !{mem} = LocalCollector(capacity)
+
+  fn push(self: LocalCollector, value: Int) -> Result<Unit, CollectError> !{mut} {
+    if value != 9 then Ok(())
+    else {
+      let pairs = List.push_front(List.singleton(("dup", 2)), ("dup", 1))
+      match Iter.collect_map(List.iter(pairs)) with
+        | Err(error) -> Err(error)
+        | Ok(_) -> Ok(())
+    }
+  }
+
+  fn reserve(self: LocalCollector, additional: Int) -> Result<Unit, CollectError> !{mut, mem} = Ok(())
+  fn finish(self: LocalCollector) -> CollectOutcome<List<Int>> = sample_outcome(42)
+  fn into_inner(self: LocalCollector) -> CollectOutcome<List<Int>> = sample_outcome(42)
+}
+
+fn collect<C>(
+  items: Iter<Result<Int, Str>>,
+  builder: C,
+) -> Result<
+  CollectOutcome<List<Int>>,
+  CollectFailure<TryCollectError<Str, via(Collector<Int, CollectOutcome<List<Int>>> for C)::Error>>
+>
+where C: Collector<Int, CollectOutcome<List<Int>>> {
+  Iter.try_collect(items, builder)
+}
+
+fn fail_after_two(state: Int) -> Result<Option<(Int, Int)>, Str> {
+  if state < 2 then Ok(Some((state, state + 1))) else Err("source failure")
+}
+
+fn sum(acc: Int, item: Int) -> Int { acc + item }
+
+fn has_items_accepted(audit: std.system.audit.AuditEnvelope) -> Bool {
+  Map.contains_key(audit.metadata, "collector.items_accepted")
+}
+
+fn main() -> Int {
+  let success = match collect(Iter.once(Ok(7)), LocalCollector(42)) with
+    | Ok(outcome) -> Iter.fold(List.iter(outcome.value), 0, sum) == 42 && has_items_accepted(outcome.audit)
+    | Err(_) -> false
+  let empty: Iter<Result<Int, Str>> = Iter.empty()
+  let empty_success = match collect(empty, LocalCollector(0)) with
+    | Ok(outcome) -> has_items_accepted(outcome.audit)
+    | Err(_) -> false
+  let item_failure = match collect(Iter.try_unfold(0, fail_after_two), LocalCollector(0)) with
+    | Ok(_) -> false
+    | Err(failure) -> match failure.error with
+        | TryCollectError.Item(error) -> error == "source failure" && has_items_accepted(failure.audit)
+        | _ -> false
+  let collector_failure = match collect(Iter.once(Ok(9)), LocalCollector(0)) with
+    | Ok(_) -> false
+    | Err(failure) -> match failure.error with
+        | TryCollectError.Collector(error) ->
+            match error.kind with
+              | CollectErrorKind.DuplicateKey ->
+                  has_items_accepted(failure.audit) &&
+                    Map.contains_key(failure.audit.metadata, "collections.conflict_key")
+              | _ -> false
+        | _ -> false
+  let simplified = match List.from_iter(Iter.once(7)) with
+    | Ok(values) -> Iter.fold(List.iter(values), 0, sum) == 7
+    | Err(_) -> false
+  let empty_values: Iter<Int> = Iter.empty()
+  let simplified_empty = match List.from_iter(empty_values) with
+    | Ok(values) -> Iter.fold(List.iter(values), 0, sum) == 0
+    | Err(_) -> false
+  if !success || !empty_success then 1
+  else if !item_failure then 2
+  else if !collector_failure then 3
+  else if !simplified || !simplified_empty then 4
+  else 0
+}

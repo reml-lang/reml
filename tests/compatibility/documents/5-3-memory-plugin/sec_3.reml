@@ -1,0 +1,16 @@
+pub type MmapRequest = {
+  addr: Option<Ptr<UInt8>>,
+  len: Int,
+  protection: MemoryProtection,
+  flags: Set<MmapFlags>,
+  file: Option<Path>,
+  offset: Option<Int64>,
+}
+
+pub type SharedMemoryRequest = {
+  name: Option<Str>,
+  size: Int,
+  create: Bool,
+  protection: MemoryProtection,
+  flags: Set<MmapFlags>,
+}

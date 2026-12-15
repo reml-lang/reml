@@ -1,0 +1,42 @@
+module samples.language_impl_samples.stream_processing_dsl
+
+use builtin.std.tools.test as Test
+
+/// 有限入力をcount windowへ畳み込む決定的なstreamモデル。
+/// virtual time、backpressure、cancel、resource上限を外部I/Oなしで検証する。
+type StreamPlan = { event_count: Int, window_size: Int, buffer_capacity: Int, max_steps: Int, cancel_after: Int }
+type StreamOutcome = | Emitted(Int) | InvalidPlan | Backpressured | TimedOut | Cancelled
+
+fn process_stream(plan: StreamPlan) -> StreamOutcome {
+  if plan.window_size < 1 then InvalidPlan
+  else if plan.event_count < 0 then InvalidPlan
+  else if plan.buffer_capacity < plan.event_count then Backpressured
+  else if 0 < plan.cancel_after then check_cancel(plan.event_count, plan.window_size, plan.max_steps, plan.cancel_after)
+  else if plan.max_steps < plan.event_count then TimedOut
+  else Emitted(100 + stream_checksum(plan.event_count, plan.window_size))
+}
+
+fn check_cancel(event_count: Int, window_size: Int, max_steps: Int, cancel_after: Int) -> StreamOutcome {
+  if cancel_after < event_count then Cancelled
+  else if max_steps < event_count then TimedOut
+  else Emitted(100 + stream_checksum(event_count, window_size))
+}
+fn stream_checksum(event_count: Int, window_size: Int) -> Int = event_count * window_size
+fn emitted(result: StreamOutcome, expected: Int) -> Bool = match result with | Emitted(value) -> value == expected | _ -> false
+fn invalid(result: StreamOutcome) -> Bool = match result with | StreamOutcome.InvalidPlan -> true | _ -> false
+fn pressured(result: StreamOutcome) -> Bool = match result with | StreamOutcome.Backpressured -> true | _ -> false
+fn timed_out(result: StreamOutcome) -> Bool = match result with | StreamOutcome.TimedOut -> true | _ -> false
+fn cancelled(result: StreamOutcome) -> Bool = match result with | StreamOutcome.Cancelled -> true | _ -> false
+fn plan(events: Int, window: Int, capacity: Int, steps: Int, cancel: Int) -> StreamPlan = {
+  event_count: events, window_size: window, buffer_capacity: capacity, max_steps: steps, cancel_after: cancel,
+}
+
+fn main() -> Int {
+  if !emitted(process_stream(plan(6, 2, 6, 6, 0)), 112) then Test.fail("stream count windows failed")
+  else if !emitted(process_stream(plan(0, 3, 1, 0, 0)), 100) then Test.fail("stream empty input failed")
+  else if !invalid(process_stream(plan(2, 0, 2, 2, 0))) then Test.fail("stream window guard failed")
+  else if !pressured(process_stream(plan(5, 2, 4, 5, 0))) then Test.fail("stream backpressure guard failed")
+  else if !timed_out(process_stream(plan(4, 2, 4, 2, 0))) then Test.fail("stream timeout guard failed")
+  else if !cancelled(process_stream(plan(4, 2, 4, 4, 2))) then Test.fail("stream cancellation guard failed")
+  else { let _ = println("stream_processing_dsl result=ok"); 0 }
+}

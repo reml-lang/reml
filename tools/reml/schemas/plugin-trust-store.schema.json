@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://reml-lang.org/schemas/plugin-trust-store.schema.json",
+  "title": "Reml Plugin Local Trust Store",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "keys"],
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["reml.plugin.trust-store/1"] },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key_id", "public_key"],
+        "properties": {
+          "key_id": { "type": "string", "minLength": 1 },
+          "public_key": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+          "plugin_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "expires_at": { "type": "string", "format": "date-time" },
+          "revoked_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3033 @@
+[
+  {
+    "name": "literal-int",
+    "node": {
+      "kind": "literal",
+      "value": {
+        "kind": "int",
+        "value": 1
+      }
+    }
+  },
+  {
+    "name": "literal-float",
+    "node": {
+      "kind": "literal",
+      "value": {
+        "kind": "float",
+        "value": 1.25
+      }
+    }
+  },
+  {
+    "name": "literal-char",
+    "node": {
+      "kind": "literal",
+      "value": {
+        "kind": "char",
+        "value": "a"
+      }
+    }
+  },
+  {
+    "name": "literal-string",
+    "node": {
+      "kind": "literal",
+      "value": {
+        "kind": "string",
+        "value": "あ\n\""
+      }
+    }
+  },
+  {
+    "name": "literal-bool",
+    "node": {
+      "kind": "literal",
+      "value": {
+        "kind": "bool",
+        "value": true
+      }
+    }
+  },
+  {
+    "name": "literal-unit",
+    "node": {
+      "kind": "literal",
+      "value": {
+        "kind": "unit"
+      }
+    }
+  },
+  {
+    "name": "literal-unknown",
+    "node": {
+      "kind": "literal",
+      "value": {
+        "kind": "unknown"
+      }
+    }
+  },
+  {
+    "name": "wrapped-literal",
+    "node": {
+      "kind": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      },
+      "ty": "Int"
+    }
+  },
+  {
+    "name": "literal-missing",
+    "node": {
+      "kind": "literal"
+    }
+  },
+  {
+    "name": "unknown",
+    "node": {}
+  },
+  {
+    "name": "unknown-kind",
+    "node": {
+      "kind": "unknown"
+    }
+  },
+  {
+    "name": "cast-Int",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "Int"
+          }
+        }
+      },
+      "expr": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-missing-Int",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "Int"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-UInt",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "UInt"
+          }
+        }
+      },
+      "expr": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-missing-UInt",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "UInt"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-USize",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "USize"
+          }
+        }
+      },
+      "expr": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-missing-USize",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "USize"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-Bool",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "Bool"
+          }
+        }
+      },
+      "expr": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-missing-Bool",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "Bool"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-Unknown",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "Unknown"
+          }
+        }
+      },
+      "expr": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-missing-Unknown",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": "Unknown"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-None",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": null
+          }
+        }
+      },
+      "expr": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "cast-missing-None",
+    "node": {
+      "kind": "as_cast",
+      "target": {
+        "kind": {
+          "name": {
+            "name": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-Add-23",
+    "node": {
+      "kind": "binary",
+      "operator": "Add",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-Add-24",
+    "node": {
+      "kind": "binary",
+      "operator": "Add",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-Add-25",
+    "node": {
+      "kind": "binary",
+      "operator": "Add",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-Add-26",
+    "node": {
+      "kind": "binary",
+      "operator": "Add",
+      "left": {
+        "kind": "identifier",
+        "name": "s"
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-+-27",
+    "node": {
+      "kind": "binary",
+      "operator": "+",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-+-28",
+    "node": {
+      "kind": "binary",
+      "operator": "+",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-+-29",
+    "node": {
+      "kind": "binary",
+      "operator": "+",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-+-30",
+    "node": {
+      "kind": "binary",
+      "operator": "+",
+      "left": {
+        "kind": "identifier",
+        "name": "s"
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-Sub-31",
+    "node": {
+      "kind": "binary",
+      "operator": "Sub",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-Sub-32",
+    "node": {
+      "kind": "binary",
+      "operator": "Sub",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-Sub-33",
+    "node": {
+      "kind": "binary",
+      "operator": "Sub",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-Sub-34",
+    "node": {
+      "kind": "binary",
+      "operator": "Sub",
+      "left": {
+        "kind": "identifier",
+        "name": "s"
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-None-35",
+    "node": {
+      "kind": "binary",
+      "operator": null,
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-None-36",
+    "node": {
+      "kind": "binary",
+      "operator": null,
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-None-37",
+    "node": {
+      "kind": "binary",
+      "operator": null,
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-None-38",
+    "node": {
+      "kind": "binary",
+      "operator": null,
+      "left": {
+        "kind": "identifier",
+        "name": "s"
+      },
+      "right": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "あ\n\""
+        }
+      }
+    }
+  },
+  {
+    "name": "binary-missing",
+    "node": {
+      "kind": "binary",
+      "operator": "Add",
+      "left": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "lambda-40",
+    "node": {
+      "kind": "lambda"
+    }
+  },
+  {
+    "name": "lambda-41",
+    "node": {
+      "kind": "lambda",
+      "params": [],
+      "body": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "lambda-42",
+    "node": {
+      "kind": "lambda",
+      "params": [
+        {
+          "name": "x",
+          "ty": "Int"
+        }
+      ],
+      "body": {
+        "kind": "identifier",
+        "name": "x"
+      }
+    }
+  },
+  {
+    "name": "rec-43",
+    "node": {
+      "kind": "rec",
+      "expr": {
+        "kind": "identifier",
+        "name": "n"
+      }
+    }
+  },
+  {
+    "name": "rec-44",
+    "node": {
+      "kind": "rec",
+      "target": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      }
+    }
+  },
+  {
+    "name": "rec-45",
+    "node": {
+      "kind": "rec"
+    }
+  },
+  {
+    "name": "identifier-None",
+    "node": {
+      "kind": "identifier",
+      "name": "None"
+    }
+  },
+  {
+    "name": "identifier-nested-None",
+    "node": {
+      "kind": "identifier",
+      "ident": {
+        "name": "None"
+      }
+    }
+  },
+  {
+    "name": "identifier-MyCtor",
+    "node": {
+      "kind": "identifier",
+      "name": "MyCtor"
+    }
+  },
+  {
+    "name": "identifier-nested-MyCtor",
+    "node": {
+      "kind": "identifier",
+      "ident": {
+        "name": "MyCtor"
+      }
+    }
+  },
+  {
+    "name": "identifier-n",
+    "node": {
+      "kind": "identifier",
+      "name": "n"
+    }
+  },
+  {
+    "name": "identifier-nested-n",
+    "node": {
+      "kind": "identifier",
+      "ident": {
+        "name": "n"
+      }
+    }
+  },
+  {
+    "name": "identifier-s",
+    "node": {
+      "kind": "identifier",
+      "name": "s"
+    }
+  },
+  {
+    "name": "identifier-nested-s",
+    "node": {
+      "kind": "identifier",
+      "ident": {
+        "name": "s"
+      }
+    }
+  },
+  {
+    "name": "identifier-t",
+    "node": {
+      "kind": "identifier",
+      "name": "t"
+    }
+  },
+  {
+    "name": "identifier-nested-t",
+    "node": {
+      "kind": "identifier",
+      "ident": {
+        "name": "t"
+      }
+    }
+  },
+  {
+    "name": "identifier-record",
+    "node": {
+      "kind": "identifier",
+      "name": "record"
+    }
+  },
+  {
+    "name": "identifier-nested-record",
+    "node": {
+      "kind": "identifier",
+      "ident": {
+        "name": "record"
+      }
+    }
+  },
+  {
+    "name": "identifier-unknown",
+    "node": {
+      "kind": "identifier",
+      "name": "unknown"
+    }
+  },
+  {
+    "name": "identifier-nested-unknown",
+    "node": {
+      "kind": "identifier",
+      "ident": {
+        "name": "unknown"
+      }
+    }
+  },
+  {
+    "name": "identifier-recfn",
+    "node": {
+      "kind": "identifier",
+      "name": "recfn"
+    }
+  },
+  {
+    "name": "identifier-nested-recfn",
+    "node": {
+      "kind": "identifier",
+      "ident": {
+        "name": "recfn"
+      }
+    }
+  },
+  {
+    "name": "identifier-missing",
+    "node": {
+      "kind": "identifier"
+    }
+  },
+  {
+    "name": "tuple-63",
+    "node": {
+      "kind": "tuple_access",
+      "index": 0,
+      "target": {
+        "kind": {
+          "kind": "identifier",
+          "name": "t"
+        }
+      }
+    }
+  },
+  {
+    "name": "tuple-64",
+    "node": {
+      "kind": "tuple_access",
+      "index": -1,
+      "target": {
+        "kind": {
+          "kind": "identifier",
+          "name": "t"
+        }
+      }
+    }
+  },
+  {
+    "name": "tuple-65",
+    "node": {
+      "kind": "tuple_access",
+      "index": null,
+      "target": {
+        "kind": {
+          "kind": "identifier",
+          "name": "t"
+        }
+      }
+    }
+  },
+  {
+    "name": "tuple-66",
+    "node": {
+      "kind": "tuple_access",
+      "index": 0,
+      "target": {
+        "kind": "identifier",
+        "name": "t"
+      }
+    }
+  },
+  {
+    "name": "tuple-67",
+    "node": {
+      "kind": "tuple_access",
+      "index": -1,
+      "target": {
+        "kind": "identifier",
+        "name": "t"
+      }
+    }
+  },
+  {
+    "name": "tuple-68",
+    "node": {
+      "kind": "tuple_access",
+      "index": null,
+      "target": {
+        "kind": "identifier",
+        "name": "t"
+      }
+    }
+  },
+  {
+    "name": "tuple-69",
+    "node": {
+      "kind": "tuple_access",
+      "index": 0,
+      "target": {
+        "kind": {
+          "kind": "identifier",
+          "name": "missing"
+        }
+      }
+    }
+  },
+  {
+    "name": "tuple-70",
+    "node": {
+      "kind": "tuple_access",
+      "index": -1,
+      "target": {
+        "kind": {
+          "kind": "identifier",
+          "name": "missing"
+        }
+      }
+    }
+  },
+  {
+    "name": "tuple-71",
+    "node": {
+      "kind": "tuple_access",
+      "index": null,
+      "target": {
+        "kind": {
+          "kind": "identifier",
+          "name": "missing"
+        }
+      }
+    }
+  },
+  {
+    "name": "tuple-72",
+    "node": {
+      "kind": "tuple_access",
+      "index": 0,
+      "target": null
+    }
+  },
+  {
+    "name": "tuple-73",
+    "node": {
+      "kind": "tuple_access",
+      "index": -1,
+      "target": null
+    }
+  },
+  {
+    "name": "tuple-74",
+    "node": {
+      "kind": "tuple_access",
+      "index": null,
+      "target": null
+    }
+  },
+  {
+    "name": "field-ffi-int",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "ffi"
+      },
+      "field": "int"
+    }
+  },
+  {
+    "name": "field-ffi-double",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "ffi"
+      },
+      "field": "double"
+    }
+  },
+  {
+    "name": "field-ffi-unknown",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "ffi"
+      },
+      "field": "unknown"
+    }
+  },
+  {
+    "name": "field-Lsp-server",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "Lsp"
+      },
+      "field": "server"
+    }
+  },
+  {
+    "name": "field-Lsp-unknown",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "Lsp"
+      },
+      "field": "unknown"
+    }
+  },
+  {
+    "name": "field-t-x",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "t"
+      },
+      "field": "x"
+    }
+  },
+  {
+    "name": "field-record-x",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "record"
+      },
+      "field": "x"
+    }
+  },
+  {
+    "name": "field-None-x",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "None"
+      },
+      "field": "x"
+    }
+  },
+  {
+    "name": "field-missing-x",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "missing"
+      },
+      "field": "x"
+    }
+  },
+  {
+    "name": "severity-Error",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Lsp"
+        },
+        "field": "DiagnosticSeverity"
+      },
+      "field": "Error"
+    }
+  },
+  {
+    "name": "severity-Warning",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Lsp"
+        },
+        "field": "DiagnosticSeverity"
+      },
+      "field": "Warning"
+    }
+  },
+  {
+    "name": "severity-Information",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Lsp"
+        },
+        "field": "DiagnosticSeverity"
+      },
+      "field": "Information"
+    }
+  },
+  {
+    "name": "severity-Hint",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Lsp"
+        },
+        "field": "DiagnosticSeverity"
+      },
+      "field": "Hint"
+    }
+  },
+  {
+    "name": "severity-Unknown",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Lsp"
+        },
+        "field": "DiagnosticSeverity"
+      },
+      "field": "Unknown"
+    }
+  },
+  {
+    "name": "field-shape-89",
+    "node": {
+      "kind": "field_access"
+    }
+  },
+  {
+    "name": "field-shape-90",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "n"
+      }
+    }
+  },
+  {
+    "name": "field-shape-91",
+    "node": {
+      "kind": "field_access",
+      "field": "x"
+    }
+  },
+  {
+    "name": "field-shape-92",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "record"
+      },
+      "field": {
+        "name": "x"
+      }
+    }
+  },
+  {
+    "name": "field-shape-93",
+    "node": {
+      "kind": "field_access",
+      "target": {
+        "kind": "identifier",
+        "name": "record"
+      },
+      "name": "x"
+    }
+  },
+  {
+    "name": "call-Some-94",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Some"
+      }
+    }
+  },
+  {
+    "name": "call-Some-95",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Some"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "call-Some-96",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Some"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Some-97",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Some"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Some-98",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Some"
+      },
+      "args": [
+        {
+          "kind": "identifier",
+          "name": "s"
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Some-99",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Some"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Ok-100",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Ok"
+      }
+    }
+  },
+  {
+    "name": "call-Ok-101",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Ok"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "call-Ok-102",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Ok"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Ok-103",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Ok"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Ok-104",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Ok"
+      },
+      "args": [
+        {
+          "kind": "identifier",
+          "name": "s"
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Ok-105",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Ok"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Err-106",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Err"
+      }
+    }
+  },
+  {
+    "name": "call-Err-107",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Err"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "call-Err-108",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Err"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Err-109",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Err"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Err-110",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Err"
+      },
+      "args": [
+        {
+          "kind": "identifier",
+          "name": "s"
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-Err-111",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "Err"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-MyCtor-112",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "MyCtor"
+      }
+    }
+  },
+  {
+    "name": "call-MyCtor-113",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "MyCtor"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "call-MyCtor-114",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "MyCtor"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-MyCtor-115",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "MyCtor"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-MyCtor-116",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "MyCtor"
+      },
+      "args": [
+        {
+          "kind": "identifier",
+          "name": "s"
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-MyCtor-117",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "MyCtor"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-unknown-118",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "unknown"
+      }
+    }
+  },
+  {
+    "name": "call-unknown-119",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "unknown"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "call-unknown-120",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-unknown-121",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-unknown-122",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "unknown"
+      },
+      "args": [
+        {
+          "kind": "identifier",
+          "name": "s"
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-unknown-123",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-n-124",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "n"
+      }
+    }
+  },
+  {
+    "name": "call-n-125",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "n"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "call-n-126",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "n"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-n-127",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "n"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-n-128",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "n"
+      },
+      "args": [
+        {
+          "kind": "identifier",
+          "name": "s"
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-n-129",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "n"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-profile.host.capability.query-130",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "profile.host.capability.query"
+      }
+    }
+  },
+  {
+    "name": "call-profile.host.capability.query-131",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "profile.host.capability.query"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "call-profile.host.capability.query-132",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "profile.host.capability.query"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-profile.host.capability.query-133",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "profile.host.capability.query"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-profile.host.capability.query-134",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "profile.host.capability.query"
+      },
+      "args": [
+        {
+          "kind": "identifier",
+          "name": "s"
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-profile.host.capability.query-135",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "profile.host.capability.query"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-std.system.runtime.has_capability-136",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "std.system.runtime.has_capability"
+      }
+    }
+  },
+  {
+    "name": "call-std.system.runtime.has_capability-137",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "std.system.runtime.has_capability"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "call-std.system.runtime.has_capability-138",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "std.system.runtime.has_capability"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-std.system.runtime.has_capability-139",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "std.system.runtime.has_capability"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-std.system.runtime.has_capability-140",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "std.system.runtime.has_capability"
+      },
+      "args": [
+        {
+          "kind": "identifier",
+          "name": "s"
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-std.system.runtime.has_capability-141",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "identifier",
+        "name": "std.system.runtime.has_capability"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Parse-eof-142",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Parse"
+        },
+        "field": "eof"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "method-Parse-eof-143",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Parse"
+        },
+        "field": "eof"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Parse-eof-144",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Parse"
+        },
+        "field": "eof"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Parse-eof-145",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Parse"
+        },
+        "field": "eof"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-std.parse-ok-146",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "std.parse"
+        },
+        "field": "ok"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "method-std.parse-ok-147",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "std.parse"
+        },
+        "field": "ok"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-std.parse-ok-148",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "std.parse"
+        },
+        "field": "ok"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-std.parse-ok-149",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "std.parse"
+        },
+        "field": "ok"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Parse-recover-150",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Parse"
+        },
+        "field": "recover"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "method-Parse-recover-151",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Parse"
+        },
+        "field": "recover"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Parse-recover-152",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Parse"
+        },
+        "field": "recover"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Parse-recover-153",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Parse"
+        },
+        "field": "recover"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Map-empty-158",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Map"
+        },
+        "field": "empty"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "method-Map-empty-159",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Map"
+        },
+        "field": "empty"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Map-empty-160",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Map"
+        },
+        "field": "empty"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Map-empty-161",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Map"
+        },
+        "field": "empty"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Map-unknown-162",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Map"
+        },
+        "field": "unknown"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "method-Map-unknown-163",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Map"
+        },
+        "field": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Map-unknown-164",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Map"
+        },
+        "field": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-Map-unknown-165",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "Map"
+        },
+        "field": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-map-166",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "map"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "method-t-map-167",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "map"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-map-168",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "map"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-map-169",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "map"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-then-170",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "then"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "method-t-then-171",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "then"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-then-172",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "then"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-then-173",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "then"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-unknown-174",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "unknown"
+      },
+      "args": []
+    }
+  },
+  {
+    "name": "method-t-unknown-175",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-unknown-176",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "method-t-unknown-177",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "field_access",
+        "target": {
+          "kind": "identifier",
+          "name": "t"
+        },
+        "field": "unknown"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-shape-178",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "literal",
+        "value": {
+          "kind": "int",
+          "value": 1,
+          "raw": "1",
+          "base": "base10"
+        }
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-shape-179",
+    "node": {
+      "kind": "call",
+      "callee": {},
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-shape-180",
+    "node": {
+      "kind": "call",
+      "callee": {
+        "kind": "lambda"
+      },
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-shape-181",
+    "node": {
+      "kind": "call",
+      "callee": null,
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "あ\n\""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "call-callee-missing",
+    "node": {
+      "kind": "call",
+      "args": [
+        {
+          "kind": "literal",
+          "value": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1",
+            "base": "base10"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,58 @@
+module Examples.Ffi.Windows.Messagebox
+
+/// MessageBoxW の戻り値を、文書化されたボタンとそのほかの整数値に分ける。
+pub type MessageBoxResult =
+  | Ok
+  | Cancel
+  | Abort
+  | Retry
+  | Ignore
+  | Yes
+  | No
+  | TryAgain
+  | Continue
+  | Unknown(Int32)
+
+extern "C" {
+  @target("x86_64-pc-windows-msvc")
+  @link_name("MessageBoxW")
+  @callconv("win64")
+  @ownership(parameter: "text", mode: "borrowed", lifetime: "call", mutability: "const")
+  @ownership(parameter: "caption", mode: "borrowed", lifetime: "call", mutability: "const")
+  fn win32_messagebox_w(
+    hwnd: Int64,
+    text: Ptr<UInt16>,
+    caption: Ptr<UInt16>,
+    flags: UInt32
+  ) -> Int32;
+}
+
+fn button(code: Int32) -> MessageBoxResult {
+  match code {
+  | 1 -> MessageBoxResult.Ok
+  | 2 -> MessageBoxResult.Cancel
+  | 3 -> MessageBoxResult.Abort
+  | 4 -> MessageBoxResult.Retry
+  | 5 -> MessageBoxResult.Ignore
+  | 6 -> MessageBoxResult.Yes
+  | 7 -> MessageBoxResult.No
+  | 10 -> MessageBoxResult.TryAgain
+  | 11 -> MessageBoxResult.Continue
+  | other -> MessageBoxResult.Unknown(other)
+  }
+}
+
+/// 呼出し元は、text と caption が NUL 終端の UTF-16 を指し、
+/// 外部呼出しの間は読み取り可能であることを保証する。
+pub unsafe fn show_message(text: Ptr<UInt16>, caption: Ptr<UInt16>) -> MessageBoxResult !{ffi} {
+  let code = unsafe { win32_messagebox_w(0, text, caption, 64) }
+  button(code)
+}
+
+/// Yes / No を表示する。ポインタの条件は show_message と同じ。
+pub unsafe fn show_yes_no(text: Ptr<UInt16>, caption: Ptr<UInt16>) -> Bool !{ffi} {
+  let code = unsafe { win32_messagebox_w(0, text, caption, 36) }
+  match button(code) with
+  | MessageBoxResult.Yes -> true
+  | _ -> false
+}

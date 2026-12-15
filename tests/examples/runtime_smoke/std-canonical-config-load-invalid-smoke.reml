@@ -1,0 +1,33 @@
+module Examples.RuntimeSmoke.StdCanonicalConfigLoadInvalidSmoke
+
+use std.io as IO
+use std.errors.result as Errors
+use std.path as Path
+use std.system.config as Config
+use std.encode.schema as Schema
+
+pub type AppConfig
+
+fn app_schema() -> Schema<AppConfig> {
+  Schema.schema("AppConfig", |_builder| ())
+}
+
+fn load_config(reader: Reader) -> Result<Result<AppConfig, Diagnostic>, IoError> !{io, io_blocking, mut, config} {
+  let buffered_reader: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 64 * 1024), |failure| failure.cause)
+  Ok(Config.parse_yaml_stream(buffered_reader, app_schema()))
+}
+
+fn open_buffered_reader(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking, mut} {
+  let reader = try IO.reader_open(Path.to_string(path))
+  Errors.map_error(IO.buffered(reader, 64 * 1024), |failure| failure.cause)
+}
+
+fn run_config_load(path: Path) -> Result<Result<AppConfig, Diagnostic>, IoError> !{io, io_blocking, mut, config} {
+  let buffered_reader = try open_buffered_reader(path)
+  Ok(Config.parse_yaml_stream(buffered_reader, app_schema()))
+}
+
+fn main() -> Int !{io, io_blocking, mut, config} {
+  let path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-system-config-load/runtime-fixture/config.invalid.yaml")
+  Result.match(run_config_load(path), |decoded| if Result.is_err(decoded) then 0 else 1, |_io| 1)
+}

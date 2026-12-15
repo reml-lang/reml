@@ -1,0 +1,11 @@
+module Book.V05.SessionOption
+
+fn optional_pages(pages: int) -> Option<int> {
+  if pages > 0 then Some(pages) else None
+}
+
+fn main() -> int {
+  match optional_pages(72) with
+  | Some(value) -> if value == 72 then 0 else 1
+  | Option.None -> 2
+}

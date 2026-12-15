@@ -1,0 +1,81 @@
+use std.interop.c.memory.COutputBuffer
+use std.interop.c.memory.COutputError
+use std.interop.c.memory.with_output as bytes_output
+use std.interop.c.string.CString
+use std.interop.c.string.from_c_string
+use std.interop.c.string.with_edit
+use std.interop.c.string.with_output as string_output
+use std.interop.c.string.with_view
+use std.interop.c.types.size_t
+
+extern "C" {
+  @ownership(parameter: "buffer", mode: "borrowed", length: "capacity", unit: "bytes")
+  fn format_label(buffer: COutputBuffer, capacity: size_t) -> size_t;
+  @ownership(parameter: "buffer", mode: "borrowed", length: "capacity", unit: "bytes")
+  fn update_label(buffer: COutputBuffer, capacity: size_t) -> size_t;
+  @ownership(parameter: "buffer", mode: "borrowed", length: "capacity", unit: "bytes")
+  fn missing_terminator(buffer: COutputBuffer, capacity: size_t) -> size_t;
+  @ownership(parameter: "buffer", mode: "borrowed", length: "capacity", unit: "bytes")
+  fn invalid_length(buffer: COutputBuffer, capacity: size_t) -> size_t;
+  @ownership(parameter: "buffer", mode: "borrowed", length: "capacity", unit: "bytes")
+  fn checked_compress2(buffer: COutputBuffer, capacity: size_t) -> size_t;
+}
+
+fn count_or_error(written: size_t) -> Result<size_t, COutputError> {
+  let signed: Result<i64, NumericConversionError> = std.math.convert.try_into(written);
+  match signed {
+    | Ok(_) -> Ok(written)
+    | Err(_) -> Err(COutputError.CallFailed)
+  }
+}
+
+unsafe fn compress(capacity: size_t) -> Result<bytes, COutputError> {
+  unsafe { bytes_output(capacity, |out, cap| unsafe { count_or_error(checked_compress2(out, cap)) }) }
+}
+
+unsafe fn main() -> i64 {
+  let large: Result<size_t, NumericConversionError> = std.math.convert.try_into(64);
+  let small: Result<size_t, NumericConversionError> = std.math.convert.try_into(1);
+  match (large, small) {
+    | (Ok(cap), Ok(short_cap)) -> unsafe {
+        match (compress(cap), compress(short_cap)) {
+          | (Ok(compressed), Err(COutputError.CallFailed)) -> check_output(compressed, cap)
+          | _ -> 1
+        }
+      }
+    | _ -> 2
+  }
+}
+
+unsafe fn check_output(actual: bytes, capacity: size_t) -> i64 {
+  let expected = std.text.bytes.from_list([120, 1, 1, 4, 0, 251, 255, 114, 101, 109, 108, 4, 65, 1, 177]);
+  match expected {
+    | Ok(expected_bytes) -> if actual == expected_bytes { unsafe { check_label(capacity) } } else { 3 }
+    | Err(_) -> 4
+  }
+}
+
+unsafe fn check_label(capacity: size_t) -> i64 {
+  unsafe {
+    let label = string_output(capacity, |out, cap| unsafe { count_or_error(format_label(out, cap)) });
+    let unterminated = string_output(capacity, |out, cap| unsafe { count_or_error(missing_terminator(out, cap)) });
+    let overlong = bytes_output(capacity, |out, cap| unsafe { count_or_error(invalid_length(out, cap)) });
+    match (label, unterminated, overlong) {
+      | (Ok(original), Err(COutputError.InvalidTerminator), Err(COutputError.InvalidLength)) -> check_edit(original, capacity)
+      | _ -> 5
+    }
+  }
+}
+
+unsafe fn check_edit(original: CString, capacity: size_t) -> i64 {
+  unsafe {
+    let result = with_edit(original, capacity, |out, cap| unsafe { count_or_error(update_label(out, cap)) });
+    match result {
+      | Ok(changed) -> match (with_view(original, |view| from_c_string(view)), with_view(changed, |view| from_c_string(view))) {
+          | (Ok(Ok(before)), Ok(Ok(after))) -> if before == "sensor-42" && after == "Sensor-42" { 42 } else { 6 }
+          | _ -> 7
+        }
+      | Err(_) -> 8
+    }
+  }
+}

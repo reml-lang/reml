@@ -1,0 +1,29 @@
+module Examples.Practical.StdMath.Quantiles.Canonical
+
+use std.collections.list as List
+
+fn sample_values() -> Iter<float> {
+  let values = List.push_back(
+    List.push_back(
+      List.push_back(
+        List.push_back(List.empty(), 10.0),
+        20.0
+      ),
+      30.0
+    ),
+    40.0
+  )
+  List.iter(values)
+}
+
+fn percentile_points() -> List<float> {
+  List.push_back(
+    List.push_back(List.empty(), 0.5),
+    0.75
+  )
+}
+
+fn main() -> int {
+  let _ = std.math.quantiles(sample_values(), percentile_points())
+  0
+}

@@ -1,0 +1,6 @@
+fn main() -> int {
+  var acc = 0
+  for (left, right) in [(20, 22)] { acc = acc + left + right }
+  while acc > 0 { acc = acc - 1 }
+  acc
+}

@@ -1,0 +1,17 @@
+fn show(high: u64, max: u64, negative: i64) {
+  let byte: u8 = 255
+  let half_word: u16 = 65535
+  let word: u32 = 65
+  let max_word: u32 = 4294967295
+  let min_word: i32 = -2147483648
+  let character = 'A'
+  let _ = println("{byte} {half_word} {word} {max_word} {min_word} {high} {max} {negative} {character}")
+  let _ = printf("{} {} {} {} {} {} {} {} {}\n", byte, half_word, word, max_word, min_word, high, max, negative, character)
+  let _ = println(format("{} {} {} {} {} {} {} {} {}", byte, half_word, word, max_word, min_word, high, max, negative, character))
+  let _ = printf("{:x} {:022}\n", max, max)
+}
+
+fn main() -> int {
+  show(9223372036854775808, 18446744073709551615, -1)
+  0
+}

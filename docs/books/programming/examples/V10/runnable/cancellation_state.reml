@@ -1,0 +1,21 @@
+module Book.V10.CancellationState
+
+type TaskState = Ready | Running | CancelRequested | Completed | Cancelled
+
+fn observe_cancel(state: TaskState, at_checkpoint: bool) -> TaskState {
+  match state with
+    | TaskState.CancelRequested -> if at_checkpoint then Cancelled else CancelRequested
+    | _ -> state
+}
+
+fn joinable(state: TaskState) -> bool {
+  match state with
+    | TaskState.Completed -> true
+    | TaskState.Cancelled -> true
+    | _ -> false
+}
+
+fn main() -> int {
+  let final_state = observe_cancel(CancelRequested, true)
+  if joinable(final_state) then 0 else 1
+}

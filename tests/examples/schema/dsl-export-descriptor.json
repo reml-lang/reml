@@ -1,0 +1,15 @@
+{
+  "schema_version": "reml.dsl-export/1",
+  "name": "SystemConfigExport",
+  "declaration_kind": "function",
+  "public": true,
+  "category": "runtime_bridge",
+  "version": "0.1",
+  "allows_effects": ["audit.emit", "io.fs"],
+  "requires_capabilities": ["audit", "fs"],
+  "stage_bounds": {
+    "minimum": "beta",
+    "current": "beta",
+    "maximum": "stable"
+  }
+}

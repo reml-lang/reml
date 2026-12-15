@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/promotion-request.schema.json",
+  "title": "Reml local artifact promotion request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact_sha256", "profile_artifact_sha256", "required_gates", "evidence"],
+  "properties": {
+    "schema": { "const": "reml.promotion-request/1" },
+    "artifact_sha256": { "$ref": "#/definitions/sha256" },
+    "profile_artifact_sha256": { "$ref": "#/definitions/sha256" },
+    "required_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/evidence" }
+    },
+    "waivers": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/waiver" }
+    }
+  },
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": {
+      "enum": ["pass", "fail", "unknown", "not_applicable", "waived"]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate", "status", "artifact_sha256", "evidence_sha256"],
+      "properties": {
+        "gate": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/definitions/status" },
+        "artifact_sha256": { "$ref": "#/definitions/sha256" },
+        "evidence_sha256": { "$ref": "#/definitions/sha256" },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "waiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate", "scope_artifact_sha256", "expires_at_epoch_seconds", "reason"],
+      "properties": {
+        "gate": { "type": "string", "minLength": 1 },
+        "scope_artifact_sha256": { "$ref": "#/definitions/sha256" },
+        "expires_at_epoch_seconds": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string" }
+      }
+    }
+  }
+}

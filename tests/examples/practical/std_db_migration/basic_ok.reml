@@ -1,0 +1,27 @@
+module Examples.Practical.StdDbMigration.BasicOk
+
+use std.db.migration as Migration
+use std.encode.schema as Schema
+use std.path as Path
+
+fn build_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope", |_builder| ())
+
+fn main() -> string {
+  let _: (Schema<Json>, Schema<Json>) -> Result<MigrationPlan<Json>, MigrationError> =
+    Migration.validate_migration
+  let _: (MigrationPlan<Json>) -> Result<MigrationCost, MigrationError> =
+    Migration.estimate_migration_cost
+  let _: (Schema<Json>, Json, Path) -> Result<BackupHandle, MigrationError> =
+    Migration.backup_before_migration
+  let _: (BackupHandle) -> Result<Json, MigrationError> =
+    Migration.rollback_migration
+  let _: (Json, Json, Schema<Json>) -> Result<(), ValidationError> =
+    Migration.verify_migration
+  let _: (ChangeSet, OutputFormat) -> string =
+    Migration.render_summary
+  let _: (ChangeSet) -> Table<string, Json> =
+    Migration.diff_to_table
+  let _: Schema<Json> = build_schema()
+  "db:migration"
+}

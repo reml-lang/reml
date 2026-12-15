@@ -1,0 +1,32 @@
+module Examples.Practical.LiteTemplate.DslTest
+
+use std.tools.test as Test
+use package.Examples.Practical.LiteTemplate.Main.{render_result}
+
+pub fn test_table() -> string {
+  let host = "\"localhost\""
+  let cases: List<{ input: string, expected: string }> = [
+    { input: r"config { port = 8080 }", expected: "port=8080" },
+    { input: r"config { port = 8080 host = " + host + r" }", expected: "port=8080\nhost=localhost" },
+    { input: r"config { port = }", expected: "parse:error" },
+    { input: r"config { host = " + host + r" } trailing", expected: "parse:error" },
+  ]
+  match Test.table_test(cases, render_result) with
+    | Ok(_) -> "table:ok"
+    | Err(_) -> "table:error"
+}
+
+pub fn test_snapshot() -> string {
+  let input = r"config { host = " + "\"localhost\"" + r" }"
+  match Test.assert_snapshot("lite-config", render_result(input)) with
+  | Ok(_) -> "snapshot:ok"
+  | Err(_) -> "snapshot:error"
+}
+
+fn main() -> int {
+  let table = test_table()
+  let snapshot = test_snapshot()
+  let _ = println(table)
+  let _ = println(snapshot)
+  if table == "table:ok" && snapshot == "snapshot:ok" then 0 else 1
+}

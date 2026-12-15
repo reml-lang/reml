@@ -1,0 +1,36 @@
+module Examples.RuntimeSmoke.P50SystemProcessThirdAotSmoke
+
+fn no_duration() -> Option<Duration> = None
+fn no_path() -> Option<Path> = None
+
+fn output_options() -> OutputOptions {
+  {
+    max_stdout_bytes : 64 as UInt,
+    max_stderr_bytes : 64 as UInt,
+    timeout : no_duration(),
+  }
+}
+
+fn stdio_options() -> StdioOptions {
+  { stdin : no_path(), stdout : no_path(), stderr : no_path() }
+}
+
+fn main() -> Int {
+  let echo_command = std.system.process.command(std.path.from_string("/bin/echo"))
+  let echo_args = std.system.process.args(echo_command, std.collections.list.to_iter(["hello"]))
+  let echo_cwd = std.system.process.cwd(echo_args, std.path.from_string("/tmp"))
+  let echo_env = std.system.process.env(echo_cwd, "REML_PROCESS_SMOKE", "1")
+  match std.system.process.output(echo_env, output_options()) with
+  | Err(_) -> 1
+  | Ok(_) -> {
+      let redirected = std.system.process.stdio(
+        std.system.process.command(std.path.from_string("/usr/bin/true")),
+        stdio_options(),
+      )
+      match std.system.process.spawn(redirected) with
+      | Err(_) -> 2
+      | Ok(child) -> match std.system.process.terminate(child, std.time.duration.from_millis(0)) with
+        | Err(_) -> 3
+        | Ok(_) -> 0
+    }
+}

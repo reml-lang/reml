@@ -1,0 +1,15 @@
+{
+  "dsl_embeddings": [
+    {
+      "dsl_id": "reml",
+      "parent_id": "markdown",
+      "root_id": "markdown",
+      "path": ["markdown", "reml"],
+      "depth": 1,
+      "edges": [
+        { "parent_id": "markdown", "child_id": "reml" }
+      ],
+      "has_lsp": true
+    }
+  ]
+}

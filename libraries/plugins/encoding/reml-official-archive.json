@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {
+    "id": "reml-official-archive",
+    "namespace": "official.archive",
+    "version": "0.1.0",
+    "versioningOwner": "PKG-OFFICIAL-ARCHIVE",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:ArchiveEntry", "canonicalPath": "ArchiveEntry", "declarationKind": "opaque-value"},
+    {"surfaceKey": "type:ArchiveEntryInfo", "canonicalPath": "ArchiveEntryInfo", "declarationKind": "record"},
+    {"surfaceKey": "type:ArchiveError", "canonicalPath": "ArchiveError", "declarationKind": "record"},
+    {"surfaceKey": "type:ArchiveErrorKind", "canonicalPath": "ArchiveErrorKind", "declarationKind": "sum"},
+    {"surfaceKey": "type:ArchiveFormat", "canonicalPath": "ArchiveFormat", "declarationKind": "sum"},
+    {"surfaceKey": "type:ArchiveLimits", "canonicalPath": "ArchiveLimits", "declarationKind": "record"},
+    {"surfaceKey": "type:ArchiveReader", "canonicalPath": "ArchiveReader", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:Compression", "canonicalPath": "Compression", "declarationKind": "opaque-value"},
+    {"surfaceKey": "type:CompressionReport", "canonicalPath": "CompressionReport", "declarationKind": "opaque-report"},
+    {"surfaceKey": "type:CreateOptions", "canonicalPath": "CreateOptions", "declarationKind": "opaque-options"},
+    {"surfaceKey": "type:ExtractPolicy", "canonicalPath": "ExtractPolicy", "declarationKind": "record"},
+    {"surfaceKey": "type:ExtractReport", "canonicalPath": "ExtractReport", "declarationKind": "record"}
+  ],
+  "values": [
+    "official.archive.close",
+    "official.archive.compress",
+    "official.archive.create",
+    "official.archive.decompress",
+    "official.archive.entries",
+    "official.archive.extract",
+    "official.archive.open"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "ArchiveEntry"},
+    {"kind": "named", "path": "ArchiveEntryInfo"},
+    {"kind": "named", "path": "ArchiveError"},
+    {"kind": "named", "path": "ArchiveErrorKind"},
+    {"kind": "named", "path": "ArchiveFormat"},
+    {"kind": "named", "path": "ArchiveLimits"},
+    {"kind": "named", "path": "ArchiveReader"},
+    {"kind": "named", "path": "Compression"},
+    {"kind": "named", "path": "CompressionReport"},
+    {"kind": "named", "path": "CreateOptions"},
+    {"kind": "named", "path": "ExtractPolicy"},
+    {"kind": "named", "path": "ExtractReport"},
+    {"kind": "named", "path": "Iter"},
+    {"kind": "named", "path": "Path"},
+    {"kind": "named", "path": "Reader"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "Writer"}
+  ],
+  "abi": {
+    "variant": "reml-official-archive-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "native-reml-value-and-legacy-checked-handle",
+    "resultCarrier": "owned-Reml-Result-for-open-close-extract-create",
+    "releaseSymbol": "reml_official_archive_value_release_v1",
+    "routes": [
+      {"path": "official.archive.close", "symbol": "reml_official_archive_close_v2"},
+      {"path": "official.archive.compress", "symbol": "reml_official_archive_compress_v1"},
+      {"path": "official.archive.create", "symbol": "reml_official_archive_create_v2"},
+      {"path": "official.archive.decompress", "symbol": "reml_official_archive_decompress_v1"},
+      {"path": "official.archive.entries", "symbol": "reml_official_archive_entries_v2"},
+      {"path": "official.archive.extract", "symbol": "reml_official_archive_extract_v2"},
+      {"path": "official.archive.open", "symbol": "reml_official_archive_open_v2"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved package artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "native-ustar-extraction-with-deterministic-fixtures",
+    "runtimeOwner": "runtime/src/official_archive.rs",
+    "filesystemExtractionSupport": true,
+    "safety": ["relative-path-only", "duplicate-rejection", "symlink-policy", "expansion-limits", "same-filesystem-staging", "atomic-no-overwrite-publication", "cleanup-evidence"]
+  }
+}

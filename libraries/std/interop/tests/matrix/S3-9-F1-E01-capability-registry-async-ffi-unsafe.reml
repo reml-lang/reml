@@ -1,0 +1,102 @@
+module Spec.Matrix.S3_9.F1.CapabilityRegistryAsyncFfiUnsafe
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Future<T> = { label: Str }
+
+type AsyncRuntime = { id: Str }
+
+type TaskHandle<T> = { task_id: Str, value: Option<T> }
+
+type AsyncMetrics = { pending_tasks: Int }
+
+type Duration = { millis: Int }
+
+type CapabilityError = { message: Str }
+
+type AsyncRuntimeConfig = {
+  worker_threads: Option<Int>,
+  max_blocking_threads: Option<Int>,
+  thread_stack_size: Option<Int>,
+  enable_io_driver: Bool,
+  enable_time_driver: Bool,
+}
+
+type AsyncCapability<T> = {
+  create_runtime: (AsyncRuntimeConfig) -> Result<AsyncRuntime, CapabilityError>,
+  spawn_task: (Future<T>) -> Result<TaskHandle<T>, CapabilityError>,
+  schedule_timer: (Duration, () -> ()) -> Result<Str, CapabilityError>,
+  get_metrics: () -> Result<AsyncMetrics, CapabilityError>,
+}
+
+type LibraryHandle = { id: Str }
+
+type SymbolHandle = { name: Str }
+
+type FfiSignature = { name: Str }
+
+type FfiArgs = { raw: List<Str> }
+
+type FfiValue = { raw: Str }
+
+type FfiSecurity = { signature_verification: Bool }
+
+type FfiCapability = {
+  load_library: (Str, FfiSecurity) -> Result<LibraryHandle, CapabilityError>,
+  resolve_symbol: (LibraryHandle, Str) -> Result<SymbolHandle, CapabilityError>,
+  verify_abi: (SymbolHandle, FfiSignature) -> Result<(), CapabilityError>,
+  call_function: (SymbolHandle, FfiArgs) -> Result<FfiValue, CapabilityError>,
+}
+
+type MutPtr<T> = { addr: Int }
+
+type NonNullPtr<T> = { addr: Int }
+
+type Ptr<T> = { addr: Int }
+
+type PointerInfo = { addr: Int, size: Int }
+
+type UnsafePolicy = {
+  enable_bounds_checking: Bool,
+  enable_use_after_free_detection: Bool,
+  enable_double_free_detection: Bool,
+  max_allocations: Option<Int>,
+  allocation_size_limit: Option<Int>,
+}
+
+type UnsafeCapability = {
+  enable_raw_pointers: (UnsafePolicy) -> Result<(), CapabilityError>,
+  allocate_raw: (Int, Int) -> Result<MutPtr<UInt8>, CapabilityError>,
+  deallocate_raw: (MutPtr<UInt8>, Int, Int) -> Result<(), CapabilityError>,
+  track_allocation: (NonNullPtr<UInt8>, Int) -> Result<Str, CapabilityError>,
+  verify_pointer: (Ptr<UInt8>) -> Result<PointerInfo, CapabilityError>,
+}
+
+fn main() -> Result<AsyncMetrics, CapabilityError> {
+  let async_cap = {
+    create_runtime: |_| Ok({ id: "runtime" }),
+    spawn_task: |_future| Ok({ task_id: "task", value: None }),
+    schedule_timer: |_duration, _callback| Ok("timer"),
+    get_metrics: || Ok({ pending_tasks: 0 }),
+  }
+  let _ffi_cap = {
+    load_library: |path, _security| Ok({ id: path }),
+    resolve_symbol: |lib, name| Ok({ name: name }),
+    verify_abi: |_symbol, _sig| Ok(()),
+    call_function: |_symbol, _args| Ok({ raw: "ok" }),
+  }
+  let _unsafe_cap = {
+    enable_raw_pointers: |_policy| Ok(()),
+    allocate_raw: |_size, _align| Ok({ addr: 1 }),
+    deallocate_raw: |_ptr, _size, _align| Ok(()),
+    track_allocation: |_ptr, _size| Ok("alloc"),
+    verify_pointer: |ptr| Ok({ addr: ptr.addr, size: 0 }),
+  }
+  async_cap.get_metrics()
+}

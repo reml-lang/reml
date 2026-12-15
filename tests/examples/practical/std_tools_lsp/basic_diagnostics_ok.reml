@@ -1,0 +1,13 @@
+module Examples.Practical.StdToolsLsp.BasicDiagnosticsOk
+
+use std.tools.lsp as Lsp
+use std.collections.list as List
+
+fn main() -> string {
+  let diag = Lsp.diagnostic(
+    range: Lsp.range(0, 0, 0, 1),
+    severity: Lsp.DiagnosticSeverity.Warning,
+    message: "demo"
+  )
+  Lsp.encode_publish("file:///demo.reml", List.singleton(diag))
+}

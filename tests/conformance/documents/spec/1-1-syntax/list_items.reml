@@ -1,0 +1,44 @@
+// 生成節で追加する部品を選ぶ。空の部品は残さない。
+type Part = Count(int) | Discount | Total(int) | Sound | Volume(int) | Object(int) | Axis(int)
+
+@pure fn tickets(n: int) -> List<Part> = [
+  .Count(n),
+  when n == 4 then .Discount,
+  .Total(n * 800 - (if n == 4 then 400 else 0)),
+]
+
+@pure fn settings(sound: bool, volume: int) -> List<Part> = [
+  .Sound,
+  when sound then .Volume(volume),
+]
+
+@pure fn inspector(id: int, axes: List<int>) -> List<Part> = [
+  .Object(id),
+  for axis in axes -> .Axis(axis),
+]
+
+@pure fn order(parts: List<Part>) -> int {
+  var result = 0
+  for part in parts {
+    let digit = match part with
+      | .Count(_) -> 1
+      | .Discount -> 2
+      | .Total(_) -> 3
+      | .Sound -> 4
+      | .Volume(_) -> 5
+      | .Object(_) -> 6
+      | .Axis(axis) -> axis
+    result = result * 10 + digit
+  }
+  result
+}
+
+fn main() -> int {
+  if order(tickets(3)) != 13 || order(tickets(4)) != 123 then return 1
+  if order(settings(false, 80)) != 4 || order(settings(true, 80)) != 45 then return 2
+  if order(inspector(1, [])) != 6 then return 3
+  if order(inspector(1, [9, 7, 8])) != 6978 then return 4
+  let values = [for x in [1, 2, 3] -> when x > 1 then x * 2]
+  if len(values) != 2 then return 5
+  42
+}

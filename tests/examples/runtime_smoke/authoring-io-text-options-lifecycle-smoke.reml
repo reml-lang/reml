@@ -1,0 +1,13 @@
+module Examples.RuntimeSmoke.AuthoringIoTextOptionsLifecycleSmoke
+
+use std.io as IO
+
+fn main() -> Int {
+  let decode_options = IO.decode_options_default()
+  let decode_alias = decode_options
+  let encode_options = IO.encode_options_default()
+  let encode_alias = encode_options
+  let _decode_move = decode_alias
+  let _encode_move = encode_alias
+  0
+}

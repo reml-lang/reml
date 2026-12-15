@@ -1,0 +1,5 @@
+module Runtime.Smoke.AuthoringInteropRawGuardsUnsupported
+
+unsafe fn main() -> Ptr<Int> {
+  std.interop.c.raw.addr_of(42)
+}

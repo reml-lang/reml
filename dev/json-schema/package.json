@@ -1,0 +1,11 @@
+{
+  "name": "reml-json-schema",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "description": "Schema validation utilities for Reml audit and diagnostic flows",
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-cli": "^5.0.0"
+  }
+}

@@ -1,0 +1,15 @@
+module Spec.Matrix.S1_1.B8.ConductorChannels
+
+fn parser() -> Int = 1
+
+fn sink(value: Int) -> Int = value
+
+fn pipeline() -> ExecutionGraph<Unit, Int> =
+  std.concurrency.plan.then_step(
+    std.concurrency.plan.flow(parser),
+    sink,
+  )
+
+fn main() -> Int {
+  0
+}

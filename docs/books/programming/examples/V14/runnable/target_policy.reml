@@ -1,0 +1,16 @@
+module Book.V14.TargetPolicy
+
+type Target = Native | WasmCore | WasiCommand
+type Feature = PureCompute | FileRead | NativeFfi
+
+fn supported(target: Target, feature: Feature) -> bool {
+  match (target, feature) with
+    | (_, Feature.PureCompute) -> true
+    | (Target.Native, _) -> true
+    | (Target.WasiCommand, Feature.FileRead) -> true
+    | _ -> false
+}
+
+fn main() -> int {
+  if supported(WasiCommand, FileRead) && !supported(WasmCore, NativeFfi) then 0 else 1
+}

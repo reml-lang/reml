@@ -1,0 +1,25 @@
+module Runtime.Smoke.StdCanonicalEncodeSchemaApplyConflictingRequired
+
+use std.collections.list as List
+use std.encode.schema as Schema
+
+fn build_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:int:required", |_builder| ())
+
+fn conflicting_patch() -> Patch<Json> =
+  Schema.combine_patches(
+    Schema.set_required("trace_id", true),
+    Schema.set_required("trace_id", false),
+  )
+
+fn main() -> Int {
+  let original = build_schema()
+  let patched = Schema.apply_patch(original, conflicting_patch())
+  let diff = Schema.diff(build_schema(), patched)
+  match List.head(diff.modified) with
+  | Some(change) ->
+      if change.previous.required then
+        if change.current.required then 2 else 0
+      else 3
+  | Option.None -> 1
+}

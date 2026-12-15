@@ -1,0 +1,33 @@
+fn numbers() -> Buffer<i64> {
+  let _ = std.io.println("buffer source")
+  let items: List<i64> = [4, 3, 1, 6, 8, 7, 2]
+  Buffer(items)
+}
+
+fn main() -> i64 {
+  let values = numbers()
+  var trace: i64 = 0
+  for value in values {
+    if value == 3 then {
+      let _ = std.io.println("continue")
+      continue
+    }
+    if value == 8 then {
+      let _ = std.io.println("break")
+      break
+    }
+    trace = trace * 10 + value
+  }
+  values[0] = 42
+  var updated: i64 = 0
+  for value in values {
+    updated = value
+    break
+  }
+  if trace == 416 {
+    let _ = std.io.println("visited 416")
+    updated
+  } else {
+    1
+  }
+}

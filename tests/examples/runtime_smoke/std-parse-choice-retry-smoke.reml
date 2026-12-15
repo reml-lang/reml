@@ -1,0 +1,65 @@
+module Runtime.Smoke.StdParseChoiceRetry
+
+use std.parse as Parse
+
+fn succeeds(parser: Parser<Str>, input: Str, expected: Str) -> Bool =
+  match Parse.run(Parse.located(parser), input, Parse.run_config.default()).value with
+  | Some(located) -> located.value == expected
+  | Option.None -> false
+
+fn fails(parser: Parser<Str>, input: Str) -> Bool =
+  match Parse.run(Parse.located(parser), input, Parse.run_config.default()).value with
+  | Option.None -> true
+  | Some(_) -> false
+
+fn verify_retry() -> Result<Int, StreamAccessError> {
+  let config = Parse.run_config.default()
+  let b = Parse.string("b")
+  let c = Parse.string("c")
+  let left = Parse.preceded(Parse.string("a"), b)
+  let right = Parse.string("ac")
+  let retry = Parse.or(Parse.attempt(left), right)
+  let cut_left = Parse.preceded(Parse.cut_here(), left)
+  let empty_left = Parse.preceded(Parse.string(""), Parse.string("z"))
+  let successful_lookahead = Parse.lookahead(Parse.preceded(Parse.cut_here(), Parse.string("a")))
+  let ordinary = succeeds(Parse.or(empty_left, right), "ac", "ac") &&
+    fails(Parse.or(left, right), "ac") &&
+    succeeds(retry, "ac", "ac") &&
+    fails(Parse.or(Parse.attempt(cut_left), right), "ac")
+  let lookahead = succeeds(Parse.or(Parse.lookahead(left), right), "ac", "ac") &&
+    succeeds(Parse.or(Parse.preceded(successful_lookahead, b), right), "ac", "ac") &&
+    fails(Parse.or(Parse.lookahead(cut_left), right), "ac")
+
+  let unicode_prefix = Parse.string("あ")
+  let far = Parse.attempt(Parse.preceded(unicode_prefix, b))
+  let other_far = Parse.attempt(Parse.preceded(unicode_prefix, c))
+  let near = Parse.string("z")
+  let tied = Parse.located(Parse.choice([far, other_far, far]))
+  let different = Parse.located(Parse.or(far, near))
+  let tie_message = Parse.diagnostics_first_message(Parse.run(tied, "あ🙂", config))
+  let far_message = Parse.diagnostics_first_message(Parse.run(different, "あ🙂", config))
+  let diagnostic_ok = tie_message == "error[parse.expected] at 3..7: unexpected \"🙂\"; expected b, c" &&
+    far_message == "error[parse.expected] at 3..7: unexpected \"🙂\"; expected b"
+
+  let pending = Parse.stream.run_stream_v2(
+    retry,
+    Parse.stream.feeder("a", false),
+    Parse.stream.config_v2(64, 64, 0, 1024, false),
+  )
+  let continuation = try Parse.stream.take_continuation_v2(pending)
+  let complete = Parse.stream.resume_v2(continuation, "c")
+  let stream_ok = match (try Parse.stream.state_v2(pending), try Parse.stream.state_v2(complete)) with
+    | (StreamState.NeedMore, StreamState.Complete(parsed, _)) -> parsed.value == Some("ac")
+    | _ -> false
+
+  Ok(if !ordinary then 1
+     else if !lookahead then 2
+     else if !diagnostic_ok then 3
+     else if !stream_ok then 4
+     else 0)
+}
+
+fn main() -> Int =
+  match verify_retry() with
+  | Ok(status) -> status
+  | Err(_) -> 5

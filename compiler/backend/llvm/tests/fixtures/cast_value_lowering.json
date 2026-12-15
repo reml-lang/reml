@@ -1,0 +1,2032 @@
+[
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "SignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "UnsignedInt { bits: 8 }",
+    "value": "EmittedValue { ty: \"i8\", operand: \"%numeric_cast3\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"8\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i8\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "SignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "UnsignedInt { bits: 16 }",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "SignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_u641 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "UnsignedInt { bits: 32 }",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%numeric_cast3\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_u642 to i32\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i642\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i642\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i641\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i641\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i641\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "SignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_i642\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u642\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u642\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u641\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u641\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u641\", instrs: [Located { instr: Call { result: Some(\"%cast_u641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "UnsignedInt { bits: 64 }",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%cast_u642\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_u642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_float_to_int_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_i641\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = trunc i64 %cast_i641 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "SignedInt { bits: 7 }",
+    "value": "EmittedValue { ty: \"i7\", operand: \"%numeric_cast3\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_i642\"), ret_ty: \"i64\", callee: \"@reml_cast_int_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"0\"), (\"i32\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %cast_i642 to i7\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = fptrunc double %cast_int_to_f642 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = fptrunc double %cast_int_to_f642 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_f642\"), ret_ty: \"double\", callee: \"@reml_cast_float_to_float_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = fptrunc double %cast_f642 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_f641\"), ret_ty: \"double\", callee: \"@reml_cast_float_to_float_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = fptrunc double %cast_f641 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = fptrunc double %cast_int_to_f642 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast3\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = fptrunc double %cast_int_to_f642 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_int_to_f641\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = fptrunc double %cast_int_to_f641 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast2\", instrs: [Located { instr: Call { result: Some(\"%cast_int_to_f641\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast2 = fptrunc double %cast_int_to_f641 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "Float { bits: 32 }",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast3\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"32\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = fptrunc double %cast_int_to_f642 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_f642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_f642\"), ret_ty: \"double\", callee: \"@reml_cast_float_to_float_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_f641\", instrs: [Located { instr: Call { result: Some(\"%cast_f641\"), ret_ty: \"double\", callee: \"@reml_cast_float_to_float_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f641\", instrs: [Located { instr: Call { result: Some(\"%cast_int_to_f641\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f641\", instrs: [Located { instr: Call { result: Some(\"%cast_int_to_f641\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "Float { bits: 64 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"64\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%bool_to_i641\"), (\"i32\", \"2\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%char_to_i641\"), (\"i32\", \"3\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_f642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_f642\"), ret_ty: \"double\", callee: \"@reml_cast_float_to_float_checked\", args: [(\"double\", \"%numeric_cast1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_f641\", instrs: [Located { instr: Call { result: Some(\"%cast_f641\"), ret_ty: \"double\", callee: \"@reml_cast_float_to_float_checked\", args: [(\"double\", \"%source\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%numeric_cast1\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f641\", instrs: [Located { instr: Call { result: Some(\"%cast_int_to_f641\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f641\", instrs: [Located { instr: Call { result: Some(\"%cast_int_to_f641\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%source\"), (\"i32\", \"1\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "Float { bits: 16 }",
+    "value": "EmittedValue { ty: \"double\", operand: \"%cast_int_to_f642\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_int_to_f642\"), ret_ty: \"double\", callee: \"@reml_cast_int_to_float_checked\", args: [(\"i64\", \"%unbox_i641\"), (\"i32\", \"0\"), (\"i32\", \"16\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%source\", instrs: [] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%cast_bool2\", instrs: [Located { instr: Raw(\"%char_to_i641 = zext i32 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_bool2\"), ret_ty: \"i1\", callee: \"@reml_cast_to_bool_from_int\", args: [(\"i64\", \"%char_to_i641\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%cast_bool2\", instrs: [Located { instr: Raw(\"%numeric_cast1 = fpext float %source to double\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_bool2\"), ret_ty: \"i1\", callee: \"@reml_cast_to_bool_from_float\", args: [(\"double\", \"%numeric_cast1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%cast_bool1\", instrs: [Located { instr: Call { result: Some(\"%cast_bool1\"), ret_ty: \"i1\", callee: \"@reml_cast_to_bool_from_float\", args: [(\"double\", \"%source\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%cast_bool2\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_bool2\"), ret_ty: \"i1\", callee: \"@reml_cast_to_bool_from_int\", args: [(\"i64\", \"%numeric_cast1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%cast_bool2\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_bool2\"), ret_ty: \"i1\", callee: \"@reml_cast_to_bool_from_int\", args: [(\"i64\", \"%numeric_cast1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%cast_bool1\", instrs: [Located { instr: Call { result: Some(\"%cast_bool1\"), ret_ty: \"i1\", callee: \"@reml_cast_to_bool_from_int\", args: [(\"i64\", \"%source\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%cast_bool1\", instrs: [Located { instr: Call { result: Some(\"%cast_bool1\"), ret_ty: \"i1\", callee: \"@reml_cast_to_bool_from_int\", args: [(\"i64\", \"%source\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%cast_bool2\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_bool2\"), ret_ty: \"i1\", callee: \"@reml_cast_to_bool_from_int\", args: [(\"i64\", \"%unbox_i641\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Bool",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%cast_char2\", instrs: [Located { instr: Raw(\"%bool_to_i641 = zext i1 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_char2\"), ret_ty: \"i32\", callee: \"@reml_cast_int_to_char_checked\", args: [(\"i64\", \"%bool_to_i641\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Char",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%source\", instrs: [] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float32",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%cast_char2\", instrs: [Located { instr: Call { result: Some(\"%cast_char2\"), ret_ty: \"i32\", callee: \"@reml_cast_int_to_char_checked\", args: [(\"i64\", \"%source\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Float64",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%cast_char2\", instrs: [Located { instr: Call { result: Some(\"%cast_char2\"), ret_ty: \"i32\", callee: \"@reml_cast_int_to_char_checked\", args: [(\"i64\", \"%source\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int8",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%cast_char2\", instrs: [Located { instr: Raw(\"%numeric_cast1 = sext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_char2\"), ret_ty: \"i32\", callee: \"@reml_cast_int_to_char_checked\", args: [(\"i64\", \"%numeric_cast1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt8",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%cast_char2\", instrs: [Located { instr: Raw(\"%numeric_cast1 = zext i8 %source to i64\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_char2\"), ret_ty: \"i32\", callee: \"@reml_cast_int_to_char_checked\", args: [(\"i64\", \"%numeric_cast1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Int64",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%cast_char1\", instrs: [Located { instr: Call { result: Some(\"%cast_char1\"), ret_ty: \"i32\", callee: \"@reml_cast_int_to_char_checked\", args: [(\"i64\", \"%source\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "UInt64",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%cast_char1\", instrs: [Located { instr: Call { result: Some(\"%cast_char1\"), ret_ty: \"i32\", callee: \"@reml_cast_int_to_char_checked\", args: [(\"i64\", \"%source\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare i64 @reml_cast_int_checked(i64, i32, i32, i32)",
+      "declare i64 @reml_cast_float_to_int_checked(double, i32, i32)",
+      "declare double @reml_cast_int_to_float_checked(i64, i32, i32)",
+      "declare double @reml_cast_float_to_float_checked(double, i32)",
+      "declare i1 @reml_cast_to_bool_from_int(i64)",
+      "declare i1 @reml_cast_to_bool_from_float(double)",
+      "declare i32 @reml_cast_int_to_char_checked(i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "source_type": "Pointer",
+    "target": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%cast_char2\", instrs: [Comment(\"as-cast source unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i641\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%source\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%cast_char2\"), ret_ty: \"i32\", callee: \"@reml_cast_int_to_char_checked\", args: [(\"i64\", \"%unbox_i641\")] }, debug_expr_id: 0 }] }"
+  }
+]

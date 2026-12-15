@@ -1,0 +1,26 @@
+fn check_attempt(attempt: i64) -> i64 {
+  defer { let _ = std.io.println("呼び出し先の後始末") }
+  if attempt == 2 then { panic("ループ本体の失敗") }
+  attempt
+}
+
+fn main() -> i64 {
+  var attempt: i64 = 0
+  defer { let _ = std.io.println("main の後始末") }
+  loop {
+    attempt = attempt + 1
+    defer { let _ = std.io.println("外側のループの後始末") }
+    while true {
+      defer { let _ = std.io.println("内側で先に登録した後始末") }
+      defer {
+        let _ = std.io.println("内側で後から登録した後始末")
+        if attempt == 2 then { panic("後始末の失敗") }
+      }
+      let _ = check_attempt(attempt)
+      defer { let _ = std.io.println("呼び出し後に登録した後始末") }
+      break
+    }
+    if attempt == 1 then { continue }
+    break 42
+  }
+}

@@ -1,0 +1,25 @@
+use std.math.bits as Bits
+use std.math.modular as Mod
+
+fn main() -> int {
+  let max: u64 = 18446744073709551615
+  let large_prime: u64 = 18446744073709551557
+  if Mod.mul(max - 1, max - 1, max) != 1 then return 1
+  if Mod.mul(max, max, large_prime) != 3364 then return 2
+  if Mod.mul(max, max, 1) != 0 || Mod.mul(0, max, large_prime) != 0 then return 3
+  if Mod.pow(2, max, 17) != 9 then return 4
+  if Mod.pow(0, 0, large_prime) != 1 || Mod.pow(max, 0, 1) != 0 then return 5
+  if Mod.pow(max - 1, 2, max) != 1 then return 6
+
+  let zero8: u8 = 0
+  let zero16: i16 = 0
+  let zero32: u32 = 0
+  let zero64: i64 = 0
+  if Bits.trailing_zeros(zero8) != 8 || Bits.trailing_zeros(zero16) != 16 then return 7
+  if Bits.trailing_zeros(zero32) != 32 || Bits.trailing_zeros(zero64) != 64 then return 8
+  let negative: i8 = -128
+  let high_bit: u64 = 9223372036854775808
+  if Bits.trailing_zeros(negative) != 7 || Bits.trailing_zeros(high_bit) != 63 then return 9
+  if Bits.trailing_zeros(max) != 0 then return 10
+  0
+}

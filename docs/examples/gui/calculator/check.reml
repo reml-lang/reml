@@ -1,0 +1,34 @@
+// 画面のラベルから実際にボタンに割り当てたメッセージを取り出す。
+fn press(m: Model, label: string) -> Model {
+  for item in view(m).nodes {
+    if item.node.label == label {
+      if let Some(msg) = item.action { return update(m, msg) }
+    }
+  }
+  panic("ボタンが見つかりません")
+}
+
+fn keys(labels: List<string>) -> Model {
+  var m = initial()
+  for label in labels { m = press(m, label) }
+  let _ = println(view(m).nodes[1].node.label)
+  m
+}
+
+fn main() -> int {
+  let sum = keys(["1", "2", "+", "3", "="])
+  assert(press(sum, "7").display == "7")
+  let product = keys(["2", "+", "3", "×", "4", "="])
+  assert(product.display == "20.0")
+
+  // 「+」を「−」に訂正し、小数点の二度押しも試す。
+  let difference = keys(["1", "+", "−", "3", "="])
+  assert(difference.display == "-2.0")
+  let half = keys(["1", ".", ".", "5", "÷", "3", "="])
+  assert(half.display == "0.5")
+
+  let error = keys(["7", "÷", "0", "="])
+  assert(press(error, "C").display == "0")
+  assert(press(error, "8").error == "")
+  0
+}

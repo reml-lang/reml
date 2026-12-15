@@ -1,0 +1,5 @@
+module Book.V14.UnsafeResultType
+
+unsafe fn main() -> int {
+  unsafe { "not-an-int" }
+}

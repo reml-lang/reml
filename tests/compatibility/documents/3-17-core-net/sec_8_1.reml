@@ -1,0 +1,36 @@
+use builtin.std as Core;
+use builtin.std.net.http;
+use builtin.std.net.url;
+use builtin.std.text;
+
+fn parse_http_url(text: Str) -> Result<Url, Http.HttpError> {
+  match std.net.url.parse(text) with
+  | Ok(url) -> Ok(url)
+  | Err(err) -> Err({
+      kind: Http.HttpErrorKind.InvalidUrl,
+      message: err.message,
+      diagnostic_key: "net.http.invalid_url",
+      status: None,
+      cause: None,
+    })
+}
+
+fn get_text(url_text: Str) -> Result<Http.Response, Http.HttpError>  // effect {net}
+{
+  let url = try parse_http_url(url_text);
+  let headers = std.collections.map.empty_map();
+  let client = std.net.http.client({
+    timeout_ms: Some(1500),
+    max_redirects: 2,
+    default_headers: headers,
+  });
+
+  let request = {
+    method: Http.HttpMethod.Get,
+    url: url,
+    headers: headers,
+    body: std.text.utf8.encode(""),
+  };
+
+  std.net.http.request(client, request)
+}

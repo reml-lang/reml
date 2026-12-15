@@ -1,0 +1,19 @@
+module Examples.Native.LlvmIr.LlvmIrAddI32
+
+@cfg(target_family: "unix")
+@unstable("llvm_ir")
+unsafe fn add_i32(a: Int32, b: Int32) -> Int32 !{native}
+{
+  unsafe {
+    llvm_ir!(i32) {
+      "%0 = add nsw i32 $0, $1",
+      inputs(a, b)
+    }
+  }
+}
+
+fn main() -> Str !{native}
+{
+  "llvm_ir_add_i32=checked"
+  0
+}

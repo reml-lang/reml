@@ -1,0 +1,9 @@
+module Book.V11.TcpReadDirect
+
+use std.net.socket.tcp as Tcp
+
+fn probe(stream: TcpStream) -> Result<bytes, NetError> {  // effect {net}
+  Tcp.read(stream, 4096)
+}
+
+fn main() -> int { 0 }

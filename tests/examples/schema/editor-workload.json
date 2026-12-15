@@ -1,0 +1,15 @@
+{
+  "schema": "reml.editor-workload/1",
+  "id": "ascii_insert_smoke",
+  "seed": 7,
+  "initial_fixture": "fixtures/small/empty.txt",
+  "initial_fixture_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "expected_final_sha256": "3253e68b96a594921535431071f916e1daacf8295c53e7973c793c6c763d6953",
+  "commands": [
+    { "kind": "insert", "text": "fn main() -> Int { 0 }\n" },
+    { "kind": "move_left", "units": 2 },
+    { "kind": "delete_backward", "units": 1 },
+    { "kind": "undo" },
+    { "kind": "redo" }
+  ]
+}

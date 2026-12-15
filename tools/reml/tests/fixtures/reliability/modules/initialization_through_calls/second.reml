@@ -1,0 +1,4 @@
+module Second
+use package.First as First
+
+pub fn read() -> Int64 { First.first }

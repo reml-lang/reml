@@ -1,0 +1,6 @@
+use std.encode.json as Json
+
+fn main() -> Str {
+  let source = "owned-json-text"
+  Json.stringify(Some(Json.string(source)))
+}

@@ -1,0 +1,92 @@
+module Spec.Matrix.S3_7.B4.ConfigDiagnosticsExtensions
+
+use std.system.config as Config
+
+type alias Map<K, V> = [(K, V)]
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Manifest = { name: Str }
+
+type alias Diagnostic = {
+  code: Str,
+  message: Str,
+}
+
+type alias AuditSink = {
+  id: Str,
+}
+
+type alias ConfigCompatibilityDigest = {
+  format: Str,
+  profile: Str,
+  stage: Str,
+}
+
+type alias ConfigLintContext = {
+  source: Str,
+  manifest_path: Option<Str>,
+  profile: Str,
+  compatibility: Option<ConfigCompatibilityDigest>,
+  snapshot: Option<Str>,
+}
+
+type alias ConfigIssue = {
+  key_path: List<Str>,
+  feature_guard: Option<Str>,
+  schema_id: Option<Str>,
+  diff_summary: Option<Str>,
+}
+
+type alias ConfigDiagnosticExtension = {
+  source: Str,
+  manifest_path: Option<Str>,
+  key_path: List<Str>,
+  profile: Str,
+  compatibility: Option<ConfigCompatibilityDigest>,
+  feature_guard: Option<Str>,
+  schema: Option<Str>,
+  diff: Option<Str>,
+  snapshot: Option<Str>,
+}
+
+type alias ResolveCompatOptions = {
+  source: Str,
+}
+
+type alias ResolvedConfigCompatibility = {
+  source: Str,
+}
+
+fn check_manifest(manifest: Manifest) -> Result<(), Diagnostic> = Ok(())
+
+fn report_manifest(manifest: Manifest, audit: AuditSink) -> Result<(), Diagnostic> =
+  check_manifest(manifest)
+
+fn resolve_runtime_config(options: ResolveCompatOptions) -> ResolvedConfigCompatibility =
+  Config.resolve_compat(options)
+
+fn config_extension_from_ctx(
+  ctx: ConfigLintContext,
+  issue: ConfigIssue
+) -> ConfigDiagnosticExtension =
+  {
+    source : ctx.source,
+    manifest_path : ctx.manifest_path,
+    key_path : issue.key_path,
+    profile : ctx.profile,
+    compatibility : ctx.compatibility,
+    feature_guard : issue.feature_guard,
+    schema : issue.schema_id,
+    diff : issue.diff_summary,
+    snapshot : ctx.snapshot,
+  }
+
+
+fn main() -> Int = 0

@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_INPUT="${1:-.}"
+ROOT=$(cd "$ROOT_INPUT" && pwd)
+RUN_ID="${REML_S6_3_RUN_ID:-PH6-S6.3-$(date '+%Y%m%dT%H%M%S%z')}"
+PLAN="$ROOT/docs/plans/reml-std-parse-production-hardening-20260829"
+REPORT="$ROOT/reports/build-artifacts/std-parse-production-hardening/$RUN_ID"
+SOURCE="$ROOT/tests/examples/runtime_smoke/std-parse-typed-token-ph6-smoke.reml"
+CASE="$REPORT/typed-token"
+FRONTEND="$ROOT/compiler/frontend/target/debug/reml_frontend"
+INTERPRETER="$ROOT/compiler/interpreter/target/debug/reml_mir_run"
+BACKEND="$ROOT/compiler/backend/llvm/target/debug/reml_backend"
+LLC="${REML_LLVM_LLC:-/opt/homebrew/opt/llvm@19/bin/llc}"
+CLANG="${REML_CLANG:-/opt/homebrew/opt/llvm@19/bin/clang}"
+
+test ! -e "$REPORT" || { echo "refusing to overwrite existing run: $REPORT" >&2; exit 2; }
+mkdir -p "$CASE"
+
+rustc --edition=2021 "$PLAN/scripts/build-surface-inventory.rs" -o "$REPORT/build-surface-inventory"
+"$REPORT/build-surface-inventory" generate "$ROOT" "$REPORT/current-surface.csv" \
+  >"$REPORT/surface.log" 2>&1
+test "$(awk -F, 'NR > 1 { count++ } END { print count+0 }' "$REPORT/current-surface.csv")" = 209
+for operation in token_view_any token_view_kind token_view_lexeme token_decode; do
+  grep -Fq "\"std.parse.$operation\",\"direct_native\"" "$REPORT/current-surface.csv"
+done
+for type_name in LexDiagnostic TokenView TypedToken; do
+  grep -Fq "\"canonicalPath\": \"$type_name\"" \
+    "$ROOT/compiler/contracts/data/stdlib/v3/families/parse.json"
+done
+
+cargo test --offline --manifest-path "$ROOT/compiler/contracts/Cargo.toml" --lib \
+  >"$REPORT/contracts-tests.log" 2>&1
+cargo test --offline --manifest-path "$ROOT/compiler/runtime/Cargo.toml" --lib \
+  parse::ffi::canonical_execution_differential_tests::optional_string_projects_to_nullable_native_value -- --exact --nocapture \
+  >"$REPORT/runtime-option-abi.log" 2>&1
+
+cargo build --offline --manifest-path "$ROOT/compiler/frontend/Cargo.toml" --bin reml_frontend \
+  >"$REPORT/frontend-build.log" 2>&1
+cargo build --offline --manifest-path "$ROOT/compiler/interpreter/Cargo.toml" --bin reml_mir_run \
+  >"$REPORT/interpreter-build.log" 2>&1
+cargo build --offline --manifest-path "$ROOT/compiler/backend/llvm/Cargo.toml" --bin reml_backend \
+  >"$REPORT/backend-build.log" 2>&1
+cargo build --offline --manifest-path "$ROOT/compiler/runtime/Cargo.toml" \
+  >"$REPORT/runtime-build.log" 2>&1
+
+MIR="$CASE/typed-token.mir.json"
+LLVM="$CASE/typed-token.ll"
+OBJECT="$CASE/typed-token.o"
+BINARY="$CASE/typed-token"
+"$FRONTEND" --emit-mir "$MIR" "$SOURCE" >"$CASE/frontend.log" 2>&1
+"$INTERPRETER" "$MIR" --print-main-result >"$CASE/mir.stdout.log" 2>"$CASE/mir.stderr.log"
+"$BACKEND" --mir "$MIR" --emit-llvm "$LLVM" --target native >"$CASE/backend.log" 2>&1
+"$LLC" -filetype=obj "$LLVM" -o "$OBJECT" >"$CASE/llc.log" 2>&1
+
+SDKROOT_VALUE="${REML_SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
+"$CLANG" -isysroot "$SDKROOT_VALUE" -Wl,-syslibroot,"$SDKROOT_VALUE" \
+  "$OBJECT" "$ROOT/compiler/runtime/target/debug/libreml_runtime.a" \
+  "$ROOT/compiler/runtime/native/build/libreml_runtime.a" \
+  -Wl,-u,_reml_runtime_unicode_to_casefold \
+  -framework CoreFoundation -framework CoreServices -lSystem -o "$BINARY" \
+  >"$CASE/link.log" 2>&1
+"$BINARY" >"$CASE/native.stdout.log" 2>"$CASE/native.stderr.log"
+cmp "$CASE/mir.stdout.log" "$CASE/native.stdout.log" >"$CASE/stdout.diff"
+grep -Fq 'std.parse typed token view=ok' "$CASE/native.stdout.log"
+grep -Fq 'std.parse typed token decode=ok' "$CASE/native.stdout.log"
+grep -Fq 'std.parse typed token unicode=ok' "$CASE/native.stdout.log"
+grep -Fq 'std.parse typed token number=ok' "$CASE/native.stdout.log"
+grep -Fq 'std.parse typed token string=ok' "$CASE/native.stdout.log"
+grep -Fq 'std.parse typed token invalid=ok' "$CASE/native.stdout.log"
+grep -Fq 'std.parse typed token=ok' "$CASE/native.stdout.log"
+
+shasum -a 256 \
+  "$SOURCE" \
+  "$ROOT/compiler/contracts/src/stdlib/v3/declaration_catalog/parse.rs" \
+  "$ROOT/compiler/frontend/src/typeck/driver/stdlib_surface/values/parse.rs" \
+  "$ROOT/compiler/interpreter/src/lib.rs" \
+  "$ROOT/compiler/parse-plan/src/lib.rs" \
+  "$ROOT/compiler/runtime/src/parse/ffi.rs" \
+  "$ROOT/compiler/backend/llvm/src/generated/stdlib_v3/parse.rs" \
+  "$0" >"$REPORT/sha256.txt"
+
+{
+  echo 'schema=reml.std.parse.typed-token-public-parity/1'
+  echo 'public_types=3/3'
+  echo 'public_operations=4/4'
+  echo 'surface_total=209'
+  echo 'contract_route=direct_native:4/4'
+  echo 'mir=pass'
+  echo 'native_aot=pass'
+  echo 'stdout_differential=0'
+  echo 'token_view_fields=kind;lexeme;span;channel'
+  echo 'named_decoder=pass'
+  echo 'typed_public_corpus=keyword;unicode_identifier;number_decode;string;invalid_token'
+  echo 'option_native_abi=nullable'
+  echo 'linux_validation=excluded_by_scope'
+  echo 'time_dependent_security_closeout=excluded_by_scope'
+  echo 'result=pass'
+  echo "run_id=$RUN_ID"
+} >"$REPORT/summary.txt"
+
+echo "S6.3 typed token public parity passed: $RUN_ID"

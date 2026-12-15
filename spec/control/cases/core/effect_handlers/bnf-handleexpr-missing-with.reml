@@ -1,0 +1,24 @@
+module Spec.Language.Chapter1.Effects.MissingWith
+
+use std.errors
+
+// BNF: HandleExpr（docs/spec/1-5-formal-grammar-bnf.md §4）。`with` を欠落させたエラーケース。
+effect Console : io {
+  operation log : Str -> Unit
+}
+
+fn emit() {
+  perform Console.log("ping")
+}
+
+fn main() {
+  handle emit()
+    handler Console {
+      operation log(message, resume) {
+        resume(())
+      }
+      return value {
+        value
+      }
+    }
+}

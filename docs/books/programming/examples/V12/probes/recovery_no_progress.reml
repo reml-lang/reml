@@ -1,0 +1,29 @@
+module Book.V12.ProbeRecoveryNoProgress
+use std.parse as Parse
+
+fn collect_config() -> RunConfig {
+  let profile = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 2)
+  Parse.run_config.with_recovery(Parse.run_config.default(), profile)
+}
+
+fn failed_without_recovery(result: ParseResult<string>) -> bool {
+  match result.value with
+  | Option.None -> !result.recovered
+  | Some(_) -> false
+}
+
+fn main() -> int {
+  let empty_sync = Parse.run(
+    Parse.recover_with_default(Parse.int10(), Parse.ok(()), "default"),
+    "x",
+    collect_config(),
+  )
+  let missing_sync = Parse.run(
+    Parse.recover_with_default(Parse.int10(), Parse.symbol(Parse.ok(()), ";"), "default"),
+    "x",
+    collect_config(),
+  )
+  if failed_without_recovery(empty_sync) && failed_without_recovery(missing_sync)
+  then 0
+  else 1
+}

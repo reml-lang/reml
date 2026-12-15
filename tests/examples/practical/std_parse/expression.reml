@@ -1,0 +1,12 @@
+module Examples.Practical.StdParse.Expression
+
+use std.parse as Parse
+
+fn main() -> int {
+  let atom = Parse.int10()
+  let grammar = atom.then(Parse.string("+")).then(atom)
+  match Parse.parse_all(grammar, "20+22").value with
+    | Some(_) -> { let _ = println("expression:ok"); 0 }
+    | Option.None -> 1
+}
+

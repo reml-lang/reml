@@ -1,0 +1,46 @@
+module Runtime.Smoke.StdCanonicalSystemFlagsValidate
+
+use std.system.cli as Cli
+use std.collections.list as List
+
+fn decode_text(value: Str) -> Result<Str, CliError> = Ok(value)
+
+enum Action =
+  | Parse(Str)
+  | Validate(Bool, Str)
+  | Format(Str, Str)
+
+fn validate_action(value: (Bool, Str)) -> Action {
+  let (strict, path) = value
+  Action.Validate(strict, path)
+}
+
+fn format_action(value: (Str, Str)) -> Action {
+  let (input, output) = value
+  Action.Format(input, output)
+}
+
+fn command() -> CliCommand<Action> {
+  let input = Cli.positional("input", "input file", decode_text)
+  let output = Cli.positional("output", "output file", decode_text)
+  let strict = Cli.flag("strict", "strict mode")
+  let parse = Cli.command("parse", "parse input", Cli.map(input, |path| Action.Parse(path)))
+  let validate = Cli.command("validate", "validate input", Cli.map(Cli.zip(strict, input), validate_action))
+  let format = Cli.command("format", "format input", Cli.map(Cli.zip(input, output), format_action))
+  let commands = List.push_back(List.push_back(List.singleton(parse), validate), format)
+  Cli.command("tool", "process source", Cli.subcommands(commands))
+}
+
+fn main() -> Int {
+  println("[std-canonical-system-flags-validate] start")
+  let args = List.push_back(List.push_back(List.singleton("validate"), "--strict"), "sample.reml")
+  match Cli.parse(command(), args) with
+  | Ok(Action.Validate(strict, path)) -> {
+    println("[std-canonical-system-flags-validate] checkpoint: parsed")
+    if strict && path == "sample.reml" then {
+      println("[std-canonical-system-flags-validate] end")
+      0
+    } else { 1 }
+  }
+  | _ -> 1
+}

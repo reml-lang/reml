@@ -1,0 +1,19 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {"name": "reml-frontend", "version": "0.0.0"},
+  "target_contract": {"name": "reml-backend-mir", "version": "0.4"},
+  "functions": [
+    {
+      "name": "main", "return_type": "i64", "body": 2,
+      "exprs": [
+        {"id": 0, "ty": "() -> f64", "kind": {"kind": "identifier", "ident": {"name": "sample", "span": {"start": 0, "end": 6}}}},
+        {"id": 1, "ty": "f64", "kind": {"kind": "call", "callee": 0, "args": []}},
+        {"id": 2, "ty": "i64", "kind": {"kind": "as_cast", "expr": 1, "target": {"kind": "signed_int", "bits": 64}}}
+      ]
+    },
+    {
+      "name": "sample", "return_type": "f64", "body": 0,
+      "exprs": [{"id": 0, "ty": "f64", "kind": {"kind": "literal", "value": {"kind": "float", "raw": "42.5"}}}]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+use std.collections.iter as Iter
+use std.random as Random
+
+fn main() -> int {
+  let weather = ["晴れ", "曇り", "雨"]
+  // 行は今日、列は翌日の天気。各要素は左から加えた重み。
+  let thresholds: int[3][3] = [
+    [6, 8, 8],
+    [2, 6, 8],
+    [1, 4, 8],
+  ]
+
+  let rng = Random.seeded(1, RandomAlgorithm.Stable)
+  var state = 0
+  let _ = printf("0日目 {}\n", weather[state])
+
+  for day in 1..=12 {
+    let draw = match Random.int(rng, 0..8) with
+    | Ok(value) -> value
+    | Err(_) -> panic("抽選範囲が不正です")
+
+    let row = thresholds[state]
+    state = match Iter.find(Iter.range(0, len(row), 1), |i| draw < row[i]) with
+    | Some(next) -> next
+    | .None -> panic("遷移の重みが不正です")
+
+    let _ = printf("{}日目 {}\n", day, weather[state])
+  }
+  0
+}

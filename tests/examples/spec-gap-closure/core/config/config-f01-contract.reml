@@ -1,0 +1,11 @@
+module Spec.GapClosure.Std.Config.F01
+
+
+
+fn main() -> Int {
+  let _ = println("[config-f01] start")
+  let _ = println("[config-f01] expect arity mismatch at std.system.config.compatibility_profile()")
+  let _ = std.system.config.compatibility_profile()
+  let _ = println("[config-f01] unexpected: typecheck passed")
+  0
+}

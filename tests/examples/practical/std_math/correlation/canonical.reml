@@ -1,0 +1,32 @@
+module Examples.Practical.StdMath.Correlation.Canonical
+
+use std.collections.list as List
+
+fn x_values() -> Iter<float> {
+  List.iter(
+    List.push_back(
+      List.push_back(
+        List.push_back(List.empty(), 1.0),
+        2.0
+      ),
+      3.0
+    )
+  )
+}
+
+fn y_values() -> Iter<float> {
+  List.iter(
+    List.push_back(
+      List.push_back(
+        List.push_back(List.empty(), 2.0),
+        4.0
+      ),
+      6.0
+    )
+  )
+}
+
+fn main() -> int {
+  let _ = std.math.correlation(x_values(), y_values())
+  0
+}

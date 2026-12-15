@@ -1,0 +1,25 @@
+module Examples.TicketsHigh
+use package(Gui).gui as Gui
+use package(Gui).gui.{View, Column, Row, Spacer, Text, Button}
+
+type Msg = Fewer | More
+
+fn total(n: int) -> int = n * 800 - (if n == 4 then 400 else 0)
+
+fn update(n: int, msg: Msg) -> int =
+  match msg with
+  | .Fewer -> if n > 1 then n - 1 else n
+  | .More -> if n < 4 then n + 1 else n
+
+fn view(n: int) -> View<Msg> = Column([
+  Text("星の劇場　{n}枚　合計 {total(n)} 円"),
+  Row([
+    Button("減らす", on_press: .Fewer, enabled: n > 1),
+    Spacer(),
+    Button("増やす", on_press: .More, enabled: n < 4),
+  ]),
+  when n == 4 then Text("4枚目は半額です"),
+], padding: 12, gap: 6)
+
+fn main() -> int =
+  Gui.run(title: "星の劇場", size: (340, 204), initial: 1, update: update, view: view)

@@ -1,0 +1,20 @@
+module Runtime.Smoke.AuthoringParseParserCaptureLifecycle
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let suffix = Parse.string("!")
+  let parser = Parse.and_then(Parse.string("x"), |_| suffix)
+  let result = Parse.run(parser, "x!", Parse.run_config.default())
+  let ok = match result.value with
+    | Some("!") -> true
+    | _ -> false
+
+  if ok then {
+    println("authoring parse parser capture lifecycle=ok")
+    0
+  } else {
+    println("authoring parse parser capture lifecycle=ng")
+    1
+  }
+}

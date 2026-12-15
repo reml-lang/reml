@@ -1,0 +1,38 @@
+module Tests.Sound.Calls
+
+// 同じラベルを GUI、音色と通常の関数で試す。
+fn slider(value: int, gain level: int = 1) -> int = value * level
+fn scale(value: int, by factor: int = 1) -> int = value * factor
+fn envelope(signal: int, gain: int = 1) -> Result<int, int> =
+  if gain < 0 then Err(7) else Ok(signal * gain)
+
+fn marked(n: int) -> int {
+  let _ = println("入力 {n}")
+  n
+}
+
+fn finish(signal: int, change: (int) -> int, offset: int) -> Result<int, int> {
+  let _ = println("後段 {signal}")
+  Ok(change(signal + offset))
+}
+
+fn piped(gain: int) -> Result<int, int> =
+  marked(3) |> try envelope(gain: gain) |> finish(offset: 1) with |x| { x * 2 }
+
+fn direct(gain: int) -> Result<int, int> {
+  try let value = envelope(marked(3), gain: gain)
+  finish(value, offset: 1) with |x| { x * 2 }
+}
+
+fn number(result: Result<int, int>) -> int =
+  match result with | Ok(n) -> n | Err(e) -> -e
+
+fn main() -> int {
+  let gain = 3
+  let by = 4
+  if slider(7, gain: gain) != 21 || slider(7) != 7 then return 1
+  if scale(9, by: by) != 36 || scale(9) != 9 then return 2
+  if number(piped(gain)) != 20 || number(direct(gain)) != 20 then return 3
+  if number(piped(-1)) != -7 || number(direct(-1)) != -7 then return 4
+  0
+}

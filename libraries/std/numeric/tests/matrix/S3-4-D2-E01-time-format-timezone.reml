@@ -1,0 +1,51 @@
+module Spec.Matrix.S3_4.D2.TimeFormatTimezone
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Diagnostic = { message: Str }
+
+type alias Timestamp = {
+  seconds: Int64,
+  nanos: Int32
+}
+
+type TimeFormat =
+  | Rfc3339
+  | Unix
+  | Custom(Str)
+
+fn format(ts: Timestamp, fmt: TimeFormat) -> Result<Str, Diagnostic> =
+  Ok("1970-01-01T00:00:00Z")
+
+fn parse(str: Str, fmt: TimeFormat) -> Result<Timestamp, Diagnostic> =
+  Ok({ seconds: 0, nanos: 0 })
+
+type alias Duration = {
+  seconds: Int64,
+  nanos: Int32
+}
+
+type alias TimeError = { message: Str }
+
+type alias Timezone = {
+  name: Str,
+  offset: Duration
+}
+
+fn utc() -> Timezone =
+  { name: "UTC", offset: { seconds: 0, nanos: 0 } }
+
+fn local() -> Result<Timezone, TimeError> =
+  Ok(utc())
+
+fn timezone(name: Str) -> Result<Timezone, TimeError> =
+  Ok({ name: name, offset: { seconds: 9 * 3600, nanos: 0 } })
+
+fn convert_timezone(ts: Timestamp, from: Timezone, to: Timezone) -> Result<Timestamp, TimeError> =
+  Ok(ts)
+
+fn main() -> Result<Str, Diagnostic> {
+  format({ seconds: 0, nanos: 0 }, Rfc3339)
+}

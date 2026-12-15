@@ -1,0 +1,35 @@
+{
+  "plugins": [
+    {
+      "ref": "reml:pkg/plugin.demo.runtime_smoke@0.1.0",
+      "bundle_path": "bundle.json",
+      "metadata": {
+        "plugin": {
+          "plugin_id": "plugin.demo.runtime_smoke",
+          "plugin_version": "0.1.0",
+          "capabilities": [
+            "plugin.demo.runtime_smoke.audit"
+          ],
+          "stage": "at_least:beta",
+          "signature": {
+            "scheme": "ed25519",
+            "value": "sig-metadata"
+          },
+          "runtime_artifacts": [
+            {
+              "kind": "wasm",
+              "target": "native",
+              "path_or_uri": "plugin/plugin.wasm",
+              "digest": "sha256:8d49c747c8eef917b7fe5662b67d03458adcab74ef1b11cd6cf29bfb89981fa7",
+              "signature": "sig-artifact",
+              "capability_profile": "safe",
+              "stage_requirement": {
+                "Exact": "stable"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

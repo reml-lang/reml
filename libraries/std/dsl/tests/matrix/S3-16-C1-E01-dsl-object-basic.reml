@@ -1,0 +1,47 @@
+module Spec.Matrix.S3_16.C1.DslObjectBasic
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Option<T> =
+  | Some(T)
+  | None
+
+
+type MethodId = Str
+
+type DispatchErrorKind =
+  | MethodNotFound
+  | ArityMismatch
+  | RuntimeFailure
+
+type DispatchError = { kind: DispatchErrorKind, message: Str }
+
+type ObjectHandle = { payload: Str, shape_id: Int }
+
+type MethodEntry = fn(ObjectHandle, List<Str>) -> Result<Str, DispatchError>
+
+type DispatchTable = { name: Str }
+
+fn method_speak(obj: ObjectHandle, _args: List<Str>) -> Result<Str, DispatchError> =
+  Ok(obj.payload)
+
+fn Object.lookup(table: DispatchTable, name: MethodId) -> Option<MethodEntry> =
+  if name == "speak" then Some(method_speak) else None
+
+fn Object.call(
+  table: DispatchTable,
+  obj: ObjectHandle,
+  name: MethodId,
+  args: List<Str>
+) -> Result<Str, DispatchError> =
+  match Object.lookup(table, name) with
+  | Some(entry) -> entry(obj, args)
+  | Option.None -> Err({ kind: MethodNotFound, message: "method not found" })
+
+fn main() -> Int {
+  match Object.call({ name: "Animal" }, { payload: "woof", shape_id: 1 }, "speak", []) with
+  | Ok(value) -> if value == "woof" then 1 else 0
+  | Err(_err) -> 0
+}

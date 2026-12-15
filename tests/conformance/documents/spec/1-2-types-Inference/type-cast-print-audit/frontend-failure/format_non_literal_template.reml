@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.FormatNonLiteralTemplate
+
+fn main() -> Int {
+  let template = "{{}}"
+  let s = format(template, 1)
+  0
+}

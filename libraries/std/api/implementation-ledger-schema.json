@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/stdlib-api-implementation-ledger-v1.json",
+  "title": "Reml標準ライブラリAPI実装台帳",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["api_id", "canonical_name", "api_kind", "family", "product", "surface_status", "work_package", "related_work_packages", "spec_owner", "contract_owner", "frontend_owner", "backend_owner", "runtime_owner", "test_owner", "implementation_status", "test_status", "reference_status", "availability_by_target", "semantic_fingerprint", "source_snapshot", "last_verified", "reopen_judgment", "evidence_refs", "physical_surface_count", "legacy_names"],
+    "properties": {
+      "api_id": {"type": "string", "minLength": 1},
+      "canonical_name": {"type": "string", "minLength": 1},
+      "api_kind": {"enum": ["function", "type", "constructor", "constant"]},
+      "family": {"type": "string", "minLength": 1},
+      "product": {"enum": ["portable-std", "runtime-profile", "official-package", "internal"]},
+      "surface_status": {"enum": ["logical-candidate", "physical-canonical", "physical-compatibility", "profile-artifact-canonical", "internal-only"]},
+      "work_package": {"type": "string", "pattern": "^P[0-9]{2}"},
+      "related_work_packages": {"type": "array", "items": {"type": "string", "pattern": "^P[0-9]{2}"}, "minItems": 1, "uniqueItems": true},
+      "spec_owner": {"type": "string", "minLength": 1},
+      "contract_owner": {"type": "string", "minLength": 1},
+      "frontend_owner": {"type": "string", "minLength": 1},
+      "backend_owner": {"type": "string", "minLength": 1},
+      "runtime_owner": {"type": "string", "minLength": 1},
+      "test_owner": {"type": "string", "minLength": 1},
+      "implementation_status": {"enum": ["unknown", "verified-existing", "contract-only", "frontend-only", "backend-only", "runtime-only", "test-only", "multi-layer-gap", "complete", "not-applicable"]},
+      "test_status": {"enum": ["unknown", "missing", "unit-only", "typecheck-only", "smoke-only", "fixed-pipeline", "complete", "not-applicable"]},
+      "reference_status": {"enum": ["pending", "input-ready", "generated", "verified"]},
+      "availability_by_target": {
+        "type": "object",
+        "additionalProperties": {"enum": ["unknown", "supported", "unsupported", "not-applicable", "not-audited"]}
+      },
+      "semantic_fingerprint": {"type": ["string", "null"]},
+      "source_snapshot": {"type": ["string", "null"]},
+      "last_verified": {"type": ["string", "null"]},
+      "reopen_judgment": {"type": ["string", "null"]},
+      "evidence_refs": {"type": "array", "items": {"type": "string"}},
+      "physical_surface_count": {"type": "integer", "minimum": 0},
+      "legacy_names": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+    },
+    "additionalProperties": true
+  }
+}

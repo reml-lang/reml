@@ -1,0 +1,37 @@
+module Runtime.Smoke.AuthoringIoDynamicTraitDispatch
+use std.io as IO
+
+fn exact<R: Reader>(reader: R, size: Int) -> Result<Bytes, IoError> !{io, mut} { reader.read_exact(size) }
+fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
+  match IO.reader_open("input.txt") with
+  | Err(_) -> 1
+  | Ok(reader) -> {
+    match exact(reader, 7) with
+    | Err(_) -> 2
+    | Ok(bytes) -> {
+      match IO.reader_open("input.txt") with
+      | Err(_) -> 3
+      | Ok(second) -> {
+        let zero = 0 as UInt8
+        let buffer = Buffer([zero, zero, zero, zero, zero, zero, zero])
+        match second.read(buffer) with
+        | Err(_) -> 4
+        | Ok(count) -> {
+          let copied = IO.with_writer(std.path.from_string("dynamic-output.txt"), |writer| {
+            let written = try writer.write(bytes)
+            let _ = try writer.flush()
+            Ok(written)
+          })
+          match copied with
+          | Err(_) -> 5
+          | Ok(written) -> {
+            if count == 7 && written == 7 && Result.is_err(reader.read_exact(1)) {
+              let _ = println("dynamic Reader Writer dispatch")
+              0
+            } else { 7 }
+          }
+        }
+      }
+    }
+  }
+}

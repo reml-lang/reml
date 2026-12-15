@@ -1,0 +1,12 @@
+module Spec.Matrix.S1_1.C1.BlockValue
+
+use std.errors
+
+fn main() -> Int {
+  let sum = {
+    let a = 1
+    let b = 2
+    a + b
+  }
+  sum
+}

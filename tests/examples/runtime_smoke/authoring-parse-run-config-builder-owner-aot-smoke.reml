@@ -1,0 +1,13 @@
+module Runtime.Smoke.AuthoringParseRunConfigBuilderOwnerAot
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let base = Parse.run_config.builder()
+  let configured = base.with_extension("limits.max_steps", 42)
+  let config = configured.finish()
+  let copied = config
+  let _ = copied
+  println("authoring parse run config builder owner aot=ok")
+  0
+}

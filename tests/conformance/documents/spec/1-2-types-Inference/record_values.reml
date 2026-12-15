@@ -1,0 +1,7 @@
+fn total(point: { x: int, y: int }) -> int = point.x + point.y
+
+fn main() -> int {
+  let first = { x: 20, y: 22 }
+  let second = { y: 22, x: 20 }
+  if total(first) == total(second) then total(second) else 0
+}

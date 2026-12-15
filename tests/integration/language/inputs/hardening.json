@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "repeat_count": 3,
+  "max_engine_duration_ms": 30000,
+  "required_dimensions": [
+    "fixture_size",
+    "recursion_depth",
+    "unicode",
+    "invalid_corpus",
+    "resource_limit"
+  ],
+  "representatives": [
+    {
+      "category": "evaluator",
+      "sample": "basic_interpreter",
+      "dimensions": ["fixture_size", "recursion_depth", "invalid_corpus", "resource_limit"],
+      "evidence": "factorial/for、goto、gosub、arrayの再帰実行と固定fuel、未定義変数・stack underflow・zero division"
+    },
+    {
+      "category": "parser",
+      "sample": "regex_engine",
+      "dimensions": ["unicode", "invalid_corpus", "resource_limit"],
+      "evidence": "日本語choice、quantifier/range/class不正入力、backtracking step limit"
+    },
+    {
+      "category": "effect",
+      "sample": "algebraic_effects",
+      "dimensions": ["recursion_depth", "invalid_corpus", "resource_limit"],
+      "evidence": "再帰Expr、State/Chooseのbounded resume、division failureとexplicit failure"
+    },
+    {
+      "category": "integration_concurrency",
+      "sample": "async_actor_supervision",
+      "dimensions": ["fixture_size", "resource_limit", "invalid_corpus"],
+      "evidence": "finite mailbox、restart budget、virtual timeout、cancellation"
+    }
+  ]
+}

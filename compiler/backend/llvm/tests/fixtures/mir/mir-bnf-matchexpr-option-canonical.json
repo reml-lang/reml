@@ -1,0 +1,340 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {
+    "name": "reml-frontend",
+    "version": "0.0.0"
+  },
+  "target_contract": {
+    "name": "reml-backend-mir",
+    "version": "0.4"
+  },
+  "functions": [
+    {
+      "name": "describe",
+      "span": {
+        "start": 125,
+        "end": 246
+      },
+      "params": [
+        {
+          "name": "value",
+          "span": {
+            "start": 137,
+            "end": 142
+          },
+          "ty": "Option<Int>"
+        }
+      ],
+      "return_type": "Str",
+      "body": 7,
+      "exprs": [
+        {
+          "id": 0,
+          "span": {
+            "start": 174,
+            "end": 179
+          },
+          "ty": "Option<Int>",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "identifier",
+            "ident": {
+              "name": "value",
+              "span": {
+                "start": 174,
+                "end": 179
+              }
+            }
+          }
+        },
+        {
+          "id": 1,
+          "span": {
+            "start": 200,
+            "end": 208
+          },
+          "ty": "Str",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "string",
+              "value": "value=",
+              "string_kind": "normal"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "span": {
+            "start": 211,
+            "end": 212
+          },
+          "ty": "'t1",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "identifier",
+            "ident": {
+              "name": "n",
+              "span": {
+                "start": 211,
+                "end": 212
+              }
+            }
+          }
+        },
+        {
+          "id": 3,
+          "span": {
+            "start": 211,
+            "end": 222
+          },
+          "ty": "() -> Str",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "field_access",
+            "target": 2,
+            "field": "to_string"
+          }
+        },
+        {
+          "id": 4,
+          "span": {
+            "start": 211,
+            "end": 224
+          },
+          "ty": "Str",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "call",
+            "callee": 3,
+            "args": []
+          }
+        },
+        {
+          "id": 5,
+          "span": {
+            "start": 200,
+            "end": 224
+          },
+          "ty": "Str",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "binary",
+            "operator": "+",
+            "left": 1,
+            "right": 4
+          }
+        },
+        {
+          "id": 6,
+          "span": {
+            "start": 237,
+            "end": 244
+          },
+          "ty": "Str",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "string",
+              "value": "empty",
+              "string_kind": "normal"
+            }
+          }
+        },
+        {
+          "id": 7,
+          "span": {
+            "start": 164,
+            "end": 246
+          },
+          "ty": "Str",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "match",
+            "target": 0,
+            "arms": [
+              {
+                "pattern": {
+                  "span": {
+                    "start": 189,
+                    "end": 193
+                  },
+                  "kind": {
+                    "kind": "constructor",
+                    "name": "Some",
+                    "args": [
+                      {
+                        "span": {
+                          "start": 194,
+                          "end": 195
+                        },
+                        "kind": {
+                          "kind": "var",
+                          "name": "n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "body": 5
+              },
+              {
+                "pattern": {
+                  "span": {
+                    "start": 229,
+                    "end": 233
+                  },
+                  "kind": {
+                    "kind": "constructor",
+                    "name": "None",
+                    "args": []
+                  }
+                },
+                "body": 6
+              }
+            ],
+            "lowering": {
+              "owner": "<inline match>",
+              "span": {
+                "start": 164,
+                "end": 246
+              },
+              "target_type": "Option<Int>",
+              "arm_count": 2,
+              "arms": [
+                {
+                  "pattern": {
+                    "label": "ctor(Some)",
+                    "miss_on_none": false,
+                    "always_matches": false,
+                    "children": [
+                      {
+                        "label": "var(n)",
+                        "miss_on_none": false,
+                        "always_matches": true
+                      }
+                    ]
+                  },
+                  "has_guard": false
+                },
+                {
+                  "pattern": {
+                    "label": "ctor(None)",
+                    "miss_on_none": false,
+                    "always_matches": false
+                  },
+                  "has_guard": false
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "dict_ref_ids": []
+    },
+    {
+      "name": "main",
+      "span": {
+        "start": 248,
+        "end": 289
+      },
+      "params": [],
+      "return_type": "Str",
+      "body": 4,
+      "exprs": [
+        {
+          "id": 0,
+          "span": {
+            "start": 269,
+            "end": 277
+          },
+          "ty": "(Option<Int>) -> Str",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "identifier",
+            "ident": {
+              "name": "describe",
+              "span": {
+                "start": 269,
+                "end": 277
+              }
+            }
+          }
+        },
+        {
+          "id": 1,
+          "span": {
+            "start": 278,
+            "end": 282
+          },
+          "ty": "('t5) -> Option<'t5>",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "identifier",
+            "ident": {
+              "name": "Some",
+              "span": {
+                "start": 278,
+                "end": 282
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "span": {
+            "start": 283,
+            "end": 285
+          },
+          "ty": "Int",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "int",
+              "value": 42,
+              "raw": "42",
+              "base": "base10"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "span": {
+            "start": 278,
+            "end": 286
+          },
+          "ty": "Option<Int>",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "call",
+            "callee": 1,
+            "args": [
+              2
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "span": {
+            "start": 265,
+            "end": 289
+          },
+          "ty": "Str",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "call",
+            "callee": 0,
+            "args": [
+              3
+            ]
+          }
+        }
+      ],
+      "dict_ref_ids": []
+    }
+  ],
+  "active_patterns": []
+}

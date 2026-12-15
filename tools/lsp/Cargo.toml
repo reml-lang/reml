@@ -1,0 +1,31 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_lsp"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "reml-lsp"
+path = "src/main.rs"
+
+[dependencies]
+unicode-ident = "1.0"
+reml_syntax = { path = "../../compiler/syntax" }
+reml_analysis = { path = "../../compiler/analysis" }
+reml_contracts = { path = "../../compiler/contracts" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+reml_fmt = { path = "../fmt" }
+reml_api_ids = { path = "../../libraries/std/api/ids" }
+reml_text_core = { path = "../../compiler/text-core" }
+reml_runtime_core = { path = "../../runtime/core" }
+reml_parse_plan = { path = "../../libraries/std/parse/plan" }
+thiserror = "1.0"
+toml_edit = "0.22"
+url = "2.5"
+uuid = { version = "1.8", features = ["serde", "v4", "v5"] }
+
+[dev-dependencies]
+tempfile = "3.9"

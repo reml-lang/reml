@@ -1,0 +1,56 @@
+use std.collections.buffer as Work
+use std.collections.read_view as View
+
+fn capacity_overflow(result: Result<Unit, CollectError>) -> bool {
+  match result with
+  | Err(error) -> {
+    match error.kind with
+    | CollectErrorKind.CapacityOverflow -> true
+    | _ -> false
+  }
+  | Ok(_) -> false
+}
+
+fn adjust_bytes() -> bool {
+  let values: Buffer<u8> = Buffer([7 as u8, 255 as u8])
+  let view = Work.view(values)
+  let shared = Work.share(values)
+  let reserved = Work.reserve(shared, 32)
+  let invalid = capacity_overflow(Work.reserve(values, -1))
+  let overflow = capacity_overflow(Work.reserve(values, 9223372036854775807))
+  let compacted = Work.shrink_to_fit(shared)
+  match (reserved, compacted) with
+  | (Ok(_), Ok(_)) -> {
+    let preserved = View.len(view) == 2 && view[0] == (7 as u8)
+    preserved && view[1] == (255 as u8) && invalid && overflow
+  }
+  | _ -> false
+}
+
+fn adjust_owned_elements() -> bool {
+  let values: Buffer<Slot<int>> = Buffer([])
+  Work.push(values, Slot(42))
+  let increased = Work.reserve(values, 16)
+  let decreased = Work.shrink_to_fit(values)
+  match (increased, decreased, Work.pop(values)) with
+  | (Ok(_), Ok(_), Some(slot)) -> slot.value == 42 && Work.len(values) == 0
+  | _ -> false
+}
+
+fn adjust_empty_loan(values: &mut Buffer<int>) -> bool {
+  let increased = Work.reserve(values, 16)
+  let decreased = Work.shrink_to_fit(values)
+  let zero = Work.reserve(values, 0)
+  match (increased, decreased, zero) with
+  | (Ok(_), Ok(_), Ok(_)) -> Work.len(values) == 0
+  | _ -> false
+}
+
+fn adjust_empty() -> bool {
+  let values: Buffer<int> = Buffer([])
+  adjust_empty_loan(values) && Work.len(values) == 0
+}
+
+fn main() -> int {
+  if adjust_bytes() && adjust_owned_elements() && adjust_empty() then 42 else 1
+}

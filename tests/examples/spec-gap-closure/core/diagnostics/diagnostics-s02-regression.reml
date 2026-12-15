@@ -1,0 +1,16 @@
+module Spec.GapClosure.Std.Diagnostics.S02
+
+use builtin.std.system.diagnostics
+
+fn main() -> Int {
+  let _ = println("[diagnostics-s02] start")
+  let _ = println("[diagnostics-s02] checkpoint: first emit")
+  let first = Diagnostics.diagnostic_from_str("[diagnostics-s02] emit payload #1")
+  let _ = std.system.diagnostics.emit(first)
+  let _ = println("[diagnostics-s02] checkpoint: second emit")
+  let second = Diagnostics.diagnostic_from_str("[diagnostics-s02] emit payload #2")
+  let _ = std.system.diagnostics.emit(second)
+  let _ = println("[diagnostics-s02] checkpoint: runtime pipeline ready")
+  let _ = println("[diagnostics-s02] end")
+  0
+}

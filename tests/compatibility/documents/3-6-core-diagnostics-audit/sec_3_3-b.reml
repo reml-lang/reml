@@ -1,0 +1,5 @@
+pub type AuditSink
+pub type SyscallError
+pub type i32
+
+fn example_syscall(fd: Int32, sink: AuditSink) -> Result<Int, SyscallError> // `effect {audit, syscall}`

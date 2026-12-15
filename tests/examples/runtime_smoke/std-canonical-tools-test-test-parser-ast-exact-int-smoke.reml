@@ -1,0 +1,32 @@
+module Runtime.Smoke.StdCanonicalToolsTestTestParserAstExactInt
+
+use std.parse as Parse
+use std.tools.test as Test
+
+type AstMatcher =
+  | Any
+  | Exact(Int)
+
+type DslExpectation =
+  | Ast(AstMatcher)
+
+type DslCase = {
+  source: Str,
+  expect: DslExpectation,
+}
+
+fn parser() -> Parser<Int> {
+  Parse.ok(1)
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-tools-test-test-parser-ast-exact-int] start")
+  let expectation = Test.expectation.ast(Test.matcher.exact(1))
+  let parser_case = Test.case("ast-exact-int", "ignored", expectation)
+  let outcome = Test.test_parser(parser(), [parser_case])
+  let code = match outcome with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  let _ = println("[std-canonical-tools-test-test-parser-ast-exact-int] checkpoint: consumed")
+  code
+}

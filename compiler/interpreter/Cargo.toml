@@ -1,0 +1,29 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_interpreter"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+reml_analysis_model = { path = "../analysis/model" }
+reml_api_ids = { path = "../../libraries/std/api/ids" }
+reml_mir = { path = "../mir" }
+reml_contracts = { path = "../contracts" }
+reml_parse_plan = { path = "../../libraries/std/parse/plan" }
+reml_runtime_core = { path = "../../runtime/core" }
+reml_text_core = { path = "../text-core" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+regex = "=1.12.2"
+regex-syntax = "=0.8.8"
+unicode-normalization = "=0.1.25"
+unicode-segmentation = "=1.12.0"
+unicode-width = "=0.1.14"
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+reml_execution_routes = { path = "../driver/routes" }

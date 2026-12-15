@@ -1,0 +1,18 @@
+module main
+
+use package.span as Span
+
+fn main() -> Int64 {
+  match Span.make(3, 10) with
+  | Err(_) -> 1
+  | Ok(original) ->
+    match Span.with_end(original, 2) with
+    | Ok(_) -> 2
+    | Err(Span.SpanError.Reversed) ->
+      match Span.with_end(original, 42) with
+      | Err(_) -> 3
+      | Ok(updated) ->
+        if Span.end(original) == 10 && Span.start(updated) == 3
+        then Span.end(updated)
+        else 4
+}

@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.RuntimePanic.SurrogateToChar
+
+fn main() -> Int {
+  let ch = 55296 as Char
+  let _ = ch
+  0
+}

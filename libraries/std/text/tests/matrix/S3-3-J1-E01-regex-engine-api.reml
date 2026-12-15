@@ -1,0 +1,99 @@
+module Spec.Matrix.S3_3.J1.RegexEngineApi
+
+
+type alias Set<T> = List<T>
+
+type alias Map<K, V> = List<(K, V)>
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias RegexHandle = Int
+
+type RegexOptions = {
+  unicode_profile: UnicodeClassProfile,
+  flags: Set<PatternFlag>,
+  literal: Bool,
+  max_ast_nodes: Int,
+  audit: Option<AuditSink>,
+}
+
+type PatternFlag =
+  | CaseInsensitive
+  | MultiLine
+  | DotMatchesNewline
+  | UnicodeClass
+  | GraphemeMode
+  | Jit
+
+type RegexRunMode = {
+  start_at: Option<Int>,
+  end_at: Option<Int>,
+  find_all: Bool,
+  timeout: Option<Int>,
+}
+
+type RegexMatch = {
+  spans: List<Option<(Int, Int)>>,
+  captures: List<Option<Str>>,
+  remainder: Option<(Int, Int)>,
+  diagnostics: List<Diagnostic>,
+}
+
+type RegexError = {
+  kind: RegexErrorKind,
+  message: Str,
+  suggested_profile: Option<UnicodeClassProfile>,
+}
+
+type RegexErrorKind =
+  | Syntax
+  | UnsupportedUnicodeClass
+  | UnsupportedFlag
+  | TooManyNodes
+  | Timeout
+  | CapabilityRequired
+
+type UnicodeClassProfile = {
+  version: Str,
+  enabled_sets: Set<Str>,
+  custom_sets: Map<Str, UnicodeSet>,
+}
+
+type UnicodeSet = {
+  name: Str,
+  ranges: List<(Int, Int)>,
+  description: Option<Str>,
+}
+
+type alias Diagnostic = Str
+
+type alias AuditSink = Str
+
+type Option<T> =
+  | Some(T)
+  | None
+
+fn compile(pat: Str, options: RegexOptions) -> Result<RegexHandle, RegexError> =
+  Ok(0)
+
+fn run(rx: RegexHandle, text: Str, mode: RegexRunMode) -> RegexMatch =
+  { spans: [], captures: [], remainder: None, diagnostics: [] }
+
+fn is_match(rx: RegexHandle, text: Str) -> Bool =
+  true
+
+fn to_diagnostic(error: RegexError) -> Diagnostic =
+  error.message
+
+fn main() -> Result<RegexHandle, RegexError> {
+  let options = {
+    unicode_profile: { version: "15.0", enabled_sets: [], custom_sets: [] },
+    flags: [],
+    literal: false,
+    max_ast_nodes: 4096,
+    audit: None,
+  }
+  compile("[a-z]+", options)
+}

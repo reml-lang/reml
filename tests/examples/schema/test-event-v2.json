@@ -1,0 +1,11 @@
+{
+  "schema": "reml.test-event/2",
+  "run_id": "run-0123456789abcdef01234567",
+  "sequence": 1,
+  "event": "run_discovered",
+  "attempt": 0,
+  "engine": "mir",
+  "profile": "deterministic",
+  "target": "host",
+  "payload": { "selected": 1 }
+}

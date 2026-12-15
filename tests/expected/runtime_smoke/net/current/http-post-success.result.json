@@ -1,0 +1,13 @@
+{
+  "request": {
+    "request_line": "POST /submit?x=1 HTTP/1.1",
+    "host": "127.0.0.1:18080",
+    "content_length": 4,
+    "body": "ping",
+    "fragment_sent": false
+  },
+  "response": {
+    "status": 200,
+    "body": "ok"
+  }
+}

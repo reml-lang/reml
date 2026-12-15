@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_1.D1.RangeLeftAssoc
+
+use std.errors
+
+fn main() -> Int {
+  let _ = 1 .. 3 .. 5
+  1
+}

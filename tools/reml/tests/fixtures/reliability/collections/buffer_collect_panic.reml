@@ -1,0 +1,14 @@
+use std.collections.iter as Iter
+use std.collections.list as ListOps
+use std.io as Io
+
+fn make_item(value: int) -> Slot<int> {
+  if value == 2 then panic("収集元の中断") else Slot(value)
+}
+
+fn main() -> int {
+  defer { Io.println("cleanup") }
+  let input = ListOps.singleton(1) |> ListOps.push_back(2) |> ListOps.push_back(3)
+  let _ = Iter.collect_buffer(Iter.map(ListOps.iter(input), make_item))
+  19
+}

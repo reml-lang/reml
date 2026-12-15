@@ -1,0 +1,16 @@
+module Book.V10.TimeoutCancelsFuture
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn main() -> int {
+  let source: Future<int> =
+    Task.future.map(Task.sleep_async(Duration.from_millis(10)), |_| 42)
+  let timed: Future<Result<int, AsyncError>> =
+    Task.timeout(source, Duration.from_millis(5))
+  let task: Task<Result<int, AsyncError>> = Task.spawn(timed)
+  match Task.join_task(task) with
+    | Ok(Err(_)) -> 0
+    | Ok(Ok(_)) -> 2
+    | Err(_) -> 1
+}

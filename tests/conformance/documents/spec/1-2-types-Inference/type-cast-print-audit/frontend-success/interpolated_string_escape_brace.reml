@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.InterpolatedStringEscapeBrace
+
+fn main() -> Int {
+  let value = 7
+  let s = "left={{ value={value} }}"
+  0
+}

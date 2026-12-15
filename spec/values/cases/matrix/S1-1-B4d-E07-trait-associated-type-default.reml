@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.B4d.TraitAssociatedTypeDefault
+
+trait Boxed {
+  type Item = Int;
+}
+
+fn main() -> Int {
+  0
+}

@@ -1,0 +1,11 @@
+module Spec.GapClosure.Std.Collections.S03
+
+use builtin.std.collections.list as List
+
+fn main() -> Int {
+  let values = List.empty()
+    |> List.push_front(2)
+    |> List.push_front(1)
+  let result = List.append(values, List.singleton(3))
+  if List.fold(result, 0, |acc, _x| acc + 1) == 3 then 0 else 1
+}

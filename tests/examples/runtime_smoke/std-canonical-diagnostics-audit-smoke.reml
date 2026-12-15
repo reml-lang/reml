@@ -1,0 +1,21 @@
+module Runtime.Smoke.StdCanonicalDiagnosticsAudit
+
+use std.errors.diagnostic as Diag
+use std.system.audit as Audit
+
+fn build_runtime_abi_diagnostic() -> Diagnostic {
+  let base = Diag.builder("runtime_abi diagnostics/audit canonical smoke")
+  let coded = Diag.with_code(base, "runtime_abi.audit.bridge")
+  let hinted = Diag.add_hint(coded, Diag.hint_text("exercise canonical imports directly"))
+  Diag.finish(hinted)
+}
+
+fn emit_runtime_abi_audit() !{audit} = Audit.emit("runtime_abi.audit.bridge")
+
+fn main() -> Int {
+  let _diag = build_runtime_abi_diagnostic()
+  let _ = println("[std-canonical-diagnostics-audit] built diagnostic")
+  let _ = emit_runtime_abi_audit()
+  let _ = println("[std-canonical-diagnostics-audit] audit emit done")
+  0
+}

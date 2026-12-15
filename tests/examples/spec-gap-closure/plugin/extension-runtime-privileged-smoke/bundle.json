@@ -1,0 +1,21 @@
+{
+  "bundle_id": "bundle.demo.runtime_privileged_smoke",
+  "bundle_version": "0.1.0",
+  "plugins": [
+    {
+      "manifest_path": "plugin/reml.toml",
+      "runtime_artifacts": [
+        {
+          "kind": "wasm",
+          "target": "native",
+          "path_or_uri": "../extension-runtime-smoke/plugin/plugin.wasm",
+          "capability_profile": "privileged"
+        }
+      ]
+    }
+  ],
+  "signature": {
+    "algorithm": "digest-only-v1",
+    "bundle_hash": "sha256:fbc46a839dcf32bc72feec6ac3d83f664486b38d5cdd0a49266a4ebcd940f0e0"
+  }
+}

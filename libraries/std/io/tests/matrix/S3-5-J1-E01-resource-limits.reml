@@ -1,0 +1,62 @@
+module Spec.Matrix.S3_5.J1.ResourceLimits
+
+use std.errors
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type NonZeroU64 = Int
+type NonZeroU32 = Int
+type NonZeroU16 = Int
+
+type MemoryLimit =
+  | Unlimited
+  | Absolute { bytes: NonZeroU64 }
+  | Relative { percent_of_physical: Float }
+  | Soft { soft_bytes: NonZeroU64, hard_bytes: Option<NonZeroU64> }
+
+type CpuQuota =
+  | Unlimited
+  | Fraction { share: Float }
+  | MilliCores(NonZeroU32)
+  | FixedCores(NonZeroU16)
+
+type alias MemoryLimitResolved = {
+  declaration: MemoryLimit,
+  hard_bytes: NonZeroU64,
+  soft_bytes: Option<NonZeroU64>,
+}
+
+type alias CpuQuotaNormalized = {
+  declaration: CpuQuota,
+  scheduler_slots: NonZeroU16,
+  share: Float,
+}
+
+type ResourceLimitError =
+  | ZeroOrNegative
+  | PercentageOutOfRange { min: Float, max: Float }
+  | MissingBaseline
+  | ExceedsPhysicalMemory { requested: UInt64, available: UInt64 }
+  | SchedulingOverflow { requested: UInt16, available: UInt16 }
+
+fn memory_limit_hard(bytes: NonZeroU64) -> MemoryLimit = Absolute { bytes }
+fn memory_limit_mebibytes(mib: NonZeroU64) -> MemoryLimit = Absolute { bytes: mib }
+fn memory_limit_relative(percent: Float) -> Result<MemoryLimit, ResourceLimitError> =
+  Ok(Relative { percent_of_physical: percent })
+fn memory_limit_resolve(total_physical: Option<NonZeroU64>) -> Result<MemoryLimitResolved, ResourceLimitError> =
+  Ok({ declaration: Unlimited, hard_bytes: 1, soft_bytes: None })
+
+fn cpu_quota_fraction(share: Float) -> Result<CpuQuota, ResourceLimitError> =
+  Ok(Fraction { share })
+fn cpu_quota_milli_cores(mcores: NonZeroU32) -> CpuQuota = MilliCores(mcores)
+fn cpu_quota_cores(cores: NonZeroU16) -> CpuQuota = FixedCores(cores)
+fn cpu_quota_normalize(logical_cores: NonZeroU16, scheduler_parallelism: NonZeroU16) -> Result<CpuQuotaNormalized, ResourceLimitError> =
+  Ok({ declaration: Unlimited, scheduler_slots: scheduler_parallelism, share: 1.0 })
+
+fn main() -> Result<MemoryLimitResolved, ResourceLimitError> {
+  let _ = memory_limit_mebibytes(128)
+  let _ = cpu_quota_cores(2)
+  memory_limit_resolve(Some(1024))
+}

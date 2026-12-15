@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "reml.stdlib-type-implementation-slices/1",
+  "workPackage": "P10a-parse-types",
+  "typeCount": 10,
+  "sliceCount": 7,
+  "slices": [
+    {
+      "sliceId": "P10A-01-span",
+      "typeApiIds": ["CURRENT-parse-type:Span"],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "SpanとInputPositionをnominal readonly recordへ収束し、Position drift訂正、field型検査、MIR/native AOT、P50互換factory残差の分離まで完了"
+    },
+    {
+      "sliceId": "P10A-02-parse-limits",
+      "typeApiIds": ["CURRENT-parse-type:ParseLimits"],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "typed Arc化と生成台帳駆動のcopy-retain／return-move／正常・早期return・parse failure時releaseはMIR/native AOTでPASSし、P05全pointer carrier分類とP06署名参照型閉包の完了後にcloseした"
+    },
+    {
+      "sliceId": "P10A-03-recovery-config",
+      "typeApiIds": ["CURRENT-parse-type:RecoveryMode", "CURRENT-parse-type:RecoveryProfile"],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "factory-only closed sumとopaque immutable configを仕様・意味契約・frontend・runtime・backend・既存Reml AOTへ照合し、checked failure残差をP50-parse-portable-std-test-only-015へ分離した"
+    },
+    {
+      "sliceId": "P10A-04-layout-profile",
+      "typeApiIds": ["CURRENT-parse-type:LayoutProfile"],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "opaque判断を公開5-field immutable recordへseparate reopenし、意味上のsource順とlabel dictionary物理順を分離してfrontend・runtime・MIR/native AOTまで閉じた。値検証残差はP50-parse-portable-std-test-only-009が所有する"
+    },
+    {
+      "sliceId": "P10A-05-precedence-builder",
+      "typeApiIds": ["CURRENT-parse-type:PrecedenceBuilder"],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "mutable raw Boxをtyped ARCのimmutable snapshotへseparate reopenし、copy・分岐・複数build・callback call-borrow・builder解放後parser生存をruntimeとReml native AOTで閉じた"
+    },
+    {
+      "sliceId": "P10A-06-streaming-state",
+      "typeApiIds": ["CURRENT-parse-type:StreamingConfig", "CURRENT-parse-type:StreamOutcome"],
+      "dependsOn": ["P10A-02-parse-limits"],
+      "state": "complete",
+      "reason": "P05-D3のtyped ARCと一意Continuation証拠を再利用し、v1/v2上限、version混在拒否、sealed status、共有carrier全体で一回のcontinuation移譲を意味契約・仕様へ収束した"
+    },
+    {
+      "sliceId": "P10A-07-cst-ownership",
+      "typeApiIds": ["CURRENT-parse-type:CstNode", "CURRENT-parse-type:CstOutput"],
+      "dependsOn": ["P10A-01-span", "P10A-02-parse-limits"],
+      "state": "complete",
+      "reason": "CstNodeを整数global registryからforeign-owner ARCへ移し、CstOutputをnominal readonly recordへseparate reopenした。field projectionの独立owner化、通常drop、冪等互換release、native AOTまで閉じた"
+    }
+  ],
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

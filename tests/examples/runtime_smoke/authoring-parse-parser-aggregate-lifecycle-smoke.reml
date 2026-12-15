@@ -1,0 +1,21 @@
+module Runtime.Smoke.AuthoringParseParserAggregateLifecycle
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let parser = Parse.string("x")
+  let aggregate = (parser, 7)
+  let extracted = aggregate.0
+  let result = Parse.run(extracted, "x", Parse.run_config.default())
+  let ok = match result.value with
+    | Some("x") -> true
+    | _ -> false
+
+  if ok then {
+    println("authoring parse parser aggregate lifecycle=ok")
+    0
+  } else {
+    println("authoring parse parser aggregate lifecycle=ng")
+    1
+  }
+}

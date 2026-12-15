@@ -1,0 +1,17 @@
+module Spec.Matrix.S1_1.B3.LineContinuationDelimiters
+
+fn main() -> Int {
+  let grouped = (
+    1 +
+    2
+  )
+
+  let pair = (grouped, 3)
+
+  let value = pair.
+    0 +
+    pair.
+      1
+
+  value
+}

@@ -1,0 +1,43 @@
+type UnicodeApi = {
+  // 生成・変換
+  string: fn(Bytes, Bool) -> Result<Str, Utf8Error>, // validate_utf8 default true
+  to_string: fn(Iterator<Char>) -> Str,
+
+  // 長さ
+  byte_len: fn(Str) -> Int,
+  char_len: fn(Str) -> Int,            // コードポイント数（必要時のみ計算）
+  grapheme_len: fn(Str) -> Int,
+
+  // 反復
+  bytes: fn(Str) -> Iterator<UInt8>,
+  codepoints: fn(Str) -> Iterator<Char>,
+  graphemes: fn(Str) -> Iterator<Grapheme>,
+
+  // スライス
+  slice_bytes: fn(Str, Range<Int>) -> Bytes,
+  slice_codepoints: fn(Str, Range<Int>) -> Str,
+  slice_graphemes: fn(Str, Range<Int>) -> Str,
+
+  // 検索
+  find: fn(Str, Str) -> Option<Int>,                 // バイトオフセット
+  find_grapheme: fn(Str, fn(Grapheme) -> Bool) -> Option<Int>,
+
+  // 正規化・大小
+  normalize_nfc: fn(Str) -> Str,
+  normalize_nfd: fn(Str) -> Str,
+  normalize_nfkc: fn(Str) -> Str,
+  normalize_nfkd: fn(Str) -> Str,
+  to_lower: fn(Str, Option<Locale>) -> Str,
+  to_upper: fn(Str, Option<Locale>) -> Str,
+  to_casefold: fn(Str) -> Str,
+
+  // 比較
+  eq_bytes: fn(Str, Str) -> Bool,
+  eq_codepoint: fn(Str, Str) -> Bool,
+}
+
+type Collator
+impl Collator {
+  fn create(locale: Locale) -> Collator = todo
+  fn compare(self, a: Str, b: Str) -> Ordering = todo
+}

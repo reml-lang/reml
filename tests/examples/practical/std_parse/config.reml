@@ -1,0 +1,15 @@
+module Examples.Practical.StdParse.Config
+
+use std.parse as Parse
+
+fn main() -> int {
+  let spaces = Parse.whitespace() |> Parse.skip_many
+  let key = Parse.token(Parse.identifier(), spaces)
+  let equal = Parse.symbol(spaces, "=")
+  let value = Parse.token(Parse.string_lit(), spaces)
+  let grammar = key.then(equal).then(value)
+  match Parse.parse_all(grammar, "theme = \"dark\"").value with
+    | Some(_) -> { let _ = println("config:ok"); 0 }
+    | Option.None -> 1
+}
+

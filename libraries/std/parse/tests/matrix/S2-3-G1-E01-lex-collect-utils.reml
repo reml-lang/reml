@@ -1,0 +1,40 @@
+module Spec.Matrix.S2_3.G1.LexCollectUtils
+
+use std.parse as Parse
+use std.parse as Lex
+
+let end_marker = Lex.string("END")
+
+let parser_till =
+  Lex.till(end_marker)
+    |> skip_r(end_marker)
+    |> rule_with("till")
+
+let parser_take =
+  Lex.take(3)
+    |> skip_r(Lex.string("X"))
+    |> rule_with("take")
+
+let parser_codepoints =
+  Lex.Parse.take_codepoints(2)
+    |> skip_r(Lex.string("Z"))
+    |> rule_with("take_codepoints")
+
+let parser_grapheme =
+  Lex.grapheme()
+    |> skip_r(Lex.string("!"))
+    |> rule_with("grapheme")
+
+fn is_some<T>(value: Option<T>) -> Bool =
+  match value with
+    | Some(_) -> true
+    | Option.None -> false
+
+fn main() -> Str {
+  let ok =
+    is_some(Parse.run(parser_till, "abcEND", Parse.run_config.default()).value)
+      && is_some(Parse.run(parser_take, "abcX", Parse.run_config.default()).value)
+      && is_some(Parse.run(parser_codepoints, "あいZ", Parse.run_config.default()).value)
+      && is_some(Parse.run(parser_grapheme, "👩‍🚀!", Parse.run_config.default()).value)
+  if ok then "ok" else "error"
+}

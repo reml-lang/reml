@@ -1,0 +1,47 @@
+module samples.language_impl_samples.expr_eval_full_probe
+
+use builtin.std.errors
+use builtin.std.collections.list as List
+
+// Expr の全バリアントと eval のみ検証
+
+type alias Box<T> = T
+
+type Expr =
+  | Lit(Int)
+  | Var(Str)
+  | Add(Box<Expr>, Box<Expr>)
+  | Mul(Box<Expr>, Box<Expr>)
+  | Div(Box<Expr>, Box<Expr>)
+  | Get
+  | Put(Box<Expr>)
+  | Fail(Str)
+  | Choose(Box<Expr>, Box<Expr>)
+
+type Env = List<(Str, Int)>
+
+fn eval(expr: Expr, env: Env) -> Int =
+  match expr with
+  | Lit(n) -> n
+  | Var(name) -> 0
+  | Add(left, right) -> eval(left, env) + eval(right, env)
+  | Mul(left, right) -> eval(left, env) * eval(right, env)
+  | Div(left, right) -> eval(left, env) / eval(right, env)
+  | Expr.Get -> 0
+  | Put(expr) -> eval(expr, env)
+  | Fail(msg) -> 0
+  | Choose(left, right) -> eval(left, env) + eval(right, env)
+
+fn main() -> Int {
+  let env = std.collections.list.empty()
+  let arithmetic = eval(Add(Lit(1), Mul(Lit(2), Lit(3))), env)
+  let divided = eval(Div(Lit(8), Lit(2)), env)
+  let state = eval(Put(Lit(4)), env) + eval(Get, env)
+  let fallback = eval(Var("missing"), env) + eval(Fail("expected"), env)
+  let choice = eval(Choose(Lit(2), Lit(3)), env)
+  if arithmetic == 7 && divided == 4 && state == 4 && fallback == 0 && choice == 5 {
+    0
+  } else {
+    1
+  }
+}

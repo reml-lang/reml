@@ -1,0 +1,22 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare {ptr, i64} @reml_std_parse_diagnostics_first_message({ptr, ptr})"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_diag_first_message1\"), ret_ty: \"{ptr, i64}\", callee: \"@reml_std_parse_diagnostics_first_message\", args: [(\"{ptr, ptr}\", \"%arg0\")] }]",
+    "kind": "ParseDiagnosticsFirstMessage",
+    "operand": "%parse_diag_first_message1",
+    "type": "{ptr, i64}"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_run_config_builder()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_run_config_builder1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_run_config_builder\", args: [] }]",
+    "kind": "ParseRunConfigBuilder",
+    "operand": "%parse_run_config_builder1",
+    "type": "ptr"
+  }
+]

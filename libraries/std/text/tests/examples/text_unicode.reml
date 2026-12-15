@@ -1,0 +1,65 @@
+use std as Core;
+use std.text as Text;
+use std.text.unicode as Unicode;
+use std.io as IO;
+
+// std.text / Text.unicode 統合サンプル。
+// 旧 docs/spec/3-3-core-text-unicode.md §9「使用例」で紹介していた
+// tokenize / Grapheme / TextBuilder の流れを 1 つのモジュールにまとめる。
+
+fn normalize_identifier(bytes: bytes) -> Result<string, UnicodeError> {
+  // Bytes -> Str の正規化済み識別子を返す。
+  let utf8 = try Text.utf8.decode(bytes);
+  Unicode.prepare_identifier(utf8)
+}
+
+fn emoji_token(grapheme: string) -> Result<string, UnicodeError> {
+  // 絵文字クラスタをそのままトークン化する（カテゴリ検査は呼び出し元で担保する）。
+  Unicode.prepare_identifier(grapheme)
+}
+
+fn doc_comment(body: string) -> Result<string, UnicodeError> {
+  // コメント本文を NFC へ正規化し、DocComment として保持する。
+  Unicode.normalize(body, NormalizationForm.NFC)
+}
+
+fn tokenize_identifier() -> Result<string, UnicodeError> {
+  let raw = Text.utf8.encode("prep_work_𝑒👩‍💻");
+  normalize_identifier(raw)
+}
+
+fn tokenize_number() -> Result<string, UnicodeError> {
+  Unicode.normalize("42.0", NormalizationForm.NFC)
+}
+
+fn tokenize_comment() -> Result<string, UnicodeError> {
+  doc_comment("/** 設定 : ＡＩ補助 */")
+}
+
+fn unicode_pipeline() -> Result<List<string>, UnicodeError> {
+  var tokens: List<string> = std.collections.list.empty();
+  tokens = std.collections.list.push_back(tokens, try tokenize_identifier());
+  tokens = std.collections.list.push_back(tokens, try tokenize_number());
+  tokens = std.collections.list.push_back(tokens, try emoji_token("👩‍💻"));
+  tokens = std.collections.list.push_back(tokens, try tokenize_comment());
+  Ok(tokens)
+}
+
+fn emit_stats(_: List<string>) -> Result<(), UnicodeError> {
+  // Grapheme 監査ログを記録し、reports/spec-audit/ch1/std_text_examples-*.md から参照する。
+  let _ = try Text.log_grapheme_stats("prep_work_𝑒👩‍💻 42.0 👩‍💻 /** 設定 : ＡＩ補助 */");
+  Ok(())
+}
+
+fn sample_decode(path: string) -> Result<string, Diagnostic> !{io, io_blocking} {
+  // TextDecodeOptions を使ったストリーミング decode。
+  let reader = try IO.reader_open(path);
+  let options: TextDecodeOptions = IO.decode_options_default();
+  IO.decode_stream(reader, options)
+}
+
+fn main() -> Result<List<string>, UnicodeError> {
+  let tokens = try unicode_pipeline();
+  try emit_stats(tokens);
+  Ok(tokens)
+}

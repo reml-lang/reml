@@ -1,0 +1,55 @@
+use std.io as Fs
+use std.text as Text
+
+type EmptyReader = new Unit
+
+impl Reader for EmptyReader {
+  fn read(self: EmptyReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { Ok(0) }
+  fn read_exact(self: EmptyReader, size: Int) -> Result<Bytes, IoError> !{io, mut} {
+    Ok(Text.utf8.encode(""))
+  }
+}
+
+fn wrap<R: Reader>(reader: R, capacity: Int) -> Result<BufferedReader<R>, { cause: IoError, reader: R }> {
+  Fs.buffered(reader, capacity)
+}
+
+fn recover(capacity: Int, expected: IoErrorKind) -> Result<Bool, IoError> {
+  let reader = try Fs.reader_open("lines.txt")
+  let _ = try reader.read_exact(7)
+  match Fs.buffered(reader, capacity) with
+  | Ok(_) -> Ok(false)
+  | Err(failure) -> {
+    if failure.cause.kind != expected then return Ok(false)
+    match wrap(failure.reader, 0) with
+    | Err(second) -> Err(second.cause)
+    | Ok(buffered) -> {
+      let line = try Fs.read_line(buffered)
+      let eof = try Fs.read_line(buffered)
+      match (line, eof) with
+      | (Some(text), Option.None) -> Ok(text == "remaining")
+      | _ -> Ok(false)
+    }
+  }
+}
+
+fn recover_custom() -> Result<Bool, IoError> {
+  match wrap(EmptyReader(()), -1) with
+  | Ok(_) -> Ok(false)
+  | Err(failure) -> match wrap(failure.reader, 0) with
+    | Err(second) -> Err(second.cause)
+    | Ok(buffered) -> match try Fs.read_line(buffered) with
+      | Option.None -> Ok(true)
+      | Some(_) -> Ok(false)
+}
+
+fn verify() -> Result<Bool, IoError> {
+  let negative = try recover(-1, IoErrorKind.InvalidInput)
+  let oversized = try recover(1048577, IoErrorKind.LimitExceeded)
+  let custom = try recover_custom()
+  Ok(negative && oversized && custom)
+}
+
+fn main() -> Int {
+  match verify() with | Ok(true) -> 42 | _ -> 1
+}

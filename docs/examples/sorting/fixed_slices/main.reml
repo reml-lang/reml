@@ -1,0 +1,36 @@
+module Examples.Sorting.FixedSlices
+
+fn sort(values: &write int[]) -> Unit !{write} {
+  let count = len(values);
+  var i = 1;
+  while i < count {
+    var j = i;
+    while j > 0 && values[j - 1] > values[j] {
+      let previous = values[j - 1];
+      values[j - 1] = values[j];
+      values[j] = previous;
+      j = j - 1;
+    }
+    i = i + 1;
+  }
+}
+
+fn main() -> int {
+  var empty: int[0] = [];
+  var one = [7];
+  var three = [3, 1, 2];
+  var five = [4, 1, 4, 2, 3];
+  sort(empty);
+  sort(one);
+  sort(three);
+  sort(five);
+
+  if len(empty) == 0 && len(one) == 1 && one[0] == 7 &&
+      len(three) == 3 && three[0] == 1 && three[1] == 2 && three[2] == 3 &&
+      len(five) == 5 && five[0] == 1 && five[1] == 2 && five[2] == 3 &&
+      five[3] == 4 && five[4] == 4 {
+    0
+  } else {
+    1
+  }
+}

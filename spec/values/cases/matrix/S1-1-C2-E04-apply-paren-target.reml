@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.C2.ApplyParenTarget
+
+use std.errors
+
+fn add(a: Int, b: Int) -> Int = a + b
+
+fn main() -> Int {
+  let total = (add)(1, 2)
+  total
+}

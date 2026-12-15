@@ -1,0 +1,2 @@
+fn run<T>(p: Parser<T>, src: Str, cfg: RunConfig = {}) -> ParseResult<T> = todo
+fn run_partial<T>(p: Parser<T>, src: Str, cfg: RunConfig = {}) -> ParseResultWithRest<T> = todo

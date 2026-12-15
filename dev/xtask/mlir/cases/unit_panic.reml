@@ -1,0 +1,15 @@
+fn update(values: &write i64[]) -> () {
+  defer { let _ = std.io.println("更新の後始末") }
+  values[0] = 42
+  if len(values) == 1 then { panic("更新の失敗") }
+}
+
+fn main() -> i64 {
+  var values = [0]
+  defer {
+    if values[0] == 42 then { let _ = std.io.println("更新を確認") }
+  }
+  update(values)
+  let _ = std.io.println("到達しない")
+  0
+}

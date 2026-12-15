@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/browser-source-map-v2.schema.json",
+  "title": "Reml browser source map v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "mapping_status", "reason", "default", "exports"],
+  "properties": {
+    "schema": { "const": "reml.browser-source-map/2" },
+    "mapping_status": { "enum": ["exact", "unknown"] },
+    "reason": { "type": ["string", "null"] },
+    "default": { "$ref": "#/$defs/reference" },
+    "exports": { "type": "object", "additionalProperties": { "$ref": "#/$defs/reference" } }
+  },
+  "$defs": {
+    "reference": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "line", "column"],
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "line": { "type": "integer", "minimum": 1 },
+            "column": { "type": "integer", "minimum": 1 }
+          }
+        }
+      ]
+    }
+  }
+}

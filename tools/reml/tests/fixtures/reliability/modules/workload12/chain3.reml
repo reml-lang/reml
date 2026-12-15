@@ -1,0 +1,3 @@
+module Chain3
+use package.Chain4 as Next
+pub fn value() -> Int { 1 + Next.value() }

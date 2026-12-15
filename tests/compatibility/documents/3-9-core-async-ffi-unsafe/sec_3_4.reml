@@ -1,0 +1,15 @@
+pub type Ptr<T>
+pub type MutPtr<T>
+pub type Span<T>
+pub type UnsafeError
+pub type MemoryOffset
+
+fn add<T>(ptr: Ptr<T>, count: MemorySize) -> Ptr<T>                              // `unsafe`
+fn add_mut<T>(ptr: MutPtr<T>, count: MemorySize) -> MutPtr<T>                    // `unsafe`
+fn offset<T>(ptr: Ptr<T>, delta: MemoryOffset) -> Ptr<T>                           // `unsafe`
+fn byte_offset<T>(ptr: Ptr<T>, bytes: MemoryOffset) -> Ptr<T>                      // `unsafe`
+
+fn span_from_raw_parts<T>(ptr: Ptr<T>, len: MemorySize) -> Result<Span<T>, UnsafeError>
+fn span_split_at<T>(span: Span<T>, index: Int) -> Result<(Span<T>, Span<T>), UnsafeError>
+fn span_as_ptr<T>(span: Span<T>) -> Ptr<T>
+fn span_as_mut_ptr<T>(span: Span<T>) -> MutPtr<T>

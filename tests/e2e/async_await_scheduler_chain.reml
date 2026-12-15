@@ -1,0 +1,10 @@
+module tooling.e2e.async_await_scheduler_chain
+
+
+fn nested() -> Future<Future<Future<Int>>> =
+  async { async { async { 42 } } }
+
+pub fn main() -> Int {
+  let value = await (await (await nested()))
+  if value == 42 then 42 else 0
+}

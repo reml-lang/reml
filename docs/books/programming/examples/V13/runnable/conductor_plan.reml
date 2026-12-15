@@ -1,0 +1,11 @@
+module Book.V13.ConductorPlan
+
+type Plan = new { nodes: int, edges: int, memory: int, limit: int }
+
+fn valid(plan: Plan) -> bool {
+  plan.nodes > 0 && plan.edges < plan.nodes && plan.memory <= plan.limit
+}
+
+fn main() -> int {
+  if valid(Plan({ nodes : 3, edges : 2, memory : 64, limit : 128 })) then 0 else 1
+}

@@ -1,0 +1,10 @@
+{
+  "code": "typeclass.lsp.source_unavailable",
+  "reason": "dependency_source_not_attached",
+  "alias": "Example",
+  "packageIdentity": "example@1.0.0#registry:example:1111111111111111111111111111111111111111111111111111111111111111",
+  "traitIdentity": "example@1.0.0#registry:example:1111111111111111111111111111111111111111111111111111111111111111::example::Show#show@1",
+  "implIdentities": [
+    "example@1.0.0#registry:example:1111111111111111111111111111111111111111111111111111111111111111::example::Show<i64> for i64"
+  ]
+}

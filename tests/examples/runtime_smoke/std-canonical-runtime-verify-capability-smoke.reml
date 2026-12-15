@@ -1,0 +1,16 @@
+module Runtime.Smoke.StdCanonicalRuntimeVerifyCapability
+
+use std.system.runtime as Runtime
+
+fn verify_gate9(
+  id: CapabilityId,
+  requirement: StageRequirement
+) -> Result<CapabilityHandle, CapabilityError> {
+  let _: Result<CapabilityHandle, CapabilityError> = Runtime.verify_capability(id)
+  Runtime.verify_capability_stage(id, requirement)
+}
+
+fn main() -> Int {
+  let _ = verify_gate9("memory.buffered_io", AtLeast(Beta))
+  0
+}

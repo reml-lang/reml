@@ -1,0 +1,153 @@
+module processor
+use std.io as IO
+use std.path as Paths
+use package(AudioProfile).profile.audio as Low
+
+// オフラインのコピー。samples はフレームごとにチャンネル順で並ぶ。
+pub type alias Block = AudioBlock
+pub type Processor<S> = { state: S, position: int }
+pub type Output<S> = { state: S, samples: List<float> }
+pub type Step<S> = { next: Processor<S>, block: Block }
+
+pub fn start<S>(state: S, position: int = 0) -> Processor<S> = { state, position }
+
+pub fn frames(block: Block) -> int =
+  if block.channels <= 0 then 0 else len(block.samples) / block.channels
+
+pub fn read(session: &mut AudioSession, clip: AudioClip, start: int, count: int)
+    -> Result<Block, AudioError> =
+  Low.read_block(session, clip, start, count)
+
+pub fn clip(session: &mut AudioSession, block: Block) -> Result<AudioClip, AudioError> =
+  Low.block_clip(session, block)
+
+// 同じ時刻の全チャンネルを一緒に処理し、時計を一度だけ進める。
+pub fn process<S>(p: Processor<S>, block: Block, apply: (S, Block) -> Output<S>)
+    -> Option<Step<S>> {
+  if block.start != p.position || block.start < 0 then return None
+  if block.rate != 48000 && block.rate != 44100 then return None
+  if block.channels != 1 && block.channels != 2 then return None
+  let count = frames(block)
+  if count == 0 || count > 4096 || count * block.channels != len(block.samples) then return None
+  let result = apply(p.state, block)
+  if len(result.samples) != len(block.samples) then return None
+  let next = start(result.state, block.start + count)
+  Some({ next, block: block with { samples: result.samples } })
+}
+
+pub fn gain(block: Block, scale: float) -> Block =
+  block with { samples: [for value in block.samples -> value * scale] }
+
+pub fn fade_in(block: Block, length: int) -> Block {
+  if length <= 0 || block.channels <= 0 then return block
+  let samples = [for i in 0..len(block.samples) -> {
+    let frame = block.start + i / block.channels
+    if frame >= length then block.samples[i]
+    else block.samples[i] * (frame as float) / (length as float)
+  }]
+  block with { samples }
+}
+
+// 先に全区間の最大値を求めてから、すべての区間に同じ倍率を使う。
+pub fn peak(block: Block, previous: float = 0.0) -> float {
+  var result = previous
+  for x in block.samples {
+    let a = if x < 0.0 then -x else x
+    if a > result { result = a }
+  }
+  result
+}
+
+pub type Filter<S> = { initial: S, apply: (S, Block) -> Output<S> }
+pub type ProcessError = Input(IoError) | Audio(AudioError) | InvalidBlock(int) | EmptyInput | InvalidOptions
+pub type Summary<S> = { state: S, frames: int, blocks: int, clipped: int }
+
+pub fn processor<S>(initial: S, apply: (S, Block) -> Output<S>) -> Filter<S> = { initial, apply }
+
+// 正規化の基準は変換前の全標本。状態付きの利用者関数は本処理で一度だけ呼ぶ。
+fn scale_for(s: &mut AudioSession, source: AudioClip, chunk: int, target: float)
+    -> Result<float, AudioError> {
+  var maximum = 0.0
+  var offset = 0
+  loop {
+    try let block = read(s, source, offset, chunk)
+    maximum = peak(block, maximum)
+    offset += frames(block)
+    if frames(block) < chunk then break
+  }
+  Ok(if maximum == 0.0 then 1.0 else target / maximum)
+}
+
+fn emit(s: &mut AudioSession, path: string, block: Block, last: bool) -> Result<int, AudioError> {
+  try let sound = clip(s, block)
+  let cue: AudioCue = { start: block.start, gain: 1.0, pan: 0.0, bus: 0, fade: 0, repeat: false }
+  try Low.play(s, sound, cue)
+  try Low.release(s, sound)
+  try let count = Low.write_chunk(s, path, frames(block), last)
+  loop {
+    try let event = Low.poll(s)
+    if let .None = event { break }
+  }
+  Ok(count)
+}
+
+fn convert<S>(s: &mut AudioSession, bytes: Bytes, path: string, filter: Filter<S>, chunk: int,
+    normalize: Option<float>) -> Result<Summary<S>, ProcessError> {
+  let source = match Low.decode(s, bytes) with
+    | Err(e) -> return Err(.Audio(e))
+    | Ok(value) -> value
+  let scale = match normalize with
+    | .None -> 1.0
+    | Some(target) -> {
+        if !(target > 0.0 && target <= 1.0) then return Err(.InvalidOptions)
+        match scale_for(s, source, chunk, target) with
+        | Err(e) -> return Err(.Audio(e))
+        | Ok(value) -> value
+      }
+  var cursor = start(filter.initial)
+  var blocks = 0
+  var clipped = 0
+  loop {
+    let current = match read(s, source, cursor.position, chunk) with
+      | Err(e) -> return Err(.Audio(e))
+      | Ok(block) -> block
+    if frames(current) == 0 then return Err(.EmptyInput)
+    let step = match process(cursor, gain(current, scale), filter.apply) with
+      | .None -> return Err(.InvalidBlock(current.start))
+      | Some(done) -> done
+    cursor = step.next
+    // ちょうど区切りで終わる場合だけ1フレーム先を調べる。
+    let last = if frames(current) < chunk then true else {
+      match read(s, source, cursor.position, 1) with
+      | Err(e) -> return Err(.Audio(e))
+      | Ok(block) -> frames(block) == 0
+    }
+    match emit(s, path, step.block, last) with
+    | Err(e) -> return Err(.Audio(e))
+    | Ok(count) -> { clipped += count }
+    blocks += 1
+    if last then break
+  }
+  Ok({ state: cursor.state, frames: cursor.position, blocks, clipped })
+}
+
+// 入力 WAV の復号は一括。区間ごとの出力は最後に一度だけ確定する。
+pub fn process_file<S>(input: string, output: string, filter: Filter<S>, chunk: int = 1024,
+    normalize: Option<float> = None, rate: int = 48000, channels: int = 2)
+    -> Result<Summary<S>, ProcessError> {
+  if chunk < 1 || chunk > 4096 then return Err(.InvalidOptions)
+  let bytes = match IO.read_bytes(Paths.from_string(input), 33554432) with
+    | Err(e) -> return Err(.Input(e))
+    | Ok(data) -> data
+  let format: AudioFormat = { rate, channels, voices: 1, buses: 1, clips: 2 }
+  var session = match Low.offline(format) with
+    | Err(e) -> return Err(.Audio(e))
+    | Ok(value) -> value
+  let result = convert(session, bytes, output, filter, chunk, normalize)
+  let closed = Low.close(session)
+  match result with
+  | Err(reason) -> Err(reason)
+  | Ok(summary) -> match closed with
+    | Err(e) -> Err(.Audio(e))
+    | Ok(_) -> Ok(summary)
+}

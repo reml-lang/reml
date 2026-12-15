@@ -1,0 +1,17 @@
+module Book.V05.SessionResultFailure
+
+fn positive(value: int) -> Result<int, string> {
+  if value > 0 then Ok(value) else Err("not-positive")
+}
+
+fn total(left: int, right: int) -> Result<int, string> {
+  let a = try positive(left)
+  let b = try positive(right)
+  Ok(a + b)
+}
+
+fn main() -> int {
+  match total(40, 0) with
+  | Ok(_) -> 1
+  | Err(reason) -> if reason == "not-positive" then 0 else 2
+}

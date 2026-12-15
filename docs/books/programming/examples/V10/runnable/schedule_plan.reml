@@ -1,0 +1,20 @@
+module Book.V10.SchedulePlan
+
+type Strategy = Serial | Parallel
+
+type Plan = new {
+  strategy: Strategy,
+  jobs: int,
+  limit: int,
+}
+
+fn active_width(plan: Plan) -> int {
+  match plan.strategy with
+    | Strategy.Serial -> 1
+    | Strategy.Parallel -> if plan.jobs < plan.limit then plan.jobs else plan.limit
+}
+
+fn main() -> int {
+  let plan = Plan({ strategy : Parallel, jobs : 6, limit : 2 })
+  if active_width(plan) == 2 then 0 else 1
+}

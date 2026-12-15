@@ -1,0 +1,8 @@
+module RuntimeSmoke.P30AdvancedTextSliceFromOob
+
+use std.text as Text
+
+fn main() -> Int {
+  let _ = Text.string.slice_from_scalar("aé🙂", 4)
+  0
+}

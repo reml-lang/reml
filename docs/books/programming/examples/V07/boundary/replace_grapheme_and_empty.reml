@@ -1,0 +1,15 @@
+module Book.V07.ReplaceGraphemeAndEmpty
+
+use std.text as Text
+use std.text.unicode as Unicode
+
+fn main() -> int {
+  match Text.replace("e\u{301}e\u{301}", TextPattern.GraphemeSeq(Unicode.grapheme.graphemes("e\u{301}")), "x") with
+  | Ok(replaced) ->
+      if replaced == "xx" then
+        match Text.replace("x", TextPattern.Literal(""), "y") with
+        | Ok(_) -> 2
+        | Err(_) -> 0
+      else 1
+  | Err(_) -> 3
+}

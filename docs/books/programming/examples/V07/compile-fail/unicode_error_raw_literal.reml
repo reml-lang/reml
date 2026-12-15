@@ -1,0 +1,12 @@
+module Book.V07.CompileFail.UnicodeErrorRawLiteral
+
+fn forged() -> UnicodeError {
+  {
+    kind: UnicodeErrorKind.InvalidUtf8,
+    message: "forged",
+    offset: None,
+    phase: "decode",
+  }
+}
+
+fn main() -> int { 0 }

@@ -1,0 +1,8 @@
+module Spec.Matrix.S2_3.D1.NfcReject
+
+use std.errors
+
+fn main() -> Int {
+  let café = 1
+  0
+}

@@ -1,0 +1,21 @@
+module Runtime.Smoke.StdCanonicalParseRunWithCstOutputCstField
+
+use std.parse as Parse
+
+fn identifier() -> Parser<Str> {
+  Parse.identifier()
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-run-with-cst-output-cst-field] start")
+  let input = "answer"
+  let result = std.parse.cst.run_with_cst(identifier(), input, Parse.run_config.default())
+  match result.value with
+    | Some(output) -> {
+      let _cst = output.cst
+      let _ = println("[std-canonical-parse-run-with-cst-output-cst-field] checkpoint: accessed-cst")
+      let _ = println("[std-canonical-parse-run-with-cst-output-cst-field] end")
+      0
+    }
+    | Option.None -> 1
+}

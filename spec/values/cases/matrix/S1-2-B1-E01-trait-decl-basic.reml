@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_2.B1.TraitDeclBasic
+
+use std.errors
+
+trait Add<A, B, R> {
+  fn add(a: A, b: B) -> R;
+}
+
+impl Add<Int64, Int64, Int64> for Int64 {
+  fn add(a: Int64, b: Int64) -> Int64 = 0
+}
+
+fn main() -> Int64 = 42

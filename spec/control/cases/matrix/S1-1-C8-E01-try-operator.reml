@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.C8.TryOperator
+
+use std.errors
+
+fn plus_one(text: Str) -> Result<Int, Str> = {
+  let value = try parse_int(text)
+  Ok(value + 1)
+}
+
+fn main() -> Result<Int, Str> = plus_one("10")

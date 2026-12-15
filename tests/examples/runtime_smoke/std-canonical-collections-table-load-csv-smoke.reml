@@ -1,0 +1,33 @@
+module Runtime.Smoke.StdCanonicalCollectionsTableLoadCsv
+
+use std.collections.map as Map
+use std.collections.table as Table
+use std.path as Path
+
+fn load_fixture() -> Result<Table<Str, Str>, Diagnostic> !{io} =
+  Table.load_csv(
+    Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-smoke/runtime-fixture/input.csv")
+  )
+
+fn main() -> Int !{io, mem, panic, read} {
+  let _ = println("[std-canonical-collections-table-load-csv] start")
+  match load_fixture() with
+    | Ok(table) -> {
+      let map = Table.freeze(table)
+      let _ = println("[std-canonical-collections-table-load-csv] checkpoint: loaded")
+      match Map.get(map, "beta") with
+        | Some(value) ->
+          if Map.contains_key(map, "alpha") then
+            if value == "2" then {
+              let _ = println("[std-canonical-collections-table-load-csv] end")
+              0
+            } else {
+              1
+            }
+          else {
+            1
+          }
+        | Option.None -> 1
+    }
+    | Err(_) -> 1
+}

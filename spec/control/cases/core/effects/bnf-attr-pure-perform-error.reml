@@ -1,0 +1,13 @@
+module Spec.Language.Chapter1.Effects.PureViolation
+
+use std.io.print
+
+@pure
+fn announce() -> Str {
+  perform Console.log("hi")
+  "done"
+}
+
+fn main() -> Str {
+  announce()
+}

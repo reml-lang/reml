@@ -1,0 +1,49 @@
+module Runtime.Smoke.StdCanonicalNetUdpLifecycle
+
+use std.net.socket.udp as Udp
+use std.net.url as Url
+use std.system.runtime as Runtime
+
+fn verify_previous_revision3(
+  id: CapabilityId,
+  requirement: StageRequirement
+) -> Result<CapabilityHandle, CapabilityError> {
+  let _: Result<CapabilityHandle, CapabilityError> = Runtime.verify_capability(id)
+  Runtime.verify_capability_stage(id, requirement)
+}
+
+fn parse_udp_url(text: Str) -> Result<Url, NetError> {
+  match Url.parse(text) with
+  | Ok(url) -> Ok(url)
+  | Err(_) -> Err({
+      kind: NetErrorKind.InvalidAddress,
+      message: "invalid address",
+      diagnostic_key: "net.address.invalid",
+      retryable: false,
+      url: None,
+    })
+}
+
+fn main() -> Int {
+  let _ = verify_previous_revision3("net.udp.bind", AtLeast(Stable))
+  let _ = verify_previous_revision3("net.udp.receive", AtLeast(Stable))
+  let url = parse_udp_url("udp://127.0.0.1:19013/")
+  match url with
+  | Ok(parsed) -> {
+      let opened = Udp.bind(parsed)
+      match opened with
+      | Ok(socket) -> {
+          let received = Udp.recv_from(socket)
+          match received with
+          | Ok(_) -> {
+              let closed = Udp.close(socket)
+              match closed with
+              | Ok(_) -> 0
+              | Err(_) -> 1
+            }
+          | Err(_) -> 1
+        }
+      | Err(_) -> 1
+    }
+  | Err(_) -> 1
+}

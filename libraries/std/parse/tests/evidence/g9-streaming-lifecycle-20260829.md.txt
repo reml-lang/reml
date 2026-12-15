@@ -1,0 +1,46 @@
+# G9 streaming lifecycle evidence
+
+実施日: 2026-08-29
+
+## 1. 正準 state machine
+
+- 意味論 owner: `compiler/parse-plan/src/stream.rs`
+- 機械契約: `compiler/parse-plan/data/stream_contract_v1.json`
+- lifecycle: `open -> finished | cancelled | failed`
+- outcome: `need_more | complete | cancelled | failed`
+- chunk ownership: feed 時 copy、UTF-8 は finish 時検証
+- retained input: 既定 8 MiB、hard maximum 64 MiB
+- cancel: 同期 1 step、buffer clear、terminal 再利用拒否
+
+batch `execute` は borrowed complete inputを同じ`finish` transitionへ通す。streaming固有実装はbufferとlifecycleだけを所有し、node評価、backtracking、cut、lookahead、recovery、callback、diagnostic mergeは既存のcanonical evaluatorを呼ぶ。
+
+## 2. 公開 surface
+
+追加した公開 operation は`config`、`feeder`、`run_stream`、`continuation`、`resume`、`finish`、`cancel`、`status`、`to_result`である。canonical manifestはvalue 7件を追加して総数1120件、parse familyは165件となった。9 operationはnative direct providerを持ち、`DemandHint` / `StreamOutcome`の旧constructor identityだけは引き続きunsupportedである。
+
+MIRはopaque continuation IDをinterpreter-local session mapへ、native runtimeはmonotonic IDをmutex保護session mapへ投影する。terminal transitionはmapからatomicにremoveしてから実行するため、同じcontinuationのcancel raceでsessionを終端できるのは一方だけである。
+
+## 3. 検証結果
+
+| 検証 | 結果 | Oracle |
+|---|---|---|
+| `reml_parse_plan stream::tests` | 5 pass | 任意Unicode全byte split、UTF-8途中split、empty feed、finish/cancel/window、contract drift |
+| runtime `canonical_streaming*` | 2 pass | 全ASCII split、value一致、finish後stale、cancel後stale、cancel race |
+| interpreter lib | 42 pass | operation registryと既存MIR回帰 |
+| frontend public fixture | diagnostic 0 | 9 operationの型推論とMIR lowering |
+| public MIR fixture | exit 0、stdout `abc` | need_more -> resume -> finish -> result value |
+| native AOT fixture | exit 0、stdout `abc` | generated direct ABI provider |
+| MIR/native diff | empty | stdout byte identity |
+| runtime / interpreter / parse-plan clippy | `-D warnings` pass | warning 0 |
+
+公開 fixture は`tests/examples/runtime_smoke/std-parse-streaming-g9-smoke.reml`、再現 scriptは`scripts/verify-g9-streaming-parity.sh`、MIR、LLVM IR、native executable、stdout、diffは`reports/build-artifacts/std-parse-practicalization/g9-streaming-20260829/`に保存した。
+
+## 4. resource / safety
+
+session生成時にconfigured retained windowを`try_reserve_exact`し、allocation failureを明示errorにする。feed前にchunkと合計長をchecked boundし、Vec capacityが後からwindowを超えて成長しない。logical peak、allocated capacity、received bytesを別metricとして保持する。window超過は`parse.stream.retained_window_exceeded`、invalid UTF-8は`parse.stream.invalid_utf8`でterminal failureになる。
+
+v1はfinishまで入力をwindow内に保持し、prefix discardとearly successを行わない。この制限は仕様へ明記した。したがってG9 passは64 MiB超streamやbinary protocolの完成を意味しない。byte primitive、bounded substream、truncated/incomplete区別はG10で閉じる。
+
+## 5. 判定
+
+G9の完了条件である全splitとbatchの一致、bounded retained memory、NeedMore/failure分離、一方向lifecycle、empty feed、finish/cancel/stale、cancel race、MIR/native AOT公開経路を満たす。G9をpassとし、G10 binary parsing / bounded substreamへ進む。

@@ -1,0 +1,3 @@
+module Helper
+
+const secret: Int64 = 42

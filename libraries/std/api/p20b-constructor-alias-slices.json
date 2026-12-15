@@ -1,0 +1,2190 @@
+{
+  "schemaVersion": "reml.stdlib-p20b-constructor-alias-slices/1",
+  "workPackage": "P20b-constructor-aliases",
+  "migrationCount": 164,
+  "canonicalTargetCount": 82,
+  "p06CanonicalConstructorCount": 85,
+  "candidateConstructorCountAtEntry": 330,
+  "maxAliasesPerSlice": 8,
+  "sliceCount": 26,
+  "sourceLedger": "docs/plans/reml-stdlib-name-migration-workbench-20260903/data/name-migration-ledger.csv",
+  "implementationLedger": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/implementation-ledger.json",
+  "migrationPolicy": {
+    "forwardingSemantics": "exact-one-to-one",
+    "diagnosticPhase": "M2",
+    "automaticFix": "exact-replacement",
+    "earliestRemoval": "M4-major-review",
+    "removalAuthorized": false
+  },
+  "closureEvidenceSchema": "reml.stdlib-api-gate-evidence/2",
+  "slices": [
+    {
+      "sliceId": "P20b-001",
+      "family": "concurrency",
+      "state": "complete",
+      "dependsOn": [],
+      "migrationIds": [
+        "MIG-CURRENT-concurrency-constructor:ActorStopped",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.ActorStopped",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.Backpressure",
+        "MIG-CURRENT-concurrency-constructor:Backpressure",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.Cancelled",
+        "MIG-CURRENT-concurrency-constructor:Cancelled",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.ChannelClosed",
+        "MIG-CURRENT-concurrency-constructor:ChannelClosed"
+      ],
+      "sourceApiIds": [
+        "CURRENT-concurrency-constructor:ActorStopped",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.ActorStopped",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.Backpressure",
+        "CURRENT-concurrency-constructor:Backpressure",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.Cancelled",
+        "CURRENT-concurrency-constructor:Cancelled",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.ChannelClosed",
+        "CURRENT-concurrency-constructor:ChannelClosed"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-ActorStopped",
+          "canonicalName": "std.concurrency.AsyncErrorKind::ActorStopped",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:ActorStopped",
+            "CURRENT-concurrency-constructor:AsyncErrorKind.ActorStopped"
+          ],
+          "legacyNames": [
+            "ActorStopped",
+            "AsyncErrorKind.ActorStopped"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-Backpressure",
+          "canonicalName": "std.concurrency.AsyncErrorKind::Backpressure",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.Backpressure",
+            "CURRENT-concurrency-constructor:Backpressure"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.Backpressure",
+            "Backpressure"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-Cancelled",
+          "canonicalName": "std.concurrency.AsyncErrorKind::Cancelled",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.Cancelled",
+            "CURRENT-concurrency-constructor:Cancelled"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.Cancelled",
+            "Cancelled"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-ChannelClosed",
+          "canonicalName": "std.concurrency.AsyncErrorKind::ChannelClosed",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.ChannelClosed",
+            "CURRENT-concurrency-constructor:ChannelClosed"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.ChannelClosed",
+            "ChannelClosed"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-001-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-001-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-001-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-001-closure-evidence.json"
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-001-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-001-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-001.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-001-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T10-18-10-628Z-slice-P20b-001.json"
+    },
+    {
+      "sliceId": "P20b-002",
+      "family": "concurrency",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-001"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.ChannelEmpty",
+        "MIG-CURRENT-concurrency-constructor:ChannelEmpty",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.CleanupIncomplete",
+        "MIG-CURRENT-concurrency-constructor:CleanupIncomplete",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.CodecFailure",
+        "MIG-CURRENT-concurrency-constructor:CodecFailure",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.InvalidChannelState",
+        "MIG-CURRENT-concurrency-constructor:InvalidChannelState"
+      ],
+      "sourceApiIds": [
+        "CURRENT-concurrency-constructor:AsyncErrorKind.ChannelEmpty",
+        "CURRENT-concurrency-constructor:ChannelEmpty",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.CleanupIncomplete",
+        "CURRENT-concurrency-constructor:CleanupIncomplete",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.CodecFailure",
+        "CURRENT-concurrency-constructor:CodecFailure",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.InvalidChannelState",
+        "CURRENT-concurrency-constructor:InvalidChannelState"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-ChannelEmpty",
+          "canonicalName": "std.concurrency.AsyncErrorKind::ChannelEmpty",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.ChannelEmpty",
+            "CURRENT-concurrency-constructor:ChannelEmpty"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.ChannelEmpty",
+            "ChannelEmpty"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-CleanupIncomplete",
+          "canonicalName": "std.concurrency.AsyncErrorKind::CleanupIncomplete",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.CleanupIncomplete",
+            "CURRENT-concurrency-constructor:CleanupIncomplete"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.CleanupIncomplete",
+            "CleanupIncomplete"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-CodecFailure",
+          "canonicalName": "std.concurrency.AsyncErrorKind::CodecFailure",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.CodecFailure",
+            "CURRENT-concurrency-constructor:CodecFailure"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.CodecFailure",
+            "CodecFailure"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-InvalidChannelState",
+          "canonicalName": "std.concurrency.AsyncErrorKind::InvalidChannelState",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.InvalidChannelState",
+            "CURRENT-concurrency-constructor:InvalidChannelState"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.InvalidChannelState",
+            "InvalidChannelState"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-002-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-002-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-002-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-002-closure-evidence.json"
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-002-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-002-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-002.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-002-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T10-38-31-938Z-slice-P20b-002.json"
+    },
+    {
+      "sliceId": "P20b-003",
+      "family": "concurrency",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-002"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.InvalidConfiguration",
+        "MIG-CURRENT-concurrency-constructor:InvalidConfiguration",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.InvalidStreamState",
+        "MIG-CURRENT-concurrency-constructor:InvalidStreamState",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.InvalidTaskState",
+        "MIG-CURRENT-concurrency-constructor:InvalidTaskState",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.ResourceLimitExceeded",
+        "MIG-CURRENT-concurrency-constructor:ResourceLimitExceeded"
+      ],
+      "sourceApiIds": [
+        "CURRENT-concurrency-constructor:AsyncErrorKind.InvalidConfiguration",
+        "CURRENT-concurrency-constructor:InvalidConfiguration",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.InvalidStreamState",
+        "CURRENT-concurrency-constructor:InvalidStreamState",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.InvalidTaskState",
+        "CURRENT-concurrency-constructor:InvalidTaskState",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.ResourceLimitExceeded",
+        "CURRENT-concurrency-constructor:ResourceLimitExceeded"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-InvalidConfiguration",
+          "canonicalName": "std.concurrency.AsyncErrorKind::InvalidConfiguration",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.InvalidConfiguration",
+            "CURRENT-concurrency-constructor:InvalidConfiguration"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.InvalidConfiguration",
+            "InvalidConfiguration"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-InvalidStreamState",
+          "canonicalName": "std.concurrency.AsyncErrorKind::InvalidStreamState",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.InvalidStreamState",
+            "CURRENT-concurrency-constructor:InvalidStreamState"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.InvalidStreamState",
+            "InvalidStreamState"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-InvalidTaskState",
+          "canonicalName": "std.concurrency.AsyncErrorKind::InvalidTaskState",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.InvalidTaskState",
+            "CURRENT-concurrency-constructor:InvalidTaskState"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.InvalidTaskState",
+            "InvalidTaskState"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-ResourceLimitExceeded",
+          "canonicalName": "std.concurrency.AsyncErrorKind::ResourceLimitExceeded",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.ResourceLimitExceeded",
+            "CURRENT-concurrency-constructor:ResourceLimitExceeded"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.ResourceLimitExceeded",
+            "ResourceLimitExceeded"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-003-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-003-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-003-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-003-closure-evidence.json"
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-003-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-003-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-003.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-003-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T10-50-59-057Z-slice-P20b-003.json"
+    },
+    {
+      "sliceId": "P20b-004",
+      "family": "concurrency",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-003"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.RuntimeUnavailable",
+        "MIG-CURRENT-concurrency-constructor:RuntimeUnavailable",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.TaskFailure",
+        "MIG-CURRENT-concurrency-constructor:TaskFailure",
+        "MIG-CURRENT-concurrency-constructor:AsyncErrorKind.Timeout",
+        "MIG-CURRENT-concurrency-constructor:BackpressurePolicy.Block",
+        "MIG-CURRENT-concurrency-constructor:Block"
+      ],
+      "sourceApiIds": [
+        "CURRENT-concurrency-constructor:AsyncErrorKind.RuntimeUnavailable",
+        "CURRENT-concurrency-constructor:RuntimeUnavailable",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.TaskFailure",
+        "CURRENT-concurrency-constructor:TaskFailure",
+        "CURRENT-concurrency-constructor:AsyncErrorKind.Timeout",
+        "CURRENT-concurrency-constructor:BackpressurePolicy.Block",
+        "CURRENT-concurrency-constructor:Block"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-RuntimeUnavailable",
+          "canonicalName": "std.concurrency.AsyncErrorKind::RuntimeUnavailable",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.RuntimeUnavailable",
+            "CURRENT-concurrency-constructor:RuntimeUnavailable"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.RuntimeUnavailable",
+            "RuntimeUnavailable"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-TaskFailure",
+          "canonicalName": "std.concurrency.AsyncErrorKind::TaskFailure",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.TaskFailure",
+            "CURRENT-concurrency-constructor:TaskFailure"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.TaskFailure",
+            "TaskFailure"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AsyncErrorKind-Timeout",
+          "canonicalName": "std.concurrency.AsyncErrorKind::Timeout",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:AsyncErrorKind.Timeout"
+          ],
+          "legacyNames": [
+            "AsyncErrorKind.Timeout"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-BackpressurePolicy-Block",
+          "canonicalName": "std.concurrency.BackpressurePolicy::Block",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:BackpressurePolicy.Block",
+            "CURRENT-concurrency-constructor:Block"
+          ],
+          "legacyNames": [
+            "BackpressurePolicy.Block",
+            "Block"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-004-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-004-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-004-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-004-closure-evidence.json"
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-004-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-004-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-004.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-004-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T11-03-16-451Z-slice-P20b-004.json"
+    },
+    {
+      "sliceId": "P20b-005",
+      "family": "concurrency",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-004"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-concurrency-constructor:BackpressurePolicy.Drop",
+        "MIG-CURRENT-concurrency-constructor:Drop",
+        "MIG-CURRENT-concurrency-constructor:BackpressurePolicy.DropOldest",
+        "MIG-CURRENT-concurrency-constructor:DropOldest",
+        "MIG-CURRENT-concurrency-constructor:ErrorPropagationPolicy.FailFast",
+        "MIG-CURRENT-concurrency-constructor:FailFast",
+        "MIG-CURRENT-concurrency-constructor:ErrorPropagationPolicy.Isolate",
+        "MIG-CURRENT-concurrency-constructor:Isolate"
+      ],
+      "sourceApiIds": [
+        "CURRENT-concurrency-constructor:BackpressurePolicy.Drop",
+        "CURRENT-concurrency-constructor:Drop",
+        "CURRENT-concurrency-constructor:BackpressurePolicy.DropOldest",
+        "CURRENT-concurrency-constructor:DropOldest",
+        "CURRENT-concurrency-constructor:ErrorPropagationPolicy.FailFast",
+        "CURRENT-concurrency-constructor:FailFast",
+        "CURRENT-concurrency-constructor:ErrorPropagationPolicy.Isolate",
+        "CURRENT-concurrency-constructor:Isolate"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-BackpressurePolicy-Drop",
+          "canonicalName": "std.concurrency.BackpressurePolicy::Drop",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:BackpressurePolicy.Drop",
+            "CURRENT-concurrency-constructor:Drop"
+          ],
+          "legacyNames": [
+            "BackpressurePolicy.Drop",
+            "Drop"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-BackpressurePolicy-DropOldest",
+          "canonicalName": "std.concurrency.BackpressurePolicy::DropOldest",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:BackpressurePolicy.DropOldest",
+            "CURRENT-concurrency-constructor:DropOldest"
+          ],
+          "legacyNames": [
+            "BackpressurePolicy.DropOldest",
+            "DropOldest"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-ErrorPropagationPolicy-FailFast",
+          "canonicalName": "std.concurrency.ErrorPropagationPolicy::FailFast",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:ErrorPropagationPolicy.FailFast",
+            "CURRENT-concurrency-constructor:FailFast"
+          ],
+          "legacyNames": [
+            "ErrorPropagationPolicy.FailFast",
+            "FailFast"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-ErrorPropagationPolicy-Isolate",
+          "canonicalName": "std.concurrency.ErrorPropagationPolicy::Isolate",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:ErrorPropagationPolicy.Isolate",
+            "CURRENT-concurrency-constructor:Isolate"
+          ],
+          "legacyNames": [
+            "ErrorPropagationPolicy.Isolate",
+            "Isolate"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-005-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-005-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-005-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-005-closure-evidence.json"
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-005-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-005-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-005.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-005-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T11-16-50-887Z-slice-P20b-005.json"
+    },
+    {
+      "sliceId": "P20b-006",
+      "family": "concurrency",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-005"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-concurrency-constructor:ErrorPropagationPolicy.Retry",
+        "MIG-CURRENT-concurrency-constructor:Retry",
+        "MIG-CURRENT-concurrency-constructor:ExecutionStrategy.Serial",
+        "MIG-CURRENT-concurrency-constructor:Serial",
+        "MIG-CURRENT-concurrency-constructor:ExecutionStrategy.Streaming",
+        "MIG-CURRENT-concurrency-constructor:Streaming",
+        "MIG-CURRENT-concurrency-constructor:Auto",
+        "MIG-CURRENT-concurrency-constructor:SchedulingPolicy.Auto"
+      ],
+      "sourceApiIds": [
+        "CURRENT-concurrency-constructor:ErrorPropagationPolicy.Retry",
+        "CURRENT-concurrency-constructor:Retry",
+        "CURRENT-concurrency-constructor:ExecutionStrategy.Serial",
+        "CURRENT-concurrency-constructor:Serial",
+        "CURRENT-concurrency-constructor:ExecutionStrategy.Streaming",
+        "CURRENT-concurrency-constructor:Streaming",
+        "CURRENT-concurrency-constructor:Auto",
+        "CURRENT-concurrency-constructor:SchedulingPolicy.Auto"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-ErrorPropagationPolicy-Retry",
+          "canonicalName": "std.concurrency.ErrorPropagationPolicy::Retry",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:ErrorPropagationPolicy.Retry",
+            "CURRENT-concurrency-constructor:Retry"
+          ],
+          "legacyNames": [
+            "ErrorPropagationPolicy.Retry",
+            "Retry"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-ExecutionStrategy-Serial",
+          "canonicalName": "std.concurrency.ExecutionStrategy::Serial",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:ExecutionStrategy.Serial",
+            "CURRENT-concurrency-constructor:Serial"
+          ],
+          "legacyNames": [
+            "ExecutionStrategy.Serial",
+            "Serial"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-ExecutionStrategy-Streaming",
+          "canonicalName": "std.concurrency.ExecutionStrategy::Streaming",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:ExecutionStrategy.Streaming",
+            "CURRENT-concurrency-constructor:Streaming"
+          ],
+          "legacyNames": [
+            "ExecutionStrategy.Streaming",
+            "Streaming"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Auto",
+          "canonicalName": "std.concurrency.SchedulingPolicy::Auto",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:Auto",
+            "CURRENT-concurrency-constructor:SchedulingPolicy.Auto"
+          ],
+          "legacyNames": [
+            "Auto",
+            "SchedulingPolicy.Auto"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-006-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-006-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-006-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-006-closure-evidence.json"
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-006-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-006-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-006.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-006-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T11-29-12-143Z-slice-P20b-006.json"
+    },
+    {
+      "sliceId": "P20b-007",
+      "family": "concurrency",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-006"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-concurrency-constructor:Explicit",
+        "MIG-CURRENT-concurrency-constructor:SchedulingPolicy.Explicit"
+      ],
+      "sourceApiIds": [
+        "CURRENT-concurrency-constructor:Explicit",
+        "CURRENT-concurrency-constructor:SchedulingPolicy.Explicit"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-Explicit",
+          "canonicalName": "std.concurrency.SchedulingPolicy::Explicit",
+          "legacySourceApiIds": [
+            "CURRENT-concurrency-constructor:Explicit",
+            "CURRENT-concurrency-constructor:SchedulingPolicy.Explicit"
+          ],
+          "legacyNames": [
+            "Explicit",
+            "SchedulingPolicy.Explicit"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-007-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-007-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-007-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-007-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-007-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T11-37-46-984Z-slice-P20b-007.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-007-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-007-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-007.json"
+      }
+    },
+    {
+      "sliceId": "P20b-008",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-007"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:BodyTooLarge",
+        "MIG-CURRENT-net-constructor:HttpErrorKind.BodyTooLarge",
+        "MIG-CURRENT-net-constructor:HttpErrorKind.ConnectionFailed",
+        "MIG-CURRENT-net-constructor:HttpErrorKind.InvalidResponse",
+        "MIG-CURRENT-net-constructor:InvalidResponse",
+        "MIG-CURRENT-net-constructor:HttpErrorKind.InvalidUrl",
+        "MIG-CURRENT-net-constructor:InvalidUrl"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:BodyTooLarge",
+        "CURRENT-net-constructor:HttpErrorKind.BodyTooLarge",
+        "CURRENT-net-constructor:HttpErrorKind.ConnectionFailed",
+        "CURRENT-net-constructor:HttpErrorKind.InvalidResponse",
+        "CURRENT-net-constructor:InvalidResponse",
+        "CURRENT-net-constructor:HttpErrorKind.InvalidUrl",
+        "CURRENT-net-constructor:InvalidUrl"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-BodyTooLarge",
+          "canonicalName": "std.net.HttpErrorKind::BodyTooLarge",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:BodyTooLarge",
+            "CURRENT-net-constructor:HttpErrorKind.BodyTooLarge"
+          ],
+          "legacyNames": [
+            "BodyTooLarge",
+            "HttpErrorKind.BodyTooLarge"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpErrorKind-ConnectionFailed",
+          "canonicalName": "std.net.HttpErrorKind::ConnectionFailed",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpErrorKind.ConnectionFailed"
+          ],
+          "legacyNames": [
+            "HttpErrorKind.ConnectionFailed"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpErrorKind-InvalidResponse",
+          "canonicalName": "std.net.HttpErrorKind::InvalidResponse",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpErrorKind.InvalidResponse",
+            "CURRENT-net-constructor:InvalidResponse"
+          ],
+          "legacyNames": [
+            "HttpErrorKind.InvalidResponse",
+            "InvalidResponse"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpErrorKind-InvalidUrl",
+          "canonicalName": "std.net.HttpErrorKind::InvalidUrl",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpErrorKind.InvalidUrl",
+            "CURRENT-net-constructor:InvalidUrl"
+          ],
+          "legacyNames": [
+            "HttpErrorKind.InvalidUrl",
+            "InvalidUrl"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-008-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-008-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-008-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-008-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-008-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T11-53-12-020Z-slice-P20b-008.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-008-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-008-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-008.json"
+      }
+    },
+    {
+      "sliceId": "P20b-009",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-008"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:HttpErrorKind.ProtocolViolation",
+        "MIG-CURRENT-net-constructor:ProtocolViolation",
+        "MIG-CURRENT-net-constructor:HttpErrorKind.RedirectLoop",
+        "MIG-CURRENT-net-constructor:RedirectLoop",
+        "MIG-CURRENT-net-constructor:HttpErrorKind.Timeout",
+        "MIG-CURRENT-net-constructor:HttpErrorKind.TlsUnavailable",
+        "MIG-CURRENT-net-constructor:TlsUnavailable"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:HttpErrorKind.ProtocolViolation",
+        "CURRENT-net-constructor:ProtocolViolation",
+        "CURRENT-net-constructor:HttpErrorKind.RedirectLoop",
+        "CURRENT-net-constructor:RedirectLoop",
+        "CURRENT-net-constructor:HttpErrorKind.Timeout",
+        "CURRENT-net-constructor:HttpErrorKind.TlsUnavailable",
+        "CURRENT-net-constructor:TlsUnavailable"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-HttpErrorKind-ProtocolViolation",
+          "canonicalName": "std.net.HttpErrorKind::ProtocolViolation",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpErrorKind.ProtocolViolation",
+            "CURRENT-net-constructor:ProtocolViolation"
+          ],
+          "legacyNames": [
+            "HttpErrorKind.ProtocolViolation",
+            "ProtocolViolation"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpErrorKind-RedirectLoop",
+          "canonicalName": "std.net.HttpErrorKind::RedirectLoop",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpErrorKind.RedirectLoop",
+            "CURRENT-net-constructor:RedirectLoop"
+          ],
+          "legacyNames": [
+            "HttpErrorKind.RedirectLoop",
+            "RedirectLoop"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpErrorKind-Timeout",
+          "canonicalName": "std.net.HttpErrorKind::Timeout",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpErrorKind.Timeout"
+          ],
+          "legacyNames": [
+            "HttpErrorKind.Timeout"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpErrorKind-TlsUnavailable",
+          "canonicalName": "std.net.HttpErrorKind::TlsUnavailable",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpErrorKind.TlsUnavailable",
+            "CURRENT-net-constructor:TlsUnavailable"
+          ],
+          "legacyNames": [
+            "HttpErrorKind.TlsUnavailable",
+            "TlsUnavailable"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-009-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-009-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-009-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-009-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-009-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T12-08-38-160Z-slice-P20b-009.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-009-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-009-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-009.json"
+      }
+    },
+    {
+      "sliceId": "P20b-010",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-009"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:Delete",
+        "MIG-CURRENT-net-constructor:HttpMethod.Delete",
+        "MIG-CURRENT-net-constructor:Get",
+        "MIG-CURRENT-net-constructor:HttpMethod.Get",
+        "MIG-CURRENT-net-constructor:Head",
+        "MIG-CURRENT-net-constructor:HttpMethod.Head",
+        "MIG-CURRENT-net-constructor:HttpMethod.Options",
+        "MIG-CURRENT-net-constructor:Options"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:Delete",
+        "CURRENT-net-constructor:HttpMethod.Delete",
+        "CURRENT-net-constructor:Get",
+        "CURRENT-net-constructor:HttpMethod.Get",
+        "CURRENT-net-constructor:Head",
+        "CURRENT-net-constructor:HttpMethod.Head",
+        "CURRENT-net-constructor:HttpMethod.Options",
+        "CURRENT-net-constructor:Options"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-Delete",
+          "canonicalName": "std.net.HttpMethod::Delete",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:Delete",
+            "CURRENT-net-constructor:HttpMethod.Delete"
+          ],
+          "legacyNames": [
+            "Delete",
+            "HttpMethod.Delete"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Get",
+          "canonicalName": "std.net.HttpMethod::Get",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:Get",
+            "CURRENT-net-constructor:HttpMethod.Get"
+          ],
+          "legacyNames": [
+            "Get",
+            "HttpMethod.Get"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Head",
+          "canonicalName": "std.net.HttpMethod::Head",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:Head",
+            "CURRENT-net-constructor:HttpMethod.Head"
+          ],
+          "legacyNames": [
+            "Head",
+            "HttpMethod.Head"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpMethod-Options",
+          "canonicalName": "std.net.HttpMethod::Options",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpMethod.Options",
+            "CURRENT-net-constructor:Options"
+          ],
+          "legacyNames": [
+            "HttpMethod.Options",
+            "Options"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-010-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-010-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-010-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-010-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-010-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T12-23-51-980Z-slice-P20b-010.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-010-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-010-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-010.json"
+      }
+    },
+    {
+      "sliceId": "P20b-011",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-010"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:HttpMethod.Patch",
+        "MIG-CURRENT-net-constructor:Patch",
+        "MIG-CURRENT-net-constructor:HttpMethod.Post",
+        "MIG-CURRENT-net-constructor:Post",
+        "MIG-CURRENT-net-constructor:HttpMethod.Put",
+        "MIG-CURRENT-net-constructor:Put",
+        "MIG-CURRENT-net-constructor:BindFailed",
+        "MIG-CURRENT-net-constructor:NetErrorKind.BindFailed"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:HttpMethod.Patch",
+        "CURRENT-net-constructor:Patch",
+        "CURRENT-net-constructor:HttpMethod.Post",
+        "CURRENT-net-constructor:Post",
+        "CURRENT-net-constructor:HttpMethod.Put",
+        "CURRENT-net-constructor:Put",
+        "CURRENT-net-constructor:BindFailed",
+        "CURRENT-net-constructor:NetErrorKind.BindFailed"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-HttpMethod-Patch",
+          "canonicalName": "std.net.HttpMethod::Patch",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpMethod.Patch",
+            "CURRENT-net-constructor:Patch"
+          ],
+          "legacyNames": [
+            "HttpMethod.Patch",
+            "Patch"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpMethod-Post",
+          "canonicalName": "std.net.HttpMethod::Post",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpMethod.Post",
+            "CURRENT-net-constructor:Post"
+          ],
+          "legacyNames": [
+            "HttpMethod.Post",
+            "Post"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-HttpMethod-Put",
+          "canonicalName": "std.net.HttpMethod::Put",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:HttpMethod.Put",
+            "CURRENT-net-constructor:Put"
+          ],
+          "legacyNames": [
+            "HttpMethod.Put",
+            "Put"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-BindFailed",
+          "canonicalName": "std.net.NetErrorKind::BindFailed",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:BindFailed",
+            "CURRENT-net-constructor:NetErrorKind.BindFailed"
+          ],
+          "legacyNames": [
+            "BindFailed",
+            "NetErrorKind.BindFailed"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-011-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-011-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-011-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-011-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-011-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T12-46-12-150Z-slice-P20b-011.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-011-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-011-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-011.json"
+      }
+    },
+    {
+      "sliceId": "P20b-012",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-011"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:ConnectionClosed",
+        "MIG-CURRENT-net-constructor:NetErrorKind.ConnectionClosed",
+        "MIG-CURRENT-net-constructor:ConnectionFailed",
+        "MIG-CURRENT-net-constructor:NetErrorKind.ConnectionFailed",
+        "MIG-CURRENT-net-constructor:InvalidAddress",
+        "MIG-CURRENT-net-constructor:NetErrorKind.InvalidAddress",
+        "MIG-CURRENT-net-constructor:IoError",
+        "MIG-CURRENT-net-constructor:NetErrorKind.IoError"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:ConnectionClosed",
+        "CURRENT-net-constructor:NetErrorKind.ConnectionClosed",
+        "CURRENT-net-constructor:ConnectionFailed",
+        "CURRENT-net-constructor:NetErrorKind.ConnectionFailed",
+        "CURRENT-net-constructor:InvalidAddress",
+        "CURRENT-net-constructor:NetErrorKind.InvalidAddress",
+        "CURRENT-net-constructor:IoError",
+        "CURRENT-net-constructor:NetErrorKind.IoError"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-ConnectionClosed",
+          "canonicalName": "std.net.NetErrorKind::ConnectionClosed",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:ConnectionClosed",
+            "CURRENT-net-constructor:NetErrorKind.ConnectionClosed"
+          ],
+          "legacyNames": [
+            "ConnectionClosed",
+            "NetErrorKind.ConnectionClosed"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-ConnectionFailed",
+          "canonicalName": "std.net.NetErrorKind::ConnectionFailed",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:ConnectionFailed",
+            "CURRENT-net-constructor:NetErrorKind.ConnectionFailed"
+          ],
+          "legacyNames": [
+            "ConnectionFailed",
+            "NetErrorKind.ConnectionFailed"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-InvalidAddress",
+          "canonicalName": "std.net.NetErrorKind::InvalidAddress",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:InvalidAddress",
+            "CURRENT-net-constructor:NetErrorKind.InvalidAddress"
+          ],
+          "legacyNames": [
+            "InvalidAddress",
+            "NetErrorKind.InvalidAddress"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-IoError",
+          "canonicalName": "std.net.NetErrorKind::IoError",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:IoError",
+            "CURRENT-net-constructor:NetErrorKind.IoError"
+          ],
+          "legacyNames": [
+            "IoError",
+            "NetErrorKind.IoError"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-012-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-012-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-012-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-012-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-012-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T13-03-59-325Z-slice-P20b-012.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-012-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-012-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-012.json"
+      }
+    },
+    {
+      "sliceId": "P20b-013",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-012"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:ListenFailed",
+        "MIG-CURRENT-net-constructor:NetErrorKind.ListenFailed",
+        "MIG-CURRENT-net-constructor:NetErrorKind.PermissionDenied",
+        "MIG-CURRENT-net-constructor:PermissionDenied",
+        "MIG-CURRENT-net-constructor:NetErrorKind.Timeout",
+        "MIG-CURRENT-net-constructor:Timeout",
+        "MIG-CURRENT-net-constructor:NetErrorKind.TlsRequired",
+        "MIG-CURRENT-net-constructor:TlsRequired"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:ListenFailed",
+        "CURRENT-net-constructor:NetErrorKind.ListenFailed",
+        "CURRENT-net-constructor:NetErrorKind.PermissionDenied",
+        "CURRENT-net-constructor:PermissionDenied",
+        "CURRENT-net-constructor:NetErrorKind.Timeout",
+        "CURRENT-net-constructor:Timeout",
+        "CURRENT-net-constructor:NetErrorKind.TlsRequired",
+        "CURRENT-net-constructor:TlsRequired"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-ListenFailed",
+          "canonicalName": "std.net.NetErrorKind::ListenFailed",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:ListenFailed",
+            "CURRENT-net-constructor:NetErrorKind.ListenFailed"
+          ],
+          "legacyNames": [
+            "ListenFailed",
+            "NetErrorKind.ListenFailed"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-NetErrorKind-PermissionDenied",
+          "canonicalName": "std.net.NetErrorKind::PermissionDenied",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:NetErrorKind.PermissionDenied",
+            "CURRENT-net-constructor:PermissionDenied"
+          ],
+          "legacyNames": [
+            "NetErrorKind.PermissionDenied",
+            "PermissionDenied"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-NetErrorKind-Timeout",
+          "canonicalName": "std.net.NetErrorKind::Timeout",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:NetErrorKind.Timeout",
+            "CURRENT-net-constructor:Timeout"
+          ],
+          "legacyNames": [
+            "NetErrorKind.Timeout",
+            "Timeout"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-NetErrorKind-TlsRequired",
+          "canonicalName": "std.net.NetErrorKind::TlsRequired",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:NetErrorKind.TlsRequired",
+            "CURRENT-net-constructor:TlsRequired"
+          ],
+          "legacyNames": [
+            "NetErrorKind.TlsRequired",
+            "TlsRequired"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-013-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-013-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-013-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-013-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-013-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T13-19-28-579Z-slice-P20b-013.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-013-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-013-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-013.json"
+      }
+    },
+    {
+      "sliceId": "P20b-014",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-013"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:NetErrorKind.UnsupportedProtocol",
+        "MIG-CURRENT-net-constructor:UnsupportedProtocol",
+        "MIG-CURRENT-net-constructor:Both",
+        "MIG-CURRENT-net-constructor:ShutdownMode.Both",
+        "MIG-CURRENT-net-constructor:Read",
+        "MIG-CURRENT-net-constructor:ShutdownMode.Read",
+        "MIG-CURRENT-net-constructor:ShutdownMode.Write",
+        "MIG-CURRENT-net-constructor:Write"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:NetErrorKind.UnsupportedProtocol",
+        "CURRENT-net-constructor:UnsupportedProtocol",
+        "CURRENT-net-constructor:Both",
+        "CURRENT-net-constructor:ShutdownMode.Both",
+        "CURRENT-net-constructor:Read",
+        "CURRENT-net-constructor:ShutdownMode.Read",
+        "CURRENT-net-constructor:ShutdownMode.Write",
+        "CURRENT-net-constructor:Write"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-NetErrorKind-UnsupportedProtocol",
+          "canonicalName": "std.net.NetErrorKind::UnsupportedProtocol",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:NetErrorKind.UnsupportedProtocol",
+            "CURRENT-net-constructor:UnsupportedProtocol"
+          ],
+          "legacyNames": [
+            "NetErrorKind.UnsupportedProtocol",
+            "UnsupportedProtocol"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Both",
+          "canonicalName": "std.net.ShutdownMode::Both",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:Both",
+            "CURRENT-net-constructor:ShutdownMode.Both"
+          ],
+          "legacyNames": [
+            "Both",
+            "ShutdownMode.Both"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Read",
+          "canonicalName": "std.net.ShutdownMode::Read",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:Read",
+            "CURRENT-net-constructor:ShutdownMode.Read"
+          ],
+          "legacyNames": [
+            "Read",
+            "ShutdownMode.Read"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-ShutdownMode-Write",
+          "canonicalName": "std.net.ShutdownMode::Write",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:ShutdownMode.Write",
+            "CURRENT-net-constructor:Write"
+          ],
+          "legacyNames": [
+            "ShutdownMode.Write",
+            "Write"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-014-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-014-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-014-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-014-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-014-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T13-37-21-155Z-slice-P20b-014.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-014-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-014-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-014.json"
+      }
+    },
+    {
+      "sliceId": "P20b-015",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-014"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:InvalidEncoding",
+        "MIG-CURRENT-net-constructor:InvalidFragment",
+        "MIG-CURRENT-net-constructor:InvalidHost",
+        "MIG-CURRENT-net-constructor:InvalidPath",
+        "MIG-CURRENT-net-constructor:InvalidPort",
+        "MIG-CURRENT-net-constructor:InvalidQuery",
+        "MIG-CURRENT-net-constructor:InvalidScheme",
+        "MIG-CURRENT-net-constructor:MissingAuthority"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:InvalidEncoding",
+        "CURRENT-net-constructor:InvalidFragment",
+        "CURRENT-net-constructor:InvalidHost",
+        "CURRENT-net-constructor:InvalidPath",
+        "CURRENT-net-constructor:InvalidPort",
+        "CURRENT-net-constructor:InvalidQuery",
+        "CURRENT-net-constructor:InvalidScheme",
+        "CURRENT-net-constructor:MissingAuthority"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-InvalidEncoding",
+          "canonicalName": "std.net.UrlErrorKind::InvalidEncoding",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:InvalidEncoding"
+          ],
+          "legacyNames": [
+            "InvalidEncoding"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-InvalidFragment",
+          "canonicalName": "std.net.UrlErrorKind::InvalidFragment",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:InvalidFragment"
+          ],
+          "legacyNames": [
+            "InvalidFragment"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-InvalidHost",
+          "canonicalName": "std.net.UrlErrorKind::InvalidHost",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:InvalidHost"
+          ],
+          "legacyNames": [
+            "InvalidHost"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-InvalidPath",
+          "canonicalName": "std.net.UrlErrorKind::InvalidPath",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:InvalidPath"
+          ],
+          "legacyNames": [
+            "InvalidPath"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-InvalidPort",
+          "canonicalName": "std.net.UrlErrorKind::InvalidPort",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:InvalidPort"
+          ],
+          "legacyNames": [
+            "InvalidPort"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-InvalidQuery",
+          "canonicalName": "std.net.UrlErrorKind::InvalidQuery",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:InvalidQuery"
+          ],
+          "legacyNames": [
+            "InvalidQuery"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-InvalidScheme",
+          "canonicalName": "std.net.UrlErrorKind::InvalidScheme",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:InvalidScheme"
+          ],
+          "legacyNames": [
+            "InvalidScheme"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-MissingAuthority",
+          "canonicalName": "std.net.UrlErrorKind::MissingAuthority",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:MissingAuthority"
+          ],
+          "legacyNames": [
+            "MissingAuthority"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-015-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-015-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-015-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-015-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-015-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T13-52-32-441Z-slice-P20b-015.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-015-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-015-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-015.json"
+      }
+    },
+    {
+      "sliceId": "P20b-016",
+      "family": "net",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-015"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-net-constructor:UnsupportedScheme"
+      ],
+      "sourceApiIds": [
+        "CURRENT-net-constructor:UnsupportedScheme"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-UnsupportedScheme",
+          "canonicalName": "std.net.UrlErrorKind::UnsupportedScheme",
+          "legacySourceApiIds": [
+            "CURRENT-net-constructor:UnsupportedScheme"
+          ],
+          "legacyNames": [
+            "UnsupportedScheme"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-016-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-016-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-016-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-016-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-016-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T14-03-09-494Z-slice-P20b-016.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-016-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-016-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-016.json"
+      }
+    },
+    {
+      "sliceId": "P20b-017",
+      "family": "parse",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-016"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-parse-constructor:EmbeddedMode.Exclusive",
+        "MIG-CURRENT-parse-constructor:Exclusive",
+        "MIG-CURRENT-parse-constructor:EmbeddedMode.ParallelSafe",
+        "MIG-CURRENT-parse-constructor:ParallelSafe",
+        "MIG-CURRENT-parse-constructor:EmbeddedMode.SequentialOnly",
+        "MIG-CURRENT-parse-constructor:SequentialOnly"
+      ],
+      "sourceApiIds": [
+        "CURRENT-parse-constructor:EmbeddedMode.Exclusive",
+        "CURRENT-parse-constructor:Exclusive",
+        "CURRENT-parse-constructor:EmbeddedMode.ParallelSafe",
+        "CURRENT-parse-constructor:ParallelSafe",
+        "CURRENT-parse-constructor:EmbeddedMode.SequentialOnly",
+        "CURRENT-parse-constructor:SequentialOnly"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-EmbeddedMode-Exclusive",
+          "canonicalName": "std.parse.EmbeddedMode::Exclusive",
+          "legacySourceApiIds": [
+            "CURRENT-parse-constructor:EmbeddedMode.Exclusive",
+            "CURRENT-parse-constructor:Exclusive"
+          ],
+          "legacyNames": [
+            "EmbeddedMode.Exclusive",
+            "Exclusive"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-EmbeddedMode-ParallelSafe",
+          "canonicalName": "std.parse.EmbeddedMode::ParallelSafe",
+          "legacySourceApiIds": [
+            "CURRENT-parse-constructor:EmbeddedMode.ParallelSafe",
+            "CURRENT-parse-constructor:ParallelSafe"
+          ],
+          "legacyNames": [
+            "EmbeddedMode.ParallelSafe",
+            "ParallelSafe"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-EmbeddedMode-SequentialOnly",
+          "canonicalName": "std.parse.EmbeddedMode::SequentialOnly",
+          "legacySourceApiIds": [
+            "CURRENT-parse-constructor:EmbeddedMode.SequentialOnly",
+            "CURRENT-parse-constructor:SequentialOnly"
+          ],
+          "legacyNames": [
+            "EmbeddedMode.SequentialOnly",
+            "SequentialOnly"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-017-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-017-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-017-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-017-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-017-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T14-21-18-828Z-slice-P20b-017.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-017-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-017-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-017.json"
+      }
+    },
+    {
+      "sliceId": "P20b-018",
+      "family": "system",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-017"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-system-constructor:Beta",
+        "MIG-CURRENT-system-constructor:StageId.Beta",
+        "MIG-CURRENT-system-constructor:Experimental",
+        "MIG-CURRENT-system-constructor:StageId.Experimental",
+        "MIG-CURRENT-system-constructor:Stable",
+        "MIG-CURRENT-system-constructor:StageId.Stable",
+        "MIG-CURRENT-system-constructor:AtLeast",
+        "MIG-CURRENT-system-constructor:StageRequirement.AtLeast"
+      ],
+      "sourceApiIds": [
+        "CURRENT-system-constructor:Beta",
+        "CURRENT-system-constructor:StageId.Beta",
+        "CURRENT-system-constructor:Experimental",
+        "CURRENT-system-constructor:StageId.Experimental",
+        "CURRENT-system-constructor:Stable",
+        "CURRENT-system-constructor:StageId.Stable",
+        "CURRENT-system-constructor:AtLeast",
+        "CURRENT-system-constructor:StageRequirement.AtLeast"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-Beta",
+          "canonicalName": "std.system.StageId::Beta",
+          "legacySourceApiIds": [
+            "CURRENT-system-constructor:Beta",
+            "CURRENT-system-constructor:StageId.Beta"
+          ],
+          "legacyNames": [
+            "Beta",
+            "StageId.Beta"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Experimental",
+          "canonicalName": "std.system.StageId::Experimental",
+          "legacySourceApiIds": [
+            "CURRENT-system-constructor:Experimental",
+            "CURRENT-system-constructor:StageId.Experimental"
+          ],
+          "legacyNames": [
+            "Experimental",
+            "StageId.Experimental"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Stable",
+          "canonicalName": "std.system.StageId::Stable",
+          "legacySourceApiIds": [
+            "CURRENT-system-constructor:Stable",
+            "CURRENT-system-constructor:StageId.Stable"
+          ],
+          "legacyNames": [
+            "Stable",
+            "StageId.Stable"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-AtLeast",
+          "canonicalName": "std.system.runtime.StageRequirement::AtLeast",
+          "legacySourceApiIds": [
+            "CURRENT-system-constructor:AtLeast",
+            "CURRENT-system-constructor:StageRequirement.AtLeast"
+          ],
+          "legacyNames": [
+            "AtLeast",
+            "StageRequirement.AtLeast"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-018-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-018-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-018-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-018-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-018-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T14-42-29-753Z-slice-P20b-018.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-018-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-018-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-018.json"
+      }
+    },
+    {
+      "sliceId": "P20b-019",
+      "family": "system",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-018"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-system-constructor:Exact",
+        "MIG-CURRENT-system-constructor:StageRequirement.Exact"
+      ],
+      "sourceApiIds": [
+        "CURRENT-system-constructor:Exact",
+        "CURRENT-system-constructor:StageRequirement.Exact"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-Exact",
+          "canonicalName": "std.system.runtime.StageRequirement::Exact",
+          "legacySourceApiIds": [
+            "CURRENT-system-constructor:Exact",
+            "CURRENT-system-constructor:StageRequirement.Exact"
+          ],
+          "legacyNames": [
+            "Exact",
+            "StageRequirement.Exact"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-019-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-019-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-019-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-019-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-019-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T14-56-31-045Z-slice-P20b-019.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-019-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-019-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-019.json"
+      }
+    },
+    {
+      "sliceId": "P20b-020",
+      "family": "text",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-019"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-text-constructor:NFC",
+        "MIG-CURRENT-text-constructor:Nfc",
+        "MIG-CURRENT-text-constructor:NormalizationForm.NFC",
+        "MIG-CURRENT-text-constructor:NormalizationForm.Nfc",
+        "MIG-CURRENT-text-constructor:NormalizationForm::NFC"
+      ],
+      "sourceApiIds": [
+        "CURRENT-text-constructor:NFC",
+        "CURRENT-text-constructor:Nfc",
+        "CURRENT-text-constructor:NormalizationForm.NFC",
+        "CURRENT-text-constructor:NormalizationForm.Nfc",
+        "CURRENT-text-constructor:NormalizationForm::NFC"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-NFC",
+          "canonicalName": "std.text.NormalizationForm::Nfc",
+          "legacySourceApiIds": [
+            "CURRENT-text-constructor:NFC",
+            "CURRENT-text-constructor:Nfc",
+            "CURRENT-text-constructor:NormalizationForm.NFC",
+            "CURRENT-text-constructor:NormalizationForm.Nfc",
+            "CURRENT-text-constructor:NormalizationForm::NFC"
+          ],
+          "legacyNames": [
+            "NFC",
+            "Nfc",
+            "NormalizationForm.NFC",
+            "NormalizationForm.Nfc",
+            "NormalizationForm::NFC"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-020-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-020-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-020-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-020-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-020-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T15-08-37-331Z-slice-P20b-020.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-020-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-020-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-020.json"
+      }
+    },
+    {
+      "sliceId": "P20b-021",
+      "family": "text",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-020"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-text-constructor:NFD",
+        "MIG-CURRENT-text-constructor:Nfd",
+        "MIG-CURRENT-text-constructor:NormalizationForm.NFD",
+        "MIG-CURRENT-text-constructor:NormalizationForm.Nfd",
+        "MIG-CURRENT-text-constructor:NormalizationForm::NFD"
+      ],
+      "sourceApiIds": [
+        "CURRENT-text-constructor:NFD",
+        "CURRENT-text-constructor:Nfd",
+        "CURRENT-text-constructor:NormalizationForm.NFD",
+        "CURRENT-text-constructor:NormalizationForm.Nfd",
+        "CURRENT-text-constructor:NormalizationForm::NFD"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-NFD",
+          "canonicalName": "std.text.NormalizationForm::Nfd",
+          "legacySourceApiIds": [
+            "CURRENT-text-constructor:NFD",
+            "CURRENT-text-constructor:Nfd",
+            "CURRENT-text-constructor:NormalizationForm.NFD",
+            "CURRENT-text-constructor:NormalizationForm.Nfd",
+            "CURRENT-text-constructor:NormalizationForm::NFD"
+          ],
+          "legacyNames": [
+            "NFD",
+            "Nfd",
+            "NormalizationForm.NFD",
+            "NormalizationForm.Nfd",
+            "NormalizationForm::NFD"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-021-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-021-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-021-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-021-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-021-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T15-31-13-157Z-slice-P20b-021.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-021-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-021-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-021.json"
+      }
+    },
+    {
+      "sliceId": "P20b-022",
+      "family": "text",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-021"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-text-constructor:NFKC",
+        "MIG-CURRENT-text-constructor:Nfkc",
+        "MIG-CURRENT-text-constructor:NormalizationForm.NFKC",
+        "MIG-CURRENT-text-constructor:NormalizationForm.Nfkc",
+        "MIG-CURRENT-text-constructor:NormalizationForm::NFKC"
+      ],
+      "sourceApiIds": [
+        "CURRENT-text-constructor:NFKC",
+        "CURRENT-text-constructor:Nfkc",
+        "CURRENT-text-constructor:NormalizationForm.NFKC",
+        "CURRENT-text-constructor:NormalizationForm.Nfkc",
+        "CURRENT-text-constructor:NormalizationForm::NFKC"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-NFKC",
+          "canonicalName": "std.text.NormalizationForm::Nfkc",
+          "legacySourceApiIds": [
+            "CURRENT-text-constructor:NFKC",
+            "CURRENT-text-constructor:Nfkc",
+            "CURRENT-text-constructor:NormalizationForm.NFKC",
+            "CURRENT-text-constructor:NormalizationForm.Nfkc",
+            "CURRENT-text-constructor:NormalizationForm::NFKC"
+          ],
+          "legacyNames": [
+            "NFKC",
+            "Nfkc",
+            "NormalizationForm.NFKC",
+            "NormalizationForm.Nfkc",
+            "NormalizationForm::NFKC"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-022-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-022-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-022-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-022-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-022-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T15-46-29-488Z-slice-P20b-022.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-022-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-022-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-022.json"
+      }
+    },
+    {
+      "sliceId": "P20b-023",
+      "family": "text",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-022"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-text-constructor:NFKD",
+        "MIG-CURRENT-text-constructor:Nfkd",
+        "MIG-CURRENT-text-constructor:NormalizationForm.NFKD",
+        "MIG-CURRENT-text-constructor:NormalizationForm.Nfkd",
+        "MIG-CURRENT-text-constructor:NormalizationForm::NFKD",
+        "MIG-CURRENT-text-constructor:GraphemeSeq",
+        "MIG-CURRENT-text-constructor:TextPattern.GraphemeSeq"
+      ],
+      "sourceApiIds": [
+        "CURRENT-text-constructor:NFKD",
+        "CURRENT-text-constructor:Nfkd",
+        "CURRENT-text-constructor:NormalizationForm.NFKD",
+        "CURRENT-text-constructor:NormalizationForm.Nfkd",
+        "CURRENT-text-constructor:NormalizationForm::NFKD",
+        "CURRENT-text-constructor:GraphemeSeq",
+        "CURRENT-text-constructor:TextPattern.GraphemeSeq"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-NFKD",
+          "canonicalName": "std.text.NormalizationForm::Nfkd",
+          "legacySourceApiIds": [
+            "CURRENT-text-constructor:NFKD",
+            "CURRENT-text-constructor:Nfkd",
+            "CURRENT-text-constructor:NormalizationForm.NFKD",
+            "CURRENT-text-constructor:NormalizationForm.Nfkd",
+            "CURRENT-text-constructor:NormalizationForm::NFKD"
+          ],
+          "legacyNames": [
+            "NFKD",
+            "Nfkd",
+            "NormalizationForm.NFKD",
+            "NormalizationForm.Nfkd",
+            "NormalizationForm::NFKD"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-GraphemeSeq",
+          "canonicalName": "std.text.TextPattern::GraphemeSeq",
+          "legacySourceApiIds": [
+            "CURRENT-text-constructor:GraphemeSeq",
+            "CURRENT-text-constructor:TextPattern.GraphemeSeq"
+          ],
+          "legacyNames": [
+            "GraphemeSeq",
+            "TextPattern.GraphemeSeq"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-023-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-023-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-023-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-023-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-023-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T15-58-36-600Z-slice-P20b-023.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-023-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-023-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-023.json"
+      }
+    },
+    {
+      "sliceId": "P20b-024",
+      "family": "text",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-023"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-text-constructor:Literal",
+        "MIG-CURRENT-text-constructor:TextPattern.Literal"
+      ],
+      "sourceApiIds": [
+        "CURRENT-text-constructor:Literal",
+        "CURRENT-text-constructor:TextPattern.Literal"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-Literal",
+          "canonicalName": "std.text.TextPattern::Literal",
+          "legacySourceApiIds": [
+            "CURRENT-text-constructor:Literal",
+            "CURRENT-text-constructor:TextPattern.Literal"
+          ],
+          "legacyNames": [
+            "Literal",
+            "TextPattern.Literal"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-024-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-024-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-024-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-024-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-024-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T16-10-28-012Z-slice-P20b-024.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-024-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-024-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-024.json"
+      }
+    },
+    {
+      "sliceId": "P20b-025",
+      "family": "time",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-024"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-time-constructor:Custom",
+        "MIG-CURRENT-time-constructor:TimeFormat.Custom",
+        "MIG-CURRENT-time-constructor:Rfc3339",
+        "MIG-CURRENT-time-constructor:TimeFormat.Rfc3339",
+        "MIG-CURRENT-time-constructor:TimeFormat.Unix",
+        "MIG-CURRENT-time-constructor:Unix"
+      ],
+      "sourceApiIds": [
+        "CURRENT-time-constructor:Custom",
+        "CURRENT-time-constructor:TimeFormat.Custom",
+        "CURRENT-time-constructor:Rfc3339",
+        "CURRENT-time-constructor:TimeFormat.Rfc3339",
+        "CURRENT-time-constructor:TimeFormat.Unix",
+        "CURRENT-time-constructor:Unix"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-Custom",
+          "canonicalName": "std.time.TimeFormat::Custom",
+          "legacySourceApiIds": [
+            "CURRENT-time-constructor:Custom",
+            "CURRENT-time-constructor:TimeFormat.Custom"
+          ],
+          "legacyNames": [
+            "Custom",
+            "TimeFormat.Custom"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Rfc3339",
+          "canonicalName": "std.time.TimeFormat::Rfc3339",
+          "legacySourceApiIds": [
+            "CURRENT-time-constructor:Rfc3339",
+            "CURRENT-time-constructor:TimeFormat.Rfc3339"
+          ],
+          "legacyNames": [
+            "Rfc3339",
+            "TimeFormat.Rfc3339"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-TimeFormat-Unix",
+          "canonicalName": "std.time.TimeFormat::Unix",
+          "legacySourceApiIds": [
+            "CURRENT-time-constructor:TimeFormat.Unix",
+            "CURRENT-time-constructor:Unix"
+          ],
+          "legacyNames": [
+            "TimeFormat.Unix",
+            "Unix"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-025-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-025-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-025-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-025-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-025-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T16-29-33-862Z-slice-P20b-025.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-025-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-025-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-025.json"
+      }
+    },
+    {
+      "sliceId": "P20b-026",
+      "family": "tools",
+      "state": "complete",
+      "dependsOn": [
+        "P20b-025"
+      ],
+      "migrationIds": [
+        "MIG-CURRENT-tools-constructor:Human",
+        "MIG-CURRENT-tools-constructor:OutputFormat.Human",
+        "MIG-CURRENT-tools-constructor:Json",
+        "MIG-CURRENT-tools-constructor:OutputFormat.Json",
+        "MIG-CURRENT-tools-constructor:Markdown",
+        "MIG-CURRENT-tools-constructor:OutputFormat.Markdown"
+      ],
+      "sourceApiIds": [
+        "CURRENT-tools-constructor:Human",
+        "CURRENT-tools-constructor:OutputFormat.Human",
+        "CURRENT-tools-constructor:Json",
+        "CURRENT-tools-constructor:OutputFormat.Json",
+        "CURRENT-tools-constructor:Markdown",
+        "CURRENT-tools-constructor:OutputFormat.Markdown"
+      ],
+      "targets": [
+        {
+          "canonicalApiId": "CTOR-Human",
+          "canonicalName": "std.tools.OutputFormat::Human",
+          "legacySourceApiIds": [
+            "CURRENT-tools-constructor:Human",
+            "CURRENT-tools-constructor:OutputFormat.Human"
+          ],
+          "legacyNames": [
+            "Human",
+            "OutputFormat.Human"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Json",
+          "canonicalName": "std.tools.OutputFormat::Json",
+          "legacySourceApiIds": [
+            "CURRENT-tools-constructor:Json",
+            "CURRENT-tools-constructor:OutputFormat.Json"
+          ],
+          "legacyNames": [
+            "Json",
+            "OutputFormat.Json"
+          ]
+        },
+        {
+          "canonicalApiId": "CTOR-Markdown",
+          "canonicalName": "std.tools.OutputFormat::Markdown",
+          "legacySourceApiIds": [
+            "CURRENT-tools-constructor:Markdown",
+            "CURRENT-tools-constructor:OutputFormat.Markdown"
+          ],
+          "legacyNames": [
+            "Markdown",
+            "OutputFormat.Markdown"
+          ]
+        }
+      ],
+      "checkpointStatus": {
+        "A0-entry-audit": "complete",
+        "A1-alias-equivalence": "complete",
+        "A2-diagnostic-fixit": "complete",
+        "A3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "A0-entry-audit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-026-entry-audit.json",
+        "A1-alias-equivalence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-026-alias-equivalence.json",
+        "A2-diagnostic-fixit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-026-diagnostic-fixit.json",
+        "A3-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-026-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-026-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T16-41-13-716Z-slice-P20b-026.json",
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-026-entry-audit.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p20b-026-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P20b-026.json"
+      }
+    }
+  ]
+}

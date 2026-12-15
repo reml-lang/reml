@@ -1,0 +1,30 @@
+module Tests.Sound.Controls
+use package(Graph).graph as Graph
+use package(Sound).sound as Sound
+
+fn check(s: &mut AudioSession) -> Result<int, AudioError> {
+  let pan = Graph.pan_control(owner: 17, key: 42, value: -1.0, smoothing: 240)
+  let dry = Graph.sine(Graph.hz(440.0), owner: 17)
+  let a = dry |> Graph.controlled(pan) |> Graph.output(4800)
+  let b = dry |> Graph.gain(1.0) |> Graph.controlled(pan) |> Graph.output(4800)
+  try let one = Graph.play(s, a, 0)
+  try Graph.set(s, one, pan, 0.0)
+  try Graph.ramp(s, one, pan, to: 1.0, duration: Sound.frames(480))
+  try Sound.render_wav(s, Sound.frames(240))
+  try Graph.smooth(s, one, pan, -1.0)
+  if Result.is_ok(Graph.set(s, one, pan with { owner: 77 }, 0.0)) then return Ok(1)
+  if Result.is_ok(Graph.set(s, one, pan with { key: 1 }, 0.0)) then return Ok(2)
+  if Result.is_ok(Graph.set(s, one, pan, 0.05)) then return Ok(3)
+  try Sound.stop(s, one, Sound.frame(240))
+  if Result.is_ok(Graph.set(s, one, pan, 0.0)) then return Ok(4)
+  try let two = Graph.play(s, b, 240)
+  try Graph.set(s, two, pan, 1.0)
+  try Sound.render_wav(s, Sound.frames(4800))
+  if Result.is_ok(Graph.set(s, two, pan, 0.0)) then return Ok(5)
+  Ok(0)
+}
+
+fn main() -> int =
+  match Sound.with_offline(Sound.stereo(), check) with
+  | Err(_) -> 10
+  | Ok(code) -> code

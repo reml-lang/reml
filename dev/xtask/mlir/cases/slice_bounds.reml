@@ -1,0 +1,19 @@
+fn update(values: &write i64[], index: i64) -> i64 {
+  defer { let _ = std.io.println("スライスの後始末") }
+  values[0] = values[0] + 3
+  values[index] = 99
+  len(values)
+}
+
+fn main() -> i64 {
+  var values = [10, 20]
+  defer {
+    let writes_ok = if values[0] == 13 { values[1] == 20 } else { false }
+    if writes_ok {
+      let _ = std.io.println("呼び出し元の後始末で更新を確認")
+    } else {
+      let _ = std.io.println("更新結果が不一致")
+    }
+  }
+  update(values, 2)
+}

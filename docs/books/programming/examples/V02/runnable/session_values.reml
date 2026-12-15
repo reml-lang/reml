@@ -1,0 +1,19 @@
+module Book.V02.SessionValues
+
+fn main() -> int {
+  let title = "Parser Notes"
+  let pages = 72
+  let minutes = 45
+  let pace = if minutes > 0 then pages * 60 / minutes else 0
+  let summary = {
+    let target = 80
+    if pace >= target then "steady" else "slow"
+  }
+  if title == "Parser Notes" && pace == 96 && summary == "steady" then {
+    let _ = println("V02 session-values=ok")
+    0
+  } else {
+    let _ = println("V02 session-values=ng")
+    1
+  }
+}

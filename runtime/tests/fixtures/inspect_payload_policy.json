@@ -1,0 +1,110 @@
+[
+  {
+    "capabilities": 0,
+    "capability": "runtime.async",
+    "depth": 0,
+    "has_limits": false,
+    "requirement": "CapabilityRequirement { id: \"runtime.async\", stage: AtLeast(Beta), declared_effects: [\"io.async\", \"runtime\", \"async\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 10,
+    "stage": "at_least:beta"
+  },
+  {
+    "capabilities": 0,
+    "capability": "memory.buffered_io",
+    "depth": 0,
+    "has_limits": true,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Stable), declared_effects: [\"io.buffered\", \"runtime\", \"memory\", \"inspect.limits\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 18,
+    "stage": "at_least:stable"
+  },
+  {
+    "capabilities": 1,
+    "capability": "memory.buffered_io",
+    "depth": 0,
+    "has_limits": false,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Beta), declared_effects: [\"io.buffered\", \"runtime\", \"memory\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 10,
+    "stage": "at_least:beta"
+  },
+  {
+    "capabilities": 1,
+    "capability": "memory.buffered_io",
+    "depth": 0,
+    "has_limits": true,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Stable), declared_effects: [\"io.buffered\", \"runtime\", \"memory\", \"inspect.limits\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 20,
+    "stage": "at_least:stable"
+  },
+  {
+    "capabilities": 0,
+    "capability": "runtime.async",
+    "depth": 1,
+    "has_limits": false,
+    "requirement": "CapabilityRequirement { id: \"runtime.async\", stage: AtLeast(Beta), declared_effects: [\"io.async\", \"runtime\", \"async\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 10,
+    "stage": "at_least:beta"
+  },
+  {
+    "capabilities": 0,
+    "capability": "memory.buffered_io",
+    "depth": 1,
+    "has_limits": true,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Stable), declared_effects: [\"io.buffered\", \"runtime\", \"memory\", \"inspect.limits\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 18,
+    "stage": "at_least:stable"
+  },
+  {
+    "capabilities": 1,
+    "capability": "memory.buffered_io",
+    "depth": 1,
+    "has_limits": false,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Beta), declared_effects: [\"io.buffered\", \"runtime\", \"memory\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 10,
+    "stage": "at_least:beta"
+  },
+  {
+    "capabilities": 1,
+    "capability": "memory.buffered_io",
+    "depth": 1,
+    "has_limits": true,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Stable), declared_effects: [\"io.buffered\", \"runtime\", \"memory\", \"inspect.limits\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 20,
+    "stage": "at_least:stable"
+  },
+  {
+    "capabilities": 0,
+    "capability": "runtime.async",
+    "depth": 2,
+    "has_limits": false,
+    "requirement": "CapabilityRequirement { id: \"runtime.async\", stage: AtLeast(Stable), declared_effects: [\"io.async\", \"runtime\", \"async\", \"inspect.metrics\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 18,
+    "stage": "at_least:stable"
+  },
+  {
+    "capabilities": 0,
+    "capability": "memory.buffered_io",
+    "depth": 2,
+    "has_limits": true,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Stable), declared_effects: [\"io.buffered\", \"runtime\", \"memory\", \"inspect.limits\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 18,
+    "stage": "at_least:stable"
+  },
+  {
+    "capabilities": 1,
+    "capability": "memory.buffered_io",
+    "depth": 2,
+    "has_limits": false,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Stable), declared_effects: [\"io.buffered\", \"runtime\", \"memory\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 18,
+    "stage": "at_least:stable"
+  },
+  {
+    "capabilities": 1,
+    "capability": "memory.buffered_io",
+    "depth": 2,
+    "has_limits": true,
+    "requirement": "CapabilityRequirement { id: \"memory.buffered_io\", stage: AtLeast(Stable), declared_effects: [\"io.buffered\", \"runtime\", \"memory\", \"inspect.limits\"], source_span: Some(CapabilityContractSpan { start: 1, end: 16 }) }",
+    "seed": 20,
+    "stage": "at_least:stable"
+  }
+]

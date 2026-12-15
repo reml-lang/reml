@@ -1,0 +1,26 @@
+module Runtime.Smoke.AuthoringTypedParseConfig
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let lex = Parse.lex_profile.new(
+    Parse.skip_many(Parse.whitespace()),
+    Parse.identifier_profile.unicode(),
+  )
+  let recovery = Parse.recovery_profile.with_sync_token(
+    Parse.recovery_profile.new(Parse.recovery_mode.collect(), 4),
+    ";",
+  )
+  let limits = Parse.parse_limits.new(32, 64, 128, 128, 128)
+  let config = Parse.run_config.with_limits(
+    Parse.run_config.with_recovery(
+      Parse.run_config.with_lex(Parse.run_config.default(), lex),
+      recovery,
+    ),
+    limits,
+  )
+  let result = Parse.run(Parse.int10(), "42", config)
+  match result.value with
+  | Some("42") -> { println("authoring typed parse config=ok"); 0 }
+  | _ -> { println("authoring typed parse config=ng"); 1 }
+}

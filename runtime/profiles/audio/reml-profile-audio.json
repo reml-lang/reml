@@ -1,0 +1,374 @@
+{
+  "schemaVersion": "reml.runtime-profile-contract/1",
+  "profile": {
+    "id": "reml-profile-audio",
+    "namespace": "profile.audio",
+    "version": "0.1.0",
+    "versioningOwner": "PROFILE-AUDIO",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "supportedVersions": "0.1.x",
+    "requiresPackageChecksumAndArtifactDigest": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {
+      "surfaceKey": "type:AudioSession",
+      "canonicalPath": "profile.audio.AudioSession",
+      "declarationKind": "opaque-unique-resource"
+    },
+    {
+      "surfaceKey": "type:AudioClip",
+      "canonicalPath": "profile.audio.AudioClip",
+      "declarationKind": "opaque-unique-resource"
+    },
+    {
+      "surfaceKey": "type:AudioVoice",
+      "canonicalPath": "profile.audio.AudioVoice",
+      "declarationKind": "opaque-unique-resource"
+    },
+    {
+      "surfaceKey": "type:AudioTrack",
+      "canonicalPath": "profile.audio.AudioTrack",
+      "declarationKind": "opaque-unique-resource"
+    },
+    {
+      "surfaceKey": "type:AudioBlock",
+      "canonicalPath": "profile.audio.AudioBlock",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioNode",
+      "canonicalPath": "profile.audio.AudioNode",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioChange",
+      "canonicalPath": "profile.audio.AudioChange",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioTakeId",
+      "canonicalPath": "profile.audio.AudioTakeId",
+      "declarationKind": "opaque-unique-resource"
+    },
+    {
+      "surfaceKey": "type:AudioTake",
+      "canonicalPath": "profile.audio.AudioTake",
+      "declarationKind": "opaque-unique-resource"
+    },
+    {
+      "surfaceKey": "type:AudioTakeReason",
+      "canonicalPath": "profile.audio.AudioTakeReason",
+      "declarationKind": "sum"
+    },
+    {
+      "surfaceKey": "type:AudioGap",
+      "canonicalPath": "profile.audio.AudioGap",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioLevel",
+      "canonicalPath": "profile.audio.AudioLevel",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioRange",
+      "canonicalPath": "profile.audio.AudioRange",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioTakeResult",
+      "canonicalPath": "profile.audio.AudioTakeResult",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioSavedTake",
+      "canonicalPath": "profile.audio.AudioSavedTake",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioPosition",
+      "canonicalPath": "profile.audio.AudioPosition",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioLoop",
+      "canonicalPath": "profile.audio.AudioLoop",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioDuck",
+      "canonicalPath": "profile.audio.AudioDuck",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioFormat",
+      "canonicalPath": "profile.audio.AudioFormat",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioCue",
+      "canonicalPath": "profile.audio.AudioCue",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioRender",
+      "canonicalPath": "profile.audio.AudioRender",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioNotice",
+      "canonicalPath": "profile.audio.AudioNotice",
+      "declarationKind": "record-options"
+    },
+    {
+      "surfaceKey": "type:AudioError",
+      "canonicalPath": "profile.audio.AudioError",
+      "declarationKind": "record-diagnostic"
+    },
+    {
+      "surfaceKey": "type:AudioErrorKind",
+      "canonicalPath": "profile.audio.AudioErrorKind",
+      "declarationKind": "sum"
+    },
+    {
+      "surfaceKey": "type:AudioEventKind",
+      "canonicalPath": "profile.audio.AudioEventKind",
+      "declarationKind": "sum"
+    }
+  ],
+  "values": [
+    "profile.audio.apply_mix",
+    "profile.audio.adjust",
+    "profile.audio.control",
+    "profile.audio.read_block",
+    "profile.audio.block_clip",
+    "profile.audio.check_graph",
+    "profile.audio.synth",
+    "profile.audio.bus_gain",
+    "profile.audio.close",
+    "profile.audio.connect_output",
+    "profile.audio.decode",
+    "profile.audio.disconnect_output",
+    "profile.audio.duck",
+    "profile.audio.start_input",
+    "profile.audio.input_level",
+    "profile.audio.finish_input",
+    "profile.audio.save_take",
+    "profile.audio.write_chunk",
+    "profile.audio.queue_output",
+    "profile.audio.waveform",
+    "profile.audio.next_frame",
+    "profile.audio.offline",
+    "profile.audio.open_track",
+    "profile.audio.pause_track",
+    "profile.audio.remove_track",
+    "profile.audio.seek_track",
+    "profile.audio.track_position",
+    "profile.audio.play",
+    "profile.audio.poll",
+    "profile.audio.pump",
+    "profile.audio.release",
+    "profile.audio.render_wav",
+    "profile.audio.stop",
+    "profile.audio.stop_all",
+    "profile.audio.wait_output",
+    "profile.audio.wake_at_remaining"
+  ],
+  "abi": {
+    "variant": "reml-profile-audio-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "canonical-reml-value",
+    "resultCarrier": "owned-canonical-result-value",
+    "releaseSymbol": "reml_profile_audio_value_release_v1",
+    "routes": [
+      {
+        "path": "profile.audio.apply_mix",
+        "symbol": "reml_profile_audio_apply_mix_v1"
+      },
+      {
+        "path": "profile.audio.adjust",
+        "symbol": "reml_profile_audio_adjust_v1"
+      },
+      {
+        "path": "profile.audio.control",
+        "symbol": "reml_profile_audio_control_v1"
+      },
+      {
+        "path": "profile.audio.read_block",
+        "symbol": "reml_profile_audio_read_block_v1"
+      },
+      {
+        "path": "profile.audio.block_clip",
+        "symbol": "reml_profile_audio_block_clip_v1"
+      },
+      {
+        "path": "profile.audio.check_graph",
+        "symbol": "reml_profile_audio_check_graph_v1"
+      },
+      {
+        "path": "profile.audio.synth",
+        "symbol": "reml_profile_audio_synth_v1"
+      },
+      {
+        "path": "profile.audio.bus_gain",
+        "symbol": "reml_profile_audio_bus_gain_v1"
+      },
+      {
+        "path": "profile.audio.close",
+        "symbol": "reml_profile_audio_close_v1"
+      },
+      {
+        "path": "profile.audio.connect_output",
+        "symbol": "reml_profile_audio_connect_output_v1",
+        "hiddenParameters": [
+          "launch_id"
+        ]
+      },
+      {
+        "path": "profile.audio.decode",
+        "symbol": "reml_profile_audio_decode_v1"
+      },
+      {
+        "path": "profile.audio.disconnect_output",
+        "symbol": "reml_profile_audio_disconnect_output_v1"
+      },
+      {
+        "path": "profile.audio.duck",
+        "symbol": "reml_profile_audio_duck_v1"
+      },
+      {
+        "path": "profile.audio.start_input",
+        "symbol": "reml_profile_audio_start_input_v1",
+        "hiddenParameters": [
+          "launch_id"
+        ]
+      },
+      {
+        "path": "profile.audio.input_level",
+        "symbol": "reml_profile_audio_input_level_v1"
+      },
+      {
+        "path": "profile.audio.finish_input",
+        "symbol": "reml_profile_audio_finish_input_v1"
+      },
+      {
+        "path": "profile.audio.save_take",
+        "symbol": "reml_profile_audio_save_take_v1",
+        "hiddenParameters": [
+          "launch_id"
+        ]
+      },
+      {
+        "path": "profile.audio.write_chunk",
+        "symbol": "reml_profile_audio_write_chunk_v1",
+        "hiddenParameters": [
+          "launch_id"
+        ]
+      },
+      {
+        "path": "profile.audio.queue_output",
+        "symbol": "reml_profile_audio_queue_output_v1"
+      },
+      {
+        "path": "profile.audio.waveform",
+        "symbol": "reml_profile_audio_waveform_v1"
+      },
+      {
+        "path": "profile.audio.next_frame",
+        "symbol": "reml_profile_audio_next_frame_v1"
+      },
+      {
+        "path": "profile.audio.offline",
+        "symbol": "reml_profile_audio_offline_v1",
+        "hiddenParameters": [
+          "launch_id"
+        ]
+      },
+      {
+        "path": "profile.audio.open_track",
+        "symbol": "reml_profile_audio_open_track_v1",
+        "hiddenParameters": [
+          "launch_id"
+        ]
+      },
+      {
+        "path": "profile.audio.pause_track",
+        "symbol": "reml_profile_audio_pause_track_v1"
+      },
+      {
+        "path": "profile.audio.remove_track",
+        "symbol": "reml_profile_audio_remove_track_v1"
+      },
+      {
+        "path": "profile.audio.seek_track",
+        "symbol": "reml_profile_audio_seek_track_v1"
+      },
+      {
+        "path": "profile.audio.track_position",
+        "symbol": "reml_profile_audio_track_position_v1"
+      },
+      {
+        "path": "profile.audio.play",
+        "symbol": "reml_profile_audio_play_v1"
+      },
+      {
+        "path": "profile.audio.poll",
+        "symbol": "reml_profile_audio_poll_v1"
+      },
+      {
+        "path": "profile.audio.pump",
+        "symbol": "reml_profile_audio_pump_v1"
+      },
+      {
+        "path": "profile.audio.release",
+        "symbol": "reml_profile_audio_release_v1"
+      },
+      {
+        "path": "profile.audio.render_wav",
+        "symbol": "reml_profile_audio_render_wav_v1"
+      },
+      {
+        "path": "profile.audio.stop",
+        "symbol": "reml_profile_audio_stop_v1"
+      },
+      {
+        "path": "profile.audio.stop_all",
+        "symbol": "reml_profile_audio_stop_all_v1"
+      },
+      {
+        "path": "profile.audio.wait_output",
+        "symbol": "reml_profile_audio_wait_output_v1"
+      },
+      {
+        "path": "profile.audio.wake_at_remaining",
+        "symbol": "reml_profile_audio_wake_at_remaining_v1"
+      }
+    ],
+    "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "explicit-conformance-or-system",
+    "runtimeOwner": "runtime/profiles/audio/src/mod.rs",
+    "ambientOsAuthority": false,
+    "limits": {
+      "sampleRates": [
+        44100,
+        48000
+      ],
+      "channels": [
+        1,
+        2
+      ],
+      "nodesPerVoice": 64,
+      "blockFrames": 4096
+    },
+    "target": "macos-arm64-conformance",
+    "systemTarget": "macos-arm64-miniaudio"
+  }
+}

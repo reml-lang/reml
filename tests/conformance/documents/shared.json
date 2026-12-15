@@ -1,0 +1,5 @@
+{
+  "1-1-syntax/sec_c_7.reml": "1-1-syntax/unsafe_boundary.reml",
+  "1-3-effects-safety/result_propagation.reml": "1-1-syntax/propagate_config.reml",
+  "1-3-effects-safety/pure_identity.reml": "1-2-types-Inference/polymorphic_values.reml"
+}

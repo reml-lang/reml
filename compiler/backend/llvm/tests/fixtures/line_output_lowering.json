@@ -1,0 +1,32 @@
+[
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_print_str({ptr, i64})"
+    ],
+    "instructions": "[Alloca { result: \"%println_arg_addr2\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%println_arg_addr2\", value: \"%arg0\" }, Load { result: \"%println_arg3\", ty: \"{ptr, i64}\", ptr: \"%println_arg_addr2\" }, Call { result: Some(\"%println1\"), ret_ty: \"ptr\", callee: \"@reml_print_str\", args: [(\"{ptr, i64}\", \"%println_arg3\")] }]",
+    "kind": "PrintStr",
+    "operand": "%println1",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_println_str({ptr, i64})"
+    ],
+    "instructions": "[Alloca { result: \"%println_arg_addr2\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%println_arg_addr2\", value: \"%arg0\" }, Load { result: \"%println_arg3\", ty: \"{ptr, i64}\", ptr: \"%println_arg_addr2\" }, Call { result: Some(\"%println1\"), ret_ty: \"ptr\", callee: \"@reml_println_str\", args: [(\"{ptr, i64}\", \"%println_arg3\")] }]",
+    "kind": "PrintlnStr",
+    "operand": "%println1",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_eprintln_str({ptr, i64})"
+    ],
+    "instructions": "[Alloca { result: \"%println_arg_addr2\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%println_arg_addr2\", value: \"%arg0\" }, Load { result: \"%println_arg3\", ty: \"{ptr, i64}\", ptr: \"%println_arg_addr2\" }, Call { result: Some(\"%println1\"), ret_ty: \"ptr\", callee: \"@reml_eprintln_str\", args: [(\"{ptr, i64}\", \"%println_arg3\")] }]",
+    "kind": "EprintlnStr",
+    "operand": "%println1",
+    "type": "ptr"
+  }
+]

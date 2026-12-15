@@ -1,0 +1,27 @@
+module Runtime.Smoke.AuthoringTextAggregateLifecycle
+
+use std.text as Text
+
+fn main() -> Int {
+  let builder = Text.builder.new()
+  let builder_copy = builder
+  let empty = Text.builder.finish(builder)
+  let _ = builder_copy
+  let words = Text.split_whitespace("alpha beta")
+  let words_copy = words
+  let _ = words_copy
+
+  match Text.find("alpha beta", Literal("beta")) with
+    | Some(index) ->
+      if empty == "" then
+        if index == 6 then {
+          let _ = println("authoring_text_aggregate_lifecycle result=ok")
+          0
+        } else {
+          2
+        }
+      else {
+        3
+      }
+    | Option.None -> 1
+}

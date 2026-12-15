@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/stdlib-api-reference.schema.json",
+  "title": "Reml standard library API reference",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "baselineStatus", "counts", "entries", "supplementalCandidateDecisions", "migrations", "browserAudit"],
+  "properties": {
+    "schemaVersion": { "const": "reml.stdlib-api-reference/1" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "baselineStatus": { "type": "string", "minLength": 1 },
+    "counts": {
+      "type": "object",
+      "required": ["candidateDecisions", "resolvedLogicalApis", "supplementalCandidateDecisions", "physicalSurfaces", "migrations"],
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["apiId", "canonicalName", "kind", "family", "product", "public", "surfaceStatus", "implementationStatus", "testStatus", "referenceStatus", "specOwner", "owners", "availability", "physicalSurfaces", "migrations", "semanticFingerprint", "lastVerified"],
+        "properties": {
+          "apiId": { "type": "string", "minLength": 1 },
+          "canonicalName": { "type": "string", "minLength": 1 },
+          "displayName": { "type": "string", "minLength": 1, "description": "ドット表記で表示する論理API名" },
+          "sourcePath": { "type": "string", "minLength": 1, "description": "公開マニフェストで照合済みのソース名" },
+          "discovery": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definition": { "type": "string", "pattern": "^\\.\\./\\.\\./(?:\\.\\./(?:spec|libraries/(?:std|plugins)|runtime/profiles|compiler/execution/reference|tools/(?:reml/)?reference)|reference)/(?:[\\w-]+/)*[\\w-]+\\.md(?:#[^\\s]*)?$" },
+              "keywords": { "type": "array", "items": { "type": "string" } },
+              "related": { "type": "array", "items": { "type": "string" } },
+              "legacyNames": { "type": "array", "items": { "type": "string" } },
+              "module": { "type": "string", "minLength": 1 },
+              "alias": { "type": "string", "minLength": 1 },
+              "use": { "type": "string", "pattern": "^use " },
+              "package": { "type": "string", "minLength": 1 },
+              "dependencyAlias": { "type": "string", "minLength": 1 }
+            }
+          },
+          "kind": { "enum": ["function", "type", "constructor"] },
+          "family": { "type": "string" },
+          "product": { "type": "string" },
+          "public": { "type": "boolean" },
+          "physicalSurfaces": { "type": "array" },
+          "migrations": { "type": "array" }
+        }
+      }
+    },
+    "publishedCalls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["canonicalName", "sourcePath", "kind", "specOwner", "availability", "discovery"],
+        "properties": {
+          "canonicalName": { "type": "string", "minLength": 1 },
+          "sourcePath": { "type": "string", "minLength": 1 },
+          "kind": { "const": "function" },
+          "specOwner": { "type": "string" },
+          "availability": { "type": "object" },
+          "discovery": { "type": "object" }
+        }
+      }
+    },
+    "supplementalCandidateDecisions": { "type": "array" },
+    "migrations": { "type": "array" },
+    "browserAudit": { "enum": ["not-run", "passed", "failed"] }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "diagnostic_key": "net.address.invalid",
+  "kind": "InvalidAddress",
+  "message": "udp socket handle is invalid",
+  "url": null
+}

@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_1.A1.Utf8String
+
+use std.errors
+
+fn main() -> Int {
+  let _ = println("こんにちは")
+  0
+}

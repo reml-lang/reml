@@ -1,0 +1,14 @@
+module Book.V12.ProbeSpannedBoundary
+use std.parse as Parse
+
+fn main() -> int {
+  let result = Parse.run_partial(
+    Parse.spanned(Parse.int10()),
+    "42x",
+    Parse.run_config.default(),
+  ).result
+  match result.value with
+  | Some((value, span)) ->
+      if value == "42" && span.start.byte == 0 && span.end.byte == 2 then 0 else 1
+  | Option.None -> 1
+}

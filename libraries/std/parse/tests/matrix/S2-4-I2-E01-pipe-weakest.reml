@@ -1,0 +1,36 @@
+module Spec.Matrix.S2_4.I2.PipeWeakest
+
+use std.parse as Parse
+
+let sc = Parse.space()
+fn sym(s: Str) -> Parser<()> = Parse.symbol(sc, s)
+
+let int_value: Parser<Int> =
+  sym("1").map(|_| 1)
+    .or(sym("2").map(|_| 2))
+    .or(sym("3").map(|_| 3))
+    .or(sym("4").map(|_| 4))
+
+let expr: Parser<Int> =
+  Parse.precedence(int_value)
+    .level(|lvl| {
+      lvl.infixl(sym("*").map(|_| (|a, b| a * b)))
+    })
+    .level(|lvl| {
+      lvl.infixl(sym("+").map(|_| (|a, b| a + b)))
+    })
+    .level(|lvl| {
+      lvl.infixl(sym("|>").map(|_| (|a, b| a * 100 + b)))
+    })
+    .build()
+
+let parser: Parser<Int> =
+  Parse.skip_r(expr, Parse.eof())
+
+fn main() -> Str {
+  let input = "1 + 2 |> 3 * 4"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(value) -> if value == 312 then "ok" else "error"
+    | Option.None -> "error"
+}

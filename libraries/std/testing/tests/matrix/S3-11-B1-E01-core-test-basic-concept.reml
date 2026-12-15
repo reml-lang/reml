@@ -1,0 +1,33 @@
+module Spec.Matrix.S3_11.B1.StdToolsTestBasicConcept
+
+use std.tools.test as Test
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type TestErrorKind =
+  | AssertionFailed
+
+type TestError = {
+  kind: TestErrorKind,
+  message: Str,
+}
+
+fn Test.assert_eq(actual: Int, expected: Int) -> Result<(), TestError> =
+  if actual == expected then
+    Ok(())
+  else
+    Err({ kind: AssertionFailed, message: "assert_eq failed" })
+
+fn Test.test(name: Str, body: () -> Result<(), TestError>) -> Result<(), TestError> {
+  let _ = name
+  body()
+}
+
+fn main() -> Int {
+  let outcome = Test.test("std_tools_test_basic", || Test.assert_eq(1, 1))
+  match outcome with
+    Ok(_) -> 0
+    Err(_) -> 1
+}

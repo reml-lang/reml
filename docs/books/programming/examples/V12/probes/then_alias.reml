@@ -1,0 +1,9 @@
+module Book.V12.ProbeThenAlias
+use std.parse as Parse
+
+fn main() -> int {
+  let parser = Parse.then_(Parse.ok(1), Parse.ok(2))
+  match Parse.run(parser, "", Parse.run_config.default()).value with
+  | Some((1, 2)) -> 0
+  | _ -> 1
+}

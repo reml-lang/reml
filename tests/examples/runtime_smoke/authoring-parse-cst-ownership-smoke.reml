@@ -1,0 +1,36 @@
+module Runtime.Smoke.AuthoringParseCstOwnership
+
+use std.parse as Parse
+use std.text.pretty as Pretty
+
+fn identifier() -> Parser<Str> {
+  Parse.identifier()
+}
+
+fn keep_cst(output: CstOutput<Str>) -> CstNode {
+  output.cst
+}
+
+fn main() -> Int {
+  println("authoring parse cst ownership=start")
+  let result = std.parse.cst.run_with_cst(
+    identifier(),
+    "answer",
+    Parse.run_config.default(),
+  )
+  match result.value with
+    | Some(output) -> {
+      let copied = output
+      let node = keep_cst(copied)
+      let ast_ok = output.ast == "answer"
+      let rendered = Pretty.render(Pretty.cst_doc(Pretty.cst_printer(), node), 80)
+      if ast_ok && rendered == "answer" then {
+        println("authoring parse cst ownership=ok")
+        0
+      } else {
+        println("authoring parse cst ownership=ng")
+        1
+      }
+    }
+    | Option.None -> 2
+}

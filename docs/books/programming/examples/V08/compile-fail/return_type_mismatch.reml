@@ -1,0 +1,9 @@
+module Book.V08.ReturnTypeMismatch
+
+fn title() -> int {
+  "Reml"
+}
+
+fn main() -> int {
+  title()
+}

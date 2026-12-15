@@ -1,0 +1,58 @@
+module Runtime.Smoke.AuthoringParseStreamOwnerLifecycle
+
+use std.parse as Parse
+
+fn abandon_continuation() -> Result<(), StreamAccessError> {
+  let pending = Parse.stream.run_stream(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    Parse.stream.config(1024, 1024, 1024, 1024, 16),
+  )
+  let _continuation = try Parse.stream.take_continuation(pending)
+  Ok(())
+}
+
+fn verify_owners() -> Result<Int, StreamAccessError> {
+  let config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
+  let config_copy = config
+  let feeder = Parse.stream.feeder("abc", true)
+  let feeder_copy = feeder
+  let first = Parse.stream.run_stream(Parse.string("abc"), feeder, config)
+  let first_copy = first
+  let second = Parse.stream.run_stream(Parse.string("abc"), feeder_copy, config_copy)
+
+  let pending = Parse.stream.run_stream(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    Parse.stream.config(1024, 1024, 1024, 1024, 16),
+  )
+  let continuation = try Parse.stream.take_continuation(pending)
+  let transferred = continuation
+  let resumed = Parse.stream.resume(transferred, "bc")
+  let completed = match try Parse.stream.state(resumed) with
+    | StreamState.NeedMore -> try Parse.stream.state(Parse.stream.finish(transferred))
+    | state -> state
+  let shared_ok = match (
+    try Parse.stream.state(first),
+    try Parse.stream.state(first_copy),
+    try Parse.stream.state(second),
+    completed,
+  ) with
+  | (StreamState.Complete(_, _), StreamState.Complete(_, _),
+     StreamState.Complete(_, _), StreamState.Complete(_, _)) -> true
+  | _ -> false
+  let _ = try abandon_continuation()
+
+  if shared_ok then {
+    println("authoring parse stream owner lifecycle=ok")
+    Ok(0)
+  } else {
+    println("authoring parse stream owner lifecycle=ng")
+    Ok(1)
+  }
+}
+
+fn main() -> Int =
+  match verify_owners() with
+  | Ok(status) -> status
+  | Err(_) -> 2

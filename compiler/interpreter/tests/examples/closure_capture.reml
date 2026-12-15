@@ -1,0 +1,8 @@
+module Examples.Interpreter.ClosureCapture
+
+fn main() -> Int64 {
+  let base = 30
+  let add = |value| value + base
+  add(12)
+  0
+}

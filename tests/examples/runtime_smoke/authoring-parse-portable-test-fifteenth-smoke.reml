@@ -1,0 +1,77 @@
+module Runtime.Smoke.AuthoringParsePortableTestFifteenth
+
+// C2 fresh AOT fixture: recovery strategies, progress, mode/limit, and profile lifecycle.
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let limits = Parse.parse_limits.new(4096, 64, 64, 64, 64)
+  let collect = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 8)
+  let collect_one = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 1)
+  let collect_zero = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 0)
+  let fail_fast = Parse.recovery_profile.new(Parse.recovery_mode.fail_fast(), 8)
+  let base = Parse.run_config.with_limits(Parse.run_config.default(), limits)
+  let collect_config = Parse.run_config.with_recovery(base, collect)
+  let one_config = Parse.run_config.with_recovery(base, collect_one)
+  let zero_config = Parse.run_config.with_recovery(base, collect_zero)
+  let fail_fast_config = Parse.run_config.with_recovery(base, fail_fast)
+
+  let sync = Parse.map(Parse.string(";"), |_| ())
+  let open = Parse.map(Parse.string("("), |_| ())
+  let close = Parse.map(Parse.string(")"), |_| ())
+
+  let inserted = match Parse.run_partial(
+    Parse.recover_with_insert(Parse.string("ok"), sync, ")", "inserted"),
+    "bad;",
+    collect_config,
+  ).result.value with | Some("inserted") -> true | _ -> false
+  let missing = match Parse.run_partial(
+    Parse.recovery.recover_missing(Parse.string("ok"), sync, ";", "missing"),
+    "bad;",
+    collect_config,
+  ).result.value with | Some("missing") -> true | _ -> false
+  let panicked_until = match Parse.run_partial(
+    Parse.recovery.panic_until(Parse.string("ok"), sync, "until"),
+    "bad;",
+    collect_config,
+  ).result.value with | Some("until") -> true | _ -> false
+  let panicked_block = match Parse.run(
+    Parse.recovery.panic_block(Parse.string("ok"), open, close, "block"),
+    "bad(a(b)c)",
+    collect_config,
+  ).value with | Some("block") -> true | _ -> false
+  let synchronized = match Parse.run_partial(
+    Parse.recovery.sync_to(sync),
+    "bad;",
+    base,
+  ).result.value with | Some(()) -> true | _ -> false
+
+  let one_allows_first = match Parse.run_partial(
+    Parse.recover_with_insert(Parse.string("ok"), sync, ")", "one"),
+    "bad;",
+    one_config,
+  ).result.value with | Some("one") -> true | _ -> false
+  let zero_rejects = match Parse.run(
+    Parse.recover_with_insert(Parse.string("ok"), sync, ")", "zero"),
+    "bad;",
+    zero_config,
+  ).value with | Option.None -> true | _ -> false
+  let fail_fast_rejects = match Parse.run(
+    Parse.recovery.panic_until(Parse.string("ok"), sync, "wrong"),
+    "bad;",
+    fail_fast_config,
+  ).value with | Option.None -> true | _ -> false
+  let empty_sync_rejects = match Parse.run(
+    Parse.recovery.sync_to(Parse.ok(())),
+    "bad;",
+    base,
+  ).value with | Option.None -> true | _ -> false
+
+  if !(inserted && missing && panicked_until && panicked_block && synchronized)
+  then { let _ = println("portable parse test fifteenth=recovery-ng"); 1 }
+  else if !(one_allows_first && zero_rejects && fail_fast_rejects)
+  then { let _ = println("portable parse test fifteenth=mode-limit-ng"); 2 }
+  else if !empty_sync_rejects
+  then { let _ = println("portable parse test fifteenth=progress-ng"); 3 }
+  else { let _ = println("portable parse test fifteenth=ok"); 0 }
+}

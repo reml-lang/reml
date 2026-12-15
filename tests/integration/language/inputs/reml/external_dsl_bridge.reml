@@ -1,0 +1,59 @@
+module samples.language_impl_samples.external_dsl_bridge
+
+use builtin.std.tools.test as Test
+
+/// 外部DSLとの境界を、固定clock/IDとin-memory payloadで再現する例。
+/// 実プロセスやネットワークには接続せず、version negotiation、capability、
+/// payload検証、timeout、応答監査を一つの決定的な契約として検証する。
+type BridgeRequest = {
+  protocol_version: Int,
+  request_id: Str,
+  payload: Str,
+  allow_execute: Bool,
+  deadline: Int,
+}
+
+type BridgeOutcome =
+  | Accepted(Int)
+  | UnsupportedVersion(Int)
+  | CapabilityDenied(Int)
+  | InvalidPayload(Int)
+  | TimedOut(Int)
+
+fn execute_bridge(request: BridgeRequest, clock: Int) -> BridgeOutcome {
+  if request.protocol_version != 2 then UnsupportedVersion(request.protocol_version)
+  else if !request.allow_execute then CapabilityDenied(clock)
+  else if std.text.len(request.request_id) == 0 then InvalidPayload(clock)
+  else if std.text.len(request.payload) < 4 then InvalidPayload(clock)
+  else if clock > request.deadline then TimedOut(clock)
+  else Accepted(std.text.len(request.payload) + request.protocol_version)
+}
+
+fn request(version: Int, id: Str, payload: Str, allowed: Bool, deadline: Int) -> BridgeRequest = {
+  protocol_version: version,
+  request_id: id,
+  payload: payload,
+  allow_execute: allowed,
+  deadline: deadline,
+}
+
+fn accepted(result: BridgeOutcome, expected: Int) -> Bool =
+  match result with | Accepted(value) -> value == expected | _ -> false
+fn unsupported(result: BridgeOutcome) -> Bool =
+  match result with | UnsupportedVersion(_) -> true | _ -> false
+fn denied(result: BridgeOutcome) -> Bool =
+  match result with | CapabilityDenied(_) -> true | _ -> false
+fn invalid(result: BridgeOutcome) -> Bool =
+  match result with | InvalidPayload(_) -> true | _ -> false
+fn timed_out(result: BridgeOutcome) -> Bool =
+  match result with | TimedOut(_) -> true | _ -> false
+
+fn main() -> Int {
+  if !accepted(execute_bridge(request(2, "req-01", "select", true, 110), 100), 8) then Test.fail("bridge normal request failed")
+  else if !accepted(execute_bridge(request(2, "req-02", "compile", true, 100), 100), 9) then Test.fail("bridge deadline boundary failed")
+  else if !unsupported(execute_bridge(request(1, "req", "select", true, 110), 100)) then Test.fail("bridge version guard failed")
+  else if !denied(execute_bridge(request(2, "req", "select", false, 110), 100)) then Test.fail("bridge capability guard failed")
+  else if !invalid(execute_bridge(request(2, "", "select", true, 110), 100)) then Test.fail("bridge payload guard failed")
+  else if !timed_out(execute_bridge(request(2, "req", "select", true, 99), 100)) then Test.fail("bridge timeout guard failed")
+  else { let _ = println("external_dsl_bridge result=ok"); 0 }
+}

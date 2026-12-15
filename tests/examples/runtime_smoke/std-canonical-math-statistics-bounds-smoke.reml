@@ -1,0 +1,88 @@
+module Runtime.Smoke.StatisticsBounds
+
+use std.math as Math
+use std.collections.list as List
+use std.collections.map as Map
+use std.errors.diagnostic as Diagnostics
+
+fn values2(first: Float, second: Float) -> List<Float> {
+  List.push_back(List.singleton(first), second)
+}
+
+fn values3(first: Float, second: Float, third: Float) -> List<Float> {
+  List.push_back(values2(first, second), third)
+}
+
+fn lookup(map: Map<Float, Float>, at: Float, expected: Float) -> Bool {
+  match Map.get(map, at) with
+    | Some(value) -> value == expected
+    | None -> false
+}
+
+fn quantiles_work() -> Bool {
+  let inputs = List.iter(values2(1e308, -1e308))
+  let points = List.push_back(values3(1.0, 0.0, 0.5), 0.5)
+  match Math.quantiles(inputs, points) with
+    | Ok(values) -> lookup(values, 0.0, -1e308) && lookup(values, 0.5, 0.0) && lookup(values, 1.0, 1e308)
+    | Err(_) -> false
+}
+
+fn same_error_kind(actual: StatisticsErrorKind, expected: StatisticsErrorKind) -> Bool {
+  match (actual, expected) with
+    | (StatisticsErrorKind.InsufficientData, StatisticsErrorKind.InsufficientData) -> true
+    | (StatisticsErrorKind.InvalidParameter, StatisticsErrorKind.InvalidParameter) -> true
+    | (StatisticsErrorKind.NumericalInstability, StatisticsErrorKind.NumericalInstability) -> true
+    | (StatisticsErrorKind.NonFiniteInput, StatisticsErrorKind.NonFiniteInput) -> true
+    | (StatisticsErrorKind.LengthMismatch, StatisticsErrorKind.LengthMismatch) -> true
+    | (StatisticsErrorKind.ZeroVariance, StatisticsErrorKind.ZeroVariance) -> true
+    | _ -> false
+}
+
+fn quantile_failure(samples: List<Float>, point: Float, expected: StatisticsErrorKind) -> Bool {
+  match Math.quantiles(List.iter(samples), List.singleton(point)) with
+    | Err(error) -> same_error_kind(error.kind, expected)
+    | Ok(_) -> false
+}
+
+fn correlation_failure(left: List<Float>, right: List<Float>, expected: StatisticsErrorKind) -> Bool {
+  match Math.correlation(List.iter(left), List.iter(right)) with
+    | Err(error) -> same_error_kind(error.kind, expected)
+    | Ok(_) -> false
+}
+
+fn diagnostic_status() -> Int {
+  match Math.correlation(List.iter(List.singleton(1.0)), List.iter(values2(1.0, 2.0))) with
+    | Err(error) -> {
+      let diagnostic = Diagnostics.from_error(error)
+      match diagnostic.code with
+        | Some(code) ->
+          if code != "math.statistics.length_mismatch" then 13
+          else if diagnostic.message != error.message then 14
+          else {
+            match Map.get(diagnostic.audit_metadata, "numeric.statistics.kind") with
+              | Some(_) -> 0
+              | None -> 15
+          }
+        | None -> 12
+    }
+    | Ok(_) -> 16
+}
+
+fn main() -> Int {
+  let samples = values2(1.0, 2.0)
+  let single = List.singleton(1.0)
+  let nan = 0.0 / 0.0
+  let infinity = 1.0 / 0.0
+  if !quantiles_work() then 1
+  else if !quantile_failure(samples, -0.1, StatisticsErrorKind.InvalidParameter) then 2
+  else if !quantile_failure(samples, 1.1, StatisticsErrorKind.InvalidParameter) then 3
+  else if !quantile_failure(samples, nan, StatisticsErrorKind.InvalidParameter) then 4
+  else if !quantile_failure(List.empty(), 0.5, StatisticsErrorKind.InsufficientData) then 5
+  else if !quantile_failure(values2(1.0, infinity), 0.5, StatisticsErrorKind.NonFiniteInput) then 6
+  else if !correlation_failure(single, samples, StatisticsErrorKind.LengthMismatch) then 7
+  else if !correlation_failure(single, single, StatisticsErrorKind.InsufficientData) then 8
+  else if !correlation_failure(values2(4.0, 4.0), samples, StatisticsErrorKind.ZeroVariance) then 9
+  else if !correlation_failure(values2(nan, 0.0), samples, StatisticsErrorKind.NonFiniteInput) then 10
+  else if !correlation_failure(values2(-1e308, 1e308), samples, StatisticsErrorKind.NumericalInstability) then 11
+  else diagnostic_status()
+}

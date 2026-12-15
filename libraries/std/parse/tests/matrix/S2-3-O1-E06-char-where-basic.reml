@@ -1,0 +1,19 @@
+module Spec.Matrix.S2_3.O1.CharWhereBasic
+
+use std.parse as Parse
+use std.parse as Lex
+
+let parser =
+  Lex.char_where(|ch| ch == 'A')
+    |> skip_r(Lex.string("!"))
+    |> rule_with("char_where")
+
+fn is_some<T>(value: Option<T>) -> Bool =
+  match value with
+    | Some(_) -> true
+    | Option.None -> false
+
+fn main() -> Str {
+  let ok = is_some(Parse.run(parser, "A!", Parse.run_config.default()).value)
+  if ok then "ok" else "error"
+}

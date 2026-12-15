@@ -1,0 +1,22 @@
+module Spec.GapClosure.Std.Prelude.S03
+
+use builtin.std.errors
+
+fn main() -> Int {
+  let _ = println("[prelude-s03] start")
+
+  let parsed_ok = parse_int("42")
+  let parsed_err = parse_int("x")
+
+  let score_ok = Result.match(parsed_ok, |v| if v == 42 then 1 else 0, |_e| 0)
+  let score_err = if Result.is_err(parsed_err) then 1 else 0
+
+  let none_opt: Option<Int> = None
+  let some_opt: Option<Int> = Some(1)
+  let score_none = if Option.is_none(none_opt) then 1 else 0
+  let score_some = if Option.is_none(some_opt) then 0 else 1
+
+  let score = score_ok + score_err + score_none + score_some
+  let _ = println("[prelude-s03] score computed")
+  if score == 4 then 0 else 1
+}

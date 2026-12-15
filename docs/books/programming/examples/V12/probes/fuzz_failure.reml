@@ -1,0 +1,19 @@
+module Book.V12.ProbeFuzzFailure
+use std.tools.test as Test
+use std.text as Text
+use std.errors.diagnostic as Diag
+
+fn failure() -> Diagnostic {
+  Diag.builder("always fails").with_code("fuzz.always_fails").finish()
+}
+
+fn main() -> int {
+  let config = {
+    seed : Text.utf8.encode("failure-seed"),
+    max_cases : 4,
+    max_bytes : 8,
+  }
+  match Test.fuzz_bytes(config, |_| Err(failure())) with
+  | Err(_) -> 0
+  | Ok(_) -> 1
+}

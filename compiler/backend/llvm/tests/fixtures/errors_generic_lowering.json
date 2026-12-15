@@ -1,0 +1,195 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare ptr @reml_std_errors_option_map_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: Some(\"%errors_option_map1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_option_map_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ErrorsOptionMap",
+    "operand": "%errors_option_map1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_errors_diagnostic_with_domain_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%diag_with_domain1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_diagnostic_with_domain_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "DiagnosticWithDomain",
+    "operand": "%diag_with_domain1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_errors_diagnostic_with_severity_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%diag_with_severity1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_diagnostic_with_severity_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "DiagnosticWithSeverity",
+    "operand": "%diag_with_severity1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_errors_diagnostic_with_span_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%diag_with_span1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_diagnostic_with_span_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "DiagnosticWithSpan",
+    "operand": "%diag_with_span1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_box_bool(i1)",
+      "declare ptr @reml_std_errors_ensure_v1(ptr, ptr)"
+    ],
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_bool\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_bool\", args: [(\"i1\", \"%arg0\")] }, Call { result: Some(\"%errors_ensure2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_ensure_v1\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ErrorsEnsure",
+    "operand": "%errors_ensure2",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare ptr @reml_std_errors_ensure_not_null_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: Some(\"%errors_ensure_not_null1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_ensure_not_null_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ErrorsEnsureNotNull",
+    "operand": "%errors_ensure_not_null1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_errors_option_none_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%errors_option_none1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_option_none_v1\", args: [] }]",
+    "kind": "ErrorsOptionNone",
+    "operand": "%errors_option_none1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare void @reml_string_retain({ptr, i64})",
+      "declare ptr @reml_box_string({ptr, i64})",
+      "declare ptr @reml_std_errors_option_ok_or_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%arg1\")] }, Comment(\"call arg boxing -> @reml_box_string\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_string\", args: [(\"{ptr, i64}\", \"%arg1\")] }, Call { result: Some(\"%errors_option_ok_or2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_option_ok_or_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%box1\")] }]",
+    "kind": "ErrorsOptionOkOr",
+    "operand": "%errors_option_ok_or2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_std_errors_option_some_v1(ptr)"
+    ],
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg0\")] }, Call { result: Some(\"%errors_option_some2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_option_some_v1\", args: [(\"ptr\", \"%box1\")] }]",
+    "kind": "ErrorsOptionSome",
+    "operand": "%errors_option_some2",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare ptr @reml_std_errors_result_and_then_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: Some(\"%errors_result_and_then1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_and_then_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ErrorsResultAndThen",
+    "operand": "%errors_result_and_then1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare void @reml_string_retain({ptr, i64})",
+      "declare ptr @reml_box_string({ptr, i64})",
+      "declare ptr @reml_std_errors_result_err_v1(ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%arg0\")] }, Comment(\"call arg boxing -> @reml_box_string\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_string\", args: [(\"{ptr, i64}\", \"%arg0\")] }, Call { result: Some(\"%errors_result_err2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_err_v1\", args: [(\"ptr\", \"%box1\")] }]",
+    "kind": "ErrorsResultErr",
+    "operand": "%errors_result_err2",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_errors_result_is_err_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%errors_result_is_err1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_is_err_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ErrorsResultIsErr",
+    "operand": "%errors_result_is_err1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_errors_result_is_ok_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%errors_result_is_ok1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_is_ok_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ErrorsResultIsOk",
+    "operand": "%errors_result_is_ok1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare ptr @reml_std_errors_result_map_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: Some(\"%errors_result_map1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_map_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ErrorsResultMap",
+    "operand": "%errors_result_map1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare ptr @reml_std_errors_result_map_error_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: Some(\"%errors_result_map_error1\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_map_error_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ErrorsResultMapError",
+    "operand": "%errors_result_map_error1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_std_errors_result_ok_v1(ptr)"
+    ],
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg0\")] }, Call { result: Some(\"%errors_result_ok2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_ok_v1\", args: [(\"ptr\", \"%box1\")] }]",
+    "kind": "ErrorsResultOk",
+    "operand": "%errors_result_ok2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare void @reml_string_retain({ptr, i64})",
+      "declare ptr @reml_box_string({ptr, i64})",
+      "declare ptr @reml_std_errors_result_unwrap_or_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%arg1\")] }, Comment(\"call arg boxing -> @reml_box_string\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_string\", args: [(\"{ptr, i64}\", \"%arg1\")] }, Call { result: Some(\"%errors_result_unwrap_or2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_unwrap_or_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%box1\")] }]",
+    "kind": "ErrorsResultUnwrapOr",
+    "operand": "%errors_result_unwrap_or2",
+    "type": "ptr"
+  }
+]

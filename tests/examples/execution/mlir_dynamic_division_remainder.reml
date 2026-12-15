@@ -1,0 +1,44 @@
+fn summarize(values: &i64[], phase: i64) -> i64 {
+  let length = len(values)
+  var index: i64 = 0
+  var quotient_sum: i64 = 0
+  var remainder_sum: i64 = 0
+  while index < length {
+    let divisor = index + phase
+    let dividend = values[index]
+    quotient_sum = quotient_sum + dividend / divisor
+    remainder_sum = remainder_sum + dividend % divisor
+    index = index + 1
+  }
+  quotient_sum * 1000000000 + remainder_sum
+}
+
+fn main() -> i64 {
+  let values: i64[32] = [
+    123, -456, 789, 1024, -2047, 4093, 7777, -8888,
+    111, 222, -333, 444, 555, -666, 777, 888,
+    -999, 1234, 2345, -3456, 4567, 5678, -6789, 7890,
+    8901, -9012, 101, 202, 303, -404, 505, 606,
+  ]
+  var phase: i64 = 2
+  var iteration: i64 = 0
+  var total: i64 = 0
+  while iteration < 300000 {
+    total = total + summarize(values, phase)
+    phase = if phase == 8 { 2 } else { phase + 1 }
+    iteration = iteration + 1
+  }
+  let quotient_sum = total / 1000000000
+  let remainder_sum = total % 1000000000
+  if quotient_sum == 273600255 {
+    if remainder_sum == 41399981 {
+      let _ = std.io.println("商の合計 273600255")
+      let _ = std.io.println("剰余の合計 41399981")
+      42
+    } else {
+      1
+    }
+  } else {
+    1
+  }
+}

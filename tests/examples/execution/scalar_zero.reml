@@ -1,0 +1,5 @@
+module Examples.Execution.ScalarZero
+
+fn main() -> Int {
+  0
+}

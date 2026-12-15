@@ -1,0 +1,19 @@
+module Spec.StdTime.TimeEffectAudit.NowHandlerFixed
+
+effect Time : time {
+  operation now : Unit -> Result<Timestamp, TimeError>
+}
+
+fn read_now() -> Int {
+  let _ = perform Time.now(())
+  0
+}
+
+fn main() -> Int =
+  handle read_now() with handler Time {
+    operation now(resume) {
+      let completed = resume(std.time.now())
+      completed + 42
+    }
+    return value { value }
+  }

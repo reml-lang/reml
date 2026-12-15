@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/wasi-capability-manifest-v1.schema.json",
+  "title": "Reml WASI Capability Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "canonical_target", "entry_model", "declared", "actual_imports"],
+  "properties": {
+    "schema": { "const": "reml.wasi-capabilities/1" },
+    "canonical_target": { "const": "wasm32-wasip2" },
+    "entry_model": { "const": "command" },
+    "declared": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "wasi.args",
+          "wasi.environment",
+          "wasi.stdio",
+          "wasi.exit",
+          "wasi.clock.wall",
+          "wasi.clock.monotonic",
+          "wasi.random",
+          "wasi.filesystem.preopen"
+        ]
+      }
+    },
+    "actual_imports": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^wasi:[a-z0-9-]+/[a-z0-9-]+@0\\.2\\.[0-9]+$"
+      }
+    }
+  }
+}

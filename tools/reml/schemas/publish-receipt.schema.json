@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/publish-receipt.schema.json",
+  "title": "Reml publish receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "package", "idempotency_key", "status"],
+  "properties": {
+    "schema": { "const": "reml.publish-receipt/1" },
+    "package": { "type": "string", "minLength": 1 },
+    "idempotency_key": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+    "status": { "enum": ["published", "unchanged", "review_required", "rejected"] },
+    "license_decision": { "$ref": "publish-request.schema.json#/$defs/licenseDecision" },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "artifact_sha256", "distribution_sha256", "revision"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "distribution_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "revision": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "reused_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    }
+  }
+}

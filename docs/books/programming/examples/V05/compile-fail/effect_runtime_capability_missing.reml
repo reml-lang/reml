@@ -1,0 +1,9 @@
+@effect_stage("beta")
+@effect_realm("runtime.console")
+effect Console : io {
+  operation log : string -> ()
+}
+
+fn emit() -> () {
+  perform Console::log("V05")
+}

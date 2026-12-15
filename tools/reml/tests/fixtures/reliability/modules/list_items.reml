@@ -1,0 +1,54 @@
+fn mark(n: int) -> int {
+  let _ = println("{n}")
+  n
+}
+
+fn source() -> List<int> {
+  let _ = println("source")
+  [1, 2, 3, 4]
+}
+
+fn early() -> int {
+  let xs = [for n in [1, 2] -> {
+    if n == 2 then return 7
+    n
+  }]
+  len(xs)
+}
+
+fn read(n: int) -> Result<int, int> = if n <= 2 then Ok(n) else Err(9)
+
+fn collect() -> Result<List<int>, int> {
+  let xs = [for n in 1..5 -> try read(n)]
+  Ok(xs)
+}
+
+fn main() -> int {
+  let xs = [
+    mark(0),
+    when false then mark(99),
+    for n in source() -> when n > 1 then {
+      if n == 3 then continue
+      if n == 4 then break
+      mark(n)
+    },
+    mark(5),
+  ]
+  var order = 0
+  for n in xs do order = order * 10 + n
+  if order != 25 || len(xs) != 3 then return 1
+  if early() != 7 then return 2
+  let nested = [for n in [1, 2] -> [when n > 1 then n]]
+  var count = 0
+  for row in nested do count += len(row)
+  if count != 1 then return 3
+  let values = [for i in [1, 2] -> Slot(i)]
+  var total = 0
+  for slot in values do total += slot.value
+  if total != 3 then return 4
+  if len([when false then 1]) != 0 then return 5
+  if "{{a}}" != r"{a}" || """{{a}}""" != r"{a}" then return 6
+  match collect() with
+  | Ok(_) -> 7
+  | Err(n) -> n - 9
+}

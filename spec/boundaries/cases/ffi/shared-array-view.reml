@@ -1,0 +1,7 @@
+fn view(values: &[u16]) -> &[u16] = values
+fn numbers() -> [u16; 2] = [20, 22]
+
+fn main() -> i64 {
+  let values = view(numbers());
+  if values.len == 2 { (values[0] + values[1]) as i64 } else { 1 }
+}

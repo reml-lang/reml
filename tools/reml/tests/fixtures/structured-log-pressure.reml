@@ -1,0 +1,77 @@
+use std.collections.map as Map
+use std.encode.json as Json
+use std.observability.log as Log
+use std.time as Clock
+
+fn build() -> Result<LogEvent, LogError> {
+  let initial = try Log.event(LogLevel.Info, "free text")
+  let first = try Log.field(initial, "COUNT", 1)
+  let second = try Log.field(first, "count", 2)
+  let third = try Log.field(second, "request.api_key", "private")
+  Log.field(third, "API_KEYRING", "visible")
+}
+
+fn fill(remaining: Int) -> Result<Unit, LogError> {
+  if remaining == 0 then Ok(())
+  else {
+    let _ = try Log.info("pending")
+    fill(remaining - 1)
+  }
+}
+
+fn pressure_is_reported() -> Bool {
+  match Log.warn("rejected") with
+    | Err(LogError.Backpressure(pressure)) -> {
+        let used = pressure.used
+        let limit = pressure.limit
+        match pressure.reason with
+          | LogBackpressureReason.QueueCount -> used == 1024 && limit == 1024
+          | _ -> false
+      }
+    | _ -> false
+}
+
+fn retained_after_deadline(deadline: Deadline) -> Bool {
+  match Log.flush(deadline) with
+    | Err(LogError.DeadlineExpired(count)) -> count == 1024
+    | _ -> false
+}
+
+fn flush_then_accept(deadline: Deadline) -> Int {
+  match Log.flush(deadline) with
+    | Err(_) -> 8
+    | Ok(_) -> {
+        match Log.info("accepted again") with
+          | Ok(_) -> 0
+          | Err(_) -> 7
+      }
+}
+
+fn check_queue(event: LogEvent) -> Int {
+  match (Log.emit(event), fill(1023)) with
+    | (Ok(_), Ok(_)) -> {
+        if !pressure_is_reported() then return 3
+        match Clock.deadline.after(Clock.duration.from_millis(0)) with
+          | Err(_) -> 4
+          | Ok(expired) -> {
+              if !retained_after_deadline(expired) then return 5
+              match Clock.deadline.after(Clock.duration.from_millis(5000)) with
+                | Err(_) -> 6
+                | Ok(deadline) -> flush_then_accept(deadline)
+            }
+      }
+    | _ -> 11
+}
+
+fn main() -> Int {
+  match build() with
+    | Err(_) -> 1
+    | Ok(event) -> {
+        let fields = event.fields
+        if Json.stringify(Map.get(fields, "count")) != "2" ||
+          Json.stringify(Map.get(fields, "request.api_key")) != "\"[redacted]\"" ||
+          Json.stringify(Map.get(fields, "api_keyring")) != "\"visible\"" ||
+          Json.stringify(Map.get(fields, "COUNT")) != "null" then 2
+        else check_queue(event)
+      }
+}

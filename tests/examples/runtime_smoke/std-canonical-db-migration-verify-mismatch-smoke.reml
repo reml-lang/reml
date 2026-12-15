@@ -1,0 +1,13 @@
+module Runtime.Smoke.StdCanonicalDbMigrationVerifyMismatch
+
+use std.db.migration as Migration
+use std.encode.schema as Schema
+
+fn build_schema() -> Schema<Str> =
+  Schema.schema("AuditEnvelope", |_builder| ())
+
+fn main() -> Int {
+  let verified =
+    Migration.verify_migration("trace-1", "trace-2", build_schema())
+  if Result.is_err(verified) then 0 else 1
+}

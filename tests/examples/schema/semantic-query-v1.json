@@ -1,0 +1,141 @@
+{
+  "schema": "reml.semantic-query/1",
+  "producer": {
+    "language_profile": "reml.canonical",
+    "edition": "profile-1",
+    "compiler": "reml-frontend",
+    "compiler_version": "0.0.0",
+    "mir_schema_version": "frontend-mir/0.8"
+  },
+  "definition": {
+    "package_id": "workspace",
+    "module_id": "Schema.SemanticQuery",
+    "def_id": "workspace::Schema.SemanticQuery::identity"
+  },
+  "name": "identity",
+  "visibility": "public",
+  "source": {
+    "sha256": "07496c633ccf9db64bf4d90574d4db2316f160b23332e016a3a1d4b797844089",
+    "span_start": 33,
+    "span_end": 75
+  },
+  "signature": {
+    "parameters": [
+      {
+        "name": "value",
+        "ty": "Int64"
+      }
+    ],
+    "return_type": "Int64",
+    "is_async": false,
+    "is_unsafe": false
+  },
+  "effects": [],
+  "capabilities": [],
+  "allocation_summary": "no_alloc",
+  "trait_witnesses": [],
+  "resolved_calls": [],
+  "typed_projection": {
+    "allocation_summary": "no_alloc",
+    "attributes": [],
+    "body": {
+      "kind": {
+        "ident": {
+          "name": "value"
+        },
+        "kind": "identifier"
+      },
+      "ty": "Int64"
+    },
+    "definition": {
+      "def_id": "workspace::Schema.SemanticQuery::identity",
+      "module_id": "Schema.SemanticQuery",
+      "package_id": "workspace"
+    },
+    "is_public": true,
+    "name": "identity",
+    "params": [
+      {
+        "name": "value",
+        "ty": "Int64"
+      }
+    ],
+    "return_type": "Int64"
+  },
+  "mir_projection": {
+    "allocation_summary": "no_alloc",
+    "allocation_summary_schema": "reml.allocation-summary/1",
+    "attributes": [],
+    "body": 0,
+    "definition": {
+      "def_id": "workspace::Schema.SemanticQuery::identity",
+      "module_id": "Schema.SemanticQuery",
+      "package_id": "workspace"
+    },
+    "exprs": [
+      {
+        "id": 0,
+        "kind": {
+          "ident": {
+            "name": "value"
+          },
+          "kind": "identifier"
+        },
+        "ty": "Int64"
+      }
+    ],
+    "is_public": true,
+    "name": "identity",
+    "params": [
+      {
+        "name": "value",
+        "ty": "Int64"
+      }
+    ],
+    "return_type": "Int64"
+  },
+  "dependency_closure": {
+    "schema": "reml.semantic-dependency-closure/1",
+    "status": "complete",
+    "root": "workspace::Schema.SemanticQuery::identity",
+    "nodes": [],
+    "edges": []
+  },
+  "digests": {
+    "source": {
+      "schema": "reml.source-bytes/1",
+      "algorithm": "sha256",
+      "domain": "source",
+      "normalization": "raw-utf8-v1",
+      "sha256": "07496c633ccf9db64bf4d90574d4db2316f160b23332e016a3a1d4b797844089"
+    },
+    "contract_target": {
+      "schema": "reml.canonical-json/1",
+      "algorithm": "sha256",
+      "domain": "contract_target",
+      "normalization": "jcs-integer-v1",
+      "sha256": "ecfbbabfdc08f5dca1db520d4822f86af15db7bf2923f697a14e1e66c0c70a2e"
+    },
+    "typed": {
+      "schema": "reml.canonical-json/1",
+      "algorithm": "sha256",
+      "domain": "typed",
+      "normalization": "jcs-integer-v1",
+      "sha256": "c43c86bf30523b479aece40c3dc043d9ea73b3b57984a2ebe84728b07baaed9a"
+    },
+    "mir": {
+      "schema": "reml.canonical-json/1",
+      "algorithm": "sha256",
+      "domain": "mir",
+      "normalization": "jcs-integer-v1",
+      "sha256": "e1e1b3530e6c4ad2fbba4e258d842f66cc5a43f252002cdedb0498e52994cf3e"
+    },
+    "dependency_closure": {
+      "schema": "reml.canonical-json/1",
+      "algorithm": "sha256",
+      "domain": "dependency_closure",
+      "normalization": "jcs-integer-v1",
+      "sha256": "b53c39bf8f072d2be7904ed640b5f64faa49cf9730869a563723f6ec4ea61667"
+    }
+  }
+}

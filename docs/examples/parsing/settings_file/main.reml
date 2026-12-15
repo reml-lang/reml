@@ -1,0 +1,53 @@
+use std.parse as Parse
+
+type Value =
+  | Text { value: string }
+  | Number { value: string }
+  | Flag { value: bool }
+
+type Entry = { key: string, value: Value }
+
+// 空白と // コメントを読み飛ばす。
+fn blank() -> Parser<()> =
+  Parse.whitespace().or(Parse.comment_line("//")) |> Parse.skip_many
+
+fn text_value(s: string) -> Value = .Text { value: s }
+fn number_value(s: string) -> Value = .Number { value: s }
+fn true_value(_: ()) -> Value = .Flag { value: true }
+fn false_value(_: ()) -> Value = .Flag { value: false }
+fn to_entry((key, value): (string, Value)) -> Entry = Entry { key, value }
+
+fn value() -> Parser<Value> {
+  let text = Parse.lexeme(blank(), Parse.string_lit()).map(text_value)
+  let number = Parse.lexeme(blank(), Parse.int10()).map(number_value)
+  let yes = Parse.symbol(blank(), "true").map(true_value)
+  let no = Parse.symbol(blank(), "false").map(false_value)
+  text.or(number).or(yes).or(no)
+}
+
+fn settings() -> Parser<List<Entry>> {
+  let key = Parse.lexeme(blank(), Parse.identifier())
+  let entry = key
+    .skip_r(Parse.symbol(blank(), "="))
+    .then(value())
+    .map(to_entry)
+  blank().skip_l(entry.many())
+}
+
+fn show(value: Value) -> string =
+  match value with
+  | .Text { value } -> "文字列 {value}"
+  | .Number { value } -> "整数 {value}"
+  | .Flag { value } -> "真偽値 {value}"
+
+fn main() -> int {
+  let source = "// 表示の設定\ntheme = \"dark\"\nfont_size = 14\n\nwrap = true  // 折り返す\n"
+  match Parse.parse_all(settings(), source).value with
+  | Some(entries) -> {
+    for entry in entries {
+      let _ = println("{entry.key}: {show(entry.value)}")
+    }
+    0
+  }
+  | Option.None -> 1
+}

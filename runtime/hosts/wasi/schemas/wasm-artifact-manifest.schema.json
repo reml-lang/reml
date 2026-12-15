@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/wasm-artifact-manifest-v1.schema.json",
+  "title": "Reml WebAssembly Artifact Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "compiler_version",
+    "target_contract",
+    "artifact_kind",
+    "entry_model",
+    "toolchain",
+    "digests",
+    "imports",
+    "exports",
+    "capabilities",
+    "validation_passed",
+    "size_bytes",
+    "limits"
+  ],
+  "properties": {
+    "schema": { "const": "reml.wasm-artifact/1" },
+    "compiler_version": { "type": "string", "minLength": 1 },
+    "target_contract": { "$ref": "#/$defs/target_contract" },
+    "artifact_kind": { "enum": ["core_module", "component"] },
+    "entry_model": { "enum": ["reactor", "command"] },
+    "toolchain": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "digests": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{64}$"
+      }
+    },
+    "imports": { "$ref": "#/$defs/string_set" },
+    "exports": { "$ref": "#/$defs/string_set" },
+    "capabilities": { "$ref": "#/$defs/string_set" },
+    "launch_capability_requirements": { "$ref": "#/$defs/launch_capability_requirements" },
+    "validation_passed": { "const": true },
+    "size_bytes": { "type": "integer", "minimum": 1 },
+    "limits": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "artifact_kind": { "const": "core_module" } } },
+      "then": { "properties": { "size_bytes": { "maximum": 1048576 } } }
+    },
+    {
+      "if": { "properties": { "artifact_kind": { "const": "component" } } },
+      "then": { "properties": { "size_bytes": { "maximum": 4194304 } } }
+    }
+  ],
+  "$defs": {
+    "launch_capability_requirements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["function", "id", "stage"],
+        "properties": {
+          "function": { "type": "string", "minLength": 1 },
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*$" },
+          "stage": { "enum": ["experimental", "beta", "stable"] }
+        }
+      }
+    },
+    "string_set": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "target_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "canonical_target",
+        "architecture",
+        "environment",
+        "artifact_kind",
+        "entry_model",
+        "host_profile"
+      ],
+      "properties": {
+        "schema": { "const": "reml.execution.target/1" },
+        "canonical_target": { "enum": ["wasm32-unknown-unknown", "wasm32-wasip2"] },
+        "architecture": { "const": "wasm32" },
+        "environment": { "enum": ["unknown", "wasi_p2"] },
+        "artifact_kind": { "enum": ["core_module", "component"] },
+        "entry_model": { "enum": ["reactor", "command"] },
+        "host_profile": { "enum": ["none", "wasmtime", "browser"] }
+      }
+    }
+  }
+}

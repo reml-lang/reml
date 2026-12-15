@@ -1,0 +1,6741 @@
+[
+  {
+    "constraints": [
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "result": {
+            "int": null,
+            "kind": "builtin"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 618,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 619,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 618,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "int": null,
+          "kind": "builtin"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "int": null,
+          "kind": "builtin"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "int": null,
+          "kind": "builtin"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "int": null,
+          "kind": "builtin"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "result": {
+            "int": null,
+            "kind": "builtin"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 622,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 623,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 622,
+          "kind": "var"
+        }
+      },
+      {
+        "implementation": "Show::Int64",
+        "kind": "impl_bound",
+        "ty": {
+          "int": null,
+          "kind": "builtin"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "kind": "arrow",
+              "parameters": [
+                {
+                  "int": null,
+                  "kind": "builtin"
+                }
+              ],
+              "result": {
+                "int": null,
+                "kind": "builtin"
+              }
+            },
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "result": {
+            "int": null,
+            "kind": "builtin"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 624,
+              "kind": "var"
+            },
+            {
+              "id": 625,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 626,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 625,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "int": null,
+              "kind": "builtin"
+            },
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "result": {
+            "int": null,
+            "kind": "builtin"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 627,
+              "kind": "var"
+            },
+            {
+              "id": 628,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 629,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 627,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 628,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "int": null,
+          "kind": "builtin"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "result": {
+            "int": null,
+            "kind": "builtin"
+          }
+        },
+        "right": {
+          "id": 624,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "int": null,
+          "kind": "builtin"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "int": null,
+          "kind": "builtin"
+        }
+      }
+    ],
+    "functions": [
+      {
+        "constraints": 3,
+        "name": "apply",
+        "param_types": [
+          "(Int) -> Int",
+          "Int"
+        ],
+        "return_type": "Int",
+        "typed_exprs": 3,
+        "unresolved_identifiers": 0
+      },
+      {
+        "constraints": 3,
+        "name": "add",
+        "param_types": [
+          "Int",
+          "Int"
+        ],
+        "return_type": "Int",
+        "typed_exprs": 5,
+        "unresolved_identifiers": 0
+      },
+      {
+        "constraints": 10,
+        "name": "main",
+        "param_types": [],
+        "return_type": "Int",
+        "typed_exprs": 7,
+        "unresolved_identifiers": 0
+      },
+      {
+        "constraints": 1,
+        "name": "impl__Int64__show",
+        "param_types": [
+          "Int"
+        ],
+        "return_type": "Int",
+        "typed_exprs": 1,
+        "unresolved_identifiers": 0
+      }
+    ],
+    "mir": {
+      "active_patterns": [],
+      "dict_refs": [
+        {
+          "id": 0,
+          "impl_id": "Show::Int64",
+          "requirements": [],
+          "span": {
+            "end": 326,
+            "start": 312
+          },
+          "ty": "Int",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [
+              "Int"
+            ],
+            "impl_identity": "Show::Int64",
+            "method_slots": [
+              {
+                "id": "<current>::<current>::Show#<current>::Show@1::method::show",
+                "implementation": "impl__Int64__show",
+                "name": "show"
+              }
+            ],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "Int",
+            "substitution": [],
+            "trait_declaration_id": "<current>::Show",
+            "trait_declaration_name": "Show",
+            "trait_definition_package": "<current>",
+            "trait_identity": "<current>::<current>::Show#<current>::Show@1",
+            "trait_module_path": "<current>",
+            "trait_schema_version": 1
+          }
+        }
+      ],
+      "functions": [
+        {
+          "allocation_body_sha256": "f61e485b9219a58765793c4e5ef982295b2d55ce596c285b481f8e744e32e4b3",
+          "allocation_evidence": [
+            {
+              "contract_owner": "apply",
+              "disposition": "unknown",
+              "kind": "indirect_call",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 180,
+                "start": 172
+              },
+              "stable_id": "apply:indirect_call:172:180"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 3,
+          "call_effects": {
+            "complete": false,
+            "effects": []
+          },
+          "definition": {
+            "def_id": "workspace::<current>::apply",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": false,
+            "inferred_effects": []
+          },
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "f",
+                  "span": {
+                    "end": 173,
+                    "start": 172
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 173,
+                "start": 172
+              },
+              "ty": "(i64) -> i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "ident": {
+                  "name": "value",
+                  "span": {
+                    "end": 179,
+                    "start": 174
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 179,
+                "start": 174
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "args": [
+                  1
+                ],
+                "callee": 0,
+                "kind": "call"
+              },
+              "span": {
+                "end": 180,
+                "start": 172
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "kind": "block",
+                "tail": 2
+              },
+              "span": {
+                "end": 182,
+                "start": 170
+              },
+              "ty": "i64"
+            }
+          ],
+          "name": "apply",
+          "params": [
+            {
+              "name": "f",
+              "span": {
+                "end": 127,
+                "start": 126
+              },
+              "ty": "(i64) -> i64"
+            },
+            {
+              "name": "value",
+              "span": {
+                "end": 152,
+                "start": 147
+              },
+              "ty": "i64"
+            }
+          ],
+          "return_type": "i64",
+          "span": {
+            "end": 182,
+            "start": 117
+          }
+        },
+        {
+          "allocation_body_sha256": "f97e7a6e886f8eb7e016525542f4a4dbdc040cda6566239e66341c9f192b2a11",
+          "allocation_summary": "no_alloc",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 3,
+          "call_effects": {
+            "complete": true,
+            "effects": []
+          },
+          "definition": {
+            "def_id": "workspace::<current>::add",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "left",
+                  "span": {
+                    "end": 236,
+                    "start": 232
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 236,
+                "start": 232
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "ident": {
+                  "name": "right",
+                  "span": {
+                    "end": 244,
+                    "start": 239
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 244,
+                "start": 239
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "kind": "binary",
+                "left": 0,
+                "operator": "+",
+                "right": 1
+              },
+              "span": {
+                "end": 244,
+                "start": 232
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "kind": "block",
+                "tail": 2
+              },
+              "span": {
+                "end": 246,
+                "start": 230
+              },
+              "ty": "i64"
+            }
+          ],
+          "name": "add",
+          "params": [
+            {
+              "name": "left",
+              "span": {
+                "end": 194,
+                "start": 190
+              },
+              "ty": "i64"
+            },
+            {
+              "name": "right",
+              "span": {
+                "end": 208,
+                "start": 203
+              },
+              "ty": "i64"
+            }
+          ],
+          "return_type": "i64",
+          "span": {
+            "end": 246,
+            "start": 183
+          }
+        },
+        {
+          "allocation_body_sha256": "a0e17e9f97451438a46cf1e49a08a617b2c76e96ba5b266d54c9d431b6210a0f",
+          "allocation_evidence": [
+            {
+              "contract_owner": "apply",
+              "disposition": "unknown",
+              "kind": "indirect_call",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 180,
+                "start": 172
+              },
+              "stable_id": "apply:indirect_call:172:180"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 13,
+          "call_effects": {
+            "complete": false,
+            "effects": []
+          },
+          "definition": {
+            "def_id": "workspace::<current>::main",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [
+            0
+          ],
+          "effect_details": {
+            "inference_complete": false,
+            "inferred_effects": []
+          },
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "apply",
+                  "span": {
+                    "end": 273,
+                    "start": 268
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 273,
+                "start": 268
+              },
+              "ty": "((i64) -> i64, i64) -> i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "ident": {
+                  "name": "add",
+                  "span": {
+                    "end": 285,
+                    "start": 282
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 285,
+                "start": 282
+              },
+              "ty": "(i64, i64) -> i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "ident": {
+                  "name": "value",
+                  "span": {
+                    "end": 309,
+                    "start": 304
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 309,
+                "start": 304
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "2",
+                  "value": 2
+                }
+              },
+              "span": {
+                "end": 295,
+                "start": 294
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 4,
+              "kind": {
+                "args": [
+                  6,
+                  5
+                ],
+                "callee": 1,
+                "kind": "call"
+              },
+              "span": {
+                "end": 310,
+                "start": 282
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 5,
+              "kind": {
+                "ident": {
+                  "name": "__reml_call.4.1",
+                  "span": {
+                    "end": 295,
+                    "start": 294
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 295,
+                "start": 294
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 6,
+              "kind": {
+                "ident": {
+                  "name": "__reml_call.4.0",
+                  "span": {
+                    "end": 309,
+                    "start": 304
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 309,
+                "start": 304
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 7,
+              "kind": {
+                "kind": "block",
+                "statements": [
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": false,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "__reml_call.4.1"
+                        },
+                        "span": {
+                          "end": 295,
+                          "start": 294
+                        },
+                        "ty": "i64"
+                      },
+                      "value": 3
+                    },
+                    "span": {
+                      "end": 295,
+                      "start": 294
+                    }
+                  },
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": false,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "__reml_call.4.0"
+                        },
+                        "span": {
+                          "end": 309,
+                          "start": 304
+                        },
+                        "ty": "i64"
+                      },
+                      "value": 2
+                    },
+                    "span": {
+                      "end": 309,
+                      "start": 304
+                    }
+                  }
+                ],
+                "tail": 4
+              },
+              "span": {
+                "end": 310,
+                "start": 282
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 8,
+              "kind": {
+                "body": 7,
+                "kind": "lambda",
+                "params": [
+                  {
+                    "name": "value",
+                    "span": {
+                      "end": 280,
+                      "start": 275
+                    },
+                    "ty": "i64"
+                  }
+                ]
+              },
+              "span": {
+                "end": 310,
+                "start": 274
+              },
+              "ty": "(i64) -> i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 9,
+              "kind": {
+                "ident": {
+                  "name": "impl__Int64__show",
+                  "span": {
+                    "end": 322,
+                    "start": 312
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 322,
+                "start": 312
+              },
+              "ty": "(i64) -> i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 10,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "40",
+                  "value": 40
+                }
+              },
+              "span": {
+                "end": 325,
+                "start": 323
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [
+                0
+              ],
+              "id": 11,
+              "kind": {
+                "args": [
+                  10
+                ],
+                "callee": 9,
+                "kind": "call"
+              },
+              "span": {
+                "end": 326,
+                "start": 312
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [
+                0
+              ],
+              "id": 12,
+              "kind": {
+                "args": [
+                  8,
+                  11
+                ],
+                "callee": 0,
+                "kind": "call"
+              },
+              "span": {
+                "end": 327,
+                "start": 268
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [
+                0
+              ],
+              "id": 13,
+              "kind": {
+                "kind": "block",
+                "tail": 12
+              },
+              "span": {
+                "end": 329,
+                "start": 266
+              },
+              "ty": "i64"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "i64",
+          "span": {
+            "end": 329,
+            "start": 247
+          }
+        },
+        {
+          "allocation_body_sha256": "5f7e391e971280732a9cf6951ff363dc2c4a9de1406fccc6c1c094ed9066037d",
+          "allocation_summary": "no_alloc",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 0,
+          "call_effects": {
+            "complete": true,
+            "effects": []
+          },
+          "definition": {
+            "def_id": "workspace::<current>::impl__Int64__show",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "value",
+                  "span": {
+                    "end": 114,
+                    "start": 109
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 114,
+                "start": 109
+              },
+              "ty": "i64"
+            }
+          ],
+          "name": "impl__Int64__show",
+          "params": [
+            {
+              "name": "value",
+              "span": {
+                "end": 89,
+                "start": 84
+              },
+              "ty": "i64"
+            }
+          ],
+          "return_type": "i64",
+          "span": {
+            "end": 114,
+            "start": 76
+          }
+        }
+      ],
+      "impl_registry_duplicates": [],
+      "impl_registry_unresolved": [],
+      "impls": {
+        "Show::Int64": {
+          "methods": [
+            "show"
+          ],
+          "span": {
+            "end": 116,
+            "start": 47
+          },
+          "target": "Int64",
+          "trait": "Show"
+        },
+        "std.io.Reader.native_file": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "File",
+          "trait": "Reader"
+        },
+        "std.io.Reader.native_resource": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "Reader",
+          "trait": "Reader"
+        },
+        "std.io.Writer.native_file": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "File",
+          "trait": "Writer"
+        },
+        "std.io.Writer.native_resource": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "Writer",
+          "trait": "Writer"
+        }
+      },
+      "plugin_bootstrap": [],
+      "producer": {
+        "name": "reml-frontend",
+        "version": "0.0.0"
+      },
+      "qualified_calls": {
+        "main#11": {
+          "evaluation": {
+            "argument_order": [
+              0
+            ],
+            "receiver_evaluations": 1
+          },
+          "identity": {
+            "declaring_trait_id": "<current>::<current>::Show#<current>::Show@1",
+            "def_id": "impl__Int64__show",
+            "item_kind": "trait_method",
+            "owner_kind": "trait",
+            "package_id": "workspace",
+            "self_type": "Int64",
+            "trait_arguments": [
+              "Int64"
+            ],
+            "witness_id": "Show::Int64"
+          },
+          "impl_candidates": [
+            "Show::Int64"
+          ],
+          "impl_id": "Show::Int64",
+          "kind": "trait_method",
+          "name": "show",
+          "owner": "Show",
+          "receiver_ty": "i64",
+          "span": {
+            "end": 326,
+            "start": 312
+          }
+        }
+      },
+      "schema_version": "frontend-mir/0.8",
+      "target_contract": {
+        "name": "reml-backend-mir",
+        "version": "0.4"
+      }
+    },
+    "qualified_calls": {
+      "main#11": {
+        "evaluation": {
+          "argument_order": [
+            0
+          ],
+          "receiver_evaluations": 1
+        },
+        "identity": {
+          "declaring_trait_id": "<current>::<current>::Show#<current>::Show@1",
+          "def_id": "impl__Int64__show",
+          "item_kind": "trait_method",
+          "owner_kind": "trait",
+          "package_id": "workspace",
+          "self_type": "Int64",
+          "trait_arguments": [
+            "Int64"
+          ],
+          "witness_id": "Show::Int64"
+        },
+        "impl_candidates": [
+          "Show::Int64"
+        ],
+        "impl_id": "Show::Int64",
+        "kind": "trait_method",
+        "name": "show",
+        "owner": "Show",
+        "receiver_ty": "i64",
+        "span": {
+          "end": 326,
+          "start": 312
+        }
+      }
+    },
+    "status": "Success",
+    "typed": {
+      "active_patterns": [],
+      "dict_refs": [
+        {
+          "id": 0,
+          "impl_id": "Show::Int64",
+          "requirements": [],
+          "span": {
+            "end": 326,
+            "start": 312
+          },
+          "ty": "Int",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [
+              "Int"
+            ],
+            "impl_identity": "Show::Int64",
+            "method_slots": [
+              {
+                "id": "<current>::<current>::Show#<current>::Show@1::method::show",
+                "implementation": "impl__Int64__show",
+                "name": "show"
+              }
+            ],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "Int",
+            "substitution": [],
+            "trait_declaration_id": "<current>::Show",
+            "trait_declaration_name": "Show",
+            "trait_definition_package": "<current>",
+            "trait_identity": "<current>::<current>::Show#<current>::Show@1",
+            "trait_module_path": "<current>",
+            "trait_schema_version": 1
+          }
+        }
+      ],
+      "functions": [
+        {
+          "allocation_evidence": [
+            {
+              "contract_owner": "apply",
+              "disposition": "unknown",
+              "kind": "indirect_call",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 180,
+                "start": 172
+              },
+              "stable_id": "apply:indirect_call:172:180"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "kind": "block",
+              "tail": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "args": [
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "ident": {
+                          "name": "value",
+                          "span": {
+                            "end": 179,
+                            "start": 174
+                          }
+                        },
+                        "kind": "identifier"
+                      },
+                      "span": {
+                        "end": 179,
+                        "start": 174
+                      },
+                      "ty": "Int"
+                    }
+                  ],
+                  "callee": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "f",
+                        "span": {
+                          "end": 173,
+                          "start": 172
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 173,
+                      "start": 172
+                    },
+                    "ty": "(Int) -> Int"
+                  },
+                  "kind": "call"
+                },
+                "span": {
+                  "end": 180,
+                  "start": 172
+                },
+                "ty": "Int"
+              }
+            },
+            "span": {
+              "end": 182,
+              "start": 170
+            },
+            "ty": "Int"
+          },
+          "definition": {
+            "def_id": "workspace::<current>::apply",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": false,
+            "inferred_effects": []
+          },
+          "name": "apply",
+          "params": [
+            {
+              "annotation": "fn(Int64) -> Int64",
+              "name": "f",
+              "span": {
+                "end": 127,
+                "start": 126
+              },
+              "ty": "(Int) -> Int"
+            },
+            {
+              "annotation": "Int64",
+              "name": "value",
+              "span": {
+                "end": 152,
+                "start": 147
+              },
+              "ty": "Int"
+            }
+          ],
+          "return_annotation": "Int64",
+          "return_type": "Int",
+          "scheme_id": 0,
+          "span": {
+            "end": 182,
+            "start": 117
+          }
+        },
+        {
+          "allocation_summary": "no_alloc",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "kind": "block",
+              "tail": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "kind": "binary",
+                  "left": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "left",
+                        "span": {
+                          "end": 236,
+                          "start": 232
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 236,
+                      "start": 232
+                    },
+                    "ty": "Int"
+                  },
+                  "operator": "+",
+                  "right": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "right",
+                        "span": {
+                          "end": 244,
+                          "start": 239
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 244,
+                      "start": 239
+                    },
+                    "ty": "Int"
+                  }
+                },
+                "span": {
+                  "end": 244,
+                  "start": 232
+                },
+                "ty": "Int"
+              }
+            },
+            "span": {
+              "end": 246,
+              "start": 230
+            },
+            "ty": "Int"
+          },
+          "definition": {
+            "def_id": "workspace::<current>::add",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "name": "add",
+          "params": [
+            {
+              "annotation": "Int64",
+              "name": "left",
+              "span": {
+                "end": 194,
+                "start": 190
+              },
+              "ty": "Int"
+            },
+            {
+              "annotation": "Int64",
+              "name": "right",
+              "span": {
+                "end": 208,
+                "start": 203
+              },
+              "ty": "Int"
+            }
+          ],
+          "return_annotation": "Int64",
+          "return_type": "Int",
+          "scheme_id": 1,
+          "span": {
+            "end": 246,
+            "start": 183
+          }
+        },
+        {
+          "allocation_evidence": [
+            {
+              "contract_owner": "apply",
+              "disposition": "unknown",
+              "kind": "indirect_call",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 180,
+                "start": 172
+              },
+              "stable_id": "apply:indirect_call:172:180"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [
+              0
+            ],
+            "kind": {
+              "kind": "block",
+              "tail": {
+                "dict_ref_ids": [
+                  0
+                ],
+                "kind": {
+                  "args": [
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "body": {
+                          "dict_ref_ids": [],
+                          "kind": {
+                            "args": [
+                              {
+                                "dict_ref_ids": [],
+                                "kind": {
+                                  "ident": {
+                                    "name": "value",
+                                    "span": {
+                                      "end": 309,
+                                      "start": 304
+                                    }
+                                  },
+                                  "kind": "identifier"
+                                },
+                                "span": {
+                                  "end": 309,
+                                  "start": 304
+                                },
+                                "ty": "Int"
+                              },
+                              {
+                                "dict_ref_ids": [],
+                                "kind": {
+                                  "kind": "literal",
+                                  "value": {
+                                    "base": "base10",
+                                    "kind": "int",
+                                    "raw": "2",
+                                    "value": 2
+                                  }
+                                },
+                                "span": {
+                                  "end": 295,
+                                  "start": 294
+                                },
+                                "ty": "Int"
+                              }
+                            ],
+                            "callee": {
+                              "dict_ref_ids": [],
+                              "kind": {
+                                "ident": {
+                                  "name": "add",
+                                  "span": {
+                                    "end": 285,
+                                    "start": 282
+                                  }
+                                },
+                                "kind": "identifier"
+                              },
+                              "span": {
+                                "end": 285,
+                                "start": 282
+                              },
+                              "ty": "(Int, Int) -> Int"
+                            },
+                            "evaluation_order": [
+                              1,
+                              0
+                            ],
+                            "kind": "call",
+                            "resolved_function": {
+                              "def_id": "workspace::<current>::add",
+                              "module_id": "<current>",
+                              "package_id": "workspace"
+                            }
+                          },
+                          "span": {
+                            "end": 310,
+                            "start": 282
+                          },
+                          "ty": "Int"
+                        },
+                        "kind": "lambda",
+                        "params": [
+                          {
+                            "name": "value",
+                            "span": {
+                              "end": 280,
+                              "start": 275
+                            },
+                            "ty": "Int"
+                          }
+                        ]
+                      },
+                      "span": {
+                        "end": 310,
+                        "start": 274
+                      },
+                      "ty": "(Int) -> Int"
+                    },
+                    {
+                      "dict_ref_ids": [
+                        0
+                      ],
+                      "kind": {
+                        "args": [
+                          {
+                            "dict_ref_ids": [],
+                            "kind": {
+                              "kind": "literal",
+                              "value": {
+                                "base": "base10",
+                                "kind": "int",
+                                "raw": "40",
+                                "value": 40
+                              }
+                            },
+                            "span": {
+                              "end": 325,
+                              "start": 323
+                            },
+                            "ty": "Int"
+                          }
+                        ],
+                        "callee": {
+                          "dict_ref_ids": [],
+                          "kind": {
+                            "ident": {
+                              "name": "impl__Int64__show",
+                              "span": {
+                                "end": 322,
+                                "start": 312
+                              }
+                            },
+                            "kind": "identifier"
+                          },
+                          "span": {
+                            "end": 322,
+                            "start": 312
+                          },
+                          "ty": "(Int) -> Int"
+                        },
+                        "kind": "call",
+                        "qualified": {
+                          "evaluation": {
+                            "argument_order": [
+                              0
+                            ],
+                            "receiver_evaluations": 1
+                          },
+                          "identity": {
+                            "declaring_trait_id": "<current>::<current>::Show#<current>::Show@1",
+                            "def_id": "impl__Int64__show",
+                            "item_kind": "trait_method",
+                            "owner_kind": "trait",
+                            "package_id": "workspace",
+                            "self_type": "Int64",
+                            "trait_arguments": [
+                              "Int64"
+                            ],
+                            "witness_id": "Show::Int64"
+                          },
+                          "impl_id": "Show::Int64",
+                          "kind": "trait_method",
+                          "name": "show",
+                          "owner": "Show"
+                        }
+                      },
+                      "span": {
+                        "end": 326,
+                        "start": 312
+                      },
+                      "ty": "Int"
+                    }
+                  ],
+                  "callee": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "apply",
+                        "span": {
+                          "end": 273,
+                          "start": 268
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 273,
+                      "start": 268
+                    },
+                    "ty": "((Int) -> Int, Int) -> Int"
+                  },
+                  "kind": "call",
+                  "resolved_function": {
+                    "def_id": "workspace::<current>::apply",
+                    "module_id": "<current>",
+                    "package_id": "workspace"
+                  }
+                },
+                "span": {
+                  "end": 327,
+                  "start": 268
+                },
+                "ty": "Int"
+              }
+            },
+            "span": {
+              "end": 329,
+              "start": 266
+            },
+            "ty": "Int"
+          },
+          "definition": {
+            "def_id": "workspace::<current>::main",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [
+            0
+          ],
+          "effect_details": {
+            "inference_complete": false,
+            "inferred_effects": []
+          },
+          "name": "main",
+          "params": [],
+          "return_annotation": "Int64",
+          "return_type": "Int",
+          "scheme_id": 2,
+          "span": {
+            "end": 329,
+            "start": 247
+          }
+        },
+        {
+          "allocation_summary": "no_alloc",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "ident": {
+                "name": "value",
+                "span": {
+                  "end": 114,
+                  "start": 109
+                }
+              },
+              "kind": "identifier"
+            },
+            "span": {
+              "end": 114,
+              "start": 109
+            },
+            "ty": "Int"
+          },
+          "definition": {
+            "def_id": "workspace::<current>::impl__Int64__show",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "name": "impl__Int64__show",
+          "params": [
+            {
+              "annotation": "Int64",
+              "name": "value",
+              "span": {
+                "end": 89,
+                "start": 84
+              },
+              "ty": "Int"
+            }
+          ],
+          "return_annotation": "Int64",
+          "return_type": "Int",
+          "scheme_id": 3,
+          "span": {
+            "end": 114,
+            "start": 76
+          }
+        }
+      ],
+      "must_use_types": [
+        "Option",
+        "Result"
+      ],
+      "schemes": [
+        {
+          "allocation_summary": "unknown",
+          "callable_type": {
+            "kind": "arrow",
+            "parameters": [
+              {
+                "kind": "arrow",
+                "parameters": [
+                  {
+                    "int": null,
+                    "kind": "builtin"
+                  }
+                ],
+                "result": {
+                  "int": null,
+                  "kind": "builtin"
+                }
+              },
+              {
+                "int": null,
+                "kind": "builtin"
+              }
+            ],
+            "result": {
+              "int": null,
+              "kind": "builtin"
+            }
+          },
+          "constraints": [],
+          "id": 0,
+          "quantifiers": [],
+          "ty": "((Int) -> Int, Int) -> Int"
+        },
+        {
+          "allocation_summary": "no_alloc",
+          "callable_type": {
+            "call_effects": [],
+            "kind": "arrow",
+            "parameters": [
+              {
+                "int": null,
+                "kind": "builtin"
+              },
+              {
+                "int": null,
+                "kind": "builtin"
+              }
+            ],
+            "result": {
+              "int": null,
+              "kind": "builtin"
+            }
+          },
+          "constraints": [],
+          "id": 1,
+          "quantifiers": [],
+          "ty": "(Int, Int) -> Int"
+        },
+        {
+          "allocation_summary": "unknown",
+          "callable_type": {
+            "kind": "arrow",
+            "parameters": [],
+            "result": {
+              "int": null,
+              "kind": "builtin"
+            }
+          },
+          "constraints": [],
+          "id": 2,
+          "quantifiers": [],
+          "ty": "() -> Int"
+        },
+        {
+          "allocation_summary": "no_alloc",
+          "callable_type": {
+            "call_effects": [],
+            "kind": "arrow",
+            "parameters": [
+              {
+                "int": null,
+                "kind": "builtin"
+              }
+            ],
+            "result": {
+              "int": null,
+              "kind": "builtin"
+            }
+          },
+          "constraints": [],
+          "id": 3,
+          "quantifiers": [],
+          "ty": "(Int) -> Int"
+        }
+      ]
+    },
+    "used_impls": [
+      "Show::Int64"
+    ],
+    "violations": []
+  },
+  {
+    "constraints": [
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 620,
+              "kind": "var"
+            },
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "result": {
+            "arguments": [
+              {
+                "arguments": [
+                  {
+                    "id": 620,
+                    "kind": "var"
+                  }
+                ],
+                "constructor": "BufferedReader",
+                "kind": "app"
+              },
+              {
+                "fields": {
+                  "cause": {
+                    "arguments": [],
+                    "constructor": "IoError",
+                    "kind": "app"
+                  },
+                  "reader": {
+                    "id": 620,
+                    "kind": "var"
+                  }
+                },
+                "kind": "record"
+              }
+            ],
+            "constructor": "Result",
+            "kind": "app"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 621,
+              "kind": "var"
+            },
+            {
+              "id": 622,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 623,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "id": 619,
+          "kind": "var"
+        },
+        "right": {
+          "id": 621,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 622,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "id": 619,
+          "kind": "var"
+        },
+        "right": {
+          "id": 619,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "ref",
+          "mutable": true,
+          "target": {
+            "arguments": [
+              {
+                "kind": "builtin",
+                "u_int8": null
+              }
+            ],
+            "constructor": "Buffer",
+            "kind": "app"
+          }
+        },
+        "right": {
+          "kind": "ref",
+          "mutable": true,
+          "target": {
+            "arguments": [
+              {
+                "kind": "builtin",
+                "u_int8": null
+              }
+            ],
+            "constructor": "Buffer",
+            "kind": "app"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "int": null,
+              "kind": "builtin"
+            },
+            {
+              "arguments": [],
+              "constructor": "IoError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        },
+        "right": {
+          "arguments": [
+            {
+              "int": null,
+              "kind": "builtin"
+            },
+            {
+              "arguments": [],
+              "constructor": "IoError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "arguments": [
+                {
+                  "id": 619,
+                  "kind": "var"
+                }
+              ],
+              "constructor": "BufferedReader",
+              "kind": "app"
+            },
+            {
+              "fields": {
+                "cause": {
+                  "arguments": [],
+                  "constructor": "IoError",
+                  "kind": "app"
+                },
+                "reader": {
+                  "id": 619,
+                  "kind": "var"
+                }
+              },
+              "kind": "record"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        },
+        "right": {
+          "arguments": [
+            {
+              "arguments": [
+                {
+                  "id": 619,
+                  "kind": "var"
+                }
+              ],
+              "constructor": "BufferedReader",
+              "kind": "app"
+            },
+            {
+              "fields": {
+                "cause": {
+                  "arguments": [],
+                  "constructor": "IoError",
+                  "kind": "app"
+                },
+                "reader": {
+                  "id": 619,
+                  "kind": "var"
+                }
+              },
+              "kind": "record"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "call_effects": [
+            "mut",
+            "io"
+          ],
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 624,
+              "kind": "var"
+            },
+            {
+              "kind": "builtin",
+              "u_int": null
+            }
+          ],
+          "result": {
+            "arguments": [
+              {
+                "bytes": null,
+                "kind": "builtin"
+              },
+              {
+                "arguments": [],
+                "constructor": "IoError",
+                "kind": "app"
+              }
+            ],
+            "constructor": "Result",
+            "kind": "app"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 625,
+              "kind": "var"
+            },
+            {
+              "id": 626,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 627,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [],
+          "constructor": "LocalReader",
+          "kind": "app"
+        },
+        "right": {
+          "id": 625,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "builtin",
+          "u_int": null
+        },
+        "right": {
+          "id": 626,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "arguments": [],
+              "constructor": "LocalReader",
+              "kind": "app"
+            },
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "result": {
+            "arguments": [
+              {
+                "bytes": null,
+                "kind": "builtin"
+              },
+              {
+                "arguments": [],
+                "constructor": "IoError",
+                "kind": "app"
+              }
+            ],
+            "constructor": "Result",
+            "kind": "app"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 628,
+              "kind": "var"
+            },
+            {
+              "id": 629,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 630,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [],
+          "constructor": "LocalReader",
+          "kind": "app"
+        },
+        "right": {
+          "id": 628,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 629,
+          "kind": "var"
+        }
+      },
+      {
+        "implementation": "Reader<>::LocalReader",
+        "kind": "impl_bound",
+        "ty": {
+          "arguments": [],
+          "constructor": "LocalReader",
+          "kind": "app"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "bytes": null,
+              "kind": "builtin"
+            },
+            {
+              "arguments": [],
+              "constructor": "IoError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        },
+        "right": {
+          "arguments": [
+            {
+              "bytes": null,
+              "kind": "builtin"
+            },
+            {
+              "arguments": [],
+              "constructor": "IoError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "bytes": null,
+              "kind": "builtin"
+            },
+            {
+              "arguments": [],
+              "constructor": "IoError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        },
+        "right": {
+          "arguments": [
+            {
+              "bytes": null,
+              "kind": "builtin"
+            },
+            {
+              "arguments": [],
+              "constructor": "IoError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 631,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "arguments": [
+              {
+                "id": 631,
+                "kind": "var"
+              },
+              {
+                "id": 632,
+                "kind": "var"
+              }
+            ],
+            "constructor": "Result",
+            "kind": "app"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 633,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 634,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 633,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "int": null,
+              "kind": "builtin"
+            },
+            {
+              "id": 632,
+              "kind": "var"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        },
+        "right": {
+          "arguments": [
+            {
+              "int": null,
+              "kind": "builtin"
+            },
+            {
+              "arguments": [],
+              "constructor": "IoError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 635,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "arguments": [
+              {
+                "id": 635,
+                "kind": "var"
+              },
+              {
+                "id": 636,
+                "kind": "var"
+              }
+            ],
+            "constructor": "Result",
+            "kind": "app"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 637,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 638,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "bytes": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 637,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "bytes": null,
+              "kind": "builtin"
+            },
+            {
+              "id": 636,
+              "kind": "var"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        },
+        "right": {
+          "arguments": [
+            {
+              "bytes": null,
+              "kind": "builtin"
+            },
+            {
+              "arguments": [],
+              "constructor": "IoError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        }
+      }
+    ],
+    "functions": [
+      {
+        "constraints": 7,
+        "name": "buffered",
+        "param_types": [
+          "'t619",
+          "Int"
+        ],
+        "return_type": "Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>",
+        "typed_exprs": 7,
+        "unresolved_identifiers": 0
+      },
+      {
+        "constraints": 8,
+        "name": "direct",
+        "param_types": [
+          "LocalReader",
+          "UInt"
+        ],
+        "return_type": "Result<Bytes, IoError>",
+        "typed_exprs": 7,
+        "unresolved_identifiers": 0
+      },
+      {
+        "constraints": 3,
+        "name": "impl__Reader____LocalReader__read",
+        "param_types": [
+          "LocalReader",
+          "&mut Buffer<UInt8>"
+        ],
+        "return_type": "Result<Int, IoError>",
+        "typed_exprs": 2,
+        "unresolved_identifiers": 0
+      },
+      {
+        "constraints": 3,
+        "name": "impl__Reader____LocalReader__read_exact",
+        "param_types": [
+          "LocalReader",
+          "Int"
+        ],
+        "return_type": "Result<Bytes, IoError>",
+        "typed_exprs": 2,
+        "unresolved_identifiers": 0
+      }
+    ],
+    "mir": {
+      "active_patterns": [],
+      "dict_refs": [
+        {
+          "id": 0,
+          "impl_id": "Reader<>::LocalReader",
+          "requirements": [],
+          "span": {
+            "end": 570,
+            "start": 532
+          },
+          "ty": "Bytes",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [],
+            "impl_identity": "Reader<>::LocalReader",
+            "method_slots": [],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "LocalReader",
+            "substitution": [],
+            "trait_declaration_id": "std.io::Reader",
+            "trait_declaration_name": "Reader",
+            "trait_definition_package": "stdlib",
+            "trait_identity": "stdlib::std.io::Reader#std.io::Reader@1",
+            "trait_module_path": "std.io",
+            "trait_schema_version": 1
+          }
+        },
+        {
+          "id": 1,
+          "impl_id": "Reader<>::LocalReader",
+          "requirements": [],
+          "span": {
+            "end": 570,
+            "start": 532
+          },
+          "ty": "Bytes",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [],
+            "impl_identity": "Reader<>::LocalReader",
+            "method_slots": [
+              {
+                "id": "stdlib::std.io::Reader#std.io::Reader@1::method::read_exact",
+                "implementation": "impl__Reader____LocalReader__read_exact",
+                "name": "read_exact"
+              }
+            ],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "LocalReader",
+            "substitution": [],
+            "trait_declaration_id": "std.io::Reader",
+            "trait_declaration_name": "Reader",
+            "trait_definition_package": "stdlib",
+            "trait_identity": "stdlib::std.io::Reader#std.io::Reader@1",
+            "trait_module_path": "std.io",
+            "trait_schema_version": 1
+          }
+        },
+        {
+          "id": 2,
+          "impl_id": "std.io.Reader.native_file",
+          "requirements": [],
+          "span": {
+            "end": 447,
+            "start": 298
+          },
+          "ty": "File",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [],
+            "impl_identity": "std.io.Reader.native_file",
+            "method_slots": [
+              {
+                "id": "stdlib::std.io::Reader#std.io::Reader@1::method::read",
+                "implementation": "reml_std_io_file_reader_read_buffer_v2",
+                "name": "read"
+              }
+            ],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "File",
+            "substitution": [],
+            "trait_declaration_id": "std.io::Reader",
+            "trait_declaration_name": "Reader",
+            "trait_definition_package": "stdlib",
+            "trait_identity": "stdlib::std.io::Reader#std.io::Reader@1",
+            "trait_module_path": "std.io",
+            "trait_schema_version": 1
+          }
+        },
+        {
+          "id": 3,
+          "impl_id": "std.io.Reader.native_resource",
+          "requirements": [],
+          "span": {
+            "end": 447,
+            "start": 298
+          },
+          "ty": "Reader",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [],
+            "impl_identity": "std.io.Reader.native_resource",
+            "method_slots": [
+              {
+                "id": "stdlib::std.io::Reader#std.io::Reader@1::method::read",
+                "implementation": "reml_std_io_reader_read_buffer_v2",
+                "name": "read"
+              }
+            ],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "Reader",
+            "substitution": [],
+            "trait_declaration_id": "std.io::Reader",
+            "trait_declaration_name": "Reader",
+            "trait_definition_package": "stdlib",
+            "trait_identity": "stdlib::std.io::Reader#std.io::Reader@1",
+            "trait_module_path": "std.io",
+            "trait_schema_version": 1
+          }
+        }
+      ],
+      "functions": [
+        {
+          "allocation_body_sha256": "a2aa914b3b4be2bfee6ff532f72eeb6429ad3ca7dc0304e4d127ef5403c8287a",
+          "allocation_evidence": [
+            {
+              "callee": "reml_std_io_buffered_with_reader_v2",
+              "contract_owner": "buffered",
+              "disposition": "may_alloc",
+              "kind": "transitive_callee",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "stable_id": "buffered:transitive_callee:420:445"
+            },
+            {
+              "contract_owner": "buffered",
+              "disposition": "unknown",
+              "kind": "closure_escape",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "stable_id": "buffered:closure_escape:420:445"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 19,
+          "call_effects": {
+            "complete": true,
+            "effects": [
+              "mut",
+              "io",
+              "io.blocking"
+            ]
+          },
+          "declared_effects": [
+            "mut",
+            "io",
+            "io.blocking"
+          ],
+          "definition": {
+            "def_id": "workspace::<current>::buffered",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "declared_upper_bound": [
+              "mut",
+              "io",
+              "io.blocking"
+            ],
+            "inference_complete": true,
+            "inferred_effects": [
+              "mut",
+              "io"
+            ]
+          },
+          "effects": [
+            "mut",
+            "io",
+            "io.blocking"
+          ],
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "reml_std_io_buffered_with_reader_v2",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 432,
+                "start": 420
+              },
+              "ty": "('t619, i64, ('t619, &mut Buffer<u8>) -> Result<i64, IoError>) -> Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "ident": {
+                  "name": "reader",
+                  "span": {
+                    "end": 439,
+                    "start": 433
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 439,
+                "start": 433
+              },
+              "ty": "'t619"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "256",
+                  "value": 256
+                }
+              },
+              "span": {
+                "end": 444,
+                "start": 441
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "ident": {
+                  "name": "__dict__Reader",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 4,
+              "kind": {
+                "ident": {
+                  "name": "impl__Reader____LocalReader__read",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "('t619, &mut Buffer<u8>) -> Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 5,
+              "kind": {
+                "ident": {
+                  "name": "__io_reader",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "Bytes"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 6,
+              "kind": {
+                "ident": {
+                  "name": "__io_buffer",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "&mut Buffer<u8>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 7,
+              "kind": {
+                "args": [
+                  5,
+                  6
+                ],
+                "callee": 4,
+                "kind": "call"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 8,
+              "kind": {
+                "ident": {
+                  "name": "reml_std_io_file_reader_read_buffer_v2",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "('t619, &mut Buffer<u8>) -> Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 9,
+              "kind": {
+                "ident": {
+                  "name": "__io_reader",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "File"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 10,
+              "kind": {
+                "ident": {
+                  "name": "__io_buffer",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "&mut Buffer<u8>"
+            },
+            {
+              "dict_ref_ids": [
+                2
+              ],
+              "id": 11,
+              "kind": {
+                "args": [
+                  9,
+                  10
+                ],
+                "callee": 8,
+                "kind": "call"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 12,
+              "kind": {
+                "ident": {
+                  "name": "reml_std_io_reader_read_buffer_v2",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "('t619, &mut Buffer<u8>) -> Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 13,
+              "kind": {
+                "ident": {
+                  "name": "__io_reader",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "Reader"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 14,
+              "kind": {
+                "ident": {
+                  "name": "__io_buffer",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "&mut Buffer<u8>"
+            },
+            {
+              "dict_ref_ids": [
+                3
+              ],
+              "id": 15,
+              "kind": {
+                "args": [
+                  13,
+                  14
+                ],
+                "callee": 12,
+                "kind": "call"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 16,
+              "kind": {
+                "arms": [
+                  {
+                    "body": 7,
+                    "pattern": {
+                      "kind": {
+                        "kind": "literal",
+                        "value": {
+                          "base": "base10",
+                          "kind": "int",
+                          "raw": "0",
+                          "value": 0
+                        }
+                      },
+                      "span": {
+                        "end": 445,
+                        "start": 420
+                      }
+                    }
+                  },
+                  {
+                    "body": 11,
+                    "pattern": {
+                      "kind": {
+                        "kind": "literal",
+                        "value": {
+                          "base": "base10",
+                          "kind": "int",
+                          "raw": "1",
+                          "value": 1
+                        }
+                      },
+                      "span": {
+                        "end": 445,
+                        "start": 420
+                      }
+                    }
+                  },
+                  {
+                    "body": 15,
+                    "pattern": {
+                      "kind": {
+                        "kind": "literal",
+                        "value": {
+                          "base": "base10",
+                          "kind": "int",
+                          "raw": "2",
+                          "value": 2
+                        }
+                      },
+                      "span": {
+                        "end": 445,
+                        "start": 420
+                      }
+                    }
+                  }
+                ],
+                "kind": "match",
+                "lowering": {
+                  "arm_count": 3,
+                  "arms": [
+                    {
+                      "has_guard": false,
+                      "pattern": {
+                        "always_matches": false,
+                        "label": "literal(Literal { value: Int { value: 0, raw: \"0\", base: Base10 } })",
+                        "miss_on_none": false
+                      }
+                    },
+                    {
+                      "has_guard": false,
+                      "pattern": {
+                        "always_matches": false,
+                        "label": "literal(Literal { value: Int { value: 1, raw: \"1\", base: Base10 } })",
+                        "miss_on_none": false
+                      }
+                    },
+                    {
+                      "has_guard": false,
+                      "pattern": {
+                        "always_matches": false,
+                        "label": "literal(Literal { value: Int { value: 2, raw: \"2\", base: Base10 } })",
+                        "miss_on_none": false
+                      }
+                    }
+                  ],
+                  "coverage": {
+                    "coverage_sha256": "ac3bf72e211bdc7894b1fd771dd756fac30535d1633d7a716d3a5e377f967ee8",
+                    "domain": "unsupported",
+                    "exhaustive": false,
+                    "match_id": "workspace::<current>::buffered#match:0",
+                    "schema": "reml.match-coverage/1"
+                  },
+                  "owner": "<inline match>",
+                  "span": {
+                    "end": 445,
+                    "start": 420
+                  },
+                  "target_type": "Int"
+                },
+                "target": 3
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 17,
+              "kind": {
+                "body": 16,
+                "captures": [
+                  {
+                    "name": "__dict__Reader",
+                    "span": {
+                      "end": 445,
+                      "start": 420
+                    },
+                    "ty": "Int"
+                  }
+                ],
+                "kind": "lambda",
+                "params": [
+                  {
+                    "name": "__io_reader",
+                    "span": {
+                      "end": 445,
+                      "start": 420
+                    },
+                    "ty": "'t619"
+                  },
+                  {
+                    "name": "__io_buffer",
+                    "span": {
+                      "end": 445,
+                      "start": 420
+                    },
+                    "ty": "&mut Buffer<u8>"
+                  }
+                ]
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "('t619, &mut Buffer<u8>) -> Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 18,
+              "kind": {
+                "args": [
+                  1,
+                  2,
+                  17
+                ],
+                "callee": 0,
+                "kind": "call"
+              },
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "ty": "Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 19,
+              "kind": {
+                "kind": "block",
+                "tail": 18
+              },
+              "span": {
+                "end": 447,
+                "start": 416
+              },
+              "ty": "Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+            }
+          ],
+          "generic_layout_params": [
+            {
+              "schema_version": "reml.generic-layout-param/1",
+              "type_variable": "'t619"
+            }
+          ],
+          "name": "buffered",
+          "params": [
+            {
+              "name": "reader",
+              "span": {
+                "end": 327,
+                "start": 321
+              },
+              "ty": "'t619"
+            },
+            {
+              "name": "__dict__Reader",
+              "span": {
+                "end": 447,
+                "start": 298
+              },
+              "ty": "i64"
+            }
+          ],
+          "return_type": "Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>",
+          "span": {
+            "end": 447,
+            "start": 298
+          }
+        },
+        {
+          "allocation_body_sha256": "4321bf86353c2f3715f46a352b43a7b253891f7042cdd6ee4dc150ed22689a2b",
+          "allocation_evidence": [
+            {
+              "callee": "std.io.stream.read_exact",
+              "contract_owner": "direct",
+              "disposition": "may_alloc",
+              "kind": "transitive_callee",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 570,
+                "start": 532
+              },
+              "stable_id": "direct:transitive_callee:532:570"
+            }
+          ],
+          "allocation_summary": "may_alloc",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 9,
+          "call_effects": {
+            "complete": true,
+            "effects": [
+              "mut",
+              "io"
+            ]
+          },
+          "declared_effects": [
+            "mut",
+            "io"
+          ],
+          "definition": {
+            "def_id": "workspace::<current>::direct",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [
+            0,
+            1
+          ],
+          "effect_details": {
+            "declared_upper_bound": [
+              "mut",
+              "io"
+            ],
+            "inference_complete": true,
+            "inferred_effects": [
+              "mut",
+              "io"
+            ]
+          },
+          "effects": [
+            "mut",
+            "io"
+          ],
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "std.io.stream.read_exact",
+                  "span": {
+                    "end": 556,
+                    "start": 532
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 556,
+                "start": 532
+              },
+              "std_api_id": 17888278003971853846,
+              "ty": "(Bytes, u64) -> Result<Bytes, IoError>"
+            },
+            {
+              "dict_ref_ids": [
+                0
+              ],
+              "id": 1,
+              "kind": {
+                "ident": {
+                  "name": "reader",
+                  "span": {
+                    "end": 563,
+                    "start": 557
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 563,
+                "start": 557
+              },
+              "ty": "Bytes"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "ident": {
+                  "name": "size",
+                  "span": {
+                    "end": 569,
+                    "start": 565
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 569,
+                "start": 565
+              },
+              "ty": "u64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "ident": {
+                  "name": "impl__Reader____LocalReader__read_exact",
+                  "span": {
+                    "end": 570,
+                    "start": 532
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 570,
+                "start": 532
+              },
+              "ty": "(Bytes, i64) -> Result<Bytes, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 4,
+              "kind": {
+                "ident": {
+                  "name": "__io_reader",
+                  "span": {
+                    "end": 570,
+                    "start": 532
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 570,
+                "start": 532
+              },
+              "ty": "Bytes"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 5,
+              "kind": {
+                "ident": {
+                  "name": "__io_size",
+                  "span": {
+                    "end": 570,
+                    "start": 532
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 570,
+                "start": 532
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [
+                1
+              ],
+              "id": 6,
+              "kind": {
+                "args": [
+                  4,
+                  5
+                ],
+                "callee": 3,
+                "kind": "call"
+              },
+              "span": {
+                "end": 570,
+                "start": 532
+              },
+              "ty": "Result<Bytes, IoError>"
+            },
+            {
+              "dict_ref_ids": [
+                1
+              ],
+              "id": 7,
+              "kind": {
+                "body": 6,
+                "kind": "lambda",
+                "params": [
+                  {
+                    "name": "__io_reader",
+                    "span": {
+                      "end": 570,
+                      "start": 532
+                    },
+                    "ty": "Bytes"
+                  },
+                  {
+                    "name": "__io_size",
+                    "span": {
+                      "end": 570,
+                      "start": 532
+                    },
+                    "ty": "i64"
+                  }
+                ]
+              },
+              "span": {
+                "end": 570,
+                "start": 532
+              },
+              "ty": "(Bytes, i64) -> Result<Bytes, IoError>"
+            },
+            {
+              "dict_ref_ids": [
+                0,
+                1
+              ],
+              "id": 8,
+              "kind": {
+                "args": [
+                  1,
+                  2,
+                  7
+                ],
+                "callee": 0,
+                "kind": "call"
+              },
+              "span": {
+                "end": 570,
+                "start": 532
+              },
+              "std_api_id": 17888278003971853846,
+              "ty": "Result<Bytes, IoError>"
+            },
+            {
+              "dict_ref_ids": [
+                0,
+                1
+              ],
+              "id": 9,
+              "kind": {
+                "kind": "block",
+                "tail": 8
+              },
+              "span": {
+                "end": 572,
+                "start": 528
+              },
+              "ty": "Result<Bytes, IoError>"
+            }
+          ],
+          "name": "direct",
+          "params": [
+            {
+              "name": "reader",
+              "span": {
+                "end": 464,
+                "start": 458
+              },
+              "ty": "Bytes"
+            },
+            {
+              "name": "size",
+              "span": {
+                "end": 483,
+                "start": 479
+              },
+              "ty": "u64"
+            }
+          ],
+          "return_type": "Result<Bytes, IoError>",
+          "span": {
+            "end": 572,
+            "start": 448
+          }
+        },
+        {
+          "allocation_body_sha256": "3f9be0b0bf65c0cc5326dcaa3eb5cd8368853551fe71beb1917ed074c0756450",
+          "allocation_evidence": [
+            {
+              "contract_owner": "impl__Reader____LocalReader__read",
+              "disposition": "may_alloc",
+              "kind": "implicit_lowering",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 186,
+                "start": 79
+              },
+              "stable_id": "impl__Reader____LocalReader__read:implicit_lowering:79:186"
+            },
+            {
+              "contract_owner": "impl__Reader____LocalReader__read",
+              "disposition": "unknown",
+              "kind": "implicit_lowering",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 186,
+                "start": 181
+              },
+              "stable_id": "impl__Reader____LocalReader__read:implicit_lowering:181:186"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 2,
+          "call_effects": {
+            "complete": true,
+            "effects": [
+              "mut",
+              "io",
+              "panic",
+              "read"
+            ]
+          },
+          "declared_effects": [
+            "mut",
+            "io",
+            "panic",
+            "read"
+          ],
+          "definition": {
+            "def_id": "workspace::<current>::impl__Reader____LocalReader__read",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "declared_upper_bound": [
+              "mut",
+              "io",
+              "panic",
+              "read"
+            ],
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "effects": [
+            "mut",
+            "io",
+            "panic",
+            "read"
+          ],
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "Ok",
+                  "span": {
+                    "end": 183,
+                    "start": 181
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 183,
+                "start": 181
+              },
+              "ty": "(i64) -> Result<i64, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "0",
+                  "value": 0
+                }
+              },
+              "span": {
+                "end": 185,
+                "start": 184
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "args": [
+                  1
+                ],
+                "callee": 0,
+                "kind": "call"
+              },
+              "span": {
+                "end": 186,
+                "start": 181
+              },
+              "ty": "Result<i64, IoError>"
+            }
+          ],
+          "name": "impl__Reader____LocalReader__read",
+          "params": [
+            {
+              "name": "self",
+              "span": {
+                "end": 91,
+                "start": 87
+              },
+              "ty": "Bytes"
+            },
+            {
+              "name": "buf",
+              "span": {
+                "end": 109,
+                "start": 106
+              },
+              "ty": "&mut Buffer<u8>"
+            }
+          ],
+          "return_type": "Result<i64, IoError>",
+          "span": {
+            "end": 186,
+            "start": 79
+          }
+        },
+        {
+          "allocation_body_sha256": "0dd3ca0dab54541952b3782a32033f53ea831e7238f2da4ee6934eaef5f1a6a6",
+          "allocation_evidence": [
+            {
+              "contract_owner": "impl__Reader____LocalReader__read_exact",
+              "disposition": "unknown",
+              "kind": "implicit_lowering",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 295,
+                "start": 286
+              },
+              "stable_id": "impl__Reader____LocalReader__read_exact:implicit_lowering:286:295"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 4,
+          "call_effects": {
+            "complete": true,
+            "effects": [
+              "mut",
+              "io"
+            ]
+          },
+          "declared_effects": [
+            "mut",
+            "io"
+          ],
+          "definition": {
+            "def_id": "workspace::<current>::impl__Reader____LocalReader__read_exact",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "declared_upper_bound": [
+              "mut",
+              "io"
+            ],
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "effects": [
+            "mut",
+            "io"
+          ],
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "Ok",
+                  "span": {
+                    "end": 288,
+                    "start": 286
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 288,
+                "start": 286
+              },
+              "ty": "(Bytes) -> Result<Bytes, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "ident": {
+                  "name": "value",
+                  "span": {
+                    "end": 294,
+                    "start": 289
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 294,
+                "start": 289
+              },
+              "ty": "Bytes"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "args": [
+                  1
+                ],
+                "callee": 0,
+                "kind": "call"
+              },
+              "span": {
+                "end": 295,
+                "start": 286
+              },
+              "ty": "Result<Bytes, IoError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "ident": {
+                  "name": "$parameter$0",
+                  "span": {
+                    "end": 214,
+                    "start": 203
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 214,
+                "start": 203
+              },
+              "ty": "Bytes"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 4,
+              "kind": {
+                "kind": "block",
+                "statements": [
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": false,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "value"
+                        },
+                        "span": {
+                          "end": 214,
+                          "start": 203
+                        },
+                        "ty": "Bytes"
+                      },
+                      "value": 3
+                    },
+                    "span": {
+                      "end": 214,
+                      "start": 203
+                    }
+                  }
+                ],
+                "tail": 2
+              },
+              "span": {
+                "end": 295,
+                "start": 286
+              },
+              "ty": "Result<Bytes, IoError>"
+            }
+          ],
+          "name": "impl__Reader____LocalReader__read_exact",
+          "params": [
+            {
+              "name": "$parameter$0",
+              "span": {
+                "end": 214,
+                "start": 203
+              },
+              "ty": "Bytes"
+            },
+            {
+              "name": "size",
+              "span": {
+                "end": 240,
+                "start": 236
+              },
+              "ty": "i64"
+            }
+          ],
+          "return_type": "Result<Bytes, IoError>",
+          "span": {
+            "end": 295,
+            "start": 189
+          }
+        }
+      ],
+      "impl_registry_duplicates": [],
+      "impl_registry_unresolved": [],
+      "impls": {
+        "Reader<>::LocalReader": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "span": {
+            "end": 297,
+            "start": 47
+          },
+          "target": "LocalReader",
+          "trait": "Reader"
+        },
+        "std.io.Reader.native_file": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "File",
+          "trait": "Reader"
+        },
+        "std.io.Reader.native_resource": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "Reader",
+          "trait": "Reader"
+        },
+        "std.io.Writer.native_file": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "File",
+          "trait": "Writer"
+        },
+        "std.io.Writer.native_resource": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "Writer",
+          "trait": "Writer"
+        }
+      },
+      "plugin_bootstrap": [],
+      "producer": {
+        "name": "reml-frontend",
+        "version": "0.0.0"
+      },
+      "qualified_calls": {
+        "direct#6": {
+          "evaluation": {
+            "argument_order": [
+              0,
+              1
+            ],
+            "receiver_evaluations": 1
+          },
+          "identity": {
+            "declaring_trait_id": "stdlib::std.io::Reader#std.io::Reader@1",
+            "def_id": "impl__Reader____LocalReader__read_exact",
+            "item_kind": "trait_method",
+            "owner_kind": "trait",
+            "package_id": "stdlib",
+            "self_type": "LocalReader",
+            "witness_id": "Reader<>::LocalReader"
+          },
+          "impl_candidates": [
+            "Reader<>::LocalReader"
+          ],
+          "impl_id": "Reader<>::LocalReader",
+          "kind": "trait_method",
+          "name": "read_exact",
+          "owner": "Reader",
+          "receiver_ty": "Bytes",
+          "span": {
+            "end": 570,
+            "start": 532
+          }
+        }
+      },
+      "schema_version": "frontend-mir/0.8",
+      "target_contract": {
+        "name": "reml-backend-mir",
+        "version": "0.4"
+      }
+    },
+    "qualified_calls": {
+      "direct#6": {
+        "evaluation": {
+          "argument_order": [
+            0,
+            1
+          ],
+          "receiver_evaluations": 1
+        },
+        "identity": {
+          "declaring_trait_id": "stdlib::std.io::Reader#std.io::Reader@1",
+          "def_id": "impl__Reader____LocalReader__read_exact",
+          "item_kind": "trait_method",
+          "owner_kind": "trait",
+          "package_id": "stdlib",
+          "self_type": "LocalReader",
+          "witness_id": "Reader<>::LocalReader"
+        },
+        "impl_candidates": [
+          "Reader<>::LocalReader"
+        ],
+        "impl_id": "Reader<>::LocalReader",
+        "kind": "trait_method",
+        "name": "read_exact",
+        "owner": "Reader",
+        "receiver_ty": "Bytes",
+        "span": {
+          "end": 570,
+          "start": 532
+        }
+      }
+    },
+    "status": "Success",
+    "typed": {
+      "active_patterns": [],
+      "dict_refs": [
+        {
+          "id": 0,
+          "impl_id": "Reader<>::LocalReader",
+          "requirements": [],
+          "span": {
+            "end": 570,
+            "start": 532
+          },
+          "ty": "LocalReader",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [],
+            "impl_identity": "Reader<>::LocalReader",
+            "method_slots": [],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "LocalReader",
+            "substitution": [],
+            "trait_declaration_id": "std.io::Reader",
+            "trait_declaration_name": "Reader",
+            "trait_definition_package": "stdlib",
+            "trait_identity": "stdlib::std.io::Reader#std.io::Reader@1",
+            "trait_module_path": "std.io",
+            "trait_schema_version": 1
+          }
+        },
+        {
+          "id": 1,
+          "impl_id": "Reader<>::LocalReader",
+          "requirements": [],
+          "span": {
+            "end": 570,
+            "start": 532
+          },
+          "ty": "LocalReader",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [],
+            "impl_identity": "Reader<>::LocalReader",
+            "method_slots": [
+              {
+                "id": "stdlib::std.io::Reader#std.io::Reader@1::method::read_exact",
+                "implementation": "impl__Reader____LocalReader__read_exact",
+                "name": "read_exact"
+              }
+            ],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "LocalReader",
+            "substitution": [],
+            "trait_declaration_id": "std.io::Reader",
+            "trait_declaration_name": "Reader",
+            "trait_definition_package": "stdlib",
+            "trait_identity": "stdlib::std.io::Reader#std.io::Reader@1",
+            "trait_module_path": "std.io",
+            "trait_schema_version": 1
+          }
+        },
+        {
+          "id": 2,
+          "impl_id": "std.io.Reader.native_file",
+          "requirements": [],
+          "span": {
+            "end": 447,
+            "start": 298
+          },
+          "ty": "File",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [],
+            "impl_identity": "std.io.Reader.native_file",
+            "method_slots": [
+              {
+                "id": "stdlib::std.io::Reader#std.io::Reader@1::method::read",
+                "implementation": "reml_std_io_file_reader_read_buffer_v2",
+                "name": "read"
+              }
+            ],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "File",
+            "substitution": [],
+            "trait_declaration_id": "std.io::Reader",
+            "trait_declaration_name": "Reader",
+            "trait_definition_package": "stdlib",
+            "trait_identity": "stdlib::std.io::Reader#std.io::Reader@1",
+            "trait_module_path": "std.io",
+            "trait_schema_version": 1
+          }
+        },
+        {
+          "id": 3,
+          "impl_id": "std.io.Reader.native_resource",
+          "requirements": [],
+          "span": {
+            "end": 447,
+            "start": 298
+          },
+          "ty": "Reader",
+          "witness": {
+            "associated_type_slots": [],
+            "const_slots": [],
+            "explicit_args": [],
+            "impl_identity": "std.io.Reader.native_resource",
+            "method_slots": [
+              {
+                "id": "stdlib::std.io::Reader#std.io::Reader@1::method::read",
+                "implementation": "reml_std_io_reader_read_buffer_v2",
+                "name": "read"
+              }
+            ],
+            "nested_witnesses": [],
+            "schema": "reml.trait-witness/1",
+            "self_type": "Reader",
+            "substitution": [],
+            "trait_declaration_id": "std.io::Reader",
+            "trait_declaration_name": "Reader",
+            "trait_definition_package": "stdlib",
+            "trait_identity": "stdlib::std.io::Reader#std.io::Reader@1",
+            "trait_module_path": "std.io",
+            "trait_schema_version": 1
+          }
+        }
+      ],
+      "functions": [
+        {
+          "allocation_evidence": [
+            {
+              "callee": "reml_std_io_buffered_with_reader_v2",
+              "contract_owner": "buffered",
+              "disposition": "may_alloc",
+              "kind": "transitive_callee",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "stable_id": "buffered:transitive_callee:420:445"
+            },
+            {
+              "contract_owner": "buffered",
+              "disposition": "unknown",
+              "kind": "closure_escape",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 445,
+                "start": 420
+              },
+              "stable_id": "buffered:closure_escape:420:445"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "kind": "block",
+              "tail": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "args": [
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "ident": {
+                          "name": "reader",
+                          "span": {
+                            "end": 439,
+                            "start": 433
+                          }
+                        },
+                        "kind": "identifier"
+                      },
+                      "span": {
+                        "end": 439,
+                        "start": 433
+                      },
+                      "ty": "'t619"
+                    },
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "kind": "literal",
+                        "value": {
+                          "base": "base10",
+                          "kind": "int",
+                          "raw": "256",
+                          "value": 256
+                        }
+                      },
+                      "span": {
+                        "end": 444,
+                        "start": 441
+                      },
+                      "ty": "Int"
+                    },
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "body": {
+                          "dict_ref_ids": [],
+                          "kind": {
+                            "arms": [
+                              {
+                                "body": {
+                                  "dict_ref_ids": [],
+                                  "kind": {
+                                    "args": [
+                                      {
+                                        "dict_ref_ids": [],
+                                        "kind": {
+                                          "ident": {
+                                            "name": "__io_reader",
+                                            "span": {
+                                              "end": 445,
+                                              "start": 420
+                                            }
+                                          },
+                                          "kind": "identifier"
+                                        },
+                                        "span": {
+                                          "end": 445,
+                                          "start": 420
+                                        },
+                                        "ty": "LocalReader"
+                                      },
+                                      {
+                                        "dict_ref_ids": [],
+                                        "kind": {
+                                          "ident": {
+                                            "name": "__io_buffer",
+                                            "span": {
+                                              "end": 445,
+                                              "start": 420
+                                            }
+                                          },
+                                          "kind": "identifier"
+                                        },
+                                        "span": {
+                                          "end": 445,
+                                          "start": 420
+                                        },
+                                        "ty": "&mut Buffer<UInt8>"
+                                      }
+                                    ],
+                                    "callee": {
+                                      "dict_ref_ids": [],
+                                      "kind": {
+                                        "ident": {
+                                          "name": "impl__Reader____LocalReader__read",
+                                          "span": {
+                                            "end": 445,
+                                            "start": 420
+                                          }
+                                        },
+                                        "kind": "identifier"
+                                      },
+                                      "span": {
+                                        "end": 445,
+                                        "start": 420
+                                      },
+                                      "ty": "('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+                                    },
+                                    "kind": "call"
+                                  },
+                                  "span": {
+                                    "end": 445,
+                                    "start": 420
+                                  },
+                                  "ty": "Result<Int, IoError>"
+                                },
+                                "pattern": {
+                                  "kind": {
+                                    "kind": "literal",
+                                    "value": {
+                                      "base": "base10",
+                                      "kind": "int",
+                                      "raw": "0",
+                                      "value": 0
+                                    }
+                                  },
+                                  "span": {
+                                    "end": 445,
+                                    "start": 420
+                                  }
+                                }
+                              },
+                              {
+                                "body": {
+                                  "dict_ref_ids": [
+                                    2
+                                  ],
+                                  "kind": {
+                                    "args": [
+                                      {
+                                        "dict_ref_ids": [],
+                                        "kind": {
+                                          "ident": {
+                                            "name": "__io_reader",
+                                            "span": {
+                                              "end": 445,
+                                              "start": 420
+                                            }
+                                          },
+                                          "kind": "identifier"
+                                        },
+                                        "span": {
+                                          "end": 445,
+                                          "start": 420
+                                        },
+                                        "ty": "File"
+                                      },
+                                      {
+                                        "dict_ref_ids": [],
+                                        "kind": {
+                                          "ident": {
+                                            "name": "__io_buffer",
+                                            "span": {
+                                              "end": 445,
+                                              "start": 420
+                                            }
+                                          },
+                                          "kind": "identifier"
+                                        },
+                                        "span": {
+                                          "end": 445,
+                                          "start": 420
+                                        },
+                                        "ty": "&mut Buffer<UInt8>"
+                                      }
+                                    ],
+                                    "callee": {
+                                      "dict_ref_ids": [],
+                                      "kind": {
+                                        "ident": {
+                                          "name": "reml_std_io_file_reader_read_buffer_v2",
+                                          "span": {
+                                            "end": 445,
+                                            "start": 420
+                                          }
+                                        },
+                                        "kind": "identifier"
+                                      },
+                                      "span": {
+                                        "end": 445,
+                                        "start": 420
+                                      },
+                                      "ty": "('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+                                    },
+                                    "kind": "call"
+                                  },
+                                  "span": {
+                                    "end": 445,
+                                    "start": 420
+                                  },
+                                  "ty": "Result<Int, IoError>"
+                                },
+                                "pattern": {
+                                  "kind": {
+                                    "kind": "literal",
+                                    "value": {
+                                      "base": "base10",
+                                      "kind": "int",
+                                      "raw": "1",
+                                      "value": 1
+                                    }
+                                  },
+                                  "span": {
+                                    "end": 445,
+                                    "start": 420
+                                  }
+                                }
+                              },
+                              {
+                                "body": {
+                                  "dict_ref_ids": [
+                                    3
+                                  ],
+                                  "kind": {
+                                    "args": [
+                                      {
+                                        "dict_ref_ids": [],
+                                        "kind": {
+                                          "ident": {
+                                            "name": "__io_reader",
+                                            "span": {
+                                              "end": 445,
+                                              "start": 420
+                                            }
+                                          },
+                                          "kind": "identifier"
+                                        },
+                                        "span": {
+                                          "end": 445,
+                                          "start": 420
+                                        },
+                                        "ty": "Reader"
+                                      },
+                                      {
+                                        "dict_ref_ids": [],
+                                        "kind": {
+                                          "ident": {
+                                            "name": "__io_buffer",
+                                            "span": {
+                                              "end": 445,
+                                              "start": 420
+                                            }
+                                          },
+                                          "kind": "identifier"
+                                        },
+                                        "span": {
+                                          "end": 445,
+                                          "start": 420
+                                        },
+                                        "ty": "&mut Buffer<UInt8>"
+                                      }
+                                    ],
+                                    "callee": {
+                                      "dict_ref_ids": [],
+                                      "kind": {
+                                        "ident": {
+                                          "name": "reml_std_io_reader_read_buffer_v2",
+                                          "span": {
+                                            "end": 445,
+                                            "start": 420
+                                          }
+                                        },
+                                        "kind": "identifier"
+                                      },
+                                      "span": {
+                                        "end": 445,
+                                        "start": 420
+                                      },
+                                      "ty": "('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+                                    },
+                                    "kind": "call"
+                                  },
+                                  "span": {
+                                    "end": 445,
+                                    "start": 420
+                                  },
+                                  "ty": "Result<Int, IoError>"
+                                },
+                                "pattern": {
+                                  "kind": {
+                                    "kind": "literal",
+                                    "value": {
+                                      "base": "base10",
+                                      "kind": "int",
+                                      "raw": "2",
+                                      "value": 2
+                                    }
+                                  },
+                                  "span": {
+                                    "end": 445,
+                                    "start": 420
+                                  }
+                                }
+                              }
+                            ],
+                            "coverage": {
+                              "coverage_sha256": "ac3bf72e211bdc7894b1fd771dd756fac30535d1633d7a716d3a5e377f967ee8",
+                              "domain": "unsupported",
+                              "exhaustive": false,
+                              "match_id": "workspace::<current>::buffered#match:0",
+                              "schema": "reml.match-coverage/1"
+                            },
+                            "kind": "match",
+                            "target": {
+                              "dict_ref_ids": [],
+                              "kind": {
+                                "ident": {
+                                  "name": "__dict__Reader",
+                                  "span": {
+                                    "end": 445,
+                                    "start": 420
+                                  }
+                                },
+                                "kind": "identifier"
+                              },
+                              "span": {
+                                "end": 445,
+                                "start": 420
+                              },
+                              "ty": "Int"
+                            }
+                          },
+                          "span": {
+                            "end": 445,
+                            "start": 420
+                          },
+                          "ty": "Result<Int, IoError>"
+                        },
+                        "captures": [
+                          {
+                            "name": "__dict__Reader",
+                            "span": {
+                              "end": 445,
+                              "start": 420
+                            },
+                            "ty": "Int"
+                          }
+                        ],
+                        "kind": "lambda",
+                        "params": [
+                          {
+                            "name": "__io_reader",
+                            "span": {
+                              "end": 445,
+                              "start": 420
+                            },
+                            "ty": "'t619"
+                          },
+                          {
+                            "name": "__io_buffer",
+                            "span": {
+                              "end": 445,
+                              "start": 420
+                            },
+                            "ty": "&mut Buffer<UInt8>"
+                          }
+                        ]
+                      },
+                      "span": {
+                        "end": 445,
+                        "start": 420
+                      },
+                      "ty": "('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+                    }
+                  ],
+                  "callee": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "reml_std_io_buffered_with_reader_v2",
+                        "span": {
+                          "end": 445,
+                          "start": 420
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 432,
+                      "start": 420
+                    },
+                    "ty": "('t619, Int, ('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>) -> Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+                  },
+                  "kind": "call"
+                },
+                "span": {
+                  "end": 445,
+                  "start": 420
+                },
+                "ty": "Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+              }
+            },
+            "span": {
+              "end": 447,
+              "start": 416
+            },
+            "ty": "Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+          },
+          "declared_effects": [
+            "mut",
+            "io",
+            "io.blocking"
+          ],
+          "definition": {
+            "def_id": "workspace::<current>::buffered",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_params": [
+            {
+              "impl_candidates": [
+                {
+                  "explicit_arguments": [],
+                  "impl_identity": "Reader<>::LocalReader",
+                  "methods": [
+                    {
+                      "implementation": "impl__Reader____LocalReader__read",
+                      "name": "read"
+                    },
+                    {
+                      "implementation": "impl__Reader____LocalReader__read_exact",
+                      "name": "read_exact"
+                    }
+                  ],
+                  "tag": 0,
+                  "target_ty": "LocalReader"
+                },
+                {
+                  "explicit_arguments": [],
+                  "impl_identity": "std.io.Reader.native_file",
+                  "methods": [
+                    {
+                      "implementation": "reml_std_io_file_reader_read_buffer_v2",
+                      "name": "read"
+                    },
+                    {
+                      "implementation": "reml_std_io_file_reader_read_exact_v1",
+                      "name": "read_exact"
+                    }
+                  ],
+                  "tag": 1,
+                  "target_ty": "File"
+                },
+                {
+                  "explicit_arguments": [],
+                  "impl_identity": "std.io.Reader.native_resource",
+                  "methods": [
+                    {
+                      "implementation": "reml_std_io_reader_read_buffer_v2",
+                      "name": "read"
+                    },
+                    {
+                      "implementation": "reml_std_io_reader_read_exact_v1",
+                      "name": "read_exact"
+                    }
+                  ],
+                  "tag": 2,
+                  "target_ty": "Reader"
+                }
+              ],
+              "name": "__dict__Reader",
+              "param_index": 0,
+              "schema_version": 1,
+              "target_ty": "'t619",
+              "trait_arguments": [
+                "'t619"
+              ],
+              "trait_module": "std.io",
+              "trait_name": "Reader",
+              "trait_package": "stdlib"
+            }
+          ],
+          "dict_ref_ids": [],
+          "effect_details": {
+            "declared_upper_bound": [
+              "mut",
+              "io",
+              "io.blocking"
+            ],
+            "inference_complete": true,
+            "inferred_effects": [
+              "mut",
+              "io"
+            ]
+          },
+          "effects": [
+            "mut",
+            "io",
+            "io.blocking"
+          ],
+          "generic_parameters": [
+            "R"
+          ],
+          "name": "buffered",
+          "params": [
+            {
+              "annotation": "R",
+              "name": "reader",
+              "span": {
+                "end": 327,
+                "start": 321
+              },
+              "ty": "'t619"
+            },
+            {
+              "name": "__dict__Reader",
+              "span": {
+                "end": 447,
+                "start": 298
+              },
+              "ty": "Int"
+            }
+          ],
+          "return_annotation": "Result<BufferedReader<R>, {cause: IoError, reader: R}>",
+          "return_type": "Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>",
+          "scheme_id": 0,
+          "span": {
+            "end": 447,
+            "start": 298
+          }
+        },
+        {
+          "allocation_evidence": [
+            {
+              "callee": "std.io.stream.read_exact",
+              "contract_owner": "direct",
+              "disposition": "may_alloc",
+              "kind": "transitive_callee",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 570,
+                "start": 532
+              },
+              "stable_id": "direct:transitive_callee:532:570"
+            }
+          ],
+          "allocation_summary": "may_alloc",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [
+              0,
+              1
+            ],
+            "kind": {
+              "kind": "block",
+              "tail": {
+                "dict_ref_ids": [
+                  0,
+                  1
+                ],
+                "kind": {
+                  "args": [
+                    {
+                      "dict_ref_ids": [
+                        0
+                      ],
+                      "kind": {
+                        "ident": {
+                          "name": "reader",
+                          "span": {
+                            "end": 563,
+                            "start": 557
+                          }
+                        },
+                        "kind": "identifier"
+                      },
+                      "span": {
+                        "end": 563,
+                        "start": 557
+                      },
+                      "ty": "LocalReader"
+                    },
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "ident": {
+                          "name": "size",
+                          "span": {
+                            "end": 569,
+                            "start": 565
+                          }
+                        },
+                        "kind": "identifier"
+                      },
+                      "span": {
+                        "end": 569,
+                        "start": 565
+                      },
+                      "ty": "UInt"
+                    },
+                    {
+                      "dict_ref_ids": [
+                        1
+                      ],
+                      "kind": {
+                        "body": {
+                          "dict_ref_ids": [
+                            1
+                          ],
+                          "kind": {
+                            "args": [
+                              {
+                                "dict_ref_ids": [],
+                                "kind": {
+                                  "ident": {
+                                    "name": "__io_reader",
+                                    "span": {
+                                      "end": 570,
+                                      "start": 532
+                                    }
+                                  },
+                                  "kind": "identifier"
+                                },
+                                "span": {
+                                  "end": 570,
+                                  "start": 532
+                                },
+                                "ty": "LocalReader"
+                              },
+                              {
+                                "dict_ref_ids": [],
+                                "kind": {
+                                  "ident": {
+                                    "name": "__io_size",
+                                    "span": {
+                                      "end": 570,
+                                      "start": 532
+                                    }
+                                  },
+                                  "kind": "identifier"
+                                },
+                                "span": {
+                                  "end": 570,
+                                  "start": 532
+                                },
+                                "ty": "Int"
+                              }
+                            ],
+                            "callee": {
+                              "dict_ref_ids": [],
+                              "kind": {
+                                "ident": {
+                                  "name": "impl__Reader____LocalReader__read_exact",
+                                  "span": {
+                                    "end": 570,
+                                    "start": 532
+                                  }
+                                },
+                                "kind": "identifier"
+                              },
+                              "span": {
+                                "end": 570,
+                                "start": 532
+                              },
+                              "ty": "(LocalReader, Int) -> Result<Bytes, IoError>"
+                            },
+                            "kind": "call",
+                            "qualified": {
+                              "evaluation": {
+                                "argument_order": [
+                                  0,
+                                  1
+                                ],
+                                "receiver_evaluations": 1
+                              },
+                              "identity": {
+                                "declaring_trait_id": "stdlib::std.io::Reader#std.io::Reader@1",
+                                "def_id": "impl__Reader____LocalReader__read_exact",
+                                "item_kind": "trait_method",
+                                "owner_kind": "trait",
+                                "package_id": "stdlib",
+                                "self_type": "LocalReader",
+                                "witness_id": "Reader<>::LocalReader"
+                              },
+                              "impl_id": "Reader<>::LocalReader",
+                              "kind": "trait_method",
+                              "name": "read_exact",
+                              "owner": "Reader"
+                            }
+                          },
+                          "span": {
+                            "end": 570,
+                            "start": 532
+                          },
+                          "ty": "Result<Bytes, IoError>"
+                        },
+                        "kind": "lambda",
+                        "params": [
+                          {
+                            "name": "__io_reader",
+                            "span": {
+                              "end": 570,
+                              "start": 532
+                            },
+                            "ty": "LocalReader"
+                          },
+                          {
+                            "name": "__io_size",
+                            "span": {
+                              "end": 570,
+                              "start": 532
+                            },
+                            "ty": "Int"
+                          }
+                        ]
+                      },
+                      "span": {
+                        "end": 570,
+                        "start": 532
+                      },
+                      "ty": "(LocalReader, Int) -> Result<Bytes, IoError>"
+                    }
+                  ],
+                  "callee": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "std.io.stream.read_exact",
+                        "span": {
+                          "end": 556,
+                          "start": 532
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 556,
+                      "start": 532
+                    },
+                    "std_api_id": 17888278003971853846,
+                    "ty": "(LocalReader, UInt) -> Result<Bytes, IoError>"
+                  },
+                  "kind": "call"
+                },
+                "span": {
+                  "end": 570,
+                  "start": 532
+                },
+                "std_api_id": 17888278003971853846,
+                "ty": "Result<Bytes, IoError>"
+              }
+            },
+            "span": {
+              "end": 572,
+              "start": 528
+            },
+            "ty": "Result<Bytes, IoError>"
+          },
+          "declared_effects": [
+            "mut",
+            "io"
+          ],
+          "definition": {
+            "def_id": "workspace::<current>::direct",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [
+            0,
+            1
+          ],
+          "effect_details": {
+            "declared_upper_bound": [
+              "mut",
+              "io"
+            ],
+            "inference_complete": true,
+            "inferred_effects": [
+              "mut",
+              "io"
+            ]
+          },
+          "effects": [
+            "mut",
+            "io"
+          ],
+          "name": "direct",
+          "params": [
+            {
+              "annotation": "LocalReader",
+              "name": "reader",
+              "span": {
+                "end": 464,
+                "start": 458
+              },
+              "ty": "LocalReader"
+            },
+            {
+              "annotation": "UInt",
+              "name": "size",
+              "span": {
+                "end": 483,
+                "start": 479
+              },
+              "ty": "UInt"
+            }
+          ],
+          "return_annotation": "Result<Bytes, IoError>",
+          "return_type": "Result<Bytes, IoError>",
+          "scheme_id": 1,
+          "span": {
+            "end": 572,
+            "start": 448
+          }
+        },
+        {
+          "allocation_evidence": [
+            {
+              "contract_owner": "impl__Reader____LocalReader__read",
+              "disposition": "may_alloc",
+              "kind": "implicit_lowering",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 186,
+                "start": 79
+              },
+              "stable_id": "impl__Reader____LocalReader__read:implicit_lowering:79:186"
+            },
+            {
+              "contract_owner": "impl__Reader____LocalReader__read",
+              "disposition": "unknown",
+              "kind": "implicit_lowering",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 186,
+                "start": 181
+              },
+              "stable_id": "impl__Reader____LocalReader__read:implicit_lowering:181:186"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "args": [
+                {
+                  "dict_ref_ids": [],
+                  "kind": {
+                    "kind": "literal",
+                    "value": {
+                      "base": "base10",
+                      "kind": "int",
+                      "raw": "0",
+                      "value": 0
+                    }
+                  },
+                  "span": {
+                    "end": 185,
+                    "start": 184
+                  },
+                  "ty": "Int"
+                }
+              ],
+              "callee": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "ident": {
+                    "name": "Ok",
+                    "span": {
+                      "end": 183,
+                      "start": 181
+                    }
+                  },
+                  "kind": "identifier"
+                },
+                "span": {
+                  "end": 183,
+                  "start": 181
+                },
+                "ty": "(Int) -> Result<Int, IoError>"
+              },
+              "is_constructor": true,
+              "kind": "call"
+            },
+            "span": {
+              "end": 186,
+              "start": 181
+            },
+            "ty": "Result<Int, IoError>"
+          },
+          "declared_effects": [
+            "mut",
+            "io",
+            "panic",
+            "read"
+          ],
+          "definition": {
+            "def_id": "workspace::<current>::impl__Reader____LocalReader__read",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "declared_upper_bound": [
+              "mut",
+              "io",
+              "panic",
+              "read"
+            ],
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "effects": [
+            "mut",
+            "io",
+            "panic",
+            "read"
+          ],
+          "name": "impl__Reader____LocalReader__read",
+          "params": [
+            {
+              "annotation": "LocalReader",
+              "name": "self",
+              "span": {
+                "end": 91,
+                "start": 87
+              },
+              "ty": "LocalReader"
+            },
+            {
+              "annotation": "&mut Buffer<UInt8>",
+              "name": "buf",
+              "span": {
+                "end": 109,
+                "start": 106
+              },
+              "ty": "&mut Buffer<UInt8>"
+            }
+          ],
+          "return_annotation": "Result<Int, IoError>",
+          "return_type": "Result<Int, IoError>",
+          "scheme_id": 2,
+          "span": {
+            "end": 186,
+            "start": 79
+          }
+        },
+        {
+          "allocation_evidence": [
+            {
+              "contract_owner": "impl__Reader____LocalReader__read_exact",
+              "disposition": "unknown",
+              "kind": "implicit_lowering",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 295,
+                "start": 286
+              },
+              "stable_id": "impl__Reader____LocalReader__read_exact:implicit_lowering:286:295"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "args": [
+                {
+                  "dict_ref_ids": [],
+                  "kind": {
+                    "ident": {
+                      "name": "value",
+                      "span": {
+                        "end": 294,
+                        "start": 289
+                      }
+                    },
+                    "kind": "identifier"
+                  },
+                  "span": {
+                    "end": 294,
+                    "start": 289
+                  },
+                  "ty": "Bytes"
+                }
+              ],
+              "callee": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "ident": {
+                    "name": "Ok",
+                    "span": {
+                      "end": 288,
+                      "start": 286
+                    }
+                  },
+                  "kind": "identifier"
+                },
+                "span": {
+                  "end": 288,
+                  "start": 286
+                },
+                "ty": "(Bytes) -> Result<Bytes, IoError>"
+              },
+              "is_constructor": true,
+              "kind": "call"
+            },
+            "span": {
+              "end": 295,
+              "start": 286
+            },
+            "ty": "Result<Bytes, IoError>"
+          },
+          "declared_effects": [
+            "mut",
+            "io"
+          ],
+          "definition": {
+            "def_id": "workspace::<current>::impl__Reader____LocalReader__read_exact",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "declared_upper_bound": [
+              "mut",
+              "io"
+            ],
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "effects": [
+            "mut",
+            "io"
+          ],
+          "name": "impl__Reader____LocalReader__read_exact",
+          "params": [
+            {
+              "annotation": "LocalReader",
+              "name": "LocalReader(value)",
+              "pattern": {
+                "kind": {
+                  "args": [
+                    {
+                      "kind": {
+                        "kind": "var",
+                        "name": "value"
+                      },
+                      "span": {
+                        "end": 220,
+                        "start": 215
+                      },
+                      "ty": "Bytes"
+                    }
+                  ],
+                  "kind": "constructor",
+                  "name": "LocalReader"
+                },
+                "span": {
+                  "end": 214,
+                  "start": 203
+                },
+                "ty": "LocalReader"
+              },
+              "span": {
+                "end": 214,
+                "start": 203
+              },
+              "ty": "LocalReader"
+            },
+            {
+              "annotation": "Int",
+              "name": "size",
+              "span": {
+                "end": 240,
+                "start": 236
+              },
+              "ty": "Int"
+            }
+          ],
+          "return_annotation": "Result<Bytes, IoError>",
+          "return_type": "Result<Bytes, IoError>",
+          "scheme_id": 3,
+          "span": {
+            "end": 295,
+            "start": 189
+          }
+        }
+      ],
+      "must_use_types": [
+        "Option",
+        "Result"
+      ],
+      "schemes": [
+        {
+          "allocation_summary": "unknown",
+          "callable_type": {
+            "call_effects": [
+              "mut",
+              "io",
+              "io.blocking"
+            ],
+            "kind": "arrow",
+            "parameters": [
+              {
+                "id": 619,
+                "kind": "var"
+              }
+            ],
+            "result": {
+              "arguments": [
+                {
+                  "arguments": [
+                    {
+                      "id": 619,
+                      "kind": "var"
+                    }
+                  ],
+                  "constructor": "BufferedReader",
+                  "kind": "app"
+                },
+                {
+                  "fields": {
+                    "cause": {
+                      "arguments": [],
+                      "constructor": "IoError",
+                      "kind": "app"
+                    },
+                    "reader": {
+                      "id": 619,
+                      "kind": "var"
+                    }
+                  },
+                  "kind": "record"
+                }
+              ],
+              "constructor": "Result",
+              "kind": "app"
+            }
+          },
+          "constraints": [],
+          "effects": [
+            "mut",
+            "io",
+            "io.blocking"
+          ],
+          "id": 0,
+          "quantifiers": [
+            "'t619"
+          ],
+          "trait_obligations": [
+            {
+              "arguments": [],
+              "span": {
+                "end": 319,
+                "start": 313
+              },
+              "target_ty": "'t619",
+              "trait_module": "std.io",
+              "trait_name": "Reader",
+              "trait_schema_version": 1
+            }
+          ],
+          "ty": "('t619) -> Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+        },
+        {
+          "allocation_summary": "may_alloc",
+          "callable_type": {
+            "call_effects": [
+              "mut",
+              "io"
+            ],
+            "kind": "arrow",
+            "parameters": [
+              {
+                "arguments": [],
+                "constructor": "LocalReader",
+                "kind": "app"
+              },
+              {
+                "kind": "builtin",
+                "u_int": null
+              }
+            ],
+            "result": {
+              "arguments": [
+                {
+                  "bytes": null,
+                  "kind": "builtin"
+                },
+                {
+                  "arguments": [],
+                  "constructor": "IoError",
+                  "kind": "app"
+                }
+              ],
+              "constructor": "Result",
+              "kind": "app"
+            }
+          },
+          "constraints": [],
+          "effects": [
+            "mut",
+            "io"
+          ],
+          "id": 1,
+          "quantifiers": [],
+          "ty": "(LocalReader, UInt) -> Result<Bytes, IoError>"
+        },
+        {
+          "allocation_summary": "unknown",
+          "callable_type": {
+            "call_effects": [
+              "mut",
+              "io",
+              "panic",
+              "read"
+            ],
+            "kind": "arrow",
+            "parameters": [
+              {
+                "arguments": [],
+                "constructor": "LocalReader",
+                "kind": "app"
+              },
+              {
+                "kind": "ref",
+                "mutable": true,
+                "target": {
+                  "arguments": [
+                    {
+                      "kind": "builtin",
+                      "u_int8": null
+                    }
+                  ],
+                  "constructor": "Buffer",
+                  "kind": "app"
+                }
+              }
+            ],
+            "result": {
+              "arguments": [
+                {
+                  "int": null,
+                  "kind": "builtin"
+                },
+                {
+                  "arguments": [],
+                  "constructor": "IoError",
+                  "kind": "app"
+                }
+              ],
+              "constructor": "Result",
+              "kind": "app"
+            }
+          },
+          "constraints": [],
+          "effects": [
+            "mut",
+            "io",
+            "panic",
+            "read"
+          ],
+          "id": 2,
+          "quantifiers": [],
+          "ty": "(LocalReader, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+        },
+        {
+          "allocation_summary": "unknown",
+          "callable_type": {
+            "call_effects": [
+              "mut",
+              "io"
+            ],
+            "kind": "arrow",
+            "parameters": [
+              {
+                "arguments": [],
+                "constructor": "LocalReader",
+                "kind": "app"
+              },
+              {
+                "int": null,
+                "kind": "builtin"
+              }
+            ],
+            "result": {
+              "arguments": [
+                {
+                  "bytes": null,
+                  "kind": "builtin"
+                },
+                {
+                  "arguments": [],
+                  "constructor": "IoError",
+                  "kind": "app"
+                }
+              ],
+              "constructor": "Result",
+              "kind": "app"
+            }
+          },
+          "constraints": [],
+          "effects": [
+            "mut",
+            "io"
+          ],
+          "id": 3,
+          "quantifiers": [],
+          "ty": "(LocalReader, Int) -> Result<Bytes, IoError>"
+        }
+      ]
+    },
+    "used_impls": [
+      "Reader<>::LocalReader"
+    ],
+    "violations": []
+  },
+  {
+    "constraints": [
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "arguments": [
+                {
+                  "id": 622,
+                  "kind": "var"
+                }
+              ],
+              "constructor": "Iter",
+              "kind": "app"
+            },
+            {
+              "id": 624,
+              "kind": "var"
+            },
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "result": {
+            "arguments": [
+              {
+                "arguments": [
+                  {
+                    "id": 623,
+                    "kind": "var"
+                  }
+                ],
+                "constructor": "CollectOutcome",
+                "kind": "app"
+              },
+              {
+                "arguments": [],
+                "constructor": "CollectError",
+                "kind": "app"
+              }
+            ],
+            "constructor": "Result",
+            "kind": "app"
+          }
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 625,
+              "kind": "var"
+            },
+            {
+              "id": 626,
+              "kind": "var"
+            },
+            {
+              "id": 627,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 628,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "int": null,
+              "kind": "builtin"
+            }
+          ],
+          "constructor": "Iter",
+          "kind": "app"
+        },
+        "right": {
+          "id": 625,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "id": 620,
+          "kind": "var"
+        },
+        "right": {
+          "id": 626,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 627,
+          "kind": "var"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "id": 623,
+              "kind": "var"
+            }
+          ],
+          "constructor": "CollectOutcome",
+          "kind": "app"
+        },
+        "right": {
+          "arguments": [
+            {
+              "arguments": [
+                {
+                  "int": null,
+                  "kind": "builtin"
+                }
+              ],
+              "constructor": "List",
+              "kind": "app"
+            }
+          ],
+          "constructor": "CollectOutcome",
+          "kind": "app"
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "arguments": [
+            {
+              "arguments": [
+                {
+                  "arguments": [
+                    {
+                      "int": null,
+                      "kind": "builtin"
+                    }
+                  ],
+                  "constructor": "List",
+                  "kind": "app"
+                }
+              ],
+              "constructor": "CollectOutcome",
+              "kind": "app"
+            },
+            {
+              "arguments": [],
+              "constructor": "CollectError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        },
+        "right": {
+          "arguments": [
+            {
+              "arguments": [
+                {
+                  "arguments": [
+                    {
+                      "int": null,
+                      "kind": "builtin"
+                    }
+                  ],
+                  "constructor": "List",
+                  "kind": "app"
+                }
+              ],
+              "constructor": "CollectOutcome",
+              "kind": "app"
+            },
+            {
+              "arguments": [],
+              "constructor": "CollectError",
+              "kind": "app"
+            }
+          ],
+          "constructor": "Result",
+          "kind": "app"
+        }
+      }
+    ],
+    "functions": [
+      {
+        "constraints": 6,
+        "name": "collect",
+        "param_types": [
+          "Iter<Int>",
+          "'t620"
+        ],
+        "return_type": "Result<CollectOutcome<List<Int>>, CollectError>",
+        "typed_exprs": 5,
+        "unresolved_identifiers": 0
+      }
+    ],
+    "mir": {
+      "active_patterns": [],
+      "dict_refs": [],
+      "functions": [
+        {
+          "allocation_body_sha256": "860eb4fa1a60c4c5042214120477acb98cc3cc375cc0641fe8bd7e2efc6a2802",
+          "allocation_evidence": [
+            {
+              "callee": "std.collections.iter.collect",
+              "contract_owner": "collect",
+              "disposition": "unknown",
+              "kind": "runtime_bridge",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 209,
+                "start": 179
+              },
+              "stable_id": "collect:runtime_bridge:179:209"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 5,
+          "call_effects": {
+            "complete": true,
+            "effects": []
+          },
+          "definition": {
+            "def_id": "workspace::<current>::collect",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "std.collections.iter.collect",
+                  "span": {
+                    "end": 191,
+                    "start": 179
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 191,
+                "start": 179
+              },
+              "std_api_id": 15797236228576112641,
+              "ty": "(Iter<i64>, 't620, i64) -> Result<CollectOutcome<List<i64>>, CollectError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "ident": {
+                  "name": "xs",
+                  "span": {
+                    "end": 194,
+                    "start": 192
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 194,
+                "start": 192
+              },
+              "ty": "Iter<i64>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "ident": {
+                  "name": "builder",
+                  "span": {
+                    "end": 203,
+                    "start": 196
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 203,
+                "start": 196
+              },
+              "ty": "'t620"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "128",
+                  "value": 128
+                }
+              },
+              "span": {
+                "end": 208,
+                "start": 205
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 4,
+              "kind": {
+                "args": [
+                  1,
+                  2,
+                  3
+                ],
+                "callee": 0,
+                "kind": "call"
+              },
+              "span": {
+                "end": 209,
+                "start": 179
+              },
+              "std_api_id": 15797236228576112641,
+              "ty": "Result<CollectOutcome<List<i64>>, CollectError>"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 5,
+              "kind": {
+                "kind": "block",
+                "tail": 4
+              },
+              "span": {
+                "end": 211,
+                "start": 177
+              },
+              "ty": "Result<CollectOutcome<List<i64>>, CollectError>"
+            }
+          ],
+          "generic_layout_params": [
+            {
+              "schema_version": "reml.generic-layout-param/1",
+              "type_variable": "'t620"
+            }
+          ],
+          "name": "collect",
+          "params": [
+            {
+              "name": "xs",
+              "span": {
+                "end": 50,
+                "start": 48
+              },
+              "ty": "Iter<i64>"
+            },
+            {
+              "name": "builder",
+              "span": {
+                "end": 70,
+                "start": 63
+              },
+              "ty": "'t620"
+            }
+          ],
+          "return_type": "Result<CollectOutcome<List<i64>>, CollectError>",
+          "span": {
+            "end": 211,
+            "start": 34
+          }
+        }
+      ],
+      "impl_registry_duplicates": [],
+      "impl_registry_unresolved": [],
+      "impls": {
+        "std.io.Reader.native_file": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "File",
+          "trait": "Reader"
+        },
+        "std.io.Reader.native_resource": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "Reader",
+          "trait": "Reader"
+        },
+        "std.io.Writer.native_file": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "File",
+          "trait": "Writer"
+        },
+        "std.io.Writer.native_resource": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "Writer",
+          "trait": "Writer"
+        }
+      },
+      "plugin_bootstrap": [],
+      "producer": {
+        "name": "reml-frontend",
+        "version": "0.0.0"
+      },
+      "qualified_calls": {},
+      "schema_version": "frontend-mir/0.8",
+      "target_contract": {
+        "name": "reml-backend-mir",
+        "version": "0.4"
+      }
+    },
+    "qualified_calls": {},
+    "status": "Success",
+    "typed": {
+      "active_patterns": [],
+      "dict_refs": [],
+      "functions": [
+        {
+          "allocation_evidence": [
+            {
+              "callee": "std.collections.iter.collect",
+              "contract_owner": "collect",
+              "disposition": "unknown",
+              "kind": "runtime_bridge",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 209,
+                "start": 179
+              },
+              "stable_id": "collect:runtime_bridge:179:209"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "kind": "block",
+              "tail": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "args": [
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "ident": {
+                          "name": "xs",
+                          "span": {
+                            "end": 194,
+                            "start": 192
+                          }
+                        },
+                        "kind": "identifier"
+                      },
+                      "span": {
+                        "end": 194,
+                        "start": 192
+                      },
+                      "ty": "Iter<Int>"
+                    },
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "ident": {
+                          "name": "builder",
+                          "span": {
+                            "end": 203,
+                            "start": 196
+                          }
+                        },
+                        "kind": "identifier"
+                      },
+                      "span": {
+                        "end": 203,
+                        "start": 196
+                      },
+                      "ty": "'t620"
+                    },
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "kind": "literal",
+                        "value": {
+                          "base": "base10",
+                          "kind": "int",
+                          "raw": "128",
+                          "value": 128
+                        }
+                      },
+                      "span": {
+                        "end": 208,
+                        "start": 205
+                      },
+                      "ty": "Int"
+                    }
+                  ],
+                  "callee": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "std.collections.iter.collect",
+                        "span": {
+                          "end": 191,
+                          "start": 179
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 191,
+                      "start": 179
+                    },
+                    "std_api_id": 15797236228576112641,
+                    "ty": "(Iter<Int>, 't620, Int) -> Result<CollectOutcome<List<Int>>, CollectError>"
+                  },
+                  "kind": "call"
+                },
+                "span": {
+                  "end": 209,
+                  "start": 179
+                },
+                "std_api_id": 15797236228576112641,
+                "ty": "Result<CollectOutcome<List<Int>>, CollectError>"
+              }
+            },
+            "span": {
+              "end": 211,
+              "start": 177
+            },
+            "ty": "Result<CollectOutcome<List<Int>>, CollectError>"
+          },
+          "definition": {
+            "def_id": "workspace::<current>::collect",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "generic_parameters": [
+            "C"
+          ],
+          "name": "collect",
+          "params": [
+            {
+              "annotation": "Iter<Int>",
+              "name": "xs",
+              "span": {
+                "end": 50,
+                "start": 48
+              },
+              "ty": "Iter<Int>"
+            },
+            {
+              "annotation": "C",
+              "name": "builder",
+              "span": {
+                "end": 70,
+                "start": 63
+              },
+              "ty": "'t620"
+            }
+          ],
+          "return_annotation": "Result<CollectOutcome<List<Int>>, CollectError>",
+          "return_type": "Result<CollectOutcome<List<Int>>, CollectError>",
+          "scheme_id": 0,
+          "span": {
+            "end": 211,
+            "start": 34
+          }
+        }
+      ],
+      "must_use_types": [
+        "Option",
+        "Result"
+      ],
+      "schemes": [
+        {
+          "allocation_summary": "unknown",
+          "callable_type": {
+            "call_effects": [],
+            "kind": "arrow",
+            "parameters": [
+              {
+                "arguments": [
+                  {
+                    "int": null,
+                    "kind": "builtin"
+                  }
+                ],
+                "constructor": "Iter",
+                "kind": "app"
+              },
+              {
+                "id": 620,
+                "kind": "var"
+              }
+            ],
+            "result": {
+              "arguments": [
+                {
+                  "arguments": [
+                    {
+                      "arguments": [
+                        {
+                          "int": null,
+                          "kind": "builtin"
+                        }
+                      ],
+                      "constructor": "List",
+                      "kind": "app"
+                    }
+                  ],
+                  "constructor": "CollectOutcome",
+                  "kind": "app"
+                },
+                {
+                  "arguments": [],
+                  "constructor": "CollectError",
+                  "kind": "app"
+                }
+              ],
+              "constructor": "Result",
+              "kind": "app"
+            }
+          },
+          "constraints": [],
+          "id": 0,
+          "quantifiers": [
+            "'t620"
+          ],
+          "trait_obligations": [
+            {
+              "arguments": [
+                "Int",
+                "CollectOutcome<List<Int>>"
+              ],
+              "span": {
+                "end": 176,
+                "start": 135
+              },
+              "target_ty": "'t620",
+              "trait_module": "std.collections",
+              "trait_name": "Collector",
+              "trait_schema_version": 1
+            }
+          ],
+          "ty": "(Iter<Int>, 't620) -> Result<CollectOutcome<List<Int>>, CollectError>"
+        }
+      ]
+    },
+    "used_impls": [],
+    "violations": []
+  },
+  {
+    "constraints": [
+      {
+        "kind": "equal",
+        "left": {
+          "kind": "builtin",
+          "unknown": null
+        },
+        "right": {
+          "kind": "arrow",
+          "parameters": [
+            {
+              "id": 619,
+              "kind": "var"
+            }
+          ],
+          "result": {
+            "id": 620,
+            "kind": "var"
+          }
+        }
+      },
+      {
+        "kind": "equal",
+        "left": {
+          "int": null,
+          "kind": "builtin"
+        },
+        "right": {
+          "id": 619,
+          "kind": "var"
+        }
+      }
+    ],
+    "functions": [
+      {
+        "constraints": 2,
+        "name": "invalid",
+        "param_types": [],
+        "return_type": "'t620",
+        "typed_exprs": 7,
+        "unresolved_identifiers": 1
+      }
+    ],
+    "mir": {
+      "active_patterns": [],
+      "dict_refs": [],
+      "functions": [
+        {
+          "allocation_body_sha256": "468135862428248efd46f56a1bc66b9ed664235436f3315a714b2b12e3700c2d",
+          "allocation_evidence": [
+            {
+              "contract_owner": "invalid",
+              "disposition": "may_alloc",
+              "kind": "text_growth",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 69,
+                "start": 49
+              },
+              "stable_id": "invalid:text_growth:49:69"
+            },
+            {
+              "callee": "missing",
+              "contract_owner": "invalid",
+              "disposition": "unknown",
+              "kind": "extern_call",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 81,
+                "start": 71
+              },
+              "stable_id": "invalid:extern_call:71:81"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 6,
+          "call_effects": {
+            "complete": false,
+            "effects": []
+          },
+          "definition": {
+            "def_id": "workspace::<current>::invalid",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": false,
+            "inferred_effects": []
+          },
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "kind": "unknown"
+              },
+              "span": {
+                "end": 35,
+                "start": 27
+              },
+              "ty": "Unknown"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "kind": "bool",
+                  "value": true
+                }
+              },
+              "span": {
+                "end": 68,
+                "start": 64
+              },
+              "ty": "Bool"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "args": [
+                  1
+                ],
+                "kind": "format_call",
+                "template": "{:d}"
+              },
+              "span": {
+                "end": 69,
+                "start": 49
+              },
+              "ty": "Str"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "ident": {
+                  "name": "missing",
+                  "span": {
+                    "end": 78,
+                    "start": 71
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 78,
+                "start": 71
+              },
+              "ty": "Unknown"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 4,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "1",
+                  "value": 1
+                }
+              },
+              "span": {
+                "end": 80,
+                "start": 79
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 5,
+              "kind": {
+                "args": [
+                  4
+                ],
+                "callee": 3,
+                "kind": "call"
+              },
+              "span": {
+                "end": 81,
+                "start": 71
+              },
+              "ty": "'t620"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 6,
+              "kind": {
+                "kind": "block",
+                "statements": [
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": false,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "empty"
+                        },
+                        "span": {
+                          "end": 24,
+                          "start": 19
+                        }
+                      },
+                      "value": 0
+                    },
+                    "span": {
+                      "end": 35,
+                      "start": 15
+                    }
+                  },
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": false,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "typed"
+                        },
+                        "span": {
+                          "end": 46,
+                          "start": 41
+                        },
+                        "ty": "Str"
+                      },
+                      "value": 2
+                    },
+                    "span": {
+                      "end": 69,
+                      "start": 37
+                    }
+                  }
+                ],
+                "tail": 5
+              },
+              "span": {
+                "end": 83,
+                "start": 13
+              },
+              "ty": "'t620"
+            }
+          ],
+          "generic_layout_params": [
+            {
+              "schema_version": "reml.generic-layout-param/1",
+              "type_variable": "'t620"
+            }
+          ],
+          "name": "invalid",
+          "params": [],
+          "return_type": "'t620",
+          "span": {
+            "end": 83,
+            "start": 0
+          }
+        }
+      ],
+      "impl_registry_duplicates": [],
+      "impl_registry_unresolved": [],
+      "impls": {
+        "std.io.Reader.native_file": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "File",
+          "trait": "Reader"
+        },
+        "std.io.Reader.native_resource": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "Reader",
+          "trait": "Reader"
+        },
+        "std.io.Writer.native_file": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "File",
+          "trait": "Writer"
+        },
+        "std.io.Writer.native_resource": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "Writer",
+          "trait": "Writer"
+        }
+      },
+      "plugin_bootstrap": [],
+      "producer": {
+        "name": "reml-frontend",
+        "version": "0.0.0"
+      },
+      "qualified_calls": {},
+      "schema_version": "frontend-mir/0.8",
+      "target_contract": {
+        "name": "reml-backend-mir",
+        "version": "0.4"
+      }
+    },
+    "qualified_calls": {},
+    "status": "Partial",
+    "typed": {
+      "active_patterns": [],
+      "dict_refs": [],
+      "functions": [
+        {
+          "allocation_evidence": [
+            {
+              "contract_owner": "invalid",
+              "disposition": "may_alloc",
+              "kind": "text_growth",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 69,
+                "start": 49
+              },
+              "stable_id": "invalid:text_growth:49:69"
+            },
+            {
+              "callee": "missing",
+              "contract_owner": "invalid",
+              "disposition": "unknown",
+              "kind": "extern_call",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 81,
+                "start": 71
+              },
+              "stable_id": "invalid:extern_call:71:81"
+            }
+          ],
+          "allocation_summary": "unknown",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "kind": "block",
+              "statements": [
+                {
+                  "kind": {
+                    "kind": "let",
+                    "pattern": {
+                      "kind": {
+                        "kind": "var",
+                        "name": "empty"
+                      },
+                      "span": {
+                        "end": 24,
+                        "start": 19
+                      }
+                    },
+                    "value": {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "kind": "unknown"
+                      },
+                      "span": {
+                        "end": 35,
+                        "start": 27
+                      },
+                      "ty": "Unknown"
+                    }
+                  },
+                  "span": {
+                    "end": 35,
+                    "start": 15
+                  }
+                },
+                {
+                  "kind": {
+                    "kind": "let",
+                    "pattern": {
+                      "kind": {
+                        "kind": "var",
+                        "name": "typed"
+                      },
+                      "span": {
+                        "end": 46,
+                        "start": 41
+                      },
+                      "ty": "Str"
+                    },
+                    "value": {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "args": [
+                          {
+                            "dict_ref_ids": [],
+                            "kind": {
+                              "kind": "literal",
+                              "value": {
+                                "kind": "bool",
+                                "value": true
+                              }
+                            },
+                            "span": {
+                              "end": 68,
+                              "start": 64
+                            },
+                            "ty": "Bool"
+                          }
+                        ],
+                        "kind": "format_call",
+                        "placeholders": [
+                          {
+                            "index": 0,
+                            "raw": "{:d}",
+                            "spec": "d"
+                          }
+                        ],
+                        "template": "{:d}"
+                      },
+                      "span": {
+                        "end": 69,
+                        "start": 49
+                      },
+                      "ty": "Str"
+                    }
+                  },
+                  "span": {
+                    "end": 69,
+                    "start": 37
+                  }
+                }
+              ],
+              "tail": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "args": [
+                    {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "kind": "literal",
+                        "value": {
+                          "base": "base10",
+                          "kind": "int",
+                          "raw": "1",
+                          "value": 1
+                        }
+                      },
+                      "span": {
+                        "end": 80,
+                        "start": 79
+                      },
+                      "ty": "Int"
+                    }
+                  ],
+                  "callee": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "missing",
+                        "span": {
+                          "end": 78,
+                          "start": 71
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 78,
+                      "start": 71
+                    },
+                    "ty": "Unknown"
+                  },
+                  "kind": "call"
+                },
+                "span": {
+                  "end": 81,
+                  "start": 71
+                },
+                "ty": "'t620"
+              }
+            },
+            "span": {
+              "end": 83,
+              "start": 13
+            },
+            "ty": "'t620"
+          },
+          "definition": {
+            "def_id": "workspace::<current>::invalid",
+            "module_id": "<current>",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": false,
+            "inferred_effects": []
+          },
+          "name": "invalid",
+          "params": [],
+          "return_type": "'t620",
+          "scheme_id": 0,
+          "span": {
+            "end": 83,
+            "start": 0
+          }
+        }
+      ],
+      "must_use_types": [
+        "Option",
+        "Result"
+      ],
+      "schemes": [
+        {
+          "allocation_summary": "unknown",
+          "callable_type": {
+            "kind": "arrow",
+            "parameters": [],
+            "result": {
+              "id": 620,
+              "kind": "var"
+            }
+          },
+          "constraints": [],
+          "future_contract": {
+            "result": {
+              "unresolved": true
+            }
+          },
+          "id": 0,
+          "quantifiers": [
+            "'t620"
+          ],
+          "ty": "() -> 't620"
+        }
+      ]
+    },
+    "used_impls": [],
+    "violations": [
+      {
+        "capability": null,
+        "code": "language.format.literal_required",
+        "function": null,
+        "kind": "FormatLiteralRequired",
+        "message": "`format` の第1引数は文字列リテラルである必要があります。",
+        "notes": [
+          {
+            "label": null,
+            "message": "MVP では compile-time に検査できる literal template のみ受理します。"
+          }
+        ],
+        "span": {
+          "end": 35,
+          "start": 27
+        }
+      },
+      {
+        "capability": null,
+        "code": "language.format.unsupported_specifier",
+        "function": null,
+        "kind": "FormatUnsupportedSpecifier",
+        "message": "format specifier `:d` は current MVP では未対応です。",
+        "notes": [
+          {
+            "label": null,
+            "message": "対応するのは `?`, `x`, `X`, `b`, `o`, `0N`, `<N`, `>N`, `^N`, `.N` です。"
+          }
+        ],
+        "span": {
+          "end": 68,
+          "start": 64
+        }
+      },
+      {
+        "capability": null,
+        "code": "language.format.type_mismatch",
+        "function": null,
+        "kind": "FormatTypeMismatch",
+        "message": "format specifier `:d` は型 `Bool` に適用できません。",
+        "notes": [
+          {
+            "label": null,
+            "message": "整数向けの specifier と汎用表示用の `{}` / `{:?}` を使い分けてください。"
+          }
+        ],
+        "span": {
+          "end": 68,
+          "start": 64
+        }
+      },
+      {
+        "capability": null,
+        "code": "language.scope.unresolved_ident",
+        "function": null,
+        "kind": "ValueUnresolvedIdent",
+        "message": "識別子 `missing` はこのスコープで束縛されていません。",
+        "notes": [
+          {
+            "label": null,
+            "message": "ブロック内で宣言した束縛はブロック外へは漏れません。継続して使う場合は外側で束縛してください。"
+          }
+        ],
+        "span": {
+          "end": 78,
+          "start": 71
+        }
+      },
+      {
+        "capability": null,
+        "code": "type.mismatch",
+        "function": null,
+        "kind": "TypeMismatch",
+        "message": "型が一致しません: 期待 `('t619) -> 't620`, 実際 `Unknown`",
+        "notes": [],
+        "span": {
+          "end": 78,
+          "start": 71
+        }
+      }
+    ]
+  }
+]

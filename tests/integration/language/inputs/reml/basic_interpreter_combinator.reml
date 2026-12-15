@@ -1,0 +1,219 @@
+module samples.language_impl_samples.basic_interpreter_combinator
+
+use builtin.std.collections.list as List
+use builtin.std.parse as Parse
+use builtin.std.tools.test as Test
+
+/// std.parse で行番号付き BASIC token を読み、命令列へ変換して実行する版。
+type Token = | Word(Str) | NumberText(Str) | Plus | Minus | Star | Slash | LessEqual
+type Expr = | Number(Int) | Variable(Str) | ArrayGet(Str, Int) | Binary(Op, Expr, Expr)
+type Op = Add | Sub | Mul | Div | Le
+type Instr =
+  | LetInstr(Str, Expr) | PrintInstr(Expr) | IfGotoInstr(Expr, Int)
+  | GotoInstr(Int) | GosubInstr(Int) | ReturnInstr
+  | DimInstr(Str, Int) | ArraySetInstr(Str, Int, Expr) | EndInstr
+type Program = | PNil | PCons(Int, Instr, Program)
+type Values = | VNil | VCons(Int, Values)
+type Stored = | Scalar(Int) | Array(Values)
+type Binding = | Binding(Str, Stored)
+type Env = | ENil | ECons(Binding, Env)
+type Stack = | StackNil | StackCons(Program, Stack)
+type State = | State(Env, Stack, List<Int>)
+type BasicError = { code: Str }
+
+fn failure(code: Str) -> BasicError = { code: code }
+fn sc() -> Parser<()> = Parse.whitespace() |> Parse.skip_many
+fn symbol(text: Str, token: Token) -> Parser<Token> = Parse.symbol(sc(), text).map(|_| token)
+
+fn raw_token() -> Parser<Token> {
+  symbol("<=", LessEqual)
+    .or(symbol("+", Plus)).or(symbol("-", Minus)).or(symbol("*", Star)).or(symbol("/", Slash))
+    .or(Parse.token(Parse.int10(), sc()).map(|pair| NumberText(pair.0)))
+    .or(Parse.token(Parse.identifier(), sc()).map(|pair| Word(pair.0)))
+}
+
+fn tokenize(source: Str) -> Result<List<Token>, BasicError> {
+  let parser = Parse.rule("basic.tokens", sc().skip_l(Parse.many(raw_token())).skip_r(Parse.eof()))
+  let result = Parse.run(parser, source, Parse.run_config.default())
+  match result.value with | Some(tokens) -> Ok(tokens) | Option.None -> Err(failure("basic.lexical"))
+}
+
+fn parse_program(source: Str) -> Result<Program, BasicError> {
+  match tokenize(source) with | Ok(tokens) -> parse_lines(tokens) | Err(problem) -> Err(problem)
+}
+
+fn parse_lines(tokens: List<Token>) -> Result<Program, BasicError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Ok(PNil)
+  | Some((token, rest)) ->
+    match token with
+    | NumberText(text) ->
+      match Parse.parse_i64(text, 10) with
+      | Err(_) -> Err(failure("basic.invalid_line"))
+      | Ok(line) ->
+        match parse_instr(rest) with
+        | Err(problem) -> Err(problem)
+        | Ok((instr, tail)) ->
+          match parse_lines(tail) with | Ok(program) -> Ok(PCons(line, instr, program)) | Err(problem) -> Err(problem)
+    | _ -> Err(failure("basic.expected_line"))
+}
+
+fn parse_instr(tokens: List<Token>) -> Result<(Instr, List<Token>), BasicError> {
+  match List.pop_front(tokens) with
+  | Some((Word(command), rest)) ->
+    if command == "LET" then parse_let(rest)
+    else if command == "PRINT" then parse_print(rest)
+    else if command == "PRINTARR" then parse_print_array(rest)
+    else if command == "IF" then parse_if(rest)
+    else if command == "GOTO" then parse_target(rest, false)
+    else if command == "GOSUB" then parse_target(rest, true)
+    else if command == "RETURN" then Ok((ReturnInstr, rest))
+    else if command == "DIM" then parse_dim(rest)
+    else if command == "SET" then parse_array_set(rest)
+    else if command == "END" then Ok((EndInstr, rest))
+    else Err(failure("basic.unknown_command"))
+  | _ -> Err(failure("basic.expected_command"))
+}
+
+fn parse_let(tokens: List<Token>) -> Result<(Instr, List<Token>), BasicError> {
+  match List.pop_front(tokens) with
+  | Some((Word(name), rest)) ->
+    match parse_expr(rest) with | Ok((expr, tail)) -> Ok((LetInstr(name, expr), tail)) | Err(problem) -> Err(problem)
+  | _ -> Err(failure("basic.expected_name"))
+}
+fn parse_print(tokens: List<Token>) -> Result<(Instr, List<Token>), BasicError> {
+  match parse_expr(tokens) with | Ok((expr, rest)) -> Ok((PrintInstr(expr), rest)) | Err(problem) -> Err(problem)
+}
+fn parse_print_array(tokens: List<Token>) -> Result<(Instr, List<Token>), BasicError> {
+  match List.pop_front(tokens) with
+  | Some((Word(name), rest)) -> match pop_int(rest) with | Ok((index, tail)) -> Ok((PrintInstr(ArrayGet(name, index)), tail)) | Err(problem) -> Err(problem)
+  | _ -> Err(failure("basic.expected_name"))
+}
+fn parse_if(tokens: List<Token>) -> Result<(Instr, List<Token>), BasicError> {
+  match parse_expr(tokens) with
+  | Err(problem) -> Err(problem)
+  | Ok((cond, rest)) ->
+    match List.pop_front(rest) with
+    | Some((Word(word), after_goto)) -> if word == "GOTO" then {
+      match pop_int(after_goto) with | Ok((line, tail)) -> Ok((IfGotoInstr(cond, line), tail)) | Err(problem) -> Err(problem)
+    } else Err(failure("basic.expected_goto"))
+    | _ -> Err(failure("basic.expected_goto"))
+}
+fn parse_target(tokens: List<Token>, gosub: Bool) -> Result<(Instr, List<Token>), BasicError> {
+  match pop_int(tokens) with
+  | Err(problem) -> Err(problem)
+  | Ok((line, rest)) -> if gosub then Ok((GosubInstr(line), rest)) else Ok((GotoInstr(line), rest))
+}
+fn parse_dim(tokens: List<Token>) -> Result<(Instr, List<Token>), BasicError> {
+  match List.pop_front(tokens) with
+  | Some((Word(name), rest)) -> match pop_int(rest) with | Ok((size, tail)) -> Ok((DimInstr(name, size), tail)) | Err(problem) -> Err(problem)
+  | _ -> Err(failure("basic.expected_name"))
+}
+fn parse_array_set(tokens: List<Token>) -> Result<(Instr, List<Token>), BasicError> {
+  match List.pop_front(tokens) with
+  | Some((Word(name), rest)) ->
+    match pop_int(rest) with
+    | Err(problem) -> Err(problem)
+    | Ok((index, after_index)) -> match parse_expr(after_index) with | Ok((expr, tail)) -> Ok((ArraySetInstr(name, index, expr), tail)) | Err(problem) -> Err(problem)
+  | _ -> Err(failure("basic.expected_name"))
+}
+
+fn pop_int(tokens: List<Token>) -> Result<(Int, List<Token>), BasicError> {
+  match List.pop_front(tokens) with
+  | Some((NumberText(text), rest)) -> match Parse.parse_i64(text, 10) with | Ok(value) -> Ok((value, rest)) | Err(_) -> Err(failure("basic.invalid_number"))
+  | _ -> Err(failure("basic.expected_number"))
+}
+
+fn parse_expr(tokens: List<Token>) -> Result<(Expr, List<Token>), BasicError> {
+  match parse_atom(tokens) with
+  | Err(problem) -> Err(problem)
+  | Ok((left, rest)) ->
+    match List.pop_front(rest) with
+    | Some((Token.Plus, tail)) -> parse_rhs(Add, left, tail)
+    | Some((Token.Minus, tail)) -> parse_rhs(Sub, left, tail)
+    | Some((Token.Star, tail)) -> parse_rhs(Mul, left, tail)
+    | Some((Token.Slash, tail)) -> parse_rhs(Div, left, tail)
+    | Some((Token.LessEqual, tail)) -> parse_rhs(Le, left, tail)
+    | _ -> Ok((left, rest))
+}
+fn parse_rhs(op: Op, left: Expr, tokens: List<Token>) -> Result<(Expr, List<Token>), BasicError> {
+  match parse_atom(tokens) with | Ok((right, rest)) -> Ok((Binary(op, left, right), rest)) | Err(problem) -> Err(problem)
+}
+fn parse_atom(tokens: List<Token>) -> Result<(Expr, List<Token>), BasicError> {
+  match List.pop_front(tokens) with
+  | Some((NumberText(text), rest)) -> match Parse.parse_i64(text, 10) with | Ok(value) -> Ok((Number(value), rest)) | Err(_) -> Err(failure("basic.invalid_number"))
+  | Some((Word(name), rest)) -> Ok((Variable(name), rest))
+  | _ -> Err(failure("basic.expected_expression"))
+}
+
+fn lookup(env: Env, name: Str) -> Result<Stored, BasicError> {
+  match env with | Env.ENil -> Err(failure("basic.undefined_variable")) | ECons(Binding(key, value), rest) -> if key == name then Ok(value) else lookup(rest, name)
+}
+fn put(env: Env, name: Str, value: Stored) -> Env = ECons(Binding(name, value), env)
+fn eval(expr: Expr, env: Env) -> Result<Int, BasicError> {
+  match expr with
+  | Number(value) -> Ok(value)
+  | Variable(name) ->
+    match lookup(env, name) with
+    | Err(problem) -> Err(problem)
+    | Ok(stored) -> match stored with | Scalar(value) -> Ok(value) | Array(_) -> Err(failure("basic.expected_scalar"))
+  | ArrayGet(name, index) ->
+    match lookup(env, name) with
+    | Err(problem) -> Err(problem)
+    | Ok(stored) -> match stored with | Scalar(_) -> Err(failure("basic.expected_array")) | Array(values) -> array_get(values, index)
+  | Binary(op, left, right) -> match eval(left, env) with | Err(problem) -> Err(problem) | Ok(lhs) -> match eval(right, env) with | Err(problem) -> Err(problem) | Ok(rhs) -> apply_op(op, lhs, rhs)
+}
+fn apply_op(op: Op, lhs: Int, rhs: Int) -> Result<Int, BasicError> {
+  match op with | Op.Add -> Ok(lhs + rhs) | Op.Sub -> Ok(lhs - rhs) | Op.Mul -> Ok(lhs * rhs) | Op.Div -> if rhs == 0 then Err(failure("basic.division_by_zero")) else Ok(lhs / rhs) | Op.Le -> Ok(if lhs <= rhs then 1 else 0)
+}
+fn repeat_zero(count: Int) -> Values { if count <= 0 then VNil else VCons(0, repeat_zero(count - 1)) }
+fn array_get(values: Values, index: Int) -> Result<Int, BasicError> { if index < 0 then Err(failure("basic.index_out_of_bounds")) else { match values with | Values.VNil -> Err(failure("basic.index_out_of_bounds")) | VCons(value, rest) -> if index == 0 then Ok(value) else array_get(rest, index - 1) } }
+fn array_set(values: Values, index: Int, value: Int) -> Result<Values, BasicError> { if index < 0 then Err(failure("basic.index_out_of_bounds")) else { match values with | Values.VNil -> Err(failure("basic.index_out_of_bounds")) | VCons(old, rest) -> if index == 0 then Ok(VCons(value, rest)) else match array_set(rest, index - 1, value) with | Ok(next) -> Ok(VCons(old, next)) | Err(problem) -> Err(problem) } }
+fn find_line(program: Program, target: Int) -> Result<Program, BasicError> { match program with | Program.PNil -> Err(failure("basic.undefined_line")) | PCons(line, instr, rest) -> if line == target then Ok(PCons(line, instr, rest)) else find_line(rest, target) }
+
+fn run(program: Program) -> Result<List<Int>, BasicError> = execute(program, program, State(ENil, StackNil, List.empty()), 1000)
+fn execute(root: Program, current: Program, state: State, fuel: Int) -> Result<List<Int>, BasicError> {
+  if fuel <= 0 then Err(failure("basic.fuel_exhausted")) else match current with | Program.PNil -> output(state) | PCons(_, instr, next) -> execute_instr(root, instr, next, state, fuel - 1)
+}
+fn output(state: State) -> Result<List<Int>, BasicError> { match state with | State(_, _, values) -> Ok(values) }
+fn execute_instr(root: Program, instr: Instr, next: Program, state: State, fuel: Int) -> Result<List<Int>, BasicError> {
+  match state with
+  | State(env, stack, output_values) ->
+    match instr with
+    | Instr.EndInstr -> Ok(output_values)
+    | LetInstr(name, expr) -> match eval(expr, env) with | Ok(value) -> execute(root, next, State(put(env, name, Scalar(value)), stack, output_values), fuel) | Err(problem) -> Err(problem)
+    | PrintInstr(expr) -> match eval(expr, env) with | Ok(value) -> execute(root, next, State(env, stack, List.push_back(output_values, value)), fuel) | Err(problem) -> Err(problem)
+    | IfGotoInstr(cond, target) -> match eval(cond, env) with | Err(problem) -> Err(problem) | Ok(value) -> if value == 0 then execute(root, next, State(env, stack, output_values), fuel) else jump(root, target, State(env, stack, output_values), fuel)
+    | GotoInstr(target) -> jump(root, target, State(env, stack, output_values), fuel)
+    | GosubInstr(target) -> match find_line(root, target) with | Err(problem) -> Err(problem) | Ok(destination) -> execute(root, destination, State(env, StackCons(next, stack), output_values), fuel)
+    | Instr.ReturnInstr -> match stack with | Stack.StackNil -> Err(failure("basic.stack_underflow")) | StackCons(return_to, rest) -> execute(root, return_to, State(env, rest, output_values), fuel)
+    | DimInstr(name, size) -> execute(root, next, State(put(env, name, Array(repeat_zero(size))), stack, output_values), fuel)
+    | ArraySetInstr(name, index, expr) -> match lookup(env, name) with
+      | Err(problem) -> Err(problem)
+      | Ok(stored) -> match stored with
+        | Scalar(_) -> Err(failure("basic.expected_array"))
+        | Array(values) -> match eval(expr, env) with | Err(problem) -> Err(problem) | Ok(value) -> match array_set(values, index, value) with | Err(problem) -> Err(problem) | Ok(updated) -> execute(root, next, State(put(env, name, Array(updated)), stack, output_values), fuel)
+}
+fn jump(root: Program, target: Int, state: State, fuel: Int) -> Result<List<Int>, BasicError> { match find_line(root, target) with | Ok(destination) -> execute(root, destination, state, fuel) | Err(problem) -> Err(problem) }
+
+fn outputs_equal(actual: List<Int>, expected: List<Int>) -> Bool { match List.pop_front(actual) with | Option.None -> List.is_empty(expected) | Some((value, rest)) -> match List.pop_front(expected) with | Option.None -> false | Some((wanted, tail)) -> value == wanted && outputs_equal(rest, tail) }
+fn expect_output(source: Str, expected: List<Int>) -> Bool { match parse_program(source) with | Err(_) -> false | Ok(program) -> match run(program) with | Ok(values) -> outputs_equal(values, expected) | Err(_) -> false }
+fn expect_error(source: Str) -> Bool { match parse_program(source) with | Err(_) -> true | Ok(program) -> match run(program) with | Ok(_) -> false | Err(_) -> true }
+fn one(value: Int) -> List<Int> = List.push_back(List.empty(), value)
+
+fn main() -> Int {
+  let factorial = "10 LET acc 1 20 LET i 1 30 LET acc acc * i 40 LET i i + 1 50 IF i <= 5 GOTO 30 60 PRINT acc 70 END"
+  let gosub = "10 GOSUB 100 20 PRINT x 30 END 100 LET x 42 110 RETURN"
+  let array = "10 DIM a 3 20 SET a 1 9 30 PRINTARR a 1 40 END"
+  let goto_case = "10 GOTO 30 20 PRINT 999 30 PRINT 7 40 END"
+  let passed =
+    Test.check(expect_output(factorial, one(120)), "basic combinator factorial failed") &&
+    Test.check(expect_output(gosub, one(42)), "basic combinator gosub failed") &&
+    Test.check(expect_output(goto_case, one(7)), "basic combinator goto failed") &&
+    Test.check(expect_output(array, one(9)), "basic combinator array failed") &&
+    Test.check(expect_error("10 RETURN"), "basic combinator return error failed") &&
+    Test.check(expect_error("10 PRINT missing 20 END"), "basic combinator scope error failed") &&
+    Test.check(expect_error("10 PRINT 1 / 0 20 END"), "basic combinator division error failed")
+  if passed then { let _ = println("basic_interpreter_combinator result=ok"); 0 }
+  else { let _ = println("basic_interpreter_combinator result=ng"); 1 }
+}

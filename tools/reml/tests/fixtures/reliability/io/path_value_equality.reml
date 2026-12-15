@@ -1,0 +1,42 @@
+use std.path as Path
+
+fn compare(text: Str, style: PathStyle, other: Str, other_style: PathStyle, expected: Bool) -> Bool {
+  match (Path.parse_with_style(text, style), Path.parse_with_style(other, other_style)) with
+  | (Ok(left), Ok(right)) -> (left == right) == expected && (left != right) == !expected
+  | _ -> false
+}
+
+fn normalized_equal(left: Str, right: Str, style: PathStyle) -> Bool {
+  match (Path.parse_with_style(left, style), Path.parse_with_style(right, style)) with
+  | (Ok(a), Ok(b)) ->
+    match (Path.normalize_lexically(a), Path.normalize_lexically(b)) with
+    | (Ok(first), Ok(second)) -> first == second
+    | _ -> false
+  | _ -> false
+}
+
+fn compare_bufs() -> Bool {
+  match (
+    Path.path_with_style("a//./b", PathStyle.Posix),
+    Path.path_with_style("a/b", PathStyle.Posix),
+    Path.path_with_style("a/b", PathStyle.Windows),
+  ) with
+  | (Ok(raw), Ok(posix), Ok(windows)) ->
+    raw != posix && posix != windows && Path.normalize(raw) == Path.normalize(posix)
+  | _ -> false
+}
+
+fn main() -> Int {
+  let posix = PathStyle.Posix
+  let windows = PathStyle.Windows
+  let native = if Path.is_absolute_str("C:/Pictures", PathStyle.Native) then windows else posix
+  if !compare("a/b", posix, "a/b", posix, true) then 1
+  else if !compare("a/b", posix, "a/b", windows, false) then 2
+  else if !compare("a/b", PathStyle.Native, "a/b", native, true) then 3
+  else if !compare("C:/Pictures", windows, "c:/pictures", windows, false) then 4
+  else if !compare("é", posix, "é", posix, false) then 5
+  else if !compare("a//./b", posix, "a/b", posix, false) then 6
+  else if !normalized_equal("a//./b", "a/b", posix) then 7
+  else if !compare_bufs() then 8
+  else 42
+}

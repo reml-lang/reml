@@ -1,0 +1,8 @@
+module sample.config
+
+@dsl_export(category: "config", requires_capabilities: ["std.encode.manifest"], version: "0.1")
+pub fn config_dsl() -> Parser<AppConfig> =
+  root_object(|builder| builder)
+
+pub fn config_orchestrator() -> ExecutionGraph<Unit, AppConfig> =
+  std.concurrency.plan.flow(config_dsl)

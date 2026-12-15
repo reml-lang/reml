@@ -1,0 +1,3 @@
+module A
+use package.B as B
+pub const current: Int = B.current

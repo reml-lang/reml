@@ -1,0 +1,55 @@
+module Runtime.Smoke.P50SystemPortableFourth
+
+use std.collections.set as Set
+use std.system.runtime as Runtime
+use std.text as Text
+
+fn reml_rt_test_register_bridge_sample_v1() -> Bool
+
+fn main() -> Int {
+  let info: PlatformInfo = Runtime.platform_info()
+  let info_copy = info
+  let features = Runtime.platform_features()
+  let features_copy = features
+  let capabilities = Runtime.platform_capabilities()
+  let capabilities_copy = capabilities
+  let variant_snapshot = Runtime.platform_variant()
+  if !Set.contains(features_copy, "clock.monotonic") then
+    1
+  else if !Set.contains(capabilities_copy, "runtime.async") then
+    2
+  else if !Runtime.has_capability("runtime.async") then
+    3
+  else if Runtime.has_capability("runtime.missing.capability") then
+    4
+  else if !Runtime.has_target_capability("clock.monotonic") then
+    5
+  else if Runtime.has_target_capability("target.missing.capability") then
+    6
+  else
+    match variant_snapshot with
+      | Option.None -> 7
+      | Some(variant) ->
+        if variant != "darwin" then
+          8
+        else if !reml_rt_test_register_bridge_sample_v1() then
+          9
+        else
+          match Runtime.describe_bridge("bridge.aot") with
+            | Option.None -> 10
+            | Some(descriptor) ->
+              if descriptor.id != "bridge.aot" then
+                11
+              else
+                match Runtime.describe_bridge("bridge.missing") with
+                  | Some(_) -> 12
+                  | Option.None ->
+                    match Runtime.plugin.invoke(
+                      "plugin.missing",
+                      "plugin.echo",
+                      Text.utf8.encode("hello")
+                    ) with
+                      | Ok(_) -> 13
+                      | Err(error) ->
+                        if error.code == "runtime.plugin.invoke.feature_unavailable" then 0 else 14
+}

@@ -1,0 +1,7 @@
+module Runtime.Smoke.P50IoFilesystemPathPortableStdTestOnly001Wasi
+
+use std.io as IO
+
+fn main() -> Unit !{io} {
+  IO.println("p50-println-wasi")
+}

@@ -1,0 +1,12 @@
+use std.path as Path
+
+fn main() -> Int !{io, io.blocking} {
+  let denied = "exists-noaccess/hidden.txt"
+  match Path.exists(Path.from_string(denied)) with
+  | Err(error) ->
+    match (error.kind, error.path, error.operation) with
+    | (IoErrorKind.PermissionDenied, Some(path), Some(operation)) ->
+      if Path.to_string(path) == denied && operation == "exists" then 42 else 1
+    | _ -> 2
+  | Ok(_) -> 3
+}

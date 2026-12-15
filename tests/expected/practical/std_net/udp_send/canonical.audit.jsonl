@@ -1,0 +1,1 @@
+{"event.kind":"net.udp.send","event.domain":"std.net","capability":"net.udp.send","net.url":null,"net.method":null,"net.status":null,"net.request_bytes":4,"net.response_bytes":null,"net.elapsed_ms":0,"net.peer":"127.0.0.1:19000"}

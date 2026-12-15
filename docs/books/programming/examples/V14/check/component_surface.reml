@@ -1,0 +1,17 @@
+module Book.V14.ComponentSurface
+
+type Point = { x: int, y: int }
+type Token = Integer(int) | EndOfInput
+
+pub fn echo_int(value: int) -> int { value }
+pub fn echo_string(value: string) -> string { value }
+pub fn echo_list(value: List<int>) -> List<int> { value }
+pub fn echo_record(value: Point) -> Point { value }
+pub fn echo_variant(value: Token) -> Token { value }
+pub fn echo_option(value: Option<int>) -> Option<int> { value }
+pub fn echo_result(value: Result<int, int>) -> Result<int, int> { value }
+
+fn main() -> int {
+  let { x, y } = echo_record({ x: 2, y: 3 })
+  x - 2
+}

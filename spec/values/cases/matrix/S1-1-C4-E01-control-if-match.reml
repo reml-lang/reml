@@ -1,0 +1,19 @@
+module Spec.Matrix.S1_1.C4.ControlIfMatch
+
+use std.errors
+
+fn classify(value: Int) -> Int {
+  if value > 0 then 1 else 0
+}
+
+fn unwrap(value: Option<Int>) -> Int {
+  match value with
+    Some(n) -> n
+    Option.None -> 0
+}
+
+fn main() -> Int {
+  let tag = classify(1)
+  let value = unwrap(Some(3))
+  if tag == 1 then value else 0
+}

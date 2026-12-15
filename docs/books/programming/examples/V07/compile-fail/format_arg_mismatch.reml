@@ -1,0 +1,6 @@
+module Book.V07.FormatArgMismatch
+
+fn main() -> int {
+  let _ = format("{} {}", 1)
+  0
+}

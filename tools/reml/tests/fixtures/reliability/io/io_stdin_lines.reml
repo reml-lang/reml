@@ -1,0 +1,27 @@
+use std.io as IO
+
+fn first_line() -> Result<Option<string>, IoError> =
+  IO.with_stdin_lines() with |lines| {
+    for item in lines {
+      return Ok(Some(try item))
+    }
+    Ok(Option.None)
+  }
+
+fn check() -> Result<int, IoError> {
+  let nested = try (IO.with_stdin_lines() with |_| {
+    match first_line() with
+    | Err(error) -> Ok(error.kind == IoErrorKind.InvalidInput && error.path == Option.None)
+    | _ -> Ok(false)
+  })
+  if !nested then return Ok(1)
+  match (try first_line(), try first_line(), try first_line(), try first_line()) with
+  | (Some("最初"), Some(""), Some("最後"), Option.None) -> Ok(0)
+  | _ -> Ok(2)
+}
+
+fn main() -> int {
+  match check() with
+  | Ok(status) -> status
+  | Err(error) -> { let _ = IO.eprintln_error(error); 3 }
+}

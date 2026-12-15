@@ -1,0 +1,20 @@
+module Examples.Practical.StdSystemFlags.Format.BasicOk
+
+use std.system.cli as Cli
+use std.collections.list as List
+
+fn decode_text(value: string) -> Result<string, CliError> = Ok(value)
+
+fn command() -> CliCommand<(string, string)> {
+  let input = Cli.positional("input", "input file", decode_text)
+  let output = Cli.positional("output", "output file", decode_text)
+  let format = Cli.command("format", "format input", Cli.zip(input, output))
+  Cli.command("tool", "format source", Cli.subcommand("format", format))
+}
+
+fn main() -> string {
+  let args = List.push_back(List.push_back(List.singleton("format"), "sample.reml"), "out.reml")
+  match Cli.parse(command(), args) with
+  | Ok((path, dest)) -> "format:" + path + "->" + dest
+  | Err(_) -> "cli:error"
+}

@@ -1,0 +1,18 @@
+pub enum SchedulingPolicy = Normal | Fifo | RoundRobin | Deadline | Custom(Str)
+
+pub type Priority = Int32
+
+pub type PreviousScheduler = {
+  policy: SchedulingPolicy,
+  priority: Priority,
+}
+
+pub type TimerHandle = UInt64
+
+pub type TimerHandler = fn(TimerEvent) -> ()
+
+pub type TimerEvent = {
+  timer_handle: TimerHandle,
+  scheduled: Instant,
+  fired_at: Instant,
+}

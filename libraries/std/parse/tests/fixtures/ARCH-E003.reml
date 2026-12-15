@@ -1,0 +1,17 @@
+module StdParse.G1.ArchE003
+
+use std.parse as Parse
+
+let trailing = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(trailing, text)
+}
+
+fn main() -> Int {
+  let committed = sym("a").skip_r(Parse.cut(Parse.label("b", sym("b"))))
+  let result = Parse.run(committed.or(sym("a")), "a", Parse.run_config.default())
+  let failed = match result.value with | None -> true | Some(_) -> false
+  if failed && Parse.diagnostics_first_message(result) == "b" then 0 else 1
+}
+

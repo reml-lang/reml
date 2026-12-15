@@ -1,0 +1,12 @@
+module Runtime.Smoke.PlatformSystemDaemonFailClosed
+
+fn main() -> Int {
+  let options = DaemonOptions {
+    name: "reml-daemon-fail-closed",
+    pid_file: None,
+    working_dir: None,
+  }
+  match std.platform.system.daemon.daemonize(options) with
+  | Ok(_) -> 1
+  | Err(_) -> 0
+}

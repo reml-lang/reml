@@ -1,0 +1,944 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_abs_i64_v1(i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_abs1\"), ret_ty: \"i64\", callee: \"@reml_std_math_abs_i64_v1\", args: [(\"i64\", \"%arg0\")] }]",
+    "kind": "MathAbs",
+    "operand": "%math_abs1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare double @reml_std_math_abs_f64_v1(double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_abs1\"), ret_ty: \"double\", callee: \"@reml_std_math_abs_f64_v1\", args: [(\"double\", \"%arg0\")] }]",
+    "kind": "MathAbs",
+    "operand": "%math_abs1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "double"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_checked_add_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_checked_add1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_checked_add_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathCheckedAdd",
+    "operand": "%math_checked_add1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_checked_add_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_checked_add1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_checked_add_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathCheckedAdd",
+    "operand": "%math_checked_add1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_checked_div_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_checked_div1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_checked_div_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathCheckedDiv",
+    "operand": "%math_checked_div1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_checked_div_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_checked_div1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_checked_div_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathCheckedDiv",
+    "operand": "%math_checked_div1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_checked_mul_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_checked_mul1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_checked_mul_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathCheckedMul",
+    "operand": "%math_checked_mul1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_checked_mul_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_checked_mul1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_checked_mul_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathCheckedMul",
+    "operand": "%math_checked_mul1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_checked_sub_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_checked_sub1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_checked_sub_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathCheckedSub",
+    "operand": "%math_checked_sub1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_checked_sub_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_checked_sub1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_checked_sub_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathCheckedSub",
+    "operand": "%math_checked_sub1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
+    ],
+    "hint": "Result<Int, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"0\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
+    ],
+    "hint": "Result<UInt, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"1\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
+    ],
+    "hint": "Result<Float, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"2\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
+    ],
+    "hint": "Result<MemorySize, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"3\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
+    ],
+    "hint": "Result<MemoryOffset, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"4\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
+    ],
+    "hint": "Result<MemoryAddress, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"5\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
+    ],
+    "hint": "Result<std.interop.c.types.size_t, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"6\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
+    ],
+    "hint": "Result<std.interop.c.types.ptrdiff_t, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"7\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
+    ],
+    "hint": "Result<Int, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"0\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
+    ],
+    "hint": "Result<UInt, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"1\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
+    ],
+    "hint": "Result<Float, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"2\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
+    ],
+    "hint": "Result<MemorySize, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"3\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
+    ],
+    "hint": "Result<MemoryOffset, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"4\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
+    ],
+    "hint": "Result<MemoryAddress, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"5\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
+    ],
+    "hint": "Result<std.interop.c.types.size_t, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"6\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
+    ],
+    "hint": "Result<std.interop.c.types.ptrdiff_t, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"7\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "UInt"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
+    ],
+    "hint": "Result<Int, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"0\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
+    ],
+    "hint": "Result<UInt, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"1\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
+    ],
+    "hint": "Result<Float, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"2\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
+    ],
+    "hint": "Result<MemorySize, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"3\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
+    ],
+    "hint": "Result<MemoryOffset, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"4\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
+    ],
+    "hint": "Result<MemoryAddress, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"5\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
+    ],
+    "hint": "Result<std.interop.c.types.size_t, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"6\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
+    ],
+    "hint": "Result<std.interop.c.types.ptrdiff_t, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"7\")] }]",
+    "kind": "MathTryInto",
+    "operand": "%math_try_into1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
+    ],
+    "hint": "Result<Int, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"0\")] }]",
+    "kind": "MathRoundInto",
+    "operand": "%math_round_into1",
+    "source_types": [
+      "Float",
+      "RoundingMode"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
+    ],
+    "hint": "Result<UInt, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"1\")] }]",
+    "kind": "MathRoundInto",
+    "operand": "%math_round_into1",
+    "source_types": [
+      "Float",
+      "RoundingMode"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
+    ],
+    "hint": "Result<Float, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"2\")] }]",
+    "kind": "MathRoundInto",
+    "operand": "%math_round_into1",
+    "source_types": [
+      "Float",
+      "RoundingMode"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
+    ],
+    "hint": "Result<MemorySize, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"3\")] }]",
+    "kind": "MathRoundInto",
+    "operand": "%math_round_into1",
+    "source_types": [
+      "Float",
+      "RoundingMode"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
+    ],
+    "hint": "Result<MemoryOffset, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"4\")] }]",
+    "kind": "MathRoundInto",
+    "operand": "%math_round_into1",
+    "source_types": [
+      "Float",
+      "RoundingMode"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
+    ],
+    "hint": "Result<MemoryAddress, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"5\")] }]",
+    "kind": "MathRoundInto",
+    "operand": "%math_round_into1",
+    "source_types": [
+      "Float",
+      "RoundingMode"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
+    ],
+    "hint": "Result<std.interop.c.types.size_t, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"6\")] }]",
+    "kind": "MathRoundInto",
+    "operand": "%math_round_into1",
+    "source_types": [
+      "Float",
+      "RoundingMode"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
+    ],
+    "hint": "Result<std.interop.c.types.ptrdiff_t, NumericConversionError>",
+    "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"7\")] }]",
+    "kind": "MathRoundInto",
+    "operand": "%math_round_into1",
+    "source_types": [
+      "Float",
+      "RoundingMode"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare double @reml_std_math_cos_f64_v1(double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_cos1\"), ret_ty: \"double\", callee: \"@reml_std_math_cos_f64_v1\", args: [(\"double\", \"%arg0\")] }]",
+    "kind": "MathCos",
+    "operand": "%math_cos1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "double"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare double @reml_std_math_exp_f64_v1(double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_exp1\"), ret_ty: \"double\", callee: \"@reml_std_math_exp_f64_v1\", args: [(\"double\", \"%arg0\")] }]",
+    "kind": "MathExp",
+    "operand": "%math_exp1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "double"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare double @reml_std_math_sin_f64_v1(double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_sin1\"), ret_ty: \"double\", callee: \"@reml_std_math_sin_f64_v1\", args: [(\"double\", \"%arg0\")] }]",
+    "kind": "MathSin",
+    "operand": "%math_sin1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "double"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_sqrt_f64_v1(double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_sqrt1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_sqrt_f64_v1\", args: [(\"double\", \"%arg0\")] }]",
+    "kind": "MathSqrt",
+    "operand": "%math_sqrt1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare double @reml_std_math_tan_f64_v1(double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_tan1\"), ret_ty: \"double\", callee: \"@reml_std_math_tan_f64_v1\", args: [(\"double\", \"%arg0\")] }]",
+    "kind": "MathTan",
+    "operand": "%math_tan1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "double"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_log_f64_v1(double, double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_log1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_log_f64_v1\", args: [(\"double\", \"%arg0\"), (\"double\", \"%arg1\")] }]",
+    "kind": "MathLog",
+    "operand": "%math_log1",
+    "source_types": [
+      "Float",
+      "Float"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_max_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_max1\"), ret_ty: \"i64\", callee: \"@reml_std_math_max_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathMax",
+    "operand": "%math_max1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_max_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_max1\"), ret_ty: \"i64\", callee: \"@reml_std_math_max_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathMax",
+    "operand": "%math_max1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare double @reml_std_math_max_f64_v1(double, double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_max1\"), ret_ty: \"double\", callee: \"@reml_std_math_max_f64_v1\", args: [(\"double\", \"%arg0\"), (\"double\", \"%arg1\")] }]",
+    "kind": "MathMax",
+    "operand": "%math_max1",
+    "source_types": [
+      "Float",
+      "Float"
+    ],
+    "type": "double"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_min_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_min1\"), ret_ty: \"i64\", callee: \"@reml_std_math_min_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathMin",
+    "operand": "%math_min1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_min_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_min1\"), ret_ty: \"i64\", callee: \"@reml_std_math_min_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathMin",
+    "operand": "%math_min1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare double @reml_std_math_min_f64_v1(double, double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_min1\"), ret_ty: \"double\", callee: \"@reml_std_math_min_f64_v1\", args: [(\"double\", \"%arg0\"), (\"double\", \"%arg1\")] }]",
+    "kind": "MathMin",
+    "operand": "%math_min1",
+    "source_types": [
+      "Float",
+      "Float"
+    ],
+    "type": "double"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_pow_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_pow1\"), ret_ty: \"i64\", callee: \"@reml_std_math_pow_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathPow",
+    "operand": "%math_pow1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_pow_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_pow1\"), ret_ty: \"i64\", callee: \"@reml_std_math_pow_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathPow",
+    "operand": "%math_pow1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare double @reml_std_math_pow_f64_v1(double, double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_pow1\"), ret_ty: \"double\", callee: \"@reml_std_math_pow_f64_v1\", args: [(\"double\", \"%arg0\"), (\"double\", \"%arg1\")] }]",
+    "kind": "MathPow",
+    "operand": "%math_pow1",
+    "source_types": [
+      "Float",
+      "Float"
+    ],
+    "type": "double"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_saturating_add_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_saturating_add1\"), ret_ty: \"i64\", callee: \"@reml_std_math_saturating_add_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathSaturatingAdd",
+    "operand": "%math_saturating_add1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_saturating_add_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_saturating_add1\"), ret_ty: \"i64\", callee: \"@reml_std_math_saturating_add_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathSaturatingAdd",
+    "operand": "%math_saturating_add1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_saturating_sub_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_saturating_sub1\"), ret_ty: \"i64\", callee: \"@reml_std_math_saturating_sub_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathSaturatingSub",
+    "operand": "%math_saturating_sub1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_saturating_sub_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_saturating_sub1\"), ret_ty: \"i64\", callee: \"@reml_std_math_saturating_sub_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathSaturatingSub",
+    "operand": "%math_saturating_sub1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_wrapping_add_i64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_wrapping_add1\"), ret_ty: \"i64\", callee: \"@reml_std_math_wrapping_add_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathWrappingAdd",
+    "operand": "%math_wrapping_add1",
+    "source_types": [
+      "Int",
+      "Int"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @reml_std_math_wrapping_add_u64_v1(i64, i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_wrapping_add1\"), ret_ty: \"i64\", callee: \"@reml_std_math_wrapping_add_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "MathWrappingAdd",
+    "operand": "%math_wrapping_add1",
+    "source_types": [
+      "UInt",
+      "UInt"
+    ],
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_sign_i64_v1(i64)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_sign1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_sign_i64_v1\", args: [(\"i64\", \"%arg0\")] }]",
+    "kind": "MathSign",
+    "operand": "%math_sign1",
+    "source_types": [
+      "Int"
+    ],
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_math_sign_f64_v1(double)"
+    ],
+    "hint": null,
+    "instructions": "[Call { result: Some(\"%math_sign1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_sign_f64_v1\", args: [(\"double\", \"%arg0\")] }]",
+    "kind": "MathSign",
+    "operand": "%math_sign1",
+    "source_types": [
+      "Float"
+    ],
+    "type": "ptr"
+  }
+]

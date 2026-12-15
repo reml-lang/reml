@@ -1,0 +1,40 @@
+module Examples.Wasm.ComponentScalarLibrary
+
+// Component公開境界のvisibility / scalar ABI fixture。
+type Point = { x: Int, y: Int }
+
+type Token =
+  | Integer(Int)
+  | EndOfInput
+
+pub fn echo_int(value: Int) -> Int {
+  value
+}
+
+pub fn echo_string(value: Str) -> Str {
+  value
+}
+
+pub fn echo_list(value: List<Int>) -> List<Int> {
+  value
+}
+
+pub fn echo_record(value: Point) -> Point {
+  value
+}
+
+pub fn echo_variant(value: Token) -> Token {
+  value
+}
+
+pub fn echo_option(value: Option<Int>) -> Option<Int> {
+  value
+}
+
+pub fn echo_result(value: Result<Int, Int>) -> Result<Int, Int> {
+  value
+}
+
+fn main() -> Int {
+  echo_int(7)
+}

@@ -1,0 +1,9 @@
+module Examples.RuntimeSmoke.P30024OrdinarySystemEnvError
+
+fn main() -> Int {
+  match std.system.env.get("") with
+  | Ok(_) -> 1
+  | Err(error) -> match error.kind with
+    | EnvErrorKind.IoFailure -> 0
+    | _ -> 2
+}

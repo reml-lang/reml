@@ -1,0 +1,13 @@
+Reml
+SPDX-License-Identifier: MIT OR Apache-2.0
+
+Reml の権利者が本リポジトリで提供する処理系、標準ライブラリ、開発ツール、
+文書、書籍、作例、C ライブラリを含む成果物は、次のどちらかを選んで
+利用できます。
+
+  MIT License                   LICENSE-MIT
+  Apache License, Version 2.0   LICENSE-APACHE
+
+第三者の著作物にはそれぞれのライセンスが適用されます。取り込み元の
+著作権表示や個別の許諾は維持します。THIRD_PARTY_LICENSES.md と
+docs/THIRD_PARTY_NOTICES.md、および各資産に同梱した表示を参照してください。

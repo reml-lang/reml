@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.24)
+project(draw LANGUAGES C)
+
+if(PROJECT_IS_TOP_LEVEL)
+    include(CTest)
+    set(TEXTLAYOUT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../libtextlayout" CACHE PATH "libtextlayout のルート")
+    add_subdirectory("${TEXTLAYOUT_SOURCE_DIR}" textlayout)
+    find_path(RESKIA_SOURCE_DIR capi/sk_canvas.h REQUIRED)
+    find_library(RESKIA_LIBRARY NAMES reskia libreskia HINTS "${RESKIA_BUILD_DIR}" REQUIRED)
+    add_library(reskia UNKNOWN IMPORTED)
+    set_target_properties(reskia PROPERTIES IMPORTED_LOCATION "${RESKIA_LIBRARY}"
+        INTERFACE_INCLUDE_DIRECTORIES "${RESKIA_SOURCE_DIR}")
+endif()
+
+add_library(draw STATIC src/reskia.c)
+target_compile_features(draw PUBLIC c_std_17)
+target_include_directories(draw PUBLIC include)
+target_link_libraries(draw PUBLIC textlayout PRIVATE reskia)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(Fontconfig REQUIRED)
+    target_link_libraries(draw PRIVATE Fontconfig::Fontconfig)
+endif()
+
+if(PROJECT_IS_TOP_LEVEL AND BUILD_TESTING)
+    add_executable(draw_pixels tests/pixels.c)
+    target_link_libraries(draw_pixels PRIVATE draw)
+    add_test(NAME draw_pixels COMMAND draw_pixels)
+endif()
+
+if(TARGET gpusurface::gpusurface)
+    add_library(draw_ganesh STATIC src/ganesh.c)
+    target_compile_features(draw_ganesh PUBLIC c_std_17)
+    target_include_directories(draw_ganesh PRIVATE "${ANGLE_INCLUDE_DIR}")
+    target_link_libraries(draw_ganesh PUBLIC draw gpusurface::gpusurface PRIVATE reskia)
+endif()

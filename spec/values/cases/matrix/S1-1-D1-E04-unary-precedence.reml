@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.D1.UnaryPrecedence
+
+use std.errors
+
+fn main() -> Int {
+  let _ = !false
+  let x = -1 + 2
+  x
+}

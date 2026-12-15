@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "root": 4,
+  "nodes": [
+    { "op": "value", "value": { "kind": "unit" } },
+    { "op": "repeat", "child": 0, "min": 0, "max": null, "discard": false },
+    { "op": "literal", "text": "a" },
+    { "op": "literal", "text": "ab" },
+    { "op": "choice", "alternatives": [2, 3, 2] }
+  ],
+  "source_map": [
+    { "node": 1, "source_id": "fixture.reml", "start": 10, "end": 24 },
+    { "node": 4, "source_id": "fixture.reml", "start": 30, "end": 48 }
+  ]
+}

@@ -1,0 +1,62 @@
+# G8 immutable green tree / tooling evidence
+
+更新日時: 2026-08-29 15:34 JST
+
+状態: `G8 pass`
+
+## 1. Canonical green contract
+
+`reml_parse_plan::green`をengine非依存の正本として追加した。機械契約は`compiler/parse-plan/data/green_tree_contract_v1.json`、wire formatはversion 1である。
+
+- node/tokenはimmutable `Arc`構造で、sourceはtreeが`Arc<str>`として所有する。
+- token textはsource byte spanまたはowned synthetic textであり、元sourceをtokenごとに複製しない。
+- stable kind IDは予約kind 0〜3と、namespace/nameのSHA-256 prefixから決定するnamed kindに分ける。
+- node identityはformat、kind、span、flags、子identity/tokenをcanonical hashへ入れ、processや宣言順へ依存しない。
+- trivia、error、missing、syntheticを独立flag/kindとして保持する。
+- AST actionを受け取らない`GreenEvent` builderとし、semantic value計算から分離した。
+
+red facadeはv1では公開しない。incremental reparseが未合格の間はimmutable green + byte spanを正準tooling面とし、metadataを`full-reparse-only`へ固定する。
+
+## 2. Safety and lifecycle
+
+`GreenLimits`はnode数1,000,000、depth 4,096、synthetic text 16 MiBを既定上限とする。不正UTF-8境界、source/span不一致、unmatched/unclosed event、multiple root、resource超過は`parse.green.*` codeでfail-closedする。
+
+`GreenArena`はruntime identity、slot、generationを持つhandleを返す。`Arc<Mutex<...>>`でthread共有でき、stale handle、double dispose、cross-runtime handleを拒否する。native legacy CST projectionにも対称な`reml_parse_green_cst_release_v1`を追加し、double releaseがfalseになるABI testを固定した。
+
+## 3. Lossless behavior
+
+lexer outputからのbuilderはmain/trivia/named/hidden/invalid tokenと未分類gapを元source spanで保持する。hiddenもgreen内部には残し、公開semantic token streamの不可視性とsource losslessnessを混同しない。回復insert/defaultはsynthetic missing tokenとして表現し、lossless rendererはsynthetic textを元sourceへ混入させない。
+
+property testは任意Unicode sourceについて次を検証する。
+
+1. build → renderがbyte-identical。
+2. render後の再buildが同じroot identityを持つ。
+3. serialized treeがbyte-identical。
+
+invalid fixtureは`x;tail /* preserved */`の先頭で回復し、未消費suffixとcommentを含む全sourceをformatterが再現する。
+
+## 4. Engine integration
+
+MIR `run_with_cst` / `run_with_cst_shared`は共有parser replyのstructured diagnosticsからgreen treeを一度構築し、source、kind ID、identity、children、synthetic/errorをCST recordへ投影する。native `run_with_cst`は登録済みparser planをlegacy combinatorで再実行せず、canonical plan結果をASTとlossless CST handleへまとめる。
+
+G8で必要になった`std.text.pretty.cst_printer`、`cst_doc`、`render`はtyped custom loweringとruntime providerへ接続し、text catalogを13 direct / 5 custom / 57 unsupportedへ更新した。
+
+## 5. Public parity
+
+- valid identifier fixture: formatter出力`answer`、MIR/native AOT exit 0、diff empty
+- recovery/invalid fixture: formatter出力`x;tail /* preserved */`、fallback AST、`recovered=true`、MIR/native AOT exit 0、diff empty
+
+MIR、LLVM IR、object、AOT、stdout、diffは`reports/build-artifacts/std-parse-practicalization/g8-green-cst-20260829/`に保存した。
+
+## 6. Verification
+
+- `reml_parse_plan`: 31 tests pass（green contract/property/lifecycleを含む）、clippy `-D warnings` pass
+- interpreter: 42 lib tests pass
+- runtime CST ABI: 2 integration tests pass、canonical parse FFI 18 tests pass
+- LLVM backend: 143 pass / 2 ignored、pretty typed route test pass
+- G8 public valid/invalid fixtures: MIR/native AOT diff empty
+- stdlib contract projection generator/check: green依存のtext routeをgenerated projectionへ反映
+
+## 7. Explicit availability boundary
+
+incremental reparse、subtree reuse benchmark、red parent/navigation facadeは未公開である。M2は全文再解析を正準とし、green identityを「編集後も同じhandleが残る」と解釈しない。これらを実装済みとして表示せず、G11のsurface監査でも`full-reparse-only`を確認する。

@@ -1,0 +1,35 @@
+{
+  "schema": "reml.test-report/1",
+  "cases": [
+    {
+      "name": "old-writer.reml",
+      "status": "passed",
+      "engine": "mir",
+      "exit_code": 0,
+      "diagnostics": [],
+      "phases": {
+        "source_checked": true,
+        "harness_accepted": true,
+        "main_executed": true
+      },
+      "execution": {
+        "termination": "exited",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "counts": {
+        "discovered_count": 1,
+        "executed_count": 1,
+        "assertion_count": 0,
+        "operation_count": 0
+      }
+    }
+  ],
+  "summary": {
+    "discovered_count": 1,
+    "executed_count": 1,
+    "assertion_count": 0,
+    "operation_count": 0
+  }
+}

@@ -1,0 +1,25 @@
+use std.collections.table as Work
+use std.collections.map as Map
+
+fn inspect(table: &Table<int, int>) -> int =
+  match Map.get(Work.freeze(table), 0) with
+    | Some(value) -> value
+    | None -> -1
+
+fn overlap(reader: &Table<int, int>, writer: &mut Table<int, int>) -> Unit {
+  let _ = inspect(reader)
+  Work.insert(writer, 0, 99)
+}
+
+fn main() -> int {
+  let table: Table<int, int> = Work.new_table()
+  Work.insert(table, 0, 42)
+  let shared = Work.share(table)
+  defer {
+    let saved = inspect(table)
+    let _ = println("cleanup:{saved}")
+    ()
+  }
+  overlap(table, shared)
+  0
+}

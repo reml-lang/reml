@@ -1,0 +1,19 @@
+module Spec.StdTime.TimeEffectAudit.MonotonicHandlerFixed
+
+effect Time : time {
+  operation instant_now : Unit -> Result<Instant, TimeError>
+}
+
+fn read_monotonic() -> Int {
+  let _ = perform Time.instant_now(())
+  0
+}
+
+fn main() -> Int =
+  handle read_monotonic() with handler Time {
+    operation instant_now(resume) {
+      let completed = resume(std.time.instant_now())
+      completed + 7
+    }
+    return value { value }
+  }

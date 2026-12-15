@@ -1,0 +1,6 @@
+module Book.V14.UnsafeBlock
+
+unsafe fn main() -> int {
+  let value = unsafe { 1 }
+  value - 1
+}

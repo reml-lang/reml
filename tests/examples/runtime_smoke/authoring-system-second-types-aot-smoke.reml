@@ -1,0 +1,49 @@
+module Runtime.Smoke.AuthoringSystemSecondTypesAot
+
+fn copy_policy(value: AuditPolicy) -> AuditPolicy { let copied = value copied }
+fn copy_sink(value: AuditSink) -> AuditSink { let copied = value copied }
+fn copy_error(value: AuditError) -> AuditError { let copied = value copied }
+fn copy_layer(value: CompatibilityLayer) -> CompatibilityLayer { let copied = value copied }
+fn copy_compatibility(value: ConfigCompatibility) -> ConfigCompatibility { let copied = value copied }
+fn make_policy(level: AuditLevel, include_patterns: List<Str>, exclude_patterns: List<Str>, retention_days: Option<UInt>, anonymize_pii: Bool) -> AuditPolicy {
+  {
+    level : level,
+    include_patterns : include_patterns,
+    exclude_patterns : exclude_patterns,
+    retention_days : retention_days,
+    anonymize_pii : anonymize_pii,
+  }
+}
+
+fn make_error() -> AuditError {
+  { kind : AuditErrorKind.Transport, message : "transport" }
+}
+
+fn make_sink() -> AuditSink {
+  |_diagnostic| { Ok(()) }
+}
+
+fn main() -> Int {
+  let error = copy_error(make_error())
+  let sink = copy_sink(make_sink())
+  let source = ConfigSource.Cli
+  let format = ConfigFormat.Json
+  let duplicate = DuplicateKeyPolicy.LastWriteWins
+  let key = KeyPolicy.AllowAlphaNumeric
+  let source_ok = match source with
+  | ConfigSource.Cli -> true
+  | _ -> false
+  let format_ok = match format with
+  | ConfigFormat.Json -> true
+  | _ -> false
+  let duplicate_ok = match duplicate with
+  | DuplicateKeyPolicy.LastWriteWins -> true
+  | _ -> false
+  let key_ok = match key with
+  | KeyPolicy.AllowAlphaNumeric -> true
+  | _ -> false
+  let error_ok = match error.kind with
+  | AuditErrorKind.Transport -> true
+  | _ -> false
+  if error.message == "transport" && source_ok && format_ok && duplicate_ok && key_ok && error_ok then 0 else 1
+}

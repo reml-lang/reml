@@ -1,0 +1,64 @@
+# CMake generated files
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles
+CMakeScripts
+Testing
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps
+CMakeUserPresets.json
+
+# Build directories
+build/
+**/build/
+standalone/build/
+
+# Reference directory (contains test projects and temporary files)
+reference/
+
+# IDE and Editor files
+# CLion
+.idea/
+cmake-build-*
+
+# VS Code
+.vscode/
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Executable files (samples)
+examples/minimal_window
+examples/simple_window
+examples/button_example
+standalone/StandaloneWindow
+
+# Library and object files
+*.a
+*.dylib
+*.o
+*.so
+*.dSYM/
+
+# macOS specific
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+*.tmp
+*.log
+*.pid
+
+# Package managers (future use)
+vcpkg_installed/
+.conan/
+
+# Claude Code configuration
+CLAUDE.md

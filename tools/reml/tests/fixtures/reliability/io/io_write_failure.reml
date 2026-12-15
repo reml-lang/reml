@@ -1,0 +1,22 @@
+module Reliability.IoWriteFailure
+
+use std.io as IO
+use std.path as PathApi
+
+fn main() -> Int !{io, io_blocking, mut} {
+  let options: FileOptions = { append: false, truncate: true, permissions: None }
+  let missing_parent = PathApi.from_string("rrcr-missing-dir/output.txt")
+  match IO.write_text_with_options(missing_parent, "x", options) with
+  | Ok(_) -> 41
+  | Err(error) -> match (error.kind, error.operation, error.path) with
+    | (IoErrorKind.NotFound, Some("OpenWrite"), Some(target)) -> {
+      if PathApi.to_string(target) != "rrcr-missing-dir/output.txt" then return 45
+      let invalid = PathApi.from_string("")
+      match IO.write_text_with_options(invalid, "x", options) with
+      | Ok(_) -> 42
+      | Err(invalid_error) -> match invalid_error.kind with
+        | IoErrorKind.InvalidInput -> 0
+        | _ -> 43
+    }
+    | _ -> 44
+}

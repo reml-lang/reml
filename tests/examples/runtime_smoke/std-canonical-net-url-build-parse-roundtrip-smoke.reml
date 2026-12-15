@@ -1,0 +1,47 @@
+module Runtime.Smoke.StdCanonicalNetUrlBuildParseRoundtrip
+
+use std.net.url as Url
+
+fn main() -> Int {
+  match Url.build({
+    scheme: "HTTP",
+    user_info: Some("user"),
+    host: "127.0.0.1",
+    port: Some(8080),
+    path: "/health",
+    query: Some("x=1"),
+    fragment: Some("frag"),
+  }) with
+  | Ok(built) ->
+    match Url.parse("http://user@127.0.0.1:8080/health?x=1#frag") with
+    | Ok(parsed) ->
+      if built.scheme == "http" then
+        if built.authority.host == "127.0.0.1" then
+          if built.authority.user_info == Some("user") then
+            if built.authority.port == Some(8080) then
+              if built.path == "/health" then
+                if built.query == Some("x=1") then
+                  if built.fragment == Some("frag") then
+                    if built.scheme == parsed.scheme then
+                      if built.authority.host == parsed.authority.host then
+                        if built.authority.user_info == parsed.authority.user_info then
+                          if built.authority.port == parsed.authority.port then
+                            if built.path == parsed.path then
+                              if built.query == parsed.query then
+                                if built.fragment == parsed.fragment then 0 else 1
+                              else 1
+                            else 1
+                          else 1
+                        else 1
+                      else 1
+                    else 1
+                  else 1
+                else 1
+              else 1
+            else 1
+          else 1
+        else 1
+      else 1
+    | Err(_) -> 1
+  | Err(_) -> 1
+}

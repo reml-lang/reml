@@ -1,0 +1,23 @@
+use std.io as Io
+use std.text.utf8 as Utf8
+
+fn write_error_stream() -> Int {
+  let errors = Io.stderr()
+  match Io.stream.write_all(errors, Utf8.encode("診断")) with
+  | Err(_) -> 2
+  | Ok(_) ->
+    match Io.stream.flush(errors) with
+    | Err(_) -> 3
+    | Ok(_) -> 42
+}
+
+fn main() -> Int {
+  let output = Io.stdout()
+  let written = Io.stream.write_all(output, Utf8.encode("書込み"))
+  match written with
+  | Err(error) -> if error.kind == IoErrorKind.BrokenPipe then 43 else 1
+  | Ok(_) ->
+    match Io.stream.flush(output) with
+    | Err(error) -> if error.kind == IoErrorKind.BrokenPipe then 44 else 45
+    | Ok(_) -> write_error_stream()
+}

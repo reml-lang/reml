@@ -1,0 +1,15 @@
+module Book.V15.ArchitectureBoundary
+
+type Layer = Domain | Application | Adapter | Platform
+fn allowed(from: Layer, to: Layer) -> bool {
+  match (from, to) with
+    | (Layer.Domain, Layer.Domain) -> true
+    | (Layer.Application, Layer.Domain) -> true
+    | (Layer.Adapter, Layer.Application) -> true
+    | (Layer.Platform, Layer.Adapter) -> true
+    | _ -> false
+}
+
+fn main() -> int {
+  if allowed(Adapter, Application) && !allowed(Domain, Platform) then 0 else 1
+}

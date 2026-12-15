@@ -1,0 +1,12 @@
+module Spec.Matrix.S1_1.B3.LineContinuationCommaBracket
+
+fn main() -> Int {
+  let items = [
+    1,
+    2,
+    3,
+  ]
+
+  let total = items[0] + items[1] + items[2]
+  total
+}

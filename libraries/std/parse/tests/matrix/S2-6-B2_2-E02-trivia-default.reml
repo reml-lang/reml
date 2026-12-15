@@ -1,0 +1,8 @@
+module Spec.Matrix.S2_6.B2_2.TriviaDefault
+
+use std.errors
+
+fn main() -> Int {
+  // inline comment
+  1
+}

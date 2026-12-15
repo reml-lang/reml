@@ -1,0 +1,57 @@
+module Examples.Sound.Confirm
+use package(Gui).gui.{View, Column, Button, Text}
+use package(Sound).sound as Sound
+use package(SoundView).sound_view as Player
+use std.io as IO
+use std.path as Paths
+
+type Msg = Confirm | Cancel | Finished | Cancelled | Failed(string)
+type Model = { count: int, busy: bool, clip: AudioClip, status: string }
+
+fn failed(error: Player.Failure) -> Msg =
+  match error with
+  | .Audio(e) -> .Failed(e.code)
+  | .InvalidLength -> .Failed("長さが不正です")
+  | .Busy -> .Failed("別の音を再生中です")
+  | .NoCompletion -> .Failed("完了通知がありません")
+
+fn update(m: Model, msg: Msg) -> Player.Change<Model, Msg> =
+  match msg with
+  | .Confirm -> {
+      if m.busy then return { model: m, command: .Idle }
+      let command = Player.play(m.clip, gain: 0.25, length: Sound.frames(3600),
+        on_end: Msg.Finished, on_cancel: Msg.Cancelled, on_error: failed)
+      { model: m with { count: m.count + 1, busy: true }, command }
+    }
+  | .Cancel -> { model: m, command: .Cancel }
+  | .Finished -> { model: m with { busy: false, status: "完了" }, command: .Idle }
+  | .Cancelled -> { model: m with { busy: false, status: "取消" }, command: .Idle }
+  | .Failed(code) -> { model: m with { busy: false, status: code }, command: .Idle }
+
+fn view(m: Model) -> View<Msg> = Column([
+  Text("確定した回数は {m.count} 回です  {m.status}"),
+  Button(if m.busy then "再生中" else "確定", on_press: .Confirm, enabled: !m.busy),
+  Button("取消", on_press: .Cancel, enabled: m.busy),
+], padding: 16, gap: 8)
+
+fn check(m: Model) -> int = if m.count == 1 && !m.busy && m.status == "完了" then 0 else 13
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+fn application(automatic: bool) -> int {
+  let bytes = match IO.read_bytes(Paths.from_string("confirm.wav"), 4194304) with
+    | Err(_) -> return 1
+    | Ok(data) -> data
+  let result = Sound.with_output(Sound.stereo()) with |s| {
+    try let clip = Sound.decode(s, bytes)
+    let model: Model = { count: 0, busy: false, clip, status: "" }
+    let replay: List<Msg> = [when automatic then Msg.Confirm]
+    match Player.run(s, "確定音", (300, 180), model, update, view, replay, check) with
+    | Err(e) -> { let _ = println(e.message); Ok(5) }
+    | Ok(code) -> Ok(code)
+  }
+  match result with
+  | Err(_) -> 2
+  | Ok(code) -> code
+}
+
+fn main() -> int = application(false)

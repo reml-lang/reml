@@ -1,0 +1,15 @@
+fn show(count: int) {
+  let items = view(count).nodes
+  let _ = println(items[1].node.label)
+  assert(items[4].node.enabled == (count > 0))
+}
+
+fn main() -> int {
+  show(0)
+  let one = update(0, .Add)
+  show(one)
+  let two = update(one, .Add)
+  show(two)
+  show(update(two, .Reset))
+  0
+}

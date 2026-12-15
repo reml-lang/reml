@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/execution-outcome-v2.schema.json",
+  "title": "Reml execution outcome v2",
+  "type": "object",
+  "required": ["schema", "compatibility", "build_engine", "execution_host", "profile", "termination", "stdout", "stderr", "output_capture", "provenance", "resources"],
+  "properties": {
+    "schema": { "const": "reml.execution.outcome/2" },
+    "compatibility": { "type": "object" },
+    "build_engine": { "enum": ["aot", "llvm_jit", "mir"] },
+    "execution_host": { "enum": ["none", "native", "wasmtime", "browser"] },
+    "profile": { "enum": ["normal", "deterministic", "debug", "const"] },
+    "target_contract": { "type": ["object", "null"] },
+    "selection": { "$ref": "#/$defs/selection" },
+    "termination": { "enum": ["exited", "signaled", "timed_out", "rejected", "internal_failure"] },
+    "exit_status": { "type": ["integer", "null"] },
+    "signal": { "type": ["integer", "null"] },
+    "stdout": { "type": "string" },
+    "stderr": { "type": "string" },
+    "output_capture": { "$ref": "#/$defs/capture" },
+    "provenance": { "$ref": "#/$defs/provenance" },
+    "resources": { "type": "object" },
+    "diagnostics": { "type": "array" },
+    "audit": { "type": "array" },
+    "timings": { "type": "array" },
+    "cache_key": { "type": ["string", "null"] },
+    "cache_status": { "enum": ["disabled", "hit", "miss", "rebuilt"] }
+  },
+  "$defs": {
+    "selected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source"],
+      "properties": {
+        "value": { "type": "string" },
+        "source": { "enum": ["default", "cli", "project", "target"] }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "engine", "profile", "entry", "host"],
+      "properties": {
+        "target": { "$ref": "#/$defs/selected", "properties": { "value": { "enum": ["native", "wasm32-unknown-unknown", "wasm32-wasip2"] } } },
+        "engine": { "$ref": "#/$defs/selected", "properties": { "value": { "enum": ["aot", "llvm_jit", "mir"] } } },
+        "profile": { "$ref": "#/$defs/selected", "properties": { "value": { "enum": ["normal", "deterministic", "debug", "const"] } } },
+        "entry": { "$ref": "#/$defs/selected", "properties": { "value": { "enum": ["native_main", "reactor", "command"] } } },
+        "host": { "$ref": "#/$defs/selected", "properties": { "value": { "enum": ["none", "native", "wasmtime", "browser"] } } }
+      }
+    },
+    "stream": {
+      "type": "object",
+      "required": ["limit_bytes", "captured_bytes", "discarded_bytes", "complete"],
+      "properties": {
+        "limit_bytes": { "type": ["integer", "null"], "minimum": 0 },
+        "captured_bytes": { "type": ["integer", "null"], "minimum": 0 },
+        "discarded_bytes": { "type": ["integer", "null"], "minimum": 0 },
+        "complete": { "type": ["boolean", "null"] }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "required": ["policy", "stdout", "stderr"],
+      "properties": {
+        "policy": { "enum": ["truncate_and_report", "unknown"] },
+        "stdout": { "$ref": "#/$defs/stream" },
+        "stderr": { "$ref": "#/$defs/stream" }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["logical_id", "sha256"],
+      "properties": {
+        "logical_id": { "type": ["string", "null"] },
+        "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source", "mir", "artifact", "manifest", "request", "profile", "effective_grant", "correlation_id", "stage_evidence"],
+      "properties": {
+        "source": { "$ref": "#/$defs/identity" },
+        "mir": { "$ref": "#/$defs/identity" },
+        "artifact": { "$ref": "#/$defs/identity" },
+        "manifest": { "$ref": "#/$defs/identity" },
+        "request": { "$ref": "#/$defs/identity" },
+        "profile": { "$ref": "#/$defs/identity" },
+        "effective_grant": { "$ref": "#/$defs/identity" },
+        "correlation_id": { "type": ["string", "null"] },
+        "stage_evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

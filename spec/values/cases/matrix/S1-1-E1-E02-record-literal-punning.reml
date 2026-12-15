@@ -1,0 +1,17 @@
+module Spec.Matrix.S1_1.E1.RecordLiteralPunning
+
+use std.errors
+
+type Point = { x: Int64, y: Int64 }
+
+fn main() -> Int64 {
+  let x = 1
+  let y = 2
+  let r1 = { x: 10, y : 20, }
+  let r2 = { x, y }
+  let r3 = Point { x, y }
+  let { x: _, y: _ } = r1
+  let { x: _, y: _ } = r2
+  let { x: _, y: _ } = r3
+  0
+}

@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.B1_1.DslExportMissingAttr
+
+type alias Parser<T> = T
+
+pub fn export_dsl() -> Parser<Int> = 1
+
+fn main() -> Int {
+  export_dsl()
+}

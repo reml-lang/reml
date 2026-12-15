@@ -1,0 +1,17 @@
+module Runtime.Smoke.AuthoringCollectionsBoxLifecycle
+
+fn round_trip_text(value: Str) -> Str {
+  let boxed = Box.of(value)
+  Box.unbox(boxed)
+}
+
+fn consume_with_deref(boxed: Box<Int>) -> Int {
+  *boxed
+}
+
+fn main() -> Int {
+  let _ = round_trip_text("owned payload")
+  let direct = Box.unbox(Box.of(40))
+  let dereferenced = consume_with_deref(Box.of(2))
+  direct + dereferenced - 42
+}

@@ -1,0 +1,4 @@
+fn main() -> Int64 {
+  let _ = std.io.println("reml-jit-stdout")
+  0
+}

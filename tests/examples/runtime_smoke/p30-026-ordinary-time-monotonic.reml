@@ -1,0 +1,9 @@
+module Runtime.Smoke.P30OrdinaryTimeMonotonic
+
+use std.time as Time
+
+fn main() -> Int {
+  match Time.instant_now() with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

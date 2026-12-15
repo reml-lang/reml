@@ -1,0 +1,7 @@
+module MutualB
+
+use package.MutualA as MutualA
+
+pub fn pong(value: Int) -> Int {
+  if value == 0 { 0 } else { 1 + MutualA.ping(value - 1) }
+}

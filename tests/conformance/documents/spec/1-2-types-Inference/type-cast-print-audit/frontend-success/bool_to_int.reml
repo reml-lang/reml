@@ -1,0 +1,8 @@
+module SpecAudit.TypeCastPrint.BoolToInt
+
+fn main() -> Int {
+  let flag = true
+  let n = flag as Int64
+  let _ = println(format("{}", n))
+  0
+}

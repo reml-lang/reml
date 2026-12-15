@@ -1,0 +1,16 @@
+{
+  "audit_id": "examples.std_text.pipeline",
+  "text.grapheme_stats": {
+    "length": 4,
+    "avg_width": 1.25,
+    "script_mix_ratio": 0.5,
+    "rtl_ratio": 0.0,
+    "cache_hits": 1,
+    "cache_miss": 0,
+    "cache_generation": 3,
+    "cache_version": 1,
+    "unicode_version": "16.0.0",
+    "version": "16.0.0",
+    "version_mismatch_evictions": 0
+  }
+}

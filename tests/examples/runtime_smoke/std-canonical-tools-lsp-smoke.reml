@@ -1,0 +1,15 @@
+module Runtime.Smoke.StdCanonicalToolsLsp
+
+use std.collections.list as List
+use std.tools.lsp as Lsp
+
+fn main() -> Int {
+  let diag = Lsp.diagnostic(
+    range: Lsp.range(0, 0, 0, 1),
+    severity: Lsp.DiagnosticSeverity.Warning,
+    message: "demo"
+  )
+  let _json = Lsp.encode_publish("file:///demo.reml", List.singleton(diag))
+  let _ = println("[std-canonical-tools-lsp] publish ok")
+  0
+}

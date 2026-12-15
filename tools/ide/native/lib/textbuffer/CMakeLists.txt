@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.26)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(textbuffer LANGUAGES C)
+    set(CMAKE_C_STANDARD 17)
+    set(CMAKE_C_STANDARD_REQUIRED ON)
+    set(CMAKE_C_EXTENSIONS OFF)
+    include(CTest)
+endif()
+
+add_library(textbuffer STATIC src/textbuffer.c)
+add_library(textbuffer::textbuffer ALIAS textbuffer)
+target_include_directories(textbuffer PUBLIC include)
+
+if(BUILD_TESTING)
+    add_executable(textbuffer_test tests/textbuffer_test.c)
+    target_link_libraries(textbuffer_test PRIVATE textbuffer)
+    add_test(NAME textbuffer COMMAND textbuffer_test)
+endif()

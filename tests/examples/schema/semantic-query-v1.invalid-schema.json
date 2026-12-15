@@ -1,0 +1,79 @@
+{
+  "schema": "reml.semantic-query/0",
+  "producer": {
+    "language_profile": "reml.canonical",
+    "edition": "profile-1",
+    "compiler": "reml-frontend",
+    "compiler_version": "0.0.0",
+    "mir_schema_version": "frontend-mir/0.8"
+  },
+  "definition": {
+    "package_id": "workspace",
+    "module_id": "Schema.SemanticQuery",
+    "def_id": "workspace::Schema.SemanticQuery::identity"
+  },
+  "name": "identity",
+  "visibility": "public",
+  "source": {
+    "sha256": "07496c633ccf9db64bf4d90574d4db2316f160b23332e016a3a1d4b797844089",
+    "span_start": 33,
+    "span_end": 75
+  },
+  "signature": {
+    "parameters": [],
+    "return_type": "Int64",
+    "is_async": false,
+    "is_unsafe": false
+  },
+  "effects": [],
+  "capabilities": [],
+  "allocation_summary": "no_alloc",
+  "trait_witnesses": [],
+  "resolved_calls": [],
+  "typed_projection": {},
+  "mir_projection": {},
+  "dependency_closure": {
+    "schema": "reml.semantic-dependency-closure/1",
+    "status": "complete",
+    "root": "workspace::Schema.SemanticQuery::identity",
+    "nodes": [],
+    "edges": []
+  },
+  "digests": {
+    "source": {
+      "schema": "reml.source-bytes/1",
+      "algorithm": "sha256",
+      "domain": "source",
+      "normalization": "raw-utf8-v1",
+      "sha256": "07496c633ccf9db64bf4d90574d4db2316f160b23332e016a3a1d4b797844089"
+    },
+    "contract_target": {
+      "schema": "reml.canonical-json/1",
+      "algorithm": "sha256",
+      "domain": "contract_target",
+      "normalization": "jcs-integer-v1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "typed": {
+      "schema": "reml.canonical-json/1",
+      "algorithm": "sha256",
+      "domain": "typed",
+      "normalization": "jcs-integer-v1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "mir": {
+      "schema": "reml.canonical-json/1",
+      "algorithm": "sha256",
+      "domain": "mir",
+      "normalization": "jcs-integer-v1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "dependency_closure": {
+      "schema": "reml.canonical-json/1",
+      "algorithm": "sha256",
+      "domain": "dependency_closure",
+      "normalization": "jcs-integer-v1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}

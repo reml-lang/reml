@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.D1.MulDivModLeftAssoc
+
+use std.errors
+
+fn main() -> Int {
+  let x = 20 / 5 / 2
+  let y = 20 % 6 % 4
+  x + y
+}

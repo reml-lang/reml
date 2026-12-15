@@ -1,0 +1,2 @@
+@dsl_export(name: "docs_pipeline", requires_capabilities: ["parse", "core.lsp"])
+pub fn docs_pipeline() -> MarkdownDsl = markdown_parser()

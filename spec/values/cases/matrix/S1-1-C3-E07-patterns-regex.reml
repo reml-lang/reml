@@ -1,0 +1,15 @@
+module Spec.Matrix.S1_1.C3.PatternsRegex
+
+use std.errors
+
+fn classify(text: Str) -> Int {
+  match text with
+  | r"^a+$" as _matched -> 1
+  | _ -> 0
+}
+
+fn main() -> Int {
+  let status = classify("aaa")
+  let _ = println(if status == 1 then "ok" else "ng")
+  0
+}

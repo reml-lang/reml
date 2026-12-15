@@ -1,0 +1,84 @@
+module Runtime.Smoke.AuthoringParsePortableTestEighteenth
+
+// C2 fresh AOT fixture: separator/discard progress, compatibility spellings, and space profile.
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let ascii_lex = Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.ascii_compat())
+  let ascii_config = Parse.run_config.with_lex(config, ascii_lex)
+
+  let sep_many = match Parse.run(
+    Parse.sep_by(Parse.string("a"), Parse.string(",")),
+    "a,a",
+    config,
+  ).value with | Some(_) -> true | Option.None -> false
+  let sep_empty = match Parse.run(
+    Parse.skip_l(Parse.sep_by(Parse.string("a"), Parse.string(",")), Parse.string("z")),
+    "z",
+    config,
+  ).value with | Some("z") -> true | _ -> false
+  let sep1_empty = match Parse.run(
+    Parse.sep_by1(Parse.string("a"), Parse.string(",")),
+    "",
+    config,
+  ).value with | Option.None -> true | Some(_) -> false
+  let trailing_reject = match Parse.run(
+    Parse.sep_by(Parse.string("a"), Parse.string(",")),
+    "a,",
+    config,
+  ).value with | Option.None -> true | Some(_) -> false
+  let empty_item_reject = match Parse.run(
+    Parse.sep_by(Parse.ok("a"), Parse.string(",")),
+    "a",
+    config,
+  ).value with | Option.None -> true | Some(_) -> false
+
+  let skip_l_ok = match Parse.run(
+    Parse.skip_l(Parse.string("("), Parse.string("a")),
+    "(a",
+    config,
+  ).value with | Some("a") -> true | _ -> false
+  let skip_l_with_ok = match Parse.run(
+    Parse.skip_l_with(Parse.string("["), Parse.string("b")),
+    "[b",
+    config,
+  ).value with | Some("b") -> true | _ -> false
+  let skip_r_ok = match Parse.run(
+    Parse.skip_r(Parse.string("a"), Parse.string(")")),
+    "a)",
+    config,
+  ).value with | Some("a") -> true | _ -> false
+  let skip_r_with_ok = match Parse.run(
+    Parse.skip_r_with(Parse.string("b"), Parse.string("]")),
+    "b]",
+    config,
+  ).value with | Some("b") -> true | _ -> false
+  let skip_many_ok = match Parse.run(Parse.skip_many(Parse.string("a")), "aaa", config).value with
+    | Some(_) -> true | Option.None -> false
+  let skip_many_empty_reject = match Parse.run(Parse.skip_many(Parse.ok("a")), "a", config).value with
+    | Option.None -> true | Some(_) -> false
+
+  let unicode_space = match Parse.run(Parse.space(), "\u{3000}", config).value with
+    | Some(_) -> true | Option.None -> false
+  let space_empty_reject = match Parse.run(Parse.space(), "", config).value with
+    | Option.None -> true | Some(_) -> false
+  let ascii_unicode_reject = match Parse.run(Parse.space(), "\u{3000}", ascii_config).value with
+    | Option.None -> true | Some(_) -> false
+  let ascii_space = match Parse.run(Parse.space(), " \t", ascii_config).value with
+    | Some(_) -> true | Option.None -> false
+
+  if !sep_many then { let _ = println("portable parse test eighteenth=sep-many-ng"); 1 }
+  else if !sep_empty then { let _ = println("portable parse test eighteenth=sep-empty-ng"); 1 }
+  else if !sep1_empty then { let _ = println("portable parse test eighteenth=sep1-empty-ng"); 1 }
+  else if !trailing_reject then { let _ = println("portable parse test eighteenth=trailing-ng"); 1 }
+  else if !empty_item_reject then { let _ = println("portable parse test eighteenth=empty-item-ng"); 1 }
+  else if !(skip_l_ok && skip_l_with_ok && skip_r_ok && skip_r_with_ok && skip_many_ok && skip_many_empty_reject)
+  then { let _ = println("portable parse test eighteenth=discard-ng"); 2 }
+  else if !unicode_space then { let _ = println("portable parse test eighteenth=unicode-space-ng"); 3 }
+  else if !space_empty_reject then { let _ = println("portable parse test eighteenth=space-empty-ng"); 3 }
+  else if !ascii_unicode_reject then { let _ = println("portable parse test eighteenth=ascii-unicode-ng"); 3 }
+  else if !ascii_space then { let _ = println("portable parse test eighteenth=ascii-space-ng"); 3 }
+  else { let _ = println("portable parse test eighteenth=ok"); 0 }
+}

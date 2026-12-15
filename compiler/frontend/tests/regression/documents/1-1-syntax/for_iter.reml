@@ -1,0 +1,16 @@
+use std.collections.iter as Iter
+
+fn next_value(index: int) -> Result < Option < (int, int) >, string > {
+  if index < 2 then { Ok(Some((20 + index * 2, index + 1))) }
+  else { Ok(Option.None) }
+}
+
+fn main() -> int {
+  var total = 0
+  for result in Iter.try_unfold(0, next_value) {
+    match result with
+    | Ok(value) -> { total = total + value }
+    | Err(_) -> { return 1 }
+  }
+  total
+}

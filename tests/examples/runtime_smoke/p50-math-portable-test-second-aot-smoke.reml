@@ -1,0 +1,15 @@
+module Runtime.Smoke.P50MathPortableTestSecond
+
+fn truncate_value(value: Float, places: Int) -> Float =
+  std.math.truncate_to(value, places)
+
+fn z_score_value(value: Float, mean: Float, stddev: Float) -> Option<Float> =
+  std.math.z_score(value, mean, stddev)
+
+fn main() -> Int {
+  if truncate_value(12.349, 2) != 12.34 { 1 }
+  else if truncate_value(12.349, 0 - 1) != 12.0 { 2 }
+  else if Option.is_none(z_score_value(50.0, 40.0, 5.0)) { 3 }
+  else if Option.is_some(z_score_value(1.0, 0.0, 0.0)) { 4 }
+  else { 0 }
+}

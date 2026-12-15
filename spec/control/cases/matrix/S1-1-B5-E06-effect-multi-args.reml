@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_1.B5.EffectMultiArgs
+
+effect Math : io {
+  operation add : (Int, Int) -> Int
+}
+
+fn compute() -> Int {
+  perform Math.add(1, 2)
+}
+
+fn main() -> Int {
+  0
+}

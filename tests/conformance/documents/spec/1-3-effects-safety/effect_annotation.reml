@@ -1,0 +1,2 @@
+fn notify() -> () !{io} { println("ready") }
+fn main() -> int { notify(); 42 }

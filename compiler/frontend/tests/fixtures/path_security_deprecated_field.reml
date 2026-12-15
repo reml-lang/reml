@@ -1,0 +1,7 @@
+fn policy(roots: List<PathBuf>) -> SecurityPolicy {
+  SecurityPolicy {
+    allowed_roots: roots,
+    allow_traversal: true,
+    allow_symlinks: false,
+  }
+}

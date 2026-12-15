@@ -1,0 +1,23 @@
+module spec_core.module_use.builtin_iter_only
+
+use std.collections.iter as Iter
+
+fn map_filter(xs: Iter<Int>) -> Iter<Int> {
+  xs
+    |> Iter.map(|x| x + 1)
+    |> Iter.filter(|x| x > 0)
+    |> Iter.drop(1)
+    |> Iter.take(2)
+}
+
+fn flatten(xss: Iter<Iter<Int>>) -> Iter<Int> {
+  Iter.flat_map(xss, |inner| inner)
+}
+
+fn zip_pairs(xs: Iter<Int>, ys: Iter<Int>) -> Iter<(Int, Int)> {
+  Iter.zip(xs, ys)
+}
+
+fn collect_all(xs: Iter<Int>) -> Result<CollectOutcome<List<Int>>, CollectError> {
+  Iter.collect_list(map_filter(xs))
+}

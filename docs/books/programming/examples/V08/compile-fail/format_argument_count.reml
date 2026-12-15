@@ -1,0 +1,6 @@
+module Book.V08.FormatArgumentCount
+
+fn main() -> int {
+  let _ = format("expected={} actual={}", 1)
+  0
+}

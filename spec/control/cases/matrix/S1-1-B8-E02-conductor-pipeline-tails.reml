@@ -1,0 +1,20 @@
+module Spec.Matrix.S1_1.B8.ConductorPipelineTails
+
+fn parser() -> Int = 1
+
+fn pipeline() -> ExecutionGraph<Unit, Int> =
+  std.concurrency.plan.flow(parser)
+
+fn options() -> PlanRunOptions = {
+  execution: {
+    strategy: Serial,
+    error: FailFast,
+    scheduling: Auto,
+    backpressure: Block,
+  },
+  resources: std.concurrency.resource.resource_limit_set.new(None, None),
+}
+
+fn main() -> Int {
+  0
+}

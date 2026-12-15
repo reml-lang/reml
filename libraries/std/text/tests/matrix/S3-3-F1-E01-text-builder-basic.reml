@@ -1,0 +1,38 @@
+module Spec.Matrix.S3_3.F1.TextBuilderBasic
+
+type alias TextBuilder = { parts: List<Str> }
+
+type Unit =
+  | Unit
+
+fn builder() -> TextBuilder =
+  { parts: [] }
+
+fn append(builder: &mut TextBuilder, value: Str) -> Unit {
+  let _ = builder
+  let _ = value
+  Unit
+}
+
+fn push_grapheme(builder: &mut TextBuilder, g: Str) -> Unit {
+  let _ = builder
+  let _ = g
+  Unit
+}
+
+fn reserve(builder: &mut TextBuilder, additional: Int) -> Unit {
+  let _ = builder
+  let _ = additional
+  Unit
+}
+
+fn finish(builder: TextBuilder) -> Str {
+  let _ = builder
+  ""
+}
+
+fn main() -> Str {
+  let b = builder()
+  let _ = finish(b)
+  ""
+}

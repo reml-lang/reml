@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "reml.stdlib-type-implementation-slices/1",
+  "workPackage": "P11b-collections-vec",
+  "sourceArtifact": "docs/plans/reml-stdlib-type-contract-workbench-20260903/data/implementation-alignment-queue.csv",
+  "typeCount": 1,
+  "sliceCount": 1,
+  "preflight": {
+    "status": "PASS",
+    "checkedAt": "2026-09-04T19:31:00+09:00",
+    "sourceTypeApiId": "CURRENT-collections-type:Vec",
+    "existingLifecycleEvidence": [
+      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p05-e01f-vec-evidence.json",
+      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p05-f03-vec-mutated-alias-evidence.json"
+    ],
+    "separateFunctionResidual": {
+      "api": "std.collections.vec.push",
+      "sliceId": "P50-collections-portable-std-test-only-008",
+      "reason": "現行owned mutated alias返却から正準borrow-mut + Unitへの署名移行は型shape確定と分離する"
+    }
+  },
+  "slices": [
+    {
+      "sliceId": "P11B-01-vec-owned-container",
+      "family": "collections-vec",
+      "typeApiIds": [
+        "CURRENT-collections-type:Vec"
+      ],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "Vec<T>をopaque-owned-containerとして確定し、外側owner、要素retain/release、容量拡張、move/borrow/drop不変条件をP05証拠と型契約へ接続する"
+    }
+  ],
+  "closureEvidenceSchema": "reml.stdlib-api-gate-evidence/2",
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

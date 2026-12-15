@@ -1,0 +1,6 @@
+fn main() -> int {
+  let small: i8 = 42 as i8
+  let restored: int = small as int
+  let truncated: int = 3.75 as int
+  restored + truncated - 3
+}

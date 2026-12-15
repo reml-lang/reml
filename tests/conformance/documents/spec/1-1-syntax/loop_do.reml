@@ -1,0 +1,16 @@
+fn items() -> int[2] {
+  let _ = println("items")
+  [20, 22]
+}
+
+fn main() -> int {
+  var total = 0
+  for item in items() do total = total + item
+  for item in [0, 1, 2] do (if item == 0 then continue else println("{item}"))
+  while false do panic("条件が偽なら本体に入らない")
+  while true do break
+  while total < 44 do total = total + 1
+  while let Some(_) = Some(1) do break
+  while let Some(step) = (if total > 42 then Some(1) else Option.None) do total = total - step
+  loop break total
+}

@@ -1,0 +1,13 @@
+module Examples.Wasm.CoreCollections
+
+use std.collections.list as List
+
+// Core Wasmゲストで配列・タプルを作り、リストの先頭と残りを取り出す。
+fn main() -> Int {
+  let _tuple = (1, 2)
+  let _array = [3, 4, 5]
+  let list = List.singleton(7)
+  match List.pop_front(list) with
+    | Option.Some((value, rest)) -> if List.is_empty(rest) then value else 1
+    | Option.None -> 2
+}

@@ -1,0 +1,29 @@
+type Config = { port: int }
+
+fn read_file(path: string) -> Result<string, int> =
+  if path == "" then Err(1) else Ok(path)
+
+fn parse_config(text: string) -> Result<Config, int> =
+  if text == "ok" then Ok({ port: 42 }) else Err(2)
+
+fn validate(config: Config) -> Result<Config, int> =
+  if config.port > 0 then Ok(config) else Err(3)
+
+fn load(path: string) -> Result<Config, int> =
+  path |> try read_file() |> try parse_config() |> validate
+
+fn value(result: Result<Config, int>) -> int =
+  match result with
+  | Err(e) -> e
+  | Ok(config) -> config.port
+
+fn positive(n: int) -> Option<int> = if n > 0 then Some(n) else None
+fn next(n: int) -> Option<int> = n |> try positive() |> positive
+
+fn main() -> int {
+  if (load("") |> value) != 1 || (load("bad") |> value) != 2 then return 4
+  if let Some(n) = next(0) { return 5 }
+  match next(42) with
+  | Some(n) -> if n == value(load("ok")) then n else 6
+  | .None -> 7
+}

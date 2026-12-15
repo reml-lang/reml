@@ -1,0 +1,10 @@
+module Book.V04.InferredIdentity
+
+fn keep(value) {
+  value
+}
+
+fn main() -> int {
+  let answer = keep(42)
+  answer - 42
+}

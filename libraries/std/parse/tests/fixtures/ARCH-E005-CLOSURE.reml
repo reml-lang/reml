@@ -1,0 +1,10 @@
+module StdParse.G1.ArchE005Closure
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let parser = Parse.int10().map(|_| 42).skip_r(Parse.eof())
+  match Parse.run(parser, "41", Parse.run_config.default()).value with
+  | Some(42) -> 0
+  | _ -> 1
+}

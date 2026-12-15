@@ -1,0 +1,64 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.concurrency.channel as Channel
+
+type Summary = { order: Int, text: Str }
+
+fn append_text(text: Str, value: Int) -> Str {
+  "{text}{value}"
+}
+
+fn accumulate(summary: Summary, value: Int) -> Summary {
+  { order: summary.order * 10 + value, text: append_text(summary.text, value) }
+}
+
+fn checked(summary: Summary, value: Int) -> Result<Summary, Str> {
+  if value == 2 then Err("second") else Ok(accumulate(summary, value))
+}
+
+fn values() -> Iter<Int> {
+  List.iter(List.push_back(List.push_back(List.singleton(1), 2), 3))
+}
+
+fn short_circuit(initial: Summary) -> Bool {
+  let (sender, receiver) = Channel.bounded(3)
+  let _ = Channel.try_send(sender, 1)
+  let _ = Channel.try_send(sender, 2)
+  let _ = Channel.try_send(sender, 3)
+  let source = Generator.from_fn(|| match Channel.try_receive(receiver) with
+    | Ok(TryReceiveState.Item(value)) -> Some(value)
+    | _ -> None)
+  match Iter.try_fold(Iter.from_generator(source), initial, checked) with
+    | Err(error) -> error == "second" && (match Channel.try_receive(receiver) with
+      | Ok(TryReceiveState.Item(value)) -> value == 3
+      | _ -> false)
+    | Ok(_) -> false
+}
+
+fn keep_none(_: Option<Int>, _: Int) -> Result<Option<Int>, Str> { Ok(None) }
+fn keep_unit(_: Unit, _: Int) -> Result<Unit, Str> { Ok(()) }
+fn unit_step(_: Unit, _: Int) -> Unit { () }
+
+fn main() -> Int {
+  let initial: Summary = { order: 0, text: "initial:" }
+  let empty: Iter<Int> = Iter.empty()
+  let empty_summary = Iter.fold(empty, initial, accumulate)
+  let summary = Iter.fold(values(), initial, accumulate)
+  let text = Iter.fold(values(), "", append_text)
+  let empty_try: Iter<Int> = Iter.empty()
+  let empty_ok = match Iter.try_fold(empty_try, initial, checked) with
+    | Ok(state) -> state.order == 0 && state.text == "initial:"
+    | Err(_) -> false
+  let none_ok = match Iter.try_fold(values(), None, keep_none) with
+    | Ok(None) -> true
+    | _ -> false
+  let unit_ok = match Iter.try_fold(values(), (), keep_unit) with
+    | Ok(_) -> true
+    | Err(_) -> false
+  let folded_unit: Unit = Iter.fold(values(), (), unit_step)
+  if empty_summary.order != 0 || empty_summary.text != "initial:" || !empty_ok then 1
+  else if summary.order != 123 || summary.text != "initial:123" || text != "123" then 2
+  else if !short_circuit(initial) then 3
+  else if !none_ok || !unit_ok || folded_unit != () then 4
+  else 0
+}

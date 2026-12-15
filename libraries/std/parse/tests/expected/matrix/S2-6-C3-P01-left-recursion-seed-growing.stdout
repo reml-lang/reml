@@ -1,0 +1,1 @@
+{"command":"Check","phase":"Reporting","run_id":"9730acca-0f4a-4a06-8182-905cea1b1bb5","diagnostics":[],"summary":{"inputs":["examples/spec_matrix/S2-6-C3-P01-left-recursion-seed-growing.reml"],"started_at":"-4657-12-08T01:53:13Z","finished_at":"-4657-12-08T01:53:13Z","artifact":null,"stats":{"diagnostic_count":0},"dsl_embeddings":[]},"exit_code":{"label":"success","value":0}}

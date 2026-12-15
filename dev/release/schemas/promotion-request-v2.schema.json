@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/promotion-request-v2.schema.json",
+  "title": "Reml governed local artifact promotion request v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact_sha256", "profile_artifact_sha256", "required_gates", "evidence"],
+  "properties": {
+    "schema": { "const": "reml.promotion-request/2" },
+    "artifact_sha256": { "$ref": "#/definitions/sha256" },
+    "profile_artifact_sha256": { "$ref": "#/definitions/sha256" },
+    "required_gates": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "evidence": { "type": "array", "items": { "$ref": "#/definitions/evidence" } },
+    "waivers": { "type": "array", "items": { "$ref": "#/definitions/waiver" } }
+  },
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim", "impact", "owner", "recheck_method", "expires_at_epoch_seconds", "safe_fallback"],
+      "properties": {
+        "claim": { "type": "string", "minLength": 1 },
+        "impact": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "recheck_method": { "type": "string", "minLength": 1 },
+        "expires_at_epoch_seconds": { "type": "integer", "minimum": 1 },
+        "safe_fallback": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate", "status", "artifact_sha256", "evidence_sha256"],
+      "properties": {
+        "gate": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["pass", "fail", "unknown", "not_applicable", "waived"] },
+        "artifact_sha256": { "$ref": "#/definitions/sha256" },
+        "evidence_sha256": { "$ref": "#/definitions/sha256" },
+        "reason": { "type": ["string", "null"] },
+        "unknown": { "$ref": "#/definitions/unknown" }
+      }
+    },
+    "waiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate", "scope_artifact_sha256", "expires_at_epoch_seconds", "reason", "owner"],
+      "properties": {
+        "gate": { "type": "string", "minLength": 1 },
+        "scope_artifact_sha256": { "$ref": "#/definitions/sha256" },
+        "expires_at_epoch_seconds": { "type": "integer", "minimum": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

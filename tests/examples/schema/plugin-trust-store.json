@@ -1,0 +1,11 @@
+{
+  "schema_version": "reml.plugin.trust-store/1",
+  "keys": [
+    {
+      "key_id": "publisher.example/2026",
+      "public_key": "ea4a6c63e29c520abef5507b132ec5f99546e2f22c12e695e1d28f14cd61b884",
+      "plugin_ids": ["example.analytics"],
+      "expires_at": "2027-06-01T00:00:00Z"
+    }
+  ]
+}

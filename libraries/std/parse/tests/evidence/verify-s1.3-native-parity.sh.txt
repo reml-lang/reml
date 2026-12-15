@@ -1,0 +1,160 @@
+#!/bin/bash
+set -u
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+repo_root=$(CDPATH= cd -- "${script_dir}/../../../../" && pwd)
+run_id=${REML_S1_3_RUN_ID:-"PH1-S1.3-$(date '+%Y%m%dT%H%M%S%z')"}
+out_dir="${repo_root}/reports/build-artifacts/std-parse-production-hardening/${run_id}"
+catalog="${repo_root}/docs/plans/reml-std-parse-production-hardening-20260829/inventories/fixture-catalog.csv"
+frontend=${REML_FRONTEND:-"${repo_root}/compiler/frontend/target/debug/reml_frontend"}
+interpreter=${REML_MIR_RUNNER:-"${repo_root}/compiler/interpreter/target/debug/reml_mir_run"}
+backend=${REML_BACKEND:-"${repo_root}/compiler/backend/llvm/target/debug/reml_backend"}
+llc=${REML_LLVM_LLC:-"/opt/homebrew/opt/llvm@19/bin/llc"}
+clang=${REML_CLANG:-"/opt/homebrew/opt/llvm@19/bin/clang"}
+runtime_rust="${repo_root}/compiler/runtime/target/debug/libreml_runtime.a"
+runtime_native="${repo_root}/compiler/runtime/native/build/libreml_runtime.a"
+sdkroot=${REML_SDKROOT:-"$(xcrun --sdk macosx --show-sdk-path)"}
+
+mkdir -p "${out_dir}"
+sources_file="${out_dir}/sources.txt"
+summary="${out_dir}/summary.csv"
+tool_manifest="${out_dir}/toolchain-sha256.txt"
+implementation_manifest="${out_dir}/implementation-sha256.txt"
+
+awk -F, 'NR > 1 && $1 ~ /^S1-/ { print $2 }' "${catalog}" \
+  | LC_ALL=C sort -u >"${sources_file}"
+
+printf '%s\n' 'source,source_sha256,frontend,mir,backend,llc,link,native,stdout_parity' >"${summary}"
+
+required="${frontend} ${interpreter} ${backend} ${llc} ${clang} ${runtime_rust} ${runtime_native}"
+for path in ${required}; do
+  if [ ! -e "${path}" ]; then
+    printf 'missing prerequisite: %s\n' "${path}" >&2
+    exit 2
+  fi
+done
+
+shasum -a 256 "$0" "${frontend}" "${interpreter}" "${backend}" \
+  "${runtime_rust}" "${runtime_native}" >"${tool_manifest}"
+shasum -a 256 \
+  "${repo_root}/compiler/backend/llvm/src/builtin_api_routes.rs" \
+  "${repo_root}/compiler/backend/llvm/src/codegen.rs" \
+  "${repo_root}/compiler/backend/llvm/src/generated/stdlib_v3/parse.rs" \
+  "${repo_root}/compiler/contracts/data/stdlib/v3/families/parse.json" \
+  "${repo_root}/compiler/contracts/data/stdlib/v3/hook-registry.json" \
+  "${repo_root}/compiler/frontend/src/typeck/driver.rs" \
+  "${repo_root}/compiler/frontend/src/typeck/driver/stdlib_surface/values/parse.rs" \
+  "${repo_root}/compiler/interpreter/src/bin/reml_mir_run.rs" \
+  "${repo_root}/compiler/interpreter/src/lib.rs" \
+  "${repo_root}/compiler/parse-plan/src/lib.rs" \
+  "${repo_root}/compiler/runtime/src/diagnostics/diagnostic_api.rs" \
+  "${repo_root}/compiler/runtime/src/lib.rs" \
+  "${repo_root}/compiler/runtime/src/parse/ffi.rs" \
+  >"${implementation_manifest}"
+
+total=0
+passed=0
+failed=0
+
+while IFS= read -r relative_source; do
+  [ -n "${relative_source}" ] || continue
+  total=$((total + 1))
+  source_path="${repo_root}/${relative_source}"
+  source_sha256=$(shasum -a 256 "${source_path}" | awk '{print $1}')
+  base=$(basename "${relative_source}" .reml)
+  case_dir="${out_dir}/${base}"
+  mkdir -p "${case_dir}"
+  mir="${case_dir}/${base}.mir.json"
+  llvm="${case_dir}/${base}.ll"
+  object="${case_dir}/${base}.o"
+  binary="${case_dir}/${base}"
+
+  frontend_status=fail
+  mir_status=skip
+  backend_status=skip
+  llc_status=skip
+  link_status=skip
+  native_status=skip
+  parity_status=skip
+
+  if "${frontend}" --emit-mir "${mir}" "${source_path}" \
+      >"${case_dir}/frontend.log" 2>&1; then
+    frontend_status=pass
+  fi
+
+  if [ "${frontend_status}" = pass ] && \
+      "${interpreter}" "${mir}" --print-main-result \
+        >"${case_dir}/mir.stdout.log" 2>"${case_dir}/mir.stderr.log"; then
+    mir_status=pass
+  else
+    [ "${frontend_status}" = pass ] && mir_status=fail
+  fi
+
+  if [ "${frontend_status}" = pass ] && \
+      "${backend}" --mir "${mir}" --emit-llvm "${llvm}" --target native \
+        >"${case_dir}/backend.log" 2>&1; then
+    backend_status=pass
+  else
+    [ "${frontend_status}" = pass ] && backend_status=fail
+  fi
+
+  if [ "${backend_status}" = pass ] && \
+      "${llc}" -filetype=obj "${llvm}" -o "${object}" \
+        >"${case_dir}/llc.log" 2>&1; then
+    llc_status=pass
+  else
+    [ "${backend_status}" = pass ] && llc_status=fail
+  fi
+
+  if [ "${llc_status}" = pass ] && \
+      "${clang}" -isysroot "${sdkroot}" -Wl,-syslibroot,"${sdkroot}" \
+        "${object}" "${runtime_rust}" "${runtime_native}" \
+        -Wl,-u,_reml_runtime_unicode_to_casefold \
+        -framework CoreFoundation -framework CoreServices -lSystem -o "${binary}" \
+        >"${case_dir}/link.log" 2>&1; then
+    link_status=pass
+  else
+    [ "${llc_status}" = pass ] && link_status=fail
+  fi
+
+  if [ "${link_status}" = pass ] && \
+      "${binary}" >"${case_dir}/native.stdout.log" 2>"${case_dir}/native.stderr.log"; then
+    native_status=pass
+  else
+    [ "${link_status}" = pass ] && native_status=fail
+  fi
+
+  if [ "${mir_status}" = pass ] && [ "${native_status}" = pass ]; then
+    if cmp -s "${case_dir}/mir.stdout.log" "${case_dir}/native.stdout.log"; then
+      parity_status=pass
+    else
+      parity_status=fail
+      diff -u "${case_dir}/mir.stdout.log" "${case_dir}/native.stdout.log" \
+        >"${case_dir}/stdout.diff" 2>&1 || true
+    fi
+  fi
+
+  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+    "${relative_source}" "${source_sha256}" "${frontend_status}" "${mir_status}" "${backend_status}" \
+    "${llc_status}" "${link_status}" "${native_status}" "${parity_status}" >>"${summary}"
+
+  if [ "${frontend_status}" = pass ] && [ "${mir_status}" = pass ] && \
+      [ "${backend_status}" = pass ] && [ "${llc_status}" = pass ] && \
+      [ "${link_status}" = pass ] && [ "${native_status}" = pass ] && \
+      [ "${parity_status}" = pass ]; then
+    passed=$((passed + 1))
+    printf 'PASS %s\n' "${relative_source}"
+  else
+    failed=$((failed + 1))
+    printf 'FAIL %s (frontend=%s mir=%s backend=%s llc=%s link=%s native=%s parity=%s)\n' \
+      "${relative_source}" "${frontend_status}" "${mir_status}" "${backend_status}" \
+      "${llc_status}" "${link_status}" "${native_status}" "${parity_status}" >&2
+  fi
+done <"${sources_file}"
+
+printf 'S1.3 native parity: total=%d passed=%d failed=%d run=%s\n' \
+  "${total}" "${passed}" "${failed}" "${run_id}"
+
+if [ "${failed}" -ne 0 ]; then
+  exit 1
+fi

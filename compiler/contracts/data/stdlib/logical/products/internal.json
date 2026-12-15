@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "reml.stdlib-product-catalog/1",
+  "product": "internal",
+  "projectionTarget": "no-public-projection",
+  "unsupportedPolicy": "not-applicable",
+  "publicProjectionAllowed": false,
+  "count": 9,
+  "entries": [
+    {
+      "apiId": "IAPI-25F59D930374",
+      "canonicalName": "std.system.runtime.acquire_bridge",
+      "candidateName": "std.system.runtime.acquire_bridge",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    },
+    {
+      "apiId": "IAPI-53E2D1E03568",
+      "canonicalName": "std.system.runtime.execution_scope",
+      "candidateName": "std.system.runtime.execution_scope",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    },
+    {
+      "apiId": "IAPI-B22DE028744E",
+      "canonicalName": "std.system.runtime.family_tag",
+      "candidateName": "std.system.runtime.family_tag",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    },
+    {
+      "apiId": "IAPI-0CE269F27CFE",
+      "canonicalName": "std.system.runtime.get_capability_registry",
+      "candidateName": "std.system.runtime.get_capability_registry",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    },
+    {
+      "apiId": "IAPI-48F026A5CA67",
+      "canonicalName": "std.system.runtime.get_default_scheduler",
+      "candidateName": "std.system.runtime.get_default_scheduler",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    },
+    {
+      "apiId": "IAPI-52688A0168AC",
+      "canonicalName": "std.system.runtime.register_bridge",
+      "candidateName": "std.system.runtime.register_bridge",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    },
+    {
+      "apiId": "IAPI-0A67589262B7",
+      "canonicalName": "std.system.runtime.verify_capability",
+      "candidateName": "std.system.runtime.verify_capability",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    },
+    {
+      "apiId": "IAPI-722BD35EA98E",
+      "canonicalName": "std.system.runtime.verify_capability_stage",
+      "candidateName": "std.system.runtime.verify_capability_stage",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    },
+    {
+      "apiId": "IAPI-3B1C26271FE0",
+      "canonicalName": "std.system.runtime.verify_requirement_set",
+      "candidateName": "std.system.runtime.verify_requirement_set",
+      "kind": "function",
+      "family": "system",
+      "product": "internal",
+      "defaultPublicVisibility": false,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "physicalSurfaceCount": 1
+    }
+  ]
+}

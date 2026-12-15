@@ -1,0 +1,14 @@
+module Spec.Language.Chapter1.ActivePatterns.Guard
+
+use std.errors
+
+pattern (|Positive|_|)(n: Int) = if n > 0 then Some(n) else None
+
+fn classify(n: Int) -> Str = {
+  match n with
+  | (|Positive|_|) v when v > 10 -> "big"
+  | (|Positive|_|) _ -> "small"
+  | _ -> "non-positive"
+}
+
+fn main() -> Str = classify(12)

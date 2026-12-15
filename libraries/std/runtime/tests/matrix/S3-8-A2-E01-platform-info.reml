@@ -1,0 +1,80 @@
+module Spec.Matrix.S3_8.A2.PlatformInfo
+
+type Option<T> =
+  | Some(T)
+  | None
+
+
+type PlatformInfo = {
+  os: OS,
+  arch: Architecture,
+  family: TargetFamily,
+  variant: Option<Str>,
+  features: List<Str>,
+  runtime_capabilities: List<RuntimeCapability>,
+  target_capabilities: List<TargetCapability>,
+  profile_id: Option<Str>,
+  triple: Option<Str>,
+  stdlib_version: Option<Str>,
+  runtime_revision: Option<Str>,
+}
+
+type OS =
+  | Windows
+  | Linux
+  | MacOS
+  | FreeBSD
+  | Wasm
+  | Other(Str)
+
+type Architecture =
+  | X64
+  | ARM64
+  | X86
+  | ARM
+  | WASM32
+  | RISCV64
+  | Other(Str)
+
+type TargetFamily =
+  | Unix
+  | Windows
+  | Wasm
+  | Other(Str)
+
+type RuntimeCapability =
+  | SIMD
+  | HardwareRng
+  | AsyncScheduler
+  | RegexJit
+
+type TargetCapability =
+  | UnicodeNfc
+  | FilesystemCaseSensitive
+  | MonotonicClock
+
+fn platform_info() -> PlatformInfo = {
+  os: MacOS,
+  arch: ARM64,
+  family: Unix,
+  variant: None,
+  features: ["fast-io"],
+  runtime_capabilities: [SIMD, RegexJit],
+  target_capabilities: [UnicodeNfc, FilesystemCaseSensitive, MonotonicClock],
+  profile_id: Some("local"),
+  triple: Some("aarch64-apple-darwin"),
+  stdlib_version: Some("3.8.0"),
+  runtime_revision: Some("rev-001"),
+}
+
+fn platform_capabilities() -> List<RuntimeCapability> = platform_info().runtime_capabilities
+fn target_capabilities() -> List<TargetCapability> = platform_info().target_capabilities
+
+fn has_target_capability(cap: TargetCapability) -> Bool =
+  true
+
+fn main() -> Bool {
+  let _ = platform_capabilities()
+  let _ = target_capabilities()
+  has_target_capability(UnicodeNfc)
+}

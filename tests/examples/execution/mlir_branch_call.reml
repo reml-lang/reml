@@ -1,0 +1,15 @@
+fn choose(flag: bool) -> i64 {
+  if flag {
+    let _ = std.io.println("then")
+    42
+  } else {
+    let _ = std.io.println("else")
+    7
+  }
+}
+
+fn main() -> i64 {
+  let first = choose(true)
+  let second = choose(false)
+  if second == 7 { first } else { 1 }
+}

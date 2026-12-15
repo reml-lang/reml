@@ -1,0 +1,36 @@
+module tooling.e2e.async_await_scheduler_wait
+
+
+extern "C" fn reml_async_sleep_ms(ms: Int) -> Int;
+extern "C" fn reml_async_wait_io_ms(ms: Int) -> Int;
+extern "C" fn reml_async_cancel_token_new() -> Ptr<UInt8>;
+extern "C" fn reml_async_cancel_token_free(token: Ptr<UInt8>) -> Int;
+extern "C" fn reml_async_cancel_after_ms(ms: Int, token: Ptr<UInt8>) -> Int;
+extern "C" fn reml_async_sleep_ms_cancelable(ms: Int, token: Ptr<UInt8>) -> Int;
+
+fn timer_future() -> Future<Int> =
+  async {
+    let _ = reml_async_sleep_ms(20)
+    40
+  }
+
+fn io_future() -> Future<Int> =
+  async {
+    let _ = reml_async_wait_io_ms(10)
+    2
+  }
+
+fn cancel_future() -> Future<Bool> =
+  async {
+    let token = reml_async_cancel_token_new()
+    let _ = reml_async_cancel_after_ms(5, token)
+    let cancelled = reml_async_sleep_ms_cancelable(50, token)
+    cancelled != 0
+  }
+
+pub fn main() -> Int {
+  let a = await timer_future()
+  let b = await io_future()
+  let c = await cancel_future()
+  if c then a + b else 0
+}

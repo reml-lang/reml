@@ -1,0 +1,7 @@
+module Book.V01.LocalSuccess
+
+fn main() -> int {
+  let success_code = 0
+  success_code
+}
+

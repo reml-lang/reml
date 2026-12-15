@@ -1,0 +1,41 @@
+module Runtime.Smoke.AuthoringParsePrecedenceBuilderLifecycle
+
+use std.parse as Parse
+
+fn subtract_values(left: Int, right: Int) -> Int {
+  left - right
+}
+
+fn main() -> Int {
+  println("authoring parse precedence builder lifecycle=start")
+  let atom = Parse.map(Parse.string("a"), |_| 10)
+  let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
+  let base = Parse.op.precedence(atom, {})
+  let copied = base
+  let configured = base.level(|level| level.infixl(subtract))
+  let base_parser = base.build()
+  let copied_parser = copied.build()
+  let configured_parser = configured.build()
+
+  let base_ok = match Parse.run(base_parser, "a", Parse.run_config.default()).value with
+    | Some(10) -> true
+    | _ -> false
+  let copied_ok = match Parse.run(copied_parser, "a", Parse.run_config.default()).value with
+    | Some(10) -> true
+    | _ -> false
+  let configured_ok = match Parse.run(
+    configured_parser,
+    "a-a",
+    Parse.run_config.default(),
+  ).value with
+    | Some(0) -> true
+    | _ -> false
+
+  if base_ok && copied_ok && configured_ok then {
+    println("authoring parse precedence builder lifecycle=ok")
+    0
+  } else {
+    println("authoring parse precedence builder lifecycle=ng")
+    1
+  }
+}

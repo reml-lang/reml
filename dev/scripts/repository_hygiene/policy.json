@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "reml.repository-hygiene-policy/1",
+  "largeFileThresholdBytes": 5242880,
+  "largeAssetGroups": [
+    {
+      "pathPrefix": "docs/books/programming/book.md",
+      "maxFiles": 1,
+      "owner": "docs/books/programming",
+      "purpose": "reviewable collected manuscript generated from 15 current volumes",
+      "retention": "regenerate from docs/books/programming/volumes and verify with dev/books/build.mjs"
+    },
+    {
+      "pathPrefix": "libraries/std/api/implementation-ledger.json",
+      "maxFiles": 1,
+      "owner": "libraries/std/api",
+      "purpose": "標準 API 索引・実装追跡・契約検査に使う 2,419 候補の台帳",
+      "retention": "API 契約の入力として保持し、dev/stdlib_api/run.mjs で検査する"
+    },
+    {
+      "pathPrefix": "docs/reference/stdlib-api/api-reference.json",
+      "maxFiles": 1,
+      "owner": "libraries/std/api",
+      "purpose": "Web版の標準APIリファレンスとLSPのAPI検索が共用する生成データ",
+      "retention": "標準APIの契約データを更新したときに dev/stdlib_api/generate_p70_stdlib_reference.py で再生成する"
+    }
+  ],
+  "generatedWorkflowPrefixes": [
+    "compiler/frontend/target/",
+    "compiler/backend/llvm/target/",
+    "compiler/execution/target/",
+    "tools/reml/target/",
+    "runtime/target/",
+    "tools/ide/desktop/node_modules/",
+    "tools/ide/desktop/rust/target/debug/reml_ide_backend",
+    "tools/wasm-browser/node_modules/",
+    "runtime/native/build/"
+  ]
+}

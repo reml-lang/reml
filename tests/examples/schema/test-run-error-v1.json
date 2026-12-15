@@ -1,0 +1,17 @@
+{
+  "schema": "reml.test-run-error/1",
+  "execution_mode": "first_class",
+  "stage": "selection",
+  "inputs": ["example.reml"],
+  "test_id": "workspace::example.reml::absent",
+  "selection": {
+    "discovered": 1,
+    "after_cfg": 1,
+    "after_ignore": 1,
+    "after_tag": 1,
+    "after_id_filter": 0,
+    "after_shard": 0
+  },
+  "diagnostic": { "code": "test.selection.no_match", "message": "" },
+  "causes": []
+}

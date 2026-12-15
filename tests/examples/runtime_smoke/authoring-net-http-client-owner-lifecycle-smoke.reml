@@ -1,0 +1,16 @@
+module Runtime.Smoke.AuthoringNetHttpClientOwnerLifecycle
+
+use std.collections.map as Map
+use std.net.http as Http
+
+fn main() -> Int {
+  let client = Http.client({
+    timeout_ms: Some(1500),
+    max_redirects: 2,
+    default_headers: Map.empty_map(),
+  })
+  let transferred = client
+
+  println("authoring net http client owner lifecycle=ok")
+  0
+}

@@ -1,0 +1,9 @@
+module Book.V06.MapKeyTypeDrift
+
+use std.collections.map as Map
+
+fn main() -> int {
+  let first = Map.insert(Map.empty_map(), "chapter", 6)
+  let _second = Map.insert(first, 7, 8)
+  0
+}

@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B4a.LetPatterns
+
+fn main() -> Int {
+  let (lhs, rhs) = (1, 2)
+  let _ = (lhs, rhs)
+  0
+}

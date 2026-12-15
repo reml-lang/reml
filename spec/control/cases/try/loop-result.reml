@@ -1,0 +1,21 @@
+fn next(i: int, broken: bool) -> Result<Option<int>, int> =
+  if i == 0 then Ok(Some(42)) else
+  if broken then Err(7) else Ok(None)
+fn collect(broken: bool) -> Result<int, int> {
+  var count = 0
+  var total = 0
+  while let Some(n) = try next(count, broken) {
+    count += 1
+    total += n
+  }
+  Ok(total)
+}
+fn check(broken: bool) -> int =
+  match collect(broken) with
+  | Ok(n) -> n
+  | Err(e) -> 0 - e
+fn main() -> int {
+  if check(false) != 42 then return 1
+  if check(true) != -7 then return 2
+  42
+}

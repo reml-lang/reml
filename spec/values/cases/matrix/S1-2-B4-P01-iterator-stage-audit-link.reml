@@ -1,0 +1,16 @@
+module Spec.Matrix.S1_2.B4.IteratorStageAuditLink
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+effect IterAudit : io {
+  operation probe : Option<Int> -> Unit
+}
+
+fn main() -> Int {
+  perform IterAudit.probe(Some(1))
+  0
+}

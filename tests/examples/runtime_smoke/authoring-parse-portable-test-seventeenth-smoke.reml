@@ -1,0 +1,113 @@
+module Runtime.Smoke.AuthoringParsePortableTestSeventeenth
+
+// C2 fresh AOT fixture: spaces0/Span/spanned and versioned stream factories/cancel.
+
+use std.parse as Parse
+
+fn verify_stream() -> Result<Int, StreamAccessError> {
+  let config = Parse.run_config.default()
+  let ascii_lex = Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.ascii_compat())
+  let ascii_config = Parse.run_config.with_lex(config, ascii_lex)
+
+  let spaces_empty = match Parse.run(
+    Parse.skip_l(Parse.spaces0(), Parse.string("x")),
+    "x",
+    config,
+  ).value with | Some("x") -> true | _ -> false
+  let spaces_unicode = match Parse.run(
+    Parse.skip_l(Parse.spaces0(), Parse.string("x")),
+    " \t\u{3000}x",
+    config,
+  ).value with | Some("x") -> true | _ -> false
+  let spaces_ascii = Parse.run_partial(
+    Parse.map(Parse.then(Parse.spaces0(), Parse.position()), |(_, position)| position.start.byte == 0),
+    "\u{3000}",
+    ascii_config,
+  )
+  let spaces_ascii_nonconsume = match (spaces_ascii.result.value, spaces_ascii.rest) with
+    | (Some(true), Some(_)) -> true
+    | _ -> false
+
+  let span = Parse.span(1, 2, 3, 4, 5, 6)
+  let span_ok = span.start.byte == 1 &&
+    span.start.line == 2 &&
+    span.start.column == 3 &&
+    span.end.byte == 4 &&
+    span.end.line == 5 &&
+    span.end.column == 6
+  let empty = Parse.span.empty()
+  let empty_ok = empty.start.byte == 0 &&
+    empty.start.line == 1 &&
+    empty.start.column == 1 &&
+    empty.end.byte == 0 &&
+    empty.end.line == 1 &&
+    empty.end.column == 1
+  let spanned_ok = match Parse.run(
+    Parse.map(Parse.spanned(Parse.string("ab")), |(value, captured)|
+      value == "ab" && captured.start.byte == 0 && captured.end.byte == 2
+    ),
+    "ab",
+    config,
+  ).value with | Some(true) -> true | _ -> false
+
+  let _demand = Parse.stream.DemandHint()
+  let synthetic = Parse.stream.StreamOutcome(42)
+  let synthetic_ok = match try Parse.stream.state(synthetic) with
+    | StreamState.Complete(parsed, _) -> parsed.value == Some(42)
+    | _ -> false
+
+  let stream_config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
+  let pending_v1 = Parse.stream.run_stream(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    stream_config,
+  )
+  let continuation_v1 = try Parse.stream.take_continuation(pending_v1)
+  let wrong_v2 = Parse.stream.resume_v2(continuation_v1, "")
+  let cancelled_v1 = Parse.stream.cancel(continuation_v1)
+  let cancel_v1_ok = match (
+    try Parse.stream.state(pending_v1),
+    Parse.stream.state_v2(wrong_v2),
+    try Parse.stream.state(cancelled_v1),
+  ) with
+  | (StreamState.NeedMore, Err(StreamAccessError.WrongGeneration(2, 1)),
+     StreamState.Cancelled) -> true
+  | _ -> false
+
+  let pending_v2 = Parse.stream.run_stream_v2(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let continuation_v2 = try Parse.stream.take_continuation_v2(pending_v2)
+  let wrong_v1 = Parse.stream.resume(continuation_v2, "")
+  let cancelled_v2 = Parse.stream.cancel_v2(continuation_v2)
+  let cancel_v2_ok = match (
+    try Parse.stream.state_v2(pending_v2),
+    Parse.stream.state(wrong_v1),
+    try Parse.stream.state_v2(cancelled_v2),
+  ) with
+  | (StreamState.NeedMore, Err(StreamAccessError.WrongGeneration(1, 2)),
+     StreamState.Cancelled) -> true
+  | _ -> false
+
+  let status = if !spaces_empty
+  then { let _ = println("portable parse test seventeenth=spaces-empty-ng"); 1 }
+  else if !spaces_unicode
+  then { let _ = println("portable parse test seventeenth=spaces-unicode-ng"); 1 }
+  else if !spaces_ascii_nonconsume
+  then { let _ = println("portable parse test seventeenth=spaces-ascii-ng"); 1 }
+  else if !(span_ok && empty_ok && spanned_ok)
+  then { let _ = println("portable parse test seventeenth=span-ng"); 2 }
+  else if !synthetic_ok
+  then { let _ = println("portable parse test seventeenth=factory-ng"); 3 }
+  else if !(cancel_v1_ok && cancel_v2_ok)
+  then { let _ = println("portable parse test seventeenth=cancel-ng"); 4 }
+  else { let _ = println("portable parse test seventeenth=ok"); 0 }
+  Ok(status)
+}
+
+fn main() -> Int =
+  match verify_stream() with
+  | Ok(status) -> status
+  | Err(_) -> 5

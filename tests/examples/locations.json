@@ -1,0 +1,19 @@
+{
+  "tests/examples/interpreter": "compiler/interpreter/tests/examples",
+  "tests/examples/cli": "compiler/frontend/tests/cli_examples",
+  "tests/expected/cli": "compiler/frontend/tests/golden/cli",
+  "tests/examples/dsl_paradigm": "libraries/std/parse/tests/dsl_paradigm",
+  "tests/expected/dsl_paradigm": "libraries/std/parse/tests/expected/dsl_paradigm",
+  "tests/examples/algebraic-effects": "tests/integration/effects",
+  "tests/examples/language-impl-samples": "tests/integration/language/inputs",
+  "tests/expected/language-impl-samples": "tests/integration/language/expected",
+  "tests/language-impl-samples/schemas": "tests/integration/language/schemas",
+  "tests/examples/native": "tests/integration/native/inputs",
+  "tests/expected/native": "tests/integration/native/expected",
+  "tests/examples/ffi": "tests/integration/ffi/inputs",
+  "tests/expected/ffi": "tests/integration/ffi/expected",
+  "spec/grammar/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest": "spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest",
+  "spec/grammar/cases/matrix/S1-1-B1_1-E08-dsl-export-category-mismatch": "spec/boundaries/cases/matrix/S1-1-B1_1-E08-dsl-export-category-mismatch",
+  "spec/grammar/cases/matrix/S1-1-B1_1-E09-dsl-export-missing-attr": "spec/boundaries/cases/matrix/S1-1-B1_1-E09-dsl-export-missing-attr",
+  "spec/grammar/cases/matrix/S1-1-B1_1-E10-dsl-export-missing-symbol": "spec/boundaries/cases/matrix/S1-1-B1_1-E10-dsl-export-missing-symbol"
+}

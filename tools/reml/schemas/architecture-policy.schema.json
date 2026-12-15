@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/architecture-policy.schema.json",
+  "title": "Reml architecture policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "default_action"],
+  "properties": {
+    "schema": { "const": "reml.architecture-policy/1" },
+    "strict_parse": { "type": "boolean" },
+    "default_action": { "enum": ["allow", "deny"] },
+    "external_modules": { "type": "array", "items": { "$ref": "#/definitions/pattern" }, "uniqueItems": true },
+    "layers": { "type": "array", "items": { "$ref": "#/definitions/layer" } },
+    "rules": { "type": "array", "items": { "$ref": "#/definitions/rule" } },
+    "exceptions": { "type": "array", "items": { "$ref": "#/definitions/exception" } }
+  },
+  "definitions": {
+    "pattern": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z_][A-Za-z0-9_.]*(\\.\\*)?$" },
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layer": { "type": "string", "minLength": 1 },
+        "module": { "$ref": "#/definitions/pattern" }
+      },
+      "oneOf": [
+        { "required": ["layer"] },
+        { "required": ["module"] }
+      ]
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "modules"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "modules": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/pattern" }, "uniqueItems": true }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to", "action"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from": { "$ref": "#/definitions/selector" },
+        "to": { "$ref": "#/definitions/selector" },
+        "action": { "enum": ["allow", "deny"] }
+      }
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from_module", "to_module", "expires_at_epoch_seconds", "reason"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from_module": { "type": "string", "minLength": 1 },
+        "to_module": { "type": "string", "minLength": 1 },
+        "expires_at_epoch_seconds": { "type": "integer", "minimum": 1 },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

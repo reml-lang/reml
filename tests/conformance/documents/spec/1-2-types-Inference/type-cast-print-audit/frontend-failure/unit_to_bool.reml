@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.UnitToBool
+
+fn main() -> Int {
+  let value = () as Bool
+  let _ = value
+  0
+}

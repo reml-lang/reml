@@ -1,0 +1,17 @@
+module Spec.StdTime.TimeEffectAudit.SleepZeroFallback
+
+use std.concurrency.task as Task
+
+effect Time : time {
+  operation sleep : (Duration, Cancellation) -> Result<(), AsyncError>
+}
+
+fn main() -> Int {
+  let result = Task.with_task_scope(|scope| {
+    let cancellation = Task.cancellation(scope)
+    perform Time.sleep((std.time.duration.seconds(0), cancellation))
+  })
+  match result with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

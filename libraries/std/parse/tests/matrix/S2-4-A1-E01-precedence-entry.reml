@@ -1,0 +1,18 @@
+module Spec.Matrix.S2_4.A1.PrecedenceEntry
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc = Lex.spaceOrTabsOrNewlines |> Parse.skip_many
+let atom: Parser<Int> = ok(1)
+
+let expr: Parser<Int> =
+  precedence(atom, { operand_label: "expression", space: sc })
+    .level(|lvl| {
+      lvl.infixl(Lex.symbol(sc, "+").map(|_| (|a, b| a + b)))
+    })
+    .build()
+
+fn main() -> Str {
+  "ok"
+}

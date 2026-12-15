@@ -1,0 +1,40 @@
+use std.system.runtime.realtime as Realtime
+
+fn completed() -> Result<Int64, Str> = Ok(42)
+
+fn declined() -> Result<Int64, Str> = Err("処理の失敗")
+
+fn nested() -> Result<Int64, Str> {
+  match Realtime.with_scheduler(RealTimeSchedulingPolicy.RoundRobin, 1 as Int32, completed) with
+  | Ok(value) -> Ok(value)
+  | Err(_) -> Err("内側の範囲が失敗しました")
+}
+
+fn check_body_error() -> Bool {
+  match Realtime.with_scheduler(RealTimeSchedulingPolicy.Normal, 0 as Int32, declined) with
+  | Err(RealTimeScopeError.Body(message)) -> message == "処理の失敗"
+  | _ -> false
+}
+
+fn check_invalid_priority() -> Bool {
+  match Realtime.with_scheduler(RealTimeSchedulingPolicy.Normal, 1 as Int32, completed) with
+  | Err(RealTimeScopeError.Setup(error)) -> match error.kind with
+    | RealTimeErrorKind.InvalidPolicy -> true
+    | _ -> false
+  | _ -> false
+}
+
+fn main() -> Int64 {
+  match Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as Int32, nested) with
+  | Ok(value) -> if value == 42 && check_body_error() && check_invalid_priority() then 42 else 4
+  | Err(scope_error) -> {
+      match scope_error with
+      | RealTimeScopeError.Setup(error) -> {
+          match error.kind with
+          | RealTimeErrorKind.Unsupported -> 76
+          | RealTimeErrorKind.PermissionDenied -> 77
+          | _ -> 5
+        }
+      | _ -> 6
+    }
+}

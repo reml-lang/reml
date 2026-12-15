@@ -1,0 +1,28 @@
+module Runtime.Smoke.AuthoringParseLimitsEarlyReturn
+
+use std.parse as Parse
+
+fn finish_early(flag: Bool) -> Int {
+  let original = Parse.parse_limits.new(-1, -1, -1, -1, -1)
+  let copied = original
+  if flag then {
+    return 0
+  } else {
+    let config = Parse.run_config.with_limits(Parse.run_config.default(), copied)
+    let parsed = Parse.run(Parse.string("x"), "x", config)
+    match parsed.value with
+      | Some("x") -> 0
+      | _ -> 1
+  }
+}
+
+fn main() -> Int {
+  let status = finish_early(true)
+  if status == 0 then {
+    println("authoring parse limits early return=ok")
+    0
+  } else {
+    println("authoring parse limits early return=ng")
+    1
+  }
+}

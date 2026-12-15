@@ -1,0 +1,9 @@
+module Book.V15.ReleaseDecision
+
+fn promotable(tests: bool, evidence: bool, rollback: bool, unknowns: int) -> bool {
+  tests && evidence && rollback && unknowns == 0
+}
+
+fn main() -> int {
+  if promotable(true, true, true, 0) then 0 else 1
+}

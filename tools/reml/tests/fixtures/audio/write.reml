@@ -1,0 +1,26 @@
+module Tests.Audio.Write
+use package(Sound).sound as Sound
+use package(Graph).graph as Graph
+
+@requires_capability(id: "io.fs.write", stage: "stable")
+fn main() -> int {
+  let format = Sound.mono() with { voices: 1 }
+  let tone = Graph.impulse() |> Graph.gain(2.0) |> Graph.output(frames: 16)
+  match Sound.write_wav("impulse.wav", format, tone) with
+  | Ok(saved) -> { if saved.frames != 16 || saved.clipped != 1 then return 1 }
+  | Err(_) -> return 2
+  let note = Sound.schedule(tone, Sound.frame(0))
+  match Sound.write_sequence("impulse.wav", format, [note, note]) with
+  | Err(.Session(_)) -> ()
+  | _ -> return 3
+  match Sound.write_sequence("impulse.wav", format, []) with
+  | Err(.Timing(_)) -> ()
+  | _ -> return 4
+  let late = Sound.schedule(tone, Sound.frame(16777216))
+  match Sound.write_sequence("impulse.wav", format, [late]) with
+  | Err(.TooLarge) -> ()
+  | _ -> return 5
+  match Sound.write_wav("absent/impulse.wav", format, tone) with
+  | Err(.Write(_)) -> 0
+  | _ -> 6
+}

@@ -1,0 +1,8 @@
+module Book.V10.SleepType
+
+use std.concurrency.task as Task
+
+fn main() -> int {
+  let _ = Task.sleep_async(10)
+  0
+}

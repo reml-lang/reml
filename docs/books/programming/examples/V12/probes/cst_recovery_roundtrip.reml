@@ -1,0 +1,29 @@
+module Book.V12.ProbeCstRecoveryRoundtrip
+use std.parse as Parse
+use std.text.pretty as Pretty
+
+fn main() -> int {
+  let profile = Parse.recovery_profile.with_sync_token(
+    Parse.recovery_profile.new(Parse.recovery_mode.collect(), 1),
+    ";",
+  )
+  let config = Parse.run_config.with_recovery(Parse.run_config.default(), profile)
+  let parser = Parse.recover_with_insert(
+    Parse.int10(),
+    Parse.symbol(Parse.ok(()), ";"),
+    "0",
+    "fallback",
+  )
+  let result = std.parse.cst.run_with_cst(parser, "x;rest", config)
+  match result.value with
+  | Some(output) -> {
+      let rendered = Pretty.render(
+        Pretty.cst_doc(Pretty.cst_printer(), output.cst),
+        80,
+      )
+      if result.recovered && output.ast == "fallback" && rendered == "x;"
+      then 0
+      else 1
+    }
+  | Option.None -> 1
+}

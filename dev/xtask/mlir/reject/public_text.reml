@@ -1,0 +1,2 @@
+pub fn echo(value: Str) -> Str = value
+fn main() -> i64 = 42

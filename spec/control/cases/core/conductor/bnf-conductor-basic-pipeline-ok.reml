@@ -1,0 +1,16 @@
+module Spec.Language.Chapter1.Conductor.Basic
+
+fn source() -> Int = 40
+
+fn dashboard(value: Int) -> Int = value + 2
+
+// BNF: 通常の関数呼出しで構築する型付き実行グラフ。
+fn telemetry() -> ExecutionGraph<Unit, Int> =
+  std.concurrency.plan.then_step(
+    std.concurrency.plan.flow(source),
+    dashboard,
+  )
+
+fn main() -> Str {
+  "execution-graph-ready"
+}

@@ -1,0 +1,28 @@
+module Runtime.Smoke.StdCanonicalEncodeManifestDslFixed
+
+use std.collections.list as List
+use std.collections.iter as Iter
+use std.collections.set as Set
+use std.encode.manifest as Manifest
+use std.path as Path
+
+fn compile_only_update_and_iter(manifest: Manifest, signature: DslExportSignature<Json>) -> Int {
+  let updated = Manifest.update_dsl_signature(manifest, "sample", signature)
+  let _ = Manifest.validate_manifest(updated)
+  let _ = updated
+    |> Manifest.iter_dsl
+    |> Iter.take(1)
+    |> Iter.collect_list
+  0
+}
+
+fn run_manifest_dsl_lane(path: Path) -> Result<Set<EffectTag>, Diagnostic> !{io, config} {
+  let manifest = try Manifest.load_manifest(path)
+  let _ = try Manifest.validate_manifest(manifest)
+  Manifest.declared_effects(manifest, "sample")
+}
+
+fn main() -> Int !{io, config} {
+  let path = Path.from_string("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml")
+  if Result.is_ok(run_manifest_dsl_lane(path)) then 0 else 1
+}

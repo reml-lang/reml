@@ -1,0 +1,121 @@
+module Runtime.Smoke.CollectionsFloatKeys
+
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+use std.collections.set as Set
+use std.collections.table as Table
+
+fn first_nan() -> Float { 0.0 / 0.0 }
+fn second_nan() -> Float {
+  let inf = 1.0 / 0.0
+  inf - inf
+}
+
+fn order_digit(order: Int, value: Float) -> Int {
+  let digit = if value != value then 6
+    else if value < -1.0 then 1
+    else if value < 0.0 then 2
+    else if value == 0.0 then 3
+    else if value <= 1.0 then 4
+    else 5
+  order * 10 + digit
+}
+
+fn zero_sign(acc: Int, value: Float) -> Int {
+  acc * 10 + (if 1.0 / value < 0.0 then 2 else 1)
+}
+
+fn collected_zero(first: Float, second: Float, sign: Int) -> Bool {
+  let items = List.push_front(List.singleton(second), first)
+  match Iter.collect_set(List.iter(items)) with
+    | Ok(result) -> {
+      let set = result.value
+      Set.len(set) == 1 && Set.contains(set, 0.0) && Set.contains(set, -0.0) &&
+        Iter.fold(List.iter(Set.to_list(set)), 0, zero_sign) == sign
+    }
+    | Err(_) -> false
+}
+
+fn set_order(nan: Float, other_nan: Float) -> Bool {
+  let items = List.singleton(nan)
+    |> List.push_front(1.0 / 0.0)
+    |> List.push_front(1.0)
+    |> List.push_front(0.0)
+    |> List.push_front(-1.0)
+    |> List.push_front(-1.0 / 0.0)
+    |> List.push_front(other_nan)
+  match Iter.collect_set(List.iter(items)) with
+    | Ok(result) -> Set.len(result.value) == 6 && Set.contains(result.value, second_nan()) &&
+        Iter.fold(List.iter(Set.to_list(result.value)), 0, order_digit) == 123456
+    | Err(_) -> false
+}
+
+fn pair_keys(order: Int, entry: (Float, Int)) -> Int {
+  order_digit(order, entry.0)
+}
+
+fn maps_agree(nan: Float, other_nan: Float) -> Bool {
+  let pairs = List.singleton((nan, 60))
+    |> List.push_front((1.0 / 0.0, 50))
+    |> List.push_front((1.0, 40))
+    |> List.push_front((0.0, 30))
+    |> List.push_front((-1.0, 20))
+    |> List.push_front((-1.0 / 0.0, 10))
+  match Iter.collect_map(List.iter(pairs)) with
+    | Err(_) -> false
+    | Ok(result) -> {
+      let found = match Map.get(result.value, other_nan) with
+        | Some(value) -> value == 60
+        | None -> false
+      found && Map.contains_key(result.value, -0.0) &&
+        Iter.fold(List.iter(Map.to_list(result.value)), 0, pair_keys) == 123456
+    }
+}
+
+fn collection_rejects_duplicate(first: Float, second: Float) -> Bool {
+  let pairs = List.push_front(List.singleton((second, 2)), (first, 1))
+  let map_rejects = match Iter.collect_map(List.iter(pairs)) with
+    | Err(error) -> match error.kind with
+      | CollectErrorKind.DuplicateKey -> true
+      | _ -> false
+    | Ok(_) -> false
+  let table_rejects = match Iter.collect_table(List.iter(pairs)) with
+    | Err(error) -> match error.kind with
+      | CollectErrorKind.DuplicateKey -> true
+      | _ -> false
+    | Ok(_) -> false
+  map_rejects && table_rejects
+}
+
+fn table_keys(nan: Float, other_nan: Float) -> Bool {
+  let table = Table.new_table()
+  Table.insert(table, nan, 10)
+  Table.insert(table, 0.0, 20)
+  Table.insert(table, other_nan, 30)
+  Table.insert(table, -0.0, 40)
+  let before = Iter.fold(Table.iter(table), 0, pair_keys)
+  let map = Table.freeze(table)
+  let sorted = Iter.fold(List.iter(Map.to_list(map)), 0, pair_keys)
+  let nan_result = match Map.get(map, second_nan()) with
+    | Some(value) -> value == 30
+    | None -> false
+  let deleted = match Table.remove(table, second_nan()) with
+    | Some(value) -> value == 30
+    | None -> false
+  before == 63 && sorted == 36 && nan_result && deleted &&
+    Iter.fold(Table.iter(table), 0, pair_keys) == 3
+}
+
+fn main() -> Int {
+  let nan = first_nan()
+  let other_nan = second_nan()
+  if nan == nan || other_nan == nan || 0.0 != -0.0 then 11
+  else if !collected_zero(0.0, -0.0, 1) || !collected_zero(-0.0, 0.0, 2) then 12
+  else if !set_order(nan, other_nan) then 13
+  else if !maps_agree(nan, other_nan) then 14
+  else if !collection_rejects_duplicate(nan, other_nan) ||
+          !collection_rejects_duplicate(0.0, -0.0) then 15
+  else if !table_keys(nan, other_nan) then 16
+  else 0
+}

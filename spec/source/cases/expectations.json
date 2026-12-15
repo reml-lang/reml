@@ -1,0 +1,12 @@
+[
+  {"input": "core/literals/bnf-literal-string-raw-multiline.reml", "rule": "source-text", "outcome": "accept"},
+  {"input": "core/module_use/bnf-usedecl-super-root-invalid.reml", "rule": "modules", "outcome": "reject", "code": "language.use.invalid_super"},
+  {"input": "matrix/S1-1-A1-E01-utf8-string.reml", "rule": "source-text", "outcome": "accept"},
+  {"input": "matrix/S1-1-A2-E01-whitespace-comments.reml", "rule": "source-text", "outcome": "accept"},
+  {"input": "matrix/S1-1-A3-E02-bidi-ident-reject.reml", "rule": "source-text", "outcome": "reject", "code": "unicode.invalid_identifier"},
+  {"input": "matrix/S1-1-A3-E03-reserved-ident-reject.reml", "rule": "source-text", "outcome": "reject", "code": "parser.ident.reserved_keyword"},
+  {"input": "matrix/S1-1-A4-E01-numeric-literals.reml", "rule": "source-text", "outcome": "accept"},
+  {"input": "matrix/S1-1-B1-E01-module-header.reml", "rule": "modules", "outcome": "accept"},
+  {"input": "matrix/S1-1-B2-E02-use-name-conflict.reml", "rule": "modules", "outcome": "reject", "code": "language.use.name_conflict"},
+  {"input": "matrix/S1-1-B2-E03-reexport-conflict.reml", "rule": "modules", "outcome": "reject", "code": "language.use.name_conflict"}
+]

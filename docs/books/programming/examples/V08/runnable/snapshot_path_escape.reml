@@ -1,0 +1,9 @@
+module Book.V08.SnapshotPathEscape
+
+use std.tools.test as Test
+
+fn main() -> int {
+  match Test.assert_snapshot("../escape", "value") with
+  | Ok(_) -> 1
+  | Err(_) -> 0
+}

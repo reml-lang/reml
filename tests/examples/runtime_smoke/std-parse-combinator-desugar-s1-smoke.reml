@@ -1,0 +1,58 @@
+module Runtime.Smoke.StdParseCombinatorDesugarS1
+
+use std.parse as Parse
+
+fn has_value(result: ParseResult<Str>, expected: Str) -> Bool {
+  match result.value with | Some(value) -> value == expected | Option.None -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let between_ok = has_value(
+    Parse.run(Parse.between(Parse.string("("), Parse.int10(), Parse.string(")")), "(42)", config),
+    "42",
+  )
+  let delimited_ok = has_value(
+    Parse.run(Parse.delimited(Parse.string("["), Parse.int10(), Parse.string("]")), "[42]", config),
+    "42",
+  )
+  let preceded_ok = has_value(
+    Parse.run(Parse.preceded(Parse.string("+"), Parse.int10()), "+42", config),
+    "42",
+  )
+  let terminated_ok = has_value(
+    Parse.run(Parse.terminated(Parse.int10(), Parse.string(";")), "42;", config),
+    "42",
+  )
+  let or_ok = has_value(
+    Parse.run(Parse.or_with(Parse.string("x"), Parse.string("a")), "a", config),
+    "a",
+  )
+  let then_ok = match Parse.run(
+    Parse.then_with(Parse.string("a"), Parse.string("b")),
+    "ab",
+    config,
+  ).value with | Some(_) -> true | Option.None -> false
+  let label_ok = has_value(
+    Parse.run(Parse.label_with(Parse.int10(), "number"), "42", config),
+    "42",
+  )
+  let label_failure = Parse.run(Parse.label_with(Parse.int10(), "number"), "x", config)
+  let label_failure_ok = match label_failure.value with | Some(_) -> false | Option.None -> true
+  let rule_ok = has_value(
+    Parse.run(Parse.rule_with(Parse.int10(), "number"), "42", config),
+    "42",
+  )
+  let trace_ok = has_value(Parse.run(Parse.trace(Parse.int10()), "42", config), "42")
+  if !between_ok then { println("std.parse combinator desugar=between-ng"); 1 }
+  else if !delimited_ok then { println("std.parse combinator desugar=delimited-ng"); 2 }
+  else if !preceded_ok then { println("std.parse combinator desugar=preceded-ng"); 3 }
+  else if !terminated_ok then { println("std.parse combinator desugar=terminated-ng"); 4 }
+  else if !or_ok then { println("std.parse combinator desugar=or-ng"); 5 }
+  else if !then_ok then { println("std.parse combinator desugar=then-ng"); 6 }
+  else if !label_ok then { println("std.parse combinator desugar=label-ng"); 7 }
+  else if !label_failure_ok then { println("std.parse combinator desugar=label-failure-ng"); 8 }
+  else if !rule_ok then { println("std.parse combinator desugar=rule-ng"); 9 }
+  else if !trace_ok then { println("std.parse combinator desugar=trace-ng"); 10 }
+  else { println("std.parse combinator desugar=ok"); 0 }
+}

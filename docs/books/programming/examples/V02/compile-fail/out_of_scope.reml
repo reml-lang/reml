@@ -1,0 +1,9 @@
+module Book.V02.OutOfScope
+
+fn main() -> int {
+  let result = {
+    let hidden = 42
+    hidden
+  }
+  result + hidden
+}

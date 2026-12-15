@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/editor-measurement.schema.json",
+  "title": "Reml editor software measurement event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "sequence", "started_at_ns", "prototype", "workload", "build_profile", "clock", "environment", "event", "buffer_bytes_before", "duration_ns", "outcome"],
+  "properties": {
+    "schema": { "const": "reml.editor-measurement/2" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "started_at_ns": { "type": "integer", "minimum": 0 },
+    "prototype": { "type": "string", "minLength": 1 },
+    "workload": { "type": "string", "minLength": 1 },
+    "build_profile": { "enum": ["release", "debug"] },
+    "clock": { "const": "mach_continuous_time" },
+    "environment": { "$ref": "#/definitions/environment" },
+    "event": { "type": "string", "minLength": 1 },
+    "buffer_bytes_before": { "type": "integer", "minimum": 0 },
+    "duration_ns": { "$ref": "#/definitions/durations" },
+    "outcome": { "enum": ["success", "failed", "incomplete"] },
+    "failure_reason": { "type": "string", "minLength": 1 }
+  },
+  "definitions": {
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["macos", "architecture", "machine_model", "display_refresh_hz", "power_source", "git_revision"],
+      "properties": {
+        "macos": { "type": "string", "minLength": 1 },
+        "architecture": { "type": "string", "minLength": 1 },
+        "machine_model": { "type": "string", "minLength": 1 },
+        "display_refresh_hz": { "type": "number", "minimum": 1 },
+        "power_source": { "enum": ["ac", "battery", "unknown"] },
+        "git_revision": { "type": "string", "minLength": 1 }
+      }
+    },
+    "durations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_dispatch", "edit_apply", "layout", "draw_submit", "total"],
+      "properties": {
+        "event_dispatch": { "type": ["integer", "null"], "minimum": 0 },
+        "edit_apply": { "type": ["integer", "null"], "minimum": 0 },
+        "scroll_apply": { "type": ["integer", "null"], "minimum": 0 },
+        "layout": { "type": ["integer", "null"], "minimum": 0 },
+        "draw_submit": { "type": ["integer", "null"], "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+module Book.V15.DebugReduction
+
+fn better(candidate_size: int, candidate_code: string, reproducible: bool, current_size: int, current_code: string) -> bool {
+  reproducible && candidate_code == current_code && candidate_size < current_size
+}
+
+fn main() -> int {
+  if better(12, "session.invalid", true, 400, "session.invalid") then 0 else 1
+}

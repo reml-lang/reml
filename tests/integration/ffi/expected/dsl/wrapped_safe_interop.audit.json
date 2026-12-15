@@ -1,0 +1,21 @@
+{
+  "schema_version": "3.0.0-alpha",
+  "scenario": "tests/examples/ffi/dsl/wrapped_safe_interop.reml",
+  "audit": {
+    "metadata": {
+      "ffi": {
+        "event": "ffi.call",
+        "library": "m",
+        "symbol": "cos",
+        "effect_flags": ["ffi"],
+        "status": "success",
+        "wrapper": "ffi.wrap"
+      },
+      "ffi.wrapper": {
+        "name": "libm.cos",
+        "null_check": false,
+        "call_mode": "wrapped"
+      }
+    }
+  }
+}

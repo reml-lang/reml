@@ -1,0 +1,30 @@
+use std.concurrency.task as Task
+
+extern "C" {
+  @link_name("signal_started")
+  fn signal(value: Int64) -> Int64;
+}
+
+fn worker() -> i64 {
+  defer {
+    var cleaned: i64 = 0
+    while cleaned < 2 { cleaned = cleaned + 1 }
+    if cleaned == 2 then { let _ = std.io.println("同期関数の後始末") }
+  }
+  while true {
+    defer { let _ = std.io.println("外側の後始末") }
+    while true {
+      let _ = unsafe { signal(1) }
+    }
+  }
+  0
+}
+
+unsafe fn main() -> i64 {
+  let task = spawn async { worker() }
+  while (unsafe { signal(0) }) == 0 { () }
+  Task.cancel(task, None)
+  match join task with
+  | Ok(_) -> 1
+  | Err(_) -> 42
+}

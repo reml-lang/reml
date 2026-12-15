@@ -1,0 +1,6 @@
+{
+  "diagnostic_key": "net.address.invalid",
+  "kind": "InvalidAddress",
+  "message": "tcp.listen requires http-style host:port url in current bridge",
+  "url": "udp://127.0.0.1:19000/"
+}

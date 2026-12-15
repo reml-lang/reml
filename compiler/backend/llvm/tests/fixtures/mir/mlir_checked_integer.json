@@ -1,0 +1,75 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {"name": "reml-frontend", "version": "0.0.0"},
+  "target_contract": {"name": "reml-backend-mir", "version": "0.4"},
+  "functions": [
+    {
+      "name": "main",
+      "return_type": "i64",
+      "body": 6,
+      "exprs": [
+        {"id": 0, "ty": "i64", "kind": {"kind": "literal", "value": {"kind": "int", "value": 2, "raw": "2", "base": "base10"}}},
+        {"id": 1, "ty": "i64", "kind": {"kind": "literal", "value": {"kind": "int", "value": 1, "raw": "1", "base": "base10"}}},
+        {"id": 2, "ty": "i64", "kind": {"kind": "binary", "operator": "+", "left": 0, "right": 1}},
+        {"id": 3, "ty": "i64", "kind": {"kind": "literal", "value": {"kind": "int", "value": -4, "raw": "-4", "base": "base10"}}},
+        {"id": 4, "ty": "i64", "kind": {"kind": "binary", "operator": "%", "left": 2, "right": 3}},
+        {"id": 5, "ty": "i64", "kind": {"kind": "binary", "operator": "-", "left": 4, "right": 1}},
+        {"id": 6, "ty": "i64", "kind": {"kind": "binary", "operator": "*", "left": 5, "right": 3}}
+      ]
+    },
+    {
+      "name": "unsigned",
+      "return_type": "u8",
+      "body": 6,
+      "exprs": [
+        {"id": 0, "ty": "u8", "kind": {"kind": "literal", "value": {"kind": "int", "value": 200, "raw": "200", "base": "base10"}}},
+        {"id": 1, "ty": "u8", "kind": {"kind": "literal", "value": {"kind": "int", "value": 1, "raw": "1", "base": "base10"}}},
+        {"id": 2, "ty": "u8", "kind": {"kind": "binary", "operator": "+", "left": 0, "right": 1}},
+        {"id": 3, "ty": "u8", "kind": {"kind": "literal", "value": {"kind": "int", "value": 129, "raw": "129", "base": "base10"}}},
+        {"id": 4, "ty": "u8", "kind": {"kind": "binary", "operator": "%", "left": 2, "right": 3}},
+        {"id": 5, "ty": "u8", "kind": {"kind": "binary", "operator": "-", "left": 4, "right": 1}},
+        {"id": 6, "ty": "u8", "kind": {"kind": "binary", "operator": "*", "left": 5, "right": 1}}
+      ]
+    },
+    {
+      "name": "signed_min",
+      "return_type": "i8",
+      "body": 2,
+      "exprs": [
+        {"id": 0, "ty": "i8", "kind": {"kind": "literal", "value": {"kind": "int", "value": -128, "raw": "-128", "base": "base10"}}},
+        {"id": 1, "ty": "i8", "kind": {"kind": "literal", "value": {"kind": "int", "value": -1, "raw": "-1", "base": "base10"}}},
+        {"id": 2, "ty": "i8", "kind": {"kind": "binary", "operator": "%", "left": 0, "right": 1}}
+      ]
+    },
+    {
+      "name": "signed_div_rem",
+      "params": [
+        {"name": "left", "ty": "i8", "span": {"start": 0, "end": 0}},
+        {"name": "right", "ty": "i8", "span": {"start": 0, "end": 0}}
+      ],
+      "return_type": "i8",
+      "body": 3,
+      "exprs": [
+        {"id": 0, "ty": "i8", "kind": {"kind": "identifier", "ident": {"name": "left", "span": {"start": 0, "end": 0}}}},
+        {"id": 1, "ty": "i8", "kind": {"kind": "identifier", "ident": {"name": "right", "span": {"start": 0, "end": 0}}}},
+        {"id": 2, "ty": "i8", "kind": {"kind": "binary", "operator": "/", "left": 0, "right": 1}},
+        {"id": 3, "ty": "i8", "kind": {"kind": "binary", "operator": "%", "left": 2, "right": 1}}
+      ]
+    },
+    {
+      "name": "unsigned_div_rem",
+      "params": [
+        {"name": "left", "ty": "u64", "span": {"start": 0, "end": 0}},
+        {"name": "right", "ty": "u64", "span": {"start": 0, "end": 0}}
+      ],
+      "return_type": "u64",
+      "body": 3,
+      "exprs": [
+        {"id": 0, "ty": "u64", "kind": {"kind": "identifier", "ident": {"name": "left", "span": {"start": 0, "end": 0}}}},
+        {"id": 1, "ty": "u64", "kind": {"kind": "identifier", "ident": {"name": "right", "span": {"start": 0, "end": 0}}}},
+        {"id": 2, "ty": "u64", "kind": {"kind": "binary", "operator": "/", "left": 0, "right": 1}},
+        {"id": 3, "ty": "u64", "kind": {"kind": "binary", "operator": "%", "left": 2, "right": 1}}
+      ]
+    }
+  ]
+}

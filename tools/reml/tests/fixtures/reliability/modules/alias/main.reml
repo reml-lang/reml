@@ -1,0 +1,5 @@
+module main
+
+use package.helper as helper
+
+fn main() -> Int { helper.answer() - 42 }

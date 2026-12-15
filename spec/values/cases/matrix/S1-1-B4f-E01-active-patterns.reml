@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_1.B4f.ActivePatterns
+
+pattern (|IntLit|_|)(src) = Some(src)
+pattern (|Normalize|)(value) = value
+
+fn main() -> Int {
+  0
+}

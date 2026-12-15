@@ -1,0 +1,34 @@
+module Examples.TimingHigh
+use package(Game).game as Game
+use package(Game).game.{Binding, Display, bind}
+use package(Draw).draw as Draw
+use package(Draw).draw.{Rect, Color}
+
+type Action = | Decide
+type Model = { x: int, score: int }
+
+fn block(x: int) -> Rect = Draw.rect(x, 64, 12, 12)
+fn target() -> Rect = Draw.rect(136, 58, 48, 24)
+fn hit(x: int) -> bool = Draw.encloses(target(), block(x))
+
+fn update(m: Model, input: Game.Input<Action>, display: Display<Model>) -> Model {
+  if let Some(seen) = Game.at_press(input, Action.Decide, display) {
+    if seen.score == m.score && hit(seen.x) then return { x: 3, score: m.score + 1 }
+  }
+  m with { x: (m.x + 3) % (320 - block(m.x).width + 1) }
+}
+
+fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> =
+  Draw.draw(canvas, [
+    .Fill(Draw.rect(0, 0, 320, 144), Draw.hex(0x112544)),
+    .Fill(target(), Draw.hex(0x008471)),
+    .Fill(block(m.x), Draw.hex(0xFFD630)),
+    .Text(Draw.point(16, 30), "得点 {m.score}", 18, Color.White),
+    .Text(Draw.point(16, 120), "緑の中で空白キーを押そう", 14, Color.White),
+  ])
+
+fn bindings() -> List<Binding<Action>> = [bind(.Decide, [.Space, .PadA])]
+
+fn main() -> int =
+  Game.run(title: "タイミング", size: (320, 144), initial: { x: 0, score: 0 },
+    bindings: bindings(), update: update, draw: draw)

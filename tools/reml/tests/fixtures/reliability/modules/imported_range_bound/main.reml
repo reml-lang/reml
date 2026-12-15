@@ -1,0 +1,10 @@
+module Main
+use package.Limits as Limits
+
+fn in_range(n: int) -> bool =
+  match n with
+  | 1..=Limits.MAX_INDEX -> true
+  | _ -> false
+
+fn main() -> int =
+  if in_range(92) && !in_range(93) then 0 else 1

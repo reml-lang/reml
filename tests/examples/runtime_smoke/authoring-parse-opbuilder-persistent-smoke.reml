@@ -1,0 +1,15 @@
+module Runtime.Smoke.AuthoringParseOpBuilderPersistent
+
+use std.parse as Parse
+use std.parse.op.OpBuilder
+
+fn main() -> Int {
+  let base = OpBuilder.new()
+  let copied = base
+  let configured = base.level(10, "infix_left", ["+"])
+  let _ = base.build(Parse.ok(()))
+  let _ = copied.build(Parse.ok(()))
+  let _ = configured.build(Parse.ok(()))
+  println("authoring parse opbuilder persistent=ok")
+  0
+}

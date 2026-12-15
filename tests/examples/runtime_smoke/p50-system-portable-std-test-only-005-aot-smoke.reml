@@ -1,0 +1,21 @@
+module Runtime.Smoke.P50SystemPortableFifth
+
+use std.collections.set as Set
+use std.system.runtime as Runtime
+
+fn main() -> Int {
+  let runtime_capabilities = Runtime.runtime_capabilities()
+  let runtime_copy = runtime_capabilities
+  let target_capabilities = Runtime.target_capabilities()
+  let target_copy = target_capabilities
+  if !Set.contains(runtime_copy, "runtime.async") then
+    1
+  else if !Set.contains(target_copy, "clock.monotonic") then
+    2
+  else if Set.contains(target_copy, "runtime.async") then
+    3
+  else if Set.contains(runtime_copy, "runtime.missing.capability") then
+    4
+  else
+    0
+}

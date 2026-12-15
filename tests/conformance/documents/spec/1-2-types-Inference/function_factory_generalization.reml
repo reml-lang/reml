@@ -1,0 +1,7 @@
+fn make_id<T>() -> fn(T) -> T = |value| value
+
+fn main() -> int {
+  let id = make_id()
+  let number = id(40)
+  if id(true) then number + 2 else 0
+}

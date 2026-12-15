@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "reml.stdlib-typed-contract-projection/1",
+  "source": "frontend stdlib surface + canonical manifest; checked projection, not an independent language-spec source",
+  "entries": [
+    {
+      "sourcePath": "std.text.byte_len",
+      "signature": "fn(Str)->Int",
+      "typeFingerprint": "fnv1a64:f14a5abd795efdbb",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/text_units.reml"]
+    },
+    {
+      "sourcePath": "std.text.string.char_len",
+      "signature": "fn(Str)->Int",
+      "typeFingerprint": "fnv1a64:f14a5abd795efdbb",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/text_units.reml"]
+    },
+    {
+      "sourcePath": "std.text.len",
+      "signature": "fn(Str)->Int",
+      "typeFingerprint": "fnv1a64:f14a5abd795efdbb",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/ascii_token.reml"]
+    },
+    {
+      "sourcePath": "std.text.char_at",
+      "signature": "fn(Str,Int)->Char",
+      "typeFingerprint": "fnv1a64:82187df29157cd09",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/ascii_token.reml"]
+    },
+    {
+      "sourcePath": "std.text.char.is_alphanumeric",
+      "signature": "fn(Char)->Bool",
+      "typeFingerprint": "fnv1a64:d7c4cca0ce661d09",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/ascii_token.reml"]
+    },
+    {
+      "sourcePath": "std.text.unicode.eq_bytes",
+      "signature": "fn(Str,Str)->Bool",
+      "typeFingerprint": "fnv1a64:482be0225cf318df",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/unicode_pipeline.reml"]
+    },
+    {
+      "sourcePath": "std.text.unicode.eq_codepoint",
+      "signature": "fn(Str,Str)->Bool",
+      "typeFingerprint": "fnv1a64:482be0225cf318df",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/unicode_pipeline.reml"]
+    },
+    {
+      "sourcePath": "std.text.unicode.to_casefold",
+      "signature": "fn(Str)->Result<Str,UnicodeError>!{mem,unicode}",
+      "typeFingerprint": "fnv1a64:67392458a3240f8a",
+      "failureEnvelope": "Result<Str,UnicodeError>",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/unicode_pipeline.reml", "docs/books/programming/examples/V07/boundary/casefold_profile.reml"]
+    },
+    {
+      "sourcePath": "std.text.unicode.normalize",
+      "signature": "fn(Str,NormalizationForm)->Result<Str,UnicodeError>!{mem,unicode}",
+      "typeFingerprint": "fnv1a64:0deb5f7cf66798d7",
+      "failureEnvelope": "Result<Str,UnicodeError>",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/unicode_pipeline.reml", "docs/books/programming/examples/V07/boundary/normalization_forms.reml"]
+    },
+    {
+      "sourcePath": "std.text.unicode.grapheme.graphemes",
+      "signature": "fn(Str)->List<Str>",
+      "typeFingerprint": "fnv1a64:44dc3e4c40580755",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/grapheme_surface.reml", "docs/books/programming/examples/V07/boundary/grapheme_width_profile.reml"]
+    },
+    {
+      "sourcePath": "std.text.unicode.grapheme.display_width",
+      "signature": "fn(Str)->Int",
+      "typeFingerprint": "fnv1a64:f14a5abd795efdbb",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/grapheme_surface.reml", "docs/books/programming/examples/V07/boundary/grapheme_width_profile.reml"]
+    },
+    {
+      "sourcePath": "std.text.regex.options.default",
+      "signature": "fn()->RegexOptions",
+      "typeFingerprint": "fnv1a64:1f90348a5996fe9a",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/regex_contract.reml"]
+    },
+    {
+      "sourcePath": "std.text.regex.compile",
+      "signature": "fn(Str,RegexOptions)->Result<RegexHandle,RegexError>",
+      "typeFingerprint": "fnv1a64:21e6fd0d50b07728",
+      "failureEnvelope": "Result<RegexHandle,RegexError>",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/regex_contract.reml", "docs/books/programming/examples/V07/boundary/regex_failure.reml"]
+    },
+    {
+      "sourcePath": "std.text.regex.is_match",
+      "signature": "fn(RegexHandle,Str)->Bool",
+      "typeFingerprint": "fnv1a64:cb38ee76abd4853d",
+      "failureEnvelope": "none",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/check/regex_contract.reml"]
+    },
+    {
+      "sourcePath": "std.text.replace",
+      "signature": "fn(Str,TextPattern,Str)->Result<Str,UnicodeError>!{mem,unicode}",
+      "typeFingerprint": "fnv1a64:76eb0b6cc5254492",
+      "failureEnvelope": "Result<Str,UnicodeError>",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/boundary/replace_grapheme_and_empty.reml"]
+    },
+    {
+      "sourcePath": "std.text.bytes.from_list",
+      "signature": "fn(List<Int>)->Result<Bytes,UnicodeError>!{mem}",
+      "typeFingerprint": "fnv1a64:a9d9005af4ad68d1",
+      "failureEnvelope": "Result<Bytes,UnicodeError>",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/boundary/invalid_utf8_bytes.reml", "docs/books/programming/examples/V07/boundary/bytes_range_and_valid.reml"]
+    },
+    {
+      "sourcePath": "std.text.utf8.decode",
+      "signature": "fn(bytes)->Result<string,UnicodeError>",
+      "typeFingerprint": "fnv1a64:50370330ee85778f",
+      "failureEnvelope": "Result<string,UnicodeError>",
+      "status": "current",
+      "mirAvailability": "supported",
+      "fixtures": ["docs/books/programming/examples/V07/boundary/invalid_utf8_bytes.reml", "docs/books/programming/examples/V07/boundary/bytes_range_and_valid.reml"]
+    }
+  ],
+  "planned": [
+    {
+      "sourcePath": "std.text.slice_codepoints",
+      "status": "planned",
+      "mirAvailability": "unsupported",
+      "owner": "stdlib-text",
+      "reopenCondition": "promote only after indexing and UnicodeError contract decision"
+    },
+    {
+      "sourcePath": "std.text.slice_graphemes",
+      "status": "planned",
+      "mirAvailability": "unsupported",
+      "owner": "stdlib-text",
+      "reopenCondition": "promote only after grapheme index/cache contract decision"
+    },
+    {
+      "sourcePath": "std.text.unicode.Collator.new",
+      "status": "planned",
+      "mirAvailability": "unsupported",
+      "owner": "stdlib-text-i18n",
+      "reopenCondition": "promote only with locale dataset and deterministic ordering policy"
+    }
+  ],
+  "allowlist": [
+    {
+      "findingId": "RTUCEH-C015",
+      "sourcePath": "std.text.unicode.grapheme.graphemes",
+      "owner": "frontend-type-identity",
+      "reason": "declared List<Str> currently cannot be compared with list literal or slice-pattern without a type mismatch",
+      "deadline": "next-major-or-earlier",
+      "reopenCondition": "remove when List literal and slice pattern share the declared stdlib List identity"
+    }
+  ]
+}

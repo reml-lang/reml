@@ -1,0 +1,22 @@
+fn advance(value: i64, index: i64) -> i64 {
+  ((value * 3 + index % 89 + 17) - 7) % 65521 / 2
+}
+
+fn checksum(limit: i64) -> i64 {
+  var index: i64 = 0
+  var value: i64 = 42
+  while index < limit {
+    value = advance(value, index)
+    index = index + 1
+  }
+  value
+}
+
+fn main() -> i64 {
+  if checksum(2000000) == 13318 {
+    let _ = std.io.println("checksum 13318")
+    42
+  } else {
+    1
+  }
+}

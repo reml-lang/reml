@@ -1,0 +1,30 @@
+pub type Future<T>
+pub type Duration
+pub type AsyncError
+
+fn join<T, U>(future1: Future<T>, future2: Future<U>) -> Future<(T, U)>         // `effect {io.async}`
+fn select<T>(futures: List<Future<T>>) -> Future<(Int, T)>                   // `effect {io.async}`
+fn timeout<T>(future: Future<T>, duration: Duration) -> Future<Result<T, AsyncError>> // `effect {io.async}`
+fn retry<T>(future: () -> Future<T>, policy: RetryPolicy) -> Future<T>         // `effect {io.async}`
+
+pub type RetryPolicy = {
+  max_attempts: u32,
+  backoff: BackoffStrategy,
+  should_retry: (AsyncError) -> Bool,
+}
+
+pub enum BackoffStrategy = Linear(Duration) | Exponential { base: Duration, max: Duration } | Custom((u32) -> Duration)
+
+pub type TimeoutInfo = {
+  waited: Duration,
+  limit: Duration,
+  origin: TimeoutOrigin,
+}
+
+pub enum TimeoutOrigin = UserDeadline | RuntimeDefault | Capability(Str) | External(Str)
+
+fn AsyncError::timeout_info(&self) -> Option<&TimeoutInfo>
+fn AsyncError::into_timeout_info(self) -> Option<TimeoutInfo>
+
+// deprecated: AsyncError::Timeout へ統一されたため
+pub type TimeoutError = TimeoutInfo

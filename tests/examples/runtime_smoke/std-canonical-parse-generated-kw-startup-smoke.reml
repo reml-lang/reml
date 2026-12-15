@@ -1,0 +1,20 @@
+module Runtime.Smoke.StdCanonicalParseGeneratedKwStartup
+
+use std.parse as Parse
+
+fn kw(text: Str) -> Parser<()> {
+  Parse.keyword(
+    Parse.whitespace()
+      .or(Parse.comment_line("//"))
+      .or(Parse.comment_block("/*", "*/", true))
+      |> Parse.skip_many,
+    text,
+  )
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-generated-kw-startup] start")
+  let _ = kw
+  let _ = println("[std-canonical-parse-generated-kw-startup] end")
+  0
+}

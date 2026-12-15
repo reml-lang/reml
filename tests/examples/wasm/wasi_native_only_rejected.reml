@@ -1,0 +1,6 @@
+module Examples.Wasm.WasiNativeOnlyRejected
+
+fn main() -> Int {
+  let _ = std.interop.c.bind_library("not-available-on-wasm")
+  0
+}

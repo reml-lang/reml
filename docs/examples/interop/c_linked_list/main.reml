@@ -1,0 +1,48 @@
+struct Node {
+  value: i32,
+  next: Option<CMutPtr<Node>>,
+}
+
+extern "C" {
+  fn example_list_head() -> Option<CMutPtr<Node>>;
+  fn example_list_slot() -> CMutPtr<Node>;
+  fn example_list_end() -> Option<CMutPtr<Node>>;
+  fn example_list_checksum(head: Option<CPtr<Node>>) -> i32;
+}
+
+unsafe fn push_front(
+  slot: CMutPtr<Node>,
+  head: Option<CMutPtr<Node>>,
+  value: i32,
+) -> CMutPtr<Node> = unsafe {
+  slot.value = value
+  slot.next = head
+  slot
+}
+
+unsafe fn checksum(head: Option<CPtr<Node>>) -> int {
+  var current = head
+  var result = 0
+  while let Some(node) = current {
+    let value = unsafe node.value
+    result = result * 10 + (value as int)
+    current = unsafe node.next
+  }
+  result
+}
+
+fn main() -> int {
+  // C が用意した静的領域は、走査と更新が終わるまで有効。
+  let original = unsafe example_list_head()
+  let empty = unsafe example_list_end()
+  if (unsafe checksum(original)) != 12 || (unsafe checksum(empty)) != 0 { return 1 }
+  if (unsafe example_list_checksum(None)) != 0 { return 2 }
+
+  let slot = unsafe example_list_slot()
+  let head = unsafe push_front(slot, original, 3)
+  let reml_result = unsafe checksum(Some(head))
+  let c_result = (unsafe example_list_checksum(Some(head))) as int
+  if reml_result != 312 || c_result != 312 { return 3 }
+  let _ = printf("{}\n", reml_result)
+  0
+}

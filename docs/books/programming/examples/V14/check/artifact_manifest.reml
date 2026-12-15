@@ -1,0 +1,11 @@
+module Book.V14.ArtifactManifest
+
+type Artifact = { target: string, engine: string, digest: string, abi: int }
+
+fn compatible(a: Artifact) -> bool {
+  a.digest != "" && a.abi == 1 && a.target != ""
+}
+
+fn main() -> int {
+  if compatible({ target: "wasm32-wasip2", engine: "aot", digest: "sha256:demo", abi: 1 }) then 0 else 1
+}

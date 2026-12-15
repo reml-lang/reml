@@ -1,0 +1,50 @@
+use std.io as IO
+use std.path as Paths
+
+fn verify() -> Result<bool, IoError> {
+  let path = Paths.from_string("convenience.txt")
+  let copied = Paths.from_string("convenience-copy.txt")
+  try IO.append_text(path, "discard this")
+  try IO.write_text(path, "alpha\r\n\r\n")
+  try IO.append_text(path, "beta")
+
+  let _ = try IO.with_reader(path) with |reader| {
+    IO.with_writer(copied) with |writer| {
+      IO.stream.copy(reader, writer)
+    }
+  }
+  let (count, joined) = try IO.with_lines(copied) with |lines| {
+    var count = 0
+    var joined = ""
+    for item in lines {
+      let line = try item
+      joined = joined + "[" + line + "]"
+      count = count + 1
+    }
+    Ok((count, joined))
+  }
+
+  let invalid = Paths.from_string("convenience-invalid.txt")
+  let first = try IO.with_lines(invalid) with |lines| {
+    for item in lines {
+      return Ok(try item)
+    }
+    Ok("")
+  }
+  let error = IO.with_lines(invalid) with |lines| {
+    for item in lines {
+      let _ = try item
+    }
+    Ok(())
+  }
+  let failed = match error with
+    | Err(cause) -> cause.kind == IoErrorKind.InvalidInput
+    | Ok(_) -> false
+  Ok(count == 3 && joined == "[alpha][][beta]" && first == "good" && failed)
+}
+
+fn main() -> int {
+  match verify() with
+  | Ok(true) -> 0
+  | _ -> 1
+}

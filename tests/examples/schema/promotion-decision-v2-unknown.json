@@ -1,0 +1,8 @@
+{
+  "schema": "reml.promotion-decision/2",
+  "status": "unknown",
+  "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "gate_statuses": { "runtime": "unknown" },
+  "governance_checked": true,
+  "problems": ["promotion.gate_unknown: gate=runtime"]
+}

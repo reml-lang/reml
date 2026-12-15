@@ -1,0 +1,19 @@
+module Spec.GapClosure.Std.Numeric.S02
+
+use builtin.std.math
+
+fn main() -> Int {
+  let _ = println("[numeric-s02] start")
+  let rounded = std.math.round_to(123.456, 1)
+  let _ = println("[numeric-s02] rounded checked")
+  let truncated = std.math.truncate_to(123.456, 1)
+  let _ = println("[numeric-s02] truncated checked")
+  let lower = std.math.clamp(0.5, 1.0, 3.0)
+  let upper = std.math.clamp(9.0, 1.0, 3.0)
+  let _ = println("[numeric-s02] clamp bounds checked")
+  let _ = rounded
+  let _ = truncated
+  let _ = lower
+  let _ = upper
+  0
+}

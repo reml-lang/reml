@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/editor-resource-snapshot-v3.schema.json",
+  "title": "Reml P1 editor startup and resource snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "run_id", "prototype", "build_profile", "macos", "architecture",
+    "machine_model", "git_revision", "power_source", "display_refresh_hz",
+    "first_window_ns", "first_shaped_ns", "first_editable_ns", "first_present_ns",
+    "idle_duration_ns", "idle_redraw_count", "idle_user_cpu_ns", "idle_system_cpu_ns",
+    "idle_interrupt_wakeups", "idle_package_wakeups", "resident_bytes",
+    "peak_resident_bytes", "peak_memory_footprint_bytes", "virtual_bytes", "thread_count",
+    "binary_bytes", "app_bundle_bytes", "dynamic_dependency_count", "unavailable_reasons"
+  ],
+  "properties": {
+    "schema": { "const": "reml.editor-resource-snapshot/3" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "prototype": { "type": "string", "minLength": 1 },
+    "build_profile": { "enum": ["debug", "release"] },
+    "macos": { "type": "string", "minLength": 1 },
+    "architecture": { "type": "string", "minLength": 1 },
+    "machine_model": { "type": "string", "minLength": 1 },
+    "git_revision": { "type": "string", "minLength": 1 },
+    "power_source": { "enum": ["ac", "battery", "unknown"] },
+    "display_refresh_hz": { "type": "number", "minimum": 1 },
+    "first_window_ns": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "first_shaped_ns": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "first_editable_ns": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "first_present_ns": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "idle_duration_ns": { "type": "integer", "minimum": 1 },
+    "idle_redraw_count": { "type": "integer", "minimum": 0 },
+    "idle_user_cpu_ns": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "idle_system_cpu_ns": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "idle_interrupt_wakeups": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "idle_package_wakeups": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "resident_bytes": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "peak_resident_bytes": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "peak_memory_footprint_bytes": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "virtual_bytes": { "$ref": "#/$defs/nullableNonNegativeInteger" },
+    "thread_count": { "type": ["integer", "null"], "minimum": 1 },
+    "binary_bytes": { "type": "integer", "minimum": 1 },
+    "app_bundle_bytes": { "type": "integer", "minimum": 1 },
+    "dynamic_dependency_count": { "type": "integer", "minimum": 0 },
+    "unavailable_reasons": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "first_window_ns": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["first_window_ns"] } } } },
+    { "if": { "properties": { "first_shaped_ns": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["first_shaped_ns"] } } } },
+    { "if": { "properties": { "first_editable_ns": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["first_editable_ns"] } } } },
+    { "if": { "properties": { "first_present_ns": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["first_present_ns"] } } } },
+    { "if": { "properties": { "idle_user_cpu_ns": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["idle_user_cpu_ns"] } } } },
+    { "if": { "properties": { "idle_system_cpu_ns": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["idle_system_cpu_ns"] } } } },
+    { "if": { "properties": { "idle_interrupt_wakeups": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["idle_interrupt_wakeups"] } } } },
+    { "if": { "properties": { "idle_package_wakeups": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["idle_package_wakeups"] } } } },
+    { "if": { "properties": { "resident_bytes": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["resident_bytes"] } } } },
+    { "if": { "properties": { "peak_resident_bytes": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["peak_resident_bytes"] } } } },
+    { "if": { "properties": { "peak_memory_footprint_bytes": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["peak_memory_footprint_bytes"] } } } },
+    { "if": { "properties": { "virtual_bytes": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["virtual_bytes"] } } } },
+    { "if": { "properties": { "thread_count": { "type": "null" } } }, "then": { "properties": { "unavailable_reasons": { "required": ["thread_count"] } } } }
+  ],
+  "$defs": {
+    "nullableNonNegativeInteger": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    }
+  }
+}

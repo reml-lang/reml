@@ -1,0 +1,23 @@
+trait Parent<T> {
+  fn base(value: T) -> int
+}
+
+trait Child<T>: Parent<T> {
+  type Item
+  comptime let OFFSET: int = 2
+  fn get(value: T) -> Item
+}
+
+impl Parent<int> for int {
+  fn base(value: int) -> int = value
+}
+
+impl Child<int> for int {
+  type Item = int
+  fn get(value: int) -> int = value
+}
+
+fn main() -> int {
+  let value: via(Child<int> for int)::Item = via(Child<int> for int)::get(40)
+  value + via(Child<int> for int)::OFFSET
+}

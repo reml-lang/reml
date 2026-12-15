@@ -1,0 +1,62 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @std_u002Eplatform_u002Emac_u002Ecocoa_u002Efoundation_u002Ensstring_utf16_len({ptr, i64})"
+    ],
+    "instructions": "[Call { result: Some(\"%platform_nsstring_utf16_len1\"), ret_ty: \"i64\", callee: \"@std_u002Eplatform_u002Emac_u002Ecocoa_u002Efoundation_u002Ensstring_utf16_len\", args: [(\"{ptr, i64}\", \"%arg0\")] }]",
+    "kind": "PlatformMacFoundationNsStringUtf16Len",
+    "operand": "%platform_nsstring_utf16_len1",
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @std_u002Eplatform_u002Esystem_u002Edaemon_u002Edaemonize(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%platform_system_daemon_daemonize1\"), ret_ty: \"ptr\", callee: \"@std_u002Eplatform_u002Esystem_u002Edaemon_u002Edaemonize\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "PlatformSystemDaemonDaemonize",
+    "operand": "%platform_system_daemon_daemonize1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @std_u002Eplatform_u002Eposix_u002Eprocess_u002Espawn({ptr, i64})"
+    ],
+    "instructions": "[Call { result: Some(\"%platform_posix_process_spawn1\"), ret_ty: \"i64\", callee: \"@std_u002Eplatform_u002Eposix_u002Eprocess_u002Espawn\", args: [(\"{ptr, i64}\", \"%arg0\")] }]",
+    "kind": "PlatformPosixProcessSpawn",
+    "operand": "%platform_posix_process_spawn1",
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_platform_posix_process_spawn_handle_v2({ptr, i64}, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%platform_posix_process_spawn_handle1\"), ret_ty: \"ptr\", callee: \"@reml_std_platform_posix_process_spawn_handle_v2\", args: [(\"{ptr, i64}\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "PlatformPosixProcessSpawnHandle",
+    "operand": "%platform_posix_process_spawn_handle1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i64 @std_u002Eplatform_u002Eposix_u002Eprocess_u002Ewait(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%platform_posix_process_wait1\"), ret_ty: \"i64\", callee: \"@std_u002Eplatform_u002Eposix_u002Eprocess_u002Ewait\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "PlatformPosixProcessWait",
+    "operand": "%platform_posix_process_wait1",
+    "type": "i64"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_platform_posix_process_kill_v2(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%platform_posix_process_kill1\"), ret_ty: \"ptr\", callee: \"@reml_std_platform_posix_process_kill_v2\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "PlatformPosixProcessKill",
+    "operand": "%platform_posix_process_kill1",
+    "type": "ptr"
+  }
+]

@@ -1,0 +1,164 @@
+use std.interop.c.function.{bind_fn_ptr, free_callback}
+use std.interop.c.dsl as Dsl
+use std.io as Io
+
+extern "C" {
+  @link_name("reml_test_callback_abort")
+  @callconv("c")
+  fn invoke_abort(callback: CallbackHandle<(), Int32>) -> Int32;
+
+  @link_name("reml_test_callback_continue")
+  @callconv("c")
+  fn invoke_continue(callback: CallbackHandle<(), Int32>) -> Int32;
+
+  @link_name("reml_test_callback_received")
+  @callconv("c")
+  fn received() -> Int32;
+
+  @link_name("reml_test_callback_fail_once")
+  @callconv("c")
+  fn fail_once() -> Int32;
+
+  @link_name("reml_test_callback_void")
+  @callconv("c")
+  fn invoke_void(callback: CallbackHandle<(), ()>) -> ();
+
+  @link_name("reml_test_callback_owned")
+  @callconv("c")
+  @ownership(result: true, mode: "owned", allocator: "callback-fixture", destructor: "reml_test_callback_release", mutability: "const", nullable: false)
+  fn invoke_owned(callback: CallbackHandle<(), Int32>, allocate: Int32) -> std.interop.c.memory.ForeignPtr<Int64>;
+
+  @link_name("reml_test_callback_released")
+  @callconv("c")
+  fn released() -> Int32;
+}
+
+fn zero() -> Int32 = 0 as Int32
+
+fn failing() -> Int32 {
+  defer { let _ = Io.println("callback defer"); () }
+  panic("callback panic")
+}
+
+fn failing_void() -> () = panic("void callback panic")
+
+fn zero_void() -> () = ()
+
+fn sometimes_failing() -> Int32 !{ffi, unsafe, panic} {
+  let call = unsafe { fail_once() }
+  if call == (1 as Int32) then panic("first call") else 0 as Int32
+}
+
+fn is_failed(result: Result<Int32, FfiError>) -> Bool = match result with
+| Ok(_) -> false
+| Err(error) -> match error.kind with
+  | FfiErrorKind.CallFailed -> error.message == "ffi.callback.call_failed"
+  | _ -> false
+
+fn is_success(result: Result<Int32, FfiError>) -> Bool = match result with
+| Ok(value) -> value == (42 as Int32)
+| Err(_) -> false
+
+fn void_success(result: Result<(), FfiError>) -> Bool = match result with
+| Ok(_) -> true
+| Err(_) -> false
+
+fn no_cleanup_panic() -> Int32 = panic("nested callback panic")
+
+fn nested() -> Int32 !{ffi, unsafe, panic} = unsafe {
+  let signature = Dsl.fn_sig([], Dsl.int, false)
+  match bind_fn_ptr(no_cleanup_panic, signature, 1 as Int32) {
+    | Err(_) -> 2 as Int32
+    | Ok(inner) -> {
+        let failed = is_failed(invoke_abort(inner))
+        match free_callback(inner) {
+          | Ok(_) -> if failed then 0 as Int32 else 2 as Int32
+          | Err(_) -> 2 as Int32
+        }
+      }
+  }
+}
+
+fn main() -> Int64 !{ffi, unsafe, panic, io} = unsafe {
+  let signature = Dsl.fn_sig([], Dsl.int, false)
+
+  let n = match bind_fn_ptr(zero, signature, 1 as Int32) {
+    | Err(_) -> 10
+    | Ok(callback) -> {
+        let success = is_success(invoke_continue(callback)) && received() == (0 as Int32)
+        match free_callback(callback) { | Ok(_) -> if success then 0 else 11 | Err(_) -> 12 }
+      }
+  }
+
+  let a = match bind_fn_ptr(failing, signature, 1 as Int32) {
+    | Err(_) -> 20
+    | Ok(callback) -> {
+        let success = is_failed(invoke_abort(callback)) && received() == (1 as Int32)
+        match free_callback(callback) { | Ok(_) -> if success then 0 else 21 | Err(_) -> 22 }
+      }
+  }
+
+  let c = match bind_fn_ptr(failing, signature, -7 as Int32) {
+    | Err(_) -> 30
+    | Ok(callback) -> {
+        let success = is_failed(invoke_continue(callback)) && received() == (-14 as Int32)
+        match free_callback(callback) { | Ok(_) -> if success then 0 else 31 | Err(_) -> 32 }
+      }
+  }
+
+  let r = match bind_fn_ptr(sometimes_failing, signature, 1 as Int32) {
+    | Err(_) -> 50
+    | Ok(callback) -> {
+        let first = is_failed(invoke_abort(callback))
+        let second = is_success(invoke_continue(callback)) && received() == (0 as Int32)
+        match free_callback(callback) { | Ok(_) -> if first && second then 0 else 51 | Err(_) -> 52 }
+      }
+  }
+
+  let nested_code = match bind_fn_ptr(nested, signature, -1 as Int32) {
+    | Err(_) -> 60
+    | Ok(outer) -> {
+        let success = is_success(invoke_continue(outer)) && received() == (0 as Int32)
+        match free_callback(outer) { | Ok(_) -> if success then 0 else 61 | Err(_) -> 62 }
+      }
+  }
+
+  let void_signature = Dsl.fn_sig([], Dsl.void, false)
+  let v = match bind_fn_ptr(failing_void, void_signature, ()) {
+    | Err(_) -> 70
+    | Ok(callback) -> {
+        let failed = match invoke_void(callback) {
+          | Err(error) -> error.message == "ffi.callback.call_failed"
+          | Ok(_) -> false
+        }
+        match free_callback(callback) { | Ok(_) -> if failed && received() == (42 as Int32) then 0 else 71 | Err(_) -> 72 }
+      }
+  }
+
+  let vo = match bind_fn_ptr(zero_void, void_signature, ()) {
+    | Err(_) -> 80
+    | Ok(callback) -> {
+        let success = void_success(invoke_void(callback))
+        match free_callback(callback) { | Ok(_) -> if success then 0 else 81 | Err(_) -> 82 }
+      }
+  }
+
+  let owned = match bind_fn_ptr(no_cleanup_panic, signature, 1 as Int32) {
+    | Err(_) -> 90
+    | Ok(callback) -> {
+        let with_value = match invoke_owned(callback, 1 as Int32) {
+          | Err(error) -> error.message == "ffi.callback.call_failed" && released() == (1 as Int32)
+          | Ok(_) -> false
+        }
+        let without_value = match invoke_owned(callback, 0 as Int32) {
+          | Err(error) -> error.message == "ffi.callback.call_failed" && released() == (1 as Int32)
+          | Ok(_) -> false
+        }
+        match free_callback(callback) { | Ok(_) -> if with_value && without_value then 0 else 91 | Err(_) -> 92 }
+      }
+  }
+
+  if n != 0 then n else if a != 0 then a else if c != 0 then c else if r != 0 then r
+  else if nested_code != 0 then nested_code else if v != 0 then v else if vo != 0 then vo
+  else if owned != 0 then owned else 42
+}

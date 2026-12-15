@@ -1,0 +1,90 @@
+module Spec.Matrix.S3_4.F1.UsageLatencyMetrics
+
+type alias Iter<T> = List<T>
+type alias Map<K, V> = List<(K, V)>
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Diagnostic = { message: Str }
+
+type alias Uuid = Str
+
+type alias AuditSink = Str
+
+type alias Duration = { seconds: Int64, nanos: Int32 }
+
+type alias Timestamp = { seconds: Int64, nanos: Int32 }
+
+type alias QuantilePoint = Float
+
+type MetricValue =
+  | FloatValue(Float)
+  | DurationValue(Duration)
+  | TimestampValue(Timestamp)
+
+type alias MetricPoint = {
+  name: Str,
+  value: MetricValue,
+  timestamp: Timestamp,
+  tags: Map<Str, Str>,
+  audit_id: Option<Str>
+}
+
+fn std.collections.iter.map<T, U>(iter: Iter<T>, f: (T) -> U) -> Iter<U> = []
+
+fn std.collections.iter.collect_vec<T>(iter: Iter<T>) -> List<T> = []
+
+fn Option.unwrap_or<T>(value: Option<T>, default: T) -> T =
+  match value with
+  | Some(v) -> v
+  | Option.None -> default
+
+fn duration_to_ms(d: Duration) -> Float = 0.0
+
+fn mean(iter: Iter<Float>) -> Option<Float> = None
+
+fn quantiles(iter: Iter<Float>, points: List<Float>) -> Result<Map<QuantilePoint, Float>, Diagnostic> =
+  Ok([])
+
+fn map_get(map: Map<QuantilePoint, Float>, key: QuantilePoint) -> Float = 0.0
+
+fn metric_point(name: Str, value: Float) -> MetricPoint =
+  {
+    name: name,
+    value: FloatValue(value),
+    timestamp: { seconds: 0, nanos: 0 },
+    tags: [],
+    audit_id: None
+  }
+
+fn attach_audit(mp: MetricPoint, audit_id: Option<Uuid>) -> MetricPoint =
+  mp
+
+fn emit_metric(mp: MetricPoint, sink: AuditSink) -> Result<(), Diagnostic> =
+  Ok(())
+
+fn summarize_latency(samples: Iter<Duration>, audit: AuditSink) -> Result<MetricPoint, Diagnostic> {
+  let ms = samples
+    |> std.collections.iter.map(duration_to_ms)
+    |> std.collections.iter.collect_vec();
+
+  let stats = try quantiles(ms, [0.95]);
+  let p95 = map_get(stats, 0.95);
+  let mean_value = Option.unwrap_or(mean(ms), 0.0);
+
+  let mp = metric_point("latency.mean", mean_value)
+    |> attach_audit(Some("audit-id"));
+
+  try emit_metric(metric_point("latency.p95", p95), audit);
+  Ok(mp)
+}
+
+fn main() -> Result<MetricPoint, Diagnostic> {
+  summarize_latency([{ seconds: 1, nanos: 0 }], "audit")
+}

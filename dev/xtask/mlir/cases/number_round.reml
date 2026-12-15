@@ -1,0 +1,5 @@
+fn round_to(value: f64, digits: i64) -> f64 = value + (digits as f64)
+fn main() -> i64 {
+  if std.math.round_to(12.346, 2) != 12.35 then { return 1 }
+  round_to(40.0, 2) as i64
+}

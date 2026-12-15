@@ -1,0 +1,47 @@
+include_guard(GLOBAL)
+
+get_filename_component(ide_sibling_dir "${CMAKE_CURRENT_LIST_DIR}/../../../../.." ABSOLUTE)
+set(IDE_C_LIBRARIES_DIR "" CACHE PATH "比較用の共通 C ライブラリの親ディレクトリ")
+if(NOT IDE_C_LIBRARIES_DIR)
+    get_filename_component(IDE_C_LIBRARIES_DIR
+        "${CMAKE_CURRENT_LIST_DIR}/../../../../libraries/native/libraries" ABSOLUTE)
+endif()
+message(STATUS "共通 C ライブラリ: ${IDE_C_LIBRARIES_DIR}")
+
+set(RESKIA_SOURCE_DIR "${ide_sibling_dir}/reskia/skia" CACHE PATH "Reskia source directory")
+set(RESKIA_BUILD_DIR "" CACHE PATH "Build directory containing libreskia.dylib")
+
+if(NOT EXISTS "${RESKIA_BUILD_DIR}/libreskia.dylib")
+    message(FATAL_ERROR "Set RESKIA_BUILD_DIR to a built Reskia. See README.md.")
+endif()
+add_library(reskia SHARED IMPORTED)
+set_target_properties(reskia PROPERTIES
+    IMPORTED_LOCATION "${RESKIA_BUILD_DIR}/libreskia.dylib"
+    INTERFACE_INCLUDE_DIRECTORIES "${RESKIA_SOURCE_DIR}")
+
+function(ide_add_library_tree name)
+    set(BUILD_SHARED_LIBS OFF)
+    set(BUILD_TESTING OFF)
+    set(LIBCOCOA_BUILD_EXAMPLES OFF)
+    set(LIBCOCOA_BUILD_TESTS OFF)
+    set(IME_BUILD_TESTS OFF)
+    set(IME_BUILD_EXAMPLES OFF)
+    set(UISURFACE_MACOS ON)
+    set(ATOMICWRITE_BUILD_EXAMPLES OFF)
+    set(PATHWATCH_BUILD_TESTS OFF)
+    set(FILEDIALOGBRIDGE_BUILD_EXAMPLE OFF)
+    set(source "${IDE_C_LIBRARIES_DIR}/${name}")
+    if(NOT EXISTS "${source}/CMakeLists.txt")
+        message(FATAL_ERROR "共通 C ライブラリが見つかりません: ${source}")
+    endif()
+    add_subdirectory("${source}" "deps/${name}" EXCLUDE_FROM_ALL)
+endfunction()
+
+ide_add_library_tree(libcocoa)
+ide_add_library_tree(libwindowhost)
+ide_add_library_tree(libuisurface)
+ide_add_library_tree(libimebridge)
+ide_add_library_tree(libatomicwrite)
+ide_add_library_tree(libfiledialogbridge)
+ide_add_library_tree(libuicomponents)
+ide_add_library_tree(libpathwatch)

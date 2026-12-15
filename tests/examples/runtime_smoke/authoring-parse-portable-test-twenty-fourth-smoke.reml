@@ -1,0 +1,113 @@
+module Runtime.Smoke.AuthoringParsePortableTestTwentyFourth
+
+// C2 fresh AOT fixture: callback/composition/till/token success, failure, Unicode and owner.
+
+use std.parse as Parse
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"if\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":8,\"max_pattern_states\":128\u007D\u007D"
+
+fn has_text(value: Option<Str>, expected: Str) -> Bool {
+  match value with | Some(value) -> value == expected | Option.None -> false
+}
+
+fn no_text(result: ParseResult<Str>) -> Bool {
+  match result.value with | Option.None -> true | Some(_) -> false
+}
+
+fn owned_take() -> ParseResultWithRest<Str> {
+  let parser = Parse.take_while(|c| c == 'あ' || c == 'い')
+  Parse.run_partial(parser, "あい!", Parse.run_config.default())
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+
+  let take_unicode = has_text(
+    Parse.run_partial(Parse.take_while(|c| c == 'あ' || c == 'い'), "あいA", config).result.value,
+    "あい",
+  )
+  let take_zero = has_text(Parse.run_partial(Parse.take_while(|c| c == 'あ'), "A", config).result.value, "")
+  let take_one = has_text(Parse.run_partial(Parse.take_while1(|c| c == 'あ'), "ああA", config).result.value, "ああ")
+  let take_one_missing = no_text(Parse.run(Parse.take_while1(|c| c == 'あ'), "A", config))
+
+  let terminated_ok = has_text(
+    Parse.run_partial(Parse.terminated(Parse.string("値"), Parse.string(";")), "値;tail", config).result.value,
+    "値",
+  )
+  let terminated_left_fail = no_text(
+    Parse.run(Parse.terminated(Parse.string("値"), Parse.string(";")), "x;", config),
+  )
+  let terminated_right_fail = no_text(
+    Parse.run(Parse.terminated(Parse.string("値"), Parse.string(";")), "値x", config),
+  )
+
+  let then_ok = match Parse.run_partial(
+    Parse.then(Parse.string("あ"), Parse.string("い")),
+    "あい!",
+    config,
+  ).result.value with
+    | Some(pair) -> pair.0 == "あ" && pair.1 == "い"
+    | Option.None -> false
+  let then_with_ok = match Parse.run_partial(
+    Parse.then_with(Parse.string("あ"), Parse.string("い")),
+    "あい!",
+    config,
+  ).result.value with
+    | Some(pair) -> pair.0 == "あ" && pair.1 == "い"
+    | Option.None -> false
+
+  let till_ok = has_text(Parse.run_partial(Parse.till(Parse.string("終")), "あい終tail", config).result.value, "あい")
+  let till_empty = has_text(Parse.run_partial(Parse.till(Parse.string("終")), "終tail", config).result.value, "")
+  let till_missing = no_text(Parse.run(Parse.till(Parse.string("終")), "あい", config))
+  let till_nonconsuming = has_text(
+    Parse.run_partial(Parse.skip_l(Parse.till(Parse.string("終")), Parse.string("終")), "あい終tail", config).result.value,
+    "終",
+  )
+
+  let space = Parse.skip_many(Parse.whitespace())
+  let token_ok = match Parse.run_partial(Parse.token(Parse.string("値"), space), "値  tail", config).result.value with
+    | Some(pair) -> pair.0 == "値" && pair.1.start.byte == 0 && pair.1.end.byte == 3
+    | Option.None -> false
+  let token_space_optional = match Parse.run_partial(
+    Parse.token(Parse.string("値"), Parse.symbol(Parse.ok(()), "!")),
+    "値?",
+    config,
+  ).result.value with | Some(pair) -> pair.0 == "値" | Option.None -> false
+
+  let token_any_ok = match Parse.lexer_spec.decode(specification) with
+    | Ok(lexer) -> {
+        let tokens = Parse.tokenize(lexer, "twenty-fourth-token", "if")
+        has_text(Parse.run_tokens(Parse.token_any, tokens, config).value, "if")
+      }
+    | Err(_) -> false
+
+  let stream = Parse.stream.run_stream_v2(
+    Parse.take_while(|c| c == 'あ' || c == 'い'),
+    Parse.stream.feeder("あいA", true),
+    Parse.stream.config_v2(1024, 1024, 64, 4096, false),
+  )
+  let callback_stream_fail_closed = match Parse.stream.state_v2(stream) with
+    | Ok(StreamState.Failed(parsed)) -> Parse.diagnostics_first_message(parsed) != ""
+    | _ -> false
+  let token_stream = Parse.stream.run_stream_v2(
+    Parse.token(Parse.string("値"), space),
+    Parse.stream.feeder("値 ", true),
+    Parse.stream.config_v2(1024, 1024, 64, 4096, false),
+  )
+  let token_stream_fail_closed = match Parse.stream.state_v2(token_stream) with
+    | Ok(StreamState.Failed(parsed)) -> Parse.diagnostics_first_message(parsed) != ""
+    | _ -> false
+  let owner_ok = has_text(owned_take().result.value, "あい")
+
+  if !(take_unicode && take_zero && take_one && take_one_missing) then { let _ = println("portable parse test twenty-fourth=take-while-ng"); 1 }
+  else if !(terminated_ok && terminated_left_fail && terminated_right_fail) then { let _ = println("portable parse test twenty-fourth=terminated-ng"); 2 }
+  else if !(then_ok && then_with_ok) then { let _ = println("portable parse test twenty-fourth=then-ng"); 3 }
+  else if !(till_ok && till_empty && till_missing && till_nonconsuming) then { let _ = println("portable parse test twenty-fourth=till-ng"); 4 }
+  else if !token_ok then { let _ = println("portable parse test twenty-fourth=token-value-span-ng"); 5 }
+  else if !token_space_optional then { let _ = println("portable parse test twenty-fourth=token-space-ng"); 5 }
+  else if !token_any_ok then { let _ = println("portable parse test twenty-fourth=token-any-ng"); 5 }
+  else if !callback_stream_fail_closed then { let _ = println("portable parse test twenty-fourth=take-stream-ng"); 6 }
+  else if !token_stream_fail_closed then { let _ = println("portable parse test twenty-fourth=token-stream-ng"); 6 }
+  else if !owner_ok then { let _ = println("portable parse test twenty-fourth=owner-ng"); 7 }
+  else { let _ = println("portable parse test twenty-fourth=ok"); 0 }
+}

@@ -1,0 +1,65 @@
+use std.math as Math
+use std.math.{PI as pi}
+use std.math.complex as C
+
+type alias Z = std.math.complex.Complex
+type alias Real = float
+
+comptime let FULL_TURN: float = 2.0 * Math.PI
+
+fn observe_complex(z: Z) -> Z {
+  let _ = println("complex")
+  z
+}
+
+fn observe_real(x: Real) -> Real {
+  let _ = println("real")
+  x
+}
+
+fn check_mixed(z: Z, x: Real) -> int {
+  if C.to_string(observe_complex(z) + observe_real(x)) != "5 + 4i" then return 1
+  if C.to_string(observe_real(x) + observe_complex(z)) != "5 + 4i" then return 2
+  if C.to_string(z - x) != "1 + 4i" then return 3
+  if C.to_string(x - z) != "-1 - 4i" then return 4
+  if C.to_string(z * x) != "6 + 8i" || C.to_string(x * z) != "6 + 8i" then return 5
+  if C.to_string((z + x) * x - x) != "8 + 8i" then return 6
+  if C.to_string(C.new(1.0, -0.0) + 2.0) != "3 - 0i" then return 7
+  if C.to_string(2.0 - C.new(1.0, 0.0)) != "1 - 0i" then return 8
+  0
+}
+
+fn check_abs(integer: int, real: float, inf: float) -> int {
+  if Math.abs(integer) != 9223372036854775807 || Math.abs(0) != 0 then return 9
+  if Math.abs(real) != 3.5 then return 10
+  if C.to_string(C.new(0.0, Math.abs(-0.0))) != "0 + 0i" then return 11
+  if Math.abs(-inf) != inf then return 12
+  let nan = Math.abs(inf - inf)
+  if nan == nan then return 13
+  0
+}
+
+fn check_finite(inf: float, largest: float) -> int {
+  if !Math.is_finite(largest) || !Math.is_finite(5e-324) || !Math.is_finite(-0.0) then return 17
+  let nan = inf - inf
+  if Math.is_finite(inf) || Math.is_finite(-inf) || Math.is_finite(nan) then return 18
+  if !C.is_finite(C.new(largest, largest)) || !C.is_finite(C.new(-0.0, 5e-324)) then return 19
+  if C.is_finite(C.new(nan, 0.0)) || C.is_finite(C.new(0.0, nan)) then return 20
+  if C.is_finite(C.new(inf, 0.0)) || C.is_finite(C.new(0.0, -inf)) then return 21
+  0
+}
+
+fn main() -> int {
+  let status = check_mixed(C.new(3.0, 4.0), 2.0)
+  if status != 0 then return status
+  let inf = C.abs_squared(C.new(1e308, 0.0))
+  let z = C.new(inf, 2.0)
+  if C.to_string(z * 2.0) != "inf + 4i" || C.to_string(2.0 * z) != "inf + 4i" then return 14
+
+  let _pi: float = std.math.PI
+  if pi != 3.141592653589793 || _pi != pi then return 15
+  if Math.TAU != 6.283185307179586 || Math.TAU != FULL_TURN then return 16
+  let abs_status = check_abs(-9223372036854775807, -3.5, inf)
+  if abs_status != 0 then return abs_status
+  check_finite(inf, 1.7976931348623157e308)
+}

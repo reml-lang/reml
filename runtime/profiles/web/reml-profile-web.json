@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "reml.runtime-profile-contract/1",
+  "profile": {
+    "id": "reml-profile-web",
+    "namespace": "profile.web",
+    "version": "0.1.0",
+    "versioningOwner": "PROFILE-WEB",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:AbortController", "canonicalPath": "profile.web.AbortController", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:CloneLimits", "canonicalPath": "profile.web.CloneLimits", "declarationKind": "record-limits"},
+    {"surfaceKey": "type:FetchOptions", "canonicalPath": "profile.web.FetchOptions", "declarationKind": "record-limits"},
+    {"surfaceKey": "type:StructuredClone", "canonicalPath": "profile.web.StructuredClone", "declarationKind": "trait"},
+    {"surfaceKey": "type:WebError", "canonicalPath": "profile.web.WebError", "declarationKind": "record-diagnostic"},
+    {"surfaceKey": "type:WebErrorKind", "canonicalPath": "profile.web.WebErrorKind", "declarationKind": "sum"},
+    {"surfaceKey": "type:WebRequest", "canonicalPath": "profile.web.WebRequest", "declarationKind": "record-request"},
+    {"surfaceKey": "type:WebResponse", "canonicalPath": "profile.web.WebResponse", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:WebStorage", "canonicalPath": "profile.web.WebStorage", "declarationKind": "opaque-resource"}
+  ],
+  "values": [
+    "profile.web.abort",
+    "profile.web.body_stream",
+    "profile.web.clone",
+    "profile.web.fetch",
+    "profile.web.load",
+    "profile.web.parse_url",
+    "profile.web.storage",
+    "profile.web.store"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "AbortController"},
+    {"kind": "named", "path": "AsyncStream"},
+    {"kind": "named", "path": "Bytes"},
+    {"kind": "named", "path": "Cancellation"},
+    {"kind": "named", "path": "CloneLimits"},
+    {"kind": "named", "path": "Deadline"},
+    {"kind": "named", "path": "FetchOptions"},
+    {"kind": "named", "path": "Map"},
+    {"kind": "named", "path": "Option"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "Str"},
+    {"kind": "named", "path": "StructuredClone"},
+    {"kind": "named", "path": "Text"},
+    {"kind": "named", "path": "WebError"},
+    {"kind": "named", "path": "WebRequest"},
+    {"kind": "named", "path": "WebResponse"},
+    {"kind": "named", "path": "WebStorage"},
+    {"kind": "named", "path": "Url"},
+    {"kind": "named", "path": "UrlError"}
+  ],
+  "abi": {
+    "variant": "reml-profile-web-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "mixed-versioned-handle-and-generic-arc",
+    "resultCarrier": "owned-reml-result-value",
+    "releaseSymbol": "reml_profile_web_value_release_v1",
+    "sharedValueRetainSymbol": "inc_ref",
+    "sharedValueReleaseSymbol": "dec_ref",
+    "routes": [
+      {"path": "profile.web.abort", "symbol": "reml_profile_web_abort_v1"},
+      {"path": "profile.web.body_stream", "symbol": "reml_profile_web_body_stream_v1"},
+      {"path": "profile.web.clone", "symbol": "reml_profile_web_clone_v1"},
+      {"path": "profile.web.fetch", "symbol": "reml_profile_web_fetch_v2"},
+      {"path": "profile.web.load", "symbol": "reml_profile_web_load_v1"},
+      {"path": "profile.web.parse_url", "symbol": "reml_profile_web_parse_url_v1"},
+      {"path": "profile.web.storage", "symbol": "reml_profile_web_storage_v1"},
+      {"path": "profile.web.store", "symbol": "reml_profile_web_store_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "deterministic-in-process-fixture",
+    "runtimeOwner": "runtime/profiles/web/src/mod.rs",
+    "ambientBrowserAuthority": false,
+    "target": "native",
+    "bodyOwnership": "one-shot-transfer-to-AsyncStream",
+    "cloneLimits": ["max_bytes", "max_depth", "max_items"],
+    "fetchPolicy": "deterministic-fixture-only; finite body/deadline/cancellation",
+    "fetchCapability": "web",
+    "storagePolicy": "per-handle namespace; finite key/value/entry/total-byte limits; atomic replacement",
+    "ambientNetworkAuthority": false,
+    "ambientStorageAuthority": false
+  }
+}

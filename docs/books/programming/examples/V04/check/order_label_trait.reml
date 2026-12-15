@@ -1,0 +1,22 @@
+module Book.V04.OrderLabelTrait
+
+type Order = { item_count: int }
+
+trait Label<T> {
+  fn label(value: T) -> int
+}
+
+impl Label<Order> for Order {
+  fn label(value: Order) -> int {
+    value.item_count
+  }
+}
+
+fn order_label(order: Order) -> int {
+  Label.label(order)
+}
+
+fn main() -> int {
+  let order = Order { item_count: 42 }
+  order_label(order)
+}

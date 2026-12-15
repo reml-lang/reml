@@ -1,0 +1,21 @@
+module Runtime.Smoke.AuthoringParseRunConfigLifecycle
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let baseline = Parse.run_config.default()
+  let lex = Parse.lex_profile.new(
+    Parse.skip_many(Parse.whitespace()),
+    Parse.identifier_profile.ascii_compat(),
+  )
+  let lex_config = Parse.run_config.with_lex(baseline, lex)
+  let recovery = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 4)
+  let recovery_config = Parse.run_config.with_recovery(lex_config, recovery)
+  let limits = Parse.parse_limits.new(32, 64, 128, 128, 128)
+  let limited = Parse.run_config.with_limits(recovery_config, limits)
+  let copied = limited
+  let result = Parse.run(Parse.int10(), "42", copied)
+  match result.value with
+  | Some("42") -> { println("authoring parse run config lifecycle=ok"); 0 }
+  | _ -> { println("authoring parse run config lifecycle=ng"); 1 }
+}

@@ -1,0 +1,19 @@
+module Book.V04.GenericEnvelope
+
+type Envelope<T> = {
+  payload: T,
+  revision: int,
+}
+
+type alias OrderEnvelope = Envelope<int>
+
+fn current(value: int) -> OrderEnvelope {
+  OrderEnvelope {
+    payload: value,
+    revision: 1,
+  }
+}
+
+fn main() -> int {
+  current(7).payload - 7
+}

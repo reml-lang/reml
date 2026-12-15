@@ -1,0 +1,68 @@
+module Runtime.Smoke.AuthoringParsePortableTestSixteenth
+
+// C2 fresh AOT fixture: profile update, recursive/rule/repeat, NFC, and text/byte runners.
+
+use std.parse as Parse
+use std.text as Text
+
+fn build_leaf(_self: Parser<Str>) -> Parser<Str> {
+  Parse.string("leaf")
+}
+
+fn main() -> Int {
+  let limits = Parse.parse_limits.new(4096, 64, 64, 64, 64)
+  let base = Parse.run_config.with_limits(Parse.run_config.default(), limits)
+  let profile = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 4)
+  let profile_with_sync = Parse.recovery_profile.with_sync_token(profile, ";")
+  let profile_without_duplicate = Parse.recovery_profile.with_sync_token(profile_with_sync, ";")
+  let config = Parse.run_config.with_recovery(base, profile_without_duplicate)
+
+  let recursive = Parse.recursive("leaf", build_leaf)
+  let recursive_ok = match Parse.run(recursive, "leaf", config).value with
+    | Some("leaf") -> true
+    | _ -> false
+
+  let ruled = Parse.rule("pair", Parse.string("a"))
+  let ruled_with = Parse.rule_with(Parse.string("b"), "pair-tail")
+  let rule_ok = match Parse.run(ruled, "a", config).value with
+    | Some("a") -> true
+    | _ -> false
+  let rule_with_ok = match Parse.run(ruled_with, "b", config).value with
+    | Some("b") -> true
+    | _ -> false
+
+  let finite_max: Option<Int> = Some(2)
+  let unlimited_max: Option<Int> = None
+  let finite_ok = match Parse.run_partial(Parse.repeat(Parse.string("x"), 1, finite_max), "xx!", config).result.value with
+    | Some(_) -> true
+    | _ -> false
+  let unlimited_ok = match Parse.run_partial(Parse.repeat(Parse.string("y"), 0, unlimited_max), "yyy!", config).result.value with
+    | Some(_) -> true
+    | _ -> false
+
+  let ascii_nfc = match Parse.require_nfc("plain") with | Ok("plain") -> true | _ -> false
+  let unicode_nfc = match Parse.require_nfc("é") with | Ok("é") -> true | _ -> false
+  let non_nfc = match Parse.require_nfc("é") with | Err(_) -> true | _ -> false
+
+  let bytes_ok = match Parse.run_bytes(Parse.bytes.u8(), Text.utf8.encode("A"), config).value with
+    | Some(65) -> true
+    | _ -> false
+  let text_as_bytes_rejects = match Parse.run_bytes(
+    Parse.string("A"),
+    Text.utf8.encode("A"),
+    config,
+  ).value with | Option.None -> true | _ -> false
+  let bytes_as_text_rejects = match Parse.run(Parse.bytes.u8(), "A", config).value with
+    | Option.None -> true
+    | _ -> false
+
+  if !(recursive_ok && rule_ok && rule_with_ok)
+  then { let _ = println("portable parse test sixteenth=parser-ng"); 1 }
+  else if !(finite_ok && unlimited_ok)
+  then { let _ = println("portable parse test sixteenth=repeat-ng"); 2 }
+  else if !(ascii_nfc && unicode_nfc && non_nfc)
+  then { let _ = println("portable parse test sixteenth=nfc-ng"); 3 }
+  else if !(bytes_ok && text_as_bytes_rejects && bytes_as_text_rejects)
+  then { let _ = println("portable parse test sixteenth=runner-ng"); 4 }
+  else { let _ = println("portable parse test sixteenth=ok"); 0 }
+}

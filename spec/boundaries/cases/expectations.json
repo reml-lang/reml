@@ -1,0 +1,6 @@
+[
+  {"input": "layout/layout_api.reml", "rule": "native-interop", "outcome": "accept"},
+  {"input": "matrix/S1-1-B1_1-E03-dsl-entry-value.reml", "rule": "dsl", "outcome": "reject", "code": "language.attribute.invalid_target"},
+  {"input": "matrix/S1-1-B4e-E02-extern-block.reml", "rule": "native-interop", "outcome": "accept"},
+  {"input": "matrix/S1-1-B4e-E03-extern-fn-single.reml", "rule": "native-interop", "outcome": "accept"}
+]

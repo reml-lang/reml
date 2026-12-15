@@ -1,0 +1,53 @@
+{
+  "schema": "reml.publish-request/1",
+  "package": "demo",
+  "metadata": {
+    "schema": "reml.run-artifact/1",
+    "compiler_version": "0.1.0",
+    "profile": "dev",
+    "target": "native",
+    "artifact_kind": "native_executable",
+    "artifact_path": "build/reml/main/native",
+    "digests": {
+      "program": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "project": {
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "entry": "src/main.reml",
+      "stdlib_revision": "current",
+      "optimization": "0",
+      "effective_inputs": {
+        "source:src/main.reml": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "target_resolution": {
+      "selector": {
+        "kind": "canonical",
+        "value": "native"
+      },
+      "canonical_target": "native",
+      "profile": null,
+      "source": "canonical",
+      "origin": "builtin"
+    }
+  },
+  "distribution": {
+    "version": "0.1.0",
+    "files": {
+      "README.md": {
+        "sha256": "9e36e9cb96bfa7397d5d7978892ddf2ef5bedaa085027c75e1562ece911311a2",
+        "contents": "Reml パッケージの説明です。\n"
+      }
+    }
+  },
+  "revalidation": {
+    "reused_binary": true,
+    "regenerated_distribution": true,
+    "changed_distribution_inputs": [
+      "README.md"
+    ]
+  },
+  "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "public_key": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "idempotency_key": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

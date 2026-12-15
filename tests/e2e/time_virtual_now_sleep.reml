@@ -1,0 +1,16 @@
+module tooling.e2e.time_virtual_now_sleep
+
+use std.concurrency.task as Task
+
+pub fn main() -> Int {
+  let outcome = Task.with_task_scope(|scope| {
+    let cancellation = Task.cancellation(scope)
+    let _ = std.time.instant_now()
+    let waited = std.time.sleep(std.time.duration.from_millis(10), cancellation)
+    let _ = std.time.instant_now()
+    waited
+  })
+  match outcome with
+  | Ok(_) -> 42
+  | Err(_) -> 1
+}

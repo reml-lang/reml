@@ -1,0 +1,7 @@
+module Book.V13.PluginCapability
+
+use std.system.runtime as Runtime
+
+fn main() -> int {
+  if Runtime.has_capability("plugin.demo.audit") then 0 else 1
+}

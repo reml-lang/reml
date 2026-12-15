@@ -1,0 +1,42 @@
+use std.concurrency.parallel as Par
+use std.collections.buffer as Buffer
+use std.text as Text
+
+fn escapes(cx: float, cy: float) -> bool {
+  var x = 0.0
+  var y = 0.0
+  for _ in 0..48 {
+    let next_x = x * x - y * y + cx
+    y = 2.0 * x * y + cy
+    x = next_x
+    if x * x + y * y > 4.0 then return true
+  }
+  false
+}
+
+fn render_row(width: int, height: int, row: int) -> string {
+  let cy = 1.15 - 2.3 * (row as float) / ((height - 1) as float)
+  let line = Text.generate(width) with |col| {
+    let cx = -2.1 + 2.9 * (col as float) / ((width - 1) as float)
+    if escapes(cx, cy) then ' ' else '#'
+  }
+  match line with
+  | Ok(text) -> text
+  | Err(_) -> panic("描画のための行を確保できません")
+}
+
+fn render(width: int, height: int) -> Result<string[*], ParallelError> =
+  Par.generate(height) with |row| {
+    render_row(width, height, row)
+  }
+
+fn main() -> int {
+  let image = match render(48, 16) with
+  | Ok(rows) -> rows
+  | Err(_) -> return 1
+
+  for row in 0..len(image) {
+    let _ = println(Buffer.read_at(image, row))
+  }
+  0
+}

@@ -1,0 +1,76 @@
+// B・C・D と関連構文を同じ関数群で検査する。
+fn read(n: int) -> Result<int, int> = if n < 0 then Err(11) else Ok(n)
+fn inc(n: int) -> int = n + 1
+fn add(n: int, by: int) -> Result<int, int> = read(n + by)
+fn trace(n: int) -> int {
+  let _ = std.io.println("引数 {n}")
+  n
+}
+
+fn apply(action: Result<(int) -> int, int>) -> Result<int, int> =
+  Ok(41 |> (try action))
+
+fn pipe(n: int) -> Result<int, int> {
+  try let k = n |> try read |> add(trace(2))
+  let m = 40 |> try add() <| 2
+  if k != m then return Err(12)
+  Ok(n |> try read() |> try add(2))
+}
+
+fn scope(n: int, body: (int) -> Result<int, int>) -> Result<int, int> =
+  match body(n) with
+  | Ok(result) -> Ok(result)
+  | Err(e) -> Ok(e + 31)
+
+fn recover() -> Result<int, int> =
+  Ok(try {
+    let result = with scope(1) as a, scope(-1) as b {
+      let c = try read(b)
+      Ok(a + c)
+    }
+    result
+  })
+
+fn choose(k: int) -> Result<int, int> {
+  let a = try (match k with | n -> read(n))
+  let b = try (if k == a then read(k) else read(-1))
+  let c = try { value: read(b) }.value
+  Ok((try { Ok({ value: c }) }).value)
+}
+
+fn boundary() -> Result<int, int> = Ok(try ({
+  defer { let err = read(-1); let _ = err }
+  unsafe {
+    let _ = read(-1)
+    read(1)
+  }
+}))
+
+fn delayed() -> Result<int, AsyncError> =
+  Ok(try {
+    let job = spawn {
+      let start = 42
+      async { let child = read(start); child }
+    }
+    let value = join job
+    match value with
+    | Ok(n) -> n
+    | Err(_) -> 0
+  })
+
+fn number(r: Result<int, int>) -> int =
+  match r with
+  | Ok(n) -> n
+  | Err(e) -> 0 - e
+
+fn main() -> int {
+  if number(apply(Ok(inc))) != 42 then return 1
+  if number(pipe(-1)) != -11 then return 2
+  if number(pipe(40)) != 42 then return 3
+  if number(recover()) != 42 then return 4
+  if number(choose(42)) != 42 then return 5
+  if number(boundary()) != -11 then return 6
+  match delayed() with
+  | Ok(n) -> n
+  | Err(_) -> 7
+}

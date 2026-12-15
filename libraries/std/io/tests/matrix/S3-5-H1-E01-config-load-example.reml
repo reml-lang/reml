@@ -1,0 +1,44 @@
+module Spec.Matrix.S3_5.H1.ConfigLoadExample
+
+use std as Core
+use std.io as IO
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type alias Path = { raw: Str }
+
+type alias IoError = { message: Str }
+
+type alias Diagnostic = { message: Str }
+
+type alias BufferedReader<R> = { inner: R, capacity: Int }
+
+type alias AppConfig = { loaded: Bool }
+
+type alias FileReader = { id: Int }
+
+fn path(text: Str) -> Path = { raw: text }
+fn buffered(reader: FileReader, capacity: Int) -> BufferedReader<FileReader> = { inner: reader, capacity }
+fn read_line(reader: &mut BufferedReader<FileReader>) -> Result<Option<Str>, IoError> = Ok(Some("key=value"))
+fn with_reader<T>(path: Path, f: (FileReader) -> Result<T, IoError>) -> Result<T, IoError> =
+  if path.raw == "" then Err({ message: "empty" }) else f({ id: 1 })
+
+fn Config.parse_yaml(text: Str) -> Result<AppConfig, Diagnostic> = Ok({ loaded: true })
+
+fn load_config(path_text: Str) -> Result<AppConfig, Diagnostic> =
+  match with_reader(path(path_text), |reader| {
+    let _ = buffered(reader, 64 * 1024)
+    match Config.parse_yaml("{ key: value }") with
+      Ok(config) -> Ok(config)
+      Err(diag) -> Err(diag)
+  }) with
+    Ok(config) -> Ok(config)
+    Err(err) -> Err({ message: err.message })
+
+fn main() -> Result<AppConfig, Diagnostic> = load_config("/srv/app/config.yaml")

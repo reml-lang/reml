@@ -1,0 +1,23 @@
+module Spec.Matrix.S3_7.F1.ConfigCliUtils
+
+type alias Json = Str
+
+type alias Table<K, V> = [(K, V)]
+
+type alias ChangeSet = { summary: Str }
+
+type OutputFormat =
+  | Json
+  | Markdown
+  | Human
+
+type alias Diagnostic = { code: Str }
+
+type alias ExitCode = { value: Int32 }
+
+fn diff_to_table(diff: ChangeSet) -> Table<Str, Json>
+fn render_summary(diff: ChangeSet, fmt: OutputFormat) -> Str
+fn attach_exit_code(diag: Diagnostic) -> ExitCode
+
+
+fn main() -> Int = 0

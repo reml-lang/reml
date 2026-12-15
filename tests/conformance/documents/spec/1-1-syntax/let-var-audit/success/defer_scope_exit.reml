@@ -1,0 +1,11 @@
+module Spec.Syntax.LetVarAudit.Success.DeferScopeExit
+
+fn main() -> Int {
+  var acc = 0
+  let marker = {
+    defer acc = acc + 2
+    acc = acc + 40
+    0
+  }
+  if acc == 42 && marker == 0 then 0 else 1
+}

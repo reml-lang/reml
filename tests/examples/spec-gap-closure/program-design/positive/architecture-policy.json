@@ -1,0 +1,39 @@
+{
+  "schema": "reml.architecture-policy/1",
+  "strict_parse": true,
+  "default_action": "deny",
+  "external_modules": ["std.*"],
+  "layers": [
+    { "name": "application", "modules": ["Session.Application.*"] },
+    { "name": "domain", "modules": ["Session.Domain.*"] },
+    { "name": "adapter", "modules": ["Session.Adapter.*"] },
+    { "name": "platform", "modules": ["Session.Platform.*"] }
+  ],
+  "rules": [
+    {
+      "id": "application-to-domain",
+      "from": { "layer": "application" },
+      "to": { "layer": "domain" },
+      "action": "allow"
+    },
+    {
+      "id": "application-to-adapter",
+      "from": { "layer": "application" },
+      "to": { "layer": "adapter" },
+      "action": "allow"
+    },
+    {
+      "id": "adapter-to-domain",
+      "from": { "layer": "adapter" },
+      "to": { "layer": "domain" },
+      "action": "allow"
+    },
+    {
+      "id": "adapter-to-platform",
+      "from": { "layer": "adapter" },
+      "to": { "layer": "platform" },
+      "action": "allow"
+    }
+  ],
+  "exceptions": []
+}

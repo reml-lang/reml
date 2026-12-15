@@ -1,0 +1,34 @@
+module Runtime.Smoke.AuthoringParsePortableTestFourth
+
+use std.parse as Parse
+
+let term = Parse.or(
+  Parse.map(Parse.string("a"), |_| 10),
+  Parse.or(
+    Parse.map(Parse.string("b"), |_| 3),
+    Parse.map(Parse.string("c"), |_| 2),
+  ),
+)
+
+fn subtract_values(left: Int, right: Int) -> Int {
+  left - right
+}
+
+let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let left_ok = match Parse.run(Parse.chainl1(term, subtract), "a-b-c", config).value with
+    | Some(5) -> true
+    | _ -> false
+  let right_ok = match Parse.run(Parse.chainr1(term, subtract), "a-b-c", config).value with
+    | Some(9) -> true
+    | _ -> false
+  let trailing_reject_ok = match Parse.run(Parse.chainl1(term, subtract), "a-", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  if !left_ok then { let _ = println("portable parse test fourth left=ng"); 1 }
+  else if !right_ok then { let _ = println("portable parse test fourth right=ng"); 1 }
+  else if !trailing_reject_ok then { let _ = println("portable parse test fourth trailing=ng"); 1 }
+  else { let _ = println("portable parse test fourth=ok"); 0 }
+}

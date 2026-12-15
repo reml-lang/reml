@@ -1,0 +1,12 @@
+module Spec.Language.Chapter1.Match.BindingAsOk
+
+use std.errors
+
+// `pat as name` の成功例
+fn describe(value: Option<Int>) -> Str {
+  match value with
+    | Some(v) as whole -> "v=" + v.to_string()
+    | Option.None -> "none"
+}
+
+fn main() -> Str = describe(Some(42))

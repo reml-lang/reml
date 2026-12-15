@@ -1,0 +1,13 @@
+module Book.V07.CasefoldProfile
+
+use std.text.unicode as Unicode
+
+fn main() -> int {
+  match Unicode.to_casefold("Straße ＣＡＦÉ Σς ①") with
+  | Err(_) -> 1
+  | Ok(folded) ->
+      match Unicode.to_casefold("İ") with
+      | Err(_) -> 2
+      | Ok(dotted) ->
+          if folded == "strasse ｃａｆé σσ ①" && dotted == "i\u{307}" then 0 else 3
+}

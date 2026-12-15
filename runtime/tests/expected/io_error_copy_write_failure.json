@@ -1,0 +1,19 @@
+{
+  "code": "io.write_error",
+  "extensions": {
+    "io": {
+      "kind": "permission_denied",
+      "path": "__DST__",
+      "operation": "write",
+      "helper": "copy",
+      "capability": "io.fs.write"
+    }
+  },
+  "audit": {
+    "io.error.kind": "permission_denied",
+    "io.path": "__DST__",
+    "io.operation": "write",
+    "io.helper": "copy",
+    "io.capability": "io.fs.write"
+  }
+}

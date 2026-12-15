@@ -1,0 +1,30 @@
+{
+  "schema": "reml.canonical-language-profile/1",
+  "profileId": "reml.canonical",
+  "version": 1,
+  "edition": "profile-1",
+  "entries": [
+    {
+      "id": "type.str",
+      "construct": "builtin_type.str",
+      "role": "builtin_type_name",
+      "canonicalSpelling": "Str",
+      "owners": ["typeck", "formatter", "lsp"]
+    }
+  ],
+  "aliases": [
+    {
+      "id": "compat.type.string",
+      "construct": "builtin_type.str",
+      "role": "builtin_type_name",
+      "spelling": "String",
+      "redirectId": "type.str",
+      "stability": "compatibility",
+      "diagnosticCode": "language.canonical.compatibility_spelling",
+      "fixKind": "token_rewrite",
+      "diagnosticLifecycle": "warning",
+      "sinceProfileVersion": 1,
+      "owners": ["typeck", "diagnostic"]
+    }
+  ]
+}

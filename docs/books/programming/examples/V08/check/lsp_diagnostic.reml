@@ -1,0 +1,13 @@
+module Book.V08.LspDiagnostic
+
+use std.tools.lsp as Lsp
+use std.collections.list as List
+
+fn main() -> string {
+  let diagnostic = Lsp.diagnostic(
+    Lsp.range(3, 10, 3, 28),
+    Lsp.DiagnosticSeverity.Error,
+    "placeholder count mismatch"
+  )
+  Lsp.encode_publish("file:///book/V08/sample.reml", List.singleton(diagnostic))
+}

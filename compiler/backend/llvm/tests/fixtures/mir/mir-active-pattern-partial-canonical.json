@@ -1,0 +1,73 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {"name": "reml-frontend", "version": "0.0.0"},
+  "target_contract": {"name": "reml-backend-mir", "version": "0.4"},
+  "module": "active_pattern_partial_canonical",
+  "functions": [
+    {
+      "name": "main",
+      "span": {"start": 0, "end": 20},
+      "attributes": [],
+      "params": [],
+      "return_type": "i64",
+      "body": 3,
+      "exprs": [
+        {"id": 0, "span": {"start": 1, "end": 2}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "literal", "value": {"kind": "int", "value": 1, "raw": "1", "base": "base10"}}},
+        {"id": 1, "span": {"start": 3, "end": 4}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "literal", "value": {"kind": "int", "value": 2, "raw": "2", "base": "base10"}}},
+        {"id": 2, "span": {"start": 5, "end": 6}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "literal", "value": {"kind": "int", "value": 3, "raw": "3", "base": "base10"}}},
+        {
+          "id": 3,
+          "span": {"start": 0, "end": 20},
+          "ty": "i64",
+          "dict_ref_ids": [],
+          "kind": {
+            "kind": "match",
+            "target": 0,
+            "arms": [
+              {
+                "pattern": {
+                  "span": {"start": 7, "end": 12},
+                  "kind": {
+                    "kind": {"kind": "partial"},
+                    "name": "IsOne",
+                    "argument": {"span": {"start": 10, "end": 12}, "kind": {"kind": "literal", "value": {"kind": "unit"}}},
+                    "miss_target": "next_arm"
+                  }
+                },
+                "body": 1
+              },
+              {
+                "pattern": {"span": {"start": 13, "end": 14}, "kind": {"kind": "wildcard"}},
+                "body": 2
+              }
+            ],
+            "lowering": {
+              "owner": "main",
+              "span": {"start": 0, "end": 20},
+              "target_type": "i64",
+              "arm_count": 2,
+              "arms": [
+                {"pattern": {"label": "active(|IsOne|_|)", "miss_on_none": true, "always_matches": false}, "has_guard": false},
+                {"pattern": {"label": "_", "miss_on_none": false, "always_matches": true}, "has_guard": false}
+              ]
+            }
+          }
+        }
+      ],
+      "dict_ref_ids": []
+    }
+  ],
+  "active_patterns": [
+    {
+      "name": "IsOne",
+      "span": {"start": 21, "end": 30},
+      "kind": {"kind": "partial"},
+      "return_carrier": {"carrier": "option_like"},
+      "has_miss_path": true,
+      "params": [{"name": "value", "span": {"start": 22, "end": 27}, "ty": "i64"}],
+      "body": 0,
+      "exprs": [{"id": 0, "span": {"start": 28, "end": 30}, "ty": "Option<()>", "dict_ref_ids": [], "kind": {"kind": "literal", "value": {"kind": "unit"}}}],
+      "dict_ref_ids": []
+    }
+  ]
+}

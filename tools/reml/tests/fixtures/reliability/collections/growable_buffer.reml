@@ -1,0 +1,45 @@
+use std.collections.buffer as Work
+use std.collections.list as ListOps
+use std.collections.read_view as View
+use std.collections.slot as SlotOps
+
+fn live_and_frozen() -> bool {
+  let buffer = Buffer([10])
+  let view = Work.view(buffer)
+  let frozen = Work.freeze(buffer)
+  let shared = Work.share(buffer)
+  Work.push(shared, 20)
+  Work.push(shared, 30)
+  let grew = Work.len(buffer) == 3 && View.len(view) == 3 && view[2] == 30
+  let popped = match Work.pop(buffer) with
+  | Some(30) -> true
+  | _ -> false
+  grew && popped && View.len(view) == 2 && ListOps.length(frozen) == 1 && view[1] == 20
+}
+
+fn moves_elements() -> bool {
+  let slot = Slot(7)
+  let observer = SlotOps.share(slot)
+  let buffer: Buffer<Slot<int>> = Buffer([])
+  Work.push(buffer, slot)
+  match Work.pop(buffer) with
+  | Some(recovered) -> {
+    recovered.value = 42
+    match Work.pop(buffer) with
+    | Option.None -> observer.value == 42 && Work.len(buffer) == 0
+    | _ -> false
+  }
+  | _ -> false
+}
+
+fn stores_unit() -> bool {
+  let buffer: Buffer<Unit> = Buffer([])
+  Work.push(buffer, ())
+  match Work.pop(buffer) with
+  | Some(_) -> Work.len(buffer) == 0
+  | _ -> false
+}
+
+fn main() -> int {
+  if live_and_frozen() && moves_elements() && stores_unit() then 42 else 1
+}

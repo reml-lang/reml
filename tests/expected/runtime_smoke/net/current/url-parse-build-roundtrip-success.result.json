@@ -1,0 +1,11 @@
+{
+  "scheme": "http",
+  "authority": {
+    "user_info": "user",
+    "host": "127.0.0.1",
+    "port": 8080
+  },
+  "path": "/health",
+  "query": "x=1",
+  "fragment": "frag"
+}

@@ -1,0 +1,15 @@
+module tooling.e2e.thread_tls_mismatch
+
+
+pub type Fiber<T>
+
+effect Thread : fiber {
+  operation spawn : (fn() -> Int) -> Fiber<Int>
+  operation yield : Unit -> Unit
+  operation join : Fiber<Int> -> Int
+}
+
+pub fn main() -> Int {
+  let _ = perform Thread.spawn(|| 1)
+  0
+}

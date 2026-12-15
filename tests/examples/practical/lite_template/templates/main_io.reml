@@ -1,0 +1,16 @@
+module Examples.Practical.LiteTemplate.MainIo
+
+use std.io as IO
+use std.path as Path
+use package.Examples.Practical.LiteTemplate.Main.{render_result}
+
+fn main() -> int {
+  let path = Path.from_string("templates/sample.input")
+  match IO.read_text(path, 64 * 1024, IO.decode_options_default()) with
+  | Ok(input) -> {
+    let output = render_result(input)
+    println(output)
+    if output == "parse:error" then 2 else 0
+  }
+  | Err(_) -> 1
+}

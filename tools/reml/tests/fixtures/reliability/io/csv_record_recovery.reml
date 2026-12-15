@@ -1,0 +1,109 @@
+use std.collections.list as List
+use std.encode.csv as Csv
+use std.io as IO
+
+fn options(record_bytes: Int, field_bytes: Int, fields: Int) -> CsvOptions {
+  { delimiter: ",", quote: "\"", allow_crlf: true, max_record_bytes: record_bytes, max_field_bytes: field_bytes, max_fields: fields }
+}
+
+fn matches_row(result: Result<Option<List<Str>>, CsvReadError>, first: Str, second: Str) -> Bool {
+  match result with
+  | Ok(Some(fields)) ->
+    List.length(fields) == 2 && List.get(fields, 0) == Some(first) && List.get(fields, 1) == Some(second)
+  | _ -> false
+}
+
+fn matches_error(result: Result<Option<List<Str>>, CsvReadError>, code: Str, row: UInt, offset: UInt, continued: Bool) -> Bool {
+  match result with
+  | Err(error) -> error.code == code && error.record_number == Some(row) &&
+      error.byte_offset == Some(offset) && error.can_continue == continued
+  | _ -> false
+}
+
+fn at_eof(result: Result<Option<List<Str>>, CsvReadError>) -> Bool {
+  match result with
+  | Ok(None) -> true
+  | _ -> false
+}
+
+fn clean(path: Str, empty: Bool) -> Bool {
+  match IO.reader_open(path) with
+  | Err(_) -> false
+  | Ok(source) -> {
+    let reader = Csv.reader(source)
+    let contents = if empty then true else {
+      let first = Csv.read_record(reader)
+      let last = Csv.read_record(reader)
+      matches_row(first, "multi\nline", "say\"hi") && matches_row(last, "last", "line")
+    }
+    let eof = Csv.read_record(reader)
+    let repeated = Csv.read_record(reader)
+    contents && at_eof(eof) && at_eof(repeated)
+  }
+}
+
+fn recover() -> Bool {
+  match IO.reader_open("recover.csv") with
+  | Err(_) -> false
+  | Ok(source) -> {
+    let reader = Csv.reader_with_mode(source, options(128, 64, 8), CsvReadMode.RecoverRecord)
+    let first = Csv.read_record(reader)
+    let gap = Csv.read_record(reader)
+    let next = Csv.read_record(reader)
+    let end = Csv.read_record(reader)
+    matches_row(first, "good", "first") &&
+      matches_error(gap, "std.encode.csv.invalid_utf8", 2, 23, true) &&
+      matches_row(next, "after", "ok") && at_eof(end)
+  }
+}
+
+fn recover_final() -> Bool {
+  match IO.reader_open("recover-final.csv") with
+  | Err(_) -> false
+  | Ok(source) -> {
+    let reader = Csv.reader_with_mode(source, options(128, 64, 8), CsvReadMode.RecoverRecord)
+    let failed = Csv.read_record(reader)
+    let eof = Csv.read_record(reader)
+    matches_error(failed, "std.encode.csv.invalid_utf8", 1, 0, true) && at_eof(eof)
+  }
+}
+
+fn fail_fast() -> Bool {
+  match IO.reader_open("recover.csv") with
+  | Err(_) -> false
+  | Ok(source) -> {
+    let reader = Csv.reader(source, options(128, 64, 8))
+    let first = Csv.read_record(reader)
+    let failed = Csv.read_record(reader)
+    let terminal = Csv.read_record(reader)
+    matches_row(first, "good", "first") &&
+      matches_error(failed, "std.encode.csv.invalid_utf8", 2, 23, false) &&
+      matches_error(terminal, "std.encode.csv.reader_terminal", 2, 23, false)
+  }
+}
+
+fn fatal(path: Str, limits: CsvOptions, expected: Str, offset: UInt) -> Bool {
+  match IO.reader_open(path) with
+  | Err(_) -> false
+  | Ok(source) -> {
+    let reader = Csv.reader_with_mode(source, limits, CsvReadMode.RecoverRecord)
+    let failed = Csv.read_record(reader)
+    let terminal = Csv.read_record(reader)
+    matches_error(failed, expected, 1, offset, false) &&
+      matches_error(terminal, "std.encode.csv.reader_terminal", 1, offset, false)
+  }
+}
+
+fn main() -> Int {
+  if !clean("normal.csv", false) then 1
+  else if !clean("empty.csv", true) then 2
+  else if !recover() then 3
+  else if !fail_fast() then 4
+  else if !fatal("unclosed.csv", options(128, 64, 8), "std.encode.csv.unclosed_quote", 16) then 5
+  else if !fatal("syntax.csv", options(128, 64, 8), "std.encode.csv.trailing_after_quote", 4) then 6
+  else if !fatal("limits.csv", options(4, 64, 8), "std.encode.csv.record_limit_exceeded", 4) then 7
+  else if !fatal("limits.csv", options(128, 2, 8), "std.encode.csv.field_limit_exceeded", 4) then 8
+  else if !fatal("limits.csv", options(128, 64, 1), "std.encode.csv.field_count_exceeded", 2) then 9
+  else if !recover_final() then 10
+  else 42
+}

@@ -1,0 +1,12 @@
+{
+  "diagnostic_key": "net.http.connection_failed",
+  "kind": "ConnectionFailed",
+  "message": "connection refused",
+  "status": null,
+  "cause": {
+    "diagnostic_key": "net.connection.failed",
+    "kind": "ConnectionRefused",
+    "message": "connection refused",
+    "url": "http://127.0.0.1:1/health"
+  }
+}

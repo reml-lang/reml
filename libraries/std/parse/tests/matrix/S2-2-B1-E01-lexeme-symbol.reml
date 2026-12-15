@@ -1,0 +1,28 @@
+module Spec.Matrix.S2_2.B1.LexemeSymbol
+
+use std.parse as Parse
+
+let sc = ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  symbol(sc, text)
+}
+
+let parser =
+  skip_r(
+    map(
+      then_(
+        padded(sym("x"), sc),
+        lexeme(sc, sym("y"))
+      ),
+      |_| ()
+    ),
+    eof()
+  )
+
+fn main() -> Str {
+  let result = Parse.run(parser, "x y", Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

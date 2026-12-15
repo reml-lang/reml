@@ -1,0 +1,10 @@
+[
+  {
+    "event.kind": "net.tcp.connect",
+    "event.domain": "std.net",
+    "capability": "net.tcp.connect",
+    "net.url": "http://127.0.0.1:20001/",
+    "net.peer": "127.0.0.1:20001",
+    "net.elapsed_ms": 0
+  }
+]

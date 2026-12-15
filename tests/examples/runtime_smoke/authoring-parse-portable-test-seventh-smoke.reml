@@ -1,0 +1,61 @@
+module Runtime.Smoke.AuthoringParsePortableTestSeventh
+
+use std.parse as Parse
+use std.collections.list as List
+
+fn has_unit(value: Option<Unit>) -> Bool {
+  match value with | Some(_) -> true | Option.None -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let symbol_ok = has_unit(Parse.run(Parse.expect_symbol("=>"), "=>", config).value)
+  let symbol_reject_ok = match Parse.run(Parse.expect_symbol("=>"), "=", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let empty_symbol_ok = has_unit(Parse.run_partial(Parse.expect_symbol(""), "x", config).result.value)
+  let fail_result = Parse.run(Parse.fail("plain failure"), "unchanged", config)
+  let fail_ok = match fail_result.value with
+    | Option.None -> Parse.diagnostics_first_message(fail_result) == "plain failure"
+    | Some(_) -> false
+  let structured_result = Parse.run(
+    Parse.fail_error(Parse.numeric_parse_error("1e9999", "overflow", Parse.span(0, 1, 1, 6, 1, 7))),
+    "unchanged",
+    config
+  )
+  let fail_error_ok = match structured_result.value with
+    | Option.None -> Parse.diagnostics_first_message(structured_result) == "invalid numeric literal: 1e9999"
+    | Some(_) -> false
+  let expected_result = Parse.run(
+    Parse.fail_with_expectations("number required", List.push_back(List.push_back(List.empty(), "integer"), "float"), "word"),
+    "word",
+    config
+  )
+  let expectations_ok = match expected_result.value with
+    | Option.None -> Parse.diagnostics_first_message(expected_result) == "number required"
+    | Some(_) -> false
+  let float_ok = match Parse.run_partial(Parse.float(), "-12.50e+2x", config).result.value with
+    | Some("-12.50e+2") -> true
+    | _ -> false
+  let float_reject_ok = match Parse.run(Parse.float(), "1.0e+", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let bidi_ok = match Parse.run(Parse.skip_l(Parse.forbid_bidi_controls(), Parse.string("safe")), "safe", config).value with
+    | Some("safe") -> true
+    | _ -> false
+  let bidi_reject_ok = match Parse.run(Parse.forbid_bidi_controls(), "safe\u{202e}suffix", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let grapheme_ok = match Parse.run_partial(Parse.grapheme(), "e\u{301}x", config).result.value with
+    | Some(value) -> value == "e\u{301}"
+    | _ -> false
+  let hspace_ok = has_unit(Parse.run(Parse.skip_l(Parse.hspace0(), Parse.line_ending()), " \t\n", config).value)
+  let hspace_empty_ok = has_unit(Parse.run(Parse.skip_l(Parse.hspace0(), Parse.line_ending()), "\n", config).value)
+  if !symbol_ok || !symbol_reject_ok || !empty_symbol_ok then { let _ = println("portable parse test seventh symbol=ng"); 1 }
+  else if !fail_ok || !fail_error_ok || !expectations_ok then { let _ = println("portable parse test seventh failure=ng"); 1 }
+  else if !float_ok || !float_reject_ok then { let _ = println("portable parse test seventh float=ng"); 1 }
+  else if !bidi_ok || !bidi_reject_ok then { let _ = println("portable parse test seventh bidi=ng"); 1 }
+  else if !grapheme_ok then { let _ = println("portable parse test seventh grapheme=ng"); 1 }
+  else if !hspace_ok || !hspace_empty_ok then { let _ = println("portable parse test seventh hspace=ng"); 1 }
+  else { let _ = println("portable parse test seventh=ok"); 0 }
+}

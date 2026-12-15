@@ -1,0 +1,17 @@
+module examples.runtime_smoke.authoring_interop_platform_load_close_aot_smoke
+
+use std.interop.ffi as interop
+use std.interop.ffi.LibraryOptions as LibraryOptions
+use std.path as path
+
+fn main() -> Int =
+  effect {ffi, unsafe} {
+    match interop.load(
+      path.from_string("/usr/lib/libSystem.B.dylib"),
+      LibraryOptions.Local
+    ) with
+    | Err(_) -> 1
+    | Ok(library) -> match interop.close(library) with
+      | Err(_) -> 2
+      | Ok(_) -> 0
+  }

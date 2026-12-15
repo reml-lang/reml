@@ -1,0 +1,80 @@
+use std.path as Path
+use std.collections.list as List
+
+fn is_absolute(text: Str, style: PathStyle) -> Bool {
+  match Path.parse_with_style(text, style) with
+  | Ok(path) -> Path.is_absolute(path)
+  | Err(_) -> false
+}
+
+fn normalized_matches_string(text: Str, style: PathStyle, expected: Str) -> Bool {
+  match (
+    Path.parse_with_style(text, style),
+    Path.normalize_path_str(text, style),
+  ) with
+  | (Ok(path), Ok(from_string_api)) ->
+    match Path.normalize_lexically(path) with
+    | Ok(normalized) ->
+      Path.to_string(normalized) == expected &&
+      from_string_api == expected &&
+      Path.is_absolute(path) == Path.is_absolute(normalized)
+    | Err(_) -> false
+  | _ -> false
+}
+
+fn compatible_path_buf_operations() -> Bool {
+  match (
+    Path.path_with_style("C:/workspace", PathStyle.Windows),
+    Path.path_with_style("logs\\check.txt", PathStyle.Windows),
+    Path.path_with_style("logs\\check.txt", PathStyle.Posix),
+  ) with
+  | (Ok(root), Ok(windows), Ok(posix)) -> {
+    let portable_names = match (Path.filename(windows), Path.filename(posix)) with
+      | (Some(win), Some(unix)) -> win == "check.txt" && unix == "logs\\check.txt"
+      | _ -> false
+    let kept_style = match Path.join(Path.normalize(root), "logs\\check.txt") with
+      | Ok(joined) ->
+        match (Path.parent(joined), Path.extension(joined)) with
+        | (Some(parent), Some(extension)) ->
+          extension == "txt" && Result.is_ok(Path.sandbox_path(windows, parent))
+        | _ -> false
+      | Err(_) -> false
+    let rejected_mismatch = match Path.sandbox_path(posix, root) with
+      | Err(error) -> error.reason == "style_mismatch"
+      | Ok(_) -> false
+    !List.is_empty(Path.components(windows)) && portable_names && kept_style && rejected_mismatch
+  }
+  | _ -> false
+}
+
+fn resolve_formats() -> Bool {
+  match (
+    Path.parse_with_style("C:/workspace", PathStyle.Windows),
+    Path.parse_with_style("logs/output.txt", PathStyle.Windows),
+    Path.parse_with_style("logs/output.txt", PathStyle.Posix),
+  ) with
+  | (Ok(root), Ok(windows), Ok(posix)) ->
+    match (Path.resolve_under(root, windows), Path.resolve_under(root, posix)) with
+    | (Ok(resolved), Err(error)) ->
+      Path.to_string(resolved) == "C:\\workspace\\logs\\output.txt" &&
+      Path.is_absolute(resolved) && error.reason == "style_mismatch"
+    | _ -> false
+  | _ -> false
+}
+
+fn main() -> Int {
+  let text = "C:/Pictures"
+  let native_ok = match Path.parse(text) with
+    | Ok(path) -> Path.is_absolute(path) == is_absolute(text, Path.NATIVE)
+    | Err(_) -> false
+  if !native_ok then 1
+  else if is_absolute(text, Path.POSIX) || !is_absolute(text, Path.WINDOWS) then 2
+  else if !normalized_matches_string("C:/Pictures/./a/..", PathStyle.Windows, "C:\\Pictures") then 3
+  else if !normalized_matches_string("C:/Pictures/./a/..", PathStyle.Posix, "C:/Pictures") then 4
+  else if !normalized_matches_string("C:folder/../picture", PathStyle.Windows, "C:picture") then 5
+  else if !normalized_matches_string("//server/share/a/../picture", PathStyle.Windows, "\\\\server\\share\\picture") then 6
+  else if !normalized_matches_string("a\\b/c:/picture", PathStyle.Posix, "a\\b/c:/picture") then 7
+  else if !compatible_path_buf_operations() then 8
+  else if !resolve_formats() then 9
+  else 42
+}

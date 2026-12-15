@@ -1,0 +1,21 @@
+module Spec.Matrix.S2_5.B10.ResumeInReturn
+
+effect Console : io {
+  operation log : Str -> Unit
+}
+
+fn run() -> Unit {
+  handle perform Console.log("hi") with handler Console {
+    operation log(msg, resume) {
+      let _ = msg
+      resume(())
+    }
+    return value {
+      resume(value)
+    }
+  }
+}
+
+fn main() -> Int {
+  0
+}

@@ -1,0 +1,14 @@
+module Examples.Practical.StdSystemRuntime.Capability.StageMismatch
+
+// Historical regression fixture for runtime.bridge.stage_mismatch.
+// The live std.system.runtime representative is kept in the canonical bucket.
+use std.system.runtime as Runtime
+
+fn main() -> string {
+  RuntimeBridge.verify_stage(
+    bridge: "telemetry_bridge",
+    required: Stage.Stable,
+    provided: Stage.Beta
+  )
+  "runtime-bridge"
+}

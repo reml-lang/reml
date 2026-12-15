@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_1.B1.InvalidSuper
+
+use self.syntax
+use super.shared
+
+fn main() -> Int {
+  0
+}

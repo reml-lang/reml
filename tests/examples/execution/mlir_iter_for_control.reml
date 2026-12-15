@@ -1,0 +1,28 @@
+use std.collections.list as List
+
+fn numbers() -> Iter<i64> {
+  let _ = std.io.println("iter source")
+  let values: List<i64> = [4, 3, 1, 6, 8, 7, 2]
+  List.to_iter(values)
+}
+
+fn main() -> i64 {
+  var trace: i64 = 0
+  for value in numbers() {
+    if value == 3 then {
+      let _ = std.io.println("continue")
+      continue
+    }
+    if value == 8 then {
+      let _ = std.io.println("break")
+      break
+    }
+    trace = trace * 10 + value
+  }
+  if trace == 416 {
+    let _ = std.io.println("visited 416")
+    42
+  } else {
+    1
+  }
+}

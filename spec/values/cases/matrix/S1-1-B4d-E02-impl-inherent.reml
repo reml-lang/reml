@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_1.B4d.ImplInherent
+
+type Tray<T> = | Tray(T)
+
+impl<T> Tray<T> {
+  pub fn push(self, value: T) {
+    let _ = value
+  }
+}
+
+fn main() -> Int {
+  0
+}

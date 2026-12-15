@@ -1,0 +1,3 @@
+fn add(value: int, amount: int) -> int = value + amount
+fn main() -> int =
+  40 |> add(amount: 1) |> (|value| value + 1)

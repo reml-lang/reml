@@ -1,0 +1,17 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "xtask"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+proc-macro2 = "1"
+reml_api_ids = { path = "../../libraries/std/api/ids" }
+reml_contracts = { path = "../../compiler/contracts" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+tempfile = "3.9"
+time = { version = "0.3", features = ["formatting", "local-offset", "parsing"] }
+toml = "0.5"

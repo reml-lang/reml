@@ -1,0 +1,26 @@
+module Examples.RuntimeSmoke.P50SystemEnvProcessSecondAotSmoke
+
+fn command(program: Path, args: List<Str>, cwd: Option<Path>, env: Option<Map<Str, Str>>) -> Command {
+  { program: program, args: args, cwd: cwd, env: env }
+}
+
+fn main() -> Int !{runtime} {
+  match std.system.env.current_exe() with
+    | Err(_) -> 1
+    | Ok(program) -> {
+        let _next = std.system.process.arg(command(program, ["echo"], None, None), "--version")
+        match std.system.env.cache_dir("reml-aot") with
+          | Err(_) -> 2
+          | Ok(_) -> match std.system.env.config_dir("reml-aot") with
+              | Err(_) -> 3
+              | Ok(_) -> match std.system.env.current_dir() with
+                  | Err(_) -> 4
+                  | Ok(_) -> match std.system.env.temp_dir() with
+                      | Err(_) -> 5
+                      | Ok(_) -> match std.system.env.home_dir() with
+                          | Err(_) -> 6
+                          | Ok(_) -> match std.system.env.get("REML_P50_ENV_MISSING") with
+                              | Err(_) -> 7
+                              | Ok(_) -> 0
+      }
+}

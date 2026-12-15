@@ -1,0 +1,46 @@
+# G6 generic input / token parser evidence
+
+更新日時: 2026-08-29 14:16 JST
+
+状態: `G6 pass`
+
+## 1. Canonical input protocol
+
+`reml_parse_plan`の既存evaluatorを`ExecutionInput::{Text, Tokens}`へ一般化した。textはUTF-8 byte offset、tokensはsemantic token indexをcursor/checkpointとする。tokenのlexeme、position、EOF、成功span、diagnosticは`LexerOutput`が内部保持する原source byteへ射影し、別evaluatorや再tokenize経路を追加していない。
+
+機械契約は`InputKind::{Text, Bytes, Tokens}`と`parse.plan.input_kind_mismatch`を持つ。text-only、token-only nodeの混在はplan verifierがexecution開始前に拒否する。bytesはG10用の明示的予約で、byte node/実行cursorがない間はfail-closedである。
+
+## 2. Public surface
+
+- `std.parse.token_any : Parser<Str>`
+- `std.parse.token_kind : Int -> Parser<Str>`
+- `std.parse.token_lexeme : Str -> Parser<Str>`
+- `std.parse.token_position : Parser<Span>`
+- `std.parse.run_tokens : Parser<a> -> LexerOutput -> RunConfig -> ParseResult<a>`
+
+stdlib parseは158 value、25 direct / 119 custom / 14 unsupportedとなった。frontend contract/typecheck、MIR interpreter、LLVM direct route、Rust runtime ABI、generated projection 135 filesを同期した。
+
+## 3. Correctness and ownership
+
+共有core testはtoken kind/lexeme/position、expression、invalid token、元source diagnostic byte、`attempt` checkpoint rewind、入力kind mismatchを検証する。runtime ABI testはlexer carrierから`run_tokens`へ渡したlexeme `if`を取得する。
+
+このABI testにより、共有planの`PlanValue::Text`が一時`String`のbufferをnative boxへ直接渡すdangling bugを検出した。投影をowned ABI bufferへ変更し、値の生存期間をruntime ownershipへ移した。旧テストがpointer非nullだけを見ていた穴を、文字列内容oracleで閉じた。
+
+## 4. Public engine parity
+
+`tests/examples/runtime_smoke/std-parse-token-input-g6-smoke.reml`は同じ`if==` expressionをdirect text grammarとtoken grammarで成功させる。生成MIRはinterpreter exit 0、native AOT exit 0で、stdout differentialは空である。MIR、LLVM IR、AOT、両stdout、diffは`reports/build-artifacts/std-parse-practicalization/g6-token-input-20260829/`に保存した。
+
+## 5. Verification
+
+- `reml_parse_plan`: 23 tests pass、clippy `-D warnings` pass
+- interpreter: 42 lib tests + harness tests pass、clippy `-D warnings` pass
+- runtime parse FFI: 16 tests pass、G6 ABI内容oracle pass
+- frontend parse bindings: 79 tests pass
+- backend parse route: 25 direct / 119 custom / 14 unsupported pass
+- stdlib contract projection: 135 files pass
+- public Reml typecheck/MIR: pass
+- MIR interpreter / native AOT: exit 0 / exit 0、stdout diff empty
+
+## 6. G6 / G7 boundary
+
+G6はgeneric inputとtoken parserを閉じた。公開typed lexer builder、byte primitive、stream sessionは追加していない。diagnostic envelopeのsecondary span、expected merge、context、recovery action/fix、multi-error recoveryはG7で実装する。

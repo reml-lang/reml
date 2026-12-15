@@ -1,0 +1,6 @@
+module Examples.Practical.PlatformPosix.ProcessSpawnUnsupported
+
+fn main() -> int {
+  let expected = "unsupported"
+  if expected == "unsupported" then 0 else 1
+}

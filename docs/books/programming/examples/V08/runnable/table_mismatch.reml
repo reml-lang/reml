@@ -1,0 +1,13 @@
+module Book.V08.TableMismatch
+
+use std.tools.test as Test
+
+fn main() -> int {
+  let cases: List<{ input: string, expected: string }> = [
+    { input : "alpha", expected : "beta" },
+    { input : "unreached", expected : "unreached" },
+  ]
+  match Test.table_test(cases, |value| value) with
+  | Ok(_) -> 1
+  | Err(_) -> 0
+}

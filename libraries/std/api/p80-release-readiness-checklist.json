@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "reml.stdlib-p80-release-readiness-checklist/2",
+  "workPackage": "P80-release-readiness",
+  "capturedAt": "2026-09-18T00:31:45.357Z",
+  "status": "PASS",
+  "checks": {
+    "all-work-packages-complete": "passed",
+    "full-gate-pass": "passed",
+    "closure-evidence-api-join": "passed",
+    "blocking-risk-count-zero": "passed",
+    "stale-input-hash-audit": "passed",
+    "target-availability-honesty": "passed",
+    "compatibility-alias-deferred-list": "passed",
+    "orphan-edge-count-zero": "passed",
+    "unclassified-difference-count-zero": "passed",
+    "final-reference-determinism": "passed",
+    "final-handoff": "passed"
+  },
+  "counts": {
+    "candidateDecisions": 2419,
+    "resolvedLogicalApis": 2356,
+    "resolvedFunctions": 1114,
+    "physicalSurfaces": 1945,
+    "closureEvidenceScopes": 273,
+    "closureEvidenceApis": 1548,
+    "openRisks": 0,
+    "migrationsDeferred": 187,
+    "orphanEdges": 0,
+    "unknownStatuses": 0,
+    "emptyOwners": 0,
+    "unresolvedReferencedTypes": 0,
+    "lifecycleGaps": 0,
+    "aggregateOwnerGaps": 0,
+    "p50ResidualFunctions": 0,
+    "p40EvidenceBackedDeferredSlices": 17
+  },
+  "targetAvailability": {
+    "jit": {
+      "not-audited": 2419
+    },
+    "linux": {
+      "not-audited": 2415,
+      "unsupported": 4
+    },
+    "windows": {
+      "not-audited": 2403,
+      "unsupported": 12,
+      "字句意味はPathStyle::Windowsで検証、OS providerはnot-audited": 4
+    },
+    "wasm_wasi": {
+      "native FFI carrierと未接続operationはstable unsupported、成果物なし": 5,
+      "native FFI carrierはstable unsupported、成果物なし": 22,
+      "native I/Oの18ケースをstable diagnostic/exit1/成果物なしで拒否": 5,
+      "not-audited": 1286,
+      "stable diagnosticでunsupported、成果物なし": 4,
+      "supported": 3,
+      "target.wasm.native_ffi_unsupportedでunsupported、成果物なし": 126,
+      "target.wasm.runtime_symbol_unavailableでunsupported、成果物なし": 28,
+      "type carrierはtarget native FFI unsupported、未接続operationはstable unsupported、成果物なし": 109,
+      "unsupported": 831
+    }
+  },
+  "supportedWasmApis": [
+    {
+      "apiId": "IAPI-8978CD8E05D4",
+      "canonicalName": "std.io.eprintln",
+      "evidenceRefs": [
+        "docs/spec/2-7-std-io.md",
+        "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
+        "compiler/contracts/data/stdlib/v3/families/io.json#value:std.io.eprintln",
+        "XCT-LIMITS",
+        "XCT-PATH",
+        "XCT-RESOURCE",
+        "XCT-RESULT-DIAGNOSTIC",
+        "XCT-STREAM",
+        "XCT-TEXT-BYTES",
+        "compiler/frontend/src/typeck/driver/stdlib_surface/values/io.rs",
+        "compiler/backend/llvm/src/codegen.rs::PrintStr/PrintlnStr/EprintlnStr",
+        "compiler/backend/llvm/src/codegen.rs",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-multi-layer-gap-001-closure-evidence.json",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-multi-layer-gap-001-entry-audit.json",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-multi-layer-gap-001-execution-evidence.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-001/c2-aot-summary.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-11T21-22-08-858Z-slice-P50-io-filesystem-path-portable-std-multi-layer-gap-001.json"
+      ]
+    },
+    {
+      "apiId": "IAPI-AFC5C451027C",
+      "canonicalName": "std.io.print",
+      "evidenceRefs": [
+        "docs/spec/2-7-std-io.md",
+        "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
+        "compiler/contracts/data/stdlib/v3/families/io.json#value:std.io.print",
+        "XCT-LIMITS",
+        "XCT-PATH",
+        "XCT-RESOURCE",
+        "XCT-RESULT-DIAGNOSTIC",
+        "XCT-STREAM",
+        "XCT-TEXT-BYTES",
+        "compiler/frontend/src/typeck/driver/stdlib_surface/values/io.rs",
+        "compiler/backend/llvm/src/codegen.rs::PrintStr/PrintlnStr/EprintlnStr",
+        "compiler/backend/llvm/src/codegen.rs",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-multi-layer-gap-002-closure-evidence.json",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-multi-layer-gap-002-entry-audit.json",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-multi-layer-gap-002-execution-evidence.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-002/c2-aot-summary.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-11T22-38-43-844Z-slice-P50-io-filesystem-path-portable-std-multi-layer-gap-002.json"
+      ]
+    },
+    {
+      "apiId": "IAPI-FEF31BD24FA1",
+      "canonicalName": "std.io.println",
+      "evidenceRefs": [
+        "audit-required",
+        "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
+        "compiler/contracts/data/stdlib/v3/families/io.json#value:std.io.println",
+        "XCT-LIMITS",
+        "XCT-PATH",
+        "XCT-RESOURCE",
+        "XCT-RESULT-DIAGNOSTIC",
+        "XCT-STREAM",
+        "XCT-TEXT-BYTES",
+        "compiler/frontend/src/typeck/driver/stdlib_surface/values/io.rs",
+        "compiler/backend/llvm/src/codegen.rs::PrintStr/PrintlnStr/EprintlnStr",
+        "compiler/backend/llvm/src/codegen.rs",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-test-only-001-closure-evidence.json",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-test-only-001-entry-audit.json",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-io-filesystem-path-portable-std-test-only-001-execution-evidence.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-test-only-001/c2-aot-summary.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-12T01-58-43-938Z-slice-P50-io-filesystem-path-portable-std-test-only-001.json"
+      ]
+    }
+  ],
+  "hashAudit": {
+    "inputs": {
+      "total": 4511,
+      "missing": 0,
+      "currentMatch": 1689,
+      "historicalSnapshot": 2822
+    },
+    "artifacts": {
+      "total": 1722,
+      "missing": 0,
+      "currentMatch": 1065,
+      "historicalSnapshot": 657
+    }
+  },
+  "riskDisposition": {
+    "R02": "未採取targetはnot-auditedまたは明示unsupportedのままfail-closedとし、supportedを3件の実証済みWasm APIだけに限定した。",
+    "R05": "187 migrationは全件removalAuthorized=false、M2診断、M4-major-review以前は削除しない。",
+    "R06": "273 closure scopeのinput/artifact hashに欠落はなく、historical snapshotは現行full gateで等価性を再検証した。"
+  },
+  "evidence": {
+    "fullGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-18T00-31-45-357Z-full-all.json",
+    "finalReferenceValidation": "docs/reference/stdlib-api/validation-report.json",
+    "documentationAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p60-documentation-audit-report.json",
+    "ownerCensus": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/owner-census-summary.json",
+    "lifecycleInventory": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/lifecycle-carrier-inventory.json",
+    "typeClosureInventory": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/referenced-type-closure-inventory.json",
+    "aggregateOwnerInventory": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/aggregate-owner-inventory.json"
+  },
+  "requiredOutcome": "blocking risk 0, orphan edge 0, unclassified difference 0, false available 0, all completed APIs joined to v2 evidence"
+}

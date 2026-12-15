@@ -1,0 +1,7 @@
+module Book.V03.ModuleSurface
+
+use std.parse as Parse
+
+pub fn integer_parser() -> Parser<string> {
+  Parse.int10()
+}

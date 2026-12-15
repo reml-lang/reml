@@ -1,0 +1,57 @@
+module Examples.Practical.StdSystemDiagnostics.AttachAudit
+
+// role: DiagnosticBuilder.attach_audit practical representative
+use std.errors.diagnostic as Diag
+use std.system.diagnostics as SysDiag
+use std.collections.list as List
+use std.collections.map as Map
+use std.encode.json as Json
+
+fn audit_item(kind: string, key: string, previous: string, current: string) -> Json {
+  let fields = Map.empty()
+    |> Map.insert("kind", Json.string(kind))
+    |> Map.insert("key", Json.string(key))
+    |> Map.insert("previous", Json.string(previous))
+    |> Map.insert("current", Json.string(current))
+  Json.object(fields)
+}
+
+fn build_audit_envelope() -> std.system.audit.AuditEnvelope {
+  let summary = Map.empty()
+    |> Map.insert("total", Json.number(1))
+    |> Map.insert("updated", Json.number(1))
+  let items = List.empty()
+    |> List.push_back(audit_item("collections.diff.updated", "diagnostics.attach_audit", "previous_revision", "current_revision"))
+    |> List.push_back(audit_item("collections.diff.added", "diagnostics.attach_audit.summary.updated", "0", "1"))
+    |> List.push_back(audit_item("collections.diff.added", "diagnostics.attach_audit.summary.total", "0", "1"))
+    |> List.push_back(audit_item("collections.diff.added", "diagnostics.attach_audit.audit_id", "none", "diag-audit-1"))
+    |> List.push_back(audit_item("collections.diff.added", "diagnostics.attach_audit.audit.source", "none", "diagnostic.attach_audit"))
+  let change_set = Map.empty()
+    |> Map.insert("kind", Json.string("config.patch"))
+    |> Map.insert("target", Json.string("diagnostics.attach_audit"))
+    |> Map.insert("summary", Json.object(summary))
+    |> Map.insert("items", Json.array(items))
+  let metadata = Map.empty()
+    |> Map.insert("audit.id", Json.string("diag-audit-1"))
+    |> Map.insert("audit.source", Json.string("diagnostic.attach_audit"))
+  std.system.audit.AuditEnvelope {
+    audit_id: Some("diag-audit-1"),
+    change_set: Some(Json.object(change_set)),
+    capability: Some("audit"),
+    metadata,
+  }
+}
+
+fn build_diagnostic() -> Diagnostic {
+  let envelope = build_audit_envelope()
+  Diag.builder("attach audit bridge")
+    .with_code("diagnostics.attach_audit")
+    .attach_audit(envelope)
+    .finish()
+}
+
+fn main() -> int {
+  let diagnostic = build_diagnostic()
+  SysDiag.emit(diagnostic)
+  0
+}

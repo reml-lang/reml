@@ -1,0 +1,20 @@
+module Examples.Practical.StdMath.LinearRegression.Canonical
+
+use std.collections.list as List
+
+fn points() -> Iter<(float, float)> {
+  List.iter(
+    List.push_back(
+      List.push_back(
+        List.push_back(List.empty(), (1.0, 2.0)),
+        (2.0, 4.0)
+      ),
+      (3.0, 6.1)
+    )
+  )
+}
+
+fn main() -> int {
+  let _ = std.math.linear_regression(points())
+  0
+}

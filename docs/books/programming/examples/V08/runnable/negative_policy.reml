@@ -1,0 +1,17 @@
+module Book.V08.NegativePolicy
+
+type Validation =
+  | Accepted(int)
+  | Rejected(string)
+
+fn validate_minutes(minutes: int) -> Validation {
+  if minutes <= 0 then Rejected("minutes.non_positive")
+  else if minutes > 1440 then Rejected("minutes.too_large")
+  else Accepted(minutes)
+}
+
+fn main() -> int {
+  match validate_minutes(0) with
+  | Rejected(code) -> if code == "minutes.non_positive" then 0 else 1
+  | Accepted(_) -> 2
+}

@@ -1,0 +1,15 @@
+module Spec.Matrix.S1_1.C4.IfRustBlockBasic
+
+use std.errors
+
+fn choose(a: Int, b: Int) -> Int {
+  if a == b {
+    0
+  } else {
+    1
+  }
+}
+
+fn main() -> Int {
+  if choose(3, 3) == 0 then 0 else 1
+}

@@ -1,0 +1,88 @@
+# PH1 S1.3 native AOT parity evidence
+
+実行日時: 2026-08-30 00:26 JST
+
+run ID: `PH1-S1.3-20260830T002600+0900`
+
+## 判定対象
+
+S1.2で追加した全`S1-*` catalog entryをsource pathで一意化し、30 public sourceを同一runで
+frontend → MIR interpreter、およびfrontend → LLVM backend → llc → native link → process executionへ通した。
+個別sourceの成功だけでなく、MIRとnative AOTのstdoutをbyte単位で比較した。各行へsource
+SHA-256を保存し、verifierと実行binary / runtime archiveのdigestも同じrunへ束縛した。
+
+## 結果
+
+| metric | result |
+| --- | ---: |
+| catalog entry | 30 |
+| unique public source | 30 |
+| frontend pass | 30 |
+| MIR execution pass | 30 |
+| LLVM lowering pass | 30 |
+| object generation pass | 30 |
+| native link pass | 30 |
+| native process pass | 30 |
+| stdout differential | 0 |
+
+raw summary: `reports/build-artifacts/std-parse-production-hardening/PH1-S1.3-20260830T002600+0900/summary.csv`
+
+summary SHA-256: `2f1e6dde4b0fcb3b7824f5c105c9622a95727188c1cee02a3911ff106daf9d83`
+
+toolchain manifest SHA-256: `4459307e9ddccbeb0c5b9fe90a1f7c4cd555342189b3109658955d2da0cf926d`
+
+implementation manifest SHA-256: `0c150d4cd8617a3991676e89af06f9c07b779882a269fdd931cb4f3db3f64981`
+
+## 閉じた差分
+
+- `run_partial`のpartial-result ABIをnative layoutへ揃えた。
+- recovery combinatorのpublic value引数をparser handleとして誤解釈しないABIへ揃えた。
+- 旧unsupported 12 custom routeを明示的なLLVM loweringとruntime exportへ接続した。
+- `do_notation`のbindを同一parse state上で評価し、失敗時にnull値をunboxしないようにした。
+- `Some(())`内のunit sentinelを汎用構造検査へ渡さず、型検査済みUnit literal patternを単一値としてloweringした。
+- native wrapperが表示する`main() -> Str`の戻り値をMIR側でも明示フラグで観測し、fixture固有の除外なしで比較した。
+
+## 再現command
+
+```bash
+REML_S1_3_RUN_ID=PH1-S1.3-20260830T002600+0900 \
+  docs/plans/reml-std-parse-production-hardening-20260829/scripts/verify-s1.3-native-parity.sh
+```
+
+verifier SHA-256: `6a8df432474ca14caaa212d7014c5bde382c459b0e506046f432b29bdee66bc3`
+
+## 183 surface join
+
+| artifact | result / SHA-256 |
+| --- | --- |
+| fixture catalog | `f3a9cf6340927ec20824e55ae78c786488cf2c556ac9415504b2a4d4a1dfa281` |
+| fixture-operation mapping | `f16b7ae30b62320d53eb90172ea456228fc2f554e1f5ed3956d834b67399cdf4` |
+| generated join | `15f9dbff8937f057b0d524df5ac24a94e4e683dfbff9f19d70c17513d135771c` |
+| surface | 183 |
+| MIR public E2E | 183 pass / 0 missing |
+| native AOT public E2E | 183 pass / 0 missing |
+| orphan / duplicate / unknown | 0 / 0 / 0 |
+
+## 回帰検証
+
+- backend: unit 144 pass / 2 ignored、CLI 21 pass、public boundary 3 pass、plugin 4 pass、doctest 101 pass / 2 ignored
+- runtime: lib 422 pass、全integration suite pass、doctest 1052 pass / 25 ignored
+- interpreter: lib 44 pass、fuzz CLI 3 pass、unsupported fixture 1 pass
+- backend / runtime / interpreter `cargo clippy --all-targets -- -D warnings`: pass
+- S1.3 completion verifier: pass
+- completion log SHA-256: `3e5b600c334c16f67e4cede0bd57be323f4dfca6f66ec008d699a7227b9a1c0d`
+- artifact cleanup: 8,258,431,124 bytes削除、target 36,079,282,584 → 27,820,851,460 bytes
+
+## 環境
+
+- host: macOS aarch64
+- rustc: `1.94.1 (e408947bf 2026-03-25)`
+- LLVM llc: `19.1.7`
+- clang: `19.1.7`
+- SDK: `MacOSX26.2.sdk`
+
+## 証拠境界
+
+このrunは30 sourceのMIR/native public observable parityを証明する。183 surfaceへの全件投影は
+fixture catalog、明示operation mapping、生成joinの別gateで行い、symbol存在またはobject生成だけを
+native supportの証拠にはしない。

@@ -1,0 +1,8 @@
+module Book.V08.LspRangeInvalid
+
+use std.tools.lsp as Lsp
+
+fn main() -> int {
+  let _ = Lsp.range(0, 6, 0, 1)
+  0
+}

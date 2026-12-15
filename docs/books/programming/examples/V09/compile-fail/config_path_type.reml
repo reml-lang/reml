@@ -1,0 +1,11 @@
+module Book.V09.ConfigPathType
+
+use std.system.config as Config
+
+fn load_bad(schema: Schema<string>) -> Result<string, Diagnostic> {
+  Config.load(42, schema)
+}
+
+fn main() -> int {
+  0
+}

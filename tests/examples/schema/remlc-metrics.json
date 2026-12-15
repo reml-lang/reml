@@ -1,0 +1,17 @@
+{
+  "tokens_parsed": 10,
+  "ast_nodes": 4,
+  "unify_calls": 3,
+  "optimization_passes": 1,
+  "llvm_instructions": 12,
+  "phase_timings": [
+    {
+      "phase": "Parsing",
+      "elapsed_seconds": 0.01,
+      "time_ratio": 1.0,
+      "allocated_bytes": 1024
+    }
+  ],
+  "total_elapsed_seconds": 0.01,
+  "total_allocated_bytes": 1024
+}

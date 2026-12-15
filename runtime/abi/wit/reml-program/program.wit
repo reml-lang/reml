@@ -1,0 +1,94 @@
+package reml:program@0.1.0;
+
+/// Reml が生成するライブラリの公開境界。
+world library {
+  record point {
+    x: s64,
+    y: s64,
+  }
+
+  variant token {
+    integer(s64),
+    end-of-input,
+  }
+
+  enum failure-origin {
+    body,
+    cleanup,
+  }
+
+  enum failure-kind {
+    panic,
+    returned-error,
+    capability-denied,
+  }
+
+  record failure {
+    kind: failure-kind,
+    message: string,
+    truncated: bool,
+  }
+
+  record run-failure {
+    origin: failure-origin,
+    primary: failure,
+    cleanup-failures: list<failure>,
+    cleanup-failures-truncated: bool,
+  }
+
+  export run: func() -> result<s32, run-failure>;
+  export echo-int: func(value: s64) -> s64;
+  export echo-string: func(value: string) -> string;
+  export echo-list: func(value: list<s64>) -> list<s64>;
+  export echo-record: func(value: point) -> point;
+  export echo-variant: func(value: token) -> token;
+  export echo-option: func(value: option<s64>) -> option<s64>;
+  export echo-result: func(value: result<s64, s64>) -> result<s64, s64>;
+}
+
+/// 起動時権限を照合する Reml ライブラリの公開境界。
+world library-with-launch-grants {
+  record point {
+    x: s64,
+    y: s64,
+  }
+
+  variant token {
+    integer(s64),
+    end-of-input,
+  }
+
+  enum failure-origin {
+    body,
+    cleanup,
+  }
+
+  enum failure-kind {
+    panic,
+    returned-error,
+    capability-denied,
+  }
+
+  record failure {
+    kind: failure-kind,
+    message: string,
+    truncated: bool,
+  }
+
+  record run-failure {
+    origin: failure-origin,
+    primary: failure,
+    cleanup-failures: list<failure>,
+    cleanup-failures-truncated: bool,
+  }
+
+  export prepare-launch-grants: func(grants: string) -> bool;
+  export run: func() -> result<s32, run-failure>;
+  export echo-int: func(value: s64) -> result<s64, run-failure>;
+  export echo-string: func(value: string) -> result<string, run-failure>;
+  export echo-list: func(value: list<s64>) -> result<list<s64>, run-failure>;
+  export echo-record: func(value: point) -> result<point, run-failure>;
+  export echo-variant: func(value: token) -> result<token, run-failure>;
+  export echo-option: func(value: option<s64>) -> result<option<s64>, run-failure>;
+  export echo-result: func(value: result<s64, s64>) -> result<result<s64, s64>, run-failure>;
+}

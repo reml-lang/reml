@@ -1,0 +1,49 @@
+module Examples.Audio.Pair
+use package(Sound).sound as Sound
+use std.io as IO
+use std.path as Paths
+
+fn pair(session: &mut AudioSession, input: Bytes) -> Result<AudioRender, AudioError> {
+  try let pulse = Sound.decode(session, input)
+  try Sound.play_at(session, pulse, Sound.frame(63))
+  try Sound.play_at(session, pulse, Sound.frame(127))
+  try Sound.release(session, pulse)
+  Sound.render_wav(session, Sound.frames(320))
+}
+
+fn render(input: Bytes) -> Result<AudioRender, AudioError> {
+  let format: AudioFormat = { rate: 48000, channels: 2, voices: 2, buses: 1, clips: 1 }
+  try var session = Sound.offline(format)
+  let result = pair(session, input)
+  try Sound.close(session)
+  result
+}
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+fn read_pulse() -> Result<Bytes, IoError> {
+  let path = Paths.from_string("pulse.wav")
+  // 1フレームの比較用ファイルはヘッダー44バイトと左右各2バイト。
+  IO.read_bytes(path, 48)
+}
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+fn rejects_invalid_input() -> bool {
+  let oversized = IO.read_bytes(Paths.from_string("pulse.wav"), 47)
+  let directory = IO.read_bytes(Paths.from_string("."), 48)
+  !Result.is_ok(oversized) && !Result.is_ok(directory)
+}
+
+@requires_capability(id: "io.fs.write", stage: "stable")
+fn save_pair(wav: Bytes) -> int {
+  let output = Paths.from_string("pair.wav")
+  let options: FileOptions = { append: false, truncate: true, permissions: None }
+  if Result.is_ok(IO.write_bytes(output, wav, options)) then 0 else 3
+}
+
+fn main() -> int {
+  match read_pulse() with
+  | Err(_) -> 1
+  | Ok(bytes) -> if !rejects_invalid_input() then 4 else match render(bytes) with
+    | Err(error) -> { let _ = println(error.code); 2 }
+    | Ok(audio) -> save_pair(audio.wav)
+}

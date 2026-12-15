@@ -1,0 +1,18 @@
+module Book.V06.ListPersistent
+
+use std.collections.list as List
+
+fn main() -> int {
+  let empty = List.empty()
+  let one = List.push_back(empty, 10)
+  let two = List.push_back(one, 20)
+  match List.pop_front(two) with
+  | Some((head, rest)) ->
+    match List.pop_front(rest) with
+    | Some((second, tail)) ->
+      match List.pop_front(tail) with
+      | Option.None -> if head == 10 && second == 20 then 0 else 1
+      | Some(_) -> 2
+    | Option.None -> 3
+  | Option.None -> 4
+}

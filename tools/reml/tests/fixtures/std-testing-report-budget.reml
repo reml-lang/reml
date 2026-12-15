@@ -1,0 +1,56 @@
+use std.collections.list as List
+use std.testing as Testing
+use std.time as Clock
+
+fn pass(_: TestContext) -> Result<Unit, std.testing.TestFailure> = Ok(())
+
+fn fail(_: TestContext) -> Result<Unit, std.testing.TestFailure> =
+  Testing.assert_equal("実際", "期待")
+
+fn cases(remaining: Int) -> List<TestCase> {
+  if remaining <= 0 then List.empty()
+  else List.push_front(cases(remaining - 1), Testing.test("同じ名前", pass))
+}
+
+fn options(deadline: Deadline, output_byte_limit: UInt) -> TestOptions {
+  let seed: UInt = 73
+  let case_limit: UInt = 65
+  { seed: seed, case_limit: case_limit, output_byte_limit: output_byte_limit, deadline: deadline }
+}
+
+fn retains_attempts(report: TestReport) -> Bool {
+  match (report.error, List.pop_front(report.cases)) with
+    | (Some(error), Some((item, _))) -> {
+      match List.pop_front(item.attempts) with
+        | Some((first, rest)) ->
+          match (first.failure, List.pop_front(rest)) with
+            | (Some(failure), Some((second, _))) ->
+              error.code == "testing.output_limit" &&
+              item.id == "std.testing:case/0" &&
+              first.seed == 73 && second.seed == 73 && second.attempt == 2 &&
+              failure.code == "testing.assertion_failed" &&
+              failure.message == "actual=実際, expected=期待"
+            | _ -> false
+        | Option.None -> false
+    }
+    | _ -> false
+}
+
+fn main() -> Int {
+  match Clock.deadline.after(Clock.duration.from_millis(5000)) with
+    | Err(_) -> 2
+    | Ok(deadline) -> {
+      let tests = List.push_front(cases(64), Testing.test("同じ名前", fail))
+      let report = Testing.run_with(tests, options(deadline, 512), None, 1)
+      let _ = println(Testing.render(report, ReportFormat.Json))
+      let _ = println(Testing.render(report, ReportFormat.Human))
+      let fits = Testing.run(cases(1), options(deadline, 4096))
+      let _ = println(Testing.render(fits, ReportFormat.Json))
+      let compact = Testing.run(cases(1), options(deadline, 48))
+      let _ = println(Testing.render(compact, ReportFormat.Json))
+      let tiny = Testing.run(cases(1), options(deadline, 1))
+      let _ = println(Testing.render(tiny, ReportFormat.Json))
+      let _ = println(Testing.render(tiny, ReportFormat.Human))
+      if retains_attempts(report) then 0 else 3
+    }
+}

@@ -1,0 +1,33 @@
+module Runtime.Smoke.AuthoringIoOptionsCodec
+use std.io as IO
+
+fn apply_decoder(decoder: (Reader, TextDecodeOptions) -> Result<Str, Diagnostic>, reader: Reader, options: TextDecodeOptions) -> Result<Str, Diagnostic> !{io, io_blocking} {
+  decoder(reader, options)
+}
+
+fn main() -> Int !{io, io_blocking} {
+  match IO.reader_open("input.txt") with
+  | Err(_) -> 10
+  | Ok(reader) -> {
+    let options: TextDecodeOptions = { buffer_size : 0, bom_handling : BomHandling.Require, invalid_sequence : InvalidSequenceStrategy.Error, max_output_bytes: Option.None }
+    let decoder = IO.decode_stream
+    let callbacks = { decoder: decoder }
+    let copied = callbacks
+    match apply_decoder(copied.decoder, reader, options) with
+    | Err(_) -> 11
+    | Ok(text) -> {
+      match IO.writer_create("output.txt") with
+      | Err(_) -> 12
+      | Ok(writer) -> {
+        let enc: TextEncodeOptions = { buffer_size : 1, include_bom : true }
+        let encoder = IO.encode_stream
+        match encoder(writer, text, enc) with
+        | Err(_) -> 13
+        | Ok(count) -> {
+          let _ = println(text)
+          if count == 7 { 0 } else { 14 }
+        }
+      }
+    }
+  }
+}

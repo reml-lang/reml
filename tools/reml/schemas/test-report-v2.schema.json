@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.dev/schemas/test-report-v2.schema.json",
+  "title": "Reml aggregate test report v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "engine", "profile", "target", "counts", "selection", "reproduction", "tests"],
+  "properties": {
+    "schema": { "const": "reml.test-report/2" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "engine": { "enum": ["aot", "llvm_jit", "mir", "wasm"] },
+    "profile": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 },
+    "counts": { "$ref": "#/$defs/counts" },
+    "selection": { "$ref": "#/$defs/selection" },
+    "reproduction": { "$ref": "#/$defs/reproduction" },
+    "tests": { "type": "array", "items": { "$ref": "#/$defs/test" } }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "passed", "failed", "skipped", "flaky", "unsupported", "infrastructure"],
+      "properties": {
+        "selected": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "not_run": { "type": "integer", "minimum": 0 },
+        "excluded": { "type": "integer", "minimum": 0 },
+        "flaky": { "type": "integer", "minimum": 0 },
+        "unsupported": { "type": "integer", "minimum": 0 },
+        "infrastructure": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["discovered", "after_cfg", "after_ignore", "after_tag", "after_id_filter", "after_shard"],
+      "properties": {
+        "discovered": { "type": "integer", "minimum": 0 },
+        "after_cfg": { "type": "integer", "minimum": 0 },
+        "after_ignore": { "type": "integer", "minimum": 0 },
+        "after_tag": { "type": "integer", "minimum": 0 },
+        "after_id_filter": { "type": "integer", "minimum": 0 },
+        "after_shard": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "reproduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["argv", "source_sha256", "dependency_hash", "engine", "profile", "target", "capabilities", "environment_keys", "seed", "schedule_seed", "shuffle", "infrastructure_timeout_ms", "cleanup_timeout_ms"],
+      "properties": {
+        "argv": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "dependency_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "engine": { "type": "string", "minLength": 1 },
+        "profile": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "capabilities": { "type": "array", "items": { "type": "string" } },
+        "environment_keys": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "seed": { "type": "integer", "minimum": 0 },
+        "schedule_seed": { "type": "integer", "minimum": 0 },
+        "shuffle": { "type": "boolean" },
+        "shard": { "type": "string", "pattern": "^[0-9]+/[1-9][0-9]*$" },
+        "suite_timeout_ms": { "type": "integer", "minimum": 1 },
+        "infrastructure_timeout_ms": { "type": "integer", "minimum": 1 },
+        "cleanup_timeout_ms": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "passed", "expression_kind", "truncated"],
+      "properties": {
+        "kind": { "enum": ["expect", "require"] },
+        "passed": { "type": "boolean" },
+        "expression_kind": { "enum": ["condition", "comparison"] },
+        "operator": { "type": "string" },
+        "actual": { "type": "string" },
+        "expected": { "type": "string" },
+        "truncated": { "type": "boolean" },
+        "span": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "integer", "minimum": 0 },
+            "end": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempt", "status"],
+      "properties": {
+        "attempt": { "type": "integer", "minimum": 1 },
+        "status": { "enum": ["passed", "failed", "skipped", "flaky", "unsupported", "infrastructure"] },
+        "failure_phase": { "enum": ["discovery", "compile", "setup", "execute", "assertion", "teardown", "artifact", "infrastructure"] },
+        "diagnostic_code": { "type": "string", "minLength": 1 },
+        "attachments": { "type": "array", "items": { "$ref": "#/$defs/attachment" } }
+      }
+    },
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "media_type", "sha256", "metadata"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["property", "fuzz", "snapshot", "diagnostic", "artifact"] },
+        "media_type": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "path": { "type": "string", "minLength": 1 },
+        "content": { "type": "string", "maxLength": 65536 },
+        "metadata": { "type": "object" }
+      },
+      "anyOf": [{ "required": ["path"] }, { "required": ["content"] }]
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["test_id", "status", "attempt", "assertions", "stdout", "stderr"],
+      "properties": {
+        "test_id": { "type": "string", "minLength": 1 },
+        "case_id": { "type": "string", "pattern": "^[^#]+#[^#]+$" },
+        "status": { "enum": ["passed", "failed", "skipped", "not_run", "excluded", "flaky", "unsupported", "infrastructure"] },
+        "attempt": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string", "maxLength": 65536 },
+        "failure_phase": { "enum": ["discovery", "compile", "setup", "execute", "assertion", "teardown", "artifact", "infrastructure"] },
+        "diagnostic_code": { "type": "string", "minLength": 1 },
+        "assertions": { "type": "array", "items": { "$ref": "#/$defs/assertion" } },
+        "stdout": { "type": "string", "maxLength": 1048576 },
+        "stderr": { "type": "string", "maxLength": 1048576 },
+        "attempts": { "type": "array", "items": { "$ref": "#/$defs/attempt" } },
+        "attachments": { "type": "array", "items": { "$ref": "#/$defs/attachment" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "attempt": { "const": 0 } } },
+          "then": {
+            "required": ["reason", "attempts"],
+            "properties": {
+              "status": { "enum": ["skipped", "not_run", "excluded"] },
+              "attempts": { "maxItems": 0 }
+            }
+          },
+          "else": {
+            "properties": {
+              "status": { "enum": ["passed", "failed", "skipped", "flaky", "unsupported", "infrastructure"] },
+              "attempts": { "minItems": 1 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

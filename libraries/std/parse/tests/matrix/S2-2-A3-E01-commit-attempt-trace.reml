@@ -1,0 +1,33 @@
+module Spec.Matrix.S2_2.A3.CommitAttemptTrace
+
+use std.parse as Parse
+
+let sc = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+let paren =
+  Parse.map(
+    Parse.then_(
+      Parse.skip_l(sym("("), Parse.cut_here()),
+      Parse.skip_r(Parse.cut(sym("42")), sym(")"))
+    ),
+    |_| ()
+  )
+
+let value =
+  Parse.trace(
+    Parse.choice([
+      Parse.attempt(paren),
+      sym("42"),
+    ])
+  )
+
+fn main() -> Str {
+  let result = Parse.run(value, "(42)", Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

@@ -1,0 +1,21 @@
+{
+  "bundle_id": "bundle.demo.runtime_smoke",
+  "bundle_version": "0.1.0",
+  "plugins": [
+    {
+      "manifest_path": "plugin/reml.toml",
+      "runtime_artifacts": [
+        {
+          "kind": "wasm",
+          "target": "native",
+          "path_or_uri": "plugin/plugin.wasm",
+          "capability_profile": "safe"
+        }
+      ]
+    }
+  ],
+  "signature": {
+    "algorithm": "digest-only-v1",
+    "bundle_hash": "sha256:70204a6299eb965e73003ab9e5dd7b38abf620ba81a9c014e32f2c170260478e"
+  }
+}

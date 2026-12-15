@@ -1,0 +1,188 @@
+[
+  {
+    "code": "backend.mir.io",
+    "message": "I/O エラー: 入力が不足",
+    "name": "io",
+    "source": "入力が不足"
+  },
+  {
+    "code": "backend.mir.json.invalid",
+    "message": "JSON パースエラー: EOF while parsing an object at line 1 column 1",
+    "name": "json",
+    "source": "EOF while parsing an object at line 1 column 1"
+  },
+  {
+    "code": "backend.mir.schema_version.invalid",
+    "message": "backend.mir.schema_version.invalid: MIR schema versionがありません",
+    "name": "version-missing",
+    "source": "MIR schema versionがありません"
+  },
+  {
+    "code": "backend.mir.schema_version.invalid",
+    "message": "backend.mir.schema_version.invalid: 不正なMIR schema version形式です: 不正",
+    "name": "version-format",
+    "source": "不正なMIR schema version形式です: 不正"
+  },
+  {
+    "code": "backend.mir.schema_version.unsupported",
+    "message": "backend.mir.schema_version.unsupported: 未対応のMIR schema familyです: 他のfamily（対応: frontend-mir）",
+    "name": "version-family",
+    "source": "未対応のMIR schema familyです: 他のfamily（対応: frontend-mir）"
+  },
+  {
+    "code": "backend.mir.schema_version.unsupported",
+    "message": "backend.mir.schema_version.unsupported: 未対応のMIR schema versionです: 0.2（対応: 0.8）",
+    "name": "version-unsupported",
+    "source": "未対応のMIR schema versionです: 0.2（対応: 0.8）"
+  },
+  {
+    "code": "backend.mir.subset.unsupported",
+    "message": "backend.mir.subset.unsupported: primitive型ではありません: List<Int>",
+    "name": "pilot-type",
+    "source": "primitive型ではありません: List<Int>"
+  },
+  {
+    "code": "backend.mir.subset.unsupported",
+    "message": "backend.mir.subset.unsupported: pilot対象外のMIR variantです: lambda",
+    "name": "pilot-outside",
+    "source": "pilot対象外のMIR variantです: lambda"
+  },
+  {
+    "code": "backend.mir.subset.unsupported",
+    "message": "backend.mir.subset.unsupported: 未対応のMIR pilot variantです: 不明",
+    "name": "pilot-unsupported",
+    "source": "未対応のMIR pilot variantです: 不明"
+  },
+  {
+    "code": "backend.mir.function.calling_conv.unsupported",
+    "message": "backend.mir.function.calling_conv.unsupported: function=関数/値\"\n",
+    "name": "backend.mir.function.calling_conv.unsupported",
+    "source": "function=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.function.return_alias.unsupported",
+    "message": "backend.mir.function.return_alias.unsupported: function=関数/値\"\n",
+    "name": "backend.mir.function.return_alias.unsupported",
+    "source": "function=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.function.return_type.missing",
+    "message": "backend.mir.function.return_type.missing: function=関数/値\"\n",
+    "name": "backend.mir.function.return_type.missing",
+    "source": "function=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.function.body.missing",
+    "message": "backend.mir.function.body.missing: function=関数/値\"\n",
+    "name": "backend.mir.function.body.missing",
+    "source": "function=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.function.exprs.missing",
+    "message": "backend.mir.function.exprs.missing: function=関数/値\"\n",
+    "name": "backend.mir.function.exprs.missing",
+    "source": "function=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.function.body.unresolved",
+    "message": "backend.mir.function.body.unresolved: function=関数/値\"\n body=7",
+    "name": "backend.mir.function.body.unresolved",
+    "source": "function=関数/値\"\n body=7"
+  },
+  {
+    "code": "backend.mir.function.expr_id.duplicate",
+    "message": "backend.mir.function.expr_id.duplicate: function=関数/値\"\n expr_id=7",
+    "name": "backend.mir.function.expr_id.duplicate",
+    "source": "function=関数/値\"\n expr_id=7"
+  },
+  {
+    "code": "backend.mir.parameter.bare.unsupported",
+    "message": "backend.mir.parameter.bare.unsupported: function=関数/値\"\n parameter=7",
+    "name": "backend.mir.parameter.bare.unsupported",
+    "source": "function=関数/値\"\n parameter=7"
+  },
+  {
+    "code": "backend.mir.parameter.name.missing",
+    "message": "backend.mir.parameter.name.missing: function=関数/値\"\n parameter=7",
+    "name": "backend.mir.parameter.name.missing",
+    "source": "function=関数/値\"\n parameter=7"
+  },
+  {
+    "code": "backend.mir.parameter.span.missing",
+    "message": "backend.mir.parameter.span.missing: function=関数/値\"\n parameter=7",
+    "name": "backend.mir.parameter.span.missing",
+    "source": "function=関数/値\"\n parameter=7"
+  },
+  {
+    "code": "backend.mir.parameter.type.missing",
+    "message": "backend.mir.parameter.type.missing: function=関数/値\"\n parameter=7",
+    "name": "backend.mir.parameter.type.missing",
+    "source": "function=関数/値\"\n parameter=7"
+  },
+  {
+    "code": "backend.mir.allocation_summary.schema_missing",
+    "message": "backend.mir.allocation_summary.schema_missing: function=関数/値\"\n",
+    "name": "backend.mir.allocation_summary.schema_missing",
+    "source": "function=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.allocation_summary.schema_unsupported",
+    "message": "backend.mir.allocation_summary.schema_unsupported: function=関数/値\"\n schema=関数/値\"\n",
+    "name": "backend.mir.allocation_summary.schema_unsupported",
+    "source": "function=関数/値\"\n schema=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.allocation_summary.contract_unproven",
+    "message": "backend.mir.allocation_summary.contract_unproven: function=関数/値\"\n summary=関数/値\"\n",
+    "name": "backend.mir.allocation_summary.contract_unproven",
+    "source": "function=関数/値\"\n summary=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.allocation_summary.body_digest_missing",
+    "message": "backend.mir.allocation_summary.body_digest_missing: function=関数/値\"\n",
+    "name": "backend.mir.allocation_summary.body_digest_missing",
+    "source": "function=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.allocation_summary.body_digest_mismatch",
+    "message": "backend.mir.allocation_summary.body_digest_mismatch: function=関数/値\"\n",
+    "name": "backend.mir.allocation_summary.body_digest_mismatch",
+    "source": "function=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.allocation_source.schema_unsupported",
+    "message": "backend.mir.allocation_source.schema_unsupported: function=関数/値\"\n schema=関数/値\"\n",
+    "name": "backend.mir.allocation_source.schema_unsupported",
+    "source": "function=関数/値\"\n schema=関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.pattern.kind.unknown",
+    "message": "backend.mir.pattern.kind.unknown: 関数/値\"\n",
+    "name": "MirPatternEnvelopeError",
+    "source": "関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.effect.resume.owner_missing",
+    "message": "backend.mir.effect.resume.owner_missing: 関数/値\"\n",
+    "name": "MirEffectHandlerEnvelopeError",
+    "source": "関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.extern.calling_conv.invalid",
+    "message": "backend.mir.extern.calling_conv.invalid: 関数/値\"\n",
+    "name": "MirExternNativeEnvelopeError",
+    "source": "関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.debug_info.schema.invalid",
+    "message": "backend.mir.debug_info.schema.invalid: 関数/値\"\n",
+    "name": "MirMetadataEnvelopeError",
+    "source": "関数/値\"\n"
+  },
+  {
+    "code": "backend.mir.binding.shape.invalid",
+    "message": "backend.mir.binding.shape.invalid: 関数/値\"\n",
+    "name": "MirResidualWireError",
+    "source": "関数/値\"\n"
+  }
+]

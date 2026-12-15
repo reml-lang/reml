@@ -1,0 +1,62 @@
+module Examples.Practical.StdToolsTest.Dsl.GoldenCaseBasic
+
+use std.parse as Parse
+use std.tools.test as Test
+
+type Config = {
+  entries: List<Entry>
+}
+
+type Entry = {
+  key: string,
+  value: Value
+}
+
+type Value =
+  | IntValue(int)
+  | StrValue(string)
+
+type SnapshotPolicy =
+  | Verify
+  | Update
+
+type GoldenCase = {
+  case_id: string,
+  input_path: string,
+  expected_ast_path: string,
+  expected_error_path: string,
+  policy: SnapshotPolicy,
+}
+
+type DslExpectation =
+  | Golden(GoldenCase)
+
+type DslCase = {
+  name: Option<string>,
+  source: string,
+  expect: DslExpectation,
+}
+
+fn build_config() -> Config {
+  {
+    entries: [
+      { key: "answer", value: IntValue(42) },
+      { key: "mode", value: StrValue("verify") },
+    ]
+  }
+}
+
+fn main() -> string {
+  let golden = Test.golden_case(
+    "basic",
+    "tests/examples/practical/std_tools_test/dsl/golden/basic.input",
+    "tests/expected/practical/std_tools_test/dsl/golden/basic.ast",
+    "tests/expected/practical/std_tools_test/dsl/golden/basic.error",
+  )
+  let parser_case = Test.case("golden_basic", "", Test.expectation.golden(golden))
+  let parser: Parser<Config> = Parse.ok(build_config())
+  let outcome = Test.test_parser(parser, [parser_case])
+  match outcome with
+    | Ok(_) -> "dsl:ok"
+    | Err(_) -> "dsl:error"
+}

@@ -1,0 +1,28 @@
+fn record(value: i64) -> i64 {
+  let _ = std.io.println("break value")
+  value
+}
+
+fn choose(stop: i64) -> i64 {
+  var attempt: i64 = 0
+  loop {
+    attempt = attempt + 1
+    if attempt == 2 then {
+      let _ = std.io.println("continue")
+      continue
+    }
+    if attempt == stop then { break record(attempt + 39) }
+    if attempt == 5 then { break record(attempt + 2) }
+  }
+}
+
+fn main() -> i64 {
+  let early = choose(3)
+  let late = choose(8)
+  if early == 42 {
+    if late == 7 {
+      let _ = std.io.println("loop values 42 7")
+      early
+    } else { 1 }
+  } else { 1 }
+}

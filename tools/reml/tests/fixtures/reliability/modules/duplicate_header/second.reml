@@ -1,0 +1,2 @@
+module Duplicate
+pub fn second() -> Int { 2 }

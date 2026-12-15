@@ -1,0 +1,30 @@
+use std.math.complex as C
+use std.math.complex.{Complex}
+
+fn show(label: string, value: Complex) -> () {
+  let _ = printf("{} = {}\n", label, C.to_string(value))
+}
+
+fn show_quotient(label: string, z: Complex, w: Complex) -> () =
+  match C.checked_div(z, w) with
+  | Ok(value) -> show(label, value)
+  | Err(error) ->
+    match error {
+    | .DivisionByZero -> { let _ = printf("{} は未定義です\n", label) }
+    | _ -> { let _ = printf("{} は表現範囲を超えています\n", label) }
+    }
+
+fn main() -> int {
+  let z = C.new(re: 3.0, im: 4.0)
+  let w = C.new(1.0, -2.0)
+  show("z", z)
+  show("w", w)
+  show("z + w", z + w)
+  show("z - w", z - w)
+  show("z * w", z * w)
+  show_quotient("z / w", z, w)
+  show("conj(z)", C.conj(z))
+  let _ = printf("|z|^2 = {}\n", C.abs_squared(z))
+  show_quotient("z / 0", z, C.new(0.0, 0.0))
+  0
+}

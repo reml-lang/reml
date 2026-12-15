@@ -1,0 +1,28 @@
+use std.parse as Parse
+
+fn blank() -> Parser<()> = Parse.hspace0()
+
+fn setting() -> Parser<()> =
+  Parse.lexeme(blank(), Parse.identifier())
+    .skip_r(Parse.symbol(blank(), "="))
+    .skip_r(Parse.lexeme(blank(), Parse.int10()))
+    .map(|_| ())
+
+fn check(number: int, line: string) -> () {
+  let result = Parse.parse_all(setting(), line)
+  match result.value with
+  | Some(_) -> { let _ = println("{number} 行目: 正しい") }
+  | Option.None -> {
+    let message = Parse.diagnostics_first_message(result)
+    let _ = println("{number} 行目: {line}")
+    let _ = println("  {message}")
+  }
+}
+
+fn main() -> int {
+  check(1, "width = 80")
+  check(2, "height 24")
+  check(3, "depth = tall")
+  check(4, "= 5")
+  0
+}

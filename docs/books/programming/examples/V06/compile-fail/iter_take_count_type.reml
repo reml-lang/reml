@@ -1,0 +1,10 @@
+module Book.V06.IterTakeCountType
+
+use std.collections.iter as Iter
+use std.collections.list as List
+
+fn main() -> int {
+  List.iter(List.singleton(1))
+    |> Iter.take("three")
+    |> Iter.fold(0, |acc, value| acc + value)
+}

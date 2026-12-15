@@ -1,0 +1,6 @@
+module Book.V07.FormatTitle
+
+fn main() -> int {
+  let rendered = format("title={}", "Café")
+  if rendered == "title=Café" then 0 else 1
+}

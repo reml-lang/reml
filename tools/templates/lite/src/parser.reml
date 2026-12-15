@@ -1,0 +1,45 @@
+module Examples.Practical.LiteTemplate.Parser
+
+use std.parse as Parse
+
+pub type Config = {
+  entries: List<Entry>
+}
+
+pub type Entry = {
+  key: string,
+  value: Value
+}
+
+pub type Value =
+  | StrValue(string)
+  | IntValue(int)
+
+fn space() -> Parser<()> =
+  Parse.skip_many(Parse.whitespace())
+
+fn lexeme<A>(p: Parser<A>) -> Parser<A> = Parse.lexeme(space(), p)
+fn sym(text: string) -> Parser<()> = Parse.symbol(space(), text)
+
+pub fn parse_config(input: string) -> ParseResult<Config> {
+  Parse.parse_all(config_parser(), input)
+}
+
+fn parse_int_value(digits: string) -> Parser<Value> {
+  match Parse.parse_i64(digits, 10) with
+  | Ok(value) -> Parse.ok(Value.IntValue(value))
+  | Err(_) -> Parse.fail("整数が範囲外です")
+}
+
+pub fn config_parser() -> Parser<Config> {
+  let key = lexeme(Parse.identifier())
+  let int_value = lexeme(Parse.int10()).and_then(parse_int_value)
+  let str_value = lexeme(Parse.string_lit()).map(|value| Value.StrValue(value))
+  let value = Parse.or(int_value, str_value)
+  let entry = key
+    .then(Parse.skip_l(sym("="), value))
+    .map(|(key, value)| Entry { key: key, value: value })
+  let body = Parse.skip_l(sym(r"{"), Parse.many(entry)).skip_r(sym(r"}"))
+  let start = Parse.skip_l(space(), Parse.keyword(space(), "config"))
+  Parse.rule("lite.config", Parse.skip_l(start, body).map(|entries| Config { entries: entries }))
+}

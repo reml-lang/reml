@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Entry from '../layouts/Entry.astro';
+import { pages, describe } from '../lib/docs.mjs';
+---
+<Base description={describe(pages.get('docs/site/home.md'))}>
+  <Entry page={pages.get('docs/site/home.md')} />
+</Base>

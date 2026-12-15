@@ -1,0 +1,10 @@
+module Examples.Wasm.CoreControl
+
+fn factorial(value: Int) -> Int {
+  if value <= 1 then 1 else value * factorial(value - 1)
+}
+
+// branch / call / recursion / integer arithmeticのCore Wasm smoke。
+fn main() -> Int {
+  if factorial(5) == 120 then 0 else 1
+}

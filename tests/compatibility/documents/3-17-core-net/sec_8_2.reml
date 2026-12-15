@@ -1,0 +1,27 @@
+use builtin.std as Core;
+use builtin.std.net;
+use builtin.std.net.socket.tcp;
+use builtin.std.net.socket.udp;
+use builtin.std.net.url;
+use builtin.std.text;
+
+fn parse_udp_url(text: Str) -> Result<Url, Net.NetError> {
+  match std.net.url.parse(text) with
+  | Ok(url) -> Ok(url)
+  | Err(err) -> Err({
+      kind: Net.NetErrorKind.InvalidAddress,
+      message: err.message,
+      diagnostic_key: "net.address.invalid",
+      retryable: false,
+      url: None,
+    })
+}
+
+fn send_ping() -> Result<Int, Net.NetError>  // effect {net}
+{
+  let bind_url = try parse_udp_url("udp://0.0.0.0:0/");
+  let socket = try std.net.socket.udp.bind(bind_url);
+  let payload = std.text.utf8.encode("ping");
+  let peer: Tcp.SocketAddr = { host: "127.0.0.1", port: 9000 };
+  std.net.socket.udp.send_to(socket, payload, peer)
+}

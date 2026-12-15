@@ -1,0 +1,15 @@
+module Runtime.Smoke.AuthoringPlatformProcessTypesLifecycle
+
+fn preserve_pid(pid: ProcessId) -> ProcessId {
+  pid
+}
+
+fn preserve_status(status: ExitStatus) -> ExitStatus {
+  status
+}
+
+fn main() -> Int {
+  match std.platform.posix.process.spawn_handle("/usr/bin/true", std.collections.list.empty()) with
+    | Ok(child) -> std.platform.posix.process.wait(child)
+    | Err(_) -> -1
+}

@@ -1,0 +1,17 @@
+operation,family,purity,frontend_surface,mir_current,runtime_owner,fixed_pipeline,feature,capability,current_evidence,target_decision
+std.net.url.parse,url,pure,registered,unsupported,present,yes,default,none,public-cli-failure,portable-mir-candidate
+std.net.url.build,url,pure,registered,unknown,present,yes,default,none,owner-test,portable-mir-candidate
+std.net.url.to_text,url,pure,registered,unknown,present,yes,default,none,type/check-only,portable-mir-candidate
+std.encode.json.stringify,json,pure,registered,unsupported,present,unknown,default,none,public-cli-failure,portable-mir-candidate
+std.encode.json.constructors,json,pure,registered,partial-unknown,present,unknown,default,none,type/check-only,portable-mir-candidate
+std.encode.schema.schema,schema,pure-callback,registered,unsupported,present,yes,default,none,public-cli-failure,reopen-decision-required
+std.db.migration.validate_migration,migration,pure,registered,blocked-before-call,present,yes,experimental_migration,none,type/check-only,reopen-and-type-decision-required
+std.net.http.client,http,pure-config,registered,not-reached,present,yes,default,none,type-contract-failure,reachability-fixture-required
+std.net.http.request,http,effect-net,registered,not-reached,present,yes,default,net.http.client,type-contract-failure,loopback-policy-required
+std.net.socket.tcp.connect,tcp,effect-net,registered,not-reached,present,yes,default,net.tcp.connect,type-contract-failure,reachability-fixture-required
+std.net.socket.tcp.read,tcp,effect-net,absent,absent,runtime-slice-unknown,partial,undecided,net.tcp.io,V11-design-only,contract-decision-required
+std.net.socket.tcp.write,tcp,effect-net,absent,absent,runtime-slice-unknown,partial,undecided,net.tcp.io,V11-design-only,contract-decision-required
+std.net.socket.tcp.shutdown,tcp,effect-net,absent,absent,runtime-slice-unknown,partial,undecided,net.tcp.io,V11-design-only,contract-decision-required
+std.net.socket.udp.send_to,udp,effect-net,registered,not-reached,present,yes,default,net.udp.send,type/check-only,reachability-fixture-required
+std.net.socket.udp.recv_from,udp,effect-net,registered,not-reached,present,yes,default,net.udp.bind,type/check-only,reachability-fixture-required
+

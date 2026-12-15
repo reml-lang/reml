@@ -1,0 +1,7 @@
+module Unicode
+
+use std.text as Text
+
+pub fn inspect(source: Str) -> Int {
+  if Text.len(source) > 20 then Text.len("こんにちは") else 0
+}

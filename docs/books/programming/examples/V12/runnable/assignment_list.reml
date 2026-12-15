@@ -1,0 +1,36 @@
+module Book.V12.AssignmentList
+
+use std.parse as Parse
+
+let sc =
+  Parse.whitespace()
+    .or(Parse.comment_line("#"))
+    |> Parse.skip_many
+
+fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+
+fn raw_value() -> Parser<string> {
+  Parse.token(Parse.string_lit(), sc).map(|pair| pair.0)
+    .or(Parse.token(Parse.int10(), sc).map(|pair| pair.0))
+    .or(Parse.keyword(sc, "true").map(|_| "true"))
+    .or(Parse.keyword(sc, "false").map(|_| "false"))
+}
+
+fn assignment() -> Parser<string> {
+  Parse.rule("assignment", ident().skip_r(sym("=")).skip_r(raw_value()))
+}
+
+let document: Parser<List<string>> =
+  Parse.rule(
+    "document",
+    sc.skip_l(Parse.many(assignment())).skip_r(Parse.eof()),
+  )
+
+fn main() -> int {
+  let source = "host = \"127.0.0.1\"\nport = 8080\nenabled = true\n"
+  let result = Parse.run(document, source, Parse.run_config.default())
+  match result.value with
+  | Some(_) -> { let _ = println("V12 assignment-list=ok"); 0 }
+  | Option.None -> { let _ = println("V12 assignment-list=ng"); 1 }
+}

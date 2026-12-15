@@ -1,0 +1,38 @@
+module Spec.Matrix.S2_3.L1.IdentifierRecipe
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc: Parser<()> =
+  Lex.whitespace()
+    .or(Parse.comment_line("//"))
+    .or(Parse.comment_block("/*", "*/", true))
+    |> Parse.skip_many
+
+fn kw(text: Str) -> Parser<()> {
+  Lex.keyword(sc, text)
+    |> map_with(|_| ())
+}
+
+let ident =
+  label("identifier",
+    Lex.lexeme(sc, Lex.identifier())
+  )
+  |> map_with(|_| ())
+
+let parser =
+  rule(
+      "root",
+      skip_r(
+      attempt(kw("fn")).or(ident),
+      eof()
+    )
+  )
+
+fn main() -> Str {
+  let input = "alpha /* gap */"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

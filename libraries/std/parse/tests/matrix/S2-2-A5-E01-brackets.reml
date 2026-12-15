@@ -1,0 +1,36 @@
+module Spec.Matrix.S2_2.A5.Brackets
+
+use std.parse as Parse
+
+let sc = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+let wrapped = Parse.between(sym("("), sym("x"), sym(")"))
+let preceded_value = Parse.preceded(sym("@"), sym("y"))
+let terminated_value = Parse.terminated(sym("z"), sym(";"))
+let delimited_value = Parse.delimited(sym("<"), sym("w"), sym(">"))
+
+let parser =
+  Parse.skip_r(
+    Parse.map(
+      Parse.then_(
+        Parse.then_(
+          Parse.then_(wrapped, preceded_value),
+          terminated_value
+        ),
+        delimited_value
+      ),
+      |_| ()
+    ),
+    Parse.eof()
+  )
+
+fn main() -> Str {
+  let result = Parse.run(parser, "(x)@yz;<w>", Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

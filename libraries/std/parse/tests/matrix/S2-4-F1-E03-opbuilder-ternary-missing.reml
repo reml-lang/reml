@@ -1,0 +1,13 @@
+module Spec.Matrix.S2_4.F1.OpBuilderTernaryMissing
+
+use std.parse as Parse
+use std.parse.op.op_builder as OpBuilder
+
+let atom: Parser<Int> = ok(0)
+
+fn main() -> Str {
+  let builder = OpBuilder.new()
+  builder.level(10, :ternary, ["?"])
+  builder.build(atom)
+  "ternary-missing"
+}

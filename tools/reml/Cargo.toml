@@ -1,0 +1,46 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml"
+version = "0.1.0"
+edition = "2021"
+publish = false
+default-run = "reml"
+
+[[bin]]
+name = "reml"
+path = "src/main.rs"
+
+[[bin]]
+name = "reml_mir_dap"
+path = "src/debug.rs"
+
+[features]
+default = []
+orc-jit = ["reml_execution/orc-jit"]
+
+[dependencies]
+reml_driver = { path = "../../compiler/driver" }
+ed25519-dalek = "2.1"
+object = { version = "0.39.1", default-features = false, features = ["read_core", "archive", "std"] }
+reml_contracts = { path = "../../compiler/contracts" }
+reml_execution = { path = "../../compiler/execution" }
+reml_interpreter = { path = "../../compiler/interpreter" }
+reml_mir = { path = "../../compiler/mir" }
+reml_runtime_core = { path = "../../runtime/core" }
+reml_syntax = { path = "../../compiler/syntax" }
+rpassword = "7"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+semver = { version = "1.0", features = ["serde"] }
+sha2 = "0.10"
+tempfile = "3.9"
+url = "2.5"
+
+[dev-dependencies]
+base64 = "0.22"
+reml_api_ids = { path = "../../libraries/std/api/ids" }
+toml_edit = "0.22"
+ureq = "2.12"
+
+[build-dependencies]
+reml_contracts = { path = "../../compiler/contracts" }

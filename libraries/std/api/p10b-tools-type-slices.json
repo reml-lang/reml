@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "reml.stdlib-type-implementation-slices/1",
+  "workPackage": "P10b-tools-types",
+  "typeCount": 8,
+  "sliceCount": 1,
+  "slices": [
+    {
+      "sliceId": "P10B-01-tools-test-value-shapes",
+      "family": "tools",
+      "typeApiIds": [
+        "CURRENT-tools-type:ParserCase",
+        "CURRENT-tools-type:ParserErrorExpectation",
+        "CURRENT-tools-type:ParserExpectation",
+        "CURRENT-tools-type:ParserGoldenCase",
+        "CURRENT-tools-type:TestAt",
+        "CURRENT-tools-type:TestMatcher",
+        "P10B-tools-type:DeriveModel",
+        "P10B-tools-type:LspCapabilities"
+      ],
+      "dependsOn": [],
+      "state": "complete",
+      "reason": "parser test DSLのcase・expectation・matcherは相互参照する強結合型familyである。さらに公開syntax関数の署名へ現れるDeriveModelとLspCapabilitiesの型surface欠落を検出したため、同じreopen judgmentで実在shape・構築route・ownershipとP06後追補を確定する。実装差分が独立する場合はAPI IDを欠落重複なく子sliceへ置換し、置換辺を証拠へ残す"
+    }
+  ],
+  "closureEvidenceSchema": "reml.stdlib-api-gate-evidence/2",
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

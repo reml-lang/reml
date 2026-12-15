@@ -1,0 +1,25 @@
+module Runtime.Smoke.StdCanonicalToolsTestTableTest
+
+use std.tools.test as Test
+use std.collections.list as List
+
+fn render(value: Str) -> Str { value }
+fn render_number(value: int) -> string = "{value}"
+
+fn main() -> Int {
+  let _ = println("[std-canonical-tools-test-table-test] start")
+  let cases: List<{ input: string, expected: string }> = [
+    { input : "alpha", expected : "alpha" },
+    { input : "beta", expected : "beta" },
+  ]
+  let outcome = Test.table_test(cases, render)
+  let code = match outcome with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  let numbers: List<{ input: int, expected: string }> = [{ input : 42, expected : "42" }]
+  let number_code = match Test.table_test(numbers, render_number) with
+    | Ok(_) -> if List.len(numbers) == 1 then 0 else 2
+    | Err(_) -> 2
+  let _ = println("[std-canonical-tools-test-table-test] checkpoint: consumed")
+  code + number_code
+}

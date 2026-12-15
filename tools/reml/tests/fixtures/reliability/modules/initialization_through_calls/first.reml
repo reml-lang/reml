@@ -1,0 +1,4 @@
+module First
+use package.Second as Second
+
+pub const first: Int64 = Second.read()

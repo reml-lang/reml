@@ -1,0 +1,7 @@
+use std.interop.c.types.size_t
+
+pub type Ptr<T>
+pub type u8
+
+fn strlen(ptr: Ptr<UInt8>) -> size_t                                         // `extern "C"`
+fn c_strlen(input: Str) -> size_t                                            // `unsafe`

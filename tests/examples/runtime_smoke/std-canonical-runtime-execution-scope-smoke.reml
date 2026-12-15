@@ -1,0 +1,27 @@
+module Runtime.Smoke.StdCanonicalRuntimeExecutionScope
+
+use std.system.runtime as Runtime
+use std.system.inspect.ExecutionMetricsScope
+
+fn inspect_scope(scope: ExecutionMetricsScope) -> ResourceLimitDigest {
+  let nested: ExecutionMetricsScope = std.system.inspect.execution_metrics_scope.sub_scope(scope, ["metrics", "child"])
+  let _: MetricsRegistry = std.system.inspect.execution_metrics_scope.registry(nested)
+  std.system.inspect.execution_metrics_scope.resolved_limits(nested)
+}
+
+fn build_scope_result() -> Result<ExecutionMetricsScope, CapabilityError> {
+  let _: PlatformInfo = Runtime.platform_info();
+  let _: Set<Str> = Runtime.capabilities();
+  Runtime.execution_scope(
+    "std_canonical_runtime_execution_scope",
+    "runtime_scope",
+    ["pipeline", "decode"],
+    None,
+    None
+  )
+}
+
+fn main() -> Int {
+  let _ = build_scope_result();
+  0
+}

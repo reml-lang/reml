@@ -1,0 +1,23 @@
+module Spec.Matrix.S2_3.F1.StringLiteral
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc: Parser<()> =
+  Lex.whitespace()
+    |> Parse.skip_many
+
+let parser =
+  Parse.string_lit()
+    |> Lex.lexeme_with(sc)
+    |> then_with(Parse.string_lit() |> Lex.lexeme_with(sc))
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Str {
+  let input = "\"alpha\" \"beta\""
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

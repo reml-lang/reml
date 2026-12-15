@@ -1,0 +1,23 @@
+type ExprOpLevel<A> = {
+  prefix: List<Parser<A -> A>> = [],
+  postfix: List<Parser<A -> A>> = [],
+  infixl: List<Parser<(A, A) -> A>> = [],
+  infixr: List<Parser<(A, A) -> A>> = [],
+  infixn: List<Parser<(A, A) -> A>> = [],
+}
+
+type ExprBuilderConfig = {
+  space: Option<Parser<()>>,
+  operand_label: Option<Str>,
+  commit_style: ExprCommit = ExprCommit.Preserve,
+}
+
+type ExprCommit
+  = Preserve       // term/op が持つ committed を尊重（デフォルト）
+  | CommitOperators // 各演算子直後に cut_here 相当を挿入し期待集合を縮約
+
+fn expr_builder<A>(
+  atom: Parser<A>,
+  levels: List<ExprOpLevel<A>>,
+  config: ExprBuilderConfig = {}
+) -> Parser<A> = todo

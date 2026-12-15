@@ -1,0 +1,20 @@
+module Book.V06.IterCollectList
+
+use std.collections.iter as Iter
+use std.collections.list as List
+
+fn main() -> int {
+  let values = List.empty()
+    |> List.push_back(1)
+    |> List.push_back(2)
+    |> List.push_back(3)
+  let collected = List.iter(values)
+    |> Iter.map(|value| value * 10)
+    |> Iter.collect_list
+  match collected with
+  | Ok(outcome) ->
+    match List.pop_front(outcome.value) with
+    | Some((10, _)) -> 0
+    | _ -> 2
+  | Err(_) -> 1
+}

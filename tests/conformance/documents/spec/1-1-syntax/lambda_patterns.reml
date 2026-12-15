@@ -1,0 +1,4 @@
+fn main() -> int {
+  let add_pair = |(left, right)| left + right
+  add_pair((20, 22))
+}

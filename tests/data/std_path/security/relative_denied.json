@@ -1,0 +1,8 @@
+{
+  "code": "path.security.invalid",
+  "extensions": {
+    "security": {
+      "reason": "relative_path_denied"
+    }
+  }
+}

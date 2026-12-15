@@ -1,0 +1,37 @@
+module Book.V10.StreamBackpressure
+
+use std.collections.list as List
+use std.concurrency.stream as Stream
+
+fn snapshot(batch: StreamBatch<int>, pending: int, dropped: int, maximum: int, done: bool) -> bool {
+  List.is_empty(Stream.stream_batch.items(batch)) &&
+    Stream.stream_batch.pending(batch) == pending &&
+    Stream.stream_batch.dropped(batch) == dropped &&
+    Stream.stream_batch.max_buffered(batch) == maximum &&
+    Stream.stream_batch.completed(batch) == done
+}
+
+fn main() -> int {
+  let plan: ExecutionPlan = {
+    strategy: ExecutionStrategy.Serial,
+    backpressure: BackpressurePolicy.DropOldest,
+    error: ErrorPropagationPolicy.FailFast,
+    scheduling: SchedulingPolicy.Auto,
+  }
+  let stream = Stream.with_plan(Stream.from_iter([1, 2, 3, 4, 5]), plan)
+  let paused = Stream.request(stream, 0, 2)
+  let prefetched = Stream.prefetch(stream, 2)
+  let delivery = Stream.request(stream, 2, 2)
+  let closed = Stream.close(stream)
+  match (paused, prefetched, delivery, closed) with
+    | (Ok(initial), Ok(buffered), Ok(batch), Ok(())) ->
+      if snapshot(initial, 5, 0, 0, false) && snapshot(buffered, 2, 3, 2, false) &&
+        Stream.stream_batch.completed(batch) then
+        match List.pop_front(Stream.stream_batch.items(batch)) with
+          | Some((first_item, rest)) -> match List.pop_front(rest) with
+            | Some((second_item, tail)) -> if first_item == 4 && second_item == 5 && List.is_empty(tail) then 0 else 5
+            | _ -> 6
+          | _ -> 7
+      else 8
+    | _ -> 9
+}

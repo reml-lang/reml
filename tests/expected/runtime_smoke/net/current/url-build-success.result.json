@@ -1,0 +1,11 @@
+{
+  "scheme": "http",
+  "authority": {
+    "user_info": null,
+    "host": "127.0.0.1",
+    "port": 80
+  },
+  "path": "/",
+  "query": "x=1",
+  "fragment": "frag"
+}

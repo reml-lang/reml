@@ -1,0 +1,19 @@
+module Runtime.Smoke.StdParseCharSetS1
+
+use std.parse as Parse
+
+fn succeeds(parser, source: Str) -> Bool {
+  match Parse.run(parser, source, Parse.run_config.default()).value with
+    | Some(_) -> true
+    | Option.None -> false
+}
+
+fn main() -> Int {
+  let one_accepts = succeeds(Parse.one_of("abc"), "b")
+  let one_rejects = !succeeds(Parse.one_of("abc"), "x")
+  let none_accepts = succeeds(Parse.none_of("xyz"), "a")
+  let none_rejects = !succeeds(Parse.none_of("xyz"), "x")
+  if one_accepts && one_rejects && none_accepts && none_rejects
+  then { println("std.parse char set=ok"); 0 }
+  else { println("std.parse char set=ng"); 1 }
+}

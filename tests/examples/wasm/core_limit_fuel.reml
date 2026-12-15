@@ -1,0 +1,10 @@
+module Examples.Wasm.CoreLimitFuel
+
+// 終了しない再帰をWasmtime fuelがstructured limitとして停止するnegative smoke。
+fn spin(value: Int) -> Int {
+  spin(value + 1)
+}
+
+fn main() -> Int {
+  spin(0)
+}

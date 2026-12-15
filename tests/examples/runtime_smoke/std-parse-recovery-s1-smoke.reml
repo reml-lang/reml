@@ -1,0 +1,130 @@
+module Runtime.Smoke.StdParseRecoveryS1
+
+use std.parse as Parse
+
+fn unit(text: Str) -> Parser<()> {
+  Parse.skip_l(Parse.string(text), Parse.ok(()))
+}
+
+fn collect_config() -> RunConfig {
+  let profile = Parse.recovery_profile.with_sync_token(
+    Parse.recovery_profile.new(Parse.recovery_mode.collect(), 8),
+    ";",
+  )
+  Parse.run_config.with_recovery(Parse.run_config.default(), profile)
+}
+
+fn main() -> Int {
+  let config = collect_config()
+  println("std.parse recovery checkpoint=many-till")
+  let many_till = match Parse.run(
+    Parse.skip_l(Parse.many_till(Parse.string("a"), Parse.string("!")), Parse.string("z")),
+    "aa!z",
+    config,
+  ).value with
+    | Some("z") -> true
+    | _ -> false
+  let many_till_end_first = match Parse.run(
+    Parse.skip_l(Parse.many_till(Parse.string("a"), Parse.string("a")), Parse.string("!")),
+    "a!",
+    config,
+  ).value with
+    | Some("!") -> true
+    | _ -> false
+  let many_till_empty_item = match Parse.run(
+    Parse.many_till(Parse.ok("x"), Parse.string("!")),
+    "x",
+    config,
+  ).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse recovery checkpoint=sync")
+  let sync = match Parse.run(
+    Parse.skip_l(Parse.recovery.sync_to(unit(";")), Parse.string("z")),
+    "abc;z",
+    config,
+  ).value with
+    | Some("z") -> true
+    | _ -> false
+  let sync_missing = match Parse.run(Parse.recovery.sync_to(unit(";")), "abc", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse recovery checkpoint=recover-missing")
+  let inserted = Parse.run_partial(
+    Parse.recovery.recover_missing(Parse.int10(), unit(";"), "=", "inserted"),
+    "x;z",
+    config,
+  ).result
+  let inserted_ok = match inserted.value with
+    | Some("inserted") -> inserted.recovered
+    | _ -> false
+  println("std.parse recovery checkpoint=panic-until")
+  let panic = Parse.run(
+    Parse.skip_l(
+      Parse.recovery.panic_until(Parse.int10(), unit(";"), "panic"),
+      Parse.string("z"),
+    ),
+    "bad;z",
+    config,
+  )
+  let panic_ok = match panic.value with
+    | Some("z") -> panic.recovered
+    | _ -> false
+  println("std.parse recovery checkpoint=panic-block")
+  let block = Parse.run(
+    Parse.skip_l(
+      Parse.recovery.panic_block(Parse.int10(), unit("("), unit(")"), "block"),
+      Parse.string("z"),
+    ),
+    "(a(b)c)z",
+    config,
+  )
+  let block_ok = match block.value with
+    | Some("z") -> block.recovered
+    | _ -> false
+  println("std.parse recovery checkpoint=compat")
+  let default_result = Parse.run_partial(
+    Parse.recover_with_default(Parse.cut(Parse.int10()), unit(";"), "default"),
+    "x;rest",
+    config,
+  ).result
+  let recover_result = Parse.run_partial(
+    Parse.recover(Parse.int10(), unit(";"), "recover"),
+    "x;rest",
+    config,
+  ).result
+  let insert_result = Parse.run_partial(
+    Parse.recover_with_insert(Parse.int10(), unit(";"), "=", "insert"),
+    "x;rest",
+    config,
+  ).result
+  let context_result = Parse.run_partial(
+    Parse.recover_with_context(Parse.int10(), unit(";"), "assignment", "context"),
+    "x;rest",
+    config,
+  ).result
+  let compat_ok = match default_result.value with
+    | Some("default") -> default_result.recovered
+    | _ -> false
+  let recover_ok = match recover_result.value with
+    | Some("recover") -> recover_result.recovered
+    | _ -> false
+  let insert_ok = match insert_result.value with
+    | Some("insert") -> insert_result.recovered
+    | _ -> false
+  let context_ok = match context_result.value with
+    | Some("context") -> context_result.recovered
+    | _ -> false
+  let committed = Parse.skip_r(
+    Parse.skip_l(unit("a"), Parse.cut_here()),
+    unit("b"),
+  )
+  let cut_here_ok = match Parse.run(Parse.or(committed, unit("a")), "a", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  if many_till && many_till_end_first && many_till_empty_item &&
+    sync && sync_missing && inserted_ok && panic_ok && block_ok &&
+    compat_ok && recover_ok && insert_ok && context_ok && cut_here_ok
+  then { println("std.parse recovery s1=ok"); 0 }
+  else { println("std.parse recovery s1=ng"); 1 }
+}

@@ -1,0 +1,11 @@
+module Book.V15.ServicePolicy
+
+type ServicePolicy = { max_in_flight: int, timeout_ms: int, retry_limit: int, queue_limit: int }
+
+fn bounded(p: ServicePolicy) -> bool {
+  p.max_in_flight > 0 && p.timeout_ms > 0 && p.retry_limit >= 0 && p.queue_limit >= p.max_in_flight
+}
+
+fn main() -> int {
+  if bounded({ max_in_flight: 8, timeout_ms: 500, retry_limit: 2, queue_limit: 32 }) then 0 else 1
+}

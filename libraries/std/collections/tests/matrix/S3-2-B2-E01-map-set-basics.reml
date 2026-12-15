@@ -1,0 +1,55 @@
+module Spec.Matrix.S3_2.B2.MapSetBasics
+
+use std.collections.map as StdMap
+use std.collections.set as StdSet
+
+type alias Box<T> = T
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type List<T> =
+  | Cons(head: T, tail: Box<List<T>>)
+  | Nil
+
+type Map<K, V> = List<(K, V)>
+type Set<T> = List<T>
+
+fn StdMap.empty_map<K, V>() -> Map<K, V> = Nil
+
+fn StdMap.insert<K, V>(map: Map<K, V>, key: K, value: V) -> Map<K, V> =
+  Cons((key, value), map)
+
+fn StdMap.get<K, V>(map: Map<K, V>, key: K) -> Option<V> =
+  match map with
+    Cons((current, value), tail) ->
+      if current == key then Some(value) else StdMap.get(tail, key)
+    List.Nil -> None
+
+fn Map.keys<K, V>(map: Map<K, V>) -> List<K> =
+  match map with
+    Cons((key, _), tail) -> Cons(key, Map.keys(tail))
+    List.Nil -> Nil
+
+fn StdSet.empty_set<T>() -> Set<T> = Nil
+
+fn StdSet.insert<T>(set: Set<T>, value: T) -> Set<T> =
+  Cons(value, set)
+
+fn StdSet.contains<T>(set: Set<T>, value: T) -> Bool =
+  match set with
+    Cons(head, tail) -> if head == value then true else StdSet.contains(tail, value)
+    List.Nil -> false
+
+fn main() -> Bool {
+  let users = StdSet.empty_set()
+    |> StdSet.insert("alice")
+    |> StdSet.insert("bob")
+  let map = StdMap.empty_map()
+    |> StdMap.insert("alpha", 1)
+    |> StdMap.insert("beta", 2)
+  let _keys = Map.keys(map)
+  let _ = StdMap.get(map, "beta")
+  StdSet.contains(users, "alice")
+}

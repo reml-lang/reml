@@ -1,0 +1,16 @@
+module Book.V12.MissingEquals
+
+use std.parse as Parse
+
+let sc = Parse.whitespace() |> Parse.skip_many
+fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+let assignment = ident().skip_r(sym("=")).skip_r(number()).skip_r(Parse.eof())
+
+fn main() -> int {
+  let result = Parse.run(assignment, "port 8080", Parse.run_config.default())
+  match result.value with
+  | Some(_) -> 0
+  | Option.None -> { let _ = println("V12_PARSE_MISSING_EQUALS"); 1 }
+}

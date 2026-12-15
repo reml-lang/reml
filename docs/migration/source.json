@@ -1,0 +1,46 @@
+{
+  "book_fixtures": [
+    {
+      "source_path": "examples/book/V01/artifacts/command_stages.json",
+      "path": "docs/books/programming/examples/V01/fixtures/command_stages.json",
+      "bytes": 138,
+      "sha256": "aaaf4e0c7604e58ce0766977b777e29958e8a7f8590daf6666c5ea6abb16eff4"
+    },
+    {
+      "source_path": "examples/book/V01/artifacts/engine_summary.json",
+      "path": "docs/books/programming/examples/V01/fixtures/engine_summary.json",
+      "bytes": 247,
+      "sha256": "735ba62f7d363e9126d20e78470b91c4692cb3fa4fd0609ec9c08a0de450f8f6"
+    },
+    {
+      "source_path": "examples/book/V01/artifacts/test_report.json",
+      "path": "docs/books/programming/examples/V01/fixtures/test_report.json",
+      "bytes": 757,
+      "sha256": "853e1a279eb9037523cec3b318527a18ada55f4b16ac088583f7308a3ed4e9b2"
+    },
+    {
+      "source_path": "examples/book/V08/artifacts/diagnostic_excerpt.json",
+      "path": "docs/books/programming/examples/V08/fixtures/diagnostic_excerpt.json",
+      "bytes": 644,
+      "sha256": "5e5c76e93476f663c61074b223421323a2fe8c1d7b26ca06d4e27062c451d1c5"
+    },
+    {
+      "source_path": "examples/book/V08/artifacts/test_report.json",
+      "path": "docs/books/programming/examples/V08/fixtures/test_report.json",
+      "bytes": 746,
+      "sha256": "81fc36ce4fad8689f969f5af6f01e4cccd5a67d9169294d34d8388ce477f07ea"
+    },
+    {
+      "source_path": "examples/book/V08/artifacts/tool-loop.txt",
+      "path": "docs/books/programming/examples/V08/fixtures/tool-loop.txt",
+      "bytes": 259,
+      "sha256": "0166768de99f460b281c3237b67d871f0458a045795879a975534bfeb414fc0c"
+    },
+    {
+      "source_path": "reports/build-artifacts/program-design-evidence/rpdeh-current/evidence-bundle.json",
+      "path": "docs/books/programming/examples/V15/fixtures/program-design-evidence-bundle.json",
+      "bytes": 1110,
+      "sha256": "6a0e023606bfd12c5f87499291c5134b3123372f120fc20fb6f443ecaf0baa58"
+    }
+  ]
+}

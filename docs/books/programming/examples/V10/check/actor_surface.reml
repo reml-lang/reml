@@ -1,0 +1,21 @@
+module Book.V10.ActorSurface
+
+use std.concurrency.actor as Actor
+
+fn identity_codec() -> Codec<int, int> {
+  "identity"
+}
+
+fn build() -> Result<(), AsyncError> {
+  match Actor.create_channel(4, identity_codec()) with
+    | Ok((sender, receiver)) -> {
+        let _: Future<Result<(), AsyncError>> = Actor.send(sender, 7)
+        let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
+        Ok(())
+      }
+    | Err(error) -> Err(error)
+}
+
+fn main() -> int {
+  0
+}

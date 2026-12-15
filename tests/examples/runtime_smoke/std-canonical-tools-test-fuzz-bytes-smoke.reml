@@ -1,0 +1,19 @@
+module Runtime.Smoke.StdCanonicalToolsTestFuzzBytes
+
+use std.tools.test as Test
+use std.text.bytes as Bytes
+
+fn main() -> Int {
+  let _ = println("[std-canonical-tools-test-fuzz-bytes] start")
+  let config = {
+    seed : std.text.utf8.encode("seed"),
+    max_cases : 4,
+    max_bytes : 8,
+  }
+  let outcome = Test.fuzz_bytes(config, |_| Ok(()))
+  let code = match outcome with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  let _ = println("[std-canonical-tools-test-fuzz-bytes] checkpoint: consumed")
+  code
+}

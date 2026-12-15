@@ -1,0 +1,4401 @@
+{
+  "schemaVersion": "reml.stdlib-contract/3",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "family": "interop-platform",
+  "contract": {
+    "surfaces": [
+      {
+        "key": "constructor:std.interop.ffi.LibraryOptions::Local",
+        "canonicalPath": "std.interop.ffi.LibraryOptions::Local",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:std.interop.ffi.LibraryOptions",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "constructor:std.interop.resource.OwnershipTarget::NativeHost",
+        "canonicalPath": "std.interop.resource.OwnershipTarget::NativeHost",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:std.interop.resource.OwnershipTarget",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.c.memory.ForeignPtr",
+        "canonicalPath": "std.interop.c.memory.ForeignPtr",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.c.memory",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.ffi.DynamicLibrary",
+        "canonicalPath": "std.interop.ffi.DynamicLibrary",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.ffi.ForeignArena",
+        "canonicalPath": "std.interop.ffi.ForeignArena",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.ffi.ForeignFunction",
+        "canonicalPath": "std.interop.ffi.ForeignFunction",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "Args",
+              "constraints": []
+            },
+            {
+              "name": "Ret",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.ffi.ForeignLayout",
+        "canonicalPath": "std.interop.ffi.ForeignLayout",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "trait",
+            "associated_types": [],
+            "methods": []
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.ffi.ForeignValue",
+        "canonicalPath": "std.interop.ffi.ForeignValue",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.ffi.LibraryOptions",
+        "canonicalPath": "std.interop.ffi.LibraryOptions",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:std.interop.ffi.LibraryOptions::Local"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.ffi.VerifiedForeignFunction",
+        "canonicalPath": "std.interop.ffi.VerifiedForeignFunction",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "Args",
+              "constraints": []
+            },
+            {
+              "name": "Ret",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.resource.BorrowedHandle",
+        "canonicalPath": "std.interop.resource.BorrowedHandle",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.resource.OwnedHandle",
+        "canonicalPath": "std.interop.resource.OwnedHandle",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.resource.OwnershipTarget",
+        "canonicalPath": "std.interop.resource.OwnershipTarget",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:std.interop.resource.OwnershipTarget::NativeHost"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.resource.ResourceLimit",
+        "canonicalPath": "std.interop.resource.ResourceLimit",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "max_active_borrows",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "allow_transfer",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bool"
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "type:std.interop.resource.TransferredHandle",
+        "canonicalPath": "std.interop.resource.TransferredHandle",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/ffi/platform.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.arena",
+        "canonicalPath": "std.interop.ffi.arena",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.bind_verified",
+        "canonicalPath": "std.interop.ffi.bind_verified",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.call",
+        "canonicalPath": "std.interop.ffi.call",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.call_verified",
+        "canonicalPath": "std.interop.ffi.call_verified",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.close",
+        "canonicalPath": "std.interop.ffi.close",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.load",
+        "canonicalPath": "std.interop.ffi.load",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.marshal",
+        "canonicalPath": "std.interop.ffi.marshal",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.symbol",
+        "canonicalPath": "std.interop.ffi.symbol",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.ffi.unmarshal",
+        "canonicalPath": "std.interop.ffi.unmarshal",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.ffi",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.resource.borrow",
+        "canonicalPath": "std.interop.resource.borrow",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.resource.close",
+        "canonicalPath": "std.interop.resource.close",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.resource.is_closed",
+        "canonicalPath": "std.interop.resource.is_closed",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.resource.limit",
+        "canonicalPath": "std.interop.resource.limit",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.resource.owned",
+        "canonicalPath": "std.interop.resource.owned",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.resource.transfer",
+        "canonicalPath": "std.interop.resource.transfer",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.interop.resource",
+        "catalogFamily": "interop-platform",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      }
+    ],
+    "frontend": [
+      {
+        "surfaceKey": "constructor:std.interop.ffi.LibraryOptions::Local",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "constructor:std.interop.resource.OwnershipTarget::NativeHost",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.c.memory.ForeignPtr",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.ffi.DynamicLibrary",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.ffi.ForeignArena",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.ffi.ForeignFunction",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.ffi.ForeignLayout",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.ffi.ForeignValue",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.ffi.LibraryOptions",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.ffi.VerifiedForeignFunction",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.resource.BorrowedHandle",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.resource.OwnedHandle",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.resource.OwnershipTarget",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.resource.ResourceLimit",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "type:std.interop.resource.TransferredHandle",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.arena",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.arena",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "limit",
+              "ty": {
+                "kind": "named",
+                "path": "USize",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "std.interop.ffi.ForeignArena",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi",
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.arena"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.bind_verified",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.bind_verified",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "name",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "std.interop.ffi.VerifiedForeignFunction",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  },
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.bind_verified"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.call",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.call",
+          "typeParameters": [
+            {
+              "name": "Args",
+              "constraints": []
+            },
+            {
+              "name": "Ret",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "function",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.ffi.ForeignFunction",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "Args"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "Ret"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "arguments",
+              "ty": {
+                "kind": "variable",
+                "name": "Args"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "Ret"
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi",
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.call"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.call_verified",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.call_verified",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "function",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.ffi.VerifiedForeignFunction",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  },
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "arguments",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.call_verified"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.close",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.close",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "library",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.ffi.DynamicLibrary",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi",
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.close"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.load",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.load",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "path",
+              "ty": {
+                "kind": "named",
+                "path": "Path",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.ffi.LibraryOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "std.interop.ffi.DynamicLibrary",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi",
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.load"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.marshal",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.marshal",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": [
+                "std.interop.ffi.ForeignLayout"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "variable",
+                "name": "T"
+              }
+            },
+            {
+              "name": "arena",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.ffi.ForeignArena",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "std.interop.ffi.ForeignValue",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi",
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed_mut"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.marshal"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.symbol",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.symbol",
+          "typeParameters": [
+            {
+              "name": "Args",
+              "constraints": []
+            },
+            {
+              "name": "Ret",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "library",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.ffi.DynamicLibrary",
+                "arguments": []
+              }
+            },
+            {
+              "name": "name",
+              "ty": {
+                "kind": "named",
+                "path": "Text",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "std.interop.ffi.ForeignFunction",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "Args"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "Ret"
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi",
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.symbol"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.unmarshal",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.ffi.unmarshal",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": [
+                "std.interop.ffi.ForeignLayout"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.ffi.ForeignValue",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "T"
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi",
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.unmarshal"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.borrow",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.resource.borrow",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "U",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.resource.OwnedHandle",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "use",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "std.interop.resource.BorrowedHandle",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "T"
+                      }
+                    ]
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "variable",
+                      "name": "U"
+                    },
+                    {
+                      "kind": "named",
+                      "path": "std.interop.c.FfiError",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "U"
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.resource.borrow"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.close",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.resource.close",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.resource.OwnedHandle",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "std.interop.c.FfiError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.resource.close"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.is_closed",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.resource.is_closed",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.resource.OwnedHandle",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "bool"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.resource.is_closed"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.limit",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.resource.limit",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.resource.OwnedHandle",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "policy",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.resource.ResourceLimit",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "std.interop.resource.OwnedHandle",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "T"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.resource.limit"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.owned",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.resource.owned",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "raw",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.c.memory.ForeignPtr",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "release",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "std.interop.c.memory.ForeignPtr",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "T"
+                      }
+                    ]
+                  }
+                ],
+                "result": {
+                  "kind": "primitive",
+                  "primitive": "unit"
+                },
+                "effects": {
+                  "effects": [
+                    "unsafe"
+                  ],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "std.interop.resource.OwnedHandle",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              },
+              {
+                "kind": "tuple",
+                "elements": [
+                  {
+                    "kind": "named",
+                    "path": "std.interop.c.memory.ForeignPtr",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "T"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "named",
+                    "path": "std.interop.c.FfiError",
+                    "arguments": []
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.resource.owned"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.transfer",
+        "signature": {
+          "id": "p50-interop-platform-v1:std.interop.resource.transfer",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.resource.OwnedHandle",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "target",
+              "ty": {
+                "kind": "named",
+                "path": "std.interop.resource.OwnershipTarget",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "std.interop.resource.TransferredHandle",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              },
+              {
+                "kind": "tuple",
+                "elements": [
+                  {
+                    "kind": "named",
+                    "path": "std.interop.resource.OwnedHandle",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "T"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "named",
+                    "path": "std.interop.c.FfiError",
+                    "arguments": []
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "ffi"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.interop-platform.family-schemes-v1:std.interop.resource.transfer"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "libraries/std/interop/api/platform.rs"
+      }
+    ],
+    "execution": [
+      {
+        "surfaceKey": "value:std.interop.ffi.arena",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.arena"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "有限budgetを保持するnative arena ownerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "arena ABIまたはbudget semanticsが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "有限budgetを保持するnative arena ownerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "arena ABIまたはbudget semanticsが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "有限budgetを保持するnative arena ownerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "arena ABIまたはbudget semanticsが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "有限budgetを保持するnative arena ownerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "arena ABIまたはbudget semanticsが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-arena-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.bind_verified",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.bind_verified"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "検証済みの標準Cシンボルと起動時のc-ffi付与を照合",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "対象ABIまたは確認済みのシステムライブラリが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "検証済みの標準Cシンボルと起動時のc-ffi付与を照合",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "対象ABIまたは確認済みのシステムライブラリが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "検証済みの標準Cシンボルと起動時のc-ffi付与を照合",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "対象ABIまたは確認済みのシステムライブラリが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "検証済みの標準Cシンボルと起動時のc-ffi付与を照合",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "対象ABIまたは確認済みのシステムライブラリが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-load-close-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.call",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.call"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "保持済みlayoutを照合してnative functionを呼ぶtyped providerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "typed call carrierまたは対応signature集合が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "保持済みlayoutを照合してnative functionを呼ぶtyped providerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "typed call carrierまたは対応signature集合が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "保持済みlayoutを照合してnative functionを呼ぶtyped providerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "typed call carrierまたは対応signature集合が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "保持済みlayoutを照合してnative functionを呼ぶtyped providerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "typed call carrierまたは対応signature集合が変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-symbol-call-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.call_verified",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.call_verified"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "検証済みの標準Cシンボルと起動時のc-ffi付与を照合",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "対象ABIまたは確認済みのシステムライブラリが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "検証済みの標準Cシンボルと起動時のc-ffi付与を照合",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "対象ABIまたは確認済みのシステムライブラリが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "検証済みの標準Cシンボルと起動時のc-ffi付与を照合",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "対象ABIまたは確認済みのシステムライブラリが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "検証済みの標準Cシンボルと起動時のc-ffi付与を照合",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "対象ABIまたは確認済みのシステムライブラリが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-load-close-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.close",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.close"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "原子的な論理closeとloader ownerのlast-drop解放を確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "closeまたはloader lease semanticsが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "原子的な論理closeとloader ownerのlast-drop解放を確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "closeまたはloader lease semanticsが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "原子的な論理closeとloader ownerのlast-drop解放を確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "closeまたはloader lease semanticsが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "原子的な論理closeとloader ownerのlast-drop解放を確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "closeまたはloader lease semanticsが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-load-close-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.load",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.load"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "Local optionを検証して共有native loader ownerを生成する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "loader optionまたはnative loader ABIが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "Local optionを検証して共有native loader ownerを生成する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "loader optionまたはnative loader ABIが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "Local optionを検証して共有native loader ownerを生成する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "loader optionまたはnative loader ABIが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "Local optionを検証して共有native loader ownerを生成する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "loader optionまたはnative loader ABIが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-load-close-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.marshal",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.marshal"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "layout検証後にarena budgetへcommitしvalue leaseを生成する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "arena reservationまたはmarshal carrier ABIが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "layout検証後にarena budgetへcommitしvalue leaseを生成する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "arena reservationまたはmarshal carrier ABIが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "layout検証後にarena budgetへcommitしvalue leaseを生成する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "arena reservationまたはmarshal carrier ABIが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "layout検証後にarena budgetへcommitしvalue leaseを生成する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "arena reservationまたはmarshal carrier ABIが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-marshal-unmarshal-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.symbol",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.symbol"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "型付きlayout identityとloader leaseを保持するnative function ownerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "symbol解決またはtyped function lease ABIが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "型付きlayout identityとloader leaseを保持するnative function ownerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "symbol解決またはtyped function lease ABIが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "型付きlayout identityとloader leaseを保持するnative function ownerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "symbol解決またはtyped function lease ABIが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "型付きlayout identityとloader leaseを保持するnative function ownerを確認",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "symbol解決またはtyped function lease ABIが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-symbol-call-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.ffi.unmarshal",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.ffi.unmarshal"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "保持済みarena leaseとlayout identityを検証して値を復元する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "unmarshal layoutまたはvalue lease ABIが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "保持済みarena leaseとlayout identityを検証して値を復元する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "unmarshal layoutまたはvalue lease ABIが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "保持済みarena leaseとlayout identityを検証して値を復元する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "unmarshal layoutまたはvalue lease ABIが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "保持済みarena leaseとlayout identityを検証して値を復元する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "unmarshal layoutまたはvalue lease ABIが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-marshal-unmarshal-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.borrow",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.resource.borrow"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "共有resource registry上でcallback scope世代を発行し全return経路で失効させる",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "resource registryまたはborrow generation ABIが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "共有resource registry上でcallback scope世代を発行し全return経路で失効させる",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "resource registryまたはborrow generation ABIが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "共有resource registry上でcallback scope世代を発行し全return経路で失効させる",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "resource registryまたはborrow generation ABIが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "共有resource registry上でcallback scope世代を発行し全return経路で失効させる",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "resource registryまたはborrow generation ABIが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-resource-borrow-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.close",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.resource.close"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "共有resource registryをclosingへ遷移させrelease callbackをexactly-onceで実行する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "resource closeまたはdeferred release semanticsが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "共有resource registryをclosingへ遷移させrelease callbackをexactly-onceで実行する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "resource closeまたはdeferred release semanticsが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "共有resource registryをclosingへ遷移させrelease callbackをexactly-onceで実行する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "resource closeまたはdeferred release semanticsが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "共有resource registryをclosingへ遷移させrelease callbackをexactly-onceで実行する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "resource closeまたはdeferred release semanticsが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.is_closed",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.resource.is_closed"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "resource registryのclosing/closed/transferred状態を借用観測する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "resource state machineが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "resource registryのclosing/closed/transferred状態を借用観測する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "resource state machineが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "resource registryのclosing/closed/transferred状態を借用観測する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "resource state machineが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "resource registryのclosing/closed/transferred状態を借用観測する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "resource state machineが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.limit",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.resource.limit"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "borrow上限とtransfer許可policyを同じunique ownerへ設定する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "resource limit policyが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "borrow上限とtransfer許可policyを同じunique ownerへ設定する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "resource limit policyが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "borrow上限とtransfer許可policyを同じunique ownerへ設定する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "resource limit policyが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "borrow上限とtransfer許可policyを同じunique ownerへ設定する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "resource limit policyが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.owned",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.resource.owned"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "foreign pointerとunsafe release callbackを一つのexactly-once ownerへ登録する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "foreign pointerまたはrelease callback ABIが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "foreign pointerとunsafe release callbackを一つのexactly-once ownerへ登録する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "foreign pointerまたはrelease callback ABIが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "foreign pointerとunsafe release callbackを一つのexactly-once ownerへ登録する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "foreign pointerまたはrelease callback ABIが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "foreign pointerとunsafe release callbackを一つのexactly-once ownerへ登録する",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "foreign pointerまたはrelease callback ABIが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.interop.resource.transfer",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.interop.resource.transfer"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "検証成功時だけnative host tokenへowner責任をcommitする",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "ownership targetまたはconditional consume semanticsが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "検証成功時だけnative host tokenへowner責任をcommitする",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/src/ffi/platform.rs"
+                ],
+                "reopenCondition": "ownership targetまたはconditional consume semanticsが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "検証成功時だけnative host tokenへowner責任をcommitする",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "ownership targetまたはconditional consume semanticsが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm targetではnative high-level interop provider ABIを公開しない",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "検証成功時だけnative host tokenへowner責任をcommitする",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "runtime/native/src/std_interop_platform_exports.c"
+                ],
+                "reopenCondition": "ownership targetまたはconditional consume semanticsが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "native-dynamic-ffi featureを持たないためfail-close",
+                "owner": "P50-interop-platform-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/interop/api/platform.rs"
+                ],
+                "reopenCondition": "Wasm向けforeign memory providerを設計・監査する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "native-dynamic-ffi"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_interop_c_dsl.c",
+            "runtime/src/ffi/platform.rs",
+            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-interop-platform-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      }
+    ],
+    "artifactAbis": [
+      {
+        "abiKey": "abi:value:std.interop.ffi.arena",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.arena"
+        },
+        "logicalOperation": "std.interop.ffi.arena",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "limit",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "usize"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_arena_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.ffi.bind_verified",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.bind_verified"
+        },
+        "logicalOperation": "std.interop.ffi.bind_verified",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "name",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_bind_verified_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-interop-platform-launch-v1",
+            "sourceOwner": "runtime/src/stdlib/interop/native_ffi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.ffi.call",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.call"
+        },
+        "logicalOperation": "std.interop.ffi.call",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "function",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arguments",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_call_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-interop-platform-launch-v1",
+            "sourceOwner": "runtime/src/stdlib/interop/native_ffi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.ffi.call_verified",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.call_verified"
+        },
+        "logicalOperation": "std.interop.ffi.call_verified",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "function",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arguments",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_call_verified_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-interop-platform-launch-v1",
+            "sourceOwner": "runtime/src/stdlib/interop/native_ffi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.ffi.close",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.close"
+        },
+        "logicalOperation": "std.interop.ffi.close",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "library",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_close_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-interop-platform-launch-v1",
+            "sourceOwner": "runtime/src/stdlib/interop/native_ffi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.ffi.load",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.load"
+        },
+        "logicalOperation": "std.interop.ffi.load",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "path",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_load_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-interop-platform-launch-v1",
+            "sourceOwner": "runtime/src/stdlib/interop/native_ffi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.ffi.marshal",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.marshal"
+        },
+        "logicalOperation": "std.interop.ffi.marshal",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arena",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_marshal_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.ffi.symbol",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.symbol"
+        },
+        "logicalOperation": "std.interop.ffi.symbol",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "library",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "name",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_symbol_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-interop-platform-launch-v1",
+            "sourceOwner": "runtime/src/stdlib/interop/native_ffi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.ffi.unmarshal",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.ffi.unmarshal"
+        },
+        "logicalOperation": "std.interop.ffi.unmarshal",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_ffi_unmarshal_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.resource.borrow",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.resource.borrow"
+        },
+        "logicalOperation": "std.interop.resource.borrow",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "use",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_resource_borrow_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.resource.close",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.resource.close"
+        },
+        "logicalOperation": "std.interop.resource.close",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_resource_close_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.resource.is_closed",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.resource.is_closed"
+        },
+        "logicalOperation": "std.interop.resource.is_closed",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_resource_is_closed_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.resource.limit",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.resource.limit"
+        },
+        "logicalOperation": "std.interop.resource.limit",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "policy",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_resource_limit_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.resource.owned",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.resource.owned"
+        },
+        "logicalOperation": "std.interop.resource.owned",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "raw",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "release",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_resource_owned_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.interop.resource.transfer",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.interop.resource.transfer"
+        },
+        "logicalOperation": "std.interop.resource.transfer",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "handle",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "target",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "layouts",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [
+              "native-dynamic-ffi"
+            ],
+            "symbol": "reml_std_interop_resource_transfer_v1",
+            "role": "canonical",
+            "strength": "strong_c",
+            "abiVariant": "std-interop-platform-v1",
+            "sourceOwner": "runtime/native/src/std_interop_platform_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/ffi/platform.rs",
+        "nativeOwner": "runtime/native/src/std_interop_platform_exports.c"
+      }
+    ]
+  }
+}

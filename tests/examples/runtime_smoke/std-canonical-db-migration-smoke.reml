@@ -1,0 +1,22 @@
+module Runtime.Smoke.StdCanonicalDbMigration
+
+use std.db.migration as Migration
+use std.encode.schema as Schema
+
+fn build_schema(name: Str) -> Schema<Json> =
+  Schema.schema(name, |_builder| ())
+
+fn estimate_plan(plan: MigrationPlan<Json>) -> Int {
+  let _cost = Migration.estimate_migration_cost(plan)
+  0
+}
+
+fn main() -> Int {
+  let old = build_schema("AuditEnvelope")
+  let next_schema = build_schema("AuditEnvelope")
+  let estimated =
+    Result.map(Migration.validate_migration(old, next_schema), |plan|
+      Migration.estimate_migration_cost(plan)
+    )
+  if Result.is_ok(estimated) then 0 else 1
+}

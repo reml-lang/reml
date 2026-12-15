@@ -1,0 +1,41 @@
+module Runtime.Smoke.StdCanonicalNetTcpAccept
+
+use std.net.socket.tcp as Tcp
+use std.net.url as Url
+use std.system.runtime as Runtime
+
+fn verify_gate36(
+  id: CapabilityId,
+  requirement: StageRequirement
+) -> Result<CapabilityHandle, CapabilityError> {
+  let _: Result<CapabilityHandle, CapabilityError> = Runtime.verify_capability(id)
+  Runtime.verify_capability_stage(id, requirement)
+}
+
+fn parse_tcp_url(text: Str) -> Result<Url, NetError> {
+  match Url.parse(text) with
+  | Ok(url) -> Ok(url)
+  | Err(_) -> Err({
+      kind: NetErrorKind.InvalidAddress,
+      message: "invalid address",
+      diagnostic_key: "net.address.invalid",
+      retryable: false,
+      url: None,
+    })
+}
+
+fn main() -> Int {
+  let _ = verify_gate36("net.tcp.listen", AtLeast(Stable))
+  let url = parse_tcp_url("http://127.0.0.1:20003/")
+  match url with
+  | Ok(parsed) -> {
+      let listener = Tcp.listen(parsed)
+      match listener with
+      | Ok(bound) -> {
+          let _ = Tcp.accept(bound)
+          0
+        }
+      | Err(_) -> 1
+    }
+  | Err(_) -> 1
+}

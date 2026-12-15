@@ -1,0 +1,61 @@
+module Examples.Audio.Updates
+use package(Sound).sound as Sound
+
+type Model = { score: int, playing: bool }
+type Action = Star | Duck | Finish
+type Input = { gained: int, finish: bool }
+
+fn update(model: Model, input: Input) -> Sound.Step<Model, Action> {
+  if !model.playing then return { model: model, actions: [] }
+  let score = model.score + input.gained
+  let actions: List<Action> = [
+    for i in 0..input.gained -> Action.Star,
+    when input.gained > 0 && !input.finish then Action.Duck,
+    when input.finish then Action.Finish
+  ]
+  { model: { score, playing: !input.finish }, actions }
+}
+
+fn run(draw_hz: int, skip: bool) -> int {
+  var model: Model = { score: 0, playing: true }
+  var tick = 0
+  var stars = 0
+  var ducks = 0
+  var finish = 0
+  var order = 0
+  let sequence = [10, 11, 30, 31, 600, 601, 602, 900]
+  var draws = 0
+  for frame in 1..(draw_hz + 1) {
+    let due = frame * 120 / draw_hz
+    while tick < due {
+      tick += 1
+      let gained = if tick == 1 || tick == 3 then 1 else if tick == 60 then 2 else 0
+      let step = update(model, { gained, finish: tick == 90 })
+      model = step.model
+      let commands = Sound.commands(tick, step.actions)
+      for command in commands {
+        assert(command.tick == tick)
+        assert(sequence[order] == command.tick * 10 + command.order)
+        order += 1
+        match command.action with
+        | .Star -> { stars += 1 }
+        | .Duck -> { ducks += 1 }
+        | .Finish -> { finish += 1 }
+      }
+    }
+    if !skip { draws += 1 }
+  }
+  assert(tick == 120 && stars == 4 && ducks == 3 && finish == 1)
+  assert(model.score == 4 && !model.playing)
+  assert(draws == (if skip then 0 else draw_hz))
+  order
+}
+
+fn main() -> int {
+  let expected = 8
+  for hz in [30, 60, 144] {
+    assert(run(hz, false) == expected)
+    assert(run(hz, true) == expected)
+  }
+  0
+}

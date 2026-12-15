@@ -1,0 +1,8 @@
+{
+  "code": "path.security.violation",
+  "extensions": {
+    "security": {
+      "reason": "traversal_detected"
+    }
+  }
+}

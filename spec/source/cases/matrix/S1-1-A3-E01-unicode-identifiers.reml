@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.A3.UnicodeIdentifiers
+
+use std.errors
+
+fn main() -> Int {
+  let 変数 = 10
+  let foo👨‍👩‍👧‍👦bar = 32
+  変数 + foo👨‍👩‍👧‍👦bar
+}

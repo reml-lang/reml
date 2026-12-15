@@ -1,0 +1,31 @@
+module Runtime.Smoke.P50EncodeSchemaFifthValues
+
+use std.collections.list as List
+use std.encode.schema as Schema
+
+fn accept(_value: Int) -> Result<Unit, QualityViolation> {
+  Ok(())
+}
+
+fn rule() -> DataQualityRule<Int> {
+  {
+    name : "non_negative",
+    description : "fixture accepts the input",
+    validator : accept,
+    severity : QualitySeverity.Critical
+  }
+}
+
+fn compile_quality(
+  data: Iter<Int>,
+  rules: List<DataQualityRule<Int>>
+) -> QualityReport {
+  Schema.validate_data_quality(data, rules)
+}
+
+fn main() -> Int {
+  let values = List.push_back(List.empty(), 7)
+  let rules = List.push_back(List.empty(), rule())
+  let _report = compile_quality(List.iter(values), rules)
+  7
+}

@@ -1,0 +1,9 @@
+fn read(values: i64[2], index: i64) -> i64 {
+  defer { let _ = std.io.println("配列の後始末") }
+  values[index]
+}
+
+fn main() -> i64 {
+  defer { let _ = std.io.println("呼び出し元の後始末") }
+  read([20, 22], 2)
+}

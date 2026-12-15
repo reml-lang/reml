@@ -1,0 +1,18 @@
+use std.system.cli as Cli
+use std.collections.list as List
+
+fn decode_text(value: Str) -> Result<Str, CliError> = Ok(value)
+
+fn command() -> CliCommand<(Bool, Str)> {
+  let verbose = Cli.flag("verbose", "verbose log")
+  let input = Cli.positional("input", "input file", decode_text)
+  Cli.command("tool", "read input", Cli.zip(verbose, input))
+}
+
+fn main() -> Str {
+  let args = List.push_back(List.singleton("--verbose"), "input.reml")
+  match Cli.parse(command(), args) with
+  | Ok((verbose, path)) ->
+    if verbose then "verbose:" + path else "quiet:" + path
+  | Err(_) -> "cli:error"
+}

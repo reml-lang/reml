@@ -1,0 +1,8 @@
+module Book.V06.MapContainerType
+
+use std.collections.map as Map
+
+fn main() -> int {
+  let _map = Map.insert(42, "chapter", 6)
+  0
+}

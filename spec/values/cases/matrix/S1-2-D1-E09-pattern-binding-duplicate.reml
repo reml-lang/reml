@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_2.D1.PatternBindingDuplicate
+
+use std.errors
+
+fn main() -> Int {
+  let value = (1, 2)
+  let (x, x) = value
+  x
+}

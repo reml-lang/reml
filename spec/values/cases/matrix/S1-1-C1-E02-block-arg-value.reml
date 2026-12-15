@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_1.C1.BlockArgValue
+
+use std.errors
+
+fn add(left: Int, right: Int) -> Int = left + right
+
+fn main() -> Int {
+  let value = add({
+    let base = 10
+    base + 2
+  }, 3)
+  value
+}

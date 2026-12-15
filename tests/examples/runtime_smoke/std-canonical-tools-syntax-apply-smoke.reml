@@ -1,0 +1,13 @@
+module Runtime.Smoke.StdCanonicalToolsSyntaxApply
+
+use std.parse as Parse
+use std.tools.syntax as Syntax
+use std.tools.lsp as Lsp
+
+fn main() -> Int {
+  let parser: Parser<Int> = Parse.ok(1)
+  let model = Syntax.collect_with_source(parser, "let answer = 1", Parse.run_config.default())
+  let _server = Syntax.apply_standard_capabilities(model, Lsp.server)
+  let _ = println("[std-canonical-tools-syntax-apply] derive ok")
+  0
+}

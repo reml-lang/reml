@@ -1,0 +1,17 @@
+fn calculate(a: u64, b: u64) -> u64 {
+  defer { let _ = std.io.println("演算関数の後始末"); };
+  {
+    defer { let _ = std.io.println("先に登録した後始末"); };
+    defer { let _ = std.io.println("後に登録した後始末"); };
+    let result = a / b
+    let _ = std.io.println("演算後には到達しない")
+    result
+  }
+}
+
+fn main() -> i64 {
+  defer { let _ = std.io.println("呼び出し元の後始末"); };
+  let _ = calculate(18446744073709551615, 0)
+  let _ = std.io.println("呼び出し後には到達しない")
+  0
+}

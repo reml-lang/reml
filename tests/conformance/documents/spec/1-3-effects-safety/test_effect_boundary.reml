@@ -1,0 +1,2 @@
+fn add(left: int, right: int) -> int = left + right
+test sums { expect add(20, 22) == 42; require add(0, 0) == 0 }

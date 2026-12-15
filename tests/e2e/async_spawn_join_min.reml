@@ -1,0 +1,10 @@
+module tooling.e2e.async_spawn_join_min
+
+
+pub fn main() -> Int {
+  let t1 = spawn async { 40 }
+  let t2 = spawn async { 2 }
+  let a = join t1
+  let b = join t2
+  if a + b == 42 then 42 else 0
+}

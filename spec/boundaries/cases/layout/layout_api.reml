@@ -1,0 +1,18 @@
+struct Reading {
+  z: u8,
+  value: u32,
+  a: u8,
+}
+
+fn main() -> i64 {
+  let value = Reading { a: 2, value: 42, z: 9 }
+  let layout = std.interop.c.struct.repr_c(value)
+  let observed = layout with { size: layout.align }
+  match (std.interop.c.struct.validate_layout(value, layout),
+         std.interop.c.struct.validate_layout(value, observed)) with
+    | (Ok(_), Err(_)) ->
+        if layout.size == type(MemoryLayout<Reading>).size && layout.name == "Reading" {
+          42
+        } else { 17 }
+    | _ -> 18
+}

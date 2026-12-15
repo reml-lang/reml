@@ -1,0 +1,9 @@
+module Spec.Syntax.LetVarAudit.Success.PatternDestructure
+
+fn main() -> Int {
+  let pair = (20, 22)
+  let (lhs, rhs) = pair
+  let record = { name : "Ada", version : 42, stable : true }
+  let { name, version, .. } = record
+  if lhs + rhs == version && name == "Ada" then 0 else 1
+}

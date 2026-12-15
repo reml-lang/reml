@@ -1,0 +1,31 @@
+module Spec.Matrix.S1_2.B3.TraitConstraintsImpl
+
+use std.errors
+
+trait Add<A, B, R> {
+  fn add(a: A, b: B) -> R;
+}
+
+trait Zero<T> {
+  fn zero() -> T;
+}
+
+trait Sum<T> {
+  fn sum(a: T, b: T) -> T;
+}
+
+impl Add<Int64, Int64, Int64> for Int64 {
+  fn add(a: Int64, b: Int64) -> Int64 = a + b
+}
+
+impl Zero<Int64> for Int64 {
+  fn zero() -> Int64 = 0
+}
+
+impl Sum<Int64> for Int64 where Add<Int64, Int64, Int64>, Zero<Int64> {
+  fn sum(a: Int64, b: Int64) -> Int64 = Add.add(a, b)
+}
+
+fn main() -> Int64 {
+  Sum.sum(40, 2)
+}

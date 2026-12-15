@@ -1,0 +1,35 @@
+module Runtime.Smoke.AuthoringNetHttpResponseLifecycle
+
+use std.collections.map as Map
+use std.net.http as Http
+use std.net.url as Url
+use std.text as Text
+
+fn main() -> Int {
+  let parsed = Url.parse("http://127.0.0.1:19021/owner")
+  match parsed with
+  | Ok(url) -> {
+      let client = Http.client({
+        timeout_ms: Some(1500),
+        max_redirects: 2,
+        default_headers: Map.empty_map(),
+      })
+      let request = {
+        method: HttpMethod.Get,
+        url: url,
+        headers: Map.empty_map(),
+        body: Text.utf8.encode(""),
+      }
+      let result = Http.request(client, request)
+      let result_alias = result
+      match result_alias with
+      | Ok(response) -> {
+          let response_alias = response
+          let body_alias = response_alias.body
+          let headers_alias = response_alias.headers
+          if response_alias.status == 200 then 0 else 1
+        }
+      | Err(_) -> 1
+    }
+  | Err(_) -> 1
+}

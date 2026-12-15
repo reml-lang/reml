@@ -1,0 +1,14 @@
+module Lexer
+
+use std.text as Text
+
+fn scan(source: Str, index: Int, depth: Int, score: Int) -> Int {
+  if index >= Text.len(source) then score + depth
+  else if index + 1 < Text.len(source) && Text.char_at(source, index) == '/' && Text.char_at(source, index + 1) == '*' then
+    scan(source, index + 2, depth + 1, score + 3)
+  else if index + 1 < Text.len(source) && Text.char_at(source, index) == '*' && Text.char_at(source, index + 1) == '/' then
+    scan(source, index + 2, depth - 1, score + 5)
+  else scan(source, index + 1, depth, score + 1)
+}
+
+pub fn lex(source: Str) -> Int { scan(source, 0, 0, 0) }

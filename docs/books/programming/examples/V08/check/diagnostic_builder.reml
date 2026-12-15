@@ -1,0 +1,10 @@
+module Book.V08.DiagnosticBuilder
+
+use std.errors.diagnostic as Diag
+
+fn main() -> int {
+  let _ = Diag.builder("minutes must be positive")
+    .with_code("minutes.non_positive")
+    .finish()
+  0
+}

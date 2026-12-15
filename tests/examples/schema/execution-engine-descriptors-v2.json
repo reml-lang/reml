@@ -1,0 +1,32 @@
+{
+  "schema": "reml.execution.engine-descriptors/2",
+  "compatibility": {
+    "contract_version": "reml-execution/0.1",
+    "compiler_version": "0.0.0",
+    "mir_schema_version": "frontend-mir/0.8",
+    "runtime_abi_version": 2
+  },
+  "host_target": "aarch64-macos",
+  "engines": [
+    {
+      "engine": "llvm_jit",
+      "profiles": ["normal"],
+      "required_capabilities": ["jit"],
+      "feature_capabilities": [],
+      "debug_supported": false,
+      "trace_supported": false,
+      "artifact_kinds": ["llvm_ir"],
+      "debug_adapter": null,
+      "availability_problems": [
+        {
+          "phase": "build_configuration",
+          "code": "execution.jit.orc_unavailable",
+          "component": "orc-jit-feature",
+          "message": "reml was built without the orc-jit feature",
+          "required": null,
+          "actual": null
+        }
+      ]
+    }
+  ]
+}

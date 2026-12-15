@@ -1,0 +1,35 @@
+[workspace]
+resolver = "2"
+members = [
+    "compiler/contracts",
+    "compiler/analysis/model",
+    "compiler/mir",
+    "compiler/backend/wasm",
+    "compiler/driver",
+    "compiler/driver/routes",
+    "libraries/std/api/ids",
+    "compiler/syntax",
+    "tests/reml_e2e",
+]
+default-members = ["compiler/contracts", "compiler/syntax", "compiler/mir", "compiler/analysis/model", "libraries/std/api/ids", "compiler/driver", "compiler/driver/routes"]
+
+# 個別のロックファイル・出力先・ビルド設定を維持する。統合の条件は README.md を参照。
+exclude = [
+    "tests/benchmarks",
+    "compiler/backend/llvm",
+    "compiler/execution",
+    "compiler/frontend",
+    "compiler/analysis",
+    "tools/fmt",
+    "tools/lsp",
+    "compiler/interpreter",
+    "compiler/text-core",
+    "dev/xtask",
+    "libraries/std/parse/plan",
+    "runtime",
+    "tools/bindgen",
+    "tools/reml",
+    "tools/ide/desktop/rust",
+    "tools/ide/native/shim",
+    "dev/telemetry",
+]

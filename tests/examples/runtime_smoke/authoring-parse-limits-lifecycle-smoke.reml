@@ -1,0 +1,26 @@
+module Runtime.Smoke.AuthoringParseLimitsLifecycle
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let original = Parse.parse_limits.new(-1, -1, -1, -1, -1)
+  let copied = original
+  let original_config = Parse.run_config.with_limits(Parse.run_config.default(), original)
+  let copied_config = Parse.run_config.with_limits(Parse.run_config.default(), copied)
+  let first = Parse.run(Parse.string("x"), "x", original_config)
+  let second = Parse.run(Parse.string("y"), "y", copied_config)
+  let first_ok = match first.value with
+    | Some("x") -> true
+    | _ -> false
+  let second_ok = match second.value with
+    | Some("y") -> true
+    | _ -> false
+
+  if first_ok && second_ok then {
+    println("authoring parse limits lifecycle=ok")
+    0
+  } else {
+    println("authoring parse limits lifecycle=ng")
+    1
+  }
+}

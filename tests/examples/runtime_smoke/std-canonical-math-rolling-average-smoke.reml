@@ -1,0 +1,26 @@
+module Examples.RuntimeSmoke.StdCanonicalMathRollingAverageSmoke
+
+use std.collections.iter as Iter
+use std.collections.list as List
+
+fn samples() -> Iter<Float> {
+  List.iter(
+    List.push_back(
+      List.push_back(
+        List.push_back(
+          List.push_back(List.empty(), 1.0),
+          2.0
+        ),
+        3.0
+      ),
+      4.0
+    )
+  )
+}
+
+fn main() -> Int {
+  let averaged = std.math.rolling_average(3, samples())
+  let collected = Iter.collect_list(Iter.take(averaged, 2))
+
+  if Result.is_ok(collected) { 0 } else { 1 }
+}

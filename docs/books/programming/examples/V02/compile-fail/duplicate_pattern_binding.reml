@@ -1,0 +1,6 @@
+module Book.V02.DuplicatePatternBinding
+
+fn main() -> int {
+  let (value, value) = (1, 2)
+  value
+}

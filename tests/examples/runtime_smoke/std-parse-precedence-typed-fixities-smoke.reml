@@ -1,0 +1,53 @@
+module Runtime.Smoke.StdParsePrecedenceTypedFixities
+
+use std.parse as Parse
+
+fn negate(value: Int) -> Int {
+  0 - value
+}
+
+fn add_one(value: Int) -> Int {
+  value + 1
+}
+
+fn double(value: Int) -> Int {
+  value * 2
+}
+
+fn subtract(left: Int, right: Int) -> Int {
+  left - right
+}
+
+fn main() -> Int {
+  let atom = Parse.or(
+    Parse.map(Parse.string("a"), |_| 10),
+    Parse.map(Parse.string("b"), |_| 3),
+  )
+  let neg = Parse.map(Parse.string("-"), |_| negate)
+  let inc = Parse.map(Parse.string("!"), |_| add_one)
+  let twice = Parse.map(Parse.string("*"), |_| double)
+  let base = Parse.op.precedence(atom, {})
+  let postfix_first = base
+    .level(|level| level.postfix(inc))
+    .level(|level| level.prefix(neg))
+    .build()
+  let prefix_first = base
+    .level(|level| level.prefix(neg))
+    .level(|level| level.postfix(inc))
+    .build()
+  let same_level = base
+    .level(|level| level.prefix(neg).prefix(twice).postfix(inc).postfix(twice))
+    .build()
+  let nonassoc = base
+    .level(|level| level.infixn(Parse.map(Parse.string("<"), |_| subtract)))
+    .build()
+
+  let a = Parse.run(postfix_first, "-a!", Parse.run_config.default()).value
+  let b = Parse.run(prefix_first, "-a!", Parse.run_config.default()).value
+  let c = Parse.run(same_level, "-*a!*", Parse.run_config.default()).value
+  let d = Parse.run(nonassoc, "a<b", Parse.run_config.default()).value
+  match (a, b, c, d) with
+    | (Some(w), Some(x), Some(y), Some(z)) ->
+      if w == 0 - 11 && x == 0 - 9 && y == 0 - 38 && z == 7 then 0 else 1
+    | _ -> 1
+}

@@ -1,0 +1,13 @@
+module Spec.GapClosure.Std.Parse.S02
+
+use builtin.std.parse as Parse
+
+fn main() -> Int {
+  let _ = println("[parse-s02] start")
+  let parser: Parser<Int> = Parse.ok(7)
+  let cfg: RunConfig = Parse.run_config.default()
+  let _: ParseResult<CstOutput<Int>> = std.parse.cst.run_with_cst(parser, "let x = 1", cfg)
+  let _: ParseResult<CstOutput<Int>> = std.parse.cst.run_with_cst_shared(parser, "let x = 1", cfg)
+  let _ = println("[parse-s02] run_with_cst* done")
+  0
+}

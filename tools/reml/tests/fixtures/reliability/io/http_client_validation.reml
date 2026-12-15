@@ -1,0 +1,38 @@
+use package(OfficialNet).official.net as Net
+use std.net.http as Http
+use std.net.url as Url
+
+fn invalid_config(result: Result<Client, HttpError>, key: Str) -> Bool {
+  match result with
+  | Err(error) -> match error.kind with
+    | HttpErrorKind.ProtocolViolation -> error.diagnostic_key == key
+    | _ -> false
+  | Ok(_) -> false
+}
+
+fn main() -> Int64 {
+  let headers = std.collections.map.empty_map()
+  let bad: ClientConfig = {timeout_ms: Some(1500), max_redirects: -1, default_headers: headers}
+  let bad_timeout: ClientConfig = {timeout_ms: Some(0), max_redirects: 0, default_headers: headers}
+  let bad_headers: ClientConfig = {timeout_ms: Some(1500), max_redirects: 0, default_headers: std.collections.map.insert(headers, "bad name", "value")}
+  let valid: ClientConfig = {timeout_ms: Some(1500), max_redirects: 0, default_headers: headers}
+  let check = Http.try_client
+  if !invalid_config(check(bad), "net.http.invalid_client_config") { 1 }
+  else if !invalid_config(Http.try_client(bad_timeout), "net.http.invalid_client_config") { 2 }
+  else if !invalid_config(Net.http.client(bad), "official.net.http.invalid_client_options") { 3 }
+  else if !invalid_config(Http.try_client(bad_headers), "net.http.invalid_client_config") { 8 }
+  else {
+    match Http.try_client(valid) with
+    | Err(_) -> 9
+    | Ok(_) -> {
+      let legacy = Http.client(bad)
+      match std.system.env.get("REML_HTTP_ORIGIN") with
+      | Ok(Option.Some(origin)) -> match Url.parse(origin) with
+        | Ok(url) -> match Http.request(legacy, Net.http.request(HttpMethod.Get, url)) with
+          | Err(error) -> if error.diagnostic_key == "net.http.invalid_client_config" { 42 } else { 4 }
+          | Ok(_) -> 5
+        | Err(_) -> 6
+      | _ -> 7
+    }
+  }
+}

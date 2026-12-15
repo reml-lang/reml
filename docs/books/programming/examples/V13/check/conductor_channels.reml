@@ -1,0 +1,14 @@
+module Book.V13.ConductorChannels
+
+fn parser() -> int = 1
+
+fn sink(value: int) -> int = value
+
+@dsl_export(name: "pipeline")
+pub fn pipeline() -> ExecutionGraph<(), int> =
+  std.concurrency.plan.then_step(
+    std.concurrency.plan.flow(parser),
+    sink,
+  )
+
+fn main() -> int { 0 }

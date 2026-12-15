@@ -1,0 +1,97 @@
+module Runtime.Smoke.AuthoringParsePortableTestTwentyFifth
+
+// C2 fresh AOT fixture: token selector/view/decode/tokenize success, failure and owner boundaries.
+
+use std.parse as Parse
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"keyword_if\",\"token_kind\":7,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"if\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"unicode_name\",\"token_kind\":8,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"\\u5909\\u6570\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":8,\"max_pattern_states\":128\u007D\u007D"
+
+fn decode_lexeme(token: TokenView) -> Str = token.lexeme
+
+fn owned_decoder() -> Parser<TypedToken<Str>> {
+  Parse.token_decode(Parse.token_view_lexeme("if"), |token| token.lexeme)
+}
+
+fn no_str(result: ParseResult<Str>) -> Bool {
+  match result.value with | Option.None -> true | Some(_) -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  match Parse.lexer_spec.decode(specification) with
+    | Err(_) -> { let _ = println("portable parse test twenty-fifth=spec-ng"); 1 }
+    | Ok(lexer) -> {
+        let tokens = Parse.tokenize(lexer, "twenty-fifth", "if")
+        let unicode_tokens = Parse.tokenize(lexer, "twenty-fifth-unicode", "変数")
+        let invalid_tokens = Parse.tokenize(lexer, "twenty-fifth-invalid", "?")
+
+        let kind_ok = match Parse.run_tokens(Parse.token_kind(7), tokens, config).value with
+          | Some(value) -> value == "if"
+          | Option.None -> false
+        let kind_mismatch = no_str(Parse.run_tokens(Parse.token_kind(8), tokens, config))
+        let kind_negative = no_str(Parse.run_tokens(Parse.token_kind(-1), tokens, config))
+        let lexeme_ok = match Parse.run_tokens(Parse.token_lexeme("if"), tokens, config).value with
+          | Some(value) -> value == "if"
+          | Option.None -> false
+        let lexeme_mismatch = no_str(Parse.run_tokens(Parse.token_lexeme("else"), tokens, config))
+
+        let position_nonconsuming = match Parse.run_tokens(
+          Parse.then(Parse.token_position, Parse.token_any),
+          tokens,
+          config,
+        ).value with
+          | Some(pair) -> pair.0.start.byte == 0 && pair.0.end.byte == 2 && pair.1 == "if"
+          | Option.None -> false
+
+        let view_any_ok = match Parse.run_tokens(Parse.token_view_any, tokens, config).value with
+          | Some(view) -> match view.kind with
+              | Some(kind) -> kind == 7 && view.lexeme == "if" && view.channel == "main" && view.span.start.byte == 0 && view.span.end.byte == 2
+              | Option.None -> false
+          | Option.None -> false
+        let view_kind_ok = match Parse.run_tokens(Parse.token_view_kind(8), unicode_tokens, config).value with
+          | Some(view) -> view.lexeme == "変数" && view.span.end.byte == 6
+          | Option.None -> false
+        let view_lexeme_ok = match Parse.run_tokens(Parse.token_view_lexeme("if"), tokens, config).value with
+          | Some(view) -> view.lexeme == "if"
+          | Option.None -> false
+
+        let decoded_ok = match Parse.run_tokens(
+          Parse.token_decode(Parse.token_view_kind(7), decode_lexeme),
+          tokens,
+          config,
+        ).value with
+          | Some(typed) -> match typed.diagnostic with
+              | Some(_) -> false
+              | Option.None -> match typed.value with
+                  | Some(value) -> value == "if" && typed.token.lexeme == "if"
+                  | Option.None -> false
+          | Option.None -> false
+        let owner_ok = match Parse.run_tokens(owned_decoder(), tokens, config).value with
+          | Some(typed) -> match typed.value with | Some(value) -> value == "if" | Option.None -> false
+          | Option.None -> false
+        let invalid_ok = match Parse.run_tokens(Parse.token_view_any, invalid_tokens, config).value with
+          | Some(view) -> match view.kind with | Option.None -> view.lexeme == "?" | Some(_) -> false
+          | Option.None -> false
+
+        let text_fail_closed = match Parse.run(Parse.token_view_any, "if", config).value with
+          | Option.None -> true
+          | Some(_) -> false
+        let stream = Parse.stream.run_stream_v2(
+          Parse.token_decode(Parse.token_view_any, decode_lexeme),
+          Parse.stream.feeder("if", true),
+          Parse.stream.config_v2(1024, 1024, 64, 4096, false),
+        )
+        let stream_fail_closed = match Parse.stream.state_v2(stream) with
+          | Ok(StreamState.Failed(parsed)) -> Parse.diagnostics_first_message(parsed) != ""
+          | _ -> false
+
+        if !(kind_ok && kind_mismatch && kind_negative && lexeme_ok && lexeme_mismatch)
+        then { let _ = println("portable parse test twenty-fifth=selector-ng"); 2 }
+        else if !position_nonconsuming then { let _ = println("portable parse test twenty-fifth=position-ng"); 3 }
+        else if !(view_any_ok && view_kind_ok && view_lexeme_ok && invalid_ok)
+        then { let _ = println("portable parse test twenty-fifth=view-ng"); 4 }
+        else if !(decoded_ok && owner_ok) then { let _ = println("portable parse test twenty-fifth=decode-owner-ng"); 5 }
+        else if !(text_fail_closed && stream_fail_closed) then { let _ = println("portable parse test twenty-fifth=input-kind-ng"); 6 }
+        else { let _ = println("portable parse test twenty-fifth=ok"); 0 }
+      }
+}

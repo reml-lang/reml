@@ -1,0 +1,21 @@
+module Main
+use package.Bindings.check_limit
+use package.Bindings.checked_compress2
+use package.Bindings.sum_samples
+use std.interop.c.types.size_t
+
+unsafe fn main() -> i64 {
+  let input: [u16; 4] = [1, 2, 3, 36];
+  let capacity: Result<size_t, NumericConversionError> = std.math.convert.try_into(64);
+  match capacity {
+    | Ok(cap) -> unsafe {
+        let check: Result<i64, NumericConversionError> = std.math.convert.try_into(check_limit(42, cap));
+        let expected = std.text.bytes.from_list([120, 1, 1, 4, 0, 251, 255, 114, 101, 109, 108, 4, 65, 1, 177]);
+        match (check, sum_samples(input), checked_compress2(cap), expected) {
+          | (Ok(limit), Ok(sum), Ok(actual), Ok(reference)) -> if sum as i64 == limit && actual == reference { limit } else { 1 }
+          | _ -> 2
+        }
+      }
+    | Err(_) -> 3
+  }
+}

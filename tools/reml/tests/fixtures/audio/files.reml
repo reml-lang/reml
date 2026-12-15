@@ -1,0 +1,53 @@
+module Tests.Sound.Files
+use package(Sound).sound as Sound
+
+fn control(s: &mut AudioSession) -> Result<int, AudioError> {
+  try let player = Sound.start_file(s, "music.wav")
+  try Sound.pause_file(s, player)
+  try let paused = Sound.wait_file(s, player)
+  if !paused.paused || paused.frame != 256 then return Ok(10)
+  try Sound.resume_file(s, player)
+  try let done = Sound.wait_file(s, player)
+  if done.paused || done.frame != 192000 || done.missing != 0 then return Ok(11)
+  try Sound.stop_file(s, player)
+  if Result.is_ok(Sound.file_position(s, player)) then return Ok(12)
+  Ok(0)
+}
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+@requires_capability(id: "io.fs.write", stage: "stable")
+fn main() -> int {
+  match Sound.preview("music.wav", duration: Sound.ms(100)) with
+  | Ok(p) -> { if p.frame != 4800 || p.missing != 0 then return 1 }
+  | Err(_) -> return 2
+  match Sound.preview("star.wav", duration: Sound.sec(2)) with
+  | Ok(p) -> { if p.frame != p.length then return 3 }
+  | Err(_) -> return 4
+  if Result.is_ok(Sound.preview("star.wav", Sound.sec(-1))) then return 5
+  if Result.is_ok(Sound.play_file("corrupt.wav")) then return 6
+  match Sound.play_file("music.wav") with
+  | Ok(p) -> { if p.frame != p.length || p.missing != 0 then return 7 }
+  | Err(_) -> return 8
+  match Sound.with_output(Sound.stereo(), control) with
+  | Ok(code) -> { if code != 0 then return code }
+  | Err(_) -> return 9
+  if Result.is_ok(Sound.capture_for(Sound.ms(0))) then return 14
+  match Sound.record_file("capture.wav", duration: Sound.ms(20)) with
+  | Ok(file) -> { if file.frames != 960 then return 15 }
+  | Err(.Session(.Body(e))) -> { let _ = println(e.code); return 31 }
+  | Err(.Session(_)) -> return 32
+  | Err(.Timing(_)) -> return 33
+  | Err(.Save(_, e)) -> { let _ = println(e.code); return 34 }
+  | Err(.Incomplete(item)) -> { let _ = println("frames {item.frames}"); return 35 }
+  | Err(.NoResult) -> return 36
+  match Sound.record_file("capture.wav", Sound.ms(10)) with
+  | Err(.Save(take, error)) -> {
+      if !(error.kind == AudioErrorKind.File) then return 17
+      match Sound.save(take.take, "retry.wav") with
+      | Ok(retry) -> { if retry.frames != 480 then return 18 }
+      | Err(_) -> return 19
+      if Result.is_ok(Sound.save(take.take, "duplicate.wav")) then return 20
+    }
+  | _ -> return 21
+  0
+}

@@ -1,0 +1,15 @@
+module Runtime.Smoke.StdCanonicalParseRunIdentifierRawBaseline
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-run-identifier-raw-baseline] start")
+  let input = "answer"
+  let result = Parse.run(Parse.identifier(), input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> {
+      let _ = println("[std-canonical-parse-run-identifier-raw-baseline] end")
+      0
+    }
+    | Option.None -> 1
+}

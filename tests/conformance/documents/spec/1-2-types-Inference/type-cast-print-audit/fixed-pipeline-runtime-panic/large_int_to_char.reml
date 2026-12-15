@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.RuntimePanic.LargeIntToChar
+
+fn main() -> Int {
+  let ch = 1114112 as Char
+  let _ = ch
+  0
+}

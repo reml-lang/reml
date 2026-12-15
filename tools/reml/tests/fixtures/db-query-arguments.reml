@@ -1,0 +1,102 @@
+module Packages.DbQueryArguments
+
+use package(DbPackage).official.db as Db
+use std.collections.list as List
+use std.collections.map as Map
+use std.text as Text
+
+fn arguments(value: Str) -> Map<Str, Bytes> =
+  Map.from_list(List.singleton(("user_id", Text.utf8.encode(value))))
+
+fn missing(error: DbError) -> Bool {
+  match error.parameter with
+    | Some(name) -> error.code == "official.db.missing_parameter" && name == "user_id"
+    | Option.None -> false
+}
+
+fn column_is(row: Row, column: Str, expected: Str) -> Bool {
+  match Db.query.get_bytes(row, column) with
+    | Ok(bytes) ->
+        match Text.utf8.decode(bytes) with
+          | Ok(value) -> value == expected
+          | Err(_) -> false
+    | Err(_) -> false
+}
+
+fn stream_is(stream: RowStream, sql: Str, expected: Str) -> Bool !{db, io.async} {
+  var rows = stream
+  let found = match Db.query.next(rows) with
+    | Ok(Some(row)) -> column_is(row, "sql", sql) && column_is(row, "user_id", expected)
+    | _ -> false
+  let ended = match Db.query.next(rows) with
+    | Ok(Option.None) -> true
+    | _ -> false
+  found && ended
+}
+
+fn verify() -> Result<Int, DbError> !{db, io.async} {
+  let url = try Db.secret_text("memory:n119")
+  let conn_options: ConnectOptions = { read_only: false }
+  var conn = try Db.connect(url, conn_options)
+  let _ = try Db.health(conn)
+  let sql = "select :user_id, ':literal' /* :comment */"
+  let stmt = try Db.query.prepare(conn, sql)
+  let id = try Db.query.parameter("user_id")
+  let options: QueryOptions = { maximum_rows: 1 }
+  let bound = try Db.query.bind(stmt, id, "bound")
+  let rebound = try Db.query.bind(bound, id, "rebound")
+  let missing_query = match Db.query.query(conn, stmt, options) with
+    | Err(error) -> missing(error)
+    | Ok(_) -> false
+  let missing_execute = match Db.query.execute_with_args(conn, stmt, Map.empty(), Option.None) with
+    | Err(error) -> missing(error)
+    | Ok(_) -> false
+  var original_rows = try Db.query.query(conn, bound, options)
+  var first_rows = try Db.query.query_with_args(conn, stmt, arguments("first"), options)
+  var rebound_rows = try Db.query.query(conn, rebound, options)
+  var second_rows = try Db.query.query_with_args(conn, bound, arguments("second"), options)
+  let legacy_result = try Db.query.execute(conn, bound, Option.None)
+  let result = try Db.query.execute_with_args(conn, stmt, arguments("execute"), Option.None)
+  let tx_options: TransactionOptions = { read_only: true }
+  var tx = try Db.transaction.begin(conn, tx_options)
+  let tx_rows = try Db.query.query_with_args(tx, stmt, arguments("transaction"), options)
+  let tx_ok = stream_is(tx_rows, sql, "transaction")
+  let _ = try Db.query.close(tx_rows)
+  let _ = try Db.transaction.commit(tx)
+  let pool_options: PoolOptions = { maximum_connections: 1 }
+  let pool = try Db.pool(url, pool_options)
+  var lease = try Db.acquire(pool, Option.None)
+  let pool_rows = try Db.query.query_with_args(lease, stmt, arguments("pooled"), options)
+  let pool_ok = stream_is(pool_rows, sql, "pooled")
+  let _ = try Db.query.close(pool_rows)
+  let _ = try Db.release(lease)
+  let _ = try Db.close(pool)
+  let _ = try Db.close(stmt)
+  let _ = try Db.close(bound)
+  let _ = try Db.close(rebound)
+  let original_ok = stream_is(original_rows, sql, "bound")
+  let first_ok = stream_is(first_rows, sql, "first")
+  let rebound_ok = stream_is(rebound_rows, sql, "rebound")
+  let second_ok = stream_is(second_rows, sql, "second")
+  let _ = try Db.query.close(original_rows)
+  let _ = try Db.query.close(first_rows)
+  let _ = try Db.query.close(rebound_rows)
+  let _ = try Db.query.close(second_rows)
+  let _ = try Db.close(conn)
+  if !missing_query then Ok(11)
+  else if !missing_execute then Ok(12)
+  else if !original_ok then Ok(13)
+  else if !first_ok then Ok(14)
+  else if !rebound_ok then Ok(15)
+  else if !second_ok then Ok(16)
+  else if result.rows_affected != 1 || legacy_result.rows_affected != 1 then Ok(17)
+  else if !tx_ok then Ok(19)
+  else if !pool_ok then Ok(20)
+  else Ok(0)
+}
+
+fn main() -> Int !{db, io.async} {
+  match verify() with
+    | Ok(result) -> result
+    | Err(_) -> 18
+}

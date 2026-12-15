@@ -1,0 +1,72 @@
+module Runtime.Smoke.AuthoringParsePortableTestTwentySixth
+
+// C2 fresh AOT fixture: trace/trim/Unicode/vspace/warning success, failure and owner boundaries.
+
+use std.parse as Parse
+
+fn owned_trim() -> Parser<Str> {
+  let space = Parse.hspace0()
+  let body = Parse.string("x")
+  Parse.trim(space, body)
+}
+
+fn has_text(result: ParseResult<Str>, expected: Str) -> Bool {
+  match result.value with | Some(value) -> value == expected | Option.None -> false
+}
+
+fn no_char(result: ParseResult<Char>) -> Bool {
+  match result.value with | Option.None -> true | Some(_) -> false
+}
+
+fn main() -> Int !{audit, io} {
+  let config = Parse.run_config.default()
+
+  let trace_ok = has_text(Parse.run(Parse.trace(Parse.string("trace")), "trace", config), "trace")
+  let trace_fail = !has_text(Parse.run(Parse.trace(Parse.string("trace")), "other", config), "trace")
+  let trim_ok = has_text(
+    Parse.run(Parse.skip_r(owned_trim(), Parse.eof()), " \tx\t ", config),
+    "x",
+  )
+  let trim_with_ok = has_text(
+    Parse.run(
+      Parse.skip_r(Parse.trim_with(Parse.string("y"), Parse.hspace0()), Parse.eof()),
+      "  y  ",
+      config,
+    ),
+    "y",
+  )
+
+  let category_ok = match Parse.run(Parse.unicode_category("uppercase-letter"), "A", config).value with
+    | Some('A') -> true
+    | _ -> false
+  let decimal_ok = match Parse.run(Parse.unicode_category("decimal number"), "١", config).value with
+    | Some('١') -> true
+    | _ -> false
+  let property_ok = match Parse.run(Parse.unicode_property("white-space"), "\u{3000}", config).value with
+    | Some('\u{3000}') -> true
+    | _ -> false
+  let script_ok = match Parse.run(Parse.unicode_script("hIrAgAnA"), "あ", config).value with
+    | Some('あ') -> true
+    | _ -> false
+  let unicode_mismatch = no_char(Parse.run(Parse.unicode_category("Lu"), "a", config))
+  let unicode_unknown = no_char(Parse.run(Parse.unicode_script("Not_A_Script"), "A", config))
+
+  let vspace_zero = has_text(
+    Parse.run(Parse.skip_l(Parse.vspace0(), Parse.string("z")), "z", config),
+    "z",
+  )
+  let vspace_crlf = has_text(
+    Parse.run(Parse.skip_l(Parse.vspace0(), Parse.string("z")), "\r\n\nz", config),
+    "z",
+  )
+
+  let _clean = Parse.warn_confusable("日本語かなカナ")
+  let _mixed = Parse.warn_confusable("pаy")
+
+  if !(trace_ok && trace_fail) then { let _ = println("portable parse test twenty-sixth=trace-ng"); 1 }
+  else if !(trim_ok && trim_with_ok) then { let _ = println("portable parse test twenty-sixth=trim-owner-ng"); 2 }
+  else if !(category_ok && decimal_ok && property_ok && script_ok && unicode_mismatch && unicode_unknown)
+  then { let _ = println("portable parse test twenty-sixth=unicode-ng"); 3 }
+  else if !(vspace_zero && vspace_crlf) then { let _ = println("portable parse test twenty-sixth=vspace-ng"); 4 }
+  else { let _ = println("portable parse test twenty-sixth=ok"); 0 }
+}

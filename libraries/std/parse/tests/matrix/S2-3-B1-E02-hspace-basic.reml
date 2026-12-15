@@ -1,0 +1,30 @@
+module Spec.Matrix.S2_3.B1.HspaceBasic
+
+use std.parse as Parse
+use std.parse as Lex
+
+let parser =
+  rule(
+    "root",
+    map(
+      then_(
+        Lex.identifier(),
+        then_(
+          Lex.hspace1(),
+          then_(
+            Lex.identifier(),
+            Lex.hspace0()
+          )
+        )
+      ),
+      |_| ()
+    )
+  )
+
+fn main() -> Str {
+  let input = "left   right"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

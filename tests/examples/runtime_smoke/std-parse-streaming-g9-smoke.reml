@@ -1,0 +1,32 @@
+module Runtime.Smoke.StdParseStreamingG9
+
+use std.parse as Parse
+
+fn verify_stream() -> Result<Int, StreamAccessError> {
+  let parser = Parse.string("abc")
+  let config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
+  let feeder = Parse.stream.feeder("a", false)
+  let pending = Parse.stream.run_stream(parser, feeder, config)
+  match try Parse.stream.state(pending) with
+  | StreamState.NeedMore -> ()
+  | _ -> return Ok(1)
+  let continuation = try Parse.stream.take_continuation(pending)
+  let resumed = Parse.stream.resume(continuation, "bc")
+  match try Parse.stream.state(resumed) with
+  | StreamState.NeedMore -> ()
+  | _ -> return Ok(2)
+  match try Parse.stream.state(Parse.stream.finish(continuation)) with
+  | StreamState.Complete(parsed, _) ->
+    match parsed.value with
+    | Some(value) -> {
+      println(value)
+      Ok(if value == "abc" then 0 else 4)
+    }
+    | Option.None -> Ok(5)
+  | _ -> Ok(3)
+}
+
+fn main() -> Int =
+  match verify_stream() with
+  | Ok(status) -> status
+  | Err(_) -> 6

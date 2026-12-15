@@ -1,0 +1,54 @@
+module Runtime.Smoke.StdParseChainS1
+
+use std.parse as Parse
+
+let term = Parse.or(
+  Parse.map(Parse.string("a"), |_| 10),
+  Parse.or(
+    Parse.map(Parse.string("b"), |_| 3),
+    Parse.map(Parse.string("c"), |_| 2),
+  ),
+)
+
+fn subtract_values(left: Int, right: Int) -> Int {
+  left - right
+}
+
+let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
+let unit_term = Parse.map(Parse.string("n"), |_| ())
+let closure_operator = Parse.map(Parse.string("+"), |_| (|_, _| ()))
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  println("std.parse chain checkpoint=left")
+  let left = match Parse.run(Parse.chainl1(term, subtract), "a-b-c", config).value with
+    | Some(5) -> true
+    | _ -> false
+  println("std.parse chain checkpoint=right")
+  let right = match Parse.run(Parse.chainr1(term, subtract), "a-b-c", config).value with
+    | Some(9) -> true
+    | _ -> false
+  println("std.parse chain checkpoint=trailing")
+  let trailing = match Parse.run(Parse.chainl1(term, subtract), "a-", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse chain checkpoint=zero-width")
+  let zero_width = Parse.ok(subtract_values)
+  let progress = match Parse.run(Parse.chainl1(term, zero_width), "a", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse chain checkpoint=closure")
+  let closure_value = match Parse.run(
+    Parse.chainl1(unit_term, closure_operator),
+    "n+n+n",
+    config,
+  ).value with
+    | Some(_) -> true
+    | Option.None -> false
+  if !left then { println("std.parse chain left=ng"); 1 }
+  else if !right then { println("std.parse chain right=ng"); 1 }
+  else if !trailing then { println("std.parse chain trailing=ng"); 1 }
+  else if !progress then { println("std.parse chain progress=ng"); 1 }
+  else if !closure_value then { println("std.parse chain closure=ng"); 1 }
+  else { println("std.parse chain s1=ok"); 0 }
+}

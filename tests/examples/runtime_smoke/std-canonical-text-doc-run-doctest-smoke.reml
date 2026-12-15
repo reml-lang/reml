@@ -1,0 +1,14 @@
+module Runtime.Smoke.StdCanonicalTextDocRunDoctest
+
+use std.text.doc as Doc
+
+fn main() -> Int {
+  let extracted = Doc.extract("/// add\nfn add(a: Int, b: Int) -> Int {{ a + b }}")
+
+  match extracted with
+    | Ok(page) -> {
+      let result = Doc.run_doctest(page)
+      if Result.is_ok(result) then 0 else 1
+    }
+    | Err(_) -> 1
+}

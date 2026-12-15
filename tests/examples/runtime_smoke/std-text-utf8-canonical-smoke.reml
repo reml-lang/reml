@@ -1,0 +1,31 @@
+module Runtime.Smoke.StdTextUtf8Canonical
+
+use std.text.bytes as Bytes
+use std.text.utf8 as Utf8
+
+pub comptime let ENCODED: bytes = Utf8.encode("e\u{0301}")
+
+fn roundtrip(encoded: bytes, expected: string) -> bool =
+  match Utf8.decode(encoded) with
+    | Ok(value) -> value == expected
+    | Err(_) -> false
+
+fn strict_failure(encoded: bytes) -> bool =
+  match Utf8.decode(encoded) with
+    | Err(error) -> {
+      match error.offset with
+        | Some(position) -> error.kind == UnicodeErrorKind.InvalidUtf8 &&
+          position == 1 && error.phase == "std.text.utf8.decode"
+        | None -> false
+    }
+    | Ok(_) -> false
+
+fn main() -> int {
+  let text = "e\u{0301}"
+  let preserved = roundtrip(Utf8.encode(text), text) && roundtrip(ENCODED, text) &&
+    !roundtrip(ENCODED, "é") && roundtrip(Utf8.encode(""), "")
+  let partial = match Bytes.slice_by_byte(Utf8.encode("A猫"), 0, 2) with
+    | Ok(value) -> strict_failure(value) && Utf8.decode_lossy(value) == "A�"
+    | Err(_) -> false
+  if preserved && partial then 42 else 1
+}

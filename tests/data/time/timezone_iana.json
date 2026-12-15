@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "name": "Asia/Tokyo"
+    },
+    {
+      "name": "Europe/London"
+    },
+    {
+      "name": "America/New_York"
+    }
+  ]
+}

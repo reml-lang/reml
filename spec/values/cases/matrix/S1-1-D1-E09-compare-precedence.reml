@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.D1.ComparePrecedence
+
+use std.errors
+
+fn main() -> Bool {
+  1 + 2 < 4
+}

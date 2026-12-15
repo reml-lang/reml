@@ -1,0 +1,12 @@
+module RuntimeSmoke.AuthoringIterLazyAdaptersLifecycle
+
+pub fn main() -> Int {
+  let total = Generator.from_fn(|| Some(2))
+    |> std.collections.iter.from_generator
+    |> std.collections.iter.map(|value: Int| { value + 1 })
+    |> std.collections.iter.filter(|value: Int| { value > 0 })
+    |> std.collections.iter.drop(1)
+    |> std.collections.iter.take(3)
+    |> std.collections.iter.fold(0, |acc: Int, value: Int| { acc + value })
+  if total == 9 then 0 else 1
+}

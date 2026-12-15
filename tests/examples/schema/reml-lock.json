@@ -1,0 +1,23 @@
+{
+  "schema": "reml.lock/1",
+  "language": {
+    "profile_id": "reml.canonical",
+    "profile_version": 7,
+    "edition": "profile-7",
+    "reader_mode": "default"
+  },
+  "packages": [
+    {
+      "name": "example.parser",
+      "requirement": "^1.2",
+      "version": "1.3.0",
+      "checksum": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "language": {
+        "profile_id": "reml.canonical",
+        "profile_version": 7,
+        "edition": "profile-7",
+        "reader_mode": "default"
+      }
+    }
+  ]
+}

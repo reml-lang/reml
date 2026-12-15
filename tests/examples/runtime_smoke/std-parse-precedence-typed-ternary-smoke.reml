@@ -1,0 +1,39 @@
+module Runtime.Smoke.StdParsePrecedenceTypedTernary
+
+use std.parse as Parse
+
+fn combine(condition: Int, middle: Int, other: Int) -> Int {
+  condition + middle * other
+}
+
+fn main() -> Int {
+  let atom = Parse.or(
+    Parse.map(Parse.string("雪"), |_| 2),
+    Parse.or(Parse.map(Parse.string("b"), |_| 3), Parse.map(Parse.string("c"), |_| 4)),
+  )
+  let question = Parse.map(Parse.string("?"), |_| ())
+  let colon = Parse.map(Parse.string(":"), |_| ())
+  let delimiters = { head: question, mid: colon }
+  let parser = Parse.op.precedence(atom, {})
+    .level(|level: OpLevel<Int>| {
+      level
+        .ternary({ build: combine, head: delimiters.head, mid: delimiters.mid })
+        .ternary({
+          build: combine,
+          head: Parse.map(Parse.string("~"), |_| ()),
+          mid: Parse.map(Parse.string("/"), |_| ()),
+        })
+    })
+    .build()
+  let config = Parse.run_config.default()
+  let single = Parse.run(parser, "雪?b:c", config)
+  let second = Parse.run(parser, "雪~b/c", config)
+  let nested = Parse.run(parser, "雪?b:c~b/雪", config)
+  let missing_colon = Parse.run(parser, "雪?bc", config)
+  let missing_slash = Parse.run(parser, "雪~bc", config)
+  println(Parse.diagnostics_first_message(missing_colon))
+  println(Parse.diagnostics_first_message(missing_slash))
+  match (single.value, second.value, nested.value, missing_colon.value, missing_slash.value) with
+    | (Some(14), Some(14), Some(32), Option.None, Option.None) -> 0
+    | _ -> 1
+}

@@ -1,0 +1,21 @@
+module Book.V09.FileCopySurface
+
+use std.io as IO
+use std.path as Path
+use std.system.env as Env
+
+fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io_blocking} {
+  IO.with_reader(source, |reader| {
+    IO.with_writer(destination, |writer| {
+      IO.stream.copy(reader, writer)
+    })
+  })
+}
+
+fn main() -> int !{io, io_blocking, runtime} {
+  let source = Path.from_string("docs/books/programming/examples/V09/fixtures/input.txt")
+  match Env.get("REML_BOOK_V09_OUTPUT") with
+  | Ok(Some(output)) -> if Result.is_ok(copy_file(source, Path.from_string(output))) then 0 else 1
+  | Ok(Option.None) -> 3
+  | Err(_) -> 4
+}

@@ -1,0 +1,138 @@
+module sound_view
+use package(GuiProfile).profile.gui as Low
+use package(Events).events as Events
+use package(Gui).gui as Gui
+use package(Sound).sound as Sound
+use package(SoundUi).sound_ui as Ui
+
+pub type Failure = InvalidLength | Busy | NoCompletion | Audio(AudioError)
+pub type Request<M> = {
+  clip: AudioClip, gain: float, length: int, on_end: M, on_cancel: M, on_error: (Failure) -> M
+}
+pub type Command<M> = Idle | Cancel | Play(Request<M>)
+pub type Change<T, M> = { model: T, command: Command<M> }
+
+pub fn play<M>(clip: AudioClip, gain: float, length: Sound.FrameCount,
+    on_end: M, on_cancel: M, on_error: (Failure) -> M) -> Command<M> =
+  .Play({ clip, gain, length: length.count, on_end, on_cancel, on_error })
+
+fn cancel(s: &mut AudioSession) -> Result<(), AudioError> {
+  try Sound.stop_all(s)
+  try Ui.drain(s)
+  Ok(())
+}
+
+fn begin<M>(s: &mut AudioSession, win: &Window, request: Request<M>)
+    -> Result<int, AudioError> {
+  try let at = Sound.next_frame(s)
+  let cue = Sound.cue(at) with { gain: request.gain }
+  try let voice = Sound.play(s, request.clip, cue)
+  try Sound.stop(s, voice, Sound.frame(at.index + request.length))
+  // 停止位置の通知も取り出せるように最後に1フレームだけ余分に進める。
+  Ui.remaining(s, win, request.length + 1)
+}
+
+fn inactive<M>(replay: List<M>) -> Option<Request<M>> = None
+
+fn drive<T, M>(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
+    initial: T, update: (T, M) -> Change<T, M>, view: (T) -> Gui.View<M>,
+    replay: List<M>, check: (T) -> int) -> Result<int, GuiError> {
+  let key = try Low.window_key(win)
+  var model = initial
+  var items = view(model)
+  let background = len(replay) > 0
+  var pending = inactive(replay)
+  var remaining = 0
+  var index = 0
+  var action = if background then Some(replay[0]) else None
+  if !background {
+    try Low.select_renderer(win, GuiRenderer.Auto)
+    try Gui.present(win, items)
+  }
+  loop {
+    if let Some(msg) = action {
+      action = None
+      let step = update(model, msg)
+      model = step.model
+      match step.command with
+      | .Idle -> ()
+      | .Cancel -> {
+          if let Some(active) = pending {
+            pending = None
+            match cancel(s) with
+            | Err(e) -> { action = Some(active.on_error(Failure.Audio(e))) }
+            | Ok(_) -> { action = Some(active.on_cancel) }
+          }
+        }
+      | .Play(request) -> {
+          match pending with
+          | Some(_) -> { action = Some(request.on_error(Failure.Busy)) }
+          | .None -> {
+              if request.length <= 0 || request.length >= 4294967295 {
+                action = Some(request.on_error(Failure.InvalidLength))
+              } else {
+                match begin(s, win, request) with
+                | Err(e) -> { let _ = cancel(s); action = Some(request.on_error(Failure.Audio(e))) }
+                | Ok(count) -> { remaining = count; pending = Some(request) }
+              }
+            }
+        }
+      items = view(model)
+      if !background { try Gui.present(win, items) }
+      if background {
+        if let .None = action {
+          if index + 1 < len(replay) {
+            index += 1
+            action = Some(replay[index])
+          }
+        }
+        if let .None = pending {
+          if let .None = action { return Ok(check(model)) }
+        }
+      }
+      continue
+    }
+    let event = try Events.receive(events, if background then 2000 else -1)
+    if let .End = event.body { return Ok(0) }
+    if let .Empty = event.body { if background then return Ok(12) }
+    if !Events.belongs_to(event, key) then continue
+    match event.body with
+    | .CloseRequest(request) -> {
+        if try Events.reply(win, request, true) then return Ok(0)
+      }
+    | .Closed -> return Ok(0)
+    | .Redraw | .Resize(_, _, _) -> { if !background { try Gui.present(win, items) } }
+    | .Wake -> {
+        if let Some(active) = pending {
+          pending = None
+          if remaining > 0 {
+            match Ui.remaining(s, win, remaining) with
+            | Err(e) -> { let _ = cancel(s); action = Some(active.on_error(Failure.Audio(e))) }
+            | Ok(left) -> { remaining = left; pending = Some(active) }
+          } else {
+            match Ui.drain(s) with
+            | Err(e) -> { action = Some(active.on_error(Failure.Audio(e))) }
+            | Ok(notices) -> {
+                for notice in notices {
+                  match notice.kind with
+                  | .Started -> ()
+                  | .Cancelled -> { action = Some(active.on_cancel) }
+                  | _ -> { action = Some(active.on_end) }
+                }
+                if let .None = action { action = Some(active.on_error(Failure.NoCompletion)) }
+              }
+          }
+        }
+      }
+    | other -> { action = Gui.action(items, other) }
+  }
+}
+
+pub fn run<T, M>(s: &mut AudioSession, title: string, size: (int, int), initial: T,
+    update: (T, M) -> Change<T, M>, view: (T) -> Gui.View<M>,
+    replay: List<M> = [], check: (T) -> int = |model| 0) -> Result<int, GuiError> {
+  let background = len(replay) > 0
+  Ui.window(s, title, size, background) with |session, win, events| {
+    drive(session, win, events, initial, update, view, replay, check)
+  }
+}

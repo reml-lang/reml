@@ -1,0 +1,28 @@
+module Examples.Practical.StdNet.TcpConnect
+
+// role: current practical representative for Tcp.connect
+use std as Core
+use std.net.socket.tcp as Tcp
+use std.net.url as Url
+
+fn parse_tcp_url(text: string) -> Result<Url, NetError> {
+  match Url.parse(text) with
+  | Ok(url) -> Ok(url)
+  | Err(_) -> Err({
+      kind: NetErrorKind.InvalidAddress,
+      message: "invalid address",
+      diagnostic_key: "net.address.invalid",
+      retryable: false,
+      url: None,
+    })
+}
+
+fn connect_once() -> Result<(), NetError> {  // effect {net}
+  let url = try parse_tcp_url("http://127.0.0.1:20001/");
+  let _ = try Tcp.connect(url);
+  Ok(())
+}
+
+fn main() -> Result<(), NetError> {  // effect {net}
+  connect_once()
+}

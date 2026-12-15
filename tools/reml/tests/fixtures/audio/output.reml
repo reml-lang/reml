@@ -1,0 +1,36 @@
+module Examples.Audio.Output
+use package(Sound).sound as Sound
+
+fn preview(session: &mut AudioSession) -> Result<int, AudioError> {
+  try let silence = Sound.render_wav(session, Sound.frames(6400))
+  try let clip = Sound.decode(session, silence.wav)
+  try Sound.connect_output(session)
+  try let start = Sound.next_frame(session)
+  try let voice = Sound.play_at(session, clip, start)
+  try Sound.stop(session, voice, Sound.frame(start.index + 5120))
+  try let sent = Sound.pump(session, Sound.frames(128))
+  try Sound.wait_output(session, Sound.frames(6400 - sent.count))
+  try Sound.disconnect_output(session)
+  try let position = Sound.next_frame(session)
+  try Sound.connect_output(session)
+  try Sound.wait_output(session, Sound.frames(1))
+  try Sound.disconnect_output(session)
+  if position.index == start.index + 6400 then Ok(0) else Ok(3)
+}
+
+fn test_output() -> Result<int, AudioError> {
+  let format: AudioFormat = { rate: 48000, channels: 2, voices: 1, buses: 1, clips: 1 }
+  try var session = Sound.offline(format)
+  let result = preview(session)
+  try Sound.close(session)
+  result
+}
+
+fn main() -> int {
+  match test_output() with
+  | Ok(code) -> code
+  | Err(error) -> {
+      let _ = println(error.code)
+      if error.kind == AudioErrorKind.Denied then 9 else 2
+    }
+}

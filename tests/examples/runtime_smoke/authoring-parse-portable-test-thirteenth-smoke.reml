@@ -1,0 +1,60 @@
+module Runtime.Smoke.AuthoringParsePortableTestThirteenth
+
+// C2 fresh AOT fixture: parse_i64 uses the radix-aware canonical ABI.
+
+use std.parse as Parse
+
+fn subtract_values(left: Int, right: Int) -> Int {
+  left - right
+}
+
+fn main() -> Int {
+  let limits = Parse.parse_limits.new(1024, 64, 64, 64, 64)
+  let config = Parse.run_config.with_limits(Parse.run_config.default(), limits)
+
+  let opt_some = match Parse.run(Parse.opt(Parse.string("a")), "a", config).value with
+    | Some(Some("a")) -> true | _ -> false
+  let opt_none = match Parse.run(Parse.opt(Parse.string("a")), "", config).value with
+    | Some(Option.None) -> true | _ -> false
+  let or_left = match Parse.run(Parse.or(Parse.string("a"), Parse.string("b")), "a", config).value with
+    | Some("a") -> true | _ -> false
+  let or_right = match Parse.run(Parse.or(Parse.string("a"), Parse.string("b")), "b", config).value with
+    | Some("b") -> true | _ -> false
+  let or_with_right = match Parse.run(
+    Parse.or_with(Parse.string("a"), Parse.string("b")),
+    "b",
+    config,
+  ).value with | Some("b") -> true | _ -> false
+  let padded_ok = match Parse.run(
+    Parse.padded(Parse.string("body"), Parse.whitespace()),
+    "  body  ",
+    config,
+  ).value with | Some("body") -> true | _ -> false
+
+  let float_ok = match Parse.parse_f64("1.5") with | Ok(1.5) -> true | _ -> false
+  let parsed_int = Parse.parse_i64("7f", 16)
+  let int_ok = match parsed_int with | Ok(127) -> true | _ -> false
+
+  let atom = Parse.map(Parse.string("a"), |_| 10)
+  let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
+  let base = Parse.op.precedence(atom, { operand_label: "expression" })
+  let configured = base.level(|level| level.infixl(subtract))
+  let precedence_base = match Parse.run(base.build(), "a", config).value with
+    | Some(10) -> true | _ -> false
+  let precedence_infix = match Parse.run(configured.build(), "a-a", config).value with
+    | Some(0) -> true | _ -> false
+
+  if !opt_some
+  then { let _ = println("portable parse test thirteenth=opt-some-ng"); 1 }
+  else if !opt_none
+  then { let _ = println("portable parse test thirteenth=opt-none-ng"); 1 }
+  else if !(or_left && or_right && or_with_right)
+  then { let _ = println("portable parse test thirteenth=or-ng"); 2 }
+  else if !padded_ok
+  then { let _ = println("portable parse test thirteenth=padded-ng"); 3 }
+  else if !(float_ok && int_ok)
+  then { let _ = println("portable parse test thirteenth=numeric-ng"); 4 }
+  else if !(precedence_base && precedence_infix)
+  then { let _ = println("portable parse test thirteenth=precedence-ng"); 5 }
+  else { let _ = println("portable parse test thirteenth=ok"); 0 }
+}

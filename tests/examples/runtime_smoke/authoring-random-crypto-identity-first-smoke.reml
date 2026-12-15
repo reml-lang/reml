@@ -1,0 +1,38 @@
+module Runtime.Smoke.AuthoringRandomCryptoIdentityFirst
+
+use std.crypto.digest as Crypto
+use std.identity.uuid as Identity
+use std.text as Text
+
+fn main() -> Int !{mut, security} {
+  let expected = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  let abc = Text.utf8.encode("abc")
+  match Crypto.digest(DigestAlgorithm.Sha256, abc) with
+  | Err(_) -> 1
+  | Ok(one_shot) -> {
+      if Crypto.format(one_shot, DigestEncoding.Hex) != expected then return 2
+      match Crypto.parse(DigestAlgorithm.Sha256, expected, DigestEncoding.Hex) with
+      | Err(_) -> 3
+      | Ok(parsed) -> {
+          if Crypto.format(parsed, DigestEncoding.Hex) != expected then return 4
+          if !Crypto.constant_time_equal(Text.utf8.encode("secret"), Text.utf8.encode("secret")) then return 5
+          if Crypto.constant_time_equal(Text.utf8.encode("secret"), Text.utf8.encode("secreu")) then return 6
+          match Crypto.hasher(DigestAlgorithm.Sha256) with
+          | Err(_) -> 7
+          | Ok(hasher) -> {
+              match Crypto.update(hasher, Text.utf8.encode("a")) with
+              | Err(_) -> 8
+              | Ok(_) -> match Crypto.update(hasher, Text.utf8.encode("bc")) with
+                | Err(_) -> 9
+                | Ok(_) -> match Crypto.finish(hasher) with
+                  | Err(_) -> 10
+                  | Ok(streamed) -> {
+                      if Crypto.format(streamed, DigestEncoding.Hex) != expected then return 11
+                      if Identity.format("550e8400-e29b-41d4-a716-446655440000", UuidStyle.Simple) != "550e8400e29b41d4a716446655440000" then return 12
+                      if Identity.format("550E8400E29B41D4A716446655440000", UuidStyle.Hyphenated) != "550e8400-e29b-41d4-a716-446655440000" then return 13
+                      0
+                    }
+            }
+        }
+    }
+}

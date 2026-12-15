@@ -1,0 +1,72 @@
+module Runtime.Smoke.AuthoringParsePortableTestNinth
+
+use std.parse as Parse
+
+fn has_unit(value: Option<Unit>) -> Bool {
+  match value with | Some(_) -> true | Option.None -> false
+}
+
+fn has_text(value: Option<Str>, expected: Str) -> Bool {
+  match value with | Some(value) -> value == expected | Option.None -> false
+}
+
+fn space() -> Parser<Unit> = Parse.skip_many(Parse.whitespace())
+
+let profile = {
+  indent_token: "<indent>",
+  dedent_token: "<dedent>",
+  newline_token: "<newline>",
+  offside: true,
+  allow_mixed_tabs: false,
+}
+
+let layout_block =
+  Parse.then(
+    Parse.layout(profile),
+    Parse.then(
+      Parse.string("block"),
+      Parse.then(
+        Parse.layout_token(profile, "<newline>"),
+        Parse.then(
+          Parse.layout_token(profile, "<indent>"),
+          Parse.string("line"),
+        ),
+      ),
+    ),
+  )
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let int_auto_ok = match Parse.run_partial(Parse.int_auto(), "0xCA_FE!", config).result.value with
+    | Some(pair) -> pair.0 == 16 && pair.1 == "CA_FE"
+    | Option.None -> false
+  let int_auto_reject_ok = match Parse.run(Parse.int_auto(), "0b2", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let keyword_ok = has_unit(Parse.run(Parse.keyword(space(), "let"), "let  ", config).value)
+  let keyword_with_ok = has_unit(Parse.run(Parse.keyword_with("let", space()), "let  ", config).value)
+  let keyword_boundary_ok = match Parse.run(Parse.keyword(space(), "let"), "letter", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let empty_keyword_ok = match Parse.run(Parse.keyword(space(), ""), "", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let label_ok = has_text(Parse.run(Parse.label("named-x", Parse.string("x")), "x", config).value, "x")
+  let label_with_ok = has_text(Parse.run(Parse.label_with(Parse.string("x"), "named-x"), "x", config).value, "x")
+  let label_failure_ok = match Parse.run(Parse.label("named-x", Parse.string("x")), "y", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let layout_ok = match Parse.run_partial(layout_block, "block\n  line!", config).result.value with
+    | Some(_) -> true
+    | Option.None -> false
+  let layout_token_reject_ok = match Parse.run(Parse.layout_token(profile, "other"), "other", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let leading_ok = has_text(Parse.run_partial(Parse.leading(space(), Parse.int10()), "  42!", config).result.value, "42")
+  if !int_auto_ok || !int_auto_reject_ok then { let _ = println("portable parse test ninth int-auto=ng"); 1 }
+  else if !keyword_ok || !keyword_with_ok || !keyword_boundary_ok || !empty_keyword_ok then { let _ = println("portable parse test ninth keyword=ng"); 1 }
+  else if !label_ok || !label_with_ok || !label_failure_ok then { let _ = println("portable parse test ninth label=ng"); 1 }
+  else if !layout_ok || !layout_token_reject_ok then { let _ = println("portable parse test ninth layout=ng"); 1 }
+  else if !leading_ok then { let _ = println("portable parse test ninth leading=ng"); 1 }
+  else { let _ = println("portable parse test ninth=ok"); 0 }
+}

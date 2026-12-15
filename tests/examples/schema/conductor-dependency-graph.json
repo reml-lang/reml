@@ -1,0 +1,5 @@
+{
+  "nodes": ["parse", "emit"],
+  "edges": [{ "from": "parse", "to": "emit" }],
+  "channels": [{ "from": "parse", "to": "emit", "channel": "ast" }]
+}

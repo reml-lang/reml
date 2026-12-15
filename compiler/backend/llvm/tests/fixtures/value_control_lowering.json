@@ -1,0 +1,75 @@
+[
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "return_none",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unit -> null pointer\"), Comment(\"return expr#0\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "return_some",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"return expr#0\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "panic_none",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unit -> null pointer\"), Comment(\"panic expr#0\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "panic_some",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"panic expr#0\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)"
+    ],
+    "diagnostics": "[]",
+    "mode": "propagate_owned",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%owner\", instrs: [Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%owner\")] }, debug_expr_id: 0 }, Comment(\"propagate expr#0\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "propagate_fresh",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"propagate expr#0\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "effect",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"effect_block expr#0\")] }"
+  },
+  {
+    "counter": 0,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "unsafe",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"unsafe_block expr#0\")] }"
+  },
+  {
+    "counter": 4,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "if_equal",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%ifelse4\", instrs: [Comment(\"guard literal {\\\"kind\\\":\\\"bool\\\",\\\"value\\\":true} -> true\"), Located { instr: Raw(\"br i1 true, label %if_then1, label %if_else2\"), debug_expr_id: 0 }, Located { instr: Raw(\"if_then1:\"), debug_expr_id: 0 }, Located { instr: Raw(\"br label %if_end3\"), debug_expr_id: 0 }, Located { instr: Raw(\"if_else2:\"), debug_expr_id: 0 }, Located { instr: Raw(\"br label %if_end3\"), debug_expr_id: 0 }, Located { instr: Raw(\"if_end3:\"), debug_expr_id: 0 }, Located { instr: Phi { result: \"%ifelse4\", ty: \"i64\", incomings: [(\"7\", \"if_then1\"), (\"7\", \"if_else2\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 6,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "if_mismatch",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"guard literal {\\\"kind\\\":\\\"bool\\\",\\\"value\\\":true} -> true\"), Located { instr: Raw(\"br i1 true, label %if_then1, label %if_else2\"), debug_expr_id: 0 }, Located { instr: Raw(\"if_then1:\"), debug_expr_id: 0 }, Located { instr: Raw(\"br label %if_end3\"), debug_expr_id: 0 }, Located { instr: Raw(\"if_else2:\"), debug_expr_id: 0 }, Located { instr: Raw(\"%str_ptr4 = getelementptr inbounds [4 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val5 = insertvalue {ptr, i64} undef, ptr %str_ptr4, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val6 = insertvalue {ptr, i64} %str_val5, i64 3, 1\"), debug_expr_id: 2 }, Located { instr: Raw(\"br label %if_end3\"), debug_expr_id: 0 }, Located { instr: Raw(\"if_end3:\"), debug_expr_id: 0 }, Comment(\"ifelse type mismatch -> fallback null\")] }"
+  }
+]

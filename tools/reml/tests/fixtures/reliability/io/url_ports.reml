@@ -1,0 +1,62 @@
+use std.net.url as Url
+
+fn matches_url(result: Result<Url, UrlError>, text: Str, port: Int) -> Bool {
+  match result with
+  | Ok(url) -> url.authority.port == Some(port) && Url.to_text(url) == text
+  | Err(_) -> false
+}
+
+fn invalid_port(result: Result<Url, UrlError>) -> Bool {
+  match result with
+  | Err(error) -> match error.kind with
+    | UrlErrorKind.InvalidPort -> error.diagnostic_key == "net.url.invalid_port"
+    | _ -> false
+  | Ok(_) -> false
+}
+
+fn build(scheme: Str, host: Str, port: Option<Int>) -> Result<Url, UrlError> {
+  Url.build({scheme: scheme, user_info: None, host: host, port: port, path: "/", query: None, fragment: None})
+}
+
+fn defaults(scheme: Str, port: Int, explicit: Str) -> Bool {
+  let ipv6 = scheme + "://[::1]/"
+  let ipv4 = scheme + "://127.0.0.1/"
+  matches_url(Url.parse(ipv6), ipv6, port) &&
+  matches_url(Url.parse(scheme + "://[0:0:0:0:0:0:0:1]:" + explicit + "/"), ipv6, port) &&
+  matches_url(Url.parse(ipv4), ipv4, port) &&
+  matches_url(Url.parse(scheme + "://127.0.0.1:" + explicit + "/"), ipv4, port) &&
+  matches_url(build(scheme, "::1", None), ipv6, port) &&
+  matches_url(build(scheme, "[::1]", Some(port)), ipv6, port) &&
+  matches_url(build(scheme, "127.0.0.1", None), ipv4, port) &&
+  matches_url(build(scheme, "127.0.0.1", Some(port)), ipv4, port)
+}
+
+fn bounds(scheme: Str) -> Bool {
+  let base = scheme + "://[::1]:"
+  invalid_port(Url.parse(base + "0/")) &&
+  invalid_port(Url.parse(base + "65536/")) &&
+  invalid_port(Url.parse(base + "/")) &&
+  invalid_port(Url.parse(base + "+1/")) &&
+  invalid_port(build(scheme, "::1", Some(0))) &&
+  invalid_port(build(scheme, "::1", Some(65536))) &&
+  matches_url(Url.parse(base + "1/"), base + "1/", 1) &&
+  matches_url(Url.parse(base + "65535/"), base + "65535/", 65535) &&
+  matches_url(build(scheme, "::1", Some(1)), base + "1/", 1) &&
+  matches_url(build(scheme, "::1", Some(65535)), base + "65535/", 65535)
+}
+
+fn missing_authority(result: Result<Url, UrlError>) -> Bool {
+  match result with
+  | Err(error) -> error.diagnostic_key == "net.url.missing_authority"
+  | Ok(_) -> false
+}
+
+fn main() -> Int64 {
+  if !defaults("http", 80, "80") { 1 }
+  else if !defaults("https", 443, "443") { 2 }
+  else if !defaults("ws", 80, "80") || !defaults("wss", 443, "443") { 3 }
+  else if !bounds("https") || !bounds("tcp") || !bounds("udp") { 4 }
+  else if !missing_authority(Url.parse("udp://[::1]/")) || !missing_authority(build("tcp", "::1", None)) { 5 }
+  else if !invalid_port(Url.parse("udp://0.0.0.0:0/")) { 6 }
+  else { 42 }
+}

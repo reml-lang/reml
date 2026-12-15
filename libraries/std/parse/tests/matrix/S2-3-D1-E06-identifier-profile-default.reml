@@ -1,0 +1,27 @@
+module Spec.Matrix.S2_3.D1.IdentifierProfileDefault
+
+use std.parse as Parse
+use std.parse as Lex
+use std.errors
+
+let parser =
+  rule(
+    "root",
+    skip_r(
+      Lex.identifier(),
+      eof()
+    )
+  )
+
+fn default_config() -> RunConfig {
+  RunConfig.builder()
+    .finish()
+}
+
+fn main() -> Str {
+  let input = "α"
+  let result = Parse.run(parser, input, default_config())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

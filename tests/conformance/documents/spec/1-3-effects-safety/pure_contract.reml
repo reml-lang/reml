@@ -1,0 +1,4 @@
+@pure
+fn effect_contract_sample(value: i64) -> i64 = value
+
+fn main() -> i64 = effect_contract_sample(42)

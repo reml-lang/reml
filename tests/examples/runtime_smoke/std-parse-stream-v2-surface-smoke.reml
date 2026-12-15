@@ -1,0 +1,219 @@
+module Runtime.Smoke.StdParseStreamV2Surface
+
+use std.parse as Parse
+use std.text as Text
+
+fn unit(text: Str) -> Parser<()> {
+  Parse.skip_l(Parse.string(text), Parse.ok(()))
+}
+
+fn rest_is(rest: Bytes, expected: Str) -> Bool {
+  match Text.utf8.decode(rest) with
+    | Ok(text) -> text == expected
+    | Err(_) -> false
+}
+
+fn is_complete(state: StreamState<Str>) -> Bool =
+  match state with
+  | StreamState.Complete(_, _) -> true
+  | _ -> false
+
+fn is_failed(state: StreamState<Str>) -> Bool =
+  match state with
+  | StreamState.Failed(parsed) -> Parse.diagnostics_first_message(parsed) != ""
+  | _ -> false
+
+fn resume_text_split(initial: Str, more: Str) -> Result<Bool, StreamAccessError> {
+  let pending = Parse.stream.run_stream_v2(
+    Parse.string("abc"),
+    Parse.stream.feeder(initial, false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let resumed = Parse.stream.resume_v2(try Parse.stream.take_continuation_v2(pending), more)
+  Ok(is_complete(try Parse.stream.state_v2(resumed)))
+}
+
+fn resume_bytes_split(initial: Bytes, more: Bytes) -> Result<Bool, StreamAccessError> {
+  let pending = Parse.stream.run_stream_v2(
+    Parse.bytes.take(3),
+    Parse.stream.feeder_bytes(initial, false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let resumed = Parse.stream.resume_bytes_v2(try Parse.stream.take_continuation_v2(pending), more)
+  match try Parse.stream.state_v2(resumed) with
+  | StreamState.Complete(_, _) -> Ok(true)
+  | _ -> Ok(false)
+}
+
+fn resume_crlf_split(initial: Str, more: Str) -> Result<Bool, StreamAccessError> {
+  let pending = Parse.stream.run_stream_v2(
+    Parse.line_ending(),
+    Parse.stream.feeder(initial, false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let resumed = Parse.stream.resume_v2(try Parse.stream.take_continuation_v2(pending), more)
+  match try Parse.stream.state_v2(resumed) with
+  | StreamState.Complete(_, _) -> Ok(true)
+  | _ -> Ok(false)
+}
+
+fn verify_stream() -> Result<Int, StreamAccessError> {
+  let parser = Parse.string("ok")
+  let config = Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false)
+  let outcome = Parse.stream.run_stream_v2(
+    parser,
+    Parse.stream.feeder("ok-rest", false),
+    config,
+  )
+  let (result, rest) = match try Parse.stream.state_v2(outcome) with
+    | StreamState.Complete(parsed, suffix) -> (parsed, suffix)
+    | _ -> return Ok(1)
+  let rest_ok = rest_is(rest, "-rest")
+  let received_ok = match Parse.stream.received_bytes_v2(outcome) with
+    | Ok(7) -> true
+    | _ -> false
+  let reclaimed_ok = match Parse.stream.reclaimed_bytes_v2(outcome) with
+    | Ok(2) -> true
+    | _ -> false
+  let value_ok = match result.value with
+    | Some("ok") -> true
+    | _ -> false
+  let span_ok = match result.span with
+    | Some(span) -> span.start.byte == 0 && span.end.byte == 2
+    | _ -> false
+  let pending = Parse.stream.run_stream_v2(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let resumed = Parse.stream.resume_v2(try Parse.stream.take_continuation_v2(pending), "bc-rest")
+
+  let binary_pending = Parse.stream.run_stream_v2(
+    Parse.bytes.take(3),
+    Parse.stream.feeder_bytes(Text.utf8.encode("a"), false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let binary_resumed = Parse.stream.resume_bytes_v2(
+    try Parse.stream.take_continuation_v2(binary_pending),
+    Text.utf8.encode("bc"),
+  )
+
+  let finish_pending = Parse.stream.run_stream_v2(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let finished = Parse.stream.finish_v2(try Parse.stream.take_continuation_v2(finish_pending))
+
+  let cancel_pending = Parse.stream.run_stream_v2(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let cancelled = Parse.stream.cancel_v2(try Parse.stream.take_continuation_v2(cancel_pending))
+
+  let error_pending = Parse.stream.run_stream_v2(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let feeder_failed = Parse.stream.feeder_error_v2(try Parse.stream.take_continuation_v2(error_pending))
+
+  let text_full = Parse.stream.run_stream_v2(
+    Parse.string("abc"),
+    Parse.stream.feeder("abcREST", false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let bytes_full = Parse.stream.run_stream_v2(
+    Parse.bytes.take(3),
+    Parse.stream.feeder_bytes(Text.utf8.encode("abcREST"), false),
+    Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false),
+  )
+  let crlf_empty_ok = try resume_crlf_split("", "\r\nREST")
+  let crlf_prefix_ok = try resume_crlf_split("\r", "\nREST")
+  let bytes_full_ok = match try Parse.stream.state_v2(bytes_full) with
+    | StreamState.Complete(_, _) -> true
+    | _ -> false
+  let binary_resumed_ok = match try Parse.stream.state_v2(binary_resumed) with
+    | StreamState.Complete(_, _) -> true
+    | _ -> false
+  let all_split_ok = (try resume_text_split("", "abcREST")) &&
+    (try resume_text_split("a", "bcREST")) &&
+    (try resume_text_split("ab", "cREST")) &&
+    is_complete(try Parse.stream.state_v2(text_full)) &&
+    (try resume_bytes_split(Text.utf8.encode(""), Text.utf8.encode("abcREST"))) &&
+    (try resume_bytes_split(Text.utf8.encode("a"), Text.utf8.encode("bcREST"))) &&
+    (try resume_bytes_split(Text.utf8.encode("ab"), Text.utf8.encode("cREST"))) &&
+    bytes_full_ok
+
+  let choice_pending = Parse.stream.run_stream_v2(
+    Parse.or(Parse.attempt(Parse.string("abc")), Parse.string("ax")),
+    Parse.stream.feeder("ax", false),
+    config,
+  )
+  let choice_complete = Parse.stream.resume_v2(
+    try Parse.stream.take_continuation_v2(choice_pending),
+    "R",
+  )
+  let choice_ok = match (try Parse.stream.state_v2(choice_pending),
+                         try Parse.stream.state_v2(choice_complete)) with
+    | (StreamState.NeedMore, StreamState.Complete(parsed, rest)) ->
+      parsed.value == Some("ax") && rest_is(rest, "R")
+    | _ -> false
+
+  let recovery_pending = Parse.stream.run_stream_v2(
+    Parse.recover(Parse.string("abc"), unit(";"), "fallback"),
+    Parse.stream.feeder("bad", false),
+    config,
+  )
+  let recovery_complete = Parse.stream.resume_v2(
+    try Parse.stream.take_continuation_v2(recovery_pending),
+    ";あ",
+  )
+  let recovery_ok = match (try Parse.stream.state_v2(recovery_pending),
+                           try Parse.stream.state_v2(recovery_complete)) with
+    | (StreamState.NeedMore, StreamState.Complete(parsed, rest)) ->
+      parsed.recovered && parsed.value == Some("fallback") && rest_is(rest, "あ")
+    | _ -> false
+  let cancelled_ok = match try Parse.stream.state_v2(cancelled) with
+    | StreamState.Cancelled -> true
+    | _ -> false
+
+  let status = if !value_ok
+  then { println("std.parse stream v2=value-ng"); 2 }
+  else if !span_ok
+  then { println("std.parse stream v2=span-ng"); 11 }
+  else if !rest_ok
+  then { println("std.parse stream v2=rest-ng"); 16 }
+  else if !received_ok
+  then { println("std.parse stream v2=received-ng"); 3 }
+  else if !reclaimed_ok
+  then { println("std.parse stream v2=reclaimed-ng"); 4 }
+  else if !is_complete(try Parse.stream.state_v2(resumed))
+  then { println("std.parse stream v2=resume-ng"); 5 }
+  else if !binary_resumed_ok
+  then { println("std.parse stream v2=resume-bytes-ng"); 6 }
+  else if !is_failed(try Parse.stream.state_v2(finished))
+  then { println("std.parse stream v2=finish-ng"); 7 }
+  else if !cancelled_ok
+  then { println("std.parse stream v2=cancel-ng"); 8 }
+  else if !is_failed(try Parse.stream.state_v2(feeder_failed))
+  then { println("std.parse stream v2=feeder-error-ng"); 9 }
+  else if !all_split_ok
+  then { println("std.parse stream v2=all-split-ng"); 10 }
+  else if !choice_ok
+  then { println("std.parse stream v2=choice-attempt-ng"); 12 }
+  else if !recovery_ok
+  then { println("std.parse stream v2=recovery-ng"); 13 }
+  else if !crlf_empty_ok
+  then { println("std.parse stream v2=crlf-empty-ng"); 14 }
+  else if !crlf_prefix_ok
+  then { println("std.parse stream v2=crlf-prefix-ng"); 15 }
+  else { println("std.parse stream v2=ok"); 0 }
+  Ok(status)
+}
+
+fn main() -> Int =
+  match verify_stream() with
+  | Ok(status) -> status
+  | Err(_) -> 17

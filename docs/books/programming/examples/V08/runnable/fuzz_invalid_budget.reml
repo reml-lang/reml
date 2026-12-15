@@ -1,0 +1,12 @@
+module Book.V08.FuzzInvalidBudget
+
+use std.tools.test as Test
+use std.text as Text
+
+fn main() -> int {
+  let seed = Text.utf8.encode("budget")
+  let config = { seed : seed, max_cases : 0, max_bytes : 8 }
+  match Test.fuzz_bytes(config, |_| Ok(())) with
+  | Ok(_) -> 1
+  | Err(_) -> 0
+}

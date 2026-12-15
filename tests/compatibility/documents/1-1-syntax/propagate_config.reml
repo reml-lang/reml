@@ -1,0 +1,16 @@
+type Config = { port: Int }
+type alias Error = Str
+fn read_file(path: Str) -> Result<Str, Error> =
+  if path == "ok" then Ok("ready") else
+  if path == "invalid" then Ok("bad") else Err("missing")
+fn parse_config(text: Str) -> Result<Config, Error> =
+  if text == "ready" then Ok({ port: 42 }) else Err("invalid")
+fn read_config(path: Str) -> Result<Config, Error> = {
+  let text = try read_file(path);
+  Ok(try parse_config(text))
+}
+
+fn main() -> Int =
+  match read_config("ok") with
+  | Ok(config) -> config.port
+  | Err(message) -> if message == "missing" then 1 else 2

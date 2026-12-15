@@ -1,0 +1,9 @@
+module Book.V08.UnitLimit
+
+fn fits(actual: int, limit: int) -> bool {
+  actual >= 0 && actual <= limit
+}
+
+fn main() -> int {
+  if fits(0, 5) && fits(5, 5) && !fits(6, 5) && !fits(-1, 5) then 0 else 1
+}

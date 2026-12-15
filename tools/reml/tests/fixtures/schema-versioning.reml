@@ -1,0 +1,22 @@
+use std.encode.schema as Schema
+
+fn result(old: Schema<Int>, next: Schema<Int>) -> Int {
+  match Schema.auto_version_schema(old, next) with
+    | Ok(version) -> {
+        let _ = Schema.check_compatibility(version, version)
+        0
+      }
+    | Err(error) -> {
+        let _ = println(error.component)
+        let _ = println(error.version)
+        1
+      }
+}
+
+fn main() -> Int {
+  let old: Schema<Int> = Schema.schema("Config#field=host:string", |_builder| ())
+  let optional: Schema<Int> = Schema.schema("Config#field=host:string,field=port:int:optional", |_builder| ())
+  let required: Schema<Int> = Schema.schema("Config#field=host:string,field=port:int", |_builder| ())
+  let annotated: Schema<Int> = Schema.schema("Config#field=host:string:desc=Connection", |_builder| ())
+  result(old, old) + result(old, optional) + result(old, required) + result(old, annotated)
+}

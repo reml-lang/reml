@@ -1,0 +1,20 @@
+{
+  "schema": "reml.std-parse-green-contract/2",
+  "format_version": 2,
+  "semantics_owner": "reml_parse_plan::incremental",
+  "source_projection": "green_tree_to_relative_offsets",
+  "node_offsets": "child_relative_text_length",
+  "absolute_projection": "red_generation_path_prefix_sum",
+  "source_token": ["text_length", "sha256_content_identity"],
+  "synthetic_token": ["owned_text", "zero_source_length"],
+  "reuse_identity": ["format", "kind", "flags", "text_length", "child_identity", "source_content_digest"],
+  "reuse_excludes": ["error", "synthetic", "changed_reparse_root"],
+  "required_failures": [
+    "parse.incremental.relative_length_overflow",
+    "parse.incremental.source_coverage_mismatch",
+    "parse.incremental.identity_mismatch",
+    "parse.incremental.stale_red_node"
+  ],
+  "limits": ["max_nodes", "max_depth", "max_synthetic_bytes", "max_live_generations"],
+  "availability": "internal_experimental"
+}

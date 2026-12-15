@@ -1,0 +1,21 @@
+module Spec.GapClosure.Std.Iter.S01
+
+use builtin.std as Core
+use builtin.std.collections.iter as Iter
+
+fn add(acc: Int, x: Int) -> Int {
+  let _ = println("[iter-s01] fold step")
+  acc + x
+}
+
+fn main() -> Int {
+  let _ = println("[iter-s01] start")
+  let generator = Generator.from_fn(|| Some(2))
+  let _ = println("[iter-s01] generator ready")
+  let sum = generator
+    |> Iter.from_generator
+    |> Iter.take(3)
+    |> Iter.fold(0, add)
+  let _ = println("[iter-s01] fold done")
+  if sum == 6 then 0 else 1
+}

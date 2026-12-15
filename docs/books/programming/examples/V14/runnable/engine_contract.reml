@@ -1,0 +1,15 @@
+module Book.V14.EngineContract
+
+type Engine = Mir | Aot | Jit
+type Support = Available | Unavailable(string)
+
+fn support(engine: Engine) -> Support {
+  match engine with
+    | Engine.Mir -> Available
+    | Engine.Aot -> Unavailable("runtime toolchain")
+    | Engine.Jit -> Unavailable("orc-jit feature")
+}
+
+fn main() -> int {
+  match support(Mir) with | Support.Available -> 0 | Unavailable(_) -> 1
+}

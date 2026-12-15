@@ -1,0 +1,25 @@
+module Runtime.Smoke.AuthoringTextBuilderPatternErrorLifecycle
+
+use std.text as Text
+
+fn inspect_error(error: UnicodeError) -> Int {
+  let _message = error.message
+  let _offset = error.offset
+  let _phase = error.phase
+  match error.kind with
+  | UnicodeErrorKind.InvalidUtf8 -> 0
+  | UnicodeErrorKind.UnsupportedScalar -> 1
+  | UnicodeErrorKind.UnsupportedLocale -> 2
+  | UnicodeErrorKind.InvalidIdentifier -> 3
+  | UnicodeErrorKind.InvalidRange -> 4
+  | UnicodeErrorKind.DecodeFailure -> 5
+  | UnicodeErrorKind.EncodeFailure -> 6
+}
+
+fn main() -> Int {
+  let builder = Text.builder.new()
+  let built = Text.builder.finish(builder)
+  match Text.find("hello world", TextPattern.Literal("world")) with
+  | Some(index) -> if built == "" then if index == 6 then 0 else 2 else 3
+  | Option.None -> 1
+}

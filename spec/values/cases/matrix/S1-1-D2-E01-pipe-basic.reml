@@ -1,0 +1,15 @@
+module Spec.Matrix.S1_1.D2.PipeBasic
+
+use std.errors
+
+fn add(x: Int, y: Int) -> Int {
+  x + y
+}
+
+fn mul(x: Int, y: Int) -> Int {
+  x * y
+}
+
+fn main() -> Int {
+  3 |> add(4) |> mul(2)
+}

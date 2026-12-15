@@ -1,0 +1,25 @@
+struct Reading {
+  z: u8,
+  value: u32,
+  a: u8,
+}
+struct Packet {
+  tag: u16,
+  samples: [Reading; 2],
+}
+
+extern "C" {
+  @link_name("reml_verify_struct_read")
+  @ownership(parameter: "reading", mode: "borrowed", lifetime: "call", mutability: "const")
+  @ownership(parameter: "packet", mode: "borrowed", lifetime: "call", mutability: "const")
+  fn read(reading: Ptr<Reading>, packet: Ptr<Packet>) -> i64;
+}
+
+unsafe fn main() -> i64 {
+  unsafe {
+    let reading = Reading { a: 2, value: 1, z: 9 }
+    let changed = reading with { value: 42 }
+    let packet = Packet { tag: 3, samples: [reading, changed] }
+    read(std.interop.c.raw.addr_of(reading), std.interop.c.raw.addr_of(packet))
+  }
+}

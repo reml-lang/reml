@@ -1,0 +1,5 @@
+{
+  "diagnostic_key": "net.url.invalid_query",
+  "kind": "InvalidQuery",
+  "message": "invalid query"
+}

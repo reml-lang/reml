@@ -1,0 +1,17 @@
+module Spec.Matrix.S1_1.B5.EffectHandleMissingWith
+
+effect Console : io {
+  operation log : Str -> Unit
+}
+
+fn run() -> Unit {
+  handle perform Console.log("missing") handler Console {
+    operation log(message, resume) {
+      resume(())
+    }
+  }
+}
+
+fn main() -> Int {
+  0
+}

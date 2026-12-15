@@ -1,0 +1,11 @@
+module Book.V15.RolloutPlan
+
+type Rollout = { canary_percent: int, rollback_ready: bool, artifact_digest: string, profile_digest: string }
+
+fn valid(plan: Rollout) -> bool {
+  plan.canary_percent > 0 && plan.canary_percent <= 100 && plan.rollback_ready && plan.artifact_digest != "" && plan.profile_digest != ""
+}
+
+fn main() -> int {
+  if valid({ canary_percent: 5, rollback_ready: true, artifact_digest: "sha256:a", profile_digest: "sha256:p" }) then 0 else 1
+}

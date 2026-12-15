@@ -1,0 +1,23 @@
+use std.collections.list as List
+
+type Tree =
+  | Leaf(int)
+  | Fork(Box<Tree>, Box<Tree>)
+
+fn immutable_value<T>(value: T) -> T where T: Immutable = value
+
+fn total(tree: Tree) -> int =
+  match tree with
+    | Leaf(value) -> value
+    | Fork(left, right) -> total(*left) + total(Box.unbox(right))
+
+fn main() -> int {
+  let tree = immutable_value(Fork(Box.of(Leaf(20)), Box.of(Leaf(22))))
+  let items = immutable_value([Box.of(Leaf(20)), Box.of(Leaf(22))])
+  let count = List.len(items)
+  var sum = 0
+  for item in items {
+    sum = sum + total(*item)
+  }
+  if count == 2 && sum == total(tree) then sum else 1
+}

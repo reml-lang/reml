@@ -1,0 +1,9 @@
+module Book.V08.TableZero
+
+use std.tools.test as Test
+
+fn main() -> int {
+  match Test.table_test([], |value| value) with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

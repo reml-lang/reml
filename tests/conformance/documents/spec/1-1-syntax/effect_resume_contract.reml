@@ -1,0 +1,20 @@
+@effect_stage("experimental")
+@effect_realm("local")
+effect Counter : state {
+  operation next : () -> i64
+}
+
+fn computation() -> i64 {
+  let value = perform Counter::next(())
+  value + 1
+}
+
+fn main() -> i64 =
+  handle computation() with
+    handler Counter {
+      operation next(resume) {
+        let completed = resume(40)
+        completed + 1
+      }
+      return value { value }
+    }

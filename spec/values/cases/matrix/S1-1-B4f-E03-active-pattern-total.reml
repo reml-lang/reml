@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B4f.ActivePatternTotal
+
+pattern (|Normalize|)(value) = value
+
+fn main() -> Int {
+  0
+}

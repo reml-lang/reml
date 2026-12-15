@@ -1,0 +1,7 @@
+module Spec.Matrix.S2_7.B1.StreamConfigHints
+
+use std.errors
+
+fn main() -> Int {
+  1
+}

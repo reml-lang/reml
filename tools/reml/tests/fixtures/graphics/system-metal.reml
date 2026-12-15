@@ -1,0 +1,39 @@
+module Profiles.SystemMetal
+use package(GpuProfile).profile.gpu as Gpu
+
+fn submit_and_close(info: GpuDeviceInfo) -> Int {
+  let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
+  match Gpu.open(info, limits) with
+    | Err(_) -> 4
+    | Ok(opened) -> {
+        var device = opened
+        let bad: CommandBuffer = { codec: "reml.gpu.noop/1", bytes: std.text.utf8.encode("x") }
+        let rejected = match Gpu.submit(device, bad) with
+          | Err(error) -> error.kind == GpuErrorKind.InvalidCommands
+          | Ok(_) -> false
+        let noop: CommandBuffer = { codec: "reml.gpu.noop/1", bytes: std.text.utf8.encode("") }
+        match Gpu.submit(device, noop) with
+          | Err(_) -> 5
+          | Ok(pending) -> {
+              var submission = pending
+              let closed = Result.is_ok(Gpu.close(device))
+              match std.time.deadline.after(std.time.duration.from_millis(5000)) with
+                | Err(_) -> 6
+                | Ok(deadline) -> {
+                    let completed = Result.is_ok(Gpu.wait(submission, deadline))
+                    let repeated = Result.is_ok(Gpu.wait(submission, deadline))
+                    if rejected && closed && completed && repeated then 0 else 7
+                  }
+            }
+      }
+}
+
+fn main() -> Int {
+  match Gpu.devices() with
+    | Ok(infos) -> {
+        match std.collections.list.head(infos) with
+          | Some(info) -> if info.backend == "metal" && info.name != "" then submit_and_close(info) else 3
+          | None -> 2
+      }
+    | Err(error) -> if error.kind == GpuErrorKind.Denied && error.code == "profile.gpu.denied" then 43 else 1
+}

@@ -1,0 +1,24 @@
+use std.platform.system.memory as Memory
+
+fn wait_for_cleanup() -> Bool {
+  var attempts = 0
+  var released = false
+  while attempts < 200000 && !released {
+    match std.path.exists(std.path.from_string("release-unmapped")) with
+    | Ok(true) -> { released = true }
+    | _ -> ()
+    attempts = attempts + 1
+  }
+  released
+}
+
+fn main() -> Int64 !{memory, io, io.blocking, unsafe} {
+  match unsafe { Memory.map_file(std.path.from_string("release-target"), MemoryProtection.ReadOnly) } with
+  | Err(_) -> 1
+  | Ok(memory) -> match Memory.unmap(memory) with
+    | Ok(_) -> 2
+    | Err(error) -> match (error.kind, error.stage, error.os_code) with
+      | (MemoryErrorKind.SystemFailure, Option.Some(MemoryReleaseStage.CloseBacking), Option.Some(5)) ->
+        if wait_for_cleanup() { 42 } else { 3 }
+      | _ -> 4
+}

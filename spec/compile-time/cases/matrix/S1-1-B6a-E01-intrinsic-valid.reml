@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.B6a.IntrinsicValid
+
+@intrinsic("llvm.ctpop.i64")
+fn popcount(x: Int) -> Int !{native} = x
+
+fn main() -> Int !{native} {
+  let _ = popcount(4)
+  0
+}

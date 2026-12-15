@@ -1,0 +1,13 @@
+[project]
+name = "reml-minimal-sample"
+version = "0.1.0"
+stage = "minimal"
+
+[language]
+profile = "reml.canonical"
+version = 7
+edition = "profile-7"
+mode = "default"
+
+[build]
+entry = "src/main.reml"

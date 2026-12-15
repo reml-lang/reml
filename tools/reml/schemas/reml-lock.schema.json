@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/reml-lock.schema.json",
+  "title": "Reml dependency lock file",
+  "type": "object",
+  "required": ["schema", "packages"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "reml.lock/1" },
+    "language": { "$ref": "#/$defs/languageProfile" },
+    "root_requirements": { "$ref": "#/$defs/requirements" },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "requirement", "version", "checksum"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "$ref": "#/$defs/packageName"
+          },
+          "requirement": { "type": "string", "minLength": 1 },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+          },
+          "checksum": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-fA-F]{64}$"
+          },
+          "artifact": { "type": "string", "minLength": 1 },
+          "language": { "$ref": "#/$defs/languageProfile" },
+          "dependencies": { "$ref": "#/$defs/requirements" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "packageName": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(?:[a-z0-9_.-]+/[a-z0-9_.-]+|[A-Za-z0-9_.-]+)$"
+    },
+    "requirements": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/packageName" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "languageProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "profile_version", "edition", "reader_mode"],
+      "properties": {
+        "profile_id": { "type": "string", "pattern": "^[a-z0-9_-]+(?:\\.[a-z0-9_-]+)*$" },
+        "profile_version": { "const": 7 },
+        "edition": { "const": "profile-7" },
+        "reader_mode": { "const": "default" }
+      }
+    }
+  }
+}

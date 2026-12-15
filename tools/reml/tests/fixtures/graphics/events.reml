@@ -1,0 +1,56 @@
+module Examples.Events
+use package(GuiProfile).profile.gui as Low
+use package(Events).events as Events
+
+fn exercise(opened: Application) -> Result<int, GuiError> {
+  var app = opened
+  let options: WindowOptions = { title: "通知", width: 160, height: 120, visible: true }
+  let stream = try Low.events(app)
+  let a = try Low.window(app, options)
+  let b = try Low.window(app, options)
+  let first = try Low.window_key(a)
+  let second = try Low.window_key(b)
+  let old: WindowKey = { window_id: first.window_id, generation: first.generation + 1 }
+  let button: GuiControl = { key: 42, label: "閉じる", button: true, enabled: true }
+  let _ = try Low.controls(a, [button])
+  try Low.set_revision(b, 7)
+  assert(try Low.activate(a, 42))
+  var count = 0
+  var done = false
+  for step in 0..48 {
+    let event = try Events.receive(stream, 100)
+    match event.body with
+    | .Activated(code) -> {
+        assert(code == 42 && event.sequence > 0 && Events.belongs_to(event, first))
+        assert(!Events.belongs_to(event, old) && !Events.belongs_to(event, second))
+        count += 1
+        try Low.request_close(b)
+      }
+    | .CloseRequest(request) -> {
+        assert(Events.belongs_to(event, second) && !Events.belongs_to(event, first))
+        assert(request.revision == 7 && request.serial > 0)
+        assert(!(try Events.reply(a, request, true)))
+        assert(try Events.reply(b, request, true))
+      }
+    | .Closed -> {
+        assert(Events.belongs_to(event, second))
+        let _ = try Low.window_key(a)
+        done = true
+        break
+      }
+    | _ -> ()
+  }
+  try Low.close(app)
+  Ok(if done && count == 1 then 0 else 12)
+}
+
+fn main() -> int {
+  let options: ApplicationOptions = {
+    identifier: "dev.reml.events", display_name: "通知", background: true
+  }
+  match Low.application(options) with
+  | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 1
+  | Ok(app) -> match exercise(app) with
+    | Ok(n) -> n
+    | Err(_) -> 2
+}

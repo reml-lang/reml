@@ -1,0 +1,14 @@
+module Book.V04.NonExhaustiveMatch
+
+type DeliveryMethod =
+  | Pickup
+  | ShipTo(int)
+
+fn delivery_code(method: DeliveryMethod) -> int {
+  match method with
+  | DeliveryMethod.Pickup -> 0
+}
+
+fn main() -> int {
+  delivery_code(Pickup)
+}

@@ -1,0 +1,8 @@
+fn message(status_code: int) -> string =
+  match status_code with
+  | 0   -> "success"
+  | 404 -> "not found"
+  | 500 -> "server error"
+  | _   -> "unknown"
+
+fn main() -> int = if message(404) == "not found" then 42 else 0

@@ -1,0 +1,15 @@
+use std.tools.test as Test
+
+test snapshot_review {
+  let matched = match Test.assert_snapshot("session", "accepted\nready") with
+    | Ok(_) -> true
+    | Err(_) -> false
+  expect matched
+}
+
+test excluded {
+  let matched = match Test.assert_snapshot("session", "excluded") with
+    | Ok(_) -> true
+    | Err(_) -> false
+  expect matched
+}

@@ -1,0 +1,6 @@
+module Left
+pub enum Flag = | Active(Int64) | Idle
+pub fn make(value: Int64) -> Flag { Active(value) }
+pub fn score(value: Flag) -> Int64 {
+  match value { | Active(n) -> n | Idle -> 0 }
+}

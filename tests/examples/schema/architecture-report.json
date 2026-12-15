@@ -1,0 +1,10 @@
+{
+  "schema": "reml.architecture-report/1",
+  "status": "pass",
+  "graph_status": "complete",
+  "module_count": 4,
+  "dependency_count": 5,
+  "parsed_file_count": 4,
+  "incomplete_file_count": 0,
+  "problems": []
+}

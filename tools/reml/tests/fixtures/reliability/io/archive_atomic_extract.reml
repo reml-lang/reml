@@ -1,0 +1,108 @@
+use package(ArchivePackage).official.archive as Archive
+use std.io as IO
+use std.path as Path
+
+fn limits(output: UInt, paths: UInt, entries: UInt, iterations: UInt, input: UInt) -> ArchiveLimits {
+  let ratio: UInt = 1
+  {
+    max_entries: entries, max_expansion_ratio: ratio, max_input_bytes: input,
+    max_iterations: iterations, max_output_bytes: output, max_path_bytes: paths
+  }
+}
+
+fn open_archive(name: Str, settings: ArchiveLimits) -> Option<ArchiveReader> {
+  match IO.stream.open_reader(Path.from_string(name)) with
+  | Ok(source) -> { match Archive.open(ArchiveFormat.Tar, source, settings) with
+    | Ok(reader) -> Some(reader)
+    | Err(error) -> {
+      let _ = IO.eprintln(error.code)
+      let _ = IO.eprintln(error.message)
+      None
+    }
+  }
+  | Err(error) -> {
+    let _ = IO.eprintln(error.message)
+    None
+  }
+}
+
+fn publish() -> Bool {
+  match open_archive("clean.tar", limits(128, 128, 16, 64, 16384)) with
+  | Some(value) -> {
+    var reader = value
+    let occupied = Archive.extract(reader, Path.from_string("occupied"))
+    let published = Archive.extract(reader, Path.from_string("published"), { allow_symlinks: false })
+    let _ = Archive.close(reader)
+    match (occupied, published) with
+    | (Err(conflict), Ok(report)) ->
+      conflict.kind == ArchiveErrorKind.DestinationExists &&
+      conflict.reader_reusable && conflict.checked_entries == 0 && conflict.input_bytes == 0 &&
+      conflict.remaining_path == None && report.entries == 3 &&
+      report.input_bytes == 10240 && report.output_bytes == 8 &&
+      Path.to_string(report.destination) == "published"
+    | (_, Err(error)) -> {
+      let _ = IO.eprintln(error.code)
+      let _ = IO.eprintln(error.message)
+      false
+    }
+    | _ -> false
+  }
+  | None -> false
+}
+
+fn rejects(archive: Str, settings: ArchiveLimits, code: Str, limit: Option<Str>) -> Bool {
+  match open_archive(archive, settings) with
+  | Some(value) -> {
+    var reader = value
+    let failed = Archive.extract(reader, Path.from_string("rejected"), { allow_symlinks: false })
+    let repeated = Archive.extract(reader, Path.from_string("retry"))
+    let _ = Archive.close(reader)
+    match (failed, repeated) with
+    | (Err(error), Err(terminal)) ->
+      error.code == code && error.limit == limit && !error.reader_reusable &&
+      error.checked_entries == 1 && error.output_bytes == 5 && error.input_bytes > 0 &&
+      error.remaining_path == None && error.cleanup_error == None &&
+      terminal.kind == ArchiveErrorKind.ReaderTerminal && !terminal.reader_reusable
+    | _ -> false
+  }
+  | None -> false
+}
+
+fn rejects_oversize_input() -> Bool {
+  let read: UInt = 10240
+  let offset: UInt = 10239
+  match IO.stream.open_reader(Path.from_string("clean.tar")) with
+  | Ok(source) -> {
+    match Archive.open(ArchiveFormat.Tar, source, limits(128, 128, 16, 64, offset)) with
+    | Err(error) ->
+      error.kind == ArchiveErrorKind.LimitExceeded && error.limit == Some("max_input_bytes") &&
+      error.input_bytes == read && error.byte_offset == Some(offset) &&
+      error.checked_entries == 0 && !error.reader_reusable
+    | Ok(reader) -> {
+      let _ = Archive.close(reader)
+      false
+    }
+  }
+  | Err(_) -> false
+}
+
+fn main() -> Int {
+  let normal = limits(128, 128, 16, 64, 16384)
+  if !publish() then 1
+  else if !rejects("parent.tar", normal, "official.archive.invalid_path", None) then 2
+  else if !rejects("absolute.tar", normal, "official.archive.invalid_path", None) then 3
+  else if !rejects("duplicate.tar", normal, "official.archive.duplicate_path", None) then 4
+  else if !rejects("symlink.tar", normal, "official.archive.symlink_denied", None) then 5
+  else if !rejects("hardlink.tar", normal, "official.archive.symlink_denied", None) then 6
+  else if !rejects("special.tar", normal, "official.archive.special_entry", None) then 7
+  else if !rejects("limits.tar", limits(8, 128, 16, 64, 16384), "official.archive.limit_exceeded", Some("max_output_bytes")) then 8
+  else if !rejects("path-limit.tar", limits(128, 8, 16, 64, 16384), "official.archive.limit_exceeded", Some("max_path_bytes")) then 9
+  else if !rejects("truncated.tar", normal, "official.archive.invalid_archive", None) then 10
+  else if !rejects("unicode.tar", normal, "official.archive.duplicate_path", None) then 11
+  else if !rejects("drive.tar", normal, "official.archive.invalid_path", None) then 12
+  else if !rejects("empty-part.tar", normal, "official.archive.invalid_path", None) then 13
+  else if !rejects("limits.tar", limits(128, 128, 1, 64, 16384), "official.archive.limit_exceeded", Some("max_entries")) then 14
+  else if !rejects("limits.tar", limits(128, 128, 16, 1, 16384), "official.archive.limit_exceeded", Some("max_iterations")) then 15
+  else if !rejects_oversize_input() then 16
+  else 42
+}

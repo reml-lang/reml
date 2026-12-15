@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/publish-upload-progress.schema.json",
+  "title": "公開成果物の受領位置",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "idempotency_key", "artifact_sha256", "received", "reused"],
+  "properties": {
+    "schema": { "const": "reml.publish-upload/1" },
+    "idempotency_key": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "received": { "type": "integer", "minimum": 0 },
+    "reused": { "type": "boolean" }
+  }
+}

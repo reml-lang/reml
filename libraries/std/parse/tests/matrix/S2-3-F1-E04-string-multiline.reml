@@ -1,0 +1,22 @@
+module Spec.Matrix.S2_3.F1.StringMultiline
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc: Parser<()> =
+  Lex.whitespace()
+    |> Parse.skip_many
+
+let parser =
+  Lex.Parse.string_multiline(true)
+    |> Lex.lexeme_with(sc)
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Str {
+  let input = "\"\"\"alpha\nbeta\"\"\""
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

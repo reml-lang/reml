@@ -1,0 +1,9 @@
+fn main() -> int {
+  let value = {
+    var acc = 0
+    defer acc = acc + 1
+    acc = acc + 2
+    acc
+  }
+  value
+}

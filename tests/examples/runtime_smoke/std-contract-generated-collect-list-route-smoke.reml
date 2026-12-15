@@ -1,0 +1,11 @@
+module Examples.RuntimeSmoke.StdContractGeneratedCollectListRouteSmoke
+
+use std.collections.iter as Iter
+fn collect_is_ok(iter: Iter<Int>) -> Bool {
+  let collected = Iter.collect_list(iter)
+  Result.is_ok(collected)
+}
+
+fn main() -> Int {
+  0
+}

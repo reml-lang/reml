@@ -1,0 +1,78 @@
+use package(OfficialNet).official.net as Net
+use std.concurrency.task as Task
+use std.net.http as Http
+use std.net.url as Url
+use std.time.duration as Duration
+
+fn configuration() -> ClientConfig {
+  {timeout_ms: Some(2500), max_redirects: 0, default_headers: std.collections.map.empty_map()}
+}
+
+fn request_options(token: Cancellation) -> RequestOptions {
+  {max_body_bytes: 64 as UInt, max_json_depth: 4 as UInt, cancellation: token}
+}
+
+fn receive_empty(endpoint: Str, options: RequestOptions, official: Bool) -> Bool {
+  match (Url.parse(endpoint), Net.http.client(configuration())) with
+  | (Ok(url), Ok(client)) -> {
+    let result =
+      if official { Net.http.get(client, url, options) }
+      else { Http.request(client, Net.http.request(HttpMethod.Get, url)) }
+    match result with
+    | Ok(response) -> response.status == 204
+    | Err(_) -> false
+  }
+  | _ -> false
+}
+
+fn parallel_requests(origin: Str, options: RequestOptions) -> Bool {
+  let endpoint = origin + "/parallel"
+  let first = spawn async { receive_empty(endpoint, options, false) }
+  let second = spawn async { receive_empty(endpoint, options, true) }
+  match (join first, join second) with
+  | (Ok(true), Ok(true)) -> true
+  | _ -> false
+}
+
+fn invalid_json(origin: Str, options: RequestOptions) -> Bool {
+  match (Url.parse(origin + "/json"), Net.http.client(configuration())) with
+  | (Ok(url), Ok(client)) -> match Net.http.get_json(client, url, options) with
+    | Err(error) -> error.diagnostic_key == "official.net.http.invalid_json"
+    | _ -> false
+  | _ -> false
+}
+
+fn cancel_during_response(origin: Str) -> Bool {
+  let check = Task.with_task_scope(|scope| {
+    let options = request_options(Task.cancellation(scope))
+    let timer = spawn async {
+      let _ = await Task.sleep_async(Duration.from_millis(700))
+      let _ = Task.task_scope.cancel_all(scope, None)
+    }
+    let cancelled = match (Url.parse(origin + "/cancel-active"), Net.http.client(configuration())) with
+    | (Ok(url), Ok(client)) -> match Net.http.get(client, url, options) with
+      | Err(error) -> match (error.progress, error.status) with
+        | (HttpRequestProgress.ResponseStarted, Option.Some(status)) ->
+          status == 200 && error.diagnostic_key == "official.net.http.cancelled"
+        | _ -> false
+      | _ -> false
+    | _ -> false
+    let _ = join timer
+    Ok(cancelled)
+  })
+  match check with
+  | Ok(value) -> value
+  | Err(_) -> false
+}
+
+fn main() -> Int64 {
+  let live = Task.with_task_scope(|scope| Ok(request_options(Task.cancellation(scope))))
+  match (std.system.env.get("REML_HTTP_ORIGIN"), live) with
+  | (Ok(Option.Some(origin)), Ok(options)) -> {
+    if !parallel_requests(origin, options) { 2 }
+    else if !invalid_json(origin, options) { 3 }
+    else if !cancel_during_response(origin) { 4 }
+    else { 42 }
+  }
+  | _ -> 1
+}

@@ -1,0 +1,80 @@
+module Runtime.Smoke.StdParsePrecedenceS1
+
+use std.parse as Parse
+use std.parse.op.op_builder as OpBuilder
+
+fn subtract_values(left: Int, right: Int) -> Int {
+  left - right
+}
+
+let atom = Parse.or(
+  Parse.map(Parse.string("a"), |_| 10),
+  Parse.or(
+    Parse.map(Parse.string("b"), |_| 3),
+    Parse.map(Parse.string("c"), |_| 2),
+  ),
+)
+
+let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
+
+fn main() -> Int {
+  let builder = Parse.op.precedence(atom, {})
+  let configured = builder.level(|level| level.infixl(subtract))
+  let parser = configured.build()
+  let parsed = match Parse.run(parser, "a-b-c", Parse.run_config.default()).value with
+    | Some(5) -> true
+    | Some(_) -> { println("std.parse precedence canonical-value=ng"); false }
+    | Option.None -> { println("std.parse precedence canonical-parse=ng"); false }
+
+  let legacy = OpBuilder.new()
+  let legacy_level = legacy.level(10, "infix_left", ["+"])
+  let legacy_parser = legacy_level.build(Parse.map(Parse.string("n"), |_| ()))
+  let legacy_parsed = match Parse.run(
+    legacy_parser,
+    "n+n+n",
+    Parse.run_config.default(),
+  ).value with
+    | Some(_) -> true
+    | Option.None -> false
+
+  let decorated = OpBuilder.new()
+    .level(50, "prefix", ["!"])
+    .level(40, "postfix", ["?"])
+    .level(30, "infix_right", ["^"])
+    .build(Parse.map(Parse.string("n"), |_| ()))
+  let decorated_ok = match Parse.run(
+    decorated,
+    "!n?^!n?^!n?",
+    Parse.run_config.default(),
+  ).value with
+    | Some(_) -> true
+    | Option.None -> false
+
+  let nonassoc = OpBuilder.new()
+    .level(10, "infix_nonassoc", ["<"])
+    .build(Parse.map(Parse.string("n"), |_| ()))
+  let nonassoc_reject = match Parse.run(
+    nonassoc,
+    "n<n<n",
+    Parse.run_config.default(),
+  ).value with
+    | Option.None -> true
+    | Some(_) -> false
+
+  let ternary = OpBuilder.new()
+    .level(10, "ternary", ["?", ":"])
+    .build(Parse.map(Parse.string("n"), |_| ()))
+  let ternary_ok = match Parse.run(
+    ternary,
+    "n?n:n",
+    Parse.run_config.default(),
+  ).value with
+    | Some(_) -> true
+    | Option.None -> false
+  if !parsed then { println("std.parse precedence canonical=ng"); 1 }
+  else if !legacy_parsed then { println("std.parse precedence legacy-infixl=ng"); 1 }
+  else if !decorated_ok then { println("std.parse precedence legacy-decorated=ng"); 1 }
+  else if !nonassoc_reject then { println("std.parse precedence legacy-nonassoc=ng"); 1 }
+  else if !ternary_ok then { println("std.parse precedence legacy-ternary=ng"); 1 }
+  else { println("std.parse precedence s1=ok"); 0 }
+}

@@ -1,0 +1,15 @@
+[
+  {"input": "try/block-current.reml", "rule": "failure-and-cleanup", "outcome": "warning", "code": "migration.try_block.intermediate", "exit": 11, "stdout": ["前段で失敗", "ブロックの後始末", "関数の後始末"]},
+  {"input": "try/block-expanded.reml", "rule": "failure-and-cleanup", "outcome": "accept", "exit": 42, "stdout": []},
+  {"input": "try/loop-result.reml", "rule": "failure-and-cleanup", "outcome": "accept", "exit": 42, "stdout": []},
+  {"input": "try/related-check.reml", "rule": "failure-and-cleanup", "outcome": "accept"},
+  {"input": "buffer/buffer-generate-and-for.reml", "rule": "bindings-and-ownership", "outcome": "accept"},
+  {"input": "buffer/buffer-iteration-conflict.reml", "rule": "bindings-and-ownership", "outcome": "accept"},
+  {"input": "core/effect_handlers/bnf-handleexpr-missing-with.reml", "rule": "effects", "outcome": "reject", "code": "effects.handler.missing_with"},
+  {"input": "core/effects/bnf-attr-pure-perform-error.reml", "rule": "effects", "outcome": "reject", "code": "effects.purity.violated", "experimental_effects": true},
+  {"input": "core/let_binding/bnf-valdecl-let-simple-ok.reml", "rule": "bindings-and-ownership", "outcome": "accept"},
+  {"input": "matrix/S1-1-B4a-E04-var-reassign.reml", "rule": "bindings-and-ownership", "outcome": "accept"},
+  {"input": "matrix/S1-1-B8-E01-conductor-basic.reml", "rule": "suspended-computation", "outcome": "accept"},
+  {"input": "matrix/S1-1-C6-E04-block-defer-lifo.reml", "rule": "failure-and-cleanup", "outcome": "accept", "exit": 21, "stdout": []},
+  {"input": "matrix/S1-1-B5-E01-effect-decl-basic.reml", "rule": "effects", "outcome": "accept", "experimental_effects": true}
+]

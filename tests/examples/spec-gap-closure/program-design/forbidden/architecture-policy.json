@@ -1,0 +1,19 @@
+{
+  "schema": "reml.architecture-policy/1",
+  "strict_parse": true,
+  "default_action": "allow",
+  "external_modules": ["std.*"],
+  "layers": [
+    { "name": "domain", "modules": ["Session.Domain.*"] },
+    { "name": "platform", "modules": ["Session.Platform.*"] }
+  ],
+  "rules": [
+    {
+      "id": "domain-must-not-use-platform",
+      "from": { "layer": "domain" },
+      "to": { "layer": "platform" },
+      "action": "deny"
+    }
+  ],
+  "exceptions": []
+}

@@ -1,0 +1,22 @@
+module Book.V06.ShortCircuit
+
+use std.collections.list as List
+
+fn sum_positive(values: List<int>, total: int) -> Result<int, string> {
+  match List.pop_front(values) with
+  | Option.None -> Ok(total)
+  | Some((head, rest)) ->
+    if head > 0 then sum_positive(rest, total + head)
+    else Err("not-positive")
+}
+
+fn main() -> int {
+  let values = List.empty()
+    |> List.push_back(20)
+    |> List.push_back(22)
+    |> List.push_back(0)
+    |> List.push_back(100)
+  match sum_positive(values, 0) with
+  | Ok(_) -> 1
+  | Err(reason) -> if reason == "not-positive" then 0 else 2
+}

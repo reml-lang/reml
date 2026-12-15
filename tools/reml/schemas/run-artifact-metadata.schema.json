@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/run-artifact-metadata.schema.json",
+  "title": "Reml RunArtifactMetadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "compiler_version", "profile", "target", "artifact_kind", "artifact_path", "digests"],
+  "properties": {
+    "schema": { "const": "reml.run-artifact/1" },
+    "compiler_version": { "type": "string", "minLength": 1 },
+    "profile": {
+      "oneOf": [
+        { "enum": ["dev", "release"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["custom"],
+          "properties": { "custom": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "target": { "enum": ["native", "wasm32-unknown-unknown", "wasm32-wasip2"] },
+    "artifact_kind": { "enum": ["native_executable", "core_wasm_module", "wit_library_component", "wasi_command_component"] },
+    "artifact_path": { "type": "string", "minLength": 1 },
+    "digests": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" }
+    },
+    "target_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selector", "canonical_target", "profile", "source", "origin"],
+      "properties": {
+        "selector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value"],
+          "properties": {
+            "kind": { "enum": ["canonical", "named_profile", "target_json"] },
+            "value": { "type": "string", "minLength": 1 }
+          }
+        },
+        "canonical_target": { "$ref": "#/properties/target" },
+        "profile": {
+          "oneOf": [{ "$ref": "target-profile.schema.json" }, { "type": "null" }]
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "origin": { "enum": ["builtin", "explicit_json", "project", "compatibility", "environment", "toolchain"] }
+      }
+    },
+    "toolchain_versions": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "runtime_profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile", "provider", "execution_target"],
+        "properties": {
+          "profile": { "type": "string", "minLength": 1 },
+          "provider": { "type": "string", "minLength": 1 },
+          "execution_target": { "type": "string", "minLength": 1 },
+          "environment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["os", "cpu", "execution_mode", "support"],
+            "properties": {
+              "os": { "type": "string", "minLength": 1 },
+              "cpu": { "type": "string", "minLength": 1 },
+              "execution_mode": { "type": "string", "minLength": 1 },
+              "support": { "enum": ["conformance_verified", "real_os_verified", "not_audited", "unsupported"] }
+            }
+          }
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest_sha256", "entry", "stdlib_revision"],
+      "properties": {
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+        "lock_sha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+        "entry": { "type": "string", "minLength": 1 },
+        "stdlib_revision": { "type": "string", "minLength": 1 },
+        "optimization": { "enum": ["0", "1", "2", "3", "s", "z"] },
+        "effective_inputs": { "$ref": "#/properties/digests" },
+        "distribution_inputs": { "$ref": "#/properties/digests" }
+      }
+    }
+  }
+}

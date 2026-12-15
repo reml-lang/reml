@@ -1,0 +1,88 @@
+module Runtime.Smoke.StdParseStreamCompletion
+
+use std.parse as Parse
+use std.text as Text
+
+fn count_is(count: Result<Int, StreamAccessError>, expected: Int) -> Bool =
+  match count with
+  | Ok(value) -> value == expected
+  | Err(_) -> false
+
+fn v1_requires_end() -> Result<Bool, StreamAccessError> {
+  let parser = Parse.string("ok")
+  let config = Parse.stream.config(64, 64, 64, 64, 16)
+  let waiting = Parse.stream.run_stream(parser, Parse.stream.feeder("ok", false), config)
+  let continuation = try Parse.stream.take_continuation(waiting)
+  let waiting_with_rest = Parse.stream.resume(continuation, "余り")
+  let failed = Parse.stream.finish(continuation)
+  let complete = Parse.stream.run_stream(parser, Parse.stream.feeder("ok", true), config)
+  let byte_parser = Parse.bytes.take(2)
+  let extra_bytes = Parse.stream.feeder_bytes(Text.utf8.encode("ok!"), true)
+  let exact_bytes = Parse.stream.feeder_bytes(Text.utf8.encode("ok"), true)
+  let binary_failed = Parse.stream.run_stream(byte_parser, extra_bytes, config)
+  let binary_complete = Parse.stream.run_stream(byte_parser, exact_bytes, config)
+
+  match (
+    try Parse.stream.state(waiting),
+    try Parse.stream.state(waiting_with_rest),
+    try Parse.stream.state(failed),
+    try Parse.stream.state(complete),
+    try Parse.stream.state(binary_failed),
+    try Parse.stream.state(binary_complete),
+  ) with
+  | (StreamState.NeedMore, StreamState.NeedMore, StreamState.Failed(_),
+     StreamState.Complete(_, rest), StreamState.Failed(_), StreamState.Complete(_, binary_rest)) ->
+    Ok(Text.utf8.decode(rest) == Ok("") && Text.utf8.decode(binary_rest) == Ok(""))
+  | _ -> Ok(false)
+}
+
+fn retry_initial_chunk(finished: Bool) -> Result<Bool, StreamAccessError> {
+  let parser = Parse.string("ok")
+  let config = Parse.stream.config_v2(8, 2, 0, 32, false)
+  let blocked = Parse.stream.run_stream_v2(parser, Parse.stream.feeder("ok!", finished), config)
+  let continuation = try Parse.stream.take_continuation_v2(blocked)
+  let blocked_again = Parse.stream.resume_v2(continuation, "bad")
+  let waiting = Parse.stream.resume_v2(continuation, "o")
+  let complete = Parse.stream.resume_v2(continuation, "k")
+  match (
+    try Parse.stream.state_v2(blocked),
+    try Parse.stream.state_v2(blocked_again),
+    try Parse.stream.state_v2(waiting),
+    try Parse.stream.state_v2(complete),
+  ) with
+  | (StreamState.Backpressure, StreamState.Backpressure, StreamState.NeedMore,
+     StreamState.Complete(_, rest)) ->
+    Ok(count_is(Parse.stream.received_bytes_v2(blocked), 0) &&
+      count_is(Parse.stream.received_bytes_v2(blocked_again), 0) &&
+      count_is(Parse.stream.received_bytes_v2(waiting), 1) &&
+      count_is(Parse.stream.received_bytes_v2(complete), 2) &&
+      Text.utf8.decode(rest) == Ok(""))
+  | _ -> Ok(false)
+}
+
+fn absolute_end_after_reclaim() -> Result<Bool, StreamAccessError> {
+  let parser = Parse.skip_many(Parse.string("abcd"))
+  let config = Parse.stream.config_v2(8, 8, 0, 32, true)
+  let waiting = Parse.stream.run_stream_v2(parser, Parse.stream.feeder("abcdab", false), config)
+  let continuation = try Parse.stream.take_continuation_v2(waiting)
+  let more = Parse.stream.resume_v2(continuation, "cdabcd")
+  let complete = Parse.stream.finish_v2(continuation)
+  match (try Parse.stream.state_v2(waiting), try Parse.stream.state_v2(more),
+         try Parse.stream.state_v2(complete)) with
+  | (StreamState.NeedMore, StreamState.NeedMore, StreamState.Complete(parsed, _)) ->
+    match parsed.span with
+    | Some(span) ->
+      Ok(span.start.byte == 0 && span.end.byte == 12 &&
+        count_is(Parse.stream.reclaimed_bytes_v2(waiting), 4) &&
+        count_is(Parse.stream.reclaimed_bytes_v2(more), 12))
+    | Option.None -> Ok(false)
+  | _ -> Ok(false)
+}
+
+fn main() -> Int {
+  if v1_requires_end() != Ok(true) then 1
+  else if retry_initial_chunk(false) != Ok(true) then 2
+  else if retry_initial_chunk(true) != Ok(true) then 3
+  else if absolute_end_after_reclaim() != Ok(true) then 4
+  else 0
+}

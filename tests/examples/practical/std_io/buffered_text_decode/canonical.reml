@@ -1,0 +1,24 @@
+module Examples.Practical.StdIo.BufferedTextDecode
+
+// role: buffered text decode practical representative for std.io buffered/read_line/decode_stream
+use std.io as IO
+use std.errors.result as Errors
+
+fn preview_first_line(path: string) -> Result<Option<string>, IoError> !{io, io_blocking} {
+  let reader: Reader = try IO.reader_open(path)
+  let buffered_reader: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), |failure| failure.cause)
+  read_line(buffered_reader)
+}
+
+fn decode_text(path: string) -> Result<string, Diagnostic> !{io, io_blocking} {
+  let reader: Reader = try IO.reader_open(path)
+  let options: TextDecodeOptions = IO.decode_options_default()
+  IO.decode_stream(reader, options)
+}
+
+fn main() -> int !{io, io_blocking} {
+  let path = "reports/build-artifacts/stdlib-rebuild-pipeline/core-io-buffered-text-decode/runtime-fixture/input.txt"
+  let _preview = preview_first_line(path)
+  let _decoded = decode_text(path)
+  0
+}

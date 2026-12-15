@@ -1,0 +1,26 @@
+use std.collections.buffer as Work
+use std.collections.read_view as View
+use std.collections.slot as SlotOps
+
+fn read(element: &Slot<int>) -> int = element.value
+
+fn next_index(counter: &mut Slot<int>) -> int {
+  counter.value = counter.value + 1
+  0
+}
+
+fn main() -> int {
+  let buffer = Buffer([Slot(7)])
+  let view = Work.view(buffer)
+  let outer = Slot(Buffer([Slot(11)]))
+  let counter = Slot(0)
+  let first = read(Work.borrow_at(buffer, next_index(counter)))
+  let second = read(View.borrow_at(view, 0))
+  let nested = read(Work.borrow_at(SlotOps.borrow(outer), 0))
+
+  Work.push(buffer, Slot(17))
+  let last = match Work.pop(buffer) with
+  | Some(element) -> element.value
+  | _ -> 0
+  if counter.value == 1 then first + second + nested + last else 0
+}

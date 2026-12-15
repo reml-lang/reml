@@ -1,0 +1,40 @@
+fn update(values: &write i64[], step: i64) -> i64 {
+  let length = len(values)
+  var index: i64 = 0
+  while index < length {
+    values[index] = (values[index] + step) % 4093
+    index = index + 1
+  }
+  length
+}
+
+fn checksum(values: &i64[]) -> i64 {
+  let length = len(values)
+  var index: i64 = 0
+  var total: i64 = 0
+  while index < length {
+    total = total + (index + 1) * values[index]
+    index = index + 1
+  }
+  total
+}
+
+fn main() -> i64 {
+  var values: i64[32] = [
+    1, 2, 3, 4, 5, 6, 7, 8,
+    9, 10, 11, 12, 13, 14, 15, 16,
+    17, 18, 19, 20, 21, 22, 23, 24,
+    25, 26, 27, 28, 29, 30, 31, 32,
+  ]
+  var iteration: i64 = 0
+  while iteration < 300000 {
+    let _ = update(values, 3)
+    iteration = iteration + 1
+  }
+  if checksum(values) == 1929664 {
+    let _ = std.io.println("スライスの重み付き合計 1929664")
+    42
+  } else {
+    1
+  }
+}

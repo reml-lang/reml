@@ -1,0 +1,37 @@
+module Runtime.Smoke.StdParseRunConsumption
+
+use std.parse as Parse
+
+fn is_prefix(result: ParseResultWithRest<Str>, end: Int) -> Bool {
+  match (result.result.value, result.result.span, result.rest) {
+  | (Some("é"), Some(span), Some(_)) -> span.end.byte == end
+  | _ -> false
+  }
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let parser = Parse.string("é")
+  let trivia = Parse.whitespace().or(Parse.comment_line("//")) |> Parse.skip_many
+  let with_trivia = Parse.skip_r(parser, trivia)
+  let exact = Parse.run(parser, "é", config)
+  let run_trailing = Parse.run(parser, "é!", config)
+  let all_trailing = Parse.parse_all(parser, "é!")
+  let trivia_input = "é  // コメント\n"
+  let run_trivia = Parse.run(with_trivia, trivia_input, config)
+  let all_trivia = Parse.parse_all(with_trivia, trivia_input)
+  let prefix = Parse.parse_prefix(parser, "é!")
+  let partial = Parse.run_partial(parser, "é!", config)
+  match (exact.value, run_trailing.value, all_trailing.value, run_trivia.value, all_trivia.value) {
+  | (Some("é"), Option.None, Option.None, Some("é"), Some("é")) -> {
+    let message = Parse.diagnostics_first_message(run_trailing)
+    let _ = println(message)
+    if message == "" then 8
+    else if !is_prefix(prefix, 2) then 9
+    else if !is_prefix(partial, 2) then 10
+    else 42
+  }
+  | (_, Some(_), _, _, _) -> 7
+  | _ -> 11
+  }
+}

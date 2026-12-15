@@ -1,0 +1,12 @@
+module Spec.Language.Chapter1.TypeInference.ValueRestriction
+
+use std.errors
+
+// BNF: Let binding + value restriction（docs/spec/1-2-types-Inference.md §C.3）
+var cell = []
+
+let reuse = cell
+
+fn main() -> Str {
+  "value-restriction"
+}

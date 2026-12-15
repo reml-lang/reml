@@ -1,0 +1,41 @@
+module Runtime.Smoke.CollectionsCollectBuffer
+
+use std.collections.buffer as Work
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+
+fn has_count(audit: std.system.audit.AuditEnvelope) -> Bool {
+  Map.contains_key(audit.metadata, "collector.items_accepted")
+}
+
+fn main() -> Int {
+  let values = List.singleton(9) |> List.push_back(5) |> List.push_back(7)
+  let ordered = match Iter.collect_buffer(List.iter(values)) with
+    | Ok({ value, audit }) -> {
+        match Work.pop(value) with
+        | Some(7) -> Work.len(value) == 2 && value[0] == 9 && has_count(audit)
+        | _ -> false
+      }
+    | _ -> false
+  let empty: Iter<Int> = Iter.empty()
+  let empty_ok = match Iter.collect_buffer(empty) with
+    | Ok({ value, audit }) -> Work.len(value) == 0 && has_count(audit)
+    | _ -> false
+  let failed_item: Result<Int, Str> = Err("source item")
+  let item_ok = match Iter.collect_buffer(Iter.once(failed_item)) with
+    | Ok(outcome) -> {
+        match Work.pop(outcome.value) with
+        | Some(Err(message)) -> message == "source item"
+        | _ -> false
+      }
+    | Err(_) -> false
+  let owned = match Iter.collect_buffer(Iter.once(Slot(31))) with
+    | Ok(outcome) -> {
+        match Work.pop(outcome.value) with
+        | Some(slot) -> slot.value == 31
+        | _ -> false
+      }
+    | Err(_) -> false
+  if !ordered then 1 else if !empty_ok then 2 else if !item_ok then 3 else if !owned then 4 else 0
+}

@@ -1,0 +1,60 @@
+module RuntimeSmoke.StdParseLayoutS1
+
+use std.parse as Parse
+
+let profile = {
+  indent_token: "<indent>",
+  dedent_token: "<dedent>",
+  newline_token: "<newline>",
+  offside: true,
+  allow_mixed_tabs: false,
+}
+
+let indentation =
+  Parse.then(
+    Parse.string("  "),
+    Parse.then(Parse.indent_eq(3), Parse.indent_gt(2)),
+  )
+
+let layout_block =
+  Parse.then(
+    Parse.layout(profile),
+    Parse.then(
+      Parse.string("block"),
+      Parse.then(
+        Parse.layout_token(profile, "<newline>"),
+        Parse.then(
+          Parse.layout_token(profile, "<indent>"),
+          Parse.string("line"),
+        ),
+      ),
+    ),
+  )
+
+let wrong_layout =
+  Parse.then(
+    Parse.layout(profile),
+    Parse.then(
+      Parse.string("block"),
+      Parse.layout_token(profile, "<dedent>"),
+    ),
+  )
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let indent_ok = match Parse.run_partial(indentation, "  x", config).result.value with
+    | Some(_) -> true
+    | Option.None -> false
+  let layout_ok = match Parse.run_partial(layout_block, "block\n  line!", config).result.value with
+    | Some(_) -> true
+    | Option.None -> false
+  let indent_bad = match Parse.run(Parse.indent_eq(2), "x", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let layout_bad = match Parse.run(wrong_layout, "block\n  line", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  if indent_ok && layout_ok && indent_bad && layout_bad
+  then { println("std.parse layout s1=ok"); 0 }
+  else { println("std.parse layout s1=ng"); 1 }
+}

@@ -1,0 +1,12 @@
+{
+  "command": "config.lint",
+  "manifest": "../../libraries/std/config/tests/examples/cli/reml.toml",
+  "schema": "../../libraries/std/config/tests/examples/cli/schema.json",
+  "diagnostics": [],
+  "stats": {
+    "validated": true,
+    "manifest_loaded": true,
+    "schema_checked": true
+  },
+  "exit_code": 0
+}

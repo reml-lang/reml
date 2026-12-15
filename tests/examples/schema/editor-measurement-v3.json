@@ -1,0 +1,44 @@
+{
+  "schema": "reml.editor-measurement/3",
+  "run_id": "p1-fixture-run",
+  "sequence": 0,
+  "started_at_ns": 1000000,
+  "prototype": "p1-custom-canvas-editor",
+  "workload": "e0_ascii_insert",
+  "build_profile": "release",
+  "clock": "mach_continuous_time",
+  "environment": {
+    "macos": "15.6",
+    "architecture": "arm64",
+    "machine_model": "fixture",
+    "display_refresh_hz": 120,
+    "power_source": "ac",
+    "git_revision": "fixture"
+  },
+  "event": "edit_pipeline",
+  "buffer_bytes_before": 12,
+  "stages": [
+    { "name": "input_dispatch", "start_offset_ns": null, "end_offset_ns": null, "omitted_reason": "programmatic workload" },
+    { "name": "ime_transform", "start_offset_ns": null, "end_offset_ns": null, "omitted_reason": "direct command" },
+    { "name": "edit_apply", "start_offset_ns": 0, "end_offset_ns": 100, "omitted_reason": null },
+    { "name": "index_update", "start_offset_ns": 100, "end_offset_ns": 150, "omitted_reason": null },
+    { "name": "highlight_update", "start_offset_ns": 150, "end_offset_ns": 250, "omitted_reason": null },
+    { "name": "layout_shape", "start_offset_ns": 250, "end_offset_ns": 500, "omitted_reason": null },
+    { "name": "glyph_cache", "start_offset_ns": 500, "end_offset_ns": 550, "omitted_reason": null },
+    { "name": "raster", "start_offset_ns": 550, "end_offset_ns": 900, "omitted_reason": null },
+    { "name": "present_return", "start_offset_ns": 900, "end_offset_ns": 1000, "omitted_reason": null }
+  ],
+  "total_ns": 1000,
+  "outcome": "success",
+  "failure_reason": null,
+  "correctness": {
+    "initial_buffer_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "final_buffer_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "command_count": 1,
+    "first_failing_command": null,
+    "state_digest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "layout_digest_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "pixel_digest_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "revisions": { "document": 1, "layout": 1, "highlight": 1 }
+  }
+}

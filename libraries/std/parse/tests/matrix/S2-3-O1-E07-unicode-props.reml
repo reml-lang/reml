@@ -1,0 +1,32 @@
+module Spec.Matrix.S2_3.O1.UnicodeProps
+
+use std.parse as Parse
+use std.parse as Lex
+
+let parser_category =
+  Lex.unicode_category("Lu")
+    |> skip_r(Lex.string("!"))
+    |> rule_with("unicode_category")
+
+let parser_script =
+  Lex.unicode_script("Han")
+    |> skip_r(Lex.string("!"))
+    |> rule_with("unicode_script")
+
+let parser_property =
+  Lex.unicode_property("White_Space")
+    |> skip_r(Lex.string("!"))
+    |> rule_with("unicode_property")
+
+fn is_some<T>(value: Option<T>) -> Bool =
+  match value with
+    | Some(_) -> true
+    | Option.None -> false
+
+fn main() -> Str {
+  let ok =
+    is_some(Parse.run(parser_category, "A!", Parse.run_config.default()).value)
+      && is_some(Parse.run(parser_script, "漢!", Parse.run_config.default()).value)
+      && is_some(Parse.run(parser_property, " !", Parse.run_config.default()).value)
+  if ok then "ok" else "error"
+}

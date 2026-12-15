@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { nav, sitePages } from '../lib/docs.mjs';
+
+const links = [...sitePages.map((x) => ({ label: x.label, url: x.page.url })), ...nav.map((s) => ({ label: s.title, url: s.index.url }))];
+---
+<Base title="ページが見つかりません" noindex current="404" crumbs={[{ label: 'ページが見つかりません' }]}>
+  <main class="wide entry" id="main">
+    <div class="doc">
+      <h1>ページが見つかりません</h1>
+      <p>URL が変わったか、入力に誤りがある可能性があります。次のページから探してください。</p>
+      <ul>
+        {links.map((x) => <li><a href={x.url}>{x.label}</a></li>)}
+        <li><a href="/sitemap/">サイトマップ</a></li>
+      </ul>
+    </div>
+  </main>
+</Base>

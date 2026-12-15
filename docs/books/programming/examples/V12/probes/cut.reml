@@ -1,0 +1,8 @@
+module Book.V12.ProbeCut
+use std.parse as Parse
+fn main() -> int {
+  let parser = Parse.cut(Parse.int10())
+  match Parse.run(parser, "42", Parse.run_config.default()).value with
+  | Some(_) -> 0
+  | Option.None -> 1
+}

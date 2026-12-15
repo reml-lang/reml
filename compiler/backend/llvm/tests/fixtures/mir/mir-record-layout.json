@@ -1,0 +1,206 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {
+    "name": "reml-frontend",
+    "version": "0.0.0"
+  },
+  "target_contract": {
+    "name": "reml-backend-mir",
+    "version": "0.4"
+  },
+  "module": "mir_record_layout",
+  "functions": [
+    {
+      "name": "record_layout_point_yxz",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "record",
+              "type_name": {
+                "name": "Point"
+              },
+              "fields": [
+                {
+                  "key": {
+                    "name": "y"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 1,
+                      "raw": "1",
+                      "base": "base10"
+                    }
+                  }
+                },
+                {
+                  "key": {
+                    "name": "x"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 2,
+                      "raw": "2",
+                      "base": "base10"
+                    }
+                  }
+                },
+                {
+                  "key": {
+                    "name": "z"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 3,
+                      "raw": "3",
+                      "base": "base10"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "record_layout_point_xzy",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "record",
+              "type_name": {
+                "name": "Point"
+              },
+              "fields": [
+                {
+                  "key": {
+                    "name": "x"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 10,
+                      "raw": "10",
+                      "base": "base10"
+                    }
+                  }
+                },
+                {
+                  "key": {
+                    "name": "z"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 30,
+                      "raw": "30",
+                      "base": "base10"
+                    }
+                  }
+                },
+                {
+                  "key": {
+                    "name": "y"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 20,
+                      "raw": "20",
+                      "base": "base10"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "record_layout_duplicate_fields",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "record",
+              "type_name": {
+                "name": "Dup"
+              },
+              "fields": [
+                {
+                  "key": {
+                    "name": "a"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 1,
+                      "raw": "1",
+                      "base": "base10"
+                    }
+                  }
+                },
+                {
+                  "key": {
+                    "name": "a"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 2,
+                      "raw": "2",
+                      "base": "base10"
+                    }
+                  }
+                },
+                {
+                  "key": {
+                    "name": "b"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 3,
+                      "raw": "3",
+                      "base": "base10"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    }
+  ]
+}

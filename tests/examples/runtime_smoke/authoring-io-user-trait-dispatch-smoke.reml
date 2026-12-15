@@ -1,0 +1,48 @@
+module Runtime.Smoke.AuthoringIoUserTraitDispatch
+use std.text as Text
+
+type LocalReader = new Int
+type LocalWriter = new Int
+type AlternateReader = new Int
+impl Reader for LocalReader {
+  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} {
+    buf[0] = 65 as UInt8
+    Ok(1)
+  }
+  fn read_exact(self: LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} { Ok(Text.utf8.encode("Reml")) }
+}
+impl Reader for AlternateReader {
+  fn read(self: AlternateReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} {
+    buf[0] = 255 as UInt8
+    Ok(1)
+  }
+  fn read_exact(self: AlternateReader, size: Int) -> Result<Bytes, IoError> !{io, mut} { Ok(Text.utf8.encode("alternate")) }
+}
+impl Writer for LocalWriter {
+  fn write(self: LocalWriter, buf: Bytes) -> Result<Int, IoError> !{io, mut} { Ok(4) }
+  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, mut} { Ok(()) }
+}
+fn read_count<R: Reader>(reader: R, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { reader.read(buf) }
+fn write_count<W: Writer>(writer: W, buf: Bytes) -> Result<Int, IoError> !{io, mut} { writer.write(buf) }
+fn forwarded<R: Reader>(reader: R, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { read_count(reader, buf) }
+fn main() -> Int !{io, mut, mem, panic, read} {
+  let reader = LocalReader(0)
+  let writer = LocalWriter(0)
+  let octet = 0 as UInt8
+  let buffer = Buffer([octet, octet, octet, octet, octet, octet, octet, octet, octet])
+  let bytes = Text.utf8.encode("Reml")
+  let alternate = match forwarded(AlternateReader(0), buffer) with | Ok(value) -> value | Err(_) -> 0
+  let alternate_byte = buffer[0]
+  match forwarded(reader, buffer) with
+  | Err(_) -> 1
+  | Ok(read) -> {
+    match write_count(writer, bytes) with
+    | Err(_) -> 2
+    | Ok(written) -> {
+      if read == 1 && alternate == 1 && written == 4 && alternate_byte == (255 as UInt8) && buffer[0] == (65 as UInt8) && Result.is_ok(writer.flush()) && Result.is_ok(reader.read_exact(4)) {
+        let _ = println("user Reader Writer dispatch")
+        0
+      } else { 3 }
+    }
+  }
+}

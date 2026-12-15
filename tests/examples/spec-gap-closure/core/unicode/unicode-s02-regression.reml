@@ -1,0 +1,15 @@
+module Spec.GapClosure.Std.Unicode.S02
+
+use builtin.std.text
+use builtin.std.text.unicode
+
+fn main() -> Int {
+  let _ = println("[unicode-s02] start")
+  let folded = std.text.unicode.to_casefold("REML")
+  let _ = println("[unicode-s02] to_casefold done")
+  let folded_len = std.text.len(folded)
+  let same_codepoint = std.text.unicode.eq_codepoint(folded, "reml")
+  let diff_bytes = std.text.unicode.eq_bytes("reml", "rem")
+  let _ = println("[unicode-s02] compare/len done")
+  if folded_len == 4 && same_codepoint && !diff_bytes then 0 else 1
+}

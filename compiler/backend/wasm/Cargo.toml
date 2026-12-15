@@ -1,0 +1,16 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_wasm_codegen"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+wasmparser = "=0.255.0"
+wasm-encoder = { version = "=0.255.0", features = ["wasmparser"] }
+wasi-preview1-component-adapter-provider = "=47.0.3"
+wit-component = "=0.255.0"
+wit-parser = "=0.255.0"
+
+[dev-dependencies]
+wat = "=1.255.0"

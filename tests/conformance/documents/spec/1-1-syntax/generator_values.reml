@@ -1,0 +1,4 @@
+fn numbers() -> Generator<int> {
+  yield 40
+  yield 2
+}

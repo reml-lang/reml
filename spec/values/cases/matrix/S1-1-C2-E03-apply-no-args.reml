@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.C2.ApplyNoArgs
+
+use std.errors
+
+fn answer() -> Int = 42
+
+fn main() -> Int {
+  answer()
+}

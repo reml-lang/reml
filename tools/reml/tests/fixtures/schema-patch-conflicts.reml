@@ -1,0 +1,109 @@
+use std.collections.list as List
+use std.encode.schema as Schema
+
+fn required_is(patch: Patch<Json>, initial: Bool, expected: Bool) -> Bool {
+  let original: Schema<Json> = if initial then
+    Schema.schema("Envelope#field=trace_id:int:required", |_builder| ())
+  else
+    Schema.schema("Envelope#field=trace_id:int:optional", |_builder| ())
+  let diff = Schema.diff(original, Schema.apply_patch(original, patch))
+  match List.head(diff.modified) with
+    | Some(change) -> change.previous.required == initial && change.current.required == expected
+    | Option.None -> initial == expected
+}
+
+fn required_conflict(left: Patch<Json>, right: Patch<Json>, expected: Bool) -> Bool {
+  match Schema.merge_patches(left, right) with
+    | Err(PatchConflict.Required(field, left, right)) ->
+        field == "trace_id" && left == expected && right != expected
+    | _ -> false
+}
+
+fn description_conflict() -> Bool {
+  let left: Patch<Json> = Schema.set_description("trace_id", None)
+  let right: Patch<Json> = Schema.set_description("trace_id", Some("監査ID"))
+  match Schema.merge_patches(left, right) with
+    | Err(PatchConflict.Description(field, Option.None, Some(text))) ->
+        field == "trace_id" && text == "監査ID"
+    | _ -> false
+}
+
+fn field_type_conflict() -> Bool {
+  let left: Patch<Json> = Schema.replace_field_type("trace_id", "integer")
+  let right: Patch<Json> = Schema.replace_field_type("trace_id", "String")
+  match Schema.merge_patches(left, right) with
+    | Err(PatchConflict.FieldType(field, left, right)) ->
+        field == "trace_id" && left == "Int" && right == "String"
+    | _ -> false
+}
+
+fn independent_attributes(optional: Patch<Json>) -> Bool {
+  let original: Schema<Json> = Schema.schema("Envelope#field=trace_id:int:required:desc=Old", |_builder| ())
+  let annotation: Patch<Json> = Schema.set_description("trace_id", Some("New"))
+  match Schema.merge_patches(optional, annotation) with
+    | Ok(merged) -> {
+        let combined = Schema.combine_patches(Schema.identity_patch(), merged)
+        let changes = Schema.diff(original, Schema.apply_patch(original, combined))
+        match List.head(changes.modified) with
+          | Some(change) ->
+              match change.current.description with
+                | Some(text) -> !change.current.required && text == "New"
+                | Option.None -> false
+          | Option.None -> false
+      }
+    | Err(_) -> false
+}
+
+fn same_effect(ordered: Patch<Json>, optional: Patch<Json>) -> Bool {
+  match Schema.merge_patches(ordered, optional) with
+    | Ok(merged) ->
+        match Schema.merge_patches(merged, Schema.identity_patch()) with
+          | Ok(reused) -> required_is(reused, true, false)
+          | Err(_) -> false
+    | Err(_) -> false
+}
+
+fn distinct_fields(optional: Patch<Json>) -> Bool {
+  let original: Schema<Json> = Schema.schema("Envelope#field=trace_id:int,field=span_id:int", |_builder| ())
+  let span = Schema.set_required("span_id", false)
+  match Schema.merge_patches(span, optional) with
+    | Ok(merged) -> {
+        let changes = Schema.diff(original, Schema.apply_patch(original, merged))
+        List.length(changes.modified) == 2
+      }
+    | Err(_) -> false
+}
+
+fn first_conflict() -> Bool {
+  let left: Patch<Json> = Schema.combine_patches(
+    Schema.set_required("trace_id", true),
+    Schema.replace_field_type("span_id", "Int"),
+  )
+  let right: Patch<Json> = Schema.combine_patches(
+    Schema.set_required("trace_id", false),
+    Schema.replace_field_type("span_id", "String"),
+  )
+  match Schema.merge_patches(left, right) with
+    | Err(PatchConflict.FieldType(field, left, right)) ->
+        field == "span_id" && left == "Int" && right == "String"
+    | _ -> false
+}
+
+fn main() -> Int {
+  let required: Patch<Json> = Schema.set_required("trace_id", true)
+  let optional: Patch<Json> = Schema.set_required("trace_id", false)
+  let optional_last = Schema.combine_patches(required, optional)
+  let required_last = Schema.combine_patches(optional, required)
+  if !required_is(optional_last, true, false) then 1
+  else if !required_is(required_last, false, true) then 2
+  else if !required_conflict(required, optional, true) then 3
+  else if !required_conflict(optional, required, false) then 4
+  else if !same_effect(optional, optional) then 5
+  else if !same_effect(optional_last, optional) then 6
+  else if !independent_attributes(optional) then 7
+  else if !description_conflict() then 8
+  else if !field_type_conflict() then 9
+  else if !distinct_fields(optional) then 10
+  else if !first_conflict() then 11
+  else 0
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "reml.std-parse-rule-plan-contract/1",
+  "format_version": 1,
+  "legacy_plan_version": 1,
+  "envelope_fields": ["version", "entry_rule", "input_kind", "plan", "rules"],
+  "rule_fields": ["id", "name", "input_kind", "root", "output", "callback"],
+  "reference_operation": "rule_ref",
+  "verifier_diagnostics": [
+    "parse.plan.rule_version_unsupported",
+    "parse.plan.rule_table_empty",
+    "parse.plan.rule_id_duplicate",
+    "parse.plan.rule_name_duplicate",
+    "parse.plan.rule_input_kind_mismatch",
+    "parse.plan.rule_uninitialized",
+    "parse.plan.rule_root_out_of_bounds",
+    "parse.plan.entry_rule_missing",
+    "parse.plan.rule_reference_missing",
+    "parse.plan.zero_consumption_rule_cycle",
+    "parse.plan.rule_context_required"
+  ]
+}

@@ -1,0 +1,31 @@
+module Runtime.Smoke.StdCanonicalParseRunWithCstRenderLeafIdentifier
+
+use std.parse as Parse
+use std.text.pretty as Pretty
+
+fn identifier() -> Parser<Str> {
+  Parse.identifier()
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-run-with-cst-render-leaf-identifier] start")
+  let input = "answer"
+  let result = std.parse.cst.run_with_cst(identifier(), input, Parse.run_config.default())
+  match result.value with
+    | Some(output) -> {
+      let rendered =
+        Pretty.render(
+          Pretty.cst_doc(Pretty.cst_printer(), output.cst),
+          80
+        )
+      let _ = println(rendered)
+      if rendered == "answer" then {
+        let _ = println("[std-canonical-parse-run-with-cst-render-leaf-identifier] checkpoint: rendered-leaf")
+        let _ = println("[std-canonical-parse-run-with-cst-render-leaf-identifier] end")
+        0
+      } else {
+        1
+      }
+    }
+    | Option.None -> 1
+}

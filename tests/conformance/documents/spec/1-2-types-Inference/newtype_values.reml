@@ -1,0 +1,11 @@
+type alias Id = i64
+type UserId = new i64
+
+fn keep_user(value: UserId) -> UserId = value
+
+fn main() -> int {
+  let raw: Id = 42
+  let wrapped: UserId = keep_user(UserId(raw))
+  let _ = wrapped
+  raw
+}

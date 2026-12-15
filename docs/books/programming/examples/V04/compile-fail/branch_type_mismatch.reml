@@ -1,0 +1,9 @@
+module Book.V04.BranchTypeMismatch
+
+fn choose_label(enabled: bool) -> string {
+  if enabled then "ready" else 0
+}
+
+fn main() -> int {
+  0
+}

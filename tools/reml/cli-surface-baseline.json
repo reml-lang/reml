@@ -1,0 +1,2218 @@
+{
+  "schema": "reml.cli-surface-baseline/1",
+  "generated_from": [
+    "README.md",
+    "README.ja.md",
+    "docs/README.md",
+    "spec/**/*.md",
+    "docs/guides/**/*.md",
+    "docs/reference/README.md",
+    "docs/reference/ecosystem/community-content.md",
+    "docs/reference/ecosystem/community-handbook.md",
+    "tools/reference/developer-toolchain.md",
+    "docs/reference/ecosystem/ecosystem-overview.md",
+    "tools/reml/reference/package-manager-cli.md",
+    "tools/reml/reference/registry-distribution.md",
+    "docs/reference/ecosystem/risk-governance.md",
+    "docs/reference/ecosystem/roadmap-metrics.md",
+    "docs/reference/ecosystem/runtime-profile-package.md",
+    "docs/reference/execution/README.md",
+    "compiler/execution/reference/execution-modes.md",
+    "compiler/execution/reference/language-implementation.md",
+    "runtime/profiles/audio/reference.md",
+    "runtime/profiles/host/reference.md",
+    "runtime/profiles/package/reference.md",
+    "runtime/profiles/service/reference.md",
+    "runtime/profiles/system/reference.md",
+    "runtime/profiles/web/reference.md",
+    "runtime/profiles/gpu-gui/reference.md",
+    "runtime/hosts/wasi/async-semantics.md",
+    "compiler/backend/wasm/reference.md",
+    "spec/boundaries/cases/README.md",
+    "spec/compile-time/cases/README.md",
+    "spec/control/cases/README.md",
+    "spec/grammar/cases/README.md",
+    "spec/source/cases/README.md",
+    "spec/values/cases/README.md",
+    "libraries/plugins/core-parse/reference.md",
+    "libraries/plugins/extension-plugin-runtime.md",
+    "libraries/plugins/hardware/reference.md",
+    "libraries/plugins/memory/reference.md",
+    "libraries/plugins/encoding/reference.md",
+    "libraries/plugins/locale/reference.md",
+    "libraries/plugins/math/reference.md",
+    "libraries/plugins/net/reference.md",
+    "libraries/plugins/observe/reference.md",
+    "libraries/plugins/official-plugins-overview.md",
+    "libraries/plugins/testing/reference.md",
+    "libraries/plugins/time/reference.md",
+    "libraries/plugins/process/reference.md",
+    "libraries/plugins/realtime/reference.md",
+    "libraries/plugins/signal/reference.md",
+    "libraries/plugins/system/reference.md",
+    "docs/reference/project/code-style-guide.md",
+    "docs/reference/project/glossary.md",
+    "docs/reference/project/overview.md",
+    "docs/reference/project/project-purpose.md",
+    "docs/reference/stdlib-api/README.md",
+    "libraries/std/internal.md",
+    "libraries/std/language-api-context.md",
+    "libraries/std/collections/reference.md",
+    "libraries/std/concurrency/reference.md",
+    "libraries/std/crypto-identity/reference.md",
+    "libraries/std/db/reference.md",
+    "libraries/std/encode/reference.md",
+    "libraries/std/errors/reference.md",
+    "libraries/std/interop/reference.md",
+    "libraries/std/io/reference.md",
+    "libraries/std/math/reference.md",
+    "libraries/std/net/reference.md",
+    "libraries/std/observability/reference.md",
+    "libraries/std/parse/reference.md",
+    "libraries/std/path/reference.md",
+    "libraries/std/platform/reference.md",
+    "libraries/std/system/reference.md",
+    "libraries/std/testing/reference.md",
+    "libraries/std/text/reference.md",
+    "libraries/std/time/reference.md",
+    "libraries/std/tools/reference.md",
+    "libraries/std/stdlib-overview.md",
+    "libraries/std/stdlib-selection-and-layering.md"
+  ],
+  "observed_form_count": 130,
+  "unclassified_form_count": 0,
+  "forms": [
+    {
+      "form": "`reml --help`",
+      "command_id": "root.help",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "form": "`reml --version`",
+      "command_id": "root.version",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "form": "`reml <command>`",
+      "command_id": "root",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "form": "`reml add --suggest [検索語] --offline-index PATH`",
+      "command_id": "add",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 255
+        }
+      ]
+    },
+    {
+      "form": "`reml add --suggest`",
+      "command_id": "add",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "form": "`reml add <package>[@<constraint>]`",
+      "command_id": "add",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 261
+        }
+      ]
+    },
+    {
+      "form": "`reml add NEW --replace OLD --offline-index PATH/index.json`",
+      "command_id": "add",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 309
+        }
+      ]
+    },
+    {
+      "form": "`reml add`",
+      "command_id": "add",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 104
+        },
+        {
+          "path": "libraries/plugins/core-parse/reference.md",
+          "line": 273
+        },
+        {
+          "path": "libraries/plugins/extension-plugin-runtime.md",
+          "line": 59
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 247
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 255
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 288
+        },
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 200
+        }
+      ]
+    },
+    {
+      "form": "`reml ai-review`",
+      "command_id": "ai",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 394
+        }
+      ]
+    },
+    {
+      "form": "`reml ai-suggest`",
+      "command_id": "ai",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 393
+        }
+      ]
+    },
+    {
+      "form": "`reml architecture check --policy POLICY.json PROJECT_ROOT`",
+      "command_id": "architecture.check",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 229
+        }
+      ]
+    },
+    {
+      "form": "`reml architecture check`",
+      "command_id": "architecture.check",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/tooling/reml-cli-current.ja.md",
+          "line": 86
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.md",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "form": "`reml audit fetch`",
+      "command_id": "audit.fetch",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 437
+        }
+      ]
+    },
+    {
+      "form": "`reml build --emit-metadata`",
+      "command_id": "build",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "form": "`reml build --engine aot demo`",
+      "command_id": "build",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 107
+        }
+      ]
+    },
+    {
+      "form": "`reml build --target desktop-x86_64 --emit-metadata build/target.json`",
+      "command_id": "build",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "form": "`reml build --target`",
+      "command_id": "build",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 68
+        }
+      ]
+    },
+    {
+      "form": "`reml build .`",
+      "command_id": "build",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/compiler/webassembly.md",
+          "line": 46
+        },
+        {
+          "path": "docs/guides/ffi/ffi-build-integration-guide.md",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "form": "`reml build/test`",
+      "command_id": "build",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/roadmap-metrics.md",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "form": "`reml build`",
+      "command_id": "build",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/backend/wasm/reference.md",
+          "line": 57
+        },
+        {
+          "path": "compiler/backend/wasm/reference.md",
+          "line": 200
+        },
+        {
+          "path": "compiler/backend/wasm/reference.md",
+          "line": 383
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 85
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 333
+        },
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 270
+        },
+        {
+          "path": "docs/reference/ecosystem/risk-governance.md",
+          "line": 68
+        },
+        {
+          "path": "docs/reference/ecosystem/roadmap-metrics.md",
+          "line": 68
+        },
+        {
+          "path": "libraries/plugins/locale/reference.md",
+          "line": 20
+        },
+        {
+          "path": "libraries/std/io/reference.md",
+          "line": 1201
+        },
+        {
+          "path": "spec/boundaries/native-interop.md",
+          "line": 284
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 121
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 303
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 680
+        }
+      ]
+    },
+    {
+      "form": "`reml cache inspect\\|prune --cache-dir <path>`",
+      "command_id": "cache",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 357
+        }
+      ]
+    },
+    {
+      "form": "`reml check --emit-diagnostics`",
+      "command_id": "check",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/parse/reference.md",
+          "line": 2275
+        }
+      ]
+    },
+    {
+      "form": "`reml check --output json <fixture>`",
+      "command_id": "check",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/project/code-style-guide.md",
+          "line": 249
+        }
+      ]
+    },
+    {
+      "form": "`reml check .`",
+      "command_id": "check",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/ffi/ffi-build-integration-guide.md",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "form": "`reml check`",
+      "command_id": "check",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/dsl/conductor-pattern.md",
+          "line": 63
+        },
+        {
+          "path": "docs/guides/dsl/plugin-authoring.md",
+          "line": 36
+        },
+        {
+          "path": "docs/guides/tooling/benchmarks.md",
+          "line": 44
+        },
+        {
+          "path": "docs/reference/project/project-purpose.md",
+          "line": 263
+        },
+        {
+          "path": "spec/boundaries/tests.md",
+          "line": 57
+        },
+        {
+          "path": "spec/grammar/grammar.md",
+          "line": 486
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 142
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 206
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 212
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 121
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 408
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 679
+        }
+      ]
+    },
+    {
+      "form": "`reml commands inspect --output json`",
+      "command_id": "commands.inspect",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/ecosystem-overview.md",
+          "line": 10
+        },
+        {
+          "path": "docs/reference/project/glossary.md",
+          "line": 233
+        },
+        {
+          "path": "libraries/plugins/official-plugins-overview.md",
+          "line": 13
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "form": "`reml contributor guide`",
+      "command_id": "contributor.guide",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 188
+        }
+      ]
+    },
+    {
+      "form": "`reml debug --dap`",
+      "command_id": "debug",
+      "implementation_stage": "planned_or_deferred",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 324
+        }
+      ]
+    },
+    {
+      "form": "`reml engine inspect --output json`",
+      "command_id": "engine.inspect",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/compiler/std-parse-practical-guide.md",
+          "line": 19
+        },
+        {
+          "path": "docs/guides/compiler/webassembly.md",
+          "line": 107
+        },
+        {
+          "path": "libraries/std/parse/reference.md",
+          "line": 34
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 356
+        }
+      ]
+    },
+    {
+      "form": "`reml export-c . --output-dir <出力ディレクトリ>`",
+      "command_id": "export-c",
+      "implementation_stage": "experimental",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "docs/guides/ffi/ffi-build-integration-guide.md",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "form": "`reml feedback submit`",
+      "command_id": "feedback.submit",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 254
+        }
+      ]
+    },
+    {
+      "form": "`reml fmt --check --profile canonical <fixture>`",
+      "command_id": "fmt",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/project/code-style-guide.md",
+          "line": 248
+        }
+      ]
+    },
+    {
+      "form": "`reml fmt --check`",
+      "command_id": "fmt",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 402
+        }
+      ]
+    },
+    {
+      "form": "`reml fmt`",
+      "command_id": "fmt",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 142
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 185
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 202
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 206
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 402
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 408
+        }
+      ]
+    },
+    {
+      "form": "`reml language migrate [--report json] <source>`",
+      "command_id": "language.migrate",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 393
+        }
+      ]
+    },
+    {
+      "form": "`reml language profile`",
+      "command_id": "language.profile",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 392
+        }
+      ]
+    },
+    {
+      "form": "`reml lsp --stdio`",
+      "command_id": "lsp",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/lsp/lsp-integration.md",
+          "line": 7
+        },
+        {
+          "path": "docs/guides/lsp/lsp-integration.md",
+          "line": 13
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.ja.md",
+          "line": 85
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.md",
+          "line": 83
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 120
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 109
+        }
+      ]
+    },
+    {
+      "form": "`reml manifest sync`",
+      "command_id": "manifest",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 219
+        }
+      ]
+    },
+    {
+      "form": "`reml measure`",
+      "command_id": "measure",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 667
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.ja.md",
+          "line": 86
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.md",
+          "line": 84
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 356
+        }
+      ]
+    },
+    {
+      "form": "`reml new --template`",
+      "command_id": "new",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 124
+        },
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 269
+        }
+      ]
+    },
+    {
+      "form": "`reml new <path>`",
+      "command_id": "new",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 233
+        }
+      ]
+    },
+    {
+      "form": "`reml new demo --template lite`",
+      "command_id": "new",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 126
+        }
+      ]
+    },
+    {
+      "form": "`reml new demo --template minimal`",
+      "command_id": "new",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 107
+        }
+      ]
+    },
+    {
+      "form": "`reml new`",
+      "command_id": "new",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 103
+        },
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 124
+        },
+        {
+          "path": "libraries/std/encode/reference.md",
+          "line": 153
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 140
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 200
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 227
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin ...`",
+      "command_id": "plugin",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "libraries/plugins/extension-plugin-runtime.md",
+          "line": 1312
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin dry-run`",
+      "command_id": "plugin",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "docs/guides/dsl/plugin-authoring.md",
+          "line": 3
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 642
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin install --bundle <bundle> --dev`",
+      "command_id": "plugin.install",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/plugins/core-parse/reference.md",
+          "line": 665
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin install --dev --bundle <path>`",
+      "command_id": "plugin.install",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 640
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin install <plugin-ref>`",
+      "command_id": "plugin.install",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/plugins/extension-plugin-runtime.md",
+          "line": 136
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 639
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin install`",
+      "command_id": "plugin.install",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/plugins/core-parse/reference.md",
+          "line": 274
+        },
+        {
+          "path": "libraries/plugins/core-parse/reference.md",
+          "line": 276
+        },
+        {
+          "path": "libraries/plugins/extension-plugin-runtime.md",
+          "line": 60
+        },
+        {
+          "path": "libraries/plugins/extension-plugin-runtime.md",
+          "line": 902
+        },
+        {
+          "path": "libraries/plugins/official-plugins-overview.md",
+          "line": 17
+        },
+        {
+          "path": "spec/boundaries/dsl.md",
+          "line": 294
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 289
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 682
+        },
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 394
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin install|verify|dry-run reml:...`",
+      "command_id": "plugin.action",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/plugins/extension-plugin-runtime.md",
+          "line": 160
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin revoke <id>`",
+      "command_id": "plugin.revoke",
+      "implementation_stage": "planned_or_deferred",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/plugins/core-parse/reference.md",
+          "line": 695
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin status`",
+      "command_id": "plugin.status",
+      "implementation_stage": "planned_or_deferred",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/plugins/core-parse/reference.md",
+          "line": 694
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin verify`",
+      "command_id": "plugin.verify",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/dsl/plugin-authoring.md",
+          "line": 3
+        },
+        {
+          "path": "libraries/plugins/extension-plugin-runtime.md",
+          "line": 232
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 641
+        }
+      ]
+    },
+    {
+      "form": "`reml plugin`",
+      "command_id": "plugin",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 633
+        }
+      ]
+    },
+    {
+      "form": "`reml profile SOURCE`",
+      "command_id": "profile",
+      "implementation_stage": "planned_or_deferred",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 356
+        }
+      ]
+    },
+    {
+      "form": "`reml publish --dry-run`",
+      "command_id": "publish",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 107
+        }
+      ]
+    },
+    {
+      "form": "`reml publish --registry-dir PATH --token TOKEN`",
+      "command_id": "publish",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 304
+        }
+      ]
+    },
+    {
+      "form": "`reml publish --release-policy POLICY.json --release-evidence REQUEST.json`",
+      "command_id": "publish",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/risk-governance.md",
+          "line": 180
+        }
+      ]
+    },
+    {
+      "form": "`reml publish --targets listed`",
+      "command_id": "publish",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 12
+        },
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 156
+        }
+      ]
+    },
+    {
+      "form": "`reml publish`",
+      "command_id": "publish",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 105
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 588
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 681
+        },
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 224
+        },
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 392
+        }
+      ]
+    },
+    {
+      "form": "`reml registry accept-transfer ID --registry-dir PATH --token TOKEN`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 307
+        }
+      ]
+    },
+    {
+      "form": "`reml registry fetch --registry-dir PATH --project PATH`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 308
+        }
+      ]
+    },
+    {
+      "form": "`reml registry fetch`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 576
+        }
+      ]
+    },
+    {
+      "form": "`reml registry init --registry-dir PATH --policy PATH`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 303
+        }
+      ]
+    },
+    {
+      "form": "`reml registry init`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 572
+        }
+      ]
+    },
+    {
+      "form": "`reml registry inspect NAME --registry-dir PATH`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 305
+        }
+      ]
+    },
+    {
+      "form": "`reml registry list`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 568
+        }
+      ]
+    },
+    {
+      "form": "`reml registry login <alias\\|URL>`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 569
+        }
+      ]
+    },
+    {
+      "form": "`reml registry mutation-result NAME@VERSION`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 575
+        }
+      ]
+    },
+    {
+      "form": "`reml registry propose-transfer NAME --to PUBLISHER --registry-dir PATH --token TOKEN`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 306
+        }
+      ]
+    },
+    {
+      "form": "`reml registry propose-transfer`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 573
+        }
+      ]
+    },
+    {
+      "form": "`reml registry search --offline-index`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "form": "`reml registry search [検索語]`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 571
+        }
+      ]
+    },
+    {
+      "form": "`reml registry sync-license-policy --registry URL --cache PATH --license-trust TRUST --network-capability --audit-log PATH`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 608
+        }
+      ]
+    },
+    {
+      "form": "`reml registry sync`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 570
+        }
+      ]
+    },
+    {
+      "form": "`reml registry update-release NAME@VERSION`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 574
+        }
+      ]
+    },
+    {
+      "form": "`reml registry`",
+      "command_id": "registry",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 562
+        },
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 332
+        }
+      ]
+    },
+    {
+      "form": "`reml release kpi REQUEST.json`",
+      "command_id": "release.kpi",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/roadmap-metrics.md",
+          "line": 115
+        }
+      ]
+    },
+    {
+      "form": "`reml release performance REQUEST.json --fail-on-performance`",
+      "command_id": "release.performance",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/risk-governance.md",
+          "line": 112
+        }
+      ]
+    },
+    {
+      "form": "`reml release performance REQUEST.json`",
+      "command_id": "release.performance",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/roadmap-metrics.md",
+          "line": 74
+        }
+      ]
+    },
+    {
+      "form": "`reml release verify REQUEST.json --policy POLICY.json --artifact ARTIFACT`",
+      "command_id": "release.verify",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/risk-governance.md",
+          "line": 169
+        }
+      ]
+    },
+    {
+      "form": "`reml release verify REQUEST.json`",
+      "command_id": "release.verify",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/reference/ecosystem/risk-governance.md",
+          "line": 138
+        }
+      ]
+    },
+    {
+      "form": "`reml release verify`",
+      "command_id": "release.verify",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/tooling/reml-cli-current.ja.md",
+          "line": 86
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.md",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "form": "`reml run --capability ID`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "spec/control/effects.md",
+          "line": 844
+        }
+      ]
+    },
+    {
+      "form": "`reml run --capability io.watch`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/io/reference.md",
+          "line": 759
+        }
+      ]
+    },
+    {
+      "form": "`reml run --cpu-quota`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/concurrency/reference.md",
+          "line": 1138
+        }
+      ]
+    },
+    {
+      "form": "`reml run --engine <ID>`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "form": "`reml run --engine aot --capability ffi .`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/ffi/ffi-build-integration-guide.md",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "form": "`reml run --engine aot --capability ffi`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "spec/boundaries/native-interop.md",
+          "line": 284
+        }
+      ]
+    },
+    {
+      "form": "`reml run --engine aot`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 333
+        }
+      ]
+    },
+    {
+      "form": "`reml run --engine mir --experimental-effects`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 569
+        }
+      ]
+    },
+    {
+      "form": "`reml run --engine mir`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 569
+        }
+      ]
+    },
+    {
+      "form": "`reml run .`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/compiler/webassembly.md",
+          "line": 46
+        }
+      ]
+    },
+    {
+      "form": "`reml run`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/backend/wasm/reference.md",
+          "line": 58
+        },
+        {
+          "path": "compiler/backend/wasm/reference.md",
+          "line": 200
+        },
+        {
+          "path": "compiler/backend/wasm/reference.md",
+          "line": 204
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 27
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 29
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 73
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 112
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 667
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 669
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 681
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 687
+        },
+        {
+          "path": "docs/guides/compiler/webassembly.md",
+          "line": 58
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.ja.md",
+          "line": 5
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.md",
+          "line": 5
+        },
+        {
+          "path": "docs/reference/README.ja.md",
+          "line": 112
+        },
+        {
+          "path": "docs/reference/README.md",
+          "line": 107
+        },
+        {
+          "path": "docs/reference/project/code-style-guide.md",
+          "line": 250
+        },
+        {
+          "path": "libraries/plugins/locale/reference.md",
+          "line": 20
+        },
+        {
+          "path": "libraries/std/io/reference.md",
+          "line": 1193
+        },
+        {
+          "path": "libraries/std/io/reference.md",
+          "line": 1201
+        },
+        {
+          "path": "libraries/std/text/reference.md",
+          "line": 1466
+        },
+        {
+          "path": "spec/boundaries/native-interop.md",
+          "line": 284
+        },
+        {
+          "path": "spec/control/effects.md",
+          "line": 858
+        },
+        {
+          "path": "spec/control/effects.md",
+          "line": 858
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 121
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 355
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 527
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 688
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 700
+        }
+      ]
+    },
+    {
+      "form": "`reml schedule check MODEL.json`",
+      "command_id": "schedule.check",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/concurrency/reference.md",
+          "line": 1155
+        }
+      ]
+    },
+    {
+      "form": "`reml target list`",
+      "command_id": "target",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 7
+        },
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 16
+        },
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 173
+        }
+      ]
+    },
+    {
+      "form": "`reml target sync`",
+      "command_id": "target",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 166
+        }
+      ]
+    },
+    {
+      "form": "`reml target validate desktop-x86_64 && reml toolchain verify desktop-x86_64`",
+      "command_id": "target.validate_toolchain_verify",
+      "implementation_stage": "unimplemented",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "form": "`reml target validate`",
+      "command_id": "target",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 163
+        }
+      ]
+    },
+    {
+      "form": "`reml target`",
+      "command_id": "target",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 57
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 60
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 363
+        }
+      ]
+    },
+    {
+      "form": "`reml test --apply-snapshot FILE --approve-digest SHA256`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/plugins/testing/reference.md",
+          "line": 234
+        },
+        {
+          "path": "libraries/std/tools/reference.md",
+          "line": 274
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 556
+        }
+      ]
+    },
+    {
+      "form": "`reml test --compat-main`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/tools/reference.md",
+          "line": 270
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 511
+        }
+      ]
+    },
+    {
+      "form": "`reml test --engine mir --experimental-effects --effect-stage beta --capability runtime.io --io-fixture fixture.json example.reml`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/io/reference.md",
+          "line": 132
+        }
+      ]
+    },
+    {
+      "form": "`reml test --engine mir --io-fixture fixture.json example.reml`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/io/reference.md",
+          "line": 224
+        }
+      ]
+    },
+    {
+      "form": "`reml test --failed \"$source_file\"`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/tooling/testing.md",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "form": "`reml test --id TEST_ID --report json \"$source_file\"`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/tooling/testing.md",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "form": "`reml test --io-fixture`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/io/reference.md",
+          "line": 192
+        }
+      ]
+    },
+    {
+      "form": "`reml test --list --report json [PATH]`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 440
+        }
+      ]
+    },
+    {
+      "form": "`reml test --target desktop-x86_64 --runtime smoke`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "form": "`reml test --update-snapshots --id TEST_ID --snapshot-name NAME --candidate FILE SOURCE`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/tools/reference.md",
+          "line": 272
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 554
+        }
+      ]
+    },
+    {
+      "form": "`reml test`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 636
+        },
+        {
+          "path": "docs/reference/ecosystem/community-content.md",
+          "line": 270
+        },
+        {
+          "path": "libraries/std/io/reference.md",
+          "line": 1133
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 279
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 426
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain install --force`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 165
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain install --manifest SOURCE`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain install <profile>`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 16
+        },
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 75
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain install desktop-x86_64`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain list --home <path> --output json`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 92
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain list`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 74
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 47
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain prune`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 78
+        },
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 85
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain update --manifest SOURCE`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain update <profile>`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 76
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain verify <id> --home <path> --public-key <hex> --output json`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 92
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain verify <profile>`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 77
+        },
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain verify`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/runtime/cross-compilation.md",
+          "line": 157
+        }
+      ]
+    },
+    {
+      "form": "`reml toolchain`",
+      "command_id": "toolchain",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "tools/reference/developer-toolchain.md",
+          "line": 58
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 380
+        }
+      ]
+    },
+    {
+      "form": "`reml update PACKAGE[@REQUIREMENT] --offline-index PATH`",
+      "command_id": "update",
+      "implementation_stage": "experimental",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 295
+        }
+      ]
+    },
+    {
+      "form": "`reml update`",
+      "command_id": "update",
+      "implementation_stage": "experimental",
+      "current_owner": "none",
+      "sources": [
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 247
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 293
+        }
+      ]
+    },
+    {
+      "form": "`reml version --unicode --engine aot`",
+      "command_id": "root.version",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/plugins/locale/reference.md",
+          "line": 170
+        }
+      ]
+    },
+    {
+      "form": "`reml version --unicode`",
+      "command_id": "root.version",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/text/reference.md",
+          "line": 884
+        }
+      ]
+    },
+    {
+      "form": "`reml`",
+      "command_id": "root",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 23
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 269
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 274
+        },
+        {
+          "path": "docs/README.ja.md",
+          "line": 9
+        },
+        {
+          "path": "docs/README.md",
+          "line": 9
+        },
+        {
+          "path": "docs/guides/tooling/macos-development-setup.md",
+          "line": 70
+        },
+        {
+          "path": "docs/guides/tooling/macos-development-setup.md",
+          "line": 78
+        },
+        {
+          "path": "docs/guides/tooling/macos-development-setup.md",
+          "line": 97
+        },
+        {
+          "path": "docs/guides/tooling/macos-development-setup.md",
+          "line": 138
+        },
+        {
+          "path": "docs/guides/tooling/macos-development-setup.md",
+          "line": 138
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.ja.md",
+          "line": 5
+        },
+        {
+          "path": "docs/guides/tooling/reml-cli-current.md",
+          "line": 5
+        },
+        {
+          "path": "docs/reference/ecosystem/roadmap-metrics.md",
+          "line": 22
+        },
+        {
+          "path": "docs/reference/project/glossary.md",
+          "line": 233
+        },
+        {
+          "path": "docs/reference/project/glossary.md",
+          "line": 234
+        },
+        {
+          "path": "docs/reference/project/glossary.md",
+          "line": 245
+        },
+        {
+          "path": "libraries/plugins/core-parse/reference.md",
+          "line": 49
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 5
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 27
+        },
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 293
+        },
+        {
+          "path": "tools/reml/reference/registry-distribution.md",
+          "line": 293
+        }
+      ]
+    }
+  ]
+}

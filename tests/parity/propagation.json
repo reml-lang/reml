@@ -1,0 +1,42 @@
+[
+  {
+    "id": "try.expanded",
+    "source": "spec/control/cases/try/block-expanded.reml",
+    "status": 42, "stdout": "",
+    "jit": true
+  },
+  {
+    "id": "try.block",
+    "source": "tests/conformance/documents/spec/1-1-syntax/propagate_block.reml",
+    "status": 42, "stdout": "",
+    "jit": true
+  },
+  {
+    "id": "try.pipe",
+    "source": "tests/conformance/documents/spec/1-1-syntax/propagate_pipe.reml",
+    "status": 42, "stdout": ""
+  },
+  {
+    "id": "try.loop",
+    "source": "spec/control/cases/try/loop-result.reml",
+    "status": 42, "stdout": ""
+  },
+  {
+    "id": "try.cleanup",
+    "source": "spec/control/cases/try/block-current.reml",
+    "status": 11,
+    "stdout": "前段で失敗\nブロックの後始末\n関数の後始末\n",
+    "diagnostic": "migration.try_block.intermediate"
+  },
+  {
+    "id": "try.control",
+    "source": "tests/conformance/documents/spec/1-1-syntax/propagate_control.reml",
+    "status": 42, "stdout": "内側の後始末\n関数の後始末\n"
+  },
+  {
+    "id": "try.unsafe",
+    "source": "spec/control/cases/try/related-check.reml",
+    "status": 42, "stdout": "引数 2\n",
+    "mir_rejection": "execution.mir.unsafe_policy_denied"
+  }
+]

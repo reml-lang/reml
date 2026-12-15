@@ -1,0 +1,18 @@
+// Audit bridge sample for std.system.config
+@dsl_export(
+  name: "SystemConfigExport",
+  allows_effects: ["audit.emit", "io.fs"],
+  requires_capabilities: ["audit", "fs"],
+  stage_bounds: {
+    minimum = Stage.Beta,
+    current = Stage.Beta,
+    maximum = Stage.Stable,
+  }
+)
+fn register_audit_bridge(registry: CapabilityRegistry) {
+  registry.register("system.audit_bridge", |ctx| {
+    ctx.audit.log("bridge.stage", ctx.stage);
+    ctx.io.attach_path("/var/log/reml/audit.jsonl");
+    ctx
+  })
+}

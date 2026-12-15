@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.D1.LogicalAndLeftAssoc
+
+use std.errors
+
+fn main() -> Bool {
+  true && false && true
+}

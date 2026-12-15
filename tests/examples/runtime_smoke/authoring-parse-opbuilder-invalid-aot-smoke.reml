@@ -1,0 +1,12 @@
+module Runtime.Smoke.AuthoringParseOpBuilderInvalidAot
+
+use std.parse as Parse
+use std.parse.op.OpBuilder
+
+fn main() -> Int {
+  let invalid = OpBuilder.new().level(10, "unknown_fixity", ["+"])
+  let parser = invalid.build(Parse.ok(()))
+  match Parse.run(parser, "", Parse.run_config.default()).value with
+  | Option.None -> { println("authoring parse opbuilder invalid aot=rejected"); 0 }
+  | Some(_) -> { println("authoring parse opbuilder invalid aot=ng"); 1 }
+}

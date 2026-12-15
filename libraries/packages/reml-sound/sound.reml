@@ -1,0 +1,448 @@
+module sound
+use std.io as IO
+use std.path as Paths
+use package(AudioProfile).profile.audio as Low
+
+pub type Frame = { index: int }
+pub type FrameCount = { count: int }
+pub type alias Clip = AudioClip
+pub type alias Track = AudioTrack
+pub type alias TakeId = AudioTakeId
+pub type alias Take = AudioTake
+pub type RecordingAction = Check | Finish | Discard
+pub type alias Voice = AudioVoice
+pub type Loop<K> = { key: K, clip: Clip, bus: int, exit_fade: FrameCount }
+pub type Mix<K> = { layers: List<Loop<K>> }
+pub type Step<M, A> = { model: M, actions: List<A> }
+pub type Command<A> = { tick: int, order: int, action: A }
+pub type Cue = { at: Frame, gain: float, pan: float, fade: FrameCount, repeat: bool, bus: int }
+
+pub fn frame(index: int) -> Frame = { index: index }
+pub fn frames(count: int) -> FrameCount = { count: count }
+
+// 描画ごとではなく、固定更新ごとに一度だけ番号を付ける。
+pub fn commands<A>(tick: int, actions: List<A>) -> List<Command<A>> =
+  [for i in 0..len(actions) -> { tick, order: i, action: actions[i] }]
+
+pub fn looping<K>(key: K, clip: Clip, bus: int, exit_fade: FrameCount) -> Loop<K> =
+  { key, clip, bus, exit_fade }
+
+pub fn mix<K>(layers: List<Loop<K>>) -> Mix<K> = { layers: layers }
+
+pub fn apply_mix<K>(session: &mut AudioSession, desired: Mix<K>, identify: (K) -> int) -> Result<(), AudioError> {
+  let layers: List<AudioLoop> = [for layer in desired.layers -> {
+    key: identify(layer.key), clip: layer.clip, bus: layer.bus, exit_fade: layer.exit_fade.count
+  }]
+  Low.apply_mix(session, layers)
+}
+
+pub fn bus_gain(session: &mut AudioSession, bus: int, gain: float) -> Result<(), AudioError> =
+  Low.bus_gain(session, bus, gain)
+
+pub fn duck(session: &mut AudioSession, bus: int, envelope: AudioDuck) -> Result<(), AudioError> =
+  Low.duck(session, bus, envelope)
+
+pub fn cue(at: Frame) -> Cue =
+  { at, gain: 1.0, pan: 0.0, fade: frames(0), repeat: false, bus: 0 }
+
+pub fn offline(format: AudioFormat) -> Result<AudioSession, AudioError> =
+  Low.offline(format)
+
+pub fn connect_output(session: &mut AudioSession) -> Result<(), AudioError> =
+  Low.connect_output(session)
+
+pub fn disconnect_output(session: &mut AudioSession) -> Result<(), AudioError> =
+  Low.disconnect_output(session)
+
+pub fn pump(session: &mut AudioSession, limit: FrameCount) -> Result<FrameCount, AudioError> {
+  try let count = Low.pump(session, limit.count)
+  Ok(frames(count))
+}
+
+pub fn wait_output(session: &mut AudioSession, length: FrameCount) -> Result<(), AudioError> =
+  Low.wait_output(session, length.count)
+
+// 1セッションにつき長い曲は1曲。新しい曲を開けた時点で古い ID を無効にする。
+pub fn open_track(session: &mut AudioSession, path: string) -> Result<Track, AudioError> =
+  Low.open_track(session, path)
+
+pub fn position(session: &mut AudioSession, track: Track) -> Result<AudioPosition, AudioError> =
+  Low.track_position(session, track)
+
+pub fn pause_track(session: &mut AudioSession, track: Track, paused: bool) -> Result<(), AudioError> =
+  Low.pause_track(session, track, paused)
+
+pub fn seek_track(session: &mut AudioSession, track: Track, at: Frame) -> Result<(), AudioError> =
+  Low.seek_track(session, track, at.index)
+
+pub fn remove_track(session: &mut AudioSession, track: Track) -> Result<(), AudioError> =
+  Low.remove_track(session, track)
+
+pub fn record(session: &mut AudioSession, limit: FrameCount) -> Result<TakeId, AudioError> =
+  Low.start_input(session, limit.count)
+
+pub fn level(session: &mut AudioSession, id: TakeId) -> Result<AudioLevel, AudioError> =
+  Low.input_level(session, id)
+
+pub fn recording(session: &mut AudioSession, id: TakeId, action: RecordingAction)
+    -> Result<Option<AudioTakeResult>, AudioError> {
+  let mode = match action with
+    | .Check -> 0
+    | .Finish -> 1
+    | .Discard -> 2
+  Low.finish_input(session, id, mode)
+}
+
+pub fn save(take: Take, path: string) -> Result<AudioSavedTake, AudioError> =
+  Low.save_take(take, path)
+
+pub fn waveform(take: Take, columns: int) -> Result<List<AudioRange>, AudioError> =
+  Low.waveform(take, columns)
+
+pub fn decode(session: &mut AudioSession, wav: Bytes) -> Result<Clip, AudioError> =
+  Low.decode(session, wav)
+
+pub fn next_frame(session: &AudioSession) -> Result<Frame, AudioError> {
+  try let n = Low.next_frame(session)
+  Ok(frame(n))
+}
+
+pub fn play(session: &mut AudioSession, clip: Clip, options: Cue) -> Result<Voice, AudioError> {
+  let command: AudioCue = {
+    start: options.at.index, gain: options.gain, pan: options.pan,
+    fade: options.fade.count, repeat: options.repeat, bus: options.bus
+  }
+  Low.play(session, clip, command)
+}
+
+pub fn play_at(session: &mut AudioSession, clip: Clip, at: Frame) -> Result<Voice, AudioError> =
+  play(session, clip, cue(at))
+
+pub fn stop(session: &mut AudioSession, voice: &Voice, at: Frame) -> Result<(), AudioError> =
+  Low.stop(session, voice, at.index)
+
+pub fn stop_all(session: &mut AudioSession) -> Result<(), AudioError> =
+  Low.stop_all(session)
+
+pub fn poll(session: &mut AudioSession) -> Result<Option<AudioNotice>, AudioError> =
+  Low.poll(session)
+
+// 窓のスレッドで None になるまで呼ぶ。一つの通知を一つのメッセージに変換する。
+pub fn message<M>(session: &mut AudioSession, convert: (AudioNotice) -> M) -> Result<Option<M>, AudioError> {
+  try let notice = Low.poll(session)
+  match notice with
+  | Some(event) -> Ok(Some(convert(event)))
+  | .None -> Ok(None)
+}
+
+pub fn render_wav(session: &mut AudioSession, length: FrameCount) -> Result<AudioRender, AudioError> =
+  Low.render_wav(session, length.count)
+
+pub fn release(session: &mut AudioSession, clip: Clip) -> Result<(), AudioError> =
+  Low.release(session, clip)
+
+pub fn close(session: AudioSession) -> Result<(), AudioError> =
+  Low.close(session)
+
+// 既定の枠は予約を含む。大きな素材や合成用のバッファは使用時に確保する。
+pub fn stereo() -> AudioFormat =
+  { rate: 48000, channels: 2, voices: 32, buses: 2, clips: 16 }
+
+pub fn mono() -> AudioFormat = stereo() with { channels: 1 }
+
+pub type SessionError = InvalidFormat | Open(AudioError) | Body(AudioError)
+  | Close(AudioError) | Both(AudioError, AudioError)
+
+fn open_session(format: AudioFormat) -> Result<AudioSession, SessionError> {
+  if format.voices < 1 || format.voices > 4096 || format.buses < 1 || format.buses > 256 ||
+      format.clips < 1 || format.clips > 65536 {
+    return Err(.InvalidFormat)
+  }
+  match offline(format) with
+  | Ok(session) -> Ok(session)
+  | Err(error) -> Err(.Open(error))
+}
+
+// 二重に失敗したときは本処理を先、終了処理を後に残す。
+fn finish<T>(body: Result<T, AudioError>, cleanup: Result<(), AudioError>) -> Result<T, SessionError> =
+  match body with
+  | Ok(value) -> match cleanup with
+    | Ok(_) -> Ok(value)
+    | Err(last) -> Err(.Close(last))
+  | Err(first) -> match cleanup with
+    | Ok(_) -> Err(.Body(first))
+    | Err(last) -> Err(.Both(first, last))
+
+pub fn with_offline<T>(format: AudioFormat, run: (&mut AudioSession) -> Result<T, AudioError>)
+    -> Result<T, SessionError> {
+  try var session = open_session(format)
+  let body = run(session)
+  finish(body, close(session))
+}
+
+pub fn with_output<T>(format: AudioFormat, run: (&mut AudioSession) -> Result<T, AudioError>)
+    -> Result<T, SessionError> {
+  try var session = open_session(format)
+  let body = match connect_output(session) with
+    | Ok(_) -> run(session)
+    | Err(error) -> Err(error)
+  finish(body, close(session))
+}
+
+// 入力は record まで開かない。未終了の収録はセッションとともに解放される。
+pub fn with_input<T>(format: AudioFormat, run: (&mut AudioSession) -> Result<T, AudioError>)
+    -> Result<T, SessionError> =
+  with_offline(format, run)
+
+// 整数のまま単位を保ち、セッションの周波数が分かってから一度だけ切り捨てる。
+pub type Span = Milliseconds(int) | Seconds(int)
+pub type TimeError = Negative | Rate | Overflow | Empty
+pub type Decibels = { decibels: float }
+pub type Tone = { nodes: List<AudioNode>, frames: int }
+pub type ScheduledTone = { at: Frame, tone: Tone }
+
+pub fn ms(value: int) -> Span = .Milliseconds(value)
+pub fn sec(value: int) -> Span = .Seconds(value)
+pub fn db(value: float) -> Decibels = { decibels: value }
+
+pub fn length(format: AudioFormat, span: Span) -> Result<FrameCount, TimeError> {
+  let rate = format.rate
+  if rate != 44100 && rate != 48000 then return Err(.Rate)
+  let amount = match span with
+    | .Seconds(n) -> n
+    | .Milliseconds(n) -> n
+  if amount < 0 then return Err(.Negative)
+  let scale = match span with
+    | .Seconds(_) -> 1
+    | .Milliseconds(_) -> 1000
+  let whole = amount / scale
+  let extra = (amount % scale) * rate / scale
+  if whole > (9223372036854775807 - extra) / rate then return Err(.Overflow)
+  Ok(frames(whole * rate + extra))
+}
+
+pub fn at(format: AudioFormat, offset: Span) -> Result<Frame, TimeError> {
+  try let size = length(format, offset)
+  Ok(frame(size.count))
+}
+
+pub fn schedule(tone: Tone, at: Frame) -> ScheduledTone = { at, tone }
+
+pub fn end_of(notes: List<ScheduledTone>) -> Result<FrameCount, TimeError> {
+  if len(notes) == 0 then return Err(.Empty)
+  var end = 0
+  for note in notes {
+    let start = note.at.index
+    let count = note.tone.frames
+    if start < 0 || count < 0 then return Err(.Negative)
+    if count == 0 then return Err(.Empty)
+    if start > 9223372036854775807 - count then return Err(.Overflow)
+    if start + count > end { end = start + count }
+  }
+  Ok(frames(end))
+}
+
+// 包絡線に使う絶対時刻を同じ周波数でまとめて変換する。
+pub type Envelope = { attack: int, release_at: int, end_at: int, level: float }
+
+pub fn shape(format: AudioFormat, attack: Span, release_at: Span, end_at: Span, level: float)
+    -> Result<Envelope, TimeError> {
+  try let a = length(format, attack)
+  try let r = at(format, release_at)
+  try let e = at(format, end_at)
+  Ok({ attack: a.count, release_at: r.index, end_at: e.index, level })
+}
+
+pub type FileError = Timing(TimeError) | TooLarge | Session(SessionError) | Write(IoError)
+pub type Saved = { frames: int, clipped: int }
+
+fn synthesize(session: &mut AudioSession, notes: List<ScheduledTone>, total: FrameCount)
+    -> Result<AudioRender, AudioError> {
+  for note in notes {
+    let options: AudioCue = {
+      start: note.at.index, bus: 0, gain: 1.0, pan: 0.0, fade: 0, repeat: false
+    }
+    try Low.synth(session, note.tone.nodes, note.tone.frames, options)
+  }
+  render_wav(session, total)
+}
+
+// 短い予約列を全て準備してから出力する。ファイルは合成と終了が成功した後に開く。
+pub fn write_sequence(path: string, format: AudioFormat, notes: List<ScheduledTone>)
+    -> Result<Saved, FileError> {
+  let size = match end_of(notes) with
+    | Err(reason) -> return Err(.Timing(reason))
+    | Ok(n) -> n
+  // 短音用。一括処理時の PCM は最大64 MiB、WAV は最大32 MiB とヘッダー。
+  if size.count > 16777216 / (if format.channels == 1 then 1 else 2) then return Err(.TooLarge)
+  let rendered = with_offline(format) with |s| { synthesize(s, notes, size) }
+  match rendered with
+  | Err(reason) -> Err(.Session(reason))
+  | Ok(audio) -> {
+      let options: FileOptions = { append: false, truncate: true, permissions: None }
+      match IO.write_bytes(Paths.from_string(path), audio.wav, options) with
+      | Err(error) -> Err(.Write(error))
+      | Ok(_) -> Ok({ frames: size.count, clipped: audio.clipped })
+    }
+}
+
+pub fn write_wav(path: string, format: AudioFormat, tone: Tone) -> Result<Saved, FileError> =
+  write_sequence(path, format, [schedule(tone, frame(0))])
+
+// 長さにかかわらず専用の先読みを使う。開始後はイベントループの pump または wait_file で供給する。
+pub type Playback = { track: Track }
+
+pub fn start_file(s: &mut AudioSession, path: string) -> Result<Playback, AudioError> {
+  try let track = open_track(s, path)
+  try let state = position(s, track)
+  let initial = if state.length < 256 then state.length else 256
+  match pump(s, frames(initial)) with
+  | Ok(_) -> Ok({ track: track })
+  | Err(error) -> {
+      let _ = remove_track(s, track)
+      Err(error)
+    }
+}
+
+pub fn file_position(s: &mut AudioSession, player: Playback) -> Result<AudioPosition, AudioError> =
+  position(s, player.track)
+
+pub fn pause_file(s: &mut AudioSession, player: Playback) -> Result<(), AudioError> =
+  pause_track(s, player.track, true)
+
+pub fn resume_file(s: &mut AudioSession, player: Playback) -> Result<(), AudioError> =
+  pause_track(s, player.track, false)
+
+pub fn stop_file(s: &mut AudioSession, player: Playback) -> Result<(), AudioError> =
+  remove_track(s, player.track)
+
+// 休止中なら時計を進めず、その位置を返す。呼び出し側が再開を選べる。
+pub fn wait_file(s: &mut AudioSession, player: Playback) -> Result<AudioPosition, AudioError> {
+  try let before = file_position(s, player)
+  if before.paused then return Ok(before)
+  try wait_output(s, frames(before.length - before.frame))
+  file_position(s, player)
+}
+
+fn listen_to(s: &mut AudioSession, path: string, limit: int) -> Result<AudioPosition, AudioError> {
+  try let track = open_track(s, path)
+  try let before = position(s, track)
+  let count = if limit < 0 || before.length < limit then before.length else limit
+  try wait_output(s, frames(count))
+  position(s, track)
+}
+
+pub fn play_file(path: string) -> Result<AudioPosition, SessionError> =
+  with_output(stereo()) with |s| { listen_to(s, path, -1) }
+
+pub fn preview(path: string, duration: Span) -> Result<AudioPosition, FileError> {
+  let count = match length(stereo(), duration) with
+    | Err(reason) -> return Err(.Timing(reason))
+    | Ok(n) -> n.count
+  if count == 0 then return Err(.Timing(.Empty))
+  let result = with_output(stereo()) with |s| { listen_to(s, path, count) }
+  match result with
+  | Err(reason) -> Err(.Session(reason))
+  | Ok(state) -> Ok(state)
+}
+
+pub type CaptureError = Timing(TimeError) | Session(SessionError) | NoResult
+  | Incomplete(AudioTakeResult) | Save(AudioTakeResult, AudioError)
+
+// 収録は制御側で待機する。画面を更新しながら録る場合は録音イベントを使う。
+pub fn capture_for(duration: Span) -> Result<AudioTakeResult, CaptureError> {
+  let format = mono()
+  let limit = match length(format, duration) with
+    | Err(reason) -> return Err(.Timing(reason))
+    | Ok(n) -> n
+  if limit.count == 0 then return Err(.Timing(.Empty))
+  let result = with_input(format) with |s| {
+    try let id = record(s, limit)
+    Low.finish_input(s, id, 3)
+  }
+  match result with
+  | Err(reason) -> Err(.Session(reason))
+  | Ok(.None) -> Err(.NoResult)
+  | Ok(Some(done)) -> Ok(done)
+}
+
+pub fn record_file(path: string, duration: Span) -> Result<AudioSavedTake, CaptureError> {
+  try let done = capture_for(duration)
+  if !(done.reason == AudioTakeReason.Limit) || done.frames == 0 then return Err(.Incomplete(done))
+  match save(done.take, path) with
+  | Err(error) -> Err(.Save(done, error))
+  | Ok(saved) -> Ok(saved)
+}
+
+// バスの宣言順だけが番号を決める。更新側は検査済みのバスを使う。
+pub type BusError = Duplicate | UnknownBus | Capacity
+pub type Buses<K> = { keys: List<int>, identify: (K) -> int }
+pub type Bus<K> = { key: K, index: int }
+
+pub fn buses<K>(format: AudioFormat, names: List<K>, identify: (K) -> int) -> Result<Buses<K>, BusError> {
+  if len(names) > format.buses then return Err(.Capacity)
+  let keys: List<int> = [for name in names -> identify(name)]
+  for i in 0..len(keys) {
+    for j in 0..i {
+      if keys[i] == keys[j] then return Err(.Duplicate)
+    }
+  }
+  Ok({ keys, identify })
+}
+
+pub fn bus<K>(layout: Buses<K>, key: K) -> Result<Bus<K>, BusError> {
+  let id = layout.identify(key)
+  for i in 0..len(layout.keys) {
+    if id == layout.keys[i] then return Ok({ key, index: i })
+  }
+  Err(.UnknownBus)
+}
+
+pub fn on_bus<K>(options: Cue, bus: Bus<K>) -> Cue = options with { bus: bus.index }
+
+pub fn layer<A, K>(key: A, clip: Clip, bus: Bus<K>, exit_fade: FrameCount) -> Loop<A> =
+  looping(key, clip, bus.index, exit_fade)
+
+pub fn volume<K>(s: &mut AudioSession, bus: Bus<K>, value: float) -> Result<(), AudioError> =
+  bus_gain(s, bus.index, value)
+
+pub fn duck_bus<K>(s: &mut AudioSession, bus: Bus<K>, envelope: AudioDuck) -> Result<(), AudioError> =
+  duck(s, bus.index, envelope)
+
+// 録音中だけ ID を保持する。完了の取り出しとレベル取得は制御側で直列化する。
+pub type Capture = Ready | Listening(TakeId) | Finished(AudioTakeResult) | Cancelled | Failed(AudioError)
+
+pub fn capture(s: &mut AudioSession, limit: FrameCount) -> Capture =
+  match record(s, limit) with
+  | Ok(id) -> .Listening(id)
+  | Err(error) -> .Failed(error)
+
+pub fn listening(state: Capture) -> bool =
+  match state with
+  | .Listening(_) -> true
+  | _ -> false
+
+pub fn savable(done: AudioTakeResult) -> bool =
+  match done.reason with
+  | .Manual | .Limit -> done.frames > 0
+  | _ -> false
+
+pub fn capture_event<M>(s: &mut AudioSession, state: Capture, action: RecordingAction,
+    on_level: (AudioLevel) -> M, on_finish: (AudioTakeResult) -> M, on_cancel: M,
+    on_error: (AudioError) -> M) -> (Capture, Option<M>) =
+  match state with
+  | .Listening(id) -> match recording(s, id, action) with
+    | Err(e) -> {
+        let _ = recording(s, id, RecordingAction.Discard)
+        (Capture.Failed(e), Some(on_error(e)))
+      }
+    | Ok(Some(done)) -> match done.reason with
+      | .Cancelled -> (Capture.Cancelled, Some(on_cancel))
+      | _ -> (Capture.Finished(done), Some(on_finish(done)))
+    | Ok(.None) -> match level(s, id) with
+      | Ok(value) -> (state, Some(on_level(value)))
+      | Err(e) -> {
+          let _ = recording(s, id, RecordingAction.Discard)
+          (Capture.Failed(e), Some(on_error(e)))
+        }
+  | _ -> (state, None)

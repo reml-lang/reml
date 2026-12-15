@@ -1,0 +1,10 @@
+module Spec.Matrix.S3_10.B1.EnvAccessBasic
+
+use std.platform.system.env as Env
+
+fn main() -> Result<Int, EnvError> {
+  let _: Result<Option<Str>, EnvError> = Env.get_env("REML_CONFIG_COMPAT")
+  try Env.set_env("REML_TEST", "1")
+  try Env.remove_env("REML_TEST")
+  Ok(0)
+}

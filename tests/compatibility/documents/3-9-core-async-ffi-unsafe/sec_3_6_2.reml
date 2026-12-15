@@ -1,0 +1,6 @@
+pub type Span<T>
+pub type Header
+pub type ParseError
+pub type u8
+
+fn parse_header(bytes: Span<UInt8>) -> Result<Header, ParseError>              // `unsafe`

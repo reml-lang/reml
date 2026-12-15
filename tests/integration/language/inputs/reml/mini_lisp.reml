@@ -1,0 +1,164 @@
+module samples.language_impl_samples.mini_lisp
+
+use builtin.std.tools.test as Test
+
+use builtin.std.collections.list as List
+use builtin.std.parse as Parse
+use builtin.std.text as Text
+
+/// ミニ Lisp 評価機。S 式構文を持つ式を解析して評価する。
+type Expr =
+  | Number(Float64)
+  | Symbol(Str)
+  | ExprList(List<Expr>)
+
+/// 評価に利用する値表現。
+type Value =
+  | VNumber(Float64)
+
+fn eval(source: Str) -> Result<Value, Str> {
+  let tokens = try tokenize(source)
+  match parse_expr(tokens) with
+  | Ok((expr, rest)) ->
+    if List.is_empty(rest) then {
+      eval_expr(expr)
+    } else {
+      Err("式の末尾に余分なトークンがあります")
+    }
+  | Err(message) -> Err(message)
+}
+
+fn tokenize(source: Str) -> Result<List<Str>, Str> {
+  let spaced_left = try replace_literal(source, "(", " ( ")
+  let spaced = try replace_literal(spaced_left, ")", " ) ")
+  let tokens = Text.split_whitespace(spaced)
+  Ok(List.filter(tokens, |token| Text.is_empty(token) == false))
+}
+
+fn replace_literal(source: Str, pattern: Str, replacement: Str) -> Result<Str, Str> {
+  match Text.replace(source, TextPattern.Literal(pattern), replacement) with
+  | Ok(replaced) -> Ok(replaced)
+  | Err(_) -> Err("文字列の置換に失敗しました")
+}
+
+fn parse_expr(tokens: List<Str>) -> Result<(Expr, List<Str>), Str> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err("入力が空です")
+  | Some((token, rest)) -> parse_token(token, rest)
+}
+
+fn parse_token(token: Str, rest: List<Str>) -> Result<(Expr, List<Str>), Str> {
+  match token with
+  | "(" -> parse_list(rest, List.empty())
+  | ")" -> Err("閉じ括弧が余っています")
+  | "+" -> Ok((Symbol(token), rest))
+  | "-" -> Ok((Symbol(token), rest))
+  | "*" -> Ok((Symbol(token), rest))
+  | "/" -> Ok((Symbol(token), rest))
+  | _ -> parse_number_or_symbol(token, rest)
+}
+
+fn parse_number_or_symbol(token: Str, rest: List<Str>) -> Result<(Expr, List<Str>), Str> {
+  match Parse.parse_f64(token) with
+  | Ok(number) -> Ok((Number(number), rest))
+  | Err(_) -> Ok((Symbol(token), rest))
+}
+
+fn parse_list(tokens: List<Str>, acc: List<Expr>) -> Result<(Expr, List<Str>), Str> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err("閉じ括弧が不足しています")
+  | Some((token, rest)) ->
+    match token with
+    | ")" -> finish_list(rest, acc)
+    | _ -> continue_parse_list(token, rest, acc)
+}
+
+fn finish_list(rest: List<Str>, acc: List<Expr>) -> Result<(Expr, List<Str>), Str> {
+  let result: (Expr, List<Str>) = (ExprList(acc), rest)
+  Ok(result)
+}
+
+fn continue_parse_list(token: Str, rest: List<Str>, acc: List<Expr>) -> Result<(Expr, List<Str>), Str> {
+  match parse_token(token, rest) with
+  | Ok((expr, next)) -> parse_list(next, List.push_back(acc, expr))
+  | Err(message) -> Err(message)
+}
+
+fn eval_expr(expr: Expr) -> Result<Value, Str> {
+  match expr with
+  | Number(n) -> Ok(VNumber(n))
+  | Symbol(_) -> Err("シンボル単体は評価できません")
+  | ExprList(items) -> eval_list(items)
+}
+
+fn eval_list(items: List<Expr>) -> Result<Value, Str> {
+  match List.pop_front(items) with
+  | Option.None -> Err("空のリストは評価できません")
+  | Some((head, rest)) -> eval_call(head, rest)
+}
+
+fn eval_call(head: Expr, rest: List<Expr>) -> Result<Value, Str> {
+  match head with
+  | Symbol(name) ->
+    match List.pop_front(rest) with
+    | Some((lhs_expr, rest1)) ->
+      match List.pop_front(rest1) with
+      | Some((rhs_expr, tail)) ->
+        match List.pop_front(tail) with
+        | Option.None -> eval_two_args(name, lhs_expr, rhs_expr)
+        | Some(_) -> Err("数値演算は 2 引数のみ対応します")
+      | _ -> Err("数値演算は 2 引数のみ対応します")
+    | _ -> Err("数値演算は 2 引数のみ対応します")
+  | _ -> Err("リスト先頭はシンボルである必要があります")
+}
+
+fn eval_two_args(name: Str, lhs_expr: Expr, rhs_expr: Expr) -> Result<Value, Str> {
+  match eval_expr(lhs_expr) with
+  | Ok(VNumber(lhs)) ->
+    match eval_expr(rhs_expr) with
+    | Ok(VNumber(rhs)) -> eval_binary(name, lhs, rhs)
+    | Err(message) -> Err(message)
+  | Err(message) -> Err(message)
+}
+
+fn eval_binary(name: Str, lhs: Float64, rhs: Float64) -> Result<Value, Str> {
+  if name == "+" then {
+    Ok(VNumber(lhs + rhs))
+  } else if name == "-" then {
+    Ok(VNumber(lhs - rhs))
+  } else if name == "*" then {
+    Ok(VNumber(lhs * rhs))
+  } else if name == "/" then {
+    Ok(VNumber(lhs / rhs))
+  } else {
+    Err("未定義シンボルです")
+  }
+}
+
+fn run_tests() -> Result<Unit, Diagnostic> {
+  try Test.assert_eq_case("addition", eval("(+ 40 2)"), Ok(VNumber(42.0)))
+  try Test.assert_eq_case("subtraction", eval("(- 9 3)"), Ok(VNumber(6.0)))
+  try Test.assert_eq_case("multiplication", eval("(* 6 7)"), Ok(VNumber(42.0)))
+  try Test.assert_eq_case("division", eval("(/ 8 2)"), Ok(VNumber(4.0)))
+  try Test.assert_eq_case("nested", eval("(+ 1 (* 2 3))"), Ok(VNumber(7.0)))
+  try Test.assert_eq_case("two_nested", eval("(* (+ 1 2) (+ 3 4))"), Ok(VNumber(21.0)))
+  try Test.assert_eq_case("empty_list", eval("()"), Err("空のリストは評価できません"))
+  try Test.assert_eq_case("missing_argument", eval("(+ 1)"), Err("数値演算は 2 引数のみ対応します"))
+  try Test.assert_eq_case("extra_argument", eval("(+ 1 2 3)"), Err("数値演算は 2 引数のみ対応します"))
+  try Test.assert_eq_case("nested_empty_list", eval("(+ 1 ())"), Err("空のリストは評価できません"))
+  try Test.assert_eq_case("unclosed_list", eval("(+ 1"), Err("閉じ括弧が不足しています"))
+  try Test.assert_eq_case("trailing_token", eval("1 2"), Err("式の末尾に余分なトークンがあります"))
+  Ok(())
+}
+
+fn main() -> Int {
+  match run_tests() with
+  | Ok(_) -> {
+    let _ = println("mini_lisp result=ok")
+    0
+  }
+  | Err(_) -> {
+    let _ = println("mini_lisp result=ng")
+    1
+  }
+}

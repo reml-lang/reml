@@ -1,0 +1,14 @@
+{
+  "schema": "reml.std-parse-green-contract/1",
+  "format_version": 1,
+  "semantics_owner": "reml_parse_plan::green",
+  "elements": ["node", "token"],
+  "token_text": ["source", "synthetic"],
+  "reserved_kinds": {"root": 0, "source": 1, "error": 2, "missing": 3},
+  "flags": ["trivia", "synthetic", "error"],
+  "limits": ["max_nodes", "max_depth", "max_synthetic_bytes"],
+  "handle_failures": ["parse.green.stale_handle", "parse.green.cross_runtime_handle"],
+  "retention": "owned_arc_source",
+  "thread_safety": "send_sync_immutable",
+  "incremental": "full_reparse_only"
+}

@@ -1,0 +1,54 @@
+module Spec.Matrix.S3_7.G1.ConfigDiffReview
+
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Diagnostic = Str
+
+type alias ChangeSet = { summary: Str }
+
+type alias Schema<T> = { name: Str }
+
+type alias AuditSink = { id: Str }
+
+type Severity =
+  | Info
+  | Warning
+  | Error
+
+type OutputFormat =
+  | Json
+  | Markdown
+
+type alias AppConfig = { name: Str }
+
+type alias AuditEnvelope = { id: Str }
+
+fn compare<T>(old: T, next: T, schema: Schema<T>) -> Result<(), ChangeSet> = Ok(())
+fn diff_to_table(diff: ChangeSet) -> List<(Str, Str)> = []
+fn render_summary(diff: ChangeSet, fmt: OutputFormat) -> Str = ""
+fn emit(diag: Diagnostic, audit: AuditSink) -> Result<(), Diagnostic> = Ok(())
+fn from_change(change: ChangeSet) -> AuditEnvelope = { id: "audit" }
+fn println(message: Str) -> () = ()
+
+fn review_config(
+  old: AppConfig,
+  next: AppConfig,
+  schema: Schema<AppConfig>,
+  audit: AuditSink
+) -> Result<(), Diagnostic> =
+  match compare(old, next, schema) with
+  | Ok(()) -> Ok(())
+  | Err(diff) -> {
+      let _ = from_change(diff)
+      let _ = diff_to_table(diff)
+      let diag: Diagnostic = "config changes detected"
+      let _ = emit(diag, audit)
+      let _ = println(render_summary(diff, OutputFormat.Markdown))
+      Err("config.manual_review")
+    }
+
+
+fn main() -> Int = 0

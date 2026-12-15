@@ -1,0 +1,3 @@
+module Reliability.Helper
+
+pub fn answer() -> Int { 42 }

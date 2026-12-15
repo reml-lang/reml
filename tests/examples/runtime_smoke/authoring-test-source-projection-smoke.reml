@@ -1,0 +1,85 @@
+module Runtime.Smoke.AuthoringTestSourceProjection
+
+use std.collections.list as List
+use std.parse as Parse
+use std.tools.test as Test
+
+type Expr =
+  | Int(Int)
+  | Add(Expr, Expr)
+
+type Ast = {
+  root: Expr,
+  source_kind: Str,
+}
+
+fn parser() -> Parser<Ast> {
+  Parse.ok({
+    root: Add(Int(1), Int(2)),
+    source_kind: "expr",
+  })
+}
+
+fn passed(result: Result<Unit, Diagnostic>) -> Bool {
+  match result with
+    | Ok(_) -> true
+    | Err(error) -> {
+        let _ = println(error.message)
+        false
+      }
+}
+
+fn check_parser() -> Result<Unit, Diagnostic> {
+  let root_matcher = Test.matcher.pattern("...Add(...Int(1), ...Int(2))")
+  let source_matcher = Test.matcher.pattern("\"expr\"")
+  let record_matcher = Test.matcher.record(List.push_back(
+    List.singleton(("root", root_matcher)),
+    ("source_kind", source_matcher),
+  ))
+  let expectation = Test.expectation.ast(record_matcher)
+  let parser_case = Test.case("record-source-projection", "ignored", expectation)
+  let rest_expectation = Test.expectation.ast_rest(Test.matcher.any(), "ignored")
+  let rest_case = Test.case("rest", "ignored", rest_expectation)
+  let span_expectation = try Test.expectation.ast_span(Test.matcher.any(), 0, 0)
+  let span_case = Test.case("span", "ignored", span_expectation)
+  let recovered_expectation = Test.expectation.recovered(Test.matcher.any(), false)
+  let recovered_case = Test.case("recovered", "ignored", recovered_expectation)
+  let metrics_expectation = try Test.expectation.metrics(Test.matcher.any(), 0)
+  let metrics_case = Test.case("metrics", "ignored", metrics_expectation)
+  let cases = List.singleton(parser_case)
+    |> List.push_back(rest_case)
+    |> List.push_back(span_case)
+    |> List.push_back(recovered_case)
+    |> List.push_back(metrics_case)
+  Test.test_parser(parser(), cases)
+}
+
+fn main() -> Int {
+  let scalar_ok = passed(Test.assert_eq(42, 42))
+  let adt_ok = passed(Test.assert_eq(Add(Int(1), Int(2)), Add(Int(1), Int(2))))
+  let record_ok = passed(Test.assert_eq(
+    { root: Int(7), source_kind: "expr" },
+    { root: Int(7), source_kind: "expr" },
+  ))
+  let round_trip_ok = passed(Test.assert_round_trip_case("round-trip", Add(Int(1), Int(2)), Add(Int(1), Int(2))))
+  let parser_ok = passed(check_parser())
+  if !scalar_ok then {
+    let _ = println("authoring test source projection=scalar_failed")
+    1
+  } else if !adt_ok then {
+    let _ = println("authoring test source projection=adt_failed")
+    2
+  } else if !record_ok then {
+    let _ = println("authoring test source projection=record_failed")
+    3
+  } else if !round_trip_ok then {
+    let _ = println("authoring test source projection=round_trip_failed")
+    5
+  } else if !parser_ok then {
+    let _ = println("authoring test source projection=parser_failed")
+    4
+  } else {
+    let _ = println("authoring test source projection=ok")
+    0
+  }
+}

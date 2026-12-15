@@ -1,0 +1,76 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_precedence(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_precedence1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_precedence\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"null\")] }]",
+    "kind": "ParsePrecedence",
+    "operand": "%parse_precedence1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_precedence(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_precedence1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_precedence\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParsePrecedence",
+    "operand": "%parse_precedence1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_precedence_level(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_precedence_level1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_precedence_level\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParsePrecedenceLevel",
+    "operand": "%parse_precedence_level1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_precedence_build(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_precedence_build1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_precedence_build\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParsePrecedenceBuild",
+    "operand": "%parse_precedence_build1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_opbuilder_new()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_opbuilder_new1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_opbuilder_new\", args: [] }]",
+    "kind": "ParseOpBuilderNew",
+    "operand": "%parse_opbuilder_new1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_opbuilder_level(ptr, i64, ptr, ptr)",
+      "declare void @reml_string_retain({ptr, i64})",
+      "declare ptr @reml_box_string({ptr, i64})",
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)"
+    ],
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%arg2\")] }, Comment(\"call arg boxing -> @reml_box_string\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_string\", args: [(\"{ptr, i64}\", \"%arg2\")] }, Call { result: Some(\"%parse_opbuilder_level2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_opbuilder_level\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%arg1\"), (\"ptr\", \"%box1\"), (\"ptr\", \"%arg3\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }]",
+    "kind": "ParseOpBuilderLevel",
+    "operand": "%parse_opbuilder_level2",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_opbuilder_build(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_opbuilder_build1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_opbuilder_build\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseOpBuilderBuild",
+    "operand": "%parse_opbuilder_build1",
+    "type": "ptr"
+  }
+]

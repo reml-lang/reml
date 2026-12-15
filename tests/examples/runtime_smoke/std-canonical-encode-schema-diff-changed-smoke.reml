@@ -1,0 +1,14 @@
+module Runtime.Smoke.StdCanonicalEncodeSchemaDiffChanged
+
+use std.encode.schema as Schema
+
+fn build_old_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:string", |_builder| ())
+
+fn build_new_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:int", |_builder| ())
+
+fn main() -> Int {
+  let _: SchemaDiff<Json> = Schema.diff(build_old_schema(), build_new_schema())
+  0
+}

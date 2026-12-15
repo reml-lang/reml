@@ -1,0 +1,33 @@
+module Runtime.Smoke.AuthoringCollectionsSlotLifecycle
+
+use std.collections.list as List
+use std.collections.slot as SlotOps
+
+fn finish_slot_early(flag: bool) -> int {
+  let location = Slot(7)
+  let shared = SlotOps.share(location)
+  if flag then {
+    return shared.value
+  } else {
+    location.value
+  }
+}
+
+fn get_temporary_scalar() -> int = Slot(31).value
+
+fn get_temporary_list() -> List<int> {
+  let values = List.singleton(40) |> List.push_back(41) |> List.push_back(42)
+  SlotOps.freeze(Slot(values))
+}
+
+fn main() -> int {
+  let location = Slot(10)
+  let shared = SlotOps.share(location)
+  shared.value = 12
+
+  let snapshot = get_temporary_list()
+  let _ = println("authoring collections slot lifecycle=ok")
+  let shared_ok = location.value == 12 && finish_slot_early(true) == 7
+  let temporary_ok = get_temporary_scalar() == 31 && List.length(snapshot) == 3
+  if shared_ok && temporary_ok then 0 else 1
+}

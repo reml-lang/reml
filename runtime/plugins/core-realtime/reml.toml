@@ -1,0 +1,11 @@
+[project]
+name = "core.realtime"
+version = "0.1.0"
+kind = "plugin"
+
+[plugin]
+abi_version = "reml.native.v1"
+entrypoints = ["clock_resolution", "sleep_precise", "create_timer", "cancel_timer", "wait_timer", "release_timer", "with_scheduler"]
+
+[run.target]
+capabilities = [{ id = "realtime", stage = "stable", declared_effects = ["native", "realtime", "io.timer", "thread"] }]

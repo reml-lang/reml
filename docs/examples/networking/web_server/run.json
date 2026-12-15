@@ -1,0 +1,6 @@
+{
+  "engine": "aot",
+  "platform": "darwin",
+  "arch": "arm64",
+  "verifier": "verify.py"
+}

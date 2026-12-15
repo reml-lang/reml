@@ -1,0 +1,7 @@
+module Spec.Matrix.S2_1.D1a.LexProfileAscii
+
+use std.errors
+
+fn main() -> Int {
+  1
+}

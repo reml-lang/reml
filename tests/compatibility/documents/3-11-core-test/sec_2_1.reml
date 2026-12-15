@@ -1,0 +1,7 @@
+use builtin.std.tools.test
+
+fn main() -> Result<(), TestError> {
+  test "std_tools_test_basic" {
+    std.tools.test.assert_snapshot("std_tools_test_basic", "alpha")?
+  }
+}

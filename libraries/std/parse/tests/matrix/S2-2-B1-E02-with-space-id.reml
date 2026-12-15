@@ -1,0 +1,26 @@
+module Spec.Matrix.S2_2.B1.WithSpaceId
+
+use std.parse as Parse
+let sc = ok(())
+let space_id = sc.space_id()
+
+fn sym(text: Str) -> Parser<()> {
+  symbol(sc, text)
+}
+
+let parser =
+  skip_r(
+    map(
+      then_(sym("x"), sym("y")),
+      |_| ()
+    ),
+    eof()
+  ).with_space(sc)
+
+fn main() -> Str {
+  let _ = space_id
+  let result = Parse.run(parser, "xy", Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

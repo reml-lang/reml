@@ -1,0 +1,12 @@
+module Spec.Language.Chapter1.FnDecl.NoArgs
+
+use std.errors
+
+// BNF: FnDecl（docs/spec/1-5-formal-grammar-bnf.md §2）
+fn phase_label() -> Str {
+  "phase4-ready"
+}
+
+fn main() -> Str {
+  phase_label()
+}

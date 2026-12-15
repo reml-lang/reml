@@ -1,0 +1,15 @@
+module Runtime.Smoke.AuthoringParserHandleAndThen
+
+use builtin.std.parse as Parse
+
+fn next_parser(_value: Str) -> Parser<Str> {
+  Parse::identifier()
+}
+
+fn main() -> Int {
+  let parser = Parse::int10().and_then(next_parser)
+  let result = Parse::run(parser, "42alpha", Parse.run_config::default())
+  match result.value with
+    | Some(_) -> 0
+    | None -> 1
+}

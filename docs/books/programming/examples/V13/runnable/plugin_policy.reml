@@ -1,0 +1,16 @@
+module Book.V13.PluginPolicy
+
+type Profile = Safe | Privileged | Unsafe
+type Decision = Allow | Deny
+
+fn decide(signed: bool, approved: bool, profile: Profile) -> Decision {
+  if !signed then Deny
+  else match profile with
+    | Profile.Safe -> Allow
+    | Profile.Privileged -> if approved then Allow else Deny
+    | Profile.Unsafe -> if approved then Allow else Deny
+}
+
+fn main() -> int {
+  match decide(true, false, Safe) with | Decision.Allow -> 0 | Decision.Deny -> 1
+}

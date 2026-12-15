@@ -1,0 +1,7 @@
+{
+  "schema": "reml.browser-source-map/2",
+  "mapping_status": "unknown",
+  "reason": "backend artifact does not yet publish instruction-to-source spans",
+  "default": null,
+  "exports": { "reml_core_entry_v1": null }
+}

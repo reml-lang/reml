@@ -1,0 +1,14 @@
+fn append(a: Str, b: Str) -> Str = a + b
+fn main() -> i64 {
+  defer { let _ = std.io.println("終了") }
+  var message = ""
+  var i: i64 = 0
+  while i < 2 {
+    message = append(message, if i == 0 then "日" else "本")
+    defer { let _ = std.io.println(message) }
+    i = i + 1
+    if i == 1 then { return 42 }
+  }
+  let _ = std.io.println(append(message, ""))
+  if message == "日本" then 42 else 1
+}

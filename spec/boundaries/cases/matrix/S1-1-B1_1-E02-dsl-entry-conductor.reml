@@ -1,0 +1,4 @@
+module Spec.Matrix.S1_1.B1_1.DslEntryConductor
+
+@dsl_export(category: "config")
+pub fn config_orchestrator() -> Int = 1

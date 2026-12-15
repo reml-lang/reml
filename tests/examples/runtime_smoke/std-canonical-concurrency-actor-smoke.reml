@@ -1,0 +1,27 @@
+module Runtime.Smoke.StdCanonicalConcurrencyActor
+
+use std.concurrency.actor as Actor
+
+fn identity_int_codec() -> Codec<Int, Int> {
+  "identity"
+}
+
+fn fallback_channel() -> (DslSender<Int>, DslReceiver<Int>) {
+  match Actor.create_channel(1, identity_int_codec()) with
+    | Ok(channel) -> channel
+    | Err(_) -> fallback_channel()
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-actor] start")
+  let (sender, receiver) =
+    match Actor.create_channel(8, identity_int_codec()) with
+      | Ok(channel) -> channel
+      | Err(_) -> fallback_channel()
+  let _ = println("[std-canonical-actor] checkpoint: send")
+  let _: Future<Result<(), AsyncError>> = Actor.send(sender, 1)
+  let _ = println("[std-canonical-actor] checkpoint: receive")
+  let _: Future<Result<Int, AsyncError>> = Actor.receive(receiver)
+  let _ = println("[std-canonical-actor] end")
+  0
+}

@@ -1,0 +1,21 @@
+module Spec.Matrix.S1_1.E2.AdtConstructors
+
+use std.errors
+
+type OptionI64 =
+  | Some(Int64)
+  | None
+
+type User =
+  | User { name: Str, age: Int64 }
+
+fn main() -> Int64 {
+  let a = Some(10)
+  let b = None
+  let u = User({ name : "Ada", age : 36 })
+  let _ = b
+  let _ = u
+  match a with
+  | Some(n) -> n
+  | OptionI64.None -> 0
+}

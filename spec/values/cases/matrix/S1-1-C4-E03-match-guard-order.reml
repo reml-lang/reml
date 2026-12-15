@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.C4.MatchGuardOrder
+
+use std.errors
+
+fn main() -> Int {
+  let value = match 1 with
+    n when n > 1 -> 10
+    n -> n
+  value
+}

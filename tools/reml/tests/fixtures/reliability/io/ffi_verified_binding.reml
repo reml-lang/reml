@@ -1,0 +1,53 @@
+use std.interop.ffi as Ffi
+use std.interop.ffi.LibraryOptions as LibraryOptions
+use std.interop.c.dsl as Dsl
+use std.path as Path
+
+fn call_typed() -> Result<Float, FfiError> !{ffi} {
+  let function = try Ffi.bind_verified("cos")
+  Ffi.call_verified(function, 0.0)
+}
+
+fn call_dsl() -> Result<Float, FfiError> !{ffi} {
+  let signature = Dsl.fn_sig([Dsl.double], Dsl.double, false)
+  let function = try Dsl.bind_verified("cos", signature)
+  Ffi.call_verified(function, 0.0)
+}
+
+fn invalid_signature() -> Bool {
+  let pointer = Dsl.ptr(Dsl.double)
+  let signature = Dsl.fn_sig([pointer], Dsl.double, false)
+  match Dsl.bind_verified("cos", signature) with
+  | Err(error) -> error.kind == FfiErrorKind.InvalidSignature &&
+    error.message == "ffi.verified.signature_unsupported"
+  | Ok(_) -> false
+}
+
+fn unknown_symbol() -> Bool {
+  match Ffi.bind_verified("sinf") with
+  | Err(error) -> error.kind == FfiErrorKind.SymbolNotFound
+  | Ok(_) -> false
+}
+
+fn denied_dynamic_load() -> Bool {
+  effect {ffi, unsafe} {
+    let path = Path.from_string("/usr/lib/libSystem.B.dylib")
+    match (Ffi.load(path, LibraryOptions.Local), Dsl.bind_library("m")) with
+    | (Err(typed), Err(dsl)) ->
+      typed.kind == FfiErrorKind.PermissionDenied && dsl.kind == FfiErrorKind.PermissionDenied &&
+      typed.message == "ffi.capability.denied" && dsl.message == "ffi.capability.denied"
+    | _ -> false
+  }
+}
+
+fn main() -> Int {
+  match (call_typed(), call_dsl()) with
+  | (Ok(typed), Ok(dsl)) ->
+    if typed == 1.0 && dsl == 1.0 && invalid_signature() && unknown_symbol() then 42 else 1
+  | (Err(typed), Err(dsl)) ->
+    if typed.message == "ffi.capability.denied" && dsl.message == "ffi.capability.denied" &&
+      denied_dynamic_load() then 43
+    else if typed.message == "ffi.verified.provider_unavailable" then 44
+    else 2
+  | _ -> 3
+}

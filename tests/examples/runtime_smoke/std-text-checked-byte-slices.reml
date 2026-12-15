@@ -1,0 +1,37 @@
+module Runtime.Smoke.StdTextCheckedByteSlices
+
+use std.text as Text
+use std.text.bytes as Bytes
+use std.text.utf8 as Utf8
+
+fn span(start: uint, end: uint) -> Utf8ByteRange =
+  { start_byte: start, end_byte: end }
+
+fn succeeded(result: Result<string, TextPositionError>, expected: string) -> bool =
+  match result with
+    | Ok(value) -> value == expected
+    | Err(_) -> false
+
+fn failed(result: Result<string, TextPositionError>, kind: TextPositionErrorKind, offset: uint) -> bool =
+  match result with
+    | Ok(_) -> false
+    | Err(error) -> error.kind == kind && error.offset == offset
+
+fn main() -> int {
+  let text = "猫A"
+  let valid = succeeded(Text.slice_by_byte(text, span(0, 3)), "猫") &&
+    succeeded(Text.slice_by_byte(text, span(4, 4)), "") &&
+    succeeded(Text.slice_from_byte(text, 3), "A") &&
+    succeeded(Text.slice_from_byte(text, 4), "")
+  let invalid = failed(Text.slice_by_byte(text, span(0, 1)), TextPositionErrorKind.InsideScalar, 1) &&
+    failed(Text.slice_by_byte(text, span(3, 2)), TextPositionErrorKind.Reversed, 3) &&
+    failed(Text.slice_by_byte(text, span(4, 5)), TextPositionErrorKind.OutOfBounds, 5) &&
+    failed(Text.slice_from_byte(text, 1), TextPositionErrorKind.InsideScalar, 1) &&
+    failed(Text.slice_from_byte(text, 5), TextPositionErrorKind.OutOfBounds, 5)
+  let raw = match Bytes.slice_by_byte(Utf8.encode(text), 0, 1) with
+    | Ok(prefix) -> Result.is_err(Utf8.decode(prefix)) && Utf8.decode_lossy(prefix) == "�"
+    | Err(_) -> false
+  let scalar = Text.char_at(text, 0)
+  let chars = Text.from_char(scalar) == "猫" && Text.char.is_alphanumeric(scalar)
+  if valid && invalid && raw && chars then 42 else 1
+}

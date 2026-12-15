@@ -1,0 +1,10 @@
+GET / 200 text/html; charset=utf-8 <h1>こんにちは、Reml!</h1><form method='post' action='/submit'><input name='title' aria-label='書名' required><button>送信</button></form>
+GET /health?probe=1 200 application/json {"status":"ok"}
+POST /inspect?probe=1 200 application/json {"content_type":"application/json; charset=UTF-8","path":"/inspect","payload":{"pages":48},"probe":"1","query":"probe=1"}
+POST /submit 200 text/plain; charset=utf-8 Reml 入門
+GET /start 303 Location: /
+GET /missing 404
+POST /inspect?probe=1 415 text/plain; charset=utf-8 request Content-Type does not match the expected media type
+POST /inspect?probe=1 400 text/plain; charset=utf-8 JSON body could not be decoded
+POST /submit 422 text/plain; charset=utf-8 required field occurs more than once
+POST /submit 400 text/plain; charset=utf-8 invalid form or query encoding

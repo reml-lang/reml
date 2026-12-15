@@ -1,0 +1,11 @@
+module Spec.GapClosure.Std.Collections.S06
+
+use builtin.std.collections.map as Map
+use builtin.std.collections.table as Table
+
+fn main() -> Int {
+  let table0 = Table.new_table()
+  Table.insert(table0, "alpha", 1)
+  let map1 = Table.freeze(table0)
+  if Map.contains_key(map1, "alpha") then 0 else 1
+}

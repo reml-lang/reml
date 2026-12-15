@@ -1,0 +1,9 @@
+module Book.V08.SnapshotUpdate
+
+use std.tools.test as Test
+
+fn main() -> int {
+  match Test.assert_snapshot("rtdtih_update_snapshot", "updated") with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

@@ -1,0 +1,37 @@
+module tooling.e2e.op_level_min
+
+use std.parse as Parse
+use std.parse.lex as Lex
+
+fn sc() -> Parser<()> =
+  Lex.whitespace()
+    |> Lex.skip_many
+
+fn sym(s: Str) -> Parser<()> =
+  Lex.symbol(sc(), s)
+
+let int_value: Parser<Int> =
+  Lex.int(10)
+    |> Lex.lexeme_with(sc())
+    |> andThen(|digits|
+        match Lex.parse_i64(digits) with
+        | Ok(v) -> Parse.ok(v)
+        | Err(_) -> Parse.fail("整数として解釈できません")
+      )
+
+let expr: Parser<Int> =
+  precedence(int_value, { space: sc() })
+    .level(|lvl| {
+      lvl.infixl(sym("*").map(|_| (|a, b| a * b)))
+    })
+    .level(|lvl| {
+      lvl.infixl(sym("+").map(|_| (|a, b| a + b)))
+    })
+    .build()
+
+pub fn main() -> Int {
+  let result = Parse.run(expr, "1+2*3", RunConfig.default())
+  match result.value with
+    | Some(_) -> 0
+    | None -> 1
+}

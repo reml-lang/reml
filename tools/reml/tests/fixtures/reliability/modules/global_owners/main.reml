@@ -1,0 +1,17 @@
+module Main
+use package.Helper as Helper
+
+let line = Helper.label_text()
+let pair = (line, 40)
+let mirror = pair
+
+fn show() -> Str { line }
+fn get_pair() -> (Str, Int64) { mirror }
+
+fn main() -> Int64 {
+  let first = show()
+  let second = Helper.label_text()
+  let retrieved = get_pair()
+  let _ = std.io.println(first)
+  if first == retrieved.0 && second == "前半後半" { retrieved.1 + 2 } else { 1 }
+}

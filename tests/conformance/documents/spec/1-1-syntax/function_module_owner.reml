@@ -1,0 +1,6 @@
+module internal.tools.object
+
+fn call(x: i64) -> i64 = x
+fn apply(y: i64) -> i64 = y
+
+fn main() -> Int64 = apply(call(42))

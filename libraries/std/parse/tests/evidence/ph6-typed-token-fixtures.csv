@@ -1,0 +1,11 @@
+fixture_id,group,input,expected_initial,current_state,oracle
+PH6-TF001,keyword,if,red,green,kind=1 lexeme=if channel=main
+PH6-TF002,unicode_identifier,変数,red,green,kind=2 lexeme=変数 byte_span=0..6
+PH6-TF003,number_decode,42,red,green,value=Some(42) diagnostic=None
+PH6-TF004,string_literal,"quoted",red,green,kind=4 owned_lexeme
+PH6-TF005,invalid_token,?,red,green,kind=none plus lexical diagnostic
+PH6-TF006,atomic_projection,42,red,green,kind lexeme span channel from one occurrence
+PH6-TF007,source_lifetime,42,red,green,value remains after LexerOutput drop
+PH6-TF008,kind_mismatch,if,red,green,non-consuming syntactic failure
+PH6-TF009,decode_failure,if,red,green,err parse.token.decode_invalid
+PH6-TF010,decode_output_mismatch,42,red,green,err parse.token.decode_output_type_mismatch

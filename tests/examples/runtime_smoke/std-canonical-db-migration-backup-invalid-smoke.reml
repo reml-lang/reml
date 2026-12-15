@@ -1,0 +1,15 @@
+module Runtime.Smoke.StdCanonicalDbMigrationBackupInvalid
+
+use std.db.migration as Migration
+use std.encode.schema as Schema
+use std.path as Path
+
+fn build_schema() -> Schema<Str> =
+  Schema.schema("AuditEnvelope", |_builder| ())
+
+fn main() -> Int {
+  let invalid_path = Path.from_string("")
+  let backup =
+    Migration.backup_before_migration(build_schema(), "trace-1", invalid_path)
+  if Result.is_err(backup) then 0 else 1
+}

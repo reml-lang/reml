@@ -1,0 +1,66 @@
+module events
+use package(GuiProfile).profile.gui as Low
+
+pub type Key = { code: int, characters: string, modifiers: int, repeat: bool }
+pub type Pointer = { id: int, x: f64, y: f64, button: int, clicks: int, modifiers: int }
+pub type Wheel = { x: f64, y: f64, dx: f64, dy: f64, precise: bool, modifiers: int }
+pub type Ticket = { window_id: int, generation: int, serial: int, revision: int }
+pub type Notice =
+  | Empty | End | Wake | Redraw | Resize(int, int, f64) | Focus(bool)
+  | KeyDown(Key) | KeyUp(Key) | Command(int, bool)
+  | PointerDown(Pointer) | PointerMove(Pointer) | PointerUp(Pointer) | Scroll(Wheel)
+  | CloseRequest(Ticket) | Closed | InputLost(int) | CloseNotice
+  | Activated(int) | Edited(int, string)
+pub type Delivery = { sequence: int, window_id: int, generation: int, body: Notice }
+
+fn key(e: GuiMessage) -> Key =
+  { code: e.code, characters: e.characters, modifiers: e.modifiers, repeat: e.repeat }
+
+fn pointer(e: GuiMessage) -> Pointer =
+  { id: e.pointer_id, x: e.x, y: e.y, button: e.button, clicks: e.clicks, modifiers: e.modifiers }
+
+fn body(e: GuiMessage) -> Notice =
+  match e.kind with
+  | .Empty -> .Empty
+  | .End -> .End
+  | .Wake -> .Wake
+  | .Redraw -> .Redraw
+  | .Resize -> .Resize(e.width, e.height, e.scale)
+  | .Focus -> .Focus(e.focused)
+  | .KeyDown -> .KeyDown(key(e))
+  | .KeyUp -> .KeyUp(key(e))
+  | .Command -> .Command(e.code, e.extend)
+  | .PointerDown -> .PointerDown(pointer(e))
+  | .PointerMove -> .PointerMove(pointer(e))
+  | .PointerUp -> .PointerUp(pointer(e))
+  | .Scroll -> .Scroll({ x: e.x, y: e.y, dx: e.dx, dy: e.dy, precise: e.precise, modifiers: e.modifiers })
+  | .CloseRequest -> .CloseRequest({
+      window_id: e.window_id, generation: e.generation, serial: e.serial, revision: e.revision
+    })
+  | .Closed -> .Closed
+  | .InputLost -> .InputLost(e.lost)
+  | .CloseNotice -> .CloseNotice
+  | .Activated -> .Activated(e.code)
+  | .Edited -> .Edited(e.code, e.characters)
+
+pub fn decode(e: GuiMessage) -> Delivery =
+  { sequence: e.sequence, window_id: e.window_id, generation: e.generation, body: body(e) }
+
+pub fn receive(events: &EventStream<GuiEvent>, timeout_ms: int = -1) -> Result<Delivery, GuiError> {
+  let message = try Low.receive(events, timeout_ms)
+  Ok(decode(message))
+}
+
+pub fn belongs_to(event: Delivery, window: WindowKey) -> bool =
+  event.window_id != 0 && event.window_id == window.window_id && event.generation == window.generation
+
+pub fn reply(win: &Window, request: Ticket, accept: bool) -> Result<bool, GuiError> {
+  let message: GuiMessage = {
+    kind: GuiMessageKind.CloseRequest, window_id: request.window_id, generation: request.generation,
+    serial: request.serial, revision: request.revision, sequence: 0, width: 0, height: 0,
+    scale: 0.0, focused: false, code: 0, modifiers: 0, characters: "", repeat: false,
+    extend: false, pointer_id: 0, button: 0, clicks: 0, x: 0.0, y: 0.0, dx: 0.0, dy: 0.0,
+    precise: false, lost: 0
+  }
+  Low.resolve_close(win, message, accept)
+}

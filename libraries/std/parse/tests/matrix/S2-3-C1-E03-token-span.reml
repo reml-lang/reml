@@ -1,0 +1,21 @@
+module Spec.Matrix.S2_3.C1.TokenSpan
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc: Parser<()> =
+  Lex.whitespace()
+    |> Parse.skip_many
+
+let parser =
+  Lex.token(Lex.identifier(), sc)
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Str {
+  let input = "name  "
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

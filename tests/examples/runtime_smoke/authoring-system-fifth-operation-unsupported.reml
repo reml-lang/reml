@@ -1,0 +1,9 @@
+module Runtime.Smoke.AuthoringSystemFifthOperationUnsupported
+
+use std.system.runtime as Runtime
+
+fn blocked() -> CapabilityRegistry {
+  Runtime.get_capability_registry()
+}
+
+fn main() -> Int { 0 }

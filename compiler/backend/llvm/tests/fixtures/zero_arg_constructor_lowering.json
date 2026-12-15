@@ -1,0 +1,62 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_collections_map_empty()"
+    ],
+    "instructions": "[Call { result: Some(\"%map_empty1\"), ret_ty: \"ptr\", callee: \"@reml_std_collections_map_empty\", args: [] }]",
+    "kind": "MapEmpty",
+    "operand": "%map_empty1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_collections_map_empty_map()"
+    ],
+    "instructions": "[Call { result: Some(\"%map_empty_map1\"), ret_ty: \"ptr\", callee: \"@reml_std_collections_map_empty_map\", args: [] }]",
+    "kind": "MapEmptyMap",
+    "operand": "%map_empty_map1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_collections_set_empty()"
+    ],
+    "instructions": "[Call { result: Some(\"%set_empty1\"), ret_ty: \"ptr\", callee: \"@reml_std_collections_set_empty\", args: [] }]",
+    "kind": "SetEmpty",
+    "operand": "%set_empty1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_collections_set_empty_set()"
+    ],
+    "instructions": "[Call { result: Some(\"%set_empty_set1\"), ret_ty: \"ptr\", callee: \"@reml_std_collections_set_empty_set\", args: [] }]",
+    "kind": "SetEmptySet",
+    "operand": "%set_empty_set1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_interop_c_dsl_int()"
+    ],
+    "instructions": "[Call { result: Some(\"%ffi_int1\"), ret_ty: \"ptr\", callee: \"@reml_std_interop_c_dsl_int\", args: [] }]",
+    "kind": "FfiDslInt",
+    "operand": "%ffi_int1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_interop_c_dsl_double()"
+    ],
+    "instructions": "[Call { result: Some(\"%ffi_double1\"), ret_ty: \"ptr\", callee: \"@reml_std_interop_c_dsl_double\", args: [] }]",
+    "kind": "FfiDslDouble",
+    "operand": "%ffi_double1",
+    "type": "ptr"
+  }
+]

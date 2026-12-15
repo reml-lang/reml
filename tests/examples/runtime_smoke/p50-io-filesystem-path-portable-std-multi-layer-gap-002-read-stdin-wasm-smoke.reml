@@ -1,0 +1,9 @@
+module Runtime.Smoke.P50IoFilesystemPathPortableStdMultiLayerGap002ReadStdinWasm
+
+use std.io as IO
+
+fn main() -> Int !{io, io_blocking} {
+  match IO.read_stdin(8) with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

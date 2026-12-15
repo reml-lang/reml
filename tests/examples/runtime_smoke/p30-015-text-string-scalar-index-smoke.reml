@@ -1,0 +1,12 @@
+module RuntimeSmoke.P30AdvancedTextScalarIndex
+
+use std.text as Text
+
+fn main() -> Int {
+  let sample = "aé🙂"
+  let scalar_count = Text.string.char_len(sample)
+  let second = Text.string.char_at(sample, 1)
+  let suffix = Text.string.slice_from_scalar(sample, 1)
+  let empty = Text.string.slice_from_scalar(sample, 3)
+  if scalar_count == 3 && second == 'é' && suffix == "é🙂" && empty == "" then 0 else 1
+}

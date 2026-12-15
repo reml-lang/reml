@@ -1,0 +1,11 @@
+module Book.V12.ControlSurface
+
+use std.parse as Parse
+
+fn main() -> int {
+  let base: Parser<string> = Parse.label("integer", Parse.int10())
+  let _: Parser<string> = Parse.attempt(base)
+  let _: Parser<string> = Parse.cut(base)
+  let _: Parser<(string, Span)> = Parse.spanned(base)
+  0
+}

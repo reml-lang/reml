@@ -1,0 +1,36 @@
+module Book.V05.HandlerResumeNested
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect State : state { operation get : () -> int }
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Except : error { operation raise : string -> Never }
+
+fn evaluate(should_fail: bool) -> int {
+  if should_fail then perform Except::raise("boom") else perform State::get(())
+}
+
+fn run(should_fail: bool, initial: int) -> Result<int, string> =
+  handle
+    handle evaluate(should_fail) with handler State {
+      operation get(resume) { resume(initial) }
+      return value { value }
+    }
+  with handler Except {
+    operation raise(message, resume) { Err(message) }
+    return value { Ok(value) }
+  }
+
+fn main() -> int {
+  let resumed = match run(false, 42) with
+  | Ok(value) -> value == 42
+  | Err(_) -> false
+
+  let aborted = match run(true, 0) with
+  | Err(message) -> message == "boom"
+  | Ok(_) -> false
+
+  if resumed && aborted then 0 else 1
+}

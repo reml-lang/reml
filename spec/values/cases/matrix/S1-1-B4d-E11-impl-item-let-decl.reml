@@ -1,0 +1,11 @@
+module Spec.Matrix.S1_1.B4d.ImplItemLetDecl
+
+type Tray<T> = | Tray(T)
+
+impl<T> Tray<T> {
+  let value: Int = 1
+}
+
+fn main() -> Int {
+  0
+}

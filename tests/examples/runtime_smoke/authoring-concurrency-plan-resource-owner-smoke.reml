@@ -1,0 +1,41 @@
+module Runtime.Smoke.AuthoringConcurrencyPlanResourceOwner
+
+use std.collections.map as Map
+
+fn strategy_code(value: ExecutionStrategy) -> Int {
+  match value with
+  | ExecutionStrategy.Serial -> 0
+  | ExecutionStrategy.Parallel(_) -> 1
+  | ExecutionStrategy.Streaming -> 2
+}
+
+fn resource_error_code(value: ResourceLimitError) -> Int {
+  match value with
+  | ResourceLimitError.ZeroOrNegative -> 0
+  | ResourceLimitError.PercentageOutOfRange(_) -> 1
+  | ResourceLimitError.MissingBaseline -> 2
+  | ResourceLimitError.ExceedsPhysicalMemory(_) -> 3
+  | ResourceLimitError.SchedulingOverflow(_) -> 4
+}
+
+fn main() -> Int {
+  let strategy = ExecutionStrategy.Parallel({ max_concurrency : None, })
+  let retained_strategy = strategy
+  let plan: ExecutionPlan = {
+    strategy : retained_strategy,
+    backpressure : BackpressurePolicy.Block,
+    error : ErrorPropagationPolicy.FailFast,
+    scheduling : SchedulingPolicy.Auto,
+  }
+  let digest: ExecutionPlanDigest = plan
+  let limits: ResourceLimitSet = {
+    memory : None,
+    cpu : None,
+    annotations : Map.empty_map(),
+  }
+  let failure = ResourceLimitError.PercentageOutOfRange({ min : 0.01, max : 1.0 })
+  let retained_failure = failure
+  let ok = strategy_code(digest.strategy) == 1 && resource_error_code(retained_failure) == 1
+  let _ = limits.annotations
+  if ok { 0 } else { 1 }
+}

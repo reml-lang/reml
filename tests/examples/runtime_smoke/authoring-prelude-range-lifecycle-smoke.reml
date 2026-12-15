@@ -1,0 +1,10 @@
+module Runtime.Smoke.AuthoringPreludeRangeLifecycle
+
+fn build_range() -> Range<Int> = 1 .. 4
+
+fn main() -> Int {
+  let first = build_range()
+  let second = first
+  let _ = second
+  0
+}

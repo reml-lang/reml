@@ -1,0 +1,8 @@
+module Book.V07.UnicodeNonText
+
+use std.text.unicode as Unicode
+
+fn main() -> int {
+  let _ = Unicode.eq_bytes(1, "one")
+  0
+}

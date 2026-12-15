@@ -1,0 +1,80 @@
+module Examples.Timing
+use package(GuiProfile).profile.gui as Gui
+
+fn target() -> PaintRect =
+  { x: 136, y: 58, width: 48, height: 24, argb: 0xFF008471 }
+
+fn block(x: int) -> PaintRect =
+  { x, y: 64, width: 12, height: 12, argb: 0xFFFFD630 }
+
+fn hit(x: int) -> bool {
+  let goal = target()
+  let box = block(x)
+  box.x >= goal.x && box.x + box.width <= goal.x + goal.width
+}
+
+// 1更新で3ピクセル進み、右端を越えると左端に戻る。
+fn advance(x: int, updates: int) -> int =
+  (x + 3 * updates) % (320 - block(x).width + 1)
+
+fn draw(canvas: &write Canvas, x: int, score: int) -> Result<(), GuiError> !{gui, write} {
+  let sky: PaintRect = { x: 0, y: 0, width: 320, height: 144, argb: 0xFF112544 }
+  let title: PaintText = { x: 16, baseline: 30, size: 18, argb: 0xFFFFFFFF, label: "得点 {score}" }
+  let hint: PaintText = {
+    x: 16, baseline: 120, size: 14, argb: 0xFFFFFFFF, label: "緑の中で空白キーを押そう"
+  }
+  try Gui.fill(canvas, sky)
+  try Gui.fill(canvas, target())
+  try Gui.fill(canvas, block(x))
+  try Gui.paint_text(canvas, title)
+  Gui.paint_text(canvas, hint)
+}
+
+fn run(win: Window, events: EventStream<GuiEvent>) -> Result<(), GuiError> {
+  let _ = try Gui.select_renderer(win, GuiRenderer.Auto)
+  var x = 0
+  var score = 0
+  var shown = -1
+  loop {
+    let frame = try Gui.game_frame(win, events, false)
+    let event = frame.event
+    if event.kind == GuiMessageKind.CloseRequest {
+      try Gui.stop_game(win)
+      let _ = try Gui.resolve_close(win, event, true)
+      return Ok(())
+    }
+    if event.kind == GuiMessageKind.Closed || event.kind == GuiMessageKind.End then return Ok(())
+
+    // 最後に描いた位置で判定する。キーを連打しても同じ通過で加点しない。
+    if frame.running && event.kind == GuiMessageKind.KeyDown && !event.repeat {
+      if event.characters == " " && hit(shown) {
+        score += 1
+        x = 0
+        shown = -1
+      }
+    }
+    x = advance(x, frame.updates)
+    if frame.draw {
+      try Gui.with_frame(win) with |canvas| { draw(canvas, x, score) }
+      shown = x
+    }
+  }
+}
+
+fn start() -> Result<(), GuiError> {
+  let options: ApplicationOptions = {
+    identifier: "dev.reml.examples.timing", display_name: "タイミング", background: false
+  }
+  var app = try Gui.application(options)
+  let windowOptions: WindowOptions = { title: "タイミング", width: 320, height: 144, visible: true }
+  let events = try Gui.events(app)
+  let win = try Gui.window(app, windowOptions)
+  let result = run(win, events)
+  try Gui.close(app)
+  result
+}
+
+fn main() -> int =
+  match start() with
+  | Ok(_) -> 0
+  | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 1

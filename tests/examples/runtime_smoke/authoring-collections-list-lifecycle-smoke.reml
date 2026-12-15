@@ -1,0 +1,33 @@
+module Runtime.Smoke.AuthoringCollectionsListLifecycle
+
+use std.collections.iter as Iter
+use std.collections.list as List
+
+fn finish_early(flag: Bool) -> Int {
+  let original = List.range(10, 13)
+  let copied = original
+  if flag then {
+    return 0
+  } else {
+    List.length(copied)
+  }
+}
+
+fn main() -> Int {
+  let base = List.empty()
+  let front = List.push_front(base, 2)
+  let shared = front
+  let back = List.push_back(shared, 3)
+  let joined = List.append(front, back)
+  let reversed = List.reverse(joined)
+  let evens = List.filter(reversed, |value: Int| { value == 2 })
+  let ranged = List.range(7, 9)
+  let paired = List.zip(evens, ranged)
+  let _ = List.pop_front(paired)
+  let total = List.iter(evens)
+    |> Iter.fold(0, |acc: Int, value: Int| { acc + value })
+  let early_status = finish_early(true)
+
+  println("authoring collections list lifecycle=ok")
+  if total == 4 && early_status == 0 then 0 else 1
+}

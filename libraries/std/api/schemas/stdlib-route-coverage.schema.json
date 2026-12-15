@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/stdlib-route-coverage.schema.json",
+  "title": "Reml stdlib route coverage",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "source", "entries"],
+  "properties": {
+    "schemaVersion": { "const": "reml.stdlib-route-coverage/1" },
+    "source": { "type": "string", "minLength": 1 },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "availability": {
+      "enum": ["supported", "unsupported", "not_audited"]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourcePath", "frontend", "mir", "runtime", "llvm",
+        "runtimeSymbol", "fixture", "frontendEvidence", "mirEvidence",
+        "runtimeEvidence", "llvmEvidence", "owner", "reopenCondition"
+      ],
+      "properties": {
+        "sourcePath": { "type": "string", "minLength": 1 },
+        "frontend": { "$ref": "#/$defs/availability" },
+        "mir": { "$ref": "#/$defs/availability" },
+        "runtime": { "$ref": "#/$defs/availability" },
+        "llvm": { "$ref": "#/$defs/availability" },
+        "runtimeSymbol": { "type": "string" },
+        "fixture": { "type": "string", "minLength": 1 },
+        "frontendEvidence": { "type": "string", "minLength": 1 },
+        "mirEvidence": { "type": "string", "minLength": 1 },
+        "runtimeEvidence": { "type": "string", "minLength": 1 },
+        "llvmEvidence": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "reopenCondition": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+fn join_text(a: Str, b: Str) -> Str = a + b
+fn main() -> i64 {
+  let text = join_text("é", "🌱")
+  let _ = std.io.println(text)
+  if text != "é🌱" then 42 else 1
+}

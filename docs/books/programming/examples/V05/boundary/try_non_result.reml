@@ -1,0 +1,5 @@
+module Book.V05.TryNonResult
+
+fn main() -> int {
+  try 42
+}

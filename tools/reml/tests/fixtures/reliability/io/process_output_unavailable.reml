@@ -1,0 +1,19 @@
+fn main() -> Int64 {
+  let command = std.system.process.arg(std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sh")), "-c"), "exit 7")
+  let opts: SpawnOptions = {stdin: None, stdout: None, stderr: None, detach: false}
+  let wait: WaitOptions = {check_interval: std.time.duration.from_millis(2), collect_output: true, timeout: None}
+  let plain: WaitOptions = {check_interval: std.time.duration.from_millis(2), collect_output: false, timeout: None}
+  match std.platform.system.process.spawn(command, opts) with
+  | Err(_) -> 1
+  | Ok(process) -> match std.platform.system.process.wait_with_options(process, wait) with
+    | Ok(_) -> 2
+    | Err(error) -> match std.platform.system.process.wait_with_options(process, plain) with
+      | Err(_) -> 3
+      | Ok(status) -> if std.system.process.exit_code(status) != Some(7 as UInt) { 4 }
+        else {
+          match error.kind with
+          | ProcessErrorKind.Unsupported -> 42
+          | ProcessErrorKind.PermissionDenied -> 43
+          | _ -> 5
+        }
+}

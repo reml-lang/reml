@@ -1,0 +1,68 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.math.bits as Bits
+
+type Flags = u64
+
+fn next_value(i: int) -> Option<(int, int)> {
+  if i == 2 then panic("上限を越えて反復しました")
+  Some((40 + i, i + 1))
+}
+
+fn main() -> int {
+  let all8: i8 = -1
+  let all16: i16 = -1
+  let all32: i32 = -1
+  let all64: i64 = -1
+  let high8: u8 = 1 << 7
+  let high16: u16 = 1 << 15
+  let high32: u32 = 1 << 31
+  let high64: Flags = 1 << 63
+  if Bits.count_ones(all8) != 8 || Bits.count_ones(all16) != 16 then return 1
+  if Bits.count_ones(all32) != 32 || Bits.count_ones(all64) != 64 then return 2
+  if Bits.count_ones(high8) != 1 || Bits.count_ones(high16) != 1 then return 3
+  if Bits.count_ones(high32) != 1 || Bits.count_ones(high64) != 1 then return 4
+  if Bits.count_ones(0) != 0 || (high64 |> Bits.count_ones) != 1 then return 5
+  if !Bits.is_set(all8, 7) || !Bits.is_set(high64, 63) || Bits.is_set(high8, 0) then return 6
+  if Bits.is_set(0, 0) || !Bits.is_set(1, 0) then return 7
+  if Bits.lowest_one_mask(0) != 0 || Bits.lowest_one_mask(0b101100) != 0b100 then return 8
+  let min8: i8 = -127 - 1
+  let min64: i64 = -9223372036854775807 - 1
+  if Bits.lowest_one_mask(min8) != min8 || Bits.lowest_one_mask(min64) != min64 then return 9
+  if Bits.lowest_one_mask(high8) != high8 || Bits.lowest_one_mask(high64) != high64 then return 18
+  if Bits.lowest_one_mask(all32) != 1 || Bits.lowest_one_mask(high16 | 4) != 4 then return 19
+
+  let empty: Iter<string> = Iter.empty()
+  for _ in Iter.enumerate(empty) { return 10 }
+
+  let words: List<string> = ["A", "skip", "C"]
+  var seen = 0
+  let selected = List.iter(words)
+    |> Iter.enumerate
+    |> Iter.filter(|(_, word)| word != "skip")
+  for (i, word) in selected {
+    if seen == 0 && (i != 0 || word != "A") then return 11
+    if seen == 1 && (i != 2 || word != "C") then return 12
+    seen = seen + 1
+  }
+  if seen != 2 then return 13
+
+  let filtered_first = List.iter(words)
+    |> Iter.filter(|word| word != "skip")
+    |> Iter.enumerate
+  var position = 0
+  for (i, _) in filtered_first {
+    if i != position then return 14
+    position = position + 1
+  }
+  if position != 2 then return 15
+
+  position = 0
+  let limited = Iter.unfold(0, next_value) |> Iter.enumerate |> Iter.take(2)
+  for (i, value) in limited {
+    if i != position || value != 40 + position then return 16
+    position = position + 1
+  }
+  if position != 2 then return 17
+  0
+}

@@ -1,0 +1,177 @@
+module Runtime.Smoke.AuthoringParsePortableTestTwentySecond
+
+// 逐次解析の状態、結果の所有、文字列パーサーの照合規則を確認する。
+
+use std.parse as Parse
+use std.text as Text
+
+fn owned_v1_result() -> Result<ParseResult<Str>, StreamAccessError> {
+  let outcome = Parse.stream.run_stream(
+    Parse.string("owned-v1"),
+    Parse.stream.feeder("owned-v1", true),
+    Parse.stream.config(1024, 1024, 1024, 1024, 16),
+  )
+  match try Parse.stream.state(outcome) with
+  | StreamState.Complete(parsed, _) -> Ok(parsed)
+  | _ -> Err(StreamAccessError.InvalidState)
+}
+
+fn owned_v2_result() -> Result<ParseResult<Str>, StreamAccessError> {
+  let outcome = Parse.stream.run_stream_v2(
+    Parse.string("owned-v2"),
+    Parse.stream.feeder("owned-v2", true),
+    Parse.stream.config_v2(1024, 1024, 64, 4096, false),
+  )
+  match try Parse.stream.state_v2(outcome) with
+  | StreamState.Complete(parsed, _) -> Ok(parsed)
+  | _ -> Err(StreamAccessError.InvalidState)
+}
+
+fn verify_stream() -> Result<Int, StreamAccessError> {
+  let v1_config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
+  let v1_pending = Parse.stream.run_stream(
+    Parse.string("open"),
+    Parse.stream.feeder("op", false),
+    v1_config,
+  )
+  let v1_pending_ok = match (try Parse.stream.state(v1_pending),
+                              try Parse.stream.state(v1_pending)) with
+    | (StreamState.NeedMore, StreamState.NeedMore) -> true
+    | _ -> false
+
+  let v1_finished = Parse.stream.run_stream(
+    Parse.string("open"),
+    Parse.stream.feeder("open", true),
+    v1_config,
+  )
+  let v1_finished_ok = match try Parse.stream.state(v1_finished) with
+    | StreamState.Complete(parsed, _) ->
+      match parsed.value with
+      | Some("open") -> true
+      | _ -> false
+    | _ -> false
+
+  let v1_bytes = Parse.stream.run_stream(
+    Parse.bytes.take(2),
+    Parse.stream.feeder_bytes(Text.utf8.encode("AB"), true),
+    v1_config,
+  )
+  let v1_bytes_ok = match try Parse.stream.state(v1_bytes) with
+    | StreamState.Complete(parsed, _) ->
+      match parsed.value with
+      | Some(_) -> true
+      | _ -> false
+    | _ -> false
+
+  let invalid_v1 = Parse.stream.run_stream(
+    Parse.string("x"),
+    Parse.stream.feeder("x", true),
+    Parse.stream.config(0, 1, 1, 1, 1),
+  )
+  let invalid_v1_ok = match Parse.stream.state(invalid_v1) with
+    | Err(StreamAccessError.InvalidArgument) -> true
+    | _ -> false
+
+  let v2_config = Parse.stream.config_v2(1024, 1024, 64, 4096, false)
+  let v2_pending = Parse.stream.run_stream_v2(
+    Parse.string("open"),
+    Parse.stream.feeder("op", false),
+    v2_config,
+  )
+  let v2_pending_ok = match (try Parse.stream.state_v2(v2_pending),
+                              try Parse.stream.state_v2(v2_pending)) with
+    | (StreamState.NeedMore, StreamState.NeedMore) -> true
+    | _ -> false
+
+  let v2_finished = Parse.stream.run_stream_v2(
+    Parse.string("open"),
+    Parse.stream.feeder("open", true),
+    v2_config,
+  )
+  let v2_finished_ok = match try Parse.stream.state_v2(v2_finished) with
+    | StreamState.Complete(parsed, _) ->
+      match parsed.value with
+      | Some("open") -> true
+      | _ -> false
+    | _ -> false
+
+  let v2_bytes = Parse.stream.run_stream_v2(
+    Parse.bytes.take(2),
+    Parse.stream.feeder_bytes(Text.utf8.encode("CD"), true),
+    v2_config,
+  )
+  let v2_bytes_ok = match try Parse.stream.state_v2(v2_bytes) with
+    | StreamState.Complete(parsed, _) ->
+      match parsed.value with
+      | Some(_) -> true
+      | _ -> false
+    | _ -> false
+
+  let wrong_generation_ok = match (Parse.stream.state(v2_finished), Parse.stream.state_v2(v1_finished)) with
+    | (Err(StreamAccessError.WrongGeneration(1, 2)), Err(StreamAccessError.WrongGeneration(2, 1))) -> true
+    | _ -> false
+
+  let unsupported_v2 = Parse.stream.run_stream_v2(
+    Parse.string_case_insensitive("Straße"),
+    Parse.stream.feeder("STRASSE", true),
+    v2_config,
+  )
+  let unsupported_v2_ok = match try Parse.stream.state_v2(unsupported_v2) with
+    | StreamState.Failed(parsed) -> Parse.diagnostics_first_message(parsed) != ""
+    | _ -> false
+
+  let owned_v1_ok = match (try owned_v1_result()).value with | Some("owned-v1") -> true | _ -> false
+  let owned_v2_ok = match (try owned_v2_result()).value with | Some("owned-v2") -> true | _ -> false
+
+  let batch_config = Parse.run_config.default()
+  let exact_ok = match Parse.run_partial(Parse.string("Exact"), "Exact!", batch_config).result.value with
+    | Some("Exact") -> true
+    | _ -> false
+  let exact_fallback_ok = match Parse.run_partial(
+    Parse.or(Parse.string("missing"), Parse.string("actual")),
+    "actual!",
+    batch_config,
+  ).result.value with | Some("actual") -> true | _ -> false
+  let empty_ok = match Parse.run_partial(Parse.string(""), "tail", batch_config).result.value with
+    | Some("") -> true
+    | _ -> false
+  let expansion_ok = match Parse.run_partial(
+    Parse.string_case_insensitive("Straße"),
+    "STRASSE!",
+    batch_config,
+  ).result.value with | Some("STRASSE") -> true | _ -> false
+  let composition_ok = match Parse.run_partial(
+    Parse.string_case_insensitive("é"),
+    "e\u{301}!",
+    batch_config,
+  ).result.value with
+    | Some(value) -> Text.byte_len(value) == 3 && Text.len(value) == 2
+    | Option.None -> false
+  let case_mismatch_ok = match Parse.run(
+    Parse.string_case_insensitive("Straße"),
+    "STRASZE",
+    batch_config,
+  ).value with | Option.None -> true | _ -> false
+
+  let status = if !v1_pending_ok then { let _ = println("portable parse test twenty-second=v1-pending-ng"); 1 }
+  else if !v1_finished_ok then { let _ = println("portable parse test twenty-second=v1-finished-ng"); 2 }
+  else if !v1_bytes_ok then { let _ = println("portable parse test twenty-second=v1-bytes-ng"); 3 }
+  else if !invalid_v1_ok then { let _ = println("portable parse test twenty-second=v1-invalid-ng"); 4 }
+  else if !v2_pending_ok then { let _ = println("portable parse test twenty-second=v2-pending-ng"); 5 }
+  else if !v2_finished_ok then { let _ = println("portable parse test twenty-second=v2-finished-ng"); 6 }
+  else if !v2_bytes_ok then { let _ = println("portable parse test twenty-second=v2-bytes-ng"); 7 }
+  else if !wrong_generation_ok then { let _ = println("portable parse test twenty-second=version-ng"); 8 }
+  else if !unsupported_v2_ok then { let _ = println("portable parse test twenty-second=unsupported-ng"); 9 }
+  else if !(owned_v1_ok && owned_v2_ok) then { let _ = println("portable parse test twenty-second=owned-result-ng"); 10 }
+  else if !(exact_ok && exact_fallback_ok && empty_ok) then { let _ = println("portable parse test twenty-second=exact-ng"); 11 }
+  else if !expansion_ok then { let _ = println("portable parse test twenty-second=casefold-expansion-ng"); 12 }
+  else if !composition_ok then { let _ = println("portable parse test twenty-second=casefold-composition-ng"); 13 }
+  else if !case_mismatch_ok then { let _ = println("portable parse test twenty-second=casefold-mismatch-ng"); 14 }
+  else { let _ = println("portable parse test twenty-second=ok"); 0 }
+  Ok(status)
+}
+
+fn main() -> Int =
+  match verify_stream() with
+  | Ok(status) -> status
+  | Err(_) -> 15

@@ -1,0 +1,67 @@
+module Drawing.Frame
+use package(GuiProfile).profile.gui as Gui
+use package(Draw).draw as Draw
+use package(Draw).draw.{DrawCommand, Rect, Color}
+
+fn block(x: int) -> Rect = Draw.rect(x, 64, 12, 12)
+fn target() -> Rect = Draw.rect(136, 58, 48, 24)
+
+fn scene(x: int, score: int) -> List<DrawCommand> = [
+  .Fill(Draw.rect(0, 0, 320, 144), Draw.hex(0x112544)),
+  .Fill(target(), Draw.hex(0x008471)),
+  .Fill(block(x), Draw.hex(0xFFD630)),
+  .Text(Draw.point(16, 30), "得点 {score}", 18, Color.White),
+  .Text(Draw.point(16, 120), "緑の中で空白キーを押そう", 14, Color.White),
+]
+
+fn samples(canvas: &write Canvas, left: int) -> Result<(), GuiError> !{gui, write} {
+  try Draw.clear(canvas, Draw.size(192, 128), .Blue)
+  try Draw.fill(canvas, Draw.rect(left, 8, 16, 16), .Red)
+  try Draw.fill(canvas, Draw.rect(-4, 12, 12, 12), Draw.rgba(255, 255, 255, 128))
+  try Draw.text(canvas, Draw.point(12, 48), "描画")
+  let pixel: PaintImage = { x: 12, y: 56, width: 1, height: 1, scale: 8, pixels: [0xFF00FF00] }
+  Draw.image(canvas, pixel)
+}
+
+fn exercise(win: Window, renderer: GuiRenderer) -> Result<int, GuiError> {
+  let selected = try Gui.select_renderer(win, renderer)
+  if selected.renderer != renderer then return Ok(11)
+  try Gui.with_frame(win) with |canvas| { samples(canvas, 8) }
+  let sequential = Gui.with_frame(win) with |canvas| {
+    try Draw.fill(canvas, target(), .Red)
+    try Draw.text(canvas, Draw.point(0, 20), "無効な寸法", size: 0)
+    Draw.fill(canvas, block(171), .Blue)
+  }
+  let first = match sequential with
+    | Ok(_) -> return Ok(14)
+    | Err(error) -> error.code
+  let failed = Gui.with_frame(win) with |canvas| {
+    Draw.draw(canvas, [
+      .Fill(target(), Color.Red),
+      .Text(Draw.point(0, 20), "無効な寸法", 0, Color.White),
+      .Fill(block(171), Color.Blue),
+    ])
+  }
+  match failed with
+  | Ok(_) -> return Ok(12)
+  | Err(e) -> if e.kind != GuiErrorKind.InvalidOptions || e.code != first then return Ok(13)
+  try Gui.with_frame(win) with |canvas| { samples(canvas, 40) }
+  try Gui.with_frame(win) with |canvas| { Draw.draw(canvas, scene(171, 1)) }
+  Ok(0)
+}
+
+fn start() -> Result<int, GuiError> {
+  let config: ApplicationOptions = { identifier: "dev.reml.test.draw", display_name: "描画", background: false }
+  var app = try Gui.application(config)
+  let options: WindowOptions = { title: "描画", width: 320, height: 144, visible: true }
+  let result = match Gui.window(app, options) with
+    | Ok(win) -> exercise(win, GuiRenderer.Cpu)
+    | Err(error) -> Err(error)
+  try Gui.close(app)
+  result
+}
+
+fn main() -> int =
+  match start() with
+  | Ok(status) -> status
+  | Err(e) -> if e.kind == GuiErrorKind.Denied then 43 else 1

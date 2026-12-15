@@ -1,0 +1,69 @@
+module Book.V12.SproutService
+
+use std.parse as Parse
+use std.text as Text
+
+let sc =
+  Parse.whitespace()
+    .or(Parse.comment_line("#"))
+    .or(Parse.comment_line("//"))
+    |> Parse.skip_many
+
+fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
+fn kw(text: string) -> Parser<()> = Parse.keyword(sc, text)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+
+fn raw_value() -> Parser<string> {
+  Parse.token(Parse.string_lit(), sc).map(|pair| pair.0)
+    .or(Parse.token(Parse.int10(), sc).map(|pair| pair.0))
+    .or(kw("true").map(|_| "true"))
+    .or(kw("false").map(|_| "false"))
+}
+
+fn setting() -> Parser<string> {
+  Parse.rule(
+    "setting",
+    ident().skip_r(sym("=")).skip_r(raw_value()),
+  )
+}
+
+fn service() -> Parser<string> {
+  let body =
+    sym(Text.from_char('{'))
+      .skip_l(Parse.many(setting()))
+      .skip_r(sym(Text.from_char('}')))
+  Parse.rule(
+    "service",
+    kw("service").skip_l(ident()).skip_r(body),
+  )
+}
+
+fn braced(body: string) -> string =
+  Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
+
+fn open_braced(body: string) -> string =
+  Text.append(Text.from_char('{'), body)
+
+fn parse_service(source: string) -> ParseResult<string> {
+  Parse.run(sc.skip_l(service()).skip_r(Parse.eof()), source, Parse.run_config.default())
+}
+
+fn rejected(source: string) -> bool {
+  match parse_service(source).value with
+  | Some(_) -> false
+  | Option.None -> true
+}
+
+fn main() -> int {
+  let source = "service api " + braced(" host = \"127.0.0.1\" port = 8080 enabled = true ")
+  match parse_service(source).value with
+  | Some(name) ->
+    if name == "api" &&
+       rejected("service api " + braced(" port 8080 ")) &&
+       rejected("service api " + braced(" port = maybe ")) &&
+       rejected("service api " + open_braced(" port = 8080")) &&
+       rejected("service api " + braced("") + " trailing")
+    then { let _ = println("V12 sprout-service=ok"); 0 }
+    else { let _ = println("V12 sprout-service=ng"); 1 }
+  | Option.None -> { let _ = println("V12 sprout-service=ng"); 1 }
+}

@@ -1,0 +1,15 @@
+pub type SchemaVersion = {
+  major: UInt32,
+  minor: UInt32,
+  patch: UInt32,
+  compatibility: CompatibilityLevel,
+}
+
+pub enum CompatibilityLevel =
+  | FullyCompatible
+  | BackwardCompatible
+  | ForwardCompatible
+  | BreakingChange
+
+fn check_compatibility(old: SchemaVersion, new: SchemaVersion) -> CompatibilityResult
+fn auto_version_schema<T>(old: Schema<T>, new: Schema<T>) -> SchemaVersion

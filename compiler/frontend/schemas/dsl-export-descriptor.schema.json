@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/dsl-export-descriptor.schema.json",
+  "title": "Reml DSL Export Descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "declaration_kind",
+    "public",
+    "allows_effects",
+    "requires_capabilities"
+  ],
+  "properties": {
+    "schema_version": { "const": "reml.dsl-export/1" },
+    "name": { "type": "string", "minLength": 1 },
+    "declaration_kind": {
+      "enum": ["function", "value", "execution_graph"],
+      "description": "Current writers and readers support function, value, or execution_graph."
+    },
+    "public": { "type": "boolean" },
+    "type": { "type": "string", "minLength": 1 },
+    "category": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "allows_effects": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "requires_capabilities": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "stage_bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minimum": { "enum": ["experimental", "beta", "stable"] },
+        "current": { "enum": ["experimental", "beta", "stable"] },
+        "maximum": { "enum": ["experimental", "beta", "stable"] }
+      }
+    }
+  }
+}

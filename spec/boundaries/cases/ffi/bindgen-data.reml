@@ -1,0 +1,25 @@
+module Main
+use package.Data as C
+use std.interop.c.memory.ForeignPtr
+
+extern "C" {
+  @ownership(result: true, mode: "owned", allocator: "libc", destructor: "free", mutability: "mut")
+  fn make_generated_bits() -> ForeignPtr<C.SettingsBits>;
+
+  fn generated_increment(value: i32) -> i32;
+}
+
+unsafe fn main() -> i64 {
+  unsafe {
+    let settings = make_generated_bits();
+    let zero = C.reml_get_SettingsBits_level(settings) == 0;
+    let set_level = C.reml_set_SettingsBits_level(settings, 7);
+    let set_delta = C.reml_set_SettingsBits_delta(settings, -8);
+    let too_high = C.reml_set_SettingsBits_level(settings, 8);
+    let too_low = C.reml_set_SettingsBits_delta(settings, -9);
+    let correct = C.reml_get_SettingsBits_level(settings) == 7 && C.reml_get_SettingsBits_delta(settings) == -8 && C.reml_get_SettingsBits_neighbor(settings) == 19;
+    let enum_ok = C.read_status(C.STATUS_READY()) == 3 && C.read_status(C.STATUS_RESET()) == -1;
+    let value = C.run_increment(generated_increment, 41);
+    if zero && set_level && set_delta && too_high == false && too_low == false && correct && enum_ok { value as i64 } else { 1 }
+  }
+}

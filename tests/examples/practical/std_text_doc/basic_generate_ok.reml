@@ -1,0 +1,10 @@
+module Examples.Practical.StdTextDoc.BasicGenerateOk
+
+use std.text.doc as Doc
+
+fn main() -> string {
+  let source = "/// add\nfn add(a: Int, b: Int) -> Int {{ a + b }}"
+  match Doc.extract(source) with
+    | Ok(page) -> Doc.render_markdown(page)
+    | Err(_) -> "doc:error"
+}

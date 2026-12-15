@@ -1,0 +1,49 @@
+# G7 structured diagnostics / recovery evidence
+
+更新日時: 2026-08-29 15:06 JST
+
+状態: `G7 pass`
+
+## 1. Canonical schema
+
+`reml_parse_plan`のresult schemaを`reml.std-parse-plan-result/2`へ更新し、stable code、severity、cause、unexpected、expected、context、primary/secondary span、recovery action、notes、machine fixを一つの`PlanDiagnostic`へ統合した。lexer、text input、token inputは同じJSON serializerとhuman rendererを使う。
+
+choiceは最遠失敗を選び、同一offsetでは期待集合を決定的にmergeする。labelは期待値を置換してgrammar source mapをsecondary spanへ投影する。expected件数、context深度、診断数、recovery scan量に独立した上限を設けた。
+
+## 2. Recovery
+
+共有evaluatorへskip-until、insert、delete、nested delimiter-aware recoveryを実装した。insert/deleteはmachine-applicable fixを生成し、skip/deleteは入力進捗を保証する。sequence内の複数回復を一つのdiagnostic列へ保持し、limit到達時はresource causeでfail-closedする。
+
+MIR adapterは全`PlanDiagnostic`を`ParseResult.diagnostics` record配列へ投影する。native互換ABIは既存の先頭`ParseError` pointerを維持しながら全診断をsidecarへ保持し、versioned resultの`diagnostic_count`を実数にする。runtime unitは二回のskip recoveryが2件として保持されることとJSON actionを検証する。
+
+## 3. Public contract defects found and fixed
+
+- `std.parse.string : Str -> Parser<Str>`がnativeとlegacy MIRでUnitを返していたため、宣言型どおり一致文字列を返すよう修正した。
+- recover ABI / LLVM loweringがgeneric default値を捨てていたため、全argumentを保持してcanonical planへ渡すよう修正した。
+- canonical `PlanValue::Text`のnative投影はowned string boxを使い、回復既定値の寿命を保証する。
+
+これらは公開signatureの変更ではなく、実装を既存signatureへ適合させるconformance修正である。判断は`G7-public-type-contract-reopen.md`に固定した。
+
+## 4. Engine differential
+
+`tests/examples/runtime_smoke/std-parse-structured-recovery-g7-smoke.reml`は不正な整数入力を`;`までskipし、`fallback`値、`recovered=true`、構造から生成したhuman diagnosticを検証する。MIR interpreterとnative AOTはいずれもexit 0で、stdout diffは空である。
+
+成果物は`reports/build-artifacts/std-parse-practicalization/g7-diagnostics-20260829/`に保存した。
+
+## 5. Verification
+
+- `reml_parse_plan`: 25 tests pass、clippy `-D warnings` pass
+- interpreter: 42 lib tests pass、clippy `-D warnings` pass
+- runtime parse FFI: 18 tests pass、clippy `-D warnings` pass
+- LLVM backend: 143 pass / 2 ignored、clippy `-D warnings` pass
+- frontend parse bindings: 79 tests pass
+- public MIR/native AOT: exit 0 / exit 0、stdout diff empty
+- parse catalog classification: 158 values、25 direct / 119 custom / 14 unsupported pass
+
+contracts crate全体では、同一作業木の別タスクが標準ライブラリ総数を599から607へ増やした一方で固定総数oracleが未更新のため11件が失敗した。parse固有の158件分類はpassしており、この外因をG7成功として隠さず記録する。
+
+## 6. G7 / G8 boundary
+
+G7は診断schemaと回復意味論を閉じた。native互換ABIの`diagnostics` field自体は先頭error handleのままで、全件列はversioned sidecar/countが所有する。公開Reml recordはMIRで全件を保持するが、LLVMの任意`diagnostics` field access一般化はG11の全surface parity監査でも再確認する。
+
+green tree、incremental reuse、lossless editはG8の対象であり、診断nodeへCST identityを後付けする場合もschemaのsecondary span/actionを再利用する。

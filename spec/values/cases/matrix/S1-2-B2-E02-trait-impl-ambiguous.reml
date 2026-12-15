@@ -1,0 +1,17 @@
+module Spec.Matrix.S1_2.B2.TraitImplAmbiguous
+
+use std.errors
+
+trait Add<A, B, R> { fn add(a: A, b: B) -> R; }
+
+impl Add<Int, Int, Int> for Int {
+  fn add(a: Int, b: Int) -> Int = 1
+}
+
+impl Add<Int64, Int64, Int64> for Int64 {
+  fn add(a: Int64, b: Int64) -> Int64 = 2
+}
+
+fn main() -> Int64 {
+  Add.add(40, 2)
+}

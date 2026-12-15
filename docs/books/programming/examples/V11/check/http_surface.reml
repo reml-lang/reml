@@ -1,0 +1,9 @@
+module Book.V11.HttpSurface
+
+use std.net.http as Http
+
+fn main() -> int {
+  let _: ClientConfig -> Client = Http.client
+  let _: (Client, Request) -> Result<Response, HttpError> = Http.request
+  0
+}

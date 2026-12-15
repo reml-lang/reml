@@ -1,0 +1,18 @@
+module Main
+use package.Helper as Helper
+
+fn answer(value: Int64) -> Int64 { Helper.answer(value) }
+
+fn through_parameter(answer: fn(Int64) -> Int64, value: Int64) -> Int64 { answer(value) }
+
+fn main() -> Int64 {
+  let original = answer(40)
+  let local = {
+    let answer = |value: Int64| -> Int64 { value + 2 }
+    let direct = answer(40)
+    let indirect = through_parameter(answer, 40)
+    if direct == 42 && indirect == 42 { direct } else { 1 }
+  }
+  let after = answer(40)
+  if original == 39 && after == 39 { local } else { 1 }
+}

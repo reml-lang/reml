@@ -1,0 +1,2095 @@
+{
+  "schemaVersion": "reml.stdlib-contract/3",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "family": "db",
+  "contract": {
+    "surfaces": [
+      {
+        "key": "type:BackupHandle",
+        "canonicalPath": "BackupHandle",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "backup",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/core/src/config/migration.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "type:MigrationCost",
+        "canonicalPath": "MigrationCost",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "plan",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/core/src/config/migration.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "type:MigrationError",
+        "canonicalPath": "MigrationError",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "errors",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/core/src/config/migration.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "type:MigrationPlan",
+        "canonicalPath": "MigrationPlan",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "plan",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/core/src/config/migration.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "value:std.db.migration.backup_before_migration",
+        "canonicalPath": "std.db.migration.backup_before_migration",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "backup",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "value:std.db.migration.diff_to_table",
+        "canonicalPath": "std.db.migration.diff_to_table",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "summary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "value:std.db.migration.estimate_migration_cost",
+        "canonicalPath": "std.db.migration.estimate_migration_cost",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "plan",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "value:std.db.migration.render_summary",
+        "canonicalPath": "std.db.migration.render_summary",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "summary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "value:std.db.migration.rollback_migration",
+        "canonicalPath": "std.db.migration.rollback_migration",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "rollback",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "value:std.db.migration.validate_migration",
+        "canonicalPath": "std.db.migration.validate_migration",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "plan",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      },
+      {
+        "key": "value:std.db.migration.verify_migration",
+        "canonicalPath": "std.db.migration.verify_migration",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.db.migration",
+        "catalogFamily": "db",
+        "subfamily": "verify",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/db/reference.md"
+      }
+    ],
+    "frontend": [
+      {
+        "surfaceKey": "type:BackupHandle",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:MigrationCost",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:MigrationError",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:MigrationPlan",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.backup_before_migration",
+        "signature": {
+          "id": "std-db-migration-backup_before_migration-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "Schema",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "variable",
+                "name": "T"
+              }
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "named",
+                "path": "Path",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "BackupHandle",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "MigrationError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "owned",
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:BackupHandle"
+          },
+          {
+            "kind": "surface",
+            "key": "type:MigrationError"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.diff_to_table",
+        "signature": {
+          "id": "std-db-migration-diff_to_table-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "ChangeSet",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Table",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "string"
+              },
+              {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.estimate_migration_cost",
+        "signature": {
+          "id": "std-db-migration-estimate_migration_cost-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "MigrationPlan",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "MigrationCost",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "MigrationError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:MigrationPlan"
+          },
+          {
+            "kind": "surface",
+            "key": "type:MigrationCost"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.render_summary",
+        "signature": {
+          "id": "std-db-migration-render_summary-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "ChangeSet",
+                "arguments": []
+              }
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "named",
+                "path": "OutputFormat",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.rollback_migration",
+        "signature": {
+          "id": "std-db-migration-rollback_migration-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "BackupHandle",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "T"
+              },
+              {
+                "kind": "named",
+                "path": "MigrationError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:BackupHandle"
+          },
+          {
+            "kind": "surface",
+            "key": "type:MigrationError"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.validate_migration",
+        "signature": {
+          "id": "std-db-migration-validate_migration-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "Schema",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "named",
+                "path": "Schema",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "MigrationPlan",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "MigrationError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:MigrationPlan"
+          },
+          {
+            "kind": "surface",
+            "key": "type:MigrationError"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.verify_migration",
+        "signature": {
+          "id": "std-db-migration-verify_migration-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "variable",
+                "name": "T"
+              }
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "variable",
+                "name": "T"
+              }
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "named",
+                "path": "Schema",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "ValidationError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "owned",
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+      }
+    ],
+    "execution": [
+      {
+        "surfaceKey": "value:std.db.migration.backup_before_migration",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.db.migration.backup_before_migration"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "stdlib-rebuild-fixed-pipeline",
+                "evidence": [
+                  "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "experimental_migration"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs",
+            "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "fixed_pipeline"
+          ],
+          "owner": "SIC2-W4-db-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.diff_to_table",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.db.migration.diff_to_table"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "stdlib-rebuild-fixed-pipeline",
+                "evidence": [
+                  "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs",
+            "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "fixed_pipeline"
+          ],
+          "owner": "SIC2-W4-db-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.estimate_migration_cost",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.db.migration.estimate_migration_cost"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "stdlib-rebuild-fixed-pipeline",
+                "evidence": [
+                  "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "experimental_migration"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs",
+            "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "fixed_pipeline"
+          ],
+          "owner": "SIC2-W4-db-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.render_summary",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.db.migration.render_summary"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "stdlib-rebuild-fixed-pipeline",
+                "evidence": [
+                  "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs",
+            "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "fixed_pipeline"
+          ],
+          "owner": "SIC2-W4-db-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.rollback_migration",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.db.migration.rollback_migration"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "stdlib-rebuild-fixed-pipeline",
+                "evidence": [
+                  "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "experimental_migration"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs",
+            "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "fixed_pipeline"
+          ],
+          "owner": "SIC2-W4-db-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.validate_migration",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.db.migration.validate_migration"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "stdlib-rebuild-fixed-pipeline",
+                "evidence": [
+                  "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "experimental_migration"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs",
+            "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "fixed_pipeline"
+          ],
+          "owner": "SIC2-W4-db-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.db.migration.verify_migration",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.db.migration.verify_migration"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_db"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "stdlib-rebuild-fixed-pipeline",
+                "evidence": [
+                  "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current runtime/fixed-pipeline evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-db-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、feature、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": [
+            "experimental_migration"
+          ]
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs",
+            "tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "fixed_pipeline"
+          ],
+          "owner": "SIC2-W4-db-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      }
+    ],
+    "artifactAbis": [
+      {
+        "abiKey": "abi:value:std.db.migration.backup_before_migration",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.db.migration.backup_before_migration"
+        },
+        "logicalOperation": "std.db.migration.backup_before_migration",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "schema",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "data",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "backup_path",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "experimental_migration"
+            ],
+            "symbol": "Migration_u002Ebackup_before_migration",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-db-migration-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.db.migration.diff_to_table",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.db.migration.diff_to_table"
+        },
+        "logicalOperation": "std.db.migration.diff_to_table",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "diff",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_db_migration_diff_to_table_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-db-migration-table-v2",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.db.migration.estimate_migration_cost",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.db.migration.estimate_migration_cost"
+        },
+        "logicalOperation": "std.db.migration.estimate_migration_cost",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "plan",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "experimental_migration"
+            ],
+            "symbol": "Migration_u002Eestimate_migration_cost",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-db-migration-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.db.migration.render_summary",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.db.migration.render_summary"
+        },
+        "logicalOperation": "std.db.migration.render_summary",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "diff",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "format",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "struct",
+            "layout_id": "reml_string_t"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "Migration_u002Erender_summary",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-db-migration-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.db.migration.rollback_migration",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.db.migration.rollback_migration"
+        },
+        "logicalOperation": "std.db.migration.rollback_migration",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "backup",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "experimental_migration"
+            ],
+            "symbol": "Migration_u002Erollback_migration",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-db-migration-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.db.migration.validate_migration",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.db.migration.validate_migration"
+        },
+        "logicalOperation": "std.db.migration.validate_migration",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "old",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "new",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "experimental_migration"
+            ],
+            "symbol": "Migration_u002Evalidate_migration",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-db-migration-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.db.migration.verify_migration",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.db.migration.verify_migration"
+        },
+        "logicalOperation": "std.db.migration.verify_migration",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "old_data",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "new_data",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "schema",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [
+              "experimental_migration"
+            ],
+            "symbol": "Migration_u002Everify_migration",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-db-migration-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      }
+    ]
+  }
+}

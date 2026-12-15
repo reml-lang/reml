@@ -1,0 +1,9 @@
+fn last(value: u8) -> u8 {
+  var count: i64 = 0
+  for _ in value..=value { count = count + 1 }
+  for _ in value..=0 { count = count + 1 }
+  if count == 1 { value } else { 0 }
+}
+fn main() -> i64 {
+  if last(255) == 255 { 42 } else { 1 }
+}

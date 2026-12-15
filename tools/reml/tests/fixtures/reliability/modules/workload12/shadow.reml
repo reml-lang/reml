@@ -1,0 +1,13 @@
+module Shadow
+
+pub enum Flag =
+  | On
+  | Off
+
+pub fn make() -> Flag { On }
+
+pub fn score(flag: Flag) -> Int {
+  match flag with
+  | Flag.On -> 3
+  | Flag.Off -> 0
+}

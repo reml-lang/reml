@@ -1,0 +1,18 @@
+module Spec.Matrix.S1_1.A4.StringCharLiterals
+
+use std.errors
+
+fn main() -> Int {
+  let normal = "hello\n"
+  let raw = r"^\d+$"
+  let raw_hash = r#"He said "hi""#
+  let multiline = """line1
+line2"""
+  let _ = raw
+  let _ = raw_hash
+  let _ = multiline
+  let ch = 'A'
+  let _ = ch
+  let _ = println(normal)
+  0
+}

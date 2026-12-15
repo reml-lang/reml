@@ -1,0 +1,15 @@
+module Spec.Matrix.S1_1.C3.PatternsQualifiedCtor
+
+use std.errors
+
+type Light =
+  | On
+  | Off
+
+fn is_on(light: Light) -> Int {
+  match light with
+  | Light.On -> 1
+  | Light.Off -> 0
+}
+
+fn main() -> Int = is_on(On)

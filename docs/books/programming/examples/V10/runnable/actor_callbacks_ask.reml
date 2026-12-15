@@ -1,0 +1,41 @@
+module Book.V10.ActorCallbacksAsk
+
+use std.concurrency.actor as Actor
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+type InventoryMessage = GetStock(string, ReplyTo<int>) | Notice(string)
+
+fn on_message(message: InventoryMessage, stock: int, _context: ActorContext) -> Future<()> {
+  async {
+    match message with
+      | GetStock(sku, reply_to) -> {
+          let quantity = if sku == "A-17" then stock else 0
+          let _ = Actor.reply(reply_to, quantity)
+          ()
+        }
+      | Notice(_) -> ()
+  }
+}
+
+fn main() -> int {
+  let system = Actor.in_memory_system()
+  match Actor.spawn_actor(system, || 7, on_message) with
+    | Err(_) -> 10
+    | Ok(inventory) -> {
+        let timeout = Duration.from_millis(300)
+        let requested = Actor.ask(inventory, |reply_to| GetStock("A-17", reply_to), timeout)
+        let asked = Task.join_task(Task.spawn(requested))
+        let decoded = Actor.ask_with(
+          inventory,
+          |reply_to| GetStock("A-17", reply_to),
+          |quantity| Ok(quantity + 1),
+          timeout
+        )
+        let transformed = Task.join_task(Task.spawn(decoded))
+        let told = Actor.tell(inventory, Notice("在庫を確認した"))
+        match (asked, transformed, told) with
+          | (Ok(Ok(7)), Ok(Ok(8)), Ok(())) -> 0
+          | _ -> 12
+      }
+}

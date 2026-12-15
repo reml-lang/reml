@@ -1,0 +1,22 @@
+module Spec.Matrix.S3_1.E1.IterBuffered
+
+use std as Core
+
+
+type Iter =
+  | Iter(values: List<Int>)
+
+fn Iter.from_list(values: List<Int>) -> Iter = Iter(values)
+
+fn Iter.buffered(iter: Iter, size: Int) -> Iter = iter
+
+fn std.collections.iter.collect_list(iter: Iter) -> List<Int> =
+  match iter with
+    Iter(values) -> values
+
+fn main() -> List<Int> {
+  [1, 2, 3, 4,]
+    |> Iter.from_list
+    |> Iter.buffered(2)
+    |> std.collections.iter.collect_list
+}

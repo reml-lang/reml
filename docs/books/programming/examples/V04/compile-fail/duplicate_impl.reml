@@ -1,0 +1,17 @@
+module Book.V04.DuplicateImpl
+
+trait Label<T> {
+  fn label(value: T) -> int
+}
+
+impl Label<int> for int {
+  fn label(value: int) -> int = value
+}
+
+impl Label<int> for int {
+  fn label(value: int) -> int = value
+}
+
+fn main() -> int {
+  0
+}

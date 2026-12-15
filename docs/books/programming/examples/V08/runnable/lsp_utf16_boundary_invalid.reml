@@ -1,0 +1,8 @@
+module Book.V08.LspUtf16BoundaryInvalid
+
+use std.tools.lsp as Lsp
+
+fn main() -> int {
+  let _ = Lsp.utf16_character("a😀é日本", 2)
+  0
+}

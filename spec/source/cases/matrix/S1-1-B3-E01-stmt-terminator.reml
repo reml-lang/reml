@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B3.StmtTerminator
+
+fn main() -> Int {
+  let a = 1;
+  let b = 2; let c = 3;
+  a + b + c
+}

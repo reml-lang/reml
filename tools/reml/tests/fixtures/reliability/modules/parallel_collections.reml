@@ -1,0 +1,46 @@
+use std.concurrency.parallel as Par
+
+fn sum_chunk(chunk: &int[]) -> int {
+  var total = 0
+  for n in chunk do total += n
+  total
+}
+
+fn append_total(acc: int, digit: int) -> int = acc * 100 + digit
+
+fn unexpected(_: &int[]) -> int = panic("空または無効な入力から区間が作られました")
+fn unexpected_index(_: int) -> int = panic("空または無効な件数から要素が作られました")
+
+fn check_values() -> Result<int, ParallelError> {
+  let squares = try (Par.generate(64) with |i| { i * i })
+  for i in 0..len(squares) {
+    if squares[i] != i * i then return Ok(1)
+  }
+
+  let values = [1, 2, 3, 4, 5]
+  let ordered = try Par.reduce_chunks(
+    values, chunk_size: 2, identity: 0, map: sum_chunk, merge: append_total
+  )
+  if ordered != 30705 then return Ok(2)
+
+  let empty: int[0] = []
+  let empty_sum = try Par.reduce_chunks(empty, 3, 42, unexpected, append_total)
+  let empty_buffer: int[*] = try Par.generate(0, unexpected_index)
+  if empty_sum != 42 || len(empty_buffer) != 0 then return Ok(3)
+
+  let invalid_count: Result<int[*], ParallelError> =
+    Par.generate(-1, unexpected_index)
+  match invalid_count with
+  | Err(ParallelError.InvalidSize) -> {
+    match Par.reduce_chunks(values, 0, 0, unexpected, append_total) with
+    | Err(ParallelError.InvalidSize) -> Ok(0)
+    | _ -> Ok(5)
+  }
+  | _ -> Ok(4)
+}
+
+fn main() -> int {
+  match check_values() with
+  | Ok(exit_code) -> exit_code
+  | Err(_) -> 6
+}

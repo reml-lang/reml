@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_1.B4d.ImplTraitWhere
+
+trait Show<T> {
+  fn show(value: T) -> Str = "ok"
+}
+
+impl Show<Int> for Int where Int: Show<Int> {
+  fn show(value: Int) -> Str = "ok"
+}
+
+fn main() -> Int {
+  0
+}

@@ -1,0 +1,12 @@
+module Runtime.Smoke.StdCanonicalParseGeneratedScCommentLineInlineStringEq
+
+use std.parse as Parse
+
+let sc = Parse.comment_line("//")
+
+fn main() -> Int {
+  let _ = "[std-canonical-parse-generated-sc-comment-line-inline-string-eq] start" == "[std-canonical-parse-generated-sc-comment-line-inline-string-eq] start"
+  let _ = sc
+  let _ = "[std-canonical-parse-generated-sc-comment-line-inline-string-eq] end" == "[std-canonical-parse-generated-sc-comment-line-inline-string-eq] end"
+  0
+}

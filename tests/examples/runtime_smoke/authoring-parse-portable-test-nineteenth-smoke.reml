@@ -1,0 +1,55 @@
+module Runtime.Smoke.AuthoringParsePortableTestNineteenth
+
+// C2 fresh AOT fixture: whitespace Unicode/ASCII profile, 1+ failure and owner boundaries.
+
+use std.parse as Parse
+
+fn owned_whitespace() -> Parser<()> {
+  Parse.whitespace()
+}
+
+fn has_unit(result: ParseResult<()>) -> Bool {
+  match result.value with | Some(()) -> true | Option.None -> false
+}
+
+fn has_text(result: ParseResult<Str>, expected: Str) -> Bool {
+  match result.value with | Some(value) -> value == expected | Option.None -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let ascii_lex = Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.ascii_compat())
+  let ascii_config = Parse.run_config.with_lex(config, ascii_lex)
+
+  let unicode_ok = has_text(
+    Parse.run(Parse.skip_l(owned_whitespace(), Parse.string("x")), "\u{3000}\r\nx", config),
+    "x",
+  )
+  let ascii_ok = has_text(
+    Parse.run(Parse.skip_l(owned_whitespace(), Parse.string("x")), " \t\r\nx", ascii_config),
+    "x",
+  )
+  let ascii_rejects_unicode = !has_unit(Parse.run(owned_whitespace(), "\u{3000}", ascii_config))
+  let empty_fails = !has_unit(Parse.run(owned_whitespace(), "", config))
+  let nonspace_fails = !has_unit(Parse.run(owned_whitespace(), "x", config))
+  let spaces0_is_zero = has_text(
+    Parse.run(Parse.skip_l(Parse.spaces0(), Parse.string("x")), "x", config),
+    "x",
+  )
+  let hspace_does_not_take_lf = has_text(
+    Parse.run(Parse.skip_l(Parse.hspace0(), Parse.string("\n")), "\n", config),
+    "\n",
+  )
+  let vspace_does_not_take_space = has_text(
+    Parse.run(Parse.skip_l(Parse.vspace0(), Parse.string(" ")), " ", config),
+    " ",
+  )
+
+  if !(unicode_ok && ascii_ok && ascii_rejects_unicode)
+  then { let _ = println("portable parse test nineteenth=profile-ng"); 1 }
+  else if !(empty_fails && nonspace_fails)
+  then { let _ = println("portable parse test nineteenth=failure-ng"); 2 }
+  else if !(spaces0_is_zero && hspace_does_not_take_lf && vspace_does_not_take_space)
+  then { let _ = println("portable parse test nineteenth=sibling-ng"); 3 }
+  else { let _ = println("portable parse test nineteenth=ok"); 0 }
+}

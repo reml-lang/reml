@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_2.D2.PatternUnreachableArm
+
+use std.errors
+
+fn main() -> Int {
+  let value = true
+  match value with
+  | _ -> 1
+  | true -> 2
+}

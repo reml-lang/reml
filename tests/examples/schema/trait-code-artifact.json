@@ -1,0 +1,24 @@
+{
+  "schema": "reml.trait-code/2",
+  "package": {
+    "name": "example",
+    "resolved_version": "1.0.0",
+    "source_identity": "registry:example",
+    "checksum_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "trait_environment_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "mir_schema_version": "frontend-mir/0.8",
+  "code_sha256": "566dbb8f333fb0ac2111da8ba9233e638554af8c591ea19cb203047914f2bc44",
+  "module": {
+    "schema_version": "frontend-mir/0.8",
+    "target_contract": {
+      "name": "reml-backend-mir",
+      "version": "0.4"
+    },
+    "functions": [
+      {
+        "name": "pkg__example__Show__show"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "reml.wasi-capabilities/2",
+  "canonical_target": "wasm32-wasip2",
+  "entry_model": "command",
+  "declared": ["wasi.filesystem.preopen", "wasi.stdio"],
+  "actual_imports": ["wasi:cli/stdout@0.2.12", "wasi:filesystem/preopens@0.2.12"],
+  "effective_grant": {
+    "schema": "reml.wasi-effective-grant/1",
+    "capabilities": ["wasi.filesystem.preopen", "wasi.stdio"],
+    "preopen_guest_paths": ["."],
+    "environment_keys": ["MODE"],
+    "stdio_directions": ["stderr", "stdin", "stdout"],
+    "clock_policy": "host",
+    "random_policy": "host",
+    "resource_ceilings": { "fuel": 20000000, "memory_bytes": 67108864, "stdout_bytes": 1048576, "timeout_ms": 30000 }
+  },
+  "effective_grant_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

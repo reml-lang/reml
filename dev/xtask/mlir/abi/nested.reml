@@ -1,0 +1,29 @@
+effect Gate : state { operation get : Int -> Int }
+
+fn main() -> i64 {
+  defer { let _ = std.io.println("入口") }
+  handle {
+    defer { let _ = std.io.println("外側終了") }
+    let a = perform Gate::get(1)
+    let b = handle {
+      defer { let _ = std.io.println("内側終了") }
+      let x = perform Gate::get(a)
+      let _ = std.io.println("内側再開")
+      x + 3
+    } with handler Gate {
+      operation get(n, resume) { resume(n + 20) }
+      return value {
+        let _ = std.io.println("内側戻り節")
+        value + 2
+      }
+    }
+    let _ = std.io.println("外側再開")
+    b + 1
+  } with handler Gate {
+    operation get(n, resume) { resume(n + 10) }
+    return value {
+      let _ = std.io.println("外側戻り節")
+      value + 5
+    }
+  }
+}

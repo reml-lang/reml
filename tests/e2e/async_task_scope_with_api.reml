@@ -1,0 +1,14 @@
+module tooling.e2e.async_task_scope_with_api
+
+
+fn scope_body(scope: TaskScope) -> Result<Int, AsyncError> {
+  let _ = scope
+  Ok(42)
+}
+
+pub fn main() -> Int {
+  let result = Async.with_task_scope(scope_body)
+  match result with
+    | Ok(value) -> if value == 42 then 42 else 0
+    | Err(_) -> 0
+}

@@ -1,0 +1,19 @@
+module Spec.Matrix.S1_1.A4.CharEscapes
+
+use std.errors
+
+fn main() -> Int {
+  let newline = '\n'
+  let tab = '\t'
+  let quote = '\''
+  let backslash = '\\'
+  let nul = '\0'
+  let smile = '\u{1F600}'
+  let _ = newline
+  let _ = tab
+  let _ = quote
+  let _ = backslash
+  let _ = nul
+  let _ = smile
+  0
+}

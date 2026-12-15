@@ -1,0 +1,7 @@
+module Spec.Matrix.S2_5.B5.CutReset
+
+use std.errors
+
+fn main() -> Int {
+  let xs = [1, 2
+}

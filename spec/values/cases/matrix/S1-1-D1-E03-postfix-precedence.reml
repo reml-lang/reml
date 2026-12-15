@@ -1,0 +1,17 @@
+module Spec.Matrix.S1_1.D1.PostfixPrecedence
+
+use std.errors
+
+fn inc(x: Int) -> Int {
+  x + 1
+}
+
+fn main() -> Int {
+  let holder = { value: 3 }
+  let xs = [10, 20, 30]
+  let _ = holder.value
+  let b = xs[1]
+  let a = inc(1)
+  let _ = b
+  a
+}

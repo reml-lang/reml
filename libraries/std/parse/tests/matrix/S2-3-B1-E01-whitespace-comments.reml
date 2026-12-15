@@ -1,0 +1,30 @@
+module Spec.Matrix.S2_3.B1.WhitespaceComments
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc: Parser<()> =
+  Lex.whitespace()
+    .or(Parse.comment_line("//"))
+    .or(Parse.comment_block("/*", "*/", true))
+    |> Parse.skip_many
+
+let ident = Lex.lexeme(sc, Lex.identifier())
+let eq = Lex.symbol(sc, "=")
+
+let parser =
+  rule(
+    "root",
+    map(
+      then_(ident, skip_l(eq, ident)),
+      |_| ()
+    )
+  )
+
+fn main() -> Str {
+  let input = "alpha /* gap */ = // mid\nbeta"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

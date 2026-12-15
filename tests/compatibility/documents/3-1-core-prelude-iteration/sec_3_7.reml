@@ -1,0 +1,15 @@
+@handles(Console)
+pub fn collect_logs(iter: Iter<Str>) -> Result<List<Str>, Diagnostic> ! {} =
+  handle iter.try_fold(List.empty(), |acc, msg| {
+    perform Console::log(msg)
+    Ok(acc.push(msg))
+  }) with
+    handler Console {
+      operation log(msg, resume) {
+        audit.log("iter.log", msg)
+        resume(())
+      }
+      return result {
+        result
+      }
+    }

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+out_dir="${repo_root}/reports/build-artifacts/std-parse-practicalization/g8-green-cst-20260829"
+mir="${out_dir}/cst-lossless.mir.json"
+aot="${out_dir}/cst-lossless-aot"
+
+cargo run --offline --quiet \
+  --manifest-path "${repo_root}/compiler/interpreter/Cargo.toml" \
+  --bin reml_mir_run -- "${mir}" >"${out_dir}/interpreter.stdout.log"
+"${aot}" >"${out_dir}/native-aot.stdout.log"
+diff -u "${out_dir}/interpreter.stdout.log" "${out_dir}/native-aot.stdout.log" \
+  >"${out_dir}/interpreter-native.diff"
+
+cargo run --offline --quiet \
+  --manifest-path "${repo_root}/compiler/interpreter/Cargo.toml" \
+  --bin reml_mir_run -- "${out_dir}/invalid-lossless.mir.json" \
+  >"${out_dir}/invalid-interpreter.stdout.log"
+"${out_dir}/invalid-lossless-aot" >"${out_dir}/invalid-native-aot.stdout.log"
+diff -u "${out_dir}/invalid-interpreter.stdout.log" \
+  "${out_dir}/invalid-native-aot.stdout.log" \
+  >"${out_dir}/invalid-interpreter-native.diff"

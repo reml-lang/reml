@@ -1,0 +1,81 @@
+{
+  "schema_version": "reml.stdlib-api-owner-census/1",
+  "status": "PASS",
+  "logical_api_count": 2419,
+  "physical_surface_count": 1945,
+  "logical_with_physical_surface": 1826,
+  "logical_without_physical_surface": 593,
+  "by_kind": {
+    "constructor": 604,
+    "function": 1170,
+    "type": 645
+  },
+  "by_product": {
+    "internal": 9,
+    "official-package": 329,
+    "portable-std": 1769,
+    "runtime-profile": 312
+  },
+  "by_implementation_status": {
+    "complete": 1497,
+    "multi-layer-gap": 370,
+    "test-only": 552
+  },
+  "by_test_status": {
+    "complete": 1548,
+    "missing": 871
+  },
+  "by_reference_status": {
+    "input-ready": 1548,
+    "pending": 871
+  },
+  "progress_override_api_count": 1548,
+  "by_primary_work_package": {
+    "P06-signature-type-closure": 4,
+    "P10a-parse-types": 10,
+    "P10b-tools-types": 8,
+    "P11a-concurrency-types": 10,
+    "P11b-collections-vec": 1,
+    "P12a-platform-types": 12,
+    "P12b-io-types": 6,
+    "P12c-path-time-types": 4,
+    "P13-existing-types": 590,
+    "P20a-callable-constant-names": 18,
+    "P20b-constructor-aliases": 604,
+    "P30-public-boundaries": 95,
+    "P31-c-ffi-boundary": 23,
+    "P50-function-drift": 1034
+  },
+  "by_related_work_package": {
+    "P06-signature-type-closure": 4,
+    "P10a-parse-types": 10,
+    "P10b-tools-types": 8,
+    "P11a-concurrency-types": 10,
+    "P11b-collections-vec": 1,
+    "P12a-platform-types": 12,
+    "P12b-io-types": 6,
+    "P12c-path-time-types": 4,
+    "P13-existing-types": 590,
+    "P20a-callable-constant-names": 23,
+    "P20b-constructor-aliases": 604,
+    "P30-public-boundaries": 95,
+    "P31-c-ffi-boundary": 23,
+    "P50-function-drift": 1170
+  },
+  "physical_edge_relations": {
+    "canonical": 1825,
+    "compatibility": 120
+  },
+  "unknown_status_count": 0,
+  "empty_owner_count": 0,
+  "reasoned_na_owner_count": 3684,
+  "reasoned_na_by_layer": {
+    "backend_owner": 1251,
+    "contract_owner": 360,
+    "frontend_owner": 360,
+    "runtime_owner": 839,
+    "test_owner": 874
+  },
+  "p50_slice_count": 173,
+  "browser_html_audit": "not-run-by-user-instruction"
+}

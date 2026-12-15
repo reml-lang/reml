@@ -1,0 +1,15 @@
+module tooling.e2e.async_await_scheduler_parallel
+
+
+fn pure_future(value: Int) -> Future<Int> =
+  async { value }
+
+pub fn main() -> Int {
+  let a = pure_future(3)
+  let b = pure_future(4)
+  let c = pure_future(5)
+  let va = await a
+  let vb = await b
+  let vc = await c
+  if va + vb + vc > 0 then 42 else 0
+}

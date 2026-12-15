@@ -1,0 +1,638 @@
+//! Handles basic blocks and ownership for function exits and effect blocks.
+
+use super::*;
+
+#[derive(Clone, Debug)]
+pub(super) enum ReturnAbi {
+    Direct(String),
+    Boxed,
+}
+
+#[derive(Clone, Debug, Default)]
+pub(super) struct Scope {
+    pub(super) defers: Vec<MirExprId>,
+    pub(super) effect_defers: HashMap<MirExprId, effect_defer::Registration>,
+    pub(super) io_owner_defers: Vec<(String, String)>,
+    pub(super) storage_loan_defers: HashMap<String, (String, String)>,
+    pub(super) temporaries: Vec<(MirExprId, String)>,
+    pub(super) borrowed_bindings: bool,
+    pub(super) owned_match_target: Option<String>,
+    pub(super) match_payloads: BTreeMap<String, String>,
+    pub(super) raw_owner_slot: Option<String>,
+}
+
+pub(super) fn value_positions(
+    body: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+) -> HashSet<MirExprId> {
+    let mut pending = vec![body];
+    pending.extend(expr_map.values().filter_map(|expr| match expr.kind {
+        MirExprKind::Return { value } => value,
+        _ => None,
+    }));
+    let mut positions = HashSet::new();
+    while let Some(id) = pending.pop() {
+        if !positions.insert(id) {
+            continue;
+        }
+        match expr_map.get(&id).map(|expr| &expr.kind) {
+            Some(MirExprKind::Block {
+                tail: Some(tail), ..
+            }) => pending.push(*tail),
+            Some(MirExprKind::IfElse {
+                then_branch,
+                else_branch,
+                ..
+            }) => {
+                pending.extend([*then_branch, *else_branch]);
+            }
+            Some(MirExprKind::Match { arms, .. }) => {
+                pending.extend(arms.iter().map(|arm| arm.body));
+            }
+            Some(MirExprKind::EffectBlock { body } | MirExprKind::Unsafe { body }) => {
+                pending.push(*body);
+            }
+            _ => {}
+        }
+    }
+    positions
+}
+
+pub(super) fn unsupported(id: MirExprId, ssa: &LlvmBuilder) {
+    ssa.record_recovery_error(
+        "backend.lowering.return_context_unsupported",
+        "関数から退出する制御フローの基本ブロック",
+        &format!("MIR 式 {id}"),
+        "この位置の早期退出は基本ブロックへ変換できません",
+    );
+}
+
+pub(super) fn lower_condition(
+    label: &mut String,
+    id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+    blocks: &mut Vec<BasicBlock>,
+    llvm_blocks: &mut Vec<LlvmBlock>,
+) -> Option<(String, Vec<LlvmInstr>)> {
+    if !requires_scope_blocks(id, expr_map, ssa) {
+        return Some(emit_bool_expr(id, expr_map, ssa));
+    }
+    // Lower short-circuit conditions so the inner and outer conditions share the same entry.
+    let tested = format!("{label}.expr{id}.test");
+    let (condition_blocks, llvm_condition_blocks, operand, terminated) =
+        lower_expr_to_operand_blocks(
+            std::mem::replace(label, tested.clone()),
+            id,
+            expr_map,
+            ssa,
+            &tested,
+            None,
+        );
+    blocks.extend(condition_blocks);
+    llvm_blocks.extend(llvm_condition_blocks);
+    if terminated {
+        return None;
+    }
+    let (operand, ty) = recover_missing_body_operand(operand, ssa);
+    let bool_type = ssa.bool_type();
+    let value = coerce_emitted_value_to_llvm_type(
+        EmittedValue {
+            ty,
+            operand,
+            instrs: Vec::new(),
+        },
+        &bool_type,
+        ssa,
+        "condition",
+    );
+    Some((value.operand, value.instrs))
+}
+
+/// Evaluates subexpressions in source order and uses the existing value lowering on paths that continue.
+pub(super) fn lower_operands(
+    label: String,
+    expr: &MirExpr,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+    next_label: &str,
+    defer_lifo: Option<&[MirExprId]>,
+) -> Option<OperandBlockLowering> {
+    let inputs = match &expr.kind {
+        MirExprKind::Call { callee, args } => {
+            value::call::operand_to_evaluate(*callee, expr.std_api_id, expr_map, ssa)
+                .into_iter()
+                .chain(args.iter().copied())
+                .collect()
+        }
+        MirExprKind::Identifier { .. } if ssa.panic_propagation => Vec::new(),
+        // The target is evaluated by the generated thunk after the handler is installed.
+        MirExprKind::Handle { .. } => Vec::new(),
+        MirExprKind::Binary {
+            left,
+            right,
+            operator,
+        } => {
+            if matches!(operator.as_str(), "&&" | "and" | "||" | "or") {
+                return Some(lower_short_circuit(
+                    label, expr, *left, *right, expr_map, ssa, next_label,
+                ));
+            }
+            vec![*left, *right]
+        }
+        MirExprKind::Index { target, index } => vec![*target, *index],
+        MirExprKind::AsCast { expr, .. }
+        | MirExprKind::Propagate { expr }
+        | MirExprKind::PerformCall { argument: expr, .. }
+        | MirExprKind::Resume { value: expr }
+        | MirExprKind::Panic {
+            argument: Some(expr),
+        }
+        | MirExprKind::FieldAccess { target: expr, .. }
+        | MirExprKind::ArrayLength { target: expr }
+        | MirExprKind::TupleAccess { target: expr, .. } => vec![*expr],
+        MirExprKind::IterOpen { source } | MirExprKind::IterNext { cursor: source } => {
+            vec![*source]
+        }
+        MirExprKind::FormatCall { args, .. }
+        | MirExprKind::Tuple { elements: args }
+        | MirExprKind::Array { elements: args } => args.clone(),
+        MirExprKind::Record { fields, .. } => fields.iter().map(|field| field.value).collect(),
+        _ => return None,
+    };
+    if inputs.iter().copied().collect::<HashSet<_>>().len() != inputs.len() {
+        return None;
+    }
+    let mark = ssa
+        .return_scopes
+        .last()
+        .expect("有効なスコープ")
+        .temporaries
+        .len();
+    let mut step = label;
+    let mut blocks = Vec::new();
+    let mut llvm_blocks = Vec::new();
+    let mut operands = HashMap::new();
+    for (index, id) in inputs.into_iter().enumerate() {
+        let following = format!("{step}.expr{}.operand{index}", expr.id);
+        let (child, llvm_child, operand, terminated) =
+            lower_expr_to_operand_blocks(step, id, expr_map, ssa, &following, None);
+        blocks.extend(child);
+        llvm_blocks.extend(llvm_child);
+        if terminated {
+            ssa.return_scopes
+                .last_mut()
+                .expect("有効なスコープ")
+                .temporaries
+                .truncate(mark);
+            return Some((blocks, llvm_blocks, None, true));
+        }
+        let (operand, ty) = recover_missing_body_operand(operand, ssa);
+        ssa.return_scopes
+            .last_mut()
+            .expect("有効なスコープ")
+            .temporaries
+            .push((id, operand.clone()));
+        operands.insert(id, (ty, operand));
+        step = following;
+    }
+    ssa.return_scopes
+        .last_mut()
+        .expect("有効なスコープ")
+        .temporaries
+        .truncate(mark);
+    let outer = std::mem::replace(&mut ssa.evaluated_operands, operands);
+    if matches!(
+        expr.kind,
+        MirExprKind::Panic { .. } | MirExprKind::Propagate { .. }
+    ) {
+        let (suffix, suffix_llvm, operand, terminated) =
+            lower_expr_to_operand_blocks(step, expr.id, expr_map, ssa, next_label, defer_lifo);
+        ssa.evaluated_operands = outer;
+        blocks.extend(suffix);
+        llvm_blocks.extend(suffix_llvm);
+        return Some((blocks, llvm_blocks, operand, terminated));
+    }
+    if ssa.panic_propagation
+        && (matches!(
+            expr.kind,
+            MirExprKind::Call { .. } | MirExprKind::Identifier { .. }
+        ) || panic_flow::primitive_can_panic(expr))
+    {
+        let (suffix, code, result, terminated) =
+            panic_flow::emit_checked_blocks(step, expr, expr_map, ssa, next_label);
+        ssa.evaluated_operands = outer;
+        blocks.extend(suffix);
+        llvm_blocks.extend(code);
+        return Some((blocks, llvm_blocks, result, terminated));
+    }
+    let value = emit_value_expr(expr.id, expr_map, ssa);
+    ssa.evaluated_operands = outer;
+    if expr.ty == "Never" {
+        let terminal = LlvmBlock {
+            label: step,
+            instrs: value.instrs,
+            terminator: LlvmTerminator::Unreachable.with_debug_expr_id(expr.id),
+        };
+        blocks.push(llvm_block_to_basic_block(&terminal));
+        llvm_blocks.push(terminal);
+        return Some((blocks, llvm_blocks, None, true));
+    }
+    blocks.push(BasicBlock {
+        label: step.clone(),
+        instrs: vec![format!("exec expr#{}", expr.id)],
+        terminator: format!("br {next_label}"),
+    });
+    llvm_blocks.push(LlvmBlock {
+        label: step,
+        instrs: value.instrs,
+        terminator: LlvmTerminator::Br {
+            target: next_label.to_owned(),
+        }
+        .with_debug_expr_id(expr.id),
+    });
+    Some((blocks, llvm_blocks, Some((value.operand, value.ty)), false))
+}
+
+fn lower_short_circuit(
+    label: String,
+    expr: &MirExpr,
+    left: MirExprId,
+    right: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+    next_label: &str,
+) -> OperandBlockLowering {
+    let MirExprKind::Binary { operator, .. } = &expr.kind else {
+        unreachable!()
+    };
+    let is_or = matches!(operator.as_str(), "||" | "or");
+    let id = (0..=usize::MAX)
+        .rev()
+        .find(|id| !expr_map.contains_key(id))
+        .expect("空き式 ID");
+    let literal = MirExpr {
+        id,
+        span: expr.span,
+        ty: "Bool".into(),
+        std_api_id: None,
+        runtime_call_id: None,
+        kind: MirExprKind::Literal {
+            summary: format!(r#"{{"kind":"bool","value":{is_or}}}"#),
+        },
+    };
+    let mut expr_map = expr_map.clone();
+    expr_map.insert(id, &literal);
+    let (then_branch, else_branch) = if is_or { (id, right) } else { (right, id) };
+    lower_if_else_to_operand_blocks(
+        IfElseOperandBlockInput {
+            label,
+            body: expr.id,
+            condition: left,
+            then_branch,
+            else_branch,
+            expr_map: &expr_map,
+            next_label,
+        },
+        ssa,
+    )
+}
+
+pub(super) fn contains_scoped_exit(
+    root: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    contains(root, expr_map, |expr| is_scoped_exit(expr, ssa))
+}
+
+pub(super) fn is_scoped_exit(expr: &MirExpr, ssa: &LlvmBuilder) -> bool {
+    let kind = &expr.kind;
+    matches!(
+        kind,
+        MirExprKind::Return { .. }
+            | MirExprKind::LoopControl { .. }
+            | MirExprKind::BreakValue { .. }
+    ) || !ssa.is_wasm_target() && expr.ty == "Never" && matches!(kind, MirExprKind::Call { .. })
+        || matches!(kind, MirExprKind::Propagate { .. })
+        || ssa.panic_propagation
+            && match kind {
+                MirExprKind::Panic { .. } | MirExprKind::Call { .. } => true,
+                MirExprKind::Identifier { summary } => extract_local_name_from_summary(summary)
+                    .is_some_and(|name| ssa.resolve_module_binding(&name).is_some()),
+                _ => panic_flow::primitive_can_panic(expr),
+            }
+}
+
+pub(super) fn contains_effect_scope(
+    root: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+) -> bool {
+    contains(root, expr_map, |expr| {
+        matches!(
+            expr.kind,
+            MirExprKind::EffectBlock { .. } | MirExprKind::Unsafe { .. }
+        )
+    })
+}
+
+pub(super) fn contains_block_lowered_value(
+    root: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+) -> bool {
+    contains(root, expr_map, |expr| {
+        matches!(
+            expr.kind,
+            MirExprKind::Match { .. } | MirExprKind::Loop { .. } | MirExprKind::WhileMatch { .. }
+        )
+    })
+}
+
+pub(super) fn requires_scope_blocks(
+    root: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    contains(root, expr_map, |expr| {
+        matches!(
+            expr.kind,
+            MirExprKind::Match { .. } | MirExprKind::Loop { .. } | MirExprKind::WhileMatch { .. }
+        ) || (ssa.return_abi.is_some() && is_scoped_exit(expr, ssa))
+    }) || (ssa.has_effect_scope && contains_effect_scope(root, expr_map))
+}
+
+fn contains(
+    root: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    predicate: impl Fn(&MirExpr) -> bool,
+) -> bool {
+    fn visit(
+        id: MirExprId,
+        expr_map: &HashMap<MirExprId, &MirExpr>,
+        seen: &mut HashSet<MirExprId>,
+        predicate: &impl Fn(&MirExpr) -> bool,
+    ) -> bool {
+        if !seen.insert(id) {
+            return false;
+        }
+        let Some(expr) = expr_map.get(&id) else {
+            return false;
+        };
+        if predicate(expr) {
+            return true;
+        }
+        let mut child = |id| visit(id, expr_map, seen, predicate);
+        match &expr.kind {
+            MirExprKind::Block {
+                statements, tail, ..
+            } => {
+                statements.iter().any(|stmt| match &stmt.kind {
+                    MirStmtKind::Let { value, .. } | MirStmtKind::Expr { expr: value } => {
+                        child(*value)
+                    }
+                    MirStmtKind::Assign { target, value } => child(*target) || child(*value),
+                    MirStmtKind::Defer { .. } => false,
+                }) || tail.is_some_and(child)
+            }
+            MirExprKind::IfElse {
+                condition,
+                then_branch,
+                else_branch,
+            } => child(*condition) || child(*then_branch) || child(*else_branch),
+            MirExprKind::While { condition, body } => child(*condition) || child(*body),
+            MirExprKind::Match { target, arms, .. } => {
+                child(*target)
+                    || arms
+                        .iter()
+                        .any(|arm| arm.guard.is_some_and(&mut child) || child(arm.body))
+            }
+            MirExprKind::Call { callee, args } => child(*callee) || args.iter().copied().any(child),
+            MirExprKind::Binary { left, right, .. } => child(*left) || child(*right),
+            MirExprKind::Index { target, index } => child(*target) || child(*index),
+            MirExprKind::EffectBlock { body }
+            | MirExprKind::Loop { body }
+            | MirExprKind::WhileMatch { matched: body }
+            | MirExprKind::IterOpen { source: body }
+            | MirExprKind::IterNext { cursor: body }
+            | MirExprKind::BreakValue { value: body }
+            | MirExprKind::Unsafe { body }
+            | MirExprKind::AsCast { expr: body, .. }
+            | MirExprKind::ArrayLength { target: body }
+            | MirExprKind::Propagate { expr: body }
+            | MirExprKind::FieldAccess { target: body, .. }
+            | MirExprKind::TupleAccess { target: body, .. }
+            | MirExprKind::PerformCall { argument: body, .. }
+            | MirExprKind::Resume { value: body }
+            | MirExprKind::Handle { target: body, .. } => child(*body),
+            MirExprKind::FormatCall { args, .. }
+            | MirExprKind::Tuple { elements: args }
+            | MirExprKind::Array { elements: args }
+            | MirExprKind::LlvmIr { inputs: args, .. } => args.iter().copied().any(child),
+            MirExprKind::Record { fields, .. } => fields.iter().any(|field| child(field.value)),
+            MirExprKind::InlineAsm { inputs, .. } => inputs.iter().any(|input| child(input.expr)),
+            MirExprKind::Panic { argument } | MirExprKind::Return { value: argument } => {
+                argument.is_some_and(child)
+            }
+            // Scan closure bodies as independent functions.
+            _ => false,
+        }
+    }
+
+    visit(root, expr_map, &mut HashSet::new(), &predicate)
+}
+
+pub(super) fn lower(
+    label: String,
+    expr_id: MirExprId,
+    returned: Option<MirExprId>,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> OperandBlockLowering {
+    let Some(abi) = ssa.return_abi.clone() else {
+        ssa.record_recovery_error(
+            "backend.lowering.return_context_unsupported",
+            "関数の戻り先",
+            "直接的な戻り先を持たない式",
+            "この位置の return は制御フローへ変換できません",
+        );
+        return (Vec::new(), Vec::new(), None, true);
+    };
+
+    let mut exit_label = label.clone();
+    let (mut blocks, mut llvm_blocks, mut value) = if let Some(id) = returned {
+        exit_label = format!("{label}.return{expr_id}");
+        let (blocks, llvm_blocks, operand, terminated) =
+            lower_expr_to_operand_blocks(label, id, expr_map, ssa, &exit_label, None);
+        if terminated {
+            return (blocks, llvm_blocks, None, true);
+        }
+        let (operand, ty) = recover_missing_body_operand(operand, ssa);
+        (
+            blocks,
+            llvm_blocks,
+            EmittedValue {
+                ty,
+                operand,
+                instrs: Vec::new(),
+            },
+        )
+    } else {
+        (Vec::new(), Vec::new(), emit_unit_value(ssa))
+    };
+
+    let source_ty = returned
+        .and_then(|id| expr_map.get(&id))
+        .map(|expr| expr.ty.as_str());
+    let unique_local = returned
+        .and_then(|id| direct_local_name(id, expr_map))
+        .filter(|_| {
+            source_ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty))
+                || source_ty
+                    .and_then(builtin_api_routes::resolve_type_lifecycle)
+                    .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer())
+        });
+    if returned.is_some_and(|id| expr_binding_requires_managed_retain(id, expr_map, ssa)) {
+        if value.ty == ssa.string_type() {
+            value
+                .instrs
+                .extend(emit_raw_string_owner_call(&value.operand, true, ssa));
+        } else if unique_local.is_none() {
+            value.instrs.extend(emit_returned_parameter_retain(
+                &value.operand,
+                &value.ty,
+                source_ty,
+                ssa,
+            ));
+        }
+    }
+
+    if !ssa.panic_propagation {
+        cleanup(expr_map, ssa, unique_local.as_deref(), &mut value.instrs);
+    }
+
+    value = match abi {
+        ReturnAbi::Direct(ty) => coerce_emitted_value_to_llvm_type(value, &ty, ssa, "return"),
+        ReturnAbi::Boxed => {
+            let string_owner = (value.ty == ssa.string_type()).then(|| value.operand.clone());
+            let mut boxed = ensure_typed_call_arg_pointer(value, source_ty, ssa);
+            if let Some(owner) = string_owner {
+                boxed
+                    .instrs
+                    .extend(emit_raw_string_owner_call(&owner, false, ssa));
+            }
+            boxed
+        }
+    };
+    let operand = (value.ty != "void").then(|| format!("{} {}", value.ty, value.operand));
+    let terminator = LlvmTerminator::ExplicitReturn(operand);
+    if ssa.panic_propagation {
+        let cleanup_label = format!("{exit_label}.cleanup");
+        let mark = ssa.pending_exit.len();
+        if unique_local.is_none() {
+            let carrier = if value.ty == ssa.pointer_type()
+                && source_ty.and_then(result_ok_type_label).is_some()
+            {
+                panic_flow::PendingValue::ReturnedResult {
+                    value: value.operand,
+                    temporary: None,
+                }
+            } else if matches!(ssa.return_abi, Some(ReturnAbi::Boxed)) {
+                panic_flow::PendingValue::Boxed(value.operand)
+            } else {
+                panic_flow::PendingValue::Owned(value.operand, source_ty.map(str::to_owned))
+            };
+            ssa.pending_exit.push(carrier);
+        }
+        llvm_blocks.push(LlvmBlock {
+            label: exit_label,
+            instrs: value.instrs,
+            terminator: LlvmTerminator::Br {
+                target: cleanup_label.clone(),
+            },
+        });
+        llvm_blocks.extend(panic_flow::unwind(
+            cleanup_label,
+            expr_map,
+            ssa,
+            unique_local.as_deref(),
+            terminator.with_debug_expr_id(expr_id),
+            false,
+        ));
+        ssa.pending_exit.truncate(mark);
+        return (
+            llvm_blocks.iter().map(llvm_block_to_basic_block).collect(),
+            llvm_blocks,
+            None,
+            true,
+        );
+    }
+    blocks.push(BasicBlock {
+        label: exit_label.clone(),
+        instrs: vec![format!("return expr#{expr_id}")],
+        terminator: terminator.describe(),
+    });
+    llvm_blocks.push(LlvmBlock {
+        label: exit_label,
+        instrs: value.instrs,
+        terminator: terminator.with_debug_expr_id(expr_id),
+    });
+    (blocks, llvm_blocks, None, true)
+}
+
+pub(super) fn cleanup(
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+    mut unique_local: Option<&str>,
+    instrs: &mut Vec<LlvmInstr>,
+) {
+    let mut exit = ssa.clone();
+    exit.evaluated_operands.clear();
+    loop {
+        let scope = exit.return_scopes.last().cloned().expect("有効なスコープ");
+        let defers = scope.defers.into_iter().rev().collect::<Vec<_>>();
+        emit_defer_lifo_instrs(&defers, expr_map, &mut exit, instrs);
+        let escaped = unique_local.filter(|name| {
+            exit.scopes
+                .last()
+                .is_some_and(|scope| scope.contains_key(*name))
+        });
+        if escaped.is_some() {
+            unique_local = None;
+        }
+        instrs.extend(scope_releases(expr_map, &mut exit, escaped));
+        if exit.scopes.len() == 1 {
+            break;
+        }
+        exit.pop_scope();
+    }
+    ssa.counter = exit.counter;
+}
+
+pub(super) fn scope_releases(
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+    escaped: Option<&str>,
+) -> Vec<LlvmInstr> {
+    let scope = ssa.return_scopes.last().cloned().expect("有効なスコープ");
+    let mut releases = if ssa.scopes.len() == 1 {
+        let mut releases: Vec<_> = ssa.raw_scope_release().into_iter().collect();
+        if ssa.owns_parameters {
+            releases.extend(emit_current_scope_unique_releases(escaped, ssa));
+        }
+        releases
+    } else if scope.borrowed_bindings {
+        emit_current_scope_unique_releases(escaped, ssa)
+    } else {
+        emit_current_scope_managed_releases(escaped, ssa)
+    };
+    for (id, operand) in scope.temporaries.into_iter().rev() {
+        releases.extend(release_borrowed_call_temporary(id, &operand, expr_map, ssa));
+    }
+    for payload in scope.match_payloads.into_values().rev() {
+        releases.push(release_inline_arc(payload, ssa));
+    }
+    if let Some(target) = scope.owned_match_target {
+        releases.push(release_inline_arc(target, ssa));
+    }
+    releases
+}

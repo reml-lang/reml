@@ -1,0 +1,9 @@
+module Book.V03.ReturnMismatch
+
+fn summary(pace: int) -> int {
+  if pace >= 80 then "steady" else "slow"
+}
+
+fn main() -> int {
+  summary(96)
+}

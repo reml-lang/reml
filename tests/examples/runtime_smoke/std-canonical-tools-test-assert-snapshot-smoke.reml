@@ -1,0 +1,13 @@
+module Runtime.Smoke.StdCanonicalToolsTestAssertSnapshot
+
+use std.tools.test as Test
+
+fn main() -> Int {
+  let _ = println("[std-canonical-tools-test-assert-snapshot] start")
+  let outcome = Test.assert_snapshot("std_tools_test_generated_smoke", "alpha")
+  let code = match outcome with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  let _ = println("[std-canonical-tools-test-assert-snapshot] checkpoint: consumed")
+  code
+}

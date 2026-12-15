@@ -1,0 +1,15 @@
+module Spec.GapClosure.Std.Path.S01
+
+use builtin.std.path
+
+fn main() -> Int {
+  let _ = println("[path-s01] start")
+  let _ = Path.normalize_path_str("/srv/app/../tmp", Native)
+  let _ = println("[path-s01] normalize_path_str done")
+  let _ = Path.join_paths_str(["/srv", "app", "config.toml"], Native)
+  let _ = println("[path-s01] join_paths_str done")
+  let _ = Path.is_absolute_str("/srv/app", Native)
+  let _ = println("[path-s01] is_absolute_str done")
+  let _ = println("[path-s01] end")
+  0
+}

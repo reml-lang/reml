@@ -1,0 +1,24 @@
+{
+  "bundle_id": "bundle.demo",
+  "bundle_version": "0.1.0",
+  "plugins": [
+    {
+      "manifest_path": "plugin/reml.toml",
+      "runtime_artifacts": [
+        {
+          "kind": "wasm",
+          "target": "native",
+          "path_or_uri": "plugin/plugin.wasm"
+        }
+      ]
+    }
+  ],
+  "signature": {
+    "version": "reml.plugin.signature/1",
+    "algorithm": "ed25519",
+    "key_id": "release-2026",
+    "bundle_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "signature": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "expires_at": "2099-01-01T00:00:00Z"
+  }
+}

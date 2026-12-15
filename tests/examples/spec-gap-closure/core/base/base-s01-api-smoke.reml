@@ -1,0 +1,35 @@
+module Spec.GapClosure.Std.Base.S01
+
+use builtin.std.errors
+
+fn main() -> Int {
+  let _ = println("[base-s01] start")
+  let some_opt: Option<Int> = Some(3)
+  let none_opt: Option<Int> = None
+  let ok_res: Result<Int, Str> = Ok(5)
+  let err_res: Result<Int, Str> = Err("boom")
+  let _ = println("[base-s01] fixtures ready")
+
+  let a = Option.is_none(some_opt)
+  let b = Option.is_none(none_opt)
+  let c = Result.is_ok(ok_res)
+  let d = Result.is_err(err_res)
+  let _ = println("[base-s01] bool checks done")
+
+  let e = Result.unwrap_or_else(err_res, |x| if x == "boom" then 4 else 0)
+  let f = Option.match(Option.tap_some(some_opt, |_v| ()), |x| x, || 0)
+  let g = Result.match(Result.tap_ok(ok_res, |_v| ()), |x| x, |_e| 0)
+  let h = Result.match(Result.tap_err(err_res, |_e| ()), |_x| 0, |x| if x == "boom" then 7 else 0)
+  let _ = println("[base-s01] match/tap checks done")
+
+  let om = Option.map(some_opt, |x| x + 1)
+  let i = Option.match(om, |x| x, || 0)
+
+  let ra = Result.and_then(ok_res, |x| Ok(x + 2))
+  let j = Result.match(ra, |x| x, |_e| 0)
+  let _ = println("[base-s01] map/and_then checks done")
+
+  let score = (if a then 0 else 1) + (if b then 1 else 0) + (if c then 1 else 0) + (if d then 1 else 0) + e + f + g + h + i + j
+  let _ = println("[base-s01] score computed")
+  if score == 34 then 0 else 1
+}

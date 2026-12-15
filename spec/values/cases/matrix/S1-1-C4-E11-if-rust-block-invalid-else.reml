@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.C4.IfRustBlockInvalidElse
+
+use std.errors
+
+fn main() -> Int {
+  if true {
+    0
+  } else 1
+}

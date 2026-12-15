@@ -1,0 +1,12 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": { "name": "reml-frontend", "version": "0.0.0" },
+  "target_contract": { "name": "reml-backend-mir", "version": "0.4" },
+  "functions": [{
+    "name": "main", "params": [], "return_type": "Result<Timestamp, TimeError>", "body": 1,
+    "exprs": [
+      { "id": 0, "ty": "() -> Result<Timestamp, TimeError>", "std_api_id": 3631011455356429957, "kind": { "kind": "identifier", "ident": { "name": "std.time.now" } } },
+      { "id": 1, "ty": "Result<Timestamp, TimeError>", "std_api_id": 3631011455356429957, "kind": { "kind": "call", "callee": 0, "args": [] } }
+    ]
+  }]
+}

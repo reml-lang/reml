@@ -1,0 +1,127 @@
+[
+  {
+    "counter": 7,
+    "declarations": [
+      "declare ptr @reml_raw_memory_register_handle_v1(i64, i64, i64, i1, i1, ptr, ptr)",
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%raw_addr_of_spill1\", ty: \"i64\" }, StoreAligned { ty: \"i64\", ptr: \"%raw_addr_of_spill1\", value: \"%arg0\", align: 8 }, Raw(\"%raw_addr_of_base2 = ptrtoint ptr %raw_addr_of_spill1 to i64\"), Alloca { result: \"%raw_handle_slot3\", ty: \"ptr\" }, Alloca { result: \"%raw_scope_owner_slot4\", ty: \"ptr\" }, Call { result: Some(\"%raw_registration5\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_register_handle_v1\", args: [(\"i64\", \"%raw_addr_of_base2\"), (\"i64\", \"8\"), (\"i64\", \"8\"), (\"i1\", \"1\"), (\"i1\", \"0\"), (\"ptr\", \"%raw_handle_slot3\"), (\"ptr\", \"%raw_scope_owner_slot4\")] }, Load { result: \"%raw_handle6\", ty: \"ptr\", ptr: \"%raw_handle_slot3\" }, Load { result: \"%raw_scope_owner7\", ty: \"ptr\", ptr: \"%raw_scope_owner_slot4\" }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%raw_registration5\")] }]",
+    "kind": "RawAddrOf",
+    "operand": "%raw_handle6",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_raw_memory_debug_repr_handle_v1(ptr)",
+      "declare {ptr, i64} @reml_take_unbox_string(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%raw_debug_repr_boxed1\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_debug_repr_handle_v1\", args: [(\"ptr\", \"%arg0\")] }, Call { result: Some(\"%raw_debug_repr2\"), ret_ty: \"{ptr, i64}\", callee: \"@reml_take_unbox_string\", args: [(\"ptr\", \"%raw_debug_repr_boxed1\")] }]",
+    "kind": "RawDebugRepr",
+    "operand": "%raw_debug_repr2",
+    "type": "{ptr, i64}"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare i1 @reml_raw_memory_check_alignment_handle_v1(ptr, i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%raw_check_alignment1\"), ret_ty: \"i1\", callee: \"@reml_raw_memory_check_alignment_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"8\")] }]",
+    "kind": "RawCheckAlignment",
+    "operand": "%raw_check_alignment1",
+    "type": "i1"
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare i64 @reml_unbox_i64(ptr)",
+      "declare ptr @reml_raw_memory_bounds_check_handle_v1(ptr, i64, i64, i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%raw_bound_boxed1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%arg2\"), (\"i64\", \"0\")] }, Call { result: Some(\"%raw_bound2\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%raw_bound_boxed1\")] }, Call { result: Some(\"%raw_bound_boxed3\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%arg2\"), (\"i64\", \"1\")] }, Call { result: Some(\"%raw_bound4\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%raw_bound_boxed3\")] }, Call { result: Some(\"%raw_bounds_check5\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_bounds_check_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%arg1\"), (\"i64\", \"%raw_bound2\"), (\"i64\", \"%raw_bound4\")] }]",
+    "kind": "RawBoundsCheck",
+    "operand": "%raw_bounds_check5",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_raw_memory_read_handle_v1(ptr, i64, i64, i1, i32)"
+    ],
+    "instructions": "[Call { result: Some(\"%raw_read1\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_read_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"8\"), (\"i64\", \"8\"), (\"i1\", \"1\"), (\"i32\", \"1\")] }]",
+    "kind": "RawRead",
+    "operand": "%raw_read1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_raw_memory_read_unaligned_handle_v1(ptr, i64, i64, i1, i32)"
+    ],
+    "instructions": "[Call { result: Some(\"%raw_read_unaligned1\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_read_unaligned_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"8\"), (\"i64\", \"8\"), (\"i1\", \"1\"), (\"i32\", \"1\")] }]",
+    "kind": "RawReadUnaligned",
+    "operand": "%raw_read_unaligned1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_raw_memory_require_non_null_handle_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%raw_require_non_null1\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_require_non_null_handle_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "RawRequireNonNull",
+    "operand": "%raw_require_non_null1",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_raw_memory_write_handle_v1(ptr, i64, i64, i64, i1, i1)"
+    ],
+    "instructions": "[Alloca { result: \"%raw_write_value1\", ty: \"i64\" }, StoreAligned { ty: \"i64\", ptr: \"%raw_write_value1\", value: \"%arg1\", align: 8 }, Raw(\"%raw_write_value_address2 = ptrtoint ptr %raw_write_value1 to i64\"), Call { result: Some(\"%raw_write3\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_write_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%raw_write_value_address2\"), (\"i64\", \"8\"), (\"i64\", \"8\"), (\"i1\", \"1\"), (\"i1\", \"1\")] }]",
+    "kind": "RawWrite",
+    "operand": "%raw_write3",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_raw_memory_write_handle_v1(ptr, i64, i64, i64, i1, i1)"
+    ],
+    "instructions": "[Alloca { result: \"%raw_write_value1\", ty: \"i64\" }, StoreAligned { ty: \"i64\", ptr: \"%raw_write_value1\", value: \"%arg1\", align: 8 }, Raw(\"%raw_write_value_address2 = ptrtoint ptr %raw_write_value1 to i64\"), Call { result: Some(\"%raw_write3\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_write_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%raw_write_value_address2\"), (\"i64\", \"8\"), (\"i64\", \"8\"), (\"i1\", \"1\"), (\"i1\", \"0\")] }]",
+    "kind": "RawWriteUnaligned",
+    "operand": "%raw_write3",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_raw_memory_copy_handle_v1(ptr, ptr, i64, i64, i64, i1, i1)"
+    ],
+    "instructions": "[Call { result: Some(\"%raw_copy1\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_copy_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i64\", \"%arg2\"), (\"i64\", \"8\"), (\"i64\", \"8\"), (\"i1\", \"1\"), (\"i1\", \"1\")] }]",
+    "kind": "RawCopyTo",
+    "operand": "%raw_copy1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_raw_memory_copy_handle_v1(ptr, ptr, i64, i64, i64, i1, i1)"
+    ],
+    "instructions": "[Call { result: Some(\"%raw_copy1\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_copy_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i64\", \"%arg2\"), (\"i64\", \"8\"), (\"i64\", \"8\"), (\"i1\", \"1\"), (\"i1\", \"0\")] }]",
+    "kind": "RawCopyNonoverlapping",
+    "operand": "%raw_copy1",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_raw_memory_fill_handle_v1(ptr, i64, i64, i64, i64, i1)"
+    ],
+    "instructions": "[Alloca { result: \"%raw_fill_value1\", ty: \"i64\" }, StoreAligned { ty: \"i64\", ptr: \"%raw_fill_value1\", value: \"%arg1\", align: 8 }, Raw(\"%raw_fill_value_address2 = ptrtoint ptr %raw_fill_value1 to i64\"), Call { result: Some(\"%raw_fill3\"), ret_ty: \"ptr\", callee: \"@reml_raw_memory_fill_handle_v1\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%raw_fill_value_address2\"), (\"i64\", \"%arg2\"), (\"i64\", \"8\"), (\"i64\", \"8\"), (\"i1\", \"1\")] }]",
+    "kind": "RawFill",
+    "operand": "%raw_fill3",
+    "type": "ptr"
+  }
+]

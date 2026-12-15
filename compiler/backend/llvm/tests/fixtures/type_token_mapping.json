@@ -1,0 +1,396 @@
+[
+  {
+    "diagnostics": [
+      "internal.backend.todo.unknown_type: token=unknown"
+    ],
+    "token": "unknown",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.unknown_type: token=UNKNOWN"
+    ],
+    "token": " UNKNOWN ",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "&str",
+    "type": "String"
+  },
+  {
+    "diagnostics": [],
+    "token": "&STR",
+    "type": "String"
+  },
+  {
+    "diagnostics": [],
+    "token": "ParseResult",
+    "type": "ParseResult"
+  },
+  {
+    "diagnostics": [],
+    "token": "std.parse.ParseResult",
+    "type": "ParseResult"
+  },
+  {
+    "diagnostics": [],
+    "token": "XParseResult<Int>",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "&ParseResult<Int>",
+    "type": "Ref { mutable: false, to: ParseResult }"
+  },
+  {
+    "diagnostics": [],
+    "token": "&",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "&mut",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "& mut unknown",
+    "type": "Ref { mutable: true, to: Pointer }"
+  },
+  {
+    "diagnostics": [],
+    "token": "&Unknown",
+    "type": "Ref { mutable: false, to: Pointer }"
+  },
+  {
+    "diagnostics": [],
+    "token": "&mut i8",
+    "type": "Ref { mutable: true, to: I8 }"
+  },
+  {
+    "diagnostics": [],
+    "token": "&&u64",
+    "type": "Ref { mutable: false, to: Ref { mutable: false, to: U64 } }"
+  },
+  {
+    "diagnostics": [],
+    "token": "[]",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "[i8]",
+    "type": "Slice(I8)"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.unknown_type: token=unknown"
+    ],
+    "token": "[unknown]",
+    "type": "Slice(Pointer)"
+  },
+  {
+    "diagnostics": [],
+    "token": "[i8;0]",
+    "type": "Array { element: I8, length: 0 }"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.unknown_type: token=unknown"
+    ],
+    "token": "[unknown;4]",
+    "type": "Array { element: Pointer, length: 4 }"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.fixed_array_type: token=[;] reason=element_empty"
+    ],
+    "token": "[;]",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.fixed_array_type: token=[;2] reason=element_empty"
+    ],
+    "token": "[;2]",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.fixed_array_type: token=[i8;] reason=length_empty"
+    ],
+    "token": "[i8;]",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.fixed_array_type: token=[i8;-1] reason=length_negative"
+    ],
+    "token": "[i8;-1]",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.fixed_array_type: token=[i8;2x] reason=length_not_decimal"
+    ],
+    "token": "[i8;2x]",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.fixed_array_type: token=[i8;18446744073709551616] reason=length_overflow"
+    ],
+    "token": "[i8;18446744073709551616]",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.fixed_array_type: token=[i8; -2] reason=length_negative"
+    ],
+    "token": "[[i8; -2];3]",
+    "type": "Array { element: Pointer, length: 3 }"
+  },
+  {
+    "diagnostics": [
+      "internal.backend.todo.unknown_type: token=unknown"
+    ],
+    "token": "[[unknown;2];4]",
+    "type": "Array { element: Array { element: Pointer, length: 2 }, length: 4 }"
+  },
+  {
+    "diagnostics": [],
+    "token": "Set<>",
+    "type": "Set(Pointer)"
+  },
+  {
+    "diagnostics": [],
+    "token": "Set<Unknown>",
+    "type": "Set(Pointer)"
+  },
+  {
+    "diagnostics": [],
+    "token": "Set<[i8;3]>",
+    "type": "Set(Array { element: I8, length: 3 })"
+  },
+  {
+    "diagnostics": [],
+    "token": "<i8>",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "Foo<i8>",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "Set<i8",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "Set < u32 >",
+    "type": "Set(U32)"
+  },
+  {
+    "diagnostics": [],
+    "token": "unit",
+    "type": "Unit"
+  },
+  {
+    "diagnostics": [],
+    "token": "void",
+    "type": "Unit"
+  },
+  {
+    "diagnostics": [],
+    "token": "bool",
+    "type": "Bool"
+  },
+  {
+    "diagnostics": [],
+    "token": "i8",
+    "type": "I8"
+  },
+  {
+    "diagnostics": [],
+    "token": "int8",
+    "type": "I8"
+  },
+  {
+    "diagnostics": [],
+    "token": "i16",
+    "type": "I16"
+  },
+  {
+    "diagnostics": [],
+    "token": "int16",
+    "type": "I16"
+  },
+  {
+    "diagnostics": [],
+    "token": "i32",
+    "type": "I32"
+  },
+  {
+    "diagnostics": [],
+    "token": "int32",
+    "type": "I32"
+  },
+  {
+    "diagnostics": [],
+    "token": "i64",
+    "type": "I64"
+  },
+  {
+    "diagnostics": [],
+    "token": "int64",
+    "type": "I64"
+  },
+  {
+    "diagnostics": [],
+    "token": "int",
+    "type": "I64"
+  },
+  {
+    "diagnostics": [],
+    "token": "isize",
+    "type": "I64"
+  },
+  {
+    "diagnostics": [],
+    "token": "u8",
+    "type": "U8"
+  },
+  {
+    "diagnostics": [],
+    "token": "uint8",
+    "type": "U8"
+  },
+  {
+    "diagnostics": [],
+    "token": "u16",
+    "type": "U16"
+  },
+  {
+    "diagnostics": [],
+    "token": "uint16",
+    "type": "U16"
+  },
+  {
+    "diagnostics": [],
+    "token": "u32",
+    "type": "U32"
+  },
+  {
+    "diagnostics": [],
+    "token": "uint32",
+    "type": "U32"
+  },
+  {
+    "diagnostics": [],
+    "token": "u64",
+    "type": "U64"
+  },
+  {
+    "diagnostics": [],
+    "token": "uint64",
+    "type": "U64"
+  },
+  {
+    "diagnostics": [],
+    "token": "uint",
+    "type": "U64"
+  },
+  {
+    "diagnostics": [],
+    "token": "usize",
+    "type": "U64"
+  },
+  {
+    "diagnostics": [],
+    "token": "f32",
+    "type": "F32"
+  },
+  {
+    "diagnostics": [],
+    "token": "float32",
+    "type": "F32"
+  },
+  {
+    "diagnostics": [],
+    "token": "f64",
+    "type": "F64"
+  },
+  {
+    "diagnostics": [],
+    "token": "float64",
+    "type": "F64"
+  },
+  {
+    "diagnostics": [],
+    "token": "double",
+    "type": "F64"
+  },
+  {
+    "diagnostics": [],
+    "token": "float",
+    "type": "F64"
+  },
+  {
+    "diagnostics": [],
+    "token": "MemorySize",
+    "type": "MemorySize"
+  },
+  {
+    "diagnostics": [],
+    "token": "MemoryOffset",
+    "type": "MemoryOffset"
+  },
+  {
+    "diagnostics": [],
+    "token": "MemoryAddress",
+    "type": "MemoryAddress"
+  },
+  {
+    "diagnostics": [],
+    "token": "std.interop.c.types.size_t",
+    "type": "CSize"
+  },
+  {
+    "diagnostics": [],
+    "token": "std.interop.c.types.ptrdiff_t",
+    "type": "CPtrDiff"
+  },
+  {
+    "diagnostics": [],
+    "token": "pointer",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "ptr",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "i8*",
+    "type": "Pointer"
+  },
+  {
+    "diagnostics": [],
+    "token": "string",
+    "type": "String"
+  },
+  {
+    "diagnostics": [],
+    "token": "str",
+    "type": "String"
+  },
+  {
+    "diagnostics": [],
+    "token": "UnexpectedType",
+    "type": "Pointer"
+  }
+]

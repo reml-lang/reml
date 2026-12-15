@@ -1,0 +1,38 @@
+module Runtime.Smoke.AuthoringSystemFifthTypesAot
+
+use std.system.runtime as Runtime
+
+fn copy_contract(value: CapabilityRequirementSet) -> CapabilityRequirementSet { let copied = value copied }
+fn copy_requirement(value: CapabilityRequirement) -> CapabilityRequirement { let copied = value copied }
+fn copy_platform(value: PlatformInfo) -> PlatformInfo { let copied = value copied }
+fn copy_plugin_error(value: PluginInvokeError) -> PluginInvokeError { let copied = value copied }
+fn copy_descriptor(value: RuntimeBridgeDescriptor) -> RuntimeBridgeDescriptor { let copied = value copied }
+fn copy_bridge_error(value: RuntimeBridgeError) -> RuntimeBridgeError { let copied = value copied }
+fn copy_handle(value: RuntimeBridgeHandle) -> RuntimeBridgeHandle { let copied = value copied }
+fn copy_audit(value: RuntimeBridgeAuditSpec) -> RuntimeBridgeAuditSpec { let copied = value copied }
+
+fn drop_contract(value: CapabilityRequirementSet) -> Int { let copied = value 0 }
+fn drop_requirement(value: CapabilityRequirement) -> Int { let copied = value 0 }
+fn drop_platform(value: PlatformInfo) -> Int { let copied = value 0 }
+fn drop_plugin_error(value: PluginInvokeError) -> Int { let copied = value 0 }
+fn drop_descriptor(value: RuntimeBridgeDescriptor) -> Int { let copied = value 0 }
+fn drop_bridge_error(value: RuntimeBridgeError) -> Int { let copied = value 0 }
+fn drop_handle(value: RuntimeBridgeHandle) -> Int { let copied = value 0 }
+fn drop_audit(value: RuntimeBridgeAuditSpec) -> Int { let copied = value 0 }
+
+fn contract_path(value: CapabilityRequirementSet) -> Option<Path> { value.manifest_path }
+fn requirement_effects(value: CapabilityRequirement) -> Set<EffectTag> { value.declared_effects }
+fn plugin_code(value: PluginInvokeError) -> Str { value.code }
+fn descriptor_targets(value: RuntimeBridgeDescriptor) -> Set<Str> { value.target_profiles }
+fn handle_reload(value: RuntimeBridgeHandle) -> Option<RuntimeBridgeReloadHandle> { value.reload }
+fn audit_domain(value: RuntimeBridgeAuditSpec) -> Str { value.audit_domain }
+
+fn reload_spec_identity(value: RuntimeBridgeReloadSpec) -> RuntimeBridgeReloadSpec { value }
+fn reload_handle_identity(value: RuntimeBridgeReloadHandle) -> RuntimeBridgeReloadHandle { value }
+
+fn main() -> Int {
+  let platform = copy_platform(Runtime.platform_info())
+  let missing = copy_bridge_error(RuntimeBridgeError.NotFound("bridge.missing"))
+  let failed = copy_bridge_error(RuntimeBridgeError.ReloadFailure("bridge.reload", Some("reload failed")))
+  0
+}

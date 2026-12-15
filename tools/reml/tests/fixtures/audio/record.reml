@@ -1,0 +1,47 @@
+module Examples.Audio.Record
+use package(Sound).sound as Sound
+
+fn capture(s: &mut AudioSession) -> Result<int, AudioError> {
+  try let first = Sound.record(s, Sound.frames(240000))
+  try let cancelled = Sound.recording(s, first, .Discard)
+  match cancelled with
+  | .None -> return Ok(10)
+  | Some(done) -> { if !(done.reason == AudioTakeReason.Cancelled && done.frames == 0) then return Ok(29) }
+  try let id = Sound.record(s, Sound.frames(960))
+  match Sound.recording(s, first, .Finish) with
+  | Ok(_) -> return Ok(11)
+  | Err(e) -> { if !(e.kind == AudioErrorKind.StaleId) then return Ok(33) }
+  // 仮想入力だけの比較試験。待機時間の基準には使わない。
+  for i in 0..100000 {
+    try let level = Sound.level(s, id)
+    if level.frames == 960 {
+      try let result = Sound.recording(s, id, .Check)
+      match result with
+      | .None -> return Ok(12)
+      | Some(done) -> {
+          if !(done.frames == 960 && done.reason == AudioTakeReason.Limit) then return Ok(42)
+          if !(len(done.gaps) == 0) then return Ok(43)
+          try let ranges = Sound.waveform(done.take, 8)
+          if !(len(ranges) == 8) then return Ok(45)
+          if !(ranges[0].low == 0.0 && ranges[7].high == 0.0) then return Ok(46)
+          try let saved = Sound.save(done.take, "record.wav")
+          if !(saved.frames == 960 && saved.clipped == 0) then return Ok(48)
+          return Ok(0)
+        }
+    }
+  }
+  Ok(13)
+}
+
+fn run() -> Result<int, AudioError> {
+  let format: AudioFormat = { rate: 48000, channels: 1, voices: 1, buses: 1, clips: 1 }
+  try var session = Sound.offline(format)
+  let result = capture(session)
+  try Sound.close(session)
+  result
+}
+
+fn main() -> int =
+  match run() with
+  | Err(e) -> { let _ = println(e.code); 2 }
+  | Ok(code) -> code

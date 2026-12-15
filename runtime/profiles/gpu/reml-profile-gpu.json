@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "reml.runtime-profile-contract/1",
+  "profile": {
+    "id": "reml-profile-gpu",
+    "namespace": "profile.gpu",
+    "version": "0.1.0",
+    "versioningOwner": "PROFILE-GPU",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "supportedVersions": "0.1.x",
+    "requiresPackageChecksumAndArtifactDigest": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:GpuDeviceInfo", "canonicalPath": "profile.gpu.GpuDeviceInfo", "declarationKind": "record-descriptor"},
+    {"surfaceKey": "type:DeviceLimits", "canonicalPath": "profile.gpu.DeviceLimits", "declarationKind": "record-options"},
+    {"surfaceKey": "type:GpuBuffer", "canonicalPath": "profile.gpu.GpuBuffer", "declarationKind": "opaque-unique-resource"},
+    {"surfaceKey": "type:CommandBuffer", "canonicalPath": "profile.gpu.CommandBuffer", "declarationKind": "record-codec-payload"},
+    {"surfaceKey": "type:GpuDevice", "canonicalPath": "profile.gpu.GpuDevice", "declarationKind": "opaque-unique-resource"},
+    {"surfaceKey": "type:Submission", "canonicalPath": "profile.gpu.Submission", "declarationKind": "opaque-one-shot-resource"},
+    {"surfaceKey": "type:GpuError", "canonicalPath": "profile.gpu.GpuError", "declarationKind": "record-diagnostic"},
+    {"surfaceKey": "type:GpuErrorKind", "canonicalPath": "profile.gpu.GpuErrorKind", "declarationKind": "sum"}
+  ],
+  "values": [
+    "profile.gpu.affine_into",
+    "profile.gpu.close",
+    "profile.gpu.devices",
+    "profile.gpu.download",
+    "profile.gpu.open",
+    "profile.gpu.submit",
+    "profile.gpu.upload",
+    "profile.gpu.wait",
+    "profile.gpu.with_device",
+    "profile.gpu.zeros"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "Buffer"},
+    {"kind": "named", "path": "Bytes"},
+    {"kind": "named", "path": "CommandBuffer"},
+    {"kind": "named", "path": "Deadline"},
+    {"kind": "named", "path": "DeviceLimits"},
+    {"kind": "named", "path": "GpuBuffer"},
+    {"kind": "named", "path": "GpuDevice"},
+    {"kind": "named", "path": "GpuDeviceInfo"},
+    {"kind": "named", "path": "GpuError"},
+    {"kind": "named", "path": "GpuErrorKind"},
+    {"kind": "named", "path": "List"},
+    {"kind": "named", "path": "Map"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "Submission"},
+    {"kind": "named", "path": "Str"},
+    {"kind": "named", "path": "f32"}
+  ],
+  "abi": {
+    "variant": "reml-profile-gpu-0.1-v3",
+    "callingConvention": "c",
+    "valueCarrier": "canonical-reml-value",
+    "resultCarrier": "owned-canonical-result-value",
+    "releaseSymbol": "reml_profile_gpu_value_release_v1",
+    "routes": [
+      {"path": "profile.gpu.affine_into", "symbol": "reml_profile_gpu_affine_into_v1", "hiddenParameters": ["launch_id"]},
+      {"path": "profile.gpu.close", "symbol": "reml_profile_gpu_close_v2"},
+      {"path": "profile.gpu.devices", "symbol": "reml_profile_gpu_devices_v2", "hiddenParameters": ["launch_id"]},
+      {"path": "profile.gpu.download", "symbol": "reml_profile_gpu_download_v1", "hiddenParameters": ["launch_id"]},
+      {"path": "profile.gpu.open", "symbol": "reml_profile_gpu_open_v2", "hiddenParameters": ["launch_id"]},
+      {"path": "profile.gpu.submit", "symbol": "reml_profile_gpu_submit_v1"},
+      {"path": "profile.gpu.upload", "symbol": "reml_profile_gpu_upload_v1", "hiddenParameters": ["launch_id"]},
+      {"path": "profile.gpu.wait", "symbol": "reml_profile_gpu_wait_v2"},
+      {"path": "profile.gpu.with_device", "symbol": "reml_profile_gpu_with_device_v1", "hiddenParameters": ["launch_id"]},
+      {"path": "profile.gpu.zeros", "symbol": "reml_profile_gpu_zeros_v1", "hiddenParameters": ["launch_id"]}
+    ],
+    "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "explicit-deterministic-in-process-conformance",
+    "runtimeOwner": "runtime/profiles/gpu/src/mod.rs",
+    "ambientOsAuthority": false,
+    "commandCodec": "reml.gpu.noop/1",
+    "limits": {"commandBytes": 1048576, "inFlightSubmissions": 64},
+    "target": "macos-arm64-conformance",
+    "notClaimed": ["GPU hardware", "Metal", "real OS provider"]
+  }
+}

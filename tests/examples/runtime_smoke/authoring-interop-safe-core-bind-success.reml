@@ -1,0 +1,8 @@
+module Runtime.Smoke.AuthoringInteropSafeCoreBindSuccess
+
+fn main() -> Int =
+  effect {ffi} {
+    match std.interop.c.bind_library("./runtime/native/build/libreml_ffi_test_fixture.dylib") with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  }

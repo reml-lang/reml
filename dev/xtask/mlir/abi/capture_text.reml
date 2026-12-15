@@ -1,0 +1,12 @@
+fn make(label: Str) -> (i64) -> i64 {
+  |value: i64| -> i64 {
+    let _ = std.io.println(label)
+    value + 1
+  }
+}
+
+fn main() -> i64 {
+  let left = make("左" + "🌱")
+  let right = make("右" + "🌱")
+  left(right(left(39)))
+}

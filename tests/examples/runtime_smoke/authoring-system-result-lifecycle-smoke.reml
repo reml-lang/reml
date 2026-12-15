@@ -1,0 +1,24 @@
+module Runtime.Smoke.AuthoringSystemResultLifecycle
+
+use std.system.cli as Cli
+use std.collections.list as List
+
+fn decode_path(value: Str) -> Result<Str, CliError> = Ok(value)
+
+fn main() -> Int {
+  match std.system.env.get("REML_P05_E10_EXPECTED_MISSING") with
+  | Ok(Some(_)) -> 1
+  | Ok(Option.None) -> {
+    let command = Cli.command("example", "read input", Cli.positional("input", "input file", decode_path))
+    let result = Cli.parse(command, List.singleton("input.reml"))
+    let copied = result
+    match (result, copied) with
+    | (Ok(first), Ok(second)) ->
+      if first == "input.reml" && second == first then {
+        println("authoring_system_result_lifecycle result=ok")
+        0
+      } else { 3 }
+    | _ -> 2
+  }
+  | Err(_) -> 4
+}

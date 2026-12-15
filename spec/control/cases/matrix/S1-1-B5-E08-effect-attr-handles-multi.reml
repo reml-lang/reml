@@ -1,0 +1,30 @@
+module Spec.Matrix.S1_1.B5.EffectAttrHandlesMulti
+
+effect Console : io {
+  operation log : Str -> Unit
+}
+
+effect Clock : io {
+  operation now : Unit -> Int
+}
+
+@handles(Console, Clock)
+fn log_time() -> Int {
+  handle
+    handle {
+      let time = perform Clock.now(())
+      perform Console.log("tick")
+      time
+    } with handler Clock {
+      operation now(resume) { resume(0) }
+      return value { value }
+    }
+  with handler Console {
+    operation log(message, resume) { resume(()) }
+    return value { value }
+  }
+}
+
+fn main() -> Int {
+  0
+}

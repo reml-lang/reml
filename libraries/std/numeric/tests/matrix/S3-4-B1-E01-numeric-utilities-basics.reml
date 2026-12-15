@@ -1,0 +1,37 @@
+module Spec.Matrix.S3_4.B1.NumericUtilitiesBasics
+
+type alias Iter<T> = List<T>
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Ordering =
+  | Less
+  | Equal
+  | Greater
+
+trait Numeric<T> {
+  fn zero() -> T;
+  fn one() -> T;
+  fn abs(self: T) -> T;
+  fn clamp(self: T, min: T, max: T) -> T;
+}
+
+trait Floating<T> {
+  fn is_nan(self: T) -> Bool;
+  fn is_infinite(self: T) -> Bool;
+  fn total_cmp(self: T, other: T) -> Ordering;
+}
+
+fn lerp<T: Floating>(start: T, end: T, t: T) -> T = start
+fn mean<T: Floating>(iter: Iter<T>) -> Option<T> = None
+fn variance<T: Floating>(iter: Iter<T>) -> Option<T> = None
+fn percentile<T: Floating>(iter: Iter<T>, p: T) -> Option<T> = None
+fn median<T: Numeric + PartialOrd + Clone>(iter: Iter<T>) -> Option<T> = None
+fn mode<T: Numeric + Eq + Hash + Clone>(iter: Iter<T>) -> Option<T> = None
+fn range<T: Numeric + Ord + Clone>(iter: Iter<T>) -> Option<(T, T)> = None
+
+fn main() -> Option<Int> {
+  mean([1, 2, 3])
+}

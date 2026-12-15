@@ -1,0 +1,30 @@
+module Spec.GapClosure.Std.Base.S02
+
+use builtin.std.errors
+
+fn fallback(tag: Str) -> Int =
+  if tag == "missing" then 10 else 0
+
+fn main() -> Int {
+  let _ = println("[base-s02] start")
+  let none_opt: Option<Int> = None
+  let err_res: Result<Int, Str> = Err("missing")
+  let _ = println("[base-s02] fixtures ready")
+
+  let s1 = Option.is_none(none_opt)
+  let s2 = Result.is_err(err_res)
+  let s3 = Result.unwrap_or_else(err_res, fallback)
+  let _ = println("[base-s02] bool/fallback checks done")
+
+  let tapped_opt = Option.tap_some(Some(4), |_v| ())
+  let s4 = Option.match(tapped_opt, |x| x, || 0)
+  let _ = println("[base-s02] option tap/match done")
+
+  let tapped_err = Result.tap_err(err_res, |_e| ())
+  let s5 = Result.match(tapped_err, |_x| 0, |e| if e == "missing" then 3 else 0)
+  let _ = println("[base-s02] result tap/match done")
+
+  let sum = (if s1 then 1 else 0) + (if s2 then 1 else 0) + s3 + s4 + s5
+  let _ = println("[base-s02] sum computed")
+  if sum == 19 then 0 else 1
+}

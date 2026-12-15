@@ -1,0 +1,88 @@
+module samples.language_impl_samples.toml_parser
+
+use builtin.std.collections.list as List
+use builtin.std.text as Text
+use builtin.std.tools.test as Test
+
+/// table、array、日時、duplicate keyを扱うTOML subset parser。
+type TomlOutcome = | Parsed(Int) | DuplicateKey | InvalidLine | UnclosedArray
+
+fn same(left: Str, right: Str) -> Bool = left == right
+fn read_line(source: Str, index: Int, acc: Str) -> (Str, Int) {
+  if index >= Text.len(source) then (acc, index) else {
+    let ch = Text.char_at(source, index)
+    if ch == '\n' then (acc, increment(index)) else read_line(source, index + 1, Text.append(acc, Text.from_char(ch)))
+  }
+}
+fn increment(value: Int) -> Int = value + 1
+fn find_char(text: Str, target: Char, index: Int) -> Int {
+  if index >= Text.len(text) then -1
+  else if Text.char_at(text, index) == target then index
+  else find_char(text, target, index + 1)
+}
+fn slice_range(text: Str, start: Int, end: Int) -> Str = slice_at(text, start, end, Text.empty())
+fn slice_at(text: Str, index: Int, end: Int, acc: Str) -> Str {
+  if index >= end then acc
+  else slice_at(text, index + 1, end, Text.append(acc, Text.from_char(Text.char_at(text, index))))
+}
+fn trim(text: Str) -> Str {
+  let left = trim_left(text, 0)
+  trim_right(left, Text.len(left))
+}
+fn trim_left(text: Str, index: Int) -> Str {
+  if index >= Text.len(text) then Text.empty() else {
+    let ch = Text.char_at(text, index)
+    if ch == ' ' || ch == '\t' then trim_left(text, index + 1) else slice_range(text, index, Text.len(text))
+  }
+}
+fn trim_right(text: Str, end: Int) -> Str {
+  if end <= 0 then Text.empty() else {
+    let ch = Text.char_at(text, end - 1)
+    if ch == ' ' || ch == '\t' then trim_right(text, end - 1) else slice_range(text, 0, end)
+  }
+}
+fn contains_key(keys: List<Str>, key: Str) -> Bool {
+  match List.pop_front(keys) with
+  | Option.None -> false
+  | Some((item, rest)) -> if same(item, key) then true else contains_key(rest, key)
+}
+
+fn parse_toml(source: Str) -> TomlOutcome = parse_lines(source, 0, List.empty(), 0)
+fn parse_lines(source: Str, index: Int, keys: List<Str>, score: Int) -> TomlOutcome {
+  if index >= Text.len(source) then Parsed(score) else {
+    let (raw, next_index) = read_line(source, index, Text.empty())
+    let line = trim(raw)
+    if Text.len(line) == 0 || Text.starts_with(line, "#") then parse_lines(source, next_index, keys, score)
+    else if Text.char_at(line, 0) == '[' then {
+      if Text.char_at(line, Text.len(line) - 1) != ']' then InvalidLine
+      else parse_lines(source, next_index, keys, score + 4)
+    } else {
+      let equal = find_char(line, '=', 0)
+      if equal <= 0 then InvalidLine else {
+        let key = trim(slice_range(line, 0, equal))
+        let value = trim(slice_range(line, equal + 1, Text.len(line)))
+        if contains_key(keys, key) then DuplicateKey
+        else if Text.starts_with(value, "[") && Text.char_at(value, Text.len(value) - 1) != ']' then UnclosedArray
+        else {
+          let bonus = if Text.starts_with(value, "[") then 2 else if find_char(value, 'T', 0) >= 0 then 3 else 0
+          parse_lines(source, next_index, List.push_back(keys, key), score + 1 + bonus)
+        }
+      }
+    }
+  }
+}
+
+fn expect_score(source: Str, score: Int) -> Bool = match parse_toml(source) with | Parsed(value) -> value == score | _ -> false
+fn is_duplicate(source: Str) -> Bool = match parse_toml(source) with | TomlOutcome.DuplicateKey -> true | _ -> false
+fn is_invalid(source: Str) -> Bool = match parse_toml(source) with | TomlOutcome.InvalidLine -> true | _ -> false
+fn is_unclosed_array(source: Str) -> Bool = match parse_toml(source) with | TomlOutcome.UnclosedArray -> true | _ -> false
+
+fn main() -> Int {
+  let document = "a=1\nb=[]\nc=T\n[d]\ne=1\n"
+  if !expect_score(document, 13) then Test.fail("toml normal document failed")
+  else if !expect_score("名=1\n", 1) then Test.fail("toml normal unicode failed")
+  else if !is_duplicate("a=1\na=2\n") then Test.fail("toml duplicate key failed")
+  else if !is_invalid("broken\n") then Test.fail("toml invalid line failed")
+  else if !is_unclosed_array("a=[1\n") then Test.fail("toml unclosed array failed")
+  else { let _ = println("toml_parser result=ok"); 0 }
+}

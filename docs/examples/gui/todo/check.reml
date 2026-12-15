@@ -1,0 +1,43 @@
+fn add(m: Model, title: string) -> Model =
+  update(update(m, .Edit(title)), .Add)
+
+fn has_task(m: Model, id: int, title: string, done: bool) -> bool {
+  for t in m.tasks {
+    if t.id == id then return t.title == title && t.done == done
+  }
+  false
+}
+
+fn show(m: Model) {
+  let nodes = view(m).nodes
+  assert(nodes[4].node.label == nodes[5].node.label)
+  let _ = println(nodes[4].node.label)
+}
+
+fn main() -> int {
+  let start = initial()
+  show(start)
+  assert(!view(start).nodes[3].node.enabled)
+  assert(len(add(start, "   ").tasks) == 0)
+  assert(progress(0, 0) == 0)
+
+  let one = add(start, " 図書館へ行く ")
+  assert(has_task(one, 1, "図書館へ行く", false) && one.draft == "")
+  let two = add(one, "本を返す")
+  show(two)
+
+  let first = update(two, .Toggle(1))
+  assert(has_task(first, 1, "図書館へ行く", true) &&
+    has_task(first, 2, "本を返す", false))
+  assert(progress(completed(first.tasks), len(first.tasks)) == 200)
+  show(first)
+  let done = update(first, .Toggle(2))
+  show(done)
+
+  let reopened = update(done, .Toggle(2))
+  let last = update(reopened, .Remove(1))
+  assert(has_task(last, 2, "本を返す", false))
+  show(last)
+  assert(has_task(add(last, "本を借りる"), 3, "本を借りる", false))
+  0
+}

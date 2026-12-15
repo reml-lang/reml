@@ -1,0 +1,12 @@
+module Runtime.Smoke.StdCanonicalParseGeneratedScCommentBlockStartup
+
+use std.parse as Parse
+
+let sc = Parse.comment_block("/*", "*/", true)
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-generated-sc-comment-block-startup] start")
+  let _ = sc
+  let _ = println("[std-canonical-parse-generated-sc-comment-block-startup] end")
+  0
+}

@@ -1,0 +1,8 @@
+module Book.V06.ListContainerType
+
+use std.collections.list as List
+
+fn main() -> int {
+  let _list = List.push_back(42, "two")
+  0
+}

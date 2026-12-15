@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/target-profile.schema.json",
+  "title": "Reml Target Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "canonical_target"],
+  "properties": {
+    "schema": { "const": "reml.target-profile/1" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "canonical_target": { "enum": ["native", "wasm32-unknown-unknown", "wasm32-wasip2"] },
+    "stdlib_version": { "type": "string", "minLength": 1 },
+    "runtime_revision": { "type": "string", "minLength": 1 },
+    "capabilities": {
+      "type": "array",
+      "default": [],
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*$" }
+    }
+  }
+}

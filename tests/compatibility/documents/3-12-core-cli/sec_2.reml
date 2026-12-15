@@ -1,0 +1,19 @@
+use std.system.cli as Cli
+use std.collections.list as List
+
+fn decode_text(value: Str) -> Result<Str, CliError> = Ok(value)
+
+fn command() -> CliCommand<(Bool, Str)> {
+  let verbose: ArgDecoder<Bool> = Cli.flag("verbose", "verbose log")
+  let input: ArgDecoder<Str> = Cli.positional("input", "input file", decode_text)
+  Cli.command("tool", "read input", Cli.zip(verbose, input))
+}
+
+fn parse_input(args: List<Str>) -> Result<(Bool, Str), CliError> =
+  Cli.parse(command(), args)
+
+fn main() -> Int {
+  match parse_input(List.singleton("input.reml")) with
+  | Ok((false, "input.reml")) -> 0
+  | _ -> 1
+}

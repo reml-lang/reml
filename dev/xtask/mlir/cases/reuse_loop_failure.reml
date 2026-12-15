@@ -1,0 +1,18 @@
+fn increment(values: &write i64[]) -> () {
+  var index: i64 = 0
+  while index < len(values) {
+    defer { let _ = std.io.println("反復終了") }
+    values[index] = values[index] + 1
+    index = index + 1
+  }
+}
+fn main() -> i64 {
+  var values: i64[3] = [41, 9223372036854775807, 7]
+  defer {
+    if values[0] == 42 then {
+      if values[2] == 7 then { let _ = std.io.println("更新範囲を確認") }
+    }
+  }
+  increment(values)
+  0
+}

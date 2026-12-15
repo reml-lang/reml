@@ -1,0 +1,9 @@
+module Runtime.Smoke.AuthoringParseParserUnusedLifecycle
+
+use std.parse as Parse
+
+fn main() -> Int {
+  Parse.string("unused")
+  println("authoring parse parser unused lifecycle=ok")
+  0
+}

@@ -1,0 +1,7 @@
+[package]
+name = "initialization-through-calls"
+version = "0.1.0"
+
+[build]
+entry = "main.reml"
+source_root = "."

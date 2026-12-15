@@ -1,0 +1,35 @@
+use package(WebProfile).profile.web as Web
+use std.concurrency.task as Task
+use std.concurrency.stream as Stream
+use std.time as Clock
+
+fn read_batch(batch: StreamBatch<Bytes>) -> Int {
+    match std.collections.list.head(Stream.stream_batch.items(batch)) with
+    | Some(body) -> process_payload(body)
+    | None -> 8
+}
+
+fn fetch(cancellation: Cancellation) -> Int {
+    match (Web.parse_url("https://fixture.invalid/data", None), Clock.deadline.after(Clock.duration.from_millis(1000))) with
+    | (Ok(url), Ok(deadline)) -> {
+        let request = { body: std.text.utf8.encode("storage"), headers: std.collections.map.empty(), method: "GET", url: url }
+        let options = { body_limit: 64, cancellation: cancellation, deadline: deadline }
+        match Web.fetch(request, options) with
+        | Ok(response) -> match Stream.request(Web.body_stream(response), 2, 2) with
+          | Ok(batch) -> read_batch(batch)
+          | Err(_) -> 4
+        | Err(error) -> match error.kind with
+          | WebErrorKind.CapabilityDenied -> {
+              let _ = println(error.message)
+              43
+          }
+          | _ -> 3
+    }
+    | _ -> 2
+}
+
+fn main() -> Int {
+    match Task.with_task_scope(|scope| Ok(fetch(Task.cancellation(scope)))) with
+    | Ok(status) -> status
+    | Err(_) -> 1
+}

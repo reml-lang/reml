@@ -1,0 +1,6 @@
+module Book.V02.BranchTypeMismatch
+
+fn main() -> int {
+  let value = if true then 42 else "forty-two"
+  value
+}

@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_1.A3.BidiIdentReject
+
+use std.errors
+
+fn main() -> Int {
+  let ab‮cd = 1
+  0
+}

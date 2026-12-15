@@ -1,0 +1,145 @@
+[
+  {
+    "accepted": true,
+    "case": "valid"
+  },
+  {
+    "case": "kind",
+    "code": "backend.mir.effect_expression.kind.unsupported",
+    "context": "function=effect_wave expr=0"
+  },
+  {
+    "case": "perform_call",
+    "code": "backend.mir.effect.identifier.invalid",
+    "context": "function=effect_wave expr=1"
+  },
+  {
+    "case": "effect_name",
+    "code": "backend.mir.effect.identifier.invalid",
+    "context": "function=effect_wave expr=1"
+  },
+  {
+    "case": "effect_span",
+    "code": "backend.mir.effect.identifier.invalid",
+    "context": "function=effect_wave expr=1"
+  },
+  {
+    "case": "argument",
+    "code": "backend.mir.effect.reference.unresolved",
+    "context": "function=effect_wave expr=1 field=argument"
+  },
+  {
+    "case": "effect_body",
+    "code": "backend.mir.effect.reference.unresolved",
+    "context": "function=effect_wave expr=7 field=body"
+  },
+  {
+    "case": "resume_reference",
+    "code": "backend.mir.resume.reference.unresolved",
+    "context": "function=effect_wave expr=3 field=value"
+  },
+  {
+    "case": "target",
+    "code": "backend.mir.handler.reference.unresolved",
+    "context": "function=effect_wave expr=6 field=target"
+  },
+  {
+    "case": "handler",
+    "code": "backend.mir.handler.name.missing",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "handler_name",
+    "code": "backend.mir.handler.name.missing",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "handler_span",
+    "code": "backend.mir.handler.span.missing",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "entries",
+    "code": "backend.mir.handler.entries.missing",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "entries_empty",
+    "code": "backend.mir.handler.entries.empty",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "entry_kind",
+    "code": "backend.mir.handler.entry.kind.unsupported",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "entry_body",
+    "code": "backend.mir.handler.reference.unresolved",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "entry_span",
+    "code": "backend.mir.handler.entry.field.missing",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "entry_name",
+    "code": "backend.mir.handler.entry.field.missing",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "params",
+    "code": "backend.mir.handler.entry.field.missing",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "param_type",
+    "code": "backend.mir.handler.parameter.invalid",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "return_ident",
+    "code": "backend.mir.handler.entry.field.missing",
+    "context": "function=effect_wave expr=6"
+  },
+  {
+    "case": "unknown_entry",
+    "code": "backend.mir.handler.entry.kind.unsupported",
+    "context": "function=effect_wave expr=6 kind=unknown"
+  },
+  {
+    "case": "resume_missing",
+    "code": "backend.mir.resume.value.missing",
+    "context": "function=effect_wave expr=3"
+  },
+  {
+    "case": "operation_duplicate",
+    "code": "backend.mir.handler.entry.duplicate",
+    "context": "function=effect_wave operation=next"
+  },
+  {
+    "case": "return_duplicate",
+    "code": "backend.mir.handler.entry.duplicate",
+    "context": "function=effect_wave return"
+  },
+  {
+    "case": "owner_missing",
+    "code": "backend.mir.resume.owner.missing",
+    "context": "function=effect_wave expr=3"
+  },
+  {
+    "case": "owner_ambiguous",
+    "code": "backend.mir.resume.owner.ambiguous",
+    "context": "function=effect_wave expr=3"
+  },
+  {
+    "accepted": true,
+    "case": "unreachable_cycle"
+  },
+  {
+    "case": "target_priority",
+    "code": "backend.mir.handler.reference.unresolved",
+    "context": "function=effect_wave expr=6 field=target"
+  }
+]

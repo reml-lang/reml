@@ -1,0 +1,38 @@
+module Examples.Layers
+use package(Gui).gui as Gui
+use package(Gui).gui.{View, Stack, Row, Column, Spacer, Image, CanvasView, Button}
+use package(Draw).draw as Draw
+
+type Msg = Shift | Reset
+
+fn update(x: int, msg: Msg) -> int =
+  match msg with
+  | .Shift -> if x > 216 then 0 else x + 24
+  | .Reset -> 0
+
+fn paint(canvas: &write Canvas, x: int) -> Result<(), GuiError> !{gui, write} {
+  try Draw.clear(canvas, Draw.size(288, 104), Draw.hex(0x102444))
+  try Draw.fill(canvas, Draw.rect(x, 42, 72, 32), Draw.hex(0x008471))
+  Draw.text(canvas, Draw.point(12, 25), "位置 {x}")
+}
+
+fn view(x: int) -> View<Msg> {
+  let marker: PaintImage = {
+    x: x + 22, y: 48, width: 3, height: 2, scale: 10,
+    pixels: [0x00000000, 0xFFFFD630, 0x00000000, 0xFFFFD630, 0xFFFFD630, 0xFFFFD630]
+  }
+  Column([
+    Stack([
+      CanvasView(|canvas| paint(canvas, x), alt: "緑の台と位置", key: 10, width: 288, height: 104),
+      Image(marker, alt: "黄色い目印", key: 11),
+    ]),
+    Row([
+      Button("初期位置", on_press: .Reset, key: 20),
+      Spacer(),
+      Button("右へ", on_press: .Shift, key: 21),
+    ]),
+  ], padding: 12, gap: 8)
+}
+
+fn main() -> int =
+  Gui.run(title: "重ね描画", size: (312, 174), initial: 0, update: update, view: view)

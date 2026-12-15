@@ -1,0 +1,44 @@
+module Examples.Practical.StdNet.HttpGet
+
+// role: current practical representative for Url.parse + Http.client/request
+use std.errors;
+use std.collections.map as Map
+use std.net.http as Http
+use std.net.url as Url
+use std.text as Text
+
+fn parse_http_url(text: string) -> Result<Url, HttpError> {
+  match Url.parse(text) with
+  | Ok(url) -> Ok(url)
+  | Err(_) -> Err({
+      kind: HttpErrorKind.InvalidUrl,
+      message: "invalid url",
+      diagnostic_key: "net.http.invalid_url",
+      status: None,
+      cause: None,
+    })
+}
+
+fn get_text(url_text: string) -> Result<Response, HttpError> {  // effect {net}
+  let url = try parse_http_url(url_text);
+  let headers = Map.empty_map();
+  let client = Http.client({
+    timeout_ms: Some(1500),
+    max_redirects: 2,
+    default_headers: headers,
+  });
+
+  let request = {
+    method: HttpMethod.Get,
+    url: url,
+    headers: headers,
+    body: Text.utf8.encode(""),
+  };
+
+  Http.request(client, request)
+}
+
+fn main() -> Result<(), HttpError> {  // effect {net}
+  let _ = try get_text("http://127.0.0.1:18080/health?x=1#frag");
+  Ok(())
+}

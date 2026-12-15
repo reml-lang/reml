@@ -1,0 +1,85 @@
+use package(NetProfile).profile.net.tcp as Tcp
+use package(NetProfile).profile.net.udp as Udp
+use std.concurrency.task as Task
+use std.time as Clock
+
+fn mark(path: Str) -> Bool !{io, io.blocking} {
+  Result.is_ok(std.io.with_writer(std.path.from_string(path), |_writer| Ok(())))
+}
+
+fn marked(path: Str) -> Bool !{io, io.blocking} {
+  Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
+}
+
+fn wait_for_operation(path: Str, cancellation: Cancellation) -> Bool {
+  while !marked(path) { () }
+  Result.is_ok(Clock.sleep(Clock.duration.from_millis(30), cancellation)) && !marked(path + "-finished")
+}
+
+fn has_error<T>(result: Result<T, NetError>, key: Str) -> Bool {
+  match result with
+  | Err(error) -> error.diagnostic_key == key
+  | Ok(_) -> false
+}
+
+fn tcp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<Bool, NetError> {
+  let options: ListenOptions = {backlog: 8, reuse_address: false}
+  var listener = try Tcp.bind(address, options)
+  let connect: ConnectOptions = {deadline: None, cancellation: cancellation}
+  var client = try Tcp.connect(address, connect)
+  let (stream, _) = try Tcp.accept(listener, cancellation)
+  var accepted = stream
+  let second = listener
+  let waiting = spawn async {
+    var pending = second
+    let ready = mark("tcp-ready")
+    let outcome = Tcp.accept(pending, cancellation)
+    let finished = mark("tcp-ready-finished")
+    ready && finished && has_error(outcome, "profile.net.socket.closed")
+  }
+  let pending = wait_for_operation("tcp-ready", cancellation)
+  let _ = try Tcp.close(listener)
+  let woke = match join waiting with
+  | Ok(result) -> result
+  | Err(_) -> false
+  let sent = try Tcp.write(client, std.text.utf8.encode("still open"), cancellation)
+  let received = try Tcp.read(accepted, 16 as UInt, cancellation)
+  let _ = try Tcp.close(accepted)
+  let _ = try Tcp.close(client)
+  Ok(pending && woke && sent == 10 as UInt && std.text.utf8.decode_lossy(received) == "still open")
+}
+
+fn udp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<Bool, NetError> {
+  let options: UdpOptions = {reuse_address: false, broadcast: false}
+  let socket = try Udp.bind(address, options)
+  let second = socket
+  let waiting = spawn async {
+    var pending = second
+    let ready = mark("udp-ready")
+    let outcome = Udp.receive_from(pending, 16 as UInt, None, cancellation)
+    let finished = mark("udp-ready-finished")
+    ready && finished && has_error(outcome, "profile.net.socket.closed")
+  }
+  let pending = wait_for_operation("udp-ready", cancellation)
+  let _ = try Udp.close(socket)
+  match join waiting with
+  | Ok(woke) -> Ok(pending && woke)
+  | Err(_) -> Ok(false)
+}
+
+fn main() -> Int64 {
+  let token = Task.with_task_scope(|scope| Ok(Task.cancellation(scope)))
+  match (std.system.env.get("REML_TCP_ADDRESS"), std.system.env.get("REML_UDP_ADDRESS"), token) with
+  | (Ok(Option.Some(tcp)), Ok(Option.Some(udp)), Ok(cancellation)) ->
+    match (std.net.addr.parse_socket(tcp), std.net.addr.parse_socket(udp)) with
+    | (Ok(tcp_address), Ok(udp_address)) ->
+      match tcp_pending(tcp_address, cancellation) with
+      | Ok(true) -> match udp_pending(udp_address, cancellation) with
+        | Ok(true) -> 42
+        | Ok(false) -> 3
+        | Err(error) -> { let _ = println(error.diagnostic_key); 4 }
+      | Ok(false) -> 5
+      | Err(error) -> { let _ = println(error.diagnostic_key); 6 }
+    | _ -> 1
+  | _ -> 2
+}

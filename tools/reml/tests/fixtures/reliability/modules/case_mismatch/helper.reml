@@ -1,0 +1,2 @@
+module Helper
+pub fn answer() -> Int { 42 }

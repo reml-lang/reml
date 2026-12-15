@@ -1,0 +1,82 @@
+use std.interop.c.memory.COutputBuffer
+use std.interop.c.memory.COutputError
+use std.interop.c.memory.ForeignPtr
+use std.interop.c.types.size_t
+
+pub type TaggedNumber
+pub type BitSettings
+pub type Packet
+
+extern "C" {
+  @ownership(result: true, mode: "owned", allocator: "libc", destructor: "free")
+  fn make_number(tag: u32) -> ForeignPtr<TaggedNumber>;
+  @ownership(parameter: "number", mode: "borrowed")
+  fn number_integer(number: ForeignPtr<TaggedNumber>) -> i32;
+  @ownership(parameter: "number", mode: "borrowed")
+  fn number_fraction(number: ForeignPtr<TaggedNumber>) -> f32;
+
+  @ownership(result: true, mode: "owned", allocator: "libc", destructor: "free", mutability: "mut")
+  fn make_settings() -> ForeignPtr<BitSettings>;
+  @ownership(parameter: "settings", mode: "borrowed")
+  fn settings_level(settings: ForeignPtr<BitSettings>) -> u32;
+  @ownership(parameter: "settings", mode: "borrowed")
+  fn settings_delta(settings: ForeignPtr<BitSettings>) -> i32;
+  @ownership(parameter: "settings", mode: "borrowed")
+  fn settings_neighbor(settings: ForeignPtr<BitSettings>) -> u32;
+  @ownership(parameter: "settings", mode: "borrowed", mutability: "mut")
+  fn set_settings_level(settings: ForeignPtr<BitSettings>, level: u32) -> bool;
+  @ownership(parameter: "settings", mode: "borrowed", mutability: "mut")
+  fn set_settings_delta(settings: ForeignPtr<BitSettings>, delta: i32) -> bool;
+
+  @ownership(result: true, mode: "owned", allocator: "libc", destructor: "release_packet")
+  fn make_packet(length: u8, malformed: bool) -> ForeignPtr<Packet>;
+  @ownership(parameter: "packet", mode: "transferred", allocator: "libc", destructor: "release_packet")
+  fn release_packet(packet: ForeignPtr<Packet>) -> ();
+  @ownership(parameter: "packet", mode: "borrowed")
+  @ownership(parameter: "destination", mode: "borrowed", length: "capacity", unit: "bytes")
+  fn copy_packet(packet: ForeignPtr<Packet>, destination: COutputBuffer, capacity: size_t) -> size_t;
+}
+
+unsafe fn payload(packet: ForeignPtr<Packet>, capacity: size_t) -> Result<bytes, COutputError> {
+  unsafe { std.interop.c.memory.with_output(capacity, |out, available| unsafe {
+    let written = copy_packet(packet, out, available);
+    let within_signed_range: Result<i64, NumericConversionError> = std.math.convert.try_into(written);
+    match within_signed_range { | Ok(_) -> Ok(written) | Err(_) -> Err(COutputError.CallFailed) }
+  }) }
+}
+
+unsafe fn main() -> i64 {
+  unsafe {
+    let integer = make_number(1);
+    let fraction = make_number(2);
+    let unknown = make_number(3);
+    let valid_union = number_integer(integer) == -21 && number_fraction(fraction) == (10.5 as f32) &&
+      number_integer(unknown) == -2147483648 && number_fraction(unknown) == (-1.0 as f32);
+    let settings = make_settings();
+    let initial = settings_level(settings) == 0;
+    let level_set = set_settings_level(settings, 7);
+    let delta_set = set_settings_delta(settings, -8);
+    let too_high = set_settings_level(settings, 8);
+    let too_low = set_settings_delta(settings, -9);
+    let valid_bits = initial && level_set && delta_set && too_high == false && too_low == false &&
+      settings_level(settings) == 7 && settings_delta(settings) == -8 && settings_neighbor(settings) == 19;
+    let capacity: Result<size_t, NumericConversionError> = std.math.convert.try_into(4);
+    match capacity {
+      | Ok(capacity) -> {
+          let packet = make_packet(2, false);
+          let empty = make_packet(0, false);
+          let malformed = make_packet(2, true);
+          let normal = payload(packet, capacity);
+          let zero = payload(empty, capacity);
+          let invalid = payload(malformed, capacity);
+          release_packet(packet);
+          match (normal, zero, invalid, std.text.bytes.from_list([42, 42]), std.text.bytes.from_list([])) {
+            | (Ok(data), Ok(no_data), Err(COutputError.CallFailed), Ok(expected), Ok(expected_empty)) ->
+                if valid_union && valid_bits && data == expected && no_data == expected_empty { 42 } else { 1 }
+            | _ -> 2
+          }
+        }
+      | Err(_) -> 3
+    }
+  }
+}

@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.C1.ArgExprBasic
+
+use std.errors
+
+fn add(left: Int, right: Int) -> Int = left + right
+
+fn main() -> Int {
+  let value = add(1 + 2, 3 * 4)
+  value
+}

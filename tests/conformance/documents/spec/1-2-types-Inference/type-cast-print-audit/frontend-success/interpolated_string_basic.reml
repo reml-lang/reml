@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.InterpolatedStringBasic
+
+fn main() -> Int {
+  let name = "Reml"
+  let s = "hello {name}"
+  0
+}

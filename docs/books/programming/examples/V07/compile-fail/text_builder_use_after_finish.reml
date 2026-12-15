@@ -1,0 +1,10 @@
+module Book.V07.CompileFail.TextBuilderUseAfterFinish
+
+use std.text as Text
+
+fn main() -> int {
+  let builder = Text.builder.new()
+  let _ = Text.builder.finish(builder)
+  let _ = Text.builder.push_str(builder, "invalid")
+  0
+}

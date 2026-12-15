@@ -1,0 +1,142 @@
+[
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"%tuple_unbox2\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }, Comment(\"tuple_access unbox\"), Located { instr: Call { result: Some(\"%tuple_unbox2\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%tuple_elem1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare i64 @reml_unbox_i64(ptr)"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "UInt16",
+    "value": "EmittedValue { ty: \"i16\", operand: \"%numeric_cast3\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }, Comment(\"tuple_access unbox\"), Located { instr: Call { result: Some(\"%tuple_unbox2\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%tuple_elem1\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = trunc i64 %tuple_unbox2 to i16\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare i1 @reml_unbox_bool(ptr)"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "Bool",
+    "value": "EmittedValue { ty: \"i1\", operand: \"%tuple_unbox2\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }, Comment(\"tuple_access unbox\"), Located { instr: Call { result: Some(\"%tuple_unbox2\"), ret_ty: \"i1\", callee: \"@reml_unbox_bool\", args: [(\"ptr\", \"%tuple_elem1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare i32 @reml_unbox_char(ptr)"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "Char",
+    "value": "EmittedValue { ty: \"i32\", operand: \"%tuple_unbox2\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }, Comment(\"tuple_access unbox\"), Located { instr: Call { result: Some(\"%tuple_unbox2\"), ret_ty: \"i32\", callee: \"@reml_unbox_char\", args: [(\"ptr\", \"%tuple_elem1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare double @reml_unbox_float(ptr)"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "Float64",
+    "value": "EmittedValue { ty: \"double\", operand: \"%tuple_unbox2\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }, Comment(\"tuple_access unbox\"), Located { instr: Call { result: Some(\"%tuple_unbox2\"), ret_ty: \"double\", callee: \"@reml_unbox_float\", args: [(\"ptr\", \"%tuple_elem1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare double @reml_unbox_float(ptr)"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "Float32",
+    "value": "EmittedValue { ty: \"float\", operand: \"%numeric_cast3\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }, Comment(\"tuple_access unbox\"), Located { instr: Call { result: Some(\"%tuple_unbox2\"), ret_ty: \"double\", callee: \"@reml_unbox_float\", args: [(\"ptr\", \"%tuple_elem1\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%numeric_cast3 = fptrunc double %tuple_unbox2 to float\"), debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare {ptr, i64} @reml_unbox_string(ptr)",
+      "declare void @reml_string_retain({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "Str",
+    "value": "EmittedValue { ty: \"{ptr, i64}\", operand: \"%tuple_unbox2\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }, Comment(\"tuple_access unbox\"), Located { instr: Call { result: Some(\"%tuple_unbox2\"), ret_ty: \"{ptr, i64}\", callee: \"@reml_unbox_string\", args: [(\"ptr\", \"%tuple_elem1\")] }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%tuple_unbox2\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)",
+      "declare ptr @reml_foreign_owner_new(ptr, ptr)",
+      "declare ptr @reml_foreign_owner_payload(ptr)"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "Parser<Int64>",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%tuple_parse_value2\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%tuple_parse_value2\"), ret_ty: \"ptr\", callee: \"@reml_foreign_owner_payload\", args: [(\"ptr\", \"%tuple_elem1\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_tuple_get(ptr, i64)"
+    ],
+    "diagnostics": "[]",
+    "mode": "tuple",
+    "source_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%tuple_elem1\", instrs: [Comment(\"tuple_get %aggregate[2]\"), Located { instr: Call { result: Some(\"%tuple_elem1\"), ret_ty: \"ptr\", callee: \"@reml_tuple_get\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"2\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_index_access(ptr, i64)"
+    ],
+    "diagnostics": "[]",
+    "mode": "index",
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%index1\", instrs: [Comment(\"index_access %aggregate[%index]\"), Located { instr: Call { result: Some(\"%index1\"), ret_ty: \"ptr\", callee: \"@reml_index_access\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"%index\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_index_access(ptr, i64)"
+    ],
+    "diagnostics": "[]",
+    "mode": "index",
+    "source_type": "Int8",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%index1\", instrs: [Located { instr: Call { result: Some(\"%index_i642\"), ret_ty: \"i64\", callee: \"@reml_value_i64\", args: [(\"i64\", \"%index\")] }, debug_expr_id: 0 }, Comment(\"index_access %aggregate[%index_i642]\"), Located { instr: Call { result: Some(\"%index1\"), ret_ty: \"ptr\", callee: \"@reml_index_access\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"%index_i642\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_index_access(ptr, i64)"
+    ],
+    "diagnostics": "[]",
+    "mode": "index",
+    "source_type": "Bool",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%index1\", instrs: [Located { instr: Call { result: Some(\"%index_i642\"), ret_ty: \"i64\", callee: \"@reml_value_i64\", args: [(\"i64\", \"%index\")] }, debug_expr_id: 0 }, Comment(\"index_access %aggregate[%index_i642]\"), Located { instr: Call { result: Some(\"%index1\"), ret_ty: \"ptr\", callee: \"@reml_index_access\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"%index_i642\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_index_access(ptr, i64)"
+    ],
+    "diagnostics": "[]",
+    "mode": "index",
+    "source_type": "Pointer",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%index1\", instrs: [Located { instr: Call { result: Some(\"%index_i642\"), ret_ty: \"i64\", callee: \"@reml_value_i64\", args: [(\"i64\", \"%index\")] }, debug_expr_id: 0 }, Comment(\"index_access %aggregate[%index_i642]\"), Located { instr: Call { result: Some(\"%index1\"), ret_ty: \"ptr\", callee: \"@reml_index_access\", args: [(\"ptr\", \"%aggregate\"), (\"i64\", \"%index_i642\")] }, debug_expr_id: 0 }] }"
+  }
+]

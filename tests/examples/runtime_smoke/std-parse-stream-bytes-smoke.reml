@@ -1,0 +1,39 @@
+module Runtime.Smoke.StdParseStreamBytes
+
+use std.parse as Parse
+use std.text.utf8 as Utf8
+
+fn v1() -> Result<bool, StreamAccessError> {
+  let parser = Parse.bytes.take(2)
+  let config = Parse.stream.config(32, 8, 32, 32, 8)
+  let start = Parse.stream.run_stream(parser, Parse.stream.feeder_bytes(Utf8.encode("A"), false), config)
+  let continuation = try Parse.stream.take_continuation(start)
+  let progress = Parse.stream.resume_bytes(continuation, Utf8.encode("B"))
+  match try Parse.stream.state(progress) with
+    | StreamState.NeedMore -> ()
+    | _ -> return Ok(false)
+  match try Parse.stream.state(Parse.stream.finish(continuation)) with
+    | StreamState.Complete(parsed, rest) ->
+      Ok(parsed.value == Some(Utf8.encode("AB")) && rest == Utf8.encode(""))
+    | _ -> Ok(false)
+}
+
+fn v2() -> Result<bool, StreamAccessError> {
+  let parser = Parse.bytes.take(2)
+  let config = Parse.stream.config_v2(32, 8, 0, 64, false)
+  let start = Parse.stream.run_stream_v2(parser, Parse.stream.feeder_bytes(Utf8.encode("A"), false), config)
+  let continuation = try Parse.stream.take_continuation_v2(start)
+  let result = Parse.stream.resume_bytes_v2(continuation, Utf8.encode("B!"))
+  match try Parse.stream.state_v2(result) with
+    | StreamState.Complete(parsed, rest) ->
+      Ok(parsed.value == Some(Utf8.encode("AB")) &&
+         rest == Utf8.encode("!") && Parse.stream.rest_v2(result) == rest)
+    | _ -> Ok(false)
+}
+
+fn main() -> int =
+  match (v1(), v2()) with
+    | (Ok(true), Ok(true)) -> 42
+    | (Ok(false), _) -> 10
+    | (_, Ok(false)) -> 11
+    | _ -> 12

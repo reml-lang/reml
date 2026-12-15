@@ -1,0 +1,5 @@
+module Session.Application.Main
+
+use package.Session.Domain.Model
+
+fn main() -> Int { 0 }

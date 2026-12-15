@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.B6.AttributesBasic
+
+@pure
+@no_panic
+pub fn eval(x: Int) -> Int {
+  x
+}
+
+fn main() -> Int = eval(1)

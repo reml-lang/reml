@@ -1,0 +1,35 @@
+module Spec.Matrix.S2_3.A1.LexPrimitives
+
+use std.parse as Parse
+use std.parse as Lex
+use std.errors
+
+fn is_space(c: Char) -> Bool {
+  c == ' '
+}
+
+fn is_name(c: Char) -> Bool {
+  c == 'x'
+}
+
+fn is_tail(c: Char) -> Bool {
+  c == 'a' || c == 'b' || c == 'c' || c == '1' || c == '2' || c == '3'
+}
+
+let parser =
+  Lex.string("let")
+    |> then_with(Lex.satisfy(is_space))
+    |> then_with(Lex.Parse.take_while1(is_name))
+    |> then_with(Lex.Parse.one_of("+-"))
+    |> then_with(Parse.take_while(is_tail))
+    |> then_with(Lex.Parse.line_ending())
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Str {
+  let input = "let x+abc123\n"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

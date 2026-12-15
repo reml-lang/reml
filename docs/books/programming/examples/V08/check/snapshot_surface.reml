@@ -1,0 +1,9 @@
+module Book.V08.SnapshotSurface
+
+use std.tools.test as Test
+
+fn main() -> int {
+  match Test.assert_snapshot("session_status", "accepted") with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

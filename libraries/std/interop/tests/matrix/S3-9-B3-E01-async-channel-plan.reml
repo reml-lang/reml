@@ -1,0 +1,185 @@
+module Spec.Matrix.S3_9.B3.AsyncChannelPlan
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Unit =
+  | Unit
+
+
+type alias Map<K, V> = [(K, V)]
+
+type alias Json = Str
+
+type alias DslSender = { id: Str }
+
+type alias DslReceiver = { id: Str }
+
+type OverflowPolicy =
+  | Drop
+  | DropOldest
+  | Buffer(Int)
+  | Block
+
+type alias Channel = {
+  sender: DslSender,
+  receiver: DslReceiver,
+  codec: {
+    name: Str,
+  },
+  buffer_size: Int,
+  overflow: OverflowPolicy,
+}
+
+type AsyncErrorKind =
+  | InvalidConfiguration
+  | CodecFailure
+
+type alias AsyncError = {
+  kind: AsyncErrorKind,
+  message: Str,
+}
+
+type ExecutionStrategy =
+  | Serial
+  | Parallel(max_concurrency: Option<Int>)
+  | Streaming
+
+type ErrorPropagationPolicy =
+  | FailFast
+  | Isolate
+  | Retry
+
+type SchedulingPolicy =
+  | Auto
+  | Explicit
+
+type BackpressurePolicy =
+  | BpDrop
+  | BpDropOldest
+  | BpBuffer(Int)
+  | BpBlock
+
+type alias ExecutionPlan = {
+  strategy: ExecutionStrategy,
+  backpressure: BackpressurePolicy,
+  error: ErrorPropagationPolicy,
+  scheduling: SchedulingPolicy,
+}
+
+type alias MemoryLimit = {
+  soft_bytes: Int,
+  hard_bytes: Int,
+}
+
+type alias CpuQuota = { max_percent: UInt32 }
+
+type alias ResourceLimitSet = {
+  memory: Option<MemoryLimit>,
+  cpu: Option<CpuQuota>,
+  annotations: Map<Str, Json>,
+}
+
+type alias ExecutionMetricsScope = { scope_id: Str }
+
+type ChannelId = Str
+
+type alias GaugeMetric = { name: Str }
+
+type alias CounterMetric = { name: Str }
+
+type alias LatencyHistogram = { name: Str }
+
+type alias ChannelMetricsHandle = {
+  queue_depth: GaugeMetric,
+  dropped_messages: CounterMetric,
+  producer_latency: LatencyHistogram,
+  consumer_latency: LatencyHistogram,
+  throughput: CounterMetric,
+}
+
+type MatrixMeasurement<T> = MatrixMeasured(T) | MatrixDisabled | MatrixNoSamples
+
+type alias ChannelMetricsSample = {
+  queue_depth: Int,
+  dropped_messages: MatrixMeasurement<Int>,
+  producer_latency_p95: MatrixMeasurement<Duration>,
+  consumer_latency_p95: MatrixMeasurement<Duration>,
+  throughput_per_sec: MatrixMeasurement<Float64>,
+  observed_at: Str,
+}
+
+type alias ChannelMetricOptions = {
+  collect_dropped_messages: Bool,
+  collect_producer_latency: Bool,
+  collect_consumer_latency: Bool,
+  collect_throughput: Bool,
+}
+
+fn create_channel(
+  buffer_size: Int,
+  overflow: OverflowPolicy,
+  codec: {
+    name: Str,
+  }
+) -> Channel {
+  let safe_size = if buffer_size == 0 then 1 else buffer_size
+  {
+    sender: { id: codec.name },
+    receiver: { id: codec.name },
+    codec: codec,
+    buffer_size: safe_size,
+    overflow: overflow,
+  }
+}
+
+fn with_execution_plan(dsl: Channel, _plan: ExecutionPlan) -> Channel = dsl
+
+fn with_resource_limits(dsl: Channel, _limits: ResourceLimitSet) -> Channel = dsl
+
+fn channel_metrics(
+  _recv: DslReceiver,
+  _channel_id: ChannelId,
+  _opts: ChannelMetricOptions
+) -> Result<ChannelMetricsHandle, AsyncError> =
+  Ok({
+    queue_depth: { name: "queue_depth" },
+    dropped_messages: { name: "dropped_messages" },
+    producer_latency: { name: "producer_latency" },
+    consumer_latency: { name: "consumer_latency" },
+    throughput: { name: "throughput" },
+  })
+
+fn snapshot_channel_metrics(_handle: ChannelMetricsHandle) -> Result<ChannelMetricsSample, AsyncError> =
+  Ok({
+    queue_depth: 0,
+    dropped_messages: MatrixMeasured(0),
+    producer_latency_p95: MatrixNoSamples,
+    consumer_latency_p95: MatrixNoSamples,
+    throughput_per_sec: MatrixNoSamples,
+    observed_at: "now",
+  })
+
+fn main() -> Result<ChannelMetricsSample, AsyncError> {
+  let codec = {
+    name: "json",
+  }
+  let channel = create_channel(8, Buffer(4), codec)
+  let plan = { strategy: Serial, backpressure: BpDropOldest, error: FailFast, scheduling: Auto }
+  let limited = with_resource_limits(channel, { memory: None, cpu: None, annotations: [] })
+  let planned = with_execution_plan(limited, plan)
+  let metrics = channel_metrics(planned.receiver, "channel.main", {
+    collect_dropped_messages: true,
+    collect_producer_latency: true,
+    collect_consumer_latency: true,
+    collect_throughput: true,
+  })
+  match metrics with
+  | Ok(metric_handle) -> snapshot_channel_metrics(metric_handle)
+  | Err(err) -> Err(err)
+}

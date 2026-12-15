@@ -1,0 +1,32 @@
+fn scan(values: &[i64]) -> i64 {
+  var trace: i64 = 0
+  for value in values {
+    if value == 3 then {
+      let _ = std.io.println("continue")
+      continue
+    }
+    if value == 8 then {
+      let _ = std.io.println("break")
+      break
+    }
+    trace = trace * 10 + value
+  }
+  trace
+}
+
+fn edit(values: &mut [i64]) -> i64 {
+  let trace = scan(values)
+  values[0] = 42
+  trace
+}
+
+fn main() -> i64 {
+  var values = [4, 3, 1, 6, 8, 7, 2]
+  let trace = edit(values)
+  if trace == 416 {
+    let _ = std.io.println("visited 416")
+    values[0]
+  } else {
+    1
+  }
+}

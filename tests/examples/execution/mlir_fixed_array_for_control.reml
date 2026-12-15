@@ -1,0 +1,32 @@
+fn element(value: i64) -> i64 {
+  if value == 4 then {
+    let _ = std.io.println("array first")
+  }
+  if value == 2 then {
+    let _ = std.io.println("array last")
+  }
+  value
+}
+
+fn main() -> i64 {
+  let numbers: i64[7] = [element(4), 3, 1, 6, 8, 7, element(2)]
+  var trace: i64 = 0
+  for number in numbers {
+    if number == 3 then {
+      let _ = std.io.println("continue")
+      continue
+    }
+    if number == 8 then {
+      let _ = std.io.println("break")
+      break
+    }
+    trace = trace * 10 + number
+  }
+
+  if trace == 416 {
+    let _ = std.io.println("visited 416")
+    42
+  } else {
+    1
+  }
+}

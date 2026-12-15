@@ -1,0 +1,53 @@
+module Runtime.Smoke.AuthoringParsePortableTestEighth
+
+use std.parse as Parse
+
+fn has_unit(result: ParseResult<Unit>) -> Bool {
+  match result.value with | Some(_) -> true | Option.None -> false
+}
+
+fn main() -> Int {
+  let unicode_config = Parse.run_config.with_lex(
+    Parse.run_config.default(),
+    Parse.lex_profile.new(Parse.ok(()), Parse.identifier_profile.unicode()),
+  )
+  let ascii_config = Parse.run_config.with_lex(
+    Parse.run_config.default(),
+    Parse.lex_profile.new(Parse.ok(()), Parse.identifier_profile.ascii_compat()),
+  )
+  let hspace_ok = has_unit(Parse.run(Parse.skip_l(Parse.hspace1(), Parse.line_ending()), " \t\n", unicode_config))
+  let hspace_reject_ok = match Parse.run(Parse.hspace1(), "\n", unicode_config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let unicode_identifier_ok = match Parse.run_partial(Parse.identifier(), "\u{03bb}_2!", unicode_config).result.value with
+    | Some(value) -> value == "\u{03bb}_2"
+    | Option.None -> false
+  let ascii_identifier_ok = match Parse.run_partial(Parse.identifier(), "name_2!", ascii_config).result.value with
+    | Some("name_2") -> true
+    | _ -> false
+  let ascii_reject_ok = match Parse.run(Parse.identifier(), "\u{03bb}", ascii_config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let indent_eq_ok = has_unit(Parse.run(Parse.skip_l(Parse.string("ab"), Parse.indent_eq(3)), "ab", unicode_config))
+  let indent_gt_ok = has_unit(Parse.run(Parse.skip_l(Parse.string("ab"), Parse.indent_gt(2)), "ab", unicode_config))
+  let indent_invalid_ok = match Parse.run(Parse.indent_eq(0), "", unicode_config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let int_ok = match Parse.run_partial(Parse.int(16), "1aFz", unicode_config).result.value with
+    | Some("1aF") -> true
+    | _ -> false
+  let int10_ok = match Parse.run_partial(Parse.int10(), "120x", unicode_config).result.value with
+    | Some("120") -> true
+    | _ -> false
+  let radix_reject_ok = match Parse.run(Parse.int(1), "10", unicode_config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let digit_reject_ok = match Parse.run(Parse.int10(), "\u{0661}", unicode_config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  if !hspace_ok || !hspace_reject_ok then { let _ = println("portable parse test eighth hspace=ng"); 1 }
+  else if !unicode_identifier_ok || !ascii_identifier_ok || !ascii_reject_ok then { let _ = println("portable parse test eighth identifier=ng"); 1 }
+  else if !indent_eq_ok || !indent_gt_ok || !indent_invalid_ok then { let _ = println("portable parse test eighth indent=ng"); 1 }
+  else if !int_ok || !int10_ok || !radix_reject_ok || !digit_reject_ok then { let _ = println("portable parse test eighth int=ng"); 1 }
+  else { let _ = println("portable parse test eighth=ok"); 0 }
+}

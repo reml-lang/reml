@@ -1,0 +1,1275 @@
+[
+  {
+    "mir": {
+      "active_patterns": [],
+      "dict_refs": [],
+      "functions": [
+        {
+          "allocation_body_sha256": "cd82597f3fdbcaea97cab2d32e495ca5a73cbd05de34e22678390808ce708650",
+          "allocation_summary": "no_alloc",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 4,
+          "call_effects": {
+            "complete": true,
+            "effects": []
+          },
+          "definition": {
+            "def_id": "workspace::Witness::choose",
+            "module_id": "Witness",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "ident": {
+                  "name": "flag",
+                  "span": {
+                    "end": 58,
+                    "start": 54
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 58,
+                "start": 54
+              },
+              "ty": "Bool"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "1",
+                  "value": 1
+                }
+              },
+              "span": {
+                "end": 75,
+                "start": 74
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "2",
+                  "value": 2
+                }
+              },
+              "span": {
+                "end": 88,
+                "start": 87
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "arms": [
+                  {
+                    "body": 1,
+                    "pattern": {
+                      "kind": {
+                        "kind": "literal",
+                        "value": {
+                          "kind": "bool",
+                          "value": true
+                        }
+                      },
+                      "span": {
+                        "end": 70,
+                        "start": 66
+                      },
+                      "ty": "Bool"
+                    }
+                  },
+                  {
+                    "body": 2,
+                    "pattern": {
+                      "kind": {
+                        "kind": "literal",
+                        "value": {
+                          "kind": "bool",
+                          "value": false
+                        }
+                      },
+                      "span": {
+                        "end": 83,
+                        "start": 78
+                      },
+                      "ty": "Bool"
+                    }
+                  }
+                ],
+                "kind": "match",
+                "lowering": {
+                  "arm_count": 2,
+                  "arms": [
+                    {
+                      "has_guard": false,
+                      "pattern": {
+                        "always_matches": false,
+                        "label": "literal(Literal { value: Bool { value: true } })",
+                        "miss_on_none": false
+                      }
+                    },
+                    {
+                      "has_guard": false,
+                      "pattern": {
+                        "always_matches": false,
+                        "label": "literal(Literal { value: Bool { value: false } })",
+                        "miss_on_none": false
+                      }
+                    }
+                  ],
+                  "coverage": {
+                    "arms": [
+                      {
+                        "constructors": [
+                          "true"
+                        ],
+                        "has_guard": false,
+                        "index": 0,
+                        "pattern_class": "literal"
+                      },
+                      {
+                        "constructors": [
+                          "false"
+                        ],
+                        "has_guard": false,
+                        "index": 1,
+                        "pattern_class": "literal"
+                      }
+                    ],
+                    "constructors": [
+                      "false",
+                      "true"
+                    ],
+                    "coverage_sha256": "af39949ef36217760580d2137e3009ce018ae13e5795a035ed919d99af5c2016",
+                    "domain": "bool",
+                    "exhaustive": true,
+                    "match_id": "workspace::Witness::choose#match:0",
+                    "schema": "reml.match-coverage/1"
+                  },
+                  "owner": "<inline match>",
+                  "span": {
+                    "end": 88,
+                    "start": 48
+                  },
+                  "target_type": "Bool"
+                },
+                "target": 0
+              },
+              "span": {
+                "end": 88,
+                "start": 48
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 4,
+              "kind": {
+                "kind": "block",
+                "tail": 3
+              },
+              "span": {
+                "end": 90,
+                "start": 46
+              },
+              "ty": "i64"
+            }
+          ],
+          "name": "choose",
+          "params": [
+            {
+              "name": "flag",
+              "span": {
+                "end": 29,
+                "start": 25
+              },
+              "ty": "Bool"
+            }
+          ],
+          "return_type": "i64",
+          "span": {
+            "end": 90,
+            "start": 15
+          }
+        }
+      ],
+      "impl_registry_duplicates": [],
+      "impl_registry_unresolved": [],
+      "impls": {
+        "std.io.Reader.native_file": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "File",
+          "trait": "Reader"
+        },
+        "std.io.Reader.native_resource": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "Reader",
+          "trait": "Reader"
+        },
+        "std.io.Writer.native_file": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "File",
+          "trait": "Writer"
+        },
+        "std.io.Writer.native_resource": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "Writer",
+          "trait": "Writer"
+        }
+      },
+      "plugin_bootstrap": [],
+      "producer": {
+        "name": "reml-frontend",
+        "version": "0.0.0"
+      },
+      "qualified_calls": {},
+      "schema_version": "frontend-mir/0.8",
+      "target_contract": {
+        "name": "reml-backend-mir",
+        "version": "0.4"
+      }
+    },
+    "typed": {
+      "active_patterns": [],
+      "dict_refs": [],
+      "functions": [
+        {
+          "allocation_summary": "no_alloc",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "kind": "block",
+              "tail": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "arms": [
+                    {
+                      "body": {
+                        "dict_ref_ids": [],
+                        "kind": {
+                          "kind": "literal",
+                          "value": {
+                            "base": "base10",
+                            "kind": "int",
+                            "raw": "1",
+                            "value": 1
+                          }
+                        },
+                        "span": {
+                          "end": 75,
+                          "start": 74
+                        },
+                        "ty": "Int"
+                      },
+                      "pattern": {
+                        "kind": {
+                          "kind": "literal",
+                          "value": {
+                            "kind": "bool",
+                            "value": true
+                          }
+                        },
+                        "span": {
+                          "end": 70,
+                          "start": 66
+                        },
+                        "ty": "Bool"
+                      }
+                    },
+                    {
+                      "body": {
+                        "dict_ref_ids": [],
+                        "kind": {
+                          "kind": "literal",
+                          "value": {
+                            "base": "base10",
+                            "kind": "int",
+                            "raw": "2",
+                            "value": 2
+                          }
+                        },
+                        "span": {
+                          "end": 88,
+                          "start": 87
+                        },
+                        "ty": "Int"
+                      },
+                      "pattern": {
+                        "kind": {
+                          "kind": "literal",
+                          "value": {
+                            "kind": "bool",
+                            "value": false
+                          }
+                        },
+                        "span": {
+                          "end": 83,
+                          "start": 78
+                        },
+                        "ty": "Bool"
+                      }
+                    }
+                  ],
+                  "coverage": {
+                    "arms": [
+                      {
+                        "constructors": [
+                          "true"
+                        ],
+                        "has_guard": false,
+                        "index": 0,
+                        "pattern_class": "literal"
+                      },
+                      {
+                        "constructors": [
+                          "false"
+                        ],
+                        "has_guard": false,
+                        "index": 1,
+                        "pattern_class": "literal"
+                      }
+                    ],
+                    "constructors": [
+                      "false",
+                      "true"
+                    ],
+                    "coverage_sha256": "af39949ef36217760580d2137e3009ce018ae13e5795a035ed919d99af5c2016",
+                    "domain": "bool",
+                    "exhaustive": true,
+                    "match_id": "workspace::Witness::choose#match:0",
+                    "schema": "reml.match-coverage/1"
+                  },
+                  "kind": "match",
+                  "target": {
+                    "dict_ref_ids": [],
+                    "kind": {
+                      "ident": {
+                        "name": "flag",
+                        "span": {
+                          "end": 58,
+                          "start": 54
+                        }
+                      },
+                      "kind": "identifier"
+                    },
+                    "span": {
+                      "end": 58,
+                      "start": 54
+                    },
+                    "ty": "Bool"
+                  }
+                },
+                "span": {
+                  "end": 88,
+                  "start": 48
+                },
+                "ty": "Int"
+              }
+            },
+            "span": {
+              "end": 90,
+              "start": 46
+            },
+            "ty": "Int"
+          },
+          "definition": {
+            "def_id": "workspace::Witness::choose",
+            "module_id": "Witness",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "name": "choose",
+          "params": [
+            {
+              "annotation": "Bool",
+              "name": "flag",
+              "span": {
+                "end": 29,
+                "start": 25
+              },
+              "ty": "Bool"
+            }
+          ],
+          "return_annotation": "Int64",
+          "return_type": "Int",
+          "scheme_id": 0,
+          "span": {
+            "end": 90,
+            "start": 15
+          }
+        }
+      ],
+      "must_use_types": [
+        "Option",
+        "Result"
+      ],
+      "schemes": [
+        {
+          "allocation_summary": "no_alloc",
+          "callable_type": {
+            "call_effects": [],
+            "kind": "arrow",
+            "parameters": [
+              {
+                "bool": null,
+                "kind": "builtin"
+              }
+            ],
+            "result": {
+              "int": null,
+              "kind": "builtin"
+            }
+          },
+          "constraints": [],
+          "id": 0,
+          "quantifiers": [],
+          "ty": "(Bool) -> Int"
+        }
+      ]
+    }
+  },
+  {
+    "mir": {
+      "active_patterns": [],
+      "dict_refs": [],
+      "functions": [
+        {
+          "allocation_body_sha256": "568a4973ea5834a0e224084144aecf20bca0a11f1c9f1f357e071e3397e841db",
+          "allocation_evidence": [
+            {
+              "contract_owner": "consume",
+              "disposition": "may_alloc",
+              "kind": "collection_growth",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 61,
+                "start": 52
+              },
+              "stable_id": "consume:collection_growth:52:61"
+            }
+          ],
+          "allocation_summary": "may_alloc",
+          "allocation_summary_schema": "reml.allocation-summary/1",
+          "attributes": [],
+          "body": 20,
+          "call_effects": {
+            "complete": true,
+            "effects": []
+          },
+          "definition": {
+            "def_id": "workspace::Witness::consume",
+            "module_id": "Witness",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "exprs": [
+            {
+              "dict_ref_ids": [],
+              "id": 0,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "1",
+                  "value": 1
+                }
+              },
+              "span": {
+                "end": 54,
+                "start": 53
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 1,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "2",
+                  "value": 2
+                }
+              },
+              "span": {
+                "end": 57,
+                "start": 56
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 2,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "3",
+                  "value": 3
+                }
+              },
+              "span": {
+                "end": 60,
+                "start": 59
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 3,
+              "kind": {
+                "elements": [
+                  0,
+                  1,
+                  2
+                ],
+                "kind": "array"
+              },
+              "span": {
+                "end": 61,
+                "start": 52
+              },
+              "ty": "[i64]"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 4,
+              "kind": {
+                "ident": {
+                  "name": "value",
+                  "span": {
+                    "end": 69,
+                    "start": 64
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 69,
+                "start": 64
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 5,
+              "kind": {
+                "kind": "block",
+                "tail": 4
+              },
+              "span": {
+                "end": 71,
+                "start": 62
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 6,
+              "kind": {
+                "ident": {
+                  "name": "__reml_for.6.array",
+                  "span": {
+                    "end": 61,
+                    "start": 52
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 61,
+                "start": 52
+              },
+              "ty": "[i64]"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 7,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "0",
+                  "value": 0
+                }
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 8,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "1",
+                  "value": 1
+                }
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 9,
+              "kind": {
+                "ident": {
+                  "name": "__reml_for.6.index",
+                  "span": {
+                    "end": 71,
+                    "start": 39
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 10,
+              "kind": {
+                "kind": "array_length",
+                "target": 6
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 11,
+              "kind": {
+                "ident": {
+                  "name": "__reml_for.6.length",
+                  "span": {
+                    "end": 71,
+                    "start": 39
+                  }
+                },
+                "kind": "identifier"
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 12,
+              "kind": {
+                "kind": "binary",
+                "left": 9,
+                "operator": "<",
+                "right": 11
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "Bool"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 13,
+              "kind": {
+                "index": 9,
+                "kind": "index",
+                "target": 6
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 14,
+              "kind": {
+                "kind": "binary",
+                "left": 9,
+                "operator": "+",
+                "right": 8
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 15,
+              "kind": {
+                "kind": "block",
+                "statements": [
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": false,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "value"
+                        },
+                        "span": {
+                          "end": 48,
+                          "start": 43
+                        }
+                      },
+                      "value": 13
+                    },
+                    "span": {
+                      "end": 71,
+                      "start": 39
+                    }
+                  },
+                  {
+                    "kind": {
+                      "kind": "assign",
+                      "target": 9,
+                      "value": 14
+                    },
+                    "span": {
+                      "end": 71,
+                      "start": 39
+                    }
+                  },
+                  {
+                    "kind": {
+                      "expr": 5,
+                      "kind": "expr"
+                    },
+                    "span": {
+                      "end": 71,
+                      "start": 39
+                    }
+                  }
+                ]
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "()"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 16,
+              "kind": {
+                "body": 15,
+                "condition": 12,
+                "kind": "while"
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "()"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 17,
+              "kind": {
+                "kind": "block",
+                "statements": [
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": false,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "__reml_for.6.array"
+                        },
+                        "span": {
+                          "end": 61,
+                          "start": 52
+                        },
+                        "ty": "[i64]"
+                      },
+                      "value": 3
+                    },
+                    "span": {
+                      "end": 61,
+                      "start": 52
+                    }
+                  },
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": false,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "__reml_for.6.length"
+                        },
+                        "span": {
+                          "end": 71,
+                          "start": 39
+                        },
+                        "ty": "i64"
+                      },
+                      "value": 10
+                    },
+                    "span": {
+                      "end": 71,
+                      "start": 39
+                    }
+                  },
+                  {
+                    "kind": {
+                      "kind": "let",
+                      "mutable": true,
+                      "pattern": {
+                        "kind": {
+                          "kind": "var",
+                          "name": "__reml_for.6.index"
+                        },
+                        "span": {
+                          "end": 71,
+                          "start": 39
+                        },
+                        "ty": "i64"
+                      },
+                      "value": 7
+                    },
+                    "span": {
+                      "end": 71,
+                      "start": 39
+                    }
+                  }
+                ],
+                "tail": 16
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "()"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 18,
+              "kind": {
+                "body": 5,
+                "iterator": 3,
+                "kind": "for",
+                "lowered": 17,
+                "pattern": {
+                  "kind": {
+                    "kind": "var",
+                    "name": "value"
+                  },
+                  "span": {
+                    "end": 48,
+                    "start": 43
+                  }
+                },
+                "witness": {
+                  "element_type": "Int",
+                  "loop_id": "workspace::Witness::consume#for:0:8a2401b779f09abf8064b4c42cfcbbc5a269e23ff66601d410f0ff932a7e335f",
+                  "progress_model": "index_from_zero_to_entry_length",
+                  "schema": "reml.finite-for-witness/2",
+                  "source_kind": "slice",
+                  "witness_sha256": "381d10f1852287765d99fbb08a4df1de3cc29739d125d20daf1ef1cc81514690"
+                }
+              },
+              "span": {
+                "end": 71,
+                "start": 39
+              },
+              "ty": "()"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 19,
+              "kind": {
+                "kind": "literal",
+                "value": {
+                  "base": "base10",
+                  "kind": "int",
+                  "raw": "0",
+                  "value": 0
+                }
+              },
+              "span": {
+                "end": 74,
+                "start": 73
+              },
+              "ty": "i64"
+            },
+            {
+              "dict_ref_ids": [],
+              "id": 20,
+              "kind": {
+                "kind": "block",
+                "statements": [
+                  {
+                    "kind": {
+                      "expr": 18,
+                      "kind": "expr"
+                    },
+                    "span": {
+                      "end": 71,
+                      "start": 39
+                    }
+                  }
+                ],
+                "tail": 19
+              },
+              "span": {
+                "end": 76,
+                "start": 37
+              },
+              "ty": "i64"
+            }
+          ],
+          "name": "consume",
+          "params": [],
+          "return_type": "i64",
+          "span": {
+            "end": 76,
+            "start": 15
+          }
+        }
+      ],
+      "impl_registry_duplicates": [],
+      "impl_registry_unresolved": [],
+      "impls": {
+        "std.io.Reader.native_file": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "File",
+          "trait": "Reader"
+        },
+        "std.io.Reader.native_resource": {
+          "methods": [
+            "read",
+            "read_exact"
+          ],
+          "target": "Reader",
+          "trait": "Reader"
+        },
+        "std.io.Writer.native_file": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "File",
+          "trait": "Writer"
+        },
+        "std.io.Writer.native_resource": {
+          "methods": [
+            "write",
+            "flush"
+          ],
+          "target": "Writer",
+          "trait": "Writer"
+        }
+      },
+      "plugin_bootstrap": [],
+      "producer": {
+        "name": "reml-frontend",
+        "version": "0.0.0"
+      },
+      "qualified_calls": {},
+      "schema_version": "frontend-mir/0.8",
+      "target_contract": {
+        "name": "reml-backend-mir",
+        "version": "0.4"
+      }
+    },
+    "typed": {
+      "active_patterns": [],
+      "dict_refs": [],
+      "functions": [
+        {
+          "allocation_evidence": [
+            {
+              "contract_owner": "consume",
+              "disposition": "may_alloc",
+              "kind": "collection_growth",
+              "schema_version": "reml.allocation-source/1",
+              "span": {
+                "end": 61,
+                "start": 52
+              },
+              "stable_id": "consume:collection_growth:52:61"
+            }
+          ],
+          "allocation_summary": "may_alloc",
+          "attributes": [],
+          "body": {
+            "dict_ref_ids": [],
+            "kind": {
+              "kind": "block",
+              "statements": [
+                {
+                  "kind": {
+                    "expr": {
+                      "dict_ref_ids": [],
+                      "kind": {
+                        "body": {
+                          "dict_ref_ids": [],
+                          "kind": {
+                            "kind": "block",
+                            "tail": {
+                              "dict_ref_ids": [],
+                              "kind": {
+                                "ident": {
+                                  "name": "value",
+                                  "span": {
+                                    "end": 69,
+                                    "start": 64
+                                  }
+                                },
+                                "kind": "identifier"
+                              },
+                              "span": {
+                                "end": 69,
+                                "start": 64
+                              },
+                              "ty": "Int"
+                            }
+                          },
+                          "span": {
+                            "end": 71,
+                            "start": 62
+                          },
+                          "ty": "Int"
+                        },
+                        "iterator": {
+                          "dict_ref_ids": [],
+                          "kind": {
+                            "elements": [
+                              {
+                                "dict_ref_ids": [],
+                                "kind": {
+                                  "kind": "literal",
+                                  "value": {
+                                    "base": "base10",
+                                    "kind": "int",
+                                    "raw": "1",
+                                    "value": 1
+                                  }
+                                },
+                                "span": {
+                                  "end": 54,
+                                  "start": 53
+                                },
+                                "ty": "Int"
+                              },
+                              {
+                                "dict_ref_ids": [],
+                                "kind": {
+                                  "kind": "literal",
+                                  "value": {
+                                    "base": "base10",
+                                    "kind": "int",
+                                    "raw": "2",
+                                    "value": 2
+                                  }
+                                },
+                                "span": {
+                                  "end": 57,
+                                  "start": 56
+                                },
+                                "ty": "Int"
+                              },
+                              {
+                                "dict_ref_ids": [],
+                                "kind": {
+                                  "kind": "literal",
+                                  "value": {
+                                    "base": "base10",
+                                    "kind": "int",
+                                    "raw": "3",
+                                    "value": 3
+                                  }
+                                },
+                                "span": {
+                                  "end": 60,
+                                  "start": 59
+                                },
+                                "ty": "Int"
+                              }
+                            ],
+                            "kind": "array"
+                          },
+                          "span": {
+                            "end": 61,
+                            "start": 52
+                          },
+                          "ty": "[Int]"
+                        },
+                        "kind": "for",
+                        "pattern": {
+                          "kind": {
+                            "kind": "var",
+                            "name": "value"
+                          },
+                          "span": {
+                            "end": 48,
+                            "start": 43
+                          }
+                        },
+                        "witness": {
+                          "element_type": "Int",
+                          "loop_id": "workspace::Witness::consume#for:0:8a2401b779f09abf8064b4c42cfcbbc5a269e23ff66601d410f0ff932a7e335f",
+                          "progress_model": "index_from_zero_to_entry_length",
+                          "schema": "reml.finite-for-witness/2",
+                          "source_kind": "slice",
+                          "witness_sha256": "381d10f1852287765d99fbb08a4df1de3cc29739d125d20daf1ef1cc81514690"
+                        }
+                      },
+                      "span": {
+                        "end": 71,
+                        "start": 39
+                      },
+                      "ty": "Unit"
+                    },
+                    "kind": "expr"
+                  },
+                  "span": {
+                    "end": 71,
+                    "start": 39
+                  }
+                }
+              ],
+              "tail": {
+                "dict_ref_ids": [],
+                "kind": {
+                  "kind": "literal",
+                  "value": {
+                    "base": "base10",
+                    "kind": "int",
+                    "raw": "0",
+                    "value": 0
+                  }
+                },
+                "span": {
+                  "end": 74,
+                  "start": 73
+                },
+                "ty": "Int"
+              }
+            },
+            "span": {
+              "end": 76,
+              "start": 37
+            },
+            "ty": "Int"
+          },
+          "definition": {
+            "def_id": "workspace::Witness::consume",
+            "module_id": "Witness",
+            "package_id": "workspace"
+          },
+          "dict_ref_ids": [],
+          "effect_details": {
+            "inference_complete": true,
+            "inferred_effects": []
+          },
+          "name": "consume",
+          "params": [],
+          "return_annotation": "Int64",
+          "return_type": "Int",
+          "scheme_id": 0,
+          "span": {
+            "end": 76,
+            "start": 15
+          }
+        }
+      ],
+      "must_use_types": [
+        "Option",
+        "Result"
+      ],
+      "schemes": [
+        {
+          "allocation_summary": "may_alloc",
+          "callable_type": {
+            "call_effects": [],
+            "kind": "arrow",
+            "parameters": [],
+            "result": {
+              "int": null,
+              "kind": "builtin"
+            }
+          },
+          "constraints": [],
+          "id": 0,
+          "quantifiers": [],
+          "ty": "() -> Int"
+        }
+      ]
+    }
+  }
+]

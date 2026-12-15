@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B4c.NewtypeGenerics
+
+type Id<T> = new T
+
+fn main() -> Int {
+  0
+}

@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_2.D1.PatternRegexUnsupported
+
+use std.errors
+
+fn main() -> Int {
+  let value = 42
+  match value with
+  | r"^\\d+$" as digits -> 1
+  | _ -> 0
+}

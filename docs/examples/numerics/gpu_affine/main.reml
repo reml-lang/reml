@@ -1,0 +1,70 @@
+module Examples.GpuAffine
+
+use package(GpuProfile).profile.gpu as Gpu
+use std.collections.buffer as Buffer
+use std.collections.list as List
+use std.time.deadline as Deadline
+use std.time.duration as Duration
+
+fn verify_affine(info: GpuDeviceInfo, count: int) -> Result<Bool, GpuError> {
+  let scale = 1.25 as f32
+  let offset = -0.5 as f32
+  var values: f32[*] = [*]
+  for i in 0..count do
+    Buffer.push(values, ((i % 97) - 48) as f32)
+
+  let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
+  Gpu.with_device(info, limits) with |device| {
+    let src: GpuBuffer<f32> = try Gpu.upload(device, values)
+    var dst = try Gpu.zeros(device, count)
+    var submission = try Gpu.affine_into(device, dst, src, scale: scale, offset: offset)
+    let waited = match Deadline.after(Duration.from_millis(5000)) with
+      | Ok(deadline) -> Gpu.wait(submission, deadline)
+      | Err(_) -> return Ok(false)
+    try waited
+    let actual = try Gpu.download(device, dst)
+    if len(actual) != count then return Ok(false)
+
+    // CPUのf32演算で参照値を求め、読み戻した全要素と照合する。
+    for i in 0..count {
+      let expected = values[i] * scale + offset
+      if actual[i] != expected then return Ok(false)
+    }
+    Ok(true)
+  }
+}
+
+fn verify_device(info: GpuDeviceInfo) -> Result<Bool, GpuError> {
+  let empty = try verify_affine(info, 0)
+  let single = try verify_affine(info, 1)
+  let many = try verify_affine(info, 4103)
+  Ok(empty && single && many)
+}
+
+fn verify_metal(infos: List<GpuDeviceInfo>) -> Result<Bool, GpuError> {
+  match List.head(infos) with
+    | Some(info) -> if info.backend == "metal" then verify_device(info) else Ok(false)
+    | None -> Ok(false)
+}
+
+fn report(result: Result<Bool, GpuError>) -> int {
+  match result with
+    | Ok(true) -> {
+        let _ = println("Metal と CPU の結果が一致しました (0, 1, 4103 要素)")
+        0
+      }
+    | Ok(false) -> {
+        let _ = println("Metal の利用または CPU 参照値との照合に失敗しました")
+        1
+      }
+    | Err(_) -> {
+        let _ = println("GPU の転送、計算、または完了待ちに失敗しました")
+        2
+      }
+}
+
+fn main() -> int {
+  match Gpu.devices() with
+    | Ok(infos) -> report(verify_metal(infos))
+    | Err(error) -> if error.kind == GpuErrorKind.Denied then 43 else report(Err(error))
+}

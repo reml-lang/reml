@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_1.B4d.TraitAssociatedTypeBounds
+
+trait Show<T> {
+  fn show(value: T) -> Str = "ok"
+}
+
+trait Boxed {
+  type Item: Show<Int>;
+}
+
+fn main() -> Int {
+  0
+}

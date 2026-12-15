@@ -1,0 +1,10 @@
+module Book.V04.ConstructorArity
+
+type DeliveryMethod =
+  | Pickup
+  | ShipTo(int, int)
+
+fn main() -> int {
+  let _ = ShipTo(3)
+  0
+}

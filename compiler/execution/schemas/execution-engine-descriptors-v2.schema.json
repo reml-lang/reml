@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/execution-engine-descriptors-v2.schema.json",
+  "title": "Reml execution engine descriptors v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "compatibility", "host_target", "engines"],
+  "properties": {
+    "schema": { "const": "reml.execution.engine-descriptors/2" },
+    "compatibility": { "$ref": "#/$defs/compatibility" },
+    "host_target": { "type": "string", "minLength": 1 },
+    "engines": { "type": "array", "items": { "$ref": "#/$defs/engine" } },
+    "wasm_targets": { "type": "array", "items": { "$ref": "#/$defs/wasmTarget" } },
+    "std_parse_availability": { "$ref": "#/$defs/stdParseAvailability" }
+  },
+  "$defs": {
+    "wasmTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "artifact", "entry", "run_host", "availability_problems"],
+      "properties": {
+        "target": { "enum": ["wasm32-unknown-unknown", "wasm32-wasip2"] },
+        "artifact": { "enum": ["core_module", "component"] },
+        "entry": { "enum": ["reactor", "command"] },
+        "run_host": { "const": "wasmtime" },
+        "availability_problems": { "type": "array", "items": { "$ref": "#/$defs/problem" } }
+      }
+    },
+    "stdParseAvailability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "source", "source_sha256", "operation_count", "engines", "operations"],
+      "properties": {
+        "schema": { "const": "reml.std.parse.availability/1" },
+        "source": { "type": "string", "minLength": 1 },
+        "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "operation_count": { "type": "integer", "minimum": 0 },
+        "engines": { "type": "array", "items": { "$ref": "#/$defs/stdParseEngine" } },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["operation", "contract_route", "fixture_ids", "engines"],
+            "properties": {
+              "operation": { "type": "string", "minLength": 1 },
+              "contract_route": { "type": "string", "minLength": 1 },
+              "fixture_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+              "engines": { "type": "array", "items": { "$ref": "#/$defs/stdParseEngine" } }
+            }
+          }
+        }
+      }
+    },
+    "stdParseEngine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "status", "evidence_stage", "covered_operations", "total_operations", "reason_code", "owner", "tracking_item", "reopen_condition", "fallback_allowed"],
+      "properties": {
+        "engine": { "enum": ["mir", "native_aot", "llvm_jit", "wasm"] },
+        "status": { "enum": ["supported", "blocked", "unsupported"] },
+        "evidence_stage": { "type": "string", "minLength": 1 },
+        "covered_operations": { "type": "integer", "minimum": 0 },
+        "total_operations": { "type": "integer", "minimum": 0 },
+        "reason_code": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "tracking_item": { "type": "string", "minLength": 1 },
+        "reopen_condition": { "type": "string", "minLength": 1 },
+        "fallback_allowed": { "type": "boolean" },
+        "last_verified_run": { "type": "string", "minLength": 1 }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "required": ["contract_version", "compiler_version", "mir_schema_version", "runtime_abi_version"],
+      "properties": {
+        "contract_version": { "type": "string", "minLength": 1 },
+        "compiler_version": { "type": "string", "minLength": 1 },
+        "mir_schema_version": { "type": "string", "minLength": 1 },
+        "runtime_abi_version": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phase", "code", "component", "message"],
+      "properties": {
+        "phase": { "enum": ["build_configuration", "executor_discovery", "toolchain_discovery", "host_capability"] },
+        "code": { "type": "string", "minLength": 1 },
+        "component": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "required": { "type": ["string", "null"] },
+        "actual": { "type": ["string", "null"] }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": ["engine", "profiles", "debug_supported", "trace_supported", "availability_problems"],
+      "properties": {
+        "engine": { "enum": ["aot", "llvm_jit", "mir"] },
+        "profiles": { "type": "array", "items": { "enum": ["normal", "deterministic", "debug", "const"] } },
+        "required_capabilities": { "type": "array", "items": { "type": "string" } },
+        "feature_capabilities": { "type": "array" },
+        "debug_supported": { "type": "boolean" },
+        "trace_supported": { "type": "boolean" },
+        "artifact_kinds": { "type": "array", "items": { "type": "string" } },
+        "debug_adapter": { "type": ["string", "null"] },
+        "availability_problems": { "type": "array", "items": { "$ref": "#/$defs/problem" } }
+      }
+    }
+  }
+}

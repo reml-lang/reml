@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "module-owner-example",
+      "match": {
+        "surface": "example",
+        "file": "tests/conformance/documents/spec/1-1-syntax/function_module_owner.reml",
+        "kind": "qualified-path",
+        "observedName": [
+          "internal.tools.object"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "教材の module 宣言で所有者を指定するための名前。",
+      "owner": "tests/conformance/documents/spec/1-1-syntax/function_module_owner.reml"
+    },
+    {
+      "id": "schema-wire-profile",
+      "match": {
+        "surface": "schema",
+        "file": "compiler/frontend/schemas/canonical-language-profile.schema.json",
+        "kind": "schema-field",
+        "observedName": [
+          "aliasIds",
+          "canonicalSpelling",
+          "classificationSource",
+          "decisionBindings",
+          "decisionId",
+          "diagnosticCode",
+          "diagnosticLifecycle",
+          "entryIds",
+          "expectedEntries",
+          "fixKind",
+          "importIds",
+          "profileId",
+          "redirectId",
+          "removalAuthorized",
+          "removeAfterProfileVersion",
+          "sinceProfileVersion"
+        ]
+      },
+      "disposition": "justified-exception",
+      "reason": "この版の JSON Schema が規定する外部表現のキー。既存の読み手との互換性を保つ。",
+      "owner": "compiler/frontend/schemas/canonical-language-profile.schema.json"
+    },
+    {
+      "id": "schema-wire-api-reference",
+      "match": {
+        "surface": "schema",
+        "file": "libraries/std/api/schemas/stdlib-api-reference.schema.json",
+        "kind": "schema-field",
+        "observedName": [
+          "apiId",
+          "baselineStatus",
+          "browserAudit",
+          "canonicalName",
+          "dependencyAlias",
+          "displayName",
+          "generatedAt",
+          "legacyNames",
+          "physicalSurfaces",
+          "publishedCalls",
+          "schemaVersion",
+          "sourcePath",
+          "specOwner",
+          "supplementalCandidateDecisions"
+        ]
+      },
+      "disposition": "justified-exception",
+      "reason": "この版の JSON Schema が規定する外部表現のキー。既存の読み手との互換性を保つ。",
+      "owner": "libraries/std/api/schemas/stdlib-api-reference.schema.json"
+    },
+    {
+      "id": "schema-wire-migration",
+      "match": {
+        "surface": "schema",
+        "file": "tools/reml/schemas/canonical-migration-report.schema.json",
+        "kind": "schema-field",
+        "observedName": [
+          "canonicalEntryId",
+          "canonicalReplacement",
+          "compatibilityEntryId",
+          "fixitSafe",
+          "manualOrSemantic",
+          "parseComplete",
+          "profileId",
+          "profileVersion"
+        ]
+      },
+      "disposition": "justified-exception",
+      "reason": "この版の JSON Schema が規定する外部表現のキー。既存の読み手との互換性を保つ。",
+      "owner": "tools/reml/schemas/canonical-migration-report.schema.json"
+    },
+    {
+      "id": "discard-collections",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/collections/reference.md",
+        "kind": "value",
+        "observedName": [
+          "_"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "let _ による値の明示的な破棄。",
+      "owner": "libraries/std/collections/reference.md"
+    },
+    {
+      "id": "discard-io",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/io/reference.md",
+        "kind": "value",
+        "observedName": [
+          "_"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "let _ による値の明示的な破棄。",
+      "owner": "libraries/std/io/reference.md"
+    },
+    {
+      "id": "discard-math",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/math/reference.md",
+        "kind": "value",
+        "observedName": [
+          "_"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "let _ による値の明示的な破棄。",
+      "owner": "libraries/std/math/reference.md"
+    },
+    {
+      "id": "discard-net",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/net/reference.md",
+        "kind": "value",
+        "observedName": [
+          "_"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "let _ による値の明示的な破棄。",
+      "owner": "libraries/std/net/reference.md"
+    },
+    {
+      "id": "collections-while-let",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/collections/reference.md",
+        "kind": "value",
+        "observedName": [
+          "Some"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "while let のパターンで使う Option のコンストラクタ。",
+      "owner": "libraries/std/collections/reference.md"
+    },
+    {
+      "id": "c-char",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/interop/reference.md",
+        "kind": "constant",
+        "observedName": [
+          "char"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "C のポインタ型 const char * の記述。",
+      "owner": "libraries/std/interop/reference.md"
+    },
+    {
+      "id": "package-root",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/net/reference.md",
+        "kind": "module",
+        "observedName": [
+          "package"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "use package(NetProfile) のパッケージ選択構文。",
+      "owner": "libraries/std/net/reference.md"
+    },
+    {
+      "id": "builtin-import",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/text/reference.md",
+        "kind": "module",
+        "observedName": [
+          "builtin.std.text.pretty",
+          "builtin.std.parse.cst",
+          "builtin.std.parse.run_config",
+          "builtin.std.text.doc"
+        ]
+      },
+      "disposition": "justified-exception",
+      "reason": "組み込み実装の選択を表す use builtin.std.* の明示的な参照。",
+      "owner": "libraries/std/text/reference.md"
+    },
+    {
+      "id": "wasm-stage-placeholders",
+      "match": {
+        "surface": "spec",
+        "file": "compiler/backend/wasm/reference.md",
+        "kind": "attribute",
+        "observedName": [
+          "STAGE",
+          "ACTUAL",
+          "REQUIRED"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "権限に付ける段階名の書式例に現れる変数。",
+      "owner": "compiler/backend/wasm/reference.md"
+    },
+    {
+      "id": "cli-version-placeholders",
+      "match": {
+        "surface": "spec",
+        "file": "tools/reml/reference/package-manager-cli.md",
+        "kind": "attribute",
+        "observedName": [
+          "VERSION",
+          "REQUIREMENT"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "パッケージ指定で @ に続く版および要求範囲の記法。",
+      "owner": "tools/reml/reference/package-manager-cli.md"
+    },
+    {
+      "id": "type-alias-interop",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/interop/reference.md",
+        "kind": "type",
+        "observedName": [
+          "alias"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "type alias 宣言で型名の前に置くキーワード。",
+      "owner": "libraries/std/interop/reference.md"
+    },
+    {
+      "id": "type-alias-cli",
+      "match": {
+        "surface": "spec",
+        "file": "tools/reml/reference/package-manager-cli.md",
+        "kind": "type",
+        "observedName": [
+          "alias"
+        ]
+      },
+      "disposition": "excluded-context",
+      "reason": "type alias 宣言で型名の前に置くキーワード。",
+      "owner": "tools/reml/reference/package-manager-cli.md"
+    },
+    {
+      "id": "spec-diagnostic-camel-fields",
+      "match": {
+        "surface": "spec",
+        "namespaceClass": "std",
+        "observedName": ["endLine", "endColumn"]
+      },
+      "disposition": "violation",
+      "reason": "2-1の公開Diagnostic fieldでありlower snake原則に反する。LSP/tooling実装は仕様例外の根拠にならない。",
+      "owner": "libraries/std/errors/reference.md",
+      "findingId": "API-NAMING-0005"
+    },
+    {
+      "id": "spec-parse-keyword-escape",
+      "match": {
+        "surface": "spec",
+        "namespaceClass": "std",
+        "observedName": "then_"
+      },
+      "disposition": "justified-exception",
+      "reason": "thenは1-1のkeywordであり、std.parseの関数名衝突を避ける限定的な末尾underscoreである。",
+      "owner": "spec/grammar/grammar.md + libraries/std/parse/reference.md"
+    },
+    {
+      "id": "spec-encoded-backend-symbol",
+      "match": {
+        "surface": "spec",
+        "namespaceClass": "std",
+        "observedName": "Test_u002Eassert_snapshot"
+      },
+      "disposition": "excluded-context",
+      "reason": "2-16が実装上のencoded backend symbolとして記録した名前で、Reml source向けattributeではない。",
+      "owner": "libraries/std/tools/reference.md"
+    },
+    {
+      "id": "spec-builtin-metavariable",
+      "match": {
+        "surface": "spec",
+        "namespaceClass": "built-in",
+        "observedName": "entry_name"
+      },
+      "disposition": "excluded-context",
+      "reason": "DSL entry構文を説明するmetavariableであり、標準constantの固有名ではない。",
+      "owner": "spec/grammar/grammar.md"
+    },
+    {
+      "id": "plugin-contract-surface",
+      "match": {
+        "surface": "spec",
+        "namespaceClass": "plugin"
+      },
+      "disposition": "justified-exception",
+      "reason": "Chapter 4の宣言は4-8の導入境界に従うplugin/capability contractで、標準library module pathではない。",
+      "owner": "libraries/plugins/extension-plugin-runtime.md"
+    },
+    {
+      "id": "active-spec-legacy-syntax",
+      "match": {
+        "surface": "spec",
+        "file": "spec/grammar/grammar.md",
+        "namespaceClass": "compat",
+        "context": "active"
+      },
+      "disposition": "violation",
+      "reason": "現行構文の説明例が正準根拠なくCore.*を使用し、legacy名を新規例へ持ち込んでいる。",
+      "owner": "spec/grammar/grammar.md",
+      "findingId": "API-NAMING-0001"
+    },
+    {
+      "id": "active-spec-legacy-plugin-dependency",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/plugins/memory/reference.md",
+        "namespaceClass": "compat",
+        "context": "active"
+      },
+      "disposition": "violation",
+      "reason": "active plugin契約が標準境界型をInterop.C.Rawの旧名で参照している。",
+      "owner": "libraries/plugins/memory/reference.md + libraries/std/interop/reference.md",
+      "findingId": "API-NAMING-0001"
+    },
+    {
+      "id": "stdlib-transition-map",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/stdlib-overview.md",
+        "namespaceClass": "compat",
+        "context": "active"
+      },
+      "disposition": "justified-exception",
+      "reason": "旧名からstd.*への再配置mapの左辺であり、正準targetを同じ行に示している。",
+      "owner": "libraries/std/stdlib-overview.md"
+    },
+    {
+      "id": "internal-backend-name-description",
+      "match": {
+        "surface": "spec",
+        "observedName": "Backend.Runtime"
+      },
+      "disposition": "justified-exception",
+      "reason": "非公開internal実装名として直接公開しないことを説明するnegative boundaryである。",
+      "owner": "libraries/std/system/reference.md"
+    },
+    {
+      "id": "spec-explicit-compat-context",
+      "match": {
+        "surface": "spec",
+        "namespaceClass": "compat",
+        "context": "compat"
+      },
+      "disposition": "justified-exception",
+      "reason": "旧名・移行元・互換aliasとして明示された説明で、active正準名ではない。有限性の不足は横断findingで追跡する。",
+      "owner": "libraries/std/stdlib-selection-and-layering.md",
+      "findingId": "API-NAMING-0004"
+    },
+    {
+      "id": "example-local-core-chapter-module",
+      "match": {
+        "surface": "example",
+        "namespaceClass": "compat",
+        "observedNamePattern": "^Core\\.Chapter[0-9]+\\."
+      },
+      "disposition": "justified-exception",
+      "reason": "Spec.Core.Chapter*というexample-local module宣言の部分一致であり、標準API rootではない。",
+      "owner": "example-local package owner"
+    },
+    {
+      "id": "example-local-core-attributes-module",
+      "match": {
+        "surface": "example",
+        "namespaceClass": "compat",
+        "observedNamePattern": "^Core\\.Attributes\\."
+      },
+      "disposition": "justified-exception",
+      "reason": "Spec.Core.Attributes.*というexample-local module宣言の部分一致であり、標準API rootではない。",
+      "owner": "frontend-spec-core"
+    },
+    {
+      "id": "active-example-legacy",
+      "match": {
+        "surface": "example",
+        "namespaceClass": "compat",
+        "context": "active"
+      },
+      "disposition": "violation",
+      "reason": "deprecated/historicalとして隔離されていないactive exampleで旧標準namespaceを使用している。",
+      "owner": "example owner + corresponding Chapter 2 owner",
+      "findingId": "API-NAMING-0002"
+    },
+    {
+      "id": "compat-or-historical-example",
+      "match": {
+        "surface": "example",
+        "namespaceClass": "compat",
+        "context": ["compat", "illustrative"]
+      },
+      "disposition": "justified-exception",
+      "reason": "deprecated alias、spec-gap、spec-matrix、旧docs抽出fixtureとして隔離された互換・履歴証拠である。",
+      "owner": "compat fixture owner"
+    },
+    {
+      "id": "active-guide-legacy",
+      "match": {
+        "surface": "guide",
+        "namespaceClass": "compat",
+        "context": "active"
+      },
+      "disposition": "violation",
+      "reason": "利用者向けactive guideが旧標準namespaceを現在の利用導線として示している。",
+      "owner": "guide owner + corresponding Chapter 2 owner",
+      "findingId": "API-NAMING-0003"
+    },
+    {
+      "id": "compat-guide-reference",
+      "match": {
+        "surface": "guide",
+        "namespaceClass": "compat",
+        "context": "compat"
+      },
+      "disposition": "justified-exception",
+      "reason": "移行元・旧名として明示されたguide内の互換説明である。",
+      "owner": "guide owner"
+    },
+    {
+      "id": "internal-guide-negative-boundary",
+      "match": {
+        "surface": "guide",
+        "file": "docs/guides/dsl/conductor-pattern.md",
+        "observedName": "internal.backend.todo.conductor_lowering"
+      },
+      "disposition": "justified-exception",
+      "reason": "未実装backend loweringを公開APIから隔離するinternal診断識別子であり、利用者向けnamespaceではない。",
+      "owner": "docs/guides/dsl/conductor-pattern.md"
+    },
+    {
+      "id": "versioned-json-schema-fields",
+      "match": {
+        "surface": "schema",
+        "filePattern": "^(?:libraries/std/parse/schemas/std-parse-evidence|libraries/std/api/schemas/stdlib-(?:route-coverage|typed-contract-projection)|tools/lsp/schemas/trait-lsp-source-unavailable)\\.schema\\.json$"
+      },
+      "disposition": "justified-exception",
+      "reason": "既存versioned JSON artifactのwire fieldであり、Reml source identifierのsnake_case規則を適用しない。",
+      "owner": "schema artifact owner"
+    },
+    {
+      "id": "diagnostic-extension-id-field",
+      "match": {
+        "surface": "schema",
+        "file": "compiler/frontend/schemas/diagnostic.schema.json",
+        "observedName": "type.propagate"
+      },
+      "disposition": "justified-exception",
+      "reason": "Diagnostic extension registryのlower-dot IDであり、Reml record fieldではない。",
+      "owner": "std.errors/std.system"
+    },
+    {
+      "id": "spec-pattern-placeholder",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/errors/reference.md",
+        "observedName": "_"
+      },
+      "disposition": "excluded-context",
+      "reason": "パターン中のワイルドカードまたは明示的な破棄を示す。",
+      "owner": "libraries/std/errors/reference.md"
+    },
+    {
+      "id": "spec-parse-type-reference-misclassification",
+      "match": {
+        "surface": "spec",
+        "file": "libraries/std/parse/reference.md",
+        "observedName": ["DemandHint", "StreamOutcome", "PrecedenceBuilder", "OpLevel"]
+      },
+      "disposition": "justified-exception",
+      "reason": "表とsignature内の公開PascalCase型参照を抽出器がmethod/functionとして分類したもので、型の命名規則には適合する。",
+      "owner": "libraries/std/parse/reference.md"
+    },
+    {
+      "id": "schema-diagnostic-camel-fields",
+      "match": {
+        "surface": "schema",
+        "observedName": ["endLine", "endColumn"]
+      },
+      "disposition": "violation",
+      "reason": "Reml diagnosticの正準wire fieldでありlower snake原則に反する。",
+      "owner": "libraries/std/errors/reference.md + compiler/frontend/schemas/diagnostic.schema.json",
+      "findingId": "API-NAMING-0005"
+    },
+    {
+      "id": "schema-ide-camel-fields",
+      "match": {
+        "surface": "schema",
+        "observedName": ["targetPath", "timeoutMs"]
+      },
+      "disposition": "violation",
+      "reason": "IDE run configurationの公開wire fieldで、外部標準による綴り固定根拠がなくlower snakeに反する。",
+      "owner": "tools/reference/developer-toolchain.md + tools/ide/schemas/ide-run-configurations.schema.json",
+      "findingId": "API-NAMING-0006"
+    },
+    {
+      "id": "schema-standard-or-constructor-key",
+      "match": {
+        "surface": "schema",
+        "observedName": ["$schema", "diagnostic.v2", "Exact", "AtLeast"]
+      },
+      "disposition": "justified-exception",
+      "reason": "JSON Schema標準keyword、lower-dot extension ID、または4-8が規定するADT constructor tagged encodingである。",
+      "owner": "JSON Schema standard / libraries/std/errors/reference.md / libraries/plugins/extension-plugin-runtime.md"
+    }
+  ],
+  "reviews": []
+}

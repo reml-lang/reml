@@ -1,0 +1,44 @@
+module Runtime.Smoke.P50SystemPortableThird
+
+use std.system.cli as Cli
+use std.collections.list as List
+use std.system.runtime as Runtime
+
+fn reml_rt_test_public_inspect_scope_sample_v1(
+  input_mask: Int,
+  node_path_segments: Int
+) -> ExecutionMetricsScope
+
+fn decode_path(value: Str) -> Result<Str, CliError> = Ok(value)
+
+fn build_command() -> CliCommand<Str> {
+  let decoder = Cli.positional("input", "input file", decode_path)
+  let decoder_copy = decoder
+  Cli.command("example", "read input", decoder_copy)
+}
+
+fn inspect_public_scope() -> Int {
+  let root = reml_rt_test_public_inspect_scope_sample_v1(3, 2)
+  let nested = std.system.inspect.execution_metrics_scope.sub_scope(
+    root,
+    List.push_back(List.singleton("child"), "leaf")
+  )
+  let registry: MetricsRegistry =
+    std.system.inspect.execution_metrics_scope.registry(nested)
+  let registry_copy = registry
+  let limits: ResourceLimitDigest =
+    std.system.inspect.execution_metrics_scope.resolved_limits(nested)
+  let limits_copy = limits
+  0
+}
+
+fn main() -> Int {
+  let target: TargetCapability = "target.wasi"
+  if Runtime.capability_name(target) != "target.wasi" then {
+    1
+  } else {
+    match Cli.parse(build_command(), List.singleton("input.reml")) with
+    | Ok(path) -> if path == "input.reml" then inspect_public_scope() else 3
+    | Err(_) -> 2
+  }
+}

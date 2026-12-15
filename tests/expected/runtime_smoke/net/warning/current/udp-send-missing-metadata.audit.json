@@ -1,0 +1,11 @@
+{
+  "event.kind": "net.audit.missing_metadata",
+  "event.domain": "std.net",
+  "capability": "net.udp.send",
+  "severity": "warning",
+  "helper": "std.net.socket.udp",
+  "module": "std.net",
+  "source.event_kind": "net.udp.send",
+  "missing.keys": ["net.peer"],
+  "net.url": null
+}

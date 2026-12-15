@@ -1,0 +1,49 @@
+module Spec.Matrix.S2_3.L1.ReservedReject
+
+use std.parse as Parse
+use std.parse as Lex
+let sc: Parser<()> =
+  Lex.whitespace()
+    |> Parse.skip_many
+
+fn kw(text: Str) -> Parser<()> {
+  Lex.keyword(sc, text)
+    |> map_with(|_| ())
+}
+
+let reserved =
+  attempt(kw("let"))
+    .or(kw("fn"))
+    .or(kw("var"))
+
+let ident =
+  Lex.identifier()
+    |> Lex.lexeme_with(sc)
+
+let parser =
+  rule(
+    "root",
+    skip_r(
+      skip_l(not_followed_by(reserved), ident),
+      eof()
+    )
+  )
+
+fn parse_ok(input: Str) -> Bool {
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> true
+    | Option.None -> false
+}
+
+fn parse_reject(input: Str) -> Bool {
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> false
+    | Option.None -> true
+}
+
+fn main() -> Str {
+  let ok = parse_ok("alpha") && parse_reject("let")
+  if ok then "ok" else "error"
+}

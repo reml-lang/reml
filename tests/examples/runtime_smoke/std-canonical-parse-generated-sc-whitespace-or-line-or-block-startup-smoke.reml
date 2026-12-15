@@ -1,0 +1,15 @@
+module Runtime.Smoke.StdCanonicalParseGeneratedScWhitespaceOrLineOrBlockStartup
+
+use std.parse as Parse
+
+let sc =
+  Parse.whitespace()
+    .or(Parse.comment_line("//"))
+    .or(Parse.comment_block("/*", "*/", true))
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-generated-sc-whitespace-or-line-or-block-startup] start")
+  let _ = sc
+  let _ = println("[std-canonical-parse-generated-sc-whitespace-or-line-or-block-startup] end")
+  0
+}

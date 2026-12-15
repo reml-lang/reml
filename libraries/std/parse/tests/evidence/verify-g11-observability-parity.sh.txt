@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+out_dir="${repo_root}/reports/build-artifacts/std-parse-practicalization/g11-observability-20260829"
+
+cargo run --offline --quiet \
+  --manifest-path "${repo_root}/compiler/interpreter/Cargo.toml" \
+  --bin reml_mir_run -- "${out_dir}/observability.mir.json" \
+  >"${out_dir}/interpreter.stdout.log"
+"${out_dir}/observability-aot" >"${out_dir}/native-aot.stdout.log"
+diff -u "${out_dir}/interpreter.stdout.log" "${out_dir}/native-aot.stdout.log" \
+  >"${out_dir}/interpreter-native.diff"
+
+test "$(cat "${out_dir}/interpreter.stdout.log")" = "observed"
+

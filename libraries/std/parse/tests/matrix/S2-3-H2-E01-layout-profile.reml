@@ -1,0 +1,38 @@
+module Spec.Matrix.S2_3.H2.LayoutProfile
+
+use std.parse as Parse
+use std.parse as Lex
+
+let layout_profile = {
+  indent_token: "<indent>",
+  dedent_token: "<dedent>",
+  newline_token: "<newline>",
+  offside: true,
+  allow_mixed_tabs: false,
+}
+
+let parser =
+  rule(
+    "root",
+    map(
+      then_(
+        Lex.layout(layout_profile),
+        then_(
+          Lex.string("block"),
+          then_(
+            Lex.Parse.line_ending(),
+            layout_token(layout_profile, "<indent>")
+          )
+        )
+      ),
+      |_| ()
+    )
+  )
+
+fn main() -> Str {
+  let input = "block\n  line1\n"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

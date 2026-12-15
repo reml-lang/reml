@@ -1,0 +1,35 @@
+module Runtime.Smoke.AuthoringCollectionsBufferLifecycle
+
+use std.collections.buffer as Work
+
+fn build_buffer() -> Buffer<int> {
+  let buffer = Buffer([1, 2, 3, 4])
+  Work.push(buffer, 5)
+  Work.push(buffer, 6)
+  buffer
+}
+
+fn early_buffer(flag: bool) -> Buffer<int> {
+  let buffer: Buffer<int> = Buffer([])
+  if flag then {
+    Work.push(buffer, 7)
+    return buffer
+  }
+  Work.push(buffer, 8)
+  buffer
+}
+
+fn main() -> int {
+  let original = build_buffer()
+  let moved = original
+  let first = early_buffer(true)
+  let second = early_buffer(false)
+  let popped = match Work.pop(moved) with
+    | Some(last) -> last == 6
+    | None -> false
+  if popped && Work.len(moved) == 5 && moved[0] == 1 && moved[4] == 5 &&
+     Work.len(first) == 1 && first[0] == 7 && Work.len(second) == 1 && second[0] == 8 {
+    let _ = println("バッファの構築・移動・取り出しを確認しました")
+    0
+  } else { 1 }
+}

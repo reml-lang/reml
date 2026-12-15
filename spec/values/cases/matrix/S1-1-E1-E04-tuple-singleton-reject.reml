@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.E1.TupleSingletonReject
+
+use std.errors
+
+fn main() -> i64 {
+  let bad = (1,)
+  let _ = bad
+  0
+}

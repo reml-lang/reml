@@ -1,0 +1,61 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.math as Math
+
+type alias Point = (float, float)
+type Line = { slope: float, intercept: float }
+
+fn predict(line: Line, x: float) -> float = line.slope * x + line.intercept
+
+fn mean_squared_error(points: List<Point>, line: Line) -> Result<float, StatisticsError> =
+  List.to_iter(points)
+  |> Iter.map(|(x, y)| (predict(line, x) - y) ** 2.0)
+  |> Math.mean()
+
+fn gradient_sums(points: List<Point>, line: Line) -> (float, float) =
+  List.fold(points, (0.0, 0.0), |(slope_sum, intercept_sum), (x, y)| {
+    let error = predict(line, x) - y
+    (slope_sum + error * x, intercept_sum + error)
+  })
+
+fn fit_line(points: List<Point>, initial: Line, rate: float, steps: int) -> Option<Line> {
+  let count = len(points)
+  if count == 0 then return None
+
+  let step = 2.0 * rate / (count as float)
+  var line = initial
+  for _ in 0..steps {
+    // 両方の勾配を同じ直線から求めてから更新する。
+    let (slope_sum, intercept_sum) = gradient_sums(points, line)
+    line = line with {
+      slope: line.slope - step * slope_sum,
+      intercept: line.intercept - step * intercept_sum,
+    }
+  }
+  Some(line)
+}
+
+fn main() -> int {
+  let points: List<Point> = [
+    (0.0, 1.2), (1.0, 2.8), (2.0, 5.0), (3.0, 7.3), (4.0, 8.7),
+  ]
+  let initial = Line { slope: 0.0, intercept: 0.0 }
+
+  match fit_line(points, initial, rate: 0.05, steps: 500) with
+  | Some(line) ->
+    match (mean_squared_error(points, initial), mean_squared_error(points, line)) with
+    | (Ok(before), Ok(after)) -> {
+      let _ = printf("初期 MSE = {:.4}\n", before)
+      let _ = printf("y = {:.4}x + {:.4}\n", line.slope, line.intercept)
+      let _ = printf("最終 MSE = {:.4}\n", after)
+      0
+    }
+    | (Err(error), _) | (_, Err(error)) -> {
+      let _ = println(error.message)
+      1
+    }
+  | None -> {
+    let _ = println("データ点がありません")
+    1
+  }
+}

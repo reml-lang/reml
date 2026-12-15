@@ -1,0 +1,8 @@
+{
+  "host_target": "aarch64-macos",
+  "engines": {
+    "mir": { "support": "supported", "run_supported": true },
+    "aot": { "support": "supported", "run_supported": true },
+    "llvm_jit": { "support": "supported", "run_supported": true }
+  }
+}

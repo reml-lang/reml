@@ -1,0 +1,15 @@
+{
+  "schema_version": "reml.formatter/1",
+  "profile_id": "reml.canonical",
+  "profile_version": 1,
+  "files": [
+    {
+      "path": "docs/books/programming/examples/V08/runnable/formatter_selected.reml",
+      "changed": true,
+      "mode": "canonical",
+      "semantic_preserved": true,
+      "source_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "edit_count": 1
+    }
+  ]
+}

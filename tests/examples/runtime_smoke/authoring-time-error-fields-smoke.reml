@@ -1,0 +1,30 @@
+module Runtime.Smoke.AuthoringTimeErrorFields
+
+fn pattern_text() -> Str {
+  let format = TimeFormat.Custom("yyyy")
+  let copy = format
+  match copy with
+  | TimeFormat.Rfc3339 -> "rfc3339"
+  | TimeFormat.Unix -> "unix"
+  | TimeFormat.Custom(pattern) -> pattern
+}
+
+fn main() -> Int {
+  let _ = println(pattern_text())
+  match std.time.now() with
+  | Ok(_) -> 10
+  | Err(error) -> {
+      let copy = error
+      let message: Str = copy.message
+      let _: Option<Timestamp> = error.timestamp
+      let _: Option<Str> = error.timezone
+      let _: Option<Str> = error.format_pattern
+      let _: Option<Str> = error.locale
+      let _ = println(message)
+      match copy.kind with
+      | TimeErrorKind.SystemClockUnavailable -> 0
+      | TimeErrorKind.InvalidTimezone -> 11
+      | TimeErrorKind.TimeOverflow -> 12
+      | TimeErrorKind.InvalidFormat -> 13
+    }
+}

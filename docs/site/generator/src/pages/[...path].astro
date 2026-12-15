@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import { pages, locate, render, describe } from '../lib/docs.mjs';
+
+export function getStaticPaths() {
+  return [...pages].filter(([, p]) => !p.isSite).map(([id, page]) => ({ params: { path: page.url.slice(1, -1) }, props: { id } }));
+}
+
+const page = pages.get(Astro.props.id);
+const { section, group, prev, next } = locate(page);
+const { html, headings } = render(page);
+const position = group ? group.items.findIndex((x) => x.page === page) : -1;
+// 右の目次が入らない幅では、長い文書の見出しを本文の先頭に折りたたんで置く（コード例は短いので省く）
+const inlineToc = section.key !== 'examples' && headings.length >= 3;
+const split = inlineToc ? html.indexOf('</h1>') + '</h1>'.length : 0;
+const crumbs = [
+  { label: section.title, url: section.index.url },
+  ...(group ? [{ label: group.title }] : []),
+  ...(page.isIndex ? [] : [{ label: page.title }]),
+];
+---
+<Base title={page.title} description={describe(page)} current={section.key} crumbs={crumbs}>
+  <div class:list={['layout', { 'no-toc': !headings.length }]}>
+    <aside class="sidebar">
+      <input type="checkbox" id="side-open" class="side-check">
+      <label class="side-label" for="side-open">{section.title}の構成を開閉</label>
+      <nav class="tree" aria-label={`${section.title}の構成`}>
+        <a class="tree-top" href={section.index.url} aria-current={page.isIndex ? 'page' : undefined}>{section.title}の目次</a>
+        {section.groups.map((g) => (
+          <details open={g === group}>
+            <summary class:list={[{ here: g === group }]}>{g.title}<span class="count">{g.items.length}</span></summary>
+            <ul>{g.items.map((x) => <li><a href={x.page.url} aria-current={x.page === page ? 'page' : undefined}>{x.label}</a></li>)}</ul>
+          </details>
+        ))}
+      </nav>
+    </aside>
+    <main class="main" id="main">
+      <article class="article">
+        {group && (
+          <div class="strip">
+            <div class="strip-head"><span>{group.title} の中の位置</span><span>{position + 1} / {group.items.length}</span></div>
+            <ol>{group.items.map((x, i) => <li><a href={x.page.url} title={x.label} aria-current={x.page === page ? 'page' : undefined}>{i + 1}</a></li>)}</ol>
+          </div>
+        )}
+        <p class="meta">
+          {page.updated && <span>最終更新 {page.updated}</span>}
+          {page.sourceUrl ? <a href={page.sourceUrl}>原稿を見る（{page.repoPath}）</a> : <span>原稿（{page.repoPath}）</span>}
+        </p>
+        {inlineToc ? (
+          <>
+            <div class="doc" set:html={html.slice(0, split)} />
+            <details class="toc-inline" id="page-toc">
+              <summary>このページの内容<span class="count">{headings.length}</span></summary>
+              <ol>{headings.map((h) => <li class={`lv${h.level}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+            </details>
+            <div class="doc" set:html={html.slice(split)} />
+            <a class="toc-back" href="#page-toc">目次へ ↑</a>
+          </>
+        ) : <div class="doc" set:html={html} />}
+        <nav class="pager" aria-label="前後のページ">
+          {prev ? <a href={prev.page.url}><small>← 前のページ</small><b>{prev.label}</b></a> : <span />}
+          {next ? <a class="next" href={next.page.url}><small>次のページ →</small><b>{next.label}</b></a> : <span />}
+        </nav>
+      </article>
+    </main>
+    {headings.length > 0 && (
+      <aside class="toc">
+        <p>このページの内容</p>
+        <ol>{headings.map((h) => <li class={`lv${h.level}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+      </aside>
+    )}
+  </div>
+</Base>

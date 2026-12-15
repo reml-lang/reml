@@ -1,0 +1,9 @@
+module Book.V09.FlagsArgvType
+
+use std.system.cli as Cli
+
+fn main() -> int {
+  let command = Cli.command("example", "CLI example", Cli.flag("verbose", "show details"))
+  let _ = Cli.parse(command, "--verbose")
+  0
+}

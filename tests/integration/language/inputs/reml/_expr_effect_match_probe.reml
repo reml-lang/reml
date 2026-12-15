@@ -1,0 +1,36 @@
+module samples.language_impl_samples.expr_effect_match_probe
+
+use builtin.std.errors
+
+type alias Box<T> = T
+
+type Expr =
+  | Lit(Int)
+  | Add(Box<Expr>, Box<Expr>)
+  | Get
+
+effect State : state {
+  operation get : Unit -> Int
+}
+
+fn eval(expr: Expr) -> Int =
+  match expr with
+  | Lit(n) -> n
+  | Add(l, r) -> eval(l) + eval(r)
+  | Expr.Get -> perform State.get(())
+
+fn run(expr: Expr) -> Int =
+  handle eval(expr) with handler State {
+    operation get(resume) {
+      resume(0)
+    }
+    return value {
+      value
+    }
+  }
+
+fn main() -> Int {
+  let value = run(Add(Lit(40), Get))
+  if value == 40 then { let _ = println("expr_effect_match_probe result=ok"); 0 }
+  else { let _ = println("expr_effect_match_probe result=ng"); 1 }
+}

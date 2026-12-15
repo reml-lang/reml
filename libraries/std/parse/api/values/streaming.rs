@@ -1,0 +1,37 @@
+use super::*;
+pub(super) fn contract() -> StdlibContractV3 {
+    unit_contract(
+        "10-streaming-continuation",
+        &[
+            "std.parse.stream.DemandHint",
+            "std.parse.stream.StreamOutcome",
+            "std.parse.stream.cancel",
+            "std.parse.stream.cancel_v2",
+            "std.parse.stream.config",
+            "std.parse.stream.config_v2",
+            "std.parse.stream.feeder",
+            "std.parse.stream.feeder_bytes",
+            "std.parse.stream.feeder_error_v2",
+            "std.parse.stream.finish",
+            "std.parse.stream.finish_v2",
+            "std.parse.stream.received_bytes_v2",
+            "std.parse.stream.reclaimed_bytes_v2",
+            "std.parse.stream.rest_v2",
+            "std.parse.stream.resume",
+            "std.parse.stream.resume_bytes",
+            "std.parse.stream.resume_bytes_v2",
+            "std.parse.stream.resume_v2",
+            "std.parse.stream.run_stream",
+            "std.parse.stream.run_stream_v2",
+            "std.parse.stream.state",
+            "std.parse.stream.state_v2",
+            "std.parse.stream.take_continuation",
+            "std.parse.stream.take_continuation_v2",
+            "std.parse.stream.status",
+            "std.parse.stream.status_v2",
+            "std.parse.stream.to_result",
+            "std.parse.stream.to_result_v2",
+            "std.parse.stream.with_lex",
+        ],
+    )
+}

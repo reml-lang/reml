@@ -1,0 +1,172 @@
+module samples.language_impl_samples.markdown_parser_combinator
+
+use builtin.std.collections.list as List
+use builtin.std.parse as Parse
+use builtin.std.text as Text
+use builtin.std.tools.test as Test
+
+/// std.parseで行token streamを作り、Markdown block/inline ASTを構築する版。
+type Inline = | Plain(Str) | Strong(Str) | Emphasis(Str) | Link(Str, Str)
+type Block = | Heading(Int, List<Inline>) | Paragraph(List<Inline>) | Bullet(List<Inline>) | CodeBlock(Str, Str)
+type ParseError = { code: Str, start: Int, end: Int }
+
+fn error(code: Str, start: Int, end: Int) -> ParseError = { code: code, start: start, end: end }
+
+fn read_line(source: Str, index: Int, acc: Str) -> (Str, Int) {
+  if index >= Text.len(source) then (acc, index) else {
+    let ch = Text.char_at(source, index)
+    if ch == '\n' then (acc, increment(index))
+    else read_line(source, index + 1, Text.append(acc, Text.from_char(ch)))
+  }
+}
+fn increment(value: Int) -> Int = value + 1
+
+fn combinator_word() -> Parser<Str> = Parse.rule("markdown.inline_word", Parse.identifier())
+fn expect_word(source: Str, expected: Str) -> Bool {
+  let result = Parse.run(combinator_word(), source, Parse.run_config.default())
+  match result.value with | Some(value) -> value == expected | Option.None -> false
+}
+
+fn scalar_slice(text: Str, start: Int, end: Int) -> Str = scalar_slice_at(text, start, end, Text.empty())
+fn scalar_slice_at(text: Str, index: Int, end: Int, acc: Str) -> Str {
+  if index >= end || index >= Text.len(text) then acc
+  else scalar_slice_at(text, index + 1, end, Text.append(acc, Text.from_char(Text.char_at(text, index))))
+}
+
+fn count_prefix(line: Str, ch: Char, index: Int) -> Int {
+  if index < Text.len(line) && Text.char_at(line, index) == ch then count_prefix(line, ch, index + 1)
+  else index
+}
+
+fn find_char(text: Str, target: Char, index: Int) -> Int {
+  if index >= Text.len(text) then -1
+  else if Text.char_at(text, index) == target then index
+  else find_char(text, target, index + 1)
+}
+
+fn find_pair(text: Str, first: Char, second: Char, index: Int) -> Int {
+  if index + 1 >= Text.len(text) then -1
+  else if Text.char_at(text, index) == first && Text.char_at(text, index + 1) == second then index
+  else find_pair(text, first, second, index + 1)
+}
+
+fn next_special(text: Str, index: Int) -> Int {
+  if index >= Text.len(text) then index
+  else {
+    let ch = Text.char_at(text, index)
+    if ch == '*' || ch == '[' then index else next_special(text, index + 1)
+  }
+}
+
+fn parse_inlines(text: Str, line: Int) -> Result<List<Inline>, ParseError> =
+  parse_inlines_at(text, line, 0, List.empty())
+
+fn parse_inlines_at(text: Str, line: Int, index: Int, acc: List<Inline>) -> Result<List<Inline>, ParseError> {
+  if index >= Text.len(text) then Ok(acc)
+  else if index + 1 < Text.len(text) && Text.char_at(text, index) == '*' && Text.char_at(text, index + 1) == '*' then {
+    let close = find_pair(text, '*', '*', index + 2)
+    if close < 0 then Err(error("markdown.unclosed_strong", line, line + 1))
+    else parse_inlines_at(text, line, close + 2, List.push_back(acc, Strong(scalar_slice(text, index + 2, close))))
+  } else if Text.char_at(text, index) == '*' then {
+    let close = find_char(text, '*', index + 1)
+    if close < 0 then Err(error("markdown.unclosed_emphasis", line, line + 1))
+    else parse_inlines_at(text, line, close + 1, List.push_back(acc, Emphasis(scalar_slice(text, index + 1, close))))
+  } else if Text.char_at(text, index) == '[' then {
+    let label_end = find_char(text, ']', index + 1)
+    if label_end < 0 || label_end + 1 >= Text.len(text) || Text.char_at(text, label_end + 1) != '(' then
+      Err(error("markdown.invalid_link", line, line + 1))
+    else {
+      let url_end = find_char(text, ')', label_end + 2)
+      if url_end < 0 then Err(error("markdown.unclosed_link", line, line + 1))
+      else parse_inlines_at(text, line, url_end + 1, List.push_back(acc, Link(
+        scalar_slice(text, index + 1, label_end), scalar_slice(text, label_end + 2, url_end),
+      )))
+    }
+  } else {
+    parse_inlines_at(
+      text,
+      line,
+      next_special(text, index + 1),
+      List.push_back(acc, Plain(scalar_slice(text, index, next_special(text, index + 1)))),
+    )
+  }
+}
+
+fn parse_markdown(source: Str) -> Result<List<Block>, ParseError> {
+  parse_source_blocks(source, 0, List.empty())
+}
+
+fn parse_source_blocks(source: Str, index: Int, blocks: List<Block>) -> Result<List<Block>, ParseError> {
+  if index >= Text.len(source) then Ok(blocks) else {
+    let (line, next_offset) = read_line(source, index, Text.empty())
+    if Text.len(line) == 0 then parse_source_blocks(source, next_offset, blocks)
+    else if Text.starts_with(line, "```") then parse_source_code(source, next_offset, index, scalar_slice(line, 3, Text.len(line)), Text.empty(), blocks)
+    else if count_prefix(line, '#', 0) > 0 then {
+      if count_prefix(line, '#', 0) > 6 || count_prefix(line, '#', 0) >= Text.len(line) || Text.char_at(line, count_prefix(line, '#', 0)) != ' ' then
+        Err(error("markdown.invalid_heading", index, index + count_prefix(line, '#', 0)))
+      else match parse_inlines(scalar_slice(line, count_prefix(line, '#', 0) + 1, Text.len(line)), index) with
+      | Err(problem) -> Err(problem)
+      | Ok(inlines) -> parse_source_blocks(source, next_offset, List.push_back(blocks, Heading(count_prefix(line, '#', 0), inlines)))
+    } else if Text.starts_with(line, "- ") then match parse_inlines(scalar_slice(line, 2, Text.len(line)), index) with
+    | Err(problem) -> Err(problem)
+    | Ok(inlines) -> parse_source_blocks(source, next_offset, List.push_back(blocks, Bullet(inlines)))
+    else match parse_inlines(line, index) with
+    | Err(problem) -> Err(problem)
+    | Ok(inlines) -> parse_source_blocks(source, next_offset, List.push_back(blocks, Paragraph(inlines)))
+  }
+}
+
+fn parse_source_code(source: Str, index: Int, start: Int, lang: Str, code: Str, blocks: List<Block>) -> Result<List<Block>, ParseError> {
+  if index >= Text.len(source) then Err(error("markdown.unclosed_code_block", start, Text.len(source))) else {
+    let (line, next_offset) = read_line(source, index, Text.empty())
+    if line == "```" then parse_source_blocks(source, next_offset, List.push_back(blocks, CodeBlock(lang, code)))
+    else {
+      let joined = if Text.len(code) == 0 then line else Text.append(Text.append(code, "\n"), line)
+      parse_source_code(source, next_offset, start, lang, joined, blocks)
+    }
+  }
+}
+
+fn inline_weight(items: List<Inline>) -> Int {
+  match List.pop_front(items) with
+  | Option.None -> 0
+  | Some((item, rest)) -> inline_item_weight(item) + inline_weight(rest)
+}
+fn inline_item_weight(item: Inline) -> Int {
+  match item with | Plain(_) -> 1 | Strong(_) -> 2 | Emphasis(_) -> 2 | Link(_, _) -> 3
+}
+fn block_weight(block: Block) -> Int {
+  match block with
+  | Heading(level, items) -> level + inline_weight(items)
+  | Paragraph(items) -> 1 + inline_weight(items)
+  | Bullet(items) -> 2 + inline_weight(items)
+  | CodeBlock(_, _) -> 4
+}
+fn document_weight(blocks: List<Block>) -> Int {
+  match List.pop_front(blocks) with
+  | Option.None -> 0
+  | Some((block, rest)) -> block_weight(block) + document_weight(rest)
+}
+
+fn expect_error(source: Str, code: Str, start: Int, end: Int) -> Bool {
+  match parse_markdown(source) with
+  | Ok(_) -> false
+  | Err(problem) -> problem.code == code && problem.start == start && problem.end == end
+}
+fn debug_parse(source: Str) -> Int {
+  match parse_markdown(source) with
+  | Ok(blocks) -> document_weight(blocks)
+  | Err(_) -> -1
+}
+
+fn main() -> Int {
+  let normal = "# 日本語 **Reml**\n- [仕様](https://example.test)\n```reml\nlet x = 1\n```\n"
+  if debug_parse(normal) != 13 then Test.fail("markdown combinator normal case 1 failed")
+  else if debug_parse("paragraph *em*\n") != 4 then Test.fail("markdown combinator normal case 2 failed")
+  else if !expect_error("####### bad\n", "markdown.invalid_heading", 0, 7) then Test.fail("markdown combinator negative case 1 failed")
+  else if !expect_error("text **open\n", "markdown.unclosed_strong", 0, 1) then Test.fail("markdown combinator negative case 2 failed")
+  else if !expect_error("```\nbody\n", "markdown.unclosed_code_block", 0, 9) then Test.fail("markdown combinator negative case 3 failed")
+  else if !expect_word("heading", "heading") then Test.fail("markdown combinator std.parse case 1 failed")
+  else if !expect_word("日本語", "日本語") then Test.fail("markdown combinator std.parse case 2 failed")
+  else { let _ = println("markdown_parser_combinator result=ok"); 0 }
+}

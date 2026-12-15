@@ -1,0 +1,15 @@
+module Spec.Language.Chapter1.ControlFlow.IfExprMissingElse
+
+use std.errors
+
+// BNF: IfExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
+// else を省略したまま Int を返そうとしており、Unit 以外の戻り値は許可されない想定の診断例。
+fn choose(flag: Bool) -> Int {
+  if flag then {
+    1
+  }
+}
+
+fn main() -> Int {
+  choose(true)
+}

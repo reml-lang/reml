@@ -1,0 +1,21 @@
+module Spec.GapClosure.Std.Data.S01
+
+use builtin.std.encode.schema
+
+fn quality_api_smoke(
+  samples: Iter<Json>,
+  row: Int,
+  rows: Iter<Int>,
+  rules: List<DataQualityRule<Int>>
+) -> Result<Int, DataError> {
+  let _ = try std.encode.schema.infer_schema(samples)
+  let _ = std.encode.schema.validate_data_quality(rows, rules)
+  std.encode.schema.auto_fix_quality_issues(row, rules)
+}
+
+fn main() -> Int {
+  let _ = println("[data-s01] start")
+  let _ = println("[data-s01] quality API signature wired")
+  let _ = println("[data-s01] end")
+  0
+}

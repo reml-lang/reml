@@ -1,0 +1,66 @@
+module Examples.Audio.Wake
+use package(AudioProfile).profile.audio as Audio
+use package(GuiProfile).profile.gui as Low
+use package(Events).events as Events
+use package(Sound).sound as Sound
+
+type Msg = Began | Done | Other
+
+fn message(event: AudioNotice) -> Msg =
+  match event.kind with
+  | .Started -> .Began
+  | .Ended -> .Done
+  | _ -> .Other
+
+fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>) -> Result<int, AudioError> {
+  try let blank = Sound.render_wav(s, Sound.frames(480))
+  try let clip = Sound.decode(s, blank.wav)
+  try Sound.connect_output(s)
+  try let at = Sound.next_frame(s)
+  try Sound.play_at(s, clip, at)
+  try Sound.pump(s, Sound.frames(480))
+  try Audio.wake_at_remaining(s, win, 0)
+  for i in 0..12 {
+    match Events.receive(events, 2000) with
+    | Err(_) -> return Ok(11)
+    | Ok(event) -> match event.body with
+      | .Empty -> return Ok(12)
+      | .Wake -> {
+          try let first = Sound.message(s, message)
+          try let last = Sound.message(s, message)
+          try let empty = Sound.message(s, message)
+          if first == Some(Msg.Began) && last == Some(Msg.Done) && empty == None then return Ok(0)
+          return Ok(13)
+        }
+      | _ -> ()
+  }
+  Ok(14)
+}
+
+fn play(win: Window, events: EventStream<GuiEvent>) -> Result<int, AudioError> {
+  let format: AudioFormat = { rate: 48000, channels: 2, voices: 1, buses: 1, clips: 1 }
+  try var session = Sound.offline(format)
+  let result = drive(session, win, events)
+  try Sound.close(session)
+  result
+}
+
+fn run() -> Result<int, GuiError> {
+  let options: ApplicationOptions = { identifier: "dev.reml.sound", display_name: "通知", background: true }
+  let size: WindowOptions = { title: "通知", width: 160, height: 80, visible: false }
+  try var app = Low.application(options)
+  let outcome = match Low.events(app) with
+    | Err(e) -> Err(e)
+    | Ok(events) -> match Low.window(app, size) with
+      | Err(e) -> Err(e)
+      | Ok(win) -> match play(win, events) with
+        | Err(error) -> { let _ = println(error.code); Ok(10) }
+        | Ok(code) -> Ok(code)
+  try Low.close(app)
+  outcome
+}
+
+fn main() -> int =
+  match run() with
+  | Err(e) -> { let _ = println(e.message); 1 }
+  | Ok(code) -> code

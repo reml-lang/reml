@@ -1,0 +1,13 @@
+---
+import { render } from '../lib/docs.mjs';
+
+const { page } = Astro.props;
+const { html } = render(page);
+---
+<main class:list={['wide', 'entry', { home: page.url === '/' }]} id="main">
+  <div class="doc" set:html={html} />
+  <p class="meta">
+    {page.updated && <span>最終更新 {page.updated}</span>}
+    {page.sourceUrl ? <a href={page.sourceUrl}>原稿を見る（{page.repoPath}）</a> : <span>原稿（{page.repoPath}）</span>}
+  </p>
+</main>

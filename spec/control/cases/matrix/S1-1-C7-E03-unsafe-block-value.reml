@@ -1,0 +1,12 @@
+module Spec.Matrix.S1_1.C7.UnsafeBlockValue
+
+use std.errors
+
+fn main() -> Int {
+  let base = 10
+  let value = unsafe {
+    let inc = 2
+    base + inc
+  }
+  value
+}

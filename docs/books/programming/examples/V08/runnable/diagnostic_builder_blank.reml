@@ -1,0 +1,8 @@
+module Book.V08.DiagnosticBuilderBlank
+
+use std.errors.diagnostic as Diag
+
+fn main() -> int {
+  let _ = Diag.builder("   ").finish()
+  0
+}

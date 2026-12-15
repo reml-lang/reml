@@ -1,0 +1,404 @@
+{
+  "schemaVersion": "reml.stdlib-scope-delta/1",
+  "source": "compiler/contracts/data/stdlib_api_manifest.json",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "baseline": {
+    "values": 599,
+    "types": 258,
+    "constructors": 246,
+    "total": 1103
+  },
+  "current": {
+    "values": 1125,
+    "types": 572,
+    "constructors": 585,
+    "total": 2282
+  },
+  "deltas": [
+    {
+      "deltaId": "STD-PARSE-G5-ADD-value-std-parse-lexer_spec-decode",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G5-lexer-engine.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.lexer_spec.decode",
+      "affectedGate": "G5 lexer engine and lossless token stream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lexer_engine.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G5-ADD-value-std-parse-tokenize",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G5-lexer-engine.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.tokenize",
+      "affectedGate": "G5 lexer engine and lossless token stream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lexer_engine.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G5-ADD-value-std-parse-lexer_output-to_json",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G5-lexer-engine.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.lexer_output.to_json",
+      "affectedGate": "G5 lexer engine and lossless token stream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lexer_engine.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G5-ADD-type-LexerSpec",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G5-lexer-engine.md",
+      "beforeKey": null,
+      "afterKey": "type:LexerSpec",
+      "affectedGate": "G5 lexer engine and lossless token stream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lexer_engine.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G5-ADD-type-LexerOutput",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G5-lexer-engine.md",
+      "beforeKey": null,
+      "afterKey": "type:LexerOutput",
+      "affectedGate": "G5 lexer engine and lossless token stream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lexer_engine.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G6-ADD-value-std-parse-run_tokens",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G6-token-input.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.run_tokens",
+      "affectedGate": "G6 generic input and token parser",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G6-ADD-value-std-parse-token_any",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G6-token-input.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.token_any",
+      "affectedGate": "G6 generic input and token parser",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G6-ADD-value-std-parse-token_kind",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G6-token-input.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.token_kind",
+      "affectedGate": "G6 generic input and token parser",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G6-ADD-value-std-parse-token_lexeme",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G6-token-input.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.token_lexeme",
+      "affectedGate": "G6 generic input and token parser",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G6-ADD-value-std-parse-token_position",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G6-token-input.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.token_position",
+      "affectedGate": "G6 generic input and token parser",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G9-ADD-value-std-parse-stream-config",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G9-streaming-lifecycle.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.config",
+      "affectedGate": "G9 streaming lifecycle",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G9-ADD-value-std-parse-stream-feeder",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G9-streaming-lifecycle.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.feeder",
+      "affectedGate": "G9 streaming lifecycle",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G9-ADD-value-std-parse-stream-run_stream",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G9-streaming-lifecycle.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.run_stream",
+      "affectedGate": "G9 streaming lifecycle",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G9-ADD-value-std-parse-stream-take_continuation",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G9-streaming-lifecycle.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.take_continuation",
+      "affectedGate": "G9 streaming lifecycle",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G9-ADD-value-std-parse-stream-resume",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G9-streaming-lifecycle.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.resume",
+      "affectedGate": "G9 streaming lifecycle",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G9-ADD-value-std-parse-stream-status",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G9-streaming-lifecycle.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.status",
+      "affectedGate": "G9 streaming lifecycle",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G9-ADD-value-std-parse-stream-to_result",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G9-streaming-lifecycle.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.to_result",
+      "affectedGate": "G9 streaming lifecycle",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-any",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.any",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-byte",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.byte",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-byte_range",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.byte_range",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-take",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.take",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-u8",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.u8",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-u16_be",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.u16_be",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-u16_le",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.u16_le",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-u32_be",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.u32_be",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-u32_le",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.u32_le",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-remaining",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.remaining",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-length_prefixed_u8",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.length_prefixed_u8",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-length_prefixed_u16_be",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.length_prefixed_u16_be",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-bytes-length_prefixed_u16_le",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.bytes.length_prefixed_u16_le",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-run_bytes",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.run_bytes",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-stream-feeder_bytes",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.feeder_bytes",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G10-ADD-value-std-parse-stream-resume_bytes",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G10-binary-parsing.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.stream.resume_bytes",
+      "affectedGate": "G10 binary parsing and bounded substream",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/stream.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G11-ADD-value-std-parse-observe",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G11-cross-engine-performance-safety-observability.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.observe",
+      "affectedGate": "G11 parser observability",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    },
+    {
+      "deltaId": "STD-PARSE-G11-ADD-value-std-parse-observe_bytes",
+      "judgmentOwner": "docs/plans/reml-std-parse-practicalization-20260829/judgments/G11-cross-engine-performance-safety-observability.md",
+      "beforeKey": null,
+      "afterKey": "value:std.parse.observe_bytes",
+      "affectedGate": "G11 parser observability",
+      "evidence": [
+        "docs/plans/reml-std-parse-practicalization-20260829/README.md",
+        "libraries/std/parse/plan/src/lib.rs"
+      ]
+    }
+  ]
+}

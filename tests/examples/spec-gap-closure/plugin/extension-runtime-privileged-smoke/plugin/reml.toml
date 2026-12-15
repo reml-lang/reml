@@ -1,0 +1,21 @@
+[project]
+name = "plugin.demo.runtime_privileged_smoke"
+version = "0.1.0"
+kind = "plugin"
+
+[run.target]
+capabilities = [
+  { id = "plugin.demo.runtime_privileged_smoke.audit", stage = "beta", declared_effects = ["security"] }
+]
+
+[plugin]
+plugin_id = "plugin.demo.runtime_privileged_smoke"
+plugin_version = "0.1.0"
+capabilities = ["plugin.demo.runtime_privileged_smoke.audit"]
+stage = "at_least:beta"
+
+[[plugin.runtime_artifacts]]
+kind = "wasm"
+target = "native"
+path_or_uri = "../extension-runtime-smoke/plugin/plugin.wasm"
+capability_profile = "privileged"

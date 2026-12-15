@@ -1,0 +1,11 @@
+module Examples.Interpreter.PatternMatch
+
+fn choose(value: Int64) -> Int64 {
+  match value with
+    0 -> 10
+    selected -> selected + 1
+}
+
+fn main() -> Int64 {
+  choose(41)
+}

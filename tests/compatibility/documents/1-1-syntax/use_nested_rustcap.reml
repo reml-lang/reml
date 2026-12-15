@@ -1,0 +1,18 @@
+fn __rustcap_guard__(unit: i64) = unit
+
+// Rust Frontend は先頭に `fn` / `effect` 以外を受け付けないため、
+// 構文検証時はダミー関数の直後に use を配置する。
+use builtin.std.parse.{Lex, Op.{Infix, Prefix as PrefixOp}}
+use builtin.std.errors.{Report as DiagnosticReport, Severity}
+
+fn highlight(source: Text) =
+  let tokens = Lex::tokenize(source)
+  tokens
+    |> map(|token| token.lexeme)
+    |> join(", ")
+
+fn summarize(report: DiagnosticReport) =
+  match report with
+  | DiagnosticReport::Error(message) -> "error: " + message
+  | DiagnosticReport::Warning(message) -> "warn: " + message
+  | _ -> "info"

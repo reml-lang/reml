@@ -1,0 +1,47 @@
+# G10 binary parsing / bounded substream evidence
+
+実施日: 2026-08-29
+
+## 1. 正準実装
+
+- 意味論 owner: `compiler/parse-plan/src/lib.rs`
+- streaming owner: `compiler/parse-plan/src/stream.rs`
+- input kind: `bytes`
+- batch entry: `execute_bytes`
+- streaming entry: `PlanStreamSession::new_owned_bytes`
+
+byte literal / range、fixed-width unsigned integer、endianness、byte take、remaining length、length-prefixed bounded substreamを`ParserPlan` nodeとして追加した。batchとstreamingは同じbyte cursor evaluatorを使い、interpreter/runtime固有parserへfallbackしない。
+
+## 2. 公開 surface と ABI
+
+`std.parse.bytes`へ`any`、`byte`、`byte_range`、`take`、`u8`、`u16_be`、`u16_le`、`u32_be`、`u32_le`、`remaining`、3種の`length_prefixed_*`を追加した。実行面は`run_bytes`、streaming面は`feeder_bytes`と`resume_bytes`を追加した。
+
+parse familyは181 valueで、50 direct / 119 custom / 12 unsupportedである。canonical manifestはvalue 630、type 260、constructor 246、合計1136である。追加16 operationはすべてdirect native providerを持ち、frontend、MIR dispatch、LLVM direct declaration、runtime exportへ同じcanonical IDから射影される。
+
+## 3. safety / diagnostic
+
+- prefix、field end、offsetはchecked arithmeticで計算する。
+- widthは1 / 2 / 4だけを受理し、`u64`はReml `Int`へ安全に射影できないためv1では公開しない。
+- `max_length`超過は`parse.binary.length_limit_exceeded`、入力不足は`parse.binary.incomplete`、overflowは対応する`parse.binary.*_overflow`、body未消費は`parse.binary.substream_remaining`でfail-closedにする。
+- streamingはfinish前の不足を`need_more`として保ち、finish後にだけ`incomplete`へ確定する。
+- runtime ABIはcanonical diagnostic codeを汎用`parse.plan.failure`へ潰さず保持する。
+
+## 4. 検証結果
+
+| 検証 | 結果 | Oracle |
+|---|---|---|
+| `reml_parse_plan` | 39 pass | endian、TLV、bounded body、overflow、oversize、truncated、全split |
+| runtime `canonical_binary*` | pass | BE/LE、batch TLV、stable incomplete、全split streaming |
+| interpreter | 42 library tests + binary fixture pass | shared plan、public byte operations |
+| frontend contract tests | 19 pass | family projectionと公開型登録 |
+| contract projection | 181 = 50 direct + 119 custom + 12 unsupported | manifest / ABI / frontend / backend drift |
+| public batch/stream fixture | exit 0、stdout `4660` | header + length-prefixed body |
+| native AOT fixture | exit 0、stdout `4660` | direct ABI provider |
+| MIR/native diff | empty | stdout byte identity |
+| relevant clippy | `-D warnings` pass | parse-plan、contracts、interpreter、runtime、frontend、backend |
+
+公開 fixture は`tests/examples/runtime_smoke/std-parse-binary-tlv-g10-smoke.reml`、再現scriptは`scripts/verify-g10-binary-parity.sh`である。MIR、LLVM IR、native executable、stdout、diffは`reports/build-artifacts/std-parse-practicalization/g10-binary-20260829/`に保存した。
+
+## 5. 判定
+
+TLVとheader/bodyがbatch / streaming、MIR / native AOTで一致し、endianness、checked offset、field上限、substream完全消費、truncated/incompleteを構造化診断で安全に閉じた。G10をpassとする。

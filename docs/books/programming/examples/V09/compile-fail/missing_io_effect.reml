@@ -1,0 +1,8 @@
+module Book.V09.IoReaderType
+
+use std.io as IO
+
+fn main() -> int {
+  let _ = IO.open("source")
+  0
+}

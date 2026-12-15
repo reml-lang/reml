@@ -1,0 +1,49 @@
+module Runtime.Smoke.P50EncodeSchemaSecondValues
+
+use std.collections.list as List
+use std.encode.schema as Schema
+
+fn compile_quality(value: Int, rules: List<DataQualityRule<Int>>) -> Result<Int, DataError> {
+  Schema.auto_fix_quality_issues(value, rules)
+}
+
+fn compile_metrics(stats: ColumnStats) -> List<MetricPoint<Float>> {
+  Schema.as_metric(stats)
+}
+
+fn compile_patch(schema: Schema<Json>, patch: Patch<Json>) -> Schema<Json> {
+  Schema.apply_patch(schema, patch)
+}
+
+fn compile_version(old: Schema<Json>, next: Schema<Json>) -> Result<SchemaVersion, SchemaVersionError> {
+  Schema.auto_version_schema(old, next)
+}
+
+fn compile_compatibility(old: SchemaVersion, next: SchemaVersion) -> CompatibilityResult {
+  Schema.check_compatibility(old, next)
+}
+
+fn compile_patch_release(schema: Schema<Json>, patch: Patch<Json>) -> Int {
+  let _ = Schema.apply_patch(schema, patch)
+  0
+}
+
+fn compile_metrics_release(stats: ColumnStats) -> Int {
+  let _ = Schema.as_metric(stats)
+  0
+}
+
+fn compile_version_release(old: Schema<Json>, next: Schema<Json>) -> Int {
+  let _ = Schema.auto_version_schema(old, next)
+  0
+}
+
+fn compile_compatibility_release(old: SchemaVersion, next: SchemaVersion) -> Int {
+  let _ = Schema.check_compatibility(old, next)
+  0
+}
+
+fn main() -> Int {
+  let _ = compile_quality(7, List.empty())
+  0
+}

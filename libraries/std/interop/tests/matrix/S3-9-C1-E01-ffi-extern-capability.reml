@@ -1,0 +1,50 @@
+module Spec.Matrix.S3_9.C1.FfiExternCapability
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+
+type alias Path = Str
+
+type FfiSignature = { name: Str }
+
+type FfiArgs = { raw: List<Str> }
+
+type FfiValue = { raw: Str }
+
+type FfiError = { message: Str }
+
+type LibraryHandle = { id: Str }
+
+type SymbolHandle = { name: Str }
+
+type FfiSecurity = {
+  allowed_libraries: Option<List<Path>>,
+  signature_verification: Bool,
+  sandbox_calls: Bool,
+}
+
+type FfiCapability = {
+  load_library: (Path, FfiSecurity) -> Result<LibraryHandle, FfiError>,
+  resolve_symbol: (LibraryHandle, Str) -> Result<SymbolHandle, FfiError>,
+  verify_abi: (SymbolHandle, FfiSignature) -> Result<(), FfiError>,
+  call_function: (SymbolHandle, FfiArgs) -> Result<FfiValue, FfiError>,
+}
+
+extern "C" {
+  fn strlen(ptr: Ptr<UInt8>) -> Int;
+}
+fn main() -> Int {
+  let _capability = {
+    load_library: |path, _security| Ok({ id: path }),
+    resolve_symbol: |_lib, name| Ok({ name: name }),
+    verify_abi: |_symbol, _sig| Ok(()),
+    call_function: |_symbol, _args| Ok({ raw: "ok" }),
+  }
+  0
+}

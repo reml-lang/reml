@@ -1,0 +1,10 @@
+fn convert(value: i64) -> i64 {
+  defer { let _ = std.io.println("内側") }
+  let _ = value as char
+  let _ = std.io.println("到達不可")
+  42
+}
+fn main() -> i64 {
+  defer { let _ = std.io.println("外側") }
+  convert(55296)
+}

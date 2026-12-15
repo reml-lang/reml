@@ -1,0 +1,13 @@
+trait Measure<T> {
+  fn measure(value: T) -> int
+}
+
+impl Measure<int> for int {
+  fn measure(value: int) -> int = value
+}
+
+fn main() -> int {
+  let first = Measure.measure(20)
+  let second = via(Measure<int> for int)::measure(22)
+  first + second
+}

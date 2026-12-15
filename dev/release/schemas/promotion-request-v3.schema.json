@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/promotion-request-v3.schema.json",
+  "title": "Reml公開検査の要求 v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact_sha256"],
+  "properties": {
+    "schema": { "const": "reml.promotion-request/3" },
+    "artifact_sha256": { "$ref": "#/$defs/digest" },
+    "artifact_signature": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key_id", "signature"],
+          "properties": {
+            "key_id": { "type": "string", "minLength": 1 },
+            "signature": { "$ref": "#/$defs/signature" }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gate", "status", "artifact_sha256", "evidence_sha256"],
+        "properties": {
+          "gate": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["pass", "fail", "unknown"] },
+          "artifact_sha256": { "$ref": "#/$defs/digest" },
+          "evidence_sha256": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "approvals": { "type": "array", "items": { "$ref": "#/$defs/approval" } }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "signature": { "type": "string", "pattern": "^[0-9a-fA-F]{128}$" },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate", "approver", "artifact_sha256", "evidence_sha256", "reason", "expires_at_epoch_seconds", "signature"],
+      "properties": {
+        "gate": { "type": "string", "minLength": 1 },
+        "approver": { "type": "string", "minLength": 1 },
+        "artifact_sha256": { "$ref": "#/$defs/digest" },
+        "evidence_sha256": { "$ref": "#/$defs/digest" },
+        "reason": { "type": "string", "minLength": 1 },
+        "expires_at_epoch_seconds": { "type": "integer", "minimum": 0 },
+        "signature": { "$ref": "#/$defs/signature" }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+module Spec.Matrix.S1_1.B4d.ImplItemTypeDecl
+
+type Tray<T> = | Tray(T)
+
+impl<T> Tray<T> {
+  type alias Item = T
+}
+
+fn main() -> Int {
+  0
+}

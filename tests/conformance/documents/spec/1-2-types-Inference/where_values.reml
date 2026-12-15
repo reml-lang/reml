@@ -1,0 +1,15 @@
+trait Score<T> {
+  fn score(value: T) -> int
+}
+
+impl Score<int> for int {
+  fn score(value: int) -> int = value
+}
+
+impl Score<bool> for bool {
+  fn score(value: bool) -> int = if value then 2 else 0
+}
+
+fn read_score<T>(value: T) -> int where Score<T> = Score.score(value)
+
+fn main() -> int = read_score(40) + read_score(true)

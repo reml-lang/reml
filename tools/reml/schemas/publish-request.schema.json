@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/publish-request.schema.json",
+  "title": "Reml publish request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "package", "metadata", "distribution", "revalidation", "signature", "public_key", "idempotency_key"],
+  "properties": {
+    "license_decision": { "$ref": "#/$defs/licenseDecision" },
+    "schema": { "const": "reml.publish-request/1" },
+    "package": { "type": "string", "minLength": 1 },
+    "metadata": { "$ref": "run-artifact-metadata.schema.json" },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "files"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "discovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["compatibility_level", "runtime", "targets", "required_capabilities"],
+          "properties": {
+            "compatibility_level": { "enum": ["Stable", "Preview", "Experimental"] },
+            "runtime": { "type": "string", "minLength": 1 },
+            "targets": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["kind", "os", "arch"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": { "const": "native" },
+                      "os": { "type": "string", "minLength": 1 },
+                      "arch": { "type": "string", "minLength": 1 }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": ["kind", "target"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": { "const": "wasm" },
+                      "target": { "enum": ["wasm32-unknown-unknown", "wasm32-wasip2"] }
+                    }
+                  }
+                ]
+              }
+            },
+            "required_capabilities": { "$ref": "#/$defs/uniqueNames" },
+            "features": { "$ref": "#/$defs/uniqueNames" },
+            "dsl_capabilities": { "$ref": "#/$defs/uniqueNames" },
+            "effects": { "$ref": "#/$defs/uniqueNames" }
+          }
+        },
+        "license": { "type": "string", "minLength": 1 },
+        "linked_inputs": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["package", "version", "files"],
+            "properties": {
+              "package": { "type": "string" },
+              "version": { "type": "string" },
+              "license": { "type": "string" },
+              "files": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sha256", "contents"],
+            "properties": {
+              "sha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+              "contents": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "revalidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reused_binary", "regenerated_distribution", "changed_distribution_inputs"],
+      "properties": {
+        "reused_binary": { "type": "boolean" },
+        "regenerated_distribution": { "type": "boolean" },
+        "changed_distribution_inputs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "signature": { "type": "string", "pattern": "^[0-9A-Fa-f]{128}$" },
+    "public_key": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+    "publication_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registry", "name", "size", "sha256", "language", "signature"],
+      "properties": {
+        "registry": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "size": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "language": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["profile_id", "profile_version", "edition", "reader_mode"],
+          "properties": {
+            "profile_id": { "type": "string", "minLength": 1 },
+            "profile_version": { "type": "integer", "minimum": 1 },
+            "edition": { "type": "string", "minLength": 1 },
+            "reader_mode": { "type": "string", "minLength": 1 }
+          }
+        },
+        "signature": { "type": "string", "pattern": "^[0-9a-f]{128}$" }
+      }
+    },
+    "idempotency_key": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" }
+  },
+  "$defs": {
+    "uniqueNames": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "licenseDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_version", "effective_from_unix", "distribution_sha256", "status", "findings", "exceptions"],
+      "properties": {
+        "policy_version": { "type": "string", "minLength": 1 },
+        "effective_from_unix": { "type": "integer", "minimum": 0 },
+        "distribution_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "status": { "enum": ["allowed", "unverified", "review_required", "rejected"] },
+        "policy_source": { "enum": ["saved", "registry"] },
+        "registry": { "type": "string", "minLength": 1 },
+        "change": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["previous_policy", "previous_status", "reasons"],
+          "properties": {
+            "previous_policy": { "type": "string" },
+            "previous_status": { "enum": ["allowed", "unverified", "review_required", "rejected"] },
+            "reasons": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rule", "component", "message"],
+            "properties": {
+              "rule": { "type": "string" },
+              "component": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        },
+        "exceptions": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

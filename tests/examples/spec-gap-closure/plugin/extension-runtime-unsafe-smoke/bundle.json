@@ -1,0 +1,17 @@
+{
+  "bundle_id": "bundle.demo.runtime_unsafe_smoke",
+  "bundle_version": "0.1.0",
+  "plugins": [
+    {
+      "manifest_path": "plugin/reml.toml",
+      "runtime_artifacts": [
+        {
+          "kind": "wasm",
+          "target": "native",
+          "path_or_uri": "../extension-runtime-smoke/plugin/plugin.wasm",
+          "capability_profile": "unsafe"
+        }
+      ]
+    }
+  ]
+}

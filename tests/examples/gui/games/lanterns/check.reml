@@ -1,0 +1,30 @@
+fn press(m: Model, key: Action) -> Model {
+  let input: Game.Input<Action> = {
+    number: 1, held: [key], edges: [{ action: key, down: true, poll: 1 }]
+  }
+  update(m, input, { samples: [] })
+}
+
+fn show(m: Model) {
+  for lamp in m.lamps {
+    let _ = print(if lamp then "●" else "○")
+  }
+  let _ = println("　{m.moves} 手")
+}
+
+fn main() -> int {
+  let start = initial()
+  show(start)
+  let second = press(start, .Right)
+  let first = press(second, .Switch)
+  show(first)
+  let held: Game.Input<Action> = { number: 2, held: [Action.Switch], edges: [] }
+  assert(update(first, held, { samples: [] }).moves == 1)
+  let fifth = press(press(first, .Left), .Left)
+  let done = press(fifth, .Switch)
+  show(done)
+  assert(solved(done))
+  assert(press(done, .Switch).moves == 2)
+  show(press(done, .Reset))
+  0
+}

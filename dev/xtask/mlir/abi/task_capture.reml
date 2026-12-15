@@ -1,0 +1,8 @@
+fn add(value: i64) -> i64 = value + 2
+fn start(n: i64) -> Task<i64> = spawn async { add(n) }
+fn main() -> i64 {
+  let task = start(40)
+  match join task with
+  | Ok(n) -> n
+  | Err(_) -> 1
+}

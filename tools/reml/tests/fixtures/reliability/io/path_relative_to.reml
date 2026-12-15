@@ -1,0 +1,81 @@
+use std.path as Path
+
+fn relative_is(style: PathStyle, base: Str, target: Str, expected: Str) -> Bool {
+  match (
+    Path.parse_with_style(base, style),
+    Path.parse_with_style(target, style),
+    Path.parse_with_style(expected, style),
+  ) with
+  | (Ok(from), Ok(to), Ok(want)) ->
+    match Path.relative_to(target: to, base: from) with
+    | Ok(result) -> !Path.is_absolute(result) && Path.to_string(result) == expected && result == want
+    | Err(_) -> false
+  | _ -> false
+}
+
+fn reason_is(
+  base_style: PathStyle,
+  base: Str,
+  target_style: PathStyle,
+  target: Str,
+  expected: PathErrorKind,
+  offending: Str,
+) -> Bool {
+  match (Path.parse_with_style(base, base_style), Path.parse_with_style(target, target_style)) with
+  | (Ok(from), Ok(to)) ->
+    match Path.relative_to(from, to) with
+    | Err(error) ->
+      match error.path with
+      | Some(path) -> error.kind == expected && path == offending && error.message != ""
+      | None -> false
+    | Ok(_) -> false
+  | _ -> false
+}
+
+fn invalid_path_is_rejected() -> Bool {
+  match Path.relative_to(Path.from_string(""), Path.from_string("a")) with
+  | Err(error) -> error.kind == PathErrorKind.Empty
+  | Ok(_) -> false
+}
+
+fn drive_looking_component_stays_relative() -> Bool {
+  match (
+    Path.parse_with_style("C:/root", PathStyle.Windows),
+    Path.parse_with_style("C:/root/D:component", PathStyle.Windows),
+  ) with
+  | (Ok(base), Ok(target)) ->
+    match Path.relative_to(base, target) with
+    | Ok(relative) ->
+      match Path.normalize_lexically(relative) with
+      | Ok(normalized) -> normalized == relative && Path.to_string(relative) == ".\\D:component"
+      | Err(_) -> false
+    | Err(_) -> false
+  | _ -> false
+}
+
+fn main() -> Int {
+  let posix = PathStyle.Posix
+  let windows = PathStyle.Windows
+  let root = PathErrorKind.RootMismatch
+  let context = PathErrorKind.MissingBaseContext
+  if !relative_is(posix, "/tree//./a", "/tree/a", ".") then 1
+  else if !relative_is(posix, "/tree/a", "/tree/b", "../b") then 2
+  else if !relative_is(posix, "tree/a", "tree/a/sub", "sub") then 3
+  else if !relative_is(posix, "../tree/a", "../tree/b", "../b") then 4
+  else if !relative_is(posix, "tree/a", "../x", "../../../x") then 5
+  else if !relative_is(windows, "c:/Tree/a", "C:/tree/b", "..\\b") then 6
+  else if !relative_is(windows, "//SERVER/Share/a", "//server/share/b", "..\\b") then 7
+  else if !relative_is(windows, "C:a", "c:b", "..\\b") then 8
+  else if !relative_is(windows, "\\a", "\\b", "..\\b") then 9
+  else if !reason_is(windows, "C:/a", windows, "D:/a", root, "D:/a") then 10
+  else if !reason_is(windows, "//server/one/a", windows, "//server/two/a", root, "//server/two/a") then 11
+  else if !reason_is(posix, "/a", posix, "a", PathErrorKind.MixedAbsoluteRelative, "a") then 12
+  else if !reason_is(posix, "a", posix, "/a", PathErrorKind.MixedAbsoluteRelative, "/a") then 13
+  else if !reason_is(posix, "a", windows, "a", PathErrorKind.StyleMismatch, "a") then 14
+  else if !reason_is(posix, "../a", posix, "b", context, "../a") then 15
+  else if !reason_is(windows, "C:a", windows, "b", context, "b") then 16
+  else if !reason_is(windows, "\\a", windows, "C:/b", context, "C:/b") then 17
+  else if !drive_looking_component_stays_relative() then 18
+  else if !invalid_path_is_rejected() then 19
+  else 42
+}

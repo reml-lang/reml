@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/editor-measurement-summary-v3.schema.json",
+  "title": "Reml custom canvas editor measurement summary v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "prototype", "workload", "build_profile", "environment", "total_events", "successful_events", "failed_events", "incomplete_events", "warmup_excluded", "metrics_ns"],
+  "properties": {
+    "schema": { "const": "reml.editor-measurement-summary/3" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "prototype": { "type": "string", "minLength": 1 },
+    "workload": { "type": "string", "minLength": 1 },
+    "build_profile": { "enum": ["release", "debug"] },
+    "environment": { "$ref": "editor-measurement.schema.json#/definitions/environment" },
+    "total_events": { "type": "integer", "minimum": 1 },
+    "successful_events": { "type": "integer", "minimum": 0 },
+    "failed_events": { "type": "integer", "minimum": 0 },
+    "incomplete_events": { "type": "integer", "minimum": 0 },
+    "warmup_excluded": { "type": "integer", "minimum": 0 },
+    "metrics_ns": {
+      "type": "object",
+      "additionalProperties": { "$ref": "editor-measurement-summary.schema.json#/definitions/metric" }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+module examples.ffi.macos.dispatch_async
+
+extern "C" {
+  @target("arm64-apple-darwin")
+  @link_name("dispatch_get_main_queue")
+  @callconv("aapcs64")
+  // borrowed returnはownership v1の選定外であり、この宣言はbackendでfail-closedになる。
+  fn dispatch_get_main_queue() -> Ptr<UInt8>;
+
+  @target("arm64-apple-darwin")
+  @link_name("dispatch_async_f")
+  @callconv("aapcs64")
+  @ownership(parameter: "queue", mode: "borrowed", lifetime: "call", mutability: "const")
+  @ownership(parameter: "context", mode: "borrowed", lifetime: "call", mutability: "const")
+  @ownership(parameter: "work", mode: "borrowed", lifetime: "call", mutability: "const")
+  fn dispatch_async_f(
+    queue: Ptr<UInt8>,
+    context: Ptr<UInt8>,
+    work: Ptr<UInt8>
+  );
+}
+
+pub fn main() -> Int64 =
+  0

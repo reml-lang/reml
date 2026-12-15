@@ -1,0 +1,50 @@
+use std.collections.array as Array
+
+type alias Matrix = int[2][2]
+
+const MAX_INDEX: int = 92
+
+fn dot([a0, a1]: int[2], [b0, b1]: int[2]) -> int = a0 * b0 + a1 * b1
+
+fn multiply(a: Matrix, [[b00, b01], [b10, b11]]: Matrix) -> Matrix {
+  let col0 = [b00, b10]
+  let col1 = [b01, b11]
+  Array.map(a, |row| [dot(row, col0), dot(row, col1)])
+}
+
+fn matrix_power(base: Matrix, exponent: int) -> Matrix {
+  var product: Matrix = [[1, 0], [0, 1]]
+  var factor = base
+  var remaining = exponent
+  while remaining > 0 {
+    if (remaining & 1) != 0 {
+      product = multiply(product, factor)
+    }
+    remaining >>= 1
+    // 次の桁があるときだけ二乗する。
+    if remaining > 0 {
+      factor = multiply(factor, factor)
+    }
+  }
+  product
+}
+
+fn fibonacci(n: int) -> Option<int> =
+  match n with
+  | 0 -> Some(0)
+  | 1..=MAX_INDEX -> {
+    let step: Matrix = [[1, 1], [1, 0]]
+    // step^(n - 1) の左上が F(n) になる。
+    let matrix = matrix_power(step, n - 1)
+    Some(matrix[0][0])
+  }
+  | _ -> None
+
+fn main() -> int {
+  for n in [0, 1, 2, 10, 20, 50, 92, 93] {
+    match fibonacci(n) with
+    | Some(value) -> { let _ = println("F({n}) = {value}") }
+    | None -> { let _ = println("F({n}) は int の計算範囲外です") }
+  }
+  0
+}

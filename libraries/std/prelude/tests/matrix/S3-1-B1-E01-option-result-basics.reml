@@ -1,0 +1,45 @@
+module Spec.Matrix.S3_1.B1.OptionResultBasics
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+fn Option.map(value: Option<Int>, f: (Int) -> Int) -> Option<Int> =
+  match value with
+    Some(v) -> Some(f(v))
+    Option.None -> None
+
+fn Option.ok_or(value: Option<Int>, err: () -> Str) -> Result<Int, Str> =
+  match value with
+    Some(v) -> Ok(v)
+    Option.None -> Err(err())
+
+fn Result.map(value: Result<Int, Str>, f: (Int) -> Int) -> Result<Int, Str> =
+  match value with
+    Ok(v) -> Ok(f(v))
+    Err(e) -> Err(e)
+
+fn Result.and_then(value: Result<Int, Str>, f: (Int) -> Result<Int, Str>) -> Result<Int, Str> =
+  match value with
+    Ok(v) -> f(v)
+    Err(e) -> Err(e)
+
+fn increment(value: Option<Int>) -> Option<Int> =
+  value |> Option.map(|x| x + 1)
+
+fn parse(flag: Bool) -> Result<Int, Str> =
+  if flag then Ok(1) else Err("missing")
+
+fn add_one(x: Int) -> Result<Int, Str> = Ok(x + 1)
+
+fn main() -> Result<Int, Str> {
+  let _ = Option.ok_or(increment(Some(1)), || { "none" })
+  let mapped = Result.map(parse(true), |x| x + 1)
+  Result.and_then(mapped, add_one)
+}

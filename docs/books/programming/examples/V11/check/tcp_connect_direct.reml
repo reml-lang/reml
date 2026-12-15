@@ -1,0 +1,10 @@
+module Book.V11.TcpConnectDirect
+
+use std.net.socket.tcp as Tcp
+
+fn probe(url: Url) -> Result<TcpStream, NetError> {  // effect {net}
+  Tcp.connect(url)
+}
+
+fn main() -> int { 0 }
+

@@ -1,0 +1,6 @@
+let strLit: Parser<Str> =
+  lexeme(sc,
+    stringLit()
+    .or(std.parse.string_raw())
+    .or(std.parse.string_multiline(dedent: true))
+  ).label("string")

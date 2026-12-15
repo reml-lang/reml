@@ -1,0 +1,13 @@
+fn apply(f: (i64) -> i64, x: i64) -> i64 = f(x)
+fn make(n: i64) -> (i64) -> i64 {
+  |x: i64| -> i64 { n + x }
+}
+fn main() -> i64 {
+  let a = make(10)
+  let b = make(20)
+  let id = |x: i64| -> i64 { x }
+  if apply(a, 2) != 12 then { return 1 }
+  if apply(b, 2) != 22 then { return 2 }
+  if apply(a, 2) != 12 then { return 3 }
+  apply(id, 42)
+}

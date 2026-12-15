@@ -1,0 +1,9 @@
+// グラフ出力手順の確認に使う最小限の算術サンプル。
+
+fn sum_pair(a: Int64, b: Int64) -> Int64 = a + b
+
+fn triple_product(a: Int64, b: Int64, c: Int64) -> Int64 =
+  sum_pair(a, b) * c
+
+pub fn main() -> Int64 =
+  triple_product(3, 5, 2)

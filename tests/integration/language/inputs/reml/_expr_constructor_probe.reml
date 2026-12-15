@@ -1,0 +1,28 @@
+module samples.language_impl_samples.expr_constructor_probe
+
+use builtin.std.errors
+
+// 型宣言直後のコンストラクタ解決を検証するミニマム
+
+type alias Box<T> = T
+
+type Expr =
+  | Lit(Int)
+  | Add(Box<Expr>, Box<Expr>)
+  | Get
+
+fn eval(expr: Expr) -> Int =
+  match expr with
+  | Lit(n) -> n
+  | Add(left, right) -> eval(left) + eval(right)
+  | Expr.Get -> 0
+
+fn main() -> Int {
+  let literal = Lit(1)
+  let nested = Add(literal, Add(Lit(2), Get))
+  if eval(nested) == 3 {
+    0
+  } else {
+    1
+  }
+}

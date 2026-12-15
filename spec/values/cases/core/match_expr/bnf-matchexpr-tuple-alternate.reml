@@ -1,0 +1,14 @@
+module Spec.Language.Chapter1.Match.TupleCase
+
+use std.errors
+
+// BNF: MatchExpr + TuplePattern（docs/spec/1-5-formal-grammar-bnf.md §4, §5）
+fn describe(pair: (Int, Int)) -> Str {
+  match pair with
+    (0, y) -> "y=" + y.to_string()
+    (x, _) -> "x=" + x.to_string()
+}
+
+fn main() -> Str {
+  describe((7, 3))
+}

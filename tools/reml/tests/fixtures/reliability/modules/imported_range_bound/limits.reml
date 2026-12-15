@@ -1,0 +1,3 @@
+module Limits
+
+pub const MAX_INDEX: int = 90 + 2

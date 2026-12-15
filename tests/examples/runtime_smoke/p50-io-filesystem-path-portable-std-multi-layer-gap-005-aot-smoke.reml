@@ -1,0 +1,25 @@
+module Runtime.Smoke.P50IoFilesystemPathPortableStdMultiLayerGap005Aot
+
+use std.io as IO
+use std.path as PathApi
+
+fn check(root: Path, child: Path, absolute_child: Path) -> Bool {
+  let resolved = PathApi.resolve_under(root, child)
+  let rejected_absolute = PathApi.resolve_under(root, absolute_child)
+  Result.is_ok(resolved)
+    && Result.is_err(rejected_absolute)
+    && Result.is_err(PathApi.parse(""))
+}
+
+fn main() -> Int !{io, io_blocking, mut} {
+  match PathApi.parse("/srv/app") with
+  | Err(_) -> 1
+  | Ok(root) -> match PathApi.parse("logs/./output.txt") with
+    | Err(_) -> 2
+    | Ok(child) -> match PathApi.parse("/srv/app/absolute.txt") with
+      | Err(_) -> 3
+      | Ok(absolute_child) -> if check(root, child, absolute_child) then {
+          IO.print("p50-io-fifth-aot")
+          0
+        } else { 4 }
+}

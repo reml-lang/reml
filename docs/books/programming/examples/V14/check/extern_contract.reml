@@ -1,0 +1,8 @@
+module Book.V14.ExternContract
+
+extern "C" {
+  @link_name("abs")
+  fn foreign_abs(value: int) -> int;
+}
+
+fn main() -> int { 0 }

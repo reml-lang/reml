@@ -1,0 +1,71 @@
+# Ignore rules for the native Reml runtime.
+
+# Build artifacts
+build/
+build-wave2/
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+
+# Test executables
+tests/test_*
+!tests/*.c
+!tests/*.cpp
+!tests/*.h
+
+# Debug symbols
+*.dSYM/
+*.dwarf
+
+# Core dumps
+core
+core.*
+vgcore.*
+
+# Static analysis and coverage
+*.gcda
+*.gcno
+*.gcov
+*.profdata
+*.profraw
+
+# Valgrind output
+*.valgrind
+valgrind-*.log
+
+# AddressSanitizer / MemorySanitizer
+*.asan
+*.msan
+*.tsan
+*.ubsan
+asan-*.log
+msan-*.log
+tsan-*.log
+ubsan-*.log
+
+# CMake artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile.bak
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.bak
+*.backup
+
+# Temporary editor files
+*~
+*.swp
+*.swo
+.*.sw?
+
+# IDE files
+.vscode/
+.idea/
+*.code-workspace

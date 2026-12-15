@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_2.B2.TraitImplOrphan
+
+use std.errors
+
+impl Foreign<Int64> for Int64 {
+  fn foreign(a: Int64) -> Int64 = a
+}
+
+fn main() -> Int64 = 0

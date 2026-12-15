@@ -1,0 +1,31 @@
+use std.collections.list as List
+use std.identity.uuid as Identity
+use std.random as Random
+
+fn main() -> Int !{mut, random, time} {
+  let seed: UInt = 42
+  let tested = Random.seeded(seed, RandomAlgorithm.Stable)
+  let reference = Random.seeded(seed, RandomAlgorithm.Stable)
+  let values = List.push_back(List.singleton(10), 20)
+  let bad_range = match Random.int(tested, 2 .. 2) with
+    | Err(RangeError.Empty) -> true
+    | _ -> false
+  let bad_sample = match Random.sample(tested, values, 3) with
+    | Err(SampleError.CountExceedsLength(_, _)) -> true
+    | _ -> false
+  if !bad_range || !bad_sample then return 1
+  match (Random.int(tested, 1 .. 8), Random.int(reference, 1 .. 8)) with
+    | (Ok(first), Ok(second)) -> if first != second then return 2 else ()
+    | _ -> return 3
+  match (Random.sample(tested, values, 2), Random.sample(reference, values, 2)) with
+    | (Ok(first), Ok(second)) ->
+        if List.length(first) != 2 || List.length(second) != 2 then return 4 else ()
+    | _ -> return 5
+  if Random.next_u64(tested) != Random.next_u64(reference) then return 6
+  match Identity.v7() with
+    | Ok(uuid) -> {
+        let encoded = Identity.format(uuid, UuidStyle.Hyphenated)
+        if std.text.contains(encoded, "-7") then 0 else 7
+      }
+    | Err(_) -> 8
+}

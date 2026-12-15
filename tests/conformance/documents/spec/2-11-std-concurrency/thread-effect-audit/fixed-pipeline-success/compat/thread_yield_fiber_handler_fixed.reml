@@ -1,0 +1,23 @@
+module Spec.StdConcurrency.ThreadEffectAudit.YieldHandlerFixed
+
+use builtin.std.errors
+
+effect Thread : fiber {
+  operation yield_fiber : Unit -> Int
+}
+
+fn run_yield() -> Int {
+  perform Thread::yield_fiber(())
+}
+
+fn main() -> Int {
+  handle run_yield() with
+    handler Thread {
+      operation yield_fiber(_unit, resume) {
+        resume(9)
+      }
+      return value {
+        value
+      }
+    }
+}

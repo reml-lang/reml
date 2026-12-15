@@ -1,0 +1,32 @@
+module tooling.e2e.generator_iter_adapter
+
+
+var adapter_step: Int = 0
+
+fn next_value() -> Option<Int> =
+  if adapter_step == 0 then {
+    adapter_step = 1
+    Some(10)
+  } else if adapter_step == 1 then {
+    adapter_step = 2
+    Some(20)
+  } else if adapter_step == 2 then {
+    adapter_step = 3
+    Some(30)
+  } else {
+    None
+  }
+
+fn build_generator() -> Generator<Int> {
+  adapter_step = 0
+  Generator.from_fn(next_value)
+}
+
+pub fn main() -> Int {
+  let total =
+    build_generator()
+      |> std.collections.iter.from_generator
+      |> std.collections.iter.take(3)
+      |> std.collections.iter.fold(0, |acc: Int, value: Int| { acc + value })
+  if total == 60 then { 0 } else { 1 }
+}

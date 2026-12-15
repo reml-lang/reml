@@ -1,0 +1,11 @@
+fn position(value: i64) -> i64 {
+  defer { let _ = std.io.println("添字の後始末") }
+  if value == 2 then { panic("添字式の失敗") }
+  value
+}
+
+fn main() -> i64 {
+  let values = [20, 22]
+  defer { let _ = std.io.println("呼び出し元の後始末") }
+  values[position(2)]
+}

@@ -1,0 +1,371 @@
+use reml_frontend::parser::ParserDriver;
+use reml_frontend::typeck::{TypecheckConfig, TypecheckDriver, TypecheckReport};
+
+fn check(source: &str) -> TypecheckReport {
+    let parsed = ParserDriver::parse(source);
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default())
+}
+
+#[test]
+fn accepts_nested_c_structs_with_scalar_and_fixed_array_aliases() {
+    let report = check(
+        r#"
+pub struct Reading { z: u8, value: u32 }
+type alias Samples = [Reading; 2]
+type alias Count = u16
+struct Packet { count: Count, samples: Samples, ratio: f64 }
+type alias Input = Reading
+
+fn offset() -> MemoryOffset = type(MemoryLayout<Input>).offset_of("value")
+
+fn value(reading: Reading) -> u32 {
+  let changed = reading with { value: 42 }
+  match changed with { value, .. } -> value
+}
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+    let reading = report
+        .mir
+        .c_structs
+        .iter()
+        .find(|decl| decl.name == "Reading")
+        .unwrap();
+    assert_eq!(
+        reading
+            .fields
+            .iter()
+            .map(|field| field.name.as_str())
+            .collect::<Vec<_>>(),
+        ["z", "value"]
+    );
+    let packet = report
+        .mir
+        .c_structs
+        .iter()
+        .find(|decl| decl.name == "Packet")
+        .unwrap();
+    assert!(matches!(
+        &packet.fields[1].ty,
+        reml_contracts::target_layout::c_struct::CStructFieldType::Array { element, length: 2 }
+            if matches!(element.as_ref(), reml_contracts::target_layout::c_struct::CStructFieldType::Struct { name } if name == "Reading")
+    ));
+    let offset = report
+        .mir
+        .functions
+        .iter()
+        .find(|func| func.name == "offset")
+        .unwrap();
+    assert!(offset.exprs.iter().any(|expr| matches!(
+        &expr.kind,
+        reml_frontend::semantics::mir::MirExprKind::Identifier { ident }
+            if ident.name == "type(MemoryLayout<Reading>)::offset_of(value)" && expr.ty == "MemoryOffset"
+    )));
+}
+
+#[test]
+fn rejects_invalid_c_struct_declarations_even_when_unused() {
+    for (source, code) in [
+        ("struct Empty {}", "type.struct.empty"),
+        (
+            "struct Generic<T> { item: T }",
+            "type.struct.generic_unsupported",
+        ),
+        (
+            "struct Defaulted { item: i32 = 1 }",
+            "type.struct.field_default_unsupported",
+        ),
+        (
+            "struct Duplicate { item: u8, item: u32 }",
+            "type.struct.duplicate_field",
+        ),
+        (
+            "struct EmptyArray { items: [i32; 0] }",
+            "type.struct.zero_length_array",
+        ),
+        (
+            "struct Text { item: string }",
+            "type.struct.field_type_unsupported",
+        ),
+        (
+            "type Wrapped = new string\nstruct Packet { item: Wrapped }",
+            "type.struct.field_type_unsupported",
+        ),
+        (
+            "struct Recursive { item: Recursive }",
+            "type.struct.recursive_layout",
+        ),
+        (
+            "type alias Tail = [B; 2]\nstruct A { tail: Tail }\nstruct B { head: A }",
+            "type.struct.recursive_layout",
+        ),
+    ] {
+        let report = check(source);
+        assert!(
+            report
+                .violations
+                .iter()
+                .any(|violation| violation.code == code),
+            "{source}: {code}: {:?}",
+            report.violations,
+        );
+    }
+}
+
+#[test]
+fn c_pointer_fields_keep_a_typed_address_and_allow_self_reference() {
+    let report = check(
+        r#"
+use std.interop.c.pointer as C
+struct Node { value: i32, next: Option<CMutPtr<Node>> }
+type alias Head = Option<CMutPtr<Node>>
+extern "C" { fn get_head() -> Head; fn verify_head(head: Option<CPtr<Node>>) -> i32; }
+fn empty() -> Node { Node { value: 0, next: C.null_mut() } }
+unsafe fn read(head: CMutPtr<Node>) -> i32 { unsafe { C.load_unchecked(head).value } }
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+    assert!(matches!(
+        &report.mir.c_structs[0].fields[1].ty,
+        reml_contracts::target_layout::c_struct::CStructFieldType::Pointer { target, mutable: true, nullable: true }
+            if target == "Node"
+    ));
+    assert_eq!(
+        report
+            .mir
+            .externs
+            .iter()
+            .find(|item| item.name == "get_head")
+            .unwrap()
+            .return_type,
+        "Option<CMutPtr<Node>>"
+    );
+}
+
+#[test]
+fn c_pointer_dereference_checks_permissions_and_pointee_type() {
+    for (source, code) in [
+        (
+            "use std.interop.c.pointer as C\nfn read(p: CPtr<i32>) -> i32 { C.load_unchecked(p) }",
+            "native.unsafe_required",
+        ),
+        (
+            "use std.interop.c.pointer as C\nfn read(p: CPtr<i32>) -> i32 { let load = C.load_unchecked; load(p) }",
+            "type.c_pointer.operation_requires_direct_call",
+        ),
+        (
+            "unsafe fn write(p: CPtr<i32>) -> () { unsafe { std.interop.c.pointer.store_unchecked(p, 1 as i32) } }",
+            "type.mismatch",
+        ),
+        (
+            "unsafe fn read(p: CPtr<string>) -> string { unsafe { std.interop.c.pointer.load_unchecked(p) } }",
+            "type.c_pointer.pointee_unsupported",
+        ),
+        ("struct Node { next: Ptr<Node> }", "type.struct.field_type_unsupported"),
+    ] {
+        let report = check(source);
+        assert!(
+            report.violations.iter().any(|diagnostic| diagnostic.code == code),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn c_pointer_field_access_infers_the_declared_field_type() {
+    let report = check(
+        r#"
+use std.interop.c.pointer as C
+struct Reading { code: u32 }
+struct Node { value: i32, next: CMutPtr<Node>, nested: Reading }
+type alias Head = CMutPtr<Node>
+unsafe fn advance(head: Head) -> CMutPtr<Node> {
+  unsafe {
+    C.store_field_unchecked(head, "value", 42)
+    let next = C.load_field_unchecked(C.as_const(head), "next")
+    next
+  }
+}
+unsafe fn reading(head: CPtr<Node>) -> Reading {
+  unsafe { C.load_field_unchecked(head, "nested") }
+}
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+}
+
+#[test]
+fn c_pointer_field_access_rejects_invalid_selectors_and_access() {
+    let prefix = r#"
+use std.interop.c.pointer as C
+struct Node { value: i32, data: i32[2] }
+"#;
+    for (source, code) in [
+        (
+            r#"fn probe(p: CPtr<Node>) -> i32 { C.load_field_unchecked(p, "value") }"#,
+            "native.unsafe_required",
+        ),
+        (
+            r#"unsafe fn probe(p: CPtr<Node>, name: string) -> i32 { unsafe { C.load_field_unchecked(p, name) } }"#,
+            "type.c_pointer.field_literal_required",
+        ),
+        (
+            r#"unsafe fn probe(p: CPtr<Node>) -> i32 { unsafe { C.load_field_unchecked(p, "missing") } }"#,
+            "type.c_pointer.field_unknown",
+        ),
+        (
+            r#"unsafe fn probe(p: CPtr<i32>) -> i32 { unsafe { C.load_field_unchecked(p, "value") } }"#,
+            "type.c_pointer.struct_required",
+        ),
+        (
+            r#"unsafe fn probe(p: CPtr<Node>) -> i32[2] { unsafe { C.load_field_unchecked(p, "data") } }"#,
+            "type.c_pointer.field_type_unsupported",
+        ),
+        (
+            r#"unsafe fn probe(p: CMutPtr<Node>) -> () { unsafe { C.store_field_unchecked(p, "value", false) } }"#,
+            "type.mismatch",
+        ),
+        (
+            r#"unsafe fn probe(p: CPtr<Node>) -> () { unsafe { C.store_field_unchecked(p, "value", 1) } }"#,
+            "type.mismatch",
+        ),
+        (
+            r#"fn probe(p: CPtr<Node>) -> i32 { let load = C.load_field_unchecked; load(p, "value") }"#,
+            "type.c_pointer.operation_requires_direct_call",
+        ),
+    ] {
+        let report = check(&format!("{prefix}\n{source}"));
+        assert!(
+            report
+                .violations
+                .iter()
+                .any(|diagnostic| diagnostic.code == code),
+            "{source}: {:?}",
+            report.violations,
+        );
+    }
+}
+
+#[test]
+fn c_structs_have_nominal_identity_and_offsets_require_declared_field_names() {
+    let report = check(
+        r#"
+struct A { value: i32 }
+struct B { value: i32 }
+fn other(value: A) -> B = value
+fn structural(value: A) -> { value: i32 } = value
+fn missing() -> MemoryOffset = type(MemoryLayout<A>).offset_of("missing")
+fn dynamic(field: string) -> MemoryOffset = type(MemoryLayout<A>).offset_of(field)
+"#,
+    );
+    assert_eq!(
+        report
+            .violations
+            .iter()
+            .filter(|violation| violation.code == "type.mismatch")
+            .count(),
+        2,
+        "{:?}",
+        report.violations
+    );
+    assert_eq!(
+        report
+            .violations
+            .iter()
+            .filter(|violation| violation.code == "type.struct.offset_of_invalid")
+            .count(),
+        2,
+        "{:?}",
+        report.violations
+    );
+}
+
+#[test]
+fn c_struct_formatting_and_editor_queries_preserve_named_fields() {
+    use reml_lsp::frame::{read_lsp_frame, write_lsp_frame};
+    use reml_lsp::server::run_stdio_server;
+    use reml_fmt::format_document_text;
+    use serde_json::{json, Value};
+    use std::io::Cursor;
+
+    let source = "struct Reading {z: u8, value: u32}\nfn read(item: Reading) -> u32 = item.value\n";
+    let formatted = format_document_text(source);
+    let report = check(&formatted);
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+
+    let uri = "file:///workspace/reading.reml";
+    let text = "struct Reading { z: u8, value: u32 }\nfn read(item: Reading) -> u32 = item.val\n";
+    let mut input = Vec::new();
+    for message in [
+        json!({"jsonrpc":"2.0","method":"textDocument/didOpen",
+               "params":{"textDocument":{"uri":uri,"languageId":"reml","version":1,"text":text}}}),
+        json!({"jsonrpc":"2.0","id":1,"method":"textDocument/completion",
+               "params":{"textDocument":{"uri":uri},"position":{"line":1,"character":40}}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"textDocument/definition",
+               "params":{"textDocument":{"uri":uri},"position":{"line":1,"character":16}}}),
+        json!({"jsonrpc":"2.0","method":"exit"}),
+    ] {
+        write_lsp_frame(&mut input, &serde_json::to_vec(&message).unwrap()).unwrap();
+    }
+    let mut output = Vec::new();
+    run_stdio_server(&mut Cursor::new(input), &mut output).unwrap();
+    let mut frames = Cursor::new(output);
+    let mut responses = std::collections::BTreeMap::new();
+    while let Some(bytes) = read_lsp_frame(&mut frames).unwrap() {
+        let value: Value = serde_json::from_slice(&bytes).unwrap();
+        if let Some(id) = value["id"].as_u64() {
+            responses.insert(id, value["result"].clone());
+        }
+    }
+    assert_eq!(responses[&1], json!([{"label":"value","kind":5}]));
+    assert_eq!(
+        responses[&2][0]["range"]["start"],
+        json!({"line":0,"character":7})
+    );
+}
+
+#[test]
+fn public_c_layout_operations_accept_concrete_structs() {
+    let report = check(include_str!(
+        "../../../spec/boundaries/cases/layout/layout_api.reml"
+    ));
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+}
+
+#[test]
+fn direct_c_pointer_fields_use_the_same_operations_and_nullable_types() {
+    let report = check(
+        r#"
+struct Node { value: i32, next: Option<CMutPtr<Node>> }
+fn bump(slot: CMutPtr<Node>, next: Option<CMutPtr<Node>>) -> () = unsafe {
+  let value = slot.value
+  slot.value = value + 1
+  slot.next = next
+}
+fn read(head: CMutPtr<Node>) -> CPtr<Node> = head
+fn next(node: CPtr<Node>) -> Option<CPtr<Node>> = unsafe node.next
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+    let mir = serde_json::to_string(&report.mir).unwrap();
+    assert!(mir.contains("load_field_unchecked"), "{mir}");
+    assert!(mir.contains("store_field_unchecked"), "{mir}");
+}
+
+#[test]
+fn direct_c_pointer_fields_enforce_safety_and_shallow_readonly_widening() {
+    for (body, code) in [
+        ("fn probe(p: CPtr<Node>) -> i32 = p.value", "native.unsafe_required"),
+        ("fn probe(p: CMutPtr<Node>) -> () { p.value = 1 }", "native.unsafe_required"),
+        ("fn probe(p: CPtr<Node>) -> () = unsafe { p.value = 1 }", "type.mismatch"),
+        ("fn probe(p: CPtr<Node>) -> i32 = unsafe p.unknown", "type.c_pointer.field_unknown"),
+        ("fn probe(p: CPtr<Node>) -> CMutPtr<Node> = p", "type.mismatch"),
+        ("fn probe(p: CMutPtr<CMutPtr<Node>>) -> CMutPtr<CPtr<Node>> = p", "type.mismatch"),
+        ("fn probe(p: Option<CPtr<Node>>) -> CPtr<Node> = p", "type.mismatch"),
+    ] {
+        let report = check(&format!("struct Node {{ value: i32 }}\n{body}"));
+        assert!(report.violations.iter().any(|entry| entry.code == code), "{body}: {:?}", report.violations);
+    }
+}

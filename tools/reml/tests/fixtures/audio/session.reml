@@ -1,0 +1,43 @@
+module Tests.Sound.Session
+use package(Sound).sound as Sound
+
+fn check() -> Result<int, Sound.SessionError> {
+  let config = Sound.stereo() with { rate: 44100, voices: 4 }
+  try let frames = Sound.with_offline(config) with |s| {
+    try Sound.render_wav(s, Sound.frames(4))
+    Sound.next_frame(s)
+  }
+  if frames.index != 4 then return Ok(1)
+  try let start = Sound.with_input(Sound.mono()) with |s| { Sound.next_frame(s) }
+  if start.index != 0 then return Ok(2)
+  try let output = Sound.with_output(config) with |s| {
+    try Sound.wait_output(s, Sound.frames(64))
+    Sound.next_frame(s)
+  }
+  if output.index != 64 then return Ok(3)
+  let bad = config with { voices: 4097 }
+  let invalid = Sound.with_offline(bad) with |s| { Sound.next_frame(s) }
+  match invalid with
+  | Err(.InvalidFormat) -> ()
+  | _ -> return Ok(4)
+  let unsupported = config with { rate: 100 }
+  let refused = Sound.with_input(unsupported) with |s| { Sound.next_frame(s) }
+  match refused with
+  | Err(.Open(_)) -> ()
+  | _ -> return Ok(5)
+  let failed = Sound.with_output(config) with |s| { Sound.render_wav(s, Sound.frames(1)) }
+  match failed with
+  | Err(.Body(error)) -> if error.kind != AudioErrorKind.Invalid then return Ok(6)
+  | _ -> return Ok(7)
+  try let recorded = Sound.with_input(Sound.mono()) with |s| {
+    try Sound.record(s, Sound.frames(512))
+    Sound.next_frame(s)
+  }
+  if recorded.index != 0 then return Ok(8)
+  Ok(0)
+}
+
+fn main() -> int =
+  match check() with
+  | Ok(code) -> if code == 0 then Sound.check_cleanup() else code
+  | Err(_) -> 10

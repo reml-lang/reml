@@ -1,0 +1,7 @@
+module Spec.Matrix.S2_1.A1.ParseResultSuccess
+
+use std.errors
+
+fn main() -> Int {
+  1
+}

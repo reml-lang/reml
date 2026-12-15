@@ -1,0 +1,16 @@
+{
+  "schema_version": "3.0.0-alpha",
+  "scenario": "examples/spec_core/chapter1/module_use/bnf-usedecl-super-root-invalid.reml",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "language.use.invalid_super",
+      "message": "`super` が存在する親モジュールの範囲を超えています。",
+      "notes": [
+        {
+          "message": "現在のパッケージのルートから参照するには `root.` を指定してください。"
+        }
+      ]
+    }
+  ]
+}

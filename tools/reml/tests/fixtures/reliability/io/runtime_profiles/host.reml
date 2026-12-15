@@ -1,0 +1,19 @@
+use package(HostProfile).profile.host.capability as Host
+
+fn main() -> Int {
+    match std.concurrency.resource.memory_limit.hard(4096) with
+    | Ok(memory) -> {
+        let limits = { memory: Some(memory), cpu: None, annotations: std.collections.map.empty() }
+        let manifest = Host.require(Host.manifest(), "storage", limits)
+        match Host.instantiate(manifest) with
+        | Ok(host) -> {
+            let status = Host.query_detail(host, "storage")
+            let cleanup = Host.shutdown(host)
+            match (status.status, cleanup) with
+            | (CapabilityStatus.Denied, Ok(())) -> process_payload(std.text.utf8.encode(status.id))
+            | _ -> 3
+        }
+        | Err(_) -> 2
+    }
+    | Err(_) -> 1
+}

@@ -1,0 +1,9 @@
+module Book.V15.InvariantModel
+
+type Session = { accepted: int, rejected: int, completed: bool }
+
+fn invariant(s: Session) -> bool {
+  s.accepted >= 0 && s.rejected >= 0 && (!s.completed || s.accepted > 0 || s.rejected > 0)
+}
+
+fn main() -> int { if invariant({ accepted: 4, rejected: 1, completed: true }) then 0 else 1 }

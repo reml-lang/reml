@@ -1,0 +1,46 @@
+module Spec.Matrix.S3_5.E4.PathWatchApi
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Path = { raw: Str }
+
+type alias Watcher = { id: Int }
+
+type WatchEvent =
+  | Created(Path)
+  | Modified(Path)
+  | Deleted(Path)
+
+type alias WatchLimits = {
+  max_events_per_second: Int,
+  max_depth: Option<Int>,
+  exclude_patterns: List<Str>,
+}
+
+type alias IoError = { message: Str }
+
+fn watch(paths: List<Path>, callback: (WatchEvent) -> ()) -> Result<Watcher, IoError> =
+  Ok({ id: 1 })
+fn watch_with_limits(paths: List<Path>, limits: WatchLimits, callback: (WatchEvent) -> ()) -> Result<Watcher, IoError> =
+  Ok({ id: 2 })
+fn close_watcher(watcher: Watcher) -> Result<(), IoError> = Ok(())
+
+fn on_event(event: WatchEvent) -> () = ()
+
+fn main() -> Result<(), IoError> {
+  let paths: List<Path> = [{ raw: "/srv/app" }]
+  let _ = try watch(paths, on_event)
+  let exclusions: List<Str> = [".git"]
+  let limits = { max_events_per_second: 120, max_depth: None, exclude_patterns: exclusions }
+  let watcher = try watch_with_limits(paths, limits, on_event)
+  close_watcher(watcher)
+}

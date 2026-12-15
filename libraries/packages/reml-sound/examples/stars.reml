@@ -1,0 +1,205 @@
+module Examples.Sound.Stars
+use package(SoundUi).sound_ui as Ui
+use package(GuiProfile).profile.gui as Low
+use package(Events).events as Events
+use package(Game).game as Game
+use package(Game).game.{Binding, bind}
+use package(Draw).draw as Draw
+use package(Sound).sound as Sound
+use package(Sound).sound.{Bus}
+use std.io as IO
+use std.path as Paths
+
+type Key = Left | Right | Start
+type Effect = Star | Duck | Finish
+type Model = { x: int, star: int, y: int, score: int, missed: int, playing: bool }
+type Channel = Music | Effects
+type Routes = { music: Bus<Channel>, effects: Bus<Channel> }
+type Clips = { music: AudioClip, star: AudioClip, routes: Routes }
+
+fn channel_id(name: Channel) -> int = match name with | .Music -> 10 | .Effects -> 20
+
+fn routes(format: AudioFormat) -> Result<Routes, Sound.BusError> {
+  let keys: List<Channel> = [Channel.Music, Channel.Effects]
+  try let layout = Sound.buses(format, keys, channel_id)
+  try let music = Sound.bus(layout, Channel.Music)
+  try let effects = Sound.bus(layout, Channel.Effects)
+  Ok({ music, effects })
+}
+
+type Track = | Night
+
+fn initial() -> Model = { x: 168, star: 200, y: 40, score: 0, missed: 0, playing: false }
+
+fn update(m: Model, left: bool, right: bool) -> Sound.Step<Model, Effect> {
+  let dx = (if right then 5 else 0) - (if left then 5 else 0)
+  let x = if m.x + dx < 0 then 0 else if m.x + dx > 336 then 336 else m.x + dx
+  let y = m.y + 2
+  if y < 216 then return { model: m with { x, y }, actions: [] }
+  let caught = x <= m.star && m.star < x + 64
+  let missed = if caught then m.missed else m.missed + 1
+  let score = if caught then m.score + 1 else m.score
+  let star = 16 + (m.star + 121) % 368
+  let playing = missed < 3
+  let actions: List<Effect> = [
+    when caught then Effect.Star,
+    when caught then Effect.Duck,
+    when !playing then Effect.Finish
+  ]
+  { model: { x, star, y: 40, score, missed, playing }, actions }
+}
+
+fn track_id(key: Track) -> int = 1
+
+fn music(m: Model, clips: Clips) -> Sound.Mix<Track> =
+  Sound.mix([when m.playing then Sound.layer(Track.Night, clips.music, clips.routes.music, Sound.frames(17280))])
+
+fn issue(s: &mut AudioSession, clips: Clips, action: Effect) -> Result<(), AudioError> {
+  let envelope: AudioDuck = { db: -9.0, attack: 1920, hold: 6720, release: 17280 }
+  match action with
+  | .Duck -> {
+      let bus: Bus<Channel> = clips.routes.music
+      Sound.duck_bus(s, bus, envelope)
+    }
+  | _ -> {
+      try let at = Sound.next_frame(s)
+      let pan = if action == Effect.Finish then -0.7 else 0.7
+      let cue = Sound.cue(at) with { gain: 0.3, pan } |> Sound.on_bus(clips.routes.effects)
+      try Sound.play(s, clips.star, cue)
+      Ok(())
+    }
+}
+
+fn batch(s: &mut AudioSession, clips: Clips, before: Model, bindings: List<Binding<Key>>,
+    ticks: List<GameTick>) -> Result<Model, AudioError> {
+  var model = before
+  for tick in ticks {
+    if !model.playing then break
+    let input = Game.input(bindings, tick)
+    let step = update(model, Game.held(input, Key.Left), Game.held(input, Key.Right))
+    model = step.model
+    for command in Sound.commands(input.number, step.actions) {
+      match issue(s, clips, command.action) with
+      | Ok(_) -> ()
+      | Err(e) -> { let _ = println("更新 {command.tick} の指示 {command.order} を受理できませんでした") }
+    }
+  }
+  try Sound.apply_mix(s, music(model, clips), track_id)
+  Ok(model)
+}
+
+fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {
+  let help = if m.playing then "左右で移動" else "空白キーで開始"
+  Draw.draw(canvas, [
+    .Fill(Draw.rect(0, 0, 400, 280), Draw.hex(0x102347)),
+    .Text(Draw.point(16, 24), "星 {m.score}   ミス {m.missed} / 3", 17, Draw.hex(0xFFFFFF)),
+    .Fill(Draw.rect(m.star - 2, m.y - 10, 4, 20), Draw.hex(0xFFBC45)),
+    .Fill(Draw.rect(m.star - 9, m.y - 2, 18, 4), Draw.hex(0xFFBC45)),
+    .Fill(Draw.rect(m.x, 216, 64, 10), Draw.hex(0x61E7DC)),
+    .Text(Draw.point(16, 260), help, 16, Draw.hex(0xFFFFFF)),
+  ])
+}
+
+fn drive(s: &mut AudioSession, clips: Clips, win: &Window, events: &EventStream<GuiEvent>) -> Result<int, GuiError> {
+  let bindings: List<Binding<Key>> = [
+    bind(.Left, [.Left, .PadLeft]), bind(.Right, [.Right, .PadRight]), bind(.Start, [.Space, .PadA])
+  ]
+  try Low.select_renderer(win, GuiRenderer.Auto)
+  try Low.configure_game(win, 60, Game.mapping(bindings))
+  var model = initial()
+  var tail = 0
+  loop {
+    let frame = try Low.game_frame(win, events, !model.playing)
+    let event = Events.decode(frame.event)
+    let start = match event.body with
+      | .Closed -> return Ok(0)
+      | .End -> return Ok(0)
+      | .CloseRequest(request) -> {
+          let accepted = try Events.reply(win, request, true)
+          if accepted then return Ok(0)
+          false
+        }
+      | .KeyDown(key) -> !key.repeat && key.characters == " "
+      | _ -> frame.button == 1 && frame.down
+    if !model.playing && start {
+      model = initial() with { playing: true }
+      tail = 0
+    }
+    let was_playing = model.playing
+    match batch(s, clips, model, bindings, frame.ticks) with
+    | Ok(next) -> { model = next }
+    | Err(e) -> { let _ = println(e.code); return Ok(3) }
+    // 休止中に入力がなくても、退出フェードと短い終了音を最後まで送る。
+    if was_playing && !model.playing { tail = 24000 }
+    match Ui.advance(s, win, model.playing, tail) with
+    | Err(e) -> { let _ = println(e.code); return Ok(4) }
+    | Ok(left) -> { tail = left }
+    if frame.draw {
+      let current = model
+      try Low.with_frame(win) with |canvas| { draw(canvas, current) }
+    }
+  }
+}
+
+fn check(s: &mut AudioSession, clips: Clips) -> Result<int, AudioError> {
+  let ready = initial() with { playing: true }
+  try Sound.apply_mix(s, music(ready, clips), track_id)
+  let caught = update(ready with { y: 214 }, false, false)
+  assert(caught.model.score == 1 && len(caught.actions) == 2)
+  for sound in caught.actions { try issue(s, clips, sound) }
+  try Sound.render_wav(s, Sound.frames(800))
+  let last = update(caught.model with { missed: 2, y: 214, star: 16 }, false, false)
+  assert(!last.model.playing && len(last.actions) == 1)
+  for sound in last.actions { try issue(s, clips, sound) }
+  try Sound.apply_mix(s, music(last.model, clips), track_id)
+  try Sound.render_wav(s, Sound.frames(18000))
+  // tones.rs の得点音は 8640 フレーム。終了音を残し、曲だけをフェードする。
+  let expected = [0, 0, 800, 8640, 9440, 18080]
+  try let notices = Ui.drain(s)
+  if len(notices) != len(expected) then return Ok(12)
+  var i = 0
+  for notice in notices {
+    if notice.frame != expected[i] then return Ok(11)
+    i = i + 1
+  }
+  Ok(0)
+}
+
+fn play(s: &mut AudioSession, song: Bytes, effect_wav: Bytes, automatic: bool, routing: Routes) -> Result<int, AudioError> {
+  try let music_clip = Sound.decode(s, song)
+  try let star = Sound.decode(s, effect_wav)
+  let clips: Clips = { music: music_clip, star, routes: routing }
+  let bus: Bus<Channel> = routing.music
+  try Sound.volume(s, bus, 0.18)
+  if automatic then return check(s, clips)
+  try Sound.connect_output(s)
+  let result = Ui.window(s, "星の音", (400, 280), false) with |session, win, events| {
+    drive(session, clips, win, events)
+  }
+  match result with
+  | Err(e) -> { let _ = println(e.message); Ok(5) }
+  | Ok(code) -> Ok(code)
+}
+
+fn run(song: Bytes, effect_wav: Bytes, automatic: bool) -> int {
+  let format = Sound.stereo() with { voices: 12, clips: 2 }
+  let routing = match routes(format) with
+    | Err(_) -> return 6
+    | Ok(value) -> value
+  let result = Sound.with_offline(format) with |session| {
+    play(session, song, effect_wav, automatic, routing)
+  }
+  match result with
+  | Ok(code) -> code
+  | Err(_) -> 2
+}
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+fn read(path: string) -> Result<Bytes, IoError> = IO.read_bytes(Paths.from_string(path), 4194304)
+
+fn application(automatic: bool) -> int =
+  match (read("music.wav"), read("star.wav")) with
+  | (Ok(song), Ok(effect_wav)) -> run(song, effect_wav, automatic)
+  | _ -> { let _ = println("music.wav と star.wav を用意してください"); 1 }
+
+fn main() -> int = application(false)

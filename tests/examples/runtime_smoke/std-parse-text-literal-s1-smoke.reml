@@ -1,0 +1,87 @@
+module Runtime.Smoke.StdParseTextLiteralS1
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  println("std.parse text literal checkpoint=int-radix")
+  let int_radix = match Parse.run_partial(Parse.int(16), "CAFE!", config).result.value with
+    | Some("CAFE") -> true
+    | _ -> false
+  println("std.parse text literal checkpoint=int-invalid-radix")
+  let int_invalid_radix = match Parse.run(Parse.int(1), "1", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse text literal checkpoint=int-auto")
+  let int_auto = match Parse.run_partial(Parse.map(Parse.int_auto(), |pair| pair.0 == 16 && pair.1 == "CA_FE"), "0xCA_FE!", config).result.value with
+    | Some(true) -> true
+    | _ -> false
+  println("std.parse text literal checkpoint=int-auto-missing")
+  let int_auto_missing_digits = match Parse.run(Parse.int_auto(), "0x!", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse text literal checkpoint=float")
+  let float_decimal = match Parse.run_partial(Parse.float(), "-12.5e+2!", config).result.value with
+    | Some("-12.5e+2") -> true
+    | _ -> false
+  let float_malformed = match Parse.run(Parse.float(), "12e!", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse text literal checkpoint=raw")
+  let raw = match Parse.run_partial(Parse.map(Parse.string_raw(), |value| value == "raw\\n"), "r\"raw\\n\"!", config).result.value with
+    | Some(true) -> true
+    | _ -> false
+  println("std.parse text literal checkpoint=raw-hash")
+  let raw_hash = match Parse.run_partial(Parse.string_raw_hash(1), "r#\"a\"b\"#!", config).result.value with
+    | Some("a\"b") -> true
+    | _ -> false
+  println("std.parse text literal checkpoint=raw-hash-limit")
+  let raw_hash_limit = match Parse.run(Parse.string_raw_hash(256), "r\"x\"", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse text literal checkpoint=multiline")
+  let multiline = match Parse.run(Parse.skip_l(Parse.string_multiline(true), Parse.string("!")), "\"\"\"  a\n    b\"\"\"!", config).value with
+    | Some("!") -> true
+    | _ -> false
+  let multiline_unterminated = match Parse.run(Parse.string_multiline(false), "\"\"\"a", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse text literal checkpoint=character")
+  let character = match Parse.run_partial(Parse.char_lit(), "'a'!", config).result.value with
+    | Some('a') -> true
+    | _ -> false
+  let character_escape = match Parse.run_partial(Parse.char_lit(), "'\\n'!", config).result.value with
+    | Some('\n') -> true
+    | _ -> false
+  let character_multiple = match Parse.run(Parse.char_lit(), "'ab'", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  println("std.parse text literal checkpoint=trim")
+  let trim = match Parse.run(Parse.trim(Parse.space(), Parse.string("x")), " x ", config).value with
+    | Some("x") -> true
+    | _ -> false
+  let trim_missing_trailing = match Parse.run(Parse.trim(Parse.space(), Parse.string("x")), " x", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let trim_with = match Parse.run(Parse.trim_with(Parse.string("x"), Parse.space()), " x ", config).value with
+    | Some("x") -> true
+    | _ -> false
+  if !int_radix then { println("std.parse text literal=int-radix-ng"); 1 }
+  else if !int_invalid_radix then { println("std.parse text literal=int-invalid-radix-ng"); 1 }
+  else if !int_auto then { println("std.parse text literal=int-auto-ng"); 1 }
+  else if !int_auto_missing_digits then { println("std.parse text literal=int-auto-missing-ng"); 1 }
+  else if !float_decimal then { println("std.parse text literal=float-decimal-ng"); 1 }
+  else if !float_malformed then { println("std.parse text literal=float-malformed-ng"); 1 }
+  else if !raw then { println("std.parse text literal=raw-ng"); 1 }
+  else if !raw_hash then { println("std.parse text literal=raw-hash-ng"); 1 }
+  else if !raw_hash_limit then { println("std.parse text literal=raw-hash-limit-ng"); 1 }
+  else if !multiline then { println("std.parse text literal=multiline-ng"); 1 }
+  else if !multiline_unterminated then { println("std.parse text literal=multiline-unterminated-ng"); 1 }
+  else if !character then { println("std.parse text literal=character-ng"); 1 }
+  else if !character_escape then { println("std.parse text literal=character-escape-ng"); 1 }
+  else if !character_multiple then { println("std.parse text literal=character-multiple-ng"); 1 }
+  else if !trim then { println("std.parse text literal=trim-ng"); 1 }
+  else if !trim_missing_trailing then { println("std.parse text literal=trim-missing-trailing-ng"); 1 }
+  else if !trim_with then { println("std.parse text literal=trim-with-ng"); 1 }
+  else { println("std.parse text literal=ok"); 0 }
+}

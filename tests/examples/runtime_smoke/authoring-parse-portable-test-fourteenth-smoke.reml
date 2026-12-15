@@ -1,0 +1,52 @@
+module Runtime.Smoke.AuthoringParsePortableTestFourteenth
+
+// C2 fresh AOT fixture: RunConfig snapshots, partial/token runners, and satisfy.
+
+use std.parse as Parse
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"ok\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":8,\"max_pattern_states\":128\u007D\u007D"
+
+fn main() -> Int {
+  let default_config = Parse.run_config.default()
+  let limits = Parse.parse_limits.new(4096, 64, 64, 64, 64)
+  let limited = Parse.run_config.with_limits(default_config, limits)
+  let lex = Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.unicode())
+  let lexed = Parse.run_config.with_lex(limited, lex)
+  let recovery = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 4)
+  let configured = Parse.run_config.with_recovery(lexed, recovery)
+  let builder_config = Parse.run_config.builder()
+    .with_extension("limits.max_steps", 4096)
+    .finish()
+
+  let partial_ok = match Parse.run_partial(Parse.string("a"), "ab", configured).result.value with
+    | Some("a") -> true
+    | _ -> false
+  let partial_failure = match Parse.run_partial(Parse.string("z"), "ab", builder_config).result.value with
+    | Option.None -> true
+    | _ -> false
+  let satisfy_ok = match Parse.run_partial(Parse.satisfy(|c| c == 'あ'), "あ!", configured).result.value with
+    | Some('あ') -> true
+    | _ -> false
+  let satisfy_false = match Parse.run(Parse.satisfy(|c| c == 'あ'), "い", configured).value with
+    | Option.None -> true
+    | _ -> false
+
+  match Parse.lexer_spec.decode(specification) with
+    | Ok(lexer) -> {
+        let tokens = Parse.tokenize(lexer, "portable-test-fourteenth", "ok")
+        let token_ok = match Parse.run_tokens(Parse.token_kind(1), tokens, configured).value with
+          | Some("ok") -> true
+          | _ -> false
+        let token_mismatch = match Parse.run_tokens(Parse.string("ok"), tokens, configured).value with
+          | Option.None -> true
+          | _ -> false
+        if !(partial_ok && partial_failure)
+        then { let _ = println("portable parse test fourteenth=partial-ng"); 1 }
+        else if !(satisfy_ok && satisfy_false)
+        then { let _ = println("portable parse test fourteenth=satisfy-ng"); 2 }
+        else if !(token_ok && token_mismatch)
+        then { let _ = println("portable parse test fourteenth=token-ng"); 3 }
+        else { let _ = println("portable parse test fourteenth=ok"); 0 }
+      }
+    | Err(_) -> { let _ = println("portable parse test fourteenth=lexer-ng"); 4 }
+}

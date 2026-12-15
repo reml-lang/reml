@@ -1,0 +1,6 @@
+module Book.V07.FormatSummary
+
+fn main() -> int {
+  let rendered = format("sessions={:04}", 7)
+  if rendered == "sessions=0007" then 0 else 1
+}

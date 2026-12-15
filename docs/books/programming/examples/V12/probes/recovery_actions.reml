@@ -1,0 +1,72 @@
+module Book.V12.ProbeRecoveryActions
+use std.parse as Parse
+
+let trailing = Parse.ok(())
+
+fn sync() -> Parser<()> {
+  Parse.symbol(trailing, ";")
+}
+
+fn collect_config() -> RunConfig {
+  let profile = Parse.recovery_profile.with_sync_token(
+    Parse.recovery_profile.new(Parse.recovery_mode.collect(), 3),
+    ";",
+  )
+  Parse.run_config.with_recovery(Parse.run_config.default(), profile)
+}
+
+fn main() -> Int {
+  let default_result = Parse.run(
+    Parse.recover_with_default(Parse.cut(Parse.int10()), sync(), "default"),
+    "x;rest",
+    collect_config(),
+  )
+  let recover_result = Parse.run(
+    Parse.recover(Parse.int10(), sync(), "recover"),
+    "x;rest",
+    collect_config(),
+  )
+  let until_result = Parse.run(
+    Parse.recover_until(Parse.int10(), sync(), "until"),
+    "x;rest",
+    collect_config(),
+  )
+  let insert_result = Parse.run(
+    Parse.recover_with_insert(Parse.int10(), sync(), "=", "insert"),
+    "x;rest",
+    collect_config(),
+  )
+  let context_result = Parse.run(
+    Parse.recover_with_context(Parse.int10(), sync(), "expected assignment", "context"),
+    "x;rest",
+    collect_config(),
+  )
+  let default_ok = match default_result.value with
+    | Some("default") -> true
+    | _ -> false
+  let insert_ok = match insert_result.value with
+    | Some("insert") -> true
+    | _ -> false
+  let recover_ok = match recover_result.value with
+    | Some("recover") -> true
+    | _ -> false
+  let until_ok = match until_result.value with
+    | Some("until") -> true
+    | _ -> false
+  let context_ok = match context_result.value with
+    | Some("context") -> true
+    | _ -> false
+  if default_ok
+    && insert_ok
+    && recover_ok
+    && until_ok
+    && context_ok
+    && default_result.recovered
+    && insert_result.recovered
+    && recover_result.recovered
+    && until_result.recovered
+    && context_result.recovered
+    && Parse.diagnostics_first_message(default_result) == "integer"
+  then 0
+  else 1
+}

@@ -1,0 +1,23 @@
+module Spec.Matrix.S1_2.A2.CompositeTypes
+
+use std.errors
+
+type alias Pair = (Int, Bool)
+type alias Point = { x: Int, y: Int }
+type alias Mapper = (Int, Bool) -> Str
+
+fn apply(mapper: Mapper, pair: Pair) -> Str {
+  mapper(pair.0, pair.1)
+}
+
+fn yes_no(a: Int, b: Bool) -> Str {
+  if b then "yes" else "no"
+}
+
+fn main() -> Int {
+  let pair: Pair = (1, true)
+  let point: Point = { x: 1, y: 2 }
+  let _ = point
+  let _ = apply(yes_no, pair)
+  0
+}

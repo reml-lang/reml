@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.PrintlnBraceLiteral
+
+fn main() -> Int {
+  let n = 42
+  let _ = println("plain={{{n}}}")
+  0
+}

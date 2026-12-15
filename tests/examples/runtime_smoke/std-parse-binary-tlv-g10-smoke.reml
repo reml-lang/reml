@@ -1,0 +1,41 @@
+module Runtime.Smoke.StdParseBinaryTlvG10
+
+use std.parse as Parse
+use std.text as Text
+
+fn verify_packet() -> Result<Int, StreamAccessError> {
+  let body = Parse.bytes.u16_be()
+  let tlv = Parse.bytes.length_prefixed_u8(body, 16)
+  let packet = Parse.bytes.u8().skip_l(tlv)
+  let input = Text.utf8.encode("\u{1}\u{2}\u{12}4")
+  let result = Parse.run_bytes(packet, input, Parse.run_config.default())
+  match result.value with
+  | Some(4660) -> ()
+  | Some(_) -> return Ok(1)
+  | Option.None -> return Ok(7)
+  let config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
+  let feeder = Parse.stream.feeder_bytes(Text.utf8.encode("\u{1}\u{2}\u{12}"), false)
+  let pending = Parse.stream.run_stream(packet, feeder, config)
+  match try Parse.stream.state(pending) with
+  | StreamState.NeedMore -> ()
+  | _ -> return Ok(2)
+  let continuation = try Parse.stream.take_continuation(pending)
+  let resumed = Parse.stream.resume_bytes(continuation, Text.utf8.encode("4"))
+  match try Parse.stream.state(resumed) with
+  | StreamState.NeedMore -> ()
+  | _ -> return Ok(3)
+  match try Parse.stream.state(Parse.stream.finish(continuation)) with
+  | StreamState.Complete(parsed, _) ->
+    match parsed.value with
+    | Some(streamed_value) -> {
+      println(if streamed_value == 4660 then "4660" else "unexpected")
+      Ok(if streamed_value == 4660 then 0 else 5)
+    }
+    | Option.None -> Ok(6)
+  | _ -> Ok(4)
+}
+
+fn main() -> Int =
+  match verify_packet() with
+  | Ok(status) -> status
+  | Err(_) -> 8

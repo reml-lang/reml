@@ -1,0 +1,2937 @@
+{
+  "schemaVersion": "reml.stdlib-p13-existing-type-slices/1",
+  "workPackage": "P13-existing-types",
+  "typeCount": 221,
+  "sliceCount": 35,
+  "maxTypesPerSlice": 8,
+  "sourceLedger": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/implementation-ledger.json",
+  "slices": [
+    {
+      "sliceId": "P13-001-prelude",
+      "family": "prelude",
+      "typeApiIds": [
+        "CURRENT-prelude-type:Never",
+        "CURRENT-prelude-type:Option",
+        "CURRENT-prelude-type:Range",
+        "CURRENT-prelude-type:Record",
+        "CURRENT-prelude-type:Result",
+        "CURRENT-prelude-type:String",
+        "CURRENT-prelude-type:Tuple"
+      ],
+      "dependsOn": [],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-001-prelude-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-001-prelude-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-001-prelude.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-PF01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Tupleの公開契約は可変arityだがv3 registry宣言はTuple<A,B>に固定されている",
+          "decision": "Tupleは構造的可変arityとし、v3宣言の固定型引数を除去した"
+        },
+        {
+          "findingId": "P13-PF02",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Recordの公開契約はlabel付きrow shapeだがv3 registry宣言はRecord<T>である",
+          "decision": "Recordはlabel付きrow shapeとし、v3宣言の固定型引数を除去した"
+        },
+        {
+          "findingId": "P13-PF03",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Option/Resultはclosed sumだがprelude v3 unitに正準constructor辺がない",
+          "decision": "Some/None/Ok/Errは言語core constructorでありstdlib constructor母数へ重複追加しない"
+        },
+        {
+          "findingId": "P13-PF04",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "公開Stringとfrontend内部Strの正規化関係を公開型の一意性として固定する必要がある",
+          "decision": "Stringを公開正準名としStr/Textを同一builtin identityへ正規化する"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-001-prelude-reopen-judgment.md",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-001-prelude-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-04T17-14-21-750Z-slice-P13-001-prelude.json"
+    },
+    {
+      "sliceId": "P13-002-errors",
+      "family": "errors",
+      "typeApiIds": [
+        "CURRENT-errors-type:MemoryError",
+        "CURRENT-errors-type:UnsafeError",
+        "CURRENT-errors-type:ValidationError",
+        "CURRENT-errors-type:Diagnostic",
+        "CURRENT-errors-type:DiagnosticBuilder",
+        "CURRENT-errors-type:DiagnosticDomain",
+        "CURRENT-errors-type:Hint",
+        "CURRENT-errors-type:Severity"
+      ],
+      "dependsOn": [
+        "P13-001-prelude"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-002-errors-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-002-errors-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-002-errors.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-EF01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "MemoryError/UnsafeError/ValidationErrorのspecification ownerが存在しないdocs/spec/2-9-std-errors.mdを指す",
+          "decision": "3 error型の正本とcontract ownerを実在するdocs/spec/2-1-std-errors.mdへ統一した"
+        },
+        {
+          "findingId": "P13-EF02",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "3 error型がfrontend-owned opaque宣言だが、公開shapeと実providerがdomain仕様・runtimeへ分散している",
+          "decision": "3 error型を公開recordへ変更し、frontendを名前owner、runtime/domain providerをvalue ownerとして分離した"
+        },
+        {
+          "findingId": "P13-EF03",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Diagnosticの旧v3 recordは11 field、正準仕様は23 field、runtime GuardDiagnosticは7 fieldで同じ型identityを共有できない",
+          "decision": "23-field公開Diagnosticを唯一の公開identityとし、7-field GuardDiagnosticは内部compact型として明示的な情報保存射影を介する。公開recordのSerde往復でshapeを固定した"
+        },
+        {
+          "findingId": "P13-EF04",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "SeverityとDiagnosticDomainは仕様上closed enumだがv3ではopaqueでconstructor辺がない",
+          "decision": "両型をclosed sumへ変更し、18 constructorとfrontend網羅性試験を追加した"
+        },
+        {
+          "findingId": "P13-EF05",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Hintは独立公開型として登録される一方、仕様に型宣言がなくruntime ABIは文字列として扱う",
+          "decision": "HintをString意味aliasとして仕様・contract・frontendへ統一しStructuredHintと分離した"
+        },
+        {
+          "findingId": "P13-EF06",
+          "status": "resolved",
+          "requiredBeforeContractMutation": false,
+          "summary": "checked ABIはlive pointer集合で即時の二重操作を拒否するが、allocatorが同一アドレスを再利用した後のstale handleを識別できない",
+          "decision": "外部handleをallocation addressからprocess内で再利用しない単調tokenへ変更し、実pointerはruntime registryだけで保持する。解放→再割当後の旧token操作をhandle_releasedで拒否する試験を追加した"
+        },
+        {
+          "findingId": "P13-EF07",
+          "status": "resolved",
+          "requiredBeforeContractMutation": false,
+          "summary": "frontendのDiagnosticBuilder use-after-move検査は直接bindingを対象とする局所検査で、alias・分岐・引数渡し・return越境を一般には追跡しない",
+          "decision": "DiagnosticBuilder専用の所有権解析をbinding世代・関数signature・排他的branch pathへ拡張し、alias/setter/call/returnの正常移譲とalias/branch/call/parameter再利用negativeをownership.unique.use_after_moveで固定した"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-002-errors-reopen-judgment.md",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-002-errors-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-04T18-47-19-733Z-slice-P13-002-errors.json"
+    },
+    {
+      "sliceId": "P13-003-collections",
+      "family": "collections",
+      "typeApiIds": [
+        "CURRENT-collections-type:CollectError",
+        "CURRENT-collections-type:CollectOutcome",
+        "CURRENT-collections-type:Collector",
+        "CURRENT-collections-type:Generator",
+        "CURRENT-collections-type:Iter",
+        "CURRENT-collections-type:TryCollectError",
+        "CURRENT-collections-type:List",
+        "CURRENT-collections-type:Map"
+      ],
+      "dependsOn": [
+        "P13-002-errors"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-003-collections-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-003-collections-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-003-collections.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-CF01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "List authoring contractのspecification ownerが存在しないdocs/spec/2-6-std-collections.mdを指す",
+          "decision": "List authoring contractのspecification ownerを統合正本docs/spec/2-2-std-collections.mdへ統一し、生成投影で旧不存在pathを0件にする"
+        },
+        {
+          "findingId": "P13-CF02",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "CollectOutcome<T>は仕様でvalue/audit fieldを公開する一方、判断台帳とv3 contractはopaqueでauditの公開型も未確定である",
+          "decision": "CollectOutcome<T>はvalue:Tとaudit:AuditEnvelopeの2-field operation-generated readonly recordとし、runtime CollectorAuditTrailからAuditEnvelopeへの情報保存射影をprovider境界に置く"
+        },
+        {
+          "findingId": "P13-CF03",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Collector<T,C>は仕様とRustでtraitだが、判断台帳とv3 contractは構築可能性を区別しないopaque nominal typeとして登録する",
+          "decision": "Collector<T,C>はruntime carrierを持たない公開trait identityとし、associated Errorとnew/with_capacity/push/reserve/finish/into_inner method契約をcontract schemaとfrontend importへ表現する"
+        },
+        {
+          "findingId": "P13-CF04",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "TryCollectError<ItemError,CollectorError>はItem/Collector/Iterのpublic sumだがopaque登録でconstructor辺がなく、IterErrorも公開型台帳にない",
+          "decision": "TryCollectError<I,C>をItem(I)/Collector(C)/Iter(CollectError)のclosed sumとし、runtime内部IterErrorは公開CollectErrorへ情報保存変換してから載せる"
+        },
+        {
+          "findingId": "P13-CF05",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "CollectErrorはopaque登録のまま仕様がOutOfMemoryとpayload付きDuplicateKeyを参照し、RustはMemoryErrorを含むCollectErrorKindと別fieldのerror_keyを使う",
+          "decision": "CollectErrorをkind/message/detail/audit/key/capabilityの6-field operation-generated record、CollectErrorKindをOutOfMemory/CapacityOverflow/DuplicateKey/InvalidEncoding/IteratorFailure/UnstableOrder/CapabilityDenied/Customのclosed sumとする。Rust MemoryError kindは公開OutOfMemoryへ射影する"
+        },
+        {
+          "findingId": "P13-CF06",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Generator<T>仕様がGeneratorState/GeneratorError/GeneratorErrorKindを公開するが3依存型とconstructorが候補manifestに存在せず、Rust resumeはOption<T>を返す",
+          "decision": "Generator<T>はunique mutable state ownerとし、GeneratorState<T>、GeneratorError、GeneratorErrorKindと7 constructorを理由付きpost-freeze追補する。resumeはYielded/Complete/Failedを返す正準shapeへ収束し、現行Option providerを公開完成扱いしない"
+        },
+        {
+          "findingId": "P13-CF07",
+          "status": "resolved",
+          "requiredBeforeContractMutation": false,
+          "summary": "Iter<T>はself消費APIとして記述される一方、Rust CloneはArc<Mutex<IterState>>を共有し、論理moveと共有進行状態の関係が未証明である",
+          "decision": "Iter<T>は公開上copy/clone不能なunique cursor ownerとし、adapter/terminal/from_generatorがownerを移送する。Rust Arc Cloneは内部pipeline構築限定、C ABI borrowed入力はloweringがcall後releaseする物理規約とする"
+        },
+        {
+          "findingId": "P13-CF08",
+          "status": "resolved",
+          "requiredBeforeContractMutation": false,
+          "summary": "List/MapはP05でcarrier lifecycleを閉じたが、P13型台帳にはその証拠が接続されず、Map仕様のPersistentMap aliasと性能表現も公開identityから分離されていない",
+          "decision": "List<T>とMap<K,V>はopaque persistent ARC identityを維持しP05-E01a/E01b証拠を再利用する。PersistentMapは別物理surfaceへ追加せず説明上の実装名または同義aliasに限定する"
+        },
+        {
+          "findingId": "P13-CF09",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Collector::ErrorがIntoDiagnosticを公開制約として要求するが、IntoDiagnostic自体が公開型surfaceとfrontend標準trait環境に存在しない",
+          "decision": "std.errors.IntoDiagnosticをerrors family所有の公開traitとしてpost-freeze追補し、into_diagnostic(self) -> Diagnosticをfrontendへ注入する。runtime内部GuardDiagnosticは既存の公開Diagnostic射影を介する"
+        },
+        {
+          "findingId": "P13-CF10",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Collector.newはReml予約語newと衝突し、利用者のimpl宣言をparseできない",
+          "decision": "公開正準methodをCollector.createへ変更し、newは通常aliasにせず草案の旧綴りとしてmigration/referenceへ残す"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-003-collections-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-003-collections-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "C0-decision-baseline",
+        "C1-contract-generation",
+        "C2-frontend-shape",
+        "C3-frontend-trait",
+        "C4-unique-owner",
+        "C5-runtime-projection",
+        "C6-carrier-aot",
+        "C7-regeneration-closure"
+      ],
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-003-collections-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-04T19-48-42-468Z-slice-P13-003-collections.json"
+    },
+    {
+      "sliceId": "P13-004-collections",
+      "family": "collections",
+      "typeApiIds": [
+        "CURRENT-collections-type:Box",
+        "CURRENT-collections-type:Set",
+        "CURRENT-collections-type:Table"
+      ],
+      "dependsOn": [
+        "P13-003-collections"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-004-collections-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-004-collections-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-004-collections.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-BF01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "仕様/frontendのplain Boxと台帳のstd.collections.ref.Boxが不一致",
+          "decision": "Box<T>をprelude-visibleなunqualified正準型とし、到達不能なstd.collections.ref.Box aliasは新設しない"
+        },
+        {
+          "findingId": "P13-BF02",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Boxのlayout ownerが不存在でnative carrierはtag 0・payload非保持・destructorなし",
+          "decision": "REML_TAG_BOX付きARC carrierへ変更し、erased payload ownerとlast-dropを実装する"
+        },
+        {
+          "findingId": "P13-BF03",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Box.of/unboxと単項dereferenceのpayload移送規則が未定義",
+          "decision": "ofはpayloadをBoxへ移送し、unboxと単項dereferenceはBoxを消費してpayloadを呼出側へ移送する"
+        },
+        {
+          "findingId": "P13-SF01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "SetとPersistentSetの公開identityおよびRust/Reml provider layoutの関係が曖昧",
+          "decision": "公開identityはSet<T>一つとし、PersistentSetは内部実装名、provider間は意味同値でlayout非同一とする"
+        },
+        {
+          "findingId": "P13-TF01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "TableのRust内部表現とReml ABI carrierの境界が公開型証拠に明記されていない",
+          "decision": "公開opaque identityを維持し、layout castせず意味同値を各providerで試験する。insert Unit化はP50へ維持する"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-004-collections-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-004-collections-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "D0-decision-baseline",
+        "D1-contract-identity",
+        "D2-box-carrier",
+        "D3-frontend-backend",
+        "D4-set-table-boundary",
+        "D5-reml-aot",
+        "D6-closure"
+      ],
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-004-collections-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-04T20-30-12-113Z-slice-P13-004-collections.json"
+    },
+    {
+      "sliceId": "P13-005-text",
+      "family": "text",
+      "typeApiIds": [
+        "CURRENT-text-type:CstPrinter",
+        "CURRENT-text-type:Doc",
+        "CURRENT-text-type:Grapheme",
+        "CURRENT-text-type:GraphemeSeq",
+        "CURRENT-text-type:GraphemeStats",
+        "CURRENT-text-type:LocaleId",
+        "CURRENT-text-type:NormalizationForm",
+        "CURRENT-text-type:StringError"
+      ],
+      "dependsOn": [
+        "P13-004-collections"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-005-text.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-TX01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "4型のspec owner・namespace・layout ownerが不存在または誤層を指す",
+          "decision": "docs/spec/2-3-std-text.md、std.text namespace、実runtime ownerへ統一する"
+        },
+        {
+          "findingId": "P13-TX02",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Grapheme/GraphemeSeqのRust borrow lifetimeを公開Reml型が表現できない",
+          "decision": "入力から独立したimmutable owned graphとshared retain/last-dropへ収束する"
+        },
+        {
+          "findingId": "P13-TX03",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "GraphemeStatsの公開観測fieldとopaque contractが不一致",
+          "decision": "operation-generated readonly recordと情報保存runtime射影へ変更する"
+        },
+        {
+          "findingId": "P13-TX04",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "LocaleIdのowned String providerに公開lifecycle ABIがない",
+          "decision": "opaque immutable nominal typed ARCとしてruntime所有を明示する"
+        },
+        {
+          "findingId": "P13-TX05",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "NormalizationForm aliasが独立constructor/tagとして増殖する",
+          "decision": "4正準tagだけを持ち旧綴りは同一constructorへのalias辺とする"
+        },
+        {
+          "findingId": "P13-TX06",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "StringErrorの公開shapeとcollector/parse provider射影が未定義",
+          "decision": "offset/byte/detail readonly recordと情報保存射影へ固定する"
+        },
+        {
+          "findingId": "P13-TX07",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Doc/CstPrinterのlayout ownerが不存在でcallable availabilityと分離されていない",
+          "decision": "pretty.rs runtime-owned opaque型とし未接続callableはunsupportedを維持する"
+        },
+        {
+          "findingId": "P13-TX08",
+          "status": "resolved",
+          "requiredBeforeContractMutation": false,
+          "summary": "PascalCase型名と旧PascalCase callable namespaceの役割が混同される",
+          "decision": "型名は維持しmodule/callableはsnake_case、旧Grapheme.*だけを移行aliasとする"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-005-text-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-005-text-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-decision-baseline",
+        "E1-normalization-constructors",
+        "E2-public-record-shapes",
+        "E3-runtime-lifecycles",
+        "E4-owned-graph-negative",
+        "E5-reml-aot",
+        "E6-closure"
+      ],
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-04T22-14-04-539Z-slice-P13-005-text.json",
+      "checkpointStatus": {
+        "E0-decision-baseline": "complete",
+        "E1-normalization-constructors": "complete",
+        "E2-public-record-shapes": "complete",
+        "E3-runtime-lifecycles": "complete",
+        "E4-owned-graph-negative": "complete",
+        "E5-reml-aot": "complete",
+        "E6-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-decision-baseline": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-005-text-reopen-judgment.md",
+        "E1-normalization-constructors": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-evidence.json",
+        "E2-public-record-shapes": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-evidence.json",
+        "E3-runtime-lifecycles": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-evidence.json",
+        "E4-owned-graph-negative": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-evidence.json",
+        "E5-reml-aot": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-evidence.json",
+        "E6-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-005-text-closure-evidence.json"
+      }
+    },
+    {
+      "sliceId": "P13-006-text",
+      "family": "text",
+      "typeApiIds": [
+        "CURRENT-text-type:TextBuilder",
+        "CURRENT-text-type:TextPattern",
+        "CURRENT-text-type:UnicodeError",
+        "CURRENT-text-type:UnicodeErrorKind"
+      ],
+      "dependsOn": [
+        "P13-005-text"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-006-text.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-TX09",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "TextBuilderのshared-copy仕様、Rust mutable consuming provider、未接続lifecycleが一致しない",
+          "decision": "opaque unique-owned mutable handleとし、move/drop/finishとuse-after-finishをfail-closedに実装する"
+        },
+        {
+          "findingId": "P13-TX10",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "TextPatternの2論理variantが6物理constructorへ重複し、borrowed Rust payloadを公開面へ外挿している",
+          "decision": "TextPattern::LiteralとTextPattern::GraphemeSeqを2正準constructorとし、旧綴りはalias、payloadはowned graphへ収束する"
+        },
+        {
+          "findingId": "P13-TX11",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "UnicodeErrorの仕様record、opaque contract、Rust kind/message/offset/phase/sourceが不一致",
+          "decision": "kind/message/offset/phaseのoperation-generated nominal readonly recordとし、Spanは呼出側、sourceはdiagnostic内部causeへ分離する"
+        },
+        {
+          "findingId": "P13-TX12",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "UnicodeErrorKindが誤namespaceのopaque contract、仕様4 variant、runtime 7 variantに分裂している",
+          "decision": "std.text namespaceの7 constructor closed sumと明示tagへ固定する"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-006-text-reopen-judgment.md",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-04T23-18-10-410Z-slice-P13-006-text.json",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-006-text-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "F0-decision-baseline",
+        "F1-constructor-shape-contracts",
+        "F2-text-builder-unique-lifecycle",
+        "F3-text-pattern-owned-graph",
+        "F4-unicode-error-projection",
+        "F5-reml-aot-negative",
+        "F6-closure"
+      ],
+      "checkpointStatus": {
+        "F0-decision-baseline": "complete",
+        "F1-constructor-shape-contracts": "complete",
+        "F2-text-builder-unique-lifecycle": "complete",
+        "F3-text-pattern-owned-graph": "complete",
+        "F4-unicode-error-projection": "complete",
+        "F5-reml-aot-negative": "complete",
+        "F6-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "F0-decision-baseline": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-006-text-reopen-judgment.md",
+        "F1-constructor-shape-contracts": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-evidence.json",
+        "F2-text-builder-unique-lifecycle": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-evidence.json",
+        "F3-text-pattern-owned-graph": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-evidence.json",
+        "F4-unicode-error-projection": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-evidence.json",
+        "F5-reml-aot-negative": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-evidence.json",
+        "F6-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-006-text-closure-evidence.json"
+      }
+    },
+    {
+      "sliceId": "P13-007-math",
+      "family": "math",
+      "typeApiIds": [
+        "CURRENT-math-type:Histogram",
+        "CURRENT-math-type:HistogramBucket",
+        "CURRENT-math-type:HistogramBucketState",
+        "CURRENT-math-type:LinearModel"
+      ],
+      "dependsOn": [
+        "P13-006-text"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-007-math-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-007-math-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-007-math.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-MA01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "HistogramBucketの仕様opaqueと実装3-field入力recordが矛盾する",
+          "decision": "利用者構築可能readonly 3-field recordへ統一する"
+        },
+        {
+          "findingId": "P13-MA02",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "HistogramBucketStateの出力snapshotをraw record literalで偽造できる",
+          "decision": "operation-generated nominal readonly recordへ固定する"
+        },
+        {
+          "findingId": "P13-MA03",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "LinearModelの仕様opaque、contract record、runtime公開fieldが分裂する",
+          "decision": "operation-generated nominal readonly 3-field recordへ統一する"
+        },
+        {
+          "findingId": "P13-MA04",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Histogram opaque型にproducerとruntime carrierがない",
+          "decision": "型identityを維持しprovider接続までfrontend-only / runtime unsupportedとする"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-007-math-reopen-judgment.md",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-007-math-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T00-07-50-821Z-slice-P13-007-math.json",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-007-math-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "M0-decision-baseline",
+        "M1-shape-authority",
+        "M2-owner-graph",
+        "M3-reml-aot-unsupported",
+        "M4-closure"
+      ],
+      "checkpointStatus": {
+        "M0-decision-baseline": "complete",
+        "M1-shape-authority": "complete",
+        "M2-owner-graph": "complete",
+        "M3-reml-aot-unsupported": "complete",
+        "M4-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "M0-decision-baseline": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-007-math-reopen-judgment.md",
+        "M1-shape-authority": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-007-math-evidence.json",
+        "M2-owner-graph": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-007-math-evidence.json",
+        "M3-reml-aot-unsupported": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-007-math-evidence.json",
+        "M4-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-007-math-closure-evidence.json"
+      }
+    },
+    {
+      "sliceId": "P13-008-time",
+      "family": "time",
+      "typeApiIds": [
+        "CURRENT-time-type:Duration",
+        "CURRENT-time-type:TimeError",
+        "CURRENT-time-type:TimeFormat",
+        "CURRENT-time-type:Timezone"
+      ],
+      "dependsOn": [
+        "P13-007-math"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-008-time.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-TI01",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Durationの公開record構築と正規化不変条件が矛盾する",
+          "decision": "operation-generated nominal readonly normalized recordへ固定する"
+        },
+        {
+          "findingId": "P13-TI02",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "TimeErrorが仕様6 field、contract opaque、runtime 12 fieldに分裂する",
+          "decision": "公開6 field projectionとprivate diagnostic metadataを分離する"
+        },
+        {
+          "findingId": "P13-TI03",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "TimeFormatの3論理variantを9 constructorとして登録する",
+          "decision": "3正準constructorと6 compatibility aliasへ縮約する"
+        },
+        {
+          "findingId": "P13-TI04",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Timezoneが仕様2 field recordとcontract opaqueに分裂する",
+          "decision": "provider生成専用nominal readonly recordへ固定する"
+        },
+        {
+          "findingId": "P13-TI05",
+          "status": "resolved",
+          "requiredBeforeContractMutation": true,
+          "summary": "Rust facadeとLLVM/target availabilityが分離されている",
+          "decision": "engine/target別に維持し型closureから自動昇格しない"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-008-time-reopen-judgment.md",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T02-52-31-087Z-slice-P13-008-time.json",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-008-time-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "T0-decision-baseline",
+        "T1-shape-constructor-contract",
+        "T2-frontend-authority",
+        "T3-owner-diagnostic-projection",
+        "T4-reml-aot-availability",
+        "T5-closure"
+      ],
+      "checkpointStatus": {
+        "T0-decision-baseline": "complete",
+        "T1-shape-constructor-contract": "complete",
+        "T2-frontend-authority": "complete",
+        "T3-owner-diagnostic-projection": "complete",
+        "T4-reml-aot-availability": "complete",
+        "T5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "T0-decision-baseline": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-evidence.json",
+        "T1-shape-constructor-contract": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-evidence.json",
+        "T2-frontend-authority": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-evidence.json",
+        "T3-owner-diagnostic-projection": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-evidence.json",
+        "T4-reml-aot-availability": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-evidence.json",
+        "T5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-008-time-evidence.json"
+      }
+    },
+    {
+      "sliceId": "P13-009-io",
+      "family": "io",
+      "typeApiIds": [
+        "CURRENT-io-type:BufferedReader",
+        "CURRENT-io-type:Reader",
+        "CURRENT-io-type:TextDecodeOptions",
+        "CURRENT-io-type:TextEncodeOptions",
+        "CURRENT-io-type:Writer"
+      ],
+      "dependsOn": [
+        "P13-008-time"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-009-io.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-IO01",
+          "status": "resolved",
+          "summary": "Reader/Writerのtraitとopaque resource identity",
+          "observation": "仕様とRust facadeはReader/Writer traitだが、v3はopaque・arity 0で登録する。Reml trait到達性とoperation-generated handleを同一契約として扱えるか判断が必要。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IO02",
+          "status": "resolved",
+          "summary": "text optionsの公開fieldと物理layout",
+          "observation": "仕様はdecode 2 field / encode 1 field、Rust/nativeはbuffer_sizeを含む3/2 field、v3はopaque。公開構築権限とbuffer_sizeの位置を固定する必要がある。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IO03",
+          "status": "resolved",
+          "summary": "公開参照enumの欠落",
+          "observation": "BomHandling / InvalidSequenceStrategyは仕様fieldとRust enumに存在するが正準論理型台帳にない。公開recordへ収束する場合はpost-freeze判断と依存型追補が必要。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IO04",
+          "status": "resolved",
+          "summary": "BufferedReaderの型境界と所有権",
+          "observation": "仕様/RustはR: Readerを要求する一方v3はgeneric opaque。nativeはreader/capacityを保持するshared ARC record。trait bound・構築権限・resource共有・行文字列独立所有を再照合する。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IO05",
+          "status": "resolved",
+          "summary": "provider意味論とavailability",
+          "observation": "Rust TextOptionsは小さいbuffer_sizeをclampする一方、仕様のnative codecは256〜1048576を検証する。関数waveと型判断の境界、既存P05 scope close保証、未監査targetの非昇格を固定する。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IO06",
+          "status": "resolved",
+          "summary": "動的resourceのtrait method到達性",
+          "observation": "標準trait methodをnative resourceへ接続しdirect/generic、scope失効、所有権を検証する。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md",
+          "implementationEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-evidence.json"
+        },
+        {
+          "findingId": "P13-IO07",
+          "status": "resolved",
+          "summary": "内部providerのsource可視性",
+          "observation": "native adapter内部名を直接呼出し・関数値参照として公開せず、選択されたtrait実装だけから到達させる。effect/alloc情報を失わない。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md",
+          "implementationEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-evidence.json"
+        },
+        {
+          "findingId": "P13-IO08",
+          "status": "resolved",
+          "summary": "BufferedReader<R>の利用者Reader接続",
+          "observation": "既存17 AOTはFILE readerのみ。EmptyReader実装は型検査成功・実行終了41。一般R: Readerのcallback/ownerを接続する。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IO09",
+          "status": "resolved",
+          "summary": "IoErrorKind constructor lowering回帰",
+          "observation": "利用者ReaderのErr伝播でInvalidInputがfield accessへ落ちる。I/O authoringの明示tagに接続する。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IO10",
+          "status": "resolved",
+          "summary": "合成callbackの明示Reader選択とnullary trait bound",
+          "observation": "同名OtherRead.readで曖昧となり、複数boundではOtherReadに不要な暗黙引数を要求した。Reader.readを明示し宣言arityを型環境で保持する。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IO11",
+          "status": "resolved",
+          "summary": "標準trait制約の宣言元保持",
+          "observation": "同名の利用者Readerを標準Reader boundへ代用できる。契約boundと合成callbackを正準identityへ結び付ける。実装検証は進行中。",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T06-04-26-638Z-slice-P13-009-io.json",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "I0-decision-baseline",
+        "I1-contract-dependency",
+        "I2-frontend-authority",
+        "I3-provider-owner",
+        "I4-reml-aot",
+        "I5-availability-regression",
+        "I6-closure"
+      ],
+      "checkpointStatus": {
+        "I0-decision-baseline": "complete",
+        "I1-contract-dependency": "complete",
+        "I2-frontend-authority": "complete",
+        "I3-provider-owner": "complete",
+        "I4-reml-aot": "complete",
+        "I5-availability-regression": "complete",
+        "I6-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "I0-decision-baseline": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-009-io-reopen-judgment.md",
+        "I3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-evidence.json",
+        "I1-contract-dependency": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-evidence.json",
+        "I2-frontend-authority": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-evidence.json",
+        "I4-reml-aot": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-evidence.json",
+        "I5-availability-regression": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-evidence.json",
+        "I6-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-009-io-closure-judgment.json"
+      }
+    },
+    {
+      "sliceId": "P13-010-path",
+      "family": "path",
+      "typeApiIds": [
+        "CURRENT-path-type:Path",
+        "CURRENT-path-type:PathBuf",
+        "CURRENT-path-type:PathError",
+        "CURRENT-path-type:PathStyle"
+      ],
+      "dependsOn": [
+        "P13-009-io"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-path-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-path-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-010-path.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-PT01",
+          "status": "resolved",
+          "summary": "PathError公開record",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PT02",
+          "status": "resolved",
+          "summary": "PathErrorKind依存閉包",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PT03",
+          "status": "resolved",
+          "summary": "PathStyle閉じたenum",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PT04",
+          "status": "resolved",
+          "summary": "native Err payload",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PT05",
+          "status": "resolved",
+          "summary": "style consumer意味とABI",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PT06",
+          "status": "resolved",
+          "summary": "Path/PathBuf所有権境界",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PT07",
+          "status": "resolved",
+          "summary": "recordラベル同値性・配置順・評価順",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-010-path-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "P0-entry",
+        "P1-contract",
+        "P2-frontend",
+        "P3-provider-owner",
+        "P4-aot-target",
+        "P5-closure"
+      ],
+      "checkpointStatus": {
+        "P0-entry": "complete",
+        "P1-contract": "complete",
+        "P2-frontend": "complete",
+        "P3-provider-owner": "complete",
+        "P4-aot-target": "complete",
+        "P5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "P0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-path-entry-audit.json",
+        "P1-contract": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-path-evidence.json",
+        "P2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-recursive-record-boundary.json",
+        "P3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-path-provider-owner.json",
+        "P4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-path-aot-target.json",
+        "P5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-path-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-010-path-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T10-50-03-276Z-slice-P13-010-path.json"
+    },
+    {
+      "sliceId": "P13-011-net",
+      "family": "net",
+      "typeApiIds": [
+        "CURRENT-net-type:Client",
+        "CURRENT-net-type:ClientConfig",
+        "CURRENT-net-type:Datagram",
+        "CURRENT-net-type:HttpError",
+        "CURRENT-net-type:HttpErrorKind",
+        "CURRENT-net-type:HttpMethod",
+        "CURRENT-net-type:NetError",
+        "CURRENT-net-type:NetErrorKind"
+      ],
+      "dependsOn": [
+        "P13-010-path"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-011-net-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-011-net-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-011-net.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-NT01",
+          "status": "resolved-by-judgment",
+          "summary": "不存在spec owner",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NT02",
+          "status": "resolved-by-judgment",
+          "summary": "NetErrorKind 9対10語彙/tag drift",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NT03",
+          "status": "resolved-by-judgment",
+          "summary": "8型の構築権限未確定",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NT04",
+          "status": "resolved-by-judgment",
+          "summary": "record配置とnested owner接続",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NT05",
+          "status": "resolved-by-judgment",
+          "summary": "Client unique frontend/AOT負例不足",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NT06",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "未監査target",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "N0-entry",
+        "N1-contract-tags",
+        "N2-frontend",
+        "N3-provider-owner",
+        "N4-aot-target",
+        "N5-closure"
+      ],
+      "checkpointStatus": {
+        "N0-entry": "complete",
+        "N1-contract-tags": "complete",
+        "N2-frontend": "complete",
+        "N3-provider-owner": "complete",
+        "N4-aot-target": "complete",
+        "N5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "N0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-011-net-entry-audit.json",
+        "N1-contract-tags": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-011-net-implementation-checklist.md",
+        "N2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-011-net-evidence.json",
+        "N3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-011-net-evidence.json",
+        "N4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-011-net-aot-target.json",
+        "N5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-011-net-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-011-net-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T13-17-05-855Z-slice-P13-011-net.json"
+    },
+    {
+      "sliceId": "P13-012-net",
+      "family": "net",
+      "typeApiIds": [
+        "CURRENT-net-type:Request",
+        "CURRENT-net-type:Response",
+        "CURRENT-net-type:ShutdownMode",
+        "CURRENT-net-type:SocketAddr",
+        "CURRENT-net-type:TcpListener",
+        "CURRENT-net-type:TcpStream",
+        "CURRENT-net-type:UdpSocket",
+        "CURRENT-net-type:Url"
+      ],
+      "dependsOn": [
+        "P13-011-net"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-012-net.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-NB01",
+          "status": "resolved-by-judgment",
+          "summary": "8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-012-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NB02",
+          "status": "resolved-by-judgment",
+          "summary": "Url公開recordとforeign-owner carrierの構築権限",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-012-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NB03",
+          "status": "resolved-by-judgment",
+          "summary": "Request/Response/SocketAddrの構築権限とnested owner",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-012-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NB04",
+          "status": "resolved-by-judgment",
+          "summary": "TCP/UDP shared handleの型意味論/frontend接続",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-012-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NB05",
+          "status": "resolved-by-judgment",
+          "summary": "ShutdownMode固定tagと偽造拒否",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-012-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NB06",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "同一snapshotのfresh target証拠不足",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-012-net-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-012-net-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-012-net-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "R0-entry",
+        "R1-type-semantics",
+        "R2-frontend",
+        "R3-provider-owner",
+        "R4-aot-target",
+        "R5-closure"
+      ],
+      "checkpointStatus": {
+        "R0-entry": "complete",
+        "R1-type-semantics": "complete",
+        "R2-frontend": "complete",
+        "R3-provider-owner": "complete",
+        "R4-aot-target": "complete",
+        "R5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "R0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-entry-audit.json",
+        "R1-type-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-evidence.json",
+        "R2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-evidence.json",
+        "R3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-evidence.json",
+        "R4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-aot-target.json",
+        "R5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-012-net-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T20-49-46-014Z-slice-P13-012-net.json"
+    },
+    {
+      "sliceId": "P13-013-net",
+      "family": "net",
+      "typeApiIds": [
+        "CURRENT-net-type:UrlAuthority",
+        "CURRENT-net-type:UrlError",
+        "CURRENT-net-type:UrlErrorKind",
+        "CURRENT-net-type:UrlParts"
+      ],
+      "dependsOn": [
+        "P13-012-net"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-013-net.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-NC01",
+          "status": "resolved-by-judgment",
+          "summary": "4型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-013-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NC02",
+          "status": "resolved-by-judgment",
+          "summary": "UrlAuthority/UrlErrorのraw record構築drift",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-013-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NC03",
+          "status": "resolved-by-judgment",
+          "summary": "UrlParts 7-field native境界とborrow証拠不足",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-013-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NC04",
+          "status": "resolved-by-judgment",
+          "summary": "UrlErrorKind closed-sum専用証拠不足",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-013-net-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-NC05",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "Url.build fresh AOT不足",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-013-net-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-013-net-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-013-net-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "S0-entry",
+        "S1-type-semantics",
+        "S2-frontend",
+        "S3-provider-owner",
+        "S4-aot-target",
+        "S5-closure"
+      ],
+      "checkpointStatus": {
+        "S0-entry": "complete",
+        "S1-type-semantics": "complete",
+        "S2-frontend": "complete",
+        "S3-provider-owner": "complete",
+        "S4-aot-target": "complete",
+        "S5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "S0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-entry-audit.json",
+        "S1-type-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-evidence.json",
+        "S2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-evidence.json",
+        "S3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-evidence.json",
+        "S4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-aot-target.json",
+        "S5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-013-net-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T21-37-00-637Z-slice-P13-013-net.json"
+    },
+    {
+      "sliceId": "P13-014-concurrency",
+      "family": "concurrency",
+      "typeApiIds": [
+        "CURRENT-concurrency-type:AdaptiveStrategy",
+        "CURRENT-concurrency-type:AsyncError",
+        "CURRENT-concurrency-type:AsyncErrorKind",
+        "CURRENT-concurrency-type:AsyncStream",
+        "CURRENT-concurrency-type:BackpressurePolicy",
+        "CURRENT-concurrency-type:CpuQuota",
+        "CURRENT-concurrency-type:CpuQuotaNormalized",
+        "CURRENT-concurrency-type:ErrorPropagationPolicy"
+      ],
+      "dependsOn": [
+        "P13-013-net"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-014-concurrency.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-CA01",
+          "status": "resolved-by-judgment",
+          "summary": "対象8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CA02",
+          "status": "resolved-by-judgment",
+          "summary": "AsyncErrorの仕様・契約・runtime shape不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CA03",
+          "status": "transferred-to-reference-closure",
+          "summary": "AsyncErrorLink/AsyncErrorOrigin公開型欠落",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CA04",
+          "status": "resolved-by-judgment",
+          "summary": "ErrorPropagationPolicy payload消失",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CA05",
+          "status": "resolved-by-judgment",
+          "summary": "BackpressurePolicy公開語彙とruntime語彙の未接続",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CA06",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "opaque 3型のcarrier/lifecycle/provider境界未閉鎖",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CA07",
+          "status": "resolved-by-judgment",
+          "summary": "provider生成recordの構築権限・nested owner未分類",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "C0-entry",
+        "C1-reference-semantics",
+        "C2-frontend",
+        "C3-provider-owner",
+        "C4-aot-target",
+        "C5-closure"
+      ],
+      "checkpointStatus": {
+        "C0-entry": "complete",
+        "C1-reference-semantics": "complete",
+        "C2-frontend": "complete",
+        "C3-provider-owner": "complete",
+        "C4-aot-target": "complete",
+        "C5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-entry-audit.json",
+        "C1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-evidence.json",
+        "C2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-evidence.json",
+        "C3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-provider-owner.json",
+        "C4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-aot-target.json",
+        "C5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-014-concurrency-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T22-39-06-073Z-slice-P13-014-concurrency.json"
+    },
+    {
+      "sliceId": "P13-015-concurrency",
+      "family": "concurrency",
+      "typeApiIds": [
+        "CURRENT-concurrency-type:ExecutionPlan",
+        "CURRENT-concurrency-type:ExecutionPlanDigest",
+        "CURRENT-concurrency-type:ExecutionStrategy",
+        "CURRENT-concurrency-type:Future",
+        "CURRENT-concurrency-type:MemoryLimit",
+        "CURRENT-concurrency-type:MemoryLimitResolved",
+        "CURRENT-concurrency-type:ResourceLimitError",
+        "CURRENT-concurrency-type:ResourceLimitSet"
+      ],
+      "dependsOn": [
+        "P13-014-concurrency"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-015-concurrency.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-CB01",
+          "status": "resolved-by-judgment",
+          "summary": "対象8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CB02",
+          "status": "resolved-by-judgment",
+          "summary": "ExecutionPlan field名不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CB03",
+          "status": "resolved-by-judgment",
+          "summary": "ExecutionStrategy::Parallel payload欠落",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CB04",
+          "status": "resolved-by-judgment",
+          "summary": "resource 4型の公開仕様owner未閉鎖",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CB05",
+          "status": "resolved-by-judgment",
+          "summary": "MemoryLimit/ResourceLimitError意味論縮退",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CB06",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "Future carrier/provider未接続",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CB07",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "resource FFIのhistorical symbol・縮退layout",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CB08",
+          "status": "resolved-by-judgment",
+          "summary": "ExecutionPlanDigest仕様・snapshot境界不在",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "D0-entry",
+        "D1-reference-semantics",
+        "D2-frontend",
+        "D3-provider-owner",
+        "D4-aot-target",
+        "D5-closure"
+      ],
+      "checkpointStatus": {
+        "D0-entry": "complete",
+        "D1-reference-semantics": "complete",
+        "D2-frontend": "complete",
+        "D3-provider-owner": "complete",
+        "D4-aot-target": "complete",
+        "D5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "D0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-entry-audit.json",
+        "D1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-evidence.json",
+        "D2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-evidence.json",
+        "D3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-provider-owner.json",
+        "D4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-aot-target.json",
+        "D5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T23-34-44-143Z-slice-P13-015-concurrency.json"
+    },
+    {
+      "sliceId": "P13-016-concurrency",
+      "family": "concurrency",
+      "typeApiIds": [
+        "CURRENT-concurrency-type:RestartStrategy",
+        "CURRENT-concurrency-type:SchedulerHandle",
+        "CURRENT-concurrency-type:SchedulingPolicy",
+        "CURRENT-concurrency-type:StreamBatch",
+        "CURRENT-concurrency-type:Task",
+        "CURRENT-concurrency-type:TaskScope",
+        "CURRENT-concurrency-type:TaskScopeOptions"
+      ],
+      "dependsOn": [
+        "P13-015-concurrency"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-016-concurrency.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-CC01",
+          "status": "resolved-by-judgment",
+          "summary": "対象7型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CC02",
+          "status": "resolved-by-judgment",
+          "summary": "SchedulingPolicy::Explicit payload不一致と未宣言SchedulerConfig参照",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CC03",
+          "status": "resolved-by-judgment",
+          "summary": "SchedulerHandle raw Int alias縮退",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CC04",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "RestartStrategy carrier/provider未接続",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CC05",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "StreamBatch snapshot/nested owner未証明",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CC06",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "Task one-shot/provider境界未閉鎖",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CC07",
+          "status": "resolved-by-judgment",
+          "summary": "TaskScopeOptions nominal・TaskScope borrow/owner不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-CC08",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "対象7型の同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-016-concurrency-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T05-06-14-930Z-slice-P13-016-concurrency.json"
+    },
+    {
+      "sliceId": "P13-017-parse",
+      "family": "parse",
+      "typeApiIds": [
+        "CURRENT-parse-type:BinaryUInt",
+        "CURRENT-parse-type:CommentPair",
+        "CURRENT-parse-type:ConfigTriviaProfile",
+        "CURRENT-parse-type:Continuation",
+        "CURRENT-parse-type:DemandHint",
+        "CURRENT-parse-type:EmbeddedMode",
+        "CURRENT-parse-type:EmbeddedNode",
+        "CURRENT-parse-type:Feeder"
+      ],
+      "dependsOn": [
+        "P13-016-concurrency"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-017-parse.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-PA01",
+          "status": "resolved-by-judgment",
+          "summary": "対象8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PA02",
+          "status": "resolved-by-judgment",
+          "summary": "BinaryUInt構築権限・nested Bytes owner未閉鎖",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PA03",
+          "status": "resolved-by-judgment",
+          "summary": "CommentPair/ConfigTriviaProfile公開shape・構築入口欠落",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PA04",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "Continuation/Feeder既存lifecycleの型closure未接続",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PA05",
+          "status": "resolved-by-judgment",
+          "summary": "DemandHint guide recordとopaque runtime ABI不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PA06",
+          "status": "resolved-by-judgment",
+          "summary": "EmbeddedMode 3 variantが独立9 constructor surfaceへ展開",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PA07",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "EmbeddedNode opaque snapshot/nested owner未証明",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PA08",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "対象8型の同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-017-parse-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "R0-entry",
+        "R1-reference-semantics",
+        "R2-frontend",
+        "R3-provider-owner",
+        "R4-aot-target",
+        "R5-closure"
+      ],
+      "checkpointStatus": {
+        "R0-entry": "complete",
+        "R1-reference-semantics": "complete",
+        "R2-frontend": "complete",
+        "R3-provider-owner": "complete",
+        "R4-aot-target": "complete",
+        "R5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "R0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-entry-audit.json",
+        "R1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-evidence.json",
+        "R2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-evidence.json",
+        "R3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-provider-owner.json",
+        "R4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-aot-target.json",
+        "R5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-017-parse-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T06-27-45-323Z-slice-P13-017-parse.json"
+    },
+    {
+      "sliceId": "P13-018-parse",
+      "family": "parse",
+      "typeApiIds": [
+        "CURRENT-parse-type:IdentifierProfile",
+        "CURRENT-parse-type:Input",
+        "CURRENT-parse-type:InputPosition",
+        "CURRENT-parse-type:LexDiagnostic",
+        "CURRENT-parse-type:LexProfile",
+        "CURRENT-parse-type:LexerOutput",
+        "CURRENT-parse-type:LexerSpec",
+        "CURRENT-parse-type:Located"
+      ],
+      "dependsOn": [
+        "P13-017-parse"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-018-parse.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-PB01",
+          "status": "resolved-by-judgment",
+          "summary": "対象8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PB02",
+          "status": "resolved-by-judgment",
+          "summary": "Input仕様recordとopaque/Rust carrier不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PB03",
+          "status": "resolved-by-judgment",
+          "summary": "InputPosition構築権限・非負・ABI境界未閉鎖",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PB04",
+          "status": "resolved-by-judgment",
+          "summary": "IdentifierProfile enum意味論とopaque surface不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PB05",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "LexProfile/LexerOutput lifecycleの型closure未接続",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PB06",
+          "status": "transferred-to-provider-checkpoint",
+          "summary": "lexer typed carrierとbootstrap JSON境界未分離",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PB07",
+          "status": "resolved-by-judgment",
+          "summary": "Located公開shape・nested owner未閉鎖",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PB08",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "対象8型の同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "R0-entry",
+        "R1-reference-semantics",
+        "R2-frontend",
+        "R3-provider-owner",
+        "R4-aot-target",
+        "R5-closure"
+      ],
+      "checkpointStatus": {
+        "R0-entry": "complete",
+        "R1-reference-semantics": "complete",
+        "R2-frontend": "complete",
+        "R3-provider-owner": "complete",
+        "R4-aot-target": "complete",
+        "R5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "R0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-entry-audit.json",
+        "R1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-evidence.json",
+        "R2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-evidence.json",
+        "R3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-provider-owner.json",
+        "R4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-aot-target.json",
+        "R5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-018-parse-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T07-25-43-633Z-slice-P13-018-parse.json"
+    },
+    {
+      "sliceId": "P13-019-parse",
+      "family": "parse",
+      "typeApiIds": [
+        "CURRENT-parse-type:OpBuilder",
+        "CURRENT-parse-type:ParseError",
+        "CURRENT-parse-type:ParseFixIt",
+        "CURRENT-parse-type:ParseResult",
+        "CURRENT-parse-type:ParseResultWithRest",
+        "CURRENT-parse-type:Parser",
+        "CURRENT-parse-type:ParserId",
+        "CURRENT-parse-type:ParserProfile"
+      ],
+      "dependsOn": [
+        "P13-018-parse"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-019-parse.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-PC01",
+          "status": "resolved-by-judgment",
+          "summary": "対象8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PC02",
+          "status": "resolved-by-judgment",
+          "summary": "Parser公開fn aliasと共有opaque carrier不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PC03",
+          "status": "resolved-by-judgment",
+          "summary": "ParseResult公開shape・Rust値・native ABI未分離",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PC04",
+          "status": "resolved-by-judgment",
+          "summary": "ParseResultWithRestが旧Input recordを生成",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PC05",
+          "status": "resolved-by-judgment",
+          "summary": "ParseError/ParseFixIt公開診断境界未確定",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PC06",
+          "status": "resolved-by-judgment",
+          "summary": "OpBuilder persistent値とmutable helper不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PC07",
+          "status": "resolved-by-judgment",
+          "summary": "ParserId/ParserProfile観測意味論未接続",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PC08",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "対象8型の同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "C0-entry",
+        "C1-reference-semantics",
+        "C2-frontend",
+        "C3-provider-owner",
+        "C4-aot-target",
+        "C5-closure"
+      ],
+      "checkpointStatus": {
+        "C0-entry": "complete",
+        "C1-reference-semantics": "complete",
+        "C2-frontend": "complete",
+        "C3-provider-owner": "complete",
+        "C4-aot-target": "complete",
+        "C5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-entry-audit.json",
+        "C1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-evidence.json",
+        "C2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-evidence.json",
+        "C3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-provider-owner.json",
+        "C4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-aot-target.json",
+        "C5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-019-parse-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T09-03-57-032Z-slice-P13-019-parse.json"
+    },
+    {
+      "sliceId": "P13-020-parse",
+      "family": "parse",
+      "typeApiIds": [
+        "CURRENT-parse-type:Reply",
+        "CURRENT-parse-type:RunConfig",
+        "CURRENT-parse-type:RunConfigBuilder",
+        "CURRENT-parse-type:TokenView",
+        "CURRENT-parse-type:TypedToken"
+      ],
+      "dependsOn": [
+        "P13-019-parse"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-020-parse-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-020-parse-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-020-parse.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-PD01",
+          "status": "resolved-by-judgment",
+          "summary": "対象5型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PD02",
+          "status": "resolved-by-judgment",
+          "summary": "Reply公開sumとopaque宣言不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PD03",
+          "status": "resolved-by-judgment",
+          "summary": "RunConfig record表記と共有opaque owner未分離",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PD04",
+          "status": "resolved-by-judgment",
+          "summary": "RunConfigBuilder内部closure recordの公開authority未確定",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PD05",
+          "status": "resolved-by-judgment",
+          "summary": "TokenView readonly authorityとnested owner未接続",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PD06",
+          "status": "resolved-by-judgment",
+          "summary": "TypedToken公開recordとopaque宣言不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-PD07",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "対象5型の同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-020-parse-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "D0-entry",
+        "D1-reference-semantics",
+        "D2-frontend",
+        "D3-provider-owner",
+        "D4-aot-target",
+        "D5-closure"
+      ],
+      "checkpointStatus": {
+        "D0-entry": "complete",
+        "D1-reference-semantics": "complete",
+        "D2-frontend": "complete",
+        "D3-provider-owner": "complete",
+        "D4-aot-target": "complete",
+        "D5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "D0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-020-parse-entry-audit.json",
+        "D1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-020-parse-evidence.json",
+        "D2-frontend": "compiler/frontend/tests/typeck_p13_parse_fourth_types.rs",
+        "D3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-020-parse-provider-owner.json",
+        "D4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-020-parse-aot-target.json",
+        "D5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-020-parse-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-020-parse-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T10-53-35-205Z-slice-P13-020-parse.json"
+    },
+    {
+      "sliceId": "P13-021-encode",
+      "family": "encode",
+      "typeApiIds": [
+        "CURRENT-encode-type:ChangeSet",
+        "CURRENT-encode-type:ColumnStats",
+        "CURRENT-encode-type:DataError",
+        "CURRENT-encode-type:DataQualityRule",
+        "CURRENT-encode-type:DslEntry",
+        "CURRENT-encode-type:Field",
+        "CURRENT-encode-type:FieldAttribute",
+        "CURRENT-encode-type:FieldChange"
+      ],
+      "dependsOn": [
+        "P13-020-parse"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-021-encode.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-EA01",
+          "status": "resolved-by-judgment",
+          "summary": "対象8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EA02",
+          "status": "resolved-by-judgment",
+          "summary": "DslEntry公開recordとopaque宣言不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EA03",
+          "status": "resolved-by-judgment",
+          "summary": "DataQualityRule公開recordとprivate auto_fix未分離",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EA04",
+          "status": "resolved-by-judgment",
+          "summary": "Field公開4-fieldとruntime 8-field未分離",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EA05",
+          "status": "resolved-by-judgment",
+          "summary": "FieldAttribute label集合とinvalid規約未固定",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EA06",
+          "status": "resolved-by-judgment",
+          "summary": "FieldChange authorityとnested owner未接続",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EA07",
+          "status": "resolved-by-judgment",
+          "summary": "opaque 3型のprovider identity不明確",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EA08",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "対象12型の同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EA09",
+          "status": "resolved-by-post-freeze-correction",
+          "summary": "公開recordが参照する4型とQualitySeverity 4 constructorがbaselineから欠落",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-entry-audit.json",
+        "E1-reference-semantics": "compiler/contracts/src/stdlib/v3/encode_catalog.rs",
+        "E2-frontend": "compiler/frontend/tests/typeck_p13_encode_first_types.rs",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T12-06-46-929Z-slice-P13-021-encode.json"
+    },
+    {
+      "sliceId": "P13-022-encode",
+      "family": "encode",
+      "typeApiIds": [
+        "CURRENT-encode-type:Json",
+        "CURRENT-encode-type:Manifest",
+        "CURRENT-encode-type:MetricPoint",
+        "CURRENT-encode-type:Patch",
+        "CURRENT-encode-type:QualityReport",
+        "CURRENT-encode-type:Schema",
+        "CURRENT-encode-type:SchemaBuilder",
+        "CURRENT-encode-type:SchemaDiff"
+      ],
+      "dependsOn": [
+        "P13-021-encode"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-022-encode.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-EB01",
+          "status": "resolved-by-judgment",
+          "summary": "対象8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EB02",
+          "status": "resolved-by-judgment",
+          "summary": "Manifest公開recordとopaque/path-backed ABI不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EB03",
+          "status": "resolved-by-judgment",
+          "summary": "SchemaBuilder公開recordとunique builder authority不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EB04",
+          "status": "resolved-by-judgment",
+          "summary": "SchemaDiff record shapeとopaque判断・構築権限不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EB05",
+          "status": "resolved-by-judgment",
+          "summary": "MetricPoint generic identityと非generic provider不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EB06",
+          "status": "resolved-by-judgment",
+          "summary": "Schema generic identityと非generic provider owner未接続",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EB07",
+          "status": "resolved-by-judgment",
+          "summary": "Patch/Schema raw Box handleのdrop/retain経路欠落",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EB08",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "対象8型の同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-022-encode-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T13-26-22-299Z-slice-P13-022-encode.json"
+    },
+    {
+      "sliceId": "P13-023-encode",
+      "family": "encode",
+      "typeApiIds": [
+        "CURRENT-encode-type:SchemaRecord",
+        "CURRENT-encode-type:TypeRef"
+      ],
+      "dependsOn": [
+        "P13-022-encode"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-023-encode-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-023-encode-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-023-encode.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-EC01",
+          "status": "resolved-by-judgment",
+          "summary": "2型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EC02",
+          "status": "resolved-by-judgment",
+          "summary": "SchemaRecord独立opaque identityとSchema provider不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EC03",
+          "status": "resolved-by-judgment",
+          "summary": "TypeRef String aliasとrecursive SchemaDataType不一致",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EC04",
+          "status": "resolved-by-judgment",
+          "summary": "TypeRef bridgeがrecursive payloadを喪失",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EC05",
+          "status": "resolved-by-judgment",
+          "summary": "infer_schema error型のDiagnostic/DataError drift",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EC06",
+          "status": "resolved-by-judgment",
+          "summary": "2型のfrontend/provider/owner試験欠落",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-EC07",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "2型の同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-023-encode-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-023-encode-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-023-encode-evidence.json",
+        "E2-frontend": "compiler/frontend/tests/typeck_p13_encode_third_types.rs",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-023-encode-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-023-encode-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-023-encode-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-023-encode-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T14-40-24-480Z-slice-P13-023-encode.json"
+    },
+    {
+      "sliceId": "P13-024-interop",
+      "family": "interop",
+      "typeApiIds": [
+        "CURRENT-interop-type:ConstPtr",
+        "CURRENT-interop-type:FfiArgs",
+        "CURRENT-interop-type:FfiCapability",
+        "CURRENT-interop-type:FfiError",
+        "CURRENT-interop-type:FfiFnSig",
+        "CURRENT-interop-type:FfiLibrary",
+        "CURRENT-interop-type:FfiRawFn",
+        "CURRENT-interop-type:FfiType"
+      ],
+      "dependsOn": [
+        "P13-023-encode"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-024-interop.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "blockingFindings": [
+        {
+          "findingId": "P13-IC01",
+          "status": "resolved-by-judgment",
+          "summary": "8型の型意味論authoring未収録",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IC02",
+          "status": "resolved-by-judgment",
+          "summary": "FfiArgs Span<U8>/Bytes alias drift",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IC03",
+          "status": "resolved-by-judgment",
+          "summary": "FfiCapability public shape drift",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IC04",
+          "status": "resolved-by-judgment",
+          "summary": "FfiError typed carrier drift",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IC05",
+          "status": "resolved-by-judgment",
+          "summary": "FfiFnSig/FfiType descriptor drift",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IC06",
+          "status": "resolved-by-judgment",
+          "summary": "FfiLibrary/FfiRawFn nested owner gap",
+          "requiredBeforeContractMutation": true,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IC07",
+          "status": "resolved-by-judgment",
+          "summary": "8型のfrontend/provider/owner試験欠落",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md"
+        },
+        {
+          "findingId": "P13-IC08",
+          "status": "transferred-to-target-checkpoint",
+          "summary": "同一snapshot target実証なし",
+          "requiredBeforeContractMutation": false,
+          "decision": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md"
+        }
+      ],
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-024-interop-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-024-interop-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T16-43-52-963Z-slice-P13-024-interop.json"
+    },
+    {
+      "sliceId": "P13-025-interop",
+      "family": "interop",
+      "typeApiIds": [
+        "CURRENT-interop-type:FfiValue",
+        "CURRENT-interop-type:FfiWrapSpec",
+        "CURRENT-interop-type:FfiWrappedFn",
+        "CURRENT-interop-type:ForeignFunction",
+        "CURRENT-interop-type:LibraryHandle",
+        "CURRENT-interop-type:MutPtr",
+        "CURRENT-interop-type:NonNullPtr",
+        "CURRENT-interop-type:Ownership"
+      ],
+      "dependsOn": [
+        "P13-024-interop"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-025-interop.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-025-interop-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-025-interop-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-025-interop-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T18-10-28-686Z-slice-P13-025-interop.json"
+    },
+    {
+      "sliceId": "P13-026-interop",
+      "family": "interop",
+      "typeApiIds": [
+        "CURRENT-interop-type:Ptr"
+      ],
+      "dependsOn": [
+        "P13-025-interop"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-026-interop.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-026-interop-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-026-interop-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner-lowering",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner-lowering": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-evidence.json",
+        "E3-provider-owner-lowering": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-026-interop-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T19-02-36-409Z-slice-P13-026-interop.json"
+    },
+    {
+      "sliceId": "P13-027-platform",
+      "family": "platform",
+      "typeApiIds": [
+        "CURRENT-platform-type:Signal",
+        "CURRENT-platform-type:SignalDetail",
+        "CURRENT-platform-type:SignalError",
+        "CURRENT-platform-type:SignalInfo"
+      ],
+      "dependsOn": [
+        "P13-026-interop"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-027-platform.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-027-platform-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-027-platform-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-027-platform-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T20-15-55-766Z-slice-P13-027-platform.json"
+    },
+    {
+      "sliceId": "P13-028-system",
+      "family": "system",
+      "typeApiIds": [
+        "CURRENT-system-type:CapabilityRegistry",
+        "CURRENT-system-type:EffectTag",
+        "CURRENT-system-type:SourceSpan",
+        "CURRENT-system-type:Stage",
+        "CURRENT-system-type:StageId",
+        "CURRENT-system-type:AuditContext",
+        "CURRENT-system-type:AuditEnvelope",
+        "CURRENT-system-type:AuditEvent"
+      ],
+      "dependsOn": [
+        "P13-027-platform"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-028-system.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-028-system-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-028-system-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-028-system-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-07T22-17-10-895Z-slice-P13-028-system.json"
+    },
+    {
+      "sliceId": "P13-029-system",
+      "family": "system",
+      "typeApiIds": [
+        "CURRENT-system-type:AuditPolicy",
+        "CURRENT-system-type:AuditSink",
+        "CURRENT-system-type:CompatibilityLayer",
+        "CURRENT-system-type:ConfigCompatibility",
+        "CURRENT-system-type:ConfigFormat",
+        "CURRENT-system-type:ConfigSource",
+        "CURRENT-system-type:DuplicateKeyPolicy",
+        "CURRENT-system-type:KeyPolicy"
+      ],
+      "dependsOn": [
+        "P13-028-system"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-029-system.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-029-system-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-029-system-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-029-system-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T00-00-50-149Z-slice-P13-029-system.json"
+    },
+    {
+      "sliceId": "P13-030-system",
+      "family": "system",
+      "typeApiIds": [
+        "CURRENT-system-type:NumberCompatibility",
+        "CURRENT-system-type:ResolveCompatOptions",
+        "CURRENT-system-type:ResolvedConfigCompatibility",
+        "CURRENT-system-type:TrailingCommaMode",
+        "CURRENT-system-type:CliBuilder",
+        "CURRENT-system-type:CliEntry",
+        "CURRENT-system-type:CliError",
+        "CURRENT-system-type:CliErrorKind"
+      ],
+      "dependsOn": [
+        "P13-029-system"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-030-system.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-030-system-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-030-system-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-030-system-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T01-19-34-326Z-slice-P13-030-system.json"
+    },
+    {
+      "sliceId": "P13-031-system",
+      "family": "system",
+      "typeApiIds": [
+        "CURRENT-system-type:CliSpec",
+        "CURRENT-system-type:CliValues",
+        "CURRENT-system-type:ExecutionMetricsScope",
+        "CURRENT-system-type:MetricsRegistry",
+        "CURRENT-system-type:ResourceLimitDigest",
+        "CURRENT-system-type:CapabilityError",
+        "CURRENT-system-type:CapabilityHandle",
+        "CURRENT-system-type:CapabilityId"
+      ],
+      "dependsOn": [
+        "P13-030-system"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-031-system.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-031-system-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-031-system-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-031-system-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T03-27-11-577Z-slice-P13-031-system.json"
+    },
+    {
+      "sliceId": "P13-032-system",
+      "family": "system",
+      "typeApiIds": [
+        "CURRENT-system-type:ConductorCapabilityContract",
+        "CURRENT-system-type:ConductorCapabilityRequirement",
+        "CURRENT-system-type:PlatformInfo",
+        "CURRENT-system-type:PluginInvokeError",
+        "CURRENT-system-type:RuntimeBridgeDescriptor",
+        "CURRENT-system-type:RuntimeBridgeError",
+        "CURRENT-system-type:RuntimeBridgeHandle",
+        "CURRENT-system-type:RuntimeBridgeId"
+      ],
+      "dependsOn": [
+        "P13-031-system"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-032-system.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-032-system-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-032-system-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-032-system-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T05-07-36-903Z-slice-P13-032-system.json"
+    },
+    {
+      "sliceId": "P13-033-system",
+      "family": "system",
+      "typeApiIds": [
+        "CURRENT-system-type:RuntimeCapability",
+        "CURRENT-system-type:StageRequirement",
+        "CURRENT-system-type:TargetCapability"
+      ],
+      "dependsOn": [
+        "P13-032-system"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-033-system.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-033-system-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-033-system-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-evidence.json",
+        "E2-frontend": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-evidence.json",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-033-system-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T06-20-26-769Z-slice-P13-033-system.json"
+    },
+    {
+      "sliceId": "P13-034-db",
+      "family": "db",
+      "typeApiIds": [
+        "CURRENT-db-type:BackupHandle",
+        "CURRENT-db-type:MigrationCost",
+        "CURRENT-db-type:MigrationError",
+        "CURRENT-db-type:MigrationPlan"
+      ],
+      "dependsOn": [
+        "P13-033-system"
+      ],
+      "state": "complete",
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-034-db.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-034-db-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-034-db-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-evidence.json",
+        "E2-frontend": "compiler/frontend/tests/typeck_p13_db_types.rs",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T07-29-42-841Z-slice-P13-034-db.json"
+    },
+    {
+      "sliceId": "P13-035-tools",
+      "family": "tools",
+      "typeApiIds": [
+        "CURRENT-tools-type:ContextBridge",
+        "CURRENT-tools-type:DslExportSignature",
+        "CURRENT-tools-type:OutputFormat",
+        "CURRENT-tools-type:LspDiagnostic",
+        "CURRENT-tools-type:LspDiagnosticSeverity",
+        "CURRENT-tools-type:LspPosition",
+        "CURRENT-tools-type:LspRange",
+        "CURRENT-tools-type:LspServer"
+      ],
+      "dependsOn": [
+        "P13-034-db"
+      ],
+      "state": "complete",
+      "requiredJudgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-035-tools-reopen-judgment.md",
+      "implementationChecklist": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-035-tools-implementation-checklist.md",
+      "implementationCheckpoints": [
+        "E0-entry",
+        "E1-reference-semantics",
+        "E2-frontend",
+        "E3-provider-owner",
+        "E4-aot-target",
+        "E5-closure"
+      ],
+      "checkpointStatus": {
+        "E0-entry": "complete",
+        "E1-reference-semantics": "complete",
+        "E2-frontend": "complete",
+        "E3-provider-owner": "complete",
+        "E4-aot-target": "complete",
+        "E5-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-entry-audit.json",
+        "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-evidence.json",
+        "E2-frontend": "compiler/frontend/tests/typeck_p13_tools_types.rs",
+        "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-provider-owner.json",
+        "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-aot-target.json",
+        "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-closure-evidence.json"
+      },
+      "plannedOutputs": {
+        "domainEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-closure-evidence.json",
+        "formalGateReportGlob": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/*-slice-P13-035-tools.json"
+      },
+      "entryRule": "既存closeを維持し、shape/ownership/provider driftを検出した場合だけseparate reopen judgmentを作る",
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T09-24-57-992Z-slice-P13-035-tools.json"
+    }
+  ],
+  "closureEvidenceSchema": "reml.stdlib-api-gate-evidence/2",
+  "providerTargetMatrixRequired": true,
+  "executionContract": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-existing-types-execution-contract.md",
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

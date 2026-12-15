@@ -1,0 +1,26 @@
+module Runtime.Smoke.AuthoringTimeLifecycle
+
+use std.time as Time
+
+fn main() -> Int {
+  let wall_result = Time.now()
+  let wall_result_copy = wall_result
+  let _ = wall_result_copy
+
+  match wall_result with
+    | Ok(wall) -> {
+      let wall_copy = wall
+      let _ = wall_copy
+      match Time.instant_now() with
+        | Ok(monotonic) -> {
+          let wall_again = wall
+          let monotonic_again = monotonic
+          let _ = wall_again
+          let _ = monotonic_again
+          let _ = println("authoring_time_lifecycle result=ok")
+          0
+        }
+        | Err(_) -> 4
+    }
+    | Err(_) -> 1
+}

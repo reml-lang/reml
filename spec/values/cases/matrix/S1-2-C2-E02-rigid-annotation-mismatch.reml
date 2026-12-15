@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_2.C2.RigidAnnotationMismatch
+
+use std.errors
+
+fn main() -> Int {
+  let id: (Int) -> Int = |x| x
+  let _ = id(true)
+  0
+}

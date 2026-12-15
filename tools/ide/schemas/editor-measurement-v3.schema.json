@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/editor-measurement-v3.schema.json",
+  "title": "Reml custom canvas editor measurement event v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "sequence", "started_at_ns", "prototype", "workload", "build_profile", "clock", "environment", "event", "buffer_bytes_before", "stages", "total_ns", "outcome", "failure_reason", "correctness"],
+  "properties": {
+    "schema": { "const": "reml.editor-measurement/3" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "started_at_ns": { "type": "integer", "minimum": 0 },
+    "prototype": { "type": "string", "minLength": 1 },
+    "workload": { "type": "string", "minLength": 1 },
+    "build_profile": { "enum": ["release", "debug"] },
+    "clock": { "const": "mach_continuous_time" },
+    "environment": { "$ref": "editor-measurement.schema.json#/definitions/environment" },
+    "event": { "type": "string", "minLength": 1 },
+    "buffer_bytes_before": { "type": "integer", "minimum": 0 },
+    "stages": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": { "$ref": "#/definitions/stage" }
+    },
+    "total_ns": { "type": "integer", "minimum": 0 },
+    "outcome": { "enum": ["success", "failed", "incomplete"] },
+    "failure_reason": { "type": ["string", "null"], "minLength": 1 },
+    "correctness": { "$ref": "#/definitions/correctness" }
+  },
+  "definitions": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "start_offset_ns", "end_offset_ns", "omitted_reason"],
+      "properties": {
+        "name": { "enum": ["input_dispatch", "ime_transform", "edit_apply", "index_update", "highlight_update", "layout_shape", "glyph_cache", "raster", "present_return"] },
+        "start_offset_ns": { "type": ["integer", "null"], "minimum": 0 },
+        "end_offset_ns": { "type": ["integer", "null"], "minimum": 0 },
+        "omitted_reason": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "correctness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initial_buffer_sha256", "final_buffer_sha256", "command_count", "first_failing_command", "state_digest_sha256", "layout_digest_sha256", "pixel_digest_sha256", "revisions"],
+      "properties": {
+        "initial_buffer_sha256": { "$ref": "#/definitions/sha256" },
+        "final_buffer_sha256": { "$ref": "#/definitions/sha256" },
+        "command_count": { "type": "integer", "minimum": 0 },
+        "first_failing_command": { "type": ["integer", "null"], "minimum": 0 },
+        "state_digest_sha256": { "$ref": "#/definitions/sha256" },
+        "layout_digest_sha256": { "anyOf": [{ "$ref": "#/definitions/sha256" }, { "type": "null" }] },
+        "pixel_digest_sha256": { "anyOf": [{ "$ref": "#/definitions/sha256" }, { "type": "null" }] },
+        "revisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["document", "layout", "highlight"],
+          "properties": {
+            "document": { "type": "integer", "minimum": 0 },
+            "layout": { "type": "integer", "minimum": 0 },
+            "highlight": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" }
+  }
+}

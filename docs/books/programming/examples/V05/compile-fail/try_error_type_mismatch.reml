@@ -1,0 +1,8 @@
+fn numeric_error() -> Result<int, int> {
+  Err(7)
+}
+
+fn main() -> Result<int, string> {
+  let value = try numeric_error()
+  Ok(value)
+}

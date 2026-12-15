@@ -1,0 +1,24 @@
+module Examples.Practical.StdText.BaseText.Canonical
+
+use std.text as Text
+use std.text.unicode as Unicode
+
+fn build_and_replace() -> string {
+  let builder = Text.builder.new()
+  let _ = Text.builder.push_str(builder, "reml")
+  let built = Text.builder.finish(builder)
+  match Text.replace(built, TextPattern.Literal("re"), "R") with
+  | Ok(replaced) -> {
+      let _ = Text.find(replaced, TextPattern.Literal("R"))
+      replaced
+    }
+  | Err(_) -> ""
+}
+
+fn main() -> int {
+  let built = build_and_replace()
+  let _ = Unicode.normalize(built, NormalizationForm.Nfc)
+  let _ = Unicode.prepare_identifier("reml")
+  let _ = Text.display_width(built)
+  0
+}

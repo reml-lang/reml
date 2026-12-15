@@ -1,0 +1,14 @@
+module Examples.Practical.StdText.Unicode.GraphemeNfc
+
+use std.text as Text
+use std.text.unicode as Unicode
+
+fn main() -> int {
+  let sample = "e\u0301"
+  let _ = Unicode.normalize(sample, NormalizationForm.Nfc)
+  let _ = Unicode.prepare_identifier("reml")
+  let _ = Text.find(sample, TextPattern.GraphemeSeq(Unicode.grapheme.graphemes("e\u0301")))
+  let _ = Text.display_width(sample)
+  let _ = Text.log_grapheme_stats(sample)
+  0
+}

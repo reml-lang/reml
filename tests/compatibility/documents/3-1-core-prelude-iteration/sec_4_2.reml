@@ -1,0 +1,22 @@
+type HistogramCollector = new {
+  buckets: Map<Range<Float64>, UInt32>,
+}
+
+impl Collector<Float64, Histogram> for HistogramCollector {
+  type Error = HistogramError;
+
+  fn new() -> Self {
+    HistogramCollector({ buckets: Map::empty() })
+  }
+
+  fn push(self: &mut Self, value: Float64) -> Result<(), Self::Error> {
+    let bucket = self.find_bucket(value)
+      .ok_or(HistogramError::OutOfRange(value))?;
+    *self = HistogramCollector({ buckets: self.buckets.update(bucket, |count| count.unwrap_or(0) + 1) });
+    Ok(())
+  }
+
+  fn finish(self) -> Histogram {
+    Histogram::new(self.buckets)
+  }
+}

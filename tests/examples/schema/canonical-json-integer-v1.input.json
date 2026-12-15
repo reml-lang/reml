@@ -1,0 +1,7 @@
+{
+  "numbers": [0, -1, 9223372036854775807],
+  "�": "replacement",
+  "nested": { "z": false, "a": null },
+  "😀": "supplementary",
+  "text": "line\nquote\"slash\\"
+}

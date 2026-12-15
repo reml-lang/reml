@@ -1,0 +1,37 @@
+fn start(program: Str, args: List<Str>) -> Result<ProcessHandle, ProcessError> {
+  let command = std.system.process.args(
+    std.system.process.command(std.path.from_string(program)),
+    std.collections.list.to_iter(args),
+  )
+  let options: SpawnOptions = { stdin: None, stdout: None, stderr: None, detach: false }
+  std.platform.system.process.spawn(command, options)
+}
+
+fn timeout_then_stop(child: ProcessHandle) -> Int64 {
+  let timeout = Some(std.time.duration.from_millis(0))
+  match std.platform.system.process.wait(child, timeout) with
+  | Ok(_) -> 11
+  | Err(error) -> match error.kind with
+    | ProcessErrorKind.TimedOut -> match std.platform.system.process.kill(child, 9) with
+      | Err(_) -> 12
+      | Ok(_) -> match std.platform.system.process.wait(child, None) with
+        | Err(_) -> 13
+        | Ok(_) -> match std.platform.system.process.wait(child, timeout) with
+          | Err(_) -> 14
+          | Ok(_) -> match std.platform.system.process.kill(child, 9) with
+            | Ok(_) -> 16
+            | Err(ended) -> match ended.kind with
+              | ProcessErrorKind.SpawnFailed -> 42
+              | _ -> 17
+    | _ -> 15
+}
+
+fn main() -> Int64 {
+  match start("/usr/bin/true", std.collections.list.empty()) with
+  | Err(_) -> 1
+  | Ok(natural) -> match std.platform.system.process.wait(natural, None) with
+    | Err(_) -> 2
+    | Ok(_) -> match start("/bin/sleep", std.collections.list.singleton("15")) with
+      | Err(_) -> 3
+      | Ok(child) -> timeout_then_stop(child)
+}

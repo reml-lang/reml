@@ -1,0 +1,55 @@
+module Runtime.Smoke.StdCanonicalParseRunWithCst
+
+use std.parse as Parse
+use std.text.pretty as Pretty
+
+let sc =
+  Parse.whitespace()
+    .or(Parse.comment_line("//"))
+    .or(Parse.comment_block("/*", "*/", true))
+    |> Parse.skip_many
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+fn kw(text: Str) -> Parser<()> {
+  Parse.keyword(sc, text)
+}
+
+fn ident() -> Parser<Str> {
+  Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+}
+
+fn number() -> Parser<Str> {
+  Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+}
+
+let let_stmt: Parser<Str> =
+  Parse.rule(
+    "let_stmt",
+    kw("let")
+      .then(ident())
+      .then(sym("="))
+      .then(number())
+      .map(|parts| parts.1)
+  )
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-run-with-cst] start")
+  let input = "let answer = 42\n"
+  let result = std.parse.cst.run_with_cst(let_stmt, input, Parse.run_config.default())
+  match result.value with
+    | Some(output) -> {
+      let rendered =
+        Pretty.render(
+          Pretty.cst_doc(Pretty.cst_printer(), output.cst),
+          80
+        )
+      let _ = println(rendered)
+      let _ = println("[std-canonical-parse-run-with-cst] checkpoint: rendered")
+      let _ = println("[std-canonical-parse-run-with-cst] end")
+      0
+    }
+    | Option.None -> 1
+}

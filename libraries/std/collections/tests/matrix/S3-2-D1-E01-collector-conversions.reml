@@ -1,0 +1,16 @@
+module Spec.Matrix.S3_2.D1.CollectorConversions
+
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+
+fn main() -> Int {
+  let pairs = List.push_front(List.singleton(("beta", 2)), ("alpha", 1))
+  match List.from_iter(List.iter(pairs)) with
+    | Err(_) -> 1
+    | Ok(values) ->
+        match Map.from_pairs(values) with
+          | Err(_) -> 2
+          | Ok(result) ->
+              if Map.contains_key(result, "alpha") && Map.contains_key(result, "beta") then 0 else 3
+}

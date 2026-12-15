@@ -1,0 +1,90 @@
+use package(OfficialNet).official.net as Net
+use std.concurrency.task as Task
+use std.net.http as Http
+use std.net.url as Url
+
+fn token(cancelled: Bool) -> Result<Cancellation, AsyncError> {
+  Task.with_task_scope(|scope| {
+    let value = Task.cancellation(scope)
+    if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
+    Ok(value)
+  })
+}
+
+fn make_request(client: Client, url: Url, options: RequestOptions, official: Bool) -> Result<Response, HttpError> {
+  let request = Net.http.body(Net.http.request(HttpMethod.Post, url), std.text.utf8.encode("payload"))
+  if official { Net.http.send(client, request, options) }
+  else { Http.request(client, request) }
+}
+
+fn kind_name(kind: HttpErrorKind) -> Str {
+  match kind with
+  | HttpErrorKind.ConnectionFailed -> "ConnectionFailed"
+  | HttpErrorKind.InvalidResponse -> "InvalidResponse"
+  | HttpErrorKind.Timeout -> "Timeout"
+  | HttpErrorKind.BodyTooLarge -> "BodyTooLarge"
+  | _ -> "Other"
+}
+
+fn matching_error(result: Result<Response, HttpError>, key: Str, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<Int>, location: Option<Str>) -> Bool {
+  match result with
+  | Err(error) -> {
+    let header_matches = match (error.response_headers, location) with
+    | (Option.Some(headers), Option.Some(value)) -> match std.collections.map.get(headers, "Location") with
+      | Option.Some(actual) -> actual == value
+      | Option.None -> false
+    | (Option.None, Option.None) -> true
+    | _ -> false
+    let status_matches = match (error.status, status) with
+    | (Option.Some(actual), Option.Some(expected)) -> actual == expected
+    | (Option.None, Option.None) -> true
+    | _ -> false
+    let actual_kind = kind_name(error.kind)
+    let expected_kind = kind_name(kind)
+    // OSによって待受け前のソケットへの接続は拒否または期限切れになる。
+    let kind_matches = actual_kind == expected_kind || (key == "net.http.connection_failed" && actual_kind == "Timeout")
+    let progress_matches = match (error.progress, progress) with
+    | (HttpRequestProgress.NotSent, HttpRequestProgress.NotSent) -> true
+    | (HttpRequestProgress.PossiblySent, HttpRequestProgress.PossiblySent) -> true
+    | (HttpRequestProgress.ResponseStarted, HttpRequestProgress.ResponseStarted) -> true
+    | _ -> false
+    if error.diagnostic_key != key { let _ = println("HTTP診断キーが一致しません " + error.diagnostic_key + " / " + key) }
+    if !kind_matches { let _ = println("HTTPエラー種別が一致しません " + key + " " + actual_kind + " / " + expected_kind + " " + error.message) }
+    if !progress_matches { let _ = println("HTTP進行状態が一致しません " + key) }
+    if !status_matches { let _ = println("HTTPステータスが一致しません " + key) }
+    if !header_matches { let _ = println("HTTPヘッダーが一致しません " + key) }
+    error.diagnostic_key == key && kind_matches && progress_matches && status_matches && header_matches
+  }
+  | Ok(_) -> false
+}
+
+fn check_request(target: Str, options: RequestOptions, official: Bool, key: Str, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<Int>, location: Option<Str>) -> Bool {
+  let config: ClientConfig = {timeout_ms: Some(1000), max_redirects: 0, default_headers: std.collections.map.empty_map()}
+  match (Url.parse(target), Net.http.client(config)) with
+  | (Ok(url), Ok(client)) -> matching_error(make_request(client, url, options, official), key, kind, progress, status, location)
+  | _ -> false
+}
+
+fn check_transport(origin: Str, refused: Str, options: RequestOptions, official: Bool) -> Bool {
+  check_request(refused + "/connect", options, official, "net.http.connection_failed", HttpErrorKind.ConnectionFailed, HttpRequestProgress.NotSent, None, None) &&
+  check_request(origin + "/silent", options, official, "net.http.invalid_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.PossiblySent, None, None) &&
+  check_request(origin + "/head", options, official, "net.http.invalid_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), None) &&
+  check_request(origin + "/short", options, official, "net.http.incomplete_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) &&
+  check_request(origin + "/chunk", options, official, "net.http.incomplete_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) &&
+  check_request(origin + "/slow", options, official, "net.http.read_failed", HttpErrorKind.Timeout, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42"))
+}
+
+fn main() -> Int64 {
+  match (std.system.env.get("REML_HTTP_ORIGIN"), std.system.env.get("REML_HTTP_REFUSED"), token(false), token(true)) with
+  | (Ok(Option.Some(origin)), Ok(Option.Some(refused)), Ok(live), Ok(cancelled)) -> {
+    let options: RequestOptions = {max_body_bytes: 64 as UInt, max_json_depth: 4 as UInt, cancellation: live}
+    let stopped: RequestOptions = {max_body_bytes: 64 as UInt, max_json_depth: 4 as UInt, cancellation: cancelled}
+    let limited: RequestOptions = {max_body_bytes: 1 as UInt, max_json_depth: 4 as UInt, cancellation: live}
+    if !check_transport(origin, refused, options, false) { 2 }
+    else if !check_transport(origin, refused, options, true) { 3 }
+    else if !check_request(origin + "/cancelled", stopped, true, "official.net.http.cancelled", HttpErrorKind.Timeout, HttpRequestProgress.NotSent, None, None) { 4 }
+    else if !check_request(origin + "/limit", limited, true, "official.net.http.body_too_large", HttpErrorKind.BodyTooLarge, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) { 5 }
+    else { 42 }
+  }
+  | _ -> 1
+}

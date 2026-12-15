@@ -1,0 +1,33 @@
+module Runtime.Smoke.AuthoringCollectionsMapLifecycle
+
+use std.collections.list as List
+use std.collections.map as Map
+
+fn entries() -> List<(Str, Int)> {
+  let values = List.empty()
+  let values = List.push_back(values, ("alpha", 1))
+  List.push_back(values, ("beta", 2))
+}
+
+fn finish_early(flag: Bool) -> Int {
+  let original = Map.from_list(entries())
+  let copied = original
+  if flag then {
+    return 0
+  } else {
+    let _ = Map.to_list(copied)
+    1
+  }
+}
+
+fn main() -> Int {
+  let original = Map.from_list(entries())
+  let shared = original
+  let updated = Map.insert(shared, "beta", 20)
+  let original_items = Map.to_list(original)
+  let updated_items = Map.to_list(updated)
+  let early_status = finish_early(true)
+
+  println("authoring collections map lifecycle=ok")
+  if List.length(original_items) == 2 && List.length(updated_items) == 2 && early_status == 0 then 0 else 1
+}

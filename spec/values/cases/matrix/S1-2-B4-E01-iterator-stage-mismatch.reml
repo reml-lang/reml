@@ -1,0 +1,15 @@
+module Spec.Matrix.S1_2.B4.IteratorStageMismatch
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+effect IterProbe : io {
+  operation probe : Option<Int> -> Unit
+}
+
+fn main() -> Unit {
+  perform IterProbe.probe(Some(1))
+}

@@ -1,0 +1,9 @@
+module Survey.MapOnly
+use builtin.std.collections.map as Map
+fn main() -> Int {
+  let original = Map::insert(Map::empty(), "symbol", 41)
+  let updated = Map::insert(original, "symbol", 42)
+  match (Map::get(original, "symbol"), Map::get(updated, "symbol")) with
+    | (Some(41), Some(42)) -> 0
+    | _ -> 13
+}

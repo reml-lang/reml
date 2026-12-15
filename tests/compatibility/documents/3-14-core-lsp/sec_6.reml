@@ -1,0 +1,10 @@
+use builtin.std.tools.lsp
+
+fn main() -> Str {
+  let diag = std.tools.lsp.diagnostic(
+    range: std.tools.lsp.range(0, 0, 0, 1),
+    severity: std.tools.lsp.DiagnosticSeverity.Warning,
+    message: "demo"
+  )
+  std.tools.lsp.encode_publish("file:///demo.reml", [diag])
+}

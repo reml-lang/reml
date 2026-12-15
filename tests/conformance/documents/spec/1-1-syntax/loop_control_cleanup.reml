@@ -1,0 +1,17 @@
+fn main() -> Int {
+  var total = 0
+  for item in [1, 2, 3] {
+    defer { total = total + 1 }
+    while true {
+      defer { total = total + 10 }
+      break
+    }
+    if item == 1 then {
+      continue
+    } else {
+      total = total + 20
+      break
+    }
+  }
+  total
+}

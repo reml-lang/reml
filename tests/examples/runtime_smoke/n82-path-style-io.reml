@@ -1,0 +1,30 @@
+use std.io as IO
+use std.path as Path
+
+fn saw_style_error(value: Result<Int, IoError>) -> Bool {
+  match value with
+  | Err(error) ->
+    match error.kind with
+    | IoErrorKind.InvalidInput -> error.message == "path style does not match the host"
+    | _ -> false
+  | Ok(_) -> false
+}
+
+fn main() -> Int !{io, io.blocking} {
+  let filename = "style-guard.txt"
+  let native_is_windows = Path.is_absolute_str("C:/Pictures", PathStyle.Native)
+  let foreign_style = if native_is_windows then PathStyle.Posix else PathStyle.Windows
+  let normalized_foreign = match Path.parse_with_style(filename, foreign_style) with
+    | Ok(foreign) -> Path.normalize_lexically(foreign)
+    | Err(error) -> Err(error)
+  match (Path.parse(filename), normalized_foreign) with
+  | (Ok(native), Ok(foreign)) -> {
+    let foreign_read = IO.with_reader(foreign, |_reader| Ok(1))
+    let foreign_write = IO.with_writer(foreign, |_writer| Ok(2))
+    let native_read = IO.with_reader(native, |_reader| Ok(42))
+    if saw_style_error(foreign_read) && saw_style_error(foreign_write) then
+      match native_read with | Ok(42) -> 42 | _ -> 3
+    else 2
+  }
+  | _ -> 1
+}

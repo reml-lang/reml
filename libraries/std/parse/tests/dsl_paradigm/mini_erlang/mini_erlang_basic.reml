@@ -1,0 +1,29 @@
+module Examples.DslParadigm.MiniErlang.Basic
+
+// std.concurrency.actor / std.parse.embedded を利用する最小例。
+use std.errors
+use std.concurrency
+use std.concurrency.actor
+use std.parse.embedded
+
+type Msg =
+  | Ping(GcRef<string>)
+  | Stop
+
+fn build_message(scope: RootScope) -> Result<Msg, GcError> {
+  match Gc.alloc(scope, "ping") with
+  | Ok(text) -> Ok(Ping(text))
+  | Err(err) -> Err(err)
+}
+
+fn spawn_echo(system: ActorSystem) -> Result<MailboxBridge<Msg>, ActorError> {
+  let def = {
+    name: "Echo",
+    on_message: |msg| {
+      match msg with
+      | Ping(_) -> Ok(())
+      | Msg.Stop -> Ok(())
+    },
+  }
+  Actor.spawn(system, def, None)
+}

@@ -1,0 +1,23 @@
+module Examples.Audio.Memory
+use package(Sound).sound as Sound
+
+fn test_memory() -> Result<int, AudioError> {
+  let format: AudioFormat = { rate: 48000, channels: 2, voices: 1, buses: 1, clips: 1 }
+  try var session = Sound.offline(format)
+  try let silent = Sound.render_wav(session, Sound.frames(4))
+  try let clip = Sound.decode(session, silent.wav)
+  try let at = Sound.next_frame(session)
+  try let voice = Sound.play_at(session, clip, at)
+  try Sound.stop(session, voice, at)
+  try let event = Sound.poll(session)
+  try Sound.close(session)
+  match event with
+  | Some(notice) -> if notice.kind == AudioEventKind.Cancelled then Ok(0) else Ok(2)
+  | .None -> Ok(3)
+}
+
+fn main() -> int {
+  match test_memory() with
+  | Ok(code) -> code
+  | Err(_) -> 1
+}

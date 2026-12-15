@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_2.C3.ValueRestrictionVar
+
+use std.errors
+
+fn main() -> Int {
+  var id = |x| x
+  id(1)
+}

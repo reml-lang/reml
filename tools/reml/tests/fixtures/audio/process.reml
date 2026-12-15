@@ -1,0 +1,53 @@
+module Tests.Sound.Process
+use package(Processor).processor as Dsp
+use package(Sound).sound as Sound
+use std.io as IO
+use std.path as Paths
+
+fn input(s: &mut AudioSession) -> Result<AudioRender, AudioError> {
+  let block: AudioBlock = { start: 0, rate: 48000, channels: 1, samples: [0.25, 0.25, 0.25, 0.25, 0.5] }
+  try let clip = Dsp.clip(s, block)
+  try Sound.play_at(s, clip, Sound.frame(0))
+  Sound.render_wav(s, Sound.frames(5))
+}
+
+fn fade(state: int, block: AudioBlock) -> Dsp.Output<int> {
+  let result = block |> Dsp.fade_in(4) |> Dsp.gain(0.5)
+  { state: state + 1, samples: result.samples }
+}
+
+fn invalid(state: int, block: AudioBlock) -> Dsp.Output<int> =
+  { state: state + 1, samples: if state == 0 then block.samples else [] }
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+@requires_capability(id: "io.fs.write", stage: "stable")
+fn main() -> int {
+  let options: FileOptions = { append: false, truncate: true, permissions: None }
+  match Sound.with_offline(Sound.mono(), input) with
+  | Err(_) -> return 1
+  | Ok(audio) -> {
+      if !Result.is_ok(IO.write_bytes(Paths.from_string("five.wav"), audio.wav, options)) then return 2
+    }
+  let filter = Dsp.processor(0, fade)
+  if Result.is_ok(Dsp.process_file("empty.wav", "out-4.wav", filter)) then return 10
+  for chunk in [4, 5, 6] {
+    match Dsp.process_file("five.wav", "out-{chunk}.wav", filter, chunk, normalize: Some(1.0), channels: 1) with
+    | Err(.Audio(e)) -> { let _ = println(e.code); return 3 }
+    | Err(_) -> return 4
+    | Ok(report) -> {
+        if report.frames != 5 || report.blocks != report.state then return 5
+        if report.blocks != (if chunk == 4 then 2 else 1) then return 6
+      }
+  }
+  let bad = Dsp.processor(0, invalid)
+  match Dsp.process_file("five.wav", "out-4.wav", bad, 4, channels: 1) with
+  | Err(.InvalidBlock(4)) -> ()
+  | _ -> return 7
+  let down = Dsp.processor(1.0) with |level, block| {
+    let result = Dsp.gain(block, level)
+    { state: level * 0.5, samples: result.samples }
+  }
+  match Dsp.process_file("five.wav", "down.wav", down, 2, channels: 1) with
+  | Ok(summary) -> if summary.state == 0.125 && summary.blocks == 3 then 0 else 8
+  | Err(_) -> 9
+}

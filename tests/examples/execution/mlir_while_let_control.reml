@@ -1,0 +1,27 @@
+fn next_value(index: i64) -> Option<i64> {
+  let _ = std.io.println("pull")
+  if index < 7 { Some(index) } else { Option.None }
+}
+
+fn main() -> i64 {
+  var index: i64 = 0
+  var trace: i64 = 0
+  while let Some(value) = next_value(index) {
+    index = index + 1
+    if value == 1 then {
+      let _ = std.io.println("continue")
+      continue
+    }
+    if value == 4 then {
+      let _ = std.io.println("break")
+      break
+    }
+    trace = trace * 10 + value
+  }
+  if trace == 23 {
+    if index == 5 {
+      let _ = std.io.println("visited 23")
+      42
+    } else { 1 }
+  } else { 1 }
+}

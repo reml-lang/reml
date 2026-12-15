@@ -1,0 +1,28 @@
+module Spec.Matrix.S2_3.D1.IdentifierKeyword
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc: Parser<()> =
+  Lex.whitespace()
+    |> Parse.skip_many
+
+let keyword_if = Lex.keyword(sc, "if").map(|_| ())
+let ident = Lex.identifier().map(|_| ())
+
+let parser =
+  rule(
+    "root",
+    skip_r(
+      keyword_if.or(ident),
+      eof()
+    )
+  )
+
+fn main() -> Str {
+  let input = "ifx"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

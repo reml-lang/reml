@@ -1,0 +1,71 @@
+use std.collections.iter as Iter
+use std.concurrency.parallel as Par
+use std.math as Math
+
+fn sum_range(items: Iter<int>) -> int {
+  var total = 0
+  for n in items do total += n
+  total
+}
+
+fn check_ranges() -> bool {
+  let minimum = -9223372036854775807 - 1
+  let maximum = 9223372036854775807
+  var edges = 0
+  for n in Iter.range(maximum - 1, maximum, 2) {
+    if n != maximum - 1 then return false
+    edges += 1
+  }
+  for n in Iter.range(minimum + 1, minimum, -2) {
+    if n != minimum + 1 then return false
+    edges += 1
+  }
+  sum_range(Iter.range(3, 9, step: 2)) == 15 &&
+    sum_range(Iter.range(end: 4, start: 1)) == 6 &&
+    sum_range(Iter.range(7, 1, -2)) == 15 &&
+    sum_range(Iter.range(1, 7, -1)) == 0 &&
+    sum_range(Iter.range(4, 4)) == 0 &&
+    sum_range(Iter.take(Iter.range(0, maximum), 3)) == 3 &&
+    edges == 2
+}
+
+fn check_math() -> bool {
+  let small: uint = 2
+  let big: uint = 18446744073709551615
+  Math.min(-7, 2) == -7 && Math.max(-7, 2) == 2 &&
+    Math.min(big, small) == small && Math.max(big, small) == big &&
+    Math.div_ceil(7, 3) == 3 && Math.div_ceil(-7, 3) == -2 &&
+    Math.div_ceil(7, -3) == -2 && Math.div_ceil(-7, -3) == 3 &&
+    Math.div_ceil(6, 3) == 2 && Math.div_ceil(9223372036854775807, 2) == 4611686018427387904
+}
+
+fn check_parallel() -> Result<bool, ParallelError> {
+  let primes: List<int> = [3, 5, 7]
+  let result = try Par.reduce_range(
+    2..9, chunk_size: 3, identity: 0,
+    map: |lo, hi| {
+      var count = 0
+      for p in primes {
+        if lo <= p && p < hi { count += p }
+      }
+      count
+    },
+    merge: |before, next| before * 10 + next,
+  )
+  let empty = try Par.reduce_range(5..2, 4, 81, |_, _| panic("empty map"), |_, _| panic("empty merge"))
+  let minimum = -9223372036854775807 - 1
+  let maximum = 9223372036854775807
+  let wide = try Par.reduce_range(minimum..maximum, maximum, 0, |_, _| 1, |a, b| a + b)
+  let invalid = match Par.reduce_range(0..3, 0, 0, |lo, _| lo, |a, b| a + b) with
+  | Err(ParallelError.InvalidSize) -> true
+  | _ -> false
+  Ok(result == 420 && empty == 81 && wide == 3 && invalid)
+}
+
+fn main() -> int {
+  if !check_ranges() then return 1
+  if !check_math() then return 2
+  match check_parallel() with
+  | Ok(true) -> 0
+  | _ -> 3
+}

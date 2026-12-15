@@ -1,0 +1,173 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {
+    "name": "reml-frontend",
+    "version": "0.0.0"
+  },
+  "target_contract": {
+    "name": "reml-backend-mir",
+    "version": "0.4"
+  },
+  "module": "mir_literals_backend",
+  "functions": [
+    {
+      "name": "literal_float",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "float",
+              "raw": "3.5"
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "literal_char",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "char",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "literal_tuple",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "tuple",
+              "elements": [
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 1,
+                    "raw": "1",
+                    "base": "base10"
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "x",
+                    "string_kind": "normal"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "literal_array",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "array",
+              "elements": [
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 1,
+                    "raw": "1",
+                    "base": "base10"
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 2,
+                    "raw": "2",
+                    "base": "base10"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "literal_record",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "record",
+              "type_name": {
+                "name": "Point"
+              },
+              "fields": [
+                {
+                  "key": {
+                    "name": "x"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 1,
+                      "raw": "1",
+                      "base": "base10"
+                    }
+                  }
+                },
+                {
+                  "key": {
+                    "name": "y"
+                  },
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "int",
+                      "value": 2,
+                      "raw": "2",
+                      "base": "base10"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    }
+  ]
+}

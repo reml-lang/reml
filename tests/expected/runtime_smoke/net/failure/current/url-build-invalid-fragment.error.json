@@ -1,0 +1,5 @@
+{
+  "diagnostic_key": "net.url.invalid_fragment",
+  "kind": "InvalidFragment",
+  "message": "invalid fragment"
+}

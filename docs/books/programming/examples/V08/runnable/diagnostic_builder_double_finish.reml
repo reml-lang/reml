@@ -1,0 +1,10 @@
+module Book.V08.DiagnosticBuilderDoubleFinish
+
+use std.errors.diagnostic as Diag
+
+fn main() -> int {
+  let builder = Diag.builder("single use")
+  let _ = builder.finish()
+  // 二重finishの拒否例はcompile-fail/diagnostic_builder_double_finish.remlで管理する。
+  0
+}

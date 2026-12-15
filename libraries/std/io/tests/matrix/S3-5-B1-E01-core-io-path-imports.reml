@@ -1,0 +1,22 @@
+module Spec.Matrix.S3_5.B1.StdIoPathImports
+
+use std as Core
+use std.io as IO
+use std.path as Path
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias File = { path: Str }
+type alias Stdin = { fd: Int }
+type alias Stdout = { fd: Int }
+
+fn open(path: Str) -> Result<File, Str> = Ok({ path })
+fn stdin() -> Stdin = { fd: 0 }
+fn stdout() -> Stdout = { fd: 1 }
+
+fn main() -> Result<Stdout, Str> {
+  let _ = stdin()
+  Ok(stdout())
+}

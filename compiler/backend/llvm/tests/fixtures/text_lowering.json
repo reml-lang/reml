@@ -1,0 +1,32 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @Pretty_u002Ecst_printer()"
+    ],
+    "instructions": "[Call { result: Some(\"%pretty_cst_printer1\"), ret_ty: \"ptr\", callee: \"@Pretty_u002Ecst_printer\", args: [] }]",
+    "kind": "TextPrettyCstPrinter",
+    "operand": "%pretty_cst_printer1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @Pretty_u002Ecst_doc(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%pretty_cst_doc1\"), ret_ty: \"ptr\", callee: \"@Pretty_u002Ecst_doc\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "TextPrettyCstDoc",
+    "operand": "%pretty_cst_doc1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare {ptr, i64} @Pretty_u002Erender(ptr, i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%pretty_render1\"), ret_ty: \"{ptr, i64}\", callee: \"@Pretty_u002Erender\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "TextPrettyRender",
+    "operand": "%pretty_render1",
+    "type": "{ptr, i64}"
+  }
+]

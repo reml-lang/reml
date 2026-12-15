@@ -1,0 +1,33 @@
+fn read(column: i64) -> Option<i64> {
+  if column == 2 {
+    let _ = std.io.println("None を生成")
+    None
+  } else { Some(20) }
+}
+
+fn scan() -> Option<bool> {
+  var row: i64 = 0
+  defer { let _ = std.io.println("呼び出し先の後始末") }
+  while row < 2 {
+    row = row + 1
+    defer { let _ = std.io.println("外側のループの後始末") }
+    for column in 1..4 {
+      defer { let _ = std.io.println("内側で先に登録した後始末") }
+      defer { let _ = std.io.println("内側で後から登録した後始末") }
+      let value = try read(column)
+      if value == 20 then { let _ = std.io.println("Some の値 20 で処理を継続") }
+      defer { let _ = std.io.println("try の後で登録した後始末") }
+    }
+  }
+  Some(false)
+}
+
+fn main() -> i64 {
+  defer { let _ = std.io.println("呼び出し元の後始末") }
+  match scan() with
+  | Option.None -> {
+      let _ = std.io.println("呼び出し元が None を受領")
+      42
+    }
+  | Some(_) -> 1
+}

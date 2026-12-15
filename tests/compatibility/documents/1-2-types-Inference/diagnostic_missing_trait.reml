@@ -1,0 +1,11 @@
+trait Score<T> {
+  fn score(value: T) -> Int
+}
+
+impl Score<Int> for Int {
+  fn score(value: Int) -> Int = value
+}
+
+fn read_score<T>(value: T) -> Int where Score<T> = Score.score(value)
+
+fn main() -> Int = read_score(40) + read_score(true)

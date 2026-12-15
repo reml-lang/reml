@@ -1,0 +1,5 @@
+{
+  "diagnostic_key": "net.url.invalid_host",
+  "kind": "InvalidHost",
+  "message": "invalid host"
+}

@@ -1,0 +1,10 @@
+module Book.V13.ConductorMissingCapability
+
+@requires_capability(id: "runtime.async", stage: "stable")
+fn stage() -> int = 1
+
+@dsl_export(name: "pipeline", requires_capabilities: ["runtime.async"])
+pub fn pipeline() -> ExecutionGraph<(), int> =
+  std.concurrency.plan.flow(stage)
+
+fn main() -> int { 0 }

@@ -1,0 +1,68 @@
+module Spec.Matrix.S3_4.E1.MetricAuditBasics
+
+type alias Map<K, V> = List<(K, V)>
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Diagnostic = { message: Str }
+
+type alias Uuid = Str
+
+type alias Timestamp = {
+  seconds: Int64,
+  nanos: Int32
+}
+
+type alias Duration = {
+  seconds: Int64,
+  nanos: Int32
+}
+
+type alias AuditSink = Str
+
+type MetricValue =
+  | FloatValue(Float)
+  | IntValue(Int)
+  | DurationValue(Duration)
+  | TimestampValue(Timestamp)
+
+type alias MetricPoint = {
+  name: Str,
+  value: MetricValue,
+  timestamp: Timestamp,
+  tags: Map<Str, Str>,
+  audit_id: Option<Str>
+}
+
+trait IntoMetricValue<T> {
+  fn into_metric_value(value: T) -> MetricValue
+}
+
+fn into_metric_value<T: IntoMetricValue>(value: T) -> MetricValue =
+  FloatValue(0.0)
+
+fn metric_point<T: IntoMetricValue>(name: Str, value: T) -> MetricPoint =
+  {
+    name: name,
+    value: into_metric_value(value),
+    timestamp: { seconds: 0, nanos: 0 },
+    tags: [],
+    audit_id: None
+  }
+
+fn attach_audit(mp: MetricPoint, audit_id: Option<Str>) -> MetricPoint =
+  mp
+
+fn emit_metric(mp: MetricPoint, sink: AuditSink) -> Result<(), Diagnostic> =
+  Ok(())
+
+fn main() -> Result<(), Diagnostic> {
+  let mp = metric_point("latency.mean", 1.0);
+  emit_metric(attach_audit(mp, Some("audit-1")), "audit")
+}

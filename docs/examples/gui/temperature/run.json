@@ -1,0 +1,8 @@
+{
+  "engine": "aot",
+  "platform": "darwin",
+  "arch": "arm64",
+  "timeoutMs": 300000,
+  "verifier": "../run.py",
+  "requiresEnv": "REML_GUI_RESKIA_BUILD_DIR"
+}

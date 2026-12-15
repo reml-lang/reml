@@ -1,0 +1,7 @@
+module Spec.Matrix.S2_1.D2.TraceOn
+
+use std.errors
+
+fn main() -> Int {
+  1
+}

@@ -1,0 +1,11 @@
+module Spec.Language.Chapter1.ActivePatterns.Partial
+
+use std.errors
+
+pattern (|IsFoo|_|)(s: Str) = if s == "foo" then Some(()) else None
+
+fn main() -> Str = {
+  match "foo" with
+  | (|IsFoo|_|) () -> "hit"
+  | _ -> "miss"
+}

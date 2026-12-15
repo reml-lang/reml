@@ -1,0 +1,7 @@
+module Runtime.Smoke.P30AdvancedSystemApplyPolicyUnsupported
+
+fn probe(event: AuditEvent, policy: AuditPolicy) -> Option<AuditEvent> !{audit} {
+  std.system.audit.apply_policy(event, policy)
+}
+
+fn main() -> Int { 0 }

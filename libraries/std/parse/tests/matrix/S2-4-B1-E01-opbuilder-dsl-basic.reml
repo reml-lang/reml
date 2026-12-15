@@ -1,0 +1,18 @@
+module Spec.Matrix.S2_4.B1.OpBuilderDslBasic
+
+use std.parse as Parse
+use std.parse.op.op_builder as OpBuilder
+
+let atom: Parser<Int> = ok(1)
+
+fn build_expr() -> Parser<Int> {
+  let builder = OpBuilder.new()
+  builder.level(70, :infix_left, ["*", "/"])
+  builder.level(60, :infix_left, ["+", "-"])
+  builder.level(50, :infix_nonassoc, ["<", "<="])
+  builder.build(atom)
+}
+
+fn main() -> Str {
+  "ok"
+}

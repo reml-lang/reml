@@ -1,0 +1,171 @@
+module samples.language_impl_samples.json_extended
+
+use builtin.std.collections.list as List
+use builtin.std.parse as Parse
+use builtin.std.text as Text
+use builtin.std.tools.test as Test
+
+/// 標準 JSON と、line comment / trailing comma を許す拡張 profile の差を検証する。
+type Token =
+  | LBrace | RBrace | LBracket | RBracket | Colon | Comma
+  | StringToken(Str) | NumberToken(Str) | WordToken(Str)
+
+type LocatedToken = | At(Token, Int)
+type ParseError = { code: Str, start: Int, end: Int }
+
+fn error(code: Str, start: Int) -> ParseError {
+  let end = start + 1
+  { code: code, start: start, end: end }
+}
+
+fn sc(extended: Bool) -> Parser<()> {
+  if extended then Parse.whitespace().or(Parse.comment_line("//")) |> Parse.skip_many
+  else Parse.whitespace() |> Parse.skip_many
+}
+
+fn sym(space: Parser<()>, text: Str) -> Parser<()> = Parse.symbol(space, text)
+
+fn raw_token(extended: Bool) -> Parser<Token> {
+  let space = sc(extended)
+  sym(space, Text.from_char('{')).map(|_| LBrace)
+    .or(sym(space, Text.from_char('}')).map(|_| RBrace))
+    .or(sym(space, "[").map(|_| LBracket))
+    .or(sym(space, "]").map(|_| RBracket))
+    .or(sym(space, ":").map(|_| Colon))
+    .or(sym(space, ",").map(|_| Comma))
+    .or(Parse.token(Parse.string_lit(), space).map(|pair| StringToken(pair.0)))
+    .or(Parse.token(Parse.int10(), space).map(|pair| NumberToken(pair.0)))
+    .or(Parse.token(Parse.identifier(), space).map(|pair| WordToken(pair.0)))
+}
+
+fn token_stream(extended: Bool) -> Parser<List<Token>> {
+  let space = sc(extended)
+  Parse.rule("json.extended.tokens", space.skip_l(Parse.many(raw_token(extended))).skip_r(Parse.eof()))
+}
+
+fn tokenize(source: Str, extended: Bool) -> Result<List<LocatedToken>, ParseError> {
+  let result = Parse.run(token_stream(extended), source, Parse.run_config.default())
+  match result.value with
+  | Some(tokens) -> Ok(locate(tokens, 0, List.empty()))
+  | Option.None -> Err(error("json.lexical", 0))
+}
+
+fn locate(tokens: List<Token>, index: Int, acc: List<LocatedToken>) -> List<LocatedToken> {
+  match List.pop_front(tokens) with
+  | Option.None -> acc
+  | Some((token, rest)) -> locate(rest, index + 1, List.push_back(acc, At(token, index)))
+}
+
+fn parse_document(source: Str, extended: Bool) -> Result<Int, ParseError> {
+  match tokenize(source, extended) with
+  | Err(problem) -> Err(problem)
+  | Ok(tokens) ->
+    match parse_value(tokens, extended) with
+    | Err(problem) -> Err(problem)
+    | Ok((weight, rest)) ->
+      match List.pop_front(rest) with
+      | Option.None -> Ok(weight)
+      | Some((At(_, pos), _)) -> Err(error("json.trailing_token", pos))
+}
+
+fn parse_value(tokens: List<LocatedToken>, extended: Bool) -> Result<(Int, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_value", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | StringToken(_) -> Ok((1, rest))
+    | NumberToken(_) -> Ok((1, rest))
+    | WordToken(word) ->
+      if word == "true" || word == "false" || word == "null" then Ok((1, rest))
+      else Err(error("json.invalid_keyword", pos))
+    | Token.LBracket -> parse_array(rest, extended, false, 1)
+    | Token.LBrace -> parse_object(rest, extended, false, 1)
+    | _ -> Err(error("json.expected_value", pos))
+}
+
+fn parse_array(tokens: List<LocatedToken>, extended: Bool, after_comma: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_array_end", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.RBracket ->
+      if after_comma && !extended then Err(error("json.trailing_comma", pos)) else Ok((weight, rest))
+    | _ ->
+      match parse_value(tokens, extended) with
+      | Err(problem) -> Err(problem)
+      | Ok((item_weight, after_value)) -> parse_array_separator(after_value, extended, weight + item_weight)
+}
+
+fn parse_array_separator(tokens: List<LocatedToken>, extended: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_array_end", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.Comma -> parse_array(rest, extended, true, weight)
+    | Token.RBracket -> Ok((weight, rest))
+    | _ -> Err(error("json.expected_array_separator", pos))
+}
+
+fn parse_object(tokens: List<LocatedToken>, extended: Bool, after_comma: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_object_end", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.RBrace ->
+      if after_comma && !extended then Err(error("json.trailing_comma", pos)) else Ok((weight, rest))
+    | StringToken(_) -> parse_colon(rest, extended, weight)
+    | _ -> Err(error("json.expected_member_name", pos))
+}
+
+fn parse_colon(tokens: List<LocatedToken>, extended: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_colon", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.Colon ->
+      match parse_value(rest, extended) with
+      | Err(problem) -> Err(problem)
+      | Ok((member_weight, after_value)) -> parse_object_separator(after_value, extended, weight + member_weight)
+    | _ -> Err(error("json.expected_colon", pos))
+}
+
+fn parse_object_separator(tokens: List<LocatedToken>, extended: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(error("json.expected_object_end", 0))
+  | Some((At(token, pos), rest)) ->
+    match token with
+    | Token.Comma -> parse_object(rest, extended, true, weight)
+    | Token.RBrace -> Ok((weight, rest))
+    | _ -> Err(error("json.expected_object_separator", pos))
+}
+
+fn expect_weight(source: Str, extended: Bool, expected: Int) -> Bool {
+  match parse_document(source, extended) with
+  | Ok(weight) -> weight == expected
+  | Err(_) -> false
+}
+
+fn expect_error(source: Str, extended: Bool, code: Str) -> Bool {
+  match parse_document(source, extended) with
+  | Ok(_) -> false
+  | Err(problem) -> problem.code == code && problem.end == problem.start + 1
+}
+
+
+fn braced(body: Str) -> Str = Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
+
+fn main() -> Int {
+  let strict_object = braced("\"a\":1")
+  let extended_object = braced("\"a\":1,// note\n\"b\":[true,],")
+  let missing_colon = braced("\"a\" 1")
+  let passed =
+    Test.check(expect_weight(strict_object, false, 2), "json extended strict case failed") &&
+    Test.check(expect_weight("[true,false]", false, 3), "json extended strict array failed") &&
+    Test.check(expect_weight(extended_object, true, 4), "json extended comment case failed") &&
+    Test.check(expect_weight("[1,2,]", true, 3), "json extended trailing comma case failed") &&
+    Test.check(expect_error("[1,]", false, "json.trailing_comma"), "json extended negative trailing comma failed") &&
+    Test.check(expect_error("[1,// comment\n2]", false, "json.lexical"), "json extended negative comment failed") &&
+    Test.check(expect_error(missing_colon, true, "json.expected_colon"), "json extended negative colon failed")
+  if passed then { let _ = println("json_extended result=ok"); 0 }
+  else { let _ = println("json_extended result=ng"); 1 }
+}

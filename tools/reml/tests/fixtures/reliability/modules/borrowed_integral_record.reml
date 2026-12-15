@@ -1,0 +1,15 @@
+type Image = { width: int, height: int, sums: int[*] }
+
+fn get(sums: &int[*], index: int) -> int = sums[index]
+
+fn corner(image: &Image) -> int =
+  get(image.sums, image.width * image.height - 1)
+
+fn main() -> int {
+  let image = Image { width: 2, height: 1, sums: [7, 42, *] }
+  if image.width != 2 || image.height != 1 then return 1
+  if corner(image) != 42 || corner(image) != 42 then return 2
+  if get(image.sums, image.width - 2) != 7 then return 3
+  if image.sums[1] != 42 then return 4
+  0
+}

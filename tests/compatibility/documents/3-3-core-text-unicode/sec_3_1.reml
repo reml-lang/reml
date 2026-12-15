@@ -1,0 +1,13 @@
+enum NormalizationForm = NFC | NFD | NFKC | NFKD
+
+type UnicodeError = {
+  kind: UnicodeErrorKind,
+  span: Option<Span>,
+  message: Str
+}
+
+type UnicodeErrorKind = InvalidUtf8 | UnsupportedScalar | UnsupportedLocale
+
+fn normalize(string: Str, form: NormalizationForm) -> Result<Str, UnicodeError> // `effect {unicode}`
+fn is_normalized(str: Str, form: NormalizationForm) -> Bool                            // `@pure`
+fn prepare_identifier(str: Str) -> Result<Str, UnicodeError>                       // `effect {unicode}`

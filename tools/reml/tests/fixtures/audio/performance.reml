@@ -1,0 +1,34 @@
+module Tests.Sound.Performance
+use package(Music).music as Score
+use package(Performance).performance as Music
+use package(Graph).graph as Graph
+
+fn tail(midi: int, length: int) -> Graph.Graph =
+  Graph.impulse() |> Graph.gain(0.1) |> Graph.pan(Graph.position(0.0)) |> Graph.output(frames: length + 800)
+
+fn piece(count: int) -> Result<Music.Song, Score.MusicError> {
+  try let clock = Score.clock(48000, Score.bpm(600), top: 1)
+  try let c = Score.pitch(.C, 4)
+  try let tune = Score.cycle([c]) |> Score.divide(1) |> Score.gate(Score.quarter()) |> Score.bars(count, clock)
+  Music.song(clock, [Music.part(tune, .Synth(tail))])
+}
+
+@requires_capability(id: "io.fs.write", stage: "stable")
+fn main() -> int {
+  let short = match piece(2) with | Ok(song) -> song | Err(_) -> return 1
+  match Music.play(short) with
+  | Ok(report) -> {
+      if report.started != 2 || report.finished != 2 || report.frames != 10400 then return 2
+    }
+  | Err(.Body(e)) -> { let _ = println(e.code); return 3 }
+  | Err(_) -> return 4
+  let long = match piece(270) with | Ok(song) -> song | Err(_) -> return 5
+  match Music.write_wav("long.wav", long) with
+  | Ok(report) -> {
+      if report.started != 270 || report.finished != 270 then return 6
+      if report.frames != 1296800 || report.peak_voices > 3 then return 7
+      0
+    }
+  | Err(.Body(e)) -> { let _ = println(e.code); 8 }
+  | Err(_) -> 9
+}

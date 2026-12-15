@@ -1,0 +1,7 @@
+module Spec.Syntax.LetVarAudit.Failure.LetReassign
+
+fn main() -> Int {
+  let answer = 41
+  answer = answer + 1
+  answer
+}

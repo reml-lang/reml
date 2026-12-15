@@ -1,0 +1,23 @@
+---
+source: tests/io_diagnostics.rs
+expression: snapshot
+---
+event: config.load
+metadata:
+  event.kind: io.log
+  io.duration_ms: 5
+  io.duration_ns: 5000000
+  io.event: config.load
+  io.helper: log_io
+  io.path: /tmp/config.toml
+  io.severity: info
+  timestamp: "<dynamic>"
+required_keys:
+  - event.kind
+  - io.duration_ms
+  - io.duration_ns
+  - io.event
+  - io.helper
+  - io.path
+  - io.severity
+  - timestamp

@@ -1,0 +1,85 @@
+use package(ServiceProfile).profile.service.http as Http
+use std.concurrency.task as Task
+use std.net.addr as Addr
+
+fn text_ok(_request: Request) -> Result<Response, ServiceError> {
+    Ok(Http.text(try ResponseStatus.from_int(200), "text"))
+}
+
+fn json_ok(_request: Request) -> Result<Response, ServiceError> {
+    Http.json(try ResponseStatus.from_int(200), std.encode.json.string("json"))
+}
+
+fn text_upper(_request: Request) -> Result<Response, ServiceError> {
+    Ok(Http.text(try ResponseStatus.from_int(599), "text"))
+}
+
+fn json_upper(_request: Request) -> Result<Response, ServiceError> {
+    Http.json(try ResponseStatus.from_int(599), std.encode.json.string("json"))
+}
+
+fn error_label(error: ServiceError) -> Str {
+    let kind = match error.kind with
+    | ServiceErrorKind.InvalidStatus -> "InvalidStatus"
+    | ServiceErrorKind.JsonEncodeFailed -> "JsonEncodeFailed"
+    | ServiceErrorKind.BodyTooLarge -> "BodyTooLarge"
+    | _ -> "unexpected"
+    kind + " " + error.code
+}
+
+fn describe_json(result: Result<Response, ServiceError>) -> Str {
+    match result with
+    | Ok(response) -> std.text.convert.format_int(response.status)
+    | Err(error) -> error_label(error)
+}
+
+fn describe_status(number: Int64) {
+    let outcome = match ResponseStatus.from_int(number) with
+    | Ok(status) -> {
+        let text = std.text.convert.format_int(Http.text(status, "text").status)
+        text + " " + describe_json(Http.json(status, std.encode.json.string("json")))
+    }
+    | Err(error) -> error_label(error)
+    let _ = println(std.text.convert.format_int(number) + " " + outcome)
+}
+
+fn mark_ready() -> Bool !{io, io.blocking} {
+    Result.is_ok(std.io.with_writer(std.path.from_string("ready"), |_| Ok(())))
+}
+
+fn serve(address: SocketAddress, token: Cancellation) -> Result<ServeReport, ServiceError> {
+    let router = try Http.route(Http.router(), HttpMethod.Get, "/text/200", text_ok)
+    let router = try Http.route(router, HttpMethod.Get, "/json/200", json_ok)
+    let router = try Http.route(router, HttpMethod.Get, "/text/599", text_upper)
+    let router = try Http.route(router, HttpMethod.Get, "/json/599", json_upper)
+    let server = try Http.listen(address, Http.safe_options())
+    let _ = mark_ready()
+    Http.serve(server, router, {
+        max_requests: Some(4 as UInt), cancellation: token, drain_timeout_ms: 250 as UInt
+    })
+}
+
+fn main() -> Int64 {
+    describe_status(199)
+    describe_status(200)
+    describe_status(599)
+    describe_status(600)
+    describe_status(700)
+    let created = ResponseStatus.Created
+    let named_text = std.text.convert.format_int(Http.text(created, "text").status)
+    let _ = println("named " + named_text + " " + describe_json(Http.json(created, std.encode.json.null())))
+    // F185の汎用JsonEncode接続までは、現提供元が符号化できない値を使う。
+    let _ = println("encode " + describe_json(Http.json(created, 42)))
+    let _ = println("limit " + describe_json(Http.json(
+        created, std.encode.json.string(std.text.string.repeat("x", 16777214)))))
+    let _ = println("oversize " + describe_json(Http.json(
+        created, std.encode.json.string(std.text.string.repeat("x", 16777215)))))
+    match std.system.env.get("REML_STATUS_ADDRESS") with
+    | Ok(Option.Some(value)) -> match Addr.parse_socket(value) with
+      | Ok(address) -> match Task.with_task_scope(|scope| Ok(serve(address, Task.cancellation(scope)))) with
+        | Ok(Ok(report)) -> if report.accepted == 4 as UInt &&
+            report.served == 4 as UInt && report.rejected == 0 as UInt { 42 } else { 4 }
+        | _ -> 3
+      | Err(_) -> 2
+    | _ -> 1
+}

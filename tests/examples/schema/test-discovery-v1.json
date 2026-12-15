@@ -1,0 +1,26 @@
+{
+  "schema": "reml.test-discovery/1",
+  "package": "cart@1.0.0",
+  "module": "Cart.Price",
+  "tests": [
+    {
+      "id": "cart@1.0.0::Cart.Price::adds",
+      "identifier": "adds",
+      "display_name": "adds values",
+      "source": {
+        "logical_path": "src/cart/price.reml",
+        "span": { "start": 18, "end": 70 },
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "tags": ["fast", "unit"],
+      "timeout": "2s",
+      "effects": [],
+      "capabilities": [
+        { "id": "net.connect", "stage": "stable" }
+      ],
+      "harness_symbol": "__reml_test_a5e7a5d8a521d6de714bcded4fd8f1c1",
+      "body_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "dependency_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

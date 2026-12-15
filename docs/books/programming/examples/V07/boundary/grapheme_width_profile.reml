@@ -1,0 +1,16 @@
+module Book.V07.GraphemeWidthProfile
+
+use std.text.unicode as Unicode
+fn main() -> int {
+  let zwj = Unicode.grapheme.graphemes("👩‍💻")
+  let combining = Unicode.grapheme.graphemes("e\u{301}")
+  let _ = zwj
+  let _ = combining
+  let wide = Unicode.grapheme.display_width("界")
+  let ambiguous = Unicode.grapheme.display_width("·")
+  let emoji = Unicode.grapheme.display_width("👩‍💻")
+  let sample = "e\u{301}👩‍💻"
+  match Unicode.grapheme.slice_by_grapheme(sample, 1, 2) with
+  | Ok("👩‍💻") -> if wide == 2 && ambiguous == 1 && emoji == 2 then 0 else 1
+  | _ -> 2
+}

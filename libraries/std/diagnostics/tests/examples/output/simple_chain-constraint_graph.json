@@ -1,0 +1,93 @@
+{
+  "schema_version": "3.0.0-alpha",
+  "generated_at": "-4657-11-04T22:44:51Z",
+  "input": "libraries/std/diagnostics/tests/examples/constraint_graph/simple_chain.reml",
+  "functions": [
+    {
+      "name": "sum_pair",
+      "param_types": [
+        "'t1",
+        "'t1"
+      ],
+      "return_type": "Unknown",
+      "typed_exprs": 3,
+      "constraints": 1,
+      "unresolved_identifiers": 0
+    },
+    {
+      "name": "triple_product",
+      "param_types": [
+        "'t2",
+        "'t3",
+        "Unknown"
+      ],
+      "return_type": "Unknown",
+      "typed_exprs": 6,
+      "constraints": 2,
+      "unresolved_identifiers": 0
+    },
+    {
+      "name": "main",
+      "param_types": [],
+      "return_type": "Unknown",
+      "typed_exprs": 5,
+      "constraints": 1,
+      "unresolved_identifiers": 0
+    }
+  ],
+  "metrics": {
+    "typed_functions": 3,
+    "typed_exprs": 14,
+    "constraints_total": 4,
+    "constraint_breakdown": {
+      "binary.operands": 2,
+      "call.arity": 2
+    },
+    "unresolved_identifiers": 0,
+    "call_sites": 2,
+    "binary_expressions": 2,
+    "unify_calls": 2,
+    "ast_nodes": 14,
+    "token_count": 90
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": 0,
+        "label": "'t0",
+        "kind": "type"
+      },
+      {
+        "id": 1,
+        "label": "'t1",
+        "kind": "type"
+      },
+      {
+        "id": 2,
+        "label": "Unknown",
+        "kind": "type"
+      },
+      {
+        "id": 3,
+        "label": "'t4",
+        "kind": "type"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "to": 1,
+        "kind": "equal"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "kind": "equal"
+      }
+    ],
+    "export_dot": "libraries/std/diagnostics/tests/examples/output/simple_chain.dot",
+    "node_count": 4,
+    "edge_count": 2
+  },
+  "resolutions": []
+}

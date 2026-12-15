@@ -1,0 +1,14 @@
+module Examples.RuntimeSmoke.AuthoringIoLogLifecycleSmoke
+
+use std.io as IO
+
+fn emit(path: Str) -> () !{io, io_blocking} {
+  IO.log_io("scope.audit", path, 17, ())
+}
+
+fn main() -> Int !{io, io_blocking} {
+  let path = "reports/build-artifacts/stdlib-rebuild-pipeline/p05-e02g-io-audit/event.txt"
+  let first = emit(path)
+  let second = first
+  0
+}

@@ -1,0 +1,13 @@
+module Book.V10.FutureSurface
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn delayed_value() -> Future<int> {
+  Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 42)
+}
+
+fn main() -> int {
+  let _: Future<int> = delayed_value()
+  0
+}

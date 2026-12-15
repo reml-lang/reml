@@ -1,0 +1,16 @@
+use std.text.regex as Regex
+
+fn main() -> int {
+  let options = Regex.options.default()
+  let mode = Regex.run_mode.default()
+  match Regex.compile("reml", options) with
+  | Ok(rx) -> {
+      let _ = Regex.is_match(rx, "hello reml")
+      let _ = Regex.run(rx, "hello reml", mode)
+      0
+    }
+  | Err(err) -> {
+      let _ = Regex.to_diagnostic(err)
+      1
+    }
+}

@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_2.D1.PatternConstructorArity
+
+use std.errors
+
+type Pair =
+  | Pair(Int, Int)
+
+fn main() -> Int {
+  let value = Pair(1, 2)
+  match value with
+  | Pair(x) -> x
+  | _ -> 0
+}

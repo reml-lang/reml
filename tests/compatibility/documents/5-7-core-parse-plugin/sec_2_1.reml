@@ -1,0 +1,14 @@
+pub type alias ParserPlugin = {
+  metadata: PluginMetadata,
+  capabilities: List<ParserPluginCapability>,
+  dependencies: List<PluginDependency>,
+  register: fn(PluginRegistrar) -> Result<(), PluginError>, // effect {plugin, runtime}
+}
+
+pub type alias PluginRegistrar = {
+  register_capability: fn(ParserPluginCapability) -> Result<(), PluginError>,
+  register_parser: fn(Str, Parser) -> Result<(), PluginError>,
+  register_schema: fn(Str, Schema) -> Result<(), PluginError>,
+  register_diagnostic: fn(DiagnosticDescriptor) -> Result<(), PluginError>,
+  with_audit: fn(fn(AuditContext) -> Result<(), PluginError>) -> Result<(), PluginError>,
+}

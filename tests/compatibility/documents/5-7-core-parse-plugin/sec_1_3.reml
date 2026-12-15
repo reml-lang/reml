@@ -1,0 +1,12 @@
+pub type alias PluginDependency = {
+  id: PluginId,
+  version: SemVerRange,
+  capabilities: Set<CapabilityId>,
+}
+
+pub type alias PluginBundleManifest = {
+  bundle_id: Str,
+  bundle_version: PluginSemVer,
+  plugins: List<ParserPlugin>,
+  signature: Option<PluginSignature>,
+}

@@ -1,0 +1,11 @@
+module Book.V12.ProbeLabelExpected
+use std.parse as Parse
+
+fn main() -> int {
+  let result = Parse.run(
+    Parse.label("decimal integer", Parse.int10()),
+    "x",
+    Parse.run_config.default(),
+  )
+  if Parse.diagnostics_first_message(result) == "decimal integer" then 0 else 1
+}

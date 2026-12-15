@@ -1,0 +1,9 @@
+{
+  "schema": "reml.architecture-policy/1",
+  "strict_parse": true,
+  "default_action": "allow",
+  "external_modules": ["std.*"],
+  "layers": [{ "name": "application", "modules": ["Session.Application.*"] }],
+  "rules": [],
+  "exceptions": []
+}

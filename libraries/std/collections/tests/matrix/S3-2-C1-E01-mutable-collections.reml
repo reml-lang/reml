@@ -1,0 +1,25 @@
+module Spec.Matrix.S3_2.C1.MutableCollections
+
+use std.collections.buffer as Work
+use std.collections.slot as SlotOps
+use std.collections.table as TableOps
+
+fn main() -> int {
+  let numbers = Buffer([1])
+  let reserved = Work.reserve(numbers, 2)
+  Work.push(numbers, 2)
+  let removed = Work.pop(numbers)
+  let compacted = Work.shrink_to_fit(numbers)
+
+  let counter = Slot(0)
+  let observer = SlotOps.share(counter)
+  counter.value = counter.value + 1
+
+  let table: Table<string, int> = TableOps.new_table()
+  let table = TableOps.insert(table, "k", 1)
+  let _map = TableOps.to_map(table)
+  match (reserved, removed, compacted) with
+  | (Ok(_), Some(2), Ok(_)) ->
+    if Work.len(numbers) == 1 && observer.value == 1 then 0 else 1
+  | _ -> 2
+}

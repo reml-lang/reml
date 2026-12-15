@@ -1,0 +1,27 @@
+module Spec.Matrix.S2_3.E1a.NumericOverflowError
+
+use std.parse as Parse
+use std.parse as Lex
+
+fn int_value() -> Parser<Int> {
+  let digits = "9223372036854775808"
+  let span = Parse.span(0, 1, 1, 19, 1, 20)
+  Parse.fail_error(
+    Lex.numeric_overflow_error(
+      digits,
+      "-9223372036854775808",
+      "9223372036854775807",
+      "i64",
+      10,
+      span
+    )
+  )
+}
+
+fn main() -> Str {
+  let input = "9223372036854775808"
+  let result = Parse.run(int_value(), input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

@@ -1,0 +1,17 @@
+pub type Set<T> = List<T>
+pub type SemVer = Str
+
+pub opaque type PlatformInfo
+pub type RuntimeCapability = Str
+pub type TargetCapability = Str
+
+fn platform_info() -> PlatformInfo                       // `effect {runtime}`
+fn platform_features() -> Set<Str>                        // `effect {runtime}`
+fn platform_capabilities() -> Set<RuntimeCapability>      // `effect {runtime}`
+fn runtime_capabilities() -> Set<RuntimeCapability>       // `effect {runtime}`
+fn target_capabilities() -> Set<TargetCapability>         // `effect {runtime}`
+fn platform_variant() -> Option<Str>                      // `effect {runtime}`
+fn has_capability(cap: RuntimeCapability) -> Bool         // `effect {runtime}`
+fn has_target_capability(cap: TargetCapability) -> Bool   // `effect {runtime}`
+fn capability_name(cap: TargetCapability) -> Str // `@pure`
+fn family_tag(info: PlatformInfo) -> Str                  // `@pure`

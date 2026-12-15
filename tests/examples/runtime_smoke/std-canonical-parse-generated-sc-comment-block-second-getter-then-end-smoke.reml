@@ -1,0 +1,11 @@
+module Runtime.Smoke.StdCanonicalParseGeneratedScCommentBlockSecondGetterThenEnd
+
+use std.parse as Parse
+
+let sc = Parse.comment_block("/*", "*/", true)
+
+fn main() -> Int {
+  let _ = sc
+  let _ = println("[std-canonical-parse-generated-sc-comment-block-second-getter-then-end] end")
+  0
+}

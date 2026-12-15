@@ -1,0 +1,431 @@
+module samples.language_impl_samples.hindley_milner
+
+use builtin.std.io as IO
+
+/// Algorithm W の検証用に使う型。
+type Ty =
+  | TVar(Int)
+  | TInt
+  | TBool
+  | TFun(Ty, Ty)
+
+type Expr =
+  | EVar(Str)
+  | EInt(Int)
+  | EBool(Bool)
+  | ELam(Str, Expr)
+  | EApp(Expr, Expr)
+  | ELet(Str, Expr, Expr)
+  | EIf(Expr, Expr, Expr)
+  | EBinOp(BinOp, Expr, Expr)
+
+type BinOp = Add | Sub | Mul | Eq | Lt
+
+/// 外部ライブラリの集合操作に依存せず、推論器自身の再帰ADTも検証する。
+type IntSet = SetNil | SetCons(Int, IntSet)
+type Subst = SubstNil | SubstBind(Int, Ty, Subst)
+type Scheme =
+  | Forall(IntSet, Ty)
+type Env = EnvNil | EnvBind(Str, Scheme, Env)
+type InferState =
+  | State(Int, Subst)
+type InferResult = Inferred(Ty, InferState) | InferenceError(Str)
+type Instantiation =
+  | Instantiated(InferState, Subst)
+
+type ExpectedTy =
+  | ExpectInt
+  | ExpectBool
+  | ExpectIdentity
+  | ExpectConst
+  | ExpectCompose
+  | ExpectApply
+
+fn set_contains(values: IntSet, needle: Int) -> Bool {
+  match values with
+  | SetNil -> false
+  | SetCons(value, rest) -> if value == needle then true else set_contains(rest, needle)
+}
+
+fn set_add(values: IntSet, value: Int) -> IntSet {
+  if set_contains(values, value) then values else SetCons(value, values)
+}
+
+fn set_union(left: IntSet, right: IntSet) -> IntSet {
+  match left with
+  | SetNil -> right
+  | SetCons(value, rest) -> set_union(rest, set_add(right, value))
+}
+
+fn set_remove_all(values: IntSet, removed: IntSet) -> IntSet {
+  match values with
+  | SetNil -> SetNil
+  | SetCons(value, rest) -> {
+    let tail = set_remove_all(rest, removed)
+    if set_contains(removed, value) then tail else SetCons(value, tail)
+  }
+}
+
+fn free_tyvars(ty: Ty) -> IntSet {
+  match ty with
+  | TVar(id) -> SetCons(id, SetNil)
+  | TInt -> SetNil
+  | TBool -> SetNil
+  | TFun(param, result) -> set_union(free_tyvars(param), free_tyvars(result))
+}
+
+fn free_scheme_tyvars(scheme: Scheme) -> IntSet {
+  match scheme with
+  | Forall(vars, ty) -> set_remove_all(free_tyvars(ty), vars)
+}
+
+fn free_env_tyvars(env: Env) -> IntSet {
+  match env with
+  | EnvNil -> SetNil
+  | EnvBind(_, scheme, rest) -> set_union(free_scheme_tyvars(scheme), free_env_tyvars(rest))
+}
+
+fn lookup_subst(subst: Subst, id: Int) -> Option<Ty> {
+  match subst with
+  | SubstNil -> None
+  | SubstBind(key, value, rest) -> if key == id then Some(value) else lookup_subst(rest, id)
+}
+
+fn apply_ty(subst: Subst, ty: Ty) -> Ty {
+  match ty with
+  | TVar(id) ->
+    match lookup_subst(subst, id) with
+    | Some(value) -> apply_ty(subst, value)
+    | None -> TVar(id)
+  | TInt -> TInt
+  | TBool -> TBool
+  | TFun(param, result) -> TFun(apply_ty(subst, param), apply_ty(subst, result))
+}
+
+fn occurs(id: Int, ty: Ty) -> Bool {
+  match ty with
+  | TVar(other) -> id == other
+  | TInt -> false
+  | TBool -> false
+  | TFun(param, result) -> occurs(id, param) || occurs(id, result)
+}
+
+fn state_subst(state: InferState) -> Subst {
+  match state with
+  | State(_, subst) -> subst
+}
+
+fn increment(value: Int) -> Int {
+  value + 1
+}
+
+fn fresh(state: InferState) -> (Ty, InferState) {
+  match state with
+  | State(next, subst) -> (TVar(next), State(increment(next), subst))
+}
+
+fn bind_var(state: InferState, id: Int, value: Ty) -> InferResult {
+  let subst = state_subst(state)
+  let normalized = apply_ty(subst, value)
+  if occurs(id, normalized) then InferenceError("occurs_check")
+  else match state with
+    | State(next, current) -> Inferred(normalized, State(next, SubstBind(id, normalized, current)))
+}
+
+fn unify(state: InferState, left: Ty, right: Ty) -> InferResult {
+  let subst = state_subst(state)
+  let lhs = apply_ty(subst, left)
+  let rhs = apply_ty(subst, right)
+  match lhs with
+  | TInt -> match rhs with | TInt -> Inferred(TInt, state) | TVar(id) -> bind_var(state, id, TInt) | _ -> InferenceError("cannot_unify")
+  | TBool -> match rhs with | TBool -> Inferred(TBool, state) | TVar(id) -> bind_var(state, id, TBool) | _ -> InferenceError("cannot_unify")
+  | TVar(left_id) ->
+    match rhs with
+    | TVar(right_id) ->
+      if left_id == right_id then Inferred(TVar(left_id), state)
+      else bind_var(state, left_id, TVar(right_id))
+    | other -> bind_var(state, left_id, other)
+  | TFun(lp, lr) ->
+    match rhs with
+    | TVar(id) -> bind_var(state, id, TFun(lp, lr))
+    | TFun(rp, rr) ->
+      match unify(state, lp, rp) with
+      | InferenceError(message) -> InferenceError(message)
+      | Inferred(_, state1) -> unify(state1, lr, rr)
+    | _ -> InferenceError("cannot_unify")
+}
+
+fn env_lookup(env: Env, name: Str) -> Option<Scheme> {
+  match env with
+  | EnvNil -> None
+  | EnvBind(key, value, rest) -> if key == name then Some(value) else env_lookup(rest, name)
+}
+
+fn instantiate_vars(vars: IntSet, state: InferState, replacements: Subst) -> Instantiation {
+  match vars with
+  | SetNil -> Instantiated(state, replacements)
+  | SetCons(id, rest) -> {
+    let (fresh_ty, state1) = fresh(state)
+    instantiate_vars(rest, state1, SubstBind(id, fresh_ty, replacements))
+  }
+}
+
+fn instantiate(scheme: Scheme, state: InferState) -> InferResult {
+  match scheme with
+  | Forall(vars, ty) ->
+    match instantiate_vars(vars, state, SubstNil) with
+    | Instantiated(state1, replacements) -> Inferred(apply_ty(replacements, ty), state1)
+}
+
+fn generalize(env: Env, state: InferState, ty: Ty) -> Scheme {
+  let normalized = apply_ty(state_subst(state), ty)
+  let quantified = set_remove_all(free_tyvars(normalized), free_env_tyvars(env))
+  Forall(quantified, normalized)
+}
+
+fn infer(env: Env, state: InferState, expr: Expr) -> InferResult {
+  match expr with
+  | EInt(_) -> Inferred(TInt, state)
+  | EBool(_) -> Inferred(TBool, state)
+  | EVar(name) ->
+    match env_lookup(env, name) with
+    | None -> InferenceError("unbound_variable")
+    | Some(scheme) ->
+      match instantiate(scheme, state) with
+      | InferenceError(message) -> InferenceError(message)
+      | Inferred(ty, state1) -> Inferred(apply_ty(state_subst(state1), ty), state1)
+  | ELam(param, body) -> {
+    let (param_ty, state1) = fresh(state)
+    let body_env = EnvBind(param, Forall(SetNil, param_ty), env)
+    match infer(body_env, state1, body) with
+    | InferenceError(message) -> InferenceError(message)
+    | Inferred(body_ty, state2) ->
+      Inferred(TFun(apply_ty(state_subst(state2), param_ty), body_ty), state2)
+  }
+  | EApp(func, arg) ->
+    match infer(env, state, func) with
+    | InferenceError(message) -> InferenceError(message)
+    | Inferred(func_ty, state1) ->
+      match infer(env, state1, arg) with
+      | InferenceError(message) -> InferenceError(message)
+      | Inferred(arg_ty, state2) -> {
+        let (result_ty, state3) = fresh(state2)
+        match unify(state3, func_ty, TFun(arg_ty, result_ty)) with
+        | InferenceError(message) -> InferenceError(message)
+        | Inferred(_, state4) -> Inferred(apply_ty(state_subst(state4), result_ty), state4)
+      }
+  | ELet(name, value, body) -> {
+    let (placeholder, state1) = fresh(state)
+    let recursive_env = EnvBind(name, Forall(SetNil, placeholder), env)
+    match infer(recursive_env, state1, value) with
+    | InferenceError(message) -> InferenceError(message)
+    | Inferred(value_ty, state2) ->
+      match unify(state2, placeholder, value_ty) with
+      | InferenceError(message) -> InferenceError(message)
+      | Inferred(_, state3) -> {
+        let scheme = generalize(env, state3, value_ty)
+        infer(EnvBind(name, scheme, env), state3, body)
+      }
+  }
+  | EIf(cond, then_branch, else_branch) ->
+    match infer(env, state, cond) with
+    | InferenceError(message) -> InferenceError(message)
+    | Inferred(cond_ty, state1) ->
+      match unify(state1, cond_ty, TBool) with
+      | InferenceError(message) -> InferenceError(message)
+      | Inferred(_, state2) ->
+        match infer(env, state2, then_branch) with
+        | InferenceError(message) -> InferenceError(message)
+        | Inferred(then_ty, state3) ->
+          match infer(env, state3, else_branch) with
+          | InferenceError(message) -> InferenceError(message)
+          | Inferred(else_ty, state4) ->
+            match unify(state4, then_ty, else_ty) with
+            | InferenceError(message) -> InferenceError(message)
+            | Inferred(_, state5) -> Inferred(apply_ty(state_subst(state5), then_ty), state5)
+  | EBinOp(op, left, right) -> infer_binop(env, state, op, left, right)
+}
+
+fn infer_binop(env: Env, state: InferState, op: BinOp, left: Expr, right: Expr) -> InferResult {
+  match infer(env, state, left) with
+  | InferenceError(message) -> InferenceError(message)
+  | Inferred(left_ty, state1) ->
+    match unify(state1, left_ty, TInt) with
+    | InferenceError(message) -> InferenceError(message)
+    | Inferred(_, state2) ->
+      match infer(env, state2, right) with
+      | InferenceError(message) -> InferenceError(message)
+      | Inferred(right_ty, state3) ->
+        match unify(state3, right_ty, TInt) with
+        | InferenceError(message) -> InferenceError(message)
+        | Inferred(_, state4) ->
+          match op with
+          | Eq -> Inferred(TBool, state4)
+          | Lt -> Inferred(TBool, state4)
+          | _ -> Inferred(TInt, state4)
+}
+
+fn render_ty(ty: Ty) -> Str {
+  match ty with
+  | TVar(_) -> "'t"
+  | TInt -> "Int"
+  | TBool -> "Bool"
+  | TFun(param, result) -> "(" + render_ty(param) + " -> " + render_ty(result) + ")"
+}
+
+fn render_scheme(scheme: Scheme) -> Str {
+  match scheme with
+  | Forall(_, ty) -> render_ty(ty)
+}
+
+fn matches_expected(ty: Ty, expected: ExpectedTy) -> Bool {
+  match expected with
+  | ExpectInt -> match ty with | TInt -> true | _ -> false
+  | ExpectBool -> match ty with | TBool -> true | _ -> false
+  | ExpectIdentity -> matches_identity(ty)
+  | ExpectConst -> matches_const(ty)
+  | ExpectCompose -> matches_compose(ty)
+  | ExpectApply -> matches_apply(ty)
+}
+
+fn matches_identity(ty: Ty) -> Bool {
+  match ty with
+  | TFun(param, result) -> match (param, result) with | (TVar(a), TVar(b)) -> a == b | _ -> false
+  | _ -> false
+}
+
+fn matches_const(ty: Ty) -> Bool {
+  match ty with
+  | TFun(first, rest) ->
+    match rest with
+    | TFun(_, result) -> match (first, result) with | (TVar(a), TVar(c)) -> a == c | _ -> false
+    | _ -> false
+  | _ -> false
+}
+
+fn matches_apply(ty: Ty) -> Bool {
+  match ty with
+  | TFun(func, rest) ->
+    match (func, rest) with
+    | (TFun(a1, b1), TFun(a2, b2)) -> same_type_var(a1, a2) && same_type_var(b1, b2)
+    | _ -> false
+  | _ -> false
+}
+
+fn matches_compose(ty: Ty) -> Bool {
+  match ty with
+  | TFun(first, tail1) ->
+    match tail1 with
+    | TFun(second, tail2) ->
+      match tail2 with
+      | TFun(input, output) ->
+        match (first, second) with
+        | (TFun(b1, c1), TFun(a1, b2)) ->
+          same_type_var(b1, b2) && same_type_var(c1, output) && same_type_var(a1, input)
+        | _ -> false
+      | _ -> false
+    | _ -> false
+  | _ -> false
+}
+
+fn same_type_var(left: Ty, right: Ty) -> Bool {
+  match (left, right) with
+  | (TVar(a), TVar(b)) -> a == b
+  | _ -> false
+}
+
+fn infer_top(expr: Expr) -> Result<Scheme, Str> {
+  match infer(EnvNil, State(0, SubstNil), expr) with
+  | InferenceError(message) -> Err(message)
+  | Inferred(ty, state) -> Ok(generalize(EnvNil, state, ty))
+}
+
+fn run_success(name: Str, expr: Expr, expected: ExpectedTy) -> Bool {
+  match infer_top(expr) with
+  | Err(message) -> {
+    let _ = IO.println("FAIL " + name + " : " + message)
+    false
+  }
+  | Ok(scheme) ->
+    match scheme with
+    | Forall(_, ty) -> {
+      let rendered = render_scheme(scheme)
+      if matches_expected(ty, expected) then {
+        let _ = IO.println("PASS " + name + " : " + rendered)
+        true
+      } else {
+        let _ = IO.println("FAIL " + name + " : " + rendered)
+        false
+      }
+    }
+}
+
+fn run_error(name: Str, expr: Expr, expected_code: Str) -> Bool {
+  match infer_top(expr) with
+  | Ok(scheme) -> {
+    let _ = IO.println("FAIL " + name + " : " + render_scheme(scheme))
+    false
+  }
+  | Err(message) ->
+    if message == expected_code then {
+      let _ = IO.println("PASS " + name + " : " + message)
+      true
+    } else {
+      let _ = IO.println("FAIL " + name + " : " + message)
+      false
+    }
+}
+
+fn run_unify_error(name: Str, left: Ty, right: Ty, expected_code: Str) -> Bool {
+  match unify(State(2, SubstNil), left, right) with
+  | InferenceError(message) ->
+    if message == expected_code then {
+      let _ = IO.println("PASS " + name + " : " + message)
+      true
+    } else {
+      let _ = IO.println("FAIL " + name + " : " + message)
+      false
+    }
+  | Inferred(ty, _) -> {
+    let _ = IO.println("FAIL " + name + " : " + render_ty(ty))
+    false
+  }
+}
+
+fn main() -> Int {
+  let t1 = run_success("int", EInt(42), ExpectInt)
+  let t2 = run_success("bool", EBool(true), ExpectBool)
+  let t3 = run_success("identity", ELam("x", EVar("x")), ExpectIdentity)
+  let t4 = run_success("const", ELam("x", ELam("y", EVar("x"))), ExpectConst)
+  let t5 = run_success("application", EApp(ELam("x", EVar("x")), EInt(42)), ExpectInt)
+  let t6 = run_success(
+    "let_polymorphism",
+    ELet("id", ELam("x", EVar("x")), EIf(EApp(EVar("id"), EBool(true)), EApp(EVar("id"), EInt(1)), EApp(EVar("id"), EInt(2)))),
+    ExpectInt,
+  )
+  let t7 = run_success(
+    "compose",
+    ELam("f", ELam("g", ELam("x", EApp(EVar("f"), EApp(EVar("g"), EVar("x")))))),
+    ExpectCompose,
+  )
+  let t8 = run_success("apply", ELam("f", ELam("x", EApp(EVar("f"), EVar("x")))), ExpectApply)
+  let t9 = run_success(
+    "recursive_factorial",
+    ELet(
+      "fac",
+      ELam("n", EIf(EBinOp(Eq, EVar("n"), EInt(0)), EInt(1), EBinOp(Mul, EVar("n"), EApp(EVar("fac"), EBinOp(Sub, EVar("n"), EInt(1)))))),
+      EApp(EVar("fac"), EInt(5)),
+    ),
+    ExpectInt,
+  )
+  let t10 = run_unify_error("type_mismatch", TInt, TBool, "cannot_unify")
+  let t11 = run_unify_error("occurs_check", TVar(0), TFun(TVar(0), TVar(1)), "occurs_check")
+  let passed = t1 && t2 && t3 && t4 && t5 && t6 && t7 && t8 && t9 && t10 && t11
+  if passed then {
+    let _ = IO.println("hindley_milner result=ok")
+    0
+  } else {
+    let _ = IO.println("hindley_milner result=ng")
+    1
+  }
+}

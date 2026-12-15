@@ -1,0 +1,93 @@
+module Runtime.Smoke.AuthoringParsePortableTestFirst
+
+use std.parse as Parse
+use std.text as Text
+
+fn bind_b(_value: Str) -> Parser<Str> {
+  Parse.string("b")
+}
+
+fn int_value_is(result: ParseResult<Int>, expected: Int) -> Bool {
+  match result.value with
+    | Some(value) -> value == expected
+    | Option.None -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let and_then_ok = match Parse.run(
+    Parse.and_then(Parse.string("a"), bind_b),
+    "ab",
+    config,
+  ).value with
+    | Some("b") -> true
+    | _ -> false
+  let attempt_ok = match Parse.run(
+    Parse.or(
+      Parse.attempt(Parse.skip_r(Parse.string("a"), Parse.string("b"))),
+      Parse.string("a"),
+    ),
+    "a",
+    config,
+  ).value with
+    | Some("a") -> true
+    | _ -> false
+  let between_ok = match Parse.run(
+    Parse.between(Parse.string("("), Parse.string("v"), Parse.string(")")),
+    "(v)",
+    config,
+  ).value with
+    | Some("v") -> true
+    | _ -> false
+  let bol_start_ok = match Parse.run_partial(Parse.bol(), "x", config).result.value with
+    | Some(_) -> true
+    | Option.None -> false
+  let bol_reject_ok = match Parse.run(
+    Parse.skip_l(Parse.string("x"), Parse.bol()),
+    "x",
+    config,
+  ).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let any_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.any(), Text.utf8.encode("Z"), config),
+    90,
+  )
+  let byte_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.byte(90), Text.utf8.encode("Z"), config),
+    90,
+  )
+  let byte_reject_ok = match Parse.run_bytes(
+    Parse.bytes.byte(89),
+    Text.utf8.encode("Z"),
+    config,
+  ).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let fields_ok = match Parse.run_bytes(
+    Parse.bytes.bit_fields(Text.utf8.encode("\u{3}\u{5}"), "msb_first", true),
+    Text.utf8.encode("Z"),
+    config,
+  ).value with
+    | Some(_) -> true
+    | Option.None -> false
+  let pattern_ok = match Parse.run_bytes(
+    Parse.bytes.bit_pattern(Text.utf8.encode("P"), 4, "msb_first"),
+    Text.utf8.encode("Z"),
+    config,
+  ).value with
+    | Some(_) -> true
+    | Option.None -> false
+  if and_then_ok &&
+    attempt_ok &&
+    between_ok &&
+    bol_start_ok &&
+    bol_reject_ok &&
+    any_ok &&
+    byte_ok &&
+    byte_reject_ok &&
+    fields_ok &&
+    pattern_ok
+  then { let _ = println("portable parse test first=ok"); 0 }
+  else { let _ = println("portable parse test first=ng"); 1 }
+}

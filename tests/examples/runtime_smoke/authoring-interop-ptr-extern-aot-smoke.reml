@@ -1,0 +1,21 @@
+module examples.runtime_smoke.authoring_interop_ptr_extern_aot_smoke
+
+extern "C" {
+  @target("arm64-apple-darwin")
+  @link_name("reml_p13_ptr_allocate")
+  @callconv("c")
+  @ownership(result: true, mode: "owned", allocator: "p13-ptr-fixture", destructor: "reml_p13_ptr_release", mutability: "const", nullable: false)
+  fn allocate_ptr() -> Ptr<Int64>;
+
+  @target("arm64-apple-darwin")
+  @link_name("reml_p13_ptr_release")
+  @callconv("c")
+  @ownership(parameter: "pointer", mode: "transferred", allocator: "p13-ptr-fixture", destructor: "reml_p13_ptr_release", mutability: "const", nullable: false)
+  fn release_ptr(pointer: Ptr<Int64>) -> Int64;
+}
+
+pub fn main() -> Int64 {
+  let pointer = allocate_ptr();
+  let copied = pointer;
+  release_ptr(copied)
+}

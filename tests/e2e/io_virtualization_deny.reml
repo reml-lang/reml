@@ -1,0 +1,31 @@
+module tooling.e2e.io_virtualization_deny
+
+
+pub type IoHandle
+pub type IoError
+
+pub enum IoOpenMode = Read | Write | Append | Create | Truncate
+
+effect Io : io {
+  operation open : (Str, IoOpenMode) -> Result<IoHandle, IoError>
+  operation read : (IoHandle, Int) -> Result<Str, IoError>
+  operation write : (IoHandle, Str) -> Result<Int, IoError>
+  operation close : IoHandle -> Result<Unit, IoError>
+  operation log : Str -> Result<Unit, IoError>
+}
+
+fn _touch_open_modes() -> IoOpenMode {
+  let _ = Read
+  let _ = Write
+  let _ = Append
+  let _ = Create
+  let _ = Truncate
+  Read
+}
+
+pub fn main() -> Int {
+  let _ = _touch_open_modes()
+  match perform Io.open(("io_virtualization_deny.txt", Create)) with
+  | Ok(_) -> 1
+  | Err(_) -> 42
+}

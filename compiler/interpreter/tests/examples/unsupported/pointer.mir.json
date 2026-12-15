@@ -1,0 +1,11 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": { "name": "reml-frontend", "version": "0.0.0" },
+  "target_contract": { "name": "reml-backend-mir", "version": "0.4" },
+  "functions": [{
+    "name": "main",
+    "return_type": "Ptr<u8>",
+    "body": 0,
+    "exprs": [{ "id": 0, "ty": "Ptr<u8>", "kind": { "kind": "literal", "value": { "kind": "unit" } } }]
+  }]
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_adt_new(i32, ptr)"
+    ],
+    "diagnostics": "[]",
+    "name": "BomHandling.Auto",
+    "strings": [],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%inline_standard_ctor1\", instrs: [Call { result: Some(\"%inline_standard_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_adt_new(i32, ptr)"
+    ],
+    "diagnostics": "[]",
+    "name": "BomHandling.Require",
+    "strings": [],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%inline_standard_ctor1\", instrs: [Call { result: Some(\"%inline_standard_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_adt_new(i32, ptr)"
+    ],
+    "diagnostics": "[]",
+    "name": "BomHandling.Ignore",
+    "strings": [],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%inline_standard_ctor1\", instrs: [Call { result: Some(\"%inline_standard_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"null\")] }] }"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_adt_new(i32, ptr)"
+    ],
+    "diagnostics": "[]",
+    "name": "std.io.BomHandling.Auto",
+    "strings": [],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%inline_standard_ctor1\", instrs: [Call { result: Some(\"%inline_standard_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }] }"
+  },
+  {
+    "counter": 9,
+    "declarations": [
+      "declare ptr @reml_std_parse_eof()",
+      "declare void @reml_string_retain({ptr, i64})",
+      "declare ptr @reml_box_string({ptr, i64})",
+      "declare {ptr, ptr} @reml_private_parse_run_with_span_v1(ptr, ptr, ptr)",
+      "declare {ptr, i64} @reml_unbox_string(ptr)",
+      "declare void @reml_std_parse_parser_release(ptr)"
+    ],
+    "diagnostics": "[]",
+    "name": "aggregate.value",
+    "strings": [
+      "@.reml.str.0 = private unnamed_addr constant [1 x i8] c\"\\00\", align 1"
+    ],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%parse_result_value9\", instrs: [Call { result: Some(\"%parse_eof1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_eof\", args: [] }, Raw(\"%str_ptr2 = getelementptr inbounds [1 x i8], ptr @.reml.str.0, i64 0, i64 0\"), Raw(\"%str_val3 = insertvalue {ptr, i64} undef, ptr %str_ptr2, 0\"), Raw(\"%str_val4 = insertvalue {ptr, i64} %str_val3, i64 0, 1\"), Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%str_val4\")] }, Comment(\"array element boxing -> @reml_box_string\"), Call { result: Some(\"%box5\"), ret_ty: \"ptr\", callee: \"@reml_box_string\", args: [(\"{ptr, i64}\", \"%str_val4\")] }, Comment(\"parse.run string arg unbox\"), Call { result: Some(\"%unbox_string6\"), ret_ty: \"{ptr, i64}\", callee: \"@reml_unbox_string\", args: [(\"ptr\", \"%box5\")] }, Alloca { result: \"%str_arg7\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg7\", value: \"%unbox_string6\" }, Call { result: Some(\"%parse_run8\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_private_parse_run_with_span_v1\", args: [(\"ptr\", \"%parse_eof1\"), (\"ptr\", \"%str_arg7\"), (\"ptr\", \"null\")] }, Call { result: None, ret_ty: \"void\", callee: \"@reml_std_parse_parser_release\", args: [(\"ptr\", \"%parse_eof1\")] }, ExtractValue { result: \"%parse_result_value9\", aggregate_ty: \"{ptr, ptr}\", aggregate: \"%parse_run8\", index: 0 }] }"
+  },
+  {
+    "counter": 10,
+    "declarations": [
+      "declare ptr @reml_std_parse_eof()",
+      "declare void @reml_string_retain({ptr, i64})",
+      "declare ptr @reml_box_string({ptr, i64})",
+      "declare {ptr, ptr} @reml_private_parse_run_with_span_v1(ptr, ptr, ptr)",
+      "declare {ptr, i64} @reml_unbox_string(ptr)",
+      "declare void @reml_std_parse_parser_release(ptr)",
+      "declare ptr @reml_field_access(ptr, ptr)"
+    ],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_array_element\", severity: Error, function: Some(\"field_special\"), expr_id: None, source_span: None, expected_type: Some(\"ptr\"), actual_type: Some(\"{ptr, ptr}\"), recovery_generated: true, publish_blocking: true, message: \"array element cannot be boxed; recovered with null\" }]",
+    "name": "aggregate.unknown",
+    "strings": [
+      "@.reml.str.0 = private unnamed_addr constant [1 x i8] c\"\\00\", align 1",
+      "@.reml.str.1 = private unnamed_addr constant [8 x i8] c\"unknown\\00\", align 1"
+    ],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%field10\", instrs: [Call { result: Some(\"%parse_eof1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_eof\", args: [] }, Raw(\"%str_ptr2 = getelementptr inbounds [1 x i8], ptr @.reml.str.0, i64 0, i64 0\"), Raw(\"%str_val3 = insertvalue {ptr, i64} undef, ptr %str_ptr2, 0\"), Raw(\"%str_val4 = insertvalue {ptr, i64} %str_val3, i64 0, 1\"), Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%str_val4\")] }, Comment(\"array element boxing -> @reml_box_string\"), Call { result: Some(\"%box5\"), ret_ty: \"ptr\", callee: \"@reml_box_string\", args: [(\"{ptr, i64}\", \"%str_val4\")] }, Comment(\"parse.run string arg unbox\"), Call { result: Some(\"%unbox_string6\"), ret_ty: \"{ptr, i64}\", callee: \"@reml_unbox_string\", args: [(\"ptr\", \"%box5\")] }, Alloca { result: \"%str_arg7\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg7\", value: \"%unbox_string6\" }, Call { result: Some(\"%parse_run8\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_private_parse_run_with_span_v1\", args: [(\"ptr\", \"%parse_eof1\"), (\"ptr\", \"%str_arg7\"), (\"ptr\", \"null\")] }, Call { result: None, ret_ty: \"void\", callee: \"@reml_std_parse_parser_release\", args: [(\"ptr\", \"%parse_eof1\")] }, Comment(\"array element unsupported type {ptr, ptr} -> null\"), Raw(\"%str_ptr9 = getelementptr inbounds [8 x i8], ptr @.reml.str.1, i64 0, i64 0\"), Comment(\"field_access null.unknown\"), Call { result: Some(\"%field10\"), ret_ty: \"ptr\", callee: \"@reml_field_access\", args: [(\"ptr\", \"null\"), (\"ptr\", \"%str_ptr9\")] }] }"
+  }
+]

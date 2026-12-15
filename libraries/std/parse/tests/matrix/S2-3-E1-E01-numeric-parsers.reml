@@ -1,0 +1,33 @@
+module Spec.Matrix.S2_3.E1.NumericParsers
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc: Parser<()> =
+  Lex.whitespace()
+    |> Parse.skip_many
+
+let int10_value =
+  Lex.int10()
+    |> Lex.lexeme_with(sc)
+    |> map_with(Parse.parse_i64)
+
+let float_value =
+  Lex.float()
+    |> Lex.lexeme_with(sc)
+    |> map_with(Parse.parse_f64)
+
+let parser =
+  int10_value
+    |> then_with(Lex.int(10) |> Lex.lexeme_with(sc))
+    |> then_with(float_value)
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Str {
+  let input = "42 7 3.14"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

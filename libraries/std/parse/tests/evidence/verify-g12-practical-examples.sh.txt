@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+out_dir="${repo_root}/reports/build-artifacts/std-parse-practicalization/g12-release-20260829"
+
+for name in json-subset expression config template-lexer; do
+  cargo run --offline --quiet \
+    --manifest-path "${repo_root}/compiler/interpreter/Cargo.toml" \
+    --bin reml_mir_run -- "${out_dir}/${name}.mir.json" \
+    >"${out_dir}/${name}-interpreter.stdout.log"
+  "${out_dir}/${name}-aot" >"${out_dir}/${name}-native.stdout.log"
+  diff -u "${out_dir}/${name}-interpreter.stdout.log" "${out_dir}/${name}-native.stdout.log" \
+    >"${out_dir}/${name}-interpreter-native.diff"
+done
+
+test "$(cat "${out_dir}/json-subset-interpreter.stdout.log")" = "json:ok"
+test "$(cat "${out_dir}/expression-interpreter.stdout.log")" = "expression:ok"
+test "$(cat "${out_dir}/config-interpreter.stdout.log")" = "config:ok"
+test "$(cat "${out_dir}/template-lexer-interpreter.stdout.log")" = "template:ok"
+

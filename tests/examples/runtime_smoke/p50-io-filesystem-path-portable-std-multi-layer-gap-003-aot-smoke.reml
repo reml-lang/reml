@@ -1,0 +1,58 @@
+module Runtime.Smoke.P50IoFilesystemPathPortableStdMultiLayerGap003Aot
+
+use std.io as IO
+use std.path as Path
+use std.text as Text
+
+type LocalReader = new Int
+type LocalWriter = new Int
+
+impl Reader for LocalReader {
+  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { Ok(0) }
+  fn read_exact(self: LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} {
+    Ok(Text.utf8.encode("Reml"))
+  }
+}
+
+impl Writer for LocalWriter {
+  fn write(self: LocalWriter, buf: Bytes) -> Result<Int, IoError> !{io, mut} { Ok(4) }
+  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, mut} { Ok(()) }
+}
+
+fn read_file(path: Path) -> Bool !{io, io_blocking, mut, panic, read} {
+  match IO.stream.open_reader(path) with
+  | Err(_) -> false
+  | Ok(file) -> {
+    let read_ok = Result.is_ok(IO.stream.read(file, 2))
+    let exact_ok = Result.is_ok(IO.stream.read_exact(file, 2))
+    let close_ok = Result.is_ok(IO.stream.close(file))
+    read_ok && exact_ok && close_ok
+  }
+}
+
+fn write_file(path: Path, options: FileOptions, bytes: Bytes) -> Bool !{io, io_blocking, mut} {
+  match IO.stream.open_writer(path, options) with
+  | Err(_) -> false
+  | Ok(file) -> {
+    let write_ok = Result.is_ok(IO.stream.write(file, bytes))
+    let flush_ok = Result.is_ok(IO.stream.flush(file))
+    let close_ok = Result.is_ok(IO.stream.close(file))
+    write_ok && flush_ok && close_ok
+  }
+}
+
+fn main() -> Int !{io, io_blocking, mut, panic, read} {
+  let input: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/input.txt")
+  let output: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/output.txt")
+  let whole: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/whole.txt")
+  let options: FileOptions = { append : false, truncate : true, permissions : None }
+  let bytes = Text.utf8.encode("Reml")
+  let local_read = Result.is_ok(IO.stream.read_exact(LocalReader(0), 4))
+  let local_write = Result.is_ok(IO.stream.write_all(LocalWriter(0), bytes))
+  let local_flush = Result.is_ok(IO.stream.flush(LocalWriter(0)))
+  let whole_ok = Result.is_ok(IO.write_bytes(whole, bytes, options))
+  if read_file(input) && write_file(output, options, bytes) && local_read && local_write && local_flush && whole_ok then {
+    IO.print("p50-io-third-aot")
+    0
+  } else { 1 }
+}

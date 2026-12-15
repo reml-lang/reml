@@ -1,0 +1,42 @@
+module Runtime.Smoke.AuthoringParsePortableTestFourthCharacter
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let char_ok = match Parse.run(Parse.char('あ'), "あ", config).value with
+    | Some(value) -> value == 'あ'
+    | Option.None -> false
+  let char_reject_ok = match Parse.run(Parse.char('あ'), "い", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let literal_ok = match Parse.run(Parse.char_lit(), "'\\n'", config).value with
+    | Some(value) -> value == '\n'
+    | Option.None -> false
+  let literal_reject_ok = match Parse.run(Parse.char_lit(), "'ab'", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let where_parser = Parse.char_where(|value| value == 'a')
+  let where_ok = match Parse.run(where_parser, "a", config).value with
+    | Some(value) -> value == 'a'
+    | Option.None -> false
+  let where_reject_ok = match Parse.run(where_parser, "b", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let choice_ok = match Parse.run_partial(
+    Parse.choice([Parse.string("a"), Parse.string("ab")]),
+    "ab",
+    config,
+  ).result.value with
+    | Some(value) -> value == "a"
+    | Option.None -> false
+  if char_ok &&
+    char_reject_ok &&
+    literal_ok &&
+    literal_reject_ok &&
+    where_ok &&
+    where_reject_ok &&
+    choice_ok
+  then { let _ = println("portable parse test fourth character=ok"); 0 }
+  else { let _ = println("portable parse test fourth character=ng"); 1 }
+}

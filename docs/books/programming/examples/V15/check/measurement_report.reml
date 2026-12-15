@@ -1,0 +1,11 @@
+module Book.V15.MeasurementReport
+
+type Measurement = { scenario: string, samples: int, p50_us: int, p99_us: int, peak_bytes: int }
+
+fn credible(m: Measurement) -> bool {
+  m.scenario != "" && m.samples >= 30 && m.p50_us <= m.p99_us && m.peak_bytes >= 0
+}
+
+fn main() -> int {
+  if credible({ scenario: "parse-10k", samples: 50, p50_us: 700, p99_us: 900, peak_bytes: 4096 }) then 0 else 1
+}

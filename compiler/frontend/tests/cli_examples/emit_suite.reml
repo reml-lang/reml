@@ -1,0 +1,15 @@
+// emit_suite.reml — CLI オプション検証用サンプル
+
+use builtin.std.errors
+
+fn square(n: Int64) -> Int64 = n * n
+
+fn choose(flag: Bool, lhs: Int64, rhs: Int64) -> Int64 {
+  if flag == true then lhs else rhs
+}
+
+fn main() -> Int64 {
+  let primary = square(3)
+  let fallback = square(2)
+  choose(true, primary, fallback)
+}

@@ -1,0 +1,15 @@
+module Book.V11.TransactionState
+
+type TxState = Idle | Active | Committed | RolledBack
+
+fn commit(state: TxState) -> TxState {
+  match state with | TxState.Active -> Committed | other -> other
+}
+
+fn rollback(state: TxState) -> TxState {
+  match state with | TxState.Active -> RolledBack | other -> other
+}
+
+fn main() -> int {
+  match commit(Active) with | TxState.Committed -> 0 | _ -> 1
+}

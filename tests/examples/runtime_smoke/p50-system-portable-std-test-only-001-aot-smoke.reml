@@ -1,0 +1,56 @@
+module Runtime.Smoke.P50SystemPortableStdTestOnly001
+
+use std.errors.diagnostic as Diag
+use std.system.audit as Audit
+use std.system.config as Config
+use std.encode.schema as Schema
+use std.collections.list as List
+
+fn schema() -> Schema<Int> =
+  Schema.schema("P50SystemConfig", |_builder| ())
+
+fn sink(_diagnostic: Diagnostic) -> Result<(), AuditError> {
+  Ok(())
+}
+
+fn attach_context(event: AuditEvent, context: AuditContext) -> AuditEvent !{audit} {
+  Audit.with_context(event, context)
+}
+
+fn policy() -> AuditPolicy {
+  let include_patterns: List<Str> = List.empty()
+  let exclude_patterns: List<Str> = List.empty()
+  let retention_days: Option<UInt32> = None
+  let value: AuditPolicy = {
+    level : AuditLevel.Off,
+    include_patterns : include_patterns,
+    exclude_patterns : exclude_patterns,
+    retention_days : retention_days,
+    anonymize_pii : true,
+  }
+  value
+}
+
+fn diagnostic() -> Diagnostic {
+  Diag.finish(Diag.with_code(Diag.builder("p50 system audit"), "p50.system.audit"))
+}
+
+fn main() -> Int !{audit, config} {
+  let diag = diagnostic()
+  let audit_sink = sink
+  let emitted = Audit.emit(diag, audit_sink)
+  let filtered = Audit.apply_policy(AuditEvent.Custom("security.login"), policy())
+  let named = Config.compatibility_profile("strict-json")
+  let staged = Config.compatibility_profile_for_stage(ConfigFormat.Json, Stage.Stable)
+  let defaulted = Config.config_compatibility.default()
+  let active_schema = schema()
+  let compared = Config.compare(1, 2, active_schema)
+  let applied = match compared with
+  | Ok(ConfigComparison.Changed(patch)) -> Config.apply_diff(1, patch, active_schema)
+  | _ -> Err(diagnostic())
+  if !Result.is_ok(emitted) then 1
+  else if !Option.is_some(filtered) then 2
+  else if !Result.is_ok(named) then 3
+  else if !Result.is_ok(applied) then 4
+  else 0
+}

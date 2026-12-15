@@ -1,0 +1,46 @@
+#include "../include/reml_runtime.h"
+
+#if defined(__GNUC__) || defined(__clang__)
+#define REML_WEAK __attribute__((weak))
+#else
+#define REML_WEAK
+#endif
+
+/* Native provider for std.time clocks and normalized Duration records.
+ * The Rust facade provides zone and formatting support.
+ */
+
+REML_WEAK void* Time_u002Enow(void) {
+    return reml_perform("std::time::now", NULL);
+}
+
+REML_WEAK void* Time_u002Einstant_now(void) {
+    return reml_perform("std::time::instant_now", NULL);
+}
+
+REML_WEAK void* reml_std_time_now(void) { return Time_u002Enow(); }
+
+REML_WEAK void* reml_std_time_instant_now_v1(void) { return Time_u002Einstant_now(); }
+
+/* The canonical Duration record is [seconds, nanos]. Construction transfers ownership of both children to the record. */
+static void* duration_record(int64_t seconds, int64_t nanos) {
+    void* fields[2] = {reml_box_i64(seconds), reml_box_i64(nanos)};
+    void* record = reml_record_from(2, fields);
+    dec_ref(fields[0]);
+    dec_ref(fields[1]);
+    return record;
+}
+
+REML_WEAK void* reml_std_time_duration_seconds(int64_t value) {
+    return duration_record(value, 0);
+}
+
+REML_WEAK void* reml_std_time_duration_from_millis(int64_t value) {
+    int64_t seconds = value / 1000;
+    int64_t remainder = value % 1000;
+    if (remainder < 0) {
+        seconds -= 1;
+        remainder += 1000;
+    }
+    return duration_record(seconds, remainder * 1000000);
+}

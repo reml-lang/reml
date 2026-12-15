@@ -1,0 +1,61 @@
+use std.testing as Testing
+use std.time as Clock
+use std.collections.list as List
+use std.concurrency.channel as Channel
+
+fn unexpected(_: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> = panic("unexpected test body")
+
+fn retry_case() -> TestCase {
+  let (sender, receiver) = Channel.bounded(1)
+  let body = |context: TestContext| -> Result<Option<TestSkip>, std.testing.TestFailure> {
+    try Testing.assert(context.seed == 74, "case seed")
+    match Channel.try_receive(receiver) with
+      | Ok(TryReceiveState.Pending) -> {
+        match Channel.try_send(sender, ()) with
+          | Ok(()) -> {
+            try Testing.assert_equal("initial", "ready")
+            Ok(None)
+          }
+          | Err(_) -> panic("再試行の状態を記録できません")
+      }
+      | Ok(TryReceiveState.Item(())) -> Ok(None)
+      | _ -> panic("再試行の状態を取得できません")
+  }
+  Testing.test_with_id("project::retry", "same", body)
+}
+
+fn run_selected(deadline: Deadline) -> TestReport {
+  let excluded = Testing.test_with_id("project::excluded", "same", unexpected)
+  let retried = retry_case()
+  let limited = Testing.test_with_id("project::limited", "same", unexpected)
+  let tests = List.push_back(List.push_back(List.singleton(excluded), retried), limited)
+  let selected = Some(List.push_back(List.singleton("project::retry"), "project::limited"))
+  let seed: UInt = 73
+  let case_limit: UInt = 1
+  let output_byte_limit: UInt = 4096
+  let retries: UInt = 1
+  let options: TestOptions = { seed: seed, case_limit: case_limit, output_byte_limit: output_byte_limit, deadline: deadline }
+  Testing.run_with(tests, options, selected, retries)
+}
+
+fn run_other(deadline: Deadline, selection: Option<List<Str>>, retries: UInt) -> TestReport {
+  let item = Testing.test_with_id("project::unexpected", "same", unexpected)
+  let seed: UInt = 73
+  let case_limit: UInt = 1
+  let output_byte_limit: UInt = 4096
+  let options: TestOptions = { seed: seed, case_limit: case_limit, output_byte_limit: output_byte_limit, deadline: deadline }
+  Testing.run_with(List.singleton(item), options, selection, retries)
+}
+
+fn main() -> Int {
+  match Clock.deadline.after(Clock.duration.from_millis(5000)) with
+    | Err(_) -> 2
+    | Ok(deadline) -> {
+      let report = run_selected(deadline)
+      let _ = println(Testing.render(report, ReportFormat.Json))
+      let none_selected: Option<List<Str>> = Some(List.empty())
+      let _ = println(Testing.render(run_other(deadline, none_selected, 0), ReportFormat.Json))
+      let _ = println(Testing.render(run_other(deadline, None, 11), ReportFormat.Json))
+      0
+    }
+}

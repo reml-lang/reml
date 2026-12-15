@@ -1,0 +1,69 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {
+    "name": "reml-frontend",
+    "version": "0.0.0"
+  },
+  "target_contract": {
+    "name": "reml-backend-mir",
+    "version": "0.4"
+  },
+  "functions": [
+    {
+      "name": "array_read",
+      "params": [
+        {
+          "name": "values",
+          "ty": "[i64; 2]",
+          "span": {
+            "start": 0,
+            "end": 0
+          }
+        },
+        {
+          "name": "index",
+          "ty": "i64",
+          "span": {
+            "start": 0,
+            "end": 0
+          }
+        }
+      ],
+      "return_type": "i64",
+      "body": 2,
+      "exprs": [
+        {"id":0,"ty":"[i64; 2]","kind":{"kind":"identifier","ident":{"name":"values","span":{"start":0,"end":0}}}},
+        {"id":1,"ty":"i64","kind":{"kind":"identifier","ident":{"name":"index","span":{"start":0,"end":0}}}},
+        {"id":2,"ty":"i64","kind":{"kind":"index","target":0,"index":1}}
+      ]
+    },
+    {
+      "name": "slice_read",
+      "params": [
+        {
+          "name": "values",
+          "ty": "&[i64]",
+          "span": {
+            "start": 0,
+            "end": 0
+          }
+        },
+        {
+          "name": "index",
+          "ty": "i64",
+          "span": {
+            "start": 0,
+            "end": 0
+          }
+        }
+      ],
+      "return_type": "i64",
+      "body": 2,
+      "exprs": [
+        {"id":0,"ty":"&[i64]","kind":{"kind":"identifier","ident":{"name":"values","span":{"start":0,"end":0}}}},
+        {"id":1,"ty":"i64","kind":{"kind":"identifier","ident":{"name":"index","span":{"start":0,"end":0}}}},
+        {"id":2,"ty":"i64","kind":{"kind":"index","target":0,"index":1}}
+      ]
+    }
+  ]
+}

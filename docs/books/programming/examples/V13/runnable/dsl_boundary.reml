@@ -1,0 +1,14 @@
+module Book.V13.DslBoundary
+
+type Command = Include(string) | Exclude(string)
+type Outcome = Accepted | Rejected(string)
+
+fn validate(command: Command) -> Outcome {
+  match command with
+    | Include(pattern) -> if pattern == "" then Rejected("empty") else Accepted
+    | Exclude(pattern) -> if pattern == "" then Rejected("empty") else Accepted
+}
+
+fn main() -> int {
+  match validate(Include("*.reml")) with | Outcome.Accepted -> 0 | _ -> 1
+}

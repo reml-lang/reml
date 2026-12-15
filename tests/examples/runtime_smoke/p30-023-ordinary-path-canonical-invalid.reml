@@ -1,0 +1,10 @@
+module Examples.RuntimeSmoke.P30023OrdinaryPathCanonicalInvalid
+
+use std.path as PathApi
+
+fn main() -> Int {
+  let invalid: Path = PathApi.from_string("")
+  match PathApi.normalize_lexically(invalid) with
+  | Ok(_) -> 1
+  | Err(_) -> 0
+}

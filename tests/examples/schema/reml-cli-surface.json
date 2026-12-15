@@ -1,0 +1,533 @@
+{
+  "schema": "reml.cli-surface/1",
+  "commands": [
+    {
+      "id": "add",
+      "invocation": "reml add",
+      "stage": "experimental",
+      "owner": "package",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "filesystem.write"
+      ]
+    },
+    {
+      "id": "ai",
+      "invocation": "reml ai-*",
+      "stage": "deferred",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "network"
+      ]
+    },
+    {
+      "id": "architecture.check",
+      "invocation": "reml architecture check",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "build",
+      "invocation": "reml build",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "cache.inspect",
+      "invocation": "reml cache inspect",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "cache.prune",
+      "invocation": "reml cache prune",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "filesystem.write"
+      ]
+    },
+    {
+      "id": "capability.describe",
+      "invocation": "reml capability describe",
+      "stage": "experimental",
+      "owner": "runtime",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "capability.list",
+      "invocation": "reml capability list",
+      "stage": "experimental",
+      "owner": "runtime",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "check",
+      "invocation": "reml check",
+      "stage": "experimental",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "commands.inspect",
+      "invocation": "reml commands inspect",
+      "stage": "stable",
+      "owner": "public_cli",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "completion",
+      "invocation": "reml completion",
+      "stage": "experimental",
+      "owner": "public_cli",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "debug",
+      "invocation": "reml debug",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "engine.inspect",
+      "invocation": "reml engine inspect",
+      "stage": "stable",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "fmt",
+      "invocation": "reml fmt",
+      "stage": "experimental",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "internal.backend",
+      "invocation": "reml_backend",
+      "stage": "internal",
+      "owner": "execution",
+      "public": false,
+      "output_policy": "internal_protocol",
+      "exit_policy": "internal_tool",
+      "required_capabilities": []
+    },
+    {
+      "id": "internal.capability",
+      "invocation": "reml_capability",
+      "stage": "internal",
+      "owner": "runtime",
+      "public": false,
+      "output_policy": "internal_protocol",
+      "exit_policy": "internal_tool",
+      "required_capabilities": []
+    },
+    {
+      "id": "internal.frontend",
+      "invocation": "reml_frontend",
+      "stage": "internal",
+      "owner": "frontend",
+      "public": false,
+      "output_policy": "internal_protocol",
+      "exit_policy": "internal_tool",
+      "required_capabilities": []
+    },
+    {
+      "id": "language.migrate",
+      "invocation": "reml language migrate",
+      "stage": "experimental",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "language.profile",
+      "invocation": "reml language profile",
+      "stage": "experimental",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "lsp",
+      "invocation": "reml lsp",
+      "stage": "stable",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "internal_protocol",
+      "exit_policy": "internal_tool",
+      "required_capabilities": []
+    },
+    {
+      "id": "measure",
+      "invocation": "reml measure",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "new",
+      "invocation": "reml new",
+      "stage": "experimental",
+      "owner": "package",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "plugin.dry_run",
+      "invocation": "reml plugin dry-run",
+      "stage": "experimental",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "plugin.install",
+      "invocation": "reml plugin install",
+      "stage": "experimental",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "filesystem.write"
+      ]
+    },
+    {
+      "id": "plugin.revoke",
+      "invocation": "reml plugin revoke",
+      "stage": "planned",
+      "owner": "runtime",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "filesystem.write"
+      ]
+    },
+    {
+      "id": "plugin.status",
+      "invocation": "reml plugin status",
+      "stage": "planned",
+      "owner": "runtime",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "plugin.verify",
+      "invocation": "reml plugin verify",
+      "stage": "experimental",
+      "owner": "frontend",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "profile",
+      "invocation": "reml profile",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "publish",
+      "invocation": "reml publish",
+      "stage": "experimental",
+      "owner": "registry",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "network"
+      ]
+    },
+    {
+      "id": "registry.list",
+      "invocation": "reml registry list",
+      "stage": "experimental",
+      "owner": "registry",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "network"
+      ]
+    },
+    {
+      "id": "registry.search",
+      "invocation": "reml registry search",
+      "stage": "experimental",
+      "owner": "registry",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "registry.login",
+      "invocation": "reml registry login",
+      "stage": "experimental",
+      "owner": "registry",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "network"
+      ]
+    },
+    {
+      "id": "registry.sync",
+      "invocation": "reml registry sync",
+      "stage": "experimental",
+      "owner": "registry",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "network"
+      ]
+    },
+    {
+      "id": "release.kpi",
+      "invocation": "reml release kpi",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "release.performance",
+      "invocation": "reml release performance",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "release.verify",
+      "invocation": "reml release verify",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "root",
+      "invocation": "reml",
+      "stage": "stable",
+      "owner": "public_cli",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "run",
+      "invocation": "reml run",
+      "stage": "stable",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "program_streams_and_outcome",
+      "exit_policy": "program_exit",
+      "required_capabilities": []
+    },
+    {
+      "id": "target.list",
+      "invocation": "reml target list",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "target.scaffold",
+      "invocation": "reml target scaffold",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "filesystem.write"
+      ]
+    },
+    {
+      "id": "target.show",
+      "invocation": "reml target show",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "target.sync",
+      "invocation": "reml target sync",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "target.validate",
+      "invocation": "reml target validate",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "test",
+      "invocation": "reml test",
+      "stage": "experimental",
+      "owner": "execution",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "toolchain.install",
+      "invocation": "reml toolchain install",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "filesystem.write",
+        "network"
+      ]
+    },
+    {
+      "id": "toolchain.list",
+      "invocation": "reml toolchain list",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "toolchain.prune",
+      "invocation": "reml toolchain prune",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "filesystem.write"
+      ]
+    },
+    {
+      "id": "toolchain.update",
+      "invocation": "reml toolchain update",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": [
+        "filesystem.write",
+        "network"
+      ]
+    },
+    {
+      "id": "toolchain.verify",
+      "invocation": "reml toolchain verify",
+      "stage": "experimental",
+      "owner": "toolchain",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    },
+    {
+      "id": "version",
+      "invocation": "reml version",
+      "stage": "stable",
+      "owner": "public_cli",
+      "public": true,
+      "output_policy": "management_envelope",
+      "exit_policy": "management012",
+      "required_capabilities": []
+    }
+  ]
+}

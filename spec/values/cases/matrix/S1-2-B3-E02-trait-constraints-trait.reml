@@ -1,0 +1,23 @@
+module Spec.Matrix.S1_2.B3.TraitConstraintsTrait
+
+use std.errors
+
+trait Add<A, B, R> {
+  fn add(a: A, b: B) -> R;
+}
+
+trait Fold<T> where Add<T, T, T> {
+  fn fold(a: T, b: T) -> T;
+}
+
+impl Add<Int64, Int64, Int64> for Int64 {
+  fn add(a: Int64, b: Int64) -> Int64 = a + b
+}
+
+impl Fold<Int64> for Int64 {
+  fn fold(a: Int64, b: Int64) -> Int64 = Add.add(a, b)
+}
+
+fn main() -> Int64 {
+  Fold.fold(40, 2)
+}

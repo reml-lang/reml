@@ -1,0 +1,71 @@
+module Spec.Matrix.S3_8.J1.RuntimeBridgeContract
+
+type Option<T> =
+  | Some(T)
+  | None
+
+
+type Set<T> = List<T>
+
+type CapabilityId = Str
+type EffectTag = Str
+
+type StageId =
+  | Experimental
+  | Beta
+  | Stable
+
+type StageRequirement =
+  | Exact(StageId)
+  | AtLeast(StageId)
+
+type RuntimeBridgeId = Str
+
+type RuntimeBridgeAuditSpec = {
+  audit_domain: Str,
+  mandatory_events: Set<Str>,
+  requires_audit_effect: Bool,
+  rollout_checklist: List<Str>,
+}
+
+type RuntimeBridgeDescriptor = {
+  id: RuntimeBridgeId,
+  stage: StageId,
+  required_capabilities: Set<CapabilityId>,
+  required_effects: Set<EffectTag>,
+  target_profiles: Set<Str>,
+  reload: Option<Str>,
+  audit: RuntimeBridgeAuditSpec,
+  manifest_path: Option<Str>,
+}
+
+type RuntimeBridgeError =
+  | AlreadyRegistered { id: RuntimeBridgeId }
+  | StageViolation { id: RuntimeBridgeId, required: StageRequirement, actual: StageId }
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+fn register_bridge(descriptor: RuntimeBridgeDescriptor) -> Result<(), RuntimeBridgeError> = Ok(())
+fn describe_bridge(id: RuntimeBridgeId) -> Option<RuntimeBridgeDescriptor> = None
+
+fn main() -> Option<RuntimeBridgeDescriptor> {
+  let descriptor = {
+    id: "runtime",
+    stage: Beta,
+    required_capabilities: ["runtime.async"],
+    required_effects: ["audit"],
+    target_profiles: ["native-x86_64"],
+    reload: None,
+    audit: {
+      audit_domain: "bridge.rollout",
+      mandatory_events: ["bridge.reload"],
+      requires_audit_effect: true,
+      rollout_checklist: ["verify smoke test"],
+    },
+    manifest_path: Some("reml.toml"),
+  }
+  let _ = register_bridge(descriptor)
+  describe_bridge("runtime")
+}

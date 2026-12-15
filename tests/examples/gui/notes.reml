@@ -1,0 +1,51 @@
+module Examples.Notes
+use package(Gui).gui as Gui
+use package(Gui).gui.{View, Column, Row, Stack, Scroll, TextField, Button, Text}
+
+type Note = { id: int, text: string }
+type Model = { rows: List<Note>, next: int, filled: bool }
+type Msg = Edit(int, string) | Remove(int) | Add | Filter | Rotate
+
+fn initial() -> Model = {
+  rows: [for id in 1..9 -> { id: id, text: "メモ {id}" }],
+  next: 9, filled: false
+}
+
+fn update(m: Model, msg: Msg) -> Model =
+  match msg with
+  | .Edit(id, text) -> m with { rows: [for note in m.rows ->
+      if note.id == id then note with { text: text } else note] }
+  | .Remove(id) -> m with { rows: [for note in m.rows -> when note.id != id then note] }
+  | .Add -> m with {
+      rows: [{ id: m.next, text: "" }, for note in m.rows -> note], next: m.next + 1
+    }
+  | .Filter -> m with { filled: !m.filled }
+  | .Rotate -> {
+      if len(m.rows) < 2 then return m
+      let first = m.rows[0]
+      m with { rows: [for note in m.rows -> when note.id != first.id then note, first] }
+    }
+
+fn row(note: Note) -> View<Msg> {
+  let id = note.id
+  Row([
+    TextField(note.text, key: id * 2, on_change: |text| Msg.Edit(id, text), grow: 1),
+    Button("削除", on_press: .Remove(id), key: id * 2 + 1, width: 72),
+  ], gap: 6)
+}
+
+fn view(m: Model) -> View<Msg> = Column([
+  Row([
+    Button("追加", on_press: .Add, key: 100001),
+    Button("先頭を末尾へ", on_press: .Rotate, key: 100002, width: 130),
+    Button(if m.filled then "全件" else "空欄を隠す", on_press: .Filter, key: 100003, width: 116),
+  ], gap: 6, align: .Center),
+  Stack([
+    Scroll([for note in m.rows -> when !m.filled || note.text != "" then row(note)],
+      height: 180, key: 1, gap: 6),
+    when len(m.rows) == 0 then Text("追加でメモを作成できます", key: 100004),
+  ], grow: 1),
+], padding: 12, gap: 10)
+
+fn main() -> int =
+  Gui.run(title: "メモ", size: (420, 260), initial: initial(), update: update, view: view)

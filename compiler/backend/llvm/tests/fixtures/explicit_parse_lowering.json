@@ -1,0 +1,122 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_char(i32)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_char1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_char\", args: [(\"i32\", \"%arg0\")] }]",
+    "kind": "ParseChar",
+    "operand": "%parse_char1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_do_notation(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_do_notation1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_do_notation\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseDoNotation",
+    "operand": "%parse_do_notation1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_expect_keyword(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_expect_keyword2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_expect_keyword\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseExpectKeyword",
+    "operand": "%parse_expect_keyword2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_expect_symbol(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_expect_symbol2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_expect_symbol\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseExpectSymbol",
+    "operand": "%parse_expect_symbol2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_require_nfc(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_require_nfc2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_require_nfc\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseRequireNfc",
+    "operand": "%parse_require_nfc2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_string_case_insensitive(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_string_case_insensitive2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_string_case_insensitive\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseStringCaseInsensitive",
+    "operand": "%parse_string_case_insensitive2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_warn_confusable(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_warn_confusable2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_warn_confusable\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseWarnConfusable",
+    "operand": "%parse_warn_confusable2",
+    "type": "ptr"
+  },
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_std_parse_fail_with_expectations(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Alloca { result: \"%str_arg2\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg2\", value: \"%arg2\" }, Call { result: Some(\"%parse_fail_with_expectations3\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_fail_with_expectations\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%str_arg2\")] }]",
+    "kind": "ParseFailWithExpectations",
+    "operand": "%parse_fail_with_expectations3",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_parse_u64(ptr, i64)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_u642\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_parse_u64\", args: [(\"ptr\", \"%str_arg1\"), (\"i64\", \"%arg1\")] }]",
+    "kind": "ParseU64",
+    "operand": "%parse_u642",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_span_empty()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_span_empty1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_span_empty\", args: [] }]",
+    "kind": "ParseSpanEmpty",
+    "operand": "%parse_span_empty1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_stream_demand_hint()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_stream_demand_hint1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_stream_demand_hint\", args: [] }]",
+    "kind": "ParseStreamDemandHint",
+    "operand": "%parse_stream_demand_hint1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_stream_outcome(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_stream_outcome1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_stream_outcome\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseStreamOutcome",
+    "operand": "%parse_stream_outcome1",
+    "type": "ptr"
+  }
+]

@@ -1,0 +1,9 @@
+pub type MemoryError = {
+  kind: MemoryErrorKind,
+  message: Str,
+  os_code: Option<Int>,
+  stage: Option<MemoryReleaseStage>,
+}
+
+pub enum MemoryErrorKind = PermissionDenied | InvalidArgument | OutOfMemory | AlignmentError | AlreadyExists | NotFound | Unsupported | PolicyViolation | SystemFailure
+pub enum MemoryReleaseStage = CloseBacking | Unmap

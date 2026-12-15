@@ -1,0 +1,43 @@
+{
+  "schema": "reml.std-parse-evidence/1",
+  "runId": "PH0-S0.3-valid",
+  "gitCommit": "2438715fd6bb21feae2e829b346bf7c116dba6ee",
+  "contractDigest": "8bfb450ab57792e68cce9ec51afaad1004e7d3fbd32f4d3f045d522da340c8bc",
+  "fixtureDigest": "7e58c8aad49a3d1113cfcff0f6fd44adc1848a1ae7aa45481c021baff174e8ff",
+  "toolchain": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "environment": "aarch64-apple-darwin / macOS 15.6.1",
+  "startedAt": "2026-08-29T18:47:00+09:00",
+  "finishedAt": "2026-08-29T18:47:01+09:00",
+  "status": "pass",
+  "commands": [
+    {
+      "id": "surface-inventory-check",
+      "argv": ["build-surface-inventory", "check", ".", "inventories/surface-baseline.csv"],
+      "exitCode": 0,
+      "timedOut": false,
+      "logSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "surfaceEvidence": [
+    {
+      "surfaceKey": "value:std.parse.attempt",
+      "operation": "std.parse.attempt",
+      "engine": "mir",
+      "stage": "public_e2e",
+      "outcome": "pass",
+      "fixtureId": "attempt-backtrack",
+      "reasonCode": null,
+      "owner": "compiler/interpreter"
+    },
+    {
+      "surfaceKey": "value:std.parse.char",
+      "operation": "std.parse.char",
+      "engine": "native_aot",
+      "stage": "adapter",
+      "outcome": "unsupported",
+      "fixtureId": null,
+      "reasonCode": "parse.engine.unsupported_route",
+      "owner": "compiler/backend/llvm"
+    }
+  ]
+}

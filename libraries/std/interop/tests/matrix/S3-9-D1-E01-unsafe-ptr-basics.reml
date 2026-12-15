@@ -1,0 +1,64 @@
+module Spec.Matrix.S3_9.D1.UnsafePtrBasics
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Ptr<T> = { addr: Int }
+
+type MutPtr<T> = { addr: Int }
+
+type NonNullPtr<T> = { addr: Int }
+
+type Span<T> = { ptr: NonNullPtr<T>, len: Int }
+
+type TaggedPtr<T> = { raw: Ptr<T>, label: Option<Str> }
+
+type CodeLocation = { file: Str, line: Int, column: Int }
+
+type UnsafeErrorKind =
+  | NullPointer
+  | OutOfBounds
+  | InvalidAlignment
+  | UseAfterFree
+  | DoubleFree
+  | MemoryLeak
+
+type UnsafeError = {
+  kind: UnsafeErrorKind,
+  message: Str,
+  location: Option<CodeLocation>,
+}
+
+fn addr_of<T>(_value: T) -> Ptr<T> = { addr: 0 }
+
+fn require_non_null<T>(ptr: Ptr<T>) -> Result<NonNullPtr<T>, UnsafeError> =
+  Ok({ addr: ptr.addr })
+
+fn read<T>(_ptr: Ptr<T>) -> Result<T, UnsafeError> =
+  Err({ kind: InvalidAlignment, message: "unaligned", location: None })
+
+fn write<T>(_ptr: MutPtr<T>, _value: T) -> Result<(), UnsafeError> =
+  Err({ kind: OutOfBounds, message: "out of bounds", location: None })
+
+fn span_from_raw_parts<T>(ptr: Ptr<T>, len: Int) -> Result<Span<T>, UnsafeError> =
+  match require_non_null(ptr) with
+  | Ok(non_null) -> Ok({ ptr: non_null, len: len })
+  | Err(err) -> Err(err)
+
+fn tag<T>(ptr: Ptr<T>, label: Str) -> TaggedPtr<T> =
+  { raw: ptr, label: Some(label) }
+
+fn audited_unsafe_block<T, A>(_operation: Str, arg: A, f: (A) -> T) -> T = f(arg)
+
+fn main() -> Result<Span<Int>, UnsafeError> {
+  let raw = addr_of(0)
+  let tagged = tag(raw, "input")
+  let _ = tagged
+  let span = unsafe { audited_unsafe_block("read", raw, |value| span_from_raw_parts(value, 4)) }
+  span
+}

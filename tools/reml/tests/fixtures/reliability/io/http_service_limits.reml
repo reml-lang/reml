@@ -1,0 +1,102 @@
+use package(ServiceProfile).profile.service.http as Http
+use std.concurrency.task as Task
+use std.net.addr as Addr
+use std.system.env as Env
+
+fn marker_exists(path: Str) -> Bool !{io, io.blocking} {
+    Result.is_ok(std.io.with_reader(std.path.from_string(path), |_| Ok(())))
+}
+
+fn mark_ready() -> Bool !{io, io.blocking} {
+    Result.is_ok(std.io.with_writer(std.path.from_string("ready"), |_| Ok(())))
+}
+
+fn echo(request: Request) -> Result<Response, ServiceError> {
+    match std.text.utf8.decode(request.body) with
+    | Ok(value) -> Ok(Http.text(ResponseStatus.Ok, value))
+    | Err(_) -> Ok(Http.text(ResponseStatus.BadRequest, "invalid utf8"))
+}
+
+fn large_response(_request: Request) -> Result<Response, ServiceError> {
+    Ok(Http.text(ResponseStatus.Ok, std.text.string.repeat("x", 8388608)))
+}
+
+fn report_exit(outcome: Result<ServeReport, ServiceError>) -> Int64 {
+    match outcome with
+    | Err(error) -> {
+        let _ = println(error.code)
+        match error.kind with
+        | ServiceErrorKind.InvalidOptions -> 3
+        | _ -> 8
+    }
+    | Ok(report) -> {
+        let reason = match report.reason with
+        | ServeReason.RequestLimitReached -> "request_limit"
+        | ServeReason.ShutdownRequested -> "shutdown"
+        let _ = println(std.text.convert.format_int(report.accepted as Int64))
+        let _ = println(std.text.convert.format_int(report.served as Int64))
+        let _ = println(std.text.convert.format_int(report.rejected as Int64))
+        let _ = println(reason)
+        let _ = println(if report.forced { "forced" } else { "drained" })
+        42
+    }
+}
+
+fn serve(address: SocketAddress, mode: Str, scope: TaskScope) -> Int64 {
+    let connection_limit = if mode == "limits" { 2 as UInt } else { 1 as UInt }
+    let options: ServerOptions = {
+        max_connections: connection_limit,
+        max_header_bytes: 128 as UInt,
+        max_body_bytes: 4 as UInt,
+        read_timeout_ms: 500 as UInt,
+    }
+    let is_bounded = mode == "quota" || mode == "limits" || mode == "invalid"
+    let request_limit: Option<UInt> =
+        if mode == "invalid" { Some(0 as UInt) }
+        else if is_bounded { Some(2 as UInt) }
+        else { None }
+    let shutdown: Shutdown = {
+        max_requests: request_limit,
+        cancellation: Task.cancellation(scope),
+        drain_timeout_ms: if mode == "force" || mode == "force-write" { 100 as UInt } else { 300 as UInt },
+    }
+    let callback = if mode == "force-write" { large_response } else { echo }
+    match (Http.listen(address, options), Http.route(Http.router(), HttpMethod.Post, "/echo", callback)) with
+    | (Ok(server), Ok(router)) -> {
+        if !mark_ready() { 4 }
+        else {
+            let trigger = spawn async {
+                if !is_bounded {
+                    while !marker_exists("stop") { () }
+                    let _ = Task.task_scope.cancel_all(scope, None)
+                }
+            }
+            let outcome = Http.serve(server, router, shutdown)
+            let _ = join trigger
+            report_exit(outcome)
+        }
+    }
+    | _ -> 5
+}
+
+fn correct_preset(options: ServerOptions) -> Bool {
+    options.max_connections == 16 as UInt &&
+    options.max_header_bytes == 16384 as UInt &&
+    options.max_body_bytes == 1048576 as UInt &&
+    options.read_timeout_ms == 5000 as UInt
+}
+
+fn main() -> Int64 {
+    match (Env.get("REML_SERVICE_ADDRESS"), Env.get("REML_SERVICE_MODE")) with
+    | (Ok(Option.Some(address)), Ok(Option.Some(mode))) -> {
+        if !correct_preset(Http.safe_options()) { 6 }
+        else {
+            match Addr.parse_socket(address) with
+            | Err(_) -> 2
+            | Ok(endpoint) -> match Task.with_task_scope(|scope| Ok(serve(endpoint, mode, scope))) with
+              | Ok(status) -> status
+              | Err(_) -> 7
+        }
+    }
+    | _ -> 1
+}

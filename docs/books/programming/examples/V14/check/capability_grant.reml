@@ -1,0 +1,8 @@
+module Book.V14.CapabilityGrant
+
+type Grant = { declared: List<string>, actual: List<string>, host: string }
+
+fn main() -> int {
+  let grant = { declared: ["wasi:filesystem/preopens"], actual: ["wasi:filesystem/preopens"], host: "wasmtime" }
+  if grant.host == "wasmtime" then 0 else 1
+}

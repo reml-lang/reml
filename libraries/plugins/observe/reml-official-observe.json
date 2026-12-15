@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {
+    "id": "reml-official-observe",
+    "namespace": "official.observe",
+    "version": "0.1.0",
+    "versioningOwner": "PKG-OFFICIAL-OBSERVE",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:Bridge", "canonicalPath": "Bridge", "declarationKind": "opaque-handle"},
+    {"surfaceKey": "type:BridgeHandle", "canonicalPath": "BridgeHandle", "declarationKind": "opaque-handle"},
+    {"surfaceKey": "type:BridgeError", "canonicalPath": "BridgeError", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:DiagnosticLogOptions", "canonicalPath": "DiagnosticLogOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:LogTraceOptions", "canonicalPath": "LogTraceOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:SecurityAuditOptions", "canonicalPath": "SecurityAuditOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:Counter", "canonicalPath": "Counter", "declarationKind": "opaque-handle"},
+    {"surfaceKey": "type:MetricValue", "canonicalPath": "MetricValue", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:MetricOptions", "canonicalPath": "MetricOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:HistogramOptions", "canonicalPath": "HistogramOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:Histogram", "canonicalPath": "Histogram", "declarationKind": "opaque-handle"},
+    {"surfaceKey": "type:ObserveError", "canonicalPath": "ObserveError", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:TraceContext", "canonicalPath": "TraceContext", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:Span", "canonicalPath": "Span", "declarationKind": "opaque-handle"},
+    {"surfaceKey": "type:HeaderMap", "canonicalPath": "HeaderMap", "declarationKind": "mutable-record"},
+    {"surfaceKey": "type:TraceError", "canonicalPath": "TraceError", "declarationKind": "closed-sum"}
+  ],
+  "constructorCount": 23,
+  "values": [
+    "official.observe.bridge.detach",
+    "official.observe.bridge.diagnostic_to_log",
+    "official.observe.bridge.flush",
+    "official.observe.bridge.install",
+    "official.observe.bridge.log_to_trace",
+    "official.observe.bridge.security_to_audit",
+    "official.observe.metric.add",
+    "official.observe.metric.counter",
+    "official.observe.metric.histogram",
+    "official.observe.metric.record",
+    "official.observe.shutdown",
+    "official.observe.trace.context",
+    "official.observe.trace.event",
+    "official.observe.trace.extract",
+    "official.observe.trace.in_span",
+    "official.observe.trace.inject",
+    "official.observe.trace.span"
+  ],
+  "abi": {
+    "variant": "reml-official-observe-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "canonical-reml-record-sum-map-and-foreign-owner",
+    "resultCarrier": "owned-canonical-reml-value",
+    "releaseSymbol": "reml_official_observe_value_release_v1",
+    "routes": [
+      {"path": "official.observe.bridge.detach", "symbol": "reml_official_observe_bridge_detach_v1"},
+      {"path": "official.observe.bridge.diagnostic_to_log", "symbol": "reml_official_observe_bridge_diagnostic_to_log_v1"},
+      {"path": "official.observe.bridge.flush", "symbol": "reml_official_observe_bridge_flush_v1"},
+      {"path": "official.observe.bridge.install", "symbol": "reml_official_observe_bridge_install_v1"},
+      {"path": "official.observe.bridge.log_to_trace", "symbol": "reml_official_observe_bridge_log_to_trace_v1"},
+      {"path": "official.observe.bridge.security_to_audit", "symbol": "reml_official_observe_bridge_security_to_audit_v1"},
+      {"path": "official.observe.metric.add", "symbol": "reml_official_observe_metric_add_v1"},
+      {"path": "official.observe.metric.counter", "symbol": "reml_official_observe_metric_counter_v1"},
+      {"path": "official.observe.metric.histogram", "symbol": "reml_official_observe_metric_histogram_v1"},
+      {"path": "official.observe.metric.record", "symbol": "reml_official_observe_metric_record_v1"},
+      {"path": "official.observe.shutdown", "symbol": "reml_official_observe_shutdown_v1"},
+      {"path": "official.observe.trace.context", "symbol": "reml_official_observe_trace_context_v1"},
+      {"path": "official.observe.trace.event", "symbol": "reml_official_observe_trace_event_v1"},
+      {"path": "official.observe.trace.extract", "symbol": "reml_official_observe_trace_extract_v1"},
+      {"path": "official.observe.trace.in_span", "symbol": "reml_official_observe_trace_in_span_v1"},
+      {"path": "official.observe.trace.inject", "symbol": "reml_official_observe_trace_inject_v1"},
+      {"path": "official.observe.trace.span", "symbol": "reml_official_observe_trace_span_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved package artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "deterministic-in-process-conformance",
+    "runtimeOwner": "runtime/src/official_observe.rs",
+    "externalExporter": "not-audited",
+    "ambientOsAuthority": false,
+    "target": "aarch64-apple-darwin",
+    "otherTargets": "not-audited",
+    "wasm32": "unsupported"
+  }
+}

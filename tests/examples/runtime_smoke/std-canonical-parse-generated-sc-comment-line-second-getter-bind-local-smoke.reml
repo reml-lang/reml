@@ -1,0 +1,11 @@
+module Runtime.Smoke.StdCanonicalParseGeneratedScCommentLineSecondGetterBindLocal
+
+use std.parse as Parse
+
+let sc = Parse.comment_line("//")
+
+fn main() -> Int {
+  let loaded = sc
+  let _ = loaded
+  0
+}

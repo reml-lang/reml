@@ -1,0 +1,11 @@
+
+use std.collections.iter as Iter
+fn main() -> i64 {
+  let empty: List<i64> = []
+  var result: i64 = 0
+  for values in Iter.once(empty) {
+    result = result + 42
+    for _ in values { result = 1 }
+  }
+  result
+}

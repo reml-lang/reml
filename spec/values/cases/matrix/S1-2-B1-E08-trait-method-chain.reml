@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_2.B1.TraitMethodChain
+
+use std.errors
+
+trait Chain<T> { fn chain(receiver: T, value: T) -> T; }
+
+impl Chain<Int64> for Int64 {
+  fn chain(receiver: Int64, value: Int64) -> Int64 = receiver + value
+}
+
+fn main() -> Int64 {
+  (1).chain(2).chain(3)
+}

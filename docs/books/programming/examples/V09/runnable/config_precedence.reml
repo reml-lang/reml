@@ -1,0 +1,25 @@
+module Book.V09.ConfigPrecedence
+
+type Source = Default | File | Environment | CommandLine
+
+type Resolved = new {
+  value: string,
+  source: Source,
+}
+
+fn resolve(cli: Option<string>, env: Option<string>, file: Option<string>, fallback: string) -> Resolved {
+  match cli with
+    | Some(value) -> Resolved({ value : value, source : CommandLine })
+    | Option.None -> match env with
+        | Some(value) -> Resolved({ value : value, source : Environment })
+        | Option.None -> match file with
+            | Some(value) -> Resolved({ value : value, source : File })
+            | Option.None -> Resolved({ value : fallback, source : Default })
+}
+
+fn main() -> int {
+  let result = resolve(None, Some("env"), Some("file"), "default")
+  match result.source with
+    | Source.Environment -> 0
+    | _ -> 1
+}

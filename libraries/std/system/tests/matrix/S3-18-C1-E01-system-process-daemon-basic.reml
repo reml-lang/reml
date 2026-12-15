@@ -1,0 +1,28 @@
+module Spec.Matrix.S3_18.C1.SystemProcessDaemonBasic
+
+use std.platform.system.process as Process
+use std.platform.system.daemon as Daemon
+
+fn spawn_process(command: Command, options: SpawnOptions) -> Result<ProcessHandle, ProcessError> {
+  Process.spawn(command, options)
+}
+
+fn wait_process(proc_handle: ProcessHandle, timeout: Duration) -> Result<ExitStatus, ProcessError> {
+  Process.wait(proc_handle, Some(timeout))
+}
+
+fn kill_process(proc_handle: ProcessHandle, sig: Signal) -> Result<(), ProcessError> {
+  Process.kill(proc_handle, sig)
+}
+
+fn daemonize_process(options: DaemonOptions) -> Result<(), DaemonError> {
+  Daemon.daemonize(options)
+}
+
+fn write_pid(path: Path, pid: ProcessId) -> Result<(), DaemonError> {
+  Daemon.write_pid_file(path, pid)
+}
+
+fn main() -> Int {
+  0
+}

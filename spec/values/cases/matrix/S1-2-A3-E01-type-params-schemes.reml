@@ -1,0 +1,19 @@
+module Spec.Matrix.S1_2.A3.TypeParamsSchemes
+
+use std.errors
+
+type alias Pair<T, U> = (T, U)
+
+fn id<T>(value: T) -> T = value
+
+fn swap<T, U>(pair: Pair<T, U>) -> Pair<U, T> {
+  (pair.1, pair.0)
+}
+
+fn main() -> Int {
+  let pair = (1, "one")
+  let swapped = swap(pair)
+  let _ = swapped.0
+  let _ = swapped.1
+  0
+}

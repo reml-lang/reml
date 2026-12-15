@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://reml-lang.org/schemas/conductor-dependency-graph.schema.json",
+  "title": "Reml Conductor Dependency Graph",
+  "description": "Historical compatibility schema for profile-2 conductor DAG metadata. Current writers use execution-graph.schema.json; this schema is retained only to validate archived artifacts outside compiler execution.",
+  "type": "object",
+  "required": ["nodes", "edges", "channels"],
+  "additionalProperties": false,
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "description": "Conductor node identifiers in source declaration order.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "edges": {
+      "type": "array",
+      "description": "Direct dependency edges between conductor nodes.",
+      "items": {
+        "$ref": "#/definitions/DependencyEdge"
+      }
+    },
+    "channels": {
+      "type": "array",
+      "description": "Channel links between conductor nodes.",
+      "items": {
+        "$ref": "#/definitions/ChannelLink"
+      }
+    }
+  },
+  "definitions": {
+    "DependencyEdge": {
+      "type": "object",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ChannelLink": {
+      "type": "object",
+      "required": ["from", "to", "channel"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

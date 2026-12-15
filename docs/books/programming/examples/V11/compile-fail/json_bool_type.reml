@@ -1,0 +1,8 @@
+module Book.V11.JsonBoolType
+
+use std.encode.json as Json
+
+fn main() -> int {
+  let _ = Json.bool(1)
+  0
+}

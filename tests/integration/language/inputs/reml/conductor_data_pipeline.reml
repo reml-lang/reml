@@ -1,0 +1,55 @@
+module samples.language_impl_samples.execution_data_pipeline
+
+use builtin.std.tools.test as Test
+
+/// source -> transform -> sink の依存順序を決定的に検証するexecutionモデル。
+/// 外部I/Oの代わりに件数とchecksumを渡し、固定clock/ID、capability、
+/// resource budget、stage timeoutを契約として扱う。
+type PipelinePlan = {
+  run_id: Str,
+  source_items: Int,
+  transform_cost: Int,
+  memory_budget: Int,
+  allow_pipeline: Bool,
+  deadline: Int,
+  clock: Int,
+}
+type PipelineOutcome =
+  | Delivered(Int)
+  | InvalidPlan
+  | CapabilityDenied
+  | ResourceExhausted
+  | TimedOut
+
+fn execute(plan: PipelinePlan) -> PipelineOutcome {
+  if std.text.len(plan.run_id) == 0 then InvalidPlan
+  else if plan.source_items < 0 then InvalidPlan
+  else if plan.transform_cost < 1 then InvalidPlan
+  else if !plan.allow_pipeline then CapabilityDenied
+  else if plan.memory_budget < plan.source_items then ResourceExhausted
+  else if plan.deadline < plan.clock + plan.transform_cost then TimedOut
+  else Delivered(100 + transform_checksum(plan.source_items, plan.transform_cost))
+}
+
+fn transform_checksum(items: Int, cost: Int) -> Int = items * cost + items
+
+fn delivered(result: PipelineOutcome, expected: Int) -> Bool =
+  match result with | Delivered(value) -> value == expected | _ -> false
+fn invalid(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.InvalidPlan -> true | _ -> false
+fn denied(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.CapabilityDenied -> true | _ -> false
+fn exhausted(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.ResourceExhausted -> true | _ -> false
+fn timed_out(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.TimedOut -> true | _ -> false
+fn plan(run_id: Str, items: Int, cost: Int, budget: Int, allowed: Bool, deadline: Int, clock: Int) -> PipelinePlan = {
+  run_id: run_id, source_items: items, transform_cost: cost, memory_budget: budget,
+  allow_pipeline: allowed, deadline: deadline, clock: clock,
+}
+
+fn main() -> Int {
+  if !delivered(execute(plan("pipe-01", 4, 2, 8, true, 105, 100)), 112) then Test.fail("execution normal pipeline failed")
+  else if !delivered(execute(plan("pipe-02", 0, 1, 1, true, 101, 100)), 100) then Test.fail("execution empty pipeline failed")
+  else if !invalid(execute(plan("", 2, 1, 4, true, 102, 100))) then Test.fail("execution plan guard failed")
+  else if !denied(execute(plan("pipe", 2, 1, 4, false, 102, 100))) then Test.fail("execution capability guard failed")
+  else if !exhausted(execute(plan("pipe", 9, 1, 4, true, 102, 100))) then Test.fail("execution resource guard failed")
+  else if !timed_out(execute(plan("pipe", 2, 3, 4, true, 102, 100))) then Test.fail("execution timeout guard failed")
+  else { let _ = println("execution_data_pipeline result=ok"); 0 }
+}

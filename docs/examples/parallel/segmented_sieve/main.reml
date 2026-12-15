@@ -1,0 +1,64 @@
+use std.concurrency.parallel as Par
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.math as Math
+use std.math.bits as Bits
+
+// ひとつのビットを、first から始まる奇数ひとつに対応させる。
+fn mark_multiples(mask: uint, first: int, end: int, p: int) -> uint {
+  let multiple = Math.max(p * p, Math.div_ceil(first, p) * p)
+  let first_odd = if multiple % 2 == 0 then multiple + p else multiple
+
+  var composite = mask
+  for n in Iter.range(first_odd, end, 2 * p) {
+    composite |= (1 as uint) << ((n - first) / 2)
+  }
+  composite
+}
+
+// 100 未満を一度ふるい、奇素数を昇順の不変リストにする。
+fn base_primes() -> List<int> {
+  var composite: uint = 0
+  for p in Iter.range(3, 10, 2) {
+    if !Bits.is_set(composite, (p - 3) / 2) {
+      composite = mark_multiples(composite, 3, 100, p)
+    }
+  }
+  var primes: List<int> = []
+  for p in Iter.range(99, 2, -2) {
+    if !Bits.is_set(composite, (p - 3) / 2) {
+      primes = List.push_front(primes, p)
+    }
+  }
+  primes
+}
+
+fn count_segment(first: int, size: int, primes: List<int>) -> int {
+  let end = first + 2 * size
+  var composite: uint = 0
+  for p in primes {
+    if p * p >= end then break
+    composite = mark_multiples(composite, first, end, p)
+  }
+  size - Bits.count_ones(composite)
+}
+
+fn count_primes() -> Result<int, ParallelError> {
+  let limit = 10000
+  let odd_count = (limit - 2) / 2
+  let primes = base_primes()
+  let odd_total = try Par.reduce_range(
+    0..odd_count, chunk_size: 64, identity: 0,
+    map: |lo, hi| count_segment(3 + 2 * lo, hi - lo, primes),
+    merge: |a, b| a + b,
+  )
+  Ok(1 + odd_total)  // 偶数の素数 2 を足す。
+}
+
+fn main() -> int {
+  let total = match count_primes() with
+  | Ok(count) -> count
+  | Err(_) -> return 1
+  let _ = println("10000 未満の素数は {total} 個")
+  0
+}

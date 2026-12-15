@@ -1,0 +1,36 @@
+module Profiles.SystemWayland
+use package(GuiProfile).profile.gui as Gui
+
+fn verify(opened: Application) -> int {
+  var app = opened
+  let clipboard = match Gui.clipboard(app) with
+    | Err(error) -> error.code == "profile.gui.unsupported"
+    | Ok(_) -> false
+  let notice: Notification = { title: "Reml", body: "Wayland" }
+  let notify = match Gui.notify(app, notice) with
+    | Err(error) -> error.kind == GuiErrorKind.Unsupported && error.code == "profile.gui.unsupported"
+    | Ok(_) -> false
+  let options: WindowOptions = { title: "Reml", width: 160, height: 90, visible: true }
+  match Gui.window(app, options) with
+    | Err(_) -> 2
+    | Ok(child) -> {
+        let tree = match Gui.accessibility(child) with
+          | Err(error) -> error.kind == GuiErrorKind.Unsupported && error.code == "profile.gui.unsupported"
+          | Ok(_) -> false
+        let closed = Result.is_ok(Gui.close(app))
+        if !clipboard then 3
+        else if !notify then 4
+        else if !tree then 5
+        else if !closed then 6
+        else 0
+      }
+}
+
+fn main() -> int {
+  let options: ApplicationOptions = {
+    identifier: "dev.reml.fixture.wayland", display_name: "Reml", background: true
+  }
+  match Gui.application(options) with
+    | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 1
+    | Ok(app) -> verify(app)
+}

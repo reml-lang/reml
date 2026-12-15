@@ -1,0 +1,39 @@
+type Step<T> = | Skip | Add((T, (i64, bool))) | Done((i64, bool))
+
+fn step(index: i64) -> Step<i64> {
+  if index == 1 { Step.Skip }
+  else if index == 2 { Step.Add((25, (3, true))) }
+  else { Step.Done((20, true)) }
+}
+
+fn main() -> i64 {
+  var total: i64 = 0
+  defer { let _ = std.io.println("関数の後始末") }
+  for index in 1..5 {
+    defer { let _ = std.io.println("反復の後始末") }
+    let delta = match step(index) with
+    | Step.Skip -> {
+        defer { let _ = std.io.println("Skip の後始末") }
+        let _ = std.io.println("Skip を選択")
+        continue
+      }
+    | Step.Add((amount, (increment, enabled))) when enabled -> {
+        defer { let _ = std.io.println("Add の後始末") }
+        let _ = std.io.println("Add のタプルを分解")
+        amount - increment
+      }
+    | Step.Add(_) -> 1
+    | Step.Done((offset, _)) -> {
+        defer { let _ = std.io.println("Done の後始末") }
+        let _ = std.io.println("Done のタプルを分解")
+        total = total + offset
+        break
+      }
+    total = total + delta
+    defer { let _ = std.io.println("match 後に登録した後始末") }
+  }
+  if total == 42 {
+    let _ = std.io.println("分岐結果は 42")
+    total
+  } else { 1 }
+}

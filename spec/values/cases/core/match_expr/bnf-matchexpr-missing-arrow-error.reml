@@ -1,0 +1,15 @@
+module Spec.Language.Chapter1.Match.MissingArrow
+
+use std.errors
+
+// BNF: MatchExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
+// `->` を欠落させて構文エラーを確認する。
+fn describe(state: Option<Str>) -> Str {
+  match state with
+    | Some(name) name
+    | Option.None -> "none"
+}
+
+fn main() -> Str {
+  describe(Some("phase4"))
+}

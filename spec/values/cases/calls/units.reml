@@ -1,0 +1,48 @@
+module Tests.Sound.Measures
+
+type DurationMs = { milliseconds: int }
+type Degrees = { degrees: int }
+type Millimetres = { millimetres: int }
+type Capacity = { bytes: int }
+
+fn scaled(n: int, factor: int) -> Option<int> =
+  if n < 0 || factor < 1 || n > 9223372036854775807 / factor then None else Some(n * factor)
+
+fn seconds(n: int) -> Option<DurationMs> {
+  try let value = scaled(n, 1000)
+  Some({ milliseconds: value })
+}
+fn turns(n: int) -> Option<Degrees> {
+  try let value = scaled(n, 360)
+  Some({ degrees: value })
+}
+fn metres(n: int) -> Option<Millimetres> {
+  try let value = scaled(n, 1000)
+  Some({ millimetres: value })
+}
+fn kib(n: int) -> Option<Capacity> {
+  try let value = scaled(n, 1024)
+  Some({ bytes: value })
+}
+fn delay(t: DurationMs) -> int = t.milliseconds
+fn rotate(a: Degrees) -> int = a.degrees
+fn width(d: Millimetres) -> int = d.millimetres
+fn size(c: Capacity) -> int = c.bytes
+
+fn dimensions() -> Option<int> {
+  try let time = seconds(1)
+  try let angle = turns(1)
+  try let distance = metres(1)
+  try let buffer = kib(1)
+  Some(delay(time) + rotate(angle) + width(distance) + size(buffer))
+}
+
+fn main() -> int {
+  if dimensions() != Some(3384) then return 1
+  let large = 9223372036854775807
+  if let Some(_) = seconds(large) { return 2 }
+  if let Some(_) = turns(large) { return 3 }
+  if let Some(_) = metres(large) { return 4 }
+  if let Some(_) = kib(large) { return 5 }
+  0
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": { "name": "reml-frontend", "version": "0" },
+  "target_contract": { "name": "reml-backend-mir", "version": "0.4" },
+  "debug": {
+    "schemaVersion": "frontend-mir-debug/0.1",
+    "sources": [{
+      "id": 1,
+      "path": "/workspace/src/main.reml",
+      "workspaceRelativePath": "src/main.reml",
+      "lineStarts": [0, 10]
+    }],
+    "functions": [],
+    "locations": [{
+      "id": 1,
+      "kind": "expr",
+      "mirId": 0,
+      "source": {
+        "fileId": 1,
+        "start": 10,
+        "end": 11,
+        "startLine": 2,
+        "startColumn": 1,
+        "endLine": 2,
+        "endColumn": 2
+      },
+      "scope": { "function": "main" }
+    }]
+  },
+  "functions": [{
+    "name": "main",
+    "params": [{ "name": "input", "span": { "start": 0, "end": 5 }, "ty": "Array<String>" }],
+    "return_type": "Array<String>",
+    "body": 0,
+    "exprs": [{
+      "id": 0,
+      "span": { "start": 10, "end": 11 },
+      "ty": "Array<String>",
+      "kind": { "kind": "identifier", "ident": { "name": "input" } }
+    }]
+  }]
+}

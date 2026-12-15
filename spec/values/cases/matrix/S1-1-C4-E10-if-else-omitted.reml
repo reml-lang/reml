@@ -1,0 +1,18 @@
+module Spec.Matrix.S1_1.C4.IfElseOmitted
+
+use std.errors
+
+fn main() -> Int {
+  // else 省略（Rust風 block 形式）
+  if false {
+    42
+  }
+
+  // else 省略（既存 then 形式）
+  if false then {
+    7
+  }
+
+  // 実行結果を安定化
+  if true { 0 } else { 1 }
+}

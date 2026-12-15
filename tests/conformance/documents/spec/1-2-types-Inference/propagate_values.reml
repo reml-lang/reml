@@ -1,0 +1,9 @@
+fn is_answer(input: Option<int>) -> Option<bool> {
+  let value = try input
+  Some(value == 42)
+}
+
+fn main() -> int =
+  match is_answer(Some(42)) with
+  | Some(flag) -> if flag then 42 else 0
+  | Option.None -> 0

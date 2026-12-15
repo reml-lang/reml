@@ -1,0 +1,43 @@
+module Runtime.Smoke.AuthoringIoDynamicBytesBorrow
+use std.io as IO
+use std.text as Text
+
+fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
+  match IO.reader_open("input.txt") with
+  | Err(_) -> 1
+  | Ok(source) -> {
+    match IO.decode_stream(source, IO.decode_options_default()) with
+    | Err(_) -> 2
+    | Ok(original) -> {
+      let bytes = Text.utf8.encode(original)
+      match IO.reader_open("input.txt") with
+      | Err(_) -> 3
+      | Ok(reader) -> {
+        let zero = 0 as UInt8
+        let buffer = Buffer([zero, zero, zero, zero])
+        match reader.read(buffer) with
+        | Err(_) -> 4
+        | Ok(count) -> {
+          let start = std.collections.list.singleton(buffer[0] as Int)
+          let two = std.collections.list.push_back(start, buffer[1] as Int)
+          let three = std.collections.list.push_back(two, buffer[2] as Int)
+          let prefix = Text.bytes.from_list(std.collections.list.push_back(three, buffer[3] as Int))
+          let same = match prefix with | Ok(snapshot) -> snapshot == bytes | Err(_) -> false
+          let copied = IO.with_writer(std.path.from_string("borrow-output.txt"), |writer| {
+            let written = try writer.write(bytes)
+            let _ = try writer.flush()
+            Ok(written)
+          })
+          match copied with
+          | Err(_) -> 5
+          | Ok(written) -> {
+            if count == 4 && same && written == 4 {
+              let _ = println(original)
+              0
+            } else { 6 }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+[
+  {"input": "core/block/bnf-block-unclosed-brace-error.reml", "rule": "grammar", "outcome": "reject", "code": "parser.syntax.expected_tokens"},
+  {"input": "matrix/S1-1-B4b-E01-fn-basic.reml", "rule": "grammar", "outcome": "accept"},
+  {"input": "matrix/S1-1-B4b-E03-fn-default-args.reml", "rule": "grammar", "outcome": "accept"},
+  {"input": "matrix/S1-1-B4g-E01-top-level-expr-disallowed.reml", "rule": "grammar", "outcome": "reject", "code": "parser.top_level_expr.disallowed"}
+]

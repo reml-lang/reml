@@ -1,0 +1,52 @@
+module tooling.e2e.io_virtualization_memory
+
+
+pub type IoHandle
+pub type IoError
+
+pub enum IoOpenMode = Read | Write | Append | Create | Truncate
+
+effect Io : io {
+  operation open : (Str, IoOpenMode) -> Result<IoHandle, IoError>
+  operation read : (IoHandle, Int) -> Result<Str, IoError>
+  operation write : (IoHandle, Str) -> Result<Int, IoError>
+  operation close : IoHandle -> Result<Unit, IoError>
+  operation log : Str -> Result<Unit, IoError>
+}
+
+fn _touch_open_modes() -> IoOpenMode {
+  let _ = Read
+  let _ = Write
+  let _ = Append
+  let _ = Create
+  let _ = Truncate
+  Read
+}
+
+fn write_then_read_with_handle(io_handle: IoHandle, path: Str, content: Str) -> Result<Str, IoError> {
+  match perform Io.write((io_handle, content)) with
+  | Ok(_written) -> {
+    let _ = perform Io.close(io_handle)
+    match perform Io.open((path, Read)) with
+    | Ok(reader_handle) -> {
+      let result = perform Io.read((reader_handle, 5))
+      let _ = perform Io.close(reader_handle)
+      result
+    }
+    | Err(err) -> Err(err)
+  }
+  | Err(err) -> Err(err)
+}
+
+fn write_then_read(path: Str, content: Str) -> Result<Str, IoError> {
+  match perform Io.open((path, Create)) with
+  | Ok(io_handle) -> write_then_read_with_handle(io_handle, path, content)
+  | Err(err) -> Err(err)
+}
+
+pub fn main() -> Int {
+  let _ = _touch_open_modes()
+  match write_then_read("io_virtualization_memory.txt", "hello") with
+  | Ok(value) -> if value == "hello" then 42 else 1
+  | Err(_) -> 2
+}

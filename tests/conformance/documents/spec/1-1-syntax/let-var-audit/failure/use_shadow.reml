@@ -1,0 +1,8 @@
+module Spec.Syntax.LetVarAudit.Failure.UseShadow
+
+use std.errors
+
+fn main() -> Int {
+  let errors = 1
+  errors
+}

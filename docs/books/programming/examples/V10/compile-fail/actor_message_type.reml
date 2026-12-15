@@ -1,0 +1,12 @@
+module Book.V10.ActorCapacityType
+
+use std.concurrency.actor as Actor
+
+fn identity_codec() -> Codec<int, int> {
+  "identity"
+}
+
+fn main() -> int {
+  let _ = Actor.create_channel("four", identity_codec())
+  0
+}

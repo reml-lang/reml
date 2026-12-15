@@ -1,0 +1,12 @@
+module Runtime.Smoke.StdCanonicalParseGeneratedScCommentLineInlineStringEqShared
+
+use std.parse as Parse
+
+let sc = Parse.comment_line("//")
+
+fn main() -> Int {
+  let _ = "[std-canonical-parse-generated-sc-comment-line-inline-string-eq-shared] shared" == "[std-canonical-parse-generated-sc-comment-line-inline-string-eq-shared] shared"
+  let _ = sc
+  let _ = "[std-canonical-parse-generated-sc-comment-line-inline-string-eq-shared] shared" == "[std-canonical-parse-generated-sc-comment-line-inline-string-eq-shared] shared"
+  0
+}

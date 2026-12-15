@@ -1,0 +1,22 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_layout_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_layout1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_layout_v1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "LexLayout",
+    "operand": "%lex_layout1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_layout_token(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%layout_token2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_layout_token\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseLayoutToken",
+    "operand": "%layout_token2",
+    "type": "ptr"
+  }
+]

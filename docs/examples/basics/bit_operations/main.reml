@@ -1,0 +1,20 @@
+use std.math.checked as Checked
+
+fn main() -> int {
+  let read: u8 = 0b001
+  let write: u8 = 0b010
+  let execute: u8 = 0b100
+  let permissions = read | write
+  let read_only = permissions & ~write
+  let updated = read_only ^ execute
+
+  if (updated & read) == read && (updated & write) == 0 {
+    let _ = println("permissions = {updated}")
+  }
+
+  let _ = println("3 ** 4 = {3 ** 4}")
+  let _ = println("2.0 ** -3 = {2.0 ** -3}")
+  match Checked.shl(updated, 8) with
+  | Ok(_) -> 1
+  | Err(_) -> 0
+}

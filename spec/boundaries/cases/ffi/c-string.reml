@@ -1,0 +1,68 @@
+use std.interop.c.string.CStrView
+use std.interop.c.string.CStringError
+use std.interop.c.string.append
+use std.interop.c.string.from_c_string
+use std.interop.c.string.to_c_string
+use std.interop.c.string.validate_nul_terminated
+use std.interop.c.string.with_c_string
+use std.interop.c.string.with_raw_view
+use std.interop.c.string.with_view
+use std.interop.c.types.size_t
+
+extern "C" fn read_label(value: CStrView) -> u32;
+
+unsafe fn main() -> i64 {
+  match to_c_string("Reml") {
+    | Err(_) -> 1
+    | Ok(prefix) -> match append(prefix, "✓") {
+        | Err(_) -> 2
+        | Ok(label) -> match with_view(label, |view| from_c_string(view)) {
+            | Ok(Ok(text)) -> if text == "Reml✓" && reject_nul() && verify_raw_view() { check_views(label) } else { 3 }
+            | _ -> 4
+          }
+      }
+  }
+}
+
+unsafe fn verify_raw_view() -> bool {
+  let one: Result<size_t, NumericConversionError> = std.math.convert.try_into(1);
+  let two: Result<size_t, NumericConversionError> = std.math.convert.try_into(2);
+  match (one, two) {
+    | (Ok(one_byte), Ok(two_bytes)) -> unsafe {
+        let zero: u8 = 0;
+        let pointer = std.interop.c.raw.addr_of(zero);
+        let valid = with_raw_view(pointer, one_byte, |view| from_c_string(view));
+        let outside = with_raw_view(pointer, two_bytes, |view| from_c_string(view));
+        match (valid, outside) {
+          | (Ok(Ok(text)), Err(CStringError.InvalidRange)) -> text == ""
+          | _ -> false
+        }
+      }
+    | _ -> false
+  }
+}
+
+fn reject_nul() -> bool {
+  match to_c_string("a\u{0}b") {
+    | Err(CStringError.InteriorNul) -> true
+    | _ -> false
+  }
+}
+
+unsafe fn check_views(label: std.interop.c.string.CString) -> i64 {
+  match with_c_string("", |view| validate_nul_terminated(view)) {
+    | Ok(Ok(_)) -> match with_view(label, |view| view) {
+        | Ok(expired) -> match from_c_string(expired) {
+            | Err(CStringError.ExpiredView) -> unsafe {
+                match with_view(label, |view| unsafe { read_label(view) }) {
+                  | Ok(result) -> if result == read_label(c"Reml✓") { result as i64 } else { 9 }
+                  | Err(_) -> 7
+                }
+              }
+            | _ -> 6
+          }
+        | Err(_) -> 5
+      }
+    | _ -> 8
+  }
+}

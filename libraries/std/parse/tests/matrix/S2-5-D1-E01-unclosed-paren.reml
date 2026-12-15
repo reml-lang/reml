@@ -1,0 +1,7 @@
+module Spec.Matrix.S2_5.D1.UnclosedParen
+
+use std.errors
+
+fn main() -> Int {
+  let x = (1 + 2
+}

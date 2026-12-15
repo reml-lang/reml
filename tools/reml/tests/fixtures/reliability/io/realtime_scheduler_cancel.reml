@@ -1,0 +1,28 @@
+use std.concurrency.task as Task
+use std.system.runtime.realtime as Realtime
+
+fn mark_ready() !{io, io.blocking} {
+  let _ = std.io.with_writer(std.path.from_string("scheduler-body-ready"), |_writer| Ok(()))
+}
+
+fn is_ready() -> Bool !{io, io.blocking} {
+  Result.is_ok(std.io.with_reader(std.path.from_string("scheduler-body-ready"), |_reader| Ok(())))
+}
+
+fn while_scheduled() -> Result<Int64, Str> {
+  defer println("スケジューリング本体を退出")
+  mark_ready()
+  while true { () }
+  Ok(1)
+}
+
+fn main() -> Int64 {
+  let task = spawn async { Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as Int32, while_scheduled) }
+  while !is_ready() { () }
+  Task.cancel(task, Some("スケジューリング本体を取消し"))
+  match join task with
+  | Err(error) -> match error.kind with
+    | AsyncErrorKind.Cancelled -> if error.message == "スケジューリング本体を取消し" then 42 else 4
+    | _ -> 5
+  | _ -> 6
+}

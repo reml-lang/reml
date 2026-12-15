@@ -1,0 +1,96 @@
+{
+  "project": {
+    "name": "sample-app",
+    "version": "0.1.0",
+    "authors": [
+      "Reml Authors <spec@example.com>",
+      {
+        "name": "Reml Bot",
+        "handle": "@reml_bot"
+      }
+    ],
+    "license": "Apache-2.0",
+    "description": "Manifest dump smoke test",
+    "kind": "application",
+    "stage": "beta",
+    "capabilities": [
+      "diagnostics"
+    ]
+  },
+  "language": null,
+  "dependencies": {
+    "std-collections": {
+      "version": "0.3.0",
+      "default_features": true,
+      "optional": false,
+      "features": [
+        "diagnostics"
+      ],
+      "registry": "central"
+    },
+    "std-prelude": {
+      "version": "0.2.0",
+      "default_features": true,
+      "optional": false,
+      "features": []
+    }
+  },
+  "dsl": {
+    "standard": {
+      "entry": "dsl/reml.reml",
+      "exports": [
+        "StandardDsl",
+        {
+          "name": "StandardDslBootstrap",
+          "signature": {
+            "category": "language",
+            "name": "StandardDslBootstrap"
+          }
+        }
+      ],
+      "kind": "language",
+      "expect_effects": [
+        "io.console",
+        "io.fs"
+      ],
+      "expect_effects_stage": "experimental",
+      "allow_prerelease": true,
+      "capabilities": [
+        "io",
+        "console"
+      ],
+      "summary": "Standard DSL sample"
+    }
+  },
+  "build": {
+    "target": "x86_64-unknown-linux-gnu",
+    "targets": [],
+    "features": [
+      "packrat"
+    ],
+    "optimize": "release",
+    "warnings_as_errors": true,
+    "profiles": {
+      "release": {
+        "inherits": "default",
+        "optimize": "release",
+        "warnings_as_errors": true,
+        "features": []
+      }
+    }
+  },
+  "registry": {
+    "upstream": "https://packages.reml.dev",
+    "mirrors": [
+      "https://mirror.example"
+    ]
+  },
+  "config": {
+    "compatibility": {}
+  },
+  "run": {
+    "target": {
+      "capabilities": []
+    }
+  }
+}

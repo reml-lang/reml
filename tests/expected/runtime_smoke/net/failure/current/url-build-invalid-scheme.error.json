@@ -1,0 +1,5 @@
+{
+  "diagnostic_key": "net.url.invalid_scheme",
+  "kind": "InvalidScheme",
+  "message": "invalid url scheme"
+}

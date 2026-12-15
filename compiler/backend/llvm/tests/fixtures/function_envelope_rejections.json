@@ -1,0 +1,105 @@
+[
+  {
+    "accepted": true,
+    "case": "valid"
+  },
+  {
+    "case": "calling_conv",
+    "code": "backend.mir.function.calling_conv.unsupported",
+    "context": "function=f"
+  },
+  {
+    "case": "return_alias",
+    "code": "backend.mir.function.return_alias.unsupported",
+    "context": "function=f"
+  },
+  {
+    "case": "body_unresolved",
+    "code": "backend.mir.function.body.unresolved",
+    "context": "function=f body=9"
+  },
+  {
+    "case": "parameter_bare",
+    "code": "backend.mir.parameter.bare.unsupported",
+    "context": "function=f parameter=0"
+  },
+  {
+    "case": "parameter_name",
+    "code": "backend.mir.parameter.name.missing",
+    "context": "function=f parameter=0"
+  },
+  {
+    "case": "parameter_span",
+    "code": "backend.mir.parameter.span.missing",
+    "context": "function=f parameter=0"
+  },
+  {
+    "case": "parameter_type",
+    "code": "backend.mir.parameter.type.missing",
+    "context": "function=f parameter=0"
+  },
+  {
+    "case": "allocation_schema_missing",
+    "code": "backend.mir.allocation_summary.schema_missing",
+    "context": "function=f"
+  },
+  {
+    "case": "allocation_schema_unsupported",
+    "code": "backend.mir.allocation_summary.schema_unsupported",
+    "context": "function=f schema=bad/2"
+  },
+  {
+    "case": "allocation_digest_missing",
+    "code": "backend.mir.allocation_summary.body_digest_missing",
+    "context": "function=f"
+  },
+  {
+    "case": "return_type",
+    "code": "backend.mir.function.return_type.missing",
+    "context": "function=f"
+  },
+  {
+    "case": "body",
+    "code": "backend.mir.function.body.missing",
+    "context": "function=f"
+  },
+  {
+    "case": "exprs",
+    "code": "backend.mir.function.exprs.missing",
+    "context": "function=f"
+  },
+  {
+    "case": "duplicate",
+    "code": "backend.mir.function.expr_id.duplicate",
+    "context": "function=f expr_id=0"
+  },
+  {
+    "case": "allocation_unproven",
+    "code": "backend.mir.allocation_summary.contract_unproven",
+    "context": "function=f summary=unknown"
+  },
+  {
+    "case": "allocation_digest_mismatch",
+    "code": "backend.mir.allocation_summary.body_digest_mismatch",
+    "context": "function=f"
+  },
+  {
+    "accepted": true,
+    "case": "allocation_valid"
+  },
+  {
+    "case": "allocation_evidence",
+    "code": "backend.mir.allocation_source.schema_unsupported",
+    "context": "function=f schema=bad/2"
+  },
+  {
+    "case": "header_priority",
+    "code": "backend.mir.function.calling_conv.unsupported",
+    "context": "function=f"
+  },
+  {
+    "case": "body_priority",
+    "code": "backend.mir.function.body.missing",
+    "context": "function=f"
+  }
+]

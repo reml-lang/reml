@@ -1,0 +1,61 @@
+module Runtime.Smoke.StdParseCombinatorSurfaceS1
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let lex = Parse.lex_profile.new(Parse.ok(()), Parse.identifier_profile.ascii_compat())
+  let recovery = Parse.recovery_profile.new(Parse.recovery_mode.fail_fast(), 1)
+  let config = Parse.run_config.with_recovery(
+    Parse.run_config.with_lex(Parse.run_config.default(), lex),
+    recovery,
+  )
+  println("std.parse combinator surface checkpoint=choice")
+  let choice_ok = match Parse.run(
+    Parse.choice([Parse.string("x"), Parse.string("a")]),
+    "a",
+    config,
+  ).value with | Some("a") -> true | _ -> false
+  println("std.parse combinator surface checkpoint=map-with")
+  let map_with_ok = match Parse.run(
+    Parse.map_with(Parse.int10(), |value| value),
+    "42",
+    config,
+  ).value with | Some("42") -> true | _ -> false
+  println("std.parse combinator surface checkpoint=skip-l")
+  let skip_l_ok = match Parse.run(
+    Parse.skip_l_with(Parse.string("x"), Parse.string("a")),
+    "xa",
+    config,
+  ).value with | Some("a") -> true | _ -> false
+  println("std.parse combinator surface checkpoint=skip-r")
+  let skip_r_ok = match Parse.run(
+    Parse.skip_r_with(Parse.string("a"), Parse.string("x")),
+    "ax",
+    config,
+  ).value with | Some("a") -> true | _ -> false
+  println("std.parse combinator surface checkpoint=many1")
+  let many1_ok = match Parse.run(Parse.many1(Parse.string("a")), "aaa", config).value with
+    | Some(_) -> true
+    | Option.None -> false
+  let many1_rejects = match Parse.run(Parse.many1(Parse.string("a")), "", config).value with
+    | Some(_) -> false
+    | Option.None -> true
+  println("std.parse combinator surface checkpoint=sep-by1")
+  let sep_by1_ok = match Parse.run(
+    Parse.sep_by1(Parse.int10(), Parse.string(",")),
+    "1,2",
+    config,
+  ).value with | Some(_) -> true | Option.None -> false
+  println("std.parse combinator surface checkpoint=located-merge")
+  let merge_ok = match Parse.run(Parse.located(Parse.int10()), "42", config).value with
+    | Some(item) -> {
+        let merged = Parse.location.merge(item, item.span)
+        merged.span.start.byte == 0 && merged.span.end.byte == 2
+      }
+    | Option.None -> false
+  println("std.parse combinator surface checkpoint=parse-i64")
+  let parse_i64_ok = match Parse.parse_i64("42", 10) with | Ok(42) -> true | _ -> false
+  if choice_ok && map_with_ok && skip_l_ok && skip_r_ok && many1_ok && many1_rejects && sep_by1_ok && merge_ok && parse_i64_ok
+  then { println("std.parse combinator surface=ok"); 0 }
+  else { println("std.parse combinator surface=ng"); 1 }
+}

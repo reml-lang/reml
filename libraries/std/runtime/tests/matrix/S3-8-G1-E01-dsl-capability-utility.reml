@@ -1,0 +1,96 @@
+module Spec.Matrix.S3_8.G1.DslCapabilityUtility
+
+type Option<T> =
+  | Some(T)
+  | None
+
+
+type CapabilityId = Str
+type EffectTag = Str
+
+type StageId =
+  | Experimental
+  | Beta
+  | Stable
+
+type StageRequirement =
+  | Exact(StageId)
+  | AtLeast(StageId)
+
+type DslStageBounds = {
+  minimum: StageId,
+  maximum: Option<StageId>,
+}
+
+type DslCapabilityRequirement = {
+  id: CapabilityId,
+  stage: StageRequirement,
+  effect_scope: List<EffectTag>,
+}
+
+type DslCapabilityProfile = {
+  id: Str,
+  requires: List<DslCapabilityRequirement>,
+  stage_bounds: DslStageBounds,
+}
+
+type TemplateCapability =
+  | HtmlEscaping
+  | TemplateFilters
+  | TemplateMetrics
+
+fn capability_name(cap: TemplateCapability) -> CapabilityId =
+  match cap with
+  | TemplateCapability.HtmlEscaping -> "template.html_escape"
+  | TemplateCapability.TemplateFilters -> "template.filters"
+  | TemplateCapability.TemplateMetrics -> "template.metrics"
+
+type CapabilityBridgeRecord = {
+  id: CapabilityId,
+  stage: StageRequirement,
+  effect_scope: List<EffectTag>,
+  aliases: List<Str>,
+}
+
+type CapabilityBridgeManifest = {
+  capabilities: List<CapabilityBridgeRecord>,
+  stage_bounds: Option<DslStageBounds>,
+}
+
+type CapabilityBridgeSnapshot = {
+  requirements: List<DslCapabilityRequirement>,
+  stage_bounds: DslStageBounds,
+}
+
+type CapabilityError =
+  | StageViolation
+  | MissingCapability
+
+fn transform_capability_manifest_to_reml(
+  manifest: CapabilityBridgeManifest,
+  defaults: DslStageBounds
+) -> Result<CapabilityBridgeSnapshot, CapabilityError> = Ok({ requirements: [], stage_bounds: defaults })
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+fn build_profile() -> DslCapabilityProfile = {
+  id: "dsl.template",
+  requires: [
+    { id: capability_name(TemplateFilters), stage: AtLeast(Beta), effect_scope: ["template", "audit"] },
+    { id: capability_name(HtmlEscaping), stage: Exact(Stable), effect_scope: ["security"] },
+  ],
+  stage_bounds: { minimum: Beta, maximum: None },
+}
+
+fn main() -> Result<CapabilityBridgeSnapshot, CapabilityError> {
+  let profile = build_profile()
+  let manifest = {
+    capabilities: [
+      { id: profile.id, stage: AtLeast(Beta), effect_scope: ["template"], aliases: ["tpl"] },
+    ],
+    stage_bounds: Some(profile.stage_bounds),
+  }
+  transform_capability_manifest_to_reml(manifest, profile.stage_bounds)
+}

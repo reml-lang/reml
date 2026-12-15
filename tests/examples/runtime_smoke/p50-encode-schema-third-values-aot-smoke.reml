@@ -1,0 +1,40 @@
+module Runtime.Smoke.P50EncodeSchemaThirdValues
+
+use std.collections.list as List
+use std.encode.schema as Schema
+
+fn compile_merge(left: ColumnStats, right: ColumnStats) -> ColumnStats {
+  Schema.merge_stats(left, right)
+}
+
+fn compile_diff(old: Schema<Json>, next: Schema<Json>) -> SchemaDiff<Json> {
+  Schema.diff(old, next)
+}
+
+fn compile_plan(old: Schema<Json>, next: Schema<Json>) -> ChangeSet {
+  Schema.plan(old, next)
+}
+
+fn compile_intersection(schemas: List<Schema<Json>>) -> Option<Schema<Json>> {
+  Schema.intersect_schemas(schemas)
+}
+
+fn compile_mapping(
+  old: Schema<Json>,
+  next: Schema<Json>,
+  mapping: FieldMapping
+) -> Result<Schema<Json>, MappingError> {
+  Schema.map_schema(old, next, mapping)
+}
+
+fn compile_infer(samples: Iter<Json>) -> Result<Schema<Json>, DataError> {
+  Schema.infer_schema(samples)
+}
+
+fn main() -> Int {
+  let identity: Patch<Json> = Schema.identity_patch()
+  let _combined: Patch<Json> = Schema.combine_patches(identity, Schema.identity_patch())
+  let inferred: Result<Schema<Json>, DataError> =
+    Schema.infer_schema(List.iter(List.empty()))
+  match inferred with | Ok(_) -> 1 | Err(_) -> 0
+}

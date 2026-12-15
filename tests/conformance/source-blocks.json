@@ -1,0 +1,2648 @@
+[
+  {
+    "source": "docs/spec/0-3-code-style-guide.md",
+    "heading": "3.3 配列・タプル・レコード",
+    "fixture": "compiler/frontend/tests/regression/documents/0-3-code-style-guide/sec_3_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/0-3-code-style-guide.md",
+    "heading": "3.4 パイプとチェーン",
+    "fixture": "compiler/frontend/tests/regression/documents/0-3-code-style-guide/sec_3_4.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/0-3-code-style-guide.md",
+    "heading": "3.5 制御構文",
+    "fixture": "tests/compatibility/documents/0-3-code-style-guide/sec_3_5.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/0-3-code-style-guide.md",
+    "heading": "5.2 関数・無名関数",
+    "fixture": "tests/compatibility/documents/0-3-code-style-guide/sec_5_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.1 モジュールとインポート",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.1.1 DSLエントリーポイント宣言",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_1_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.4 宣言の種類",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_4-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.4 宣言の種類",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_4-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.4 宣言の種類",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_4-c.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.4 宣言の種類",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_4-d.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.4 宣言の種類",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_4-e.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.4 宣言の種類",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_4-f.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.4 宣言の種類",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_4-g.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.5 効果宣言とハンドラ構文（実験段階）",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_5-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.5 効果宣言とハンドラ構文（実験段階）",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_5-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.5 効果宣言とハンドラ構文（実験段階）",
+    "fixture": "tests/conformance/documents/spec/1-1-syntax/sec_b_5-c.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.6 属性（Attributes）",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_b_6.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "ネイティブ intrinsic 属性 `@intrinsic`",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_section-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "不安定機能属性 `@unstable`",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_section-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.8.3.1 埋め込み DSL の最小契約（草案）",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_8_3_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.8.3.2 `with_embedded` の合成契約（草案）",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_8_3_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "B.8.5 Capability 検証契約と `with_capabilities`",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_8_5.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.2 関数適用・引数",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_c_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.4 制御構文",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_c_4-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.4 制御構文",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_c_4-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.4 制御構文",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_c_4-c.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.4 制御構文",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_c_4-d.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.4 制御構文",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_c_4-e.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.6 ブロックと束縛",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_c_6.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.7 `unsafe` ブロック",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/unsafe_boundary.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "C.8 伝播演算子 `?`",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_c_8.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "E.1 タプル / レコード / 配列",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_e_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "E.2 代数的データ型（ADT）",
+    "fixture": "compiler/frontend/tests/regression/documents/1-1-syntax/sec_e_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-1-syntax.md",
+    "heading": "G. 例（仕様の運用感）",
+    "fixture": "tests/compatibility/documents/1-1-syntax/sec_g.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "A.2 合成",
+    "fixture": "compiler/frontend/tests/regression/documents/1-2-types-Inference/sec_a_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "B.1 トレイト宣言（概略）",
+    "fixture": "tests/compatibility/documents/1-2-types-Inference/sec_b_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "B.3 トレイト制約の表記",
+    "fixture": "compiler/frontend/tests/regression/documents/1-2-types-Inference/sec_b_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "C.8 `RunConfigTarget` と型検査の整合",
+    "fixture": "tests/compatibility/documents/1-2-types-Inference/sec_c_8.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "G. DSLエクスポートと互換性メタデータ",
+    "fixture": "tests/compatibility/documents/1-2-types-Inference/sec_g.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "F. 代表的な型（標準 API・コンビネータ想定）",
+    "fixture": "compiler/frontend/tests/regression/documents/1-2-types-Inference/sec_f.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "H.1 let 一般化",
+    "fixture": "compiler/frontend/tests/regression/documents/1-2-types-Inference/sec_h_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "H.2 制約の持ち上げ",
+    "fixture": "compiler/frontend/tests/regression/documents/1-2-types-Inference/sec_h_2-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "H.2 制約の持ち上げ",
+    "fixture": "compiler/frontend/tests/regression/documents/1-2-types-Inference/sec_h_2-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "H.3 演算子の推論",
+    "fixture": "compiler/frontend/tests/regression/documents/1-2-types-Inference/sec_h_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-2-types-Inference.md",
+    "heading": "H.4 数値リテラルの既定",
+    "fixture": "tests/compatibility/documents/1-2-types-Inference/sec_h_4.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "B. デフォルトの純粋性と値制限",
+    "fixture": "compiler/frontend/tests/regression/documents/1-3-effects-safety/sec_b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "C. 効果の宣言と抑制（属性）",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_c-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "C. 効果の宣言と抑制（属性）",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_c-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "D. 例外・エラー処理と全称性",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_d.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "E. 可変性（mut）とデータの不変性",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_e.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "F. FFI と unsafe",
+    "fixture": "tests/conformance/documents/spec/1-3-effects-safety/sec_f.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "F.1 `effect {native}` の意味と境界",
+    "fixture": "tests/conformance/documents/spec/1-3-effects-safety/sec_f_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "G. リソース安全（スコープ終端保証）",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_g.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "J.1 パーサは純粋",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_j_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "J.2 効果を持つ境界を薄くする",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_j_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "J.3 unsafe と FFI",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_j_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-3-effects-safety.md",
+    "heading": "J.4 `@no_panic` と `?`",
+    "fixture": "tests/compatibility/documents/1-3-effects-safety/sec_j_4.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/1-4-test-unicode-model.md",
+    "heading": "I. 標準 API（抜粋シグネチャ）",
+    "fixture": "tests/compatibility/documents/1-4-test-unicode-model/sec_i.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-1-parser-type.md",
+    "heading": "A. 主要型",
+    "fixture": "tests/compatibility/documents/2-1-parser-type/sec_a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-1-parser-type.md",
+    "heading": "B. 入力モデル `Input`",
+    "fixture": "tests/compatibility/documents/2-1-parser-type/sec_b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-1-parser-type.md",
+    "heading": "C. スパンとトレース",
+    "fixture": "tests/compatibility/documents/2-1-parser-type/sec_c.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-1-parser-type.md",
+    "heading": "D. 実行設定 `RunConfig` とメモ",
+    "fixture": "tests/compatibility/documents/2-1-parser-type/sec_d.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-1-parser-type.md",
+    "heading": "D-1. `RunConfig` ユーティリティ",
+    "fixture": "tests/compatibility/documents/2-1-parser-type/sec_d_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-1-parser-type.md",
+    "heading": "利用例（CLI/LSP 共通設定）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-1-parser-type/sec_clilsp.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-1-parser-type.md",
+    "heading": "F. 失敗表現（最小要素：2.5 と両立）",
+    "fixture": "tests/compatibility/documents/2-1-parser-type/sec_f.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-1-parser-type.md",
+    "heading": "G. ランナー API（外部からの呼び出し）",
+    "fixture": "tests/compatibility/documents/2-1-parser-type/sec_g.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-1. 基本",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_a_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-2. 直列・選択",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_a_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-3. 変換・コミット・回復",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_a_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-3-a. 回復糖衣（最小セット）",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_a_3_a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-3-b. 回復ヘルパ（同期点／パニック／欠落補挿）",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_a_3_b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-4. 繰り返し・任意",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_a_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-5. 括り・前後関係",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_a_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-6. 先読み・否定",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_a_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-7. チェーン（演算子の左/右結合）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_a_7.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-7-a. 左再帰の Do / Don’t（式文法の最小指針）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_a_7_a-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-7-a. 左再帰の Do / Don’t（式文法の最小指針）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_a_7_a-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "A-8. スパン・位置",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_a_8.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "B. 前後空白（字句インターフェイス）",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "B-1. 空白プロファイルの共有",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_b_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "B-2. autoWhitespace / Layout（Phase 9 ドラフト）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_b_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "C-1. CST ノードと Trivia",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_c_1-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "C-2. ロスレスパース API",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_c_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "C-5. 埋め込み DSL インターフェイス（Phase 4 草案）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_c_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "B-2-a. layout_token（Layout 連携）",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_b_2_a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "B-3. 観測/プロファイル（Phase 10 実験フラグ）",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_b_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "C. 便利だが派生（derived）に落とすもの",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_c.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "C-1. 優先度ビルダー（Phase 8 ドラフト）",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_c_1-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "D. 消費／コミットの要点（実務上の指針）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_d-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "D. 消費／コミットの要点（実務上の指針）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_d-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "D. 消費／コミットの要点（実務上の指針）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_d-c.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "E. 例：四則演算（べき乗右結合、カッコ、単項 -）",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_e.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "G-1. ParserMeta の最小構造",
+    "fixture": "tests/compatibility/documents/2-2-core-combinator/sec_g_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-core-combinator.md",
+    "heading": "J. Capability 要求パターン",
+    "fixture": "compiler/frontend/tests/regression/documents/2-2-core-combinator/sec_j.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "A. 設計の核（プリミティブ 6）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "B. 空白・改行・コメント（スキップ系）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_b-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "B. 空白・改行・コメント（スキップ系）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-3-lexer/sec_b-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "C. トークン化の基本ユーティリティ",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_c.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "D-1. プロファイル",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_d_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "D-2. キーワードと境界",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_d_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "E. 数値リテラル（区切り `_` / 基数 / 範囲チェック）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_e.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "E-1. 数値エラーの診断変換",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_e_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "F. 文字列・文字リテラル（エスケープ/生/複数行）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_f.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "G. 汎用“取り込み”ユーティリティ",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_g.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "G-1. 設定ファイル互換プロファイル",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_g_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "H. 行頭・行末・インデント（任意）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_h.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "H-2. LayoutProfile（Phase 9 ドラフト）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_h_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "I. セキュリティ・正規化（安全モード）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_i.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "J. エラー品質のための流儀",
+    "fixture": "compiler/frontend/tests/regression/documents/2-3-lexer/sec_j.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "L-1. Reml 識別子/キーワード",
+    "fixture": "compiler/frontend/tests/regression/documents/2-3-lexer/sec_l_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "L-2. 数値（整数 or 浮動小数）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_l_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "L-3. 文字列（通常/生/複数行）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_l_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "L-4. 既定ランナー統合",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_l_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-lexer.md",
+    "heading": "O. 文字モデル統合（1.4 連携）",
+    "fixture": "tests/compatibility/documents/2-3-lexer/sec_o.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "A-1. ビルダーの入口",
+    "fixture": "compiler/frontend/tests/regression/documents/2-4-op-builder/sec_a_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "A-2. レベル宣言（fixity）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-4-op-builder/sec_a_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "A-3. 完成",
+    "fixture": "compiler/frontend/tests/regression/documents/2-4-op-builder/sec_a_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "B. 使い方（API と DSL）",
+    "fixture": "tests/compatibility/documents/2-4-op-builder/sec_b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "B-1. DSL 例（`OpBuilder.new`）",
+    "fixture": "tests/compatibility/documents/2-4-op-builder/sec_b_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "E. 拡張：演算子パーサの“型”",
+    "fixture": "tests/compatibility/documents/2-4-op-builder/sec_e.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "I-1. 右結合の `?:` 三項",
+    "fixture": "compiler/frontend/tests/regression/documents/2-4-op-builder/sec_i_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "I-2. パイプ演算子（最弱）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-4-op-builder/sec_i_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-4-op-builder.md",
+    "heading": "I-3. Postfix 呼出/添字/ドットを operand 側に",
+    "fixture": "compiler/frontend/tests/regression/documents/2-4-op-builder/sec_i_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "A. 型（データモデル）",
+    "fixture": "tests/compatibility/documents/2-5-error/sec_a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "B-1. 単一パーサの失敗を作る",
+    "fixture": "tests/compatibility/documents/2-5-error/sec_b_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "B-5. `cut` の効果",
+    "fixture": "compiler/frontend/tests/regression/documents/2-5-error/sec_b_5.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "B-12. `Async.timeout` 由来の診断を統一する",
+    "fixture": "compiler/frontend/tests/regression/documents/2-5-error/sec_b_12.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "C. 表示（pretty）と多言語",
+    "fixture": "tests/compatibility/documents/2-5-error/sec_c.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "C-0. ParseError 診断プリセットの利用",
+    "fixture": "compiler/frontend/tests/regression/documents/2-5-error/sec_c_0.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "E. `recover`（回復）の仕様",
+    "fixture": "compiler/frontend/tests/regression/documents/2-5-error/sec_e.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "F. API（作る・混ぜる・見せる）",
+    "fixture": "tests/compatibility/documents/2-5-error/sec_f.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "F-3. サンプル",
+    "fixture": "tests/compatibility/documents/2-5-error/sec_f_3-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-5-error.md",
+    "heading": "F-3. サンプル",
+    "fixture": "compiler/frontend/tests/regression/documents/2-5-error/sec_f_3-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "A-1. ランナー API（外部インターフェイス）",
+    "fixture": "tests/compatibility/documents/2-6-execution-strategy/sec_a_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "B-2. RunConfig のコアスイッチ",
+    "fixture": "tests/compatibility/documents/2-6-execution-strategy/sec_b_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "B-2-1. ターゲット情報拡張 `extensions[\"target\"]`",
+    "fixture": "tests/compatibility/documents/2-6-execution-strategy/sec_b_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "B-2-1-a. コンパイラメタデータの生成",
+    "fixture": "tests/compatibility/documents/2-6-execution-strategy/sec_b_2_1_a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "B-2-2. プラットフォーム適応設定サンプル",
+    "fixture": "compiler/frontend/tests/regression/documents/2-6-execution-strategy/sec_b_2_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "C-1. メモ化キーと値",
+    "fixture": "tests/compatibility/documents/2-6-execution-strategy/sec_c_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "E-2. トレース・プロファイル（オプション）",
+    "fixture": "compiler/frontend/tests/regression/documents/2-6-execution-strategy/sec_e_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "F. Regex 実行連携",
+    "fixture": "tests/compatibility/documents/2-6-execution-strategy/sec_f.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "H.1 WASM / WASI",
+    "fixture": "tests/compatibility/documents/2-6-execution-strategy/sec_h_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "H.2 ARM64 / 組み込み",
+    "fixture": "compiler/frontend/tests/regression/documents/2-6-execution-strategy/sec_h_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-6-execution-strategy.md",
+    "heading": "H.3 クラウドネイティブ / コンテナ",
+    "fixture": "compiler/frontend/tests/regression/documents/2-6-execution-strategy/sec_h_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "A-1. 署名と戻り値",
+    "fixture": "tests/compatibility/documents/2-7-core-parse-streaming/sec_a_1-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "A-1. 署名と戻り値",
+    "fixture": "tests/conformance/documents/spec/2-7-core-parse-streaming/sec_a_1-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "A-2. StreamingConfig",
+    "fixture": "tests/conformance/documents/spec/2-7-core-parse-streaming/sec_a_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "B-1. 入出力契約",
+    "fixture": "tests/conformance/documents/spec/2-7-core-parse-streaming/sec_b_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "B-2. StreamError",
+    "fixture": "tests/conformance/documents/spec/2-7-core-parse-streaming/sec_b_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "C-1. Continuation 型",
+    "fixture": "tests/compatibility/documents/2-7-core-parse-streaming/sec_c_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "D. フロー制御とバックプレッシャ",
+    "fixture": "tests/conformance/documents/spec/2-7-core-parse-streaming/sec_d.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "E. StreamDriver ヘルパ",
+    "fixture": "tests/conformance/documents/spec/2-7-core-parse-streaming/sec_e.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-core-parse-streaming.md",
+    "heading": "G-1. StreamMeta",
+    "fixture": "tests/compatibility/documents/2-7-core-parse-streaming/sec_g_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "2.1 型定義",
+    "fixture": "compiler/frontend/tests/regression/documents/3-1-core-prelude-iteration/sec_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "3.2 生成関数",
+    "fixture": "tests/compatibility/documents/3-1-core-prelude-iteration/sec_3_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "3.4 終端操作",
+    "fixture": "tests/compatibility/documents/3-1-core-prelude-iteration/sec_3_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "3.5 パイプライン使用例",
+    "fixture": "tests/compatibility/documents/3-1-core-prelude-iteration/sec_3_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "3.7 効果許容ポリシーと `@pure` 両立サンプル（実験段階）",
+    "fixture": "tests/compatibility/documents/3-1-core-prelude-iteration/sec_3_7.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "4.1 専用コレクタ",
+    "fixture": "tests/compatibility/documents/3-1-core-prelude-iteration/sec_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "4.2 カスタムコレクタの実装例",
+    "fixture": "tests/compatibility/documents/3-1-core-prelude-iteration/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "5.2 メモリ使用量の制御",
+    "fixture": "compiler/frontend/tests/regression/documents/3-1-core-prelude-iteration/sec_5_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "6.2 非同期処理との将来統合",
+    "fixture": "compiler/frontend/tests/regression/documents/3-1-core-prelude-iteration/sec_6_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "1. 環境変数アクセス",
+    "fixture": "tests/compatibility/documents/3-10-core-env/sec_1-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "1. 環境変数アクセス",
+    "fixture": "tests/compatibility/documents/3-10-core-env/sec_1-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "2. 一時ディレクトリとパス補助",
+    "fixture": "tests/compatibility/documents/3-10-core-env/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "3. プラットフォーム情報の取得",
+    "fixture": "tests/compatibility/documents/3-10-core-env/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "4. `@cfg` 連携ガイドライン",
+    "fixture": "tests/compatibility/documents/3-10-core-env/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "2. 型と API",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "2.1 テストブロック",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "4. テーブル駆動テスト",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "5. ファジングと再現性",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "7.1 最小構文",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_7_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "7.2 型とシグネチャ（Core.Parse / Core.Test との整合）",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_7_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "7.3 Matcher 仕様（最小セット）",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_7_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "8. 例",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_8-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "8. 例",
+    "fixture": "tests/compatibility/documents/3-11-core-test/sec_8-b.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2. 型と API",
+    "fixture": "tests/compatibility/documents/3-12-core-cli/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "5. 例",
+    "fixture": "tests/compatibility/documents/3-12-core-cli/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/3-13-core-text-pretty.md",
+    "heading": "2. 型と API",
+    "fixture": "tests/compatibility/documents/3-13-core-text-pretty/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/3-13-core-text-pretty.md",
+    "heading": "4. 例",
+    "fixture": "tests/compatibility/documents/3-13-core-text-pretty/sec_4-a.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/3-13-core-text-pretty.md",
+    "heading": "4. 例",
+    "fixture": "tests/compatibility/documents/3-13-core-text-pretty/sec_4-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "1. 基本型",
+    "fixture": "tests/compatibility/documents/3-14-core-lsp/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "2. JSON-RPC ヘルパ",
+    "fixture": "tests/compatibility/documents/3-14-core-lsp/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "4. Core.Lsp.Derive",
+    "fixture": "tests/compatibility/documents/3-14-core-lsp/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "5. LspDerive 出力仕様",
+    "fixture": "tests/compatibility/documents/3-14-core-lsp/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "6. 例",
+    "fixture": "tests/compatibility/documents/3-14-core-lsp/sec_6.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/3-15-core-doc.md",
+    "heading": "2. 型と API",
+    "fixture": "tests/compatibility/documents/3-15-core-doc/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/3-15-core-doc.md",
+    "heading": "4. 例",
+    "fixture": "tests/compatibility/documents/3-15-core-doc/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "3.1 主要型",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "3.2 最小 API",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_3_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "3.3 例",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_3_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "4.1 主要型",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "4.2 最小 API",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "4.3 例",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_4_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "5.1 主要型",
+    "fixture": "compiler/frontend/tests/regression/documents/3-16-core-dsl-paradigm-kits/sec_5_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "5.2 最小 API",
+    "fixture": "compiler/frontend/tests/regression/documents/3-16-core-dsl-paradigm-kits/sec_5_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "5.3 例",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_5_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "6.1 主要型",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_6_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "6.2 最小 API",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_6_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-16-std-tools.md",
+    "heading": "6.3 例",
+    "fixture": "tests/compatibility/documents/3-16-core-dsl-paradigm-kits/sec_6_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "3.1 主要型と不変条件",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "3.2 API",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_3_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "3.3 UrlError",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_3_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "4.1 主要型",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "4.2 API",
+    "fixture": "compiler/frontend/tests/regression/documents/3-17-core-net/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "4.3 HttpError",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_4_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "5.1 主要型",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_5_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "5.2 API",
+    "fixture": "compiler/frontend/tests/regression/documents/3-17-core-net/sec_5_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "6.1 主要型",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_6_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "6.2 API",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_6_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "7. NetError",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_7.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "8.1 URL 解析と HTTP GET",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_8_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-9-std-net.md",
+    "heading": "8.2 UDP 送信",
+    "fixture": "tests/compatibility/documents/3-17-core-net/sec_8_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3. Core.System.Process",
+    "fixture": "compiler/frontend/tests/regression/documents/3-18-core-system/sec_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "4.1 型と再エクスポート",
+    "fixture": "tests/compatibility/documents/3-18-core-system/sec_4_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6. Core.System.Daemon",
+    "fixture": "tests/compatibility/documents/3-18-core-system/sec_6.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "2.1 `List<T>`",
+    "fixture": "compiler/frontend/tests/regression/documents/3-2-core-collections/sec_2_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "2.2 `Map<K, V>` と `Set<T>`",
+    "fixture": "tests/compatibility/documents/3-2-core-collections/sec_2_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "3.1 `Vec<T>`",
+    "fixture": "compiler/frontend/tests/regression/documents/3-2-core-collections/sec_3_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "3.2 `Cell<T>` / `Ref<T>`",
+    "fixture": "compiler/frontend/tests/regression/documents/3-2-core-collections/sec_3_2.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "3.3 `Table<K, V>`",
+    "fixture": "compiler/frontend/tests/regression/documents/3-2-core-collections/sec_3_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "7. 使用例（Iter パイプライン）",
+    "fixture": "tests/compatibility/documents/3-2-core-collections/sec_7.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-2-std-collections.md",
+    "heading": "8. コレクション間変換ヘルパ",
+    "fixture": "tests/compatibility/documents/3-2-core-collections/sec_8.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "2. 文字列型の層構造",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "3.1 正規化 API",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "3.2 ケース・幅調整",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_3_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "3.3 診断連携と ParseError",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_3_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "4.1 Grapheme / Word / Sentence 境界",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "4.1.1 IndexCache と GraphemeSeq の内部構造",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_4_1_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "4.2 部分一致と検索",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "6. テキスト構築とビルダー",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "7.3 セキュリティ考慮事項",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_7_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "8.1 セグメント構造と抽象構文",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_8_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "8.2 フィルター登録と Capability 連携",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_8_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "8.3 コンパイルとレンダリング API",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_8_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "8.4 エラーモデル",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_8_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "9. 使用例（Lex 連携と Grapheme 操作）",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_9.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "9.1 エンコーディング変換ヘルパ",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_9_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-3-std-text.md",
+    "heading": "10.1 API と型",
+    "fixture": "tests/compatibility/documents/3-3-core-text-unicode/sec_10_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "1. 数値プリミティブとユーティリティ",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "2. 統計・データ品質サポート",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "3. 時間・期間型",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_3-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "3. 時間・期間型",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_3-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "3.1 時刻フォーマット",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "3.2 タイムゾーンサポート",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_3_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "4. メトリクスと監査連携",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "5. 使用例（統計 + メトリクス）",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "6.1 数値精度の制御",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_6_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-4-std-math.md",
+    "heading": "6.2 金融計算向け最適化",
+    "fixture": "tests/compatibility/documents/3-4-core-numeric-time/sec_6_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "2. Reader / Writer 抽象",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_2-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "2. Reader / Writer 抽象",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_2-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "3. ファイルとストリーム",
+    "fixture": "compiler/frontend/tests/regression/documents/3-5-core-io-path/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "3.1 ストリーミングとバッファ",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "4. Path 抽象",
+    "fixture": "compiler/frontend/tests/regression/documents/3-5-core-io-path/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "4.2 セキュリティヘルパ",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "4.3 文字列ユーティリティ（クロスプラットフォーム）",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_4_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "4.4 ファイル監視（オプション）",
+    "fixture": "compiler/frontend/tests/regression/documents/3-5-core-io-path/sec_4_4-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "4.4 ファイル監視（オプション）",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_4_4-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "5. リソース解放と `defer`",
+    "fixture": "compiler/frontend/tests/regression/documents/3-5-core-io-path/sec_5-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "5. リソース解放と `defer`",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_5-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "6. 監査ログ連携",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "7. 使用例（設定ファイル読み込み）",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_7.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "8.1 同期・非同期ブリッジ",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_8_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "8.2 リソースプールと最適化",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_8_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-7-std-io.md",
+    "heading": "9. Resource Limit ユーティリティ (`Core.Resource`)",
+    "fixture": "tests/compatibility/documents/3-5-core-io-path/sec_9.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1. `Diagnostic` 構造体",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.1 `AuditEnvelope`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_1_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.1.1 監査イベント `AuditEvent`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_1_1_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.3 効果診断拡張 `effects`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_1_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.4 型クラス診断拡張 `typeclass`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_1_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2. 診断生成ヘルパ",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.1 `Result`/`Option` との連携",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.2 Core.Parse 連携（`Parse.fail` / `Parse.recover`）",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_2_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.3 エラーコードカタログ",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_2_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.4.1 Core.Parse プリセット `parse_error_defaults`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_2_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.4.6 Stage 差分プリセット `EffectDiagnostic`",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_2_4_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.5 AsyncError と診断統合",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_2_5.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.5.1 Supervisor 診断拡張",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_2_5_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.6 Core Prelude ガード診断",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_2_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3. 監査ログ出力",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_3-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3. 監査ログ出力",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_3-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3.1 `AuditError`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3.2 監査ポリシー管理",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_3_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3.3 監査コンテキストとシステム呼び出し連携",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_3_3-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3.3 監査コンテキストとシステム呼び出し連携",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_3_3-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "4.1 個人情報の除去",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "4.2 セキュリティ監査",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "5. 差分・監査テンプレート",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6.1 メトリクスプリセット",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_6_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6.1.2 Conductor 診断拡張 `conductor`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_6_1_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6.1.3 Config 診断拡張 `config`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_6_1_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6.2 トレース統合",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_6_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6.3 ターゲット診断メトリクス",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_6_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6.4 テンプレート診断ドメイン",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_6_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "8.1 拡張データ `bridge`",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_8_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "9.1 `pipeline_*` サンプルと CLI/監査ログ",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_9_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.1 CLI ツール統合",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_10_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.2 LSP サーバー統合",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_10_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.3 メトリクス監視ダッシュボード",
+    "fixture": "compiler/frontend/tests/regression/documents/3-6-core-diagnostics-audit/sec_10_3.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "11. CLI コマンドプロトコル",
+    "fixture": "tests/compatibility/documents/3-6-core-diagnostics-audit/sec_11.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "1.1 構造定義",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_1_1.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "1.2 API",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_1_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "1.5 互換モード（`ConfigCompatibility`）",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_1_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "1.5.3 診断生成と効果タグ",
+    "fixture": "compiler/frontend/tests/regression/documents/3-7-core-config-data/sec_1_5_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "1.5.4 Config 診断拡張の適用",
+    "fixture": "compiler/frontend/tests/regression/documents/3-7-core-config-data/sec_1_5_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "2. Config スキーマ API（再整理）",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "2.1 スキーマ差分",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "3. Config 実行 API",
+    "fixture": "compiler/frontend/tests/regression/documents/3-7-core-config-data/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "3.1 マイグレーション安全性",
+    "fixture": "compiler/frontend/tests/regression/documents/3-7-core-config-data/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "4.1 Nest.Data スキーマ構築",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_4_1-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "4.1 Nest.Data スキーマ構築",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_4_1-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "4.2 制約とプロファイル検証",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "4.3 プロファイル別評価とメトリクス",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_4_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "4.7 データ品質検証 API",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_4_7.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "4.8 統計との連携",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_4_8.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "5. CLI / ツール連携",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "6. 使用例（差分レビュー）",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "7.1 スキーマバージョニング",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_7_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "7.2 動的スキーマ生成",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_7_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-12-std-encode.md",
+    "heading": "7.3 スキーマ演算",
+    "fixture": "tests/compatibility/documents/3-7-core-config-data/sec_7_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1. Capability Registry の基本構造",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.1 CapabilityHandle のバリアント",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_1_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.2 セキュリティモデル",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_1_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "効果ステージとハンドラ契約",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_section-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "効果ステージとハンドラ契約",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_section-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "効果ステージとハンドラ契約",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_section-c.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.3 プラットフォーム情報と能力",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_1_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.3.1 `@dsl_export` との整合",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_1_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.4 非同期・Actor Capability",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_1_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "1.6 CapabilityError",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_1_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.1 SyscallCapability",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.2 ProcessCapability",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_2_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.3 MemoryCapability",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_2_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.4 SignalCapability",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_2_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.5 HardwareCapability",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_2_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.6 RealTimeCapability",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_2_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "2.7 SecurityCapability",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_2_7.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3. GC Capability インターフェイス",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "3.1 メモリ管理の高度制御",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "4. Metrics & Audit Capability",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "5.1 IoCapability",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_5_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6. プラグイン Capability",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "6.1 プラグインサンドボックス",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_6_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "7. DSL Capability Utility",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_7-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "7. DSL Capability Utility",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_7-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "7.3 テンプレート Capability プリセット",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_7_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "7.4 Capability マニフェスト変換ユーティリティ",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_7_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "8. 使用例（GC + Metrics 登録）",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_8.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "9.1 リアルタイムメトリクス",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_9_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "9.2 パフォーマンスプロファイリング",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_9_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "9.3 ランタイムデバッグ",
+    "fixture": "compiler/frontend/tests/regression/documents/3-8-core-runtime-capability/sec_9_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.1 RuntimeBridgeRegistry とメタデータ",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_10_1-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.1 RuntimeBridgeRegistry とメタデータ",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_10_1-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.1 RuntimeBridgeRegistry とメタデータ",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_10_1-c.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.3 Reload 契約",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_10_3-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.3 Reload 契約",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_10_3-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-10-std-system.md",
+    "heading": "10.5 ストリーミング Signal ハンドラ",
+    "fixture": "tests/compatibility/documents/3-8-core-runtime-capability/sec_10_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1. Core.Async の枠組み",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.2 高度な非同期パターン",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.3 ストリームとアシンクイテレータ",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.4 DSLオーケストレーション支援 API",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.4.1 Codec 契約",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.4.3 ExecutionPlan の整合性",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_4_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.4.5 チャネルメトリクス API",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_4_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.5 プラットフォーム適応スケジューラ",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_1_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.6 効果ハンドラによる Async 差し替え",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_6.reml",
+    "state": "ok"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.8 AsyncError",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_8.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.9 アクターモデルと分散メッセージング",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_1_9.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.9.2 分散トランスポート",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_1_9_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.9.3 DSL からの利用例",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_1_9_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "1.9.5 Supervisor パターンと再起動戦略",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_1_9_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2. Core.Ffi の枠組み",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2.0 バインディング生成と Capability 連携",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_2_0-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2.0 バインディング生成と Capability 連携",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_2_0-b.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2.3 効果ハンドラによる FFI サンドボックス（実験段階）",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_2_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2.4 タイプセーフな FFI ラッパー",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_2_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2.4.1 Core.Ffi.Dsl",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_2_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2.4.1.1 DSL 利用例",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_2_4_1_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2.5 呼出規約とプラットフォーム適応",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_2_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "2.6 メモリ管理と所有権境界",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_2_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "3.1 型定義",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "3.2 生成・変換 API",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_3_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "3.3 読み書き・コピー API",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_3_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "3.4 アドレス計算と Span ユーティリティ",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_3_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "3.5 診断・監査補助",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_3_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "3.6.1 FFI コール境界",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_3_6_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "3.6.2 バッファ操作",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_3_6_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "3.6.3 GC ルート登録",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_3_6_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "4. Core.Unsafe の指針",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "4.1 安全性検証メカニズム",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "4.2 監査された unsafe 操作",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "5.1 非同期 Capability",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_5_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "5.2 FFI Capability",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_5_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "5.3 Unsafe Capability",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_5_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "6. 使用例（調査メモ）",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "7.1 非同期セキュリティ",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_7_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "7.2 FFI セキュリティ",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_7_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "7.3 Unsafe セキュリティ",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_7_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "8.1 非同期最適化",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_8_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "8.2 FFI 最適化",
+    "fixture": "tests/compatibility/documents/3-9-core-async-ffi-unsafe/sec_8_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "9.1 非同期デバッグ",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_9_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "9.2 FFI テスト",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_9_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/2-14-std-interop.md",
+    "heading": "9.3 Unsafe テスト",
+    "fixture": "compiler/frontend/tests/regression/documents/3-9-core-async-ffi-unsafe/sec_9_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-1-system-plugin.md",
+    "heading": "1. SyscallCapability API",
+    "fixture": "tests/compatibility/documents/5-1-system-plugin/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-1-system-plugin.md",
+    "heading": "2. プラットフォーム別ラッパ構造",
+    "fixture": "tests/compatibility/documents/5-1-system-plugin/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-1-system-plugin.md",
+    "heading": "3. SyscallDescriptor と監査連携",
+    "fixture": "tests/compatibility/documents/5-1-system-plugin/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-1-system-plugin.md",
+    "heading": "3.1 `audited_syscall` の実装指針",
+    "fixture": "tests/compatibility/documents/5-1-system-plugin/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-1-system-plugin.md",
+    "heading": "4. システムエラーと変換",
+    "fixture": "tests/compatibility/documents/5-1-system-plugin/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-1-system-plugin.md",
+    "heading": "5. セキュリティポリシーとの統合",
+    "fixture": "tests/compatibility/documents/5-1-system-plugin/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-2-process-plugin.md",
+    "heading": "1. ProcessCapability API",
+    "fixture": "compiler/frontend/tests/regression/documents/5-2-process-plugin/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-2-process-plugin.md",
+    "heading": "2. プロセス生成と監査",
+    "fixture": "tests/compatibility/documents/5-2-process-plugin/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-2-process-plugin.md",
+    "heading": "2.1 `spawn_process` の動作例",
+    "fixture": "compiler/frontend/tests/regression/documents/5-2-process-plugin/sec_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-2-process-plugin.md",
+    "heading": "3. プロセス終了待ちと時間制限",
+    "fixture": "tests/compatibility/documents/5-2-process-plugin/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-2-process-plugin.md",
+    "heading": "4. スレッド API",
+    "fixture": "tests/compatibility/documents/5-2-process-plugin/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-2-process-plugin.md",
+    "heading": "5. エラー構造",
+    "fixture": "tests/compatibility/documents/5-2-process-plugin/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-3-memory-plugin.md",
+    "heading": "1. MemoryCapability API",
+    "fixture": "compiler/frontend/tests/regression/documents/5-3-memory-plugin/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-3-memory-plugin.md",
+    "heading": "2. 型定義",
+    "fixture": "compiler/frontend/tests/regression/documents/5-3-memory-plugin/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-3-memory-plugin.md",
+    "heading": "2.1 共有メモリ",
+    "fixture": "compiler/frontend/tests/regression/documents/5-3-memory-plugin/sec_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-3-memory-plugin.md",
+    "heading": "3. リクエスト構造",
+    "fixture": "tests/compatibility/documents/5-3-memory-plugin/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-3-memory-plugin.md",
+    "heading": "4. MemoryError と診断",
+    "fixture": "tests/compatibility/documents/5-3-memory-plugin/sec_4.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-3-memory-plugin.md",
+    "heading": "5. 監査テンプレート",
+    "fixture": "compiler/frontend/tests/regression/documents/5-3-memory-plugin/sec_5.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-3-memory-plugin.md",
+    "heading": "6. 高レベルユーティリティ",
+    "fixture": "tests/compatibility/documents/5-3-memory-plugin/sec_6.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-4-signal-plugin.md",
+    "heading": "1. SignalCapability API",
+    "fixture": "compiler/frontend/tests/regression/documents/5-4-signal-plugin/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-4-signal-plugin.md",
+    "heading": "2. 型定義",
+    "fixture": "compiler/frontend/tests/regression/documents/5-4-signal-plugin/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-4-signal-plugin.md",
+    "heading": "3. 監査とセキュリティ",
+    "fixture": "tests/compatibility/documents/5-4-signal-plugin/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-4-signal-plugin.md",
+    "heading": "4.1 グレースフルシャットダウン",
+    "fixture": "compiler/frontend/tests/regression/documents/5-4-signal-plugin/sec_4_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-4-signal-plugin.md",
+    "heading": "4.2 シグナル待ち",
+    "fixture": "compiler/frontend/tests/regression/documents/5-4-signal-plugin/sec_4_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-5-hardware-plugin.md",
+    "heading": "1. HardwareCapability API",
+    "fixture": "tests/compatibility/documents/5-5-hardware-plugin/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-5-hardware-plugin.md",
+    "heading": "2. 型定義",
+    "fixture": "tests/compatibility/documents/5-5-hardware-plugin/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-5-hardware-plugin.md",
+    "heading": "3. エラーと監査",
+    "fixture": "tests/compatibility/documents/5-5-hardware-plugin/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-6-realtime-plugin.md",
+    "heading": "1. RealTimeCapability API",
+    "fixture": "compiler/frontend/tests/regression/documents/5-6-realtime-plugin/sec_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-6-realtime-plugin.md",
+    "heading": "2. 型定義",
+    "fixture": "tests/compatibility/documents/5-6-realtime-plugin/sec_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-6-realtime-plugin.md",
+    "heading": "3. エラーと監査",
+    "fixture": "tests/compatibility/documents/5-6-realtime-plugin/sec_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-7-core-parse-plugin.md",
+    "heading": "1.1 ID・バージョン・互換性",
+    "fixture": "tests/compatibility/documents/5-7-core-parse-plugin/sec_1_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-7-core-parse-plugin.md",
+    "heading": "1.2 Capability 宣言",
+    "fixture": "tests/compatibility/documents/5-7-core-parse-plugin/sec_1_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-7-core-parse-plugin.md",
+    "heading": "1.3 依存とバンドル構造",
+    "fixture": "tests/compatibility/documents/5-7-core-parse-plugin/sec_1_3.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-7-core-parse-plugin.md",
+    "heading": "2.1 `ParserPlugin` 構造",
+    "fixture": "tests/compatibility/documents/5-7-core-parse-plugin/sec_2_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-7-core-parse-plugin.md",
+    "heading": "2.2 ランタイム API",
+    "fixture": "compiler/frontend/tests/regression/documents/5-7-core-parse-plugin/sec_2_2.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-7-core-parse-plugin.md",
+    "heading": "3.1 署名・ステージ検証の連携",
+    "fixture": "tests/compatibility/documents/5-7-core-parse-plugin/sec_3_1.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-7-core-parse-plugin.md",
+    "heading": "4. エラーモデルと診断",
+    "fixture": "tests/compatibility/documents/5-7-core-parse-plugin/sec_4-a.reml",
+    "state": "ng"
+  },
+  {
+    "source": "docs/spec/4-7-core-parse-plugin.md",
+    "heading": "4. エラーモデルと診断",
+    "fixture": "compiler/frontend/tests/regression/documents/5-7-core-parse-plugin/sec_4-b.reml",
+    "state": "ng"
+  }
+]

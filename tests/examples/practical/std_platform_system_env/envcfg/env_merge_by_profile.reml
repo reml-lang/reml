@@ -1,0 +1,53 @@
+module Examples.Practical.StdPlatformSystemEnv.EnvCfg.Merge
+
+use std.collections.map as Map
+use std.platform.system.env as Env
+
+type Profile = {
+  name: string,
+  values: Map<string, string>,
+}
+
+fn merge_profiles(profiles: List<Profile>, target: string) -> Profile {
+  match profiles with
+  | [base, override] ->
+    if target == override.name then {
+      let merged_values: Map<string, string> = Map.insert(
+        base.values,
+        "API_URL",
+        Map.get(override.values, "API_URL") |> Option.unwrap_or("https://prod"),
+      )
+      let merged: Profile = {
+        name: override.name,
+        values: merged_values,
+      }
+      merged
+    } else {
+      base
+    }
+  | [base] -> base
+  | _ -> {
+    let empty_values: Map<string, string> = Map.empty_map()
+    let empty: Profile = {
+      name: target,
+      values: empty_values,
+    }
+    empty
+  }
+}
+
+fn main() -> string {
+  let base_values: Map<string, string> = Map.insert(Map.empty_map(), "API_URL", "https://prod")
+  let base = {
+    name: "default",
+    values: base_values,
+  }
+  let cli_values: Map<string, string> = Map.insert(Map.empty_map(), "API_URL", "https://cli.local")
+  let cli = {
+    name: "cli",
+    values: cli_values,
+  }
+  let _ = Env.platform_info()
+  let merged = merge_profiles([base, cli], "cli")
+  Map.get(merged.values, "API_URL") |> Option.unwrap_or("https://prod")
+}

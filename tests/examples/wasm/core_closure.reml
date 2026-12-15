@@ -1,0 +1,11 @@
+module Examples.Wasm.CoreClosure
+
+fn make_increment(step: Int) -> fn(Int) -> Int {
+  |value: Int| -> Int { value + step }
+}
+
+// function table、closure environment、indirect callを検証する。
+fn main() -> Int {
+  let increment = make_increment(5)
+  increment(7)
+}

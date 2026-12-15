@@ -1,0 +1,15 @@
+module Book.V10.BackpressureWindow
+
+type Offer = Accepted(int) | Paused(int) | Dropped(int)
+
+fn offer(buffered: int, capacity: int, demanded: int) -> Offer {
+  if demanded > 0 then Accepted(buffered)
+  else if buffered < capacity then Accepted(buffered + 1)
+  else Paused(buffered)
+}
+
+fn main() -> int {
+  match offer(4, 4, 0) with
+    | Paused(4) -> 0
+    | _ -> 1
+}

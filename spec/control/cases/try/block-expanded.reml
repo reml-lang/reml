@@ -1,0 +1,60 @@
+// D の意味を現行の文法で明示した比較用の例。提案構文は使用しない。
+fn fetch(k: int) -> Result<Result<int, string>, int> =
+  if k == 0 then Err(11) else
+  if k == 1 then Ok(Err("invalid")) else Ok(Ok(42))
+
+fn recover(k: int) -> Result<int, int> {
+  let inner = try fetch(k)
+  match inner with
+  | Ok(n) -> Ok(n)
+  | Err(_) -> Ok(21)
+}
+
+fn convert(inner: Result<int, string>) -> Result<int, int> =
+  match inner with
+  | Ok(n) -> Ok(n)
+  | Err(_) -> Err(12)
+
+fn both(k: int) -> Result<int, int> {
+  let inner = try fetch(k)
+  let n = try convert(inner)
+  Ok(n)
+}
+
+fn receive(k: int) -> Result<Option<int>, int> =
+  if k == 0 then Err(13) else
+  if k == 1 then Ok(None) else Ok(Some(42))
+
+fn read(k: int) -> Result<int, int> {
+  let next = try receive(k)
+  match next with
+  | Some(n) -> Ok(n)
+  | .None -> Ok(0)
+}
+
+fn retain(k: int) -> Result<int, int> {
+  let r = fetch(k)
+  match r with
+  | Err(e) -> Ok(e)
+  | Ok(_) -> Ok(42)
+}
+
+fn number(r: Result<int, int>) -> int =
+  match r with
+  | Ok(n) -> n
+  | Err(e) -> 0 - e
+
+fn main() -> int {
+  if number(recover(0)) != -11 then return 1
+  if number(recover(1)) != 21 then return 2
+  if number(recover(2)) != 42 then return 3
+  if number(both(0)) != -11 then return 4
+  if number(both(1)) != -12 then return 5
+  if number(both(2)) != 42 then return 6
+  if number(read(0)) != -13 then return 7
+  if number(read(1)) != 0 then return 8
+  if number(read(2)) != 42 then return 9
+  if number(retain(0)) != 11 then return 10
+  if number(retain(1)) != 42 then return 11
+  42
+}

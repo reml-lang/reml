@@ -1,0 +1,50 @@
+[
+  {
+    "event.kind": "net.http.request",
+    "event.domain": "std.net",
+    "capability": "net.http.client",
+    "net.url": "https://example.com/health",
+    "net.method": "GET",
+    "net.status": null,
+    "net.request_bytes": 0,
+    "net.response_bytes": null,
+    "net.elapsed_ms": 12,
+    "net.peer": null
+  },
+  {
+    "event.kind": "net.http.response",
+    "event.domain": "std.net",
+    "capability": "net.http.client",
+    "net.url": "https://example.com/health",
+    "net.method": null,
+    "net.status": 200,
+    "net.request_bytes": null,
+    "net.response_bytes": 128,
+    "net.elapsed_ms": 15,
+    "net.peer": null
+  },
+  {
+    "event.kind": "net.udp.send",
+    "event.domain": "std.net",
+    "capability": "net.udp.send",
+    "net.url": null,
+    "net.method": null,
+    "net.status": null,
+    "net.request_bytes": 4,
+    "net.response_bytes": null,
+    "net.elapsed_ms": 3,
+    "net.peer": "127.0.0.1:9000"
+  },
+  {
+    "event.kind": "net.udp.receive",
+    "event.domain": "std.net",
+    "capability": "net.udp.receive",
+    "net.url": null,
+    "net.method": null,
+    "net.status": null,
+    "net.request_bytes": null,
+    "net.response_bytes": 8,
+    "net.elapsed_ms": 5,
+    "net.peer": "127.0.0.1:9001"
+  }
+]

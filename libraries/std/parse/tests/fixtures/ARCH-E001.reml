@@ -1,0 +1,22 @@
+module StdParse.G1.ArchE001
+
+use std.parse as Parse
+
+let trailing = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(trailing, text)
+}
+
+fn sum_value(_: List<Str>) -> Int {
+  6
+}
+
+fn main() -> Int {
+  let parser = Parse.sep_by(Parse.int10(), sym("+"))
+    .map(sum_value)
+    .skip_r(Parse.eof())
+  match Parse.run(parser, "1+2+3", Parse.run_config.default()).value with
+  | Some(6) -> 0
+  | _ -> 1
+}

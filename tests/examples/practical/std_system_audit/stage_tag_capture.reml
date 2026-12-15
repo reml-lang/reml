@@ -1,0 +1,31 @@
+module Examples.Practical.StdSystemAudit.AuditEnvelope
+
+use std.collections.map as Map
+use std.errors.diagnostic as Diag
+use std.system.diagnostics as SysDiag
+use std.json as Json
+
+fn build_envelope() -> AuditEnvelope {
+  AuditEnvelope {
+    audit_id: None,
+    change_set: None,
+    capability: None,
+    metadata: Map.from_list([
+      ("scenario.id", std.encode.json.string("CH3-DIAG-501")),
+      ("effect.stage.required", std.encode.json.string("beta")),
+    ]),
+  }
+}
+
+fn record() {
+  let diagnostic = Diag.builder("audit envelope")
+    .with_code("diagnostics.audit_envelope")
+    .attach_audit(build_envelope())
+    .finish()
+  SysDiag.emit(diagnostic)
+}
+
+fn main() -> string {
+  record()
+  "audit-envelope"
+}

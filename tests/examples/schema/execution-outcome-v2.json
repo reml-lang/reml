@@ -1,0 +1,48 @@
+{
+  "schema": "reml.execution.outcome/2",
+  "compatibility": {
+    "contract_version": "reml-execution/0.1",
+    "compiler_version": "0.0.0",
+    "mir_schema_version": "frontend-mir/0.8",
+    "runtime_abi_version": 2
+  },
+  "build_engine": "aot",
+  "execution_host": "native",
+  "profile": "normal",
+  "target_contract": {
+    "schema": "reml.execution.target/1",
+    "canonical_target": "aarch64-macos",
+    "architecture": "aarch64",
+    "environment": "native",
+    "artifact_kind": "native_executable",
+    "entry_model": "native_main",
+    "host_profile": "native"
+  },
+  "termination": "exited",
+  "exit_status": 0,
+  "signal": null,
+  "stdout": "ok\n",
+  "stderr": "",
+  "output_capture": {
+    "policy": "truncate_and_report",
+    "stdout": { "limit_bytes": 1048576, "captured_bytes": 3, "discarded_bytes": 0, "complete": true },
+    "stderr": { "limit_bytes": 1048576, "captured_bytes": 0, "discarded_bytes": 0, "complete": true }
+  },
+  "provenance": {
+    "source": { "logical_id": "main.reml", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+    "mir": { "logical_id": null, "sha256": null },
+    "artifact": { "logical_id": null, "sha256": null },
+    "manifest": { "logical_id": null, "sha256": null },
+    "request": { "logical_id": null, "sha256": null },
+    "profile": { "logical_id": null, "sha256": null },
+    "effective_grant": { "logical_id": null, "sha256": null },
+    "correlation_id": null,
+    "stage_evidence": []
+  },
+  "resources": { "ceilings": {}, "observations": {}, "not_applicable": {} },
+  "diagnostics": [],
+  "audit": [],
+  "timings": [],
+  "cache_key": null,
+  "cache_status": "disabled"
+}

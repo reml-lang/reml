@@ -1,0 +1,22 @@
+{
+  "schema": "reml.run-artifact/1",
+  "compiler_version": "0.1.0",
+  "profile": "dev",
+  "target": "wasm32-unknown-unknown",
+  "artifact_kind": "core_wasm_module",
+  "artifact_path": "build/reml/demo/wasm32-unknown-unknown",
+  "digests": {
+    "module.wasm": "8344f6e46354baeb64600cfee9e6ac280176a425f7a7c44e07a861f0e8c166cc"
+  },
+  "project": {
+    "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "entry": "src/main.reml",
+    "stdlib_revision": "current",
+    "optimization": "0",
+    "effective_inputs": {
+      "source:src/main.reml": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dependency:reml.lock": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  }
+}

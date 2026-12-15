@@ -1,0 +1,33 @@
+fn main() -> i64 {
+  var outer: i64 = 0
+  var total: i64 = 0
+  while outer < 6 {
+    outer = outer + 1
+    if outer == 2 then {
+      let _ = std.io.println("outer continue")
+      continue
+    }
+    if outer == 5 then {
+      let _ = std.io.println("outer break")
+      break
+    }
+
+    var inner: i64 = 0
+    while inner < 5 {
+      inner = inner + 1
+      if inner == 4 then {
+        let _ = std.io.println("inner break")
+        break
+      }
+      let amount = if inner == 2 { continue } else { outer + inner }
+      total = total + amount
+    }
+    let _ = std.io.println("after inner")
+  }
+
+  if total == 28 {
+    if outer == 5 { 42 } else { 2 }
+  } else {
+    1
+  }
+}

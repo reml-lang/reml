@@ -1,0 +1,50 @@
+module Runtime.Smoke.P30ToolsBoundary
+
+use std.collections.list as List
+use std.parse as Parse
+use std.tools.test as Test
+
+fn render(value: Str) -> Str { value }
+
+fn passed(result: Result<Unit, Diagnostic>) -> Bool {
+  match result with
+    | Ok(_) -> true
+    | Err(_) -> false
+}
+
+fn check_parser() -> Result<Unit, Diagnostic> {
+  let offset = try Test.at.offset(0)
+  let error = Test.error_expectation("parser.syntax.error", Some(offset), None)
+  let expectation = Test.expectation.error(error)
+  let parser_case = Test.case("parser-error", "y", expectation)
+  Test.test_parser(Parse.int10(), List.singleton(parser_case))
+}
+
+fn main() -> Int {
+  println("p30-016 tools boundary=start")
+  let equality_ok = passed(Test.assert_eq_case("equal", "same", "same"))
+  println("p30-016 tools boundary=after-equality")
+  let table_ok = passed(Test.table_test(
+    [
+      { input: "alpha", expected: "alpha" },
+      { input: "beta", expected: "beta" },
+    ],
+    render,
+  ))
+  println("p30-016 tools boundary=after-table")
+  let parser_ok = passed(check_parser())
+  println("p30-016 tools boundary=after-parser")
+  if !equality_ok then {
+    println("p30-016 tools boundary=equality_failed")
+    1
+  } else if !table_ok then {
+    println("p30-016 tools boundary=table_failed")
+    2
+  } else if !parser_ok then {
+    println("p30-016 tools boundary=parser_failed")
+    3
+  } else {
+    println("p30-016 tools boundary=ok")
+    0
+  }
+}

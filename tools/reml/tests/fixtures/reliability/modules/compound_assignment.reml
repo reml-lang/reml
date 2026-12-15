@@ -1,0 +1,85 @@
+fn index() -> int {
+  let _ = println("index")
+  0
+}
+
+fn delta() -> int {
+  let _ = println("delta")
+  5
+}
+
+fn condition(label: string, value: bool) -> bool {
+  let _ = println(label)
+  value
+}
+
+fn update_first(values: &write int[]) -> Result<(), string> !{write} {
+  let pending: Result<int, string> = Err("中断")
+  values[0] += try pending
+  Ok(())
+}
+
+fn make_values() -> int[*] {
+  let _ = println("receiver")
+  [30, *]
+}
+
+fn overwrite(values: &write int[]) -> int !{write} {
+  values[0] = 100
+  5
+}
+
+fn main() -> int {
+  var number = 3
+  number+=2
+  number -= 1
+  number *= 1 + 2
+  number /= 2
+  number %= 4
+  number **= 3
+  for amount in [1, 2] do number += amount
+  if number != 11 then return 1
+
+  var flags: u8 = 0b00001100
+  flags |= 0b10000010
+  flags &= 0b10000110
+  flags ^= 0b00000110
+  flags>>=7
+  flags<<=6
+  if flags != 64 then return 2
+  var signed: i8 = -4
+  signed >>= 1
+  if signed != -2 then return 3
+
+  var values = [10, 20]
+  values[index()] += delta()
+  let _ = update_first(values)
+  if values[0] != 15 || values[1] != 20 then return 4
+  values[0] += overwrite(values)
+  if values[0] != 20 then return 7
+  var i = 0
+  values[i] += {
+    i = 1
+    2
+  }
+  if values[0] != 22 || values[1] != 20 || i != 1 then return 8
+
+  let buffer: int[*] = [20, *]
+  buffer[index()] += delta()
+  if buffer.read_at(0) != 25 then return 5
+  make_values()[index()] += delta()
+
+  var ready = false
+  var done = true
+  ready &&= condition("不要なAND", true)
+  done ||= condition("不要なOR", false)
+  done &&= condition("and", false)
+  ready ||= condition("or", true)
+  if done || !ready then return 6
+
+  {
+    defer number += 1
+  }
+  if number != 12 then return 9
+  0
+}

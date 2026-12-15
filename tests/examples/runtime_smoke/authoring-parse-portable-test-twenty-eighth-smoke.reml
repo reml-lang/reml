@@ -1,0 +1,82 @@
+module Runtime.Smoke.AuthoringParsePortableTestTwentyEighth
+
+// C2 fresh AOT fixture: explicit radix, non-consuming observations, sequencing, and recovery.
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let limits = Parse.parse_limits.new(4096, 64, 64, 64, 64)
+  let recovery = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 8)
+  let fail_fast_recovery = Parse.recovery_profile.new(Parse.recovery_mode.fail_fast(), 8)
+  let base_config = Parse.run_config.with_limits(Parse.run_config.default(), limits)
+  let collect_config = Parse.run_config.with_recovery(base_config, recovery)
+  let fail_fast_config = Parse.run_config.with_recovery(base_config, fail_fast_recovery)
+  let overridden_config = Parse.run_config.with_recovery(collect_config, fail_fast_recovery)
+
+  let u64_hex = match Parse.parse_u64("7f", 16) with | Ok(127) -> true | _ -> false
+  let u64_negative = match Parse.parse_u64("-1", 10) with | Err(_) -> true | _ -> false
+  let u64_bad_radix = match Parse.parse_u64("1", 1) with | Err(_) -> true | _ -> false
+
+  let peek_some = match Parse.run_partial(Parse.peek(), "éx", base_config).result.value with
+    | Some(Some('é')) -> true | _ -> false
+  let peek_none = match Parse.run(Parse.peek(), "", base_config).value with
+    | Some(Option.None) -> true | _ -> false
+  let position_zero = match Parse.run_partial(Parse.position(), "x", base_config).result.value with
+    | Some(span) -> span.start.byte == 0 && span.end.byte == 0
+    | _ -> false
+  let preceded_right = match Parse.run(
+    Parse.preceded(Parse.string("a"), Parse.string("b")),
+    "ab",
+    base_config,
+  ).value with | Some("b") -> true | _ -> false
+
+  let sync = Parse.map(Parse.string(";"), |_| ())
+  let recovered = match Parse.run_partial(
+    Parse.recover(Parse.string("ok"), sync, "recover"),
+    "bad;",
+    collect_config,
+  ).result.value with | Some("recover") -> true | _ -> false
+  let recovered_until = match Parse.run_partial(
+    Parse.recover_until(Parse.string("ok"), sync, "until"),
+    "bad;",
+    collect_config,
+  ).result.value with | Some("until") -> true | _ -> false
+  let recovered_context = match Parse.run_partial(
+    Parse.recover_with_context(Parse.string("ok"), sync, "expression", "context"),
+    "bad;",
+    collect_config,
+  ).result.value with | Some("context") -> true | _ -> false
+  let recovered_default = match Parse.run_partial(
+    Parse.recover_with_default(Parse.string("ok"), sync, "default"),
+    "bad;",
+    collect_config,
+  ).result.value with | Some("default") -> true | _ -> false
+  let recoverable = Parse.recover(Parse.string("ok"), sync, "wrong")
+  let default_result = Parse.run(recoverable, "bad;", base_config)
+  let fail_fast_result = Parse.run(recoverable, "bad;", fail_fast_config)
+  let overridden_result = Parse.run(recoverable, "bad;", overridden_config)
+  let fail_fast = match (default_result.value, fail_fast_result.value, overridden_result.value) with
+    | (Option.None, Option.None, Option.None) ->
+      !default_result.recovered && !fail_fast_result.recovered && !overridden_result.recovered &&
+        Parse.diagnostics_first_message(fail_fast_result) != ""
+    | _ -> false
+  let empty_sync = match Parse.run(
+    Parse.recover(Parse.string("ok"), Parse.ok(()), "wrong"),
+    "bad",
+    collect_config,
+  ).value with | Option.None -> true | _ -> false
+
+  if !(u64_hex && u64_negative && u64_bad_radix)
+  then { let _ = println("portable parse test twenty eighth=numeric-ng"); 1 }
+  else if !(peek_some && peek_none && position_zero)
+  then { let _ = println("portable parse test twenty eighth=observe-ng"); 2 }
+  else if !preceded_right
+  then { let _ = println("portable parse test twenty eighth=preceded-ng"); 3 }
+  else if !(recovered && recovered_until && recovered_context && recovered_default)
+  then { let _ = println("portable parse test twenty eighth=recovery-ng"); 4 }
+  else if !fail_fast
+  then { let _ = println("portable parse test twenty eighth=fail-fast-ng"); 5 }
+  else if !empty_sync
+  then { let _ = println("portable parse test twenty eighth=empty-sync-ng"); 6 }
+  else { let _ = println("portable parse test twenty eighth=ok"); 0 }
+}

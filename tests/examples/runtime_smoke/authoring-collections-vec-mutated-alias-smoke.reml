@@ -1,0 +1,23 @@
+module Runtime.Smoke.AuthoringCollectionsBufferSharedGrowth
+
+use std.collections.buffer as Work
+use std.collections.read_view as View
+
+fn main() -> int {
+  let root = Buffer([1])
+  let shared = Work.share(root)
+  let view = Work.view(root)
+  Work.push(shared, 2)
+  Work.push(shared, 3)
+  Work.push(shared, 4)
+  Work.push(shared, 5)
+  Work.push(shared, 6)
+
+  // 共有先から伸長した後、元の所有ハンドルを使って更新する。
+  Work.push(root, 7)
+  if Work.len(root) == 7 && Work.len(shared) == 7 && View.len(view) == 7 &&
+     root[0] == 1 && shared[5] == 6 && shared[6] == 7 && view[6] == 7 {
+    let _ = println("共有したバッファの伸長と更新を確認しました")
+    0
+  } else { 1 }
+}

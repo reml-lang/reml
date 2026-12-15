@@ -1,0 +1,16 @@
+fn small(x: f32) -> f32 = (x + (1.0 as f32)) - x
+fn large(x: f64) -> f64 = (x + 1.0) - x
+fn check(zero: f64) -> i64 {
+  let nan = zero / zero
+  let inf = 1.0 / zero
+  let minus = 1.0 / -zero
+  if nan == nan then { return 1 }
+  if nan < zero then { return 2 }
+  if nan >= zero then { return 3 }
+  if inf <= zero then { return 4 }
+  if minus > zero then { return 5 }
+  if small(16777216.0 as f32) != (0.0 as f32) then { return 6 }
+  if large(16777216.0) != 1.0 then { return 7 }
+  if nan != nan then ((6.0 * 7.0) as i64) else 8
+}
+fn main() -> i64 = check(0.0)

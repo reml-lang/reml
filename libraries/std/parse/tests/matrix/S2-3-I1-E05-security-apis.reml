@@ -1,0 +1,41 @@
+module Spec.Matrix.S2_3.I1.SecurityApis
+
+use std.parse as Parse
+use std.parse as Lex
+use std.errors
+
+let parser =
+  Lex.Parse.forbid_bidi_controls()
+    |> then_with(Lex.identifier())
+    |> then_with(eof())
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Bool {
+  let safe = Parse.run(parser, "alpha", Parse.run_config.default()).value
+  let unsafe_parse = Parse.run(parser, "a\u{2066}b", Parse.run_config.default()).value
+
+  let nfc_ok =
+    match Lex.Parse.require_nfc("cafe\u{00E9}") with
+      | Ok(_) -> true
+      | Err(_) -> false
+
+  let nfc_bad =
+    match Lex.Parse.require_nfc("cafe\u{0301}") with
+      | Ok(_) -> false
+      | Err(_) -> true
+
+  Lex.Parse.warn_confusable("p\u{0430}ss")
+
+  let ok =
+    (match safe with
+      | Some(_) -> true
+      | Option.None -> false)
+      && (match unsafe_parse with
+        | Some(_) -> false
+        | Option.None -> true)
+      && nfc_ok
+      && nfc_bad
+
+  ok
+}

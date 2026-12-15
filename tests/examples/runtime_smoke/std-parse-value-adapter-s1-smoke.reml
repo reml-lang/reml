@@ -1,0 +1,22 @@
+module Runtime.Smoke.StdParseValueAdapterS1
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let span = Parse.span(1, 2, 3, 4, 5, 6)
+  let span_ok = span.start.byte == 1
+    && span.start.line == 2
+    && span.start.column == 3
+    && span.end.byte == 4
+    && span.end.line == 5
+    && span.end.column == 6
+  let config = Parse.run_config.builder()
+    .with_extension("production-hardening", 1)
+    .finish()
+  let run_ok = match Parse.run(Parse.int10(), "42", config).value with
+    | Some("42") -> true
+    | _ -> false
+  if span_ok && run_ok
+  then { println("std.parse value adapter=ok"); 0 }
+  else { println("std.parse value adapter=ng"); 1 }
+}

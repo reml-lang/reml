@@ -1,0 +1,562 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://reml-lang.org/schemas/diagnostic-v4.schema.json",
+  "title": "Reml Diagnostic Output",
+  "description": "Canonical JSON Schema for the Reml CLI diagnostic envelope defined by specs 2-1 and 2-10.",
+  "type": "object",
+  "required": ["command", "phase", "run_id", "diagnostics", "summary", "exit_code"],
+  "additionalProperties": false,
+  "properties": {
+    "command": {
+      "type": "string",
+      "description": "CLI command label that produced the diagnostics"
+    },
+    "phase": {
+      "type": "string",
+      "description": "Compiler phase label that produced the diagnostics"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "Stable run identifier for audit correlation"
+    },
+    "diagnostics": {
+      "type": "array",
+      "description": "List of diagnostic messages",
+      "items": {
+        "$ref": "#/definitions/Diagnostic"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "description": "Compiler summary metadata for this diagnostic envelope"
+    },
+    "exit_code": {
+      "$ref": "#/definitions/ExitCode"
+    }
+  },
+  "definitions": {
+    "Diagnostic": {
+      "type": "object",
+      "required": ["schema_version", "severity", "message", "primary", "timestamp"],
+      "allOf": [
+        {
+          "if": {
+            "properties": { "schema_version": { "const": "4.0.0" } }
+          },
+          "then": {
+            "required": [
+              "position_encoding", "line_base", "column_base", "end_exclusive", "source"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warning", "info", "hint"],
+          "description": "Severity level of the diagnostic"
+        },
+        "schema_version": {
+          "type": "string",
+          "enum": ["4.0.0-alpha", "4.0.0"],
+          "description": "Diagnostic payload schema version"
+        },
+        "id": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "Optional lowercase canonical UUID"
+        },
+        "position_encoding": {
+          "const": "utf8-byte",
+          "description": "CLI diagnostic column encoding"
+        },
+        "line_base": { "const": 1 },
+        "column_base": { "const": 1 },
+        "end_exclusive": { "const": true },
+        "source": { "$ref": "#/definitions/SourceIdentity" },
+        "source_dsl": {
+          "type": ["string", "null"],
+          "description": "Optional DSL producer identity"
+        },
+        "code": {
+          "type": ["string", "null"],
+          "pattern": "^(E[0-9]{4,5}|[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)+)$",
+          "description": "Stable diagnostic code (e.g., E7001 or effects.contract.stage_mismatch)"
+        },
+        "codes": {
+          "type": "array",
+          "description": "All stable diagnostic codes attached to this diagnostic",
+          "items": {
+            "type": "string"
+          }
+        },
+        "domain": {
+          "type": ["string", "null"],
+          "description": "Diagnostic domain (e.g., '構文解析', '型システム')"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One-line summary message"
+        },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/Location" }
+          ],
+          "description": "Error location in source code"
+        },
+        "span_trace": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TraceFrame" },
+          "description": "Ordered diagnostic provenance frames"
+        },
+        "primary": {
+          "$ref": "#/definitions/PrimarySpan",
+          "description": "Primary compiler span with highlight metadata"
+        },
+        "secondary": {
+          "type": "array",
+          "description": "Secondary spans related to this diagnostic",
+          "items": {
+            "$ref": "#/definitions/SpanLabel"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "description": "Additional notes and context",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/definitions/DiagnosticNote"
+              }
+            ]
+          }
+        },
+        "expected": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            { "$ref": "#/definitions/ExpectationSummary" }
+          ],
+          "description": "Expected inputs or values",
+          "default": []
+        },
+        "fixits": {
+          "type": "array",
+          "description": "Fix-it suggestions for IDE integration",
+          "items": {
+            "$ref": "#/definitions/FixIt"
+          }
+        },
+        "hints": {
+          "type": "array",
+          "description": "Human-readable hints associated with this diagnostic",
+          "items": { "type": "string" }
+        },
+        "structured_hints": {
+          "type": "array",
+          "description": "Structured hints shared by CLI, LSP, IDE, and CI",
+          "items": { "$ref": "#/definitions/StructuredHint" }
+        },
+        "recoverability": {
+          "type": "string",
+          "enum": ["recoverable", "fatal"],
+          "description": "Compiler recovery classification"
+        },
+        "severity_hint": {
+          "type": ["string", "null"],
+          "enum": ["rollback", "retry", "ignore", "escalate", null],
+          "description": "Optional severity hint for UI presentation"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Diagnostic timestamp"
+        },
+        "audit": {
+          "type": "object",
+          "description": "Audit metadata attached to this diagnostic"
+        },
+        "audit_metadata": {
+          "type": "object",
+          "description": "Flattened audit metadata projection",
+          "additionalProperties": true
+        },
+        "extensions": {
+          "$ref": "#/definitions/DiagnosticExtensions",
+          "description": "Structured diagnostic extensions"
+        }
+      }
+    },
+    "ExitCode": {
+      "type": "object",
+      "required": ["label", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "integer"
+        }
+      }
+    },
+    "PrimarySpan": {
+      "type": "object",
+      "required": ["file", "start_line", "start_col", "end_line", "end_col"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start_col": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_col": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "highlight": {
+          "$ref": "#/definitions/Highlight"
+        }
+      }
+    },
+    "SecondarySpan": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start_col": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_col": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "Highlight": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "line_text": {
+          "type": "string"
+        },
+        "column_start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column_end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "highlight_text": {
+          "type": "string"
+        },
+        "indicator": {
+          "type": "string"
+        }
+      }
+    },
+    "DiagnosticExtensions": {
+      "type": "object",
+      "properties": {
+        "diagnostic.v2": {
+          "type": "object",
+          "properties": {
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "timestamp": {
+              "type": "string"
+            }
+          }
+        },
+        "effects": {
+          "$ref": "#/definitions/EffectDiagnosticExtension",
+          "description": "Versioned effect contract projection; flattened effect.* keys may coexist for compatibility"
+        },
+        "type.propagate": {
+          "$ref": "#/definitions/PropagateDiagnosticExtension",
+          "description": "Structured required/actual context for the ? propagation diagnostics"
+        }
+      },
+      "additionalProperties": true
+    },
+    "EffectDiagnosticExtension": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "description": "Version of this extension payload independently of the envelope"
+        },
+        "stage": {
+          "type": "object",
+          "properties": {
+            "required": { "type": ["string", "null"] },
+            "actual": { "type": ["string", "null"] },
+            "required_capabilities": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "actual_capabilities": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "additionalProperties": true
+        },
+        "realm": {
+          "type": ["string", "null"]
+        },
+        "tag": {
+          "type": ["string", "null"]
+        },
+        "provenance": {
+          "type": ["string", "null"],
+          "enum": ["explicit", "legacy-inferred", "legacy-unresolved", null]
+        },
+        "capability": {
+          "type": ["string", "null"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "PropagateDiagnosticExtension": {
+      "type": "object",
+      "properties": {
+        "schema_version": { "type": "string" },
+        "operand": { "type": ["string", "null"] },
+        "required_container": {
+          "type": ["string", "null"],
+          "enum": ["Option", "Result", null]
+        },
+        "actual_return": { "type": ["string", "null"] },
+        "required_error": { "type": ["string", "null"] },
+        "actual_error": { "type": ["string", "null"] },
+        "boundary": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "DiagnosticNote": {
+      "type": "object",
+      "required": ["message"],
+      "properties": {
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": ["string", "null"]
+        },
+        "span": {
+          "type": ["object", "null"]
+        }
+      }
+    },
+    "ExpectationSummary": {
+      "type": "object",
+      "required": ["message", "expected_tokens"],
+      "properties": {
+        "message": { "type": ["string", "null"] },
+        "expected_tokens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ExpectedToken"
+          }
+        }
+      }
+    },
+    "ExpectedToken": {
+      "type": "object",
+      "required": ["kind", "label", "token", "hint"],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "hint": { "type": ["string", "null"] }
+      }
+    },
+    "SpanLabel": {
+      "type": "object",
+      "required": ["span", "message"],
+      "properties": {
+        "span": { "$ref": "#/definitions/PrimarySpan" },
+        "message": { "type": ["string", "null"] }
+      }
+    },
+    "TraceFrame": {
+      "type": "object",
+      "required": ["label", "span"],
+      "properties": {
+        "label": { "type": ["string", "null"] },
+        "span": { "$ref": "#/definitions/PrimarySpan" }
+      }
+    },
+    "StructuredHint": {
+      "type": "object",
+      "required": ["id", "title", "kind", "span", "payload", "actions"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "kind": { "type": "string" },
+        "span": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/Location" }
+          ]
+        },
+        "payload": {},
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/FixIt" }
+        }
+      }
+    },
+    "Location": {
+      "type": "object",
+      "required": ["file", "line", "column", "end_line", "end_column"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "File path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Start line number (1-indexed)"
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Start column number (1-indexed)"
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "End line number (1-indexed)"
+        },
+        "end_column": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "End column number (1-indexed)"
+        }
+      }
+    },
+    "FixIt": {
+      "type": "object",
+      "required": ["kind"],
+      "anyOf": [
+        { "required": ["span"] },
+        { "required": ["range"] }
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["insert", "replace", "delete"],
+          "description": "Type of fix-it action"
+        },
+        "range": {
+          "$ref": "#/definitions/Range",
+          "description": "Range to apply the fix-it"
+        },
+        "span": {
+          "$ref": "#/definitions/Location",
+          "description": "Canonical 1-based UTF-8 byte half-open CLI range"
+        },
+        "text": {
+          "type": "string",
+          "description": "Replacement text (for insert and replace)"
+        }
+      }
+    },
+    "SourceIdentity": {
+      "type": "object",
+      "required": ["path", "sha256", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "version": { "type": ["integer", "null"] }
+      }
+    },
+    "Range": {
+      "type": "object",
+      "required": ["start", "end"],
+      "properties": {
+        "start": {
+          "$ref": "#/definitions/Position",
+          "description": "Start position"
+        },
+        "end": {
+          "$ref": "#/definitions/Position",
+          "description": "End position"
+        }
+      }
+    },
+    "Position": {
+      "type": "object",
+      "required": ["line", "character"],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Line number (0-indexed, for LSP compatibility)"
+        },
+        "character": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Character offset (0-indexed, for LSP compatibility)"
+        }
+      }
+    }
+  }
+}

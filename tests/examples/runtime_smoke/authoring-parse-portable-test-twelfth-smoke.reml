@@ -1,0 +1,60 @@
+module Runtime.Smoke.AuthoringParsePortableTestTwelfth
+
+use std.parse as Parse
+use std.text as Text
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let not_followed_ok = match Parse.run(
+    Parse.skip_l(Parse.not_followed_by(Parse.string("b")), Parse.string("a")),
+    "a",
+    config,
+  ).value with | Some("a") -> true | _ -> false
+  let not_followed_reject = match Parse.run(
+    Parse.not_followed_by(Parse.string("b")),
+    "b",
+    config,
+  ).value with | Option.None -> true | Some(_) -> false
+
+  let overflow = Parse.run(
+    Parse.fail_error(Parse.numeric_overflow_error(
+      "999", "0", "255", "u8", 10, Parse.span(0, 1, 1, 3, 1, 4)
+    )),
+    "999",
+    config,
+  )
+  let overflow_ok = match overflow.value with
+    | Option.None -> Parse.diagnostics_first_message(overflow) == "numeric overflow: 999"
+    | Some(_) -> false
+  let numeric = Parse.run(
+    Parse.fail_error(Parse.numeric_parse_error(
+      "x", "invalid digit", Parse.span(0, 1, 1, 1, 1, 2)
+    )),
+    "x",
+    config,
+  )
+  let numeric_ok = match numeric.value with
+    | Option.None -> Parse.diagnostics_first_message(numeric) == "invalid numeric literal: x"
+    | Some(_) -> false
+
+  let text_observation = Parse.observe(Parse.string("ab"), "ab", config)
+  let bytes_observation = Parse.observe_bytes(
+    Parse.bytes.u8(),
+    Text.utf8.encode("A"),
+    config,
+  )
+  let observe_ok = text_observation != "" && bytes_observation != ""
+
+  let ok_ok = match Parse.run(Parse.ok("captured"), "", config).value with
+    | Some("captured") -> true | _ -> false
+  let one_of_ok = match Parse.run(Parse.one_of("aλ"), "λ", config).value with
+    | Some('λ') -> true | _ -> false
+  let one_of_reject = match Parse.run(Parse.one_of("aλ"), "z", config).value with
+    | Option.None -> true | Some(_) -> false
+  let _builder = Parse.op.op_builder.new()
+
+  if not_followed_ok && not_followed_reject && overflow_ok && numeric_ok &&
+    observe_ok && ok_ok && one_of_ok && one_of_reject
+  then { let _ = println("portable parse test twelfth=ok"); 0 }
+  else { let _ = println("portable parse test twelfth=ng"); 1 }
+}

@@ -1,0 +1,70 @@
+module Profiles.SystemAppKit
+use package(GuiProfile).profile.gui as Gui
+
+fn check_window(app: Application, child: Window) -> Int {
+  match Gui.accessibility(child) with
+    | Err(_) -> 13
+    | Ok(snapshot) -> {
+        let closed = Result.is_ok(Gui.close(app))
+        let child_closed = match Gui.accessibility(child) with
+          | Err(error) -> error.kind == GuiErrorKind.Closed
+          | Ok(_) -> false
+        if !closed || !child_closed then 14
+        else if snapshot.root_role == "AXWindow" && snapshot.node_count >= 1 &&
+                snapshot.generation >= 1 && snapshot.text != "" then 0
+        else 15
+      }
+}
+
+fn check_app(opened: Application) -> Int {
+  var app = opened
+  let invalid: WindowOptions = { title: "Reml", width: 0, height: 64, visible: false }
+  let rejected = match Gui.window(app, invalid) with
+    | Err(error) -> error.kind == GuiErrorKind.InvalidOptions
+    | Ok(_) -> false
+  let note: Notification = { title: "Reml", body: "AppKit" }
+  let notified = match Gui.notify(app, note) with
+    | Err(error) -> {
+        (error.kind == GuiErrorKind.Unavailable && error.code == "profile.gui.notification_bundle_required") ||
+        (error.kind == GuiErrorKind.Denied && error.code == "profile.gui.notification_denied")
+      }
+    | Ok(_) -> true
+  let wanted: WindowOptions = { title: "Reml AppKit", width: 120, height: 64, visible: false }
+  if !rejected || !Result.is_ok(Gui.clipboard(app)) || !notified then 7
+  else {
+    match Gui.events(app) with
+      | Err(_) -> 8
+      | Ok(stream) -> {
+          let duplicate = match Gui.events(app) with
+            | Err(error) -> error.code == "profile.gui.event_stream_active"
+            | Ok(_) -> false
+          let dispatched = Result.is_ok(Gui.dispatch(app, GuiEvent.Wake))
+          let _ = stream
+          if !duplicate || !dispatched then 9
+          else {
+            match Gui.window(app, wanted) with
+              | Err(_) -> 10
+              | Ok(child) -> check_window(app, child)
+          }
+        }
+  }
+}
+
+fn main() -> Int {
+  let options: ApplicationOptions = {
+    identifier: "dev.reml.fixture.appkit", display_name: "Reml", background: true
+  }
+  match Gui.application(options) with
+    | Err(error) -> {
+        if error.kind == GuiErrorKind.Denied && error.code == "profile.gui.denied" then 43
+        else if error.kind == GuiErrorKind.ProviderMissing then 44
+        else if error.kind == GuiErrorKind.Unavailable && error.code == "profile.gui.session_unavailable" then 45
+        else 1
+      }
+    | Ok(app) -> {
+        let primary = match Gui.application(options) with
+          | Err(error) -> error.kind == GuiErrorKind.LimitExceeded && error.code == "profile.gui.primary_active"
+          | Ok(_) -> false
+        if primary then check_app(app) else 6
+      }
+}

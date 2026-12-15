@@ -1,0 +1,7 @@
+[package]
+name = "global-owners"
+version = "0.1.0"
+
+[build]
+entry = "main.reml"
+source_root = "."

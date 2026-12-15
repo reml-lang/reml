@@ -1,0 +1,32 @@
+module Spec.Matrix.S3_7.E8.DataStatsMetrics
+
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Json = Str
+
+type alias Diagnostic = { code: Str }
+
+type alias ColumnStats = {
+  count: UInt64,
+  distinct: Option<UInt64>,
+}
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type alias MetricPoint<T> = { name: Str, value: T }
+
+type alias Float = Float64
+
+type alias Iter<T> = List<T>
+
+fn update_stats(column: ColumnStats, values: Iter<Json>) -> Result<ColumnStats, Diagnostic>
+fn merge_stats(left: ColumnStats, right: ColumnStats) -> ColumnStats
+fn as_metric(points: ColumnStats) -> List<MetricPoint<Float>>
+
+
+fn main() -> Int = 0

@@ -1,0 +1,26 @@
+module Runtime.Smoke.AuthoringParseLexerOutputLifecycle
+
+use std.parse as Parse
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"ok\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":32,\"max_pattern_states\":1024\u007D\u007D"
+
+fn main() -> Int {
+  match Parse.lexer_spec.decode(specification) with
+    | Ok(lexer) -> {
+      let output = Parse.tokenize(lexer, "owner-lifecycle", "ok")
+      let copied = output
+      let compact = Parse.lexer_output.to_json(output, false)
+      let lossless = Parse.lexer_output.to_json(copied, true)
+      if compact != "" && lossless != "" then {
+        println("authoring parse lexer output lifecycle=ok")
+        0
+      } else {
+        println("authoring parse lexer output lifecycle=ng")
+        1
+      }
+    }
+    | Err(message) -> {
+      println(message)
+      2
+    }
+}

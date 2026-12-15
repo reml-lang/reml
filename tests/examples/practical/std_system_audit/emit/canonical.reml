@@ -1,0 +1,9 @@
+module Examples.Practical.StdSystemAudit.Emit
+
+// role: Audit.emit practical representative
+use std.system.audit as Audit
+
+fn emit_audit(diag: Diagnostic, sink: AuditSink) -> Result<(), AuditError> !{audit} =
+  Audit.emit(diag, sink)
+
+fn main() -> int { 0 }

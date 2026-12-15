@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B3.NewlineTerminator
+
+fn main() -> Int {
+  let a = 10
+  let b = 32
+  a + b
+}

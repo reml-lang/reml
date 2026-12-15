@@ -1,0 +1,17 @@
+@must_use
+type Ticket
+
+@must_use
+fn issue() -> int {
+  1
+}
+
+fn inspect(ticket: Ticket) -> Ticket {
+  ticket
+}
+
+fn main(ticket: Ticket) -> int {
+  issue()
+  inspect(ticket)
+  0
+}

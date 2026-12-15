@@ -1,0 +1,17 @@
+module Spec.Matrix.S1_2.B3.TraitConstraintsWhereGenericMethod
+
+use std.errors
+
+trait Add<A, B, R> { fn add(a: A, b: B) -> R; }
+
+impl Add<Int64, Int64, Int64> for Int64 {
+  fn add(a: Int64, b: Int64) -> Int64 = a + b
+}
+
+fn sum<T>(a: T, b: T) -> T where Add<T, T, T> {
+  Add.add(a, b)
+}
+
+fn main() -> Int64 {
+  sum(40, 2)
+}

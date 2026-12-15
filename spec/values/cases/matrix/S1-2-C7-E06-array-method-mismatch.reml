@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_2.C7.ArrayMethodMismatch
+
+use std.errors
+
+fn main() -> Int {
+  let _ = (1).len()
+  0
+}

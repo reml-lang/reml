@@ -1,0 +1,31 @@
+module Runtime.Smoke.P50NetPortableSecondAot
+
+use std.net.addr as Addr
+use std.net.naming as Naming
+use std.net.url as UrlApi
+
+fn resolve_name(
+  host: Str,
+  service: Option<Str>,
+  options: ResolveOptions,
+) -> Result<List<SocketAddress>, ResolveError> !{net} {
+  Naming.resolve(host, service, options)
+}
+
+fn reverse_name(
+  address: IpAddress,
+  deadline: Option<Deadline>,
+) -> Result<Str, ResolveError> !{net} {
+  Naming.reverse(address, deadline)
+}
+
+fn main() -> Int {
+  match Addr.parse_socket("[::1]:443") with
+  | Err(_) -> 1
+  | Ok(socket) -> if Addr.format_socket(socket) != "[::1]:443" then 2 else
+      match UrlApi.parse("https://example.test/a/b/index.html") with
+      | Err(_) -> 3
+      | Ok(base) -> match UrlApi.resolve(base, "../next?q=2#new") with
+        | Err(_) -> 4
+        | Ok(url) -> if UrlApi.to_text(url) == "https://example.test/a/next?q=2#new" then 0 else 5
+}

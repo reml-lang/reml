@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.RuntimePanic.NegativeIntToU8
+
+fn main() -> Int {
+  let value = -1 as UInt8
+  let _ = value
+  0
+}

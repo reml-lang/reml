@@ -1,0 +1,6 @@
+fn main() -> int {
+  defer println("first")
+  defer println("second")
+  println("body")
+  42
+}

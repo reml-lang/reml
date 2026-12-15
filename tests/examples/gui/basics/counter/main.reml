@@ -1,0 +1,21 @@
+module Examples.Counter
+use package(Gui).gui as Gui
+use package(Gui).gui.{View, Column, Row, Text, Button}
+
+type Msg = Add | Reset
+
+fn update(count: int, msg: Msg) -> int =
+  match msg with
+  | .Add -> count + 1
+  | .Reset -> 0
+
+fn view(count: int) -> View<Msg> = Column([
+  Text("押した回数は {count} 回です"),
+  Row([
+    Button("1 回追加", on_press: .Add),
+    Button("リセット", on_press: .Reset, enabled: count > 0),
+  ], gap: 8),
+], padding: 16, gap: 8)
+
+fn main() -> int =
+  Gui.run(title: "カウンター", size: (272, 124), initial: 0, update: update, view: view)

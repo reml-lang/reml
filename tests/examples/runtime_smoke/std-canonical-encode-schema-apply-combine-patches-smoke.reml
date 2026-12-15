@@ -1,0 +1,20 @@
+module Runtime.Smoke.StdCanonicalEncodeSchemaApplyCombinePatches
+
+use std.encode.schema as Schema
+
+fn build_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:int:required:desc=TraceId", |_builder| ())
+
+fn combined_patch() -> Patch<Json> =
+  Schema.combine_patches(
+    Schema.set_required("trace_id", false),
+    Schema.set_description("trace_id", None),
+  )
+
+fn main() -> Int {
+  let original = build_schema()
+  let patched = Schema.apply_patch(original, combined_patch())
+  let diff = Schema.diff(build_schema(), patched)
+  let _: SchemaDiff<Json> = diff
+  0
+}

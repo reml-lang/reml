@@ -1,0 +1,5 @@
+{
+  "diagnostic_key": "net.url.invalid_path",
+  "kind": "InvalidPath",
+  "message": "invalid path"
+}

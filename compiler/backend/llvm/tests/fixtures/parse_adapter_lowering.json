@@ -1,0 +1,82 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_lexeme(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_lexeme\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseLexeme",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_lexeme_with(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_lexeme_with\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseLexemeWith",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_padded(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_padded\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParsePadded",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_trim_with_v1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_trim_with_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "LexTrimWith",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_lookahead(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_lookahead\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseLookahead",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_not_followed_by(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_not_followed_by\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseNotFollowedBy",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_chainl1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_chainl1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseChainl1",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_chainr1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_chainr1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseChainr1",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  }
+]

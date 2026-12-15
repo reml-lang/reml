@@ -1,0 +1,489 @@
+name: ネイティブ AOT の実機検証
+run-name: ネイティブ AOT / ${{ inputs.target }}
+
+# 対象 OS で作成した成果物を、ビルド環境を引き継がない別のランナーで再実行する。
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 検証する OS と CPU
+        type: choice
+        required: true
+        options:
+          - linux-x86-64
+          - linux-arm64
+          - windows-x86-64
+          - macos-x86-64
+
+permissions:
+  contents: read
+
+jobs:
+  native-aot-elf:
+    if: inputs.target == 'linux-x86-64' || inputs.target == 'linux-arm64'
+    name: ネイティブ AOT / ${{ inputs.target }} ELF
+    runs-on: ${{ inputs.target == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    env:
+      RUSTUP_TOOLCHAIN: "1.94.1"
+      REML_NATIVE_AOT_ARCH: ${{ inputs.target == 'linux-arm64' && 'arm64' || 'x86-64' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.94.1
+      - name: ネイティブツールチェーンの準備
+        run: |
+          printf 'REML_NATIVE_AOT_RUN=%s/reml-native-aot-elf\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang-19 cmake jq libffi-dev libpcre2-dev lld-19 llvm-19-dev mold ninja-build pkg-config
+      - name: AOT ツールのビルドと固定
+        run: |
+          mkdir -p "$REML_NATIVE_AOT_RUN/logs"
+          curl -fsSL --retry 2 https://c9x.me/compile/release/qbe-1.3.tar.xz -o "$REML_NATIVE_AOT_RUN/qbe-1.3.tar.xz"
+          bash dev/ci/native-aot/build-linux-native-aot-tools.sh \
+            "$REML_NATIVE_AOT_RUN" "$REML_NATIVE_AOT_RUN/qbe-1.3.tar.xz" \
+            2>&1 | tee "$REML_NATIVE_AOT_RUN/logs/build.log"
+      - name: 公開 CLI の実行と ELF・C ABI の検証
+        run: |
+          source "$REML_NATIVE_AOT_RUN/verify.env.sh"
+          python3 dev/ci/native-aot/verify-macos.py "--linux-$REML_NATIVE_AOT_ARCH-only" \
+            2>&1 | tee "$REML_NATIVE_AOT_RUN/logs/verify.log"
+      - name: 試験記録と代表の実行ファイルを収集
+        if: always()
+        run: |
+          work="$RUNNER_TEMP/reml-native-aot-elf"
+          out="$work/repro"
+          mkdir -p "$out"
+          if test -d "$work/logs"; then cp -R "$work/logs" "$out/"; fi
+          if test -f "$work/logs/tools.sha256"; then cp -R "$work/tools" "$out/"; fi
+          for run in "$work"/tmp/reml-native-aot-verify-*; do
+            test -d "$run" || continue
+            find "$run" -maxdepth 1 -type f \( -name '*.reml' -o -name '*.json' -o -name '*.stderr' -o -name '*.stdout' -o -name '*.tsv' \) -exec cp {} "$out/" \;
+            for backend in llvm qbe cranelift; do
+              dir="$run/elf-$backend-lld"
+              if test -f "$dir/program"; then
+                mkdir -p "$out/$backend"
+                cp "$dir/"{program,module.o,module.mir.json} "$out/$backend/"
+              fi
+            done
+          done
+          git rev-parse HEAD > "$out/git-head.txt"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          tar -C "$out" -czf "$work/repro.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          retention-days: 3
+          name: reml-native-aot-${{ inputs.target }}
+          path: ${{ runner.temp }}/reml-native-aot-elf/repro.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  native-aot-elf-replay:
+    name: ネイティブ AOT / ${{ inputs.target }} ELF の復元と実行
+    needs: native-aot-elf
+    runs-on: ${{ inputs.target == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: reml-native-aot-${{ inputs.target }}
+          path: ${{ runner.temp }}/reml-native-aot-replay
+      - name: SHA-256 と実行結果を照合
+        run: |
+          work="$RUNNER_TEMP/reml-native-aot-replay"
+          mkdir "$work/repro"
+          tar -xzf "$work/repro.tar.gz" -C "$work/repro"
+          cd "$work/repro"
+          sha256sum --strict -c SHA256SUMS
+          for backend in llvm qbe cranelift; do
+            status=0
+            "./$backend/program" > "$work/$backend.stdout" 2> "$work/$backend.stderr" || status=$?
+            test "$status" -eq 42
+            cmp "elf-$backend-lld-program.stdout" "$work/$backend.stdout"
+            cmp "elf-$backend-lld-program.stderr" "$work/$backend.stderr"
+            printf '%s 終了値 %s と標準出力・標準エラーの一致を確認\n' "$backend" "$status"
+          done
+
+  native-aot-macho-x86-64:
+    if: inputs.target == 'macos-x86-64'
+    name: ネイティブ AOT / Intel Mac Mach-O
+    runs-on: macos-15-intel
+    env:
+      RUSTUP_TOOLCHAIN: "1.94.1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.94.1
+          targets: x86_64-apple-darwin
+      - name: ネイティブツールチェーンの準備
+        run: |
+          test "$(uname -m)" = x86_64
+          brew install llvm@19 lld ninja
+          printf '%s\n' "$(brew --prefix llvm@19)/bin" "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
+          printf 'REML_NATIVE_AOT_RUN=%s/reml-native-aot-macho\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: AOT ツールのビルドと固定
+        run: |
+          mkdir -p "$REML_NATIVE_AOT_RUN/logs"
+          bash dev/ci/native-aot/build-macos-x86-64-tools.sh \
+            "$REML_NATIVE_AOT_RUN" 2>&1 | tee "$REML_NATIVE_AOT_RUN/logs/build.log"
+      - name: 公開 CLI の実行と Mach-O・C ABI の検証
+        run: |
+          source "$REML_NATIVE_AOT_RUN/verify.env.sh"
+          python3 dev/ci/native-aot/verify-macos.py --macos-x86-64-only \
+            2>&1 | tee "$REML_NATIVE_AOT_RUN/logs/verify.log"
+      - name: 試験記録と代表の実行ファイルを収集
+        if: always()
+        run: |
+          work="$RUNNER_TEMP/reml-native-aot-macho"
+          out="$work/repro"
+          mkdir -p "$out"
+          if test -d "$work/logs"; then cp -R "$work/logs" "$out/"; fi
+          if test -f "$work/logs/tools.sha256"; then cp -R "$work/tools" "$out/"; fi
+          for run in "$work"/tmp/reml-native-aot-verify-*; do
+            test -d "$run" || continue
+            find "$run" -maxdepth 1 -type f \( -name '*.reml' -o -name '*.json' -o -name '*.stderr' -o -name '*.stdout' -o -name '*.tsv' \) -exec cp {} "$out/" \;
+            for backend in llvm qbe cranelift; do
+              dir="$run/macho-$backend-lld"
+              if test -f "$dir/program"; then
+                mkdir -p "$out/$backend"
+                cp "$dir/"{program,module.o,module.mir.json} "$out/$backend/"
+              fi
+            done
+          done
+          git rev-parse HEAD > "$out/git-head.txt"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | xargs -0 shasum -a 256 > SHA256SUMS)
+          COPYFILE_DISABLE=1 tar -C "$out" -czf "$work/repro.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          retention-days: 3
+          name: reml-native-aot-macos-x86-64
+          path: ${{ runner.temp }}/reml-native-aot-macho/repro.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  native-aot-macho-x86-64-replay:
+    name: ネイティブ AOT / Intel Mac Mach-O の復元と実行
+    needs: native-aot-macho-x86-64
+    runs-on: macos-15-intel
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: reml-native-aot-macos-x86-64
+          path: ${{ runner.temp }}/reml-native-aot-replay
+      - name: SHA-256、署名、実行結果を照合
+        run: |
+          work="$RUNNER_TEMP/reml-native-aot-replay"
+          mkdir "$work/repro"
+          tar -xzf "$work/repro.tar.gz" -C "$work/repro"
+          cd "$work/repro"
+          shasum -a 256 -c SHA256SUMS
+          for backend in llvm qbe cranelift; do
+            codesign --verify "$backend/program"
+            status=0
+            "./$backend/program" > "$work/$backend.stdout" 2> "$work/$backend.stderr" || status=$?
+            test "$status" -eq 42
+            cmp "macho-$backend-lld-program.stdout" "$work/$backend.stdout"
+            cmp "macho-$backend-lld-program.stderr" "$work/$backend.stderr"
+            printf '%s 終了値 %s と標準出力・標準エラーの一致を確認\n' "$backend" "$status"
+          done
+
+  windows-native-aot:
+    if: inputs.target == 'windows-x86-64'
+    name: Windows MSVC runtime / MIR / AOT / ORC / package
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy,rustfmt
+      - name: Cache pinned LLVM archive
+        uses: actions/cache@v4
+        with:
+          path: ~/llvm19
+          key: windows-llvm-19.1.7-msvc-v1
+      - name: Install pinned full LLVM 19.1.7
+        shell: pwsh
+        run: |
+          $llvmParent = Join-Path $env:USERPROFILE 'llvm19'
+          $llvmConfig = Get-ChildItem $llvmParent -Recurse -Filter llvm-config.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $llvmConfig) {
+            New-Item -ItemType Directory -Force -Path $llvmParent | Out-Null
+            $archive = Join-Path $env:RUNNER_TEMP 'llvm-19.1.7.tar.xz'
+            Invoke-WebRequest -Uri 'https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/clang+llvm-19.1.7-x86_64-pc-windows-msvc.tar.xz' -OutFile $archive
+            tar -xf $archive -C $llvmParent
+            $llvmConfig = Get-ChildItem $llvmParent -Recurse -Filter llvm-config.exe | Select-Object -First 1
+          }
+          $llvmBin = Split-Path -Parent $llvmConfig.FullName
+          $llvmBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "LLVM_CONFIG=$($llvmConfig.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Core Wasm 用 LLVM をキャッシュ
+        uses: actions/cache@v4
+        with:
+          path: ~/llvm19-wasm
+          key: windows-wasm-llvm-19.1.3-x64-1077267c
+      - name: Core Wasm 用 LLVM 19.1.3 を照合して設定
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $archiveName = 'LLVM-19.1.3-Windows-X64'
+          $parent = Join-Path $env:USERPROFILE 'llvm19-wasm'
+          $root = Join-Path $parent $archiveName
+          $llc = Join-Path $root 'bin/llc.exe'
+          $clang = Join-Path $root 'bin/clang.exe'
+          $wasmLd = Join-Path $root 'bin/wasm-ld.exe'
+          $include = Join-Path $root 'lib/clang/19/include'
+          $logs = Join-Path $env:RUNNER_TEMP 'reml-native-aot-win64/logs'
+          New-Item -ItemType Directory -Force $logs | Out-Null
+          if (@($llc, $clang, $wasmLd, (Join-Path $include 'stdint.h')).Where({ -not (Test-Path -LiteralPath $_ -PathType Leaf) })) {
+            $archive = Join-Path $env:RUNNER_TEMP "$archiveName.tar.xz"
+            if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
+              Invoke-WebRequest -Uri "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.3/$archiveName.tar.xz" -OutFile $archive
+            }
+            $expected = '1077267ca353a1e236055ed4b57d6a404d09c40b01bd27dc882870395cdc1aae'
+            if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+              throw 'Core Wasm 用 LLVM の配布アーカイブの SHA-256 が一致しません。'
+            }
+            New-Item -ItemType Directory -Force $parent | Out-Null
+            tar -xf $archive -C $parent "$archiveName/bin/llc.exe" "$archiveName/bin/clang.exe" "$archiveName/bin/wasm-ld.exe" "$archiveName/lib/clang/19/include"
+          }
+          $llcVersion = & $llc --version
+          $clangTargets = & $clang --print-targets
+          @($llcVersion; $clangTargets; (& $clang --version); (& $wasmLd --version)) |
+            Set-Content (Join-Path $logs 'core-wasm-llvm.log') -Encoding utf8
+          Get-FileHash -Algorithm SHA256 -LiteralPath @($llc, $clang, $wasmLd) |
+            Export-Csv -NoTypeInformation (Join-Path $logs 'core-wasm-llvm.sha256.csv')
+          if (-not ($llcVersion -match '^\s*wasm32\s+-') -or -not ($clangTargets -match '^\s*wasm32\s+-')) {
+            throw 'Core Wasm 用の llc と clang には wasm32 の登録が必要です。'
+          }
+          @("REML_WASM_LLC=$llc", "REML_WASM_CLANG=$clang", "REML_WASM_LD=$wasmLd") |
+            Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Install PCRE2 x64-windows
+        shell: pwsh
+        run: |
+          $vcpkgRoot = $env:VCPKG_INSTALLATION_ROOT
+          & (Join-Path $vcpkgRoot 'vcpkg.exe') install pcre2:x64-windows
+          "VCPKG_ROOT=$vcpkgRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PCRE2_PREFIX=$vcpkgRoot\installed\x64-windows" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CMAKE_PREFIX_PATH=$vcpkgRoot\installed\x64-windows" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          (Join-Path $vcpkgRoot 'installed\x64-windows\bin') | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            compiler/text-core
+            runtime/core
+            .
+            runtime/hosts/adapter
+            tools/bindgen
+            dev/xtask
+            compiler/interpreter
+            compiler/backend/llvm
+            compiler/frontend
+            runtime
+            compiler/execution
+            tools/reml
+      - name: Verify Windows compiler prerequisites
+        shell: pwsh
+        run: ./dev/toolchains/check-windows-bootstrap-env.ps1 -FailOnMissing
+      - name: Build and test all Windows compiler engines
+        shell: pwsh
+        run: ./dev/toolchains/build-windows-compiler.ps1
+      - name: Stage and smoke-test checkout-independent package
+        shell: pwsh
+        run: ./dev/toolchains/package-windows-compiler.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'reml-native-aot-win64/tools')
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: make curl xz mingw-w64-ucrt-x86_64-gcc
+      - name: Windows x64 用の固定版 QBE をビルド
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          work="$(cygpath -u "$RUNNER_TEMP")/reml-native-aot-win64"
+          mkdir -p "$work/build" "$work/tools" "$work/logs"
+          cd "$work/build"
+          curl -fLsS https://c9x.me/compile/release/qbe-1.3.tar.xz -o qbe-1.3.tar.xz
+          printf '%s  qbe-1.3.tar.xz\n' d587905d620dc5e1d2bfa7c2cc642b9b837aa89a3188c6e37b53d756cf66e320 |
+            sha256sum -c - | tee "$work/logs/qbe-release.log"
+          tar -xf qbe-1.3.tar.xz
+          gcc --version > "$work/logs/qbe-compiler.log"
+          make -C qbe-1.3 -j 2 CC=gcc LDFLAGS=-static 2>&1 | tee "$work/logs/qbe-build.log"
+          cp qbe-1.3/qbe.exe "$work/tools/qbe.exe"
+      - name: Windows x64 の PE と C ABI を公開 CLI で検証
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          . ./dev/toolchains/setup-windows-toolchain.ps1 -NoCheck
+          $work = Join-Path $env:RUNNER_TEMP 'reml-native-aot-win64'
+          $tools = Join-Path $work 'tools'
+          $logs = Join-Path $work 'logs'
+          $llvm = Split-Path $env:LLVM_CONFIG
+          $llvmTools = 'clang.exe', 'clang-cl.exe', 'lld-link.exe', 'llc.exe', 'opt.exe', 'llvm-mc.exe', 'llvm-lib.exe', 'llvm-nm.exe', 'llvm-readobj.exe'
+          $toolPaths = $llvmTools | ForEach-Object { Join-Path $llvm $_ }
+          $env:PATH = "$llvm;$env:PATH"
+          $verifier = (Resolve-Path 'dev/ci/native-aot/verify-macos.py').Path
+          $pinnedLinkerDirectory = Join-Path $tools 'fixed linker'
+          New-Item -ItemType Directory $pinnedLinkerDirectory | Out-Null
+          Copy-Item (Join-Path $llvm 'lld-link.exe') $pinnedLinkerDirectory
+          $env:REML_LLD_LINK = Join-Path $pinnedLinkerDirectory 'lld-link.exe'
+          $env:REML_TEST_CLI = Join-Path $tools 'reml.exe'
+          $env:REML_QBE = Join-Path $tools 'qbe.exe'
+          $env:REML_CLANG = Join-Path $llvm 'clang.exe'
+          $env:REML_CLANG_CL = Join-Path $llvm 'clang-cl.exe'
+          $env:REML_LLC = Join-Path $llvm 'llc.exe'
+          $env:REML_LLVM_OPT = Join-Path $llvm 'opt.exe'
+          $env:REML_LLVM_MC = Join-Path $llvm 'llvm-mc.exe'
+          $replayTools = Join-Path $tools 'replay-tools'
+          New-Item -ItemType Directory $replayTools | Out-Null
+          Copy-Item -LiteralPath $env:REML_LLVM_OPT -Destination $replayTools
+          $env:TEMP = Join-Path $work 'tmp'
+          $env:TMP = $env:TEMP
+          New-Item -ItemType Directory $env:TEMP | Out-Null
+          $selectedLinker = (& $env:REML_CLANG_CL "/clang:-B$pinnedLinkerDirectory/" -print-prog-name=lld-link).Trim()
+          if (-not $selectedLinker.EndsWith('.exe', [StringComparison]::OrdinalIgnoreCase)) {
+            $selectedLinker += '.exe'
+          }
+          $selectedLinker = [IO.Path]::GetFullPath($selectedLinker)
+          if ($selectedLinker -ne $env:REML_LLD_LINK -or -not (Test-Path -LiteralPath $selectedLinker -PathType Leaf)) {
+            throw "clang-cl が固定した lld-link を選びませんでした: $selectedLinker"
+          }
+          $sdk = Join-Path "${env:ProgramFiles(x86)}\Windows Kits\10\Lib" $env:WindowsSDKVersion
+          if (-not (Test-Path $sdk -PathType Container)) { throw "Windows SDK が見つかりません: $sdk" }
+          @(
+            "commit $env:GITHUB_SHA"
+            "run $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+            "host $env:RUNNER_OS $env:RUNNER_ARCH"
+            "build profile debug"
+            "Windows SDK $sdk"
+            "MSVC $env:VCINSTALLDIR"
+            "C LIB $env:LIB"
+            "PCRE2 $env:PCRE2_PREFIX"
+            "resolved lld-link $selectedLinker"
+            (rustc -Vv)
+            (& $env:REML_CLANG_CL --version)
+            (& $env:REML_LLD_LINK --version)
+            (& $env:REML_QBE -t amd64_win -t '?')
+          ) | Set-Content (Join-Path $logs 'toolchain.log') -Encoding utf8
+          Get-FileHash -Algorithm SHA256 -LiteralPath $toolPaths |
+            Export-Csv -NoTypeInformation (Join-Path $logs 'host-llvm.sha256.csv')
+          Get-ChildItem $tools -File -Recurse | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), [IO.Path]::GetRelativePath($tools, $_.FullName)
+          } | Set-Content (Join-Path $logs 'tools.sha256') -Encoding utf8
+          $pcre2Bin = Join-Path $env:PCRE2_PREFIX 'bin'
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_.TrimEnd('\') -ine $pcre2Bin }) -join ';'
+          Remove-Item Env:VCPKG_ROOT
+          Push-Location $work
+          try {
+            $env:REML_VERIFY_WORK_DIR = Join-Path $logs 'package-smoke'
+            python $verifier --windows-x86-64-package-smoke
+            $env:REML_VERIFY_WORK_DIR = Join-Path $work 'checks'
+            python $verifier --windows-x86-64-only | Tee-Object (Join-Path $logs 'matrix.log')
+          } finally {
+            Pop-Location
+          }
+          $packagedDllHash = (Get-FileHash (Join-Path $tools 'pcre2-8.dll')).Hash
+          Get-ChildItem $env:REML_VERIFY_WORK_DIR -Directory -Filter 'pe-*' | ForEach-Object {
+            $dll = Join-Path $_.FullName 'pcre2-8.dll'
+            if (Test-Path (Join-Path $_.FullName 'program.exe') -PathType Leaf) {
+              if ((Get-FileHash -LiteralPath $dll).Hash -ne $packagedDllHash) {
+                throw "同梱した PCRE2 DLL と一致しません。 $dll"
+              }
+            }
+          }
+          Get-ChildItem $env:REML_VERIFY_WORK_DIR -Filter program.exe -File -Recurse |
+            ForEach-Object { Get-AuthenticodeSignature -LiteralPath $_.FullName } |
+            Select-Object Path, Status |
+            Export-Csv -NoTypeInformation (Join-Path $logs 'pe-signatures.csv')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          retention-days: 3
+          name: reml-native-aot-windows-x86-64
+          path: |
+            ${{ runner.temp }}/reml-native-aot-win64/logs/
+            ${{ runner.temp }}/reml-native-aot-win64/tools/
+            ${{ runner.temp }}/reml-native-aot-win64/checks/
+          if-no-files-found: warn
+
+  windows-native-aot-replay:
+    name: Windows x64 の PE 成果物を復元して実行
+    needs: windows-native-aot
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: reml-native-aot-windows-x86-64
+          path: ${{ runner.temp }}/reml-native-aot-win64-replay
+      - name: 復元したパッケージと PE を照合して実行
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'reml-native-aot-win64-replay'
+          $tools = Join-Path $work 'tools'
+          $logs = Join-Path $work 'logs'
+          $expected = @{}
+          Get-Content -LiteralPath (Join-Path $logs 'tools.sha256') | ForEach-Object {
+            if ($_ -notmatch '^([0-9a-fA-F]{64})  (.+)$') {
+              throw 'tools.sha256 の書式が不正です。'
+            }
+            $digest, $relativePath = $Matches[1], $Matches[2]
+            if ($expected.ContainsKey($relativePath)) {
+              throw "tools.sha256 に重複したパスがあります。 $relativePath"
+            }
+            $expected[$relativePath] = $digest
+          }
+          $files = @(Get-ChildItem -LiteralPath $tools -File -Recurse -Force)
+          if ($files.Count -eq 0 -or $files.Count -ne $expected.Count) {
+            throw '復元したパッケージのファイル数が tools.sha256 と一致しません。'
+          }
+          foreach ($file in $files) {
+            $relativePath = [IO.Path]::GetRelativePath($tools, $file.FullName)
+            if ($expected[$relativePath] -ne (Get-FileHash -LiteralPath $file.FullName).Hash) {
+              throw "復元したパッケージの SHA-256 が一致しません。 $relativePath"
+            }
+          }
+          $verifier = (Resolve-Path 'dev/ci/native-aot/verify-macos.py').Path
+          $env:REML_TEST_CLI = Join-Path $tools 'reml.exe'
+          $env:REML_LLVM_OPT = Join-Path $tools 'replay-tools/opt.exe'
+          Push-Location $work
+          try {
+            $env:REML_VERIFY_WORK_DIR = Join-Path $work 'replayed/package'
+            python $verifier --windows-x86-64-package-smoke (Join-Path $logs 'package-smoke')
+            $env:REML_VERIFY_WORK_DIR = Join-Path $work 'replayed/pe'
+            python $verifier --windows-x86-64-replay (Join-Path $work 'checks')
+          } finally {
+            Pop-Location
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 3
+          name: reml-native-aot-windows-x86-64-replay
+          path: ${{ runner.temp }}/reml-native-aot-win64-replay/replayed/
+          if-no-files-found: error

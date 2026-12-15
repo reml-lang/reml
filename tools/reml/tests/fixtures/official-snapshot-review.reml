@@ -1,0 +1,10 @@
+use package(OfficialTesting).official.testing.snapshot as Review
+
+type SnapshotValue = { message: Str }
+
+fn main() -> Int {
+  let value: SnapshotValue = { message: "accepted" }
+  match Review.assert_snapshot("session", value, SnapshotPolicy.Update) with
+    | Ok(_) -> 0
+    | Err(error) -> { let _ = println(error.code); 1 }
+}

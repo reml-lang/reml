@@ -1,0 +1,7 @@
+use std.errors
+
+module Spec.Matrix.S1_1.B1.ModuleHeaderMisplaced
+
+fn main() -> Int {
+  0
+}

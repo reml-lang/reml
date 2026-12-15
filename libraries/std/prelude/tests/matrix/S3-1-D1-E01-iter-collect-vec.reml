@@ -1,0 +1,14 @@
+module Spec.Matrix.S3_1.D1.IterCollectBuffer
+
+use std.collections.buffer as Work
+use std.collections.list as ListOps
+
+fn main() -> int {
+  let values = ListOps.empty() |> ListOps.push_back(1) |> ListOps.push_back(2)
+  match Work.from_iter(ListOps.iter(values)) with
+  | Ok(buffer) -> {
+    Work.push(buffer, 3)
+    if Work.len(buffer) == 3 && buffer[0] == 1 && buffer[2] == 3 then 0 else 1
+  }
+  | Err(_) -> 1
+}

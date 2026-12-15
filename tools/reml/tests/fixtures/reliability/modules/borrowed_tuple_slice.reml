@@ -1,0 +1,40 @@
+type alias Point = (float, float)
+type alias Sample = (int, Point)
+
+fn weighted_sum(points: &Point[]) -> float {
+  var sum = 0.0
+  for (x, y) in points do sum += x * y
+  sum
+}
+
+fn selected_sum(samples: &Sample[]) -> float {
+  var sum = 0.0
+  for (tag, (x, y)) in samples {
+    if tag == 0 then { continue }
+    if tag == 2 then { break }
+    sum += x * y
+  }
+  sum
+}
+
+fn same<T: Copy>(value: T) -> T = value
+fn tagged<T: Copy>(value: T) -> (T, bool) = same((value, true))
+
+fn main() -> int {
+  let points: Point[2] = [(1.0, 2.0), (3.0, 4.0)]
+  let empty: Point[0] = []
+  if weighted_sum(points) != 14.0 || weighted_sum(empty) != 0.0 then return 1
+  if len(points) != 2 || points[0].1 != 2.0 then return 2
+
+  let samples: Sample[4] = [(0, (1.0, 3.0)), (1, (2.0, 3.0)), (2, (5.0, 7.0)), (1, (2.0, 8.0))]
+  if selected_sum(samples) != 6.0 then return 3
+
+  let ((x, y), present) = tagged((2.0, 3.0))
+  if !present || x * y != 6.0 then return 4
+
+  let buffer: Point[*] = [(1.0, 2.0), (3.0, 4.0), *]
+  var sum = 0.0
+  for (x, y) in buffer do sum += x * y
+  if sum != 14.0 then return 5
+  0
+}

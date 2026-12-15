@@ -1,0 +1,13 @@
+pub fn delta(a: i32, b: i32) -> i32 = a - b
+pub fn high(a: u32) -> u32 = a
+pub fn wide() -> u64 = 9223372036854775850
+pub fn ratio(a: f64, b: f64) -> f64 = a / b
+pub fn note() -> () { let _ = std.io.println("公開関数") }
+
+fn main() -> i64 {
+  if delta(-30, 12) != -42 then { return 1 }
+  if high(2147483690) != 2147483690 then { return 2 }
+  if wide() != 9223372036854775850 then { return 3 }
+  note()
+  ratio(84.0, 2.0) as i64
+}

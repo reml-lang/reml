@@ -1,0 +1,21 @@
+module Runtime.Smoke.AuthoringParsePortableFirst
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let limits: ParseLimits = Parse.parse_limits.new(64, 64, 64, 64, 64)
+  let pure: Parser<Int> = Parse.parser.pure(7)
+  let cut: Parser<Int> = Parse.parser.cut(pure)
+  let mapped: Parser<Int> = Parse.parser.map(cut, |value| value)
+  let chosen: Parser<Int> = Parse.parser.or(mapped, Parse.parser.pure(8))
+  let recovered: Parser<Int> = Parse.parser.recover(chosen, Parse.eof(), 9)
+  let parser: Parser<List<Int>> = Parse.parser.repeat(recovered, 1, Some(2))
+  let _all: ParseResult<List<Int>> = Parse.parse_all(parser, "", limits)
+  println("portable parse all=ok")
+  let prefix_limits: ParseLimits = Parse.parse_limits.new(64, 64, 64, 64, 64)
+  let prefix_parser: Parser<Int> = Parse.parser.pure(10)
+  let _prefix: ParseResultWithRest<Int> = Parse.parse_prefix(prefix_parser, "tail", prefix_limits)
+  println("portable parse prefix=ok")
+  println("portable parse first=ok")
+  0
+}

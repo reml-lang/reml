@@ -1,0 +1,12 @@
+module Spec.StdConcurrency.ThreadEffectAudit.StdConcurrencyAliasRuntimeFallback
+
+use builtin.std.errors
+
+effect Thread : fiber {
+  operation yield : Unit -> Unit
+}
+
+fn main() -> Int {
+  perform std.concurrency.Thread::yield(())
+  0
+}

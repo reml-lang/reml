@@ -1,0 +1,50 @@
+module Runtime.Smoke.AuthoringPathPortableTestThird
+
+// C2 fresh AOT fixture: PathStyle constants, pure constructors, filesystem
+// existence, and safe/unsafe symlink classification.
+
+use std.path as Path
+
+fn confirms(path: Path, expected: Bool) -> Bool !{io, io.blocking} {
+  match Path.exists(path) with
+  | Ok(present) -> present == expected
+  | Err(_) -> false
+}
+
+fn main() -> Int {
+  let root = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-path-portable-std-test-only-003/runtime-fixture"
+  let plain = Path.from_string(root + "/plain.txt")
+  let missing = Path.from_string(root + "/missing.txt")
+
+  match Path.join_paths_str(["srv", "app", "..", "cache"], Path.POSIX) with
+  | Err(_) -> 1
+  | Ok(posix_joined) -> match Path.normalize_path_str("a/b/../c", Path.WINDOWS) with
+    | Err(_) -> 2
+    | Ok(windows_normalized) -> match Path.normalize_path_str("a/./b", Path.NATIVE) with
+      | Err(_) -> 3
+      | Ok(native_normalized) -> match Path.path(root + "/plain.txt") with
+        | Err(_) -> 4
+        | Ok(plain_buf) -> match Path.path(root + "/safe-link") with
+          | Err(_) -> 5
+          | Ok(safe_link) -> match Path.path(root + "/unsafe-link") with
+            | Err(_) -> 6
+            | Ok(unsafe_link) -> match Path.is_safe_symlink(plain_buf) with
+              | Err(_) -> 7
+              | Ok(plain_is_link) -> match Path.is_safe_symlink(safe_link) with
+                | Err(_) -> 8
+                | Ok(safe) -> match Path.is_safe_symlink(unsafe_link) with
+                  | Ok(_) -> 9
+                  | Err(error) -> match error.kind with
+                    | PathSecurityErrorKind.SymlinkViolation -> {
+                        if posix_joined == "srv/cache" &&
+                           windows_normalized == "a\\c" &&
+                           native_normalized == "a/b" &&
+                           confirms(plain, true) &&
+                           confirms(missing, false) &&
+                           !plain_is_link &&
+                           safe
+                        then { println("portable path test third=ok"); 0 }
+                        else { println("portable path test third=value-ng"); 10 }
+                      }
+                    | _ -> 11
+}

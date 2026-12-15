@@ -1,0 +1,12 @@
+[
+  {
+    "counter": 3,
+    "declarations": [
+      "declare ptr @reml_std_parse_comment_block_v1(ptr, ptr, i1)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Alloca { result: \"%str_arg2\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg2\", value: \"%arg1\" }, Call { result: Some(\"%lex_comment_block3\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_comment_block_v1\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%str_arg2\"), (\"i1\", \"%arg2\")] }]",
+    "kind": "LexCommentBlock",
+    "operand": "%lex_comment_block3",
+    "type": "ptr"
+  }
+]

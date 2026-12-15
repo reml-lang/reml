@@ -1,0 +1,68 @@
+# G5 lexer engine / lossless token stream evidence
+
+更新日時: 2026-08-29 13:36 JST
+
+状態: `G5 pass`
+
+## 1. Canonical implementation
+
+`reml_parse_plan::lexer_engine` にG4 `LexerSpec`を消費する共有engineを実装した。patternはstate上限付きThompson NFAへcompileし、epsilon closureとmatcher scratchをtokenization間で再利用する。各位置では全active ruleの最長一致、同長時priorityを比較し、未決着tieはrule順へfallbackせず`parse.lexer.rule_ambiguous`で停止する。
+
+Unicode propertyは`regex-syntax 0.8.8`のUnicode 16.0.0 tableをcompile時にscalar rangeへ展開する。`Nd`を`is_numeric`で近似したり、Han/Latin等のscriptを手書き部分範囲で代用しない。Arabic-Indic decimal、NumberだがNdでないsuperscript、CJK Extension Hをoracleに含めた。
+
+## 2. Token / diagnostic / ownership
+
+`LexerOutput`は全tokenとdiagnosticを一度だけ保持し、semantic、lossless、named channelを射影する。invalid characterも`token_kind = null`のlossless tokenとしてspanを失わない。tokenのsource id、rule name、modeはimmutable共有文字列にし、1 tokenごとの文字列allocationを避けた。
+
+位置はUTF-8 byte half-open span、1-origin line/Unicode scalar column、CRLF一改行でG4契約と一致する。invalid UTF-8/character、unterminated mode、mode underflow/overflow、token/pattern state上限、runtime ambiguityはstable codeとspanを返し、panicや部分successへ変換しない。
+
+## 3. Public engine parity
+
+公開面にopaque `LexerSpec` / `LexerOutput`と3 operationを追加した。
+
+- `std.parse.lexer_spec.decode`
+- `std.parse.tokenize`
+- `std.parse.lexer_output.to_json`
+
+frontend contract/typecheck、MIR interpreter、LLVM direct route、Rust runtime ABIを接続した。runtime ABIはRust `Box`をnative refcountへ渡さず、canonical JSONをnative所有文字列としてcarrierにする。compile cacheはcanonical JSON key、最大256件であり、満杯時はcacheを無制限成長させず再compileする。
+
+`tests/examples/runtime_smoke/std-parse-declarative-lexer-g5-smoke.reml`から生成したMIRをinterpreterとnative AOTで実行し、semantic/lossless JSONをbyte-identicalに得た。`interpreter-native.diff`は空で、両processはexit 0である。
+
+## 4. Corpus / safety
+
+- keyword対identifier、`==`対`=`、Unicode XID
+- JSON subsetのUnicode escapeとnumber parts
+- nested comment、unterminated comment
+- template/string mode、escaped quote、push/pop
+- trivia保持、hidden除外、named channel射影
+- invalid UTF-8/character、CRLF/emoji position
+- token bytes、pattern states、mode depth、unknown Unicode value
+- 同一入力32回のtoken/diagnostic完全一致
+
+## 5. Performance
+
+1 MiB Unicode/config lossless workloadをwarm-up 2回、7 processで測定した。273,540 tokenと全spanを保持する。
+
+| metric | result | budget | judgment |
+|---|---:|---:|---|
+| median elapsed | 66.792 ms | reference only | pass |
+| median throughput | 15,699,184 bytes/s | 10,332,095 bytes/s以上 | pass |
+| maximum RSS | 168,624,128 bytes | 201,326,592 bytes以下 | pass |
+
+初回のscalar単位regex/BTreeSet allocation版は約2.4 MB/sでfailした。Unicode完全性を落とさずrange展開、closure/scratch再利用、metadata共有へ直してから同じ測定を取り直した。raw CSV/resource logと`benchmark-summary.csv`は`reports/build-artifacts/std-parse-practicalization/g5-lexer-20260829/`にある。
+
+## 6. Verification
+
+- `reml_parse_plan`: 21 tests pass、clippy `-D warnings` pass
+- interpreter: 42 lib tests + 3 fuzz harness tests + unsupported fixture pass
+- runtime parse scope: 25 tests pass
+- frontend declarative lexer typecheck/MIR emission: pass
+- backend direct route classification: 153 values、20 direct / 119 custom / 14 unsupported
+- stdlib projection: 135 files pass
+- public MIR interpreter: exit 0
+- native AOT compile/link/run: exit 0
+- interpreter/native stdout differential: empty
+
+## 7. G5 / G6 boundary
+
+G5はtext lexerとlossless token streamを閉じた。typed token cursor、token parser primitive、bytes input、lexer→parser source mappingはG6であり、JSON bootstrap APIだけを理由にtoken parsingが実用化済みとはしない。JSON/config corpusのrecursive parsingとrecoveryもG6/G7に残す。

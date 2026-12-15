@@ -1,0 +1,31 @@
+module Runtime.Smoke.StdCanonicalToolsTestTestParserAstAny
+
+use std.parse as Parse
+use std.tools.test as Test
+
+type AstMatcher =
+  | Any
+
+type DslExpectation =
+  | Ast(AstMatcher)
+
+type DslCase = {
+  source: Str,
+  expect: DslExpectation,
+}
+
+fn parser() -> Parser<Int> {
+  Parse.ok(1)
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-tools-test-test-parser-ast-any] start")
+  let expectation = Test.expectation.ast(Test.matcher.any())
+  let parser_case = Test.case("ast-any", "ignored", expectation)
+  let outcome = Test.test_parser(parser(), [parser_case])
+  let code = match outcome with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  let _ = println("[std-canonical-tools-test-test-parser-ast-any] checkpoint: consumed")
+  code
+}

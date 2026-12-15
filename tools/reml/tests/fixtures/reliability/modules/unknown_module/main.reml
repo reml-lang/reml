@@ -1,0 +1,3 @@
+module main
+use package.Missing as Missing
+fn main() -> Int { Missing.answer() }

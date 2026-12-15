@@ -1,0 +1,20 @@
+module Runtime.Smoke.AuthoringConcurrencyTaskScopeOwner
+
+use std.concurrency.task as Task
+
+fn scoped() -> Result<Int, AsyncError> {
+  Task.with_task_scope_options(
+    {
+      join_timeout: None,
+      cancel_on_timeout: true,
+      origin: Some("p13-016.task-scope"),
+    },
+    |_scope| Ok(42)
+  )
+}
+
+fn main() -> Int {
+  match scoped() with
+    | Ok(value) -> if value == 42 { 0 } else { 2 }
+    | Err(_) -> 1
+}

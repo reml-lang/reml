@@ -1,0 +1,26 @@
+module tooling.e2e.handler_env_capture_min
+
+
+effect State : state {
+  operation get : Unit -> Int
+}
+
+fn eval(x: Int) -> Result<Int, Str> =
+  handle perform State.get(()) with handler State {
+    operation get(resume) {
+      let x = 1
+      resume(x)
+    }
+    return value {
+      Ok(value + x)
+    }
+  }
+
+pub fn main() -> Int {
+  let x = 10
+  let result = eval(x)
+  match result with
+    | Ok(value) ->
+      if value == 11 then 0 else 1
+    | Err(_) -> 2
+}

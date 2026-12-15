@@ -1,0 +1,27 @@
+module Runtime.Smoke.AuthoringParseRecoveryProfileLifecycle
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let original = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 3)
+  let copied = original
+  let updated = Parse.recovery_profile.with_sync_token(copied, ";")
+  let original_config = Parse.run_config.with_recovery(Parse.run_config.default(), original)
+  let updated_config = Parse.run_config.with_recovery(Parse.run_config.default(), updated)
+  let first = Parse.run(Parse.string("x"), "x", original_config)
+  let second = Parse.run(Parse.string("y"), "y", updated_config)
+  let first_ok = match first.value with
+    | Some("x") -> true
+    | _ -> false
+  let second_ok = match second.value with
+    | Some("y") -> true
+    | _ -> false
+
+  if first_ok && second_ok then {
+    println("authoring parse recovery profile lifecycle=ok")
+    0
+  } else {
+    println("authoring parse recovery profile lifecycle=ng")
+    1
+  }
+}

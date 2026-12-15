@@ -1,0 +1,5 @@
+module Reliability.Main
+
+use package.Reliability.Helper as Helper
+
+fn main() -> Int { Helper.answer() - 42 }

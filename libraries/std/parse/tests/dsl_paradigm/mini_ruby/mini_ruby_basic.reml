@@ -1,0 +1,35 @@
+module Examples.DslParadigm.MiniRuby.Basic
+
+// std.parse.embedded / std.parse.embedded を利用する最小例。
+use std.errors
+use std.parse.embedded
+use std.parse.embedded
+
+type RubyValue =
+  | StrValue(GcRef<string>)
+  | IntValue(int)
+
+let string_class = Object.class_builder("String")
+  .method("length", |_, _| { Ok(IntValue(5)) })
+  .build()
+
+fn run_string_length(scope: RootScope) -> Result<int, DispatchError> {
+  match Gc.alloc(scope, "remly") with
+    | Ok(text) -> {
+      let obj = { table: string_class, payload: StrValue(text), shape_id: 1 }
+      let value = Object.call(obj, "length", [], None)
+      match value with
+        | IntValue(size) -> Ok(size)
+        | _ -> Ok(0)
+    }
+    | Err(_) -> Err({ kind: DispatchErrorKind.RuntimeFailure, message: "gc_failed" })
+}
+
+fn main() -> int {
+  let heap = Gc.new(GcStrategy.Arena)
+  Gc.with_scope(heap, |scope| {
+    match run_string_length(scope) with
+    | Ok(value) -> value
+    | Err(_) -> 0
+  })
+}

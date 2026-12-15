@@ -1,0 +1,10 @@
+module Book.V05.NonExhaustiveOption
+
+fn optional_pages(pages: int) -> Option<int> {
+  if pages > 0 then Some(pages) else None
+}
+
+fn main() -> int {
+  match optional_pages(0) with
+  | Some(value) -> value
+}

@@ -1,0 +1,7 @@
+fn process_large_dataset(data: Iter<Record>) -> Result<Summary, ProcessError> =
+  data
+    |> Iter.buffered(1000)  // 1000件先読みバッファ
+    |> std.collections.iter.map(validate_record)
+    |> std.collections.iter.try_fold(Summary.empty(), |summary, record| {
+        summary.update(try record)
+      })

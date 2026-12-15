@@ -1,0 +1,11 @@
+{
+  "counter": 3,
+  "declarations": [
+    "declare ptr @reml_std_parse_config_lexeme_v1(ptr, ptr)",
+    "declare ptr @reml_call(ptr, i64, ptr)",
+    "declare void @reml_std_parse_parser_release(ptr)"
+  ],
+  "instructions": "[Located { instr: Call { result: Some(\"%call2\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%make_parser\"), (\"i64\", \"0\"), (\"ptr\", \"null\")] }, debug_expr_id: 1 }, Located { instr: Call { result: Some(\"%call1\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%make_profile\"), (\"i64\", \"0\"), (\"ptr\", \"null\")] }, debug_expr_id: 0 }, Call { result: Some(\"%lex_config_lexeme3\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_config_lexeme_v1\", args: [(\"ptr\", \"%call1\"), (\"ptr\", \"%call2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@reml_std_parse_parser_release\", args: [(\"ptr\", \"%call2\")] }]",
+  "operand": "%lex_config_lexeme3",
+  "type": "ptr"
+}

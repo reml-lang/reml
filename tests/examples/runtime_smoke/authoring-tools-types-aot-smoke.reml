@@ -1,0 +1,31 @@
+module Runtime.Smoke.AuthoringToolsTypesAot
+
+use std.tools.lsp as Lsp
+
+fn keep_context(value: ContextBridge) -> ContextBridge { value }
+fn keep_signature(value: DslExportSignature<Json>) -> DslExportSignature<Json> { value }
+fn keep_bounds(value: DslStageBounds) -> DslStageBounds { value }
+fn format_code(value: OutputFormat) -> Int {
+  match value with
+  | OutputFormat.Json -> 0
+  | OutputFormat.Markdown -> 1
+  | OutputFormat.Human -> 2
+}
+
+fn main() -> Int {
+  let position = Lsp.position(1, 2)
+  let position_copy = position
+  let range = Lsp.range(1, 2, 3, 4)
+  let range_copy = range
+  let severity = Lsp.DiagnosticSeverity.Warning
+  let severity_copy = severity
+  let diagnostic = Lsp.diagnostic(range_copy, severity_copy, "tools")
+  let diagnostic_copy = diagnostic
+  let server = Lsp.server
+  let server_copy = server
+  let _ = position_copy
+  let _ = diagnostic_copy
+  let _ = server_copy
+  let _ = println("authoring tools types aot=ok")
+  format_code(OutputFormat.Json)
+}

@@ -1,0 +1,16 @@
+pub type AsyncIter<T>
+pub type AsyncResult<T>
+pub type Bytes
+pub type IoError
+pub type Path
+
+trait Reader {}
+trait Writer {}
+
+// 同期 IO を非同期コンテキストで使用
+fn async_read<R: Reader>(reader: R) -> AsyncResult<Bytes>          // `effect {io.async}`
+fn async_write<W: Writer>(writer: W, data: Bytes) -> AsyncResult<Int> // `effect {io.async}`
+
+// バッチ処理とストリーミング
+fn batch_process_files<T>(paths: List<Path>, processor: (Path) -> Result<T, IoError>) -> AsyncResult<List<T>>
+fn stream_file_contents(path: Path) -> AsyncResult<AsyncIter<Bytes>>

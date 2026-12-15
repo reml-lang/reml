@@ -1,0 +1,13 @@
+fn position(value: i64) -> i64 {
+  let _ = std.io.println("添字を評価")
+  value
+}
+fn sum(values: &i64[], last: i64) -> i64 {
+  values[position(0)] + values[position(last)]
+}
+fn main() -> i64 {
+  let values = [10, 7, 11]
+  let first = values[position(0)]
+  let last = values[position(2)]
+  first + last + sum(values, 2)
+}

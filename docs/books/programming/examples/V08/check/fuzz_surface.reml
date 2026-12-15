@@ -1,0 +1,16 @@
+module Book.V08.FuzzSurface
+
+use std.tools.test as Test
+use std.text as Text
+
+fn main() -> int {
+  let seed = Text.utf8.encode("book-v08-seed")
+  let config = {
+    seed : seed,
+    max_cases : 8,
+    max_bytes : 16,
+  }
+  match Test.fuzz_bytes(config, |_| Ok(())) with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

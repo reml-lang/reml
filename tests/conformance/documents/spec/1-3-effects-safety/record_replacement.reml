@@ -1,0 +1,6 @@
+fn main() -> int {
+  let original = {value: 40}
+  var current = original
+  current = {value: 42}
+  if original.value == 40 then current.value else 0
+}

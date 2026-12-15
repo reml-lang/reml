@@ -1,0 +1,29 @@
+module Runtime.Smoke.StdCanonicalConcurrencyActorMetrics
+
+use std.concurrency.actor as Actor
+
+fn capture(receiver: DslReceiver<Int>) -> Result<ChannelMetricsSample, AsyncError> {
+  let options: ChannelMetricOptions = {
+    collect_dropped_messages: true,
+    collect_producer_latency: true,
+    collect_consumer_latency: false,
+    collect_throughput: false,
+  }
+  match Actor.channel_metrics(receiver, "actor.receiver", options) with
+    | Ok(subscription) -> Actor.snapshot_channel_metrics(subscription)
+    | Err(error) -> Err(error)
+}
+
+fn main() -> Int {
+  match Actor.create_channel(8, "identity") with
+    | Ok((_, receiver)) ->
+        match capture(receiver) with
+          | Ok(sample) ->
+              match (sample.dropped_messages, sample.producer_latency_p95,
+                     sample.consumer_latency_p95, sample.throughput_per_sec) with
+                | (Measurement.Measured(0), Measurement.NoSamples,
+                   Measurement.Disabled, Measurement.Disabled) -> if sample.queue_depth == 0 then 0 else 1
+                | _ -> 2
+          | Err(_) -> 3
+    | Err(_) -> 4
+}

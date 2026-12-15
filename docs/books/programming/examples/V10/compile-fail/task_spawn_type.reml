@@ -1,0 +1,11 @@
+module Book.V10.TaskSpawnType
+
+use std.concurrency.task as Task
+
+fn bad(scope: TaskScope) -> Task<int> {
+  Task.task_scope.spawn(scope, 42)
+}
+
+fn main() -> int {
+  0
+}

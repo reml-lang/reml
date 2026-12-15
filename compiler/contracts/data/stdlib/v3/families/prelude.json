@@ -1,0 +1,422 @@
+{
+  "schemaVersion": "reml.stdlib-contract/3",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "family": "prelude",
+  "contract": {
+    "surfaces": [
+      {
+        "key": "constructor:Ordering::Equal",
+        "canonicalPath": "Ordering::Equal",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:Ordering",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "constructor:Ordering::Greater",
+        "canonicalPath": "Ordering::Greater",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:Ordering",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "constructor:Ordering::Less",
+        "canonicalPath": "Ordering::Less",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:Ordering",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:Never",
+        "canonicalPath": "Never",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "builtin",
+            "runtime_layout": "uninhabited"
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:Option",
+        "canonicalPath": "Option",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "builtin",
+            "runtime_layout": "runtime/native/src/intrinsics.c::reml_adt_t"
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:Ordering",
+        "canonicalPath": "Ordering",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:Ordering::Less",
+              "constructor:Ordering::Equal",
+              "constructor:Ordering::Greater"
+            ]
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:Range",
+        "canonicalPath": "Range",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "builtin",
+            "runtime_layout": "runtime/native/include/reml_runtime.h::reml_tuple_t[start,end]"
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:RangeInclusive",
+        "canonicalPath": "RangeInclusive",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "builtin",
+            "runtime_layout": "runtime/native/include/reml_runtime.h::reml_tuple_t[start,end]"
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:Record",
+        "canonicalPath": "Record",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "builtin",
+            "runtime_layout": "runtime/native/include/reml_runtime.h::reml_record_t[row]"
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:Result",
+        "canonicalPath": "Result",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "E",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "builtin",
+            "runtime_layout": "runtime/native/src/intrinsics.c::reml_adt_t"
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:Str",
+        "canonicalPath": "Str",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "builtin",
+            "runtime_layout": "runtime/native/include/reml_runtime.h::reml_string_t"
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      },
+      {
+        "key": "type:Tuple",
+        "canonicalPath": "Tuple",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "prelude",
+        "catalogFamily": "prelude",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "builtin",
+            "runtime_layout": "runtime/native/include/reml_runtime.h::reml_tuple_t[variadic]"
+          }
+        },
+        "specificationOwner": "spec/values/values-and-types.md"
+      }
+    ],
+    "frontend": [
+      {
+        "surfaceKey": "constructor:Ordering::Equal",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:Ordering::Greater",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:Ordering::Less",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Never",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Option",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Ordering",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Range",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:RangeInclusive",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Record",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Result",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Str",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Tuple",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      }
+    ],
+    "execution": [],
+    "artifactAbis": []
+  }
+}

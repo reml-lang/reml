@@ -1,0 +1,71 @@
+use std.collections.buffer as Buffer
+use std.collections.iter as Iter
+
+fn best_predecessor(scores: &float[2], transition: float[2][2], to: int) -> (int, float) {
+  match Iter.max_with_key(Iter.range(0, len(scores)), |from| scores[from] * transition[from][to]) with
+  | Some(best) -> best
+  | None -> panic("状態が空です")
+}
+
+fn best_state(scores: &float[2]) -> (int, float) {
+  match Iter.max_with_key(Iter.range(0, len(scores)), |state| scores[state]) with
+  | Some(best) -> best
+  | None -> panic("状態が空です")
+}
+
+fn viterbi(observations: &int[]) -> Result<(int[*], float), CollectError> {
+  // 状態は 0 = 晴れ、1 = 雨。観測は 0 = 傘なし、1 = 傘あり。
+  let initial = [0.6, 0.4]
+  let transition = [[0.8, 0.2], [0.2, 0.8]]
+  let emission = [[0.8, 0.2], [0.2, 0.8]]
+  let states = len(initial)
+  let days = len(observations)
+  let path = try Buffer.generate(days, |_| 0)
+  if days == 0 then return Ok((path, 1.0))
+
+  let previous = try Buffer.generate(days, |_| [0, 0])
+  var scores: float[2] = [0.0, 0.0]
+  for state in 0..states do scores[state] = initial[state] * emission[state][observations[0]]
+
+  for day in 1..days {
+    let observed = observations[day]
+    var next_scores: float[2] = [0.0, 0.0]
+    var parents: int[2] = [0, 0]
+    for state in 0..states {
+      let (from, score) = best_predecessor(scores, transition, state)
+      next_scores[state] = score * emission[state][observed]
+      parents[state] = from
+    }
+    scores = next_scores
+    previous[day] = parents
+  }
+
+  let (last_state, probability) = best_state(scores)
+  var state = last_state
+  for day in Iter.range(days - 1, 0, -1) {
+    path[day] = state
+    let parents = previous.read_at(day)
+    state = parents[state]
+  }
+  path[0] = state
+  Ok((path, probability))
+}
+
+fn main() -> int {
+  let observations = [1, 1, 0, 1, 1, 0, 0]
+  let weather = ["晴れ", "雨"]
+  let umbrella = ["なし", "あり"]
+
+  match viterbi(observations) with
+  | Ok((path, probability)) -> {
+    for day in 0..len(observations) {
+      let _ = printf("{}日目 傘={} 推定={}\n", day + 1, umbrella[observations[day]], weather[path[day]])
+    }
+    let _ = printf("経路と観測の同時確率 {:.10}\n", probability)
+    0
+  }
+  | Err(_) -> {
+    let _ = println("推定用の領域を確保できません")
+    1
+  }
+}

@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.B5.EffectOperationMissingSignature
+
+effect Console : io {
+  operation log
+}
+
+fn main() -> Int {
+  0
+}

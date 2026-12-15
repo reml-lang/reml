@@ -1,0 +1,71 @@
+module Examples.Practical.StdCollections.FirstGate.Canonical
+
+use std.collections.iter as Iter
+use std.collections.iter.{collect_list, drop as iter_drop, filter as iter_filter, map as iter_map, take as iter_take, try_fold, zip as iter_zip}
+use std.collections.list as List
+use std.collections.list.{empty as empty_list, iter as list_iter, push_back, singleton as list_singleton}
+use std.collections.map as Map
+use std.collections.map.{contains_key as map_contains_key, from_list as map_from_list, get as map_get, to_list as map_to_list}
+use std.collections.set as Set
+use std.collections.set.{difference as set_difference, from_list as set_from_list, is_empty as set_is_empty, to_list as set_to_list}
+
+fn numbers() -> List<int> {
+  let values = empty_list()
+  values |> push_back(1) |> push_back(2) |> push_back(3) |> push_back(4)
+}
+
+fn labels() -> List<string> {
+  let values = empty_list()
+  values |> push_back("four") |> push_back("five")
+}
+
+fn entries() -> List<(string, int)> {
+  let values = empty_list()
+  values |> push_back(("alpha", 1)) |> push_back(("beta", 2))
+}
+
+fn iter_window(xs: List<int>) -> Result<CollectOutcome<List<int>>, CollectError> {
+  xs
+    |> list_iter
+    |> iter_map(|x| x + 1)
+    |> iter_filter(|x| x > 2)
+    |> iter_drop(1)
+    |> iter_take(2)
+    |> collect_list
+}
+
+fn zipped(xs: List<int>) -> Result<CollectOutcome<List<(int, string)>>, CollectError> {
+  let iter = xs
+    |> list_iter
+    |> iter_map(|x| x + 1)
+    |> iter_filter(|x| x > 2)
+    |> iter_drop(1)
+    |> iter_take(2)
+  iter |> iter_zip(list_iter(labels())) |> collect_list
+}
+
+fn checked_sum(xs: List<int>) -> Result<int, string> {
+  list_iter(xs) |> try_fold(0, |acc, x| Ok(acc + x))
+}
+
+fn index_map() -> Map<string, int> {
+  map_from_list(entries())
+}
+
+fn difference_set() -> Set<int> {
+  let lhs = set_from_list(numbers())
+  let rhs = set_from_list(list_singleton(2))
+  set_difference(lhs, rhs)
+}
+
+fn main() -> int {
+  let _ = iter_window(numbers())
+  let _ = zipped(numbers())
+  let _ = checked_sum(numbers())
+  let _ = map_get(index_map(), "alpha")
+  let _ = map_contains_key(index_map(), "beta")
+  let _ = map_to_list(index_map())
+  let _ = set_to_list(difference_set())
+  let _ = set_is_empty(difference_set())
+  0
+}

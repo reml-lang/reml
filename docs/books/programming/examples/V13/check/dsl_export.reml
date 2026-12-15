@@ -1,0 +1,11 @@
+module Book.V13.DslExport
+
+use std.parse as Parse
+
+@dsl_export(category: "config")
+pub fn config_dsl() -> Parser<string> = Parse.identifier()
+
+fn main() -> int {
+  let _ = config_dsl()
+  0
+}

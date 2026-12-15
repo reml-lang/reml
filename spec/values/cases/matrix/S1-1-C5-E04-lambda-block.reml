@@ -1,0 +1,11 @@
+module Spec.Matrix.S1_1.C5.LambdaBlock
+
+use std.errors
+
+fn main() -> Int {
+  let bump_square = |it| {
+    let y = it + 1
+    y * y
+  }
+  bump_square(2)
+}

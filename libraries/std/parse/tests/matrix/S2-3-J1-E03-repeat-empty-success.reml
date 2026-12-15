@@ -1,0 +1,12 @@
+module Spec.Matrix.S2_3.J1.RepeatEmptySuccess
+
+use std.parse as Parse
+
+let parser =
+  Parse.many(Parse.ok(()))
+
+fn main() -> Str {
+  let result = Parse.run(parser, "", Parse.run_config.default())
+  let message = Parse.diagnostics_first_message(result)
+  if message == "繰り返し本体が空成功しました" then "ok" else "error"
+}

@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_2.D1.PatternRangeMismatch
+
+use std.errors
+
+fn main() -> Int {
+  let value = true
+  match value with
+  | 1..=3 -> 1
+  | _ -> 0
+}

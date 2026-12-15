@@ -1,0 +1,43 @@
+@page { size: A4; }
+:root { color-scheme: light; }
+html { font-size: 10.5pt; }
+body {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  color: #18232b;
+  line-height: 1.78;
+}
+h1, h2, h3, h4, h5 {
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  color: #173b52;
+  break-after: avoid;
+}
+h1 { font-size: 23pt; border-bottom: 3px solid #2d718f; padding-bottom: .25em; }
+h2 { font-size: 18pt; border-left: 5px solid #2d718f; padding-left: .55em; margin-top: 2.2em; }
+h3 { font-size: 14pt; margin-top: 1.7em; }
+h4 { font-size: 11.5pt; margin-top: 1.4em; }
+p { orphans: 3; widows: 3; }
+code { font-family: "Menlo", "SFMono-Regular", monospace; font-size: .86em; }
+pre {
+  background: #f2f6f8;
+  border: 1px solid #cad8df;
+  border-left: 4px solid #4a8199;
+  padding: .8em;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+table { border-collapse: collapse; width: 100%; font-size: .82em; margin: 1em 0; }
+th, td {
+  border: 1px solid #b8c8d0;
+  padding: .35em .5em;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+th { background: #e8f0f4; }
+blockquote { border-left: 4px solid #9ab5c2; margin-left: 0; padding-left: 1em; color: #40535e; }
+li { margin: .2em 0; }
+nav#TOC { break-after: page; }
+nav#TOC > ul { columns: 2; column-gap: 2.5em; }
+nav#TOC li { break-inside: avoid; }
+.page-break { break-before: page; }

@@ -1,0 +1,11 @@
+module RuntimeSmoke.AuthoringIterGeneratorTakeLifecycle
+
+pub fn main() -> Int {
+  let source = Generator.from_fn(|| Some(2))
+    |> std.collections.iter.from_generator
+  let shared = source
+  let total = shared
+    |> std.collections.iter.take(3)
+    |> std.collections.iter.fold(0, |acc: Int, value: Int| { acc + value })
+  if total == 6 then 0 else 1
+}

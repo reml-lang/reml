@@ -1,0 +1,6 @@
+fn main() -> Int {
+  let make = Some
+  match make(42) with
+  | Some(value) -> value
+  | Option.None -> 0
+}

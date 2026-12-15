@@ -1,0 +1,5 @@
+module Session.Domain.Model
+
+use package.Session.Application.Main
+
+pub fn value() -> Int { 0 }

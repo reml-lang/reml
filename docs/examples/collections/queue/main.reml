@@ -1,0 +1,14 @@
+use std.collections.queue as Queue
+
+fn main() -> int {
+  let queue: Queue<int> = Queue.new()
+  for value in [10, 20, 30] do queue.push_back(value)
+
+  if let Some(value) = queue.pop_front() {
+    let _ = println("{value}")
+  }
+  queue.push_back(40)
+
+  while let Some(value) = queue.pop_front() do println("{value}")
+  0
+}

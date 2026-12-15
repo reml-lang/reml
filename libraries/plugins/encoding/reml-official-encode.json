@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {
+    "id": "reml-official-encode",
+    "namespace": "official.encode",
+    "version": "0.1.0",
+    "versioningOwner": "PKG-OFFICIAL-ENCODE",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:Boundary", "canonicalPath": "Boundary", "declarationKind": "opaque-validated-value"},
+    {"surfaceKey": "type:MediaType", "canonicalPath": "MediaType", "declarationKind": "opaque-canonical-value"},
+    {"surfaceKey": "type:MimeError", "canonicalPath": "MimeError", "declarationKind": "opaque-diagnostic"},
+    {"surfaceKey": "type:MimePart", "canonicalPath": "MimePart", "declarationKind": "opaque-owned-value"},
+    {"surfaceKey": "type:MimePartReader", "canonicalPath": "MimePartReader", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:MultipartLimits", "canonicalPath": "MultipartLimits", "declarationKind": "opaque-validated-value"},
+    {"surfaceKey": "type:MultipartReader", "canonicalPath": "MultipartReader", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:MultipartWriter", "canonicalPath": "MultipartWriter", "declarationKind": "opaque-resource"},
+    {"surfaceKey": "type:TomlDecode", "canonicalPath": "TomlDecode", "declarationKind": "trait"},
+    {"surfaceKey": "type:TomlEncode", "canonicalPath": "TomlEncode", "declarationKind": "trait"},
+    {"surfaceKey": "type:TomlOptions", "canonicalPath": "TomlOptions", "declarationKind": "readonly-record", "fields": ["max_depth", "max_input_bytes", "max_output_bytes", "reject_duplicate_keys"]}
+  ],
+  "values": [
+    "official.encode.mime.finish",
+    "official.encode.mime.format_media_type",
+    "official.encode.mime.multipart",
+    "official.encode.mime.next_part",
+    "official.encode.mime.parse_media_type",
+    "official.encode.mime.reader",
+    "official.encode.mime.write_part",
+    "official.encode.toml.decode",
+    "official.encode.toml.encode"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "Boundary"},
+    {"kind": "named", "path": "MediaType"},
+    {"kind": "named", "path": "MimeError"},
+    {"kind": "named", "path": "MimePart"},
+    {"kind": "named", "path": "MimePartReader"},
+    {"kind": "named", "path": "MultipartLimits"},
+    {"kind": "named", "path": "MultipartReader"},
+    {"kind": "named", "path": "MultipartWriter"},
+    {"kind": "named", "path": "Option"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "Text"},
+    {"kind": "named", "path": "Reader"},
+    {"kind": "named", "path": "Writer"}
+    ,{"kind": "named", "path": "Json"}
+    ,{"kind": "named", "path": "DecodeError"}
+    ,{"kind": "named", "path": "EncodeError"}
+  ],
+  "abi": {
+    "variant": "reml-official-encode-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "versioned-opaque-handle",
+    "resultCarrier": "owned-package-result-value",
+    "releaseSymbol": "reml_official_encode_value_release_v1",
+    "routes": [
+      {"path": "official.encode.mime.finish", "symbol": "reml_official_encode_mime_finish_v1"},
+      {"path": "official.encode.mime.format_media_type", "symbol": "reml_official_encode_mime_format_media_type_v1"},
+      {"path": "official.encode.mime.multipart", "symbol": "reml_official_encode_mime_multipart_v1"},
+      {"path": "official.encode.mime.next_part", "symbol": "reml_official_encode_mime_next_part_v1"},
+      {"path": "official.encode.mime.parse_media_type", "symbol": "reml_official_encode_mime_parse_media_type_v1"},
+      {"path": "official.encode.mime.reader", "symbol": "reml_official_encode_mime_reader_v1"},
+      {"path": "official.encode.mime.write_part", "symbol": "reml_official_encode_mime_write_part_v1"},
+      {"path": "official.encode.toml.decode", "symbol": "reml_official_encode_toml_decode_v1"},
+      {"path": "official.encode.toml.encode", "symbol": "reml_official_encode_toml_encode_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved package artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "deterministic-in-memory-fixture",
+    "runtimeOwner": "runtime/src/official_encode.rs",
+    "terminalFinish": true
+  }
+}

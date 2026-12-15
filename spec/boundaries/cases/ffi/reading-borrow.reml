@@ -1,0 +1,30 @@
+struct Reading {
+  kind: u8,
+  value: u32,
+}
+
+extern "C" fn reading_value(reading: &Reading) -> u32;
+
+extern "C" {
+  @link_name("reading_value")
+  @ownership(parameter: "reading", mode: "borrowed", mutability: "const")
+  fn reading_value_raw(reading: Ptr<Reading>) -> u32;
+
+  @link_name("reading_value")
+  @ownership(parameter: "reading", mode: "borrowed")
+  fn reading_value_annotated(reading: &Reading) -> u32;
+
+  fn next_reading_kind() -> u8;
+  fn reading_count() -> u32;
+}
+
+unsafe fn main() -> i64 {
+  unsafe {
+    let reading = Reading { kind: 1, value: 42 };
+    let checked = reading_value(reading);
+    let raw = reading_value_raw(std.interop.c.raw.addr_of(reading));
+    let temporary = reading_value(Reading { kind: next_reading_kind(), value: 42 });
+    let annotated = reading_value_annotated(reading);
+    if checked == 42 && raw == 42 && temporary == 42 && annotated == 42 && reading_count() == 4 { 42 } else { 1 }
+  }
+}

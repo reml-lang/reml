@@ -1,0 +1,17 @@
+module Book.V09.PathSandboxSurface
+
+use std.path as Path
+
+fn stays_in_root(raw: string, root: PathBuf) -> bool {
+  match Path.path(raw) with
+    | Ok(candidate) -> Result.is_ok(Path.sandbox_path(Path.normalize(candidate), root))
+    | Err(_) -> false
+}
+
+fn main() -> int {
+  Result.match(
+    Path.path("/workspace"),
+    |root| if stays_in_root("logs/output.txt", root) && !stays_in_root("../escape.txt", root) then 0 else 1,
+    |_error| 2,
+  )
+}

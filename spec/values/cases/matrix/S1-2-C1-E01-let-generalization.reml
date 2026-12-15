@@ -1,0 +1,11 @@
+module Spec.Matrix.S1_2.C1.LetGeneralization
+
+use std.errors
+
+fn main() -> Int {
+  let id = |x| x
+  let a = id(1)
+  let b = id(true)
+  let _ = b
+  a
+}

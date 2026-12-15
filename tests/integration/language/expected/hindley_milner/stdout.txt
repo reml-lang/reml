@@ -1,0 +1,12 @@
+PASS int : Int
+PASS bool : Bool
+PASS identity : ('t -> 't)
+PASS const : ('t -> ('t -> 't))
+PASS application : Int
+PASS let_polymorphism : Int
+PASS compose : (('t -> 't) -> (('t -> 't) -> ('t -> 't)))
+PASS apply : (('t -> 't) -> ('t -> 't))
+PASS recursive_factorial : Int
+PASS type_mismatch : cannot_unify
+PASS occurs_check : occurs_check
+hindley_milner result=ok

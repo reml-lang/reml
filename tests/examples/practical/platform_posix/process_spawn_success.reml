@@ -1,0 +1,7 @@
+module Examples.Practical.PlatformPosix.ProcessSpawnSuccess
+use std.text as Text
+
+fn main() -> int {
+  let api = "std.platform.posix.process.spawn"
+  if Text.is_empty(api) then 1 else 0
+}

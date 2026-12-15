@@ -1,0 +1,19 @@
+module Spec.Matrix.S1_2.B1.OperatorTraitDecls
+
+use std.errors
+
+trait Add<A, B, R> { fn add(a: A, b: B) -> R; }
+trait Sub<A, B, R> { fn sub(a: A, b: B) -> R; }
+trait Mul<A, B, R> { fn mul(a: A, b: B) -> R; }
+trait Div<A, B, R> { fn div(a: A, b: B) -> R; }
+trait Rem<A, B, R> { fn rem(a: A, b: B) -> R; }
+trait Pow<A, B, R> { fn pow(a: A, b: B) -> R; }
+trait Neg<A, R> { fn neg(a: A) -> R; }
+trait Not<A, R> { fn not(a: A) -> R; }
+trait Eq<A, B> { fn eq(a: A, b: B) -> Bool; }
+trait Lt<A, B> { fn lt(a: A, b: B) -> Bool; }
+trait Le<A, B> { fn le(a: A, b: B) -> Bool; }
+trait Gt<A, B> { fn gt(a: A, b: B) -> Bool; }
+trait Ge<A, B> { fn ge(a: A, b: B) -> Bool; }
+
+fn main() -> Int64 = 0

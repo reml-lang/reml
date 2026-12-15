@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "reml.runtime-profile-contract/1",
+  "profile": {
+    "id": "reml-profile-system",
+    "namespace": "profile.system",
+    "version": "0.1.0",
+    "versioningOwner": "PROFILE-SYSTEM",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:SignalSubscription", "canonicalPath": "profile.system.SignalSubscription", "declarationKind": "opaque-unique-resource"},
+    {"surfaceKey": "type:SignalOptions", "canonicalPath": "profile.system.SignalOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:SignalEvent", "canonicalPath": "profile.system.SignalEvent", "declarationKind": "operation-generated-readonly-record"}
+  ],
+  "values": [
+    "profile.system.signal.cancellation",
+    "profile.system.signal.close",
+    "profile.system.signal.receive",
+    "profile.system.signal.restore",
+    "profile.system.signal.subscribe",
+    "profile.system.signal.termination"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "Bool"},
+    {"kind": "named", "path": "Cancellation"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "Set"},
+    {"kind": "named", "path": "Signal"},
+    {"kind": "named", "path": "SignalError"},
+    {"kind": "named", "path": "SignalEvent"},
+    {"kind": "named", "path": "SignalOptions"},
+    {"kind": "named", "path": "SignalSubscription"},
+    {"kind": "named", "path": "USize"}
+  ],
+  "abi": {
+    "variant": "reml-profile-system-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "versioned-runtime-value",
+    "resultCarrier": "owned-recursive-result-value",
+    "releaseSymbol": "reml_profile_system_value_release_v1",
+    "routes": [
+      {"path": "profile.system.signal.cancellation", "symbol": "reml_profile_system_signal_cancellation_v1"},
+      {"path": "profile.system.signal.close", "symbol": "reml_profile_system_signal_close_v1"},
+      {"path": "profile.system.signal.receive", "symbol": "reml_profile_system_signal_receive_v1"},
+      {"path": "profile.system.signal.restore", "symbol": "reml_profile_system_signal_restore_v1"},
+      {"path": "profile.system.signal.subscribe", "symbol": "reml_profile_system_signal_subscribe_v1"},
+      {"path": "profile.system.signal.termination", "symbol": "reml_profile_system_signal_termination_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "native-signal-provider",
+    "runtimeOwner": "runtime/profiles/system/src/mod.rs",
+    "ambientOsAuthority": false,
+    "target": "aarch64-apple-darwin",
+    "otherTargets": "not-audited",
+    "wasm32": "unsupported",
+    "limits": {"queueCapacityMin": 1, "queueCapacityMax": 1024},
+    "deliveryPolicy": "POSIX-standard-signal-coalescing",
+    "cancellationPolicy": "before blocking and before publishing output",
+    "closePolicy": "unique owner restores creator-thread mask and cancels outstanding work"
+  }
+}

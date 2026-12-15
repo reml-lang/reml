@@ -1,0 +1,2095 @@
+{
+  "schemaVersion": "reml.stdlib-p30-public-boundary-slices/1",
+  "workPackage": "P30-public-boundaries",
+  "generatedAt": "2026-09-09T04:44:33+09:00",
+  "sourceArtifact": "docs/plans/reml-stdlib-public-boundary-workbench-20260903/data/boundary-decisions.csv",
+  "sourceSha256": "0c214d36cd0618e09f2168dbfb5500490c63a452bdcb99b53f49d12245769bc5",
+  "p31Prerequisite": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p31-c-ffi-boundary-slices.json",
+  "p31Sha256": "3701ca441940aa09410f0c088a9ed48b62c92b0f44d730260fd9d10b073f7595",
+  "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-public-boundary-entry-audit.json",
+  "counts": {
+    "apiCount": 95,
+    "sliceCount": 27,
+    "boundaryTierCounts": {
+      "advanced-public": 15,
+      "internal-implementation": 9,
+      "official-package": 20,
+      "ordinary-public": 32,
+      "platform-profile": 19
+    },
+    "familyCounts": {
+      "collections": 11,
+      "concurrency": 4,
+      "db": 7,
+      "encode": 1,
+      "errors": 2,
+      "io": 3,
+      "math": 2,
+      "net": 13,
+      "path": 3,
+      "platform": 8,
+      "system": 17,
+      "text": 17,
+      "time": 1,
+      "tools": 6
+    },
+    "migrationRoleCounts": {
+      "compatibility-forwarder": 56,
+      "direct-public": 19,
+      "internal-only": 9,
+      "package-relocation": 11
+    }
+  },
+  "partitionPolicy": "boundary-tier -> family -> qualified-name; maximum 8 APIs per slice",
+  "slices": [
+    {
+      "sliceId": "P30-001-internal-implementation-system",
+      "state": "complete",
+      "boundaryTier": "internal-implementation",
+      "family": "system",
+      "dependsOn": [],
+      "apiIds": [
+        "IAPI-25F59D930374",
+        "IAPI-53E2D1E03568",
+        "IAPI-B22DE028744E",
+        "IAPI-0CE269F27CFE",
+        "IAPI-48F026A5CA67",
+        "IAPI-52688A0168AC",
+        "IAPI-0A67589262B7",
+        "IAPI-722BD35EA98E"
+      ],
+      "observedQualifiedNames": [
+        "std.system.runtime.acquire_bridge",
+        "std.system.runtime.execution_scope",
+        "std.system.runtime.family_tag",
+        "std.system.runtime.get_capability_registry",
+        "std.system.runtime.get_default_scheduler",
+        "std.system.runtime.register_bridge",
+        "std.system.runtime.verify_capability",
+        "std.system.runtime.verify_capability_stage"
+      ],
+      "canonicalTargets": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "migrationRoles": [
+        "internal-only"
+      ],
+      "eventualExposures": [
+        "not-public"
+      ],
+      "capabilityIds": [
+        "CAP-SYSTEM-PROCESS-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-001-internal-implementation-system-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "docs/spec/2-10-std-system.md",
+          "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
+          "compiler/frontend/tests/typeck_p30_internal_system_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs",
+          "runtime/src/runtime_bridge_abi.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T19-59-04-693Z-slice-P30-001-internal-implementation-system.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T19-59-04-693Z-slice-P30-001-internal-implementation-system.json"
+    },
+    {
+      "sliceId": "P30-002-internal-implementation-system",
+      "state": "complete",
+      "boundaryTier": "internal-implementation",
+      "family": "system",
+      "dependsOn": [
+        "P30-001-internal-implementation-system"
+      ],
+      "apiIds": [
+        "IAPI-3B1C26271FE0"
+      ],
+      "observedQualifiedNames": [
+        "std.system.runtime.verify_conductor_contract"
+      ],
+      "canonicalTargets": [
+        ""
+      ],
+      "migrationRoles": [
+        "internal-only"
+      ],
+      "eventualExposures": [
+        "not-public"
+      ],
+      "capabilityIds": [
+        "CAP-SYSTEM-PROCESS-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-002-internal-implementation-system-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "docs/spec/2-10-std-system.md",
+          "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
+          "compiler/frontend/tests/typeck_p30_internal_system_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs",
+          "runtime/src/runtime_bridge_abi.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T20-06-44-306Z-slice-P30-002-internal-implementation-system.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T20-06-44-306Z-slice-P30-002-internal-implementation-system.json"
+    },
+    {
+      "sliceId": "P30-003-official-package-db",
+      "state": "complete",
+      "boundaryTier": "official-package",
+      "family": "db",
+      "dependsOn": [
+        "P30-002-internal-implementation-system"
+      ],
+      "apiIds": [
+        "IAPI-44A5D6093BB8",
+        "IAPI-F14425FDFE1A",
+        "IAPI-3260A3671735",
+        "IAPI-2E5AA643254F",
+        "IAPI-38A2826354BB",
+        "IAPI-7D525674CF99",
+        "IAPI-D0FD75BA3C7C"
+      ],
+      "observedQualifiedNames": [
+        "std.db.migration.backup_before_migration",
+        "std.db.migration.diff_to_table",
+        "std.db.migration.estimate_migration_cost",
+        "std.db.migration.render_summary",
+        "std.db.migration.rollback_migration",
+        "std.db.migration.validate_migration",
+        "std.db.migration.verify_migration"
+      ],
+      "canonicalTargets": [
+        "official.db.migration.backup_before_migration",
+        "official.db.migration.diff_to_table",
+        "official.db.migration.estimate_migration_cost",
+        "official.db.migration.render_summary",
+        "official.db.migration.rollback_migration",
+        "official.db.migration.validate_migration",
+        "official.db.migration.verify_migration"
+      ],
+      "migrationRoles": [
+        "package-relocation"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-DATABASE-CONNECTION-001",
+        "CAP-DATABASE-QUERY-ROW-001",
+        "CAP-DATABASE-TRANSACTION-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-003-official-package-db-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-003-official-package-db-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/canonical-logical-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/official-package-owners.json",
+          "docs/spec/2-13-std-db.md",
+          "compiler/frontend/tests/typeck_p30_official_db_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-003-official-package-db-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/db.rs",
+          "runtime/src/stdlib/generated/v3/db.rs",
+          "runtime/src/lib.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-003-official-package-db-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-003-official-package-db-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T20-23-47-282Z-slice-P30-003-official-package-db.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-003-official-package-db-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-003-official-package-db-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-003-official-package-db-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-003-official-package-db-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T20-23-47-282Z-slice-P30-003-official-package-db.json"
+    },
+    {
+      "sliceId": "P30-004-official-package-math",
+      "state": "complete",
+      "boundaryTier": "official-package",
+      "family": "math",
+      "dependsOn": [
+        "P30-003-official-package-db"
+      ],
+      "apiIds": [
+        "IAPI-44C7D4401A0F",
+        "IAPI-06781E31155B"
+      ],
+      "observedQualifiedNames": [
+        "std.math.mean",
+        "std.math.variance"
+      ],
+      "canonicalTargets": [
+        "official.math.array.mean",
+        "official.math.array.variance"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-MATH-ARRAY-STATS-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-004-official-package-math-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/official-package-owners.json",
+          "docs/spec/2-4-std-math.md",
+          "compiler/frontend/tests/typeck_p30_official_math_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/math.rs",
+          "runtime/src/stdlib/generated/v3/math.rs",
+          "runtime/src/lib.rs",
+          "runtime/tests/std_math_surface_contract.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T20-36-24-191Z-slice-P30-004-official-package-math.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T20-36-24-191Z-slice-P30-004-official-package-math.json"
+    },
+    {
+      "sliceId": "P30-005-official-package-net",
+      "state": "complete",
+      "boundaryTier": "official-package",
+      "family": "net",
+      "dependsOn": [
+        "P30-004-official-package-math"
+      ],
+      "apiIds": [
+        "IAPI-A14639149284",
+        "IAPI-76C9C4964D4B"
+      ],
+      "observedQualifiedNames": [
+        "std.net.http.client",
+        "std.net.http.request"
+      ],
+      "canonicalTargets": [
+        "official.net.http.client",
+        "official.net.http.request"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-NETWORK-HTTP-CLIENT-001",
+        "CAP-SERVICE-HTTP-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-005-official-package-net-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/official-package-owners.json",
+          "docs/spec/2-9-std-net.md",
+          "compiler/frontend/tests/typeck_p30_official_net_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs",
+          "compiler/backend/llvm/src/builtin_api_routes.rs",
+          "runtime/src/stdlib/generated/v3/net.rs",
+          "runtime/src/lib.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p05-d4-http-client-evidence.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T20-52-30-610Z-slice-P30-005-official-package-net.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T20-52-30-610Z-slice-P30-005-official-package-net.json"
+    },
+    {
+      "sliceId": "P30-006-official-package-text",
+      "state": "complete",
+      "boundaryTier": "official-package",
+      "family": "text",
+      "dependsOn": [
+        "P30-005-official-package-net"
+      ],
+      "apiIds": [
+        "IAPI-DEDF00DCE98E",
+        "IAPI-3A63920D0C48",
+        "IAPI-C8299C492752",
+        "IAPI-16104A12CB7B",
+        "IAPI-71B23A4A9569",
+        "IAPI-C5F339B7CB88",
+        "IAPI-C04FE8F939D5",
+        "IAPI-811D14C2BBC8"
+      ],
+      "observedQualifiedNames": [
+        "std.text.regex.compile",
+        "std.text.regex.is_match",
+        "std.text.regex.options.default",
+        "std.text.regex.run_mode.default",
+        "std.text.regex.to_diagnostic",
+        "std.text.template.compile",
+        "std.text.template.render_to_string",
+        "std.text.template.to_diagnostic"
+      ],
+      "canonicalTargets": [
+        "official.text.regex.compile",
+        "official.text.regex.is_match",
+        "official.text.regex.options.default",
+        "official.text.regex.run_mode.default",
+        "official.text.regex.to_diagnostic",
+        "official.text.template.compile",
+        "official.text.template.render",
+        "official.text.template.to_diagnostic"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder",
+        "package-relocation"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-TEXT-ORDINARY-001",
+        "CAP-TEXT-REGEX-TEMPLATE-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-006-official-package-text-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/official-package-owners.json",
+          "docs/spec/2-3-std-text.md",
+          "compiler/frontend/tests/typeck_p30_official_text_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
+          "runtime/src/stdlib/generated/v3/text.rs",
+          "runtime/src/text/regex.rs",
+          "runtime/src/text/template.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T21-09-23-450Z-slice-P30-006-official-package-text.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T21-09-23-450Z-slice-P30-006-official-package-text.json"
+    },
+    {
+      "sliceId": "P30-007-official-package-tools",
+      "state": "complete",
+      "boundaryTier": "official-package",
+      "family": "tools",
+      "dependsOn": [
+        "P30-006-official-package-text"
+      ],
+      "apiIds": [
+        "IAPI-AA16EF027160"
+      ],
+      "observedQualifiedNames": [
+        "std.tools.lsp.diagnostic"
+      ],
+      "canonicalTargets": [
+        "official.parse.tooling.diagnostics"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-PARSE-TOOLING-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-007-official-package-tools-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/official-package-owners.json",
+          "docs/spec/2-16-std-tools.md",
+          "compiler/frontend/tests/typeck_p30_official_tools_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/tools.rs",
+          "compiler/backend/llvm/src/codegen.rs",
+          "runtime/src/stdlib/generated/v3/tools.rs",
+          "runtime/src/lib.rs",
+          "compiler/contracts/data/stdlib/v3/runtime-type-lifecycles.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T21-22-03-409Z-slice-P30-007-official-package-tools.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T21-22-03-409Z-slice-P30-007-official-package-tools.json"
+    },
+    {
+      "sliceId": "P30-008-platform-profile-net",
+      "state": "complete",
+      "boundaryTier": "platform-profile",
+      "family": "net",
+      "dependsOn": [
+        "P30-007-official-package-tools"
+      ],
+      "apiIds": [
+        "IAPI-C85402127EB3",
+        "IAPI-DE6F902FD200",
+        "IAPI-565CDBC8D6E9",
+        "IAPI-810769BEA01A",
+        "IAPI-3164CA9CC086",
+        "IAPI-EE340492A5CD",
+        "IAPI-2DA3279376DD",
+        "IAPI-EFC624B544FA"
+      ],
+      "observedQualifiedNames": [
+        "std.net.socket.tcp.accept",
+        "std.net.socket.tcp.close",
+        "std.net.socket.tcp.connect",
+        "std.net.socket.tcp.listen",
+        "std.net.socket.tcp.listener.close",
+        "std.net.socket.tcp.read",
+        "std.net.socket.tcp.shutdown",
+        "std.net.socket.tcp.write"
+      ],
+      "canonicalTargets": [
+        "profile.net.tcp.accept",
+        "profile.net.tcp.close",
+        "profile.net.tcp.connect",
+        "profile.net.tcp.bind",
+        "profile.net.tcp.close",
+        "profile.net.tcp.read",
+        "profile.net.tcp.shutdown",
+        "profile.net.tcp.write"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-NETWORK-SOCKET-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-008-platform-profile-net-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/runtime-profile.json",
+          "docs/spec/2-9-std-net.md",
+          "compiler/frontend/tests/typeck_p30_profile_net_tcp_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs",
+          "runtime/src/stdlib/generated/v3/net.rs",
+          "runtime/src/lib.rs",
+          "compiler/contracts/data/stdlib/v3/runtime-type-lifecycles.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/lifecycle-carrier-inventory.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T21-40-44-732Z-slice-P30-008-platform-profile-net.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T21-40-44-732Z-slice-P30-008-platform-profile-net.json"
+    },
+    {
+      "sliceId": "P30-009-platform-profile-net",
+      "state": "complete",
+      "boundaryTier": "platform-profile",
+      "family": "net",
+      "dependsOn": [
+        "P30-008-platform-profile-net"
+      ],
+      "apiIds": [
+        "IAPI-40242E57F6D5",
+        "IAPI-C3916BEBEFC3",
+        "IAPI-0AC9913C9538"
+      ],
+      "observedQualifiedNames": [
+        "std.net.socket.udp.bind",
+        "std.net.socket.udp.recv_from",
+        "std.net.socket.udp.send_to"
+      ],
+      "canonicalTargets": [
+        "profile.net.udp.bind",
+        "profile.net.udp.receive_from",
+        "profile.net.udp.send_to"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-NETWORK-SOCKET-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-009-platform-profile-net-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/runtime-profile.json",
+          "docs/spec/2-9-std-net.md",
+          "compiler/frontend/tests/typeck_p30_profile_net_udp_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs",
+          "runtime/src/stdlib/generated/v3/net.rs",
+          "runtime/src/lib.rs",
+          "compiler/contracts/data/stdlib/v3/runtime-type-lifecycles.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/lifecycle-carrier-inventory.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T21-55-12-805Z-slice-P30-009-platform-profile-net.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T21-55-12-805Z-slice-P30-009-platform-profile-net.json"
+    },
+    {
+      "sliceId": "P30-010-platform-profile-platform",
+      "state": "complete",
+      "boundaryTier": "platform-profile",
+      "family": "platform",
+      "dependsOn": [
+        "P30-009-platform-profile-net"
+      ],
+      "apiIds": [
+        "IAPI-F4A34F4EA378",
+        "IAPI-87DB848BB0B9",
+        "IAPI-BA1895229D14",
+        "IAPI-6C73BBD13D34",
+        "IAPI-50DACFCD747E",
+        "IAPI-867A9019734D",
+        "IAPI-4A29943351AD",
+        "IAPI-A22189EFB5E0"
+      ],
+      "observedQualifiedNames": [
+        "std.platform.posix.process.spawn",
+        "std.platform.posix.process.wait",
+        "std.platform.system.env.cache_dir",
+        "std.platform.system.env.config_dir",
+        "std.platform.system.env.get_env",
+        "std.platform.system.env.get_temp_dir",
+        "std.platform.system.process.spawn",
+        "std.platform.system.process.wait"
+      ],
+      "canonicalTargets": [
+        "std.system.process.spawn",
+        "std.system.process.wait",
+        "std.system.env.cache_dir",
+        "std.system.env.config_dir",
+        "std.system.env.get",
+        "std.system.env.temp_dir",
+        "std.system.process.spawn",
+        "std.system.process.wait"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-INTEROP-PLATFORM-001",
+        "CAP-SYSTEM-ENV-TERMINAL-001",
+        "CAP-SYSTEM-PROCESS-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-010-platform-profile-platform-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "docs/spec/2-15-std-platform.md",
+          "compiler/frontend/tests/typeck_p30_profile_platform_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/platform.rs",
+          "runtime/src/stdlib/generated/v3/platform.rs",
+          "runtime/src/lib.rs",
+          "runtime/src/platform/posix/process.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T22-15-46-296Z-slice-P30-010-platform-profile-platform.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T22-15-46-296Z-slice-P30-010-platform-profile-platform.json"
+    },
+    {
+      "sliceId": "P30-011-advanced-public-collections",
+      "state": "complete",
+      "boundaryTier": "advanced-public",
+      "family": "collections",
+      "dependsOn": [
+        "P30-010-platform-profile-platform"
+      ],
+      "apiIds": [
+        "IAPI-735633729E34"
+      ],
+      "observedQualifiedNames": [
+        "std.collections.iter.try_collect"
+      ],
+      "canonicalTargets": [
+        "std.collections.iter.try_collect"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-COLLECTIONS-ITER-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-011-advanced-public-collections-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "compiler/contracts/data/stdlib/v3/families/collections.json",
+          "docs/spec/2-2-std-collections.md",
+          "compiler/frontend/tests/typeck_p30_advanced_collections_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/collections.rs",
+          "runtime/src/prelude/iter/terminal_lane.rs",
+          "compiler/frontend/tests/std_iter_pipeline.rs",
+          "compiler/frontend/tests/std_iter_effects.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T22-29-35-975Z-slice-P30-011-advanced-public-collections.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T22-29-35-975Z-slice-P30-011-advanced-public-collections.json"
+    },
+    {
+      "sliceId": "P30-012-advanced-public-concurrency",
+      "state": "complete",
+      "boundaryTier": "advanced-public",
+      "family": "concurrency",
+      "dependsOn": [
+        "P30-011-advanced-public-collections"
+      ],
+      "apiIds": [
+        "IAPI-887425A9FE74",
+        "IAPI-2F23463C72B1"
+      ],
+      "observedQualifiedNames": [
+        "std.concurrency.task.spawn_supervised",
+        "std.concurrency.task.task_scope.spawn"
+      ],
+      "canonicalTargets": [
+        "std.concurrency.task.spawn_supervised",
+        "std.concurrency.task.task_scope.spawn"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-CONCURRENCY-TASK-CANCEL-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-012-advanced-public-concurrency-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "compiler/contracts/data/stdlib/v3/families/concurrency.json",
+          "docs/spec/2-11-std-concurrency.md",
+          "compiler/frontend/tests/typeck_p30_advanced_concurrency_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs",
+          "compiler/backend/llvm/src/builtin_api_routes.rs",
+          "compiler/interpreter/src/lib.rs",
+          "runtime/src/runtime/std_concurrency_runtime.rs",
+          "runtime/tests/async_runtime.rs",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-012-advanced-public-concurrency/mir-task-scope-outcome.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T22-49-57-818Z-slice-P30-012-advanced-public-concurrency.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T22-49-57-818Z-slice-P30-012-advanced-public-concurrency.json"
+    },
+    {
+      "sliceId": "P30-013-advanced-public-errors",
+      "state": "complete",
+      "boundaryTier": "advanced-public",
+      "family": "errors",
+      "dependsOn": [
+        "P30-012-advanced-public-concurrency"
+      ],
+      "apiIds": [
+        "IAPI-7C989C8D6F29"
+      ],
+      "observedQualifiedNames": [
+        "std.errors.diagnostic.with_domain"
+      ],
+      "canonicalTargets": [
+        "std.errors.diagnostic.with_domain"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-ERRORS-DIAGNOSTIC-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-013-advanced-public-errors-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "compiler/contracts/data/stdlib/v3/families/errors.json",
+          "docs/spec/2-1-std-errors.md",
+          "compiler/frontend/tests/typeck_p30_advanced_errors_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/errors.rs",
+          "compiler/interpreter/src/lib.rs",
+          "runtime/src/diagnostics/errors_api.rs",
+          "runtime/src/diagnostics/diagnostic_api.rs",
+          "tests/examples/runtime_smoke/p30-013-diagnostic-with-domain-mir-smoke.reml",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-013-advanced-public-errors/mir-with-domain-outcome.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T23-07-28-851Z-slice-P30-013-advanced-public-errors.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T23-07-28-851Z-slice-P30-013-advanced-public-errors.json"
+    },
+    {
+      "sliceId": "P30-014-advanced-public-system",
+      "state": "complete",
+      "boundaryTier": "advanced-public",
+      "family": "system",
+      "dependsOn": [
+        "P30-013-advanced-public-errors"
+      ],
+      "apiIds": [
+        "IAPI-5A0641367BFE",
+        "IAPI-C2EBBABC9175",
+        "IAPI-888E781D46DD",
+        "IAPI-F783ECA88079"
+      ],
+      "observedQualifiedNames": [
+        "std.system.audit.apply_policy",
+        "std.system.inspect.execution_metrics_scope.registry",
+        "std.system.inspect.execution_metrics_scope.resolved_limits",
+        "std.system.inspect.execution_metrics_scope.sub_scope"
+      ],
+      "canonicalTargets": [
+        "std.system.audit.apply_policy",
+        "std.system.inspect.execution_metrics_scope.registry",
+        "std.system.inspect.execution_metrics_scope.resolved_limits",
+        "std.system.inspect.execution_metrics_scope.sub_scope"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-SYSTEM-ENV-TERMINAL-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-014-advanced-public-system-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "compiler/contracts/data/stdlib/v3/families/system.json",
+          "docs/spec/2-10-std-system.md",
+          "compiler/frontend/tests/typeck_p30_advanced_system_boundaries.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs",
+          "compiler/backend/llvm/src/codegen.rs",
+          "runtime/src/audit/mod.rs",
+          "runtime/src/runtime/runtime_bridge_lane.rs",
+          "tests/examples/runtime_smoke/p30-014-system-inspect-aot-smoke.reml",
+          "tests/examples/runtime_smoke/p30-014-system-apply-policy-unsupported.reml",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-014-advanced-public-system/aot-inspect-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-014-advanced-public-system/aot-apply-policy-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-014-advanced-public-system/mir-apply-policy-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-014-advanced-public-system/mir-inspect-outcome.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-availability-evidence.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T23-41-29-103Z-slice-P30-014-advanced-public-system.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-08T23-41-29-103Z-slice-P30-014-advanced-public-system.json"
+    },
+    {
+      "sliceId": "P30-015-advanced-public-text",
+      "state": "complete",
+      "boundaryTier": "advanced-public",
+      "family": "text",
+      "dependsOn": [
+        "P30-014-advanced-public-system"
+      ],
+      "apiIds": [
+        "IAPI-27C294106C88",
+        "IAPI-9DB2E6409389",
+        "IAPI-3ABEFBE95AEF"
+      ],
+      "observedQualifiedNames": [
+        "std.text.string.char_at",
+        "std.text.string.char_len",
+        "std.text.string.slice_from"
+      ],
+      "canonicalTargets": [
+        "std.text.string.char_at",
+        "std.text.string.char_len",
+        "std.text.string.slice_from"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-TEXT-ORDINARY-001",
+        "CAP-TEXT-UNICODE-BYTES-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-015-advanced-public-text-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-projection-evidence.json",
+          "docs/spec/2-3-std-text.md",
+          "compiler/frontend/tests/typeck_p30_advanced_text_boundaries.rs"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-availability-evidence.json",
+          "tests/examples/runtime_smoke/p30-015-text-string-scalar-index-smoke.reml",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-015-advanced-public-text/mir-scalar-index-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-015-advanced-public-text/aot-scalar-index-outcome.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T00-11-09-700Z-slice-P30-015-advanced-public-text.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T00-11-09-700Z-slice-P30-015-advanced-public-text.json"
+    },
+    {
+      "sliceId": "P30-016-advanced-public-tools",
+      "state": "complete",
+      "boundaryTier": "advanced-public",
+      "family": "tools",
+      "dependsOn": [
+        "P30-015-advanced-public-text"
+      ],
+      "apiIds": [
+        "IAPI-62D06D4CBCF9",
+        "IAPI-8CC71B2CEDFC",
+        "IAPI-2BC229B2B8F3",
+        "IAPI-07483FA88ED2"
+      ],
+      "observedQualifiedNames": [
+        "std.tools.test.assert_eq_case",
+        "std.tools.test.expectation.error",
+        "std.tools.test.table_test",
+        "std.tools.test.test_parser"
+      ],
+      "canonicalTargets": [
+        "std.tools.test.assert_eq_case",
+        "std.tools.test.expectation.error",
+        "std.tools.test.table_test",
+        "std.tools.test.test_parser"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-TESTING-FIXTURE-001",
+        "CAP-TESTING-UNIT-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+      "C1-contract-projection": "complete",
+      "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+      "C0-entry-audit": [
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-entry-audit.json",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-016-advanced-public-tools-reopen-judgment.md"
+      ],
+      "C1-contract-projection": [
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-projection-evidence.json",
+        "docs/spec/2-16-std-tools.md",
+        "compiler/frontend/src/typeck/driver/stdlib_surface/values/tools.rs",
+        "compiler/frontend/tests/typeck_p30_advanced_tools_boundaries.rs"
+      ],
+        "C2-runtime-availability": [
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-availability-evidence.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/p30-016-advanced-public-tools/mir-boundary-outcome.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/p30-016-advanced-public-tools/mir-assert-mismatch-outcome.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/p30-016-advanced-public-tools/aot-boundary-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-016-advanced-public-tools/aot-assert-mismatch-outcome.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T01-36-10-591Z-slice-P30-016-advanced-public-tools.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-closure-evidence.json"
+      }
+    },
+    {
+      "sliceId": "P30-017-ordinary-public-collections",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "collections",
+      "dependsOn": [
+        "P30-016-advanced-public-tools"
+      ],
+      "apiIds": [
+        "IAPI-FDD544C1B2DB",
+        "IAPI-E5D5B7BE5607",
+        "IAPI-0A80BA93D7D7",
+        "IAPI-913EE15419A0",
+        "IAPI-3A2103DA6252",
+        "IAPI-A0E05C5FB133",
+        "IAPI-2415CC55F261",
+        "IAPI-91BFD7CDCCC0"
+      ],
+      "observedQualifiedNames": [
+        "std.collections.iter.collect_list",
+        "std.collections.iter.collect_map",
+        "std.collections.iter.collect_set",
+        "std.collections.iter.collect_table",
+        "std.collections.iter.collect_vec",
+        "std.collections.list.iter",
+        "std.collections.list.length",
+        "std.collections.map.contains"
+      ],
+      "canonicalTargets": [
+        "std.collections.iter.collect",
+        "std.collections.iter.collect",
+        "std.collections.iter.collect",
+        "std.collections.iter.collect",
+        "std.collections.iter.collect",
+        "std.collections.list.to_iter",
+        "std.collections.list.len",
+        "std.collections.map.contains_key"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-COLLECTIONS-ITER-001",
+        "CAP-COLLECTIONS-MAPSET-001",
+        "CAP-COLLECTIONS-SEQUENCE-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-017-ordinary-public-collections-reopen-judgment.md"
+        ],
+        "C1-contract-projection": [
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "compiler/contracts/data/stdlib/v3/families/collections.json",
+          "docs/spec/2-2-std-collections.md",
+          "compiler/frontend/tests/typeck_p30_ordinary_collections_forwarders.rs",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-projection-evidence.json"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-availability-evidence.json",
+          "compiler/backend/llvm/src/builtin_api_routes.rs",
+          "compiler/backend/llvm/src/codegen.rs",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-017-ordinary-public-collections/mir-success-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-017-ordinary-public-collections/mir-duplicate-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-017-ordinary-public-collections/mir-list-length-unsupported-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-017-ordinary-public-collections/mir-collect-table-unsupported-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-017-ordinary-public-collections/aot-collect-list-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-017-ordinary-public-collections/aot-list-length-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-017-ordinary-public-collections/aot-contains-key-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-017-ordinary-public-collections/aot-collect-map-unsupported-outcome.json"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T02-19-20-943Z-slice-P30-017-ordinary-public-collections.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-closure-evidence.json"
+      }
+    },
+    {
+      "sliceId": "P30-018-ordinary-public-collections",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "collections",
+      "dependsOn": [
+        "P30-017-ordinary-public-collections"
+      ],
+      "apiIds": [
+        "IAPI-7F8CB46B9AF3",
+        "IAPI-3F93733997B0"
+      ],
+      "observedQualifiedNames": [
+        "std.collections.map.empty_map",
+        "std.collections.set.empty_set"
+      ],
+      "canonicalTargets": [
+        "std.collections.map.empty",
+        "std.collections.set.empty"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-COLLECTIONS-MAPSET-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-018-ordinary-public-collections-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-018-ordinary-public-collections-checklist.md"
+        ],
+        "C1-contract-projection": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-projection-evidence.json",
+          "compiler/contracts/src/stdlib/v3/collections_map_set_catalog.rs",
+          "compiler/contracts/data/stdlib/v3/families/collections.json",
+          "compiler/frontend/tests/typeck_p30_ordinary_collections_empty_forwarders.rs",
+          "docs/spec/2-2-std-collections.md"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-availability-evidence.json",
+          "tests/examples/runtime_smoke/p30-018-ordinary-collections-empty-forwarders.reml",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-018-ordinary-public-collections/mir-empty-forwarders-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-018-ordinary-public-collections/aot-empty-forwarders-outcome.json",
+          "runtime/native/tests/test_std_collections_containers_contract.c",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-018-ordinary-public-collections/backend-lib.log"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T03-12-39-057Z-slice-P30-018-ordinary-public-collections.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T03-12-39-057Z-slice-P30-018-ordinary-public-collections.json"
+    },
+    {
+      "sliceId": "P30-019-ordinary-public-concurrency",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "concurrency",
+      "dependsOn": [
+        "P30-018-ordinary-public-collections"
+      ],
+      "apiIds": [
+        "IAPI-E0A2C1CC1879",
+        "IAPI-D45366C5C077"
+      ],
+      "observedQualifiedNames": [
+        "std.concurrency.task.join_task",
+        "std.concurrency.task.with_task_scope"
+      ],
+      "canonicalTargets": [
+        "std.concurrency.task.join_task",
+        "std.concurrency.task.with_task_scope"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-CONCURRENCY-TASK-CANCEL-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-019-ordinary-public-concurrency-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-019-ordinary-public-concurrency-checklist.md"
+        ],
+        "C1-contract-projection": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-projection-evidence.json",
+          "docs/plans/reml-stdlib-public-boundary-workbench-20260903/data/boundary-decisions.csv",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-logical-rejections.json",
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "compiler/frontend/tests/typeck_p30_ordinary_concurrency_canonical_names.rs",
+          "docs/spec/2-11-std-concurrency.md"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-availability-evidence.json",
+          "tests/examples/runtime_smoke/p30-019-ordinary-concurrency-with-task-scope.reml",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-019-ordinary-public-concurrency/mir-with-task-scope-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-019-ordinary-public-concurrency/aot-with-task-scope-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-019-ordinary-public-concurrency/aot-join-task-unsupported-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-019-ordinary-public-concurrency/backend-lib.log",
+          "compiler/contracts/src/mir.rs",
+          "compiler/interpreter/src/lib.rs",
+          "compiler/backend/llvm/src/codegen.rs",
+          "runtime/tests/async_task_scope_runtime.rs"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T04-14-48-477Z-slice-P30-019-ordinary-public-concurrency.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T04-14-48-477Z-slice-P30-019-ordinary-public-concurrency.json"
+    },
+    {
+      "sliceId": "P30-020-ordinary-public-encode",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "encode",
+      "dependsOn": [
+        "P30-019-ordinary-public-concurrency"
+      ],
+      "apiIds": [
+        "IAPI-CB5957682F85"
+      ],
+      "observedQualifiedNames": [
+        "std.encode.json.string"
+      ],
+      "canonicalTargets": [
+        "std.encode.json.string"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-ENCODING-JSON-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-020-ordinary-public-encode-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-020-ordinary-public-encode-checklist.md"
+        ],
+        "C1-contract-projection": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-projection-evidence.json",
+          "docs/plans/reml-stdlib-public-boundary-workbench-20260903/data/boundary-decisions.csv",
+          "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
+          "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "compiler/frontend/tests/typeck_p30_ordinary_encode_json_string.rs",
+          "docs/spec/2-12-std-encode.md"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-availability-evidence.json",
+          "tests/examples/runtime_smoke/p30-020-ordinary-encode-json-string.reml",
+          "tests/examples/runtime_smoke/p30-020-ordinary-encode-json-string-aot-unsupported.reml",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-020-ordinary-public-encode/mir-json-string-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-020-ordinary-public-encode/aot-json-string-unsupported-outcome.json",
+          "compiler/interpreter/src/lib.rs",
+          "runtime/src/data/json.rs"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T04-45-35-543Z-slice-P30-020-ordinary-public-encode.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T04-45-35-543Z-slice-P30-020-ordinary-public-encode.json"
+    },
+    {
+      "sliceId": "P30-021-ordinary-public-errors",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "errors",
+      "dependsOn": [
+        "P30-020-ordinary-public-encode"
+      ],
+      "apiIds": [
+        "IAPI-C44B7234813F"
+      ],
+      "observedQualifiedNames": [
+        "std.errors.diagnostic.from_str"
+      ],
+      "canonicalTargets": [
+        "std.errors.diagnostic.from_error"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-ERRORS-DIAGNOSTIC-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-021-ordinary-public-errors-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-021-ordinary-public-errors-checklist.md"
+        ],
+        "C1-contract-projection": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-projection-evidence.json",
+          "docs/plans/reml-stdlib-public-boundary-workbench-20260903/data/boundary-decisions.csv",
+          "compiler/contracts/data/stdlib/logical/products/portable-std.json",
+          "compiler/frontend/tests/typeck_p30_ordinary_errors_from_error.rs",
+          "docs/spec/2-1-std-errors.md"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-availability-evidence.json",
+          "tests/examples/runtime_smoke/p30-021-ordinary-errors-from-error.reml",
+          "tests/examples/runtime_smoke/p30-021-ordinary-errors-from-str-aot-unsupported.reml",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-021-ordinary-public-errors/mir-from-error-outcome.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/p30-021-ordinary-public-errors/aot-from-str-unsupported-outcome.json",
+          "compiler/interpreter/src/lib.rs",
+          "runtime/src/diagnostics/errors_api.rs"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T05-27-41-276Z-slice-P30-021-ordinary-public-errors.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-closure-evidence.json"
+      },
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T05-27-41-276Z-slice-P30-021-ordinary-public-errors.json"
+    },
+    {
+      "sliceId": "P30-022-ordinary-public-io",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "io",
+      "dependsOn": [
+        "P30-021-ordinary-public-errors"
+      ],
+      "apiIds": [
+        "IAPI-114DD9A580A2",
+        "IAPI-F37A8AE14C64",
+        "IAPI-8022407D6452"
+      ],
+      "observedQualifiedNames": [
+        "std.io.copy",
+        "std.io.metadata",
+        "std.io.remove"
+      ],
+      "canonicalTargets": [
+        "std.io.stream.copy",
+        "std.io.fs.metadata",
+        "std.io.fs.remove"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-IO-FILESYSTEM-001",
+        "CAP-IO-STREAM-001",
+        "CAP-IO-WHOLE-STDIO-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-022-ordinary-public-io-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-022-ordinary-public-io-checklist.md"
+        ],
+        "C1-contract-projection": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-projection-evidence.json",
+          "docs/plans/reml-stdlib-public-boundary-workbench-20260903/data/boundary-decisions.csv",
+          "docs/spec/2-7-std-io.md",
+          "compiler/contracts/src/stdlib/v3/io_catalog.rs",
+          "compiler/contracts/data/stdlib/v3/families/io.json",
+          "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
+          "compiler/frontend/tests/typeck_p30_ordinary_io_forwarders.rs"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-availability-evidence.json",
+          "compiler/backend/llvm/src/builtin_api_routes.rs",
+          "compiler/backend/llvm/src/codegen.rs",
+          "compiler/interpreter/src/lib.rs",
+          "compiler/contracts/src/mir.rs",
+          "runtime/src/lib.rs",
+          "runtime/src/stdlib/io/abi.rs",
+          "runtime/native/src/std_io_exports.c",
+          "tests/examples/runtime_smoke/p30-022-ordinary-io-canonical-copy.reml",
+          "tests/examples/runtime_smoke/p30-022-ordinary-io-canonical-metadata.reml",
+          "tests/examples/runtime_smoke/p30-022-ordinary-io-remove-unsupported.reml"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T06-41-49-388Z-slice-P30-022-ordinary-public-io.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T06-41-49-388Z-slice-P30-022-ordinary-public-io.json"
+    },
+    {
+      "sliceId": "P30-023-ordinary-public-path",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "path",
+      "dependsOn": [
+        "P30-022-ordinary-public-io"
+      ],
+      "apiIds": [
+        "IAPI-0B02C08C3790",
+        "IAPI-311E555133BA",
+        "IAPI-307687099E1D"
+      ],
+      "observedQualifiedNames": [
+        "std.path.is_absolute_str",
+        "std.path.normalize",
+        "std.path.normalize_path_str"
+      ],
+      "canonicalTargets": [
+        "std.path.is_absolute",
+        "std.path.normalize_lexically",
+        "std.path.normalize_lexically"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-IO-PATH-LEXICAL-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-023-ordinary-public-path-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-023-ordinary-public-path-checklist.md"
+        ],
+        "C1-contract-projection": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-projection-evidence.json",
+          "docs/spec/2-8-std-path.md",
+          "compiler/contracts/src/stdlib/v3/path_catalog.rs",
+          "compiler/contracts/data/stdlib/v3/families/path.json",
+          "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
+          "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
+          "compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/path.rs",
+          "compiler/frontend/tests/typeck_p30_ordinary_path_forwarders.rs"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-availability-evidence.json",
+          "compiler/backend/llvm/src/builtin_api_routes.rs",
+          "compiler/interpreter/src/lib.rs",
+          "runtime/native/src/std_path_exports.c",
+          "runtime/native/tests/test_std_path_contract.c",
+          "tests/examples/runtime_smoke/p30-023-ordinary-path-canonical.reml",
+          "tests/examples/runtime_smoke/p30-023-ordinary-path-canonical-invalid.reml",
+          "tests/examples/runtime_smoke/p30-023-ordinary-path-style-forwarders.reml"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T07-40-02-183Z-slice-P30-023-ordinary-public-path.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T07-40-02-183Z-slice-P30-023-ordinary-public-path.json"
+    },
+    {
+      "sliceId": "P30-024-ordinary-public-system",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "system",
+      "dependsOn": [
+        "P30-023-ordinary-public-path"
+      ],
+      "apiIds": [
+        "IAPI-6C27AB42642E",
+        "IAPI-C7B6DAC393B8",
+        "IAPI-B7A9584E8E09",
+        "IAPI-24C1039E5B2F"
+      ],
+      "observedQualifiedNames": [
+        "std.system.environment.get",
+        "std.system.flags.cli_builder.command",
+        "std.system.flags.cli_builder.flag",
+        "std.system.flags.parse"
+      ],
+      "canonicalTargets": [
+        "std.system.env.get",
+        "std.system.cli.command",
+        "std.system.cli.flag",
+        "std.system.cli.parse"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-SYSTEM-CLI-001",
+        "CAP-SYSTEM-ENV-TERMINAL-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+        "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-024-ordinary-public-system-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-024-ordinary-public-system-checklist.md"
+        ],
+        "C1-contract-projection": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-projection-evidence.json",
+          "docs/plans/reml-stdlib-canonical-manifest-20260903/data/post-freeze-api-decisions.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/referenced-type-closure-inventory.json",
+          "docs/spec/2-10-std-system.md",
+          "compiler/contracts/src/stdlib/v3/system_flags_catalog.rs",
+          "compiler/contracts/data/stdlib/v3/families/system.json",
+          "compiler/frontend/src/typeck/driver/stdlib_surface/values/flags_cli.rs",
+          "compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
+          "compiler/frontend/tests/typeck_p30_ordinary_system_forwarders.rs"
+        ],
+        "C2-runtime-availability": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-availability-evidence.json",
+          "runtime/src/cli/mod.rs",
+          "runtime/src/lib.rs",
+          "compiler/backend/llvm/src/builtin_api_routes.rs",
+          "compiler/interpreter/src/lib.rs",
+          "tests/examples/runtime_smoke/p30-024-ordinary-system-cli-explicit.reml",
+          "tests/examples/runtime_smoke/p30-024-ordinary-system-cli-default-argv.reml",
+          "tests/examples/runtime_smoke/p30-024-ordinary-system-cli-error.reml",
+          "tests/examples/runtime_smoke/p30-024-ordinary-system-env.reml",
+          "tests/examples/runtime_smoke/p30-024-ordinary-system-env-error.reml"
+        ],
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T09-10-04-385Z-slice-P30-024-ordinary-public-system.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-closure-evidence.json"
+      },
+      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-closure-evidence.json",
+      "formalGateReport": "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T09-10-04-385Z-slice-P30-024-ordinary-public-system.json"
+    },
+    {
+      "sliceId": "P30-025-ordinary-public-text",
+      "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "text",
+      "dependsOn": [
+        "P30-024-ordinary-public-system"
+      ],
+      "apiIds": [
+        "IAPI-17E9EE8D7D6B",
+        "IAPI-E627F54151D9",
+        "IAPI-413BE1DA150A",
+        "IAPI-DEFAD00AF500",
+        "IAPI-5E585B7080BB",
+        "IAPI-867974439607"
+      ],
+      "observedQualifiedNames": [
+        "std.text.string.chars",
+        "std.text.string.is_empty",
+        "std.text.string.split",
+        "std.text.string.to_lowercase",
+        "std.text.string.to_uppercase",
+        "std.text.string.trim"
+      ],
+      "canonicalTargets": [
+        "std.text.unicode.chars",
+        "std.text.is_empty",
+        "std.text.split",
+        "std.text.string.to_lowercase",
+        "std.text.string.to_uppercase",
+        "std.text.trim"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder",
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-TEXT-ORDINARY-001",
+        "CAP-TEXT-UNICODE-BYTES-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+      "C2-runtime-availability": "complete",
+        "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-025-ordinary-public-text-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-025-ordinary-public-text-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-025-ordinary-public-text-checklist.md"
+        ],
+      "C1-contract-projection": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-025-ordinary-public-text-projection-evidence.json",
+        "C2-runtime-availability": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-025-ordinary-public-text-availability-evidence.json",
+        "C3-closure": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-025-ordinary-public-text-closure-evidence.json",
+          "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T09-59-39-437Z-slice-P30-025-ordinary-public-text.json"
+        ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-025-ordinary-public-text-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-025-ordinary-public-text-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-025-ordinary-public-text-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-025-ordinary-public-text-closure-evidence.json"
+      }
+    },
+  {
+    "sliceId": "P30-026-ordinary-public-time",
+    "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "time",
+      "dependsOn": [
+        "P30-025-ordinary-public-text"
+      ],
+      "apiIds": [
+        "IAPI-640665573162"
+      ],
+      "observedQualifiedNames": [
+        "std.time.monotonic_now"
+      ],
+      "canonicalTargets": [
+        "std.time.monotonic_now"
+      ],
+      "migrationRoles": [
+        "direct-public"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-TIME-DEADLINE-CLOCK-001",
+        "CAP-TIME-INSTANT-TIMESTAMP-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+        "C0-entry-audit": "complete",
+        "C1-contract-projection": "complete",
+    "C2-runtime-availability": "complete",
+      "C3-closure": "complete"
+      },
+      "checkpointEvidence": {
+        "C0-entry-audit": [
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-026-ordinary-public-time-entry-audit.json",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-026-ordinary-public-time-reopen-judgment.md",
+          "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-026-ordinary-public-time-checklist.md"
+        ],
+    "C1-contract-projection": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-026-ordinary-public-time-projection-evidence.json",
+      "C2-runtime-availability": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-026-ordinary-public-time-availability-evidence.json",
+      "C3-closure": [
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-026-ordinary-public-time-closure-evidence.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T10-33-46-740Z-slice-P30-026-ordinary-public-time.json"
+      ]
+      },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-026-ordinary-public-time-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-026-ordinary-public-time-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-026-ordinary-public-time-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-026-ordinary-public-time-closure-evidence.json"
+      }
+    },
+  {
+    "sliceId": "P30-027-ordinary-public-tools",
+    "state": "complete",
+      "boundaryTier": "ordinary-public",
+      "family": "tools",
+      "dependsOn": [
+        "P30-026-ordinary-public-time"
+      ],
+      "apiIds": [
+        "IAPI-4184E4DCDAF9"
+      ],
+      "observedQualifiedNames": [
+        "std.tools.test.assert_eq"
+      ],
+      "canonicalTargets": [
+        "std.testing.assert_equal"
+      ],
+      "migrationRoles": [
+        "compatibility-forwarder"
+      ],
+      "eventualExposures": [
+        "explicit-import"
+      ],
+      "capabilityIds": [
+        "CAP-TESTING-FIXTURE-001",
+        "CAP-TESTING-UNIT-001"
+      ],
+      "preludeReexport": false,
+      "unsafeRequired": false,
+      "checkpointStatus": {
+      "C0-entry-audit": "complete",
+      "C1-contract-projection": "complete",
+      "C2-runtime-availability": "complete",
+      "C3-closure": "complete"
+      },
+    "checkpointEvidence": {
+      "C0-entry-audit": [
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-027-ordinary-public-tools-entry-audit.json",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-027-ordinary-public-tools-reopen-judgment.md",
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p30-027-ordinary-public-tools-checklist.md"
+      ],
+      "C1-contract-projection": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-027-ordinary-public-tools-projection-evidence.json",
+      "C2-runtime-availability": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-027-ordinary-public-tools-availability-evidence.json",
+      "C3-closure": [
+        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-027-ordinary-public-tools-closure-evidence.json",
+        "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T11-09-00-858Z-slice-P30-027-ordinary-public-tools.json"
+      ]
+    },
+      "plannedOutputs": {
+        "entryAudit": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-027-ordinary-public-tools-entry-audit.json",
+        "projectionEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-027-ordinary-public-tools-projection-evidence.json",
+        "availabilityEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-027-ordinary-public-tools-availability-evidence.json",
+        "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-027-ordinary-public-tools-closure-evidence.json"
+      }
+    }
+  ]
+}

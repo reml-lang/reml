@@ -1,0 +1,16 @@
+module Main
+
+use package.Chain0 as Chain0
+use package.Data as Data
+use package.Generic as Generic
+use package.MutualA as MutualA
+use package.Shadow as Shadow
+
+fn main() -> Int {
+  (Chain0.value()
+    + Data.score(Data.make())
+    + Generic.identity(0)
+    + Shadow.score(Shadow.make())
+    + MutualA.ping(4)
+    - 23)
+}

@@ -1,0 +1,20 @@
+fn apply(value: int, transform: fn(int) -> int) -> int = transform(value)
+fn add(value: int, amount: int) -> int = value + amount
+
+fn pipe_at_line_end() -> int {
+  20
+    |> apply() <|
+      fn(x: int) { x * 2 }
+    |> add(2)
+}
+
+fn pipe_at_line_start() -> int {
+  20
+    |> apply()
+      <| fn(x: int) { x * 2 }
+    |> add(2)
+}
+
+fn main() -> int {
+  if pipe_at_line_end() == 42 then pipe_at_line_start() else 1
+}

@@ -1,0 +1,25 @@
+[alias]
+# `cargo xtask <subcommand>` をリポジトリ直下から実行できるようにする。
+xtask = "run --manifest-path dev/xtask/Cargo.toml --"
+
+[env]
+# macOS では Rust 側 object の LC_BUILD_VERSION がホスト SDK に引きずられないよう、
+# deployment target を固定する。fixed pipeline の clang(lld) warning 抑止も兼ねる。
+MACOSX_DEPLOYMENT_TARGET = "15.0"
+
+# runtimeのnative FFI testはprocess-global hook/registryを共有するため、同一test
+# binary内では直列実行する。外部で明示された値は上書きしない。
+RUST_TEST_THREADS = { value = "1", force = false }
+
+[target.'cfg(test)']
+# Rust 安定版には `panic_fmt` lint が存在しないため、代替として
+# `non-fmt-panics` を deny に設定し、panic 呼び出しの取りこぼしを抑制する。
+rustflags = ["-Dnon-fmt-panics"]
+
+[target.aarch64-apple-darwin]
+# macOS の標準 linker で不安定化するケースを避けるため lld を使用する。
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+
+[target.x86_64-apple-darwin]
+# Intel macOS でも同じ linker 設定を適用する。
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]

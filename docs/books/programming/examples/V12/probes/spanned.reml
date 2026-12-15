@@ -1,0 +1,8 @@
+module Book.V12.ProbeSpanned
+use std.parse as Parse
+fn main() -> int {
+  let parser = Parse.spanned(Parse.int10())
+  match Parse.run(parser, "42", Parse.run_config.default()).value with
+  | Some(_) -> 0
+  | Option.None -> 1
+}

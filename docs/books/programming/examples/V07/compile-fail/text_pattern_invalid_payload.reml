@@ -1,0 +1,8 @@
+module Book.V07.CompileFail.TextPatternInvalidPayload
+
+use std.text as Text
+
+fn main() -> int {
+  let _ = Text.find("text", TextPattern.Literal(1))
+  0
+}

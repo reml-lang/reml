@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/ide-run-configurations-v3.schema.json",
+  "title": "Reml IDE Run Configurations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "configurations"],
+  "properties": {
+    "version": {
+      "const": 3,
+      "description": "Canonical snake_case engine-aware run configuration wire version."
+    },
+    "$schema": {
+      "type": "string"
+    },
+    "configurations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/configuration"
+      }
+    }
+  },
+  "$defs": {
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "target_path", "engine", "profile"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "target_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Workspace-root-relative or absolute .reml entry point."
+        },
+        "engine": {
+          "type": "string",
+          "enum": ["aot", "llvm_jit", "mir"]
+        },
+        "profile": {
+          "type": "string",
+          "enum": ["normal", "deterministic", "debug", "const"]
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "args": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "env": {
+          "type": "object",
+          "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "type": "string" }
+        },
+        "cwd": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Workspace-root-relative or absolute working directory."
+        },
+        "stdin": { "type": "string" },
+        "timeout_ms": { "type": "integer", "minimum": 0 },
+        "inherit_environment": { "type": "boolean", "default": false },
+        "debug_info": { "type": "boolean" },
+        "emit_assembly": { "type": "boolean" },
+        "engine_options": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "engine": { "const": "aot" } }, "required": ["engine"] },
+          "then": { "properties": { "engine_options": { "$ref": "#/$defs/aot_options" } } }
+        },
+        {
+          "if": { "properties": { "engine": { "const": "llvm_jit" } }, "required": ["engine"] },
+          "then": {
+            "required": ["capabilities"],
+            "properties": {
+              "capabilities": { "contains": { "const": "jit" } },
+              "engine_options": { "$ref": "#/$defs/jit_options" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "engine": { "const": "mir" } }, "required": ["engine"] },
+          "then": { "properties": { "engine_options": { "$ref": "#/$defs/mir_options" } } }
+        },
+        {
+          "if": { "properties": { "profile": { "const": "const" } }, "required": ["profile"] },
+          "then": { "properties": { "capabilities": { "maxItems": 0 } } }
+        },
+        {
+          "if": {
+            "properties": {
+              "engine_options": {
+                "type": "object",
+                "properties": { "isolation": { "const": "in_process" } },
+                "required": ["isolation"]
+              }
+            },
+            "required": ["engine_options"]
+          },
+          "then": {
+            "required": ["inherit_environment"],
+            "properties": { "inherit_environment": { "const": true } }
+          }
+        }
+      ]
+    },
+    "aot_options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "optimization": { "type": "string", "enum": ["0", "1", "2", "3", "s", "z"] },
+        "cache_directory": { "type": "string", "minLength": 1 },
+        "keep_artifacts": { "type": "boolean" }
+      }
+    },
+    "jit_options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "driver": { "type": "string", "enum": ["orc", "lli"] },
+        "isolation": { "type": "string", "enum": ["executor", "in_process"] },
+        "materialization": { "type": "string", "enum": ["eager", "lazy"] },
+        "allowed_symbols": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "mir_options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_steps": { "type": "integer", "minimum": 0 },
+        "max_call_depth": { "type": "integer", "minimum": 0 },
+        "max_allocation_bytes": { "type": "integer", "minimum": 0 },
+        "trace": { "type": "boolean" },
+        "max_trace_events": { "type": "integer", "minimum": 0 },
+        "deterministic_seed": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

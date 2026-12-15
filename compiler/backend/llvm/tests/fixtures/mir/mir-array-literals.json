@@ -1,0 +1,248 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {
+    "name": "reml-frontend",
+    "version": "0.0.0"
+  },
+  "target_contract": {
+    "name": "reml-backend-mir",
+    "version": "0.4"
+  },
+  "module": "mir_array_literals",
+  "functions": [
+    {
+      "name": "array_empty_dynamic",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "ty": "[i64]",
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "array",
+              "elements": []
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "array_single_dynamic",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "ty": "[i64]",
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "array",
+              "elements": [
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 1,
+                    "raw": "1",
+                    "base": "base10"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "array_multi_dynamic",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "ty": "[i64]",
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "array",
+              "elements": [
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 1,
+                    "raw": "1",
+                    "base": "base10"
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 2,
+                    "raw": "2",
+                    "base": "base10"
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 3,
+                    "raw": "3",
+                    "base": "base10"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "array_fixed_matched",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "ty": "[i64; 2]",
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "array",
+              "elements": [
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 1,
+                    "raw": "1",
+                    "base": "base10"
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 2,
+                    "raw": "2",
+                    "base": "base10"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "array_fixed_mismatch",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "ty": "[i64; 3]",
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "array",
+              "elements": [
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 1,
+                    "raw": "1",
+                    "base": "base10"
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "int",
+                    "value": 2,
+                    "raw": "2",
+                    "base": "base10"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    },
+    {
+      "name": "array_nested",
+      "params": [],
+      "exprs": [
+        {
+          "id": 0,
+          "ty": "[[i64]]",
+          "kind": {
+            "kind": "literal",
+            "value": {
+              "kind": "array",
+              "elements": [
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "array",
+                    "elements": [
+                      {
+                        "kind": "literal",
+                        "value": {
+                          "kind": "int",
+                          "value": 1,
+                          "raw": "1",
+                          "base": "base10"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "array",
+                    "elements": [
+                      {
+                        "kind": "literal",
+                        "value": {
+                          "kind": "int",
+                          "value": 2,
+                          "raw": "2",
+                          "base": "base10"
+                        }
+                      },
+                      {
+                        "kind": "literal",
+                        "value": {
+                          "kind": "int",
+                          "value": 3,
+                          "raw": "3",
+                          "base": "base10"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "body": 0,
+      "return_type": "ptr"
+    }
+  ]
+}

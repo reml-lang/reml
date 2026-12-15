@@ -1,0 +1,24 @@
+appId: io.reml.ide
+productName: Reml IDE
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+asarUnpack:
+  - "**/reml-toolchain/**"
+extraResources:
+  - from: build/reml-toolchain
+    to: reml-toolchain
+    filter:
+      - "**/*"
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - zip
+    - dmg
+  hardenedRuntime: true
+  gatekeeperAssess: false
+extraMetadata:
+  main: out/main/index.js

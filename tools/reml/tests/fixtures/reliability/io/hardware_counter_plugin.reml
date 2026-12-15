@@ -1,0 +1,29 @@
+use std.system.runtime as Runtime
+
+fn has_width(bytes: Bytes, width: Int) -> Bool {
+  match std.text.bytes.slice_by_byte(bytes, 0, width) with
+    | Err(_) -> false
+    | Ok(_) -> match std.text.bytes.slice_by_byte(bytes, 0, width + 1) with
+      | Ok(_) -> false
+      | Err(_) -> true
+}
+
+fn checked_counter(entry: Str, width: Int) -> Bool {
+  match Runtime.plugin.invoke("core.hardware", entry, std.text.utf8.encode("")) with
+    | Ok(bytes) -> has_width(bytes, width)
+    | Err(_) -> false
+}
+
+fn rejected(entry: Str, input: Str, reason: Str) -> Bool {
+  match Runtime.plugin.invoke("core.hardware", entry, std.text.utf8.encode(input)) with
+    | Ok(_) -> false
+    | Err(error) -> error.code == reason
+}
+
+fn main() -> Int {
+  if !checked_counter("rdtsc", 8) then 1
+  else if !checked_counter("rdtscp", 12) then 2
+  else if !rejected("rdtsc", "入力", "runtime.plugin.invoke.native_call_failed") then 3
+  else if !rejected("clock_resolution", "", "runtime.plugin.invoke.entrypoint_not_allowed") then 4
+  else 0
+}

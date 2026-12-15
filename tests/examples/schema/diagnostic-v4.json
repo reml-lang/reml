@@ -1,0 +1,67 @@
+{
+  "command": "Check",
+  "phase": "Reporting",
+  "run_id": "00000000-0000-0000-0000-000000000000",
+  "diagnostics": [
+    {
+      "schema_version": "4.0.0",
+      "position_encoding": "utf8-byte",
+      "line_base": 1,
+      "column_base": 1,
+      "end_exclusive": true,
+      "source": {
+        "path": "tests/examples/schema/diagnostic-source.reml",
+        "sha256": "93130fa79a35c78a9980c1360ba58cafc80ce802373e3b045ae01b833e6952bb",
+        "version": null
+      },
+      "severity": "warning",
+      "id": null,
+      "source_dsl": null,
+      "message": "定数へ置き換えられます",
+      "location": {
+        "file": "tests/examples/schema/diagnostic-source.reml",
+        "line": 1,
+        "column": 14,
+        "end_line": 1,
+        "end_column": 16
+      },
+      "primary": {
+        "file": "tests/examples/schema/diagnostic-source.reml",
+        "start_line": 1,
+        "start_col": 14,
+        "end_line": 1,
+        "end_col": 16
+      },
+      "timestamp": "2026-08-24T16:00:00Z",
+      "code": "lint.constant_value",
+      "codes": ["lint.constant_value"],
+      "domain": "parser",
+      "secondary": [],
+      "span_trace": [],
+      "notes": [],
+      "expected": null,
+      "fixits": [
+        {
+          "kind": "replace",
+          "span": {
+            "file": "tests/examples/schema/diagnostic-source.reml",
+            "line": 1,
+            "column": 14,
+            "end_line": 1,
+            "end_column": 16
+          },
+          "text": "42"
+        }
+      ],
+      "hints": ["値を直接記述できます"],
+      "structured_hints": [],
+      "recoverability": "recoverable",
+      "severity_hint": null,
+      "audit": {},
+      "audit_metadata": {},
+      "extensions": {}
+    }
+  ],
+  "summary": {},
+  "exit_code": { "label": "warning", "value": 0 }
+}

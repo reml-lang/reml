@@ -1,0 +1,33 @@
+module Spec.Matrix.S3_1.A1.StdUsePreludeIter
+
+use std as Core
+
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Iter =
+  | Iter(values: List<Int>)
+
+fn Option.is_some(value: Option<Int>) -> Bool =
+  match value with
+    Some(_) -> true
+    Option.None -> false
+
+fn Iter.from_list(values: List<Int>) -> Iter = Iter(values)
+
+fn std.collections.iter.fold(iter: Iter, init: Int, f: (Int, Int) -> Int) -> Int =
+  match iter with
+    Iter(_) -> f(init, 0)
+
+fn add(acc: Int, x: Int) -> Int = acc + x
+
+fn main() -> Int {
+  let xs: List<Int> = [1, 2, 3,]
+  let total = xs
+    |> Iter.from_list
+    |> std.collections.iter.fold(0, add)
+  let ok = Option.is_some(Some(total))
+  if ok then total else 0
+}

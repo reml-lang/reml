@@ -1,0 +1,47 @@
+module Spec.Matrix.S3_2.B1.ListBasic
+
+use std.collections.list as StdList
+
+type alias Box<T> = T
+
+@must_use
+type List<T> =
+  | Cons(head: T, tail: Box<List<T>>)
+  | Nil
+
+type Iter<T> =
+  | Iter(values: List<T>)
+
+fn StdList.empty<T>() -> List<T> = Nil
+
+fn StdList.singleton<T>(value: T) -> List<T> =
+  Cons(value, Nil)
+
+fn StdList.push_front<T>(list: List<T>, value: T) -> List<T> =
+  Cons(value, list)
+
+fn StdList.map<T, U>(list: List<T>, f: (T) -> U) -> List<U> =
+  match list with
+    Cons(head, tail) -> Cons(f(head), StdList.map(tail, f))
+    List.Nil -> Nil
+
+fn StdList.fold<T, S>(list: List<T>, init: S, f: (S, T) -> S) -> S =
+  match list with
+    Cons(head, tail) -> StdList.fold(tail, f(init, head), f)
+    List.Nil -> init
+
+fn List.to_iter<T>(list: List<T>) -> Iter<T> = Iter(list)
+
+fn add(acc: Int, x: Int) -> Int = acc + x
+
+fn sum(value: List<Int>) -> Int =
+  StdList.fold(value, 0, add)
+
+fn main() -> Int {
+  let items = StdList.empty()
+    |> StdList.push_front(3)
+    |> StdList.push_front(2)
+    |> StdList.push_front(1)
+  let doubled = StdList.map(items, |x| x * 2)
+  sum(doubled)
+}

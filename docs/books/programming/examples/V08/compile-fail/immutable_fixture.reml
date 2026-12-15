@@ -1,0 +1,7 @@
+module Book.V08.ImmutableFixture
+
+fn main() -> int {
+  let expected = 1
+  expected = 2
+  expected
+}

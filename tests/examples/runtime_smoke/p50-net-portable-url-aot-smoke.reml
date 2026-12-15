@@ -1,0 +1,33 @@
+module Runtime.Smoke.P50PortableNetUrl
+
+use std.net.url as Url
+
+fn main() -> Int {
+  match Url.build({
+    scheme: "HTTP",
+    user_info: Some("user"),
+    host: "127.0.0.1",
+    port: Some(8080),
+    path: "/health",
+    query: Some("x=1"),
+    fragment: Some("frag"),
+  }) with
+  | Ok(built) ->
+    match Url.parse("http://user@127.0.0.1:8080/health?x=1#frag") with
+    | Ok(parsed) ->
+      if built.scheme == "http" then
+        if built.authority.host == parsed.authority.host then
+          if built.authority.user_info == parsed.authority.user_info then
+            if built.authority.port == parsed.authority.port then
+              if built.path == parsed.path then
+                if built.query == parsed.query then
+                  if built.fragment == parsed.fragment then 0 else 7
+                else 6
+              else 5
+            else 4
+          else 3
+        else 2
+      else 1
+    | Err(_) -> 8
+  | Err(_) -> 9
+}

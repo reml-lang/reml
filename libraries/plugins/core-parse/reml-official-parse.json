@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {"id": "reml-official-parse", "namespace": "official.parse", "version": "0.1.0", "versioningOwner": "PKG-OFFICIAL-PARSE", "versioningPolicy": "independent-semver"},
+  "activation": {"requiresResolvedArtifact": true, "coreStdRegistrationAllowed": false, "frontendOwner": "compiler/analysis/src/typeck/driver.rs"},
+  "types": [
+    {"surfaceKey":"type:ToolingParse","canonicalPath":"ToolingParse","declarationKind":"generic-opaque"},
+    {"surfaceKey":"type:ConcreteSyntaxTree","canonicalPath":"ConcreteSyntaxTree","declarationKind":"opaque"},
+    {"surfaceKey":"type:SourceMap","canonicalPath":"SourceMap","declarationKind":"opaque"},
+    {"surfaceKey":"type:SourceDocument","canonicalPath":"SourceDocument","declarationKind":"readonly-record"},
+    {"surfaceKey":"type:ToolingParseOptions","canonicalPath":"ToolingParseOptions","declarationKind":"readonly-record"},
+    {"surfaceKey":"type:TextChange","canonicalPath":"TextChange","declarationKind":"readonly-record"},
+    {"surfaceKey":"type:ToolingError","canonicalPath":"ToolingError","declarationKind":"closed-sum"}
+  ],
+  "constructorCount": 6,
+  "values": ["official.parse.tooling.concrete_tree","official.parse.tooling.diagnostics","official.parse.tooling.encode_publish_diagnostics","official.parse.tooling.parse_document","official.parse.tooling.source_map","official.parse.tooling.update"],
+  "abi": {"variant":"reml-official-parse-0.1-v1","callingConvention":"c","valueCarrier":"foreign-owner-plus-canonical-record-list","resultCarrier":"owned-canonical-reml-value","descriptorSymbol":"reml_official_parse_descriptor_bundle_v1","releaseSymbol":"reml_official_parse_value_release_v1","routes":[
+    {"path":"official.parse.tooling.concrete_tree","symbol":"reml_official_parse_tooling_concrete_tree_v1"},
+    {"path":"official.parse.tooling.diagnostics","symbol":"reml_official_parse_tooling_diagnostics_v1"},
+    {"path":"official.parse.tooling.encode_publish_diagnostics","symbol":"reml_official_parse_tooling_encode_publish_diagnostics_v1"},
+    {"path":"official.parse.tooling.parse_document","symbol":"reml_official_parse_tooling_parse_document_v1"},
+    {"path":"official.parse.tooling.source_map","symbol":"reml_official_parse_tooling_source_map_v1"},
+    {"path":"official.parse.tooling.update","symbol":"reml_official_parse_tooling_update_v1"}
+  ],"activation":"frontend-issued StdApiId after resolved package artifact validation","coreGeneratedRouteIncluded":false},
+  "provider":{"kind":"deterministic-in-process-conformance","runtimeOwner":"runtime/src/official_parse.rs","positionUnit":"utf8-byte","snapshotVersioning":"monotonic-v1"}
+}

@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_1.B6b.UnstableFn
+
+@unstable("inline_asm")
+fn read_cycle() -> Int {
+  0
+}
+
+fn main() -> Int = read_cycle()

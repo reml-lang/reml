@@ -1,0 +1,38 @@
+module Spec.Matrix.S2_2.A3b.RecoverHelpers
+
+use std.parse as Parse
+
+let sc = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+fn stmt() -> Parser<()> {
+  sym("let")
+    .skip_l(sym("x"))
+    .skip_l(sym(";"))
+    .map(|_| ())
+}
+
+fn sync() -> Parser<()> {
+  sym(";")
+}
+
+let sync_point = Parse.sync_to(sync())
+
+let recover_missing_stmt = Parse.recover_missing(stmt(), sync(), ";", ())
+let recover_panic_stmt = Parse.panic_until(stmt(), sync(), ())
+
+let block =
+  Parse.between(sym("{"), Parse.many(stmt()).map(|_| ()), sym("}"))
+
+let recover_block = Parse.panic_block(block, sym("{"), sym("}"), ())
+
+fn main() -> Str {
+  let _ = sync_point
+  let _ = recover_missing_stmt
+  let _ = recover_panic_stmt
+  let _ = recover_block
+  "ok"
+}

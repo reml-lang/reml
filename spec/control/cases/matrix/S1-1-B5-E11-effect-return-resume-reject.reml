@@ -1,0 +1,20 @@
+module Spec.Matrix.S1_1.B5.EffectReturnResumeReject
+
+effect State : io {
+  operation get : Unit -> Int
+}
+
+fn run() -> Int {
+  handle perform State.get(()) with handler State {
+    operation get(_u, resume) {
+      resume(1)
+    }
+    return value {
+      resume(value)
+    }
+  }
+}
+
+fn main() -> Int {
+  0
+}

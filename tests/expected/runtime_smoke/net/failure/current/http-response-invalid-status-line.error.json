@@ -1,0 +1,7 @@
+{
+  "diagnostic_key": "net.http.invalid_response",
+  "kind": "InvalidResponse",
+  "message": "http status code is invalid",
+  "status": null,
+  "cause": null
+}

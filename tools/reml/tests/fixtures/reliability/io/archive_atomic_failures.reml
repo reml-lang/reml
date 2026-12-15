@@ -1,0 +1,84 @@
+use package(ArchivePackage).official.archive as Archive
+use std.io as IO
+use std.path as Path
+
+fn open_fixture(name: Str) -> Option<ArchiveReader> {
+  let entries: UInt = 16
+  let ratio: UInt = 1
+  let input: UInt = 16384
+  let iterations: UInt = 64
+  let maximum: UInt = 128
+  let limits: ArchiveLimits = {
+    max_entries: entries, max_expansion_ratio: ratio, max_input_bytes: input,
+    max_iterations: iterations, max_output_bytes: maximum, max_path_bytes: maximum
+  }
+  match IO.stream.open_reader(Path.from_string(name)) with
+  | Ok(source) -> { match Archive.open(ArchiveFormat.Tar, source, limits) with
+    | Ok(reader) -> Some(reader)
+    | Err(_) -> None
+  }
+  | Err(_) -> None
+}
+
+fn preflight() -> Bool {
+  match open_fixture("clean.tar") with
+  | Some(value) -> {
+    var reader = value
+    let linked = Archive.extract(reader, Path.from_string("linked-parent/out"))
+    let unsupported = Archive.extract(reader, Path.from_string("unsupported"))
+    let recovered = Archive.extract(reader, Path.from_string("recovered"))
+    let _ = Archive.close(reader)
+    match (linked, unsupported, recovered) with
+    | (Err(unsafe_path), Err(platform), Ok(report)) ->
+      unsafe_path.kind == ArchiveErrorKind.UnsafeDestination && unsafe_path.reader_reusable &&
+      platform.kind == ArchiveErrorKind.UnsupportedPlatform && platform.reader_reusable &&
+      platform.checked_entries == 0 && platform.input_bytes == 0 && platform.remaining_path == None &&
+      report.entries == 3 && report.output_bytes == 8
+    | _ -> false
+  }
+  | None -> false
+}
+
+fn publication_conflict() -> Bool {
+  match open_fixture("clean.tar") with
+  | Some(value) -> {
+    var reader = value
+    let raced = Archive.extract(reader, Path.from_string("race-target"))
+    let repeated = Archive.extract(reader, Path.from_string("retry"))
+    let _ = Archive.close(reader)
+    match (raced, repeated) with
+    | (Err(conflict), Err(terminal)) ->
+      conflict.kind == ArchiveErrorKind.DestinationExists && !conflict.reader_reusable &&
+      conflict.checked_entries == 3 && conflict.input_bytes == 10240 && conflict.output_bytes == 8 &&
+      conflict.remaining_path == None && terminal.kind == ArchiveErrorKind.ReaderTerminal
+    | _ -> false
+  }
+  | None -> false
+}
+
+fn cleanup_failure() -> Bool {
+  let offset: UInt = 1024
+  match open_fixture("cleanup.tar") with
+  | Some(value) -> {
+    var reader = value
+    let failed = Archive.extract(reader, Path.from_string("cleanup-target"))
+    let repeated = Archive.extract(reader, Path.from_string("retry"))
+    let _ = Archive.close(reader)
+    match (failed, repeated) with
+    | (Err(error), Err(terminal)) ->
+      error.kind == ArchiveErrorKind.InvalidPath && error.entry_path == Some("../escaped.txt") &&
+      error.byte_offset == Some(offset) && error.checked_entries == 1 &&
+      error.input_bytes == 1536 && error.output_bytes == 5 && !error.reader_reusable &&
+      error.cleanup_error != None && error.remaining_path != None &&
+      terminal.kind == ArchiveErrorKind.ReaderTerminal
+    | _ -> false
+  }
+  | None -> false
+}
+
+fn main() -> Int {
+  if !preflight() then 1
+  else if !publication_conflict() then 2
+  else if !cleanup_failure() then 3
+  else 42
+}

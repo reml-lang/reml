@@ -1,0 +1,40 @@
+use std.random as Random
+
+type Weather =
+  | Sunny
+  | Cloudy
+  | Rainy
+
+fn name(state: Weather) -> string =
+  match state with
+  | .Sunny -> "晴れ"
+  | .Cloudy -> "曇り"
+  | .Rainy -> "雨"
+
+fn row(current: Weather) -> (Weather, int)[3] =
+  match current with
+  | .Sunny  -> [(Weather.Sunny, 6), (Weather.Cloudy, 2), (Weather.Rainy, 0)]
+  | .Cloudy -> [(Weather.Sunny, 2), (Weather.Cloudy, 4), (Weather.Rainy, 2)]
+  | .Rainy  -> [(Weather.Sunny, 1), (Weather.Cloudy, 3), (Weather.Rainy, 4)]
+
+fn next_state(current: Weather, draw: int) -> Weather {
+  let choices = row(current)
+  var cumulative = 0
+  for (candidate, weight) in choices {
+    cumulative += weight
+    if draw < cumulative then return candidate
+  }
+  panic("遷移の重みの合計が足りません")
+}
+
+fn main() -> int {
+  let rng = Random.seeded(1, RandomAlgorithm.Stable)
+  var state = Weather.Sunny
+  let _ = printf("0日目 {}\n", name(state))
+  for day in 1..=12 {
+    let draw = (Random.float(rng) * 8.0) as int
+    state = next_state(state, draw)
+    let _ = printf("{}日目 {}\n", day, name(state))
+  }
+  0
+}

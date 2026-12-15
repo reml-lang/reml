@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_2.D2.PatternExhaustivenessMissing
+
+use std.errors
+
+fn main() -> Int {
+  let value = true
+  match value with
+  | true -> 1
+}

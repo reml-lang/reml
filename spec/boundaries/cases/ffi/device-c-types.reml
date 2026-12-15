@@ -1,0 +1,50 @@
+use std.interop.c.types.size_t
+use std.interop.c.types.c_int
+
+type DeviceId = new u32
+type OpenFlags = new u32
+type DeviceMode = new c_int
+
+struct Device {
+  id: DeviceId,
+  active: bool,
+  flags: OpenFlags,
+  capacity: size_t,
+}
+
+extern "C" {
+  fn read_device_id(id: DeviceId) -> u32;
+  fn read_open_flags(flags: OpenFlags) -> u32;
+  fn update_device(device: Device) -> Device;
+  fn round_trip_mode(mode: DeviceMode) -> DeviceMode;
+  fn raw_device_mode(mode: DeviceMode) -> i64;
+}
+
+unsafe fn main() -> i64 {
+  let length: Result<size_t, NumericConversionError> = std.math.convert.try_into(32);
+  match length {
+    | Ok(capacity) -> unsafe {
+        let original = Device { id: DeviceId(41 as u32), active: true, flags: OpenFlags(2147483649 as u32), capacity: capacity };
+        let before = read_device_id(original.id);
+        let result = update_device(original);
+        let expected_flags = read_open_flags(result.flags) == 2147483651;
+        if before == 41 && result.active == false && expected_flags && check_enum() {
+          read_device_id(result.id) as i64
+        } else { 1 }
+      }
+    | Err(_) -> 2
+  }
+}
+
+unsafe fn check_enum() -> bool {
+  let known: Result<c_int, NumericConversionError> = std.math.convert.try_into(-1);
+  let unknown: Result<c_int, NumericConversionError> = std.math.convert.try_into(-2147483648);
+  match (known, unknown) {
+    | (Ok(first), Ok(second)) -> unsafe {
+        let a = raw_device_mode(round_trip_mode(DeviceMode(first)));
+        let b = raw_device_mode(round_trip_mode(DeviceMode(second)));
+        a == -1 && b == -2147483648
+      }
+    | _ -> false
+  }
+}

@@ -1,0 +1,21 @@
+module Spec.Matrix.S1_2.B3.TraitDictPassingMultiImpl
+
+use std.errors
+
+trait Show<T> { fn show(value: T) -> Int64; }
+
+impl Show<Int64> for Int64 {
+  fn show(value: Int64) -> Int64 = value
+}
+
+impl Show<Bool> for Bool {
+  fn show(value: Bool) -> Int64 = if value then 1 else 0
+}
+
+fn use_show<T>(value: T) -> Int64 where Show<T> {
+  Show.show(value)
+}
+
+fn main() -> Int64 {
+  use_show(41) + use_show(true)
+}

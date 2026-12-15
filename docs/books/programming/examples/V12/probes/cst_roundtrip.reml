@@ -1,0 +1,22 @@
+module Book.V12.ProbeCstRoundtrip
+use std.parse as Parse
+use std.text.pretty as Pretty
+
+fn main() -> Int {
+  let input = "42 \n"
+  let parser = Parse.int10().skip_r(Parse.skip_many(Parse.whitespace()))
+  let result = std.parse.cst.run_with_cst(parser, input, Parse.run_config.default())
+  match result.value with
+  | Some(output) -> {
+      let rendered = Pretty.render(
+        Pretty.cst_doc(Pretty.cst_printer(), output.cst),
+        80,
+      )
+      if output.ast == "42"
+        && output.cst.retention_level == "source-slice-lossless"
+        && rendered == input
+      then 0
+      else 1
+    }
+  | Option.None -> 1
+}

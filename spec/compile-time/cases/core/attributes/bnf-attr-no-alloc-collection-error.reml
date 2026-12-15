@@ -1,0 +1,6 @@
+module Spec.Core.Attributes.NoAllocCollectionError
+
+@no_alloc
+fn values() {
+  [1, 2, 3]
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {
+    "id": "reml-official-net",
+    "namespace": "official.net",
+    "version": "0.1.0",
+    "versioningOwner": "PKG-OFFICIAL-NET",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:Body", "canonicalPath": "Body", "declarationKind": "readonly-alias"},
+    {"surfaceKey": "type:BodyReader", "canonicalPath": "BodyReader", "declarationKind": "unique-opaque"},
+    {"surfaceKey": "type:ClientOptions", "canonicalPath": "ClientOptions", "declarationKind": "readonly-alias"},
+    {"surfaceKey": "type:HeaderName", "canonicalPath": "HeaderName", "declarationKind": "readonly-alias"},
+    {"surfaceKey": "type:RequestOptions", "canonicalPath": "RequestOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:TlsClientOptions", "canonicalPath": "TlsClientOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:TlsClient", "canonicalPath": "TlsClient", "declarationKind": "unique-opaque"},
+    {"surfaceKey": "type:TlsStream", "canonicalPath": "TlsStream", "declarationKind": "unique-opaque"},
+    {"surfaceKey": "type:TlsError", "canonicalPath": "TlsError", "declarationKind": "owned-opaque"},
+    {"surfaceKey": "type:CertificateInfo", "canonicalPath": "CertificateInfo", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:WebSocketOptions", "canonicalPath": "WebSocketOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:WebSocket", "canonicalPath": "WebSocket", "declarationKind": "unique-opaque"},
+    {"surfaceKey": "type:WebSocketError", "canonicalPath": "WebSocketError", "declarationKind": "owned-opaque"},
+    {"surfaceKey": "type:Message", "canonicalPath": "Message", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:CloseCode", "canonicalPath": "CloseCode", "declarationKind": "readonly-alias"}
+  ],
+  "constructorCount": 2,
+  "values": [
+    "official.net.http.body",
+    "official.net.http.body_stream",
+    "official.net.http.client",
+    "official.net.http.close",
+    "official.net.http.get",
+    "official.net.http.get_json",
+    "official.net.http.header",
+    "official.net.http.query",
+    "official.net.http.read_body",
+    "official.net.http.request",
+    "official.net.http.send",
+    "official.net.tls.client",
+    "official.net.tls.close",
+    "official.net.tls.connect",
+    "official.net.tls.negotiated_protocol",
+    "official.net.tls.peer_certificate",
+    "official.net.websocket.close",
+    "official.net.websocket.connect",
+    "official.net.websocket.ping",
+    "official.net.websocket.receive",
+    "official.net.websocket.send",
+    "official.net.websocket.upgrade"
+  ],
+  "abi": {
+    "variant": "reml-official-net-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "canonical-reml-record-bytes-string-and-foreign-owner",
+    "resultCarrier": "owned-canonical-reml-value",
+    "releaseSymbol": "reml_official_net_value_release_v1",
+    "routes": [
+      {"path": "official.net.http.body", "symbol": "reml_official_net_http_body_v1"},
+      {"path": "official.net.http.body_stream", "symbol": "reml_official_net_http_body_stream_v1"},
+      {"path": "official.net.http.client", "symbol": "reml_official_net_http_client_v2"},
+      {"path": "official.net.http.close", "symbol": "reml_official_net_http_close_v1"},
+      {"path": "official.net.http.get", "symbol": "reml_official_net_http_get_v1"},
+      {"path": "official.net.http.get_json", "symbol": "reml_official_net_http_get_json_v1"},
+      {"path": "official.net.http.header", "symbol": "reml_official_net_http_header_v1"},
+      {"path": "official.net.http.query", "symbol": "reml_official_net_http_query_v1"}
+      ,{"path": "official.net.http.read_body", "symbol": "reml_official_net_http_read_body_v1"}
+      ,{"path": "official.net.http.request", "symbol": "reml_official_net_http_request_v1"}
+      ,{"path": "official.net.http.send", "symbol": "reml_official_net_http_send_v2"}
+      ,{"path": "official.net.tls.client", "symbol": "reml_official_net_tls_client_v1"}
+      ,{"path": "official.net.tls.close", "symbol": "reml_official_net_tls_close_v1"}
+      ,{"path": "official.net.tls.connect", "symbol": "reml_official_net_tls_connect_v1"}
+      ,{"path": "official.net.tls.negotiated_protocol", "symbol": "reml_official_net_tls_negotiated_protocol_v1"}
+      ,{"path": "official.net.tls.peer_certificate", "symbol": "reml_official_net_tls_peer_certificate_v1"}
+      ,{"path": "official.net.websocket.close", "symbol": "reml_official_net_websocket_close_v1"}
+      ,{"path": "official.net.websocket.connect", "symbol": "reml_official_net_websocket_connect_v1"}
+      ,{"path": "official.net.websocket.ping", "symbol": "reml_official_net_websocket_ping_v1"}
+      ,{"path": "official.net.websocket.receive", "symbol": "reml_official_net_websocket_receive_v1"}
+      ,{"path": "official.net.websocket.send", "symbol": "reml_official_net_websocket_send_v1"}
+      ,{"path": "official.net.websocket.upgrade", "symbol": "reml_official_net_websocket_upgrade_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved package artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "native-http-tls-websocket-conformance",
+    "runtimeOwner": "runtime/src/official_net.rs",
+    "transport": "std.net HTTP bridge plus deterministic bounded TLS and WebSocket carriers"
+  }
+}

@@ -1,0 +1,45 @@
+module Runtime.Smoke.AuthoringNetTcpStreamLifecycle
+
+use std.net.socket.tcp as Tcp
+use std.net.url as Url
+use std.text as Text
+
+fn main() -> Int {
+  let parsed = Url.parse("http://127.0.0.1:19023/")
+  match parsed with
+  | Ok(url) -> {
+      let opened = Tcp.connect(url)
+      let opened_alias = opened
+      match opened_alias with
+      | Ok(stream) -> {
+          let stream_alias = stream
+          let read = Tcp.read(stream_alias, 4)
+          match read with
+          | Ok(bytes) -> {
+              let bytes_alias = bytes
+              let written = Tcp.write(stream_alias, Text.utf8.encode("ping"))
+              match written with
+              | Ok(count) -> {
+                  let shutdown = Tcp.shutdown(stream_alias, ShutdownMode.Write)
+                  match shutdown with
+                  | Ok(_) -> {
+                      let closed = Tcp.close(stream_alias)
+                      match closed with
+                      | Ok(_) -> {
+                          let second_close = Tcp.close(stream_alias)
+                          match second_close with
+                          | Err(_) -> if count == 4 then 0 else 1
+                          | Ok(_) -> 1
+                        }
+                      | Err(_) -> 1
+                    }
+                  | Err(_) -> 1
+                }
+              | Err(_) -> 1
+            }
+          | Err(_) -> 1
+        }
+      | Err(_) -> 1
+    }
+  | Err(_) -> 1
+}

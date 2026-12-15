@@ -1,0 +1,19 @@
+module Book.V10.StreamResourceLimit
+
+use std.concurrency.resource
+
+fn main() -> int {
+  let source: List<int> = [10, 20]
+  let stream = std.concurrency.stream.from_iter(source)
+  let memory = std.concurrency.resource.memory_limit.hard(1)
+  let limits = std.concurrency.resource.resource_limit_set.new(
+    match memory with
+    | Ok(limit) -> Some(limit)
+    | Err(_) -> None,
+    None
+  )
+  let limited = std.concurrency.stream.with_resource_limits(stream, limits)
+  match std.concurrency.stream.request(limited, 1, 2) with
+    | Err(_) -> 0
+    | Ok(_) -> 1
+}

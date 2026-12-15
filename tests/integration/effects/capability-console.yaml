@@ -1,0 +1,9 @@
+capability: console
+stage: experimental
+allowed_effects:
+  - io
+  - audit
+handlers:
+  - name: collect_logs
+    module: std.concurrency.task.mock
+    stage: experimental

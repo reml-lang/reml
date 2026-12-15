@@ -1,0 +1,35 @@
+{
+  "schema": "reml.editor-measurement-summary/3",
+  "run_id": "p1-fixture-run",
+  "prototype": "p1-custom-canvas-editor",
+  "workload": "e0_ascii_insert",
+  "build_profile": "release",
+  "environment": {
+    "macos": "15.6",
+    "architecture": "arm64",
+    "machine_model": "fixture",
+    "display_refresh_hz": 120,
+    "power_source": "ac",
+    "git_revision": "fixture"
+  },
+  "total_events": 1,
+  "successful_events": 1,
+  "failed_events": 0,
+  "incomplete_events": 0,
+  "warmup_excluded": 0,
+  "metrics_ns": {
+    "total": {
+      "samples": 1,
+      "min": 1000,
+      "p50": 1000,
+      "p95": 1000,
+      "p99": 1000,
+      "max": 1000,
+      "median_absolute_deviation": 0,
+      "over_8_33_ms": 0,
+      "over_16_67_ms": 0,
+      "over_8_33_ms_ratio": 0,
+      "over_16_67_ms_ratio": 0
+    }
+  }
+}

@@ -1,0 +1,34 @@
+module Runtime.Smoke.StdCanonicalParseRunLetIdentBaseline
+
+use std.parse as Parse
+
+let sc =
+  Parse.whitespace()
+    .or(Parse.comment_line("//"))
+    .or(Parse.comment_block("/*", "*/", true))
+    |> Parse.skip_many
+
+fn kw(text: Str) -> Parser<()> {
+  Parse.keyword(sc, text)
+}
+
+fn ident() -> Parser<Str> {
+  Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+}
+
+fn let_ident() -> Parser<((), Str)> {
+  kw("let").then(ident())
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-run-let-ident-baseline] start")
+  let input = "let answer"
+  let result = Parse.run(let_ident(), input, Parse.run_config.default())
+  match result.value with
+    | Some(parts) -> {
+      let _ = parts.1
+      let _ = println("[std-canonical-parse-run-let-ident-baseline] end")
+      0
+    }
+    | Option.None -> 1
+}

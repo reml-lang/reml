@@ -1,0 +1,8 @@
+module Spec.Matrix.S1_2.C7.ArrayElementMismatch
+
+use std.errors
+
+fn main() -> Int {
+  let _ = [1, true]
+  0
+}

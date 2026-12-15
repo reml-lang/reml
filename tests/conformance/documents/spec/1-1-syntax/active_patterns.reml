@@ -1,0 +1,13 @@
+pattern (|Positive|_|)(value: i64) =
+  if value > 0 then Some(value) else None
+
+pattern (|Normalize|)(value: i64) = value
+
+fn positive_or_zero(value: Int64) -> Int64 =
+  match value with
+  | (|Positive|_|) n -> n
+  | _ -> 0
+
+fn main() -> Int64 =
+  match positive_or_zero(42) + positive_or_zero(-1) with
+  | (|Normalize|) n -> n

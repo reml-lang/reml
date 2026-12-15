@@ -1,0 +1,3 @@
+module Helper
+
+pub fn answer(value: Int64) -> Int64 { value - 1 }

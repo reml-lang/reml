@@ -1,0 +1,9 @@
+module Examples.Wasm.CoreRecord
+
+type Point = { x: Int, y: Int }
+
+// field order metadataとrecord allocation/projectionを検証する。
+fn main() -> Int {
+  let point = Point { x: 6, y: 8 }
+  point.x
+}

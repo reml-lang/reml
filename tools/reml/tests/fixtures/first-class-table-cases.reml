@@ -1,0 +1,18 @@
+use std.tools.test as Test
+
+fn render(value: Str) -> Str { value }
+
+test table_cases "同じ名前" {
+  let first = Test.table_test([
+    { input: "given", expected: "expected" },
+    { input: "ready", expected: "ready" },
+  ], render)
+  let second = Test.table_test([{ input: "another", expected: "another" }], render)
+  let first_passed = match first with
+    | Ok(_) -> true
+    | Err(_) -> false
+  let second_passed = match second with
+    | Ok(_) -> true
+    | Err(_) -> false
+  expect first_passed && second_passed
+}

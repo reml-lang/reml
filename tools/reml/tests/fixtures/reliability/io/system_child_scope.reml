@@ -1,0 +1,43 @@
+fn shell(script: Str) -> Command {
+  let command = std.system.process.command(std.path.from_string("/bin/sh"))
+  std.system.process.arg(std.system.process.arg(command, "-c"), script)
+}
+
+fn body_ok(child: Child) -> Result<Int64, Str> {
+  match std.system.process.try_wait(child) with
+  | Err(_) -> Err("try_wait")
+  | Ok(_) -> Ok(42)
+}
+
+fn body_failure(_child: Child) -> Result<Int64, Str> = Err("本体の失敗")
+
+fn body_when_spawn_fails(_child: Child) -> Result<Int64, Str> = panic("起動に失敗した子の本体を実行しました")
+
+fn check_exits() -> Int64 {
+  let normal = shell("/bin/sleep 0.05; : > \"$REML_N100_SCOPE_DIR/natural\"")
+  let wait = std.time.duration.from_millis(2000)
+  let cleanup = std.time.duration.from_millis(2000)
+  match std.system.process.with_child(normal, wait, cleanup, body_ok) with
+  | Ok(42) -> {
+    let timeout = std.time.duration.from_millis(0)
+    let sleeping = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "15")
+    match std.system.process.with_child(sleeping, timeout, cleanup, body_ok) with
+    | Err(ChildScopeError.Wait(error, Option.None)) -> match error.kind with
+      | ProcessErrorKind.TimedOut -> match std.system.process.with_child(sleeping, wait, cleanup, body_failure) with
+        | Err(ChildScopeError.Body("本体の失敗", Option.None)) -> 42
+        | _ -> 3
+      | _ -> 4
+    | _ -> 5
+  }
+  | _ -> 6
+}
+
+fn main() -> Int64 {
+  let missing = std.system.process.command(std.path.from_string("/reml-test-missing/system-child-scope"))
+  let duration = std.time.duration.from_millis(0)
+  match std.system.process.with_child(missing, duration, duration, body_when_spawn_fails) with
+  | Err(ChildScopeError.Start(error)) -> match error.kind with
+    | ProcessErrorKind.SpawnFailed -> check_exits()
+    | _ -> 7
+  | _ -> 8
+}

@@ -1,0 +1,8 @@
+module Reliability.OptionTuple
+
+fn main() -> Int {
+  let values = (Some(41), Some(42))
+  match values with
+  | (Some(left), Some(right)) -> if left == 41 && right == 42 then 0 else 2
+  | _ -> 1
+}

@@ -1,0 +1,4 @@
+fn main() -> int {
+  let _ = Some(1)
+  0
+}

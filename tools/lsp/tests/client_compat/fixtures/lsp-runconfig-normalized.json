@@ -1,0 +1,18 @@
+{
+  "require_eof": false,
+  "packrat": false,
+  "left_recursion": "auto",
+  "trace": false,
+  "merge_warnings": true,
+  "legacy_result": false,
+  "experimental_effects": false,
+  "extensions": {
+    "lex": {
+      "profile": "strict_json"
+    },
+    "recover": {
+      "sync_tokens": [";"],
+      "notes": true
+    }
+  }
+}

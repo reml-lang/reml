@@ -1,0 +1,12 @@
+module Spec.Language.Chapter2.Parser.UnicodeGraphemeColumn
+
+use std.errors
+
+// 目的: Unicode（ZWJ 絵文字など）を含む行で、エラー位置の列（column）が
+// `std.text` のグラフェム基準（拡張書記素クラスタ）と整合することを回帰として固定する（CP-WS5-002）。
+//
+// 期待: 失敗箇所は `)`（右項欠落）で、highlight と location.column が崩れない。
+
+fn main() -> Int {
+  ("👩‍💻" +)
+}

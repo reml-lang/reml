@@ -1,0 +1,54 @@
+module Runtime.Smoke.AuthoringPathPortableTestSecond
+
+// C2 fresh AOT fixture: lexical sandboxing, Path-to-Str ownership, and
+// SecurityPolicy validation without filesystem inspection.
+
+use std.path as Path
+use std.collections.list as Lists
+
+fn main() -> Int {
+  let view = Path.from_string("/srv/app/./cache")
+
+  match Path.path("/srv/app") with
+  | Err(_) -> 1
+  | Ok(root) -> match Path.path("/srv/app/./cache") with
+    | Err(_) -> 2
+    | Ok(inside) -> match Path.path("/srv/app/cache") with
+      | Err(_) -> 3
+      | Ok(expected) -> match Path.path("/srv/other") with
+        | Err(_) -> 4
+        | Ok(outside) -> match Path.path("/srv/app/../secret") with
+          | Err(_) -> 5
+          | Ok(traversal) -> match Path.path("tmp/cache") with
+            | Err(_) -> 6
+            | Ok(relative) -> {
+                let policy: SecurityPolicy = {
+                  allowed_roots: Lists.singleton(root),
+                  allow_relative: false,
+                  allow_symlinks: false,
+                }
+                match Path.sandbox_path(inside, root) with
+                | Err(_) -> 7
+                | Ok(sandboxed) -> match Path.validate_path(inside, policy) with
+                  | Err(_) -> 8
+                  | Ok(validated) -> match Path.validate_path(outside, policy) with
+                    | Ok(_) -> 9
+                    | Err(outside_error) -> match outside_error.kind with
+                      | PathSecurityErrorKind.SandboxViolation -> match Path.validate_path(traversal, policy) with
+                        | Ok(_) -> 10
+                        | Err(traversal_error) -> match traversal_error.kind with
+                          | PathSecurityErrorKind.SandboxViolation -> match Path.validate_path(relative, policy) with
+                            | Ok(_) -> 11
+                            | Err(relative_error) -> match relative_error.kind with
+                              | PathSecurityErrorKind.InvalidInput -> {
+                                  if Path.to_string(view) != "/srv/app/./cache" then return 12
+                                  if sandboxed != expected then return 13
+                                  if validated != expected then return 14
+                                  println("portable path test second=ok")
+                                  0
+                                }
+                              | _ -> 15
+                          | _ -> 16
+                      | _ -> 17
+              }
+}

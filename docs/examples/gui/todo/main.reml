@@ -1,0 +1,86 @@
+module Examples.Todo
+
+use package(Gui).gui as Gui
+use package(Gui).gui.{
+  View, Column, Row, Scroll, Text, TextField, Button, CanvasView
+}
+use package(Draw).draw as Draw
+use std.text as Str
+use std.collections.list as List
+
+type TodoItem = { id: int, title: string, done: bool }
+type Model = { draft: string, tasks: List<TodoItem>, next: int }
+type Msg = Edit(string) | Add | Toggle(int) | Remove(int)
+
+fn initial() -> Model = { draft: "", tasks: [], next: 1 }
+
+fn can_add(m: Model) -> bool = Str.trim(m.draft) != "" && len(m.tasks) < 100
+
+fn update(m: Model, msg: Msg) -> Model =
+  match msg with
+  | .Edit(text) -> m with { draft: text }
+  | .Add -> {
+      if !can_add(m) then return m
+      let task: TodoItem =
+        { id: m.next, title: Str.trim(m.draft), done: false }
+      { draft: "", tasks: m.tasks.push_front(task), next: m.next + 1 }
+    }
+  | .Toggle(id) -> m with { tasks: [for t in m.tasks ->
+      if t.id == id then t with { done: !t.done } else t] }
+  | .Remove(id) -> m with {
+      tasks: [for t in m.tasks -> when t.id != id then t]
+    }
+
+fn completed(tasks: List<TodoItem>) -> int {
+  var n = 0
+  for t in tasks {
+    if t.done { n += 1 }
+  }
+  n
+}
+
+fn progress(done: int, total: int) -> int =
+  if total == 0 then 0 else 400 * done / total
+
+fn paint(canvas: &write Canvas, width: int)
+    -> Result<(), GuiError> !{gui, write} {
+  try Draw.clear(canvas, Draw.size(400, 10), Draw.hex(0xDCE6EA))
+  Draw.fill(canvas, Draw.rect(0, 0, width, 10), Draw.hex(0x108571))
+}
+
+fn row(t: TodoItem) -> View<Msg> {
+  // リスト内の位置が変わっても、同じ予定には同じ三つのキーを割り当てる。
+  let key = 10 + t.id * 3
+  Row([
+    Text(if t.done then "済　{t.title}" else t.title, key: key, grow: 1),
+    Button(if t.done then "戻す" else "完了",
+      on_press: .Toggle(t.id), key: key + 1, width: 68),
+    Button("削除", on_press: .Remove(t.id), key: key + 2, width: 68),
+  ], gap: 6)
+}
+
+fn view(m: Model) -> View<Msg> {
+  let total = len(m.tasks)
+  let done = completed(m.tasks)
+  let summary = "完了 {done} / {total} 件"
+  let width = progress(done, total)
+  Column([
+    Row([
+      TextField(m.draft, key: 1, on_change: |s| Msg.Edit(s), grow: 1),
+      Button("追加", on_press: .Add, enabled: can_add(m), key: 2, width: 76),
+    ], gap: 8),
+    Text(summary, key: 3),
+    CanvasView(|canvas| paint(canvas, width),
+      alt: summary, key: 4, width: 400, height: 10),
+    when total == 0 then
+      Text("予定を入力して「追加」を押してください", key: 5),
+    when total == 100 then
+      Text("100 件までです。不要な予定を削除してください", key: 6),
+    Scroll([for t in m.tasks -> row(t)],
+      key: 7, height: 180, gap: 6, grow: 1),
+  ], padding: 16, gap: 8)
+}
+
+fn main() -> int =
+  Gui.run(title: "ToDo リスト", size: (432, 368),
+    initial: initial(), update: update, view: view)

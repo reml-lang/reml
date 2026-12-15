@@ -1,0 +1,35 @@
+fn element(value: i64) -> i64 {
+  if value == 4 then {
+    let _ = std.io.println("list first")
+  }
+  if value == 2 then {
+    let _ = std.io.println("list last")
+  }
+  value
+}
+
+fn numbers() -> List<i64> {
+  [element(4), 3, 1, 6, 8, 7, element(2)]
+}
+
+fn main() -> i64 {
+  let values = numbers()
+  var trace: i64 = 0
+  for value in values {
+    if value == 3 then {
+      let _ = std.io.println("continue")
+      continue
+    }
+    if value == 8 then {
+      let _ = std.io.println("break")
+      break
+    }
+    trace = trace * 10 + value
+  }
+  if trace == 416 {
+    let _ = std.io.println("visited 416")
+    42
+  } else {
+    1
+  }
+}

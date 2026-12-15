@@ -1,0 +1,7 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": { "name": "reml-frontend", "version": "0.0.0" },
+  "target_contract": { "name": "reml-backend-mir", "version": "0.4" },
+  "externs": [{ "name": "puts", "abi": "C" }],
+  "functions": []
+}

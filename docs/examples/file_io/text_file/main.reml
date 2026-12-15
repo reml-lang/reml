@@ -1,0 +1,22 @@
+module Examples.Practical.StdIo.TextFile
+
+use std.io as IO
+use std.path as Paths
+
+fn write_and_show(path: Path) -> Result<(), IoError> {
+  try IO.write_text(path, "alpha\n")
+  try IO.append_text(path, "beta\n")
+  IO.with_lines(path) with |lines| {
+    for item in lines {
+      let line = try item
+      try print(line)
+      try print("\n")
+    }
+    Ok(())
+  }
+}
+
+fn main() -> int {
+  let path = Paths.from_string("example-notes.txt")
+  if Result.is_ok(write_and_show(path)) then 0 else 1
+}

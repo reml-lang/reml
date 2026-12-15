@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {
+    "id": "reml-official-math",
+    "namespace": "official.math",
+    "version": "0.1.0",
+    "versioningOwner": "PKG-OFFICIAL-MATH",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:Array", "canonicalPath": "Array", "declarationKind": "generic-readonly-record"},
+    {"surfaceKey": "type:ArrayView", "canonicalPath": "ArrayView", "declarationKind": "generic-readonly-alias"},
+    {"surfaceKey": "type:ShapeError", "canonicalPath": "ShapeError", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:StatsOptions", "canonicalPath": "StatsOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:StatsError", "canonicalPath": "StatsError", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:QuantileMethod", "canonicalPath": "QuantileMethod", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:Reducer", "canonicalPath": "Reducer", "declarationKind": "generic-readonly-record"},
+    {"surfaceKey": "type:VarianceOptions", "canonicalPath": "VarianceOptions", "declarationKind": "readonly-record"}
+  ],
+  "constructorCount": 19,
+  "values": [
+    "official.math.array.broadcast",
+    "official.math.correlation",
+    "official.math.map",
+    "official.math.mean",
+    "official.math.quantile",
+    "official.math.reduce",
+    "official.math.variance"
+  ],
+  "abi": {
+    "variant": "reml-official-math-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "canonical-reml-record-sum-list-function-and-foreign-owner",
+    "resultCarrier": "owned-canonical-reml-value",
+    "releaseSymbol": "reml_official_math_value_release_v1",
+    "routes": [
+      {"path": "official.math.array.broadcast", "symbol": "reml_official_math_array_broadcast_v1"},
+      {"path": "official.math.correlation", "symbol": "reml_official_math_correlation_v1"},
+      {"path": "official.math.map", "symbol": "reml_official_math_map_v1"},
+      {"path": "official.math.mean", "symbol": "reml_official_math_mean_v1"},
+      {"path": "official.math.quantile", "symbol": "reml_official_math_quantile_v1"},
+      {"path": "official.math.reduce", "symbol": "reml_official_math_reduce_v1"},
+      {"path": "official.math.variance", "symbol": "reml_official_math_variance_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved package artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "deterministic-in-process-conformance",
+    "runtimeOwner": "runtime/src/official_math.rs",
+    "arrayLayout": "row-major-materialized-v1"
+  }
+}

@@ -1,0 +1,7 @@
+fn main() -> int {
+  var total = 0
+  for item in [20, 22] {
+    total = total + item
+  }
+  total
+}

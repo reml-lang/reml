@@ -1,0 +1,38 @@
+module Spec.Matrix.S2_3.J1.LabelExpectCut
+
+use std.parse as Parse
+
+let sc = Parse.space()
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+fn kw(text: Str) -> Parser<()> {
+  Parse.keyword(sc, text)
+}
+
+fn expect_sym(text: Str) -> Parser<()> {
+  Parse.label("symbol '" + text + "'", Parse.cut(sym(text)))
+}
+
+let parser =
+  Parse.rule(
+    "root",
+    Parse.skip_r(
+      Parse.map(
+        Parse.then_(
+          Parse.then_(kw("let"), sym("x")),
+          Parse.skip_l(expect_sym("="), sym("1"))
+        ),
+        |_| ()
+      ),
+      Parse.eof()
+    )
+  )
+
+fn main() -> Str {
+  let result = Parse.run(parser, "let x 1", Parse.run_config.default())
+  let message = Parse.diagnostics_first_message(result)
+  if message == "symbol '='" then "ok" else "error"
+}

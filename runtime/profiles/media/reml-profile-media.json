@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "reml.runtime-profile-contract/1",
+  "profile": {
+    "id": "reml-profile-media",
+    "namespace": "profile.media",
+    "version": "0.1.0",
+    "versioningOwner": "PROFILE-MEDIA",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "supportedVersions": "0.1.x",
+    "requiresPackageChecksumAndArtifactDigest": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:MediaFormat", "canonicalPath": "profile.media.MediaFormat", "declarationKind": "record-options"},
+    {"surfaceKey": "type:MediaDecoderInfo", "canonicalPath": "profile.media.MediaDecoderInfo", "declarationKind": "record-provider-descriptor"},
+    {"surfaceKey": "type:DecoderOptions", "canonicalPath": "profile.media.DecoderOptions", "declarationKind": "record-options"},
+    {"surfaceKey": "type:MediaDecoder", "canonicalPath": "profile.media.MediaDecoder", "declarationKind": "opaque-unique-resource"},
+    {"surfaceKey": "type:MediaError", "canonicalPath": "profile.media.MediaError", "declarationKind": "record-diagnostic"},
+    {"surfaceKey": "type:MediaErrorKind", "canonicalPath": "profile.media.MediaErrorKind", "declarationKind": "sum"},
+    {"surfaceKey": "type:MediaFrame", "canonicalPath": "profile.media.MediaFrame", "declarationKind": "record-owned-frame"}
+  ],
+  "values": [
+    "profile.media.decode",
+    "profile.media.decoder",
+    "profile.media.decoders",
+    "profile.media.finish"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "Bytes"},
+    {"kind": "named", "path": "DecoderOptions"},
+    {"kind": "named", "path": "List"},
+    {"kind": "named", "path": "Map"},
+    {"kind": "named", "path": "MediaDecoder"},
+    {"kind": "named", "path": "MediaDecoderInfo"},
+    {"kind": "named", "path": "MediaError"},
+    {"kind": "named", "path": "MediaErrorKind"},
+    {"kind": "named", "path": "MediaFormat"},
+    {"kind": "named", "path": "MediaFrame"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "Str"}
+  ],
+  "abi": {
+    "variant": "reml-profile-media-0.1-v2",
+    "callingConvention": "c",
+    "valueCarrier": "canonical-reml-value",
+    "resultCarrier": "owned-canonical-result-value",
+    "releaseSymbol": "reml_profile_media_value_release_v1",
+    "routes": [
+      {"path": "profile.media.decode", "symbol": "reml_profile_media_decode_v1"},
+      {"path": "profile.media.decoder", "symbol": "reml_profile_media_decoder_v2", "hiddenParameters": ["launch_id"]},
+      {"path": "profile.media.decoders", "symbol": "reml_profile_media_decoders_v2", "hiddenParameters": ["launch_id"]},
+      {"path": "profile.media.finish", "symbol": "reml_profile_media_finish_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "explicit-deterministic-in-process-conformance",
+    "runtimeOwner": "runtime/profiles/media/src/mod.rs",
+    "ambientOsAuthority": false,
+    "codec": "reml.media.echo/1",
+    "limits": {"inputBytes": 1048576, "framesPerCall": 16, "frameBytes": 16777216},
+    "target": "macos-arm64-conformance",
+    "notClaimed": ["AVFoundation", "hardware codecs", "system media services"]
+  }
+}

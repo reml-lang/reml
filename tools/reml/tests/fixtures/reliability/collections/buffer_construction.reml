@@ -1,0 +1,66 @@
+use std.collections.buffer as Work
+use std.collections.iter as Iter
+use std.collections.list as ListOps
+
+fn accepts_capacity(capacity: int) -> bool {
+  let created: Result<Buffer<int>, CollectError> = Work.with_capacity(capacity)
+  match created with
+  | Ok(buffer) -> {
+    let empty = Work.len(buffer) == 0
+    Work.push(buffer, 42)
+    empty && Work.len(buffer) == 1 && buffer[0] == 42
+  }
+  | Err(_) -> false
+}
+
+fn rejects_capacity(capacity: int) -> bool {
+  let created: Result<Buffer<int>, CollectError> = Work.with_capacity(capacity)
+  match created with
+  | Err(error) -> {
+    match error.kind with
+    | CollectErrorKind.CapacityOverflow -> true
+    | _ -> false
+  }
+  | _ -> false
+}
+
+fn collects_in_order() -> bool {
+  let values = ListOps.empty() |> ListOps.push_back(3) |> ListOps.push_back(7)
+  let source = ListOps.iter(values) |> Iter.map(|value| value * 2)
+  match Work.from_iter(source) with
+  | Ok(buffer) -> {
+    buffer[0] = 42
+    let ordered = Work.len(buffer) == 2 && buffer[0] == 42 && buffer[1] == 14
+    ordered && ListOps.length(values) == 2
+  }
+  | Err(_) -> false
+}
+
+fn collects_owned_elements() -> bool {
+  let original = Slot(7)
+  let source = Iter.once(original)
+  match Work.from_iter(source) with
+  | Ok(buffer) -> {
+    match Work.pop(buffer) with
+    | Some(slot) -> {
+      slot.value = 42
+      Work.len(buffer) == 0 && slot.value == 42
+    }
+    | _ -> false
+  }
+  | _ -> false
+}
+
+fn collects_empty() -> bool {
+  let created: Result<Buffer<int>, CollectError> = Work.from_iter(Iter.empty())
+  match created with
+  | Ok(buffer) -> Work.len(buffer) == 0
+  | Err(_) -> false
+}
+
+fn main() -> int {
+  let accepted = accepts_capacity(0) && accepts_capacity(8)
+  let rejected = rejects_capacity(-1) && rejects_capacity(9223372036854775807)
+  let collection_checks = collects_in_order() && collects_empty() && collects_owned_elements()
+  if accepted && rejected && collection_checks then 42 else 1
+}

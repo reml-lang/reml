@@ -1,0 +1,13 @@
+module Examples.Testing.FirstClassBasic
+
+fn total(left: int, right: int) -> int = left + right
+
+@tag("unit", "example")
+test total_adds_values "total adds values" {
+  let actual = total(1200, 200)
+  expect actual == 1400
+  require actual > 0
+}
+
+@ignore(reason: "demonstrates explicit ignore metadata")
+test ignored_example { expect true }

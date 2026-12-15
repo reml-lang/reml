@@ -1,0 +1,20 @@
+module Spec.GapClosure.Stdstd.interop.c.RiechSignatureMismatch
+
+use builtin.std.interop.c
+use builtin.std.interop.c.dsl as ffi
+
+fn mismatch() -> Int =
+  effect {ffi, unsafe} {
+    let opened = ffi.bind_library("libm")
+    match opened with
+    | Err(_) -> 2
+    | Ok(lib) -> {
+        match lib.bind_fn("cos", ffi.fn_sig([], ffi.int, false)) with
+        | Err(_) -> 0
+        | Ok(_) -> 1
+      }
+  }
+
+fn main() -> Int {
+  mismatch()
+}

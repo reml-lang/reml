@@ -1,0 +1,18 @@
+fn show(name: string) {
+  let items = view(name).nodes
+  assert(items[3].node.label == name)
+  assert(items[4].node.enabled == (name != ""))
+  if len(items) == 5 {
+    let _ = println("あいさつなし")
+  } else {
+    let _ = println(items[5].node.label)
+  }
+}
+
+fn main() -> int {
+  show("")
+  let name = update("", .Edit("そら"))
+  show(name)
+  show(update(name, .Clear))
+  0
+}

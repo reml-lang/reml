@@ -1,0 +1,37 @@
+module Runtime.Smoke.AuthoringPathProviderSemantics
+
+use std.path as Path
+
+fn main() -> Int {
+  let posix = PathStyle.Posix
+  let windows = PathStyle.Windows
+  let normalized = Path.normalize_path_str("/srv/app/./logs/../cache", posix)
+  let normalized_alias = normalized
+  match normalized_alias with
+  | Ok(value) -> {
+      let joined = Path.join_paths_str(["/srv", "app", "..", "cache"], posix)
+      match joined with
+      | Ok(joined_value) -> {
+          let windows_value = Path.normalize_path_str("a/b/../c", windows)
+          match windows_value with
+          | Ok(rendered) -> {
+              let invalid = Path.normalize_path_str("", posix)
+              match invalid with
+              | Err(error) ->
+                  match error.kind with
+                  | PathErrorKind.Empty ->
+                      if value == "/srv/app/cache"
+                         && joined_value == "/srv/cache"
+                         && rendered == "a\\c"
+                         && Path.is_absolute_str("C:\\Windows", windows)
+                         && error.path == None
+                      then 0 else 1
+                  | _ -> 2
+              | Ok(_) -> 3
+            }
+          | Err(_) -> 4
+        }
+      | Err(_) -> 5
+    }
+  | Err(_) -> 6
+}

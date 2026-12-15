@@ -1,0 +1,14 @@
+use std.collections.buffer as BufferOps
+
+fn first(buffer: &Option<int>[*]) -> Option<int> = BufferOps.read_at(buffer, 0)
+
+fn main() -> int {
+  let buffer: Option<int>[*] = [Some(42), Option.None, *]
+  let original = first(buffer)
+  buffer[0] = Some(7)
+  let integers = [3, *]
+  if integers.read_at(0) != integers[0] then return 1
+  match (original, buffer.read_at(0), buffer.read_at(1)) with
+  | (Some(42), Some(7), Option.None) -> 0
+  | _ -> 2
+}

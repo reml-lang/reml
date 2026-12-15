@@ -1,0 +1,28 @@
+module Runtime.Smoke.TimeSleepHandler
+
+use std.time as Clock
+use std.concurrency.task as Task
+
+effect Time : time {
+  operation sleep : (Duration, Cancellation) -> Result<(), AsyncError>
+}
+
+fn main() -> Int {
+  let result = Task.with_task_scope(|scope| {
+    let cancellation = Task.cancellation(scope)
+    let negative = Clock.duration.seconds(-1)
+    handle perform Time.sleep((negative, cancellation)) with handler Time {
+      operation sleep(duration, token, resume) {
+        if duration.seconds == -1 {
+          resume(Clock.sleep(Clock.duration.seconds(0), token))
+        } else {
+          resume(Clock.sleep(negative, token))
+        }
+      }
+      return value { value }
+    }
+  })
+  match result with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

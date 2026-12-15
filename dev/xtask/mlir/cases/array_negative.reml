@@ -1,0 +1,10 @@
+fn read(values: i64[2], index: i64) -> i64 {
+  defer { let _ = std.io.println("読み取りの後始末") }
+  values[index]
+}
+
+fn main() -> i64 {
+  let values: i64[2] = [20, 22]
+  defer { let _ = std.io.println("呼び出し元の後始末") }
+  read(values, -1)
+}

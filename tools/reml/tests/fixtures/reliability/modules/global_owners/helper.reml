@@ -1,0 +1,4 @@
+module Helper
+
+pub let label = "前半" + "後半"
+pub fn label_text() -> Str { label }

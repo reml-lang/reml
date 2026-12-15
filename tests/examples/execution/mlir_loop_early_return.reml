@@ -1,0 +1,44 @@
+fn record(value: i64) -> i64 {
+  let _ = std.io.println("戻り値を評価")
+  value
+}
+
+fn search(stop: i64) -> i64 {
+  var row: i64 = 0
+  var trace: i64 = 0
+  defer {
+    let _ = std.io.println("呼び出し先の後始末")
+    trace = trace + 1000
+  }
+  while row < 2 {
+    row = row + 1
+    defer {
+      let _ = std.io.println("外側のループの後始末")
+      trace = trace + 10
+    }
+    for column in 1..4 {
+      defer {
+        let _ = std.io.println("内側で先に登録した後始末")
+        trace = trace + 1
+      }
+      if column == 1 then { continue }
+      defer {
+        let _ = std.io.println("内側で後から登録した後始末")
+        trace = trace + 100
+      }
+      trace = trace + column
+      if column == stop then { return record(trace + 39) }
+      defer { let _ = std.io.println("return より後に登録した後始末") }
+    }
+  }
+  7
+}
+
+fn main() -> i64 {
+  defer { let _ = std.io.println("呼び出し元の後始末") }
+  let result = search(2)
+  if result == 42 {
+    let _ = std.io.println("呼び出し元が 42 を受領")
+    result
+  } else { 1 }
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://reml-lang.org/schemas/plugin-install-response.schema.json",
+  "title": "Plugin Install Response",
+  "description": "Canonical JSON response for reml plugin install, defined by spec 4-8 section 3.2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decision", "audit_event_id"],
+  "properties": {
+    "decision": { "type": "string", "enum": ["allow", "deny"] },
+    "source": { "type": "string", "enum": ["registry", "bundle"] },
+    "resolved_artifacts": { "type": "array", "items": { "type": "string" } },
+    "resolved_runtime_artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/ResolvedRuntimeArtifact" }
+    },
+    "audit_event_id": { "type": "string", "minLength": 1 },
+    "failure_class": {
+      "type": "string",
+      "enum": ["policy_violation", "integrity_failure", "compatibility_failure", "runtime_failure"]
+    },
+    "bundle_id": { "type": "string" },
+    "bundle_version": { "type": "string" },
+    "installed_plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["plugin_id", "capabilities"],
+        "properties": {
+          "plugin_id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)+$" },
+          "capabilities": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "integrity_status": { "type": "string", "enum": ["integrity_checked", "skipped"] },
+    "signature_status": { "type": "string", "enum": ["signature_verified", "skipped", "unsigned_development"] },
+    "audit_events": { "type": "array", "items": { "type": "string" } },
+    "extensions": { "type": "object", "additionalProperties": true }
+  },
+  "definitions": {
+    "ResolvedRuntimeArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "target", "path_or_uri"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["wasm", "native"] },
+        "target": { "type": "string", "minLength": 1 },
+        "path_or_uri": { "type": "string", "minLength": 1 },
+        "abi_version": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string" },
+        "signature": { "type": "string" },
+        "capability_profile": { "type": "string", "enum": ["safe", "privileged", "unsafe"] },
+        "stage_requirement": { "$ref": "#/definitions/StageRequirement" }
+      }
+    },
+    "StageRequirement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Exact"],
+          "properties": {
+            "Exact": { "type": "string", "enum": ["experimental", "beta", "stable"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["AtLeast"],
+          "properties": {
+            "AtLeast": { "type": "string", "enum": ["experimental", "beta", "stable"] }
+          }
+        }
+      ]
+    }
+  }
+}

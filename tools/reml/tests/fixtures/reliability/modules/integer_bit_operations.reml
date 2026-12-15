@@ -1,0 +1,51 @@
+use std.math.bits as Bits
+use std.math.checked as Checked
+
+fn multiply_box(box: Box<int>) -> int = 7 * *box
+fn unbox_twice(box: Box<Box<int>>) -> int = **box
+fn nested_length(queue: &Queue<Buffer<u8>>) -> int = len(queue)
+
+fn joined(which: bool, left: u8, right: u8) -> u8 =
+  match which {
+  | true -> left | right
+  | false -> right
+  }
+
+fn choose(value: int) -> int =
+  match value { | 2 -> (2 | 4) | 0 | 1 -> 9 | 4 as matched when matched == 4 -> 12 | _ -> 10 }
+
+fn main() -> int {
+  let high: u8 = 0x80
+  let negative: i8 = -4
+  let count: int = 1
+  let flags: u8 = (high | 3) ^ 1
+  let top: u64 = 1 << 63
+  let narrow: u8 = 1 << 7
+  let all: u8 = ~0
+  if flags != 0x82 || (flags & 3) != 2 || (~flags) != 0x7d || all != 0xff then return 1
+  if high << count != 0 || high >> count != 0x40 then return 2
+  if negative >> count != -2 || Bits.logical_shift_right(negative, count) != 126 then return 3
+  if Bits.logical_shift_right(negative, 0) != negative || top != 0x8000000000000000 || narrow != high then return 4
+  if false && (high << 8 == 0) then return 5
+  if !(true || (2 ** -3 == 0)) then return 6
+
+  let limit: i64 = (-2) ** 63
+  let fraction: f32 = 2.0 ** -3
+  let sqrt: f32 = 9.0 ** 0.5
+  if 3 ** 35 != 50031545098999707 || 2 ** 3 ** 2 != 512 || 2 ^ 3 != 1 then return 7
+  if -2 ** 2 != -4 || (-2) ** 2 != 4 || limit != -9223372036854775807 - 1 then return 8
+  if fraction != 0.125 || sqrt != 3.0 || 2.0 ** -3 != 0.125 || 9.0 ** 0.5 != 3.0 then return 9
+  if 0 ** 0 != 1 || (-1.0) ** 9007199254740993 != -1.0 then return 10
+  if multiply_box(Box.of(6)) != 42 || unbox_twice(Box.of(Box.of(42))) != 42 then return 11
+  if joined(true, 1, 2) != 3 || joined(false, 1, 2) != 2 then return 12
+  if choose(2) != 6 || choose(0) != 9 || choose(1) != 9 || choose(4) != 12 then return 15
+  if (1 | high as int) != 129 then return 16
+
+  match (Checked.shl(high, count), Checked.shr(negative, count), Checked.pow(high, 1)) with
+  | (Ok(0), Ok(-2), Ok(128)) -> ()
+  | _ -> return 13
+  match (Checked.shl(high, 8), Checked.shr(negative, -1), Checked.pow(high, -1), Checked.pow(high, 2)) with
+  | (Err(ArithmeticError.InvalidShiftCount), Err(ArithmeticError.InvalidShiftCount),
+     Err(ArithmeticError.NegativeExponent), Err(ArithmeticError.Overflow)) -> 0
+  | _ -> 14
+}

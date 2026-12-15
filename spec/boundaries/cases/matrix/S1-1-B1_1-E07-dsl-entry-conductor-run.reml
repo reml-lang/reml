@@ -1,0 +1,14 @@
+module Spec.Matrix.S1_1.B1_1.DslEntryConductorRun
+
+type alias Parser<T> = T
+
+@dsl_export(category: "language")
+pub fn config_dsl() -> Parser<Int> = 1
+
+@dsl_export(name: "config_orchestrator", category: "language")
+pub fn config_orchestrator() -> ExecutionGraph<Unit, Int> =
+  std.concurrency.plan.flow(config_dsl)
+
+fn main() -> Int {
+  config_dsl()
+}

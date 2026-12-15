@@ -1,0 +1,10 @@
+[package]
+name = "mlir-cancellation"
+version = "0.1.0"
+
+[build]
+entry = "main.reml"
+source_root = "."
+
+[ffi]
+objects = ["signal.o"]

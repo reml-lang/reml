@@ -1,0 +1,29 @@
+module Runtime.Smoke.StdCanonicalNetUrlParse
+
+use std.net.url as Url
+
+fn main() -> Int {
+  match Url.parse("http://127.0.0.1/health?x=1#frag") with
+  | Ok(url) ->
+    if url.scheme == "http" then
+      if url.authority.host == "127.0.0.1" then
+        match url.authority.port with
+        | Some(port) ->
+          if port == 80 then
+            if url.path == "/health" then
+              match url.query with
+              | Some(query) ->
+                if query == "x=1" then
+                  match url.fragment with
+                  | Some(fragment) ->
+                    if fragment == "frag" then 0 else 1
+                  | Option.None -> 1
+                else 1
+              | Option.None -> 1
+            else 1
+          else 1
+        | Option.None -> 1
+      else 1
+    else 1
+  | Err(_) -> 1
+}

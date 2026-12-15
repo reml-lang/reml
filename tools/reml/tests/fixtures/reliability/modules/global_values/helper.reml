@@ -1,0 +1,9 @@
+module Helper
+
+pub const base: Int64 = compute()
+pub let twice = 2
+
+fn compute() -> Int64 {
+  let _ = std.io.println("Helper の初期化")
+  40
+}

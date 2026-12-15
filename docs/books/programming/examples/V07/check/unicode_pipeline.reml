@@ -1,0 +1,17 @@
+module Book.V07.UnicodePipeline
+
+use std.text.unicode as Unicode
+
+fn main() -> int {
+  let decomposed = "Cafe\u{301}"
+  let same_bytes = Unicode.eq_bytes(decomposed, "Café")
+  match Unicode.to_casefold(decomposed) with
+  | Ok(folded) -> {
+      let same_codepoints = Unicode.eq_codepoint(folded, "cafe\u{301}")
+      match Unicode.normalize(decomposed, NormalizationForm.Nfc) with
+      | Ok(normalized) ->
+          if !same_bytes && same_codepoints && Unicode.eq_codepoint(normalized, "Café") then 0 else 1
+      | Err(_) -> 2
+    }
+  | Err(_) -> 3
+}

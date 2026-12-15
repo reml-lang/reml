@@ -1,0 +1,10 @@
+module Book.V11.HttpClientDirect
+
+use std.net.http as Http
+
+fn probe(config: ClientConfig) -> Client {
+  Http.client(config)
+}
+
+fn main() -> int { 0 }
+

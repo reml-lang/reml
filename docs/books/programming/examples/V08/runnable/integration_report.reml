@@ -1,0 +1,14 @@
+module Book.V08.IntegrationReport
+
+fn accepted(minutes: int) -> bool {
+  minutes > 0 && minutes <= 1440
+}
+
+fn render_status(title: string, minutes: int) -> string {
+  format("title={} minutes={}", title, minutes)
+}
+
+fn main() -> int {
+  let report = render_status("Reml", 45)
+  if accepted(45) && report == "title=Reml minutes=45" then 0 else 1
+}

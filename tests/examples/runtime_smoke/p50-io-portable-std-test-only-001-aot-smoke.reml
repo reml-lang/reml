@@ -1,0 +1,38 @@
+module Runtime.Smoke.P50IoPortableStdTestOnly001Aot
+
+use std.io as IO
+use std.path as Path
+use std.time.duration as Duration
+
+fn audit_sink(_diagnostic: Diagnostic) -> Result<Unit, AuditError> {
+  Ok(())
+}
+
+fn main() -> Int !{io, io_blocking, mut, audit} {
+  let input_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-001/runtime-fixture/input.txt"
+  let created_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-001/runtime-fixture/created.txt"
+  let encoded_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-001/runtime-fixture/encoded.txt"
+  let input: Path = Path.from_string(input_text)
+  let created: Path = Path.from_string(created_text)
+  let options: FileOptions = { append : false, truncate : true, permissions : None }
+  let opened = IO.open(input)
+  let created_file = IO.create(created, options)
+  let audit = IO.log_io("p50.io", Some(input), Duration.seconds(1), audit_sink)
+  let buffered_ok = match IO.reader_open(input_text) with
+    | Err(_) -> false
+    | Ok(reader) -> Result.is_ok(IO.buffered(reader, 4096))
+  let decoded_ok = match IO.reader_open(input_text) with
+    | Err(_) -> false
+    | Ok(reader) -> Result.is_ok(IO.decode_stream(reader, IO.decode_options_default()))
+  let encoded_ok = match IO.writer_create(encoded_text) with
+    | Err(_) -> false
+    | Ok(writer) -> Result.is_ok(IO.encode_stream(writer, "Reml IO", IO.encode_options_default()))
+  if Result.is_ok(opened)
+    && Result.is_ok(created_file)
+    && Result.is_ok(audit)
+    && buffered_ok
+    && decoded_ok
+    && encoded_ok
+  then 0
+  else 1
+}

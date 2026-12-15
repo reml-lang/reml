@@ -1,0 +1,10 @@
+module docs.code_style.pipe_chain
+
+fn add_one(value: i64) -> i64 = value + 1
+fn double(value: i64) -> i64 = value * 2
+
+fn pipeline_example(source: i64) -> i64 {
+  source
+    |> add_one()
+    |> double()
+}

@@ -1,0 +1,51 @@
+use std.collections.buffer as Work
+use std.collections.read_view as View
+use std.random as Random
+
+fn stable_order() -> bool {
+  let rng = Random.seeded(42, RandomAlgorithm.Stable)
+  let values = Buffer([0, 1, 2, 3, 4, 5])
+  let view = Work.view(values)
+  Random.shuffle(rng, values)
+  let first = view[0] == 4 && view[1] == 3 && view[2] == 0
+  let last = view[3] == 2 && view[4] == 5 && view[5] == 1
+  let next = Random.next_u64(rng)
+  let expected: uint = 16015981125662989062
+  first && last && next == expected
+}
+
+fn preserves_owners() -> bool {
+  let rng = Random.seeded(11, RandomAlgorithm.Stable)
+  let values: Buffer<Slot<int>> = Buffer([])
+  Work.push(values, Slot(12))
+  Work.push(values, Slot(30))
+  Random.shuffle(rng, values)
+  match (Work.pop(values), Work.pop(values)) with
+  | (Some(first), Some(second)) -> first.value + second.value == 42 && Work.len(values) == 0
+  | _ -> false
+}
+
+fn preserves_bytes() -> bool {
+  let rng = Random.seeded(2, RandomAlgorithm.Stable)
+  let values: Buffer<u8> = Buffer([0 as u8, 255 as u8])
+  Random.shuffle(rng, values)
+  values[0] == (255 as u8) && values[1] == (0 as u8)
+}
+
+fn leaves_short_inputs_unchanged() -> bool {
+  let rng = Random.seeded(42, RandomAlgorithm.Stable)
+  let reference = Random.seeded(42, RandomAlgorithm.Stable)
+  let empty: Buffer<int> = Buffer([])
+  let one = Buffer([42])
+  Random.shuffle(rng, empty)
+  Random.shuffle(rng, one)
+  let child = Random.split(rng)
+  let seed = Random.next_u64(reference)
+  let control = Random.seeded(seed, RandomAlgorithm.Stable)
+  one[0] == 42 && Random.next_u64(child) == Random.next_u64(control)
+}
+
+fn main() -> int {
+  let stable = stable_order() && leaves_short_inputs_unchanged()
+  if stable && preserves_owners() && preserves_bytes() then 42 else 1
+}

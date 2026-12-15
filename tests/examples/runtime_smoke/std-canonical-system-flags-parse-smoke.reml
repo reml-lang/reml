@@ -1,0 +1,26 @@
+module Runtime.Smoke.StdCanonicalSystemFlagsParse
+
+use std.system.cli as Cli
+use std.collections.list as List
+
+fn decode_text(value: Str) -> Result<Str, CliError> = Ok(value)
+
+fn command() -> CliCommand<(Bool, Str)> {
+  let verbose = Cli.flag("verbose", "verbose log")
+  let input = Cli.positional("input", "input file", decode_text)
+  Cli.command("tool", "read input", Cli.zip(verbose, input))
+}
+
+fn main() -> Int {
+  println("[std-canonical-system-flags] start")
+  let args = List.push_back(List.singleton("--verbose"), "input.reml")
+  match Cli.parse(command(), args) with
+  | Ok((verbose, path)) -> {
+    println("[std-canonical-system-flags] checkpoint: parsed")
+    if verbose && path == "input.reml" then {
+      println("[std-canonical-system-flags] end")
+      0
+    } else { 1 }
+  }
+  | _ -> 1
+}

@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B1.UseDeclAfterItem
+
+fn main() -> Int {
+  0
+}
+
+use std.errors

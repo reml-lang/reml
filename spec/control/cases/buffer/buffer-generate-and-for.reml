@@ -1,0 +1,46 @@
+fn first(data: &int[*]) -> int {
+  for value in data {
+    return value;
+  }
+  0
+}
+
+fn capacity_overflow(error: CollectError) -> bool {
+  match error.kind {
+    | CollectErrorKind.CapacityOverflow -> true
+    | _ -> false
+  }
+}
+
+fn main() -> int {
+  let generated = Buffer.generate(3, |index| {
+    let _ = println(format("{}", index));
+    index + 10
+  });
+  let empty: Result<int[*], CollectError> = Buffer.generate(0, |_index| panic("empty"));
+  let invalid: Result<int[*], CollectError> = Buffer.generate(-1, |_index| panic("invalid"));
+  let overflow: Result<int[*], CollectError> = Buffer.generate(9223372036854775807, |_index| panic("overflow"));
+  match (generated, empty, invalid, overflow) {
+    | (Ok(values), Ok(blank), Err(negative), Err(huge)) -> {
+      var total = 0;
+      for value in values {
+        if value == 10 { continue; };
+        total = total + value;
+        if value == 11 { break; };
+      }
+      let entry = first(values);
+      let snapshot = std.collections.buffer.freeze(values);
+      let view = std.collections.buffer.view(values);
+      values.swap(0, 2);
+      values.push(19);
+      if capacity_overflow(negative) && capacity_overflow(huge) &&
+          blank.len() == 0 && total == 11 && entry == 10 && values[0] == 12 && values[3] == 19 &&
+          snapshot[0] == 10 && view[0] == 12 {
+        42
+      } else {
+        0
+      }
+    }
+    | _ -> 1
+  }
+}

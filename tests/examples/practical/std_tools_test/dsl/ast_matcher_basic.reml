@@ -1,0 +1,52 @@
+module Examples.Practical.StdToolsTest.Dsl.AstMatcherBasic
+
+use std.parse as Parse
+use std.tools.test as Test
+
+type Expr =
+  | Int(int)
+  | Add(Expr, Expr)
+
+type Ast = {
+  tag: string,
+  items: List<Expr>
+}
+
+type AstMatcher =
+  | Pattern(string)
+  | Record(List<(string, AstMatcher)>)
+  | List(List<AstMatcher>)
+
+type DslExpectation =
+  | Ast(AstMatcher)
+
+type DslCase = {
+  name: Option<string>,
+  source: string,
+  expect: DslExpectation,
+}
+
+fn build_ast() -> Ast {
+  {
+    tag: "expr",
+    items: [Add(Int(1), Int(2))]
+  }
+}
+
+fn main() -> string {
+  let record_matcher = Test.matcher.record([
+    ("tag", Test.matcher.pattern("\"expr\"")),
+    ("items", Test.matcher.list([Test.matcher.pattern("Add(Int(1), Int(2))")])),
+  ])
+  let record_case = Test.case("record_match", "1 + 2", Test.expectation.ast(record_matcher))
+  let pattern_case = Test.case(
+    "pattern_match",
+    "1 + 3",
+    Test.expectation.ast(Test.matcher.pattern("...Add(Int(1), Int(3))...")),
+  )
+  let parser: Parser<Ast> = Parse.ok(build_ast())
+  let outcome = Test.test_parser(parser, [record_case, pattern_case])
+  match outcome with
+    | Ok(_) -> "dsl:ok"
+    | Err(_) -> "dsl:error"
+}

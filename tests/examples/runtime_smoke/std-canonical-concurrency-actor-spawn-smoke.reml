@@ -1,0 +1,22 @@
+module Runtime.Smoke.StdCanonicalConcurrencyActorSpawn
+
+use std.concurrency.actor as Actor
+use std.time.duration as Duration
+
+fn init_state() -> Int {
+  0
+}
+
+fn on_message(_message: Int, _state: Int, _ctx: ActorContext) -> Future<()> {
+  std.concurrency.task.future.map(
+    std.concurrency.task.sleep_async(Duration.from_millis(1)),
+    |_| ()
+  )
+}
+
+fn main() -> Int {
+  let system = Actor.in_memory_system()
+  let spawned = Actor.spawn_actor(system, init_state, on_message)
+
+  if Result.is_ok(spawned) then 0 else 1
+}

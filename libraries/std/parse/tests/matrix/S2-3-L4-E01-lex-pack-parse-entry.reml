@@ -1,0 +1,39 @@
+module Spec.Matrix.S2_3.L4.LexPackParseEntry
+
+use std.parse as Parse
+use std.parse as Lex
+
+type alias LexPack = {
+  space: Parser<()>,
+  ident: Parser<Str>,
+}
+
+fn lex_pack() -> LexPack {
+  let space =
+    Lex.whitespace()
+      .or(Parse.comment_line("//"))
+      .or(Parse.comment_block("/*", "*/", true))
+      |> Parse.skip_many
+  let ident = Lex.lexeme(space, Lex.identifier())
+  LexPack { space : space, ident : ident }
+}
+
+fn parse_entry(parser: Parser<()>, src: Str) -> Bool {
+  let result = Parse.run(parser, src, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> true
+    | Option.None -> false
+}
+
+fn main() -> Str {
+  let pack = lex_pack()
+  let parser =
+    rule(
+      "root",
+      map(
+        then_(pack.ident, skip_l(Lex.symbol(pack.space, "="), pack.ident)),
+        |_| ()
+      )
+    )
+  if parse_entry(parser, "alpha = beta") then "ok" else "error"
+}

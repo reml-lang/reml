@@ -1,0 +1,10 @@
+module Book.V07.RegexContract
+
+use std.text.regex as Regex
+
+fn main() -> int {
+  let options = Regex.options.default()
+  match Regex.compile("^Reml[0-9]+$", options) with
+  | Ok(rx) -> if Regex.is_match(rx, "Reml2026") then 0 else 1
+  | Err(_) -> 2
+}

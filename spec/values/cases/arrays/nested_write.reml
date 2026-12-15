@@ -1,0 +1,10 @@
+fn set(table: &write int[2][3], y: int, x: int, value: int) {
+  table[y][x] = value
+}
+
+fn main() -> int {
+  var table = [[1, 2, 3], [4, 5, 6]]
+  table[0][2] = 0
+  set(table, 1, 2, 42)
+  table[1][2]
+}

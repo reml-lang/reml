@@ -1,0 +1,23 @@
+module Examples.RuntimeSmoke.StdCanonicalFileCopyMissingSrcInvalidSmoke
+
+use std.io as IO
+use std.path as Path
+
+fn resolve_path_buf(raw: Str) -> PathBuf {
+  Result.match(path(raw), |value| value, |_e| resolve_path_buf(raw))
+}
+
+fn run_copy(src: Path, dst: PathBuf) -> Result<UInt64, IoError> !{io, io_blocking} {
+  with_reader(src, |reader| {
+    with_writer(dst, |writer| {
+      copy(reader, writer)
+    })
+  })
+}
+
+fn main() -> Int !{io, io_blocking} {
+  let src: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/core-io-file-copy/runtime-fixture/missing-input.txt")
+  let dst: PathBuf = resolve_path_buf("reports/build-artifacts/stdlib-rebuild-pipeline/core-io-file-copy/runtime-fixture/sandbox-root/output.txt")
+
+  if Result.is_err(run_copy(src, dst)) then 0 else 1
+}

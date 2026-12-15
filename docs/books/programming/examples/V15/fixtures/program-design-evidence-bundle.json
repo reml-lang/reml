@@ -1,0 +1,17 @@
+{
+  "schema": "reml.program-design-evidence-bundle/1",
+  "fixture": "tests/examples/spec-gap-closure/program-design/positive",
+  "artifact_sha256": "45660f6f4a9839d4ea50e10fa4fe4df1ab7ff6ace855a7362a92e8865a630017",
+  "evidence": {
+    "architecture": "reports/build-artifacts/program-design-evidence/rpdeh-current/architecture-report.json",
+    "measurement_mir": "reports/build-artifacts/program-design-evidence/rpdeh-current/measurement-mir.json",
+    "measurement_aot": "reports/build-artifacts/program-design-evidence/rpdeh-current/measurement-aot.json",
+    "promotion_request": "reports/build-artifacts/program-design-evidence/rpdeh-current/promotion-request.json",
+    "promotion_decision": "reports/build-artifacts/program-design-evidence/rpdeh-current/promotion-decision.json"
+  },
+  "limitations": [
+    "The fixture uses deterministic in-memory decisions and is not a production service.",
+    "Dependency graph evidence and executable evidence share a project digest; this does not claim a general Reml module linker.",
+    "Measurements describe this host, binary, fixture, and sample set only."
+  ]
+}

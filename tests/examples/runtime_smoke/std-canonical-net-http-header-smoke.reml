@@ -1,0 +1,59 @@
+module Runtime.Smoke.StdCanonicalNetHttpHeader
+
+use std.text as Text
+use std.collections.map as Map
+use std.net.http as Http
+use std.net.url as Url
+use std.system.runtime as Runtime
+
+fn verify_runtime_abi4(
+  id: CapabilityId,
+  requirement: StageRequirement
+) -> Result<CapabilityHandle, CapabilityError> {
+  let _: Result<CapabilityHandle, CapabilityError> = Runtime.verify_capability(id)
+  Runtime.verify_capability_stage(id, requirement)
+}
+
+fn parse_http_url(text: Str) -> Result<Url, HttpError> {
+  match Url.parse(text) with
+  | Ok(url) -> Ok(url)
+  | Err(_) -> Err({
+      kind: HttpErrorKind.InvalidUrl,
+      message: "invalid url",
+      diagnostic_key: "net.http.invalid_url",
+      status: None,
+      cause: None,
+    })
+}
+
+fn main() -> Int {
+  let _ = verify_runtime_abi4("net.http.client", AtLeast(Stable))
+  match parse_http_url("http://127.0.0.1:18080/health?x=1#frag") with
+  | Ok(parsed) -> {
+      let default_headers =
+        Map.insert(
+          Map.insert(Map.empty_map(), "X-Default-Region", "local"),
+          "X-Reml-Trace",
+          "client-default",
+        );
+      let request_headers = Map.insert(Map.empty_map(), "X-Reml-Trace", "runtime_abi4");
+      let client = Http.client({
+        timeout_ms: Some(1500),
+        max_redirects: 2,
+        default_headers: default_headers,
+      });
+      let request = {
+        method: HttpMethod.Get,
+        url: parsed,
+        headers: request_headers,
+        body: Text.utf8.encode(""),
+      };
+      match Http.request(client, request) with
+      | Ok(response) ->
+        if response.status == 200 then
+          if response.body == Text.utf8.encode("ok") then 0 else 1
+        else 1
+      | Err(_) -> 1
+    }
+  | Err(_) -> 1
+}

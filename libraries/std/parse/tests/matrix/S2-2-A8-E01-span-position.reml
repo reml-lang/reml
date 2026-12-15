@@ -1,0 +1,25 @@
+module Spec.Matrix.S2_2.A8.SpanPosition
+
+use std.parse as Parse
+
+let sc = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+let parser =
+  Parse.skip_r(
+    Parse.map(
+      Parse.then_(Parse.position(), Parse.spanned(sym("x"))),
+      |_| ()
+    ),
+    Parse.eof()
+  )
+
+fn main() -> Str {
+  let result = Parse.run(parser, "x", Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

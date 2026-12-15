@@ -1,0 +1,28 @@
+module Plans.Rctp.NormalApiPrototype
+
+fn source() -> Int = 40
+fn increment(value: Int) -> Int = value + 1
+fn sink(value: Int) -> Int = value + 1
+
+fn two_stage() -> ExecutionGraph<Unit, Int> =
+  std.concurrency.plan.flow(source)
+    |> std.concurrency.plan.then_step(sink)
+
+fn three_node_graph() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {
+  let (builder, input) = std.concurrency.plan.builder.create()
+  let (builder, source_node, source_output) =
+    try std.concurrency.plan.builder.add_source(builder, source)
+  let (builder, increment_node, increment_input, increment_output) =
+    try std.concurrency.plan.builder.add_step(builder, increment)
+  let (builder, sink_node, sink_input, sink_output) =
+    try std.concurrency.plan.builder.add_step(builder, sink)
+  let builder =
+    try std.concurrency.plan.builder.connect(builder, source_output, increment_input)
+  let builder =
+    try std.concurrency.plan.builder.connect(builder, increment_output, sink_input)
+  let builder =
+    try std.concurrency.plan.builder.order_before(builder, source_node, sink_node)
+  std.concurrency.plan.builder.finish(builder, sink_output)
+}
+
+fn main() -> Int = 0

@@ -1,0 +1,48 @@
+module Spec.Matrix.S2_6.C3.LeftRecursionSeedGrowing
+
+use std.parse as Parse
+
+let sc: Parser<()> = ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  symbol(sc, text)
+}
+
+fn term() -> Parser<Int> {
+  choice([
+    map(sym("1"), |_| 1),
+    map(sym("2"), |_| 2),
+    map(sym("3"), |_| 3),
+  ])
+}
+
+fn op_add() -> Parser<(Int, Int) -> Int> {
+  sym("+").map(|_| (|a, b| a + b))
+}
+
+let expr =
+  rule(
+    "expr_left_recursion",
+    choice([
+      rec(expr)
+        .then(sym("+"))
+        .then(term())
+        .map(|((a, _), b)| a + b),
+      term(),
+    ]),
+  )
+
+fn run_config() -> RunConfig {
+  RunConfig.builder()
+    .with_extension("packrat", true)
+    .with_extension("left_recursion", "on")
+    .finish()
+}
+
+fn main() -> Str {
+  let input = "1+2+3"
+  let result = Parse.run(expr, input, run_config())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

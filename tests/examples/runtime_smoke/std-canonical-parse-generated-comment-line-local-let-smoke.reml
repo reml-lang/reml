@@ -1,0 +1,11 @@
+module Runtime.Smoke.StdCanonicalParseGeneratedCommentLineLocalLet
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-generated-comment-line-local-let] start")
+  let sc = Parse.comment_line("//")
+  let _ = sc
+  let _ = println("[std-canonical-parse-generated-comment-line-local-let] end")
+  0
+}

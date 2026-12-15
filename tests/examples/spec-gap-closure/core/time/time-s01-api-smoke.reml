@@ -1,0 +1,14 @@
+module Spec.GapClosure.Std.Time.S01
+
+use std.time as Time
+
+fn main() -> Int {
+  let _ = println("[time-s01] start")
+  let now = Time.now()
+  let _ = println("[time-s01] now done")
+  let mono = Time.instant_now()
+  let _ = println("[time-s01] instant_now done")
+  let _ = now
+  let _ = mono
+  0
+}

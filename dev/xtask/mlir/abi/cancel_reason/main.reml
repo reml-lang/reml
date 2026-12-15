@@ -1,0 +1,38 @@
+use std.concurrency.task as Task
+
+extern "C" {
+  @link_name("signal_started")
+  fn signal(value: Int64) -> Int64;
+}
+
+fn worker(n: i64) -> i64 {
+  defer {
+    var cleaned: i64 = 0
+    while cleaned < 2 { cleaned = cleaned + 1 }
+    if cleaned == 2 then { let _ = std.io.println("同期関数の後始末") }
+  }
+  while true {
+    defer { let _ = std.io.println("外側の後始末") }
+    while true {
+      let _ = unsafe { signal(n) }
+    }
+  }
+  0
+}
+
+fn invoke(callback: (i64) -> i64, n: i64) -> i64 {
+  defer { let _ = std.io.println("間接呼び出しの後始末") }
+  callback(n)
+}
+
+unsafe fn main() -> i64 {
+  let n: i64 = 42
+  let task = spawn async { invoke(worker, n) }
+  while (unsafe { signal(0) }) == 0 { () }
+  Task.cancel(task, Some("反復を取り消す"))
+  match join task with
+  | Ok(_) -> 1
+  | Err(error) -> match error.kind with
+    | AsyncErrorKind.Cancelled -> if error.message == "反復を取り消す" then 42 else 2
+    | _ -> 3
+}

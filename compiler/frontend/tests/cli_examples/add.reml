@@ -1,0 +1,6 @@
+fn add(a: Int64, b: Int64) -> Int64 = a + b
+
+fn main() -> Int64 {
+  let result = add(2, 40)
+  0
+}

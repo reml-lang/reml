@@ -1,0 +1,8 @@
+module Book.V01.ImmutableReassignment
+
+fn main() -> int {
+  let answer = 41
+  answer = answer + 1
+  answer
+}
+

@@ -1,0 +1,6 @@
+module Examples.Wasm.CoreTrapDivideByZero
+
+// Wasmtime trapがprocess crashではなくstructured diagnosticになるnegative smoke。
+fn main() -> Int {
+  1 / 0
+}

@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "reml.runtime-profile-contract/1",
+  "profile": {
+    "id": "reml-profile-package",
+    "namespace": "profile.package",
+    "version": "0.1.0",
+    "versioningOwner": "PROFILE-PACKAGE",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:ArtifactIdentity", "canonicalPath": "profile.package.ArtifactIdentity", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:ArtifactRef", "canonicalPath": "profile.package.ArtifactRef", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:CacheEvidenceStatus", "canonicalPath": "profile.package.CacheEvidenceStatus", "declarationKind": "sum"},
+    {"surfaceKey": "type:OfflineCachePolicy", "canonicalPath": "profile.package.OfflineCachePolicy", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:OfflineCacheHit", "canonicalPath": "profile.package.OfflineCacheHit", "declarationKind": "operation-generated-readonly-record"},
+    {"surfaceKey": "type:CachedArtifact", "canonicalPath": "profile.package.CachedArtifact", "declarationKind": "opaque-capability"},
+    {"surfaceKey": "type:CleanupReport", "canonicalPath": "profile.package.CleanupReport", "declarationKind": "operation-generated-readonly-record"},
+    {"surfaceKey": "type:DownloadedArtifact", "canonicalPath": "profile.package.DownloadedArtifact", "declarationKind": "opaque-capability"},
+    {"surfaceKey": "type:ExtractLimits", "canonicalPath": "profile.package.ExtractLimits", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:FetchOptions", "canonicalPath": "profile.package.FetchOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:Lockfile", "canonicalPath": "profile.package.Lockfile", "declarationKind": "opaque-value"},
+    {"surfaceKey": "type:LockfileStore", "canonicalPath": "profile.package.LockfileStore", "declarationKind": "opaque-capability"},
+    {"surfaceKey": "type:LockfileWriteOptions", "canonicalPath": "profile.package.LockfileWriteOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:ManifestValidationPolicy", "canonicalPath": "profile.package.ManifestValidationPolicy", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:PackageCache", "canonicalPath": "profile.package.PackageCache", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:PackageError", "canonicalPath": "profile.package.PackageError", "declarationKind": "sum"},
+    {"surfaceKey": "type:PackageManifest", "canonicalPath": "profile.package.PackageManifest", "declarationKind": "operation-generated-readonly-record"},
+    {"surfaceKey": "type:PackageResolution", "canonicalPath": "profile.package.PackageResolution", "declarationKind": "opaque-value"},
+    {"surfaceKey": "type:PackageTree", "canonicalPath": "profile.package.PackageTree", "declarationKind": "opaque-capability"},
+    {"surfaceKey": "type:VerifiedArtifact", "canonicalPath": "profile.package.VerifiedArtifact", "declarationKind": "opaque-capability"},
+    {"surfaceKey": "type:Advisory", "canonicalPath": "profile.package.Advisory", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:AdvisoryDatabase", "canonicalPath": "profile.package.AdvisoryDatabase", "declarationKind": "immutable-snapshot"},
+    {"surfaceKey": "type:PackageIndex", "canonicalPath": "profile.package.PackageIndex", "declarationKind": "immutable-snapshot"},
+    {"surfaceKey": "type:PackageName", "canonicalPath": "profile.package.PackageName", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:PackageProfileId", "canonicalPath": "profile.package.PackageProfileId", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:PackageRequirement", "canonicalPath": "profile.package.PackageRequirement", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:PackageRelease", "canonicalPath": "profile.package.PackageRelease", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:PackageVersion", "canonicalPath": "profile.package.PackageVersion", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:Provenance", "canonicalPath": "profile.package.Provenance", "declarationKind": "opaque-proof"},
+    {"surfaceKey": "type:RegistryAuthority", "canonicalPath": "profile.package.RegistryAuthority", "declarationKind": "opaque-capability"},
+    {"surfaceKey": "type:RegistryMutationOptions", "canonicalPath": "profile.package.RegistryMutationOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:RegistryMutationReceipt", "canonicalPath": "profile.package.RegistryMutationReceipt", "declarationKind": "operation-generated-readonly-record"},
+    {"surfaceKey": "type:ReleaseChannel", "canonicalPath": "profile.package.ReleaseChannel", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:ResolvePolicy", "canonicalPath": "profile.package.ResolvePolicy", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:TrustPolicy", "canonicalPath": "profile.package.TrustPolicy", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:ValidatedManifest", "canonicalPath": "profile.package.ValidatedManifest", "declarationKind": "opaque-capability"},
+    {"surfaceKey": "type:UpdateRequest", "canonicalPath": "profile.package.UpdateRequest", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:VersionReq", "canonicalPath": "profile.package.VersionReq", "declarationKind": "readonly-record"}
+  ],
+  "values": [
+    "profile.package.fetch.cleanup_partial",
+    "profile.package.fetch.extract",
+    "profile.package.fetch.fetch",
+    "profile.package.fetch.find_offline",
+    "profile.package.fetch.find_offline_with_evidence",
+    "profile.package.fetch.store",
+    "profile.package.fetch.store_with_evidence",
+    "profile.package.fetch.verify",
+    "profile.package.index_from_json",
+    "profile.package.lock_from_json",
+    "profile.package.lock_json",
+    "profile.package.resolve_with_lock",
+    "profile.package.lock",
+    "profile.package.read_manifest",
+    "profile.package.resolve",
+    "profile.package.update",
+    "profile.package.validate",
+    "profile.package.verify_profile",
+    "profile.package.write_lockfile",
+    "profile.package.security.advisories",
+    "profile.package.security.deprecate",
+    "profile.package.security.minimum_safe_version",
+    "profile.package.security.mutation_result",
+    "profile.package.security.promote",
+    "profile.package.security.restore",
+    "profile.package.security.verify_provenance",
+    "profile.package.security.yank"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "ArtifactIdentity"},
+    {"kind": "named", "path": "ArtifactRef"},
+    {"kind": "named", "path": "CacheEvidenceStatus"},
+    {"kind": "named", "path": "OfflineCachePolicy"},
+    {"kind": "named", "path": "OfflineCacheHit"},
+    {"kind": "named", "path": "CachedArtifact"},
+    {"kind": "named", "path": "CleanupReport"},
+    {"kind": "named", "path": "Deadline"},
+    {"kind": "named", "path": "DownloadedArtifact"},
+    {"kind": "named", "path": "ExtractLimits"},
+    {"kind": "named", "path": "FetchOptions"},
+    {"kind": "named", "path": "List"},
+    {"kind": "named", "path": "Lockfile"},
+    {"kind": "named", "path": "LockfileStore"},
+    {"kind": "named", "path": "LockfileWriteOptions"},
+    {"kind": "named", "path": "ManifestValidationPolicy"},
+    {"kind": "named", "path": "Option"},
+    {"kind": "named", "path": "PackageCache"},
+    {"kind": "named", "path": "PackageError"},
+    {"kind": "named", "path": "PackageManifest"},
+    {"kind": "named", "path": "PackageResolution"},
+    {"kind": "named", "path": "PackageTree"},
+    {"kind": "named", "path": "Path"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "Str"},
+    {"kind": "named", "path": "USize"},
+    {"kind": "named", "path": "VerifiedArtifact"}
+    ,{"kind": "named", "path": "Advisory"}
+    ,{"kind": "named", "path": "AdvisoryDatabase"}
+    ,{"kind": "named", "path": "Bool"}
+    ,{"kind": "named", "path": "PackageIndex"}
+    ,{"kind": "named", "path": "PackageName"}
+    ,{"kind": "named", "path": "PackageProfileId"}
+    ,{"kind": "named", "path": "PackageRequirement"}
+    ,{"kind": "named", "path": "PackageRelease"}
+    ,{"kind": "named", "path": "PackageVersion"}
+    ,{"kind": "named", "path": "Provenance"}
+    ,{"kind": "named", "path": "RegistryAuthority"}
+    ,{"kind": "named", "path": "RegistryMutationOptions"}
+    ,{"kind": "named", "path": "RegistryMutationReceipt"}
+    ,{"kind": "named", "path": "ReleaseChannel"}
+    ,{"kind": "named", "path": "ResolvePolicy"}
+    ,{"kind": "named", "path": "TrustPolicy"}
+    ,{"kind": "named", "path": "UpdateRequest"}
+    ,{"kind": "named", "path": "Unit"}
+    ,{"kind": "named", "path": "ValidatedManifest"}
+    ,{"kind": "named", "path": "VersionReq"}
+  ],
+  "abi": {
+    "variant": "reml-profile-package-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "versioned-runtime-value",
+    "resultCarrier": "owned-recursive-result-value",
+    "releaseSymbol": "reml_profile_package_value_release_v1",
+    "descriptorSymbol": "reml_profile_package_descriptor_bundle_v1",
+    "routes": [
+      {"path": "profile.package.fetch.cleanup_partial", "symbol": "reml_profile_package_fetch_cleanup_partial_v1"},
+      {"path": "profile.package.fetch.extract", "symbol": "reml_profile_package_fetch_extract_v1"},
+      {"path": "profile.package.fetch.fetch", "symbol": "reml_profile_package_fetch_fetch_v1"},
+      {"path": "profile.package.fetch.find_offline", "symbol": "reml_profile_package_fetch_find_offline_v1"},
+      {"path": "profile.package.fetch.find_offline_with_evidence", "symbol": "reml_profile_package_fetch_find_offline_with_evidence_v1"},
+      {"path": "profile.package.fetch.store", "symbol": "reml_profile_package_fetch_store_v1"},
+      {"path": "profile.package.fetch.store_with_evidence", "symbol": "reml_profile_package_fetch_store_with_evidence_v1"},
+      {"path": "profile.package.fetch.verify", "symbol": "reml_profile_package_fetch_verify_v1"},
+      {"path": "profile.package.index_from_json", "symbol": "reml_profile_package_index_from_json_v1"},
+      {"path": "profile.package.lock_from_json", "symbol": "reml_profile_package_lock_from_json_v1"},
+      {"path": "profile.package.lock_json", "symbol": "reml_profile_package_lock_json_v1"},
+      {"path": "profile.package.resolve_with_lock", "symbol": "reml_profile_package_resolve_with_lock_v1"},
+      {"path": "profile.package.lock", "symbol": "reml_profile_package_lock_v1"},
+      {"path": "profile.package.read_manifest", "symbol": "reml_profile_package_read_manifest_v1"},
+      {"path": "profile.package.resolve", "symbol": "reml_profile_package_resolve_v1"},
+      {"path": "profile.package.update", "symbol": "reml_profile_package_update_v1"},
+      {"path": "profile.package.validate", "symbol": "reml_profile_package_validate_v1"},
+      {"path": "profile.package.verify_profile", "symbol": "reml_profile_package_verify_profile_v1"},
+      {"path": "profile.package.write_lockfile", "symbol": "reml_profile_package_write_lockfile_v1"},
+      {"path": "profile.package.security.advisories", "symbol": "reml_profile_package_security_advisories_v1"},
+      {"path": "profile.package.security.deprecate", "symbol": "reml_profile_package_security_deprecate_v1"},
+      {"path": "profile.package.security.minimum_safe_version", "symbol": "reml_profile_package_security_minimum_safe_version_v1"},
+      {"path": "profile.package.security.mutation_result", "symbol": "reml_profile_package_security_mutation_result_v1"},
+      {"path": "profile.package.security.promote", "symbol": "reml_profile_package_security_promote_v1"},
+      {"path": "profile.package.security.restore", "symbol": "reml_profile_package_security_restore_v1"},
+      {"path": "profile.package.security.verify_provenance", "symbol": "reml_profile_package_security_verify_provenance_v1"},
+      {"path": "profile.package.security.yank", "symbol": "reml_profile_package_security_yank_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "transactional-package-provider",
+    "runtimeOwner": "runtime/profiles/package/src/mod.rs",
+    "ambientOsAuthority": false,
+    "target": "aarch64-apple-darwin",
+    "otherTargets": "not-audited",
+    "wasm32": "unsupported",
+    "limits": {
+      "artifactBytes": 536870912,
+      "redirects": 5,
+      "extractFiles": 100000,
+      "extractTotalBytes": 2147483648,
+      "extractPathBytes": 1024,
+      "extractDepth": 64,
+      "manifestBytes": 1048576,
+      "locations": 16
+    },
+    "trustPolicy": "DownloadedArtifact -> VerifiedArtifact -> CachedArtifact -> PackageTree",
+    "transactionPolicy": "confined partial/staging plus same-filesystem atomic publish",
+    "resolverPolicy": "immutable revisioned snapshot, canonical ordering, mandatory deadline and finite candidate/backtrack limits",
+    "provenancePolicy": "artifact identity, signed subject, explicit trusted root and requested transparency proof must agree",
+    "registryMutationPolicy": "opaque authority, expected revision and idempotency key; replay stable and failure atomic",
+    "manifestValidationPolicy": "explicit package profile identity, canonical dependency order and mandatory finite limits",
+    "updatePolicy": "immutable index snapshot, lock digest precondition, explicit target with dependency impact and deterministic SemVer and explicit downgrade opt-in",
+    "lockfileWritePolicy": "opaque root-confined store, expected previous digest, bounded canonical bytes and sibling-staging atomic replace"
+  }
+}

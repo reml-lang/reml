@@ -1,0 +1,10 @@
+{
+  "counter": 7,
+  "declarations": [
+    "declare ptr @reml_std_parse_span_new(i64, i64, i64, i64, i64, i64)",
+    "declare i64 @reml_int_add_checked(i64, i64)"
+  ],
+  "instructions": "[Located { instr: Call { result: Some(\"%add1\"), ret_ty: \"i64\", callee: \"@reml_int_add_checked\", args: [(\"i64\", \"6\"), (\"i64\", \"7\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%add2\"), ret_ty: \"i64\", callee: \"@reml_int_add_checked\", args: [(\"i64\", \"8\"), (\"i64\", \"9\")] }, debug_expr_id: 1 }, Located { instr: Call { result: Some(\"%add3\"), ret_ty: \"i64\", callee: \"@reml_int_add_checked\", args: [(\"i64\", \"10\"), (\"i64\", \"11\")] }, debug_expr_id: 2 }, Located { instr: Call { result: Some(\"%add4\"), ret_ty: \"i64\", callee: \"@reml_int_add_checked\", args: [(\"i64\", \"12\"), (\"i64\", \"13\")] }, debug_expr_id: 3 }, Located { instr: Call { result: Some(\"%add5\"), ret_ty: \"i64\", callee: \"@reml_int_add_checked\", args: [(\"i64\", \"14\"), (\"i64\", \"15\")] }, debug_expr_id: 4 }, Located { instr: Call { result: Some(\"%add6\"), ret_ty: \"i64\", callee: \"@reml_int_add_checked\", args: [(\"i64\", \"16\"), (\"i64\", \"17\")] }, debug_expr_id: 5 }, Call { result: Some(\"%parse_span7\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_span_new\", args: [(\"i64\", \"%add1\"), (\"i64\", \"%add2\"), (\"i64\", \"%add3\"), (\"i64\", \"%add4\"), (\"i64\", \"%add5\"), (\"i64\", \"%add6\")] }]",
+  "operand": "%parse_span7",
+  "type": "ptr"
+}

@@ -1,0 +1,11 @@
+module Book.V09.ConfigSurface
+
+use std.system.config as Config
+
+fn profile(name: string) -> Result<ConfigCompatibility, Diagnostic> {
+  Config.compatibility_profile(name)
+}
+
+fn main() -> int {
+  if Result.is_ok(profile("toml-relaxed")) && Result.is_err(profile("unknown-profile")) then 0 else 1
+}

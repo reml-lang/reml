@@ -1,0 +1,17 @@
+[
+  {"input": "calls/calls.reml", "rule": "expressions", "outcome": "accept", "effects": {"marked": ["io"], "scale": []}, "exit": 0, "stdout": ["入力 3", "後段 9", "入力 3", "後段 9", "入力 3", "入力 3"]},
+  {"input": "calls/units.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": []},
+  {"input": "core/active_patterns/bnf-activepattern-guard-ok.reml", "rule": "patterns", "outcome": "accept"},
+  {"input": "core/active_patterns/bnf-activepattern-partial-ok.reml", "rule": "patterns", "outcome": "accept"},
+  {"input": "core/active_patterns/bnf-activepattern-return-contract-error.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.active.return_contract_invalid"},
+  {"input": "core/control_flow/bnf-ifexpr-blocks-ok.reml", "rule": "expressions", "outcome": "accept"},
+  {"input": "core/control_flow/bnf-loopexpr-break-value-ok.reml", "rule": "expressions", "outcome": "accept"},
+  {"input": "core/control_flow/bnf-whileexpr-condition-bool-ok.reml", "rule": "expressions", "outcome": "accept"},
+  {"input": "core/match_expr/bnf-match-binding-duplicate.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.binding.duplicate_name"},
+  {"input": "core/match_expr/bnf-match-range-bound-inverted.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.range.bound_inverted"},
+  {"input": "core/match_expr/bnf-match-range-inclusive-ok.reml", "rule": "patterns", "outcome": "accept"},
+  {"input": "core/match_expr/bnf-match-slice-multiple-rest.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.slice.multiple_rest"},
+  {"input": "core/type_inference/bnf-inference-let-generalization-ok.reml", "rule": "type-inference", "outcome": "accept"},
+  {"input": "core/type_inference/bnf-inference-value-restriction-error.reml", "rule": "type-inference", "outcome": "reject", "code": "language.inference.value_restriction"},
+  {"input": "core/type_inference/bnf-fndecl-return-inference-error.reml", "rule": "type-inference", "outcome": "reject", "code": "language.inference.return_conflict"}
+]

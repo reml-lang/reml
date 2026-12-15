@@ -1,0 +1,70 @@
+module Runtime.Smoke.CustomBufferedAudit
+use std.io as IO
+use std.errors.result as Errors
+
+type EmptyReader = new IoError
+type WrappedReader = new { inner: Reader }
+type FailingReader = new IoError
+impl Reader for EmptyReader {
+  fn read(self: EmptyReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { Ok(0) }
+  fn read_exact(EmptyReader(error): EmptyReader, size: Int) -> Result<Bytes, IoError> !{io, mut} { Err(error) }
+}
+impl Reader for WrappedReader {
+  fn read(WrappedReader(reader): WrappedReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { reader.inner.read(buf) }
+  fn read_exact(WrappedReader(reader): WrappedReader, size: Int) -> Result<Bytes, IoError> !{io, mut} { reader.inner.read_exact(size) }
+}
+impl Reader for FailingReader {
+  fn read(FailingReader(error): FailingReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { Err(error) }
+  fn read_exact(FailingReader(error): FailingReader, size: Int) -> Result<Bytes, IoError> !{io, mut} { Err(error) }
+}
+fn make_buffered<R: Reader>(reader: R) -> Result<BufferedReader<R>, { cause: IoError, reader: R }> !{io, mut, io_blocking} { IO.buffered(reader, 256) }
+fn forwarded<R: Reader>(reader: R) -> Result<BufferedReader<R>, { cause: IoError, reader: R }> !{io, mut, io_blocking} { make_buffered(reader) }
+fn open_wrapped() -> Result<BufferedReader<WrappedReader>, IoError> !{io, mut, io_blocking} {
+  let inner = try IO.reader_open("lines.txt")
+  let wrapped = WrappedReader({ inner: inner })
+  Errors.map_error(forwarded(wrapped), |failure| failure.cause)
+}
+fn owned_line() -> Result<Str, IoError> !{io, mut, io_blocking, panic, read} {
+  let reader = try open_wrapped()
+  let first = try IO.read_line(reader)
+  let second = try IO.read_line(reader)
+  let third = try IO.read_line(reader)
+  let eof = try IO.read_line(reader)
+  let second_ok = match second with | Some(text) -> text == "" | Option.None -> false
+  let third_ok = match third with | Some(text) -> text == "omega" | Option.None -> false
+  let eof_ok = match eof with | Option.None -> true | Some(_) -> false
+  match first with
+  | Some(text) -> if second_ok && third_ok && eof_ok then Ok(text) else Ok("bad-lines")
+  | Option.None -> Ok("missing-first")
+}
+fn competing<R: Reader + OtherRead>(reader: R) -> Result<BufferedReader<R>, { cause: IoError, reader: R }> !{io, mut, io_blocking} { IO.buffered(reader, 256) }
+fn same_failure(result: Result<Option<Str>, IoError>, expected: IoError) -> Bool {
+  match result with
+  | Err(actual) -> actual.kind == expected.kind && actual.message == expected.message
+  | Ok(_) -> false
+}
+fn check_readers(failure: IoError) -> Int !{io, mut, io_blocking, panic, read} {
+  let empty_ok = match forwarded(EmptyReader(failure)) with
+    | Err(_) -> false
+    | Ok(reader) -> match IO.read_line(reader) with | Ok(Option.None) -> true | _ -> false
+  let error_ok = match IO.buffered(FailingReader(failure), 256) with
+    | Err(_) -> false
+    | Ok(reader) -> same_failure(IO.read_line(reader), failure)
+  let generic_error_ok = match competing(FailingReader(failure)) with
+    | Err(_) -> false
+    | Ok(reader) -> same_failure(IO.read_line(reader), failure)
+  match owned_line() with
+  | Err(_) -> 43
+  | Ok(text) -> if empty_ok && error_ok && generic_error_ok && text == "alpha" then 0 else 44
+}
+fn main() -> Int !{io, mut, io_blocking, panic, read} {
+  match IO.reader_open("") with
+  | Err(failure) -> check_readers(failure)
+  | Ok(_) -> 45
+}
+
+// 同名methodが存在してもbufferedはReaderの実装を選ぶ。
+trait OtherRead { fn read(self: Self, buf: Bytes) -> Result<Int, IoError>; }
+impl OtherRead for FailingReader {
+  fn read(self: FailingReader, buf: Bytes) -> Result<Int, IoError> { Ok(0) }
+}

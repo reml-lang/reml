@@ -1,0 +1,8 @@
+module Main
+use package.Left as Left
+
+fn offset() -> i64 = 40
+fn main() -> i64 {
+  defer { let _ = std.io.println("呼び出し元の後始末") }
+  Left.adjust(offset())
+}

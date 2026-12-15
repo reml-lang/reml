@@ -1,0 +1,17 @@
+use std.collections.list.{empty as empty_list, push_back}
+
+fn sum3(value: int, left: int, right: int) -> int = value + left + right
+
+fn maybe(value: int) -> Option < int > = Some(value)
+
+fn propagated() -> Option < int > {
+  let value = 1 |> try maybe()
+  Some(value)
+}
+
+fn main() -> int {
+  let values: List < int > = empty_list()
+  let _updated = values |> push_back(1)
+  let _named = 1 |> sum3(left: 2, right: 3)
+  0
+}

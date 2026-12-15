@@ -1,0 +1,18 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_fmt"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "reml-fmt"
+path = "src/main.rs"
+
+[dependencies]
+reml_syntax = { path = "../../compiler/syntax" }
+reml_analysis = { path = "../../compiler/analysis" }
+reml_contracts = { path = "../../compiler/contracts" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"

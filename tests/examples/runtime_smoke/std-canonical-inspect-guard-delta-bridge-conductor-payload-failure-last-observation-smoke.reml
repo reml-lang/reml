@@ -1,0 +1,170 @@
+module Runtime.Smoke.StdCanonicalInspectGuardDeltaBridgeExecutionPayloadFailureLastObservation
+
+use std.system.runtime as Runtime
+use std.system.inspect.ExecutionMetricsScope
+use std.system.diagnostics as SysDiag
+use std.system.audit as Audit
+
+type RuntimeBridgeId = Str
+type RuntimeBridgeDescriptor = Str
+
+fn reml_runtime_inspect_scope_from_execution_scope(
+  scope_result: Result<ExecutionMetricsScope, CapabilityError>
+) -> ExecutionMetricsScope
+fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_payload_code(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_payload_hint(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_payload_audit_event(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_capability_id(scope: ExecutionMetricsScope) -> CapabilityId
+fn reml_runtime_inspect_stage_requirement(scope: ExecutionMetricsScope) -> StageRequirement
+fn reml_runtime_inspect_bridge_descriptor(scope: ExecutionMetricsScope) -> RuntimeBridgeDescriptor
+fn reml_runtime_inspect_bridge_id(scope: ExecutionMetricsScope) -> RuntimeBridgeId
+fn reml_runtime_inspect_requirement_set(
+  scope: ExecutionMetricsScope
+) -> CapabilityRequirementSet
+fn reml_runtime_inspect_build_payload_diagnostic(
+  scope: ExecutionMetricsScope,
+  soft_result: Result<CapabilityHandle, CapabilityError>,
+  strict_result: Result<CapabilityHandle, CapabilityError>
+) -> Diagnostic
+fn reml_runtime_inspect_emit_payload_audit(
+  scope: ExecutionMetricsScope,
+  soft_result: Result<CapabilityHandle, CapabilityError>,
+  strict_result: Result<CapabilityHandle, CapabilityError>
+) !{audit}
+fn reml_runtime_inspect_last_diagnostic_code(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_last_guard_delta(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_last_audit_event(scope: ExecutionMetricsScope) -> Str
+
+fn run_last_observation() -> Int {
+  let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
+    "std_canonical_inspect_guard_delta_bridge_execution_payload_failure_last_observation",
+    "last_observation",
+    ["pipeline", "guard", "delta", "bridge", "execution", "metrics", "payload", "failure", "last", "observation"],
+    None,
+    None
+  )
+  let root_scope: ExecutionMetricsScope =
+    reml_runtime_inspect_scope_from_execution_scope(scope_result)
+  let metrics_scope: ExecutionMetricsScope =
+    std.system.inspect.execution_metrics_scope.sub_scope(root_scope, ["pipeline", "guard", "delta", "bridge", "metrics"])
+  let report_scope: ExecutionMetricsScope =
+    std.system.inspect.execution_metrics_scope.sub_scope(metrics_scope, ["pipeline", "guard", "delta", "bridge", "report"])
+  let payload_scope: ExecutionMetricsScope =
+    std.system.inspect.execution_metrics_scope.sub_scope(report_scope, ["pipeline", "guard", "delta", "bridge", "payload"])
+  let failure_scope: ExecutionMetricsScope =
+    std.system.inspect.execution_metrics_scope.sub_scope(payload_scope, ["pipeline", "guard", "delta", "bridge", "failure"])
+  let observation_scope: ExecutionMetricsScope =
+    std.system.inspect.execution_metrics_scope.sub_scope(failure_scope, ["pipeline", "guard", "delta", "bridge", "last", "observation"])
+
+  let metrics_registry_code: Str = reml_runtime_inspect_registry_code(metrics_scope)
+  let metrics_limits_hint: Str = reml_runtime_inspect_limits_hint(metrics_scope)
+  let metrics_audit_event: Str = reml_runtime_inspect_audit_event(metrics_scope)
+  let report_registry_code: Str = reml_runtime_inspect_registry_code(report_scope)
+  let report_limits_hint: Str = reml_runtime_inspect_limits_hint(report_scope)
+  let report_audit_event: Str = reml_runtime_inspect_audit_event(report_scope)
+  let payload_registry_code: Str = reml_runtime_inspect_payload_code(payload_scope)
+  let payload_limits_hint: Str = reml_runtime_inspect_payload_hint(payload_scope)
+  let payload_audit_event: Str = reml_runtime_inspect_payload_audit_event(payload_scope)
+  let failure_registry_code: Str = reml_runtime_inspect_payload_code(failure_scope)
+  let failure_limits_hint: Str = reml_runtime_inspect_payload_hint(failure_scope)
+  let failure_audit_event: Str = reml_runtime_inspect_payload_audit_event(failure_scope)
+
+  let metrics_capability_id: CapabilityId =
+    reml_runtime_inspect_capability_id(metrics_scope)
+  let report_capability_id: CapabilityId =
+    reml_runtime_inspect_capability_id(report_scope)
+  let failure_capability_id: CapabilityId =
+    reml_runtime_inspect_capability_id(failure_scope)
+  let metrics_requirement: StageRequirement =
+    reml_runtime_inspect_stage_requirement(metrics_scope)
+  let report_requirement: StageRequirement =
+    reml_runtime_inspect_stage_requirement(payload_scope)
+  let failure_requirement: StageRequirement =
+    reml_runtime_inspect_stage_requirement(failure_scope)
+
+  let bridge_descriptor: RuntimeBridgeDescriptor =
+    reml_runtime_inspect_bridge_descriptor(report_scope)
+  let bridge_id: RuntimeBridgeId =
+    reml_runtime_inspect_bridge_id(metrics_scope)
+  let contract: CapabilityRequirementSet =
+    reml_runtime_inspect_requirement_set(payload_scope)
+
+  let diagnostic_payload_code: Str = payload_registry_code
+  let diagnostic_payload_hint: Str = payload_limits_hint
+  let audit_payload_event: Str = payload_audit_event
+  let report_success_payload_code: Str = report_registry_code
+  let report_success_payload_hint: Str = report_limits_hint
+  let report_success_audit_payload_event: Str = report_audit_event
+  let failure_payload_code: Str = failure_registry_code
+  let failure_payload_hint: Str = failure_limits_hint
+  let failure_audit_payload_event: Str = failure_audit_event
+
+  let _: Str = metrics_registry_code
+  let _: Str = metrics_limits_hint
+  let _: Str = metrics_audit_event
+  let _: Str = report_registry_code
+  let _: Str = report_limits_hint
+  let _: Str = report_audit_event
+  let _: Str = payload_registry_code
+  let _: Str = payload_limits_hint
+  let _: Str = payload_audit_event
+  let _: Str = failure_registry_code
+  let _: Str = failure_limits_hint
+  let _: Str = failure_audit_event
+  let _: CapabilityId = metrics_capability_id
+  let _: CapabilityId = report_capability_id
+  let _: CapabilityId = failure_capability_id
+  let _: StageRequirement = metrics_requirement
+  let _: StageRequirement = report_requirement
+  let _: StageRequirement = failure_requirement
+  let _: RuntimeBridgeDescriptor = bridge_descriptor
+  let _: RuntimeBridgeId = bridge_id
+  let _: CapabilityRequirementSet = contract
+  let _: Str = diagnostic_payload_code
+  let _: Str = diagnostic_payload_hint
+  let _: Str = audit_payload_event
+  let _: Str = report_success_payload_code
+  let _: Str = report_success_payload_hint
+  let _: Str = report_success_audit_payload_event
+  let _: Str = failure_payload_code
+  let _: Str = failure_payload_hint
+  let _: Str = failure_audit_payload_event
+
+  let metrics_result: Result<CapabilityHandle, CapabilityError> =
+    Runtime.verify_capability_stage(metrics_capability_id, metrics_requirement)
+  let report_result: Result<CapabilityHandle, CapabilityError> =
+    Runtime.verify_capability_stage(report_capability_id, report_requirement)
+  let failure_result: Result<CapabilityHandle, CapabilityError> =
+    Runtime.verify_capability_stage(failure_capability_id, failure_requirement)
+
+  let _ = Runtime.register_bridge(bridge_descriptor)
+  let _ = Runtime.describe_bridge(bridge_id)
+  let _ = Runtime.acquire_bridge(bridge_id)
+  let _ = Runtime.verify_requirement_set(contract)
+
+  let _: Result<CapabilityHandle, CapabilityError> = metrics_result
+  let diagnostic: Diagnostic =
+    reml_runtime_inspect_build_payload_diagnostic(payload_scope, report_result, failure_result)
+  SysDiag.emit(diagnostic)
+  let _ = Audit
+  let _ = reml_runtime_inspect_emit_payload_audit(payload_scope, report_result, failure_result)
+
+  let last_diagnostic_code: Str =
+    reml_runtime_inspect_last_diagnostic_code(observation_scope)
+  let last_guard_delta: Str =
+    reml_runtime_inspect_last_guard_delta(observation_scope)
+  let last_audit_event: Str =
+    reml_runtime_inspect_last_audit_event(observation_scope)
+
+  let _: Str = last_diagnostic_code
+  let _: Str = last_guard_delta
+  let _: Str = last_audit_event
+  0
+}
+
+fn main() -> Int {
+  run_last_observation()
+}

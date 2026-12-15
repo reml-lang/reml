@@ -1,0 +1,8 @@
+module Examples.Execution.StringArrayRuntime
+
+fn main() -> Int64 {
+  let message = "reml-jit"
+  let values = [10, 20, 30]
+  let _ = message
+  values[0] + values[1]
+}

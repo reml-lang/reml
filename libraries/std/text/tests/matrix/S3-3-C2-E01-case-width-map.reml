@@ -1,0 +1,45 @@
+module Spec.Matrix.S3_3.C2.CaseWidthMap
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias UnicodeError = { kind: UnicodeErrorKind, message: Str }
+
+type UnicodeErrorKind =
+  | InvalidUtf8
+  | UnsupportedScalar
+  | UnsupportedLocale
+
+type alias LocaleId = Str
+
+type WidthMode =
+  | Narrow
+  | Wide
+
+type alias Scalar = Int
+
+fn scalar_from_u32(value: Int) -> Result<Scalar, UnicodeError> =
+  Ok(value)
+
+fn scalar_to_string(value: Scalar) -> Str =
+  "A"
+
+fn to_upper(string: Str, locale: LocaleId) -> Result<Str, UnicodeError> =
+  Ok(string)
+
+fn to_lower(string: Str, locale: LocaleId) -> Result<Str, UnicodeError> =
+  Ok(string)
+
+fn to_casefold(str: Str) -> Str =
+  str
+
+fn width_map(str: Str, mode: WidthMode) -> Result<Str, UnicodeError> =
+  Ok(str)
+
+fn main() -> Result<Str, UnicodeError> {
+  let _ = scalar_from_u32(65)
+  let _ = scalar_to_string(65)
+  let _ = to_casefold("Straße")
+  width_map("abc", Narrow)
+}

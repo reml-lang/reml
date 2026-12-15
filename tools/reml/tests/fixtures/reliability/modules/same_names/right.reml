@@ -1,0 +1,6 @@
+module Right
+pub enum Flag = | Idle | Active(Str)
+pub fn make(text: Str) -> Flag { Active(text) }
+pub fn score(value: Flag) -> Int64 {
+  match value { | Flag.Idle -> 0 | Active(text) when text == "確認" -> 2 | Active(_) -> 1 }
+}

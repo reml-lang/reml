@@ -1,0 +1,4 @@
+fn main() -> Int {
+  let _ = std.math.round_to(12.345, 2)
+  0
+}

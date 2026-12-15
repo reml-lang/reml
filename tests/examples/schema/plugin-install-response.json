@@ -1,0 +1,20 @@
+{
+  "decision": "allow",
+  "source": "bundle",
+  "resolved_runtime_artifacts": [
+    {
+      "kind": "wasm",
+      "target": "native",
+      "path_or_uri": "plugin/plugin.wasm",
+      "digest": "sha256:deadbeef",
+      "capability_profile": "safe",
+      "stage_requirement": { "Exact": "stable" }
+    }
+  ],
+  "audit_event_id": "audit-plugin-demo",
+  "installed_plugins": [
+    { "plugin_id": "plugin.demo", "capabilities": ["plugin.demo.audit"] }
+  ],
+  "audit_events": ["plugin.resolve", "plugin.activate"],
+  "extensions": {}
+}

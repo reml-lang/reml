@@ -1,0 +1,75 @@
+fn shell(script: Str) -> Command {
+  let command = std.system.process.command(std.path.from_string("/bin/sh"))
+  std.system.process.arg(std.system.process.arg(command, "-c"), script)
+}
+
+fn exited(status: ExitStatus, expected: UInt) -> Bool {
+  let exit_code = std.system.process.exit_code
+  match (exit_code(status), std.system.process.exit_signal(status)) with
+  | (Option.Some(code), Option.None) -> code == expected
+  | _ -> false
+}
+
+fn signalled(status: ExitStatus, expected: Signal) -> Bool {
+  let exit_signal = std.system.process.exit_signal
+  match (std.system.process.exit_code(status), exit_signal(status)) with
+  | (Option.None, Option.Some(signal)) -> signal == expected
+  | _ -> false
+}
+
+fn check_exit(code: Str, expected: UInt) -> Bool {
+  match std.system.process.spawn(shell(code)) with
+  | Err(_) -> false
+  | Ok(child) -> match std.system.process.wait(child, None) with
+    | Err(_) -> false
+    | Ok(status) -> exited(status, expected)
+}
+
+fn check_signal(script: Str, expected: Signal) -> Bool {
+  match std.system.process.spawn(shell(script)) with
+  | Err(_) -> false
+  | Ok(child) -> match std.system.process.wait(child, None) with
+    | Err(_) -> false
+    | Ok(status) -> match std.system.process.try_wait(child) with
+      | Ok(Option.Some(cached)) -> signalled(status, expected) && signalled(cached, expected)
+      | _ -> false
+}
+
+fn check_output() -> Bool {
+  let options: OutputOptions = { max_stdout_bytes: 4 as UInt, max_stderr_bytes: 2 as UInt, timeout: None }
+  let command = shell("printf abcd; printf xy >&2; kill -TERM $$")
+  match std.system.process.output(command, options) with
+  | Err(_) -> false
+  | Ok(output) -> (signalled(output.status, 15)
+    && std.encode.hex.encode(output.stdout, LetterCase.Lower) == "61626364"
+    && std.encode.hex.encode(output.stderr, LetterCase.Lower) == "7879")
+}
+
+fn platform_status(script: Str) -> Result<ExitStatus, ProcessError> {
+  let options: SpawnOptions = { stdin: None, stdout: None, stderr: None, detach: false }
+  match std.platform.system.process.spawn(shell(script), options) with
+  | Err(error) -> Err(error)
+  | Ok(process) -> std.platform.system.process.wait(process, None)
+}
+
+fn check_platform() -> Bool {
+  match (platform_status("exit 7"), platform_status("kill -TERM $$"), platform_status("kill -KILL $$")) with
+  | (Ok(normal), Ok(term), Ok(kill)) -> exited(normal, 7 as UInt) && signalled(term, 15) && signalled(kill, 9)
+  | _ -> false
+}
+
+fn posix_exit(script: Str) -> Int {
+  let args = std.collections.list.append(std.collections.list.singleton("-c"), std.collections.list.singleton(script))
+  match std.platform.posix.process.spawn_handle("/bin/sh", args) with
+  | Err(_) -> -2
+  | Ok(process) -> std.platform.posix.process.wait(process)
+}
+
+fn main() -> Int64 {
+  if !check_exit("exit 0", 0 as UInt) || !check_exit("exit 7", 7 as UInt) { 1 }
+  else if !check_signal("kill -TERM $$", 15) || !check_signal("kill -KILL $$", 9) { 2 }
+  else if !check_output() { 3 }
+  else if !check_platform() { 4 }
+  else if posix_exit("exit 7") != 7 || posix_exit("kill -TERM $$") != 0 || posix_exit("kill -KILL $$") != 0 { 5 }
+  else { 42 }
+}

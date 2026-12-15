@@ -1,0 +1,35 @@
+module Runtime.Smoke.StdParsePrecedenceTypedAssociativity
+
+use std.parse as Parse
+
+fn subtract(left: Int, right: Int) -> Int {
+  left - right
+}
+
+fn main() -> Int {
+  let atom = Parse.or(
+    Parse.map(Parse.string("雪"), |_| 10),
+    Parse.or(
+      Parse.map(Parse.string("b"), |_| 3),
+      Parse.map(Parse.string("c"), |_| 2),
+    ),
+  )
+  let left = Parse.map(Parse.string("+"), |_| subtract)
+  let right = Parse.map(Parse.string("^"), |_| subtract)
+  let nonassoc = Parse.map(Parse.string("<"), |_| subtract)
+  let parser = Parse.op.precedence(atom, {})
+    .level(|level| level.infixl(left).infixr(right).infixn(nonassoc))
+    .build()
+  let config = Parse.run_config.default()
+  let left_result = Parse.run(parser, "雪+b+c", config)
+  let right_result = Parse.run(parser, "雪^b^c", config)
+  let nonassoc_result = Parse.run(parser, "雪<b", config)
+  let mixed = Parse.run(parser, "雪+b^", config)
+  let chained = Parse.run(parser, "雪<b<", config)
+  let mixed_ok = Parse.diagnostics_first_message(mixed) == "同じ優先順位の演算子で左結合と右結合が衝突しています"
+  let chained_ok = Parse.diagnostics_first_message(chained) == "非結合の演算子は同じ優先順位の演算子と連鎖できません"
+  match (left_result.value, right_result.value, nonassoc_result.value, mixed.value, chained.value) with
+    | (Some(5), Some(9), Some(7), Option.None, Option.None) ->
+      if mixed_ok && chained_ok then 0 else 1
+    | _ -> 1
+}

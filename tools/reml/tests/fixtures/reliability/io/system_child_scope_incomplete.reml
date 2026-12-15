@@ -1,0 +1,26 @@
+fn shell(script: Str) -> Command {
+  let command = std.system.process.command(std.path.from_string("/bin/sh"))
+  std.system.process.arg(std.system.process.arg(command, "-c"), script)
+}
+
+fn body_failure(_child: Child) -> Result<Int64, Str> = Err("後始末より先に発生した失敗")
+
+fn observe_reaping() -> Int64 {
+  let observer = shell(": > finish; i=0; while [ ! -s pid ] || [ ! -e finished ] || /bin/kill -0 \"$(cat pid)\" 2>/dev/null; do i=$((i+1)); [ \"$i\" -lt 300 ] || exit 1; /bin/sleep 0.01; done; : > reaped")
+  match std.system.process.spawn(observer) with
+  | Err(_) -> 2
+  | Ok(child) -> match std.system.process.wait(child, None) with
+    | Err(_) -> 3
+    | Ok(_) -> 42
+}
+
+fn main() -> Int64 {
+  let child = shell("printf '%s\\n' \"$$\" > pid; i=0; while [ ! -e finish ]; do i=$((i+1)); [ \"$i\" -lt 300 ] || exit 1; /bin/sleep 0.01; done; : > finished")
+  let wait = std.time.duration.from_millis(2000)
+  let cleanup = std.time.duration.from_millis(0)
+  match std.system.process.with_child(child, wait, cleanup, body_failure) with
+  | Err(ChildScopeError.Body("後始末より先に発生した失敗", Option.Some(error))) -> match error.kind with
+    | ProcessErrorKind.TimedOut -> observe_reaping()
+    | _ -> 4
+  | _ -> 5
+}

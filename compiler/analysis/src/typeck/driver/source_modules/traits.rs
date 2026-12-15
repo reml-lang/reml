@@ -1,0 +1,394 @@
+//! 同じパッケージのトレイト宣言と実装をソースモジュール間で共有する。
+
+use super::super::{
+    comptime, mir, package::rewrite_annotation, typed, SurfaceMetadata, SurfaceRole, TraitIdentity,
+    TraitImplEntry, TraitImplIndex, TraitMethodImplIndex, TraitObligationKey, TypeEnv,
+};
+use super::nominal_types::scope_array_length;
+use super::{
+    qualify_source_scheme, qualify_source_type, resolve_source_module_path,
+    source_callable_import_aliases, source_impl_identity, source_type_decl_name,
+    visible_source_names, SourceModuleInput, SourceReexports,
+};
+use crate::parser::ast::{DeclKind, Expr, Ident, TraitDecl, TraitItemKind, UseTree, Visibility};
+use crate::span::Span;
+use crate::typeck::trait_artifact::rewrite_trait_array_lengths;
+use crate::typeck::traits::solve::impl_head_intersection;
+use crate::typeck::Scheme;
+use crate::typeck::TypecheckViolation;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::sync::Arc;
+
+#[derive(Debug, Default)]
+pub(in crate::typeck::driver) struct SourceTraitNames {
+    pub(in crate::typeck::driver) declarations: Vec<TraitDecl>,
+    pub(in crate::typeck::driver) identities: HashMap<String, TraitIdentity>,
+}
+
+pub(super) fn scopes(
+    modules: &[SourceModuleInput<'_>],
+    reexports: &SourceReexports,
+    package_id: Option<&str>,
+    definition_types: &[HashMap<String, String>],
+) -> Vec<SourceTraitNames> {
+    let mut public = HashMap::new();
+    for (source, types) in modules.iter().zip(definition_types) {
+        for decl in &source.module.decls {
+            let DeclKind::Trait(trait_decl) = &decl.kind else {
+                continue;
+            };
+            if decl.visibility != Visibility::Public {
+                continue;
+            }
+            let name = &trait_decl.name.name;
+            let identity = local_identity(package_id, source.module_path, name);
+            let mut declaration = trait_decl.clone();
+            rewrite_trait_array_lengths(&mut declaration, &mut |length| {
+                scope_array_length(source.module_path, length);
+            });
+            for item in &mut declaration.items {
+                let annotation = match &mut item.kind {
+                    TraitItemKind::AssociatedType { default, .. } => default.as_mut(),
+                    TraitItemKind::AssociatedConst {
+                        name,
+                        comptime: true,
+                        default,
+                        type_annotation,
+                    } => {
+                        if let Some(expression) = default {
+                            let symbol = comptime::trait_default_symbol(
+                                source.module_path,
+                                &trait_decl.name.name,
+                                &name.name,
+                            );
+                            **expression = Expr::identifier(Ident {
+                                name: symbol,
+                                span: expression.span,
+                            });
+                        }
+                        Some(type_annotation)
+                    }
+                    _ => None,
+                };
+                if let Some(value) = annotation {
+                    rewrite_annotation(value, &mut |identifier| {
+                        if !trait_decl
+                            .generics
+                            .iter()
+                            .any(|generic| generic.name == identifier.name)
+                        {
+                            let canonical = types.get(&identifier.name).or_else(|| {
+                                identifier
+                                    .name
+                                    .contains("::")
+                                    .then(|| types.get(&identifier.name.replace("::", ".")))
+                                    .flatten()
+                            });
+                            if let Some(canonical) = canonical {
+                                identifier.name.clone_from(canonical);
+                            }
+                        }
+                    });
+                }
+            }
+            public.insert(
+                format!("{}.{name}", source.module_path),
+                (declaration, identity),
+            );
+        }
+    }
+    reexports.add_aliases(&mut public);
+    modules
+        .iter()
+        .map(|source| {
+            let mut visible = visible_source_names(source, public.iter());
+            let aliases = source_callable_import_aliases(source.module, &visible);
+            visible.extend(aliases);
+            for usage in &source.module.uses {
+                let UseTree::Path { path, alias } = &usage.tree else {
+                    continue;
+                };
+                let Some(owner) = resolve_source_module_path(source.module_path, path) else {
+                    continue;
+                };
+                let prefix = format!("{owner}.");
+                let local = alias
+                    .as_ref()
+                    .map(|alias| alias.name.as_str())
+                    .unwrap_or_else(|| owner.rsplit('.').next().unwrap_or(&owner));
+                for (name, declaration) in &public {
+                    if let Some(name) = name.strip_prefix(&prefix) {
+                        visible.insert(format!("{local}.{name}"), declaration.clone());
+                    }
+                }
+            }
+            let mut visible = visible.into_iter().collect::<Vec<_>>();
+            visible.sort_by(|(left, _), (right, _)| left.cmp(right));
+            let mut scope = SourceTraitNames::default();
+            for (name, (mut declaration, identity)) in visible {
+                if name.contains('.') {
+                    // 型注釈と静的メンバー解決が使う内部パスも、同じ宣言に結び付ける。
+                    let internal = name.replace('.', "::");
+                    declaration.name.name = internal.clone();
+                    scope.identities.insert(internal, identity.clone());
+                    scope.declarations.push(declaration.clone());
+                }
+                declaration.name.name = name.clone();
+                scope.identities.insert(name, identity);
+                scope.declarations.push(declaration);
+            }
+            scope
+        })
+        .collect()
+}
+
+pub(in crate::typeck::driver) fn local_identity(
+    package_id: Option<&str>,
+    module: &str,
+    name: &str,
+) -> TraitIdentity {
+    package_id.map_or_else(
+        || TraitIdentity::local(module, name),
+        |package| TraitIdentity::resolved_local(package, module, name),
+    )
+}
+
+#[derive(Debug, Clone, Default)]
+pub(in crate::typeck::driver) struct SourceImplementations {
+    pub(in crate::typeck::driver) aliases: HashMap<String, String>,
+    pub(in crate::typeck::driver) specs: BTreeMap<String, mir::MirImplSpec>,
+    pub(in crate::typeck::driver) entries: Vec<(TraitObligationKey, TraitImplEntry)>,
+    pub(in crate::typeck::driver) methods: TraitMethodImplIndex,
+    pub(in crate::typeck::driver) bindings: HashMap<String, Scheme>,
+    pub(in crate::typeck::driver) comptime_bindings: HashMap<String, Arc<typed::TypedExpr>>,
+    default_bindings: HashSet<String>,
+    locations: HashMap<String, Span>,
+}
+
+impl SourceImplementations {
+    pub(in crate::typeck::driver) fn collect(
+        source: &SourceModuleInput<'_>,
+        package_id: Option<&str>,
+        env: &TypeEnv,
+        local_specs: &BTreeMap<String, mir::MirImplSpec>,
+        index: &TraitImplIndex,
+        methods: &TraitMethodImplIndex,
+    ) -> Self {
+        let mut result = Self::default();
+        let module = source.module_path;
+        let public_types = source
+            .module
+            .decls
+            .iter()
+            .filter(|decl| decl.visibility == Visibility::Public)
+            .filter_map(source_type_decl_name)
+            .filter(|name| !name.contains('.'))
+            .map(str::to_owned)
+            .collect::<HashSet<_>>();
+        let qualify = |value: &mut super::Type| qualify_source_type(value, module, &public_types);
+        for (_, _, symbol, binding) in comptime::resolved_trait_defaults(source.module, module, env)
+        {
+            if let Some(value) = &binding.comptime_value {
+                let mut scheme = binding.scheme.clone();
+                qualify_source_scheme(&mut scheme, module, &public_types);
+                result.bindings.insert(symbol.clone(), scheme);
+                result.default_bindings.insert(symbol.clone());
+                result.comptime_bindings.insert(symbol, value.clone());
+            }
+        }
+        for (id, spec) in local_specs {
+            if spec.span.is_none() || spec.trait_name.is_none() {
+                continue;
+            }
+            let linked = source_impl_identity(module, id);
+            if let Some(span) = spec.span {
+                result.locations.insert(linked.clone(), span);
+            }
+            result.aliases.insert(id.clone(), linked.clone());
+            if let Some(package) = package_id {
+                result
+                    .aliases
+                    .insert(format!("{package}::{module}::{id}"), linked.clone());
+            }
+            let mut spec = spec.clone();
+            spec.span = None;
+            for item in &mut spec.associated_consts {
+                item.binding = format!("root.{module}.{}", item.binding);
+            }
+            result.specs.insert(linked, spec);
+        }
+        for (key, entries) in index.iter() {
+            for entry in entries {
+                let Some(linked) = result.aliases.get(&entry.impl_id) else {
+                    continue;
+                };
+                let mut entry = entry.clone();
+                entry.impl_id = linked.clone();
+                qualify(&mut entry.head_target);
+                entry.head_arguments.iter_mut().for_each(&qualify);
+                entry.associated_types.values_mut().for_each(&qualify);
+                for requirement in &mut entry.requirements {
+                    qualify(&mut requirement.target_ty);
+                    requirement.arguments.iter_mut().for_each(&qualify);
+                }
+                result.entries.push((key.clone(), entry));
+            }
+        }
+        for (key, heads) in methods {
+            for (head, methods) in heads {
+                for method in methods {
+                    let Some(linked) = result.aliases.get(&method.impl_id) else {
+                        continue;
+                    };
+                    let mut method = method.clone();
+                    if let Some(binding) = env.lookup(&method.function_name) {
+                        let symbol = format!("root.{module}.{}", method.function_name);
+                        let mut scheme = binding.scheme.clone();
+                        qualify_source_scheme(&mut scheme, module, &public_types);
+                        result.bindings.insert(symbol.clone(), scheme);
+                        if let Some(value) = &binding.comptime_value {
+                            result.comptime_bindings.insert(symbol, value.clone());
+                        }
+                    }
+                    method.impl_id = linked.clone();
+                    method.function_name = format!("root.{module}.{}", method.function_name);
+                    qualify(&mut method.head_target);
+                    method.head_arguments.iter_mut().for_each(&qualify);
+                    for requirement in &mut method.requirements {
+                        qualify(&mut requirement.target_ty);
+                        requirement.arguments.iter_mut().for_each(&qualify);
+                    }
+                    result
+                        .methods
+                        .entry(key.clone())
+                        .or_default()
+                        .entry(head.clone())
+                        .or_default()
+                        .push(method);
+                }
+            }
+        }
+        result
+    }
+
+    pub(in crate::typeck::driver) fn register_bindings(&self, env: &mut TypeEnv) {
+        for (symbol, scheme) in &self.bindings {
+            if self.default_bindings.contains(symbol) {
+                // 既定値の展開時にだけ生成される識別子を式として解決する。
+                env.insert(symbol.clone(), scheme.clone());
+            } else {
+                env.insert_with_surface(
+                    symbol.clone(),
+                    scheme.clone(),
+                    SurfaceMetadata::stdlib(
+                        "package",
+                        SurfaceRole::InternalHelper,
+                        crate::typeck::env::SurfaceVisibility::Internal,
+                        None::<String>,
+                    ),
+                );
+            }
+            if let Some(value) = self.comptime_bindings.get(symbol) {
+                env.set_comptime_value(symbol, value.clone());
+            }
+        }
+    }
+
+    pub(in crate::typeck::driver) fn register_candidates(
+        &self,
+        implementations: &mut TraitImplIndex,
+        methods: &mut TraitMethodImplIndex,
+    ) {
+        for (key, entry) in &self.entries {
+            implementations
+                .entry(key.clone())
+                .or_default()
+                .push(entry.clone());
+        }
+        for (key, heads) in &self.methods {
+            let methods = methods.entry(key.clone()).or_default();
+            for (head, entries) in heads {
+                methods
+                    .entry(head.clone())
+                    .or_default()
+                    .extend(entries.iter().cloned());
+            }
+        }
+    }
+
+    pub(super) fn for_other_modules(owned: &[Self]) -> Vec<Self> {
+        owned
+            .iter()
+            .enumerate()
+            .map(|(index, _)| {
+                let mut result = Self::default();
+                for (other, implementations) in owned.iter().enumerate() {
+                    if index == other {
+                        continue;
+                    }
+                    result.specs.extend(implementations.specs.clone());
+                    result.entries.extend(implementations.entries.clone());
+                    result.bindings.extend(implementations.bindings.clone());
+                    result
+                        .comptime_bindings
+                        .extend(implementations.comptime_bindings.clone());
+                    result
+                        .default_bindings
+                        .extend(implementations.default_bindings.clone());
+                    for (key, heads) in &implementations.methods {
+                        let methods = result.methods.entry(key.clone()).or_default();
+                        for (head, entries) in heads {
+                            methods
+                                .entry(head.clone())
+                                .or_default()
+                                .extend(entries.iter().cloned());
+                        }
+                    }
+                }
+                result
+            })
+            .collect()
+    }
+}
+
+pub(super) fn conflicts(
+    paths: &[SourceModuleInput<'_>],
+    modules: &[SourceImplementations],
+) -> Vec<(usize, TypecheckViolation)> {
+    let mut order = (0..modules.len()).collect::<Vec<_>>();
+    order.sort_by_key(|&index| paths[index].module_path);
+    let mut problems = Vec::new();
+    for (position, &right) in order.iter().enumerate() {
+        let mut entries = modules[right]
+            .entries
+            .iter()
+            .map(|(_, entry)| entry)
+            .collect::<Vec<_>>();
+        entries.sort_by_key(|entry| entry.impl_id.as_str());
+        for entry in entries {
+            for &left in &order[..position] {
+                let intersection = modules[left]
+                    .entries
+                    .iter()
+                    .filter_map(|(_, other)| {
+                        impl_head_intersection(other, entry).map(|head| (other, head))
+                    })
+                    .min_by_key(|(other, _)| other.impl_id.as_str());
+                if let Some((other, (target, arguments))) = intersection {
+                    problems.push((
+                        right,
+                        TypecheckViolation::impl_overlap(
+                            modules[right].locations[&entry.impl_id],
+                            &entry.trait_identity.declaration_name,
+                            &target,
+                            &arguments,
+                            &other.impl_id,
+                            &entry.impl_id,
+                        ),
+                    ));
+                }
+            }
+        }
+    }
+    problems
+}

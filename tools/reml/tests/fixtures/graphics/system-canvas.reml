@@ -1,0 +1,78 @@
+module Profiles.SystemCanvas
+use package(GuiProfile).profile.gui as Gui
+
+fn draw(canvas: &write Canvas, left: int) -> Result<(), GuiError> !{gui, write} {
+    let background: PaintRect = { x: 0, y: 0, width: 192, height: 128, argb: 4278190335 }
+    let square: PaintRect = { x: left, y: 8, width: 16, height: 16, argb: 4294901760 }
+    let _ = try Gui.fill(canvas, background)
+    Gui.fill(canvas, square)
+}
+
+fn exercise(child: Window, stream: EventStream<GuiEvent>, automatic: bool) -> Result<int, GuiError> {
+  let selected = try Gui.select_renderer(child, GuiRenderer.Auto)
+  if selected.renderer == GuiRenderer.Gpu && selected.reason != "auto_gpu" then return Ok(10)
+  if selected.renderer == GuiRenderer.Cpu && selected.reason != "gpu_unavailable" then return Ok(11)
+  let key = try Gui.window_key(child)
+  let _ = try Gui.set_revision(child, 7)
+  let _ = try Gui.with_frame(child) with |canvas| { draw(canvas, 8) }
+  var moved = false
+  var count = 0
+  while !automatic || count < 24 {
+    let event = try Gui.receive(stream, if automatic then 50 else -1)
+    if event.kind == GuiMessageKind.End then return Ok(17)
+    if event.kind == GuiMessageKind.Wake && automatic {
+      if event.window_id != 0 || event.generation != 0 then return Ok(18)
+      moved = true
+      let _ = try Gui.redraw(child)
+    }
+    if event.kind == GuiMessageKind.KeyDown || event.kind == GuiMessageKind.PointerDown {
+      moved = !moved
+      let _ = try Gui.redraw(child)
+    }
+    if event.kind == GuiMessageKind.Redraw {
+      if event.window_id != key.window_id || event.generation != key.generation then return Ok(12)
+      let left = if moved then 40 else 8
+      let _ = try Gui.with_frame(child) with |canvas| { draw(canvas, left) }
+      if automatic && moved {
+        let _ = try Gui.request_close(child)
+      }
+    }
+    if event.kind == GuiMessageKind.CloseRequest {
+      if event.revision != 7 || event.serial == 0 then return Ok(13)
+      let accepted = try Gui.resolve_close(child, event, true)
+      if !accepted then return Ok(14)
+    }
+    if event.kind == GuiMessageKind.Closed {
+      if !automatic || moved then return Ok(0)
+      return Ok(15)
+    }
+    count += 1
+  }
+  Ok(16)
+}
+
+fn run(opened: Application, automatic: bool) -> Result<int, GuiError> {
+  var app = opened
+  let options: WindowOptions = { title: "Reml Canvas", width: 192, height: 128, visible: true }
+  let stream = try Gui.events(app)
+  let child = try Gui.window(app, options)
+  if automatic {
+    let _ = try Gui.dispatch(app, GuiEvent.Wake)
+  }
+  let status = exercise(child, stream, automatic)
+  let _ = try Gui.close(app)
+  status
+}
+
+fn start(automatic: bool) -> int {
+  let options: ApplicationOptions = {
+    identifier: "dev.reml.fixture.canvas", display_name: "Reml", background: automatic
+  }
+  match Gui.application(options) with
+    | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 1
+    | Ok(app) -> match run(app, automatic) with
+        | Ok(status) -> status
+        | Err(error) -> if error.kind == GuiErrorKind.ProviderMissing then 44 else 2
+}
+
+fn main() -> int { start(false) }

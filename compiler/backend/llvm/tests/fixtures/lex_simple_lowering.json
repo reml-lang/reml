@@ -1,0 +1,192 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_line_ending_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_line_ending_v1\", args: [] }]",
+    "kind": "LexLineEnding",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_bol_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_bol_v1\", args: [] }]",
+    "kind": "LexBol",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_eol_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_eol_v1\", args: [] }]",
+    "kind": "LexEol",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_column_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_column_v1\", args: [] }]",
+    "kind": "LexColumn",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_peek_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_peek_v1\", args: [] }]",
+    "kind": "LexPeek",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_whitespace_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_whitespace_v1\", args: [] }]",
+    "kind": "LexWhitespace",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_spaces0_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_spaces0_v1\", args: [] }]",
+    "kind": "LexSpaces0",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_hspace0_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_hspace0_v1\", args: [] }]",
+    "kind": "LexHspace0",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_hspace1_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_hspace1_v1\", args: [] }]",
+    "kind": "LexHspace1",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_vspace0_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_vspace0_v1\", args: [] }]",
+    "kind": "LexVspace0",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_grapheme_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_grapheme_v1\", args: [] }]",
+    "kind": "LexGrapheme",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_identifier_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_identifier_v1\", args: [] }]",
+    "kind": "LexIdentifier",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_forbid_bidi_controls_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_forbid_bidi_controls_v1\", args: [] }]",
+    "kind": "LexForbidBidiControls",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_int10_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_int10_v1\", args: [] }]",
+    "kind": "LexInt10",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_int_auto_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_int_auto_v1\", args: [] }]",
+    "kind": "LexIntAuto",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_float_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_float_v1\", args: [] }]",
+    "kind": "LexFloat",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_string_lit_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_string_lit_v1\", args: [] }]",
+    "kind": "LexStringLit",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_string_raw_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_string_raw_v1\", args: [] }]",
+    "kind": "LexStringRaw",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_char_lit_v1()"
+    ],
+    "instructions": "[Call { result: Some(\"%lex_simple1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_char_lit_v1\", args: [] }]",
+    "kind": "LexCharLit",
+    "operand": "%lex_simple1",
+    "type": "ptr"
+  }
+]

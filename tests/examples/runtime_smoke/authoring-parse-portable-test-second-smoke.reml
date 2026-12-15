@@ -1,0 +1,88 @@
+module Runtime.Smoke.AuthoringParsePortableTestSecond
+
+use std.parse as Parse
+use std.text as Text
+
+fn int_value_is(result: ParseResult<Int>, expected: Int) -> Bool {
+  match result.value with
+    | Some(value) -> value == expected
+    | Option.None -> false
+}
+
+fn has_bytes(result: ParseResult<Bytes>) -> Bool {
+  match result.value with
+    | Some(_) -> true
+    | Option.None -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let range_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.byte_range(32, 126), Text.utf8.encode("A"), config),
+    65,
+  )
+  let range_reject_ok = match Parse.run_bytes(
+    Parse.bytes.byte_range(32, 64),
+    Text.utf8.encode("A"),
+    config,
+  ).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let signed_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.signed(1, "be"), Text.utf8.encode("A"), config),
+    65,
+  )
+  let remaining_ok = int_value_is(
+    Parse.run_bytes(Parse.bytes.remaining(), Text.utf8.encode("abc"), config),
+    3,
+  )
+  let magic_ok = has_bytes(
+    Parse.run_bytes(Parse.bytes.magic(Text.utf8.encode("REML")), Text.utf8.encode("REML"), config),
+  )
+  let magic_reject_ok = match Parse.run_bytes(
+    Parse.bytes.magic(Text.utf8.encode("REML")),
+    Text.utf8.encode("REMx"),
+    config,
+  ).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let crc_ok = has_bytes(
+    Parse.run_bytes(Parse.bytes.crc32(1, "big"), Text.utf8.encode("k\u{8}bW]"), config),
+  )
+  let length_u8_ok = int_value_is(
+    Parse.run_bytes(
+      Parse.bytes.length_prefixed_u8(Parse.bytes.u8(), 8),
+      Text.utf8.encode("\u{1}Z"),
+      config,
+    ),
+    90,
+  )
+  let length_be_ok = int_value_is(
+    Parse.run_bytes(
+      Parse.bytes.length_prefixed_u16_be(Parse.bytes.u8(), 8),
+      Text.utf8.encode("\u{0}\u{1}A"),
+      config,
+    ),
+    65,
+  )
+  let length_le_ok = int_value_is(
+    Parse.run_bytes(
+      Parse.bytes.length_prefixed_u16_le(Parse.bytes.u8(), 8),
+      Text.utf8.encode("\u{1}\u{0}B"),
+      config,
+    ),
+    66,
+  )
+  if range_ok &&
+    range_reject_ok &&
+    signed_ok &&
+    remaining_ok &&
+    magic_ok &&
+    magic_reject_ok &&
+    crc_ok &&
+    length_u8_ok &&
+    length_be_ok &&
+    length_le_ok
+  then { let _ = println("portable parse test second=ok"); 0 }
+  else { let _ = println("portable parse test second=ng"); 1 }
+}

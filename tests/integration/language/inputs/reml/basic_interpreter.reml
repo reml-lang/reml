@@ -1,0 +1,284 @@
+module samples.language_impl_samples.basic_interpreter
+
+use builtin.std.collections.list as List
+use builtin.std.tools.test as Test
+
+/// 行番号付き BASIC AST を直接実行するサンプル。
+/// LET / PRINT / IF-GOTO / FOR / GOTO / GOSUB / RETURN / DIM / END を扱う。
+type Expr =
+  | Number(Int)
+  | Variable(Str)
+  | ArrayGet(Str, Expr)
+  | Binary(Op, Expr, Expr)
+
+type Op = Add | Sub | Mul | Div | Eq | Lt | Le | Gt | Ge
+
+type Stmt =
+  | LetStmt(Str, Expr)
+  | PrintStmt(Expr)
+  | IfGotoStmt(Expr, Int)
+  | ForStmt(Str, Expr, Expr, Expr, Stmts)
+  | GotoStmt(Int)
+  | GosubStmt(Int)
+  | ReturnStmt
+  | DimStmt(Str, Int)
+  | ArraySetStmt(Str, Expr, Expr)
+  | EndStmt
+
+type Stmts = | SNil | SCons(Stmt, Stmts)
+type Program = | PNil | PCons(Int, Stmt, Program)
+type Values = | VNil | VCons(Int, Values)
+type Stored = | Scalar(Int) | Array(Values)
+type Binding = | Binding(Str, Stored)
+type Env = | ENil | ECons(Binding, Env)
+type Stack = | StackNil | StackCons(Program, Stack)
+type State = | State(Env, Stack, List<Int>)
+type ExecError = { code: Str }
+
+fn failure(code: Str) -> ExecError = { code: code }
+
+fn lookup(env: Env, name: Str) -> Result<Stored, ExecError> {
+  match env with
+  | Env.ENil -> Err(failure("basic.undefined_variable"))
+  | ECons(Binding(key, value), rest) -> if key == name then Ok(value) else lookup(rest, name)
+}
+
+fn put(env: Env, name: Str, value: Stored) -> Env = ECons(Binding(name, value), env)
+
+fn eval(expr: Expr, env: Env) -> Result<Int, ExecError> {
+  match expr with
+  | Number(value) -> Ok(value)
+  | Variable(name) ->
+    match lookup(env, name) with
+    | Err(problem) -> Err(problem)
+    | Ok(stored) -> match stored with | Scalar(value) -> Ok(value) | Array(_) -> Err(failure("basic.expected_scalar"))
+  | ArrayGet(name, index_expr) ->
+    match lookup(env, name) with
+    | Err(problem) -> Err(problem)
+    | Ok(stored) ->
+      match stored with
+      | Scalar(_) -> Err(failure("basic.expected_array"))
+      | Array(values) ->
+        match eval(index_expr, env) with
+        | Err(problem) -> Err(problem)
+        | Ok(index) -> array_get(values, index)
+  | Binary(op, left, right) ->
+    match eval(left, env) with
+    | Err(problem) -> Err(problem)
+    | Ok(lhs) ->
+      match eval(right, env) with
+      | Err(problem) -> Err(problem)
+      | Ok(rhs) -> apply_op(op, lhs, rhs)
+}
+
+fn apply_op(op: Op, lhs: Int, rhs: Int) -> Result<Int, ExecError> {
+  match op with
+  | Op.Add -> Ok(lhs + rhs)
+  | Op.Sub -> Ok(lhs - rhs)
+  | Op.Mul -> Ok(lhs * rhs)
+  | Op.Div -> if rhs == 0 then Err(failure("basic.division_by_zero")) else Ok(lhs / rhs)
+  | Op.Eq -> Ok(if lhs == rhs then 1 else 0)
+  | Op.Lt -> Ok(if lhs < rhs then 1 else 0)
+  | Op.Le -> Ok(if lhs <= rhs then 1 else 0)
+  | Op.Gt -> Ok(if lhs > rhs then 1 else 0)
+  | Op.Ge -> Ok(if lhs >= rhs then 1 else 0)
+}
+
+fn repeat_zero(count: Int) -> Values {
+  if count <= 0 then VNil else VCons(0, repeat_zero(count - 1))
+}
+
+fn array_get(values: Values, index: Int) -> Result<Int, ExecError> {
+  if index < 0 then Err(failure("basic.index_out_of_bounds")) else {
+    match values with
+    | Values.VNil -> Err(failure("basic.index_out_of_bounds"))
+    | VCons(value, rest) -> if index == 0 then Ok(value) else array_get(rest, index - 1)
+  }
+}
+
+fn array_set(values: Values, index: Int, new_value: Int) -> Result<Values, ExecError> {
+  if index < 0 then Err(failure("basic.index_out_of_bounds")) else {
+    match values with
+    | Values.VNil -> Err(failure("basic.index_out_of_bounds"))
+    | VCons(value, rest) ->
+      if index == 0 then Ok(VCons(new_value, rest)) else {
+        match array_set(rest, index - 1, new_value) with
+        | Ok(next) -> Ok(VCons(value, next))
+        | Err(problem) -> Err(problem)
+      }
+  }
+}
+
+fn find_line(program: Program, target: Int) -> Result<Program, ExecError> {
+  match program with
+  | Program.PNil -> Err(failure("basic.undefined_line"))
+  | PCons(line, stmt, rest) -> if line == target then Ok(PCons(line, stmt, rest)) else find_line(rest, target)
+}
+
+fn run(program: Program) -> Result<List<Int>, ExecError> =
+  execute_program(program, program, State(ENil, StackNil, List.empty()), 1000)
+
+fn execute_program(root: Program, current: Program, state: State, fuel: Int) -> Result<List<Int>, ExecError> {
+  if fuel <= 0 then Err(failure("basic.fuel_exhausted")) else {
+    match current with
+    | Program.PNil -> state_output(state)
+    | PCons(_, stmt, next) -> execute_statement(root, stmt, next, state, fuel - 1)
+  }
+}
+
+fn state_output(state: State) -> Result<List<Int>, ExecError> {
+  match state with | State(_, _, output) -> Ok(output)
+}
+
+fn execute_statement(root: Program, stmt: Stmt, next: Program, state: State, fuel: Int) -> Result<List<Int>, ExecError> {
+  match state with
+  | State(env, stack, output) ->
+    match stmt with
+    | Stmt.EndStmt -> Ok(output)
+    | LetStmt(name, expr) ->
+      match eval(expr, env) with
+      | Err(problem) -> Err(problem)
+      | Ok(value) -> execute_program(root, next, State(put(env, name, Scalar(value)), stack, output), fuel)
+    | PrintStmt(expr) ->
+      match eval(expr, env) with
+      | Err(problem) -> Err(problem)
+      | Ok(value) -> execute_program(root, next, State(env, stack, List.push_back(output, value)), fuel)
+    | IfGotoStmt(cond, target) ->
+      match eval(cond, env) with
+      | Err(problem) -> Err(problem)
+      | Ok(value) -> if value == 0 then execute_program(root, next, State(env, stack, output), fuel)
+        else jump(root, target, State(env, stack, output), fuel)
+    | ForStmt(name, start, end, step, body) ->
+      match eval(start, env) with
+      | Err(problem) -> Err(problem)
+      | Ok(first) ->
+        match eval(end, env) with
+        | Err(problem) -> Err(problem)
+        | Ok(last) ->
+          match eval(step, env) with
+          | Err(problem) -> Err(problem)
+          | Ok(increment) ->
+            match execute_for(name, first, last, increment, body, State(env, stack, output), fuel) with
+            | Err(problem) -> Err(problem)
+            | Ok(after_loop) -> execute_program(root, next, after_loop, fuel)
+    | GotoStmt(target) -> jump(root, target, State(env, stack, output), fuel)
+    | GosubStmt(target) ->
+      match find_line(root, target) with
+      | Err(problem) -> Err(problem)
+      | Ok(destination) -> execute_program(root, destination, State(env, StackCons(next, stack), output), fuel)
+    | Stmt.ReturnStmt ->
+      match stack with
+      | Stack.StackNil -> Err(failure("basic.stack_underflow"))
+      | StackCons(return_to, rest) -> execute_program(root, return_to, State(env, rest, output), fuel)
+    | DimStmt(name, size) ->
+      if size < 0 then Err(failure("basic.invalid_dimension"))
+      else execute_program(root, next, State(put(env, name, Array(repeat_zero(size))), stack, output), fuel)
+    | ArraySetStmt(name, index_expr, value_expr) ->
+      match lookup(env, name) with
+      | Err(problem) -> Err(problem)
+      | Ok(stored) ->
+        match stored with
+        | Scalar(_) -> Err(failure("basic.expected_array"))
+        | Array(values) ->
+          match eval(index_expr, env) with
+          | Err(problem) -> Err(problem)
+          | Ok(index) ->
+            match eval(value_expr, env) with
+            | Err(problem) -> Err(problem)
+            | Ok(value) ->
+              match array_set(values, index, value) with
+              | Err(problem) -> Err(problem)
+              | Ok(updated) -> execute_program(root, next, State(put(env, name, Array(updated)), stack, output), fuel)
+}
+
+fn jump(root: Program, target: Int, state: State, fuel: Int) -> Result<List<Int>, ExecError> {
+  match find_line(root, target) with
+  | Err(problem) -> Err(problem)
+  | Ok(destination) -> execute_program(root, destination, state, fuel)
+}
+
+fn execute_for(name: Str, current: Int, end: Int, step: Int, body: Stmts, state: State, fuel: Int) -> Result<State, ExecError> {
+  if fuel <= 0 then Err(failure("basic.fuel_exhausted"))
+  else if step == 0 then Err(failure("basic.zero_step"))
+  else if (step > 0 && current > end) || (step < 0 && current < end) then Ok(state)
+  else {
+    match state with
+    | State(env, stack, output) ->
+      match execute_block(body, State(put(env, name, Scalar(current)), stack, output), fuel - 1) with
+      | Err(problem) -> Err(problem)
+      | Ok(next) -> execute_for(name, current + step, end, step, body, next, fuel - 1)
+  }
+}
+
+fn execute_block(stmts: Stmts, state: State, fuel: Int) -> Result<State, ExecError> {
+  if fuel <= 0 then Err(failure("basic.fuel_exhausted")) else {
+    match stmts with
+    | Stmts.SNil -> Ok(state)
+    | SCons(stmt, rest) ->
+      match execute_simple(stmt, state) with
+      | Err(problem) -> Err(problem)
+      | Ok(next) -> execute_block(rest, next, fuel - 1)
+  }
+}
+
+fn execute_simple(stmt: Stmt, state: State) -> Result<State, ExecError> {
+  match state with
+  | State(env, stack, output) ->
+    match stmt with
+    | LetStmt(name, expr) ->
+      match eval(expr, env) with | Ok(value) -> Ok(State(put(env, name, Scalar(value)), stack, output)) | Err(problem) -> Err(problem)
+    | PrintStmt(expr) ->
+      match eval(expr, env) with | Ok(value) -> Ok(State(env, stack, List.push_back(output, value))) | Err(problem) -> Err(problem)
+    | ArraySetStmt(name, index_expr, value_expr) ->
+      match lookup(env, name) with
+      | Err(problem) -> Err(problem)
+      | Ok(stored) ->
+        match stored with
+        | Scalar(_) -> Err(failure("basic.expected_array"))
+        | Array(values) ->
+          match eval(index_expr, env) with
+          | Err(problem) -> Err(problem)
+          | Ok(index) ->
+            match eval(value_expr, env) with
+            | Err(problem) -> Err(problem)
+            | Ok(value) -> match array_set(values, index, value) with | Ok(updated) -> Ok(State(put(env, name, Array(updated)), stack, output)) | Err(problem) -> Err(problem)
+    | _ -> Err(failure("basic.control_in_loop_body"))
+}
+
+fn outputs_equal(actual: List<Int>, expected: List<Int>) -> Bool {
+  match List.pop_front(actual) with
+  | Option.None -> List.is_empty(expected)
+  | Some((value, rest)) -> match List.pop_front(expected) with | Option.None -> false | Some((wanted, tail)) -> value == wanted && outputs_equal(rest, tail)
+}
+fn expect_output(program: Program, expected: List<Int>) -> Bool { match run(program) with | Ok(output) -> outputs_equal(output, expected) | Err(_) -> false }
+fn expect_error(program: Program) -> Bool { match run(program) with | Ok(_) -> false | Err(_) -> true }
+fn one(value: Int) -> List<Int> = List.push_back(List.empty(), value)
+
+fn factorial_program() -> Program =
+  PCons(10, LetStmt("acc", Number(1)),
+  PCons(20, ForStmt("i", Number(1), Number(5), Number(1), SCons(LetStmt("acc", Binary(Mul, Variable("acc"), Variable("i"))), SNil)),
+  PCons(30, PrintStmt(Variable("acc")), PCons(40, EndStmt, PNil))))
+
+fn goto_program() -> Program =
+  PCons(10, GotoStmt(30), PCons(20, PrintStmt(Number(999)), PCons(30, PrintStmt(Number(7)), PCons(40, EndStmt, PNil))))
+
+fn gosub_program() -> Program =
+  PCons(10, GosubStmt(100), PCons(20, PrintStmt(Variable("x")), PCons(30, EndStmt,
+  PCons(100, LetStmt("x", Number(42)), PCons(110, ReturnStmt, PNil)))))
+
+fn array_program() -> Program =
+  PCons(10, DimStmt("a", 3), PCons(20, ArraySetStmt("a", Number(1), Number(9)),
+  PCons(30, PrintStmt(ArrayGet("a", Number(1))), PCons(40, EndStmt, PNil))))
+
+fn main() -> Int {
+  let passed =
+    Test.check(expect_output(factorial_program(), one(120)), "basic factorial case failed") &&
+    Test.check(expect_output(goto_program(), one(7)), "basic goto case failed") &&
+    Test.check(expect_output(gosub_program(), one(42)), "basic gosub case failed") &&
+    Test.check(expect_output(array_program(), one(9)), "basic array case failed") &&
+    Test.check(expect_error(PCons(10, PrintStmt(Variable("missing")), PCons(20, EndStmt, PNil))), "basic undefined variable case failed") &&
+    Test.check(expect_error(PCons(10, ReturnStmt, PNil)), "basic return underflow case failed") &&
+    Test.check(expect_error(PCons(10, PrintStmt(Binary(Div, Number(1), Number(0))), PNil)), "basic division case failed")
+  if passed then { let _ = println("basic_interpreter result=ok"); 0 }
+  else { let _ = println("basic_interpreter result=ng"); 1 }
+}

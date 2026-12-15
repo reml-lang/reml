@@ -1,0 +1,13 @@
+module Book.V07.RegexFailure
+
+use std.text.regex as Regex
+
+fn main() -> int {
+  let options = Regex.options.default()
+  match Regex.compile("(", options) with
+  | Ok(_) -> 1
+  | Err(_) ->
+      match Regex.compile("é", options) with
+      | Err(_) -> 2
+      | Ok(rx) -> if Regex.is_match(rx, "café") then 0 else 3
+}

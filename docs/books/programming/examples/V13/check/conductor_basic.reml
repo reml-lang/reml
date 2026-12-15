@@ -1,0 +1,9 @@
+module Book.V13.ConductorBasic
+
+fn parser() -> int = 1
+
+@dsl_export(name: "pipeline")
+pub fn pipeline() -> ExecutionGraph<(), int> =
+  std.concurrency.plan.flow(parser)
+
+fn main() -> int { 0 }

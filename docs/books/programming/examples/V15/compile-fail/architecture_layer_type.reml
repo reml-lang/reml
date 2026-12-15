@@ -1,0 +1,6 @@
+module Book.V15.ArchitectureLayerType
+
+type Layer = Domain | Application | Adapter | Platform
+fn depends_on(layer: Layer) -> bool { match layer with | Layer.Domain -> false | _ -> true }
+
+fn main() -> int { if depends_on("platform") then 0 else 1 }

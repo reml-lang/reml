@@ -1,0 +1,6 @@
+module Book.V15.RegressionExpectationType
+
+type Regression = { code: string, expected: bool }
+fn fixed(value: Regression) -> bool { value.expected }
+
+fn main() -> int { if fixed({ code: "session.invalid", expected: 1 }) then 0 else 1 }

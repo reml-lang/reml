@@ -1,0 +1,18 @@
+type Packet = | Entries(List<List<i64>>)
+fn main() -> i64 {
+  let empty: List<i64> = []
+  let next: List<i64> = [42]
+  let items: List<List<i64>> = [empty, next]
+  match Packet.Entries(items) with
+  | Packet.Entries([[], ..rest]) -> {
+      defer {
+        match rest with
+        | [[42]] -> { let _ = std.io.println("残りの後始末") }
+        | _ -> { let _ = std.io.println("不一致") }
+      }
+      match rest with
+      | [[value]] -> value
+      | _ -> 0
+    }
+  | Packet.Entries(_) -> 1
+}

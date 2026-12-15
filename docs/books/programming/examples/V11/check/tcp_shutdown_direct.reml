@@ -1,0 +1,9 @@
+module Book.V11.TcpShutdownDirect
+
+use std.net.socket.tcp as Tcp
+
+fn probe(stream: TcpStream) -> Result<(), NetError> {  // effect {net}
+  Tcp.shutdown(stream, ShutdownMode.Write)
+}
+
+fn main() -> int { 0 }

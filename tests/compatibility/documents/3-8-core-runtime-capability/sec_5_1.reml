@@ -1,0 +1,6 @@
+pub type IoCapability = {
+  open: fn(Path, FileOptions) -> Result<File, CapabilityError>,
+  read: fn(File, Bytes) -> Result<Int, CapabilityError>,
+  write: fn(File, Bytes) -> Result<Int, CapabilityError>,
+  close: fn(File) -> Result<(), CapabilityError>,
+}

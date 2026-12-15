@@ -1,0 +1,35 @@
+module Tests.Sound.Capture
+use package(Sound).sound as Sound
+
+fn on_error(e: AudioError) -> int =
+  if e.kind == AudioErrorKind.StaleId then 3 else 4
+
+fn send(s: &mut AudioSession, current: Sound.Capture, action: Sound.RecordingAction)
+    -> (Sound.Capture, Option<int>) =
+  Sound.capture_event(s, current, action, on_level: |level| 1, on_finish: |take| 2,
+    on_cancel: 0, on_error: on_error)
+
+fn exercise(s: &mut AudioSession) -> Result<int, AudioError> {
+  let first = Sound.capture(s, Sound.frames(240000))
+  let (cancelled, msg) = send(s, first, .Discard)
+  if msg != Some(0) || Sound.listening(cancelled) then return Ok(1)
+  let (previous, again) = send(s, cancelled, .Finish)
+  if let Some(_) = again { return Ok(2) }
+  let next = Sound.capture(s, Sound.frames(240000))
+  let (stale, error) = send(s, first, .Check)
+  if error != Some(3) || Sound.listening(stale) then return Ok(3)
+  let (active, level) = send(s, next, .Check)
+  if level != Some(1) || !Sound.listening(active) then return Ok(4)
+  let (done, end) = send(s, active, .Finish)
+  if end != Some(2) || Sound.listening(done) then return Ok(5)
+  let (closed, late) = send(s, done, .Discard)
+  if let Some(_) = late { return Ok(6) }
+  // 残った収録は所有するスコープを抜ける際に解放する。
+  let unfinished = Sound.capture(s, Sound.frames(240000))
+  Ok(if Sound.listening(unfinished) then 0 else 7)
+}
+
+fn main() -> int =
+  match Sound.with_input(Sound.mono(), exercise) with
+  | Ok(code) -> code
+  | Err(_) -> 8

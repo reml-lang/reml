@@ -1,0 +1,5 @@
+  fn add(lhs: Int64, rhs: Int64) -> Int64 = lhs + rhs
+  
+  fn fact(n: Int64) -> Int64 {
+    if n <= 1 then 1 else n * fact(n - 1)
+  }

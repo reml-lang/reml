@@ -1,0 +1,99 @@
+module Spec.Language.Chapter2.Parser.PrecedenceBuilder
+
+use std.parse as Parse
+use std.parse as Lex
+use std.errors
+
+let sc: Parse.Parser<()> =
+  (Lex.spaceOrTabsOrNewlines)
+  |> Parse.skip_many
+
+fn sym(text: Str) -> Parse.Parser<()> {
+  Lex.symbol(sc, text)
+}
+
+fn integer() -> Parse.Parser<Int> {
+  Lex.lexeme(sc, Lex.int(10))
+    .and_then(|digits|
+      match Parse.parse_i64(digits, 10) with
+      | Ok(v) -> Parse.ok(v)
+      | Err(_) -> Parse.fail("整数として解釈できません")
+    )
+}
+
+type ExprLevel = {
+  prefix: List<Parse.Parser<(int) -> int>>,
+  postfix: List<Parse.Parser<(int) -> int>>,
+  infixl: List<Parse.Parser<(int, int) -> int>>,
+  infixr: List<Parse.Parser<(int, int) -> int>>,
+  infixn: List<Parse.Parser<(int, int) -> int>>,
+  ternary: List<{ head: Parse.Parser<()>, mid: Parse.Parser<()>, build: (int, int, int) -> int }>,
+}
+
+let expr_levels: List<ExprLevel> = [
+  { prefix: [
+      sym("+").map(|_| (|x| x)),
+      sym("-").map(|_| (|x| 0 - x)),
+    ],
+    infixl: [],
+    infixr: [],
+    infixn: [],
+    postfix: [],
+    ternary: [],
+  },
+  { prefix: [],
+    postfix: [],
+    infixl: [
+      sym("*").map(|_| (|a: int, b: int| a * b)),
+      sym("/").map(|_| (|a: int, b: int| a / b)),
+    ],
+    infixr: [],
+    infixn: [],
+    ternary: [],
+  },
+  { prefix: [],
+    postfix: [],
+    infixl: [
+      sym("+").map(|_| (|a: int, b: int| a + b)),
+      sym("-").map(|_| (|a: int, b: int| a - b)),
+    ],
+    infixr: [],
+    infixn: [],
+    ternary: [],
+  },
+  { prefix: [],
+    postfix: [],
+    infixl: [],
+    infixr: [],
+    infixn: [],
+    ternary: [
+      {
+        head: sym("?"),
+        mid: sym(":"),
+        build: (|c, t, f| if c == 0 then f else t),
+      }
+    ],
+  },
+]
+
+let expr_precedence_builder: Parse.Parser<Int> =
+  Parse.rule("expr_precedence_builder",
+    Parse.expr_builder(
+      Parse.choice([
+        sym("(").skip_r(rec(expr_precedence_builder)).skip_l(sym(")")),
+        integer(),
+      ]),
+      expr_levels,
+      {
+        space: Some(sc),
+        operand_label: Some("expression"),
+        commit_style: Parse.ExprCommit.Preserve,
+      },
+    )
+  )
+
+fn main() -> Str {
+  match Parse.run(expr_precedence_builder, "-1 + 2 * (3 + 4) + (0 ? 10 : 20)") with
+    Ok(value) -> format("result=%d", [value])
+    Err(diag) -> diag.message
+}

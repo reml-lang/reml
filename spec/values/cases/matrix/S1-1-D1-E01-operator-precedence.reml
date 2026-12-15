@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_1.D1.OperatorPrecedence
+
+use std.errors
+
+fn main() -> Bool {
+  let a = 1 + 2 * 3
+  let b = -1 ** 2
+  let squared = (-1) ** 2
+  let c = 10 .. 20
+  let d = a + b * 2
+  let e = (a < 10) || (a == 7) && false
+  e && b == -1 && squared == 1 && d == 5
+}

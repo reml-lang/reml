@@ -1,0 +1,29 @@
+{
+  "schema": "reml.editor-measurement/2",
+  "run_id": "018f92b0-6f74-7a10-8d24-414e0cc6a101",
+  "sequence": 42,
+  "started_at_ns": 762918200000000,
+  "prototype": "p0-textkit2-baseline",
+  "workload": "ascii_insert_10000",
+  "build_profile": "release",
+  "clock": "mach_continuous_time",
+  "environment": {
+    "macos": "15.6",
+    "architecture": "arm64",
+    "machine_model": "MacBookPro18,2",
+    "display_refresh_hz": 120,
+    "power_source": "ac",
+    "git_revision": "0123456789abcdef"
+  },
+  "event": "edit_pipeline",
+  "buffer_bytes_before": 1048576,
+  "duration_ns": {
+    "event_dispatch": 10000,
+    "edit_apply": 42000,
+    "scroll_apply": null,
+    "layout": 310000,
+    "draw_submit": 180000,
+    "total": 542000
+  },
+  "outcome": "success"
+}

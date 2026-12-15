@@ -1,0 +1,23 @@
+module Book.V09.ResourceLifecycle
+
+type ResourceState = New | Open | Released
+
+type RunReport = new {
+  result: Result<int, string>,
+  final_state: ResourceState,
+}
+
+fn simulate(fail_use: bool, fail_release: bool) -> RunReport {
+  let used = if fail_use then Err("use failed") else Ok(42)
+  if fail_release then
+    RunReport({ result : Err("release failed"), final_state : Open })
+  else
+    RunReport({ result : used, final_state : Released })
+}
+
+fn main() -> int {
+  let report = simulate(true, false)
+  match report.result with
+    | Err(_) -> match report.final_state with | ResourceState.Released -> 0 | _ -> 1
+    | Ok(_) -> 2
+}

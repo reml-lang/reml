@@ -1,0 +1,25 @@
+module Spec.Matrix.S2_3.A1.LexNParse.one_ofPeek
+
+use std.parse as Parse
+use std.parse as Lex
+use std.errors
+
+fn is_b(c: Char) -> Bool {
+  c == 'b'
+}
+
+let parser =
+  Lex.Parse.none_of("xyz")
+    |> then_with(Lex.peek())
+    |> then_with(Lex.satisfy(is_b))
+    |> then_with(Parse.eof())
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Str {
+  let input = "ab"
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

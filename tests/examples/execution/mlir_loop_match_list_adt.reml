@@ -1,0 +1,46 @@
+type Step<T> = | Add(List<T>) | Done(List<T>)
+
+fn step(index: i64) -> Step<i64> {
+  if index == 1 { Step.Add([]) }
+  else if index == 2 { Step.Add([20, 2]) }
+  else { Step.Done([20]) }
+}
+
+fn main() -> i64 {
+  var total: i64 = 0
+  defer { let _ = std.io.println("関数の後始末") }
+  for index in 1..5 {
+    defer { let _ = std.io.println("反復の後始末") }
+    let delta = match step(index) with
+    | Step.Add([]) -> {
+        defer { let _ = std.io.println("空リストの後始末") }
+        let _ = std.io.println("空リストに一致")
+        continue
+      }
+    | Step.Add([head, ..tail]) -> {
+        defer {
+          match tail with
+          | [2] -> { let _ = std.io.println("残りのリストの後始末") }
+          | _ -> { let _ = std.io.println("残りのリストが不一致") }
+        }
+        let _ = std.io.println("先頭と残りのリストを分解")
+        let rest = match tail with
+        | [value] -> value
+        | _ -> 0
+        head + rest
+      }
+    | Step.Done([offset]) -> {
+        defer { let _ = std.io.println("Done の後始末") }
+        let _ = std.io.println("一要素のリストに一致")
+        total = total + offset
+        break
+      }
+    | Step.Done(_) -> 1
+    total = total + delta
+    defer { let _ = std.io.println("match 後に登録した後始末") }
+  }
+  if total == 42 {
+    let _ = std.io.println("分岐結果は 42")
+    total
+  } else { 1 }
+}

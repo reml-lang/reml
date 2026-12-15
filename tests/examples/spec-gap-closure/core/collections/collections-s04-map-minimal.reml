@@ -1,0 +1,9 @@
+module Spec.GapClosure.Std.Collections.S04
+
+use builtin.std.collections.map as Map
+
+fn main() -> Int {
+  let map0 = Map.empty_map()
+  let map1 = Map.insert(map0, "alpha", 1)
+  if Map.contains_key(map1, "alpha") then 0 else 1
+}

@@ -1,0 +1,49 @@
+module Runtime.Smoke.AuthoringConcurrencyTypeOwner
+
+use std.time.duration as Duration
+
+fn origin_code(value: AsyncErrorOrigin) -> Int {
+  match value with
+  | AsyncErrorOrigin.Task -> 0
+  | AsyncErrorOrigin.Channel -> 1
+  | AsyncErrorOrigin.Actor -> 2
+  | AsyncErrorOrigin.Scheduler -> 3
+  | AsyncErrorOrigin.Timer -> 4
+  | AsyncErrorOrigin.Capability(_) -> 5
+  | AsyncErrorOrigin.Ffi -> 6
+  | AsyncErrorOrigin.Config -> 7
+  | AsyncErrorOrigin.External(_) -> 8
+}
+
+fn backoff_code(value: BackoffStrategy) -> Int {
+  match value with
+  | BackoffStrategy.Linear(_) -> 0
+  | BackoffStrategy.Exponential(_) -> 1
+  | BackoffStrategy.Custom(_) -> 2
+}
+
+fn policy_code(value: ErrorPropagationPolicy) -> Int {
+  match value with
+  | ErrorPropagationPolicy.FailFast -> 0
+  | ErrorPropagationPolicy.Isolate(_) -> 1
+  | ErrorPropagationPolicy.Retry(_) -> 2
+}
+
+fn main() -> Int {
+  let label = "clock" + ".monotonic"
+  let origin = AsyncErrorOrigin.Capability(label)
+  let retained_origin = origin
+  let base = Duration.from_millis(1)
+  let max = Duration.from_millis(4)
+  let backoff = BackoffStrategy.Exponential({ base : base, max : max })
+  let retained_backoff = backoff
+  let policy = ErrorPropagationPolicy.Isolate(Some(Duration.from_millis(5)))
+  let retained_policy = policy
+  let kind = AsyncErrorKind.Timeout
+  let pressure = BackpressurePolicy.Drop
+  let ok = origin_code(retained_origin) == 5 && backoff_code(retained_backoff) == 1 && policy_code(retained_policy) == 1
+  let _ = kind
+  let _ = pressure
+  let _ = println(label)
+  if ok { 0 } else { 1 }
+}

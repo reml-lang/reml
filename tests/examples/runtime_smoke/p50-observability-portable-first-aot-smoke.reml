@@ -1,0 +1,33 @@
+module Runtime.Smoke.P50ObservabilityPortableFirstAot
+
+use std.observability.log as Log
+
+fn make(level: LogLevel, message: Str) -> Result<LogEvent, LogError> {
+  Log.event(level, message)
+}
+
+fn enrich(event: LogEvent, key: Str, value: Json) -> Result<LogEvent, LogError> {
+  Log.field(event, key, value)
+}
+
+fn attach_error(event: LogEvent, diagnostic: Diagnostic) -> Result<LogEvent, LogError> {
+  Log.error(event, diagnostic)
+}
+
+fn emit(event: LogEvent) -> Result<(), LogError> !{observe} {
+  Log.emit(event)
+}
+
+fn flush(deadline: Deadline) -> Result<(), LogError> !{observe, io_async} {
+  Log.flush(deadline)
+}
+
+fn main() -> Int {
+  match Log.debug("debug") with
+  | Err(_) -> 1
+  | Ok(_) -> match Log.info("info") with
+    | Err(_) -> 2
+    | Ok(_) -> match Log.warn("warn") with
+      | Err(_) -> 3
+      | Ok(_) -> 0
+}

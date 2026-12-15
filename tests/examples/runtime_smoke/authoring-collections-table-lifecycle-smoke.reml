@@ -1,0 +1,39 @@
+module Runtime.Smoke.AuthoringCollectionsTableLifecycle
+
+use std.collections.list as List
+use std.collections.map as Map
+use std.collections.table as Table
+
+fn build_table() -> Table<string, int> {
+  let table = Table.new_table()
+  Table.insert(table, "alpha", 1)
+  Table.insert(table, "beta", 2)
+  Table.insert(table, "alpha", 3)
+  table
+}
+
+fn early_table(flag: bool) -> Table<string, int> {
+  let table: Table<string, int> = Table.new_table()
+  if flag then {
+    Table.insert(table, "early", 4)
+    return table
+  }
+  table
+}
+
+fn main() -> Int {
+  let table = build_table()
+  let moved = table
+  let shared = Table.share(moved)
+  let map = Table.freeze(moved)
+  Table.insert(shared, "alpha", 9)
+  let updated = Map.get(Table.freeze(moved), "alpha")
+  let early_map = Table.freeze(early_table(true))
+  let map_items = Map.to_list(map)
+  let early_items = Map.to_list(early_map)
+  let _ = println("authoring collections table lifecycle=ok")
+  match (Map.get(map, "alpha"), updated) with
+    | (Some(before), Some(after)) ->
+      if before == 3 && after == 9 && List.length(map_items) == 2 && List.length(early_items) == 1 then 0 else 1
+    | _ -> 1
+}

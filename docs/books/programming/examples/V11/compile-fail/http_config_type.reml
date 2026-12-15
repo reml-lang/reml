@@ -1,0 +1,8 @@
+module Book.V11.HttpConfigType
+
+use std.net.http as Http
+
+fn main() -> int {
+  let _ = Http.client("fast")
+  0
+}

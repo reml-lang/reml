@@ -1,0 +1,22 @@
+module Runtime.Smoke.P30018OrdinaryCollectionsEmptyForwarders
+
+use std.collections.map as Map
+use std.collections.set as Set
+
+fn main() -> Int {
+  let canonical_map = Map.empty()
+    |> Map.insert(7, "seven")
+  let compatibility_map = Map.empty_map()
+    |> Map.insert(7, "seven")
+  let canonical_set = Set.empty()
+    |> Set.insert(7)
+  let compatibility_set = Set.empty_set()
+    |> Set.insert(7)
+
+  if Map.contains_key(canonical_map, 7)
+    && Map.contains_key(compatibility_map, 7)
+    && Set.contains(canonical_set, 7)
+    && Set.contains(compatibility_set, 7)
+  then 0
+  else 1
+}

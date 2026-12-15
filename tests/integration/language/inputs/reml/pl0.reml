@@ -1,0 +1,328 @@
+module samples.language_impl_samples.pl0
+
+use std.collections.list as List
+use std.parse as Parse
+use std.text as Text
+use std.tools.test as Test
+
+/// PL/0 風サブセット: begin/end、代入、while/do、write、四則演算。
+type Token =
+  | Begin | End | While | Do | Write
+  | AssignToken | Semicolon | Dot | LParen | RParen
+  | Plus | Minus | Star | Slash
+  | NumberToken(Int) | IdentToken(Str)
+
+type Expr =
+  | Number(Int)
+  | Variable(Str)
+  | Binary(Op, Expr, Expr)
+
+type Op = Add | Sub | Mul | Div
+
+type Stmt =
+  | Assign(Str, Expr)
+  | WhileStmt(Expr, Stmts)
+  | WriteStmt(Expr)
+
+type Stmts = | SNil | SCons(Stmt, Stmts)
+type Binding = | Binding(Str, Int)
+type Env = | ENil | ECons(Binding, Env)
+type Runtime = | Runtime(Env, List<Int>)
+type ParseError = { code: Str, start: Int, end: Int }
+type ExecError = { code: Str }
+
+fn parse_error(code: Str, start: Int) -> ParseError {
+  let end = start + 1
+  ParseError { code: code, start: start, end: end }
+}
+
+fn is_space(ch: Char) -> Bool = ch == ' ' || ch == '\n' || ch == '\r' || ch == '\t'
+fn is_digit(ch: Char) -> Bool = ch >= '0' && ch <= '9'
+fn is_alpha(ch: Char) -> Bool = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '_'
+fn is_alnum(ch: Char) -> Bool = is_alpha(ch) || is_digit(ch)
+
+fn tokenize(source: Str) -> Result<List<Token>, ParseError> = tokenize_at(source, 0, List.empty())
+
+fn tokenize_at(source: Str, index: Int, acc: List<Token>) -> Result<List<Token>, ParseError> {
+  if index >= Text.len(source) then Ok(acc) else {
+    let ch = Text.char_at(source, index)
+    if is_space(ch) then tokenize_at(source, index + 1, acc)
+    else if ch == ':' && index + 1 < Text.len(source) && Text.char_at(source, index + 1) == '=' then
+      tokenize_at(source, index + 2, List.push_back(acc, AssignToken))
+    else if ch == ';' then tokenize_at(source, index + 1, List.push_back(acc, Semicolon))
+    else if ch == '.' then tokenize_at(source, index + 1, List.push_back(acc, Dot))
+    else if ch == '(' then tokenize_at(source, index + 1, List.push_back(acc, LParen))
+    else if ch == ')' then tokenize_at(source, index + 1, List.push_back(acc, RParen))
+    else if ch == '+' then tokenize_at(source, index + 1, List.push_back(acc, Plus))
+    else if ch == '-' then tokenize_at(source, index + 1, List.push_back(acc, Minus))
+    else if ch == '*' then tokenize_at(source, index + 1, List.push_back(acc, Star))
+    else if ch == '/' then tokenize_at(source, index + 1, List.push_back(acc, Slash))
+    else if is_digit(ch) then {
+      let next = scan_digits(source, index)
+      match Parse.parse_i64(Text.string.slice_by_scalar(source, index, next), 10) with
+      | Ok(value) -> tokenize_at(source, next, List.push_back(acc, NumberToken(value)))
+      | Err(_) -> Err(parse_error("pl0.invalid_number", index))
+    } else if is_alpha(ch) then {
+      let next = scan_identifier(source, index)
+      let word = Text.string.slice_by_scalar(source, index, next)
+      tokenize_at(source, next, List.push_back(acc, keyword_or_ident(word)))
+    } else Err(parse_error("pl0.invalid_token", index))
+  }
+}
+
+fn scan_digits(source: Str, index: Int) -> Int {
+  if index < Text.len(source) && is_digit(Text.char_at(source, index)) then scan_digits(source, index + 1)
+  else index
+}
+
+fn scan_identifier(source: Str, index: Int) -> Int {
+  if index < Text.len(source) && is_alnum(Text.char_at(source, index)) then scan_identifier(source, index + 1)
+  else index
+}
+
+fn keyword_or_ident(word: Str) -> Token {
+  match word with
+  | "begin" -> Begin
+  | "end" -> End
+  | "while" -> While
+  | "do" -> Do
+  | "write" -> Write
+  | _ -> IdentToken(word)
+}
+
+fn parse_program(source: Str) -> Result<Stmts, ParseError> {
+  match tokenize(source) with
+  | Err(problem) -> Err(problem)
+  | Ok(tokens) ->
+    match parse_block(tokens) with
+    | Err(problem) -> Err(problem)
+    | Ok((stmts, rest)) ->
+      match List.pop_front(rest) with
+      | Option.None -> Ok(stmts)
+      | Some((token, tail)) ->
+        match token with
+        | Token.Dot -> if List.is_empty(tail) then Ok(stmts) else Err(parse_error("pl0.trailing_token", 0))
+        | _ -> Err(parse_error("pl0.expected_dot", 0))
+}
+
+fn parse_block(tokens: List<Token>) -> Result<(Stmts, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((Token.Begin, rest)) -> parse_stmt_list(rest)
+  | _ -> Err(parse_error("pl0.expected_begin", 0))
+}
+
+fn parse_stmt_list(tokens: List<Token>) -> Result<(Stmts, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Option.None -> Err(parse_error("pl0.expected_end", 0))
+  | Some((token, rest)) ->
+    match token with
+    | Token.End -> Ok((SNil, rest))
+    | _ ->
+      match parse_stmt(tokens) with
+      | Err(problem) -> Err(problem)
+      | Ok((stmt, after_stmt)) -> parse_stmt_tail(stmt, after_stmt)
+}
+
+fn parse_stmt_tail(stmt: Stmt, tokens: List<Token>) -> Result<(Stmts, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((Token.Semicolon, rest)) ->
+    match parse_stmt_list(rest) with
+    | Ok((tail, after_tail)) -> Ok((SCons(stmt, tail), after_tail))
+    | Err(problem) -> Err(problem)
+  | Some((Token.End, rest)) -> Ok((SCons(stmt, SNil), rest))
+  | _ -> Err(parse_error("pl0.expected_separator", 0))
+}
+
+fn parse_stmt(tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((IdentToken(name), rest)) -> parse_assign(name, rest)
+  | Some((Token.Write, rest)) ->
+    match parse_expr(rest) with
+    | Ok((expr, tail)) -> Ok((WriteStmt(expr), tail))
+    | Err(problem) -> Err(problem)
+  | Some((Token.While, rest)) -> parse_while(rest)
+  | _ -> Err(parse_error("pl0.expected_statement", 0))
+}
+
+fn parse_assign(name: Str, tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((Token.AssignToken, rest)) ->
+    match parse_expr(rest) with
+    | Ok((expr, tail)) -> Ok((Assign(name, expr), tail))
+    | Err(problem) -> Err(problem)
+  | _ -> Err(parse_error("pl0.expected_assign", 0))
+}
+
+fn parse_while(tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
+  match parse_expr(tokens) with
+  | Err(problem) -> Err(problem)
+  | Ok((cond, after_cond)) ->
+    match List.pop_front(after_cond) with
+    | Some((Token.Do, after_do)) ->
+      match parse_block(after_do) with
+      | Ok((body, rest)) -> Ok((WhileStmt(cond, body), rest))
+      | Err(problem) -> Err(problem)
+    | _ -> Err(parse_error("pl0.expected_do", 0))
+}
+
+fn parse_expr(tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match parse_term(tokens) with
+  | Ok((left, rest)) -> parse_expr_tail(left, rest)
+  | Err(problem) -> Err(problem)
+}
+
+fn parse_expr_tail(left: Expr, tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((Token.Plus, rest)) -> parse_right_expr(Add, left, rest)
+  | Some((Token.Minus, rest)) -> parse_right_expr(Sub, left, rest)
+  | _ -> Ok((left, tokens))
+}
+
+fn parse_right_expr(op: Op, left: Expr, tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match parse_term(tokens) with
+  | Ok((right, rest)) -> parse_expr_tail(Binary(op, left, right), rest)
+  | Err(problem) -> Err(problem)
+}
+
+fn parse_term(tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match parse_factor(tokens) with
+  | Ok((left, rest)) -> parse_term_tail(left, rest)
+  | Err(problem) -> Err(problem)
+}
+
+fn parse_term_tail(left: Expr, tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((Token.Star, rest)) -> parse_right_term(Mul, left, rest)
+  | Some((Token.Slash, rest)) -> parse_right_term(Div, left, rest)
+  | _ -> Ok((left, tokens))
+}
+
+fn parse_right_term(op: Op, left: Expr, tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match parse_factor(tokens) with
+  | Ok((right, rest)) -> parse_term_tail(Binary(op, left, right), rest)
+  | Err(problem) -> Err(problem)
+}
+
+fn parse_factor(tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> {
+  match List.pop_front(tokens) with
+  | Some((NumberToken(value), rest)) -> Ok((Number(value), rest))
+  | Some((IdentToken(name), rest)) -> Ok((Variable(name), rest))
+  | Some((Token.LParen, rest)) ->
+    match parse_expr(rest) with
+    | Err(problem) -> Err(problem)
+    | Ok((expr, after_expr)) ->
+      match List.pop_front(after_expr) with
+      | Some((Token.RParen, tail)) -> Ok((expr, tail))
+      | _ -> Err(parse_error("pl0.expected_rparen", 0))
+  | _ -> Err(parse_error("pl0.expected_expression", 0))
+}
+
+fn lookup(env: Env, name: Str) -> Result<Int, ExecError> {
+  match env with
+  | Env.ENil -> Err(ExecError { code: "pl0.undefined_variable" })
+  | ECons(Binding(key, value), rest) -> if key == name then Ok(value) else lookup(rest, name)
+}
+
+fn put(env: Env, name: Str, value: Int) -> Env = ECons(Binding(name, value), env)
+
+fn eval(expr: Expr, env: Env) -> Result<Int, ExecError> {
+  match expr with
+  | Number(value) -> Ok(value)
+  | Variable(name) -> lookup(env, name)
+  | Binary(op, left, right) ->
+    match eval(left, env) with
+    | Err(problem) -> Err(problem)
+    | Ok(lhs) ->
+      match eval(right, env) with
+      | Err(problem) -> Err(problem)
+      | Ok(rhs) -> apply_op(op, lhs, rhs)
+}
+
+fn apply_op(op: Op, lhs: Int, rhs: Int) -> Result<Int, ExecError> {
+  match op with
+  | Op.Add -> Ok(lhs + rhs)
+  | Op.Sub -> Ok(lhs - rhs)
+  | Op.Mul -> Ok(lhs * rhs)
+  | Op.Div -> if rhs == 0 then Err(ExecError { code: "pl0.division_by_zero" }) else Ok(lhs / rhs)
+}
+
+fn exec(stmts: Stmts, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+  if fuel <= 0 then Err(ExecError { code: "pl0.fuel_exhausted" }) else {
+    match stmts with
+    | Stmts.SNil -> Ok(runtime)
+    | SCons(stmt, rest) ->
+      match exec_stmt(stmt, runtime, fuel - 1) with
+      | Err(problem) -> Err(problem)
+      | Ok(next) -> exec(rest, next, fuel - 1)
+  }
+}
+
+fn exec_stmt(stmt: Stmt, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+  match runtime with
+  | Runtime(env, output) ->
+    match stmt with
+    | Assign(name, expr) ->
+      match eval(expr, env) with
+      | Ok(value) -> Ok(Runtime(put(env, name, value), output))
+      | Err(problem) -> Err(problem)
+    | WriteStmt(expr) ->
+      match eval(expr, env) with
+      | Ok(value) -> Ok(Runtime(env, List.push_back(output, value)))
+      | Err(problem) -> Err(problem)
+    | WhileStmt(cond, body) -> exec_while(cond, body, Runtime(env, output), fuel)
+}
+
+fn exec_while(cond: Expr, body: Stmts, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+  if fuel <= 0 then Err(ExecError { code: "pl0.fuel_exhausted" }) else {
+    match runtime with
+    | Runtime(env, output) ->
+      match eval(cond, env) with
+      | Err(problem) -> Err(problem)
+      | Ok(value) ->
+        if value == 0 then Ok(Runtime(env, output)) else {
+          match exec(body, Runtime(env, output), fuel - 1) with
+          | Err(problem) -> Err(problem)
+          | Ok(next) -> exec_while(cond, body, next, fuel - 1)
+        }
+  }
+}
+
+fn run(source: Str) -> Result<Runtime, Str> {
+  match parse_program(source) with
+  | Err(_) -> Err("parse_error")
+  | Ok(program) ->
+    match exec(program, Runtime(ENil, List.empty()), 100) with
+    | Err(_) -> Err("runtime_error")
+    | Ok(runtime) -> Ok(runtime)
+}
+
+fn outputs_equal(actual: List<Int>, expected: List<Int>) -> Bool {
+  match List.pop_front(actual) with
+  | Option.None -> List.is_empty(expected)
+  | Some((value, actual_rest)) ->
+    match List.pop_front(expected) with
+    | Option.None -> false
+    | Some((wanted, expected_rest)) -> value == wanted && outputs_equal(actual_rest, expected_rest)
+}
+
+fn expect_output(source: Str, expected: List<Int>) -> Bool {
+  match run(source) with | Ok(Runtime(_, output)) -> outputs_equal(output, expected) | Err(_) -> false
+}
+fn expect_error(source: Str) -> Bool { match run(source) with | Ok(_) -> false | Err(_) -> true }
+fn list1(a: Int) -> List<Int> = List.push_back(List.empty(), a)
+fn list3(a: Int, b: Int, c: Int) -> List<Int> = List.push_back(List.push_back(list1(a), b), c)
+
+pub fn verify_loop(source: Str) -> Bool = expect_output(source, list3(3, 2, 1))
+pub fn verify_precedence(source: Str) -> Bool = expect_output(source, list1(14))
+pub fn verify_error(source: Str) -> Bool = expect_error(source)
+
+fn main() -> Int {
+  let passed =
+    Test.check(expect_output("begin x := 3; while x do begin write x; x := x - 1 end end.", list3(3, 2, 1)), "pl0 loop case failed") &&
+    Test.check(expect_output("begin x := 2 + 3 * 4; write x end.", list1(14)), "pl0 precedence case failed") &&
+    Test.check(expect_error("begin x : 1 end."), "pl0 parse error case failed") &&
+    Test.check(expect_error("begin write missing end."), "pl0 scope error case failed") &&
+    Test.check(expect_error("begin write 1 / 0 end."), "pl0 division error case failed")
+  if passed then { let _ = println("pl0 result=ok"); 0 }
+  else { let _ = println("pl0 result=ng"); 1 }
+}

@@ -1,0 +1,197 @@
+module gui
+use package(GuiProfile).profile.gui as Low
+use package(Events).events as Events
+
+pub type Align = Start | Center | End
+pub type Painter = (&write Canvas) -> Result<(), GuiError>
+pub type Change<M> = Ignore | Listen((string) -> M) | Picture(PaintImage) | Custom(Painter)
+pub type Element<M> = { node: GuiNode, action: Option<M>, change: Change<M> }
+pub type View<M> = { nodes: List<Element<M>> }
+
+fn node(kind: int, width: int, height: int, grow: int) -> GuiNode =
+  { kind, width, height, grow, key: 0, label: "", enabled: true,
+    children: 0, align: 0, padding: 0, gap: 0, offset: 0 }
+
+pub fn Text<M>(label: string, key: int = 0, width: int = 0, height: int = 38, grow: int = 0) -> View<M> {
+  let base = node(0, width, height, grow)
+  { nodes: [{ node: base with { key: key, label: label }, action: None, change: Ignore }] }
+}
+
+pub fn Button<M>(label: string, on_press: M, enabled: bool = true, key: int = 0,
+    width: int = 96, height: int = 38, grow: int = 0) -> View<M> {
+  let base = node(1, width, height, grow)
+  { nodes: [{ node: base with { key: key, label: label, enabled: enabled }, action: Some(on_press), change: Ignore }] }
+}
+
+pub fn Spacer<M>(width: int = 0, height: int = 0, grow: int = 1) -> View<M> =
+  { nodes: [{ node: node(5, width, height, grow), action: None, change: Ignore }] }
+
+fn group<M>(kind: int, children: List<View<M>>, width: int, height: int, padding: int,
+    gap: int, grow: int, align: Align, offset: int, key: int = 0) -> View<M> {
+  let base = node(kind, width, height, grow)
+  let mode = match align with
+    | .Start -> 0
+    | .Center -> 1
+    | .End -> 2
+  let layout = base with {
+    key: key, children: len(children), padding: padding, gap: gap, align: mode, offset: offset
+  }
+  { nodes: [
+    { node: layout, action: None, change: Ignore },
+    for child in children -> for item in child.nodes -> item,
+  ] }
+}
+
+pub fn Column<M>(children: List<View<M>>, padding: int = 0, gap: int = 0,
+    width: int = 0, height: int = 0, grow: int = 0, align: Align = Align.Start) -> View<M> =
+  group(3, children, width, height, padding, gap, grow, align, 0)
+
+pub fn Row<M>(children: List<View<M>>, padding: int = 0, gap: int = 0,
+    width: int = 0, height: int = 0, grow: int = 0, align: Align = Align.Start) -> View<M> =
+  group(2, children, width, height, padding, gap, grow, align, 0)
+
+pub fn Stack<M>(children: List<View<M>>, padding: int = 0, width: int = 0,
+    height: int = 0, grow: int = 0) -> View<M> =
+  group(4, children, width, height, padding, 0, grow, .Start, 0)
+
+pub fn TextField<M>(text: string, key: int, on_change: (string) -> M,
+    width: int = 0, height: int = 38, grow: int = 0) -> View<M> {
+  let base = node(7, width, height, grow)
+  { nodes: [{ node: base with { key: key, label: text }, action: None, change: Listen(on_change) }] }
+}
+
+pub fn Image<M>(picture: PaintImage, alt: string, key: int, grow: int = 0) -> View<M> {
+  let base = node(8, picture.width * picture.scale, picture.height * picture.scale, grow)
+  { nodes: [{ node: base with { key: key, label: alt }, action: None, change: Picture(picture) }] }
+}
+
+pub fn CanvasView<M>(draw: Painter, alt: string, key: int, width: int, height: int,
+    grow: int = 0) -> View<M> {
+  let base = node(9, width, height, grow)
+  { nodes: [{ node: base with { key: key, label: alt }, action: None, change: Custom(draw) }] }
+}
+
+pub fn Scroll<M>(children: List<View<M>>, height: int, key: int, offset: int = 0, gap: int = 0,
+    padding: int = 0, width: int = 0, grow: int = 0) -> View<M> =
+  group(6, children, width, height, padding, gap, grow, .Start, offset, key)
+
+fn key_at(key: int, position: int) -> int = if key == 0 then position else key
+
+fn controls<M>(items: View<M>) -> List<GuiNode> {
+  var position = 0
+  [for item in items.nodes -> {
+    let part = item.node
+    if part.kind <= 1 { position += 1 }
+    if part.kind <= 1 then part with { key: key_at(part.key, position) } else part
+  }]
+}
+
+pub fn action<M>(items: View<M>, event: Events.Notice) -> Option<M> {
+  match event with
+  | .Activated(key) -> {
+      var position = 0
+      for item in items.nodes {
+        let part = item.node
+        if part.kind <= 1 {
+          position += 1
+          if part.enabled && key_at(part.key, position) == key then return item.action
+        }
+      }
+    }
+  | .Edited(key, text) -> {
+      for item in items.nodes {
+        let part = item.node
+        if part.kind == 7 && part.key == key {
+          if let Listen(change) = item.change { return Some(change(text)) }
+        }
+      }
+    }
+  | _ -> ()
+  None
+}
+
+fn paint<M>(canvas: &write Canvas, items: View<M>) -> Result<(), GuiError> {
+  try Low.compose(canvas, controls(items))
+  for item in items.nodes {
+    let part = item.node
+    if part.kind >= 8 {
+      try Low.layer(canvas, part.key)
+      let result = match item.change with
+        | Picture(picture) -> Low.paint_image(canvas, picture)
+        | Custom(draw) -> draw(canvas)
+        | _ -> Ok(())
+      try result
+    }
+  }
+  Ok(())
+}
+
+pub fn present<M>(win: &Window, items: View<M>) -> Result<(), GuiError> {
+  for item in items.nodes {
+    if item.node.kind >= 8 {
+      return Low.with_frame(win) with |canvas| { paint(canvas, items) }
+    }
+  }
+  Low.tree(win, controls(items))
+}
+
+fn drive<Model, Msg>(win: Window, events: EventStream<GuiEvent>, initial: Model,
+    update: (Model, Msg) -> Model, view: (Model) -> View<Msg>,
+    renderer: GuiRenderer, can_close: (Model) -> bool) -> Result<(), GuiError> {
+  let _ = try Low.select_renderer(win, renderer)
+  var model = initial
+  var items = view(model)
+  try present(win, items)
+  loop {
+    let event = try Low.receive(events, -1)
+    let delivery = Events.decode(event)
+    match delivery.body with
+    | .CloseRequest(request) -> {
+        let allow_close = can_close(model)
+        let _ = try Events.reply(win, request, allow_close)
+      }
+    | .Closed -> return Ok(())
+    | .End -> return Ok(())
+    | .Redraw -> try present(win, items)
+    | .Resize(_, _, _) -> try present(win, items)
+    | other -> {
+        if let Some(msg) = action(items, other) {
+          model = update(model, msg)
+          items = view(model)
+          try present(win, items)
+        }
+      }
+  }
+}
+
+fn finish(outcome: Result<(), GuiError>, cleanup: Result<(), GuiError>) -> Result<(), GuiError> =
+  match outcome with
+  | Err(e) -> Err(e)
+  | Ok(_) -> cleanup
+
+pub fn start<Model, Msg>(title: string, size: (int, int), initial: Model,
+    update: (Model, Msg) -> Model, view: (Model) -> View<Msg>,
+    identifier: string, renderer: GuiRenderer, can_close: (Model) -> bool) -> Result<(), GuiError> {
+  let (width, height) = size
+  let options: ApplicationOptions = { identifier, display_name: title, background: false }
+  let windowOptions: WindowOptions = { title, width, height, visible: true }
+  var app = try Low.application(options)
+  let outcome = match Low.events(app) with
+    | Err(e) -> Err(e)
+    | Ok(events) -> match Low.window(app, windowOptions) with
+      | Err(e) -> Err(e)
+      | Ok(win) -> drive(win, events, initial, update, view, renderer, can_close)
+  let cleanup = Low.close(app)
+  finish(outcome, cleanup)
+}
+
+pub fn run<Model, Msg>(title: string, size: (int, int), initial: Model,
+    update: (Model, Msg) -> Model, view: (Model) -> View<Msg>,
+    identifier: string = "dev.reml.gui", renderer: GuiRenderer = GuiRenderer.Auto,
+    can_close: (Model) -> bool = |model| true) -> int =
+  match start(title, size, initial, update, view, identifier, renderer, can_close) with
+  | Ok(_) -> 0
+  | Err(e) -> {
+      let _ = std.io.println(e.message)
+      if e.kind == GuiErrorKind.Denied then 43 else 1
+    }

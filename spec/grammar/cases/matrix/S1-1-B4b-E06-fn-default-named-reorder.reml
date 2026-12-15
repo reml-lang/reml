@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B4b.FnDefaultNamedReorder
+
+fn add(x: Int, y: Int, z: Int = 0) -> Int = x + y + z
+
+fn main() -> Int {
+  add(z: 3, x: 1, y: 2)
+}

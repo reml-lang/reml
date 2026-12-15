@@ -1,0 +1,3 @@
+  use builtin.std.parse    // toolchain builtinから
+  use self.checks.Lex       // 現在ファイル配下
+  use builtin.std.parse.{Lex, Op as Operator, Err}

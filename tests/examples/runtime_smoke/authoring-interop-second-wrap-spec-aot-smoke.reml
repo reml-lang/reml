@@ -1,0 +1,17 @@
+module Runtime.Smoke.AuthoringInteropSecondWrapSpecAot
+
+use std.interop.c as ffi
+
+fn main() -> Int {
+  let config: FfiWrapSpec = {
+    name : "borrowed-pointer",
+    null_check : true,
+    ownership_mode : Some(Ownership.Borrowed),
+    error_map : Some("ffi.null")
+  }
+  let copied = config
+  match copied.ownership_mode with
+  | Some(Ownership.Borrowed) ->
+      if copied.name == "borrowed-pointer" && copied.null_check then 0 else 1
+  | _ -> 2
+}

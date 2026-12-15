@@ -1,0 +1,13 @@
+pub type PluginId = Str       // 例: "reml.web.templating"
+pub type PluginSemVer = SemVer
+
+pub type alias PluginMetadata = {
+  id: PluginId,
+  version: PluginSemVer,
+  checksum: Option<Digest>,
+  description: Option<Str>,
+  homepage: Option<Url>,
+  license: Option<Str>,
+  required_core: SemVerRange,         // Reml コア互換範囲
+  required_cli: Option<SemVerRange>,  // `reml` CLI 互換範囲
+}

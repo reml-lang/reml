@@ -1,0 +1,9 @@
+module Runtime.Smoke.P30OrdinaryTimeClockError
+
+use std.time as Time
+
+fn main() -> Int {
+  match Time.instant_now() with
+  | Ok(_) -> 1
+  | Err(_) -> 0
+}

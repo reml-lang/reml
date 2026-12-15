@@ -1,0 +1,35 @@
+{
+  "schema": "reml.editor-measurement-summary/2",
+  "run_id": "018f92b0-6f74-7a10-8d24-414e0cc6a101",
+  "prototype": "p0-textkit2-baseline",
+  "workload": "ascii_insert_10000",
+  "build_profile": "release",
+  "environment": {
+    "macos": "15.6",
+    "architecture": "arm64",
+    "machine_model": "MacBookPro18,2",
+    "display_refresh_hz": 120,
+    "power_source": "ac",
+    "git_revision": "0123456789abcdef"
+  },
+  "total_events": 1000,
+  "successful_events": 999,
+  "failed_events": 1,
+  "incomplete_events": 0,
+  "warmup_excluded": 10,
+  "metrics_ns": {
+    "total": {
+      "samples": 989,
+      "min": 201000,
+      "p50": 542000,
+      "p95": 810000,
+      "p99": 1200000,
+      "max": 9100000,
+      "median_absolute_deviation": 43000,
+      "over_8_33_ms": 1,
+      "over_16_67_ms": 0,
+      "over_8_33_ms_ratio": 0.0010111223458038423,
+      "over_16_67_ms_ratio": 0
+    }
+  }
+}

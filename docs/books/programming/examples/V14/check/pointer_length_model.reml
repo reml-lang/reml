@@ -1,0 +1,9 @@
+module Book.V14.PointerLengthModel
+
+type SliceContract = { is_null: bool, length: int, capacity: int }
+
+fn valid(slice: SliceContract) -> bool {
+  slice.length >= 0 && slice.length <= slice.capacity && (!slice.is_null || slice.length == 0)
+}
+
+fn main() -> int { if valid({ is_null: false, length: 4, capacity: 8 }) then 0 else 1 }

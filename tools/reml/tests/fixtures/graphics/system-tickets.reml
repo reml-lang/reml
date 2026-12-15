@@ -1,0 +1,96 @@
+module Profiles.Tickets
+use package(GuiProfile).profile.gui as Gui
+
+type Msg = Fewer | More
+
+type View<M> = {
+  items: List<GuiControl>,
+  fewer: M,
+  more: M
+}
+
+fn update(n: int, msg: Msg) -> int =
+  match msg with
+  | .Fewer -> if n > 1 then n - 1 else n
+  | .More -> if n < 4 then n + 1 else n
+
+fn total(n: int) -> int = n * 800 - (if n == 4 then 400 else 0)
+
+fn heading(n: int) -> GuiControl =
+  { key: 1, label: "星の劇場　{n}枚　合計 {total(n)} 円", button: false, enabled: true }
+
+fn view(n: int) -> View<Msg> {
+  let title = heading(n)
+  let decrease: GuiControl = { key: 2, label: "減らす", button: true, enabled: n > 1 }
+  let increase: GuiControl = { key: 3, label: "増やす", button: true, enabled: n < 4 }
+  let note = if n == 4 then "4枚目の半額を適用" else "1枚 800円"
+  let price: GuiControl = { key: 4, label: note, button: false, enabled: true }
+  View { items: [title, decrease, increase, price], fewer: Msg.Fewer, more: Msg.More }
+}
+
+fn tickets(child: Window, events: EventStream<GuiEvent>, automatic: bool) -> Result<int, GuiError> {
+  var n = 1
+  var steps = 0
+  let initial = view(n)
+  let _ = try Gui.controls(child, initial.items)
+  if automatic {
+    if heading(n).label != "星の劇場　1枚　合計 800 円" then return Ok(28)
+    if try Gui.activate(child, 2) then return Ok(20)
+    let _ = try Gui.redraw(child)
+    if !(try Gui.activate(child, 3)) then return Ok(21)
+  }
+  while !automatic || steps < 48 {
+    let event = try Gui.receive(events, if automatic then 50 else -1)
+    if event.kind == GuiMessageKind.Activated {
+      let screen = view(n)
+      let msg = if event.code == 2 then screen.fewer else screen.more
+      n = update(n, msg)
+      let next = view(n)
+      let _ = try Gui.controls(child, next.items)
+      if automatic {
+        if n == 2 && total(n) != 1600 then return Ok(22)
+        if n == 3 && total(n) != 2400 then return Ok(23)
+        if n == 4 {
+          if total(n) != 2800 || heading(n).label != "星の劇場　4枚　合計 2800 円" then return Ok(24)
+          if try Gui.activate(child, 3) then return Ok(25)
+          let _ = try Gui.request_close(child)
+        } else {
+          if !(try Gui.activate(child, 3)) then return Ok(26)
+        }
+      }
+    }
+    if event.kind == GuiMessageKind.Redraw {
+      let current = view(n)
+      let _ = try Gui.controls(child, current.items)
+    }
+    if event.kind == GuiMessageKind.CloseRequest {
+      let _ = try Gui.resolve_close(child, event, true)
+    }
+    if event.kind == GuiMessageKind.Closed then return Ok(0)
+    steps += 1
+  }
+  Ok(27)
+}
+
+fn run(opened: Application, automatic: bool) -> Result<int, GuiError> {
+  var app = opened
+  let options: WindowOptions = { title: "星の劇場", width: 340, height: 204, visible: true }
+  let events = try Gui.events(app)
+  let child = try Gui.window(app, options)
+  let status = tickets(child, events, automatic)
+  let _ = try Gui.close(app)
+  status
+}
+
+fn start(automatic: bool) -> int {
+  let options: ApplicationOptions = {
+    identifier: "dev.reml.fixture.tickets", display_name: "星の劇場", background: automatic
+  }
+  match Gui.application(options) with
+    | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 1
+    | Ok(app) -> match run(app, automatic) with
+        | Ok(status) -> status
+        | Err(_) -> 2
+}
+
+fn main() -> int { start(false) }

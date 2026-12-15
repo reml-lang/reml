@@ -1,0 +1,15 @@
+@cfg(target_arch: "x86_64")
+@unstable("inline_asm")
+unsafe fn read_counter() -> (UInt32, UInt32) !{native} {
+  var lo: UInt32 = 0 as UInt32
+  var hi: UInt32 = 0 as UInt32
+  unsafe {
+    inline_asm(
+      "rdtsc",
+      outputs("=a": lo, "=d": hi),
+      clobbers("rcx", "r11"),
+      options("volatile")
+    )
+  }
+  (lo, hi)
+}

@@ -1,0 +1,12 @@
+fn require_value(value: Option<int>) -> int {
+  value.expect("required")
+}
+
+@no_panic
+fn checked(value: Option<int>) -> int {
+  require_value(value)
+}
+
+fn main() -> int {
+  checked(Some(1))
+}

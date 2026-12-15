@@ -1,0 +1,47 @@
+module Spec.GapClosure.Std.Io.S03
+
+use builtin.std.io
+use std.errors.result as Errors
+
+fn buffered_read_line_contract(reader: Reader) -> Result<Option<Str>, IoError> !{io, io_blocking} {
+  let buffered_reader: BufferedReader<Reader> = try Errors.map_error(buffered(reader, 4096), |failure| failure.cause)
+  read_line(buffered_reader)
+}
+
+fn decode_stream_contract(
+  reader: Reader,
+  options: TextDecodeOptions
+) -> Result<Str, Diagnostic> !{io, io_blocking} {
+  decode_stream(reader, options)
+}
+
+fn encode_stream_contract(
+  writer: Writer,
+  options: TextEncodeOptions
+) -> Result<Int, Diagnostic> !{io, io_blocking} {
+  std.io.encode_stream(writer, "io-s03", options)
+}
+
+fn log_io_contract() -> () !{io, io_blocking} {
+  std.io.log_io("io-s03.contract", "/tmp/reml-io-s03.txt", 1, ())
+}
+
+fn run_io_contracts() -> Result<(), IoError> !{io, io_blocking} {
+  let buffered_reader = try std.io.reader_open("/tmp/reml-io-s03-input.txt")
+  let decode_reader = try std.io.reader_open("/tmp/reml-io-s03-decode.txt")
+  let encode_writer = try std.io.writer_create("/tmp/reml-io-s03-encode.txt")
+
+  let _ = buffered_read_line_contract(buffered_reader)
+  let _ = decode_stream_contract(decode_reader, std.io.decode_options_default())
+  let _ = encode_stream_contract(encode_writer, std.io.encode_options_default())
+  let _ = log_io_contract()
+  Ok(())
+}
+
+fn main() -> Int !{io, io_blocking} {
+  let _ = run_io_contracts()
+  let _ = println("[io-s03] start")
+  let _ = println("[io-s03] buffered/read_line/decode_stream/encode_stream/log_io called from main")
+  let _ = println("[io-s03] end")
+  0
+}

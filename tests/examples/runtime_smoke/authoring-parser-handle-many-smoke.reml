@@ -1,0 +1,14 @@
+module Runtime.Smoke.AuthoringParserHandleMany
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let result = Parse.run(
+    Parse.many(Parse.identifier()),
+    "alpha",
+    Parse.run_config.default(),
+  )
+  match result.value with
+    | Some(_) -> 0
+    | Option.None -> 1
+}

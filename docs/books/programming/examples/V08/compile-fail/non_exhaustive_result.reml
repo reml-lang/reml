@@ -1,0 +1,10 @@
+module Book.V08.NonExhaustiveResult
+
+fn result(ok: bool) -> Result<int, string> {
+  if ok then Ok(1) else Err("failure")
+}
+
+fn main() -> int {
+  match result(false) with
+  | Ok(value) -> value
+}

@@ -1,0 +1,20 @@
+module Examples.Practical.StdNet.UdpSend
+
+use std.text as Text
+use std.net.socket.udp as Udp
+use std.net.url as Url
+
+fn send_ping(bind_url: Url) -> Result<int, NetError> {  // effect {net}
+  let socket = try Udp.bind(bind_url);
+  let payload = Text.utf8.encode("ping");
+  let peer: SocketAddr = { host: "127.0.0.1", port: 19000 };
+  Udp.send_to(socket, payload, peer)
+}
+
+fn main() -> Result<(), string> {  // effect {net}
+  match Url.parse("udp://127.0.0.1:19002/") with
+  | Ok(url) -> match send_ping(url) with
+    | Ok(_) -> Ok(())
+    | Err(error) -> Err(error.diagnostic_key)
+  | Err(error) -> Err(error.diagnostic_key)
+}

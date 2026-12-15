@@ -1,0 +1,5 @@
+{
+  "diagnostic_key": "net.url.unsupported_scheme",
+  "kind": "UnsupportedScheme",
+  "message": "unsupported url scheme: ftp"
+}

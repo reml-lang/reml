@@ -1,0 +1,42 @@
+fn sub_i8(a: i8, b: i8) -> i8 { a - b }
+fn mul_i8(a: i8, b: i8) -> i8 { a * b }
+fn sub_i16(a: i16, b: i16) -> i16 { a - b }
+fn mul_i16(a: i16, b: i16) -> i16 { a * b }
+fn sub_i32(a: i32, b: i32) -> i32 { a - b }
+fn mul_i32(a: i32, b: i32) -> i32 { a * b }
+fn sub_i64(a: i64, b: i64) -> i64 { a - b }
+fn mul_i64(a: i64, b: i64) -> i64 { a * b }
+fn sub_u8(a: u8, b: u8) -> u8 { a - b }
+fn mul_u8(a: u8, b: u8) -> u8 { a * b }
+fn sub_u16(a: u16, b: u16) -> u16 { a - b }
+fn mul_u16(a: u16, b: u16) -> u16 { a * b }
+fn sub_u32(a: u32, b: u32) -> u32 { a - b }
+fn mul_u32(a: u32, b: u32) -> u32 { a * b }
+fn sub_u64(a: u64, b: u64) -> u64 { a - b }
+fn mul_u64(a: u64, b: u64) -> u64 { a * b }
+
+fn main() -> i64 {
+  defer { let _ = std.io.println("呼び出し元の後始末"); };
+  if sub_i8(-128, -127) != -1 { 2 }
+  else if mul_i8(-12, 10) != -120 { 3 }
+  else if sub_i16(32767, 0) != 32767 { 4 }
+  else if mul_i16(-300, 100) != -30000 { 5 }
+  else if sub_i32(-2147483648, -2147483648) != 0 { 6 }
+  else if mul_i32(-46340, 46340) != -2147395600 { 7 }
+  else if sub_i64(-9223372036854775808, -9223372036854775807) != -1 { 8 }
+  else if mul_i64(-3037000499, 3037000499) != -9223372030926249001 { 9 }
+  else if sub_u8(255, 245) != 10 { 10 }
+  else if mul_u8(15, 17) != 255 { 11 }
+  else if sub_u16(65535, 65534) != 1 { 12 }
+  else if mul_u16(250, 250) != 62500 { 13 }
+  else if sub_u32(4000000000, 1) != 3999999999 { 14 }
+  else if mul_u32(65535, 65537) != 4294967295 { 15 }
+  else if sub_u64(18446744073709551615, 9223372036854775808) != 9223372036854775807 { 16 }
+  else if mul_u64(4294967295, 4294967295) != 18446744065119617025 { 17 }
+  else {
+    defer { let _ = std.io.println("先に登録した後始末"); };
+    defer { let _ = std.io.println("後に登録した後始末"); };
+    let _ = std.io.println("減算・乗算の結果が一致")
+    42
+  }
+}

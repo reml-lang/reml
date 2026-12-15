@@ -1,0 +1,58 @@
+module Examples.Tickets
+use package(GuiProfile).profile.gui as Gui
+
+fn total(n: int) -> int = n * 800 - (if n == 4 then 400 else 0)
+
+fn text(key: int, label: string) -> GuiControl =
+  { key, label, button: false, enabled: true }
+
+fn button(key: int, label: string, enabled: bool) -> GuiControl =
+  { key, label, button: true, enabled }
+
+fn view(n: int) -> List<GuiControl> = [
+  text(1, "星の劇場　{n}枚　合計 {total(n)} 円"),
+  button(2, "減らす", enabled: n > 1),
+  button(3, "増やす", enabled: n < 4),
+  when n == 4 then text(4, "4枚目は半額です"),
+]
+
+fn update(n: int, key: int) -> int =
+  match key with
+  | 2 when n > 1 -> n - 1
+  | 3 when n < 4 -> n + 1
+  | _ -> n
+
+fn run(win: Window, events: EventStream<GuiEvent>) -> Result<(), GuiError> {
+  var n = 1
+  try Gui.controls(win, view(n))
+  loop {
+    let event = try Gui.receive(events, -1)
+    if event.kind == GuiMessageKind.Activated {
+      n = update(n, event.code)
+      try Gui.controls(win, view(n))
+    }
+    if event.kind == GuiMessageKind.Redraw { try Gui.controls(win, view(n)) }
+    if event.kind == GuiMessageKind.CloseRequest {
+      let _ = try Gui.resolve_close(win, event, true)
+    }
+    if event.kind == GuiMessageKind.Closed || event.kind == GuiMessageKind.End then return Ok(())
+  }
+}
+
+fn start() -> Result<(), GuiError> {
+  let options: ApplicationOptions = {
+    identifier: "dev.reml.examples.tickets", display_name: "星の劇場", background: false
+  }
+  var app = try Gui.application(options)
+  let windowOptions: WindowOptions = { title: "星の劇場", width: 340, height: 204, visible: true }
+  let events = try Gui.events(app)
+  let win = try Gui.window(app, windowOptions)
+  let result = run(win, events)
+  try Gui.close(app)
+  result
+}
+
+fn main() -> int =
+  match start() with
+  | Ok(_) -> 0
+  | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 1

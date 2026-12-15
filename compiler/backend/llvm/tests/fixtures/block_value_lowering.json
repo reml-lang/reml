@@ -1,0 +1,244 @@
+[
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"unit -> null pointer\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "unit",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"unit -> null pointer\"), Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "int",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "int",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.typed_poison\", severity: Error, function: Some(\"block_value_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"ptr\"), actual_type: Some(\"unsupported\"), recovery_generated: true, publish_blocking: true, message: \"block expr#0 type mismatch i64 -> fallback\" }]",
+    "mode": "mismatch",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"block expr#0 type mismatch i64 -> fallback\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.typed_poison\", severity: Error, function: Some(\"block_value_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"ptr\"), actual_type: Some(\"unsupported\"), recovery_generated: true, publish_blocking: true, message: \"block expr#0 type mismatch i64 -> fallback\" }]",
+    "mode": "mismatch",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Comment(\"block expr#0 type mismatch i64 -> fallback\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "return",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"return expr#3\")] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "return",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"return expr#3\")] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "return_none",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"unit -> null pointer\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"return expr#3\")] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "return_none",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"unit -> null pointer\"), Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"return expr#3\")] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "propagate",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"propagate expr#3\")] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "propagate",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"propagate expr#3\")] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "panic",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"panic expr#3\")] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "panic",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"panic expr#3\")] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "panic_none",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"unit -> null pointer\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"panic expr#3\")] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "panic_none",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"unit -> null pointer\"), Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }, Comment(\"panic expr#3\")] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_retain({ptr, i64})",
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "str_param",
+    "value": "EmittedValue { ty: \"{ptr, i64}\", operand: \"source\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"source\")] }, debug_expr_id: 0 }, Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_retain({ptr, i64})",
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "str_param",
+    "value": "EmittedValue { ty: \"{ptr, i64}\", operand: \"source\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"source\")] }, debug_expr_id: 0 }, Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "ptr_param",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"source\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"source\")] }, debug_expr_id: 0 }, Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)",
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[]",
+    "mode": "ptr_param",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"source\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"source\")] }, debug_expr_id: 0 }, Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "owned_return",
+    "value": "EmittedValue { ty: \"{ptr, i64}\", operand: \"%load5\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Located { instr: Load { result: \"%load5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 4 }, Comment(\"return expr#3\")] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [],
+    "diagnostics": "[]",
+    "mode": "owned_return",
+    "value": "EmittedValue { ty: \"{ptr, i64}\", operand: \"%load5\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Located { instr: Load { result: \"%load5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 4 }, Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Comment(\"return expr#3\")] }",
+    "with_defer": true
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.missing_expr_reference\", severity: Error, function: Some(\"block_value_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"MIR expression\"), actual_type: Some(\"missing\"), recovery_generated: true, publish_blocking: true, message: \"expression 18446744073709551615 is missing; recovered with null\" }]",
+    "mode": "missing",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"expr#18446744073709551615 missing -> fallback operand\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": false
+  },
+  {
+    "counter": 5,
+    "declarations": [
+      "declare void @reml_string_release({ptr, i64})"
+    ],
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.missing_expr_reference\", severity: Error, function: Some(\"block_value_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"MIR expression\"), actual_type: Some(\"missing\"), recovery_generated: true, publish_blocking: true, message: \"expression 18446744073709551615 is missing; recovered with null\" }]",
+    "mode": "missing",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Located { instr: Raw(\"%str_ptr1 = getelementptr inbounds [6 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val2 = insertvalue {ptr, i64} undef, ptr %str_ptr1, 0\"), debug_expr_id: 2 }, Located { instr: Raw(\"%str_val3 = insertvalue {ptr, i64} %str_val2, i64 5, 1\"), debug_expr_id: 2 }, Located { instr: Alloca { result: \"%owned_addr4\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%owned_addr4\", value: \"%str_val3\" }, debug_expr_id: 0 }, Comment(\"expr#18446744073709551615 missing -> fallback operand\"), Comment(\"defer_lifo expr#6\"), Comment(\"defer_lifo expr#5\"), Located { instr: Load { result: \"%owned_string_release5\", ty: \"{ptr, i64}\", ptr: \"%owned_addr4\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_string_release\", args: [(\"{ptr, i64}\", \"%owned_string_release5\")] }, debug_expr_id: 0 }] }",
+    "with_defer": true
+  }
+]

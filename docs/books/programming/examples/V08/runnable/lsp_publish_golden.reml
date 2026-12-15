@@ -1,0 +1,25 @@
+module Book.V08.LspPublishGolden
+
+use std.tools.lsp as Lsp
+use std.collections.list as List
+
+fn main() -> int {
+  let line_text = "a😀é日本"
+  let start_character = Lsp.utf16_character(line_text, 1)
+  let end_character = Lsp.utf16_character(line_text, 14)
+  let diagnostic = Lsp.diagnostic_related(
+    Lsp.range(0, start_character, 0, end_character),
+    Lsp.DiagnosticSeverity.Hint,
+    "emoji range",
+    "file:///book/V08/definition.reml",
+    Lsp.range(2, 0, 2, 4),
+    "defined here",
+  )
+  let payload = Lsp.encode_publish_versioned(
+    "file:///book/V08/unicode.reml",
+    7,
+    List.singleton(diagnostic),
+  )
+  let _ = println(payload)
+  0
+}

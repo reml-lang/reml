@@ -1,0 +1,20 @@
+module Runtime.Smoke.StdCanonicalDbMigrationRequiredChangedField
+
+use std.db.migration as Migration
+use std.encode.schema as Schema
+
+fn build_old_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:string:required=false", |_builder| ())
+
+fn build_required_changed_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:string:required", |_builder| ())
+
+fn main() -> Int {
+  let old = build_old_schema()
+  let next_schema = build_required_changed_schema()
+  let estimated =
+    Result.map(Migration.validate_migration(old, next_schema), |plan|
+      Migration.estimate_migration_cost(plan)
+    )
+  if Result.is_ok(estimated) then 0 else 1
+}

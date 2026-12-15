@@ -1,0 +1,64 @@
+module Runtime.Smoke.StdParseLexicalWrapperS1
+
+use std.collections.list as List
+use std.parse as Parse
+
+fn has_text(result: ParseResult<Str>, expected: Str) -> Bool {
+  match result.value with | Some(value) -> value == expected | Option.None -> false
+}
+
+fn has_unit(result: ParseResult<Unit>) -> Bool {
+  match result.value with | Some(_) -> true | Option.None -> false
+}
+
+fn space() -> Parser<Unit> = Parse.skip_many(Parse.whitespace())
+
+fn pair(start: Str, end: Str) -> CommentPair {
+  { start: start, end: end, nested: true }
+}
+
+fn trivia_profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
+  {
+    block: blocks,
+    doc_comment: None,
+    hash_inline: false,
+    line: lines,
+    shebang: false,
+  }
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  println("std.parse lexical wrapper checkpoint=profile")
+  let lines = List.push_back(List.empty(), "//")
+  let blocks = List.push_back(List.empty(), pair("/*", "*/"))
+  let profile = trivia_profile(lines, blocks)
+  println("std.parse lexical wrapper checkpoint=lexeme")
+  let lexeme_ok = has_text(Parse.run(Parse.lexeme(space(), Parse.int10()), "42  ", config), "42")
+  println("std.parse lexical wrapper checkpoint=lexeme-with")
+  let lexeme_with_ok = has_text(Parse.run(Parse.lexeme_with(Parse.int10(), space()), "42  ", config), "42")
+  println("std.parse lexical wrapper checkpoint=padded")
+  let padded_ok = has_text(Parse.run(Parse.padded(Parse.int10(), space()), "  42  ", config), "42")
+  println("std.parse lexical wrapper checkpoint=leading")
+  let leading_ok = has_text(Parse.run(Parse.leading(space(), Parse.int10()), "  42", config), "42")
+  println("std.parse lexical wrapper checkpoint=keyword")
+  let keyword_ok = has_unit(Parse.run(Parse.keyword_with("if", space()), "if  ", config))
+  println("std.parse lexical wrapper checkpoint=symbol")
+  let symbol_ok = has_unit(Parse.run(Parse.symbol_with("=", space()), "=  ", config))
+  println("std.parse lexical wrapper checkpoint=trivia")
+  let trivia_ok = has_unit(Parse.run(Parse.config_trivia(profile), "  ", config))
+  println("std.parse lexical wrapper checkpoint=config-lexeme")
+  let config_lexeme_ok = has_text(Parse.run(Parse.config_lexeme(profile, Parse.int10()), "42  ", config), "42")
+  println("std.parse lexical wrapper checkpoint=config-symbol")
+  let config_symbol_ok = has_unit(Parse.run(Parse.config_symbol(profile, ";"), ";  ", config))
+  if !lexeme_ok then { println("std.parse lexical wrapper=lexeme-ng"); 1 }
+  else if !lexeme_with_ok then { println("std.parse lexical wrapper=lexeme-with-ng"); 1 }
+  else if !padded_ok then { println("std.parse lexical wrapper=padded-ng"); 1 }
+  else if !leading_ok then { println("std.parse lexical wrapper=leading-ng"); 1 }
+  else if !keyword_ok then { println("std.parse lexical wrapper=keyword-ng"); 1 }
+  else if !symbol_ok then { println("std.parse lexical wrapper=symbol-ng"); 1 }
+  else if !trivia_ok then { println("std.parse lexical wrapper=trivia-ng"); 1 }
+  else if !config_lexeme_ok then { println("std.parse lexical wrapper=config-lexeme-ng"); 1 }
+  else if !config_symbol_ok then { println("std.parse lexical wrapper=config-symbol-ng"); 1 }
+  else { println("std.parse lexical wrapper=ok"); 0 }
+}

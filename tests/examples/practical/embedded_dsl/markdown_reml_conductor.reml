@@ -1,0 +1,51 @@
+module Examples.Practical.EmbeddedDsl.MarkdownRemlConductor
+
+// role: explicit DSL export plus direct embedded DSL metadata
+use std.parse as Parse
+
+type MarkdownDsl = { name: string }
+
+let reml_space =
+  Parse.whitespace()
+    .or(Parse.comment_line("//"))
+    .or(Parse.comment_block("/*", "*/", true))
+    |> Parse.skip_many
+
+fn ident() -> Parser<string> {
+  Parse.token(Parse.identifier(), reml_space).map(|pair| pair.0)
+}
+
+fn number() -> Parser<string> {
+  Parse.token(Parse.int10(), reml_space).map(|pair| pair.0)
+}
+
+let reml_stmt: Parser<()> =
+  Parse.rule(
+    "let_stmt",
+    Parse.keyword(reml_space, "let")
+      .then(ident())
+      .then(Parse.symbol(reml_space, "="))
+      .then(number())
+      .map(|_| ())
+  )
+
+let embedded = embedded_dsl(
+  dsl_id: "reml",
+  start: "```reml",
+  end: "```",
+  parser: reml_stmt,
+  lsp: None,
+  mode: EmbeddedMode.ParallelSafe,
+  context: ContextBridge.inherit(["scope", "type_env"])
+)
+
+fn markdown_parser() -> MarkdownDsl {
+  { name: "markdown" }
+}
+
+@dsl_export(name: "docs_pipeline", requires_capabilities: ["parse"])
+pub fn docs_pipeline() -> MarkdownDsl = markdown_parser()
+
+fn main() -> string {
+  "ok"
+}

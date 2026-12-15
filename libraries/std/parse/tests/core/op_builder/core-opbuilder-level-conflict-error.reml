@@ -1,0 +1,11 @@
+module Spec.Language.Chapter2.OpBuilder.LevelConflict
+
+use std.parse.op.OpBuilder
+
+fn main() -> Str {
+  let builder = OpBuilder.new()
+  builder.level(5, :infix_left, ["+"])
+  builder.level(5, :infix_right, ["++"])
+  builder.build()
+  "op-builder-conflict"
+}

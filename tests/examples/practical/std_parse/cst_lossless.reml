@@ -1,0 +1,49 @@
+module Examples.Practical.StdParse.CstLossless
+
+// role: current practical representative for std.parse.cst.run_with_cst and Pretty.cst_doc/cst_printer
+use std.parse as Parse
+use std.text.pretty as Pretty
+
+let sc =
+  Parse.whitespace()
+    .or(Parse.comment_line("//"))
+    .or(Parse.comment_block("/*", "*/", true))
+    |> Parse.skip_many
+
+fn sym(text: string) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+fn kw(text: string) -> Parser<()> {
+  Parse.keyword(sc, text)
+}
+
+fn ident() -> Parser<string> {
+  Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+}
+
+fn number() -> Parser<string> {
+  Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+}
+
+let let_stmt: Parser<()> =
+  Parse.rule(
+    "let_stmt",
+    kw("let")
+      .then(ident())
+      .then(sym("="))
+      .then(number())
+      .map(|_| ())
+  )
+
+fn main() -> string {
+  let input = "let  answer =  42\n"
+  let result = std.parse.cst.run_with_cst(let_stmt, input, Parse.run_config.default())
+  match result.value with
+    | Some(output) ->
+        Pretty.render(
+          Pretty.cst_doc(Pretty.cst_printer(), output.cst),
+          80
+        )
+    | Option.None -> ""
+}

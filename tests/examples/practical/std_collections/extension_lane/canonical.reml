@@ -1,0 +1,38 @@
+module Examples.Practical.StdCollections.ExtensionLane.Canonical
+
+use std.collections.map as Map
+use std.collections.table as Table
+use std.collections.slot as SlotOps
+
+fn table_snapshot() -> Map<string, int> {
+  let table: Table<string, int> = Table.new_table()
+  Table.insert(table, "alpha", 1)
+  Table.insert(table, "beta", 2)
+  Table.freeze(table)
+}
+
+fn slot_counter() -> int {
+  let slot = Slot(10)
+  slot.value = slot.value + 1
+  slot.value
+}
+
+fn shared_counter() -> int {
+  let master = Slot(20)
+  let shared = SlotOps.share(master)
+  shared.value = shared.value + 2
+  master.value
+}
+
+fn boxed_value() -> int {
+  Box.unbox(Box.of(33))
+}
+
+fn main() -> int {
+  let snapshot = table_snapshot()
+  let _ = Map.get(snapshot, "alpha")
+  let _ = Map.get(snapshot, "beta")
+  let _ = Map.to_list(snapshot)
+  let _ = boxed_value()
+  if slot_counter() == 11 && shared_counter() == 22 then 0 else 1
+}

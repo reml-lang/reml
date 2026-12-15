@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "reml.stdlib-product-projection-summary/1",
+  "status": "PASS",
+  "candidateDecisionCount": 2419,
+  "resolvedCanonicalLogicalCount": 2356,
+  "publicCanonicalLogicalCount": 2347,
+  "internalLogicalCount": 9,
+  "physicalSurfaceCount": 1945,
+  "compatibilityForwarderCandidates": 61,
+  "packageRelocations": 11,
+  "spellingMigrations": 187,
+  "resolvedLogicalCounts": {
+    "constructor": 597,
+    "function": 1114,
+    "type": 645
+  },
+  "resolvedPhysicalRelations": {
+    "canonical": 1763,
+    "name-compatibility": 120,
+    "boundary-compatibility": 51,
+    "placement-compatibility": 11
+  },
+  "candidateProductCounts": {
+    "portable-std": 1769,
+    "official-package": 329,
+    "runtime-profile": 312,
+    "internal": 9
+  },
+  "resolvedProductCounts": {
+    "portable-std": 1734,
+    "official-package": 320,
+    "runtime-profile": 293,
+    "internal": 9
+  },
+  "resolvedFunctionProductCounts": {
+    "official-package": 128,
+    "runtime-profile": 104,
+    "portable-std": 873,
+    "internal": 9
+  },
+  "logicalConstructors": 597,
+  "physicalConstructorSurfaces": 538,
+  "existingPhysicalPlacementDebt": {
+    "official-package": 20,
+    "internal": 9
+  },
+  "newOfficialOrInternalPhysicalAdditions": 0,
+  "officialPackageOwnerCount": 11,
+  "resolvedFunctionSliceCount": 156,
+  "browserHtmlAudit": "not-run-by-user-instruction"
+}

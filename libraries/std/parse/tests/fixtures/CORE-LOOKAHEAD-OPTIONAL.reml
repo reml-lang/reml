@@ -1,0 +1,14 @@
+module StdParse.G3.CoreLookaheadOptional
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let a = Parse.string("a")
+  let parser = Parse.lookahead(a)
+    .then(Parse.opt(a))
+    .skip_r(Parse.not_followed_by(Parse.string("?")))
+    .skip_r(Parse.eof())
+  match Parse.run(parser, "a", Parse.run_config.default()).value with
+  | Some((_, Some(_))) -> 0
+  | _ -> 1
+}

@@ -1,0 +1,60 @@
+module Examples.Temperature
+
+use package(Gui).gui as Gui
+use package(Gui).gui.{View, Column, Row, Text, TextField, Button}
+use std.math as Math
+use std.text.convert as Convert
+
+type Model = { celsius: string, fahrenheit: string, error: string }
+type Msg = Celsius(string) | Fahrenheit(string) | Clear
+
+fn initial() -> Model = { celsius: "", fahrenheit: "", error: "" }
+
+fn convert(text: string, from_celsius: bool) -> Model {
+  if text == "" then return initial()
+
+  // 編集中の文字列はそのまま残し、もう一方だけを計算し直す。
+  let input: Model = {
+    celsius: if from_celsius then text else "",
+    fahrenheit: if from_celsius then "" else text,
+    error: ""
+  }
+  let value = match Convert.parse_finite_float(text) with
+    | Ok(n) -> n
+    | Err(_) -> return input with { error: "数値を入力してください" }
+
+  let result = if from_celsius then value * 9.0 / 5.0 + 32.0
+    else (value - 32.0) * 5.0 / 9.0
+  let rounded = Math.round_to(result, 2)
+  if !Math.is_finite(rounded) then
+    return input with { error: "計算できる範囲を超えました" }
+  let output = Convert.format_float(rounded)
+  if from_celsius then input with { fahrenheit: output }
+  else input with { celsius: output }
+}
+
+fn update(m: Model, msg: Msg) -> Model =
+  match msg with
+  | .Celsius(text) -> convert(text, true)
+  | .Fahrenheit(text) -> convert(text, false)
+  | .Clear -> initial()
+
+fn view(m: Model) -> View<Msg> = Column([
+  Row([
+    Text("摂氏 °C", width: 84),
+    TextField(m.celsius, key: 10,
+      on_change: |s| Msg.Celsius(s), grow: 1),
+  ], gap: 8),
+  Row([
+    Text("華氏 °F", width: 84),
+    TextField(m.fahrenheit, key: 11,
+      on_change: |s| Msg.Fahrenheit(s), grow: 1),
+  ], gap: 8),
+  Button("クリア", on_press: .Clear,
+    enabled: m.celsius != "" || m.fahrenheit != ""),
+  when m.error != "" then Text(m.error),
+], padding: 16, gap: 8)
+
+fn main() -> int =
+  Gui.run(title: "温度変換", size: (360, 212),
+    initial: initial(), update: update, view: view)

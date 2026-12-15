@@ -1,0 +1,11 @@
+module Spec.Matrix.S1_2.A4.NewtypeConstructor
+
+use std.errors
+
+type UserId = new Int64
+
+fn main() -> Int64 {
+  let id: UserId = UserId(1)
+  let _ = id
+  0
+}

@@ -1,0 +1,343 @@
+use reml_frontend::parser::ast::Module;
+use reml_frontend::parser::ParserDriver;
+use reml_frontend::typeck::{TypecheckConfig, TypecheckDriver, TypecheckReport};
+
+fn parse(source: &str) -> Module {
+    let result = ParserDriver::parse(source);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    result.value.expect("AST")
+}
+
+fn check(source: &str) -> TypecheckReport {
+    TypecheckDriver::infer_module(Some(&parse(source)), &TypecheckConfig::default())
+}
+
+fn codes(report: &TypecheckReport) -> Vec<&str> {
+    report
+        .violations
+        .iter()
+        .map(|violation| violation.code)
+        .collect()
+}
+
+#[test]
+fn client_config_allows_readonly_record_construction_and_field_reads() {
+    let report = check(
+        r#"
+use std.collections.map as Map
+fn config() -> ClientConfig {
+  { timeout_ms: Some(1500), max_redirects: 2, default_headers: Map.empty_map() }
+}
+fn timeout(value: ClientConfig) -> Option<Int> { value.timeout_ms }
+fn redirects(value: ClientConfig) -> Int { value.max_redirects }
+fn headers(value: ClientConfig) -> Map<Str, Str> { value.default_headers }
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+}
+
+#[test]
+fn net_operation_generated_records_allow_field_reads() {
+    let report = check(
+        r#"
+fn datagram_bytes(value: Datagram) -> Bytes { value.bytes }
+fn datagram_peer(value: Datagram) -> SocketAddr { value.peer }
+fn http_kind(value: HttpError) -> HttpErrorKind { value.kind }
+fn http_cause(value: HttpError) -> Option<NetError> { value.cause }
+fn net_kind(value: NetError) -> NetErrorKind { value.kind }
+fn net_url(value: NetError) -> Option<Url> { value.url }
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+}
+
+#[test]
+fn net_operation_generated_records_reject_raw_literals() {
+    for source in [
+        r#"fn bad(bytes: Bytes, peer: SocketAddr) -> Datagram { { bytes: bytes, peer: peer } }"#,
+        r#"fn bad(kind: HttpErrorKind, cause: Option<NetError>) -> HttpError { { kind: kind, message: "x", diagnostic_key: "x", status: None, cause: cause } }"#,
+        r#"fn bad(kind: NetErrorKind, url: Option<Url>) -> NetError { { kind: kind, message: "x", diagnostic_key: "x", retryable: false, url: url } }"#,
+    ] {
+        let report = check(source);
+        assert!(
+            codes(&report).contains(&"type.mismatch"),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn net_readonly_records_reject_field_reassignment() {
+    for source in [
+        "fn bad(value: ClientConfig) !{mut} { value.max_redirects =  1 }",
+        "fn bad(value: Datagram, bytes: Bytes) !{mut} { value.bytes =  bytes }",
+        "fn bad(value: HttpError) !{mut} { value.message =  \"x\" }",
+        "fn bad(value: NetError) !{mut} { value.retryable =  false }",
+    ] {
+        let report = check(source);
+        assert!(
+            codes(&report).contains(&"language.record.immutable_assignment"),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn client_cannot_be_reused_after_a_direct_binding_transfer() {
+    let report = check(
+        r#"
+fn invalid(client: Client) -> Client {
+  let transferred = client
+  client
+}
+"#,
+    );
+    assert!(
+        codes(&report).contains(&"ownership.unique.use_after_move"),
+        "{:?}",
+        report.violations
+    );
+}
+
+#[test]
+fn http_requests_borrow_the_client_for_repeated_use() {
+    let report = check(
+        r#"
+use std.net.http as Http
+fn twice(client: Client, first: Request, second: Request) !{net} {
+  let _ = Http.request(client, first)
+  let _ = Http.request(client, second)
+}
+"#,
+    );
+    assert!(
+        !codes(&report).contains(&"ownership.unique.use_after_move"),
+        "{:?}",
+        report.violations
+    );
+}
+
+#[test]
+fn request_and_socket_addr_allow_readonly_input_record_construction() {
+    let report = check(
+        r#"
+fn request(method: HttpMethod, url: Url, headers: Map<Str, Str>, body: Bytes) -> Request {
+  { method: method, url: url, headers: headers, body: body }
+}
+fn peer(host: Str, port: Int) -> SocketAddr { { host: host, port: port } }
+fn request_url(value: Request) -> Url { value.url }
+fn peer_port(value: SocketAddr) -> Int { value.port }
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+}
+
+#[test]
+fn response_and_url_allow_field_projection_and_reject_raw_literals() {
+    let projection = check(
+        r#"
+fn status(value: Response) -> Int { value.status }
+fn body(value: Response) -> Bytes { value.body }
+fn scheme(value: Url) -> Str { value.scheme }
+fn authority(value: Url) -> UrlAuthority { value.authority }
+fn path(value: Url) -> Str { value.path }
+fn query(value: Url) -> Option<Str> { value.query }
+fn fragment(value: Url) -> Option<Str> { value.fragment }
+"#,
+    );
+    assert!(
+        projection.violations.is_empty(),
+        "{:?}",
+        projection.violations
+    );
+
+    for source in [
+        r#"fn bad(status: Int, headers: Map<Str, Str>, body: Bytes) -> Response { { status: status, headers: headers, body: body } }"#,
+        r#"fn bad(scheme: Str, authority: UrlAuthority, path: Str, query: Option<Str>, fragment: Option<Str>) -> Url { { scheme: scheme, authority: authority, path: path, query: query, fragment: fragment } }"#,
+    ] {
+        let report = check(source);
+        assert!(
+            codes(&report).contains(&"type.mismatch"),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn net_response_and_url_records_reject_field_reassignment() {
+    for source in [
+        "fn bad(value: Request, body: Bytes) !{mut} { value.body =  body }",
+        "fn bad(value: Response) !{mut} { value.status =  200 }",
+        "fn bad(value: SocketAddr) !{mut} { value.port =  80 }",
+        "fn bad(value: Url) !{mut} { value.path =  \"/\" }",
+    ] {
+        let report = check(source);
+        assert!(
+            codes(&report).contains(&"language.record.immutable_assignment"),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn shutdown_mode_accepts_only_three_canonical_constructors() {
+    let report = check(
+        r#"
+fn read() -> ShutdownMode { ShutdownMode.Read }
+fn write() -> ShutdownMode { ShutdownMode.Write }
+fn both() -> ShutdownMode { ShutdownMode.Both }
+fn bad() -> ShutdownMode { 1 }
+"#,
+    );
+    assert_eq!(codes(&report), ["type.mismatch"], "{:?}", report.violations);
+}
+
+#[test]
+fn tcp_and_udp_handles_can_be_copied_and_reused() {
+    for source in [
+        "fn copy(value: TcpListener) -> TcpListener { let copied = value; value }",
+        "fn copy(value: TcpStream) -> TcpStream { let copied = value; value }",
+        "fn copy(value: UdpSocket) -> UdpSocket { let copied = value; value }",
+    ] {
+        let report = check(source);
+        assert!(
+            !codes(&report).contains(&"ownership.unique.use_after_move"),
+            "{source}: {:?}",
+            report.violations
+        );
+        assert!(
+            report.violations.is_empty(),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn tcp_and_udp_operations_borrow_shared_handles_for_repeated_use() {
+    let report = check(
+        r#"
+use std.net.socket.tcp as Tcp
+use std.net.socket.tcp.listener as TcpListener
+use std.net.socket.udp as Udp
+
+fn stream_ops(stream: TcpStream, bytes: Bytes) !{net} {
+  let _ = Tcp.write(stream, bytes)
+  let _ = Tcp.read(stream, 1)
+  let _ = Tcp.shutdown(stream, ShutdownMode.Both)
+  let _ = Tcp.close(stream)
+}
+
+fn listener_ops(listener: TcpListener) !{net} {
+  let _ = Tcp.accept(listener)
+  let _ = TcpListener.close(listener)
+}
+
+fn udp_ops(socket: UdpSocket, bytes: Bytes, peer: SocketAddr) !{net} {
+  let _ = Udp.send_to(socket, bytes, peer)
+  let _ = Udp.recv_from(socket)
+  let _ = Udp.close(socket)
+}
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+}
+
+#[test]
+fn url_authority_and_error_allow_field_projection_and_reject_raw_literals() {
+    let projection = check(
+        r#"
+fn authority_user_info(value: UrlAuthority) -> Option<Str> { value.user_info }
+fn authority_host(value: UrlAuthority) -> Str { value.host }
+fn authority_port(value: UrlAuthority) -> Option<Int> { value.port }
+fn error_kind(value: UrlError) -> UrlErrorKind { value.kind }
+fn error_message(value: UrlError) -> Str { value.message }
+fn error_key(value: UrlError) -> Str { value.diagnostic_key }
+"#,
+    );
+    assert!(
+        projection.violations.is_empty(),
+        "{:?}",
+        projection.violations
+    );
+
+    for source in [
+        r#"fn bad(user_info: Option<Str>, host: Str, port: Option<Int>) -> UrlAuthority { { user_info: user_info, host: host, port: port } }"#,
+        r#"fn bad(kind: UrlErrorKind) -> UrlError { { kind: kind, message: "x", diagnostic_key: "net.url.x" } }"#,
+    ] {
+        let report = check(source);
+        assert!(
+            codes(&report).contains(&"type.mismatch"),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn url_parts_allows_construction_and_reads_of_seven_readonly_fields() {
+    let report = check(
+        r#"
+fn parts(scheme: Str, user_info: Option<Str>, host: Str, port: Option<Int>, path: Str, query: Option<Str>, fragment: Option<Str>) -> UrlParts {
+  { scheme: scheme, user_info: user_info, host: host, port: port, path: path, query: query, fragment: fragment }
+}
+fn scheme(value: UrlParts) -> Str { value.scheme }
+fn user_info(value: UrlParts) -> Option<Str> { value.user_info }
+fn host(value: UrlParts) -> Str { value.host }
+fn port(value: UrlParts) -> Option<Int> { value.port }
+fn path(value: UrlParts) -> Str { value.path }
+fn query(value: UrlParts) -> Option<Str> { value.query }
+fn fragment(value: UrlParts) -> Option<Str> { value.fragment }
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+}
+
+#[test]
+fn url_helper_records_reject_field_reassignment() {
+    for source in [
+        "fn bad(value: UrlAuthority) !{mut} { value.host =  \"x\" }",
+        "fn bad(value: UrlError) !{mut} { value.message =  \"x\" }",
+        "fn bad(value: UrlParts) !{mut} { value.path =  \"/\" }",
+    ] {
+        let report = check(source);
+        assert!(
+            codes(&report).contains(&"language.record.immutable_assignment"),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn url_error_kind_accepts_only_nine_canonical_constructors() {
+    let valid = check(
+        r#"
+fn c0() -> UrlErrorKind { UrlErrorKind.InvalidScheme }
+fn c1() -> UrlErrorKind { UrlErrorKind.InvalidHost }
+fn c2() -> UrlErrorKind { UrlErrorKind.InvalidPort }
+fn c3() -> UrlErrorKind { UrlErrorKind.InvalidPath }
+fn c4() -> UrlErrorKind { UrlErrorKind.InvalidQuery }
+fn c5() -> UrlErrorKind { UrlErrorKind.InvalidFragment }
+fn c6() -> UrlErrorKind { UrlErrorKind.MissingAuthority }
+fn c7() -> UrlErrorKind { UrlErrorKind.UnsupportedScheme }
+fn c8() -> UrlErrorKind { UrlErrorKind.InvalidEncoding }
+"#,
+    );
+    assert!(valid.violations.is_empty(), "{:?}", valid.violations);
+
+    for source in [
+        "fn bad() -> UrlErrorKind { 0 }",
+        "fn bad() -> UrlErrorKind { UrlErrorKind.InvalidScheme(1) }",
+    ] {
+        let report = check(source);
+        assert!(
+            !report.violations.is_empty(),
+            "{source}: constructor偽造を拒否する必要がある"
+        );
+    }
+}

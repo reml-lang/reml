@@ -1,0 +1,122 @@
+module Examples.Snake
+
+use package(Game).game as Game
+use package(Game).game.{Binding, Display, bind}
+use package(Draw).draw as Draw
+use std.collections.list as List
+
+type Action = Left | Right | Up | Down | Start
+type Phase = Ready | Playing | Lost | Won
+type Model = { body: List<int>, direction: int, food: int, phase: Phase }
+
+// 16 列 × 12 行。頭から尾の順にマスの番号を並べる。
+fn initial() -> Model =
+  { body: [101, 100, 99], direction: 1, food: 105, phase: Phase.Ready }
+
+fn turn(direction: int, input: Game.Input<Action>) -> int {
+  if direction == 1 || direction == -1 {
+    if Game.pressed(input, Action.Up) then return -16
+    if Game.pressed(input, Action.Down) then return 16
+  } else {
+    if Game.pressed(input, Action.Left) then return -1
+    if Game.pressed(input, Action.Right) then return 1
+  }
+  direction
+}
+
+fn occupied(body: List<int>, cell: int) -> bool {
+  for part in body {
+    if part == cell then return true
+  }
+  false
+}
+
+fn next_food(body: List<int>) -> int {
+  // 先頭の候補から順に調べ、空きがなければ -1 を返す。
+  let start = (body[0] * 73 + 41) % 192
+  for offset in 0..192 {
+    let cell = (start + offset) % 192
+    if !occupied(body, cell) then return cell
+  }
+  -1
+}
+
+fn update(m: Model, input: Game.Input<Action>,
+    display: Display<Model>) -> Model {
+  if m.phase != Phase.Playing {
+    if Game.pressed(input, Action.Start) {
+      let ready = initial()
+      return ready with { phase: Phase.Playing }
+    }
+    return m
+  }
+
+  let direction = turn(m.direction, input)
+  let head = m.body[0]
+  let next = head + direction
+  // 横に進んで隣の行に抜ける場合も壁に当たる。
+  if next < 0 || next >= 192 || (direction == -1 && head % 16 == 0) ||
+      (direction == 1 && head % 16 == 15) then
+    return m with { phase: Phase.Lost }
+
+  // 食べないときは、同じ一歩で空く尾のマスに進める。
+  let eats = next == m.food
+  let keep = List.len(m.body) - (if eats then 0 else 1)
+  let rest = [for i in 0..keep -> m.body[i]]
+  if occupied(rest, next) then return m with { phase: Phase.Lost }
+  let body = [next, for part in rest -> part]
+  let food = if eats then next_food(body) else m.food
+  { body, direction, food,
+    phase: if food < 0 then Phase.Won else Phase.Playing }
+}
+
+fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {
+  try Draw.clear(canvas, Draw.size(432, 412), Draw.hex(0x102338))
+  let score = List.len(m.body) - 3
+  try Draw.text(canvas, Draw.point(24, 34),
+    "スネーク　　得点 {score}", size: 20)
+
+  for i in 0..192 {
+    let x = 24 + 24 * (i % 16)
+    let y = 56 + 24 * (i / 16)
+    let tile = if (i + i / 16) % 2 == 0 then 0x1A3548 else 0x203E50
+    try Draw.fill(canvas, Draw.rect(x, y, 24, 24), Draw.hex(tile))
+    if i == m.food {
+      try Draw.fill(canvas, Draw.rect(x + 4, y + 6, 16, 14),
+        Draw.hex(0xFF756B))
+      try Draw.fill(canvas, Draw.rect(x + 12, y + 2, 6, 4),
+        Draw.hex(0xB2ED77))
+    }
+  }
+
+  for part in m.body {
+    let x = 25 + 24 * (part % 16)
+    let y = 57 + 24 * (part / 16)
+    let head = part == m.body[0]
+    try Draw.fill(canvas, Draw.rect(x, y, 22, 22),
+      Draw.hex(if head then 0xE3FA83 else 0x56D9A6))
+    if head {
+      try Draw.fill(canvas, Draw.rect(x + 5, y + 6, 4, 4),
+        Draw.hex(0x102338))
+      try Draw.fill(canvas, Draw.rect(x + 13, y + 6, 4, 4),
+        Draw.hex(0x102338))
+    }
+  }
+
+  let hint = match m.phase with
+    | .Ready -> "空白キーで開始　矢印キーで方向転換"
+    | .Playing -> "赤いリンゴを食べよう"
+    | .Lost -> "ぶつかった！　空白キーで再挑戦"
+    | .Won -> "全マス制覇！　空白キーで再挑戦"
+  Draw.text(canvas, Draw.point(24, 384), hint)
+}
+
+fn bindings() -> List<Binding<Action>> = [
+  bind(.Left, [.Left, .PadLeft]), bind(.Right, [.Right, .PadRight]),
+  bind(.Up, [.Up, .PadUp]), bind(.Down, [.Down, .PadDown]),
+  bind(.Start, [.Space, .PadA]),
+]
+
+fn main() -> int =
+  Game.run(title: "スネークゲーム", size: (432, 412), initial: initial(),
+    bindings: bindings(), update: update, draw: draw, tick_rate: 6)

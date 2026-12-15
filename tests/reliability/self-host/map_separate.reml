@@ -1,0 +1,9 @@
+module Survey.MapSeparate
+use builtin.std.collections.map as Map
+fn main() -> Int {
+  let original = Map::insert(Map::empty(), "symbol", 41)
+  let updated = Map::insert(original, "symbol", 42)
+  let first = match Map::get(original, "symbol") with | Some(value) -> value == 41 | None -> false
+  let second = match Map::get(updated, "symbol") with | Some(value) -> value == 42 | None -> false
+  if first && second then 0 else if first then 21 else 22
+}

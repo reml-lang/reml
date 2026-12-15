@@ -1,0 +1,20 @@
+module Examples.Practical.StdEncode.Schema.BasicOk
+
+use std.encode.schema as Schema
+
+fn build_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope", |_builder| ())
+
+fn main() -> string {
+  let _: (Iter<Json>) -> Result<SchemaRecord<Json>, DataError> = Schema.infer_schema
+  let _: (Iter<int>, List<DataQualityRule<int>>) -> QualityReport =
+    Schema.validate_data_quality
+  let _: (int, List<DataQualityRule<int>>) -> Result<int, DataError> =
+    Schema.auto_fix_quality_issues
+  let _: (ColumnStats, Iter<Json>) -> Result<ColumnStats, Diagnostic> =
+    Schema.update_stats
+  let _: (ColumnStats, ColumnStats) -> ColumnStats = Schema.merge_stats
+  let _: (ColumnStats) -> List<MetricPoint<float>> = Schema.as_metric
+  let _: Schema<Json> = build_schema()
+  "encode:schema"
+}

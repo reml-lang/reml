@@ -1,0 +1,37 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_analysis"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+doctest = false
+
+[features]
+default = []
+schema = ["reml_syntax/schema"]
+comptime = ["dep:reml_interpreter"]
+
+[dependencies]
+reml_interpreter = { path = "../interpreter", optional = true }
+serde = { version = "1.0", features = ["derive", "rc"] }
+serde_json = "1.0"
+sha2 = "0.10"
+indexmap = { version = "1.9", features = ["serde"] }
+smol_str = { version = "0.2", features = ["serde"] }
+once_cell = "1.19"
+thiserror = "1.0"
+uuid = { version = "1.8", features = ["serde", "v4", "v5"] }
+reml_analysis_model = { path = "../analysis/model" }
+reml_api_ids = { path = "../../libraries/std/api/ids" }
+reml_mir = { path = "../mir" }
+reml_contracts = { path = "../contracts" }
+reml_runtime_core = { path = "../../runtime/core" }
+reml_syntax = { path = "../syntax" }
+reml_text_core = { path = "../text-core" }
+tempfile = "3.9"
+toml_edit = "0.22"
+
+[dev-dependencies]
+reml_interpreter = { path = "../interpreter" }

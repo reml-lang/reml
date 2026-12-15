@@ -1,0 +1,9 @@
+module SpecAudit.TypeCastPrint.RecordToInt
+
+type Boxed = { value: Int }
+
+fn main() -> Int {
+  let boxed: Boxed = { value: 1 }
+  let n = boxed as Int64
+  n
+}

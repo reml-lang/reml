@@ -1,0 +1,23 @@
+use std.interop.c.types.size_t
+
+extern "C" {
+  @ownership(parameter: "left", mode: "borrowed", length: "left_count")
+  @ownership(parameter: "right", mode: "borrowed", length: "right_count")
+  fn add_samples(left: &mut [u16], left_count: size_t, right: &mut [u16], right_count: size_t) -> u32;
+}
+
+unsafe fn main() -> i64 {
+  var left: [u16; 2] = [10, 20];
+  var right: [u16; 2] = [21, 40];
+  let before = left;
+  let length: Result<size_t, NumericConversionError> = std.math.convert.try_into(1);
+  match length {
+    | Ok(count) -> unsafe {
+        let status = add_samples(left, count, right, count);
+        let updated_left = left[0] == 11 && left[1] == 20;
+        let updated_right = right[0] == 23 && right[1] == 40;
+        if status == 1 && updated_left && updated_right && before[0] == 10 { 42 } else { 2 }
+      }
+    | Err(_) -> 3
+  }
+}

@@ -1,0 +1,27 @@
+module tooling.e2e.generator_yield_next
+
+
+effect Generator: generator {
+  operation yield: Int -> Unit
+}
+
+fn counter() -> Generator<Int> {
+  yield 3
+  yield 5
+  yield 8
+  0
+}
+
+pub fn main() -> Int {
+  let yield_count =
+    handle counter() with handler Generator {
+      operation yield(resume, _value) {
+        let rest = resume(())
+        rest + 1
+      }
+      return value {
+        0
+      }
+    }
+  if yield_count == 3 then 0 else 1
+}

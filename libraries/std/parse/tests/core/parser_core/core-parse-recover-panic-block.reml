@@ -1,0 +1,46 @@
+module Spec.Language.Chapter2.Parser.RecoverPanicBlock
+
+use std.parse as Parse
+use std.errors
+
+// 目的: `panic_block` がネストした `{` `}` を数えて同期し、次のブロックへ継続する。
+
+fn let_statement() -> Parse.Parser<()> {
+  Parse.expect_keyword("let")
+    .skip_l(Parse.expect_ident())
+    .skip_l(Parse.expect_symbol("="))
+    .skip_l(Parse.expect_int())
+    .map(|_| ())
+    .skip_r(Parse.expect_symbol(";"))
+}
+
+fn block() -> Parse.Parser<()> {
+  let body = Parse.many(let_statement())
+    .map(|_| ())
+
+  let parser =
+    Parse.between(
+      Parse.expect_symbol("{"),
+      body,
+      Parse.expect_symbol("}")
+    )
+
+  Parse.panic_block(
+    parser,
+    Parse.expect_symbol("{"),
+    Parse.expect_symbol("}"),
+    ()
+  )
+}
+
+fn program() -> Parse.Parser<List<()>> {
+  Parse.many(block())
+    .skip_r(Parse.expect_eof())
+}
+
+fn main() -> Str {
+  let source = "{ let x = ; { let y = 1; } let z = 2; } { let ok = 4; }"
+  match Parse.run_with_recovery(program(), source) with
+    Err(diag) -> diag.to_json()
+    Ok(_) -> "ok"
+}

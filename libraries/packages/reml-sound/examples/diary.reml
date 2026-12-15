@@ -1,0 +1,131 @@
+module Examples.Sound.Diary
+use package(GuiProfile).profile.gui as Low
+use package(Events).events as Events
+use package(SoundUi).sound_ui as Ui
+use package(Draw).draw as Draw
+use package(Sound).sound as Sound
+
+type Screen = Ready | Recording(AudioLevel) | Retry(AudioTakeResult, int) | Saved(string, int, List<AudioRange>) | Message(string)
+type Action = Idle | Toggle | Cancel
+
+fn draw(canvas: &write Canvas, screen: Screen) -> Result<(), GuiError> {
+  try Draw.clear(canvas, Draw.size(480, 220), Draw.hex(0x102347))
+  let mint = Draw.hex(0x61E7DC)
+  try Draw.text(canvas, Draw.point(24, 34), "5秒の音日記", 21)
+  match screen with
+  | .Ready -> Draw.text(canvas, Draw.point(24, 118), "空白キーで録音を開始します")
+  | .Message(text) -> Draw.text(canvas, Draw.point(24, 118), text)
+  | .Recording(level) -> {
+      let elapsed = level.frames / 48
+      let width = ((level.peak * 432.0) as int)
+      try Draw.fill(canvas, Draw.rect(24, 88, 432, 14), Draw.hex(0x324968))
+      try Draw.fill(canvas, Draw.rect(24, 88, if width > 432 then 432 else width, 14), mint)
+      try Draw.text(canvas, Draw.point(24, 140), "録音中   {elapsed} / 5000 ms")
+      Draw.text(canvas, Draw.point(24, 190), "空白キーで保存    C で取り消し", 14)
+    }
+  | .Retry(_, n) -> Draw.text(canvas, Draw.point(24, 118), "保存失敗。空白キーで diary-{n}.wav に再試行", 16)
+  | .Saved(path, frames, ranges) -> {
+      for i in 0..len(ranges) {
+        let range = ranges[i]
+        let top = 109 - ((range.high * 54.0) as int)
+        let bottom = 109 - ((range.low * 54.0) as int)
+        try Draw.fill(canvas, Draw.rect(24 + i * 2, top, 1, bottom - top + 1), mint)
+      }
+      Draw.text(canvas, Draw.point(24, 199), "{path} に保存しました   {frames} フレーム", 14)
+    }
+}
+
+fn save(done: AudioTakeResult, attempt: int) -> Screen {
+  if !Sound.savable(done) then return .Message("入力の中断、欠落または空の録音のため保存できません")
+  let path = if attempt == 0 then "diary.wav" else "diary-{attempt}.wav"
+  match Sound.save(done.take, path) with
+  | Err(_) -> .Retry(done, attempt + 1)
+  | Ok(saved) -> match Sound.waveform(done.take, 216) with
+    | Err(_) -> .Message("{path} に保存しました。波形を表示できません")
+    | Ok(wave) -> .Saved(path, saved.frames, wave)
+}
+
+fn failure(error: AudioError) -> Screen = .Message(error.code)
+
+fn command(event: Events.Notice) -> Action =
+  match event with
+  | .KeyDown(key) -> if key.repeat then Action.Idle
+      else if key.characters == " " then Action.Toggle
+      else if key.characters == "c" || key.characters == "C" then Action.Cancel else Action.Idle
+  | _ -> .Idle
+
+fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
+    automatic: bool) -> Result<int, GuiError> {
+  if !automatic {
+    let _ = try Low.select_renderer(win, GuiRenderer.Cpu)
+  }
+  var screen = Screen.Ready
+  var state = Sound.Capture.Ready
+  var start = automatic
+  var dirty = true
+  loop {
+    if dirty && !automatic {
+      let snapshot = screen
+      try Low.with_frame(win) with |canvas| { draw(canvas, snapshot) }
+      dirty = false
+    }
+    var action = Action.Idle
+    var closing = false
+    if start {
+      start = false
+      action = Action.Toggle
+    } else {
+      let event = try Events.receive(events, if Sound.listening(state) then 40 else -1)
+      match event.body with
+      | .CloseRequest(request) -> { closing = try Events.reply(win, request, true) }
+      | .Closed | .End -> { closing = true }
+      | .Redraw | .Resize(_, _, _) -> { dirty = true }
+      | other -> { action = command(other) }
+    }
+    if closing { action = Action.Cancel }
+    if Sound.listening(state) {
+      let mode = match action with
+        | .Idle -> Sound.RecordingAction.Check
+        | .Toggle -> Sound.RecordingAction.Finish
+        | .Cancel -> Sound.RecordingAction.Discard
+      let (next, message) = Sound.capture_event(s, state, mode,
+        on_level: |level| Screen.Recording(level), on_finish: |take| save(take, 0),
+        on_cancel: Screen.Ready, on_error: failure)
+      state = next
+      if let Some(result) = message { screen = result; dirty = true }
+    } else if action == Action.Toggle {
+      match screen with
+      | .Retry(done, attempt) -> { screen = save(done, attempt) }
+      | _ -> {
+          state = Sound.capture(s, Sound.frames(240000))
+          screen = match state with
+            | .Failed(e) -> failure(e)
+            | _ -> Screen.Recording({ frames: 0, peak: 0.0 })
+        }
+      dirty = true
+    }
+    if closing then return Ok(0)
+    if automatic && !Sound.listening(state) {
+      match screen with
+      | .Saved(_, n, wave) -> return Ok(if n == 240000 && len(wave) == 216 then 0 else 7)
+      | .Retry(_, 1) -> { start = true }
+      | _ -> return Ok(8)
+    }
+  }
+}
+
+fn application(automatic: bool) -> int {
+  let result = Sound.with_input(Sound.mono()) with |s| {
+    let shown = Ui.input_window(s, "音日記", (480, 220), automatic) with |session, win, events| {
+      drive(session, win, events, automatic)
+    }
+    match shown with
+    | Err(e) -> { let _ = println(e.message); Ok(2) }
+    | Ok(code) -> Ok(code)
+  }
+  match result with
+  | Err(_) -> 1
+  | Ok(code) -> code
+}
+
+fn main() -> int = application(false)

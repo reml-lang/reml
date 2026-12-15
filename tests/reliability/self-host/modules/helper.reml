@@ -1,0 +1,2 @@
+module Survey.Helper
+pub fn answer() -> Int { 42 }

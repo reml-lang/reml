@@ -1,0 +1,41 @@
+module Spec.Matrix.S2_4.A2.PrecedenceFixities
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc = Lex.spaceOrTabsOrNewlines |> Parse.skip_many
+fn sym(s: Str) -> Parser<()> = Lex.symbol(sc, s)
+
+let atom: Parser<Int> = ok(1)
+
+fn build_expr() -> Parser<Int> {
+  precedence(atom, { operand_label: "expression", space: sc })
+    .level(|lvl| {
+      lvl.postfix(sym("!").map(|_| (|a| a)))
+    })
+    .level(|lvl| {
+      lvl.prefix(sym("-").map(|_| (|a| 0 - a)))
+    })
+    .level(|lvl| {
+      lvl.infixr(sym("^").map(|_| (|a, b| a + b)))
+    })
+    .level(|lvl| {
+      let cmp = choice([
+        sym("<").map(|_| (|a, b| a - b)),
+        sym("==").map(|_| (|a, b| a - b)),
+      ])
+      lvl.infixn(cmp)
+    })
+    .level(|lvl| {
+      lvl.ternary({
+        head: sym("?"),
+        mid: sym(":"),
+        build: |cond, t, f| cond,
+      })
+    })
+    .build()
+}
+
+fn main() -> Str {
+  "ok"
+}

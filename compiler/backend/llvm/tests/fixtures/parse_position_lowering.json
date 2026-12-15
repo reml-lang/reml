@@ -1,0 +1,72 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_position()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_position1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_position\", args: [] }]",
+    "kind": "ParsePosition",
+    "operand": "%parse_position1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_spanned(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_spanned\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseSpanned",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_span_new(i64, i64, i64, i64, i64, i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_span1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_span_new\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\"), (\"i64\", \"%arg2\"), (\"i64\", \"%arg3\"), (\"i64\", \"%arg4\"), (\"i64\", \"%arg5\")] }]",
+    "kind": "ParseSpan",
+    "operand": "%parse_span1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_symbol(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_symbol2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_symbol\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseSymbol",
+    "operand": "%parse_symbol2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_keyword(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_symbol2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_keyword\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseKeyword",
+    "operand": "%parse_symbol2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_symbol_with(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_symbol_with2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_symbol_with\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseSymbolWith",
+    "operand": "%parse_symbol_with2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_keyword_with(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_symbol_with2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_keyword_with\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseKeywordWith",
+    "operand": "%parse_symbol_with2",
+    "type": "ptr"
+  }
+]

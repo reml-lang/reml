@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://reml-lang.org/schemas/trait-code-artifact-v2.schema.json",
+  "title": "Reml Trait Code Artifact v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "package", "trait_environment_sha256", "mir_schema_version", "code_sha256", "module"],
+  "properties": {
+    "schema": { "const": "reml.trait-code/2" },
+    "package": { "$ref": "#/definitions/PackageIdentity" },
+    "trait_environment_sha256": { "$ref": "#/definitions/Sha256" },
+    "mir_schema_version": { "const": "frontend-mir/0.8" },
+    "code_sha256": { "$ref": "#/definitions/Sha256" },
+    "required_package_code": {
+      "type": "object",
+      "propertyNames": { "minLength": 1 },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["package_id", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "package_id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["function", "module_value"] }
+        }
+      }
+    },
+    "module": {
+      "type": "object",
+      "required": ["schema_version", "target_contract", "functions"],
+      "properties": {
+        "schema_version": { "const": "frontend-mir/0.8" },
+        "target_contract": {
+          "type": "object",
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "const": "reml-backend-mir" },
+            "version": { "const": "0.4" }
+          }
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "name": { "type": "string", "not": { "const": "main" } } }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "PackageIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "resolved_version", "source_identity", "checksum_sha256"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "resolved_version": { "type": "string", "minLength": 1 },
+        "source_identity": { "type": "string", "minLength": 1 },
+        "checksum_sha256": { "$ref": "#/definitions/Sha256" }
+      }
+    }
+  }
+}

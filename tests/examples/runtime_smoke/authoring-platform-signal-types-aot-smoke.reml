@@ -1,0 +1,29 @@
+module Runtime.Smoke.AuthoringPlatformSignalTypesAot
+
+fn make_info(signal: Signal, sender: Option<ProcessId>) -> SignalInfo {
+  { signal : signal, sender : sender }
+}
+
+fn make_detail(info: SignalInfo) -> SignalDetail {
+  {
+    info : info,
+    timestamp : None,
+    payload : None,
+    source_pid : info.sender,
+    raw_code : None
+  }
+}
+
+fn main() -> Int {
+  let info = make_info(15, None)
+  let copied_info = info
+  let detail = make_detail(copied_info)
+  let copied_detail = detail
+  let sender_ok = match copied_detail.info.sender with
+  | Some(_) -> false
+  | Option.None -> true
+  let source_ok = match detail.source_pid with
+  | Some(_) -> false
+  | Option.None -> true
+  if copied_detail.info.signal == 15 && sender_ok && source_ok then 0 else 1
+}

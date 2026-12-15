@@ -1,0 +1,17 @@
+fn update(values: &write i64[], stop: i64) -> () {
+  defer { let _ = std.io.println("関数の後始末") }
+  var i: i64 = 0
+  while i < len(values) {
+    defer { let _ = std.io.println("反復の後始末") }
+    if i == stop then { return () }
+    values[i] = values[i] + 3
+    i = i + 1
+  }
+  let _ = std.io.println("終端に到達")
+}
+
+fn main() -> i64 {
+  var values = [19, 20]
+  update(values, 1)
+  values[0] + values[1]
+}

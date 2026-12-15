@@ -1,0 +1,57 @@
+use package(ServiceProfile).profile.service.http as Http
+use package(ServiceProfile).profile.service.form as Form
+use std.io as IO
+use std.system.env as Env
+
+fn inspect(request: Request) -> Result<Response, ServiceError> {
+  let fields = match Http.query(request) with
+  | Ok(fields) -> fields
+  | Err(error) -> return Ok(Http.input_error(error))
+  let probe = match Form.require_one(fields, "probe") with
+  | Ok(probe) -> probe
+  | Err(error) -> return Ok(Http.input_error(error))
+  let payload = match Http.json_body(request) with
+  | Ok(payload) -> payload
+  | Err(error) -> return Ok(Http.input_error(error))
+  let content_type = match Http.header(request, "Content-Type") with
+  | Some(value) -> value
+  | None -> ""
+  let query = match request.url.query with
+  | Some(value) -> value
+  | None -> ""
+  Http.json(.Ok, { content_type, path: request.url.path, payload, probe, query })
+}
+
+fn submit(request: Request) -> Result<Response, ServiceError> {
+  let fields = match Http.form(request) with
+  | Ok(fields) -> fields
+  | Err(error) -> return Ok(Http.input_error(error))
+  match Form.require_one(fields, "title") with
+  | Ok(title) -> Ok(Http.text(.Ok, title))
+  | Err(error) -> Ok(Http.input_error(error))
+}
+
+fn run(address: string) -> Result<ServeReport, ServiceError> {
+  let page = "<h1>こんにちは、Reml!</h1><form method='post' action='/submit'><input name='title' aria-label='書名' required><button>送信</button></form>"
+  let router = try Http.routes([
+    Http.get("/", |_| Ok(Http.html(.Ok, page))),
+    Http.get("/health", |_| Http.json(.Ok, { status: "ok" })),
+    Http.post("/inspect", inspect),
+    Http.post("/submit", submit),
+    Http.get("/start", |_| Http.redirect(.SeeOther, "/")),
+  ])
+  Http.serve_at(address, router, max_requests: 10, drain_timeout_ms: 500)
+}
+
+fn main() -> int {
+  let address = match Env.get("REML_WEB_ADDRESS") with
+  | Ok(Some(address)) -> address
+  | _ -> "127.0.0.1:8080"
+
+  match run(address) with
+  | Ok(_) -> 0
+  | Err(error) -> {
+    let _ = IO.eprintln(error.code + ": " + error.message)
+    1
+  }
+}

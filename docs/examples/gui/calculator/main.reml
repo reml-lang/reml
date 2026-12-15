@@ -1,0 +1,90 @@
+module Examples.Calculator
+
+use package(Gui).gui as Gui
+use package(Gui).gui.{View, Column, Row, Text, Button}
+use std.math as Math
+use std.text as Str
+use std.text.convert as Convert
+
+type Msg = Digit(string) | Point | Operator(string) | Equals | Clear
+
+// fresh が真のときは、次の数字で表示を置き換える。
+type Model = {
+  display: string, left: float, op: string, fresh: bool, error: string
+}
+
+fn initial() -> Model =
+  { display: "0", left: 0.0, op: "", fresh: true, error: "" }
+
+fn enter(m: Model, digit: string) -> Model {
+  let text = if m.fresh then "0" else m.display
+  if Str.len(text) >= 12 then return m
+  if digit == "." && Str.contains(text, ".") then return m
+  let display = if text == "0" && digit != "." then digit else "{text}{digit}"
+  m with { display: display, fresh: false }
+}
+
+// 次の演算子を押した時点で、保留していた計算を済ませる。
+fn calculate(m: Model, next: string) -> Model {
+  if m.fresh && m.op != "" {
+    // 右の数を入力する前なら、演算子だけを訂正できる。
+    if next == "" then return m
+    return m with { op: next }
+  }
+
+  let text =
+    if Str.ends_with(m.display, ".") then "{m.display}0" else m.display
+  let right = match Convert.parse_finite_float(text) with
+    | Ok(n) -> n
+    | Err(_) -> return m with { error: "数値を読み取れません" }
+  if m.op == "÷" && right == 0.0 then
+    return m with { error: "0 では割れません" }
+  let value = match m.op with
+    | "+" -> m.left + right
+    | "−" -> m.left - right
+    | "×" -> m.left * right
+    | "÷" -> m.left / right
+    | _ -> right
+  if !Math.is_finite(value) then
+    return m with { error: "計算範囲を超えました" }
+  {
+    display: Convert.format_float(value), left: value, op: next,
+    fresh: true, error: ""
+  }
+}
+
+fn update(m: Model, msg: Msg) -> Model {
+  var current = m
+  if m.error != "" { current = initial() }
+  match msg with
+  | .Digit(digit) -> enter(current, digit)
+  | .Point -> enter(current, ".")
+  | .Operator(op) -> calculate(current, op)
+  | .Equals -> calculate(current, "")
+  | .Clear -> initial()
+}
+
+fn digit(label: string) -> View<Msg> =
+  Button(label, on_press: .Digit(label), width: 68)
+
+fn operator(label: string) -> View<Msg> =
+  Button(label, on_press: .Operator(label), width: 68)
+
+fn view(m: Model) -> View<Msg> = Column([
+  Text(if m.error == "" then m.display else m.error),
+  Row([
+    Text(if m.op == "" then "" else "{m.left} {m.op}", grow: 1),
+    Button("C", on_press: .Clear, width: 68),
+  ], gap: 8),
+  Row([digit("7"), digit("8"), digit("9"), operator("÷")], gap: 8),
+  Row([digit("4"), digit("5"), digit("6"), operator("×")], gap: 8),
+  Row([digit("1"), digit("2"), digit("3"), operator("−")], gap: 8),
+  Row([
+    digit("0"), Button(".", on_press: .Point, width: 68),
+    Button("=", on_press: .Equals, width: 68), operator("+"),
+  ], gap: 8),
+], padding: 16, gap: 8)
+
+fn main() -> int =
+  Gui.run(title: "電卓", size: (328, 300),
+    initial: initial(), update: update, view: view)

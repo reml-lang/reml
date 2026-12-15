@@ -1,0 +1,27 @@
+module tooling.e2e.async_task_scope_join_all
+
+
+extern "C" fn reml_async_sleep_ms(ms: Int) -> Int;
+extern "C" fn reml_async_task_scope_begin(origin: Int) -> Int;
+extern "C" fn reml_async_task_scope_end(scope_id: Int) -> Unit;
+
+fn run_scope() -> Int {
+  let scope_id = reml_async_task_scope_begin(0)
+  let t1 = spawn async {
+    let _ = reml_async_sleep_ms(5)
+    40
+  }
+  let t2 = spawn async {
+    let _ = reml_async_sleep_ms(3)
+    2
+  }
+  let a = join t1
+  let b = join t2
+  reml_async_task_scope_end(scope_id)
+  a + b
+}
+
+pub fn main() -> Int {
+  let value = run_scope()
+  if value == 42 then 42 else 0
+}

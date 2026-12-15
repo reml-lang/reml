@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.dev/schemas/test-discovery.schema.json",
+  "title": "Reml static test discovery artifact v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "package", "module", "tests"],
+  "properties": {
+    "schema": { "const": "reml.test-discovery/1" },
+    "package": { "type": "string", "minLength": 1 },
+    "module": { "type": "string", "minLength": 1 },
+    "tests": { "type": "array", "items": { "$ref": "#/$defs/test" } }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logical_path", "span", "sha256"],
+      "properties": {
+        "logical_path": { "type": "string", "minLength": 1 },
+        "span": { "$ref": "#/$defs/span" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "stage"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$" },
+        "stage": { "enum": ["experimental", "beta", "stable"] }
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "identifier", "source", "tags", "effects", "capabilities", "harness_symbol", "body_hash", "dependency_hash"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "identifier": { "type": "string", "minLength": 1 },
+        "display_name": { "type": "string", "minLength": 1 },
+        "source": { "$ref": "#/$defs/source" },
+        "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "ignored_reason": { "type": "string", "minLength": 1 },
+        "serial_reason": { "type": "string", "minLength": 1 },
+        "timeout": { "type": "string", "pattern": "^[1-9][0-9]*(ms|s|m)$" },
+        "effects": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "capabilities": { "type": "array", "items": { "$ref": "#/$defs/capability" }, "uniqueItems": true },
+        "harness_symbol": { "type": "string", "pattern": "^__reml_test_(?:[0-9a-f]{24}|[0-9a-f]{32})$" },
+        "body_hash": { "$ref": "#/$defs/sha256" },
+        "dependency_hash": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  }
+}

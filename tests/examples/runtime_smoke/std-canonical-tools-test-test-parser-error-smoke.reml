@@ -1,0 +1,42 @@
+module Runtime.Smoke.StdCanonicalToolsTestTestParserError
+
+use std.collections.list as List
+use std.parse as Parse
+use std.tools.test as Test
+
+type AtSpec =
+  | Offset(Int)
+
+type ErrorExpectation = {
+  code: Str,
+  at: Option<AtSpec>,
+}
+
+type DslExpectation =
+  | Error(ErrorExpectation)
+
+type DslCase = {
+  source: Str,
+  expect: DslExpectation,
+}
+
+fn parser() -> Parser<Str> {
+  Parse.int10()
+}
+
+fn check_parser() -> Result<Unit, Diagnostic> {
+  let offset = try Test.at.offset(0)
+  let error = Test.error_expectation("parser.syntax.error", Some(offset), None)
+  let expectation = Test.expectation.error(error)
+  let parser_case = Test.case("parser-error", "y", expectation)
+  Test.test_parser(parser(), List.singleton(parser_case))
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-tools-test-test-parser-error] start")
+  let code = match check_parser() with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  let _ = println("[std-canonical-tools-test-test-parser-error] checkpoint: consumed")
+  code
+}

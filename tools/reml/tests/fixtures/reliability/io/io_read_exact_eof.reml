@@ -1,0 +1,90 @@
+use std.io as Fs
+use std.path as Path
+use std.text as Text
+
+fn matches_eof(result: Result<Bytes, IoError>, requested: Int, partial: Str) -> Bool {
+  match result with
+  | Ok(_) -> false
+  | Err(error) -> match error.kind with
+    | IoErrorKind.UnexpectedEof -> match error.read_exact_eof with
+      | Some(detail) -> match Text.utf8.decode(detail.partial) with
+        | Ok(text) -> detail.requested == requested && text == partial
+        | Err(_) -> false
+      | Option.None -> false
+    | _ -> false
+}
+
+fn missing_details(result: Result<Bytes, IoError>) -> Bool {
+  match result with
+  | Ok(_) -> false
+  | Err(error) -> match error.read_exact_eof with
+    | Option.None -> true
+    | Some(_) -> false
+}
+
+type alias Reads = (Result<Bytes, IoError>, Result<Bytes, IoError>)
+
+fn read_from_file(file: File) -> Result<Bool, IoError> {
+  let underscore = 95 as UInt8
+  let buffer = Buffer([underscore, underscore, underscore, underscore, underscore, underscore])
+  let count = try file.read(buffer)
+  let short = count == 1 && buffer[0] == (97 as UInt8) && buffer[1] == underscore && buffer[5] == underscore
+  let partial = Fs.stream.read_exact(file, 5)
+  Ok(short && matches_eof(partial, 5, "bc"))
+}
+
+fn from_reader(reader: Reader) -> Result<Reads, IoError> {
+  let _ = try reader.read_exact(0)
+  let partial = reader.read_exact(5)
+  let empty = reader.read_exact(1)
+  Ok((partial, empty))
+}
+
+fn from_file(forward: Bool) -> Result<Bool, IoError> {
+  let path = Path.from_string("bytes.txt")
+  let resource = try (perform Io.open(path, IoOpenMode.Read))
+  let file = try (handle Fs.open(path) with handler Io {
+    operation open(_, _, resume) { resume(Ok(resource)) }
+    operation read(_, _, _) { panic("open only") }
+    operation write(_, _, _) { panic("open only") }
+    operation flush(_, _) { panic("open only") }
+    operation close(_, _) { panic("open only") }
+    operation log(_, _) { panic("open only") }
+    return value { value }
+  })
+  let invalid = file.read_exact(-1)
+  let stepped = try (handle read_from_file(file) with handler Io {
+    operation open(_, _, _) { panic("read only") }
+    operation read(source, size, resume) {
+      if forward then {
+        let count = if size > 1 then 1 else size
+        resume(perform Io.read(source, count))
+      } else {
+        let bytes = match size with | 6 -> "a" | 5 -> "b" | 4 -> "c" | _ -> ""
+        resume(Ok(Text.utf8.encode(bytes)))
+      }
+    }
+    operation write(_, _, _) { panic("read only") }
+    operation flush(_, _) { panic("read only") }
+    operation close(_, _) { panic("read only") }
+    operation log(_, _) { panic("read only") }
+    return value { value }
+  })
+  let partial = Fs.stream.read_exact(file, 5)
+  let empty = file.read_exact(1)
+  let _ = try Fs.stream.close(file)
+  let unread = if forward then "" else "abc"
+  Ok(stepped && missing_details(invalid) && matches_eof(partial, 5, unread) && matches_eof(empty, 1, ""))
+}
+
+fn main() -> Int {
+  match Fs.with_reader(Path.from_string("bytes.txt"), from_reader) with
+  | Err(_) -> 1
+  | Ok((partial, empty)) -> {
+    if !matches_eof(partial, 5, "abc") then return 2
+    if !matches_eof(empty, 1, "") then return 3
+    match from_file(false) with
+    | Ok(true) -> match from_file(true) with | Ok(true) -> 42 | _ -> 5
+    | _ -> 4
+  }
+}

@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_2.B2.NewtypeNoImplicit
+
+use std.errors
+
+type UserId = new Int64
+
+fn main() -> Int64 {
+  let id: UserId = 1
+  0
+}

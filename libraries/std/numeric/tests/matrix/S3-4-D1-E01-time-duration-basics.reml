@@ -1,0 +1,38 @@
+module Spec.Matrix.S3_4.D1.TimeDurationBasics
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Timestamp = {
+  seconds: Int64,
+  nanos: Int32
+}
+
+type alias Duration = {
+  seconds: Int64,
+  nanos: Int32
+}
+
+type alias TimeError = {
+  message: Str
+}
+
+fn now() -> Result<Timestamp, TimeError> =
+  Ok({ seconds: 0, nanos: 0 })
+
+fn monotonic_now() -> Result<Timestamp, TimeError> =
+  Ok({ seconds: 1, nanos: 0 })
+
+fn duration_between(start: Timestamp, end: Timestamp) -> Duration =
+  { seconds: end.seconds - start.seconds, nanos: end.nanos - start.nanos }
+
+fn add_duration(ts: Timestamp, delta: Duration) -> Timestamp =
+  { seconds: ts.seconds + delta.seconds, nanos: ts.nanos + delta.nanos }
+
+fn sleep(duration: Duration) -> Result<(), TimeError> =
+  Ok(())
+
+fn main() -> Duration {
+  duration_between({ seconds: 0, nanos: 0 }, { seconds: 5, nanos: 10 })
+}

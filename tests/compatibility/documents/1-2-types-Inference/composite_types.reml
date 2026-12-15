@@ -1,0 +1,11 @@
+// 利用者定義のADT
+type Choice<T> = | Chosen(T) | NoChoice
+type Outcome<T, E> = | Success(T) | Failure(E)
+
+// 合成型に別名を付ける
+type alias Pair = (Int, Bool)
+type alias Fixed4 = [Int; 4]
+type alias Slice = &[int]
+type alias Point = { x: Int, y: Int }
+type alias Mapper = (Int, Bool) -> Str
+type alias RefPair = (&Int, &mut Int)

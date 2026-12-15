@@ -1,0 +1,10 @@
+module Book.V07.GraphemeSurface
+
+use std.text.unicode as Unicode
+
+fn main() -> int {
+  let clusters = Unicode.grapheme.graphemes("Cafe\u{301}")
+  let width = Unicode.grapheme.display_width("e\u{301}")
+  let _ = clusters
+  if width >= 1 then 0 else 1
+}

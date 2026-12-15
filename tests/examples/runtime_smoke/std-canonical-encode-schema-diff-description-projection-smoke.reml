@@ -1,0 +1,24 @@
+module Runtime.Smoke.StdCanonicalEncodeSchemaDiffDescriptionProjection
+
+use std.collections.list as List
+use std.encode.schema as Schema
+
+fn build_old_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:string:desc=TraceId", |_builder| ())
+
+fn build_new_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:string:desc=AuditTraceId", |_builder| ())
+
+fn project_description(change: FieldChange<Json>) -> Int = {
+  let _: List<FieldAttribute> = change.attributes
+  let _: Option<Str> = change.previous.description
+  let _: Option<Str> = change.current.description
+  0
+}
+
+fn main() -> Int {
+  let diff = Schema.diff(build_old_schema(), build_new_schema())
+  match List.head(diff.modified) with
+  | Some(change) -> project_description(change)
+  | Option.None -> 1
+}

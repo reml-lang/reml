@@ -1,0 +1,9 @@
+{
+  "name": "reml-wasm-component-js-host",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "devDependencies": {
+    "@bytecodealliance/jco": "1.17.9"
+  }
+}

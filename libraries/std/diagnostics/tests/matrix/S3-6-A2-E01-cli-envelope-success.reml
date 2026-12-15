@@ -1,0 +1,5 @@
+module Spec.Matrix.S3_6.A2.CliEnvelopeSuccess
+
+fn main() -> Int {
+  1
+}

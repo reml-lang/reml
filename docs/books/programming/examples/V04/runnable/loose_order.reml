@@ -1,0 +1,16 @@
+module Book.V04.LooseOrder
+
+type LooseOrder = {
+  item_count: int,
+  delivery_kind: int,
+  address_zone: int,
+}
+
+fn main() -> int {
+  let order = LooseOrder {
+    item_count: 2,
+    delivery_kind: 0,
+    address_zone: 0,
+  }
+  order.item_count - 2
+}

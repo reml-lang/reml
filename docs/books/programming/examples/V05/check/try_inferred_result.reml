@@ -1,0 +1,12 @@
+fn source() -> Result<int, string> {
+  Ok(1)
+}
+
+fn inferred() {
+  let value = try source()
+  Ok(value)
+}
+
+fn main() -> int {
+  0
+}

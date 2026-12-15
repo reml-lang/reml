@@ -1,0 +1,38 @@
+module Runtime.Smoke.AuthoringNetUdpLifecycle
+
+use std.net.socket.udp as Udp
+use std.net.url as Url
+
+fn main() -> Int {
+  let parsed = Url.parse("udp://127.0.0.1:19022/")
+  match parsed with
+  | Ok(url) -> {
+      let opened = Udp.bind(url)
+      let opened_alias = opened
+      match opened_alias with
+      | Ok(socket) -> {
+          let socket_alias = socket
+          let received = Udp.recv_from(socket_alias)
+          match received with
+          | Ok(datagram) -> {
+              let sent = Udp.send_to(socket_alias, datagram.bytes, datagram.peer)
+              match sent with
+              | Ok(count) -> {
+                  let closed = Udp.close(socket_alias)
+                  match closed with
+                  | Ok(_) -> {
+                      let second_close = Udp.close(socket_alias)
+                      match second_close with
+                      | Err(_) -> if count == 4 then 0 else 1
+                      | Ok(_) -> 1
+                    }
+                  | Err(_) -> 1
+                }
+              | Err(_) -> 1
+            }
+          | Err(_) -> 1
+        }
+      | Err(_) -> 1
+    }
+  | Err(_) -> 1
+}

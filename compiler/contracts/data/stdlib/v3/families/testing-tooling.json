@@ -1,0 +1,6173 @@
+{
+  "schemaVersion": "reml.stdlib-contract/3",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "family": "testing-tooling",
+  "contract": {
+    "surfaces": [
+      {
+        "key": "constructor:ReportFormat::Human",
+        "canonicalPath": "ReportFormat::Human",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.testing.ReportFormat",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ReportFormat",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "constructor:ReportFormat::Json",
+        "canonicalPath": "ReportFormat::Json",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.testing.ReportFormat",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ReportFormat",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "constructor:TestCaseStatus::Excluded",
+        "canonicalPath": "TestCaseStatus::Excluded",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.testing.TestCaseStatus",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TestCaseStatus",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 4
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "constructor:TestCaseStatus::Failed",
+        "canonicalPath": "TestCaseStatus::Failed",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.testing.TestCaseStatus",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TestCaseStatus",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "constructor:TestCaseStatus::NotRun",
+        "canonicalPath": "TestCaseStatus::NotRun",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.testing.TestCaseStatus",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TestCaseStatus",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "constructor:TestCaseStatus::Passed",
+        "canonicalPath": "TestCaseStatus::Passed",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.testing.TestCaseStatus",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TestCaseStatus",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "constructor:TestCaseStatus::Skipped",
+        "canonicalPath": "TestCaseStatus::Skipped",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.testing.TestCaseStatus",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TestCaseStatus",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:CaptureLimits",
+        "canonicalPath": "CaptureLimits",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "stdout_bytes",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "stderr_bytes",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:CapturedStdio",
+        "canonicalPath": "CapturedStdio",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "stdout",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bytes"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "stderr",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bytes"
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "stdout_truncated",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bool"
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "stderr_truncated",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bool"
+                },
+                "layoutIndex": 3
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:FakeClock",
+        "canonicalPath": "FakeClock",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/testing.rs::FakeClock"
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:FakeNetwork",
+        "canonicalPath": "FakeNetwork",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/testing.rs::FakeNetwork"
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:Fixture",
+        "canonicalPath": "Fixture",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/testing.rs::Fixture"
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:Pattern",
+        "canonicalPath": "Pattern",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "alias",
+            "target": {
+              "kind": "function",
+              "parameters": [
+                {
+                  "kind": "variable",
+                  "name": "T"
+                }
+              ],
+              "result": {
+                "kind": "primitive",
+                "primitive": "bool"
+              },
+              "effects": {
+                "effects": [],
+                "openRow": null
+              }
+            }
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:ReportFormat",
+        "canonicalPath": "ReportFormat",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:ReportFormat::Human",
+              "constructor:ReportFormat::Json"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestAttempt",
+        "canonicalPath": "TestAttempt",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "attempt",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "status",
+                "ty": {
+                  "kind": "named",
+                  "path": "TestCaseStatus",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "seed",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "failure",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "TestFailure",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 3
+              },
+              {
+                "name": "reason",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "primitive",
+                      "primitive": "string"
+                    }
+                  ]
+                },
+                "layoutIndex": 4
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestCase",
+        "canonicalPath": "TestCase",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/testing.rs::TestCase"
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestCaseResult",
+        "canonicalPath": "TestCaseResult",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "id",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "name",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "status",
+                "ty": {
+                  "kind": "named",
+                  "path": "TestCaseStatus",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "reason",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "primitive",
+                      "primitive": "string"
+                    }
+                  ]
+                },
+                "layoutIndex": 3
+              },
+              {
+                "name": "attempts",
+                "ty": {
+                  "kind": "named",
+                  "path": "List",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "TestAttempt",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 4
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestCaseStatus",
+        "canonicalPath": "TestCaseStatus",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:TestCaseStatus::Passed",
+              "constructor:TestCaseStatus::Failed",
+              "constructor:TestCaseStatus::Skipped",
+              "constructor:TestCaseStatus::NotRun",
+              "constructor:TestCaseStatus::Excluded"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestContext",
+        "canonicalPath": "TestContext",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "seed",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "output_byte_limit",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "deadline",
+                "ty": {
+                  "kind": "named",
+                  "path": "Deadline",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestFailure",
+        "canonicalPath": "TestFailure",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "code",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "message",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "diagnostic",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Diagnostic",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 2
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestGroup",
+        "canonicalPath": "TestGroup",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/testing.rs::TestGroup"
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestOptions",
+        "canonicalPath": "TestOptions",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "seed",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "case_limit",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "output_byte_limit",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "deadline",
+                "ty": {
+                  "kind": "named",
+                  "path": "Deadline",
+                  "arguments": []
+                },
+                "layoutIndex": 3
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestReport",
+        "canonicalPath": "TestReport",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "discovered",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "passed",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "failed",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "skipped",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 3
+              },
+              {
+                "name": "failures",
+                "ty": {
+                  "kind": "named",
+                  "path": "List",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "TestFailure",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 4
+              },
+              {
+                "name": "skips",
+                "ty": {
+                  "kind": "named",
+                  "path": "List",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "TestSkip",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 5
+              },
+              {
+                "name": "not_run",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 6
+              },
+              {
+                "name": "excluded",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 7
+              },
+              {
+                "name": "error",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "TestFailure",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 8
+              },
+              {
+                "name": "cases",
+                "ty": {
+                  "kind": "named",
+                  "path": "List",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "TestCaseResult",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 9
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "type:TestSkip",
+        "canonicalPath": "TestSkip",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "runner",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "reason",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 0
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.assert",
+        "canonicalPath": "std.testing.assert",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.assert_equal",
+        "canonicalPath": "std.testing.assert_equal",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.assert_error",
+        "canonicalPath": "std.testing.assert_error",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.assert_match",
+        "canonicalPath": "std.testing.assert_match",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.fixture.capture_stdio",
+        "canonicalPath": "std.testing.fixture.capture_stdio",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.fixture.cleanup",
+        "canonicalPath": "std.testing.fixture.cleanup",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.fixture.fake_clock",
+        "canonicalPath": "std.testing.fixture.fake_clock",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.fixture.fake_network",
+        "canonicalPath": "std.testing.fixture.fake_network",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.fixture.seeded_random",
+        "canonicalPath": "std.testing.fixture.seeded_random",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.fixture.temp_dir",
+        "canonicalPath": "std.testing.fixture.temp_dir",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.fixture.use",
+        "canonicalPath": "std.testing.fixture.use",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing.fixture",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "fixture",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.group",
+        "canonicalPath": "std.testing.group",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.render",
+        "canonicalPath": "std.testing.render",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.run",
+        "canonicalPath": "std.testing.run",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.run_with",
+        "canonicalPath": "std.testing.run_with",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.skip",
+        "canonicalPath": "std.testing.skip",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.test",
+        "canonicalPath": "std.testing.test",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      },
+      {
+        "key": "value:std.testing.test_with_id",
+        "canonicalPath": "std.testing.test_with_id",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.testing",
+        "catalogFamily": "testing-tooling",
+        "subfamily": "assertion",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/testing/reference.md"
+      }
+    ],
+    "frontend": [
+      {
+        "surfaceKey": "constructor:ReportFormat::Human",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:ReportFormat"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:ReportFormat::Json",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:ReportFormat"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:TestCaseStatus::Excluded",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestCaseStatus"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:TestCaseStatus::Failed",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestCaseStatus"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:TestCaseStatus::NotRun",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestCaseStatus"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:TestCaseStatus::Passed",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestCaseStatus"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:TestCaseStatus::Skipped",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestCaseStatus"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:CaptureLimits",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:CapturedStdio",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:FakeClock",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:FakeNetwork",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Fixture",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:Pattern",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:ReportFormat",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestAttempt",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestCase",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestCaseResult",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestCaseStatus",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestContext",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestFailure",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestGroup",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestOptions",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestReport",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:TestSkip",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "value:std.testing.assert",
+        "signature": {
+          "id": "std-testing-assert-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "condition",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bool"
+              }
+            },
+            {
+              "name": "message",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "TestFailure",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.assert_equal",
+        "signature": {
+          "id": "std-testing-assert_equal-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": [
+                "Eq",
+                "Debug"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "actual",
+              "ty": {
+                "kind": "variable",
+                "name": "T"
+              }
+            },
+            {
+              "name": "expected",
+              "ty": {
+                "kind": "variable",
+                "name": "T"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "TestFailure",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.testing.assert_equal.constraint-scheme-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.assert_error",
+        "signature": {
+          "id": "std-testing-assert_error-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "E",
+              "constraints": [
+                "Debug"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "result",
+              "ty": {
+                "kind": "named",
+                "path": "Result",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "E"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "E"
+              },
+              {
+                "kind": "named",
+                "path": "TestFailure",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.testing.assert_error.constraint-scheme-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.assert_match",
+        "signature": {
+          "id": "std-testing-assert_match-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": [
+                "Debug"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "variable",
+                "name": "T"
+              }
+            },
+            {
+              "name": "pattern",
+              "ty": {
+                "kind": "named",
+                "path": "Pattern",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "TestFailure",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.testing.assert_match.constraint-scheme-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:Pattern"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.capture_stdio",
+        "signature": {
+          "id": "std-testing-fixture-capture_stdio-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "named",
+                "path": "TestContext",
+                "arguments": []
+              }
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "named",
+                "path": "CaptureLimits",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Fixture",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "CapturedStdio",
+                    "arguments": []
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "TestFailure",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "io",
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestContext"
+          },
+          {
+            "kind": "surface",
+            "key": "type:CaptureLimits"
+          },
+          {
+            "kind": "surface",
+            "key": "type:Fixture"
+          },
+          {
+            "kind": "surface",
+            "key": "type:CapturedStdio"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.cleanup",
+        "signature": {
+          "id": "std-testing-fixture-cleanup-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "fixture",
+              "ty": {
+                "kind": "named",
+                "path": "Fixture",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "TestFailure",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:Fixture"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.fake_clock",
+        "signature": {
+          "id": "std-testing-fixture-fake_clock-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "named",
+                "path": "TestContext",
+                "arguments": []
+              }
+            },
+            {
+              "name": "start",
+              "ty": {
+                "kind": "named",
+                "path": "Instant",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Fixture",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "FakeClock",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "test",
+              "time"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestContext"
+          },
+          {
+            "kind": "surface",
+            "key": "type:Fixture"
+          },
+          {
+            "kind": "surface",
+            "key": "type:FakeClock"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.fake_network",
+        "signature": {
+          "id": "std-testing-fixture-fake_network-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "named",
+                "path": "TestContext",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Fixture",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "FakeNetwork",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "net",
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestContext"
+          },
+          {
+            "kind": "surface",
+            "key": "type:Fixture"
+          },
+          {
+            "kind": "surface",
+            "key": "type:FakeNetwork"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.seeded_random",
+        "signature": {
+          "id": "std-testing-fixture-seeded_random-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "named",
+                "path": "TestContext",
+                "arguments": []
+              }
+            },
+            {
+              "name": "seed",
+              "ty": {
+                "kind": "named",
+                "path": "UInt",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Fixture",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Rng",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "random",
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestContext"
+          },
+          {
+            "kind": "surface",
+            "key": "type:Fixture"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.temp_dir",
+        "signature": {
+          "id": "std-testing-fixture-temp_dir-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "named",
+                "path": "TestContext",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Fixture",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "TempDir",
+                    "arguments": []
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "TestFailure",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "io",
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestContext"
+          },
+          {
+            "kind": "surface",
+            "key": "type:Fixture"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.use",
+        "signature": {
+          "id": "std-testing-fixture-use-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "U",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "fixture",
+              "ty": {
+                "kind": "named",
+                "path": "Fixture",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "run",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "variable",
+                      "name": "U"
+                    },
+                    {
+                      "kind": "named",
+                      "path": "TestFailure",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "U"
+              },
+              {
+                "kind": "named",
+                "path": "TestFailure",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:Fixture"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.group",
+        "signature": {
+          "id": "std-testing-group-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "name",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            },
+            {
+              "name": "tests",
+              "ty": {
+                "kind": "named",
+                "path": "List",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "TestCase",
+                    "arguments": []
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "TestGroup",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestCase"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestGroup"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.render",
+        "signature": {
+          "id": "std-testing-render-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "report",
+              "ty": {
+                "kind": "named",
+                "path": "TestReport",
+                "arguments": []
+              }
+            },
+            {
+              "name": "format",
+              "ty": {
+                "kind": "named",
+                "path": "ReportFormat",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestReport"
+          },
+          {
+            "kind": "surface",
+            "key": "type:ReportFormat"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.run",
+        "signature": {
+          "id": "std-testing-run-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "tests",
+              "ty": {
+                "kind": "named",
+                "path": "List",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "TestCase",
+                    "arguments": []
+                  }
+                ]
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "TestOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "TestReport",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestCase"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestOptions"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestReport"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.run_with",
+        "signature": {
+          "id": "std-testing-run_with-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "tests",
+              "ty": {
+                "kind": "named",
+                "path": "List",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "TestCase",
+                    "arguments": []
+                  }
+                ]
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "TestOptions",
+                "arguments": []
+              }
+            },
+            {
+              "name": "selected_ids",
+              "ty": {
+                "kind": "named",
+                "path": "Option",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "List",
+                    "arguments": [
+                      {
+                        "kind": "primitive",
+                        "primitive": "string"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "retries",
+              "ty": {
+                "kind": "named",
+                "path": "UInt",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "TestReport",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [
+              "test"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "borrowed",
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestCase"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestOptions"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestReport"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.skip",
+        "signature": {
+          "id": "std-testing-skip-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "reason",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "TestSkip",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestSkip"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.test",
+        "signature": {
+          "id": "std-testing-test-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "name",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            },
+            {
+              "name": "body",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "TestContext",
+                    "arguments": []
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "primitive",
+                      "primitive": "unit"
+                    },
+                    {
+                      "kind": "named",
+                      "path": "TestFailure",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "TestCase",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestContext"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestCase"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.testing.test_with_id",
+        "signature": {
+          "id": "std-testing-test_with_id-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "id",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            },
+            {
+              "name": "name",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            },
+            {
+              "name": "body",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "TestContext",
+                    "arguments": []
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Option",
+                      "arguments": [
+                        {
+                          "kind": "named",
+                          "path": "TestSkip",
+                          "arguments": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "named",
+                      "path": "TestFailure",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "TestCase",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:TestContext"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestFailure"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestCase"
+          },
+          {
+            "kind": "surface",
+            "key": "type:TestSkip"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      }
+    ],
+    "execution": [
+      {
+        "surfaceKey": "value:std.testing.assert",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.assert"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.assert_equal",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.assert_equal"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.assert_error",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.assert_error"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.assert_match",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.assert_match"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.capture_stdio",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.fixture.capture_stdio"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.cleanup",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.fixture.cleanup"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.fake_clock",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.fixture.fake_clock"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.fake_network",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.fixture.fake_network"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.seeded_random",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.fixture.seeded_random"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.temp_dir",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.fixture.temp_dir"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.fixture.use",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.fixture.use"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.group",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.group"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.render",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.render"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.run",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.run"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.run_with",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.run_with"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.skip",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.skip"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.test",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.test"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.testing.test_with_id",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.testing.test_with_id"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "exact v3 signature",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [
+                  "libraries/std/testing/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 public MIR evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 fixed-pipeline evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 native AOT",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 JIT evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2 interpreter evidence",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable provider is absent",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C1 provider implementation",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "C2 fail-close",
+                "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/testing.rs"
+          ],
+          "requiredEngines": [
+            "frontend"
+          ],
+          "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      }
+    ],
+    "artifactAbis": [
+      {
+        "abiKey": "abi:value:std.testing.assert",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.assert"
+        },
+        "logicalOperation": "std.testing.assert",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "condition",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "bool"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "message",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_assert_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.assert_equal",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.assert_equal"
+        },
+        "logicalOperation": "std.testing.assert_equal",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "actual",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "expected",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_assert_equal_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.assert_error",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.assert_error"
+        },
+        "logicalOperation": "std.testing.assert_error",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "result",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_assert_error_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.assert_match",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.assert_match"
+        },
+        "logicalOperation": "std.testing.assert_match",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "pattern",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_assert_match_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.fixture.capture_stdio",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.fixture.capture_stdio"
+        },
+        "logicalOperation": "std.testing.fixture.capture_stdio",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_fixture_capture_stdio_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.fixture.cleanup",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.fixture.cleanup"
+        },
+        "logicalOperation": "std.testing.fixture.cleanup",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "fixture",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_fixture_cleanup_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.fixture.fake_clock",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.fixture.fake_clock"
+        },
+        "logicalOperation": "std.testing.fixture.fake_clock",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "start",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_fixture_fake_clock_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.fixture.fake_network",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.fixture.fake_network"
+        },
+        "logicalOperation": "std.testing.fixture.fake_network",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_fixture_fake_network_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.fixture.seeded_random",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.fixture.seeded_random"
+        },
+        "logicalOperation": "std.testing.fixture.seeded_random",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "seed",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_fixture_seeded_random_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.fixture.temp_dir",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.fixture.temp_dir"
+        },
+        "logicalOperation": "std.testing.fixture.temp_dir",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "context",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_fixture_temp_dir_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.fixture.use",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.fixture.use"
+        },
+        "logicalOperation": "std.testing.fixture.use",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "fixture",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "run",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_fixture_use_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.group",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.group"
+        },
+        "logicalOperation": "std.testing.group",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "name",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "tests",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_group_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.render",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.render"
+        },
+        "logicalOperation": "std.testing.render",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "report",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "format",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u32"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_render_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v2",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.run",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.run"
+        },
+        "logicalOperation": "std.testing.run",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "tests",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_run_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v2",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.run_with",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.run_with"
+        },
+        "logicalOperation": "std.testing.run_with",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "tests",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "selected_ids",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "retries",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_run_with_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.skip",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.skip"
+        },
+        "logicalOperation": "std.testing.skip",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "reason",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_skip_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.test",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.test"
+        },
+        "logicalOperation": "std.testing.test",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "name",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "body",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_test_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.testing.test_with_id",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.testing.test_with_id"
+        },
+        "logicalOperation": "std.testing.test_with_id",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "id",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "name",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "body",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_testing_test_with_id_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-testing-v1",
+            "sourceOwner": "runtime/src/testing.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/testing.rs",
+        "nativeOwner": "not-applicable"
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_eof()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_eof1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_eof\", args: [] }]",
+    "kind": "ParseEof",
+    "operand": "%parse_eof1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_run_config_default()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_run_config_default1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_run_config_default\", args: [] }]",
+    "kind": "ParseRunConfigDefault",
+    "operand": "%parse_run_config_default1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare {ptr, ptr} @reml_private_parse_run_with_span_v1(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_private_parse_run_with_span_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"null\")] }]",
+    "kind": "ParseRun",
+    "operand": "%parse_run2",
+    "type": "{ptr, ptr}"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare {ptr, ptr} @reml_private_parse_run_with_span_v1(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_private_parse_run_with_span_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRun",
+    "operand": "%parse_run2",
+    "type": "{ptr, ptr}"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare {ptr, ptr} @reml_private_parse_run_with_span_v1(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_private_parse_run_with_span_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRun",
+    "operand": "%parse_run2",
+    "type": "{ptr, ptr}"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_run_partial(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_partial2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_run_partial\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"null\")] }]",
+    "kind": "ParseRunPartial",
+    "operand": "%parse_run_partial2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_run_partial(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_partial2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_run_partial\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRunPartial",
+    "operand": "%parse_run_partial2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_run_partial(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_partial2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_run_partial\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRunPartial",
+    "operand": "%parse_run_partial2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare {ptr, ptr} @reml_std_parse_run_with_cst(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_with_cst2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_std_parse_run_with_cst\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"null\")] }]",
+    "kind": "ParseRunWithCst",
+    "operand": "%parse_run_with_cst2",
+    "type": "{ptr, ptr}"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare {ptr, ptr} @reml_std_parse_run_with_cst(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_with_cst2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_std_parse_run_with_cst\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRunWithCst",
+    "operand": "%parse_run_with_cst2",
+    "type": "{ptr, ptr}"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare {ptr, ptr} @reml_std_parse_run_with_cst(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_with_cst2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_std_parse_run_with_cst\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseRunWithCst",
+    "operand": "%parse_run_with_cst2",
+    "type": "{ptr, ptr}"
+  }
+]

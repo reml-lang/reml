@@ -1,0 +1,29 @@
+module Examples.Practical.StdNet.UdpRecv
+
+// role: current practical representative for Udp.bind/recv_from
+use std as Core
+use std.net.socket.udp as Udp
+use std.net.url as Url
+
+fn parse_udp_url(text: string) -> Result<Url, NetError> {
+  match Url.parse(text) with
+  | Ok(url) -> Ok(url)
+  | Err(_) -> Err({
+      kind: NetErrorKind.InvalidAddress,
+      message: "invalid address",
+      diagnostic_key: "net.address.invalid",
+      retryable: false,
+      url: None,
+    })
+}
+
+fn recv_once() -> Result<Datagram, NetError> {  // effect {net}
+  let bind_url = try parse_udp_url("udp://127.0.0.1:19001/");
+  let socket = try Udp.bind(bind_url);
+  Udp.recv_from(socket)
+}
+
+fn main() -> Result<(), NetError> {  // effect {net}
+  let _ = try recv_once();
+  Ok(())
+}

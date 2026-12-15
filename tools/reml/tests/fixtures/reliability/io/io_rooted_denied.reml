@@ -1,0 +1,14 @@
+use std.io.fs as FS
+use std.path as Path
+
+fn main() -> Int !{io, io.blocking} {
+  match FS.open_root(Path.from_string("fixture-root")) with
+  | Ok(root) ->
+    match FS.open_under(root, Path.from_string("noaccess/data.txt"), None) with
+    | Err(error) ->
+      match error.kind with
+      | IoErrorKind.PermissionDenied -> 42
+      | _ -> 1
+    | Ok(_) -> 2
+  | Err(_) -> 3
+}

@@ -1,0 +1,21 @@
+module Runtime.Smoke.CanonicalTimeClockTypes
+
+use std.time as Time
+
+fn read_wall() -> Result<Timestamp, TimeError> !{time} {
+  Time.now()
+}
+
+fn read_instant() -> Result<Instant, TimeError> !{time} {
+  Time.instant_now()
+}
+
+fn main() -> Int !{time} {
+  match read_wall() with
+  | Err(_) -> 1
+  | Ok(_) -> match read_instant() with
+    | Err(_) -> 2
+    | Ok(start) -> match Time.elapsed(start) with
+      | Err(_) -> 3
+      | Ok(duration) -> if duration.seconds >= 0 { 0 } else { 4 }
+}

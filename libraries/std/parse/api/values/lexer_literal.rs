@@ -1,0 +1,31 @@
+use super::*;
+pub(super) fn contract() -> StdlibContractV3 {
+    unit_contract(
+        "07-lexer-literal-numeric-string-unicode",
+        &[
+            "std.parse.char_lit",
+            "std.parse.float",
+            "std.parse.forbid_bidi_controls",
+            "std.parse.grapheme",
+            "std.parse.identifier_profile.ascii_compat",
+            "std.parse.identifier_profile.unicode",
+            "std.parse.int",
+            "std.parse.int10",
+            "std.parse.int_auto",
+            "std.parse.parse_f64",
+            "std.parse.parse_i64",
+            "std.parse.parse_u64",
+            "std.parse.require_nfc",
+            "std.parse.string",
+            "std.parse.string_case_insensitive",
+            "std.parse.string_lit",
+            "std.parse.string_multiline",
+            "std.parse.string_raw",
+            "std.parse.string_raw_hash",
+            "std.parse.unicode_category",
+            "std.parse.unicode_property",
+            "std.parse.unicode_script",
+            "std.parse.warn_confusable",
+        ],
+    )
+}

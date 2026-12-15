@@ -1,0 +1,13 @@
+module Spec.Matrix.S1_2.A5.KindBasic
+
+use std.errors
+
+type Box<T> = new T
+type alias BoxedInt = Box<Int>
+type alias BoxedPair = Box<(Int, Str)>
+type alias Pair<T, U> = (T, U)
+
+fn main() -> Int {
+  let _ = (1, "ok")
+  0
+}

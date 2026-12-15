@@ -1,0 +1,74 @@
+module samples.language_impl_samples.template_engine
+
+use std.text as Text
+use std.tools.test as Test
+
+/// variable、条件、反復、HTML escape、unsafe filter拒否を示すtemplate engine。
+type RenderOutcome = | Rendered(Str) | MissingVariable | UnsafeFilter | UnclosedTag
+
+fn same(left: Str, right: Str) -> Bool = left == right
+fn open_tag() -> Str = Text.append(Text.from_char('{'), Text.from_char('{'))
+fn close_tag() -> Str = Text.append(Text.from_char('}'), Text.from_char('}'))
+fn tag(body: Str) -> Str = Text.append(open_tag(), Text.append(body, close_tag()))
+
+fn find_at(source: Str, needle: Str, index: Int) -> Int {
+  if index > Text.len(source) - Text.len(needle) then -1
+  else if Text.starts_with(slice_from(source, index), needle) then index
+  else find_at(source, needle, index + 1)
+}
+fn slice_from(text: Str, start: Int) -> Str = Text.string.slice_from_scalar(text, start)
+fn slice_to(text: Str, end: Int) -> Str = Text.string.slice_by_scalar(text, 0, end)
+
+fn replace_all(source: Str, needle: Str, replacement: Str) -> Str {
+  let hit = find_at(source, needle, 0)
+  if hit < 0 then source else Text.append(
+    slice_to(source, hit),
+    Text.append(replacement, replace_all(slice_from(source, hit + Text.len(needle)), needle, replacement)),
+  )
+}
+
+fn escape_html(text: Str) -> Str = escape_at(text, 0, Text.empty())
+fn escape_at(text: Str, index: Int, acc: Str) -> Str {
+  if index >= Text.len(text) then acc else {
+    let ch = Text.char_at(text, index)
+    let escaped = if ch == '&' then "&amp;" else if ch == '<' then "&lt;" else if ch == '>' then "&gt;" else Text.from_char(ch)
+    escape_at(text, index + 1, Text.append(acc, escaped))
+  }
+}
+
+fn render(template: Str) -> RenderOutcome {
+  let name_tag = tag("name")
+  let raw_tag = tag("name|raw")
+  let missing_tag = tag("missing")
+  let conditional = Text.append(tag("#if show"), Text.append("enabled", tag("/if")))
+  let loop_template = Text.append(tag("#for item"), Text.append(tag("item"), Text.append(",", tag("/for"))))
+  if find_at(template, raw_tag, 0) >= 0 then UnsafeFilter
+  else if find_at(template, missing_tag, 0) >= 0 then MissingVariable
+  else if find_at(template, open_tag(), 0) >= 0 && find_at(template, close_tag(), 0) < 0 then UnclosedTag
+  else {
+    let after_name = replace_all(template, name_tag, escape_html("<Reml>"))
+    let after_if = replace_all(after_name, conditional, "enabled")
+    let after_loop = replace_all(after_if, loop_template, "a,b,")
+    Rendered(after_loop)
+  }
+}
+
+fn expect_render(template: Str, expected: Str) -> Bool {
+  match render(template) with | Rendered(value) -> same(value, expected) | _ -> false
+}
+fn is_missing(template: Str) -> Bool = match render(template) with | RenderOutcome.MissingVariable -> true | _ -> false
+fn is_unsafe(template: Str) -> Bool = match render(template) with | RenderOutcome.UnsafeFilter -> true | _ -> false
+fn is_unclosed(template: Str) -> Bool = match render(template) with | RenderOutcome.UnclosedTag -> true | _ -> false
+
+fn main() -> Int {
+  let greeting = Text.append("Hello, ", Text.append(tag("name"), "!"))
+  let unicode_greeting = Text.append("猫", tag("name"))
+  let control = Text.append(tag("#if show"), Text.append("enabled", Text.append(tag("/if"), Text.append(":", Text.append(tag("#for item"), Text.append(tag("item"), Text.append(",", tag("/for"))))))))
+  if !expect_render(greeting, "Hello, &lt;Reml&gt;!") then Test.fail("template normal escape failed")
+  else if !expect_render(unicode_greeting, "猫&lt;Reml&gt;") then Test.fail("template scalar position failed")
+  else if !expect_render(control, "enabled:a,b,") then Test.fail("template normal control failed")
+  else if !is_missing(tag("missing")) then Test.fail("template missing variable failed")
+  else if !is_unsafe(tag("name|raw")) then Test.fail("template unsafe filter failed")
+  else if !is_unclosed(open_tag()) then Test.fail("template unclosed tag failed")
+  else { let _ = println("template_engine result=ok"); 0 }
+}

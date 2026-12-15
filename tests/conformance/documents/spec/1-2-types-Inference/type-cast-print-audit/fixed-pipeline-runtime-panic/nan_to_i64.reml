@@ -1,0 +1,8 @@
+module SpecAudit.TypeCastPrint.RuntimePanic.NaNToI64
+
+fn main() -> Int {
+  let value = 0.0 / 0.0
+  let truncated = value as Int64
+  let _ = truncated
+  0
+}

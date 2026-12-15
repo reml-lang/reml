@@ -1,0 +1,14 @@
+module Runtime.Smoke.AuthoringDeterministicHostEnvironment
+
+fn main() -> Int {
+  match std.system.env.get("AUTHORING_HOST_VALUE") with
+  | Ok(Some(value)) ->
+      if value == "fixed" then {
+        let _ = println("authoring_deterministic_host_environment result=ok")
+        0
+      } else {
+        1
+      }
+  | Ok(Option.None) -> 2
+  | Err(_) -> 3
+}

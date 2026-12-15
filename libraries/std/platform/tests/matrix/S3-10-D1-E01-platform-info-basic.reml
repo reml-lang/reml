@@ -1,0 +1,30 @@
+module Spec.Matrix.S3_10.D1.PlatformInfoBasic
+
+use std.platform.system.env as Env
+
+
+type PlatformInfo = {
+  os: Str,
+  arch: Str,
+  family: Str,
+  capabilities: List<Str>,
+}
+
+type Capability = Str
+
+fn Env.platform_info() -> PlatformInfo = {
+  os: "macos",
+  arch: "aarch64",
+  family: "unix",
+  capabilities: ["runtime.async"],
+}
+
+fn Env.has_capability(_cap: Capability) -> Bool =
+  true
+
+fn main() -> Int {
+  let info = Env.platform_info()
+  let _ = info.capabilities
+  let _ = Env.has_capability("runtime.async")
+  0
+}

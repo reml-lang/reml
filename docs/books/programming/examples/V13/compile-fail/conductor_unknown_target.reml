@@ -1,0 +1,13 @@
+module Book.V13.ConductorUnknownTarget
+
+fn stage() -> int = 1
+
+conductor pipeline { source: Int := stage() }
+
+@conductor_contract_target("missing")
+fn contract() -> ConductorCapabilityContract = {
+  requirements: List.empty(),
+  manifest_path: None,
+}
+
+fn main() -> int { 0 }

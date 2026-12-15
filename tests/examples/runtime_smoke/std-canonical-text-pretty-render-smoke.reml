@@ -1,0 +1,16 @@
+module Runtime.Smoke.StdCanonicalTextPrettyRender
+
+use std.text.pretty as Pretty
+
+fn main() -> Int {
+  let _ = println("[std-canonical-text-pretty-render] start")
+  let rendered = Pretty.render(Pretty.text("answer"), 80)
+  let _ = println(rendered)
+  if rendered == "answer" then {
+    let _ = println("[std-canonical-text-pretty-render] checkpoint: rendered")
+    let _ = println("[std-canonical-text-pretty-render] end")
+    0
+  } else {
+    1
+  }
+}

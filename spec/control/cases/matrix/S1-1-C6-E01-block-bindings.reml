@@ -1,0 +1,12 @@
+module Spec.Matrix.S1_1.C6.BlockBindings
+
+use std.errors
+
+fn main() -> Int {
+  let total = {
+    var acc: Int = 0
+    acc = acc + 1
+    acc
+  }
+  total
+}

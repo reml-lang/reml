@@ -1,0 +1,31 @@
+module Spec.Matrix.S3_3.C1.NormalizationBasics
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type NormalizationForm =
+  | NFC
+  | NFD
+  | NFKC
+  | NFKD
+
+type alias UnicodeError = { kind: UnicodeErrorKind, message: Str }
+
+type UnicodeErrorKind =
+  | InvalidUtf8
+  | UnsupportedScalar
+  | UnsupportedLocale
+
+fn normalize(string: Str, form: NormalizationForm) -> Result<Str, UnicodeError> =
+  Ok(string)
+
+fn is_normalized(str: Str, form: NormalizationForm) -> Bool =
+  true
+
+fn prepare_identifier(str: Str) -> Result<Str, UnicodeError> =
+  Ok(str)
+
+fn main() -> Bool {
+  is_normalized("id", NFC)
+}

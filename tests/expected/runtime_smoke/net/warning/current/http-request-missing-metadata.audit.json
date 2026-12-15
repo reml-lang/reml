@@ -1,0 +1,11 @@
+{
+  "event.kind": "net.audit.missing_metadata",
+  "event.domain": "std.net",
+  "capability": "net.http.client",
+  "severity": "warning",
+  "helper": "std.net.http",
+  "module": "std.net",
+  "source.event_kind": "net.http.request",
+  "missing.keys": ["net.method", "net.url"],
+  "net.url": null
+}

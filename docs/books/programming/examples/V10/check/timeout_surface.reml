@@ -1,0 +1,8 @@
+module Book.V10.TimeoutSurface
+
+use std.concurrency.task as Task
+
+fn main() -> string {
+  let _: (Future<()>, Duration) -> Future<Result<(), AsyncError>> = Task.timeout
+  "task:timeout"
+}

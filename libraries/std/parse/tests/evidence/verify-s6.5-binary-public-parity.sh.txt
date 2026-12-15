@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_INPUT="${1:-.}"
+ROOT=$(cd "$ROOT_INPUT" && pwd)
+RUN_ID="${REML_S6_5_RUN_ID:-PH6-S6.5-$(date '+%Y%m%dT%H%M%S%z')}"
+PLAN="$ROOT/docs/plans/reml-std-parse-production-hardening-20260829"
+REPORT="$ROOT/reports/build-artifacts/std-parse-production-hardening/$RUN_ID"
+SOURCE="$ROOT/tests/examples/runtime_smoke/std-parse-binary-breadth-ph6-smoke.reml"
+CASE="$REPORT/binary-breadth"
+FRONTEND="$ROOT/compiler/frontend/target/debug/reml_frontend"
+INTERPRETER="$ROOT/compiler/interpreter/target/debug/reml_mir_run"
+BACKEND="$ROOT/compiler/backend/llvm/target/debug/reml_backend"
+LLC="${REML_LLVM_LLC:-/opt/homebrew/opt/llvm@19/bin/llc}"
+CLANG="${REML_CLANG:-/opt/homebrew/opt/llvm@19/bin/clang}"
+
+test ! -e "$REPORT" || { echo "refusing to overwrite existing run: $REPORT" >&2; exit 2; }
+mkdir -p "$CASE"
+
+rustc --edition=2021 "$PLAN/scripts/build-surface-inventory.rs" -o "$REPORT/build-surface-inventory"
+"$REPORT/build-surface-inventory" generate "$ROOT" "$REPORT/current-surface.csv" \
+  >"$REPORT/surface.log" 2>&1
+test "$(awk -F, 'NR > 1 { count++ } END { print count+0 }' "$REPORT/current-surface.csv")" = 209
+for operation in signed unsigned_wide bit_fields bit_pattern varint varint_wide zigzag magic crc32; do
+  grep -Fq "\"std.parse.bytes.$operation\",\"direct_native\"" "$REPORT/current-surface.csv"
+done
+grep -Fq '"canonicalPath": "BinaryUInt"' \
+  "$ROOT/compiler/contracts/data/stdlib/v3/families/parse.json"
+
+cargo test --offline --manifest-path "$ROOT/compiler/contracts/Cargo.toml" --lib \
+  >"$REPORT/contracts-tests.log" 2>&1
+cargo test --offline --manifest-path "$ROOT/compiler/parse-plan/Cargo.toml" --lib \
+  stream::tests::binary_parser_coverage_matches_byte_batch_at_every_split -- --exact --nocapture \
+  >"$REPORT/stream-every-split.log" 2>&1
+grep -Fxq 'running 1 test' "$REPORT/stream-every-split.log"
+
+cargo build --offline --manifest-path "$ROOT/compiler/frontend/Cargo.toml" --bin reml_frontend \
+  >"$REPORT/frontend-build.log" 2>&1
+cargo build --offline --manifest-path "$ROOT/compiler/interpreter/Cargo.toml" --bin reml_mir_run \
+  >"$REPORT/interpreter-build.log" 2>&1
+cargo build --offline --manifest-path "$ROOT/compiler/backend/llvm/Cargo.toml" --bin reml_backend \
+  >"$REPORT/backend-build.log" 2>&1
+cargo build --offline --manifest-path "$ROOT/compiler/runtime/Cargo.toml" \
+  >"$REPORT/runtime-build.log" 2>&1
+
+MIR="$CASE/binary-breadth.mir.json"
+LLVM="$CASE/binary-breadth.ll"
+OBJECT="$CASE/binary-breadth.o"
+BINARY="$CASE/binary-breadth"
+"$FRONTEND" --emit-mir "$MIR" "$SOURCE" >"$CASE/frontend.log" 2>&1
+"$INTERPRETER" "$MIR" --print-main-result >"$CASE/mir.stdout.log" 2>"$CASE/mir.stderr.log"
+"$BACKEND" --mir "$MIR" --emit-llvm "$LLVM" --target native >"$CASE/backend.log" 2>&1
+"$LLC" -filetype=obj "$LLVM" -o "$OBJECT" >"$CASE/llc.log" 2>&1
+
+SDKROOT_VALUE="${REML_SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
+"$CLANG" -isysroot "$SDKROOT_VALUE" -Wl,-syslibroot,"$SDKROOT_VALUE" \
+  "$OBJECT" "$ROOT/compiler/runtime/target/debug/libreml_runtime.a" \
+  "$ROOT/compiler/runtime/native/build/libreml_runtime.a" \
+  -Wl,-u,_reml_runtime_unicode_to_casefold \
+  -framework CoreFoundation -framework CoreServices -lSystem -o "$BINARY" \
+  >"$CASE/link.log" 2>&1
+"$BINARY" >"$CASE/native.stdout.log" 2>"$CASE/native.stderr.log"
+cmp "$CASE/mir.stdout.log" "$CASE/native.stdout.log" >"$CASE/stdout.diff"
+grep -Fq 'std.parse binary breadth=ok' "$CASE/native.stdout.log"
+
+shasum -a 256 \
+  "$SOURCE" \
+  "$ROOT/compiler/contracts/src/stdlib/v3/declaration_catalog/parse.rs" \
+  "$ROOT/compiler/contracts/src/stdlib/v3/parse_values_catalog/binary_breadth.rs" \
+  "$ROOT/compiler/frontend/src/typeck/driver/stdlib_surface/values/parse.rs" \
+  "$ROOT/compiler/interpreter/src/lib.rs" \
+  "$ROOT/compiler/parse-plan/src/lib.rs" \
+  "$ROOT/compiler/parse-plan/src/stream.rs" \
+  "$ROOT/compiler/runtime/src/parse/ffi.rs" \
+  "$ROOT/compiler/backend/llvm/src/generated/stdlib_v3/parse.rs" \
+  "$0" >"$REPORT/sha256.txt"
+
+{
+  echo 'schema=reml.std.parse.binary-public-parity/1'
+  echo 'public_types=1/1'
+  echo 'public_operations=9/9'
+  echo 'surface_total=209'
+  echo 'contract_route=direct_native:9/9'
+  echo 'mir=pass'
+  echo 'native_aot=pass'
+  echo 'stdout_differential=0'
+  echo 'stream_every_split=9/9'
+  echo 'signed;wide;bit_fields;bit_pattern;varint;zigzag;magic;crc32=pass'
+  echo 'linux_validation=excluded_by_scope'
+  echo 'time_dependent_security_closeout=excluded_by_scope'
+  echo 'result=pass'
+  echo "run_id=$RUN_ID"
+} >"$REPORT/summary.txt"
+
+echo "S6.5 binary public parity passed: $RUN_ID"

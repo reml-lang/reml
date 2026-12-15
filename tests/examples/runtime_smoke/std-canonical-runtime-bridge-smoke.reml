@@ -1,0 +1,27 @@
+module Runtime.Smoke.StdCanonicalRuntimeBridge
+
+use std.system.runtime as Runtime
+
+type RuntimeBridgeId = Str
+type RuntimeBridgeDescriptor = Str
+
+fn build_bridge_id() -> RuntimeBridgeId {
+  "bridge_abi.bridge.sample"
+}
+
+fn build_bridge_descriptor() -> RuntimeBridgeDescriptor {
+  build_bridge_id()
+}
+
+fn bridge_abi_bridge_flow() -> Int {
+  let descriptor = build_bridge_descriptor()
+  let id = build_bridge_id()
+  let _ = Runtime.register_bridge(descriptor)
+  let _ = Runtime.describe_bridge(id)
+  let _ = Runtime.acquire_bridge(id)
+  0
+}
+
+fn main() -> Int {
+  bridge_abi_bridge_flow()
+}

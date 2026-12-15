@@ -1,0 +1,93 @@
+module Examples.RuntimeSmoke.StdCanonicalMathLifecycleSmoke
+
+use std.collections.list as List
+
+fn samples() -> Iter<Float> {
+  List.iter(
+    List.push_back(
+      List.push_back(
+        List.push_back(List.empty(), 1.0),
+        2.0
+      ),
+      3.0
+    )
+  )
+}
+
+fn points() -> Iter<(Float, Float)> {
+  List.iter(
+    List.push_back(
+      List.push_back(
+        List.push_back(List.empty(), (1.0, 3.0)),
+        (2.0, 5.0)
+      ),
+      (3.0, 7.0)
+    )
+  )
+}
+
+fn buckets() -> List<HistogramBucket> {
+  List.push_back(
+    List.push_back(
+      List.empty(),
+      { label: "low", min: 0.0, max: 2.0 }
+    ),
+    { label: "high", min: 2.0, max: 4.0 }
+  )
+}
+
+fn percentile_points() -> List<Float> {
+  List.push_back(
+    List.push_back(List.empty(), 0.0),
+    0.5
+  )
+}
+
+fn histogram_fields_ok() -> Bool {
+  match std.math.histogram(samples(), buckets()) with
+  | Ok(states) ->
+    match List.head(states) with
+    | Some(state) ->
+      state.bucket.label == "low" &&
+        state.bucket.min == 0.0 &&
+        state.bucket.max == 2.0 &&
+        Option.is_some(state.sum)
+    | Option.None -> false
+  | Err(_) -> false
+}
+
+fn linear_model_fields_ok() -> Bool {
+  match std.math.linear_regression(points()) with
+  | Ok(model) ->
+    model.slope == 2.0 &&
+      model.intercept == 1.0 &&
+      model.r_squared == 1.0
+  | Err(_) -> false
+}
+
+fn main() -> Int {
+  let mean = std.math.mean(samples())
+  let variance = std.math.variance(samples())
+  let percentile = std.math.percentile(samples(), 0.5)
+  let z_score = std.math.z_score(3.0, 2.0, 1.0)
+  let rolling = std.math.rolling_average(2, samples())
+  let histogram = std.math.histogram(samples(), buckets())
+  let quantiles = std.math.quantiles(samples(), percentile_points())
+  let correlation = std.math.correlation(samples(), samples())
+  let regression = std.math.linear_regression(points())
+
+  if !Result.is_ok(mean) { 11 }
+  else if !Result.is_ok(variance) { 12 }
+  else if !Option.is_some(percentile) { 13 }
+  else if !Option.is_some(z_score) { 14 }
+  else if !Result.is_ok(histogram) { 15 }
+  else if !Result.is_ok(quantiles) { 16 }
+  else if !Result.is_ok(correlation) { 17 }
+  else if !Result.is_ok(regression) { 18 }
+  else if !histogram_fields_ok() { 19 }
+  else if !linear_model_fields_ok() { 20 }
+  else {
+    let _ = rolling
+    0
+  }
+}

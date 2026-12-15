@@ -1,0 +1,13 @@
+fn copy(values: &write i64[], destination: i64, source: i64) -> () {
+  values[destination] = values[source] + 1
+}
+
+fn main() -> i64 {
+  var values = [20, 21]
+  defer {
+    if values[0] == 22 then { let _ = std.io.println("先行する更新を確認") }
+  }
+  copy(values, 0, 1)
+  copy(values, 2, 0)
+  0
+}

@@ -1,0 +1,7 @@
+module Spec.Matrix.S2_6.B2.MergeWarningsOff
+
+use std.errors
+
+fn main() -> Int {
+  1
+}

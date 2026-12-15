@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/std-parse-evidence.schema.json",
+  "title": "Reml std.parse production evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "runId",
+    "gitCommit",
+    "contractDigest",
+    "fixtureDigest",
+    "toolchain",
+    "environment",
+    "startedAt",
+    "finishedAt",
+    "status",
+    "commands",
+    "surfaceEvidence"
+  ],
+  "properties": {
+    "schema": { "const": "reml.std-parse-evidence/1" },
+    "runId": { "type": "string", "minLength": 1 },
+    "gitCommit": { "type": "string", "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$" },
+    "contractDigest": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+    "fixtureDigest": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+    "toolchain": { "type": "string", "minLength": 1 },
+    "environment": { "type": "string", "minLength": 1 },
+    "startedAt": { "type": "string", "minLength": 1 },
+    "finishedAt": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["pass", "fail", "blocked", "stale"] },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/Command" }
+    },
+    "surfaceEvidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/SurfaceEvidence" }
+    }
+  },
+  "definitions": {
+    "Command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "argv", "exitCode", "timedOut", "logSha256"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "exitCode": { "type": ["integer", "null"] },
+        "timedOut": { "type": "boolean" },
+        "logSha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" }
+      }
+    },
+    "SurfaceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surfaceKey",
+        "operation",
+        "engine",
+        "stage",
+        "outcome",
+        "fixtureId",
+        "reasonCode",
+        "owner"
+      ],
+      "properties": {
+        "surfaceKey": { "type": "string", "pattern": "^value:std\\.parse\\." },
+        "operation": { "type": "string", "pattern": "^std\\.parse\\." },
+        "engine": {
+          "enum": ["frontend", "shared_core", "mir", "native_aot", "jit", "wasm_browser", "wasm_wasi"]
+        },
+        "stage": {
+          "enum": ["registration", "shared_core_unit", "adapter", "public_e2e", "production_corpus"]
+        },
+        "outcome": { "enum": ["pass", "fail", "blocked", "unsupported"] },
+        "fixtureId": { "type": ["string", "null"] },
+        "reasonCode": { "type": ["string", "null"] },
+        "owner": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

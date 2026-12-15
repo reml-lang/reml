@@ -1,0 +1,21 @@
+module Spec.Matrix.S1_1.C4.IfRustBlockElseIf
+
+use std.errors
+
+fn classify(n: Int) -> Int {
+  if n < 0 {
+    0
+  } else if n == 0 {
+    1
+  } else {
+    2
+  }
+}
+
+fn main() -> Int {
+  let ok =
+    classify(-2) == 0 &&
+    classify(0) == 1 &&
+    classify(3) == 2
+  if ok then 0 else 1
+}

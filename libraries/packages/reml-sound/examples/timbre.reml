@@ -1,0 +1,108 @@
+module Examples.Sound.Timbre
+use package(SoundUi).sound_ui as Ui
+use package(GuiProfile).profile.gui as Low
+use package(Draw).draw as Draw
+use package(Events).events as Events
+use package(Graph).graph as Graph
+use package(Sound).sound as Sound
+
+fn draw(canvas: &write Canvas, p: Graph.Param) -> Result<(), GuiError> {
+  try Draw.clear(canvas, Draw.size(480, 220), Draw.hex(0x102347))
+  let x = 40 + ((p.value - p.low) * 400.0 / (p.high - p.low)) as int
+  try Draw.text(canvas, Draw.point(24, 36), "星の音色", 22)
+  try Draw.text(canvas, Draw.point(24, 74), "{p.unit}    {p.value}    （刻み {p.step}）")
+  try Draw.fill(canvas, Draw.rect(40, 114, 400, 4), Draw.hex(0x324968))
+  try Draw.fill(canvas, Draw.rect(x - 7, 103, 14, 26), Draw.hex(0x61E7DC))
+  Draw.text(canvas, Draw.point(24, 180), "A で左へ    D で右へ    空白キーで再演奏", 14)
+}
+
+fn sound(pan: Graph.Control) -> Graph.Graph {
+  let shape: Graph.Shape = { attack: 384, release_at: 31200, end_at: 31680, level: 0.05 }
+  Graph.sine(Graph.hz(880.0), owner: pan.owner)
+    |> Graph.envelope(shape)
+    |> Graph.low_pass(Graph.hz(6000.0))
+    |> Graph.db(-14.0)
+    |> Graph.controlled(pan)
+    |> Graph.taps(every: 18000, count: 3, decay: 0.45, alternate: true)
+    |> Graph.output(frames: 85680)
+}
+
+fn shift(p: Graph.Param, key: string) -> Graph.Param {
+  let direction = if key == "a" then -1.0 else if key == "d" then 1.0 else 0.0
+  let x = p.value + direction * p.step
+  let value = if x < p.low then p.low else if x > p.high then p.high else x
+  p with { value }
+}
+
+fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
+    automatic: bool) -> Result<int, AudioError> {
+  if !automatic && !Result.is_ok(Low.select_renderer(win, GuiRenderer.Cpu)) then return Ok(4)
+  let pan = Graph.pan_control(owner: 1, key: 1, value: -1.0, smoothing: 240)
+  var p = pan.param
+  var dirty = true
+  loop {
+    let tone = sound(pan with { param: p })
+    try let now = Sound.next_frame(s)
+    try let voice = Graph.play(s, tone, now.index)
+    var sent = 0
+    var done = false
+    loop {
+      if sent < tone.frames {
+        var requested = tone.frames - sent
+        if automatic && sent < 12000 { requested = 12000 - sent }
+        try let left = Ui.remaining(s, win, requested)
+        sent = sent + requested - left
+        if automatic && sent == 12000 { try Graph.smooth(s, voice, pan, p.high) }
+      }
+      if dirty && !automatic {
+        let snapshot = p
+        let painted = Low.with_frame(win) with |canvas| { draw(canvas, snapshot) }
+        if !Result.is_ok(painted) then return Ok(5)
+        dirty = false
+      }
+      match Events.receive(events, if done then -1 else 2000) with
+      | Err(_) -> return Ok(6)
+      | Ok(event) -> match event.body with
+        | .Empty -> return Ok(7)
+        | .CloseRequest(request) -> { let _ = Events.reply(win, request, true); return Ok(0) }
+        | .Closed | .End -> return Ok(0)
+        | .Redraw | .Resize(_, _, _) -> { dirty = true }
+        | .Wake -> {
+            if sent == tone.frames && !done {
+              try let notices = Ui.drain(s)
+              if len(notices) != 2 then return Ok(9)
+              var last = 0
+              for notice in notices { last = notice.frame }
+              if last != now.index + sent then return Ok(8)
+              done = true
+              if automatic then return Ok(0)
+            }
+          }
+        | .KeyDown(key) -> {
+            if key.characters == " " && done then break
+            p = shift(p, key.characters)
+            if !done && sent < tone.frames { try Graph.smooth(s, voice, pan, p.value) }
+            dirty = true
+          }
+        | _ -> ()
+    }
+  }
+}
+
+fn application(automatic: bool) -> int {
+  let result = Sound.with_output(Sound.stereo()) with |s| {
+    let shown = Ui.window(s, "星の定位", (480, 220), automatic) with |session, win, events| {
+      match drive(session, win, events, automatic) with
+      | Err(e) -> { let _ = println(e.code); Ok(3) }
+      | Ok(code) -> Ok(code)
+    }
+    match shown with
+    | Err(e) -> { let _ = println(e.message); Ok(2) }
+    | Ok(code) -> Ok(code)
+  }
+  match result with
+  | Err(_) -> 1
+  | Ok(code) -> code
+}
+
+fn main() -> int = application(false)

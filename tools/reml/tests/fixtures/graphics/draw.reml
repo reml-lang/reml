@@ -1,0 +1,22 @@
+module Drawing
+use package(GuiProfile).profile.gui as Low
+use package(Draw).draw as Draw
+use package(Draw).draw.{Rect}
+
+fn block(x: int) -> Rect = Draw.rect(x, 64, 12, 12)
+fn target() -> Rect = Draw.rect(136, 58, 48, 24)
+fn hit(x: int) -> bool = Draw.encloses(target(), block(x))
+
+fn main() -> int {
+  if hit(135) || !hit(136) || !hit(172) || hit(173) then return 1
+  if !Draw.contains(target(), Draw.point(136, 58)) then return 2
+  if Draw.contains(target(), Draw.point(184, 58)) then return 3
+  if Draw.contains(target(), Draw.point(136, 82)) then return 4
+  if Draw.encloses(target(), Draw.rect(136, 58, 0, 1)) then return 5
+  if Draw.rect(0, 0, -1, 1).width != 0 then return 6
+  if Draw.argb(Draw.rgb(255, 0, 0)) != Draw.argb(.Red) then return 7
+  if Draw.argb(Draw.rgba(-1, 256, 0, 128)) != 0x8000FF00 then return 8
+  if Draw.argb(Draw.hex(0x112544)) != 0xFF112544 then return 9
+  if Draw.argb(.Transparent) != 0 || Draw.argb(.White) != 0xFFFFFFFF then return 10
+  42
+}

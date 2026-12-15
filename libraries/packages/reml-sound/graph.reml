@@ -1,0 +1,163 @@
+module graph
+use package(AudioProfile).profile.audio as Low
+
+// ひとつの発音に必要な有限の処理。ノード番号は1から始まる。
+pub type Param = { value: float, low: float, high: float, step: float, unit: string }
+pub type Hertz = { frequency: Param }
+pub type Position = { pan: Param }
+pub type Shape = { attack: int, release_at: int, end_at: int, level: float }
+pub type Signal = { owner: int, nodes: List<AudioNode> }
+pub type Graph = { nodes: List<AudioNode>, frames: int }
+pub type Input = { owner: int, index: int }
+
+pub fn fixed(value: float) -> Param =
+  { value, low: value, high: value, step: 0.0, unit: "" }
+
+pub fn hz(value: float) -> Hertz = { frequency: fixed(value) }
+
+pub fn position(value: float) -> Position =
+  { pan: { value, low: -1.0, high: 1.0, step: 0.1, unit: "定位" } }
+
+fn node(owner: int, kind: int, source: int, p: Param) -> AudioNode =
+  { owner, key: 0, kind, source, other: 0, value: p.value, low: p.low, high: p.high,
+    step: p.step, first: 0, second: 0, third: 0 }
+
+pub fn sine(pitch: Hertz, owner: int = 1) -> Signal =
+  { owner, nodes: [node(owner, 0, 0, pitch.frequency)] }
+
+pub fn impulse(owner: int = 1) -> Signal =
+  { owner, nodes: [node(owner, 8, 0, fixed(0.0))] }
+
+fn add(input: Signal, next: AudioNode) -> Signal =
+  { owner: input.owner, nodes: [for old in input.nodes -> old, next] }
+
+pub fn branch(input: Signal) -> Input =
+  { owner: input.owner, index: len(input.nodes) }
+
+pub fn envelope(input: Signal, shape: Shape) -> Signal {
+  let gain = node(input.owner, 1, len(input.nodes), fixed(shape.level))
+  add(input, gain with { first: shape.attack, second: shape.release_at, third: shape.end_at })
+}
+
+pub fn gain(input: Signal, scale: float) -> Signal =
+  add(input, node(input.owner, 2, len(input.nodes), fixed(scale)))
+
+pub fn db(input: Signal, decibels: float) -> Signal =
+  add(input, node(input.owner, 3, len(input.nodes), fixed(decibels)))
+
+pub fn low_pass(input: Signal, cutoff: Hertz) -> Signal =
+  add(input, node(input.owner, 4, len(input.nodes), cutoff.frequency))
+
+pub fn pan(input: Signal, position: Position) -> Signal =
+  add(input, node(input.owner, 5, len(input.nodes), position.pan))
+
+// 過去の分岐点と現在の信号を重ねる。別のグラフの分岐点は準備時に拒否する。
+pub fn mix(input: Signal, other: Input) -> Signal {
+  let merge = node(other.owner, 6, len(input.nodes), fixed(0.0))
+  add(input, merge with { other: other.index })
+}
+
+pub fn taps(input: Signal, every: int, count: int, decay: float, alternate: bool = false) -> Signal {
+  let delay = node(input.owner, 7, len(input.nodes), fixed(decay))
+  add(input, delay with { first: every, second: count, third: if alternate then 1 else 0 })
+}
+
+pub fn output(input: Signal, frames: int) -> Graph =
+  { nodes: input.nodes, frames }
+
+pub fn issue(session: &mut AudioSession, graph: Graph) -> Result<int, AudioError> =
+  Low.check_graph(session, graph.nodes, graph.frames)
+
+pub fn play(session: &mut AudioSession, graph: Graph, start: int, bus: int = 0)
+    -> Result<AudioVoice, AudioError> {
+  let cue: AudioCue = { start, bus, gain: 1.0, pan: 0.0, fade: 0, repeat: false }
+  Low.synth(session, graph.nodes, graph.frames, cue)
+}
+
+pub fn adjust(session: &mut AudioSession, voice: &AudioVoice, index: int, value: float)
+    -> Result<(), AudioError> =
+  Low.adjust(session, voice, index, value)
+
+pub type TailError = UnknownEnd | InvalidNode(int) | TooLong
+pub type Decibels = { decibels: float }
+
+pub fn khz(value: float) -> Hertz = hz(value * 1000.0)
+pub fn level(input: Signal, value: Decibels) -> Signal = db(input, value.decibels)
+
+// 0 は終端不明。分岐元をたどるので合流前の長い反射も失わない。
+pub fn output_with_tail(input: Signal) -> Result<Graph, TailError> {
+  if len(input.nodes) == 0 then return Err(.InvalidNode(1))
+  if len(input.nodes) > 64 then return Err(.InvalidNode(65))
+  var ends: List<int> = [0]
+  for i in 0..len(input.nodes) {
+    let n = input.nodes[i]
+    if n.owner != input.owner || n.source < 0 || n.source > i || n.other < 0 || n.other > i ||
+        (n.source == 0) != (n.kind == 0 || n.kind == 8) || (n.other != 0) != (n.kind == 6) {
+      return Err(.InvalidNode(i + 1))
+    }
+    var end = ends[n.source]
+    match n.kind with
+    | 0 | 4 -> { end = 0 }
+    | 8 -> { end = 1 }
+    | 1 -> {
+        if n.first < 0 || n.first > n.second || n.second >= n.third then return Err(.InvalidNode(i + 1))
+        end = n.third
+      }
+    | 2 | 3 | 5 -> ()
+    | 6 -> {
+        let other = ends[n.other]
+        if end == 0 || other == 0 { end = 0 }
+        else if other > end { end = other }
+      }
+    | 7 -> {
+        if n.first < 1 || n.second < 1 || n.second > 32 then return Err(.InvalidNode(i + 1))
+        if n.first > (4194304 - end) / n.second then return Err(.TooLong)
+        if end > 0 { end = end + n.first * n.second }
+      }
+    | _ -> return Err(.InvalidNode(i + 1))
+    if end > 4194304 then return Err(.TooLong)
+    ends = [for previous in ends -> previous, end]
+  }
+  let count = ends[len(input.nodes)]
+  if count == 0 then Err(.UnknownEnd) else Ok(output(input, count))
+}
+
+// 操作キーはグラフ内で一意にする。ノードを挿入してもキーは変わらない。
+pub type ControlKind = Volume | DecibelLevel | Cutoff | Pan
+pub type Control = { owner: int, key: int, kind: ControlKind, param: Param, smoothing: int }
+pub type RampLength = { count: int }
+
+pub fn control(owner: int, key: int, kind: ControlKind, param: Param, smoothing: int = 0) -> Control =
+  { owner, key, kind, param, smoothing }
+
+pub fn pan_control(owner: int, key: int, value: float, smoothing: int = 0) -> Control =
+  control(owner, key, ControlKind.Pan, position(value).pan, smoothing)
+
+fn operation(target: Control) -> int =
+  match target.kind with
+  | .Volume -> 2
+  | .DecibelLevel -> 3
+  | .Cutoff -> 4
+  | .Pan -> 5
+
+pub fn controlled(input: Signal, target: Control) -> Signal {
+  let owner = if target.key <= 0 || target.smoothing < 0 then 0 else target.owner
+  let n = node(owner, operation(target), len(input.nodes), target.param)
+  add(input, n with { key: target.key })
+}
+
+pub fn ramp(s: &mut AudioSession, voice: &AudioVoice, target: Control, to: float, duration: RampLength)
+    -> Result<(), AudioError> {
+  let change: AudioChange = {
+    owner: target.owner, key: target.key, kind: operation(target), value: to, frames: duration.count
+  }
+  Low.control(s, voice, change)
+}
+
+pub fn set(s: &mut AudioSession, voice: &AudioVoice, target: Control, value: float)
+    -> Result<(), AudioError> =
+  ramp(s, voice, target, value, { count: 0 })
+
+pub fn smooth(s: &mut AudioSession, voice: &AudioVoice, target: Control, value: float)
+    -> Result<(), AudioError> =
+  ramp(s, voice, target, value, { count: target.smoothing })

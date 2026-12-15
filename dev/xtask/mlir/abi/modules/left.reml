@@ -1,0 +1,4 @@
+module Left
+
+fn offset() -> i64 = 2
+pub fn adjust(value: i64) -> i64 = value + offset()

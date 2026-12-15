@@ -1,0 +1,103 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_space()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_space1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_space\", args: [] }]",
+    "kind": "ParseSpace",
+    "operand": "%parse_space1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_ok()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_ok1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_ok\", args: [] }]",
+    "kind": "ParseOk",
+    "operand": "%parse_ok1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_ok()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_ok1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_ok\", args: [] }]",
+    "kind": "ParseOk",
+    "operand": "%parse_ok1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_std_parse_ok_value(ptr)"
+    ],
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg0\")] }, Call { result: Some(\"%parse_ok2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_ok_value\", args: [(\"ptr\", \"%box1\")] }]",
+    "kind": "ParseOk",
+    "operand": "%parse_ok2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_fail(ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_fail2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_fail\", args: [(\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseFail",
+    "operand": "%parse_fail2",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_fail_error(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_fail_error1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_fail_error\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseFailError",
+    "operand": "%parse_fail_error1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_rule(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_rule2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_rule\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseRule",
+    "operand": "%parse_rule2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_label(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_label2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_label\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseLabel",
+    "operand": "%parse_label2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_rule_with(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_rule_with2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_rule_with\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseRuleWith",
+    "operand": "%parse_rule_with2",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_label_with(ptr, ptr)"
+    ],
+    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_rule_with2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_label_with\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\")] }]",
+    "kind": "ParseLabelWith",
+    "operand": "%parse_rule_with2",
+    "type": "ptr"
+  }
+]

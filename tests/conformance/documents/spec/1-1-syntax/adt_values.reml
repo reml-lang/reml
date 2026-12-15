@@ -1,0 +1,8 @@
+type User = | User { name: string, age: i64 }
+fn main() -> int {
+  let v = Some(42)
+  let u = User({ name: "Ada", age: 36 })
+  match v with
+  | Some(n) -> n
+  | Option.None -> 0
+}

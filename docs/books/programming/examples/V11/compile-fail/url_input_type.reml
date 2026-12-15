@@ -1,0 +1,8 @@
+module Book.V11.UrlInputType
+
+use std.net.url as Url
+
+fn main() -> int {
+  let _ = Url.parse(42)
+  0
+}

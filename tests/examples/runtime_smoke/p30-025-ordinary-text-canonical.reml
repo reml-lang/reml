@@ -1,0 +1,19 @@
+module Runtime.Smoke.P30025OrdinaryTextCanonical
+
+use std.collections.iter as Iter
+use std.text as Text
+
+fn main() -> Int {
+  let chars = Text.unicode.chars("A🙂é")
+  let parts = Text.split("a🙂🙂b", "🙂")
+  let scalar_parts = Text.split("a🙂", "")
+  let trimmed = Text.trim(" owned　")
+  let empty = Text.is_empty("")
+  let chars_list = Iter.collect_list(chars)
+  let parts_list = Iter.collect_list(parts)
+  let scalar_parts_list = Iter.collect_list(scalar_parts)
+  match (chars_list, parts_list, scalar_parts_list) with
+  | (Ok(_), Ok(_), Ok(_)) ->
+    if trimmed == "owned" && empty then 0 else 1
+  | _ -> 2
+}

@@ -1,0 +1,10 @@
+fn first() -> Int !{io} {
+  println("1")
+  1
+}
+fn second() -> Int !{io} {
+  println("2")
+  2
+}
+fn pair(a: Int, b: Int) -> Int = a * 10 + b
+fn main() -> Int !{io} = pair(b: second(), a: first())

@@ -1,0 +1,11 @@
+{
+  "schema_version": "3.0.0-alpha",
+  "scenario": "tests/examples/practical/lite_template/templates/sample.invalid",
+  "diagnostics": [
+    {
+      "severity": "error",
+      "code": "parser.syntax.expected_tokens",
+      "message": "構文エラー: 入力を解釈できません"
+    }
+  ]
+}

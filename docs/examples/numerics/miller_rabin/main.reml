@@ -1,0 +1,47 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.math.bits as Bits
+use std.math.modular as Mod
+
+fn passes_base(n: u64, base: u64, d: u64, s: int) -> bool {
+  var x = Mod.pow(base, d, n)
+  if x == 1 || x == n - 1 then return true
+
+  for _ in 1..s {
+    x = Mod.mul(x, x, n)
+    if x == n - 1 then return true
+    if x == 1 then return false
+  }
+  false
+}
+
+fn is_prime(n: u64) -> bool {
+  if n < 2 then return false
+
+  // 最初の12個の素数を底に使うと、u64 の全域で判定できる。
+  let bases: List<u64> = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
+  for p in bases {
+    if n == p then return true
+    if n % p == 0 then return false
+  }
+
+  // n - 1 = d * 2^s と分解し、d を奇数にする。
+  let last = n - 1
+  let s = Bits.trailing_zeros(last)
+  let d = last >> s
+
+  bases |> List.iter |> Iter.all(|base| passes_base(n, base, d, s))
+}
+
+fn main() -> int {
+  let samples: u64[8] = [
+    0, 1, 2, 37, 561, 341550071728321,
+    18446744073709551557,
+    18446744073709551615,
+  ]
+  for n in samples {
+    let prime = is_prime(n)
+    let _ = println("{n}: {prime}")
+  }
+  0
+}

@@ -1,0 +1,22 @@
+module Runtime.Smoke.P30OrdinaryToolsAssertEq
+
+use std.tools.test as Test
+
+type Expr =
+  | Int(Int)
+  | Add(Expr, Expr)
+
+fn passed(result: Result<Unit, Diagnostic>) -> Bool {
+  match result with
+    | Ok(_) -> true
+    | Err(_) -> false
+}
+
+fn main() -> Int {
+  let scalar = passed(Test.assert_eq(42, 42))
+  let aggregate = passed(Test.assert_eq(
+    { root: Add(Int(1), Int(2)), labels: ["left", "right"] },
+    { root: Add(Int(1), Int(2)), labels: ["left", "right"] },
+  ))
+  if scalar && aggregate then 0 else 1
+}

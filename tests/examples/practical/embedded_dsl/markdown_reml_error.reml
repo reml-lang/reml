@@ -1,0 +1,48 @@
+module Examples.Practical.EmbeddedDsl.MarkdownRemlError
+
+// role: practical behavior sample for embedded_dsl markdown blocks with a missing closing fence
+use std.parse as Parse
+
+let reml_space =
+  Parse.whitespace()
+    .or(Parse.comment_line("//"))
+    .or(Parse.comment_block("/*", "*/", true))
+    |> Parse.skip_many
+
+fn ident() -> Parser<string> {
+  Parse.token(Parse.identifier(), reml_space).map(|pair| pair.0)
+}
+
+fn number() -> Parser<string> {
+  Parse.token(Parse.int10(), reml_space).map(|pair| pair.0)
+}
+
+let reml_stmt: Parser<()> =
+  Parse.rule(
+    "let_stmt",
+    Parse.keyword(reml_space, "let")
+      .then(ident())
+      .then(Parse.symbol(reml_space, "="))
+      .then(number())
+      .map(|_| ())
+  )
+
+let reml_block = embedded_dsl(
+  dsl_id: "reml",
+  start: "```reml",
+  end: "```",
+  parser: reml_stmt,
+  lsp: None,
+  mode: EmbeddedMode.ParallelSafe,
+  context: ContextBridge.inherit(["scope", "type_env"])
+)
+
+let markdown = Parse.rule("markdown", reml_block.map(|_| ()))
+
+fn main() -> string {
+  let input = "```reml\nlet answer = 42\n"
+  let result = Parse.run(markdown, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "完了"
+    | Option.None -> "失敗"
+}

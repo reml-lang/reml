@@ -1,0 +1,32 @@
+module Runtime.Smoke.AuthoringParseFirstRecordOwner
+
+use std.collections.list as List
+
+fn profile_ok(profile: ConfigTriviaProfile) -> Bool =
+  !profile.hash_inline && !profile.shebang
+
+fn pair(start: Str, end: Str) -> CommentPair {
+  { start: start, end: end, nested: false }
+}
+
+fn profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
+  {
+    block: blocks,
+    doc_comment: None,
+    hash_inline: false,
+    line: lines,
+    shebang: false,
+  }
+}
+
+fn main() -> Int {
+  let lines = List.push_back(List.empty(), "//")
+  let blocks = List.push_back(List.empty(), pair("/*", "*/"))
+  if profile_ok(profile(lines, blocks)) then {
+    println("authoring parse first record owner=ok")
+    0
+  } else {
+    println("authoring parse first record owner=ng")
+    1
+  }
+}

@@ -1,0 +1,9 @@
+module Main
+use package.Helper as Helper
+
+fn main() -> Int64 {
+  let probe = Helper.choose(true, (40, "検" + "証"), (0, "異" + "常"))
+  let value = Helper.identity(probe.0)
+  let text = Helper.repeat(2, Helper.identity(probe.1))
+  if text == "検証" { value + 2 } else { 1 }
+}

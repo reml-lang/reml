@@ -1,0 +1,139 @@
+/**
+ * array.c - Array literal construction.
+ *
+ * Minimal API for array literals.
+ * Elements are reference-counted heap pointers retained with inc_ref during creation.
+ */
+
+#include "../include/reml_runtime.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+/**
+ * @brief Allocates zero-initialized storage for array elements.
+ *
+ * @param[in] len Number of elements to allocate.
+ * @return Allocated element array, or NULL if `len <= 0`.
+ * @note Calls `panic` if allocation fails.
+ */
+static void** reml_array_alloc_items(int64_t len) {
+    if (len <= 0) {
+        return NULL;
+    }
+
+    void** items = (void**)calloc((size_t)len, sizeof(void*));
+    if (items == NULL) {
+        panic("Array allocation failed");
+    }
+    return items;
+}
+
+static const reml_array_t* require_array(void* value) {
+    if (value == NULL || reml_get_type_tag(value) != REML_TAG_ARRAY) {
+        panic("array target is not an array");
+    }
+    return value;
+}
+
+int64_t reml_array_length(void* value) {
+    return require_array(value)->len;
+}
+
+static bool array_contains_index(const reml_array_t* array, int64_t index) {
+    return index >= 0 && index < array->len;
+}
+
+void* reml_array_get(void* value, int64_t index) {
+    const reml_array_t* array = require_array(value);
+    if (!array_contains_index(array, index)) {
+        panic("index out of bounds");
+    }
+    return array->items[index];
+}
+
+void* reml_array_get_propagating(void* value, int64_t index) {
+    const reml_array_t* array = require_array(value);
+    if (array_contains_index(array, index)) {
+        return array->items[index];
+    }
+    static const char message[] = "array index is out of range";
+    reml_panic_raise(message, sizeof(message) - 1);
+    return NULL;
+}
+
+/* Retains the interior elements and returns an independent array. */
+void* reml_array_slice(void* value, int64_t front, int64_t back) {
+    const reml_array_t* array = require_array(value);
+    if (front < 0 || back < 0 || front > array->len || back > array->len - front) {
+        panic("array slice out of bounds");
+    }
+    int64_t length = array->len - front - back;
+    return reml_array_from(length, length == 0 ? NULL : array->items + front);
+}
+
+/* The LLVM bridge fills every slot before publishing the array. */
+void* reml_c_struct_array_new_v1(int64_t length) {
+    if (length <= 0) {
+        panic("C struct array requires a positive length");
+    }
+    reml_array_t* array = mem_alloc(sizeof(*array));
+    reml_set_type_tag(array, REML_TAG_ARRAY);
+    array->len = length;
+    array->items = reml_array_alloc_items(length);
+    return array;
+}
+
+/**
+ * @brief Creates a Reml array from a sequence of element pointers.
+ *
+ * @param[in] len Nonnegative array length.
+ * @param[in] items Element pointers. Must be non-null when `len > 0`.
+ * @return Newly created Reml array object.
+ * @note Calls `panic` if `len < 0` or `len > 0 && items == NULL`.
+ * @note Calls `inc_ref` on non-null elements when creating the array.
+ */
+void* reml_array_from(int64_t len, void** items) {
+    if (len < 0) {
+        panic("array length is negative");
+    }
+
+#ifdef DEBUG
+    fprintf(stderr, "[DEBUG] reml_array_from: len=%lld\n", (long long)len);
+#endif
+
+    if (len > 0 && items == NULL) {
+        panic("array items are null");
+    }
+
+    reml_array_t* array = (reml_array_t*)mem_alloc(sizeof(reml_array_t));
+    reml_set_type_tag(array, REML_TAG_ARRAY);
+    array->len = len;
+    array->items = reml_array_alloc_items(len);
+
+#ifdef DEBUG
+    fprintf(stderr, "[DEBUG] reml_array_from: array=%p items=%p\n",
+            (void*)array, (void*)array->items);
+#endif
+
+    for (int64_t i = 0; i < len; i++) {
+#ifdef DEBUG
+        fprintf(stderr, "[DEBUG] reml_array_from: idx=%lld (before read)\n",
+                (long long)i);
+#endif
+        void* item = items[i];
+#ifdef DEBUG
+        fprintf(stderr, "[DEBUG] reml_array_from: idx=%lld item=%p (after read)\n",
+                (long long)i, item);
+#endif
+        array->items[i] = item;
+        if (item != NULL) {
+            inc_ref(item);
+        }
+#ifdef DEBUG
+        fprintf(stderr, "[DEBUG] reml_array_from: idx=%lld inc_ref done\n",
+                (long long)i);
+#endif
+    }
+
+    return array;
+}

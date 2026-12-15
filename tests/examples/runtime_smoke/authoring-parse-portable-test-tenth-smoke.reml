@@ -1,0 +1,50 @@
+module Runtime.Smoke.AuthoringParsePortableTestTenth
+
+use std.parse as Parse
+use std.text as Text
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"ok\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"space\",\"token_kind\":2,\"pattern\":\u007B\"kind\":\"repeat\",\"child\":\u007B\"kind\":\"literal\",\"text\":\" \"\u007D,\"min\":1,\"max\":null\u007D,\"priority\":0,\"channel\":\"trivia\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":32,\"max_pattern_states\":1024\u007D\u007D"
+
+fn has_unit(value: Option<Unit>) -> Bool {
+  match value with | Some(_) -> true | Option.None -> false
+}
+
+fn has_text(value: Option<Str>, expected: Str) -> Bool {
+  match value with | Some(value) -> value == expected | Option.None -> false
+}
+
+fn space() -> Parser<Unit> = Parse.hspace1()
+
+fn main() -> Int {
+  let config = Parse.run_config.with_lex(
+    Parse.run_config.default(),
+    Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.ascii_compat()),
+  )
+  let lexeme_ok = has_text(Parse.run_partial(Parse.lexeme(space(), Parse.int10()), "42  !", config).result.value, "42")
+  let lexeme_with_ok = has_text(Parse.run_partial(Parse.lexeme_with(Parse.int10(), space()), "42  !", config).result.value, "42")
+  let lexeme_no_space_ok = has_text(Parse.run_partial(Parse.lexeme(space(), Parse.int10()), "42!", config).result.value, "42")
+  let lf_ok = has_unit(Parse.run_partial(Parse.line_ending(), "\nrest", config).result.value)
+  let crlf_ok = has_unit(Parse.run_partial(Parse.line_ending(), "\r\nrest", config).result.value)
+  let bare_cr_reject_ok = match Parse.run_partial(Parse.line_ending(), "\rrest", config).result.value with
+    | Option.None -> true
+    | Some(_) -> false
+  let located_ok = match Parse.run_partial(Parse.located(Parse.int10()), "42!", config).result.value with
+    | Some(item) -> {
+        let mapped = Parse.location.map(item, |text| Text.append(text, "!"))
+        mapped.value == "42!" && mapped.span.start.byte == 0 && mapped.span.end.byte == 2 && !mapped.synthetic
+      }
+    | Option.None -> false
+  match Parse.lexer_spec.decode(specification) with
+  | Ok(lexer) -> {
+      let output = Parse.tokenize(lexer, "portable-test-tenth", "ok ok")
+      let semantic = Parse.lexer_output.to_json(output, false)
+      let lossless = Parse.lexer_output.to_json(output, true)
+      let json_ok = semantic != "" && lossless != "" && semantic != lossless
+      if !lexeme_ok || !lexeme_with_ok || !lexeme_no_space_ok then { let _ = println("portable parse test tenth lexeme=ng"); 1 }
+      else if !lf_ok || !crlf_ok || !bare_cr_reject_ok then { let _ = println("portable parse test tenth line-ending=ng"); 1 }
+      else if !located_ok then { let _ = println("portable parse test tenth located=ng"); 1 }
+      else if !json_ok then { let _ = println("portable parse test tenth lexer-json=ng"); 1 }
+      else { let _ = println("portable parse test tenth=ok"); 0 }
+    }
+  | Err(_) -> { let _ = println("portable parse test tenth lexer-spec=ng"); 1 }
+}

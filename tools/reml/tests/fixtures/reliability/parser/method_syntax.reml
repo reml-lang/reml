@@ -1,0 +1,38 @@
+// `parser.name(args)` 形式の結合子と、その結果のリストを mir と aot で照合する。
+use std.parse as Parse
+use std.collections.list as List
+
+fn report(label: string, parser: Parser<()>, source: string) -> int {
+  match Parse.parse_all(parser, source).value with
+  | Some(_) -> { let _ = println("{label}: ok"); 0 }
+  | Option.None -> { let _ = println("{label}: ng"); 0 }
+}
+
+fn main() -> int {
+  let a = Parse.string("a")
+  let comma = Parse.string(",")
+  let semi = Parse.string(";")
+  let _ = report("many", a.many() |> Parse.map(|_| ()), "aaa")
+  let _ = report("many1", a.many1() |> Parse.map(|_| ()), "")
+  let _ = report("opt", a.opt() |> Parse.map(|_| ()), "")
+  let _ = report("repeat", a.repeat(2, Some(3)) |> Parse.map(|_| ()), "aaa")
+  let _ = report("sep_by", a.sep_by(comma) |> Parse.map(|_| ()), "a,a")
+  let _ = report("sep_by1", a.sep_by1(comma) |> Parse.map(|_| ()), "")
+  let _ = report("many_till", a.many_till(semi) |> Parse.map(|_| ()), "aa;")
+  let _ = report("between", a.between(comma, semi) |> Parse.map(|_| ()), ",a;")
+  let _ = report("preceded", comma.preceded(a) |> Parse.map(|_| ()), ",a")
+  let _ = report("terminated", a.terminated(semi) |> Parse.map(|_| ()), "a;")
+  let _ = report("delimited", a.delimited(comma, semi) |> Parse.map(|_| ()), ",a;")
+  let _ = report("cut", a.cut() |> Parse.map(|_| ()), "a")
+  let _ = report("attempt", a.attempt() |> Parse.map(|_| ()), "a")
+  let _ = report("lookahead", a.lookahead().skip_l(a) |> Parse.map(|_| ()), "a")
+  let _ = report("not_followed_by", a.not_followed_by().skip_l(comma) |> Parse.map(|_| ()), ",")
+  match Parse.parse_all(a.many(), "aaa").value with
+  | Some(items) -> {
+    for item in items { let _ = println(item) }
+    let count = List.fold(items, 0, |acc, _| acc + 1)
+    let _ = println("{count}")
+    0
+  }
+  | Option.None -> 1
+}

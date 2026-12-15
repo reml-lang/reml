@@ -1,0 +1,12 @@
+use std.text.string as String
+
+fn read_out_of_bounds() -> Char {
+  String.char_at("温", 1)
+}
+
+fn main() -> Int {
+  defer { std.io.println("cleanup") }
+  let _ = read_out_of_bounds()
+  let _ = std.io.println("unreachable")
+  0
+}

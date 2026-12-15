@@ -1,0 +1,12 @@
+module Docs.Spec.Syntax.Examples
+
+use std.collections.{list.{singleton as one, is_empty}, list as List}
+
+fn main() -> Int {
+  let values = one(42)
+  if !is_empty(values) {
+    match List.pop_front(values) with
+    | Option.Some((value, _)) -> value
+    | Option.None -> 1
+  } else { 2 }
+}

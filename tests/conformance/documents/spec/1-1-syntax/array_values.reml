@@ -1,0 +1,6 @@
+fn main() -> int {
+  let xs = [1, 2, 3]
+  let ys: [i64; 3] = [1, 2, 3]
+  let zs: List<string> = []
+  xs[0] + ys[2] + 38
+}

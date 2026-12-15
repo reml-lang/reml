@@ -1,0 +1,15 @@
+module Runtime.Smoke.AuthoringNetUrlLifecycle
+
+use std.net.url as Url
+
+fn main() -> Int {
+  let parsed = Url.parse("http://user@127.0.0.1:8080/health?x=1#frag")
+  let parsed_alias = parsed
+  match parsed_alias with
+  | Ok(url) -> {
+    let url_alias = url
+    let text = Url.to_text(url_alias)
+    if text == "http://user@127.0.0.1:8080/health?x=1#frag" then 0 else 1
+  }
+  | Err(_) -> 1
+}

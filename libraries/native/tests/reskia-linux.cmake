@@ -1,0 +1,25 @@
+# 固定した Reskia の Linux 用最小構成。CMAKE_PROJECT_INCLUDE で読み込む。
+if(NOT PROJECT_NAME STREQUAL "reskia" OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    return()
+endif()
+set(CMAKE_CXX_STANDARD 20)
+find_package(JPEG REQUIRED)
+find_package(PNG REQUIRED)
+find_package(EXPAT REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(WEBP REQUIRED IMPORTED_TARGET libwebp libwebpdemux)
+
+function(reml_linux_reskia)
+    if(NOT RESKIA_ENABLE_FONTCONFIG_CAPI OR NOT RESKIA_DEPS_MODE STREQUAL "system")
+        message(FATAL_ERROR "Linux 試験は system と Fontconfig が必要です")
+    endif()
+    # SVG モジュールを構築しない構成で、未解決の SVG 型 API を公開しない。
+    if(NOT TARGET svg)
+        set_source_files_properties(capi/sk_svg_types.cpp PROPERTIES HEADER_FILE_ONLY ON)
+    endif()
+    target_sources(reskia PRIVATE
+        src/ports/SkTypeface_proxy.cpp src/sfnt/SkOTTable_name.cpp src/sfnt/SkOTUtils.cpp)
+    target_link_libraries(reskia JPEG::JPEG PNG::PNG EXPAT::EXPAT PkgConfig::WEBP)
+    target_link_options(reskia PRIVATE LINKER:--no-undefined)
+endfunction()
+cmake_language(DEFER CALL reml_linux_reskia)

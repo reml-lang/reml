@@ -1,0 +1,10 @@
+module Examples.Practical.StdSystemRuntime.Capability.StageMismatch
+
+use std.system.runtime as Runtime
+
+fn main() -> string {
+  let _: Set<RuntimeCapability> = Runtime.runtime_capabilities()
+  let _: bool = Runtime.has_capability("telemetry_bridge")
+  let _: Option<RuntimeBridgeDescriptor> = Runtime.describe_bridge("telemetry_bridge")
+  "runtime-bridge"
+}

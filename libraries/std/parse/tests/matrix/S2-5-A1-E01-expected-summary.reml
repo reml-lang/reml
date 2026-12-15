@@ -1,0 +1,7 @@
+module Spec.Matrix.S2_5.A1.ExpectedSummary
+
+use std.errors
+
+fn main() -> Int {
+  let x = 1 +
+}

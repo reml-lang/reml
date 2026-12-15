@@ -1,0 +1,92 @@
+module Runtime.Smoke.AuthoringSystemFourthTypesAot
+
+use std.system.cli as Cli
+use std.system.inspect as Inspect
+use std.system.runtime as Runtime
+
+fn copy_cli_command(value: CliCommand<Bool>) -> CliCommand<Bool> {
+  let copied = value
+  copied
+}
+fn copy_cli_result(value: Result<Bool, CliError>) -> Result<Bool, CliError> {
+  let copied = value
+  copied
+}
+fn copy_scope(value: ExecutionMetricsScope) -> ExecutionMetricsScope {
+  let copied = value
+  copied
+}
+fn copy_registry(value: MetricsRegistry) -> MetricsRegistry {
+  let copied = value
+  copied
+}
+fn copy_limits(value: ResourceLimitDigest) -> ResourceLimitDigest {
+  let copied = value
+  copied
+}
+fn copy_capability_error(value: CapabilityError) -> CapabilityError {
+  let copied = value
+  copied
+}
+fn copy_capability_handle(value: CapabilityHandle) -> CapabilityHandle {
+  let copied = value
+  copied
+}
+fn copy_descriptor(value: CapabilityDescriptor) -> CapabilityDescriptor {
+  let copied = value
+  copied
+}
+fn copy_provider(value: CapabilityProvider) -> CapabilityProvider {
+  let copied = value
+  copied
+}
+
+fn drop_cli_command(value: CliCommand<Bool>) -> Int {
+  let copied = value
+  0
+}
+fn drop_cli_result(value: Result<Bool, CliError>) -> Int {
+  let copied = value
+  0
+}
+fn drop_scope(value: ExecutionMetricsScope) -> Int {
+  let copied = value
+  0
+}
+fn drop_registry(value: MetricsRegistry) -> Int {
+  let copied = value
+  0
+}
+fn drop_limits(value: ResourceLimitDigest) -> Int {
+  let copied = value
+  0
+}
+fn drop_capability_error(value: CapabilityError) -> Int {
+  let copied = value
+  0
+}
+fn drop_capability_handle(value: CapabilityHandle) -> Int {
+  let copied = value
+  0
+}
+fn drop_descriptor(value: CapabilityDescriptor) -> Int {
+  let copied = value
+  0
+}
+fn drop_provider(value: CapabilityProvider) -> Int {
+  let copied = value
+  0
+}
+
+fn scope_execution(value: ExecutionMetricsScope) -> Str { value.execution_id }
+fn limit_memory(value: ResourceLimitDigest) -> Option<MemoryLimit> { value.memory }
+fn capability_message(value: CapabilityError) -> Option<Str> { value.message }
+fn descriptor_id(value: CapabilityDescriptor) -> CapabilityId { value.id }
+
+fn main() -> Int {
+  let cli_definition = Cli.command("example", "trace options", Cli.flag("trace", "show trace"))
+  let copied = copy_cli_command(cli_definition)
+  let provider = copy_provider(CapabilityProvider.Core)
+  let error_kind = CapabilityErrorKind.StageViolation
+  0
+}

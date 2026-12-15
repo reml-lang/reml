@@ -1,0 +1,119 @@
+module Spec.Matrix.S3_10.E1.TargetProfileBasic
+
+use std.platform.system.env as Env
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Set<T> = List<T>
+type Map<K, V> = [(K, V)]
+type SemVer = Str
+
+type EnvErrorKind =
+  | NotFound
+  | PermissionDenied
+  | InvalidEncoding
+  | UnsupportedPlatform
+  | IoFailure
+
+type EnvError = {
+  kind: EnvErrorKind,
+  message: Str,
+  key: Option<Str>,
+  context: Option<Str>,
+}
+
+type PlatformInfo = {
+  os: Str,
+  family: Str,
+  arch: Str,
+}
+
+type TargetProfile = {
+  id: Str,
+  triple: Str,
+  os: Str,
+  family: Str,
+  arch: Str,
+  abi: Option<Str>,
+  vendor: Option<Str>,
+  env: Option<Str>,
+  stdlib_version: Option<SemVer>,
+  runtime_revision: Option<Str>,
+  features: Set<Str>,
+  capabilities: Set<Str>,
+  diagnostics: Bool,
+  extra: Map<Str, Str>,
+}
+
+type RunConfigTarget = {
+  os: Str,
+  family: Str,
+  arch: Str,
+  abi: Option<Str>,
+  vendor: Option<Str>,
+  env: Option<Str>,
+  profile_id: Option<Str>,
+  triple: Option<Str>,
+  features: Set<Str>,
+  feature_requirements: Set<Str>,
+  capabilities: Set<Str>,
+  stdlib_version: Option<SemVer>,
+  runtime_revision: Option<Str>,
+  diagnostics: Bool,
+  extra: Map<Str, Str>,
+}
+
+fn sample_profile() -> TargetProfile = {
+  id: "local",
+  triple: "aarch64-apple-darwin",
+  os: "macos",
+  family: "unix",
+  arch: "aarch64",
+  abi: None,
+  vendor: Some("apple"),
+  env: None,
+  stdlib_version: Some("3.10.0"),
+  runtime_revision: Some("rev-001"),
+  features: ["simd"],
+  capabilities: ["unicode.nfc"],
+  diagnostics: true,
+  extra: [("io.blocking", "strict")],
+}
+
+fn Env.infer_target_from_env() -> Result<TargetProfile, EnvError> =
+  Ok(sample_profile())
+
+fn Env.resolve_run_config_target(_profile: TargetProfile) -> RunConfigTarget = {
+  os: "macos",
+  family: "unix",
+  arch: "aarch64",
+  abi: None,
+  vendor: Some("apple"),
+  env: None,
+  profile_id: Some("local"),
+  triple: Some("aarch64-apple-darwin"),
+  features: ["simd"],
+  feature_requirements: ["simd"],
+  capabilities: ["unicode.nfc"],
+  stdlib_version: Some("3.10.0"),
+  runtime_revision: Some("rev-001"),
+  diagnostics: true,
+  extra: [("io.blocking", "strict")],
+}
+
+fn Env.merge_runtime_target(cfg: RunConfigTarget, _runtime: PlatformInfo) -> RunConfigTarget =
+  cfg
+
+fn main() -> Int {
+  let _ = Env.infer_target_from_env()
+  let cfg = Env.resolve_run_config_target(sample_profile())
+  let runtime = { os: "macos", family: "unix", arch: "aarch64" }
+  let _ = Env.merge_runtime_target(cfg, runtime)
+  0
+}

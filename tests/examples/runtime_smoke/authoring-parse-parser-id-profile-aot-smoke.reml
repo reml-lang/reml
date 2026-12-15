@@ -1,0 +1,14 @@
+module Runtime.Smoke.AuthoringParseParserIdProfileAot
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let space = Parse.space()
+  let id: ParserId = space.space_id()
+  let copied: ParserId = id
+  let _ = copied
+  let report = Parse.observe(Parse.string("ab"), "ab", Parse.run_config.default())
+  let _ = report
+  println("authoring parse parser id profile aot=ok")
+  0
+}

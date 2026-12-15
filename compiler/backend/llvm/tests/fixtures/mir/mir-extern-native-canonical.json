@@ -1,0 +1,19 @@
+{
+  "schema_version": "frontend-mir/0.8",
+  "producer": {"name": "reml-frontend", "version": "0.0.0"},
+  "target_contract": {"name": "reml-backend-mir", "version": "0.4"},
+  "externs": [{"name": "puts", "span": {"start": 0, "end": 12}, "abi": "C", "symbol": "puts"}],
+  "functions": [{
+    "name": "native_wave", "span": {"start": 13, "end": 100}, "attributes": [], "params": [],
+    "return_type": "i64", "body": 4, "dict_ref_ids": [],
+    "exprs": [
+      {"id": 0, "span": {"start": 20, "end": 21}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "literal", "value": {"kind": "int", "value": 1, "raw": "1", "base": "base10"}}},
+      {"id": 1, "span": {"start": 22, "end": 30}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "unsafe", "body": 0}},
+      {"id": 2, "span": {"start": 31, "end": 48}, "ty": "()", "dict_ref_ids": [], "kind": {"kind": "inline_asm", "template": "nop", "outputs": [], "inputs": [{"constraint": "r", "expr": 0, "operand_type": {"kind": "integer", "bits": 64, "signedness": "signed"}}], "clobbers": ["memory"], "options": ["volatile"]}},
+      {"id": 3, "span": {"start": 49, "end": 75}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "llvm_ir", "result_type": "i64", "result_abi": {"kind": "integer", "bits": 64, "signedness": "signed"}, "template": "%0 = add i64 $0, 1", "inputs": [0], "input_types": [{"kind": "integer", "bits": 64, "signedness": "signed"}]}},
+      {"id": 4, "span": {"start": 20, "end": 76}, "ty": "i64", "dict_ref_ids": [], "kind": {"kind": "block", "statements": [{"span": {"start": 22, "end": 30}, "kind": {"kind": "expr", "expr": 1}}, {"span": {"start": 31, "end": 48}, "kind": {"kind": "expr", "expr": 2}}], "tail": 3}}
+    ]
+  }],
+  "active_patterns": [], "dict_refs": [], "impls": {}, "qualified_calls": {},
+  "impl_registry_duplicates": [], "impl_registry_unresolved": []
+}

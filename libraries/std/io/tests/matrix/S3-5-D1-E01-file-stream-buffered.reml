@@ -1,0 +1,77 @@
+module Spec.Matrix.S3_5.D1.FileStreamBuffered
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Bytes = List<UInt8>
+
+type alias IoError = { message: Str }
+
+type alias Path = { raw: Str }
+
+type alias File = {
+  fd: Int,
+  path: Path,
+}
+
+type alias FileOptions = {
+  append: Bool,
+  truncate: Bool,
+  permissions: Option<Permissions>,
+}
+
+type alias Permissions = {
+  unix_mode: Option<UnixMode>,
+  windows_attributes: Option<WindowsAttributes>,
+}
+
+type alias FileMetadata = {
+  size: UInt64,
+  created: Option<Timestamp>,
+  modified: Option<Timestamp>,
+  permissions: Permissions,
+}
+
+type UnixMode = UInt32
+type WindowsAttributes = UInt32
+type alias Timestamp = Int64
+
+trait Reader {
+  fn read(self: &mut Reader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read};
+}
+
+type alias BufferedReader<R> = {
+  inner: R,
+  capacity: Int,
+}
+
+fn open(path: Path) -> Result<File, IoError> = Ok({ fd: 1, path })
+fn create(path: Path, options: FileOptions) -> Result<File, IoError> =
+  Ok({ fd: 2, path })
+fn metadata(path: Path) -> Result<FileMetadata, IoError> =
+  Ok({ size: 0, created: None, modified: None, permissions: { unix_mode: None, windows_attributes: None } })
+fn remove(path: Path) -> Result<(), IoError> = Ok(())
+fn sync_all(file: File) -> Result<(), IoError> = Ok(())
+fn sync_data(file: File) -> Result<(), IoError> = Ok(())
+
+fn buffered<R: Reader>(reader: R, capacity: Int) -> BufferedReader<R> = { inner: reader, capacity }
+fn read_line<R: Reader>(reader: &mut BufferedReader<R>) -> Result<Option<Str>, IoError> = Ok(None)
+
+fn main() -> Result<(), IoError> {
+  let path = { raw: "notes.txt" }
+  let _file = try open(path)
+  let _ = try create({ raw: "out.txt" }, { append: false, truncate: true, permissions: None })
+  let _info = try metadata(path)
+  let _ = try remove({ raw: "tmp.txt" })
+  let _ = try sync_all({ fd: 1, path })
+  let _ = try sync_data({ fd: 1, path })
+  let _ = buffered({ fd: 1, path }, 4096)
+  Ok(())
+}

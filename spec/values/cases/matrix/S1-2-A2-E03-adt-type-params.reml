@@ -1,0 +1,19 @@
+module Spec.Matrix.S1_2.A2.AdtTypeParams
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+fn main() -> Int {
+  let _ = Some(1)
+  let _ = None
+  let _ = Ok("ok")
+  let _ = Err("ng")
+  0
+}

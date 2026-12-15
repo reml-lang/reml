@@ -1,0 +1,132 @@
+module Runtime.Smoke.AuthoringParsePortableTestTwentyFirst
+
+// 入力モード、終端後の操作、バイト数と読み残しの所有を照合する。
+
+use std.parse as Parse
+use std.text as Text
+
+fn owned_rest() -> Result<Bytes, StreamAccessError> {
+  let outcome = Parse.stream.run_stream_v2(
+    Parse.string("abc"),
+    Parse.stream.feeder("abcREST", false),
+    Parse.stream.config_v2(1024, 1024, 64, 4096, false),
+  )
+  match try Parse.stream.state_v2(outcome) with
+  | StreamState.Complete(_, rest) -> Ok(rest)
+  | _ -> Err(StreamAccessError.InvalidState)
+}
+
+fn verify_stream() -> Result<Int, StreamAccessError> {
+  let config_v1 = Parse.stream.config(1024, 1024, 1024, 1024, 16)
+  let text_pending_v1 = Parse.stream.run_stream(
+    Parse.string("ab"),
+    Parse.stream.feeder("a", false),
+    config_v1,
+  )
+  let text_continuation_v1 = try Parse.stream.take_continuation(text_pending_v1)
+  let wrong_text_mode_v1 = Parse.stream.resume_bytes(
+    text_continuation_v1,
+    Text.utf8.encode("b"),
+  )
+  let text_resumed_v1 = Parse.stream.resume(text_continuation_v1, "b")
+  let text_finished_v1 = Parse.stream.finish(text_continuation_v1)
+  let wrong_text_mode_v1_ok = match Parse.stream.state(wrong_text_mode_v1) with
+    | Err(StreamAccessError.InputModeMismatch) -> true
+    | _ -> false
+  let text_resumed_v1_ok = match Parse.stream.state(text_resumed_v1) with
+    | Ok(StreamState.NeedMore) -> true
+    | _ -> false
+  let text_finished_v1_ok = match Parse.stream.state(text_finished_v1) with
+    | Ok(StreamState.Complete(_, _)) -> true
+    | _ -> false
+
+  let bytes_pending_v1 = Parse.stream.run_stream(
+    Parse.bytes.take(2),
+    Parse.stream.feeder_bytes(Text.utf8.encode("A"), false),
+    config_v1,
+  )
+  let bytes_continuation_v1 = try Parse.stream.take_continuation(bytes_pending_v1)
+  let wrong_bytes_mode_v1 = Parse.stream.resume(bytes_continuation_v1, "B")
+  let bytes_resumed_v1 = Parse.stream.resume_bytes(
+    bytes_continuation_v1,
+    Text.utf8.encode("B"),
+  )
+  let bytes_finished_v1 = Parse.stream.finish(bytes_continuation_v1)
+  let bytes_v1_ok = match (Parse.stream.state(wrong_bytes_mode_v1),
+                            try Parse.stream.state(bytes_resumed_v1),
+                            try Parse.stream.state(bytes_finished_v1)) with
+    | (Err(StreamAccessError.InputModeMismatch), StreamState.NeedMore, StreamState.Complete(_, _)) -> true
+    | _ -> false
+
+  let text_pending_v2 = Parse.stream.run_stream_v2(
+    Parse.string("xy"),
+    Parse.stream.feeder("x", false),
+    Parse.stream.config_v2(1024, 1024, 64, 4096, true),
+  )
+  let text_continuation_v2 = try Parse.stream.take_continuation_v2(text_pending_v2)
+  let wrong_text_mode_v2 = Parse.stream.resume_bytes_v2(
+    text_continuation_v2,
+    Text.utf8.encode("y"),
+  )
+  let text_resumed_v2 = Parse.stream.resume_v2(text_continuation_v2, "y")
+  let received_ok = match Parse.stream.received_bytes_v2(text_resumed_v2) with
+    | Ok(2) -> true
+    | _ -> false
+  let reclaimed_ok = match Parse.stream.reclaimed_bytes_v2(text_resumed_v2) with
+    | Ok(0) -> true
+    | _ -> false
+  let text_finished_v2 = Parse.stream.finish_v2(text_continuation_v2)
+  let wrong_generation_metric_ok = match Parse.stream.received_bytes_v2(text_pending_v1) with
+    | Err(StreamAccessError.WrongGeneration(2, 1)) -> true
+    | _ -> false
+  let text_v2_ok = match (Parse.stream.state_v2(wrong_text_mode_v2),
+                           try Parse.stream.state_v2(text_resumed_v2),
+                           try Parse.stream.state_v2(text_finished_v2)) with
+    | (Err(StreamAccessError.InputModeMismatch), StreamState.NeedMore,
+       StreamState.Complete(_, _)) ->
+      received_ok && reclaimed_ok && wrong_generation_metric_ok
+    | _ -> false
+
+  let bytes_pending_v2 = Parse.stream.run_stream_v2(
+    Parse.bytes.take(2),
+    Parse.stream.feeder_bytes(Text.utf8.encode("Q"), false),
+    Parse.stream.config_v2(1024, 1024, 64, 4096, false),
+  )
+  let bytes_continuation_v2 = try Parse.stream.take_continuation_v2(bytes_pending_v2)
+  let wrong_bytes_mode_v2 = Parse.stream.resume_v2(bytes_continuation_v2, "R")
+  let bytes_resumed_v2 = Parse.stream.resume_bytes_v2(
+    bytes_continuation_v2,
+    Text.utf8.encode("R"),
+  )
+  let bytes_v2_ok = match (Parse.stream.state_v2(wrong_bytes_mode_v2),
+                            try Parse.stream.state_v2(bytes_resumed_v2)) with
+    | (Err(StreamAccessError.InputModeMismatch), StreamState.Complete(_, _)) -> true
+    | _ -> false
+
+  let rest = try owned_rest()
+  let rest_ok = match Text.utf8.decode(rest) with
+    | Ok("REST") -> true
+    | _ -> false
+
+  let status = if !wrong_text_mode_v1_ok
+  then { let _ = println("portable parse test twenty-first=text-v1-mode-ng"); 1 }
+  else if !text_resumed_v1_ok
+  then { let _ = println("portable parse test twenty-first=text-v1-resume-ng"); 6 }
+  else if !text_finished_v1_ok
+  then { let _ = println("portable parse test twenty-first=text-v1-finish-ng"); 7 }
+  else if !bytes_v1_ok
+  then { let _ = println("portable parse test twenty-first=bytes-v1-ng"); 2 }
+  else if !text_v2_ok
+  then { let _ = println("portable parse test twenty-first=text-v2-ng"); 3 }
+  else if !bytes_v2_ok
+  then { let _ = println("portable parse test twenty-first=bytes-v2-ng"); 4 }
+  else if !rest_ok
+  then { let _ = println("portable parse test twenty-first=rest-ng"); 5 }
+  else { let _ = println("portable parse test twenty-first=ok"); 0 }
+  Ok(status)
+}
+
+fn main() -> Int =
+  match verify_stream() with
+  | Ok(status) -> status
+  | Err(_) -> 9

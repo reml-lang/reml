@@ -1,0 +1,29 @@
+module Examples.Practical.StdMath.Histogram.Canonical
+
+use std.collections.list as List
+
+fn sample_values() -> Iter<float> {
+  let values = List.push_back(
+    List.push_back(
+      List.push_back(List.empty(), 1.0),
+      12.0
+    ),
+    18.0
+  )
+  List.iter(values)
+}
+
+fn buckets() -> List<HistogramBucket> {
+  List.push_back(
+    List.push_back(
+      List.empty(),
+      { label: "low", min: 0.0, max: 10.0 }
+    ),
+    { label: "high", min: 10.0, max: 20.0 }
+  )
+}
+
+fn main() -> int {
+  let _ = std.math.histogram(sample_values(), buckets())
+  0
+}

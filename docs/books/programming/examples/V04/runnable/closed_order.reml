@@ -1,0 +1,26 @@
+module Book.V04.ClosedOrder
+
+type Address = { zone: int }
+
+type DeliveryMethod =
+  | Pickup
+  | ShipTo(Address)
+
+type Order = {
+  item_count: int,
+  delivery: DeliveryMethod,
+}
+
+fn delivery_code(method: DeliveryMethod) -> int {
+  match method with
+  | DeliveryMethod.Pickup -> 0
+  | ShipTo(address) -> address.zone
+}
+
+fn main() -> int {
+  let order = Order {
+    item_count: 2,
+    delivery: ShipTo(Address { zone: 3 }),
+  }
+  delivery_code(order.delivery) - 3
+}

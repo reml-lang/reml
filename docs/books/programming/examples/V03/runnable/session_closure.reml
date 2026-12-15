@@ -1,0 +1,19 @@
+module Book.V03.SessionClosure
+
+fn pace_checker(target: int) -> fn(int) -> bool {
+  |pace: int| -> bool { pace >= target }
+}
+
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
+  predicate(value)
+}
+
+fn main() -> int {
+  let reached = pace_checker(80)
+  if apply(96, reached) then {
+    let _ = println("V03 session-closure=ok")
+    0
+  } else {
+    1
+  }
+}

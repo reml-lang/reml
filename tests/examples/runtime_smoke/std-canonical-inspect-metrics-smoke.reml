@@ -1,0 +1,37 @@
+module Runtime.Smoke.StdCanonicalInspectMetrics
+
+use std.system.runtime as Runtime
+use std.system.inspect.ExecutionMetricsScope
+
+fn reml_rt_test_inspect_scope_sample_v1(input_mask: Int, node_path_segments: Int) -> ExecutionMetricsScope
+
+fn inspect_metrics(scope: ExecutionMetricsScope) -> ResourceLimitDigest {
+  let pipeline_scope: ExecutionMetricsScope =
+    std.system.inspect.execution_metrics_scope.sub_scope(scope, ["pipeline", "decode"])
+  let leaf_scope: ExecutionMetricsScope =
+    std.system.inspect.execution_metrics_scope.sub_scope(pipeline_scope, ["metrics", "emit"])
+  let _: MetricsRegistry = std.system.inspect.execution_metrics_scope.registry(scope)
+  let _: MetricsRegistry = std.system.inspect.execution_metrics_scope.registry(pipeline_scope)
+  let _: ResourceLimitDigest = std.system.inspect.execution_metrics_scope.resolved_limits(scope)
+  std.system.inspect.execution_metrics_scope.resolved_limits(leaf_scope)
+}
+
+fn inspect_and_succeed(scope: ExecutionMetricsScope) -> Int {
+  let _: ResourceLimitDigest = inspect_metrics(scope)
+  0
+}
+
+fn run_inspect_scope() -> Int {
+  let _: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
+    "std_canonical_inspect_metrics",
+    "inspect_scope",
+    ["pipeline", "decode", "metrics", "emit"],
+    None,
+    None
+  )
+  inspect_and_succeed(reml_rt_test_inspect_scope_sample_v1(0b00111, 4))
+}
+
+fn main() -> Int {
+  run_inspect_scope()
+}

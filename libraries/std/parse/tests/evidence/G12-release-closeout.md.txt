@@ -1,0 +1,20 @@
+# G12 judgment: specification / examples / release closeout
+
+判定日: 2026-08-29
+
+判定: **Pass — plan complete**
+
+## 根拠
+
+1. `std.parse`仕様と実装、183件のexecution inventory、frontend/backend/runtime projectionがdrift checkを通過した。
+2. practical guideにavailability、complexity、resource、ownership、Unicode、streaming、observability、migration/deprecationを記載した。
+3. JSON、expression、configuration、template lexer、recovery、lossless CST、streaming TLVの公開exampleがmandatoryなMIR/native AOTで実行され、差分ゼロになった。
+4. M1/M2/M3を独立にpass判定した。
+5. G11のcross-engine、release budget、fuzz、安全性、observability gateがpassしている。
+6. final regressionはcontract 135 projections、parse-plan 40、interpreter 42+3+1、runtime parse 22、frontend binding 79、relevant clippyをすべてpassした。
+
+## Release境界
+
+current supported engineはMIR/native AOTである。JIT blocked、Wasm unsupported、Miri blocked、full-reparse-only CST、64 MiB retained stream上限、u64未公開、historical alias維持をknown limitationとして残す。いずれもsupportedとは表示せず、mandatory milestoneの欠落を隠すdeferではない。
+
+詳細は[evidence](../evidence/g12-release-closeout-20260829.md)を参照する。

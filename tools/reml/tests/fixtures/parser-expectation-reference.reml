@@ -1,0 +1,73 @@
+use std.collections.list as List
+use std.parse as Parse
+use std.tools.test as Test
+
+fn refused<T>(result: Result<T, Diagnostic>, message: Str) -> Bool {
+  match result with
+    | Ok(_) -> {
+        let _ = println("expected failure: {message}")
+        false
+      }
+    | Err(error) ->
+        if std.text.contains(error.message, message) then true
+        else {
+          let _ = println(message)
+          let _ = println(error.message)
+          false
+        }
+}
+
+fn passed<T>(result: Result<T, Diagnostic>) -> Bool {
+  match result with
+    | Ok(_) -> true
+    | Err(error) -> {
+        let _ = println(error.message)
+        false
+      }
+}
+
+fn parser_conditions() -> Result<Unit, Diagnostic> {
+  let location = try Test.at.offset(0)
+  let matcher: TestMatcher<Str> = Test.matcher.any()
+  let span = try Test.expectation.ast_span(matcher, 0, 0)
+  let recoveries = try Test.expectation.metrics(matcher, 0)
+  let error = Test.error_expectation("parser.syntax.error", Some(location), None)
+  let _ = Test.expectation.error(error)
+  let exact = Test.expectation.ast(Test.matcher.exact("actual"))
+  let cases = List.singleton(Test.case("exact", "ignored", exact))
+    |> List.push_back(Test.case("span", "ignored", span))
+    |> List.push_back(Test.case("metrics", "ignored", recoveries))
+  Test.test_parser(Parse.ok("actual"), cases)
+}
+
+fn golden(ast: Str) -> Result<Unit, Diagnostic> {
+  let fixture = Test.golden_case("reference", "parser.input", ast, "parser.error")
+  let expectation: ParserExpectation<Str> = Test.expectation.golden(fixture)
+  Test.test_parser(Parse.ok("actual"), List.singleton(Test.case("golden", "ignored", expectation)))
+}
+
+fn main() -> Int {
+  let matcher: TestMatcher<Str> = Test.matcher.any()
+  let invalid = refused(Test.at.offset(-1), "期待位置") &&
+    refused(Test.expectation.ast_span(matcher, -1, 2), "期待範囲") &&
+    refused(Test.expectation.ast_span(matcher, 0, -1), "期待範囲") &&
+    refused(Test.expectation.ast_span(matcher, 2, 1), "期待範囲") &&
+    refused(Test.expectation.metrics(matcher, -1), "期待回復回数")
+  let different = Test.case("mismatch", "", Test.expectation.ast(Test.matcher.exact("other")))
+  let mismatch = refused(Test.test_parser(Parse.ok("actual"), List.singleton(different)), "")
+  let golden_ok = passed(golden("expected.ast")) &&
+    refused(golden("missing.ast"), "golden.missing") &&
+    refused(golden("invalid.ast"), "golden.read_failed") &&
+    refused(golden("different.ast"), "golden.mismatch") &&
+    refused(golden("../outside.ast"), "golden.path_invalid")
+  let snapshot = passed(Test.assert_snapshot("expected", "actual")) &&
+    refused(Test.assert_snapshot("missing", "actual"), "snapshot missing") &&
+    refused(Test.assert_snapshot("invalid", "actual"), "snapshot.read_failed") &&
+    refused(Test.assert_snapshot("different", "actual"), "snapshot mismatch")
+  if !invalid then 1
+  else if !passed(parser_conditions()) then 2
+  else if !mismatch then 3
+  else if !golden_ok then 4
+  else if !snapshot then 5
+  else 0
+}

@@ -1,0 +1,7 @@
+module InvalidSuper
+
+use super.std.errors
+
+fn main() -> int {
+  0
+}

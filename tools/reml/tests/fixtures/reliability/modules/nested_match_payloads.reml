@@ -1,0 +1,19 @@
+fn classify(result: Result<int, ArithmeticError>) -> int =
+  match result with
+  | Ok(value) -> value
+  | Err(.DivisionByZero) -> 11
+  | Err(_) -> 22
+
+fn from_option(value: Option<bool>) -> int =
+  match value with
+  | Option.None -> 0
+  | Some(true) -> 1
+  | Some(false) -> 2
+
+fn main() -> int {
+  if classify(Err(.DivisionByZero)) != 11 then return 1
+  if classify(Err(.Overflow)) != 22 then return 2
+  if classify(Ok(33)) != 33 then return 3
+  if from_option(None) != 0 || from_option(Some(true)) != 1 || from_option(Some(false)) != 2 then return 4
+  0
+}

@@ -1,0 +1,55 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.queue as Queue
+use std.text as Text
+
+fn restore_path(previous: &Option<int>[*], start: int, goal: int) -> Option<List<int>> {
+  var node = goal
+  var path: List<int> = [goal]
+  while node != start {
+    node = try previous.read_at(node)
+    path = path.push_front(node)
+  }
+  Some(path)
+}
+
+// 頂点番号は 0 から len(graph) - 1 まで。隣接リストもこの範囲の番号を持つ。
+fn shortest_path(graph: &List<int>[], start: int, goal: int) -> Option<List<int>> {
+  let size = len(graph)
+  if start < 0 || start >= size || goal < 0 || goal >= size then return Option.None
+
+  let previous: Option<int>[*] = [*]
+  for _ in 0..size do previous.push(Option.None)
+  previous[start] = Some(start)
+
+  let pending: Queue<int> = Queue.new()
+  pending.push_back(start)
+  while let Some(node) = pending.pop_front() {
+    if node == goal then return restore_path(previous, start, goal)
+    for neighbor in graph[node] {
+      if previous.read_at(neighbor).is_some() then continue
+      previous[neighbor] = Some(node)
+      pending.push_back(neighbor)
+    }
+  }
+  Option.None
+}
+
+fn show_path(graph: &List<int>[], start: int, goal: int) -> () {
+  let _ = match shortest_path(graph, start, goal) with
+  | Some(path) -> {
+    let labels = Iter.map(List.iter(path), |node| "{node}")
+    match Text.join(labels, " -> ") with
+    | Ok(line) -> println(line)
+    | Err(_) -> println("経路を表示できません")
+  }
+  | Option.None -> println("{start} から {goal} への経路なし")
+}
+
+fn main() -> int {
+  let graph: List<int>[6] = [[1, 2], [0, 3], [0, 5], [1, 5], [], [2, 3]]
+  show_path(graph, 0, 5)
+  show_path(graph, 0, 4)
+  show_path(graph, 0, 0)
+  0
+}

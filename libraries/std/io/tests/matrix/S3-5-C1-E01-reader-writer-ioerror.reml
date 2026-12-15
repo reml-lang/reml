@@ -1,0 +1,78 @@
+module Spec.Matrix.S3_5.C1.ReaderWriterIoError
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Bytes = List<UInt8>
+type alias CapabilityId = Str
+
+type alias Path = { raw: Bytes }
+
+type alias IoError = {
+  kind: IoErrorKind,
+  message: Str,
+  path: Option<Path>,
+  context: Option<IoContext>,
+}
+
+type alias IoContext = {
+  operation: Str,
+  path: Option<Path>,
+  capability: Option<CapabilityId>,
+  bytes_processed: Option<UInt64>,
+  effects: EffectLabels,
+  buffer: Option<BufferStats>,
+  watch: Option<WatchStats>,
+  glob: Option<GlobStats>,
+}
+
+type alias EffectLabels = {
+  io: Bool,
+  io_blocking: Bool,
+  mem: Bool,
+  security: Bool,
+}
+
+type alias BufferStats = { capacity: Int, fill: Int }
+type alias WatchStats = { queue_size: Int, delay_ns: UInt64 }
+type alias GlobStats = { pattern: Str, offending_path: Option<Path> }
+
+type IoErrorKind =
+  | NotFound
+  | PermissionDenied
+  | ConnectionRefused
+  | InvalidInput
+  | TimedOut
+  | WriteZero
+  | Interrupted
+  | UnexpectedEof
+  | OutOfMemory
+  | SecurityViolation
+  | UnsupportedPlatform
+
+trait Reader {
+  fn read(self: &mut Reader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read};
+  fn read_exact(self: &mut Reader, size: Int) -> Result<Bytes, IoError>;
+}
+
+trait Writer {
+  fn write(self: &mut Writer, buf: Bytes) -> Result<Int, IoError>;
+  fn flush(self: &mut Writer) -> Result<(), IoError>;
+}
+
+fn copy<R: Reader, W: Writer>(reader: &mut R, writer: &mut W) -> Result<UInt64, IoError> =
+  match reader.read_exact(0) with
+    Ok(buf) -> {
+      let _ = writer.write(buf)
+      Ok(0)
+    }
+    Err(e) -> Err(e)
+
+fn main() -> Int = 0

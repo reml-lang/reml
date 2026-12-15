@@ -1,0 +1,23 @@
+module Runtime.Smoke.AuthoringTimeDurationLifecycle
+
+use std.time.duration as Duration
+
+fn make_duration() -> Duration {
+  let value = Duration.from_millis(-1)
+  let copy = value
+  copy
+}
+
+fn main() -> Int {
+  let value = make_duration()
+  let copy = value
+  let seconds = Duration.seconds(3)
+  let _ = println("duration lifecycle")
+  if copy.seconds == -1 {
+    if copy.nanos == 999000000 {
+      if seconds.seconds == 3 {
+        if seconds.nanos == 0 { 0 } else { 4 }
+      } else { 3 }
+    } else { 2 }
+  } else { 1 }
+}

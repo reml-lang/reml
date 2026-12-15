@@ -1,0 +1,65 @@
+module Examples.Audio.Mix
+use package(Sound).sound as Sound
+
+type Layer = Music | Wind
+
+fn identify(key: Layer) -> int =
+  match key with
+  | .Music -> 1
+  | .Wind -> 2
+
+fn message(notice: AudioNotice) -> int = notice.frame
+
+fn scene(session: &mut AudioSession) -> Result<int, AudioError> {
+  try let blank = Sound.render_wav(session, Sound.frames(16))
+  try let clip = Sound.decode(session, blank.wav)
+  let music = Sound.looping(Layer.Music, clip, 0, Sound.frames(4))
+  let wind = Sound.looping(Layer.Wind, clip, 1, Sound.frames(0))
+  try Sound.apply_mix(session, Sound.mix([music]), identify)
+  try Sound.render_wav(session, Sound.frames(5))
+  try Sound.apply_mix(session, Sound.mix([music]), identify)
+  let envelope: AudioDuck = { db: -9.0, attack: 1920, hold: 6720, release: 17280 }
+  try Sound.duck(session, 0, envelope)
+  try Sound.bus_gain(session, 0, 0.5)
+  try Sound.apply_mix(session, Sound.mix([wind]), identify)
+  try Sound.render_wav(session, Sound.frames(8))
+  try let first = Sound.message(session, message)
+  try let second = Sound.message(session, message)
+  try let last = Sound.message(session, message)
+  let silence: Sound.Mix<Layer> = Sound.mix([])
+  try Sound.apply_mix(session, silence, identify)
+  try Sound.apply_mix(session, silence, identify)
+  try let stopped = Sound.message(session, message)
+  try let empty = Sound.message(session, message)
+  if stopped != Some(29) || empty != None then return Ok(5)
+  match (first, second, last) with
+  | (Some(a), Some(b), Some(c)) -> {
+      if a == 16 && b == 21 && c == 25 then Ok(0) else Ok(3)
+    }
+  | _ -> Ok(4)
+}
+
+fn render() -> Result<int, AudioError> {
+  let format: AudioFormat = { rate: 48000, channels: 2, voices: 2, buses: 2, clips: 1 }
+  try var session = Sound.offline(format)
+  let result = scene(session)
+  try Sound.close(session)
+  result
+}
+
+fn main() -> int {
+  let format = Sound.stereo()
+  if Result.is_ok(Sound.buses(format, [Layer.Music, Layer.Music], identify)) then return 10
+  if Result.is_ok(Sound.buses(format, [Layer.Music, Layer.Wind, Layer.Music], identify)) then return 11
+  match Sound.buses(format, [Layer.Wind], identify) with
+  | Err(_) -> return 12
+  | Ok(names) -> {
+      if Result.is_ok(Sound.bus(names, Layer.Music)) then return 13
+      match Sound.bus(names, Layer.Wind) with
+      | Ok(found) -> { if found.index != 0 then return 14 }
+      | Err(_) -> return 15
+    }
+  match render() with
+  | Ok(code) -> code
+  | Err(error) -> { let _ = println(error.code); 2 }
+}

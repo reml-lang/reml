@@ -1,0 +1,12 @@
+test a_selected "同じ名前" {
+  expect true
+}
+
+test b_unselected "同じ名前" {
+  expect true
+}
+
+@ignore(reason: "fixture disabled")
+test c_ignored "同じ名前" {
+  require false
+}

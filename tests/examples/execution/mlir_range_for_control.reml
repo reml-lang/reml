@@ -1,0 +1,32 @@
+fn lower_bound() -> i64 {
+  let _ = std.io.println("range start")
+  1
+}
+
+fn upper_bound() -> i64 {
+  let _ = std.io.println("range end")
+  10
+}
+
+fn main() -> i64 {
+  let numbers = lower_bound()..upper_bound()
+  var trace: i64 = 0
+  for number in numbers {
+    if number == 3 then {
+      let _ = std.io.println("continue")
+      continue
+    }
+    if number == 8 then {
+      let _ = std.io.println("break")
+      break
+    }
+    trace = trace * 10 + number
+  }
+
+  if trace == 124567 {
+    let _ = std.io.println("visited 124567")
+    42
+  } else {
+    1
+  }
+}

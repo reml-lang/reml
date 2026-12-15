@@ -1,0 +1,24 @@
+{
+  "schema_version": "reml.embedding-map/1",
+  "document_uri": "file:///workspace/readme.md",
+  "generation": 7,
+  "segments": [
+    {
+      "id": "reml-block-1",
+      "dsl_id": "reml",
+      "depth": 0,
+      "host": { "start": 8, "end": 23 },
+      "local_length": 11,
+      "transform": [
+        {
+          "host": { "start": 10, "end": 16 },
+          "local": { "start": 0, "end": 6 }
+        },
+        {
+          "host": { "start": 18, "end": 23 },
+          "local": { "start": 6, "end": 11 }
+        }
+      ]
+    }
+  ]
+}

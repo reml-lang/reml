@@ -1,0 +1,5 @@
+pub type Signal = std.system.Signal
+pub type SignalInfo = std.system.SignalInfo
+pub type SignalHandler = fn(Signal) -> ()
+
+pub type SignalMask = Set<Signal>

@@ -1,0 +1,11 @@
+module Spec.Matrix.S1_1.D2.PipeNamedArgs
+
+use std.errors
+
+fn sum3(x: Int, a: Int, b: Int) -> Int {
+  x + a + b
+}
+
+fn main() -> Int {
+  1 |> sum3(a: 2, b: 3)
+}

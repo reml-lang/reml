@@ -1,0 +1,12 @@
+use std.io.fs as FS
+use std.path as Path
+use std.text as Text
+
+fn main() -> Int !{io, io.blocking} {
+  match FS.write_atomic(Path.from_string("saved"), Text.utf8.encode("new"), AtomicWriteDurability.Sync) with
+  | Err(AtomicWriteError.BeforeReplace(cause)) ->
+    if cause.kind == IoErrorKind.UnsupportedPlatform && cause.operation == Some("write_atomic")
+    then 42
+    else 1
+  | _ -> 2
+}

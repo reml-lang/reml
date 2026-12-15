@@ -1,0 +1,61 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_execution"
+version = "0.1.0"
+edition = "2021"
+publish = false
+build = "build.rs"
+links = "reml_execution"
+
+[features]
+default = []
+orc-jit = ["dep:reml_runtime"]
+
+[dependencies]
+reml_driver = { path = "../driver" }
+base64 = "0.22"
+ed25519-dalek = "2.1"
+getrandom = "0.3"
+object = { version = "0.39.1", default-features = false, features = ["read_core", "archive", "std"] }
+reml_analysis_model = { path = "../analysis/model" }
+reml_api_ids = { path = "../../libraries/std/api/ids" }
+reml_mir = { path = "../mir" }
+reml_contracts = { path = "../contracts" }
+reml_analysis = { path = "../analysis", features = ["comptime"] }
+reml_llvm_backend = { package = "reml-llvm-backend", path = "../backend/llvm" }
+reml_interpreter = { path = "../interpreter" }
+reml_runtime = { path = "../../runtime", optional = true }
+reml_runtime_core = { path = "../../runtime/core" }
+reml_syntax = { path = "../syntax" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+semver = { version = "1.0", features = ["serde"] }
+sha2 = "0.10"
+spdx = "0.13"
+tempfile = "3.9"
+toml_edit = "0.22"
+ureq = "2.12"
+url = "2.5"
+reml_wasm_codegen = { path = "../backend/wasm" }
+wasmparser = "=0.255.0"
+wasmtime = { version = "=47.0.3", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
+wasmtime-wasi = { version = "=47.0.3", default-features = false, features = ["p2"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6", features = ["apple-native"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6", features = ["windows-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6", features = ["linux-native"] }
+
+[target.'cfg(any(all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64")), all(target_os = "linux", target_env = "gnu", any(target_arch = "x86_64", target_arch = "aarch64")), all(target_os = "windows", target_env = "msvc", target_arch = "x86_64")))'.dependencies]
+cranelift-codegen = { version = "=0.134.3", default-features = false, features = ["std"] }
+cranelift-frontend = "=0.134.3"
+cranelift-module = "=0.134.3"
+cranelift-object = "=0.134.3"
+
+[dev-dependencies]
+wit-parser = "=0.255.0"
+wat = "=1.255.0"

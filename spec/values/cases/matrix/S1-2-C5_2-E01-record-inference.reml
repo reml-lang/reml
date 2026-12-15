@@ -1,0 +1,16 @@
+module Spec.Matrix.S1_2.C5_2.RecordInference
+
+use std.errors
+
+type alias Point = { x: Int, y: Int }
+
+fn sum(point: Point) -> Int {
+  point.x + point.y
+}
+
+fn main() -> Int {
+  let p: Point = { y: 2, x: 1 }
+  let q = { x: 3, y: 4 }
+  let _ = sum(q)
+  sum(p)
+}

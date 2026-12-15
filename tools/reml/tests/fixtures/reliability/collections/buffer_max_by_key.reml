@@ -1,0 +1,37 @@
+use std.collections.buffer as Buffer
+
+fn fitness(value: int) -> int {
+  let _ = printf("評価 {}\n", value)
+  if value < 0 then -value else value
+}
+
+fn unexpected(value: int) -> int = panic("空のバッファでキー関数を呼び出しました")
+
+fn main() -> int {
+  var left: int[*] = [1, *]
+  var right: int[*] = [2, *]
+  var iteration = 0
+  while iteration < 2 {
+    let previous = left
+    left = right
+    right = previous
+    let _ = printf("交換 {} {}\n", left[0], right[0])
+    iteration += 1
+  }
+
+  let values: int[*] = [-3, 2, 3, *]
+  let empty: int[*] = [*]
+  let wide: u64[*] = [1, 18446744073709551615, *]
+  let highest = Buffer.max_by_key(values, fitness)
+  let missing = Buffer.max_by_key(empty, unexpected)
+  let unsigned = Buffer.max_by_key(wide, |value| value)
+  match (highest, missing, unsigned) with
+  | (Some(selected), None, Some(maximum)) -> {
+    let _ = printf("{:016b} {:03b} {:06o} {:08x} {:06X} {}\n", 5, 9, 9, 31, 31, maximum)
+    let hex = format("{:04x}", 17)
+    let negative: i8 = -1
+    let _ = printf("{} {:016x}\n", hex, negative)
+    if selected == -3 then 0 else 1
+  }
+  | _ -> 1
+}

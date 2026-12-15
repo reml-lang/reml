@@ -1,0 +1,50 @@
+module Runtime.Smoke.StdParseBytesSurfaceS1
+
+use std.parse as Parse
+use std.text as Text
+
+fn int_value_is(result: ParseResult<Int>, expected: Int) -> Bool {
+  match result.value with
+    | Some(value) -> value == expected
+    | Option.None -> false
+}
+
+fn has_bytes(result: ParseResult<Bytes>) -> Bool {
+  match result.value with
+    | Some(_) -> true
+    | Option.None -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let any_ok = int_value_is(Parse.run_bytes(Parse.bytes.any(), Text.utf8.encode("A"), config), 65)
+  let byte_ok = int_value_is(Parse.run_bytes(Parse.bytes.byte(65), Text.utf8.encode("A"), config), 65)
+  let byte_rejects = match Parse.run_bytes(Parse.bytes.byte(66), Text.utf8.encode("A"), config).value with
+    | Some(_) -> false
+    | Option.None -> true
+  let range_ok = int_value_is(Parse.run_bytes(Parse.bytes.byte_range(64, 66), Text.utf8.encode("A"), config), 65)
+  let take_ok = has_bytes(Parse.run_bytes(Parse.bytes.take(2), Text.utf8.encode("AB"), config))
+  let u16_le_ok = int_value_is(Parse.run_bytes(Parse.bytes.u16_le(), Text.utf8.encode("\u{1}\u{2}"), config), 513)
+  let u32_be_ok = int_value_is(Parse.run_bytes(Parse.bytes.u32_be(), Text.utf8.encode("\u{1}\u{2}\u{3}\u{4}"), config), 16909060)
+  let u32_le_ok = int_value_is(Parse.run_bytes(Parse.bytes.u32_le(), Text.utf8.encode("\u{1}\u{2}\u{3}\u{4}"), config), 67305985)
+  let remaining_ok = int_value_is(Parse.run_bytes(Parse.bytes.remaining(), Text.utf8.encode("ABC"), config), 3)
+  let prefixed_be_ok = int_value_is(
+    Parse.run_bytes(
+      Parse.bytes.length_prefixed_u16_be(Parse.bytes.u16_be(), 8),
+      Text.utf8.encode("\u{0}\u{2}\u{12}4"),
+      config,
+    ),
+    4660,
+  )
+  let prefixed_le_ok = int_value_is(
+    Parse.run_bytes(
+      Parse.bytes.length_prefixed_u16_le(Parse.bytes.u16_be(), 8),
+      Text.utf8.encode("\u{2}\u{0}\u{12}4"),
+      config,
+    ),
+    4660,
+  )
+  if any_ok && byte_ok && byte_rejects && range_ok && take_ok && u16_le_ok && u32_be_ok && u32_le_ok && remaining_ok && prefixed_be_ok && prefixed_le_ok
+  then { println("std.parse bytes surface=ok"); 0 }
+  else { println("std.parse bytes surface=ng"); 1 }
+}

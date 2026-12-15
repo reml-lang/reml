@@ -1,0 +1,11 @@
+module Spec.Matrix.S1_1.C3.PatternsSlice
+
+use std.errors
+
+fn head_or_zero(xs: List<Int>) -> Int {
+  match xs with
+  | [head, ..tail] -> head
+  | [] -> 0
+}
+
+fn main() -> Int = head_or_zero([1, 2, 3])

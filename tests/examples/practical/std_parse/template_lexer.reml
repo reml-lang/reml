@@ -1,0 +1,21 @@
+module Examples.Practical.StdParse.TemplateLexer
+
+use std.parse as Parse
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\",\"expr\"],\"rules\":[\u007B\"name\":\"text\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"hello \"\u007D,\"priority\":0,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"open\",\"token_kind\":2,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"{{\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"push\",\"mode\":\"expr\"\u007D\u007D,\u007B\"name\":\"name\",\"token_kind\":3,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"name\"\u007D,\"priority\":0,\"channel\":\"main\",\"active_modes\":[\"expr\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"close\",\"token_kind\":4,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"}}\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"expr\"],\"mode_action\":\u007B\"kind\":\"pop\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":16,\"max_pattern_states\":256\u007D\u007D"
+
+fn main() -> int {
+  match Parse.lexer_spec.decode(specification) with
+    | Err(_) -> 1
+    | Ok(lexer) -> {
+        let tokens = Parse.tokenize(lexer, "template", "hello {{name}}")
+        let grammar = Parse.token_kind(1)
+          .then(Parse.token_kind(2))
+          .then(Parse.token_kind(3))
+          .then(Parse.token_kind(4))
+          .skip_r(Parse.eof())
+        match Parse.run_tokens(grammar, tokens, Parse.run_config.default()).value with
+          | Some(_) -> { let _ = println("template:ok"); 0 }
+          | Option.None -> 2
+      }
+}

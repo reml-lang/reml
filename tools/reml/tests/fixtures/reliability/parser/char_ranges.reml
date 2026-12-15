@@ -1,0 +1,19 @@
+fn decimal(ch: char) -> bool =
+  match ch with
+  | '0'..='9' | '.' -> true
+  | _ -> false
+
+fn classify(ch: Option<char>) -> int =
+  match ch with
+  | Some(..'A') -> 1
+  | Some('A'..'C') -> 2
+  | Some('🍎'..='🍐') -> 3
+  | Some('😀'..) -> 4
+  | _ -> 0
+
+fn main() -> int {
+  if !decimal('0') || !decimal('9') || !decimal('.') || decimal(':') then return 1
+  if classify(Some('9')) != 1 || classify(Some('A')) != 2 || classify(Some('C')) != 0 then return 2
+  if classify(Some('🍏')) != 3 || classify(Some('🍑')) != 0 || classify(Some('🙂')) != 4 then return 3
+  0
+}

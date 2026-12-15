@@ -1,0 +1,19 @@
+{
+  "code": "io.read_error",
+  "extensions": {
+    "io": {
+      "kind": "not_found",
+      "path": "__SRC__",
+      "operation": "with_reader",
+      "helper": "with_reader",
+      "capability": "io.fs.read"
+    }
+  },
+  "audit": {
+    "io.error.kind": "not_found",
+    "io.path": "__SRC__",
+    "io.operation": "with_reader",
+    "io.helper": "with_reader",
+    "io.capability": "io.fs.read"
+  }
+}

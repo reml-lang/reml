@@ -1,0 +1,49 @@
+module Spec.Matrix.S3_5.G1.AuditLogBridge
+
+use std.errors
+
+type Option<T> =
+  | Some(T)
+  | None
+
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type alias Diagnostic = { message: Str }
+
+type alias Path = { raw: Str }
+
+type Duration = Int64
+
+type alias AuditEnvelope = {
+  audit_id: Str,
+  change_set: Str,
+  metadata: List<(Str, Str)>,
+}
+
+type alias AuditSink = {
+  write: (AuditEnvelope) -> Result<(), Diagnostic>,
+}
+
+fn log_io(event: Str, path: Option<Path>, duration: Duration, audit: AuditSink) -> Result<(), Diagnostic> =
+  audit.write({
+    audit_id: event,
+    change_set: "default",
+    metadata: [
+      ("event.kind", "io.log"),
+      ("io.event", event),
+      ("io.path", "/srv/app/config.toml"),
+      ("io.duration_ms", "10"),
+      ("io.helper", "log_io"),
+      ("unicode.phase", "io.decode"),
+    ],
+  })
+
+fn noop_write(envelope: AuditEnvelope) -> Result<(), Diagnostic> = Ok(())
+
+fn main() -> Result<(), Diagnostic> {
+  let audit = { write: noop_write }
+  log_io("config.load", Some({ raw: "/srv/app/config.toml" }), 10, audit)
+}

@@ -1,0 +1,11 @@
+module Spec.Matrix.S1_2.C5.LiteralDefaults
+
+use std.errors
+
+fn main() -> Int {
+  let i = 1
+  let j = i + 2
+  let f: Float = 0.5
+  let _ = f + 1.0
+  j
+}

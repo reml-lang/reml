@@ -1,0 +1,9 @@
+module SpecAudit.TypeCastPrint.FormatWidthPrecision
+
+fn main() -> Int {
+  let count = 7
+  let ratio = 3.14159
+  let s = format("count={:04} ratio={:.2}", count, ratio)
+  let _ = println(s)
+  0
+}

@@ -1,0 +1,16 @@
+use package(OfficialNet).official.net as Net
+use std.net.http as Http
+use std.net.url as Url
+
+fn main() -> Int64 {
+  let config: ClientConfig = {timeout_ms: Some(1000), max_redirects: 0, default_headers: std.collections.map.empty_map()}
+  match std.system.env.get("REML_HTTP_REFUSED") with
+  | Ok(Option.Some(target)) -> match (Url.parse(target), Net.http.client(config)) with
+    | (Ok(url), Ok(client)) -> match Http.request(client, Net.http.request(HttpMethod.Post, url)) with
+      | Err(error) -> match (error.progress, error.response_headers, error.status) with
+        | (HttpRequestProgress.Unknown, Option.None, Option.None) -> if error.diagnostic_key == "net.http.connection_failed" { 42 } else { 2 }
+        | _ -> 3
+      | Ok(_) -> 4
+    | _ -> 5
+  | _ -> 6
+}

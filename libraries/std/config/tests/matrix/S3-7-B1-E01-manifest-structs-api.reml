@@ -1,0 +1,24 @@
+module Spec.Matrix.S3_7.B1.ManifestStructsApi
+
+use std.encode.manifest as Manifest
+
+fn load_manifest_api(path: Path) -> Result<Manifest, Diagnostic> =
+  Manifest.load_manifest(path)
+
+fn validate_manifest_api(manifest: Manifest) -> Result<(), Diagnostic> =
+  Manifest.validate_manifest(manifest)
+
+fn declared_effects_api(manifest: Manifest, dsl: Str) -> Result<Set<EffectTag>, Diagnostic> =
+  Manifest.declared_effects(manifest, dsl)
+
+fn update_dsl_signature_api(
+  manifest: Manifest,
+  dsl: Str,
+  signature: DslExportSignature<Json>
+) -> Manifest =
+  Manifest.update_dsl_signature(manifest, dsl, signature)
+
+fn iter_dsl_api(manifest: Manifest) -> Iter<(Str, DslEntry)> =
+  Manifest.iter_dsl(manifest)
+
+fn main() -> Int = 0

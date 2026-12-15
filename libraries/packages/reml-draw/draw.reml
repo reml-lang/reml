@@ -1,0 +1,83 @@
+module draw
+use package(GuiProfile).profile.gui as Low
+
+pub type Point = { x: int, y: int }
+pub type Size = { width: int, height: int }
+pub type Rect = { x: int, y: int, width: int, height: int }
+pub type Color = White | Black | Red | Green | Blue | Transparent | Argb(int)
+pub type DrawCommand = Fill(Rect, Color) | Text(Point, string, int, Color) | Image(PaintImage)
+
+fn limit(n: int, min: int, max: int) -> int =
+  if n < min then min else if n > max then max else n
+
+fn channel(n: int) -> int = limit(n, 0, 255)
+
+pub fn rgba(r: int, g: int, b: int, a: int) -> Color =
+  .Argb(((channel(a) * 256 + channel(r)) * 256 + channel(g)) * 256 + channel(b))
+
+pub fn rgb(r: int, g: int, b: int) -> Color = rgba(r, g, b, 255)
+
+pub fn hex(value: int) -> Color = .Argb(0xFF000000 + limit(value, 0, 0xFFFFFF))
+
+pub fn argb(color: Color) -> int =
+  match color with
+  | .White -> 0xFFFFFFFF
+  | .Black -> 0xFF000000
+  | .Red -> 0xFFFF0000
+  | .Green -> 0xFF00FF00
+  | .Blue -> 0xFF0000FF
+  | .Transparent -> 0
+  | .Argb(value) -> limit(value, 0, 0xFFFFFFFF)
+
+fn coordinate(n: int) -> int = limit(n, -2147483648, 2147483647)
+fn length(n: int) -> int = limit(n, 0, 2147483647)
+
+pub fn point(x: int, y: int) -> Point = { x: coordinate(x), y: coordinate(y) }
+pub fn size(width: int, height: int) -> Size = { width: length(width), height: length(height) }
+
+pub fn rect(x: int, y: int, width: int, height: int) -> Rect =
+  { x: coordinate(x), y: coordinate(y), width: length(width), height: length(height) }
+
+pub fn contains(area: Rect, p: Point) -> bool {
+  let r = rect(area.x, area.y, area.width, area.height)
+  p.x >= r.x && p.x < r.x + r.width && p.y >= r.y && p.y < r.y + r.height
+}
+
+pub fn encloses(area: Rect, item: Rect) -> bool {
+  let r = rect(area.x, area.y, area.width, area.height)
+  let b = rect(item.x, item.y, item.width, item.height)
+  b.width > 0 && b.height > 0 && b.x >= r.x && b.y >= r.y &&
+    b.x + b.width <= r.x + r.width && b.y + b.height <= r.y + r.height
+}
+
+pub fn fill(canvas: &write Canvas, area: Rect, color: Color) -> Result<(), GuiError> !{gui, write} {
+  let r = rect(area.x, area.y, area.width, area.height)
+  if r.width == 0 || r.height == 0 then return Ok(())
+  let paint: PaintRect = { x: r.x, y: r.y, width: r.width, height: r.height, argb: argb(color) }
+  Low.fill(canvas, paint)
+}
+
+pub fn clear(canvas: &write Canvas, viewport: Size, color: Color) -> Result<(), GuiError> !{gui, write} =
+  fill(canvas, rect(0, 0, viewport.width, viewport.height), color)
+
+pub fn text(canvas: &write Canvas, origin: Point, label: string,
+    size: int = 16, color: Color = Color.White) -> Result<(), GuiError> !{gui, write} {
+  let paint: PaintText = {
+    x: origin.x, baseline: origin.y, size, label, argb: argb(color)
+  }
+  Low.paint_text(canvas, paint)
+}
+
+pub fn image(canvas: &write Canvas, picture: PaintImage) -> Result<(), GuiError> !{gui, write} =
+  Low.paint_image(canvas, picture)
+
+pub fn draw(canvas: &write Canvas, commands: List<DrawCommand>) -> Result<(), GuiError> !{gui, write} {
+  for command in commands {
+    let result = match command with
+      | .Fill(area, color) -> fill(canvas, area, color)
+      | .Text(origin, label, size, color) -> text(canvas, origin, label, size, color)
+      | .Image(picture) -> image(canvas, picture)
+    try result
+  }
+  Ok(())
+}

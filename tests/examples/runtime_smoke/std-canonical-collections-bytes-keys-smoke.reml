@@ -1,0 +1,63 @@
+module Runtime.Smoke.CollectionsBytesKeys
+
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+use std.collections.set as Set
+use std.collections.table as Table
+use std.text.bytes as Bytes
+use std.text.utf8 as Utf8
+
+comptime let SAVED: bytes = Utf8.encode("A猫")
+
+fn lookup_keys() -> bool {
+  let map = Map.insert(Map.empty(), Utf8.encode("A猫"), 3)
+  let set = Set.insert(Set.empty(), Utf8.encode("A猫"))
+  let table = Table.new_table()
+  Table.insert(table, Utf8.encode("A猫"), 4)
+  let removed = Table.remove(table, SAVED)
+  match (Map.get(map, SAVED), removed) with
+    | (Some(3), Some(4)) -> Set.contains(set, SAVED)
+    | _ -> false
+}
+
+fn key_digit(order: int, key: bytes) -> int {
+  let digit =
+    if key == Utf8.encode("") then 1
+    else if key == Utf8.encode("A") then 2
+    else if key == SAVED then 3
+    else if key == Utf8.encode("B") then 4
+    else 9
+  order * 10 + digit
+}
+
+fn ordered_keys() -> bool {
+  let values = List.singleton(Utf8.encode("B"))
+    |> List.push_front(Utf8.encode("A猫"))
+    |> List.push_front(Utf8.encode("A"))
+    |> List.push_front(Utf8.encode(""))
+    |> List.push_front(SAVED)
+  let keys = Set.from_list(values)
+  Set.len(keys) == 4 && Iter.fold(List.iter(Set.to_list(keys)), 0, key_digit) == 1234
+}
+
+fn duplicate_key() -> bool {
+  let octets = List.singleton(171) |> List.push_front(140) |> List.push_front(231) |> List.push_front(65)
+  match Bytes.from_list(octets) with
+    | Err(_) -> false
+    | Ok(raw) -> match Map.from_pairs(List.push_front(List.singleton((SAVED, 2)), (raw, 1))) with
+      | Ok(_) -> false
+      | Err(error) -> match (error.kind, error.key) with
+        | (CollectErrorKind.DuplicateKey, Some(key)) -> key == "0x41e78cab"
+        | _ -> false
+}
+
+fn main() -> int {
+  let nested = Map.insert(Map.empty(), Some((Utf8.encode("A猫"), 2)), 5)
+  let found = Map.contains_key(nested, Some((SAVED, 2)))
+  if !lookup_keys() then 10
+  else if !ordered_keys() then 11
+  else if !duplicate_key() then 12
+  else if !found then 13
+  else 42
+}

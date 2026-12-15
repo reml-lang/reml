@@ -1,0 +1,25 @@
+option_is_some: Some(true) | None(false)
+option_is_none: Some(false) | None(true)
+option_map: Some(20) | None
+option_and_then: Some(9) | None
+option_ok_or: Ok(7) | Err("missing user")
+option_unwrap_or: 5 | 0
+option_unwrap_or_else: 5 | 99
+option_match: some:11 | none | some_hits=1 none_hits=1
+option_tap_some: Some(13) | None | some_hits=1 some_seen=13 none_hits=0
+option_expect: 42
+option_try_branch: Continue(3) | Break(None)
+option_result_bridge: Some(8) | None
+result_map: Ok(10) | Err("boom")
+result_is_ok_err: Ok(true/false) | Err(false/true)
+result_map_err: Err("boom:converted")
+result_and_then: Ok(15) | Err("boom")
+result_or_else: Ok(8) | Ok(64)
+result_unwrap_or: 88 | 0
+result_unwrap_or_else: 88 | 4
+result_match: ok:31 | err:boom | ok_hits=1 err_hits=1
+result_tap_ok: Ok(45) | Err("boom") | ok_hits=1 ok_seen=45 ignored_hits=0
+result_tap_err: Err("boom") | Ok(45) | err_hits=1 err_seen=4 ignored_hits=0
+result_expect: 13
+result_to_option: Some(21) | None
+result_from_option: Ok(9) | Err("missing id")

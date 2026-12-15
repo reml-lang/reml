@@ -1,0 +1,15 @@
+module Spec.GapClosure.Plugin.ExtensionRuntimeSmoke
+
+use builtin.std.system.runtime as Runtime
+
+fn main() -> Int {
+  let _ = println("[plugin-runtime-smoke] start")
+  let has_plugin = Runtime.has_capability("plugin.demo.runtime_smoke.audit")
+  if has_plugin then {
+    let _ = println("[plugin-runtime-smoke] plugin capability available")
+    0
+  } else {
+    let _ = println("[plugin-runtime-smoke] plugin capability missing")
+    1
+  }
+}

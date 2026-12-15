@@ -1,0 +1,60 @@
+module Runtime.Smoke.CollectionsTableOrder
+
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+use std.collections.table as Table
+
+fn append_key(order: Int, pair: (Int, Int)) -> Int {
+  order * 10 + pair.0
+}
+
+fn append_value(order: Int, pair: (Int, Int)) -> Int {
+  order * 10 + pair.1
+}
+
+fn list_keys(pairs: List<(Int, Int)>) -> Int {
+  Iter.fold(List.iter(pairs), 0, append_key)
+}
+
+fn main() -> Int {
+  let table = Table.new_table()
+  Table.insert(table, 2, 2)
+  Table.insert(table, 1, 1)
+  Table.insert(table, 3, 3)
+  let initial_keys = Iter.fold(Table.iter(table), 0, append_key)
+  let snapshot = Table.iter(table)
+
+  Table.insert(table, 1, 7)
+  let updated_keys = Iter.fold(Table.iter(table), 0, append_key)
+  let updated_values = Iter.fold(Table.iter(table), 0, append_value)
+
+  let removed = match Table.remove(table, 1) with
+    | Some(value) -> value
+    | None -> 0
+  let remaining_keys = Iter.fold(Table.iter(table), 0, append_key)
+  let missing = match Table.remove(table, 1) with
+    | Some(_) -> false
+    | None -> true
+  Table.insert(table, 1, 9)
+  let reinserted_keys = Iter.fold(Table.iter(table), 0, append_key)
+
+  let sorted = Map.to_list(Table.freeze(table))
+  let map_keys = list_keys(sorted)
+  let map_values = Iter.fold(List.iter(sorted), 0, append_value)
+  let retained_keys = Iter.fold(Table.iter(table), 0, append_key)
+  let saved_keys = match Iter.collect_list(snapshot) with
+    | Ok(collected) -> list_keys(collected.value)
+    | Err(_) -> 0
+
+  if initial_keys == 213 &&
+      updated_keys == 213 && updated_values == 273 &&
+      removed == 7 && remaining_keys == 23 && missing &&
+      reinserted_keys == 231 && retained_keys == 231 &&
+      map_keys == 123 && map_values == 923 && saved_keys == 213
+    then {
+      let _ = println("table order and views ok")
+      0
+    }
+    else 1
+}

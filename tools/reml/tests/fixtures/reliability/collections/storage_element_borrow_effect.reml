@@ -1,0 +1,19 @@
+use std.collections.buffer as Work
+
+effect Gate : state { operation get : Unit -> Int }
+
+fn read(element: &Slot<int>, _marker: int) -> int = element.value
+
+fn run(continue_call: bool) -> int {
+  let items = Buffer([Slot(7)])
+  let marker = handle read(Work.borrow_at(items, 0), perform Gate::get(())) with handler Gate {
+    operation get(resume) { if continue_call then resume(0) else 31 }
+    return value { value }
+  }
+  Work.push(items, Slot(9))
+  if Work.len(items) == 2 then marker else 0
+}
+
+fn main() -> int {
+  if run(false) == 31 && run(true) == 7 then 42 else 1
+}

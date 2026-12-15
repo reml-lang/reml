@@ -1,0 +1,52 @@
+use std.collections.list as List
+use std.collections.map as Map
+use std.encode.json as Json
+use std.encode.schema as Schema
+use std.parse as Parse
+use std.text as Text
+
+type User = { user_id: Str }
+type Id = { id: Int }
+
+fn read(user: User) -> Result<Json, Str> =
+  Ok(Json.object(Map.from_list(List.singleton(("user_id", Json.string(user.user_id))))))
+
+fn convert(value: Json) -> Result<Json, Str> {
+  match Text.split_once(Json.stringify(Some(value)), "\"") with
+    | Some(("", tail)) ->
+        match Text.split_once(tail, "\"") with
+          | Some((digits, "")) ->
+              match Parse.parse_i64(digits, 10) with
+                | Ok(number) -> Ok(Json.number(number))
+                | Err(_) -> Err("整数として読めません")
+          | _ -> Err("文字列が必要です")
+    | _ -> Err("文字列が必要です")
+}
+
+fn write(value: Json) -> Result<Id, Str> {
+  match Text.split_once(Json.stringify(Some(value)), "\"id\":") with
+    | Some((r"{", tail)) ->
+        match Text.split_once(tail, r"}") with
+          | Some((digits, "")) ->
+              match Parse.parse_i64(digits, 10) with
+                | Ok(id) -> Ok({ id: id })
+                | Err(_) -> Err("idが整数ではありません")
+          | _ -> Err("オブジェクトの終端がありません")
+    | _ -> Err("idが見つかりません")
+}
+
+fn prepare(source: Schema<User>, target: Schema<Id>) -> Result<ValidatedMapping<User, Id>, MappingError> {
+  let conversion: FieldConversion = { convert: convert, source: "user_id", target: "id" }
+  Schema.prepare_mapping(source, target, { description: "user_id -> id" }, List.singleton(conversion), read, write)
+}
+
+fn main() -> Int {
+  let source: Schema<User> = Schema.schema("User#field=user_id:string", |_builder| ())
+  let target: Schema<Id> = Schema.schema("Id#field=id:int", |_builder| ())
+  match prepare(source, target) with
+    | Ok(plan) ->
+        match Schema.apply_mapping(plan, { user_id: "42" }) with
+          | Ok(value) -> if value.id == 42 then 0 else 1
+          | Err(_) -> 2
+    | Err(_) -> 3
+}

@@ -1,0 +1,18 @@
+use std.platform.system.memory as Memory
+
+fn use_after_unmap(memory: MappedMemory) -> Result<UInt, MemoryError> {
+  let _ = Memory.unmap(memory)
+  Memory.len(memory)
+}
+
+fn use_after_transfer(memory: MappedMemory) -> Result<UInt, MemoryError> {
+  let _ = Memory.into_shared(memory)
+  Memory.len(memory)
+}
+
+fn close_again(memory: SharedMemory) -> Result<Unit, MemoryError> {
+  let _ = Memory.shared_close(memory)
+  Memory.shared_close(memory)
+}
+
+fn main() -> Int64 = 42

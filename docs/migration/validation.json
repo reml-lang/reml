@@ -1,0 +1,249 @@
+{
+  "platform": "Darwin arm64",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "llvm": "19.1.7",
+  "tests": {
+    "contracts-final": {
+      "passed": 588,
+      "failed": 0,
+      "ignored": 0,
+      "failed_cases": []
+    },
+    "frontend": {
+      "passed": 744,
+      "failed": 1,
+      "ignored": 0,
+      "failed_cases": [
+        "compatibility_spelling_does_not_change_test_discovery_identity"
+      ],
+      "scope": "通常のcargo testはcanonical_call_identityの失敗で停止。以後の結合targetは未実行。"
+    },
+    "runtime": {
+      "passed": 2638,
+      "failed": 0,
+      "ignored": 30,
+      "failed_cases": []
+    },
+    "backend": {
+      "passed": 562,
+      "failed": 0,
+      "ignored": 3,
+      "failed_cases": []
+    },
+    "execution-final": {
+      "passed": 192,
+      "failed": 10,
+      "ignored": 0,
+      "failed_cases": [
+        "official_locale_data_version_reaches_native_aot_and_wasm_fails_closed",
+        "gpu_gui_media_resolved_artifacts_link_all_routes_and_run_conformance_provider",
+        "interop_safe_calls_reach_darwin_aot_and_wasm_fails_closed",
+        "public_mir_entry_executes_dynamic_builder_through_shared_validator",
+        "public_mir_entry_executes_typed_graph_to_42",
+        "public_mir_entry_releases_graph_resources_on_node_failure_and_cancel",
+        "unsupported_engine_rejects_typed_graph_before_node_execution",
+        "invalid_or_stale_manifest_is_a_policy_failure",
+        "public_verify_inspects_v1_as_a_stored_record",
+        "stored_manifest_cannot_pass_the_current_ci_gate"
+      ],
+      "scope": "--no-fail-fastで全targetを実行。FFIの生成前提を補った再検証でも型名未解決が残る。"
+    }
+  },
+  "generated_contract_files_checked": 163,
+  "structure_check": "passed",
+  "public_cli": [
+    {
+      "engine": "mir",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "engine": "aot",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "fmt": [
+    {
+      "name": "frontend",
+      "exit": 0,
+      "repair": "type_declarations_tests.rsの折返し1件をrustfmtで修正"
+    },
+    {
+      "name": "runtime",
+      "exit": 0
+    },
+    {
+      "name": "backend",
+      "exit": 0
+    },
+    {
+      "name": "execution",
+      "exit": 0
+    }
+  ],
+  "schema_check": "passed",
+  "book_examples": {
+    "entries": 314,
+    "synchronized_blocks": 132,
+    "feature_oracles": 7
+  },
+  "books_check": "passed",
+  "heading_link_regressions": 2,
+  "known_followups": [
+    "i64を受理すると期待するcanonical_call_identityと現行の型名拒否の不一致。",
+    "official localeとGPU/GUI profileの型定義に残るTextと、現行Strの不一致。",
+    "FFI試験はfixture生成後も型名未解決で失敗。",
+    "typed execution graphのSerial/FailFast/Auto/Block等の構築子解決とfixtureの不一致。",
+    "verify_cliのmanifest v1読取り・終了コード期待と、現行CLIの拒否動作の不一致。"
+  ],
+  "unverified": "Linux/Windows、all-features、実ORCはローカル検証対象外。GitHub CIは下記観測時点の状態であり、全ジョブ成功ではない。",
+  "clippy": {
+    "frontend_lib": 0,
+    "seconds": 43.73
+  },
+  "active_document_links": {
+    "files": 167,
+    "links": 6093,
+    "findings": 0
+  },
+  "large_asset_policy": "passed",
+  "cleanup": {
+    "cargo_xtask_dry_run": 0,
+    "cargo_xtask_clean_artifacts": 0,
+    "owned_shared_target_clean": "Removed 89214 files, 69.8GiB total",
+    "temporary_target_symlinks_removed": 4
+  },
+  "status": "移行完了。既存の結合試験・CIの失敗は保守へ引継ぎ。",
+  "remote_clone": {
+    "expected_sha": "70de6abc874e83fa22f6dc9557c3f4debbaf84d4",
+    "actual_sha": "70de6abc874e83fa22f6dc9557c3f4debbaf84d4",
+    "history_commits": 2,
+    "root_commit": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+    "tracked_files": 12905,
+    "tracked_bytes": 206315282,
+    "cargo_metadata": 12,
+    "git_pack_mib": 35.36,
+    "old_source_commit_present": false,
+    "alternates_present": false,
+    "git_fsck": "passed",
+    "checks": {
+      "book-examples": 0,
+      "books": 0,
+      "schemas": 0,
+      "links": 0,
+      "link-regressions": 0,
+      "hygiene": 0
+    },
+    "measurement_scope": "完了記録追記前の70de6abを新規cloneした測定。フルRust testはローカル本線で実施した上記結果。"
+  },
+  "github": {
+    "observed_at": "2026-11-18T06:53:30.030617+00:00",
+    "runs": [
+      {
+        "name": "docs-link-integrity",
+        "head_sha": "70de6abc874e83fa22f6dc9557c3f4debbaf84d4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Phase 4 Spec Core Suites",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Correctness Proof Real Kernel",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Reml IDE Smoke",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Async Effects E2E Matrix",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Execution Engines",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Language Implementation Samples",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Rust Frontend CI",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "docs-link-integrity",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Compiler Quality Gates",
+        "head_sha": "e8a6df4a213c0f0bffca2a967761fd08e770083d",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "failed_job_causes": [
+      {
+        "workflows": [
+          "Async Effects E2E Matrix",
+          "Phase 4 Spec Core Suites",
+          "Rust Frontend CI"
+        ],
+        "cause": "Plugin policy/security gateのrunnerにrgがない。"
+      },
+      {
+        "workflows": [
+          "Rust Frontend CI"
+        ],
+        "cause": "Plugin Distribution Regressionでnative static library reml_runtimeがない。"
+      },
+      {
+        "workflows": [
+          "Reml IDE Smoke"
+        ],
+        "cause": "run-config試験でNodeが--experimental-strip-typesを認識しない。"
+      },
+      {
+        "workflows": [
+          "Correctness Proof Real Kernel"
+        ],
+        "cause": "verify_cliのmanifest v1と終了コード期待の3試験が失敗。"
+      }
+    ]
+  },
+  "closeout_checks": {
+    "active_document_links": {
+      "files": 166,
+      "links": 6091,
+      "findings": 0
+    },
+    "heading_link_regressions": {
+      "passed": 2,
+      "failed": 0
+    },
+    "repository_hygiene": "passed",
+    "git_diff_check": "passed",
+    "scope": "完了計画を目次のcompletedへ移した後の確認。"
+  }
+}

@@ -1,0 +1,22 @@
+module Runtime.Smoke.AuthoringCollectionsSlotFreezeUniqueInvalid
+
+use std.collections.slot as SlotOps
+use std.parse as Parse
+
+fn main() -> Int {
+  let pending = Parse.stream.run_stream(
+    Parse.string("abc"),
+    Parse.stream.feeder("a", false),
+    Parse.stream.config(1024, 1024, 1024, 1024, 16),
+  )
+  match Parse.stream.take_continuation(pending) with
+  | Ok(continuation) -> {
+      let owner = Slot(continuation)
+      let escaped = SlotOps.freeze(owner)
+      let outcome = Parse.stream.finish(escaped)
+      match Parse.stream.state(outcome) with
+      | Ok(StreamState.Complete(_, _)) -> 0
+      | _ -> 1
+    }
+  | Err(_) -> 2
+}

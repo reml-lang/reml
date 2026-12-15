@@ -1,0 +1,24 @@
+module Spec.Matrix.S2_3.L3.StringRecipeMixed
+
+use std.parse as Parse
+use std.parse as Lex
+
+let sc: Parser<()> =
+  Lex.whitespace()
+    |> Parse.skip_many
+
+let parser =
+  Parse.string_lit()
+    |> Lex.lexeme_with(sc)
+    |> then_with(Lex.Parse.string_raw() |> Lex.lexeme_with(sc))
+    |> then_with(Lex.Parse.string_multiline(true) |> Lex.lexeme_with(sc))
+    |> map_with(|_| ())
+    |> rule_with("root")
+
+fn main() -> Str {
+  let input = "\"alpha\" r\"beta\" \"\"\"gamma\"\"\""
+  let result = Parse.run(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

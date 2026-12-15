@@ -1,0 +1,21 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_contracts"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# Win32 と Reskia を組み込んだ検証用の LLVM AOT に限定する。
+windows-gui-probe = []
+
+[dependencies]
+reml_mir = { path = "../mir" }
+reml_analysis_model = { path = "../analysis/model" }
+reml_api_ids = { path = "../../libraries/std/api/ids" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"

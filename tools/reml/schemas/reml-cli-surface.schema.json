@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/reml-cli-surface-v1.schema.json",
+  "title": "Reml CLI Surface Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "commands"],
+  "properties": {
+    "schema": { "const": "reml.cli-surface/1" },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/command" }
+    }
+  },
+  "$defs": {
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "invocation",
+        "stage",
+        "owner",
+        "public",
+        "output_policy",
+        "exit_policy",
+        "required_capabilities"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$" },
+        "invocation": { "type": "string", "minLength": 1 },
+        "stage": {
+          "enum": ["stable", "experimental", "planned", "deferred", "internal"]
+        },
+        "owner": {
+          "enum": [
+            "public_cli",
+            "execution",
+            "frontend",
+            "runtime",
+            "package",
+            "toolchain",
+            "registry"
+          ]
+        },
+        "public": { "type": "boolean" },
+        "output_policy": {
+          "enum": ["management_envelope", "program_streams_and_outcome", "internal_protocol"]
+        },
+        "exit_policy": {
+          "enum": ["management012", "program_exit", "internal_tool"]
+        },
+        "required_capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "stage": { "const": "internal" } }, "required": ["stage"] },
+          "then": { "properties": { "public": { "const": false } } }
+        }
+      ]
+    }
+  }
+}

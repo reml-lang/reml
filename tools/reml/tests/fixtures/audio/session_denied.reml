@@ -1,0 +1,20 @@
+module Tests.Sound.SessionDenied
+use package(Sound).sound as Sound
+use package(AudioProfile).profile.audio as Audio
+
+fn main() -> int {
+  let write = Sound.with_offline(Sound.mono()) with |s| { Audio.write_chunk(s, "denied.wav", 1, true) }
+  match write with
+  | Err(.Body(e)) -> { if e.kind != AudioErrorKind.Denied then return 6 }
+  | _ -> return 7
+  let idle = Sound.with_input(Sound.mono()) with |s| { Sound.next_frame(s) }
+  if !Result.is_ok(idle) then return 1
+  let denied = Sound.with_output(Sound.stereo()) with |s| { Sound.next_frame(s) }
+  match denied with
+  | Err(.Body(e)) -> { if e.kind != AudioErrorKind.Denied then return 2 }
+  | _ -> return 3
+  let recording = Sound.with_input(Sound.mono()) with |s| { Sound.record(s, Sound.frames(32)) }
+  match recording with
+  | Err(.Body(e)) -> if e.kind == AudioErrorKind.Denied then 0 else 4
+  | _ -> 5
+}

@@ -1,0 +1,29 @@
+module examples.runtime_smoke.authoring_interop_platform_symbol_call_aot_smoke
+
+use std.interop.ffi as interop
+use std.interop.ffi.LibraryOptions as LibraryOptions
+use std.path as path
+
+fn verify(value: Float) -> Int = if value == 1.0 then 0 else 4
+
+fn main() -> Int =
+  effect {ffi, unsafe} {
+    match interop.load(
+      path.from_string("/usr/lib/libSystem.B.dylib"),
+      LibraryOptions.Local
+    ) with
+    | Err(_) -> 1
+    | Ok(library) -> {
+        let bound = interop.symbol(library, "cos")
+        match bound with
+        | Err(_) -> 2
+        | Ok(function) -> {
+            let closed = interop.close(library)
+            match closed with
+            | Err(_) -> 3
+            | Ok(_) -> match interop.call(function, 0.0) with
+              | Ok(value) -> verify(value)
+              | Err(_) -> 4
+          }
+      }
+  }

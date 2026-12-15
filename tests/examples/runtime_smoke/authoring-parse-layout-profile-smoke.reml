@@ -1,0 +1,16 @@
+module Runtime.Smoke.AuthoringParseLayoutProfile
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let profile: LayoutProfile = {
+    indent_token: "<indent>",
+    dedent_token: "<dedent>",
+    newline_token: "<newline>",
+    offside: true,
+    allow_mixed_tabs: false,
+  }
+  let parser: Parser<()> = Parse.layout(profile)
+  println("authoring parse layout profile=ok")
+  0
+}

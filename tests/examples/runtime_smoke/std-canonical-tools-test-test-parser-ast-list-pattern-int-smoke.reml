@@ -1,0 +1,36 @@
+module Runtime.Smoke.StdCanonicalToolsTestTestParserAstListPatternInt
+
+use std.parse as Parse
+use std.tools.test as Test
+
+type AstMatcher =
+  | Any
+  | Exact(Int)
+  | Pattern(Str)
+  | List(List<AstMatcher>)
+
+type DslExpectation =
+  | Ast(AstMatcher)
+
+type DslCase = {
+  source: Str,
+  expect: DslExpectation,
+}
+
+fn parser() -> Parser<List<int>> {
+  let values: List<int> = [1]
+  Parse.ok(values)
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-tools-test-test-parser-ast-list-pattern-int] start")
+  let matcher = Test.matcher.list([Test.matcher.pattern("1")])
+  let expectation = Test.expectation.ast(matcher)
+  let parser_case = Test.case("ast-list-pattern-int", "ignored", expectation)
+  let outcome = Test.test_parser(parser(), [parser_case])
+  let code = match outcome with
+    | Ok(_) -> 0
+    | Err(_) -> 1
+  let _ = println("[std-canonical-tools-test-test-parser-ast-list-pattern-int] checkpoint: consumed")
+  code
+}

@@ -1,0 +1,6 @@
+[
+  {"name": "scalar_zero", "stdout": "", "success_exit": 0},
+  {"name": "println_runtime", "stdout": "reml-jit-stdout\n", "success_exit": 0},
+  {"name": "std_math_runtime", "stdout": "", "success_exit": 0},
+  {"name": "string_array_runtime", "stdout": "", "success_exit": 30}
+]

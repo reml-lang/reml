@@ -1,0 +1,35 @@
+{
+  "schema": "reml.test-report/1",
+  "cases": [
+    {
+      "counts": {
+        "assertion_count": 0,
+        "discovered_count": 1,
+        "executed_count": 1,
+        "operation_count": 0
+      },
+      "diagnostics": [],
+      "engine": "mir",
+      "execution": {
+        "exit_status": 0,
+        "stderr": "",
+        "stdout": "",
+        "termination": "exited"
+      },
+      "exit_code": 0,
+      "name": "examples/book/V01/runnable/minimal-main/src/main.reml",
+      "phases": {
+        "harness_accepted": true,
+        "main_executed": true,
+        "source_checked": true
+      },
+      "status": "passed"
+    }
+  ],
+  "summary": {
+    "assertion_count": 0,
+    "discovered_count": 1,
+    "executed_count": 1,
+    "operation_count": 0
+  }
+}

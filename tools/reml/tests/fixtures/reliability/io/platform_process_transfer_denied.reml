@@ -1,0 +1,11 @@
+fn main() -> Int64 {
+  let args = std.collections.list.append(std.collections.list.singleton("-c"), std.collections.list.singleton("exit 7"))
+  let into_child = std.platform.system.process.into_child
+  match std.platform.posix.process.spawn_handle("/bin/sh", args) with
+  | Err(_) -> 1
+  | Ok(original_handle) -> match into_child(original_handle) with
+    | Ok(_) -> 2
+    | Err((original, error)) -> match error.kind with
+      | ProcessErrorKind.PermissionDenied -> if std.platform.posix.process.wait(original) == 7 { 42 } else { 3 }
+      | _ -> 4
+}

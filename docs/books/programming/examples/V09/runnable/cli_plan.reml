@@ -1,0 +1,20 @@
+module Book.V09.CliPlan
+
+type Mode = Check | Write
+
+type Plan = new {
+  mode: Mode,
+  input: string,
+  output: Option<string>,
+}
+
+fn exit_for(plan: Plan) -> int {
+  match plan.mode with
+    | Mode.Check -> 0
+    | Mode.Write -> match plan.output with | Some(_) -> 0 | Option.None -> 2
+}
+
+fn main() -> int {
+  let plan = Plan({ mode : Write, input : "sessions.txt", output : Some("report.txt") })
+  exit_for(plan)
+}

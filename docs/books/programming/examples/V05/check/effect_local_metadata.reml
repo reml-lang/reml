@@ -1,0 +1,9 @@
+@effect_stage("experimental")
+@effect_realm("local")
+effect State : state {
+  operation get : () -> int
+}
+
+fn main() -> int {
+  0
+}

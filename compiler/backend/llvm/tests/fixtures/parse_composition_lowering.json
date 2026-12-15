@@ -1,0 +1,243 @@
+[
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_then(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_then\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseThen",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_and_then(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_and_then\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseAndThen",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_skip_l(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_skip_l\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseSkipL",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_skip_r(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_skip_r\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseSkipR",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_or(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_or\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseOr",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_map(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_map1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_map\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseMap",
+    "operand": "%parse_map1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_choice_from_list_v2(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_choice1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_choice_from_list_v2\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseChoice",
+    "operand": "%parse_choice1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_cut(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_cut\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseCut",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_cut_here()"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_cut_here1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_cut_here\", args: [] }]",
+    "kind": "ParseCutHere",
+    "operand": "%parse_cut_here1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_attempt(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_attempt\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseAttempt",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_trace(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_trace\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseTrace",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_opt(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_opt\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseOpt",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_many(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_many\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseMany",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_many1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_unary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_many1\", args: [(\"ptr\", \"%arg0\")] }]",
+    "kind": "ParseMany1",
+    "operand": "%parse_unary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_repeat(ptr, i64, i64)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_repeat1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_repeat\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%arg1\"), (\"i64\", \"%arg2\")] }]",
+    "kind": "ParseRepeat",
+    "operand": "%parse_repeat1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_sep_by(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_sep_by\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseSepBy",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_sep_by1(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_sep_by1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseSepBy1",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_many_till(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_many_till\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseManyTill",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_between(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_ternary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_between\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseBetween",
+    "operand": "%parse_ternary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_preceded(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_preceded\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParsePreceded",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_terminated(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_terminated\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseTerminated",
+    "operand": "%parse_bin1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_delimited(ptr, ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_ternary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_delimited\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%arg2\")] }]",
+    "kind": "ParseDelimited",
+    "operand": "%parse_ternary1",
+    "type": "ptr"
+  },
+  {
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_std_parse_map_unit(ptr, ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_map1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_map_unit\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
+    "kind": "ParseMap",
+    "operand": "%parse_map1",
+    "type": "ptr"
+  },
+  {
+    "counter": 2,
+    "declarations": [
+      "declare ptr @reml_std_parse_repeat(ptr, i64, i64)",
+      "declare i64 @reml_std_parse_repeat_max_option_to_i64_v1(ptr)"
+    ],
+    "instructions": "[Call { result: Some(\"%parse_repeat_max1\"), ret_ty: \"i64\", callee: \"@reml_std_parse_repeat_max_option_to_i64_v1\", args: [(\"ptr\", \"%arg2\")] }, Call { result: Some(\"%parse_repeat2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_repeat\", args: [(\"ptr\", \"%arg0\"), (\"i64\", \"%arg1\"), (\"i64\", \"%parse_repeat_max1\")] }]",
+    "kind": "ParseRepeat",
+    "operand": "%parse_repeat2",
+    "type": "ptr"
+  }
+]

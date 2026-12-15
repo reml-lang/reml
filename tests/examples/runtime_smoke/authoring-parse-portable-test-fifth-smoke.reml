@@ -1,0 +1,58 @@
+module Runtime.Smoke.AuthoringParsePortableTestFifth
+
+use std.collections.list as List
+use std.parse as Parse
+
+fn pair(start: Str, end: Str) -> CommentPair {
+  { start: start, end: end, nested: true }
+}
+
+fn profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
+  {
+    block: blocks,
+    doc_comment: None,
+    hash_inline: false,
+    line: lines,
+    shebang: false,
+  }
+}
+
+fn has_unit(result: ParseResult<Unit>) -> Bool {
+  match result.value with | Some(_) -> true | Option.None -> false
+}
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let lines = List.push_back(List.empty(), "//")
+  let blocks = List.push_back(List.empty(), pair("/*", "*/"))
+  let trivia_profile = profile(lines, blocks)
+  let unicode_column_ok = match Parse.run(Parse.skip_l(Parse.string("あ"), Parse.column()), "あ", config).value with
+    | Some(2) -> true
+    | _ -> false
+  let crlf_column_ok = match Parse.run(Parse.skip_l(Parse.string("あ\r\n"), Parse.column()), "あ\r\n", config).value with
+    | Some(1) -> true
+    | _ -> false
+  let line_ok = has_unit(Parse.run(Parse.comment_line("//"), "// comment\r\n", config))
+  let line_reject_ok = match Parse.run(Parse.comment_line("//"), "# comment", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let block_ok = has_unit(Parse.run(Parse.comment_block("/*", "*/", true), "/* outer /* inner */ done */", config))
+  let block_reject_ok = match Parse.run(Parse.comment_block("/*", "*/", true), "/* open", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let trivia_ok = has_unit(Parse.run(Parse.config_trivia(trivia_profile), "  // note\n", config))
+  let lexeme_ok = match Parse.run(Parse.config_lexeme(trivia_profile, Parse.string("key")), "key /* note */ ", config).value with
+    | Some("key") -> true
+    | _ -> false
+  let symbol_ok = has_unit(Parse.run(Parse.config_symbol(trivia_profile, "="), "= // note\n", config))
+  if !unicode_column_ok then { let _ = println("portable parse test fifth unicode-column=ng"); 1 }
+  else if !crlf_column_ok then { let _ = println("portable parse test fifth crlf-column=ng"); 1 }
+  else if !line_ok then { let _ = println("portable parse test fifth comment-line=ng"); 1 }
+  else if !line_reject_ok then { let _ = println("portable parse test fifth comment-line-reject=ng"); 1 }
+  else if !block_ok then { let _ = println("portable parse test fifth comment-block=ng"); 1 }
+  else if !block_reject_ok then { let _ = println("portable parse test fifth comment-block-reject=ng"); 1 }
+  else if !trivia_ok then { let _ = println("portable parse test fifth config-trivia=ng"); 1 }
+  else if !lexeme_ok then { let _ = println("portable parse test fifth config-lexeme=ng"); 1 }
+  else if !symbol_ok then { let _ = println("portable parse test fifth config-symbol=ng"); 1 }
+  else { let _ = println("portable parse test fifth=ok"); 0 }
+}

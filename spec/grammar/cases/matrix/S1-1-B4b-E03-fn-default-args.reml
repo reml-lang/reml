@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B4b.FnDefaultArgs
+
+fn add(x: Int, y: Int = 1) -> Int = x + y
+
+fn main() -> Int {
+  add(2)
+}

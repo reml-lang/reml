@@ -1,0 +1,49 @@
+use std.math.complex as C
+use std.math.complex.{Complex}
+
+const TOLERANCE: float = 1e-12
+
+fn division_message(error: ArithmeticError) -> string =
+  match error with
+  | .DivisionByZero -> "導関数がゼロです"
+  | _ -> "補正量が表現範囲を超えました"
+
+// f(z) = z³ - 1、f'(z) = 3z²。
+fn solve(start: Complex, max_steps: int) -> Result<(Complex, int), string> {
+  var z = start
+  let limit = if max_steps < 0 then 0 else max_steps
+  for steps in 0..=limit {
+    let z2 = z * z
+    let value = z2 * z - 1.0
+    if C.abs(value) <= TOLERANCE then return Ok((z, steps))
+    if steps == limit then break
+
+    let correction = try C.checked_div(value, 3.0 * z2).map_err(division_message)
+    if !C.is_finite(correction) then return Err("補正量が有限値になりませんでした")
+
+    z -= correction
+  }
+  Err("反復上限に達しました")
+}
+
+fn main() -> int {
+  let cases = [
+    (2.0, 0.0, 30),
+    (-0.5, 1.0, 4),
+    (-0.5, -1.0, 30),
+    (0.0, 0.0, 30),
+    (2.0, 0.0, 1)
+  ]
+  for (re, im, max_steps) in cases {
+    let start = C.new(re, im)
+    let label = C.to_string(start)
+    match solve(start, max_steps) with
+    | Ok((root, steps)) -> {
+      let _ = printf("{} → ({:.10}, {:.10})（{} 回）\n", label, root.re, root.im, steps)
+    }
+    | Err(message) -> {
+      let _ = printf("{}（上限 {} 回）→ {}\n", label, max_steps, message)
+    }
+  }
+  0
+}

@@ -1,0 +1,1 @@
+audit_pipeline_integration result=ok

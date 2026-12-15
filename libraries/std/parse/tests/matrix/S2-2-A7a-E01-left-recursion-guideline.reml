@@ -1,0 +1,30 @@
+module Spec.Matrix.S2_2.A7a.LeftRecursionGuideline
+
+use std.parse as Parse
+
+let sc = Parse.ok(())
+
+fn sym(text: Str) -> Parser<()> {
+  Parse.symbol(sc, text)
+}
+
+let term = sym("n")
+
+let op_add =
+  Parse.map(
+    sym("+"),
+    |_| (|_, _| ())
+  )
+
+let expr =
+  Parse.rule(
+    "expr",
+    Parse.label("expression", Parse.chainl1(term, op_add))
+  )
+
+fn main() -> Str {
+  let result = Parse.run(expr, "n+n+n", Parse.run_config.default())
+  match result.value with
+    | Some(_) -> "ok"
+    | Option.None -> "error"
+}

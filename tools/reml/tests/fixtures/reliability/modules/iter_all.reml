@@ -1,0 +1,17 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+
+fn main() -> int {
+  let values: List<int> = [3, 5, 7]
+  let result = values |> List.iter |> Iter.enumerate |> Iter.all(|(index, value)| {
+    let _ = println("{index} {value}")
+    if value == 7 then panic("短絡されるはずの要素")
+    value < 5
+  })
+  if result then return 1
+  if !Iter.all(List.iter(values), |value| value > 0) then return 2
+
+  let empty: List<int> = []
+  if !Iter.all(List.iter(empty), |_| if true then panic("空の列を走査した") else true) then return 3
+  0
+}

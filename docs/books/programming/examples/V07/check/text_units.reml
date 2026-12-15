@@ -1,0 +1,10 @@
+module Book.V07.TextUnits
+
+use std.text as Text
+
+fn main() -> int {
+  let sample: string = "reml"
+  let byte_count = Text.byte_len(sample)
+  let char_count = Text.string.char_len(sample)
+  if byte_count == 4 && char_count == 4 then 0 else 1
+}

@@ -1,0 +1,11 @@
+module Runtime.Smoke.AuthoringEncodeQualitySeverityAot
+
+fn severity() -> QualitySeverity { QualitySeverity.Critical }
+
+fn main() -> Int {
+  match severity() with
+  | QualitySeverity.Info -> 1
+  | QualitySeverity.Warning -> 2
+  | QualitySeverity.Error -> 3
+  | QualitySeverity.Critical -> 0
+}

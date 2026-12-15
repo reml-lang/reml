@@ -1,0 +1,36 @@
+module Runtime.Smoke.AuthoringTimeZoneLifecycle
+
+use std.time as Time
+
+fn zone_name(input: Str) -> Str {
+  match Time.timezone(input) with
+  | Ok(zone) -> {
+    let copy = zone
+    copy.name
+  }
+  | Err(error) -> error.message
+}
+
+fn main() -> Int {
+  let name = zone_name("UTC+09:00")
+  let message = zone_name("UTC+99:00")
+  let _ = println(message)
+  let _ = println(name)
+  match Time.timezone("UTC+99:00") with
+  | Ok(_) -> 1
+  | Err(error) -> {
+    let copy = error
+    match copy.kind with
+    | TimeErrorKind.InvalidTimezone -> {
+      match Time.local() with
+      | Ok(zone) -> {
+        let offset = zone.offset
+        if name == "UTC+09:00" {
+          if offset.seconds == 0 { 0 } else { 3 }
+        } else { 2 }
+      }
+      | Err(_) -> 4
+    }
+    | _ -> 5
+  }
+}

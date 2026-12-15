@@ -1,0 +1,15 @@
+module Book.V07.InvalidUtf8Bytes
+
+use std.text.bytes as Bytes
+use std.collections.list as List
+
+fn main() -> int {
+  let tail = List.singleton(111)
+  let middle = List.push_front(tail, 128)
+  match Bytes.from_list(List.push_front(middle, 102)) with
+  | Ok(raw) ->
+      match std.text.utf8.decode(raw) with
+      | Ok(_) -> 1
+      | Err(_) -> 0
+  | Err(_) -> 2
+}

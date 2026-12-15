@@ -1,0 +1,9 @@
+module Spec.Matrix.S1_1.B3.LineContinuation
+
+fn main() -> Int {
+  let total =
+    1 +
+    2 +
+    3
+  total
+}

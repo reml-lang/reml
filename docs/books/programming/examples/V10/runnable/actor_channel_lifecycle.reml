@@ -1,0 +1,37 @@
+module Book.V10.ActorChannelLifecycle
+
+use std.concurrency.actor as Actor
+use std.concurrency.task as Task
+
+fn identity_codec() -> Codec<int, int> {
+  "identity"
+}
+
+fn drive<T>(future: Future<T>) -> Result<T, AsyncError> {
+  let task = Task.spawn(future)
+  Task.join_task(task)
+}
+
+fn main() -> int {
+  match Actor.create_channel(1, identity_codec()) with
+    | Err(_) -> 10
+    | Ok((sender, receiver)) ->
+        match drive(Actor.send(sender, 7)) with
+          | Ok(Ok(())) ->
+              match drive(Actor.send(sender, 8)) with
+                | Ok(Err(_)) ->
+                    match drive(Actor.receive(receiver)) with
+                      | Ok(Ok(7)) ->
+                          match drive(Actor.receive(receiver)) with
+                            | Ok(Err(_)) ->
+                                match Actor.close_channel(sender) with
+                                  | Err(_) -> 11
+                                  | Ok(()) ->
+                                      match drive(Actor.receive(receiver)) with
+                                        | Ok(Err(_)) -> 0
+                                        | _ -> 12
+                            | _ -> 13
+                      | _ -> 14
+                | _ -> 15
+          | _ -> 16
+}

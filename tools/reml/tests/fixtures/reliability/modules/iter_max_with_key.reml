@@ -1,0 +1,48 @@
+use std.collections.iter as Iter
+
+fn traced(scores: &float[4]) -> Option<(int, float)> =
+  Iter.max_with_key(Iter.range(0, len(scores)), |index| {
+    let _ = printf("評価 {}\n", index)
+    scores[index]
+  })
+
+fn buffer_max(scores: &float[*]) -> Option<(int, float)> =
+  Iter.max_with_key(Iter.range(0, len(scores)), |index| scores[index])
+
+fn optional_score(index: int) -> Option<Option<int>> =
+  if index == 0 then Some(None) else Some(Some(index))
+
+fn put(scores: &write float[4], index: int, value: float) {
+  scores[index] = value
+}
+
+fn main() -> int {
+  var scores: float[4] = [-3.0, -1.0, -1.0, -2.0]
+  let saved = scores
+  put(scores, 3, -0.5)
+  scores[1] = -0.5
+  let _ = printf("コピー {:.1} 更新 {:.1}\n", saved[3], scores[3])
+
+  let _ = match traced(scores) with
+  | Some((index, score)) -> printf("最大 {} {:.1}\n", index, score)
+  | None -> panic("最大値がありません")
+
+  let _ = match Iter.max_with_key(Iter.range(0, 0), |index| {
+    let _ = println("空のキーを評価")
+    index
+  }) with
+  | Some(_) -> panic("空の反復です")
+  | None -> println("空")
+
+  let _ = match buffer_max([0.25, 0.5, *]) with
+  | Some((index, score)) -> printf("バッファ {} {:.2}\n", index, score)
+  | None -> panic("最大値がありません")
+
+  let _ = match Iter.max_with_key(Iter.range(0, 3), |index| (index % 2, index)) with
+  | Some((index, _)) -> printf("タプル {}\n", index)
+  | None -> panic("最大値がありません")
+  let _ = match Iter.max_with_key(Iter.range(0, 3), optional_score) with
+  | Some((index, _)) -> printf("入れ子の Option {}\n", index)
+  | None -> panic("最大値がありません")
+  0
+}

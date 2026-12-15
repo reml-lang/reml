@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml.dev/schemas/editor-resource-snapshot.schema.json",
+  "title": "Reml editor startup and idle resource snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "prototype", "build_profile", "macos", "architecture", "machine_model", "git_revision", "power_source", "display_refresh_hz", "first_window_ns", "first_editable_ns", "idle_duration_ns", "idle_user_cpu_ns", "idle_system_cpu_ns", "idle_interrupt_wakeups", "idle_package_wakeups", "resident_bytes", "peak_resident_bytes", "virtual_bytes", "thread_count", "binary_bytes", "app_bundle_bytes"],
+  "properties": {
+    "schema": { "const": "reml.editor-resource-snapshot/2" },
+    "prototype": { "type": "string", "minLength": 1 },
+    "build_profile": { "enum": ["debug", "release"] },
+    "macos": { "type": "string", "minLength": 1 },
+    "architecture": { "type": "string", "minLength": 1 },
+    "machine_model": { "type": "string", "minLength": 1 },
+    "git_revision": { "type": "string", "minLength": 1 },
+    "power_source": { "enum": ["ac", "battery", "unknown"] },
+    "display_refresh_hz": { "type": "number", "minimum": 1 },
+    "first_window_ns": { "type": "integer", "minimum": 0 },
+    "first_editable_ns": { "type": "integer", "minimum": 0 },
+    "idle_duration_ns": { "type": "integer", "minimum": 1 },
+    "idle_user_cpu_ns": { "type": "integer", "minimum": 0 },
+    "idle_system_cpu_ns": { "type": "integer", "minimum": 0 },
+    "idle_interrupt_wakeups": { "type": "integer", "minimum": 0 },
+    "idle_package_wakeups": { "type": "integer", "minimum": 0 },
+    "resident_bytes": { "type": "integer", "minimum": 0 },
+    "peak_resident_bytes": { "type": "integer", "minimum": 0 },
+    "virtual_bytes": { "type": "integer", "minimum": 0 },
+    "thread_count": { "type": "integer", "minimum": 1 },
+    "binary_bytes": { "type": "integer", "minimum": 1 },
+    "app_bundle_bytes": { "type": "integer", "minimum": 1 }
+  }
+}

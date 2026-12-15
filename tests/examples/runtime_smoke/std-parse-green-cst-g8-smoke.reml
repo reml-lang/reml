@@ -1,0 +1,21 @@
+module Runtime.Smoke.StdParseGreenCstG8
+
+use std.parse as Parse
+use std.text.pretty as Pretty
+
+fn sync() -> Parser<()> {
+  Parse.string(";").map(|_| ())
+}
+
+fn main() -> Int {
+  let input = "x;tail /* preserved */"
+  let parser = Parse.recover_until(Parse.int10(), sync(), "fallback")
+  let result = std.parse.cst.run_with_cst(parser, input, Parse.run_config.default())
+  match result.value with
+    | Some(output) -> {
+        let rendered = Pretty.render(Pretty.cst_doc(Pretty.cst_printer(), output.cst), 80)
+        let _ = println(rendered)
+        if output.ast == "fallback" && rendered == input && result.recovered then 0 else 1
+      }
+    | Option.None -> 1
+}

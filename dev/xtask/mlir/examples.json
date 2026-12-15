@@ -1,0 +1,106 @@
+[
+  {
+    "name": "branch_call",
+    "stdout": "then\nelse\n"
+  },
+  {
+    "name": "loop_panic_defer",
+    "stdout": "呼び出し先の後始末\n呼び出し後に登録した後始末\n内側で後から登録した後始末\n内側で先に登録した後始末\n外側のループの後始末\n呼び出し先の後始末\n内側で後から登録した後始末\n内側で先に登録した後始末\n外側のループの後始末\nmain の後始末\n",
+    "panic": "ループ本体の失敗",
+    "cleanup": [
+      "後始末の失敗"
+    ]
+  },
+  {
+    "name": "loop_match_list_adt",
+    "stdout": "空リストに一致\n空リストの後始末\n反復の後始末\n先頭と残りのリストを分解\n残りのリストの後始末\nmatch 後に登録した後始末\n反復の後始末\n一要素のリストに一致\nDone の後始末\n反復の後始末\n分岐結果は 42\n関数の後始末\n"
+  },
+  {
+    "name": "borrowed_slice_transform",
+    "stdout": "スライスの重み付き合計 1929664\n"
+  },
+  {
+    "name": "dynamic_division_remainder",
+    "stdout": "商の合計 273600255\n剰余の合計 41399981\n"
+  },
+  {
+    "name": "fixed_array_reduction",
+    "stdout": "配列の合計 158400000\n"
+  },
+  {
+    "name": "loop_match_adt",
+    "stdout": "Skip を選択\nSkip の後始末\n反復の後始末\nPair を分解\nPair の後始末\nmatch 後に登録した後始末\n反復の後始末\nDone を選択\nDone の後始末\n反復の後始末\n分岐結果は 42\n関数の後始末\n"
+  },
+  {
+    "name": "loop_match_generic_adt",
+    "stdout": "Skip を選択\nSkip の後始末\n反復の後始末\nPair の i64 を分解\nPair の後始末\nmatch 後に登録した後始末\n反復の後始末\nDone の bool と i64 を分解\nDone の後始末\n反復の後始末\n分岐結果は 42\n関数の後始末\n"
+  },
+  {
+    "name": "loop_match_record_adt",
+    "stdout": "Skip を選択\nSkip の後始末\n反復の後始末\nAdd のレコードを分解\nAdd の後始末\nmatch 後に登録した後始末\n反復の後始末\nDone のレコードを分解\nDone の後始末\n反復の後始末\n分岐結果は 42\n関数の後始末\n"
+  },
+  {
+    "name": "loop_match_tuple_adt",
+    "stdout": "Skip を選択\nSkip の後始末\n反復の後始末\nAdd のタプルを分解\nAdd の後始末\nmatch 後に登録した後始末\n反復の後始末\nDone のタプルを分解\nDone の後始末\n反復の後始末\n分岐結果は 42\n関数の後始末\n"
+  },
+  {
+    "name": "loop_match_fixed_array_adt",
+    "stdout": "Skip を選択\nSkip の後始末\n反復の後始末\nAdd の配列の両端を分解\nAdd の後始末\nmatch 後に登録した後始末\n反復の後始末\nDone の配列を分解\nDone の後始末\n反復の後始末\n分岐結果は 42\n関数の後始末\n"
+  },
+  {
+    "name": "buffer_for_control",
+    "stdout": "buffer source\ncontinue\nbreak\nvisited 416\n"
+  },
+  {
+    "name": "fixed_array_for_control",
+    "stdout": "array first\narray last\ncontinue\nbreak\nvisited 416\n"
+  },
+  {
+    "name": "iter_for_control",
+    "stdout": "iter source\ncontinue\nbreak\nvisited 416\n"
+  },
+  {
+    "name": "list_for_control",
+    "stdout": "list first\nlist last\ncontinue\nbreak\nvisited 416\n"
+  },
+  {
+    "name": "slice_for_control",
+    "stdout": "continue\nbreak\nvisited 416\n"
+  },
+  {
+    "name": "range_for_control",
+    "stdout": "range start\nrange end\ncontinue\nbreak\nvisited 124567\n"
+  },
+  {
+    "name": "while_checked",
+    "stdout": "checksum 13318\n"
+  },
+  {
+    "name": "while_control",
+    "stdout": "inner break\nafter inner\nouter continue\ninner break\nafter inner\ninner break\nafter inner\nouter break\n"
+  },
+  {
+    "name": "while_let_control",
+    "stdout": "pull\npull\ncontinue\npull\npull\npull\nbreak\nvisited 23\n"
+  },
+  {
+    "name": "loop_value",
+    "stdout": "continue\nbreak value\ncontinue\nbreak value\nloop values 42 7\n"
+  },
+  {
+    "name": "loop_defer",
+    "stdout": "continue\ninner first\nouter last\nouter first\nbreak value\ninner last\ninner first\nouter last\nouter first\nloop value 42\n"
+  },
+  {
+    "name": "loop_early_return",
+    "stdout": "内側で先に登録した後始末\n戻り値を評価\n内側で後から登録した後始末\n内側で先に登録した後始末\n外側のループの後始末\n呼び出し先の後始末\n呼び出し元が 42 を受領\n呼び出し元の後始末\n"
+  },
+  {
+    "name": "loop_try_option",
+    "stdout": "Some の値 20 で処理を継続\ntry の後で登録した後始末\n内側で後から登録した後始末\n内側で先に登録した後始末\nNone を生成\n内側で後から登録した後始末\n内側で先に登録した後始末\n外側のループの後始末\n呼び出し先の後始末\n呼び出し元が None を受領\n呼び出し元の後始末\n"
+  },
+  {
+    "name": "loop_try_result",
+    "stdout": "Ok の値 20 で処理を継続\ntry の後で登録した後始末\n内側で後から登録した後始末\n内側で先に登録した後始末\nErr を生成\n内側で後から登録した後始末\n内側で先に登録した後始末\n外側のループの後始末\n呼び出し先の後始末\n呼び出し元が Err(42) を受領\n呼び出し元の後始末\n"
+  }
+]

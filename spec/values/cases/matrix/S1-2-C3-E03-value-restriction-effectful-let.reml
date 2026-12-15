@@ -1,0 +1,14 @@
+module Spec.Matrix.S1_2.C3.ValueRestrictionEffectfulLet
+
+use std.errors
+
+fn main() -> Int {
+  let id = {
+    let _ = println("effect")
+    |x| x
+  }
+  let a = id(1)
+  let b = id(true)
+  let _ = b
+  a
+}

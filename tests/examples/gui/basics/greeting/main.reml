@@ -1,0 +1,22 @@
+module Examples.Greeting
+use package(Gui).gui as Gui
+use package(Gui).gui.{View, Column, Row, Text, TextField, Button}
+
+type Msg = Edit(string) | Clear
+
+fn update(name: string, msg: Msg) -> string =
+  match msg with
+  | .Edit(text) -> text
+  | .Clear -> ""
+
+fn view(name: string) -> View<Msg> = Column([
+  Text("お名前"),
+  Row([
+    TextField(name, key: 10, on_change: |text| Msg.Edit(text), grow: 1),
+    Button("消去", on_press: .Clear, enabled: name != ""),
+  ], gap: 8),
+  when name != "" then Text("こんにちは、{name}さん！"),
+], padding: 16, gap: 8)
+
+fn main() -> int =
+  Gui.run(title: "あいさつ", size: (360, 172), initial: "", update: update, view: view)

@@ -1,0 +1,10 @@
+module Spec.Matrix.S1_1.B1_1.DslEntryValue
+
+type alias Parser<T> = T
+
+@dsl_export(category: "config")
+pub let entry_value: Parser<Int> = 1
+
+fn main() -> Int {
+  entry_value
+}

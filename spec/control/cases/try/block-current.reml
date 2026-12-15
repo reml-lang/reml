@@ -1,0 +1,23 @@
+// 現行挙動の観測用。途中の Result を意図的に捨て、警告と実行順を調べる。
+fn first() -> Result<(), int> {
+  let _ = std.io.println("前段で失敗")
+  Err(11)
+}
+fn last() -> Result<int, int> {
+  let _ = std.io.println("末尾を実行")
+  Ok(42)
+}
+fn block() -> Result<int, int> {
+  defer { let _ = std.io.println("関数の後始末") }
+  let value = try {
+    defer { let _ = std.io.println("ブロックの後始末") }
+    first()
+    last()
+  }
+  let _ = std.io.println("ブロックの後")
+  Ok(value)
+}
+fn main() -> int =
+  match block() with
+  | Ok(n) -> n
+  | Err(e) -> e

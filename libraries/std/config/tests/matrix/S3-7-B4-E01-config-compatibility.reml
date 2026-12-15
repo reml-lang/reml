@@ -1,0 +1,68 @@
+module Spec.Matrix.S3_7.B4.ConfigCompatibility
+
+use std.parse as Parse
+use std.system.config as Config
+use std.collections.set as Set
+
+fn strict_commas(compatibility: ConfigCompatibility) -> Bool {
+  match compatibility.trailing_comma with
+  | TrailingCommaMode.Forbid -> true
+  | _ -> false
+}
+
+fn sparse_layers_resolve() -> Bool {
+  let empty: ConfigCompatibilityOverrides = {
+    trivia: None,
+    trailing_comma: None,
+    unquoted_key: None,
+    duplicate_key: None,
+    number: None,
+    feature_guard: None,
+  }
+  let empty_features: Set<Str> = Set.empty_set()
+  let manifest = empty with {
+    trailing_comma: Some(TrailingCommaMode.Arrays),
+    feature_guard: Some(Set.insert(empty_features, "json5")),
+  }
+  let env = empty with { number: Some(NumberCompatibility.AllowLeadingPlus) }
+  let cli = empty with { duplicate_key: Some(DuplicateKeyPolicy.Error), feature_guard: Some(empty_features) }
+  let resolved = Config.resolve_compat({
+    format: ConfigFormat.Toml,
+    stage: StageId.Stable,
+    cli: Some({ compatibility: cli, profile_label: None }),
+    env: Some({ compatibility: env, profile_label: None }),
+    manifest: Some({ compatibility: manifest, profile_label: None }),
+  })
+  let values = resolved.compatibility
+  let sources = resolved.sources
+  match (values.trailing_comma, values.duplicate_key, values.number, sources.trailing_comma,
+         sources.duplicate_key, sources.number, sources.feature_guard, sources.trivia) with
+  | (TrailingCommaMode.Arrays, DuplicateKeyPolicy.Error, NumberCompatibility.AllowLeadingPlus,
+     ConfigSource.Manifest, ConfigSource.Cli, ConfigSource.Env, ConfigSource.Cli, ConfigSource.Default) ->
+    Set.len(values.feature_guard) == 0
+  | _ -> false
+}
+
+fn main() -> Int {
+  let strict = Config.config_compatibility.default()
+  let stable = Config.config_compatibility.stable(ConfigFormat.Json)
+  let by_stage = Config.compatibility_profile_for_stage(ConfigFormat.Json, Stage.Stable)
+  let named = Config.compatibility_profile("strict-json")
+  let resolved = Config.resolve_compat({
+    format: ConfigFormat.Json,
+    stage: StageId.Stable,
+    cli: None,
+    env: None,
+    manifest: None,
+  })
+  let _applied = Config.with_compat(Parse.run_config.default(), resolved.compatibility)
+  let from_default = match resolved.source with
+    | ConfigSource.Default -> true
+    | _ -> false
+  if !strict_commas(strict) then 1
+  else if !strict_commas(stable) || !strict_commas(by_stage) then 2
+  else if !Result.is_ok(named) then 3
+  else if !from_default then 4
+  else if !sparse_layers_resolve() then 5
+  else 0
+}

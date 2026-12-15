@@ -1,0 +1,15 @@
+module Book.V15.ProfileDecision
+
+type Decision = Keep | Optimize(string) | Reject(string)
+
+fn decide(before_latency: int, before_memory: int, before_errors: int, after_latency: int, after_memory: int, after_errors: int) -> Decision {
+  if after_errors > before_errors then Reject("correctness regression")
+  else if after_latency < before_latency && after_memory <= before_memory then Optimize("measured improvement")
+  else Keep
+}
+
+fn main() -> int {
+  match decide(20, 8, 0, 12, 8, 0) with
+    | Optimize(_) -> 0
+    | _ -> 1
+}

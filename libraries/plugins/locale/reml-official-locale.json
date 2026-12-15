@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "reml.official-package-contract/1",
+  "package": {
+    "id": "reml-official-locale",
+    "namespace": "official.locale",
+    "version": "0.1.0",
+    "versioningOwner": "PKG-OFFICIAL-LOCALE",
+    "versioningPolicy": "independent-semver"
+  },
+  "activation": {
+    "requiresResolvedArtifact": true,
+    "coreStdRegistrationAllowed": false,
+    "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
+  },
+  "types": [
+    {"surfaceKey": "type:LocaleError", "canonicalPath": "LocaleError", "declarationKind": "operation-generated-readonly-record"},
+    {"surfaceKey": "type:LocaleErrorKind", "canonicalPath": "LocaleErrorKind", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:CollationOptions", "canonicalPath": "CollationOptions", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:Collator", "canonicalPath": "Collator", "declarationKind": "opaque-immutable-provider-value"},
+    {"surfaceKey": "type:MessageCatalog", "canonicalPath": "MessageCatalog", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:FormattedMessage", "canonicalPath": "FormattedMessage", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:MessageValue", "canonicalPath": "MessageValue", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:Decimal", "canonicalPath": "Decimal", "declarationKind": "readonly-record"},
+    {"surfaceKey": "type:PluralKind", "canonicalPath": "PluralKind", "declarationKind": "closed-sum"},
+    {"surfaceKey": "type:PluralCategory", "canonicalPath": "PluralCategory", "declarationKind": "closed-sum"}
+  ],
+  "values": [
+    "official.locale.collator",
+    "official.locale.compare",
+    "official.locale.data_version",
+    "official.locale.format_message",
+    "official.locale.format_message_with_resolution",
+    "official.locale.parse",
+    "official.locale.plural_category",
+    "official.locale.system"
+  ],
+  "referencedTypes": [
+    {"kind": "named", "path": "LocaleId"},
+    {"kind": "named", "path": "LocaleError"},
+    {"kind": "named", "path": "LocaleErrorKind"},
+    {"kind": "named", "path": "CollationOptions"},
+    {"kind": "named", "path": "Collator"},
+    {"kind": "named", "path": "MessageCatalog"},
+    {"kind": "named", "path": "FormattedMessage"},
+    {"kind": "named", "path": "MessageValue"},
+    {"kind": "named", "path": "Decimal"},
+    {"kind": "named", "path": "PluralKind"},
+    {"kind": "named", "path": "PluralCategory"},
+    {"kind": "named", "path": "Map"},
+    {"kind": "named", "path": "Ordering"},
+    {"kind": "named", "path": "Result"},
+    {"kind": "named", "path": "Str"}
+  ],
+  "abi": {
+    "variant": "reml-official-locale-0.1-v1",
+    "callingConvention": "c",
+    "valueCarrier": "canonical-reml-record-sum-text-and-foreign-owner",
+    "resultCarrier": "owned-canonical-reml-result",
+    "releaseSymbol": "reml_official_locale_value_release_v1",
+    "routes": [
+      {"path": "official.locale.collator", "symbol": "reml_official_locale_collator_v1"},
+      {"path": "official.locale.compare", "symbol": "reml_official_locale_compare_v1"},
+      {"path": "official.locale.data_version", "symbol": "reml_official_locale_data_version_v1"},
+      {"path": "official.locale.format_message", "symbol": "reml_official_locale_format_message_v1"},
+      {"path": "official.locale.format_message_with_resolution", "symbol": "reml_official_locale_format_message_with_resolution_v1"},
+      {"path": "official.locale.parse", "symbol": "reml_official_locale_parse_v1"},
+      {"path": "official.locale.plural_category", "symbol": "reml_official_locale_plural_category_v1"},
+      {"path": "official.locale.system", "symbol": "reml_official_locale_system_v1"}
+    ],
+    "activation": "frontend-issued StdApiId after resolved package artifact validation",
+    "coreGeneratedRouteIncluded": false
+  },
+  "provider": {
+    "kind": "icu4x-2.1-compiled-data",
+    "runtimeOwner": "runtime/src/official_locale.rs",
+    "messagePattern": "reml-message-pattern/1"
+  }
+}

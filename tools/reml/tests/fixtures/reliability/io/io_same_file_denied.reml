@@ -1,0 +1,10 @@
+use std.io.fs as FS
+use std.path as Path
+
+fn main() -> Int !{io, io.blocking} {
+  let hidden = Path.from_string("identity-noaccess/hidden.txt")
+  match FS.same_file(hidden, hidden) with
+  | Err(error) ->
+    match error.kind with | IoErrorKind.PermissionDenied -> 42 | _ -> 1
+  | Ok(_) -> 2
+}

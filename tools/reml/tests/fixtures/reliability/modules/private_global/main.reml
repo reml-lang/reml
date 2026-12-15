@@ -1,0 +1,4 @@
+module Main
+use package.Helper as Helper
+
+fn main() -> Int64 { Helper.secret }

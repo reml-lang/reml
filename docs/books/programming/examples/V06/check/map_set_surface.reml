@@ -1,0 +1,16 @@
+module Book.V06.MapSetSurface
+
+use std.collections.map as Map
+use std.collections.set as Set
+
+fn main() -> int {
+  let map0 = Map.empty_map()
+  let map1 = Map.insert(map0, "chapter", 6)
+  let found = Map.get(map1, "chapter")
+
+  let set0 = Set.empty_set()
+  let set1 = Set.insert(set0, "Option")
+  if Map.contains_key(map1, "chapter") && Set.contains(set1, "Option") then
+    match found with | Some(6) -> 0 | _ -> 1
+  else 2
+}

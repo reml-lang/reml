@@ -1,0 +1,28 @@
+module Runtime.Smoke.StdCanonicalParseRunWithCstCstDocIdentifier
+
+use std.parse as Parse
+use std.text.pretty as Pretty
+
+fn identifier() -> Parser<Str> {
+  Parse.identifier()
+}
+
+fn main() -> Int {
+  let _ = println("[std-canonical-parse-run-with-cst-cst-doc-identifier] start")
+  let input = "answer"
+  let result = std.parse.cst.run_with_cst(identifier(), input, Parse.run_config.default())
+  match result.value with
+    | Some(output) -> {
+      let doc = Pretty.cst_doc(Pretty.cst_printer(), output.cst)
+      let rendered = Pretty.render(doc, 80)
+      let _ = println(rendered)
+      if rendered == "answer" then {
+        let _ = println("[std-canonical-parse-run-with-cst-cst-doc-identifier] checkpoint: rendered-doc")
+        let _ = println("[std-canonical-parse-run-with-cst-cst-doc-identifier] end")
+        0
+      } else {
+        1
+      }
+    }
+    | Option.None -> 1
+}

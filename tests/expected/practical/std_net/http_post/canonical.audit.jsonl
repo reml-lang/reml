@@ -1,0 +1,2 @@
+{"event.kind":"net.http.request","event.domain":"std.net","capability":"net.http.client","net.url":"http://127.0.0.1:18080/submit?x=1#frag","net.method":"POST","net.status":null,"net.request_bytes":4,"net.response_bytes":null,"net.elapsed_ms":0,"net.peer":null}
+{"event.kind":"net.http.response","event.domain":"std.net","capability":"net.http.client","net.url":"http://127.0.0.1:18080/submit?x=1#frag","net.method":null,"net.status":200,"net.request_bytes":null,"net.response_bytes":2,"net.elapsed_ms":0,"net.peer":null}

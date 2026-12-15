@@ -1,0 +1,7 @@
+module Spec.Matrix.S1_1.B2.UseLastSegmentBinding
+
+use std.errors
+
+pub fn main() -> Int {
+  0
+}

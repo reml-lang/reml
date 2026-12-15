@@ -1,0 +1,14 @@
+@no_panic
+fn stop() -> int {
+  panic("stopped")
+}
+
+@no_panic
+fn verify(flag: bool) -> () {
+  assert(flag)
+}
+
+fn main() -> int {
+  verify(true)
+  stop()
+}

@@ -1,0 +1,19 @@
+module Book.V02.SessionPatterns
+
+fn main() -> int {
+  let session = (72, 45)
+  let (pages, minutes) = session
+  let rating =
+    match (pages, minutes) with
+    | (0, _) -> 0
+    | (p, m) when p > m -> 2
+    | (_, _) -> 1
+  let pages = pages + 8
+  if rating == 2 && pages == 80 then {
+    let _ = println("V02 session-patterns=ok")
+    0
+  } else {
+    let _ = println("V02 session-patterns=ng")
+    1
+  }
+}

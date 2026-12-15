@@ -1,0 +1,88 @@
+use package(OfficialTesting).official.testing.property as Property
+use std.collections.list as List
+use std.testing as Testing
+
+fn values() { yield 0; yield 18; yield 77; () }
+
+fn check(value: Int) -> Result<Unit, official.testing.TestFailure> {
+  if value == 0 then Ok(())
+  else if value == 5 then Err({ code: "fixture.other_failure", message: "別の失敗", diagnostic: Option.None })
+  else {
+    let actual = if value == 4 { "shrunk" } else { "given" }
+    match Testing.assert_equal(actual, "expected") with
+      | Ok(_) -> Ok(())
+      | Err(failure) -> Err({ code: failure.code, message: failure.message, diagnostic: failure.diagnostic })
+  }
+}
+
+fn shrink(value: Int) -> List<Int> {
+  if value == 18 then List.push_back(List.push_back(List.empty(), 12), 10)
+  else if value == 12 then List.push_back(List.empty(), 3)
+  else if value == 10 then List.push_back(List.push_back(List.empty(), 4), 5)
+  else List.empty()
+}
+
+fn print_attempt(attempts: List<official.testing.CaseAttempt>) -> Unit {
+  match List.head(attempts) with
+    | Option.None -> ()
+    | Some(attempt) ->
+      match (attempt.failure, attempt.counterexample) with
+        | (Some(failure), Some(evidence)) ->
+          match (failure.diagnostic, evidence.original, evidence.shrunk, evidence.evidence_error) with
+            | (Some(diagnostic), Some(original), Some(shrunk), Option.None) -> {
+              let _ = println(failure.code)
+              let _ = println(failure.message)
+              let _ = println(diagnostic.message)
+              let _ = println(original)
+              let _ = println(shrunk)
+              let seed = attempt.seed
+              let shrink_attempts = evidence.shrink_attempts
+              let _ = println("{seed}")
+              let _ = println("{shrink_attempts}")
+              ()
+            }
+            | _ -> panic("プロパティテストの失敗に診断と反例が必要")
+        | (Option.None, Option.None) -> ()
+        | _ -> panic("プロパティテストの試行が不正")
+}
+
+fn print_cases(cases: List<official.testing.CaseResult>) -> Unit {
+  match List.pop_front(cases) with
+    | Option.None -> ()
+    | Some((item, rest)) -> {
+      let state = match item.status with
+        | TestCaseStatus.Passed -> "passed"
+        | TestCaseStatus.Failed -> "failed"
+        | TestCaseStatus.Skipped -> "skipped"
+        | TestCaseStatus.NotRun -> "not_run"
+        | TestCaseStatus.Excluded -> "excluded"
+      let _ = println(item.id)
+      let _ = println(state)
+      let _ = match item.reason with
+        | Some(reason) -> { let _ = println(reason); () }
+        | Option.None -> ()
+      let _ = print_attempt(item.attempts)
+      print_cases(rest)
+    }
+}
+
+fn main() -> Int {
+  let seed: UInt = 73
+  let three: UInt = 3
+  let five: UInt = 5
+  let size: UInt = 64
+  let zero: UInt = 0
+  let id_prefix = "workspace::std-testing-value-runner.reml::shared_failure"
+  let options: PropertyOptions = { seed: seed, cases: three, max_shrinks: five, size_limit: size }
+  let policy: official.testing.CasePolicy = {
+    id_prefix: id_prefix,
+    selected_ids: Option.None,
+    case_limit: three,
+    retries: zero
+  }
+  let owner = Property.property_with_shrink("same", values(), check, shrink)
+  let report = Property.run_cases(owner, options, policy)
+  match report.error with
+    | Some(error) -> { let _ = println(error.code); let _ = print_cases(report.cases); 1 }
+    | Option.None -> { let _ = print_cases(report.cases); 0 }
+}

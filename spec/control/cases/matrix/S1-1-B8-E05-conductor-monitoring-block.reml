@@ -1,0 +1,12 @@
+module Spec.Matrix.S1_1.B8.ConductorMonitoring
+
+fn parser() -> Int = 1
+
+fn pipeline() -> ExecutionGraph<Unit, Int> =
+  std.concurrency.plan.flow(parser)
+
+fn observe(value: Int) -> Int = value
+
+fn main() -> Int {
+  0
+}

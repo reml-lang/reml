@@ -1,0 +1,33 @@
+package reml:component-conformance@0.1.0;
+
+world conformance {
+  record point {
+    x: s64,
+    y: s64,
+  }
+
+  variant token {
+    integer(s64),
+    end-of-input,
+  }
+
+  enum color {
+    red,
+    green,
+    blue,
+  }
+
+  flags permissions {
+    read,
+    write,
+  }
+
+  export echo-string: func(value: string) -> string;
+  export echo-list: func(value: list<s64>) -> list<s64>;
+  export echo-record: func(value: point) -> point;
+  export echo-variant: func(value: token) -> token;
+  export echo-enum: func(value: color) -> color;
+  export echo-flags: func(value: permissions) -> permissions;
+  export echo-option: func(value: option<s64>) -> option<s64>;
+  export echo-result: func(value: result<s64, string>) -> result<s64, string>;
+}

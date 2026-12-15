@@ -1,0 +1,6 @@
+{
+  "diagnostic_key": "net.tcp.listen_failed",
+  "kind": "Unsupported",
+  "message": "address already in use",
+  "url": "http://127.0.0.1:20002/"
+}

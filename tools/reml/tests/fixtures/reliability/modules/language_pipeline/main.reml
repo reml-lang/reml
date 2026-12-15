@@ -1,0 +1,48 @@
+module Main
+
+use package.InputOutput as InputOutput
+use package.Lexer as Lexer
+use package.Parser as Parser
+use package.Symbols as Symbols
+use package.Checker as Checker
+use package.Transform as Transform
+use package.Generic as Generic
+use package.Closure as Closure
+use package.Diagnostics as Diagnostics
+use package.Unicode as Unicode
+use package.Recovery as Recovery
+
+fn fail(code: Str, status: Int) -> Int !{io, io_blocking, mut} {
+  if InputOutput.write_diagnostic(code) then status else 90
+}
+
+fn main() -> Int !{io, io_blocking, mut, panic} {
+  match InputOutput.read_source() with
+  | Err(error) -> match error.kind with
+    | IoErrorKind.UnsupportedPlatform -> 82
+    | _ -> 80
+  | Ok(source) -> {
+      if Checker.has_duplicate(source) then fail(Diagnostics.duplicate_name(), 21)
+      else if Checker.has_type_mismatch(source) then fail(Diagnostics.type_mismatch(), 22)
+      else if Checker.has_multiple_errors(source) then fail(Diagnostics.multiple_errors(), 23)
+      else {
+        let token_score = Lexer.lex(source)
+        let ast_score = Parser.parse_expression(source)
+        let symbol_score = Symbols.build(source)
+        let unicode_score = Unicode.inspect(source)
+        let recovery_score = Recovery.recover(source)
+        let values = Generic.push_twice(ast_score, token_score)
+        let collection_score = Generic.sum(values)
+        let closure_score = Closure.captured_score(symbol_score)
+        let output = Transform.normalize(
+          ast_score,
+          symbol_score,
+          unicode_score,
+          recovery_score,
+          if collection_score > ast_score then 1 else 0,
+          closure_score,
+        )
+        if InputOutput.write_output(output) then 0 else 81
+      }
+    }
+}

@@ -1,0 +1,44 @@
+module Examples.Audio.Track
+use package(Sound).sound as Sound
+use std.io as IO
+use std.path as Paths
+
+@requires_capability(id: "io.fs.write", stage: "stable")
+fn save(wav: Bytes) -> int {
+  let options: FileOptions = { append: false, truncate: true, permissions: None }
+  if Result.is_ok(IO.write_bytes(Paths.from_string("segment.wav"), wav, options)) then 0 else 12
+}
+
+fn exercise(s: &mut AudioSession) -> Result<int, AudioError> {
+  try let first = Sound.open_track(s, "music.wav")
+  try let initial = Sound.position(s, first)
+  assert(initial.length == 192000 && initial.frame == 0)
+  try Sound.pause_track(s, first, true)
+  try Sound.seek_track(s, first, Sound.frame(12345))
+  try Sound.render_wav(s, Sound.frames(512))
+  try let paused = Sound.position(s, first)
+  assert(paused.paused && paused.frame == 12345)
+  try Sound.pause_track(s, first, false)
+  try let segment = Sound.render_wav(s, Sound.frames(10000))
+  try let current = Sound.position(s, first)
+  assert(current.frame == 22345 && current.missing == 0)
+  try let second = Sound.open_track(s, "star.wav")
+  match Sound.position(s, first) with
+  | Ok(_) -> return Ok(11)
+  | Err(error) -> { assert(error.kind == AudioErrorKind.StaleId) }
+  try Sound.remove_track(s, second)
+  Ok(save(segment.wav))
+}
+
+fn run() -> Result<int, AudioError> {
+  let format: AudioFormat = { rate: 48000, channels: 2, voices: 2, buses: 1, clips: 1 }
+  try var s = Sound.offline(format)
+  let result = exercise(s)
+  try Sound.close(s)
+  result
+}
+
+fn main() -> int =
+  match run() with
+  | Err(e) -> { let _ = println(e.code); 2 }
+  | Ok(code) -> code

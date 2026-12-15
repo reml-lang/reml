@@ -1,0 +1,24 @@
+use builtin.std as Core;
+use builtin.std.math;
+use builtin.std.encode.schema;
+
+pub type Duration
+pub type AuditSink
+
+fn duration_to_ms(d: Duration) -> Float // `@pure`
+
+fn summarize_latency(samples: Iter<Duration>, audit: AuditSink) -> Result<MetricPoint<Float>, Diagnostic> {
+  let ms = samples
+    |> std.collections.iter.map(duration_to_ms)
+    |> std.collections.iter.collect_vec();
+
+  let stats = try quantiles(ms.iter(), List.from([0.95]));
+  let p95 = stats.get(0.95).unwrap_or(0.0);
+  let mean = mean(ms.iter()).unwrap_or(0.0);
+
+  let mp = metric_point("latency.mean", mean)
+    |> attach_audit(Some(AuditId.current()));
+
+  try emit_metric(metric_point("latency.p95", p95), audit);
+  Ok(mp)
+}

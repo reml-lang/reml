@@ -1,0 +1,7 @@
+module SpecAudit.TypeCastPrint.InterpolatedStringExpr
+
+fn main() -> Int {
+  let total = 1 + 2
+  let s = "sum = {total + 3}"
+  0
+}

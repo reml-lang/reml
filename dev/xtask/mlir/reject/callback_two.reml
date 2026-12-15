@@ -1,0 +1,2 @@
+fn apply(f: (i64, i64) -> i64) -> i64 = f(40, 2)
+fn main() -> i64 = apply(|x: i64, y: i64| -> i64 { x + y })

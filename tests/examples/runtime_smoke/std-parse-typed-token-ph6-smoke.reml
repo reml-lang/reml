@@ -1,0 +1,60 @@
+module Runtime.Smoke.StdParseTypedTokenPh6
+
+use std.parse as Parse
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"keyword_if\",\"token_kind\":7,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"if\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"unicode_identifier\",\"token_kind\":8,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"\\u5909\\u6570\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"number\",\"token_kind\":9,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"42\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"string\",\"token_kind\":10,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"quoted\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":8,\"max_pattern_states\":128\u007D\u007D"
+
+fn decode_lexeme(token: TokenView) -> Str = token.lexeme
+
+fn main() -> Int {
+  match Parse.lexer_spec.decode(specification) with
+    | Ok(lexer) -> {
+        let tokens = Parse.tokenize(lexer, "ph6-typed-token", "if")
+        println("std.parse typed token checkpoint=view")
+        let view_ok = match Parse.run_tokens(Parse.token_view_kind(7), tokens, Parse.run_config.default()).value with
+          | Some(view) -> match view.kind with
+              | Some(kind) -> kind == 7 && view.lexeme == "if" && view.channel == "main" && view.span.start.byte == 0 && view.span.end.byte == 2
+              | Option.None -> false
+          | Option.None -> false
+        if view_ok then println("std.parse typed token view=ok") else println("std.parse typed token view=ng")
+        println("std.parse typed token checkpoint=decode")
+        let decoded = Parse.token_decode(Parse.token_view_lexeme("if"), decode_lexeme)
+        let decode_ok = match Parse.run_tokens(decoded, tokens, Parse.run_config.default()).value with
+          | Some(_) -> true
+          | Option.None -> false
+        if decode_ok then println("std.parse typed token decode=ok") else println("std.parse typed token decode=ng")
+        let unicode_tokens = Parse.tokenize(lexer, "ph6-unicode", "変数")
+        let unicode_ok = match Parse.run_tokens(Parse.token_view_kind(8), unicode_tokens, Parse.run_config.default()).value with
+          | Some(view) -> match view.kind with
+              | Some(kind) -> kind == 8 && view.lexeme == "変数" && view.span.start.byte == 0 && view.span.end.byte == 6
+              | Option.None -> false
+          | Option.None -> false
+        if unicode_ok then println("std.parse typed token unicode=ok") else println("std.parse typed token unicode=ng")
+        let number_tokens = Parse.tokenize(lexer, "ph6-number", "42")
+        let number_parser = Parse.token_decode(Parse.token_view_lexeme("42"), decode_lexeme)
+        let number_ok = match Parse.run_tokens(number_parser, number_tokens, Parse.run_config.default()).value with
+          | Some(typed) -> match typed.diagnostic with
+              | Some(_) -> false
+              | Option.None -> match typed.value with
+                  | Some(value) -> value == "42"
+                  | Option.None -> false
+          | Option.None -> false
+        if number_ok then println("std.parse typed token number=ok") else println("std.parse typed token number=ng")
+        let string_tokens = Parse.tokenize(lexer, "ph6-string", "quoted")
+        let string_ok = match Parse.run_tokens(Parse.token_view_kind(10), string_tokens, Parse.run_config.default()).value with
+          | Some(view) -> view.lexeme == "quoted"
+          | Option.None -> false
+        if string_ok then println("std.parse typed token string=ok") else println("std.parse typed token string=ng")
+        let invalid_tokens = Parse.tokenize(lexer, "ph6-invalid", "?")
+        let invalid_ok = match Parse.run_tokens(Parse.token_view_any, invalid_tokens, Parse.run_config.default()).value with
+          | Some(view) -> match view.kind with
+              | Some(_) -> false
+              | Option.None -> view.lexeme == "?"
+          | Option.None -> false
+        if invalid_ok then println("std.parse typed token invalid=ok") else println("std.parse typed token invalid=ng")
+        if view_ok && decode_ok && unicode_ok && number_ok && string_ok && invalid_ok
+        then { println("std.parse typed token=ok"); 0 }
+        else { println("std.parse typed token=ng"); 1 }
+      }
+    | Err(_) -> 2
+}

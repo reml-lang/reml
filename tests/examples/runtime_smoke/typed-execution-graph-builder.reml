@@ -1,0 +1,32 @@
+fn source() -> Int = 40
+
+fn add_two(value: Int) -> Int = value + 2
+
+fn graph() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {
+  let (builder, _) = std.concurrency.plan.builder.create()
+  let (builder, _, source_output) =
+    try std.concurrency.plan.builder.add_source(builder, source)
+  let (builder, _, step_input, step_output) =
+    try std.concurrency.plan.builder.add_step(builder, add_two)
+  let builder =
+    try std.concurrency.plan.builder.connect(builder, source_output, step_input)
+  std.concurrency.plan.builder.finish(builder, step_output)
+}
+
+fn options() -> PlanRunOptions = {
+  execution: {
+    strategy: ExecutionStrategy.Serial,
+    error: ErrorPropagationPolicy.FailFast,
+    scheduling: SchedulingPolicy.Auto,
+    backpressure: BackpressurePolicy.Block,
+  },
+  resources: std.concurrency.resource.resource_limit_set.new(None, None),
+}
+
+fn main() -> Int =
+  match graph() with
+  | Ok(value) ->
+    match std.concurrency.plan.run(value, (), options()) with
+    | Ok(result) -> result
+    | Err(_) -> 1
+  | Err(_) -> 2

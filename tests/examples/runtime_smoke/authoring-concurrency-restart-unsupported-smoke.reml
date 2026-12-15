@@ -1,0 +1,7 @@
+module Runtime.Smoke.AuthoringConcurrencyRestartUnsupported
+
+fn unsupported(within: Duration) -> RestartStrategy {
+  std.concurrency.task.restart_strategy.permanent(3, within)
+}
+
+fn main() -> Int { 0 }

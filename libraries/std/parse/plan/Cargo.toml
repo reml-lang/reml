@@ -1,0 +1,28 @@
+[package]
+license = "MIT OR Apache-2.0"
+name = "reml_parse_plan"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+libfuzzer-driver = []
+
+[[bin]]
+name = "g11_libfuzzer"
+path = "src/bin/g11_libfuzzer.rs"
+required-features = ["libfuzzer-driver"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive", "rc"] }
+serde_json = "1.0"
+sha2 = "0.10"
+smallvec = { version = "1.15", features = ["serde"] }
+regex-syntax = "=0.8.8"
+unicode-ident = "1.0"
+unicode-normalization = "=0.1.25"
+unicode-segmentation = "=1.12.0"
+
+[dev-dependencies]
+proptest = { version = "=1.2.0", default-features = false, features = ["std"] }
+reml_contracts = { path = "../../../../compiler/contracts" }

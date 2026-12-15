@@ -1,0 +1,13 @@
+module Book.V15.DecisionRecord
+
+use std.collections.list as List
+
+type DecisionRecord = { context: string, choice: string, alternatives: List<string>, evidence: List<string>, revisit_on: string }
+
+fn reviewable(d: DecisionRecord) -> bool {
+  d.context != "" && d.choice != "" && !List.is_empty(d.alternatives) && !List.is_empty(d.evidence) && d.revisit_on != ""
+}
+
+fn main() -> int {
+  if reviewable({ context: "state ownership", choice: "message passing", alternatives: ["shared state"], evidence: ["load-test-42"], revisit_on: "contention>5%" }) then 0 else 1
+}

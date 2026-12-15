@@ -1,0 +1,10 @@
+module Book.V08.FormatterSelected
+
+fn main() -> int {
+  var limit=1440
+  let values=[0,limit]
+  let policy={name: "minutes", values: values}
+  match policy.values[0] with
+  | 0 -> 0
+  | _ -> 1
+}

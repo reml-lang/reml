@@ -1,0 +1,10 @@
+[project]
+name = "spec-matrix-dsl-export-missing-symbol"
+version = "0.1.0"
+stage = "beta"
+kind = "application"
+
+[dsl.sample]
+entry = "entry.reml"
+kind = "language"
+exports = ["missing_dsl"]

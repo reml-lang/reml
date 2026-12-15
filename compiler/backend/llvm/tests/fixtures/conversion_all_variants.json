@@ -1,0 +1,864 @@
+[
+  {
+    "id": 2,
+    "span": null,
+    "ty": "T0",
+    "std_api_id": 100,
+    "runtime_call_id": 900,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "as_cast",
+      "expr": 7,
+      "target": {
+        "kind": "signed_int",
+        "bits": 32
+      }
+    }
+  },
+  {
+    "id": 5,
+    "span": {
+      "start": 2,
+      "end": 6
+    },
+    "ty": "T1",
+    "std_api_id": 101,
+    "runtime_call_id": 901,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "format_call",
+      "template": "値 {}",
+      "args": [
+        7,
+        3
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "span": null,
+    "ty": "T2",
+    "std_api_id": 102,
+    "runtime_call_id": 902,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "block",
+      "statements": [
+        {
+          "kind": {
+            "kind": "expr",
+            "expr": 7
+          }
+        },
+        {
+          "kind": {
+            "kind": "assign",
+            "target": 7,
+            "value": 3
+          }
+        },
+        {
+          "kind": {
+            "kind": "defer",
+            "expr": 3
+          }
+        },
+        {
+          "kind": {
+            "kind": "expect",
+            "condition": 7
+          }
+        },
+        {
+          "kind": {
+            "kind": "require",
+            "condition": 3
+          }
+        }
+      ],
+      "tail": 3,
+      "defers": [
+        7,
+        3
+      ],
+      "defer_lifo": [
+        3,
+        7
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "span": {
+      "start": 4,
+      "end": 8
+    },
+    "ty": "T3",
+    "std_api_id": 103,
+    "runtime_call_id": 903,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "return",
+      "value": 7
+    }
+  },
+  {
+    "id": 14,
+    "span": null,
+    "ty": "T4",
+    "std_api_id": 104,
+    "runtime_call_id": 904,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "propagate",
+      "expr": 3
+    }
+  },
+  {
+    "id": 17,
+    "span": {
+      "start": 6,
+      "end": 10
+    },
+    "ty": "T5",
+    "std_api_id": 105,
+    "runtime_call_id": 905,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "panic",
+      "argument": 7
+    }
+  },
+  {
+    "id": 20,
+    "span": null,
+    "ty": "T6",
+    "std_api_id": 106,
+    "runtime_call_id": 906,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "lambda",
+      "params": [
+        {
+          "name": "右",
+          "ty": "i32"
+        },
+        {
+          "name": "left",
+          "ty": "Int"
+        }
+      ],
+      "body": 7,
+      "captures": [
+        {
+          "name": "z",
+          "ty": "String",
+          "mutable": true
+        },
+        {
+          "name": "a",
+          "ty": "Bool"
+        }
+      ]
+    }
+  },
+  {
+    "id": 23,
+    "span": {
+      "start": 8,
+      "end": 12
+    },
+    "ty": "T7",
+    "std_api_id": 107,
+    "runtime_call_id": 907,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "rec",
+      "target": 3,
+      "ident": {
+        "name": "f"
+      }
+    }
+  },
+  {
+    "id": 26,
+    "span": null,
+    "ty": "T8",
+    "std_api_id": 108,
+    "runtime_call_id": 908,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "call",
+      "callee": 3,
+      "args": [
+        7,
+        2
+      ]
+    }
+  },
+  {
+    "id": 29,
+    "span": {
+      "start": 10,
+      "end": 14
+    },
+    "ty": "T9",
+    "std_api_id": 109,
+    "runtime_call_id": 909,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "binary",
+      "operator": "*",
+      "left": 3,
+      "right": 7
+    }
+  },
+  {
+    "id": 32,
+    "span": null,
+    "ty": "T10",
+    "std_api_id": 110,
+    "runtime_call_id": 910,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "if_else",
+      "condition": 7,
+      "then_branch": 3,
+      "else_branch": 2
+    }
+  },
+  {
+    "id": 35,
+    "span": {
+      "start": 12,
+      "end": 16
+    },
+    "ty": "T11",
+    "std_api_id": 111,
+    "runtime_call_id": 911,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "while",
+      "condition": 7,
+      "body": 3
+    }
+  },
+  {
+    "id": 38,
+    "span": null,
+    "ty": "T12",
+    "std_api_id": 112,
+    "runtime_call_id": 912,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "async",
+      "body": 7,
+      "is_move": true
+    }
+  },
+  {
+    "id": 41,
+    "span": {
+      "start": 14,
+      "end": 18
+    },
+    "ty": "T13",
+    "std_api_id": 113,
+    "runtime_call_id": 913,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "await",
+      "expr": 3
+    }
+  },
+  {
+    "id": 44,
+    "span": null,
+    "ty": "T14",
+    "std_api_id": 114,
+    "runtime_call_id": 914,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "field_access",
+      "target": 7,
+      "field": "右"
+    }
+  },
+  {
+    "id": 47,
+    "span": {
+      "start": 16,
+      "end": 20
+    },
+    "ty": "T15",
+    "std_api_id": 115,
+    "runtime_call_id": 915,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "tuple_access",
+      "target": 3,
+      "index": 2
+    }
+  },
+  {
+    "id": 50,
+    "span": null,
+    "ty": "T16",
+    "std_api_id": 116,
+    "runtime_call_id": 916,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "index",
+      "target": 7,
+      "index": 3
+    }
+  },
+  {
+    "id": 53,
+    "span": {
+      "start": 18,
+      "end": 22
+    },
+    "ty": "T17",
+    "std_api_id": 117,
+    "runtime_call_id": 917,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "identifier",
+      "ident": {
+        "name": "識別子",
+        "span": {
+          "start": 5,
+          "end": 9
+        }
+      }
+    }
+  },
+  {
+    "id": 56,
+    "span": null,
+    "ty": "T18",
+    "std_api_id": 118,
+    "runtime_call_id": 918,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "unknown"
+    }
+  },
+  {
+    "id": 59,
+    "span": {
+      "start": 20,
+      "end": 24
+    },
+    "ty": "T19",
+    "std_api_id": 119,
+    "runtime_call_id": 919,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "perform_call",
+      "call": {
+        "effect_op_id": 6335806727100030653,
+        "effect": {
+          "name": "Counter::next",
+          "span": {
+            "start": 12,
+            "end": 18
+          }
+        },
+        "argument": 0
+      }
+    }
+  },
+  {
+    "id": 62,
+    "span": null,
+    "ty": "T20",
+    "std_api_id": 120,
+    "runtime_call_id": 920,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "resume",
+      "value": 2
+    }
+  },
+  {
+    "id": 65,
+    "span": {
+      "start": 22,
+      "end": 26
+    },
+    "ty": "T21",
+    "std_api_id": 121,
+    "runtime_call_id": 921,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "handle",
+      "target": 5,
+      "handler": {
+        "name": "Counter",
+        "entries": [
+          {
+            "kind": "operation",
+            "name": "next",
+            "params": [
+              {
+                "name": "_unit",
+                "span": {
+                  "start": 50,
+                  "end": 55
+                },
+                "ty": "()"
+              },
+              {
+                "name": "resume",
+                "span": {
+                  "start": 57,
+                  "end": 63
+                },
+                "ty": "fn(i64) -> i64"
+              }
+            ],
+            "body": 4,
+            "span": {
+              "start": 46,
+              "end": 70
+            }
+          },
+          {
+            "kind": "return",
+            "value_ident": "value",
+            "body": 2,
+            "span": {
+              "start": 71,
+              "end": 84
+            }
+          }
+        ],
+        "span": {
+          "start": 40,
+          "end": 90
+        },
+        "effect_meta": {
+          "effect_tag": "io",
+          "stage": "experimental",
+          "capability_id": "runtime.effects"
+        }
+      }
+    }
+  },
+  {
+    "id": 68,
+    "span": null,
+    "ty": "T22",
+    "std_api_id": 122,
+    "runtime_call_id": 922,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "effect_block",
+      "body": 6
+    }
+  },
+  {
+    "id": 71,
+    "span": {
+      "start": 24,
+      "end": 28
+    },
+    "ty": "T23",
+    "std_api_id": 123,
+    "runtime_call_id": 923,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "unsafe",
+      "body": 0
+    }
+  },
+  {
+    "id": 74,
+    "span": null,
+    "ty": "T24",
+    "std_api_id": 124,
+    "runtime_call_id": 924,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "inline_asm",
+      "template": "nop",
+      "outputs": [],
+      "inputs": [
+        {
+          "constraint": "r",
+          "expr": 0,
+          "operand_type": {
+            "kind": "integer",
+            "bits": 64,
+            "signedness": "signed"
+          }
+        }
+      ],
+      "clobbers": [
+        "memory"
+      ],
+      "options": [
+        "volatile"
+      ]
+    }
+  },
+  {
+    "id": 77,
+    "span": {
+      "start": 26,
+      "end": 30
+    },
+    "ty": "T25",
+    "std_api_id": 125,
+    "runtime_call_id": 925,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "llvm_ir",
+      "result_type": "i64",
+      "result_abi": {
+        "kind": "integer",
+        "bits": 64,
+        "signedness": "signed"
+      },
+      "template": "%0 = add i64 $0, 1",
+      "inputs": [
+        0
+      ],
+      "input_types": [
+        {
+          "kind": "integer",
+          "bits": 64,
+          "signedness": "signed"
+        }
+      ]
+    }
+  },
+  {
+    "id": 80,
+    "span": null,
+    "ty": "T26",
+    "std_api_id": 126,
+    "runtime_call_id": 926,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "match",
+      "target": 0,
+      "arms": [
+        {
+          "pattern": {
+            "span": {
+              "start": 189,
+              "end": 193
+            },
+            "kind": {
+              "kind": "constructor",
+              "name": "Some",
+              "args": [
+                {
+                  "span": {
+                    "start": 194,
+                    "end": 195
+                  },
+                  "kind": {
+                    "kind": "var",
+                    "name": "n"
+                  }
+                }
+              ]
+            }
+          },
+          "body": 5
+        },
+        {
+          "pattern": {
+            "span": {
+              "start": 229,
+              "end": 233
+            },
+            "kind": {
+              "kind": "constructor",
+              "name": "None",
+              "args": []
+            }
+          },
+          "body": 6
+        }
+      ],
+      "lowering": {
+        "owner": "<inline match>",
+        "span": {
+          "start": 164,
+          "end": 246
+        },
+        "target_type": "Option<Int>",
+        "arm_count": 2,
+        "arms": [
+          {
+            "pattern": {
+              "label": "ctor(Some)",
+              "miss_on_none": false,
+              "always_matches": false,
+              "children": [
+                {
+                  "label": "var(n)",
+                  "miss_on_none": false,
+                  "always_matches": true
+                }
+              ]
+            },
+            "has_guard": false
+          },
+          {
+            "pattern": {
+              "label": "ctor(None)",
+              "miss_on_none": false,
+              "always_matches": false
+            },
+            "has_guard": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": 83,
+    "span": {
+      "start": 28,
+      "end": 32
+    },
+    "ty": "T27",
+    "std_api_id": 127,
+    "runtime_call_id": 927,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "literal",
+      "value": {
+        "kind": "int",
+        "value": -9,
+        "raw": "-9",
+        "base": "base10"
+      }
+    }
+  },
+  {
+    "id": 86,
+    "span": null,
+    "ty": "T28",
+    "std_api_id": 128,
+    "runtime_call_id": 928,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "literal",
+      "value": {
+        "kind": "float",
+        "raw": "1.25"
+      }
+    }
+  },
+  {
+    "id": 89,
+    "span": {
+      "start": 30,
+      "end": 34
+    },
+    "ty": "T29",
+    "std_api_id": 129,
+    "runtime_call_id": 929,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "literal",
+      "value": {
+        "kind": "char",
+        "value": "語"
+      }
+    }
+  },
+  {
+    "id": 92,
+    "span": null,
+    "ty": "T30",
+    "std_api_id": 130,
+    "runtime_call_id": 930,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "literal",
+      "value": {
+        "kind": "string",
+        "value": "abc",
+        "string_kind": "raw"
+      }
+    }
+  },
+  {
+    "id": 95,
+    "span": {
+      "start": 32,
+      "end": 36
+    },
+    "ty": "T31",
+    "std_api_id": 131,
+    "runtime_call_id": 931,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "literal",
+      "value": {
+        "kind": "bool",
+        "value": true
+      }
+    }
+  },
+  {
+    "id": 98,
+    "span": null,
+    "ty": "T32",
+    "std_api_id": 132,
+    "runtime_call_id": 932,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "literal",
+      "value": {
+        "kind": "unit"
+      }
+    }
+  },
+  {
+    "id": 101,
+    "span": {
+      "start": 34,
+      "end": 38
+    },
+    "ty": "T33",
+    "std_api_id": 133,
+    "runtime_call_id": 933,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "literal",
+      "value": {
+        "kind": "tuple",
+        "elements": []
+      }
+    }
+  },
+  {
+    "id": 104,
+    "span": null,
+    "ty": "T34",
+    "std_api_id": 134,
+    "runtime_call_id": 934,
+    "dict_ref_ids": [
+      2,
+      1
+    ],
+    "kind": {
+      "kind": "literal",
+      "value": {
+        "kind": "impossible",
+        "value": 9
+      }
+    }
+  }
+]

@@ -1,0 +1,24 @@
+fn source() -> Int = 40
+
+fn add_two(value: Int) -> Int = value + 2
+
+fn graph() -> ExecutionGraph<Unit, Int> =
+  std.concurrency.plan.then_step(
+    std.concurrency.plan.flow(source),
+    add_two,
+  )
+
+fn options() -> PlanRunOptions = {
+  execution: {
+    strategy: ExecutionStrategy.Serial,
+    error: ErrorPropagationPolicy.FailFast,
+    scheduling: SchedulingPolicy.Auto,
+    backpressure: BackpressurePolicy.Block,
+  },
+  resources: std.concurrency.resource.resource_limit_set.new(None, None),
+}
+
+fn main() -> Int =
+  match std.concurrency.plan.run(graph(), (), options()) with
+  | Ok(value) -> value
+  | Err(_) -> 1

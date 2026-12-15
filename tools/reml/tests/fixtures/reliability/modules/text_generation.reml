@@ -1,0 +1,54 @@
+use std.math as Math
+use std.math.complex as C
+use std.text as Text
+
+fn glyph(index: int) -> char {
+  let _ = println("{index}")
+  Text.char_at("A猫🙂", index)
+}
+
+fn check_sqrt() -> int {
+  match Math.sqrt(4.0) with
+  | Ok(root) -> if root != 2.0 then return 7
+  | Err(_) -> return 8
+  match Math.sqrt(0.0) with
+  | Ok(root) -> if C.to_string(C.new(0.0, root)) != "0 + 0i" then return 9
+  | Err(_) -> return 10
+  match Math.sqrt(-0.0) with
+  | Ok(root) -> if C.to_string(C.new(0.0, root)) != "0 - 0i" then return 11
+  | Err(_) -> return 12
+  match Math.sqrt(-1.0) with
+  | Err(.NonPositiveValue) -> ()
+  | _ -> return 13
+  let infinity = C.abs_squared(C.new(1e308, 0.0))
+  match Math.sqrt(infinity) with
+  | Ok(root) -> if root != infinity then return 14
+  | Err(_) -> return 15
+  match Math.sqrt(-infinity) with
+  | Err(.NonPositiveValue) -> ()
+  | _ -> return 16
+  match Math.sqrt(infinity - infinity) with
+  | Err(.NonFinite) -> ()
+  | _ -> return 17
+  0
+}
+
+fn capacity_overflow(value: Result<string, CollectError>) -> bool =
+  match value with
+  | Err(error) -> match error.kind {
+    | .CapacityOverflow -> true
+    | _ -> false
+    }
+  | Ok(_) -> false
+
+fn main() -> int {
+  match Text.generate(3, glyph) with
+  | Ok(text) -> if text != "A猫🙂" || Text.len(text) != 3 || Text.byte_len(text) != 8 then return 1
+  | Err(_) -> return 2
+  match Text.generate(0, glyph) with
+  | Ok("") -> ()
+  | _ -> return 3
+  if !capacity_overflow(Text.generate(-1, glyph)) then return 4
+  if !capacity_overflow(Text.generate(16777217, glyph)) then return 6
+  check_sqrt()
+}

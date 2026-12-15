@@ -1,0 +1,8 @@
+module Runtime.Smoke.StdCanonicalTimeNowNaming
+
+fn main() -> Int {
+  let _ = println("[std-canonical-time-now-naming] start")
+  let _ = std.time.now()
+  let _ = println("[std-canonical-time-now-naming] end")
+  0
+}

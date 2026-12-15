@@ -1,0 +1,3 @@
+module Survey.Main
+use root.Survey.Helper as Helper
+fn main() -> Int { Helper::answer() - 42 }

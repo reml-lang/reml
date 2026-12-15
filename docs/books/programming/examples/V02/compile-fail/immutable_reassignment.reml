@@ -1,0 +1,7 @@
+module Book.V02.ImmutableReassignment
+
+fn main() -> int {
+  let pages = 72
+  pages = 80
+  pages
+}

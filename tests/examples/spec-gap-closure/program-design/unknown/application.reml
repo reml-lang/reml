@@ -1,0 +1,5 @@
+module Session.Application.Main
+
+use package.Missing.Api
+
+fn main() -> Int { 0 }

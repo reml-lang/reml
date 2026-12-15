@@ -1,0 +1,43 @@
+module Runtime.Smoke.CollectionsSlotReadWrite
+
+use std.collections.slot as SlotOps
+
+fn escaped_slot() -> Slot<int> {
+  let original = Slot(41)
+  SlotOps.share(original)
+}
+
+fn escaped_value() -> string =
+  SlotOps.freeze(Slot("retained"))
+
+fn update_borrowed(location: &mut Slot<int>, next: int) -> int {
+  location.value = next
+  location.value
+}
+
+fn read_inner(location: &Slot<int>) -> int = location.value
+
+fn main() -> int {
+  let owner = Slot(10)
+  let shared = SlotOps.share(owner)
+  let first = shared.value
+  let updated = update_borrowed(owner, 20)
+
+  let inner = Slot(30)
+  let same_inner = SlotOps.share(inner)
+  let outer = Slot(inner)
+  same_inner.value = 31
+  let inner_visible = read_inner(SlotOps.borrow(outer))
+  outer.value = Slot(32)
+  let old_inner = same_inner.value
+  let new_inner = read_inner(SlotOps.borrow(outer))
+
+  let words = Slot("old")
+  let old_words = SlotOps.freeze(words)
+  words.value = "new"
+  if first != 10 || updated != 20 || shared.value != 20 then 11
+  else if inner_visible != 31 || old_inner != 31 || new_inner != 32 then 12
+  else if old_words != "old" || SlotOps.freeze(words) != "new" then 13
+  else if escaped_slot().value != 41 || escaped_value() != "retained" then 14
+  else 0
+}

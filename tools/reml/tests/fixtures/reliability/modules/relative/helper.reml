@@ -1,0 +1,3 @@
+module Parent.Main.Helper
+
+pub fn answer() -> Int { 42 }

@@ -1,0 +1,31 @@
+use super::*;
+pub(super) fn contract() -> StdlibContractV3 {
+    unit_contract(
+        "09-run-config-profile-limits",
+        &[
+            "std.parse.config_lexeme",
+            "std.parse.config_symbol",
+            "std.parse.config_trivia",
+            "std.parse.lex_profile.new",
+            "std.parse.observe",
+            "std.parse.observe_bytes",
+            "std.parse.parse_all",
+            "std.parse.parse_prefix",
+            "std.parse.parse_limits.default",
+            "std.parse.parse_limits.new",
+            "std.parse.recovery_mode.collect",
+            "std.parse.recovery_mode.fail_fast",
+            "std.parse.recovery_profile.new",
+            "std.parse.recovery_profile.with_sync_token",
+            "std.parse.run",
+            "std.parse.run_bytes",
+            "std.parse.run_config.builder",
+            "std.parse.run_config.default",
+            "std.parse.run_config.with_lex",
+            "std.parse.run_config.with_limits",
+            "std.parse.run_config.with_recovery",
+            "std.parse.run_partial",
+            "std.parse.run_tokens",
+        ],
+    )
+}

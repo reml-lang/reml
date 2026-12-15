@@ -1,0 +1,14 @@
+module Book.V11.SchemaMigrationSurface
+
+use std.encode.schema as Schema
+use std.db.migration as Migration
+
+fn build(name: string) -> Schema<Json> = Schema.schema(name, |_builder| ())
+
+fn main() -> int {
+  let old = build("Session")
+  let next = build("Session")
+  let _: Result<MigrationPlan<Json>, MigrationError> =
+    Migration.validate_migration(old, next)
+  0
+}

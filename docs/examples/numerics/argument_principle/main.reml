@@ -1,0 +1,61 @@
+use std.math as Math
+use std.math.complex as C
+use std.math.complex.{Complex}
+
+// 係数は最高次から定数項の順。ホーナー法で p(z) を求める。
+fn evaluate(coefficients: &float[], z: Complex) -> Complex {
+  var p = C.new(0.0, 0.0)
+  for a in coefficients do p = p * z + a
+  p
+}
+
+// |z| = radius 上での |p'(z)| の上界をホーナー法と同じ順序で求める。
+fn derivative_bound(coefficients: &float[], radius: float) -> float {
+  var p = 0.0
+  var dp = 0.0
+  for a in coefficients {
+    dp = dp * radius + p
+    p = p * radius + Math.abs(a)
+  }
+  dp
+}
+
+// 正の実軸を下から上へ横切ると +1、上から下へ横切ると -1。
+fn ray_crossing(a: Complex, b: Complex) -> int {
+  let cross = a.re * b.im - a.im * b.re
+  if a.im <= 0.0 && b.im > 0.0 && cross > 0.0 then 1
+  else if a.im > 0.0 && b.im <= 0.0 && cross < 0.0 then -1
+  else 0
+}
+
+fn count_zeros(coefficients: &float[], radius: float, samples: int) -> Option<int> {
+  if !(radius > 0.0) || samples < 3 then return None
+
+  let step = Math.TAU / (samples as float)
+  // 円弧1区間での像の移動距離の上界に、25%の余裕を取る。
+  let margin = 1.25 * step * radius * derivative_bound(coefficients, radius)
+  let first = evaluate(coefficients, C.new(radius, 0.0))
+  var current = first
+  var turns = 0
+  for k in 1..samples {
+    if !(C.abs(current) > margin) then return None
+
+    let next = evaluate(coefficients, C.from_polar(radius, step * (k as float)))
+    turns += ray_crossing(current, next)
+    current = next
+  }
+  // 最後の区間にも同じ検査を行い、最初の値で折れ線を閉じる。
+  if !(C.abs(current) > margin) then return None
+  Some(turns + ray_crossing(current, first))
+}
+
+fn main() -> int {
+  // p(z) = z³ - 3z + 2 = (z - 1)²(z + 2)
+  let coefficients = [1.0, 0.0, -3.0, 2.0]
+  for (radius, samples) in [(0.5, 32), (1.0, 32), (1.7, 96), (2.0, 64), (3.5, 48)] {
+    match count_zeros(coefficients, radius, samples) with
+    | Some(count) -> { let _ = printf("半径 {:.1} の零点数 = {}\n", radius, count) }
+    | None -> { let _ = printf("半径 {:.1} の零点数は判定できません\n", radius) }
+  }
+  0
+}

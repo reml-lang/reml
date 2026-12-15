@@ -1,0 +1,1694 @@
+[
+  {
+    "family": "system",
+    "name": "argv"
+  },
+  {
+    "family": "url",
+    "name": "std.net.url.parse"
+  },
+  {
+    "family": "url",
+    "name": "std.net.url.build"
+  },
+  {
+    "family": "url",
+    "name": "std.net.url.to_text"
+  },
+  {
+    "family": "json",
+    "name": "std.encode.json.null"
+  },
+  {
+    "family": "json",
+    "name": "std.encode.json.string"
+  },
+  {
+    "family": "json",
+    "name": "std.encode.json.bool"
+  },
+  {
+    "family": "json",
+    "name": "std.encode.json.number"
+  },
+  {
+    "family": "json",
+    "name": "std.encode.json.array"
+  },
+  {
+    "family": "json",
+    "name": "std.encode.json.object"
+  },
+  {
+    "family": "json",
+    "name": "std.encode.json.stringify"
+  },
+  {
+    "family": "schema",
+    "name": "std.encode.schema.schema"
+  },
+  {
+    "family": "schema",
+    "name": "std.db.migration.validate_migration"
+  },
+  {
+    "family": "duration",
+    "name": "std.time.duration.from_millis"
+  },
+  {
+    "family": "duration",
+    "name": "std.time.duration.seconds"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.create_channel"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.send"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.receive"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.close_channel"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.in_memory_system"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.spawn_actor"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.tell"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.ask"
+  },
+  {
+    "family": "concurrency_actor",
+    "name": "std.concurrency.actor.ask_with"
+  },
+  {
+    "family": "concurrency_resource",
+    "name": "std.concurrency.resource.memory_limit.mebibytes"
+  },
+  {
+    "family": "concurrency_resource",
+    "name": "std.concurrency.resource.memory_limit.hard"
+  },
+  {
+    "family": "concurrency_resource",
+    "name": "std.concurrency.resource.cpu_quota.cores"
+  },
+  {
+    "family": "concurrency_resource",
+    "name": "std.concurrency.resource.resource_limit_set.new"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.flow"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.then_step"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.fail_on_error"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.validate"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.run"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.builder.create"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.builder.add_source"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.builder.add_step"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.builder.connect"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.builder.order_before"
+  },
+  {
+    "family": "concurrency_plan",
+    "name": "std.concurrency.plan.builder.finish"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.from_iter"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.with_plan"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.with_resource_limits"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.request"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.close"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.stream_batch.items"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.stream_batch.dropped"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.stream_batch.pending"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.stream_batch.completed"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.stream_batch.max_buffered"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.StreamBatch.items"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.StreamBatch.dropped"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.StreamBatch.pending"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.StreamBatch.completed"
+  },
+  {
+    "family": "concurrency_stream",
+    "name": "std.concurrency.stream.StreamBatch.max_buffered"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.sleep_async"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.future.map"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.Future.map"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.timeout"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.spawn"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.join_task"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.task_scope.spawn"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.TaskScope.spawn"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.task_scope.join_all"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.TaskScope.join_all"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.task_scope.cancel_all"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.TaskScope.cancel_all"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.with_task_scope"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.with_task_scope_options"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.check"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.builder"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.from_error"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.from_str"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.hint_text"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.with_code"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.with_severity"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.with_domain"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.add_hint"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.attach_audit"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.errors.diagnostic.finish"
+  },
+  {
+    "family": "diagnostics",
+    "name": "std.system.diagnostics.emit"
+  },
+  {
+    "family": "lsp",
+    "name": "std.tools.lsp.position"
+  },
+  {
+    "family": "lsp",
+    "name": "std.tools.lsp.utf16_character"
+  },
+  {
+    "family": "lsp",
+    "name": "std.tools.lsp.range"
+  },
+  {
+    "family": "lsp",
+    "name": "std.tools.lsp.diagnostic"
+  },
+  {
+    "family": "lsp",
+    "name": "std.tools.lsp.diagnostic_related"
+  },
+  {
+    "family": "lsp",
+    "name": "std.tools.lsp.encode_publish"
+  },
+  {
+    "family": "lsp",
+    "name": "std.tools.lsp.encode_publish_versioned"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.fail"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.assert_eq"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.assert_eq_case"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.assert_round_trip_case"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.assert_snapshot"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.table_test"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.fuzz_bytes"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.matcher.any"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.matcher.exact"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.matcher.pattern"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.matcher.list"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.matcher.record"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.at.offset"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.expectation.ast"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.expectation.ast_rest"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.expectation.ast_span"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.expectation.recovered"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.expectation.metrics"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.expectation.golden"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.expectation.error"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.golden_case"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.error_expectation"
+  },
+  {
+    "family": "test_expectation",
+    "name": "std.tools.test.case"
+  },
+  {
+    "family": "io",
+    "name": "std.io.println"
+  },
+  {
+    "family": "io",
+    "name": "std.io.decode_options_default"
+  },
+  {
+    "family": "text",
+    "name": "std.text.byte_len"
+  },
+  {
+    "family": "text",
+    "name": "std.text.string.char_len"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.char.is_alphanumeric"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.eq_bytes"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.eq_codepoint"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.to_casefold"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.normalize"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.grapheme.slice_by_grapheme"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.grapheme.graphemes"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.Grapheme.graphemes"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.grapheme.display_width"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.Grapheme.display_width"
+  },
+  {
+    "family": "text_regex",
+    "name": "std.text.regex.options.default"
+  },
+  {
+    "family": "text_regex",
+    "name": "std.text.regex.compile"
+  },
+  {
+    "family": "text_regex",
+    "name": "std.text.regex.is_match"
+  },
+  {
+    "family": "text",
+    "name": "std.text.bytes.from_list"
+  },
+  {
+    "family": "text",
+    "name": "std.text.bytes.slice_by_byte"
+  },
+  {
+    "family": "text",
+    "name": "std.text.append"
+  },
+  {
+    "family": "text",
+    "name": "std.text.char_at"
+  },
+  {
+    "family": "text",
+    "name": "std.text.string.char_at"
+  },
+  {
+    "family": "text",
+    "name": "std.text.empty"
+  },
+  {
+    "family": "text",
+    "name": "std.text.from_char"
+  },
+  {
+    "family": "text",
+    "name": "std.text.is_empty"
+  },
+  {
+    "family": "text",
+    "name": "std.text.string.is_empty"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.unicode.chars"
+  },
+  {
+    "family": "text_unicode",
+    "name": "std.text.string.chars"
+  },
+  {
+    "family": "text",
+    "name": "std.text.split"
+  },
+  {
+    "family": "text",
+    "name": "std.text.string.split"
+  },
+  {
+    "family": "text",
+    "name": "std.text.trim"
+  },
+  {
+    "family": "text",
+    "name": "std.text.string.trim"
+  },
+  {
+    "family": "text",
+    "name": "std.text.string.to_lowercase"
+  },
+  {
+    "family": "text",
+    "name": "std.text.string.to_uppercase"
+  },
+  {
+    "family": "text",
+    "name": "std.text.len"
+  },
+  {
+    "family": "text_pretty",
+    "name": "std.text.pretty.cst_printer"
+  },
+  {
+    "family": "text_pretty",
+    "name": "std.text.pretty.cst_doc"
+  },
+  {
+    "family": "text_pretty",
+    "name": "std.text.pretty.render"
+  },
+  {
+    "family": "text",
+    "name": "std.text.replace"
+  },
+  {
+    "family": "text",
+    "name": "std.text.split_whitespace"
+  },
+  {
+    "family": "text",
+    "name": "std.text.slice_by_byte"
+  },
+  {
+    "family": "text",
+    "name": "std.text.slice_from_byte"
+  },
+  {
+    "family": "text",
+    "name": "std.text.string.slice_from_scalar"
+  },
+  {
+    "family": "text",
+    "name": "std.text.starts_with"
+  },
+  {
+    "family": "parse_numeric",
+    "name": "std.parse.parse_f64"
+  },
+  {
+    "family": "parse_numeric",
+    "name": "std.parse.numeric_overflow_error"
+  },
+  {
+    "family": "parse_numeric",
+    "name": "std.parse.numeric_parse_error"
+  },
+  {
+    "family": "parse_run",
+    "name": "internal.std.parse.plan.run_json"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.ok"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.do_notation"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.fail"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.fail_with_expectations"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.fail_error"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.then"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.then_with"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.attempt"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.cut"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.cut_here"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.label"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.label_with"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.or"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.or_with"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.preceded"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.terminated"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.between"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.delimited"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.trace"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.spanned"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recover"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recover_until"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recover_with_default"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recover_with_insert"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recover_with_context"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recovery.recover_missing"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recovery.panic_until"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recovery.panic_block"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.recovery.sync_to"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.recursive"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.located"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.location.map"
+  },
+  {
+    "family": "parse_recovery",
+    "name": "std.parse.location.merge"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.eof"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.bol"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.eol"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.line_ending"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.column"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.indent_eq"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.indent_gt"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.layout"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.layout_token"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.peek"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.space"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.spaces0"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.hspace0"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.hspace1"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.vspace0"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.take"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.take_codepoints"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.take_while"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.take_while1"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.till"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.grapheme"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.unicode_category"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.unicode_script"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.unicode_property"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.forbid_bidi_controls"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.string"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.string_case_insensitive"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.char"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.one_of"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.none_of"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.satisfy"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.char_where"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.position"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.choice"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.opt"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.lookahead"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.not_followed_by"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.repeat"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.map"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.map_with"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.skip_l"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.skip_l_with"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.skip_r"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.skip_r_with"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.lexeme"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.lexeme_with"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.padded"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.leading"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.trim"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.trim_with"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.identifier"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.int10"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.int"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.int_auto"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.float"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.string_lit"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.string_raw"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.string_raw_hash"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.string_multiline"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.char_lit"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.whitespace"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.comment_line"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.comment_block"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.skip_many"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.many"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.many1"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.many_till"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.chainl1"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.chainr1"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.op.precedence"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.op.op_builder.new"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.op.OpBuilder.new"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.sep_by"
+  },
+  {
+    "family": "parse_composition",
+    "name": "std.parse.sep_by1"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.keyword"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.expect_keyword"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.expect_symbol"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.keyword_with"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.token"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.symbol"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.symbol_with"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.config_trivia"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.config_lexeme"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.config_symbol"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.rule"
+  },
+  {
+    "family": "parse_primitives",
+    "name": "std.parse.rule_with"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.identifier_profile.unicode"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.identifier_profile.ascii_compat"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.recovery_mode.fail_fast"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.recovery_mode.collect"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.lex_profile.new"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.recovery_profile.new"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.recovery_profile.with_sync_token"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.parse_limits.new"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run_config.with_lex"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run_config.with_recovery"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run_config.with_limits"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run_config.default"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run_config.builder"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.span"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.span.empty"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.lexer_spec.decode"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.tokenize"
+  },
+  {
+    "family": "parse_config",
+    "name": "std.parse.lexer_output.to_json"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.byte"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.byte_range"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.any"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.take"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.u8"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.u16_be"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.u16_le"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.u32_be"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.u32_le"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.remaining"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.signed"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.unsigned_wide"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.bit_fields"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.bit_pattern"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.varint"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.varint_wide"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.zigzag"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.magic"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.crc32"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.length_prefixed_u8"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.length_prefixed_u16_be"
+  },
+  {
+    "family": "parse_bytes",
+    "name": "std.parse.bytes.length_prefixed_u16_le"
+  },
+  {
+    "family": "parse_tokens",
+    "name": "std.parse.token_any"
+  },
+  {
+    "family": "parse_tokens",
+    "name": "std.parse.token_kind"
+  },
+  {
+    "family": "parse_tokens",
+    "name": "std.parse.token_lexeme"
+  },
+  {
+    "family": "parse_tokens",
+    "name": "std.parse.token_position"
+  },
+  {
+    "family": "parse_tokens",
+    "name": "std.parse.token_view_any"
+  },
+  {
+    "family": "parse_tokens",
+    "name": "std.parse.token_view_kind"
+  },
+  {
+    "family": "parse_tokens",
+    "name": "std.parse.token_view_lexeme"
+  },
+  {
+    "family": "parse_tokens",
+    "name": "std.parse.token_decode"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run_partial"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run_tokens"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.run_bytes"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.observe"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.observe_bytes"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.cst.run_with_cst"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.cst.run_with_cst_shared"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.config"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.config_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.feeder"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.feeder_bytes"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.run_stream"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.run_stream_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.resume"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.resume_bytes"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.finish"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.cancel"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.take_continuation"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.to_result"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.status"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.resume_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.resume_bytes_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.finish_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.cancel_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.feeder_error_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.take_continuation_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.to_result_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.status_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.rest_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.received_bytes_v2"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.reclaimed_bytes_v2"
+  },
+  {
+    "family": "parse_run",
+    "name": "std.parse.diagnostics_first_message"
+  },
+  {
+    "family": "parse_numeric",
+    "name": "std.parse.parse_i64"
+  },
+  {
+    "family": "parse_numeric",
+    "name": "std.parse.parse_u64"
+  },
+  {
+    "family": "parse_numeric",
+    "name": "std.parse.require_nfc"
+  },
+  {
+    "family": "parse_numeric",
+    "name": "std.parse.warn_confusable"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.DemandHint"
+  },
+  {
+    "family": "parse_stream",
+    "name": "std.parse.stream.StreamOutcome"
+  },
+  {
+    "family": "test_execution",
+    "name": "std.tools.test.test_parser"
+  },
+  {
+    "family": "math",
+    "name": "std.math.round_to"
+  },
+  {
+    "family": "math",
+    "name": "std.math.truncate_to"
+  },
+  {
+    "family": "math",
+    "name": "std.math.clamp"
+  },
+  {
+    "family": "collections_list",
+    "name": "std.collections.list.empty"
+  },
+  {
+    "family": "collections_list",
+    "name": "std.collections.list.singleton"
+  },
+  {
+    "family": "collections_list",
+    "name": "std.collections.list.push_front"
+  },
+  {
+    "family": "collections_list",
+    "name": "std.collections.list.push_back"
+  },
+  {
+    "family": "collections_list",
+    "name": "std.collections.list.filter"
+  },
+  {
+    "family": "collections_list",
+    "name": "std.collections.list.is_empty"
+  },
+  {
+    "family": "collections_list",
+    "name": "std.collections.list.pop_front"
+  },
+  {
+    "family": "collections_list",
+    "name": "std.collections.list.iter"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.empty"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.empty_map"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.insert"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.get"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.contains"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.contains_key"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.to_list"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.from_list"
+  },
+  {
+    "family": "collections_map",
+    "name": "std.collections.map.from_pairs"
+  },
+  {
+    "family": "collections_set",
+    "name": "std.collections.set.empty"
+  },
+  {
+    "family": "collections_set",
+    "name": "std.collections.set.empty_set"
+  },
+  {
+    "family": "collections_set",
+    "name": "std.collections.set.insert"
+  },
+  {
+    "family": "collections_set",
+    "name": "std.collections.set.contains"
+  },
+  {
+    "family": "collections_set",
+    "name": "std.collections.set.is_empty"
+  },
+  {
+    "family": "collections_set",
+    "name": "std.collections.set.to_list"
+  },
+  {
+    "family": "collections_set",
+    "name": "std.collections.set.from_list"
+  },
+  {
+    "family": "collections_set",
+    "name": "std.collections.set.difference"
+  },
+  {
+    "family": "collections_iter",
+    "name": "std.collections.iter.map"
+  },
+  {
+    "family": "collections_iter",
+    "name": "std.collections.iter.filter"
+  },
+  {
+    "family": "collections_iter",
+    "name": "std.collections.iter.take"
+  },
+  {
+    "family": "collections_iter",
+    "name": "std.collections.iter.fold"
+  },
+  {
+    "family": "collections_iter",
+    "name": "std.collections.iter.collect_list"
+  },
+  {
+    "family": "collections_iter",
+    "name": "std.collections.iter.collect_buffer"
+  },
+  {
+    "family": "collections_iter",
+    "name": "std.collections.iter.collect_set"
+  },
+  {
+    "family": "collections_iter",
+    "name": "std.collections.iter.collect_map"
+  },
+  {
+    "family": "system",
+    "name": "std.system.cli.flag"
+  },
+  {
+    "family": "system",
+    "name": "std.system.cli.command"
+  },
+  {
+    "family": "system",
+    "name": "std.system.cli.parse"
+  },
+  {
+    "family": "system",
+    "name": "std.system.config.compatibility_profile"
+  },
+  {
+    "family": "io",
+    "name": "std.io.with_reader"
+  },
+  {
+    "family": "io",
+    "name": "std.io.with_writer"
+  },
+  {
+    "family": "io",
+    "name": "std.io.stream.copy"
+  },
+  {
+    "family": "path",
+    "name": "std.path.from_string"
+  },
+  {
+    "family": "path",
+    "name": "std.path.path"
+  },
+  {
+    "family": "path",
+    "name": "std.path.normalize"
+  },
+  {
+    "family": "path",
+    "name": "std.path.normalize_lexically"
+  },
+  {
+    "family": "path",
+    "name": "std.path.is_absolute"
+  },
+  {
+    "family": "path",
+    "name": "std.path.sandbox_path"
+  },
+  {
+    "family": "host",
+    "name": "std.time.now"
+  },
+  {
+    "family": "host",
+    "name": "std.time.instant_now"
+  },
+  {
+    "family": "host",
+    "name": "std.time.elapsed"
+  },
+  {
+    "family": "host",
+    "name": "std.time.sleep"
+  },
+  {
+    "family": "host",
+    "name": "std.time.sleep_until"
+  },
+  {
+    "family": "io",
+    "name": "std.io.read_text"
+  },
+  {
+    "family": "io",
+    "name": "std.io.write_text"
+  },
+  {
+    "family": "host",
+    "name": "std.system.env.get"
+  },
+  {
+    "family": "host",
+    "name": "std.random.next_u64"
+  }
+]

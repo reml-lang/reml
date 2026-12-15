@@ -1,0 +1,9 @@
+module Book.V03.WrongArity
+
+fn pace_per_hour(pages: int, minutes: int) -> int {
+  pages * 60 / minutes
+}
+
+fn main() -> int {
+  pace_per_hour(72)
+}

@@ -1,0 +1,55 @@
+use std.collections.table as Work
+use std.collections.map as Map
+use std.collections.buffer as BufferOps
+use std.collections.iter as Iter
+use std.collections.list as List
+
+fn lookup(table: &Table<int, int>, key: int) -> int =
+  match Map.get(Work.freeze(table), key) with
+    | Some(value) -> value
+    | None -> -1
+
+fn put(table: &mut Table<int, int>, key: int, value: int) -> Unit =
+  Work.insert(table, key, value)
+
+fn nested() -> bool {
+  let table: Table<int, int> = Work.new_table()
+  put(table, 7, 42)
+  let buffer = Buffer([table])
+  lookup(BufferOps.borrow_at(buffer, 0), 7) == 42
+}
+
+fn take_owned() -> bool {
+  let table: Table<int, Slot<int>> = Work.new_table()
+  put_owned(table)
+  match Work.remove(table, 1) with
+    | Some(value) -> { value.value = 42; value.value == 42 }
+    | None -> false
+}
+
+fn put_owned(table: &mut Table<int, Slot<int>>) -> Unit =
+  Work.insert(table, 1, Slot(7))
+
+fn collection() -> bool {
+  let entries = List.push_front(List.singleton((2, 42)), (1, 7))
+  match Iter.collect_table(List.iter(entries)) with
+    | Ok(collected) -> {
+      let table = collected.value
+      let snapshot = Work.iter(table)
+      put(table, 2, 0)
+      Iter.fold(snapshot, 0, |sum, pair| sum + pair.1) == 49 && lookup(table, 2) == 0
+    }
+    | Err(_) -> false
+}
+
+fn main() -> int {
+  let table: Table<int, int> = Work.new_table()
+  let shared = Work.share(table)
+  put(table, 2, 30)
+  let saved = Work.freeze(shared)
+  put(shared, 2, 42)
+  let old = match Map.get(saved, 2) with
+    | Some(value) -> value
+    | None -> -1
+  if old == 30 && lookup(table, 2) == 42 && nested() && take_owned() && collection() then 42 else 1
+}

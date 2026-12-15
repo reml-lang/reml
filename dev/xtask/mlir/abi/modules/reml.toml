@@ -1,0 +1,7 @@
+[package]
+name = "mlir-modules"
+version = "0.1.0"
+
+[build]
+entry = "main.reml"
+source_root = "."

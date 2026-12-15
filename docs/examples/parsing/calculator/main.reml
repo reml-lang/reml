@@ -1,0 +1,75 @@
+use std.io as IO
+use std.parse as Parse
+use std.text as Text
+use std.text.convert as Convert
+
+type Calculation = Result<float, string>
+
+fn decimal_char(ch: char) -> bool =
+  match ch with
+  | '0'..='9' | '.' -> true
+  | _ -> false
+
+fn number() -> Parser<Calculation> =
+  Parse.lexeme(Parse.hspace0(), Parse.take_while1(|ch| decimal_char(ch)))
+    .map(|token| Convert.parse_finite_float(token) |> Result.map_err(|_| "数値が必要です"))
+
+fn symbol(text: string) -> Parser<()> = Parse.symbol(Parse.hspace0(), text)
+
+fn positive(value: Calculation) -> Calculation = value
+fn negative(value: Calculation) -> Calculation = Ok(-(try value))
+fn add(left: Calculation, right: Calculation) -> Calculation = Ok((try left) + (try right))
+fn subtract(left: Calculation, right: Calculation) -> Calculation = Ok((try left) - (try right))
+fn multiply(left: Calculation, right: Calculation) -> Calculation = Ok((try left) * (try right))
+
+fn divide(left: Calculation, right: Calculation) -> Calculation {
+  let dividend = try left
+  let divisor = try right
+  if divisor == 0.0 then Err("ゼロで割れません") else Ok(dividend / divisor)
+}
+
+fn grammar() -> Parser<Calculation> =
+  Parse.recursive("式", |expr| {
+    let atom = number().or(Parse.between(symbol("("), expr, symbol(")")))
+    let plus = symbol("+")
+    let minus = symbol("-")
+    let times = symbol("*")
+    let slash = symbol("/")
+    Parse.op.precedence(atom, {})
+      .level(|level| level.prefix(plus.map(|_| positive)).prefix(minus.map(|_| negative)))
+      .level(|level| level.infixl(times.map(|_| multiply)).infixl(slash.map(|_| divide)))
+      .level(|level| level.infixl(plus.map(|_| add)).infixl(minus.map(|_| subtract)))
+      .build()
+  })
+
+fn calculate(parser: Parser<Calculation>, text: string) -> Calculation {
+  if Text.len(text) > 100 then return Err("式は100文字以内で入力してください")
+  let parsed = Parse.parse_all(parser, text)
+  match parsed.value with
+  | Some(value) -> value
+  | Option.None -> Err(Parse.diagnostics_first_message(parsed))
+}
+
+fn run() -> Result<(), IoError> {
+  let parser = grammar()
+  IO.with_stdin_lines() with |lines| {
+    for item in lines {
+      let line = Text.trim(try item)
+      if line == "quit" then break
+      if line == "" then continue
+      match calculate(parser, line) with
+      | Ok(value) -> try println(Convert.format_float(value))
+      | Err(message) -> try IO.eprintln("エラー: {message}")
+    }
+    Ok(())
+  }
+}
+
+fn main() -> int {
+  match run() with
+  | Ok(()) -> 0
+  | Err(error) -> {
+    let _ = IO.eprintln_error(error)
+    1
+  }
+}

@@ -1,0 +1,13 @@
+module Spec.GapClosure.Std.Prelude.F02
+
+use builtin.std.errors
+
+fn main() -> Int {
+  let _ = println("[prelude-f02] start")
+  let none_opt: Option<Int> = None
+  let some_none = Some(1).is_none()
+  let none_none = none_opt.is_none()
+  let _ = println("[prelude-f02] receiver method calls done")
+  let score = (if some_none then 0 else 1) + (if none_none then 1 else 0)
+  if score == 2 then 0 else 1
+}

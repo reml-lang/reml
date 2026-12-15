@@ -1,0 +1,7 @@
+module Book.V01.Exercise.Solution01
+
+fn main() -> int {
+  let success_code = 0
+  success_code
+}
+

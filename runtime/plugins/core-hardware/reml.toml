@@ -1,0 +1,11 @@
+[project]
+name = "core.hardware"
+version = "0.1.0"
+kind = "plugin"
+
+[plugin]
+abi_version = "reml.native.v1"
+entrypoints = ["rdtsc", "rdtscp"]
+
+[run.target]
+capabilities = [{ id = "hardware", stage = "stable", declared_effects = ["native", "hardware", "time"] }]

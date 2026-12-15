@@ -1,0 +1,7 @@
+fn require_value(value: Option<int>) -> int {
+  value.expect("required")
+}
+
+fn main() -> int {
+  require_value(Some(1))
+}

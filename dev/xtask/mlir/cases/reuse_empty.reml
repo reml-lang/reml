@@ -1,0 +1,10 @@
+fn increment(values: &write i64[], index: i64) -> () {
+  defer { let _ = std.io.println("読み取りで失敗") }
+  values[index] = values[index] + 1
+}
+
+fn main() -> i64 {
+  var empty: i64[0] = []
+  increment(empty, 0)
+  0
+}

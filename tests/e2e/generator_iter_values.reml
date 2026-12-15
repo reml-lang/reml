@@ -1,0 +1,31 @@
+module tooling.e2e.generator_iter_values
+
+
+var gen_counter: Int = 0
+
+fn next_value() -> Option<Int> =
+  if gen_counter == 0 then {
+    gen_counter = 1
+    Some(2)
+  } else if gen_counter == 1 then {
+    gen_counter = 2
+    Some(4)
+  } else if gen_counter == 2 then {
+    gen_counter = 3
+    Some(6)
+  } else {
+    None
+  }
+
+fn build_generator() -> Generator<Int> {
+  gen_counter = 0
+  Generator.from_fn(next_value)
+}
+
+pub fn main() -> Int {
+  let total =
+    build_generator()
+      |> std.collections.iter.from_generator
+      |> std.collections.iter.fold(0, |acc: Int, value: Int| { acc + value })
+  if total == 12 then 0 else 1
+}

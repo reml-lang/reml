@@ -1,0 +1,5 @@
+module Parent.Main
+
+use self.Helper as Helper
+
+fn main() -> Int { Helper.answer() - 42 }

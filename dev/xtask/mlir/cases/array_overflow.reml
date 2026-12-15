@@ -1,0 +1,13 @@
+fn sum(values: i64[2], seed: i64) -> i64 {
+  defer { let _ = std.io.println("集計の後始末") }
+  var total = seed
+  for value in values {
+    total = total + value
+  }
+  total
+}
+
+fn main() -> i64 {
+  defer { let _ = std.io.println("呼び出し元の後始末") }
+  sum([1, 1], 9223372036854775806)
+}

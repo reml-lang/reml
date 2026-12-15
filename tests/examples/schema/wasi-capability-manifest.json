@@ -1,0 +1,29 @@
+{
+  "schema": "reml.wasi-capabilities/1",
+  "canonical_target": "wasm32-wasip2",
+  "entry_model": "command",
+  "declared": [
+    "wasi.args",
+    "wasi.clock.monotonic",
+    "wasi.clock.wall",
+    "wasi.environment",
+    "wasi.exit",
+    "wasi.filesystem.preopen",
+    "wasi.random",
+    "wasi.stdio"
+  ],
+  "actual_imports": [
+    "wasi:cli/environment@0.2.12",
+    "wasi:cli/exit@0.2.12",
+    "wasi:cli/stderr@0.2.12",
+    "wasi:cli/stdin@0.2.12",
+    "wasi:cli/stdout@0.2.12",
+    "wasi:clocks/monotonic-clock@0.2.12",
+    "wasi:clocks/wall-clock@0.2.12",
+    "wasi:filesystem/preopens@0.2.12",
+    "wasi:filesystem/types@0.2.12",
+    "wasi:io/error@0.2.12",
+    "wasi:io/streams@0.2.12",
+    "wasi:random/random@0.2.12"
+  ]
+}

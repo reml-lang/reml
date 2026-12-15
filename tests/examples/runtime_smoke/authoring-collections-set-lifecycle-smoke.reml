@@ -1,0 +1,36 @@
+module Runtime.Smoke.AuthoringCollectionsSetLifecycle
+
+use std.collections.list as List
+use std.collections.set as Set
+
+fn values() -> List<Int> {
+  let items = List.empty()
+  let items = List.push_back(items, 2)
+  let items = List.push_back(items, 1)
+  List.push_back(items, 2)
+}
+
+fn finish_early(flag: Bool) -> Int {
+  let original = Set.from_list(values())
+  let copied = original
+  if flag then {
+    return 0
+  } else {
+    let _ = Set.to_list(copied)
+    1
+  }
+}
+
+fn main() -> Int {
+  let original = Set.from_list(values())
+  let shared = original
+  let updated = Set.insert(shared, 3)
+  let removed = Set.difference(updated, Set.from_list(List.push_back(List.empty(), 2)))
+  let original_items = Set.to_list(original)
+  let updated_items = Set.to_list(updated)
+  let removed_items = Set.to_list(removed)
+  let early_status = finish_early(true)
+
+  println("authoring collections set lifecycle=ok")
+  if List.length(original_items) == 2 && List.length(updated_items) == 3 && List.length(removed_items) == 2 && Set.contains(updated, 3) && early_status == 0 then 0 else 1
+}

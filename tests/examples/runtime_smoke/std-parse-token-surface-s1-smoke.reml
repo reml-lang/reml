@@ -1,0 +1,24 @@
+module Runtime.Smoke.StdParseTokenSurfaceS1
+
+use std.parse as Parse
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"if\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":8,\"max_pattern_states\":128\u007D\u007D"
+
+fn main() -> Int {
+  match Parse.lexer_spec.decode(specification) with
+    | Ok(lexer) -> {
+        let tokens = Parse.tokenize(lexer, "s1-token", "if")
+        println("std.parse token surface checkpoint=token-any")
+        let any_ok = match Parse.run_tokens(Parse.token_any, tokens, Parse.run_config.default()).value with
+          | Some("if") -> true
+          | _ -> false
+        println("std.parse token surface checkpoint=token-position")
+        let position_ok = match Parse.run_tokens(Parse.token_position, tokens, Parse.run_config.default()).value with
+          | Some(span) -> span.start.byte == 0 && span.end.byte == 2
+          | Option.None -> false
+        if any_ok && position_ok
+        then { println("std.parse token surface=ok"); 0 }
+        else { println("std.parse token surface=ng"); 1 }
+      }
+    | Err(_) -> 2
+}

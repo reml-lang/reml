@@ -1,0 +1,16 @@
+module Book.V07.AsciiToken
+
+use std.text as Text
+
+fn is_ascii_word(text: string, index: int) -> bool {
+  if index == Text.len(text) then true
+  else {
+    let ch = Text.char_at(text, index)
+    if Text.char.is_alphanumeric(ch) then is_ascii_word(text, index + 1)
+    else false
+  }
+}
+
+fn main() -> int {
+  if is_ascii_word("Reml2026", 0) && !is_ascii_word("Reml-2026", 0) then 0 else 1
+}

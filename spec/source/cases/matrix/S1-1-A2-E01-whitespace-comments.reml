@@ -1,0 +1,12 @@
+module Spec.Matrix.S1_1.A2.WhitespaceComments
+
+use std.errors
+
+fn main() -> Int {
+  // Line comment
+  let value = 1 /* Inline block comment */ + 2
+  /* Outer block comment
+     /* Nested block comment */
+  */
+  value
+}

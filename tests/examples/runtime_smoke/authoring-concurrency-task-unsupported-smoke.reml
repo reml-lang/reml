@@ -1,0 +1,7 @@
+module Runtime.Smoke.AuthoringConcurrencyTaskUnsupported
+
+fn unsupported(task: Task<Int>) -> Result<Int, AsyncError> {
+  std.concurrency.task.join_task(task)
+}
+
+fn main() -> Int { 0 }

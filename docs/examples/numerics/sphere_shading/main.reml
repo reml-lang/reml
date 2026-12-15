@@ -1,0 +1,37 @@
+use std.math as Math
+use std.text as Text
+
+type Vec3 = { x: float, y: float, z: float }
+const TONES: string = ".:-=+*#%@"
+
+fn dot(a: Vec3, b: Vec3) -> float = a.x * b.x + a.y * b.y + a.z * b.z
+
+fn shade(x: float, y: float, light: Vec3) -> char =
+  match Math.sqrt(1.0 - (x * x + y * y)) with
+  | Ok(z) -> {
+    // 単位球では、球面上の点が外向きの単位法線になる。
+    let brightness = Math.clamp(dot(Vec3 { x, y, z }, light), 0.0, 1.0)
+    let last = (Text.len(TONES) - 1) as float
+    Text.char_at(TONES, (brightness * last + 0.5) as int)
+  }
+  | Err(_) -> ' '
+
+fn render_row(y: float, light: Vec3) -> Result<string, CollectError> =
+  Text.generate(41, |col| shade(((col - 20) as float) / 20.0, y, light))
+
+fn main() -> int {
+  // 左上手前にある光源へ向かう単位ベクトル。
+  let light = Vec3 { x: -2.0 / 3.0, y: 1.0 / 3.0, z: 2.0 / 3.0 }
+
+  // 端末の文字幅を考慮して、横方向は縦方向の約2倍の文字を使う。
+  for row in -10..11 {
+    let y = -(row as float) / 10.0
+    match render_row(y, light) with
+    | Ok(line) -> { let _ = println(line) }
+    | Err(_) -> {
+      let _ = println("行を生成できませんでした")
+      return 1
+    }
+  }
+  0
+}

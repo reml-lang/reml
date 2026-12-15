@@ -1,0 +1,13 @@
+module Book.V05.HandlerStageBoundary
+
+effect Console : io {
+  operation log : string -> ()
+}
+
+fn emit() -> () {
+  perform Console::log("V05")
+}
+
+fn main() -> int {
+  0
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "capture": null,
+    "counter": 1,
+    "declarations": [
+      "declare ptr @reml_closure_new(ptr, ptr)"
+    ],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%closure1\", instrs: [Comment(\"lambda expr#0 -> @reml_lambda_closure_value_fixture_nocapture_0\"), Comment(\"lambda env: empty\"), Located { instr: Call { result: Some(\"%closure1\"), ret_ty: \"ptr\", callee: \"@reml_closure_new\", args: [(\"ptr\", \"null\"), (\"ptr\", \"@reml_lambda_closure_value_fixture_nocapture_0\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "capture": "Int64",
+    "counter": 6,
+    "declarations": [
+      "declare ptr @reml_closure_new(ptr, ptr)",
+      "declare ptr @reml_tuple_from(i64, ptr)",
+      "declare ptr @reml_box_i64(i64)",
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)"
+    ],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%closure6\", instrs: [Comment(\"lambda expr#0 -> @reml_lambda_closure_value_fixture_capture_0\"), Comment(\"ctor tuple payload len=1\"), Located { instr: Alloca { result: \"%ctor_tuple_items1\", ty: \"[1 x ptr]\" }, debug_expr_id: 0 }, Comment(\"array element boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%captured\")] }, debug_expr_id: 0 }, Comment(\"ctor tuple element 0\"), Located { instr: Raw(\"%ctor_tuple_elem3 = getelementptr inbounds [1 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 0 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem3\", value: \"%box2\" }, debug_expr_id: 0 }, Located { instr: Raw(\"%ctor_tuple_items_ptr4 = getelementptr inbounds [1 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%ctor_tuple5\"), ret_ty: \"ptr\", callee: \"@reml_tuple_from\", args: [(\"i64\", \"1\"), (\"ptr\", \"%ctor_tuple_items_ptr4\")] }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%closure6\"), ret_ty: \"ptr\", callee: \"@reml_closure_new\", args: [(\"ptr\", \"%ctor_tuple5\"), (\"ptr\", \"@reml_lambda_closure_value_fixture_capture_0\")] }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%ctor_tuple5\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "capture": "Parser<Int64>",
+    "counter": 6,
+    "declarations": [
+      "declare ptr @reml_closure_new(ptr, ptr)",
+      "declare void @reml_std_parse_parser_retain(ptr)",
+      "declare ptr @reml_foreign_owner_new(ptr, ptr)",
+      "declare ptr @reml_foreign_owner_payload(ptr)",
+      "declare ptr @reml_tuple_from(i64, ptr)",
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)"
+    ],
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%closure6\", instrs: [Comment(\"lambda expr#0 -> @reml_lambda_closure_value_fixture_capture_0\"), Comment(\"ctor tuple payload len=1\"), Located { instr: Alloca { result: \"%ctor_tuple_items2\", ty: \"[1 x ptr]\" }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_std_parse_parser_retain\", args: [(\"ptr\", \"%captured\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%parse_capture_owner1\"), ret_ty: \"ptr\", callee: \"@reml_foreign_owner_new\", args: [(\"ptr\", \"%captured\"), (\"ptr\", \"@reml_std_parse_parser_release\")] }, debug_expr_id: 0 }, Comment(\"ctor tuple element 0\"), Located { instr: Raw(\"%ctor_tuple_elem3 = getelementptr inbounds [1 x ptr], ptr %ctor_tuple_items2, i64 0, i64 0\"), debug_expr_id: 0 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem3\", value: \"%parse_capture_owner1\" }, debug_expr_id: 0 }, Located { instr: Raw(\"%ctor_tuple_items_ptr4 = getelementptr inbounds [1 x ptr], ptr %ctor_tuple_items2, i64 0, i64 0\"), debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%ctor_tuple5\"), ret_ty: \"ptr\", callee: \"@reml_tuple_from\", args: [(\"i64\", \"1\"), (\"ptr\", \"%ctor_tuple_items_ptr4\")] }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%parse_capture_owner1\")] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%closure6\"), ret_ty: \"ptr\", callee: \"@reml_closure_new\", args: [(\"ptr\", \"%ctor_tuple5\"), (\"ptr\", \"@reml_lambda_closure_value_fixture_capture_0\")] }, debug_expr_id: 0 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%ctor_tuple5\")] }, debug_expr_id: 0 }] }"
+  },
+  {
+    "binding": null,
+    "counter": 0,
+    "declarations": [],
+    "ident": null,
+    "iteration": 0,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker\")] }"
+  },
+  {
+    "binding": null,
+    "counter": 0,
+    "declarations": [],
+    "ident": null,
+    "iteration": 1,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker\")] }"
+  },
+  {
+    "binding": null,
+    "counter": 0,
+    "declarations": [],
+    "ident": "other",
+    "iteration": 0,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker: other\")] }"
+  },
+  {
+    "binding": null,
+    "counter": 0,
+    "declarations": [],
+    "ident": "other",
+    "iteration": 1,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker: other\")] }"
+  },
+  {
+    "binding": "loop",
+    "counter": 0,
+    "declarations": [],
+    "ident": "other",
+    "iteration": 0,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker: other\")] }"
+  },
+  {
+    "binding": "loop",
+    "counter": 0,
+    "declarations": [],
+    "ident": "other",
+    "iteration": 1,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker: other\")] }"
+  },
+  {
+    "binding": "loop",
+    "counter": 0,
+    "declarations": [],
+    "ident": "loop",
+    "iteration": 0,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker: loop\")] }"
+  },
+  {
+    "binding": "loop",
+    "counter": 0,
+    "declarations": [],
+    "ident": "loop",
+    "iteration": 1,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker: loop\")] }"
+  },
+  {
+    "binding": "loop",
+    "counter": 0,
+    "declarations": [],
+    "ident": null,
+    "iteration": 0,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker\")] }"
+  },
+  {
+    "binding": "loop",
+    "counter": 0,
+    "declarations": [],
+    "ident": null,
+    "iteration": 1,
+    "rec_cell": null,
+    "source_type": "Int64",
+    "value": "EmittedValue { ty: \"i64\", operand: \"7\", instrs: [Comment(\"rec marker\")] }"
+  },
+  {
+    "binding": "loop",
+    "counter": 7,
+    "declarations": [
+      "declare ptr @reml_std_parse_rec_cell_new()",
+      "declare ptr @reml_std_parse_rec_cell_parser(ptr)",
+      "declare ptr @reml_std_parse_rule(ptr, ptr)"
+    ],
+    "ident": "loop",
+    "iteration": 0,
+    "rec_cell": "%parse_rec_cell1",
+    "source_type": "Parser<Int64>",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%parse_rule7\", instrs: [Located { instr: Call { result: Some(\"%parse_rec_cell1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_rec_cell_new\", args: [] }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%parse_rec2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_rec_cell_parser\", args: [(\"ptr\", \"%parse_rec_cell1\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%str_ptr3 = getelementptr inbounds [5 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 0 }, Located { instr: Raw(\"%str_val4 = insertvalue {ptr, i64} undef, ptr %str_ptr3, 0\"), debug_expr_id: 0 }, Located { instr: Raw(\"%str_val5 = insertvalue {ptr, i64} %str_val4, i64 4, 1\"), debug_expr_id: 0 }, Located { instr: Alloca { result: \"%str_arg6\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%str_arg6\", value: \"%str_val5\" }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%parse_rule7\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_rule\", args: [(\"ptr\", \"%str_arg6\"), (\"ptr\", \"%parse_rec2\")] }, debug_expr_id: 0 }, Comment(\"rec marker: loop\")] }"
+  },
+  {
+    "binding": "loop",
+    "counter": 13,
+    "declarations": [
+      "declare ptr @reml_std_parse_rec_cell_new()",
+      "declare ptr @reml_std_parse_rec_cell_parser(ptr)",
+      "declare ptr @reml_std_parse_rule(ptr, ptr)"
+    ],
+    "ident": "loop",
+    "iteration": 1,
+    "rec_cell": "%parse_rec_cell1",
+    "source_type": "Parser<Int64>",
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%parse_rule13\", instrs: [Located { instr: Call { result: Some(\"%parse_rec8\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_rec_cell_parser\", args: [(\"ptr\", \"%parse_rec_cell1\")] }, debug_expr_id: 0 }, Located { instr: Raw(\"%str_ptr9 = getelementptr inbounds [5 x i8], ptr @.reml.str.0, i64 0, i64 0\"), debug_expr_id: 0 }, Located { instr: Raw(\"%str_val10 = insertvalue {ptr, i64} undef, ptr %str_ptr9, 0\"), debug_expr_id: 0 }, Located { instr: Raw(\"%str_val11 = insertvalue {ptr, i64} %str_val10, i64 4, 1\"), debug_expr_id: 0 }, Located { instr: Alloca { result: \"%str_arg12\", ty: \"{ptr, i64}\" }, debug_expr_id: 0 }, Located { instr: Store { ty: \"{ptr, i64}\", ptr: \"%str_arg12\", value: \"%str_val11\" }, debug_expr_id: 0 }, Located { instr: Call { result: Some(\"%parse_rule13\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_rule\", args: [(\"ptr\", \"%str_arg12\"), (\"ptr\", \"%parse_rec8\")] }, debug_expr_id: 0 }, Comment(\"rec marker: loop\")] }"
+  }
+]

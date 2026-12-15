@@ -1,0 +1,10 @@
+module Book.V11.UdpBindDirect
+
+use std.net.socket.udp as Udp
+
+fn probe(url: Url) -> Result<UdpSocket, NetError> {  // effect {net}
+  Udp.bind(url)
+}
+
+fn main() -> int { 0 }
+

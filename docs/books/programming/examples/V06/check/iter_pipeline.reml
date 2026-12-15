@@ -1,0 +1,18 @@
+module Book.V06.IterPipeline
+
+use std.collections.iter as Iter
+use std.collections.list as List
+
+fn main() -> int {
+  let values = List.empty()
+    |> List.push_back(1)
+    |> List.push_back(4)
+    |> List.push_back(5)
+    |> List.push_back(8)
+  let total = List.iter(values)
+    |> Iter.map(|value| value * 2)
+    |> Iter.filter(|value| value > 5)
+    |> Iter.take(3)
+    |> Iter.fold(0, |acc, value| acc + value)
+  if total == 34 then 0 else 1
+}

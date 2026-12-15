@@ -1,0 +1,19 @@
+module Book.V07.NormalizationForms
+
+use std.text.unicode as Unicode
+
+fn main() -> int {
+  match Unicode.normalize("e\u{301}", NormalizationForm.Nfc) with
+  | Err(_) -> 1
+  | Ok(nfc) ->
+      match Unicode.normalize("é", NormalizationForm.Nfd) with
+      | Err(_) -> 2
+      | Ok(nfd) ->
+          match Unicode.normalize("Ａ", NormalizationForm.Nfkc) with
+          | Err(_) -> 3
+          | Ok(nfkc) ->
+              match Unicode.normalize("Ａ", NormalizationForm.Nfkd) with
+              | Err(_) -> 4
+              | Ok(nfkd) ->
+                  if nfc == "é" && nfd == "e\u{301}" && nfkc == "A" && nfkd == "A" then 0 else 5
+}

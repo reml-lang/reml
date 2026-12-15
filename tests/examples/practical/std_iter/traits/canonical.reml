@@ -1,0 +1,35 @@
+module std.iter.traits
+
+type Wrap<T> = new T
+
+trait Eq<T> { fn eq(left: T, right: T) -> bool; }
+impl Eq<i64> for i64 { fn eq(left: i64, right: i64) -> bool = left == right }
+impl<T> Eq<Wrap<T>> for Wrap<T> where Eq<T> {
+  fn eq(left: Wrap<T>, right: Wrap<T>) -> bool = true
+}
+
+trait Show<T> {
+  fn show(value: T) -> i64 { 1 }
+}
+impl Show<i64> for i64 {}
+
+trait Iterator<T> { type Item; fn next(value: T) -> Item; }
+impl<T> Iterator<T> for T { type Item = T; fn next(value: T) -> T = value }
+
+trait IntoIterator<T>: Iterator<T> { fn into_iter(value: T) -> T; }
+impl<T> IntoIterator<T> for T { fn into_iter(value: T) -> T = value }
+
+trait Collector<Item, Output> { fn collect(value: Item) -> Output; }
+impl<T> Collector<T, i64> for T where Show<T> {
+  fn collect(value: T) -> i64 = 20
+}
+
+fn project<U>(value: via(Iterator<U> for U)::Item) -> U { value }
+
+fn main() -> i64 {
+  (if Eq.eq(Wrap(1), Wrap(1)) then 1 else 0) +
+    Show.show(0) +
+    project(Iterator.next(10)) +
+    IntoIterator.into_iter(10) +
+    Collector.collect(0)
+}

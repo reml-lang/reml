@@ -1,0 +1,8 @@
+module tooling.e2e.async_await_min
+
+
+fn make() -> Future<Int> =
+  async { 42 }
+
+pub fn main() -> Int =
+  await make()

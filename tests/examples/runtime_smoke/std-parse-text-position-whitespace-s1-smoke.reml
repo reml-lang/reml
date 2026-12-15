@@ -1,0 +1,68 @@
+module Runtime.Smoke.StdParseTextPositionWhitespaceS1
+
+use std.parse as Parse
+
+fn main() -> Int {
+  let config = Parse.run_config.default()
+  let bol_start = match Parse.run_partial(Parse.bol(), "x", config).result.value with
+    | Some(_) -> true
+    | Option.None -> false
+  let bol_reject = match Parse.run(Parse.skip_l(Parse.string("x"), Parse.bol()), "x", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let eol_accept = match Parse.run_partial(Parse.skip_l(Parse.string("x"), Parse.eol()), "x\n", config).result.value with
+    | Some(_) -> true
+    | Option.None -> false
+  let eol_reject = match Parse.run(Parse.skip_l(Parse.string("x"), Parse.eol()), "xy", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let ending = match Parse.run(Parse.skip_l(Parse.line_ending(), Parse.string("z")), "\r\nz", config).value with
+    | Some("z") -> true
+    | _ -> false
+  let column = match Parse.run(Parse.skip_l(Parse.string("é"), Parse.column()), "é", config).value with
+    | Some(2) -> true
+    | _ -> false
+  let peek_char = match Parse.run_partial(Parse.peek(), "a", config).result.value with
+    | Some(Some('a')) -> true
+    | _ -> false
+  let peek_empty = match Parse.run(Parse.peek(), "", config).value with
+    | Some(Option.None) -> true
+    | _ -> false
+  let peek_non_consuming = match Parse.run(Parse.skip_l(Parse.peek(), Parse.string("a")), "a", config).value with
+    | Some("a") -> true
+    | _ -> false
+  let spaces = match Parse.run(Parse.skip_l(Parse.spaces0(), Parse.string("x")), " \t\u{3000}x", config).value with
+    | Some("x") -> true
+    | _ -> false
+  let space_empty = match Parse.run(Parse.skip_l(Parse.space(), Parse.string("x")), "x", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let space_one = match Parse.run(Parse.skip_l(Parse.space(), Parse.string("x")), " x", config).value with
+    | Some("x") -> true
+    | _ -> false
+  let horizontal = match Parse.run(Parse.skip_l(Parse.hspace0(), Parse.line_ending()), " \t\n", config).value with
+    | Some(_) -> true
+    | Option.None -> false
+  let horizontal_one = match Parse.run(Parse.hspace1(), "x", config).value with
+    | Option.None -> true
+    | Some(_) -> false
+  let vertical = match Parse.run(Parse.skip_l(Parse.vspace0(), Parse.string("x")), "\r\n\nx", config).value with
+    | Some("x") -> true
+    | _ -> false
+  if !bol_start then { println("std.parse text position whitespace=bol-start-ng"); 1 }
+  else if !bol_reject then { println("std.parse text position whitespace=bol-reject-ng"); 1 }
+  else if !eol_accept then { println("std.parse text position whitespace=eol-accept-ng"); 1 }
+  else if !eol_reject then { println("std.parse text position whitespace=eol-reject-ng"); 1 }
+  else if !ending then { println("std.parse text position whitespace=ending-ng"); 1 }
+  else if !column then { println("std.parse text position whitespace=column-ng"); 1 }
+  else if !peek_char then { println("std.parse text position whitespace=peek-char-ng"); 1 }
+  else if !peek_empty then { println("std.parse text position whitespace=peek-empty-ng"); 1 }
+  else if !peek_non_consuming then { println("std.parse text position whitespace=peek-non-consuming-ng"); 1 }
+  else if !spaces then { println("std.parse text position whitespace=spaces-ng"); 1 }
+  else if !space_empty then { println("std.parse text position whitespace=space-empty-ng"); 1 }
+  else if !space_one then { println("std.parse text position whitespace=space-one-ng"); 1 }
+  else if !horizontal then { println("std.parse text position whitespace=horizontal-ng"); 1 }
+  else if !horizontal_one then { println("std.parse text position whitespace=horizontal-one-ng"); 1 }
+  else if !vertical then { println("std.parse text position whitespace=vertical-ng"); 1 }
+  else { println("std.parse text position whitespace=ok"); 0 }
+}

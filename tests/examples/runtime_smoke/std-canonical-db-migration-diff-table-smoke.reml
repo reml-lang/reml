@@ -1,0 +1,19 @@
+module Runtime.Smoke.StdCanonicalDbMigrationDiffTable
+
+use std.collections.map as Map
+use std.collections.table as Table
+use std.db.migration as Migration
+use std.encode.schema as Schema
+
+fn old_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:int", |_builder| ())
+
+fn next_schema() -> Schema<Json> =
+  Schema.schema("AuditEnvelope#field=trace_id:string", |_builder| ())
+
+fn main() -> Int {
+  let diff = Schema.plan(old_schema(), next_schema())
+  let table = Migration.diff_to_table(diff)
+  let map = Table.freeze(table)
+  if Map.contains_key(map, "fields.trace_id") then 0 else 1
+}

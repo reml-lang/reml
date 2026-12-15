@@ -1,0 +1,16 @@
+module Runtime.Smoke.P50MathPortableSecond
+
+fn exponential(value: Float) -> Float = std.math.exp(value)
+fn logarithm(value: Float, base: Float) -> Result<Float, DomainError> =
+  std.math.log(value, base)
+fn maximum(left: Int, right: Int) -> Int = std.math.max(left, right)
+fn minimum(left: UInt, right: UInt) -> UInt = std.math.min(left, right)
+fn float_power(base: Float, exponent: Float) -> Float = std.math.pow(base, exponent)
+fn int_power(base: Int, exponent: Int) -> Int = std.math.pow(base, exponent)
+fn saturating_add(left: Int, right: Int) -> Int = std.math.saturating.add(left, right)
+fn saturating_sub(left: UInt, right: UInt) -> UInt = std.math.saturating.sub(left, right)
+fn number_sign(value: Float) -> Ordering = std.math.sign(value)
+
+fn main() -> Int {
+  0
+}

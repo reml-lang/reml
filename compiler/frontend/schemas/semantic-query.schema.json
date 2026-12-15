@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reml-lang.org/schemas/semantic-query-v1.schema.json",
+  "title": "Reml semantic query artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "producer", "definition", "name", "visibility", "source",
+    "signature", "effects", "capabilities", "allocation_summary",
+    "trait_witnesses", "resolved_calls", "typed_projection", "mir_projection",
+    "dependency_closure", "digests"
+  ],
+  "properties": {
+    "schema": { "const": "reml.semantic-query/1" },
+    "producer": { "$ref": "#/$defs/producer" },
+    "definition": { "$ref": "#/$defs/definition" },
+    "name": { "type": "string", "minLength": 1 },
+    "visibility": { "enum": ["public", "private"] },
+    "source": { "$ref": "#/$defs/source" },
+    "signature": { "$ref": "#/$defs/signature" },
+    "effects": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "effect_details": { "$ref": "#/$defs/effectDetails" },
+    "capabilities": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "allocation_summary": { "enum": ["no_alloc", "may_alloc", "unknown"] },
+    "trait_witnesses": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "resolved_calls": { "type": "array", "items": { "type": "object" } },
+    "typed_projection": { "type": "object" },
+    "mir_projection": { "type": "object" },
+    "dependency_closure": { "$ref": "#/$defs/dependencyClosure" },
+    "digests": { "$ref": "#/$defs/digests" }
+  },
+  "$defs": {
+    "effectRow": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "effectDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inferred_effects", "inference_complete"],
+      "properties": {
+        "declared_upper_bound": { "$ref": "#/$defs/effectRow" },
+        "inferred_effects": { "$ref": "#/$defs/effectRow" },
+        "inference_complete": { "type": "boolean" },
+        "dsl_allowed_effects": { "$ref": "#/$defs/effectRow" }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language_profile", "edition", "compiler", "compiler_version", "mir_schema_version"],
+      "properties": {
+        "language_profile": { "const": "reml.canonical" },
+        "edition": { "type": "string", "minLength": 1 },
+        "compiler": { "const": "reml-frontend" },
+        "compiler_version": { "type": "string", "minLength": 1 },
+        "mir_schema_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package_id", "module_id", "def_id"],
+      "properties": {
+        "package_id": { "type": "string", "minLength": 1 },
+        "module_id": { "type": "string", "minLength": 1 },
+        "def_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "span_start", "span_end"],
+      "properties": {
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "span_start": { "type": "integer", "minimum": 0 },
+        "span_end": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameters", "return_type", "is_async", "is_unsafe"],
+      "properties": {
+        "parameters": { "type": "array", "items": { "$ref": "#/$defs/parameter" } },
+        "return_type": { "type": "string", "minLength": 1 },
+        "is_async": { "type": "boolean" },
+        "is_unsafe": { "type": "boolean" },
+        "call_effects": { "$ref": "#/$defs/effectRow" }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "ty"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "ty": { "type": "string", "minLength": 1 }
+      }
+    },
+    "dependencyClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "status", "root", "nodes", "edges"],
+      "properties": {
+        "schema": { "const": "reml.semantic-dependency-closure/1" },
+        "status": { "const": "complete" },
+        "root": { "type": "string", "minLength": 1 },
+        "nodes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/dependencyNode" } },
+        "edges": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/dependencyEdge" } }
+      }
+    },
+    "dependencyNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "sha256"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["local_definition", "package", "trait_witness", "resolved_call", "std_api", "runtime_call"] },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "dependencyEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "kind"],
+      "properties": {
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["local_call", "package_dependency", "trait_witness", "resolved_call", "std_api", "runtime_call"] }
+      }
+    },
+    "digests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "contract_target", "typed", "mir", "dependency_closure"],
+      "properties": {
+        "source": { "$ref": "#/$defs/sourceDigest" },
+        "contract_target": { "$ref": "#/$defs/canonicalDigest" },
+        "typed": { "$ref": "#/$defs/canonicalDigest" },
+        "mir": { "$ref": "#/$defs/canonicalDigest" },
+        "dependency_closure": { "$ref": "#/$defs/canonicalDigest" }
+      }
+    },
+    "sourceDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "algorithm", "domain", "normalization", "sha256"],
+      "properties": {
+        "schema": { "const": "reml.source-bytes/1" },
+        "algorithm": { "const": "sha256" },
+        "domain": { "const": "source" },
+        "normalization": { "const": "raw-utf8-v1" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "canonicalDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "algorithm", "domain", "normalization", "sha256"],
+      "properties": {
+        "schema": { "const": "reml.canonical-json/1" },
+        "algorithm": { "const": "sha256" },
+        "domain": { "enum": ["contract_target", "typed", "mir", "dependency_closure"] },
+        "normalization": { "const": "jcs-integer-v1" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

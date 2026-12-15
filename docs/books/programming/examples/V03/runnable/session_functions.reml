@@ -1,0 +1,20 @@
+module Book.V03.SessionFunctions
+
+fn pace_per_hour(pages: int, minutes: int) -> int {
+  if minutes > 0 then pages * 60 / minutes else 0
+}
+
+fn summary(pace: int, target: int) -> string {
+  if pace >= target then "steady" else "slow"
+}
+
+fn main() -> int {
+  let pace = pace_per_hour(72, 45)
+  let label = summary(pace, 80)
+  if pace == 96 && label == "steady" then {
+    let _ = println("V03 session-functions=ok")
+    0
+  } else {
+    1
+  }
+}
