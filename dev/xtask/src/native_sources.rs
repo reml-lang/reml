@@ -17,10 +17,12 @@ enum Source {
     Internal { internal: bool },
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Imported {
     origin: String,
+    // 共通リポジトリからディレクトリ全体を取り込む場合だけ指定する。
+    path: Option<String>,
     revision: String,
     tree: String,
     license: String,
@@ -41,41 +43,74 @@ impl Imported {
     fn baseline(&self) -> &str {
         self.subset_tree.as_deref().unwrap_or(&self.tree)
     }
-}
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+    fn validate(&self, name: &str) -> Result<()> {
+        if let Some(path) = &self.path {
+            if self.subset_tree.is_some() || path != &format!("libraries/{name}") {
+                return Err(format!(
+                    "{name} の path は libraries/{name} のみ指定でき、subset_tree と併用できません"
+                )
+                .into());
+            }
+        }
+        if self.origin.trim().is_empty()
+            || self.license.trim().is_empty()
+            || [&self.tree, &self.revision]
+                .into_iter()
+                .chain(&self.subset_tree)
+                .chain(&self.local_tree)
+                .any(|s| s.len() != 40 || !s.bytes().all(|c| c.is_ascii_hexdigit()))
+        {
+            return Err(format!("{name} の取り込み情報が不正です").into());
+        }
+        if self.local_tree.as_deref() == Some(self.baseline()) {
+            return Err(format!("{name} に差分がないため local_tree を外してください").into());
+        }
+        Ok(())
+    }
 
-    #[test]
-    fn full_and_partial_imports_use_different_baselines() {
-        let base = r#"
-            origin = "repo"
-            license = "BSD-3-Clause"
-            revision = "revision"
-            tree = "whole"
-        "#;
-        let full: Imported = toml::from_str(base).unwrap();
-        assert_eq!(
-            full.directory("libexample"),
-            "libraries/native/libraries/libexample"
-        );
-        assert_eq!(full.baseline(), "whole");
-        let partial: Imported = toml::from_str(&format!(
-            "{base}\nsubset_tree = \"part\"\nlocal_tree = \"changed\""
-        ))
-        .unwrap();
-        assert_eq!(
-            partial.directory("reskia"),
-            "libraries/native/overlays/reskia"
-        );
-        assert_eq!(partial.baseline(), "part");
-        assert_eq!(partial.tree, "whole");
+    fn check_upstream(&self, root: &Path, name: &str, parent: &Path) -> Result<()> {
+        let repo = parent.join(if self.path.is_some() { "native" } else { name });
+        // 空のディレクトリから親リポジトリを暗黙に参照しない。
+        if git(&repo, &["rev-parse", "--show-prefix"])? != b"\n"
+            || String::from_utf8(git(&repo, &["config", "--get", "remote.origin.url"])?)?.trim_end()
+                != self.origin
+        {
+            return Err(format!("{name} の origin と {} が一致しません", repo.display()).into());
+        }
+        let commit = id(&repo, &format!("{}^{{commit}}", self.revision))?;
+        let object = match &self.path {
+            Some(path) => format!("{commit}:{path}"),
+            None => format!("{commit}^{{tree}}"),
+        };
+        if commit != self.revision
+            || id(&repo, &object)? != self.tree
+            || git(&repo, &["cat-file", "-t", &self.tree])? != b"tree\n"
+        {
+            return Err(format!("{name} の取り込み元と基準ツリーが一致しません").into());
+        }
+        if let Some(subset) = &self.subset_tree {
+            // 元の実行属性と内容を含むレコードをパスごとに比較する。
+            let original = git(&repo, &["ls-tree", "-r", "-z", &self.tree])?;
+            let entries: std::collections::HashSet<_> = original.split(|b| *b == 0).collect();
+            let copied = git(root, &["ls-tree", "-r", "-z", subset])?;
+            if copied.is_empty() || !copied.split(|b| *b == 0).all(|row| entries.contains(row)) {
+                return Err(format!("{name} の部分取り込みに基準版と異なる項目があります").into());
+            }
+        }
+        Ok(())
     }
 }
 
+#[cfg(test)]
+mod tests;
+
 fn git(dir: &Path, args: &[&str]) -> Result<Vec<u8>> {
-    let output = Command::new("git").current_dir(dir).args(args).output()?;
+    let output = Command::new("git")
+        .current_dir(dir)
+        .env("GIT_NO_LAZY_FETCH", "1")
+        .args(args)
+        .output()?;
     if !output.status.success() {
         return Err(format!(
             "{}: {}",
@@ -135,18 +170,7 @@ fn check(root: &Path, sources: &BTreeMap<String, Source>, upstream: Option<&Path
             }
             Source::Imported(value) => value,
         };
-        if source.origin.is_empty()
-            || source.license.is_empty()
-            || [
-                source.tree.as_str(),
-                source.revision.as_str(),
-                source.baseline(),
-            ]
-            .iter()
-            .any(|s| s.len() != 40 || !s.bytes().all(|c| c.is_ascii_hexdigit()))
-        {
-            return Err(format!("{name} の取り込み情報が不正です").into());
-        }
+        source.validate(name)?;
         let path = source.directory(name);
         if !git(
             root,
@@ -166,34 +190,48 @@ fn check(root: &Path, sources: &BTreeMap<String, Source>, upstream: Option<&Path
         if tree != source.local_tree.as_deref().unwrap_or(source.baseline()) {
             return Err(format!("{name} の登録ツリーと実体 {tree} が一致しません").into());
         }
-        if source.local_tree.is_some()
-            && !root
-                .join(format!("libraries/native/sync/{name}.md"))
-                .is_file()
-        {
-            return Err(format!("{name} の差分に反映台帳が必要です").into());
+        if source.local_tree.is_some() {
+            let ledger = root.join(format!("libraries/native/sync/{name}.md"));
+            if !ledger.is_file() || fs::read_to_string(ledger)?.trim().is_empty() {
+                return Err(format!("{name} の差分に反映台帳が必要です").into());
+            }
         }
         if let Some(parent) = upstream {
-            let repo = parent.join(name);
-            if id(&repo, &format!("{}^{{tree}}", source.revision))? != source.tree {
-                return Err(format!("{name} の取り込み元と基準ツリーが一致しません").into());
-            }
-            if let Some(subset) = &source.subset_tree {
-                // 元の実行属性と内容を含むレコードをパスごとに比較する。
-                let original = git(&repo, &["ls-tree", "-r", "-z", &source.tree])?;
-                let entries: std::collections::HashSet<_> = original.split(|b| *b == 0).collect();
-                let copied = git(root, &["ls-tree", "-r", "-z", subset])?;
-                if copied.is_empty() || !copied.split(|b| *b == 0).all(|row| entries.contains(row))
-                {
-                    return Err(
-                        format!("{name} の部分取り込みに基準版と異なる項目があります").into(),
-                    );
-                }
-            }
+            source.check_upstream(root, name, parent)?;
         }
         eprintln!("{name} {tree} {}", source.license);
     }
     Ok(())
+}
+
+fn patch(root: &Path, source: &Imported, name: &str, base: &str) -> Result<Vec<u8>> {
+    let path = source.directory(name);
+    let commit = id(root, &format!("{base}^{{commit}}"))?;
+    // 登録時のコミットは libraries/ 新設より前のことがある。
+    // どちらの配置でもライブラリのツリー自体を比較して移動を差分に含めない。
+    let previous = path
+        .strip_prefix("libraries/")
+        .ok_or("取り込み先が不正です")?;
+    let base_tree = id(root, &format!("{commit}:{path}"))
+        .or_else(|_| id(root, &format!("{commit}:{previous}")))?;
+    if base_tree != source.baseline() {
+        return Err("指定コミットの内容が取り込み基準と異なります".into());
+    }
+    let head_tree = id(root, &format!("HEAD:{path}"))?;
+    git(
+        root,
+        &[
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--no-color",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
+            "--binary",
+            &base_tree,
+            &head_tree,
+        ],
+    )
 }
 
 pub fn run(args: &[String]) -> Result<()> {
@@ -211,31 +249,7 @@ pub fn run(args: &[String]) -> Result<()> {
                 return Err("取り込み元のあるライブラリを指定してください".into());
             };
             check(&root, &sources, None)?;
-            let path = source.directory(name);
-            let commit = id(&root, &format!("{base}^{{commit}}"))?;
-            // 登録時のコミットは libraries/ 新設より前のことがある。
-            // どちらの配置でもライブラリのツリー自体を比較して移動を差分に含めない。
-            let previous = path
-                .strip_prefix("libraries/")
-                .ok_or("取り込み先が不正です")?;
-            let base_tree = id(&root, &format!("{commit}:{path}"))
-                .or_else(|_| id(&root, &format!("{commit}:{previous}")))?;
-            if base_tree != source.baseline() {
-                return Err("指定コミットの内容が取り込み基準と異なります".into());
-            }
-            let head_tree = id(&root, &format!("HEAD:{path}"))?;
-            let patch = git(
-                &root,
-                &[
-                    "diff",
-                    "--no-ext-diff",
-                    "--no-textconv",
-                    "--binary",
-                    &base_tree,
-                    &head_tree,
-                ],
-            )?;
-            io::stdout().write_all(&patch)?;
+            io::stdout().write_all(&patch(&root, source, name, base)?)?;
             Ok(())
         }
         _ => Err("native-sources の引数を確認してください".into()),

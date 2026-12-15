@@ -60,7 +60,15 @@ cargo xtask native-sources check
 cargo xtask native-sources check ..
 ```
 
-1行目は [登録情報](sources.toml) と現在の HEAD の Git ツリー ID を照合し、コピー内の未コミット変更も検出する。2行目は元の Git リポジトリが隣にある開発機用で、固定したコミットのツリーとも照合する。ツリー ID にはファイル名、内容、実行属性が含まれる。
+1行目は [登録情報](sources.toml) と現在の HEAD の Git ツリー ID を照合し、コピー内の未コミット変更も検出する。2行目は取り込み元の作業コピーが揃っている場合に使う。`..` はその親ディレクトリで、任意の場所を指定できる。どちらもネットワークから取得しない。
+
+| 登録 | 親ディレクトリからの配置 | `tree` と照合する対象 |
+| --- | --- | --- |
+| 通常の全体取り込み | `<名前>/` | `<revision>^{tree}` |
+| `path = "libraries/<名前>"` | `native/` | `<revision>:libraries/<名前>` |
+| `subset_tree` あり | `<名前>/` | `<revision>^{tree}` と、下記の部分取り込みの確認 |
+
+各作業コピーの `remote.origin.url` には登録した `origin` と同じ URL を使う。照合には作業中のブランチにかかわらず、登録したコミットのファイル名・内容・実行属性を使う。`path` は登録名と同じ `libraries/<名前>` に限り、`subset_tree` と併用できない。全体取り込みの本体側の配置はどちらも `libraries/native/libraries/<名前>`。
 
 初回取り込みやディレクトリの移動時には、元で追跡済みの無視対象にも注意する。`libcocoa/.gitignore` は `reference/` を除外する。新しいパスが未登録の場合は `git add -f -- libraries/native/libraries/libcocoa/reference/msgsend_minimal.c` でそのファイルだけを含める。取り込み元のファイルや無視規則は変更しない。
 
@@ -83,9 +91,16 @@ out=$(mktemp -d "${REML_WORK_ROOT:?}/runs/native-patches.XXXXXXXX") &&
   printf '%s\n' "$out"
 ```
 
-正常終了すると、基準から HEAD までの差分が取り込み元と同じ相対パスで出力される。内容が同じならパッチは空になる。[反映台帳](sync/README.md)に残る旧履歴のコミット ID は当時の出典として扱う。
+正常終了すると、基準から HEAD までの差分がライブラリ直下からの相対パスで出力される。内容が同じならパッチは空になる。[反映台帳](sync/README.md)に残る旧履歴のコミット ID は当時の出典として扱う。
 
-複数の変更がある場合は提出対象だけを分けて確認する。元の基準版を展開した独立した作業場所で `git apply --check`、適用、単体試験を行う。元側での採用後は採用版を再取り込みし、残差がなくなったら `local_tree` を外す。IDE と Reml の回帰試験まで台帳に残す。
+複数の変更がある場合は提出対象だけを分けて確認する。元の基準版を展開した独立した作業場所で `git apply --check`、適用、単体試験を行う。`path` がある場合だけ、確認と適用の両方に `--directory=<path>` を付ける。例えば `path = "libraries/libdraw"` なら、共通リポジトリのルートで次を実行する。
+
+```sh
+git apply --check --directory=libraries/libdraw "$out/libdraw.patch" &&
+  git apply --directory=libraries/libdraw "$out/libdraw.patch"
+```
+
+採用版を再取り込みし、対象の `revision` と `tree` を更新する。採用版と同一の状態で `local_tree` を外して基準コミットを残す。未採用の差分があれば別コミットで戻し、`local_tree` と台帳を更新する。新基準からのパッチに残差だけが含まれることを確かめ、IDE と Reml の回帰試験まで台帳に残す。
 
 ## デスクトップの部品と入力
 
