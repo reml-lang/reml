@@ -1,5 +1,13 @@
 # 共通 C ライブラリの反映台帳
 
+## 2026年12月16日　14件の取り込み元を reml-lang/native に統合
+
+[Reml の基準コミット](https://github.com/reml-lang/reml/commit/e6e40c2bbc6352beba48ca2345316a5652bc7933) は `e6e40c2bbc6352beba48ca2345316a5652bc7933`。[native の採用版](https://github.com/reml-lang/native/tree/16f0cbcaa8e75bb9d365e9470630461984b509f5/libraries) から14件を取り込んだ。各ディレクトリとツリー ID は[登録情報](../sources.toml)の `path` と `tree` に記録した。以後は[変更の反映手順](../README.md#変更を反映する)に従い、汎用部分を共通リポジトリに戻す。
+
+- 公開版を認証なしで取得し、全14件のツリーが検証した版と一致することを確認した。コピーの変更はライセンスと README に限られ、実装、ヘッダー、ビルド設定、試験に差分はない。
+- libimebridge を含む14件の自作部分は [MIT](../libraries/libimebridge/LICENSE-MIT) または [Apache-2.0](../libraries/libimebridge/LICENSE-APACHE) を選べる。各ライブラリに同じ許諾と本文を同梱した。第三者の条件は従来どおり。
+- libcocoa の全体取り込みと Reskia の部分取り込みは取得元・基準版・範囲ともに維持した。下記の個別リポジトリ、許諾、試験結果は当時の記録。
+
 ## 2026年12月15日　Reml に同梱する版のライセンス
 
 権利者の指定により、次の13件のうち Reml が権利を持つ部分を[本体と同じ条件](../../../LICENSE)で提供する。利用者は [MIT](../../../LICENSE-MIT) または [Apache-2.0](../../../LICENSE-APACHE) を選べる。[登録情報](../sources.toml)の `license` に同梱版の条件を記載した。
@@ -79,7 +87,7 @@ macOS arm64 で独立先を直接ビルドし、表の4試験に成功した。R
 | libcocoa | 55 | [MIT](../libraries/libcocoa/LICENSE) |
 | libwindowhost | 4 | 個別に同梱許諾済み |
 | libuisurface | 2 | 個別に同梱許諾済み |
-| libimebridge | 4 | [0BSD](../libraries/libimebridge/LICENSE) |
+| libimebridge | 4 | [0BSD](https://github.com/reml-lang/reml/blob/b1e3d173f4647769669a4de22d68ce7c13ed1981/libraries/native/libraries/libimebridge/LICENSE) |
 | libatomicwrite | 21 | 個別に同梱許諾済み |
 | libfiledialogbridge | 4 | 個別に同梱許諾済み |
 | libuicomponents | 11 | 個別に同梱許諾済み |

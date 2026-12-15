@@ -19,7 +19,7 @@ Reml リポジトリで再配布している主要サードパーティデータ
 | Unicode の試験データ | [同梱の利用条件](tests/data/unicode/LICENSE-UNICODE) |
 | proc_macro_crate | [MIT](runtime/third_party/proc_macro_crate/LICENSE-MIT) または [Apache-2.0](runtime/third_party/proc_macro_crate/LICENSE-APACHE) |
 | 軽量 IDE の yyjson | [同梱のライセンス](tools/ide/native/third_party/yyjson/LICENSE) |
-| ネイティブライブラリ | [取り込み元の記録](libraries/native/sync/README.md)、[libcocoa](libraries/native/libraries/libcocoa/LICENSE)、[libimebridge](libraries/native/libraries/libimebridge/LICENSE)、[Reskia と由来の表示](libraries/native/overlays/reskia/LICENSE) |
+| ネイティブライブラリ | [取り込み元の記録](libraries/native/sync/README.md)、[libcocoa](libraries/native/libraries/libcocoa/LICENSE)、[Reskia と由来の表示](libraries/native/overlays/reskia/LICENSE) |
 | 配布する Rust 依存物 | [依存ごとの表示の収集と追加資料](libraries/native/notices/README.md) |
 
-Reml が提供する部分の許諾は [LICENSE](LICENSE) に記載する。[同じ条件で提供する C ライブラリ13件](libraries/native/sync/README.md)は登録情報に `MIT OR Apache-2.0` と記載した。独立したライブラリに既存の許諾がある場合は、その表示も保存する。
+Reml が提供する部分の許諾は [LICENSE](LICENSE) に記載する。[reml-lang/native から取り込んだ14件](libraries/native/sources.toml)の自作部分も `MIT OR Apache-2.0` で提供する。独立したライブラリに既存の許諾がある場合は、その表示も保存する。

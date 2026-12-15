@@ -131,7 +131,8 @@ def gui_files(out, mode, env):
     check_exports(build, out / "libreskia.dll", gpu)
     source = Path(env["REML_GUI_RESKIA_SOURCE_DIR"]).resolve().parent
     notices = out / "notices"
-    copy(Path("libraries/native/libraries/libimebridge/LICENSE"), notices / "libimebridge.txt")
+    for name in ("LICENSE", "LICENSE-MIT", "LICENSE-APACHE"):
+        copy(Path("libraries/native/libraries/libimebridge") / name, notices / "native" / name)
     table = source / "THIRD_PARTY_NOTICES.md"
     entries = re.findall(r"`(third_party/src/[\w./-]+)`", table.read_text(encoding="utf-8"))
     if not entries or any(".." in Path(s).parts for s in entries):

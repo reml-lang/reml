@@ -120,7 +120,10 @@ else
     done
     cp "$REML_GUI_ACCESSKIT_DIR"/LICENSE* "$out/notices/"
     cp libraries/native/libraries/libcocoa/LICENSE "$out/notices/libcocoa.txt"
-    cp libraries/native/libraries/libimebridge/LICENSE "$out/notices/libimebridge.txt"
+    mkdir -p "$out/notices/native"
+    for license in LICENSE LICENSE-MIT LICENSE-APACHE; do
+        cp "libraries/native/libraries/libimebridge/$license" "$out/notices/native/"
+    done
 fi
 if otool -L "$out/program" | grep -q '/libpcre2-8.0.dylib '; then
     : "${PCRE2_PREFIX:?PCRE2 のインストール先}"
