@@ -5,7 +5,7 @@
 | 利用者がしたいこと | 案内する場所 | 管理する内容 |
 | --- | --- | --- |
 | Reml を知る、試す、仕様を読む | Reml 専用ドメインの `/` | `docs/site/generator/dist/` の静的ファイルだけ |
-| 実装や原稿を読む、変更を提案する | `reml-lang/reml` | 処理系、試験、`docs/`、`docs/site/generator/`、Issue、PR |
+| 実装や原稿を読む | `reml-lang/reml` | 処理系、試験、`docs/`、`docs/site/generator/`。Issues は無効。PR の作成は[共同作業者のみ](../../../CONTRIBUTING.ja.md) |
 | 特定の版を入手する | 同リポジトリの [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) | 配布を始めた時点で、タグごとのバイナリ、チェックサム、変更点 |
 | 過去の実験や移行元を調べる | [移行元の記録](../../../docs/migration/README.md) | 非公開のまま保管。通常の導入には不要にする |
 

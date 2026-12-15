@@ -1,6 +1,6 @@
 # Reml
 
-[English](README.md) · [言語仕様書](spec/README.ja.md) · [コード例](docs/examples/README.ja.md) · [開発への参加](CONTRIBUTING.ja.md)
+[English](README.md) · [言語仕様書](spec/README.ja.md) · [コード例](docs/examples/README.ja.md) · [参加方針](CONTRIBUTING.ja.md)
 
 Reml は、小さなパーサーを組み合わせて言語や開発ツールを作るための静的型付き言語です。型に加え、関数が外部に及ぼす効果やリソースの所有権も検査します。
 
@@ -60,6 +60,8 @@ cargo test --locked --manifest-path tools/fmt/Cargo.toml
 
 ## 参加とライセンス
 
-[変更履歴](CHANGELOG.md) · [貢献手順](CONTRIBUTING.ja.md) · [問題の報告](SECURITY.ja.md)
+GitHub Issues は無効です。プルリクエストを作成できるのは共同作業者のみです。当面、外部からの不具合報告や変更の提案は受け付けていません。
+
+[変更履歴](CHANGELOG.md) · [共同作業者向けガイド](CONTRIBUTING.ja.md) · [セキュリティ方針](SECURITY.ja.md)
 
 Reml が提供する処理系、文書、書籍、作例、C ライブラリは [MIT](LICENSE-MIT) または [Apache-2.0](LICENSE-APACHE) のどちらかを選んで利用できます。[適用範囲](LICENSE)と[第三者の権利表示](THIRD_PARTY_LICENSES.md)も確認してください。

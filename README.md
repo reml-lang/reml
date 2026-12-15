@@ -1,6 +1,6 @@
 # Reml
 
-[日本語](README.ja.md) · [Language specification](spec/README.md) · [Examples](docs/examples/README.md) · [Contributing](CONTRIBUTING.md)
+[日本語](README.ja.md) · [Language specification](spec/README.md) · [Examples](docs/examples/README.md) · [Contribution policy](CONTRIBUTING.md)
 
 Reml is a statically typed programming language. You can combine small parsers to build your own languages and developer tools. The compiler checks types, tracks function effects, and verifies resource ownership.
 
@@ -58,6 +58,8 @@ For everyday checks, install Node.js 24 and Python 3 and run `cargo xtask check`
 
 ## Contributing and licensing
 
-[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Reporting issues](SECURITY.md)
+GitHub Issues is disabled. Only repository collaborators can open pull requests. We are not accepting external bug reports or contributions at this time.
+
+[Changelog](CHANGELOG.md) · [Collaborator guide](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
 You can use the Reml implementation, documentation, books, examples, and C libraries under either [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE). See the [license scope](LICENSE) and [third-party notices](THIRD_PARTY_LICENSES.md).

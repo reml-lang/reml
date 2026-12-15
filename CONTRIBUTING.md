@@ -2,17 +2,21 @@
 
 [日本語](CONTRIBUTING.ja.md)
 
-You can report bugs, ask questions, and propose changes in Japanese or English. For changes to language behavior, cite the relevant section of the [Japanese specification](spec/README.ja.md) and include a short example of the expected behavior.
+**We are not accepting external contributions or bug reports at this time.** GitHub Issues is disabled. Only collaborators with Write, Maintain, or Admin access can open pull requests.
 
-See [SECURITY.md](SECURITY.md) for handling vulnerabilities and confidential information.
+See the [security policy](SECURITY.md) for the status of private reporting.
+
+## Working on Reml
+
+The following guidance is for repository collaborators. You can discuss changes and review pull requests in Japanese or English. For changes to language behavior, cite the relevant section of the [Japanese specification](spec/README.ja.md) and include a short example of the expected behavior.
 
 ## Commit messages
 
 Write the subject and body in English by default, even for changes to Japanese documentation. For example, `Clarify the Japanese installation guide`. Keep quotations and diagnostics in their original language when needed. When squashing a pull request, check the final message before merging.
 
-## Your first change
+## Before submitting a change
 
-For a first documentation contribution, try matching the [control flow, ownership, and effects examples](spec/control/cases/README.md) to their descriptions. Use relative links within the repository.
+Use relative links within the repository. When you change a rule, check the corresponding examples, such as the [control flow, ownership, and effects cases](spec/control/cases/README.md).
 
 Add Pandoc to your [development environment](README.md#rust-workspace) and run these checks from the repository root. You can set `PANDOC` to the executable path.
 

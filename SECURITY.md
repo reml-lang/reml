@@ -1,13 +1,13 @@
-# Reporting issues
+# Security policy
 
 [日本語](SECURITY.ja.md)
 
 ## Security vulnerabilities
 
-**Private reporting is not yet available.** Please wait until the maintainers confirm that GitHub’s private vulnerability reporting form is ready. Keep sensitive details and credentials out of public issues, pull requests, and logs.
+**We are not accepting vulnerability reports yet.** GitHub’s private reporting form is enabled, but we have not verified delivery and replies. Please wait for confirmation here before submitting a report.
 
-The maintainers will enable the form and test delivery as soon as the repository is public. They will review reports about the development version on `main` and reply privately on GitHub.
+Keep vulnerability details, sensitive data, and credentials out of public discussions, pull requests, and logs.
 
 ## Other bugs
 
-Once the repository is public, open an issue with the Reml version, operating system, minimal input and commands to reproduce the bug, expected result, and actual result. Remove personal information and machine-specific paths from logs.
+GitHub Issues is disabled. We are not accepting external bug reports at this time. Please do not use the private reporting form for general bugs or support requests.
