@@ -60,21 +60,31 @@ check_cmake libraries/native/tests "$out/window-gpu" -DCMAKE_OSX_DEPLOYMENT_TARG
     "-DRESKIA_SOURCE_DIR=$REML_GUI_RESKIA_SOURCE_DIR" "-DRESKIA_BUILD_DIR=$REML_GUI_RESKIA_BUILD_DIR" \
     "-DANGLE_INCLUDE_DIR=$REML_GUI_ANGLE_INCLUDE_DIR" "-DANGLE_EGL_LIBRARY=$REML_GUI_EGL"
 
-cmake -S native -B "$out/draw-memory" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+cmake -S libraries/native -B "$out/draw-memory" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DREML_GUI_GPU=ON -DREML_TEST_DRAW_MEMORY=ON \
     "-DRESKIA_SOURCE_DIR=$REML_GUI_RESKIA_SOURCE_DIR" "-DRESKIA_BUILD_DIR=$REML_GUI_RESKIA_BUILD_DIR" \
     "-DANGLE_INCLUDE_DIR=$REML_GUI_ANGLE_INCLUDE_DIR"
 cmake --build "$out/draw-memory" --target draw_memory --parallel 4
 ctest --test-dir "$out/draw-memory" -R '^draw_memory$' --no-tests=error --output-on-failure
 
-# IDE は既存の構成と固定版コンパイラを使用し、基準画像は上書きしない。
-cmake --build "$REML_IDE_BUILD_DIR" --parallel 4
-ctest --test-dir "$REML_IDE_BUILD_DIR" --no-tests=error --output-on-failure
-sh tools/ide/native/snapshot_baseline.sh compare "$REML_IDE_BUILD_DIR/reml-ide.app" "$REML_IDE_BASELINE"
+# IDE の言語サーバーを基準画像と同じ構成でビルドする。
+# GUI 試験用の共有ライブラリをリンクすると、画像比較時に起動できない。
+without_gui_sdk() {
+    unset REML_GUI_EGL REML_GUI_ANGLE_SDK REML_GUI_ANGLE_INCLUDE_DIR REML_GUI_RESKIA_SOURCE_DIR REML_GUI_RESKIA_BUILD_DIR REML_GUI_ACCESSKIT_DIR
+}
+(
+    without_gui_sdk
+    cmake --build "$REML_IDE_BUILD_DIR" --parallel 4
+    ctest --test-dir "$REML_IDE_BUILD_DIR" --no-tests=error --output-on-failure
+    sh tools/ide/native/snapshot_baseline.sh compare "$REML_IDE_BUILD_DIR/reml-ide.app" "$REML_IDE_BASELINE"
+)
 
+# Rust の実窓試験だけが読み込む共有ライブラリ。
+export DYLD_FALLBACK_LIBRARY_PATH="$REML_GUI_ACCESSKIT_DIR/lib/macos/arm64/shared:$REML_GUI_RESKIA_BUILD_DIR:$(dirname "$REML_GUI_EGL"):${DYLD_FALLBACK_LIBRARY_PATH:-/usr/local/lib:/usr/lib}"
+export DYLD_FRAMEWORK_PATH="$REML_GUI_RESKIA_SOURCE_DIR/third_party/externals${DYLD_FRAMEWORK_PATH:+:$DYLD_FRAMEWORK_PATH}"
 cargo test --offline --locked --manifest-path runtime/Cargo.toml --lib profile_gui:: -- --test-threads=1
 cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_frame_gpu
 REML_TEST_GUI_EVENTS=1 cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_events
 # フロントエンドの型検査は GUI をリンクせずに行う。
-unset REML_GUI_EGL REML_GUI_ANGLE_SDK REML_GUI_ANGLE_INCLUDE_DIR REML_GUI_RESKIA_SOURCE_DIR REML_GUI_RESKIA_BUILD_DIR REML_GUI_ACCESSKIT_DIR
+without_gui_sdk
 cargo test --offline --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_p50_profile_gpu_gui_boundaries

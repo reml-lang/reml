@@ -120,6 +120,34 @@ static void read_changes(watcher *watch, bool *file, bool *folders)
     if (poll(&wait, 1, 500) == 1) watcher_read(watch, file, folders);
 }
 
+static void watching_after_save(void)
+{
+    put("save.reml", "before");
+    ide_file file = {0};
+    char *text;
+    size_t length;
+    CHECK(file_load(&file, "save.reml", &text, &length) == FILE_OK);
+    free(text);
+    watcher *watch = watcher_create();
+    CHECK(watch);
+    watcher_set_file(watch, file.path);
+    struct stat before, after;
+    CHECK(!stat(file.path, &before));
+    CHECK(file_save(&file, "saved", 5, false) == FILE_OK);
+    CHECK(!stat(file.path, &after) && before.st_ino != after.st_ino);
+
+    /* Consume the replacement before testing a write to the new inode. */
+    bool changed, folders;
+    read_changes(watch, &changed, &folders);
+    CHECK(changed && !folders);
+    put("save.reml", "external");
+    read_changes(watch, &changed, &folders);
+    CHECK(changed && !folders);
+    watcher_destroy(watch);
+    file_close(&file);
+    CHECK(!unlink("save.reml"));
+}
+
 static void watching(void)
 {
     CHECK(!mkdir("sub", 0700));
@@ -159,6 +187,7 @@ int main(void)
     CHECK(mkdtemp(folder) && !chdir(folder));
     replacing();
     syncing();
+    watching_after_save();
     watching();
     CHECK(!chdir("/") && !rmdir(folder));
     return EXIT_SUCCESS;

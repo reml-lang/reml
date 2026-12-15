@@ -19,7 +19,7 @@ C17 で作る軽量 IDE です。編集と復元の判断はアプリに置き�
 
 ## 依存の版
 
-C ライブラリ8件は、Reml と共有する [リポジトリ内のソース](../../../libraries/native/README.md) から構築します。依存の基準版は [sources.toml](../../../libraries/native/sources.toml) に記録しています。色分けと言語サーバーに使うコンパイラは `CMakeLists.txt` の `IDE_REVISION_reml` のコミットから展開します。
+C ライブラリ8件は、Reml と共有する [リポジトリ内のソース](../../../libraries/native/README.md) から構築します。依存の基準版は [sources.toml](../../../libraries/native/sources.toml) に記録しています。色分けと言語サーバーに使うコンパイラは `IDE_REVISION_reml` のコミットから展開します。既定値は旧履歴を参照するため、新しい作業コピーでは構成時に手元のコミットを指定します。画面を比較するときは変更前後で同じ値を使ってください。
 
 | 指定 | 内容 |
 | --- | --- |
@@ -309,7 +309,7 @@ cmake -S ../reskia/skia -B $W/reskia -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build $W/reskia --target reskia
 
 cmake -S tools/ide/native -B $W/ide -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DRESKIA_BUILD_DIR=$W/reskia
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DRESKIA_BUILD_DIR=$W/reskia -DIDE_REVISION_reml="$(git rev-parse HEAD)"
 cmake --build $W/ide
 ctest --test-dir $W/ide --output-on-failure
 

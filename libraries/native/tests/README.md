@@ -39,7 +39,7 @@ cmake -Dout="$headers" -P libraries/native/tests/angle-headers.cmake
 
 ## macOS の一括試験
 
-[ランタイムの設定](../README.md#描画の構成) と [AccessKit C](../README.md#デスクトップの部品と入力) を準備する。IDE は [ビルド手順](../../../tools/ide/native/README.md#ビルドと起動) に従い、変更前に `sh tools/ide/native/snapshot_baseline.sh record "$REML_IDE_BUILD_DIR/reml-ide.app" "$REML_IDE_BASELINE"` を実行する。以後、基準の更新は比較と別に行う。
+[ランタイムの設定](../README.md#描画の構成) と [AccessKit C](../README.md#デスクトップの部品と入力) を準備する。IDE は [ビルド手順](../../../tools/ide/native/README.md#ビルドと起動) に従い、変更前に構成しておく。コンパイラの版は変更前後で固定する。以下の変数を設定し、最初に一度だけ `sh tools/ide/native/snapshot_baseline.sh record "$REML_IDE_BUILD_DIR/reml-ide.app" "$REML_IDE_BASELINE"` で変更前の画像を保存する。変更後は同じ設定で一括試験を実行する。
 
 ```sh
 export REML_GUI_RESKIA_SOURCE_DIR="$S" REML_GUI_RESKIA_BUILD_DIR="$b"
@@ -49,7 +49,15 @@ export REML_IDE_BUILD_DIR="$W/ide-shared" REML_IDE_BASELINE="$W/panes-before"
 sh libraries/native/tests/run-macos.sh "$W/regression"
 ```
 
-[一括試験](run-macos.sh) は9件の単体試験、仮想パッド、実窓、EGL 失敗試験、IDE、Rust とフロントエンドを順に実行する。`REML_GUI_MEASURE=1` を追加すると、実窓の初回提示要求、合成キー、静止2秒、ゲームの連続120フレームを計測する。GPU 版は表示同期を含み、画素の読み戻しを含まない。テスト窓を操作したり覆ったりしない。手動試験と移設は 対応表と手順 を参照。
+ターミナルから起動した Rust の入力試験が窓のフォーカスを取得できない場合は、次のように [macOS 用の起動スクリプト](macos-events-runner.sh) を指定する。入力試験の実行ファイルを一時アプリとして前面に出し、入力確認まで実行する。ほかの試験は通常どおり起動する。実窓試験の前に描画限定の設定を解除する。
+
+```sh
+unset REML_TEST_GUI_PAINT_ONLY
+CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER="$PWD/libraries/native/tests/macos-events-runner.sh" \
+  sh libraries/native/tests/run-macos.sh "$W/regression"
+```
+
+[一括試験](run-macos.sh) は9件の単体試験、仮想パッド、実窓、EGL 失敗試験、IDE、Rust とフロントエンドを順に実行する。`REML_GUI_MEASURE=1` を追加すると、実窓の初回提示要求、合成キー、静止2秒、ゲームの連続120フレームを計測する。GPU 版は表示同期を含み、画素の読み戻しを含まない。IME の AppKit 試験でキーウィンドウにならない場合は[試験窓を前面にする](../libraries/libimebridge/README.md)。描画の計測中はテスト窓を操作したり覆ったりしない。手動試験と移設は 対応表と手順 を参照。
 
 macOS 用の試験は、Reskia と IDE のビルドを用意する前にも実行できる。未使用の絶対パスを `W` に指定し、CMake 3.26 以上、Ninja と Metal 用 SDK を使う。固定 ZIP があるときは `-Darchive="$zip"` を `-P` の前に置ける。
 
@@ -98,7 +106,7 @@ $env:PATH = "$env:REML_GUI_ACCESSKIT_DIR/lib/windows/x86_64/msvc/shared;$env:PAT
 
 [実窓試験](../../../runtime/profiles/gui/src/win32.rs) は子プロセスの Windows PowerShell から、試験のプロセス ID と HWND が一致する窓だけを照会する。「枚数を増やす」の役割、状態、矩形を調べ、Invoke を1回実行する。最初の窓で1回、同じ名前のボタンがある別の窓で0回の操作を期待する。[リンク試験](../../../compiler/backend/llvm/tests/gui_windows_link.rs) は有効時に限り `accesskit.dll` への依存を確認し、実行物の隣に同じ DLL を置いて起動する。
 
-Windows のツールチェーンで C と C++ のコンパイルだけを試す場合は、`cmake -S native -B "$work/win-archives" -DREML_WINDOWS_ARCHIVES_ONLY=ON -DRESKIA_SOURCE_DIR="$S"` を使い、`reml_gui_cpu` を構築する。`-DREML_GUI_GPU=ON -DANGLE_INCLUDE_DIR="$headers"` を加えると `reml_gui_gpu` も構築できる。これは Reskia の DLL を必要としない。クロスビルドでは Windows 用のツールチェーンを明示する。
+Windows のツールチェーンで C と C++ のコンパイルだけを試す場合は、`cmake -S libraries/native -B "$work/win-archives" -DREML_WINDOWS_ARCHIVES_ONLY=ON -DRESKIA_SOURCE_DIR="$S"` を使い、`reml_gui_cpu` を構築する。`-DREML_GUI_GPU=ON -DANGLE_INCLUDE_DIR="$headers"` を加えると `reml_gui_gpu` も構築できる。これは Reskia の DLL を必要としない。クロスビルドでは Windows 用のツールチェーンを明示する。
 
 ### Windows の Reskia と画素試験
 
@@ -122,7 +130,7 @@ cmake -S $S -B $b -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PROJECT_INCLUDE=$
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 cmake --build $b --target reskia --parallel 4
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
-cmake -S native -B $check -G Ninja -DCMAKE_BUILD_TYPE=Release -DREML_TEST_DRAW_MEMORY=ON "-DRESKIA_SOURCE_DIR=$S" "-DRESKIA_BUILD_DIR=$b" "-DREML_GUI_GPU=$gpu" "-DANGLE_INCLUDE_DIR=$headers"
+cmake -S libraries/native -B $check -G Ninja -DCMAKE_BUILD_TYPE=Release -DREML_TEST_DRAW_MEMORY=ON "-DRESKIA_SOURCE_DIR=$S" "-DRESKIA_BUILD_DIR=$b" "-DREML_GUI_GPU=$gpu" "-DANGLE_INCLUDE_DIR=$headers"
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 cmake --build $check --target draw_memory
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
