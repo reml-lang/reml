@@ -8,6 +8,13 @@
 - libimebridge を含む14件の自作部分は [MIT](../libraries/libimebridge/LICENSE-MIT) または [Apache-2.0](../libraries/libimebridge/LICENSE-APACHE) を選べる。各ライブラリに同じ許諾と本文を同梱した。第三者の条件は従来どおり。
 - libcocoa の全体取り込みと Reskia の部分取り込みは取得元・基準版・範囲ともに維持した。下記の個別リポジトリ、許諾、試験結果は当時の記録。
 
+旧14件と実装が一致し、各ライブラリを単独で利用できる版を選んだ。[取り込み PR #1](https://github.com/reml-lang/reml/pull/1) の[マージ版](https://github.com/reml-lang/reml/commit/8e527af8523c03f2de3808880457fd4e879113a3)を認証なしで再取得し、macOS arm64 で次を確認した。
+
+- 本体だけの照合と取り込み元を指定した照合で各16件が一致。上記の基準コミットから出力したパッチは16件とも空だった。
+- 公開された14件の単体58試験、インストール後の利用例13試験、一括構成41試験が通った。
+- [通常版の回帰試験](../tests/README.md)で実窓の描画・入力、置換保存後のファイル監視、IDE 18試験、Rust の GUI 43試験とフロントエンド13試験が通った。IDE の画像8枚は切り替え前と一致した。
+- [音声の統合試験](../tests/audio/README.md)7件とローカルの音声検査が通った。既定で無効の LLVM AOT 試験と Linux・Windows 上での実行は対象外。
+
 ## 2026年12月15日　Reml に同梱する版のライセンス
 
 権利者の指定により、次の13件のうち Reml が権利を持つ部分を[本体と同じ条件](../../../LICENSE)で提供する。利用者は [MIT](../../../LICENSE-MIT) または [Apache-2.0](../../../LICENSE-APACHE) を選べる。[登録情報](../sources.toml)の `license` に同梱版の条件を記載した。
