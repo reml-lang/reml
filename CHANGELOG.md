@@ -10,3 +10,4 @@
 - Reml が権利を持つコード、文書、書籍、作例と C ライブラリに [MIT または Apache-2.0](LICENSE) を適用しました。
 - [言語仕様書](spec/README.md)の規則から、受理・拒否の例と期待結果を参照できます。旧 ID と入力の関係を[適合例の一覧](tests/conformance/cases.json)に残しています。
 - 日常の検査と CI で使う[対象別のコマンド](dev/xtask/README.md)を追加しました。
+- `reml run --engine mir` と `reml_frontend` の起動を高速化しました。標準ライブラリ契約を呼び出しごとに組み立て直していたのをやめ、`hello` の起動が約 390 ms から約 35 ms になりました（出力は変わりません）。言語サーバーの試験も同様に短くなります。

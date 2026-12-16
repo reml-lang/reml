@@ -360,46 +360,146 @@ pub struct StdlibContractV3 {
 
 pub const STDLIB_CONTRACT_V3_SCHEMA_VERSION: &str = "reml.stdlib-contract/3";
 
+type CatalogSlot = &'static std::sync::OnceLock<StdlibContractV3>;
+
+fn catalog_slots(
+) -> &'static std::sync::Mutex<std::collections::HashMap<usize, CatalogSlot>> {
+    static SLOTS: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<usize, CatalogSlot>>,
+    > = std::sync::OnceLock::new();
+    SLOTS.get_or_init(Default::default)
+}
+
+/// Builds one catalog at most once per process and shares it by reference.
+///
+/// Concurrent callers of the same catalog wait for a single build, while different catalogs
+/// build in parallel. Catalogs live for the rest of the process.
+pub fn catalog_ref(build: fn() -> StdlibContractV3) -> &'static StdlibContractV3 {
+    let slot: CatalogSlot = *catalog_slots()
+        .lock()
+        .expect("catalog slot table")
+        .entry(build as usize)
+        .or_insert_with(|| Box::leak(Box::new(std::sync::OnceLock::new())));
+    slot.get_or_init(build)
+}
+
+/// Function addresses of the catalogs `catalog_ref` has been asked for so far.
+#[cfg(test)]
+fn requested_catalogs() -> Vec<usize> {
+    catalog_slots()
+        .lock()
+        .expect("catalog slot table")
+        .keys()
+        .copied()
+        .collect()
+}
+
+/// Catalogs every type check reads, whether through `authored_contract` or the type prelude.
+const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
+    io_catalog_contract,
+    concurrency_declarations_catalog_contract,
+    concurrency_channel_atomic_catalog_contract,
+    concurrency_values_catalog_contract,
+    declaration_catalog_contract,
+    interop_declarations_catalog_contract,
+    interop_platform_catalog_contract,
+    interop_values_catalog_contract,
+    math_values_catalog_contract,
+    net_declarations_catalog_contract,
+    net_values_catalog_contract,
+    observability_catalog_contract,
+    path_catalog_contract,
+    parse_values_catalog_contract,
+    platform_declarations_catalog_contract,
+    platform_values_catalog_contract,
+    random_crypto_identity_catalog_contract,
+    time_catalog_contract,
+    tools_lsp_catalog_contract,
+    tools_syntax_catalog_contract,
+    tools_test_catalog_contract,
+    db_catalog_contract,
+    collections_list_catalog_contract,
+    collections_iter_catalog_contract,
+    collections_map_set_catalog_contract,
+    collections_ref_box_catalog_contract,
+    collections_storage_catalog_contract,
+    collections_vec_table_catalog_contract,
+    text_catalog_contract,
+    encode_catalog_contract,
+    errors_catalog_contract,
+    system_audit_catalog_contract,
+    system_config_catalog_contract,
+    system_flags_catalog_contract,
+    system_inspect_catalog_contract,
+    system_runtime_catalog_contract,
+    testing_catalog_contract,
+];
+
+/// Starts building the startup catalogs on up to `threads` helper threads and returns at once.
+///
+/// Type checking registers the whole standard library before it looks at the program, so
+/// building the catalogs while the caller parses overlaps most of that cost. A thread that
+/// the caller needs a catalog from simply waits for the build that is already running.
+pub fn prewarm_startup_catalogs(threads: usize) {
+    for lane in 0..threads {
+        std::thread::spawn(move || {
+            for build in STARTUP_CATALOGS.iter().skip(lane).step_by(threads) {
+                catalog_ref(*build);
+            }
+        });
+    }
+}
+
+/// Returns the authored contract built once per process.
+///
+/// `authored_contract` rebuilds every catalog on each call, which dominated type checking
+/// start-up. Callers that only read the contract should use this shared reference;
+/// callers that need ownership keep using `authored_contract`.
+pub fn authored_contract_ref() -> &'static StdlibContractV3 {
+    static CACHE: std::sync::OnceLock<StdlibContractV3> = std::sync::OnceLock::new();
+    CACHE.get_or_init(authored_contract)
+}
+
 /// Single-writer authored contract as of W3.
 pub fn authored_contract() -> StdlibContractV3 {
     let mut contract = StdlibContractV3::default();
-    let io = io_catalog_contract();
-    let concurrency_declarations = concurrency_declarations_catalog_contract();
-    let concurrency_channel_atomic = concurrency_channel_atomic_catalog_contract();
-    let concurrency_values = concurrency_values_catalog_contract();
-    let declarations = declaration_catalog_contract();
-    let interop_declarations = interop_declarations_catalog_contract();
-    let interop_platform = interop_platform_catalog_contract();
-    let interop_values = interop_values_catalog_contract();
-    let math_values = math_values_catalog_contract();
-    let net_declarations = net_declarations_catalog_contract();
-    let net_values = net_values_catalog_contract();
-    let observability = observability_catalog_contract();
-    let path = path_catalog_contract();
-    let parse_values = parse_values_catalog_contract();
-    let platform_declarations = platform_declarations_catalog_contract();
-    let platform_values = platform_values_catalog_contract();
-    let random_crypto_identity = random_crypto_identity_catalog_contract();
-    let time = time_catalog_contract();
-    let tools_lsp = tools_lsp_catalog_contract();
-    let tools_syntax = tools_syntax_catalog_contract();
-    let tools_test = tools_test_catalog_contract();
-    let db = db_catalog_contract();
-    let collections_list = collections_list_catalog_contract();
-    let collections_iter = collections_iter_catalog_contract();
-    let collections_map_set = collections_map_set_catalog_contract();
-    let collections_ref_box = collections_ref_box_catalog_contract();
-    let collections_storage = collections_storage_catalog_contract();
-    let collections_vec_table = collections_vec_table_catalog_contract();
-    let text = text_catalog_contract();
-    let encode = encode_catalog_contract();
-    let errors = errors_catalog_contract();
-    let system_audit = system_audit_catalog_contract();
-    let system_config = system_config_catalog_contract();
-    let system_flags = system_flags_catalog_contract();
-    let system_inspect = system_inspect_catalog_contract();
-    let system_runtime = system_runtime_catalog_contract();
-    let testing = testing_catalog_contract();
+    let io = catalog_ref(io_catalog_contract).clone();
+    let concurrency_declarations = catalog_ref(concurrency_declarations_catalog_contract).clone();
+    let concurrency_channel_atomic = catalog_ref(concurrency_channel_atomic_catalog_contract).clone();
+    let concurrency_values = catalog_ref(concurrency_values_catalog_contract).clone();
+    let declarations = catalog_ref(declaration_catalog_contract).clone();
+    let interop_declarations = catalog_ref(interop_declarations_catalog_contract).clone();
+    let interop_platform = catalog_ref(interop_platform_catalog_contract).clone();
+    let interop_values = catalog_ref(interop_values_catalog_contract).clone();
+    let math_values = catalog_ref(math_values_catalog_contract).clone();
+    let net_declarations = catalog_ref(net_declarations_catalog_contract).clone();
+    let net_values = catalog_ref(net_values_catalog_contract).clone();
+    let observability = catalog_ref(observability_catalog_contract).clone();
+    let path = catalog_ref(path_catalog_contract).clone();
+    let parse_values = catalog_ref(parse_values_catalog_contract).clone();
+    let platform_declarations = catalog_ref(platform_declarations_catalog_contract).clone();
+    let platform_values = catalog_ref(platform_values_catalog_contract).clone();
+    let random_crypto_identity = catalog_ref(random_crypto_identity_catalog_contract).clone();
+    let time = catalog_ref(time_catalog_contract).clone();
+    let tools_lsp = catalog_ref(tools_lsp_catalog_contract).clone();
+    let tools_syntax = catalog_ref(tools_syntax_catalog_contract).clone();
+    let tools_test = catalog_ref(tools_test_catalog_contract).clone();
+    let db = catalog_ref(db_catalog_contract).clone();
+    let collections_list = catalog_ref(collections_list_catalog_contract).clone();
+    let collections_iter = catalog_ref(collections_iter_catalog_contract).clone();
+    let collections_map_set = catalog_ref(collections_map_set_catalog_contract).clone();
+    let collections_ref_box = catalog_ref(collections_ref_box_catalog_contract).clone();
+    let collections_storage = catalog_ref(collections_storage_catalog_contract).clone();
+    let collections_vec_table = catalog_ref(collections_vec_table_catalog_contract).clone();
+    let text = catalog_ref(text_catalog_contract).clone();
+    let encode = catalog_ref(encode_catalog_contract).clone();
+    let errors = catalog_ref(errors_catalog_contract).clone();
+    let system_audit = catalog_ref(system_audit_catalog_contract).clone();
+    let system_config = catalog_ref(system_config_catalog_contract).clone();
+    let system_flags = catalog_ref(system_flags_catalog_contract).clone();
+    let system_inspect = catalog_ref(system_inspect_catalog_contract).clone();
+    let system_runtime = catalog_ref(system_runtime_catalog_contract).clone();
+    let testing = catalog_ref(testing_catalog_contract).clone();
     contract.surfaces.extend(io.surfaces);
     contract.frontend.extend(io.frontend);
     contract.execution.extend(io.execution);
@@ -598,6 +698,40 @@ pub fn authored_contract() -> StdlibContractV3 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn startup_catalogs_cover_every_catalog_of_the_authored_contract() {
+        let _ = super::authored_contract();
+        let mut requested = super::requested_catalogs();
+        let mut startup = super::STARTUP_CATALOGS
+            .iter()
+            .map(|build| *build as usize)
+            .collect::<Vec<_>>();
+        requested.sort_unstable();
+        startup.sort_unstable();
+        startup.dedup();
+        assert_eq!(
+            requested, startup,
+            "STARTUP_CATALOGS must list exactly the catalogs authored_contract builds"
+        );
+    }
+
+    #[test]
+    fn authored_contract_ref_is_built_once_and_equals_a_fresh_build() {
+        let first = super::authored_contract_ref();
+        assert!(std::ptr::eq(first, super::authored_contract_ref()));
+        assert_eq!(first, &super::authored_contract());
+    }
+
+    #[test]
+    fn shared_catalogs_equal_freshly_built_ones() {
+        let shared = super::catalog_ref(super::io_catalog_contract);
+        assert!(std::ptr::eq(
+            shared,
+            super::catalog_ref(super::io_catalog_contract)
+        ));
+        assert_eq!(shared, &super::io_catalog_contract());
+    }
+
     use super::*;
 
     fn validation_sample() -> StdlibContractV3 {

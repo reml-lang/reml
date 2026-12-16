@@ -1522,6 +1522,49 @@ impl TypeConstructorBinding {
     }
 }
 
+/// Copy-on-write wrapper for the large `TypeEnv` tables.
+///
+/// Cloning only bumps a reference count; the table is copied on the first write through
+/// `DerefMut`, so a cloned scope never observes writes made through another clone.
+#[derive(Debug)]
+pub(super) struct Shared<T>(Rc<T>);
+
+impl<T: Default> Default for Shared<T> {
+    fn default() -> Self {
+        Self(Rc::new(T::default()))
+    }
+}
+
+impl<T> Clone for Shared<T> {
+    fn clone(&self) -> Self {
+        Self(Rc::clone(&self.0))
+    }
+}
+
+impl<T> std::ops::Deref for Shared<T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<'a, T> IntoIterator for &'a Shared<T>
+where
+    &'a T: IntoIterator,
+{
+    type Item = <&'a T as IntoIterator>::Item;
+    type IntoIter = <&'a T as IntoIterator>::IntoIter;
+    fn into_iter(self) -> Self::IntoIter {
+        (&*self.0).into_iter()
+    }
+}
+
+impl<T: Clone> std::ops::DerefMut for Shared<T> {
+    fn deref_mut(&mut self) -> &mut T {
+        Rc::make_mut(&mut self.0)
+    }
+}
+
 /// Environment used during type inference.
 ///
 /// Call `enter_scope` to create a child scope and `exit_scope` to return to its parent.
@@ -1537,29 +1580,29 @@ impl TypeConstructorBinding {
 /// ```
 #[derive(Debug, Clone)]
 pub struct TypeEnv {
-    bindings: IndexMap<String, Binding>,
+    bindings: Shared<IndexMap<String, Binding>>,
     requested_comptime_lengths:
         Option<Rc<RefCell<BTreeMap<String, Option<ComptimeImplDependency>>>>>,
     comptime_trait_scope: Option<Rc<super::driver::ComptimeTraitScope>>,
     comptime_projections: Rc<RefCell<HashMap<String, i64>>>,
     comptime_cache: Option<Rc<super::driver::ComptimeCache>>,
     pub(super) comptime_evaluator: Option<super::ComptimeEvaluator>,
-    inherent_items: HashSet<String>,
-    active_patterns: IndexMap<String, (Type, Type, bool)>,
-    binding_surfaces: IndexMap<String, SurfaceMetadata>,
-    imported_names: HashSet<String>,
-    imported_namespace_aliases: HashSet<String>,
-    imported_namespace_targets: IndexMap<String, String>,
-    type_decls: IndexMap<String, TypeDeclBinding>,
-    type_decl_surfaces: IndexMap<String, SurfaceMetadata>,
-    type_constructors: IndexMap<String, TypeConstructorBinding>,
-    type_constructor_surfaces: IndexMap<String, SurfaceMetadata>,
-    trait_identities: IndexMap<String, TraitIdentity>,
-    trait_arities: IndexMap<String, usize>,
-    trait_associated_items: IndexMap<TraitIdentity, Vec<String>>,
-    trait_declarations: HashMap<TraitIdentity, Rc<TraitDecl>>,
-    associated_type_assumptions: Vec<TraitObligation>,
-    associated_type_projection_rules: Vec<AssociatedTypeProjectionRule>,
+    inherent_items: Shared<HashSet<String>>,
+    active_patterns: Shared<IndexMap<String, (Type, Type, bool)>>,
+    binding_surfaces: Shared<IndexMap<String, SurfaceMetadata>>,
+    imported_names: Shared<HashSet<String>>,
+    imported_namespace_aliases: Shared<HashSet<String>>,
+    imported_namespace_targets: Shared<IndexMap<String, String>>,
+    type_decls: Shared<IndexMap<String, TypeDeclBinding>>,
+    type_decl_surfaces: Shared<IndexMap<String, SurfaceMetadata>>,
+    type_constructors: Shared<IndexMap<String, TypeConstructorBinding>>,
+    type_constructor_surfaces: Shared<IndexMap<String, SurfaceMetadata>>,
+    trait_identities: Shared<IndexMap<String, TraitIdentity>>,
+    trait_arities: Shared<IndexMap<String, usize>>,
+    trait_associated_items: Shared<IndexMap<TraitIdentity, Vec<String>>>,
+    trait_declarations: Shared<HashMap<TraitIdentity, Rc<TraitDecl>>>,
+    associated_type_assumptions: Shared<Vec<TraitObligation>>,
+    associated_type_projection_rules: Shared<Vec<AssociatedTypeProjectionRule>>,
     associated_type_projection_fuel: Rc<Cell<usize>>,
     editor_type_references: Option<EditorTypeReferences>,
     editor_local_references: Option<Rc<EditorLocalReferences>>,
@@ -1579,28 +1622,28 @@ impl TypeEnv {
     /// Creates an empty type environment.
     pub fn new() -> Self {
         Self {
-            bindings: IndexMap::new(),
+            bindings: Shared::default(),
             requested_comptime_lengths: None,
             comptime_trait_scope: None,
             comptime_projections: Rc::default(),
             comptime_cache: None,
             comptime_evaluator: super::driver::default_evaluator(),
-            inherent_items: HashSet::new(),
-            active_patterns: IndexMap::new(),
-            binding_surfaces: IndexMap::new(),
-            imported_names: HashSet::new(),
-            imported_namespace_aliases: HashSet::new(),
-            imported_namespace_targets: IndexMap::new(),
-            type_decls: IndexMap::new(),
-            type_decl_surfaces: IndexMap::new(),
-            type_constructors: IndexMap::new(),
-            type_constructor_surfaces: IndexMap::new(),
-            trait_identities: IndexMap::new(),
-            trait_arities: IndexMap::new(),
-            trait_associated_items: IndexMap::new(),
-            trait_declarations: HashMap::new(),
-            associated_type_assumptions: Vec::new(),
-            associated_type_projection_rules: Vec::new(),
+            inherent_items: Shared::default(),
+            active_patterns: Shared::default(),
+            binding_surfaces: Shared::default(),
+            imported_names: Shared::default(),
+            imported_namespace_aliases: Shared::default(),
+            imported_namespace_targets: Shared::default(),
+            type_decls: Shared::default(),
+            type_decl_surfaces: Shared::default(),
+            type_constructors: Shared::default(),
+            type_constructor_surfaces: Shared::default(),
+            trait_identities: Shared::default(),
+            trait_arities: Shared::default(),
+            trait_associated_items: Shared::default(),
+            trait_declarations: Shared::default(),
+            associated_type_assumptions: Shared::default(),
+            associated_type_projection_rules: Shared::default(),
             associated_type_projection_fuel: Rc::new(Cell::new(0)),
             editor_type_references: None,
             editor_local_references: None,
@@ -2091,6 +2134,15 @@ impl TypeEnv {
                 .as_deref()
                 .and_then(|parent| parent.lookup_type_decl(name))
         }
+    }
+
+    /// Returns the type declaration tables of every visible scope, innermost first.
+    ///
+    /// The tables are shared, so this costs one reference increment per scope.
+    pub(super) fn type_decl_tables(&self) -> Vec<Shared<IndexMap<String, TypeDeclBinding>>> {
+        std::iter::successors(Some(self), |scope| scope.parent.as_deref())
+            .map(|scope| scope.type_decls.clone())
+            .collect()
     }
 
     pub(super) fn visible_type_declarations(
@@ -2662,28 +2714,28 @@ impl TypeEnv {
     /// Creates a child scope.
     pub fn enter_scope(&self) -> TypeEnv {
         TypeEnv {
-            bindings: IndexMap::new(),
+            bindings: Shared::default(),
             requested_comptime_lengths: self.requested_comptime_lengths.clone(),
             comptime_trait_scope: self.comptime_trait_scope.clone(),
             comptime_projections: Rc::clone(&self.comptime_projections),
             comptime_cache: self.comptime_cache.clone(),
             comptime_evaluator: self.comptime_evaluator,
-            inherent_items: HashSet::new(),
-            active_patterns: IndexMap::new(),
-            binding_surfaces: IndexMap::new(),
-            imported_names: HashSet::new(),
-            imported_namespace_aliases: HashSet::new(),
-            imported_namespace_targets: IndexMap::new(),
-            type_decls: IndexMap::new(),
-            type_decl_surfaces: IndexMap::new(),
-            type_constructors: IndexMap::new(),
-            type_constructor_surfaces: IndexMap::new(),
-            trait_identities: IndexMap::new(),
-            trait_arities: IndexMap::new(),
-            trait_associated_items: IndexMap::new(),
-            trait_declarations: HashMap::new(),
-            associated_type_assumptions: Vec::new(),
-            associated_type_projection_rules: Vec::new(),
+            inherent_items: Shared::default(),
+            active_patterns: Shared::default(),
+            binding_surfaces: Shared::default(),
+            imported_names: Shared::default(),
+            imported_namespace_aliases: Shared::default(),
+            imported_namespace_targets: Shared::default(),
+            type_decls: Shared::default(),
+            type_decl_surfaces: Shared::default(),
+            type_constructors: Shared::default(),
+            type_constructor_surfaces: Shared::default(),
+            trait_identities: Shared::default(),
+            trait_arities: Shared::default(),
+            trait_associated_items: Shared::default(),
+            trait_declarations: Shared::default(),
+            associated_type_assumptions: Shared::default(),
+            associated_type_projection_rules: Shared::default(),
             associated_type_projection_fuel: Rc::clone(&self.associated_type_projection_fuel),
             editor_type_references: self.editor_type_references.clone(),
             editor_local_references: self.editor_local_references.clone(),
@@ -2729,7 +2781,7 @@ impl TypeEnv {
     }
 
     pub(crate) fn set_associated_type_assumptions(&mut self, obligations: Vec<TraitObligation>) {
-        self.associated_type_assumptions = obligations;
+        self.associated_type_assumptions = Shared(Rc::new(obligations));
     }
 
     pub(crate) fn associated_type_assumptions(&self) -> &[TraitObligation] {

@@ -823,7 +823,7 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
     apply_entries(env, var_gen, |path| path == stdlib::v3::TEXT_GENERATE)?;
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| {
             path.starts_with("std.text.") && *path != stdlib::v3::TEXT_GENERATE
@@ -977,7 +977,7 @@ pub(in super::super::super) fn apply_stdlib_contract_encode(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.encode."))
         .collect::<Vec<_>>();
@@ -1025,7 +1025,7 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.errors."))
         .collect::<Vec<_>>();
@@ -1104,7 +1104,7 @@ pub(in super::super::super) fn apply_stdlib_contract_system_audit(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| {
             path.starts_with("std.system.audit.") || path.starts_with("std.system.diagnostics.")
@@ -1149,7 +1149,7 @@ pub(in super::super::super) fn apply_stdlib_contract_system_config(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.system.config."))
         .collect::<Vec<_>>();
@@ -1209,7 +1209,7 @@ pub(in super::super::super) fn apply_stdlib_contract_system_cli(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, binding, _)| {
             path.starts_with("std.system.cli.") && *binding == "custom"
@@ -1251,7 +1251,7 @@ pub(in super::super::super) fn apply_stdlib_contract_system_runtime(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.system.runtime."))
         .collect::<Vec<_>>();
@@ -1308,7 +1308,7 @@ pub(in super::super::super) fn apply_stdlib_contract_system_inspect(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.system.inspect."))
         .collect::<Vec<_>>();
@@ -1385,7 +1385,7 @@ pub(in super::super::super) fn apply_stdlib_contract_tools(
         "std.tools.test.table_test",
         "std.tools.test.test_parser",
     ];
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.tools."))
         .collect::<Vec<_>>();
@@ -1449,7 +1449,7 @@ pub(in super::super::super) fn apply_stdlib_contract_net(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.net."))
         .collect::<Vec<_>>();
@@ -1503,7 +1503,7 @@ pub(in super::super::super) fn apply_stdlib_contract_interop(
         path.starts_with("std.interop.c.string.") || path == "std.interop.c.memory.with_output"
             || path.starts_with("std.interop.c.pointer.")
     };
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.interop."))
         .collect::<Vec<_>>();
@@ -1654,7 +1654,7 @@ pub(in super::super::super) fn apply_stdlib_contract_platform(
             || super::system_process::GENERATED_PLATFORM_PROCESS_VALUES.contains(&path)
             || path.starts_with("std.platform.system.memory.")
     };
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.platform."))
         .collect::<Vec<_>>();
@@ -1693,7 +1693,7 @@ pub(in super::super::super) fn apply_stdlib_contract_concurrency(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.concurrency."))
         .collect::<Vec<_>>();
@@ -1820,7 +1820,7 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.parse."))
         .collect::<Vec<_>>();
@@ -2092,7 +2092,7 @@ fn apply_entries(
     selected: impl Fn(&str) -> bool,
 ) -> Result<(), ValueRegistryError> {
     let mut registry = ValueRegistryContext::new(env, var_gen);
-    let contract = stdlib::v3::authored_contract();
+    let contract = stdlib::v3::authored_contract_ref();
     for (surface_key, canonical_path, signature_id, binding, _phase) in
         v3_registrations().filter(|(key, path, _, _, _)| key.starts_with("value:") && selected(path))
     {

@@ -654,9 +654,11 @@ pub(in super::super) fn stdlib_trait_declarations() -> Vec<TraitDecl> {
         name: name.to_string(),
         span,
     };
-    reml_contracts::stdlib::v3::authored_contract()
+    reml_contracts::stdlib::v3::authored_contract_ref()
         .surfaces
-        .into_iter()
+        .iter()
+        .filter(|surface| matches!(surface.declaration, SurfaceDeclaration::Type(_)))
+        .cloned()
         .filter_map(|surface| {
             let SurfaceDeclaration::Type(declaration) = surface.declaration else {
                 return None;
@@ -805,12 +807,14 @@ pub(in super::super) fn stdlib_trait_aliases(
 }
 
 pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
+    use reml_contracts::stdlib::v3::{self as v3, catalog_ref};
+
     let span = Span::default();
-    let authored_type_keys = reml_contracts::stdlib::v3::authored_contract()
+    let authored_type_keys = reml_contracts::stdlib::v3::authored_contract_ref()
         .surfaces
-        .into_iter()
+        .iter()
         .filter(|surface| surface.category == reml_contracts::stdlib::StdlibCategory::Type)
-        .map(|surface| surface.canonical_path)
+        .map(|surface| surface.canonical_path.clone())
         .collect::<std::collections::BTreeSet<_>>();
     let entries: &[(&str, &[&str])] = &[
         ("Parser", &["T"]),
@@ -923,7 +927,7 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
             None,
         ));
     }
-    let io_contract = reml_contracts::stdlib::v3::io_catalog_contract();
+    let io_contract = catalog_ref(v3::io_catalog_contract);
     debug_assert_eq!(
         crate::typeck::driver::stdlib_surface::generated::v3_io_type_registrations().count(),
         io_contract
@@ -933,7 +937,7 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
             .count()
     );
     apply_contract_types(env, span, &io_contract);
-    let path_contract = reml_contracts::stdlib::v3::path_catalog_contract();
+    let path_contract = catalog_ref(v3::path_catalog_contract);
     debug_assert_eq!(
         crate::typeck::driver::stdlib_surface::generated::v3_path_type_registrations().count(),
         path_contract
@@ -944,7 +948,7 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     );
     apply_contract_types(env, span, &path_contract);
     let random_crypto_identity_contract =
-        reml_contracts::stdlib::v3::random_crypto_identity_catalog_contract();
+        catalog_ref(v3::random_crypto_identity_catalog_contract);
     debug_assert_eq!(
         crate::typeck::driver::stdlib_surface::generated::v3_random_crypto_identity_type_registrations(
         )
@@ -956,7 +960,7 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
             .count()
     );
     apply_contract_types(env, span, &random_crypto_identity_contract);
-    let testing_contract = reml_contracts::stdlib::v3::testing_catalog_contract();
+    let testing_contract = catalog_ref(v3::testing_catalog_contract);
     apply_contract_types(env, span, &testing_contract);
     for (alias, canonical) in [
         ("SecurityError", "PathSecurityError"),
@@ -988,138 +992,138 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::collections_list_catalog_contract(),
+        &catalog_ref(v3::collections_list_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::collections_iter_catalog_contract(),
+        &catalog_ref(v3::collections_iter_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::collections_map_set_catalog_contract(),
+        &catalog_ref(v3::collections_map_set_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::collections_ref_box_catalog_contract(),
+        &catalog_ref(v3::collections_ref_box_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::collections_storage_catalog_contract(),
+        &catalog_ref(v3::collections_storage_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::collections_vec_table_catalog_contract(),
+        &catalog_ref(v3::collections_vec_table_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::time_catalog_contract(),
+        &catalog_ref(v3::time_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::db_catalog_contract(),
+        &catalog_ref(v3::db_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::text_catalog_contract(),
+        &catalog_ref(v3::text_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::encode_catalog_contract(),
+        &catalog_ref(v3::encode_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::errors_catalog_contract(),
+        &catalog_ref(v3::errors_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::system_audit_catalog_contract(),
+        &catalog_ref(v3::system_audit_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::system_config_catalog_contract(),
+        &catalog_ref(v3::system_config_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::system_flags_catalog_contract(),
+        &catalog_ref(v3::system_flags_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::system_runtime_catalog_contract(),
+        &catalog_ref(v3::system_runtime_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::interop_platform_catalog_contract(),
+        &catalog_ref(v3::interop_platform_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::system_inspect_catalog_contract(),
+        &catalog_ref(v3::system_inspect_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::concurrency_declarations_catalog_contract(),
+        &catalog_ref(v3::concurrency_declarations_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::concurrency_channel_atomic_catalog_contract(),
+        &catalog_ref(v3::concurrency_channel_atomic_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::declaration_catalog_contract(),
+        &catalog_ref(v3::declaration_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::tools_syntax_catalog_contract(),
+        &catalog_ref(v3::tools_syntax_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::tools_lsp_catalog_contract(),
+        &catalog_ref(v3::tools_lsp_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::tools_test_catalog_contract(),
+        &catalog_ref(v3::tools_test_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::observability_catalog_contract(),
+        &catalog_ref(v3::observability_catalog_contract),
     );
 
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::platform_declarations_catalog_contract(),
+        &catalog_ref(v3::platform_declarations_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::interop_declarations_catalog_contract(),
+        &catalog_ref(v3::interop_declarations_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &reml_contracts::stdlib::v3::net_declarations_catalog_contract(),
+        &catalog_ref(v3::net_declarations_catalog_contract),
     );
     env.import_type_constructor_reexports(&HashMap::from([("Stage".into(), "StageId".into())]));
     env.mark_local_types_as_stdlib_prelude();

@@ -47,9 +47,19 @@ pub(super) struct ImportedFunction {
 
 #[derive(Debug, Clone)]
 pub(super) struct ModuleContext {
-    types: HashMap<String, TypeDeclBinding>,
+    types: TypeDeclView,
     host_profile_enabled: bool,
     imports: HashMap<String, ImportedFunction>,
+}
+
+/// Keeps the type environment's declaration tables shared and resolves names innermost first.
+#[derive(Debug, Clone)]
+struct TypeDeclView(Vec<crate::typeck::env::Shared<indexmap::IndexMap<String, TypeDeclBinding>>>);
+
+impl TypeDeclView {
+    fn get(&self, name: &str) -> Option<&TypeDeclBinding> {
+        self.0.iter().find_map(|table| table.get(name))
+    }
 }
 
 impl ModuleContext {
@@ -59,10 +69,7 @@ impl ModuleContext {
         imports: Option<&PackageItemImports>,
     ) -> Self {
         Self {
-            types: env
-                .visible_type_declarations()
-                .map(|(name, declaration)| (name.to_owned(), declaration.clone()))
-                .collect(),
+            types: TypeDeclView(env.type_decl_tables()),
             host_profile_enabled,
             imports: imports.map_or_else(HashMap::new, PackageItemImports::sync_ownership_imports),
         }
