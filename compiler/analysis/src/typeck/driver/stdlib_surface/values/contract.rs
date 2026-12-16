@@ -737,7 +737,7 @@ fn apply_stdlib_contract_io_aliases(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::io_catalog_contract();
+    let contract = stdlib::v3::catalog_ref(stdlib::v3::io_catalog_contract);
     for frontend in contract
         .frontend
         .iter()

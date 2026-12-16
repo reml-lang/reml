@@ -9,7 +9,7 @@ use reml_llvm_backend::{
 use std::env;
 use std::fs;
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
@@ -19,6 +19,8 @@ struct CliArgs {
     mir_path: PathBuf,
     /// Destination for the LLVM IR, or standard output when omitted.
     emit_llvm: Option<PathBuf>,
+    /// Destination for the IR after the `--opt-level` pipeline, for object generation.
+    emit_optimized_llvm: Option<PathBuf>,
     c_abi_source: Option<PathBuf>,
     /// Name of the generated LLVM module.
     module_name: Option<String>,
@@ -39,7 +41,7 @@ struct CliArgs {
 /// Prints CLI usage to standard error.
 fn print_usage() {
     eprintln!(
-        "usage: reml_backend --mir <path> [--emit-llvm <path|->] [--emit-c-abi-source <path>] [--emit-on-error] [--module <name>] [--target <triple|native>] [--opt-level <0|1|2|3|s>] [--experimental-mlir [--emit-mlir <path>] [--mlir-poll-cancellation] [--mlir-reuse-slice-check] [--mlir-optimize] [--mlir-debug-lines] [--mlir-opt <path>] [--mlir-translate <path>]]"
+        "usage: reml_backend --mir <path> [--emit-llvm <path|->] [--emit-optimized-llvm <path>] [--emit-c-abi-source <path>] [--emit-on-error] [--module <name>] [--target <triple|native>] [--opt-level <0|1|2|3|s>] [--experimental-mlir [--emit-mlir <path>] [--mlir-poll-cancellation] [--mlir-reuse-slice-check] [--mlir-optimize] [--mlir-debug-lines] [--mlir-opt <path>] [--mlir-translate <path>]]"
     );
 }
 
@@ -48,6 +50,7 @@ fn parse_args() -> Result<CliArgs, String> {
     let mut args = env::args().skip(1);
     let mut mir_path = None;
     let mut emit_llvm = None;
+    let mut emit_optimized_llvm = None;
     let mut c_abi_source = None;
     let mut module_name = None;
     let mut target = None;
@@ -64,6 +67,12 @@ fn parse_args() -> Result<CliArgs, String> {
             "--mir" => {
                 let value = args.next().ok_or("--mir には入力パスが必要です")?;
                 mir_path = Some(PathBuf::from(value));
+            }
+            "--emit-optimized-llvm" => {
+                let value = args
+                    .next()
+                    .ok_or("--emit-optimized-llvm には出力パスが必要です")?;
+                emit_optimized_llvm = Some(PathBuf::from(value));
             }
             "--emit-llvm" => {
                 let value = args.next().ok_or("--emit-llvm には出力パスが必要です")?;
@@ -137,6 +146,7 @@ fn parse_args() -> Result<CliArgs, String> {
     Ok(CliArgs {
         mir_path,
         emit_llvm,
+        emit_optimized_llvm,
         c_abi_source,
         module_name,
         target,
@@ -242,7 +252,7 @@ fn run_with_timeout(mut command: Command, timeout: Duration) -> Result<Output, S
                 let _ = child.wait();
                 return Err("timeout".to_string());
             }
-            None => std::thread::sleep(Duration::from_millis(10)),
+            None => std::thread::sleep(Duration::from_millis(1)),
         }
     }
 }
@@ -318,9 +328,14 @@ fn run_llvm_gate_command(
     ))
 }
 
-fn verify_module_with_llvm(module_ir: &str, opt_level: OptimizationLevel) -> Result<(), String> {
+/// Verifies `module_ir` with `opt`. When `optimized_out` is given, the IR produced by the
+/// `opt_level` pipeline is also written there so `llc` can compile optimized code.
+fn verify_module_with_llvm(
+    module_ir: &str,
+    opt_level: OptimizationLevel,
+    optimized_out: Option<&Path>,
+) -> Result<(), String> {
     let opt = llvm_tool("opt", "REML_LLVM_OPT");
-    verify_llvm_tool_version(&opt, "opt")?;
 
     let work = env::temp_dir().join(format!("reml_backend_llvm_gate_{}", std::process::id()));
     fs::create_dir_all(&work)
@@ -332,13 +347,6 @@ fn verify_module_with_llvm(module_ir: &str, opt_level: OptimizationLevel) -> Res
             format!("native.llvm.verification_failed stage=prepare error={error}")
         })?;
 
-        let mut pre_verify = Command::new(&opt);
-        pre_verify
-            .arg("-passes=verify")
-            .arg("-disable-output")
-            .arg(&input);
-        run_llvm_gate_command(pre_verify, "pre_opt_verify", Some(module_ir))?;
-
         let pipeline = match opt_level {
             OptimizationLevel::O0 => "default<O0>",
             OptimizationLevel::O1 => "default<O1>",
@@ -346,21 +354,39 @@ fn verify_module_with_llvm(module_ir: &str, opt_level: OptimizationLevel) -> Res
             OptimizationLevel::O3 => "default<O3>",
             OptimizationLevel::Os => "default<Os>",
         };
-        let mut optimize = Command::new(&opt);
-        optimize
-            .arg(format!("-passes={pipeline}"))
+        // Verify, optimize and verify again in a single `opt` process, and check the tool
+        // version in parallel: each `opt` launch costs 12-14 ms.
+        let mut gate = Command::new(&opt);
+        gate.arg(format!("-passes=verify,{pipeline},verify"))
             .arg("-S")
             .arg(&input)
             .arg("-o")
             .arg(&optimized);
-        run_llvm_gate_command(optimize, "optimize", Some(module_ir))?;
+        let (version, gated) = std::thread::scope(|scope| {
+            let version = scope.spawn(|| verify_llvm_tool_version(&opt, "opt"));
+            let gated = run_llvm_gate_command(gate, "optimize", Some(module_ir));
+            (version.join().expect("opt version check panicked"), gated)
+        });
+        version?;
+        if let Err(error) = gated {
+            // Report which stage failed, as the separate invocations used to.
+            let mut pre_verify = Command::new(&opt);
+            pre_verify
+                .arg("-passes=verify")
+                .arg("-disable-output")
+                .arg(&input);
+            run_llvm_gate_command(pre_verify, "pre_opt_verify", Some(module_ir))?;
+            return Err(error);
+        }
 
-        let mut post_verify = Command::new(&opt);
-        post_verify
-            .arg("-passes=verify")
-            .arg("-disable-output")
-            .arg(&optimized);
-        run_llvm_gate_command(post_verify, "post_opt_verify", None)?;
+        if let Some(path) = optimized_out {
+            fs::copy(&optimized, path).map_err(|error| {
+                format!(
+                    "native.llvm.verification_failed stage=emit_optimized error={error} path={}",
+                    path.display()
+                )
+            })?;
+        }
 
         Ok(())
     })();
@@ -420,7 +446,11 @@ fn run_mlir_backend(
     })();
     let _ = fs::remove_dir_all(&work);
     let module_ir = result?;
-    verify_module_with_llvm(&module_ir, args.opt_level)?;
+    verify_module_with_llvm(
+        &module_ir,
+        args.opt_level,
+        args.emit_optimized_llvm.as_deref(),
+    )?;
 
     if let Some(path) = args.emit_mlir {
         fs::write(&path, mlir)
@@ -519,7 +549,11 @@ fn main() {
     // `--emit-llvm` verifies LLVM IR with `opt`, but deliberately does not
     // require `llc` to have a backend for the requested target. Object
     // emission belongs to the AOT/object pipeline and is tested separately.
-    if let Err(error) = verify_module_with_llvm(&module_ir, args.opt_level) {
+    if let Err(error) = verify_module_with_llvm(
+        &module_ir,
+        args.opt_level,
+        args.emit_optimized_llvm.as_deref(),
+    ) {
         eprintln!("{error}");
         std::process::exit(1);
     }

@@ -238,6 +238,21 @@ pub(super) fn generation(ssa: &mut LlvmBuilder, instrs: &mut Vec<LlvmInstr>) -> 
 }
 
 pub(super) fn read_generation(result: String, ssa: &mut LlvmBuilder) -> LlvmInstr {
+    // On Mach-O and ELF the generation is the first field of the runtime's thread-local
+    // panic state. Reading it inline lets LLVM keep the TLS address in a register and
+    // drop repeated reads between calls, where a `reml_panic_generation()` call into
+    // the static runtime could be neither inlined nor merged.
+    if matches!(
+        ssa.triple,
+        Triple::LinuxGNU | Triple::LinuxGNUArm64 | Triple::AppleDarwin | Triple::AppleDarwinArm64
+    ) {
+        ssa.register_decl("@reml_panic_state_tls = external thread_local global i64".into());
+        return LlvmInstr::Load {
+            result,
+            ty: "i64".into(),
+            ptr: "@reml_panic_state_tls".into(),
+        };
+    }
     ssa.register_decl("declare i64 @reml_panic_generation()".into());
     LlvmInstr::Call {
         result: Some(result),

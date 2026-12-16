@@ -5,6 +5,7 @@
  * Records audit information, prints a diagnostic to stderr, and exits on an unrecoverable error.
  */
 
+#include <stddef.h>
 #include "../include/reml_runtime.h"
 #include "../include/reml_os.h"
 #include "../include/reml_platform.h"
@@ -157,7 +158,16 @@ typedef struct reml_panic_state {
     bool failures_truncated;
 } reml_panic_state_t;
 
-static REML_THREAD_LOCAL reml_panic_state_t g_panic;
+/*
+ * The panic state is thread-local. Generated code on Mach-O and ELF targets reads
+ * `generation` directly through `reml_panic_state_tls` (see `read_generation` in
+ * compiler/backend/llvm/src/codegen/panic_flow.rs), so the symbol must stay exported
+ * and `generation` must stay the first field.
+ */
+REML_THREAD_LOCAL reml_panic_state_t reml_panic_state_tls;
+#define g_panic reml_panic_state_tls
+_Static_assert(offsetof(reml_panic_state_t, generation) == 0,
+               "generated code reads generation at offset 0");
 
 uint64_t reml_panic_generation(void) {
     return g_panic.generation;

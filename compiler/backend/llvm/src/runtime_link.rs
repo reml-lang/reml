@@ -478,10 +478,16 @@ pub fn generate_link_command_with_pcre2(
     match platform {
         // CargoのRustアーカイブにはnative objectが同梱される。先にRustを指定し、
         // 後ろのnativeアーカイブから不足している定義だけを取り出す。
-        Platform::MacOS => Ok(macos_link_command(
-            vec![obj_file.into(), rust_runtime_lib.into(), runtime_lib.into()],
-            output_file,
-        )),
+        Platform::MacOS => {
+            let mut command = macos_link_command(
+                vec![obj_file.into(), rust_runtime_lib.into(), runtime_lib.into()],
+                output_file,
+            );
+            command
+                .args
+                .extend(MACOS_EXECUTABLE_STRIP_ARGS.iter().map(OsString::from));
+            Ok(command)
+        }
         Platform::Linux => {
             args.push(obj_file.as_os_str().to_owned());
             args.push(rust_runtime_lib.as_os_str().to_owned());
@@ -630,6 +636,59 @@ pub fn generate_macos_lli_runtime_link(
         ],
         output_file,
     )
+}
+
+/// Dead-strips unreferenced runtime objects from macOS executables.
+///
+/// Without this, every object pulled out of the 99 MB Rust runtime archive stays in the
+/// executable (a hello world is 54 MB instead of 3 MB). `-x` drops local symbols only.
+/// `-exported_symbol` keeps the symbols the runtime resolves by name with `dlsym`
+/// (stage constructor predicates in `capability_abi_decode.rs` and the Rust casefold
+/// hook in `std_text_unicode_exports.c`); dead-strip would otherwise remove them.
+const MACOS_EXECUTABLE_STRIP_ARGS: &[&str] = &[
+    "-Wl,-dead_strip",
+    "-Wl,-x",
+    "-Wl,-exported_symbol,_main",
+    "-Wl,-exported_symbol,_reml_is_ctor_*",
+    "-Wl,-exported_symbol,_reml_ctor_payload_*",
+    "-Wl,-exported_symbol,_reml_runtime_unicode_to_casefold",
+];
+
+/// Frameworks that `macos_link_command` always adds for the runtime's optional features.
+const MACOS_DEFAULT_FRAMEWORKS: &[&str] = &[
+    "CoreFoundation",
+    "CoreServices",
+    "Foundation",
+    "Metal",
+    "ImageIO",
+    "CoreGraphics",
+    "AppKit",
+    "UserNotifications",
+];
+
+/// Returns link arguments without the default frameworks, `-lpcre2-8` and `-lobjc`.
+///
+/// Most programs never reach the runtime code that needs them, and dead-stripping removes
+/// those references, so the executable starts without loading nine dylibs. If the program
+/// does reach them the link fails with undefined symbols, and the caller retries with the
+/// original arguments. Returns `None` for non-macOS arguments (no default framework).
+pub fn macos_minimal_link_args(args: &[String]) -> Option<Vec<String>> {
+    let mut minimal = Vec::with_capacity(args.len());
+    let mut removed_framework = false;
+    let mut iter = args.iter().peekable();
+    while let Some(arg) = iter.next() {
+        let default_framework = arg == "-framework"
+            && iter
+                .peek()
+                .is_some_and(|name| MACOS_DEFAULT_FRAMEWORKS.contains(&name.as_str()));
+        if default_framework {
+            removed_framework = true;
+            iter.next();
+        } else if arg != "-lpcre2-8" && arg != "-lobjc" {
+            minimal.push(arg.clone());
+        }
+    }
+    removed_framework.then_some(minimal)
 }
 
 fn macos_link_command(inputs: Vec<OsString>, output_file: &Path) -> LinkCommand {
@@ -925,6 +984,65 @@ mod tests {
         assert!(args.contains(&"-lSystem".to_string()));
         assert!(args.contains(&"CoreFoundation".to_string()));
         assert!(args.contains(&"CoreServices".to_string()));
+    }
+
+    #[test]
+    fn macos_executable_link_dead_strips_and_keeps_dlsym_roots() {
+        let cmd = generate_link_command(
+            Platform::MacOS,
+            Path::new("/tmp/a.o"),
+            Path::new("/tmp/native.a"),
+            Path::new("/tmp/rust.a"),
+            Path::new("/tmp/out"),
+        )
+        .unwrap();
+        let args: Vec<String> = cmd
+            .args()
+            .iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
+        assert!(args.contains(&"-Wl,-dead_strip".to_string()));
+        assert!(args.contains(&"-Wl,-exported_symbol,_reml_is_ctor_*".to_string()));
+        assert!(
+            args.contains(&"-Wl,-exported_symbol,_reml_runtime_unicode_to_casefold".to_string())
+        );
+        let lli = generate_macos_lli_runtime_link(
+            Path::new("n.a"),
+            Path::new("r.a"),
+            Path::new("o.dylib"),
+        );
+        assert!(!lli.args().iter().any(|a| a == "-Wl,-dead_strip"));
+    }
+
+    #[test]
+    fn minimal_link_args_drop_default_frameworks_only() {
+        let full: Vec<String> = [
+            "a.o",
+            "-lpcre2-8",
+            "-framework",
+            "CoreFoundation",
+            "-framework",
+            "CoreText",
+            "-framework",
+            "AppKit",
+            "-lobjc",
+            "-o",
+            "out",
+            "-lSystem",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        let minimal = macos_minimal_link_args(&full).unwrap();
+        assert_eq!(
+            minimal,
+            ["a.o", "-framework", "CoreText", "-o", "out", "-lSystem"]
+        );
+        let linux: Vec<String> = ["a.o", "-lpcre2-8", "-o", "out"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert!(macos_minimal_link_args(&linux).is_none());
     }
 
     #[test]
