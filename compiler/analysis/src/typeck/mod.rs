@@ -70,6 +70,8 @@ pub use types::{
 
 #[cfg(test)]
 mod assignment_tests;
+#[cfg(test)]
+mod env_sharing_tests;
 
 /// 評価器へ渡す制限値。キャッシュのキーにも同じ値を用いる。
 #[derive(Clone, Copy, Debug)]

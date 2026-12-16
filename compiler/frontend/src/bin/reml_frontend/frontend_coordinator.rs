@@ -32,6 +32,9 @@ pub(super) fn run_frontend(args: &CliArgs) -> Result<CliRunResult, Box<dyn std::
             &started_at,
         );
     }
+    if !args.emit_diagnostics {
+        prewarm_stdlib_catalogs();
+    }
     let dualwrite = frontend_input::prepare_dualwrite(args.dualwrite.clone())?;
 
     cli_trace::trace_log(args.run_config.trace, "parsing", "start");
@@ -230,4 +233,17 @@ pub(super) fn run_frontend(args: &CliArgs) -> Result<CliRunResult, Box<dyn std::
             test_audit_events,
         },
     ))
+}
+
+/// Builds the standard library catalogs that type checking reads while the main thread parses.
+///
+/// Uses at most three helper threads and none on a single-core host, where there is nothing
+/// to overlap with.
+fn prewarm_stdlib_catalogs() {
+    let helpers = std::thread::available_parallelism()
+        .map_or(0, |cores| cores.get().saturating_sub(1))
+        .min(3);
+    if helpers > 0 {
+        reml_contracts::stdlib::v3::prewarm_startup_catalogs(helpers);
+    }
 }
