@@ -999,7 +999,20 @@ pub(crate) fn run_aot_lane_mode(
             link_with_bridge = Some(args);
         }
         let args = link_with_bridge.as_deref().unwrap_or(&stage.args);
-        let output = command_output(&stage.program, args, None, stage.timeout_ms, false);
+        let mut output = None;
+        if stage.stage == "link" {
+            // Try without the default frameworks first; fall back to the full link when
+            // the program really needs them (undefined symbols).
+            if let Some(minimal) = reml_llvm_backend::runtime_link::macos_minimal_link_args(args) {
+                let attempt =
+                    command_output(&stage.program, &minimal, None, stage.timeout_ms, false);
+                if attempt.as_ref().is_ok_and(|result| result.status.success()) {
+                    output = Some(attempt);
+                }
+            }
+        }
+        let output = output
+            .unwrap_or_else(|| command_output(&stage.program, args, None, stage.timeout_ms, false));
         let elapsed_ns = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
         timings.push(ExecutionStageTiming {
             stage: stage.stage.clone(),
@@ -1603,6 +1616,35 @@ mod tests {
                 assert_eq!(outcome.timings.len(), 1);
             }
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn link_retries_with_the_full_framework_set_when_the_minimal_link_fails() {
+        let directory = tempfile::tempdir().unwrap();
+        let log = directory.path().join("link.log");
+        let expected = ExecutionCompatibility::current("0.0.0");
+        let mut input = plan(expected.clone());
+        let link = input
+            .stages
+            .iter_mut()
+            .find(|stage| stage.stage == "link")
+            .unwrap();
+        link.program = "/bin/sh".into();
+        // Succeeds only when AppKit is still on the command line, like a program that needs it.
+        link.args = vec![
+            "-c".into(),
+            r#"log="$1"; shift; echo run >> "$log"; for a in "$@"; do [ "$a" = AppKit ] && exit 0; done; exit 1"#.into(),
+            "link".into(),
+            log.to_string_lossy().into_owned(),
+            "-framework".into(),
+            "CoreFoundation".into(),
+            "-framework".into(),
+            "AppKit".into(),
+        ];
+        let outcome = run_aot_lane(&input, &expected);
+        assert_eq!(outcome.termination, ExecutionTerminationKind::Exited);
+        assert_eq!(std::fs::read_to_string(log).unwrap().lines().count(), 2);
     }
 
     #[test]

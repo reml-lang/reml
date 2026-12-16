@@ -617,9 +617,10 @@ fn native_artifact_shape(symbol: &str) -> Option<&'static reml_contracts::stdlib
     static SHAPES: std::sync::OnceLock<HashMap<String, AbiShape>> = std::sync::OnceLock::new();
     let shapes = SHAPES.get_or_init(|| {
         let mut shapes = HashMap::new();
-        for abi in reml_contracts::stdlib::v3::authored_contract()
+        for abi in reml_contracts::stdlib::v3::authored_contract_ref()
             .artifact_abis
-            .into_iter()
+            .iter()
+            .cloned()
             .chain(reml_contracts::stdlib::v3::official_db_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_archive_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_locale_catalog_contract().artifact_abis)
@@ -920,7 +921,25 @@ fn native_parameter_ownership(symbol: &str) -> Option<Vec<reml_contracts::stdlib
 /// Plans conversion only for arguments and results with explicit pointer carriers in the physical ABI.
 /// Opaque and foreign carriers and type variables pass through. Only positions containing records return `Some`.
 fn native_record_boundary_plan(symbol: &str) -> Option<NativeRecordBoundaryPlan> {
-    use reml_contracts::stdlib::v3::{authored_contract, AbiOwnerKey, AbiShape, AbiType};
+    // The plan depends only on the symbol and the static contracts; merging every catalog
+    // contract for each call dominated native code generation.
+    static CACHE: std::sync::OnceLock<
+        std::sync::Mutex<HashMap<String, Option<NativeRecordBoundaryPlan>>>,
+    > = std::sync::OnceLock::new();
+    let cache = CACHE.get_or_init(Default::default);
+    if let Some(plan) = cache.lock().unwrap().get(symbol) {
+        return plan.clone();
+    }
+    let plan = native_record_boundary_plan_uncached(symbol);
+    cache
+        .lock()
+        .unwrap()
+        .insert(symbol.to_string(), plan.clone());
+    plan
+}
+
+fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoundaryPlan> {
+    use reml_contracts::stdlib::v3::{AbiOwnerKey, AbiShape, AbiType};
     native_artifact_shape(symbol)?;
     let official_text = symbol.starts_with("reml_official_text_");
     let official_testing = symbol.starts_with("reml_official_testing_");
@@ -930,7 +949,7 @@ fn native_record_boundary_plan(symbol: &str) -> Option<NativeRecordBoundaryPlan>
         symbol,
         PROFILE_TCP_CONNECT_SYMBOL | "reml_profile_net_udp_bind_v1"
     );
-    let mut contract = authored_contract();
+    let mut contract = reml_contracts::stdlib::v3::authored_contract_ref().clone();
     let package = reml_contracts::stdlib::v3::official_db_catalog_contract();
     contract.surfaces.extend(package.surfaces);
     contract.frontend.extend(package.frontend);
@@ -1117,12 +1136,25 @@ fn native_record_boundary_plan(symbol: &str) -> Option<NativeRecordBoundaryPlan>
 }
 
 fn authored_artifact_provider(symbol: &str) -> bool {
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<HashMap<String, bool>>> =
+        std::sync::OnceLock::new();
+    let cache = CACHE.get_or_init(Default::default);
+    if let Some(found) = cache.lock().unwrap().get(symbol) {
+        return *found;
+    }
+    let found = authored_artifact_provider_uncached(symbol);
+    cache.lock().unwrap().insert(symbol.to_string(), found);
+    found
+}
+
+fn authored_artifact_provider_uncached(symbol: &str) -> bool {
     if native_artifact_shape(symbol).is_none() {
         return false;
     }
-    reml_contracts::stdlib::v3::authored_contract()
+    reml_contracts::stdlib::v3::authored_contract_ref()
         .artifact_abis
-        .into_iter()
+        .iter()
+        .cloned()
         .chain(reml_contracts::stdlib::v3::official_db_catalog_contract().artifact_abis)
         .chain(reml_contracts::stdlib::v3::official_locale_catalog_contract().artifact_abis)
         .chain(reml_contracts::stdlib::v3::official_time_catalog_contract().artifact_abis)
@@ -22948,7 +22980,7 @@ const PROFILE_SERVICE_RECORD_TYPES: &[&str] = &[
 impl RecordBoundaryConversion {
     fn for_type(ty: &str) -> Option<Self> {
         use reml_contracts::stdlib::v3::{
-            authored_contract, SurfaceDeclaration, TypeDeclarationKind,
+            SurfaceDeclaration, TypeDeclarationKind,
         };
         let outer_args = |name: &str| {
             ty.trim()
@@ -23010,15 +23042,15 @@ impl RecordBoundaryConversion {
             return None;
         }
         let (canonical_path, declaration) =
-            authored_contract()
+            reml_contracts::stdlib::v3::authored_contract_ref()
                 .surfaces
-                .into_iter()
+                .iter()
                 .find_map(|surface| {
                     if surface.canonical_path != nominal_name {
                         return None;
                     }
                     matches!(surface.declaration, SurfaceDeclaration::Type(_))
-                        .then_some((surface.canonical_path, surface.declaration))
+                        .then(|| (surface.canonical_path.clone(), surface.declaration.clone()))
                 })?;
         match declaration {
             SurfaceDeclaration::Type(declaration) => match declaration.declaration {
@@ -23036,31 +23068,31 @@ impl RecordBoundaryConversion {
             return Some(plan);
         }
         use reml_contracts::stdlib::v3::{
-            authored_contract, SurfaceDeclaration, TypeDeclarationKind,
+            SurfaceDeclaration, TypeDeclarationKind,
         };
         let actual = labeled_record_fields(ty)?
             .into_iter()
             .map(|(name, ty)| (name, normalize_boundary_type_text(&ty)))
             .collect::<std::collections::BTreeMap<_, _>>();
-        let mut matches = authored_contract()
+        let mut matches = reml_contracts::stdlib::v3::authored_contract_ref()
             .surfaces
-            .into_iter()
+            .iter()
             .filter(|surface| surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME)
             .filter_map(|surface| {
-                let SurfaceDeclaration::Type(declaration) = surface.declaration else {
+                let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
                     return None;
                 };
-                let TypeDeclarationKind::Record { fields } = declaration.declaration else {
+                let TypeDeclarationKind::Record { fields } = &declaration.declaration else {
                     return None;
                 };
                 let expected = fields
-                    .into_iter()
+                    .iter()
                     .map(|field| {
                         boundary_type_expr_text(&field.ty)
-                            .map(|ty| (field.name, normalize_boundary_type_text(&ty)))
+                            .map(|ty| (field.name.clone(), normalize_boundary_type_text(&ty)))
                     })
                     .collect::<Option<std::collections::BTreeMap<_, _>>>()?;
-                (actual == expected).then_some(surface.canonical_path)
+                (actual == expected).then(|| surface.canonical_path.clone())
             });
         let name = matches.next()?;
         matches.next().is_none().then_some(Self::Record(name))
@@ -23542,7 +23574,7 @@ fn is_official_time_record(name: &str) -> bool {
 /// differs from the structural one, so the runtime still receives its declared layout.
 fn authored_record_for_structural_type(ty: &str) -> Option<String> {
     use reml_contracts::stdlib::v3::{
-        authored_contract, RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
+        RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
     };
     if !ty.starts_with('{') {
         return None;
@@ -23551,15 +23583,15 @@ fn authored_record_for_structural_type(ty: &str) -> Option<String> {
         .into_iter()
         .map(|(name, ty)| (name, normalize_boundary_type_text(&ty)))
         .collect::<std::collections::BTreeMap<_, _>>();
-    let mut matches = authored_contract()
+    let mut matches = reml_contracts::stdlib::v3::authored_contract_ref()
         .surfaces
-        .into_iter()
+        .iter()
         .filter(|surface| surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME)
         .filter_map(|surface| {
-            let SurfaceDeclaration::Type(declaration) = surface.declaration else {
+            let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
                 return None;
             };
-            let TypeDeclarationKind::Record { fields } = declaration.declaration else {
+            let TypeDeclarationKind::Record { fields } = &declaration.declaration else {
                 return None;
             };
             let expected = fields
@@ -23572,8 +23604,8 @@ fn authored_record_for_structural_type(ty: &str) -> Option<String> {
             if actual != expected {
                 return None;
             }
-            let native = RecordLayout::from_fields(fields).ok()?;
-            (native != native.structural()).then_some(surface.canonical_path)
+            let native = RecordLayout::from_fields(fields.clone()).ok()?;
+            (native != native.structural()).then(|| surface.canonical_path.clone())
         });
     let first = matches.next()?;
     matches.next().is_none().then_some(first)
@@ -23588,7 +23620,7 @@ fn emit_record_layout_leaf_conversion(
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
     use reml_contracts::stdlib::v3::{
-        authored_contract, official_locale_catalog_contract, official_math_catalog_contract,
+        official_locale_catalog_contract, official_math_catalog_contract,
         official_net_catalog_contract, official_testing_catalog_contract,
         official_text_catalog_contract, official_time_catalog_contract,
         profile_net_catalog_contract, profile_service_catalog_contract, RecordLayout,
@@ -23613,7 +23645,7 @@ fn emit_record_layout_leaf_conversion(
     } else if PROFILE_SERVICE_RECORD_TYPES.contains(&name) {
         profile_service_catalog_contract().surfaces
     } else {
-        authored_contract().surfaces
+        reml_contracts::stdlib::v3::authored_contract_ref().surfaces.clone()
     };
     let declaration = surfaces
         .into_iter()
@@ -23850,8 +23882,14 @@ fn collect_record_layouts(functions: &[MirFunction]) -> HashMap<String, Vec<Stri
 /// from MIR literals would pass field names to the runtime. The native record ABI requires
 /// numeric indices, so lower fields using the authored contract's `layoutIndex`.
 fn collect_stdlib_record_layouts() -> HashMap<String, Vec<String>> {
+    // Built from static contracts only; computing it merges a dozen catalogs.
+    static LAYOUTS: std::sync::OnceLock<HashMap<String, Vec<String>>> = std::sync::OnceLock::new();
+    LAYOUTS.get_or_init(collect_stdlib_record_layouts_uncached).clone()
+}
+
+fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
     use reml_contracts::stdlib::v3::{
-        authored_contract, official_archive_catalog_contract, official_db_catalog_contract,
+        official_archive_catalog_contract, official_db_catalog_contract,
         official_encode_catalog_contract, official_locale_catalog_contract,
         official_math_catalog_contract, official_parse_catalog_contract,
         official_testing_catalog_contract, official_text_catalog_contract,
@@ -23862,7 +23900,7 @@ fn collect_stdlib_record_layouts() -> HashMap<String, Vec<String>> {
 
     let mut layouts = HashMap::new();
     let contracts = [
-        authored_contract(),
+        reml_contracts::stdlib::v3::authored_contract_ref().clone(),
         official_archive_catalog_contract(),
         official_encode_catalog_contract(),
         official_db_catalog_contract(),
