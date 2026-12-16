@@ -44,9 +44,6 @@ static void show_tree_row(app_state *app, uic_item item)
  * away from the list, so that typing does not reach the document. */
 void tree_focus_set(app_state *app, bool focus)
 {
-#ifdef IDE_GAME_PREVIEW
-    if (focus && app->preview_focus) preview_focus(app, false);
-#endif
     if (app->tree_focus == focus) return;
     if (focus) {
         end_composition(app);

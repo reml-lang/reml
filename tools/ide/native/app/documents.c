@@ -369,9 +369,6 @@ libcocoa_termination_decision may_terminate(void *context)
     if (!app->quit_confirmed && !may_quit(app)) return LIBCOCOA_TERMINATE_CANCEL;
     /* After the questions, so that what was not to be saved is not kept. */
     keep_now(app, true);
-#ifdef IDE_GAME_PREVIEW
-    preview_close(app);
-#endif
     session_close(app->keep);
     app->keep = NULL;
     libcocoa_watch_cancel(app->blink_timer);

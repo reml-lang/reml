@@ -303,12 +303,6 @@ void first_frame(void *context)
     printf("startup_to_first_frame_ms=%.1f presentations=%llu\n", process_age_ms(),
            (unsigned long long)stats.presentations);
     fflush(stdout);
-#ifdef IDE_GAME_PREVIEW
-    if (app->preview_test) {
-        libcocoa_enqueue_main(preview_check, app);
-        return;
-    }
-#endif
     if (app->type_test) {
         libcocoa_enqueue_main(type_step, app);
         return;

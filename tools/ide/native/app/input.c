@@ -56,9 +56,6 @@ void end_composition(app_state *app)
 bool on_command(void *context, wh_command command, bool extend)
 {
     app_state *app = context;
-#ifdef IDE_GAME_PREVIEW
-    if (app->preview_focus) preview_focus(app, false);
-#endif
     if (app->tree_focus && !palette_shown(app->box)) {
         /* The edit commands of the menu act on the file list while it has the keys. */
         if (command == WH_COMMAND_COPY) tree_clip(app, false);
@@ -136,9 +133,6 @@ bool on_key(void *context, const wh_key *key)
 {
     app_state *app = context;
     enum { ARROW_DOWN = 125, ARROW_UP = 126, KEY_F = 3, KEY_F1 = 122, KEY_F12 = 111 };
-#ifdef IDE_GAME_PREVIEW
-    if (app->preview_focus && preview_key(app, key)) return true;
-#endif
     if (app->tree_focus && tree_key(app, key)) return true;
     if (keys_handle(app, key)) return true;
     if (key->native_code == KEY_F1 && !key->modifiers && !editor_document(app->tab->ed)->composing) {
@@ -268,14 +262,6 @@ void on_pointer(void *context, const wh_pointer *pointer)
 {
     app_state *app = context;
     const layout at = arrange(app);
-#ifdef IDE_GAME_PREVIEW
-    if (app->preview && pointer->kind == WH_POINTER_DOWN) {
-        bool game = app->panel_shown && !palette_shown(app->box) &&
-                    inside(at.panel, pointer->x, pointer->y) && !inside(panel_grip(app, at), pointer->x, pointer->y);
-        preview_focus(app, game);
-        if (game) { app->drag = IN_NOTHING; return; }
-    }
-#endif
     /* The right button, or a control-click, shows a menu for what is under it. */
     if (pointer->button == WH_BUTTON_SECONDARY) {
         if (pointer->kind == WH_POINTER_DOWN) context_menu(app, at, pointer);
@@ -436,9 +422,6 @@ void on_focus(void *context, bool focused)
     app_state *app = context;
     if (!app->ime) return;
     app->focused = focused;
-#ifdef IDE_GAME_PREVIEW
-    if (!focused && app->preview_focus) preview_focus(app, false);
-#endif
     keys_focus(app, focused);
     if (focused) ime_context_focus(app->ime);
     else {

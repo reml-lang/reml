@@ -110,25 +110,6 @@ get_filename_component(ide_reml_cli "${CMAKE_CURRENT_SOURCE_DIR}/../../../tools/
 set(IDE_REML_CLI "${ide_reml_cli}" CACHE FILEPATH "The reml command the IDE runs by default")
 
 add_executable(reml-ide MACOSX_BUNDLE app/main.c app/menus.c app/context_menu.c app/tree_view.c app/box.c app/find.c app/analysis.c app/documents.c app/selftest.c app/view.c app/input.c app/settings_apply.c app/tree_sync.c app/edit_commands.c app/keys.c app/input_source.c app/vim.c app/emacs.c)
-option(IDE_GAME_PREVIEW "下部ペインでゲームの固定更新と描画を試す" OFF)
-if(IDE_GAME_PREVIEW)
-    find_program(IDE_RUSTC rustc REQUIRED)
-    get_filename_component(gui_src "${CMAKE_CURRENT_SOURCE_DIR}/../../../runtime/profiles/gui/src" ABSOLUTE)
-    set(preview_lib "${CMAKE_CURRENT_BINARY_DIR}/libreml_preview.a")
-    add_custom_command(OUTPUT "${preview_lib}"
-        COMMAND "${IDE_RUSTC}" --edition=2021 --crate-type staticlib -C opt-level=2
-                "${gui_src}/preview.rs" -o "${preview_lib}"
-        DEPENDS "${gui_src}/preview.rs" "${gui_src}/game/clock.rs" "${gui_src}/game/scene.rs"
-                "${gui_src}/frame.rs" "${gui_src}/frame/commands.rs" "${gui_src}/frame/resources.rs"
-        VERBATIM)
-    target_sources(reml-ide PRIVATE app/game_preview.c "${preview_lib}")
-    target_link_libraries(reml-ide PRIVATE "${preview_lib}")
-    target_compile_definitions(reml-ide PRIVATE IDE_GAME_PREVIEW)
-    if(BUILD_TESTING)
-        add_test(NAME ide_game_preview COMMAND reml-ide --game-preview test)
-        set_tests_properties(ide_game_preview PROPERTIES TIMEOUT 15)
-    endif()
-endif()
 target_compile_definitions(reml-ide PRIVATE IDE_REML_CLI="${IDE_REML_CLI}" IDE_REML_LSP="${IDE_REML_LSP}")
 target_link_libraries(reml-ide PRIVATE ide_editor uicomponents::core windowhost::windowhost libcocoa::libcocoa
     filedialogbridge::filedialogbridge "-framework ImageIO" "-framework Carbon")

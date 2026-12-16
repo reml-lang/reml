@@ -7,14 +7,6 @@
 /* What the parts of the application call in each other. The ones whose bodies
  * are in main.c stay there until their own part is moved out. */
 
-#ifdef IDE_GAME_PREVIEW
-void preview_open(app_state *app);
-void preview_close(app_state *app);
-void preview_focus(app_state *app, bool active);
-void preview_paint(app_state *app, uisurface_rect area);
-bool preview_key(app_state *app, const wh_key *key);
-void preview_check(void *context);
-#endif
 void install_menus(app_state *app);
 void context_menu(app_state *app, layout at, const wh_pointer *pointer);
 

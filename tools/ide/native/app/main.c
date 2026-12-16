@@ -247,9 +247,6 @@ static void start(void *context)
     app->box = palette_create(wh_macos_content_view(app->window), &box_actions, app);
     if (!app->box) fail("input box");
 
-#ifdef IDE_GAME_PREVIEW
-    if (app->preview_test || app->preview_requested) preview_open(app);
-#endif
     install_menus(app);
     libcocoa_application_set_termination_callback(may_terminate, app);
     if (!app->window_snapshot) {
@@ -297,12 +294,6 @@ int main(int argc, char **argv)
         else if (!strcmp(name, "--lines")) lines = atoi(value);
         else if (!strcmp(name, "--snapshot")) snapshot_path = value;
         else if (!strcmp(name, "--type-test")) app.type_test = atoi(value) != 0;
-#ifdef IDE_GAME_PREVIEW
-        else if (!strcmp(name, "--game-preview")) {
-            app.preview_test = !strcmp(value, "test");
-            app.preview_requested = !strcmp(value, "1");
-        }
-#endif
         else if (!strcmp(name, "--run-test")) app.run_test = value;
         else if (!strcmp(name, "--highlight")) plain = !atoi(value);
         else if (!strcmp(name, "--line-numbers")) unnumbered = !atoi(value);
@@ -320,12 +311,7 @@ int main(int argc, char **argv)
     editor_set_read_only(app.panel, theme_get(0, true)->panel);
     editor_set_highlighter(app.panel, panel_colors, &app);
     app.settings = settings_default();
-#ifdef IDE_GAME_PREVIEW
-    const bool preview_test = app.preview_test;
-#else
-    const bool preview_test = false;
-#endif
-    if (!preview_test && !app.bench_total && !app.type_test && !app.run_test && !snapshot_path && !app.window_snapshot) {
+    if (!app.bench_total && !app.type_test && !app.run_test && !snapshot_path && !app.window_snapshot) {
         const char *domain = getenv("REML_IDE_SETTINGS");
         app.settings_domain = domain && *domain ? domain : "dev.reml.ide.native";
         app.settings = settings_load(app.settings_domain);

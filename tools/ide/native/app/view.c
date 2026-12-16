@@ -555,10 +555,6 @@ void frame(app_state *app)
     palette_place(app->box, at.editor.x, at.editor.y, at.editor.width);
     if (app->panel_shown) {
         editor_set_frame(app->panel, at.panel.x, at.panel.y, at.panel.width, at.panel.height);
-#ifdef IDE_GAME_PREVIEW
-        if (app->preview) preview_paint(app, at.panel);
-        else
-#endif
         editor_render(app->panel, app->surface);
         const uisurface_rect line = {at.panel.x, at.panel.y - 1, at.panel.width, 1};
         rows_paint(app->list_painter, app->surface, line, 0, NULL, 0, app->theme->separator);

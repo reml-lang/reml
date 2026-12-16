@@ -162,15 +162,6 @@ typedef struct {
     output_filter filter;
     double job_started;
     const char *run_test;
-#ifdef IDE_GAME_PREVIEW
-    void *preview;
-    libcocoa_ref preview_timer;
-    libcocoa_watch *preview_watch;
-    double preview_start;
-    bool preview_focus, preview_test, preview_requested;
-    uint64_t preview_tick;
-    int32_t preview_position;
-#endif
     const char *window_snapshot; /* Writes the whole window as a picture and quits. */
     char *snap_select;           /* Paths to select in the file list for it, comma separated. */
     bool snap_focus;             /* and whether the file list has the keys. */
