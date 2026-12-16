@@ -645,7 +645,15 @@ fn build_plan(
         {
             object_args.push(format!("-mtriple={}", target.triple()));
         }
-        object_args.extend([path(&llvm), "-o".into(), path(&object)]);
+        // Optimized builds compile the IR the backend produced with its `opt` pipeline;
+        // `--optimization 0` keeps compiling the IR as emitted.
+        let optimized = workspace.join("module.opt.ll");
+        let optimize = options.optimization != "0";
+        object_args.extend([
+            path(if optimize { &optimized } else { &llvm }),
+            "-o".into(),
+            path(&object),
+        ]);
         let mut backend_args = vec![
             "--mir".into(),
             path(&mir),
@@ -658,6 +666,9 @@ fn build_plan(
             "--opt-level".into(),
             options.optimization.clone(),
         ];
+        if optimize {
+            backend_args.extend(["--emit-optimized-llvm".into(), path(&optimized)]);
+        }
         if let Some(mlir) = &selected.mlir {
             backend_args.extend([
                 "--experimental-mlir".into(),
