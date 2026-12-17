@@ -328,22 +328,39 @@ REML_WEAK int reml_collection_key_order_in(const void* collection, uintptr_t lhs
 }
 
 /*
- * Map storage: a persistent AVL tree. Versions of a map share every subtree an update does not
- * touch, so insert copies O(log n) nodes and lookup is O(log n). Nodes are immutable once
- * published and reference counted, so versions can be read from several threads. A node owns
- * one reference to its key and value.
+ * Map/Set storage: a persistent B-tree (max 11 keys / 12 children per node).
+ * Versions share every subtree an update does not touch, so insert/remove copy O(log_B n) nodes
+ * and lookup is O(log n) with cache-local binary search inside each node.
+ * Leaf nodes omit the `children` array to save memory. Nodes are immutable once published and
+ * reference counted; each node owns one reference to its keys, values, and children.
  */
-struct reml_map_node {
-    uintptr_t key;
-    uintptr_t value;
-    reml_map_node_t* left;
-    reml_map_node_t* right;
-    int32_t height;
-    atomic_size_t refs;
+enum {
+    REML_BTREE_MAX = 11,
+    REML_BTREE_MIN = 5,
+    REML_BTREE_MID = 6,
 };
 
-static int32_t reml_map_height(const reml_map_node_t* node) {
-    return node == NULL ? 0 : node->height;
+struct reml_map_node {
+    atomic_size_t refs;
+    uint16_t count;
+    uint8_t is_leaf;
+    uintptr_t keys[REML_BTREE_MAX];
+    uintptr_t values[REML_BTREE_MAX];
+    reml_map_node_t* children[REML_BTREE_MAX + 1];
+};
+
+static reml_map_node_t* reml_map_node_alloc(bool is_leaf, uint16_t count) {
+    size_t size = is_leaf
+        ? offsetof(reml_map_node_t, children)
+        : sizeof(reml_map_node_t);
+    reml_map_node_t* node = (reml_map_node_t*)malloc(size);
+    if (node == NULL) {
+        panic("Map node allocation failed");
+    }
+    atomic_init(&node->refs, 1);
+    node->count = count;
+    node->is_leaf = is_leaf ? 1 : 0;
+    return node;
 }
 
 static reml_map_node_t* reml_map_node_retain(reml_map_node_t* node) {
@@ -358,82 +375,254 @@ void reml_map_tree_release(reml_map_node_t* node) {
         if (atomic_fetch_sub_explicit(&node->refs, 1, memory_order_acq_rel) != 1) {
             return;
         }
-        reml_map_node_t* left = node->left;
-        reml_map_node_t* right = node->right;
-        dec_ref((void*)node->key);
-        dec_ref((void*)node->value);
+        uint16_t count = node->count;
+        for (uint16_t i = 0; i < count; ++i) {
+            dec_ref((void*)node->keys[i]);
+            dec_ref((void*)node->values[i]);
+        }
+        if (node->is_leaf) {
+            free(node);
+            return;
+        }
+        for (uint16_t i = 0; i < count; ++i) {
+            reml_map_tree_release(node->children[i]);
+        }
+        reml_map_node_t* tail = node->children[count];
         free(node);
-        // Recurse on one side and loop on the other. The tree is balanced, so depth stays small.
-        reml_map_tree_release(left);
-        node = right;
+        node = tail;
     }
 }
 
-/** Creates a node that takes over the caller's references to `left` and `right`. */
-static reml_map_node_t* reml_map_node_make(
-    uintptr_t key, uintptr_t value, reml_map_node_t* left, reml_map_node_t* right
+static uint16_t reml_map_node_search(
+    const reml_map_node_t* node, uintptr_t key,
+    const reml_collection_key_layout_t* layout, bool* found
 ) {
-    reml_map_node_t* node = (reml_map_node_t*)malloc(sizeof(reml_map_node_t));
+    uint16_t lo = 0;
+    uint16_t hi = node->count;
+    while (lo < hi) {
+        uint16_t mid = lo + (uint16_t)((hi - lo) >> 1);
+        int order = reml_collection_key_order_with_layout(layout, key, node->keys[mid]);
+        if (order == 0) {
+            *found = true;
+            return mid;
+        }
+        if (order < 0) {
+            hi = mid;
+        } else {
+            lo = (uint16_t)(mid + 1);
+        }
+    }
+    *found = false;
+    return lo;
+}
+
+static reml_map_node_t* reml_btree_clone_replace_value(
+    const reml_map_node_t* node, uint16_t pos, uintptr_t value
+) {
+    uint16_t count = node->count;
+    bool is_leaf = node->is_leaf != 0;
+    reml_map_node_t* copy = reml_map_node_alloc(is_leaf, count);
+    for (uint16_t i = 0; i < count; ++i) {
+        copy->keys[i] = node->keys[i];
+        inc_ref((void*)copy->keys[i]);
+        copy->values[i] = i == pos ? value : node->values[i];
+        inc_ref((void*)copy->values[i]);
+    }
+    if (!is_leaf) {
+        for (uint16_t i = 0; i <= count; ++i) {
+            copy->children[i] = reml_map_node_retain(node->children[i]);
+        }
+    }
+    return copy;
+}
+
+/** Replaces `children[pos]` with `new_child` (transfers caller's reference to `new_child`). */
+static reml_map_node_t* reml_btree_clone_replace_child(
+    const reml_map_node_t* node, uint16_t pos, reml_map_node_t* new_child
+) {
+    uint16_t count = node->count;
+    reml_map_node_t* copy = reml_map_node_alloc(false, count);
+    for (uint16_t i = 0; i < count; ++i) {
+        copy->keys[i] = node->keys[i];
+        copy->values[i] = node->values[i];
+        inc_ref((void*)copy->keys[i]);
+        inc_ref((void*)copy->values[i]);
+    }
+    for (uint16_t i = 0; i <= count; ++i) {
+        copy->children[i] = i == pos ? new_child : reml_map_node_retain(node->children[i]);
+    }
+    return copy;
+}
+
+typedef struct {
+    reml_map_node_t* node;
+    bool split;
+    uintptr_t split_key;
+    uintptr_t split_value;
+    reml_map_node_t* right;
+} reml_btree_insert_res_t;
+
+static reml_btree_insert_res_t reml_btree_insert(
+    const reml_map_node_t* node, uintptr_t key, uintptr_t value,
+    const reml_collection_key_layout_t* layout
+) {
+    reml_btree_insert_res_t res = {NULL, false, 0, 0, NULL};
     if (node == NULL) {
-        panic("Map node allocation failed");
+        reml_map_node_t* leaf = reml_map_node_alloc(true, 1);
+        inc_ref((void*)key);
+        inc_ref((void*)value);
+        leaf->keys[0] = key;
+        leaf->values[0] = value;
+        res.node = leaf;
+        return res;
     }
-    inc_ref((void*)key);
-    inc_ref((void*)value);
-    node->key = key;
-    node->value = value;
-    node->left = left;
-    node->right = right;
-    int32_t lh = reml_map_height(left);
-    int32_t rh = reml_map_height(right);
-    node->height = (lh > rh ? lh : rh) + 1;
-    atomic_init(&node->refs, 1);
-    return node;
-}
 
-/** Builds a balanced node from a key, value and two subtrees. Takes over `left` and `right`. */
-static reml_map_node_t* reml_map_node_balance(
-    uintptr_t key, uintptr_t value, reml_map_node_t* left, reml_map_node_t* right
-) {
-    int32_t lh = reml_map_height(left);
-    int32_t rh = reml_map_height(right);
-    if (lh > rh + 1) {
-        reml_map_node_t* result;
-        if (reml_map_height(left->left) >= reml_map_height(left->right)) {
-            result = reml_map_node_make(
-                left->key, left->value, reml_map_node_retain(left->left),
-                reml_map_node_make(key, value, reml_map_node_retain(left->right), right));
-        } else {
-            reml_map_node_t* mid = left->right;
-            result = reml_map_node_make(
-                mid->key, mid->value,
-                reml_map_node_make(
-                    left->key, left->value, reml_map_node_retain(left->left),
-                    reml_map_node_retain(mid->left)),
-                reml_map_node_make(key, value, reml_map_node_retain(mid->right), right));
-        }
-        reml_map_tree_release(left);
-        return result;
+    bool found = false;
+    uint16_t pos = reml_map_node_search(node, key, layout, &found);
+    if (found) {
+        // Keep the stored key, as an update of an existing key always has.
+        res.node = reml_btree_clone_replace_value(node, pos, value);
+        return res;
     }
-    if (rh > lh + 1) {
-        reml_map_node_t* result;
-        if (reml_map_height(right->right) >= reml_map_height(right->left)) {
-            result = reml_map_node_make(
-                right->key, right->value,
-                reml_map_node_make(key, value, left, reml_map_node_retain(right->left)),
-                reml_map_node_retain(right->right));
-        } else {
-            reml_map_node_t* mid = right->left;
-            result = reml_map_node_make(
-                mid->key, mid->value,
-                reml_map_node_make(key, value, left, reml_map_node_retain(mid->left)),
-                reml_map_node_make(
-                    right->key, right->value, reml_map_node_retain(mid->right),
-                    reml_map_node_retain(right->right)));
+
+    uint16_t count = node->count;
+    if (node->is_leaf) {
+        if (count < REML_BTREE_MAX) {
+            reml_map_node_t* leaf = reml_map_node_alloc(true, (uint16_t)(count + 1));
+            for (uint16_t i = 0; i < pos; ++i) {
+                leaf->keys[i] = node->keys[i];
+                leaf->values[i] = node->values[i];
+                inc_ref((void*)leaf->keys[i]);
+                inc_ref((void*)leaf->values[i]);
+            }
+            inc_ref((void*)key);
+            inc_ref((void*)value);
+            leaf->keys[pos] = key;
+            leaf->values[pos] = value;
+            for (uint16_t i = pos; i < count; ++i) {
+                leaf->keys[i + 1] = node->keys[i];
+                leaf->values[i + 1] = node->values[i];
+                inc_ref((void*)leaf->keys[i + 1]);
+                inc_ref((void*)leaf->values[i + 1]);
+            }
+            res.node = leaf;
+            return res;
         }
-        reml_map_tree_release(right);
-        return result;
+
+        uintptr_t tmp_keys[REML_BTREE_MAX + 1];
+        uintptr_t tmp_vals[REML_BTREE_MAX + 1];
+        for (uint16_t i = 0; i < pos; ++i) {
+            tmp_keys[i] = node->keys[i];
+            tmp_vals[i] = node->values[i];
+            inc_ref((void*)tmp_keys[i]);
+            inc_ref((void*)tmp_vals[i]);
+        }
+        inc_ref((void*)key);
+        inc_ref((void*)value);
+        tmp_keys[pos] = key;
+        tmp_vals[pos] = value;
+        for (uint16_t i = pos; i < count; ++i) {
+            tmp_keys[i + 1] = node->keys[i];
+            tmp_vals[i + 1] = node->values[i];
+            inc_ref((void*)tmp_keys[i + 1]);
+            inc_ref((void*)tmp_vals[i + 1]);
+        }
+
+        reml_map_node_t* left = reml_map_node_alloc(true, REML_BTREE_MID);
+        for (uint16_t i = 0; i < REML_BTREE_MID; ++i) {
+            left->keys[i] = tmp_keys[i];
+            left->values[i] = tmp_vals[i];
+        }
+        uint16_t right_count = (uint16_t)(REML_BTREE_MAX + 1 - REML_BTREE_MID - 1);
+        reml_map_node_t* right = reml_map_node_alloc(true, right_count);
+        for (uint16_t i = 0; i < right_count; ++i) {
+            right->keys[i] = tmp_keys[REML_BTREE_MID + 1 + i];
+            right->values[i] = tmp_vals[REML_BTREE_MID + 1 + i];
+        }
+        res.node = left;
+        res.split = true;
+        res.split_key = tmp_keys[REML_BTREE_MID];
+        res.split_value = tmp_vals[REML_BTREE_MID];
+        res.right = right;
+        return res;
     }
-    return reml_map_node_make(key, value, left, right);
+
+    reml_btree_insert_res_t child_res =
+        reml_btree_insert(node->children[pos], key, value, layout);
+    if (!child_res.split) {
+        res.node = reml_btree_clone_replace_child(node, pos, child_res.node);
+        return res;
+    }
+
+    if (count < REML_BTREE_MAX) {
+        reml_map_node_t* internal = reml_map_node_alloc(false, (uint16_t)(count + 1));
+        for (uint16_t i = 0; i < pos; ++i) {
+            internal->keys[i] = node->keys[i];
+            internal->values[i] = node->values[i];
+            inc_ref((void*)internal->keys[i]);
+            inc_ref((void*)internal->values[i]);
+            internal->children[i] = reml_map_node_retain(node->children[i]);
+        }
+        internal->keys[pos] = child_res.split_key;
+        internal->values[pos] = child_res.split_value;
+        internal->children[pos] = child_res.node;
+        internal->children[pos + 1] = child_res.right;
+        for (uint16_t i = pos; i < count; ++i) {
+            internal->keys[i + 1] = node->keys[i];
+            internal->values[i + 1] = node->values[i];
+            inc_ref((void*)internal->keys[i + 1]);
+            inc_ref((void*)internal->values[i + 1]);
+            internal->children[i + 2] = reml_map_node_retain(node->children[i + 1]);
+        }
+        res.node = internal;
+        return res;
+    }
+
+    uintptr_t tmp_keys[REML_BTREE_MAX + 1];
+    uintptr_t tmp_vals[REML_BTREE_MAX + 1];
+    reml_map_node_t* tmp_children[REML_BTREE_MAX + 2];
+    for (uint16_t i = 0; i < pos; ++i) {
+        tmp_keys[i] = node->keys[i];
+        tmp_vals[i] = node->values[i];
+        inc_ref((void*)tmp_keys[i]);
+        inc_ref((void*)tmp_vals[i]);
+        tmp_children[i] = reml_map_node_retain(node->children[i]);
+    }
+    tmp_keys[pos] = child_res.split_key;
+    tmp_vals[pos] = child_res.split_value;
+    tmp_children[pos] = child_res.node;
+    tmp_children[pos + 1] = child_res.right;
+    for (uint16_t i = pos; i < count; ++i) {
+        tmp_keys[i + 1] = node->keys[i];
+        tmp_vals[i + 1] = node->values[i];
+        inc_ref((void*)tmp_keys[i + 1]);
+        inc_ref((void*)tmp_vals[i + 1]);
+        tmp_children[i + 2] = reml_map_node_retain(node->children[i + 1]);
+    }
+
+    reml_map_node_t* left = reml_map_node_alloc(false, REML_BTREE_MID);
+    for (uint16_t i = 0; i < REML_BTREE_MID; ++i) {
+        left->keys[i] = tmp_keys[i];
+        left->values[i] = tmp_vals[i];
+        left->children[i] = tmp_children[i];
+    }
+    left->children[REML_BTREE_MID] = tmp_children[REML_BTREE_MID];
+
+    uint16_t right_count = (uint16_t)(REML_BTREE_MAX + 1 - REML_BTREE_MID - 1);
+    reml_map_node_t* right = reml_map_node_alloc(false, right_count);
+    for (uint16_t i = 0; i < right_count; ++i) {
+        right->keys[i] = tmp_keys[REML_BTREE_MID + 1 + i];
+        right->values[i] = tmp_vals[REML_BTREE_MID + 1 + i];
+        right->children[i] = tmp_children[REML_BTREE_MID + 1 + i];
+    }
+    right->children[right_count] = tmp_children[REML_BTREE_MAX + 1];
+
+    res.node = left;
+    res.split = true;
+    res.split_key = tmp_keys[REML_BTREE_MID];
+    res.split_value = tmp_vals[REML_BTREE_MID];
+    res.right = right;
+    return res;
 }
 
 /** Returns a new tree with the key bound to the value. The input tree is not consumed. */
@@ -441,39 +630,231 @@ static reml_map_node_t* reml_map_node_insert(
     const reml_map_node_t* node, uintptr_t key, uintptr_t value,
     const reml_collection_key_layout_t* layout
 ) {
-    if (node == NULL) {
-        return reml_map_node_make(key, value, NULL, NULL);
+    reml_btree_insert_res_t res = reml_btree_insert(node, key, value, layout);
+    if (!res.split) {
+        return res.node;
     }
-    int order = reml_collection_key_order_with_layout(layout, key, node->key);
-    if (order == 0) {
-        // Keep the stored key, as an update of an existing key always has.
-        return reml_map_node_make(
-            node->key, value, reml_map_node_retain(node->left), reml_map_node_retain(node->right));
-    }
-    if (order < 0) {
-        return reml_map_node_balance(
-            node->key, node->value, reml_map_node_insert(node->left, key, value, layout),
-            reml_map_node_retain(node->right));
-    }
-    return reml_map_node_balance(
-        node->key, node->value, reml_map_node_retain(node->left),
-        reml_map_node_insert(node->right, key, value, layout));
+    reml_map_node_t* root = reml_map_node_alloc(false, 1);
+    root->keys[0] = res.split_key;
+    root->values[0] = res.split_value;
+    root->children[0] = res.node;
+    root->children[1] = res.right;
+    return root;
 }
 
-static reml_map_node_t* reml_map_node_remove_min(
+/**
+ * Rebalances `parent` after `children[idx]` was replaced by `child` (which may have
+ * `child->count < REML_BTREE_MIN`). Takes ownership of `child`.
+ */
+static reml_map_node_t* reml_btree_fix_underflow(
+    const reml_map_node_t* parent, uint16_t idx, reml_map_node_t* child
+) {
+    if (child->count >= REML_BTREE_MIN) {
+        return reml_btree_clone_replace_child(parent, idx, child);
+    }
+
+    uint16_t pcount = parent->count;
+    bool child_leaf = child->is_leaf != 0;
+
+    // 1. Borrow from left sibling if it has > REML_BTREE_MIN keys.
+    if (idx > 0 && parent->children[idx - 1]->count > REML_BTREE_MIN) {
+        const reml_map_node_t* left = parent->children[idx - 1];
+        uint16_t lcount = left->count;
+        uint16_t ccount = child->count;
+
+        reml_map_node_t* new_left = reml_map_node_alloc(child_leaf, (uint16_t)(lcount - 1));
+        for (uint16_t i = 0; i < lcount - 1; ++i) {
+            new_left->keys[i] = left->keys[i];
+            new_left->values[i] = left->values[i];
+            inc_ref((void*)new_left->keys[i]);
+            inc_ref((void*)new_left->values[i]);
+        }
+        if (!child_leaf) {
+            for (uint16_t i = 0; i <= lcount - 1; ++i) {
+                new_left->children[i] = reml_map_node_retain(left->children[i]);
+            }
+        }
+
+        reml_map_node_t* new_child = reml_map_node_alloc(child_leaf, (uint16_t)(ccount + 1));
+        new_child->keys[0] = parent->keys[idx - 1];
+        new_child->values[0] = parent->values[idx - 1];
+        inc_ref((void*)new_child->keys[0]);
+        inc_ref((void*)new_child->values[0]);
+        for (uint16_t i = 0; i < ccount; ++i) {
+            new_child->keys[i + 1] = child->keys[i];
+            new_child->values[i + 1] = child->values[i];
+            inc_ref((void*)new_child->keys[i + 1]);
+            inc_ref((void*)new_child->values[i + 1]);
+        }
+        if (!child_leaf) {
+            new_child->children[0] = reml_map_node_retain(left->children[lcount]);
+            for (uint16_t i = 0; i <= ccount; ++i) {
+                new_child->children[i + 1] = reml_map_node_retain(child->children[i]);
+            }
+        }
+
+        reml_map_node_t* new_parent = reml_map_node_alloc(false, pcount);
+        for (uint16_t i = 0; i < pcount; ++i) {
+            if (i == idx - 1) {
+                new_parent->keys[i] = left->keys[lcount - 1];
+                new_parent->values[i] = left->values[lcount - 1];
+            } else {
+                new_parent->keys[i] = parent->keys[i];
+                new_parent->values[i] = parent->values[i];
+            }
+            inc_ref((void*)new_parent->keys[i]);
+            inc_ref((void*)new_parent->values[i]);
+        }
+        for (uint16_t i = 0; i <= pcount; ++i) {
+            if (i == idx - 1) {
+                new_parent->children[i] = new_left;
+            } else if (i == idx) {
+                new_parent->children[i] = new_child;
+            } else {
+                new_parent->children[i] = reml_map_node_retain(parent->children[i]);
+            }
+        }
+        reml_map_tree_release(child);
+        return new_parent;
+    }
+
+    // 2. Borrow from right sibling if it has > REML_BTREE_MIN keys.
+    if (idx < pcount && parent->children[idx + 1]->count > REML_BTREE_MIN) {
+        const reml_map_node_t* right = parent->children[idx + 1];
+        uint16_t rcount = right->count;
+        uint16_t ccount = child->count;
+
+        reml_map_node_t* new_child = reml_map_node_alloc(child_leaf, (uint16_t)(ccount + 1));
+        for (uint16_t i = 0; i < ccount; ++i) {
+            new_child->keys[i] = child->keys[i];
+            new_child->values[i] = child->values[i];
+            inc_ref((void*)new_child->keys[i]);
+            inc_ref((void*)new_child->values[i]);
+        }
+        new_child->keys[ccount] = parent->keys[idx];
+        new_child->values[ccount] = parent->values[idx];
+        inc_ref((void*)new_child->keys[ccount]);
+        inc_ref((void*)new_child->values[ccount]);
+        if (!child_leaf) {
+            for (uint16_t i = 0; i <= ccount; ++i) {
+                new_child->children[i] = reml_map_node_retain(child->children[i]);
+            }
+            new_child->children[ccount + 1] = reml_map_node_retain(right->children[0]);
+        }
+
+        reml_map_node_t* new_right = reml_map_node_alloc(child_leaf, (uint16_t)(rcount - 1));
+        for (uint16_t i = 0; i < rcount - 1; ++i) {
+            new_right->keys[i] = right->keys[i + 1];
+            new_right->values[i] = right->values[i + 1];
+            inc_ref((void*)new_right->keys[i]);
+            inc_ref((void*)new_right->values[i]);
+        }
+        if (!child_leaf) {
+            for (uint16_t i = 0; i <= rcount - 1; ++i) {
+                new_right->children[i] = reml_map_node_retain(right->children[i + 1]);
+            }
+        }
+
+        reml_map_node_t* new_parent = reml_map_node_alloc(false, pcount);
+        for (uint16_t i = 0; i < pcount; ++i) {
+            if (i == idx) {
+                new_parent->keys[i] = right->keys[0];
+                new_parent->values[i] = right->values[0];
+            } else {
+                new_parent->keys[i] = parent->keys[i];
+                new_parent->values[i] = parent->values[i];
+            }
+            inc_ref((void*)new_parent->keys[i]);
+            inc_ref((void*)new_parent->values[i]);
+        }
+        for (uint16_t i = 0; i <= pcount; ++i) {
+            if (i == idx) {
+                new_parent->children[i] = new_child;
+            } else if (i == idx + 1) {
+                new_parent->children[i] = new_right;
+            } else {
+                new_parent->children[i] = reml_map_node_retain(parent->children[i]);
+            }
+        }
+        reml_map_tree_release(child);
+        return new_parent;
+    }
+
+    // 3. Merge with a sibling + separator key from parent.
+    uint16_t merge_idx = idx > 0 ? (uint16_t)(idx - 1) : idx;
+    const reml_map_node_t* left = idx > 0 ? parent->children[idx - 1] : child;
+    const reml_map_node_t* right = idx > 0 ? child : parent->children[idx + 1];
+    uint16_t lcount = left->count;
+    uint16_t rcount = right->count;
+    uint16_t mcount = (uint16_t)(lcount + 1 + rcount);
+
+    reml_map_node_t* merged = reml_map_node_alloc(child_leaf, mcount);
+    for (uint16_t i = 0; i < lcount; ++i) {
+        merged->keys[i] = left->keys[i];
+        merged->values[i] = left->values[i];
+        inc_ref((void*)merged->keys[i]);
+        inc_ref((void*)merged->values[i]);
+    }
+    merged->keys[lcount] = parent->keys[merge_idx];
+    merged->values[lcount] = parent->values[merge_idx];
+    inc_ref((void*)merged->keys[lcount]);
+    inc_ref((void*)merged->values[lcount]);
+    for (uint16_t i = 0; i < rcount; ++i) {
+        merged->keys[lcount + 1 + i] = right->keys[i];
+        merged->values[lcount + 1 + i] = right->values[i];
+        inc_ref((void*)merged->keys[lcount + 1 + i]);
+        inc_ref((void*)merged->values[lcount + 1 + i]);
+    }
+    if (!child_leaf) {
+        for (uint16_t i = 0; i <= lcount; ++i) {
+            merged->children[i] = reml_map_node_retain(left->children[i]);
+        }
+        for (uint16_t i = 0; i <= rcount; ++i) {
+            merged->children[lcount + 1 + i] = reml_map_node_retain(right->children[i]);
+        }
+    }
+
+    reml_map_node_t* new_parent = reml_map_node_alloc(false, (uint16_t)(pcount - 1));
+    for (uint16_t i = 0; i < merge_idx; ++i) {
+        new_parent->keys[i] = parent->keys[i];
+        new_parent->values[i] = parent->values[i];
+        inc_ref((void*)new_parent->keys[i]);
+        inc_ref((void*)new_parent->values[i]);
+        new_parent->children[i] = reml_map_node_retain(parent->children[i]);
+    }
+    new_parent->children[merge_idx] = merged;
+    for (uint16_t i = merge_idx + 1; i < pcount; ++i) {
+        new_parent->keys[i - 1] = parent->keys[i];
+        new_parent->values[i - 1] = parent->values[i];
+        inc_ref((void*)new_parent->keys[i - 1]);
+        inc_ref((void*)new_parent->values[i - 1]);
+        new_parent->children[i] = reml_map_node_retain(parent->children[i + 1]);
+    }
+    reml_map_tree_release(child);
+    return new_parent;
+}
+
+static reml_map_node_t* reml_btree_remove_min(
     const reml_map_node_t* node, uintptr_t* min_key, uintptr_t* min_value
 ) {
-    if (node->left == NULL) {
-        *min_key = node->key;
-        *min_value = node->value;
-        return reml_map_node_retain(node->right);
+    uint16_t count = node->count;
+    if (node->is_leaf) {
+        *min_key = node->keys[0];
+        *min_value = node->values[0];
+        reml_map_node_t* leaf = reml_map_node_alloc(true, (uint16_t)(count - 1));
+        for (uint16_t i = 1; i < count; ++i) {
+            leaf->keys[i - 1] = node->keys[i];
+            leaf->values[i - 1] = node->values[i];
+            inc_ref((void*)leaf->keys[i - 1]);
+            inc_ref((void*)leaf->values[i - 1]);
+        }
+        return leaf;
     }
-    reml_map_node_t* new_left = reml_map_node_remove_min(node->left, min_key, min_value);
-    return reml_map_node_balance(
-        node->key, node->value, new_left, reml_map_node_retain(node->right));
+    reml_map_node_t* new_left = reml_btree_remove_min(node->children[0], min_key, min_value);
+    return reml_btree_fix_underflow(node, 0, new_left);
 }
 
-static reml_map_node_t* reml_map_node_remove(
+static reml_map_node_t* reml_btree_remove(
     const reml_map_node_t* node, uintptr_t key, const reml_collection_key_layout_t* layout,
     bool* found, uintptr_t* removed_value
 ) {
@@ -482,38 +863,88 @@ static reml_map_node_t* reml_map_node_remove(
         *removed_value = 0;
         return NULL;
     }
-    int order = reml_collection_key_order_with_layout(layout, key, node->key);
-    if (order < 0) {
-        reml_map_node_t* new_left =
-            reml_map_node_remove(node->left, key, layout, found, removed_value);
-        if (!*found) {
+    bool hit = false;
+    uint16_t pos = reml_map_node_search(node, key, layout, &hit);
+    uint16_t count = node->count;
+    if (node->is_leaf) {
+        if (!hit) {
+            *found = false;
+            *removed_value = 0;
             return NULL;
         }
-        return reml_map_node_balance(
-            node->key, node->value, new_left, reml_map_node_retain(node->right));
+        *found = true;
+        *removed_value = node->values[pos];
+        reml_map_node_t* leaf = reml_map_node_alloc(true, (uint16_t)(count - 1));
+        for (uint16_t i = 0; i < pos; ++i) {
+            leaf->keys[i] = node->keys[i];
+            leaf->values[i] = node->values[i];
+            inc_ref((void*)leaf->keys[i]);
+            inc_ref((void*)leaf->values[i]);
+        }
+        for (uint16_t i = pos + 1; i < count; ++i) {
+            leaf->keys[i - 1] = node->keys[i];
+            leaf->values[i - 1] = node->values[i];
+            inc_ref((void*)leaf->keys[i - 1]);
+            inc_ref((void*)leaf->values[i - 1]);
+        }
+        return leaf;
     }
-    if (order > 0) {
+
+    if (hit) {
+        *found = true;
+        *removed_value = node->values[pos];
+        uintptr_t succ_key = 0;
+        uintptr_t succ_val = 0;
         reml_map_node_t* new_right =
-            reml_map_node_remove(node->right, key, layout, found, removed_value);
-        if (!*found) {
-            return NULL;
+            reml_btree_remove_min(node->children[pos + 1], &succ_key, &succ_val);
+        reml_map_node_t* replaced = reml_map_node_alloc(false, count);
+        for (uint16_t i = 0; i < count; ++i) {
+            if (i == pos) {
+                replaced->keys[i] = succ_key;
+                replaced->values[i] = succ_val;
+            } else {
+                replaced->keys[i] = node->keys[i];
+                replaced->values[i] = node->values[i];
+            }
+            inc_ref((void*)replaced->keys[i]);
+            inc_ref((void*)replaced->values[i]);
         }
-        return reml_map_node_balance(
-            node->key, node->value, reml_map_node_retain(node->left), new_right);
+        for (uint16_t i = 0; i <= count; ++i) {
+            replaced->children[i] =
+                i == pos + 1 ? new_right : reml_map_node_retain(node->children[i]);
+        }
+        if (new_right->count < REML_BTREE_MIN) {
+            reml_map_node_t* fixed =
+                reml_btree_fix_underflow(replaced, (uint16_t)(pos + 1), reml_map_node_retain(new_right));
+            reml_map_tree_release(replaced);
+            return fixed;
+        }
+        return replaced;
     }
-    *found = true;
-    *removed_value = node->value;
-    if (node->left == NULL) {
-        return reml_map_node_retain(node->right);
+
+    reml_map_node_t* new_child =
+        reml_btree_remove(node->children[pos], key, layout, found, removed_value);
+    if (!*found) {
+        return NULL;
     }
-    if (node->right == NULL) {
-        return reml_map_node_retain(node->left);
+    return reml_btree_fix_underflow(node, pos, new_child);
+}
+
+static reml_map_node_t* reml_map_node_remove(
+    const reml_map_node_t* node, uintptr_t key, const reml_collection_key_layout_t* layout,
+    bool* found, uintptr_t* removed_value
+) {
+    reml_map_node_t* new_root = reml_btree_remove(node, key, layout, found, removed_value);
+    if (!*found || new_root == NULL) {
+        return NULL;
     }
-    uintptr_t min_key = 0;
-    uintptr_t min_value = 0;
-    reml_map_node_t* new_right = reml_map_node_remove_min(node->right, &min_key, &min_value);
-    return reml_map_node_balance(
-        min_key, min_value, reml_map_node_retain(node->left), new_right);
+    if (new_root->count == 0) {
+        reml_map_node_t* promoted =
+            new_root->is_leaf ? NULL : reml_map_node_retain(new_root->children[0]);
+        reml_map_tree_release(new_root);
+        return promoted;
+    }
+    return new_root;
 }
 
 reml_map_node_t* reml_map_tree_retain(reml_map_node_t* root) {
@@ -532,14 +963,18 @@ bool reml_map_tree_find(
     uintptr_t* value_out
 ) {
     while (node != NULL) {
-        int order = reml_collection_key_order_with_layout(layout, key, node->key);
-        if (order == 0) {
+        bool found = false;
+        uint16_t pos = reml_map_node_search(node, key, layout, &found);
+        if (found) {
             if (value_out != NULL) {
-                *value_out = node->value;
+                *value_out = node->values[pos];
             }
             return true;
         }
-        node = order < 0 ? node->left : node->right;
+        if (node->is_leaf) {
+            return false;
+        }
+        node = node->children[pos];
     }
     return false;
 }
@@ -548,9 +983,19 @@ int64_t reml_map_tree_keys(const reml_map_node_t* node, uintptr_t* out) {
     if (node == NULL) {
         return 0;
     }
-    int64_t count = reml_map_tree_keys(node->left, out);
-    out[count++] = node->key;
-    return count + reml_map_tree_keys(node->right, out + count);
+    uint16_t count = node->count;
+    if (node->is_leaf) {
+        for (uint16_t i = 0; i < count; ++i) {
+            out[i] = node->keys[i];
+        }
+        return count;
+    }
+    int64_t total = 0;
+    for (uint16_t i = 0; i < count; ++i) {
+        total += reml_map_tree_keys(node->children[i], out + total);
+        out[total++] = node->keys[i];
+    }
+    return total + reml_map_tree_keys(node->children[count], out + total);
 }
 
 bool reml_map_find(void* map_ptr, uintptr_t key, uintptr_t* value_out) {
@@ -559,18 +1004,7 @@ bool reml_map_find(void* map_ptr, uintptr_t key, uintptr_t* value_out) {
         return false;
     }
     const reml_collection_key_layout_t* layout = reml_collection_key_layout(map);
-    const reml_map_node_t* node = map->root;
-    while (node != NULL) {
-        int order = reml_collection_key_order_with_layout(layout, key, node->key);
-        if (order == 0) {
-            if (value_out != NULL) {
-                *value_out = node->value;
-            }
-            return true;
-        }
-        node = order < 0 ? node->left : node->right;
-    }
-    return false;
+    return reml_map_tree_find(map->root, key, layout, value_out);
 }
 
 static reml_map_entry_t* reml_map_entry_new(uintptr_t key, uintptr_t value) {
@@ -590,10 +1024,20 @@ static void reml_map_entries_append(const reml_map_node_t* node, reml_map_entry_
     if (node == NULL) {
         return;
     }
-    reml_map_entries_append(node->left, tail);
-    **tail = reml_map_entry_new(node->key, node->value);
-    *tail = &(**tail)->next;
-    reml_map_entries_append(node->right, tail);
+    uint16_t count = node->count;
+    if (node->is_leaf) {
+        for (uint16_t i = 0; i < count; ++i) {
+            **tail = reml_map_entry_new(node->keys[i], node->values[i]);
+            *tail = &(**tail)->next;
+        }
+        return;
+    }
+    for (uint16_t i = 0; i < count; ++i) {
+        reml_map_entries_append(node->children[i], tail);
+        **tail = reml_map_entry_new(node->keys[i], node->values[i]);
+        *tail = &(**tail)->next;
+    }
+    reml_map_entries_append(node->children[count], tail);
 }
 
 reml_map_entry_t* reml_map_entries(void* map_ptr) {
