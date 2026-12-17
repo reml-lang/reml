@@ -1,15 +1,17 @@
 //! ネイティブ Slot、Buffer、Queue、ReadView、Table の所有参照と借用。
 
 use crate::{
-    dec_ref, inc_ref, reml_box_u64, reml_foreign_owner_new, reml_foreign_owner_payload_for,
-    reml_get_type_tag, reml_private_table_insert, reml_unbox_i64, REML_TAG_ARRAY, REML_TAG_INT,
-    REML_TAG_LIST,
+    dec_ref, inc_ref, reml_box_i64_shared, reml_box_u64, reml_foreign_owner_new,
+    reml_get_type_tag, reml_private_table_insert, reml_unbox_i64, REML_TAG_ARRAY,
+    REML_TAG_FOREIGN_OWNER, REML_TAG_INT, REML_TAG_LIST,
 };
 use reml_contracts::stdlib::v3::{BUFFER_FROM_ITER, ITER_COLLECT_BUFFER};
 use reml_contracts::stdlib::IteratorCollectorAudit;
+use std::cell::UnsafeCell;
 use std::collections::VecDeque;
 use std::ffi::c_void;
 use std::ptr;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 mod parallel;
@@ -48,6 +50,7 @@ impl Drop for OwnedValue {
 enum Items {
     Slot(OwnedValue),
     Values(Vec<OwnedValue>),
+    Ints(Vec<i64>),
     Bytes(Vec<u8>),
     Queue(VecDeque<OwnedValue>),
     Table(OwnedValue),
@@ -58,6 +61,7 @@ impl Items {
         match self {
             Self::Slot(_) => 1,
             Self::Values(values) => values.len(),
+            Self::Ints(ints) => ints.len(),
             Self::Bytes(bytes) => bytes.len(),
             Self::Queue(items) => items.len(),
             Self::Table(_) => unreachable!("Table には列の添字がない"),
@@ -115,6 +119,45 @@ impl StorageError {
     }
 }
 
+#[repr(C)]
+struct RemlObjectHeader {
+    refcount: AtomicU32,
+    type_tag: u32,
+}
+
+#[inline]
+unsafe fn owner_is_unique(owner: Value) -> bool {
+    let header = unsafe { &*owner.cast::<RemlObjectHeader>().sub(1) };
+    header.refcount.load(Ordering::Acquire) == 1
+}
+
+#[inline]
+unsafe fn signed_i64(value: Value) -> Option<i64> {
+    if !value.is_null()
+        && unsafe { reml_get_type_tag(value) } == REML_TAG_INT
+        && !unsafe { crate::reml_boxed_int_is_unsigned(value) }
+    {
+        Some(unsafe { reml_unbox_i64(value) })
+    } else {
+        None
+    }
+}
+
+fn promote_ints_to_values(ints: &[i64]) -> Result<Vec<OwnedValue>, StorageError> {
+    let mut values = Vec::new();
+    values
+        .try_reserve_exact(ints.len())
+        .map_err(|_| StorageError::Allocation)?;
+    for &v in ints {
+        let boxed = unsafe { reml_box_i64_shared(v) };
+        if boxed.is_null() {
+            return Err(StorageError::Allocation);
+        }
+        values.push(OwnedValue(boxed));
+    }
+    Ok(values)
+}
+
 #[derive(Default)]
 struct Permissions {
     readers: usize,
@@ -122,9 +165,14 @@ struct Permissions {
 }
 
 struct Location {
-    items: Mutex<Items>,
+    items: UnsafeCell<Items>,
+    items_lock: Mutex<()>,
     permissions: Mutex<Permissions>,
 }
+
+// `items` is only accessed either while `items_lock` is held or when `Arc::strong_count == 1`
+// and the single owning `reml_foreign_owner_t` has `refcount == 1`.
+unsafe impl Sync for Location {}
 
 enum LoanSource {
     Owner(Arc<Location>),
@@ -171,11 +219,12 @@ impl StorageHandle {
             Items::Slot(_) => HandleKind::Slot,
             Items::Table(_) => HandleKind::Table,
             Items::Queue(_) => HandleKind::Queue,
-            Items::Values(_) | Items::Bytes(_) => HandleKind::Buffer,
+            Items::Values(_) | Items::Ints(_) | Items::Bytes(_) => HandleKind::Buffer,
         };
         Self {
             location: Arc::new(Location {
-                items: Mutex::new(items),
+                items: UnsafeCell::new(items),
+                items_lock: Mutex::new(()),
                 permissions: Mutex::default(),
             }),
             loan: None,
@@ -207,12 +256,28 @@ impl StorageHandle {
         access: impl FnOnce(&mut Items) -> T,
     ) -> Result<T, StorageError> {
         let _permission = self.permission(write)?;
-        let mut items = self
+        let _guard = self
             .location
-            .items
+            .items_lock
             .lock()
             .map_err(|_| StorageError::Conflict)?;
-        Ok(access(&mut items))
+        Ok(access(unsafe { &mut *self.location.items.get() }))
+    }
+
+    #[inline]
+    fn with_items_for<T>(
+        &self,
+        owner: Value,
+        write: bool,
+        access: impl FnOnce(&mut Items) -> T,
+    ) -> Result<T, StorageError> {
+        if self.loan.is_none()
+            && Arc::strong_count(&self.location) == 1
+            && unsafe { owner_is_unique(owner) }
+        {
+            return Ok(access(unsafe { &mut *self.location.items.get() }));
+        }
+        self.with_items(write, access)
     }
 
     fn borrow(&self, writable: bool) -> Result<Self, StorageError> {
@@ -281,7 +346,9 @@ pub(crate) unsafe fn snapshot_f32(owner: Value) -> Option<Vec<f32>> {
     owner
         .with_items(false, |items| {
             let Items::Values(values) = items else {
-                return matches!(items, Items::Bytes(bytes) if bytes.is_empty()).then(Vec::new);
+                return matches!(items, Items::Bytes(bytes) if bytes.is_empty())
+                    .then(Vec::new)
+                    .or_else(|| matches!(items, Items::Ints(ints) if ints.is_empty()).then(Vec::new));
             };
             let mut snapshot = Vec::new();
             snapshot.try_reserve_exact(values.len()).ok()?;
@@ -314,13 +381,29 @@ pub(crate) fn buffer_from_f32(values: &[f32]) -> Option<Value> {
     (!buffer.is_null()).then_some(buffer)
 }
 
+const REML_TYPE_TAG_MASK: u32 = 0xffff;
+
+#[repr(C)]
+struct RemlForeignOwner {
+    payload: *mut c_void,
+    release: *const c_void,
+}
+
 /// 呼び出し元が owner を保持する間だけ参照できる。
+#[inline(always)]
 unsafe fn storage<'a>(owner: Value) -> Option<&'a StorageHandle> {
-    unsafe {
-        reml_foreign_owner_payload_for(owner, release_buffer as Value)
-            .cast::<StorageHandle>()
-            .as_ref()
+    if owner.is_null() {
+        return None;
     }
+    let header = unsafe { &*owner.cast::<RemlObjectHeader>().sub(1) };
+    if (header.type_tag & REML_TYPE_TAG_MASK) != REML_TAG_FOREIGN_OWNER {
+        return None;
+    }
+    let foreign = unsafe { &*owner.cast::<RemlForeignOwner>() };
+    if foreign.release != release_buffer as *const c_void {
+        return None;
+    }
+    unsafe { foreign.payload.cast::<StorageHandle>().as_ref() }
 }
 
 unsafe fn expect_storage<'a>(
@@ -407,9 +490,28 @@ pub unsafe extern "C" fn reml_buffer_set_v1(owner: Value, index: i64, value: Val
 }
 
 unsafe fn storage_get(owner: Value, index: i64, kind: HandleKind) -> Result<Value, StorageError> {
-    let owner = unsafe { expect_storage(owner, kind) }?;
+    let raw_owner = owner;
+    let owner = unsafe { expect_storage(raw_owner, kind) }?;
     let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
-    storage_get_at(owner, index).map(OwnedValue::into_raw)
+    owner
+        .with_items_for(raw_owner, false, |items| {
+            let value = match items {
+                Items::Slot(value) => unsafe { OwnedValue::retain(value.0) },
+                Items::Values(values) => unsafe {
+                    OwnedValue::retain(values.get(index).ok_or(StorageError::Bounds)?.0)
+                },
+                Items::Ints(ints) => {
+                    let v = *ints.get(index).ok_or(StorageError::Bounds)?;
+                    OwnedValue(unsafe { reml_box_i64_shared(v) })
+                }
+                Items::Bytes(bytes) => OwnedValue(unsafe {
+                    reml_box_u64(u64::from(*bytes.get(index).ok_or(StorageError::Bounds)?))
+                }),
+                Items::Table(_) | Items::Queue(_) => return Err(StorageError::InvalidHandle),
+            };
+            Ok(value)
+        })?
+        .map(OwnedValue::into_raw)
 }
 
 fn storage_get_at(owner: &StorageHandle, index: usize) -> Result<OwnedValue, StorageError> {
@@ -419,6 +521,10 @@ fn storage_get_at(owner: &StorageHandle, index: usize) -> Result<OwnedValue, Sto
             Items::Values(values) => unsafe {
                 OwnedValue::retain(values.get(index).ok_or(StorageError::Bounds)?.0)
             },
+            Items::Ints(ints) => {
+                let v = *ints.get(index).ok_or(StorageError::Bounds)?;
+                OwnedValue(unsafe { reml_box_i64_shared(v) })
+            }
             Items::Bytes(bytes) => OwnedValue(unsafe {
                 reml_box_u64(u64::from(*bytes.get(index).ok_or(StorageError::Bounds)?))
             }),
@@ -439,7 +545,10 @@ unsafe fn borrow_element(owner: Value, index: i64, kind: HandleKind) -> Value {
                 .map(|item| item.0)
                 .ok_or(StorageError::Bounds),
             Items::Bytes(bytes) if index >= bytes.len() => Err(StorageError::Bounds),
-            Items::Bytes(_) | Items::Table(_) | Items::Queue(_) => Err(StorageError::InvalidElement),
+            Items::Ints(ints) if index >= ints.len() => Err(StorageError::Bounds),
+            Items::Bytes(_) | Items::Ints(_) | Items::Table(_) | Items::Queue(_) => {
+                Err(StorageError::InvalidElement)
+            }
         })??;
         let element = unsafe { storage(element) }.ok_or(StorageError::InvalidElement)?;
         let loan = element.borrow_with_container(false, guard.loan.clone())?;
@@ -469,23 +578,42 @@ unsafe fn storage_set(
     value: Value,
     kind: HandleKind,
 ) -> Result<(), StorageError> {
-    let owner = unsafe { expect_storage(owner, kind) }?;
+    let raw_owner = owner;
+    let owner = unsafe { expect_storage(raw_owner, kind) }?;
     let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
     // 置き換えた要素の最終解放は、格納領域のロックを外してから行う。
-    let replaced = owner.with_items(true, |items| {
-        let item = match items {
-            Items::Slot(item) => item,
-            Items::Values(values) => values.get_mut(index).ok_or(StorageError::Bounds)?,
+    let replaced = owner.with_items_for(raw_owner, true, |items| {
+        match items {
+            Items::Slot(item) => Ok(Some(std::mem::replace(item, unsafe {
+                OwnedValue::retain(value)
+            }))),
+            Items::Values(values) => {
+                let item = values.get_mut(index).ok_or(StorageError::Bounds)?;
+                Ok(Some(std::mem::replace(item, unsafe {
+                    OwnedValue::retain(value)
+                })))
+            }
+            Items::Ints(ints) => {
+                if index >= ints.len() {
+                    return Err(StorageError::Bounds);
+                }
+                if let Some(v) = unsafe { signed_i64(value) } {
+                    ints[index] = v;
+                    return Ok(None);
+                }
+                let mut values = promote_ints_to_values(ints)?;
+                let item = &mut values[index];
+                let old = std::mem::replace(item, unsafe { OwnedValue::retain(value) });
+                *items = Items::Values(values);
+                Ok(Some(old))
+            }
             Items::Bytes(bytes) => {
                 *bytes.get_mut(index).ok_or(StorageError::Bounds)? =
                     unsafe { byte(value) }.ok_or(StorageError::InvalidHandle)?;
-                return Ok(None);
+                Ok(None)
             }
-            Items::Table(_) | Items::Queue(_) => return Err(StorageError::InvalidHandle),
-        };
-        Ok(Some(std::mem::replace(item, unsafe {
-            OwnedValue::retain(value)
-        })))
+            Items::Table(_) | Items::Queue(_) => Err(StorageError::InvalidHandle),
+        }
     })??;
     drop(replaced);
     Ok(())
@@ -513,6 +641,22 @@ pub unsafe extern "C" fn reml_buffer_write_bytes_v1(
         Items::Slot(_) | Items::Table(_) | Items::Queue(_) => None,
         Items::Bytes(bytes) => {
             bytes.get_mut(..len)?.copy_from_slice(source);
+            Some(())
+        }
+        Items::Ints(ints) => {
+            if len > ints.len() {
+                return None;
+            }
+            let mut values = promote_ints_to_values(ints).ok()?;
+            let fields = values.get_mut(..len)?;
+            replaced.try_reserve_exact(len).ok()?;
+            for (field, byte) in fields.iter_mut().zip(source) {
+                replaced.push(std::mem::replace(
+                    field,
+                    OwnedValue(unsafe { reml_box_u64(u64::from(*byte)) }),
+                ));
+            }
+            *items = Items::Values(values);
             Some(())
         }
         Items::Values(values) => {
@@ -544,6 +688,11 @@ pub unsafe extern "C" fn reml_buffer_snapshot_bytes_v1(owner: Value, len: usize)
         match items {
             Items::Slot(_) | Items::Table(_) | Items::Queue(_) => return None,
             Items::Bytes(items) => bytes.extend_from_slice(items.get(..len)?),
+            Items::Ints(items) => {
+                for &v in items.get(..len)? {
+                    bytes.push(u8::try_from(v).ok()?);
+                }
+            }
             Items::Values(items) => {
                 for value in items.get(..len)? {
                     bytes.push(unsafe { byte(value.0) }?);
@@ -575,6 +724,7 @@ pub(super) unsafe fn shuffle(owner: Value, rng: Value) {
         owner.with_items(true, |items| {
             crate::crypto_digest::with_rng(rng, |rng| match items {
                 Items::Values(items) => rng.shuffle(items),
+                Items::Ints(items) => rng.shuffle(items),
                 Items::Bytes(items) => rng.shuffle(items),
                 Items::Slot(_) | Items::Table(_) | Items::Queue(_) => unreachable!("Buffer の格納領域"),
             })
@@ -596,11 +746,43 @@ pub unsafe extern "C" fn reml_buffer_from_list_checked_v2(list: Value) -> Value 
         return checked(Err(StorageError::InvalidHandle));
     }
     let len = unsafe { crate::collections_list_abi::runtime_random_list_len(list) };
+    let mut node = list.cast::<crate::parse::ffi::reml_list_node_t>();
+    if let Some(first) = unsafe { node.as_ref() } {
+        if unsafe { signed_i64(first.head) }.is_some() {
+            let mut ints = Vec::new();
+            if ints.try_reserve_exact(len).is_err() {
+                return checked(Err(StorageError::InvalidHandle));
+            }
+            while let Some(item) = unsafe { node.as_ref() } {
+                if let Some(v) = unsafe { signed_i64(item.head) } {
+                    ints.push(v);
+                    node = item.tail;
+                } else {
+                    let mut values = match promote_ints_to_values(&ints) {
+                        Ok(values) => values,
+                        Err(error) => return checked(Err(error)),
+                    };
+                    if values.try_reserve_exact(len.saturating_sub(values.len())).is_err() {
+                        return checked(Err(StorageError::InvalidHandle));
+                    }
+                    while let Some(rest) = unsafe { node.as_ref() } {
+                        values.push(unsafe { OwnedValue::retain(rest.head) });
+                        node = rest.tail;
+                    }
+                    return checked(require_handle(box_buffer(StorageHandle::new(
+                        Items::Values(values),
+                    ))));
+                }
+            }
+            return checked(require_handle(box_buffer(StorageHandle::new(
+                Items::Ints(ints),
+            ))));
+        }
+    }
     let mut items = Vec::new();
     if items.try_reserve_exact(len).is_err() {
         return checked(Err(StorageError::InvalidHandle));
     }
-    let mut node = list.cast::<crate::parse::ffi::reml_list_node_t>();
     while let Some(item) = unsafe { node.as_ref() } {
         items.push(unsafe { OwnedValue::retain(item.head) });
         node = item.tail;
@@ -805,6 +987,28 @@ pub unsafe extern "C" fn reml_buffer_get_checked_v1(owner: Value, index: i64) ->
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn reml_buffer_get_i64_checked_v1(owner: Value, index: i64) -> i64 {
+    let raw_owner = owner;
+    let get = || -> Result<i64, StorageError> {
+        let owner = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }?;
+        let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
+        owner.with_items_for(raw_owner, false, |items| match items {
+            Items::Ints(ints) => ints.get(index).copied().ok_or(StorageError::Bounds),
+            Items::Values(values) => {
+                let ptr = values.get(index).ok_or(StorageError::Bounds)?.0;
+                unsafe { signed_i64(ptr) }.ok_or(StorageError::InvalidHandle)
+            }
+            Items::Bytes(bytes) => bytes
+                .get(index)
+                .map(|&b| i64::from(b))
+                .ok_or(StorageError::Bounds),
+            Items::Slot(_) | Items::Table(_) | Items::Queue(_) => Err(StorageError::InvalidHandle),
+        })?
+    };
+    checked(get())
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn reml_buffer_read_at_checked_v1(owner: Value, index: i64) -> Value {
     checked(unsafe { storage_get(owner, index, HandleKind::Buffer) })
 }
@@ -849,20 +1053,55 @@ pub unsafe extern "C" fn reml_buffer_set_checked_v1(owner: Value, index: i64, va
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn reml_buffer_set_i64_checked_v1(owner: Value, index: i64, value: i64) {
+    let raw_owner = owner;
+    let set = || -> Result<(), StorageError> {
+        let owner = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }?;
+        let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
+        let replaced = owner.with_items_for(raw_owner, true, |items| match items {
+            Items::Ints(ints) => {
+                let slot = ints.get_mut(index).ok_or(StorageError::Bounds)?;
+                *slot = value;
+                Ok(None)
+            }
+            Items::Values(values) => {
+                let item = values.get_mut(index).ok_or(StorageError::Bounds)?;
+                let boxed = unsafe { reml_box_i64_shared(value) };
+                if boxed.is_null() {
+                    return Err(StorageError::Allocation);
+                }
+                Ok(Some(std::mem::replace(item, OwnedValue(boxed))))
+            }
+            Items::Bytes(bytes) => {
+                let slot = bytes.get_mut(index).ok_or(StorageError::Bounds)?;
+                *slot = u8::try_from(value).map_err(|_| StorageError::InvalidHandle)?;
+                Ok(None)
+            }
+            Items::Slot(_) | Items::Table(_) | Items::Queue(_) => Err(StorageError::InvalidHandle),
+        })??;
+        drop(replaced);
+        Ok(())
+    };
+    checked(set());
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn reml_buffer_swap_checked_v1(owner: Value, first: i64, second: i64) {
     checked(unsafe { buffer_swap(owner, first, second) });
 }
 
 unsafe fn buffer_swap(owner: Value, first: i64, second: i64) -> Result<(), StorageError> {
-    let owner = unsafe { expect_storage(owner, HandleKind::Buffer) }?;
+    let raw_owner = owner;
+    let owner = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }?;
     let first = usize::try_from(first).map_err(|_| StorageError::Bounds)?;
     let second = usize::try_from(second).map_err(|_| StorageError::Bounds)?;
-    owner.with_items(true, |items| {
+    owner.with_items_for(raw_owner, true, |items| {
         if first >= items.len() || second >= items.len() {
             return Err(StorageError::Bounds);
         }
         match items {
             Items::Values(values) => values.swap(first, second),
+            Items::Ints(ints) => ints.swap(first, second),
             Items::Bytes(bytes) => bytes.swap(first, second),
             Items::Slot(_) | Items::Table(_) | Items::Queue(_) => return Err(StorageError::InvalidHandle),
         }
@@ -872,9 +1111,10 @@ unsafe fn buffer_swap(owner: Value, first: i64, second: i64) -> Result<(), Stora
 
 #[no_mangle]
 pub unsafe extern "C" fn reml_buffer_len_checked_v1(owner: Value) -> i64 {
+    let raw_owner = owner;
     checked(
-        unsafe { expect_storage(owner, HandleKind::Buffer) }
-            .and_then(|owner| owner.with_items(false, |items| items.len() as i64)),
+        unsafe { expect_storage(raw_owner, HandleKind::Buffer) }
+            .and_then(|owner| owner.with_items_for(raw_owner, false, |items| items.len() as i64)),
     )
 }
 
@@ -889,13 +1129,26 @@ pub unsafe extern "C" fn reml_buffer_borrow_read_checked_v1(owner: Value) -> Val
 /// `value` の所有権を受け取り、成功した場合にだけ末尾へ追加する。
 #[no_mangle]
 pub unsafe extern "C" fn reml_buffer_push_checked_v1(owner: Value, value: Value) {
+    let raw_owner = owner;
     let mut value = Some(OwnedValue(value));
-    let result = unsafe { expect_storage(owner, HandleKind::Buffer) }.and_then(|owner| {
-        owner.with_items(true, |items| {
+    let result = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }.and_then(|owner| {
+        owner.with_items_for(raw_owner, true, |items| {
             match items {
                 Items::Values(items) => {
                     items.try_reserve(1).map_err(|_| StorageError::Allocation)?;
                     items.push(value.take().expect("追加する所有要素"));
+                }
+                Items::Ints(ints) => {
+                    let val_ptr = value.as_ref().expect("追加する整数要素").0;
+                    if let Some(v) = unsafe { signed_i64(val_ptr) } {
+                        ints.try_reserve(1).map_err(|_| StorageError::Allocation)?;
+                        ints.push(v);
+                    } else {
+                        let mut values = promote_ints_to_values(ints)?;
+                        values.try_reserve(1).map_err(|_| StorageError::Allocation)?;
+                        values.push(value.take().expect("追加する所有要素"));
+                        *items = Items::Values(values);
+                    }
                 }
                 Items::Bytes(items) => {
                     let byte = unsafe { byte(value.as_ref().expect("追加するバイト").0) }
@@ -913,10 +1166,52 @@ pub unsafe extern "C" fn reml_buffer_push_checked_v1(owner: Value, value: Value)
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn reml_buffer_push_i64_checked_v1(owner: Value, value: i64) {
+    let raw_owner = owner;
+    let result = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }.and_then(|owner| {
+        owner.with_items_for(raw_owner, true, |items| match items {
+            Items::Ints(ints) => {
+                ints.try_reserve(1).map_err(|_| StorageError::Allocation)?;
+                ints.push(value);
+                Ok(())
+            }
+            Items::Values(values) => {
+                if values.is_empty() {
+                    let mut ints = Vec::new();
+                    ints.try_reserve(1).map_err(|_| StorageError::Allocation)?;
+                    ints.push(value);
+                    *items = Items::Ints(ints);
+                    return Ok(());
+                }
+                values.try_reserve(1).map_err(|_| StorageError::Allocation)?;
+                let boxed = unsafe { reml_box_i64_shared(value) };
+                if boxed.is_null() {
+                    return Err(StorageError::Allocation);
+                }
+                values.push(OwnedValue(boxed));
+                Ok(())
+            }
+            Items::Bytes(bytes) => {
+                let b = u8::try_from(value).map_err(|_| StorageError::InvalidHandle)?;
+                bytes.try_reserve(1).map_err(|_| StorageError::Allocation)?;
+                bytes.push(b);
+                Ok(())
+            }
+            Items::Slot(_) | Items::Table(_) | Items::Queue(_) => unreachable!("Buffer の格納領域"),
+        })?
+    });
+    checked(result);
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn reml_buffer_pop_checked_v1(owner: Value) -> Value {
-    let result = unsafe { expect_storage(owner, HandleKind::Buffer) }.and_then(|owner| {
-        owner.with_items(true, |items| match items {
+    let raw_owner = owner;
+    let result = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }.and_then(|owner| {
+        owner.with_items_for(raw_owner, true, |items| match items {
             Items::Values(items) => items.pop(),
+            Items::Ints(ints) => ints
+                .pop()
+                .map(|v| OwnedValue(unsafe { reml_box_i64_shared(v) })),
             Items::Bytes(items) => items
                 .pop()
                 .map(|value| OwnedValue(unsafe { reml_box_u64(u64::from(value)) })),
@@ -937,18 +1232,20 @@ pub extern "C" fn reml_queue_new_checked_v1() -> Value {
 
 #[no_mangle]
 pub unsafe extern "C" fn reml_queue_len_checked_v1(owner: Value) -> i64 {
+    let raw_owner = owner;
     checked(
-        unsafe { expect_storage(owner, HandleKind::Queue) }
-            .and_then(|owner| owner.with_items(false, |items| items.len() as i64)),
+        unsafe { expect_storage(raw_owner, HandleKind::Queue) }
+            .and_then(|owner| owner.with_items_for(raw_owner, false, |items| items.len() as i64)),
     )
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn reml_queue_push_back_checked_v1(owner: Value, value: Value) {
+    let raw_owner = owner;
     let mut value = Some(OwnedValue(value));
     let result = (|| {
-        let owner = unsafe { expect_storage(owner, HandleKind::Queue) }?;
-        owner.with_items(true, |items| {
+        let owner = unsafe { expect_storage(raw_owner, HandleKind::Queue) }?;
+        owner.with_items_for(raw_owner, true, |items| {
             let Items::Queue(items) = items else {
                 return Err(StorageError::InvalidHandle);
             };
@@ -963,9 +1260,10 @@ pub unsafe extern "C" fn reml_queue_push_back_checked_v1(owner: Value, value: Va
 
 #[no_mangle]
 pub unsafe extern "C" fn reml_queue_pop_front_checked_v1(owner: Value) -> Value {
+    let raw_owner = owner;
     let take = || {
-        let owner = unsafe { expect_storage(owner, HandleKind::Queue) }?;
-        owner.with_items(true, |items| {
+        let owner = unsafe { expect_storage(raw_owner, HandleKind::Queue) }?;
+        owner.with_items_for(raw_owner, true, |items| {
             let Items::Queue(items) = items else {
                 return Err(StorageError::InvalidHandle);
             };
@@ -1013,6 +1311,7 @@ pub unsafe extern "C" fn reml_buffer_reserve_checked_v1(owner: Value, additional
             let additional = usize::try_from(additional).map_err(|_| CapacityError::Overflow)?;
             match items {
                 Items::Values(items) => reserve_items(items, additional),
+                Items::Ints(items) => reserve_items(items, additional),
                 Items::Bytes(items) => reserve_items(items, additional),
                 Items::Slot(_) | Items::Table(_) | Items::Queue(_) => unreachable!("Buffer の格納領域"),
             }
@@ -1025,6 +1324,7 @@ pub unsafe extern "C" fn reml_buffer_shrink_to_fit_checked_v1(owner: Value) -> V
     unsafe {
         resize_result(owner, |items| match items {
             Items::Values(items) => shrink_items(items),
+            Items::Ints(items) => shrink_items(items),
             Items::Bytes(items) => shrink_items(items),
             Items::Slot(_) | Items::Table(_) | Items::Queue(_) => unreachable!("Buffer の格納領域"),
         })
@@ -1078,6 +1378,16 @@ pub unsafe extern "C" fn reml_buffer_freeze_checked_v1(owner: Value) -> Value {
         owner.with_items(false, |items| {
             let mut list = unsafe { crate::List_u002Eempty() };
             match items {
+                Items::Ints(ints) => {
+                    for &v in ints.iter().rev() {
+                        let value = OwnedValue(unsafe { reml_box_i64_shared(v) });
+                        list = unsafe {
+                            crate::collections_list_abi::runtime_list_push_front_owned_local(
+                                list, value.0,
+                            )
+                        };
+                    }
+                }
                 Items::Values(values) => {
                     for value in values.iter().rev() {
                         list = unsafe {
@@ -1302,6 +1612,7 @@ mod tests {
                     handle
                         .with_items(false, |items| match items {
                             Items::Values(items) => items.capacity(),
+                            Items::Ints(items) => items.capacity(),
                             Items::Bytes(items) => items.capacity(),
                             Items::Slot(_) | Items::Table(_) | Items::Queue(_) => unreachable!("Buffer の格納領域"),
                         })
@@ -1531,6 +1842,46 @@ mod tests {
             assert!(equals(equal.0, text.0));
             assert!(!equals(text.0, unequal.0));
             assert!(!equals(equal.0, unequal.0));
+        }
+    }
+
+    #[test]
+    fn buffer_unboxed_ints_and_shared_fallback_preserve_semantics() {
+        unsafe {
+            let list = crate::collections_list_abi::runtime_build_ptr_list_payload(&[
+                reml_box_i64_shared(1),
+                reml_box_i64_shared(2),
+            ]);
+            let buf = OwnedValue(reml_buffer_from_list_checked_v2(list));
+            dec_ref(list);
+
+            let handle = expect_storage(buf.0, HandleKind::Buffer).unwrap();
+            assert!(handle
+                .with_items(false, |items| matches!(items, Items::Ints(_)))
+                .unwrap());
+
+            reml_buffer_push_i64_checked_v1(buf.0, 300);
+            assert_eq!(reml_buffer_len_checked_v1(buf.0), 3);
+            assert_eq!(reml_buffer_get_i64_checked_v1(buf.0, 0), 1);
+            assert_eq!(reml_buffer_get_i64_checked_v1(buf.0, 2), 300);
+
+            reml_buffer_set_i64_checked_v1(buf.0, 1, -42);
+            assert_eq!(reml_buffer_get_i64_checked_v1(buf.0, 1), -42);
+
+            // Sharing switches off the unshared fast path while keeping mutations visible.
+            let shared = OwnedValue(reml_buffer_share_checked_v1(buf.0));
+            reml_buffer_set_i64_checked_v1(shared.0, 0, 99);
+            assert_eq!(reml_buffer_get_i64_checked_v1(buf.0, 0), 99);
+            drop(shared);
+
+            // Pushing a non-signed-i64 value promotes Items::Ints -> Items::Values seamlessly.
+            let text = crate::runtime_box_string("deopt");
+            reml_buffer_push_checked_v1(buf.0, text);
+            assert!(handle
+                .with_items(false, |items| matches!(items, Items::Values(_)))
+                .unwrap());
+            assert_eq!(reml_buffer_len_checked_v1(buf.0), 4);
+            assert_eq!(reml_buffer_get_i64_checked_v1(buf.0, 0), 99);
         }
     }
 }

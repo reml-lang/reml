@@ -1112,6 +1112,7 @@ unsafe extern "C" {
         removed_value: *mut *mut c_void,
     ) -> bool;
     fn mem_alloc(size: usize) -> *mut c_void;
+    fn reml_box_i64_shared(value: i64) -> *mut c_void;
     fn inc_ref(ptr: *mut c_void);
     fn dec_ref(ptr: *mut c_void);
     fn reml_foreign_owner_new(payload: *mut c_void, release_fn: *mut c_void) -> *mut c_void;

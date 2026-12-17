@@ -1531,6 +1531,28 @@ fn direct(
     if let Some(instance) = &instance {
         call_name.clone_from(&instance.name);
     }
+    if !ssa.is_wasm_target() {
+        let is_signed_int = |token: &str| matches!(token.trim(), "Int" | "int" | "i64" | "I64");
+        if call_name == "reml_buffer_get_checked_v1" && args.len() == 2 && is_signed_int(ty) {
+            call_name = "reml_buffer_get_i64_checked_v1".into();
+        } else if call_name == "reml_buffer_set_checked_v1"
+            && args.len() == 3
+            && args
+                .get(2)
+                .and_then(|id| expr_map.get(id))
+                .is_some_and(|arg| is_signed_int(&arg.ty))
+        {
+            call_name = "reml_buffer_set_i64_checked_v1".into();
+        } else if call_name == "reml_buffer_push_checked_v1"
+            && args.len() == 2
+            && args
+                .get(1)
+                .and_then(|id| expr_map.get(id))
+                .is_some_and(|arg| is_signed_int(&arg.ty))
+        {
+            call_name = "reml_buffer_push_i64_checked_v1".into();
+        }
+    }
     let mut abi = direct_abi(&call_name, ssa);
     let wasm_observe = wasm_log_builder_symbol(&call_name, ssa);
     if wasm_observe.is_some() {
@@ -2040,12 +2062,17 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
         | "reml_table_freeze_checked_v2"
         | "reml_table_share_checked_v2" => return Some(vec![pointer]),
         "reml_buffer_get_checked_v1"
+        | "reml_buffer_get_i64_checked_v1"
         | "reml_buffer_read_at_checked_v1"
         | "reml_read_view_get_checked_v1"
         | "reml_buffer_borrow_at_checked_v1"
         | "reml_read_view_borrow_at_checked_v1"
-        | "reml_buffer_reserve_checked_v1" => return Some(vec![pointer, "i64".into()]),
+        | "reml_buffer_reserve_checked_v1"
+        | "reml_buffer_push_i64_checked_v1" => return Some(vec![pointer, "i64".into()]),
         "reml_buffer_set_checked_v1" => return Some(vec![pointer.clone(), "i64".into(), pointer]),
+        "reml_buffer_set_i64_checked_v1" => {
+            return Some(vec![pointer, "i64".into(), "i64".into()])
+        }
         "reml_buffer_swap_checked_v1" => return Some(vec![pointer, "i64".into(), "i64".into()]),
         "reml_slot_set_checked_v1"
         | "reml_buffer_push_checked_v1"
