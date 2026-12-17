@@ -757,7 +757,9 @@ void reml_destroy_record(void* ptr) {
                 dec_ref(record->values[i]);
             }
         }
-        free(record->values);
+        if (record->values != (void**)(record + 1)) {
+            free(record->values);
+        }
         record->values = NULL;
     }
 }

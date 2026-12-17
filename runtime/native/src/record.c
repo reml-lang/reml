@@ -204,7 +204,30 @@ static void reml_record_init(reml_record_t* record, int64_t field_count, void** 
 
 }
 
+enum { REML_RECORD_INLINE_FIELDS = 12 };
+
 void* reml_record_from(int64_t field_count, void** values) {
+    if (field_count < 0) {
+        panic("record field_count is negative");
+    }
+    if (field_count > 0 && values == NULL) {
+        panic("record values are null");
+    }
+    if (field_count > 0 && field_count <= REML_RECORD_INLINE_FIELDS) {
+        size_t alloc_size = sizeof(reml_record_t) + (size_t)field_count * sizeof(void*);
+        reml_record_t* record = (reml_record_t*)mem_alloc(alloc_size);
+        reml_set_type_tag(record, REML_TAG_RECORD);
+        record->field_count = field_count;
+        record->values = (void**)(record + 1);
+        for (int64_t i = 0; i < field_count; i++) {
+            void* value = values[i];
+            record->values[i] = value;
+            if (value != NULL) {
+                inc_ref(value);
+            }
+        }
+        return record;
+    }
     reml_record_t* record = (reml_record_t*)mem_alloc(sizeof(reml_record_t));
     reml_set_type_tag(record, REML_TAG_RECORD);
     reml_record_init(record, field_count, values);

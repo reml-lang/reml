@@ -76,6 +76,53 @@ fn emit_ordering(
     let Some(source_type) = expr_map.get(left).map(|expr| expr.ty.as_str()) else {
         return emit_unsupported("__reml_compare_order", ssa);
     };
+    let lhs_val = emit_value_expr(*left, expr_map, ssa);
+    let rhs_val = emit_value_expr(*right, expr_map, ssa);
+    if !ssa.is_wasm_target()
+        && matches!(source_type.trim(), "Int" | "int" | "i64" | "I64")
+        && lhs_val.ty == "i64"
+        && rhs_val.ty == "i64"
+    {
+        let mut instrs = lhs_val.instrs;
+        instrs.extend(rhs_val.instrs);
+        let lt = ssa.new_tmp("cmp_lt");
+        let gt = ssa.new_tmp("cmp_gt");
+        let gt_tag = ssa.new_tmp("cmp_gt_tag");
+        let tag = ssa.new_tmp("cmp_tag");
+        let operand = ssa.new_tmp("ordering");
+        let ptr = ssa.pointer_type();
+        instrs.push(LlvmInstr::Raw(format!(
+            "{lt} = icmp slt i64 {}, {}",
+            lhs_val.operand, rhs_val.operand
+        )));
+        instrs.push(LlvmInstr::Raw(format!(
+            "{gt} = icmp sgt i64 {}, {}",
+            lhs_val.operand, rhs_val.operand
+        )));
+        instrs.push(LlvmInstr::Raw(format!(
+            "{gt_tag} = select i1 {gt}, i32 2, i32 1"
+        )));
+        instrs.push(LlvmInstr::Raw(format!(
+            "{tag} = select i1 {lt}, i32 0, i32 {gt_tag}"
+        )));
+        register_direct_call_decl(
+            ssa,
+            "reml_adt_nullary_shared",
+            &ptr,
+            &[("i32".into(), tag.clone())],
+        );
+        instrs.push(LlvmInstr::Call {
+            result: Some(operand.clone()),
+            ret_ty: ptr.clone(),
+            callee: "@reml_adt_nullary_shared".into(),
+            args: vec![("i32".into(), tag)],
+        });
+        return EmittedValue {
+            ty: ptr,
+            operand,
+            instrs,
+        };
+    }
     let registry = &ssa.ctor_registry;
     let layout = (!source_type.contains('\''))
         .then(|| CollectionKeyLayout::for_type(source_type, &registry.key_records, &registry.key_sums))
@@ -85,8 +132,7 @@ fn emit_ordering(
     let mut args = Vec::new();
     let mut cleanup = Vec::new();
     let ptr = ssa.pointer_type();
-    for operand in [left, right] {
-        let value = emit_value_expr(*operand, expr_map, ssa);
+    for (operand, value) in [(left, lhs_val), (right, rhs_val)] {
         let boxed_here = value.ty != ptr;
         let boxed = ensure_typed_call_arg_pointer(value, Some(source_type), ssa);
         instrs.extend(boxed.instrs);
