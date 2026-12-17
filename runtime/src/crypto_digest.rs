@@ -574,25 +574,13 @@ fn uuid_v7_result(
     unsafe { uuid_ok_result(uuid_v7_at(millis as u64, bytes)) }
 }
 
-#[cfg(unix)]
 fn system_unix_millis() -> Result<i128, String> {
-    let mut time = std::mem::MaybeUninit::<libc::timespec>::uninit();
-    if unsafe { libc::clock_gettime(libc::CLOCK_REALTIME, time.as_mut_ptr()) } != 0 {
-        return Err(std::io::Error::last_os_error().to_string());
+    let mut millis: i64 = 0;
+    let code = unsafe { reml_os_unix_millis(&mut millis) };
+    if code != 0 {
+        return Err(std::io::Error::from_raw_os_error(code).to_string());
     }
-    let time = unsafe { time.assume_init() };
-    Ok(i128::from(time.tv_sec) * 1000 + i128::from(time.tv_nsec) / 1_000_000)
-}
-
-#[cfg(not(unix))]
-fn system_unix_millis() -> Result<i128, String> {
-    use std::time::{SystemTime, UNIX_EPOCH};
-    std::panic::catch_unwind(SystemTime::now)
-        .map(|time| match time.duration_since(UNIX_EPOCH) {
-            Ok(elapsed) => elapsed.as_millis() as i128,
-            Err(error) => -((error.duration().as_nanos().div_ceil(1_000_000)) as i128),
-        })
-        .map_err(|_| "system clock acquisition failed".into())
+    Ok(i128::from(millis))
 }
 
 fn uuid_v7_at(millis: u64, mut raw: [u8; 16]) -> uuid::Uuid {
@@ -750,8 +738,18 @@ unsafe fn entropy_error_result(tag: i32, message: &str) -> *mut c_void {
     unsafe { crate::reml_result_err_payload(failure) }
 }
 
-fn fill_secure(buffer: &mut [u8]) -> Result<(), getrandom::Error> {
-    getrandom::getrandom(buffer)
+unsafe extern "C" {
+    fn reml_os_random_bytes(buffer: *mut u8, len: usize) -> i32;
+    fn reml_os_unix_millis(out_millis: *mut i64) -> i32;
+}
+
+fn fill_secure(buffer: &mut [u8]) -> Result<(), std::io::Error> {
+    let code = unsafe { reml_os_random_bytes(buffer.as_mut_ptr(), buffer.len()) };
+    if code == 0 {
+        Ok(())
+    } else {
+        Err(std::io::Error::from_raw_os_error(code))
+    }
 }
 
 #[export_name = "reml_std_random_secure_bytes_v1"]

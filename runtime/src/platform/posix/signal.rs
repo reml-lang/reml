@@ -1,7 +1,5 @@
 //! Minimal API for `std.platform.posix.signal`.
 
-use std::os::raw::c_int;
-
 use crate::platform::{PlatformError, PlatformErrorKind, PlatformResult};
 use crate::runtime_capability::guard_platform_capability;
 
@@ -38,18 +36,18 @@ pub fn send(pid: u32, signal: PosixSignal) -> PlatformResult<()> {
 
     #[cfg(unix)]
     {
-        let result = unsafe { kill(pid as c_int, signal as c_int) };
-        if result == 0 {
+        let errno = unsafe { reml_os_posix_signal_send(pid, signal as i32) };
+        if errno == 0 {
             return Ok(());
         }
-        let err = std::io::Error::last_os_error();
+        let err = std::io::Error::from_raw_os_error(errno);
         return Err(PlatformError::new(
             POSIX_LAYER,
             API_SIGNAL_SEND,
             PlatformErrorKind::SystemFailure,
             format!("kill(2) に失敗しました: {err}"),
         )
-        .with_code(err.raw_os_error().unwrap_or(-1)));
+        .with_code(errno));
     }
 
     #[allow(unreachable_code)]
@@ -75,6 +73,6 @@ fn ensure_posix_target(api: &'static str) -> PlatformResult<()> {
 }
 
 #[cfg(unix)]
-extern "C" {
-    fn kill(pid: c_int, sig: c_int) -> c_int;
+unsafe extern "C" {
+    fn reml_os_posix_signal_send(pid: u32, sig: i32) -> i32;
 }

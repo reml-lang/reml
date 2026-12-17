@@ -12,10 +12,18 @@
 #include <string.h>
 
 #ifdef REML_PLATFORM_WINDOWS
+#include <bcrypt.h>
 #include <wchar.h>
+#pragma comment(lib, "bcrypt.lib")
 #else
 #include <fcntl.h>
+#include <signal.h>
+#include <sys/mman.h>
+#include <time.h>
 #include <unistd.h>
+#ifdef __linux__
+#include <sys/random.h>
+#endif
 #endif
 
 typedef struct {
@@ -572,3 +580,193 @@ reml_os_result_t reml_os_thread_join(reml_os_thread_t* thread) {
     reml_os_clear_last_error();
     return REML_OS_SUCCESS;
 }
+
+int32_t reml_os_random_bytes(uint8_t* buffer, size_t len) {
+    if (len == 0) {
+        return 0;
+    }
+    if (buffer == NULL) {
+        return -1;
+    }
+#ifdef REML_PLATFORM_WINDOWS
+    size_t offset = 0;
+    while (offset < len) {
+        size_t chunk = len - offset;
+        ULONG batch = chunk > (size_t)UINT32_MAX ? (ULONG)UINT32_MAX : (ULONG)chunk;
+        NTSTATUS status = BCryptGenRandom(
+            NULL,
+            (PUCHAR)(buffer + offset),
+            batch,
+            BCRYPT_USE_SYSTEM_PREFERRED_RNG
+        );
+        if (status != 0) {
+            return (int32_t)status;
+        }
+        offset += (size_t)batch;
+    }
+    return 0;
+#elif defined(__APPLE__)
+    arc4random_buf(buffer, len);
+    return 0;
+#else
+    size_t offset = 0;
+    while (offset < len) {
+#ifdef __linux__
+        ssize_t n = getrandom(buffer + offset, len - offset, 0);
+        if (n < 0) {
+            int err = errno;
+            if (err == EINTR) {
+                continue;
+            }
+            return err != 0 ? (int32_t)err : (int32_t)EIO;
+        }
+        if (n == 0) {
+            return (int32_t)EIO;
+        }
+        offset += (size_t)n;
+#else
+        int fd = open("/dev/urandom", O_RDONLY);
+        if (fd < 0) {
+            return errno != 0 ? (int32_t)errno : (int32_t)EIO;
+        }
+        while (offset < len) {
+            ssize_t n = read(fd, buffer + offset, len - offset);
+            if (n < 0) {
+                int err = errno;
+                if (err == EINTR) {
+                    continue;
+                }
+                close(fd);
+                return err != 0 ? (int32_t)err : (int32_t)EIO;
+            }
+            if (n == 0) {
+                close(fd);
+                return (int32_t)EIO;
+            }
+            offset += (size_t)n;
+        }
+        close(fd);
+#endif
+    }
+    return 0;
+#endif
+}
+
+int32_t reml_os_unix_millis(int64_t* out_millis) {
+    if (out_millis == NULL) {
+        return -1;
+    }
+#ifdef REML_PLATFORM_WINDOWS
+    FILETIME ft;
+    GetSystemTimeAsFileTime(&ft);
+    ULARGE_INTEGER uli;
+    uli.LowPart = ft.dwLowDateTime;
+    uli.HighPart = ft.dwHighDateTime;
+    const uint64_t epoch_diff = UINT64_C(116444736000000000);
+    if (uli.QuadPart >= epoch_diff) {
+        *out_millis = (int64_t)((uli.QuadPart - epoch_diff) / UINT64_C(10000));
+    } else {
+        uint64_t before = epoch_diff - uli.QuadPart;
+        *out_millis = -(int64_t)((before + UINT64_C(9999)) / UINT64_C(10000));
+    }
+    return 0;
+#else
+    struct timespec ts;
+    if (clock_gettime(CLOCK_REALTIME, &ts) != 0) {
+        return errno != 0 ? (int32_t)errno : (int32_t)EIO;
+    }
+    *out_millis = (int64_t)ts.tv_sec * INT64_C(1000) + (int64_t)(ts.tv_nsec / 1000000L);
+    return 0;
+#endif
+}
+
+#ifndef REML_PLATFORM_WINDOWS
+static int32_t reml_os_posix_errno_or_eio(void) {
+    int err = errno;
+    return err != 0 ? (int32_t)err : (int32_t)EIO;
+}
+
+int32_t reml_os_posix_signal_send(uint32_t pid, int32_t sig) {
+    if (kill((pid_t)pid, sig) == 0) {
+        return 0;
+    }
+    return reml_os_posix_errno_or_eio();
+}
+
+int32_t reml_os_posix_map(
+    size_t len,
+    int32_t protection,
+    int32_t flags,
+    int fd,
+    int64_t offset,
+    void** mapped
+) {
+    off_t native_offset = (off_t)offset;
+    if ((int64_t)native_offset != offset) {
+        return (int32_t)EOVERFLOW;
+    }
+    void* address = mmap(NULL, len, protection, flags, fd, native_offset);
+    if (address == MAP_FAILED) {
+        return reml_os_posix_errno_or_eio();
+    }
+    *mapped = address;
+    return 0;
+}
+
+int32_t reml_os_posix_protect(void* address, size_t len, int32_t protection) {
+    return mprotect(address, len, protection) == 0 ? 0 : reml_os_posix_errno_or_eio();
+}
+
+int32_t reml_os_posix_unmap(void* address, size_t len) {
+    return munmap(address, len) == 0 ? 0 : reml_os_posix_errno_or_eio();
+}
+
+int32_t reml_os_posix_open_shared(const char* name, int32_t flags, int32_t* fd) {
+    int new_fd = shm_open(name, flags, (mode_t)0600);
+    if (new_fd < 0) {
+        return reml_os_posix_errno_or_eio();
+    }
+    *fd = (int32_t)new_fd;
+    return 0;
+}
+
+int32_t reml_os_posix_unlink_shared(const char* name) {
+    return shm_unlink(name) == 0 ? 0 : reml_os_posix_errno_or_eio();
+}
+
+int32_t reml_os_posix_close(int fd) {
+    return close(fd) == 0 ? 0 : reml_os_posix_errno_or_eio();
+}
+
+int32_t reml_os_posix_pipe_set_nonblocking(int fd) {
+    int flags;
+    for (;;) {
+        flags = fcntl(fd, F_GETFL);
+        if (flags >= 0) {
+            break;
+        }
+        int32_t err = reml_os_posix_errno_or_eio();
+        if (err != EINTR) {
+            return err;
+        }
+    }
+    for (;;) {
+        if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) >= 0) {
+            return 0;
+        }
+        int32_t err = reml_os_posix_errno_or_eio();
+        if (err != EINTR) {
+            return err;
+        }
+    }
+}
+
+int32_t reml_os_posix_pipe_read(int fd, uint8_t* buffer, size_t len, size_t* out_read) {
+    ssize_t result = read(fd, buffer, len);
+    if (result < 0) {
+        return reml_os_posix_errno_or_eio();
+    }
+    *out_read = (size_t)result;
+    return 0;
+}
+#endif

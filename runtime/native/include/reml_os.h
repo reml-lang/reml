@@ -8,6 +8,7 @@
 
 #include "reml_platform.h"
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef REML_PLATFORM_WINDOWS
 #include <windows.h>
@@ -174,12 +175,50 @@ size_t reml_os_last_error_message(char* buffer, size_t buffer_size);
  */
 void reml_os_clear_last_error(void);
 
+/** @brief Fills `buffer` with `len` cryptographically secure random bytes. Returns 0 on success, or OS error code on failure. */
+int32_t reml_os_random_bytes(uint8_t* buffer, size_t len);
+
+/** @brief Reads the current Unix timestamp in milliseconds. Returns 0 on success, or OS error code on failure. */
+int32_t reml_os_unix_millis(int64_t* out_millis);
+
 #ifdef REML_PLATFORM_WINDOWS
 /** @brief Opens a Win32 loader reference from a NUL-terminated UTF-8 path. */
 HMODULE reml_os_library_open(const char* utf8_path);
 
 /** @brief Releases an owned Win32 loader reference. */
 void reml_os_library_close(HMODULE library);
+#else
+/** @brief Sends a POSIX signal to the target process. Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_signal_send(uint32_t pid, int32_t sig);
+
+/** @brief Maps memory with mmap(2). Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_map(size_t len,
+                            int32_t protection,
+                            int32_t flags,
+                            int fd,
+                            int64_t offset,
+                            void** mapped);
+
+/** @brief Updates memory protection with mprotect(2). Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_protect(void* address, size_t len, int32_t protection);
+
+/** @brief Unmaps memory with munmap(2). Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_unmap(void* address, size_t len);
+
+/** @brief Opens a POSIX shared memory object with shm_open(3). Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_open_shared(const char* name, int32_t flags, int32_t* fd);
+
+/** @brief Unlinks a POSIX shared memory object with shm_unlink(3). Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_unlink_shared(const char* name);
+
+/** @brief Closes a POSIX file descriptor with close(2). Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_close(int fd);
+
+/** @brief Configures a POSIX pipe descriptor as non-blocking. Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_pipe_set_nonblocking(int fd);
+
+/** @brief Reads from a POSIX pipe descriptor. Returns 0 on success, or errno on failure. */
+int32_t reml_os_posix_pipe_read(int fd, uint8_t* buffer, size_t len, size_t* out_read);
 #endif
 
 #endif /* REML_OS_H */

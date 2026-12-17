@@ -775,6 +775,7 @@ void* reml_record_get(void* record, int64_t index);
  * @note Calls `inc_ref` on each element and `dec_ref` on destruction.
  */
 void* reml_array_from(int64_t len, void** items);
+void* reml_array_from_bytes(const uint8_t* bytes, int64_t len);
 int64_t reml_array_length(void* value);
 void* reml_array_get(void* value, int64_t index);
 /** Borrows an element. A valid result may be NULL, so the caller checks the panic generation. */

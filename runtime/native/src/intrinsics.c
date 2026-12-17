@@ -2598,6 +2598,11 @@ static reml_async_task_t* g_async_task_head = NULL;
 static pthread_mutex_t g_async_task_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_async_task_completed = PTHREAD_COND_INITIALIZER;
 static REML_THREAD_LOCAL reml_async_task_t* g_async_task_running = NULL;
+/* Number of threads currently inside `reml_async_task_run`. While it is zero no thread has a
+ * running task, so cancellation polling can return without touching thread-local storage
+ * (which costs a function call per access on some platforms). A thread's own increment is
+ * sequenced before its own polls, so a thread that runs a task always observes a non-zero value. */
+static atomic_int g_async_task_running_threads = 0;
 static int g_async_task_atexit_registered = 0;
 static REML_THREAD_LOCAL uint64_t g_async_task_scope_current = 0;
 
@@ -3465,6 +3470,9 @@ void reml_native_task_request_cancel_v1(void* task, void* reason) {
 }
 
 bool reml_native_task_cancel_requested_v1(void) {
+    if (atomic_load_explicit(&g_async_task_running_threads, memory_order_relaxed) == 0) {
+        return false;
+    }
     reml_async_task_t* task = g_async_task_running;
     if (task == NULL) {
         return false;
@@ -3476,6 +3484,9 @@ bool reml_native_task_cancel_requested_v1(void) {
 }
 
 bool reml_native_task_poll_cancellation_v1(void) {
+    if (atomic_load_explicit(&g_async_task_running_threads, memory_order_relaxed) == 0) {
+        return false;
+    }
     reml_async_task_t* task = g_async_task_running;
     if (!task || reml_panic_generation() != 0) {
         return false;
@@ -4900,6 +4911,7 @@ static void* reml_async_await_perform(void* payload) {
 static void reml_async_task_run(reml_async_task_t* task, void* payload, void* (*resolve)(void*)) {
     reml_async_task_t* previous = g_async_task_running;
     g_async_task_running = task;
+    atomic_fetch_add_explicit(&g_async_task_running_threads, 1, memory_order_relaxed);
     uint64_t before = reml_panic_generation();
     void* value = reml_native_task_poll_cancellation_v1() ? NULL : resolve(payload);
     if (reml_panic_generation() == before) {
@@ -4917,6 +4929,7 @@ static void reml_async_task_run(reml_async_task_t* task, void* payload, void* (*
         value = NULL;
     }
     g_async_task_running = previous;
+    atomic_fetch_sub_explicit(&g_async_task_running_threads, 1, memory_order_relaxed);
     reml_async_task_complete(task, value, failure);
 }
 

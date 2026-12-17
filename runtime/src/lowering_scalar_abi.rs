@@ -1,41 +1,45 @@
 //! Checked integer traps and a raw string concatenation ABI for LLVM lowering.
-//! The native allocator owns the concatenation buffer, independent of the string registry.
-use crate::mem_alloc;
+//! The C runtime (`checked_arithmetic.c` and `string_concat_parts.c`) provides the exported ABI symbols.
 use std::ffi::c_void;
 
+unsafe extern "C" {
+    fn reml_int_add_checked(left: i64, right: i64) -> i64;
+    fn reml_int_sub_checked(left: i64, right: i64) -> i64;
+    fn reml_int_mul_checked(left: i64, right: i64) -> i64;
+    fn reml_int_div_checked(left: i64, right: i64) -> i64;
+    fn reml_int_rem_checked(left: i64, right: i64) -> i64;
+    fn reml_str_concat_parts(
+        left_data: *const u8,
+        left_length: i64,
+        right_data: *const u8,
+        right_length: i64,
+        out_length: *mut i64,
+    ) -> *mut c_void;
+}
+
 /// Checked signed addition for LLVM lowering. Overflow traps.
-#[export_name = "reml_int_add_checked"]
-pub extern "C" fn runtime_int_add_checked(left: i64, right: i64) -> i64 {
-    left.checked_add(right)
-        .unwrap_or_else(|| std::process::abort())
+pub fn runtime_int_add_checked(left: i64, right: i64) -> i64 {
+    unsafe { reml_int_add_checked(left, right) }
 }
 
 /// Checked signed subtraction for LLVM lowering. Overflow traps.
-#[export_name = "reml_int_sub_checked"]
-pub extern "C" fn runtime_int_sub_checked(left: i64, right: i64) -> i64 {
-    left.checked_sub(right)
-        .unwrap_or_else(|| std::process::abort())
+pub fn runtime_int_sub_checked(left: i64, right: i64) -> i64 {
+    unsafe { reml_int_sub_checked(left, right) }
 }
 
 /// Checked signed multiplication for LLVM lowering. Overflow traps.
-#[export_name = "reml_int_mul_checked"]
-pub extern "C" fn runtime_int_mul_checked(left: i64, right: i64) -> i64 {
-    left.checked_mul(right)
-        .unwrap_or_else(|| std::process::abort())
+pub fn runtime_int_mul_checked(left: i64, right: i64) -> i64 {
+    unsafe { reml_int_mul_checked(left, right) }
 }
 
 /// Checked signed division for LLVM lowering, with the same trap conditions as the C and Wasm runtimes.
-#[export_name = "reml_int_div_checked"]
-pub extern "C" fn runtime_int_div_checked(left: i64, right: i64) -> i64 {
-    left.checked_div(right)
-        .unwrap_or_else(|| std::process::abort())
+pub fn runtime_int_div_checked(left: i64, right: i64) -> i64 {
+    unsafe { reml_int_div_checked(left, right) }
 }
 
 /// Checked signed remainder for LLVM lowering, with the same trap conditions as the C and Wasm runtimes.
-#[export_name = "reml_int_rem_checked"]
-pub extern "C" fn runtime_int_rem_checked(left: i64, right: i64) -> i64 {
-    left.checked_rem(right)
-        .unwrap_or_else(|| std::process::abort())
+pub fn runtime_int_rem_checked(left: i64, right: i64) -> i64 {
+    unsafe { reml_int_rem_checked(left, right) }
 }
 
 /// Callback-free string concatenation ABI for LLVM lowering.
@@ -46,67 +50,21 @@ pub extern "C" fn runtime_int_rem_checked(left: i64, right: i64) -> i64 {
 /// must be readable for `left_length` or `right_length` bytes. Lengths must be nonnegative.
 /// `out_length` must point to a writable `i64`. The runtime allocator owns the returned
 /// buffer, so free it through the same runtime's release ABI.
-#[export_name = "reml_str_concat_parts"]
-pub unsafe extern "C" fn runtime_str_concat_parts(
+pub unsafe fn runtime_str_concat_parts(
     left_data: *const u8,
     left_length: i64,
     right_data: *const u8,
     right_length: i64,
     out_length: *mut i64,
 ) -> *mut c_void {
-    let length = concat_length(left_data, left_length, right_data, right_length, out_length);
-    let data = unsafe { mem_alloc(length as usize + 1).cast::<u8>() };
-    if data.is_null() {
-        std::process::abort();
-    }
-    unsafe { copy_concat_inputs(data, left_data, left_length, right_data, right_length) };
     unsafe {
-        *data.add(length as usize) = 0;
-        *out_length = length;
-    }
-    data.cast()
-}
-// Validate just the pointers and lengths. Preserve the legacy order that checks total length overflow first.
-fn concat_length(
-    left_data: *const u8,
-    left_length: i64,
-    right_data: *const u8,
-    right_length: i64,
-    out_length: *mut i64,
-) -> i64 {
-    let Some(length) = left_length.checked_add(right_length) else {
-        std::process::abort();
-    };
-    if left_length < 0
-        || right_length < 0
-        || out_length.is_null()
-        || (left_length > 0 && left_data.is_null())
-        || (right_length > 0 && right_data.is_null())
-    {
-        std::process::abort();
-    }
-    length
-}
-
-// The caller owns the allocation, terminator, and output length. Inputs are borrowed only during the copy.
-unsafe fn copy_concat_inputs(
-    data: *mut u8,
-    left_data: *const u8,
-    left_length: i64,
-    right_data: *const u8,
-    right_length: i64,
-) {
-    if left_length > 0 {
-        unsafe { std::ptr::copy_nonoverlapping(left_data, data, left_length as usize) };
-    }
-    if right_length > 0 {
-        unsafe {
-            std::ptr::copy_nonoverlapping(
-                right_data,
-                data.add(left_length as usize),
-                right_length as usize,
-            )
-        };
+        reml_str_concat_parts(
+            left_data,
+            left_length,
+            right_data,
+            right_length,
+            out_length,
+        )
     }
 }
 

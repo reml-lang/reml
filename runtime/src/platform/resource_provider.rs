@@ -10,12 +10,12 @@ use reml_contracts::resource_plugin::MemoryMappingApiV1;
 use super::memory::UnmapFailure;
 
 static MEMORY: MemoryMappingApiV1 = MemoryMappingApiV1 {
-    map: posix_map,
-    protect: posix_protect,
-    unmap: posix_unmap,
-    open_shared: posix_open_shared,
-    unlink_shared: posix_unlink_shared,
-    close: posix_close,
+    map: reml_os_posix_map,
+    protect: reml_os_posix_protect,
+    unmap: reml_os_posix_unmap,
+    open_shared: reml_os_posix_open_shared,
+    unlink_shared: reml_os_posix_unlink_shared,
+    close: reml_os_posix_close,
 };
 
 #[cfg(all(feature = "official_native_plugin_export", reml_native_plugin_host))]
@@ -106,61 +106,18 @@ fn status(errno: i32) -> io::Result<()> {
     }
 }
 
-fn errno() -> i32 {
-    io::Error::last_os_error()
-        .raw_os_error()
-        .unwrap_or(libc::EIO)
-}
-
-unsafe extern "C" fn posix_map(
-    len: usize,
-    protection: i32,
-    flags: i32,
-    fd: RawFd,
-    offset: i64,
-    mapped: *mut *mut c_void,
-) -> i32 {
-    let offset = match libc::off_t::try_from(offset) {
-        Ok(offset) => offset,
-        Err(_) => return libc::EOVERFLOW,
-    };
-    let address = unsafe { libc::mmap(ptr::null_mut(), len, protection, flags, fd, offset) };
-    if address == libc::MAP_FAILED {
-        return errno();
-    }
-    unsafe { mapped.write(address) };
-    0
-}
-
-unsafe extern "C" fn posix_protect(address: *mut c_void, len: usize, protection: i32) -> i32 {
-    result_status(unsafe { libc::mprotect(address, len, protection) })
-}
-
-unsafe extern "C" fn posix_unmap(address: *mut c_void, len: usize) -> i32 {
-    result_status(unsafe { libc::munmap(address, len) })
-}
-
-unsafe extern "C" fn posix_open_shared(name: *const c_char, flags: i32, fd: *mut i32) -> i32 {
-    let new_fd = unsafe { libc::shm_open(name, flags, 0o600 as libc::c_uint) };
-    if new_fd < 0 {
-        return errno();
-    }
-    unsafe { fd.write(new_fd) };
-    0
-}
-
-unsafe extern "C" fn posix_unlink_shared(name: *const c_char) -> i32 {
-    result_status(unsafe { libc::shm_unlink(name) })
-}
-
-unsafe extern "C" fn posix_close(fd: RawFd) -> i32 {
-    result_status(unsafe { libc::close(fd) })
-}
-
-fn result_status(result: i32) -> i32 {
-    if result == 0 {
-        0
-    } else {
-        errno()
-    }
+unsafe extern "C" {
+    fn reml_os_posix_map(
+        len: usize,
+        protection: i32,
+        flags: i32,
+        fd: RawFd,
+        offset: i64,
+        mapped: *mut *mut c_void,
+    ) -> i32;
+    fn reml_os_posix_protect(address: *mut c_void, len: usize, protection: i32) -> i32;
+    fn reml_os_posix_unmap(address: *mut c_void, len: usize) -> i32;
+    fn reml_os_posix_open_shared(name: *const c_char, flags: i32, fd: *mut i32) -> i32;
+    fn reml_os_posix_unlink_shared(name: *const c_char) -> i32;
+    fn reml_os_posix_close(fd: RawFd) -> i32;
 }

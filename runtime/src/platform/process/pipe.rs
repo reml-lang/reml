@@ -85,42 +85,11 @@ fn status(code: i32) -> io::Result<()> {
 }
 
 #[cfg(unix)]
-fn errno() -> i32 {
-    io::Error::last_os_error()
-        .raw_os_error()
-        .unwrap_or(libc::EIO)
-}
-
-#[cfg(unix)]
-unsafe extern "C" fn set_nonblocking(fd: ProcessPipe) -> i32 {
-    fn fcntl(call: impl Fn() -> i32) -> Result<i32, i32> {
-        loop {
-            let result = call();
-            if result >= 0 {
-                return Ok(result);
-            }
-            let error = errno();
-            if error != libc::EINTR {
-                return Err(error);
-            }
-        }
-    }
-    fcntl(|| unsafe { libc::fcntl(fd, libc::F_GETFL) })
-        .and_then(|flags| {
-            fcntl(|| unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) })
-        })
-        .err()
-        .unwrap_or(0)
-}
-
-#[cfg(unix)]
-unsafe extern "C" fn read(fd: ProcessPipe, buffer: *mut u8, len: usize, read: *mut usize) -> i32 {
-    let result = unsafe { libc::read(fd, buffer.cast(), len) };
-    if result < 0 {
-        return errno();
-    }
-    unsafe { read.write(result as usize) };
-    0
+unsafe extern "C" {
+    #[link_name = "reml_os_posix_pipe_set_nonblocking"]
+    fn set_nonblocking(fd: ProcessPipe) -> i32;
+    #[link_name = "reml_os_posix_pipe_read"]
+    fn read(fd: ProcessPipe, buffer: *mut u8, len: usize, read: *mut usize) -> i32;
 }
 
 #[cfg(all(test, windows))]

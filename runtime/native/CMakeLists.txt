@@ -21,6 +21,7 @@ set(RUNTIME_SOURCES
     src/adt.c
     src/array.c
     src/boxing.c
+    src/checked_arithmetic.c
     src/closure.c
     src/checked_abi_fallbacks.c
     src/std_system_audit_exports.c
@@ -28,6 +29,7 @@ set(RUNTIME_SOURCES
     src/std_encode_schema_exports.c
     src/std_system_diagnostics_exports.c
     src/std_collections_iter_exports.c
+    src/std_concurrency_atomic_exports.c
     src/std_system_runtime_exports.c
     src/std_text_exports.c
     src/std_interop_c_raw_exports.c
@@ -48,6 +50,7 @@ set(RUNTIME_SOURCES
     src/os.c
     src/string_compare.c
     src/string_concat.c
+    src/string_concat_parts.c
     src/string_data.c
     src/regex_match.c
     src/set.c
@@ -58,9 +61,7 @@ set(RUNTIME_SOURCES
 
 if(NOT REML_RUNTIME_RUST_EMBEDDED)
     list(APPEND RUNTIME_SOURCES
-        src/checked_arithmetic.c
         src/parse_stub.c
-        src/string_concat_parts.c
     )
 endif()
 

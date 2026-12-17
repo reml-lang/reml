@@ -1,4 +1,7 @@
 #include "../include/reml_runtime.h"
+#include <limits.h>
+#include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 void* reml_str_concat_parts(
@@ -12,10 +15,13 @@ void* reml_str_concat_parts(
         (left_length > 0 && left_data == NULL) ||
         (right_length > 0 && right_data == NULL) ||
         left_length > INT64_MAX - right_length) {
-        panic("invalid string concatenation");
+        abort();
     }
     int64_t length = left_length + right_length;
     uint8_t* data = (uint8_t*)mem_alloc((size_t)length + 1);
+    if (data == NULL) {
+        abort();
+    }
     if (left_length > 0) {
         memcpy(data, left_data, (size_t)left_length);
     }

@@ -137,3 +137,23 @@ void* reml_array_from(int64_t len, void** items) {
 
     return array;
 }
+
+void* reml_array_from_bytes(const uint8_t* bytes, int64_t len) {
+    if (len < 0) {
+        panic("array length is negative");
+    }
+    if (len > 0 && bytes == NULL) {
+        panic("array bytes are null");
+    }
+
+    reml_array_t* array = (reml_array_t*)mem_alloc(sizeof(reml_array_t));
+    reml_set_type_tag(array, REML_TAG_ARRAY);
+    array->len = len;
+    array->items = reml_array_alloc_items(len);
+
+    for (int64_t i = 0; i < len; i++) {
+        array->items[i] = reml_box_i64((int64_t)bytes[i]);
+    }
+
+    return array;
+}
