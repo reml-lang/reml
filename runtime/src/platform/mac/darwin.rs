@@ -1,7 +1,5 @@
 //! Minimal API for `std.platform.mac.darwin`.
 
-use std::os::raw::c_int;
-
 use crate::platform::{PlatformError, PlatformErrorKind, PlatformResult};
 use crate::runtime_capability::guard_platform_capability;
 
@@ -16,8 +14,7 @@ pub fn process_id() -> PlatformResult<u32> {
 
     #[cfg(target_os = "macos")]
     {
-        let pid = unsafe { getpid() };
-        return Ok(pid as u32);
+        return Ok(unsafe { reml_os_process_id() });
     }
 
     #[allow(unreachable_code)]
@@ -43,6 +40,6 @@ fn ensure_macos_target(api: &'static str) -> PlatformResult<()> {
 }
 
 #[cfg(target_os = "macos")]
-extern "C" {
-    fn getpid() -> c_int;
+unsafe extern "C" {
+    fn reml_os_process_id() -> u32;
 }

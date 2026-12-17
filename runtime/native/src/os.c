@@ -680,6 +680,14 @@ int32_t reml_os_unix_millis(int64_t* out_millis) {
 #endif
 }
 
+uint32_t reml_os_process_id(void) {
+#ifdef REML_PLATFORM_WINDOWS
+    return (uint32_t)GetCurrentProcessId();
+#else
+    return (uint32_t)getpid();
+#endif
+}
+
 #ifndef REML_PLATFORM_WINDOWS
 static int32_t reml_os_posix_errno_or_eio(void) {
     int err = errno;

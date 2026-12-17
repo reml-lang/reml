@@ -181,6 +181,9 @@ int32_t reml_os_random_bytes(uint8_t* buffer, size_t len);
 /** @brief Reads the current Unix timestamp in milliseconds. Returns 0 on success, or OS error code on failure. */
 int32_t reml_os_unix_millis(int64_t* out_millis);
 
+/** @brief Returns the current OS process identifier. */
+uint32_t reml_os_process_id(void);
+
 #ifdef REML_PLATFORM_WINDOWS
 /** @brief Opens a Win32 loader reference from a NUL-terminated UTF-8 path. */
 HMODULE reml_os_library_open(const char* utf8_path);

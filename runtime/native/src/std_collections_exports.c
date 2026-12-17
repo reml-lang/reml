@@ -1504,3 +1504,65 @@ REML_WEAK void* reml_box_take_owned(void* box_ptr) {
     boxed->occupied = 0;
     return value;
 }
+
+void* List_u002Ehead(void* list) {
+    if (list == NULL) {
+        return NULL;
+    }
+    void* value = NULL;
+    reml_type_tag_t tag = reml_get_type_tag(list);
+    if (tag == REML_TAG_ARRAY) {
+        const reml_array_t* array = (const reml_array_t*)list;
+        if (array->len <= 0 || array->items == NULL) {
+            return NULL;
+        }
+        value = array->items[0];
+    } else if (tag == REML_TAG_LIST) {
+        const reml_list_node_t* node = (const reml_list_node_t*)list;
+        value = node->head;
+    } else {
+        return NULL;
+    }
+    inc_ref(value);
+    return value;
+}
+
+bool List_u002Eis_empty(void* list) {
+    if (list == NULL) {
+        return true;
+    }
+    if (reml_get_type_tag(list) == REML_TAG_ARRAY) {
+        const reml_array_t* array = (const reml_array_t*)list;
+        return array->len <= 0;
+    }
+    return false;
+}
+
+bool std_u002Ecollections_u002Elist_u002Eis_empty(void* list) {
+    return List_u002Eis_empty(list);
+}
+
+int64_t reml_std_collections_list_len(void* list) {
+    if (list == NULL) {
+        return 0;
+    }
+    if (reml_get_type_tag(list) == REML_TAG_ARRAY) {
+        const reml_array_t* array = (const reml_array_t*)list;
+        return array->len > 0 ? array->len : 0;
+    }
+    const reml_list_node_t* node = (const reml_list_node_t*)list;
+    int64_t len = 0;
+    while (node != NULL) {
+        len++;
+        node = node->tail;
+    }
+    return len;
+}
+
+int64_t List_u002Elength(void* list) {
+    return reml_std_collections_list_len(list);
+}
+
+int64_t std_u002Ecollections_u002Elist_u002Elength(void* list) {
+    return reml_std_collections_list_len(list);
+}

@@ -15,28 +15,14 @@ use std::ffi::c_void;
 unsafe extern "C" {
     fn reml_private_mem_alloc_try(size: usize) -> *mut c_void;
     fn reml_set_type_tag(value: *mut c_void, tag: u32);
+    fn List_u002Ehead(list: *mut c_void) -> *mut c_void;
+    fn List_u002Eis_empty(list: *mut c_void) -> bool;
+    fn List_u002Elength(list: *mut c_void) -> i64;
+    fn reml_std_collections_list_len(list: *mut c_void) -> i64;
 }
 
-#[export_name = "List_u002Ehead"]
 pub extern "C" fn reml_runtime_list_head(list: *mut c_void) -> *mut c_void {
-    if list.is_null() {
-        return std::ptr::null_mut();
-    }
-    let value = match unsafe { reml_get_type_tag(list) } {
-        REML_TAG_ARRAY => {
-            let list = unsafe { &*(list as *const RemlArray) };
-            if list.len <= 0 || list.items.is_null() {
-                return std::ptr::null_mut();
-            }
-            unsafe { *list.items }
-        }
-        REML_TAG_LIST => unsafe { (*(list as *mut crate::parse::ffi::reml_list_node_t)).head },
-        _ => return std::ptr::null_mut(),
-    };
-    // A non-null Option<T> is represented by the payload pointer itself.
-    // Return an owned result independent of the list owner.
-    unsafe { inc_ref(value) };
-    value
+    unsafe { List_u002Ehead(list) }
 }
 
 #[export_name = "List_u002Erange"]
@@ -263,31 +249,24 @@ pub extern "C" fn reml_std_collections_list_singleton_export(value: *mut c_void)
     unsafe { List_u002Epush_front(std::ptr::null_mut(), value) }
 }
 
-#[export_name = "List_u002Eis_empty"]
 pub extern "C" fn reml_runtime_list_is_empty(list: *mut c_void) -> bool {
-    list.is_null()
-        || (unsafe { reml_get_type_tag(list) } == REML_TAG_ARRAY
-            && unsafe { (*(list as *const RemlArray)).len <= 0 })
+    unsafe { List_u002Eis_empty(list) }
 }
 
-#[export_name = "std_u002Ecollections_u002Elist_u002Eis_empty"]
 pub extern "C" fn reml_runtime_std_collections_list_is_empty(list: *mut c_void) -> bool {
     reml_runtime_list_is_empty(list)
 }
 
-#[export_name = "List_u002Elength"]
 pub extern "C" fn reml_runtime_list_length(list: *mut c_void) -> i64 {
-    unsafe { runtime_random_list_len(list) as i64 }
+    unsafe { List_u002Elength(list) }
 }
 
-#[export_name = "std_u002Ecollections_u002Elist_u002Elength"]
 pub extern "C" fn reml_runtime_std_collections_list_length(list: *mut c_void) -> i64 {
     reml_runtime_list_length(list)
 }
 
-#[export_name = "reml_std_collections_list_len"]
 pub extern "C" fn reml_std_collections_list_len_export(list: *mut c_void) -> i64 {
-    reml_runtime_list_length(list)
+    unsafe { reml_std_collections_list_len(list) }
 }
 
 /// Type-erased generic ABI for `List.any`. Stops at the first match.

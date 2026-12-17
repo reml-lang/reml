@@ -21,7 +21,6 @@
 )]
 
 use net_http_abi::build_string_map_value;
-mod array_abi;
 mod buffer_abi;
 mod contract_handle_abi;
 mod launch_capability_abi;

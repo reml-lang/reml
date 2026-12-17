@@ -157,3 +157,110 @@ void* reml_array_from_bytes(const uint8_t* bytes, int64_t len) {
 
     return array;
 }
+
+static void reml_array_raise_literal(const char* message, size_t len) {
+    reml_panic_raise(message, (int64_t)len);
+}
+
+static void* reml_array_replacing_element(
+    void* array,
+    int64_t length,
+    int64_t index,
+    void* value
+) {
+    const reml_array_t* src = require_array(array);
+    reml_array_t* dst = (reml_array_t*)mem_alloc(sizeof(reml_array_t));
+    reml_set_type_tag(dst, REML_TAG_ARRAY);
+    dst->len = length;
+    dst->items = reml_array_alloc_items(length);
+
+    for (int64_t pos = 0; pos < length; pos++) {
+        void* element = (pos == index) ? value : src->items[pos];
+        dst->items[pos] = element;
+        if (element != NULL) {
+            inc_ref(element);
+        }
+    }
+    return dst;
+}
+
+void* reml_std_collections_array_map_v1(void* array, void* callback) {
+    int64_t length = reml_array_length(array);
+    if (length <= 0) {
+        return reml_array_from(0, NULL);
+    }
+
+    void** elements = (void**)calloc((size_t)length, sizeof(void*));
+    if (elements == NULL) {
+        static const char msg[] = "array allocation failed";
+        reml_array_raise_literal(msg, sizeof(msg) - 1);
+        return NULL;
+    }
+
+    uint64_t before = reml_panic_generation();
+    int64_t count = 0;
+    for (int64_t index = 0; index < length; index++) {
+        void* argument = reml_array_get(array, index);
+        void* args[1] = { argument };
+        elements[count++] = reml_call_propagating(callback, 1, args);
+        if (reml_panic_generation() != before) {
+            break;
+        }
+    }
+
+    void* mapped = (reml_panic_generation() == before)
+        ? reml_array_from(length, elements)
+        : NULL;
+    for (int64_t i = 0; i < count; i++) {
+        dec_ref(elements[i]);
+    }
+    free(elements);
+    return mapped;
+}
+
+void reml_fixed_array_write_checked_v1(void** slot, int64_t index, void* value) {
+    void* array = *slot;
+    int64_t length = reml_array_length(array);
+    if (index < 0 || index >= length) {
+        static const char msg[] = "array index is out of range";
+        reml_array_raise_literal(msg, sizeof(msg) - 1);
+        return;
+    }
+    void* updated = reml_array_replacing_element(array, length, index, value);
+    if (updated != NULL) {
+        *slot = updated;
+        dec_ref(array);
+    }
+}
+
+void reml_fixed_matrix_write_checked_v1(
+    void** slot,
+    int64_t row,
+    int64_t column,
+    void* value
+) {
+    void* matrix = *slot;
+    int64_t rows = reml_array_length(matrix);
+    if (row < 0 || row >= rows) {
+        static const char msg[] = "array index is out of range";
+        reml_array_raise_literal(msg, sizeof(msg) - 1);
+        return;
+    }
+    void* old_row = reml_array_get(matrix, row);
+    int64_t columns = reml_array_length(old_row);
+    if (column < 0 || column >= columns) {
+        static const char msg[] = "array index is out of range";
+        reml_array_raise_literal(msg, sizeof(msg) - 1);
+        return;
+    }
+    void* new_row = reml_array_replacing_element(old_row, columns, column, value);
+    if (new_row == NULL) {
+        return;
+    }
+    void* updated = reml_array_replacing_element(matrix, rows, row, new_row);
+    dec_ref(new_row);
+    if (updated != NULL) {
+        *slot = updated;
+        dec_ref(matrix);
+    }
+}

@@ -776,6 +776,9 @@ void* reml_record_get(void* record, int64_t index);
  */
 void* reml_array_from(int64_t len, void** items);
 void* reml_array_from_bytes(const uint8_t* bytes, int64_t len);
+void* reml_std_collections_array_map_v1(void* array, void* callback);
+void reml_fixed_array_write_checked_v1(void** slot, int64_t index, void* value);
+void reml_fixed_matrix_write_checked_v1(void** slot, int64_t row, int64_t column, void* value);
 int64_t reml_array_length(void* value);
 void* reml_array_get(void* value, int64_t index);
 /** Borrows an element. A valid result may be NULL, so the caller checks the panic generation. */
