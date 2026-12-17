@@ -4864,6 +4864,12 @@ impl CodegenContext {
         self.emit_ctor_helpers();
         self.emit_module_binding_caches();
         let mut llvm_decls = self.module_decls.borrow().entries.clone();
+        if !matches!(
+            self.target_machine.triple,
+            Triple::Wasm32UnknownUnknown | Triple::Wasm32WasiP2 | Triple::WindowsMSVC
+        ) {
+            Self::inline_hot_runtime_decls(&mut llvm_decls);
+        }
         let indirect_calls = (self.target_machine.triple == Triple::WindowsMSVC)
             .then(|| win64_abi::lower_declarations(&mut llvm_decls));
         for (generated, function) in self.functions.iter_mut().zip(&mut self.llvm_functions) {
@@ -4955,6 +4961,29 @@ impl CodegenContext {
             });
         self.drain_inline_lambda_functions();
     }
+
+/// Replaces hot runtime ABI declarations with `available_externally` definitions so LLVM
+/// can inline tag checks, ADT payload loads, and integer unboxing into hot loops.
+fn inline_hot_runtime_decls(decls: &mut Vec<String>) {
+    let mut needs_panic_raise = false;
+    let has_panic_raise = decls
+        .iter()
+        .any(|entry| entry.contains("@reml_panic_raise("));
+    for entry in decls.iter_mut() {
+        if entry == "declare i1 @reml_is_ctor_tag(ptr, i32)" {
+            *entry = "define available_externally i1 @reml_is_ctor_tag(ptr %p, i32 %tag) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %ret_false, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_adt = icmp eq i32 %masked, 8\n  br i1 %is_adt, label %check_tag, label %ret_false\ncheck_tag:\n  %ctor_tag = load i32, ptr %p, align 4\n  %matched = icmp eq i32 %ctor_tag, %tag\n  ret i1 %matched\nret_false:\n  ret i1 false\n}".into();
+        } else if entry == "declare ptr @reml_adt_payload(ptr)" {
+            needs_panic_raise = true;
+            *entry = "define available_externally ptr @reml_adt_payload(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %ret_null, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_adt = icmp eq i32 %masked, 8\n  br i1 %is_adt, label %load_payload, label %bad_tag\nload_payload:\n  %payload_ptr = getelementptr inbounds i8, ptr %p, i64 8\n  %payload = load ptr, ptr %payload_ptr, align 8\n  ret ptr %payload\nret_null:\n  ret ptr null\nbad_tag:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret ptr null\n}".into();
+        } else if entry == "declare i64 @reml_unbox_i64(ptr)" {
+            needs_panic_raise = true;
+            *entry = "define available_externally i64 @reml_unbox_i64(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %bad, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_int = icmp eq i32 %masked, 1\n  br i1 %is_int, label %load_val, label %bad\nload_val:\n  %val = load i64, ptr %p, align 8\n  ret i64 %val\nbad:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret i64 0\n}".into();
+        }
+    }
+    if needs_panic_raise && !has_panic_raise {
+        decls.insert(0, "declare void @reml_panic_raise(ptr, i64)".into());
+    }
+}
 
     /// Declares helper functions and intrinsics for constructors.
     fn emit_ctor_helpers(&mut self) {
