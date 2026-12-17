@@ -45,9 +45,9 @@ pub extern "C" fn reml_runtime_list_range(start: i64, end: i64) -> *mut c_void {
     if end <= start {
         return list;
     }
-    for value in start..end {
+    for value in (start..end).rev() {
         let boxed = unsafe { reml_box_i64(value) };
-        list = unsafe { runtime_list_push_back_owned_local(list, boxed) };
+        list = unsafe { runtime_list_push_front_owned_local(list, boxed) };
         unsafe { dec_ref(boxed) };
     }
     list
@@ -93,17 +93,18 @@ pub extern "C" fn reml_runtime_list_filter(
     list: *mut c_void,
     predicate: *mut c_void,
 ) -> *mut c_void {
-    let mut filtered = unsafe { List_u002Eempty() };
-    for value in unsafe { runtime_collect_ptr_list(list) } {
+    let items = unsafe { runtime_collect_ptr_list(list) };
+    let mut kept = Vec::with_capacity(items.len());
+    for value in items {
         let keep = unsafe { list_call_one(predicate, value) };
         if !keep.is_null() && unsafe { reml_unbox_bool(keep) } {
-            filtered = unsafe { runtime_list_push_back_owned_local(filtered, value) };
+            kept.push(value);
         }
         if !keep.is_null() {
             unsafe { dec_ref(keep) };
         }
     }
-    filtered
+    unsafe { runtime_build_ptr_list_payload(&kept) }
 }
 
 #[export_name = "std_u002Ecollections_u002Elist_u002Efilter"]
@@ -121,13 +122,16 @@ pub extern "C" fn reml_std_collections_list_map_export(
     list: *mut c_void,
     closure: *mut c_void,
 ) -> *mut c_void {
-    let mut mapped = unsafe { List_u002Eempty() };
     if closure.is_null() {
-        return mapped;
+        return unsafe { List_u002Eempty() };
     }
-    for value in unsafe { runtime_collect_ptr_list(list) } {
-        let result = unsafe { list_call_one(closure, value) };
-        mapped = unsafe { runtime_list_push_back_owned_local(mapped, result) };
+    let items = unsafe { runtime_collect_ptr_list(list) };
+    let mut results = Vec::with_capacity(items.len());
+    for value in items {
+        results.push(unsafe { list_call_one(closure, value) });
+    }
+    let mapped = unsafe { runtime_build_ptr_list_payload(&results) };
+    for result in results {
         if !result.is_null() {
             unsafe { dec_ref(result) };
         }
@@ -143,10 +147,7 @@ pub extern "C" fn reml_std_collections_list_pop_back_export(list: *mut c_void) -
     let Some((&last, prefix)) = values.split_last() else {
         return std::ptr::null_mut();
     };
-    let mut rest = unsafe { List_u002Eempty() };
-    for &value in prefix {
-        rest = unsafe { runtime_list_push_back_owned_local(rest, value) };
-    }
+    let rest = unsafe { runtime_build_ptr_list_payload(prefix) };
     let mut tuple_values = [rest, last];
     let result = unsafe { reml_tuple_from(tuple_values.len() as i64, tuple_values.as_mut_ptr()) };
     unsafe { dec_ref(rest) };
@@ -318,11 +319,13 @@ pub extern "C" fn reml_std_collections_list_contains_export(
 pub extern "C" fn reml_runtime_list_zip(left: *mut c_void, right: *mut c_void) -> *mut c_void {
     let left_values = unsafe { runtime_collect_ptr_list(left) };
     let right_values = unsafe { runtime_collect_ptr_list(right) };
-    let mut zipped = unsafe { List_u002Eempty() };
+    let mut pairs = Vec::with_capacity(left_values.len().min(right_values.len()));
     for (left_value, right_value) in left_values.into_iter().zip(right_values.into_iter()) {
         let mut fields = [left_value, right_value];
-        let pair = unsafe { reml_tuple_from(fields.len() as i64, fields.as_mut_ptr()) };
-        zipped = unsafe { runtime_list_push_back_owned_local(zipped, pair) };
+        pairs.push(unsafe { reml_tuple_from(fields.len() as i64, fields.as_mut_ptr()) });
+    }
+    let zipped = unsafe { runtime_build_ptr_list_payload(&pairs) };
+    for pair in pairs {
         unsafe { dec_ref(pair) };
     }
     zipped

@@ -2,8 +2,8 @@
 use super::collections_container_abi::runtime_collect_duplicate_key_error;
 use super::collections_error_abi::runtime_collect_list_error;
 use super::collections_key_abi::{
-    key_layout_source, reml_collection_key_equals_in, reml_collection_key_layout_attach,
-    reml_collection_key_layout_inherit, KeyLayoutOwner,
+    key_layout_source, reml_collection_key_layout_attach, reml_collection_key_layout_inherit,
+    KeyLayoutOwner,
 };
 use super::{
     dec_ref, inc_ref, ok_result, reml_call, reml_get_type_tag,
@@ -307,21 +307,10 @@ pub extern "C" fn reml_std_collections_map_remove_export(
     map_ptr: *mut c_void,
     key: *mut c_void,
 ) -> *mut c_void {
-    let Some(entries) = (unsafe { runtime_map_entries(map_ptr) }) else {
-        return std::ptr::null_mut();
-    };
     let mut removed: *mut c_void = std::ptr::null_mut();
-    let mut remainder = unsafe { Map_u002Eempty_map() };
-    unsafe { reml_collection_key_layout_inherit(remainder, map_ptr) };
-    for (candidate, value) in entries {
-        if removed.is_null()
-            && unsafe { reml_collection_key_equals_in(map_ptr, candidate as usize, key as usize) }
-        {
-            removed = value;
-            continue;
-        }
-        remainder =
-            unsafe { runtime_map_insert_borrowed_values_owned_map(remainder, candidate, value) };
+    let remainder = unsafe { super::reml_map_remove(map_ptr, key as usize, &mut removed) };
+    if remainder.is_null() {
+        return std::ptr::null_mut();
     }
     let mut fields = [removed, remainder];
     let result = unsafe { reml_tuple_from(fields.len() as i64, fields.as_mut_ptr()) };
@@ -576,6 +565,60 @@ mod map_boundary_tests {
             dec_ref(owned);
             dec_ref(duplicate_error);
             dec_ref(invalid_error);
+        }
+    }
+
+    #[test]
+    fn map_remove_deletes_directly_and_preserves_previous_versions() {
+        let mut map = unsafe { Map_u002Eempty_map() };
+        for i in 0..64 {
+            map = unsafe {
+                runtime_map_insert_owned_local(map, reml_box_i64(i), reml_box_i64(i * 10))
+            };
+        }
+        let snapshot = map;
+        unsafe { inc_ref(snapshot) };
+
+        let missing_key = unsafe { reml_box_i64(999) };
+        let missing_res = reml_std_collections_map_remove_export(map, missing_key);
+        assert!(unsafe { reml_tuple_get(missing_res, 0) }.is_null());
+        assert_eq!(
+            unsafe { runtime_map_entries(reml_tuple_get(missing_res, 1)) }
+                .unwrap()
+                .len(),
+            64
+        );
+        unsafe {
+            dec_ref(missing_key);
+            dec_ref(missing_res);
+        }
+
+        for i in (0..64).step_by(2) {
+            let key = unsafe { reml_box_i64(i) };
+            let res = reml_std_collections_map_remove_export(map, key);
+            let removed = unsafe { reml_tuple_get(res, 0) };
+            assert_eq!(unsafe { reml_unbox_i64(removed) }, i * 10);
+            let next = unsafe { reml_tuple_get(res, 1) };
+            unsafe { inc_ref(next) };
+            unsafe {
+                dec_ref(map);
+                dec_ref(key);
+                dec_ref(res);
+            }
+            map = next;
+        }
+
+        let remaining = unsafe { runtime_map_entries(map) }.unwrap();
+        assert_eq!(remaining.len(), 32);
+        for (idx, (k, v)) in remaining.iter().enumerate() {
+            let expected = (idx as i64) * 2 + 1;
+            assert_eq!(unsafe { reml_unbox_i64(*k) }, expected);
+            assert_eq!(unsafe { reml_unbox_i64(*v) }, expected * 10);
+        }
+        assert_eq!(unsafe { runtime_map_entries(snapshot) }.unwrap().len(), 64);
+        unsafe {
+            dec_ref(map);
+            dec_ref(snapshot);
         }
     }
 }

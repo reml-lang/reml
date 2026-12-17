@@ -1085,6 +1085,11 @@ unsafe extern "C" {
     fn List_u002Eiter(list_ptr: *mut c_void) -> *mut c_void;
     fn Map_u002Eempty_map() -> *mut c_void;
     fn Map_u002Einsert(map_ptr: *mut c_void, key: usize, value: usize) -> *mut c_void;
+    fn reml_map_remove(
+        map_ptr: *mut c_void,
+        key: usize,
+        removed_out: *mut *mut c_void,
+    ) -> *mut c_void;
     fn reml_collection_value_compare(lhs: usize, rhs: usize) -> i32;
     fn reml_collection_key_equals(lhs: usize, rhs: usize) -> bool;
     fn reml_collection_key_order(lhs: usize, rhs: usize) -> i32;
@@ -1099,6 +1104,12 @@ unsafe extern "C" {
         key: *mut c_void,
         value: *mut c_void,
         previous: *mut *mut c_void,
+    ) -> bool;
+    fn reml_private_table_remove(
+        table: *mut c_void,
+        key: *mut c_void,
+        removed_key: *mut *mut c_void,
+        removed_value: *mut *mut c_void,
     ) -> bool;
     fn mem_alloc(size: usize) -> *mut c_void;
     fn inc_ref(ptr: *mut c_void);

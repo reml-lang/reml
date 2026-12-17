@@ -460,6 +460,62 @@ static reml_map_node_t* reml_map_node_insert(
         reml_map_node_insert(node->right, key, value, layout));
 }
 
+static reml_map_node_t* reml_map_node_remove_min(
+    const reml_map_node_t* node, uintptr_t* min_key, uintptr_t* min_value
+) {
+    if (node->left == NULL) {
+        *min_key = node->key;
+        *min_value = node->value;
+        return reml_map_node_retain(node->right);
+    }
+    reml_map_node_t* new_left = reml_map_node_remove_min(node->left, min_key, min_value);
+    return reml_map_node_balance(
+        node->key, node->value, new_left, reml_map_node_retain(node->right));
+}
+
+static reml_map_node_t* reml_map_node_remove(
+    const reml_map_node_t* node, uintptr_t key, const reml_collection_key_layout_t* layout,
+    bool* found, uintptr_t* removed_value
+) {
+    if (node == NULL) {
+        *found = false;
+        *removed_value = 0;
+        return NULL;
+    }
+    int order = reml_collection_key_order_with_layout(layout, key, node->key);
+    if (order < 0) {
+        reml_map_node_t* new_left =
+            reml_map_node_remove(node->left, key, layout, found, removed_value);
+        if (!*found) {
+            return NULL;
+        }
+        return reml_map_node_balance(
+            node->key, node->value, new_left, reml_map_node_retain(node->right));
+    }
+    if (order > 0) {
+        reml_map_node_t* new_right =
+            reml_map_node_remove(node->right, key, layout, found, removed_value);
+        if (!*found) {
+            return NULL;
+        }
+        return reml_map_node_balance(
+            node->key, node->value, reml_map_node_retain(node->left), new_right);
+    }
+    *found = true;
+    *removed_value = node->value;
+    if (node->left == NULL) {
+        return reml_map_node_retain(node->right);
+    }
+    if (node->right == NULL) {
+        return reml_map_node_retain(node->left);
+    }
+    uintptr_t min_key = 0;
+    uintptr_t min_value = 0;
+    reml_map_node_t* new_right = reml_map_node_remove_min(node->right, &min_key, &min_value);
+    return reml_map_node_balance(
+        min_key, min_value, reml_map_node_retain(node->left), new_right);
+}
+
 reml_map_node_t* reml_map_tree_retain(reml_map_node_t* root) {
     return reml_map_node_retain(root);
 }
@@ -611,6 +667,32 @@ REML_WEAK void* Map_u002Einsert(void* map_ptr, uintptr_t key, uintptr_t value) {
     return result;
 }
 
+void* reml_map_remove(void* map_ptr, uintptr_t key, void** removed_out) {
+    if (removed_out != NULL) {
+        *removed_out = NULL;
+    }
+    reml_map_t* source = (reml_map_t*)map_ptr;
+    if (source == NULL || reml_get_type_tag(source) != REML_TAG_MAP) {
+        return NULL;
+    }
+    reml_map_t* result = (reml_map_t*)Map_u002Eempty_map();
+    reml_collection_key_layout_inherit(result, source);
+    const reml_collection_key_layout_t* layout = reml_collection_key_layout(source);
+    bool found = false;
+    uintptr_t removed_value = 0;
+    reml_map_node_t* new_root =
+        reml_map_node_remove(source->root, key, layout, &found, &removed_value);
+    if (found) {
+        result->root = new_root;
+        if (removed_out != NULL) {
+            *removed_out = (void*)removed_value;
+        }
+    } else {
+        result->root = reml_map_node_retain(source->root);
+    }
+    return result;
+}
+
 REML_WEAK bool Map_u002Econtains_key(void* map_ptr, uintptr_t key) {
     return reml_map_find(map_ptr, key, NULL);
 }
@@ -710,7 +792,114 @@ void* reml_private_table_new(void) {
     reml_table_t* table = (reml_table_t*)mem_alloc(sizeof(reml_table_t));
     reml_set_type_tag(table, REML_TAG_TABLE);
     table->head = NULL;
+    table->tail = NULL;
+    table->buckets = NULL;
+    table->bucket_count = 0;
+    table->len = 0;
     return table;
+}
+
+static uint64_t reml_table_mix64(uint64_t x) {
+    x += 0x9e3779b97f4a7c15ULL;
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    return x ^ (x >> 31);
+}
+
+static uint64_t reml_table_hash_bytes(const void* data, size_t len, uint64_t seed) {
+    uint64_t hash = 0xcbf29ce484222325ULL ^ seed;
+    const uint8_t* bytes = (const uint8_t*)data;
+    for (size_t i = 0; i < len; ++i) {
+        hash ^= bytes[i];
+        hash *= 0x100000001b3ULL;
+    }
+    return reml_table_mix64(hash);
+}
+
+static uint64_t reml_table_key_hash(uintptr_t key, int depth) {
+    if (key == 0 || depth > 32) {
+        return 0x517cc1b727220a95ULL;
+    }
+    void* ptr = (void*)key;
+    uint32_t tag = reml_get_type_tag(ptr);
+    switch (tag) {
+        case REML_TAG_INT:
+            return reml_table_mix64((uint64_t)reml_unbox_i64(ptr));
+        case REML_TAG_BOOL:
+            return reml_table_mix64(reml_unbox_bool(ptr) ? 1ULL : 0ULL);
+        case REML_TAG_CHAR:
+            return reml_table_mix64((uint64_t)reml_unbox_char(ptr));
+        case REML_TAG_FLOAT: {
+            double d = reml_unbox_float(ptr);
+            if (isnan(d)) {
+                return reml_table_mix64(0x7ff8000000000000ULL);
+            }
+            if (d == 0.0) {
+                d = 0.0;
+            }
+            uint64_t bits = 0;
+            memcpy(&bits, &d, sizeof(bits));
+            return reml_table_mix64(bits);
+        }
+        case REML_TAG_STRING: {
+            uint64_t seed = reml_path_has_native_style(ptr) ? 1ULL : 0ULL;
+            reml_string_t s = reml_unbox_string(ptr);
+            size_t len = s.length > 0 ? (size_t)s.length : 0;
+            return reml_table_hash_bytes(s.data, len, seed);
+        }
+        case REML_TAG_TUPLE: {
+            const reml_tuple_t* tuple = (const reml_tuple_t*)ptr;
+            uint64_t acc = reml_table_mix64((uint64_t)tuple->len);
+            for (int64_t i = 0; i < tuple->len; ++i) {
+                acc = reml_table_mix64(acc ^ reml_table_key_hash((uintptr_t)tuple->items[i], depth + 1));
+            }
+            return acc;
+        }
+        case REML_TAG_RECORD: {
+            reml_record_key_fields_t fields;
+            if (!reml_record_key_fields(ptr, &fields)) {
+                if (fields.fields != fields.local) {
+                    free(fields.fields);
+                }
+                return reml_table_mix64(REML_TAG_RECORD);
+            }
+            uint64_t acc = reml_table_mix64((uint64_t)fields.count);
+            for (int64_t i = 0; i < fields.count; ++i) {
+                size_t name_len = fields.fields[i].name.length > 0 ? (size_t)fields.fields[i].name.length : 0;
+                uint64_t nh = reml_table_hash_bytes(fields.fields[i].name.data, name_len, 0);
+                uint64_t vh = reml_table_key_hash((uintptr_t)fields.fields[i].value, depth + 1);
+                acc = reml_table_mix64(acc ^ nh ^ vh);
+            }
+            if (fields.fields != fields.local) {
+                free(fields.fields);
+            }
+            return acc;
+        }
+        case REML_TAG_ADT: {
+            uintptr_t payload = (uintptr_t)reml_adt_payload(ptr);
+            return reml_table_mix64(REML_TAG_ADT) ^ reml_table_key_hash(payload, depth + 1);
+        }
+        default:
+            return reml_table_mix64(tag);
+    }
+}
+
+static bool reml_table_rehash(reml_table_t* table, size_t new_bucket_count) {
+    reml_table_entry_t** new_buckets =
+        (reml_table_entry_t**)calloc(new_bucket_count, sizeof(reml_table_entry_t*));
+    if (new_buckets == NULL) {
+        return false;
+    }
+    size_t mask = new_bucket_count - 1;
+    for (reml_table_entry_t* entry = table->head; entry != NULL; entry = entry->next) {
+        size_t idx = (size_t)entry->hash & mask;
+        entry->hash_next = new_buckets[idx];
+        new_buckets[idx] = entry;
+    }
+    free(table->buckets);
+    table->buckets = new_buckets;
+    table->bucket_count = new_bucket_count;
+    return true;
 }
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -726,16 +915,30 @@ bool reml_private_table_insert(void* table_ptr, void* key_ptr, void* value_ptr, 
     uintptr_t key = (uintptr_t)key_ptr;
     uintptr_t value = (uintptr_t)value_ptr;
     const reml_collection_key_layout_t* layout = reml_collection_key_layout(table);
-    reml_table_entry_t** tail = &table->head;
-    while (*tail != NULL) {
-        reml_table_entry_t* current = *tail;
-        if (reml_collection_key_equals_with_layout(layout, current->key, key)) {
-            inc_ref((void*)value);
-            *previous = (void*)current->value;
-            current->value = value;
-            return true;
+    uint64_t hash = reml_table_key_hash(key, 0);
+
+    if (table->bucket_count > 0) {
+        size_t idx = (size_t)hash & (table->bucket_count - 1);
+        for (reml_table_entry_t* current = table->buckets[idx]; current != NULL;
+             current = current->hash_next) {
+            if (current->hash == hash
+                && reml_collection_key_equals_with_layout(layout, current->key, key)) {
+                inc_ref((void*)value);
+                *previous = (void*)current->value;
+                current->value = value;
+                return true;
+            }
         }
-        tail = &current->next;
+    }
+
+    if (table->bucket_count == 0) {
+        if (!reml_table_rehash(table, 16)) {
+            return false;
+        }
+    } else if (table->len >= table->bucket_count) {
+        if (!reml_table_rehash(table, table->bucket_count * 2)) {
+            return false;
+        }
     }
 
     reml_table_entry_t* entry = (reml_table_entry_t*)malloc(sizeof(reml_table_entry_t));
@@ -747,8 +950,67 @@ bool reml_private_table_insert(void* table_ptr, void* key_ptr, void* value_ptr, 
     entry->key = key;
     entry->value = value;
     entry->next = NULL;
-    *tail = entry;
+    entry->prev = table->tail;
+    entry->hash = hash;
+
+    size_t idx = (size_t)hash & (table->bucket_count - 1);
+    entry->hash_next = table->buckets[idx];
+    table->buckets[idx] = entry;
+
+    if (table->tail != NULL) {
+        table->tail->next = entry;
+    } else {
+        table->head = entry;
+    }
+    table->tail = entry;
+    table->len += 1;
     return true;
+}
+
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((visibility("hidden")))
+#endif
+bool reml_private_table_remove(
+    void* table_ptr, void* key_ptr, void** removed_key, void** removed_value
+) {
+    *removed_key = NULL;
+    *removed_value = NULL;
+    reml_table_t* table = (reml_table_t*)table_ptr;
+    if (table == NULL || reml_get_type_tag(table) != REML_TAG_TABLE || table->len == 0
+        || table->bucket_count == 0) {
+        return false;
+    }
+
+    uintptr_t key = (uintptr_t)key_ptr;
+    const reml_collection_key_layout_t* layout = reml_collection_key_layout(table);
+    uint64_t hash = reml_table_key_hash(key, 0);
+    size_t idx = (size_t)hash & (table->bucket_count - 1);
+
+    reml_table_entry_t** link = &table->buckets[idx];
+    while (*link != NULL) {
+        reml_table_entry_t* entry = *link;
+        if (entry->hash == hash
+            && reml_collection_key_equals_with_layout(layout, entry->key, key)) {
+            *link = entry->hash_next;
+            if (entry->prev != NULL) {
+                entry->prev->next = entry->next;
+            } else {
+                table->head = entry->next;
+            }
+            if (entry->next != NULL) {
+                entry->next->prev = entry->prev;
+            } else {
+                table->tail = entry->prev;
+            }
+            table->len -= 1;
+            *removed_key = (void*)entry->key;
+            *removed_value = (void*)entry->value;
+            free(entry);
+            return true;
+        }
+        link = &entry->hash_next;
+    }
+    return false;
 }
 
 REML_WEAK void* Box_u002Eof(uintptr_t value) {

@@ -6,7 +6,7 @@ use super::{
     RESULT_TAG_OK,
 };
 use reml_mir::collection_key::{display_bytes_key, CollectionKeyLayout, KeyNode};
-use std::{cell::RefCell, cmp::Ordering, collections::HashMap, ffi::c_void, rc::Rc};
+use std::{cell::RefCell, cmp::Ordering, ffi::c_void, rc::Rc};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -204,32 +204,93 @@ pub unsafe extern "C" fn reml_compare_key_order_v1(
     unsafe { super::reml_adt_nullary_shared(order as i32 + 1) }
 }
 
+const LAYOUT_CACHE_SLOTS: usize = 256;
+/// Layouts kept per thread before the cache is cleared. Programs use few distinct key types.
+const LAYOUT_CACHE_LIMIT: usize = 128;
+
+struct LayoutCacheEntry {
+    hash: u64,
+    bytes: Box<[u8]>,
+    layout: Rc<CollectionKeyLayout>,
+}
+
+struct LayoutCache {
+    slots: Vec<Option<LayoutCacheEntry>>,
+    count: usize,
+}
+
+impl LayoutCache {
+    fn new() -> Self {
+        let mut slots = Vec::with_capacity(LAYOUT_CACHE_SLOTS);
+        slots.resize_with(LAYOUT_CACHE_SLOTS, || None);
+        Self { slots, count: 0 }
+    }
+
+    fn get(&self, hash: u64, bytes: &[u8]) -> Option<Rc<CollectionKeyLayout>> {
+        let mask = LAYOUT_CACHE_SLOTS - 1;
+        let mut idx = (hash as usize) & mask;
+        while let Some(entry) = &self.slots[idx] {
+            if entry.hash == hash && entry.bytes.as_ref() == bytes {
+                return Some(Rc::clone(&entry.layout));
+            }
+            idx = (idx + 1) & mask;
+        }
+        None
+    }
+
+    fn insert(&mut self, hash: u64, bytes: &[u8], layout: Rc<CollectionKeyLayout>) {
+        if self.count >= LAYOUT_CACHE_LIMIT {
+            for slot in &mut self.slots {
+                *slot = None;
+            }
+            self.count = 0;
+        }
+        let mask = LAYOUT_CACHE_SLOTS - 1;
+        let mut idx = (hash as usize) & mask;
+        while let Some(entry) = &self.slots[idx] {
+            if entry.hash == hash && entry.bytes.as_ref() == bytes {
+                return;
+            }
+            idx = (idx + 1) & mask;
+        }
+        self.slots[idx] = Some(LayoutCacheEntry {
+            hash,
+            bytes: bytes.into(),
+            layout,
+        });
+        self.count += 1;
+    }
+}
+
+#[inline]
+fn hash_layout_bytes(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for &b in bytes {
+        hash ^= b as u64;
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    hash
+}
+
 thread_local! {
     /// Parsed key layouts by their JSON text. Compiled code passes the same few layouts to every
     /// comparison, and parsing the JSON each time dominated the cost of `compare`.
-    static LAYOUT_CACHE: RefCell<HashMap<Box<[u8]>, Rc<CollectionKeyLayout>>> =
-        RefCell::new(HashMap::new());
+    static LAYOUT_CACHE: RefCell<LayoutCache> = RefCell::new(LayoutCache::new());
 }
-
-/// Layouts kept per thread before the cache is cleared. Programs use few distinct key types.
-const LAYOUT_CACHE_LIMIT: usize = 256;
 
 /// Parses a key layout, reusing the result for identical JSON text. Only valid layouts are kept.
 fn cached_layout(bytes: &[u8]) -> Option<Rc<CollectionKeyLayout>> {
+    let hash = hash_layout_bytes(bytes);
     LAYOUT_CACHE.with(|cache| {
-        if let Some(layout) = cache.borrow().get(bytes) {
-            return Some(Rc::clone(layout));
+        if let Some(layout) = cache.borrow().get(hash, bytes) {
+            return Some(layout);
         }
         let layout = serde_json::from_slice::<CollectionKeyLayout>(bytes).ok()?;
         if !layout.valid() {
             return None;
         }
         let layout = Rc::new(layout);
-        let mut cache = cache.borrow_mut();
-        if cache.len() >= LAYOUT_CACHE_LIMIT {
-            cache.clear();
-        }
-        cache.insert(bytes.into(), Rc::clone(&layout));
+        cache.borrow_mut().insert(hash, bytes, Rc::clone(&layout));
         Some(layout)
     })
 }

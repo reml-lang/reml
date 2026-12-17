@@ -550,7 +550,13 @@ static void destroy_ref(void* ptr) {
 static void destroy_table(void* ptr) {
     reml_table_t* table = (reml_table_t*)ptr;
     reml_table_entry_t* entry = table->head;
+    reml_table_entry_t** buckets = table->buckets;
     table->head = NULL;
+    table->tail = NULL;
+    table->buckets = NULL;
+    table->bucket_count = 0;
+    table->len = 0;
+    free(buckets);
     while (entry != NULL) {
         reml_table_entry_t* next = entry->next;
         dec_ref((void*)entry->key);

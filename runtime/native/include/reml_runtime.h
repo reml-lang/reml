@@ -2350,11 +2350,18 @@ typedef struct reml_table_entry {
     uintptr_t key;
     uintptr_t value;
     struct reml_table_entry* next;
+    struct reml_table_entry* prev;
+    struct reml_table_entry* hash_next;
+    uint64_t hash;
 } reml_table_entry_t;
 
 /** Reference-counted Reml object tagged `REML_TAG_TABLE` that shares ownership of keys and values. */
 typedef struct {
     reml_table_entry_t* head;
+    reml_table_entry_t* tail;
+    reml_table_entry_t** buckets;
+    size_t bucket_count;
+    size_t len;
 } reml_table_t;
 
 /** Mutable array tagged `REML_TAG_VEC` that shares ownership of its elements. */
@@ -2547,6 +2554,9 @@ void* reml_adt_new(int32_t tag, void* payload);
 
 /** Returns a shared payload-less ADT for tags 0..2 (never freed), or a new one for other tags. */
 void* reml_adt_nullary_shared(int32_t tag);
+
+/** Removes `key` from `map_ptr` in O(log n), returning a new Map and optional removed value. */
+void* reml_map_remove(void* map_ptr, uintptr_t key, void** removed_out);
 
 /**
  * @brief Checks whether the ADT tag matches the given tag.

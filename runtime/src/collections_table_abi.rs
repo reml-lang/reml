@@ -2,21 +2,19 @@
 use super::buffer_abi::{call_table, wrap_table_owned};
 use super::collections_iter_owner::runtime_box_iter_values_owned;
 use super::collections_key_abi::{
-    reml_collection_key_equals_in, reml_collection_key_layout_attach,
-    reml_collection_key_layout_inherit, KeyLayoutOwner,
+    reml_collection_key_layout_attach, reml_collection_key_layout_inherit, KeyLayoutOwner,
 };
 use super::collections_map_abi::runtime_map_insert_borrowed_values_owned_map;
 use super::{
     config_string_from_value, dec_ref, reml_get_type_tag, reml_private_table_insert,
-    reml_private_table_new, reml_result_err_payload, reml_result_ok_payload, reml_tuple_from,
-    runtime_box_string, runtime_build_guard_diagnostic_payload, Map_u002Eempty_map, REML_TAG_TABLE,
+    reml_private_table_new, reml_private_table_remove, reml_result_err_payload,
+    reml_result_ok_payload, reml_tuple_from, runtime_box_string,
+    runtime_build_guard_diagnostic_payload, Map_u002Eempty_map, REML_TAG_TABLE,
 };
 use std::ffi::c_void;
 
 unsafe extern "C" {
     fn reml_option_some(value: *mut c_void) -> *mut c_void;
-    // C の malloc で確保したノードを同じ C ランタイムへ返す。
-    fn free(value: *mut c_void);
 }
 
 #[repr(C)]
@@ -51,22 +49,13 @@ pub unsafe extern "C" fn reml_table_new_typed_v2(data: *const u8, length: i64) -
 }
 
 unsafe fn remove_entry(table: *mut c_void, key: *mut c_void) -> Option<(*mut c_void, *mut c_void)> {
-    if table.is_null() || unsafe { reml_get_type_tag(table) } != REML_TAG_TABLE {
-        return None;
+    let mut removed_key = std::ptr::null_mut();
+    let mut removed_value = std::ptr::null_mut();
+    if unsafe { reml_private_table_remove(table, key, &mut removed_key, &mut removed_value) } {
+        Some((removed_key, removed_value))
+    } else {
+        None
     }
-    let mut link = unsafe { &mut (*table.cast::<RuntimeTableHandle>()).head };
-    while let Some(entry) = unsafe { link.as_mut() } {
-        if unsafe { reml_collection_key_equals_in(table, entry.key, key as usize) } {
-            let node = *link;
-            let removed_key = entry.key as *mut c_void;
-            let value = entry.value as *mut c_void;
-            *link = entry.next;
-            unsafe { free(node.cast()) };
-            return Some((removed_key, value));
-        }
-        link = &mut entry.next;
-    }
-    None
 }
 
 unsafe fn removed_value(removed: Option<(*mut c_void, *mut c_void)>) -> *mut c_void {
@@ -429,5 +418,40 @@ mod table_boundary_tests {
             unsafe { dec_ref(result) };
         }
         unsafe { dec_ref(invalid) };
+    }
+
+    #[test]
+    fn table_hash_index_preserves_insertion_order_across_rehash_and_remove() {
+        use crate::buffer_abi::reml_table_insert_checked_v2;
+        let table = reml_table_new_checked_v2();
+        unsafe {
+            for i in 0..40 {
+                let k = reml_box_i64(i);
+                let v = reml_box_i64(i * 10);
+                reml_table_insert_checked_v2(table, k, v);
+            }
+            // Update existing key without changing insertion order.
+            reml_table_insert_checked_v2(table, reml_box_i64(5), reml_box_i64(555));
+
+            // Remove head (0), middle (20), tail (39).
+            for target in [0, 20, 39] {
+                let k = reml_box_i64(target);
+                let removed = reml_table_remove_checked_v2(table, k);
+                assert_eq!(reml_unbox_i64(removed), target * 10);
+                dec_ref(removed);
+            }
+
+            let entries = call_table(table, false, |raw| {
+                table_entries(raw)
+                    .into_iter()
+                    .map(|(k, v)| (reml_unbox_i64(k), reml_unbox_i64(v)))
+                    .collect::<Vec<_>>()
+            });
+            assert_eq!(entries.len(), 37);
+            assert_eq!(entries[0], (1, 10));
+            assert_eq!(entries[4], (5, 555));
+            assert_eq!(entries.last().copied(), Some((38, 380)));
+            dec_ref(table);
+        }
     }
 }

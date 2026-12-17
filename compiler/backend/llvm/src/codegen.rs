@@ -15405,6 +15405,7 @@ fn uses_collection_value_ptr_abi(call_name: &str) -> bool {
             | "reml_std_collections_map_insert"
             | "reml_std_collections_map_get"
             | "reml_std_collections_map_contains_key"
+            | "reml_std_collections_map_remove"
             | "reml_std_collections_set_insert"
             | "reml_std_collections_set_contains"
             | "reml_table_insert_checked_v2"
