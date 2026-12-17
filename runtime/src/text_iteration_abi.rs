@@ -8,46 +8,49 @@ use crate::text_unicode_error_abi::p50_text_unicode_error_result;
 use crate::{
     dec_ref, net_string_from_value, reml_box_char, reml_box_i64, reml_call_propagating,
     reml_panic_generation, reml_result_ok_payload, reml_tuple_from, runtime_box_string,
-    runtime_list_push_back_owned_local, runtime_string_from_abi, runtime_string_to_abi,
-    List_u002Eempty, List_u002Eiter,
+    runtime_build_ptr_list_payload, runtime_string_from_abi, runtime_string_to_abi,
 };
 use reml_contracts::stdlib::v3::collect_error_kind_tag;
 use reml_text_core::generate::{generate, CapacityError, GenerateError};
 use reml_text_core::join;
 use std::ffi::c_void;
 
-fn runtime_text_split_parts(source: &str, separator: &str) -> Vec<String> {
+fn runtime_build_owned_list_from_vec(values: Vec<*mut c_void>) -> *mut c_void {
+    let list = unsafe { runtime_build_ptr_list_payload(&values) };
+    for value in values {
+        unsafe { dec_ref(value) };
+    }
+    list
+}
+
+fn runtime_text_char_values(source: &str) -> Vec<*mut c_void> {
+    source
+        .chars()
+        .map(|scalar| unsafe { reml_box_char(scalar as u32) })
+        .collect()
+}
+
+fn runtime_text_split_values(source: &str, separator: &str) -> Vec<*mut c_void> {
     if separator.is_empty() {
-        source.chars().map(|scalar| scalar.to_string()).collect()
+        let mut buf = [0u8; 4];
+        source
+            .chars()
+            .map(|scalar| unsafe { runtime_box_string(scalar.encode_utf8(&mut buf)) })
+            .collect()
     } else {
-        source.split(separator).map(str::to_owned).collect()
+        source
+            .split(separator)
+            .map(|part| unsafe { runtime_box_string(part) })
+            .collect()
     }
 }
 
 fn runtime_text_char_list(source: &str) -> *mut c_void {
-    let mut list = unsafe { List_u002Eempty() };
-    for scalar in source.chars() {
-        let boxed = unsafe { reml_box_char(scalar as u32) };
-        list = unsafe { runtime_list_push_back_owned_local(list, boxed) };
-        unsafe { dec_ref(boxed) };
-    }
-    list
+    runtime_build_owned_list_from_vec(runtime_text_char_values(source))
 }
 
 fn runtime_text_split_list(source: &str, separator: &str) -> *mut c_void {
-    let mut list = unsafe { List_u002Eempty() };
-    for part in runtime_text_split_parts(source, separator) {
-        let boxed = unsafe { runtime_box_string(&part) };
-        list = unsafe { runtime_list_push_back_owned_local(list, boxed) };
-        unsafe { dec_ref(boxed) };
-    }
-    list
-}
-
-fn runtime_text_iter_from_owned_list(list: *mut c_void) -> *mut c_void {
-    let iter = unsafe { List_u002Eiter(list) };
-    unsafe { dec_ref(list) };
-    iter
+    runtime_build_owned_list_from_vec(runtime_text_split_values(source, separator))
 }
 
 fn runtime_text_owned_iter(parts: impl IntoIterator<Item = String>) -> *mut c_void {
@@ -63,13 +66,11 @@ pub extern "C" fn reml_runtime_std_text_split_whitespace(
     value: crate::parse::ffi::reml_string_t,
 ) -> *mut c_void {
     let source = unsafe { runtime_string_from_abi(value) };
-    let mut list = unsafe { List_u002Eempty() };
-    for token in source.split_whitespace() {
-        let boxed = unsafe { runtime_box_string(token) };
-        list = unsafe { runtime_list_push_back_owned_local(list, boxed) };
-        unsafe { dec_ref(boxed) };
-    }
-    list
+    let values: Vec<*mut c_void> = source
+        .split_whitespace()
+        .map(|token| unsafe { runtime_box_string(token) })
+        .collect();
+    runtime_build_owned_list_from_vec(values)
 }
 
 #[export_name = "reml_std_text_join_v1"]
@@ -205,7 +206,7 @@ pub extern "C" fn reml_runtime_std_text_unicode_chars(
     value: crate::parse::ffi::reml_string_t,
 ) -> *mut c_void {
     let source = unsafe { runtime_string_from_abi(value) };
-    runtime_text_iter_from_owned_list(runtime_text_char_list(&source))
+    runtime_box_iter_values_owned(runtime_text_char_values(&source))
 }
 
 #[export_name = "reml_std_text_string_split"]
@@ -225,7 +226,7 @@ pub extern "C" fn reml_runtime_std_text_split(
 ) -> *mut c_void {
     let source = unsafe { runtime_string_from_abi(value) };
     let separator = unsafe { runtime_string_from_abi(separator) };
-    runtime_text_iter_from_owned_list(runtime_text_split_list(&source, &separator))
+    runtime_box_iter_values_owned(runtime_text_split_values(&source, &separator))
 }
 
 #[export_name = "reml_std_text_trim"]

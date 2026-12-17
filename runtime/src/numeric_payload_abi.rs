@@ -37,10 +37,12 @@ pub(super) unsafe fn runtime_build_histogram_state_payload(
 unsafe fn runtime_build_histogram_state_list_payload(
     states: crate::prelude::collectors::List<crate::numeric::HistogramBucketState>,
 ) -> *mut c_void {
-    let mut list = unsafe { List_u002Eempty() };
-    for state in states.iter() {
-        let payload = unsafe { runtime_build_histogram_state_payload(&state) };
-        list = unsafe { runtime_list_push_back_owned_local(list, payload) };
+    let payloads: Vec<*mut c_void> = states
+        .iter()
+        .map(|state| unsafe { runtime_build_histogram_state_payload(&state) })
+        .collect();
+    let list = unsafe { crate::runtime_build_ptr_list_payload(&payloads) };
+    for payload in payloads {
         unsafe { dec_ref(payload) };
     }
     list

@@ -865,23 +865,34 @@ impl<'a> FiniteBuffer<'a> {
 }
 
 fn collect_owned_list(stream: *mut c_void, limit: i64, cancellation: *mut c_void) -> *mut c_void {
-    let mut list = unsafe { List_u002Eempty() };
+    let mut values = Vec::new();
     for _ in 0..limit {
         if p50_cancellation_requested(cancellation) {
-            unsafe { dec_ref(list) };
+            for value in values {
+                unsafe { dec_ref(value) };
+            }
             return unsafe { p50_receive_error(1, "stream collect cancelled") };
         }
         match read_stream_value(stream) {
-            Ok(Some(value)) => {
-                list = unsafe { runtime_list_push_back_owned_local(list, value) };
-                unsafe { dec_ref(value) };
+            Ok(Some(value)) => values.push(value),
+            Ok(None) => {
+                let list = unsafe { crate::runtime_build_ptr_list_payload(&values) };
+                for value in values {
+                    unsafe { dec_ref(value) };
+                }
+                return unsafe { reml_result_ok_payload(list) };
             }
-            Ok(None) => return unsafe { reml_result_ok_payload(list) },
             Err(error) => {
-                unsafe { dec_ref(list) };
+                for value in values {
+                    unsafe { dec_ref(value) };
+                }
                 return error.payload();
             }
         }
+    }
+    let list = unsafe { crate::runtime_build_ptr_list_payload(&values) };
+    for value in values {
+        unsafe { dec_ref(value) };
     }
     unsafe { reml_result_ok_payload(list) }
 }

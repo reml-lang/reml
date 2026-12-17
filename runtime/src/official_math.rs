@@ -482,18 +482,18 @@ unsafe fn quantile_method(value: *mut c_void) -> Result<QuantileMethod, StatsErr
 }
 
 unsafe fn owned_list_from_borrowed(values: &[*mut c_void]) -> *mut c_void {
-    let mut list = unsafe { crate::List_u002Eempty() };
-    for &value in values {
-        list = unsafe { crate::runtime_list_push_back_owned_local(list, value) };
-    }
-    list
+    unsafe { crate::runtime_build_ptr_list_payload(values) }
 }
 
 unsafe fn owned_shape(shape: &[usize]) -> *mut c_void {
-    let mut list = unsafe { crate::List_u002Eempty() };
-    for dimension in shape {
-        let value = unsafe { crate::reml_box_i64(i64::try_from(*dimension).unwrap_or(i64::MAX)) };
-        list = unsafe { crate::runtime_list_push_back_owned_local(list, value) };
+    let values: Vec<*mut c_void> = shape
+        .iter()
+        .map(|dimension| unsafe {
+            crate::reml_box_i64(i64::try_from(*dimension).unwrap_or(i64::MAX))
+        })
+        .collect();
+    let list = unsafe { crate::runtime_build_ptr_list_payload(&values) };
+    for value in values {
         unsafe { crate::dec_ref(value) };
     }
     list
