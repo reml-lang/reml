@@ -36,6 +36,7 @@ mod algebraic_place;
 mod builtin;
 mod effect_defer;
 pub(crate) mod c_structs;
+mod escape_analysis;
 mod explicit_return;
 mod generic_instances;
 pub(crate) use generic_instances::omit_unused_factory_layouts;
@@ -2711,6 +2712,7 @@ struct LlvmBuilder {
     record_panic_checkpoint: bool,
     pending_exit: Vec<panic_flow::PendingValue>,
     return_positions: Rc<HashSet<MirExprId>>,
+    non_escaping_allocs: Rc<HashSet<MirExprId>>,
     running_defer: bool,
     defer_exit: Option<panic_flow::DeferExit>,
     pattern_panic_exit: Option<String>,
@@ -2836,6 +2838,7 @@ impl LlvmSharedContext {
             record_panic_checkpoint: false,
             pending_exit: Vec::new(),
             return_positions: Rc::default(),
+            non_escaping_allocs: Rc::default(),
             running_defer: false,
             defer_exit: None,
             pattern_panic_exit: None,
@@ -4960,6 +4963,7 @@ impl CodegenContext {
         {
             let mut decls = self.module_decls.borrow_mut();
             decls.insert(format!("declare {ptr_ty} @reml_adt_new(i32, {ptr_ty})"));
+            decls.insert(format!("declare {ptr_ty} @reml_adt_nullary_shared(i32)"));
             decls.insert(format!(
                 "declare {bool_ty} @reml_is_ctor_tag({ptr_ty}, i32)"
             ));
@@ -4971,28 +4975,34 @@ impl CodegenContext {
                     .variant_layouts
                     .get(name)
                     .filter(|_| !ssa.is_wasm_target());
-                let (register, metadata, extra_type, extra_arg) = match layout {
-                    Some((identity, arity)) => (
-                        "reml_source_metadata_register_variant",
-                        identity.as_str(),
-                        ", i64",
-                        format!(", i64 {arity}"),
-                    ),
-                    None => (
-                        "reml_source_metadata_register_adt",
-                        name.as_str(),
-                        "",
-                        String::new(),
-                    ),
-                };
-                decls.insert(format!(
-                    "declare void @{register}({ptr_ty}, {ptr_ty}, i64{extra_type})"
-                ));
-                let (metadata_global, metadata_len) = ssa.intern_string_literal(metadata);
-                decls.insert(format!(
-                    "define {ptr_ty} @{ctor_symbol}({ptr_ty} %payload) {{\nentry:\n  %adt = call {ptr_ty} @reml_adt_new(i32 {tag}, {ptr_ty} %payload)\n  %source_name = getelementptr inbounds [{} x i8], {ptr_ty} {metadata_global}, i64 0, i64 0\n  call void @{register}({ptr_ty} %adt, {ptr_ty} %source_name, i64 {metadata_len}{extra_arg})\n  ret {ptr_ty} %adt\n}}",
-                    metadata_len + 1
-                ));
+                if matches!(layout, Some((_, 0))) && *tag >= 0 && *tag < 32 {
+                    decls.insert(format!(
+                        "define {ptr_ty} @{ctor_symbol}({ptr_ty} %payload) {{\nentry:\n  %adt = call {ptr_ty} @reml_adt_nullary_shared(i32 {tag})\n  ret {ptr_ty} %adt\n}}"
+                    ));
+                } else {
+                    let (register, metadata, extra_type, extra_arg) = match layout {
+                        Some((identity, arity)) => (
+                            "reml_source_metadata_register_variant",
+                            identity.as_str(),
+                            ", i64",
+                            format!(", i64 {arity}"),
+                        ),
+                        None => (
+                            "reml_source_metadata_register_adt",
+                            name.as_str(),
+                            "",
+                            String::new(),
+                        ),
+                    };
+                    decls.insert(format!(
+                        "declare void @{register}({ptr_ty}, {ptr_ty}, i64{extra_type})"
+                    ));
+                    let (metadata_global, metadata_len) = ssa.intern_string_literal(metadata);
+                    decls.insert(format!(
+                        "define {ptr_ty} @{ctor_symbol}({ptr_ty} %payload) {{\nentry:\n  %adt = call {ptr_ty} @reml_adt_new(i32 {tag}, {ptr_ty} %payload)\n  %source_name = getelementptr inbounds [{} x i8], {ptr_ty} {metadata_global}, i64 0, i64 0\n  call void @{register}({ptr_ty} %adt, {ptr_ty} %source_name, i64 {metadata_len}{extra_arg})\n  ret {ptr_ty} %adt\n}}",
+                        metadata_len + 1
+                    ));
+                }
                 decls.insert(format!(
                     "define {bool_ty} {}({ptr_ty} %value) {{\nentry:\n  %cond = call {bool_ty} @reml_is_ctor_tag({ptr_ty} %value, i32 {tag})\n  ret {bool_ty} %cond\n}}",
                     intrinsic_is_ctor(name)
@@ -9317,6 +9327,7 @@ fn lower_entry_expr_to_blocks(
             );
         }
     }
+    ssa.non_escaping_allocs = Rc::new(escape_analysis::compute_non_escaping_allocs(exprs, body));
     ssa.has_effect_scope = exprs.iter().any(|expr| {
         matches!(
             expr.kind,
@@ -21890,7 +21901,8 @@ fn emit_value_expr_unlocated(
             } else {
                 type_name.as_deref()
             };
-            emit_typed_record(fields, type_name, expr_map, ssa)
+            let non_escaping = ssa.non_escaping_allocs.contains(&expr.id);
+            emit_typed_record(fields, type_name, non_escaping, expr_map, ssa)
         }
         MirExprKind::Index { target, index } => {
             value::projection::index(&expr.ty, target, index, expr_map, ssa)
@@ -25300,12 +25312,13 @@ fn emit_record_literal_value_from_fields(
         });
     }
 
-    finish_record(evaluated, type_name, instrs, temporary_fields, None, ssa)
+    finish_record(evaluated, type_name, false, instrs, temporary_fields, None, ssa)
 }
 
 fn emit_typed_record(
     fields: &[MirRecordField],
     type_name: Option<&str>,
+    non_escaping: bool,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
@@ -25366,7 +25379,15 @@ fn emit_typed_record(
             source_index: index,
         });
     }
-    let mut record = finish_record(evaluated, type_name, instrs, temporary_fields, None, ssa);
+    let mut record = finish_record(
+        evaluated,
+        type_name,
+        non_escaping,
+        instrs,
+        temporary_fields,
+        None,
+        ssa,
+    );
     record.instrs.extend(cleanup);
     record
 }
@@ -25374,6 +25395,7 @@ fn emit_typed_record(
 fn finish_record(
     mut sorted: Vec<RecordFieldValue>,
     type_name: Option<&str>,
+    non_escaping: bool,
     mut instrs: Vec<LlvmInstr>,
     temporary_fields: Vec<String>,
     c_bytes: Option<&str>,
@@ -25404,27 +25426,75 @@ fn finish_record(
         });
     }
 
-    instrs.push(LlvmInstr::Comment(
-        "record literal -> reml_record_from".into(),
-    ));
-    register_record_from_decl(ssa);
-    let values_ptr = if sorted.is_empty() {
-        "null".into()
-    } else {
-        let array_ty = format!("[{} x {}]", sorted.len(), ssa.pointer_type());
-        let array_alloca = ssa.new_tmp("record_values");
+    let c_struct = type_name.and_then(|name| {
+        ssa.type_mapping.c_struct(name).map(|(layout, _)| (name, layout.value))
+    });
+    let stack_record = non_escaping
+        && c_struct.is_none()
+        && !sorted.is_empty()
+        && sorted.len() <= 12
+        && !ssa.is_wasm_target()
+        && !ssa.return_scopes.is_empty();
+
+    let (result, defer_field_releases) = if stack_record {
+        let field_count = sorted.len();
+        let stack_ty = format!("{{ {{ i32, i32 }}, {{ i64, ptr }}, [{field_count} x ptr] }}");
+        let stack_alloca = ssa.new_tmp("stack_record");
+        instrs.push(LlvmInstr::Comment(
+            "non-escaping record literal -> stack alloca".into(),
+        ));
         instrs.push(LlvmInstr::Alloca {
-            result: array_alloca.clone(),
-            ty: array_ty.clone(),
+            result: stack_alloca.clone(),
+            ty: stack_ty.clone(),
+        });
+        let refcount_ptr = ssa.new_tmp("stack_rec_rc");
+        instrs.push(LlvmInstr::Raw(format!(
+            "{refcount_ptr} = getelementptr inbounds {stack_ty}, ptr {stack_alloca}, i64 0, i32 0, i32 0"
+        )));
+        instrs.push(LlvmInstr::Store {
+            ty: "i32".into(),
+            ptr: refcount_ptr,
+            value: "1073741824".into(),
+        });
+        let tag_ptr = ssa.new_tmp("stack_rec_tag");
+        instrs.push(LlvmInstr::Raw(format!(
+            "{tag_ptr} = getelementptr inbounds {stack_ty}, ptr {stack_alloca}, i64 0, i32 0, i32 1"
+        )));
+        instrs.push(LlvmInstr::Store {
+            ty: "i32".into(),
+            ptr: tag_ptr,
+            value: "6".into(),
+        });
+        let count_ptr = ssa.new_tmp("stack_rec_len");
+        instrs.push(LlvmInstr::Raw(format!(
+            "{count_ptr} = getelementptr inbounds {stack_ty}, ptr {stack_alloca}, i64 0, i32 1, i32 0"
+        )));
+        instrs.push(LlvmInstr::Store {
+            ty: "i64".into(),
+            ptr: count_ptr,
+            value: field_count.to_string(),
+        });
+        let values_ptr = ssa.new_tmp("stack_rec_vals");
+        instrs.push(LlvmInstr::Raw(format!(
+            "{values_ptr} = getelementptr inbounds {stack_ty}, ptr {stack_alloca}, i64 0, i32 2, i64 0"
+        )));
+        let values_slot_ptr = ssa.new_tmp("stack_rec_vals_slot");
+        instrs.push(LlvmInstr::Raw(format!(
+            "{values_slot_ptr} = getelementptr inbounds {stack_ty}, ptr {stack_alloca}, i64 0, i32 1, i32 1"
+        )));
+        instrs.push(LlvmInstr::Store {
+            ty: "ptr".into(),
+            ptr: values_slot_ptr,
+            value: values_ptr,
         });
         for (index, field) in sorted.iter().enumerate() {
             instrs.push(LlvmInstr::Comment(format!(
-                "record slot {index} = {}",
+                "stack record slot {index} = {}",
                 field.key
             )));
-            let element_ptr = ssa.new_tmp("record_elem");
+            let element_ptr = ssa.new_tmp("stack_rec_elem");
             instrs.push(LlvmInstr::Raw(format!(
-                "{element_ptr} = getelementptr inbounds {array_ty}, ptr {array_alloca}, i64 0, i64 {index}"
+                "{element_ptr} = getelementptr inbounds {stack_ty}, ptr {stack_alloca}, i64 0, i32 2, i64 {index}"
             )));
             instrs.push(LlvmInstr::Store {
                 ty: ssa.pointer_type(),
@@ -25432,46 +25502,79 @@ fn finish_record(
                 value: field.operand.clone(),
             });
         }
-        let values_ptr = ssa.new_tmp("record_values_ptr");
+        let result = ssa.new_tmp("record");
         instrs.push(LlvmInstr::Raw(format!(
-            "{values_ptr} = getelementptr inbounds {array_ty}, ptr {array_alloca}, i64 0, i64 0"
+            "{result} = getelementptr inbounds {stack_ty}, ptr {stack_alloca}, i64 0, i32 1"
         )));
-        values_ptr
-    };
-    let mut args = vec![
-        (ssa.target_sized_integer_type(), sorted.len().to_string()),
-        (ssa.pointer_type(), values_ptr),
-    ];
-    let c_struct = type_name.and_then(|name| {
-        ssa.type_mapping.c_struct(name).map(|(layout, _)| (name, layout.value))
-    });
-    let callee = if let Some((_, layout)) = c_struct {
-        let callee = "@reml_c_struct_record_from_v1";
-        ssa.register_decl(format!("declare ptr {callee}(i64, ptr, i64, i64)"));
-        args.extend([
-            ("i64".into(), layout.size.to_string()),
-            ("i64".into(), layout.alignment.to_string()),
-        ]);
-        args[0].0 = "i64".into();
-        callee
+        (result, true)
     } else {
-        INTRINSIC_RECORD_FROM
-    };
-    let result = ssa.new_tmp("record");
-    instrs.push(LlvmInstr::Call {
-        result: Some(result.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: callee.into(),
-        args,
-    });
-    if let Some((name, layout)) = c_struct {
-        if let Some(source) = c_bytes {
-            let destination = c_structs::storage(&result, &mut instrs, ssa);
-            c_structs::copy_bytes(&destination, source, layout, &mut instrs, ssa);
+        instrs.push(LlvmInstr::Comment(
+            "record literal -> reml_record_from".into(),
+        ));
+        register_record_from_decl(ssa);
+        let values_ptr = if sorted.is_empty() {
+            "null".into()
         } else {
-            c_structs::init_fields(name, &result, &sorted, &mut instrs, ssa);
+            let array_ty = format!("[{} x {}]", sorted.len(), ssa.pointer_type());
+            let array_alloca = ssa.new_tmp("record_values");
+            instrs.push(LlvmInstr::Alloca {
+                result: array_alloca.clone(),
+                ty: array_ty.clone(),
+            });
+            for (index, field) in sorted.iter().enumerate() {
+                instrs.push(LlvmInstr::Comment(format!(
+                    "record slot {index} = {}",
+                    field.key
+                )));
+                let element_ptr = ssa.new_tmp("record_elem");
+                instrs.push(LlvmInstr::Raw(format!(
+                    "{element_ptr} = getelementptr inbounds {array_ty}, ptr {array_alloca}, i64 0, i64 {index}"
+                )));
+                instrs.push(LlvmInstr::Store {
+                    ty: ssa.pointer_type(),
+                    ptr: element_ptr,
+                    value: field.operand.clone(),
+                });
+            }
+            let values_ptr = ssa.new_tmp("record_values_ptr");
+            instrs.push(LlvmInstr::Raw(format!(
+                "{values_ptr} = getelementptr inbounds {array_ty}, ptr {array_alloca}, i64 0, i64 0"
+            )));
+            values_ptr
+        };
+        let mut args = vec![
+            (ssa.target_sized_integer_type(), sorted.len().to_string()),
+            (ssa.pointer_type(), values_ptr),
+        ];
+        let callee = if let Some((_, layout)) = c_struct {
+            let callee = "@reml_c_struct_record_from_v1";
+            ssa.register_decl(format!("declare ptr {callee}(i64, ptr, i64, i64)"));
+            args.extend([
+                ("i64".into(), layout.size.to_string()),
+                ("i64".into(), layout.alignment.to_string()),
+            ]);
+            args[0].0 = "i64".into();
+            callee
+        } else {
+            INTRINSIC_RECORD_FROM
+        };
+        let result = ssa.new_tmp("record");
+        instrs.push(LlvmInstr::Call {
+            result: Some(result.clone()),
+            ret_ty: ssa.pointer_type(),
+            callee: callee.into(),
+            args,
+        });
+        if let Some((name, layout)) = c_struct {
+            if let Some(source) = c_bytes {
+                let destination = c_structs::storage(&result, &mut instrs, ssa);
+                c_structs::copy_bytes(&destination, source, layout, &mut instrs, ssa);
+            } else {
+                c_structs::init_fields(name, &result, &sorted, &mut instrs, ssa);
+            }
         }
-    }
+        (result, false)
+    };
     let field_schema = sorted
         .iter()
         .map(|field| field.key.as_str())
@@ -25495,8 +25598,14 @@ fn finish_record(
         ],
     });
 
-    for owner in temporary_fields {
-        instrs.push(release_inline_arc(owner, ssa));
+    if defer_field_releases {
+        if let Some(scope) = ssa.return_scopes.last_mut() {
+            scope.stack_owned_fields.extend(temporary_fields);
+        }
+    } else {
+        for owner in temporary_fields {
+            instrs.push(release_inline_arc(owner, ssa));
+        }
     }
     EmittedValue {
         ty: ssa.pointer_type(),

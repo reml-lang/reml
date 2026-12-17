@@ -307,7 +307,7 @@ pub(super) fn from_c_bytes(
             source_index: index,
         });
     }
-    finish_record(values, Some(name), instrs, owners, Some(source), ssa)
+    finish_record(values, Some(name), false, instrs, owners, Some(source), ssa)
 }
 
 fn read_value(
@@ -929,7 +929,7 @@ fn layout_record<const N: usize>(
             source_index: index,
         });
     }
-    finish_record(evaluated, None, instrs, temporary, None, ssa)
+    finish_record(evaluated, None, false, instrs, temporary, None, ssa)
 }
 
 pub(super) fn validate_description(

@@ -19,6 +19,7 @@ pub(super) struct Scope {
     pub(super) owned_match_target: Option<String>,
     pub(super) match_payloads: BTreeMap<String, String>,
     pub(super) raw_owner_slot: Option<String>,
+    pub(super) stack_owned_fields: Vec<String>,
 }
 
 pub(super) fn value_positions(
@@ -214,6 +215,7 @@ pub(super) fn lower_operands(
         return Some((blocks, llvm_blocks, operand, terminated));
     }
     if ssa.panic_propagation
+        && !can_elide_tail_panic_check(expr, expr_map, ssa)
         && (matches!(
             expr.kind,
             MirExprKind::Call { .. } | MirExprKind::Identifier { .. }
@@ -631,8 +633,53 @@ pub(super) fn scope_releases(
     for payload in scope.match_payloads.into_values().rev() {
         releases.push(release_inline_arc(payload, ssa));
     }
+    for field_owner in scope.stack_owned_fields.into_iter().rev() {
+        releases.push(release_inline_arc(field_owner, ssa));
+    }
     if let Some(target) = scope.owned_match_target {
         releases.push(release_inline_arc(target, ssa));
     }
     releases
+}
+
+/// Tail-position direct calls do not need a post-call TLS panic check when there
+/// are no pending cleanups, defers, or owned bindings to release on panic.
+fn can_elide_tail_panic_check(
+    expr: &MirExpr,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    if !matches!(expr.kind, MirExprKind::Call { .. })
+        || !ssa.return_positions.contains(&expr.id)
+        || expr.ty == "Never"
+        || ssa.running_defer
+        || ssa.defer_exit.is_some()
+        || !ssa.pending_exit.is_empty()
+        || ssa.rec_cell_in_use
+        || ssa.owns_parameters
+    {
+        return false;
+    }
+    let mut probe = ssa.clone();
+    probe.evaluated_operands.clear();
+    loop {
+        let Some(scope) = probe.return_scopes.last().cloned() else {
+            return false;
+        };
+        if !scope.defers.is_empty()
+            || !scope.effect_defers.is_empty()
+            || !scope.io_owner_defers.is_empty()
+            || !scope.storage_loan_defers.is_empty()
+        {
+            return false;
+        }
+        if !scope_releases(expr_map, &mut probe, None).is_empty() {
+            return false;
+        }
+        if probe.scopes.len() <= 1 {
+            break;
+        }
+        probe.pop_scope();
+    }
+    true
 }
