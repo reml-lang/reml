@@ -66,9 +66,9 @@ int main(void) {
     reml_table_insert_checked_v2(table_alias, reml_box_i64(51), reml_box_i64(61));
     void* table_snapshot = reml_table_freeze_checked_v2(table);
     dec_ref(table_alias);
-    reml_map_t* frozen = (reml_map_t*)table_snapshot;
-    assert(frozen != NULL && frozen->head != NULL);
-    assert(reml_unbox_i64((void*)frozen->head->value) == 61);
+    reml_map_entry_t* frozen = reml_map_entries(table_snapshot);
+    assert(frozen != NULL);
+    assert(reml_unbox_i64((void*)frozen->value) == 61);
     dec_ref(table_snapshot);
 
     reml_std_collections_native_map_dispose(map);

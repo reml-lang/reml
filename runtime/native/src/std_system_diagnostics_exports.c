@@ -90,7 +90,7 @@ static void* diagnostics_map_get_string_key(void* map_ptr, const char* key) {
     if (map == NULL) {
         return NULL;
     }
-    reml_map_entry_t* node = map->head;
+    reml_map_entry_t* node = reml_map_entries(map);
     while (node != NULL) {
         if (diagnostics_string_equals((void*)node->key, key)) {
             return (void*)node->value;

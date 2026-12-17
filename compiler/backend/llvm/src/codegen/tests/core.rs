@@ -446,7 +446,7 @@ fn channel_send_passes_scalar_and_string_values_as_boxed_pointers() {
         (
             "i64",
             r#"{"kind":"int","raw":"41","value":41,"base":"base10"}"#,
-            "reml_box_i64",
+            "reml_box_i64_shared",
         ),
         ("Bool", r#"{"kind":"bool","value":true}"#, "reml_box_bool"),
         (
@@ -1554,7 +1554,7 @@ fn constructor_temporary_boxes_are_released_after_retain_and_borrowed_pointers_s
         } else {
             let release = rendered.find("@dec_ref").expect("一時box ownerを解放する");
             assert!(construct < release, "{rendered}");
-            assert!(rendered.contains("@reml_box_i64"), "{rendered}");
+            assert!(rendered.contains("@reml_box_i64_shared"), "{rendered}");
         }
     }
 }

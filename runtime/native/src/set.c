@@ -9,26 +9,6 @@
 #include <stdlib.h>
 
 /**
- * @brief Allocates storage for a Set's element array.
- *
- * @param capacity Number of slots. A nonpositive capacity returns NULL without allocating.
- * @return Allocated element array, or NULL if capacity is nonpositive.
- *
- * @note Panics without returning if calloc fails.
- */
-static void** reml_set_alloc_items(int64_t capacity) {
-    if (capacity <= 0) {
-        return NULL;
-    }
-
-    void** items = (void**)calloc((size_t)capacity, sizeof(void*));
-    if (items == NULL) {
-        panic("Set allocation failed");
-    }
-    return items;
-}
-
-/**
  * @brief Creates an empty Set object.
  *
  * @return Opaque pointer to a Set with no elements.
@@ -39,11 +19,14 @@ void* reml_set_new(void) {
     set->len = 0;
     set->capacity = 0;
     set->items = NULL;
+    set->root = NULL;
     return set;
 }
 
 /**
  * @brief Checks Set membership using value equality.
+ *
+ * Looks the value up in the balanced tree, so the cost is O(log n).
  *
  * @param set_ptr Non-null Set to inspect.
  * @param value_ptr Element pointer to look up.
@@ -58,12 +41,7 @@ int32_t reml_set_contains(void* set_ptr, void* value_ptr) {
 
     reml_set_t* set = (reml_set_t*)set_ptr;
     const reml_collection_key_layout_t* layout = reml_collection_key_layout(set);
-    for (int64_t i = 0; i < set->len; i++) {
-        if (reml_collection_key_equals_with_layout(layout, (uintptr_t)set->items[i], (uintptr_t)value_ptr)) {
-            return 1;
-        }
-    }
-    return 0;
+    return reml_map_tree_find(set->root, (uintptr_t)value_ptr, layout, NULL) ? 1 : 0;
 }
 
 /**
@@ -84,14 +62,60 @@ int64_t reml_set_len(void* set_ptr) {
 }
 
 /**
+ * @brief Returns the elements in order, building the array on first use.
+ *
+ * Versions of a set share a tree, so the array is only needed by callers that read every
+ * element. The array is published with a compare-and-swap. A caller that loses the race frees
+ * its copy and uses the winner's.
+ *
+ * @param set_ptr Set to read. Null yields null.
+ * @return Borrowed element array of `len` entries, or NULL for an empty set.
+ */
+void** reml_set_items(void* set_ptr) {
+    reml_set_t* set = (reml_set_t*)set_ptr;
+    if (set == NULL || set->len <= 0) {
+        return NULL;
+    }
+    void** current = __atomic_load_n(&set->items, __ATOMIC_ACQUIRE);
+    if (current != NULL) {
+        return current;
+    }
+    void** built = (void**)calloc((size_t)set->len, sizeof(void*));
+    if (built == NULL) {
+        panic("Set allocation failed");
+    }
+    int64_t count = reml_map_tree_keys((const reml_map_node_t*)set->root, (uintptr_t*)built);
+    if (count != set->len) {
+        // The tree and the recorded length disagree. Report no elements rather than garbage.
+        free(built);
+        return NULL;
+    }
+    for (int64_t i = 0; i < count; i++) {
+        inc_ref(built[i]);
+    }
+    void** expected = NULL;
+    if (__atomic_compare_exchange_n(
+            &set->items, &expected, built, false, __ATOMIC_RELEASE, __ATOMIC_ACQUIRE)) {
+        return built;
+    }
+    for (int64_t i = 0; i < count; i++) {
+        dec_ref(built[i]);
+    }
+    free(built);
+    return expected;
+}
+
+/**
  * @brief Returns a new Set containing the added element.
+ *
+ * Shares the tree of the source set and copies only the path to the new element, so the cost is
+ * O(log n) and the source set is unchanged.
  *
  * @param set_ptr Non-null source Set.
  * @param value_ptr Element pointer to add.
  * @return New Set reflecting the addition.
  *
- * @note Preserves the original Set by returning a new persistent object.
- * @note The new Set retains the copied elements and the new element if it was absent.
+ * @note If an equal element is already present, the new Set keeps the existing element.
  * @note Panics without returning if set_ptr is NULL.
  */
 void* reml_set_insert(void* set_ptr, void* value_ptr) {
@@ -101,43 +125,21 @@ void* reml_set_insert(void* set_ptr, void* value_ptr) {
 
     reml_set_t* set = (reml_set_t*)set_ptr;
     const reml_collection_key_layout_t* layout = reml_collection_key_layout(set);
-    int64_t equal_index = -1;
-    int64_t insertion_index = set->len;
-    for (int64_t i = 0; i < set->len; i++) {
-        uintptr_t key = (uintptr_t)value_ptr;
-        uintptr_t current = (uintptr_t)set->items[i];
-        if (insertion_index == set->len && reml_collection_key_order_with_layout(layout, key, current) < 0) {
-            insertion_index = i;
-        }
-        if (reml_collection_key_equals_with_layout(layout, key, current)) {
-            equal_index = i;
-            break;
-        }
-    }
+    bool present = reml_map_tree_find(set->root, (uintptr_t)value_ptr, layout, NULL);
 
-    bool insert = equal_index < 0;
-    int64_t new_len = set->len + (insert ? 1 : 0);
     reml_set_t* next = (reml_set_t*)mem_alloc(sizeof(reml_set_t));
     reml_set_type_tag(next, REML_TAG_SET);
-    next->len = new_len;
-    next->capacity = new_len;
-    next->items = reml_set_alloc_items(new_len);
+    next->items = NULL;
+    if (present) {
+        next->root = (struct reml_map_node*)reml_map_tree_retain((reml_map_node_t*)set->root);
+        next->len = set->len;
+    } else {
+        next->root = (struct reml_map_node*)reml_map_tree_insert(
+            (const reml_map_node_t*)set->root, (uintptr_t)value_ptr, 0, layout);
+        next->len = set->len + 1;
+    }
+    next->capacity = next->len;
     reml_collection_key_layout_inherit(next, set);
-
-    int64_t output = 0;
-    for (int64_t i = 0; i < set->len; i++) {
-        if (insert && i == insertion_index) {
-            next->items[output++] = value_ptr;
-            inc_ref(value_ptr);
-        }
-        next->items[output++] = set->items[i];
-        inc_ref(set->items[i]);
-    }
-    if (insert && insertion_index == set->len) {
-        next->items[output] = value_ptr;
-        inc_ref(value_ptr);
-    }
-
     return next;
 }
 

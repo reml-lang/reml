@@ -111,6 +111,31 @@ int64_t reml_cast_int_to_char_propagating(int64_t value) {
     return cast_int_to_char(value, true);
 }
 
+/*
+ * Small integers are boxed very often (flags, counters, buffer elements), and each box was a
+ * malloc/free pair. `reml_box_i64_shared` returns a shared, statically allocated object for the
+ * values 0..255. Its reference count starts far above anything the program can drop, so
+ * `dec_ref` never reaches zero and never frees it. Nothing writes to a boxed integer after
+ * creation. Only compiled code calls it: runtime code and tests that attach finalizers or compare
+ * object identity keep using `reml_box_i64`, which always returns a fresh object.
+ */
+#define REML_SMALL_INT_COUNT 256
+#define REML_SMALL_INT_REFS 0x40000000u
+
+typedef struct {
+    reml_object_header_t header;
+    int64_t value;
+} reml_small_int_t;
+
+#define REML_SI(n) {{REML_SMALL_INT_REFS, REML_TAG_INT}, (n)}
+#define REML_SI4(n) REML_SI(n), REML_SI((n) + 1), REML_SI((n) + 2), REML_SI((n) + 3)
+#define REML_SI16(n) REML_SI4(n), REML_SI4((n) + 4), REML_SI4((n) + 8), REML_SI4((n) + 12)
+#define REML_SI64(n) REML_SI16(n), REML_SI16((n) + 16), REML_SI16((n) + 32), REML_SI16((n) + 48)
+
+static reml_small_int_t g_small_ints[REML_SMALL_INT_COUNT] = {
+    REML_SI64(0), REML_SI64(64), REML_SI64(128), REML_SI64(192),
+};
+
 /**
  * @brief Boxes a 64-bit integer in a Reml integer heap object.
  *
@@ -128,6 +153,19 @@ void* reml_box_i64(int64_t value) {
     fprintf(stderr, "[DEBUG] reml_box_i64: payload=%p\n", (void*)payload);
 #endif
     return payload;
+}
+
+/**
+ * @brief Boxes a 64-bit integer, sharing one object per small value.
+ *
+ * @param[in] value Integer to box.
+ * @return Boxed integer object. For 0..255 it is shared and never freed.
+ */
+void* reml_box_i64_shared(int64_t value) {
+    if (value >= 0 && value < REML_SMALL_INT_COUNT) {
+        return &g_small_ints[value].value;
+    }
+    return reml_box_i64(value);
 }
 
 void* reml_box_u64(uint64_t value) {

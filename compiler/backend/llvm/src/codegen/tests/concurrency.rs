@@ -216,7 +216,7 @@ fn sync_constructors_box_scalar_initial_values() {
             .map(LlvmInstr::describe)
             .collect::<Vec<_>>()
             .join("\n");
-        assert!(rendered.contains("@reml_box_i64(i64 7)"), "{rendered}");
+        assert!(rendered.contains("@reml_box_i64_shared(i64 7)"), "{rendered}");
         assert!(rendered.contains(&format!("@{symbol}(ptr %")), "{rendered}");
     }
 }

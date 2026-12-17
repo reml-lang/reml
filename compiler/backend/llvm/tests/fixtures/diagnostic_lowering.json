@@ -89,7 +89,7 @@
   },
   {
     "declarations": [
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
     "diagnostics": "[]",
     "unsupported_dictionary_counter": 1

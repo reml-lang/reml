@@ -12,12 +12,12 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare i1 @reml_std_system_runtime_has_capability(ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_has_capability2\"), ret_ty: \"i1\", callee: \"@reml_std_system_runtime_has_capability\", args: [(\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_has_capability2\"), ret_ty: \"i1\", callee: \"@reml_std_system_runtime_has_capability\", args: [(\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "RuntimeHasCapability",
     "operand": "%runtime_has_capability2",
     "type": "i1"
@@ -25,12 +25,12 @@
   {
     "counter": 4,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_runtime_plugin_invoke(ptr, ptr, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"3\")] }, Call { result: Some(\"%runtime_plugin_invoke4\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_plugin_invoke\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"%box3\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"3\")] }, Call { result: Some(\"%runtime_plugin_invoke4\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_plugin_invoke\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"%box3\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }]",
     "kind": "RuntimePluginInvoke",
     "operand": "%runtime_plugin_invoke4",
     "type": "ptr"
@@ -38,11 +38,11 @@
   {
     "counter": 7,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_inspect_execution_scope(ptr, ptr, ptr, ptr, ptr)",
       "declare ptr @reml_adt_new(i32, ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"3\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box4\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"4\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box5\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"5\")] }, Call { result: Some(\"%runtime_execution_scope6\"), ret_ty: \"ptr\", callee: \"@reml_std_system_inspect_execution_scope\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"%box3\"), (\"ptr\", \"%box4\"), (\"ptr\", \"%box5\")] }, Call { result: Some(\"%runtime_execution_scope_result7\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"%runtime_execution_scope6\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"3\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box4\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"4\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box5\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"5\")] }, Call { result: Some(\"%runtime_execution_scope6\"), ret_ty: \"ptr\", callee: \"@reml_std_system_inspect_execution_scope\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"%box3\"), (\"ptr\", \"%box4\"), (\"ptr\", \"%box5\")] }, Call { result: Some(\"%runtime_execution_scope_result7\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"%runtime_execution_scope6\")] }]",
     "kind": "RuntimeExecutionScope",
     "operand": "%runtime_execution_scope_result7",
     "type": "ptr"
@@ -50,10 +50,10 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_runtime_verify_capability(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_verify_capability2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_verify_capability\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_verify_capability2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_verify_capability\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "RuntimeVerifyCapability",
     "operand": "%runtime_verify_capability2",
     "type": "ptr"
@@ -61,10 +61,10 @@
   {
     "counter": 3,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_runtime_verify_capability_stage(ptr, ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%runtime_verify_capability_stage3\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_verify_capability_stage\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%runtime_verify_capability_stage3\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_verify_capability_stage\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\")] }]",
     "kind": "RuntimeVerifyCapabilityStage",
     "operand": "%runtime_verify_capability_stage3",
     "type": "ptr"
@@ -72,10 +72,10 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_runtime_verify_requirement_set(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_verify_requirement_set2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_verify_requirement_set\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_verify_requirement_set2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_verify_requirement_set\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "RuntimeVerifyRequirementSet",
     "operand": "%runtime_verify_requirement_set2",
     "type": "ptr"
@@ -83,10 +83,10 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_runtime_register_bridge(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_register_bridge2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_register_bridge\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_register_bridge2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_register_bridge\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "RuntimeRegisterBridge",
     "operand": "%runtime_register_bridge2",
     "type": "ptr"
@@ -94,12 +94,12 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_runtime_describe_bridge(ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_describe_bridge2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_describe_bridge\", args: [(\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_describe_bridge2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_describe_bridge\", args: [(\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "RuntimeDescribeBridge",
     "operand": "%runtime_describe_bridge2",
     "type": "ptr"
@@ -107,10 +107,10 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_runtime_acquire_bridge(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_acquire_bridge2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_acquire_bridge\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%runtime_acquire_bridge2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_runtime_acquire_bridge\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "RuntimeAcquireBridge",
     "operand": "%runtime_acquire_bridge2",
     "type": "ptr"
@@ -118,10 +118,10 @@
   {
     "counter": 3,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_inspect_execution_metrics_sub_scope(ptr, ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%inspect_sub_scope3\"), ret_ty: \"ptr\", callee: \"@reml_std_system_inspect_execution_metrics_sub_scope\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%inspect_sub_scope3\"), ret_ty: \"ptr\", callee: \"@reml_std_system_inspect_execution_metrics_sub_scope\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\")] }]",
     "kind": "InspectSubScope",
     "operand": "%inspect_sub_scope3",
     "type": "ptr"
@@ -129,10 +129,10 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_inspect_execution_metrics_registry(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%inspect_registry2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_inspect_execution_metrics_registry\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%inspect_registry2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_inspect_execution_metrics_registry\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "InspectRegistry",
     "operand": "%inspect_registry2",
     "type": "ptr"
@@ -140,10 +140,10 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_system_inspect_execution_metrics_resolved_limits(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%inspect_resolved_limits2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_inspect_execution_metrics_resolved_limits\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%inspect_resolved_limits2\"), ret_ty: \"ptr\", callee: \"@reml_std_system_inspect_execution_metrics_resolved_limits\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "InspectResolvedLimits",
     "operand": "%inspect_resolved_limits2",
     "type": "ptr"

@@ -17,6 +17,11 @@ use std::ffi::c_void;
 
 unsafe extern "C" {
     fn reml_option_some(value: *mut c_void) -> *mut c_void;
+    fn reml_box_string(value: crate::parse::ffi::reml_string_t) -> *mut c_void;
+    /// Key-ordered entry list of a map, built on first use. Read entries only through this.
+    fn reml_map_entries(map: *mut c_void) -> *mut RemlCollectionsMapEntry;
+    /// O(log n) lookup. Stores the borrowed value and returns true when the key is present.
+    fn reml_map_find(map: *mut c_void, key: usize, value_out: *mut usize) -> bool;
 }
 
 #[repr(C)]
@@ -26,9 +31,11 @@ struct RemlCollectionsMapEntry {
     next: *mut RemlCollectionsMapEntry,
 }
 
+#[cfg(test)]
 #[repr(C)]
 struct RemlCollectionsMapHandle {
     head: *mut RemlCollectionsMapEntry,
+    root: *mut c_void,
 }
 
 /// Builds an owned map from borrowed input and transfers the previous local map owner.
@@ -114,14 +121,12 @@ pub extern "C" fn Map_u002Eget(
     if unsafe { reml_get_type_tag(map_ptr) } != REML_TAG_MAP {
         return std::ptr::null_mut();
     }
-    let handle = unsafe { &*(map_ptr as *const RemlCollectionsMapHandle) };
-    let mut entry = handle.head;
-    while !entry.is_null() {
-        let current = unsafe { &*entry };
-        if unsafe { runtime_boxed_string_equals_abi(current.key as *mut c_void, &key) } {
-            return current.value as *mut c_void;
-        }
-        entry = current.next;
+    let boxed_key = unsafe { reml_box_string(key) };
+    let mut value = 0usize;
+    let found = unsafe { reml_map_find(map_ptr, boxed_key as usize, &mut value) };
+    unsafe { dec_ref(boxed_key) };
+    if found {
+        return value as *mut c_void;
     }
     std::ptr::null_mut()
 }
@@ -133,14 +138,14 @@ pub extern "C" fn reml_std_collections_map_get_export(
     map_ptr: *mut c_void,
     key: *mut c_void,
 ) -> *mut c_void {
-    let Some(entries) = (unsafe { runtime_map_entries(map_ptr) }) else {
+    if map_ptr.is_null() || unsafe { reml_get_type_tag(map_ptr) } != REML_TAG_MAP {
         return std::ptr::null_mut();
-    };
-    for (candidate, value) in entries {
-        if unsafe { reml_collection_key_equals_in(map_ptr, candidate as usize, key as usize) } {
-            unsafe { inc_ref(value) };
-            return unsafe { reml_option_some(value) };
-        }
+    }
+    let mut value = 0usize;
+    if unsafe { reml_map_find(map_ptr, key as usize, &mut value) } {
+        let value = value as *mut c_void;
+        unsafe { inc_ref(value) };
+        return unsafe { reml_option_some(value) };
     }
     std::ptr::null_mut()
 }
@@ -205,9 +210,8 @@ pub extern "C" fn Map_u002Eto_list(map_ptr: *mut c_void) -> *mut c_void {
     if unsafe { reml_get_type_tag(map_ptr) } != REML_TAG_MAP {
         return std::ptr::null_mut();
     }
-    let handle = unsafe { &*(map_ptr as *const RemlCollectionsMapHandle) };
     let mut pairs = Vec::new();
-    let mut entry = handle.head;
+    let mut entry = unsafe { reml_map_entries(map_ptr) };
     while !entry.is_null() {
         let current = unsafe { &*entry };
         let mut fields = [current.key as *mut c_void, current.value as *mut c_void];
@@ -232,9 +236,8 @@ pub(super) unsafe fn runtime_map_entries(
     if map_ptr.is_null() || unsafe { reml_get_type_tag(map_ptr) } != REML_TAG_MAP {
         return None;
     }
-    let handle = unsafe { &*(map_ptr as *const RemlCollectionsMapHandle) };
     let mut entries = Vec::new();
-    let mut node = handle.head;
+    let mut node = unsafe { reml_map_entries(map_ptr) };
     while !node.is_null() {
         let entry = unsafe { &*node };
         entries.push((entry.key as *mut c_void, entry.value as *mut c_void));
@@ -385,12 +388,10 @@ unsafe fn merge_delta_value(
     delta_value: *mut c_void,
     resolve: *mut c_void,
 ) -> Option<*mut c_void> {
-    let existing = unsafe { runtime_map_entries(map) }.and_then(|entries| {
-        entries.into_iter().find_map(|(candidate, value)| {
-            (unsafe { reml_collection_key_equals_in(map, candidate as usize, key as usize) })
-                .then_some(value)
-        })
-    });
+    let existing = {
+        let mut value = 0usize;
+        (unsafe { reml_map_find(map, key as usize, &mut value) }).then_some(value as *mut c_void)
+    };
     if let Some(existing_value) = existing {
         let mut args = [existing_value, delta_value];
         let resolved = unsafe { reml_call(resolve, args.len() as i64, args.as_mut_ptr()) };
@@ -425,8 +426,7 @@ mod map_owner_tests {
         let map = unsafe { reml_table_freeze_checked_v2(table) };
         unsafe { dec_ref(table) };
         assert_eq!(unsafe { reml_get_type_tag(map) }, crate::REML_TAG_MAP);
-        let map_handle = unsafe { &*(map as *const RemlCollectionsMapHandle) };
-        let first = unsafe { &*map_handle.head };
+        let first = unsafe { &*reml_map_entries(map) };
         assert_eq!(unsafe { reml_unbox_i64(first.key as *mut c_void) }, 1);
         assert_eq!(unsafe { reml_unbox_i64(first.value as *mut c_void) }, 20);
         let second = unsafe { &*first.next };

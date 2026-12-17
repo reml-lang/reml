@@ -64,7 +64,7 @@
     "counter": 6,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -73,7 +73,7 @@
     "field": "Rfc3339",
     "owner": "TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call6\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args3\", ty: \"[1 x ptr]\" }, Raw(\"%call_arg4 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg4\", value: \"%box2\" }, Raw(\"%call_args_ptr5 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Call { result: Some(\"%call6\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr5\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call6\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args3\", ty: \"[1 x ptr]\" }, Raw(\"%call_arg4 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg4\", value: \"%box2\" }, Raw(\"%call_args_ptr5 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Call { result: Some(\"%call6\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr5\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }] }"
   },
   {
     "case": "arity1/payload1",
@@ -112,7 +112,7 @@
     "counter": 8,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -121,7 +121,7 @@
     "field": "Rfc3339",
     "owner": "TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
   },
   {
     "case": "arity2/payload1",
@@ -220,7 +220,7 @@
     "counter": 6,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -229,7 +229,7 @@
     "field": "Unix",
     "owner": "TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call6\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args3\", ty: \"[1 x ptr]\" }, Raw(\"%call_arg4 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg4\", value: \"%box2\" }, Raw(\"%call_args_ptr5 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Call { result: Some(\"%call6\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr5\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call6\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args3\", ty: \"[1 x ptr]\" }, Raw(\"%call_arg4 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg4\", value: \"%box2\" }, Raw(\"%call_args_ptr5 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Call { result: Some(\"%call6\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr5\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }] }"
   },
   {
     "case": "arity1/payload1",
@@ -268,7 +268,7 @@
     "counter": 8,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -277,7 +277,7 @@
     "field": "Unix",
     "owner": "TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
   },
   {
     "case": "arity2/payload1",
@@ -379,7 +379,7 @@
     "case": "arity1/payload0",
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_adt_new(i32, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -388,7 +388,7 @@
     "field": "Custom",
     "owner": "TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%time_ctor2\", instrs: [Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%time_ctor2\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%time_ctor2\", instrs: [Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%time_ctor2\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }] }"
   },
   {
     "case": "arity1/payload1",
@@ -425,7 +425,7 @@
     "counter": 8,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -434,7 +434,7 @@
     "field": "Custom",
     "owner": "TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%inline_standard_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%inline_standard_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%inline_standard_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%inline_standard_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
   },
   {
     "case": "arity2/payload1",
@@ -533,7 +533,7 @@
     "counter": 6,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -542,7 +542,7 @@
     "field": "Rfc3339",
     "owner": "std.time.TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call6\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args3\", ty: \"[1 x ptr]\" }, Raw(\"%call_arg4 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg4\", value: \"%box2\" }, Raw(\"%call_args_ptr5 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Call { result: Some(\"%call6\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr5\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call6\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args3\", ty: \"[1 x ptr]\" }, Raw(\"%call_arg4 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg4\", value: \"%box2\" }, Raw(\"%call_args_ptr5 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Call { result: Some(\"%call6\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr5\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }] }"
   },
   {
     "case": "arity1/payload1",
@@ -581,7 +581,7 @@
     "counter": 8,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -590,7 +590,7 @@
     "field": "Rfc3339",
     "owner": "std.time.TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
   },
   {
     "case": "arity2/payload1",
@@ -689,7 +689,7 @@
     "counter": 6,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -698,7 +698,7 @@
     "field": "Unix",
     "owner": "std.time.TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call6\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args3\", ty: \"[1 x ptr]\" }, Raw(\"%call_arg4 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg4\", value: \"%box2\" }, Raw(\"%call_args_ptr5 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Call { result: Some(\"%call6\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr5\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call6\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args3\", ty: \"[1 x ptr]\" }, Raw(\"%call_arg4 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg4\", value: \"%box2\" }, Raw(\"%call_args_ptr5 = getelementptr inbounds [1 x ptr], ptr %call_args3, i64 0, i64 0\"), Call { result: Some(\"%call6\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr5\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }] }"
   },
   {
     "case": "arity1/payload1",
@@ -737,7 +737,7 @@
     "counter": 8,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -746,7 +746,7 @@
     "field": "Unix",
     "owner": "std.time.TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%time_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"1\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%time_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
   },
   {
     "case": "arity2/payload1",
@@ -848,7 +848,7 @@
     "case": "arity1/payload0",
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_adt_new(i32, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -857,7 +857,7 @@
     "field": "Custom",
     "owner": "std.time.TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%time_ctor2\", instrs: [Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%time_ctor2\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%time_ctor2\", instrs: [Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%time_ctor2\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }] }"
   },
   {
     "case": "arity1/payload1",
@@ -894,7 +894,7 @@
     "counter": 8,
     "declarations": [
       "declare ptr @reml_adt_new(i32, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -903,7 +903,7 @@
     "field": "Custom",
     "owner": "std.time.TimeFormat",
     "strings": [],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%inline_standard_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%inline_standard_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call8\", instrs: [Call { result: Some(\"%inline_standard_ctor1\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"2\"), (\"ptr\", \"null\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Alloca { result: \"%call_args4\", ty: \"[2 x ptr]\" }, Raw(\"%call_arg5 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Store { ty: \"ptr\", ptr: \"%call_arg5\", value: \"%box2\" }, Raw(\"%call_arg6 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 1\"), Store { ty: \"ptr\", ptr: \"%call_arg6\", value: \"%box3\" }, Raw(\"%call_args_ptr7 = getelementptr inbounds [2 x ptr], ptr %call_args4, i64 0, i64 0\"), Call { result: Some(\"%call8\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%inline_standard_ctor1\"), (\"i64\", \"2\"), (\"ptr\", \"%call_args_ptr7\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box3\")] }] }"
   },
   {
     "case": "arity2/payload1",

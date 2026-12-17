@@ -49,6 +49,30 @@ struct RuntimeConfigMapEntry {
 #[repr(C)]
 struct RuntimeConfigMapLike {
     head: *mut RuntimeConfigMapEntry,
+    /// Present on `Map` objects (tree root). Tables end after `head`, so this is never read for them.
+    root: *mut c_void,
+}
+
+unsafe extern "C" {
+    fn reml_map_entries(map: *mut c_void) -> *mut RuntimeConfigMapEntry;
+    fn reml_set_items(set: *mut c_void) -> *mut *mut c_void;
+}
+
+/// Elements of a set-like value. A `Set` builds its ordered array on first use; a `Vec` keeps it.
+unsafe fn set_like_items(value: *mut c_void) -> *mut *mut c_void {
+    if unsafe { reml_get_type_tag(value) } == REML_TAG_SET {
+        unsafe { reml_set_items(value) }
+    } else {
+        unsafe { (*value.cast::<RuntimeConfigSetLike>()).items }
+    }
+}
+/// First entry of a map-like value. A `Map` builds its ordered list on first use.
+unsafe fn map_like_head(value: *mut c_void) -> *mut RuntimeConfigMapEntry {
+    if unsafe { reml_get_type_tag(value) } == REML_TAG_MAP {
+        unsafe { reml_map_entries(value) }
+    } else {
+        unsafe { (*value.cast::<RuntimeConfigMapLike>()).head }
+    }
 }
 
 #[repr(C)]
@@ -94,12 +118,12 @@ pub(super) unsafe fn runtime_config_snapshot_is_immutable(value: *mut c_void) ->
             }
             REML_TAG_SET => {
                 let set = unsafe { &*value.cast::<RuntimeConfigSetLike>() };
-                if !unsafe { queue_fields(&mut pending, set.len, set.items) } {
+                if !unsafe { queue_fields(&mut pending, set.len, set_like_items(value)) } {
                     return false;
                 }
             }
             REML_TAG_MAP => {
-                let mut entry = unsafe { (*value.cast::<RuntimeConfigMapLike>()).head };
+                let mut entry = unsafe { map_like_head(value) };
                 while !entry.is_null() {
                     let node = unsafe { &*entry };
                     pending.extend([node.key as *mut c_void, node.value as *mut c_void]);
@@ -259,20 +283,25 @@ unsafe fn equal_list(
 
 #[inline(always)]
 unsafe fn equal_set_like(
-    left: *mut c_void,
-    right: *mut c_void,
+    left_ptr: *mut c_void,
+    right_ptr: *mut c_void,
     seen: &mut HashSet<(usize, usize)>,
     depth: usize,
 ) -> bool {
-    let left = unsafe { &*(left as *const RuntimeConfigSetLike) };
-    let right = unsafe { &*(right as *const RuntimeConfigSetLike) };
+    let left = unsafe { &*(left_ptr as *const RuntimeConfigSetLike) };
+    let right = unsafe { &*(right_ptr as *const RuntimeConfigSetLike) };
     if left.len != right.len || left.len < 0 {
+        return false;
+    }
+    let (left_items, right_items) =
+        unsafe { (set_like_items(left_ptr), set_like_items(right_ptr)) };
+    if left.len > 0 && (left_items.is_null() || right_items.is_null()) {
         return false;
     }
     (0..left.len as usize).all(|index| unsafe {
         equal_value(
-            *left.items.add(index),
-            *right.items.add(index),
+            *left_items.add(index),
+            *right_items.add(index),
             seen,
             depth + 1,
         )
@@ -286,8 +315,8 @@ unsafe fn equal_map_like(
     seen: &mut HashSet<(usize, usize)>,
     depth: usize,
 ) -> bool {
-    let mut left = unsafe { (*(left as *const RuntimeConfigMapLike)).head };
-    let mut right = unsafe { (*(right as *const RuntimeConfigMapLike)).head };
+    let mut left = unsafe { map_like_head(left) };
+    let mut right = unsafe { map_like_head(right) };
     while !left.is_null() && !right.is_null() {
         let left_entry = unsafe { &*left };
         let right_entry = unsafe { &*right };
@@ -528,18 +557,21 @@ mod tests {
                     tag,
                     RuntimeConfigMapLike {
                         head: &mut left_entry,
+                        root: std::ptr::null_mut(),
                     },
                 );
                 let b = LayoutValue::new(
                     tag,
                     RuntimeConfigMapLike {
                         head: &mut right_entry,
+                        root: std::ptr::null_mut(),
                     },
                 );
                 let c = LayoutValue::new(
                     tag,
                     RuntimeConfigMapLike {
                         head: std::ptr::null_mut(),
+                        root: std::ptr::null_mut(),
                     },
                 );
                 assert!(runtime_config_witness_equal(a.0, b.0));

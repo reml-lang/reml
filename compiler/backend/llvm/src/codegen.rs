@@ -118,6 +118,8 @@ fn checked_int_binary_intrinsic(operator: &str) -> Option<&'static str> {
     }
 }
 const INTRINSIC_BOX_I64: &str = "@reml_box_i64";
+/// Boxes small integers as shared immortal objects. The Wasm runtime has no such entry point.
+const INTRINSIC_BOX_I64_SHARED: &str = "@reml_box_i64_shared";
 const INTRINSIC_BOX_U64: &str = "@reml_box_u64";
 const INTRINSIC_BOX_BOOL: &str = "@reml_box_bool";
 const INTRINSIC_BOX_STRING: &str = "@reml_box_string";
@@ -3017,6 +3019,15 @@ impl LlvmBuilder {
 
     fn is_wasm_target(&self) -> bool {
         self.is_wasm
+    }
+
+    /// Returns the callee that boxes an `i64`. Native targets share the small values.
+    fn box_i64_intrinsic(&self) -> &'static str {
+        if self.is_wasm {
+            INTRINSIC_BOX_I64
+        } else {
+            INTRINSIC_BOX_I64_SHARED
+        }
     }
 
     /// Creates the LLVM builder for the current function.
@@ -20897,6 +20908,12 @@ fn emit_record_pattern_field(
 }
 
 /// Replaces the owner of a string or managed aggregate at an assignment destination.
+/// Persistent collections (Map, Set) are reference-counted values like user sums. An assignment
+/// that replaces one must release the old value, or each `m = Map.insert(m, ...)` leaks a version.
+fn is_persistent_collection_type(ty: &str) -> bool {
+    ty.starts_with("Map<") || ty.starts_with("Set<")
+}
+
 fn assign_target_operand(
     target_id: MirExprId,
     target_operand: Option<(String, String)>,
@@ -20946,7 +20963,10 @@ fn assign_target_operand(
                 || ty == ssa.pointer_type() && binding
                     .source_ty
                     .as_deref()
-                    .is_some_and(|ty| fixed_array::shape(ty).is_none() && ssa.is_inline_owned_aggregate(ty))
+                    .is_some_and(|ty| {
+                        fixed_array::shape(ty).is_none()
+                            && (ssa.is_inline_owned_aggregate(ty) || is_persistent_collection_type(ty))
+                    })
         })
     {
         if expr_binding_requires_managed_retain(value_id, expr_map, ssa)
@@ -26550,7 +26570,7 @@ fn ensure_array_element_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> E
     let mut instrs = value.instrs;
     let string_ty = ssa.string_type();
     let (callee, arg_ty) = if value.ty == "i64" {
-        (INTRINSIC_BOX_I64, "i64".to_string())
+        (ssa.box_i64_intrinsic(), "i64".to_string())
     } else if value.ty == "double" {
         (INTRINSIC_BOX_FLOAT, "double".to_string())
     } else if value.ty == "i32" {
@@ -26620,7 +26640,7 @@ fn ensure_record_field_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> Em
     let mut instrs = value.instrs;
     let string_ty = ssa.string_type();
     let (callee, arg_ty) = if value.ty == "i64" {
-        (INTRINSIC_BOX_I64, "i64".to_string())
+        (ssa.box_i64_intrinsic(), "i64".to_string())
     } else if value.ty == "double" {
         (INTRINSIC_BOX_FLOAT, "double".to_string())
     } else if value.ty == "i32" {
@@ -26811,7 +26831,7 @@ fn ensure_call_arg_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> Emitte
     }
     let string_ty = ssa.string_type();
     let (callee, arg_ty) = if value.ty == "i64" {
-        (INTRINSIC_BOX_I64, "i64".to_string())
+        (ssa.box_i64_intrinsic(), "i64".to_string())
     } else if value.ty == ssa.bool_type() {
         (INTRINSIC_BOX_BOOL, ssa.bool_type())
     } else if value.ty == string_ty {

@@ -808,7 +808,7 @@ void* reml_index_access(void* target, int64_t index) {
     }
 
     reml_object_header_t* header = REML_GET_HEADER(target);
-    if (header->type_tag == REML_TAG_ARRAY) {
+    if ((header->type_tag & REML_TYPE_TAG_MASK) == REML_TAG_ARRAY) {
         reml_array_t* array = (reml_array_t*)target;
         if (array->items == NULL) {
             panic("index target array items is null");
@@ -818,7 +818,7 @@ void* reml_index_access(void* target, int64_t index) {
         }
         return array->items[index];
     }
-    if (header->type_tag == REML_TAG_STRING) {
+    if ((header->type_tag & REML_TYPE_TAG_MASK) == REML_TAG_STRING) {
         reml_string_t* value = (reml_string_t*)target;
         if (value->data == NULL) {
             panic("index target string data is null");
@@ -847,6 +847,25 @@ void* reml_index_access(void* target, int64_t index) {
  * @param[in] field Field name to resolve.
  * @return Field value, or NULL if it cannot be resolved.
  */
+/**
+ * Reports whether REML_DEBUG_FIELD_ACCESS is set to a non-empty value.
+ *
+ * The environment is read once. Field access is on the hot path of every
+ * record and ADT read, so it must not call getenv each time.
+ */
+static bool reml_debug_field_access_enabled(void) {
+    static atomic_int cached = -1;
+    int state = atomic_load_explicit(&cached, memory_order_relaxed);
+    if (state < 0) {
+        const char* value = getenv("REML_DEBUG_FIELD_ACCESS");
+        state = (value != NULL && value[0] != '\0') ? 1 : 0;
+        atomic_store_explicit(&cached, state, memory_order_relaxed);
+    }
+    return state == 1;
+}
+
+bool reml_source_metadata_record_field_index(void* value, const char* field, int64_t* index_out);
+
 static void* field_access(void* target, const char* field, const char* record_fallback) {
 #ifdef DEBUG
     fprintf(stderr, "[DEBUG] reml_field_access: target=%p field=%s\n",
@@ -862,8 +881,7 @@ static void* field_access(void* target, const char* field, const char* record_fa
     uint32_t tag = reml_get_type_tag(target);
     while (tag == REML_TAG_ADT) {
         reml_adt_t* adt = (reml_adt_t*)target;
-        const char* debug_field_access = getenv("REML_DEBUG_FIELD_ACCESS");
-        if (debug_field_access != NULL && debug_field_access[0] != '\0') {
+        if (reml_debug_field_access_enabled()) {
             uint32_t payload_tag = adt->payload ? reml_get_type_tag(adt->payload) : 0;
             fprintf(stderr,
                     "[DEBUG] field_access: adt tag=%d payload=%p payload_tag=%u\n",
@@ -875,8 +893,7 @@ static void* field_access(void* target, const char* field, const char* record_fa
         target = adt->payload;
         tag = reml_get_type_tag(target);
     }
-    const char* debug_field_access = getenv("REML_DEBUG_FIELD_ACCESS");
-    if (debug_field_access != NULL && debug_field_access[0] != '\0') {
+    if (reml_debug_field_access_enabled()) {
         fprintf(stderr, "[DEBUG] field_access: target=%p tag=%u field=%s\n",
                 target, tag, field);
     }
@@ -884,6 +901,13 @@ static void* field_access(void* target, const char* field, const char* record_fa
         reml_record_t* record = (reml_record_t*)target;
         if (record->values == NULL || record->field_count <= 0) {
             return NULL;
+        }
+        int64_t cached_index = 0;
+        if (reml_source_metadata_record_field_index(target, field, &cached_index)) {
+            if (cached_index < record->field_count) {
+                return record->values[cached_index];
+            }
+            panic("record source field index out of bounds");
         }
         reml_string_t source_schema = {0};
         if (reml_source_metadata_record(target, &source_schema)

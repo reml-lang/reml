@@ -36,11 +36,11 @@ int main(void) {
     reml_table_insert_checked_v2(table, reml_box_i64(1), reml_box_i64(20));
     void* map = reml_table_freeze_checked_v2(table);
     dec_ref(table);
-    reml_map_t* map_handle = (reml_map_t*)map;
-    assert(map_handle->head != NULL);
-    assert(map_handle->head->next == NULL);
-    assert(reml_unbox_i64((void*)map_handle->head->key) == 1);
-    assert(reml_unbox_i64((void*)map_handle->head->value) == 20);
+    reml_map_entry_t* map_head = reml_map_entries(map);
+    assert(map_head != NULL);
+    assert(map_head->next == NULL);
+    assert(reml_unbox_i64((void*)map_head->key) == 1);
+    assert(reml_unbox_i64((void*)map_head->value) == 20);
     dec_ref(map);
 
     char csv_path[160];
@@ -66,13 +66,13 @@ int main(void) {
 
     void* loaded_map = reml_table_freeze_checked_v2(loaded_table);
     dec_ref(loaded_table);
-    reml_map_t* loaded_map_handle = (reml_map_t*)loaded_map;
-    assert(loaded_map_handle->head != NULL);
-    assert_boxed_string((void*)loaded_map_handle->head->key, "alpha");
-    assert_boxed_string((void*)loaded_map_handle->head->value, "1");
-    assert(loaded_map_handle->head->next != NULL);
-    assert_boxed_string((void*)loaded_map_handle->head->next->key, "beta");
-    assert_boxed_string((void*)loaded_map_handle->head->next->value, "2");
+    reml_map_entry_t* loaded_head = reml_map_entries(loaded_map);
+    assert(loaded_head != NULL);
+    assert_boxed_string((void*)loaded_head->key, "alpha");
+    assert_boxed_string((void*)loaded_head->value, "1");
+    assert(loaded_head->next != NULL);
+    assert_boxed_string((void*)loaded_head->next->key, "beta");
+    assert_boxed_string((void*)loaded_head->next->value, "2");
     dec_ref(loaded_map);
 
     assert(remove(csv_path) == 0);

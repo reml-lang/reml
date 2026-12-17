@@ -369,9 +369,9 @@ struct RemlMapEntry {
     next: *mut RemlMapEntry,
 }
 
-#[repr(C)]
-struct RemlMap {
-    head: *mut RemlMapEntry,
+unsafe extern "C" {
+    /// Key-ordered entry list of a map, built on first use.
+    fn reml_map_entries(map: *mut c_void) -> *mut RemlMapEntry;
 }
 
 pub(super) fn boxed_string_value(text: &str) -> *mut c_void {
@@ -1020,8 +1020,7 @@ fn map_lookup_value(map_ptr: *mut c_void, expected_key: &str) -> Option<*mut c_v
     if map_ptr.is_null() {
         return None;
     }
-    let map = unsafe { &*(map_ptr as *const RemlMap) };
-    let mut cursor = map.head;
+    let mut cursor = unsafe { reml_map_entries(map_ptr) };
     while !cursor.is_null() {
         let entry = unsafe { &*cursor };
         let key = unbox_string_value(entry.key as *mut c_void);

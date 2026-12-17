@@ -3,9 +3,9 @@
     "counter": 2,
     "declarations": [
       "declare ptr @reml_std_concurrency_task_payload_sleep_ms(ptr)",
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%async_sleep_payload2\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_sleep_ms\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%async_sleep_payload2\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_sleep_ms\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "AsyncPayloadSleepMs",
     "operand": "%async_sleep_payload2",
     "type": "ptr"
@@ -14,9 +14,9 @@
     "counter": 2,
     "declarations": [
       "declare ptr @reml_std_concurrency_task_payload_wait_io_ms(ptr)",
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%async_wait_payload2\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_wait_io_ms\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: Some(\"%async_wait_payload2\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_wait_io_ms\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "AsyncPayloadWaitIoMs",
     "operand": "%async_wait_payload2",
     "type": "ptr"
@@ -25,9 +25,9 @@
     "counter": 3,
     "declarations": [
       "declare ptr @reml_std_concurrency_task_payload_sleep_ms_cancelable(ptr, ptr)",
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%async_sleep_cancel_payload3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_sleep_ms_cancelable\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%async_sleep_cancel_payload3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_sleep_ms_cancelable\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\")] }]",
     "kind": "AsyncPayloadSleepMsCancelable",
     "operand": "%async_sleep_cancel_payload3",
     "type": "ptr"
@@ -36,9 +36,9 @@
     "counter": 3,
     "declarations": [
       "declare ptr @reml_std_concurrency_task_payload_cancel_after_ms(ptr, ptr)",
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%async_cancel_after_payload3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_cancel_after_ms\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%async_cancel_after_payload3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_cancel_after_ms\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\")] }]",
     "kind": "AsyncPayloadCancelAfterMs",
     "operand": "%async_cancel_after_payload3",
     "type": "ptr"
@@ -47,9 +47,9 @@
     "counter": 4,
     "declarations": [
       "declare ptr @reml_std_concurrency_task_payload_timeout(ptr, ptr, ptr)",
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"3\")] }, Call { result: Some(\"%async_timeout_payload4\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_timeout\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"%box3\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box3\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"3\")] }, Call { result: Some(\"%async_timeout_payload4\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_timeout\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"%box3\")] }]",
     "kind": "AsyncPayloadTimeout",
     "operand": "%async_timeout_payload4",
     "type": "ptr"
@@ -58,9 +58,9 @@
     "counter": 3,
     "declarations": [
       "declare ptr @reml_std_concurrency_task_payload_timeout(ptr, ptr, ptr)",
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%async_timeout3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_timeout\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"null\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Call { result: Some(\"%async_timeout3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_payload_timeout\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"null\")] }]",
     "kind": "AsyncTimeout",
     "operand": "%async_timeout3",
     "type": "ptr"
@@ -79,9 +79,9 @@
     "counter": 1,
     "declarations": [
       "declare i32 @reml_std_concurrency_task_cancel_token_free_handle(ptr)",
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: None, ret_ty: \"i32\", callee: \"@reml_std_concurrency_task_cancel_token_free_handle\", args: [(\"ptr\", \"%box1\")] }, Comment(\"unit -> null pointer\")]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: None, ret_ty: \"i32\", callee: \"@reml_std_concurrency_task_cancel_token_free_handle\", args: [(\"ptr\", \"%box1\")] }, Comment(\"unit -> null pointer\")]",
     "kind": "AsyncCancelTokenFree",
     "operand": "null",
     "type": "ptr"
@@ -90,9 +90,9 @@
     "counter": 1,
     "declarations": [
       "declare i32 @reml_std_concurrency_task_cancel_token_cancel_handle(ptr)",
-      "declare ptr @reml_box_i64(i64)"
+      "declare ptr @reml_box_i64_shared(i64)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Call { result: None, ret_ty: \"i32\", callee: \"@reml_std_concurrency_task_cancel_token_cancel_handle\", args: [(\"ptr\", \"%box1\")] }, Comment(\"unit -> null pointer\")]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Call { result: None, ret_ty: \"i32\", callee: \"@reml_std_concurrency_task_cancel_token_cancel_handle\", args: [(\"ptr\", \"%box1\")] }, Comment(\"unit -> null pointer\")]",
     "kind": "AsyncCancelTokenCancel",
     "operand": "null",
     "type": "ptr"
@@ -100,10 +100,10 @@
   {
     "counter": 3,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_concurrency_task_scope_run_structural(ptr, ptr, ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Raw(\"%str_ptr2 = getelementptr inbounds [16 x i8], ptr @.reml.str.0, i64 0, i64 0\"), Call { result: Some(\"%task_scope_result3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_scope_run_structural\", args: [(\"ptr\", \"null\"), (\"ptr\", \"%box1\"), (\"ptr\", \"%str_ptr2\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Raw(\"%str_ptr2 = getelementptr inbounds [16 x i8], ptr @.reml.str.0, i64 0, i64 0\"), Call { result: Some(\"%task_scope_result3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_scope_run_structural\", args: [(\"ptr\", \"null\"), (\"ptr\", \"%box1\"), (\"ptr\", \"%str_ptr2\")] }]",
     "kind": "AsyncWithTaskScope",
     "operand": "%task_scope_result3",
     "type": "ptr"
@@ -111,10 +111,10 @@
   {
     "counter": 4,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_concurrency_task_scope_run_structural(ptr, ptr, ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"2\")] }, Raw(\"%str_ptr3 = getelementptr inbounds [16 x i8], ptr @.reml.str.0, i64 0, i64 0\"), Call { result: Some(\"%task_scope_result4\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_scope_run_structural\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"%str_ptr3\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"2\")] }, Raw(\"%str_ptr3 = getelementptr inbounds [16 x i8], ptr @.reml.str.0, i64 0, i64 0\"), Call { result: Some(\"%task_scope_result4\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_scope_run_structural\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%box2\"), (\"ptr\", \"%str_ptr3\")] }]",
     "kind": "AsyncWithTaskScopeOptions",
     "operand": "%task_scope_result4",
     "type": "ptr"

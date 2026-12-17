@@ -91,10 +91,10 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_errors_option_some_v1(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg0\")] }, Call { result: Some(\"%errors_option_some2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_option_some_v1\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg0\")] }, Call { result: Some(\"%errors_option_some2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_option_some_v1\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "ErrorsOptionSome",
     "operand": "%errors_option_some2",
     "type": "ptr"
@@ -170,10 +170,10 @@
   {
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_std_errors_result_ok_v1(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg0\")] }, Call { result: Some(\"%errors_result_ok2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_ok_v1\", args: [(\"ptr\", \"%box1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg0\")] }, Call { result: Some(\"%errors_result_ok2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_result_ok_v1\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "ErrorsResultOk",
     "operand": "%errors_result_ok2",
     "type": "ptr"

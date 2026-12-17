@@ -45,6 +45,14 @@ typedef struct {
     uint32_t type_tag;  ///< Type tag (reml_type_tag_t).
 } reml_object_header_t;
 
+/**
+ * The low 16 bits of `type_tag` are the type tag (`reml_type_tag_t`). The high 16 bits belong to
+ * the runtime: a record keeps its source metadata descriptor id there. Read the tag through
+ * `reml_get_type_tag`, or mask with `REML_TYPE_TAG_MASK`.
+ */
+#define REML_TYPE_TAG_MASK 0xFFFFu
+#define REML_TYPE_TAG_META_SHIFT 16
+
 /* ========== Type tags ========== */
 
 /**
@@ -1621,6 +1629,9 @@ void reml_destroy_array(void* ptr);
  */
 void* reml_box_i64(int64_t value);
 
+/** Boxes an integer like `reml_box_i64`, but returns a shared immortal object for 0..255. */
+void* reml_box_i64_shared(int64_t value);
+
 /** Boxes an unsigned integer so value comparison and display can interpret its signedness. */
 void* reml_box_u64(uint64_t value);
 
@@ -2074,11 +2085,23 @@ void* reml_std_platform_system_daemon_write_pid_file(const char* path, int64_t p
 
 /* ========== Set ABI (Phase 3 minimal implementation) ========== */
 
+/**
+ * Reference-counted Reml object tagged `REML_TAG_SET`. An update returns a new set.
+ *
+ * Elements live in a persistent balanced tree (`root`, the same tree a Map uses with no values)
+ * that versions of a set share. `items` is the same elements as an array in the common value
+ * comparison order. It is built on first use by `reml_set_items`, so read it only through that
+ * function. `len` is always current and `capacity` equals `len`.
+ */
 typedef struct {
-    int64_t len;        ///< Number of elements.
-    int64_t capacity;   ///< Buffer capacity.
-    void** items;       ///< Element array in the common value comparison order.
+    int64_t len;                ///< Number of elements.
+    int64_t capacity;           ///< Equals `len`.
+    void** items;               ///< Lazily built element array. Read through `reml_set_items`.
+    struct reml_map_node* root; ///< Persistent tree of the elements.
 } reml_set_t;
+
+/** Returns the elements of the set in order, building the array on first use. Null when empty. */
+void** reml_set_items(void* set);
 
 /** Owned indirection carrier tagged `REML_TAG_BOX`. */
 typedef struct {
@@ -2272,10 +2295,45 @@ typedef struct reml_map_entry {
     struct reml_map_entry* next;
 } reml_map_entry_t;
 
-/** Reference-counted Reml object tagged `REML_TAG_MAP`. An update returns a new map. */
+/** Node of the persistent balanced tree that backs a Map. Private to the runtime. */
+typedef struct reml_map_node reml_map_node_t;
+
+/**
+ * Reference-counted Reml object tagged `REML_TAG_MAP`. An update returns a new map.
+ *
+ * Entries live in a persistent balanced tree (`root`) that versions of a map share, so an update
+ * copies only the path to the changed key. `head` is the same entries as a key-ordered list. It is
+ * built on first use by `reml_map_entries`, so read it only through that function.
+ */
 typedef struct {
     reml_map_entry_t* head;
+    reml_map_node_t* root;
 } reml_map_t;
+
+/** Returns the key-ordered entry list of the map, building it on first use. Null for an empty map. */
+reml_map_entry_t* reml_map_entries(void* map);
+
+/** Looks up a key in O(log n). Returns true and stores the borrowed value when the key is present. */
+bool reml_map_find(void* map, uintptr_t key, uintptr_t* value_out);
+
+/** Releases one reference to a tree node and, when it was the last, to its children. */
+void reml_map_tree_release(reml_map_node_t* root);
+
+/** Takes one more reference to a tree node. Accepts null. */
+reml_map_node_t* reml_map_tree_retain(reml_map_node_t* root);
+
+/** Returns a new tree with the key bound to the value. `root` is not consumed. */
+reml_map_node_t* reml_map_tree_insert(
+    const reml_map_node_t* root, uintptr_t key, uintptr_t value,
+    const struct reml_collection_key_layout_t* layout);
+
+/** Looks up a key in a tree. Returns true and stores the borrowed value when present. */
+bool reml_map_tree_find(
+    const reml_map_node_t* root, uintptr_t key,
+    const struct reml_collection_key_layout_t* layout, uintptr_t* value_out);
+
+/** Writes the keys in order to `out` (room for the node count) and returns how many. */
+int64_t reml_map_tree_keys(const reml_map_node_t* root, uintptr_t* out);
 
 /** Interior-mutable cell tagged `REML_TAG_CELL` that shares ownership of the stored value. */
 typedef struct {
@@ -2486,6 +2544,9 @@ void* parse_int(reml_string_t value);
  * @note Retains `payload` with `inc_ref`.
  */
 void* reml_adt_new(int32_t tag, void* payload);
+
+/** Returns a shared payload-less ADT for tags 0..2 (never freed), or a new one for other tags. */
+void* reml_adt_nullary_shared(int32_t tag);
 
 /**
  * @brief Checks whether the ADT tag matches the given tag.

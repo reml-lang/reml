@@ -20,7 +20,7 @@
     "callee_type": "(Int64) -> Option<Int64>",
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_option_some(ptr)"
     ],
     "diagnostics": "[]",
@@ -29,7 +29,7 @@
     "types": [
       "Int64"
     ],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%option_some2\", instrs: [Comment(\"call arg boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%option_some2\"), ret_ty: \"ptr\", callee: \"@reml_option_some\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%option_some2\", instrs: [Comment(\"call arg boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%option_some2\"), ret_ty: \"ptr\", callee: \"@reml_option_some\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
   },
   {
     "callee": "Some",
@@ -64,7 +64,7 @@
     "callee_type": "(Int64) -> Demo",
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare void @dec_ref(ptr)"
     ],
     "diagnostics": "[]",
@@ -73,7 +73,7 @@
     "types": [
       "Int64"
     ],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%ctor_call2\", instrs: [Comment(\"array element boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%ctor_call2\"), ret_ty: \"ptr\", callee: \"@Demo\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%ctor_call2\", instrs: [Comment(\"array element boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%ctor_call2\"), ret_ty: \"ptr\", callee: \"@Demo\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
   },
   {
     "callee": "Demo",
@@ -111,7 +111,7 @@
     "counter": 7,
     "declarations": [
       "declare ptr @reml_tuple_from(i64, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
     ],
@@ -122,7 +122,7 @@
       "Int64",
       "Pointer"
     ],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%ctor_call7\", instrs: [Comment(\"ctor tuple payload len=2\"), Located { instr: Alloca { result: \"%ctor_tuple_items1\", ty: \"[2 x ptr]\" }, debug_expr_id: 99 }, Comment(\"array element boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Comment(\"ctor tuple element 0\"), Located { instr: Raw(\"%ctor_tuple_elem3 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem3\", value: \"%box2\" }, debug_expr_id: 99 }, Comment(\"ctor tuple element 1\"), Located { instr: Raw(\"%ctor_tuple_elem4 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 1\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem4\", value: \"%arg2\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%ctor_tuple_items_ptr5 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%ctor_tuple6\"), ret_ty: \"ptr\", callee: \"@reml_tuple_from\", args: [(\"i64\", \"2\"), (\"ptr\", \"%ctor_tuple_items_ptr5\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%ctor_call7\"), ret_ty: \"ptr\", callee: \"@Demo\", args: [(\"ptr\", \"%ctor_tuple6\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%ctor_tuple6\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%ctor_call7\", instrs: [Comment(\"ctor tuple payload len=2\"), Located { instr: Alloca { result: \"%ctor_tuple_items1\", ty: \"[2 x ptr]\" }, debug_expr_id: 99 }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Comment(\"ctor tuple element 0\"), Located { instr: Raw(\"%ctor_tuple_elem3 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem3\", value: \"%box2\" }, debug_expr_id: 99 }, Comment(\"ctor tuple element 1\"), Located { instr: Raw(\"%ctor_tuple_elem4 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 1\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem4\", value: \"%arg2\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%ctor_tuple_items_ptr5 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%ctor_tuple6\"), ret_ty: \"ptr\", callee: \"@reml_tuple_from\", args: [(\"i64\", \"2\"), (\"ptr\", \"%ctor_tuple_items_ptr5\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%ctor_call7\"), ret_ty: \"ptr\", callee: \"@Demo\", args: [(\"ptr\", \"%ctor_tuple6\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%ctor_tuple6\")] }, debug_expr_id: 99 }] }"
   },
   {
     "callee": "Ok",
@@ -142,7 +142,7 @@
     "callee_type": "(Int64) -> Result<Int64, Str>",
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_adt_new(i32, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -153,7 +153,7 @@
     "types": [
       "Int64"
     ],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%result_ctor2\", instrs: [Comment(\"array element boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%result_ctor2\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%result_ctor2\", instrs: [Comment(\"array element boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%result_ctor2\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
   },
   {
     "callee": "Ok",
@@ -176,7 +176,7 @@
     "counter": 8,
     "declarations": [
       "declare ptr @reml_tuple_from(i64, ptr)",
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_box_bool(i1)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)",
@@ -189,7 +189,7 @@
       "Int64",
       "Bool"
     ],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%result_ctor8\", instrs: [Comment(\"ctor tuple payload len=2\"), Located { instr: Alloca { result: \"%ctor_tuple_items1\", ty: \"[2 x ptr]\" }, debug_expr_id: 99 }, Comment(\"array element boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Comment(\"ctor tuple element 0\"), Located { instr: Raw(\"%ctor_tuple_elem3 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem3\", value: \"%box2\" }, debug_expr_id: 99 }, Comment(\"array element boxing -> @reml_box_bool\"), Located { instr: Call { result: Some(\"%box4\"), ret_ty: \"ptr\", callee: \"@reml_box_bool\", args: [(\"i1\", \"%arg2\")] }, debug_expr_id: 99 }, Comment(\"ctor tuple element 1\"), Located { instr: Raw(\"%ctor_tuple_elem5 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 1\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem5\", value: \"%box4\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%ctor_tuple_items_ptr6 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%ctor_tuple7\"), ret_ty: \"ptr\", callee: \"@reml_tuple_from\", args: [(\"i64\", \"2\"), (\"ptr\", \"%ctor_tuple_items_ptr6\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box4\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%result_ctor8\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"%ctor_tuple7\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%ctor_tuple7\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%result_ctor8\", instrs: [Comment(\"ctor tuple payload len=2\"), Located { instr: Alloca { result: \"%ctor_tuple_items1\", ty: \"[2 x ptr]\" }, debug_expr_id: 99 }, Comment(\"array element boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box2\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Comment(\"ctor tuple element 0\"), Located { instr: Raw(\"%ctor_tuple_elem3 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem3\", value: \"%box2\" }, debug_expr_id: 99 }, Comment(\"array element boxing -> @reml_box_bool\"), Located { instr: Call { result: Some(\"%box4\"), ret_ty: \"ptr\", callee: \"@reml_box_bool\", args: [(\"i1\", \"%arg2\")] }, debug_expr_id: 99 }, Comment(\"ctor tuple element 1\"), Located { instr: Raw(\"%ctor_tuple_elem5 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 1\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%ctor_tuple_elem5\", value: \"%box4\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%ctor_tuple_items_ptr6 = getelementptr inbounds [2 x ptr], ptr %ctor_tuple_items1, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%ctor_tuple7\"), ret_ty: \"ptr\", callee: \"@reml_tuple_from\", args: [(\"i64\", \"2\"), (\"ptr\", \"%ctor_tuple_items_ptr6\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box4\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box2\")] }, debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%result_ctor8\"), ret_ty: \"ptr\", callee: \"@reml_adt_new\", args: [(\"i32\", \"0\"), (\"ptr\", \"%ctor_tuple7\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%ctor_tuple7\")] }, debug_expr_id: 99 }] }"
   },
   {
     "callee": "Err",
@@ -215,7 +215,7 @@
     "callee_type": "(&mut Slot<Int64>, Int64) -> Unit",
     "counter": 2,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare void @reml_slot_set_checked_v1(ptr, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -227,14 +227,14 @@
       "Slot<Int64>",
       "Int64"
     ],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"call arg boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg2\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_slot_set_checked_v1\", args: [(\"ptr\", \"%arg1\"), (\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"call arg boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg2\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@reml_slot_set_checked_v1\", args: [(\"ptr\", \"%arg1\"), (\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
   },
   {
     "callee": "closure",
     "callee_type": "(Int64) -> Int64",
     "counter": 6,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)",
@@ -246,14 +246,14 @@
     "types": [
       "Int64"
     ],
-    "value": "EmittedValue { ty: \"i64\", operand: \"%unbox_i646\", instrs: [Comment(\"call arg boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Alloca { result: \"%call_args2\", ty: \"[1 x ptr]\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_arg3 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%call_arg3\", value: \"%box1\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_args_ptr4 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%call5\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%closure\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr4\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Comment(\"call result unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i646\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%call5\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%call5\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"i64\", operand: \"%unbox_i646\", instrs: [Comment(\"call arg boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Alloca { result: \"%call_args2\", ty: \"[1 x ptr]\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_arg3 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%call_arg3\", value: \"%box1\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_args_ptr4 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%call5\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%closure\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr4\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Comment(\"call result unbox i64\"), Located { instr: Call { result: Some(\"%unbox_i646\"), ret_ty: \"i64\", callee: \"@reml_unbox_i64\", args: [(\"ptr\", \"%call5\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%call5\")] }, debug_expr_id: 99 }] }"
   },
   {
     "callee": "closure",
     "callee_type": "(Int64) -> Bool",
     "counter": 6,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)",
@@ -265,7 +265,7 @@
     "types": [
       "Int64"
     ],
-    "value": "EmittedValue { ty: \"i1\", operand: \"%unbox_bool6\", instrs: [Comment(\"call arg boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Alloca { result: \"%call_args2\", ty: \"[1 x ptr]\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_arg3 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%call_arg3\", value: \"%box1\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_args_ptr4 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%call5\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%closure\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr4\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Comment(\"call result unbox bool\"), Located { instr: Call { result: Some(\"%unbox_bool6\"), ret_ty: \"i1\", callee: \"@reml_unbox_bool\", args: [(\"ptr\", \"%call5\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%call5\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"i1\", operand: \"%unbox_bool6\", instrs: [Comment(\"call arg boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Alloca { result: \"%call_args2\", ty: \"[1 x ptr]\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_arg3 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%call_arg3\", value: \"%box1\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_args_ptr4 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%call5\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"%closure\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr4\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }, Comment(\"call result unbox bool\"), Located { instr: Call { result: Some(\"%unbox_bool6\"), ret_ty: \"i1\", callee: \"@reml_unbox_bool\", args: [(\"ptr\", \"%call5\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%call5\")] }, debug_expr_id: 99 }] }"
   },
   {
     "callee": "closure",
@@ -307,7 +307,7 @@
     "callee_type": "Int64",
     "counter": 5,
     "declarations": [
-      "declare ptr @reml_box_i64(i64)",
+      "declare ptr @reml_box_i64_shared(i64)",
       "declare ptr @reml_call(ptr, i64, ptr)",
       "declare void @inc_ref(ptr)",
       "declare void @dec_ref(ptr)"
@@ -318,6 +318,6 @@
     "types": [
       "Int64"
     ],
-    "value": "EmittedValue { ty: \"ptr\", operand: \"%call5\", instrs: [Comment(\"call callee unsupported type i64 -> null\"), Comment(\"call arg boxing -> @reml_box_i64\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Alloca { result: \"%call_args2\", ty: \"[1 x ptr]\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_arg3 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%call_arg3\", value: \"%box1\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_args_ptr4 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%call5\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"null\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr4\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"%call5\", instrs: [Comment(\"call callee unsupported type i64 -> null\"), Comment(\"call arg boxing -> @reml_box_i64_shared\"), Located { instr: Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"%arg1\")] }, debug_expr_id: 99 }, Located { instr: Alloca { result: \"%call_args2\", ty: \"[1 x ptr]\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_arg3 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Store { ty: \"ptr\", ptr: \"%call_arg3\", value: \"%box1\" }, debug_expr_id: 99 }, Located { instr: Raw(\"%call_args_ptr4 = getelementptr inbounds [1 x ptr], ptr %call_args2, i64 0, i64 0\"), debug_expr_id: 99 }, Located { instr: Call { result: Some(\"%call5\"), ret_ty: \"ptr\", callee: \"@reml_call\", args: [(\"ptr\", \"null\"), (\"i64\", \"1\"), (\"ptr\", \"%call_args_ptr4\")] }, debug_expr_id: 99 }, Located { instr: Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }, debug_expr_id: 99 }] }"
   }
 ]

@@ -179,7 +179,8 @@ void reml_set_type_tag(void* ptr, uint32_t type_tag) {
     }
 
     reml_object_header_t* header = REML_GET_HEADER(ptr);
-    header->type_tag = type_tag;
+    // Keep the runtime-owned high bits (record metadata) when the tag is set again.
+    header->type_tag = (header->type_tag & ~REML_TYPE_TAG_MASK) | (type_tag & REML_TYPE_TAG_MASK);
 }
 
 /**
@@ -194,7 +195,7 @@ uint32_t reml_get_type_tag(void* ptr) {
     }
 
     reml_object_header_t* header = REML_GET_HEADER(ptr);
-    uint32_t tag = header->type_tag;
+    uint32_t tag = header->type_tag & REML_TYPE_TAG_MASK;
     if (tag == REML_TAG_PATH_POSIX || tag == REML_TAG_PATH_WINDOWS) {
         return REML_TAG_STRING;
     }
@@ -210,12 +211,12 @@ bool reml_path_has_native_style(void* value) {
     }
     // Legacy boxed paths have no explicit style and use the host interpretation.
 #ifdef _WIN32
-    return REML_GET_HEADER(value)->type_tag != REML_TAG_PATH_POSIX;
+    return (REML_GET_HEADER(value)->type_tag & REML_TYPE_TAG_MASK) != REML_TAG_PATH_POSIX;
 #else
-    return REML_GET_HEADER(value)->type_tag != REML_TAG_PATH_WINDOWS;
+    return (REML_GET_HEADER(value)->type_tag & REML_TYPE_TAG_MASK) != REML_TAG_PATH_WINDOWS;
 #endif
 }
 
 bool reml_boxed_int_is_unsigned(void* ptr) {
-    return ptr != NULL && REML_GET_HEADER(ptr)->type_tag == REML_TAG_UINT_BOX;
+    return ptr != NULL && (REML_GET_HEADER(ptr)->type_tag & REML_TYPE_TAG_MASK) == REML_TAG_UINT_BOX;
 }

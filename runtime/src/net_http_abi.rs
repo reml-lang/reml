@@ -164,9 +164,8 @@ pub(super) fn decode_string_map(map: *mut c_void) -> Result<BTreeMap<String, Str
     if map.is_null() {
         return Ok(BTreeMap::new());
     }
-    let map = unsafe { &*(map as *const RuntimeExportMap) };
     let mut entries = BTreeMap::new();
-    let mut cursor = map.head;
+    let mut cursor = unsafe { reml_map_entries(map) } as *const RuntimeExportMapEntry;
     while let Some(node) = unsafe { cursor.as_ref() } {
         let (key, value) = decode_header_entry(node)?;
         entries.entry(key).or_insert(value);
@@ -1972,9 +1971,9 @@ pub(crate) fn build_string_map_value(entries: &BTreeMap<String, String>) -> *mut
     map
 }
 
-#[repr(C)]
-struct RuntimeExportMap {
-    head: *const RuntimeExportMapEntry,
+unsafe extern "C" {
+    /// Key-ordered entry list of a map, built on first use.
+    fn reml_map_entries(map: *mut c_void) -> *mut RuntimeExportMapEntry;
 }
 
 #[repr(C)]

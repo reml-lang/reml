@@ -13,22 +13,46 @@ pub(super) struct Registration {
     env: String,
 }
 
+/// Returns true for a fixed-size `alloca` written as raw text, such as `%x = alloca [32 x i8], align 8`.
+/// An element count operand (`alloca T, i64 %n`) makes the size dynamic, so it is left in place.
+fn is_static_raw_alloca(text: &str) -> bool {
+    let Some((_, rest)) = text.split_once(" = alloca ") else {
+        return false;
+    };
+    !rest.contains(", i32 ") && !rest.contains(", i64 ")
+}
+
+/// Moves stack slots to the start of the entry block.
+///
+/// A fixed-size `alloca` outside the entry block takes new stack every time its block runs, and
+/// the space is only returned when the function does. Inside a loop that exhausts the stack after
+/// enough iterations. Every slot here is a fixed size and used only within one iteration or as a
+/// binding that the loop reuses, so one slot per function is enough.
 pub(super) fn place_entry_slots(function: &mut LlvmFunction) -> bool {
     let mut slots = Vec::new();
-    for block in &mut function.blocks {
+    for (index, block) in function.blocks.iter_mut().enumerate() {
         block.instrs.retain(|instr| {
             let inner = match instr {
                 LlvmInstr::Located { instr, .. } => instr.as_ref(),
                 other => other,
             };
-            if let LlvmInstr::EntryAlloca { result, ty } = inner {
-                slots.push(LlvmInstr::Alloca {
-                    result: result.clone(),
-                    ty: ty.clone(),
-                });
-                false
-            } else {
-                true
+            match inner {
+                LlvmInstr::EntryAlloca { result, ty } => {
+                    slots.push(LlvmInstr::Alloca {
+                        result: result.clone(),
+                        ty: ty.clone(),
+                    });
+                    false
+                }
+                LlvmInstr::Alloca { .. } if index > 0 => {
+                    slots.push(inner.clone());
+                    false
+                }
+                LlvmInstr::Raw(text) if index > 0 && is_static_raw_alloca(text) => {
+                    slots.push(inner.clone());
+                    false
+                }
+                _ => true,
             }
         });
     }

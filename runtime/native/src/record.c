@@ -236,7 +236,7 @@ void* reml_c_struct_record_from_v1(
 }
 
 void* reml_c_struct_storage_v1(void* value) {
-    if (value == NULL || REML_GET_HEADER(value)->type_tag != REML_TAG_C_STRUCT) {
+    if (value == NULL || (REML_GET_HEADER(value)->type_tag & REML_TYPE_TAG_MASK) != REML_TAG_C_STRUCT) {
         panic("C structure storage target is invalid");
     }
     return ((reml_c_struct_record_t*)value)->storage;

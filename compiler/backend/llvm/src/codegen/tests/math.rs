@@ -110,7 +110,7 @@ fn fixed_width_numeric_record_carrier_round_trips_width() {
     assert_eq!(unboxed.ty, "i8");
     let rendered = format!("{:?}", unboxed.instrs);
     assert!(rendered.contains("sext i8 -1 to i64"));
-    assert!(rendered.contains("@reml_box_i64"));
+    assert!(rendered.contains("@reml_box_i64_shared"));
     assert!(rendered.contains("@reml_unbox_i64"));
     assert!(rendered.contains("trunc i64"));
 
@@ -231,7 +231,7 @@ fn record_literals_release_scalar_cast_boxes_after_transferring_the_record() {
 
     let emitted = emit_record_literal_value_from_fields(&fields, None, &mut builder);
     let rendered = format!("{:?}", emitted.instrs);
-    assert!(rendered.contains("@reml_box_i64"));
+    assert!(rendered.contains("@reml_box_i64_shared"));
     assert!(rendered.contains("@dec_ref"));
 }
 

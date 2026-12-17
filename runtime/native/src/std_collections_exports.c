@@ -1,5 +1,6 @@
 #include "../include/reml_runtime.h"
 #include <math.h>
+#include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -326,17 +327,194 @@ REML_WEAK int reml_collection_key_order_in(const void* collection, uintptr_t lhs
     return reml_collection_key_order_with_layout(reml_collection_key_layout(collection), lhs, rhs);
 }
 
-static const reml_map_entry_t* reml_map_find_key(
-    const reml_map_t* map, uintptr_t key, const reml_collection_key_layout_t* layout
-) {
-    for (const reml_map_entry_t* entry = map == NULL ? NULL : map->head;
-         entry != NULL;
-         entry = entry->next) {
-        if (reml_collection_key_equals_with_layout(layout, entry->key, key)) {
-            return entry;
-        }
+/*
+ * Map storage: a persistent AVL tree. Versions of a map share every subtree an update does not
+ * touch, so insert copies O(log n) nodes and lookup is O(log n). Nodes are immutable once
+ * published and reference counted, so versions can be read from several threads. A node owns
+ * one reference to its key and value.
+ */
+struct reml_map_node {
+    uintptr_t key;
+    uintptr_t value;
+    reml_map_node_t* left;
+    reml_map_node_t* right;
+    int32_t height;
+    atomic_size_t refs;
+};
+
+static int32_t reml_map_height(const reml_map_node_t* node) {
+    return node == NULL ? 0 : node->height;
+}
+
+static reml_map_node_t* reml_map_node_retain(reml_map_node_t* node) {
+    if (node != NULL) {
+        atomic_fetch_add_explicit(&node->refs, 1, memory_order_relaxed);
     }
-    return NULL;
+    return node;
+}
+
+void reml_map_tree_release(reml_map_node_t* node) {
+    while (node != NULL) {
+        if (atomic_fetch_sub_explicit(&node->refs, 1, memory_order_acq_rel) != 1) {
+            return;
+        }
+        reml_map_node_t* left = node->left;
+        reml_map_node_t* right = node->right;
+        dec_ref((void*)node->key);
+        dec_ref((void*)node->value);
+        free(node);
+        // Recurse on one side and loop on the other. The tree is balanced, so depth stays small.
+        reml_map_tree_release(left);
+        node = right;
+    }
+}
+
+/** Creates a node that takes over the caller's references to `left` and `right`. */
+static reml_map_node_t* reml_map_node_make(
+    uintptr_t key, uintptr_t value, reml_map_node_t* left, reml_map_node_t* right
+) {
+    reml_map_node_t* node = (reml_map_node_t*)malloc(sizeof(reml_map_node_t));
+    if (node == NULL) {
+        panic("Map node allocation failed");
+    }
+    inc_ref((void*)key);
+    inc_ref((void*)value);
+    node->key = key;
+    node->value = value;
+    node->left = left;
+    node->right = right;
+    int32_t lh = reml_map_height(left);
+    int32_t rh = reml_map_height(right);
+    node->height = (lh > rh ? lh : rh) + 1;
+    atomic_init(&node->refs, 1);
+    return node;
+}
+
+/** Builds a balanced node from a key, value and two subtrees. Takes over `left` and `right`. */
+static reml_map_node_t* reml_map_node_balance(
+    uintptr_t key, uintptr_t value, reml_map_node_t* left, reml_map_node_t* right
+) {
+    int32_t lh = reml_map_height(left);
+    int32_t rh = reml_map_height(right);
+    if (lh > rh + 1) {
+        reml_map_node_t* result;
+        if (reml_map_height(left->left) >= reml_map_height(left->right)) {
+            result = reml_map_node_make(
+                left->key, left->value, reml_map_node_retain(left->left),
+                reml_map_node_make(key, value, reml_map_node_retain(left->right), right));
+        } else {
+            reml_map_node_t* mid = left->right;
+            result = reml_map_node_make(
+                mid->key, mid->value,
+                reml_map_node_make(
+                    left->key, left->value, reml_map_node_retain(left->left),
+                    reml_map_node_retain(mid->left)),
+                reml_map_node_make(key, value, reml_map_node_retain(mid->right), right));
+        }
+        reml_map_tree_release(left);
+        return result;
+    }
+    if (rh > lh + 1) {
+        reml_map_node_t* result;
+        if (reml_map_height(right->right) >= reml_map_height(right->left)) {
+            result = reml_map_node_make(
+                right->key, right->value,
+                reml_map_node_make(key, value, left, reml_map_node_retain(right->left)),
+                reml_map_node_retain(right->right));
+        } else {
+            reml_map_node_t* mid = right->left;
+            result = reml_map_node_make(
+                mid->key, mid->value,
+                reml_map_node_make(key, value, left, reml_map_node_retain(mid->left)),
+                reml_map_node_make(
+                    right->key, right->value, reml_map_node_retain(mid->right),
+                    reml_map_node_retain(right->right)));
+        }
+        reml_map_tree_release(right);
+        return result;
+    }
+    return reml_map_node_make(key, value, left, right);
+}
+
+/** Returns a new tree with the key bound to the value. The input tree is not consumed. */
+static reml_map_node_t* reml_map_node_insert(
+    const reml_map_node_t* node, uintptr_t key, uintptr_t value,
+    const reml_collection_key_layout_t* layout
+) {
+    if (node == NULL) {
+        return reml_map_node_make(key, value, NULL, NULL);
+    }
+    int order = reml_collection_key_order_with_layout(layout, key, node->key);
+    if (order == 0) {
+        // Keep the stored key, as an update of an existing key always has.
+        return reml_map_node_make(
+            node->key, value, reml_map_node_retain(node->left), reml_map_node_retain(node->right));
+    }
+    if (order < 0) {
+        return reml_map_node_balance(
+            node->key, node->value, reml_map_node_insert(node->left, key, value, layout),
+            reml_map_node_retain(node->right));
+    }
+    return reml_map_node_balance(
+        node->key, node->value, reml_map_node_retain(node->left),
+        reml_map_node_insert(node->right, key, value, layout));
+}
+
+reml_map_node_t* reml_map_tree_retain(reml_map_node_t* root) {
+    return reml_map_node_retain(root);
+}
+
+reml_map_node_t* reml_map_tree_insert(
+    const reml_map_node_t* root, uintptr_t key, uintptr_t value,
+    const reml_collection_key_layout_t* layout
+) {
+    return reml_map_node_insert(root, key, value, layout);
+}
+
+bool reml_map_tree_find(
+    const reml_map_node_t* node, uintptr_t key, const reml_collection_key_layout_t* layout,
+    uintptr_t* value_out
+) {
+    while (node != NULL) {
+        int order = reml_collection_key_order_with_layout(layout, key, node->key);
+        if (order == 0) {
+            if (value_out != NULL) {
+                *value_out = node->value;
+            }
+            return true;
+        }
+        node = order < 0 ? node->left : node->right;
+    }
+    return false;
+}
+
+int64_t reml_map_tree_keys(const reml_map_node_t* node, uintptr_t* out) {
+    if (node == NULL) {
+        return 0;
+    }
+    int64_t count = reml_map_tree_keys(node->left, out);
+    out[count++] = node->key;
+    return count + reml_map_tree_keys(node->right, out + count);
+}
+
+bool reml_map_find(void* map_ptr, uintptr_t key, uintptr_t* value_out) {
+    const reml_map_t* map = (const reml_map_t*)map_ptr;
+    if (map == NULL) {
+        return false;
+    }
+    const reml_collection_key_layout_t* layout = reml_collection_key_layout(map);
+    const reml_map_node_t* node = map->root;
+    while (node != NULL) {
+        int order = reml_collection_key_order_with_layout(layout, key, node->key);
+        if (order == 0) {
+            if (value_out != NULL) {
+                *value_out = node->value;
+            }
+            return true;
+        }
+        node = order < 0 ? node->left : node->right;
+    }
+    return false;
 }
 
 static reml_map_entry_t* reml_map_entry_new(uintptr_t key, uintptr_t value) {
@@ -352,6 +530,44 @@ static reml_map_entry_t* reml_map_entry_new(uintptr_t key, uintptr_t value) {
     return entry;
 }
 
+static void reml_map_entries_append(const reml_map_node_t* node, reml_map_entry_t*** tail) {
+    if (node == NULL) {
+        return;
+    }
+    reml_map_entries_append(node->left, tail);
+    **tail = reml_map_entry_new(node->key, node->value);
+    *tail = &(**tail)->next;
+    reml_map_entries_append(node->right, tail);
+}
+
+reml_map_entry_t* reml_map_entries(void* map_ptr) {
+    reml_map_t* map = (reml_map_t*)map_ptr;
+    if (map == NULL) {
+        return NULL;
+    }
+    reml_map_entry_t* current = __atomic_load_n(&map->head, __ATOMIC_ACQUIRE);
+    if (current != NULL || map->root == NULL) {
+        return current;
+    }
+    reml_map_entry_t* built = NULL;
+    reml_map_entry_t** tail = &built;
+    reml_map_entries_append(map->root, &tail);
+    reml_map_entry_t* expected = NULL;
+    if (__atomic_compare_exchange_n(
+            &map->head, &expected, built, false, __ATOMIC_RELEASE, __ATOMIC_ACQUIRE)) {
+        return built;
+    }
+    // Another thread published its list first. Drop ours and use theirs.
+    while (built != NULL) {
+        reml_map_entry_t* next = built->next;
+        dec_ref((void*)built->key);
+        dec_ref((void*)built->value);
+        free(built);
+        built = next;
+    }
+    return expected;
+}
+
 REML_WEAK void* Map_u002Efrom_pairs(void* pairs_ptr, int32_t duplicate_key_ctor_tag) {
     reml_map_t* map = (reml_map_t*)Map_u002Eempty_map();
     reml_list_node_t* node = (reml_list_node_t*)pairs_ptr;
@@ -363,7 +579,7 @@ REML_WEAK void* Map_u002Efrom_pairs(void* pairs_ptr, int32_t duplicate_key_ctor_
         uintptr_t key = (uintptr_t)reml_tuple_get(pair_ptr, 0);
         uintptr_t value = (uintptr_t)reml_tuple_get(pair_ptr, 1);
 
-        if (reml_map_find_key(map, key, NULL) != NULL) {
+        if (reml_map_find(map, key, NULL)) {
             // Returns CollectError::DuplicateKey(key) as an Err payload.
             dec_ref(map);
             void* duplicate_key = reml_adt_new(duplicate_key_ctor_tag, (void*)key);
@@ -382,6 +598,7 @@ REML_WEAK void* Map_u002Eempty_map(void) {
     reml_map_t* map = (reml_map_t*)mem_alloc(sizeof(reml_map_t));
     reml_set_type_tag(map, REML_TAG_MAP);
     map->head = NULL;
+    map->root = NULL;
     return map;
 }
 
@@ -389,34 +606,13 @@ REML_WEAK void* Map_u002Einsert(void* map_ptr, uintptr_t key, uintptr_t value) {
     reml_map_t* source = (reml_map_t*)map_ptr;
     reml_map_t* result = (reml_map_t*)Map_u002Eempty_map();
     reml_collection_key_layout_inherit(result, source);
-    reml_map_entry_t** tail = &result->head;
-
     const reml_collection_key_layout_t* layout = reml_collection_key_layout(source);
-    const reml_map_entry_t* existing = reml_map_find_key(source, key, layout);
-    bool pending_insert = existing == NULL;
-    for (const reml_map_entry_t* cursor = source == NULL ? NULL : source->head;
-         cursor != NULL;
-         cursor = cursor->next) {
-        if (pending_insert && reml_collection_key_order_with_layout(layout, key, cursor->key) < 0) {
-            *tail = reml_map_entry_new(key, value);
-            tail = &(*tail)->next;
-            pending_insert = false;
-        }
-        if (cursor == existing) {
-            *tail = reml_map_entry_new(cursor->key, value);
-        } else {
-            *tail = reml_map_entry_new(cursor->key, cursor->value);
-        }
-        tail = &(*tail)->next;
-    }
-    if (pending_insert) {
-        *tail = reml_map_entry_new(key, value);
-    }
+    result->root = reml_map_node_insert(source == NULL ? NULL : source->root, key, value, layout);
     return result;
 }
 
 REML_WEAK bool Map_u002Econtains_key(void* map_ptr, uintptr_t key) {
-    return reml_map_find_key(map_ptr, key, reml_collection_key_layout(map_ptr)) != NULL;
+    return reml_map_find(map_ptr, key, NULL);
 }
 
 REML_WEAK void* Set_u002Eempty_set(void) {

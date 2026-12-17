@@ -63,7 +63,7 @@ static enum reml_path_style reml_path_decode_style(void* style) {
 }
 
 static enum reml_path_style reml_path_value_style(void* value) {
-    switch (REML_GET_HEADER(value)->type_tag) {
+    switch (REML_GET_HEADER(value)->type_tag & REML_TYPE_TAG_MASK) {
         case REML_TAG_PATH_POSIX: return REML_PATH_STYLE_POSIX;
         case REML_TAG_PATH_WINDOWS: return REML_PATH_STYLE_WINDOWS;
         default: return reml_path_decode_style(NULL);

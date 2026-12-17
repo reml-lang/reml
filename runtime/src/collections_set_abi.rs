@@ -15,6 +15,22 @@ struct RemlCollectionsSetHandle {
     len: i64,
     capacity: i64,
     items: *mut *mut c_void,
+    root: *mut c_void,
+}
+
+unsafe extern "C" {
+    /// Elements of a set in order, built on first use. Read elements only through this.
+    fn reml_set_items(set: *mut c_void) -> *mut *mut c_void;
+}
+
+/// Checks the type tag and recorded sizes without building the element array. Use it where a
+/// set is only inserted into or searched, so those calls stay O(log n).
+unsafe fn runtime_set_is_valid(set_ptr: *mut c_void) -> bool {
+    if set_ptr.is_null() || unsafe { reml_get_type_tag(set_ptr) } != REML_TAG_SET {
+        return false;
+    }
+    let handle = unsafe { &*(set_ptr as *const RemlCollectionsSetHandle) };
+    handle.len >= 0 && handle.capacity >= handle.len
 }
 
 pub(super) unsafe fn runtime_set_values<'a>(set_ptr: *mut c_void) -> Option<&'a [*mut c_void]> {
@@ -28,10 +44,11 @@ pub(super) unsafe fn runtime_set_values<'a>(set_ptr: *mut c_void) -> Option<&'a 
     if handle.len == 0 {
         return Some(&[]);
     }
-    if handle.items.is_null() {
+    let items = unsafe { reml_set_items(set_ptr) };
+    if items.is_null() {
         return None;
     }
-    Some(unsafe { std::slice::from_raw_parts(handle.items, handle.len as usize) })
+    Some(unsafe { std::slice::from_raw_parts(items, handle.len as usize) })
 }
 
 pub(super) fn collections_set_into_ptr(
@@ -111,7 +128,7 @@ pub extern "C" fn reml_std_collections_set_empty_set_export() -> *mut c_void {
 
 #[no_mangle]
 pub extern "C" fn Set_u002Einsert(set_ptr: *mut c_void, value: *mut c_void) -> *mut c_void {
-    if unsafe { runtime_set_values(set_ptr) }.is_none() {
+    if !unsafe { runtime_set_is_valid(set_ptr) } {
         return std::ptr::null_mut();
     }
     unsafe { reml_set_insert(set_ptr, value) }
@@ -127,7 +144,7 @@ pub extern "C" fn reml_std_collections_set_insert_export(
 
 #[no_mangle]
 pub extern "C" fn Set_u002Econtains(set_ptr: *mut c_void, value: *mut c_void) -> bool {
-    if unsafe { runtime_set_values(set_ptr) }.is_none() {
+    if !unsafe { runtime_set_is_valid(set_ptr) } {
         return false;
     }
     unsafe { reml_set_contains(set_ptr, value) != 0 }
@@ -246,7 +263,8 @@ pub extern "C" fn reml_std_collections_set_to_list_export(set_ptr: *mut c_void) 
 #[no_mangle]
 pub extern "C" fn Set_u002Eis_empty(set_ptr: *mut c_void) -> bool {
     set_ptr.is_null()
-        || unsafe { runtime_set_values(set_ptr) }.is_some_and(|values| values.is_empty())
+        || (unsafe { runtime_set_is_valid(set_ptr) }
+            && unsafe { (*(set_ptr as *const RemlCollectionsSetHandle)).len } == 0)
 }
 
 #[export_name = "reml_std_collections_set_is_empty"]

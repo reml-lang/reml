@@ -7,6 +7,7 @@
  */
 #include "../include/reml_runtime.h"
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -15,8 +16,15 @@
 #define REML_WEAK
 #endif
 
+/*
+ * Accumulates bytes in a buffer that grows geometrically, so a sequence of
+ * push_str calls costs time proportional to the total text, not to its square.
+ * The buffer is private to the builder; finish copies it into a new string.
+ */
 typedef struct {
-    void* value;
+    char* data;
+    int64_t length;
+    int64_t capacity;
     bool finished;
 } reml_text_builder_t;
 
@@ -25,7 +33,7 @@ static void text_builder_release(void* payload) {
     if (builder == NULL) {
         return;
     }
-    dec_ref(builder->value);
+    free(builder->data);
     mem_free(builder);
 }
 
@@ -251,7 +259,9 @@ REML_WEAK bool reml_std_text_starts_with(reml_string_t value, reml_string_t pref
 
 REML_WEAK void* reml_std_text_builder(void) {
     reml_text_builder_t* builder = (reml_text_builder_t*)mem_alloc(sizeof(reml_text_builder_t));
-    builder->value = reml_box_string(text_empty_string());
+    builder->data = NULL;
+    builder->length = 0;
+    builder->capacity = 0;
     builder->finished = false;
     return reml_foreign_owner_new(builder, (void*)text_builder_release);
 }
@@ -261,11 +271,31 @@ REML_WEAK void* reml_std_text_push_str(void* builder_ptr, reml_string_t value) {
     if (builder == NULL || builder->finished) {
         return NULL;
     }
-    reml_string_t current = reml_unbox_string(builder->value);
-    reml_string_t joined = reml_str_concat(current, value);
-    void* next = reml_box_string(joined);
-    dec_ref(builder->value);
-    builder->value = next;
+    if (value.data == NULL || value.length <= 0) {
+        return builder_ptr;
+    }
+    if (value.length > INT64_MAX - builder->length) {
+        panic("text builder length overflow");
+    }
+    int64_t needed = builder->length + value.length;
+    if (needed > builder->capacity) {
+        int64_t next_capacity = builder->capacity < 64 ? 64 : builder->capacity;
+        while (next_capacity < needed) {
+            if (next_capacity > INT64_MAX / 2) {
+                next_capacity = needed;
+                break;
+            }
+            next_capacity *= 2;
+        }
+        char* grown = (char*)realloc(builder->data, (size_t)next_capacity);
+        if (grown == NULL) {
+            panic("text builder allocation failed");
+        }
+        builder->data = grown;
+        builder->capacity = next_capacity;
+    }
+    memcpy(builder->data + builder->length, value.data, (size_t)value.length);
+    builder->length = needed;
     return builder_ptr;
 }
 
@@ -275,8 +305,13 @@ REML_WEAK reml_string_t reml_std_text_finish(void* builder_ptr) {
         return text_empty_string();
     }
     builder->finished = true;
-    reml_string_t current = reml_unbox_string(builder->value);
-    return text_copy_range(current, 0, current.length);
+    reml_string_t current = {builder->data, builder->length};
+    reml_string_t result = text_copy_range(current, 0, current.length);
+    free(builder->data);
+    builder->data = NULL;
+    builder->length = 0;
+    builder->capacity = 0;
+    return result;
 }
 
 REML_WEAK void* reml_std_text_find(reml_string_t value, void* pattern) {

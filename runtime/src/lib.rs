@@ -1060,6 +1060,7 @@ unsafe extern "C" {
     fn reml_is_ctor_tag(ptr: *mut c_void, tag: i32) -> bool;
     fn reml_adt_payload(ptr: *mut c_void) -> *mut c_void;
     fn reml_adt_new(tag: i32, payload: *mut c_void) -> *mut c_void;
+    fn reml_adt_nullary_shared(tag: i32) -> *mut c_void;
     fn reml_source_metadata_adt(
         value: *mut c_void,
         constructor_name: *mut crate::parse::ffi::reml_string_t,

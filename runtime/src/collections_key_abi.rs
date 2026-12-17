@@ -6,7 +6,7 @@ use super::{
     RESULT_TAG_OK,
 };
 use reml_mir::collection_key::{display_bytes_key, CollectionKeyLayout, KeyNode};
-use std::{cmp::Ordering, ffi::c_void};
+use std::{cell::RefCell, cmp::Ordering, collections::HashMap, ffi::c_void, rc::Rc};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -164,13 +164,12 @@ pub unsafe extern "C" fn reml_adt_value_eq(
         return 0;
     }
     let bytes = unsafe { std::slice::from_raw_parts(data, length) };
-    let Ok(layout) = serde_json::from_slice::<CollectionKeyLayout>(bytes) else {
+    let Some(layout) = cached_layout(bytes) else {
         return 0;
     };
     i32::from(
-        layout.valid()
-            && unsafe { layout_compare(&layout, 0, left, right, Comparison::ValueEquality) }
-                == Some(Ordering::Equal),
+        unsafe { layout_compare(&layout, 0, left, right, Comparison::ValueEquality) }
+            == Some(Ordering::Equal),
     )
 }
 
@@ -196,16 +195,43 @@ pub unsafe extern "C" fn reml_compare_key_order_v1(
         return std::ptr::null_mut();
     }
     let bytes = unsafe { std::slice::from_raw_parts(data, length) };
-    let Ok(layout) = serde_json::from_slice::<CollectionKeyLayout>(bytes) else {
+    let Some(layout) = cached_layout(bytes) else {
         return std::ptr::null_mut();
     };
-    if !layout.valid() {
-        return std::ptr::null_mut();
-    }
     let mode = Comparison::KeyOrder;
     let order = unsafe { layout_compare(&layout, 0, left, right, mode) }
         .unwrap_or_else(|| unsafe { plain_compare(left as usize, right as usize, mode) });
-    unsafe { super::reml_adt_new(order as i32 + 1, std::ptr::null_mut()) }
+    unsafe { super::reml_adt_nullary_shared(order as i32 + 1) }
+}
+
+thread_local! {
+    /// Parsed key layouts by their JSON text. Compiled code passes the same few layouts to every
+    /// comparison, and parsing the JSON each time dominated the cost of `compare`.
+    static LAYOUT_CACHE: RefCell<HashMap<Box<[u8]>, Rc<CollectionKeyLayout>>> =
+        RefCell::new(HashMap::new());
+}
+
+/// Layouts kept per thread before the cache is cleared. Programs use few distinct key types.
+const LAYOUT_CACHE_LIMIT: usize = 256;
+
+/// Parses a key layout, reusing the result for identical JSON text. Only valid layouts are kept.
+fn cached_layout(bytes: &[u8]) -> Option<Rc<CollectionKeyLayout>> {
+    LAYOUT_CACHE.with(|cache| {
+        if let Some(layout) = cache.borrow().get(bytes) {
+            return Some(Rc::clone(layout));
+        }
+        let layout = serde_json::from_slice::<CollectionKeyLayout>(bytes).ok()?;
+        if !layout.valid() {
+            return None;
+        }
+        let layout = Rc::new(layout);
+        let mut cache = cache.borrow_mut();
+        if cache.len() >= LAYOUT_CACHE_LIMIT {
+            cache.clear();
+        }
+        cache.insert(bytes.into(), Rc::clone(&layout));
+        Some(layout)
+    })
 }
 
 unsafe fn layout_compare(

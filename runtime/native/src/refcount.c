@@ -63,7 +63,16 @@ typedef struct reml_owned_string_node {
     struct reml_owned_string_node* next;
 } reml_owned_string_node_t;
 
-static reml_owned_string_node_t* g_owned_string_buffers = NULL;
+/*
+ * Registered buffers are found by address through a chained hash table, so that
+ * registering, retaining, and releasing a string does not scan every live string.
+ * The table grows when entries outnumber buckets. Access is serialized by
+ * g_owned_string_lock.
+ */
+enum { REML_OWNED_STRING_TABLE_INITIAL = 1024 };
+static reml_owned_string_node_t** g_owned_string_buckets = NULL;
+static size_t g_owned_string_mask = 0;
+static size_t g_owned_string_count = 0;
 static atomic_flag g_owned_string_lock = ATOMIC_FLAG_INIT;
 
 static void reml_owned_string_acquire(void) {
@@ -73,6 +82,52 @@ static void reml_owned_string_acquire(void) {
 
 static void reml_owned_string_release(void) {
     atomic_flag_clear_explicit(&g_owned_string_lock, memory_order_release);
+}
+
+static size_t reml_owned_string_hash(const char* data, size_t mask) {
+    uint64_t key = (uint64_t)((uintptr_t)data >> 4);
+    return (size_t)((key * 0x9E3779B97F4A7C15ull) >> 32) & mask;
+}
+
+/* Returns the chain head for the buffer. The caller must hold the lock. */
+static reml_owned_string_node_t** reml_owned_string_chain(const char* data) {
+    if (g_owned_string_buckets == NULL) {
+        g_owned_string_buckets = (reml_owned_string_node_t**)calloc(
+            REML_OWNED_STRING_TABLE_INITIAL, sizeof(*g_owned_string_buckets));
+        if (g_owned_string_buckets == NULL) {
+            reml_owned_string_release();
+            panic("owned string registry allocation failed");
+        }
+        g_owned_string_mask = REML_OWNED_STRING_TABLE_INITIAL - 1;
+    }
+    return &g_owned_string_buckets[reml_owned_string_hash(data, g_owned_string_mask)];
+}
+
+/* Doubles the bucket array once entries outnumber buckets. The caller must hold the lock. */
+static void reml_owned_string_grow(void) {
+    if (g_owned_string_count <= g_owned_string_mask + 1) {
+        return;
+    }
+    size_t next_size = (g_owned_string_mask + 1) * 2;
+    reml_owned_string_node_t** next =
+        (reml_owned_string_node_t**)calloc(next_size, sizeof(*next));
+    if (next == NULL) {
+        return; // Keep the current table; chains just get longer.
+    }
+    size_t next_mask = next_size - 1;
+    for (size_t index = 0; index <= g_owned_string_mask; index++) {
+        reml_owned_string_node_t* node = g_owned_string_buckets[index];
+        while (node != NULL) {
+            reml_owned_string_node_t* following = node->next;
+            size_t slot = reml_owned_string_hash(node->data, next_mask);
+            node->next = next[slot];
+            next[slot] = node;
+            node = following;
+        }
+    }
+    free(g_owned_string_buckets);
+    g_owned_string_buckets = next;
+    g_owned_string_mask = next_mask;
 }
 
 /**
@@ -85,13 +140,12 @@ void reml_string_register_owned_data(const char* data) {
         return;
     }
     reml_owned_string_acquire();
-    reml_owned_string_node_t* cursor = g_owned_string_buffers;
-    while (cursor != NULL) {
+    reml_owned_string_node_t** chain = reml_owned_string_chain(data);
+    for (reml_owned_string_node_t* cursor = *chain; cursor != NULL; cursor = cursor->next) {
         if (cursor->data == data) {
             reml_owned_string_release();
             return;
         }
-        cursor = cursor->next;
     }
     reml_owned_string_node_t* node = (reml_owned_string_node_t*)malloc(sizeof(*node));
     if (node == NULL) {
@@ -100,8 +154,10 @@ void reml_string_register_owned_data(const char* data) {
     }
     node->data = data;
     node->owners = 1;
-    node->next = g_owned_string_buffers;
-    g_owned_string_buffers = node;
+    node->next = *chain;
+    *chain = node;
+    g_owned_string_count += 1;
+    reml_owned_string_grow();
     reml_owned_string_release();
 }
 
@@ -116,7 +172,8 @@ static int reml_string_take_owned_data(const char* data) {
     }
     reml_owned_string_acquire();
     reml_owned_string_node_t* prev = NULL;
-    reml_owned_string_node_t* cursor = g_owned_string_buffers;
+    reml_owned_string_node_t** chain = reml_owned_string_chain(data);
+    reml_owned_string_node_t* cursor = *chain;
     while (cursor != NULL) {
         if (cursor->data == data) {
             if (cursor->owners > 1) {
@@ -125,10 +182,11 @@ static int reml_string_take_owned_data(const char* data) {
                 return 0;
             }
             if (prev == NULL) {
-                g_owned_string_buffers = cursor->next;
+                *chain = cursor->next;
             } else {
                 prev->next = cursor->next;
             }
+            g_owned_string_count -= 1;
             reml_owned_string_release();
             free(cursor);
             return 1;
@@ -143,7 +201,9 @@ static int reml_string_take_owned_data(const char* data) {
 /** Promotes a borrowed view to an independent raw string owner. Static buffers are a no-op. */
 void reml_string_retain(reml_string_t value) {
     reml_owned_string_acquire();
-    for (reml_owned_string_node_t* cursor = g_owned_string_buffers; cursor != NULL; cursor = cursor->next) {
+    for (reml_owned_string_node_t* cursor = *reml_owned_string_chain(value.data);
+         cursor != NULL;
+         cursor = cursor->next) {
         if (cursor->data == value.data) {
             if (cursor->owners == SIZE_MAX) {
                 reml_owned_string_release();
@@ -255,7 +315,7 @@ void dec_ref(void* ptr) {
         reml_source_metadata_unregister(ptr);
 
         // Dispatch to the type-specific destructor.
-        switch (header->type_tag) {
+        switch (header->type_tag & REML_TYPE_TAG_MASK) {
             case REML_TAG_STRING:
             case REML_TAG_PATH_POSIX:
             case REML_TAG_PATH_WINDOWS:
@@ -458,6 +518,9 @@ static void destroy_map(void* ptr) {
     reml_map_t* map = (reml_map_t*)ptr;
     reml_map_entry_t* entry = map->head;
     map->head = NULL;
+    reml_map_node_t* root = map->root;
+    map->root = NULL;
+    reml_map_tree_release(root);
     while (entry != NULL) {
         reml_map_entry_t* next = entry->next;
         dec_ref((void*)entry->key);
@@ -594,6 +657,9 @@ static void destroy_set(void* ptr) {
         free(set->items);
         set->items = NULL;
     }
+    reml_map_node_t* root = (reml_map_node_t*)set->root;
+    set->root = NULL;
+    reml_map_tree_release(root);
 }
 
 /** Releases the erased payload owner exactly once if the Box still holds it. */
