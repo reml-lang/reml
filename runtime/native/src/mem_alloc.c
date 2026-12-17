@@ -13,6 +13,8 @@
 
 #ifdef REML_PLATFORM_WINDOWS
 #include <windows.h>
+#elif !defined(DEBUG)
+#include <pthread.h>
 #endif
 
 /* ========== Debug support ========== */
@@ -55,6 +57,357 @@ static inline size_t align_to_8(size_t size) {
     return (size + 7) & ~(size_t)7;
 }
 
+/* ========== Thread-local small-object slab allocator ========== */
+
+#if !defined(REML_PLATFORM_WINDOWS) && !defined(DEBUG)
+#define REML_USE_SLAB_ALLOC 1
+
+enum {
+    REML_SLAB_NUM_CLASSES = 7,
+    REML_SLAB_CHUNK_SHIFT = 16,
+    REML_SLAB_CHUNK_SIZE = 1u << REML_SLAB_CHUNK_SHIFT,
+    REML_SLAB_HEADER_SIZE = 128,
+    REML_SLAB_DIR_SLOTS = 32768,
+    REML_SLAB_DIR_TOMBSTONE = 1,
+};
+
+#define REML_SLAB_CHUNK_MASK (~(uintptr_t)(REML_SLAB_CHUNK_SIZE - 1))
+#define REML_SLAB_MAGIC 0x52454D4C534C4142ULL
+
+static const uint32_t k_slab_slot_sizes[REML_SLAB_NUM_CLASSES] = {
+    16, 24, 32, 48, 64, 96, 128
+};
+
+static inline int reml_slab_class_for_total(size_t total_size) {
+    if (total_size <= 16) return 0;
+    if (total_size <= 24) return 1;
+    if (total_size <= 32) return 2;
+    if (total_size <= 48) return 3;
+    if (total_size <= 64) return 4;
+    if (total_size <= 96) return 5;
+    if (total_size <= 128) return 6;
+    return -1;
+}
+
+typedef struct reml_slab_slot {
+    struct reml_slab_slot* next;
+} reml_slab_slot_t;
+
+struct reml_slab_pool;
+
+typedef struct reml_slab_chunk {
+    uint64_t magic;
+    struct reml_slab_pool* owner;
+    struct reml_slab_chunk* next;
+    struct reml_slab_chunk* prev;
+    reml_slab_slot_t* local_free;
+    _Atomic(uintptr_t) remote_free;
+    uint32_t size_class;
+    uint32_t slot_size;
+    uint32_t capacity;
+    uint32_t used_bump;
+    uint32_t in_use;
+    _Atomic(uint32_t) remote_count;
+} reml_slab_chunk_t;
+
+_Static_assert(sizeof(reml_slab_chunk_t) <= REML_SLAB_HEADER_SIZE,
+               "slab chunk header must fit in 128 bytes");
+
+typedef struct reml_slab_pool {
+    reml_slab_chunk_t* active[REML_SLAB_NUM_CLASSES];
+    reml_slab_chunk_t* chunks[REML_SLAB_NUM_CLASSES];
+} reml_slab_pool_t;
+
+/* Global chunk directory for O(1) lock-free lookup in mem_free (seqlock-protected). */
+static _Atomic(uintptr_t) g_slab_dir[REML_SLAB_DIR_SLOTS];
+static _Atomic(uint64_t) g_slab_dir_seq = 0;
+static atomic_flag g_slab_dir_lock = ATOMIC_FLAG_INIT;
+static size_t g_slab_dir_count = 0;
+
+static pthread_key_t g_slab_pool_key;
+static pthread_once_t g_slab_pool_once = PTHREAD_ONCE_INIT;
+static _Thread_local reml_slab_pool_t* tls_slab_pool = NULL;
+static _Thread_local bool tls_slab_exited = false;
+
+static inline size_t reml_slab_dir_hash(uintptr_t addr) {
+    uint64_t x = (uint64_t)(addr >> REML_SLAB_CHUNK_SHIFT);
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    return (size_t)(x ^ (x >> 31)) & (REML_SLAB_DIR_SLOTS - 1);
+}
+
+static bool reml_slab_dir_insert(uintptr_t addr) {
+    while (atomic_flag_test_and_set_explicit(&g_slab_dir_lock, memory_order_acquire)) {}
+    if (g_slab_dir_count * 2 >= REML_SLAB_DIR_SLOTS) {
+        atomic_flag_clear_explicit(&g_slab_dir_lock, memory_order_release);
+        return false;
+    }
+    uint64_t seq = atomic_load_explicit(&g_slab_dir_seq, memory_order_relaxed);
+    atomic_store_explicit(&g_slab_dir_seq, seq + 1, memory_order_release);
+
+    size_t idx = reml_slab_dir_hash(addr);
+    size_t first_tombstone = SIZE_MAX;
+    for (size_t step = 0; step < REML_SLAB_DIR_SLOTS; ++step) {
+        uintptr_t cur = atomic_load_explicit(&g_slab_dir[idx], memory_order_relaxed);
+        if (cur == 0) {
+            size_t dst = first_tombstone != SIZE_MAX ? first_tombstone : idx;
+            atomic_store_explicit(&g_slab_dir[dst], addr, memory_order_relaxed);
+            g_slab_dir_count += 1;
+            break;
+        }
+        if (cur == REML_SLAB_DIR_TOMBSTONE && first_tombstone == SIZE_MAX) {
+            first_tombstone = idx;
+        }
+        idx = (idx + 1) & (REML_SLAB_DIR_SLOTS - 1);
+    }
+
+    atomic_store_explicit(&g_slab_dir_seq, seq + 2, memory_order_release);
+    atomic_flag_clear_explicit(&g_slab_dir_lock, memory_order_release);
+    return true;
+}
+
+static void reml_slab_dir_remove(uintptr_t addr) {
+    while (atomic_flag_test_and_set_explicit(&g_slab_dir_lock, memory_order_acquire)) {}
+    uint64_t seq = atomic_load_explicit(&g_slab_dir_seq, memory_order_relaxed);
+    atomic_store_explicit(&g_slab_dir_seq, seq + 1, memory_order_release);
+
+    size_t idx = reml_slab_dir_hash(addr);
+    for (size_t step = 0; step < REML_SLAB_DIR_SLOTS; ++step) {
+        uintptr_t cur = atomic_load_explicit(&g_slab_dir[idx], memory_order_relaxed);
+        if (cur == 0) {
+            break;
+        }
+        if (cur == addr) {
+            atomic_store_explicit(&g_slab_dir[idx], REML_SLAB_DIR_TOMBSTONE, memory_order_relaxed);
+            if (g_slab_dir_count > 0) {
+                g_slab_dir_count -= 1;
+            }
+            break;
+        }
+        idx = (idx + 1) & (REML_SLAB_DIR_SLOTS - 1);
+    }
+
+    atomic_store_explicit(&g_slab_dir_seq, seq + 2, memory_order_release);
+    atomic_flag_clear_explicit(&g_slab_dir_lock, memory_order_release);
+}
+
+static inline bool reml_slab_dir_contains(uintptr_t addr) {
+    for (;;) {
+        uint64_t s1 = atomic_load_explicit(&g_slab_dir_seq, memory_order_acquire);
+        if ((s1 & 1u) != 0) {
+            continue;
+        }
+        bool found = false;
+        size_t idx = reml_slab_dir_hash(addr);
+        for (size_t step = 0; step < REML_SLAB_DIR_SLOTS; ++step) {
+            uintptr_t cur = atomic_load_explicit(&g_slab_dir[idx], memory_order_relaxed);
+            if (cur == 0) {
+                break;
+            }
+            if (cur == addr) {
+                found = true;
+                break;
+            }
+            idx = (idx + 1) & (REML_SLAB_DIR_SLOTS - 1);
+        }
+        uint64_t s2 = atomic_load_explicit(&g_slab_dir_seq, memory_order_acquire);
+        if (s1 == s2) {
+            return found;
+        }
+    }
+}
+
+static void reml_slab_chunk_drain_remote(reml_slab_chunk_t* chunk) {
+    uintptr_t head = atomic_exchange_explicit(&chunk->remote_free, 0, memory_order_acquire);
+    if (head == 0) {
+        return;
+    }
+    uint32_t drained = 0;
+    reml_slab_slot_t* slot = (reml_slab_slot_t*)head;
+    while (slot != NULL) {
+        reml_slab_slot_t* next = slot->next;
+        slot->next = chunk->local_free;
+        chunk->local_free = slot;
+        drained += 1;
+        slot = next;
+    }
+    atomic_fetch_sub_explicit(&chunk->remote_count, drained, memory_order_relaxed);
+    chunk->in_use -= drained;
+}
+
+static void reml_slab_pool_destroy(void* arg) {
+    reml_slab_pool_t* pool = (reml_slab_pool_t*)arg;
+    if (pool == NULL) {
+        return;
+    }
+    tls_slab_pool = NULL;
+    tls_slab_exited = true;
+    for (int cls = 0; cls < REML_SLAB_NUM_CLASSES; ++cls) {
+        reml_slab_chunk_t* chunk = pool->chunks[cls];
+        while (chunk != NULL) {
+            reml_slab_chunk_t* next = chunk->next;
+            reml_slab_chunk_drain_remote(chunk);
+            if (chunk->in_use == 0) {
+                reml_slab_dir_remove((uintptr_t)chunk);
+                free(chunk);
+            } else {
+                chunk->owner = NULL;
+                chunk->next = NULL;
+                chunk->prev = NULL;
+            }
+            chunk = next;
+        }
+    }
+    free(pool);
+}
+
+static void reml_slab_init_key(void) {
+    pthread_key_create(&g_slab_pool_key, reml_slab_pool_destroy);
+}
+
+static reml_slab_pool_t* reml_slab_get_pool(void) {
+    if (tls_slab_pool != NULL) {
+        return tls_slab_pool;
+    }
+    if (tls_slab_exited) {
+        return NULL;
+    }
+    pthread_once(&g_slab_pool_once, reml_slab_init_key);
+    reml_slab_pool_t* pool = (reml_slab_pool_t*)calloc(1, sizeof(reml_slab_pool_t));
+    if (pool == NULL) {
+        return NULL;
+    }
+    if (pthread_setspecific(g_slab_pool_key, pool) != 0) {
+        free(pool);
+        return NULL;
+    }
+    tls_slab_pool = pool;
+    return pool;
+}
+
+static reml_slab_chunk_t* reml_slab_chunk_new(reml_slab_pool_t* pool, int cls) {
+    void* raw = NULL;
+    if (posix_memalign(&raw, REML_SLAB_CHUNK_SIZE, REML_SLAB_CHUNK_SIZE) != 0 || raw == NULL) {
+        return NULL;
+    }
+    if (!reml_slab_dir_insert((uintptr_t)raw)) {
+        free(raw);
+        return NULL;
+    }
+    reml_slab_chunk_t* chunk = (reml_slab_chunk_t*)raw;
+    uint32_t slot_size = k_slab_slot_sizes[cls];
+    chunk->magic = REML_SLAB_MAGIC;
+    chunk->owner = pool;
+    chunk->next = pool->chunks[cls];
+    chunk->prev = NULL;
+    if (pool->chunks[cls] != NULL) {
+        pool->chunks[cls]->prev = chunk;
+    }
+    pool->chunks[cls] = chunk;
+    chunk->local_free = NULL;
+    atomic_init(&chunk->remote_free, 0);
+    chunk->size_class = (uint32_t)cls;
+    chunk->slot_size = slot_size;
+    chunk->capacity = (REML_SLAB_CHUNK_SIZE - REML_SLAB_HEADER_SIZE) / slot_size;
+    chunk->used_bump = 0;
+    chunk->in_use = 0;
+    atomic_init(&chunk->remote_count, 0);
+    return chunk;
+}
+
+static inline void* reml_slab_chunk_pop(reml_slab_chunk_t* chunk) {
+    reml_slab_slot_t* slot = chunk->local_free;
+    if (slot != NULL) {
+        chunk->local_free = slot->next;
+        chunk->in_use += 1;
+        return slot;
+    }
+    if (chunk->used_bump < chunk->capacity) {
+        void* ptr = (char*)chunk + REML_SLAB_HEADER_SIZE +
+                    (size_t)chunk->used_bump * chunk->slot_size;
+        chunk->used_bump += 1;
+        chunk->in_use += 1;
+        return ptr;
+    }
+    return NULL;
+}
+
+static void* reml_slab_alloc_slow(reml_slab_pool_t* pool, int cls) {
+    for (reml_slab_chunk_t* chunk = pool->chunks[cls]; chunk != NULL; chunk = chunk->next) {
+        reml_slab_chunk_drain_remote(chunk);
+        void* slot = reml_slab_chunk_pop(chunk);
+        if (slot != NULL) {
+            pool->active[cls] = chunk;
+            return slot;
+        }
+    }
+    reml_slab_chunk_t* fresh = reml_slab_chunk_new(pool, cls);
+    if (fresh == NULL) {
+        return NULL;
+    }
+    pool->active[cls] = fresh;
+    return reml_slab_chunk_pop(fresh);
+}
+
+static inline void* reml_slab_alloc(int cls) {
+    reml_slab_pool_t* pool = reml_slab_get_pool();
+    if (pool == NULL) {
+        return NULL;
+    }
+    reml_slab_chunk_t* active = pool->active[cls];
+    if (active != NULL) {
+        void* slot = reml_slab_chunk_pop(active);
+        if (slot != NULL) {
+            return slot;
+        }
+    }
+    return reml_slab_alloc_slow(pool, cls);
+}
+
+static bool reml_slab_free(reml_object_header_t* header) {
+    uintptr_t chunk_addr = (uintptr_t)header & REML_SLAB_CHUNK_MASK;
+    if (!reml_slab_dir_contains(chunk_addr)) {
+        return false;
+    }
+    reml_slab_chunk_t* chunk = (reml_slab_chunk_t*)chunk_addr;
+    if (chunk->magic != REML_SLAB_MAGIC) {
+        return false;
+    }
+    reml_slab_pool_t* pool = tls_slab_pool;
+    if (pool != NULL && chunk->owner == pool) {
+        reml_slab_slot_t* slot = (reml_slab_slot_t*)header;
+        slot->next = chunk->local_free;
+        chunk->local_free = slot;
+        chunk->in_use -= 1;
+        if (chunk->in_use == 0 && chunk != pool->active[chunk->size_class]) {
+            uint32_t cls = chunk->size_class;
+            if (chunk->prev != NULL) {
+                chunk->prev->next = chunk->next;
+            } else {
+                pool->chunks[cls] = chunk->next;
+            }
+            if (chunk->next != NULL) {
+                chunk->next->prev = chunk->prev;
+            }
+            reml_slab_dir_remove(chunk_addr);
+            free(chunk);
+        }
+        return true;
+    }
+
+    // Cross-thread or orphaned chunk free: push onto lock-free MPSC remote_free list.
+    reml_slab_slot_t* slot = (reml_slab_slot_t*)header;
+    uintptr_t old_head = atomic_load_explicit(&chunk->remote_free, memory_order_relaxed);
+    do {
+        slot->next = (reml_slab_slot_t*)old_head;
+    } while (!atomic_compare_exchange_weak_explicit(
+        &chunk->remote_free, &old_head, (uintptr_t)slot,
+        memory_order_release, memory_order_relaxed));
+    atomic_fetch_add_explicit(&chunk->remote_count, 1, memory_order_relaxed);
+    return true;
+}
+#endif /* !REML_PLATFORM_WINDOWS && !DEBUG */
+
 /* ========== Memory allocation ========== */
 
 /* Typed Rust payloads follow Rust's existing out-of-memory termination policy.
@@ -74,6 +427,15 @@ void* reml_private_mem_alloc_try(size_t size) {
 #ifdef REML_PLATFORM_WINDOWS
     void* raw_ptr = VirtualAlloc(NULL, total_size, MEM_COMMIT | MEM_RESERVE,
                                  PAGE_READWRITE);
+#elif defined(REML_USE_SLAB_ALLOC)
+    void* raw_ptr = NULL;
+    int slab_class = reml_slab_class_for_total(total_size);
+    if (slab_class >= 0) {
+        raw_ptr = reml_slab_alloc(slab_class);
+    }
+    if (raw_ptr == NULL) {
+        raw_ptr = malloc(total_size);
+    }
 #else
     void* raw_ptr = malloc(total_size);
 #endif
@@ -159,6 +521,10 @@ void mem_free(void* ptr) {
                 ptr, GetLastError());
 #endif
         panic("VirtualFree failed");
+    }
+#elif defined(REML_USE_SLAB_ALLOC)
+    if (!reml_slab_free(header)) {
+        free(header);
     }
 #else
     free(header);
