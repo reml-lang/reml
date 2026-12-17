@@ -544,6 +544,54 @@ impl CtorRegistry {
                     .contains(&reml_mir::normalize_mir_type_label(token)))
     }
 
+    fn variant_payload_type(&self, sum_ty: Option<&str>, ctor_name: &str) -> Option<&str> {
+        let variant_short = ctor_name
+            .rsplit_once("::")
+            .or_else(|| ctor_name.rsplit_once('.'))
+            .map(|(_, v)| v)
+            .unwrap_or(ctor_name);
+        let base_sum = sum_ty.map(|ty| {
+            let trimmed = ty.trim();
+            let deref = trimmed
+                .strip_prefix("&mut ")
+                .or_else(|| trimmed.strip_prefix('&'))
+                .unwrap_or(trimmed)
+                .trim();
+            deref.split('<').next().unwrap_or(deref).trim()
+        });
+        let owner_prefix = ctor_name
+            .rsplit_once("::")
+            .or_else(|| ctor_name.rsplit_once('.'))
+            .map(|(owner, _)| owner.split('<').next().unwrap_or(owner).trim());
+        let mut matched: Option<&str> = None;
+        for sum in &self.key_sums {
+            let sum_short = sum.name.rsplit('.').next().unwrap_or(&sum.name);
+            let name_matches = match base_sum {
+                Some(target) if target != "Unknown" && target != "__reml_opaque_user_ctor_payload" => {
+                    sum.name == target || sum_short == target
+                }
+                _ => owner_prefix
+                    .is_some_and(|owner| sum.name == owner || sum_short == owner),
+            };
+            if base_sum.is_some() && !name_matches {
+                continue;
+            }
+            for variant in &sum.variants {
+                if variant.name == variant_short && variant.parameters.len() == 1 {
+                    let param = variant.parameters[0].as_str();
+                    if name_matches {
+                        return Some(param);
+                    }
+                    if matched.is_some() {
+                        return None;
+                    }
+                    matched = Some(param);
+                }
+            }
+        }
+        matched
+    }
+
     fn owns_language_parameter(&self, token: &str) -> bool {
         self.owns_sync(token) || is_file_owner_type(token) || storage_loans::is_owner(token)
     }
@@ -28201,9 +28249,38 @@ fn match_record_field(
     target: &str,
     field: &str,
     fallback: usize,
+    known_layout: bool,
     ssa: &mut LlvmBuilder,
 ) -> (String, Vec<LlvmInstr>) {
     let ptr_ty = ssa.pointer_type();
+    if known_layout && !ssa.is_wasm_target() {
+        let mut instrs = Vec::new();
+        let record_ty = format!("{{ {}, {ptr_ty} }}", ssa.target_sized_integer_type());
+        instrs.push(LlvmInstr::Comment(format!(
+            "known record field {field} -> direct index {fallback}"
+        )));
+        let values_ptr_ptr = ssa.new_tmp("record_values_ptr");
+        instrs.push(LlvmInstr::Raw(format!(
+            "{values_ptr_ptr} = getelementptr inbounds {record_ty}, ptr {target}, i32 0, i32 1"
+        )));
+        let values_ptr = ssa.new_tmp("record_values");
+        instrs.push(LlvmInstr::Load {
+            result: values_ptr.clone(),
+            ty: ptr_ty.clone(),
+            ptr: values_ptr_ptr,
+        });
+        let elem_ptr = ssa.new_tmp("record_elem");
+        instrs.push(LlvmInstr::Raw(format!(
+            "{elem_ptr} = getelementptr inbounds ptr, ptr {values_ptr}, i64 {fallback}"
+        )));
+        let result = ssa.new_tmp("field");
+        instrs.push(LlvmInstr::Load {
+            result: result.clone(),
+            ty: ptr_ty,
+            ptr: elem_ptr,
+        });
+        return (result, instrs);
+    }
     let (index, mut instrs) = emit_string_literal_ptr(&fallback.to_string(), ssa);
     let mut args = vec![(ptr_ty.clone(), target.to_owned())];
     let callee = if ssa.is_wasm_target() {
@@ -28237,18 +28314,23 @@ fn match_record_indices(
     fields: &[MirPatternRecordField],
     source_ty: Option<&str>,
     ssa: &LlvmBuilder,
-) -> Vec<usize> {
+) -> Vec<(usize, bool)> {
     let mut keys: Vec<_> = fields.iter().map(|field| field.key.as_str()).collect();
     keys.sort_unstable();
+    let named_lookup = source_ty.is_some_and(needs_named_field_lookup);
     fields
         .iter()
         .map(|field| {
-            source_ty
-                .and_then(|ty| ssa.record_field_index(ty, &field.key))
-                .unwrap_or_else(|| {
-                    keys.binary_search(&field.key.as_str())
-                        .expect("フィールド名を収集済み")
-                })
+            if !named_lookup {
+                if let Some(index) = source_ty.and_then(|ty| ssa.record_field_index(ty, &field.key))
+                {
+                    return (index, true);
+                }
+            }
+            let fallback = keys
+                .binary_search(&field.key.as_str())
+                .expect("フィールド名を収集済み");
+            (fallback, false)
         })
         .collect()
 }
@@ -28773,7 +28855,7 @@ fn emit_nested_pattern_cond(
             let indices = match_record_indices(fields, pattern.ty.as_deref(), ssa);
             let mut checks = Vec::new();
             let mut contains_active = false;
-            for (field, index) in fields.iter().zip(indices) {
+            for (field, (index, known_layout)) in fields.iter().zip(indices) {
                 let Some(child) = &field.value else { continue };
                 if matches!(
                     &child.kind,
@@ -28782,7 +28864,8 @@ fn emit_nested_pattern_cond(
                     continue;
                 }
                 contains_active |= contains_active_pattern(child);
-                let (value, mut setup) = match_record_field(target_operand, &field.key, index, ssa);
+                let (value, mut setup) =
+                    match_record_field(target_operand, &field.key, index, known_layout, ssa);
                 let (test, check) = emit_nested_pattern_cond(
                     ssa,
                     child,
@@ -29627,7 +29710,10 @@ fn emit_pattern_bindings(
     ssa: &mut LlvmBuilder,
     choices: &PatternChoices,
 ) -> Vec<LlvmInstr> {
-    let target_reml_ty = pattern.ty.as_deref().or(target_reml_ty);
+    let target_reml_ty = target_reml_ty
+        .filter(|ty| !ty.starts_with("__reml_opaque_") && !ty.starts_with('&'))
+        .or(pattern.ty.as_deref())
+        .or(target_reml_ty);
     let ptr_ty = ssa.pointer_type();
     match &pattern.kind {
         MirPatternKind::Unknown { .. }
@@ -29703,12 +29789,12 @@ fn emit_pattern_bindings(
         MirPatternKind::Record { fields, .. } => {
             let mut instrs = Vec::new();
             let indices = match_record_indices(fields, target_reml_ty, ssa);
-            for (field, index) in fields.iter().zip(indices) {
+            for (field, (index, known_layout)) in fields.iter().zip(indices) {
                 if field.value.as_ref().is_some_and(|value| matches!(value.kind, MirPatternKind::Wildcard)) {
                     continue;
                 }
                 let (field_value, field_instrs) =
-                    match_record_field(target_operand, &field.key, index, ssa);
+                    match_record_field(target_operand, &field.key, index, known_layout, ssa);
                 instrs.extend(field_instrs);
                 let field_desc = format!("{target_desc}.{}", field.key);
                 if let Some(value) = &field.value {
@@ -29771,6 +29857,19 @@ fn emit_pattern_bindings(
             };
             if args.len() == 1 {
                 let payload_desc = format!("{target_desc}.{name}");
+                let owned_variant_payload = ssa
+                    .ctor_registry
+                    .variant_payload_type(target_reml_ty, name)
+                    .map(str::to_owned)
+                    .or_else(|| {
+                        let ty = args[0].ty.as_deref()?.trim();
+                        let inner = ty
+                            .strip_prefix("&mut ")
+                            .or_else(|| ty.strip_prefix('&'))
+                            .unwrap_or(ty)
+                            .trim();
+                        inner.starts_with('{').then(|| inner.to_owned())
+                    });
                 let payload_reml_ty = match name.as_str() {
                     "Some" | "Ok" => ctor_arg_reml_tys
                         .as_ref()
@@ -29780,7 +29879,9 @@ fn emit_pattern_bindings(
                         .as_ref()
                         .and_then(|tys| tys.get(1))
                         .map(String::as_str),
-                    _ => Some("__reml_opaque_user_ctor_payload"),
+                    _ => owned_variant_payload
+                        .as_deref()
+                        .or(Some("__reml_opaque_user_ctor_payload")),
                 };
                 instrs.extend(emit_pattern_bindings(
                     &args[0],

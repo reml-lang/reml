@@ -347,6 +347,39 @@ static void reml_source_metadata_insert(reml_source_metadata_entry_t* entry) {
     }
 }
 
+#define REML_DESCRIPTOR_TLS_CACHE_SIZE 64
+
+typedef struct {
+    const char* name;
+    int64_t name_length;
+    int64_t variant_arity;
+    uint32_t id;
+} reml_descriptor_tls_entry_t;
+
+static _Thread_local reml_descriptor_tls_entry_t
+    reml_descriptor_tls_cache[REML_DESCRIPTOR_TLS_CACHE_SIZE];
+
+static inline uint32_t reml_source_metadata_cached_descriptor_id(
+    const char* name, int64_t name_length, int64_t variant_arity
+) {
+    size_t slot = (((uintptr_t)name >> 3) ^ (uintptr_t)variant_arity) & (REML_DESCRIPTOR_TLS_CACHE_SIZE - 1);
+    reml_descriptor_tls_entry_t* entry = &reml_descriptor_tls_cache[slot];
+    if (entry->id != 0 && entry->name == name && entry->name_length == name_length
+        && entry->variant_arity == variant_arity) {
+        return entry->id;
+    }
+    reml_source_metadata_acquire();
+    uint32_t id = reml_source_metadata_descriptor_id(name, name_length, variant_arity);
+    reml_source_metadata_release();
+    if (id != 0) {
+        entry->name = name;
+        entry->name_length = name_length;
+        entry->variant_arity = variant_arity;
+        entry->id = id;
+    }
+    return id;
+}
+
 static void reml_source_metadata_register(
     void* value,
     uint8_t kind,
@@ -358,9 +391,7 @@ static void reml_source_metadata_register(
         return;
     }
     if (kind == REML_SOURCE_METADATA_ADT && reml_source_metadata_is_adt_object(value)) {
-        reml_source_metadata_acquire();
-        uint32_t id = reml_source_metadata_descriptor_id(name, name_length, variant_arity);
-        reml_source_metadata_release();
+        uint32_t id = reml_source_metadata_cached_descriptor_id(name, name_length, variant_arity);
         if (id == 0) {
             panic("source metadata allocation failed");
         }
@@ -368,9 +399,7 @@ static void reml_source_metadata_register(
         return;
     }
     if (kind == REML_SOURCE_METADATA_RECORD && reml_source_metadata_is_record_object(value)) {
-        reml_source_metadata_acquire();
-        uint32_t id = reml_source_metadata_descriptor_id(name, name_length, variant_arity);
-        reml_source_metadata_release();
+        uint32_t id = reml_source_metadata_cached_descriptor_id(name, name_length, variant_arity);
         if (id != 0 && id <= REML_TYPE_TAG_MASK) {
             reml_source_metadata_set_record_id(value, id);
             return;
