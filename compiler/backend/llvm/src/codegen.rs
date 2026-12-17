@@ -876,6 +876,7 @@ fn native_parameter_ownership(symbol: &str) -> Option<Vec<reml_contracts::stdlib
         "reml_buffer_with_capacity_checked_v1" => return Some(vec![Copy]),
         "reml_buffer_get_checked_v1"
         | "reml_buffer_get_i64_checked_v1"
+        | "reml_buffer_get_f64_checked_v1"
         | "reml_buffer_read_at_checked_v1"
         | "reml_read_view_get_checked_v1"
         | "reml_buffer_borrow_at_checked_v1"
@@ -887,12 +888,16 @@ fn native_parameter_ownership(symbol: &str) -> Option<Vec<reml_contracts::stdlib
         }
         "reml_slot_set_checked_v1" => return Some(vec![BorrowedMut, Borrowed]),
         "reml_buffer_set_checked_v1" => return Some(vec![BorrowedMut, Copy, Borrowed]),
-        "reml_buffer_set_i64_checked_v1" => return Some(vec![BorrowedMut, Copy, Copy]),
+        "reml_buffer_set_i64_checked_v1" | "reml_buffer_set_f64_checked_v1" => {
+            return Some(vec![BorrowedMut, Copy, Copy])
+        }
         "reml_buffer_swap_checked_v1" => return Some(vec![BorrowedMut, Copy, Copy]),
         reml_mir::BUFFER_READ_BORROW_SYMBOL => return Some(vec![Borrowed]),
         "reml_buffer_len_checked_v1" => return Some(vec![Borrowed]),
         "reml_buffer_push_checked_v1" => return Some(vec![BorrowedMut, Owned]),
-        "reml_buffer_push_i64_checked_v1" => return Some(vec![BorrowedMut, Copy]),
+        "reml_buffer_push_i64_checked_v1" | "reml_buffer_push_f64_checked_v1" => {
+            return Some(vec![BorrowedMut, Copy])
+        }
         "reml_buffer_pop_checked_v1" => return Some(vec![BorrowedMut]),
         "reml_queue_new_checked_v1" => return Some(vec![]),
         "reml_queue_len_checked_v1" => return Some(vec![Borrowed]),
@@ -15444,10 +15449,12 @@ fn uses_collection_void_result_abi(call_name: &str) -> bool {
         call_name,
         "reml_buffer_set_checked_v1"
             | "reml_buffer_set_i64_checked_v1"
+            | "reml_buffer_set_f64_checked_v1"
             | "reml_buffer_swap_checked_v1"
             | "reml_slot_set_checked_v1"
             | "reml_buffer_push_checked_v1"
             | "reml_buffer_push_i64_checked_v1"
+            | "reml_buffer_push_f64_checked_v1"
             | "reml_queue_push_back_checked_v1"
             | "reml_table_insert_checked_v2"
             | "reml_std_random_shuffle_buffer_v2"
