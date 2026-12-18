@@ -202,13 +202,17 @@ reml commands inspect --output json
 reml engine inspect --output json
 ```
 
-現行の`reml`は、AOT、LLVM JIT、MIRという三つの実行エンジンを報告します。本巻を検証した環境では、判断に必要な部分を次のように要約できました。
+現行の`reml`は、AOT、LLVM JIT、MIRという三つの実行エンジンを報告します（スキーマ `reml.execution.engine-descriptors/2`）。各実行エンジンの利用可否は、`availability_problems` 配列が空かどうかで確認できます。
 
 ```json
 {
-  "mir": { "support": "supported", "run_supported": true },
-  "aot": { "support": "supported", "run_supported": true },
-  "llvm_jit": { "support": "supported", "run_supported": true }
+  "schema": "reml.execution.engine-descriptors/2",
+  "host_target": "aarch64-macos",
+  "engines": [
+    { "engine": "mir", "required_capabilities": [], "availability_problems": [] },
+    { "engine": "aot", "required_capabilities": [], "availability_problems": [] },
+    { "engine": "llvm_jit", "required_capabilities": ["jit"], "availability_problems": [] }
+  ]
 }
 ```
 
@@ -225,21 +229,21 @@ reml engine inspect --output json
 JSONを読むときは、一つの実行エンジンについて次の順に確認します。
 
 1. `engine`で、どの実行方式の記録かを確かめる。
-2. `support`で、現在の環境がその方式をどの状態として報告しているかを見る。
-3. `run_supported`で、`run`に使えるかを確かめる。
-4. 利用不能なら、`unavailable_reason`で理由を読む。
+2. `availability_problems`が空配列（`[]`）かどうかで、現在の環境で利用可能かを見る。
+3. `required_capabilities`で、実行時に明示が必要な権限（例: `llvm_jit` の `"jit"`）を確かめる。
+4. `availability_problems`が空でなければ、各要素の `code` と `message` で利用不能の理由を読む。
 
-`support`と`run_supported`は似ていますが、片方だけを見ないようにします。`support`は実行エンジン全体について現在報告されている状態です。`run_supported`は、その中でも`run`操作に使えるかを真偽値で示します。本巻の目的はプログラムの実行なので、状態名だけでなく`run_supported`まで確認します。
+`availability_problems` と `required_capabilities` は別の軸です。`availability_problems` が空であっても、`required_capabilities` に `"jit"` のような権限が含まれていれば、実行時に `--capability jit` の指定が必要になります。
 
-要約結果では、三方式とも`support`は`supported`で、`run_supported`も`true`です。したがって、この環境ではMIRだけでなく、AOTとLLVM JITでもプログラムを実行できます。LLVM JITを実行するときは、実行コードを生成する権限として`jit` capabilityを明示します。
+要約結果では、三方式とも `availability_problems` が空配列（`[]`）であれば実行可能です（なお、`opt` などの外部ツールチェーンが未導入の環境では `aot` と `llvm_jit` の `availability_problems` に `execution.aot.toolchain_unavailable` や `execution.jit.compiler_unavailable` が報告されます）。
 
-ただし、必要な機能や外部ツールを含めない最小開発用の実行ファイルでは、AOTやLLVM JITが`unavailable`になることがあります。その場合も、別の実行エンジンへ黙って切り替えません。AOTなら実行時ライブラリやLLVMツールの配置を、LLVM JITならORC機能、executor、`jit` capabilityを確認します。ソースコードを直すのは、診断がソースコードの問題を示したときです。
+ただし、必要な機能や外部ツールを含めない開発環境では、AOTやLLVM JITが利用不能になることがあります。その場合も、別の実行エンジンへ黙って切り替えません。AOTなら実行時ライブラリやLLVMツール（`opt` 等）の配置を、LLVM JITならORC機能、executor、`jit` capabilityを確認します。ソースコードを直すのは、診断がソースコードの問題を示したときです。
 
-本巻では、三方式が使えることを確認したうえで、MIRを標準の実行エンジンにします。MIRが三方式の中で常に最良だからではありません。初学者がソースコードと中間表現の対応を追いやすく、実行の観察とトレースを同じ経路で学べるためです。
+本巻では、MIRを標準の実行エンジンにします。MIRが三方式の中で常に最良だからではありません。外部ツールチェーンへの依存が少なく、初学者がソースコードと中間表現の対応を追いやすく、実行の観察とトレースを同じ経路で学べるためです。
 
 最初の一冊では実行方式を一つに固定し、作成、検査、実行、修正という反復手順へ集中します。AOTとJITの準備条件、生成物、別方式へ切り替えてよい場合と拒否すべき場合は、第14巻で詳しく扱います。
 
-出力が本書と異なる場合は、`support` と `run_supported` を確認し、環境記録に違いを残します。使う予定の方式が利用できなければ、理由を確認します。別方式を選んだ場合はその条件を記録し、利用できる方式がなければ環境の準備へ戻ります。
+出力が本書と異なる場合は、`availability_problems` の有無と内容を確認し、環境記録に違いを残します。使う予定の方式が利用できなければ、`code` と `message` で理由を確認します。別方式を選んだ場合はその条件を記録し、利用できる方式がなければ環境の準備へ戻ります。
 
 ### 2.4 実行エンジンと対象環境を混同しない
 
@@ -270,7 +274,7 @@ ABIは、プログラムと外部のコードが値や呼び出し方をどう�
 
 ここまで、CLIが返すバージョン、コマンドの成熟段階、実行エンジンの対応状態を読みました。どれも画面に文字として表示されますが、表示された文字列をそのまま覚えるだけでは、版が変わったときに比較できません。そこで、出力を**契約**として読みます。
 
-ここでいう契約とは、「どの名前の項目が、どの意味の値を返すか」という約束です。たとえば`stage`という項目がコマンドの成熟段階を表し、`support`という項目が実行エンジンの対応状態を表します。値の見た目だけでなく、項目名と意味を組にして読みます。
+ここでいう契約とは、「どの名前の項目が、どの意味の値を返すか」という約束です。たとえば`stage`という項目がコマンドの成熟段階を表し、`availability_problems`という配列が実行エンジンの利用不能要因を表します。値の見た目だけでなく、項目名と意味を組にして読みます。
 
 CLIの出力には、大きく分けて二つの形式があります。
 
@@ -306,7 +310,7 @@ JSON出力は、次の順で確認します。
 
 最後の区別は、CLIの更新に対応するときに重要です。新しい版が項目を追加しただけなら、自分の判断に不要な未知項目の追加を直ちに失敗とする必要は通常ありません。追加された項目を無視しても、既存の判断に必要な意味が保たれている場合があるからです。
 
-反対に、判断に必須な項目が欠けていたら、推測で補ってはいけません。コマンドの`stage`がないのに「たぶん`stable`」、実行エンジンの`support`がないのに「たぶん`supported`」と扱うと、確認していない状態を確認済みに変えてしまいます。その場合は、スキーマの版、実行したコマンド、CLIの版を見直します。
+反対に、判断に必須な項目が欠けていたら、推測で補ってはいけません。コマンドの`stage`がないのに「たぶん`stable`」、実行エンジンの`availability_problems`がないのに「たぶん利用可能」と扱うと、確認していない状態を確認済みに変えてしまいます。その場合は、スキーマの版、実行したコマンド、CLIの版を見直します。
 
 本巻では、長大なJSON全文を本文へ貼りません。各判断で使う項目だけを短く抜き出し、どこを省略したかを明示します。完全な出力は、著者側の検証記録に保存します。
 
@@ -359,7 +363,7 @@ JSON出力は、次の順で確認します。
 OS・CPU: macOS / arm64
 remlの版: reml 0.1.0
 コマンド一覧スキーマ: reml.cli-surface/1
-実行エンジン: mir / supported / run_supported=true
+実行エンジン: mir / availability_problems=[]
 備考: 本書と異なる点、利用不能理由、再確認したい点
 ```
 
@@ -830,11 +834,11 @@ reml check docs/books/programming/examples/V01/runnable/minimal-main/src/main.re
 `check`が通ったソースコードを、次は`test`へ渡します。検査の成功は、静的な契約に照らして受理できたことを示しました。テストでは一歩進み、「決めておいた条件の下で、期待する結果になったか」を確かめます。検査を入場資格の確認、テストを決められた課題への採点と考えると、役割の違いが見えます。
 
 ```bash
-reml test --engine mir --report json \
+reml test --engine mir --compat-main --report json \
   docs/books/programming/examples/V01/runnable/minimal-main/src/main.reml
 ```
 
-`--engine mir`は、MIR実行エンジンで評価する指定です。`--report json`は、テスト結果をJSONの報告として受け取る指定です。2026年8月20日の現行CLIで再実行すると、シェルの終了コードは`0`で、次のレポートを得ました。
+`--engine mir`は、MIR実行エンジンで評価する指定です。`--compat-main`は、`test`構文ブロックを持たない`main`関数中心の最小ファイルをスモーク実行として評価するための互換指定です（現行CLIでは、この指定がないと`test.compat_main.required`で拒否されます）。`--report json`は、テスト結果をJSONの報告として受け取る指定です。現行CLIで実行すると、シェルの終了コードは`0`で、次のレポートを得ました。
 
 ```json
 {
@@ -994,7 +998,7 @@ JSONなどの構造化結果は、単なる成功・失敗より詳しい情報�
 
 1. `reml --version`を記録する。
 2. `reml commands inspect --output json`で、これから使うコマンドの成熟段階を確認する。
-3. `reml engine inspect --output json`で、MIRの対応状態と`run_supported`を確認する。
+3. `reml engine inspect --output json`で、MIRの`availability_problems`が空配列であることを確認する。
 
 この群を終えた時点で、使っているCLIの版、コマンドの安定性、選んだ実行エンジンが実行可能かを説明できる状態にします。MIRが利用不能なら、ソースコードを疑う前に実行環境を調べます。
 
@@ -1015,7 +1019,7 @@ JSONなどの構造化結果は、単なる成功・失敗より詳しい情報�
 **4. 検査・テスト・実行を行う**
 
 8. `reml check ... --output json`で入口ソースを検査し、対象入力、診断、終了情報を記録する。
-9. `reml test --engine mir --report json ...`で一件の事例を評価し、エンジン、判定、終了コード、診断を記録する。
+9. `reml test --engine mir --compat-main --report json ...`で一件の事例を評価し、エンジン、判定、終了コード、診断を記録する。
 10. `reml run --engine mir --profile normal ...`で実行し、標準出力、標準エラー、シェル終了コードを別々に記録する。
 
 各群の確認点をまとめると、次のようになります。
@@ -1116,7 +1120,7 @@ fn main() -> int {
 
 ```bash
 reml check docs/books/programming/examples/V01/runnable/local_success/src/main.reml --output json
-reml test --engine mir --report json docs/books/programming/examples/V01/runnable/local_success/src/main.reml
+reml test --engine mir --compat-main --report json docs/books/programming/examples/V01/runnable/local_success/src/main.reml
 reml run --engine mir --profile normal docs/books/programming/examples/V01/runnable/local_success/src/main.reml
 ```
 
@@ -1939,19 +1943,17 @@ $ reml commands inspect --output json
 $ reml engine inspect --output json
 ```
 
-出力の`engines`配列には、実行方式ごとの要素があります。各要素から、`engine`、`support`、`run_supported`、`unavailable_reason`を読み、次の表へ転記します。
+出力の`engines`配列には、実行方式ごとの要素があります。各要素から、`engine`、`profiles`、`required_capabilities`、`availability_problems`を読み、次の表へ転記します。
 
-| `engine` | `support` | `run_supported` | `unavailable_reason` |
+| `engine` | `profiles` | `required_capabilities` | `availability_problems` |
 |---|---|---|---|
 | `aot` | | | |
 | `llvm_jit` | | | |
 | `mir` | | | |
 
-`support`は、その方式に対する全体的な対応状態です。`run_supported`は、現在の条件でプログラムの実行に使えるかを真偽値で示します。名前が似ていますが、一方だけを見て結論を出さず、両方を記録します。
+`availability_problems`は、その方式を現在の環境で利用するうえでの支障を並べる配列です。空配列`[]`であれば転記漏れではなく「利用不能な問題が報告されていない」という観察です。問題が報告されている場合は、`code`と`message`を勝手に要約する前に原文を保存し、その後で自分の言葉による要約を別に書きます。`required_capabilities`には、実行時に明示が必要な権限（例: `llvm_jit`の`"jit"`）が入ります。
 
-`unavailable_reason`には、利用できない場合の理由が入ります。値が`null`であっても転記漏れではありません。「利用できない理由として報告する内容がない」という観察です。長い理由が入っている場合は、勝手に要約する前に原文を保存し、その後で自分の言葉による要約を別に書きます。
-
-表を埋めたら、本巻の演習でどの実行方式を選ぶか、その理由を一文で説明してください。根拠に使えるのは、いま観察した対応状態と実行対応です。速度を測っていないのに「最も速いから」と書いたり、生成物を比較していないのに「最も実用的だから」と書いたりしてはいけません。観察が支える範囲に説明をとどめます。詳しい比較は9.2で行います。
+表を埋めたら、本巻の演習でどの実行方式を選ぶか、その理由を一文で説明してください。根拠に使えるのは、いま観察した`availability_problems`と`required_capabilities`です。速度を測っていないのに「最も速いから」と書いたり、生成物を比較していないのに「最も実用的だから」と書いたりしてはいけません。観察が支える範囲に説明をとどめます。詳しい比較は9.2で行います。
 
 ### 演習3: プロジェクトの三要素を対応付ける
 
@@ -1997,7 +1999,7 @@ V01-E001では、`main`関数の末尾に整数`0`が直接置かれています
 
 ```console
 $ reml check PATH --output json
-$ reml test --engine mir --report json PATH
+$ reml test --engine mir --compat-main --report json PATH
 $ reml run --engine mir --profile normal PATH
 ```
 
@@ -2096,7 +2098,7 @@ $ reml check docs/books/programming/examples/V01/compile-fail/immutable_reassign
 
 最後に、観察と分類が次の操作へつながっているかを見ます。「あとで調べる」では、何から始めるか分かりません。次に読むファイル、再実行するコマンド、比較するJSON項目のうち、少なくとも一つを具体的に挙げます。
 
-たとえばAOT方式が利用不能なら、ソースコード全体を書き直す前に、`reml engine inspect --output json`の`unavailable_reason`と、そこに示された実行時ライブラリの候補位置を調べます。構文解析の失敗なら、入力末尾と閉じ忘れた区切り記号を確認します。分類から無関係な修正へ飛ばず、失敗した境界に最も近い観察を一つ増やします。
+たとえばAOT方式が利用不能なら、ソースコード全体を書き直す前に、`reml engine inspect --output json`の`availability_problems`と、そこに示された実行時ライブラリやLLVMツール（`opt`等）の候補位置を調べます。構文解析の失敗なら、入力末尾と閉じ忘れた区切り記号を確認します。分類から無関係な修正へ飛ばず、失敗した境界に最も近い観察を一つ増やします。
 
 四観点で見直した後、各演習の記録へ「不足していた情報」と「加えた情報」を一行ずつ追記してください。その差分こそ、この章で身に付けたい調査の型です。
 
@@ -2125,19 +2127,19 @@ reml 0.1.0
 
 また、ここで読んだ`stage`の主語はCLIコマンドです。`check`が`experimental`だからといって、検査した整数リテラルや束縛まで同じ成熟段階だとは言えません。何に付いた札なのかを文章の主語に残します。
 
-演習2では、実行方式の名前だけでなく、`support`と`run_supported`を分けて記録します。本書制作時の配布環境では次の結果でした。
+演習2では、実行方式の名前だけでなく、`required_capabilities`と`availability_problems`を分けて記録します。たとえば、`mir`は`availability_problems`が空配列`[]`で利用可能であり、外部ツールチェーンが未導入の環境では`aot`や`llvm_jit`に`availability_problems`が報告されます。
 
-| `engine` | `support` | `run_supported` | 備考 |
-|---|---|---:|---|
-| `aot` | `supported` | `true` | native生成物を作って実行できる |
-| `llvm_jit` | `supported` | `true` | 実行時には`jit` capabilityを明示する |
-| `mir` | `supported` | `true` | `unavailable_reason`は`null` |
+| `engine` | `required_capabilities` | `availability_problems`の例 | 備考 |
+|---|---|---|---|
+| `aot` | `[]` | `[]` または `execution.aot.toolchain_unavailable` | 環境にネイティブツールチェーン（`opt`等）が必要 |
+| `llvm_jit` | `["jit"]` | `[]` または `execution.jit.compiler_unavailable` | 実行時には`--capability jit`を明示する |
+| `mir` | `[]` | `[]` | 外部ツールチェーン不要で実行できる |
 
-実行方式の構成要素がソースコードに存在することと、現在の実行ファイル・実行環境で実行入口を使えることは別です。そのため、全体的な対応状態と実行対応の真偽値の両方を見ます。利用できない理由があるときは、単に「使えない」と要約せず、ORC機能、executor、実行時ライブラリ、候補位置のように次の確認へ使える固有名も保存します。
+実行方式の構成要素がソースコードに存在することと、現在の実行ファイル・実行環境で実行入口を使えることは別です。そのため、必要な権限と利用不能要因の両方を見ます。`availability_problems`に要素があるときは、単に「使えない」と要約せず、`code`と`message`に示されたORC機能、executor、実行時ライブラリ、`opt`などの固有名も保存します。
 
 MIR方式を選ぶ理由は、三つに分けると過不足なく書けます。
 
-1. **観察**: この環境の調査結果で、三方式とも`supported`かつ`run_supported: true`だった。
+1. **観察**: この環境の調査結果で、`mir`は`availability_problems: []`かつ`required_capabilities: []`だった。
 2. **選択**: 本巻では、ソースコードと中間表現の対応を観察しやすいMIRへ例を統一した。
 3. **未確認**: 性能、配布の容易さ、本番環境への適性は比較していない。
 
@@ -2333,7 +2335,7 @@ answer
 
 ```console
 $ reml check PATH --output json
-$ reml test --engine mir --report json PATH
+$ reml test --engine mir --compat-main --report json PATH
 $ reml run --engine mir --profile normal PATH
 ```
 

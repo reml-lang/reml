@@ -1,8 +1,9 @@
 {
+  "schema": "reml.execution.engine-descriptors/2",
   "host_target": "aarch64-macos",
-  "engines": {
-    "mir": { "support": "supported", "run_supported": true },
-    "aot": { "support": "supported", "run_supported": true },
-    "llvm_jit": { "support": "supported", "run_supported": true }
-  }
+  "engines": [
+    { "engine": "mir", "required_capabilities": [], "availability_problems": [] },
+    { "engine": "aot", "required_capabilities": [], "availability_problems": [] },
+    { "engine": "llvm_jit", "required_capabilities": ["jit"], "availability_problems": [] }
+  ]
 }

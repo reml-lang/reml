@@ -17,7 +17,7 @@
         "termination": "exited"
       },
       "exit_code": 0,
-      "name": "examples/book/V01/runnable/minimal-main/src/main.reml",
+      "name": "docs/books/programming/examples/V01/runnable/minimal-main/src/main.reml",
       "phases": {
         "harness_accepted": true,
         "main_executed": true,
