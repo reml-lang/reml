@@ -4,7 +4,7 @@
 
 ## MIRをLLVM IRへ変える――型、制御フロー、検証、リンク
 
-V10では、コンパイル済み成果物をどのengineへ渡し、実行結果をどう正規化するかを読んです。本巻では、その一段手前へ戻ります。frontendが作った共有MIRを、LLVMが受理できるmoduleへ変えるbackendです。ここは「MIRの構文をLLVMの構文へ置換する場所」ではありません。targetごとのpointer幅とABIを決め、source languageの値を具体的なmemory表現へ落とし、式の入れ子をSSAのbasic blockへほどき、runtimeとの呼出規約を合わせ、最後に公開してよいIRかを判定する場所です。
+V10では、コンパイル済み成果物をどのengineへ渡し、実行結果をどう正規化するかを読みました。本巻では、その一段手前へ戻ります。frontendが作った共有MIRを、LLVMが受理できるmoduleへ変えるbackendです。ここは「MIRの構文をLLVMの構文へ置換する場所」ではありません。targetごとのpointer幅とABIを決め、source languageの値を具体的なmemory表現へ落とし、式の入れ子をSSAのbasic blockへほどき、runtimeとの呼出規約を合わせ、最後に公開してよいIRかを判定する場所です。
 
 題材には、概念上次の関数を使います。
 
@@ -42,11 +42,11 @@ fn classify(x: Int) -> Int {
 <!-- walkthrough -->
 ### 1.3 walkthrough 1: library利用とCLI利用を分ける
 
-入力がMIR JSON pathであるCLIは、引数を`CliArgs`へ解析し、targetを決め、`generate_snapshot_from_mir_json`を呼びます。入力が既に`Vec<MirFunction>`である埋込み利用は、public facadeの`generate_snapshot`へ直接進めます。両者は同じcodegen/verificationへ収束するが、前者だけがwire preflightとprocess exit codeを所有します。したがってlibraryの`Err`をそのままCLI exit 1と考えてはいけません。入力契約違反はexit 2、生成後の非publishableはexit 1、公開可能ならexit 0という分類がCLIで付きます。
+入力がMIR JSON pathであるCLIは、引数を`CliArgs`へ解析し、targetを決め、`generate_snapshot_from_mir_json`を呼びます。入力が既に`Vec<MirFunction>`である埋込み利用は、public facadeの`generate_snapshot`へ直接進めます。両者は同じcodegen/verificationへ収束しますが、前者だけがwire preflightとprocess exit codeを所有します。したがってlibraryの`Err`をそのままCLI exit 1と考えてはいけません。入力契約違反はexit 2、生成後の非publishableはexit 1、公開可能ならexit 0という分類がCLIで付きます。
 
 ### 1.4 `CliArgs`をartifact公開契約として読む
 
-`CliArgs`のfieldは少ないです。`mir_path`、出力先、module名、target、optimization level、`emit_on_error`です。少ないから単純なのではありません。ここに存在しないものは、CLIから自由に変更できません。たとえばdata layoutを任意文字列で注入するoptionはなく、tripleから`TargetSpec`を介して決まります。backend ABIも通常のCLI optionではありません。これは、互いに矛盾するtriple、layout、ABIを利用者が偶然作る面積を狭めます。
+`CliArgs`のfieldは少ないです。`mir_path`、出力先、module名、target、optimization level、`emit_on_error`です。少ないから単純なのではありません。ここに存在しないものは、CLIから自由に変更できません。たとえばdata layoutを任意文字列で注入するoptionはなく、tripleから`TargetSpec`を介して決まります。backend ABIも通常のCLI optionではありません。これは、互いに矛盾するtriple、layout、ABIを利用者が偶然作ってしまう余地を狭めます。
 
 `--emit-llvm -`はstdout、path指定はfile、指定なしもstdoutです。生成後の`render_module_ir`はmodule ID、triple、data layout、declaration、global、functionを決まった順で連結します。snapshotが非publishableでも、`--emit-on-error`が明示されたときだけ、先頭へ`reml.backend.publishable = false`とlowering diagnosticをcommentとして残した調査用IRを書けます。commentがあるから安全なのではありません。exit statusはなお1であり、通常経路から隔離されていることが安全性の中心です。
 
@@ -77,7 +77,7 @@ flowchart TD
 
 ### 2.1 integrationはdeserializeの薄いwrapperではない
 
-`integration.rs`は約七千行あり、共有MIRの型をbackend内部の`MirExpr`、`MirPattern`、`MirFunction`へ変換します。単に`serde_json::from_reader`を一度呼ぶだけではありません。schema header、function envelope、pattern envelope、effect handler、extern/native construct、debug/plugin metadata、残存wire payloadを段階的に検査します。なぜ段階が多いのかということです。JSONが構文的に正しくても、backendが意味を誤解する形は多数あるからです。
+`integration.rs`は約七千行あり、共有MIRの型をbackend内部の`MirExpr`、`MirPattern`、`MirFunction`へ変換します。単に`serde_json::from_reader`を一度呼ぶだけではありません。schema header、function envelope、pattern envelope、effect handler、extern/native construct、debug/plugin metadata、残存wire payloadを段階的に検査します。なぜ段階が多いのでしょうか。JSONが構文的に正しくても、backendが意味を誤解する形は多数あるからです。
 
 たとえばparameterが古いbare string形式なら、Rustの寛容なenumで偶然読めるようにするより、`ParameterBareUnsupported`として明示的に拒否した方がよいです。spanやtypeが欠けたparameterを仮値で補うと、後段のdebug metadataとtype-directed loweringが異なるsourceを見てしまいます。入口の厳格さは利用者に不親切なのではなく、別version同士が「動いたように見える」ことを防ぐ互換性戦略です。
 
@@ -100,7 +100,7 @@ flowchart LR
 <!-- walkthrough -->
 ### 2.3 walkthrough 4: future schemaをexit 2で止める
 
-実行証跡X0003は、正常なfrontend MIRの`frontend-mir/0.2`を`0.3`へ変えたということです。backendは`backend.mir.schema_version.unsupported`を出し、exit 2で終了し、出力IRを作らなかったということです。重要なのは、codegen後のVerifierが止めたのではない点です。未知schemaでは式やpatternの意味自体を信頼できないため、型layoutやLLVM命令へ触る前に止めます。`--emit-on-error`もこの段階を迂回できません。調査IRを作るための内部表現さえ、正しく構築できないからです。
+実行証跡X0003では、正常なfrontend MIRの`frontend-mir/0.2`を`0.3`へ変えました。backendは`backend.mir.schema_version.unsupported`を出し、exit 2で終了し、出力IRを作りませんでした。重要なのは、codegen後のVerifierが止めたのではない点です。未知schemaでは式やpatternの意味自体を信頼できないため、型layoutやLLVM命令へ触る前に止めます。`--emit-on-error`もこの段階を迂回できません。調査IRを作るための内部表現さえ、正しく構築できないからです。
 
 <!-- walkthrough -->
 ### 2.4 walkthrough 5: missing versionも推測しない
@@ -110,67 +110,67 @@ version fieldがない入力を、現行versionとして扱う誘惑がありま
 <!-- walkthrough -->
 ### 2.5 walkthrough 6: unsupported pilot variantをunknown式へ落とさない
 
-式kindが共有schema上の新variantでも、現backendのpilot subset外なら`MirPilotSubsetError::UnsupportedVariant`になります。これを内部`MirExprKind::Unknown`へ変えてzeroを生成するだけでは不十分です。unknown recoveryは既知schemaの局所的なlowering失敗を複数診断するために使えるが、wire contractの未知variantは意味の読み違いなので入口errorにします。両者を分けることで、互換性errorはexit 2、実装漏れを含むlowering errorはexit 1となります。
+式kindが共有schema上の新variantでも、現backendのpilot subset外なら`MirPilotSubsetError::UnsupportedVariant`になります。これを内部`MirExprKind::Unknown`へ変えてzeroを生成するだけでは不十分です。unknown recoveryは既知schemaの局所的なlowering失敗を複数診断するために使えますが、wire contractの未知variantは意味の読み違いなので入口errorにします。両者を分けることで、互換性errorはexit 2、実装漏れを含むlowering errorはexit 1となります。
 
 ### 2.6 `MirModuleSpec`はmodule全体の受渡票である
 
-`MirModuleSpec`はfunctionだけを持ちません。module name、function、active pattern、extern binding、handler、module binding、plugin bootstrap、debug info、run config由来targetなど、codegenの判断に必要な周辺情報を集約します。wire型をそのまま各helperへ渡さず、一度backendが扱う形へ投影することで、後段はJSONのoptional fieldや複数表現を繰り返し解釈せずに済みます。
+`MirModuleSpec`が持つのはfunctionだけではありません。module name、function、active pattern、extern binding、handler、module binding、plugin bootstrap、debug info、run config由来targetなど、codegenの判断に必要な周辺情報を集約します。wire型をそのまま各helperへ渡さず、一度backendが扱う形へ投影することで、後段はJSONのoptional fieldや複数表現を繰り返し解釈せずに済みます。
 
 ここで「projection」は型推論のやり直しではありません。frontendが確定したtype tokenやqualified call、pattern lowering planを保ち、backendで必要なenumとlookup mapへ変えます。もしbackendがsource semanticsを独自推論すれば、frontendとbackendが異なる言語を実装してしまいます。integrationの責務は契約の検証と機械的な対応付けであり、新しい意味の発明ではありません。
 
 <!-- walkthrough -->
 ### 2.7 walkthrough 7: module bindingの重複をmap上書き前に拒否する
 
-`validate_residual_wire_payloads`はmodule bindingのname、type、function、spanを確認し、`BTreeSet`で重複名を検出します。後段の`collect_module_bindings`は`HashMap::insert`を使うため、事前検査がなければ後のbindingが前を黙って上書きします。入力に二つの定義があったという事実が消え、callがどちらへ向いたか説明できなくなります。したがって集合による重複検査は、map構築の単なる前処理ではなく、決定性を守るgateです。
+`validate_residual_wire_payloads`はmodule bindingのname、type、function、spanを確認し、`BTreeSet`で重複名を検出します。後段の`collect_module_bindings`は`HashMap::insert`を使うため、事前検査がなければ後のbindingが前のbindingを黙って上書きします。入力に二つの定義があったという事実が消え、callがどちらへ向かったか説明できなくなります。したがって集合による重複検査は、map構築の単なる前処理ではなく、決定性を守るgateです。
 
 <!-- walkthrough -->
 ### 2.8 walkthrough 8: plugin metadataをpolicy判定せず透過する
 
-`BACKEND_METADATA_PASSTHROUGH_KEYS`にはplugin id、bundle hash、signature status、capability class、policy stage、sandbox profile、bridge stageなどが並びます。backendはこれらを許可・拒否するruntime policy engineではありません。値をsnapshot/auditへ保ち、後続が判断できるようにします。ここでbackendが独自にsandbox許可を決めると、execution runtimeのcurrent policyと二重化します。逆に捨てれば監査可能性を失います。透過は「何もしない」のではなく、責務境界を守った情報保存です。
+`BACKEND_METADATA_PASSTHROUGH_KEYS`にはplugin id、bundle hash、signature status、capability class、policy stage、sandbox profile、bridge stageなどが並びます。backendはこれらを許可・拒否するruntime policy engineではありません。値をsnapshot/auditに保ち、後続が判断できるようにします。ここでbackendが独自にsandbox許可を決めると、execution runtimeのcurrent policyと判定が二重化します。逆にこれらを捨てれば監査可能性を失います。透過は「何もしない」のではなく、責務境界を守った情報保存です。
 
 ### 2.9 success traceをbyte数ではなく境界で読む
 
-X0002ではfrontendが17,963 byteのMIRを作り、backendが8,498 byteのLLVM IRを出したということです。byte数の減少は最適化率を意味しません。JSONにはfield名、span、構造化metadataがあり、LLVM IRは別表現だからです。価値のある事実は、同じ共有schemaをfrontend出力とbackend入力が合意し、header/payload検査を通り、生成・検証後にexit 0で公開されたことです。このtraceはhost実行やruntime linkまでは証明しません。
+X0002ではfrontendが17,963 byteのMIRを作り、backendが8,498 byteのLLVM IRを出力しました。byte数の減少は最適化率を意味しません。JSONにはfield名、span、構造化metadataがあり、LLVM IRは別表現だからです。価値のある事実は、frontend出力とbackend入力が同じ共有schemaに合意し、header/payload検査を通り、生成・検証後にexit 0で公開されたことです。このtraceはhost実行やruntime linkまでは証明しません。
 
 <!-- anchor: llvm-target-type-layout -->
 
 ### 現行補足――RDEPETH追補: Conductorとnative pluginをLLVMで偽装しない {#rdepeth-v11-extension-fail-close}
 
-backendはConductor構成要素数から成功scoreを作る互換loweringを廃止し、`reml.conductor-plan/1`を実行できないAOT routeをpreflightで拒否します。native pluginも固定entrypointのtest doubleを実library実行と表示しません。WASM interpreter成功はLLVM loweringや同一process native ABIの安全性を証明しないため、各routeのunsupportedを公開結果に残します。
+backendはConductorの構成要素数から成功scoreを作る互換loweringを廃止し、`reml.conductor-plan/1`を実行できないAOT routeをpreflightで拒否します。native pluginでも、固定entrypointのtest doubleを実library実行として表示しません。WASM interpreterの成功はLLVM loweringや同一process native ABIの安全性を証明しないため、各routeのunsupportedを公開結果に残します。
 
 ## 3　target tripleから物理表現を決める
 
 ### 3.1 tripleはCPU名ではない
 
-target tripleは一般にarchitecture、vendor、OS、environmentを組み合わせます。Remlの`Triple` enumはLinux GNU、Apple Darwin x86_64/arm64、Windows GNU/MSVC、Wasm unknown、WASI P2など、backendが支援する組合せを閉じた集合にします。文字列を各所で比較するより、`is_wasm`、`canonical_arch`、`platform_label`の判断を一箇所へ集められます。
+target tripleは一般にarchitecture、vendor、OS、environmentを組み合わせます。Remlの`Triple` enumはLinux GNU、Apple Darwin x86_64/arm64、Windows GNU/MSVC、Wasm unknown、WASI P2など、backendが支援する組合せを閉じた集合にします。文字列を各所で比較する代わりに、`is_wasm`、`canonical_arch`、`platform_label`の判断を一箇所へ集められます。
 
 CPU architectureが同じx86_64でも、Linux GNU、Apple Darwin、Windows MSVCではsymbol、object format、calling convention、link command、data layoutの細部が異なります。したがって「x86_64だから同じIR」という理解は不正確です。LLVM instructionの多くは共通でも、module headerと外部境界が違います。
 
 ### 3.2 `TargetSpec`は整合する既定値の束である
 
-`TargetMachineBuilder::for_triple`は`TargetSpec::for_triple`からCPU、default feature、data layout、ABIを同時に得ます。builderの各`with_*`は上書きを許すが、通常経路ではtripleとlayoutが対応した初期状態になります。`from_run_config`はrequested targetからtripleを解決し、追加featureをmergeします。ここでfeature listの順序と重複をcanonicalに扱うことは、生成物と監査記録の再現性に関わります。
+`TargetMachineBuilder::for_triple`は`TargetSpec::for_triple`からCPU、default feature、data layout、ABIを同時に得ます。builderの各`with_*`は上書きを許しますが、通常経路ではtripleとlayoutが対応した初期状態になります。`from_run_config`はrequested targetからtripleを解決し、追加featureをmergeします。ここでfeature listの順序と重複をcanonicalに扱うことは、生成物と監査記録の再現性に関わります。
 
-relocation modelはcodeをどこへ配置できるか、code modelはaddress範囲についてどの仮定を置くか、optimization levelは変換強度を表します。これらはsource semanticsを変えてはならないが、生成IRや後続code generationへ影響します。snapshotがtarget descriptionを記録するのは、同じMIRから異なる出力が出たときに原因を追えるようにするためです。
+relocation modelはcodeをどこへ配置できるか、code modelはaddress範囲についてどの仮定を置くか、optimization levelは変換強度を表します。これらはsource semanticsを変えてはなりませんが、生成IRや後続code generationへ影響します。snapshotがtarget descriptionを記録するのは、同じMIRから異なる出力が出たときに原因を追えるようにするためです。
 
 <!-- walkthrough -->
 ### 3.3 walkthrough 9: Wasm targetを32 bit layoutへ固定する
 
-`Triple::Wasm32UnknownUnknown`からbuilderを作ると、canonical tripleは`wasm32-unknown-unknown`、pointer componentは32 bitを表すdata layoutになります。`Wasm32WasiP2`もLLVM側で認識するenvironment tripleを保ちます。CLI testは出力の`target triple`と`target datalayout`を直接確認します。hostが64 bitでも、`usize`相当やpointerをhost sizeで計算してはなりません。layoutはcompiler processではなく生成targetに従います。
+`Triple::Wasm32UnknownUnknown`からbuilderを作ると、canonical tripleは`wasm32-unknown-unknown`となり、data layoutはpointer componentが32 bitを表す形式になります。`Wasm32WasiP2`もLLVM側で認識するenvironment tripleを保ちます。CLI testは出力の`target triple`と`target datalayout`を直接確認します。hostが64 bitでも、`usize`相当やpointerをhost sizeで計算してはなりません。layoutはcompiler processではなく生成targetに従います。
 
 ### 3.4 `DataLayoutSpec`を文字列と計算APIの両方で読む
 
-LLVM data layout文字列はendian、mangling、各address spaceのpointer size/alignment、integer alignment、native width、stack alignmentなどを符号化します。Remlはraw descriptionを保持しつつ、`pointer_size_bits(address_space)`と`pointer_abi_alignment_bits(address_space)`を提供します。address space固有の`p10:`があればそれを優先し、なければdefault `p:`、それも省略ならLLVMの既定へ戻ります。
+LLVM data layout文字列はendian、mangling、各address spaceのpointer size/alignment、integer alignment、native width、stack alignmentなどを符号化します。Remlはraw descriptionを保持しつつ、`pointer_size_bits(address_space)`と`pointer_abi_alignment_bits(address_space)`を提供します。address space固有の`p10:`があればそれを優先し、なければdefault `p:`を使い、それも省略されていればLLVMの既定へ戻ります。
 
-このfallback順序が必要なのは、pointerが一種類とは限らないからです。GPUや特殊runtimeでaddress spaceごとの幅が違う可能性があり、Wasm layoutにも複数の小さいaddress space指定が現れます。現行Remlの多くの値はdefault pointerを使うが、parserを「最初に見つかったp component」へ単純化すると別spaceの値を誤用します。
+このfallback順序が必要なのは、pointerが一種類とは限らないからです。GPUや特殊runtimeでaddress spaceごとの幅が違う可能性があり、Wasm layoutにも複数の小さいaddress space指定が現れます。現行Remlの多くの値はdefault pointerを使いますが、parserを「最初に見つかったp component」へ単純化すると別spaceの値を誤用します。
 
 <!-- walkthrough -->
 ### 3.5 walkthrough 10: address space overrideを選ぶ
 
-仮にlayoutが`p:64:64-p10:8:8`なら、address space 0のpointerは8 byte、space 10は1 byteです。`pointer_component(10)`は`p10`を選び、`pointer_component(0)`はdefault `p`を選びます。未知space 20に専用成分がなければdefaultへ戻ります。この挙動をtestが固定しているため、type mapping側は同じ文字列を再parseせずAPIを利用できます。
+仮にlayoutが`p:64:64-p10:8:8`なら、address space 0のpointerは8 byte、space 10は1 byteです。`pointer_component(10)`は`p10`を選び、`pointer_component(0)`はdefault `p`を選びます。未知のspace 20に専用成分がなければdefaultへ戻ります。この挙動をtestが固定しているため、type mapping側は同じ文字列を再parseせずAPIを利用できます。
 
 ### 3.6 sizeとalignmentを分ける
 
-sizeは値が占めるbyte数、alignmentは配置addressが満たす倍数制約です。`i64`は典型的にsize 8、alignment 8だが、常に同じとは限りません。aggregateではfieldごとに次のalignment境界へoffsetを丸め、最後にaggregate全体も最大alignmentへ丸めます。この末尾paddingを忘れると、同型の配列で二番目の要素が誤alignedになります。
+sizeは値が占めるbyte数、alignmentは配置addressが満たす倍数制約です。`i64`は典型的にsize 8、alignment 8ですが、常に同じとは限りません。aggregateではfieldごとに次のalignment境界へoffsetを丸め、最後にaggregate全体も最大alignmentへ丸めます。この末尾paddingを忘れると、同型の配列で二番目の要素のalignmentがずれます。
 
 ```mermaid
 flowchart LR
@@ -197,7 +197,7 @@ flowchart LR
 
 ### 3.9 walkthrough 12: nativeとWasmでStringを比較する
 
-native64ではStringの表現が`{ptr, i64}`、size 16、alignment 8となります。Wasm32では`{ptr, i32}`、size 8、alignment 4となります。文字列内容が変わるのではありません。pointerとlengthのtarget-sized fieldが半分になります。もしcodegenがlengthを常にi64で宣言し、runtime側がi32を期待すれば、field offsetとcall ABIがずれます。type mapping testはこの境界を具体値で固定します。
+native64ではStringの表現が`{ptr, i64}`、size 16、alignment 8となります。Wasm32では`{ptr, i32}`、size 8、alignment 4となります。文字列内容が変わるのではありません。pointerとlengthというtarget-sized fieldのsizeが半分になります。もしcodegenがlengthを常にi64で宣言し、runtime側がi32を期待すれば、field offsetとcall ABIがずれます。type mapping testはこの境界を具体値で固定します。
 
 ```mermaid
 flowchart TB
@@ -212,16 +212,16 @@ flowchart TB
 <!-- walkthrough -->
 ### 3.10 walkthrough 13: fixed arrayのsizeを要素layoutから得る
 
-`Array<I64, 6>`なら要素size 8、alignment 8なので、合計sizeは48、alignmentは8、descriptionは`[6 x i64]`になります。ここでは単純な掛け算でよいが、要素がpaddingを含むtupleなら、既に丸めた要素sizeを使う必要があります。source上のfield数やJSON byte数から配列strideを推測してはいけません。
+`Array<I64, 6>`なら要素size 8、alignment 8なので、合計sizeは48、alignmentは8、descriptionは`[6 x i64]`になります。ここでは単純な掛け算でよいのですが、要素がpaddingを含むtupleなら、既に丸めた要素sizeを使う必要があります。source上のfield数やJSON byte数から配列strideを推測してはいけません。
 
 <!-- walkthrough -->
 ### 3.11 walkthrough 14: ADTのtagと最大payloadを配置する
 
-ADTはtag bit数をbyteへ切り上げ、各variant layoutの最大sizeと最大alignmentを求めます。payload開始をpayload alignmentへ丸め、最後にADT全体を最大alignmentへ丸めます。小さいvariantも最大variant分のstorageを共有します。これは典型的なtagged union表現です。ただしconstructorのtag割当やruntime representationのすべてが`layout_of`だけで決まるわけではありません。`codegen.rs`のconstructor registryとpattern checkも同じtag conventionを共有しなければなりません。
+ADTはtag bit数をbyteへ切り上げ、各variant layoutの最大sizeと最大alignmentを求めます。payloadの開始offsetをpayload alignmentへ丸め、最後にADT全体を最大alignmentへ丸めます。小さいvariantも最大variant分のstorageを共有します。これは典型的なtagged union表現です。ただしconstructorのtag割当やruntime representationのすべてが`layout_of`だけで決まるわけではありません。`codegen.rs`のconstructor registryとpattern checkも同じtag conventionを共有しなければなりません。
 
 ### 3.12 `Unit`のdescriptionに惑わされない
 
-現行`layout_of(Unit)`はsize 0、alignment 1で、descriptionに`ptr`を置く箇所があります。一方Verifierは関数layoutのsize 0を、descriptionが`void`でない場合に不正と見ます。このような局所表現は、contextによって「値としてのUnit」「関数returnとしてのvoid」「runtime placeholder」が分かれることを示します。読者が一つのdescriptionだけを言語仕様だと見なすと混乱します。変更時にはtype mapping、function return mapping、Verifierの条件を一緒に確認する必要があります。
+現行の`layout_of(Unit)`はsize 0、alignment 1で、descriptionに`ptr`を置く箇所があります。一方、Verifierは関数layoutのsizeが0のとき、descriptionが`void`でなければ不正と見なします。このような局所表現は、contextによって「値としてのUnit」「関数returnとしてのvoid」「runtime placeholder」が分かれることを示します。読者が一つのdescriptionだけを言語仕様だと見なすと混乱します。変更時にはtype mapping、function return mapping、Verifierの条件を一緒に確認する必要があります。
 
 ## 4　module生成状態を所有関係から読む
 
@@ -251,19 +251,19 @@ flowchart TD
 
 ### 4.3 SSA builderは名前生成器だけではない
 
-LLVMのSSA、Static Single Assignmentでは、各register名は一度だけ定義されます。sourceの`let y = ...`をそのままmutable local slotとする必要はなく、各演算結果へ新しいtemporary名を付けられます。`LlvmBuilder`はtemporary、label、globalの一意名、型情報、declaration、instruction列を管理します。branchごとに生成状態を分け、mergeでphiを作るときも、どのpredecessorがどの値を持つかを保持します。
+LLVMのSSA（Static Single Assignment）では、各register名は一度だけ定義されます。sourceの`let y = ...`をそのままmutable local slotとする必要はなく、各演算結果へ新しいtemporary名を付けられます。`LlvmBuilder`はtemporary、label、globalの一意名、型情報、declaration、instruction列を管理します。branchごとに生成状態を分け、mergeでphiを作るときも、どのpredecessorがどの値を持つかを保持します。
 
 SSAは「変数を書き換えられないLLVM」というだけではありません。control-flow graph上でdefinitionがuseをdominateする、つまりどの実行経路でもuseより前に同じdefinitionへ到達するという性質を作りやすいです。分岐で別々に定義された値は、merge blockのphiがpredecessor edgeごとに選びます。phiを忘れて片方のtemporaryをmergeで使えば、もう一方の経路では未定義になります。
 
 <!-- walkthrough -->
 ### 4.4 walkthrough 15: module declarationを一度だけ登録する
 
-二つのReml関数が同じ`reml_string_concat`を呼ぶ場合、各function loweringは同じruntime declarationを要求します。builder/contextが集合またはmapでdeclarationをcanonicalに登録し、module出力では一度だけemitします。呼出ごとに文字列を追加すると同一定義の重複になり、署名が少し違えばさらに危険です。宣言時の型を一箇所で決めることは、重複除去以上にABI整合を守ります。
+二つのReml関数が同じ`reml_string_concat`を呼ぶ場合、各function loweringは同じruntime declarationを要求します。builder/contextが集合またはmapでdeclarationをcanonicalに登録し、module出力では一度だけemitします。呼び出しごとに文字列を追加すると同一定義の重複になり、signatureが少し違えばさらに危険です。宣言時の型を一箇所で決めることは、重複を除去する以上にABI整合を守る意味があります。
 
 <!-- walkthrough -->
 ### 4.5 walkthrough 16: global stringへ一意名を与える
 
-文字列literalはfunction内registerだけでは内容byteを表しにくいです。module globalへbyte列を置き、functionではpointerとlengthを組み立てます。二つの同じliteralを共有するか別globalにするかは実装戦略だが、どちらでもsymbol名が衝突して異なるbyte列を同名にしてはなりません。builderのcounterやcontent keyは、このmodule-wide uniquenessを担います。
+文字列literalはfunction内registerだけでは内容byteを表しにくいです。module globalへbyte列を置き、functionではpointerとlengthを組み立てます。二つの同じliteralを共有するか別globalにするかは実装戦略ですが、どちらの場合もsymbol名が衝突して異なるbyte列を同名にしてはなりません。builderのcounterやcontent keyは、このmodule-wide uniquenessを担います。
 
 ### 4.6 `EmittedValue`はoperand文字列より豊かである
 
@@ -279,7 +279,7 @@ literal `42`は通常`i64 42`相当のscalarとなります。builderは新し�
 <!-- walkthrough -->
 ### 4.8 walkthrough 18: float literalをLLVMの表記へ正規化する
 
-sourceのdecimal floatは桁区切りのunderscoreを除いて`f64`へparseし、LLVMが受理するdouble constant表記へします。MIR interpreterも通常literalとliteral patternで同じseparator除去契約を共有するため、raw spellingを保持してもengineごとの値はずれません。NaN、infinity、負のzero、丸めは通常の十進文字列再出力で情報を失う可能性があるため、`format_llvm_double`の責務になります。parse不能なら適当な0.0へ置換して成功扱いせず、recovery valueとpublish-blocking diagnosticを組にするべきです。
+sourceのdecimal floatは桁区切りのunderscoreを除いて`f64`へparseし、LLVMが受理するdouble constant表記へ変換します。MIR interpreterも通常literalとliteral patternで同じseparator除去契約を共有するため、raw spellingを保持してもengineごとの値はずれません。NaN、infinity、負のzero、丸めは通常の十進文字列再出力で情報を失う可能性があるため、その扱いは`format_llvm_double`の責務になります。parse不能なら適当な0.0へ置換して成功扱いせず、recovery valueとpublish-blocking diagnosticを組にするべきです。
 
 <!-- walkthrough -->
 ### 4.9 walkthrough 19: string literalをpointerとlengthへ分ける
@@ -290,7 +290,7 @@ sourceのdecimal floatは桁区切りのunderscoreを除いて`f64`へparseし�
 
 ### 4.10 walkthrough 20: tuple literalをfield順に配置する
 
-tuple `(1, true)`では各要素を再帰的にlowerし、aggregate typeを決め、`insertvalue`またはtemporary storageへのstoreでfieldを配置します。field indexはsource順とtype layout順で一致する必要があります。要素loweringに副作用がある場合、評価順序も守ります。完成したaggregate operandだけを見れば簡単だが、その前置instructionの順序がsource semanticsを担っています。
+tuple `(1, true)`では各要素を再帰的にlowerし、aggregate typeを決め、`insertvalue`またはtemporary storageへのstoreでfieldを配置します。field indexはsource順とtype layout順で一致する必要があります。要素loweringに副作用がある場合、評価順序も守ります。完成したaggregate operandだけを見れば簡単ですが、その前置instructionの順序がsource semanticsを担っています。
 
 <!-- walkthrough -->
 ### 4.11 walkthrough 21: record field名をlayout順へ並べ直す
@@ -313,7 +313,7 @@ scalar localならSSA operandを環境mapへ直接束縛できます。一方、
 
 ### 5.1 basic blockとterminator
 
-LLVM functionはbasic blockの集合です。basic blockは途中に分岐を含まない直線的な命令列で、最後に必ず`ret`、無条件`br`、条件`br`、`unreachable`などのterminatorを持ちます。sourceの式は木として入れ子になるが、LLVMでは分岐の行き先をlabelで結んだgraphにします。`LlvmBlock`がinstructionと`LlvmTerminator`を分けて持つのは、block末尾の不変条件を型とrenderingで明示するためです。
+LLVM functionはbasic blockの集合です。basic blockは途中に分岐を含まない直線的な命令列で、最後に必ず`ret`、無条件`br`、条件`br`、`unreachable`などのterminatorを持ちます。sourceの式は木として入れ子になりますが、LLVMでは分岐の行き先をlabelで結んだgraphにします。`LlvmBlock`がinstructionと`LlvmTerminator`を分けて持つのは、block末尾の不変条件を型とrenderingで明示するためです。
 
 Reml側の`BasicBlock`は差分説明向けの簡易表現、`LlvmBlock`は実際のLLVM風命令を持つ表現です。二つがあることを無駄な重複と考えません。前者は読解可能なbranch planやsnapshotに適し、後者は型付き命令と正しいIR出力に適します。ただし両者が同じCFGを指す必要があり、testはlabelやterminatorの対応を確認します。
 
@@ -347,7 +347,7 @@ merge:
 
 ### 5.5 phiは「実行時に両方を評価して選ぶ」命令ではない
 
-高水準の三項演算子を機械的に`select`へ変える説明とphiは違います。`select`は通常、両operandを計算済みとして一方を選びます。phiはcontrol-flow edgeによって値を選び、未選択branchの命令は実行されません。副作用、panic、外部callを含む枝ではこの違いが意味論を左右します。Remlのif loweringがblockを作るのは、単にLLVMの見た目を整えるためではありません。
+高水準の三項演算子を機械的に`select`へ変える場合とphiは違います。`select`は通常、両operandを計算済みとして一方を選びます。phiはcontrol-flow edgeによって値を選び、未選択branchの命令は実行されません。副作用、panic、外部callを含む枝ではこの違いが意味論を左右します。Remlのif loweringがblockを作るのは、単にLLVMの見た目を整えるためではありません。
 
 <!-- walkthrough -->
 ### 5.6 walkthrough 26: branch値のLLVM型をmerge前に揃える
@@ -373,7 +373,7 @@ flowchart LR
 
 ### 5.9 loopはback edgeを持つCFGである
 
-`while cond { body }`はheader、body、exitを基本とし、body末尾からheaderへ戻るback edgeを持ちます。conditionをloop前に一度だけ計算してはいけません。毎iterationでheaderに入り直し、現在のbindingやmemoryからconditionを再評価します。loop-carried SSA valueがあればheader phiが初期値とback edge値を受けます。現行実装のlocal storage方式によってはalloca/load/storeを使う箇所もあるが、graph上の再評価点は同じです。
+`while cond { body }`はheader、body、exitを基本とし、body末尾からheaderへ戻るback edgeを持ちます。conditionをloop前に一度だけ計算してはいけません。毎iterationでheaderに入り直し、現在のbindingやmemoryからconditionを再評価します。loop-carried SSA valueがあればheader phiが初期値とback edge値を受けます。現行実装のlocal storage方式によってはalloca/load/storeを使う箇所もありますが、graph上の再評価点は同じです。
 
 <!-- walkthrough -->
 ### 5.10 walkthrough 28: bodyがpanicする経路をback edgeへ繋がない
@@ -395,7 +395,7 @@ statementがreturnやpanicで早期終了すれば、その後のstatementとtai
 
 ### 6.1 matchはswitch一命令とは限らない
 
-integer literalだけのmatchならLLVM `switch`へ最適化できる場合があります。しかしRemlのpatternにはwildcard、binding、literal、tuple、record、constructor、or、range、slice、guard、active patternなどがありうります。これらは一つのmachine switchへ写りません。実装はarmごとにpattern check block、必要ならguard、binding、bodyを作り、missを次armへ送ります。
+integer literalだけのmatchならLLVM `switch`へ最適化できる場合があります。しかしRemlのpatternにはwildcard、binding、literal、tuple、record、constructor、or、range、slice、guard、active patternなどがありえます。これらは一つのmachine switchへ写りません。実装はarmごとにpattern check block、必要ならguard、binding、bodyを作り、missを次armへ送ります。
 
 ```mermaid
 flowchart LR
@@ -415,13 +415,13 @@ match targetがfunction callなら、armの数だけ再評価してはいけま�
 <!-- walkthrough -->
 ### 6.3 walkthrough 30: `classify`のmatchを二armへする
 
-target yを一度評価します。第一arm `0`はicmp eqで0と比較し、trueならbody値10を作ります。falseなら第二armへ進みます。第二arm `n`は常にmatchし、target operandをnへ束縛し、`mul i64 %n, 2`を作ります。二つのbodyがmergeへ入り、phiが10または積を選び、function returnとなります。最後のbinding armがあるため通常missへ到達しないが、backendは構造上のmiss blockを`unreachable`として置く場合があります。
+target yを一度評価します。第一arm `0`はicmp eqで0と比較し、trueならbody値10を作ります。falseなら第二armへ進みます。第二arm `n`は常にmatchし、target operandをnへ束縛し、`mul i64 %n, 2`を作ります。二つのbodyがmergeへ入り、phiが10または積を選び、function returnとなります。最後のbinding armがあるため通常missへ到達しませんが、backendは構造上のmiss blockを`unreachable`として置く場合があります。
 
 ### 6.4 pattern checkとbindingを分離する
 
 patternが一致するか調べる前にlocal bindingを書き込むと、失敗したarmの値が次armへ漏れます。したがってcheckはconditionだけを作り、hit edgeのbind blockで名前を登録します。tuple/record patternでは、field pointer/valueを抽出し、nested patternを再帰的に検査してから、成功経路で各bindingを確定します。
 
-or patternはさらに注意が要ります。左右どちらで成功しても、arm bodyから見えるbinding集合と型が一致しなければなりません。この条件は本来frontendで検査されるが、backendも左右のbindingを同じstorageまたはphiへ収束できる形を必要とします。
+or patternはさらに注意が要ります。左右どちらで成功しても、arm bodyから見えるbinding集合と型が一致しなければなりません。この条件は本来frontendで検査されますが、backendも左右のbindingを同じstorageまたはphiへ収束できる形を必要とします。
 
 <!-- walkthrough -->
 ### 6.5 walkthrough 31: tuple patternでfieldを順に検査する
@@ -477,12 +477,12 @@ flowchart TD
 
 ### 7.2 LIFOが必要な理由
 
-resource Aを取得してclose Aをdeferし、その後resource Bを取得してclose Bをdeferしたなら、通常はBを先に閉じります。BがAを利用している可能性があるからです。source順にcleanupすると依存を逆に壊します。`emit_defer_lifo_instrs`は保存されたexpr idを逆順にlowerし、選ばれたexit blockへ命令を挿入します。
+resource Aを取得してclose Aをdeferし、その後resource Bを取得してclose Bをdeferしたなら、通常はBを先に閉じます。BがAを利用している可能性があるからです。source順にcleanupすると依存を逆に壊します。`emit_defer_lifo_instrs`は保存されたexpr idを逆順にlowerし、選ばれたexit blockへ命令を挿入します。
 
 <!-- walkthrough -->
 ### 7.3 walkthrough 36: tail ifの両branchへdeferを複製する
 
-block末尾が`if cond { 1 } else { 2 }`で、その前にdeferがあるとします。thenとelseはそれぞれ値を作った後、defer命令を実行してmergeへ進みます。merge後に一度だけdeferを置く方法も正常枝だけなら可能だが、片方がpropagate/panicするとmergeへ来ないです。専用`lower_block_tail_if_else_with_defer_*`はbranch kindごとにcleanupを配置し、正常phi sourceだけを収集します。
+block末尾が`if cond { 1 } else { 2 }`で、その前にdeferがあるとします。thenとelseはそれぞれ値を作った後、defer命令を実行してmergeへ進みます。merge後に一度だけdeferを置く方法も正常枝だけなら可能ですが、片方がpropagate/panicするとmergeへ到達しません。専用の`lower_block_tail_if_else_with_defer_*`はbranch kindごとにcleanupを配置し、正常phi sourceだけを収集します。
 
 <!-- walkthrough -->
 ### 7.4 walkthrough 37: panic前にdeferを実行する
@@ -501,16 +501,16 @@ propagateはResult/Optionなどのcontainerを調べ、成功ならpayloadを取
 <!-- walkthrough -->
 ### 7.7 walkthrough 39: residual propagateでcleanup後にreturnする
 
-failure variantならresidual blockへ進みます。現在blockにdeferがあれば先にLIFO実行し、現在関数のreturn型へresidualを変換し、`ret`します。このblockから通常mergeへのedgeはないです。phi sourceへfailure operandを追加すると、実際には到達しない値または型の違うcontainerを混ぜることになります。
+failure variantならresidual blockへ進みます。現在blockにdeferがあれば先にLIFO順で実行し、現在関数のreturn型へresidualを変換して`ret`します。このblockから通常mergeへのedgeはありません。phi sourceへfailure operandを追加すると、実際には到達しない値または型の違うcontainerを混ぜることになります。
 
 ### 7.8 branch kindはCFG constructionの制御情報である
 
-実装は式をNormal、Propagate、Panicなどへ分類します。これはsource型ではなく、後続edgeをどう作るかの制御情報です。同じResult型でも、単なる値として返す式と`?`で伝播する式ではbranch kindが違います。この分類を型tokenだけから決めず、MIR expr kindとtail位置を読みます。
+実装は式をNormal、Propagate、Panicなどへ分類します。これはsource型ではなく、後続edgeをどう作るかの制御情報です。同じResult型でも、単なる値として返す式と`?`で伝播する式ではbranch kindが違います。この分類は型tokenだけから決めず、MIR expr kindとtail位置を読み取って判断します。
 
 <!-- walkthrough -->
 ### 7.9 walkthrough 40: binary operand内のpropagateを先に分岐する
 
-`left()? + right()?`では、まずleft callを評価しfailureなら即return、success payloadだけがright評価へ進みます。rightも同様に分岐し、両payloadが得られたblockでaddします。左右を通常operandとして先に作り、最後にまとめてstatusを調べると、left failureでもrightの副作用が実行されます。`lower_binary_with_propagate_to_blocks`が専用にある理由です。
+`left()? + right()?`では、まずleft callを評価し、failureなら即returnし、success payloadだけがright評価へ進みます。rightも同様に分岐し、両payloadが得られたblockでaddします。左右を通常operandとして先に作り、最後にまとめてstatusを調べると、left failureでもrightの副作用が実行されます。これが、`lower_binary_with_propagate_to_blocks`が専用に用意されている理由です。
 
 <!-- walkthrough -->
 ### 7.10 walkthrough 41: if condition内propagateをentry graphへ展開する
@@ -519,7 +519,7 @@ conditionが`is_ready()?`なら、Resultのsuccess payloadをboolへ変えた経
 
 ### 7.11 cleanupの重複生成と二重実行を区別する
 
-IR text上、同じdefer callがthen blockとelse blockの双方に現れることがあります。これは実行時の二重実行ではありません。二つのblockは排他的で、選ばれたedgeだけが一回実行します。反対にmergeと各branchの両方へ置けば二重実行になります。コードレビューでは出現回数ではなくCFG pathごとの実行回数を数えます。
+IR text上、同じdefer callがthen blockとelse blockの双方に現れることがあります。これは実行時の二重実行ではありません。二つのblockは排他的で、選ばれたedgeだけが一回実行されます。反対にmergeと各branchの両方へ置けば二重実行になります。コードレビューでは出現回数ではなくCFG pathごとの実行回数を数えます。
 
 ### 現行補足――RFESH追補: backendのpropagateとpanic ABIをfail-closeにする {#rfesh-v11-backend}
 
@@ -538,11 +538,11 @@ function名はsource spellingをそのまま使えるとは限りません。mod
 <!-- walkthrough -->
 ### 8.2 walkthrough 42: parameterをimmutable scalar SSA値として束縛する
 
-`classify(x: Int)`のparameter `%x`はi64であり、再代入やaddress取得を必要としなければalloca/store/loadを省き、`LocalBinding.value_operand = Some("%x")`としてscopeへ置けます。field分解やmutable writebackが必要ならpointer storageを使います。この区別はoptimization passへ任せきる前に、明瞭なIRを作ります。
+`classify(x: Int)`のparameter `%x`はi64であり、再代入やaddress取得を必要としなければalloca/store/loadを省き、`LocalBinding.value_operand = Some("%x")`としてscopeへ置けます。field分解やmutable writebackが必要ならpointer storageを使います。この区別により、optimization passへ任せきる前の段階で明瞭なIRを作ります。
 
 ### 8.3 lambdaはcaptureを明示parameterへ変える
 
-source lambdaが外側の値を参照すると、machine function単体にはlexical environmentが存在しません。MIRのcapture情報から、environment pointerや追加parameterを持つgenerated functionを作り、lambda valueへcode pointerとcapture dataを組み合わせます。inline lambda用の生成結果はshared contextへ蓄積され、module function一覧へ後で追加されます。
+source lambdaが外側の値を参照する場合でも、machine function単体にはlexical environmentが存在しません。そのため、MIRのcapture情報からenvironment pointerや追加parameterを持つgenerated functionを作り、code pointerとcapture dataを組み合わせてlambda valueとします。inline lambda用の生成結果はshared contextへ蓄積され、module function一覧へ後で追加されます。
 
 <!-- walkthrough -->
 ### 8.4 walkthrough 43: captureしないlambdaを独立functionにする
@@ -552,7 +552,7 @@ source lambdaが外側の値を参照すると、machine function単体にはlex
 <!-- walkthrough -->
 ### 8.5 walkthrough 44: capture値の所有権をcall後まで保つ
 
-文字列やaggregateをcaptureするlambdaでは、単に現在のstack temporary addressを長寿命closureへ入れるとdangling pointerになります。現行表現がruntime handle、heap cell、限定されたinline呼出のどれを使うかを確認し、escapingかどうかをfront/backend contractで一致させます。本巻はruntime allocator内部を扱わないが、backend側のcapture field型とcall ABIが寿命設計の接点になります。
+文字列やaggregateをcaptureするlambdaでは、単に現在のstack temporary addressを長寿命closureへ入れるとdangling pointerになります。現行表現がruntime handle、heap cell、限定されたinline呼出のどれを使うかを確認し、escapingかどうかをfront/backend contractで一致させます。本巻はruntime allocator内部を扱いませんが、backend側のcapture field型とcall ABIが寿命設計の接点になります。
 
 ### 8.6 entry wrapperはlanguage ABIとplatform ABIを分ける
 
@@ -577,23 +577,23 @@ programのReml main実装名を内部symbolへ固定し、Cが要求する`main`
 
 ### 8.9 optimization levelは意味論branchを増減させない
 
-O0〜O3/OsでIRの細部や外部LLVM passは変わっても、native constructを一回だけemitし、同じpublish gateを通る必要があります。CLI testが各optimization levelでbranch出現回数を見るのは、最適化指定を処理する途中でintegration/codegenを二重実行しないことも確認しています。最適化は不正IRを正当化せず、Verifier前後の契約を弱めません。
+O0〜O3/OsでIRの細部や外部LLVM passは変わっても、native constructを一回だけemitし、同じpublish gateを通る必要があります。CLI testが各optimization levelでbranch出現回数を見るのは、最適化指定を処理する途中でintegration/codegenを二重実行しないことを確認するためでもあります。最適化は不正IRを正当化せず、Verifier前後の契約を弱めません。
 
 <!-- anchor: llvm-builtins-intrinsics-ffi -->
 
 ### 現行補足――Cycle 3追補: bindgen aggregateとvariadicのABI境界
 
-生成側はstruct field orderをmanifestの`order`として保持し、reprを`C/natural-alignment/field-order`と明示します。enumは現段階で`C/i32`と判別値を記録します。unionとbitfieldはlayout計算を推測せず`ffi.bindgen.unsupported_aggregate`で停止します。この情報はLLVM型を直接生成するものではないが、backendへ渡る前のheader contractをreview可能にします。
+生成側はstruct field orderをmanifestの`order`として保持し、reprを`C/natural-alignment/field-order`と明示します。enumは現段階で`C/i32`と判別値を記録します。unionとbitfieldはlayout計算を推測せず`ffi.bindgen.unsupported_aggregate`で停止します。この情報はLLVM型を直接生成するものではありませんが、backendへ渡る前のheader contractをreview可能にします。
 
-variadicも同じ原則を使います。MIR interpreterに余剰引数ABIがない間はload時に専用診断で拒否します。LLVMがvariadic function型を表現できることと、Remlのengine/runtimeが安全に呼べることは同義ではありません。bindgen、MIR、LLVM、runtimeの四層が共通のcall signatureを持つまで実行可能化しません。
+variadicも同じ原則に従います。MIR interpreterに余剰引数ABIがない間はload時に専用診断で拒否します。LLVMがvariadic function型を表現できることと、Remlのengine/runtimeが安全に呼べることは同義ではありません。bindgen、MIR、LLVM、runtimeの四層が共通のcall signatureを持つまで実行可能化しません。
 
 ## 9　callを四種類の境界へ振り分ける
 
 ### 9.1 source上のcall形だけではcalleeを決められない
 
-MIRのcallは、Reml定義関数、標準API builtin、runtime operation、direct native symbol、FFI extern、intrinsicなどへ向かう可能性があります。すべてを`call @<source name>`へすると、symbol spelling、署名、ownership、target availabilityを取り落とします。backendはfrontendが与えたcanonical API id、qualified call情報、extern declaration、属性を読み、routeを選びます。
+MIRのcallは、Reml定義関数、標準API builtin、runtime operation、direct native symbol、FFI extern、intrinsicなどへ向かう可能性があります。すべてを`call @<source name>`にすると、symbol spelling、署名、ownership、target availabilityを取り落とします。backendはfrontendが与えたcanonical API id、qualified call情報、extern declaration、属性を読み、routeを選びます。
 
-route選択とcall instruction生成を分けると理解しやすいです。まず「何を呼ぶか」を`BuiltinCallKind`やdirect symbolへ解決し、次に引数を期待ABIへ整形し、module declarationを登録し、最後にtyped callをemitします。解決不能を一般external symbolへ黙ってfallbackすると、typoや未実装APIがlink時まで遅れて発覚し、Wasmではnative edgeが混入します。
+route選択とcall instruction生成を分けると理解しやすいです。まず「何を呼ぶか」を`BuiltinCallKind`やdirect symbolへ解決し、次に引数を期待ABIへ整形し、module declarationを登録し、最後にtyped callをemitします。解決できない場合を一般のexternal symbolへ黙ってfallbackすると、typoや未実装APIの発覚がlink時まで遅れ、Wasmではnative edgeが混入します。
 
 ```mermaid
 flowchart TD
@@ -613,9 +613,9 @@ flowchart TD
 
 ### 9.2 canonical API IDが名前変更耐性を作る
 
-`builtin_api_routes.rs`は`StdApiId`の数値IDを`BuiltinCallKind`へ写す生成済みmapです。巨大なmatchの数値だけを見ると読みにくいが、役割は明確です。source pathの別名や表示名ではなく、contractsが定めるcanonical identityでbackend routeを固定します。parser、lex、diagnostic、runtime capability、platform process、asyncなど、多数のfamilyがここを通ります。
+`builtin_api_routes.rs`は`StdApiId`の数値IDを`BuiltinCallKind`へ写す生成済みmapです。巨大なmatchの数値だけを見ると読みにくいものの、役割は明確です。source pathの別名や表示名ではなく、contractsが定めるcanonical identityでbackend routeを固定します。parser、lex、diagnostic、runtime capability、platform process、asyncなど、多数のfamilyがここを通ります。
 
-このfileを手で一件ずつ暗記する必要はありません。重要なのは三つの出口です。`resolve`はbackend内builtin lowering、`resolve_runtime`はruntime operation registryを経た内部asyncなど、`resolve_direct_symbol`はcontractsが認めるnative symbolへ向けます。APIを追加するとき、どの出口に属するかを決めず数値caseだけ足すと、ownershipやtarget policyが曖昧になります。
+このfileを一件ずつ暗記する必要はありません。重要なのは三つの出口です。`resolve`はbackend内のbuiltin loweringへ、`resolve_runtime`はruntime operation registryを経た内部asyncなどへ、`resolve_direct_symbol`はcontractsが認めるnative symbolへ向けます。APIを追加するとき、どの出口に属するかを決めずに数値caseだけを足すと、ownershipやtarget policyが曖昧になります。
 
 <!-- walkthrough -->
 ### 9.3 walkthrough 47: `std.parse.recursive`をdirect symbolへ解決する
@@ -634,7 +634,7 @@ testはcanonical pathから`StdApiId`を作り、`resolve_direct_symbol`が`reml
 - platform/runtime capabilityはauthority tokenやstage metadataを要求する。
 - async operationはtask/cancel tokenとpayload ABIを使う。
 
-この分類により、新APIを似た名前ではなく似たABIの代表実装と比較できます。`ParseMany`と`ListSingleton`はどちらもcontainerを返しても、callee、argument ownership、failure表現が違います。
+この分類により、新APIを似た名前ではなく似たABIの代表実装と比較できます。`ParseMany`と`ListSingleton`はどちらもcontainerを返しますが、callee、argument ownership、failure表現が違います。
 
 <!-- walkthrough -->
 ### 9.5 walkthrough 48: `println`へStringを渡す
@@ -644,12 +644,12 @@ Reml Stringがvalue aggregateなら、runtime `println`の宣言がpointerとlen
 <!-- walkthrough -->
 ### 9.6 walkthrough 49: collection elementをpointer ABIへ適応する
 
-Listへi64をpushするruntime APIがelement pointerを要求する場合、scalar operandを一時storageへstoreし、そのaddressを渡します。pointerを要求する理由はgeneric element sizeやownership protocolをruntime側へ統一するためです。逆に既にpointer handleである値へ余分なpointer-to-pointerを作りません。`uses_list_push_ptr_abi`のような分岐はこの差を明示します。
+Listへi64をpushするruntime APIがelement pointerを要求する場合、scalar operandを一時storageへstoreし、そのaddressを渡します。pointerを要求する理由は、generic element sizeやownership protocolをruntime側で統一するためです。逆に、既にpointer handleである値に対しては余分なpointer-to-pointerを作りません。`uses_list_push_ptr_abi`のような分岐はこの差を明示します。
 
 <!-- walkthrough -->
 ### 9.7 walkthrough 50: parser combinatorへlambdaを渡す
 
-`parser.map(lambda)`ではparser handleとcallback function/closure representationをruntime declarationへ合わせます。inline lambdaをgenerated functionとしてmoduleへ追加し、captureがあればenvironmentも渡します。callbackのreturn型がparser runtimeのerased pointer ABIへboxingを要求する場合、call siteとgenerated function wrapperの両方が同じ規約を使う必要があります。
+`parser.map(lambda)`ではparser handleとcallback function/closure representationをruntime declarationへ合わせます。inline lambdaをgenerated functionとしてmoduleへ追加し、captureがあればenvironmentも渡します。callbackのreturn型がparser runtimeのerased pointer ABIへのboxingを要求する場合、call siteとgenerated function wrapperの両方が同じ規約を使う必要があります。
 
 ### 現行補足――RPB4I追補: trait dictionaryをLLVM境界へ運ぶ条件 {#rpb4i-v11-trait-dictionary-backend}
 
@@ -663,18 +663,18 @@ LLVM builtin routeはcontractsの`runtime_operation`と`direct_native_symbol`か
 
 ### 現行補足――RIECH現行版追補
 
-LLVM loweringは`bind_library`、`fn_sig`、`FfiLibrary.bind_fn`を正準native symbolへ写し、direct/desugared/method形を同じboxed-symbol C ABIへ収束します。callable signatureがMIRにない`extern`宣言はLLVM型を推測せず、`backend.mir.extern.signature_contract_missing`を返します。
+LLVM loweringは`bind_library`、`fn_sig`、`FfiLibrary.bind_fn`を正準native symbolへ写し、direct/desugared/method形を同じboxed-symbol C ABIへ収束させます。callable signatureがMIRにない`extern`宣言はLLVM型を推測せず、`backend.mir.extern.signature_contract_missing`を返します。
 
 ### 9.8 intrinsicは通常function名の別綴りではない
 
-LLVM intrinsicは、LLVMが特別な意味と型規則を知るoperationです。`llvm.sqrt.f64`のように型suffixを持ち、target featureやbackend loweringによってmachine instruction、library call、別命令へ変わります。Remlの`intrinsics.rs`は属性からnameをparseし、実際の`IntrinsicSignature`とregistryの期待署名を比較し、target featureを調べて`Supported`、`Polyfill`、`SignatureMismatch`を返します。
+LLVM intrinsicは、LLVMが特別な意味と型規則を認識しているoperationです。`llvm.sqrt.f64`のように型suffixを持ち、target featureやbackend loweringによってmachine instruction、library call、別命令へ変わります。Remlの`intrinsics.rs`は属性からnameをparseし、実際の`IntrinsicSignature`とregistryの期待署名を比較し、target featureを調べて`Supported`、`Polyfill`、`SignatureMismatch`を返します。
 
 `IntrinsicSignature`が`Vec<RemlType>`とoptional returnを持つのは、文字列化したLLVM signatureだけで比較しないためです。source/contract型の段階で一致を確認し、その後target type mappingへ落とします。`None` returnはvoid相当であり、Unit valueとの扱いをcall contextで調整します。
 
 <!-- walkthrough -->
 ### 9.9 walkthrough 51: sqrt intrinsicの署名を照合する
 
-関数が`intrinsic: llvm.sqrt.f64`を持ち、実署名が`(F64) -> F64`ならregistry期待と一致します。targetが必要featureを支援すればSupportedとしてdeclaration/callを作ります。引数がI64なら同じbit幅へbitcastして通すのではなくSignatureMismatchを記録します。平方根の意味はbit pattern操作ではなくfloating operationだからです。
+関数が`intrinsic: llvm.sqrt.f64`を持ち、実署名が`(F64) -> F64`ならregistryの期待署名と一致します。targetが必要なfeatureをサポートしていればSupportedとしてdeclaration/callを作ります。引数がI64なら同じbit幅へbitcastして通すのではなくSignatureMismatchを記録します。平方根の意味はbit pattern操作ではなくfloating operationだからです。
 
 <!-- walkthrough -->
 ### 9.10 walkthrough 52: target feature不足をpolyfillへ送る
@@ -690,12 +690,12 @@ annotationは「このsourceが危険機能を意図して使う」という宣�
 <!-- walkthrough -->
 ### 9.12 walkthrough 53: annotationなしinline asmをfail closedにする
 
-MIRにinline asm exprがあるが対応annotationがなければ、integration/verificationはstable codeを持つdiagnosticを作り、snapshotを非publishableにします。codegenが調査用にfragment markerを一度emitしても、通常CLIはIRを書きません。空asmやzero resultへ置換して成功させると、sourceが要求したnative side effectが消えるsilent miscompileになります。
+MIRにinline asm exprがあるにもかかわらず対応するannotationがない場合、integration/verificationはstable codeを持つdiagnosticを作り、snapshotを非publishableにします。codegenが調査用にfragment markerを一度emitしても、通常のCLIはIRを書き出しません。空asmやzero resultへ置換して成功させると、sourceが要求したnative side effectが消えるsilent miscompileになります。
 
 <!-- walkthrough -->
 ### 9.13 walkthrough 54: feature無効時に正しいannotationも拒否する
 
-annotationがkind/payloadまで正しくても、`native_unstable_enabled()`がfalseならDisabledです。CLI testはannotationがcompiler featureを迂回しないことを確認します。利用者へはannotation missingとfeature disabledを区別したdiagnosticを返すと、source修正とcompiler再buildのどちらが必要か分かります。
+annotationがkind/payloadまで正しくても、`native_unstable_enabled()`がfalseならDisabledです。CLI testはannotationがcompiler featureを迂回しないことを確認します。利用者へannotation missingとfeature disabledを区別したdiagnosticを返すことで、source修正とcompiler再buildのどちらが必要か分かります。
 
 ### 9.14 inline assemblyのconstraintはtarget-awareである
 
@@ -714,33 +714,33 @@ flowchart LR
 <!-- walkthrough -->
 ### 9.15 walkthrough 55: x86 constraintをAArch64で拒否する
 
-targetがAArch64なのにx86専用constraintまたはregisterを指定したMIRでは、template文字列が文法的に正しくてもtarget diagnosticを作ります。IR公開前にexit 1となります。cross compileでhost architectureを使って検査すると誤受理するため、必ず`module.target.triple`を見ます。
+targetがAArch64であるにもかかわらずx86専用のconstraintまたはregisterを指定したMIRでは、template文字列が文法的に正しくてもtarget diagnosticを作ります。IR公開前にexit 1となります。cross compileでhost architectureを使って検査すると誤受理するため、必ず`module.target.triple`を参照します。
 
 <!-- walkthrough -->
 ### 9.16 walkthrough 56: multiple outputの順序を保つ
 
-inline asmが複数outputを返すと、LLVM resultはaggregateになりうります。MIR output listの順にextractし、それぞれのtyped destinationへalignment付きでwritebackします。set/mapでoutputを集約すると順序を失います。testは複数outputが指定順で一回だけemitされることを確認します。
+inline asmが複数outputを返すと、LLVM resultはaggregateになりえます。MIR output listの順にextractし、それぞれのtyped destinationへalignment付きでwritebackします。set/mapでoutputを集約すると順序を失います。testは複数outputが指定順で一回だけemitされることを確認します。
 
 ### 9.17 raw LLVM IR fragmentにもtyped contractが必要である
 
-inline LLVM expressionは任意文字列をmoduleへ貼る機能ではありません。operand placeholder、result LLVM type、address space、side effect、native annotationを検査し、source/MIR typeとの対応を持たせます。pointerは単に`ptr`と見えてもaddress spaceが違えば互換でないです。LLVM opaque pointer時代でも、address spaceはtypeの一部です。
+inline LLVM expressionは任意の文字列をmoduleへ貼る機能ではありません。operand placeholder、result LLVM type、address space、side effect、native annotationを検査し、source/MIR typeとの対応を持たせます。pointerは単に`ptr`と見えても、address spaceが違えば互換ではありません。LLVM opaque pointer時代でも、address spaceはtypeの一部です。
 
 <!-- walkthrough -->
 
 ### 9.18 walkthrough 57: operand type mismatchを公開前に止める
 
-fragment templateがi32を期待する位置へMIRのi64 operandを挿す場合、暗黙truncationを発明しません。明示castがMIRにない限り、expected/actualを含むdiagnosticを作ります。CLI testはIR fileが作られないことまで確認します。外部LLVM parserが偶然別解釈する余地を入口で閉じります。
+fragment templateがi32を期待する位置へMIRのi64 operandを挿入する場合、暗黙のtruncationを補いません。明示castがMIRにない限り、expected/actualを含むdiagnosticを作ります。CLI testはIR fileが作られないことまで確認します。外部LLVM parserが偶然別の解釈をする余地を入口で閉じます。
 
 <!-- walkthrough -->
 ### 9.19 walkthrough 58: pointer resultのaddress space mismatchを止める
 
-fragment resultが`ptr addrspace(10)`なのにMIR contractがdefault `ptr`なら、同じaddress bit幅でも別型です。無条件`addrspacecast`を挿入せず、許可された明示変換がなければblocking diagnosticにします。address spaceはGC、capability、memory regionなどの意味を持ちうるため、幅だけで同一視できません。
+fragment resultが`ptr addrspace(10)`であるのに対しMIR contractがdefault `ptr`なら、同じaddress bit幅でも別型です。無条件の`addrspacecast`を挿入せず、許可された明示変換がなければblocking diagnosticにします。address spaceはGC、capability、memory regionなどの意味を持ちうるため、幅だけで同一視できません。
 
 ### 9.20 FFI loweringはcallee名よりABI計画を作る
 
 `FfiCallSignature`はextern name、calling convention、argument/return `RemlType`、variadic flagを持ちます。`FfiLowering::lower_call`は型layoutを計算し、表示用signature、`FfiStubPlan`、audit tagsを持つ`LoweredFfiCall`を返します。ここで重要なのは、call instruction一行より、target triple、platform、architecture、ABI、ownership、register save areaを固定する計画です。
 
-FFIはsource型が同じでもplatform ABIで渡し方が違いうります。小aggregateをregisterで渡すかmemoryへ置くか、variadic callでfloating argumentをどう扱うか、stack alignment、return ownershipをどう記録するかが問題になります。現行実装がすべてのABI分類を完備していると仮定せず、planとtestが保証する範囲を読みます。
+FFIはsource型が同じでもplatform ABIによって渡し方が異なりえます。小aggregateをregisterで渡すかmemoryへ置くか、variadic callでfloating argumentをどう扱うか、stack alignmentやreturn ownershipをどう記録するかが問題になります。現行実装がすべてのABI分類を完備していると仮定せず、planとtestが保証する範囲を読みます。
 
 <!-- walkthrough -->
 ### 9.21 walkthrough 59: variadic `printf`署名を保持する
@@ -749,12 +749,12 @@ unit testはLinux GNU/System Vで`printf`、fixed argument I32、return I32、`v
 
 ### 9.22 register save areaを監査情報として残す
 
-Apple targetsでは既定の`RegisterSaveArea`がGPR 8×8 byte、vector 8×16 byte、stack alignment 16などを持ちます。これはvariadic/bridge stubがregister引数を保存する必要のあるABI場面を説明します。値をhard-codeするだけでなく、stub planのtagsへ展開し、生成物がどの仮定で作られたかを後から調べられます。
+Apple targetsでは既定の`RegisterSaveArea`がGPR 8×8 byte、vector 8×16 byte、stack alignment 16などを持ちます。これはvariadic/bridge stubがregister引数を保存する必要のあるABI場面を説明します。値をhard-codeするだけでなく、stub planのtagsへ展開することで、生成物がどの仮定で作られたかを後から調べられます。
 
 <!-- walkthrough -->
 ### 9.23 walkthrough 60: ownershipをstub planへ通す
 
-foreign pointer returnを誰が解放するかは、LLVM型`ptr`から分かりません。`FfiStubPlan.ownership`とbridge metadataのreturn ownership/wrap/release handler/RC adjustmentが、その契約を監査可能にします。現状`release_handler = none`なら、「自動で正しく解放される」と解釈せず、まさにhandlerがないという事実として読みます。
+foreign pointer returnを誰が解放するかは、LLVM型`ptr`からは分かりません。`FfiStubPlan.ownership`とbridge metadataのreturn ownership/wrap/release handler/RC adjustmentが、その契約を監査可能にします。現状`release_handler = none`なら、「自動で正しく解放される」と解釈せず、まさにhandlerがないという事実として読みます。
 
 <!-- anchor: llvm-debug-bridge-metadata -->
 
@@ -762,15 +762,15 @@ foreign pointer returnを誰が解放するかは、LLVM型`ptr`から分かり�
 
 ### 10.1 debug metadataは実行命令と別の情報面である
 
-debug metadataはsource file、line/columnまたはspan、function、parameter、local variable、instruction location、type labelをLLVM IRへ付けます。最適化やdebuggerはこれを利用するが、通常はmetadataを除いてもprogramの計算意味は変わりません。したがってmetadata生成はcodegenの命令順を壊さず、生成済みsnapshotへ対応を付加するcrate-private処理として分離されています。
+debug metadataはsource file、line/columnまたはspan、function、parameter、local variable、instruction location、type labelをLLVM IRへ付けます。最適化やdebuggerはこれを利用しますが、通常はmetadataを除いてもprogramの計算意味は変わりません。したがってmetadata生成はcodegenの命令順を壊さず、生成済みsnapshotへ対応を付加するcrate-private処理として分離されています。
 
-「意味を変えない」は「間違ってもよい」ではありません。誤ったvariable locationはdebuggerで別値を表示し、source-level steppingを壊します。特にSSA temporaryとsource localの寿命、aggregate field、inlined/generated lambda、wrapperでは、名前の一致だけで対応させられません。
+「意味を変えない」は「間違ってもよい」ではありません。誤ったvariable locationはdebuggerで別の値を表示し、source-level steppingを壊します。特にSSA temporaryとsource localの寿命、aggregate field、inlined/generated lambda、wrapperでは、名前の一致だけでは対応付けられません。
 
 ### 10.2 `DebugMetadataContext`の入力を三層に分ける
 
-第一にMIR debug infoがsource file、span、expr id、bindingを供給します。第二にgenerated functionがLLVM block/instructionとexpr id対応を持ちます。第三にtarget/type mappingがdebug type labelやpointer幅を決めます。`apply_debug_metadata_to_snapshot`はこれらを合わせ、function attachment、parameter/local declaration、instruction `!dbg`を組み込みます。
+第一にMIR debug infoがsource file、span、expr id、bindingを供給します。第二にgenerated functionがLLVM block/instructionとexpr idの対応を持ちます。第三にtarget/type mappingがdebug type labelやpointer幅を決めます。`apply_debug_metadata_to_snapshot`はこれらを合わせ、function attachment、parameter/local declaration、instruction `!dbg`を組み込みます。
 
-debug moduleがIR textを解析するhelperを多く持つのは、現行codegenが構造化命令とrender済み断片の両方を扱うためです。`parse_llvm_result_type`、parameter list split、identifier sanitization、instruction line判定は、braceやcommaを単純splitして壊さないようにします。ただし長期的には構造化IR側へ情報を保つ方が堅牢であり、text parser部分は変更時の注意点です。
+debug moduleがIR textを解析するhelperを多く持つのは、現行codegenが構造化命令とrender済み断片の両方を扱うためです。`parse_llvm_result_type`、parameter list split、identifier sanitization、instruction line判定は、braceやcommaで単純にsplitして壊さないようにしています。ただし長期的には構造化IR側に情報を保つほうが堅牢であり、text parser部分は変更時の注意点です。
 
 <!-- walkthrough -->
 ### 10.3 walkthrough 61: parameterへdebug variableを付ける
@@ -780,7 +780,7 @@ MIR parameter xのname、type token、spanを取り、generated functionのLLVM 
 <!-- walkthrough -->
 ### 10.4 walkthrough 62: instructionへexpr id由来locationを付ける
 
-`classify`のadd命令がMIR expr id 7から生成されたなら、`llvm_instruction_debug_expr_ids`の対応からsource spanを得て`!dbg` attachmentを付けます。一つのexprからcompare、branch、coercionなど複数命令が出る場合、同locationを共有できます。逆にphiのような合成命令は特定exprまたはmerge位置へ付け、存在しないsource lineを捏造しません。
+`classify`のadd命令がMIR expr id 7から生成されたなら、`llvm_instruction_debug_expr_ids`の対応からsource spanを得て`!dbg` attachmentを付けます。一つのexprからcompare、branch、coercionなど複数命令が出る場合、同じlocationを共有できます。逆にphiのような合成命令は特定exprまたはmerge位置へ付け、存在しないsource lineを捏造しません。
 
 ### 10.5 type labelの正規化
 
@@ -788,7 +788,7 @@ debugger向け型名はLLVM spellingをそのまま表示するより、RemlのI
 
 ### 10.6 bridge metadataはFFI計画の監査投影である
 
-`BridgeMetadataContext`はtarget machineからtarget/platformを固定し、FFI stub planを順に記録します。各stubは1始まりのindex、extern name、生成stub/thunk symbol、target、calling convention、ABI、ownership、return handling、register save area tagsを持ちます。snapshotには`reml.bridge.*`、auditには`audit.bridge.*`として出ります。
+`BridgeMetadataContext`はtarget machineからtarget/platformを固定し、FFI stub planを順に記録します。各stubは1始まりのindex、extern name、生成stub/thunk symbol、target、calling convention、ABI、ownership、return handling、register save area tagsを持ちます。snapshotには`reml.bridge.*`、auditには`audit.bridge.*`として出力されます。
 
 ```mermaid
 flowchart LR
@@ -802,28 +802,28 @@ flowchart LR
 <!-- walkthrough -->
 ### 10.7 walkthrough 63: extern名を安全なstub symbolへする
 
-extern nameにdot、dash、空白などがあれば、alphanumericとunderscore以外をunderscoreへ変え、`reml_bridge_stub_<name>_<index>`を作ります。空名は`stub`へfallbackするが、extern signature入口が空名を拒否すべきです。sanitizationはidentity validationの代替ではありません。同じsanitize結果になる二名もindexで衝突を避けるが、監査にはoriginal extern nameを残します。
+extern nameにdot、dash、空白などがあれば、alphanumericとunderscore以外をunderscoreへ変え、`reml_bridge_stub_<name>_<index>`を作ります。空名は`stub`へfallbackしますが、extern signatureの入口で空名を拒否すべきです。sanitizationはidentity validationの代替ではありません。同じsanitize結果になる二つの名前もindexで衝突を避けますが、監査にはoriginal extern nameを残します。
 
 <!-- walkthrough -->
 ### 10.8 walkthrough 64: metadata値から改行を除く
 
-auditのkey/valueを一行形式へ出すとき、外部名やownership文字列に改行が入れば偽のentryを注入できます。`sanitize_value`はtrimし、CR/LFをspaceへ置換します。これはLLVM symbolの安全化とは別で、ログ境界の構造を守ります。制御文字全般や長さ制限など追加hardening余地は、現在の保証と分けて記します。
+auditのkey/valueを一行形式で出力するとき、外部名やownership文字列に改行が入れば偽のentryを注入できます。`sanitize_value`はtrimし、CR/LFをspaceへ置換します。これはLLVM symbolの安全化とは別で、ログ境界の構造を守ります。制御文字全般や長さ制限など追加のhardeningの余地は、現在の保証と分けて記します。
 
 ### 10.9 metadata透過の失敗を計算結果とどう扱うか
 
-debug metadataだけの生成失敗でprogram semanticsが正しい場合にpublishを止めるかはproduct policyです。一方、bridge ownership metadataの欠落は安全監査やruntime handoffへ影響しうります。本実装を読むときは、metadata fieldごとに必須性を確認し、「metadataだから全部optional」とまとめません。snapshot testは存在と内容を固定し、Verifier/auditは必要な情報を別経路でも記録します。
+debug metadataの生成だけが失敗し、program semanticsは正しい場合にpublishを止めるかどうかはproduct policyです。一方、bridge ownership metadataの欠落は安全監査やruntime handoffに影響しえます。本実装を読むときは、metadata fieldごとに必須性を確認し、「metadataだから全部optional」とまとめません。snapshot testは存在と内容を固定し、Verifier/auditは必要な情報を別経路でも記録します。
 
 <!-- anchor: llvm-diagnostics-verification -->
 
 ### 現行補足――Cycle 5追補: FFI bridge symbolを登録順から切り離す {#cycle5-v11-bridge-identity}
 
-bridge metadataの旧symbolは`extern_name`をsanitizeし、末尾へ`index + 1`を付けたということです。同じ二planでもcollectorへ渡す順序が逆ならsymbolが変わります。これはprogram意味ではなく走査順がartifact identityへ漏れる例であり、incremental cache、snapshot、監査差分を不必要に揺らします。
+bridge metadataの旧symbolは`extern_name`をsanitizeし、末尾に`index + 1`を付けていました。同じ二つのplanでもcollectorへ渡す順序が逆ならsymbolが変わります。これはprogramの意味ではなく走査順がartifact identityに漏れる例であり、incremental cache、snapshot、監査差分を不必要に揺らします。
 
-現行実装はplanから正準fingerprintを作ります。extern name、target triple、platform、arch、calling convention、ABI、ownership、register save areaのkey/valueを並べ、keyとvalueの長さも符号化します。単純なseparator連結では、値自身がseparatorを含む時に異なるplanが同じ文字列へなるからです。このfingerprintへversion付きFNV-1a 64-bitを適用し、16進stable IDをstub/thunk symbolのsuffixにします。
+現行実装はplanから正準fingerprintを作ります。extern name、target triple、platform、arch、calling convention、ABI、ownership、register save areaのkey/valueを並べ、keyとvalueの長さも符号化します。単純なseparator連結では、値自身がseparatorを含むときに異なるplanが同じ文字列になるからです。このfingerprintにversion付きFNV-1a 64-bitを適用し、16進stable IDをstub/thunk symbolのsuffixにします。
 
 同じfingerprintは同じ契約としてdedupeします。異なるfingerprintが同じstable IDへ到達した場合は、確率が低いという理由で続行せず`BridgeMetadataError`にします。codegenは`backend.ffi.bridge.identity_collision`をpublish-blocking diagnosticへ変換します。hashを暗号学的identifierと誤解せず、「短い名前へ縮約するが、衝突は元fingerprintで検査する」という二層構造で読みます。
 
-metadata versionは2です。snapshot生成時にはstubをstable ID順へ並べ、その後で表示用indexを付けます。登録順を反転した二contextのsnapshotが完全一致するtestと、同一planを二度登録して一件だけ残るtestが、symbolだけでなく出力順も固定します。
+metadata versionは2です。snapshot生成時にはstubをstable ID順に並べ、その後で表示用indexを付けます。登録順を反転した二つのcontextのsnapshotが完全一致するtestと、同一planを二度登録して一件だけ残るtestが、symbolだけでなく出力順も固定します。
 
 ## 11　生成できたIRと公開してよいIRを分ける
 
@@ -835,19 +835,19 @@ compilerが最初の未知式で即座に停止すると、利用者は一箇所
 
 ### 11.2 構造化診断のfieldを読む
 
-`LoweringDiagnostic`にはstable code、severity、function、expr id、source span、expected/actual type、recovery flag、publish flag、人間向けmessageがあります。stable codeはtestとtoolingが機械的に分類し、人間向けmessageは説明を補います。function/expr/spanは同名errorが複数あるときsourceへ戻る座標です。expected/actualは「型が違う」以上に、どの契約をどの値が破ったかを示します。
+`LoweringDiagnostic`にはstable code、severity、function、expr id、source span、expected/actual type、recovery flag、publish flag、人間向けmessageがあります。stable codeはtestとtoolingによる機械的な分類に使い、人間向けmessageは説明を補います。function/expr/spanは同名errorが複数あるときにsourceへ戻るための座標です。expected/actualは「型が違う」以上に、どの契約をどの値が破ったかを示します。
 
-severityとpublish flagを別fieldにする点も重要です。現状Error/InternalErrorは通常blockingだが、概念上はwarningでもpolicyによりpublishを止める場合、errorでも特定のdebug artifactだけ許す場合があります。判定を文字列`error`の検索へ埋め込まず、明示的flagにします。
+severityとpublish flagを別fieldにする点も重要です。現状ではError/InternalErrorが通常blockingですが、概念上はwarningでもpolicyによりpublishを止める場合や、errorでも特定のdebug artifactだけ許す場合があります。判定を文字列`error`の検索に埋め込まず、明示的なflagにします。
 
 <!-- walkthrough -->
 ### 11.3 walkthrough 65: unknown exprをtyped poisonへする
 
-function mainのexpr id 7が未知kindなら、`LoweringDiagnostic::unknown_expr`はcode `backend.lowering.unknown_expr`、expected `supported MIR expression`、actual kind、recovery true、blocking trueを作ります。codegenはexpected LLVM typeに応じたfallback operandで残りのblockを組み立てます。Verifierはこのdiagnosticを外向き`Diagnostic`へ移し、CLIは通常IRを公開しません。
+function mainのexpr id 7が未知kindなら、`LoweringDiagnostic::unknown_expr`はcode `backend.lowering.unknown_expr`、expected `supported MIR expression`、actual kind、recovery true、blocking trueを持つdiagnosticを作ります。codegenはexpected LLVM typeに応じたfallback operandで残りのblockを組み立てます。Verifierはこのdiagnosticを外向き`Diagnostic`へ移し、CLIは通常、IRを公開しません。
 
 <!-- walkthrough -->
 ### 11.4 walkthrough 66: unknown patternをwildcardとして回復しても止める
 
-pattern loweringが未知形を一時的にwildcard扱いすれば、CFGを最後まで構築し他armの問題を見つけられます。しかしwildcardは本来失敗する値まで受理する可能性があります。そのためmessage自体が「wildcardとして回復したがartifactはpublishできない」と明示し、blockingになります。回復戦略の危険性をdiagnostic contractに残した好例です。
+pattern loweringが未知形を一時的にwildcard扱いすれば、CFGを最後まで構築して他のarmの問題を見つけられます。しかしwildcardは本来失敗する値まで受理する可能性があります。そのため、message自体で「wildcardとして回復したがartifactはpublishできない」と明示しつつ、diagnosticはblockingになります。回復戦略の危険性をdiagnostic contractに残した好例です。
 
 ### 11.5 legacy TODOを構造化へ移行する
 
@@ -856,7 +856,7 @@ pattern loweringが未知形を一時的にwildcard扱いすれば、CFGを最�
 <!-- walkthrough -->
 ### 11.6 walkthrough 67: legacy await TODOから座標を保つ
 
-message `internal.backend.todo.await: function=worker expr_id=12`を渡すと、codeは`backend.lowering.todo_await`、function worker、expr id 12になります。testはこの投影を固定します。token formatを変更するならmigration helperとtestを同時に直さなければ、診断は出てもsource座標だけ消えます。
+message `internal.backend.todo.await: function=worker expr_id=12`を渡すと、codeは`backend.lowering.todo_await`、functionはworker、expr idは12になります。testはこの投影を固定します。token formatを変更するときにmigration helperとtestを同時に直さなければ、診断は出てもsource座標だけ消えます。
 
 ### 11.7 target diagnosticはrequestedとobservedを混同しない
 
@@ -867,13 +867,13 @@ target machineを作る判断はrequested targetに従い、host toolchainを実
 <!-- walkthrough -->
 ### 11.8 walkthrough 68: Wasm cross targetをhost mismatchとして拒否しない
 
-macOS arm64上でWasm32を生成するとrequested archとobserved archは異なります。しかしこれはcross targetの意図です。VerifierはWasm固有external symbol、pointer layout、native constructを検査し、host architecture一致を要求しません。native execution laneがhost一致を必要とする判断はV10のorchestration側で行います。
+macOS arm64上でWasm32を生成すると、requested archとobserved archは異なります。しかしこれはcross targetとして意図された状態です。VerifierはWasm固有のexternal symbol、pointer layout、native constructを検査し、host architectureの一致は要求しません。native execution laneがhost一致を必要とする判断はV10のorchestration側で行います。
 
 ### 11.9 `Verifier::verify_module`の検査順を読む
 
 Verifierはまずpublish-blocking lowering diagnosticを外向きdiagnosticへ変換します。次にtarget report、空module、data layout、function layout、Wasm declaration、intrinsic、unstable use、inline asm/LLVM contractなどを検査し、auditを集めます。最後にdiagnosticが空ならpass、あればfailとします。
 
-この順序は、lowering errorがあっても安全に検査できる範囲で追加問題を収集する設計です。後段検査がrecovery IRを本物として過剰解析し、panicしないことも必要になります。internal verifier自身がクラッシュすれば、利用者のprogram errorをcompiler failureへ悪化させます。
+この順序は、lowering errorがあっても安全に検査できる範囲で追加の問題を収集する設計です。後段の検査がrecovery IRを本物とみなして過剰解析し、panicしないことも必要になります。internal verifier自身がクラッシュすれば、利用者のprogram errorをcompiler failureへ悪化させます。
 
 ```mermaid
 flowchart TD
@@ -895,32 +895,32 @@ flowchart TD
 
 ### 11.10 walkthrough 69: empty moduleを通常は拒否する
 
-function一覧が空なら`llvm.module.empty`を出します。ただしconductor専用など、metadataに`module.empty.allowed=conductor`がある場合は許可します。空moduleを常にerrorにするとmetadata-only artifactを作れず、常に許可するとfrontend/integrationがfunctionを落とした事故を見逃します。例外を明示metadataへ限定することで、意図と欠落を分けます。
+function一覧が空なら`llvm.module.empty`を出します。ただしconductor専用など、metadataに`module.empty.allowed=conductor`がある場合は許可します。空moduleを常にerrorにするとmetadata-only artifactを作れず、常に許可するとfrontend/integrationがfunctionを落とした事故を見逃します。例外を明示的なmetadataに限定することで、意図と欠落を分けます。
 
 <!-- walkthrough -->
 ### 11.11 walkthrough 70: data layout空文字列を拒否する
 
-`TargetMachine.data_layout.description`が空なら`target.datalayout.missing`となります。LLVMがhost defaultを補う可能性に頼りません。host defaultはcross targetと一致しないからです。IR headerへ空または欠落layoutを出す前に、backend target contractの不備として止めます。
+`TargetMachine.data_layout.description`が空なら`target.datalayout.missing`となります。LLVMがhost defaultを補う可能性には頼りません。host defaultはcross targetと一致しないからです。IR headerへ空または欠落したlayoutを出す前に、backend target contractの不備として止めます。
 
 ### 11.12 Wasm external symbolをclassifyする
 
-Wasm moduleはhost native libraryを直接linkするnative executableではありません。VerifierはLLVM declarationからsymbolを取り、runtime registryでPortableCore、WasiImportなどのtarget classを調べます。Wasm unknown targetではPortableCoreだけ、WASI P2では初期support registryに載るWASI importも許します。分類不能で実際に参照されるexternal symbolはnative FFI edgeとして拒否します。
+Wasm moduleはhost native libraryを直接linkするnative executableではありません。VerifierはLLVM declarationからsymbolを取り、runtime registryでPortableCore、WasiImportなどのtarget classを調べます。Wasm unknown targetではPortableCoreだけを許し、WASI P2では初期support registryに載るWASI importも許します。分類不能で実際に参照されるexternal symbolはnative FFI edgeとして拒否します。
 
-未参照のconstructor declarationをすべてnative FFIと誤認しない工夫もあります。大文字始まりのReml constructor namingや、identifier resolutionが残した未使用宣言を見分けます。一方、分類不能symbolがfunction IRから参照されるなら`target.wasm.native_ffi_unsupported`となります。文字列prefixだけで許可せず、registryと参照事実を合わせます。
+未参照のconstructor declarationをすべてnative FFIと誤認しない工夫もあります。大文字始まりのReml constructor namingや、identifier resolutionが残した未使用宣言を見分けます。一方、分類不能なsymbolがfunction IRから参照されるなら`target.wasm.native_ffi_unsupported`となります。文字列prefixだけで許可せず、registryと参照事実を合わせて判定します。
 
 <!-- walkthrough -->
 ### 11.13 walkthrough 71: portable runtime symbolをCore Wasmで許す
 
-declarationがregistry上PortableCoreで、generated functionがcallしているなら、Wasm32 unknownでも許可します。portableとはそのsymbolのimplementationまたはimport surfaceがCore artifact契約に含まれるという意味で、host libraryを偶然見つけられるという意味ではありません。V10のCore buildが最終surface validatorで再確認します。
+declarationがregistry上でPortableCoreであり、generated functionがcallしているなら、Wasm32 unknownでも許可します。portableとはそのsymbolのimplementationまたはimport surfaceがCore artifact契約に含まれるという意味で、host libraryを偶然見つけられるという意味ではありません。V10のCore buildが最終surface validatorで再確認します。
 
 <!-- walkthrough -->
 ### 11.14 walkthrough 72: 未分類native symbolをWasmで拒否する
 
-extern `host_secret`をcallするIRがありregistry classがない場合、Verifierはtarget tripleとsymbolをextensionに持つdiagnosticを作ります。constructor風未参照宣言の例外は適用されません。これにより、nativeで動いたprogramをtripleだけWasmへ変え、ambient host functionに依存するartifactを作ることを防ぎます。
+extern `host_secret`をcallするIRがあり、registry classがない場合、Verifierはtarget tripleとsymbolをextensionに持つdiagnosticを作ります。constructor風の未参照宣言に対する例外は適用されません。これにより、nativeで動いたprogramをtripleだけWasmへ変え、ambient host functionに依存するartifactを作ることを防ぎます。
 
 ### 11.15 inline asm register conflictを局所文字列検査で終えない
 
-constraintの有効性は、空白/comma、numeric tied operand、explicit register、clobber、target register classを調べます。さらに同じregisterを競合するinput/outputへ割り当てていないか、stack pointerなどreserved registerを使っていないかを見ます。`canonical_register`はx86のaliasを同じ物理registerへ正規化し、表記が違う競合を検出します。
+constraintの有効性検査では、空白/comma、numeric tied operand、explicit register、clobber、target register classを調べます。さらに同じregisterを競合するinput/outputへ割り当てていないか、stack pointerなどのreserved registerを使っていないかを見ます。`canonical_register`はx86のaliasを同じ物理registerへ正規化し、表記が違う競合を検出します。
 
 <!-- walkthrough -->
 ### 11.16 walkthrough 73: `%rax`と`eax`の競合を見つける
@@ -929,20 +929,20 @@ x86で一方が`rax`、他方が`eax`を要求しても、独立registerでは�
 
 ### 11.17 auditはpass/failの理由を再構成する材料である
 
-Verifierはsource command相当、triple、ABI、data layout、reloc model、target description、module名、compiler名、requested/observed payload、intrinsic、unstable、inline fragment、bridge metadataなどをrecordします。最後に`audit.verdict`をpass/failで置きます。auditはdiagnosticの代替ではありません。diagnosticは問題を伝え、auditは判断条件と利用機能を追跡します。
+Verifierはsource command相当、triple、ABI、data layout、reloc model、target description、module名、compiler名、requested/observed payload、intrinsic、unstable、inline fragment、bridge metadataなどをrecordします。最後に`audit.verdict`にpass/failを記録します。auditはdiagnosticの代替ではありません。diagnosticは問題を伝え、auditは判断条件と利用機能を追跡します。
 
 `AuditLog::record_value`がJSON valueを保持できるのは、feature/capability listを人間向け一行へ潰さず構造化して渡すためです。順序が意味を持たない集合はcanonical化し、同一buildでaudit diffが揺れないようにします。
 
 <!-- walkthrough -->
 ### 11.18 walkthrough 74: failureでもtarget条件をauditに残す
 
-unknown exprでpassしないmoduleでも、triple、ABI、data layout、module名をauditへ残します。これにより「同じerrorがWasm32だけで起きる」といった比較ができます。failureだからauditを空にすると、再現に必要な条件が最も必要な場面で失われます。
+unknown exprでpassしないmoduleでも、triple、ABI、data layout、module名をauditへ残します。これにより「同じerrorがWasm32だけで起きる」といった比較ができます。failureだからといってauditを空にすると、再現のための条件が最も必要な場面で失われます。
 
 ### 11.19 internal VerifierとLLVM verifierは別物である
 
-Remlの`Verifier`はMIR contract、target policy、metadata、known LLVM fragmentの整合を検査します。一方、LLVMの`opt -passes=verify`や`llc`は、LLVM IR自体の型、dominance、instruction/terminator、target codegen可能性をより完全に知ります。internal passだけでLLVMの全不変条件を再実装する必要はないが、外部toolを呼ぶ前にReml固有の文脈で良いdiagnosticを出す価値があります。
+Remlの`Verifier`はMIR contract、target policy、metadata、known LLVM fragmentの整合を検査します。一方、LLVMの`opt -passes=verify`や`llc`は、LLVM IR自体の型、dominance、instruction/terminator、target codegen可能性をより完全に把握しています。internal passだけでLLVMの全不変条件を再実装する必要はありませんが、外部toolを呼ぶ前にReml固有の文脈で良いdiagnosticを出す価値があります。
 
-CLIはnative unstable fragmentを含む場合など、LLVM 19 tool versionを確認し、external gateをtimeout付きで実行します。LLVM errorのlineから直前の`; reml.native ...` markerを探し、source fragmentへ対応付けます。tool stderrをそのまま見せるだけより、どのnative constructが原因かを示せます。
+CLIはnative unstable fragmentを含む場合などに、LLVM 19 tool versionを確認し、external gateをtimeout付きで実行します。LLVM errorのlineから直前の`; reml.native ...` markerを探し、source fragmentへ対応付けます。tool stderrをそのまま見せるだけに比べ、どのnative constructが原因かを示せます。
 
 <!-- walkthrough -->
 
@@ -953,11 +953,11 @@ CLIはnative unstable fragmentを含む場合など、LLVM 19 tool versionを確
 <!-- walkthrough -->
 ### 11.21 walkthrough 76: LLVM tool version 18を拒否する
 
-tool自体が存在してもversion出力に`version 19.`がなければ`native.llvm.toolchain.version_unsupported`となります。version違いでparser/verifier挙動が変わり、test済み条件とずれるからです。PATH先頭の任意`opt`を無条件利用せず、`REML_*` overrideとversion gateを組にします。
+tool自体が存在してもversion出力に`version 19.`がなければ`native.llvm.toolchain.version_unsupported`となります。version違いでparser/verifierの挙動が変わり、test済み条件とずれるからです。PATH先頭の任意の`opt`を無条件に利用せず、`REML_*` overrideとversion gateを組にします。
 
 ### 11.22 timeoutは不正IRとtool hangを分ける
 
-external toolはsubprocessなので、入力により長時間停止する、pipeを閉じない、環境問題でhangする可能性があります。CLIの`run_with_timeout`は10ms刻みでpollし、期限でkill/waitして`timeout`を返します。これはV10の一般process supervisionほど完全なprocess group管理ではないが、backend verificationが無期限にCLIを止めないための局所防御です。
+external toolはsubprocessなので、入力により長時間停止したり、pipeを閉じなかったり、環境問題でhangしたりする可能性があります。CLIの`run_with_timeout`は10ms刻みでpollし、期限に達するとkill/waitして`timeout`を返します。これはV10の一般process supervisionほど完全なprocess group管理ではありませんが、backend verificationが無期限にCLIを止めないための局所防御です。
 
 ### 11.23 `emit-on-error`の使いどころ
 
@@ -966,7 +966,7 @@ nonpublishable IRは、phi、type、marker、declarationを開発者が調べる
 <!-- walkthrough -->
 ### 11.24 walkthrough 77: unknown exprのdebug IRを読む
 
-CLI testはunknown expr入力をdefaultで実行するとexit 1かつfileなし、`--emit-on-error`ではexit 1のままfileあり、内容にfailure markerがあることを確認します。開発者はtyped fallbackがどのblockへ入ったかを見られるが、そのIRを「backendが対応した」と解釈しません。診断を消さずにfallbackだけ改善してもG5を通りません。
+CLI testはunknown expr入力をdefaultで実行するとexit 1かつfileなし、`--emit-on-error`ではexit 1のままfileがあり、内容にfailure markerがあることを確認します。開発者はtyped fallbackがどのblockへ入ったかを見られますが、そのIRを「backendが対応した」とは解釈しません。診断を消さずにfallbackだけ改善してもG5を通りません。
 
 <!-- anchor: llvm-runtime-link-publish -->
 
@@ -993,7 +993,7 @@ runtime library missing、Rust runtime missing、unsupported platform、command 
 
 ### 12.3 runtime library discoveryのprecedence
 
-`find_runtime_library`はまず`REML_RUNTIME_PATH`を見て、存在すれば採用し、その後repository/build/installの既定候補を順に調べます。Rust runtimeも別の`REML_RUST_RUNTIME_PATH`と候補を持ちます。環境変数が設定されていてもpathが存在しなければ、既定候補へ進んだ後、errorにenv値と全候補を含めます。
+`find_runtime_library`はまず`REML_RUNTIME_PATH`を見て、存在すれば採用し、なければrepository/build/installの既定候補を順に調べます。Rust runtimeも別の`REML_RUST_RUNTIME_PATH`と候補を持ちます。環境変数が設定されていてもpathが存在しなければ既定候補へ進み、見つからない場合はerrorにenv値と全候補を含めます。
 
 「envが設定されたら存在しなくても即失敗」とする設計もあり得ます。現行はfallbackを許すため、typoしたoverrideが既定libraryで動く可能性があります。再現性を厳格にするmodeを追加するなら、このprecedenceとdiagnosticを変更対象にします。
 
@@ -1004,7 +1004,7 @@ unit testはtemporary dummy archiveを作り、`REML_RUNTIME_PATH`へ設定し�
 
 ### 12.5 `llc` commandを最小に保つ
 
-`compile_ir_with_llc`は`REML_LLC`または`llc`を選び、`-filetype=obj <ir> -o <obj>`を実行します。optimizationやtarget optionの多くはIR headerと前段target machineで固定済みです。失敗時はstdout/stderrをtrimして`CommandFailed`へします。CLI側のversion gateと直接API利用側の挙動が完全に同じかは注意が必要で、public `compile_ir_with_llc`単体は示されたcode上version checkを内包しません。
+`compile_ir_with_llc`は`REML_LLC`または`llc`を選び、`-filetype=obj <ir> -o <obj>`を実行します。optimizationやtarget optionの多くはIR headerと前段target machineで固定済みです。失敗時はstdout/stderrをtrimして`CommandFailed`にします。CLI側のversion gateと直接API利用側の挙動が完全に同じかは注意が必要で、public `compile_ir_with_llc`単体は示されたcode上ではversion checkを内包しません。
 
 <!-- walkthrough -->
 ### 12.6 walkthrough 79: llc failureでlinkerを起動しない
@@ -1013,23 +1013,23 @@ unit testはtemporary dummy archiveを作り、`REML_RUNTIME_PATH`へ設定し�
 
 ### 12.7 static library順序に意味がある
 
-Unix linkerはarchiveを左から走査し、その時点で必要なobjectを取り出すことがあります。生成object、Rust runtime、native runtimeの順序は任意ではありません。commentはRust staticlibがbuild scriptでnative objectも含みうるため、Rust archiveを先に置き、含まれない配布形態だけnative archiveで補い、parser ABIの重複symbolを避ける意図を説明します。
+Unix linkerはarchiveを左から走査し、その時点で必要なobjectを取り出すことがあります。生成object、Rust runtime、native runtimeの順序は任意ではありません。commentでは、Rust staticlibがbuild scriptでnative objectも含みうるため、Rust archiveを先に置き、含まれない配布形態だけnative archiveで補うことでparser ABIの重複symbolを避ける意図を説明しています。
 
 unit testが単に「両pathを含む」だけでなく、Rust archive indexがnative archiveより前であることを確認するのはこのためです。link argumentの並べ替えをformatting cleanupとして行ってはいけません。
 
 <!-- walkthrough -->
 ### 12.8 walkthrough 80: Linux link commandを組む
 
-programは`clang`、argumentはobject、Rust runtime、native runtime、Unicode casefold symbolの強制参照、`-o` output、`-lc`、`-lm`となります。強制参照はarchiveから必要objectが落とされないようにします。実際のLinux環境で全symbolが解決しprogramが動くかはcommand construction testだけでは保証しません。
+programは`clang`、argumentはobject、Rust runtime、native runtime、Unicode casefold symbolの強制参照、`-o` output、`-lc`、`-lm`となります。強制参照は、archiveから必要なobjectが落とされないようにするためのものです。実際のLinux環境で全symbolが解決しprogramが動くかは、command construction testだけでは保証しません。
 
 ### 12.9 macOSのSDKとframework
 
-macOSでは`SDKROOT`があれば使い、なければ`xcrun --show-sdk-path`を試します。得られれば`-isysroot`とlinker `-syslibroot`を付けます。CoreFoundation、CoreServices、System library、先頭underscoreを持つ強制symbolなど、Darwin固有のargumentがあります。SDK discovery失敗時にcommand生成自体は進む場合があり、実linkでtoolchain defaultが補うか失敗します。
+macOSでは`SDKROOT`があれば使い、なければ`xcrun --show-sdk-path`を試します。pathが得られれば`-isysroot`とlinkerの`-syslibroot`を付けます。CoreFoundation、CoreServices、System library、先頭underscoreを持つ強制symbolなど、Darwin固有のargumentがあります。SDK discovery失敗時にcommand生成自体は進む場合があり、実linkでtoolchain defaultに補われるか、失敗します。
 
 <!-- walkthrough -->
 ### 12.10 walkthrough 81: macOS commandをargument順で検査する
 
-unit testはclang program、object/runtime paths、Rust archiveが先、output、`-lSystem`、CoreFoundation/CoreServicesを確認します。test環境のSDKROOTによって追加argumentが変わりうるため、可変部分を過剰固定しません。framework spellingの誤りやarchive順序は固定します。
+unit testはclang program、object/runtime paths、Rust archiveが先に来ること、output、`-lSystem`、CoreFoundation/CoreServicesを確認します。test環境のSDKROOTによって追加argumentが変わりうるため、可変部分を過剰に固定しません。一方で、framework spellingの誤りを防ぐため、framework名やarchive順序は固定します。
 
 ### 12.11 Windowsはlinker driverとlibrary ecosystemが違う
 
@@ -1041,13 +1041,13 @@ Windowsは`clang-cl`または`REML_CLANG_CL`を使い、`-fuse-ld=lld`、`/Fe:`�
 
 backendがIRへdeclareするruntime symbolは、native archiveが定義するsymbol集合と自動的に同じになるわけではありません。feature、weak fallback、Rust export、C wrapper、platform stubにより、同名でも到達条件が異なります。Cycle 2のparity checkerはheader、Rust extern/export、native definitionを抽出し、単純な差集合ではなく`declared-only`、`defined-only`、`feature-unreachable`へ分類します。
 
-説明可能な差分はallowlistへ置くが、各entryは理由、owner、期限、再開条件を持ちます。期限なしの「既知差分」は新しいdriftを永久に隠すため認めません。現行hostではdeclared-only 2、defined-only 301、feature-unreachable 12が分類済みで、unexplainedとstaleは0です。この大きいdefined-only数は即削除対象ではなく、backendが利用しないruntime surfaceも同じarchiveにあることを示します。
+説明可能な差分はallowlistへ置きますが、各entryは理由、owner、期限、再開条件を持ちます。期限なしの「既知差分」は新しいdriftを永久に隠すため認めません。現行hostではdeclared-only 2、defined-only 301、feature-unreachable 12が分類済みで、unexplainedとstaleは0です。この大きいdefined-only数は即削除対象を意味するわけではなく、backendが利用しないruntime surfaceも同じarchiveにあることを示します。
 
 ORC entryの構造検査はbackend verificationの次にあるconsumer-side ABI gateです。LLVM moduleとしてvalidでも、executionが`extern "C" fn(i32, *mut c_void) -> i32`相当としてcastするentryが別signatureなら安全ではありません。したがってbackend module verification、ABI inventory、execution entry validationは重複ではなく、IR構造、repository surface、実呼出型という別の契約を守る三層です。
 
 ### 12.12 walkthrough 82: Windows output pathを`/Fe:`へする
 
-`C:\temp\result.exe`は一つの`/Fe:C:\temp\result.exe` argumentになります。shell command文字列を組み立てず`Command`へ`OsString`を渡すため、空白を含むpathのquote規則をshellへ委ねずに済みます。testはpcre2 libraryも含むことを確認するが、VCPKGの実在やABI versionまでは確認しません。
+`C:\temp\result.exe`は一つの`/Fe:C:\temp\result.exe` argumentになります。shell command文字列を組み立てず`Command`へ`OsString`を渡すため、空白を含むpathのquote規則をshellへ委ねずに済みます。testはpcre2 libraryも含むことを確認しますが、VCPKGの実在やABI versionまでは確認しません。
 
 ### 12.13 temporary objectのcleanup
 
@@ -1055,25 +1055,25 @@ ORC entryの構造検査はbackend verificationの次にあるconsumer-side ABI 
 
 ### 12.14 runtime linkとV10 orchestrationの境界
 
-このmoduleはcommand生成と同期実行を提供するが、cache key、transactional publish、timeout/signal正規化、engine outcomeはV10のexecution crateが所有します。直接`link_with_runtime`を呼べば、V10と同じ完全な監督が自動的に得られるわけではありません。重複するprocess logicを統合する変更は可能だが、public APIとtest範囲を確認して行います。
+このmoduleはcommand生成と同期実行を提供しますが、cache key、transactional publish、timeout/signal正規化、engine outcomeはV10のexecution crateが所有します。直接`link_with_runtime`を呼んでも、V10と同じ完全な監督が自動的に得られるわけではありません。重複するprocess logicを統合する変更は可能ですが、public APIとtest範囲を確認して行います。
 
 ## 13　テストを層ごとの保証として読む
 
 ### 13.1 2026年8月10日の全suite再実行
 
-本巻の執筆中に次を実行したということです。
+本巻の執筆中に次を実行しました。
 
 ```console
 cargo test --manifest-path compiler/backend/llvm/Cargo.toml -- --nocapture
 ```
 
-終了codeは0でした。library unitは110件中108 pass、2 ignoredということです。CLI integrationは21 pass、public boundaryは3 pass、plugin metadata passthroughは4 passということです。doc testは103件中101 pass、2 ignoredでした。したがって実行されたpassは合計237件です。ignored 4件はlibraryのMIR path dump 2件とbridge metadataの準備fixtureを要するdoc example 2件で、成功へ数えません。
+終了codeは0でした。library unitは110件中108 pass、2 ignoredでした。CLI integrationは21 pass、public boundaryは3 pass、plugin metadata passthroughは4 passでした。doc testは103件中101 pass、2 ignoredでした。したがって実行されたpassは合計237件です。ignored 4件はlibraryのMIR path dump 2件とbridge metadataの準備fixtureを要するdoc example 2件で、成功には数えません。
 
 この件数は以前の調査packetに記録された108 unitと差があります。現行sourceではunit総数が110へ増えた一方、passは引き続き108です。計画書は過去の数字を転記せず、今回の実測をcurrent evidenceとして使います。
 
 ### 13.2 unit testが得意なこと
 
-unit testは一つのhelperや局所不変条件を高速に固定します。data layoutのaddress space fallback、tuple末尾padding、Wasm pointer幅、unstable属性の厳密parse、variadic flag、link argument順、diagnostic field、register constraintなどです。失敗時に原因へ近いが、MIR fileからCLI outputまで同じ経路を通るとは限りません。
+unit testは一つのhelperや局所不変条件を高速に固定します。data layoutのaddress space fallback、tuple末尾padding、Wasm pointer幅、unstable属性の厳密parse、variadic flag、link argument順、diagnostic field、register constraintなどです。失敗時に原因へ近いですが、MIR fileからCLI outputまで同じ経路を通るとは限りません。
 
 codegen unit testの多くが`*_recovery_records_publish_blocking_diagnostic`という名前を持つことは設計の中心を示します。numeric zero、empty string、missing capture/guard/body、unsupported call arg/callee/collection/record、typed poisonなど、fallback値の存在だけでtestを終えず、blocking diagnosticを必須にします。
 
@@ -1084,7 +1084,7 @@ codegen unit testの多くが`*_recovery_records_publish_blocking_diagnostic`と
 
 ### 13.4 CLI testが固定する三種類の出口
 
-CLI integrationはtemporary MIR fileとoutput pathを使い、process status、stderr、fileの有無、IR contentを確認します。valid MIRはexit 0でIRありということです。schema/envelope/payload契約違反はexit 2でIRなしということです。lowering/verification failureはexit 1で通常IRなし、emit-on-errorだけmarked IRありということです。この三分類はlibrary unitだけでは保証できないpublic behaviorです。
+CLI integrationはtemporary MIR fileとoutput pathを使い、process status、stderr、fileの有無、IR contentを確認します。valid MIRはexit 0でIRあり、schema/envelope/payload契約違反はexit 2でIRなし、lowering/verification failureはexit 1で通常はIRなし（emit-on-errorのときだけmarked IRあり）です。この三分類はlibrary unitだけでは保証できないpublic behaviorです。
 
 function、pattern、effect handler、extern/native、conductor/plugin/debug envelopeのinvalid caseを別testにしているため、あるpreflight refactorが別envelopeを寛容にしてしまう事故を検出できます。test名が一件でも、table/loopで複数invalid fixtureを試すことがあるので、件数とcase数を同一視しません。
 
@@ -1097,7 +1097,7 @@ function、pattern、effect handler、extern/native、conductor/plugin/debug env
 
 `backend_public_boundary.rs`は外部crateとして公開APIを使い、checked-in LLVM goldenと代表literal loweringを比較し、runtime symbol/native feature contractがfacadeから見えることを確認します。内部moduleを移動してもpublic use pathが保たれるか、line ending以外を過剰normalizeせずgolden差分を検出できるかが対象です。
 
-golden testは強いが、期待fileも同時に誤更新すれば意味を失います。差分レビューでは「なぜIRが変わったか」をMIR、target、ABI、diagnosticの観点で説明し、format変更と意味変更を分けます。
+golden testは強いですが、期待fileも同時に誤更新すれば意味を失います。差分レビューでは「なぜIRが変わったか」をMIR、target、ABI、diagnosticの観点で説明し、format変更と意味変更を分けます。
 
 ### 13.7 plugin metadata testは非責務を保証する
 
@@ -1106,7 +1106,7 @@ golden testは強いが、期待fileも同時に誤更新すれば意味を失�
 <!-- walkthrough -->
 ### 13.8 walkthrough 85: policy metadata値を変えてIR verdictを比較する
 
-同じ計算MIRでplugin policy metadataだけを変えた二入力をbackendへ渡します。両方のcodegen/verification結果はその値だけではpass/failを変えず、metadata outputには違いが残ります。execution時にはruntimeがcurrent policyで片方を拒否しうります。backend testのpassはplugin実行許可を意味しません。
+同じ計算MIRでplugin policy metadataだけを変えた二入力をbackendへ渡します。両方のcodegen/verification結果はその値だけではpass/failを変えず、metadata outputには違いが残ります。execution時にはruntimeがcurrent policyで片方を拒否しえます。backend testのpassはplugin実行許可を意味しません。
 
 ### 13.9 external tool条件付きtestを読む
 
@@ -1116,7 +1116,7 @@ Wasm linkable moduleやnative inline asm/LLVM実行testは、必要なLLVM tool�
 
 ### 13.10 doc testはAPI例のcompile契約である
 
-101 passのdoc testはpublic typeとmethodの例が現行APIでcompile/runできることを広く確認します。一方、多くの例はconstructしてfieldを見るだけで、semantic behaviorを深く検証しません。`no_run`は外部tool/runtimeを起動せずcompileだけ、`ignore`は実行されません。doc test数をbehavior coverageへ換算しません。
+101 passのdoc testはpublic typeとmethodの例が現行APIでcompile/runできることを広く確認します。一方、多くの例はconstructしてfieldを見るだけで、semantic behaviorを深く検証しません。`no_run`は外部tool/runtimeを起動せずcompileだけを行い、`ignore`は実行されません。doc test数をbehavior coverageへ換算しません。
 
 ```mermaid
 flowchart TB
@@ -1135,13 +1135,13 @@ flowchart TB
 
 ### 14.1 case study A: `classify`をLinux x86_64へlowerする
 
-frontendはcurrent schema header、module、function classify、parameter x、typed expr graph、match planを持つMIR JSONを出します。CLIはtarget `x86_64-unknown-linux-gnu`を`Triple::LinuxGNU`へし、O2を選びます。integrationはheader、function envelope、identifier/literal/pattern payloadを検査し、`MirModuleSpec`へします。
+frontendはcurrent schema header、module、function classify、parameter x、typed expr graph、match planを持つMIR JSONを出します。CLIはtarget `x86_64-unknown-linux-gnu`を`Triple::LinuxGNU`へ変換し、O2を選びます。integrationはheader、function envelope、identifier/literal/pattern payloadを検査し、`MirModuleSpec`へ変換します。
 
-target builderはLinux specから64 bit pointer data layout、System V ABI、CPU/featuresを得ます。type mappingはIntをi64、Bool conditionをi1相当、function returnをi64へします。codegen contextはfunction signature mapへ`classify(i64)->i64`を登録し、constructor/runtime declarationの共有tableを準備します。
+target builderはLinux specから64 bit pointer data layout、System V ABI、CPU/featuresを得ます。type mappingはIntをi64、Bool conditionをi1相当、function returnをi64へ対応付けます。codegen contextはfunction signature mapへ`classify(i64)->i64`を登録し、constructor/runtime declarationの共有tableを準備します。
 
 entry builderはx parameterをimmutable scalar bindingへ置きます。比較`x > 0`はi64 signed greater-thanからi1を作ります。thenでadd、elseで0、mergeでi64 phiを作りyへ束縛します。matchはyを一度固定し、literal 0のpattern compare、binding nのfallback armを作ります。arm body 10とmul結果を二つ目のphiへ集め、ret i64します。
 
-lowering diagnosticが空ならModuleIrへ進みます。Verifierはfunction非空、data layoutあり、function layout有効、native constructなしを確認し、target/auditを記録します。snapshot `passed=true`となり、renderがmodule ID、triple、layout、function IRを出します。CLIはfileを書きexit 0になります。この時点でLLVM IR公開までは確認できるが、object/link/runは別操作です。
+lowering diagnosticが空ならModuleIrへ進みます。Verifierはfunction非空、data layoutあり、function layout有効、native constructなしを確認し、target/auditを記録します。snapshotは`passed=true`となり、renderがmodule ID、triple、layout、function IRを出します。CLIはfileを書き、exit 0になります。この時点でLLVM IR公開までは確認できますが、object/link/runは別操作です。
 
 <!-- walkthrough -->
 ### 14.2 walkthrough 86: case Aで不変条件を逆算する
@@ -1150,7 +1150,7 @@ lowering diagnosticが空ならModuleIrへ進みます。Verifierはfunction非�
 
 ### 14.3 case study B: Wasm32で文字列を表示する
 
-MIRにString literalとprintln typed API callがあります。targetはWasm32 unknownとします。integrationはtyped `StdApiId`を保持し、source spellingに依存せずbuiltin routeへ渡します。target layoutはpointer/lengthを32 bitへし、string globalと`{ptr, i32}` valueを作ります。println loweringはWasm private ABIに適したwrapper/runtime symbolへ向けます。
+MIRにString literalとprintln typed API callがあります。targetはWasm32 unknownとします。integrationはtyped `StdApiId`を保持し、source spellingに依存せずbuiltin routeへ渡します。target layoutはpointer/lengthを32 bitにし、string globalと`{ptr, i32}` valueを作ります。println loweringはWasm private ABIに適したwrapper/runtime symbolへ向けます。
 
 Verifierはdeclaration symbolをruntime target registryで分類します。PortableCoreなら許可し、native-only printlnや未分類symbolならblocking target diagnosticにします。native C main wrapper、argc/argv、libc依存が混ざっていないこともCLI testのprivate reactor契約で確認します。snapshot pass後も、V10のCore Wasm surface validatorとtoolchain stageが最終artifactを検査します。
 
@@ -1163,7 +1163,7 @@ IRのString typeが`{ptr, i64}`なら、まず`TypeMappingContext`がtarget data
 
 current schema内でbackend未対応のexprが二関数にあるとします。integrationが既知wire kindとして受理した後、codegenは各functionでexpected typeのfallbackを作り、function/expr id/spanを持つdiagnosticを共有sinkへ追加します。残りのIRを生成し、Verifierが二件を外向きdiagnosticへ変えます。
 
-snapshotはfunction IRを持っていてもpassed falseです。default CLIはfileを書かずexit 1ということです。emit-on-errorならfailure markerと二codeを含むIRを出します。利用者は一回で二箇所を直せるが、build systemはexit 1を見てartifactをcache/publishしません。これがrecoveryとfail-closedを両立する全体設計です。
+snapshotはfunction IRを持っていてもpassed falseです。default CLIはfileを書かずexit 1になります。emit-on-errorならfailure markerと二codeを含むIRを出します。利用者は一回で二箇所を直せますが、build systemはexit 1を見てartifactをcache/publishしません。これがrecoveryとfail-closedを両立する全体設計です。
 
 <!-- walkthrough -->
 ### 14.6 walkthrough 88: case Cでdiagnosticが一件しか出ない原因を追う
@@ -1186,12 +1186,12 @@ compile featureがonでもannotationがなければ拒否します。annotation�
 
 extern `printf`のMIR宣言がC calling convention、fixed I32、return I32、variadicを持ちます。integrationはlegacy自由形式callを拒否し、shared extern envelopeから構造化signatureを作ります。FfiLoweringはtarget layoutでfixed argument/returnを計算し、stub planへextern名、triple、platform、arch、ABI、ownership、register save areaを入れます。
 
-BridgeMetadataContextは一意stub/thunk symbolを作り、snapshot/audit entryを残します。codegenが現状variadic FFIを完全実装せずpublish-blockingにする場合、planが作られたことをcall成功と誤認しません。unit testはvariadic bitとplan identityを保証し、実call ABIは別evidenceを要します。
+BridgeMetadataContextは一意のstub/thunk symbolを作り、snapshot/audit entryを残します。codegenが現状variadic FFIを完全実装せずpublish-blockingにする場合、planが作られたことをcall成功と誤認しません。unit testはvariadic bitとplan identityを保証し、実call ABIは別evidenceを要します。
 
 <!-- walkthrough -->
 ### 14.10 walkthrough 90: case Eでplatform差を比較する
 
-同じsignatureをLinuxとApple targetへlowerします。Linux planには現行helper上register save areaがNone、AppleにはGPR/vector領域が入ります。差はReml sourceからではなくtarget ABIから生じります。snapshot diffでtarget、ABI、area tagsを確認し、同じcache artifactを両targetで共有しません。
+同じsignatureをLinuxとApple targetへlowerします。Linux planでは現行helper上register save areaがNoneとなり、AppleではGPR/vector領域が入ります。差はReml sourceからではなくtarget ABIから生じます。snapshot diffでtarget、ABI、area tagsを確認し、同じcache artifactを両targetで共有しません。
 
 ### 14.11 case study F: IRをLinux executableへlinkする
 
@@ -1202,7 +1202,7 @@ snapshot passのIRをfileへ書き、runtime pathを解決します。`llc -file
 <!-- walkthrough -->
 ### 14.12 walkthrough 91: case Fでundefined symbolを切り分ける
 
-stderrのsymbolが`reml_*`なら、まずbuiltin/direct symbol registryとruntime export manifestを比較します。C++/platform symbolならsystem library/framework argumentを見ます。generated function symbolならname sanitization、visibility、wrapperを見ます。linkerを再実行する前に`nm`相当でarchiveの実symbolを確認するのが有効だが、本巻の実測ではそこまで行っていません。
+stderrのsymbolが`reml_*`なら、まずbuiltin/direct symbol registryとruntime export manifestを比較します。C++/platform symbolならsystem library/framework argumentを見ます。generated function symbolならname sanitization、visibility、wrapperを見ます。linkerを再実行する前に`nm`相当でarchiveの実symbolを確認するのが有効ですが、本巻の実測ではそこまで行っていません。
 
 ## 15　巨大な`codegen.rs`を迷わず読むための地図
 
@@ -1225,20 +1225,20 @@ flowchart TD
 
 ### 15.2 最上位の生成順
 
-module generationは概ね次の情報依存を持ちます。最初に全functionからrecord layout、constructor名、function signature/return、module bindingを収集します。これらをshared contextへ置いてから各functionをbuildします。先に一関数を完全生成して後からregistryを更新すると、前のfunctionが後のfunctionやconstructorを知らず、declarationまたはtagが入力順に依存します。
+module generationは概ね次の情報依存を持ちます。最初に全functionからrecord layout、constructor名、function signature/return、module bindingを収集します。これらをshared contextへ置いてから各functionをbuildします。先に一つのfunctionを完全生成して後からregistryを更新すると、前のfunctionが後のfunctionやconstructorを知らないため、declarationやtagが入力順に依存してしまいます。
 
-constructor registryが`BTreeSet`で候補名を集めてからtagを割り当てるのは、MIR JSONのfunction/arm traversal順でtagが変わらないようにするためです。stable tagはpattern matchとconstructor生成だけでなく、golden、runtime interop、cache再現性へ影響します。built-in constructorとuser ADTが同名/類似名のときにtag namespaceをどう分けるかをtestが補います。
+constructor registryが`BTreeSet`で候補名を集めてからtagを割り当てるのは、MIR JSONのfunction/arm traversal順によってtagが変わらないようにするためです。stable tagはpattern matchとconstructor生成だけでなく、golden、runtime interop、cache再現性にも影響します。built-in constructorとuser ADTが同名または類似名のときにtag namespaceをどう分けるかは、testが補います。
 
 <!-- walkthrough -->
 ### 15.3 walkthrough 92: function順序を入れ替えてconstructor tagを比較する
 
-同じconstructor集合を使う二moduleでfunction配列順だけを逆にします。registryがsorted集合から割り当てれば、各constructor tagと生成IRの意味部分は同じになります。traversal時counterならtagが変わります。diffに変化が出たら`collect_ctor_registry`、nested literal/pattern name collection、builtin constructor除外を調べます。
+同じconstructor集合を使う二つのmoduleで、function配列の順序だけを逆にします。registryがsorted集合から割り当てていれば、各constructor tagと生成IRの意味部分は同じになります。traversal時のcounterで割り当てているならtagが変わります。diffに変化が出たら、`collect_ctor_registry`、nested literal/pattern name collection、builtin constructor除外を調べます。
 
 ### 15.4 `LlvmSharedContext`とfunction builderのclone
 
 shared contextはtype mapping、string pool、module declarations、record layout、module binding、constructor registry、function signatures、inline lambda output、diagnostic sinkを`Rc`で共有します。`spawn_builder`はfunctionごとのcounter、scope、parameter type、recursive binding stateを新しくし、module-wide stateをcloneした`Rc`で共有します。
 
-この区別を誤ると二種類のbugになります。counterやscopeを全functionで共有すると、名前は一意でも前functionのlocalが後functionから見えます。反対にdeclaration/string pool/diagnostic sinkを深いcloneにすると、各functionの追加が最終moduleへ集まりません。fieldごとに「function-localかmodule-sharedか」を読みます。
+この区別を誤ると二種類のbugになります。counterやscopeを全functionで共有すると、名前は一意でも前のfunctionのlocalが後のfunctionから見えてしまいます。反対にdeclaration/string pool/diagnostic sinkを深いcloneにすると、各functionでの追加が最終moduleへ集まりません。fieldごとに「function-localかmodule-sharedか」を読みます。
 
 <!-- walkthrough -->
 ### 15.5 walkthrough 93: 第二functionのdiagnosticを失わない
@@ -1247,26 +1247,26 @@ shared contextはtype mapping、string pool、module declarations、record layou
 
 ### 15.6 expression mapはID graphを木に戻す索引である
 
-MIRはexprがIDで相互参照し、function body、statement、call arg、match armがIDを持ちます。codegenは`HashMap<MirExprId, &MirExpr>`を作り、再帰helperがIDからnodeを引きます。ID missingは単なる`None`ではなく、frontend/integration contract破損かpartial recoveryです。missing body/guard/capture用diagnostic testがあるのはこのためです。
+MIRではexprがIDで相互参照しており、function body、statement、call arg、match armがIDを持ちます。codegenは`HashMap<MirExprId, &MirExpr>`を作り、再帰helperがIDからnodeを引きます。ID missingは単なる`None`ではなく、frontend/integration contractの破損かpartial recoveryです。missing body/guard/capture用のdiagnostic testがあるのはこのためです。
 
-再帰処理にはcycleの可能性もあります。通常のexpr graphは意図した再帰をlambda/rec cellとして表し、構造参照cycleを持たないはずだが、collection helperはvisited setを使う箇所があります。untrusted/破損MIRを入口で検査し、codegen recursive walkをstack overflowさせない責務分担を確認します。
+再帰処理にはcycleの可能性もあります。通常のexpr graphは意図した再帰をlambda/rec cellとして表し、構造参照cycleを持たないはずですが、collection helperにはvisited setを使う箇所があります。untrusted/破損MIRを入口で検査し、codegenのrecursive walkでstack overflowを起こさない責務分担を確認します。
 
 <!-- walkthrough -->
 ### 15.7 walkthrough 94: missing guardをfalseへしても公開しない
 
-match armがguard IDを持つのにexpr mapにnodeがない場合、CFG継続のためfalse conditionを置けば次armを読めます。しかし本来guardがtrueになる入力を失うため、blocking recovery diagnosticが必要です。guardなしとしてtrueへするよりfalseの方が安全そうに見えても、どちらもsource semanticsではありません。
+match armがguard IDを持つのにexpr mapにnodeがない場合、CFGを継続するためにfalse conditionを置けば次のarmを読めます。しかし、本来guardがtrueになる入力を失うため、blocking recovery diagnosticが必要です。guardなしとしてtrueにするよりfalseにする方が安全そうに見えても、どちらもsource semanticsではありません。
 
 ### 15.8 type hintの三つの出所
 
-値のLLVM型は、MIR exprの`ty` token、function signature/return registry、literal/operation固有の既知型から得ます。`infer_expr_type_hint`はnested expressionを見てsource typeを推測し、`map_type_token_to_llvm`がtokenをtarget-specific spellingへします。callはcallee registryまたはbuiltin routeからreturn型を得ます。
+値のLLVM型は、MIR exprの`ty` token、function signature/return registry、literal/operation固有の既知型から得ます。`infer_expr_type_hint`はnested expressionを見てsource typeを推測し、`map_type_token_to_llvm`がtokenをtarget-specific spellingへ変換します。callはcallee registryまたはbuiltin routeからreturn型を得ます。
 
 これらが食い違ったとき、便利そうな方を無言で選びません。frontend確定型が最優先であるべき箇所、ABI registryが優先する外部call、literal自身が形を決めるcompositeなど文脈が違います。expected/actual診断を残し、型契約の出所をaudit/debugできるとよいです。
 
 ### 15.9 scalar familyのlowering
 
-integerはbase/幅/sign情報をMIR scalar literalから読むが、Remlの通常Intはi64へ正規化されます。boolはLLVM branchでi1、runtime storage/APIで別幅を要求する場合に変換します。charはUnicode scalar値を整数表現へし、不正surrogateや複数scalarのstringをcharとして受けません。floatはf64、Unitは文脈依存のvoid/null placeholderとなります。
+integerはbase/幅/sign情報をMIR scalar literalから読みますが、Remlの通常Intはi64へ正規化されます。boolはLLVM branchではi1とし、runtime storage/APIが別幅を要求する場合に変換します。charはUnicode scalar値を整数表現へ変換し、不正surrogateや複数scalarのstringをcharとして受け入れません。floatはf64、Unitは文脈依存のvoid/null placeholderとなります。
 
-arithmeticは型ごとにopcodeが違います。integer `add/sub/mul/sdiv/srem`とfloating `fadd/fsub/fmul/fdiv/frem`を、operator spellingだけで選びません。比較もsigned/unsigned/floating ordered/unordered predicateが異なります。division by zeroやoverflow semanticsをruntime check、LLVM flag、language specificationのどこで担うかを確認します。
+arithmeticは型ごとにopcodeが異なります。integerの`add/sub/mul/sdiv/srem`とfloatingの`fadd/fsub/fmul/fdiv/frem`は、operator spellingだけで選びません。比較でもsigned/unsignedやfloatingのordered/unorderedによってpredicateが異なります。division by zeroやoverflow semanticsをruntime check、LLVM flag、language specificationのどこで担うかを確認します。
 
 <!-- walkthrough -->
 ### 15.10 walkthrough 95: integer divisionにzero guardを入れる
@@ -1282,18 +1282,18 @@ array literalではelement型を決め、各elementを同型へcoerceし、index
 <!-- walkthrough -->
 ### 15.12 walkthrough 96: 空arrayの要素型をMIRから得る
 
-要素が一つもなければ最初のelementから型推定できません。exprのtype tokenまたはexpected call parameterからelement型を得ます。情報がなければ`[0 x ?]`を任意i64へせず、unknown type diagnosticを作ります。空文字列や空collection recoveryをblockingにするunit testがこの穴を守ります。
+要素が一つもなければ最初のelementから型推定できません。exprのtype tokenまたはexpected call parameterからelement型を得ます。情報がなければ`[0 x ?]`を任意のi64にせず、unknown type diagnosticを作ります。空文字列や空collectionのrecoveryをblockingにするunit testがこの穴を守ります。
 
 ### 15.13 tupleとrecordのidentity
 
-tupleはpositionがidentity、recordはfield name/layout registryがidentityです。両方LLVM structになっても、tuple access `.0`とrecord access `.name`は別helperを通ります。structural recordはnominal type nameを持たないことがあり、integrationは`type_name` optionalを許しつつfield keyを厳格検査します。
+tupleはpositionがidentity、recordはfield name/layout registryがidentityです。どちらもLLVM structになっても、tuple access `.0`とrecord access `.name`は別helperを通ります。structural recordはnominal type nameを持たないことがあり、integrationは`type_name`をoptionalとして許しつつfield keyを厳格に検査します。
 
 record layoutをfield name sortでcanonicalにするtestがある一方、source evaluation orderはsource layoutに従う必要があります。field storage orderとfield expression評価順を一つのsortで同時に変えると、副作用順が変わります。`record_layouts`と`record_source_layouts`が分かれる理由をここに見ます。
 
 <!-- walkthrough -->
 ### 15.14 walkthrough 97: record layoutをsortしても評価順を保つ
 
-sourceが `{b: effect_b(), a: effect_a()}` と書き、canonical storageがa,b順でも、言語がsource順評価ならeffect_bを先に呼びます。各field expressionをsource orderで評価し一時値に保持し、storage insertだけcanonical indexへ行います。IRの`insertvalue`順だけを見てcall順を誤解しません。
+sourceに `{b: effect_b(), a: effect_a()}` と書かれており、canonical storageがa,b順であっても、言語がsource順評価ならeffect_bを先に呼びます。各field expressionをsource orderで評価して一時値に保持し、storage insertだけcanonical indexへ行います。IRの`insertvalue`順だけを見てcall順を誤解しません。
 
 ### 15.15 constructor registryの候補収集
 
@@ -1304,40 +1304,40 @@ text pattern constructor tagがuser ADTと干渉しないtest、nested construct
 <!-- walkthrough -->
 ### 15.16 walkthrough 98: nested constructorを二段検査する
 
-pattern `Some(Ok(n))`では外tag Someを確認しpayloadを得てから、内tag Okを確認しnを束縛します。外tagだけで成功扱いすると`Some(Err(e))`もarmへ入ります。unit test名`nested_constructor_pattern_checks_child_constructor_tag`はこの二段性を固定します。
+pattern `Some(Ok(n))`では外tag Someを確認してpayloadを得てから、内tag Okを確認してnを束縛します。外tagだけで成功扱いすると`Some(Err(e))`もarmへ入ってしまいます。unit test名`nested_constructor_pattern_checks_child_constructor_tag`はこの二段性を固定します。
 
 ### 15.17 identifier解決の優先順位
 
-identifierはlocal scope、parameter、recursive binding、module binding、defined function、constructor、builtin/direct APIなど複数namespaceへ向きます。優先順位を誤るとlocal shadowingが効かない、constructorをfunctionと呼ぶ、module bindingがsource spellingで解決されるといった問題になります。integrationがtyped qualified callとmodule binding metadataを渡すのは、backendの文字列heuristicを減らすためです。
+identifierはlocal scope、parameter、recursive binding、module binding、defined function、constructor、builtin/direct APIなど複数のnamespaceへ向きます。優先順位を誤ると、local shadowingが効かない、constructorをfunctionとして呼ぶ、module bindingがsource spellingで解決されるといった問題になります。integrationがtyped qualified callとmodule binding metadataを渡すのは、backendの文字列heuristicを減らすためです。
 
-emojiやUnicode identifierはLLVM symbolとしてquote/sanitizeが必要で、debug/source nameはoriginalを保ちます。integration testがemoji identifier IRを確認するのは見た目の問題だけではなく、parserからbackendまでidentityを落とさない境界です。
+emojiやUnicode identifierはLLVM symbolとしてquote/sanitizeが必要で、debug/source nameはoriginalを保ちます。integration testがemoji identifierのIRを確認するのは見た目の問題だけではなく、parserからbackendまでidentityを落とさない境界を確かめるためです。
 
 <!-- walkthrough -->
 
 ### 15.18 walkthrough 99: localがbuiltin名をshadowする
 
-local binding名が`println`でも、callee exprがlocal function valueを指すならtyped identityに従いlocalを呼びます。source spellingが`println`というだけでBuiltinCallKindへ送るとshadowingを破ります。逆にcanonical StdApiIdが与えられたcallはalias spellingでもbuiltinへ解決します。unit test群がsource spelling非依存を確認します。
+local binding名が`println`でも、callee exprがlocal function valueを指すならtyped identityに従いlocalを呼びます。source spellingが`println`というだけでBuiltinCallKindへ送るとshadowingを破ります。逆にcanonical StdApiIdが与えられたcallはalias spellingでもbuiltinへ解決します。unit test群がsource spellingに依存しないことを確認します。
 
 ### 15.19 direct callとindirect call
 
-defined function symbolが静的に分かればdirect `call @symbol`を作り、signature registryで引数/returnを検査します。lambda/closure/function valueならfunction pointerを通すindirect callとなり、calling conventionとenvironment parameterを含む型が必要です。opaque pointerだけでcallするとLLVM opaque pointer下でもfunction typeはcall instruction側に必要になります。
+defined function symbolが静的に分かればdirect `call @symbol`を作り、signature registryで引数/returnを検査します。lambda/closure/function valueならfunction pointerを通すindirect callとなり、calling conventionとenvironment parameterを含む型が必要です。LLVM opaque pointer下でも、opaque pointerを通じたcallではfunction typeがcall instruction側に必要になります。
 
 unsupported callee recovery testは、callee identityが取れないときにnull function pointerを呼んでruntime crashさせず、blocking diagnosticとfallback valueを作ることを要求します。call instruction自体をemitしないことも重要です。
 
 ### 15.20 recursionとrec cell
 
-再帰関数はmodule symbolとして直接自己callできる場合と、local recursive parser/lambdaのようにself-reference cellを要する場合があります。builderは`rec_binding_name`、`rec_cell_operand`、`rec_cell_in_use`、inline overrideをfunction-local stateとして持ちます。再帰cellを使わなかった場合に不要runtime allocationを出さず、使った場合は初期化前参照を避けます。
+再帰関数はmodule symbolとして直接自己callできる場合と、local recursive parser/lambdaのようにself-reference cellを要する場合があります。builderは`rec_binding_name`、`rec_cell_operand`、`rec_cell_in_use`、inline overrideをfunction-local stateとして持ちます。再帰cellを使わなかった場合に不要なruntime allocationを出さず、使った場合は初期化前参照を避けます。
 
 <!-- walkthrough -->
 ### 15.21 walkthrough 100: recursive parser constructorをtyped routeで呼ぶ
 
-`std.parse.recursive`はdirect native symbol registryへ解決され、rule callbackを包むcell/wrapperを作ります。source名の再帰localと標準API identityを分け、generated inline symbolをstableにします。再帰cellのpointer型、callback署名、runtime ownershipの三つが合わなければ、parse開始前にcrashしうります。
+`std.parse.recursive`はdirect native symbol registryへ解決され、rule callbackを包むcell/wrapperを作ります。source名の再帰localと標準API identityを分け、generated inline symbolをstableにします。再帰cellのpointer型、callback署名、runtime ownershipの三つが合わなければ、parse開始前にcrashし得ます。
 
 ### 15.22 effect handlerとresume
 
 effect handlerは通常call/returnだけでなく、perform siteからhandler entryへ制御を移し、continuationをresumeする表現を持ちます。integrationはhandler declaration/entry/parameter envelopeを検査し、codegenはhandler function、target function、resume stubを生成します。effect blockを未知TODOへ落とさないtestと、resume/returnがfallbackしないIR testがあります。
 
-本巻ではeffect semantics全体を再説明しないが、backend上はgenerated function familyとcontrol transfer ABIとして読みます。continuation payload、handler parameter、return clauseの型が一致し、resumeが一回/複数回可能かという契約をruntimeと共有します。
+本巻ではeffect semantics全体を再説明しないが、backend上はgenerated function familyとcontrol transfer ABIとして読みます。continuation payload、handler parameter、return clauseの型が一致すること、およびresumeが一回/複数回可能かという契約をruntimeと共有します。
 
 <!-- walkthrough -->
 ### 15.23 walkthrough 101: handler returnを通常function returnと分ける
@@ -1348,7 +1348,7 @@ handlerのreturn clauseはhandled computationの正常完了を包みます。�
 
 async sleep、timeout、cancel tokenなどはpublic standard API IDとinternal runtime call IDが別namespaceにあります。unit testはtyped IDで分離されることを確認します。同じ表示名や近い数値をstring matchすると、public policy/checkを経るcallとcompiler内部primitiveを混同します。
 
-awaitが完全loweringされていない箇所ではlegacy TODOがblocking diagnosticになります。task runtime callを一つemitしただけでasync semantics完成としません。state machine、suspension point、capture lifetime、cancellation、panic propagationはruntime/後続分冊との境界です。
+awaitが完全にloweringされていない箇所ではlegacy TODOがblocking diagnosticになります。task runtime callを一つemitしただけでasync semanticsが完成したとはしません。state machine、suspension point、capture lifetime、cancellation、panic propagationはruntime/後続分冊との境界です。
 
 ### 15.25 debug markerとIR commentの役割
 
@@ -1356,13 +1356,13 @@ awaitが完全loweringされていない箇所ではlegacy TODOがblocking diagn
 
 ### 15.26 `describe`系と本物のIRを区別する
 
-`BasicBlock::describe`、`BackendFunctionRecord.branch_plans`、`LoweredFfiCall::describe`は人間向けsnapshotであり、その文字列自体がLLVMへ渡るとは限りません。`LlvmInstr::describe`と`LlvmFunction::describe`はIR renderingへ近いです。検索で同じ語が出ても、観測用logを直して実行IRが変わるとは限りません。変更後はどのcollectionが`render_module_ir`へ入るかを追います。
+`BasicBlock::describe`、`BackendFunctionRecord.branch_plans`、`LoweredFfiCall::describe`は人間向けsnapshotであり、その文字列自体がLLVMへ渡るとは限りません。`LlvmInstr::describe`と`LlvmFunction::describe`はIR renderingへ近いです。検索で同じ語が出ても、観測用logを直しただけでは実行IRが変わるとは限りません。変更後はどのcollectionが`render_module_ir`へ入るかを追います。
 
 ### 15.27 performance最適化を入れる前の基準
 
-builderは多くのString、Vec、HashMap、Rc<RefCell>を使うため、大規模moduleでallocation costが出ります。しかし最初にprofileし、正しさの観測面を失わない変更を選びます。たとえばIR textを逐次streamするとmemoryは減るが、後からdebug metadataを挿入しVerifierへ構造を渡す設計を変えます。declaration dedupやstring pool canonicalizationは性能と決定性の双方へ効きます。
+builderは多くのString、Vec、HashMap、Rc<RefCell>を使うため、大規模moduleでallocation costが出ます。しかし最初にprofileし、正しさの観測面を失わない変更を選びます。たとえばIR textを逐次streamするとmemoryは減るが、後からdebug metadataを挿入してVerifierへ構造を渡す設計を変えることになります。declaration dedupやstring pool canonicalizationは性能と決定性の双方へ効きます。
 
-並列function codegenは魅力的だが、shared `Rc<RefCell>`はthread-safeでなく、constructor/declaration orderも決定的にmergeする必要があります。`Arc<Mutex>`へ機械的置換するより、read-only registryを先に確定し、function-local resultを並列生成し、sorted reduceでmodule stateを統合する設計が考えられます。
+並列function codegenは魅力的だが、shared `Rc<RefCell>`はthread-safeでなく、constructor/declaration orderも決定的にmergeする必要があります。`Arc<Mutex>`へ機械的に置換するより、read-only registryを先に確定し、function-local resultを並列生成し、sorted reduceでmodule stateを統合する設計が考えられます。
 
 <!-- walkthrough -->
 
@@ -1380,9 +1380,9 @@ MIRなしならfrontend/V08以前、exit 2ならintegration wire gate、exit 1�
 
 ### 16.2 case 1: `backend.mir.schema_version.unsupported`
 
-stderrへrequested/current versionがあるかを確認します。frontend binaryとbackend binaryが同じrepository revision/build artifactか、fixtureが手書きでversionを固定していないかを見ます。integrationのheader typeとcontractsのcurrent constantを比較します。backendをfuture schemaへ一時的に寛容化するのではなく、新schemaのvariant/envelope差を読み、projectionを更新してからsupport versionを上げます。
+stderrにrequested/current versionがあるかを確認します。frontend binaryとbackend binaryが同じrepository revision/build artifactか、fixtureが手書きでversionを固定していないかを見ます。integrationのheader typeとcontractsのcurrent constantを比較します。backendをfuture schemaへ一時的に寛容化するのではなく、新schemaのvariant/envelope差を読み、projectionを更新してからsupport versionを上げます。
 
-versionだけ書き換えて再実行する方法は、調査用にも注意が要ります。payloadが本当に旧schema互換なら境界の次errorを見られるが、成功したとしてもschema互換性を証明しません。正式migration toolかfrontend再生成を使います。
+versionだけ書き換えて再実行する方法は、調査用にも注意が要ります。payloadが本当に旧schema互換なら境界の次のerrorを見られるが、成功したとしてもschema互換性を証明しません。正式なmigration toolかfrontend再生成を使います。
 
 ### 16.3 case 2: envelope errorが一件ずつしか出ない
 
@@ -1398,80 +1398,80 @@ CLI renderingがdiagnostic categoryを落としている可能性もあります
 
 ### 16.5 case 4: `emit-on-error`のIRがLLVM parserでさらに壊れる
 
-recoveryは型の合う値を目指すが、backend bugがあるとdebug IR自体がparse不能になりうります。最初のLLVM error lineへ行き、直前の`reml.native` marker、function、block、instructionを特定します。blockにterminatorが二つ、phi incoming labelがpredecessorでない、operand型不一致、undefined temporary、duplicate declarationを順に見ます。
+recoveryは型の合う値を目指すが、backend bugがあるとdebug IR自体がparse不能になり得ます。最初のLLVM error lineへ行き、直前の`reml.native` marker、function、block、instructionを特定します。blockにterminatorが二つ、phi incoming labelがpredecessorでない、operand型不一致、undefined temporary、duplicate declarationを順に見ます。
 
 recovery diagnosticが既にあるからdebug IRの構造まで保証不要、とはしない方が調査性は高いです。ただし「debug IRがLLVM verifierを通る」を絶対条件にすると、未知constructからtyped recoveryを作れない場面で複数診断を失います。目標と必須gateを文書化します。
 
 ### 16.6 case 5: phi nodeのincomingが足りない
 
-merge blockへ入るpredecessorをCFGから列挙し、phiのlabel集合と比較します。正常branch、nested merge、cleanup後block、guard successなど、値を計算した元blockと直接predecessorが違う場合があります。panic/return/propagateのようにmergeへ来ないblockは除外します。
+merge blockへ入るpredecessorをCFGから列挙し、phiのlabel集合と比較します。正常branch、nested merge、cleanup後のblock、guard successなど、値を計算した元のblockと直接のpredecessorが異なる場合があります。panic/return/propagateのようにmergeへ到達しないblockは除外します。
 
-helperのreturn `(value, label)`がどのlabelを返すかを見ます。branch内部にcoercion blockを追加したのに、古いbody labelをphi sourceへ返していないかということです。LLVMのerrorが「PHI node entries do not match predecessors」なら値型だけでなくlabelの集合問題です。
+helperが返す`(value, label)`のlabelを確認します。branch内部にcoercion blockを追加したのに、古いbody labelをphi sourceへ返していないかを見ます。LLVMのerrorが「PHI node entries do not match predecessors」なら、値の型だけでなくlabel集合の問題です。
 
 <!-- walkthrough -->
 ### 16.7 walkthrough 103: nested ifのinner mergeをouter phiへ渡す
 
-outer thenがinner ifなら、outer mergeへ直接branchするのはinner merge blockです。outer phi incomingはinner then/elseではなく`[inner_phi, inner_merge]`になります。`lower_operand_expr_to_phi_blocks`がwrapper/merge labelを返す箇所を追い、inner branch値二つをouterへ直接追加していないか確認します。
+outer thenがinner ifなら、outer mergeへ直接branchするのはinner merge blockです。outer phiのincomingはinner then/elseではなく`[inner_phi, inner_merge]`になります。`lower_operand_expr_to_phi_blocks`がwrapper/merge labelを返す箇所を追い、二つのinner branch値をouterへ直接追加していないか確認します。
 
 ### 16.8 case 6: dominance error
 
-LLVMが「instruction does not dominate all uses」と言う場合、temporaryを定義したblockを通らない経路でuseしています。branchの片方だけで作ったvalueをmerge後にphiなしで使った、loop body valueをheaderで初期incomingなしに使った、guard/binding blockのlocalを次armから参照した可能性があります。
+LLVMが「instruction does not dominate all uses」と報告する場合、temporaryを定義したblockを通らない経路でuseしています。branchの片方だけで作ったvalueをmerge後にphiなしで使った場合、loop bodyのvalueをheaderで初期incomingなしに使った場合、guard/binding blockのlocalを次のarmから参照した場合などの可能性があります。
 
-scope mapにoperandが存在することとCFG dominanceは別です。Rust builderのscope cloneが値を見せても、LLVM execution pathで定義済みとは限りません。値環境へ「定義block」情報を持たせるか、control-flow merge helperだけが外へ値を返す規則を守ります。
+scope mapにoperandが存在することとCFG dominanceは別です。Rust builderのscope clone上で値が見えても、LLVMのexecution pathで定義済みとは限りません。値環境へ「定義block」情報を持たせるか、control-flow merge helperだけが外へ値を返す規則を守ります。
 
 ### 16.9 case 7: recordの同型fieldが入れ替わる
 
-LLVM verifierはi64 field同士の交換を検出できません。MIR record fields、`record_source_layouts`、canonical `record_layouts`、construct時index、access/pattern時indexを比較します。goldenにfield名commentがあれば利用し、behavior testで異なるsentinel値を各fieldへ入れます。
+LLVM verifierはi64 field同士の交換を検出できません。MIRのrecord fields、`record_source_layouts`、canonical `record_layouts`、construct時のindex、access/pattern時のindexを比較します。goldenにfield名のcommentがあれば利用し、behavior testでは各fieldへ異なるsentinel値を入れます。
 
-すべて0や同値のfixtureはこのbugを隠します。`a=11, b=22`をconstructし、accessとpatternを両方試します。source記述順も逆にしたcaseを加え、評価順side effectとstorage layoutを別々に検証します。
+すべて0や同値のfixtureはこのbugを隠します。`a=11, b=22`をconstructし、accessとpatternの両方を試します。sourceの記述順も逆にしたcaseを加え、評価順によるside effectとstorage layoutを別々に検証します。
 
 ### 16.10 case 8: constructor matchが特定function順で壊れる
 
-tag registryの収集順依存を疑います。同じconstructor集合でfunction/arm順をshuffleし、snapshot tagを比較します。nested inline literal collectorが一部形を見落とすと、順序によって後からcandidateが追加されます。registryをcodegen前に全module scanで凍結し、生成中に新tagを割り当てません。
+tag registryの収集順依存を疑います。同じconstructor集合でfunction/arm順をshuffleし、snapshot tagを比較します。nested inline literal collectorが一部の形を見落とすと、順序によって後からcandidateが追加されます。registryをcodegen前の全module scanで凍結し、生成中に新しいtagを割り当てません。
 
-同名constructorが異なるnominal typeに存在できるなら、nameだけのglobal registry自体が不足します。qualified type identityをkeyにするか、frontendがcanonical constructor IDを渡す設計が必要になります。現在のsource/testがどの制約を置くかを先に確認します。
+同名constructorが異なるnominal typeに存在できるなら、nameだけをkeyとするglobal registry自体が不十分です。qualified type identityをkeyにするか、frontendがcanonical constructor IDを渡す設計が必要になります。現在のsource/testがどの制約を置いているかを先に確認します。
 
 ### 16.11 case 9: nativeでは動くがWasmでexternal symbol error
 
-diagnostic extensionのsymbolとruntime target classを調べます。builtin routeがnative direct symbolを選んだのか、portable wrapperが未登録か、未使用declarationをVerifierが参照済みと誤判定したかを分けます。generated IR内のcallを検索し、declarationだけか実参照かを見ます。
+diagnostic extensionのsymbolとruntime target classを調べます。builtin routeがnative direct symbolを選んだのか、portable wrapperが未登録なのか、未使用のdeclarationをVerifierが参照済みと誤判定したのかを切り分けます。generated IR内のcallを検索し、declarationだけか実参照かを確認します。
 
 解決策はsymbolをallowlistへ足すこととは限りません。runtime implementationがWasm-compatibleでなければ、portable polyfill、WASI import、compile-time rejectionのいずれかを設計します。名前だけallowするとlink/instantiateで後から失敗します。
 
 ### 16.12 case 10: target tripleはWasmだがlengthがi64
 
-IR headerのdata layout、`TypeMappingContext::target_sized_integer_type`、String/ParseResult layout、runtime declaration、wrapper flatten/liftを順に比較します。target machine builderでtripleだけ`with_triple`し、data layoutを旧Linuxのまま残す使い方も疑います。`for_triple`はbundleを作るが、`with_triple`単体は他fieldを自動再設定するかsourceを確認する必要があります。
+IR headerのdata layout、`TypeMappingContext::target_sized_integer_type`、String/ParseResult layout、runtime declaration、wrapperのflatten/liftを順に比較します。target machine builderで`with_triple`によりtripleだけを変更し、data layoutを旧Linuxのまま残している使い方も疑います。`for_triple`はbundleを作りますが、`with_triple`単体が他のfieldを自動で再設定するかどうかはsourceで確認する必要があります。
 
-public builderが矛盾状態を許すなら、`build()`時validationまたは`with_triple`がspec全体を更新する設計を検討します。ただしcustom layoutを意図的に指定する利用者との互換性があるため、変更はAPI policyを要します。
+public builderが矛盾状態を許すなら、`build()`時のvalidation、または`with_triple`がspec全体を更新する設計を検討します。ただしcustom layoutを意図的に指定する利用者との互換性があるため、変更にはAPI policyを要します。
 
 ### 16.13 case 11: link時だけduplicate symbol
 
-IR内duplicate definition、Rust staticlibとnative archiveの同一object、forced symbol、wrapper/public entryの重複を分けます。まずlink commandのarchive順と実pathを出し、各archiveのsymbol tableを調べます。runtime commentがRust archive先行で重複回避する意図を示すので、順序変更が入っていないか確認します。
+IR内のduplicate definition、Rust staticlibとnative archiveの同一object、forced symbol、wrapper/public entryの重複を切り分けます。まずlink commandのarchive順と実pathを出力し、各archiveのsymbol tableを調べます。runtimeのcommentにRust archiveを先行させて重複を回避する意図が示されているため、順序変更が入っていないか確認します。
 
-declarationの重複はLLVM段階で見つかることが多いが、同名definitionが別archiveにある問題はlink時だけ出ります。feature/build scriptによってRust staticlibへnative objectが同梱されるかが変わるなら、配布形態ごとのtest matrixが必要になります。
+declarationの重複はLLVM段階で見つかることが多いですが、同名のdefinitionが別archiveにある問題はlink時だけ現れます。featureやbuild scriptによってRust staticlibへnative objectが同梱されるかが変わるなら、配布形態ごとのtest matrixが必要になります。
 
 ### 16.14 case 12: link commandは正しいがruntime libraryが古い
 
-symbol missingまたはABI crashが、backend sourceではなくruntime revision mismatchから生じることがあります。RunConfigTarget/auditの`runtime_revision`、archive build metadata、compiler commitを比較します。finderはfile existenceしか確認しないため、同名の古いarchiveを`REML_RUNTIME_PATH`で指すと選ばれます。
+symbol missingまたはABI crashが、backend sourceではなくruntime revision mismatchから生じることがあります。RunConfigTarget/auditの`runtime_revision`、archiveのbuild metadata、compiler commitを比較します。finderはfileの存在しか確認しないため、同名の古いarchiveを`REML_RUNTIME_PATH`で指定するとそのまま選ばれます。
 
-artifact manifestにruntime revision/hashを含め、link前にcompatibility checkする改善が考えられます。現行保証として存在検査だけなら、本巻もversion整合を保証したと書きません。
+artifact manifestにruntime revision/hashを含め、link前にcompatibility checkする改善が考えられます。現行の保証が存在検査だけなら、本巻でもversion整合を保証しているとは書きません。
 
 ### 16.15 case 13: debug localが別SSA値を指す
 
-最適化前IRでlocal name、alloca/result、expr id attachmentを追います。debug insertionがalloca直後、SSA result直後、entry label直後のどこへ置かれるかをtest名から確認します。text parserがnested commaを誤splitするとfunction parameter対応がずれるため、struct/aggregate parameterのfixtureを見ます。
+最適化前のIRでlocal name、alloca/result、expr id attachmentを追います。debug insertionがalloca直後、SSA result直後、entry label直後のどこへ置かれるかをtest名から確認します。text parserがnested commaを誤ってsplitするとfunction parameterの対応がずれるため、struct/aggregate parameterのfixtureを見ます。
 
-計算結果が正しくdebug表示だけ誤るなら、codegen semantic pathを先に書き換えません。`debug_metadata.rs`のlookup/sanitization/type normalizationへ限定し、metadataを除いたIRがbyte-identicalか確認します。
+計算結果が正しく、debug表示だけ誤るなら、codegenのsemantic pathを先に書き換えません。修正範囲を`debug_metadata.rs`のlookup/sanitization/type normalizationへ限定し、metadataを除いたIRがbyte-identicalか確認します。
 
 ### 16.16 case 14: audit順序が毎回変わる
 
 HashMap/HashSet iterationをそのままsnapshotへ出していないかを見ます。plugin metadata、feature/capability、declaration、constructor、bridge extrasをkeyでsortします。auditはsemantic setでも、golden/diff/cache inputに使うならcanonical orderが必要です。
 
-順序をsortする際、link argumentやsource evaluation orderのように意味を持つ配列までsortしてはいけません。集合と列を型/APIで区別します。`BTreeMap/BTreeSet`の利用箇所は決定性を意図している可能性が高いです。
+要素をsortする際、link argumentやsource evaluation orderのように順序に意味を持つ配列までsortしてはいけません。集合と列を型/APIで区別します。`BTreeMap/BTreeSet`の利用箇所は決定性を意図している可能性が高いです。
 
 ### 16.17 case 15: testはpassだが外部toolが実行されていない
 
 test sourceのavailability guard、PATH、`llvm_tool_has_registered_target`、feature cfg、host arch条件を見ます。logに実command/versionがあるか、単にearly returnしたかを確認します。必要なら明示的なrequired環境を持つCI jobを作り、skipをtest failureまたは別statusとして報告します。
 
-今回の再実行記録では、CLI test名がWasm linkable/native behaviorを含んでも、全外部branch実行を個別logで証明していません。したがって読者は237 passを広いregression evidenceとしつつ、toolchain E2Eの独立証拠を要求すべきです。
+今回の再実行記録では、CLI test名にWasm linkable/native behaviorが含まれていても、すべての外部branchの実行を個別logで証明していません。したがって読者は237 passを広いregression evidenceとしつつ、toolchain E2Eの独立した証拠を要求すべきです。
 
 ## 17　変更シナリオから同時修正範囲を導く
 
@@ -1479,7 +1479,7 @@ test sourceのavailability guard、PATH、`llvm_tool_has_registered_target`、fe
 
 共有MIR type tokenと`RemlType`へI128を追加し、`parse_reml_type`、`TypeMappingContext::layout_of`でtarget alignmentを決めます。literal parse/format、arithmetic/comparison opcode、zero fallback、call arg/return mapping、debug type label、intrinsic signature renderingを更新します。FFIでI128を値渡しできるかはplatform ABI分類を確認し、未対応ならFFIだけblockingにします。
 
-testはnative/Wasm layout、literal golden、if phi、tuple padding、function boundary、unsupported FFIを含めます。単独literalが出たことで完成とせず、aggregate fieldとcall boundaryを試します。runtimeがI128 operationを必要とするならexport/ABIも同期します。
+testにはnative/Wasm layout、literal golden、if phi、tuple padding、function boundary、unsupported FFIを含めます。単独のliteralが出力できたことで完成とせず、aggregate fieldとcall boundaryを試します。runtimeがI128 operationを必要とするならexport/ABIも同期します。
 
 ### 17.2 scenario B: 新しいtarget tripleを追加する
 
@@ -1490,19 +1490,19 @@ object/link supportが未完成でもIR-only targetとして追加する選択�
 <!-- walkthrough -->
 ### 17.3 walkthrough 104: RISC-V target追加の最小test matrix
 
-canonical triple/data layout、pointer size、one scalar function IR、inline asm constraintの受理/拒否、native-only runtime symbol、llc target registration guard、link unsupported diagnosticを用意します。実linker/runtimeが整うまではIR generation passとlink rejectionを別testにします。host RISC-V実行を未確認として残します。
+canonical triple/data layout、pointer size、one scalar function IR、inline asm constraintの受理/拒否、native-only runtime symbol、llc target registration guard、link unsupported diagnosticを用意します。実linker/runtimeが整うまではIR generation passとlink rejectionを別testにします。hostでのRISC-V実行は未確認として残します。
 
 ### 17.4 scenario C: 新しいMIR expressionを追加する
 
 contracts wire enum、schema/version方針、integration preflight/deserialize/projection、codegen valueまたはCFG path、type inference、debug expr mapping、diagnostic、snapshot/goldenを更新します。式がearly exitやnested controlを含むなら`emit_value_expr`へoperandとして押し込まず、block loweringとbranch kindを設計します。
 
-unknown expr recovery testを正式behavior testへ変え、old backendがnew schemaをどう拒否するかも確認します。schema versionを上げないcompatible extensionなら、unknown variantのforward compatibility policyを明確にします。
+unknown expr recovery testを正式なbehavior testへ変え、old backendがnew schemaをどう拒否するかも確認します。schema versionを上げないcompatible extensionなら、unknown variantのforward compatibility policyを明確にします。
 
 ### 17.5 scenario D: 新しいpatternを追加する
 
 shared pattern envelopeとkind、integration validation/projection、summary、condition generation、binding collection/recursive binding、match plan、debug localを更新します。patternは「一致判定」と「成功時binding」を分け、guard、or pattern、nested aggregate、unknown recoveryを試します。
 
-exhaustivenessはfrontend責務でも、backend missを正常zeroへしません。新patternがactive matcher callを伴うならtarget availabilityとside effect一回性もtestします。
+exhaustivenessはfrontendの責務であっても、backend missを正常なzeroとして扱いません。新patternがactive matcher callを伴うなら、target availabilityとside effectの一回性もtestします。
 
 ### 17.6 scenario E: builtin APIを追加する
 
@@ -1513,7 +1513,7 @@ collection/string/callback/capabilityのどのABI familyか分類し、似たrep
 <!-- walkthrough -->
 ### 17.7 walkthrough 105: `std.text.byte_len`追加を追う
 
-StdApiIdからBuiltinCallKindへ解決し、String `{ptr,len}`のlen fieldだけを返すならtarget-sized整数からReml Int i64へzero-extendするか、API自体がtarget-sized型を返すかを仕様で決めます。Wasm32でi32をそのままi64 function returnへ使わず、明示変換とtestを置きます。native/Wasm双方のgoldenを比較します。
+StdApiIdからBuiltinCallKindへ解決し、String `{ptr,len}`のlen fieldだけを返すなら、target-sized整数からReml Int i64へzero-extendするか、API自体がtarget-sized型を返すかを仕様で決めます。Wasm32でi32をそのままi64 function returnへ使わず、明示的な変換とtestを置きます。native/Wasm双方のgoldenを比較します。
 
 ### 17.8 scenario F: intrinsicを追加する
 
@@ -1525,7 +1525,7 @@ fast-mathやundefined behaviorに関わるintrinsicなら、source semanticsが�
 
 `FfiStubPlan`のownership、return wrap/release/RC adjustment、bridge metadata version、audit tags、codegen stub、runtime bridgeを更新します。metadata VERSIONを上げるか、optional fieldとして後方互換にするかを決めます。foreign allocationを解放するhandler symbolがtargetでlink可能か、Wasmでは拒否するかを検証します。
 
-testはmetadata文字列だけでなく、success/failure pathのretain/release回数、null return、panic、callback lifetimeを必要とします。現行unitのplan testより強いE2Eが要る領域です。
+testではmetadata文字列だけでなく、success/failure pathのretain/release回数、null return、panic、callback lifetimeの検証を必要とします。現行unitのplan testより強いE2Eが必要な領域です。
 
 ### 17.10 scenario H: inline asm registerを追加する
 
@@ -1539,19 +1539,19 @@ MIR debug schema、expr id対応、parameter/local insertion、type metadata ded
 
 ### 17.12 scenario J: linker argumentを変更する
 
-platformごとのargument order、archive symbol extraction、framework/system library、SDK/VCPKG discovery、path `OsString`、forced symbol、output spellingを確認します。command construction unit、実link smoke、runtime behaviorを分けます。macOSだけ直してLinux/Windows testを壊していないか全suiteを回します。
+platformごとのargument order、archive symbol extraction、framework/system library、SDK/VCPKG discovery、path `OsString`、forced symbol、output spellingを確認します。command construction unit、実link smoke、runtime behaviorを分けます。macOSだけ直してLinux/Windows testを壊していないか、全suiteを回して確認します。
 
 security上、environment overrideを使うcommand/pathはauditへ記録し、untrusted projectがcompiler processのenvを変更できる脅威modelを別途考えます。linker response fileやarbitrary flagの追加はauthority面積を広げます。
 
 ### 17.13 scenario K: `emit-on-error`をbuild systemへ統合する
 
-debug artifactを通常output path/cacheへ置かず、明示debug directoryとnonzero statusを保ちます。manifestにpublishable false、diagnostic digest、compiler versionを記録します。後続llc/linkを自動起動しません。IDEがIR previewを表示する用途と、build artifactをconsumerへ渡す用途を型/APIで分けます。
+debug artifactを通常のoutput path/cacheへ置かず、明示的なdebug directoryとnonzero statusを保ちます。manifestにpublishable false、diagnostic digest、compiler versionを記録します。後続のllc/linkを自動起動しません。IDEがIR previewを表示する用途と、build artifactをconsumerへ渡す用途を型/APIで分けます。
 
 ### 17.14 scenario L: LLVM tool invocationを共通process supervisorへ移す
 
-V10のtimeout、signal、stdout/stderr drain、process group処理を再利用できる可能性があります。CLIの現行10ms poll/kill semantics、error code/marker、tool version gateを新APIへ写します。library APIがexecution crateへ依存してcycleを作らないか、lower-level process utilityへ抽出するかを設計します。
+V10のtimeout、signal、stdout/stderr drain、process group処理を再利用できる可能性があります。CLIの現行10ms poll/kill semantics、error code/marker、tool version gateを新APIへ写します。library APIがexecution crateへ依存してcycleを作らないかを確認し、lower-level process utilityへ抽出するかを設計します。
 
-移行testではtimeout、nonzero、signal、大量stderr、missing tool、wrong versionを比較します。error message wordingだけでなくexit taxonomyとartifact非公開を維持します。
+移行testではtimeout、nonzero、signal、大量のstderr、missing tool、wrong versionを比較します。error message wordingだけでなく、exit taxonomyとartifactの非公開を維持します。
 
 ## 18　設計上の緊張関係をsourceから考える
 
@@ -1563,15 +1563,15 @@ V10のtimeout、signal、stdout/stderr drain、process group処理を再利用�
 
 ### 18.2 fail-fastと複数診断
 
-schema/versionの未知はfail-fastが正しいです。意味を解釈できないからです。既知schema内の独立lowering unsupportedはtyped recoveryで複数診断を出せます。二つを同じerror handling utilityへ統一すると、schemaを危険に回復するか、loweringを一件ずつしか報告しないかのどちらかになります。
+未知のschema/versionに対してはfail-fastが正しいです。意味を解釈できないからです。既知schema内の独立したloweringのunsupportedは、typed recoveryで複数診断を出せます。この二つを同じerror handling utilityへ統一すると、schemaを危険な形で回復するか、loweringを一件ずつしか報告しないかのどちらかになります。
 
-境界を決める基準は「後続が信頼できる型とcontrol shapeを持つか」です。unknown scalar operationでもexpected return型が分かればzero recoveryを作れます。未知pattern envelopeでbinding集合も分からなければ、wildcard recoveryは調査用に限りpublishを止めます。future schemaでkindの意味自体が変わりうるならcodegenへ入れません。
+境界を決める基準は「後続が信頼できる型とcontrol shapeを持つか」です。unknown scalar operationでもexpected return型が分かればzero recoveryを作れます。未知のpattern envelopeでbinding集合も分からなければ、wildcard recoveryは調査用に限り、publishを止めます。future schemaでkindの意味自体が変わりうるならcodegenへ入れません。
 
 ### 18.3 recovery valueとpoison
 
 LLVM自身にもpoison/undefの概念があるが、Remlのtyped fallback `0`/`false`/`null`はそれと同じではありません。具体値を入れることで後続instructionをwell-typedにしやすい一方、誤って公開されると決定的だが間違ったbehaviorになります。LLVM poisonを使えばoptimizationで未定義的に広がり、debugしにくいです。現行は具体fallbackとblocking flagを組にします。
 
-この設計ではpublish flagの伝播が最重要になります。sinkを落とす、diagnosticをwarningへ変える、snapshot constructionでfilterする変更が、fallbackそのものより危険です。testが「zeroが出た」ではなく「blocking diagnosticが出た」を見るのは正しい重点です。
+この設計ではpublish flagの伝播が最重要になります。sinkを落とす、diagnosticをwarningへ変える、snapshot constructionでfilterする変更が、fallbackそのものより危険です。testが「zeroが出た」ではなく「blocking diagnosticが出た」を見るのは、重点の置き方として正しいです。
 
 ### 18.4 frontendを信頼することとbackendで検査すること
 
@@ -1581,13 +1581,13 @@ backend検査は、自己の安全な変換に必要なpreconditionと、LLVM/ru
 
 ### 18.5 target既定値とcustomizability
 
-`TargetMachineBuilder`は整合するspec bundleを提供しつつ、triple、CPU、feature、reloc、code model、layout、ABIを個別上書きできます。研究・cross toolchainには柔軟だが、矛盾構成も作れます。public APIをどうhardeningするかには、builder fieldをprivateのままbuild validationする、unsafe/custom constructorを分ける、warning/auditを出す選択があります。
+`TargetMachineBuilder`は整合するspec bundleを提供しつつ、triple、CPU、feature、reloc、code model、layout、ABIを個別に上書きできます。研究やcross toolchainには柔軟ですが、矛盾した構成も作れます。public APIをどうhardeningするかについては、builder fieldをprivateのままbuild validationを行う、unsafe/custom constructorを分ける、warning/auditを出す、といった選択肢があります。
 
-CLIはoptionを絞り矛盾面積を小さくします。library利用者には強い自由があります。この差を文書化し、CLI testだけでpublic builder全組合せが安全としません。
+CLIはoptionを絞り、矛盾面積を小さくします。一方、library利用者には大きな自由度があります。この差を文書化し、CLI testだけでpublic builderの全組合せが安全だとはみなしません。
 
 ### 18.6 opaque runtime handleと高水準最適化
 
-String、Set、Map、parser、taskなどをopaque pointer/aggregateとしてruntimeへ委ねると、backendは内部layoutを知らずABIが安定しやすいです。反面、要素のescape、alias、immutabilityをLLVMへ伝えにくく、inline/stack allocationなどの最適化が制限されます。
+String、Set、Map、parser、taskなどをopaque pointer/aggregateとしてruntimeへ委ねると、backendは内部layoutを知らないため、ABIが安定しやすいです。反面、要素のescape、alias、immutabilityをLLVMへ伝えにくく、inline/stack allocationなどの最適化が制限されます。
 
 runtime handleへ`nonnull`、`noalias`、readonly等のattributeを付ければ性能が上がる可能性があるが、runtime ownershipと例外/null表現に対して真でなければmiscompileになります。attributeは願望ではなく証明済み契約として付けます。Verifier/auditとruntime testsで裏付けます。
 
@@ -1605,27 +1605,27 @@ immutable scalarをSSA valueにするとIRが簡潔で、mem2reg前でも良い�
 
 ### 18.9 direct symbol tableとgenerated routing
 
-generated numeric matchは高速で、canonical manifestから同期できるが、人間にはIDの意味が読みにくいです。手書きstring matchは読みやすいがalias/typo/renameで不安定になります。生成fileにcanonical path commentを付ける、generator sourceとstale checkを整えることで両者の長所を得られます。
+generated numeric matchは高速で、canonical manifestから同期できるが、人間にはIDの意味が読みにくいです。手書きstring matchは読みやすいが、alias/typo/renameで不安定になります。生成fileにcanonical path commentを付け、generator sourceとstale checkを整えることで、両者の長所を得られます。
 
-code reviewではgenerated fileだけでなくmanifest/generator変更を確認します。数値caseを手編集して次generationで消える状態を避けます。testは代表canonical pathからIDを生成してrouteを確認し、magic numberをtestへ重複しません。
+code reviewではgenerated fileだけでなく、manifestやgeneratorの変更も確認します。数値caseを手編集して次のgenerationで消える状態を避けます。testは代表canonical pathからIDを生成してrouteを確認し、magic numberをtestへ重複させません。
 
 ### 18.10 internal verifierと外部LLVMの重複
 
-operand/result type mismatchをinternalで検査し、LLVM verifierも同じ問題を見つけることがあります。重複の価値はdiagnostic contextです。internalはMIR function/expr/span/expected source typeを知り、外部はLLVM全規則を正確に知ります。internal検査を削ると利用者はIR lineだけを受け、外部検査を削ると未知LLVM不変条件を見逃します。
+operand/result type mismatchをinternalで検査し、LLVM verifierも同じ問題を見つけることがあります。重複の価値はdiagnostic contextにあります。internalはMIR function/expr/span/expected source typeを知っており、外部はLLVMの全規則を正確に知っています。internal検査を削ると利用者はIR lineだけを受け取ることになり、外部検査を削ると未知のLLVM不変条件を見逃します。
 
-両方のerrorを重ねてnoiseにしないため、internal blocking時でも外部toolを走らせるpolicyを決めます。emit-on-error調査では外部errorも有用だが、通常compileでは既知internal errorだけで止める方が速く明瞭かもしれません。現行CLIの実際の順序をtestで固定します。
+両方のerrorを重ねてnoiseにしないため、internal blocking時にも外部toolを走らせるかどうかのpolicyを決めます。emit-on-error調査では外部errorも有用ですが、通常compileでは既知のinternal errorだけで止める方が速く明瞭かもしれません。現行CLIの実際の順序をtestで固定します。
 
 ### 18.11 auditの豊富さと機密性
 
 target、path、toolchain、plugin metadata、native template hashは再現性に有用だが、絶対path、environment、外部symbol名が機密情報を含む場合があります。audit sinkを外部送信するならredaction policyが必要です。backendのsanitizeは改行等の構造保護であり、privacy redactionではありません。
 
-hashだけにすれば内容を隠せるが、低entropy値は辞書攻撃でき、path troubleshootingも難しくなります。local detailed auditとshared redacted auditを分け、field classificationをcontractに持つ設計が考えられます。
+hashだけにすれば内容を隠せますが、低entropy値には辞書攻撃が可能であり、path troubleshootingも難しくなります。local detailed auditとshared redacted auditを分け、field classificationをcontractに持つ設計が考えられます。
 
 ### 18.12 link convenienceとreproducibility
 
-runtime finderのrepository候補、PATHのllc、xcrun SDK discovery、VCPKG_ROOTはlocal developmentを便利にします。一方、同じcommandでもmachineごとに違うtool/libraryを選びうります。release buildではtoolchain/runtime hashをlockし、明示path、version check、auditを必須にするmodeが望ましいです。
+runtime finderのrepository候補、PATHのllc、xcrun SDK discovery、VCPKG_ROOTはlocal developmentを便利にします。一方、同じcommandでもmachineごとに違うtool/libraryを選び得ます。release buildではtoolchain/runtime hashをlockし、明示的なpath、version check、auditを必須にするmodeが望ましいです。
 
-convenience fallbackを削除するだけでは開発体験を悪化させます。profileでdevelopment/reproducibleを分け、後者はmissing explicit inputをfail closedにします。V10のcache fingerprintへtool/runtime identityを含めることも同時に必要になります。
+convenience fallbackを削除するだけでは開発体験が悪化します。profileでdevelopment/reproducibleを分け、後者ではmissing explicit inputをfail closedにします。V10のcache fingerprintへtool/runtime identityを含めることも同時に必要になります。
 
 ### 18.13 platform別link codeと共通化
 
@@ -1635,7 +1635,7 @@ Linux/macOS/Windowsのcommandは共通のobject/runtime/outputを持つが、arg
 
 ### 18.14 metadata versioning
 
-bridge metadata VERSIONはconsumerがfield集合と意味を解釈する手掛かりです。field追加がoptionalで後方互換ならversionを維持できる場合もあるが、ownership semanticsやindex/spellingを変えるならversionを上げます。snapshotとaudit prefixで同じversion意味を共有します。
+bridge metadata VERSIONはconsumerがfield集合と意味を解釈する手掛かりです。field追加がoptionalで後方互換ならversionを維持できる場合もありますが、ownership semanticsやindex/spellingを変えるならversionを上げます。snapshotとaudit prefixで同じversionの意味を共有します。
 
 debug metadataはLLVM schema/node形式にも依存します。compiler内部snapshot schemaとLLVM metadata versionを混同せず、consumerごとのcompatibility boundaryを定めます。
 
@@ -1655,7 +1655,7 @@ current frontendで`fn main() -> Int { 42 }`のMIRを生成します。header、
 
 ### 19.2 演習2: ifのphiを手で描く
 
-`if x > 0 { x + 1 } else { x - 1 }`のCFGを紙に描き、各blockのterminatorとphi incomingを記します。片方を`return 0`へ変え、phi入力とpredecessor集合がどう変わるか説明します。さらにthenをnested ifへし、outer phiがinnerのどのlabelを参照すべきか答えます。
+`if x > 0 { x + 1 } else { x - 1 }`のCFGを紙に描き、各blockのterminatorとphi incomingを記します。片方を`return 0`へ変え、phi入力とpredecessor集合がどう変わるか説明します。さらにthenをnested ifにし、outer phiがinnerのどのlabelを参照すべきか答えます。
 
 ### 19.3 演習3: `defer`を各exit pathへ配置する
 
@@ -1667,7 +1667,7 @@ current frontendで`fn main() -> Int { 42 }`のMIRを生成します。header、
 
 ### 19.5 演習5: schema rejectionを再現する
 
-正常MIRをcopyし、schema version、parameter span、pattern kind、module binding重複を一つずつ壊します。exit code、stderr stable code、output fileの有無を記録します。複数独立errorを同時に入れ、どこまで収集され、どのheader errorで早期停止するか説明します。調査後のfixtureを正式入力へ混ぜないです。
+正常なMIRをcopyし、schema version、parameter span、pattern kind、module binding重複を一つずつ壊します。exit code、stderr stable code、output fileの有無を記録します。複数の独立したerrorを同時に入れ、どこまで収集され、どのheader errorで早期停止するか説明します。調査後のfixtureは正式入力へ混ぜません。
 
 ### 19.6 演習6: target layoutを比較する
 
@@ -1683,7 +1683,7 @@ unknown expr fixtureをdefaultと`--emit-on-error`で実行し、status、file�
 
 ### 19.9 演習9: Wasm external surface
 
-portable runtime symbol、未参照constructor宣言、実参照の未分類externを一つずつ含むmoduleを比較します。Verifierのsymbol extraction、registry class、参照検出、diagnostic codeを説明します。WASI P2で追加許可されるinitial runtime symbolと、任意WASI importの違いを調べます。
+portable runtime symbol、未参照constructor宣言、実参照の未分類externを一つずつ含むmoduleを比較します。Verifierのsymbol extraction、registry class、参照検出、diagnostic codeを説明します。WASI P2で追加許可されるinitial runtime symbolと、任意のWASI importの違いを調べます。
 
 ### 19.10 演習10: FFI planをplatform比較する
 
@@ -1705,11 +1705,11 @@ Application Binary Interfaceは、machine code同士が関数を呼び、値を�
 
 ### 20.2 alignmentとpadding
 
-alignmentは配置addressの制約、paddingは制約を満たすため値の前後へ置く未使用領域です。row tuple `(I64, Bool)`が9 byteの内容でも16 byte strideになる例が示します。padding byteの値を意味dataとして読まず、layout計算をtarget data layoutへ従わせます。
+alignmentは配置addressの制約、paddingは制約を満たすため値の前後へ置く未使用領域です。row tuple `(I64, Bool)`が9 byteの内容でも16 byte strideになる例がこれを示します。padding byteの値を意味dataとして読まず、layout計算をtarget data layoutへ従わせます。
 
 ### 20.3 basic block、CFG、terminator
 
-basic blockは途中分岐のない命令列、CFGはblockをbranch edgeで結んだgraph、terminatorはblockの出口を決める最後の命令です。Remlのnested expressionはloweringでCFGへなり、if/match/loop/defer/propagateがedge構造を作ります。
+basic blockは途中分岐のない命令列、CFGはblockをbranch edgeで結んだgraph、terminatorはblockの出口を決める最後の命令です。Remlのnested expressionはloweringでCFGになり、if/match/loop/defer/propagateがedge構造を作ります。
 
 ### 20.4 dominanceとphi
 
@@ -1717,27 +1717,27 @@ definitionがuseをdominateするとは、entryからuseへ至る全pathがdefin
 
 ### 20.5 lowering
 
-loweringは高水準表現を低水準表現へ変えることだが、意味を削除することではありません。RemlではMIR expression/pattern/callをtarget-specific LLVM型、命令、block、ABIへします。対応不能時のrecoveryは診断継続用で、publish可能なloweringではありません。
+loweringは高水準表現を低水準表現へ変えることですが、意味を削除することではありません。RemlではMIR expression/pattern/callをtarget-specific LLVM型、命令、block、ABIへ変換します。対応不能時のrecoveryは診断継続用で、publish可能なloweringではありません。
 
 ### 20.6 intrinsic、builtin、runtime call、FFI
 
-intrinsicはLLVMが特別に知るoperation、builtinはcompilerがcanonical API IDから専用loweringする標準操作、runtime callはReml runtime実装へ向くcall、FFIは外部ABIとの境界です。同じLLVM `call`命令に見えても、解決、署名、target availability、ownershipが違います。
+intrinsicはLLVMが特別に認識するoperation、builtinはcompilerがcanonical API IDから専用loweringする標準操作、runtime callはReml runtime実装へ向かうcall、FFIは外部ABIとの境界です。同じLLVM `call`命令に見えても、解決、signature、target availability、ownershipが違います。
 
 ### 20.7 target tripleとdata layout
 
-tripleはarchitecture/vendor/OS/environmentのidentity、data layoutはendian、pointer幅、alignment等の物理配置規則です。通常は`TargetSpec`で整合するbundleだが、概念として別です。host tripleではなく生成targetのlayoutを使います。
+tripleはarchitecture/vendor/OS/environmentのidentity、data layoutはendian、pointer幅、alignment等の物理配置規則です。通常は`TargetSpec`で整合するbundleですが、概念として別です。host tripleではなく生成targetのlayoutを使います。
 
 ### 20.8 relocationとlink
 
-object内のsymbol addressが未確定な箇所をrelocationとして残し、linkerが複数object/archive/system libraryを結合して解決します。runtime linkはLLVM IRの型検証とは別段で、archive順やplatform flagが意味を持ちます。
+object内のsymbol addressが未確定な箇所をrelocationとして残し、linkerが複数object/archive/system libraryを結合して解決します。runtime linkはLLVM IRの型検証とは別段階で、archive順やplatform flagが意味を持ちます。
 
 ### 20.9 debug metadataとaudit
 
-debug metadataはsource location/variable/typeをgenerated instructionへ対応させる情報、auditはtarget、toolchain、feature、bridge/policy等の判断条件を記録する情報です。どちらも計算命令とは別だが、debugging、説明責任、再現に重要です。
+debug metadataはsource location/variable/typeをgenerated instructionへ対応させる情報、auditはtarget、toolchain、feature、bridge/policy等の判断条件を記録する情報です。どちらも計算命令とは別ですが、debugging、説明責任、再現に重要です。
 
 ### 20.10 fail-closedとpublishable
 
-fail-closedは判断不能または契約違反時に安全側、ここではartifact非公開へ倒すことです。publishableはIR文字列が存在することではなく、blocking lowering/verification diagnosticがなく、必要gateを通過した状態を指します。`emit-on-error` artifactは存在してもpublishableではありません。
+fail-closedは判断不能または契約違反時に安全側（ここではartifact非公開）へ倒すことです。publishableはIR文字列が存在することではなく、blocking lowering/verification diagnosticがなく、必要なgateを通過した状態を指します。`emit-on-error` artifactは存在してもpublishableではありません。
 
 ## 21　本巻の結論
 
@@ -1759,43 +1759,43 @@ snapshotを読むときは、まず`passed`とdiagnosticを見てからIRを見�
 
 ### A.2 `TargetMachine`
 
-`triple`はtarget identity、`cpu`と`features`はinstruction selection可能性、`reloc_model`は配置、`code_model`はaddress仮定、`opt_level`は最適化、`data_layout`は型配置、`windows_toolchain`はplatform tool path、`backend_abi`はcall/layout contractです。`describe()`は概要を一行にするが、Windows toolchainの全pathなどを含むとは限りません。
+`triple`はtarget identity、`cpu`と`features`はinstruction selection可能性、`reloc_model`は配置、`code_model`はaddress仮定、`opt_level`は最適化、`data_layout`は型配置、`windows_toolchain`はplatform tool path、`backend_abi`はcall/layout contractです。`describe()`は概要を一行にしますが、Windows toolchainの全pathなどを含むとは限りません。
 
-同じtripleでもCPU/features/optが違えばmachine codeが変わりうります。同じdata layoutでもOS/link ABIが違えば互換とは限りません。cache identityをtriple一つへ縮めません。
+同じtripleでもCPU/features/optが違えばmachine codeが変わりえます。同じdata layoutでもOS/link ABIが違えば互換とは限りません。cache identityをtriple一つに集約しません。
 
 ### A.3 `TypeLayout`
 
-`size`はbyte、`align`もbyte、`description`はLLVM/内部表現の説明です。descriptionだけからsizeを再計算せず、三fieldの整合をtestします。opaque pointer descriptionはpointeeの高水準identityを失うため、source type tokenを別途保持します。zero-size typeはfunction returnとvalue storageで扱いが違います。
+`size`はbyte単位、`align`もbyte単位、`description`はLLVM/内部表現の説明です。descriptionだけからsizeを再計算せず、三つのfieldの整合をtestします。opaque pointerのdescriptionはpointeeの高水準identityを失うため、source type tokenを別途保持します。zero-size typeはfunction returnとvalue storageで扱いが違います。
 
 ### A.4 `GeneratedFunction`
 
-nameはLLVM symbol identityへつながり、layoutはreturn、calling convention/attributeはcall boundary、lowered callはFFI/builtin観測、branch plan/basic blockは高水準CFG説明、LLVM block/IRは低水準生成物です。debug expr ID mappingが命令数と対応しなくなればmetadata attachmentがずれます。
+nameはLLVM symbol identityへつながり、layoutはreturn layout、calling convention/attributeはcall boundary、lowered callはFFI/builtinの観測、branch plan/basic blockは高水準CFGの説明、LLVM block/IRは低水準生成物です。debug expr ID mappingが命令数と対応しなくなればmetadata attachmentがずれます。
 
-functionをclone/serializeするとき、IRだけ保存して他fieldを再構築できるとは仮定しません。constructor registryやmodule declarationはmodule側にあり、function単独では完結しません。
+functionをclone/serializeするとき、IRだけ保存して他のfieldを再構築できるとは仮定しません。constructor registryやmodule declarationはmodule側にあり、function単独では完結しません。
 
 ### A.5 `LoweringDiagnostic`
 
-codeは機械契約、severityは分類、function/expr/spanは位置、expected/actualは破った型/形、recoveryはIRへ代替値を入れた事実、publish flagはartifact gate、messageは人間説明です。stable codeをmessage日本語のsubstringへ置換しません。位置がないpolicy errorも、functionやnative kindをextension/actualへ残します。
+codeは機械契約、severityは分類、function/expr/spanは位置、expected/actualは違反した型/形、recoveryはIRへ代替値を入れた事実、publish flagはartifact gate、messageは人間向けの説明です。stable codeを日本語messageのsubstringへ置換しません。位置がないpolicy errorも、functionやnative kindをextension/actualへ残します。
 
 diagnosticをdeduplicateするならcodeだけをkeyにしません。同じunknown exprが複数function/IDにあれば全て必要です。messageだけ違う同一位置の派生errorをまとめるpolicyは別途設計します。
 
 ### A.6 `VerificationResult`
 
-`passed`はdiagnostic空と一致する現行verdict、`diagnostics`は外向きerror、`audit_log`は条件と利用情報です。audit verdictも持つため、boolとの不一致をtestすべきです。将来warningをdiagnostic Vecへ含めるなら、空判定だけでpassedを決める設計を見直す必要があります。
+`passed`はdiagnosticが空であることと一致する現行verdict、`diagnostics`は外向きerror、`audit_log`は条件と利用情報です。audit verdictも持つため、boolとの不一致をtestすべきです。将来warningをdiagnostic Vecへ含めるなら、空判定だけでpassedを決める設計を見直す必要があります。
 
 ### A.7 `FfiCallSignature`と`LoweredFfiCall`
 
-signatureはextern名、calling convention、引数/戻り型、variadicという入力契約です。lowered resultは表示signature、return layout、stub plan、audit tagsを持ちます。argumentごとのclassified ABI locationが必要になればfield追加が考えられます。現在のlayout一個だけを「全引数ABI分類済み」と読みません。
+signatureはextern名、calling convention、引数/戻り型、variadicという入力契約です。lowered resultは表示用signature、return layout、stub plan、audit tagsを持ちます。argumentごとのclassified ABI locationが必要になればfield追加が考えられます。現在のlayout一個だけを「全引数ABI分類済み」とは解釈しません。
 
 ### A.8 `FfiStubPlan`
 
-extern名、target triple、platform、arch、callconv、ABI、ownership、optional register save areaを持ちます。これはbridge生成と監査の計画で、外部library path、symbol version、thread safety、error conventionの全ては含みません。consumerが必要な契約をfield化し、free-form audit stringだけにしません。
+extern名、target triple、platform、arch、callconv、ABI、ownership、optional register save areaを持ちます。これはbridge生成と監査の計画であり、外部library path、symbol version、thread safety、error conventionの全ては含みません。consumerが必要とする契約はfield化し、free-formのaudit stringだけにしません。
 
 ### A.9 `RunConfigTarget`
 
 OS/family/arch/ABI/vendor/env/profile/triple、featureとrequirement、capability、stdlib/runtime version、diagnostics、extraを持ちます。`features`は有効化、`feature_requirements`は要求であり同じ集合ではありません。capabilityはbackendがplugin policyを最終判定するためでなく、requested contextの記録とtarget diagnosticに使います。
 
-`extra`は拡張に便利だが、重要な契約が永久にstring mapへ残ると型安全とversioningを失います。安定したfieldは正式memberへ昇格し、unknown extraの透過/拒否policyを定めます。
+`extra`は拡張に便利ですが、重要な契約が永久にstring mapへ残ると型安全とversioningを失います。安定したfieldは正式memberへ昇格し、unknown extraの透過/拒否policyを定めます。
 
 ### A.10 `AuditLog`
 
@@ -1818,13 +1818,13 @@ ordered entry列として見るかkey-value mapとして見るかをconsumerで�
 ### B.2 sourceから妥当と推論した設計意図
 
 - `BackendDiffSnapshot`はtest convenienceだけでなく、生成・診断・監査を結ぶ説明可能性の境界である。
-- concrete recovery valueとblocking flagの組合せは、複数診断とsilent miscompile防止を両立する狙いがある。
+- concrete recovery valueとblocking flagの組合せには、複数診断とsilent miscompile防止を両立する狙いがある。
 - `TargetSpec` bundleとCLI option制限は、triple/layout/ABI矛盾の面積を減らす。
 - module-wide registryの事前収集とsorted setは、入力順によらないconstructor/declaration決定性を狙う。
 - debug metadataをcrate-privateにした配置は、semantic codegenとsource対応付加を分ける意図を示す。
 - Rust runtime archiveをnative archiveより先に置く順序は、commentとtestどおり重複symbol回避と不足補完を狙う。
 
-これらはsource構造とcomment/testからの推論であり、正式design decision recordが別にあるとは主張しません。変更時はmaintainer意図と現行仕様を再確認します。
+これらはsource構造とcomment/testからの推論であり、正式なdesign decision recordが別にあるとは主張しません。変更時はmaintainerの意図と現行仕様を再確認します。
 
 ### B.3 本巻で未確認のこと
 
@@ -1842,7 +1842,7 @@ ordered entry列として見るかkey-value mapとして見るかをconsumerで�
 
 技術書はsourceの可能性と実測を区別します。functionが存在する、unitがcommandを組む、conditional testがokになることは、実環境で外部toolとruntimeが成功した事実ではありません。本巻は未確認項目を欠点隠しとしてではなく、次の検証を正しく設計する境界として残します。
 
-一方、未確認があるから何も分からないわけでもないです。wire rejection、layout計算、publish diagnostic、route identity、command argumentは局所testとsourceで強く確認できます。保証を層に分けることが、過大評価と過小評価の両方を避けます。
+一方、未確認があるから何も分からないわけでもありません。wire rejection、layout計算、publish diagnostic、route identity、command argumentは局所testとsourceで強く確認できます。保証を層に分けることで、過大評価と過小評価の両方を避けます。
 
 ## 付録C　保守作業の最終checklist
 
@@ -1871,7 +1871,7 @@ ordered entry列として見るかkey-value mapとして見るかをconsumerで�
 
 このchecklistはすべての変更で全項目を修正せよという意味ではありません。該当しない項目を理由付きで除外し、該当する境界を見落とさないための索引です。小さなbuiltin追加でもtarget classとruntime exportは該当し、debug comment修正ならABI/linkは通常非該当になります。影響範囲を説明できること自体が、source levelでbackendを理解した証拠となります。
 
-最後に、調査記録には再現commandだけでなく、使用したtarget、feature、外部toolの有無、skip条件、入力MIRのschema、出力artifactのpublish verdictを残します。後日の読者が同じpass件数だけを見ても、どのbranchが実行されたかは分からないからです。sourceへのfile/関数参照、stable diagnostic code、代表IRの短い抜粋を組み合わせれば、実装が変わった後も判断の根拠を再点検できます。解説書の役割は結論を固定することではなく、結論へ至る検証可能な道筋を保存することでもあります。
+最後に、調査記録には再現commandだけでなく、使用したtarget、feature、外部toolの有無、skip条件、入力MIRのschema、出力artifactのpublish verdictを残します。後日の読者が同じpass件数だけを見ても、どのbranchが実行されたかは分からないからです。sourceへのfile/関数参照、stable diagnostic code、代表IRの短い抜粋を組み合わせれば、実装が変わった後も判断の根拠を再点検できます。解説書の役割は結論を固定することではなく、結論へ至る検証可能な道筋を保存することです。
 
 ### Static Traits v1追補: 依存implのLLVM境界
 

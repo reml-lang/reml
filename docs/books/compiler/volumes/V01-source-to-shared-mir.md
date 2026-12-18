@@ -44,7 +44,7 @@ flowchart LR
     G --> H["interpreter / LLVM backend"]
 ```
 
-ここにある矢印は、「関数を一回呼ぶ」という意味だけではありません。境界を越えるたびに、プログラムへ対する問いが変わります。
+ここにある矢印は、「関数を一回呼ぶ」という意味だけではありません。境界を越えるたびに、プログラムに対する問いが変わります。
 
 | 段階 | 主に答える問い | 増える、または組み替わる情報 |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ flowchart LR
 | MIR | 後段はどの単位と参照で処理するか | 関数単位の配列、式ID、初期化関数 |
 | MIR JSON | 別crateへ何を契約として渡すか | schema、producer、target contract |
 
-字句解析器はソースコードを字句へ分け、各`Token`にbyte単位の範囲を付けます。構文解析器はkeywordや記号の列から`Module`、`Function`、`Expr`という木を作ります。型検査は、その木の式ごとに型や解決済みの意味情報を加え、`TypedModule`を作ります。MIR loweringは、木として所有されていた式を、数値IDで参照し合う関数単位の配列へ組み替えます。最後にschema、producer、target contractを添え、別crateが検証して読めるJSONへします。
+字句解析器はソースコードを字句へ分け、各`Token`にbyte単位の範囲を付けます。構文解析器はkeywordや記号の列から`Module`、`Function`、`Expr`という木を作ります。型検査は、その木の式ごとに型や解決済みの意味情報を加え、`TypedModule`を作ります。MIR loweringは、木として所有されていた式を、数値IDで参照し合う関数単位の配列へ組み替えます。最後にschema、producer、target contractを添え、別crateが検証して読めるJSONにします。
 
 ### 「受け渡し形式」として共有MIRを見る
 
@@ -107,7 +107,7 @@ fn main() -> Str {
 
 観察点は四つあります。
 
-1. `raw_path`は`raw`形式の文字列です。通常文字列のエスケープ処理を適用しないという種類が、後段まで残るかを見ます。
+1. `raw_path`は`raw`形式の文字列です。通常文字列のエスケープ処理を適用しないという種類の情報が、後段まで残るかを見ます。
 2. `multiline`は改行を含む複数行文字列です。`raw`形式と同じ`StringLiteral`になっても、種類を区別できるかを見ます。
 3. `main`の本体には二つの`+`があります。構文木の入れ子と、MIRの式ID参照を比較します。
 4. `raw_path`と`multiline`はモジュール直下の束縛です。共有MIRで初期化処理へ変換される様子を見ます。
@@ -183,7 +183,7 @@ MIRでも二項演算の意味は残りますが、子式を`Box`で直接所有
 - 型付きASTは「各式がどの型と解決済み操作を持つか」に答えます。
 - MIRは「後段がどの順序と参照で処理できるか」に答えます。
 
-万能な構造を使うと、まだ型が分からない構文解析の段階でも、型の項目へ仮値を入れなければなりません。すると「まだ計算していない」と「計算した結果が`unknown`だった」を区別しにくくなります。反対に`backend`へは不要なコメントや構文解析の回復状態まで運べば、公開schemaが`frontend`内部の変更へ強く結び付きます。
+万能な構造を使うと、まだ型が分からない構文解析の段階でも、型の項目へ仮値を入れなければなりません。すると「まだ計算していない」と「計算した結果が`unknown`だった」を区別しにくくなります。反対に、`backend`には不要なコメントや構文解析の回復状態まで運べば、公開schemaが`frontend`内部の変更へ強く結び付きます。
 
 段階ごとに型を分ける設計は、計算がどこまで進んだかをRustの型で表します。それぞれの構成要素が所有する責務を狭め、後段へ渡せる値を明確にします。
 
@@ -237,7 +237,7 @@ match run_frontend(&args) {
 }
 ```
 
-したがって、CLIは構文解析関数の薄い包みではありません。コマンド選択、設定、監査イベント、出力形式、終了コードというプロセス境界の契約を一か所で統括しています。
+したがって、CLIは構文解析関数の薄いラッパーではありません。コマンド選択、設定、監査イベント、出力形式、終了コードというプロセス境界の契約を一か所で統括しています。
 
 ### 二種類の「失敗」を分ける
 
@@ -254,7 +254,7 @@ match run_frontend(&args) {
 
 `run_frontend`は入力を`fs::read_to_string`で読み、`Arc<str>`へ変換します。`Arc`は参照カウント付きの共有所有ポインタです。通常経路では`shared_source.as_ref()`から`&str`を得て構文解析器へ渡すため、ソース本文の所有者はCLI側に残り、字句解析器と構文解析器は呼出し中だけ借用します。parse-driver経路では`Arc::clone`を渡しても、文字列本体をその場で複製するわけではありません。
 
-`--emit-tokens`を指定すると、CLIは`lex_source_with_options`を明示的に呼んで字句列JSONを書きます。その後、通常の構文解析器も内部で字句解析を行います。したがって、現在の`--emit-tokens`は後段へ字句列を再利用させるキャッシュではなく、観察用の追加passです。「成果物を一つ増やしただけだから計算も共有される」とは限りません。ここでは実行時間や割当量を測定していないため、性能差までは断定しません。
+`--emit-tokens`を指定すると、CLIは`lex_source_with_options`を明示的に呼んで字句列JSONを書きます。その後、通常の構文解析器も内部で字句解析を行います。したがって、現在の`--emit-tokens`は後段へ字句列を再利用させるキャッシュではなく、観測用の追加passです。「成果物を一つ増やしただけだから計算も共有される」とは限りません。ここでは実行時間や割当量を測定していないため、性能差までは断定しません。
 
 ### 構文解析からMIR候補まで
 
@@ -299,9 +299,9 @@ flowchart TD
 
 この判定は診断表示用filterやaudit policyを適用する前に行われます。したがって、表示からerrorを隠しただけでMIRを公開できるようにはなりません。また、診断が一件でもあれば常に非公開になるわけでもなく、失敗扱いでないwarningは許容され得ます。旧稿の「診断列が空なら公開する」という読み方より、現在のsourceに即した条件です。
 
-さらに、`--emit-mir`が指定されていなければ、公開可能でもファイルは作りません。反対に、型付きASTやconstraintsなどはそれぞれ別の出力条件を持ちます。ある成果物のGateを、別の成果物へそのまま一般化しないことが大切です。
+さらに、`--emit-mir`が指定されていなければ、公開可能でもファイルは作りません。一方で、型付きASTやconstraintsなどはそれぞれ別の出力条件を持ちます。ある成果物のGateを、別の成果物へそのまま一般化しないことが大切です。
 
-ここまでで、CLIを「処理の順番を呼ぶ場所」だけでなく「外部へ何を見せてよいかを決める場所」として読めました。次節では、どの中間表現にも受け渡される`Span`を追い、値が変わっても元ソースとの対応を保つ仕組みを確認します。
+ここまでで、CLIを「処理を順番に呼ぶ場所」だけでなく「外部へ何を見せてよいかを決める場所」として読めました。次節では、どの中間表現にも受け渡される`Span`を追い、値が変わっても元ソースとの対応を保つ仕組みを確認します。
 
 <a id="span-contract"></a>
 
@@ -432,7 +432,7 @@ assert_eq!(parsed.span, Span::new(10, 12));
 
 ### metadataを消すと、どこまで波及するか
 
-`literal`のmetadataは、構文解析が成功した後も意味を持ち得ます。現行sourceでは、lexerの`LiteralMetadata::String { kind }`がparser側の文字列種別へ渡ります。MIR lowerでも`StringKind::Raw`が`MirStringKind::Raw`へ対応します。したがって、rawと通常文字列をlexerで同じmetadataへ潰す変更は、parserだけで閉じません。
+`literal`のmetadataは、構文解析が成功した後も意味を持ち得ます。現行sourceでは、lexerの`LiteralMetadata::String { kind }`がparser側の文字列種別へ渡ります。MIR lowerでも`StringKind::Raw`が`MirStringKind::Raw`に対応します。したがって、raw文字列と通常文字列をlexerで同じmetadataへ潰す変更は、parserだけで閉じません。
 
 整数の`IntBase`も同様です。計算用の数値だけを考えれば基数を捨てられる場面はありますが、入力表記の再現、診断、後段metadataのconsumerを先に確認する必要があります。ここでの原則は、「今見ているconsumerが使っていない」ことと「契約から削除してよい」ことを同一視しない、というものです。
 
@@ -450,7 +450,7 @@ assert_eq!(parsed.span, Span::new(10, 12));
 
 V01の最小例には、lexer/parser境界の代表的な語彙がまとまっています。module pathには大文字識別子とdot、`use std.errors`には小文字識別子が現れます。bindingでは`KeywordLet`、`Assign`、二種類の文字列metadataを確認できます。関数には`KeywordFn`、括弧、arrow、返却型、brace、二項演算子が現れます。
 
-この例で確認する要点は、tokenの個数ではありません。同じ短い入力について、次の四問へ答えられることです。
+この例で確認する要点は、tokenの個数ではありません。同じ短い入力について、次の四問に答えられることです。
 
 - 構文上の分類はどれですか。
 - 元の綴りが必要なら、どこに残りますか。
@@ -467,7 +467,7 @@ V01の最小例には、lexer/parser境界の代表的な語彙がまとまっ�
 
 前節では、`Token`が分類・位置・入力表記・リテラル情報を運ぶ契約だと確認しました。ここでは、その契約を一件ずつ生産する`compiler/syntax/src/lexer/mod.rs`の`lex_source_with_options`を読みます。
 
-長い`match`の全variantを追う前に、loopが守る三つの約束へ注目します。
+長い`match`の全variantを追う前に、loopが守る三つの約束に注目します。
 
 1. 読み終えた位置を必ず前へ進めます。
 2. 部分文字列内の相対位置を、ソース全体の絶対位置へ戻します。
@@ -506,7 +506,7 @@ while offset < text.len() {
 
 ### 空白とcommentも「消える前に進む」
 
-空白とcommentは、`consume_skippable`が現在位置からまとめて消費します。通常の字句列には積みませんが、`offset`は消費したバイト数だけ進みます。つまり、parserが不要なtriviaを除いても、その後のtokenのspanは元ソース上の位置を保ちます。
+空白とcommentは、`consume_skippable`が現在位置からまとめて消費します。通常の字句列には積みませんが、`offset`は消費したバイト数だけ進みます。つまり、parserに不要なtriviaを除いても、その後のtokenのspanは元ソース上の位置を保ちます。
 
 閉じていないblock commentを見つけた場合は、comment開始位置からソース末尾までのspanを持つfatal errorを追加します。同時に末尾まで消費するため、同じcommentを繰り返し診断しません。「字句列へ残さない」ことと「位置や異常を捨てる」ことは別です。
 
@@ -522,7 +522,7 @@ RawToken range:          [2..5)
 absolute Span:           [14..17)
 ```
 
-この加算を忘れると、二つ目以降のtokenがソース先頭付近を指します。字句分類が正しくても、診断、fix-it、AST span、MIR debug情報が誤った場所へ連鎖します。`offset`は「次に読む位置」であると同時に、「相対rangeを絶対rangeへ戻す基準」です。
+この加算を忘れると、二つ目以降のtokenがソース先頭付近を指します。字句分類が正しくても、誤った位置が診断、fix-it、AST span、MIR debug情報へと連鎖します。`offset`は「次に読む位置」であると同時に、「相対rangeを絶対rangeへ戻す基準」です。
 
 ### 一回ごとに前進する不変条件
 
@@ -544,7 +544,7 @@ absolute Span:           [14..17)
 
 識別子では、profileとlocaleに応じた準備を行います。大文字開始なら`UpperIdentifier`、それ以外なら`Identifier`という単純な分岐だけではなく、ASCII互換profileや紛らわしい文字の警告も関係します。詳細はlexer分冊で扱いますが、V01では「字句分類と診断収集が同じ走査で起きる」ことを押さえます。
 
-raw文字列と複数行文字列は、ともに公開kindは`StringLiteral`です。ただし、`LiteralMetadata::String`の`kind`へ差を残します。V01の固定traceでは、それぞれのabsolute spanも元ソース位置と一致します。前節で見たtoken契約が、このloopで実際に作られています。
+raw文字列と複数行文字列は、ともに公開kindが`StringLiteral`です。ただし、`LiteralMetadata::String`の`kind`へ差を残します。V01の固定traceでは、それぞれのabsolute spanも元ソース位置と一致します。前節で見たtoken契約が、このloopで実際に作られています。
 
 ### 変更時に確認する五点
 
@@ -567,9 +567,9 @@ lexerの出口には、完全または部分的な字句列と診断が残りま
 
 <!-- walkthrough -->
 
-lexerの出力は、分類済みのtoken列と診断でした。parserは、その順序を宣言・式・型などの入れ子構造へ変えます。ただし、仕事は「成功ならAST、失敗ならerror文字列」を返すだけではありません。認識できた部分、失敗位置、期待したtoken、回復したかどうかも後段へ残します。
+lexerの出力は、分類済みのtoken列と診断でした。parserは、その並びを宣言・式・型などの入れ子構造へ変えます。ただし、仕事は「成功ならAST、失敗ならerror文字列」を返すだけではありません。認識できた部分、失敗位置、期待したtoken、回復したかどうかも後段へ残します。
 
-通常の入口は`compiler/syntax/src/parser/mod.rs`の`ParserDriver::parse_with_options_and_run_config`です。この関数は`parse_with_options`の`ParsedModule`を、公開用の`ParseResult<Module>`へ整えます。中心処理を読むときは、次の四段階に分けます。
+通常の入口は`compiler/syntax/src/parser/mod.rs`の`ParserDriver::parse_with_options_and_run_config`です。この関数は`parse_with_options`が返す`ParsedModule`を、公開用の`ParseResult<Module>`へ整えます。中心処理を読むときは、次の四段階に分けます。
 
 1. lexer診断とtoken列全体の検査を集約します。
 2. prefixと残りのmodule本体を構文解析します。
@@ -580,7 +580,7 @@ lexerの出力は、分類済みのtoken列と診断でした。parserは、そ�
 
 `parse_with_options`は`LexerOptions`を作り、`lex_source_with_options`を呼びます。返った`tokens`、`errors`、`warnings`を分解し、lexer errorを`FrontendDiagnostic`へ変換して`DiagnosticBuilder`へ入れます。
 
-さらに、missing handle、予約済み識別子、不正な文字literalなど、token列全体から分かる診断を追加します。この時点では、まだmodule grammarを走らせていません。利用者からは「parser診断」という一つの出力面に見えても、内部では字句認識、token列検査、grammar解析という複数の生産元があります。
+さらに、missing handle、予約済み識別子、不正な文字literalなど、token列全体から分かる診断を追加します。この時点では、まだmodule grammarを走らせていません。利用者からは「parser診断」という一つの出力面に見えても、内部では字句認識、token列検査、grammar解析という複数の生成元があります。
 
 ### ASTとerrorを同時に受け取る
 
@@ -614,7 +614,7 @@ token列
    一つのModuleへ再結合
 ```
 
-V01の最小例で`module Spec...`と`use std.errors`が最終`Module`へ入るのは、この再結合によります。prefix側のtrace eventもmodule側のeventへ連結されます。単一の巨大grammarだけで全入力を処理している、と決めつけないことが大切です。
+V01の最小例で`module Spec...`と`use std.errors`が最終的な`Module`へ入るのは、この再結合によります。prefix側のtrace eventもmodule側のeventへ連結されます。単一の巨大grammarだけで全入力を処理している、と決めつけないことが大切です。
 
 ### ASTはソース全文の複製ではない
 
@@ -626,15 +626,15 @@ ASTを**抽象構文木**と呼ぶのは、ソースの全文字を保存する�
 
 ### grammar後の正規化
 
-ASTが得られた後も処理は終わりません。`normalize_nested_match_arms`と`normalize_string_interpolations`が木を整えます。さらにeffect/handler、intrinsic attribute、module直下式などの診断を集めます。fatalな正規化診断があれば、`ast`を`None`へ戻す場合もあります。
+ASTが得られた後も処理は終わりません。`normalize_nested_match_arms`と`normalize_string_interpolations`が木を整えます。さらにeffect/handler、intrinsic attribute、module直下の式などの診断を集めます。fatalな正規化診断があれば、`ast`を`None`へ戻す場合もあります。
 
 したがって、公開ASTはgrammar combinatorが最初に返した生の木と常に同一ではありません。複数の表記を後段が扱いやすい形へ寄せ、追加の構文契約を検査した結果です。
 
 ### 失敗を構造化して残す
 
-閉じ括弧を欠くX0006では、CLIはexit 1と`parser.syntax.expected_tokens`を返します。診断には期待tokenの要約と候補が残ります。「parse failed」という一文だけでなく、どの位置で何を期待したかを構造化しているため、human表示だけでなくLSP投影にも利用できます。
+閉じ括弧を欠くX0006では、CLIはexit 1と`parser.syntax.expected_tokens`を返します。診断には期待tokenの要約と候補が残ります。「parse failed」という一文にとどまらず、どの位置で何を期待したかを構造化しているため、human表示だけでなくLSP投影にも利用できます。
 
-parser変更を確認するときは、次を別々にassertします。
+parserの変更を確認するときは、次を別々にassertします。
 
 - 成功入力のAST構造。
 - 失敗入力の期待tokenとspan。
@@ -661,7 +661,7 @@ parserが作ったASTには、識別子と構文上の型注釈があります�
 
 ### 型変数・constraint・unification
 
-**型変数**は、まだ具体型が決まっていない位置を表す記号です。注釈のないidentity関数なら、引数と返り値が同じ型だと分かっても、それが`Int`か`Str`かは呼出し文脈まで決まらない場合があります。
+**型変数**は、まだ具体型が決まっていない位置を表す記号です。注釈のないidentity関数なら、引数と返り値が同じ型だと分かっても、それが`Int`か`Str`かは呼出し文脈が分かるまで決まらない場合があります。
 
 **constraint**は、型同士が満たすべき関係です。最も基本的な例は「二つの型が等しい」という関係です。**unification**は、そのconstraintを満たす代入を探します。型変数`'a`と`Str`が等しいなら、substitutionへ`'a -> Str`を入れます。
 
@@ -692,7 +692,7 @@ substitution: 'a ↦ Str
 
 型検査ではASTより情報が増えますが、推論中のすべてを永久保存するわけではありません。solverのworklistや型変数生成器は、処理を進めるための一時状態です。一部をdebug情報へ残す場合があっても、共有MIRの意味契約そのものではありません。
 
-ここでの変換目標は、内部状態を丸ごと複製することではありません。後段が必要とする意味を安定した所有値へ確定し、違反があれば診断とstatusへ残すことです。現行`TypecheckReport`は`Success`、`Partial`、`Failed`などの状態を持ち、`can_publish_mir()`はstatusとviolationsを合わせてfail-closedに判断します。
+ここでの変換目標は、内部状態を丸ごと複製することではありません。後段が必要とする意味を安定した所有値へ確定し、違反があれば診断とstatusへ残すことです。現行の`TypecheckReport`は`Success`、`Partial`、`Failed`などの状態を持ち、`can_publish_mir()`はstatusとviolationsを合わせてfail-closedに判断します。
 
 この概観を踏まえると、次節の長い`TypecheckDriver::infer_module`を、単なる関数一覧ではなく次の流れで読めます。
 
@@ -718,7 +718,7 @@ substitution: 'a ↦ Str
 1. ASTの有無とfeature gateを確認します。
 2. module全体を読むための環境を先に準備します。
 3. 宣言・式を型付けし、constraintと違反を集めます。
-4. substitutionと横断検査を最終成果物へ反映します。
+4. substitutionの適用と横断検査の結果を最終成果物へ反映します。
 5. Typed ASTからMIR候補とreportを組み立てます。
 
 ### ASTがない場合もreportで返す
@@ -774,7 +774,7 @@ driverはfunction、active pattern、conductor、actor spec、extern、module bi
 | 推論を進める一時状態 | worklist、型変数生成器、現在scope | driver実行中 |
 | 後段へ渡す確定情報 | Typed AST、constraints、violations、MIR候補 | `TypecheckReport`以後 |
 
-一時状態を残さないことは、情報を誤って失うことと同じではありません。後段が必要な意味だけを、安定した所有値へ移します。
+一時状態を残さないことは、情報を誤って失うことと同じではありません。後段が必要とする意味だけを、安定した所有値へ移します。
 
 ### 最小例でconstraintの発生を見る
 
@@ -811,7 +811,7 @@ mir_module.impl_registry_unresolved = impl_registry_unresolved;
 populate_qualified_call_candidates(&mut mir_module);
 ```
 
-`from_typed_module`だけで完成責務が閉じていない点に注意します。直後にnewtype map、impl registry、qualified call候補を補います。MIR fieldを変更するときはconstructorだけでなく、driver側の後処理も確認する必要があります。
+`from_typed_module`だけでMIRの組み立てが完結していない点に注意します。直後にnewtype map、impl registry、qualified call候補を補います。MIR fieldを変更するときはconstructorだけでなく、driver側の後処理も確認する必要があります。
 
 最終`TypecheckReport`はstatus、metrics、function summary、violations、Typed AST、MIRをまとめます。さらにconstraints、used impl、qualified call tableも持ちます。
 
@@ -851,7 +851,7 @@ typecheck driverは、ASTを読みながら型環境とsolverを使い、`TypedM
 
 ### `TypedExpr`に増える五種類の情報
 
-`TypedExpr`は次のfieldを一nodeへまとめます。
+`TypedExpr`は次のfieldを1つのnodeにまとめます。
 
 ```rust
 pub struct TypedExpr {
@@ -889,13 +889,13 @@ pub struct TypedExpr {
 | 外側binary | `[270, 298)` | `Str` | blockのtail |
 | body block | `[266, 300)` | `Str` | function body |
 
-親spanはchild範囲を包含し、型は各nodeで明示されます。MIR loweringはこの木をborrowし、型やspanを再推論せずに別表現へ移せます。
+親のspanはchildの範囲を包含し、型は各nodeで明示されます。MIR loweringはこの木をborrowし、型やspanを再推論せずに別表現へ移せます。
 
 module bindingもname/typeだけの表ではありません。`TypedModuleBinding`はname、definition span、mutable flag、type、型付きvalue expressionを持ちます。`raw_path`と`multiline`の値は文字列literalのkindとvalueを保持するため、module初期化をMIRへlowerするときにASTへ戻って推論し直しません。
 
 ### frontend内部の木と共有transportを分ける
 
-Typed ASTは、frontend内部で再帰的な意味構造を読むのに適したRust所有木です。一方、crateやprocessの境界で運ぶ形式には、実行順、参照方法、schema compatibilityを明示する必要があります。そこで、後段向けには式をID参照へ変えたMIRを別に作ります。
+Typed ASTは、frontend内部で再帰的な意味構造を読むのに適したRustの所有木です。一方、crateやprocessの境界で運ぶ形式には、実行順、参照方法、schema compatibilityを明示する必要があります。そこで、後段向けには式をID参照へ変えたMIRを別に作ります。
 
 ```text
 Typed AST
@@ -907,7 +907,7 @@ MIR
   consumer向けの明示的な契約
 ```
 
-ただし、現在の分離を理想化してはいけません。MIR moduleには`typed::DictRef`をcloneするfieldなど、frontend typed型を参照する箇所があります。「完全に独立した共有IR」だと断定せず、どの型が共有contractで、どの型がfrontend側に残るかをsourceで確認します。
+ただし、現在の分離を理想化してはいけません。MIR moduleには`typed::DictRef`をcloneするfieldなど、frontendのtyped型を参照する箇所があります。「完全に独立した共有IR」だと断定せず、どの型が共有contractで、どの型がfrontend側に残るかをsourceで確認します。
 
 ### 所有権の変化を追う
 
@@ -917,12 +917,12 @@ MIR
 | --- | --- |
 | CLI | source bufferを`Arc<str>`として所有 |
 | lexer/parser | 呼出し中は`&str`を借用し、token/ASTは必要な文字列を所有 |
-| typecheck | ASTをborrowし、独立したTyped ASTを作る |
-| MIR lowering | Typed ASTをborrowし、独立した`MirModule`を作る |
+| typecheck | ASTを借用し、独立したTyped ASTを作る |
+| MIR lowering | Typed ASTを借用し、独立した`MirModule`を作る |
 
-この境界により、CLIはsource bufferを診断とdebug情報に使い続けながら、AST、Typed AST、MIRを同じrunから別成果物としてserializeできます。parserは所有ASTをnormalizationで変更しますが、typecheckは入力ASTを破壊してTyped ASTへ変えるのではなく、別の所有値を作ります。
+この境界により、CLIはsource bufferを診断とdebug情報に使い続けながら、AST、Typed AST、MIRを同じrunから別の成果物としてserializeできます。parserは所有するASTをnormalizationで変更しますが、typecheckは入力ASTを破壊してTyped ASTへ変えるのではなく、別の所有値を作ります。
 
-cloneがあるだけで非効率と断定はできません。短い型labelと巨大source全文では影響が異なり、頻度も測定が必要です。V01ではownership boundaryを確認しただけで、allocation profileは測っていません。最適化を提案する場合は、大規模moduleでallocationを測り、借用寿命を複雑にする代償と比較します。
+cloneがあるだけで非効率と断定はできません。短い型labelと巨大なsource全文では影響が異なり、頻度も測定が必要です。V01ではownership boundaryを確認しただけで、allocation profileは測っていません。最適化を提案する場合は、大規模なmoduleでallocationを測り、借用寿命を複雑にする代償と比較します。
 
 Typed ASTが確定するのは、後段が意味を再解決せずに使うための型・ID・辞書参照・source位置です。次節では、この所有木をMIRの式ID配列へ変えるloweringを追います。
 
@@ -932,7 +932,7 @@ Typed ASTが確定するのは、後段が意味を再解決せずに使うた�
 
 <!-- walkthrough -->
 
-**lowering**は、ある表現から、後段の処理に適した別表現へ意味を保って変換することです。必ず機械語へ近づける処理とは限りません。ここで扱う`compiler/analysis/src/semantics/mir.rs`のloweringは、型付き再帰木を、関数ごとに式IDで参照する配列へ変えます。文字列連結をCPU instructionへ変えるのは、さらに後段の責務です。
+**lowering**は、ある表現から、後段の処理に適した別の表現へ意味を保って変換することです。必ずしも機械語へ近づける処理とは限りません。ここで扱う`compiler/analysis/src/semantics/mir.rs`のloweringは、型付き再帰木を、関数ごとに式IDで参照する配列へ変えます。文字列連結をCPU instructionへ変えるのは、さらに後段の責務です。
 
 この節では、次の三つを追います。
 
@@ -964,7 +964,7 @@ let mir_function = MirFunction {
 
 ### childを先に積むpost-order
 
-`MirExprBuilder::lower_expr`は`TypedExprKind`をmatchし、childを再帰的にlowerしてから現在nodeをvectorへ積みます。binaryならleftとrightを先にlowerし、そのIDを`MirExprKind::Binary`へ入れます。blockならstatement、tail、deferをlowerし、現在blockのnodeを最後に作ります。
+`MirExprBuilder::lower_expr`は`TypedExprKind`をmatchし、childを再帰的にlowerしてから現在のnodeをvectorへ積みます。binaryならleftとrightを先にlowerし、そのIDを`MirExprKind::Binary`へ入れます。blockならstatement、tail、deferをlowerし、現在のblockのnodeを最後に作ります。
 
 この順序を**post-order**と呼びます。parentを積む時点で、参照するchild IDはすでに同じvector内にあります。
 
@@ -1003,11 +1003,11 @@ IDはmodule全体の通し番号ではなく、各functionの`exprs` vector内�
 - debug情報や解析結果を式IDへ結び付けられます。
 - breakpointやtraceが「どの式か」を数値で指せます。
 
-一方、式IDが版を越えて永続的にstableだとは限りません。lowering順を変えたり、新nodeを途中へ挿入したりすると、同じsourceでも後続IDがずれます。source-level identityを追うには、span、symbol、debug locationなども必要です。
+一方、式IDが版を越えて永続的にstableだとは限りません。lowering順を変えたり、新しいnodeを途中へ挿入したりすると、同じsourceでも後続のIDがずれます。source-level identityを追うには、span、symbol、debug locationなども必要です。
 
-したがって、snapshot testでIDの完全一致が変わった場合、必ずしも意味が変わったとは限りません。逆に、配列の参照整合性だけが合っても、spanや正準API IDを落としていれば意味保存は不十分です。IDを便利な参照keyとして使うことと、外部永続APIにすることを分けます。
+したがって、snapshot testでIDの完全一致が崩れた場合でも、必ずしも意味が変わったとは限りません。逆に、配列の参照整合性だけが合っても、spanや正準API IDを落としていれば意味保存は不十分です。IDを便利な参照keyとして使うことと、外部永続APIにすることは分けます。
 
-`MirExprBuilder`はkindだけでなく、`ty`、span、辞書参照ID、正準API/runtime IDをMIR nodeへ運び、qualified call情報も集めます。後段はsource spellingから呼出し意味を再解決せず、Typed ASTで確定した情報を利用できます。
+`MirExprBuilder`はkindだけでなく、`ty`、span、辞書参照ID、正準API/runtime IDをMIR nodeへ運び、qualified call情報も集めます。後段はsource spellingから呼出しの意味を再解決せず、Typed ASTで確定した情報を利用できます。
 
 ### module bindingを隠しfunctionへ変える
 
@@ -1026,9 +1026,9 @@ __reml_module_binding__multiline()
 __reml_module_init()
 ```
 
-この変換により、consumerはmodule-level value専用の別evaluatorを持たず、既存のfunction実行モデルで初期値を評価できます。bindingのsource spanとtypeはmetadataへ残るため、単なるanonymous functionへ情報が消えるわけではありません。
+この変換により、consumerはmodule-level value専用の別のevaluatorを持たず、既存のfunction実行モデルで初期値を評価できます。bindingのsource spanとtypeはmetadataへ残るため、単なるanonymous functionになって情報が消えるわけではありません。
 
-固定MIRには二つのbinding function、module init、sourceの`main`があり、合計4 functionsです。sourceのfunction数とMIR function数が同じだと仮定すると誤読します。また、initはbindings vectorの順にcallを作るため、順序は実行意味へ影響し得ます。依存関係やlazy/eager semanticsの詳細は後続分冊で扱いますが、変更時には隠しfunction名だけでなく初期化順と起動側consumerも確認します。
+固定MIRには二つのbinding function、module init、sourceの`main`があり、合計4つのfunctionになります。sourceのfunction数とMIRのfunction数が同じだと仮定すると誤読します。また、initはbindings vectorの順にcallを作るため、順序は実行時の意味へ影響し得ます。依存関係やlazy/eager semanticsの詳細は後続分冊で扱いますが、変更時には隠しfunction名だけでなく初期化順と起動側consumerも確認します。
 
 ここまでで、Typed ASTの所有木が、型・span・正準IDを保った式参照配列へ変わる過程を追えました。次節では、生成された`MirModule`をfrontendとbackendの間で運ぶ共有envelopeとして読みます。
 
@@ -1040,11 +1040,11 @@ __reml_module_init()
 
 frontendの`MirModule`はserializeでき、JSON成果物になります。しかし、「JSONとして読める」だけでは共有契約として十分ではありません。consumerは、schemaのfamily/version、生成者、想定target、式variant、正準operation identityを自分が理解できるか判断する必要があります。
 
-この節では、`compiler/mir/src/lib.rs`を中心に次の三層を分けます。
+この節では、`compiler/mir/src/lib.rs`を中心に次の三層に分けて整理します。
 
 1. envelope headerは「どの契約の成果物か」を示します。
 2. wire型は「どのfieldとvariantを運ぶか」を固定します。
-3. 正準IDとroute coverageは「同じoperationを各層で同じ名前として扱うか」を固定します。
+3. 正準IDとroute coverageは「同じoperationを各層で同じ名前として扱うこと」を固定します。
 
 ### schema・producer・targetの三つを分ける
 
@@ -1072,9 +1072,9 @@ pub const MIR_TARGET_CONTRACT_VERSION: &str = "0.2";
 
 `compatibility()`は`classify_mir_schema_version`を呼びます。missingやmalformedをinvalid、別familyやold/future versionをunsupportedとして拒否します。現行policyは「同じmajorなら将来minorもたぶん読める」と推測せず、`frontend-mir/0.2`への完全一致を要求します。
 
-**fail-closed**は、未知の状態を暗黙に成功扱いせず、安全側に拒否する方針です。future minorを無条件に受け入れると、consumerが知らないvariantや、意味が変わったfieldを誤解する可能性があります。
+**fail-closed**は、未知の状態を暗黙に成功扱いせず、安全側に倒して拒否する方針です。future minorを無条件に受け入れると、consumerが知らないvariantや、意味が変わったfieldを誤って解釈する可能性があります。
 
-固定trace X0003では、schemaだけを0.2から0.3へ変えたMIRをbackendへ渡しました。backendはpayload loweringへ進む前に`backend.mir.schema_version.unsupported`、exit 2となり、LLVM IRを作りませんでした。この失敗はsource parseやtypecheckの失敗ではなく、consumer入口の互換Gateです。
+固定trace X0003では、schemaだけを0.2から0.3へ変えたMIRをbackendへ渡しました。backendはpayload loweringへ進む前に`backend.mir.schema_version.unsupported`とexit 2で終了し、LLVM IRを作りませんでした。この失敗はsource parseやtypecheckの失敗ではなく、consumer入口の互換Gateによる拒否です。
 
 ### wire型はtransportする意味を固定する
 
@@ -1107,7 +1107,7 @@ interpreter dispatch
 
 重要なのは、sourceの綴りを単に文字列として運ぶことではありません。`StdApiId`とoperation pathがcanonical manifest上で対応するかをconsumerも検証します。aliasや未知IDを既知の実装へ推測で丸めず、「frontendが受理した名前」と「interpreterがdispatchする名前」の一致をGateにします。
 
-12 routeがすべて同じ実装状態だという意味ではありません。coverageはlayerごとの`Supported`、`Unsupported`、`NotAudited`を別fieldに持ちます。frontendで型検査できることを、MIR実行・runtime・LLVMでも利用可能だと外挿しないための台帳です。
+12 routeがすべて同じ実装状態だという意味ではありません。coverageはlayerごとの`Supported`、`Unsupported`、`NotAudited`を別fieldに持ちます。frontendで型検査できるからといって、MIR実行・runtime・LLVMでも利用可能だと外挿しないための台帳です。
 
 この区別はコレクション操作でも同じです。公開MIRの選定範囲ではMap/Setと有限List起点Iterの一部を実行できますが、Vec、Table、Cell、Refや未選定操作は別のavailabilityです。MIR interpreterの`Supported`をAOT、JIT、Wasmへコピーしません。正準IDをwireへ保持できたことと、選択engineがそのoperationを実装したことは別契約です。
 
@@ -1117,11 +1117,11 @@ shared MIRを変更するとき、frontendのunit testだけでは不十分で�
 
 - producerが新fieldまたはvariantを正しいschemaでemitします。
 - contractsのdecodeとcompatibilityが現行形を受理します。
-- interpreter/backendが意味を利用または明示的に拒否します。
+- interpreter/backendが意味を利用するか、明示的に拒否します。
 - old/future/foreign schemaをpayload処理前に拒否します。
 - operation pathと正準IDの不一致をfail-closedにします。
 
-X0001はproducer成功、X0002はfrontendからbackendへのcurrent schema成功、X0003はfuture schema拒否を証明します。route coverage testは、選択した12経路についてcanonical manifestと各layerの状態を照合します。成功例と拒否例が揃って初めて、Gateが存在するだけでなく機能していると判断できます。
+X0001はproducer成功、X0002はfrontendからbackendへのcurrent schema成功、X0003はfuture schema拒否を証明します。route coverage testは、選択した12 routeについてcanonical manifestと各layerの状態を照合します。成功例と拒否例が揃って初めて、Gateが存在するだけでなく機能していると判断できます。
 
 次節では、frontendがMIRを公開してよい条件と、consumerがschema・operationを受理してよい条件を一つの失敗地図へまとめます。
 
@@ -1162,10 +1162,10 @@ if let Some(path) = &args.emit_mir {
 
 したがって、公開条件は次の四点です。
 
-- parse-onlyではありません。
-- `TypecheckReport`がMIR公開可能です。
-- 集約済みの未filter診断にerrorがありません。
-- `--fail-on-warning`時にwarningがありません。
+- parse-onlyではないこと。
+- `TypecheckReport`がMIR公開可能であること。
+- 集約済みの未filter診断にerrorがないこと。
+- `--fail-on-warning`時にwarningがないこと。
 
 warningが一件でもあれば常に非公開になるわけではありません。また、表示filterでerrorを隠しても、MIRが公開可能へ変わるわけではありません。exit codeも`unfiltered_exit_code`を基準にするため、表示から消えた診断だけを見て成功判定を推測できません。
 
@@ -1197,11 +1197,11 @@ X0006の閉じ括弧欠落では、parserが`parser.syntax.expected_tokens`を�
 
 `?`による伝播も、危険なcandidateを一度backendへ渡してから拒否する設計ではありません。typecheckはoperand、最内のfunctionまたはlambda境界、outer container、`Result`のerror型を検査します。違反は`TypecheckReport`へ集約され、`can_publish_mir()`がfalseのままfrontend公開Gateへ届きます。
 
-`docs/books/programming/examples/V05/boundary/try_non_result.reml`では、`type.propagate.operand_invalid`がprimary codeになり、MIR成果物を公開しません。対になる`try_inferred_result.reml`は、明示的な戻り値注釈がなくてもbody推論後に`Result`境界が確定し、公開可能になります。この対比は「`?`をparseできるか」ではなく、「安全な境界を型検査で確定できるか」を観測します。
+`docs/books/programming/examples/V05/boundary/try_non_result.reml`では、`type.propagate.operand_invalid`がprimary codeになり、MIR成果物を公開しません。対になる`try_inferred_result.reml`は、明示的な戻り値注釈がなくてもbody推論後に`Result`境界が確定し、公開可能になります。この対比で観測しているのは、「`?`をparseできるか」ではなく、「安全な境界を型検査で確定できるか」です。
 
 ### schema failure――producer成功後にconsumerが拒否する
 
-future schema 0.3のX0003は、frontend sourceのparse/typecheck失敗ではありません。consumer入口が`frontend-mir/0.2`との不一致を検出し、backendはexit 2でLLVM IRを作りません。
+future schema 0.3のX0003は、frontend sourceのparse/typecheck失敗ではありません。consumer入口が`frontend-mir/0.2`との不一致を検出し、backendはexit 2で終了してLLVM IRを作りません。
 
 ```mermaid
 flowchart TD
@@ -1239,7 +1239,7 @@ flowchart TD
 | operation unresolved | `execution.mir.operation_unresolved` | 実行前に拒否 | canonical manifest/lowering |
 | operation unsupported | `execution.mir.operation_unsupported` | 実行前に拒否 | route coverage/engine owner |
 
-**publishability**は、内部で値を作れたかではなく、定めたdiagnostic・compatibility・route Gateを通り、後段へ成功成果物として渡してよい性質です。frontend、backend、interpreterはそれぞれ異なる公開境界を持ちます。
+**publishability**は、内部で値を作れたかではなく、定めたdiagnostic・compatibility・route Gateを通って後段へ成功成果物として渡してよいかどうかという性質です。frontend、backend、interpreterはそれぞれ異なる公開境界を持ちます。
 
 変更時には、表示、終了コード、成果物に加え、診断のownerとstageを確認します。これにより、「失敗した」という一語から、直すべき契約と再実行するtestを選べる状態へ進めます。
 
@@ -1289,7 +1289,7 @@ contractsのMIR testはcurrent、missing、old、future、malformed、foreign fa
 
 ### feature oracleは「その機能を通った」と証明する
 
-終了値が一致しただけでは、狙った機能を通ったと限りません。たとえばtrait methodを検証するprogramが、偶然同じ定数を別経路から返せば、終了値だけのassertionは退行を見逃します。**feature oracle**は、観測値が対象機能の働きに依存するように設計したoracleです。
+終了値が一致しただけでは、狙った機能を通ったとは限りません。たとえばtrait methodを検証するprogramが、偶然同じ定数を別経路から返せば、終了値だけのassertionは退行を見逃します。**feature oracle**は、観測値が対象機能の働きに依存するように設計したoracleです。
 
 V04の公開fixtureでは、qualified dispatch、複数target、制約付きfunctionのreturn・closure・recursionを別々に通し、MIR interpreterの終了値42を確認します。これにより、次の証拠を分離できます。
 
@@ -1302,7 +1302,7 @@ V04の公開fixtureでは、qualified dispatch、複数target、制約付きfunc
 
 ### green suiteから非保証範囲を引き算する
 
-広いfrontend suiteは退行検査として重要です。しかし、成功件数は本文の全説明を自動的に証明しません。主張ごとに、source、test、traceのどれが直接支えるかを記録します。
+広いfrontend suiteは退行検査として重要です。しかし、成功件数は本文のすべての説明を自動的に証明するわけではありません。主張ごとに、source、test、traceのどれが直接支えているかを記録します。
 
 V01の最小例は、effect、trait dictionary、async、unsafe、native operandをすべて通るわけではありません。token成果物を求めた場合の二重lexingについて、性能測定もしていません。MIR expression IDの長期安定性や、module binding初期化のruntime順序も、この分冊のMIR形だけでは保証できません。
 
@@ -1332,7 +1332,7 @@ lexerではabsolute spanとprogress invariantを壊さないことが最優先�
 
 lexer testだけで変更を閉じると、tokenは出てもMIR projectionでdelimiter情報が失われる退行を見逃します。縦断fixtureでtokens、Typed AST、MIRを比較し、各層が保持すべきfieldを狭くassertします。巨大snapshotだけに依存すると、無関係な並び替えで差分が埋もれるため、意味上重要なfieldのassertionを併用します。
 
-consumerが新kindを理解できない場合は、既存kindへ推測変換するより、schema versionまたは明示診断で拒否します。追加した表現がwireの意味を変えるなら、frontendだけを更新して完了とはしません。
+consumerが新kindを理解できない場合は、既存kindへ推測変換するのではなく、schema versionまたは明示的な診断で拒否します。追加した表現がwireの意味を変えるなら、frontendだけを更新して完了とはしません。
 
 ### `Span`の表現を変える
 
@@ -1351,13 +1351,13 @@ endの意味をinclusiveへ変えるなら、型だけでなくlength、slice、
 
 line/column cacheを`Span`へ直接加える案には、source file identityとencodingの問題があります。同じbyte rangeでも別fileでは意味が異なります。LSP columnはclientとの合意によりUTF-16単位になる場合があります。したがって、byte座標の正本と表示用projectionを分ける設計も比較します。
 
-この変更の受理条件は「compileが通る」ではありません。同じsource位置がlexer、diagnostic、LSP、MIR debug metadataで一貫して指され、別fileやUnicode境界で混線しないことです。
+この変更の受理条件は「compileが通ること」ではありません。同じsource位置がlexer、diagnostic、LSP、MIR debug metadataで一貫して指され、別fileやUnicode境界で混線しないことです。
 
 ### shared MIR schemaへfieldを追加する
 
 frontendの`MirModule`へfieldを追加し、JSONが出れば完了という変更ではありません。shared MIRではproducerとconsumerが別crate・別processになり得ます。
 
-変更前に、fieldを三種類へ分類します。
+変更前に、fieldを三種類に分類します。
 
 | 種類 | 例 | compatibility判断 |
 | --- | --- | --- |
@@ -1365,13 +1365,13 @@ frontendの`MirModule`へfieldを追加し、JSONが出れば完了という変�
 | 意味に任意 | optimization hint | 無視した場合も同じ意味か検証します |
 | 観測専用 | debug metadata | 欠落時の表示低下を許容するか決めます |
 
-その後、contractsのheader/wire型、serdeのdefault/required方針、interpreter/backend decode、fixture、cache、execution transportを追います。optional fieldだから互換とは限りません。defaultで埋めるとconsumerが誤動作するfieldなら、schema Gateを上げてfail-closedにします。
+その後、contractsのheader/wire型、serdeのdefault/required方針、interpreter/backend decode、fixture、cache、execution transportを追います。optional fieldだからといって互換とは限りません。defaultで埋めるとconsumerが誤動作するfieldなら、schema Gateを上げてfail-closedにします。
 
 versionを維持するか更新するかは、JSON構文としてdecode可能かではなく、旧consumerが意味を正しく扱えるかで決めます。versionを更新する場合はcurrent schemaの成功fixtureとfuture schemaの拒否fixtureをそろえます。producerとconsumerを同じ変更集合で再検証し、片側だけのgreen testで閉じません。
 
 ### 変更を閉じるための最小チェックリスト
 
-三つの例に共通する確認は次のとおりです。
+三つの例に共通する確認項目は次のとおりです。
 
 - 入力を最初に区別する層はどこですか。
 - 後段へ保持する情報と、意図して捨てる情報は何ですか。
@@ -1403,13 +1403,13 @@ versionを維持するか更新するかは、JSON構文としてdecode可能か
 
 最初の練習では、`lex_source_with_options`で`offset += consumed`へ到達する分岐を探します。error recoveryを含め、入力を消費せず同じloopへ戻る経路がないか確認してください。見つけた不変条件を一文で書き、対応する境界testを挙げます。
 
-二つ目は、`ParserDriver::parse_with_options`でlexer error、parser error、normalization diagnosticが合流する順序を図にします。診断が同じ配列へ入ることと、同じownerであることを混同しないようにします。
+二つ目は、`ParserDriver::parse_with_options`でlexer error、parser error、normalization diagnosticが合流する順序を図にします。診断が同じ配列へ入ることと、ownerが同じであることを混同しないようにします。
 
 三つ目は、`TypecheckDriver::infer_module_from_ast`から`TypedModule`へfunctionが追加される箇所を探します。そこからMIR loweringへ渡る値を追い、型情報のうちwireへ残るものとfrontend内部だけのものを分けます。
 
 四つ目は、`MirExprBuilder::lower_expr`の`Block`と`Binary`を使います。小さなsourceの式IDを手で予測し、emitされたMIRと比較してください。IDの具体値が長期APIなのか、その一回のbuild内で参照を結ぶ局所識別子なのかも区別します。
 
-五つ目は、`classify_mir_schema_version`のmissing、malformed、foreign family、old、futureが返す分類をtestと照合します。各分類について、payload処理へ進むか、診断codeとexitが何かを表にします。
+五つ目は、`classify_mir_schema_version`のmissing、malformed、foreign family、old、futureが返す分類をtestと照合します。各分類について、payload処理へ進むかどうか、診断codeとexitが何かを表にします。
 
 ### 理解できたと判断する基準
 
@@ -1419,11 +1419,11 @@ versionを維持するか更新するかは、JSON構文としてdecode可能か
 - failure codeから、最初に調べるGateと非公開成果物を説明できます。
 - 変更案から、unit test、契約test、縦断traceの必要な組合せを選べます。
 
-答えに詰まった箇所は、この分冊の欠点ではなく次の読解入口でもあります。pathを検索し、呼出元とtestを一つずつ足せば、地図を現在の実装へ更新できます。
+答えに詰まった箇所は、この分冊の欠点ではなく、次の読解の入口です。pathを検索し、呼出元とtestを一つずつ足せば、地図を現在の実装へ更新できます。
 
 ## 17. sourceからshared MIRまでの地図を持ち出す
 
-一つのReml sourceは、文字列のままbackendへ渡りません。lexerがabsolute byte span付きtokenへ分け、parserが診断と回復情報を伴うASTへ構造化します。typecheck driverはenvironment、constraint solver、意味validationを統括し、各式へ型と解決IDを持つTyped ASTを作ります。MIR loweringは所有木をfunction-localな式IDの配列へ射影し、module bindingを隠しfunctionとinit functionへ変換します。最後にcontracts crateのschema、producer、target、wire型が、成果物をconsumerとの共有契約にします。
+一つのReml sourceは、文字列のままbackendへ渡りません。lexerがabsolute byte span付きtokenへ分け、parserが診断と回復情報を伴うASTへ構造化します。typecheck driverはenvironment、constraint solver、意味validationを統括し、各式に型と解決IDを持つTyped ASTを作ります。MIR loweringは所有木をfunction-localな式IDの配列へ射影し、module bindingを隠しfunctionとinit functionへ変換します。最後にcontracts crateのschema、producer、target、wire型が、成果物をconsumerとの共有契約にします。
 
 この経路から、三つの設計原則を持ち出せます。
 
@@ -1447,4 +1447,4 @@ V01で得たcall chainとfailure matrixを手元に置けば、crate図の矢印
 
 ### Static Traits v1追補: packageから共有MIRまで
 
-traitを含むpackage経路では、sourceだけでなくresolved lock、`reml.trait-environment/3`、`reml.trait-code/1`がfrontend入力になります。environmentはcoherence/proof/item contract、code artifactはpackage namespace済み依存MIRを所有します。frontendは相互hashを検証してroot MIRへmergeし、依存impl本体を含む一つの共有MIRをbackendへ渡します。欠落、改竄、schema不一致から部分MIRを公開しません。
+traitを含むpackage経路では、sourceだけでなくresolved lock、`reml.trait-environment/3`、`reml.trait-code/1`がfrontend入力になります。environmentはcoherence/proof/item contractを、code artifactはpackage namespace済み依存MIRを所有します。frontendは相互hashを検証してroot MIRへmergeし、依存impl本体を含む一つの共有MIRをbackendへ渡します。欠落、改竄、schema不一致がある場合は、部分MIRを公開しません。

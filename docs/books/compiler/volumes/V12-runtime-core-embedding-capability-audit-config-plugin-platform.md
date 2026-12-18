@@ -4,17 +4,17 @@
 
 ## Runtimeを「標準関数の置き場」ではなく信頼境界として読む
 
-V11では、共有MIRがtarget固有のLLVM IRへ変わり、検証されたときだけruntimeとlinkされるところまでを読んです。本巻ではlinkの反対側へ立ちます。backendが`reml_*` symbolをcallした先で、raw pointerはどのようにRust値へ変わり、どのauthorityが必要かを誰が判定し、OS/plugin operationの成功と失敗をどの形式で返し、何をauditへ残すのかということです。これがruntime coreの問いです。
+V11では、共有MIRがtarget固有のLLVM IRへ変わり、検証されたときだけruntimeとlinkされるところまでを読みました。本巻ではlinkの反対側へ立ちます。backendが`reml_*` symbolをcallした先で、raw pointerはどのようにRust値へ変わり、どのauthorityが必要かを誰が判定し、OS/plugin operationの成功と失敗をどの形式で返し、何をauditへ残すのか。これがruntime coreの問いです。
 
 runtimeは大きいです。Tier AのSCC2-6対象だけで108ファイル、約2MBあり、`lib.rs`だけで650KBを超えます。しかし、これを関数辞典として読むと構造を見失います。外部要求を次の五つの面で追います。
 
-1. 表現面: C ABI、opaque handle、embedding context、RunConfigを安全なRust値へする。
+1. 表現面: C ABI、opaque handle、embedding context、RunConfigを安全なRust値へ変換する。
 2. authority面: capability、stage、effect、manifest、plugin policyを検査する。
 3. mechanism面: runtime bridge、scheduler、plugin engine、platform APIを実行する。
 4. lifecycle面: register、load、attach、invoke、cleanup、release、rollbackを管理する。
 5. observation面: stable error、diagnostic、audit envelope、metricを残す。
 
-題材には「埋め込みhostがpluginをloadし、filesystem operationを要求する」流れを使います。hostはABI versionを渡してcontextを作り、manifest/RunConfigをloadします。plugin bundleはsignature、artifact digest、sandbox、stage/effectを検査されます。capability registryが`io.fs.read`を確認し、platform bridgeがfile operationを行います。成功でも拒否でもauditが残り、handle/contextが所定のownerにより解放されます。この一本の流れを分解すれば、108ファイルが同じ目的へどう協働するか見えます。
+題材には「埋め込みhostがpluginをloadし、filesystem operationを要求する」流れを使います。hostはABI versionを渡してcontextを作り、manifest/RunConfigをloadします。plugin bundleはsignature、artifact digest、sandbox、stage/effectを検査されます。capability registryが`io.fs.read`を確認し、platform bridgeがfile operationを行います。成功でも拒否でもauditが残り、handle/contextが所定のownerにより解放されます。この一本の流れを分解すれば、108ファイルが同じ目的に向けてどう協働するかが見えます。
 
 ## 1　runtime facadeの外形
 
@@ -26,11 +26,11 @@ facadeを読む最初の作業は、return型とownershipを分類すること�
 
 ### 1.2 runtime crateのfeatureとbuild/link境界
 
-runtime manifestはmetrics、numeric、time等の領域featureとnative link/build dependencyを持ちます。V12はcore pathを扱うが、featureがないとAPI実装が`FeatureUnavailable`を返す場面があります。compileできたsymbolの存在と、そのfeatureのsemantic実装が利用可能であることを区別します。
+runtime manifestはmetrics、numeric、time等の領域featureとnative link/build dependencyを持ちます。V12はcore pathを扱いますが、featureがないとAPI実装が`FeatureUnavailable`を返す場面があります。compileできたsymbolの存在と、そのfeatureのsemantic実装が利用可能であることを区別します。
 
-build scriptはnative archive/objectとRust runtimeのlink条件を作ります。既知baselineではFiber audit hook 7 symbolの未解決がruntime test binary linkを阻害した時期があります。SCC2-ED2ではnative-only consumerへGCC/Clang weak fallbackを置き、Rust runtime同時link時はstrong hookが優先されるようownerを分けて解消したということです。`cargo test --no-run`と全integration testは成功したが、この結果をcross target全般や外部host独自のlink lineへ無条件に一般化してはなりません。
+build scriptはnative archive/objectとRust runtimeのlink条件を作ります。既知baselineではFiber audit hook 7 symbolの未解決がruntime test binary linkを阻害した時期があります。SCC2-ED2ではnative-only consumerへGCC/Clang weak fallbackを置き、Rust runtime同時link時はstrong hookが優先されるようownerを分けて解消しました。`cargo test --no-run`と全integration testは成功しましたが、この結果をcross target全般や外部host独自のlink lineへ無条件に一般化してはなりません。
 
-native object headerの参照カウントも改善cycleで変わったということです。`reml_object_header_t.refcount`はC11/MSVC対応の32bit atomic型となり、retainはrelaxed、releaseはacquire-release、直前値が1のthreadだけがdestructorへ進みます。headerの8-byte layoutを維持するABI testと4-thread stressは成功しました。これは循環参照を解くcollectorではなく、worker間で同じobjectへretain/releaseが到達したときのcounter競合を閉じる変更です。
+native object headerの参照カウントも改善cycleで変わりました。`reml_object_header_t.refcount`はC11/MSVC対応の32bit atomic型となり、retainはrelaxed、releaseはacquire-release、直前値が1のthreadだけがdestructorへ進みます。headerの8-byte layoutを維持するABI testと4-thread stressは成功しました。これは循環参照を解くcollectorではなく、worker間で同じobjectへretain/releaseが到達したときのcounter競合を閉じる変更です。
 
 <!-- walkthrough -->
 ### 1.3 walkthrough 1: backend callからruntime ownerを探す
@@ -55,7 +55,7 @@ flowchart LR
 
 ### 現行補足――2026-08-23追補――runtime ownerとMIR owner
 
-コレクションのnative/runtime ownerとMIR interpreterの値モデルは別実装です。公開MIRのMap/Set/Iterはcapabilityを要求しない純粋sliceとして動くが、Vec/Table/Cell/RefやI/O collectorはmut/mem/io等のruntime境界を持ちます。MIRで値が返ることからruntime ABI、embedding所有権、監査契約の一致を推測しません。
+コレクションのnative/runtime ownerとMIR interpreterの値モデルは別実装です。公開MIRのMap/Set/Iterはcapabilityを要求しない純粋sliceとして動きますが、Vec/Table/Cell/RefやI/O collectorはmut/mem/io等のruntime境界を持ちます。MIRで値が返ることからruntime ABI、embedding所有権、監査契約の一致を推測しません。
 
 ## 2　raw ABI入力を検査可能な値へ変える
 
@@ -63,11 +63,11 @@ flowchart LR
 
 C ABIでは、pointerとlengthが別引数になり、Rustのsliceや`&str`が持つ不変条件は消えます。`abi.rs`はdecoderとpanic sanitizerを集約します。commentが明記する通り、保証できるのはnull/length/alignment/UTF-8等であり、pointerが実際に読み取り可能なmemoryを指すこと自体はcaller契約に残ります。非nullだから安全、alignmentが合うから有効、とは言えません。
 
-`AbiErrorCode`はnegative length、null+nonzero、overflow、invalid UTF-8、panic、null handle、magic/version/type/generation mismatch、released、misalignment、feature unavailable等をstable stringへします。pointer addressやpanic payloadをerrorへ含めません。これは機密/ASLR情報漏洩と、Rust内部panic文字列へのABI依存を避けます。
+`AbiErrorCode`はnegative length、null+nonzero、overflow、invalid UTF-8、panic、null handle、magic/version/type/generation mismatch、released、misalignment、feature unavailable等をstable stringへ変換します。pointer addressやpanic payloadをerrorへ含めません。これは、機密/ASLR情報の漏洩と、Rust内部panic文字列へのABI依存を避けるためです。
 
 ### 2.2 pointer/lengthのdecision tree
 
-長さが負なら`NegativeLength`ということです。i64をusizeへ変換できなければoverflowということです。lengthが0ならnull pointerをempty sliceとして許す契約があり得るが、nonzeroでnullなら拒否します。要素sliceならpointer addressが`align_of::<T>()`の倍数か調べます。byte列をStringとして使うなら最後にstrict UTF-8 decodeを行います。
+長さが負なら`NegativeLength`です。i64をusizeへ変換できなければoverflowです。lengthが0ならnull pointerをempty sliceとして許す契約があり得ますが、nonzeroでnullなら拒否します。要素sliceならpointer addressが`align_of::<T>()`の倍数か調べます。byte列をStringとして使うなら最後にstrict UTF-8 decodeを行います。
 
 ```mermaid
 flowchart TD
@@ -106,18 +106,18 @@ identifier、manifest、diagnostic codeのように正確なtext identityが必�
 
 ### 2.7 checked result envelope
 
-`AbiResult`はABI version、status、value pointer、borrowed static error codeを固定layoutで返します。successはstatus 0、error code emptyということです。errorはstatus 1、value null、stable error codeということです。`AbiF64Result`、optional f64、linear model record、owned handle resultも同じ原則を型別に持ちます。
+`AbiResult`はABI version、status、value pointer、borrowed static error codeを固定layoutで返します。success時はstatusが0でerror codeはemptyです。error時はstatusが1でvalueがnull、error codeはstable error codeになります。`AbiF64Result`、optional f64、linear model record、owned handle resultも同じ原則を型別に持ちます。
 
 statusとvalueを両方見る必要があります。error時のscalar 0.0は意味を持ちません。Optionalの`has_value=0`はsuccess Noneとerrorの双方で現れうるため、先にstatusを見ます。C側がzeroだけを見て成功/Noneと誤認しないようheader/APIを同期します。
 
 <!-- walkthrough -->
 ### 2.8 walkthrough 6: panicをstable errorへ正規化する
 
-checked entryは`catch_unwind(AssertUnwindSafe(...))`でRust panicを捕捉し、`AbiErrorCode::Panic`へします。panic payloadやbacktraceをC境界へunwindさせません。`AbiResult::caught`は正常値、通常AbiError、caught panicを二段Resultから一つのenvelopeへ畳みます。panic後も内部global stateが一貫する保証は別であり、poisoned lock等を無条件継続しません。
+checked entryは`catch_unwind(AssertUnwindSafe(...))`でRust panicを捕捉し、`AbiErrorCode::Panic`へ変換します。panic payloadやbacktraceをC境界へunwindさせません。`AbiResult::caught`は正常値、通常AbiError、caught panicを二段Resultから一つのenvelopeへ畳みます。panic後も内部global stateが一貫する保証は別であり、poisoned lock等を無条件に継続しません。
 
 ### 2.9 versioned opaque handle
 
-`AbiHandle<T>`はmagic、ABI version、kind、valueをBoxで所有し、`Box::into_raw`でopaque pointerへ渡します。borrow時にnull、magic、version、kindを検査し、expected型が合う場合だけ`&T`または`&mut T`をoperation closureへ渡します。consume/releaseは`Box::from_raw`でownerを取り戻し、一回だけdropします。
+`AbiHandle<T>`はmagic、ABI version、kind、valueをBoxで所有し、`Box::into_raw`でopaque pointerとして渡します。borrow時にはnull、magic、version、kindを検査し、expected型が一致する場合だけ`&T`または`&mut T`をoperation closureへ渡します。consume/releaseでは`Box::from_raw`で所有権を取り戻し、一回だけdropします。
 
 ```mermaid
 flowchart LR
@@ -133,26 +133,26 @@ flowchart LR
 
 ### 2.10 walkthrough 7: diagnostic builderをdiagnosticとして使わない
 
-callerが`DiagnosticBuilder` kindのhandleを、完成`Diagnostic`を要求するentryへ渡します。pointerは有効でmagic/versionも合ってもkindが違うため`handle_type_mismatch`になります。Rust generic castだけで`T`を信じると異なるlayoutを読みUBになります。runtime tagはtype erasure後の最低限の動的型検査です。
+callerが`DiagnosticBuilder` kindのhandleを、完成した`Diagnostic`を要求するentryへ渡します。pointerが有効でmagic/versionも一致していても、kindが異なるため`handle_type_mismatch`になります。Rustのgeneric castだけで`T`を信じると、異なるlayoutを読んでUBになります。runtime tagはtype erasure後の最低限の動的型検査です。
 
 <!-- walkthrough -->
 ### 2.11 walkthrough 8: owned handleを一回だけreleaseする
 
-最初のreleaseはheader検査後にBoxを復元しdropします。同じraw pointerを再度渡すこと自体がcaller contract違反で、freed memoryのheaderを読む危険があります。別のgeneration registryを持つchecked owned handleではreleased/generation mismatchを検出できるが、すべてのlegacy pointerがuse-after-freeを安全に検出できるわけではありません。C API文書で「release後はpointerを使用しない」を必須にします。
+最初のreleaseでは、header検査後にBoxを復元してdropします。同じraw pointerを再度渡すこと自体がcaller contract違反であり、freed memoryのheaderを読む危険があります。別のgeneration registryを持つchecked owned handleではreleased/generation mismatchを検出できますが、すべてのlegacy pointerがuse-after-freeを安全に検出できるわけではありません。C API文書では「release後はpointerを使用しない」ことを必須条件にします。
 
 ### 2.12 generationが防ぐABA
 
-allocatorが解放addressを別objectへ再利用すると、pointer値だけでは古いhandleと新しいhandleを区別できません。`AbiOwnedHandle { pointer, generation }`はowner registryが発行した世代をcallerへ返し、操作時に照合します。addressが同じでもgenerationが違えばstale handleとして拒否します。これはpointerの一般有効性証明ではないが、managed handle registry内のABAを減らします。
+allocatorが解放されたaddressを別objectへ再利用すると、pointer値だけでは古いhandleと新しいhandleを区別できません。`AbiOwnedHandle { pointer, generation }`はowner registryが発行した世代をcallerへ返し、操作時に照合します。addressが同じでもgenerationが異なればstale handleとして拒否します。これはpointerの一般的な有効性の証明ではありませんが、managed handle registry内のABAを減らします。
 
 ### 2.13 `anyhow.rs`互換facade
 
-rootの`anyhow.rs`はerror convenience/compatibilityを提供するが、C ABIのstable error contractは`AbiErrorCode`やdomain errorがownerです。内部context-rich errorをそのままABI文字列へ露出するとversion compatibilityを壊します。内部chainはdiagnostic/auditへ、外向き判定はstable codeへ分けます。
+rootの`anyhow.rs`はerror convenience/compatibilityを提供しますが、C ABIのstable error contractは`AbiErrorCode`やdomain errorがownerです。内部のcontext-rich errorをそのままABI文字列へ露出すると、version compatibilityを壊します。内部chainはdiagnostic/auditへ、外向きの判定はstable codeへ分けます。
 
 ## 3　embedding contextのlifecycle
 
 ### 3.1 contextはhost sessionの所有単位である
 
-`RemlEmbedContext`はABI version、loaded source、last errorを持ちます。`reml_create_context`がBoxを作りcallerへ所有権を移します。loadがsourceをcontextへ置き、runがloaded stateを使い、last error accessorがcontext内CStringへのborrowed pointerを返し、disposeがBoxを回収します。同一contextは内部可変でthread-safeではないと文書化されます。
+`RemlEmbedContext`はABI version、loaded source、last errorを持ちます。`reml_create_context`がBoxを作成し、callerへ所有権を移します。loadがsourceをcontextへ置き、runがloaded stateを使い、last error accessorがcontext内のCStringへのborrowed pointerを返し、disposeがBoxを回収します。同一contextは内部可変であり、thread-safeではないと文書化されています。
 
 現状commentはPhase 4最小flowで、load/runの雛形です。実compiler/execution engine全体を内包する完成embeddingと過大評価しません。重要なのはABI version、target、argument、state、error、audit、ownershipの骨格です。
 
@@ -172,61 +172,61 @@ stateDiagram-v2
 <!-- walkthrough -->
 ### 3.2 walkthrough 9: ABI mismatchでcontextを作らない
 
-hostが`0.2.0`を渡しruntimeが`0.1.0`を要求する場合、statusは`AbiMismatch`でout pointerへ有効contextを置きません。auditにはentrypointとrequested ABIを記録します。近いversionだから受理してfield layoutを推測しません。version negotiationを将来導入するならsupported rangeとfeatureを構造化します。
+hostが`0.2.0`を渡し、runtimeが`0.1.0`を要求する場合、statusは`AbiMismatch`となり、out pointerへ有効なcontextを置きません。auditにはentrypointとrequested ABIを記録します。近いversionだからといって受理してfield layoutを推測することはしません。version negotiationを将来導入するなら、supported rangeとfeatureを構造化します。
 
 <!-- walkthrough -->
 ### 3.3 walkthrough 10: null out pointerを先に拒否する
 
-ABI stringが正しくても`out_context=null`なら結果を書けないためInvalidArgumentとなります。C stringを読む前にout pointerを検査すれば、不必要なinput dereferenceを避けます。失敗auditのABIはunknownとするなど、読めた情報だけを記録します。
+ABI stringが正しくても`out_context=null`なら結果を書き込めないため、InvalidArgumentとなります。C stringを読む前にout pointerを検査することで、不必要なinput dereferenceを避けます。失敗時のauditではABIをunknownとするなど、読めた情報だけを記録します。
 
 <!-- walkthrough -->
 ### 3.4 walkthrough 11: load前runをcontext errorへする
 
-created直後にrunするとloaded sourceがNoneです。process panicやnull dereferenceにせず、contextのlast errorを設定してError statusを返します。callerは`reml_last_error`でborrowed messageを読みます。次のvalid loadでerror stateをどうclear/updateするかをsource contractで確認します。
+created直後にrunすると、loaded sourceはNoneの状態です。process panicやnull dereferenceにはせず、contextのlast errorを設定してError statusを返します。callerは`reml_last_error`でborrowed messageを読み取ります。次のvalid loadでerror stateをどうclear/updateするかはsource contractで確認します。
 
 ### 3.5 last error pointerの寿命
 
-last errorはcontext内`CString`がownerで、返す`*const c_char`はborrowedです。次の`set_error`またはcontext disposeで無効になります。callerがfreeしてはいけず、長く保持するならcopyします。C APIではowned/borrowedの一語がmemory safetyを決めます。
+last errorはcontext内の`CString`がownerであり、返される`*const c_char`はborrowedです。次の`set_error`またはcontextのdisposeで無効になります。callerがfreeしてはいけません。長く保持するならcopyします。C APIではowned/borrowedの一語がmemory safetyを決めます。
 
 <!-- walkthrough -->
 ### 3.6 walkthrough 12: NULを含むerrorをsanitizeする
 
-`CString::new`は内部NULを拒否します。`set_error`は失敗時に`unknown error`へfallbackするため、last error accessorが不正C stringを返しません。元の詳細は失われるので、内部diagnostic/auditへ別途残す余地があります。C文字列互換性を優先したfallbackです。
+`CString::new`は内部NULを拒否します。`set_error`は失敗時に`unknown error`へfallbackするため、last error accessorが不正なC stringを返すことはありません。元の詳細は失われるため、内部のdiagnostic/auditへ別途残す余地があります。C文字列との互換性を優先したfallbackです。
 
 ### 3.7 supported target gate
 
-embeddingは`is_supported_target`でtarget条件を確認し、UnsupportedTargetを返します。compileできるcfgとhost runtime supportを分けます。このgateだけでgenerated programのtarget compatibilityやnative library availabilityが保証されるわけではありません。V10/V11のtarget/link gateと重ねます。
+embeddingは`is_supported_target`でtarget条件を確認し、対象外であればUnsupportedTargetを返します。compileできるcfgとhost runtime supportは分けて扱います。このgateだけでgenerated programのtarget compatibilityやnative library availabilityが保証されるわけではありません。V10/V11のtarget/link gateと重ねて適用します。
 
 ### 3.8 embedding audit
 
-各entrypointは`native.embed.*` metadataを持つAuditEventをprocess-wide Mutex Vecへ記録し、`take_embed_audit_events`がdrainします。create/load/run/disposeの成功・失敗を再構成できます。takeが消費的なら、二consumerが同じeventsを独立取得できません。production sinkへのforwardingとtest bufferの責務を区別します。
+各entrypointは`native.embed.*` metadataを持つAuditEventをprocess-wideのMutex Vecへ記録し、`take_embed_audit_events`がdrainします。これにより、create/load/run/disposeの成功・失敗を再構成できます。takeが消費的である場合、2つのconsumerが同じeventsを独立して取得できません。production sinkへのforwardingとtest bufferの責務は区別します。
 
 <!-- walkthrough -->
 ### 3.9 walkthrough 13: disposeをauditしてからownerを回収する
 
-valid context pointerをBoxへ戻してdropし、entrypoint/ABIのauditを残します。audit作成にcontext fieldが必要ならfree前にcopyします。null disposeをidempotent no-opにするかInvalidArgumentにするかはAPI contractで固定し、callerとtestを一致させます。
+validなcontext pointerをBoxへ戻してdropし、entrypoint/ABIのauditを残します。auditの作成にcontext fieldが必要なら、free前にcopyします。nullのdisposeをidempotentなno-opにするかInvalidArgumentにするかはAPI contractで固定し、callerとtestを一致させます。
 
 ### 3.10 runtime bridge ABI
 
-`runtime_bridge_abi.rs`はbridge register/describe/acquire、capability verify、conductor contract結果をC ABI用owned handleへ包みます。platform helper failureは`PlatformError::CapabilityDenied`等へ変換します。ABI decoder、domain policy、result envelopeの三層を分けることで、pointer errorとcapability denialを同じstatus文字列へ潰しません。
+`runtime_bridge_abi.rs`はbridgeのregister/describe/acquire、capability verify、conductor contractの結果をC ABI用のowned handleへ包みます。platform helper failureは`PlatformError::CapabilityDenied`等へ変換します。ABI decoder、domain policy、result envelopeの三層を分けることで、pointer errorとcapability denialを同じstatus文字列へ潰しません。
 
 ### 3.11 Unicode casefold bridge
 
-casefold FFIは入力をABI decoderで検査し、Unicode処理へ渡します。変換結果が元と同じ場合にborrowed入力を返すのか、常にowned allocationを返すのか、変更時だけnative allocator所有dataを返すのかをcaller契約で明示します。出力pointerとlengthだけでownershipは分からないため、release functionまたはresult tagが必要です。
+casefold FFIは入力をABI decoderで検査し、Unicode処理へ渡します。変換結果が元と同じ場合にborrowedの入力を返すのか、常にowned allocationを返すのか、変更時だけnative allocator所有のdataを返すのかをcaller契約で明示します。出力pointerとlengthだけではownershipが分からないため、release functionまたはresult tagが必要です。
 
 <!-- walkthrough -->
 
 ### 現行補足――Cycle 4追補: embedding handleのthread owner {#cycle4-v12-embedding-affinity}
 
-`RemlEmbedContext`はCからopaque pointerに見えるが、内部には生成時の`ThreadId`が保存されます。load、run、last_error、disposeは最初に現在threadとownerを比較します。違反はpanicやlock待ちではなく、追加されたstable status `WrongThread = 5`で拒否されます。last_errorもwrong threadから内部文字列を借用させません。
+`RemlEmbedContext`はCからopaque pointerに見えますが、内部には生成時の`ThreadId`が保存されます。load、run、last_error、disposeは最初に現在のthreadとownerを比較します。違反はpanicやlock待ちではなく、追加されたstable status `WrongThread = 5`で拒否されます。last_errorでも、wrong threadからは内部文字列を借用させません。
 
-内部stateは`Mutex<RemlEmbedState>`へまとめられたということです。ただしこのMutexを「どのthreadからでも使える」というpermissionと読んではなりません。同期は内部可変状態の一貫性を守るmechanismで、public policyはthread-affineのままです。policy検査を先に行い、その後でstateをlockする順序が重要になります。
+内部stateは`Mutex<RemlEmbedState>`へまとめられています。ただし、このMutexを「どのthreadからでも使える」というpermissionと解釈してはなりません。同期は内部可変状態の一貫性を守るmechanismであり、public policyはthread-affineのままです。policy検査を先に行い、その後でstateをlockする順序が重要になります。
 
-disposeもowner threadだけが`Box::from_raw`へ進みます。wrong threadのdisposeはpointerを生かしたまま拒否され、ownerが後で正しく解放できます。解放済みpointerをもう一度渡すdouble-disposeは、C callerが既に無効pointerを参照する問題なので、現行layoutだけでは安全に検出できません。generation付きregistryを導入するまではcaller obligationとして残ります。
+disposeもowner threadだけが`Box::from_raw`へ進みます。wrong threadからのdisposeはpointerを生かしたまま拒否され、ownerが後で正しく解放できます。解放済みpointerをもう一度渡すdouble-disposeは、C callerが既に無効なpointerを参照する問題であるため、現行layoutだけでは安全に検出できません。generation付きregistryを導入するまではcaller obligationとして残ります。
 
 ### 3.12 walkthrough 14: invalid UTF-8をcasefoldへ入れない
 
-byte列がUTF-8でなければUnicode algorithmを呼ばずABI errorを返します。lossy decodeしてcasefoldすると、入力byte identityを失い、security normalizationが予期せぬ文字列へ作用します。decoderがalgorithmのpreconditionを担います。
+byte列がUTF-8でなければ、Unicode algorithmを呼ばずにABI errorを返します。lossy decodeしてcasefoldすると、入力byteのidentityを失い、security normalizationが予期せぬ文字列へ作用します。decoderがalgorithmのpreconditionを担います。
 
 ## 4　capabilityをdescriptorとhandleへ分ける
 
@@ -238,7 +238,7 @@ descriptorは共通query/verificationに必要なpolicy面、handleは実体/個
 
 ### 4.2 17種類の`CapabilityHandle`
 
-handle enumはGC、IO、async、fiber、collections、audit、metrics、memory、security、native、plugin、actor、process、system、signal、hardware、realtimeを列挙します。各variantは`descriptor()`で共通descriptorを返し、`kind()`で動的型、`as_io()`等で安全なoptional referenceを返します。誤ったkindをerror付き変換するAPIもあります。
+handle enumはGC、IO、async、fiber、collections、audit、metrics、memory、security、native、plugin、actor、process、system、signal、hardware、realtimeを列挙します。各variantは`descriptor()`で共通descriptorを返し、`kind()`で動的型、`as_io()`等で安全なoptional referenceを返します。誤ったkindをerrorとして返す変換APIもあります。
 
 ```mermaid
 flowchart TD
@@ -256,11 +256,11 @@ registryからIDでhandleを得たconsumerが`as_security()`を呼ぶとNoneに�
 
 ### 4.4 provider metadata
 
-`CapabilityProvider`はbuiltin、plugin等の供給元を区別し、security metadataはisolation level、permission、sandbox profile、signatureを持ちます。plugin由来descriptorにはmanifest pathやverification timestampが重要になります。ID/stage/effectが同じでもproviderが違えばaudit/更新policyが異なりうります。
+`CapabilityProvider`はbuiltin、plugin等の供給元を区別し、security metadataはisolation level、permission、sandbox profile、signatureを持ちます。plugin由来のdescriptorにはmanifest pathやverification timestampが重要になります。ID/stage/effectが同じでもproviderが違えばaudit/更新policyが異なりえます。
 
 ### 4.5 個別laneを読む方法
 
-actor/async/fiber/gc/IO/memory/process/realtime等のfileは、多くがdescriptorと固有metadataを組にしたimmutable capability型です。全getterを逐語説明するより、不変条件を読みます。constructorがdescriptor kindとmetadataを一致させるか、外部からdescriptorを差し替えられるか、default metadataが実targetを偽らないか、registry builtin factoryが正しいvariantを作るかを見ます。
+actor/async/fiber/gc/IO/memory/process/realtime等のfileは、多くがdescriptorと固有metadataを組にしたimmutable capability型を定義しています。全getterを逐語説明するより、不変条件を読みます。constructorがdescriptor kindとmetadataを一致させるか、外部からdescriptorを差し替えられるか、default metadataが実targetを偽らないか、registry builtin factoryが正しいvariantを作るかを見ます。
 
 <!-- walkthrough -->
 ### 4.6 walkthrough 16: IO capabilityのoperation集合を確認する
@@ -270,17 +270,17 @@ actor/async/fiber/gc/IO/memory/process/realtime等のfileは、多くがdescript
 <!-- walkthrough -->
 ### 4.7 walkthrough 17: TLSがないtargetでfiberを登録しない
 
-`builtin_capabilities`はtargetがthread-local storageを支援するか調べ、trueならruntime.fiberを追加しnative hookへ1、falseなら登録せずhookへ0を渡します。compile featureだけでfiber availableとしません。target-dependent registrationはcapability list/audit/cache identityへ反映します。
+`builtin_capabilities`はtargetがthread-local storageを支援するか調べ、trueならruntime.fiberを追加してnative hookへ1を渡し、falseなら登録せずhookへ0を渡します。compile featureだけでfiberを利用可能とはしません。target-dependent registrationはcapability list/audit/cache identityへ反映されます。
 
 ### 4.8 capability security profileの順序
 
-sandbox profileは厳格度順を持ち、plugin policyが要求profileと実profileを比較します。文字列alphabetical orderで比較しません。profile名追加時は順位、serialization、default、production permissive判定を同時に更新します。
+sandbox profileは厳格度順を持ち、plugin policyが要求profileと実profileを比較します。文字列のalphabetical orderでは比較しません。profile名追加時は順位、serialization、default、production permissive判定を同時に更新します。
 
 ### 現行補足――RFESH追補: runtime authority・continuation・panic境界 {#rfesh-v12-runtime-safety}
 
 runtimeはfrontendのeffect名だけを信用せず、非local declarationのcapability ID、stage、grant、scopeを照合します。`local` effectが未処理のままnative fallbackへ到達することも許可しません。legacy-unresolved metadataからauthorityを作らないという規則は、互換readerとruntimeの双方で守ります。
 
-continuationはsingle-shotであり、null resume、多重resume、未処理operationを決定的なruntime failureへします。focused testはresume後の値とresumeしないmatching boundary abortを別caseで固定します。panic exportは`panic(ptr)`を正準ABIとし、embeddingがcatchしてstable errorへ変換する場合だけ外向きpanic effectを閉じります。索引はeffect handler runtime、continuation consumed state、capability registry/verification、panic export、audit metadataです。
+continuationはsingle-shotであり、null resume、多重resume、未処理operationを決定的なruntime failureにします。focused testはresume後の値とresumeしないmatching boundary abortを別caseで固定します。panic exportは`panic(ptr)`を正準ABIとし、embeddingがcatchしてstable errorへ変換する場合だけ外向きpanic effectを閉じます。索引はeffect handler runtime、continuation consumed state、capability registry/verification、panic export、audit metadataです。
 
 ## 5　process-wide registryを安全に使う
 
@@ -288,7 +288,7 @@ continuationはsingle-shotであり、null resume、多重resume、未処理oper
 
 `REGISTRY`は`Lazy<RwLock<Option<&'static CapabilityRegistry>>>`でprocess全体のinstanceをcacheします。registry内部もentriesとaudit eventsを別`RwLock`で守ります。初期化時にbuiltin capabilityと有効なplugin manifestを取り込みます。test reset用lockとleaked storageがあり、通常参照とresetを直列化します。
 
-singletonは便利だが、test isolation、environment dependency、parallel mutation、lifetimeを複雑にします。`&'static`を得るためinstanceをleakする設計では、process lifetimeと同じであることを前提にします。test resetで既存referenceをdanglingにしないため、古いregistryを保持する工夫があります。
+singletonは便利ですが、test isolation、environment dependency、parallel mutation、lifetimeを複雑にします。`&'static`を得るためinstanceをleakする設計では、process lifetimeと同じであることを前提にします。test resetで既存referenceをdanglingにしないため、古いregistryを保持する工夫があります。
 
 ### 5.2 entriesはmapとordered keysを併用する
 
@@ -312,7 +312,7 @@ pluginがbuiltin `io.fs.read`と同じIDを登録しようとします。後勝�
 
 builtin factoryにはfilesystem/network、memory/security、async、process/signal/system、native platform symbols、time、collections Ref、audit/metrics、native embedding capabilityが並びます。StageはStable/Beta/Experimentalが混在し、effect scopeも異なります。listはドキュメントだけでなくactual registry stateを作るsource of truthです。
 
-ただし個別stdlib implementationの存在とbuiltin登録の一致は別auditが必要です。descriptorがあるがsymbol/operation未実装、実装があるがdescriptor未登録というdriftをtestします。V13以降でconsumer側を詳しく読みます。
+ただし個別stdlib implementationの存在とbuiltin登録の一致には別のauditが必要です。descriptorがあるがsymbol/operation未実装、実装があるがdescriptor未登録というdriftをtestします。V13以降でconsumer側を詳しく読みます。
 
 <!-- walkthrough -->
 ### 5.5 walkthrough 19: reml_capability CLIでregistryを観測する
@@ -328,7 +328,7 @@ file appendとmemory pushは一つのatomic transactionではありません。f
 <!-- walkthrough -->
 ### 5.7 walkthrough 20: effect log pathが開けない場合
 
-pathが存在しない親directoryまたは権限拒否ならopenに失敗し、同じlineをstderrへ出します。その後memory auditへ記録します。capability allow/denyのresult自体はlog pathの可用性で変えません。security-critical auditを必須にするmodeならfail-closed policyを別に設計する必要があります。
+親directoryが存在しないpathまたは権限拒否ならopenに失敗し、同じlineをstderrへ出します。その後memory auditへ記録します。capability allow/denyのresult自体はlog pathの可用性で変えません。security-critical auditを必須にするmodeならfail-closed policyを別に設計する必要があります。
 
 ### 5.8 test resetとparallelism
 
@@ -338,7 +338,7 @@ pathが存在しない親directoryまたは権限拒否ならopenに失敗し、
 ### 5.9 walkthrough 21: environment plugin manifestをtest間で隔離する
 
 <!-- walkthrough -->
-環境変数から追加 capability を読むテストは、値を設定して assertion を置くだけでは不十分です。registry は process-wide であり、環境変数も process-wide だから、並列テストが同じ二つの状態を共有します。読むべきものは個々の assertion より、test helper が取得する mutex、registry の reset、環境変数の退避と復元の順序です。退避前に上書きすれば呼出し元の環境を失い、reset 前に mutex を解放すれば別テストが途中状態を見ます。ここは製品コードの singleton 設計が試験設計へ直接現れる場所です。
+環境変数から追加 capability を読むテストは、値を設定して assertion を置くだけでは不十分です。registry は process-wide であり、環境変数も process-wide であるため、並列テストが同じ二つの状態を共有します。読むべきものは個々の assertion より、test helper が取得する mutex、registry の reset、環境変数の退避と復元の順序です。退避前に上書きすれば呼出し元の環境を失い、reset 前に mutex を解放すれば別テストが途中状態を見ます。ここは製品コードの singleton 設計が試験設計へ直接現れる場所です。
 
 <a id="runtime-capability-stage-registry"></a>
 
@@ -348,7 +348,7 @@ pathが存在しない親directoryまたは権限拒否ならopenに失敗し、
 
 `StageId` は `Experimental`、`Alpha`、`Beta`、`Stable` の四値を持ち、導出された `Ord` だけに依存せず `stage_rank` で比較規則を明示します。これは enum の宣言順変更を互換性規則と取り違えないための小さい防波堤です。Stage が表すのは実装の新旧ではありません。ある capability を、どの程度の安定性を期待する呼出し元へ露出してよいかという契約です。
 
-`StageRequirement` の二つの形は意味が異なります。`Exact(Beta)` は Stable を拒否します。これは一見奇妙だが、Beta 固有の試験や移行作業を行う利用者にとっては必要な指定です。`AtLeast(Beta)` は Beta と Stable を受け入れます。Stage を単純な最小バージョンとして扱うと、この差を失います。
+`StageRequirement` の二つの形は意味が異なります。`Exact(Beta)` は Stable を拒否します。これは一見奇妙ですが、Beta 固有の試験や移行作業を行う利用者にとっては必要な指定です。`AtLeast(Beta)` は Beta と Stable を受け入れます。Stage を単純な最小バージョンとして扱うと、この差を失います。
 
 ```rust
 match self {
@@ -383,7 +383,7 @@ Stage mismatch を見たら、capability の登録値だけを直してはいけ
 
 ### 6.5 effect は実行した操作の分類である
 
-capability は「何を使えるか」、effect は「何を起こそうとしているか」を表します。File capability を取得できることと、write effect が許可されることは同じではありません。descriptor に required effects を持たせる設計は、API 名だけから副作用を推測しないためにあります。実行橋は required capabilities と required effects の双方を確認し、どちらか一方を満たしただけでは取得を成功させません。
+capability は「何を使えるか」、effect は「何を起こそうとしているか」を表します。File capability を取得できることと、write effect が許可されることは同じではありません。descriptor に required effects を持たせる設計は、API 名だけから副作用を推測しないためにあります。execution bridge は required capabilities と required effects の双方を確認し、どちらか一方を満たしただけでは取得を成功させません。
 
 この区別は監査にも効きます。capability acquisition は権限の取得を示し、effect record は操作の試行または実行を示します。同じイベント列へ潰すと、「権限を持っていたが使わなかった」と「権限なしで試みて拒否された」を区別できません。
 
@@ -394,7 +394,7 @@ bridge の取得が失敗したとき、`describe_bridge` が descriptor を返�
 
 ### 6.7 manifest は宣言を runtime descriptor へ翻訳する
 
-manifest bridge の仕事は JSON/TOML の構文解析だけではありません。外部表現にある capability 名、Stage、effect、build/plugin 情報を runtime が検証できる型へ写し、不足・重複・不正値を診断へ変換します。ここで「文字列を通した」ことと「意味が成立した」ことを分けます。serde が成功しても、未知 capability、矛盾する artifact route、満たせない target profile は意味検証で拒否されうります。
+manifest bridge の仕事は JSON/TOML の構文解析だけではありません。外部表現にある capability 名、Stage、effect、build/plugin 情報を runtime が検証できる型へ写し、不足・重複・不正値を診断へ変換します。ここで「文字列を通した」ことと「意味が成立した」ことを分けます。serde が成功しても、未知の capability、矛盾する artifact route、満たせない target profile は意味検証で拒否されえます。
 
 ```mermaid
 flowchart TD
@@ -421,7 +421,7 @@ Rust の `cfg(target_os = ...)` は、そのバイナリにどの実装をコン
 ### 6.10 walkthrough 26: capability gate の完全な読み順
 
 <!-- walkthrough -->
-完全な読み順は、宣言の parse、ID の正規化、descriptor lookup、Stage 判定、target 判定、effect 判定、handle の取得、audit 記録です。各段階は前段の成功を前提にし、失敗は後段を実行しません。特に audit は成功だけを記録するのではなく、拒否の理由を観測可能にする必要があります。この順序を紙に書き出すと、108 ファイルを横断する処理も一つの検証 pipeline として読めます。
+完全な読み順は、宣言の parse、ID の正規化、descriptor lookup、Stage 判定、target 判定、effect 判定、handle の取得、audit 記録です。各段階は前段の成功を前提にし、失敗した場合は後段を実行しません。特に audit は成功だけを記録するのではなく、拒否の理由を観測可能にする必要があります。この順序を紙に書き出すと、108 ファイルを横断する処理も一つの検証 pipeline として読めます。
 
 ## 7　診断、監査、metrics を「観測の三層」として読む
 
@@ -429,7 +429,7 @@ Rust の `cfg(target_os = ...)` は、そのバイナリにどの実装をコン
 
 ### 7.1 三層は同じログの別名ではない
 
-診断は、呼出し元が次に何を直すべきかを伝える構造化された失敗です。監査は、誰がどの gate を通過または拒否されたかを後から追跡する記録です。metric は回数、時間、量を集約して傾向を見る観測値です。一つの `println!` に三役を負わせると、利用者向け文言の変更が監査 parser を壊し、cardinality の高い path が metric backend を圧迫します。
+診断は、呼出し元が次に何を直すべきかを伝える構造化された失敗です。監査は、誰がどの gate を通過したか、あるいは拒否されたかを後から追跡する記録です。metric は回数、時間、量を集約して傾向を見る観測値です。一つの `println!` に三役を負わせると、利用者向け文言の変更が監査 parser を壊し、cardinality の高い path が metric backend を圧迫します。
 
 | 層 | 主な問い | 代表的な寿命 | 個別識別情報 |
 |---|---|---|---|
@@ -473,7 +473,7 @@ metric は値だけでなく label 設計が重要です。capability ID や out
 ### 7.7 walkthrough 29: 一件の plugin failure を三層へ投影する
 
 <!-- walkthrough -->
-signature digest が一致しない事例を考えます。diagnostic は plugin ID、期待した検証方針、修正の方向を示します。audit は install route、algorithm、失敗分類、時刻を記録します。metric は `plugin_verify_total{outcome="digest_mismatch"}` のような有限 label を一つ増やします。manifest 全文や署名値を metric label に入れません。三つの出力を並べると、何をどこへ置くべきかが明確になります。
+signature digest が一致しない事例を考えます。diagnostic は plugin ID、期待した検証方針、修正の方向を示します。audit は install route、algorithm、失敗分類、時刻を記録します。metric は `plugin_verify_total{outcome="digest_mismatch"}` のような有限 label に対して値を一つ増やします。manifest 全文や署名値を metric label に入れません。三つの出力を並べると、何をどこへ置くべきかが明確になります。
 
 ### 7.8 Stage guard の観測は判定と同じ transaction に置く
 
@@ -523,7 +523,7 @@ stateDiagram-v2
 
 ### 8.4 task scope は子 task の所有者を失わない
 
-structured concurrency の中心は、task を spawn できることではなく、誰が終了を待ち、誰が取消し、どこへ失敗を返すかです。`task_scope` は子を scope に登録し、scope 終了時の join/cancel 規則を持ちます。detached task を暗黙に許すと、embedding context の dispose 後にも処理が残り、handle や callback の寿命を越えます。
+structured concurrency の中心は、task を spawn できることではなく、誰が終了を待ち、誰が取消し、どこへ失敗を返すかです。`task_scope` は子を scope に登録し、scope 終了時の join/cancel 規則を持ちます。detached task を暗黙に許すと、embedding context の dispose 後にも処理が残り、handle や callback の寿命を超えます。
 
 ### 8.5 walkthrough 33: scope failure と child failure を分ける
 
@@ -532,7 +532,7 @@ structured concurrency の中心は、task を spawn できることではなく
 
 ### 8.6 async scheduler は公平性と進行保証を持つ
 
-scheduler の queue 操作だけを見ても async runtime は理解できません。wake が lost しないこと、同じ task が無制限に queue を占有しないこと、shutdown 時に新規 enqueue を拒否すること、host thread と fiber lane の関係を見ます。単一 thread で動く試験が通っても、wake と cancel の race は残ります。
+scheduler の queue 操作だけを見ても async runtime は理解できません。wake が失われないこと、同じ task が無制限に queue を占有しないこと、shutdown 時に新規 enqueue を拒否すること、host thread と fiber lane の関係を見ます。単一 thread で動く試験が通っても、wake と cancel の race は残ります。
 
 ```mermaid
 sequenceDiagram
@@ -573,9 +573,9 @@ signal handler から allocator、lock、formatting、一般の Rust callback �
 
 ### 現行補足――Cycle 3追補: mailboxのlock ownershipと容量
 
-旧`ActorSystem::in_memory`は`Mutex<Receiver>`をlockしたまま`recv()`で待ったということです。これはstate保護と外部待機を同じcritical sectionに置きます。現行実装ではReceiverを専用workerが単独所有し、各`receive`は容量付きrequest queueへone-shot reply senderを渡します。blocking receiveはworker内で起き、public closureはcore mutexを保持しません。
+旧`ActorSystem::in_memory`は`Mutex<Receiver>`をlockしたまま`recv()`で待っていました。これはstate保護と外部待機を同じcritical sectionに置く設計です。現行実装ではReceiverを専用workerが単独所有し、各`receive`は容量付きrequest queueへone-shot reply senderを渡します。blocking receiveはworker内で起き、public closureはcore mutexを保持しません。
 
-message queueも`mpsc::channel`から既定1024件の`sync_channel`へ変わったということです。handlerをmutex外で呼んだ後、`try_send`が満杯なら`MailboxUnavailable`を返します。複数receiveのbarrier testは2件を待機させてから2 messageを送り、両方が完了することを確認します。ここでの保証はFIFOとbounded rejectionであり、mailbox overflowを成功やsilent dropへ変換しません。
+message queueも`mpsc::channel`から既定1024件の`sync_channel`へ変わりました。handlerをmutex外で呼んだ後、`try_send`が満杯なら`MailboxUnavailable`を返します。複数receiveのbarrier testは2件を待機させてから2 messageを送り、両方が完了することを確認します。ここでの保証はFIFOとbounded rejectionであり、mailbox overflowを成功やsilent dropへ変換しません。
 
 ### 現行補足――RACPEH現行版追補: bounded schedulerとscope cleanup
 
@@ -583,11 +583,11 @@ message queueも`mpsc::channel`から既定1024件の`sync_channel`へ変わっ�
 
 高水準`ManagedScheduler`はworker数とqueue capacityを注入し、non-blocking admission、Backpressure、pending count、明示shutdown、全worker joinを提供します。legacy FFI schedulerもbounded sync queueを使い、senderを閉じてworker/timerをjoinします。process終了へ任せたdetached workerを正常shutdownとみなしません。
 
-TaskScopeはnormal/error/panic/timeout/cancelの全出口でchildへ取消要求を伝え、終了をjoinしてからscopeを解放します。timeoutは返却だけで対象処理を消さず、cancel要求後の回収を所有します。nativeのFuture mapper、stream constructor、actor callbackが未接続の場合は入力やcallbackを捨てて成功せずfail closedにします。raw pointer jobのtyped handle化と複数workerの公平性はresidualです。
+TaskScopeはnormal/error/panic/timeout/cancelの全出口でchildへ取消要求を伝え、終了をjoinしてからscopeを解放します。timeoutは返却だけで対象処理を消さず、cancel要求後の回収を所有します。nativeのFuture mapper、stream constructor、actor callbackが未接続の場合は、入力やcallbackを捨てて成功扱いとせず、fail closedにします。raw pointer jobのtyped handle化と複数workerの公平性はresidualです。
 
 ### 8.12 unsafe operations は capability と Rust safety の両方を要する
 
-`unsafe_ops` という名前は、Rust の `unsafe` を使う操作と、Reml policy 上の unsafe effect を同じものに見せやすいです。しかし両者は直交します。Rust 側で memory-safe な実装でも raw process 操作は policy 上危険になりうります。逆に policy が許可しても pointer invariant を破ってよいわけではありません。コードレビューでは capability/effect gate と `unsafe` block の安全性コメントを別々に検証します。
+`unsafe_ops` という名前は、Rust の `unsafe` を使う操作と、Reml policy 上の unsafe effect を同じものに見せやすいです。しかし両者は直交します。Rust 側で memory-safe な実装でも raw process 操作は policy 上危険になり得ます。逆に policy が許可しても pointer invariant を破ってよいわけではありません。コードレビューでは capability/effect gate と `unsafe` block の安全性コメントを別々に検証します。
 
 ### 8.13 walkthrough 37: unsafe block の局所契約を書く
 
@@ -663,7 +663,7 @@ digest は読み込んだ bytes が期待値と一致するかを答えます。
 
 ### 9.10 sandbox evaluation は OS sandbox の証明ではない
 
-`evaluate_sandbox` は policy constraint と profile/override の整合を評価します。これが成功しても、process が実際に OS sandbox 内で実行されたことを自動的に証明しません。設定上の許可判定、runtime capability 制限、OS-level isolation は別の層です。本書ではコードが保証する範囲を越えて「安全に隔離される」とは主張しません。
+`evaluate_sandbox` は policy constraint と profile/override の整合を評価します。これが成功しても、process が実際に OS sandbox 内で実行されたことを自動的に証明するものではありません。設定上の許可判定、runtime capability 制限、OS-level isolation は別の層です。本書ではコードが保証する範囲を超えて「安全に隔離される」とは主張しません。
 
 ### 9.11 walkthrough 43: sandbox reject reason を安定化する
 
@@ -676,7 +676,7 @@ manifest と bundle entry から capability class を解決し、要求 capabili
 
 ### 現行補足――RDEPETH追補: plugin trust・sandbox・registry cache {#rdepeth-v12-plugin-trust}
 
-runtimeはcanonical digest一致をintegrity、Ed25519 envelopeとlocal trust set・失効・期限の成功をsignature verifiedとして分けます。WASM bridgeはallowlist、ABI、memory bounds、fuel、trap、cleanupを検査します。registry取得は最大3試行、20/40ms backoff、300秒TTL、16件上限、atomic rename、短時間lockを持ちます。hosted key transparencyとremote revocation配布は運用owner確定を再開条件とします。
+runtime は canonical digest 一致を integrity、Ed25519 envelope と local trust set・失効・期限の検証成功を signature verified として区別します。WASM bridge は allowlist、ABI、memory bounds、fuel、trap、cleanup を検査します。registry 取得は最大 3 試行、20/40ms backoff、300 秒 TTL、16 件上限、atomic rename、短時間 lock を備えます。hosted key transparency と remote revocation 配布は、運用 owner の確定を再開条件とします。
 
 ### 9.13 walkthrough 44: register と invoke の境界を追う
 
@@ -699,7 +699,7 @@ digest mismatch は再 download または配布元確認、unknown capability �
 ### 9.17 walkthrough 46: verify rejection の side effect を固定する
 
 <!-- walkthrough -->
-無効署名の bundle を渡し、registration が増えない、module が open されない、audit rejection が一件残る、metric が failure を数えることを確認します。loader が途中で cache file を作るなら cleanup/rollback も対象です。「エラーを返した」だけでは、部分的な登録や artifact の残留を見落とします。
+無効署名の bundle を渡し、registration が増えないこと、module が open されないこと、audit rejection が一件残ること、metric が failure を数えることを確認します。loader が途中で cache file を作るなら cleanup/rollback も対象です。「エラーを返した」だけでは、部分的な登録や artifact の残留を見落とします。
 
 ### 9.18 plugin policy の変更は互換性変更である
 
@@ -711,7 +711,7 @@ default verification policy、許可 algorithm、artifact precedence、sandbox p
 
 ### 10.1 configuration は parser の出力ではなく由来付きの決定である
 
-runtime config の値は default、Stage profile、manifest、環境変数、CLI、明示 API から供給されうります。最終値だけを見ると、なぜその policy になったか説明できません。`ResolvedConfigCompatibility` や `ResolvedPluginPolicy` が source を保持するのはこのためです。設定解決は `Option<T>` を順番に `or` する処理ではなく、precedence と provenance を同時に計算する処理として読みます。
+runtime config の値は default、Stage profile、manifest、環境変数、CLI、明示 API から供給され得ます。最終値だけを見ると、なぜその policy になったか説明できません。`ResolvedConfigCompatibility` や `ResolvedPluginPolicy` が source を保持するのはこのためです。設定解決は `Option<T>` を順番に `or` する処理ではなく、precedence と provenance を同時に計算する処理として読みます。
 
 ### 10.2 plugin policy precedence
 
@@ -740,7 +740,7 @@ config compat は「古い設定を読む」一個の flag ではありません
 ### 10.5 walkthrough 48: relaxed parser を本 parser と取り違えない
 
 <!-- walkthrough -->
-compatibility layer が trivia を認識して diagnostic を作るだけなのか、実際に source を正規化して parser へ渡すのかを確認します。trailing comma を「許可」と報告しても underlying parser が拒否すれば機能しません。逆に正規化で削除するなら source span の対応がずれうります。fixture loader、compat resolver、実 parser、diagnostic builder の接続を通して読みます。
+compatibility layer が trivia を認識して diagnostic を作るだけなのか、実際に source を正規化して parser へ渡すのかを確認します。trailing comma を「許可」と報告しても underlying parser が拒否すれば機能しません。逆に正規化で削除するなら source span の対応がずれ得ます。fixture loader、compat resolver、実 parser、diagnostic builder の接続を通して読みます。
 
 ### 10.6 duplicate key policy は data loss policy である
 
@@ -753,7 +753,7 @@ duplicate key を first-wins、last-wins、reject のどれにするかは表面
 
 ### 10.8 manifest model は build と run と plugin を同居させる
 
-`Manifest` は project、dependency、DSL、build、registry、run、plugin を束ねます。この大きな model は便利だが、領域をまたぐ制約を生みます。run capability と plugin artifact、DSL export signature と Stage bounds、target triple と build profile の整合を validator が担います。builder が型を作れることは manifest が有効であることを意味しません。
+`Manifest` は project、dependency、DSL、build、registry、run、plugin を束ねます。この大きな model は便利ですが、領域をまたぐ制約を生みます。run capability と plugin artifact、DSL export signature と Stage bounds、target triple と build profile の整合を validator が担います。builder が型を作れることは manifest が有効であることを意味しません。
 
 ### 10.9 walkthrough 50: builder `finish` 後に validate する
 
@@ -762,7 +762,7 @@ Rust API の `ManifestBuilder::finish` は construction の終了であり、意
 
 ### 10.10 schema version compatibility は semver と同一ではない
 
-project package の semantic version と、manifest schema version は別の軸です。前者は package release、後者は reader/writer contract を表します。`ensure_schema_version_compatibility` が比較する範囲と、未知 minor field の扱いを読みます。単なる文字列比較は `10` と `2` を誤順序にし、semver parser を使っても独自 schema policy と一致するとは限りません。
+project package の semantic version と、manifest schema version は別の軸です。前者は package release、後者は reader/writer contract を表します。`ensure_schema_version_compatibility` が比較する範囲と、未知 minor field の扱いを読みます。単なる文字列比較では `10` と `2` の順序を誤り、semver parser を使っても独自 schema policy と一致するとは限りません。
 
 ### 10.11 walkthrough 51: reader が新しい minor を読む場合
 
@@ -784,12 +784,12 @@ artifact list と legacy module path が同時指定された manifest を試し
 
 ### 10.14 run config は immutable update で extension を保つ
 
-`RunConfig::with_extension` や `with_compat` は元 config を破壊せず更新版を返します。manifest override を適用する際、未知 extension を落とさないことが重要です。構造体を一から作り直す実装は、別 subsystem が追加した extension を消しやすいです。clone-and-update のコストと、設定 snapshot の明確さの交換です。
+`RunConfig::with_extension` や `with_compat` は元 config を破壊せず更新版を返します。manifest override を適用する際、未知 extension を落とさないことが重要です。構造体を一から作り直す実装は、別 subsystem が追加した extension を消しやすいです。clone-and-update のコストと、設定 snapshot の明確さとのトレードオフです。
 
 ### 10.15 walkthrough 53: override 後も unrelated extension を保存する
 
 <!-- walkthrough -->
-stream extension と独自 extension を持つ `RunConfig` に manifest override を適用し、対象 field だけ変わり他は byte-equivalent な JSON/value として残ることを試します。compatibility layer の source も更新されるか見ます。値だけ同じでも source が manifest に変わるなら、説明用 metadata は更新されるべきです。
+stream extension と独自 extension を持つ `RunConfig` に manifest override を適用し、対象 field だけが変わり、他は byte-equivalent な JSON/value として残ることを試します。compatibility layer の source も更新されるか見ます。値だけ同じでも source が manifest に変わるなら、説明用 metadata は更新されるべきです。
 
 ### 10.16 config facade は fixture から merge audit までを繋ぐ
 
@@ -798,7 +798,7 @@ stream extension と独自 extension を持つ `RunConfig` に manifest override
 ### 10.17 walkthrough 54: merge callback の純粋性を確認する
 
 <!-- walkthrough -->
-generic merge が値比較 callback を受ける場合、callback が順序依存の副作用を持たないことを前提にしているかを見ます。map iteration order が安定しない型なら change set の順序も非決定的になりうります。出力を sorted key へ正規化するか、test で集合比較します。監査 summary を人が差分として読むなら安定順が望ましいです。
+generic merge が値比較 callback を受ける場合、callback が順序依存の副作用を持たないことを前提にしているかを見ます。map iteration order が安定しない型なら change set の順序も非決定的になりえます。出力を sorted key へ正規化するか、test で集合比較します。監査 summary を人が差分として読むなら安定順が望ましいです。
 
 ### 10.18 change set は migration plan の入力である
 
@@ -824,7 +824,7 @@ flowchart LR
 
 ### 10.20 migration validation は実行前の拒否点である
 
-`validate_migration` は schema 名の一致、field change、breaking change を調べ、`MigrationPlan` を作ります。plan の step は Add/Remove/Convert/Reorganize のような操作を表し、各 step が `breaking()` を答えます。ここで unsafe な計画を拒否できれば、backup 後に初めて判明する失敗を減らせます。
+`validate_migration` は schema 名の一致、field change、breaking change を調べ、`MigrationPlan` を作ります。plan の step は Add/Remove/Convert/Reorganize のような操作を表し、各 step が `breaking()` を返します。ここで unsafe な計画を拒否できれば、backup 後に初めて判明する失敗を減らせます。
 
 ### 10.21 walkthrough 56: remove field を breaking として伝播する
 
@@ -833,7 +833,7 @@ flowchart LR
 
 ### 10.22 cost estimate は admission control の材料である
 
-`estimate_migration_cost` は所要時間を正確に予言するものではありません。step 数、型変換、再編成などから相対的な負荷を示し、対話確認や maintenance window の判断材料にします。estimate を保証値として timeout に使うと環境差で失敗します。risk と cost は別軸で、安価だが破壊的な削除もありうります。
+`estimate_migration_cost` は所要時間を正確に予言するものではありません。step 数、型変換、再編成などから相対的な負荷を示し、対話確認や maintenance window の判断材料にします。estimate を保証値として timeout に使うと環境差で失敗します。risk と cost は別軸で、安価だが破壊的な削除もありえます。
 
 ### 10.23 walkthrough 57: lossy conversion を明示する
 
@@ -851,7 +851,7 @@ flowchart LR
 
 ### 10.26 verify と rollback は一つの recovery protocol である
 
-`verify_migration` は plan が適用された形だけでなく、利用者が必要とする invariant を検査します。失敗時 `rollback_migration` が backup payload を返すだけなのか実ファイルへ原子的に戻すのかを区別します。名前から能力を過大評価してはいけません。caller の責任が残るなら API 文書と例で明示します。
+`verify_migration` は plan が適用された形だけでなく、利用者が必要とする invariant を検査します。失敗時に `rollback_migration` が backup payload を返すだけなのか、実ファイルへ原子的に戻すのかを区別します。名前から能力を過大評価してはいけません。caller の責任が残るなら API 文書と例で明示します。
 
 ### 10.27 walkthrough 59: rollback 自体の失敗を保存する
 
@@ -905,11 +905,11 @@ flowchart TD
 ### 11.3 walkthrough 62: spawn failure を共通 kind へ写す
 
 <!-- walkthrough -->
-存在しない program、permission denied、resource exhaustion を platform 実装で起こし、それぞれが共通 kind と原 code を持つか確認します。POSIX と Windows の code 値が違っても kind の意味は揃えます。unknown error を panic にせず `Other` と code へ保存します。
+存在しない program、permission denied、resource exhaustion を platform 実装で起こし、それぞれが共通 kind と原 code を持つか確認します。POSIX と Windows の code 値が違っても kind の意味は揃えます。unknown error で panic せず、`Other` と code として保存します。
 
 ### 11.4 target lane は compile target の snapshot である
 
-`current_target()` は OS、architecture、family などを `TargetInfo` にします。この値は実行中 host の動的検出ではなく、多くの場合 compile target を反映します。cross-compiled binary では build machine と異なります。manifest artifact selection や capability registry はこの distinction を守る必要があります。
+`current_target()` は OS、architecture、family などを `TargetInfo` にまとめます。この値は実行中 host の動的検出ではなく、多くの場合 compile target を反映します。cross-compiled binary では build machine と異なります。manifest artifact selection や capability registry はこの区別を守る必要があります。
 
 ### 11.5 walkthrough 63: host と target を混ぜない
 
@@ -932,16 +932,16 @@ signal を送れたことは process が終了したことを意味しません�
 ### 11.9 walkthrough 65: close 後の handle state を検査する
 
 <!-- walkthrough -->
-close が成功した直後に内部 handle を無効 sentinel へ置くことを確認します。OS close が失敗したとき所有権を保持するか、再試行できるかも契約です。Drop では error を返せないため、明示 close が失敗を観測する唯一の路になる場合があります。test は target 専用で、非 Windows では compile check と設計レビューに留めます。
+close が成功した直後に内部 handle を無効 sentinel に設定することを確認します。OS close が失敗したときに所有権を保持するか、再試行できるかも契約です。Drop では error を返せないため、明示 close が失敗を観測する唯一の路になる場合があります。test は target 専用で、非 Windows では compile check と設計レビューに留めます。
 
 ### 11.10 macOS module は POSIX に対する差分である
 
-macOS は POSIX primitive を多く共有するが、Darwin/Cocoa 固有 API も持ちます。`platform/mac` を POSIX のコピーにせず、共通路から外れる最小差分として読みます。process ID のような薄い wrapper でも error model を共通化する価値があります。Cocoa 呼出しには thread affinity や Objective-C ownership が加わりうります。
+macOS は POSIX primitive を多く共有するが、Darwin/Cocoa 固有 API も持ちます。`platform/mac` を POSIX のコピーにせず、共通路から外れる最小差分として読みます。process ID のような薄い wrapper でも error model を共通化する価値があります。Cocoa 呼出しには thread affinity や Objective-C ownership が加わりえます。
 
 ### 11.11 walkthrough 66: cfg で消える code を review する
 
 <!-- walkthrough -->
-現在 target でコンパイルされない branch は IDE 上で赤くならないことがあります。target-specific `cargo check --target ...`、CI matrix、binding signature の一次資料を使います。実行できないことを成功と数えず、「型検査済み」「link 未確認」「実機未確認」を分けて記録します。
+現在の target でコンパイルされない branch は IDE 上で赤くならないことがあります。target-specific `cargo check --target ...`、CI matrix、binding signature の一次資料を使います。実行できないことを成功と数えず、「型検査済み」「link 未確認」「実機未確認」を分けて記録します。
 
 ### 11.12 system Command と SpawnOptions
 
@@ -957,14 +957,14 @@ regexのcurrent範囲はliteral、HIR node上限、compile、is_match、範囲�
 
 ### 現行補足――RNDPECH追補: network handle lifecycleとpreflight
 
-runtime network ownerはHTTP client、UDP socket、TCP stream/listenerをmagicとtag付きhandleで検証します。TCP read/write/shutdownはcapability guard後にhandleを検査し、closeはhandleを失効させます。二重closeとclose後readは正常値にせず、partial read、EOF、half-closeをloopback oracleへ固定したということです。
+runtime network ownerはHTTP client、UDP socket、TCP stream/listenerをmagicとtag付きhandleで検証します。TCP read/write/shutdownはcapability guard後にhandleを検査し、closeはhandleを失効させます。二重closeとclose後readは正常値にせず、partial read、EOF、half-closeをloopback oracleへ固定しています。
 
 HTTP client configは同期constructorの中で不正値を記録し、request時にnetwork I/Oより先に`net.http.invalid_client_config`を返します。HTTPSはinvalid URLではなくTLS transport未提供の`net.http.tls_unavailable`です。監査成功とremote業務成功は別の観測として残します。
 
 ### 11.13 walkthrough 67: environment inheritance を明示する
 
 <!-- walkthrough -->
-options が environment map を持つとき、それが親環境へ追加されるのか完全置換するのかを確認します。security-sensitive process では暗黙の `PATH`、loader variables、credentials 継承が問題になります。空 map と未指定を異なる値として表せる API が望ましいです。audit に環境値を記録せず、継承 mode と key 数程度に留めます。
+options が environment map を持つとき、それが親環境へ追加されるのか、親環境を完全置換するのかを確認します。security-sensitive process では暗黙の `PATH`、loader variables、credentials の継承が問題になります。空 map と未指定を異なる値として表せる API が望ましいです。audit に環境値を記録せず、継承 mode と key 数程度に留めます。
 
 ### 11.14 ProcessError は context を積み重ねる
 
@@ -986,7 +986,7 @@ runtime signal info は signal number、送信元、付加値など platform-dep
 
 ### 11.18 env API は process-global mutation である
 
-環境変数の get/set/remove は簡単に見えるが、process-wide mutable state です。複数 thread、plugin、embedding host が共有し、値は Unicode でない可能性もあります。Rust standard library の環境変更に関する safety/同期条件を確認し、runtime capability gate と scope policy を置きます。
+環境変数の get/set/remove は簡単に見えますが、process-wide mutable state です。複数 thread、plugin、embedding host が共有し、値は Unicode でない可能性もあります。Rust standard library の環境変更に関する safety/同期条件を確認し、runtime capability gate と scope policy を置きます。
 
 ### 11.19 walkthrough 70: env mutation の rollback guard
 
@@ -1004,16 +1004,16 @@ pid file 作成後、stream redirect で失敗する場合を考えます。作�
 
 ### 11.22 process/signal audit metadata
 
-`ProcessAuditInfo` と `SignalAuditInfo` は領域 event を共通 `AuditEnvelope` へ挿入します。event enum により spawn/requested、started、waited、killed、signal registered/delivered などを区別します。program args や signal payload をどこまで保存するかは情報最小化と調査可能性の交換です。
+`ProcessAuditInfo` と `SignalAuditInfo` は領域 event を共通 `AuditEnvelope` へ挿入します。event enum により spawn/requested、started、waited、killed、signal registered/delivered などを区別します。program args や signal payload をどこまで保存するかは情報最小化と調査可能性のトレードオフです。
 
 ### 11.23 walkthrough 72: lifecycle event の因果順を確認する
 
 <!-- walkthrough -->
-process spawn→started→kill requested→waited の event を correlation ID で結べるかを見ます。timestamp だけで並べると同時 process を混同します。PID は再利用されるため runtime handle generation または session ID が望ましいです。失敗した spawn に started event を出さないことも assertion します。
+process spawn→started→kill requested→waited の event を correlation ID で結べるかを見ます。timestamp だけで並べると同時 process を混同します。PID は再利用されるため、識別には runtime handle generation または session ID が望ましいです。失敗した spawn に対して started event を出さないことも assertion で確認します。
 
 ### 11.24 portability の完了条件
 
-共通 trait/API が存在するだけでは portability 完了ではありません。各 target branch の compile、link、実行、error mapping、resource cleanup、監査、documented unsupported の七点を確認します。本巻の現行証拠は実行 host に制約されるため、cross-target の未確認を evidence ledger に残します。
+共通 trait/API が存在するだけでは portability 完了ではありません。各 target branch の compile、link、実行、error mapping、resource cleanup、監査、documented unsupported の七点を確認します。本巻の現行証拠は実行 host に制約されるため、cross-target の未確認項目を evidence ledger に残します。
 
 ### 11.25 walkthrough 73: target matrix を evidence ledger にする
 
@@ -1026,7 +1026,7 @@ process spawn→started→kill requested→waited の event を correlation ID �
 
 ### 12.1 二つの FFI 境界を分ける
 
-本巻には root ABI/embedding と runtime FFI DSL の双方が現れます。前者は host が Reml runtime を呼ぶ外向き ABI、後者は Reml/runtime が native library を呼ぶ内向き FFI です。pointer、calling convention、ownership という危険は共通するが、信頼方向が逆です。外向き ABI は不正 host 入力を防ぎ、内向き FFI は宣言と実 symbol の不一致から runtime を守ります。
+本巻には root ABI/embedding と runtime FFI DSL の双方が現れます。前者は host が Reml runtime を呼ぶ外向き ABI、後者は Reml/runtime が native library を呼ぶ内向き FFI です。pointer、calling convention、ownership という危険は共通しますが、信頼方向が逆です。外向き ABI は不正な host 入力を防ぎ、内向き FFI は宣言と実 symbol の不一致から runtime を守ります。
 
 ```mermaid
 flowchart LR
@@ -1040,7 +1040,7 @@ flowchart LR
 
 ### 12.2 FfiType は ABI layout の宣言である
 
-`FfiType` の `I32`、`F64`、pointer などは Reml の意味型そのものではありません。native ABI での幅、alignment、passing convention を表します。`ptr(inner)` と `const_ptr(inner)` は pointee と mutation intent を記述するが、pointer の有効性や lifetime を自動証明しません。struct/enum では `FfiRepr` と integer representation が layout contract を決めます。
+`FfiType` の `I32`、`F64`、pointer などは Reml の意味型そのものではありません。native ABI での幅、alignment、passing convention を表します。`ptr(inner)` と `const_ptr(inner)` は pointee と mutation intent を記述しますが、pointer の有効性や lifetime を自動証明しません。struct/enum では `FfiRepr` と integer representation が layout contract を決めます。
 
 ### 12.3 walkthrough 74: `int` の幅を言語型から推測しない
 
@@ -1049,12 +1049,12 @@ C の `int`、Rust の `isize`、Reml の整数を名前だけで対応させま
 
 ### 12.4 function signature は arity と variadic を持つ
 
-`FfiFnSig` は parameter list、return type、variadic flag をまとめます。argument count の検査は call 前に行えるが、variadic argument の default promotion まで型だけで保証するのは難しいです。`FfiCallSpec::to_signature` は MIR/manifest 由来の label を型へ変換し、未知 label を `FfiError` にします。
+`FfiFnSig` は parameter list、return type、variadic flag をまとめます。argument count の検査は call 前に行えますが、variadic argument の default promotion まで型だけで保証するのは難しいです。`FfiCallSpec::to_signature` は MIR/manifest 由来の label を型へ変換し、未知 label を `FfiError` にします。
 
 ### 12.5 walkthrough 75: unknown MIR type を bind 前に拒否する
 
 <!-- walkthrough -->
-存在しない型 label を含む call spec を与え、library open や symbol lookup より前に `parse_mir_ffi_type` が拒否することを確認します。診断には offending label と call ID を持たせるが、manifest 全文は不要です。parse error と unsupported ABI type を別 code にすると、frontend/backend の不一致と単なる typo を分けられます。
+存在しない型 label を含む call spec を与え、library open や symbol lookup より前に `parse_mir_ffi_type` が拒否することを確認します。診断には offending label と call ID を持たせますが、manifest 全文は不要です。parse error と unsupported ABI type を別 code にすると、frontend/backend の不一致と単なる typo を分けられます。
 
 ### 12.6 library handle は symbol より長生きする
 
@@ -1067,7 +1067,7 @@ C の `int`、Rust の `isize`、Reml の整数を名前だけで対応させま
 
 ### 12.8 symbol lookup は名前と signature の二要素である
 
-OS loader は多くの場合 symbol 名しか検証せず、実 signature を返しません。したがって manifest/DSL の signature が誤っていても lookup は成功し、call で undefined behavior になりうります。runtime validator は内部整合を検査できるが、外部 library の header と一致する証明には生成 binding、ABI metadata、integration test が要ります。
+OS loader は多くの場合 symbol 名しか検証せず、実 signature を返しません。したがって manifest/DSL の signature が誤っていても lookup は成功し、call で undefined behavior になり得ます。runtime validator は内部整合を検査できますが、外部 library の header と一致する証明には生成 binding、ABI metadata、integration test が要ります。
 
 ### 12.9 walkthrough 77: lookup success を型安全と呼ばない
 
@@ -1091,55 +1091,55 @@ stateDiagram-v2
 
 ### 現行補足――現行版追補: FFI ownershipとcallback panicを型付き境界にする {#cycle2-v12-ownership-callback}
 
-`FfiWrapSpec`のpointer結果は、`Ownership` label一つでは足りないです。現行の`FfiOwnershipContract`はsuccess ownership、allocator/destructor pair、nullability、error時transfer、callback時transferをまとめます。Owned/Transferredならallocation domainとdestructorが必要であり、pointer戻り値でcontractを省略したwrapperは登録時にfail-closedとなります。failure fixtureはproducerが確保した一時値をerror前にreleaseし、allocation ledgerが0へ戻ることを確認します。
+`FfiWrapSpec`のpointer結果は、`Ownership` label一つでは足りません。現行の`FfiOwnershipContract`はsuccess ownership、allocator/destructor pair、nullability、error時transfer、callback時transferをまとめます。Owned/Transferredならallocation domainとdestructorが必要であり、pointer戻り値でcontractを省略したwrapperは登録時にfail-closedとなります。failure fixtureはproducerが確保した一時値をerror前にreleaseし、allocation ledgerが0へ戻ることを確認します。
 
 この型は任意のforeign pointerを安全にする魔法ではありません。argumentのlifetime、実libraryのABI、host側がdestructorを一度だけ呼ぶことは別のobligationです。しかし「成功時はcaller owner、失敗時はproducer release、callback中だけborrow」という規則をsourceとtestが同じ語彙で扱えるようになり、allocator mismatchや暗黙transferをreviewで検出できます。
 
-DSL audit、Actor mailbox、VM trace/exec callbackにはpanic isolationも追加されたということです。各境界は`catch_unwind`でRust panicを捕捉し、callback identityとpolicyを持つdomain errorへ変換します。audit hookは`disable-hook`として以後の呼出を止め、Actor/VMは`abort-operation`として現在の処理を失敗させます。panicを成功へ変えるのでも、破損したstateで続行するのでもないです。
+DSL audit、Actor mailbox、VM trace/exec callbackにはpanic isolationも追加されています。各境界は`catch_unwind`でRust panicを捕捉し、callback identityとpolicyを持つdomain errorへ変換します。audit hookは`disable-hook`として以後の呼出を止め、Actor/VMは`abort-operation`として現在の処理を失敗させます。panicを成功へ変えるのでも、破損したstateで続行するのでもありません。
 
-diagnostic extensionには`callback_identity`と`callback_policy`が残ります。これにより利用者は「VMが失敗した」だけでなく`vm.trace`がpanicし処理を中断したことを識別できます。FFI境界までunwindを流さず、同時に原因をlossy messageへ潰さないという二つの要求を満たします。current host testはこの隔離を支持するが、全callbackのthreadingやforeign unwindまで証明するものではありません。
+diagnostic extensionには`callback_identity`と`callback_policy`が残ります。これにより利用者は「VMが失敗した」だけでなく`vm.trace`がpanicし処理を中断したことを識別できます。FFI境界までunwindを流さず、同時に原因をlossy messageへ潰さないという二つの要求を満たします。current host testはこの隔離を裏付けますが、全callbackのthreadingやforeign unwindまで証明するものではありません。
 
 ### 現行補足――Cycle 4追補: root cleanupとobject探索の有限性 {#cycle4-v12-dsl-finite-boundaries}
 
 `RootScope::drop`はmutex poison時にcleanupを省略せず、`PoisonError::into_inner`でstateを回収してroot countを減らします。監査payloadの`dsl.gc.poison_recovered`は、通常解放と回復付き解放を区別します。Dropで新しいpanicを起こさず、同時にrootを永久保持へ変えないpolicyです。
 
-Object parent lookupは再帰から反復へ変わり、pointer identityのvisited setと1024段上限を持ちます。cycleと異常な深鎖は`ResolutionLimit`、diagnostic code `dsl.object.resolution_limit`になります。methodが存在しない通常の`None`と、探索構造が不正で打ち切られた失敗を混同しないため、checked入口`try_lookup`が追加されたということです。
+Object parent lookupは再帰から反復へ変わり、pointer identityのvisited setと1024段の上限を持ちます。cycleや異常に深い連鎖は`ResolutionLimit`（diagnostic code `dsl.object.resolution_limit`）になります。methodが存在しない通常の`None`と、探索構造が不正で打ち切られた失敗を混同しないため、checked入口として`try_lookup`が追加されています。
 
 ### 現行補足――RIECH現行版追補
 
-native runtimeのFFI DSLは固定`cos`分岐ではなくOS dynamic loaderでlibraryとsymbolを解決します。初期call bridgeは非variadic`F64 -> F64`だけで、missing library/symbol/signatureをcall前に拒否します。handleはprocess lifetimeであり、安全なunloadを実装済みとはしません。
+native runtimeのFFI DSLは固定の`cos`分岐ではなく、OS dynamic loaderでlibraryとsymbolを解決します。初期call bridgeは非variadicの`F64 -> F64`だけで、missing library/symbol/signatureをcall前に拒否します。handleはprocess lifetimeであり、安全なunloadを実装済みとはしません。
 
 ### 12.11 walkthrough 78: wrapper 作成時と call 時の検査を分ける
 
 <!-- walkthrough -->
-signature/spec の静的矛盾は `wrap` 時に拒否し、argument value の型・個数は call 時に拒否します。return value の不一致は executor/native 側の contract violation として別 code にします。この三つを同じ `InvalidArgument` に潰すと修正担当が分かりません。test は各段階で executor が呼ばれたかも assertion します。
+signature/spec の静的矛盾は `wrap` 時に拒否し、argument value の型や個数の不一致は call 時に拒否します。return value の不一致は executor/native 側の contract violation として別 code にします。この三つを同じ `InvalidArgument` に潰すと、修正担当が分かりません。test は各段階で executor が呼ばれたかどうかも assertion します。
 
 ### 12.12 Ownership は allocator agreement を含む
 
-borrowed/owned/transferred のような ownership label だけでは十分ではありません。誰が、どの allocator と destructor で、いつ解放するかが契約です。Reml runtime allocator で確保した memory を C library の `free` へ渡すことは一般に保証されません。`Ownership::as_str` は audit 表示だが、その文字列の背後に具体的な cleanup path が必要です。
+borrowed/owned/transferred のような ownership label だけでは十分ではありません。誰が、どの allocator と destructor で、いつ解放するかが契約です。Reml runtime allocator で確保した memory を C library の `free` へ渡すことは一般に保証されません。`Ownership::as_str` は audit 用の表示ですが、その文字列の背後に具体的な cleanup path が必要です。
 
 ### 12.13 walkthrough 79: transfer 後の二重解放を防ぐ
 
 <!-- walkthrough -->
-owned argument を native 側へ transfer した場合、executor 成功後に caller handle を無効化します。call が失敗したとき所有権が移ったかは ABI 契約次第で、曖昧なら安全な rollback ができません。spec に「成功時のみ transfer」等を持たせ、generation/consumed state を試します。mock executor で success/failure の両 path を確認します。
+owned argument を native 側へ transfer した場合、executor の成功後に caller handle を無効化します。call が失敗したときに所有権が移ったかどうかは ABI 契約次第であり、曖昧なままでは安全な rollback ができません。spec に「成功時のみ transfer」等を持たせ、generation/consumed state を試します。mock executor で success/failure の両 path を確認します。
 
 ### 12.14 FfiValue は動的値の tag を守る
 
-`FfiValue` は integer、float、pointer、void などを一つの enum にします。call 前 `validate_arguments`、call 後 `validate_return_value` が signature と tag を照合します。数値を暗黙変換すると overflow、NaN payload、signedness を失うため、必要なら明示 conversion plan を別層に置きます。
+`FfiValue` は integer、float、pointer、void などを一つの enum にまとめます。call 前の `validate_arguments` と call 後の `validate_return_value` が、signature と tag を照合します。数値を暗黙変換すると overflow が起きたり、NaN payload や signedness が失われたりするため、必要なら明示的な conversion plan を別層に置きます。
 
 ### 12.15 walkthrough 80: arity mismatch で executor を呼ばない
 
 <!-- walkthrough -->
-parameter が二つの wrapper に一つ/三つの値を渡し、`FfiErrorKind`、diagnostic code、audit outcome を確認します。call counter を持つ mock executor が zero のままであることを assertion します。拒否後にも call wrapper metadata が「attempted」として残るかは監査方針に従います。
+parameter が二つの wrapper に一つまたは三つの値を渡し、`FfiErrorKind`、diagnostic code、audit outcome を確認します。mock executor の call counter が zero のままであることを assertion します。拒否後にも call wrapper metadata が「attempted」として残るかどうかは監査方針に従います。
 
 ### 12.16 executor injection と global state
 
-`set_ffi_call_executor` は実呼出しと test double を切り替える seam です。一度だけ設定可能か、process-wide か、thread-safe かを読みます。テストが executor を交換できない設計なら並列 isolation は容易だが、初期化順へ依存します。交換可能なら restoration guard と exclusive lock が必要です。
+`set_ffi_call_executor` は実呼出しと test double を切り替える seam です。一度だけ設定可能か、process-wide か、thread-safe かを読みます。テストが executor を交換できない設計なら並列 isolation は容易ですが、初期化順に依存します。交換可能なら restoration guard と exclusive lock が必要です。
 
 ### 12.17 walkthrough 81: executor 初期化競合を試す
 
 <!-- walkthrough -->
-二 thread が同時に executor を設定し、ちょうど一つが成功するか、同一 instance の再設定を許すかを仕様化します。失敗が panic ではなく安定 `FfiError` になることを見ます。production 初期化後に plugin が executor を差し替えられないことは security boundary でもあります。
+二つの thread が同時に executor を設定し、ちょうど一つが成功するのか、同一 instance の再設定を許すのかを仕様化します。失敗が panic ではなく安定した `FfiError` になることを見ます。production 初期化後に plugin が executor を差し替えられないことは security boundary でもあります。
 
 ### 12.18 FFI audit は宣言と実行を結ぶ
 
@@ -1148,7 +1148,7 @@ library label、symbol、signature、wrapper ownership、call mode、outcome を
 ### 12.19 walkthrough 82: wrapper audit metadata の完全性
 
 <!-- walkthrough -->
-正常 call、argument rejection、executor failure、return mismatch を実行し、各 event に library/symbol/signature/call mode/outcome があるか比較します。失敗前にしか得られない値を後段だけで追加しようとすると欠落します。秘密・高 cardinality field は除外します。
+正常 call、argument rejection、executor failure、return mismatch を実行し、各 event に library/symbol/signature/call mode/outcome が含まれているかを比較します。失敗前にしか得られない値を後段だけで追加しようとすると欠落します。秘密情報や高 cardinality の field は除外します。
 
 ### 12.20 native facade は intrinsic の意味を固定する
 
@@ -1157,7 +1157,7 @@ library label、symbol、signature、wrapper ownership、call mode、outcome を
 ### 12.21 walkthrough 83: intrinsic name と signature の組を試す
 
 <!-- walkthrough -->
-`sqrt_f64` を呼び、結果だけでなく audit に定数名と `(f64) -> f64` が入ることを見ます。`ctpop_i32` と `ctpop_i64` の名前・幅が交差していないか boundary bit pattern で確認します。NaN、負 zero、全 bit set のような値は算術意味の契約を明らかにします。
+`sqrt_f64` を呼び、結果だけでなく audit に定数名と `(f64) -> f64` が入ることを見ます。`ctpop_i32` と `ctpop_i64` の名前と幅が取り違えられていないかを boundary bit pattern で確認します。NaN、負の zero、全 bit set のような値は算術的な意味の契約を明らかにします。
 
 ### 12.22 memcpy は単純な intrinsic ではない
 
@@ -1166,7 +1166,7 @@ copy length、source/destination pointer、overlap、alignment、volatile の条
 ### 12.23 walkthrough 84: zero-length copy の pointer 規則
 
 <!-- walkthrough -->
-長さ zero のとき null pointer を許すかは root ABI と同じ境界問題です。Rust の slice construction は zero length でも dangling/non-null 条件を持つ場合があるため、先に zero を処理して dereference/slice 化を避けます。source/destination overlap の negative test は実 UB を起こさず、checked facade の range 判定を試します。
+長さ zero のときに null pointer を許すかどうかは root ABI と同じ境界問題です。Rust の slice construction は zero length でも dangling/non-null 条件を持つ場合があるため、先に zero を処理して dereference や slice 化を避けます。source/destination overlap の negative test は実際の UB を起こさず、checked facade の range 判定を試します。
 
 ### 12.24 CLI DSL は capability 観測の入口である
 
@@ -1175,20 +1175,20 @@ copy length、source/destination pointer、overlap、alignment、volatile の条
 ### 12.25 walkthrough 85: spec build と argv parse を分ける
 
 <!-- walkthrough -->
-duplicate option name や矛盾する spec は build 時、未知 option や必須 argument 欠落は parse 時に拒否するのが自然です。現在 API が `build` で Result を返さないなら、どの矛盾を constructor が防ぎ、どれを parse が報告するか確認します。利用者入力 error と開発者の spec error を別 kind にします。
+duplicate option name や矛盾する spec は build 時に、未知の option や必須 argument の欠落は parse 時に拒否するのが自然です。現在の API が `build` で Result を返さないなら、どの矛盾を constructor が防ぎ、どれを parse が報告するかを確認します。利用者の入力 error と開発者の spec error は別 kind にします。
 
 ### 12.26 CLI diagnostics と audit collector
 
-`take_cli_diagnostics` と `take_cli_audit_events` は parser 実行後の補助観測を回収します。戻り値 error だけで十分に見えるが、複数 warning、compat notice、監査を別 channel で返す用途があります。global collector なら library embedding での同時 CLI session に注意します。
+`take_cli_diagnostics` と `take_cli_audit_events` は parser 実行後の補助観測を回収します。戻り値の error だけで十分に見えますが、複数の warning、compat notice、監査を別 channel で返す用途があります。global collector なら library embedding での同時 CLI session に注意します。
 
 ### 12.27 walkthrough 86: unknown flag の一回性
 
 <!-- walkthrough -->
-未知 flag を含む argv で parse error が一件、diagnostic collector に対応する一件、audit に rejection 一件が入るかを見ます。同じ error conversion を二度通して duplicate diagnostic を生成しません。次の parse 前に take/drain または session reset されることも確認します。
+未知の flag を含む argv で、parse error が一件、diagnostic collector に対応するものが一件、audit に rejection が一件入るかを見ます。同じ error conversion を二度通して duplicate diagnostic を生成しません。次の parse 前に take/drain または session reset されることも確認します。
 
 ### 12.28 `reml_capability` は registry の実測器である
 
-capability CLI は runtime 初期化後の builtin/plugin registry を JSON 等で出します。これは静的な一覧表ではなく、target cfg、環境 manifest、plugin cache の影響を受けた snapshot です。documentation generator がこの出力を使うなら、決定的順序と schema version を持たせます。
+capability CLI は runtime 初期化後の builtin/plugin registry を JSON 等で出力します。これは静的な一覧表ではなく、target cfg、環境 manifest、plugin cache の影響を受けた snapshot です。documentation generator がこの出力を使うなら、決定的な順序と schema version を持たせます。
 
 ### 12.29 walkthrough 87: capability JSON の再現性
 
@@ -1197,7 +1197,7 @@ capability CLI は runtime 初期化後の builtin/plugin registry を JSON 等�
 
 ### 12.30 CLI から embedding までの error surface
 
-CLI は exit code と stderr、embedding は integer status と last error、Rust API は typed Result を使います。中心の error taxonomy から各 surface へ変換し、意味を揃えます。exit code 1 と embedding status 3 が数値として一致する必要はないが、diagnostic code と failure class は対応できるべきです。
+CLI は exit code と stderr、embedding は integer status と last error、Rust API は typed Result を使います。中心の error taxonomy から各 surface へ変換し、意味を揃えます。exit code 1 と embedding status 3 が数値として一致する必要はありませんが、diagnostic code と failure class は対応づけられるべきです。
 
 ### 12.31 walkthrough 88: 一つの failure を三 surface で比較する
 
@@ -1238,7 +1238,7 @@ sequenceDiagram
 ### 13.2 walkthrough 89: ケースAの失敗注入表
 
 <!-- walkthrough -->
-ABI version mismatch、invalid UTF-8、load 前 run、unknown capability、Stage mismatch、bridge invocation failure、dispose 競合を一つずつ注入します。各ケースで後段が実行されないこと、last error が更新されること、audit outcome が一件あること、resource count が元へ戻ることを確認します。複数失敗を一度に入れず、拒否地点を特定できる表にします。
+ABI version mismatch、invalid UTF-8、load 前の run、unknown capability、Stage mismatch、bridge invocation failure、dispose 競合を一つずつ注入します。各ケースで後段が実行されないこと、last error が更新されること、audit outcome が一件あること、resource count が元へ戻ることを確認します。複数の失敗を一度に入れず、拒否地点を特定できる表にします。
 
 ### 13.3 ケースB: plugin bundle を install して invoke する
 
@@ -1249,7 +1249,7 @@ project root から install cache path を解決し、cache schema を検証し�
 ### 13.4 walkthrough 90: ケースBの transaction boundary
 
 <!-- walkthrough -->
-manifest parse、artifact select、digest、signature、sandbox、registration の各直後に failure hook を置きます。cache temporary file、registry entry、open module、audit buffer の状態を記録します。commit point が registration のどこかを明示し、それ以前は完全 rollback、それ以後は unregister/cleanup protocol を要求します。
+manifest parse、artifact select、digest、signature、sandbox、registration の各段階の直後に failure hook を置きます。cache temporary file、registry entry、open module、audit buffer の状態を記録します。commit point が registration のどこにあるかを明示し、それ以前は完全 rollback、それ以後は unregister/cleanup protocol を要求します。
 
 ### 13.5 ケースC: config schema を変更して安全に移行する
 
@@ -1258,16 +1258,16 @@ old/new schema を比較し、change set と migration plan を生成します�
 ### 13.6 walkthrough 91: ケースCの crash consistency
 
 <!-- walkthrough -->
-backup 完了前、backup 後、apply 中、verify 中、commit summary 書込み中の crash を想定します。再起動時に temporary/backup marker から状態を判別できるかを見ます。現在 API が in-memory payload だけを扱うなら、disk transaction を保証しないことを明示し、caller の journal 責任を文書化します。
+backup 完了前、backup 後、apply 中、verify 中、commit summary 書込み中の crash を想定します。再起動時に temporary/backup marker から状態を判別できるかを見ます。現在の API が in-memory payload だけを扱うなら、disk transaction を保証しないことを明示し、caller の journal 責任を文書化します。
 
 ### 13.7 ケースD: process を起動し signal で終了する
 
-system `Command` を検証し、system capability と effect を取得し、platform spawn を呼びます。`ProcessHandle` は OS handle と runtime identity を所有します。signal request は signal capability を別に検証し、platform primitive へ写します。kill/request 成功後に wait で終了を回収し、process/signal audit event を correlation ID で結びます。
+system `Command` を検証し、system capability と effect を取得し、platform spawn を呼びます。`ProcessHandle` は OS handle と runtime identity を所有します。signal request では signal capability を別に検証し、platform primitive へ写します。kill/request 成功後に wait で終了を回収し、process/signal audit event を correlation ID で結びます。
 
 ### 13.8 walkthrough 92: ケースDで PID reuse を避ける
 
 <!-- walkthrough -->
-process 終了後に同じ PID が再利用されても、古い `ProcessHandle` から signal を送れないことを理想契約とします。OS child handle、generation、exited state のどれが identity を守るか確認します。裸 PID を public API が受ける場合は race を完全には防げないため保証範囲を狭く書きます。
+process 終了後に同じ PID が再利用されても、古い `ProcessHandle` から signal を送れないことを理想契約とします。OS child handle、generation、exited state のどれが identity を守るか確認します。public API が裸の PID を受け取る場合は race を完全には防げないため、保証範囲を狭く書きます。
 
 ### 13.9 ケースE: FFI wrapper を通して native 関数を呼ぶ
 
@@ -1276,7 +1276,7 @@ manifest/MIR spec を `FfiFnSig` へ変換し、library を bind、symbol を lo
 ### 13.10 walkthrough 93: ケースEの責任分界
 
 <!-- walkthrough -->
-誤 type label は spec producer、symbol 不在は package/deployment、argument tag 不一致は caller、native crash は外部 code/ABI、return tag 不一致は executor/binding の責任です。error taxonomy がこの分界を表せるか確認します。すべてを plugin failure へ flatten しません。
+誤った type label は spec producer、symbol 不在は package/deployment、argument tag 不一致は caller、native crash は外部 code/ABI、return tag 不一致は executor/binding の責任です。error taxonomy がこの分界を表せるか確認します。すべてを plugin failure へ flatten しません。
 
 ### 13.11 横断ケースから見える共通 pattern
 
@@ -1308,9 +1308,9 @@ flowchart LR
 
 - `anyhow.rs` は runtime 内で利用する error compatibility facade である。便利な context 付与が typed error/diagnostic code を文字列へ潰していないかを見る。上位 API が復旧判断を要する領域では、元 error source と分類を保持する。
 
-- `embedding.rs` は host session の context、load/run/dispose、last error、audit を所有する。ABI status の意味、context 内 source の寿命、未 load run、target gate、dispose 競合を追う入口である。decoder は `abi.rs`、実行は runtime bridge、公開 export は `lib.rs` へ接続する。
+- `embedding.rs` は host session の context、load/run/dispose、last error、audit を所有する。ABI status の意味、context 内 source の寿命、未 load 時の run、target gate、dispose 競合を追う入口である。decoder は `abi.rs`、実行は runtime bridge、公開 export は `lib.rs` へ接続する。
 
-- `lib.rs` は crate module graph と非常に広い公開 facade を重ねる。ここで実装を読むより、公開名がどの module の owner を re-export するかを索引として使う。feature/cfg による API surface 差、C ABI export、test module の境界を確認する。
+- `lib.rs` は crate module graph と非常に広い公開 facade を重ねる。ここで実装を読むより、公開名がどの module の owner を re-export しているかを確認する索引として使う。feature/cfg による API surface 差、C ABI export、test module の境界を確認する。
 
 - `run_config.rs` は実行時設定 snapshot、extension、compatibility layer、manifest override を所有する。override 後に unrelated extension と provenance が残るかが焦点である。config facade/manifest と runtime execution の間を繋ぐため、両側から参照される。
 
@@ -1328,13 +1328,13 @@ flowchart LR
 
 - `capability/contract.rs` は capability contract の形、要求・提供の比較に用いる語彙を持つ。manifest/bridge が作る要求と registry descriptor の接点として読み、文字列 ID だけの一致に縮退していないか確認する。
 
-- `capability/descriptor.rs` は ID、Stage、provider、operations/effects、metadata など authority の記述を所有する。descriptor は実 OS handle ではなく、何を提供すると宣言したかの値である。constructor の default が過大権限を与えないかを見る。
+- `capability/descriptor.rs` は ID、Stage、provider、operations/effects、metadata など authority の記述を所有する。descriptor は実 OS handle ではなく、何を提供すると宣言したかを表す値である。constructor の default が過大権限を与えないかを見る。
 
 - `capability/handle.rs` は 17 種類の typed handle を一つの enum へ束ねる。match の網羅性は新 variant 追加時の更新点を示す。descriptor との対応と、handle clone が実 resource ownership を複製しないことを確認する。
 
 - `capability/registry.rs` は process-wide registry、map/ordered key、duplicate rejection、audit sink を所有する。初期化、read/write lock、poison、environment plugin loading、test reset が並列性の焦点である。registry は capability の存在を管理し、OS 操作自体は行わない。
 
-- `capability/registry_builtin_lane.rs` は target と runtime feature に応じた builtin 一覧を構築する。新 lane の descriptor/handle を追加したのにここを忘れると取得不能になる。登録順は CLI snapshot と監査再現性へ影響する。
+- `capability/registry_builtin_lane.rs` は target と runtime feature に応じた builtin 一覧を構築する。新 lane の descriptor/handle を追加したのにここへの登録を忘れると取得不能になる。登録順は CLI snapshot と監査再現性へ影響する。
 
 - `capability/verification_lane.rs` は Stage、effect、manifest/contract を組み合わせて要求を検証する。成功・拒否の両方が audit/diagnostic へ到達するかを見る。比較規則そのものは `stage.rs`、descriptor lookup は registry へ委ねる。
 
@@ -1342,7 +1342,7 @@ flowchart LR
 
 - `capability/actor.rs` は actor runtime の availability と操作集合を descriptor/handle にする。actor mailbox 実装の本体ではなく capability lane なので、実 mechanism の保証を metadata から過大推測しない。
 
-- `capability/async_runtime.rs` は async scheduler/bridge を利用可能にする authority を記述する。scheduler の公平性や wake safety は runtime module、ここでは Stage、provider、operations、取得規則を読む。
+- `capability/async_runtime.rs` は async scheduler/bridge を利用可能にする authority を記述する。scheduler の公平性や wake safety は runtime module の責務であり、ここでは Stage、provider、operations、取得規則を読む。
 
 - `capability/collections.rs` は collections runtime の機能群を capability として公開する。collection algorithm 自体は後続分冊の責務であり、本巻では descriptor と effect classification、builtin 接続に限定する。
 
@@ -1364,7 +1364,7 @@ flowchart LR
 
 - `capability/process.rs` は spawn/wait/kill の operations を明示する。spawn を持つから signal も自動許可、という権限拡大を避けるため signal lane と分かれる。system process と platform primitive へ接続する。
 
-- `capability/realtime.rs` は timing/priority 等の realtime 要求を表す。通常 scheduler の async capability とは保証が違い、OS が提供しない target もある。Stage と supported target を強く読む。
+- `capability/realtime.rs` は timing/priority 等の realtime 要求を表す。通常 scheduler の async capability とは保証が違い、OS が提供しない target もある。Stage と supported target を重点的に読む。
 
 - `capability/security.rs` は security-related operation と profile の authority を記述する。名前だけで runtime 全体の安全性を保証する型ではない。plugin sandbox evaluation や audit policy の入力の一つとして扱う。
 
@@ -1372,7 +1372,7 @@ flowchart LR
 
 - `capability/system.rs` は platform info、env、daemon 等の system surface を束ねる。個別操作を粗い all-system handle に縮退させないよう operations を確認する。system lane の unsupported branch と一致する必要がある。
 
-- `stage.rs` は四つの Stage、Exact/AtLeast、parse/display/rank を所有する。Stage mismatch の調査では要求の生成元、登録実値、ここの比較を三点セットで読む。enum declaration order を暗黙契約にしない実装が要点である。
+- `stage.rs` は四つの Stage、Exact/AtLeast、parse/display/rank を所有する。Stage mismatch の調査では要求の生成元、登録実値、ここでの比較を三点セットで読む。enum declaration order を暗黙契約にしない実装が要点である。
 
 ### 14.3 audit と diagnostics
 
@@ -1396,7 +1396,7 @@ flowchart LR
 
 ### 14.4 config と plugin policy
 
-- `config/collection_diff.rs` は schema/config change を `SchemaDiff` と `ChangeSet` の間で変換する。migration plan の根拠なので round-trip の損失、effect label、順序を読む。
+- `config/collection_diff.rs` は schema/config change を `SchemaDiff` と `ChangeSet` の間で変換する。migration plan の根拠となるため、round-trip の損失、effect label、順序を読む。
 
 - `config/compat.rs` は strict/relaxed profile、trivia、duplicate key、number policy、違反 diagnostic を所有する。許容構文の bundle と provenance を扱い、parser 本体と混同しない。
 
@@ -1408,7 +1408,7 @@ flowchart LR
 
 - `config/plugin_install_cache.rs` は project-local install cache の schema、validation、bootstrap、root discovery、atomic save を担う。cache を権限 bypass にせず、schema mismatch と partial write を拒否する。
 
-- `config/plugin_policy.rs` は Stage default、mode、source、precedence、environment parsing、prod-permissive 検出を持つ。値と source を組で追い、不正 env が静かな policy 変更にならないようにする。
+- `config/plugin_policy.rs` は Stage default、mode、source、precedence、environment parsing、prod-permissive 検出を持つ。値と source を組で追い、不正な env によって policy が静かに変更されないようにする。
 
 - `config/plugin_registry.rs` は registry plugin metadata の JSON parse/validation を担当する。runtime registry 登録より手前の外部表現境界であり、unknown/duplicate/shape error の分類を保つ。
 
@@ -1416,7 +1416,7 @@ flowchart LR
 
 - `runtime/mod.rs` は execution subsystem の facade である。公開 re-export と module graph を確認し、実処理は各 lane へ降りる。循環依存を避ける境界として読む。
 
-- `runtime/api.rs` は runtime を host/backend が利用する高位 API を所有する。入力値から bridge/task/plugin へ進む orchestration と error conversion が焦点で、mechanism を再実装しない。
+- `runtime/api.rs` は host/backend が runtime を利用するための高位 API を所有する。入力値から bridge/task/plugin へ進む orchestration と error conversion が焦点で、mechanism を再実装しない。
 
 - `runtime/bridge.rs` は bridge descriptor、registry、Stage probe record、acquire、diagnostic metadata を持つ。duplicate rejection と verified handle の意味が中核である。
 
@@ -1424,7 +1424,7 @@ flowchart LR
 
 - `runtime/capability_probe_lane.rs` は実行直前の capability/Stage probe をまとめる。probe record、失敗 diagnostic、fallback 選択を追い、未検証 handle が mechanism へ渡らないことを確認する。
 
-- `runtime/async_bridge.rs` は async operation と scheduler/host callback の橋である。wake、cancel、result ownership、embedding dispose を跨ぐ lifetime が焦点になる。
+- `runtime/async_bridge.rs` は async operation と scheduler/host callback の橋渡しを担う。wake、cancel、result ownership、embedding dispose を跨ぐ lifetime が焦点になる。
 
 - `runtime/async_scheduler.rs` は ready queue、poll、wake、shutdown と進行保証を所有する。単体 queue より state transition と lost wake、重複 enqueue、公平性を読む。
 
@@ -1446,7 +1446,7 @@ flowchart LR
 
 - `runtime/plugin_audit_fields.rs` は plugin lifecycle で共有する audit key/field の語彙を集約する。lane ごとの綴り違いと情報漏えいを防ぎ、stable analytics contract を守る。
 
-- `runtime/plugin_bridge_base_lane.rs` は plugin bridge 共通の descriptor/要求検証を持つ。native/Wasm の差より前に行う policy をここへ置き、各 lane の bypass を防ぐ。
+- `runtime/plugin_bridge_base_lane.rs` は plugin bridge 共通の descriptor/要求検証を持つ。native/Wasm の差より前に適用する policy をここへ置き、各 lane の bypass を防ぐ。
 
 - `runtime/plugin_bridge_native_lane.rs` は native artifact の bridge を担当する。library/symbol/ABI/ownership は FFI DSL と接続し、native code を sandbox 成功と同一視しない。
 
@@ -1458,17 +1458,17 @@ flowchart LR
 
 - `runtime/plugin_execution_bridge.rs` は検証済み registration を実 invoke mechanism へ渡す。invoke 中の panic/error、timeout/cancel、return ownership、module lifetime を読む。
 
-- `runtime/plugin_manager_action_lane.rs` は install/load/enable/disable/invoke 等の action dispatch と state transition を持つ。不正順序を明示 error にし、文字列分岐の default success を避ける。
+- `runtime/plugin_manager_action_lane.rs` は install/load/enable/disable/invoke 等の action dispatch と state transition を持つ。不正な順序を明示的な error にし、文字列分岐の default success を避ける。
 
 - `runtime/plugin_manager_bundle_lane.rs` は bundle path/manifest/cache と manager state を繋ぐ。検証済み artifact と登録 transaction、rollback が焦点である。
 
 - `runtime/plugin_manager_policy_lane.rs` は resolved policy を manager action へ適用する。config source、permissive exception、sandbox profile を invocation まで保持する。
 
-- `runtime/plugin_runtime_manager.rs` は plugin 集合と lifecycle state の所有者である。lock granularity、duplicate ID、unload 中 invoke、shutdown cleanup、audit correlation を中心に読む。
+- `runtime/plugin_runtime_manager.rs` は plugin 集合と lifecycle state の所有者である。lock granularity、duplicate ID、unload 中の invoke、shutdown cleanup、audit correlation を中心に読む。
 
 ### 14.6 platform と system
 
-- `platform/mod.rs` は OS 実装を共通 facade へ選択する cfg 境界である。unsupported target の compile error/stub policyと、public API の一貫性を確認する。
+- `platform/mod.rs` は共通 facade 向けに OS 実装を選択する cfg 境界である。unsupported target の compile error/stub policy と、public API の一貫性を確認する。
 
 - `platform/error.rs` は portable kind、message、raw code を持つ。errno/GetLastError を保存しつつ、上位 system code が OS 数値へ依存しないようにする。
 
@@ -1476,15 +1476,15 @@ flowchart LR
 
 - `platform/posix/mod.rs` は POSIX submodules の facade、`libc.rs` は raw libc 接続を担う。unsafe call の局所 contract、errno capture のタイミング、C string/NUL、fd ownership を確認する。
 
-- `platform/posix/process.rs` は spawn、wait、kill と child ownershipを持つ。kill と終了回収を分け、drop/zombie、再 wait、PID identity を読む。
+- `platform/posix/process.rs` は spawn、wait、kill と child ownership を持つ。kill と終了回収を分け、drop/zombie、再 wait、PID identity を読む。
 
-- `platform/posix/signal.rs` は高位 signal enum を POSIX number/sendへ写す。未知/unsupported signal、pid validation、errno mappingを扱い、handler registration本体と区別する。
+- `platform/posix/signal.rs` は高位 signal enum を POSIX number への変換と send 処理へ繋ぐ。未知/unsupported signal、pid validation、errno mapping を扱い、handler registration 本体と区別する。
 
 - `platform/mac/mod.rs` は macOS 差分の facade、`darwin.rs` は Darwin primitive、`cocoa.rs` は Cocoa 接続を持つ。POSIX 共通路へ置けない差だけを隔離し、thread/ownership 前提を明記する。
 
 - `platform/windows/mod.rs` は Windows facade、`win32.rs` は file/process HANDLE 操作を担う。invalid sentinel、UTF-16 path、close/Drop、wait code、GetLastError の即時 capture が焦点である。
 
-- `system/mod.rs` は process/signal/env/daemon/platform-info の高位 facade である。Reml 向け意味と capability lane を探す入口として使う。
+- `system/mod.rs` は process/signal/env/daemon/platform-info の高位 facade である。Reml 向けの意味と capability lane を探す入口として使う。
 
 - `system/audit.rs` は process/signal event と共通 envelope の field を組み立てる。correlation、PID reuse、args/env/payload の情報最小化を確認する。
 
@@ -1498,7 +1498,7 @@ flowchart LR
 
 - `system/env.rs` は environment get/set/remove の意味を提供し、`env_lane.rs` は capability/effect/audit を適用する。非 Unicode、process-global mutation、parallelism、secret logging を中心に読む。
 
-- `system/daemon.rs` は daemon config と高位 lifecycle、`daemon_lane.rs` は target support と capability gate を繋ぐ。部分失敗 cleanup と unsupported の明示が重要である。
+- `system/daemon.rs` は daemon config と高位 lifecycle、`daemon_lane.rs` は target support と capability gate を繋ぐ。部分失敗時の cleanup と unsupported の明示が重要である。
 
 - `system/platform_info_lane.rs` は target/platform 情報を system capability 経由で公開する。compile target と runtime-detected value の由来を metadata に残し、fingerprinting/audit を考慮する。
 
@@ -1529,7 +1529,7 @@ runtime crate の test が多数 pass しても、それだけで全 target、na
 
 ### 15.2 test pyramid を runtime 向けに組み替える
 
-純粋な Stage/parse/diff は unit test が強いです。registry/plugin/config は global state と filesystem を含む component test が必要です。embedding/FFI/platform は ABI/link/process/network を含む integration/smoke が必要になります。cross-target は compile check と実機試験を分けます。上層だけを増やすのでも、mock だけで満足するのでもなく、危険な境界ごとに最小の実証を置きます。
+純粋な Stage/parse/diff は unit test が有効です。registry/plugin/config は global state と filesystem を含む component test が必要です。embedding/FFI/platform は ABI/link/process/network を含む integration/smoke が必要になります。cross-target は compile check と実機試験を分けます。上層だけを増やすのでも、mock だけで満足するのでもなく、危険な境界ごとに最小の実証を置きます。
 
 ```mermaid
 flowchart TD
@@ -1542,7 +1542,7 @@ flowchart TD
 
 ### 15.3 Stage の table-driven test
 
-四つの actual Stage と Exact/AtLeast の全組合せは小さな真理値表にできます。代表例だけでは rank の端や Exact の意味変更を見逃します。parse については大小文字、前後 whitespace、空、未知、接頭辞だけ、表示からの round-trip を含めます。serde representation は `FromStr` と同じとは限らないため別に確認します。
+四つの actual Stage と Exact/AtLeast の全組合せは小さな真理値表にできます。代表例だけでは rank の端や Exact の意味変更を見逃します。parse については大小文字、前後の whitespace、空文字列、未知の値、接頭辞のみの入力、表示からの round-trip を含めます。serde representation は `FromStr` と同じとは限らないため別に確認します。
 
 ### 15.4 walkthrough 96: Stage 真理値表を生成する
 
@@ -1551,7 +1551,7 @@ expected rank から期待値を計算する test helper と、production `satis
 
 ### 15.5 ABI decoder の境界値
 
-pointer test は null/non-null だけでは足りないです。length zero、negative、最大付近、積の overflow、misalignment、invalid UTF-8、interior NUL、dangling handle、wrong magic/version/kind、released generation を扱います。実際に不正 pointer を dereference して crash を期待せず、dereference 前に判定できる境界を fixture で作ります。
+pointer test は null/non-null だけでは足りません。length の zero、negative、最大付近、積の overflow、misalignment、invalid UTF-8、interior NUL、dangling handle、wrong magic/version/kind、released generation を扱います。実際に不正 pointer を dereference して crash を期待せず、dereference 前に判定できる境界を fixture で作ります。
 
 ### 15.6 walkthrough 97: zero length の二つの表現
 
@@ -1565,7 +1565,7 @@ panic を故意に起こす callback/closure を ABI boundary 内で実行し、
 ### 15.8 walkthrough 98: panic 後も context を使えるか
 
 <!-- walkthrough -->
-一回の run で panic を sanitizer が捕捉した後、context が poisoned/failed state になるのか、次の load/run を許すのかを仕様化します。再利用可能なら内部 partial state が rollback されている必要があります。再利用不可なら以降の操作を一貫した context error で拒否し、dispose だけは成功させます。
+一回の run で sanitizer が panic を捕捉した後、context が poisoned/failed state になるのか、次の load/run を許すのかを仕様化します。再利用可能なら内部 partial state が rollback されている必要があります。再利用不可なら以降の操作を一貫した context error で拒否し、dispose だけは成功させます。
 
 ### 15.9 opaque handle の state-machine test
 
@@ -1574,69 +1574,69 @@ create→borrow→take/release の正常 path に加え、wrong type、wrong ABI
 ### 15.10 walkthrough 99: destructor call count
 
 <!-- walkthrough -->
-drop counter を持つ payload を handle に入れ、正常 release、error return、panic sanitizer、context dispose の各経路でちょうど一回 drop されることを assertion します。leak と double free の双方を一つの counter で検出できます。FFI 側に free API が複数ある場合は wrong-free が kind check で拒否されるかも見ます。
+drop counter を持つ payload を handle に入れ、正常 release、error return、panic sanitizer、context dispose の各経路でちょうど一回 drop されることを assert します。leak と double free の双方を一つの counter で検出できます。FFI 側に free API が複数ある場合は wrong-free が kind check で拒否されるかも見ます。
 
 ### 15.11 registry test の隔離
 
-global registry、environment、audit collector、FFI executor は process-wide state を共有します。test ごとの reset だけでは、並列実行中に他 test の中間状態を消します。共有 mutex を取得し、元状態退避、setup、operation、assert、restore の全体を囲みます。panic 時 restoration のため RAII guard を使います。
+global registry、environment、audit collector、FFI executor は process-wide state を共有します。test ごとの reset だけでは、並列実行中に他の test の中間状態を消してしまいます。共有 mutex を取得し、元の状態の退避から setup、operation、assert、restore まで全体を囲みます。panic 時の restoration には RAII guard を使います。
 
 ### 15.12 walkthrough 100: test lock の範囲をレビューする
 
 <!-- walkthrough -->
-helper が lock guard を返さず内部 setup 後すぐ解放していないか確認します。assertion と collector drain まで lock 内に置きます。environment restoration を lock 解放より後にすると別 test が一瞬誤値を見ます。lock poisoning 時に安易に inner を使うか、test failure を明示するかも決めます。
+helper が lock guard を返さず、内部での setup 後すぐに解放していないかを確認します。assertion と collector drain まで lock 内に置きます。environment restoration を lock 解放より後にすると、別の test が一瞬誤った値を見てしまいます。lock poisoning 時に安易に inner を使うか、test failure を明示するかも決めます。
 
 ### 現行補足――2026-08-24 RTDTIH実装同期
 
-runtime境界ではtest operationのresource policyと診断emitを分離します。snapshotはfixture root外へ書かず通常verifyで更新しません。fuzzはcase・byte budgetを強制し、failure artifactを再現可能な範囲で保存します。diagnostic `4.0.0` writerはsource SHA/versionを保持し、audit・CLI・LSPが同じ完成値を共有します。budget超過、stale source、transport failureはproduct failureとinfrastructure failureを混同せず返します。
+runtime 境界では test operation の resource policy と診断 emit を分離します。snapshot は fixture root 外へは書き出さず、通常の verify でも更新しません。fuzz は case・byte budget を強制し、failure artifact を再現可能な範囲で保存します。diagnostic `4.0.0` writer は source SHA/version を保持し、audit・CLI・LSP が同じ完成値を共有します。budget 超過、stale source、transport failure については、product failure と infrastructure failure を混同せずに返します。
 
 ### 15.13 registry snapshot test の更新規則
 
-builtin ID 一覧の snapshot は意図しない追加削除と順序変更を検出します。ただし target cfg で内容が違うため一枚の golden file を全 OS へ使いません。新 capability 追加時は descriptor、handle、builtin lane、verification、CLI output、docs の全更新をレビューし、snapshot だけ機械更新しません。
+builtin ID 一覧の snapshot は、意図しない追加・削除と順序変更を検出します。ただし target cfg によって内容が異なるため、一枚の golden file を全 OS で共用しません。新しい capability を追加する際は、descriptor、handle、builtin lane、verification、CLI output、docs のすべての更新をレビューし、snapshot だけを機械的に更新しません。
 
 ### 15.14 walkthrough 101: snapshot diff を意味差分へ変える
 
 <!-- walkthrough -->
-ID が一つ増えたとき、provider、Stage、operations、effects、target condition も assertion します。JSON textual diff が field order だけなら canonical serializer を直します。削除なら互換 alias/deprecation と manifest 利用者への影響を確認します。
+ID が一つ増えたときは、provider、Stage、operations、effects、target condition も assertion します。JSON の textual diff が field order の違いだけなら、canonical serializer を直します。削除の場合は、互換 alias/deprecation と manifest 利用者への影響を確認します。
 
 ### 15.15 plugin verification の fixture design
 
-valid bundle 一個を copy して一 field ずつ壊します。manifest syntax、schema、artifact target、ambiguous precedence、digest、signature algorithm、signature bytes、expired exception、sandbox constraint、capability class を分離します。複数の破損を入れると最初の拒否しか観測できず、後段 branch が未試験になります。
+valid bundle を一つ copy し、1 field ずつ壊します。manifest syntax、schema、artifact target、ambiguous precedence、digest、signature algorithm、signature bytes、expired exception、sandbox constraint、capability class の各観点を分離します。複数の破損を同時に入れると最初の拒否しか観測できず、後段の branch が未試験になります。
 
 ### 15.16 walkthrough 102: signature fixture を自己言及させない
 
 <!-- walkthrough -->
-test が production の署名生成/正規化関数を使って expected signature を作ると、同じ bug を共有します。可能なら固定既知 vector、独立 tool、標準 test vector を使います。algorithm 名だけでなく signed bytes と public key identity を fixture metadata に記します。
+test が production の署名生成/正規化関数を使って expected signature を作ると、同じ bug を共有してしまいます。可能なら固定の既知 vector、独立 tool、標準 test vector を使います。algorithm 名だけでなく、signed bytes と public key identity も fixture metadata に記します。
 
 ### 15.17 plugin partial-effect assertion
 
-verification rejection test は error variant に加え、registry entry がない、cache commit がない、module open counter が zero、temporary file が cleanup、audit rejection があることを確認します。成功 test は逆に registration、module info、invoke、unload/shutdown cleanup まで通します。lifecycle の途中で test を終えません。
+verification rejection test では error variant に加え、registry entry がないこと、cache commit がないこと、module open counter が zero であること、temporary file が cleanup されていること、audit rejection があることを確認します。成功 test は逆に、registration、module info、invoke、unload/shutdown cleanup まで通します。lifecycle の途中で test を終えません。
 
 ### 15.18 walkthrough 103: loader hook の粒度
 
 <!-- walkthrough -->
-filesystem や dynamic loader 全体を巨大 mock にせず、artifact bytes read、signature verifier、module opener、registry commit の境界へ小さな hook を置きます。mock が production path を飛び越えないことが重要です。hook は test feature/private module に閉じ、production で差替え可能な security bypass にしません。
+filesystem や dynamic loader 全体を巨大な mock にせず、artifact bytes read、signature verifier、module opener、registry commit の境界に小さな hook を置きます。mock が production path を飛び越えないことが重要です。hook は test feature/private module に閉じ込め、production で差し替え可能な security bypass にしません。
 
 ### 15.19 migration property test
 
-schema diff と plan は、小さな schema を生成して「同一 schema は空 plan」「add field は元 field を消さない」「remove は breaking」「rename mapping は一意」「plan apply 後 verify」を property として試せます。任意文字列生成では無効 schema ばかりになるので、valid schema generator と mutation generator を分けます。
+schema diff と plan は、小さな schema を生成して「同一 schema は空 plan」「add field は元の field を消さない」「remove は breaking」「rename mapping は一意」「plan apply 後の verify」を property として試せます。任意の文字列生成では無効な schema ばかりになるため、valid schema generator と mutation generator を分けます。
 
 ### 15.20 walkthrough 104: rollback invariant
 
 <!-- walkthrough -->
-任意の valid payload と、途中 step で失敗する injector を用意し、rollback 後 payload が開始時と byte-equivalent または semantic-equivalent になることを確認します。順序や formatting を保存しない migration なら equivalence の定義を明示します。backup handle が別 schema/session のものなら拒否します。
+任意の valid payload と、途中の step で失敗する injector を用意し、rollback 後の payload が開始時と byte-equivalent または semantic-equivalent になることを確認します。順序や formatting を保存しない migration なら equivalence の定義を明示します。backup handle が別の schema/session のものなら拒否します。
 
 ### 15.21 atomic save の fault injection
 
-temporary create、write、flush、rename の各段階で失敗を注入し、old cache が完全なままか、temporary 残骸が識別可能かを確認します。実 filesystem の容量不足を無理に起こすより、writer/filesystem adapter を用います。directory fsync が durability 要件に含まれるかも明示します。
+temporary create、write、flush、rename の各段階で失敗を注入し、old cache が完全なまま残っているか、temporary の残骸が識別可能かを確認します。実 filesystem の容量不足を無理に起こすよりも、writer/filesystem adapter を用います。directory fsync が durability 要件に含まれるかも明示します。
 
 ### 15.22 walkthrough 105: concurrent cache writer
 
 <!-- walkthrough -->
-二 writer が異なる entry を同時保存する場合、last-writer-wins、file lock、compare-and-swap/version のどれかを契約化します。atomic rename は破損を防ぐが lost update は防がありません。更新時刻だけで conflict を検出するなら時計衝突も考えます。
+2 つの writer が異なる entry を同時に保存する場合、last-writer-wins、file lock、compare-and-swap/version のどれを採用するかを契約化します。atomic rename は破損を防ぎますが、lost update は防ぎません。更新時刻だけで conflict を検出するなら、時計の衝突も考慮します。
 
 ### 15.23 scheduler test を時間から状態へ変える
 
-`sleep(10ms)` 後に task が終わることを期待する test は遅い環境で不安定で、race の位置を固定できません。barrier、manual waker、deterministic queue、virtual clock を用いて wake-before-park、cancel-during-poll、shutdown-after-enqueue を再現します。timeout は deadlock 防止の最終保険にします。
+`sleep(10ms)` 後に task が終わることを期待する test は遅い環境で不安定になり、race の位置を固定できません。barrier、manual waker、deterministic queue、virtual clock を用いて wake-before-park、cancel-during-poll、shutdown-after-enqueue を再現します。timeout は deadlock 防止の最終保険にします。
 
 ### 15.24 walkthrough 106: cancel と Ready の競合
 
@@ -1645,12 +1645,12 @@ task が result を commit する直前に cancel を発行し、契約が Ready
 
 ### 15.25 signal test の安全な代替
 
-実 signal は process 全体へ影響し、test runner を終了させうります。mapping と queue は pure/component test、実 handler は専用 harness process で試します。parent が child を起動し、ready handshake 後に signal を送り、exit/report を回収します。timeout 時は child を確実に cleanup します。
+実 signal は process 全体へ影響し、test runner を終了させ得ます。mapping と queue は pure/component test で、実 handler は専用の harness process で試します。parent が child を起動し、ready handshake 後に signal を送り、exit/report を回収します。timeout 時は child を確実に cleanup します。
 
 ### 15.26 walkthrough 107: signal harness protocol
 
 <!-- walkthrough -->
-child が handler 設置前に signal を受けないよう ready byte/line を返します。parent はそれを待って送信し、child は通常文脈で受信 event を出して終了します。stdout protocol と diagnostic stderr を分け、exit code、signal number、event count を assertion します。
+handler の設置前に signal を受けないよう、child は ready byte/line を返します。parent はそれを待ってから signal を送信し、child は通常文脈で受信 event を出力して終了します。stdout protocol と diagnostic stderr を分け、exit code、signal number、event count を assertion します。
 
 ### 15.27 process test と外部環境
 
@@ -1663,7 +1663,7 @@ helper は echo、sleep-until-signal、exit-with-code のような最小 subcomm
 
 ### 15.29 platform target test の四段階
 
-第一段階は current host の unit/componentということです。第二は別 target の `cargo check`ということです。第三は cross linkということです。第四は emulator/CI/実機での実行です。第二の成功を第四と同じ「対応」と書きません。target standard library/toolchain 不在、linker 不在、実行環境不在も evidence の制約として記録します。
+第一段階は current host の unit/component です。第二段階は別 target の `cargo check` です。第三段階は cross link です。第四段階は emulator/CI/実機での実行です。第二段階の成功を第四段階と同じ「対応」とは書きません。target standard library/toolchain 不在、linker 不在、実行環境不在も evidence の制約として記録します。
 
 ### 15.30 walkthrough 109: `cfg` branch coverage report
 
@@ -1672,12 +1672,12 @@ helper は echo、sleep-until-signal、exit-with-code のような最小 subcomm
 
 ### 15.31 FFI DSL test の mock と native smoke
 
-mock executor は arity/tag/ownership/error/audit を安全に試せるが、calling convention、symbol lookup、library lifetime を証明しません。小さな C/Rust fixture library を link/load する smoke を別に持ちます。allocator を跨ぐケースは専用 allocate/free pair で試します。
+mock executor は arity/tag/ownership/error/audit を安全に試せますが、calling convention、symbol lookup、library lifetime を証明しません。小さな C/Rust fixture library を link/load する smoke を別に持ちます。allocator を跨ぐケースは専用の allocate/free pair で試します。
 
 ### 15.32 walkthrough 110: native smoke の最小集合
 
 <!-- walkthrough -->
-固定幅整数の加算、f64 round-trip、const input pointer、owned output+destructor、意図的 symbol absence を用意します。struct-by-value や variadic は target ABI 差が大きいため、対応を宣言するなら別 fixture が要ります。crash を成功条件にする negative test は避けます。
+固定幅整数の加算、f64 round-trip、const input pointer、owned output+destructor、意図的な symbol absence を用意します。struct-by-value や variadic は target ABI 差が大きいため、対応を宣言するなら別の fixture が必要です。crash を成功条件にする negative test は避けます。
 
 ### 15.33 embedding smoke は別言語 caller で行う
 
@@ -1686,29 +1686,29 @@ Rust 内から `extern "C"` 関数を呼ぶ test は ABI surface の一部しか
 ### 15.34 walkthrough 111: header drift を検出する
 
 <!-- walkthrough -->
-export 定数/型から header を生成するか、checked-in header と Rust definition の size/alignment/discriminant を static assertion します。ABI version を変えずに layout が変われば test を失敗させます。host が古い version を渡した rejection も実 caller から試します。
+export 定数/型から header を生成するか、checked-in header と Rust definition の size/alignment/discriminant を static assertion で検証します。ABI version を変えずに layout が変われば test を失敗させます。host が古い version を渡した場合の rejection も実 caller から試します。
 
 ### 15.35 CLI golden test
 
-CLI は exit status、stdout machine output、stderr diagnostic を別々に assertion します。JSON は parse 後 canonical value で比較し、human text は安定 code と重要 fragment に限定します。locale/color/path により変わる部分を golden file へ無理に固定しません。
+CLI は exit status、stdout machine output、stderr diagnostic を別々に assertion で検証します。JSON は parse 後に canonical value で比較し、human text の検証は安定 code と重要な fragment に限定します。locale/color/path により変わる部分を golden file へ無理に固定しません。
 
 ### 15.36 walkthrough 112: stdout を汚さない
 
 <!-- walkthrough -->
-`reml_capability --output json` の正常時に stdout が一つの JSON document、stderr が空または明示 warning だけであることを確認します。effect/audit fallback が stdout に出ると pipeline を壊すため stderr または別 sink に限定します。失敗時も partial JSON を出しません。
+`reml_capability --output json` の正常時に stdout が一つの JSON document、stderr が空または明示的な warning だけであることを確認します。effect/audit fallback が stdout に出ると pipeline を壊すため、出力先を stderr または別の sink に限定します。失敗時も partial JSON を出しません。
 
 ### 15.37 ignored test を存在しないことにしない
 
-ignored は skip 理由、再開条件、owner、関連 issue/packet を持つべきです。外部 library 不在、flaky、未実装、破壊的の理由は意味が違います。試験集計では pass と分け、長期間 ignored のままなら実装保証から除外します。
+ignored test は skip 理由、再開条件、owner、関連 issue/packet を持つべきです。外部 library 不在、flaky、未実装、破壊的といった理由はそれぞれ意味が異なります。試験集計では pass と分け、長期間 ignored のままなら実装保証から除外します。
 
 ### 15.38 walkthrough 113: ignored inventory
 
 <!-- walkthrough -->
-test listing から ignored 名を抽出し、理由コメントと実行コマンドを evidence ledger に記します。現在環境で安全に実行可能なら明示指定して結果を取ります。失敗しても通常 suite が緑だった事実で隠しません。
+test listing から ignored test の名前を抽出し、理由コメントと実行コマンドを evidence ledger に記します。現在の環境で安全に実行可能なら明示指定して結果を取ります。失敗しても通常の suite が緑だった事実で隠しません。
 
 ### 15.39 feature matrix
 
-default feature だけで compile/test すると optional metrics/native/plugin lane が腐ります。feature ごとの相互作用は組合せ爆発するため、default、no-default、各重要単独、代表的複合を選びます。feature が public API を変えるなら doc build も含めます。
+default feature だけで compile/test すると optional metrics/native/plugin lane が腐ります。feature ごとの相互作用は組み合わせ爆発を起こすため、default、no-default、重要な各 feature の単独、代表的な複合を選びます。feature が public API を変えるなら doc build も含めます。
 
 ### 15.40 walkthrough 114: feature-off の facade
 
@@ -1728,7 +1728,7 @@ Stage unit test 全 pass なら「Stage 比較の現在の test matrix は pass�
 
 ### 16.1 症状を層へ分類する
 
-runtime 障害を、入力/表現、policy gate、registry/state、mechanism、observation、cleanup のどこで起きたか分類します。message に `plugin` とあっても loader の問題とは限らず、config precedence や Stage registry が原因かもしれません。最初に stable code、failure class、audit event、last successful transition を集めます。
+runtime 障害が、入力/表現、policy gate、registry/state、mechanism、observation、cleanup のどこで起きたかを分類します。message に `plugin` とあっても loader の問題とは限らず、config precedence や Stage registry が原因かもしれません。最初に stable code、failure class、audit event、last successful transition を集めます。
 
 ### 16.2 walkthrough 116: 二分探索ではなく gate walk
 
@@ -1742,7 +1742,7 @@ runtime 障害を、入力/表現、policy gate、registry/state、mechanism、o
 ### 16.4 walkthrough 117: target-dependent missing
 
 <!-- walkthrough -->
-macOS ではあるが Linux ではない capability を比較するとき、snapshot diff、`registry_builtin_lane` の cfg、descriptor provider、target lane を追います。意図された unsupported なら fallback/diagnostic を改善し、登録忘れなら handle/mod/facade/test を一式更新します。
+macOS にはあるが Linux にはない capability を比較するとき、snapshot diff、`registry_builtin_lane` の cfg、descriptor provider、target lane を追います。意図された unsupported なら fallback/diagnostic を改善し、登録忘れなら handle/mod/facade/test を一式更新します。
 
 ### 16.5 「同じ manifest なのに policy が違う」
 
@@ -1751,11 +1751,11 @@ resolved value だけでなく source を出します。CLI、env、manifest、S
 ### 16.6 walkthrough 118: provenance report
 
 <!-- walkthrough -->
-debug output に stage/mode/source を secret なしで出し、二環境を比較します。manifest path と schema version、env key の存在（値を必ずしも出さない）、explicit override の有無を記録します。違いが見つかったら precedence 実装より先に入力由来を修正します。
+debug output に stage/mode/source を secret なしで出し、二つの環境を比較します。manifest path と schema version、env key の存在（値は必ずしも出さない）、explicit override の有無を記録します。違いが見つかったら precedence 実装より先に入力由来を修正します。
 
 ### 16.7 「plugin の署名が突然失敗する」
 
-artifact bytes、canonicalization、digest、signature algorithm/key、install route、cache を順に確認します。path が同じでも file 内容や symlink target が変わりうります。検証対象 digest と実ロード artifact の binding を調べます。clock は期限付き exception にだけ関係し、digest mismatch を時計で説明しません。
+artifact bytes、canonicalization、digest、signature algorithm/key、install route、cache を順に確認します。path が同じでも file 内容や symlink target が変わり得ます。検証対象の digest と実際にロードされる artifact の binding を調べます。clock は期限付き exception にだけ関係し、digest mismatch を時計で説明しません。
 
 ### 16.8 walkthrough 119: digest pipeline の採取
 
@@ -1764,7 +1764,7 @@ artifact bytes、canonicalization、digest、signature algorithm/key、install r
 
 ### 16.9 「plugin は登録されるが invoke できない」
 
-registration と invocation の gate は異なります。module info、artifact route、bridge descriptor、required runtime capabilities/effects、ABI version、manager state を調べます。unload/disable と競合していないか、registration snapshot が古い policy を持つかも見ます。
+registration と invocation の gate は異なります。module info、artifact route、bridge descriptor、required runtime capabilities/effects、ABI version、manager state を調べます。unload/disable と競合していないか、registration snapshot が古い policy を持っていないかも見ます。
 
 ### 16.10 walkthrough 120: state transition history
 
@@ -1773,16 +1773,16 @@ install→verified→registered→enabled→invoking の event を correlation I
 
 ### 16.11 「embedding host が時々 crash する」
 
-ABI version、pointer/length/alignment、handle magic/kind/generation、threading、callback lifetime、dispose race を優先します。panic sanitizer が捕捉するのは Rust unwind であり、undefined behavior や foreign exception、process abort は救えません。crash dump の instruction pointer と最後の audit event を対応させます。
+ABI version、pointer/length/alignment、handle magic/kind/generation、threading、callback lifetime、dispose race を優先して確認します。panic sanitizer が捕捉するのは Rust unwind であり、undefined behavior や foreign exception、process abort は救えません。crash dump の instruction pointer と最後の audit event を対応させます。
 
 ### 16.12 walkthrough 121: 最小 host reproducer
 
 <!-- walkthrough -->
-GUI/大規模 host から離し、create/load/run/error/free/dispose だけの C fixture に縮小します。同じ buffer lifetime と thread interleaving を保ちます。ASan 等を使う場合は runtime/host 双方の build 条件を記録します。reproducer が Rust unit test だけで消えるなら ABI declaration/layout 差を疑います。
+GUI や大規模 host から切り離し、create/load/run/error/free/dispose だけの C fixture に縮小します。同じ buffer lifetime と thread interleaving を保ちます。ASan 等を使う場合は runtime/host 双方の build 条件を記録します。Rust unit test だけにすると再現しなくなるなら ABI declaration/layout の差を疑います。
 
 ### 16.13 「last error が文字化けまたは変わる」
 
-last error pointer の有効期間、次 API call による上書き、NUL、UTF-8、host copy のタイミングを見ます。pointer を保存して後から読む host は契約違反になりうります。owned diagnostic handle を提供する場合は free pair と generation を使います。
+last error pointer の有効期間、次の API call による上書き、NUL、UTF-8、host copy のタイミングを見ます。pointer を保存して後から読む host は契約違反になりえます。owned diagnostic handle を提供する場合は free pair と generation を使います。
 
 ### 16.14 walkthrough 122: error lifetime probe
 
@@ -1791,12 +1791,12 @@ last error pointer の有効期間、次 API call による上書き、NUL、UTF
 
 ### 16.15 「migration 後に一部設定が消える」
 
-diff、plan、lossy conversion、merge order、unknown extension 保存、verification、summary を追います。parse/serialize の round-trip が comment/order を失うことと、意味 field を失うことを分けます。backup payload と change set が最重要証拠です。
+diff、plan、lossy conversion、merge order、unknown extension の保存、verification、summary を追います。parse/serialize の round-trip で comment/order が失われることと、意味を持つ field が失われることを分けます。backup payload と change set が最重要証拠です。
 
 ### 16.16 walkthrough 123: missing field の所在
 
 <!-- walkthrough -->
-old payload に field があったか、diff が remove/rename と認識したか、plan step が生成されたか、apply output に存在したか、serializer が出したかを順に確認します。最初に消えた段階を直します。rollback 前に failure artifact を保存し、調査証拠を失いません。
+old payload に field があったか、diff が remove/rename と認識したか、plan step が生成されたか、apply output に存在したか、serializer が出力したかを順に確認します。最初に消えた段階を直します。rollback 前に failure artifact を保存し、調査証拠を失わないようにします。
 
 ### 16.17 「cache JSON が壊れる」
 
@@ -1814,16 +1814,16 @@ ready queue、waker、park flag、scope child list、cancel token、blocking I/O
 ### 16.20 walkthrough 125: stuck task の ownership graph
 
 <!-- walkthrough -->
-scope→task→future/resource→waker/queue の reference graph を描きます。cycle で drop されないのか、wake を失って queue にいないのか、blocking call 中かを分けます。cancel 後も child count が減らないなら join/result commit path を追います。
+scope→task→future/resource→waker/queue の reference graph を描きます。cycle で drop されないのか、wake を失って queue にいないのか、blocking call 中なのかを切り分けます。cancel 後も child count が減らないなら join/result commit path を追います。
 
 ### 16.21 「signal を受けると deadlock する」
 
-handler 内 lock/allocation/logging、通常文脈への handoff、scheduler wake、unregister を見ます。handler が共通 audit sink の lock を取る設計は危険です。signal-safe な flag/pipe だけにし、詳細 event は consumer が作ります。
+handler 内の lock/allocation/logging、通常文脈への handoff、scheduler wake、unregister を見ます。handler が共通 audit sink の lock を取る設計は危険です。handler では signal-safe な flag/pipe だけを使い、詳細 event は consumer が作ります。
 
 ### 16.22 walkthrough 126: handler-call graph audit
 
 <!-- walkthrough -->
-OS handler entry から呼ばれる関数を全て列挙し、allocation、mutex、format、I/O、panic の可能性を印します。安全性が不明な wrapper は呼びません。test harness で高頻度 signal と shutdown を競合させ、event loss/duplicate/lockup を測ります。
+OS handler entry から呼ばれる関数を全て列挙し、allocation、mutex、format、I/O、panic の可能性がある箇所に印をつけます。安全性が不明な wrapper は呼びません。test harness で高頻度 signal と shutdown を競合させ、event loss/duplicate/lockup を測ります。
 
 ### 16.23 「Windows だけ close/wait に失敗する」
 
@@ -1868,25 +1868,25 @@ default mode 変更は既存 bundle の受理を変えます。production/dev St
 ### 16.32 walkthrough 131: policy rollout
 
 <!-- walkthrough -->
-まず warning/audit、次に opt-in strict、最後に default strict の段階を設計します。各段階で source を表示し、override の期限を設けます。permissive exception が恒久化しない telemetry を用意するが、plugin ID の機密性を考えます。
+まず warning/audit、次に opt-in strict、最後に default strict の段階を設計します。各段階で source を表示し、override の期限を設けます。permissive exception が恒久化しないための telemetry を用意しますが、plugin ID の機密性も考慮します。
 
 ### 16.33 manifest field を変更する
 
-schema version、serde alias/default、validator、normalizer、builder、compat diagnostic、migration、plugin loader、fixtures を更新します。field rename は新旧同時指定の規則を定めます。parse できることと意味が同じことを別々に試します。
+schema version、serde alias/default、validator、normalizer、builder、compat diagnostic、migration、plugin loader、fixtures を更新します。field rename では新旧同時指定時の規則を定めます。parse できることと意味が同じであることを別々に試します。
 
 ### 16.34 walkthrough 132: field rename の終端
 
 <!-- walkthrough -->
-旧 field only、新 field only、両方同値、両方異値、どちらもなしを試します。旧形式使用を metadata/audit に残し、削除 version を決めます。normalization 後に loader が旧 field を直接読まないよう call site を検索します。
+旧 field のみ、新 field のみ、両方が同値、両方が異値、どちらもなしの各ケースを試します。旧形式の使用を metadata/audit に残し、削除する version を決めます。normalization 後に loader が旧 field を直接読まないよう、call site を検索します。
 
 ### 16.35 ABI surface を変更する
 
-既存 struct layout、enum discriminant、function signature を ABI version 据置きで変えません。新 API/field は versioned structure、size field、別 symbol 等で導入します。Rust header、C fixture、symbol visibility、free pair、old host rejection/compatibility を更新します。
+既存の struct layout、enum discriminant、function signature は、ABI version を据え置いたまま変更しません。新 API/field は versioned structure、size field、別 symbol などで導入します。Rust header、C fixture、symbol visibility、free pair、old host rejection/compatibility を更新します。
 
 ### 16.36 walkthrough 133: ABI change checklist
 
 <!-- walkthrough -->
-`repr(C)`、size/alignment、field offset、integer width、calling convention、nullability、ownership、threading、panic、version negotiation をレビューします。Rust 同士の test だけで閉じず、旧 header の host fixture を link/run します。破壊変更なら symbol/version を分けます。
+`repr(C)`、size/alignment、field offset、integer width、calling convention、nullability、ownership、threading、panic、version negotiation をレビューします。Rust 同士の test だけで完結させず、旧 header の host fixture を link/run します。破壊的変更であれば symbol/version を分けます。
 
 ### 16.37 platform を追加する
 
@@ -1899,16 +1899,16 @@ target info→一つの harmless primitive→PlatformError→system API→capabi
 
 ### 16.39 audit field を追加する
 
-値の出所、必要性、秘密性、cardinality、寿命、sink access、schema compatibility を確認します。領域固有 key 定数へ追加し、diagnostic/metric と役割を分けます。missing/default をどう解釈するか consumer と合意します。
+値の出所、必要性、機密性、cardinality、寿命、sink access、schema compatibility を確認します。領域固有の key 定数へ追加し、diagnostic/metric と役割を分けます。missing/default をどう解釈するかを consumer と合意します。
 
 ### 16.40 walkthrough 135: audit schema evolution
 
 <!-- walkthrough -->
-旧 event を新 reader が読み、新 event を旧 reader が未知 field 無視で読めるか試します。必須 semantics を field 追加だけで変えません。PII/secret review と retention を通し、golden snapshot を意味確認して更新します。
+旧 event を新 reader が読めるか、また新 event を旧 reader が未知 field を無視して読めるかを試します。必須の semantics を field 追加だけで変えません。PII/secret review と retention の確認を通し、golden snapshot は意味を確認したうえで更新します。
 
 ### 16.41 runtime 変更の最終 checklist
 
-変更対象の typed representation、authority、mechanism、ownership、error、diagnostic、audit、metric、cleanup、target、feature、ABI、migration、test、documentation を一行ずつ確認します。すべてが必要とは限らないが、「該当なし」の理由を言えるようにします。この checklist は大きな runtime を横断するための完成条件です。
+変更対象の typed representation、authority、mechanism、ownership、error、diagnostic、audit、metric、cleanup、target、feature、ABI、migration、test、documentation を一行ずつ確認します。すべてが必要とは限りませんが、「該当なし」の理由を言えるようにします。この checklist は大きな runtime を横断するための完成条件です。
 
 ### 16.42 walkthrough 136: 小さな変更で checklist を使う
 
@@ -1919,27 +1919,27 @@ target info→一つの harmless primitive→PlatformError→system API→capabi
 
 ### 17.1 global registry か explicit context か
 
-process-wide registry は取得が容易で、builtin 初期化と CLI 観測を一箇所にできます。一方で複数 embedding context、test isolation、異なる tenant/policy、dynamic reload を同一 process で扱いにくいです。explicit context registry なら隔離と依存注入が明確になるが、API の引数伝播と所有 lifetime が増えます。
+process-wide registry は取得が容易で、builtin 初期化と CLI 観測を一箇所にまとめられます。一方で、複数の embedding context、test isolation、異なる tenant/policy、dynamic reload を同一 process で扱いにくくなります。explicit context registry なら隔離と依存注入が明確になりますが、API の引数伝播と所有 lifetime が増えます。
 
 現実的な移行案は、`Registry` instance を本体とし、`global()` を default convenience とする形です。embedding context は instance を所有または共有し、root facade は global を使えます。ただし registry handle の ABI/lifetime、builtin 初期化の重複、plugin registration の可視範囲を定める必要があります。
 
 ### 17.2 walkthrough 137: registry instance 化の影響
 
 <!-- walkthrough -->
-`global()`、free function facade、runtime bridge、plugin manager、CLI、test reset の call site を列挙します。context parameter をどこまで渡すか、Arc cycle が生じないか、audit collector を instance に含めるかを設計します。移行中に global と instance の二重登録が起きない guard が要ります。
+`global()`、free function facade、runtime bridge、plugin manager、CLI、test reset の call site を列挙します。context parameter をどこまで渡すか、Arc cycle が生じないか、audit collector を instance に含めるかを設計します。移行中に global と instance の二重登録を防ぐ guard が必要です。
 
 ### 17.3 descriptor と handle の分離は維持すべきか
 
-二型は記述と権限を分け、検証 bypass を型で見つけやすくします。短い API では冗長に見えるが、plugin/target/Stage/effect が増えるほど価値が上がります。改善点は handle が検証 snapshot や provider generation をどこまで持つかであり、descriptor へ mechanism pointer を詰める方向ではありません。
+この 2 つの型は記述と権限を分け、検証 bypass を型で見つけやすくします。短い API では冗長に見えますが、plugin/target/Stage/effect が増えるほど価値が上がります。改善点は handle が検証 snapshot や provider generation をどこまで持つかであり、descriptor へ mechanism pointer を詰める方向ではありません。
 
 ### 17.4 walkthrough 138: stale handle policy
 
 <!-- walkthrough -->
-registry reload 後も古い handle を使えるかを決めます。snapshot semantics なら取得時 policy を最後まで守り、resource lifetime を保持します。revocation semantics なら generation/token を invocation ごとに確認します。両者を曖昧に混ぜると、時々拒否または権限残留になります。
+registry reload 後も古い handle を使えるかを決めます。snapshot semantics なら取得時の policy を最後まで守り、resource lifetime を保持します。revocation semantics なら generation/token を invocation ごとに確認します。両者を曖昧に混ぜると、ときどき拒否されたり権限が残留したりします。
 
 ### 17.5 Exact Stage は必要か
 
-AtLeast だけなら通常の安定性要求は簡単だが、特定 Stage の behavior/diagnostic を検証する migration tooling が表現できません。Exact はその用途を支える一方、promotion が互換性 break になります。manifest 利用者には通常 AtLeast を推奨し、Exact を test/migration の明示用途に限定する説明が有効です。
+AtLeast だけなら通常の安定性要求は簡単ですが、特定 Stage の behavior/diagnostic を検証する migration tooling が表現できません。Exact はその用途を支える一方、promotion が互換性の破壊になります。manifest 利用者には通常 AtLeast を推奨し、Exact は test/migration の明示的な用途に限定する説明が有効です。
 
 ### 17.6 walkthrough 139: Exact 利用状況を測る
 
@@ -1948,41 +1948,41 @@ manifest inventory と audit record から Exact requirement の capability/用�
 
 ### 17.7 audit collector の drain API
 
-`take_*_events` は test では便利だが、複数 consumer の production observation には弱いです。一 consumer が drain すると他が見られません。broadcast/subscription、bounded ring buffer、sink interface などの選択肢があります。無制限 memory collector は DoS、bounded collector は drop policy と loss metric を必要とします。
+`take_*_events` は test では便利ですが、複数 consumer による production observation には弱いです。1 つの consumer が drain すると、他の consumer が見られなくなります。broadcast/subscription、bounded ring buffer、sink interface などの選択肢があります。無制限 memory collector は DoS のリスクを伴い、bounded collector は drop policy と loss metric を必要とします。
 
 ### 17.8 walkthrough 140: bounded audit buffer
 
 <!-- walkthrough -->
-capacity 到達時に oldest/newest のどちらを落とすか、security rejection を優先するかを決めます。drop count を metric にし、event 自体を生成する再帰を避けます。slow consumer が本体 operation を block するかも threat model で選びます。
+capacity 到達時に oldest/newest のどちらを落とすか、また security rejection を優先するかを決めます。drop count を metric にし、event 自体を生成する再帰を避けます。slow consumer が本体 operation を block するかどうかも、threat model に基づいて選びます。
 
 ### 17.9 large `plugin.rs` の分割
 
-一ファイルに manifest型、artifact、signature、sandbox、loader、error、audit があると lifecycle を一続きに検索できる利点はあるが、変更衝突と責務境界が見えにくいです。型だけ機械的に分けるのではなく、verification、artifact resolution、registration transaction、diagnostics の ownership 単位で module 化します。
+1 ファイルに manifest 型、artifact、signature、sandbox、loader、error、audit があると lifecycle を一続きに検索できる利点はありますが、変更衝突が起きやすく、責務境界も見えにくくなります。型だけ機械的に分けるのではなく、verification、artifact resolution、registration transaction、diagnostics の ownership 単位で module 化します。
 
 分割時の危険は、private invariant を public helper にして bypass path を増やすことです。`PluginLoader` の一つの orchestration を保ち、下位 service は検証済み型を要求します。module 数を増やすことが設計改善ではなく、呼出し可能な状態遷移を狭めることが改善です。
 
 ### 17.10 walkthrough 141: plugin module 分割案を検証する
 
 <!-- walkthrough -->
-既存 public item と call graph を分類し、各 module の入力/出力型と visibility を書きます。artifact opener が `VerifiedArtifact` だけを受けるなど bypass を型で防ぎます。移動だけの commit と behavior change を分け、既存 tests を先に固定します。
+既存の public item と call graph を分類し、各 module の入力/出力型と visibility を書き出します。artifact opener が `VerifiedArtifact` だけを受け取るようにするなど、bypass を型で防ぎます。移動だけの commit と behavior change を分け、既存 tests を先に固定します。
 
 ### 17.11 strings か newtype か
 
-capability ID、plugin ID、target triple、semantic version、diagnostic code は文字列として外部化されます。しかし内部まで全て `String` だと取り違え、未正規化、空、case 差が増えます。newtype は constructor で検証し、serde/display を集中できます。大量の clone/変換と public API migration がコストになります。
+capability ID、plugin ID、target triple、semantic version、diagnostic code は文字列として外部化されます。しかし内部まで全て `String` だと、取り違えや未正規化、空文字列、case 差の問題が増えます。newtype なら constructor で検証でき、serde/display の処理も一箇所に集中できます。一方で、大量の clone/変換と public API migration がコストになります。
 
 ### 17.12 walkthrough 142: newtype 導入候補
 
 <!-- walkthrough -->
-同じ関数に複数 `&str` が並び、順番を入れ替えても compile する箇所を探します。ID の正規化/validation が複数 call site に重複するものを優先します。外部 ABI は文字列のままでも decoder 後すぐ newtype にします。
+同じ関数に複数の `&str` が並び、順番を入れ替えても compile が通る箇所を探します。ID の正規化/validation が複数の call site に重複しているものを優先します。外部 ABI は文字列のままでも、decoder の直後で newtype に変換します。
 
 ### 17.13 environment configuration の限界
 
-env は CLI/CI で便利だが process-global、型なし、provenance が弱く、embedding host が予期せず継承します。explicit config object を優先し、env は facade で一度だけ読んで resolved source を持ちます。library core の深い関数が随時 env を読む設計は再現性を下げます。
+env は CLI/CI で便利ですが、process-global で型がなく provenance も弱いうえ、embedding host が予期せず継承します。explicit config object を優先し、env は facade で一度だけ読んで resolved source を保持します。library core の深い関数が随時 env を読む設計は再現性を下げます。
 
 ### 17.14 walkthrough 143: env read inventory
 
 <!-- walkthrough -->
-runtime 内の `std::env`/`var`/`var_os` call を検索し、初期化時 snapshot と随時 read を分類します。随時 read は explicit input へ置換できるか検討します。test support の一時 env 操作は production path と分けます。
+runtime 内の `std::env`/`var`/`var_os` call を検索し、初期化時の snapshot と随時 read に分類します。随時 read は explicit input へ置換できるか検討します。test support の一時 env 操作は production path と分けます。
 
 ### 17.15 typed error と diagnostic の境界
 
@@ -1991,11 +1991,11 @@ typed error はプログラムの制御と source chain、diagnostic は利用�
 ### 17.16 walkthrough 144: error flattening hotspot
 
 <!-- walkthrough -->
-`map_err(|e| ... e.to_string())`、`anyhow!`、format だけの conversion を検索し、元 kind/source が必要な path を特定します。すべてを排除するのではなく、最終 CLI 表示では許容、plugin/ABI bridge の前では構造保持、という境界を定めます。
+`map_err(|e| ... e.to_string())`、`anyhow!`、format だけの conversion を検索し、元の kind/source が必要な path を特定します。すべてを排除するのではなく、最終 CLI 表示では許容、plugin/ABI bridge の前では構造保持、という境界を定めます。
 
 ### 17.17 fail-open と fail-closed
 
-監査 sink failure、cache corruption、unknown config、signature unavailable、optional metric backend では方針が異なります。security authorization と artifact integrity は通常 fail-closed、観測補助は fallback/継続の余地があります。availability と safety の交換を module ごとでなく threat model から決めます。
+監査 sink failure、cache corruption、unknown config、signature unavailable、optional metric backend では方針が異なります。security authorization と artifact integrity は通常 fail-closed、観測補助は fallback/継続の余地があります。availability と safety のトレードオフは module ごとではなく threat model から決めます。
 
 ### 17.18 walkthrough 145: failure policy matrix
 
@@ -2009,7 +2009,7 @@ file atomicity は partial bytes を防ぎます。transaction atomicity は reg
 ### 17.20 walkthrough 146: commit point を命名する
 
 <!-- walkthrough -->
-plugin registration と migration に、prepare、validate、commit、rollback の状態を明示します。commit 前は外部 reader に見えず、commit 後 failure は補償 action を要求します。audit event も prepared と committed を区別します。
+plugin registration と migration に、prepare、validate、commit、rollback の状態を明示します。commit 前は外部 reader に見えず、commit 後の failure は補償 action を要求します。audit event も prepared と committed を区別します。
 
 ### 17.21 platform abstraction の厚さ
 
@@ -2041,7 +2041,7 @@ runtime を読むとき、まず外部表現と所有者を見つけます。次
 
 ### alignment
 
-値を置く address が満たすべき倍数条件です。`f64` pointer が非 null でも alignment を満たさなければ、slice 化や load が未定義動作になりうります。ABI decoder は dereference より前に検査します。
+値を置く address が満たすべき倍数条件です。`f64` pointer が非 null でも alignment を満たさなければ、slice 化や load が未定義動作になり得ます。ABI decoder は dereference より前に検査します。
 
 ### opaque handle
 
@@ -2049,11 +2049,11 @@ runtime を読むとき、まず外部表現と所有者を見つけます。次
 
 ### ABA 問題
 
-ある address の object A が解放され、同じ address に別 object B が置かれたとき、address 比較だけでは古い参照が有効に見える問題です。generation を handle に持たせて object 側と比較すると検出できます。
+ある address の object A が解放され、同じ address に別の object B が置かれたとき、address 比較だけでは古い参照が有効に見える問題です。generation を handle に持たせて object 側と比較すると検出できます。
 
 ### capability
 
-実行主体が特定種類の操作を利用できるという権限・能力の記述です。本実装では descriptor、registry、typed handle、Stage/effect/target 検証を通じて扱います。関数が存在することや OS が対応することとは別です。
+実行主体が特定の種類の操作を利用できるという権限・能力の記述です。本実装では descriptor、registry、typed handle、Stage/effect/target 検証を通じて扱います。関数が存在することや OS が対応することとは別です。
 
 ### descriptor
 
@@ -2077,7 +2077,7 @@ ID、provider、Stage、operations、effects、metadata 等で capability/bridge
 
 ### manifest
 
-project、build、run、capability、plugin artifact 等を宣言する外部文書です。deserialize 成功は意味検証成功ではなく、schema/Stage/target/contract の validation が続きます。
+project、build、run、capability、plugin artifact 等を宣言する外部文書です。deserialize に成功しても意味検証に成功したわけではなく、schema/Stage/target/contract の validation が続きます。
 
 ### sandbox
 
@@ -2085,23 +2085,23 @@ project、build、run、capability、plugin artifact 等を宣言する外部文
 
 ### digest と signature
 
-digest は bytes の要約で同一性を検査します。signature は信頼主体が対象 bytes/digest を承認したことを公開鍵等で検証します。署名対象と実ロード artifact の binding が重要です。
+digest は bytes の要約であり、同一性の検査に用います。signature は信頼主体が対象 bytes/digest を承認したことを公開鍵等で検証します。署名対象と実ロード artifact の binding が重要です。
 
 ### TOCTOU
 
-Time Of Check To Time Of Use の略で、検査時と使用時の間に対象が差し替わる競合です。artifact path を検証後に再 open すると起こりうります。検証済み bytes/open handle を後段へ渡すことで狭めます。
+Time Of Check To Time Of Use の略で、検査時と使用時の間に対象が差し替わる競合です。artifact path を検証後に再 open すると起こりえます。検証済み bytes/open handle を後段へ渡すことで、競合の余地を狭めます。
 
 ### structured concurrency
 
-子 task の lifetime を親 scope に結び、終了・取消し・失敗伝播の所有者を明確にする考え方です。暗黙 detached task を避け、scope 終了時に子を join/cancel します。
+子 task の lifetime を親 scope に結び、終了・取消し・失敗伝播の所有者を明確にする考え方です。暗黙の detached task を避け、scope 終了時に子を join/cancel します。
 
 ### waker と lost wake
 
-waker は待機 task を再度 poll 可能として scheduler へ通知します。状態確認と park の隙間で通知を失うと task が永遠に再開しません。atomic state transition と deterministic race test が必要です。
+waker は待機 task が再度 poll 可能になったことを scheduler へ通知します。状態確認と park の隙間で通知を失うと task が永遠に再開しません。atomic state transition と deterministic race test が必要です。
 
 ### async-signal-safe
 
-OS signal handler 内から安全に呼べる操作の制約です。一般の allocation、mutex、formatting、多くの I/O は安全でないです。handler は flag/pipe 等への最小通知に留め、通常文脈で処理します。
+OS signal handler 内から安全に呼べる操作の制約です。一般の allocation、mutex、formatting、多くの I/O は安全ではありません。handler は flag/pipe 等への最小通知に留め、通常文脈で処理します。
 
 ### diagnostic
 
@@ -2113,7 +2113,7 @@ OS signal handler 内から安全に呼べる操作の制約です。一般の a
 
 ### metric と cardinality
 
-metric は回数・時間・量を集約する観測値です。label の値種類数を cardinality と呼び、任意 path/message を入れると無制限に増えます。有限分類を label にし、個別詳細は audit に置きます。
+metric は回数・時間・量を集約する観測値です。label の値の種類数を cardinality と呼び、任意の path/message を入れると無制限に増えます。有限分類を label にし、個別詳細は audit に置きます。
 
 ### fail-open / fail-closed
 
@@ -2133,11 +2133,11 @@ handle/object の世代番号です。同じ pointer/ID が再利用されても
 
 ### atomicity
 
-途中状態を外部へ見せない性質です。file の partial write 防止、複数 state の transaction、一貫した意味の公開は別レベルです。atomic rename だけでは registry と cache を含む install 全体を原子的にしません。
+途中状態を外部へ見せない性質です。file の partial write 防止、複数 state の transaction、一貫した意味の公開は別レベルです。atomic rename だけでは registry と cache を含む install 全体は原子的になりません。
 
 ### idempotence
 
-同じ操作を複数回行っても一回と同じ結果になる性質です。cleanup、retry、migration で重要だが、double release のように明示 error とする方が misuse 検出に適する場合もあります。
+同じ操作を複数回行っても一回と同じ結果になる性質です。cleanup、retry、migration で重要ですが、double release のように明示 error とする方が misuse 検出に適する場合もあります。
 
 ### calling convention
 
@@ -2159,7 +2159,7 @@ feature gate は build configuration で optional code/API を選び、target cf
 
 ### 演習1　capability acquisition の図を再作成する
 
-任意の capability 一つを選び、manifest requirement、descriptor、builtin/provider、Stage/effect/target verification、handle、mechanism、audit を実ファイルと symbol で結びます。本文の一般図を写すのではなく、実 ID と error variant を入れます。
+任意の capability を一つ選び、manifest requirement、descriptor、builtin/provider、Stage/effect/target verification、handle、mechanism、audit を実ファイルと symbol で結びます。本文の一般図を写すのではなく、実 ID と error variant を入れます。
 
 ### 演習2　拒否を一段ずつ注入する
 
@@ -2201,7 +2201,7 @@ verification failure と rollback failure を同時に注入し、最初の原�
 
 次の一時間では happy path と最初の失敗 path を入口から cleanup まで追います。関数を呼出し順に並べ、各境界で型がどう変わるかを書きます。`&str` が `CapabilityId` になる、descriptor が verified handle になる、raw error が `GuardDiagnostic` になる、といった変換です。型が変わらず文字列/汎用 map のまま進む場所は invariant が弱い候補になります。
 
-最後に対応 test を読み、本文で想定した境界が assertion されているかを見ます。なければ test 案を作るが、診断依頼だけなら実装を勝手に変更しません。再現できない場合も、どこまで実行し、何が sandbox/link/target に阻まれたかを証拠として残します。
+最後に対応 test を読み、本文で想定した境界が assertion されているかを見ます。なければ test 案を作りますが、診断依頼だけなら実装を勝手に変更しません。再現できない場合も、どこまで実行し、何が sandbox/link/target に阻まれたかを証拠として残します。
 
 ### C.3 walkthrough 149: 一ページ読解記録
 
@@ -2210,14 +2210,14 @@ verification failure と rollback failure を同時に注入し、最初の原�
 
 ### C.4 一日で変更案を作る
 
-変更案には修正行だけでなく、壊れた invariant、なぜ既存 test が検出しなかったか、新しい証拠、互換性と rollout を含めます。global state や ABI に触るなら影響範囲を広く取り、純粋 Stage parser の修正なら局所化できます。変更前に baseline test/metrics を取り、既存 failure と新規 regression を混ぜないです。
+変更案には修正行だけでなく、壊れた invariant、なぜ既存 test が検出しなかったか、新しい証拠、互換性と rollout を含めます。global state や ABI に触るなら影響範囲を広く取り、純粋 Stage parser の修正なら局所化できます。変更前に baseline test/metrics を取り、既存 failure と新規 regression を混ぜません。
 
 reviewer が追えるよう、source atlas の owner と隣接先に沿って diff を分けます。たとえば plugin policy resolver、manager adapter、diagnostic、test を別の論理 commit/節として説明します。巨大 `plugin.rs` の行番号だけを示すより、lifecycle のどこを変えたかを示します。
 
 ### C.5 walkthrough 150: change hypothesis
 
 <!-- walkthrough -->
-「env の無効値が silent fallback して permissive default になる」を例にします。invariant は「明示入力の parse failure は下位 policy へ黙って落ちない」ということです。修正は resolver の typed error と source metadata、diagnostic、table test、CLI/embedding conversionということです。影響は既存 typo 利用者が起動 failure になることなので migration message が必要、と書きます。
+「env の無効値が silent fallback して permissive default になる」を例にします。invariant は「明示入力の parse failure は下位 policy へ黙って落ちない」ということです。修正は resolver の typed error と source metadata、diagnostic、table test、CLI/embedding conversion です。影響は既存 typo 利用者が起動 failure になることなので migration message が必要、と書きます。
 
 ### C.6 コード引用の読み方
 
@@ -2235,13 +2235,13 @@ reviewer が追えるよう、source atlas の owner と隣接先に沿って di
 ### C.9 walkthrough 152: negative capability statement
 
 <!-- walkthrough -->
-各章の終わりに「この層は何を保証しないか」を一文で書きます。registry は OS 操作成功を保証しない、digest は signer identity を保証しない、atomic rename は lost update を防がない、panic sanitizer は UB を捕捉しません。否定文が書けない場合、層の境界をまだ理解していません。
+各章の終わりに「この層は何を保証しないか」を一文で書きます。registry は OS 操作成功を保証しません。digest は signer identity を保証しません。atomic rename は lost update を防ぎません。panic sanitizer は UB を捕捉しません。否定文が書けない場合、層の境界をまだ理解していません。
 
 ## 付録D　重要 invariant 一覧
 
 ### D.1 ABI invariant
 
-raw pointer は null/length/alignment を検査するまで参照を作りません。長さの符号と積 overflow を確認します。外部 enum/layout は versioned か stable discriminant を持ちます。panic/unwind を C boundary へ出しません。owned allocation には対応 free を一つ定めます。handle は magic/version/kind/generation を検査し、release は一回だけ所有権を消費します。
+null/length/alignment を検査するまで raw pointer から参照を作りません。長さの符号と積 overflow を確認します。外部 enum/layout は versioned か stable discriminant を持ちます。panic/unwind を C boundary へ出しません。owned allocation には対応 free を一つ定めます。handle は magic/version/kind/generation を検査し、release は一回だけ所有権を消費します。
 
 ### D.2 embedding invariant
 
@@ -2257,7 +2257,7 @@ map と ordered key の内容は一致します。builtin 初期化は決定的�
 
 ### D.5 plugin invariant
 
-manifest parse と semantic validation を分けます。artifact selection は target/profile に対して一意です。検証対象 bytes/digest と実ロード artifact を結びます。signature/sandbox/capability class の拒否前に module を実行しません。registration commit 前の失敗は部分 state を残しません。manager state transition と unload/invoke lifetime を直列化または所有型で守ります。
+manifest parse と semantic validation を分けます。artifact selection は target/profile に対して一意です。検証対象の bytes/digest と実ロード artifact を結び付けます。signature/sandbox/capability class による拒否判定前に module を実行しません。registration commit 前の失敗は部分 state を残しません。manager state transition と unload/invoke lifetime を直列化または所有型で守ります。
 
 ### D.6 config/migration invariant
 
@@ -2273,7 +2273,7 @@ signature は bind/call 前に解析されます。symbol lookup 成功を signa
 
 ### D.9 observation invariant
 
-diagnostic は修正可能な code/context、audit は判断の履歴、metric は有限分類の集約を担います。三者を自由形式ログへ潰しません。security-sensitive field は最小化します。collector の bounded/drain semantics を明示します。観測の失敗が authorization を迂回させません。
+diagnostic は修正可能な code/context、audit は判断の履歴、metric は有限分類の集約を担います。三者を自由形式ログへ潰しません。security-sensitive field は最小化します。collector の bounded/drain semantics を明示します。観測に失敗しても authorization を迂回させません。
 
 ### D.10 concurrency invariant
 
@@ -2291,23 +2291,23 @@ cache save が直接 file truncate/write へ変更された diff に対し、「
 
 ### D.13 invariant の更新
 
-実装変更で invariant 自体を変えることはありうります。たとえば stale plugin handle を snapshot から revocation semantics へ変える場合です。そのときはコードだけでなく public contract、diagnostic、audit、migration、race test、本付録を更新します。既存 invariant に合わないから実装が必ず誤りなのではなく、契約変更として扱われているかが問いです。
+実装変更で invariant 自体を変えることはありえます。たとえば stale plugin handle を snapshot から revocation semantics へ変える場合です。そのときはコードだけでなく public contract、diagnostic、audit、migration、race test、本付録を更新します。既存 invariant に合わないからといって実装が必ず誤りなのではなく、契約変更として扱われているかが問いです。
 
 ### D.14 walkthrough 155: contract change record
 
 <!-- walkthrough -->
-旧 invariant、新 invariant、変更理由、影響する caller、移行、feature/Stage rollout、test/evidence を一枚にします。handle invocation ごとの generation check が増える性能影響も測ります。security 改善という理由だけで互換性と availability の説明を省きません。
+旧 invariant、新 invariant、変更理由、影響する caller、移行、feature/Stage rollout、test/evidence を一枚にまとめます。handle invocation ごとの generation check が増える性能影響も測ります。security 改善という理由だけで互換性と availability の説明を省きません。
 
 ## 結語　runtime を読めるということ
 
 Reml runtime を読めるとは、公開関数の名前を知ることではありません。raw pointer や manifest text がどの checked type になり、どの authority と policy を通り、どの owned handle が mechanism を動かし、失敗と判断がどう観測され、最後に何が解放・rollback されるかを説明できることです。
 
-本巻は 108 target を、ABI/embedding、capability/Stage、診断・監査・metric、execution、plugin、config/migration、platform/system、FFI/native/CLI の八つの読解 anchor へまとめたということです。個々の file は独立した小物ではなく、この信頼境界の異なる断面です。読者はソースアトラスと横断ケースを行き来することで、大きな facade からでも失敗地点と ownership を見失わずに進めます。
+本巻は 108 target を、ABI/embedding、capability/Stage、診断・監査・metric、execution、plugin、config/migration、platform/system、FFI/native/CLI の八つの読解 anchor へまとめました。個々の file は独立した小物ではなく、この信頼境界の異なる断面です。読者はソースアトラスと横断ケースを行き来することで、大きな facade からでも失敗地点と ownership を見失わずに進めます。
 
-この読み方は、未知の機能が追加された後にも使えます。新しい file 名や capability ID を暗記する必要はありません。外部表現を受ける入口、検証済み表現への変換、authority を決める registry/policy、resource を所有する handle、実処理を行う mechanism、判断を残す観測、終了時の cleanup を探せばよいです。七つのいずれかが見つからないなら、本当に不要なのか、別 subsystem が所有するのか、実装が未完成なのかを問えます。
+この読み方は、未知の機能が追加された後にも使えます。新しい file 名や capability ID を暗記する必要はありません。外部表現を受ける入口、検証済み表現への変換、authority を決める registry/policy、resource を所有する handle、実処理を行う mechanism、判断を残す観測、終了時の cleanup を探せばよいのです。七つのいずれかが見つからないなら、本当に不要なのか、別 subsystem が所有するのか、実装が未完成なのかを問えます。
 
-また、完全解説は現行コードを正当化するための文書ではありません。global singleton の隔離、plugin transaction の commit、bounded audit、cross-target evidence、FFI の実 library smoke など、現状から読み取れる設計上の緊張と未確認範囲を示したということです。読者がコードに敬意を払いながらも批判的に読めること、保証と便宜を区別できることが目標です。
+また、完全解説は現行コードを正当化するための文書ではありません。global singleton の隔離、plugin transaction の commit、bounded audit、cross-target evidence、FFI の実 library smoke など、現状から読み取れる設計上の緊張と未確認範囲を示しました。読者がコードに敬意を払いながらも批判的に読めること、保証と便宜を区別できることが目標です。
 
-最後に、runtime の安全性は一つの `unsafe` block や一つの sandbox flag で成立しないことを強調したいです。検査順、型の区別、最小権限、所有権、決定的な state transition、失敗時の原子性、証拠の残し方が連鎖して初めて信頼境界になります。一つの層が強くても隣接層が文字列や raw pointer を無検査で迂回させれば連鎖は切れます。ソースコードレベルの理解とは、この連鎖を入口から解放まで具体的な symbol と試験で示せることなのです。
+最後に、runtime の安全性は一つの `unsafe` block や一つの sandbox flag で成立しないことを強調したいと思います。検査順、型の区別、最小権限、所有権、決定的な state transition、失敗時の原子性、証拠の残し方が連鎖して初めて信頼境界になります。一つの層が強くても隣接層が文字列や raw pointer を無検査で迂回させれば連鎖は切れます。ソースコードレベルの理解とは、この連鎖を入口から解放まで具体的な symbol と試験で示せることなのです。
 
-同時に、コードがまだ証明していないことも明確にしたということです。policy sandbox evaluation は OS isolation の証明ではなく、current host の test は全 platform の実機保証ではなく、FFI signature 型は外部 header の真実を自動検証せず、監査は権限を与えません。この否定の精度は、完全解説に不可欠です。実装の範囲と証拠の射程を正しく語れるとき、読者は runtime を変更し、試験し、障害を切り分ける準備ができます。
+同時に、コードがまだ証明していないことも明確にしました。policy sandbox evaluation は OS isolation の証明ではなく、current host の test は全 platform の実機保証ではなく、FFI signature 型は外部 header の真実を自動検証せず、監査は権限を与えません。この否定の精度は、完全解説に不可欠です。実装の範囲と証拠の射程を正しく語れるとき、読者は runtime を変更し、試験し、障害を切り分ける準備ができます。

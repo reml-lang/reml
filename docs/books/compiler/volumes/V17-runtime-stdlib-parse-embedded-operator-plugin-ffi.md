@@ -8,7 +8,7 @@
 
 設定fileから`timeout = 10 + 5 * 2`を読みたいとします。最終的に欲しいのはkeyと整数式を持つASTです。しかし解析器が最初から「設定file全体」という巨大な関数なら、数値、識別子、演算子、改行、error recoveryを再利用できません。parser combinatorは、文字列の一部分を認識する小さなparserを値として作り、それらを直列、選択、繰返し、変換で合成する方法です。「combinator」とは、部品を受け取って同種の新しい部品を返す構成子をいいます。
 
-Reml runtimeでは中心値が`Parser<T>`です。直観的には「現在の`ParseState`を受け、`T`か`ParseError`を返す関数」だが、実際の返り値`Reply<T>`には入力消費とcommitの二bitがあります。この二bitが、`timeout`を識別子として少し読んだ後で別の文法へ戻れるかを決めます。成功値だけを見るAPI観ではruntime parserの半分しか見えません。
+Reml runtimeの中心となる値は`Parser<T>`です。直観的には「現在の`ParseState`を受け取り、`T`か`ParseError`を返す関数」ですが、実際の返り値`Reply<T>`には入力消費とcommitの二bitがあります。この二bitが、`timeout`を識別子として少し読んだ後で別の文法へ戻れるかどうかを決めます。成功値だけを見るAPI観ではruntime parserの半分しか見えません。
 
 本巻の対象sourceは13,142行あります。中心の`combinator.rs`は5,910行、C ABIの`ffi.rs`は5,441行です。全行を順に言い換えるのではなく、次の一本の因果を繰り返し使います。
 
@@ -32,13 +32,13 @@ flowchart LR
 ### 0.2 walkthrough 2: 値だけでは足りない
 <!-- walkthrough -->
 
-`"abX"`へ`tag("ab").then(tag("c"))`相当を適用します。左は2 byte消費して成功し、右は`X`で空失敗します。合成全体は開始入力へstateを戻すが、Replyは`consumed=true`を保持します。外からoffsetだけ見れば0へ戻っていても、`or`は右の代替枝を試しません。この差が本巻の核心です。
+`"abX"`へ`tag("ab").then(tag("c"))`相当を適用します。左は2 byte消費して成功し、右は`X`で空失敗します。合成全体は開始入力へstateを戻しますが、Replyは`consumed=true`を保持します。外からoffsetだけ見ると0へ戻っていても、`or`は右の代替枝を試しません。この差が本巻の核心です。
 
 ## 1. frontend parserとruntime `std.parse`の所有責務
 
-V04で読んだfrontend parserはReml言語そのものをASTへ変換するcompiler内部のparserです。本巻の`runtime/src/parse/`は別ownerで、Reml programがDSLや設定形式を解析するためのgeneric runtime libraryとC ABIを提供します。両者が「parse」と呼ばれても、入力、型、release、公開surfaceが違います。
+V04で読んだfrontend parserはReml言語そのものをASTへ変換するcompiler内部のparserです。本巻の`runtime/src/parse/`は別のownerであり、Reml programがDSLや設定形式を解析するためのgeneric runtime libraryとC ABIを提供します。どちらも「parse」と呼ばれますが、入力、型、release、公開surfaceが異なります。
 
-frontend parserはcompiler process内でsource file、token、AST、diagnosticを扱います。runtime parserは`Parser<T>`の`T`をcallerが選び、`RunConfig`でpackrat/recovery/layout等を変え、C ABIでは`ParseValue(*mut c_void)`へ型を消します。runtime側の失敗はcompiler syntax errorだけでなく、user-defined DSLの失敗、capability不足、resource budget、invalid foreign pointerの境界を含みます。
+frontend parserはcompiler process内でsource file、token、AST、diagnosticを扱います。runtime parserは`Parser<T>`の`T`をcallerが選び、`RunConfig`でpackrat/recovery/layout等を変え、C ABIでは`ParseValue(*mut c_void)`へ型消去します。runtime側の失敗はcompiler syntax errorだけでなく、user-defined DSLの失敗、capability不足、resource budget、invalid foreign pointerの境界を含みます。
 
 ```mermaid
 flowchart TB
@@ -64,9 +64,9 @@ Rust callerは`Parser<i64>`、`Parser<String>`、`Parser<MyAst>`を作れます�
 
 ### 現行補足――RPPETH追補: runtime ownerと公開MIR保持levelを分ける {#rppeth-v17-parse-owner-boundaries}
 
-runtime combinatorはcontrol、Recovery、CST、Streamingのowner意味論を持ちます。通常MIRはそのうちcontrol、Recovery、`run_with_cst`、`sep_by`を選定実装したということです。所有CSTは`source-slice-lossless`であり、runtimeのtoken/trivia tree全体と同一ではありません。
+runtime combinatorはcontrol、Recovery、CST、Streamingのowner意味論を持ちます。通常MIRはそのうちcontrol、Recovery、`run_with_cst`、`sep_by`を選定して実装しています。所有CSTは`source-slice-lossless`であり、runtimeのtoken/trivia tree全体と同一ではありません。
 
-`run_with_cst_shared`とprocess-global CST handle storeにはcanonical dispose、generation/stale検出、idempotent releaseがないためdeferredです。Streamingも内部runnerとcapability guardは存在するが、Feeder/StreamingConfig constructor、continuation lifecycle、cancel/error/buffer policyの公開operationがありません。owner testの存在を公開ABI完成へ読み替えません。
+`run_with_cst_shared`とprocess-global CST handle storeにはcanonical dispose、generation/stale検出、idempotent releaseがないためdeferredです。Streamingも内部runnerとcapability guardは存在しますが、Feeder/StreamingConfig constructor、continuation lifecycle、cancel/error/buffer policyの公開operationがありません。owner testの存在を公開ABI完成へ読み替えません。
 
 ## 2. 八target・八anchor・三つの公開面
 
@@ -93,18 +93,18 @@ flowchart LR
 ### 2.1 walkthrough 5: `run_shared`
 <!-- walkthrough -->
 
-`run_shared`はRust facadeから再exportされ、`Arc<str>`を受けて全体copyを避けます。C ABI runnerは`reml_string_t`をdecodeしてRust `String`を作るので同じzero-copy入口ではありません。performance主張は公開laneごとに限定します。
+`run_shared`はRust facadeから再exportされ、`Arc<str>`を受け取って全体copyを避けます。C ABI runnerは`reml_string_t`をdecodeしてRust `String`を作るため、同じzero-copyの入口ではありません。performance主張は公開laneごとに限定します。
 
 ### 2.2 walkthrough 6: `plugin`はcombinatorではない
 <!-- walkthrough -->
 
-`with_capabilities(required, parser)`はrequiredをglobal registryで順に検証し、成功時に元の`parser`値をそのまま返します。入力を読むparser wrapperではありません。名前が`with_`でも実行時parser stateを包む`with_space`とは責務が異なります。
+`with_capabilities(required, parser)`はrequiredをglobal registryで順に検証し、成功時に元の`parser`値をそのまま返します。入力を読むparser wrapperではありません。名前が`with_`で始まっていても、実行時parser stateを包む`with_space`とは責務が異なります。
 
 ## 3. `Input`: `Arc<str>`を共有するoffset view
 
 <a id="parse-input-reply-parser-state"></a>
 
-`Input`はsourceを切り刻んだ`&str`の連鎖ではありません。`Arc<str>`で全入力を共有し、現在位置を`byte_offset`、`line`、`column`として値で持ちます。cloneはsource bytesをcopyせず、Arc countと三つの整数を複製します。backtrackingで開始入力を保存する操作が比較的軽い理由です。
+`Input`はsourceを切り刻んだ`&str`の連鎖ではありません。`Arc<str>`で全入力を共有し、現在位置を`byte_offset`、`line`、`column`として値で持ちます。cloneはsource bytesをcopyせず、Arc countと三つの整数を複製します。これが、backtrackingで開始入力を保存する操作が比較的軽い理由です。
 
 ```rust
 pub struct Input {
@@ -115,7 +115,7 @@ pub struct Input {
 }
 ```
 
-ここで「view」とは、同じstorageのどこから読むかを示す小さな値です。`advance`はselfを変更せず、進んだ新しいInputを返します。`ParseState`が現在viewを所有し、Replyもrest viewを返します。この二重表現は冗長に見えるが、combinatorが開始viewを保持してrollbackできます。
+ここで「view」とは、同じstorageのどこから読むかを示す小さな値です。`advance`はselfを変更せず、進んだ新しいInputを返します。`ParseState`が現在viewを所有し、Replyもrest viewを返します。この二重表現は冗長に見えますが、combinatorが開始viewを保持してrollbackできます。
 
 ```mermaid
 flowchart LR
@@ -125,7 +125,7 @@ flowchart LR
     I0 -.clone.-> I0B["rollback snapshot"]
 ```
 
-`remaining_checked`は`source.get(offset..)`を使い、offsetがUTF-8境界でなければ`None`を返します。`remaining`はそれを`expect`するのでpanicします。`Input`のsource/offsetはprivateだが、`advance(bytes)`へ文字の途中となるbyte数を渡せます。debug assertionだけでなく`get(start..end).expect`もあるためrelease buildでも不正境界はpanicになり得ます。
+`remaining_checked`は`source.get(offset..)`を使い、offsetがUTF-8境界でなければ`None`を返します。`remaining`はそれを`expect`するためpanicします。`Input`のsource/offsetはprivateですが、`advance(bytes)`へ文字の途中となるbyte数を渡せます。debug assertionだけでなく`get(start..end).expect`もあるため、release buildでも不正境界はpanicになり得ます。
 
 ### 3.1 walkthrough 7: ASCII view
 <!-- walkthrough -->
@@ -135,21 +135,21 @@ flowchart LR
 ### 3.2 walkthrough 8: 日本語のbyte数
 <!-- walkthrough -->
 
-`"あb"`の`あ`はUTF-8で3 byteです。`advance(3)`は成功してcolumnを2へ進めます。`advance(1)`は文字途中をendにするのでpanic境界です。codepoint一個だから1を渡す、という誤読をしません。
+`"あb"`の`あ`はUTF-8で3 byteです。`advance(3)`は成功してcolumnを2へ進めます。`advance(1)`は文字の途中をendにするため、panicとなる境界です。codepoint一個だから1を渡す、という誤読をしません。
 
 ### 3.3 walkthrough 9: 過大advance
 <!-- walkthrough -->
 
-`advance(100)`はavailableまで`min`されます。`"abc"`ならoffset 3で止まり、範囲外にはなりません。過大値をerrorにするstrict APIではなく、末尾clamp policyです。
+`advance(100)`はavailableを上限として`min`を取ります。`"abc"`ならoffset 3で止まり、範囲外にはなりません。過大値をerrorにするstrict APIではなく、末尾clamp policyです。
 
 ### 3.4 walkthrough 10: cloneとlifetime
 <!-- walkthrough -->
 
-開始Inputをlocalに保存し、stateへ進んだInputを設定しても、開始InputのsourceはArcにより生存します。rollbackはborrowed sliceの寿命を再構成せず、保存viewをcloneして戻せます。
+開始Inputをlocalに保存し、進んだInputをstateへ設定しても、開始InputのsourceはArcにより生存します。rollbackはborrowed sliceの寿命を再構成せず、保存したviewをcloneして戻せます。
 
 ## 4. byte・line・grapheme column・Span
 
-`InputPosition`のbyteは0始まり、line/columnは1始まりです。columnは単純byte数でもUnicode scalar数でもないです。ASCII区間はbyte数を足し、非ASCIIの改行後tailは`Str::iter_graphemes().count()`を使います。graphemeは利用者が一文字と知覚するまとまりで、`e`と結合accent、複数codepointのemojiを一列として数え得ます。
+`InputPosition`のbyteは0始まり、line/columnは1始まりです。columnは単純なbyte数でもUnicode scalar数でもありません。ASCII区間ではbyte数を足し、非ASCIIの改行後tailには`Str::iter_graphemes().count()`を使います。graphemeは利用者が一文字と知覚するまとまりで、`e`と結合accent、複数codepointのemojiを一列として数え得ます。
 
 `advance`はslice内の改行を数えます。ASCII fast pathでは最後の改行以後のbyte数をcolumnへ足します。非ASCII pathでは`char_indices`で改行を探し、最後の改行後だけgrapheme countを加えます。開始columnからの増分を扱うため、改行のない非ASCII sliceでも既存columnへgrapheme数を足します。
 
@@ -166,7 +166,7 @@ pub struct Span {
 }
 ```
 
-Spanはhalf-open rangeとして読みます。startは最初の位置、endはrestの位置です。`start_input.span_to(&rest)`が中心constructorで、文字列を直接所有しません。後からsource断片が要る場合は二つのInputからbyte差を使うhelperが必要になります。
+Spanはhalf-open rangeとして読みます。startは最初の位置、endはrestの位置です。中心的なconstructorは`start_input.span_to(&rest)`であり、Span自体は文字列を直接所有しません。後からsource断片が要る場合は、二つのInputのbyte差を使うhelperが必要になります。
 
 ```mermaid
 flowchart LR
@@ -178,12 +178,12 @@ flowchart LR
 ### 4.1 walkthrough 11: ASCII newline
 <!-- walkthrough -->
 
-開始1:1で`"ab`+改行+`cd"`を全て進めます。byteは5、lineは2、columnは3になります。改行後`c`,`d`の二列と1始まりを合わせます。
+開始位置1:1から`"ab`+改行+`cd"`をすべて進めます。byteは5、lineは2、columnは3になります。columnは、改行後の`c`、`d`の二列に1始まりを合わせた値です。
 
 ### 4.2 walkthrough 12: CRLF
 <!-- walkthrough -->
 
-Inputのline更新はLFだけを改行として数えます。CRLFではCRが改行前columnへ一度加わるが、後続LFでlineを進めcolumnを1へresetし、最終tailで決まります。途中位置を観測するparserではCRとLFの分割advanceに注意します。
+Inputのline更新はLFだけを改行として数えます。CRLFではCRが改行前のcolumnへ一度加わりますが、後続のLFでlineを進めてcolumnを1へresetするため、最終的なcolumnはtailで決まります。途中位置を観測するparserでは、CRとLFを分割してadvanceする場合に注意します。
 
 ### 4.3 walkthrough 13: emoji grapheme
 <!-- walkthrough -->
@@ -202,7 +202,7 @@ Spanは二つのpositionを値として所有し、sourceへの参照を持ち�
 
 ## 5. `Reply<T>`、`Parser<T>`、`ParseResult<T>`
 
-`Reply<T>`は内部の一回実行結果です。Okはvalue、span、consumed、committed、restを持ちます。Errはerror、consumed、committedだけを持ちます。Errにrestがないので、失敗後のstate位置を採用するか開始へ戻すかはcombinatorが明示的に決めます。
+`Reply<T>`は内部での1回分の実行結果です。Okはvalue、span、consumed、committed、restを持ちます。Errはerror、consumed、committedだけを持ちます。Errにはrestがないため、失敗後のstate位置を採用するか開始位置へ戻すかはcombinatorが明示的に決めます。
 
 ```rust
 pub enum Reply<T> {
@@ -227,9 +227,9 @@ stateDiagram-v2
     CC --> UU: attempt failure
 ```
 
-`Parser<T>`はIDとclosureのArcを持ちます。cloneしてもIDとclosureを共有します。`Parser::new`はglobal AtomicU32からfresh IDを取り、`with_id`はwrapperに同じIDを維持できます。IDはPackrat keyとmeta keyなので、同じ意味のparserをcloneすることと、新しいparserをnewすることはcache上も異なります。
+`Parser<T>`はIDとclosureのArcを持ちます。cloneしてもIDとclosureを共有します。`Parser::new`はglobal AtomicU32からfresh IDを取り、`with_id`はwrapperでも同じIDを維持できます。IDはPackrat keyとmeta keyを兼ねるため、同じ意味のparserをcloneすることと、新しいparserをnewで生成することはcache上の扱いも異なります。
 
-`ParseResult<T>`はrunnerが外へ返す集約で、value/spanをOption、diagnosticsをVec、recovered、legacy_error、profileを持ちます。Replyが一stepの制御情報なのに対し、ParseResultはsessionの観測結果です。成功値とrecovery診断が同時に存在し得ます。
+`ParseResult<T>`はrunnerが外部へ返す集約で、Option型のvalue/span、Vec型のdiagnosticsに加え、recovered、legacy_error、profileを持ちます。Replyが一stepの制御情報であるのに対し、ParseResultはsessionの観測結果です。成功値とrecovery診断が同時に存在し得ます。
 
 ### 5.1 walkthrough 16: pure success
 <!-- walkthrough -->
@@ -239,22 +239,22 @@ Ok、consumed=true、committed=falseのReplyはrunnerで`Some(value)`とspanに�
 ### 5.2 walkthrough 17: recovered success
 <!-- walkthrough -->
 
-recovery combinatorが代替値を返すとReplyはOkになり得るが、元errorはstate diagnosticsへpushされ、state.recovered=trueになります。最終ParseResultはvalueあり、diagnosticsあり、recovered=trueという三点を持ちます。
+recovery combinatorが代替値を返すとReplyはOkになり得ますが、元のerrorはstateのdiagnosticsへpushされ、state.recovered=trueになります。最終的なParseResultはvalueあり、diagnosticsあり、recovered=trueという三点を持ちます。
 
 ### 5.3 walkthrough 18: legacy error
 <!-- walkthrough -->
 
-runnerが失敗し`cfg.legacy_result=true`なら、同じParseErrorがdiagnostics先頭とlegacy_errorへ複製されます。二つの別failureではありません。件数を二重に数えません。
+runnerが失敗し`cfg.legacy_result=true`の場合、同じParseErrorがdiagnostics先頭とlegacy_errorへ複製されます。二つの別のfailureではないため、件数を二重に数えません。
 
 ### 5.4 walkthrough 19: Parser clone
 <!-- walkthrough -->
 
-`let q=p.clone()`ではq.id()==p.id()です。同一offsetでpackratが有効なら同じMemoKeyを使います。独立した観測名が必要ならcloneだけでは足りないです。
+`let q=p.clone()`ではq.id()==p.id()になります。同一offsetでpackratが有効なら同じMemoKeyを使います。独立した観測名が必要ならcloneだけでは足りません。
 
 ### 5.5 walkthrough 20: fresh IDのwrap境界
 <!-- walkthrough -->
 
-AtomicU32はrelaxedで増えるがsourceにoverflow処理はないです。通常runで40億parserを作らないという現実的前提はあるが、ID一意性を数学的に永久保証する型ではありません。長時間生成stressは未検証です。
+AtomicU32はrelaxedで増加しますが、sourceにoverflow処理はありません。通常のrunで40億個のparserを作らないという現実的な前提はありますが、IDの一意性を数学的に永久保証する型ではありません。長時間生成のstressは未検証です。
 
 ## 6. `ParseState`の状態群とsnapshot強度
 
@@ -272,7 +272,7 @@ flowchart TB
 
 combinatorが失敗時に`state.set_input(start_input)`するだけなら、入力位置しか戻りません。すでに追加されたdiagnostic、CST token、meta child、observer countまで自動transaction rollbackされるとは限りません。一方、left recursion seed-growingは`ParseStateSnapshot`を作り、より広いstateをclone/restoreします。したがって「backtrackingはstateを戻す」という一般論を、全fieldの原子性へ拡張してはいけません。
 
-stateとReply restの同期も重要です。primitive parserは多くの場合state.set_input(rest.clone())してReplyを返します。combinatorも子Replyのrestをstateへ設定します。runnerは最終Reply restをもう一度stateへ設定します。sourceを変更するとき、Replyだけ正しくてstate cursorが古い、または逆というbugを防ぐ必要があります。
+stateとReplyのrestの同期も重要です。primitive parserは多くの場合、state.set_input(rest.clone())を実行してからReplyを返します。combinatorも子Replyのrestをstateへ設定し、runnerは最終Replyのrestをもう一度stateへ設定します。sourceを変更するときは、Replyだけ正しくてstate cursorが古い、あるいはその逆になるbugを防ぐ必要があります。
 
 ### 6.1 walkthrough 21: thenのrollback
 <!-- walkthrough -->
@@ -297,15 +297,15 @@ attempt対象がtokenをCST builderへrecordして後で失敗した場合、`at
 ### 6.5 walkthrough 25: runごとのisolation
 <!-- walkthrough -->
 
-`run`は新しいParseStateを作るのでmemo/diagnosticsはrun間で共有しません。ただしParser closure、typed lex space global map、environment-backed debug flagなどprocess-wide要素は別に存在します。
+`run`は新しいParseStateを作るため、memoとdiagnosticsはrun間で共有されません。ただしParser closure、typed lex space global map、environment-backed debug flagなどのprocess-wideな要素は別に存在します。
 
 ## 7. `map`・`then`・`and_then`
 
 <a id="parse-combinator-backtracking-recovery"></a>
 
-`map`は成功値だけを変換し、span、consumed、committed、restを保存します。失敗はそのまま運びます。値変換が入力制御を変えないという契約です。ただしmapper自身の外部side effectはframeworkのrollback対象ではありません。
+`map`は成功値だけを変換し、span、consumed、committed、restを保持します。失敗はそのまま返します。値の変換が入力制御を変えないという契約です。ただし、mapper自身の外部side effectはframeworkのrollback対象ではありません。
 
-`then`は左を実行し、そのrestへstateを進めて右を実行します。両方成功なら開始から最終restまでを新spanにし、consumed/committedをORします。どちらか失敗ならstateを全体開始へ戻します。右のerror位置は保持されるので、表示位置まで開始へ戻るわけではありません。
+`then`は左を実行し、そのrestへstateを進めて右を実行します。両方とも成功すれば、開始位置から最終restまでを新しいspanとし、consumedとcommittedをORします。どちらかが失敗すれば、stateを全体の開始位置へ戻します。ただし右のerror位置は保持されるため、表示位置まで開始位置へ戻るわけではありません。
 
 ```mermaid
 sequenceDiagram
@@ -327,7 +327,7 @@ sequenceDiagram
     end
 ```
 
-`and_then`は左valueから次Parserを動的に作るflatMapです。lengthをparseし、そのlengthだけbytesを読むparserを作る用途が典型です。control flowはthenに似るが、closure`f(value)`の実行と新parser生成が挟まります。C ABIではmapper callbackがparser handleを返し、nullならfail parserへ変えます。
+`and_then`は左のvalueから次のParserを動的に作るflatMapです。lengthをparseし、そのlengthだけbytesを読むparserを作る用途が典型です。control flowはthenに似ていますが、closure `f(value)` の実行と新しいparserの生成が挟まります。C ABIではmapper callbackがparser handleを返し、nullならfail parserへ置き換えます。
 
 ### 7.1 walkthrough 26: map
 <!-- walkthrough -->
@@ -337,30 +337,30 @@ digit parserが文字`'7'`、span 0..1を返し、mapが整数7へ変換しま�
 ### 7.2 walkthrough 27: then成功
 <!-- walkthrough -->
 
-`tag("let").then(space())`を`"let x"`へ実行します。左rest byte3、右がspace一字を消費し最終rest byte4、全span 0..4、consumed=trueになります。
+`tag("let").then(space())`を`"let x"`に対して実行します。左のrestはbyte3となり、右がspaceを1文字消費して最終restはbyte4、全体のspanは0..4、consumed=trueになります。
 
 ### 7.3 walkthrough 28: then右失敗
 <!-- walkthrough -->
 
-同parserを`"letX"`へ実行します。左は消費成功、spaceはbyte3で失敗します。stateはbyte0へ戻るがerror.positionはbyte3、Reply consumed=trueです。
+同じparserを`"letX"`に対して実行します。左は消費して成功しますが、spaceはbyte3で失敗します。stateはbyte0へ戻りますが、error.positionはbyte3、Replyのconsumed=trueになります。
 
 ### 7.4 walkthrough 29: commitの合成
 <!-- walkthrough -->
 
-左がOkかつcommitted=trueなら右が成功しても合成Okのcommitted=trueになります。commitは失敗時だけのfieldではなく、後続failure時に代替を抑止する履歴として成功Replyにも運ばれます。
+左がOkかつcommitted=trueであれば、右が成功しても合成後のOkのcommitted=trueになります。commitは失敗時だけのfieldではなく、後続のfailure時に代替を抑止するための履歴として、成功Replyにも引き継がれます。
 
 ### 7.5 walkthrough 30: and_then length
 <!-- walkthrough -->
 
-入力`"3abc"`で最初のdigitから3を得て、`take(3)`相当parserを作ります。動的parserはoffset1から`abc`を読み、全spanは0..4になります。lengthが100なら後段failureと左消費が合成されます。
+入力`"3abc"`では、最初のdigitから3を得て`take(3)`相当のparserを作ります。この動的parserはoffset 1から`abc`を読み、全体のspanは0..4になります。lengthが100であれば、後段のfailureと左の消費状態が合成されます。
 
 ## 8. `or`・`cut`・`attempt`の四状態
 
-`or`は左優先です。左成功なら右を見ないです。左が`consumed=false && committed=false`のときだけ開始へ戻して右を試します。どちらか一方がtrueなら左errorを返します。これは仕様の「空失敗だけが代替可能」と一致します。
+`or`は左優先です。左が成功すれば右は見ません。左が`consumed=false && committed=false`のときだけ開始位置へ戻して右を試します。どちらか一方がtrueなら左のerrorを返します。これは仕様の「空失敗だけが代替可能」と一致します。
 
-`cut`はinner失敗のcommittedを無条件にtrueにします。成功Replyのcommittedは変更しません。従って「ここまで見たらこの文法だ」と決める地点を置くには、どのparserにcutを掛けるかを慎重に読みます。
+`cut`はinnerが失敗したときのcommittedを無条件にtrueにします。成功Replyのcommittedは変更しません。したがって、「ここまで見たらこの文法だ」と決める地点を置くには、どのparserにcutを掛けるかを慎重に読みます。
 
-`attempt`はinner失敗を開始位置へ巻き戻し、consumed=false、committed=falseへ変えます。commitさえ解除する強いescape hatchです。広い範囲をattemptで包むと、深いfailureを捨てて高価な代替を試し、診断と性能を悪化させます。
+`attempt`はinnerが失敗したときに開始位置へ巻き戻し、consumed=false、committed=falseへ変えます。commitさえ解除する強いescape hatchです。広い範囲をattemptで包むと、深いfailureを捨てて高価な代替を試すことになり、診断と性能を悪化させます。
 
 ```mermaid
 flowchart TD
@@ -375,38 +375,38 @@ flowchart TD
 ### 8.1 walkthrough 31: keyword候補
 <!-- walkthrough -->
 
-左`tag("let")`、右`tag("lex")`を`"lex"`へ適用します。tag実装がprefix不一致を消費せず返すなら右が試され成功します。
+左に`tag("let")`、右に`tag("lex")`を置き、`"lex"`へ適用します。tagの実装がprefix不一致を消費せずに返すなら、右が試されて成功します。
 
 ### 8.2 walkthrough 32: prefix消費後failure
 <!-- walkthrough -->
 
-左が`l`,`e`を逐次消費してから`t`を期待し`x`で失敗する場合、consumed=trueなら右`lex`を試しません。文字列比較がatomicかcombinator列かで選択意味論が変わります。
+左が`l`、`e`を逐次消費してから`t`を期待し`x`で失敗する場合、consumed=trueなら右の`lex`を試しません。文字列比較がatomicかcombinator列かによって選択意味論が変わります。
 
 ### 8.3 walkthrough 33: attemptで救う
 <!-- walkthrough -->
 
-前の左枝を`attempt()`で包みます。failure時にbyte0へ戻し空失敗へ変えるため右`lex`が成功します。同時にbacktrack counterが増え、budget対象になります。
+前の左枝を`attempt()`で包みます。failure時にbyte0へ戻して空失敗へ変えるため、右の`lex`が成功します。同時にbacktrack counterが増え、budgetの対象になります。
 
 ### 8.4 walkthrough 34: cutで構文を固定する
 <!-- walkthrough -->
 
-`if`を認識後にopening parenthesisがない場合を考えます。括弧parserのfailureをcutすれば一般identifier文法へ戻らず、「ifの後に括弧」という局所errorを残せます。
+`if`を認識した後にopening parenthesisがない場合を考えます。括弧parserのfailureをcutすれば一般のidentifier文法へ戻らず、「ifの後に括弧」という局所errorを残せます。
 
 ### 8.5 walkthrough 35: cut成功の誤読
 <!-- walkthrough -->
 
-`parser.cut()`は成功時にcommitted=trueへするわけではありません。sourceではOkのcommittedをそのまま返します。成功後に必ずcommit pointを立てたいなら`cut_here`との構成を確認します。
+`parser.cut()`は成功時にcommitted=trueにするわけではありません。sourceではOkのcommittedをそのまま返します。成功後に必ずcommit pointを立てたいなら、`cut_here`との構成を確認します。
 
 ### 8.6 walkthrough 36: attemptとside effect
 <!-- walkthrough -->
 
-attemptはinputとReply flagsを戻すが、mapperが外部counterを増やした事実まで戻しません。parser closureをpureに近く保つ理由です。
+attemptはinputとReply flagsを戻しますが、mapperが外部counterを増やした事実までは戻しません。これがparser closureをpureに近く保つ理由です。
 
 ## 9. `opt`・`choice`・lookahead・not-followed-by
 
-`opt`はinnerの空失敗を`Ok(None)`へ変えるが、消費/commit失敗はerrorとして残します。optionalと「どんな失敗も無視する」は違います。`choice`はparser列を`or`で畳むため、途中枝のconsumed/committedが後続候補を止めます。
+`opt`はinnerの空失敗を`Ok(None)`へ変えますが、消費/commit失敗はerrorとして残します。optionalであることと「どんな失敗も無視する」ことは違います。`choice`はparser列を`or`で畳み込むため、途中の枝のconsumed/committedが後続候補の評価を止めます。
 
-lookaheadは成功値とspanを得てもinputを開始へ戻し、Ok flagsをfalse/falseにします。失敗時もinputを戻すがcommittedは保持します。negative lookaheadはinnerが空失敗なら成功し、inner成功なら「後続禁止」errorになります。innerが消費/commit失敗した場合はそのerrorを伝えるので、単純な論理否定ではありません。
+lookaheadは成功値とspanを得てもinputを開始位置へ戻し、Okのflagsをfalse/falseにします。失敗時もinputを戻しますが、committedは保持します。negative lookaheadはinnerが空失敗なら成功し、innerが成功なら「後続禁止」のerrorになります。innerが消費/commit失敗した場合はそのerrorをそのまま伝えるため、単純な論理否定ではありません。
 
 ```mermaid
 flowchart LR
@@ -420,7 +420,7 @@ flowchart LR
 ### 9.1 walkthrough 37: optional absent
 <!-- walkthrough -->
 
-sign parserを`"123"`へ実行し、先頭に符号がなく空失敗します。optはNoneをzero spanで返し、number parserが同じbyte0から続けられます。
+sign parserを`"123"`に対して実行すると、先頭に符号がないため空失敗します。optはNoneをzero spanで返すため、number parserが同じbyte0から続けられます。
 
 ### 9.2 walkthrough 38: optional malformed
 <!-- walkthrough -->
@@ -430,30 +430,30 @@ sign parserを`"123"`へ実行し、先頭に符号がなく空失敗します�
 ### 9.3 walkthrough 39: empty choice
 <!-- walkthrough -->
 
-空Vecからchoiceを作る経路は「候補なし」のfailure parserになるかをsourceで確認します。FFI choiceはlen<=0をnullでなくこのchoiceへ渡すため、hostはvalid parser handleを受け得ます。
+空のVecからchoiceを作る経路で「候補なし」のfailure parserになるかどうかをsourceで確認します。FFIのchoiceはlen<=0をnullではなくこのchoiceへ渡すため、hostはvalid parser handleを受け取り得ます。
 
 ### 9.4 walkthrough 40: positive lookahead
 <!-- walkthrough -->
 
-`lookahead(tag("let"))`は`"let x"`でvalue/spanを返してもrestはbyte0です。その後の実parserが同じ文字をもう一度読みます。packrat有効なら同ID/offsetの再計算がmemo hitになり得ます。
+`lookahead(tag("let"))`は`"let x"`でvalue/spanを返してもrestはbyte0のままです。その後の実parserが同じ文字をもう一度読みます。packratが有効なら、同じID/offsetの再計算がmemo hitになり得ます。
 
 ### 9.5 walkthrough 41: forbidden suffix
 <!-- walkthrough -->
 
-keyword parserは`letx`を`let`+`x`として受けないため、後続がidentifier continueでないことをnegative lookaheadで確認できます。Unicode profileでcontinue集合が変わる点をV14境界へ接続します。
+keyword parserは`letx`を`let`+`x`として受け入れないよう、後続がidentifier continueでないことをnegative lookaheadで確認できます。Unicode profileによってcontinue集合が変わる点をV14境界へ接続します。
 
 ### 9.6 walkthrough 42: committed lookahead failure
 <!-- walkthrough -->
 
-lookahead内でcut後failureになればinputは戻るがcommitted=trueが残ります。`or`の右枝は抑止されます。非消費だから必ず安全に分岐できる、とは限りません。
+lookahead内でcut後にfailureになれば、inputは戻りますがcommitted=trueが残ります。その結果、`or`の右枝は抑止されます。非消費だからといって必ず安全に分岐できるとは限りません。
 
 ## 10. `many`・`many1`・`repeat`と空成功
 
-繰返しcombinatorの最大riskは、bodyが入力を進めず成功する「空成功」です。`many(ok(1))`が値1を無限に追加し続けるのを防ぐため、実装はOkでも`consumed=false`ならParseErrorにします。空成功は成功/失敗ではなく進行性の問題です。
+繰り返しコンビネータの最大のリスクは、bodyが入力を進めずに成功する「空成功」です。`many(ok(1))`が値1を無限に追加し続けるのを防ぐため、実装はOkでも`consumed=false`ならParseErrorにします。空成功は成功か失敗かではなく、進行性の問題です。
 
-`many`はcurrent_input、values、any_consumed、any_committedを持ちます。bodyが空失敗なら現在までのvaluesで成功します。bodyが消費またはcommitして失敗したら全体失敗し、stateを開始へ戻します。`many1`はmany成功後にVecが空なら「1回以上」をerrorにします。
+`many`はcurrent_input、values、any_consumed、any_committedを持ちます。bodyが空失敗なら現在までのvaluesで成功します。bodyが消費またはcommitして失敗したら全体として失敗し、stateを開始位置へ戻します。`many1`はmanyの成功後にVecが空なら「1回以上」のエラーにします。
 
-`repeat(min,max)`はmax到達で成功し、body空失敗時にvalues.len()>=minなら成功します。max=Noneは上限なしだが空成功guardが停止を保証します。min/maxのFFI decoderは負値やmax<minを別の失敗へ縮約する境界を持ちます。
+`repeat(min,max)`はmaxに到達した時点で成功し、bodyが空失敗したときにvalues.len()>=minであれば成功します。max=Noneは上限なしですが、空成功ガードが停止を保証します。min/maxのFFIデコーダは、負値やmax<minを別の失敗へ縮約する境界を持ちます。
 
 ```mermaid
 stateDiagram-v2
@@ -469,45 +469,45 @@ stateDiagram-v2
 ### 10.1 walkthrough 43: many digits
 <!-- walkthrough -->
 
-digit bodyを`"123x"`へ適用します。1,2,3で三回消費し、xで空失敗します。manyはvalues `[1,2,3]`、span0..3、rest xで成功します。
+digitのbodyを`"123x"`へ適用します。1、2、3で3回消費し、xで空失敗します。manyはvalues `[1,2,3]`、span 0..3、rest xで成功します。
 
 ### 10.2 walkthrough 44: zero occurrence
 <!-- walkthrough -->
 
-同じmanyを`"x"`へ適用します。最初から空失敗なので空Vec、zero span、consumed=falseで成功します。
+同じmanyを`"x"`へ適用します。最初から空失敗になるため、空Vec、zero span、consumed=falseで成功します。
 
 ### 10.3 walkthrough 45: many1 zero occurrence
 <!-- walkthrough -->
 
-many1なら前例の空Vecを検出しfailureへ変えます。error positionとstate開始位置をtestで固定します。
+many1では前例の空Vecを検出してfailureへ変えます。エラー位置とstateの開始位置をテストで固定します。
 
 ### 10.4 walkthrough 46: empty success body
 <!-- walkthrough -->
 
-`ok(1).many()`は最初のOkでconsumed=falseを検出し「繰り返し本体が空成功しました」と失敗します。無限loopしないことが安全contractです。
+`ok(1).many()`は最初のOkでconsumed=falseを検出し、「繰り返し本体が空成功しました」というエラーで失敗します。無限ループしないことが安全上の契約です。
 
 ### 10.5 walkthrough 47: committed body failure
 <!-- walkthrough -->
 
-二回値を得た後、bodyがcut failureになります。manyは途中二値を返さず全体failureにし、committedを保持します。partial valuesは公開されません。
+2回値を得た後、bodyがcut failureになります。manyは途中の2値を返さず全体としてfailureにし、committedを保持します。partial valuesは公開されません。
 
 ### 10.6 walkthrough 48: repeat max zero
 <!-- walkthrough -->
 
-repeat(min0,max0)はbodyを一度も呼ばず空Vec成功になります。実装loopのmax checkがbodyより前にあることを読みます。
+repeat(min0,max0)はbodyを一度も呼ばず、空Vecで成功します。実装ループのmaxチェックがbodyの実行より前にあることを読み取ります。
 
 ### 10.7 walkthrough 49: repeat min不足
 <!-- walkthrough -->
 
-min3で二件後に空失敗すると「指定回数の繰り返しに失敗」となります。元body errorでなく新しいgeneric errorへ置換され、expected token詳細を失い得ます。
+minが3のときに2件読んだ後で空失敗すると、「指定回数の繰り返しに失敗」となります。元のbodyのエラーではなく新しい汎用エラーへ置換されるため、expected tokenの詳細を失う場合があります。
 
 ## 11. `sep_by`・`many_till`とtrailing separator
 
-`sep_by`は最初のitemを特別扱いします。最初が空失敗なら空Vec成功、消費/commit失敗なら全体失敗です。一件得た後はseparator、itemを交互に読みます。separator成功後にitemが空失敗すると「区切りの後に要素が見つかりません」と消費failureになります。trailing commaを許すparserではそのままのsep_byを使わず、grammarを別構成します。
+`sep_by`は最初のitemを特別扱いします。最初が空失敗なら空Vecで成功し、消費またはcommitして失敗した場合は全体として失敗します。1件得た後はseparatorとitemを交互に読みます。separatorの成功後にitemが空失敗すると、「区切りの後に要素が見つかりません」という消費failureになります。trailing commaを許すパーサではsep_byをそのまま使わず、文法を別に構成します。
 
-separator自身の空成功もguardされます。区切りが入力を進めなければloopが止まらないからです。separatorが空失敗すれば、それまでのvaluesで正常終了します。最後に試したseparator errorは捨てられ、成功へ変わります。
+separator自身の空成功もガードされます。区切りが入力を進めなければループが止まらないためです。separatorが空失敗すれば、それまでのvaluesで正常終了します。最後に試したseparatorのエラーは捨てられ、成功へ変わります。
 
-`many_till(item,end)`は各loopでendを先に試します。end成功ならend自体を消費したrestで成功します。endが空失敗ならitemを試します。endが消費/commit失敗ならitemへ行かず全体failureです。
+`many_till(item,end)`は各ループでendを先に試します。endが成功すれば、end自体を消費したrestで成功します。endが空失敗ならitemを試します。endが消費またはcommitして失敗した場合は、itemへ進まず全体としてfailureになります。
 
 ```mermaid
 flowchart TD
@@ -522,43 +522,43 @@ flowchart TD
 ### 11.1 walkthrough 50: comma list
 <!-- walkthrough -->
 
-`"a,b,c"`はitem a、comma、b、comma、cを読み、末尾でseparatorが空失敗して三値成功となります。
+`"a,b,c"`ではitem a、comma、b、comma、cを読み、末尾でseparatorが空失敗して3値で成功します。
 
 ### 11.2 walkthrough 51: trailing comma
 <!-- walkthrough -->
 
-`"a,"`ではcomma成功後、次itemが末尾で空失敗します。sep_byは一値成功に丸めず、trailing separator errorを返します。
+`"a,"`ではcommaが成功した後、次のitemが末尾で空失敗します。sep_byは1値の成功に丸めず、trailing separator errorを返します。
 
 ### 11.3 walkthrough 52: separator empty success
 <!-- walkthrough -->
 
-sepに`ok(())`を使うと、最初のitem後にseparatorがconsumed=falseで成功し専用errorになります。itemだけのempty-success guardでは足りないです。
+sepに`ok(())`を使うと、最初のitemの後にseparatorがconsumed=falseで成功し、専用のエラーになります。itemだけのempty-successガードでは足りません。
 
 ### 11.4 walkthrough 53: first item consumed failure
 <!-- walkthrough -->
 
-最初のitemがprefixを読んで失敗すれば、空listとして成功しません。malformed first elementを「listなし」と誤認しません。
+最初のitemがprefixを読んで失敗すれば、空リストとして成功しません。不正な先頭要素を「リストなし」と誤認しません。
 
 ### 11.5 walkthrough 54: many_till empty end
 <!-- walkthrough -->
 
-入力先頭でendが成功すればitemは一度も実行されず空Vecを返します。endが消費するtokenなら全体consumed=trueになります。
+入力の先頭でendが成功すれば、itemは一度も実行されずに空Vecを返します。endが消費するトークンなら、全体でconsumed=trueになります。
 
 ### 11.6 walkthrough 55: end prefix failure
 <!-- walkthrough -->
 
-end parserが一部を消費して失敗するとitemへfallbackしません。end候補が共通prefixを持つならattempt範囲を検討します。
+endパーサが入力の一部を消費して失敗すると、itemへフォールバックしません。end候補が共通prefixを持つなら、attemptの範囲を検討します。
 
 ### 11.7 walkthrough 56: unterminated block
 <!-- walkthrough -->
 
-endが最後まで空失敗し、itemもEOFで空失敗するとmany_tillはitem errorを返します。明確な「終端なし」を出したければlabel/recoveryで文脈を加えます。
+endが最後まで空失敗し、itemもEOFで空失敗すると、many_tillはitemのエラーを返します。明確な「終端なし」のエラーを出したければ、labelやrecoveryで文脈を加えます。
 
 ## 12. `chainl1`・`chainr1`とcall順
 
-`chainl1(term, op)`は最初のtermを読み、その後`op term`を繰り返して左から畳みます。`1-2-3`は`(1-2)-3`で-4になります。`chainr1`は右側の連鎖を構築し、`1-(2-3)`のように右から適用します。結合性とは、同じ優先順位の演算子列を括弧なしでどちらへgroup化するかという規則です。
+`chainl1(term, op)`は最初のtermを読み、その後`op term`を繰り返して左から畳み込みます。`1-2-3`は`(1-2)-3`で-4になります。`chainr1`は右側の連鎖を構築し、`1-(2-3)`のように右から適用します。結合性とは、同じ優先順位の演算子列を括弧なしでどちらへグループ化するかという規則です。
 
-operation parserは`BinaryOp<T>`、すなわち`Arc<dyn Fn(T,T)->T>`を値として返します。token認識とAST/value構築を分けられます。C ABIではparserが返すParseValueをfunction pointerとみなし、`reml_call`でlhs/rhsを渡します。null callbackはunit fallbackになる経路があり、Rustの型安全性とは保証が違います。
+operationパーサは`BinaryOp<T>`、すなわち`Arc<dyn Fn(T,T)->T>`を値として返します。これによりトークン認識とASTや値の構築を分けられます。C ABIではパーサが返すParseValueを関数ポインタとみなし、`reml_call`でlhsとrhsを渡します。nullコールバックがunitへフォールバックする経路があり、Rustの型安全性とは保証が異なります。
 
 ```mermaid
 flowchart LR
@@ -573,22 +573,22 @@ flowchart LR
 ### 12.1 walkthrough 57: left subtraction
 <!-- walkthrough -->
 
-`1-2-3`をchainl1で読みます。acc=1、最初のopでacc=-1、次でacc=-4になります。function適用順をtoken順と混同しません。
+`1-2-3`をchainl1で読みます。acc=1から始まり、最初のopでacc=-1、次のopでacc=-4になります。関数の適用順をトークン順と混同しません。
 
 ### 12.2 walkthrough 58: right subtraction
 <!-- walkthrough -->
 
-chainr1では右側`2-3=-1`を先に組み、`1-(-1)=2`となります。同じtokensでも結果が違うのでfixityは表示metadataでなく意味論です。
+chainr1では右側の`2-3=-1`を先に組み、`1-(-1)=2`となります。同じトークン列でも結果が異なるため、fixityは表示用のメタデータではなく意味論です。
 
 ### 12.3 walkthrough 59: operator absent
 <!-- walkthrough -->
 
-最初のtermだけ成功しopが空失敗なら、一termの値で成功します。chainl1の「1」は一つ以上のtermを要求するという意味です。
+最初のtermだけ成功しopが空失敗なら、その1つのtermの値で成功します。chainl1の「1」は1つ以上のtermを要求するという意味です。
 
 ### 12.4 walkthrough 60: operator後term欠落
 <!-- walkthrough -->
 
-`"1-"`でopを消費した後termが空失敗すれば全体は消費failureになります。`1`だけ成功としてtrailing operatorを残さないことをtestします。
+`"1-"`でopを消費した後にtermが空失敗すると、全体は消費failureになります。`1`だけを成功としてtrailing operatorを残さないことをtestします。
 
 ### 12.5 walkthrough 61: callback side effect
 <!-- walkthrough -->
@@ -602,9 +602,9 @@ chainr1が再帰実装なら長い右結合列でstackを消費し得ます。ta
 
 ## 13. recovery mode、同期点、skip loop
 
-recoveryは失敗を消す仕組みではありません。元errorを診断として残し、同期点まで入力を進め、代替値で上位grammarを継続する仕組みです。sourceの`recover_with_payload`はまずinner parserを実行し、成功なら何も変えません。失敗時、`recover_config.mode`がCollectでなければ開始入力へ戻して元Replyを返します。defaultはrecovery無効です。
+recoveryは失敗を消す仕組みではありません。元のerrorを診断として残し、同期点まで入力を進め、代替値で上位grammarを継続する仕組みです。sourceの`recover_with_payload`はまずinner parserを実行し、成功なら何も変えません。失敗時は、`recover_config.mode`がCollectでなければ開始入力へ戻して元のReplyを返します。defaultではrecoveryは無効です。
 
-Collectならcursorを開始へ戻し、`until` parserを現在cursorで試します。untilが成功しても入力を消費しなければ「recover until が空成功しました」というfailureにします。同期parser自身が進行しなければ同じ場所で永久loopするからです。untilが空失敗すると、cursorの先頭Unicode scalar一個分だけ進めて再試行します。
+Collectならcursorを開始位置へ戻し、`until` parserを現在のcursorで試します。untilが成功しても入力を消費しなければ、「recover until が空成功しました」というfailureにします。同期parser自身が進行しなければ同じ場所で永久loopするからです。untilが空失敗すると、cursorを先頭のUnicode scalar一個分だけ進めて再試行します。
 
 ```mermaid
 stateDiagram-v2
@@ -619,50 +619,50 @@ stateDiagram-v2
     AdvanceScalar --> OriginalError: EOF or limit
 ```
 
-cursor進行は`char_indices().next()`の最初のchar長を使います。UTF-8 byteを一つずつ進めずscalar境界を保ちます。`recover_resync_bytes`は進んだbyte数をsaturating addします。limit以上になった時点で元errorへ戻るが、比較が`>=`なのでlimitちょうどの扱いをtestで確認する必要があります。
+cursorの進行には`char_indices().next()`の最初のchar長を使います。UTF-8 byteを一つずつ進めず、scalar境界を保ちます。`recover_resync_bytes`は進んだbyte数をsaturating addします。limit以上になった時点で元のerrorへ戻りますが、比較が`>=`なので、limitちょうどの扱いをtestで確認する必要があります。
 
-同期成功後、`match_sync_token(cursor, rest)`は同期parserが消費した文字列を得ます。設定sync tokenに完全一致、prefix一致、最後は実消費文字列へfallbackします。diagnosticへRecoverMetaを付け、state diagnosticsへpushし、recovery counter、recovered flagを更新し、代替値`with`をOkとして返します。spanは元failureのstartから同期後restまでです。
+同期成功後、`match_sync_token(cursor, rest)`は同期parserが消費した文字列を得ます。設定されたsync tokenとの完全一致、prefix一致の順に照合し、最後は実消費文字列へfallbackします。その後、diagnosticへRecoverMetaを付けてstate diagnosticsへpushし、recovery counterとrecovered flagを更新して、代替値`with`をOkとして返します。spanは元のfailureのstartから同期後のrestまでです。
 
 ### 13.1 walkthrough 63: recovery disabled
 <!-- walkthrough -->
 
-malformed fieldをrecoverで包んでもdefault RunConfigでは元failureが返ります。APIを呼んだだけで回復が有効になるわけではありません。
+malformed fieldをrecoverで包んでも、defaultのRunConfigでは元のfailureが返ります。APIを呼んだだけで回復が有効になるわけではありません。
 
 ### 13.2 walkthrough 64: semicolon同期
 <!-- walkthrough -->
 
-入力`bad ??? ; next`でfield parserが先頭失敗し、untilがsemicolonを消費します。cursorはUnicode scalarごとに進み、semicolon位置で同期成功します。代替field値、span先頭からsemicolon後、diagnostic一件、recovered=trueになります。
+入力`bad ??? ; next`でfield parserが先頭で失敗すると、untilがsemicolonを消費します。cursorはUnicode scalarごとに進み、semicolonの位置で同期に成功します。その結果、代替field値が返り、spanは先頭からsemicolonの後まで、diagnosticは一件、recovered=trueになります。
 
 ### 13.3 walkthrough 65: sync empty success
 <!-- walkthrough -->
 
-untilに`ok(())`を渡すと開始位置で成功するがconsumed=falseです。recoveryは専用errorを返し、無限loopを防ぎます。
+untilに`ok(())`を渡すと開始位置で成功しますが、consumed=falseです。recoveryは専用errorを返し、無限loopを防ぎます。
 
 ### 13.4 walkthrough 66: sync committed failure
 <!-- walkthrough -->
 
-until parserがprefixを消費するかcutして失敗すると、cursorを次scalarへ進めずsync errorを返します。元grammar errorより同期grammar errorが表へ出ります。
+until parserがprefixを消費するかcutして失敗すると、cursorを次のscalarへ進めずsync errorを返します。元のgrammar errorより同期grammar errorが表へ出ます。
 
 ### 13.5 walkthrough 67: EOFまで見つからない
 <!-- walkthrough -->
 
-sync tokenがなければcursorはEOFまで進みます。最後に元error、元consumed/committedを返し、state inputは開始へ戻ります。途中scan byteはcounterへ残る可能性があります。
+sync tokenがなければcursorはEOFまで進みます。最後に元のerrorと元のconsumed/committedを返し、state inputは開始位置へ戻ります。途中でscanしたbyte数はcounterへ残る可能性があります。
 
 ### 13.6 walkthrough 68: multi-byte scan
 <!-- walkthrough -->
 
-日本語文字を含む壊れた領域でも一回のadvanceはchar.len_utf8()です。byte途中にcursorを作らないが、grapheme clusterを一単位で飛ばすわけではありません。
+日本語文字を含む壊れた領域でも、一回のadvanceはchar.len_utf8()です。byteの途中にcursorを作りませんが、grapheme clusterを一単位で飛ばすわけではありません。
 
 ### 13.7 walkthrough 69: max diagnostics
 <!-- walkthrough -->
 
-同期成功しても既存diagnostics.len()がmax_diagnostics以上なら回復せず元failureへ戻ります。新diagnosticをpushした後に超過する設計ではなく、push前guardです。
+同期に成功しても、既存のdiagnostics.len()がmax_diagnostics以上なら回復せず元のfailureへ戻ります。新しいdiagnosticをpushした後に超過させる設計ではなく、push前のguardです。
 
 ## 14. insert/context/FixIt/panic block
 
-`recover`、`recover_until`、`recover_with_default`は同じengineへRecoverActionの違いを渡します。`recover_with_insert`はaction Insert、inserted token、`ParseFixIt::InsertToken`を付けます。重要なのは、sourceが入力文字列へ実際にtokenを挿入するわけではないことです。同期点までskipし、caller提供の代替値を返し、「挿入すると直る」というmachine-readable提案を診断へ載せます。
+`recover`、`recover_until`、`recover_with_default`は同じengineへ異なるRecoverActionを渡します。`recover_with_insert`はactionのInsert、inserted token、`ParseFixIt::InsertToken`を付けます。重要なのは、sourceが入力文字列へ実際にtokenを挿入するわけではないことです。同期点までskipし、caller提供の代替値を返し、「挿入すると直る」というmachine-readableな提案を診断へ載せます。
 
-`recover_with_context`はcontext文字列をmetadataへ持ちます。RunConfig recover notesがtrueなら同じcontextをhuman notesにも複製します。metadataとnoteは別consumer向けです。`recover_missing`はinsertのaliasで、異なるalgorithmではありません。
+`recover_with_context`はcontext文字列をmetadataに持ちます。RunConfigのrecover notesがtrueなら、同じcontextをhuman notesにも複製します。metadataとnoteは別のconsumer向けです。`recover_missing`はinsertのaliasで、異なるalgorithmではありません。
 
 `panic_until`のpanicはRust panicではありません。compiler constructionでいうpanic-mode recovery、すなわち同期点まで大きくskipする回復戦略です。`panic_block(open,close)`はopen/closeのnestを考慮するsync parserを構築します。用語をunwind/catch_unwindと混同しません。
 
@@ -680,27 +680,27 @@ flowchart LR
 ### 14.1 walkthrough 70: missing semicolon
 <!-- walkthrough -->
 
-`recover_missing(sync, ";", default_ast)`はdiagnosticへinserted `;`とFixItを付けるが、source bufferを変更しません。CSTへsynthetic tokenが追加される保証もsourceで別確認が要ります。
+`recover_missing(sync, ";", default_ast)`はdiagnosticへinserted `;`とFixItを付けますが、source bufferは変更しません。CSTへsynthetic tokenが追加される保証についても、sourceで別途確認が必要です。
 
 ### 14.2 walkthrough 71: context note off
 <!-- walkthrough -->
 
-contextはRecoverMetaに存在してもnotes設定がfalseならParseError.notesへは出ないです。structured consumerはrecover extensionを、human formatterはnotesを読む可能性があります。
+contextはRecoverMetaに存在しても、notes設定がfalseならParseError.notesへは出ません。structured consumerはrecover extensionを、human formatterはnotesを読む可能性があります。
 
 ### 14.3 walkthrough 72: context note on
 <!-- walkthrough -->
 
-notes=trueならcontextがplain DiagnosticNoteへ投影されます。metadataとnoteの二箇所に同じ文言があるため、別error二件と数えません。
+notes=trueならcontextがplain DiagnosticNoteへ投影されます。metadataとnoteの二箇所に同じ文言が出ますが、別のerror二件とは数えません。
 
 ### 14.4 walkthrough 73: nested panic block
 <!-- walkthrough -->
 
-open `{`、close `}`で壊れたblock内にさらに`{...}`があれば、depthを増減して外側closeまで同期する設計を期待します。quote/comment内braceをどう扱うかはsync parserの字句能力に依存します。
+open `{`、close `}`で壊れたblock内にさらに`{...}`があれば、depthを増減して外側のcloseまで同期する設計を期待します。quote/comment内のbraceをどう扱うかはsync parserの字句能力に依存します。
 
 ### 14.5 walkthrough 74: replacement value ownership
 <!-- walkthrough -->
 
-`with.clone()`が各回復成功で返るため、TはCloneを要求します。巨大ASTのdeep clone costやshared node設計を考慮します。
+回復に成功するたびに`with.clone()`が返るため、TはCloneを要求します。巨大ASTのdeep clone costやshared node設計を考慮します。
 
 ## 15. ParseErrorからGuardDiagnosticへの投影
 
@@ -719,9 +719,9 @@ pub struct ParseError {
 }
 ```
 
-`to_guard_diagnostic`はpositionを`parser.position`、expectedを`parser.syntax.expected_tokens`へ置きます。明示codeがなければexpected空で`parser.syntax.error`、非空で`parser.syntax.expected_tokens`を選びます。recoverは`recover` object、fixitは`fixits` array、notesはDiagnosticNoteへ投影します。user extensionsは既存canonical keyを上書きせず追加されます。
+`to_guard_diagnostic`はpositionを`parser.position`、expectedを`parser.syntax.expected_tokens`へ置きます。明示codeがなければ、expectedが空のときに`parser.syntax.error`、非空のときに`parser.syntax.expected_tokens`を選びます。recoverは`recover` object、fixitは`fixits` array、notesはDiagnosticNoteへ投影します。user extensionsは既存のcanonical keyを上書きせずに追加されます。
 
-embedded metadataがあればdsl id、parent、graph、spanをextensionsとaudit metadataへ加えます。metrics feature有無でhelper実装は分岐するが、feature-offにもlocal projectionがあります。featureなしだからDSL metadataが完全に消える、とは言えません。
+embedded metadataがあれば、dsl id、parent、graph、spanをextensionsとaudit metadataへ加えます。metrics featureの有無でhelper実装は分岐しますが、feature-offにもlocal projectionがあります。featureなしだからといってDSL metadataが完全に消えるとは言えません。
 
 ```mermaid
 flowchart LR
@@ -741,7 +741,7 @@ expected tokenなし、明示codeなしならcodeは`parser.syntax.error`、doma
 ### 15.2 walkthrough 76: expected tokens
 <!-- walkthrough -->
 
-expectedが`)`と`,`ならarrayとして保持され、auditにはcount 2が入ります。sourceのbuilderは重複排除やsortを必ず行うとは限らないため、順序・重複はproducer契約も見ます。
+expectedが`)`と`,`ならarrayとして保持され、auditにはcount 2が入ります。sourceのbuilderは重複排除やsortを必ず行うとは限らないため、順序や重複についてはproducer契約も確認します。
 
 ### 15.3 walkthrough 77: numeric overflow
 <!-- walkthrough -->
@@ -751,7 +751,7 @@ expectedが`)`と`,`ならarrayとして保持され、auditにはcount 2が入�
 ### 15.4 walkthrough 78: extension collision
 <!-- walkthrough -->
 
-callerが`parser.position`をcustom extensionsへ入れてもprojectionのcanonical positionが先に存在するため上書きされません。custom keyが無条件優先するわけではありません。
+callerが`parser.position`をcustom extensionsへ入れても、projectionのcanonical positionが先に存在するため上書きされません。custom keyが無条件に優先されるわけではありません。
 
 ### 15.5 walkthrough 79: embedded failure
 <!-- walkthrough -->
@@ -760,44 +760,44 @@ callerが`parser.position`をcustom extensionsへ入れてもprojectionのcanoni
 
 ## 16. `require_eof`、legacy result、profile output
 
-runner`run`は新ParseStateを作りparser.parseします。budget_errorがstickyに立っていればReplyより優先してfailureへします。Reply Okならstateをrestへ設定し、`require_eof`がtrueかつrestが空でなければ「未消費の入力が残っています」というerrorへ変えます。partial parseを許すparserでもrunner設定が全入力消費を要求できます。
+runnerの`run`は新しいParseStateを作り、parser.parseを実行します。budget_errorがstickyに立っていればReplyより優先してfailureにします。ReplyがOkならstateをrestへ設定し、`require_eof`がtrueかつrestが空でなければ「未消費の入力が残っています」というerrorに変えます。partial parseを許すparserでも、runner設定によって全入力の消費を要求できます。
 
-その後、state diagnosticsを結果へextendし、recovered flagをORします。observer profileがあればresultへ付けます。profile output pathがあればJSONをfilesystemへ書き、失敗時はstderrへ出すだけでparse result自体をfailureへしません。profiling artifact failureとgrammar failureは別channelです。
+その後、state diagnosticsを結果へextendし、recovered flagをORします。observer profileがあればresultへ付けます。profile output pathがあればJSONをfilesystemへ書き出し、失敗時はstderrへ出力するだけでparse result自体をfailureにしません。profiling artifact failureとgrammar failureは別channelです。
 
 `run_with_cst`はCST modeをconfig extensionで有効化し、成功時に`CstOutput { ast, cst }`を返します。builderがなければ`CstNode::empty()`へfallbackします。CST欠落をrunner errorにするstrict contractではありません。
 
 ### 16.1 walkthrough 80: require_eof true
 <!-- walkthrough -->
 
-integer parserを`"12x"`へ実行して12まで成功しても、rest `x`があるため最終valueはNoneになり未消費errorになります。
+integer parserを`"12x"`に対して実行して12まで成功しても、rest `x`があるため最終valueはNoneになり、未消費errorになります。
 
 ### 16.2 walkthrough 81: require_eof false
 <!-- walkthrough -->
 
-同入力でfalseならvalue 12とspan0..2を返します。ただしParseResultにrest fieldはないです。仕様の`run_partial`を期待するcallerは現行Rust facadeを別確認します。
+同じ入力でfalseならvalue 12とspan 0..2を返します。ただしParseResultにrest fieldはありません。仕様の`run_partial`を期待するcallerは現行Rust facadeを別途確認します。
 
 ### 16.3 walkthrough 82: recovered + eof
 <!-- walkthrough -->
 
-recoveryが同期点まで進み代替値を返しても、その後restが残りrequire_eofを満たさなければ最終valueなしになり得ます。stateに回復diagnosticも残り、複数原因を読む必要があります。
+recoveryが同期点まで進み代替値を返しても、その後にrestが残りrequire_eofを満たさなければ、最終valueはなしになり得ます。stateには回復diagnosticも残るため、複数の原因を読み取る必要があります。
 
 ### 16.4 walkthrough 83: profile write failure
 <!-- walkthrough -->
 
-parser計算が成功しprofile pathへの書込みがpermission errorでも、stderr messageだけでParseResult valueは保たれます。CIでartifact必須ならrunner外で存在確認が要ります。
+parser計算が成功しprofile pathへの書き込みがpermission errorになっても、stderrにmessageを出すだけでParseResult valueは保たれます。CIでartifactが必須なら、runner外での存在確認が必要です。
 
 ### 16.5 walkthrough 84: empty CST fallback
 <!-- walkthrough -->
 
-CST収集を有効化してもtoken helperを通らないcustom parserならbuilderが空rootまたはfallbackを返します。AST成功がsource text完全保存を意味しません。
+CST収集を有効化しても、token helperを通らないcustom parserならbuilderが空rootまたはfallbackを返します。ASTの成功がsource textの完全保存を意味するわけではありません。
 
 ## 17. input/depth/backtrack/memo/AST/recovery budget
 
-resource limitは`RunConfig.extensions["limits"]`の数値keyから読みます。`max_input_bytes`は最初のparser invocationでremaining lengthと比較します。`max_ast_nodes`という名前だが実装counterは`parser_invocations`であり、実AST node数そのものではありません。名前と計測対象を区別します。
+resource limitは`RunConfig.extensions["limits"]`の数値keyから読みます。`max_input_bytes`は最初のparser invocationでremaining lengthと比較します。`max_ast_nodes`という名前ですが、実装上のcounterは`parser_invocations`であり、実AST node数そのものではありません。名前と計測対象を区別します。
 
-`max_depth`は`active_parsers.len()`と比較します。再帰call stackの全frame数と完全一致するとは限りません。`max_backtracks`はattemptがrecord_backtrackするたび増え、limitを「超えた」時にerrorなので境界は`>`です。`max_memo_entries`は新key挿入前のmemo.len()>=limitでsticky errorを立てます。
+`max_depth`は`active_parsers.len()`と比較します。再帰call stackの全frame数と完全一致するとは限りません。`max_backtracks`はattemptがrecord_backtrackするたびに増え、limitを「超えた」ときにerrorとなるため、境界は`>`です。`max_memo_entries`は新key挿入前にmemo.len()>=limitであればsticky errorを立てます。
 
-budget errorは最初の一件だけ保存されます。`set_budget_error`は既にSomeなら置換しません。以後`enter_resource_scope`がcloneしたerrorをcommitted failureとして返し、runnerもparse後にtakeしてReplyより優先します。このsticky designで、深いcombinatorがerrorを別成功へ丸めることを防ぎます。
+budget errorは最初の一件だけ保存されます。`set_budget_error`は既にSomeなら置換しません。以後`enter_resource_scope`がcloneしたerrorをcommitted failureとして返し、runnerもparse後にtakeしてReplyより優先します。このsticky designにより、深いcombinatorがerrorを別の成功へ丸めることを防ぎます。
 
 ```mermaid
 flowchart TD
@@ -813,22 +813,22 @@ flowchart TD
 ### 17.1 walkthrough 85: input bytes
 <!-- walkthrough -->
 
-limit3でUTF-8日本語一文字3 byteは通り、ASCII4字は失敗します。文字数ではなくremaining().len()のbyte数です。
+limitが3のとき、UTF-8の日本語1文字（3 byte）は通り、ASCII 4文字は失敗します。文字数ではなくremaining().len()のbyte数です。
 
 ### 17.2 walkthrough 86: AST node名称
 <!-- walkthrough -->
 
-一つのAST nodeを作るため十個のhelper parserを呼べばinvocationsは十以上になります。`max_ast_nodes=5`を「出力node最大5」と説明しません。
+1つのAST nodeを作るために10個のhelper parserを呼べば、invocationsは10以上になります。`max_ast_nodes=5`を「出力node最大5」とは説明しません。
 
 ### 17.3 walkthrough 87: backtrack境界
 <!-- walkthrough -->
 
-limit0では最初のrecordでcount1>0となりerrorになります。limit1なら一回は許し二回目でerrorとなります。
+limitが0では最初のrecordでcount 1 > 0となりerrorになります。limitが1なら1回は許容し、2回目でerrorとなります。
 
 ### 17.4 walkthrough 88: memo limit zero
 <!-- walkthrough -->
 
-memo空でも新keyを入れようとするとlen0>=limit0なのでerrorになります。既存key更新なら`!contains_key`がfalseで挿入可能です。
+memoが空でも新keyを入れようとするとlen 0 >= limit 0となるためerrorになります。既存keyの更新なら`!contains_key`がfalseとなり挿入可能です。
 
 ### 17.5 walkthrough 89: first error wins
 <!-- walkthrough -->
@@ -838,7 +838,7 @@ depthを先に超え、その後memoも超えてもsticky codeはdepthのまま�
 ### 17.6 walkthrough 90: snapshot外counter
 <!-- walkthrough -->
 
-ParseStateSnapshotにはparser_invocations、backtrack_count、budget_error、observerが含まれません。seed-growingでstateをrestoreしても計算cost counterを巻戻しません。これはresource accountingには自然だが、完全transaction snapshotではありません。
+ParseStateSnapshotにはparser_invocations、backtrack_count、budget_error、observerが含まれません。seed-growingでstateをrestoreしても計算cost counterは巻き戻しません。これはresource accountingとしては自然ですが、完全なtransaction snapshotではありません。
 
 ## 18. `ParserId`とPackrat `MemoKey`
 
@@ -852,12 +852,12 @@ pub type MemoEntry = Box<dyn Any + Send + Sync>;
 pub type MemoTable = HashMap<MemoKey, MemoEntry>;
 ```
 
-keyにRunConfig、space、DSL context、generic TのTypeIdは入りません。一runの途中で同ID/offsetに対する意味を変えるwrapperがあるとcache整合性が問題になります。このため`memo_allowed`やstate設計を読む必要があります。memo hitのReplyはcloneされ、value TもCloneを要求します。
+keyにRunConfig、space、DSL context、generic TのTypeIdは入りません。1回のrunの途中で同一のID/offsetに対する意味を変えるwrapperがあると、cache整合性が問題になります。このため`memo_allowed`やstate設計を読む必要があります。memo hitのReplyはcloneされ、value TもCloneを要求します。
 
 ### 18.1 walkthrough 91: repeated lookahead
 <!-- walkthrough -->
 
-同じparser IDをoffset0で二度lookaheadし、packratが有効なら二回目はmemo hitになり得ます。observerはhit/missを数えます。
+同じparser IDをoffset 0で2回lookaheadし、packratが有効なら2回目はmemo hitになり得ます。observerはhit/missを数えます。
 
 ### 18.2 walkthrough 92: cloneとmemo
 <!-- walkthrough -->
@@ -867,39 +867,39 @@ Parser cloneは同IDなのでmemoを共有します。似たclosureを`Parser::n
 ### 18.3 walkthrough 93: offset違い
 <!-- walkthrough -->
 
-同じidentifier parserでもbyte0とbyte10は別MemoKeyです。input contentが同じsubstringでも位置が違えば共有しません。
+同じidentifier parserでも、byte0とbyte10は別のMemoKeyになります。input contentが同じsubstringでも、位置が違えばmemoを共有しません。
 
 ### 18.4 walkthrough 94: type downcast mismatch
 <!-- walkthrough -->
 
-同keyに別Tのentryが入れば`downcast_ref`が失敗しmemo_getはNoneになります。型衝突をstructured errorにせずcache miss風に扱います。正常設計では同ParserIdが一つのTへ固定されることが前提です。
+同じkeyに別の型Tのentryが入っていれば`downcast_ref`が失敗し、memo_getはNoneになります。型衝突をstructured errorにせず、cache missのように扱います。正常な設計では、同じParserIdが一つの型Tへ固定されることが前提です。
 
 ## 19. memo hit/missと型消去の代償
 
-Parser::parseはresource scope後にkeyを作ります。packratかつmemo_allowedならmemo_getし、見つかればhitを記録して即returnします。見つからなければmissを記録します。left recursionを許さない通常経路ではactive setへkeyを入れ、closureを実行し、setから外し、memo_putします。
+Parser::parseはresource scopeの後にkeyを作ります。packratかつmemo_allowedならmemo_getを実行し、見つかればhitを記録して即座にreturnします。見つからなければmissを記録します。left recursionを許さない通常経路では、active setへkeyを入れ、closureを実行してからsetから外し、memo_putします。
 
-memo Replyはvalue、error、rest Inputをclone保持します。大きなAST値を直接Tにするとmemo entryごとのclone/retention costが増えます。Arc node等を使えばcloneは軽くなるが、run終了までmemoが全entryを保持します。Packratの線形時間という説明には、grammar条件とmemory O(parser positions)の代償があります。
+memo Replyはvalue、error、rest Inputをcloneして保持します。大きなAST値を直接Tにすると、memo entryごとのclone/retention costが増えます。Arc node等を使えばcloneは軽くなりますが、run終了までmemoが全entryを保持します。Packratの線形時間という説明には、grammar条件とmemory O(parser positions)の代償があります。
 
 ### 19.1 walkthrough 95: error memo
 <!-- walkthrough -->
 
-失敗Replyもmemoizeされます。同じ位置で同じparserを再試行してもclosureを動かさず同errorをcloneします。state side effectがclosure内にあれば二回目には再現されないため、purityが重要です。
+失敗Replyもmemoizeされます。同じ位置で同じparserを再試行しても、closureを実行せず同じerrorをcloneします。closure内にstate side effectがあると二回目には再現されないため、purityが重要です。
 
 ### 19.2 walkthrough 96: memo budget
 <!-- walkthrough -->
 
-limit到達時、memo_putはentryを入れずbudget errorをstickyにします。直前のReply自体はcallerへ戻り得るがrunnerがbudgetを優先してfailureにします。
+limit到達時、memo_putはentryを追加せず、budget errorをstickyにします。直前のReply自体はcallerへ戻り得ますが、runnerがbudgetを優先してfailureにします。
 
 ### 19.3 walkthrough 97: memory retention
 <!-- walkthrough -->
 
-長い入力で多数位置を試すと、rest InputはArc sourceを共有するがTやerror Stringはentryごとに保持します。source copyゼロとmemo全体memory小は同義でないです。
+長い入力で多数の位置を試すと、rest InputはArc sourceを共有しますが、Tやerror Stringはentryごとに保持されます。source copyがゼロであることと、memo全体のmemory消費が小さいことは同義ではありません。
 
 ## 20. left recursion guardとseed-growing
 
-左再帰とは、parser Aが入力を進める前に再びAを呼ぶ文法です。単純再帰ではstack overflowします。packrat無効またはstrategy Offでactive同keyを検出すると、sourceは`left recursion` errorをcommitted=trueで返します。これが安全guardです。
+左再帰とは、parser Aが入力を進める前に再びAを呼ぶ文法です。単純な再帰ではstack overflowします。packratが無効、またはstrategyがOffの状態でactiveな同じkeyを検出すると、sourceは`left recursion` errorをcommitted=trueで返します。これが安全guardです。
 
-seed-growingは最初にfailure seedをmemoへ置き、Aのbodyを一度実行し、成功が入力を進める限りそのReplyをseedへ更新して再実行します。再帰参照はmemo seedを読み、前回までの最良結果を使います。進行量が増えなくなった固定点で停止し、最も遠く進んだstate/Replyを採用します。
+seed-growingは最初にfailure seedをmemoへ置き、Aのbodyを一度実行します。その後、成功して入力が進む限り、そのReplyでseedを更新して再実行します。再帰参照はmemo seedを読み、前回までの最良結果を使います。進行量が増えなくなった固定点で停止し、最も遠くまで進んだstate/Replyを採用します。
 
 ```mermaid
 stateDiagram-v2
@@ -914,45 +914,45 @@ stateDiagram-v2
     MemoizeFinal --> [*]
 ```
 
-進行量helperはOkならrest.byte_offset、Errならstart_offsetを返します。名前は「消費byte数」風だがabsolute offsetで比較します。最初のbestがstart offsetなら成長なしとして即returnします。Autoではseedが実際に再帰参照されたかused flagを見て、使われなければ通常結果で終えます。
+進行量helperはOkならrest.byte_offset、Errならstart_offsetを返します。名前は「消費byte数」風ですが、absolute offsetで比較します。最初のbestがstart offsetなら成長なしとして即座にreturnします。Autoでは、seedが実際に再帰参照されたかをused flagで確認し、使われなければ通常の結果で終えます。
 
 ### 20.1 walkthrough 98: direct left recursion off
 <!-- walkthrough -->
 
-`expr := expr '+' number | number`をoffset0で呼び、exprがoffset0のまま再入します。active keyを検出しOffならcommitted left-recursion errorとなります。
+`expr := expr '+' number | number`をoffset0で呼び出すと、exprがoffset0のまま再入します。このときactive keyを検出し、Offならcommitted left-recursion errorとなります。
 
 ### 20.2 walkthrough 99: initial seed
 <!-- walkthrough -->
 
-Onではkeyへ空failure seedを置きます。body内の再帰exprはseedを読み、最初はfailureなのでfallback numberが`1`まで進みます。これが最初のbestです。
+Onではkeyへ空のfailure seedを置きます。body内の再帰exprはseedを読み、最初はfailureなのでfallbackのnumberが`1`まで進みます。これが最初のbestです。
 
 ### 20.3 walkthrough 100: second growth
 <!-- walkthrough -->
 
-開始へrestoreしseedに`1`成功を置いてbodyを再実行します。再帰exprが`1`を返し、その後`+2`まで読んでprogressが増えます。bestを`1+2`へ更新します。
+開始時点へrestoreし、seedに`1`の成功結果を置いてbodyを再実行します。再帰exprが`1`を返し、その後`+2`まで読んでprogressが増えます。これによりbestを`1+2`へ更新します。
 
 ### 20.4 walkthrough 101: fixed point
 <!-- walkthrough -->
 
-次回`+`がなければprogressが前回以下となります。loopを止めbest_stateへ戻し、final Replyを通常memoへ置きます。
+次回に`+`がなければ、progressが前回以下となります。そこでloopを止めてbest_stateへ戻し、final Replyを通常のmemoへ置きます。
 
 ### 20.5 walkthrough 102: failure seed used flag
 <!-- walkthrough -->
 
-Autoでbodyが実は左再帰を使わなければseed memoは読まれずused=falseです。追加growth loopを省略します。performance optimizationであり、結果定義と区別します。
+Autoでbodyが実際には左再帰を使わなければ、seed memoは読まれずused=falseとなります。この場合は追加のgrowth loopを省略します。これはperformance optimizationであり、結果の定義とは区別します。
 
 ## 21. snapshot/restore・停止・auto/on/off
 
 seed-growingのsnapshotはinput、diagnostics、DSL/context/LSP、recovered、active/root、recovery counters、lex/layout、meta/observed/CSTをcloneします。一方memo、observer、invocation/backtrack/budget、auto roots、left-recursion memo trackingは含まれません。algorithmが消すべきsemantic side effectと、累積すべきcost/control stateを選別しています。
 
-各growth前にroot以外でmark後に追加したmemoをclearします。古い下位parser結果を残すと、新しいseedでさらに成長できないからです。root key自体はseedとして維持します。loop後はbest_stateをrestoreするため、最後の「進まなかった試行」が残したdiagnostic/CSTを採用しません。
+各growthの前に、root以外でmark後に追加されたmemoをclearします。古い下位parserの結果を残すと、新しいseedでさらに成長できないからです。root key自体はseedとして維持します。loop後はbest_stateをrestoreするため、最後の「進まなかった試行」が残したdiagnostic/CSTは採用しません。
 
-strategy Onは許可rootを広く扱い、Autoはactive同keyを検出したparser IDをauto rootへ登録します。Offはguardします。いずれもleft recursion enabled条件にpackratが必要です。設定でleft_recursion Onだけにしてpackrat falseならseed-growingしません。
+strategy Onは許可rootを広く扱い、Autoはactiveな同じkeyを検出したparser IDをauto rootへ登録します。Offはguardします。いずれもleft recursion enabledの条件にpackratが必要です。設定でleft_recursionをOnにしても、packratがfalseならseed-growingしません。
 
 ### 21.1 walkthrough 103: packrat false + On
 <!-- walkthrough -->
 
-left_recursion settingがOnでも`left_recursion_enabled = packrat_enabled && strategy != Off`なのでfalseになります。active再入をどのguardが止めるかを実装条件で確認し、設定名だけで支持済みと判断しません。
+left_recursion settingがOnでも、`left_recursion_enabled = packrat_enabled && strategy != Off`なのでfalseになります。active再入をどのguardが止めるかを実装条件で確認し、設定名だけで対応済みと判断しません。
 
 ### 21.2 walkthrough 104: best diagnostics
 <!-- walkthrough -->
@@ -962,12 +962,12 @@ left_recursion settingがOnでも`left_recursion_enabled = packrat_enabled && st
 ### 21.3 walkthrough 105: observerは累積
 <!-- walkthrough -->
 
-snapshotにobserverがないため、捨てたgrowth試行のhit/miss/backtrackもprofileへ残ります。profileは最終semantic pathだけでなくalgorithm work量を測ります。
+snapshotにobserverが含まれないため、捨てたgrowth試行のhit/miss/backtrackもprofileへ残ります。profileは最終的なsemantic pathだけでなく、algorithmのwork量を測ります。
 
 ### 21.4 walkthrough 106: budgetは累積
 <!-- walkthrough -->
 
-parser_invocationsも戻りません。seed growthが多ければmax_ast_nodesという名のinvocation budgetへ早く達します。左再帰を使うgrammarではlimit校正が必要です。
+parser_invocationsも戻りません。seed growthが多ければ、max_ast_nodesという名のinvocation budgetへ早く達します。左再帰を使うgrammarではlimitの調整が必要です。
 
 ### 21.5 walkthrough 107: non-growing grammar
 <!-- walkthrough -->
@@ -977,7 +977,7 @@ bodyが空成功だけならbest_progressはstart offsetと等しく、growthせ
 ### 21.6 walkthrough 108: indirect recursion
 <!-- walkthrough -->
 
-A→B→Aの間接左再帰でどのIDがauto rootになり、Bのmemoがclear対象になるかはdirect caseより複雑です。既存testがdirectだけなら間接支持を主張しません。
+A→B→Aの間接左再帰でどのIDがauto rootになり、Bのmemoがclear対象になるかは、direct caseより複雑です。既存testがdirectだけなら、間接左再帰への対応を主張しません。
 
 <a id="parse-cst-meta-observation"></a>
 
@@ -985,17 +985,17 @@ A→B→Aの間接左再帰でどのIDがauto rootになり、Bのmemoがclear�
 
 抽象構文木（AST）は、後段の評価やコード生成に必要な構造だけを残します。たとえば識別子の左右に空白が一つあったか三つあったか、コメントが演算子の前に置かれたか後ろに置かれたかは、通常のASTには不要です。しかしformatter、source-to-source変換、IDEのrename、コメントを保存した自動修正では、その「不要だった情報」が必要になります。具体構文木（CST）は、構文を認識した結果に原文由来のtokenとtriviaを結び付けるための表現です。
 
-`cst.rs`の実装は、一般的な任意階層CST builderより意図的に小さいです。`CstBuilder`が持つのは、確定済み`nodes`、まだ所属先が決まっていない`pending_trivia`、開始位置`start`、最後に追加されたtokenの終端`end`です。開きノード・閉じノードを管理するstackも、grammar ruleごとのbranch構築APIもないです。`push_token`は一つのtokenを、一つの`CstNode`で包みます。最後の`finish`がそれらのtoken nodeを`root`の子へ並べます。この形を先に理解しないと、型名`CstNode`から「式、項、primaryの階層まで自動的に復元される」と読み違えます。
+`cst.rs`の実装は、一般的な任意階層のCST builderより意図的に小さいです。`CstBuilder`が持つのは、確定済みの`nodes`、まだ所属先が決まっていない`pending_trivia`、開始位置`start`、最後に追加されたtokenの終端`end`です。開きノード・閉じノードを管理するstackも、grammar ruleごとのbranch構築APIもありません。`push_token`は一つのtokenを一つの`CstNode`で包みます。最後の`finish`がそれらのtoken nodeを`root`の子へ並べます。この形を先に理解しないと、型名`CstNode`から「式、項、primaryの階層まで自動的に復元される」と読み違えます。
 
-`Token`は`kind`、原文`text`、`Span`を所有します。`Trivia`も`TriviaKind`、`text`、`Span`を所有します。どちらも入力`Arc<str>`へのslice参照ではないので、解析終了後に元入力viewの寿命へ縛られません。一方、文字列を所有値へ移す分だけallocation/copyの費用があり、大きな文書で「CSTを有効にしたときだけ遅い」という症状を考える際の候補になります。型の`Clone`は深い構造を複製し得ます。snapshot/restoreがCST builderをcloneする設計と合わせれば、backtrackingが多いgrammarでの費用はtoken数だけでは決まりません。
+`Token`は`kind`、原文の`text`、`Span`を所有します。`Trivia`も`TriviaKind`、`text`、`Span`を所有します。どちらも入力`Arc<str>`へのslice参照ではないので、解析終了後に元入力viewの寿命に縛られません。一方、文字列を所有値へ移す分だけallocation/copyの費用がかかるため、大きな文書で「CSTを有効にしたときだけ遅い」という症状の原因を考える際の候補になります。型の`Clone`は深い構造を複製し得ます。snapshot/restoreがCST builderをcloneする設計と合わせると、backtrackingが多いgrammarでの費用はtoken数だけでは決まりません。
 
 ### 22.1 pending triviaの所有先
 
-`push_trivia(trivia, trailing)`は、どちらの値でも必ずtriviaを`pending_trivia`へpushします。`trailing == true`で、かつ既存nodeがあれば、同じtriviaのcloneを直前nodeの`trivia_trailing`にもpushします。したがってtrailing指定された空白は、直前tokenの末尾と、次に来るtokenの先頭の双方へ現れ得ます。これは同じobjectを共有するaliasではなく、同値の所有copyを二か所へ載せる「共有付着」です。
+`push_trivia(trivia, trailing)`は、`trailing`がどちらの値でも必ずtriviaを`pending_trivia`へpushします。`trailing == true`で、かつ既存nodeがあれば、同じtriviaのcloneを直前のnodeの`trivia_trailing`にもpushします。したがって、trailing指定された空白は、直前のtokenの末尾と次に来るtokenの先頭の双方に現れ得ます。これは同じobjectを共有するaliasではなく、同値の所有copyを二か所へ載せる「共有付着」です。
 
 次の`push_token`は`mem::take`でpending全体を取り出し、新nodeの`trivia_leading`にします。builder側のpending vectorは空のvectorへ戻ります。tokenのspanとkindはnode用にcloneされ、token自身は`CstChild::Token`へmoveされます。`end`はtoken spanの終端で更新されます。root spanの終端はtriviaの終端ではなく最後のtoken終端なので、末尾コメントまでroot spanが延びるとは限りません。
 
-この付着規則に「コメントは必ず次tokenに属する」「改行は必ず前tokenに属する」という言語意味はないです。callerが`trailing`をどう渡したかと、呼び出し順が結果を決めます。`TriviaKind::Whitespace`、`Comment`、`Layout`は分類を保持するが、kind自体が付着方向を決めません。formatterが独自のコメント所属規則を必要とするなら、このCSTをそのまま意味モデルにせず、spanと行関係から再分類する層が必要です。
+この付着規則に「コメントは必ず次のtokenに属する」「改行は必ず前のtokenに属する」という言語的な意味はありません。callerが`trailing`をどう渡したかと、呼び出し順が結果を決めます。`TriviaKind::Whitespace`、`Comment`、`Layout`は分類を保持しますが、kind自体が付着方向を決めません。formatterが独自のコメント所属規則を必要とするなら、このCSTをそのまま意味モデルにせず、spanと行関係から再分類する層が必要です。
 
 ### 22.2 finishの三つの終わり方
 
@@ -1011,7 +1011,7 @@ A→B→Aの間接左再帰でどのIDがauto rootになり、Bのmemoがclear�
 ### 22.4 walkthrough 110: token間の空白
 <!-- walkthrough -->
 
-`x` token、空白triviaを`trailing=true`、`+` tokenの順に追加します。空白のcloneは`x` node trailingへ入り、元値はpendingを経て`+` node leadingへ入ります。consumerが両方を直列出力すると空白を二重出力します。どちらか一方を正準所有者と決めるか、spanで重複を除く必要があります。
+`x` token、`trailing=true`の空白trivia、`+` tokenの順に追加します。空白のcloneは`x` nodeのtrailingへ入り、元値はpendingを経て`+` nodeのleadingへ入ります。consumerが両方を直列出力すると空白を二重出力します。どちらか一方を正準所有者と決めるか、spanで重複を除く必要があります。
 
 ### 22.5 walkthrough 111: triviaだけの入力
 <!-- walkthrough -->
@@ -1036,7 +1036,7 @@ literal parserが入力を進めてASTを返すがCST token記録をしない場
 ### 23.2 walkthrough 113: 最後のコメントとroot span
 <!-- walkthrough -->
 
-`x //note`をparseし、`x` tokenと末尾commentが記録されたとします。finishでcommentは最後node trailingになるが、root endは`x` token endのままです。consumerがroot spanだけ切り出すとcommentを含めません。trivia spanも読まなければなりません。
+`x //note`をparseし、`x` tokenと末尾commentが記録されたとします。finishでcommentは最後のnodeのtrailingになりますが、root endは`x` token endのままです。consumerがroot spanだけを切り出すと、commentが含まれません。trivia spanも読まなければなりません。
 
 ### 23.3 walkthrough 114: backtrackしたtoken
 <!-- walkthrough -->
@@ -1051,7 +1051,7 @@ registryは`HashMap<ParserId, ParserMeta>`です。`register`はentry APIを使�
 
 これはwrapper combinatorが同じParserIdを引き継ぐか、新IDを得るかを読む理由でもあります。同IDへ異なる名前を登録しても後勝ちにはなりません。表示名が予想外なら、registryの最終状態だけでなく、そのIDを最初にregisterしたconstruction pathを探します。`ParserId::fresh`の発行時点とmetadata decoratorの順序が、UIに出る名称を決めます。
 
-`add_child`はparent entryが存在するときだけ動き、`children.contains`で重複を防いでからpushします。child自体がregistryに存在するかは検証しません。このためdangling child IDを型レベルでは防がず、parent未登録時の呼び出しもerrorではなくno-opです。重複抑止は線形探索なので、子が極端に多い合成parserを何度も登録する場合は二次的な費用になり得るが、通常のgrammar graph規模では順序を保つ単純さが利点になります。
+`add_child`はparent entryが存在するときだけ動き、`children.contains`で重複を防いでからpushします。child自体がregistryに存在するかは検証しません。このためdangling child IDを型レベルでは防がず、parent未登録時の呼び出しもerrorではなくno-opです。重複抑止は線形探索なので、子が極端に多い合成parserを何度も登録する場合は二次的な費用になり得ますが、通常のgrammar graph規模では順序を保つ単純さが利点になります。
 
 `values()`はHashMapのvalues iteratorをそのまま返します。登録順、ID順、名前順は保証しません。debug dumpや生成documentationで順序が必要ならconsumerがsortします。snapshot testにvaluesの生順を固定すると、実行やhash seedの差で不安定になります。これはoperator builderが`IndexMap`で登録順を明示的に保つ設計との重要な対比です。
 
@@ -1064,7 +1064,7 @@ doc stringは診断や可視化に使う説明文であってsource sliceでは�
 ### 24.2 walkthrough 115: 二度目のregister
 <!-- walkthrough -->
 
-ID Pを`Rule, "expr", None`で登録し、後から`Token, "plus", Some("operator")`で登録します。最終kind/nameはRule/exprのまま、token_kindだけoperatorになります。二度目のnameが採用されると仮定したdebug UIは誤ります。
+ID Pを`Rule, "expr", None`で登録し、後から`Token, "plus", Some("operator")`で登録します。最終的なkind/nameはRule/exprのままで、token_kindだけがoperatorになります。二度目のnameが採用されると仮定したdebug UIは誤ります。
 
 ### 24.3 walkthrough 116: parent未登録
 <!-- walkthrough -->
@@ -1074,7 +1074,7 @@ ID Pを`Rule, "expr", None`で登録し、後から`Token, "plus", Some("operato
 ### 24.4 walkthrough 117: docの末尾改行
 <!-- walkthrough -->
 
-`"first  \r\nsecond\t\r\n"`をnormalizeします。行末空白とCRが消え、行間はLF一つになり、末尾newlineは出力されません。これは正規化としては成功だが、入力再現には使えません。
+`"first  \r\nsecond\t\r\n"`をnormalizeします。行末空白とCRが消え、行間はLF一つになり、末尾newlineは出力されません。これは正規化としては成功ですが、入力再現には使えません。
 
 ### 現行補足――Cycle 5追補: parser metadataの順序をIDで固定する {#cycle5-v17-parser-meta-order}
 
@@ -1082,7 +1082,7 @@ ID Pを`Rule, "expr", None`で登録し、後から`Token, "plus", Some("operato
 
 ## 25. observer、profile、debugを「答え」と取り違えない
 
-parser observerは、memo hit/miss、backtrack、rule enter/exitのような実行事実を外へ観測させます。profile出力は、最終ASTの一部ではなく、そこへ到達するために実行した仕事の測定です。前節までに見たとおり、左再帰seed-growingのsnapshotはobserverを巻き戻しません。最終採用されなかったgrowth試行も計数へ残ります。これはprofileがsemantic pathではなくalgorithmic workloadを示すという意味で正しいです。
+parser observerは、memo hit/miss、backtrack、rule enter/exitのような実行事実を外へ観測させます。profile出力は、最終ASTの一部ではなく、そこへ到達するために実行した仕事の測定です。前節までに見たとおり、左再帰seed-growingのsnapshotはobserverを巻き戻しません。最終的に採用されなかったgrowth試行も計数に残ります。これはprofileがsemantic pathではなくalgorithmic workloadを示すという意味で正しいです。
 
 一方、診断調査で「observerに三回出たから、そのruleがASTに三nodeある」と結論してはいけません。backtrack、lookahead、memo miss、左再帰growthにより、同じoffsetの同じparserが複数回観測されます。memo hitならclosure本体を再実行せず結果だけ返す可能性もあります。観測回数、parser invocation budget、AST node数は別の量です。特に`max_ast_nodes`という設定名に対して実装カウンタがparser invocationを数える箇所は、名称と測定対象の差を明記して運用する必要があります。
 
@@ -1091,24 +1091,24 @@ debug環境変数やtraceは、実装分岐を可視化する助けになるが�
 ### 25.1 walkthrough 118: lookaheadの二重観測
 <!-- walkthrough -->
 
-lookaheadでkeywordを確認し、その後本parseでも同じkeyword parserを走らせます。ASTには一tokenでもobserver enterは二回になり得ます。memo設定とID共有によって二回目がhitならclosure実行回数はさらに別になります。
+lookaheadでkeywordを確認し、その後、本parseでも同じkeyword parserを走らせます。AST上は一tokenでも、observer enterは二回になり得ます。memo設定とID共有によって二回目がhitすれば、closure実行回数はさらに別の値になります。
 
 ### 25.2 walkthrough 119: failure branchのprofile
 <!-- walkthrough -->
 
-`attempt(long_form).or(short_form)`でlong_formがほぼ末尾まで進んで失敗し、short_formが成功します。最終ASTはshortだけだがprofileにはlongの費用も含まれます。これはnoiseではなく、遅さを説明する重要な値です。
+`attempt(long_form).or(short_form)`でlong_formがほぼ末尾まで進んで失敗し、short_formが成功します。最終ASTに含まれるのはshortだけですが、profileにはlongの費用も含まれます。これはnoiseではなく、遅さを説明する重要な値です。
 
 <a id="parse-embedded-dsl-graph-context"></a>
 
 ## 26. embedded DSLは入力内にもう一つの入力座標系を作る
 
-embedded parserは、host言語の入力中にある区間を切り出し、別のparserへ渡します。`EmbeddedDslSpec<T>`はDSL ID、開始/終了文字列を持つ`EmbeddedBoundary`、inner `Parser<T>`、任意LSP server、`EmbeddedMode`、`ContextBridge`を所有します。これらは単なるdelimiter parserより広い情報だが、各fieldが宣言されていることと、そのpolicyがこのmoduleで強制されることは区別しなければなりません。
+embedded parserは、host言語の入力中にある区間を切り出し、別のparserへ渡します。`EmbeddedDslSpec<T>`はDSL ID、開始/終了文字列を持つ`EmbeddedBoundary`、inner `Parser<T>`、任意のLSP server、`EmbeddedMode`、`ContextBridge`を所有します。これらは単なるdelimiter parserより広い情報ですが、各fieldが宣言されていることと、そのpolicyがこのmoduleで強制されることは区別しなければなりません。
 
-`EmbeddedBoundary::match_start`と`match_end`は、現在の`remaining()`が指定文字列で`starts_with`なら、その文字列のbyte長だけ`advance`した新しいInputを返します。regex、token boundary、Unicode正規化は介在しません。start/endがUTF-8文字列なので通常の構築ではadvanceは文字境界になるが、空delimiterも型では禁止されていません。空startは常に一致し、空endを`find`すれば最初の位置0になります。builder validationがない以上、caller側のspec検証事項です。
+`EmbeddedBoundary::match_start`と`match_end`は、現在の`remaining()`が指定文字列に対して`starts_with`を満たすなら、その文字列のbyte長だけ`advance`した新しいInputを返します。regex、token boundary、Unicode正規化は介在しません。start/endがUTF-8文字列なので通常の構築ではadvanceは文字境界になりますが、空delimiterも型では禁止されていません。空startは常に一致し、空endを`find`すれば最初の位置0に一致します。builder validationがない以上、caller側のspec検証事項です。
 
 `embedded_dsl`の主要経路は、まずstart prefixを照合します。不一致なら入力を消費していない通常failureです。一致すると`content_start`を記録し、残り文字列に対して`find(end)`を行います。見つかるのは最初のbyte位置であり、escape、quote、nested delimiterを理解しません。たとえばendが`}}`なら、inner DSLのstring literal内にある`}}`も終了とみなします。複雑な境界規則が必要なら、delimiter検索をlanguage-aware scannerへ置き換えるか、境界を表現できる別APIが要ります。
 
-endが見つからなければ、開始delimiterを読んだ後なので`consumed=true`のParseErrorを作ります。一方source上のcommit flagはfalseであり、「消費した失敗」と「cut済み失敗」は別のまま保たれます。error spanはcontent startから入力末尾まで、metadataにはDSL識別や境界情報が付きます。このfailureを外側の`attempt`で包むかどうかによって、host grammarが別解釈へ戻れるかが変わります。
+endが見つからなければ、開始delimiterを読んだ後なので`consumed=true`のParseErrorを作ります。一方source上のcommit flagはfalseであり、「消費した失敗」と「cut済み失敗」は別のまま保たれます。error spanはcontent startから入力末尾までとなり、metadataにはDSL識別や境界情報が付きます。このfailureを外側の`attempt`で包むかどうかによって、host grammarが別解釈へ戻れるかが変わります。
 
 endが見つかれば、その手前を`content` sliceとして取り出します。inner parse用には`ParseState::new(content, outer config clone)`を新しく作ります。ここが座標系の切替点です。inner parserから見えるbyte offset 0は文書先頭ではなく、開始delimiter直後です。lineも1、columnも1から始まります。outerの現在offset、既存memo、CST builder、observer、budget counterをそのまま共有するstate viewではありません。configはcloneされるが、実行状態は分離されます。
 
@@ -1121,17 +1121,17 @@ outer RunConfigの`require_eof`はinner stateにもcloneされるが、embedded�
 ### 26.2 walkthrough 120: 単純な境界
 <!-- walkthrough -->
 
-host入力が`{{x+1}};`、start/endが`{{`/`}}`ならcontentは`x+1`です。inner offset0はhost byte2に対応します。inner成功後のouter restは`;`から始まります。inner Reply restをouter restだと扱うと位置も残量も誤ります。
+host入力が`{{x+1}};`、start/endが`{{`/`}}`ならcontentは`x+1`です。inner offset0はhost byte2に対応します。inner成功後のouter restは`;`から始まります。inner Reply restをouter restとして扱うと、位置も残量も誤ります。
 
 ### 26.3 walkthrough 121: string中の終了記号
 <!-- walkthrough -->
 
-`{{ print("}}") }}`では最初の`}}`がstring中でも`find`に選ばれます。inner contentが途中で切れ、inner parserは未閉鎖stringを報告し得ます。これはinner grammarのbugではなくboundary scannerの能力限界です。
+`{{ print("}}") }}`では、string中にあっても最初の`}}`が`find`に選ばれます。inner contentが途中で切れ、inner parserは未閉鎖stringを報告し得ます。これはinner grammarのbugではなく、boundary scannerの能力限界です。
 
 ### 26.4 walkthrough 122: 終了欠落
 <!-- walkthrough -->
 
-`{{x+1`ではstart一致後にendが見つかりません。failureはconsumedだがcommittedではありません。spanはcontent startからhost EOFということです。outer choiceが右枝を試せるかは`or`のconsumed規則と周囲の`attempt`に従います。
+`{{x+1`ではstart一致後にendが見つかりません。failureはconsumedですが、committedではありません。spanはcontent startからhost EOFまでになります。outer choiceが右枝を試せるかは`or`のconsumed規則と周囲の`attempt`に従います。
 
 ### 26.5 walkthrough 123: innerの部分成功
 <!-- walkthrough -->
@@ -1140,7 +1140,7 @@ content `123 junk`をnumber parserが`123`まで読んで成功します。requi
 
 ## 27. 相対diagnosticをhost座標へ戻し、graphを失わない
 
-inner parserが返す位置はcontent座標なので、そのままIDEへ出すと文書先頭付近へ誤表示されます。`shift_position(base, relative)`はbyteへbase byteを加え、lineへ`relative.line - 1`を加えます。同一inner一行目ではcolumnもbase columnへ`relative.column - 1`を足します。inner二行目以降のcolumnはrelative columnをそのまま使います。開始delimiter後がhost行の途中にある場合だけbase columnが効き、改行後はinnerの列1がhostでも列1になる、という変換です。
+inner parserが返す位置はcontent座標なので、そのままIDEへ出すと文書先頭付近へ誤表示されます。`shift_position(base, relative)`はrelative byteへbase byteを加え、base lineへ`relative.line - 1`を加えます。innerの一行目ではcolumnもbase columnへ`relative.column - 1`を足します。innerの二行目以降のcolumnはrelative columnをそのまま使います。開始delimiterの直後がhost行の途中にある場合だけbase columnが効き、改行後はinnerの列1がhostでも列1になる、という変換です。
 
 `EmbeddedDslGraph::from_parent_path`は親pathをcloneして現在dsl_idをpushします。rootはpath先頭、depthは長さ−1、edgesは隣接pairのwindowsから作ります。親pathが空なら現在IDがroot、depth0、edgeなしになります。このgraphは一般的な任意有向graphではなく、現在nodeまでの一本のpathをedge列へ展開したものです。同じDSL IDを入れ子にすればpathには同じ文字列が複数回現れ、IDだけでnodeを一意に識別できません。
 
@@ -1156,7 +1156,7 @@ hostの3行目column11からcontentが始まり、inner 1行目column4でerror�
 ### 27.2 walkthrough 125: nested graph
 <!-- walkthrough -->
 
-親pathが`[host, sql]`で現在IDがregexなら、pathは`[host, sql, regex]`、root host、depth2、edgeはhost→sqlとsql→regexになります。graphは兄弟sql nodeや過去の別pathを含みません。session全体のgraphが必要ならnodeごとのpathを集約します。
+親pathが`[host, sql]`で現在IDがregexなら、pathは`[host, sql, regex]`、rootはhost、depthは2、edgeはhost→sqlとsql→regexになります。graphは兄弟sql nodeや過去の別pathを含みません。session全体のgraphが必要ならnodeごとのpathを集約します。
 
 ### 27.3 walkthrough 126: diagnosticの二重表示
 <!-- walkthrough -->
@@ -1165,9 +1165,9 @@ inner errorがshiftされ、node diagnosticsとouter state diagnosticsへ複製�
 
 ## 28. ContextBridge、mode、LSPはmetadataだけで完結しない
 
-`ContextBridge`は`Inherit(Vec<String>)`または`Custom(Arc<dyn Fn() + Send + Sync>)`です。型はcustom handlerを共有し並行呼出し可能にするが、handlerの成功/失敗を返す`Result`ではなく、引数も戻り値もないです。このmoduleでstateへbridgeを設定することと、実際に必要な時点でhandlerを呼び、panicを隔離し、context valueを転送することは別です。対象source経路に呼出しが見えなければ、「custom bridgeが実行される」とまでは本巻の証拠から主張しません。
+`ContextBridge`は`Inherit(Vec<String>)`または`Custom(Arc<dyn Fn() + Send + Sync>)`です。型はcustom handlerを共有し並行呼出し可能にしますが、handlerの成功/失敗を返す`Result`ではなく、引数も戻り値もありません。このmoduleでstateへbridgeを設定することと、実際に必要な時点でhandlerを呼び、panicを隔離し、context valueを転送することは別です。対象source経路に呼出しが見えなければ、「custom bridgeが実行される」とまでは本巻の証拠から主張しません。
 
-`EmbeddedMode::ParallelSafe`、`SequentialOnly`、`Exclusive`も、nodeとdiagnostic metadataへ残ります。しかしenumをmatchしてlockやschedulerを動かすコードがこのembedded parse経路にないなら、排他性を宣言しただけで実行順序は変わりません。policy fieldは重要な入力だが、enforcement ownerを見つけるまでsecurity/concurrency保証に昇格させません。これはplugin capability requirementにも通じる読み方です。
+`EmbeddedMode::ParallelSafe`、`SequentialOnly`、`Exclusive`も、nodeとdiagnostic metadataへ残ります。しかしenumをmatchしてlockやschedulerを動かすコードがこのembedded parse経路にないなら、排他性を宣言しただけで実行順序は変わりません。policy fieldは重要な入力ですが、enforcement ownerを見つけるまでsecurity/concurrency保証に昇格させません。これはplugin capability requirementにも通じる読み方です。
 
 LSP serverがspecにあれば、inner parse成功時にrouteが登録され、`has_lsp`がtrueになります。failure時には成功nodeがないため同じ登録結果を期待できません。LSP routeのlifetime、同一IDの上書き、文書close時の解除はembedded node型からは分からず、LSP registry ownerを追う課題です。ここで保証できるのは、成功経路がroute登録を試み、その有無をboolに写す接続までです。
 
@@ -1176,7 +1176,7 @@ outer stateのDSL stackを扱う補助経路は、親IDをpushし、処理後に
 ### 28.1 walkthrough 127: Exclusiveを二つ起動
 <!-- walkthrough -->
 
-二つのspecがExclusiveを持つだけでは、このparser関数内にmutex取得はないです。caller schedulerがmodeを読まなければ並列実行され得ます。enum値の存在を排他実装の証拠にしません。
+二つのspecがExclusiveを持つだけでは、このparser関数内にmutex取得はありません。caller schedulerがmodeを読まなければ並列実行され得ます。enum値の存在を排他実装の証拠にしません。
 
 ### 28.2 walkthrough 128: custom bridgeのpanic
 <!-- walkthrough -->
@@ -1186,13 +1186,13 @@ Custom handlerが将来呼ばれpanicした場合、`Fn()`はerror値を返せ�
 ### 28.3 walkthrough 129: failureとLSP
 <!-- walkthrough -->
 
-inner parserが診断付きで失敗します。位置shiftとouter diagnostic反映は必要だが、成功nodeの`has_lsp`は得られません。エラー編集中にもlanguage serviceを動かしたい設計なら、route登録をparse成功へ結び付ける現在の境界を再検討します。
+inner parserが診断付きで失敗します。位置shiftとouter diagnostic反映は必要ですが、成功nodeの`has_lsp`は得られません。エラー編集中にもlanguage serviceを動かしたい設計なら、route登録をparse成功へ結び付ける現在の境界を再検討します。
 
 <a id="parse-operator-builder-expression"></a>
 
 ### 現行補足――Cycle 5追補: EmbeddedModeをmetadataから実行制約へ移す {#cycle5-v17-embedded-mode-guard}
 
-`EmbeddedDslSpec.mode`は以前から`ParallelSafe`、`SequentialOnly`、`Exclusive`を区別し、診断metadataにも名前を残していたということです。しかし`embedded_dsl`の中心は最終的に`spec.parser.parse(&mut embedded_state)`を直接呼ぶだけで、modeはschedulerへ影響しなかったということです。宣言と実行が分離した典型例です。
+`EmbeddedDslSpec.mode`は以前から`ParallelSafe`、`SequentialOnly`、`Exclusive`を区別し、診断metadataにも名前を残していました。しかし`embedded_dsl`の中心は最終的に`spec.parser.parse(&mut embedded_state)`を直接呼ぶだけで、modeはschedulerへ影響しませんでした。宣言と実行が分離した典型例です。
 
 現行はparse直前にglobal coordinatorからRAII guardを得ます。`ParallelSafe`はexclusive ownerがいなければ入れます。`SequentialOnly`は同じ`dsl_id`を所有する別threadがいる間だけ待つため、異なる直列DSL同士まで不必要に一列化しません。`Exclusive`は現在threadが既に持つ再入分を除き、他threadのactive executionが0になるまで待ちます。nested embedded parserが同threadでguardを取り直せることは、親子DSLの実行に必要です。
 
@@ -1202,11 +1202,11 @@ stateはactive総数、thread別depth、DSL別sequential owner、exclusive owner
 
 演算子優先順位の実装には二つの層があります。`op_builder.rs`の`OpBuilder`は、priority、fixity、token文字列を集め、検証済み`OpTable`とRunConfig用JSONを作る宣言層です。`combinator.rs`の`ExprOpLevel<T>`と`expr_builder`は、実際のoperator parserとAST構築関数を合成する実行層です。この二つを同一視すると、OpTableへ`"+"`を登録しただけでliteral parserやAST加算関数まで作られる、と誤解してしまいます。
 
-`FixitySymbol`はPrefix、Postfix、InfixLeft、InfixRight、InfixNonassoc、Ternaryの六種で、`keyword()`はDSL表記を返します。`OpBuilder`内部は`IndexMap<i64, LevelDefinition>`であり、priorityごとに一つのfixityしか持てません。同priorityへ同fixityを再登録すればtoken列へ追記するが、別fixityなら`LevelConflict`になります。この制約は`ExprOpLevel`が一level内に複数fixity vectorを持つこととの設計差です。宣言DSLではpriorityをfixityごとに分ける必要があるが、実行型は複合levelを表現できます。
+`FixitySymbol`はPrefix、Postfix、InfixLeft、InfixRight、InfixNonassoc、Ternaryの六種で、`keyword()`はDSL表記を返します。`OpBuilder`内部は`IndexMap<i64, LevelDefinition>`であり、priorityごとに一つのfixityしか持てません。同priorityへ同fixityを再登録すればtoken列へ追記しますが、別fixityなら`LevelConflict`になります。この制約は`ExprOpLevel`が一level内に複数fixity vectorを持つこととの設計差です。宣言DSLではpriorityをfixityごとに分ける必要がありますが、実行型は複合levelを表現できます。
 
 通常のprefix/postfix/infixはtoken列が空なら`EmptyTokenList`で拒否されます。ternaryはhead/midのちょうど二文字列を一組とし、個数が違えば`InvalidTernaryTokenCount`になります。同じternary priorityを再登録すると新しいpairが追加されます。文字列自体が空か、互いにprefix関係か、別priorityで重複しているかはここでは検証しません。したがってbuilder成功は「構文的なcollection条件を満たした」ことを示し、grammarの曖昧性がないことまでは示しません。
 
-`build(self)`はbuilderをconsumeします。IndexMap entryを登録順付きの中間値へ変え、priority降順、同priorityなら登録順でsortします。ただし同priority異fixityは事前に拒否されるため、同priorityの複数entryは通常存在しません。出力`OpTable`は高priorityから並びます。`to_run_config_extension`は各levelをJSON objectへし、`operator_table` arrayを返します。fixity文字列はcolonなしの`prefix`等、ternary operatorは二文字列arrayになります。
+`build(self)`はbuilderをconsumeします。IndexMap entryを登録順付きの中間値へ変え、priority降順、同priorityなら登録順でsortします。ただし同priority異fixityは事前に拒否されるため、同priorityの複数entryは通常存在しません。出力`OpTable`は高priorityから並びます。`to_run_config_extension`は各levelをJSON objectに変換し、`operator_table` arrayを返します。fixity文字列はcolonなしの`prefix`等、ternary operatorは二文字列arrayになります。
 
 このJSONは実行parserの完全な直列化ではありません。AST関数closure、space parser、operand labelは含まれません。後段のoverride decoderが主にfixity順とcommit flagを読むだけなら、token文字列やpriorityがすべて実行時再構築へ使われるとは限りません。producerが書くfieldとconsumerが読むfieldを対で確認するのが、configuration source読解の基本です。
 
@@ -1245,24 +1245,24 @@ JSONに`fixity: "infix_middle"`があってもdecodeはerrorを返さずskipし�
 ### 30.2 walkthrough 134: commitのcamelCase
 <!-- walkthrough -->
 
-snake_caseがなければ`commitOperators`も読みます。両方あれば先の`commit_operators`が優先されます。config structの値よりRunConfig override boolが優先され、falseは明示的にPreserveへ戻します。
+snake_caseがなければ`commitOperators`も読みます。両方ある場合は`commit_operators`が優先されます。config structの値よりRunConfigのoverride boolが優先され、falseの場合は明示的にPreserveへ戻します。
 
 ### 30.3 walkthrough 135: 一部だけの並替え
 <!-- walkthrough -->
 
-prefix、二つのinfix、postfix levelがありoverrideが`[postfix]`だけなら、postfix queue先頭は先頭へ出ります。残るprefix/infixの順は元levels全体の安定順ではなくbucket iterationの影響を受けます。再現性調査では完全overrideかどうかを記録します。
+prefix、二つのinfix、postfixの各levelがあり、overrideが`[postfix]`だけなら、postfix queueの先頭が先頭へ出ます。残るprefix/infixの順序は、元のlevels全体の安定順ではなくbucket iterationの影響を受けます。再現性調査では完全overrideかどうかを記録します。
 
 ## 31. prefix、postfix、infix、ternaryをclosureの適用順で読む
 
 `apply_prefix_postfix`はprefix parserを`many`で先に集め、core termを一つparseし、postfix parserを`many`で集めます。prefix関数は収集順をreverseしてfoldし、postfix関数は入力順のままfoldします。入力`--x!!`ならprefixが左からp1,p2、postfixがq1,q2として、値は概念的に`q2(q1(p1(p2(x))))`になります。最もtermに近いprefixが先に作用し、最も右のpostfixが最後に作用します。
 
-`build_level`はCommitOperators時、各operator parserを`p.then(cut_here()).map(...)`で包みます。cutはoperatorが成功した直後に置かれるため、その後operandが欠けたfailureをcommittedにする狙いです。operator parser自身が失敗した場合にはcutへ到達しません。commitが「このlevelへ入った瞬間」ではなく「operator認識後」であることが、代替grammarへ戻れる範囲を決めます。
+`build_level`はCommitOperators時に、各operator parserを`p.then(cut_here()).map(...)`で包みます。cutはoperatorが成功した直後に置かれ、その後にoperandが欠けたときのfailureをcommittedにする狙いがあります。operator parser自身が失敗した場合にはcutへ到達しません。commitが「このlevelへ入った瞬間」ではなく「operator認識後」であることが、代替grammarへ戻れる範囲を決めます。
 
-infixはchoiceを作った後、infixlがあれば`chainl1`、なければinfixr、さらに無ければinfixnを選ぶif/else chainです。一つのExprOpLevelに複数種のinfix vectorが同時にあれば、優先順位はinfixl > infixr > infixnとなり、後二者は使われません。通常は`split_by_fixity`やcaller構築規約で分離される想定でも、型は混在を許します。nonassoc helperはtermの後にoperator+termを高々一回optionalにするため、同じlevelの連鎖を受け付けない方向だが、余り入力の扱いとrequire_eofによって最終診断が変わります。
+infixはchoiceを作った後、infixlがあれば`chainl1`、なければinfixr、さらになければinfixnを選ぶif/else chainです。一つのExprOpLevelに複数種のinfix vectorが同時にあれば、優先順位はinfixl > infixr > infixnとなり、後二者は使われません。通常は`split_by_fixity`やcaller構築規約で分離される想定でも、型は混在を許します。nonassoc helperはtermの後にoperator+termを高々一回optionalにするため、同じlevelの連鎖を受け付けない方向ですが、余り入力の扱いとrequire_eofによって最終診断が変わります。
 
 ternaryは`OnceLock<Parser<T>>`をArcで共有し、自己参照parserを構築します。condition termの後、ternary opを選び、head、true branch term、mid、false branch recursive parserを読みます。false側に同じternary parserを使うので右結合になります。operatorがなければ`or(ok(cond))`で単純termへ戻ります。
 
-ただし現行`ternary_choice`の選択parserを詳細に読むと、level内opsをloopしつつ、各`op_parser`は入力を照合せず即座にそのop cloneを空成功で返します。したがって複数ternary descriptorがあっても最初のdescriptorが常に選ばれ、そのdescriptorのhead/mid parserが後段で実際に照合されます。最初のheadが合わないと、選択段階で次descriptorへ進むのではなく、全ternary適用がfallback conditionへ戻る可能性があります。commentの「最初にマッチしたもの」と実コードの「最初を返してからmatchする」には差があります。これは断定的に仕様bugと決める前にtestを追加すべき候補だが、source読解上は隠してはいけません。
+ただし現行`ternary_choice`の選択parserを詳細に読むと、level内のopsをloopしつつも、各`op_parser`は入力を照合せず即座にそのopのcloneを空成功で返します。したがって複数ternary descriptorがあっても最初のdescriptorが常に選ばれ、そのdescriptorのhead/mid parserが後段で実際に照合されます。最初のheadが合わないと、選択段階で次のdescriptorへ進むのではなく、ternary適用全体がfallback conditionへ戻る可能性があります。commentの「最初にマッチしたもの」と実コードの「最初を返してからmatchする」には差があります。これは断定的に仕様bugと決める前にtestを追加すべき候補ですが、source読解上は隠してはいけません。
 
 ### 31.1 walkthrough 136: prefixの順
 <!-- walkthrough -->
@@ -1290,13 +1290,13 @@ prefix `-`を符号反転、`~`をbit反転として`-~x`をparseします。収
 
 `plugin.rs`は88行の薄い公開面であり、plugin artifactの読込、署名、sandbox、bundle整合性を再実装しません。`register_plugin`は新しい`PluginLoader`を作って`register_manifest`へ委譲し、`register_bundle`もloaderのbundle登録へpolicyとともに委譲します。したがってparse facadeを通した登録の挙動を理解するには、ここで入口とerror変換を確認した後、実ownerであるruntime plugin moduleへ移ります。本巻のtargetは接続点であり、plugin subsystem全体の完全解説を重複させません。
 
-`PluginCapabilityRequirement`はcapability ID、`StageRequirement`、required effect文字列列を所有します。`with_capabilities(required, parser)`はglobal `CapabilityRegistry::registry()`を得て、requirementsを入力順に一つずつ`verify_capability_stage`へ渡します。すべて成功すれば元のparser値をそのまま返します。wrapper parserを作ってparse時ごとに再検証する関数ではありません。
+`PluginCapabilityRequirement`はcapability ID、`StageRequirement`、required effect文字列の列を所有します。`with_capabilities(required, parser)`はglobal `CapabilityRegistry::registry()`を得て、requirementsを入力順に一つずつ`verify_capability_stage`へ渡します。すべて成功すれば元のparser値をそのまま返します。wrapper parserを作ってparse時ごとに再検証する関数ではありません。
 
 この時点差は重要です。capability registryが後から変化しても、すでに`with_capabilities`を通過したparserへ自動revoke checkは入りません。反対にconstruction時に不足していれば、parser本体を一度も実行せずerrorになります。security policyとして十分かはcapability registryのlifetimeとmutation規約次第で、関数名だけからcontinuous enforcementを推測しません。
 
-複数requirementの途中で失敗すればそこでreturnし、後続は検証しません。返るerrorは最初の失敗であり、全不足capabilityのaggregateではありません。入力順を変えれば表面化する最初の診断が変わり得ます。`plugin_failure_diagnostic_code`はPolicyViolation、IntegrityFailure、CompatibilityFailure、RuntimeFailureをそれぞれ安定した四文字列へ写し、`plugin_error_diagnostic_code`はPluginErrorからclassへ分類して同じmapを使います。詳細messageと安定codeを分ける設計です。
+複数requirementの途中で失敗すればそこでreturnし、後続は検証しません。返るerrorは最初の失敗であり、全不足capabilityのaggregateではありません。入力順を変えれば表面化する最初の診断が変わり得ます。`plugin_failure_diagnostic_code`はPolicyViolation、IntegrityFailure、CompatibilityFailure、RuntimeFailureをそれぞれ安定した四つの文字列へ写し、`plugin_error_diagnostic_code`はPluginErrorからclassへ分類して同じmapを使います。詳細messageと安定codeを分ける設計です。
 
-integration testがstage mismatchをfail closedとして確認していても、それはregistry verificationの一経路を支持します。実artifact load、悪意あるnative code隔離、署名chain、全effect組合せは別ownerと別test matrixです。薄いfacadeほど「testが通った範囲」と「委譲先を含む大きな主張」の境界を明記します。
+integration testがstage mismatchをfail closedとして確認していても、それはregistry verificationの一経路を支持するにとどまります。実artifact load、悪意あるnative code隔離、署名chain、全effect組合せは別ownerと別test matrixです。薄いfacadeほど「testが通った範囲」と「委譲先を含む大きな主張」の境界を明記します。
 
 ### 32.1 walkthrough 140: requirementなし
 <!-- walkthrough -->
@@ -1317,33 +1317,33 @@ integration testがstage mismatchをfail closedとして確認していても、
 
 ### 現行補足――RDEPETH追補: plugin ABIとembedded parserの共有境界 {#rdepeth-v17-plugin-embedding}
 
-WASM pluginは`reml.bytes.v1`、entrypoint allowlist、長さ・memory・fuel・trapを検査し、公開MIRからinvokeできます。native test doubleは実loaderから分離され、未選定platformではfail-closeします。埋め込みparserの結果は`reml.embedding-map/1`でhost/localへ双方向投影し、generationとnested segment identityを失いません。
+WASM pluginでは`reml.bytes.v1`、entrypoint allowlist、長さ・memory・fuel・trapを検査し、公開MIRからinvokeできます。native test doubleは実loaderから分離され、未選定platformではfail-closeします。埋め込みparserの結果は`reml.embedding-map/1`でhost/localへ双方向投影し、generationとnested segment identityを失いません。
 
 ## 33. FFIでは型安全の代わりに所有権表が必要になる
 
-`ffi.rs`はRust parser APIをC ABIへ橋渡しする5,000行超のtargetです。`reml_parse_parser_t`、`reml_parse_rec_cell_t`、`reml_parse_run_config_t`、`reml_parse_error_t`はzero-sized private fieldを持つopaque宣言で、C側は中身をdereferenceせずhandleとして扱います。ところが実pointerの背後はすべて同じallocation方式ではありません。parser/rec cellはArc、ParseErrorやconfig/builderはBoxまたはstatic参照です。型名がopaqueでもrelease規約は統一されていません。
+`ffi.rs`はRust parser APIをC ABIへ橋渡しする5,000行超のtargetです。`reml_parse_parser_t`、`reml_parse_rec_cell_t`、`reml_parse_run_config_t`、`reml_parse_error_t`はzero-sized private fieldを持つopaque宣言で、C側は中身をdereferenceせずhandleとして扱います。ところが、実pointerの背後にあるallocation方式はすべて同じではありません。parser/rec cellはArc、ParseErrorやconfig/builderはBoxまたはstatic参照です。型名がopaqueでもrelease規約は統一されていません。
 
-`reml_string_t`はdata pointerとsigned i64 length、`reml_parse_result_t`はvalue pointerとdiagnostics pointerだけを持ちます。resultにrest、consumed、committed、diagnostic countはないです。Rustの豊かなParseResultをC境界で縮約するため、どの情報が落ちるかを公開契約として把握する必要があります。
+`reml_string_t`はdata pointerとsigned i64 length、`reml_parse_result_t`はvalue pointerとdiagnostics pointerだけを持ちます。resultにはrest、consumed、committed、diagnostic countがありません。Rustの豊かなParseResultをC境界で縮約するため、どの情報が落ちるかを公開契約として把握する必要があります。
 
-`ParseValue(*mut c_void)`はReml runtime valueへのraw pointerをcopy可能な小さなwrapperにし、unsafeでSend/Syncを実装します。compilerはpointer先のlifetime、参照count、並行アクセスを検証できません。`Debug`と`PartialEq`はruntime type tagを読み、int/float/bool/char/stringだけでなくarray、record、ADTをraw layoutへcastして再帰的に辿ります。tagと実layoutが食い違うpointer、解放済みpointer、cycleを含むcontainerでは、安全なRust value同様の保証はないです。unsafe implは安全性を生み出すものではなく、hostへobligationを移す宣言です。
+`ParseValue(*mut c_void)`はReml runtime valueへのraw pointerを包むcopy可能な小さなwrapperで、unsafeでSend/Syncを実装します。compilerはpointer先のlifetime、参照count、並行アクセスを検証できません。`Debug`と`PartialEq`はruntime type tagを読み、int/float/bool/char/stringだけでなくarray、record、ADTをraw layoutへcastして再帰的に辿ります。tagと実layoutが食い違うpointer、解放済みpointer、cycleを含むcontainerでは、安全なRust valueと同様の保証はありません。unsafe implは安全性を生み出すものではなく、hostへobligationを移す宣言です。
 
-parser constructorは`Arc<FfiParser>`を`Arc::into_raw`してhandleにします。`parser_from_ptr`はstrong countを一つincrementし、`Arc::from_raw`で一時handleを復元し、その中のFfiParserをcloneして返します。一時Arcはscope末尾でdropされるため、increment分と相殺され、元handleのstrong countは保持されます。返ったFfiParser cloneは内部Parser closureを共有するが、外側Arc handleそのものをcallerへ返してはいません。
+parser constructorは`Arc<FfiParser>`を`Arc::into_raw`してhandleにします。`parser_from_ptr`はstrong countを一つincrementし、`Arc::from_raw`で一時handleを復元し、その中のFfiParserをcloneして返します。一時Arcはscope末尾でdropされるため、increment分と相殺され、元handleのstrong countは保持されます。返されたFfiParser cloneは内部Parser closureを共有しますが、外側のArc handleそのものをcallerへ返してはいません。
 
-公開retainは`Arc::increment_strong_count`、releaseは`Arc::decrement_strong_count`を直接呼びます。nullはno-opだが、異種handleを渡す、retainされていないpointerを二度releaseする、最後のreleaseと別threadの利用をraceさせる行為は未定義動作になり得ます。C header/API documentationは「constructorで1 owner、copy時retain、各ownerが一度release」を明文化すべきです。
+公開retainは`Arc::increment_strong_count`、releaseは`Arc::decrement_strong_count`を直接呼びます。nullはno-opですが、異種handleを渡す、retainされていないpointerを二度releaseする、最後のreleaseと別threadの利用をraceさせるといった行為は未定義動作になり得ます。C header/API documentationでは「constructorで1 owner、copy時retain、各ownerが一度release」を明文化すべきです。
 
-ParseErrorは`Box::into_raw`で返します。`parse_error_ref_from_ptr`はborrowするが、`parse_error_from_ptr`は`Box::from_raw`でconsumeします。公開error releaseもBoxを回収します。どの関数がborrowし、どの関数がconsumeするかを名前だけで判断せず実装を見ます。precedence builderもBoxだがparser handle型へcastされ、build時にconsumeされる特殊handleです。同じC型pointerに見えてparser releaseを呼べばallocation型を取り違える危険があります。
+ParseErrorは`Box::into_raw`で返します。`parse_error_ref_from_ptr`はborrowしますが、`parse_error_from_ptr`は`Box::from_raw`でconsumeします。公開error releaseもBoxを回収します。どの関数がborrowし、どの関数がconsumeするかは名前だけで判断せず、実装を見ます。precedence builderもBoxですが、parser handle型へcastされ、build時にconsumeされる特殊handleです。同じC型pointerに見えるからといってparser releaseを呼ぶと、allocation型を取り違える危険があります。
 
 ### 33.1 文字列decoderとlegacy fallback
 
-`string_from_ptr`はpointer自体がnullなら空文字を返します。構造体pointerはalignmentされていない可能性を考慮し`read_unaligned`で値copyし、`AbiStrInput`でdata/lengthを検証してlossy UTF-8 decodeします。不正な負length等でdecodeが失敗すると空文字へfallbackします。invalid UTF-8はreplacement characterを含むowned Stringになり得ます。入力エラーと正当な空文字が同じ結果に畳まれるため、厳密ABI validationが必要な入口では別途error channelが要ります。
+`string_from_ptr`はpointer自体がnullなら空文字を返します。構造体pointerはalignmentされていない可能性を考慮して`read_unaligned`で値copyし、`AbiStrInput`でdata/lengthを検証してlossy UTF-8 decodeします。不正な負length等でdecodeが失敗すると空文字へfallbackします。invalid UTF-8はreplacement characterを含むowned Stringになり得ます。入力エラーと正当な空文字が同じ結果に畳まれるため、厳密なABI validationが必要な入口では、別途error channelが要ります。
 
-runtime valueからの`string_from_value`はまずtype tagがSTRINGか確認し、unboxしたsliceを同じくlossy decodeします。非string/nullはNone、decode errorもNoneだが、invalid byteそのものはlossy成功になる場合があります。stringをCへ返すhelperはVecのbuffer pointerを取り出して`mem::forget`します。本module内の対応するbuffer releaseが見えない経路では、外部runtime boxが所有を引き継ぐのか、別allocator APIが解放するのかを確認しなければなりません。少なくともこのhelper単独から対称解放を証明できません。
+runtime valueからの`string_from_value`はまずtype tagがSTRINGか確認し、unboxしたsliceを同じくlossy decodeします。非string/nullはNone、decode errorもNoneですが、invalid byteそのものはlossy成功になる場合があります。stringをCへ返すhelperはVecのbuffer pointerを取り出して`mem::forget`します。本module内の対応するbuffer releaseが見えない経路では、外部runtime boxが所有を引き継ぐのか、別allocator APIが解放するのかを確認しなければなりません。少なくともこのhelper単独からは対称解放を証明できません。
 
 ### 33.2 array、list、recordのdecoder
 
-list decoderはtagがARRAYなら`AbiSliceInput`でitems pointerとsigned lengthを検証し、失敗時は空vectorへfallbackします。それ以外はpointerを`reml_list_node_t`として、null tailまでraw linked listを辿ります。後者にはcycle detectionやnode count上限がなく、壊れたtailは無限loopまたはinvalid dereferenceになり得ます。type tagで「list node」を確かめる分岐でもないので、host ABIの形が前提です。
+list decoderはtagがARRAYなら`AbiSliceInput`でitems pointerとsigned lengthを検証し、失敗時は空vectorへfallbackします。それ以外の場合はpointerを`reml_list_node_t`とみなし、null tailまでraw linked listを辿ります。後者にはcycle detectionやnode count上限がなく、壊れたtailがあると無限loopまたはinvalid dereferenceになり得ます。type tagで「list node」を確かめる分岐でもないので、host ABIの形が前提です。
 
-record fieldはindex文字列を作り`reml_field_access`へ渡す経路と、private layoutへcastしてfield_count/valuesを読む経路があります。コメントprofile等のdecoderはfield indexがschemaのsorted orderであることを前提にする箇所があります。たとえばcomment pairはend、nested、startの順に読みます。source language上の宣言順ではなくABI schema順が正準なら、producerとconsumerの両側を同時に変更しなければなりません。
+record fieldの読み取りには、index文字列を作り`reml_field_access`へ渡す経路と、private layoutへcastしてfield_count/valuesを読む経路があります。コメントprofile等のdecoderには、field indexがschemaのsorted orderであることを前提とする箇所があります。たとえばcomment pairはend、nested、startの順に読みます。source language上の宣言順ではなくABI schema順が正準なら、producerとconsumerの両側を同時に変更しなければなりません。
 
 ### 33.3 walkthrough 143: retainしたalias
 <!-- walkthrough -->
@@ -1353,7 +1353,7 @@ constructorでhandle Hを得て別ownerへ渡す前にretainします。owner A/
 ### 33.4 walkthrough 144: 負の文字列長
 <!-- walkthrough -->
 
-data null、length -1の構造体をstring_from_ptrへ渡します。Abi decoder失敗は空Stringへ畳まれ、parserは空入力をparseします。ABIエラー診断はresultへ自動で出ないです。このlegacy fallbackを互換契約としてtestが固定しています。
+data null、length -1の構造体をstring_from_ptrへ渡します。Abi decoder失敗は空Stringへ畳まれ、parserは空入力をparseします。ABIエラー診断はresultへ自動で出ません。このlegacy fallbackを互換契約としてtestが固定しています。
 
 ### 33.5 walkthrough 145: cycle list
 <!-- walkthrough -->
@@ -1364,7 +1364,7 @@ list nodeのtailが自分自身を指すと、while loopはnullへ到達しま�
 
 `decode_linked_list_nodes`はvisited address setとnode limitを持ちます。nodeを読む前に同じaddressが既出なら`Cycle`、値数が上限へ達したら`NodeLimitExceeded`を返します。self-cycle、複数node cycle、上限ちょうど/超過、正常順序を別fixtureで検査します。array representationも負length、null/nonzero、alignmentを共通ABI adapterで検査し、listとarrayのどちらも無制限な`Vec`構築へ進みません。
 
-既定上限65,536は「その件数なら常に安全」という意味ではなく、一foreign valueがruntimeを無限走査・無限allocationへ導くことを防ぐresource policyです。任意addressがreadableかはRustだけで証明できず、Safety節はcaller obligationとして残ります。cycle detectionとpointer validityを混同しないという本巻の警告は、実装後も有効です。
+既定上限65,536は「その件数なら常に安全」という意味ではなく、1つのforeign valueがruntimeを無限走査・無限allocationへ導くことを防ぐresource policyです。任意addressがreadableかはRustだけで証明できず、Safety節はcaller obligationとして残ります。cycle detectionとpointer validityを混同しないという本巻の警告は、実装後も有効です。
 
 FFI wrapper側ではpointer結果に`FfiOwnershipContract`を要求し、allocator domainとdestructor、nullability、success/error/callback transferを一組でvalidateします。正常返却だけでなく、executor失敗やcallback失敗で一時allocationが誰に残るかをledger化したということです。ABI inventoryとparity checkerは、この局所契約をheader/Rust/native exportのrepository横断検査へ接続します。
 
@@ -1374,47 +1374,47 @@ FFI wrapper側ではpointer結果に`FfiOwnershipContract`を要求し、allocat
 
 `parse_aggregates`はtypedef付き・named・anonymous structとenumを先に収集し、その名前集合をfunction parameterの型解決へ渡します。struct fieldはsource宣言順とReml型、enum variantは明示または連番の判別値としてmanifestへ残ります。生成`.reml`にもrepr(C)契約commentと型宣言を置き、その後に`extern "C"`関数を描画します。
 
-一方、union、bitfield、非整数enum式を推測しません。unsupported aggregateまたはunresolved includeが一件でもあれば、functionだけの部分生成物を書かずrun全体を失敗させます。`compile_commands`のdefineは簡易conditional preprocessingへ、include pathはquoted include解決へ使われます。これはclang frontendの代替ではなく、受理できるsubsetと拒否する境界をmanifest/diagnosticで説明できる段階です。
+一方、union、bitfield、非整数enum式は推測しません。unsupported aggregateまたはunresolved includeが一件でもあれば、functionだけの部分生成物を書かずrun全体を失敗させます。`compile_commands`のdefineは簡易conditional preprocessingへ、include pathはquoted include解決へ使われます。これはclang frontendの代替ではなく、受理できるsubsetと拒否する境界をmanifest/diagnosticで説明できる段階です。
 
 ### 現行補足――Cycle 4追補: parse FFI v2 envelopeとbuffer owner {#cycle4-v17-parse-ffi-v2}
 
-legacy `reml_parse_run`はvalueとdiagnosticsの二pointerだけを返します。null parser、invalid UTF-8、grammar failure、streaming backend未接続をcallerが構造的に区別する余地が小さいです。既存symbolを壊さず、Cycle 4では`reml_parse_run_v2`と`reml_parse_run_stream_v2`を追加しました。
+legacy `reml_parse_run`はvalueとdiagnosticsの二つのpointerだけを返すため、null parser、invalid UTF-8、grammar failure、streaming backend未接続をcallerが構造的に区別する余地が限られます。そこでCycle 4では、既存symbolを壊さずに`reml_parse_run_v2`と`reml_parse_run_stream_v2`を追加しました。
 
-v2 envelopeは`abi_version=2`、status、value、diagnostics、diagnostic_countを持ちます。statusはOk、ParseError、InvalidParser、InvalidInput、CapabilityUnavailableを分けます。入力の`reml_string_t`はcall中だけborrowし、null/length/UTF-8をstrictに検査します。invalid bytesを空文字列としてparserへ渡しません。
+v2 envelopeは`abi_version=2`、status、value、diagnostics、diagnostic_countを持ちます。statusではOk、ParseError、InvalidParser、InvalidInput、CapabilityUnavailableを区別します。入力の`reml_string_t`はcall中だけborrowし、null/length/UTF-8をstrictに検査します。invalid bytesを空文字列としてparserへ渡しません。
 
-返却用parse stringは`Box<[u8]>`としてowner registryへ登録し、`reml_parse_string_release`がpointer identityで一度だけ回収します。同じ値を二度releaseするとfalseになり、未知pointerをallocatorへ渡しません。ここでnative `reml_box_string`へ移したbufferはruntime objectの参照count ownerに属するため、parse string releaseと混ぜないです。見た目が同じ`reml_string_t`でも、borrowed input、parse-owned output、native boxed payloadでは解放者が違います。
+返却用parse stringは`Box<[u8]>`としてowner registryへ登録し、`reml_parse_string_release`がpointer identityで一度だけ回収します。同じ値を二度releaseするとfalseを返し、未知のpointerをallocatorへ渡しません。ここでnative `reml_box_string`へ移したbufferはruntime objectの参照count ownerに属するため、parse string releaseと混ぜません。見た目が同じ`reml_string_t`でも、borrowed input、parse-owned output、native boxed payloadでは解放者が異なります。
 
-現行v2のdiagnostic_countはlegacy内部結果を包むため0/1です。複数diagnostic配列を返すには、配列object自体のrelease symbolと各要素のlifetimeを含むversioned list ABIが要ります。この残件を「count fieldがあるから対応済み」とは扱いません。streaming unavailableも同様にcapability statusで明示し、未接続機能を空成功へ見せません。
+現行v2のdiagnostic_countはlegacy内部結果を包むため0/1です。複数diagnostic配列を返すには、配列object自体のrelease symbolと各要素のlifetimeを含むversioned list ABIが必要です。この残件を「count fieldがあるから対応済み」とは扱いません。streaming unavailableも同様にcapability statusで明示し、未接続機能を空成功に見せません。
 
 ### 現行補足――RIECH現行版追補
 
-公開AOTでは`bind_library -> bind_fn -> F64 call`がrepository sentinelと`libm/cos`を実行します。Rust注入executorはtest doubleでありproduction証拠ではありません。pointer/length、ownership、callback、unloadはscalar成功から一般化せず、owner・再開条件・最初のfixture付きdeferredです。
+公開AOTでは`bind_library -> bind_fn -> F64 call`がrepository sentinelと`libm/cos`を実行します。Rust注入executorはtest doubleであり、productionの証拠ではありません。pointer/length、ownership、callback、unloadはscalar成功から一般化せず、owner・再開条件・最初のfixtureを付けたdeferredです。
 
 ## 34. FFI combinator、再帰cell、runnerの情報圧縮
 
 FFI combinator群はraw handleを`parser_from_ptr`でRust Parserへ戻し、`then`、`or`、`many`、`recover`等の本体へ委譲し、新しいFfiParser handleを返します。null入力に対する方針はAPIごとにnull、unit parser、failure parserなどを取り得るため、一括して「null-safe」と呼びません。callbackを受けるmap/and_then/operatorは`reml_call`へraw pointerとargument arrayを渡します。Rust型境界を越えたcallbackがpanicするか、nullを返すか、参照countをどう移すかはadapter規約が担います。
 
-`RecCell`は`Mutex<Option<FfiParser>>`をArcで共有し、先にplaceholder parserを作って後からtargetをsetできます。これはC ABIで再帰grammarを組み立てるためのindirectionです。cell parser実行時にlockしてtargetをcloneし、lockを解放してから実parserを呼ぶので、再帰中ずっとmutexを保持する設計ではありません。unset cellを実行した場合のfailure、二度setの扱い、cell handleのretain/releaseを個別に確認します。mutex poisonはinnerへ復帰する方針の箇所があり、panicの事実を完全なfailure isolationと同一視しません。
+`RecCell`は`Mutex<Option<FfiParser>>`をArcで共有し、先にplaceholder parserを作って後からtargetをsetできます。これはC ABIで再帰grammarを組み立てるためのindirectionです。cell parser実行時にlockしてtargetをcloneし、lockを解放してから実parserを呼ぶので、再帰中ずっとmutexを保持する設計ではありません。unset cellを実行した場合のfailure、二度setした場合の扱い、cell handleのretain/releaseを個別に確認します。mutex poisonはinnerへ復帰する方針の箇所があり、panicの事実を完全なfailure isolationと同一視しません。
 
-precedence FFIはさらに所有権が特殊です。precedence constructorが`Box<PrecedenceBuilder>`をparser opaque pointerへcastして返し、level callback中は一時`Box<LevelBuilder>`をraw pointerで渡します。callback終了後に回収し、levelをbuilderへ積みます。buildは元builder pointerを`Box::from_raw`でconsumeし、expr parser handleへ変えます。一度buildしたpointerを再利用または通常parser releaseへ渡してはいけません。この違いをC型だけで防げないため、typestate的なAPI documentationが必要です。
+precedence FFIはさらに所有権が特殊です。precedence constructorが`Box<PrecedenceBuilder>`をparser opaque pointerへcastして返し、level callback中は一時的な`Box<LevelBuilder>`をraw pointerで渡します。callback終了後にそれを回収し、levelをbuilderへ積みます。buildは元のbuilder pointerを`Box::from_raw`でconsumeし、expr parser handleへ変えます。一度buildしたpointerを再利用したり、通常のparser releaseへ渡したりしてはいけません。この違いはCの型だけでは防げないため、typestate的なAPI documentationが必要です。
 
-`reml_parse_run`はparser handleをcloneし、inputをlossy decoderでString化し、config nullならstatic default、非nullならRunConfig pointerとしてborrowします。入力budgetを前検査し、Rust `combinator::run`を呼びます。Rust resultのdiagnosticsが複数でも、C resultのdiagnostics fieldへ入れるのは最初のParseErrorをBox化したpointerだけです。valueはParseValueのraw pointer、失敗はnullということです。成功値がnull/unit表現を使う場合との区別はABI規約に依存します。
+`reml_parse_run`はparser handleをcloneし、inputをlossy decoderでString化し、configがnullならstatic defaultを使い、非nullならRunConfig pointerとしてborrowします。入力budgetを事前検査し、Rust `combinator::run`を呼びます。Rust resultのdiagnosticsが複数でも、C resultのdiagnostics fieldへ入れるのは最初のParseErrorをBox化したpointerだけです。valueは成功時にParseValueのraw pointer、失敗時にnullとなります。成功値がnull/unit表現を使う場合との区別はABI規約に依存します。
 
-`run_with_cst`も同様だが、成功時はAST pointerをcanonicalizeし、CstNodeをruntime側handle storeへ預け、その整数handleをboxして、二field record `[ast, cst]`を作ります。CSTそのもののtree pointerをCへ直接渡すのではありません。record field名schemaやCST handle release APIをconsumerは別途知る必要があります。diagnosticはやはり最初の一件です。
+`run_with_cst`も同様ですが、成功時はAST pointerをcanonicalizeし、CstNodeをruntime側handle storeへ預け、その整数handleをboxして、二field record `[ast, cst]`を作ります。CSTそのもののtree pointerをCへ直接渡すのではありません。consumerはrecord field名schemaやCST handle release APIを別途知る必要があります。diagnosticはやはり最初の一件です。
 
-`diagnostics_first_message`はresult diagnosticsをParseError pointerとしてborrowし、messageを`reml_string_t`へします。このreturned bufferの所有規約も文字列helperのallocation方針と合わせて確認します。result struct自体にdiagnostic list countがない以上、この関数名どおり最初だけがABI surfaceです。
+`diagnostics_first_message`はresult diagnosticsをParseError pointerとしてborrowし、messageを`reml_string_t`へ変換します。このreturned bufferの所有規約も文字列helperのallocation方針と合わせて確認します。result struct自体にdiagnostic list countがない以上、この関数名どおり最初の一件だけがABI surfaceです。
 
-streaming entry `run_stream`と`resume`はsymbolが存在するが、feederやcontinuationを使わず、value nullと`runtime.capability.unavailable` messageのParseErrorを返します。これは未実装をsilent successやnull-onlyにせずfail closedで示すguardです。symbol availabilityをfeature availabilityと同一視せず、診断code/messageまたはcapability negotiationを読みます。
+streaming entryの`run_stream`と`resume`はsymbolが存在しますが、feederやcontinuationを使わず、nullのvalueと`runtime.capability.unavailable` messageのParseErrorを返します。これは未実装をsilent successやnull-onlyにせずfail closedで示すguardです。symbol availabilityをfeature availabilityと同一視せず、診断code/messageまたはcapability negotiationを読みます。
 
 ### 34.1 walkthrough 146: null parser run
 <!-- walkthrough -->
 
-runへnull parserを渡すとvalue/diagnosticsともnullのresultになります。ParseError handleすらないため、callerが「diagnostics nullなら成功」と判定すると誤ります。valueとdiagnosticsの組合せ契約が必要です。
+runへnull parserを渡すとvalue/diagnosticsともにnullのresultになります。ParseError handleすらないため、callerが「diagnosticsがnullなら成功」と判定すると誤ります。valueとdiagnosticsの組合せ契約が必要です。
 
 ### 34.2 walkthrough 147: 複数回復診断
 <!-- walkthrough -->
 
-Collect modeでRust resultに三診断があってもFFI diagnosticsは先頭一件だけです。FFI consumerから三件を列挙するAPIはこのresult layoutにないです。Rust APIの回復能力とC表示能力を分けて評価します。
+Collect modeでRust resultに三つの診断があっても、FFI diagnosticsは先頭一件だけです。FFI consumerから三件を列挙するAPIはこのresult layoutにはありません。Rust APIの回復能力とC表示能力を分けて評価します。
 
 ### 34.3 walkthrough 148: CST handle
 <!-- walkthrough -->
@@ -1429,7 +1429,7 @@ dynamic linkerが`reml_std_parse_run_stream`を見つけてもstreaming runtime�
 ### 34.5 walkthrough 150: callbackのnull返却
 <!-- walkthrough -->
 
-operator callback wrapperは`reml_call`結果がnullならunit ParseValueへfallbackします。host callbackの失敗と意図したunitを区別するerror channelはないです。ASTが突然unitになる症状ではcallback pointer、arity、return ownershipを先に調べます。
+operator callback wrapperは`reml_call`の結果がnullならunit ParseValueへfallbackします。host callbackの失敗と意図したunitを区別するerror channelはありません。ASTが突然unitになる症状ではcallback pointer、arity、return ownershipを先に調べます。
 
 ## 35. representative testを「仕様の例」ではなく「支持範囲」として読む
 
@@ -1439,13 +1439,13 @@ sourceを理解した後はtestへ戻り、自分の解釈が実行証拠と一�
 
 `many_reports_empty_success_body`は空成功bodyを無限反復せずerrorにする停止条件を固定します。`chainl1_is_left_associative`と`chainr1_is_right_associative`は同じdigit/operator列から異なる畳込みをassertします。ここで確認されるのはbinary chain helperであり、prefix/postfix、mixed fixity、ternary、RunConfig reorderを含むexpr_builder全体ではありません。operator subsystemのtest gapを「chain testがあるから十分」と埋めません。
 
-左再帰testはrecursive grammarをRecCell等で構築し、seed-growingがexpressionをparseする代表経路を支持します。direct caseが通ることは重要だが、間接recursion、nullable recursion、複数root、budget境界、memo型衝突を網羅しません。profile testsはpackrat/backtrack metricsが有効時に集まり、defaultではprofileが無効であることを分けています。default設定を明示したnegative testは、機能testと同じくらい契約上価値があります。
+左再帰testはrecursive grammarをRecCell等で構築し、seed-growingがexpressionをparseする代表経路を支持します。direct caseが通ることは重要ですが、間接recursion、nullable recursion、複数root、budget境界、memo型衝突は網羅しません。profile testsはpackrat/backtrack metricsが有効時に集まり、defaultではprofileが無効であることを分けています。default設定を明示したnegative testは、機能testと同じくらい契約上価値があります。
 
 recovery群はdefault無効、Collectでsync tokenへ進むこと、committed failureも回復できること、default/insert/context action metadata、FixIt、nested panic block、notes、max recoveries、max resync bytesを個別にassertします。回復は分岐が多いため、一つの巨大scenarioより小さいtestの集合が原因局所化に向きます。一方、nested/overlapping sync、Unicode大規模入力、CSTとの相互作用、回復後のmemo再利用は追加matrix候補です。
 
 ### 35.1 embedded testsの読み分け
 
-`parse_embedded.rs`は単純なboundary成功、end欠落、child errorのsource DSL設定、空入力でstart boundary error、親IDの成功/失敗metadata、nested graph path、LSP route graphを分けています。成功testがASTとrestを、failure testがmessage/metadata/spanを、nested testがpath/depth/edgeをassertする構成なら、embeddedの座標変換とgraphの理解を具体化できます。
+`parse_embedded.rs`は単純なboundary成功、end欠落、child errorのsource DSL設定、空入力でのstart boundary error、親IDの成功/失敗metadata、nested graph path、LSP route graphを分けています。成功testがASTとrestを、failure testがmessage/metadata/spanを、nested testがpath/depth/edgeをassertする構成なら、embeddedの座標変換とgraphの理解を具体化できます。
 
 それでも、delimiter escape、empty delimiter、同一dsl ID再帰、inner partial success、mode scheduler、Custom handler invocation/panic、EmbeddedNode CSTはtest名一覧に現れません。これは直ちに不具合という意味ではなく、現在の動的証拠がその主張を支持しないという意味です。本書の「未保証」は悲観ではなく、次に追加すべきtestを指す索引です。
 
@@ -1460,7 +1460,7 @@ parse testには少なくとも、開始入力、config差分、期待value/rest
 ### 35.4 walkthrough 151: test名よりassertを見る
 <!-- walkthrough -->
 
-`embedded_dsl_registers_lsp_routes_with_graph_path`が通っても、routeが文書closeで解除されるassertがなければlifetime保証ではありません。test bodyでregistryのどのfieldを読むかまで確認します。
+`embedded_dsl_registers_lsp_routes_with_graph_path`が通っても、routeが文書closeで解除されることを確かめるassertがなければlifetime保証ではありません。test bodyでregistryのどのfieldを読むかまで確認します。
 
 ### 35.5 walkthrough 152: negative default
 <!-- walkthrough -->
@@ -1471,17 +1471,17 @@ parse testには少なくとも、開始入力、config差分、期待value/rest
 
 ここまでの部品を一つの読解caseへまとめます。host文書に`query {{ price * qty + tax }}`というembedded式があり、operator tableはprefix、乗算、加算、ternaryを定義し、plugin capabilityでdecimal演算を許可し、C ABI callerがCST付き結果を受け取るとします。このcaseの目的は新しい実装を提案することではなく、owner境界を跨ぐとき情報がどう変形するかを追うことです。
 
-最初のhost parserはInputのArc sourceとoffset viewを持ち、`query` keywordを読みます。token parserがCST記録を行えばkeyword tokenと後続spaceがbuilderへ入ります。embedded startへ到達するとouter stateのDSL pathを基にspecが実行され、最初の`}}`までがcontentとなります。inner stateは`price * qty + tax`を新しいoffset0入力として持ち、outer memo/profile/CSTと同じものを自動共有しません。
+最初のhost parserはInputのArc sourceとoffset viewを持ち、`query` keywordを読みます。token parserがCST記録を行えばkeyword tokenと後続spaceがbuilderへ入ります。embedded startへ到達するとouter stateのDSL pathを基にspecが実行され、最初の`}}`までがcontentとなります。inner stateは`price * qty + tax`を新しいoffset 0の入力として持ち、outerのmemo/profile/CSTと同じものを自動共有しません。
 
-inner expr_builderはRunConfig overrideをdecodeします。OpTable producerがpriorityとtokenをJSONへ入れていても、consumerがfixity順だけを読むなら、実際のoperator parser closureは事前のExprOpLevelから来ります。乗算levelと加算levelをどの順にwrapするかでASTが決まります。`*`と`+`がCommitOperatorsなら、operator後にrhsが欠けた場合はcommit failureとなり、別のhost interpretationへ簡単には戻りません。
+inner expr_builderはRunConfig overrideをdecodeします。OpTable producerがpriorityとtokenをJSONへ入れていても、consumerがfixity順だけを読むなら、実際のoperator parser closureは事前のExprOpLevelから来ます。乗算levelと加算levelをどの順にwrapするかでASTが決まります。`*`と`+`がCommitOperatorsなら、operator後にrhsが欠けた場合はcommit failureとなり、別のhost interpretationへ簡単には戻りません。
 
 `with_capabilities`はこのparse呼出しの内側で毎回gateするのではなく、parserを構成する地点でdecimal capabilityのstage/effectを検証して元parserを返します。registryがその後変わる運用なら再検証ownerを別に定めます。plugin registration成功とdecimal capability検証成功も別eventです。
 
 inner parseが`price * + tax`で失敗したとします。`*`成功後のrhsでerrorとなり、位置はinner byte位置で作られます。embedded layerがcontent startをbaseにhost座標へshiftし、DSL graph metadataを付け、node/outer diagnosticsへ写します。recoveryがCollectなら同期点までskipしてreplacement ASTを返せるが、FFI runnerは最終diagnosticsの先頭しかC resultへ載せません。
 
-CST付きrunnerが成功値を得ると、AST pointerとCST store integer handleを二field recordへします。しかしembedded nodeの`cst`が現経路でNoneなら、outer CSTにembedded内部tokenがどの粒度で含まれるかは記録接続次第です。「run_with_cstを呼んだ」だけではinner sourceの完全CSTを保証しません。C callerはrecordからASTとhandleを正しいschema順で取り出し、各handle/valueの所有規約に従います。
+CST付きrunnerが成功値を得ると、AST pointerとCST store integer handleを二field recordへまとめます。しかしembedded nodeの`cst`が現経路でNoneなら、outer CSTにembedded内部tokenがどの粒度で含まれるかは記録接続次第です。「run_with_cstを呼んだ」だけではinner sourceの完全CSTを保証しません。C callerはrecordからASTとhandleを正しいschema順で取り出し、各handle/valueの所有規約に従います。
 
-この横断caseから分かるのは、単一の`parse`という動詞の中に少なくとも六つの座標・所有面があることです。outer Input、inner Input、Reply rest、CST span、shift済みdiagnostic、FFI raw pointerです。bug reportが「位置がずれた」「値がnull」「演算子が弱い」だけでは、どの面の問題か特定できません。各境界で入力値と出力値を表にして追うと、調査対象を一targetへ絞れます。
+この横断caseから分かるのは、単一の`parse`という動詞の中に少なくとも六つの座標・所有面があることです。outer Input、inner Input、Reply rest、CST span、shift済みdiagnostic、FFI raw pointerです。bug reportが「位置がずれた」「値がnull」「演算子が弱い」だけでは、どの面の問題か特定できません。各境界で入力値と出力値を表にして追うと、調査対象を一つのtargetへ絞れます。
 
 ### 36.1 walkthrough 153: 正常経路のowner handoff
 <!-- walkthrough -->
@@ -1491,12 +1491,12 @@ source Arcはouter Inputが共有し、innerはcontentから新stateを作りま
 ### 36.2 walkthrough 154: 二番目のerrorが見えない
 <!-- walkthrough -->
 
-Collect recoveryで`*`後と`+`後の二errorを得ても、Rust outer resultには二件、FFI resultには先頭一件となります。IDEがRust APIを使う場合とforeign hostがC ABIを使う場合で表示能力が異なります。
+Collect recoveryで`*`後と`+`後の二つのerrorを得ても、Rust outer resultには二件入るのに対し、FFI resultには先頭一件となります。IDEがRust APIを使う場合とforeign hostがC ABIを使う場合で表示能力が異なります。
 
 ### 36.3 walkthrough 155: operator overrideの誤解
 <!-- walkthrough -->
 
-JSONのpriorityを入れ替えたがfixity array順が同じなら、decode consumerがpriorityを読まず挙動が変わらない可能性があります。producer JSONだけを見ず`decode_operator_table_override`のread setを確認します。
+JSONのpriorityを入れ替えてもfixity array順が同じなら、decode consumerがpriorityを読まず挙動が変わらない可能性があります。producer JSONだけを見ず`decode_operator_table_override`のread setを確認します。
 
 ## 37. 症状からsourceへ戻る診断術
 
@@ -1528,32 +1528,32 @@ expr_builderは各parse時にinner parserを再構築します。RunConfig overr
 
 overrideが一部fixityだけを指定していないかを確認します。reorder後の残余bucketはHashMap iteration順です。全fixity/levelを明示した入力でも同fixityが複数queueにある場合は指定回数を確認します。debug logは補助にし、実際のASTを複数processで比較するtestを作ります。
 
-同一levelへinfixl/infixr/infixnが混在していればif/elseで一種だけ選ばれます。OpBuilder経由ならsame priority conflictで混在しにくいが、ExprOpLevel直接構築やsplit前には可能です。priorityの数値とwrap順も合わせて調べます。
+同一levelにinfixl/infixr/infixnが混在していればif/elseで一種だけ選ばれます。OpBuilder経由ならsame priority conflictで混在しにくいが、ExprOpLevel直接構築やsplit前には可能です。priorityの数値とwrap順も合わせて調べます。
 
 ### 37.6 「二番目のternaryだけ認識されない」
 
-ternary descriptor選択parserがtokenをmatchする前に最初のopを空成功で返すことを確認します。単一ternary testが通っても複数descriptor selectionを支持しません。二種類のheadを逆順にしたtestを追加し、期待する「最初にmatchしたもの」ならchoiceをhead parse込みで構築する修正候補を検討します。
+ternary descriptor選択parserがtokenをmatchする前に最初のopを空成功で返すことを確認します。単一ternary testが通っても複数descriptor selectionを支持しません。二種類のheadを逆順にしたtestを追加し、期待する動作が「最初にmatchしたもの」ならchoiceをhead parse込みで構築する修正候補を検討します。
 
 ### 37.7 「embedded blockが文字列の途中で切れる」
 
-inner lexerより先に`remaining.find(end)`を見ます。quote/escape/nesting-awareでないため、end textの最初の出現が境界です。boundaryを一時的に衝突しにくい文字列へ変えて症状が消えるなら有力です。恒久対応はinner grammar情報を境界scannerへどう渡すかというAPI設計になります。
+inner lexerより先に`remaining.find(end)`を見ます。quote/escape/nesting-awareでないため、end textの最初の出現が境界になります。boundaryを一時的に衝突しにくい文字列へ変えて症状が消えるなら、この原因が有力です。恒久対応は、inner grammar情報を境界scannerへどう渡すかというAPI設計になります。
 
 ### 37.8 「Exclusiveなのに同時実行された」
 
-EmbeddedModeを読むscheduler/enforcerをsource全体で探します。nodeへ値が保存されるだけなら宣言metadataです。call siteがmodeを無視して並列spawnしていないか、同一dsl ID単位か全DSL単位かを確認します。enumのdocumentationだけをlock存在の証拠にしません。
+EmbeddedModeを読むscheduler/enforcerをsource全体で探します。nodeへ値が保存されるだけなら宣言metadataにすぎません。call siteがmodeを無視して並列spawnしていないか、同一dsl ID単位か全DSL単位かも確認します。enumのdocumentationだけをlockが存在する証拠にはしません。
 
 ### 37.9 「FFIではdiagnosticが一件しか出ない」
 
-Rust recoveryの問題ではなく`reml_parse_run`の`.diagnostics.first()`によるprojectionである可能性が高いです。C ABIにlist handleを追加する、別列挙APIを設ける、現互換surfaceでは先頭のみと明記する、のどれを選ぶかはABI versioning課題です。既存fieldの意味を黙ってlist pointerへ変えるとold callerを壊します。
+Rust recoveryの問題ではなく、`reml_parse_run`の`.diagnostics.first()`によるprojectionである可能性が高いです。C ABIにlist handleを追加する、別の列挙APIを設ける、現互換surfaceでは先頭のみと明記する、のいずれを選ぶかはABI versioningの課題です。既存fieldの意味を黙ってlist pointerへ変えるとold callerを壊します。
 
 ### 37.10 「FFI呼出し後にcrashまたはleakする」
 
-pointer種別ごとにconstructor、retain、borrow、consume、releaseを時系列へ書きます。parser ArcとParseError Box、precedence builder Box、CST store handle、Reml value refcountを別色で扱います。SCC2-ED2のnative object refcountは32bit atomicで、retainはrelaxed、最後のrelease判定はacquire-release fetch-subの直前値で行います。これでcounter更新競合は閉じるが、誤ったowner対応、循環参照、foreign allocator、invalid pointerは別問題として残ります。null fallbackがerrorを隠していないか、string bufferの解放ownerがあるか、linked listがcycle/invalid tailでないかも調べます。Miriがforeign runtimeを直接扱えなくても、pure Rust owner helperのunit testとASan対応host harnessを分けて作れます。
+pointer種別ごとにconstructor、retain、borrow、consume、releaseを時系列に書き出します。parser ArcとParseError Box、precedence builder Box、CST store handle、Reml value refcountを別色で扱います。SCC2-ED2のnative object refcountは32bit atomicで、retainはrelaxed、最後のrelease判定はacquire-release fetch-subの直前値で行います。これでcounter更新競合は防げますが、誤ったowner対応、循環参照、foreign allocator、invalid pointerは別問題として残ります。null fallbackがerrorを隠していないか、string bufferの解放ownerがあるか、linked listにcycleやinvalid tailがないかも調べます。Miriがforeign runtimeを直接扱えなくても、pure Rust owner helperのunit testとASan対応host harnessを分けて作れます。
 
 ### 37.11 walkthrough 156: symptom mapを一段ずつ狭める
 <!-- walkthrough -->
 
-「parseが失敗する」から始めず、value nullか、diagnostics nullか、Rust APIでも再現するか、embedded外でも再現するか、overrideなしでも再現するかを順に切ります。境界を一つ外すたびtarget候補が減ります。
+「parseが失敗する」から始めず、valueがnullか、diagnosticsがnullか、Rust APIでも再現するか、embedded外でも再現するか、overrideなしでも再現するかを順に切り分けます。境界を一つ外すたびにtarget候補が減ります。
 
 ### 37.12 walkthrough 157: debug outputを外して再現
 <!-- walkthrough -->
@@ -1568,7 +1568,7 @@ REML_PARSE_DEBUGを有効にするとtimingや出力量が変わります。最�
 
 現行InputはArc sourceとusize offsetを持ち、remaining sliceはoffsetがUTF-8境界であることを前提にします。代替案はconstructor/advanceをprivate化し、`ByteBoundary`のような検証済みnewtypeを通さなければoffsetを作れないようにすることです。外部byte countを受けるAPIは`Result<Input, BoundaryError>`を返し、panicをParseErrorへ投影できます。
 
-利点はunsafeでないcallerにも境界不変条件が型で見えること、fuzzでinvalid offsetを扱いやすいことです。欠点は高頻度advanceの分岐、既存APIのsignature変更、ASCII fast path設計です。prefix一致後の既知lenのように安全性を局所証明できる内部経路にはunchecked helperを限定し、public ABIでは必ずvalidateする折衷もあります。
+利点は、unsafeでないcallerにも境界不変条件が型で見えることと、fuzzでinvalid offsetを扱いやすいことです。欠点は、高頻度なadvanceでの分岐、既存APIのsignature変更、ASCII fast path設計です。prefix一致後の既知lenのように安全性を局所証明できる内部経路に限定してunchecked helperを使い、public ABIでは必ずvalidateする折衷もあります。
 
 ### 38.2 Replyに失敗restを持たせるか
 
@@ -1578,73 +1578,73 @@ REML_PARSE_DEBUGを有効にするとtimingや出力量が変わります。最�
 
 ### 38.3 transactional ParseState
 
-attemptが入力だけを戻し、左再帰が広いsnapshotを使う非対称を整理する代替は、state mutationをtransaction logへ記録し、combinatorごとにcommit/rollbackする設計です。CST token push、diagnostic追加、DSL stack、meta child追加をundo可能なoperationにします。大きなVec/HashMapをcloneするsnapshotより差分が小さくなる可能性があります。
+attemptが入力だけを戻し、左再帰が広いsnapshotを使う非対称を整理する代替案は、state mutationをtransaction logへ記録し、combinatorごとにcommit/rollbackする設計です。CST token push、diagnostic追加、DSL stack、meta child追加をundo可能なoperationにします。大きなVec/HashMapをcloneするsnapshotより差分が小さくなる可能性があります。
 
-しかしmemo/observer/budgetのようにrollbackすべきでない累積stateもあります。全fieldをtransaction化するとprofileが最終pathだけになり、resource limitをbacktrackで回避できる穴が生じります。semantic state、control state、accounting stateの三分類を型または別structで表し、transaction対象を明示する必要があります。
+しかしmemo/observer/budgetのようにrollbackすべきでない累積stateもあります。全fieldをtransaction化するとprofileが最終pathだけになり、resource limitをbacktrackで回避できる穴が生じます。semantic state、control state、accounting stateの三分類を型または別structで表し、transaction対象を明示する必要があります。
 
 ### 38.4 typed memo arena
 
-現行memoはParserId/offset等をkeyに型消去valueを保存し、取得時downcastします。代替はparser constructionごとにtyped slotを割り当てるarena、または`Parser<T>`が型固有memo table handleを持つ設計です。型衝突をcompile-timeまたはslot boundaryで減らせるが、heterogeneous parser graphを一stateで扱うためのerasureはどこかに残ります。
+現行memoはParserId/offset等をkeyに型消去valueを保存し、取得時にdowncastします。代替案は、parser constructionごとにtyped slotを割り当てるarena、または`Parser<T>`が型固有のmemo table handleを持つ設計です。型衝突をcompile-timeまたはslot boundaryで減らせますが、heterogeneous parser graphを単一のstateで扱うためのerasureはどこかに残ります。
 
 ParserId wrap、parallel fresh ID、runごとのexpr parser再構築も同時に考えます。IDを単なるu32からprocess-wide 64-bitへ広げるだけの小変更と、stable grammar node IDをconstruction graphから付ける大変更は分けて評価します。memo hit率の測定なしに複雑なarenaへ移るべきではありません。
 
 ### 38.5 recoveryをscanner protocolにする
 
-現在のrecoveryはsync parserを一文字ずつ試し、必ず進むこととbyte上限で停止します。代替はlexerがtoken boundary列を提供し、recoveryがtoken単位でskipするprotocolです。comment/string中のsync文字を誤認しにくく、large inputで速くなります。一方、lexer自体が壊れている場合やscannerless grammarでは使えません。
+現在のrecoveryはsync parserを一文字ずつ試し、必ず前進することとbyte上限によって停止します。代替案は、lexerがtoken boundary列を提供し、recoveryがtoken単位でskipするprotocolです。comment/string中のsync文字を誤認しにくく、large inputで速くなります。一方、lexer自体が壊れている場合やscannerless grammarでは使えません。
 
-両者を統合するなら、`RecoveryCursor`が次candidate位置を返し、char scanner、token scanner、delimiter-aware scannerを実装できる形が考えられます。candidateが同じoffsetを返したときの停止、budget accounting、CST skipped trivia/error node記録をprotocolに含めます。単にsync parserを高速化するだけではghost state問題を解きません。
+両者を統合するなら、`RecoveryCursor`が次のcandidate位置を返し、char scanner、token scanner、delimiter-aware scannerを実装できる形が考えられます。candidateが同じoffsetを返したときの停止、budget accounting、CST skipped trivia/error node記録をprotocolに含めます。単にsync parserを高速化するだけではghost state問題は解決しません。
 
 ### 38.6 lossless CSTの二つの方向
 
-第一案は入力sourceをrootが丸ごとArc共有し、token/trivia nodeはspanだけを持つslice-based CSTです。原文round-tripは未cover gapもsource sliceから復元でき、text copyを減らせます。しかしsource lifetimeがCST lifetimeになり、編集差分や複数documentを跨ぐnode移動が難しくなります。
+第一案は、入力sourceをrootが丸ごとArc共有し、token/trivia nodeはspanだけを持つslice-based CSTです。原文round-tripでは未cover gapもsource sliceから復元でき、text copyを減らせます。しかしsource lifetimeがCST lifetimeになり、編集差分や複数documentを跨ぐnode移動が難しくなります。
 
-第二案は現在のowned textを維持し、record APIをすべてのconsume primitiveへ集約します。入力offsetが進むたびcoverage intervalを記録し、finish時にgapがあればerror nodeまたはraw triviaとして補います。完全性を動的に検証できるが、lookahead/backtrackのtransactionと重複付着規則が複雑になります。どちらでも「lossless」のproperty testを契約に入れ、成功例の目視だけで済ませません。
+第二案は現在のowned textを維持し、record APIをすべてのconsume primitiveへ集約します。入力offsetが進むたびにcoverage intervalを記録し、finish時にgapがあればerror nodeまたはraw triviaとして補います。完全性を動的に検証できますが、lookahead/backtrackのtransactionと重複付着規則が複雑になります。どちらの案でも「lossless」のproperty testを契約に入れ、成功例の目視だけで済ませません。
 
-trailing triviaを前後nodeへcloneする現方式は便利だが、直列化の正準面が曖昧です。edge objectとしてtoken間triviaを一か所に持ち、前後nodeがindexで参照する案なら重複出力を防げます。ただしpublic CstNode shapeを変えるmigrationが必要になります。
+trailing triviaを前後nodeへcloneする現方式は便利ですが、直列化の正準面が曖昧です。edge objectとしてtoken間triviaを一か所に持ち、前後nodeがindexで参照する案なら重複出力を防げます。ただしpublic CstNode shapeを変えるmigrationが必要になります。
 
 ### 38.7 deterministic metadataとoperator reorder
 
-ParseMetaRegistryのvaluesを決定順にしたいだけなら、APIでsorted iteratorを追加するのが小さい変更です。HashMapをIndexMapへ置換すると登録順を保存できるが、最初のregisterが正準という規約とconstruction nondeterminismをそのまま可視化する可能性があります。documentation生成ではname/IDで明示sortする方が目的に合うこともあります。
+ParseMetaRegistryのvaluesを決定順にしたいだけなら、APIにsorted iteratorを追加するのが小さい変更です。HashMapをIndexMapへ置換すると登録順を保存できますが、最初のregisterが正準という規約やconstruction nondeterminismをそのまま可視化する可能性があります。documentation生成ではname/IDで明示的にsortする方が目的に合うこともあります。
 
-operator reorderは残余bucketをHashMap values順にせず、元level indexとsplit suborderを各partへ持たせ、overrideで選ばれなかったものを元順でstable appendできます。さらにoverrideをfixity列ではなくlevel ID/priority列にすれば同fixity複数levelを一意に指定できます。既存JSON互換のため、旧fieldをdecodeした後にwarningを出し、新schemaを優先する段階移行が必要です。
+operator reorderでは、残余bucketをHashMap values順にせず、元level indexとsplit suborderを各partへ持たせることで、overrideで選ばれなかったものを元順でstable appendできます。さらにoverrideをfixity列ではなくlevel ID/priority列にすれば、同fixityの複数levelを一意に指定できます。既存JSON互換のため、旧fieldをdecodeした後にwarningを出し、新schemaを優先する段階移行が必要です。
 
 ### 38.8 ternary selectionを実matchへ結び付ける
 
-複数ternaryを正しく選ぶ最小修正は、descriptorを空成功で返すparserをchoiceするのではなく、各descriptorのhead parserを実行してdescriptorとhead消費済み状態を返すことです。ただし`apply_ternary`もheadをparseしているため、二重consumeを避けて構造を変える必要があります。たとえばoperator parserのvalueを`(build, mid)`にし、headはchoice段階で消費します。
+複数ternaryを正しく選ぶ最小修正は、descriptorを空成功で返すparserをchoiceするのではなく、各descriptorのhead parserを実行してdescriptorとhead消費済み状態を返すことです。ただし`apply_ternary`もheadをparseしているため、二重consumeを避けるよう構造を変える必要があります。たとえばoperator parserのvalueを`(build, mid)`にし、headはchoice段階で消費します。
 
-choice順、共通prefix、attempt、commit operatorの意味をtestで固定します。`?`と`??`がある場合、短い方を先に置くとlong tokenを分断し得ます。longest matchをbuilderがsortするか、宣言順を尊重しcaller責任にするかを仕様化します。単一ternaryの既存挙動と右結合を回帰testに残します。
+choice順、共通prefix、attempt、commit operatorの意味をtestで固定します。`?`と`??`がある場合、短い方を先に置くとlong tokenを分断し得ます。longest matchのためにbuilderがsortするか、宣言順を尊重してcaller責任にするかを仕様化します。単一ternaryの既存挙動と右結合を回帰testに残します。
 
 ### 38.9 embedded boundaryを戦略objectにする
 
-start/end文字列だけでなく、`BoundaryScanner` traitがcontent endとescape情報を返す案があります。SimpleFirstMatchは現互換、Quoted、Nested、Custom lexer aware等を実装できます。scannerはrelative byte位置を返すためUTF-8境界validationが必要で、budgetとcancellationも受け取るべきです。
+start/end文字列だけでなく、`BoundaryScanner` traitがcontent endとescape情報を返す案があります。現互換のSimpleFirstMatchのほか、Quoted、Nested、Custom lexer aware等を実装できます。scannerはrelative byte位置を返すためUTF-8境界validationが必要で、budgetとcancellationも受け取るべきです。
 
 inner parser自身にend detectionを任せ、残りがend parserで始まることを確認する方式もあります。これはinner grammarがstring/commentを理解した自然な位置で止まれる一方、inner parserがend delimiterを通常tokenとしてconsumeしない設計が要ります。outer/inner双方のerror precedenceを定めないと、end欠落時のmessageが不安定になります。
 
 ### 38.10 EmbeddedModeのenforcement owner
 
-modeを実効化するなら、parser関数内でglobal mutexを取るより、document/session schedulerがDSL taskを投入する前に読む方が責務分離しやすいです。ParallelSafeは自由、SequentialOnlyはdsl_idごとのqueue、Exclusiveはsession-wide permit、といったkeyを明示します。parseが同期関数のままなら、modeは将来の非同期分析taskにだけ適用される可能性もあります。その場合documentationを「parse実行の排他」と誤読されない名称にします。
+modeを実効化するなら、parser関数内でglobal mutexを取るより、document/session schedulerがDSL taskを投入する前に参照する方が責務を分離しやすいです。ParallelSafeは自由、SequentialOnlyはdsl_idごとのqueue、Exclusiveはsession-wide permit、といったkeyを明示します。parseが同期関数のままなら、modeは将来の非同期分析taskにだけ適用される可能性もあります。その場合は、documentationで「parse実行の排他」と誤読されない名称にします。
 
 Custom ContextBridgeは`Fn() -> Result<ContextDelta, BridgeError>`のようにし、panicをboundaryでcatchしてdiagnostic化する案があります。context valueに機密情報が含まれるならcapability checkと監査eventも必要です。handlerがSend+Syncだから安全、という現状以上のpolicyを型へ持ち込むことになります。
 
 ### 38.11 FFIをtyped handle headerへ寄せる
 
-Arc parser、Box error、Box builderをすべて異なるopaque C型にしても、C callerはcastできます。防御を増やす案は、各allocationにmagic、kind、ABI version、atomic refcountまたはdestructor functionを持つ共通headerを置き、entryでkindを検証することです。誤handleをParseErrorへ変換しやすい反面、allocation overheadとABI複雑性が増えます。
+Arc parser、Box error、Box builderをすべて異なるopaque C型にしても、C callerはcastできます。防御を強化する案として、各allocationにmagic、kind、ABI version、atomic refcountまたはdestructor functionを持つ共通headerを置き、entryでkindを検証する方法があります。誤ったhandleをParseErrorへ変換しやすい反面、allocation overheadとABIの複雑性が増えます。
 
-Rust側で`#[repr(C)]`のversioned resultを設け、status enum、value、diagnostic list handle、rest positionを持たせる案もあります。既存`reml_parse_result_t`を変更せず`_v2` symbolとして追加し、old first-diagnostic surfaceを保ちます。stringもborrowed inputとowned outputを別typeにし、owned bufferには明示releaseを提供します。allocatorを跨いでCのfreeを呼ばせないことが重要です。
+Rust側で`#[repr(C)]`のversioned resultを設け、status enum、value、diagnostic list handle、rest positionを持たせる案もあります。既存の`reml_parse_result_t`を変更せず`_v2` symbolとして追加し、old first-diagnostic surfaceを保ちます。stringもborrowed inputとowned outputを別typeにし、owned bufferには明示的なreleaseを提供します。allocatorを跨いでCのfreeを呼ばせないことが重要です。
 
 ### 38.12 streamingを半実装にしない
 
-stream symbolがfail-closedでunavailableを返す現状は、null continuationを返して後でcrashするより明確です。実装するならfeeder ownership、chunk境界のUTF-8、partial token、memoのchunk lifetime、CST spanのabsolute offset、continuation cancel/release、resource budget継続を一つのprotocolとして設計します。通常run parserを単にchunkごとに再実行するだけでは、左再帰やlookbehind、diagnostic位置が一致しません。
+stream symbolがfail-closedでunavailableを返す現状は、null continuationを返して後でcrashするより明確です。実装するならfeeder ownership、chunk境界のUTF-8、partial token、memoのchunk lifetime、CST spanのabsolute offset、continuationのcancel/release、resource budgetの継続を一つのprotocolとして設計します。通常のrun parserを単にchunkごとに再実行するだけでは、左再帰やlookbehind、diagnostic位置が一致しません。
 
 ### 38.13 walkthrough 158: 小変更と大変更を分ける
 <!-- walkthrough -->
 
-HashMap残余順の不安定さには、元indexでsortする小修正と、override schemaをlevel ID化する大変更があります。まず再現testを置き、小修正で契約を安定させ、schema移行は別RFCにします。
+HashMapの残余順が不安定な問題には、元のindexでsortする小修正と、override schemaをlevel ID化する大変更があります。まず再現testを置き、小修正で契約を安定させ、schema移行は別のRFCにします。
 
 ### 38.14 walkthrough 159: 互換facadeを残す
 <!-- walkthrough -->
 
-FFI v2がdiagnostic listを返しても、既存runは先頭一件のまま保てます。内部Rust ParseResultを共通にし、projectionだけversion別にすることでsemantic parserを二重実装しません。
+FFI v2がdiagnostic listを返しても、既存のrunは先頭一件のまま保てます。内部のRust ParseResultを共通にし、projectionだけversion別にすることで、semantic parserを二重実装しません。
 
 ## 39. source変更演習: 読んだ契約を壊さずに手を入れる
 
@@ -1652,67 +1652,67 @@ FFI v2がdiagnostic listを返しても、既存runは先頭一件のまま保�
 
 ### 39.1 演習A: 複数ternaryを選択できるようにする
 
-最初に二種類のternary descriptorを同levelへ置き、二番目のheadを使う入力が現在どうなるかをtestで再現します。単一descriptor、右結合、head後のbranch欠落、共通prefixもfixtureに含めます。修正はhead matchとdescriptor選択を同じparser branchへまとめ、`apply_ternary`との二重head parseを除きます。
+最初に二種類のternary descriptorを同じlevelへ置き、二番目のheadを使う入力が現在どうなるかをtestで再現します。単一descriptor、右結合、head後のbranch欠落、共通prefixもfixtureに含めます。修正はhead matchとdescriptor選択を同じparser branchへまとめ、`apply_ternary`との二重のhead parseを取り除きます。
 
-CommitOperatorsがternary head/midにも適用されていない現状を同時に変えるかは別判断にします。scopeを広げるとfailure flagsが変わります。まずselection bugだけ直すなら既存commit意味を保持し、将来課題を明記します。test名には期待ASTだけでなく二番目descriptorを選んだ事実が分かる名前を付けます。
+CommitOperatorsがternary head/midにも適用されていない現状を同時に変えるかは別判断にします。scopeを広げるとfailure flagsが変わります。まずselection bugだけ直すなら既存のcommitの意味を保持し、将来課題を明記します。test名には期待するASTだけでなく、二番目のdescriptorを選んだ事実が分かる名前を付けます。
 
 ### 39.2 演習B: operator reorderを決定化する
 
-複数fixityと同fixity複数levelを作り、overrideが一部だけのcaseをsubprocessで繰り返すtestを用意します。現象が一processで安定しても、期待する元順を明示assertします。`reorder_levels`へ元indexを保持し、override選択後の残余を元index順にappendします。
+複数のfixityと同fixityの複数levelを作り、overrideが一部だけのcaseをsubprocessで繰り返すtestを用意します。現象が一processで安定しても、期待する元の順序を明示的にassertします。`reorder_levels`で元のindexを保持し、override選択後の残余を元のindex順にappendします。
 
-HashMapをIndexMapへ替えるだけでは、split_by_fixityの返却順とbucket insertion順に新しい暗黙契約を作ります。期待順をpriorityなのか入力level順なのか仕様とOpBuilder producerを確認します。RunConfigに未知fixityがある場合のskip挙動は既存互換として残すか、warning/errorへ変えるかを別testにします。
+HashMapをIndexMapへ替えるだけでは、split_by_fixityの返却順とbucket insertion順に新しい暗黙契約を作ります。期待する順序がpriorityなのか入力level順なのかを、仕様とOpBuilder producerで確認します。RunConfigに未知のfixityがある場合のskip挙動は既存互換として残すか、warning/errorへ変えるかを別testにします。
 
 ### 39.3 演習C: CST round-trip propertyを作る
 
 まず記録APIを使う最小token/space/comment parserで、CSTからspan順にtextを一度だけ連結するhelperをtest側に作ります。trailing triviaの前後重複をどう正規化するかを決め、先頭trivia、末尾trivia、trivia-only、Unicode、backtrack、recoveryをtable testにします。原文一致が崩れるcaseを「builder bug」「caller未記録」「意図的skip」に分類します。
 
-production codeをいきなり全面変更せず、coverage gapを検出するinstrumentationから始めます。root sourceを保持しない現型では、未記録byteを復元できないため、span intervalのunionが入力範囲をcoverするかを検査するだけでも価値があります。保証できるparser subsetをdocumentationに明記します。
+production codeをいきなり全面変更せず、coverage gapを検出するinstrumentationから始めます。root sourceを保持しない現行の型では、未記録のbyteを復元できないため、span intervalのunionが入力範囲をcoverするかを検査するだけでも価値があります。保証できるparser subsetをdocumentationに明記します。
 
 ### 39.4 演習D: embedded quoted delimiter
 
 simple boundaryの互換testを残し、inner string中のend markerをskipするscanner testを追加します。escapeされたquote、multibyte delimiter、newline、end欠落、budgetを含めます。EmbeddedBoundary structへmodeを足すならClone/Debug/public constructionへの影響を確認します。
 
-位置shiftはscanner変更とは独立であるべきです。content_startとend offsetが変わっても、inner diagnosticのbase変換testが通ることを確認します。LSP route span/graph、parent failure metadataも回帰させます。delimiter scannerがpanicした場合のcleanup方針も決めます。
+位置shiftはscanner変更とは独立であるべきです。content_startとend offsetが変わっても、inner diagnosticのbase変換testが通ることを確認します。LSP route span/graphやparent failure metadataも回帰testで確認します。delimiter scannerがpanicした場合のcleanup方針も決めます。
 
 ### 39.5 演習E: plugin capabilityを実行時再検証するwrapper
 
-既存`with_capabilities`のconstruction-time意味を壊さず、`with_dynamic_capabilities`のような別APIを設計します。返すParser wrapperがparse直前にregistryを検証し、失敗をParseErrorへどう写すかを定めます。PluginError class code、stage/effect details、consumed/committed flagsを選ぶ必要があります。
+既存の`with_capabilities`のconstruction-timeの意味を壊さず、`with_dynamic_capabilities`のような別APIを設計します。返すParser wrapperがparse直前にregistryを検証し、失敗をParseErrorへどう変換するかを定めます。PluginError class code、stage/effect details、consumed/committed flagsを選ぶ必要があります。
 
-registry lockをparse hot pathで毎回取る性能、TOCTOU、parserが並行実行される場合のrevoke意味を検討します。static requirementなら既存APIが適切で、dynamic revokeが必要な場面だけ新APIを使います。機能追加を全callerへ強制しません。
+registry lockをparse hot pathで毎回取る場合の性能、TOCTOU、parserが並行実行される場合のrevokeの意味を検討します。static requirementなら既存APIが適切で、dynamic revokeが必要な場面だけ新APIを使います。機能追加を全callerへ強制しません。
 
 ### 39.6 演習F: FFI diagnostic list v2
 
-新しいopaque diagnostic list handleとlength/get/release API、またはversioned resultを設計します。ParseError cloneをVecへ所有させ、item borrow中にlistをreleaseしてはいけない規約を明記します。message stringのowned/borrowed境界も同時に決めます。
+新しいopaque diagnostic list handleとlength/get/release API、またはversioned resultを設計します。ParseErrorのcloneをVecに所有させ、itemのborrow中にlistをreleaseしてはいけない規約を明記します。message stringのowned/borrowed境界も同時に決めます。
 
-Rust側で二診断を生成するrecovery parserを走らせ、v1は先頭一件、v2は二件、各position/code/metadataが一致することをtestします。null parser、input budget failure、成功警告、empty diagnosticsも含めます。C harnessまたはABI reproでlayoutとreleaseを確認し、Rust unit testだけでforeign calling conventionを完了扱いにしません。
+Rust側で二つの診断を生成するrecovery parserを走らせ、v1は先頭一件、v2は二件が返り、各position/code/metadataが一致することをtestします。null parser、input budget failure、成功警告、empty diagnosticsも含めます。C harnessまたはABI reproでlayoutとreleaseを確認し、Rust unit testだけでforeign calling conventionを完了扱いにしません。
 
 ### 39.7 演習G: linked list decoderへ上限を入れる
 
-cycle listを直接dereferenceするtestはprocessをhang/crashさせ得るので、decoderを`max_nodes`付きの内部safe-ish iteratorへ切り出し、controlled fixtureでlimit errorを返す設計にします。現APIがVecを返してinvalid時空Vecへfallbackするなら、error channel追加の互換影響を考えます。少なくともbudget上限到達を空入力と区別できるinstrumentationが望ましいです。
+cycle listを直接dereferenceするtestはprocessをhang/crashさせ得るので、decoderを`max_nodes`付きの内部safe-ish iteratorへ切り出し、controlled fixtureでlimit errorを返す設計にします。現行APIがVecを返してinvalid時に空Vecへfallbackするなら、error channel追加の互換性への影響を考えます。少なくともbudget上限到達を空入力と区別できるinstrumentationが望ましいです。
 
-array decoderのAbiSliceInputと同じsigned length validationをlinked listにも適用できるわけではありません。listにはlength fieldがないため、RunConfig limitまたはABI固定上限が必要です。visited pointer setはcycleを正確に検出するがmemoryを使い、Floyd法はcycleだけでinvalid pointerを防げないです。
+array decoderのAbiSliceInputと同じsigned length validationをlinked listにも適用できるわけではありません。listにはlength fieldがないため、RunConfig limitまたはABI固定上限が必要です。visited pointer setはcycleを正確に検出できますがmemoryを使い、Floyd法はcycleの検出のみでinvalid pointerを防げません。
 
 ### 39.8 演習H: parser handle misuseを検出するdebug build
 
-opaque handle allocationをregistryへ登録し、kind、generation、live/deadをdebug時だけ追跡します。retain/release/build/consumeでregistryを更新し、二重releaseやprecedence builderをparserとして使うcaseをdiagnosticへします。production ABIのpointer layoutを変えずに検出支援を足す案です。
+opaque handle allocationをregistryへ登録し、kind、generation、live/deadをdebug時だけ追跡します。retain/release/build/consumeでregistryを更新し、二重releaseやprecedence builderをparserとして使うcaseをdiagnosticにします。production ABIのpointer layoutを変えずに検出支援を足す案です。
 
-registry自身のmutex、process終了時leak report、pointer再利用によるgeneration誤認を設計します。foreign callerのinvalid arbitrary pointerをregistry lookupするだけならdereferenceせず拒否できます。debug支援をmemory safety保証と呼ばず、release buildではhost obligationが残ると記します。
+registry自身のmutex、process終了時のleak report、pointer再利用によるgeneration誤認への対策を設計します。foreign callerのinvalid arbitrary pointerをregistry lookupするだけならdereferenceせず拒否できます。debug支援をmemory safety保証と呼ばず、release buildではhost obligationが残ると記します。
 
 ### 39.9 演習I: budget名称と測定対象を揃える
 
-`max_ast_nodes`がparser invocationを数える現状を、実装をAST node countへ変えるか、設定名を`max_parser_invocations`へ移行するか比較します。AST型Tはgenericでnode数をruntimeが自動に知れないため、前者にはexplicit accounting hookが要ります。後者は設定schema/diagnosticの互換移行が要ります。
+`max_ast_nodes`がparser invocationを数える現状に対し、実装をAST node countへ変えるか、設定名を`max_parser_invocations`へ移行するかを比較します。AST型Tはgenericでnode数をruntimeが自動では知れないため、前者にはexplicit accounting hookが要ります。後者は設定schema/diagnosticの互換移行が要ります。
 
-短期にはdiagnosticとdocumentationで実測対象を明示し、新名aliasを追加してold nameをdeprecatedにする案が現実的です。left recursion growth、memo hit、lookaheadがどのようにcountされるかをtestで固定します。名称だけ変えてbudget bypassが起きないことを確認します。
+短期的にはdiagnosticとdocumentationで実測対象を明示し、新名称のaliasを追加してold nameをdeprecatedにする案が現実的です。left recursion growth、memo hit、lookaheadがどのようにcountされるかをtestで固定します。名称だけ変えてbudget bypassが起きないことを確認します。
 
 ### 39.10 演習J: ContextBridgeをpanic-safeにする
 
-DSL stack push/popをRAII guardへし、normal success、ParseError failure、custom handler panicの三経路でstackが元へ戻るtestを作ります。panicをcatchするならpayloadを安定ParseErrorへ変換し、process abort panic strategyではcatchできない点を記します。handlerが呼ばれる正確な時点と一回性もcontractにします。
+DSL stackのpush/popをRAII guardにし、normal success、ParseError failure、custom handler panicの三経路でstackが元へ戻るtestを作ります。panicをcatchするならpayloadを安定したParseErrorへ変換し、process abort panic strategyではcatchできない点を記します。handlerが呼ばれる正確な時点と一回性もcontractにします。
 
 Inherit keysの実value転送とCustom handlerの関係、nested DSLで親/子handlerを呼ぶ順、Exclusive mode lock中にhandlerを呼んでdeadlockしないかも検討します。cleanupだけの小修正とcontext protocol実装の大変更を分けます。
 
 ### 39.11 演習共通の完了条件
 
-red testが変更前に意図した理由で失敗し、変更後に通ることということです。既存focused testsとruntime lib testsが通ることということです。公開型/API/diagnostic code/FFI symbolを変えたなら仕様とmigration noteが更新されることということです。owner表と未保証一覧が更新されることということです。performance-sensitive変更なら代表benchmarkまたはprofile比較があることということです。これらを満たして初めて「sourceを読んで直した」と言えます。
+まず、red testが変更前に意図した理由で失敗し、変更後に通ることが条件です。既存のfocused testsとruntime lib testsが通ることも欠かせません。さらに、公開型/API/diagnostic code/FFI symbolを変えたなら仕様とmigration noteが更新されていること、owner表と未保証一覧が更新されていること、performance-sensitiveな変更なら代表benchmarkまたはprofile比較があることが求められます。これらを満たして初めて「sourceを読んで直した」と言えます。
 
 ### 39.12 walkthrough 160: testなしの一行修正を避ける
 <!-- walkthrough -->
@@ -1726,23 +1726,23 @@ diagnostics fieldを単一ParseErrorからVec pointerへ黙って変えず、新
 
 ## 40. 八anchorを再接続し、次のsourceへ進む
 
-この分冊の読解は、runtime parserを単なるcombinator一覧としてではなく、状態、位置、補助構文情報、拡張境界、ABI所有権の連鎖として捉えることを目標にしたということです。最後に八anchorを、読者がsourceへ戻るための問いとして再接続します。
+この分冊の読解は、runtime parserを単なるcombinator一覧としてではなく、状態、位置、補助構文情報、拡張境界、ABI所有権の連鎖として捉えることを目標にしました。最後に八anchorを、読者がsourceへ戻るための問いとして再接続します。
 
-`parse-input-reply-parser-state`では、InputがArc sourceのoffset viewであること、位置がbyte/line/grapheme columnを分けること、Replyのconsumed/committedが独立すること、ParseStateがsemantic/control/accounting stateを同居させることを読んです。parserの「関数型らしい外見」の下で、可変stateと所有権が実行意味を決めます。
+`parse-input-reply-parser-state`では、InputがArc sourceのoffset viewであること、位置がbyte/line/grapheme columnを分けること、Replyのconsumed/committedが独立すること、ParseStateがsemantic/control/accounting stateを同居させることを読みました。parserの「関数型らしい外見」の下で、可変stateと所有権が実行意味を決めます。
 
-`parse-combinator-backtracking-recovery`では、thenのstate同期、orの右枝条件、cutのcommit、attemptの巻戻し強度、反復の空成功停止、Collect recoveryのskip/limit/FixItを追ったということです。combinator名から一般論を当てはめず、Reply flagsとsnapshot fieldをmatch armごとに読む方法が中心です。
+`parse-combinator-backtracking-recovery`では、thenのstate同期、orの右枝条件、cutのcommit、attemptの巻戻し強度、反復の空成功停止、Collect recoveryのskip/limit/FixItを追いました。combinator名から一般論を当てはめず、Reply flagsとsnapshot fieldをmatch armごとに読む方法が中心です。
 
-`parse-packrat-left-recursion-resource`では、ParserIdとoffsetを含むmemo key、型消去値のdowncast、seed-growingのfailure seed、最良進行snapshot、Auto/On/Offとpackrat条件、累積budget/profileを結び付けたということです。最終ASTだけでは、固定点へ至る試行と費用は見えません。
+`parse-packrat-left-recursion-resource`では、ParserIdとoffsetを含むmemo key、型消去値のdowncast、seed-growingのfailure seed、最良進行snapshot、Auto/On/Offとpackrat条件、累積budget/profileを結び付けました。最終ASTだけでは、固定点へ至る試行と費用は見えません。
 
 `parse-cst-meta-observation`では、token単位node、pending triviaの前後付着、root span、記録された情報に限定されるlossless性、grammar metadataとobserved tokenの分離、HashMap順、doc normalizationを確認しました。AST外情報も一種類ではなく、原文、定義graph、実行traceで寿命と目的が異なります。
 
-`parse-embedded-dsl-graph-context`では、最初のend文字列を探すboundary、inner offset0の新座標系、diagnostic shift、path型graph、node/outerへの診断複製、CST None、mode/context/LSPのenforcement境界を読んです。metadata fieldの存在とscheduler/securityの実装を区別する態度は、拡張機構全般に通用します。
+`parse-embedded-dsl-graph-context`では、最初のend文字列を探すboundary、inner offset0の新座標系、diagnostic shift、path型graph、node/outerへの診断複製、CST None、mode/context/LSPのenforcement境界を読みました。metadata fieldの存在とscheduler/securityの実装を区別する態度は、拡張機構全般に通用します。
 
-`parse-operator-builder-expression`では、宣言OpBuilderのvalidationと実行ExprOpLevelを分け、JSON consumerがfixity/commitだけを読むこと、HashMap残余順、prefix reverse/postfix forward、infix選択、ternary自己参照と複数descriptor候補を追ったということです。priorityという数値より、parserを内側から包む順とclosure適用順が最終ASTを説明します。
+`parse-operator-builder-expression`では、宣言OpBuilderのvalidationと実行ExprOpLevelを分け、JSON consumerがfixity/commitだけを読むこと、HashMap残余順、prefix reverse/postfix forward、infix選択、ternary自己参照と複数descriptor候補を追いました。priorityという数値より、parserを内側から包む順とclosure適用順が最終ASTを説明します。
 
 `parse-plugin-capability-registration`では、thin facadeがPluginLoaderへ委譲し、global registryをconstruction時に順次検証して元parserを返すこと、最初のfailureと安定diagnostic codeを確認しました。registration、capability verification、実行時revoke、artifact isolationは別々の所有責務です。
 
-`parse-ffi-value-handle-runner`では、opaque pointerの背後にArc/Box/static/store handleが混在すること、ParseValueのunsafe Send/Sync obligation、lossy string、list/record decoder、retain/release、RecCell、precedence builder consume、first-diagnostic projection、CST record、stream unavailableを辿ったということです。FFIではRustの型検査が消えるのではなく、owner tableとversioned contractへ置き換わります。
+`parse-ffi-value-handle-runner`では、opaque pointerの背後にArc/Box/static/store handleが混在すること、ParseValueのunsafe Send/Sync obligation、lossy string、list/record decoder、retain/release、RecCell、precedence builder consume、first-diagnostic projection、CST record、stream unavailableを辿りました。FFIではRustの型検査が消えるのではなく、owner tableとversioned contractへ置き換わります。
 
 ### 40.1 読者がsourceを開く順序
 
@@ -1752,9 +1752,9 @@ diagnostics fieldを単一ParseErrorからVec pointerへ黙って変えず、新
 
 ### 40.2 次巻への橋
 
-runtime parseはDSL、LSP、test infrastructureから利用される基盤です。次巻でそれらのownerを読む際、ここで得た問いを持ち越します。どのparser ID/metadataがtoolingへ露出するかということです。embedded LSP routeは誰がlifetimeを管理するかということです。diagnosticのruntime位置をprotocol位置へ誰が変換するかということです。test harnessはRust APIとC ABIのどちらを通るかということです。stub capabilityを利用可能と誤認していないかということです。
+runtime parseはDSL、LSP、test infrastructureから利用される基盤です。次巻でそれらのownerを読む際、ここで得た問いを持ち越します。どのparser ID/metadataがtoolingへ露出するのでしょうか。embedded LSP routeは誰がlifetimeを管理するのでしょうか。diagnosticのruntime位置をprotocol位置へ誰が変換するのでしょうか。test harnessはRust APIとC ABIのどちらを通るのでしょうか。stub capabilityを利用可能と誤認していないでしょうか。
 
-本巻だけで全consumerの答えを先取りしません。代わりに、runtimeが渡す値と渡さない値、保証する順序と保証しない順序、所有するallocationとcallerへ移すobligationを明確にしたということです。これが次のtargetをsource code levelで読むための座標軸になります。
+本巻だけで全consumerの答えを先取りしません。代わりに、runtimeが渡す値と渡さない値、保証する順序と保証しない順序、所有するallocationとcallerへ移すobligationを明確にしました。これが次のtargetをsource code levelで読むための座標軸になります。
 
 ### 40.3 walkthrough 162: 最終確認
 <!-- walkthrough -->
@@ -1764,7 +1764,7 @@ runtime parseはDSL、LSP、test infrastructureから利用される基盤です
 ### 40.4 walkthrough 163: 完全解説の意味
 <!-- walkthrough -->
 
-全5,000行を逐語訳することではなく、readerが未掲載symbolへ到達しても、型、owner、分岐、state mutation、失敗出口、test支持範囲を自力で追えることを完成条件とします。その読解法を八target全体へ適用できれば、この分冊はsourceへの索引ではなくsourceを読むための技術書になっています。
+全5,000行を逐語訳することではなく、読者が未掲載symbolへ到達しても、型、owner、分岐、state mutation、失敗出口、test支持範囲を自力で追えることを完成条件とします。その読解法を八target全体へ適用できれば、この分冊はsourceへの索引ではなくsourceを読むための技術書になっています。
 
 ### 40.5 本巻で使った用語をsourceの動作へ戻す
 
@@ -1772,21 +1772,21 @@ runtime parseはDSL、LSP、test infrastructureから利用される基盤です
 
 **入力view**とは、source文字列全体をcopyした別文字列ではなく、同じ`Arc<str>`と現在byte offsetの組です。`advance`は新しいviewを返し、`remaining`はoffset以降を示します。embedded inner inputはこの意味での単なるouter viewではなく、content sliceから作った新しいParseStateの入力です。この違いがmemo、budget、座標の分離を生みます。
 
-**消費**とは、成功したかどうかではなく、枝が入力を進めた事実をReply flagへ残すことです。**commit**とは、alternativeへ戻ることを禁止するcontrol decisionであり、入力進行量とは独立します。`cut_here`は幅ゼロでもcommitを作れ、`attempt`はfailure時にconsumed/committedを解除して開始入力へ戻します。recoveryはcommitted failureさえreplacement成功へ変え得るため、commitはprocess終了命令ではありません。
+**消費**とは、成功したかどうかではなく、枝が入力を進めた事実をReply flagへ残すことです。**commit**とは、alternativeへ戻ることを禁止するcontrol decisionであり、入力進行量とは独立しています。`cut_here`は幅ゼロでもcommitを作ることができ、`attempt`はfailure時にconsumed/committedを解除して開始入力へ戻します。recoveryはcommitted failureさえreplacementによる成功へ変え得るため、commitはprocess終了命令ではありません。
 
-**snapshot**とは、ParseState全体の無差別cloneではありません。どのfieldを復元し、どのcounterを累積するかを選んだalgorithmic boundaryです。左再帰growthでCST/diagnosticをbest試行へ戻しながらobserver/budgetを戻さないのは、semantic outputと実行費用を分けるためです。別combinatorの巻戻し強度をsnapshotという語だけで同一視しません。
+**snapshot**とは、ParseState全体の無差別なcloneではありません。どのfieldを復元し、どのcounterを累積するかを選んだalgorithmic boundaryです。左再帰のgrowthでCST/diagnosticをbest試行へ戻しながらobserver/budgetを戻さないのは、semantic outputと実行費用を分けるためです。別のcombinatorの巻戻し強度を、snapshotという語だけで同一視しません。
 
 **Packrat**とは「一度parseしたら常に再実行しない」という漠然としたcacheではありません。ParserId、offset、space/layout等を含むMemoKeyと、型消去Replyを結び付けます。configuration、key構成、memo clear、value downcastが一致したときに初めてhitが意味を持ちます。左再帰では途中のfailure seedも同じmemo機構へ置かれ、通常の完成cache以上の役割を担います。
 
-**seed-growing**とは、再帰を単に許可してcall stackを深くすることではありません。最初にfailure seedを置き、再入時には現在seedを返し、bodyが以前より遠くへ進む間だけbestを更新する固定点計算です。進まないnullable結果を停止し、採用されない試行のsemantic stateを捨てます。direct testの成功から任意の間接左再帰まで自動的に保証されるわけではありません。
+**seed-growing**とは、再帰を単に許可してcall stackを深くすることではありません。最初にfailure seedを置き、再入時には現在のseedを返し、bodyが以前より遠くへ進む間だけbestを更新する固定点計算です。進まないnullable結果で停止し、採用されない試行のsemantic stateを捨てます。direct testの成功から任意の間接左再帰まで自動的に保証されるわけではありません。
 
-**trivia**とはparserが無視した文字の総称ではなく、kind、owned text、spanを持ってCST builderへ明示的にpushされた値です。記録されなかった空白はtrivia nodeになりません。trailing指定された一値が前node trailingと次node leadingへcloneされるため、保存と直列化の正準所有は別問題になります。
+**trivia**とはparserが無視した文字の総称ではなく、kind、owned text、spanを持ってCST builderへ明示的にpushされた値です。記録されなかった空白はtrivia nodeになりません。trailing指定された一つの値が前nodeのtrailingと次nodeのleadingへcloneされるため、保存と直列化の正準所有は別問題になります。
 
 **lossless**とは、本巻では少なくとも二段階に分けます。builderへ渡されたtoken/triviaのowned textを保持する局所的性質と、元入力の全byteを順序・重複なしに再構成できるend-to-end性質です。現型とrunnerの存在は前者を支えるが、後者には全consume経路の記録とround-trip propertyが要ります。
 
-**parser metadata**はparser定義のID、name、kind、doc、child関係であり、**observed token**は一回の実行で認識されたkind/spanです。前者のHashMap values順は非決定、最初のregisterがname/kindの正準、後者はbacktrackやlookaheadを含む実行観測になり得ます。documentation graphとprofile traceを同じ順序の一覧として扱いません。
+**parser metadata**はparser定義のID、name、kind、doc、child関係であり、**observed token**は一回の実行で認識されたkind/spanです。前者ではHashMapのvalues順が非決定的であり、最初のregisterがname/kindの正準になります。一方、後者はbacktrackやlookaheadを含む実行観測になり得ます。documentation graphとprofile traceを同じ順序の一覧として扱いません。
 
-**embedded graph**はsession全体の任意graph storeではなく、親pathへ現在dsl_idを足して得た一本のpath、depth、隣接edgeです。同じIDがpath内に反復しても型は拒否しません。diagnosticへ付いたgraphはerrorがどの埋め込み文脈から来たかを示すが、全兄弟nodeを列挙しません。
+**embedded graph**はsession全体の任意のgraph storeではなく、親pathへ現在のdsl_idを足して得た一本のpath、depth、隣接edgeです。同じIDがpath内に反復しても型は拒否しません。diagnosticへ付いたgraphはerrorがどの埋め込み文脈から来たかを示しますが、全兄弟nodeを列挙しません。
 
 **位置shift**とはbyteへbaseを加えるだけではありません。一行目のcolumnにはhost base columnを加え、二行目以降はinner columnをそのまま使います。runtime columnがgrapheme基準なら、LSP UTF-16座標への変換はさらに別境界です。positionという同じ語の値でもprotocolと単位を併記します。
 
@@ -1796,7 +1796,7 @@ runtime parseはDSL、LSP、test infrastructureから利用される基盤です
 
 **opaque handle**はpointer先が安全になったことを意味せず、C headerからlayoutを隠した値です。parser Arc、error Box、builder Box、CST integer storeは異なるowner規約を持ちます。opaqueであるほど、constructor・retain・borrow・consume・releaseの表がpublic型情報の代わりになります。
 
-**fail closed**は機能がないとき何も返さないことではなく、利用可能に見せず明示failureへ落とす方針です。streaming symbolは存在してもvalue nullとcapability unavailable ParseErrorを返します。plugin stage mismatchも成功parserを返しません。ただしnull parser runのvalue/diagnostics両nullのように、明示errorが弱い別経路まで一括してfail closedとは呼べません。
+**fail closed**は機能がないとき何も返さないことではなく、利用可能に見せず明示的なfailureへ落とす方針です。streaming symbolは存在してもvalue nullとcapability unavailable ParseErrorを返します。plugin stage mismatchも成功parserを返しません。ただしnull parser runのvalue/diagnostics両nullのように、明示的なerrorが弱い別経路まで一括してfail closedとは呼べません。
 
 この用語対応を使えば、readerは新しいsymbolに出会ったときも、まず「これは入力viewを変えるのか、Reply flagを変えるのか、stateを記録するのか、projectionで情報を落とすのか、ownerを移すのか」と問えます。名前を知っている状態から、source上の効果を説明できる状態へ移ることが、本巻の専門用語説明の到達点です。
 
@@ -1806,51 +1806,51 @@ runtime parseはDSL、LSP、test infrastructureから利用される基盤です
 
 `Input::new`直後はsourceを`Arc<str>`で所有し、offsetは0、line/columnは1始まりです。cloneしたInputは文字列をdeep copyせず同じArcを共有します。testでは直接pointer identityへ依存するより、片方をadvanceしても他方のoffsetとremainingが変わらないこと、双方のsource lifetimeが一方のlocal drop後も保たれることを見ます。viewの値semanticとstorage sharingを分けます。
 
-ASCII `a`だけをadvanceするとbyteとcolumnはいずれも一増えます。emoji全体を一回でadvanceするとbyteはUTF-8 lengthだけ進み、columnはgrapheme一つ分進みます。次の`é`をbaseとcombining markへ分けて複数回advanceした場合と、一つのsliceでadvanceした場合のcolumnが同じかは、grapheme segmentationがslice境界のcontextを保つかに依存します。sourceがincremental advanceを許すなら、この差をdirect testへ置きます。一般的なUnicode説明で「結合文字は一列」と言うだけでは実装のincremental behaviorを保証できません。
+ASCII `a`だけをadvanceするとbyteとcolumnはいずれも1増えます。emoji全体を一回でadvanceするとbyteはUTF-8 lengthだけ進み、columnはgrapheme一つ分進みます。次の`é`をbaseとcombining markへ分けて複数回advanceした場合と、一つのsliceでadvanceした場合のcolumnが同じかは、grapheme segmentationがslice境界のcontextを保つかに依存します。sourceがincremental advanceを許すなら、この差をdirect testへ置きます。一般的なUnicode説明で「結合文字は一列」と言うだけでは実装のincremental behaviorを保証できません。
 
 改行を含むsliceではlineを増やしcolumnを1へresetします。CRLF、単独CR、LFを別caseにし、どのbyteをnewlineと認識するかを見ます。parser sourceとeditor documentがnewline normalizationを別々に行うと、同じbyte offsetでもlineがずれます。Inputの座標はruntime parser内部のtruthであり、LSP Positionへ直接castできるprotocol値ではありません。
 
-非UTF-8境界advanceは最も重要なnegative caseです。emojiの二byte目をendにする長さを渡すと、`str::get`やexpectの位置でpanicし得ます。private offset fieldだからsafeだと判断せず、public advanceが任意usizeを受けるかを見ます。test process全体を落とさないようouter `catch_unwind`で境界panicを捕捉し、元Input viewが変更されていないことも確認します。改善案でResult化するならInvalidBoundary errorにrequested byteとnearest valid boundaryを含めるかを決めます。
+非UTF-8境界へのadvanceは最も重要なnegative caseです。emojiの二byte目をendにする長さを渡すと、`str::get`やexpectの位置でpanicし得ます。private offset fieldだからsafeだと判断せず、public advanceが任意のusizeを受けるかを見ます。test process全体を落とさないようouter `catch_unwind`で境界panicを捕捉し、元のInput viewが変更されていないことも確認します。改善案でResult化するならInvalidBoundary errorにrequested byteとnearest valid boundaryを含めるかを決めます。
 
-Span labでは開始Inputを保存し、進んだrestとの`span_to`を作ります。Spanがsourceへの参照を持たず二positionだけを所有するため、後でtext断片を復元するにはoriginal source ownerが必要です。zero-width parserはstart=endのSpanを返し、これはpositionなしではありません。diagnostic、CST、ObservedTokenが同じSpan型を使っても、source storageを共有するとは限りません。
+Span labでは開始Inputを保存し、進んだrestとの`span_to`を作ります。Spanがsourceへの参照を持たず二つのpositionだけを所有するため、後でtext断片を復元するにはoriginal source ownerが必要です。zero-width parserはstart=endのSpanを返し、これはpositionがないわけではありません。diagnostic、CST、ObservedTokenが同じSpan型を使っても、source storageを共有するとは限りません。
 
 最後にembedded inputと比較します。outer sourceのcontent rangeをsliceして`Input::new`し直すなら、inner offset0はouter byte0の別viewではありません。inner memo key、input budget、spanは新座標系で、outerへ返すときにbase shiftします。単純にArc sourceとoffsetを共有するcaseと、sliceから新しいArc/str ownerを作るcaseを同じ「view」と呼ばず、constructor callまで追います。
 
-このlabのregression testはASCII、emoji、combining sequence、newline、invalid boundary、zero span、inner rebasingを別assertへします。最終line/column一組だけをsnapshotすると、どの更新規則が壊れたか分かりません。各advance後のbyte/line/column/remainingを記録し、parser columnとLSP UTF-16を別oracleにします。
+このlabのregression testはASCII、emoji、combining sequence、newline、invalid boundary、zero span、inner rebasingを別々のassertにします。最終line/columnの一組だけをsnapshotすると、どの更新規則が壊れたか分かりません。各advance後のbyte/line/column/remainingを記録し、parser columnとLSP UTF-16を別のoracleにします。
 
 ### 40.7 実践lab 2: consumedとcommittedの四状態を一つのgrammarで作る
 
-Replyの四状態をenum一覧として覚える代わりに、同じ右枝へ到達する四つの左parserを作ります。rightは`tag("ab")`成功をexternal counterへ記録するparserとします。left Aは入力を読まずfail、left Bは`tag("a")`成功後に`tag("x")`でfail、left Cは空位置でcutしてfail、left Dは一文字消費後cutしてfailします。各leftを`or(right)`へ接続し、入力`"ab"`へ適用します。
+Replyの四状態をenum一覧として覚える代わりに、同じ右枝へ到達する四つの左parserを作ります。rightは`tag("ab")`の成功をexternal counterへ記録するparserとします。left Aは入力を読まずにfailし、left Bは`tag("a")`の成功後に`tag("x")`でfailし、left Cは空位置でcutしてfailし、left Dは一文字消費後にcutしてfailします。各leftを`or(right)`に接続し、入力`"ab"`へ適用します。
 
-Aはunconsumed/uncommittedなのでrightが実行され成功します。Bはconsumed/uncommittedであり、stateが開始位置へ戻って見えてもReply consumedが右枝を抑止します。Cはunconsumed/committedなのでoffset0でもrightへ進みません。Dは両方trueで当然右を抑止します。counterを使えば最終Resultだけでなくrightが呼ばれたかを確認できます。
+Aはunconsumed/uncommittedなのでrightが実行されて成功します。Bはconsumed/uncommittedであり、stateが開始位置へ戻って見えてもReplyのconsumedが右枝を抑止します。Cはunconsumed/committedなのでoffset0でもrightへ進みません。Dは両方ともtrueであり、当然右枝を抑止します。counterを使えば最終Resultだけでなく、rightが呼ばれたかも確認できます。
 
-次にBを`attempt`で包みます。failure時に開始snapshotへ戻し、consumed/committedをalternative可能な状態へ変えるならrightが実行されます。ただしsnapshotがParseStateの全fieldを巻き戻すかは別です。diagnostics、CST pending trivia、observer event、budget counter、backtrack countをbefore/afterで比較します。offsetだけ戻ることをtransactional rollbackと呼びません。
+次にBを`attempt`で包みます。failure時に開始snapshotへ戻し、consumed/committedをalternative可能な状態へ変えるなら、rightが実行されます。ただしsnapshotがParseStateの全fieldを巻き戻すかどうかは別です。diagnostics、CST pending trivia、observer event、budget counter、backtrack countをbefore/afterで比較します。offsetだけが戻ることをtransactional rollbackとは呼びません。
 
-`cut`の位置も変えます。`tag("a").then(cut_here()).then(tag("x"))`なら一文字進んだ後commitします。`cut_here().then(tag("a")).then(tag("x"))`なら開始からalternativeを禁止します。最終failure positionが同じでも、どのprefixをgrammar authorが確定したかが違います。error messageやexpected tokensをmergeするpolicyにも影響します。
+`cut`の位置も変えます。`tag("a").then(cut_here()).then(tag("x"))`なら一文字進んだ後にcommitします。`cut_here().then(tag("a")).then(tag("x"))`なら開始時点からalternativeを禁止します。最終failure positionが同じでも、grammar authorがどのprefixを確定したかが異なります。error messageやexpected tokensをmergeするpolicyにも影響します。
 
-`opt`は非消費・非commit failureだけをNone成功へ変えるのか、consumed failureも飲み込むのかをfixtureで確認します。`lookahead`は成功値を返してoffsetを戻すが、observer/CST/budgetまで戻すかを検査します。negative lookaheadはinner成功をouter failureへ反転するため、expected labelとpositionがどこから来るかを見ます。zero-width操作は「副作用なし」と同義でないです。
+`opt`は非消費・非commitのfailureだけをNone成功へ変えるのか、consumed failureも飲み込むのかをfixtureで確認します。`lookahead`は成功値を返してoffsetを戻しますが、observer/CST/budgetまで戻すかを検査します。negative lookaheadはinnerの成功をouterのfailureへ反転するため、expected labelとpositionがどこから来るかを見ます。zero-width操作は「副作用なし」と同義ではありません。
 
-then chainでは左成功後のright error flagsがどう合成されるかを見ます。左が一文字消費しrightがempty failureなら、right単体はunconsumedでも全体はconsumedになります。commitも左/右のどちらかから伝播します。combinatorのreturn armでbooleanをORするのか、明示的に上書きするのかをsourceで確認します。consumerが最終offsetだけを見るとこのhistoryを失います。
+then chainでは左の成功後にrightのerror flagsがどう合成されるかを見ます。左が一文字消費してrightがempty failureなら、right単体はunconsumedでも全体はconsumedになります。commitも左/右のどちらかから伝播します。combinatorのreturn armでbooleanをORするのか、明示的に上書きするのかをsourceで確認します。consumerが最終offsetだけを見ると、このhistoryを失います。
 
-diagnostic labでは四failureへ同じmessageを付け、code、position、expected、contextを比較します。attempt後にrightのdiagnosticだけが残るか、左failureとmergeされるか、cutがfarthest error selectionへどう影響するかを見ます。Reply flagsはcontrol flowだけでなく、読者へどのfailureを見せるかの入口でもあります。
+diagnostic labでは四つのfailureへ同じmessageを付け、code、position、expected、contextを比較します。attempt後にrightのdiagnosticだけが残るか、左failureとmergeされるか、cutがfarthest error selectionへどう影響するかを見ます。Reply flagsはcontrol flowだけでなく、読者へどのfailureを見せるかの入口でもあります。
 
-変更testを設計するときはtruth tableを一つの大きなsnapshotへせず、right called、final success/error、final rest、consumed、committed、diagnostic position、累積counterを列にします。新combinatorを追加したら四stateすべてへ適用し、一般的parser libraryの挙動を推測で当てはめません。
+変更testを設計するときはtruth tableを一つの大きなsnapshotにせず、right called、final success/error、final rest、consumed、committed、diagnostic position、累積counterを列にします。新combinatorを追加したら四つのstateすべてへ適用し、一般的なparser libraryの挙動を推測で当てはめません。
 
 ### 40.8 実践lab 3: 空成功、recovery、budgetを一つの停止性問題として読む
 
-反復とrecoveryとresource budgetは別featureに見えるが、共通質問は「このloopは一回ごとに何を進め、進まないときどう止まるか」です。fixture grammarはcomma区切りidentifier列を読み、誤tokenをskipして次commaへ同期し、最大件数と回復回数を制限するものにします。入力は`"a,?,b,,c"`から始めます。
+反復とrecoveryとresource budgetは別のfeatureに見えますが、共通の問いは「このloopは一回ごとに何を進め、進まないときどう止まるか」です。fixture grammarはcomma区切りのidentifier列を読み、誤tokenをskipして次のcommaへ同期し、最大件数と回復回数を制限するものにします。入力は`"a,?,b,,c"`から始めます。
 
-正常な`sep_by(identifier, comma)`ではaを読みcommaを消費し、次itemへ進みます。separatorを読んだ後itemが失敗したとき、trailing separatorを許すvariantか、全体failureか、separator前へ戻すかをsource armで確認します。二連commaではempty itemを値として許すparserか否かでstateが変わります。separator parser自体が空成功するfixtureも作り、bodyとseparatorの双方へprogress guardがあるかを見ます。
+正常な`sep_by(identifier, comma)`ではaを読んでcommaを消費し、次のitemへ進みます。separatorを読んだ後にitemが失敗したとき、trailing separatorを許すvariantか、全体のfailureか、separator前へ戻すかをsource armで確認します。二連commaではempty itemを値として許すparserか否かでstateが変わります。separator parser自体が空成功するfixtureも作り、bodyとseparatorの双方にprogress guardがあるかを見ます。
 
-`many(ok(value))`はbodyが成功してもrestが同じです。値をVecへpushし続ければmemoryを使い切るため、sourceがempty successをstructured errorへするか、停止成功にするかをtestします。error code、consumed flag、既に集めたpartial valuesを返すかも契約です。単にtimeoutしなかったというtestでは停止理由が分かりません。
+`many(ok(value))`はbodyが成功してもrestが同じです。値をVecへpushし続ければmemoryを使い切るため、sourceがempty successをstructured errorにするか、停止成功にするかをtestします。error code、consumed flag、そして既に集めたpartial valuesを返すかどうかも契約です。単にtimeoutしなかったというtestでは停止理由が分かりません。
 
 recovery Collectを有効にして`?`を誤tokenとします。failure positionからsync parserを一文字ずつ試し、commaを見つけたらskip spanとFixItをdiagnosticへ加え、replacement valueで続行します。最初のsync試行がempty successする場合、recovery loopにもprogress guardが必要です。sync tokenをconsumeするか、次のmain parserへ残すかでbの読まれ方が変わります。
 
-回復offでは最初の`?`で終了し、Collectではb/cまで進みます。Panic modeがあるならcommitやpanic blockがどこまで回復を禁止するかを比較します。回復値がASTへ入ってもCSTへ誤tokenを保持するか、diagnostic spanだけ残すかを見ます。成功valueの存在をerror-free parseと同一視しません。
+回復offでは最初の`?`で終了し、Collectではb/cまで進みます。Panic modeがあるならcommitやpanic blockがどこまで回復を禁止するかを比較します。回復値がASTへ入ってもCSTに誤tokenを保持するか、diagnostic spanだけを残すかを見ます。成功valueの存在をerror-free parseと同一視しません。
 
-budgetはinput bytes、parser invocation、backtrack、memo entry、AST node、recovery/resync等を別counterとして持ちます。fixtureで各limitを0、1、境界ちょうど、境界+1へします。`max_ast_nodes`という設定名が実際にはparser invocationを数えるなら、testは名称でなくincrement call siteをoracleにします。recovery中のsync試行がどのcounterを消費するか、attemptでsemantic stateを戻してもcounterが累積するかを確認します。
+budgetはinput bytes、parser invocation、backtrack、memo entry、AST node、recovery/resync等を別counterとして持ちます。fixtureで各limitを0、1、境界ちょうど、境界+1にします。`max_ast_nodes`という設定名が実際にはparser invocationを数えるなら、testは名称ではなくincrement call siteをoracleにします。recovery中のsync試行がどのcounterを消費するか、attemptでsemantic stateを戻してもcounterが累積するかを確認します。
 
-limit error時のstateも重要です。aまでのpartial Vec、CST token、diagnostics、profile sampleがResultへ残るか、全てerrorへ畳まれるかを調べます。budget error codeへlimit、observed、phaseが入るとdiagnosisしやすいです。単一`resource_exhausted`だけでは入力が長いのかgrammarがbacktrackしたのかを区別できません。
+limit error時のstateも重要です。aまでのpartial Vec、CST token、diagnostics、profile sampleがResultに残るか、全てerrorへ畳まれるかを調べます。budget error codeにlimit、observed、phaseが入るとdiagnosisしやすいです。単一の`resource_exhausted`だけでは、入力が長いのかgrammarがbacktrackしたのかを区別できません。
 
 property testでは「continueしたiterationは必ずoffset、remaining budget、有限なwork queueのいずれかを単調に減らす」というvariant functionを置きます。sourceでその証明が難しければmax iteration budgetを最後の防壁にします。empty success、nullable left recursion、sync empty success、callback reentryを同じ停止性inventoryへ並べます。
 
@@ -1862,13 +1862,13 @@ Packrat labでは同じParserを同じoffsetで二度呼ぶgrammarを作り、pa
 
 memoized Replyがvalueだけでなくrest、span、flags、semantic state snapshotをどこまで復元するかを確認します。first runでdiagnosticやObservedTokenを記録し、hit時に同じeventを再emitするか、stateをsnapshotから戻すかを見ます。cache hitで値だけ返しside effectを再生しないなら、profileとCSTがcold runと異なる可能性があります。memoizationの正しさはAST equalityだけで測れません。
 
-型消去storeはParserId/offsetから`Any`相当valueへ入れ、取得時にTへdowncastします。ParserId一意性が崩れたり、同IDを異なるTへ使えばhitがmissまたはpanic/errorになります。ID発行counterのprocess lifetime、clone parserがIDを共有するか、新wrapper combinatorが新IDを持つかを確認します。pointer identityとstable parser identityを混同しません。
+型消去storeはParserId/offsetに対して`Any`相当のvalueを格納し、取得時にTへdowncastします。ParserIdの一意性が崩れたり、同じIDを異なるTへ使ったりすれば、hitがmissまたはpanic/errorになります。ID発行counterのprocess lifetime、clone parserがIDを共有するか、新wrapper combinatorが新IDを持つかを確認します。pointer identityとstable parser identityを混同しません。
 
 左再帰fixtureは`expr := expr "+" number | number`、入力`"1+2+3"`とします。通常の再帰callならexprがoffset0で自分を呼び続けます。seed-growingでは最初にoffset0のfailure seedをmemoへ置き、再入時はそのseedを返します。base numberが1まで進んだらbestをoffset1へ更新し、再試行で`1+2`、さらに`1+2+3`へ伸ばします。次の試行がoffsetを伸ばさなければ固定点としてbestを採用します。
 
 観測logにはiteration、seed end offset、candidate end offset、best更新、snapshot採用を入れます。最終ASTだけでは一回で右再帰的に読んだのかseedが成長したのか分かりません。associativityもAST treeでassertします。左再帰をsupportしたことと左結合を保証したことは別です。
 
-nullable left recursionはcandidateが成功してもoffsetを進めません。valueだけ変化するgrammarでbest判定がoffset比較だけなら停止はするが、期待するsemantic fixed pointを得ない可能性があります。offset同値時に何をtie-breakするか、diagnostic/CSTが新candidateへ置換されるかを見ます。indirect cycle A→B→Aもdirect fixtureの成功から一般化しません。
+nullable left recursionはcandidateが成功してもoffsetを進めません。valueだけ変化するgrammarでbest判定がoffset比較だけなら停止はするが、期待するsemantic fixed pointを得られない可能性があります。offset同値時に何でtie-breakするか、diagnostic/CSTが新candidateへ置換されるかを見ます。indirect cycle A→B→Aもdirect fixtureの成功から一般化しません。
 
 state snapshotはgrowth iteration間の核心です。失敗した試行がpushしたdiagnostic、CST node、meta、DSL stackを次試行へ残すとghost情報になります。一方、budget/observerを巻き戻すと実workを過少計上します。snapshot fieldをsemantic output、control state、accounting stateへ分類し、restore対象をtestします。best snapshot adoption後のstateがbest Reply restと一致することをassertします。
 
@@ -1886,7 +1886,7 @@ CSTの品質を確かめるlabでは、最初から大きなRemlファイルを�
 
 そこで復元algorithmを二種類作ります。一つ目は各tokenのleading、text、trailingを素朴に連結します。二つ目はspan intervalをsource順に並べ、同じrangeを一度だけ採用します。両者を原文と比較すると、CSTの保存表現とlossless projectionを分ける必要が分かります。source自身をrootが所有していないなら、記録されなかったrangeはどちらのalgorithmでも復元不能です。
 
-trivia-only入力も重要です。tokenが一つも追加されなかった場合、pending triviaをrootへ移すのか、empty rootだけを返すのか、builder finishの分岐を読みます。先頭BOM、末尾改行、空ファイル、commentだけのfileを別fixtureにします。通常のtoken fixtureが通っても、finish時の残余処理は別のcontrol pathです。
+trivia-only入力も重要です。tokenが一つも追加されなかった場合、pending triviaをrootへ移すのか、empty rootだけを返すのか、builder finishの分岐を読みます。先頭BOM、末尾改行、空ファイル、commentだけのファイルを別fixtureにします。通常のtoken fixtureが通っても、finish時の残余処理は別のcontrol pathです。
 
 次にbacktrackingを加えます。左枝はidentifierとspaceを記録した後で失敗し、右枝が同じ位置から成功するgrammarにします。`attempt`がinputだけを戻してbuilder stateを戻さないなら、失敗枝のghost tokenや二重triviaが残ります。snapshot前後でnode数、pending trivia、root span、observed tokenを記録し、どのcombinatorがCST transactionを提供するかを確認します。関数名がbacktrackingを示しても、補助出力まで自動的にtransactionalとは限りません。
 
@@ -1894,17 +1894,17 @@ recovery fixtureでは未知token`?`をskipし、後続identifierへ同期しま
 
 metadataとの境界も測ります。`ParserMeta`はgrammar定義時のID、label、doc、子関係を表し、`ObservedToken`は実行中に遭遇したtokenを表します。CST nodeはsource occurrenceです。同じ`+`でも、metadataには一つのparser definition、observationには複数回のevent、CSTには入力上の複数nodeが現れ得ます。三者の件数を一致させるassertは誤りです。
 
-registryがHashMapを使う場合、iteration順をsnapshot fileへ直接焼き付けません。安定表示が必要ならParserId、source span、登録indexなど契約として選んだkeyでconsumer側をsortします。doc normalizationも末尾空白除去や改行統一をするため、source commentのbyte-perfect copyとは目的が違います。UI表示用documentと原文復元用triviaを同じfieldへ押し込めません。
+registryがHashMapを使う場合、iteration順をsnapshot fileへ直接焼き付けません。安定表示が必要ならParserId、source span、登録indexなど契約として選んだkeyを使い、consumer側でsortします。doc normalizationも末尾空白除去や改行統一をするため、source commentのbyte-perfect copyとは目的が違います。UI表示用documentと原文復元用triviaを同じfieldへ押し込めません。
 
 このlabの合格条件は「CSTが原文と一致した」だけではありません。全source rangeのcoverage、重複range、gap、backtrack後のghost、recoveryで意図的に失ったrange、metadata/observation/CSTの寿命を説明できることが必要です。losslessという語を使うなら、どのparser APIで記録された入力subsetについて、どのprojection algorithmで成立するのかまで限定します。
 
 ### 40.11 実践lab 6: 埋め込みDSLを二つの座標系と三つの所有者で追う
 
-埋め込みDSLのlabには、outer sourceの前にemojiと改行を置き、その後へDSL blockを配置します。inner contentにも改行と構文errorを入れます。これによりouter byte、outer line/grapheme column、inner byte、inner line/grapheme columnが同時に異なります。ASCII一行だけでは、単純なoffset加算の誤りを発見できません。
+埋め込みDSLのlabでは、outer sourceの前にemojiと改行を置き、その後にDSL blockを配置します。inner contentにも改行と構文errorを入れます。これによりouter byte、outer line/grapheme column、inner byte、inner line/grapheme columnが同時に異なります。ASCII一行だけでは、単純なoffset加算の誤りを発見できません。
 
 最初にboundary scannerの責務を限定します。現行のsimple boundaryがend delimiterの最初の文字列一致を採用するなら、inner string literalやcomment中の同じ文字列も終端になります。これは必ずしもscanner bugではなく、boundary契約の能力限界です。quoted/escaped/nested構造を理解する責務をouter scannerへ足すのか、inner parserが終端直前で止まるprotocolへ変えるのかで設計は大きく異なります。
 
-fixtureを四つに分けます。単純終了、string内の擬似終了、nested block、終了欠落です。各caseでcontent range、end range、outer rest、innerへ渡したsliceを記録します。終了欠落時にouter failureを返すのか、EOFまでinnerへ渡してinner diagnosticを優先するのかもcontractです。二つのerrorを同時に作れるなら、どちらをprimaryにし、もう一方をrelatedへするかを決めます。
+fixtureを四つに分けます。単純終了、string内の擬似終了、nested block、終了欠落です。各caseでcontent range、end range、outer rest、innerへ渡したsliceを記録します。終了欠落時にouter failureを返すのか、EOFまでinnerへ渡してinner diagnosticを優先するのかもcontractです。二つのerrorを同時に作れるなら、どちらをprimaryにし、もう一方をrelatedにするかを決めます。
 
 inner parserはcontent sliceから新しいInputを作るため、inner offset 0はouter file offset 0ではありません。inner diagnosticのstart/endへcontent start byteを足すだけでbyteは変換できても、line/columnは同じ方法では直りません。inner line 1ならouter content開始lineとcolumnを基準にし、inner line 2以降ならcolumn基準は改行後にresetされます。emojiやcombining sequenceがprefixにあればbyteとdisplay columnの差も残ります。
 
@@ -1912,7 +1912,7 @@ inner parserはcontent sliceから新しいInputを作るため、inner offset 0
 
 三つの所有者とはouter parser、embedded node/graph、tooling consumerです。outer parserはboundaryを消費し、inner resultをouter Replyへ統合します。embedded nodeはAST、optional CST、diagnostics、DSL pathを保持します。tooling consumerはgraphとLSP routeをdocument lifetimeへ結び付けます。runtimeがroute metadataを作っただけで、incremental document更新後のspan再配置やserver側cache invalidationまで保証したことにはなりません。
 
-nested DSLではpathが親IDから子IDへ伸び、同じdsl_idが再帰的に現れる可能性があります。graph node identityをdsl_idだけにすると衝突するため、pathまたはoccurrence IDが必要になります。parent failureへchild diagnosticを複製する場合、graph node側とouter result側の二経路で同じerrorを表示しないdedup keyも要ります。message textだけでdedupすると同文の別位置errorを失います。
+nested DSLではpathが親IDから子IDへ伸び、同じdsl_idが再帰的に現れる可能性があります。graph node identityをdsl_idだけにすると衝突するため、pathまたはoccurrence IDが必要になります。parent failureへchild diagnosticを複製する場合、graph node側とouter result側の二経路で同じerrorを重複表示しないためのdedup keyも要ります。message textだけでdedupすると、同文で別位置のerrorを失います。
 
 ContextBridgeとEmbeddedModeはfieldが存在することと実効性を分けて読みます。Inherit指定があっても、実valueをinner ParseStateへcopyするcall siteがなければmetadataに留まります。SequentialOnlyやExclusiveがあっても、同期parse関数内でlockやscheduler dispatchがなければ並行制御ではありません。安全性を評価するときはenum declarationではなくconsumerを探します。
 
@@ -1928,7 +1928,7 @@ custom context handlerがpanicするfixtureでは、DSL stack push後にpanicし
 
 prefixはtokenを読む順とclosureを適用する順が逆になり得ます。入力`!!x`で外側/内側のASTをassertします。postfixは`x??`で読んだ順に適用する可能性があります。sourceのiterator direction、collect後のreverse、foldの向きを追います。名前がprefix/postfixであることから適用順を推測しません。
 
-infixにはoperand parserとoperator parserの失敗が交互に現れます。左結合なら`a-b-c`を`(a-b)-c`、右結合なら`a^(b^c)`へするが、どの再帰callがsame levelとnext tighter levelを受け取るかで決まります。operatorを消費した後にright operandが失敗したとき、CommitOperators設定がfailureをcommitするかも確認します。
+infixにはoperand parserとoperator parserの失敗が交互に現れます。左結合なら`a-b-c`を`(a-b)-c`に、右結合なら`a^(b^c)`にしますが、その違いはどの再帰callがsame levelとnext tighter levelを受け取るかで決まります。operatorを消費した後にright operandが失敗したとき、CommitOperators設定がfailureをcommitするかも確認します。
 
 nonassocでは`a<b<c`を二項一回まで成功させてrestを残すのか、二番目operator位置で専用errorにするのかが重要です。`require_eof`を外したrunnerなら前者が見かけ上成功し得ます。level parser単体とpublic runnerの両方をtestし、nonassoc契約をEOF checkへ偶然依存させません。
 
@@ -1938,15 +1938,15 @@ RunConfig override consumerがfixityとcommitしか読まないなら、JSONにp
 
 override後の残余levelをHashMap iterationから取り出すと、元宣言順が失われます。単一processで毎回同じ順でも、hash seedや構築順が変われば結果は不安定になり得ます。元index付きvectorへ保持し、選択済みを除いた後に元indexでsortする案なら期待順を明示できます。IndexMapへ型を替えるだけでは、どの挿入順を契約とするかは自動で決まりません。
 
-AST testに加え、operator parserの呼出順、各closure適用順、failure flags、rest、diagnostic codeをevent logへします。表の宣言、validation済みlevel、override後level、wrap順、実行時event、最終ASTという六段を比較すれば、configurationの問題とparser combinatorの問題を切り分けられます。
+AST testに加え、operator parserの呼出順、各closure適用順、failure flags、rest、diagnostic codeをevent logにします。表の宣言、validation済みlevel、override後level、wrap順、実行時event、最終ASTという六段を比較すれば、configurationの問題とparser combinatorの問題を切り分けられます。
 
 ### 40.13 実践lab 8: plugin能力検証の時点をregistrationと実行に分ける
 
 plugin facadeのlabでは、登録済み能力集合を持つglobal registryと、一つの能力を要求するparserを用意します。能力ありで`with_capabilities`を呼び、その後registryから能力をrevokeしてparserを実行します。実行が成功するなら、このAPIはconstruction-time verificationであり、毎runのauthorization wrapperではありません。
 
-逆に能力なしでconstructionすると、最初の不足能力でPluginErrorまたは安定code付きParseErrorへなります。要求列が複数なら順番を変え、どのfailureを代表として返すかを見ます。all missingを集めるAPIでないなら、先頭一件という契約を本文へ明記します。HashSet iterationに依存していれば代表errorが不安定になるため、入力要求順を保持する方が診断しやすいです。
+逆に能力なしでconstructionすると、最初の不足能力でPluginErrorまたは安定code付きParseErrorになります。要求列が複数なら順番を変え、どのfailureを代表として返すかを見ます。all missingを集めるAPIでないなら、先頭一件という契約を本文に明記します。HashSet iterationに依存していれば代表errorが不安定になるため、入力要求順を保持する方が診断しやすいです。
 
-返されたparserのID、metadata、closure identityを比較し、元parserをそのまま返すのかwrapperを作るのかを確認します。元parserならruntime overheadはないが、revokeは反映されません。wrapperなら毎回lock/lookupの費用、TOCTOU、並行revokeの意味を設計する必要があります。static manifest requirementとdynamic session permissionを別APIへ分ける理由がここにあります。
+返されたparserのID、metadata、closure identityを比較し、元parserをそのまま返すのかwrapperを作るのかを確認します。元parserならruntime overheadはありませんが、revokeは反映されません。wrapperなら毎回lock/lookupの費用、TOCTOU、並行revokeの意味を設計する必要があります。static manifest requirementとdynamic session permissionを別APIへ分ける理由がここにあります。
 
 `register_plugin`や`register_bundle`がPluginLoaderへ委譲するthin facadeなら、parse moduleのtestで証明できるのはargument forwardingとerror mappingまでです。artifact signature、sandbox、dependency resolution、native loadはloader側の責務であり、この分冊の三testから保証を拡張しません。facadeが小さいほど、その外側owner mapが重要になります。
 
@@ -1954,28 +1954,28 @@ global registry testは並列実行の影響を受けます。fixture前後で�
 
 diagnostic mappingではplugin error kind、stage、effect、capability名、source positionの有無を確認します。configuration時errorには入力位置がないことが自然であり、offset 0を実source errorのように表示すると誤解を生みます。toolingはoriginをmanifest/plugin/runtime inputへ分けて表示できる方がよいです。
 
-dynamic APIを追加する演習では、parse開始直前のsnapshotだけを認可とするのか、長時間parserの途中でもrevokeを効かせるのかを先に決めます。後者は各effect pointでcheckが必要で、parse wrapper一枚では足りないです。capability verificationをsandbox enforcementと呼びません。能力名を確認することと、host resourceへの不正accessを物理的に遮断することは別です。
+dynamic APIを追加する演習では、parse開始直前のsnapshotだけを認可とするのか、長時間parserの途中でもrevokeを効かせるのかを先に決めます。後者は各effect pointでcheckが必要で、parse wrapper一枚では足りません。capability verificationをsandbox enforcementと呼びません。能力名を確認することと、host resourceへの不正accessを物理的に遮断することは別です。
 
 このlabの合格条件は、registration、construction-time verification、runtime authorization、artifact isolationの四層へ各symbolを配置できることです。enumやAPI名だけでsecurity propertyを推測せず、checkが行われるcall siteと、その後に権限状態が変化できる時間窓を示します。
 
 ### 40.14 実践lab 9: FFIをallocation ledgerと失敗注入で読む
 
-FFI labではexported symbol一覧から始めず、parserを一つ作成してrunし、結果とerrorを解放する最小host sequenceを選びます。各callの前後でallocation ledgerへpointer、Rust側実体、owner count、borrow期間、release symbol、consume有無を書きます。opaque pointerが同じ見た目でも、Arc parser、Box error、Box builder、static config、external ParseValue storeは同じ規則では扱えません。
+FFI labではexported symbol一覧から始めず、parserを一つ作成してrunし、結果とerrorを解放する最小host sequenceを選びます。各callの前後で、allocation ledgerへpointer、Rust側実体、owner count、borrow期間、release symbol、consumeの有無を書きます。見た目は同じopaque pointerでも、Arc parser、Box error、Box builder、static config、external ParseValue storeは同じ規則では扱えません。
 
-parser handleは`Arc<FfiParser>`をraw pointerへしたものなら、retainはstrong countを増やし、releaseは一countを落とします。converterが一時的にstrong countを増やしてcloneし、raw ownershipを戻す手順もあります。成功pathだけでなくnull、二重release、release後reuse、別kind pointerの誤渡しをledgerへ書きます。後四つはRust unit test内で直接実行するとUBになり得るため、型付きhost wrapper、subprocess、sanitizer等の安全な検査境界を選びます。
+parser handleが`Arc<FfiParser>`をraw pointerへ変換したものなら、retainはstrong countを増やし、releaseはcountを一つ落とします。converterが一時的にstrong countを増やしてcloneし、raw ownershipを戻す手順もあります。成功pathだけでなく、null、二重release、release後のreuse、別kind pointerの誤渡しもledgerへ書きます。後ろの四つはRust unit test内で直接実行するとUBになり得るため、型付きhost wrapper、subprocess、sanitizer等の安全な検査境界を選びます。
 
-Box builderはbuild時に`Box::from_raw`でconsumeされる可能性があります。build後のpointerをreleaseしたり再利用すれば二重所有になります。API名だけではborrowかconsumeか分からないため、constructorと全terminal symbolを対で読みます。level builderのpointerがcallback中だけ有効なら、callback外へ保存するhost codeも違反です。
+Box builderはbuild時に`Box::from_raw`でconsumeされる可能性があります。build後のpointerをreleaseしたり再利用したりすれば二重所有になります。API名だけではborrowかconsumeか分からないため、constructorと全terminal symbolを対で読みます。level builderのpointerがcallback中だけ有効なら、callback外へ保存するhost codeも違反です。
 
-ParseValueはtagとpayload layoutが一致するというhost obligationを持ちます。Rust側でunsafe Send/Syncが実装されていても、foreign objectがthread-safeになったわけではありません。string lengthが負、pointer null、invalid UTF-8、record key重複、linked list cycleというfailureを注入し、空値へのfallbackと明示errorを区別します。lossy conversionがinvalid inputをempty stringへ畳むなら、正当なempty stringと観測上区別できません。
+ParseValueはtagとpayload layoutが一致するというhost obligationを持ちます。Rust側でunsafe Send/Syncが実装されていても、foreign objectがthread-safeになったわけではありません。string lengthが負、pointerがnull、invalid UTF-8、record keyの重複、linked list cycleといったfailureを注入し、空値へのfallbackと明示errorを区別します。lossy conversionがinvalid inputをempty stringへ畳むなら、正当なempty stringと観測上区別できません。
 
-linked list decoderは終端nullまでpointerを辿ります。cycleがあれば停止せず、arbitrary pointerならdereference前検証も困難です。最大node budget、visited set、host-provided lengthのいずれを契約へ加えるか比較します。Floyd法はcycle検出のmemoryを抑えるがinvalid pointer safetyは与えません。ABI boundaryの安全性をalgorithm一つで解決したと考えません。
+linked list decoderは終端nullまでpointerを辿ります。cycleがあれば停止せず、arbitrary pointerならdereference前の検証も困難です。最大node budget、visited set、host-provided lengthのいずれを契約へ加えるか比較します。Floyd法はcycle検出のmemoryを抑えますが、invalid pointer safetyは与えません。ABI boundaryの安全性をalgorithm一つで解決できたとは考えません。
 
-recursive parser cellはplaceholder handleを先に作り、後からtarget parserを設定します。unset cell実行、二回設定、cell自身への設定、相互再帰、target release後実行をfixtureにします。Arcがtarget lifetimeを保持するのかborrow pointerだけかで必要なhost順序が変わります。左再帰supportの有無はRecCellの存在だけでは決まらず、runtimeのseed-growing経路も通る必要があります。
+recursive parser cellはplaceholder handleを先に作り、後からtarget parserを設定します。unset cellの実行、二回設定、cell自身への設定、相互再帰、target release後の実行をfixtureにします。Arcがtarget lifetimeを保持するのか、borrow pointerだけなのかで、必要なhost順序が変わります。左再帰supportの有無はRecCellの存在だけでは決まらず、runtimeのseed-growing経路も通る必要があります。
 
 runner resultがdiagnosticを一件だけprojectionするなら、Rust ParseState内に複数diagnosticがあってもC hostには先頭しか見えません。recoveryで二件作り、Rust APIとC ABIの件数、code、positionを比較します。v2でlist handleを加えるならold result layoutを黙って変更せず、新symbolまたはversion fieldを使います。list itemのborrow期間とlist releaseもowner表へ足します。
 
-returned string bufferはRust allocatorで確保されたものをCへ渡すなら、対称release symbolが必要です。length/capacityを失ってpointerだけを返す設計では安全にVecへ戻せません。Cの`free`を使わせるのもallocator mismatchになります。全exportで「誰が、どのallocatorで、いつ解放するか」を検索し、releaseが見つからない経路はleak riskとして残します。
+returned string bufferは、Rust allocatorで確保されたものをCへ渡すなら、対称なrelease symbolが必要です。length/capacityを失ってpointerだけを返す設計では安全にVecへ戻せません。Cの`free`を使わせるのもallocator mismatchになります。全exportで「誰が、どのallocatorで、いつ解放するか」を検索し、releaseが見つからない経路はleak riskとして残します。
 
 stream symbolがunavailable errorを返す現状は、半端なcontinuationを返すよりfail-closedです。実装評価にはchunk境界UTF-8、partial token、memo lifetime、absolute span、continuation cancel/release、budget継続が必要です。通常runnerをchunkごとに呼ぶだけでは同じparse semanticsになりません。
 
-最終的に、最小host sequenceのledgerで全countが0または意図したshared ownerへ戻り、各失敗注入がcrashやhangでなく定義済み出口へ着くかを評価します。ただしraw arbitrary pointerやconcurrent releaseまで通常testが証明しないなら、その限界を明記します。FFI完全解説とはunsafeを安全と言い換えることではなく、Rustの型検査からhostへ移ったobligationを一件ずつ可視化することです。
+最終的に、最小host sequenceのledgerで全countが0または意図したshared ownerへ戻り、各失敗注入がcrashやhangではなく定義済みの出口へ到達するかを評価します。ただし、通常testがraw arbitrary pointerやconcurrent releaseまで証明しないなら、その限界を明記します。FFI完全解説とはunsafeを安全と言い換えることではなく、Rustの型検査からhostへ移ったobligationを一件ずつ可視化することです。

@@ -6,7 +6,7 @@
 
 ## 1. 順番だけでは表せない構造へ進む
 
-V03でlexerはsourceをtoken列へ変えたということです。`fn answer() = 1 + 2 * 3`は、KeywordFn、Identifier、括弧、Assign、整数、Plus、整数、Star、整数、EOFという順序を持ちます。しかしこの列だけでは、加算と乗算のどちらが内側か、`answer`が関数名なのか呼び出し先なのか、括弧が引数listなのかtupleなのかをまだ表していません。
+V03でlexerはsourceをtoken列へ変えました。`fn answer() = 1 + 2 * 3`は、KeywordFn、Identifier、括弧、Assign、整数、Plus、整数、Star、整数、EOFという順序を持ちます。しかしこの列だけでは、加算と乗算のどちらが内側か、`answer`が関数名なのか呼び出し先なのか、括弧が引数listなのかtupleなのかをまだ表していません。
 
 parserはtokenの順序へ文法を適用し、入れ子の構造へ変えます。文法とは「どのtoken列がどの構造として認められるか」を定める規則の体系です。Remlでは関数宣言、式、pattern、型、effect、handler、moduleなどの規則をRustのparser combinatorで組み立てます。成功すればAST、失敗しても可能なら部分AST、期待token、診断、trace、cache統計を返します。
 
@@ -25,7 +25,7 @@ flowchart LR
 
 この巻の中心は10,474行の`parser/mod.rs`です。行数だけを見て各local parserを順に列挙すると、巨大な目次になります。代わりに、public entrypoint、token stream、combinator語彙、名前、pattern、expression precedence、type、declaration、module aggregation、normalization、recoveryという責務で読みます。一つの代表productionを深く理解すれば、同じ組合せで書かれた多くのproductionを自力で追えます。
 
-parserの責務は「完全なprogramだけを受け取る」ことでもないです。editorで入力中のsource、閉じ括弧がないsource、reserved keywordを誤用したsourceも来ります。Remlはlexer error、token-level diagnostic、Chumsky recovery、post-parse checkを一つの`ParseResult`へ統合します。ASTがSomeでもdiagnosticがあり得て、diagnosticがあっても部分ASTがあり得ます。成功をboolean一個で扱わない設計です。
+parserの責務は「完全なprogramだけを受け取る」ことではありません。editorで入力中のsource、閉じ括弧がないsource、reserved keywordを誤用したsourceも来ます。Remlはlexer error、token-level diagnostic、Chumsky recovery、post-parse checkを一つの`ParseResult`へ統合します。ASTがSomeでもdiagnosticがあり得て、diagnosticがあっても部分ASTがあり得ます。成功をboolean一個で扱わない設計です。
 
 本巻の問いは、位置付きtoken列をどのように所有ASTへ組み上げ、曖昧性と優先順位を解き、壊れた入力から何を回収するか、です。最初に出力であるASTを理解し、次に入口からgrammarへ降り、最後にfailure、streaming、変更手順へ戻ります。
 
@@ -35,7 +35,7 @@ parserの責務は「完全なprogramだけを受け取る」ことでもない�
 
 ASTはAbstract Syntax Tree、抽象構文木です。programの意味ある構造をtreeとして表し、表面上の一部の違いを抽象化します。CSTはConcrete Syntax Tree、具象構文木で、delimiter、keyword、comment、whitespaceなどsource上の具体的な構成をより忠実に保持します。
 
-たとえば`1 + 2`と`1+2`は空白が違います。意味上は同じBinary Addなので、ASTでは同じ形になり得ます。CSTならPlus tokenと前後のtrivia位置を保持し、元sourceへlosslessに近く戻せます。formatter、refactoring、構文editorではCSTが有用だが、typecheckやMIR loweringでは抽象化されたASTが扱いやすいです。
+たとえば`1 + 2`と`1+2`は空白が違います。意味上は同じBinary Addなので、ASTでは同じ形になり得ます。CSTならPlus tokenと前後のtrivia位置を保持し、元sourceへlosslessに近く戻せます。formatter、refactoring、構文editorではCSTが有用ですが、typecheckやMIR loweringでは抽象化されたASTが扱いやすいです。
 
 現行の`compiler/syntax/src/parser/ast.rs`には`Module`、`Decl`、`Expr`、`Pattern`、`TypeAnnot`、`Stmt`などのAST型があります。CSTという専用node体系はありません。parser結果にはV03の`Vec<Token>`も残りますが、lexerは通常commentとwhitespaceをskipします。したがって「Token列があるからlossless CST相当」とは言えません。
 
@@ -50,7 +50,7 @@ flowchart TB
 
 ### Moduleは一種類のitem listではない
 
-`Module`はheader、uses、effects、functions、active_patterns、decls、exprsという複数vectorを持ちます。source順のすべてを一つのenum listへ保存するのではなく、責務別に分類します。top-level itemの元の相対順序は、異なるvectorへ分かれると完全には保てません。spanをsortすれば近似的に戻せるが、型自体の主目的は後段がcategory別に処理しやすいことにあります。
+`Module`はheader、uses、effects、functions、active_patterns、decls、exprsという複数のvectorを持ちます。source順のすべてを一つのenum listへ保存するのではなく、責務別に分類します。top-level itemの元の相対順序は、異なるvectorへ分かれると完全には保てません。spanをsortすれば近似的に戻せますが、型自体の主目的は後段がcategory別に処理しやすいことにあります。
 
 ASTの`Module::render`はprogram sourceのpretty printerそのものではありません。testで`fn answer() = int(42:base10)`のような安定した構造表現を比較するために使われます。整数source`42`はAST上でvalueとbaseへ変わり、renderは内部categoryを明示します。元のspacingを復元しません。
 
@@ -76,15 +76,15 @@ flowchart TD
 
 ### AST spanはdelimiterを含むことがある
 
-parserは`map_with_span`でChumsky rangeをReml Spanへ変えます。tupleやblockのparserをopening/closing tokenで囲んでからspanを取ればdelimiter込みになります。binary expressionは`span_union(lhs.span(), rhs.span())`で両端を合わせるため、operatorを直接fieldにspanとして持たなくても全式rangeを表せます。
+parserは`map_with_span`でChumsky rangeをReml Spanへ変えます。tupleやblockのparserをopening/closing tokenで囲んでからspanを取ればdelimiter込みになります。binary expressionは`span_union(lhs.span(), rhs.span())`で両端を合わせるため、operatorのspanを直接fieldに持たなくても式全体のrangeを表せます。
 
-ただしすべてのnodeが同じspan規則とは限りません。Identはidentifier token、Functionはsignature開始からbody末尾、Moduleは各itemから計算または結果全体を使います。source transformationで正確なoperator位置が必要なら親spanだけでは不足し、token列を参照する必要があります。
+ただしすべてのnodeが同じspan規則とは限りません。Identはidentifier token、Functionはsignature開始からbody末尾、Moduleは各itemから計算するか、結果全体を使います。source transformationで正確なoperator位置が必要なら親spanだけでは不足し、token列を参照する必要があります。
 
 ### ウォークスルー1――`1 + 2 * 3`を所有木にする
 
 <!-- walkthrough -->
 
-parserはまずLiteral Int 1、2、3をそれぞれExprへします。multiplicative層が2、Star、3を見てBinary `*`を作ります。additive層は1、Plus、すでにできたMul nodeを見てBinary `+`を作ります。root Exprのspanは1のstartから3のendまでということです。leftはLiteral 1、rightはBinary Mulで、そのchildrenが2と3です。
+parserはまずLiteral Int 1、2、3をそれぞれExprにします。multiplicative層が2、Star、3を見てBinary `*`を作ります。additive層は1、Plus、すでにできたMul nodeを見てBinary `+`を作ります。root Exprのspanは1のstartから3のendまでです。leftはLiteral 1、rightはBinary Mulで、そのchildrenが2と3です。
 
 空白の有無はAST shapeへ入りません。Plus token自身もBinaryOpまたはoperator stringへ変換され、元token objectをchildにしません。ASTは計算構造を明確にする代わりに、concrete spellingの一部を捨てます。
 
@@ -102,11 +102,11 @@ TypeAnnotはTypeKindを持ち、Ident、Literal、Array、App、Tuple、Record�
 
 <!-- book-anchor:parser-api-contract -->
 
-`compiler/syntax/src/parser/api.rs`はparser runnerの共通型を定義します。ここには二つの読み方が必要です。一つは`Input`、`State`、function pointer `Parser`、`Reply`という仕様上のFRP parser APIということです。もう一つは実driverが外部へ返す`ParseResult`です。中心grammarはChumsky combinatorであり、`Parser<'src,T>` function pointer群で組まれてはいません。
+`compiler/syntax/src/parser/api.rs`はparser runnerの共通型を定義します。ここには二つの読み方が必要です。一つは`Input`、`State`、function pointer `Parser`、`Reply`という仕様上のFRP parser APIです。もう一つは実driverが外部へ返す`ParseResult`です。中心grammarはChumsky combinatorであり、`Parser<'src,T>` function pointer群で組まれてはいません。
 
 ### RunConfigは外部policyを所有する
 
-RunConfigはrequire_eof、packrat、left_recursion、trace、merge_warnings、allow_top_level_expr、experimental diagnostic acknowledgement、legacy_result、locale、extensions、resolved compatibilityを持ちます。Defaultではrequire_eof false、packrat true、left recursion Auto、trace true、merge warnings true、top-level expression falseです。
+RunConfigはrequire_eof、packrat、left_recursion、trace、merge_warnings、allow_top_level_expr、experimental diagnostic acknowledgement、legacy_result、locale、extensions、resolved compatibilityを持ちます。Defaultではrequire_eofがfalse、packratがtrue、left recursionがAuto、traceがtrue、merge warningsがtrue、top-level expressionがfalseです。
 
 このfield一覧をすべてgrammar switchと考えてはいけません。`ParserOptions::from_run_config`が実際にどれを写すかを見る必要があります。packratとtraceはStreamingStateConfigへ、merge_warningsは`merge_parse_expected`へ、allow_top_level_exprは同名fieldへ、extensions中のlex profile/localeはlexer optionへ行きます。require_eofやleft_recursionなどは公開契約として存在しても、中心Chumsky grammarの分岐へ直接使われないものがあります。
 
@@ -116,19 +116,19 @@ RunConfigはrequire_eof、packrat、left_recursion、trace、merge_warnings、al
 
 Inputはborrowed sourceとusize offsetを持ちます。`try_rest`は範囲外を`OutOfBounds`、UTF-8途中を`NotCharBoundary`として返します。`try_advance`はchecked addition、source length、文字境界を順に検査します。`rest`と`advance`はこれらのchecked APIを呼び、違反時にpanicする便利wrapperです。回復可能なcallerはchecked APIを選びます。
 
-StateはInput、RunConfig、diagnostics、trace、memoを持ちます。memoは現在unit `()`で予約されます。`consume_to_end`は`len.saturating_sub(offset)`だけadvanceするため、非zero offsetからもsource末尾へ到達します。ここでsaturating subtractionは不正offsetを正当化するものではありません。外部構築したInputの表現可能性は`try_rest`または`try_advance`で先に検査します。
+StateはInput、RunConfig、diagnostics、trace、memoを持ちます。memoは現在unit `()`で予約されています。`consume_to_end`は`len.saturating_sub(offset)`だけadvanceするため、非zero offsetからもsource末尾へ到達します。ここでsaturating subtractionは不正offsetを正当化するものではありません。外部構築したInputの表現可能性は`try_rest`または`try_advance`で先に検査します。
 
 ### Replyは成功・失敗とconsumptionを表す
 
-Reply::Okはvalue、span、consumedということです。Errはboxed ParseError、consumed、committedを持ちます。parser combinatorで重要な区別は、失敗前に入力を消費したか、別alternativeへbacktrackしてよいかです。committed failureは「このproductionを選んだ後なので別解釈へ戻らない」という意図を表します。
+Reply::Okはvalue、span、consumedを持ちます。Errはboxed ParseError、consumed、committedを持ちます。parser combinatorで重要な区別は、失敗前に入力を消費したか、別のalternativeへbacktrackしてよいかです。committed failureは「このproductionを選んだ後なので別解釈へ戻らない」という意図を表します。
 
 しかし`mod.rs`のCutParserExt::cutは現在selfをそのまま返すno-op互換APIです。source中に`.cut()`が多数あっても、Chumskyへcommit semanticsを追加していると断言できません。Replyのcommitted fieldとgrammarのcut呼び出し、実際のrecovery behaviorを別々に読みます。
 
 ### ParseErrorはlegacy-compatibleな最小失敗表現
 
-ParseErrorはat span、expected token list、context、committed、notes、UnicodeDetail、span_traceを持ちます。`parse_tokens`はChumsky errorのうち最初のものからlegacy_errorを一つ作ります。複数diagnostic全体は別vectorに残るため、ParseErrorだけを全失敗と考えません。
+ParseErrorはat span、expected token list、context、committed、notes、UnicodeDetail、span_traceを持ちます。`parse_tokens`はChumsky errorのうち最初のものからlegacy_errorを一つ作ります。複数のdiagnostic全体は別のvectorに残るため、ParseErrorだけをすべての失敗とは考えません。
 
-expectedは`ExpectedToken`というstructured valueで、単なるmessage文字列ではありません。contextやnotesはcallerが説明を足せます。span_traceはstreaming/packrat追跡と結合できます。Unicode detailも持てるが、すべてのparser errorに入るわけではありません。
+expectedは`ExpectedToken`というstructured valueで、単なるmessage文字列ではありません。contextやnotesはcallerが説明を足せます。span_traceはstreaming/packrat追跡と結合できます。Unicode detailも持てますが、すべてのparser errorに入るわけではありません。
 
 ### ParseResultは値と観測資料のenvelopeである
 
@@ -144,33 +144,33 @@ flowchart TB
     P --> R["run config / trace events"]
 ```
 
-valueがSomeでもdiagnosticsが空とは限らず、recovered falseでもlexer warningはあり得ます。callerは目的に応じ、AST利用可否、Error severity、recovery、exit policyを判断します。ParseResultWithRestはParseResultに任意の未消費Stringを添えるが、中心`ParserDriver::parse`はmodule全体+EOF grammarを使います。
+valueがSomeでもdiagnosticsが空とは限らず、recoveredがfalseでもlexer warningはあり得ます。callerは目的に応じ、AST利用可否、Error severity、recovery、exit policyを判断します。ParseResultWithRestはParseResultに任意の未消費Stringを添えますが、中心となる`ParserDriver::parse`はmodule全体+EOF grammarを使います。
 
 ### ウォークスルー2――成功結果をfieldごとに読む
 
 <!-- walkthrough -->
 
-`fn answer() = 42`をdefault parseするとvalueはSome(Module)、spanはsource全体、diagnosticsは空、tokensにはV03のtoken列、run_configはdefaultを保持します。AST renderは`fn answer() = int(42:base10)`ということです。packrat/traceがdefaultで有効なためstatsやtrace資料も入り得ます。
+`fn answer() = 42`をdefault parseするとvalueはSome(Module)、spanはsource全体、diagnosticsは空、tokensにはV03のtoken列、run_configはdefaultを保持します。AST renderは`fn answer() = int(42:base10)`になります。packrat/traceがdefaultで有効なためstatsやtrace資料も入り得ます。
 
-「成功した」と言うとき、最低限value SomeとError diagnostic不在を区別します。test`basic_roundtrip`はAST renderとdiagnostic countを比較するが、すべてのmetrics値を固定してはいません。APIが持つfieldと各testが保証するfieldは別です。
+「成功した」と言うとき、最低限valueがSomeであることとError diagnosticの不在を区別します。test`basic_roundtrip`はAST renderとdiagnostic countを比較しますが、すべてのmetrics値を固定してはいません。APIが持つfieldと各testが保証するfieldは別です。
 
 ## 4. ParserDriver――六段階を一つの入口へ束ねる
 
 <!-- book-anchor:parser-driver-grammar-recovery -->
 
-public入口`ParserDriver::parse`はdefault RunConfigからParserOptionsを作り、`parse_with_options_and_run_config`へ渡します。後者は`parse_with_options`でParsedModuleを作り、補助Replyを組み、最終ParseResultへ写します。中心処理は`parse_with_options`です。
+public入口である`ParserDriver::parse`はdefaultのRunConfigからParserOptionsを作り、`parse_with_options_and_run_config`へ渡します。後者は`parse_with_options`でParsedModuleを作り、補助Replyを組み、最終的なParseResultへ写します。中心処理は`parse_with_options`です。
 
 ### 第一段階: lexer optionを伝播する
 
 ParserOptionsのlex profileとlocaleからLexerOptionsを作り、`lex_source_with_options`を呼びます。LexOutputをtokens、errors、warningsへ分解します。V03のUnicode policyがparser entrypoint経由でも有効になります。
 
-`ParserOptions::from_run_config`はextensionsの`lex.identifier_profile`を文字列parseし、invalidならdefault Unicodeへ戻します。localeもLocaleId::parse成功時だけSomeになります。不正設定をparser diagnosticにするのではなくfallback/Noneにする経路です。configuration validationのownerを別に確認する必要があります。
+`ParserOptions::from_run_config`はextensionsの`lex.identifier_profile`を文字列としてparseし、invalidならdefaultのUnicodeへ戻します。localeもLocaleId::parseの成功時だけSomeになります。不正な設定をparser diagnosticにするのではなくfallback/Noneにする経路です。configuration validationのownerを別に確認する必要があります。
 
 ### 第二段階: parse前diagnosticを集める
 
-DiagnosticBuilderへlexer errorsを`error_to_diagnostic`で変換し、lexer warningsを追加します。さらにtoken列だけで検知できる三群を足します。`detect_handle_missing_with_tokens`、reserved identifier、invalid char literalです。
+lexer errorsを`error_to_diagnostic`で変換したものとlexer warningsをDiagnosticBuilderへ追加します。さらにtoken列だけで検知できる三群を足します。`detect_handle_missing_with_tokens`、reserved identifier、invalid char literalです。
 
-なぜgrammar errorへすべて任せないのかということです。特定のよくある誤りには、genericな「expected token」より具体的なcode/messageを出せます。lexerとparserの間にtoken lint layerを置く形です。DiagnosticBuilderはmerge_parse_expected optionにより期待候補の統合policyも持ちます。
+なぜすべてをgrammar errorへ任せないのでしょうか。特定のよくある誤りには、genericな「expected token」より具体的なcode/messageを出せます。lexerとparserの間にtoken lint layerを置く形です。DiagnosticBuilderはmerge_parse_expected optionにより期待候補の統合policyも持ちます。
 
 ### 第三段階: token grammarを実行する
 
@@ -184,13 +184,13 @@ streaming modeでは近接errorをcoalesceするpolicyがあります。non-stre
 
 ### 第五段階: metric/traceとpost-parse checkを集める
 
-StreamingStateからpackrat cache entries、span trace、metrics snapshot、packrat snapshotを取ります。diagnostic builderをVecへし、string interpolationなどparser normalization diagnosticを追加します。span traceが非emptyなら、traceを持たない各diagnosticへ同じtrace cloneを付けます。
+StreamingStateからpackrat cache entries、span trace、metrics snapshot、packrat snapshotを取ります。diagnostic builderをVecへ変換し、string interpolationなどのparser normalization diagnosticを追加します。span traceが非emptyなら、traceを持たない各diagnosticへ同じtraceのcloneを付けます。
 
-ASTがSomeならeffect handler、effect operation、intrinsic attributeを検査し、top-level expr非許可ならそのdiagnosticも集めます。名前にsemantic diagnosticと見えるものもあるが、parser module内でsyntax-shaped ASTを検査する段階です。type correctnessはまだ行いません。
+ASTがSomeならeffect handler、effect operation、intrinsic attributeを検査し、top-level exprが非許可ならそのdiagnosticも集めます。名前からはsemantic diagnosticに見えるものもありますが、parser module内でsyntax-shaped ASTを検査する段階です。type correctnessの検査はまだ行いません。
 
 ### 第六段階: 所有結果を組む
 
-ParsedModuleへtokens、diagnostics、recovered、ast、packrat/stream/trace資料をmoveします。`parse_result_from_module`はrun_configとlegacy errorを加え、value/span/farthest offsetを計算してParseResultへします。
+ParsedModuleへtokens、diagnostics、recovered、ast、packrat/stream/trace資料をmoveします。`parse_result_from_module`はrun_configとlegacy errorを加え、value/span/farthest offsetを計算してParseResultにします。
 
 ```mermaid
 flowchart TD
@@ -213,7 +213,7 @@ Unknown tokenのためgrammar errorも出る可能性があります。Diagnosti
 
 ## 5. TokenをChumsky Streamへ変える
 
-`parse_tokens`は最初に`parse_top_level_prefix(tokens)`を呼びます。module headerとuse宣言だけはChumskyのmodule parserへ渡す前にtoken cursor風helperで先取りします。そのconsumed indexより後ろのtokenをstreamへします。
+`parse_tokens`は最初に`parse_top_level_prefix(tokens)`を呼びます。module headerとuse宣言だけはChumskyのmodule parserへ渡す前にtoken cursor風helperで先取りします。そのconsumed indexより後ろのtokenをstreamにします。
 
 ### prefixが別経路である理由を観測する
 
@@ -240,7 +240,7 @@ let token_pairs: Vec<_> = tokens
 
 Chumsky stream elementはTokenKind、spanはRange<usize>です。Tokenのowned lexemeやliteral metadataを直接elementにしません。grammarで値が必要なとき、`source[span]`をsliceし直します。lexerで保存したlexemeではなく元sourceを正本にする箇所が多いです。
 
-prefixで消費済みindexを除き、Whitespaceも除きます。V03 main lexerは通常Whitespaceを生成しないが、防御的filterがあります。Comment filterはないものの通常生成されません。EndOfFileは残し、module grammarが最後に`just(EndOfFile)`を要求します。
+prefixで消費済みのindexを除き、Whitespaceも除きます。V03のmain lexerは通常Whitespaceを生成しませんが、防御的なfilterがあります。Commentに対するfilterはありませんが、Commentも通常は生成されません。EndOfFileは残し、module grammarが最後に`just(EndOfFile)`を要求します。
 
 ### Streamのend span
 
@@ -250,15 +250,15 @@ prefixで消費済みindexを除き、Whitespaceも除きます。V03 main lexer
 
 <!-- walkthrough -->
 
-`module Demo\nuse std.io\nfn main() = 0`を考えます。lexer tokens先頭からmodule header helperがpathとspanを作り、indexをその直後へ進めます。use helperがUseDeclを一つ作り、さらにindexを進めます。prefix.consumedはfn tokenのindexになります。
+`module Demo\nuse std.io\nfn main() = 0`を考えます。lexer tokensの先頭からmodule header helperがpathとspanを作り、indexをその直後へ進めます。use helperがUseDeclを一つ作り、さらにindexを進めます。prefix.consumedはfn tokenのindexになります。
 
-token_pairsにはfn以降だけが入ります。module parserはFunctionを含むModuleを作るがheader/useは空ということです。parse後にprefix値を注入します。trace eventsはprefixのmodule/use eventsへAST traversal eventsをappendします。最終Moduleは三要素を持つが、二つの解析経路が合流した結果です。
+token_pairsにはfn以降だけが入ります。module parserはFunctionを含むModuleを作りますが、header/useは空です。parse後にprefix値を注入します。trace eventsはprefixのmodule/use eventsへAST traversal eventsをappendします。最終Moduleは三要素を持ちますが、それは二つの解析経路が合流した結果です。
 
 ### `parse_recovery`の二出力
 
-Chumsky parserの`parse_recovery`は`Option<Module>`とerror vectorを返します。完全成功ならSomeと空errorということです。回復できる失敗ならSomeとerror、回復不能ならNoneとerrorになり得ます。AST presenceだけをdiagnostic不在の証拠にしません。
+Chumsky parserの`parse_recovery`は`Option<Module>`とerror vectorを返します。完全成功ならSomeと空のerrorです。回復できる失敗ならSomeとerror、回復不能ならNoneとerrorになり得ます。AST presenceだけをdiagnostic不在の証拠にはしません。
 
-各Simple errorはsource RangeをSpanへ変換し、expected summaryとmessageへformatします。streaming stateへerrorを記録し、最初のerrorだけlegacy ParseErrorへします。すべてのformatted errorはvectorとして返し、後段controllerへ渡します。
+各Simple errorについてsource RangeをSpanへ変換し、expected summaryとmessageへformatします。streaming stateへerrorを記録し、最初のerrorだけlegacy ParseErrorにします。すべてのformatted errorはvectorとして返し、後段controllerへ渡します。
 
 parse後にASTがあればnested match armsとstring interpolationをnormalizeします。trace eventsもprefix eventsから始め、AST traversalで追加します。このためparse_tokensは狭い「parser call wrapper」ではなく、prefix、stream、recovery mapping、normalization、traceという複合passです。
 
@@ -270,13 +270,13 @@ parser combinatorは、小さなparserを値として作り、それらを組み
 
 `just(TokenKind::KeywordIf)`は次のinput kindがKeywordIfなら成功し、そのtoken kindを出力します。違えばexpected inputを含むSimple errorになります。tokenのlexeme比較ではなくenum equalityです。
 
-`.to(value)`は認識結果を固定valueへ置き換えます。Plus tokenを`"+"`へ、KeywordTrueをtrueへ写せます。`.map`は前parserの出力を関数で別型に変換します。`.map_with_span`は出力に加え、そのproductionが覆ったsource Rangeを受け、AST spanを作ります。
+`.to(value)`は認識結果を固定valueへ置き換えます。Plus tokenを`"+"`へ、KeywordTrueをtrueへ写せます。`.map`は前のparserの出力を関数で別型に変換します。`.map_with_span`は出力に加え、そのproductionが覆ったsource Rangeを受け取り、AST spanを作ります。
 
 ### 順番を作る`then`、片側を捨てる`ignore_then`
 
-`a.then(b)`はaの後にbを要求し、出力をpair `(A,B)`にします。chainするとnested tupleになるため、map closureのpatternも`(((a,b),c),d)`のようになります。`a.ignore_then(b)`はaを認識するが出力を捨て、bだけ返します。opening keywordやdelimiterをAST fieldに残さないときに使います。
+`a.then(b)`はaの後にbを要求し、出力をpair `(A,B)`にします。chainするとnested tupleになるため、map closureのpatternも`(((a,b),c),d)`のようになります。`a.ignore_then(b)`はaを認識するものの出力を捨て、bだけを返します。opening keywordやdelimiterをAST fieldに残さないときに使います。
 
-`a.then_ignore(b)`は逆にaを残してbを捨てます。identifierの後ろにclosing parenを要求しつつ、identifierだけを返す場合です。捨てるのは認識条件から外すことではありません。closing tokenがなければparserは失敗します。
+`a.then_ignore(b)`は逆にaを残してbを捨てます。たとえば、identifierの後ろにclosing parenを要求しつつ、identifierだけを返す場合に使います。出力を捨てるのは認識条件から外すことではありません。closing tokenがなければparserは失敗します。
 
 ### 選択、任意、反復
 
@@ -286,7 +286,7 @@ parser combinatorは、小さなparserを値として作り、それらを組み
 
 ### recursionはまだ完成していないparserを自分から参照する
 
-式は括弧内に式を持ち、call argumentも式、if branchも式です。通常のRust value定義では自分を作り終える前にcloneできません。Chumskyの`recursive(|expr| { ... expr.clone() ... })`はplaceholderを与え、closure終了後に定義を閉じります。
+式は括弧内に式を持ち、call argumentも式、if branchも式です。通常のRust value定義では自分を作り終える前にcloneできません。Chumskyの`recursive(|expr| { ... expr.clone() ... })`はplaceholderを与え、closure終了後に定義を閉じます。
 
 patternとtypeもrecursiveです。再帰は必ずinputを消費する構造を通らなければ無限loopになります。たとえばtuple patternはLParenを消費してからchild patへ入ります。grammar reviewではrecursive referenceの前に何が進むかを見ます。
 
@@ -303,7 +303,7 @@ flowchart TD
 
 一般にcut/commitは、あるprefixを認識した後の失敗で別alternativeへbacktrackしないための印です。良いerror位置とperformanceを得られる一方、誤った位置でcommitすると有効なalternativeを拒否します。
 
-Remlは`CutParserExt`を定義し、`.cut()`がselfをそのまま返します。`delimited_with_cut`もopen後のinnerとcloseへcutを呼びますが、現行実装ではno-opです。codeの意図はcommit pointを示すものの、実挙動は通常parserと同じです。
+Remlは`CutParserExt`を定義していますが、`.cut()`はselfをそのまま返します。`delimited_with_cut`もopen後のinnerとcloseに対してcutを呼びますが、現行実装ではno-opです。codeの意図はcommit pointを示すものの、実挙動は通常のparserと同じです。
 
 ```rust
 trait CutParserExt<I, O>: chumsky::Parser<I, O, Error = Simple<I>> + Sized {
@@ -311,13 +311,13 @@ trait CutParserExt<I, O>: chumsky::Parser<I, O, Error = Simple<I>> + Sized {
 }
 ```
 
-したがって「閉じ括弧欠落後はcutによりbacktrackingしない」と断言しません。source commentでは互換APIとされます。将来Chumsky versionやcustom wrapperで本物のcommitへ変えるなら、全`.cut()` siteのalternative behaviorとdiagnosticが一斉に変わります。
+したがって「閉じ括弧欠落後はcutによりbacktrackingしない」と断言しません。source commentでは互換APIとされています。将来Chumsky versionやcustom wrapperで本物のcommitへ変えるなら、全`.cut()` siteのalternative behaviorとdiagnosticが一斉に変わります。
 
 ### ウォークスルー5――tuple parserを日本語へ戻す
 
 <!-- walkthrough -->
 
-tuple literalはopen LParen、recursive exprをcomma区切りで最低2個、trailing comma可、close RParenを要求します。成功出力elementsと全rangeからLiteralKind::TupleのExprを作ります。
+tuple literalは、open LParen、comma区切りで最低2個のrecursive expr（trailing comma可）、close RParenを要求します。成功出力elementsと全rangeからLiteralKind::TupleのExprを作ります。
 
 `(a)`がtupleにならないのはat_least(2)だからで、別のparen_expr alternativeが単なるgroupとして処理します。`()`はunit_literal、`(a,b)`はtuple、`(a)`はgroupという三分岐が同じdelimiterを共有します。choice順と各productionの消費/失敗が曖昧性を解きます。
 
@@ -325,39 +325,39 @@ tuple literalはopen LParen、recursive exprをcomma区切りで最低2個、tra
 
 identifierは単一のTokenKind::Identifierだけではありません。general `identifier` choiceはIdentifier、UpperIdentifier、KeywordSelf、KeywordMut、KeywordNewを受け、source spanから文字列をsliceします。`ident`はそれを`Ident { name, span }`へ包みます。
 
-`lower_ident`はIdentifier、KeywordMut、KeywordSelfだけということです。`upper_ident`はUpperIdentifierだけです。同じsource spellingでもgrammar contextにより受理parserが違います。keywordを名前として許す例外は明示choiceになっています。
+`lower_ident`はIdentifier、KeywordMut、KeywordSelfだけです。`upper_ident`はUpperIdentifierだけです。同じsource spellingでもgrammar contextにより受理parserが違います。keywordを名前として許す例外は明示choiceになっています。
 
 ### source sliceを再読する理由
 
-Chumsky inputはTokenKindだけなので、identifier nameはstream elementにないです。`map_with_span`のRangeで元sourceをsliceしStringへします。ParseResultはsourceをborrowしないowned ASTになります。
+Chumsky inputはTokenKindだけなので、identifier nameはstream elementにはありません。`map_with_span`のRangeで元sourceをsliceしてStringにします。ParseResultはsourceをborrowしないowned ASTになります。
 
-この方法はlexerがUnicode prepareしたlexemeと違う可能性を持ちます。fixed testsでは成功identifierのrawとpreparedが一致するcaseが中心だが、parserはtoken.lexemeを使いません。source spellingをAST nameとして保存する設計です。lexer normalization policyを変える場合、parserがprepared nameを使うべきか再検討が必要になります。
+この方法では、lexerがUnicode prepareしたlexemeと異なる値になる可能性があります。fixed testsでは成功identifierのrawとpreparedが一致するcaseが中心ですが、parserはtoken.lexemeを使いません。source spellingをAST nameとして保存する設計です。lexer normalization policyを変える場合、parserがprepared nameを使うべきか再検討が必要になります。
 
 ### qualified nameはseparatorを抽象化する
 
-`separator`はDot一個、またはColon二個をunitへ写します。qualified identifierはfirst identと、separator後のtail ident反復をmergeします。`a.b.c`と`a::b::c`が共通`QualifiedName`またはmerged Identへなり得ます。merge helperはsegment nameとspanを結合します。
+`separator`はDot一個、またはColon二個をunitへ写します。qualified identifierはfirst identと、separator後のtail ident反復をmergeします。`a.b.c`と`a::b::c`が共通の`QualifiedName`またはmerged Identになり得ます。merge helperはsegment nameとspanを結合します。
 
 tailではKeywordMatchを名前`match`として許します。effect segmentではspawn/yield/join/awaitを許します。field accessではactor/new/then/match/spawnを許します。予約語例外は用途ごとに違い、単一の「keywordはdot後なら全部可」というruleではありません。
 
 ### contextual keywordはtoken kindとspellingの両方を受ける
 
-V03で`operation`と`pattern`はIdentifierとしてtoken化されるtestを見たということです。一方TokenKindにはKeywordOperation/KeywordPattern variantも残ります。`context_keyword` helperは専用tokenを受けるalternativeと、lower_identのnameが期待文字列かを`try_map`で検査するalternativeを持ちます。
+V03で、`operation`と`pattern`がIdentifierとしてtoken化されるtestを見ました。一方TokenKindにはKeywordOperation/KeywordPattern variantも残ります。`context_keyword` helperは専用tokenを受けるalternativeと、lower_identのnameが期待文字列かを`try_map`で検査するalternativeを持ちます。
 
-これにより現在lexerのIdentifier出力と歴史的/別経路のkeyword kindを両方受けられます。`try_map`で別名ならSimple errorを返します。contextual keywordとはlexical categoryではなくgrammar positionで確定することがsourceに現れます。
+これにより現在のlexerのIdentifier出力と歴史的/別経路のkeyword kindを両方受けられます。`try_map`で別名ならSimple errorを返します。contextual keywordはlexical categoryではなくgrammar positionで確定することが、sourceに現れています。
 
 ### module pathはrootとrelativeを型で分ける
 
-root pathはColon二個から始まり、dot区切りsegmentを最低1個持ちます。relative pathはSelf、Super連鎖、plain identのheadと後続segmentsを持ちます。`super.super.foo`はRelativeHead::Super(2)とsegment fooへなります。
+root pathはColon二個から始まり、dot区切りsegmentを最低1個持ちます。relative pathはSelf、Super連鎖、plain identのheadと後続segmentsを持ちます。`super.super.foo`はRelativeHead::Super(2)とsegment fooになります。
 
-ModulePath enumはRootとRelativeを分け、RelativeHeadもSelf_、Super(count)、PlainIdentを分けます。path spellingを一Stringへ潰さず、name resolutionがroot/relative semanticsを判断しやすくします。
+ModulePath enumはRootとRelativeを分け、RelativeHeadもSelf_、Super(count)、PlainIdentを分けます。path spellingを一つのStringへ潰さず、name resolutionがroot/relative semanticsを判断しやすくします。
 
 ### ウォークスルー6――`std.actor.match`をfield/pathとして読む
 
 <!-- walkthrough -->
 
-先頭`std`は通常Identということです。separator Dot後の`actor`はcontextによりKeywordActorでもfield_ident alternativeが受理します。次の`match`もqualified tail/field exceptionが受理します。ASTはnested FieldAccessまたはmerged pathになります。
+先頭の`std`は通常のIdentです。区切りのDotの後に続く`actor`は、文脈によりKeywordActorであってもfield_ident alternativeが受理します。続く`match`もqualified tail/field exceptionが受理します。ASTはnested FieldAccessまたはmerged pathになります。
 
-同じKeywordActorがtop-level variable名として無条件に受理されるわけではありません。reserved identifier pre-diagnosticもtoken列を検査します。grammar exceptionとdiagnostic policyが別層なので、acceptanceだけでwarning/error不在を断言しません。
+同じKeywordActorであっても、top-level variable名として無条件に受理されるわけではありません。reserved identifier pre-diagnosticもtoken列を検査します。grammar exceptionとdiagnostic policyは別層であるため、受理されたことだけでwarning/errorの不在を断言しません。
 
 ## 8. Pattern grammar――値を作らず形を分解する
 
@@ -365,43 +365,43 @@ pattern parserは`recursive(|pat| ...)`で構築されます。literal、tuple�
 
 ### literal patternとexpression literalの違い
 
-true/false、integer、float、string、char、unitはLiteralを使う点でexpressionと似ります。raw string patternは特別にPatternKind::Regexへなります。通常/multiline stringはLiteral patternです。literalの値変換helperも一部共有します。
+true/false、integer、float、string、char、unitはLiteralを使う点でexpressionと似ています。一方、raw string patternは特別にPatternKind::Regexになります。通常のstringやmultiline stringはLiteral patternです。literalの値変換helperも一部共有します。
 
-integer patternはsource sliceを`parse::<i64>()`し、失敗すると0、baseはBase10固定です。V03 lexerは0x等のbase metadataを保持したが、このpattern pathはそれを使いません。non-decimal patternのmeaningを説明するときはこの実装差を隠さず、専用testの有無を確認する必要があります。
+integer patternはsource sliceを`parse::<i64>()`で変換し、失敗した場合は0とし、baseはBase10固定です。V03のlexerは0xなどのbase metadataを保持していますが、このpattern pathではそれを使いません。non-decimal patternの意味を説明するときはこの実装差を隠さず、専用testの有無を確認する必要があります。
 
 ### tuple、slice、constructorはrecursive childを持つ
 
-tuple patternは2要素以上、slice patternはcomma区切りのelementまたは`..` restを持ちます。restには任意Identが付きます。constructor patternはQualifiedNameと任意括弧argsを持ちます。argsなしでもconstructor nodeになります。
+tuple patternは2要素以上を持ち、slice patternはcomma区切りのelementまたは`..`によるrestを持ちます。restには省略可能なIdentが付きます。constructor patternはQualifiedNameと省略可能な括弧付きargsを持ちます。argsがなくてもconstructor nodeになります。
 
-wildcard `_`はbindingを作らないPatternKind::Wildcardということです。普通のidentifierはVarということです。両者をlexer段階のUnderscore/Identifier分類から継承します。
+wildcardの`_`はbindingを作らないPatternKind::Wildcard、通常のidentifierはVarになります。この両者の区別は、lexer段階のUnderscore/Identifier分類から継承します。
 
 ### recordはfieldとrestを一旦draft enumへする
 
-record内容はfieldまたはDotDotを同じseparated listで読むため、local `RecordPatternEntry` enumへ一旦入れます。map段階でfields Vecとhas_rest boolへ分けます。中間enumはAST public contractではなくgrammar constructionの便宜です。
+recordの内容は、fieldまたはDotDotを同じseparated listで読むため、一旦localの`RecordPatternEntry` enumに入れます。その後のmap段階で、fieldsのVecとhas_restのboolに分けます。この中間enumはASTのpublic contractではなく、grammar構築上の便宜によるものです。
 
-fieldは`key: pattern`またはkeyだけを受け、valueをOption<Box<Pattern>>にします。keyだけならshorthand bindingとして後段が解釈できます。rest位置の重複や順序制約をこのmapが検査しているわけではなく、複数DotDotがあってもhas_rest trueへ畳まれ得る点はtest対象になります。
+fieldは`key: pattern`またはkeyだけを受け取り、valueをOption<Box<Pattern>>にします。keyだけの場合は、shorthand bindingとして後段で解釈できます。なお、このmapがrest位置の重複や順序制約を検査しているわけではなく、複数のDotDotがあってもhas_restがtrueに畳まれ得る点はtest対象になります。
 
 ### bindingは`name @ pattern`と`pattern as name`
 
-二spellingを同じPatternKind::Bindingへし、`via_at` boolで区別します。spanは全production rangeということです。Box childが元patternを所有します。source syntax差を完全に捨てずboolで一部保存する例です。
+これら2つの表記を同じPatternKind::Bindingにまとめ、`via_at`のboolで区別します。spanはproduction全体のrangeになります。Boxのchildが元のpatternを所有します。source syntaxの差を完全に捨てず、boolで一部保存する例です。
 
-rangeはstart/endをOption<Box<Pattern>>で持ち、DotDot後にAssignがあればinclusive trueとします。source spellingは`..=`相当だがlexerではDotDotとAssign二tokenです。startなし、endなしも表せます。
+rangeはstart/endをOption<Box<Pattern>>で持ち、DotDotの後にAssignがあればinclusiveをtrueとします。source上の表記は`..=`に相当しますが、lexerではDotDotとAssignの2 tokenになります。startなしやendなしも表せます。
 
-最後にrange patternをBar区切りで1個以上取り、1個ならそのnodeを返し、複数ならPatternKind::Orへ包みます。この位置でBarはor-pattern delimiterです。
+最後にrange patternをBar区切りで1個以上取り、1個ならそのnodeをそのまま返し、複数ならPatternKind::Orで包みます。この位置ではBarがor-pattern delimiterになります。
 
 ### lambda parameterはOr patternを意図的に狭める
 
-bar lambda `|x| body`ではBarがparameter list delimiterでもあります。通常pattern parserをそのまま使うと`|`をOr pattern separatorと誤解し得ます。そこでlambda用recursive parserはtuple、var、wildcardだけを受ける狭いgrammarを別に定義します。
+bar lambda `|x| body`では、Barがparameter list delimiterでもあります。通常のpattern parserをそのまま使うと、`|`をOr pattern separatorと誤解し得ます。そこでlambda用のrecursive parserでは、tuple、var、wildcardだけを受け付ける狭いgrammarを別に定義します。
 
-これはcontext-sensitiveな曖昧性を、grammar variantを分けて解く例です。新patternを追加したとき、一般patternだけでなくlambda parameterへ許可するか判断しなければなりません。
+これはcontext-sensitiveな曖昧性を、grammar variantを分けて解決する例です。新しいpatternを追加したときは、一般のpatternだけでなくlambda parameterでも許可するかを判断しなければなりません。
 
 ### ウォークスルー7――`name @ Some(x) | None`の木
 
 <!-- walkthrough -->
 
-left alternativeはbinding parserがname `name`、At、child constructor Some(x)を読み、Binding nodeを作ります。Bar後はconstructor Noneということです。最終layerが二variantsをPatternKind::Orへ包みます。root spanは最初のnameからNone末尾までということです。
+left alternativeでは、binding parserがname `name`、At、child constructorのSome(x)を読み、Binding nodeを作ります。Barの後はconstructorのNoneになります。最終layerがこれら2つのvariantをPatternKind::Orで包みます。rootのspanは先頭のnameからNoneの末尾までです。
 
-bindingのchild Someはconstructor args VecにVar xを持ちます。Noneもargs emptyのConstructorということです。patternは値計算順ではなく、matching alternativeとbinding scopeを表す木になります。
+bindingのchildであるSomeは、constructorのargs VecにVar xを持ちます。Noneもargsが空のConstructorです。patternは値の計算順ではなく、matching alternativeとbinding scopeを表す木になります。
 
 ## 9. Expression atomからpostfix chainへ
 
@@ -409,35 +409,35 @@ expression parserもrecursive closure内で構築されます。最初の大き�
 
 ### literalはsourceを値とrawへ変える
 
-IntLiteral parserは`parse_integer_literal`へsource sliceを渡します。このhelperはunderscoreを除き、`0b`、`0o`、`0x`からradixと`IntBase`を選び、`i64::from_str_radix`でchecked parseします。空digitsやoverflowは`None`となり、callerが「整数リテラルがi64範囲外です」というparse errorへ接続します。0へのsilent fallbackはcurrent truthではありません。AST `LiteralKind::Int`はvalue、raw、baseを一緒に持ちます。
+IntLiteral parserは`parse_integer_literal`へsource sliceを渡します。このhelperはunderscoreを取り除き、`0b`、`0o`、`0x`からradixと`IntBase`を選び、`i64::from_str_radix`でchecked parseします。空のdigitsやoverflowの場合は`None`となり、callerが「整数リテラルがi64範囲外です」というparse errorへつなげます。現在の実装では、0へのsilent fallbackは行われません。ASTの`LiteralKind::Int`はvalue、raw、baseをまとめて持ちます。
 
-Floatはraw Stringを保存し、即f64へしません。StringはdelimiterからStringKindを判定し、`parse_string_literal_value`でquote除去とnormal escape展開を行います。Charも専用helperで値Stringを作ります。lexerがraw tokenを作り、parserが一段意味値へ近づける境界です。
+Floatはraw Stringをそのまま保存し、即座にf64へ変換しません。StringはdelimiterからStringKindを判定し、`parse_string_literal_value`でquote除去とnormal escape展開を行います。Charも専用helperで値のStringを作ります。ここが、lexerがraw tokenを作り、parserが一段意味値へ近づける境界です。
 
 ### 括弧の三つの意味
 
-unitはLParen+RParenということです。tupleはcomma区切り2要素以上ということです。paren expressionはLParen+expr+RParenで、専用nodeを作らずinner Exprを返します。したがって`(x)`の括弧情報はASTから消え、spanもinnerのままかdelimited parserのmap方式に依存します。CSTなら保持する情報です。
+unitはLParen+RParen、tupleはcomma区切りで2要素以上の並びです。paren expressionはLParen+expr+RParenで、専用nodeを作らずinnerのExprを返します。したがって`(x)`の括弧情報はASTから消え、spanがinnerのままになるかどうかもdelimited parserのmap方式に依存します。これはCSTであれば保持する情報です。
 
 ### postfixを一旦local enumへする
 
-call、field、tuple index、index accessはbase atomの後ろへ何個でも連鎖します。local enum PostfixにCall(Vec<Expr>,Span)、Field、TupleIndex、Indexを入れ、`atom.then(postfix.repeated())`のfoldで左から木へします。
+call、field、tuple index、index accessはbase atomの後ろに何個でも連鎖します。local enumのPostfixにCall(Vec<Expr>,Span)、Field、TupleIndex、Indexを入れ、`atom.then(postfix.repeated())`のfoldで左から木へ組み立てます。
 
-`f(a).items[0]`ならbase fからCall、Field items、Index 0の順にaccを包みます。各stepでspan_unionします。call calleeがidentifier `resume`ならargs 0/1を特別なExprKind::Resumeへします。args複数なら通常Callへ戻します。名前based special formがpostfix fold内にあります。
+`f(a).items[0]`なら、baseのfからCall、Field items、Index 0の順にaccを包んでいきます。各stepではspan_unionを行います。なお、callのcalleeがidentifier `resume`の場合、argsが0個または1個なら特別なExprKind::Resumeにし、argsが複数なら通常のCallへ戻します。このように、名前ベースのspecial formがpostfix fold内にあります。
 
-Question tokenはcall_coreの後でrepeatedされ、各一個をPropagate nodeへ包みます。`value??`はPropagate(Propagate(value))という木になり得ます。意味層が重複を拒否するかはparser外です。
+Question tokenはcall_coreの後でrepeatedされ、1個ずつPropagate nodeで包みます。そのため`value??`はPropagate(Propagate(value))という木になり得ます。意味層が重複を拒否するかどうかはparserの範囲外です。
 
 ### ウォークスルー8――`service.fetch(x).items[0]?`
 
 <!-- walkthrough -->
 
-atomはIdent serviceということです。Field fetchでFieldAccess(service,fetch)ということです。Call(x)でCall(callee=そのFieldAccess,args=[x])ということです。Field items、Index literal0で順に包みます。最後のQuestionでPropagateへ包みます。
+atomはIdentのserviceです。Field fetchによってFieldAccess(service,fetch)となり、Call(x)でCall(callee=そのFieldAccess,args=[x])になります。さらにField items、Index literal 0で順に包み、最後のQuestionでPropagateに包みます。
 
-root spanはservice startからquestion endということです。各中間nodeもprefix全体spanを持ちます。評価順やmethod resolutionはまだ決めず、syntactic nestingだけを表します。
+root spanはserviceの開始位置からquestionの終了位置までです。各中間nodeもprefix全体のspanを持ちます。この段階では評価順やmethod resolutionはまだ決めず、syntactic nestingだけを表します。
 
 ### unaryは右再帰になる
 
 Not、Minus、Star derefとasync/await/yield/spawn/join/recはrecursive unary parserからchild unaryを取ります。`!!x`はNot(Not(x))、`await spawn f()`はAwait(Spawn(Call))になります。prefix operatorは右から内側へnestします。
 
-asyncは任意move keywordを取り、ExprKind::Asyncにis_move boolを置きます。source keywordを別nodeにせずflagへ抽象化します。
+asyncは省略可能なmove keywordを取り、ExprKind::Asyncにis_move boolを置きます。sourceのkeywordを別nodeにせず、flagへ抽象化します。
 
 ## 10. Precedence ladderとassociativity
 
@@ -459,9 +459,9 @@ associativityは同じprecedenceの連鎖をどちらへgroup化するかです�
 
 ### powerだけは右から木を作る
 
-powerはoperandをVecへ集め、最後をrhsとしてpopし、残りを後ろからpopしてBinary `^`へします。`a ^ b ^ c`は`a ^ (b ^ c)`ということです。right associativeです。
+powerはoperandをVecへ集め、最後をrhsとしてpopし、残りを後ろからpopしてBinary `^`にします。そのため`a ^ b ^ c`は`a ^ (b ^ c)`になり、right associativeです。
 
-これを普通のleft foldへ変えると数学的意味が変わります。precedence testはoperator種類だけでなく連鎖方向をassertすべきです。
+これを普通のleft foldへ変えると数学的意味が変わります。precedence testはoperatorの種類だけでなく、連鎖方向もassertすべきです。
 
 ### comparison/equalityは一回だけ
 
@@ -469,23 +469,23 @@ comparisonとequalityはrestを`.or_not()`で0または1回にします。`a < b
 
 ### castはrepeatedで左から包む
 
-unaryの後に`as type`をrepeatedし、foldでExprKind::AsCastへします。cast targetはprimitive lowercaseの限定listまたはUpperIdentifier-based type applicationだけで、full TypeAnnot grammarより狭いです。`x as Foo as Bar`はAsCast(AsCast(x,Foo),Bar)ということです。
+unaryの後に`as type`を繰り返し、foldでExprKind::AsCastにします。cast targetはprimitive lowercaseの限定listまたはUpperIdentifier-based type applicationだけで、full TypeAnnot grammarより狭いです。`x as Foo as Bar`はAsCast(AsCast(x,Foo),Bar)になります。
 
 ### ウォークスルー9――`1 + 2 * 3 ^ 4 |> f`
 
 <!-- walkthrough -->
 
-power層が3^4を作ります。multiplicativeが2*(3^4)ということです。additiveが1+[そのMul]ということです。logical layersはoperatorなしなので同じnodeを通します。pipe層がleft全体とidentifier fからExprKind::Pipeを作ります。
+power層が3^4を作ります。次にmultiplicativeが2*(3^4)を、additiveが1+[そのMul]を作ります。logical layersはoperatorがないため同じnodeをそのまま通します。最後にpipe層がleft全体とidentifier fからExprKind::Pipeを作ります。
 
-rootはPipe、leftはAdd、Add rightはMul、Mul rightはPowerです。token列順は平坦でもAST depthがprecedenceを表します。spanは各foldでchild両端をunionします。
+rootはPipe、leftはAdd、AddのrightはMul、MulのrightはPowerです。token列の並びは平坦でも、AST depthがprecedenceを表します。spanは各foldでchild両端をunionします。
 
 ### custom operatorとの境界
 
-AST BinaryOpにはCustom(String)があるが、中心precedence ladderで認識するoperatorは固定TokenKind群です。任意operator declaration/fixityがこのladderへ動的に挿入されると即断してはいけません。FixityLiteralやcustom op表現のconsumerを別に追う必要があります。
+ASTのBinaryOpにはCustom(String)がありますが、中心となるprecedence ladderで認識するoperatorは固定のTokenKind群です。任意のoperator declarationやfixityがこのladderへ動的に挿入されると即断してはいけません。FixityLiteralやcustom op表現のconsumerを別に追う必要があります。
 
 ### `cut`がno-opであるprecedence error
 
-各operator後のrhs parserへ`.cut()`が付きます。意図上は`1 +`を見た後に別alternativeへ戻らずexpression期待を報告するcommit pointです。しかし現cutはno-opなので、実error mergeはChumskyの通常backtrackingとexpected summaryに依存します。文面の良さをcut実装済みの証拠にしません。
+各operator後のrhs parserには`.cut()`が付きます。意図としては、`1 +`を見た後に別のalternativeへ戻らずexpressionの期待を報告するcommit pointです。しかし現在のcutはno-opなので、実際のerror mergeはChumskyの通常のbacktrackingとexpected summaryに依存します。文面の良さを、cut実装済みの証拠にはしません。
 
 ## 11. 制御構文とeffect構文――構文糖をASTの差へ落とす
 
@@ -493,7 +493,7 @@ expression parserのatomにはliteralやidentifierだけでなく、block、matc
 
 ### blockはすべてをstatement列へ収める
 
-波括弧blockのparserは`stmt`を繰り返し、各statementの後ろにsemicolonを0個以上許します。ASTの`ExprKind::Block`は単なる`Vec<Expr>`ではないが、専用の`final_expr` fieldも持ちません。保持するのはattributes、`Vec<Stmt>`、block内で発見されたdeferです。`{ prepare(); answer }`では`prepare()`も`answer`も`StmtKind::Expr`としてstatement列へ入ります。
+波括弧blockのparserは`stmt`を繰り返し、各statementの後ろにsemicolonを0個以上許します。ASTの`ExprKind::Block`は単なる`Vec<Expr>`ではありませんが、専用の`final_expr` fieldも持ちません。保持するのはattributes、`Vec<Stmt>`、block内で発見されたdeferです。`{ prepare(); answer }`では`prepare()`も`answer`も`StmtKind::Expr`としてstatement列へ入ります。
 
 したがって、末尾式がblock値になるという意味を必要とする後段は、最後のStmtとsource/構文規則から判断する必要があります。semicolon token自体や「semicolonがなかった」というflagはBlock ASTに保存されません。これは値指向のblockを説明するときに、一般的な言語設計を現実のAST fieldへ投影してはいけない代表例です。
 
@@ -516,13 +516,13 @@ AST helper `collect_block_defers`はstatement列を走査し、`StmtKind::Defer`
 
 `if_expr`はrecursive parserであり、条件の後にblockを置く通常形と、`then`を使うexpression-orientedな形を扱います。block styleの`else`側はblockだけでなく別の`if_expr`も受けられるため、`else if`の連鎖を右側へnestできます。ASTは`ExprKind::IfElse`としてcondition、then branch、optional else branchを所有します。
 
-keyword列だけを見れば単純だが、重要なのはbranchがどちらも`Expr`であることです。statement専用のif nodeではありません。結果として、branchの型を統合してif全体を値として扱う余地が生まれます。parserは型の一致を判定せず、構造だけを保証します。
+keyword列だけを見れば単純ですが、重要なのはbranchがどちらも`Expr`であることです。statement専用のif nodeではありません。結果として、branchの型を統合してif全体を値として扱う余地が生まれます。parserは型の一致を判定せず、構造だけを保証します。
 
 ### ウォークスルー10――`if ready then value else fallback`
 
 <!-- walkthrough -->
 
-`KeywordIf`でif parserへ入り、`ready`をconditionとして読みます。`KeywordThen`の後の`value`がthen branch、`KeywordElse`の後の`fallback`がelse branchになります。三つのidentifierは同じExpr parserを通るが、親nodeのfieldへ入った時点で役割が固定されます。
+`KeywordIf`でif parserへ入り、`ready`をconditionとして読みます。`KeywordThen`の後の`value`がthen branch、`KeywordElse`の後の`fallback`がelse branchになります。三つのidentifierは同じExpr parserを通りますが、親nodeのfieldへ入った時点で役割が固定されます。
 
 結果は概念的に次の木です。
 
@@ -537,7 +537,7 @@ If
 
 ### loop、while、forは似ていてもnodeを分ける
 
-無条件の`loop`はbodyだけを持ちます。`while`はconditionとbody、`for`はpattern、iterable expression、bodyを持ちます。三者を一つのLoop nodeとflagで表さず、ExprKindのvariantを分けることで、後段は構文の違いを再推測せずに済みます。なおForのRust field名は`start`と`end`だが、parserはiteratorをstart、bodyをendへ格納しています。field名だけからrange loopと解釈せずproducerを読む必要があります。
+無条件の`loop`はbodyだけを持ちます。`while`はconditionとbody、`for`はpattern、iterable expression、bodyを持ちます。三者を一つのLoop nodeとflagで表さず、ExprKindのvariantを分けることで、後段は構文の違いを再推測せずに済みます。なおForのRust field名は`start`と`end`ですが、parserはiteratorをstart、bodyをendへ格納しています。field名だけからrange loopと解釈せず、producerを読む必要があります。
 
 `for item in items { ... }`では左辺がidentifier限定ではなくpattern parserを通ります。tuple destructuringやconstructor patternを許す範囲は、ここで選ばれたpattern grammarのvariantに依存します。`in`の右辺は通常のexpressionなので、callやpipeを含められます。parserがiterable性を検査するわけではありません。
 
@@ -554,7 +554,7 @@ flowchart TD
 
 ### matchはpattern、guard、bodyの三層を結ぶ
 
-match armはpatternとbodyだけではありません。optional guardとaliasも含みうります。patternは入力値を分解し、guardはそのbindingを参照するboolean expression、bodyはarmが選ばれた時の値です。これらを一つの巨大expressionとして曖昧にせず、`MatchArm`のfieldに分けることで意味解析が段階的に進められます。
+match armはpatternとbodyだけではありません。optional guardとaliasも含むことがあります。patternは入力値を分解し、guardはそのbindingを参照するboolean expression、bodyはarmが選ばれた時の値です。これらを一つの巨大expressionとして曖昧にせず、`MatchArm`のfieldに分けることで、意味解析が段階的に進められます。
 
 optionalな先頭barや`with`/arrow tokenはparse時に消えます。indentationが親子関係の補正に使われても、その空白自体はMatch ASTへ保存されません。これもCSTではなくsemantic-oriented ASTを採用した結果です。
 
@@ -570,19 +570,19 @@ match value with
 | _ -> 0
 ```
 
-`value`はscrutineeということです。最初のarmはconstructor pattern `Some`とsubpattern `x`を作り、`if`以後をguard expressionとして比較nodeへします。arrow後の`x`がbodyということです。二番目はwildcard pattern、guardなし、integer bodyです。
+`value`はscrutineeです。最初のarmはconstructor pattern `Some`とsubpattern `x`を作り、`if`以降をguard expressionとして比較nodeにします。arrow後の`x`がbodyです。二番目はwildcard pattern、guardなし、integer bodyです。
 
 ここで同じ文字`x`がpattern variableとidentifier expressionとして別nodeになる点が重要です。名前解決が両者を結び付けるのであり、parserは文字列とspanを保持するだけでscopeを確定しません。
 
 ### `perform`と`resume`は通常callとの差をASTへ刻む
 
-`perform`はeffect operationの発火を表す専用expressionを作ります。operation pathとargumentsを読む一方、handler内の`resume(...)`はpostfix call foldの特例です。calleeが単純identifier `resume`で、argumentが0または1個なら`ExprKind::Resume`へ変換されます。0引数はunit literalを補います。2個以上なら通常のCallへ戻します。
+`perform`はeffect operationの発火を表す専用expressionを作り、operation pathとargumentsを読みます。一方、handler内の`resume(...)`はpostfix call foldの特例です。calleeが単純identifier `resume`で、argumentが0または1個なら`ExprKind::Resume`へ変換されます。0引数の場合はunit literalを補い、2個以上なら通常のCallへ戻します。
 
 この実装は文脈非依存です。つまり、parserは現在handler clauseの内側かを確認してからResumeを作っているわけではありません。`resume(x)`という表層形が専用nodeになります。合法な場所か、continuationの型が何かは後段が診断します。
 
 ### `handle`は処理対象とhandler clauseを結ぶ
 
-handle expressionは処理されるbodyと、operationごとのhandler armを保持します。effect systemの意味は複雑でも、parserから見れば「どのoperation名に、どのparameter patternとbodyが対応するか」を木へする仕事です。`resume`のspecial caseと組み合わさることで、後段は通常callの文字列比較をせずcontinuation復帰を発見できます。
+handle expressionは処理されるbodyと、operationごとのhandler armを保持します。effect systemの意味は複雑でも、parserから見れば「どのoperation名に、どのparameter patternとbodyが対応するか」を木へ組み立てる仕事です。`resume`のspecial caseと組み合わさることで、後段は通常callの文字列比較をせずにcontinuation復帰を発見できます。
 
 ```mermaid
 flowchart LR
@@ -597,11 +597,11 @@ flowchart LR
 
 これらのkeyword expressionはunary parser内にあります。各keywordの後ろで同じunaryを再帰的に呼ぶため、`await spawn task()`のようなchainを木としてnestできます。`async`だけはoptional `move`を読み、`is_move` flagへ落とします。keyword spanとinner spanをunionしてnode全体の範囲にします。
 
-precedence上、unaryはcall/postfixより外側、multiplicativeより内側にあります。したがって`await f(x) + y`はまずcall `f(x)`、次にAwait、最後にAddとなります。この順序をdocumentation上の雰囲気でなくparser definitionのnestingから読みます。
+precedence上、unaryはcall/postfixより外側、multiplicativeより内側にあります。したがって`await f(x) + y`はまずcall `f(x)`、次にAwait、最後にAddとなります。この順序はdocumentation上の雰囲気ではなく、parser definitionのnestingから読み取ります。
 
 ### 制御構文を追加するときの三つの質問
 
-新しいcontrol formを加えるときは、第一にどのprecedence layerへ入れるか、第二に既存variantへdesugarするか専用AST variantを作るか、第三にspanと回復点をどこへ置くかを決めます。専用variantは後段を明瞭にするがvisitor/render/traceの全分岐更新を要求します。早期desugarは後段を減らすが原構文の診断位置を失いやすいです。
+新しいcontrol formを加えるときは、第一にどのprecedence layerへ入れるか、第二に既存variantへdesugarするか専用AST variantを作るか、第三にspanと回復点をどこへ置くかを決めます。専用variantは後段を明瞭にしますが、visitor/render/traceの全分岐更新を要求します。早期desugarは後段の処理を減らしますが、原構文の診断位置を失いやすいです。
 
 そして`.cut()`を付けただけでcommit recoveryが完成したと考えてはなりません。現在のextensionはselfを返すだけなので、構文追加時のnegative testが不可欠です。
 
@@ -609,7 +609,7 @@ precedence上、unaryはcall/postfixより外側、multiplicativeより内側に
 
 expressionとは別に`type_parser`というrecursive parserがあります。型は名前だけではなく、literal type、tuple、slice、array、record、function、reference、application、unionを含みます。すべての入口は最終的に`TypeAnnot { span, kind, annotation_kind }`へ揃います。
 
-`annotation_kind`は構文の意味付けに補助情報を載せる場所だが、多くのparser constructorは`None`で初期化します。つまりこのfieldが存在することと、parse直後から分類済みであることは別です。consumerは必ずactual producerを確認します。
+`annotation_kind`は構文の意味付けに補助情報を載せる場所ですが、多くのparser constructorは`None`で初期化します。つまりこのfieldが存在することと、parse直後から分類済みであることは別です。consumerは必ずactual producerを確認します。
 
 ### atom、arrow、unionの三段構成
 
@@ -640,7 +640,7 @@ arrow変換では左辺がtuple typeなら、各elementをfunction parameterへ�
 
 <!-- walkthrough -->
 
-最初のparenthesesは二つの`TypeTupleElement`を作ります。第一要素のlabelは`left`、第二はNoneということです。arrowを見つけるとtuple nodeをそのままparameter一個にせず、二つのparamsと`[Some(left), None]`のparam_labelsへ展開します。
+最初のparenthesesは二つの`TypeTupleElement`を作ります。第一要素のlabelは`left`、第二要素はNoneです。arrowを見つけるとtuple nodeをそのままparameter一個にせず、二つのparamsと`[Some(left), None]`のparam_labelsへ展開します。
 
 return typeは`Result`をcallee、`C`と`E`をargsに持つAppです。最終nodeはFnで、spanはopening parenthesisから`E`の末尾までになります。
 
@@ -651,25 +651,25 @@ Fn
 └─ ret: App(Result, [C, E])
 ```
 
-この変換後は「arrow左辺がtuple表記だった」という事実の一部がFn fieldへ分解されます。原文を完全に再印刷するCSTではないことが再び見えます。
+この変換後は「arrow左辺がtuple表記だった」という事実の一部がFn fieldへ分解されます。原文を完全に再現するCSTではないことがここでも分かります。
 
 ### `fn(...) -> ...`は直接Fnを作る
 
-型atomにはkeyword `fn`で始まる別形式もあります。parentheses内のparameterはlabel付きまたはなしで、arrow後にreturn typeを読みます。こちらは最初から`TypeKind::Fn`を作ります。arrow shorthandと結果型が共通になるため、後段は二種類の表記を別扱いせずに済みます。
+型atomにはkeyword `fn`で始まる別形式もあります。parentheses内のparameterはlabel付きまたはなしで、arrow後にreturn typeを読みます。こちらは最初から`TypeKind::Fn`を作ります。arrow shorthandと結果のAST表現が共通になるため、後段は二種類の表記を別扱いせずに済みます。
 
 ただしsource-level formattingや表記選択を再現する必要があるtoolには不十分です。formatterがAST renderだけに依存できない理由の一つです。
 
 ### sliceとarrayはsemicolonで分かれる
 
-`[T]`はSlice、`[T; N]`はArrayです。array lengthは任意constant expressionではなくIntLiteral tokenに限定され、`TypeArrayLength`がparsed numeric value、raw text、spanを保持します。rawを残すのはunderscoreなどの表記を参照できる利点があります。
+`[T]`はSlice、`[T; N]`はArrayです。array lengthは任意のconstant expressionではなくIntLiteral tokenに限定され、`TypeArrayLength`がparsed numeric value、raw text、spanを保持します。rawを残すことには、underscoreなどの表記を参照できる利点があります。
 
-一方、numeric conversionはsource sliceを`parse::<i64>()`して失敗時にdefault値を入れる実装です。lexerが受けるすべてのinteger表記をこの変換が正しく解釈するとは、この箇所だけから保証できません。rawが残るので後段で再評価できるが、valueを信頼するconsumerにはtestが必要です。
+一方、numeric conversionはsource sliceを`parse::<i64>()`して失敗時にdefault値を入れる実装です。lexerが受けるすべてのinteger表記をこの変換が正しく解釈するとは、この箇所だけからは保証できません。rawが残るので後段で再評価できますが、valueを信頼するconsumerにはtestが必要です。
 
 ### record typeにはdefault expressionが入る
 
 record fieldはlabel、type、optional default expressionを持ちます。型grammarの内部からexpression parserを参照するため、二つのrecursive systemが接続されます。`{ timeout: Duration = default_timeout() }`の右辺は型ではなくExprです。
 
-この設計によりschema的なfield宣言を一nodeにできる一方、AST visitorがtypeだけを走査してもdefault expressionを見落とす可能性があります。依存関係収集やname resolutionではTypeKind::Recordのfield内expressionまで降りる必要があります。
+この設計によりschema的なfield宣言を一つのnodeにまとめられる一方、AST visitorがtypeだけを走査するだけではdefault expressionを見落とす可能性があります。依存関係収集やname resolutionではTypeKind::Recordのfield内expressionまで降りる必要があります。
 
 ### literal typeは値とrawの境界を持つ
 
@@ -679,17 +679,17 @@ StringLiteralとIntLiteralはtype atomとしても認識されます。stringは
 
 ### unionは型とnamed payload variantを混在できる
 
-barで区切るunion variantには通常のtypeだけでなく、identifierにrecordまたはtuple payloadを付けたvariantがあります。variant一個の場合、通常typeならそのtypeをそのまま返すが、payload variantなら一要素のUnion nodeを保ちます。二個以上ならUnionになります。
+barで区切るunion variantには通常のtypeだけでなく、identifierにrecordまたはtuple payloadを付けたvariantがあります。variant一個の場合、通常typeならそのtypeをそのまま返しますが、payload variantなら一要素のUnion nodeを保ちます。二個以上ならUnionになります。
 
-このsingle-element optimizationはAST pattern matchingに影響します。consumerは「union parserを通ったものは必ずUnion」と仮定できません。`A`はIdentのまま、`Case(B)`はUnion variantになりうります。
+このsingle-element optimizationはAST pattern matchingに影響します。consumerは「union parserを通ったものは必ずUnion」と仮定できません。`A`はIdentのまま、`Case(B)`はUnion variantになりえます。
 
 ### ウォークスルー13――record、array、unionを重ねる
 
 <!-- walkthrough -->
 
-概念例 `{ data: [Byte; 16], next: Node = empty } | End(Unit)` を考えます。左variantはrecord typeで、data fieldのtypeがArray、next fieldがIdent Nodeかつdefault Expr Identifier emptyということです。右variantはname Endとtuple payloadを持つnamed variantです。
+概念例 `{ data: [Byte; 16], next: Node = empty } | End(Unit)` を考えます。左variantはrecord typeで、data fieldのtypeがArray、next fieldのtypeがIdent Nodeかつdefault ExprがIdentifier emptyです。右variantはname Endとtuple payloadを持つnamed variantです。
 
-barが最外層なのでrootはUnionということです。array semicolonはtype boundary、record fieldのassignはdefault expression boundaryとして働きます。同じpunctuation-richな入力でも、recursive parserの現在位置によりnode種別が決まります。
+barが最外層なのでrootはUnionになります。array semicolonはtype boundary、record fieldのassignはdefault expression boundaryとして働きます。同じpunctuation-richな入力でも、recursive parserの現在位置によりnode種別が決まります。
 
 ### 型parserを変更したときの確認範囲
 
@@ -699,11 +699,11 @@ parser sourceを読むときは「TypeKindにある」と「この文脈のparse
 
 ## 13. 宣言とモジュール――異質なitemを分類して格納する
 
-module parserの後半は、関数、type、struct、enum、trait、impl、effectなど多数のdeclaration parserを組み立てます。一見すると長大な一覧だが、共通部品は明瞭です。attribute list、visibility、generic params、where clause、parameter、type annotation、body expressionを組み合わせ、最終的にFunction、Decl、EffectDecl、ActivePatternDeclのいずれかへします。
+module parserの後半は、関数、type、struct、enum、trait、impl、effectなど多数のdeclaration parserを組み立てます。一見すると長大な一覧ですが、共通部品は明瞭です。attribute list、visibility、generic params、where clause、parameter、type annotation、body expressionを組み合わせ、最終的にFunction、Decl、EffectDecl、ActivePatternDeclのいずれかにします。
 
 ### attributeとvisibilityは外側から包む
 
-多くのdeclarationはまずattributeなしのraw parserを作り、その外で`attr_list.then(raw)`を行い、非emptyなら`decl.attrs`へ代入します。visibilityは`pub`ならPublic、なければPrivateです。この二段構えにより本体grammarとdecoratorを分離しています。
+多くのdeclarationはまずattributeなしのraw parserを作り、その外で`attr_list.then(raw)`を行い、空でなければ`decl.attrs`へ代入します。visibilityは`pub`ならPublic、なければPrivateです。この二段構えにより、本体grammarとdecoratorを分離しています。
 
 一方、すべてのtop-level itemが同じDecl型ではありません。FunctionやEffectはModuleの専用vectorへ入り、通常宣言はDecl vectorへ入ります。attribute付与を追加するときは対象のcontainer型を確かめる必要があります。
 
@@ -711,11 +711,11 @@ module parserの後半は、関数、type、struct、enum、trait、impl、effec
 
 function parameterは単なる名前ではなくpattern、optional type、optional defaultを持ちます。`&mut self`はreceiver専用parserがVar pattern `self`へ正規化します。通常parameterはblock向けpattern grammarを使うため、destructuring parameterを表現できます。
 
-`Param.span`は現在pattern spanから作られます。default expression末尾までparameter全体を覆うとは限りません。このようなspan policyはdiagnostic underlineの粒度に現れます。field名がspanだからといって「構文全体のrange」と思い込まずconstructorを読みます。
+`Param.span`は現在pattern spanから作られます。default expressionの末尾までparameter全体を覆うとは限りません。このようなspan policyはdiagnostic underlineの粒度に現れます。field名がspanだからといって「構文全体のrange」と思い込まずにconstructorを読みます。
 
 ### generic boundは現ASTへ完全保存されない箇所がある
 
-generic parameter parserはidentifierの後のoptional boundsを読むが、map結果はidentifierだけで、読み取ったboundsを捨てます。一方where clauseは`WherePredicate`として保存します。つまり両方のsurface syntaxが同等の情報保持をするとは限りません。
+generic parameter parserはidentifierの後のoptional boundsを読みますが、map結果はidentifierだけで、読み取ったboundsを捨てます。一方、where clauseは`WherePredicate`として保存します。つまり、両方のsurface syntaxが同等の情報を保持するとは限りません。
 
 これは将来仕様との差分を調べる重要な観測点です。parserがacceptすることとASTがsemantic informationを保存することは別です。完全解説は「構文を読める」とだけ書かず、どの値がmap closureから出ていくかまで追います。
 
@@ -727,7 +727,7 @@ function parserはsignatureとbodyからFunctionを作ります。signatureに�
 
 ### let、var、constは不変性だけの違いではない
 
-let/varはpattern、optional type、initializerなどを共有するhelperがあります。constはname、type、valueの制約をより宣言的に組み立てます。ASTのDeclKindが異なることで、後段はkeyword文字列を見ずbinding policyを判断できます。
+let/varにはpattern、optional type、initializerなどを共有するhelperがあります。constはname、type、valueの制約をより宣言的に組み立てます。ASTのDeclKindが異なることで、後段はkeyword文字列を見ずにbinding policyを判断できます。
 
 parser段階ではduplicate bindingやconst expression制限を網羅的に検査しません。ここで保証されるのは構文fieldが揃ったことまでで、意味上の合法性はsemantic passへ送られます。
 
@@ -741,7 +741,7 @@ enum variantにattributeやdiscriminantがある場合、それぞれのfieldへ
 
 trait referenceは一般TypeAnnotをparseしてから`TraitRef::from_type_annotation`で検証します。変換できなければcustom parse error「トレイト参照が必要です」を作ります。これはpure syntaxとlightweight structural validationの境界です。
 
-where predicateもtype boundとtrait referenceを区別します。完全なtrait existenceやcoherenceはここでは分からないが、「trait referenceとして形が妥当か」はparser内で早く落とします。
+where predicateもtype boundとtrait referenceを区別します。完全なtrait existenceやcoherenceはここでは分かりませんが、「trait referenceとして形が妥当か」はparser内で早く落とします。
 
 impl bodyはmethodsや関連itemを保持します。Module直下のfunctionとimpl内methodが同じFunction構造を共有しても、owner contextは外側DeclKindが与えます。visitorがModule.functionsだけを見るとmethodを見落とします。
 
@@ -783,13 +783,13 @@ flowchart TD
 
 ### Conductor tailは引数値まで所有する
 
-Conductor DSLのtailはstage名だけでなく`Vec<ConductorArg>`を持ち、各引数の名前、値、spanを保存します。構文受理後に値を捨ててnode数だけを数える経路はcurrent truthではありません。execution planへ届くまで、`ConductorDslTail`と`ConductorPipelineSpec`が引数を所有します。
+Conductor DSLのtailはstage名だけでなく`Vec<ConductorArg>`を持ち、各引数の名前、値、spanを保存します。構文受理後に値を捨ててnode数だけを数える経路は現在の実装ではありません。execution planへ届くまで、`ConductorDslTail`と`ConductorPipelineSpec`が引数を所有します。
 
 ### 分類するとcategory間のsource orderは失われる
 
-collectorは各category内ではpush順を保ちます。しかしeffect、function、declが交互に現れた元の全順序は一つのlistとして残りません。たとえばfunction A、struct S、function Bならfunctionsは[A,B]、declsは[S]であり、Sが二関数の間だった事実はvector位置だけでは分かりません。
+collectorは各category内ではpush順を保ちます。しかしeffect、function、declが交互に現れた元の全順序は一つのlistとして残りません。たとえばfunction A、struct S、function Bならfunctionsは[A,B]、declsは[S]であり、Sが二つの関数の間にあった事実はvector位置だけでは分かりません。
 
-各itemのspanをsortすれば大まかなsource orderを再構築できるが、それはstored orderではなくderived orderです。source-to-source toolがこのASTだけで安定した書き換えをする際の制約になります。
+各itemのspanをsortすれば大まかなsource orderを再構築できますが、それはstored orderではなくderived orderです。source-to-source toolがこのASTだけで安定した書き換えをする際の制約になります。
 
 ### ウォークスルー14――交互に並ぶ三宣言
 
@@ -824,7 +824,7 @@ flowchart LR
 
 ### top-level expression policyはparse後にも関わる
 
-module_item choice自体にはtop-level expressionが含まれます。`ParserOptions`には`allow_top_level_expr`があり、driverのpre/post diagnosticやvalidationと組み合わさってpolicyを適用します。grammarがnodeを作れることと、設定下で診断なしに受理されることを同一視しません。
+module_item choice自体にはtop-level expressionが含まれます。`ParserOptions`には`allow_top_level_expr`があり、driverのpre/post diagnosticやvalidationと組み合わせてpolicyを適用します。grammarがnodeを作れることと、設定下で診断なしに受理されることとは同一視しません。
 
 recoveryのためにASTを構築してからpolicy errorを報告する設計なら、toolはpartial structureを利用できます。compiler pipelineはdiagnostic severityを見て後段を止められます。この分離はIDE耐性に寄与します。
 
@@ -840,9 +840,9 @@ recoveryのためにASTを構築してからpolicy errorを報告する設計な
 
 ### `Expr`はspanとkindの薄い外殻である
 
-expression本体は`Expr { span, kind }`で、形の差は`ExprKind` enumへ集約されます。binaryならleft/rightをBox、callならcalleeをBoxとargsをVec、literalならLiteral、identifierならIdentを持ちます。外殻にspanを置くことで、どのvariantでも共通に位置を取得できます。
+expression本体は`Expr { span, kind }`で、形の差は`ExprKind` enumへ集約されます。binaryならBoxのleft/right、callならBoxのcalleeとVecのargs、literalならLiteral、identifierならIdentを持ちます。外殻にspanを置くことで、どのvariantでも共通に位置を取得できます。
 
-Boxは「特別な意味」を示すのではなく、recursive enumのsizeを有限にするRust上の必要です。Vecは可変長childrenを所有します。AST全体がsource stringをborrowせずowned Stringを持つため、ParseResultをsource lifetimeから切り離して保存しやすいです。
+Boxは「特別な意味」を示すのではなく、recursive enumのsizeを有限にするためにRust上必要なものです。Vecは可変長childrenを所有します。AST全体がsource stringをborrowせずowned Stringを持つため、ParseResultをsource lifetimeから切り離して保存しやすいです。
 
 ### Spanは半開区間として扱う
 
@@ -858,7 +858,7 @@ source readingではparser closureからhelper definitionへ一段降ります�
 
 ### renderはcanonical/debug representationである
 
-各nodeのrender methodは構造をtextへ戻すが、原文保存formatterではありません。whitespace、comment、delimiter choice、category間orderなどASTが持たない情報は再現できません。literal rawを一部保持していても、tree全体がlosslessになるわけではありません。
+各nodeのrender methodは構造をtextへ戻しますが、原文保存formatterではありません。whitespace、comment、delimiter choice、category間orderなどASTが持たない情報は再現できません。literal rawを一部保持していても、tree全体がlosslessになるわけではありません。
 
 renderはsnapshot、diagnostic補助、debugging、canonical表示には有用です。用途を限定して評価するべきで、CST printerの代替として期待すると設計の責任範囲を超えます。
 
@@ -872,7 +872,7 @@ renderはsnapshot、diagnostic補助、debugging、canonical表示には有用�
 fn f( x : Int ) = x  // identity
 ```
 
-ASTにはfunction名、parameter pattern、type、body identifier、各spanが入ります。したがって「fはInt parameter xを受けxを返す」は読めます。sourceが残っていればspanで元断片も切り出せます。
+ASTにはfunction名、parameter pattern、type、body identifier、各spanが入ります。したがって「fはInt parameter xを受け、xを返す」ことは読み取れます。sourceが残っていればspanで元断片も切り出せます。
 
 しかしAST単体からはparentheses内の余分なspace、double space、line commentを再構成できません。renderはおそらくcanonical spacingを選びます。これは欠陥というより、semantic compiler ASTの明示的なtrade-offです。
 
@@ -884,7 +884,7 @@ top-level用visitorだけではnested symbolsを落とします。反対に共�
 
 ### StmtとExprの境界
 
-Remlでは多くのcontrol formがExprだが、block内部にはStmtもあります。binding、expression statement、deferなどはStmtKindへ分類されます。ExprKind::BlockがStmt listを所有するため、expression visitorとstatement visitorは相互再帰になります。
+Remlでは多くのcontrol formがExprですが、block内部にはStmtもあります。binding、expression statement、deferなどはStmtKindへ分類されます。ExprKind::BlockがStmt listを所有するため、expression visitorとstatement visitorは相互再帰になります。
 
 「すべてexpression」という言語紹介を字義通りにRust ASTへ投影してはいけません。semantic modelとしてexpression-orientedでも、parser/ASTはsemicolonやbinding positionを明瞭にするためstatement nodeを持てます。
 
@@ -892,7 +892,7 @@ Remlでは多くのcontrol formがExprだが、block内部にはStmtもありま
 
 tuple、record、literal、constructorなどはPatternKindとExprKindの両方に似たvariantを持ちます。しかしpatternは値を作らず値を照合・分解します。identifierもpatternではbindingまたはconstructor文脈、expressionではname referenceになります。
 
-parserが別recursive grammarを用意するのは、許容operatorやbinding ruleが違うためです。AST transformationでpatternをexpressionへ機械的にcastするのではなく、意味を明示した変換が必要です。
+parserが別のrecursive grammarを用意するのは、許容operatorやbinding ruleが違うためです。AST transformationでpatternをexpressionへ機械的にcastするのではなく、意味を明示した変換が必要です。
 
 ### 型annotation内にexpressionが潜む
 
@@ -902,7 +902,7 @@ parserが別recursive grammarを用意するのは、許容operatorやbinding ru
 
 ### AST変更の破壊半径
 
-enum variant追加はRust compilerがnon-exhaustive matchを多数教えてくれます。しかしwildcard arm、serialization schema、JSON snapshot、documentation、Mermaid図、external consumersまでは自動で保証されません。field追加もstruct literalのcompile errorで一部を拾えるが、Defaultやbuilderが吸収するとsemantic更新漏れが残ります。
+enum variant追加はRust compilerがnon-exhaustive matchを多数教えてくれます。しかしwildcard arm、serialization schema、JSON snapshot、documentation、Mermaid図、external consumersまでは自動で保証されません。field追加もstruct literalのcompile errorで一部を拾えますが、Defaultやbuilderが吸収するとsemantic更新漏れが残ります。
 
 安全な変更ではparser positive testだけでなく、AST shape assertion、render snapshot、diagnostic negative test、trace traversal、nested occurrenceを揃えます。source code levelの理解とは、node definitionからproducerとconsumerの両方向へ線を引けることです。
 
@@ -941,9 +941,9 @@ match outer with
 | Outer.B -> 2
 ```
 
-combinator結果が`Outer.B -> 2`をinner matchの二番目armとして抱え込んだ場合、normalizerは`Inner.X`よりインデントが浅く、`Outer.A`と同じ深さであることをsourceから知ります。`Outer.B`のarmをinner armsから外し、outer armsへ戻します。
+combinatorの結果が`Outer.B -> 2`をinner matchの二番目のarmとして抱え込んだ場合、normalizerは`Outer.B -> 2`が`Inner.X`よりインデントが浅く、`Outer.A`と同じ深さであることをsourceから読み取ります。そして`Outer.B`のarmをinner armsから外し、outer armsへ戻します。
 
-AST単体では元indentationを持たないので、この判断はsource文字列が利用できるparse直後に行う必要があります。ParseResultを保存した後でsourceを捨てれば、同じ補正は困難になります。
+AST単体では元のindentationを持たないため、この判断はsource文字列が利用できるparse直後に行う必要があります。ParseResultを保存した後でsourceを捨てれば、同じ補正は困難になります。
 
 ### string interpolationは最初は通常stringである
 
@@ -967,7 +967,7 @@ fn __reml_interpolation__() = {expression source}
 
 ### inner spanは外側string spanへ上書きされる
 
-wrapper sourceのoffsetはoriginal source offsetと対応しません。そのため取り出したExpr treeへ`overwrite_expr_span`を再帰適用し、すべてをouter string spanへ置き換えます。これにより架空wrapper位置を外へ漏らさないが、補間内の個別token位置も失われます。
+wrapper sourceのoffsetはoriginal source offsetと対応しません。そのため、取り出したExpr treeへ`overwrite_expr_span`を再帰適用し、すべてをouter string spanへ置き換えます。これにより架空のwrapper位置を外へ漏らさずに済みますが、補間内の個別token位置も失われます。
 
 診断がstring全体をunderlineするのはこのpolicyに整合します。一方、補間式中の特定operatorだけを精密に指すIDE機能には不足します。将来改善するなら、decoded string index、raw source index、wrapper prefix lengthのmappingを明示的に持つ必要があります。
 
@@ -975,9 +975,9 @@ wrapper sourceのoffsetはoriginal source offsetと対応しません。その�
 
 <!-- walkthrough -->
 
-main parserはString literal nodeを作ります。scannerはText `answer = `とExpr draft `a + b`へ分割します。wrapper parseでbodyはBinary Addになります。成功すると元ExprKindをInterpolatedStringへ置換し、segmentsはTextとboxed Exprになります。
+main parserはString literal nodeを作ります。scannerはそれをText `answer = `とExpr draft `a + b`へ分割します。wrapper parseでbodyはBinary Addになります。成功すると元のExprKindをInterpolatedStringへ置換し、segmentsはTextとboxed Exprになります。
 
-Binary、左右identifierのspanはすべてouter string literalと同じになります。木の意味構造は細かいが位置構造は粗いです。この非対称を知っていれば、hoverのnode選択がstring全体へ寄る理由を追跡できます。
+Binaryと左右identifierのspanはすべてouter string literalと同じになります。木の意味構造は細かい一方で、位置構造は粗いです。この非対称を知っていれば、hoverのnode選択がstring全体へ寄る理由を追跡できます。
 
 ### 全variant巡回は保守コストを持つ
 
@@ -1008,29 +1008,29 @@ flowchart LR
 
 ### `parse_recovery`はASTとerror listを同時に返しうる
 
-main grammarはall-or-nothingな`parse`ではなく`parse_recovery`を呼びます。戻りはoptional ASTとerror listです。したがってsyntax errorがあってもrecoveryに成功した領域のModuleが得られる場合があります。driverはerrorをdiagnosticへ変換しつつASTへの正規化とtraceを続けます。
+main grammarはall-or-nothingな`parse`ではなく`parse_recovery`を呼びます。戻り値はoptional ASTとerror listです。したがって、syntax errorがあってもrecoveryに成功した領域のModuleが得られる場合があります。driverはerrorをdiagnosticへ変換しつつ、ASTへの正規化とtraceを続けます。
 
 `ParseResult.value.is_some()`だけでcompile successを判定してはいけません。diagnosticsのseverityも見ます。逆にerror一件でvalueを必ず捨てるconsumerはIDEが利用できるpartial structureを無駄にします。
 
 ### expected setを人間向けsummaryへする
 
-`format_simple_error`はUnexpected/Unclosedを共通messageへし、Customはそのmessageを使います。詳細は`build_expected_summary`がlabelとexpected token listから作ります。expression contextならtokenをそのまま羅列せず、expression用の期待候補へまとめます。
+`format_simple_error`はUnexpected/Unclosedを共通messageへ変換し、Customはそのmessageを使います。詳細は`build_expected_summary`がlabelとexpected token listから作ります。expression contextならtokenをそのまま羅列せず、expression用の期待候補へまとめます。
 
-closing parenthesisが期待されれば「`(` に対応する `)` が必要です」、operator後のexpression contextなら「演算子の後に式が必要です」のcontext noteを付けます。machine-readable alternativesとhumanized noteを両方持つため、CLIとIDEが表示戦略を変えられます。
+closing parenthesisが期待されれば「`(` に対応する `)` が必要です」、operator後のexpression contextなら「演算子の後に式が必要です」というcontext noteを付けます。machine-readable alternativesとhumanized noteを両方持つため、CLIとIDEが表示戦略を変えられます。
 
 ### ウォークスルー18――`fn f() = 1 +`
 
 <!-- walkthrough -->
 
-lexerはPlusまで正常token化します。additive parserはPlus後にmultiplicative operandを要求するがEOFが来ります。Simple errorのexpected setがexpression contextとして要約され、parser diagnosticにexpected alternativesとcontext noteが入ります。
+lexerはPlusまで正常にtoken化します。additive parserはPlus後にmultiplicative operandを要求しますが、EOFが来ます。Simple errorのexpected setがexpression contextとして要約され、parser diagnosticにexpected alternativesとcontext noteが入ります。
 
 legacy ParseErrorは最初のmapped errorから一件だけ作られます。新diagnosticsは複数を保持できるので、両APIの情報量は同じではありません。`.cut()`はno-opであり、この地点へのcommit flagを実現している根拠にはなりません。
 
 ### 最初のerrorだけlegacy fieldへ保存する
 
-mapped_errorsを作るloopで`legacy_error.is_none()`なら`build_parse_error`します。以後のerrorsはdiagnosticsへ行くがlegacy fieldは更新しません。互換API consumerはfirst errorしか見えず、新consumerはdiagnosticsを読むべきです。
+mapped_errorsを作るloopで`legacy_error.is_none()`なら`build_parse_error`を呼び出します。以後のerrorsはdiagnosticsへ入りますが、legacy fieldは更新しません。互換API consumerはfirst errorしか見えず、新consumerはdiagnosticsを読むべきです。
 
-`build_parser_reply`もASTがあればReply::Okを優先します。ASTがなければlegacy errorをBoxしてErr、どちらもなければzero-span empty errorを作ります。FRP-like Reply layerとmain ParseResult layerのerror semanticsを同一と仮定しません。
+`build_parser_reply`もASTがあればReply::Okを優先します。ASTがなければlegacy errorをBoxしてErrを返し、どちらもなければzero-span empty errorを作ります。FRP-like Reply layerとmain ParseResult layerのerror semanticsを同一と仮定しません。
 
 ### recovery controllerはcheckpointごとにまとめる
 
@@ -1064,23 +1064,23 @@ flowchart TD
 
 ParseResult構築時、全diagnosticのprimary span endの最大値を`farthest_error_offset`にします。parser internal cursorを直接保存するのではありません。spanなしdiagnosticは候補に入りません。
 
-この値は「もっとも深くparseできたtoken位置」と厳密に同じとは限りません。lexerやpost-check diagnosticが遠い位置を持てばそれも最大値になりうります。field名だけでpackrat parserのfarthest failureと解釈しません。
+この値は「もっとも深くparseできたtoken位置」と厳密に同じとは限りません。lexerやpost-check diagnosticが遠い位置を持てば、それも最大値になりえます。field名だけでpackrat parserのfarthest failureと解釈しません。
 
 ### unclosed delimiterの診断を守る
 
-`SimpleReason::Unclosed`も基本messageはUnexpectedと同じだが、expected summaryがclosing tokenとcontext noteを補います。括弧、brace、bracket、angle bracketは異なるgrammarに現れるので、少なくともfunction params、call args、type args、record body、match bodyを個別にtestします。
+`SimpleReason::Unclosed`も基本messageはUnexpectedと同じですが、expected summaryがclosing tokenとcontext noteを補います。括弧、brace、bracket、angle bracketは異なるgrammarに現れるので、少なくともfunction params、call args、type args、record body、match bodyを個別にtestします。
 
 no-op cutの現状では、missing delimiter後に別alternativeが選ばれexpected setが広がる可能性があります。diagnostic snapshotはmessageだけでなくcode、span、alternatives、noteをassertするとregressionを見つけやすいです。
 
 ### 部分ASTの品質を測る
 
-recovery testでは「errorが出た」だけでは足りないです。error前後のfunctionが残るか、broken functionのheaderだけ残るか、次のtop-level declarationへ同期できるか、spanがzeroへ崩れていないかを確認します。IDE価値は診断数より残存treeの品質で決まります。
+recovery testでは「errorが出た」だけでは足りません。error前後のfunctionが残るか、broken functionのheaderだけ残るか、次のtop-level declarationへ同期できるか、spanがzeroへ崩れていないかを確認します。IDE価値は診断数より残存treeの品質で決まります。
 
 またnormalizerはpartial ASTにも走るため、欠損childを想定できるvariantだけを受け取るか検証します。panicしないことは最低条件であり、誤ったarm移動をしないことが次の条件になります。
 
 ## 17. packrat・trace・streaming――名前から実装以上を推測しない
 
-parser周辺にはpackrat cache、span trace、stream metrics、stream flowがあります。これらは観測可能性とincremental処理の基盤に見えるが、現在の具体的なdata flowを読んで能力を評価する必要があります。
+parser周辺にはpackrat cache、span trace、stream metrics、stream flowがあります。これらは観測可能性とincremental処理の基盤に見えますが、現在の具体的なdata flowを読んで能力を評価する必要があります。
 
 ### `ParserOptions::from_run_config`のmapping
 
@@ -1110,7 +1110,7 @@ DemandHintにはminimum bytes、preferred bytes、resume hint、reasonがあり�
 
 ### 実際には毎回buffer全体をparseする
 
-`run_stream_from_continuation`はnext cursorを計算するが、ParserDriverへ渡す引数は`&continuation.buffer`です。`buffer[..next_cursor]`ではなく全体であり、前回ASTやChumsky continuationも再利用しません。cursorはPending/Completedを決める進行指標として働きます。
+`run_stream_from_continuation`はnext cursorを計算しますが、ParserDriverへ渡す引数は`&continuation.buffer`です。`buffer[..next_cursor]`ではなく全体であり、前回ASTやChumsky continuationも再利用しません。cursorはPending/Completedを決める進行指標として働きます。
 
 ```mermaid
 flowchart TD
@@ -1122,13 +1122,13 @@ flowchart TD
     Q -->|no| O["Completed"]
 ```
 
-したがって現在のrunnerを「chunkごとにtoken/ASTを増分再利用するincremental parser」と呼ぶのは正確でないです。全buffer再parseを伴うscheduling facadeであり、flow stateと結果metadataを継続します。
+したがって現在のrunnerを「chunkごとにtoken/ASTを増分再利用するincremental parser」と呼ぶのは正確ではありません。全buffer再parseを伴うscheduling facadeであり、flow stateと結果metadataを継続します。
 
 ### ウォークスルー19――chunk size 4、buffer length 10
 
 <!-- walkthrough -->
 
-初回はnext cursor 4を計算するが、10 bytes全体をParserDriverへ渡します。cursor 4はtotal 10未満なのでPendingということです。resumeで追加文字がなくても次回は同じ10 bytes全体を再parseし、cursor 8で再びPendingということです。三回目も全体をparseしcursor 10、Completedになります。
+初回はnext cursor 4を計算しますが、10 bytes全体をParserDriverへ渡します。cursor 4はtotal 10未満なのでPendingになります。resumeで追加文字がなくても次回は同じ10 bytes全体を再parseし、cursor 8で再びPendingになります。三回目も全体をparseし、cursor 10でCompletedになります。
 
 これはpartial source 4/8/10 bytesを順にparseする挙動ではありません。testがPending回数を確認してもincremental AST reuseを証明しません。performance testではParserDriver call回数とinput lengthを測るべきです。
 
@@ -1138,15 +1138,15 @@ extension `stream.chunk_size`がないか0ならnext cursorはtotal_lenとなり
 
 ### streaming recoveryとrunnerを分けて読む
 
-StreamingRecoverControllerのenabledとStreamingRunnerのchunkingは関連するが別部品です。options.streaming_enabledはRunConfig traceから設定される経路があり、runnerはstream_flowをoptionsへ注入します。chunk sizeがpositiveだから必ず特定recovery modeになる、とfield名だけで結び付けません。
+StreamingRecoverControllerのenabledとStreamingRunnerのchunkingは関連しますが、別部品です。options.streaming_enabledはRunConfig traceから設定される経路があり、runnerはstream_flowをoptionsへ注入します。chunk sizeがpositiveだから必ず特定recovery modeになる、とfield名だけで結び付けません。
 
-各layerのcontractを表にすると、Continuationは再開入力とcursor、StreamingStateはcache/trace metrics、RecoverControllerはdiagnostic coalescing、ParserDriverはfull parseを担当します。将来真のincremental parserへ変える際もこの分離が移行点になります。
+各layerのcontractを整理すると、Continuationは再開入力とcursor、StreamingStateはcache/trace metrics、RecoverControllerはdiagnostic coalescing、ParserDriverはfull parseを担当します。将来、真のincremental parserへ変える際もこの分離が移行点になります。
 
 LSPのranged editを安全に適用できることと、incremental reparseは別の能力です。現行は不正UTF-16 rangeをfail-closeし、編集後sourceを全文再解析します。green tree、persistent parser cache、subtree identityは持たないため、batch結果との同値性を保つ方を選んでいます。streaming APIの存在をproduction incremental parserの証拠にしません。
 
 ## 18. テストから変更手順まで――読めたことを壊れにくさへ変える
 
-source readingの完了条件は、主要enumを説明できるだけではありません。代表入力をtokenからASTへ追え、invalid inputのdiagnosticを予測し、変更時にどのtestを追加するか判断できることです。
+source readingの完了条件は、主要enumを説明できるだけではありません。代表入力をtokenからASTへ追い、invalid inputのdiagnosticを予測し、変更時にどのtestを追加するか判断できることです。
 
 ### この分冊で確認したtest群
 
@@ -1212,7 +1212,7 @@ flowchart TD
 
 ## 19. 公開APIを呼び出し側から読む――値、残入力、失敗位置
 
-ここまでproducer側からparserを読んです。今度はlibrary callerの立場へ反転し、`api.rs`の型が何を約束し、main driverとの間にどのような段差があるかを詳しく追います。この段差を理解すると、新しいentrypointを増やすときに既存の型を無理に流用せずに済みます。
+ここまでproducer側からparserを読んできました。今度はlibrary callerの立場へ反転し、`api.rs`の型が何を約束し、main driverとの間にどのような段差があるかを詳しく追います。この段差を理解すると、新しいentrypointを増やすときに既存の型を無理に流用せずに済みます。
 
 ### `Input`はsourceそのものではなくoffset付きviewである
 
@@ -1228,7 +1228,7 @@ StateはInputを抱え、RunConfigやparser実行に必要な状態を運びま�
 
 しかしmain module grammarのcombinatorはChumsky stream上で動きます。したがってStateのmethodを読んだだけでは、実際のexpression parserが一tokenずつこのoffsetを更新すると結論できません。API vocabularyは公開contractや互換bridgeに使われ、grammar engineの内部状態はChumsky側にあります。
 
-この二層は悪い重複と即断できません。callerへ安定したresult/config型を見せつつ、内部grammar libraryを交換するための境界になりうります。一方、config fieldが両層で意味を持つならmapping漏れが起こります。設計評価にはproducer/consumer countが必要です。
+この二層は悪い重複と即断できません。callerへ安定したresult/config型を見せつつ、内部grammar libraryを交換するための境界になり得ます。一方、config fieldが両層で意味を持つならmapping漏れが起こります。設計評価にはproducer/consumer countが必要です。
 
 ### `Reply::Ok`の`consumed`を成功そのものと混同しない
 
@@ -1244,7 +1244,7 @@ ParseResultはoptional valueだけでなく、diagnostics、tokens、recovered�
 
 ### valueとdiagnosticsの四象限
 
-callerは少なくとも四つの状態を考えます。valueあり・errorなしは通常成功ということです。valueあり・errorありはrecoveryされた部分ASTということです。valueなし・errorありは構造を回収できない失敗ということです。valueなし・errorなしは通常想定しにくいがbridgeはfallback errorを用意します。
+callerは少なくとも四つの状態を考えます。valueあり・errorなしは通常成功です。valueあり・errorありはrecoveryされた部分ASTです。valueなし・errorありは構造を回収できない失敗です。valueなし・errorなしは通常想定しにくいが、bridgeはfallback errorを用意します。
 
 warningだけがある場合はvalueあり・diagnosticありでもcompile可能かもしれません。したがって「diagnosticsがemptyか」だけでexitを決めずseverityとpolicyを見ます。`recovered`もdiagnosticの存在ではなくgrammar recoveryの経験を示します。API callerの正しい分岐はboolean一個では表せません。
 
@@ -1259,7 +1259,7 @@ flowchart TD
 
 ### `require_eof`と実grammarのEOF
 
-RunConfigにはrequire_eofがある一方、module parserはtoken stream末尾のEndOfFileを明示的に要求します。public config fieldの存在から、main Module parserがEOFをoptionalに切り替えるとは限りません。別のsmall parser APIや将来entrypointがfieldを使う可能性もあります。
+RunConfigにはrequire_eofがある一方、module parserはtoken stream末尾のEndOfFileを明示的に要求します。public config fieldがあるからといって、main Module parserがEOFをoptionalに切り替えるとは限りません。別のsmall parser APIや将来のentrypointがそのfieldを使う可能性もあります。
 
 設定項目を解説するときはdefault値、mapping、actual branchの三点を揃えます。default表だけを掲載すると機能カタログになり、今回避けるべき前書き型の原稿へ戻ってしまいます。
 
@@ -1273,23 +1273,23 @@ State helperはsource全体長を現在offsetへ加えません。現行実装�
 
 ParseResultへfieldを追加するだけなら内部consumerはcompile errorで気づきやすいが、serde表現やexternal clientにはversioningが要ります。Replyのvariant field変更はpattern matchを壊します。RunConfig default変更はsource変更なしにparser behaviorを変えます。Input offset semantics変更はpublic helperのedge caseを変えます。
 
-そのためAPI reviewでは、Rust compile compatibility、serialized data compatibility、behavioral default compatibility、diagnostic compatibilityを分けます。parserは入力が不正な時ほどtoolingに使われるので、成功経路だけのsemver判断では足りないです。
+そのためAPI reviewでは、Rust compile compatibility、serialized data compatibility、behavioral default compatibility、diagnostic compatibilityを分けます。parserは入力が不正なときほどtoolingに使われるので、成功経路だけのsemver判断では足りません。
 
 ## 20. grammarを一行ずつ展開する――combinator式から手続きへ
 
-combinator codeに慣れない読者は、method chainが一度に実行される魔法の式に見えます。実際には、小さなparserの入力・出力を型で接続したprogramです。ここでは典型的な形を手続きへ翻訳し、error位置とAST生成の瞬間を読みます。
+combinator codeに慣れない読者には、method chainが一度に実行される魔法の式に見えます。実際には、小さなparserの入力・出力を型で接続したprogramです。ここでは典型的な形を手続きへ翻訳し、error位置とAST生成の瞬間を読みます。
 
 ### `then`は二つの結果をtupleにする
 
 `p.then(q)`はまずpを読み、続く位置からqを読み、両方成功すれば`(p_value, q_value)`を返します。method chainが三段ならnested tupleになります。map closureのpatternにparenthesesが多いのは、このnested shapeを分解するためです。
 
-たとえばif parserのheadはkeyword spanとcondition Exprのtupleを作ります。さらにthen branchをthenすると、closure patternは`((if_span, condition), then_branch)`となります。closureの括弧を追えば、それぞれの値を作ったparserへ逆算できます。
+たとえばif parserのheadはkeyword spanとcondition Exprのtupleを作ります。さらにthen branchをthenでつなぐと、closure patternは`((if_span, condition), then_branch)`となります。closureの括弧を追えば、それぞれの値を作ったparserを逆算できます。
 
 ### `ignore_then`と`then_ignore`はtokenを認識して捨てる
 
 keywordやdelimiterは文法上必須でもAST valueとして不要なことが多いです。`keyword.ignore_then(p)`はkeywordを確認してpの値だけ返します。`p.then_ignore(close)`はpの値を保ちcloseを確認します。
 
-「捨てる」はtokenを読まない意味ではありません。missing closeならそのparserが失敗しexpected setへclose tokenが入ります。ただし成功ASTにはclose位置の専用fieldが残りません。syntax validationとconcrete preservationの差です。
+「捨てる」とは、tokenを読まないという意味ではありません。missing closeならそのparserが失敗し、expected setへclose tokenが入ります。ただし成功ASTにはclose位置の専用fieldが残りません。syntax validationとconcrete preservationの差です。
 
 ### `or_not`は失敗をすべてNoneにするとは限らない
 
@@ -1305,7 +1305,7 @@ repeated内parserが入力を消費せず成功すると無限loopの危険が�
 
 ### `separated_by`とtrailing comma
 
-parameter、argument、tuple、record field、generic argumentはseparator parserを共有するが、`.allow_trailing()`の有無が異なりうります。`(a,b,)`を受けるかはAST Vecの型から分かりません。production chainを見ます。
+parameter、argument、tuple、record field、generic argumentはseparator parserを共有しますが、`.allow_trailing()`の有無は異なり得ます。`(a,b,)`を受けるかはAST Vecの型からは分かりません。production chainを見ます。
 
 trailing comma tokenは成功後に消えるので、ASTだけでは有無を復元できません。一要素tupleの判定にcommaが意味を持つなら、tuple parser側が要素数や専用alternativeで構造差を保存する必要があります。
 
@@ -1330,21 +1330,21 @@ flowchart LR
 
 ### `.boxed()`は文法意味ではなくRust型を管理する
 
-多数のchoiceとclosureを組み合わせるとparserのconcrete Rust型が巨大になります。boxedはtype erasure/heap allocationで扱いやすい型へします。precedenceやcommitを変えるoperatorではありません。
+多数のchoiceとclosureを組み合わせるとparserのconcrete Rust型が巨大になります。boxedはtype erasure/heap allocationで扱いやすい型にします。precedenceやcommitを変えるoperatorではありません。
 
 performanceを論じるならboxed箇所のallocationとdynamic dispatch候補を測る必要があるが、sourceにboxedがあるだけでbottleneckと断定しません。compile-time type sizeを抑える設計上の理由もあります。
 
 ### choice orderingを実例で読む
 
-literalとidentifierのように先頭tokenが異なるalternativeはordering影響が小さいです。tuple/paren/unitのようにLParenを共有するalternativeは影響が大きいです。typed recordとrecord、function declarationとlambdaなどもprefix共有を持ちます。
+literalとidentifierのように先頭tokenが異なるalternativeはorderingの影響が小さいです。tuple/paren/unitのようにLParenを共有するalternativeは影響が大きいです。typed recordとrecord、function declarationとlambdaなどもprefixを共有します。
 
 各alternativeがどこまで読んで戻れるか、map前にvalidationするか、try_mapでcustom errorにするかを確認します。orderingを変える修正はpositive acceptanceだけでなく、ambiguous inputのAST shapeとbroken prefixのdiagnosticを変え得ます。
 
 ### ラボ――`foo(1, 2).bar[0]?`を手続き化する
 
-atomのidentifier parserがfooを返します。postfix repeatedの第一回はcall argsを読み、Postfix::Callを作ります。第二回はseparatorとfield identifierからField、第三回はbracket内Int expressionからIndexを作ります。repeated終了後、foldがbaseへ順番に適用します。
+atomのidentifier parserがfooを返します。postfix repeatedの第一回はcall argsを読み、Postfix::Callを作ります。第二回はseparatorとfield identifierからField、第三回はbracket内Int expressionからIndexを作ります。repeated終了後、foldがそれらをbaseへ順番に適用します。
 
-その後Question repeatedが一件あり、完成したIndex全体をPropagateで包みます。途中nodeのspanはbaseとpostfix spanのunionで伸びります。もし`bar`後の`[`が閉じなければIndex postfixが失敗し、どこまで既存Call/Fieldを部分ASTに残せるかはrecovery戦略の対象になります。
+その後Question repeatedが一件あり、完成したIndex全体をPropagateで包みます。途中nodeのspanはbaseとpostfix spanのunionで伸びます。もし`bar`後の`[`が閉じなければIndex postfixが失敗し、どこまで既存Call/Fieldを部分ASTに残せるかはrecovery戦略の対象になります。
 
 この一例だけで、atom、repeated、choice、fold、recursive Expr、span union、error boundaryが一続きになります。combinatorを理解する最短路はoperator名を暗記することではなく、一入力をnested tupleとfold accumulatorへ書き下すことです。
 
@@ -1360,7 +1360,7 @@ expressionの`(x)`はinner Exprを返し、専用Paren nodeを作りません。
 
 ### bracketはcollection value、access、collection type、patternになる
 
-expression atomのbracketはarray literalなどを作り、postfix位置のbracketはIndex accessを作ります。type位置の`[T]`はSlice、`[T; N]`はArrayということです。pattern位置ではslice/array destructuringとrest patternを表せます。
+expression atomのbracketはarray literalなどを作り、postfix位置のbracketはIndex accessを作ります。type位置の`[T]`はSlice、`[T; N]`はArrayになります。pattern位置ではslice/array destructuringとrest patternを表せます。
 
 `a[b]`の二つのidentifierはtarget Exprとindex Exprであり、`[A; 4]`のAはTypeAnnot、4はTypeArrayLengthです。AST field型を見れば文脈差が明確になります。source formatterだけを作るならtoken差、typecheckerを作るならnode差が重要です。
 
@@ -1372,21 +1372,21 @@ expressionではblock、record literal、typed record literalなどがbraceを�
 
 ### identifierのuppercase/lowercase制約
 
-constructor pattern、type name、module path、value variableではidentifier categoryの期待が異なります。parserはlower/upper/qualified helperを使い分ける一方、一部keyword tokenをfield名やpath segmentとして例外的に許します。lexerのTokenKind::Identifier一種だけで大文字規則の全貌は決まりません。
+constructor pattern、type name、module path、value variableでは期待されるidentifier categoryが異なります。parserはlower/upper/qualified helperを使い分ける一方、一部のkeyword tokenをfield名やpath segmentとして例外的に許します。lexerのTokenKind::Identifier一種だけで大文字規則の全貌は決まりません。
 
 source sliceから実文字列を再取得してcaseやnameを作る経路では、Token.lexeme metadataが常に使われるわけではありません。identifier normalizationを変更するならlexer生成値とparser source rereadの両方を監査します。
 
 ### barはor-pattern、union、lambda、match arm markerになる
 
-pattern grammarのbarは複数patternの選択を表し、Type grammarのbarはunion variantをまとめます。bar-lambdaはparameter delimiter、match armではoptional先頭markerになります。さらにpipe-forwardは別TokenKindでexpression precedence最下層付近にあります。
+pattern grammarのbarは複数patternの選択を表し、Type grammarのbarはunion variantをまとめます。bar-lambdaではparameter delimiter、match armではoptionalな先頭markerになります。さらにpipe-forwardは別のTokenKindで、expression precedenceの最下層付近にあります。
 
-記号表だけではこれらを区別できません。現在のrecursive parserと周囲keywordがcontextを与えます。error summaryでbarをhumanizeするときも、「union variant」「match arm」などlabelを付けられるかが診断品質に影響します。
+記号表だけではこれらを区別できません。現在のrecursive parserと周囲のkeywordがcontextを与えます。error summaryでbarをhumanizeするときも、「union variant」「match arm」などのlabelを付けられるかが診断品質に影響します。
 
 ### literal decodeは三経路で一致を確認する
 
-integerやstringはExpr literal、Pattern literal、Type literalになりうります。意味的には同じsource spellingでも、各map closureが別helperや直接parseを使う場合があります。underscore除去、base prefix、escape、raw kind、overflowの処理が揃っているかを横断testします。
+integerやstringはExpr literal、Pattern literal、Type literalになり得ます。意味的には同じsource spellingでも、各map closureが別のhelperや直接parseを使う場合があります。underscore除去、base prefix、escape、raw kind、overflowの処理が揃っているかを横断testします。
 
-ASTがraw textを残すvariantとdecoded valueだけのvariantもあります。rawを残せばdiagnosticやcanonicalizationで再解釈できるが、consumerがvalueだけを見ると不一致が顕在化します。literal仕様変更はlexer metadataだけで完結しません。
+ASTにはraw textを残すvariantとdecoded valueだけのvariantがあります。rawを残せばdiagnosticやcanonicalizationで再解釈できるが、consumerがvalueだけを見ると不一致が顕在化します。literal仕様変更はlexer metadataだけで完結しません。
 
 ### Patternのbindingとconstructorを区別する地点
 
@@ -1402,13 +1402,13 @@ range expressionがrepeated left foldを許すなら`a..b..c`もnested Binaryに
 
 ### Typeのnamed union variantとEnum declaration
 
-TypeKind::Unionはbarでnamed payload variantを持てます。Enum declarationもvariantとpayloadを持ちます。両者は似るが、visibility、attributes、generic params、where clause、declaration identityの有無が違います。
+TypeKind::Unionはbarでnamed payload variantを持てます。Enum declarationもvariantとpayloadを持ちます。両者は似ているが、visibility、attributes、generic params、where clause、declaration identityの有無が違います。
 
 consumerがexhaustiveness checkingを実装するとき、inline union typeとnamed enumの双方を共通semantic representationへlowerするかもしれません。しかしparser AST段階ではsource constructを分けて保存します。早すぎる統合はdiagnostic用spanやnameを失います。
 
 ### functionのparameter patternとfunction typeのparameter label
 
-value-level Function parameterはPattern、optional TypeAnnot、default Exprを持ちます。function type parameterはoptional labelとTypeAnnotを持つが、destructuring Patternやdefault valueではありません。同じparentheses内comma listでも情報量が違います。
+value-level Function parameterはPattern、optional TypeAnnot、default Exprを持ちます。function type parameterはoptional labelとTypeAnnotを持つが、destructuring Patternやdefault valueは持ちません。同じparentheses内のcomma listでも情報量が違います。
 
 arrow shorthandがtuple element labelをFn.param_labelsへ移す正規化もあります。function declarationのParamとTypeKind::Fnのparamsを同じ型と仮定すると、pattern/defaultを表せないか、型側に不要情報を持ち込みます。
 
@@ -1424,9 +1424,9 @@ AST JSONが期待と違うときは、同名variantではなくRust field型を�
 
 ### 先頭attributeは本体より前に集める
 
-attribute parserはnameとargument expressionを読み、`attr_list = attribute.repeated()`として宣言の前へ置かれます。本体raw parserはattributeを知らず、外側mapが完成したFunctionまたはDeclへattrsを代入します。この順序によりattribute argument中のexpression errorとfunction signature errorは別productionから生じります。
+attribute parserはnameとargument expressionを読み、`attr_list = attribute.repeated()`として宣言の前へ置かれます。本体raw parserはattributeを知らず、外側のmapが完成したFunctionまたはDeclへattrsを代入します。この順序により、attribute argument中のexpression errorとfunction signature errorは別のproductionから生じます。
 
-attributeを新しい宣言種別へ許すには、共通parserを定義しただけでは足りないです。module_item choiceへ入れる最終parserがattr_list wrapperを通っているかを見ます。raw parserを直接mapすれば構文上attributeが到達不能になります。
+attributeを新しい宣言種別で許すには、共通parserを定義しただけでは足りません。module_item choiceへ入れる最終parserがattr_list wrapperを通っているかを見ます。raw parserを直接mapすれば構文上attributeが到達不能になります。
 
 ### visibilityはabsenceをPrivateへ具体化する
 
@@ -1442,9 +1442,9 @@ map closureを読むときは、tuple patternの各変数へ「どの直前parse
 
 ### parameter spanはparameter全体ではない
 
-Paramはpattern、optional type、optional defaultを持つが、constructorはspanにpattern.spanを入れます。`x: LongType = default()`でもParam spanはxだけを指し得ます。type/defaultは自身のspanを別に持ちます。
+Paramはpattern、optional type、optional defaultを持ちますが、constructorはspanにpattern.spanを入れます。`x: LongType = default()`でもParam spanはxだけを指し得ます。type/defaultは自身のspanを別に持ちます。
 
-diagnosticがparameter全体をunderlineしたいならchild spanをunionするかsource parser rangeを保存する必要があります。現fieldを使うconsumerの表示を確認せずspan policyだけ変えるとsnapshotやLSP rangeが変わります。
+diagnosticがparameter全体をunderlineしたいなら、child spanをunionするかsource parser rangeを保存する必要があります。現fieldを使うconsumerの表示を確認せずにspan policyだけを変えると、snapshotやLSP rangeが変わります。
 
 ### generic inline boundsとwhere clauseの非対称
 
@@ -1454,19 +1454,19 @@ AST shape testでgeneric parameterとboundsの両方を期待すれば、現在�
 
 ### bodyはどのexpressionでもよい
 
-function bodyはblockに限定される経路と、equals後のexpressionを許す経路があります。literal一個、if、match、lambda、performもExprとして同じfieldへ入ります。型検査はbody rootの種類によらずreturn typeと整合させます。
+function bodyにはblockに限定される経路と、equals後のexpressionを許す経路があります。literal一個、if、match、lambda、performもExprとして同じfieldへ入ります。型検査はbody rootの種類によらずreturn typeと整合させます。
 
 body parserを狭める変更は表層文法だけでなく、interpolation wrapperが作る`fn __reml_interpolation__() = expr`にも影響します。内部synthetic sourceがpublic grammarを再利用しているため、function syntax変更時には補間testも回します。
 
 ### spanはsignature開始からbody終了へ広げる
 
-Functionを組み立てる箇所はsignature span startとbody span endから全体spanを作ります。leading attributeがfunction spanへ含まれるかはwrapperのmap方式次第で、attribute自身は個別spanを持ちます。visibilityやasyncがsignature startへ含まれるかもsignature constructorを確認します。
+Functionを組み立てる箇所ではsignature span startとbody span endから全体spanを作ります。leading attributeがfunction spanへ含まれるかはwrapperのmap方式次第で、attribute自身は個別spanを持ちます。visibilityやasyncがsignature startへ含まれるかどうかも、signature constructorで確認します。
 
 source navigationで「宣言へジャンプ」はname span、「宣言全体をfold」はfunction span、「attributeを表示」はattribute spanを使い分けます。同じnodeに複数粒度の位置があるのはtoolingに有益です。
 
 ### ModuleItemへ包まれて初めてtop-levelへ届く
 
-完成Function parserは`.map(ModuleItem::Function)`され、recursive module_item choiceへ入ります。この接続がなければunit testでfunction parser単体が成功してもfile parseから到達できません。private subparserを直接testしにくい構造では、top-level fixtureが接続testになります。
+完成したFunction parserは`.map(ModuleItem::Function)`され、recursive module_item choiceへ入ります。この接続がなければunit testでfunction parser単体が成功してもfile parseから到達できません。private subparserを直接testしにくい構造では、top-level fixtureが接続testになります。
 
 collectorはsource order listからfunctions vectorへpushします。nested moduleでも同じcollector closureを使います。functionがimpl itemの場合はModule.functionsではなくDeclKind::Implのitemsへ入るため、同じFunction型の所有経路が複数あります。
 
@@ -1478,7 +1478,7 @@ append_module_trace_eventsはModule.functionsを走査し、parameter defaultが
 
 ### function parse失敗を三地点に分ける
 
-名前前で失敗すればfunction alternative自体が選ばれない可能性があります。parameter開始後のmissing closeはRParen期待、return arrow後のmissing typeはtype期待、body introducer後のmissing expressionはexpression期待になります。同じ「関数が壊れた」でも同期地点が異なります。
+名前の前で失敗すればfunction alternative自体が選ばれない可能性があります。parameter開始後のmissing closeはRParen期待、return arrow後のmissing typeはtype期待、body introducer後のmissing expressionはexpression期待になります。同じ「関数が壊れた」でも同期地点が異なります。
 
 次のtop-level declarationを残せるかは、どの地点でrecovery tokenを探すかに依存します。negative fixtureはheader、parameter、annotation、bodyを別々に壊します。診断文一種類で済ませるとpartial AST品質を測れません。
 
@@ -1490,9 +1490,9 @@ structならattribute/visibility/generic/whereまで共通し、bodyでrecord fi
 
 ### effectへ読み方を転用する
 
-effect declarationはname、optional tag、operation listで、operationはattribute、contextual keyword、name、optional type signatureを持ちます。Function bodyに相当するExprはないです。ModuleItem::Effectとして専用vectorへ入ります。
+effect declarationはname、optional tag、operation listで、operationはattribute、contextual keyword、name、optional type signatureを持ちます。Function bodyに相当するExprはありません。ModuleItem::Effectとして専用vectorへ入ります。
 
-operation keywordのtoken化が専用KeywordOperationかIdentifierかでhelperが吸収します。lexer vocabularyを変えた時にeffect parserだけが壊れる可能性があるため、contextual keyword testは宣言producerの接続testでもあります。
+operation keywordのtoken化が専用KeywordOperationかIdentifierかという違いはhelperが吸収します。lexer vocabularyを変えた時にeffect parserだけが壊れる可能性があるため、contextual keyword testは宣言producerの接続testでもあります。
 
 ### 宣言監査のチェックシート
 
@@ -1506,19 +1506,19 @@ error recoveryは抽象的に「できる」と書くだけでは品質を評価
 
 ### 症例A――未知文字がexpression中にある
 
-lexerが未知文字をUnknown tokenとして残しつつFrontendErrorを作る経路では、ParserDriverはまずlexer diagnosticをbuilderへ入れます。その後token列をgrammarへ渡すため、parserもUnknown地点でexpected expression/operator errorを作り得ます。ひとつのsource mistakeからphaseの異なる複数診断が生じります。
+lexerが未知文字をUnknown tokenとして残しつつFrontendErrorを作る経路では、ParserDriverはまずlexer diagnosticをbuilderへ入れます。その後token列をgrammarへ渡すため、parserもUnknown地点でexpected expression/operator errorを作り得ます。ひとつのsource mistakeからphaseの異なる複数診断が生じます。
 
 consumerが単純に重複除去すると、lexer固有の原因説明かparser固有の期待候補を失います。driver側のmerge policyはcode、span、expected summaryを見て判断する必要があります。本文で「一エラー一診断」を前提にしない理由です。
 
 ### 症例B――function parameterのcloseがない
 
-opening parenthesis後にparameterを読み、EOFまたはbody tokenへ到達するとRParenが期待されます。`delimited_with_cut`にはcutが見えるが現実にはno-opなので、hard commitの保証ではありません。それでもChumskyのchoice/recoveryがRParenをexpected setへ入れ、context noteが対応するcloseを説明できます。
+opening parenthesis後にparameterを読み、EOFまたはbody tokenへ到達するとRParenが期待されます。`delimited_with_cut`にはcutが見えますが、現実にはno-opなので、hard commitの保証ではありません。それでもChumskyのchoice/recoveryがRParenをexpected setへ入れ、context noteが対応するcloseを説明できます。
 
-ASTが返るかは回復でcloseを補えるかと後続grammarに依存します。Function nodeがある場合もParam spanやfunction spanがsynthetic closeを正確に表すとは限りません。testではvalueの有無だけでなく、次宣言の残存とdiagnostic spanを確認します。
+ASTが返るかは、回復でcloseを補えるかどうかと後続grammarに依存します。Function nodeがある場合もParam spanやfunction spanがsynthetic closeを正確に表すとは限りません。testではvalueの有無だけでなく、次宣言の残存とdiagnostic spanを確認します。
 
 ### 症例C――operatorの右辺がない
 
-`1 +`ではadditive parserがPlusを認識した後にmultiplicativeを要求します。expected token種類が多数に広がっても、expression context判定がliteral、identifier、opening delimiterなどを人間向けにまとめます。context noteはoperator後に式が必要と説明します。
+`1 +`ではadditive parserがPlusを認識した後にmultiplicativeを要求します。expected tokenの種類が多数に広がっても、expression context判定がliteral、identifier、opening delimiterなどを人間向けにまとめます。context noteはoperator後に式が必要と説明します。
 
 もしPlusを認識する前へbacktrackして別productionが選ばれれば、EOF期待だけの診断になる可能性があります。no-op cutの影響を測るにはactual expected alternativesをsnapshotします。理想的なcommit semanticsを前提にtestを書きません。
 
@@ -1530,45 +1530,45 @@ module_item grammarはExprを構築できます。`allow_top_level_expr`がfalse
 
 ### 症例E――`handle`の`with`がない
 
-handle parserはwith keywordをoptionalとして読み、`with_keyword` booleanをHandleExprへ保存します。つまりmissing withでもtreeを作り、別diagnostic collectorが欠落を報告できます。必須tokenをgrammar failureにせず、意図を回収して精密なmessageを出すerror-tolerant ASTの例です。
+handle parserはwith keywordをoptionalとして読み、`with_keyword` booleanをHandleExprへ保存します。つまりmissing withでもtreeを作り、別のdiagnostic collectorが欠落を報告できます。必須tokenをgrammar failureにせず、意図を回収して精密なmessageを出すerror-tolerant ASTの例です。
 
 この方式ではAST consumerがdiagnosticを無視するとinvalid treeを正常構文として扱う危険があります。with_keyword fieldの意味とpost-checkを一緒にdocumentします。後段が常にfalseを拒否するかも検索対象になります。
 
 ### 症例F――文字列補間のbraceが閉じない
 
-outer string token自体が閉じていればmain grammarはLiteralを作れます。その後scannerがinterpolation opening braceの未閉鎖を検出し、outer Expr span付きdiagnosticを追加します。grammar error listではなくnormalization diagnosticです。
+outer string token自体が閉じていればmain grammarはLiteralを作れます。その後scannerがinterpolation opening braceの未閉鎖を検出し、outer Expr span付きのdiagnosticを追加します。grammar error listではなくnormalization diagnosticです。
 
-この時、invalid flagによりInterpolatedStringへの置換を行わず元Literalが残ります。consumerはdiagnosticとともにfallback nodeを受け取ります。syntax highlightingはstringとして継続できるが、interpolation expressionは存在しません。
+このとき、invalid flagによりInterpolatedStringへの置換を行わず元のLiteralが残ります。consumerはdiagnosticとともにfallback nodeを受け取ります。syntax highlightingはstringとして継続できますが、interpolation expressionは存在しません。
 
 ### 症例G――補間式内部だけが壊れる
 
-brace balanceが正しくても`{a +}`のwrapper parseが失敗します。inner diagnosticのnotesをouter diagnosticへ移し、primary spanはstring全体になります。inner ParseResultのtokensやpartial ASTは外側結果へ直接合成されません。
+brace balanceが正しくても`{a +}`のwrapper parseが失敗します。inner diagnosticのnotesをouter diagnosticへ移し、primary spanはstring全体になります。inner ParseResultのtokensやpartial ASTは外側の結果へ直接合成されません。
 
 よってdiagnostic数やfarthest offsetはouter parseのmodelに従います。inner failure offsetをoriginal sourceへ正確に変換してはいません。これは明確な位置精度の制約であり、正常な補間AST生成とは分けて書きます。
 
 ### 症例H――match guardに不適切なkeywordを使う
 
-match guard parserは`when`と`if`の双方を受け、どちらを使ったかbooleanでMatchArmへ保存します。post-AST diagnosticはpolicyに応じて特定表記を注意できます。両方を同じguard Exprへ正規化しつつsurface choiceの一bitを残す設計です。
+match guard parserは`when`と`if`の双方を受け、どちらを使ったかをbooleanでMatchArmへ保存します。post-AST diagnosticはpolicyに応じて特定の表記を注意できます。両方を同じguard Exprへ正規化しつつsurface choiceの一bitを残す設計です。
 
-すべてのconcrete syntaxを捨てるわけではないことが分かります。semantic差やmigration diagnosticに必要な表記だけselectiveに保存しています。CST不在とsource spelling情報が完全にゼロであることは同義でないです。
+すべてのconcrete syntaxを捨てるわけではないことが分かります。semantic差やmigration diagnosticに必要な表記だけselectiveに保存しています。CST不在と、source spelling情報が完全にゼロであることは同義ではありません。
 
 ### 症例I――複数errorが同じcheckpointに入る
 
-streaming recovery enabled時、最初のFormattedSimpleErrorがPendingRecoverになり、次のerrorはabsorbされます。checkpoint endでlimiterが一件をemitし、追加期待候補はsummaryへmergeされます。messageを単純連結するのではなくstructured expected setを保ちます。
+streaming recoveryがenabledのとき、最初のFormattedSimpleErrorがPendingRecoverになり、次のerrorはabsorbされます。checkpoint endでlimiterが一件をemitし、追加の期待候補はsummaryへmergeされます。messageを単純連結するのではなくstructured expected setを保ちます。
 
-同じspan周辺のalternative由来errorならnoise削減になります。離れたsource mistakeを同checkpointへ入れるなら一件に畳むべきでないです。checkpointを開始・終了するdriver位置を変更すると診断粒度が変わるので、件数snapshotが必要になります。
+同じspan周辺のalternative由来のerrorならnoise削減になります。離れたsource mistakeを同じcheckpointへ入れるなら一件に畳むべきではありません。checkpointを開始・終了するdriver位置を変更すると診断粒度が変わるので、件数snapshotが必要になります。
 
 ### 症例J――ASTなしだがlexer tokensはある
 
 main grammarがModuleを回収できなくてもParseResultはtokensとdiagnosticsを保持できます。syntax highlighterや簡易outlineはtoken情報を利用できます。一方、legacy Replyはerror一件へ圧縮されます。
 
-同じparse callでもconsumer APIの選択で利用可能情報が違います。新toolingはParseResultを基準にし、legacy APIは互換用途として扱うのが自然です。
+同じparse callでもconsumer APIの選択で利用可能な情報が違います。新しいtoolingはParseResultを基準にし、legacy APIは互換用途として扱うのが自然です。
 
 ### recoveryを測る三つの尺度
 
-第一はdiagnostic precisionで、code/span/expected/noteが原因を指すかということです。第二はtree retentionで、error前後の宣言・式がどれだけ残るかということです。第三はstabilityで、一文字追加した編集中sourceでdiagnosticとtreeが過度に揺れないかです。
+第一はdiagnostic precisionで、code/span/expected/noteが原因を指すかということです。第二はtree retentionで、error前後の宣言・式がどれだけ残るかということです。第三はstabilityで、一文字追加した編集中のsourceでdiagnosticとtreeが過度に揺れないかということです。
 
-passed test件数だけではこの三尺度を表せません。fixtureごとに期待ASTと診断構造を定義し、編集sequence testではprefixを一文字ずつ伸ばします。StreamingRunnerのPending sequenceとは別に、parse resultの安定性を測ります。
+passed testの件数だけではこの三尺度を表せません。fixtureごとに期待ASTと診断構造を定義し、編集sequence testではprefixを一文字ずつ伸ばします。StreamingRunnerのPending sequenceとは別に、parse resultの安定性を測ります。
 
 ## 24. AST consumerを想定してproducerの契約を確かめる
 
@@ -1582,13 +1582,13 @@ Module.functions、effects、active_patterns、declsをcategory別に走査す�
 
 ### 型検査はPatternへbindingを登録する
 
-Function Param、let/var Decl、for、match arm、lambda parameterはPatternを持ちます。PatternKindを再帰し、Varだけをbindingとして登録し、wildcardを無視し、constructor nameをvalue bindingと混同しません。or-patternのbinding集合整合も見ます。
+Function Param、let/var Decl、for、match arm、lambda parameterはPatternを持ちます。PatternKindを再帰的に辿り、Varだけをbindingとして登録し、wildcardを無視し、constructor nameをvalue bindingと混同しません。or-patternのbinding集合の整合も見ます。
 
-parserがname resolution済みIDを付けるわけではありません。Ident string/spanからscope-aware symbolを作るのはconsumerです。同名xがpatternとbodyに現れてもpointer identityで結ばれてはいません。
+parserがname resolution済みIDを付けるわけではありません。Ident string/spanからscope-aware symbolを作るのはconsumerです。同名のxがpatternとbodyに現れてもpointer identityで結ばれてはいません。
 
 ### 型検査はBlockの末尾をどう読むか
 
-BlockはStmt列だけを持ち、final_expr fieldやsemicolon flagがありません。consumerが最後のExpr statementをblock valueと扱うなら、parserがseparatorの有無を保存しない現実との整合を確かめる必要があります。実装の型検査が常に最後Stmtを値とするのか、すべてunitにするのかは別sourceで確認します。
+BlockはStmt列だけを持ち、final_expr fieldやsemicolon flagがありません。consumerが最後のExpr statementをblock valueとして扱うなら、parserがseparatorの有無を保存しない現実との整合を確かめる必要があります。実装の型検査が常に最後のStmtを値とするのか、すべてunitにするのかは別のsourceで確認します。
 
 本分冊が一般論として「末尾semicolonで型が変わる」と断言しないのはこのためです。AST contractが区別を保持しなければ、後段だけで完全復元できません。
 
@@ -1600,45 +1600,45 @@ source-preserving formatterにはoriginal sourceとtoken/trivia map、またはC
 
 ### loweringはsurface nodeをどこでdesugarするか
 
-Pipe、For、Handle、Perform、Propagateなど専用ExprKindが残ります。loweringはそれぞれをcore control flowやcall/effect operationへ変換します。parserで早期desugarしていないため、diagnosticはsurface construct spanを利用できます。
+Pipe、For、Handle、Perform、Propagateなど専用のExprKindが残ります。loweringはそれぞれをcore control flowやcall/effect operationへ変換します。parserで早期にdesugarしていないため、diagnosticはsurface construct spanを利用できます。
 
-一方Resumeはparser postfix foldで既に通常Callから専用nodeへ変わります。どこまでがparse-time normalizationでどこからがsemantic loweringかはvariantごとに異なります。pipeline図の一律な「ASTは表層そのまま」も正確でないです。
+一方Resumeはparserのpostfix foldで既に通常のCallから専用nodeへ変わります。どこまでがparse-time normalizationでどこからがsemantic loweringかはvariantごとに異なります。pipeline図の一律な「ASTは表層そのまま」も正確ではありません。
 
 ### serializerはowned treeの利点とversioningを持つ
 
 AST nodeはowned String/Vec/Boxを持ちSerialize deriveを備えるものが多いです。source lifetimeなしでJSON artifactを出せます。tagged enumによりkindを識別し、toolがtreeを読めます。
 
-variant名やfield名変更はserialized contractも変えます。internal refactorのつもりでもartifact consumerを壊す可能性があります。serde rename policy、default/skip field、schema featureを確認してversion strategyを決めます。
+variant名やfield名の変更はserialized contractも変えます。internal refactorのつもりでもartifact consumerを壊す可能性があります。serde rename policy、default/skip field、schema featureを確認してversion strategyを決めます。
 
 ### diagnostic collectorはinvalid-but-shaped nodeを利用する
 
-with_keyword falseのHandle、guard_used_if、top-level Exprなど、grammarがnodeを作ってからpolicy diagnosticを出す例があります。collectorはAST fieldを読み、一般syntax errorより具体的なcode/messageを付けます。
+with_keywordがfalseのHandle、guard_used_if、top-level Exprなど、grammarがnodeを作ってからpolicy diagnosticを出す例があります。collectorはAST fieldを読み、一般的なsyntax errorより具体的なcode/messageを付けます。
 
 この設計ではnormalizerやvisitorがinvalid nodeでもpanicしないことが必要です。semantic phaseへ渡す前にerror severityで止めるとしても、diagnostic collectorとtraceはすでにtreeを巡回します。
 
 ### trace consumerはsource-orderを期待できるか
 
-append_module_trace_eventsはcategory別vector順に巡ります。Moduleがcategory間source orderを保持しないため、event列もoriginal全順序にならない可能性があります。prefix eventsだけは先に入ります。
+append_module_trace_eventsはcategory別のvector順に巡ります。Moduleがcategory間のsource orderを保持しないため、event列も元の全順序にならない可能性があります。prefix eventsだけは先に入ります。
 
-監査表示がsource orderを必要とするならspan sortするか、parser実行時eventを保持する設計が要ります。現在のtraceをcall-stack profilerやexact source chronologyとして使いません。
+監査表示がsource orderを必要とするなら、spanでsortするか、parser実行時のeventを保持する設計が必要です。現在のtraceをcall-stack profilerやexact source chronologyとしては使いません。
 
 ### packrat snapshot consumerは何を判断できるか
 
-entry sample、expectation summary、hit/miss/store metricsを観測できます。error/success spanにどの情報が記録されたかは見えます。しかしgrammar subparserごとのmemo hitがparse時間を削減したと因果推定するには不足します。
+entry sample、expectation summary、hit/miss/store metricsを観測できます。error/success spanにどの情報が記録されたかは見えます。しかし、grammar subparserごとのmemo hitがparse時間を削減したと因果推定するには情報が不足します。
 
 performance dashboardはwall time、input size、ParserDriver call数、cache lookupが実結果を返した地点を追加測定します。metrics名だけから最適化効果を算出しません。
 
 ### IDEはpartial treeとtokenを併用する
 
-ASTが残った範囲はsemantic outlineやsymbolへ、欠損範囲はtokenへfallbackできます。diagnostic spanとrecovered flagで表示を弱めます。補間式の全child spanがouter stringと同一なら、細粒度selectionにはtoken/raw source scanが必要になります。
+ASTが残った範囲はsemantic outlineやsymbolに利用し、欠損範囲はtokenへfallbackできます。diagnostic spanとrecovered flagで表示を弱めます。補間式の全child spanがouter stringと同一なら、細粒度のselectionにはtoken/raw source scanが必要になります。
 
-このようにParseResultがtokensとASTを同時に持つのは有用だが、両者を結ぶnode-to-token mapは明示されません。span overlapで対応付けると、synthetic/overwritten spanのedge caseがあります。
+このようにParseResultがtokensとASTを同時に持つのは有用ですが、両者を結ぶnode-to-token mapは明示されません。span overlapで対応付けると、synthetic/overwritten spanのedge caseがあります。
 
 ### consumer質問から改善候補を記録する
 
 Block separator情報、generic inline bounds、For field名、interpolation inner span、category間order、trace chronologyは、consumerの質問から見える改善候補です。本計画では実装を変更せず、事実と影響を説明します。
 
-完全解説は美点だけを紹介する宣伝資料ではありません。actual ASTで可能なこと、追加sourceなしでは不可能なこと、field名とproducer意味がずれることを示すことで、読者が安全な変更案を作れるようにします。
+完全解説は美点だけを紹介する宣伝資料ではありません。actual ASTで可能なこと、追加sourceなしでは不可能なこと、field名とproducerの意味がずれることを示すことで、読者が安全な変更案を作れるようにします。
 
 project索引もparser成功だけでは閉じません。`syntax_index_input_from_module`はASTからmodule宣言と`use`位置を`SyntaxIndexFile`へ射影します。execution側collectorはdiagnosticと回復状態を保持し、解析不能fileを文字列推測へ黙って降格しません。partial/failedをarchitecture reportへ残すことで、parser値の存在とrelease policy成功を別判定にします。
 
@@ -1666,13 +1666,13 @@ header/use以外のsyntax bugではprefixがemptyであることを確認して�
 
 ### 最小productionまで入力を縮める
 
-function内の複雑expressionが失敗するなら、function wrapperを保ちながらbodyを問題expression一個へ縮めます。補間ならwrapper再parseの存在があるため、inner expression単独とstring内の二fixtureを作ります。typeならparameter annotationだけ、patternならmatch arm一件へします。
+function内の複雑なexpressionが失敗するなら、function wrapperを保ちながらbodyを問題のexpression一個へ縮めます。補間ならwrapper再parseの存在があるため、inner expression単独とstring内の二つのfixtureを作ります。typeならparameter annotationだけ、patternならmatch arm一件にします。
 
 縮小時にsyntax contextを消してはいけません。identifierがpatternでは合法だがtypeでは違うように、同じtextでもentrypointが違います。最小化とは文字数をゼロへ近づけることではなく、問題productionへの経路を一つにすることです。
 
 ### AST assertionはrootからchildへ降りる
 
-JSON全文snapshotは便利だが、無関係なspanやfield追加で壊れやすいです。まずModule destination vectorのlength、次にroot variant、問題となるchild、最後にspan/flagをassertします。association bugならBinary treeの左右だけを明示します。
+JSON全文snapshotは便利ですが、無関係なspanやfield追加で壊れやすいです。まずModule destination vectorのlength、次にroot variant、問題となるchild、最後にspan/flagをassertします。association bugならBinary treeの左右だけを明示します。
 
 一方、serialization compatibilityを守るtestならfull snapshotが適切です。test目的を「grammar meaning」と「artifact shape」に分け、assert粒度を選びます。
 
@@ -1680,13 +1680,13 @@ JSON全文snapshotは便利だが、無関係なspanやfield追加で壊れや�
 
 `f(a,)`を受けるtestには`f(a`、`f(,)`、`f(a,,b)`を隣に置きます。`A -> B`にはmissing return type、tuple arrow、unionとの結合を置きます。`match ... with`にはarmなし、arrowなし、guard式なしを置きます。
 
-positiveだけではchoiceが広すぎて不正入力を受けるregressionを見逃します。negativeだけでは正しいalternativeが狭くなり過ぎります。境界の両側を同じfixture familyとして管理します。
+positiveだけではchoiceが広すぎて不正入力を受けるregressionを見逃します。negativeだけでは正しいalternativeが狭くなり過ぎます。境界の両側を同じfixture familyとして管理します。
 
 ### span testはASCIIだけで終えない
 
 parser spanはlexerのUTF-8 byte offsetを継承します。日本語identifier、emojiを含むstring、combining markを含むsourceでnode spanをsource sliceへ戻せるか確認します。character indexで期待値を書くと誤るのでbytesで計算します。
 
-interpolationはinner spanをouterへ上書きするため別期待になります。通常identifierの精密spanと補間childのcoarse spanを同じassert helperへ押し込みません。
+interpolationはinner spanをouterへ上書きするため、別の期待値になります。通常のidentifierの精密spanと補間childのcoarse spanを同じassert helperへ押し込みません。
 
 ### precedence tableをtest matrixへ変換する
 
@@ -1708,19 +1708,19 @@ alternative順を入れ替えるrefactorではこのmatrixを先に実行しま�
 
 ### normalizerはraw ASTとの差分を観測する
 
-通常public entrypointは正規化後ASTしか返しません。nested matchやinterpolation bugでは、必要に応じてprivate helper近傍のunit testでraw parse直後とnormalization後を比較します。どちらのpassで形が変わったかを切り分けます。
+通常、public entrypointは正規化後のASTしか返しません。nested matchやinterpolationのbugでは、必要に応じてprivate helper近傍のunit testでraw parse直後とnormalization後を比較し、どちらのpassで形が変わったかを切り分けます。
 
-interpolation scannerだけのtest、wrapper parse test、Module全体testを三層に分けると、brace scan、inner grammar、tree traversalの原因を特定しやすいです。巨大end-to-end snapshot一件へ集約しません。
+interpolation scannerだけのtest、wrapper parse test、Module全体のtestを三層に分けると、brace scan、inner grammar、tree traversalのどこに原因があるかを特定しやすいです。巨大なend-to-end snapshot一件へ集約しません。
 
 ### panicをfailureとして明示する
 
-invalid offsetのInput::rest、source span slicing、numeric parse、recursive normalizationにはpanic候補があります。fuzz/property testではparse resultの正しさに加え「panicしない」を最低oracleにします。任意UTF-8 source、delimiter列、深いnestを生成します。
+invalid offsetのInput::rest、source span slicing、numeric parse、recursive normalizationにはpanicを起こし得る箇所があります。fuzz/property testではparse resultの正しさに加え、「panicしない」ことを最低限のoracleにします。任意のUTF-8 source、delimiter列、深いnestを生成します。
 
-ただしpanic 0回だけでgrammar correctnessは保証できません。diagnosticが空のままvalueなしにならない、spanがsource lengthを越えない、loopが時間上限を超えないというinvariantも置きます。
+ただしpanicが0回であるだけではgrammar correctnessは保証できません。diagnosticが空のままvalueなしにならない、spanがsource lengthを超えない、loopが時間上限を超えないというinvariantも置きます。
 
 ### 深い再帰とresource上限を分ける
 
-recursive Expr/Type/Patternは深いparentheses、unary chain、nested function typeでstackや時間を使います。正常な深さの受理testと、極端入力のresource safety testを分けます。後者の失敗をlanguage syntax rejectionと混同しません。
+recursive Expr/Type/Patternは深いparentheses、unary chain、nested function typeでstackや時間を使います。正常な深さの受理testと、極端な入力のresource safety testを分けます。後者の失敗をlanguage syntax rejectionと混同しません。
 
 boxed parserやowned AST allocationのcostはbenchmarkで測ります。入力長、node数、nest depthを独立変数にし、whole-buffer StreamingRunnerではresume回数も記録します。
 
@@ -1728,7 +1728,7 @@ boxed parserやowned AST allocationのcostはbenchmarkで測ります。入力�
 
 expected summary algorithmを変えるとalternatives、humanized note、context noteが変わります。machine consumerがcodeを使い、CLIがmessage/noteを使うなら互換性が異なります。structured assertionとrendered snapshotを二本持ちます。
 
-複数expected tokenの順序がset由来ならdeterminismも確認します。同じsourceを複数回parseしてJSON順が揺れるとsnapshotとIDE表示が不安定になります。
+複数のexpected tokenの順序がset由来ならdeterminismも確認します。同じsourceを複数回parseしてJSONの順序が揺れると、snapshotとIDE表示が不安定になります。
 
 ### AST variant追加の実装順
 
@@ -1738,25 +1738,25 @@ grammarだけ先に書くと既存variantへの無理な押し込みが起こり
 
 ### grammar refactorで意味を変えない方法
 
-重複combinatorをhelperへ抽出する場合、acceptance language、AST shape、span、expected set、traceをbefore/afterで比較します。valid inputだけのequivalenceではerror behaviorが抜けます。
+重複するcombinatorをhelperへ抽出する場合、acceptance language、AST shape、span、expected set、traceをbefore/afterで比較します。valid inputだけのequivalenceではerror behaviorの検証が抜けます。
 
-特に`.boxed()`追加、choice grouping、clone位置、label、or_not/repeated順序はRust型を整えるだけに見えてdiagnosticやbacktrackingへ影響し得ます。小さいcommitとfocused matrixで差を観測します。
+特に`.boxed()`の追加、choice grouping、clone位置、label、or_not/repeated順序はRustの型を整えるだけに見えて、diagnosticやbacktrackingへ影響し得ます。小さいcommitとfocused matrixで差を観測します。
 
 ### デバッグ記録を将来の本文へ戻す
 
 原因が分かったら、source path、symbol、入力、token列、raw/final AST、diagnostic、修正箇所、testを短いtraceとして残します。本書のwalkthroughはその記録を読者向けに編集したものになります。
 
-一度きりのprint outputは消えるが、fixtureとtraceはbaseline更新時に再検証できます。完全解説を保守可能にするのは文章量だけでなく、主張を再生できるtestとの接続です。
+一度きりのprint outputは消えますが、fixtureとtraceはbaseline更新時に再検証できます。完全解説を保守可能にするのは文章量だけでなく、主張を再生できるtestとの接続です。
 
 ### 最終チェック――読者が一人で調査を開始できるか
 
-未知のparser bugに対し、読者はtoken、options、prefix、production、raw AST、normalizer、diagnostic、consumerの順で観測できます。各段階に代表symbolとtest oracleがあります。分からない用語を付録だけへ追いやらず、本文の具体入力で意味を得ています。
+未知のparser bugに対し、読者はtoken、options、prefix、production、raw AST、normalizer、diagnostic、consumerの順で観測できます。各段階に代表symbolとtest oracleがあります。分からない用語を付録だけへ追いやらず、本文の具体的な入力を通じて意味を把握できるようになっています。
 
-この状態なら、本文は目次でも機能一覧でもないです。実装を開き、一つの値がどこから来てどこへ渡るかを追跡するための作業台になります。分冊として必要な長さは、その追跡を正常系、失敗系、変更系で省略せず行った結果として生まれます。
+この状態なら、本文は目次でも機能一覧でもありません。実装を開き、一つの値がどこから来てどこへ渡るかを追跡するための作業台になります。分冊として必要な長さは、その追跡を正常系、失敗系、変更系で省略せず行った結果として生まれます。
 
 ## 26. 四ファイル読解実習――未知の構文を自力で説明する
 
-本分冊を読み終えた読者が、本文に個別解説のない構文へ出会ったとします。必要なのは索引で答えを探すだけでなく、同じ方法でsourceから説明を組み立てる能力です。ここでは仮に`unsafe` expressionを調べる手順を示します。目的は機能紹介ではなく、調査の再現可能な型を渡すことです。
+本分冊を読み終えた読者が、本文に個別解説のない構文に出会ったとします。必要なのは索引で答えを探すだけでなく、同じ方法でsourceから説明を組み立てる能力です。ここでは仮に`unsafe` expressionを調べる手順を示します。目的は機能紹介ではなく、調査の再現可能な型を渡すことです。
 
 ### 一手目――AST variantから保存情報を確定する
 
@@ -1766,15 +1766,15 @@ grammarだけ先に書くと既存variantへの無理な押し込みが起こり
 
 ### 二手目――producerのchoice位置を見つける
 
-`ExprKind::Unsafe`のconstructorを`mod.rs`で検索すると、attribute list、KeywordUnsafe、block expressionをthenするproductionへ着きます。map closureはleading attributesが空ならbodyをそのままBoxへ入れ、非emptyならbodyがBlockの時に既存attributesとmergeします。
+`ExprKind::Unsafe`のconstructorを`mod.rs`で検索すると、attribute list、KeywordUnsafe、block expressionをthenするproductionへ着きます。map closureはleading attributesが空ならbodyをそのままBoxへ入れ、空でなければbodyがBlockのときに既存attributesとmergeします。
 
-ここでbody parserが`block_expr`であるため、AST型上は任意Exprでも通常producerはBlockを入れることが分かります。AST能力とgrammar到達性の差です。unsafe productionが最終expression choiceのどこに置かれ、operator operandになれるかも上位choiceまで戻って確認します。
+ここでbody parserが`block_expr`であるため、ASTの型上は任意のExprであっても、通常のproducerはBlockを入れることが分かります。AST能力とgrammar到達性の差です。unsafe productionが最終expression choiceのどこに置かれ、operator operandになれるかも上位choiceまで戻って確認します。
 
 ### 三手目――入力を最小化しtoken境界を確認する
 
-`unsafe { action() }`とattribute付き例を用意し、lexer tokenを確認します。unsafeがKeywordUnsafe、bracesがdelimiter、actionがIdentifierになります。attributeがunsafe nodeの外側かblock attrsへmergeされるかをAST assertionで確かめます。
+`unsafe { action() }`とattribute付きの例を用意し、lexer tokenを確認します。unsafeがKeywordUnsafe、bracesがdelimiter、actionがIdentifierになります。attributeがunsafe nodeの外側に付くのか、block attrsへmergeされるのかをAST assertionで確かめます。
 
-missing opening brace、missing closing brace、attributeだけでEOFという隣接失敗も作ります。`.cut()`が見える場合は実装がno-opであることを思い出し、expected setをactual testで確認します。
+missing opening brace、missing closing brace、attributeだけでEOFに達する隣接失敗も作ります。`.cut()`が見える場合は実装がno-opであることを思い出し、expected setをactual testで確認します。
 
 ### 四手目――normalizerとtraceの横断matchを探す
 
@@ -1784,7 +1784,7 @@ variant追加時にこの検索を機械化するなら、`ExprKind::`をmatch�
 
 ### 五手目――公開結果まで値を追う
 
-ParserDriverはlexer diagnosticを集め、parse_tokensからModuleを受け、normalizerを通し、traceを追加し、ParseResultへ包装します。unsafe node自体が成功しても、body内policy diagnosticやtop-level expression禁止がerrorを追加し得ます。
+ParserDriverはlexer diagnosticを集め、parse_tokensからModuleを受け取り、normalizerを通し、traceを追加してParseResultへ包みます。unsafe node自体が成功しても、body内のpolicy diagnosticやtop-level expression禁止によってerrorが追加され得ます。
 
 したがって実習の期待結果はAST shapeだけではありません。tokens、value、diagnostics、recovered、trace eventsのうちどれをassertするか決めます。legacy Replyを使うなら情報がどう圧縮されるかも区別します。
 
@@ -1792,13 +1792,13 @@ ParserDriverはlexer diagnosticを集め、parse_tokensからModuleを受け、n
 
 調査結果は、入力は何か、どのtokenを要求するか、どのproductionが選ぶか、どのAST fieldへ保存するか、失敗時に何を返すか、変更時に何が波及するかの順で書きます。この順なら読者はsyntax表から実装へ降り、再び利用判断へ戻れます。
 
-単に「unsafe blockをparseする」と書くより、attributes merge、Block到達性、visitor再帰、missing delimiter診断を含めます。これが要約と完全解説の差です。
+単に「unsafe blockをparseする」と書くだけでなく、attributes merge、Block到達性、visitor再帰、missing delimiter診断を含めます。これが要約と完全解説の差です。
 
 ### 同じ実習をtype aliasへ適用する
 
 type aliasならDeclKindからproducerへ戻り、visibility、name、generics、assign、TypeAnnot、where clauseを追います。ModuleItem::Declとcollector destinationを確認し、inline generic boundsが保存されるかを見ます。consumerとしてtrait referenceやrender、serializerを探します。
 
-unsafeと共通なのはAST→producer→input→横断pass→ParseResultの順です。違うのはExpr visitorではなくDecl/Type visitorを辿る点です。調査手順は共通化し、構文固有のfieldだけ深くします。
+unsafeと共通なのはAST→producer→input→横断pass→ParseResultの順です。違うのはExpr visitorではなくDecl/Type visitorを辿る点です。調査手順は共通化し、構文固有のfieldだけ深く調べます。
 
 ### 同じ実習をstreaming outcomeへ適用する
 
@@ -1808,7 +1808,7 @@ StreamOutcomeはAST variantではないので、公開enumからconstructor `run
 
 ### 調査ノートに「確認済み」と「推論」を分ける
 
-source lineで直接確認したfield、branch、callは確認済みということです。choice orderingが診断品質を意図している、cache warm lookupが特定consumerを模す、といった目的解釈はcommentやtestがなければ推論です。専用fixtureを実行していないedge caseは未確認とします。
+source lineで直接確認したfield、branch、callは確認済みです。choice orderingが診断品質を意図している、cache warm lookupが特定consumerを模す、といった目的解釈はcommentやtestがなければ推論です。専用fixtureを実行していないedge caseは未確認とします。
 
 文章では三者を文体で曖昧にせず、「実装は〜する」「この構造から〜と読める」「専用testなしには保証しない」と書き分けます。読者は事実を利用し、推論を再検討できます。
 
@@ -1828,8 +1828,8 @@ commitが進んだら全文を最初から書き直すのではなく、symbol�
 
 Reml parserは、Chumsky grammarだけを指す名前ではありません。公開config/result、lexerとの接続、manual prefix scan、owned AST、post-parse normalization、structured diagnostics、cache/trace state、streaming wrapperを含むsubsystemです。各部品の名前より、値が渡る方向を優先して読みます。
 
-ASTは意味解析に適した構造を所有し、parentheses、trivia、category間順序などを選択的に捨てます。専用lossless CSTはないです。recoveryは壊れたsourceから部分木と期待候補を回収するが、互換`cut`はcommitを実装していません。streaming APIは継続を表現するが、現在のrunnerはwhole-buffer reparseです。
+ASTは意味解析に適した構造を所有し、parentheses、trivia、category間順序などを選択的に捨てます。専用lossless CSTはありません。recoveryは壊れたsourceから部分木と期待候補を回収しますが、互換`cut`はcommitを実装していません。streaming APIは継続を表現しますが、現在のrunnerはwhole-buffer reparseです。
 
 これらの制約を含めて理解することが、実装を過小評価せず過大評価もしない態度になります。読者はこの四ファイルを起点に、未知のproductionを調べ、producerとconsumerを結び、正常・失敗・変更の三経路をtestへ固定できます。そこで初めて「ソースコード完全解説」は、読む本であると同時に、コンパイラを安全に変えるための実用書になります。
 
-そして、十分な本文量とは同じ結論の反復ではありません。本巻では一つの構文を受理できるという事実を、token、combinator、AST field、span、normalization、diagnostic、trace、consumer、testへ展開したということです。この展開のどこかを省けば、読者は変更時に再びsource全体を手探りすることになります。逆に各接続が示されていれば、詳細な節は相互に参照でき、未知の構文にも方法を転用できます。分量はその接続を省略しなかった結果であり、それ自体を目的にはしていません。
+そして、十分な本文量とは同じ結論の反復ではありません。本巻では一つの構文を受理できるという事実を、token、combinator、AST field、span、normalization、diagnostic、trace、consumer、testへ展開しました。この展開のどこかを省けば、読者は変更時に再びsource全体を手探りすることになります。逆に各接続が示されていれば、詳細な節は相互に参照でき、未知の構文にも方法を転用できます。分量はその接続を省略しなかった結果であり、それ自体を目的にはしていません。

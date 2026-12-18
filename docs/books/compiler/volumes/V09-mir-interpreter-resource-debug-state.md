@@ -4,7 +4,7 @@
 
 ## 1. transportの終点から実行の始点へ
 
-V08の終点には`frontend-mir/0.2`のJSON artifactがあったということです。schema、producer、target contractを持ち、各functionは式ID graphを所有します。しかし、正しいheaderを持つJSONを読めたことと、安全に評価できることは同じではありません。IDが重複する、子参照が存在しない、graphが循環する、raw pointerやLLVM IRがdead branchに隠れる、standard operation IDが偽造される、といった入力はserdeだけでは排除できません。
+V08の終点には`frontend-mir/0.2`のJSON artifactがありました。schema、producer、target contractを持ち、各functionは式ID graphを所有します。しかし、正しいheaderを持つJSONを読めたことと、安全に評価できることは同じではありません。IDが重複する、子参照が存在しない、graphが循環する、raw pointerやLLVM IRがdead branchに隠れる、standard operation IDが偽造される、といった入力はserdeだけでは排除できません。
 
 MIR interpreterは、この空白を埋めるconsumerです。`ExecutableMirProgram::load_json`がtransportを実行可能programへprelinkし、`Machine`がmodule binding、call frame、local/global slot、effect handler、host state、resource usage、debug stateを所有して評価します。最終結果は単なる値ではなく、exit status、stdout/stderr、diagnostic、resource usage、trace、breakpoint snapshot、profile、interpreter versionを持つ`InterpreterOutcome`になります。
 
@@ -21,19 +21,19 @@ flowchart LR
   D --> O
 ```
 
-本巻でいう**interpreter**は、MIR命令を読みながら値を直接計算する実行機械です。LLVM machine codeを作らず、frontend parser/typecheckerも再実装しません。crate先頭commentが述べる通り、共有wire contractだけへ依存します。この独立性により、frontendとbackendの間にある意味を検査し、deterministic test engineとして使えます。
+本巻でいう**interpreter**は、MIR命令を読みながら値を直接計算する実行機械です。LLVM machine codeを作らず、frontend parser/typecheckerも再実装しません。crate先頭のcommentが述べる通り、共有wire contractだけに依存します。この独立性により、frontendとbackendの間にある意味を検査し、deterministic test engineとして使えます。
 
-ただし「直接実行」は無制限な信頼を意味しません。loaderは対応外variantをfail-closedに拒否し、Machineはstep、call depth、allocation estimate、wall time、cancellationを検査します。host accessはNormal、Deterministic、Denyに分けます。debuggerはlocalを表示するが条件式でprogram stateを変更しません。安全性は一つのif文でなく、load、preflight、safe point、host gate、cleanup laneの組合せから生まれます。
+ただし「直接実行」は無制限な信頼を意味しません。loaderは対応外variantをfail-closedに拒否し、Machineはstep、call depth、allocation estimate、wall time、cancellationを検査します。host accessはNormal、Deterministic、Denyに分けます。debuggerはlocalを表示しますが、条件式でprogram stateを変更しません。安全性は一つのif文ではなく、load、preflight、safe point、host gate、cleanup laneの組合せから生まれます。
 
 ## 2. crateの公開面とsupport inventory
 
-interpreter crateはlocal dependencyとして`reml_contracts`だけを持ち、serde/serde_jsonでwireを読みます。production featureやtarget cfgはないです。公開面の中心は`ExecutableMirProgram::{load_json, run, entry_arity, debug_info, run_config}`、`InterpreterOptions`、`ResourceBudget`、`MirValue`、debug controller、ID helperです。execution crateのengine adapterはV10の責務なので、本巻ではこのcrate APIの内側に留まります。
+interpreter crateはlocal dependencyとして`reml_contracts`だけを持ち、serde/serde_jsonでwireを読みます。production featureやtarget cfgはありません。公開面の中心は`ExecutableMirProgram::{load_json, run, entry_arity, debug_info, run_config}`、`InterpreterOptions`、`ResourceBudget`、`MirValue`、debug controller、ID helperです。execution crateのengine adapterはV10の責務なので、本巻ではこのcrate APIの内側に留まります。
 
 <a id="mir-interpreter-machine"></a>
 
 `MIR_VARIANT_INVENTORY`はwire expression variantへPractical、ExperimentalUnsupported、NativeUnsupportedを付けます。これはsupport状況をmachine-readableにする試みです。scalar、block、closure、match、call等はPractical、async/effect群はExperimentalUnsupported、unsafe/inline asm/LLVM IRはNativeUnsupportedと記録されます。
 
-ここには重要なcurrent-source上の差があります。preflightはAsync/Await、Unsafe、InlineAsm/LlvmIr、Unknownを拒否するが、PerformCall、Handle、Resume、EffectBlockを拒否しません。evaluatorにはこれらeffect branchの実装があります。したがってinventoryのeffect四項を「loaderが必ず拒否する」と説明してはいけません。ラベルは公開inventoryの宣言であり、実reachable behaviorはpreflightとevaluatorを照合して決めます。この差はcharacterization testと設計判断が必要な非同期です。
+ここには重要なcurrent-source上の差があります。preflightはAsync/Await、Unsafe、InlineAsm/LlvmIr、Unknownを拒否しますが、PerformCall、Handle、Resume、EffectBlockは拒否しません。evaluatorにはこれらeffect branchの実装があります。したがってinventoryのeffect四項を「loaderが必ず拒否する」と説明してはいけません。ラベルは公開inventoryの宣言であり、実際のreachable behaviorはpreflightとevaluatorを照合して決めます。この差はcharacterization testと設計判断が必要な不整合です。
 
 ```mermaid
 flowchart TB
@@ -46,11 +46,11 @@ flowchart TB
 <!-- walkthrough -->
 ### Walkthrough 1: supportを三箇所で確認する
 
-あるvariantが使えるか調べるとき、inventory entry、`preflight_variants`、`eval_expr_kind`の三箇所を読みます。Asyncはinventory experimental、preflight拒否、evaluatorもerrorで一致します。PerformCallはinventory experimental unsupportedだがpreflightを通りevaluatorがhandler探索を行います。InlineAsmはnative unsupportedでload時拒否します。一つの表だけを正本にしません。
+あるvariantが使えるか調べるとき、inventory entry、`preflight_variants`、`eval_expr_kind`の三箇所を読みます。Asyncはinventoryでexperimental、preflightで拒否、evaluatorでもerrorとなり一致します。PerformCallはinventoryでexperimental unsupportedですが、preflightを通り、evaluatorがhandler探索を行います。InlineAsmはnative unsupportedであり、load時に拒否されます。一つの表だけを正本にしません。
 
 ## 3. wire envelopeを内部programへ変える
 
-loader専用`MirProgramWire`はflattenした`MirEnvelopeHeader`、run config、debug、plugin bootstrap、functions、active patterns、module bindings、externsをdeserializeします。defaultを持つvectorやOptionはJSON欠落を構造上受けられます。しかしload後の意味検査が欠落や空集合を拒否する場合があります。V08で見た「deserializeとacceptanceの分離」がconsumer側に具体化します。
+loader専用の`MirProgramWire`はflattenした`MirEnvelopeHeader`、run config、debug、plugin bootstrap、functions、active patterns、module bindings、externsをdeserializeします。defaultを持つvectorやOptionはJSONでの欠落を構造上受け入れられます。しかし、load後の意味検査が欠落や空集合を拒否する場合があります。V08で見た「deserializeとacceptanceの分離」がconsumer側で具体化します。
 
 ```rust
 struct MirProgramWire {
@@ -87,7 +87,7 @@ flowchart TB
 <!-- walkthrough -->
 ### Walkthrough 3: schema、producer、target
 
-未来schemaは`execution.mir.schema_unsupported`になります。schemaがcurrentでもproducer field欠落またはnameが`reml-frontend`以外ならcontrol invalid、target欠落または`reml-backend-mir/0.2`以外もcontrol invalidです。schemaとtarget contractはversion軸が別であり、片方だけcurrentでも足りないです。
+未来schemaは`execution.mir.schema_unsupported`になります。schemaがcurrentでも、producer fieldの欠落またはnameが`reml-frontend`以外ならcontrol invalid、targetの欠落または`reml-backend-mir/0.2`以外もcontrol invalidです。schemaとtarget contractはversion軸が別であり、片方だけcurrentでも足りません。
 
 <!-- walkthrough -->
 ### Walkthrough 4: externとplugin bootstrap
@@ -107,41 +107,41 @@ flowchart LR
   Y --> E["ExecutableFunction"]
 ```
 
-`expr_references`は全wire variantからchild IDを列挙します。blockではstatement、tail、defers、defer_lifo、handlerではtargetと全entry body、nativeではoperand IDsまで含みます。実行非対応variantもgraph検査対象になります。これによりunsupported diagnosticを出す前にdangling graphを受理しません。
+`expr_references`は全wire variantからchild IDを列挙します。blockではstatement、tail、defers、defer_lifo、handlerではtargetと全entry body、nativeではoperand IDsまで含みます。実行非対応variantもgraph検査対象になります。これにより、unsupported diagnosticを出す前にdangling graphを受理してしまうのを防ぎます。
 
 cycle detectionは`visiting`と`done`の二集合を使うdepth-first searchです。現在の再帰closureはexpression graphのback edgeでなくslot self-referenceとして実現されるため、wire graph cycleはinvalidです。意味上の再帰と構造上のcycleを区別します。
 
 <!-- walkthrough -->
 ### Walkthrough 5: duplicate ID
 
-expr vectorにID 3が二つあれば、mapへの二度目insertが既存値を返し`execution.mir.control_invalid`になります。後勝ちで一方を隠しません。bodyが3でもどちらを指すか曖昧になるため、実行前拒否が必要です。
+expr vectorにID 3が二つあれば、mapへの二度目のinsertが既存値を返し、`execution.mir.control_invalid`になります。後勝ちで一方を隠しません。bodyが3でもどちらを指すか曖昧になるため、実行前の拒否が必要です。
 
 <!-- walkthrough -->
 ### Walkthrough 6: dangling rootとchild
 
-body IDがmapにない場合は`execution.mir.expr_unresolved`でfunction名とIDを示します。binaryのleft/right、callのcallee/arg等がない場合は該当owner expressionへfunction、expr ID、spanを付けて同codeを返します。root欠落とchild欠落はmessageが違います。
+body IDがmapにない場合は`execution.mir.expr_unresolved`でfunction名とIDを示します。binaryのleft/right、callのcallee/arg等がない場合は、該当owner expressionへfunction、expr ID、spanを付けて同codeを返します。root欠落とchild欠落ではmessageが異なります。
 
 <!-- walkthrough -->
 ### Walkthrough 7: cyclic graph
 
-block ID 0のtailが自分0を指すartifactではDFS中の`visiting.insert(0)`が二度目にfalseとなりcontrol invalidになります。dead expressionのcycleも全exprを起点にvisitするため拒否します。rootから到達する部分だけを検査するvalidatorではありません。
+block ID 0のtailが自身（ID 0）を指すartifactでは、DFS中の`visiting.insert(0)`が二度目にfalseとなりcontrol invalidになります。全exprを起点にvisitするため、dead expressionのcycleも拒否します。rootから到達する部分だけを検査するvalidatorではありません。
 
 ### 4.1 active patternをfunctionへprelinkする
 
-active pattern envelopeのexecutable bodyは、通常function vector末尾へ`__active_pattern__{name}`というprivate functionとして追加されます。return typeは`active_pattern_result`、async/unsafe falseとして包み、同じprelinkを通します。同時にnameから元envelope、そしてfunction index/kind/return carrierへの二mapを作ります。
+active pattern envelopeのexecutable bodyは、通常function vector末尾へ`__active_pattern__{name}`というprivate functionとして追加されます。return typeは`active_pattern_result`、async/unsafeはfalseとして包み、同じprelinkを通します。同時にnameから元envelope、そしてfunction index/kind/return carrierへの二つのmapを作ります。
 
 これはV08のproducer synthesisとは別のconsumer-side adaptationです。active pattern callを通常call stackで評価しながら、partial/totalとreturn carrierをpattern matcherが参照できます。通常function name tableへ合成active nameを入れるのではなく、専用index mapを使います。
 
 <!-- walkthrough -->
 ### Walkthrough 8: partial active pattern
 
-pattern matcherがActiveを見つけると専用mapからfunction index、Partial/Total kind、carrierを得ます。valueを一argumentでcallし、結果をcarrier規則でpayloadまたはmissへ変えます。未解決nameは`execution.mir.function_unresolved`になります。通常の静的pattern matcherはActiveをunsupportedとし、runtime専用branchだけがcallします。
+pattern matcherがActiveを見つけると、専用mapからfunction index、Partial/Total kind、carrierを得ます。valueを単一のargumentとして渡してcallし、結果をcarrier規則でpayloadまたはmissへ変換します。未解決nameは`execution.mir.function_unresolved`になります。通常の静的pattern matcherはActiveをunsupportedとし、runtime専用branchだけがcallします。
 
 ## 5. whole-program preflightはdead codeも見る
 
-programを構成した後、`preflight_variants`は全functionの全exprを走ります。pointer型、runtime call ID、standard API IDのname/ID整合、async/native/unsafe/unknown variantを検査します。entrypointやcontrol-flow reachabilityは考慮しません。dead branchにLLVM IRが一つあってもloadを拒否します。
+programを構成した後、`preflight_variants`は全functionの全exprを走査します。pointer型、runtime call ID、standard API IDのnameとIDの整合性、およびasync/native/unsafe/unknown variantを検査します。entrypointやcontrol-flow reachabilityは考慮しません。dead branchにLLVM IRが一つあってもloadを拒否します。
 
-この保守性は「実行しないから安全」という推測を排除します。将来optimizerやinputでbranchが変わるかもしれず、unsupported valueがdebug/closure経路から参照される可能性もあります。practical subset artifact全体が対応範囲内であることをload時に保証します。
+この保守的な方針は、「実行しないから安全」という推測を排除します。将来optimizerやinputによってbranchが変わるかもしれず、unsupported valueがdebug/closure経路から参照される可能性もあります。そのため、practical subset artifact全体が対応範囲内であることをload時に保証します。
 
 ```mermaid
 flowchart TB
@@ -156,7 +156,7 @@ flowchart TB
   U -->|yes| X
 ```
 
-runtime call IDはshared manifestに存在してもExperimental async subsetとしてvariant unsupported、存在しなければoperation unresolvedになります。standard API IDはIdentifier自身またはCallのcallee identifierからnameを得て、canonical hashと登録operation名の双方を確認します。既知nameに偽IDを付けても拒否します。
+runtime call IDは、shared manifestに存在してもExperimental async subsetとしてvariant unsupportedになり、存在しなければoperation unresolvedになります。standard API IDはIdentifier自身またはCallのcallee identifierからnameを得て、canonical hashと登録operation名の双方を確認します。既知のnameに偽のIDを付けても拒否します。
 
 <!-- walkthrough -->
 ### Walkthrough 9: forged StdApiId
@@ -166,17 +166,17 @@ callee nameを`std.time.now`、IDを1に偽造します。nameがregistered一�
 <!-- walkthrough -->
 ### Walkthrough 10: dead native branch
 
-condition falseのthen branchへLLVM IRを置き、elseに0 literalを置きます。通常評価ならnative branchへ入らないが、preflightは全exprを走り`execution.mir.native_unsupported`でloadを止めます。unsupported fixtureとunit testがこのfail-closed性を固定します。
+conditionがfalseのthen branchへLLVM IRを置き、elseに0 literalを置きます。通常評価ならnative branchへ入りませんが、preflightは全exprを走査し、`execution.mir.native_unsupported`でloadを止めます。unsupported fixtureとunit testがこのfail-closed性を固定します。
 
 ### 現行補足――RIECH現行版追補
 
-MIR engineはdynamic/native FFIを実行せず、未到達分岐を含むprelinkで`execution.mir.ffi_unsupported`へfail-closeします。AOT subprocessのcrash、timeout、非0終了、bounded outputは別termination/capture fieldへ正規化し、MIRへ暗黙fallbackしません。
+MIR engineはdynamic/native FFIを実行せず、未到達分岐を含めてprelinkで`execution.mir.ffi_unsupported`へfail-closeします。AOT subprocessのcrash、timeout、非0終了、bounded outputは別のtermination/capture fieldへ正規化し、MIRへ暗黙にfallbackしません。
 
 ## 6. 値、slot、closureのmemory model
 
-`MirValue`はUnit、Bool、signed/unsigned integer、Float、Char、String、Tuple、Record、Array、Constructor、Parser、ParserMethod、Closureを持ちます。pointer/native objectはないです。これはpreflightのraw pointer拒否と整合します。integerはi128/u128で保持し、wire type labelに応じた幅検査は演算/cast helperが行います。
+`MirValue`はUnit、Bool、signed/unsigned integer、Float、Char、String、Tuple、Record、Array、Constructor、Parser、ParserMethod、Closureを持ちます。pointer/native objectはありません。これはpreflightのraw pointer拒否と整合します。integerはi128/u128で保持し、wire type labelに応じた幅検査は演算/cast helperが行います。
 
-`display()`はoutcome、diagnostic、debug localを人間可読にします。Float NaNは明示`NaN`、recordはBTreeMap順、closureはfunction/generationを表示します。`estimated_bytes()`はallocation budget用の概算で、実Rust heap size、共有slot、Rc overhead、解放を正確に測るものではありません。
+`display()`はoutcome、diagnostic、debug localを人間可読な形式にします。FloatのNaNは明示的に`NaN`、recordはBTreeMap順、closureはfunction/generationを表示します。`estimated_bytes()`はallocation budget用の概算であり、実際のRust heap size、共有slot、Rc overhead、解放を正確に測るものではありません。
 
 ```mermaid
 flowchart LR
@@ -186,7 +186,7 @@ flowchart LR
   S --> C["mutable closure captures"]
 ```
 
-`Slot`は`Rc<RefCell<MirValue>>`です。Rcは同じcellを複数ownerが共有し、RefCellはruntime borrow check付き内部可変性を与えます。mutable captureは元local slotをcloneしidentityを共有します。immutable captureは値をcloneして新しいslotに置きます。この差がclosureから外側変数へassignmentを反映するかを決めます。
+`Slot`は`Rc<RefCell<MirValue>>`です。Rcは同じcellを複数ownerで共有できるようにし、RefCellはruntime borrow check付きの内部可変性を与えます。mutable captureは元のlocal slotをcloneしてidentityを共有します。immutable captureは値をcloneして新しいslotに置きます。この違いが、closureからのassignmentを外側変数へ反映するかどうかを決めます。
 
 `ClosureValue`はfunction index、body ID、parameter名、capture slot map、generationを持ちます。PartialEqはcapture内容を比較せずfunction/body/params/generationを見ます。同じlambdaを二回評価すればgenerationが違い、別closureとして区別されます。
 
@@ -198,7 +198,7 @@ outer `x=1`をimmutable captureするlambdaを作ります。capture時にslot�
 <!-- walkthrough -->
 ### Walkthrough 12: mutable capture
 
-mutable xをcaptureする`inc` closureを二回呼びます。environmentにはouterと同じRc slotが入り、assignmentが1→2→3と更新され、最後にouter xを読むと3になります。unit testはこのslot identityを具体MIRで保証します。
+mutableなxをcaptureする`inc` closureを二回呼びます。environmentにはouterと同じRc slotが入り、assignmentによって値が1→2→3と更新され、最後にouterのxを読むと3になります。unit testはこのslot identityを具体的なMIRで保証します。
 
 ### 6.1 recursive parser value
 
@@ -206,7 +206,7 @@ mutable xをcaptureする`inc` closureを二回呼びます。environmentにはo
 
 ## 7. Machineが所有する実行state
 
-`Machine`はimmutableなprogram参照とowned options、frame stack、global slots、resource usage、開始時刻、trace、breakpoint snapshots、stdout/stderr、closure generation、cleanup flag、active effect handler stack、次handler IDを持ちます。一回の`run`ごとに新しいMachineを作るため、globals、usage、deterministic random stateの変更はrun間で共有されません。program prelink結果は再利用できます。
+`Machine`はimmutableなprogram参照、owned options、frame stack、global slots、resource usage、開始時刻、trace、breakpoint snapshots、stdout/stderr、closure generation、cleanup flag、active effect handler stack、次のhandler IDを持ちます。一回の`run`ごとに新しいMachineを作るため、globals、usage、deterministic random stateの変更はrun間で共有されません。一方、programのprelink結果は再利用できます。
 
 ```mermaid
 flowchart TB
@@ -219,14 +219,14 @@ flowchart TB
   M --> O["stdout / stderr"]
 ```
 
-`Frame`はfunction index、local slot map、current expr IDを持ちます。call時にpush、return/error後にpopします。diagnostic stackは残っているframeから作るため、どの地点でattachするかが重要です。`run`最上位はerrorへstackをattachしてoutcomeへ入れます。
+`Frame`はfunction index、local slot map、current expr IDを持ちます。call時にpushし、return/error後にpopします。diagnostic stackは残っているframeから作るため、どの地点でattachするかが重要です。`run`の最上位では、errorへstackをattachしてoutcomeへ入れます。
 
-`Flow`はContinue、Return、Propagate、EffectAbort、Resume、Panicを表す内部control algebraです。通常Rust error `MirDiagnostic`にもprivate `control` fieldがあり、closure/function boundaryを越える際の特殊transferを運ぶことがあります。公開serializationではcontrolをskipするため、内部制御tokenを利用者diagnosticへ漏らしません。
+`Flow`はContinue、Return、Propagate、EffectAbort、Resume、Panicを表す内部control algebraです。通常のRust errorである`MirDiagnostic`にもprivate `control` fieldがあり、closure/function boundaryを越える際の特殊なtransferを運ぶことがあります。公開serializationではcontrolをskipするため、内部制御tokenを利用者diagnosticへ漏らしません。
 
 <!-- walkthrough -->
 ### Walkthrough 13: runのoutcome
 
-module binding初期化後にentryをlookupしcallします。成功値がInt/UIntでi32に入ればその値がexit status、Unitなら0、その他も0になります。失敗時はvalue/exitなし、diagnosticありとなります。stdout/stderr、usage、trace、breakpointsは成功/失敗どちらでも返るため、途中の観測を失いません。
+module bindingの初期化後にentryをlookupしてcallします。成功値がInt/UIntでi32の範囲に収まればその値がexit statusになり、Unitなら0、その他も0になります。失敗時はvalue/exitなし、diagnosticありとなります。stdout/stderr、usage、trace、breakpointsは成功/失敗のどちらでも返るため、途中の観測を失いません。
 
 ### 現行補足――RACPEH現行版追補: 非同期値・生存期間・観測event
 
@@ -238,7 +238,7 @@ streamはsource、bounded buffer、demand、drop数、high-water、completion、
 
 ## 8. module bindingをentryより先に評価する
 
-`initialize_module_bindings`はartifactのbinding vector順に合成functionを名前lookupし、引数なしでcallし、戻り値をglobal slotへ入れます。V08でproducerが作った`__reml_module_binding__*`をconsumerが実際に評価する地点です。producerの`__reml_module_init` functionを直接entryとして呼ぶのではなく、binding metadataをloopする経路です。
+`initialize_module_bindings`はartifactのbinding vector順に合成functionを名前でlookupし、引数なしでcallして戻り値をglobal slotへ入れます。V08でproducerが作った`__reml_module_binding__*`をconsumerが実際に評価する地点です。producerの`__reml_module_init` functionを直接entryとして呼ぶのではなく、binding metadataをloopする経路です。
 
 ```mermaid
 sequenceDiagram
@@ -252,7 +252,7 @@ sequenceDiagram
   M->>E: call args
 ```
 
-binding functionが未解決ならentryを実行せずfunction unresolvedを返します。途中bindingが失敗したとき、先行globalはMachine内に残るがrunは失敗outcomeへ進みMachineは破棄されます。transactional rollback APIはないが、run単位のstate isolationにより次runへ部分初期化が漏れません。
+binding functionが未解決ならentryを実行せずfunction unresolvedを返します。途中のbindingが失敗したとき、先行するglobalはMachine内に残りますが、runは失敗outcomeへ進みMachineは破棄されます。transactional rollback APIはありませんが、run単位のstate isolationにより次のrunへ部分初期化が漏れません。
 
 <!-- walkthrough -->
 ### Walkthrough 14: binding二件
@@ -261,29 +261,29 @@ binding `a` functionが1、`b` functionがa+1を返すなら、aをglobalへ入�
 
 ## 9. call frameとarity
 
-`call_function`はまず現在frame数がmax call depth以上かを検査し、次にparameter数とargument数のexact一致を要求します。varargs fieldがwireにあっても、この関数はparams lengthだけを比較します。したがってvarargs実行supportはcurrent codeから保証できません。一方、dictionary hidden argumentはV08のloweringでcallee parameterとcaller argumentの双方へ同じ順序で具体化され、E010〜E012の第一級境界を含む回帰でarity一致を固定します。
+`call_function`はまず現在のframe数がmax call depth以上かを検査し、次にparameter数とargument数がexactに一致することを要求します。varargs fieldがwireにあっても、この関数はparams lengthだけを比較します。したがって、varargsの実行supportはcurrent codeでは保証できません。一方、dictionary hidden argumentはV08のloweringでcallee parameterとcaller argumentの双方へ同じ順序で具体化され、E010〜E012の第一級境界を含む回帰でarity一致を固定します。
 
-parameterとargumentをzipして新slotへ入れ、frameをpushし、peak depthを更新し、Call traceをemitします。body評価後Return traceをemitしframeをpopします。Flow Continue/Return/Propagateは値へ収束するが、EffectAbort/Resumeはprivate controlを持つdiagnosticへ包み、上位handler境界へ運びます。Panicはそのままerrorになります。
+parameterとargumentをzipして新しいslotへ入れ、frameをpushし、peak depthを更新してCall traceをemitします。body評価後にReturn traceをemitし、frameをpopします。Flow Continue/Return/Propagateは値へ収束しますが、EffectAbort/Resumeはprivate controlを持つdiagnosticへ包み、上位handler境界へ運びます。Panicはそのままerrorになります。
 
 <!-- walkthrough -->
 ### Walkthrough 15: arity mismatch
 
-一parameter functionへ引数なしまたは二件でcallすると`execution.mir.control_invalid`になり、messageへexpected/gotを出します。typecheck済みartifactでもhidden parameterや手編集で不整合があり得るため、consumerが再検査します。余分argumentを捨てません。
+1つのparameterを持つfunctionへ引数なし、または2件の引数でcallすると`execution.mir.control_invalid`になり、messageへexpected/gotを出します。typecheck済みartifactでもhidden parameterや手編集で不整合があり得るため、consumerが再検査します。余分なargumentを捨てません。
 
 <!-- walkthrough -->
 ### Walkthrough 16: call depth 0
 
-entry call前にframes length 0、limit 0なので`>=`が成立し、bodyを一式も評価せずbudget exhausted `call_depth`になります。max_stepsとは別dimensionだがstable codeは同じでmessageが区別します。
+entry call前でframes lengthが0、limitが0のため`>=`が成立し、bodyの式を一つも評価せずbudget exhausted `call_depth`になります。max_stepsとは別のdimensionですが、stable codeは同じで、messageによって区別されます。
 
 ### 現行補足――Cycle 3追補: wireに存在する機能とengineが実行できる機能を分ける
 
-`MirFunctionEnvelope`には`varargs`があります。しかし`Machine::call_function`のframeは固定長`params`と引数を一対一で束縛し、余剰引数の型、配置、参照方法を持ちません。旧loaderはこのflagを無視してloadを成功させたため、wire上の機能がengine到達性を偽っていたということです。
+`MirFunctionEnvelope`には`varargs`があります。しかし`Machine::call_function`のframeは固定長`params`と引数を一対一で束縛し、余剰引数の型、配置、参照方法を持ちません。旧loaderはこのflagを無視してloadを成功させていたため、wire上の機能がengine到達性を偽っていたことになります。
 
-現行`ExecutableMirProgram::load_json`はprelink前に`varargs=true`を検出し、`execution.mir.variadic_unsupported`を返します。これはvariadicを実装したという意味ではなく、未実装を通常のarity mismatchへ遅延させない修正です。fixed arityの17 unit testとunsupported fixtureを同時に通すことで、拒否範囲を必要以上に広げていないことを確認します。
+現行の`ExecutableMirProgram::load_json`はprelink前に`varargs=true`を検出し、`execution.mir.variadic_unsupported`を返します。これはvariadicを実装したという意味ではなく、未実装の検出を通常のarity mismatchへ遅延させないための修正です。fixed arityの17件のunit testとunsupported fixtureを同時に通すことで、拒否範囲を必要以上に広げていないことを確認します。
 
 ## 10. eval_exprは各nodeの安全な外枠である
 
-`eval_expr`はsafe point、ID lookup、current frame更新、breakpoint判定、Enter trace、kind評価、private control unpack、Leave traceを順に行います。各variant branchがbudget/debug処理を個別に忘れないための共通wrapperです。childを評価すると再びwrapperへ入りstepを数えます。
+`eval_expr`はsafe point、ID lookup、current frame更新、breakpoint判定、Enter trace、kind評価、private control unpack、Leave traceを順に行います。各variant branchでbudget/debug処理を個別に実装し忘れないようにするための共通wrapperです。childを評価する際も再びこのwrapperへ入り、stepを数えます。
 
 ```mermaid
 flowchart TB
@@ -296,36 +296,36 @@ flowchart TB
   C --> X["emit Leave"]
 ```
 
-`value()`は`eval_expr`を呼び、Continue/Return/Propagate等から値を取り出すときcontrol semanticsを保ちます。expression vectorを先頭から全部評価するのではありません。rootから必要なchild IDを再帰評価するため、V08のpostorderはlookup効率/validationに役立つが実行順そのものではありません。
+`value()`は`eval_expr`を呼び、Continue/Return/Propagate等から値を取り出すときにcontrol semanticsを保ちます。expression vectorを先頭からすべて評価するのではありません。rootから必要なchild IDを再帰評価するため、V08のpostorderはlookup効率やvalidationには役立ちますが、実行順そのものではありません。
 
 <!-- walkthrough -->
 ### Walkthrough 17: `20 + 22`
 
-body block→tail binary→left literal→right literalの順にrecursive evalされます。vectorがliteral, literal, binary, blockのpostorderでも、Machineはbody ID 3から辿ります。各nodeでstepが増え、literal/結果のallocation estimateが加算され、最終value表示42、exit status 42になります。
+body block→tail binary→left literal→right literalの順にrecursive evalされます。vectorがliteral, literal, binary, blockのpostorderでも、Machineはbody ID 3から辿ります。各nodeでstepが増え、literalや結果のallocation estimateが加算され、最終value表示は42、exit statusは42になります。
 
 ## 11. scalar、control、accessを評価する
 
-literalはJSON valueを`MirValue`へparseし、`allocate`を通します。identifierはlocal/global slot、function/std operation callable、constructorの順に解決します。callable functionは`@callable:name`というString sentinelで表される経路があり、call branchがこれを再解決します。未知identifierはfunction unresolvedです。
+literalはJSON valueを`MirValue`へparseし、`allocate`を通します。identifierはlocal/global slot、function/std operation callable、constructorの順に解決します。callable functionは`@callable:name`というString sentinelで表される経路があり、call branchがこれを再解決します。未知のidentifierはfunction unresolvedになります。
 
-binaryは`&&` falseと`||` trueをshort circuitし、rightを評価しません。他のoperatorは両値を得てtype label付き`binary` helperへ渡します。integer演算はcheckedでoverflowをprogram panicへします。if/while conditionはBoolを要求し、違えばtype contract missingです。
+binaryは`&&`のfalseと`||`のtrueをshort circuitし、rightを評価しません。他のoperatorは両方の値を得てtype label付き`binary` helperへ渡します。integer演算はcheckedで、overflowをprogram panicにします。if/while conditionはBoolを要求し、それ以外であればtype contract missingになります。
 
-castはtarget幅とsignednessを検査し、0-bit integerを拒否し128-bit境界を安全に扱います。formatはtemplateとargsを評価し、許可spec、placeholder数、型を検査します。field/tuple/indexは欠落・範囲外をprogram panic、target型不一致をtype contract missingへ分けます。String indexはbyteでなく`.chars().nth(index)`なのでUnicode scalar単位です。
+castはtarget幅とsignednessを検査し、0-bit integerを拒否し、128-bit境界を安全に扱います。formatはtemplateとargsを評価し、許可spec、placeholder数、型を検査します。field/tuple/indexは欠落・範囲外をprogram panic、target型の不一致をtype contract missingに分けます。String indexはbyteではなく`.chars().nth(index)`を使うため、Unicode scalar単位です。
 
 <!-- walkthrough -->
 ### Walkthrough 18: short circuitとbudget
 
-`false && expensive()`ではleft literalとbinary wrapperは評価されるがright callへ入りません。step usage、host operation、traceにもrightは現れません。preflightはright subtreeをload時に検査するため、rightにunsupported nativeがあればshort circuitでもloadを拒否します。validation reachabilityとruntime evaluationを分けます。
+`false && expensive()`ではleft literalとbinary wrapperは評価されますが、right callへは入りません。step usage、host operation、traceにもrightは現れません。preflightはright subtreeをload時に検査するため、rightにunsupported nativeがあればshort circuitでもloadを拒否します。validation reachabilityとruntime evaluationを分けて扱います。
 
 <!-- walkthrough -->
 ### Walkthrough 19: array/string index failure
 
-indexをInt/UIntからusizeへ変換し、Arrayはelement、StringはUnicode charを返します。negative、巨大値、非integerはtype contract missingまたはconversion失敗、範囲外はprogram panicになります。同じ「index error」でもartifact type contract違反とprogram data failureを分けます。
+indexをInt/UIntからusizeへ変換し、Arrayはelement、StringはUnicode charを返します。negative、巨大値、非integerはtype contract missingまたはconversion失敗となり、範囲外はprogram panicになります。同じ「index error」でも、artifact type contract違反とprogram data failureを分けます。
 
 ## 12. block、binding、assignment、defer
 
 blockはstatementをsource順に評価します。Letはinitializer valueを得てpattern matchし、bindingsをcurrent frameへ入れます。typed Let/Varの違いはwire statementのmutable fieldにあるが、slot自体はどちらもRefCellです。assignmentの許可はtarget lookup/validationで決まり、immutable binding enforcementがどこまであるかをsourceで確認する必要があります。
 
-Defer statementはIDをruntime `deferred` vectorへ登録します。block wireには`defers`と`defer_lifo`もあります。cleanup orderは、defer_lifoが非空ならそれ、次にdefersのreverse、どちらもなければruntime登録列のreverseを使います。producer-provided orderを優先する三段fallbackです。
+Defer statementはIDをruntime `deferred` vectorへ登録します。block wireには`defers`と`defer_lifo`もあります。cleanup orderは、defer_lifoが非空ならそれを、次にdefersが非空ならそのreverseを、どちらもなければruntime登録列のreverseを使います。producer-provided orderを優先する三段fallbackです。
 
 ```mermaid
 flowchart TB
@@ -340,27 +340,27 @@ flowchart TB
   D -->|no| RR["reverse runtime registrations"]
 ```
 
-cleanupはnormal tail、Return/Propagate/EffectAbort/Resume/Panic、Rust errorのどれでも試みます。cleanup中にPanic flowが出ればerrorとして返します。cleanup_mode flagはsafe pointの通常budget/cancel checkを抑制し、すでに登録されたcleanupを完遂できるようにします。無制限cleanupを許すtrade-offもあるため、cleanup body自体が無限loopなら別問題です。
+cleanupはnormal tail、Return/Propagate/EffectAbort/Resume/Panic、Rust errorのいずれの場合でも試みます。cleanup中にPanic flowが出ればerrorとして返します。cleanup_mode flagはsafe pointの通常budget/cancel checkを抑制し、すでに登録されたcleanupを完遂できるようにします。無制限のcleanupを許すtrade-offもあるため、cleanup body自体が無限loopになる場合は別問題です。
 
 <!-- walkthrough -->
 ### Walkthrough 20: cancel後cleanup
 
-mutable xを作り、deferでxを増やし、低いmax_stepsでtail前にbudget超過させます。block error pathはrun_cleanupへ入りCleanup traceをemitします。cleanup_mode中はsafe pointがbudgetを再度拒否せずdefer bodyを評価できます。outcome自体はbudget errorのままだがcleanup実行の証拠がtraceに残ります。
+mutable xを作り、deferでxを増やし、低いmax_stepsでtail前にbudget超過させます。block error pathはrun_cleanupへ入り、Cleanup traceをemitします。cleanup_mode中はsafe pointがbudgetを再度拒否しないため、defer bodyを評価できます。outcome自体はbudget errorのままですが、cleanup実行の証拠がtraceに残ります。
 
 ## 13. return、panic、propagate
 
-Returnは任意valueまたはUnitを`Flow::Return`へします。Panicはargument displayまたは`panic`をmessageにし、function/expr/span付き`execution.program.panic`を作り、Panic traceをemitします。Rust panicを使わずlanguage-level flowとしてoutcomeへ収束させます。
+Returnは任意のvalueまたはUnitを`Flow::Return`にします。Panicはargument displayまたは`panic`をmessageにし、function/expr/span付きの`execution.program.panic`を作ってPanic traceをemitします。Rust panicを使わず、language-level flowとしてoutcomeへ収束させます。
 
-PropagateはoperandがOk/Someなら第一payloadまたはUnitをContinueし、Err/Noneならconstructor全体をFlow::Propagateにします。名前末尾で判定するためqualified constructorにも対応するが、同じ末尾のuser constructorをどう扱うかは高リスク境界です。Result/Optionの型IDを構造的に検証するわけではありません。
+PropagateはoperandがOk/Someなら第一payloadまたはUnitをContinueし、Err/Noneならconstructor全体をFlow::Propagateにします。名前の末尾で判定するためqualified constructorにも対応しますが、同じ末尾を持つuser constructorをどう扱うかは高リスク境界です。Result/Optionの型IDを構造的に検証するわけではありません。
 
 <!-- walkthrough -->
 ### Walkthrough 21: nested letのErr
 
-let initializerに`propagate Err(7)`を置きます。value helperはPropagate flowを通常値にせずblockを短絡し、function boundaryでPropagate valueを成功戻り値として収束します。後続literal 42は評価されずoutcome valueは`Err(7)`になります。languageの`?`相当をRust errorと混同しません。
+let initializerに`propagate Err(7)`を置きます。value helperはPropagate flowを通常値にせずblockを短絡し、function boundaryでPropagate valueを成功戻り値として収束させます。後続のliteral 42は評価されず、outcome valueは`Err(7)`になります。languageの`?`相当をRust errorと混同しません。
 
 ## 14. closureとrecursion
 
-Lambdaはcapture一覧をlookupし、mutableなら同slot、immutableならclone slotをenvironmentへ入れます。generationを増やし、現在function indexとbody IDを持つClosureをallocateします。call時はparameter countを検査し、capture mapへargument slotを追加した新frameでbodyを評価します。
+Lambdaはcapture一覧をlookupし、mutableなら同じslot、immutableならclone slotをenvironmentへ入れます。generationを増やし、現在のfunction indexとbody IDを持つClosureをallocateします。call時はparameter countを検査し、capture mapへargument slotを追加した新しいframeでbodyを評価します。
 
 Recはtargetを評価し、Closureならident名のplaceholder slotをcaptureへ入れ、そのslotを完成closure自身で置き換えます。expression graphにcycleを作らず、runtime value graphだけをself-referenceにします。prelink cycle detectorと両立する設計です。
 
@@ -379,7 +379,7 @@ lambda parameter n、n==0なら0、else self(n-1)+1をbodyにします。Recがs
 
 ## 15. matchとpattern state
 
-matchはtargetを一度評価し、armをsource順に試します。pattern成功時、現在localsをclone保存し、bindingsとaliasを入れ、guardを評価します。guardがtrueならbodyへ進みます。falseならlocalsを保存状態へ戻し次armへ進みます。全arm不一致はlanguage panic `non-exhaustive match`になります。
+matchはtargetを一度評価し、armをsource順に試します。pattern成功時、現在のlocalsをclone保存し、bindingsとaliasを入れてguardを評価します。guardがtrueならbodyへ進みます。falseならlocalsを保存状態へ戻し、次のarmへ進みます。全armが不一致の場合はlanguage panic `non-exhaustive match`になります。
 
 ```mermaid
 flowchart TB
@@ -393,29 +393,29 @@ flowchart TB
   G -->|yes| E["evaluate body"]
 ```
 
-tagged patternはwildcard、var、literal、tuple、record、constructor、binding、or、slice、range、regexを評価します。record fieldは存在するものだけを照合しrest metadataを直接使いません。constructor nameはqualified末尾同士を比較します。sliceはhead/tail、中央rest bindingを作ります。range比較はInt/Char、regexはregex engineでなくString `contains(pattern)`です。
+tagged patternはwildcard、var、literal、tuple、record、constructor、binding、or、slice、range、regexを評価します。record fieldは存在するものだけを照合し、rest metadataを直接使いません。constructor nameはqualified末尾同士を比較します。sliceはhead/tailと中央のrest bindingを作ります。range比較はInt/Char、regexはregex engineではなくStringの`contains(pattern)`です。
 
 <!-- walkthrough -->
 ### Walkthrough 23: guard rollback
 
-第一armのpatternがxをbindするがguard false、第二armが別patternを使うcaseを考えます。guard false後にframe locals全体をsaved cloneへ戻すため、第一armのxは第二armへ漏れません。guard評価自身がmutable outer slotを変更した場合、locals map復元だけでslot内容までrollbackするかは別であり、side effect semanticsを確認します。
+第一armのpatternがxをbindするもののguardがfalseとなり、第二armが別のpatternを使うcaseを考えます。guardがfalseになった後にframe locals全体をsaved cloneへ戻すため、第一armのxは第二armへ漏れません。guard評価自身がmutable outer slotを変更した場合、locals mapの復元だけでslot内容までrollbackするかは別であり、side effect semanticsを確認します。
 
 <!-- walkthrough -->
 ### Walkthrough 24: slice rest
 
-Array `[1,2,3,4]`へhead `[a]`、tail `[d]`、rest `middle`をmatchするとa=1、d=4、middle=`[2,3]`をbindします。長さがhead+tail未満ならfailure、等しければ空middleになります。pattern vectorとvalue vectorのlengthはsequence helperがexactに検査します。
+Array `[1,2,3,4]`に対してhead `[a]`、tail `[d]`、rest `middle`をmatchすると、a=1、d=4、middle=`[2,3]`をbindします。長さがhead+tail未満ならfailure、等しければ空のmiddleになります。pattern vectorとvalue vectorのlengthはsequence helperがexactに検査します。
 
 ### 現行補足――RPB4I追補: trait dictionaryの実行oracle {#rpb4i-v09-trait-dictionary-oracle}
 
-MIR interpreterのtrait回帰は「programが終了した」だけを見ないです。V04-E005はqualified methodへ到達したときだけ42を返し、generic multi-impl fixtureは異なるtarget用dictionaryを同じcalleeへ渡した結果として42を返します。辞書tag、match arm、callee parameterのどこかがずれればoracleが変わる構造にします。
+MIR interpreterのtrait回帰は「programが終了した」だけを見ません。V04-E005はqualified methodへ到達したときだけ42を返し、generic multi-impl fixtureは異なるtarget用dictionaryを同じcalleeへ渡した結果として42を返します。辞書tag、match arm、callee parameterのどこかがずれればoracleが変わる構造にします。
 
-missing、ambiguous、unknown tagは任意の実装へ進めません。通常sourceはfrontendの`typeclass.*`診断で止まり、破損または旧MIRの未知tagはvalidation failureへ落とします。interpreterが最後のarmを便利なdefaultとして実行すると、型検査の不確実性がruntimeの正常値へ化けます。positive oracleと「どのimplも呼ばれない」negative oracleを対にします。
+missing、ambiguous、unknown tagは任意の実装へ進めません。通常のsourceはfrontendの`typeclass.*`診断で止まり、破損したMIRや旧MIRの未知tagはvalidation failureへ落とします。interpreterが最後のarmを便利なdefaultとして実行すると、型検査の不確実性がruntimeの正常値へ化けます。positive oracleと「どのimplも呼ばれない」negative oracleを対にします。
 
 ## 16. effect handlerは動的stackを使う
 
-PerformCallはargumentを評価し、effect qualified nameを`::`または`.`でeffect名とoperation名へ分けます。active handler stackを内側から逆向きに探し、effect名末尾とoperation entry名が一致する最初を選びます。なければ`execution.mir.effect_unhandled`です。
+PerformCallはargumentを評価し、effect qualified nameを`::`または`.`でeffect名とoperation名へ分けます。続いてactive handler stackを内側から逆向きに探し、effect名の末尾とoperation entry名が一致する最初のhandlerを選びます。一致するものがなければ`execution.mir.effect_unhandled`になります。
 
-Handleはunique handler IDを発行してstackへpushしtargetを評価後popします。targetが同handler IDのEffectAbortならvalueをhandle結果にします。通常valueならreturn entryがあれば専用frameで処理します。operation bodyの最後parameter名が`resume`ならcontinuation markerを渡し、Resume flowならperform siteのContinue valueへ戻します。operation bodyが通常returnすればEffectAbortでhandler target全体を抜けます。
+Handleはunique handler IDを発行してstackへpushし、targetを評価した後にpopします。targetが同じhandler IDのEffectAbortなら、そのvalueをhandleの結果にします。通常のvalueでreturn entryがあれば、専用frameで処理します。operation bodyの最後のparameter名が`resume`ならcontinuation markerを渡し、Resume flowならperform siteのContinue valueへ戻します。operation bodyが通常returnすれば、EffectAbortでhandler target全体を抜けます。
 
 ```mermaid
 sequenceDiagram
@@ -433,29 +433,29 @@ sequenceDiagram
   H->>H: pop / optional return entry
 ```
 
-inventoryはeffect群をExperimentalUnsupportedと記す一方、この実装経路は存在しpreflightを通ります。専用unit testが現在の16件に見当たらないなら、実装存在をproduction guaranteeへ過大評価しません。characterization testでresume/abort/nested handler/unhandledを固定すべきです。
+inventoryはeffect群をExperimentalUnsupportedと記す一方、この実装経路は存在しpreflightを通ります。専用のunit testが現在の16件に見当たらないなら、実装が存在することをもってproduction guaranteeと過大評価しません。characterization testでresume/abort/nested handler/unhandledを固定すべきです。
 
 <!-- walkthrough -->
 ### Walkthrough 25: resumeとabort
 
-operation bodyが`resume 42`ならFlow::Resumeがperform側でContinue(42)に変わり、targetの残りを続けます。operation bodyが7を通常returnするならEffectAbort(handler_id,7)となり、対応Handleがtarget全体を7で終えます。handler IDが違うabortは外側へ伝播します。
+operation bodyが`resume 42`ならFlow::Resumeがperform側でContinue(42)に変わり、targetの残りを続けます。operation bodyが7を通常returnするならEffectAbort(handler_id,7)となり、対応するHandleがtarget全体を7で終えます。handler IDが異なるabortは外側へ伝播します。
 
 ### 現行補足――RFESH追補: early returnとhandler oracleを状態遷移で読む {#rfesh-v09-handler}
 
-MIRのpropagateはsuccess payloadを次expressionへ渡し、None/Errなら現在frameのreturn pathへ短絡します。invalid flavorは実行時にResult扱いへ落としません。handlerではperformが最内matching handlerを選び、single-shot `resume(v)`がperform siteへ値を返します。resumeしないoperation clauseはhandler側の結果を作り、元のcontinuationを再開しません。
+MIRのpropagateはsuccess payloadを次のexpressionへ渡し、None/Errなら現在のframeのreturn pathへ短絡します。invalid flavorは実行時にResult扱いへ落としません。handlerではperformが最内のmatching handlerを選び、single-shot `resume(v)`がperform siteへ値を返します。resumeしないoperation clauseはhandler側の結果を作り、元のcontinuationを再開しません。
 
-`handler_resume_nested.reml`のMIR oracleは49 step、peak depth 4、exit 0です。State側は42をresumeし、Except側は`Err("boom")`でabortします。単にprogram exitだけでなく両branchの比較をmainが行うため、意味に依存するoracleになります。索引はMIR validation、propagate execution branch、handler stack、continuation consumed flag、unhandled/invalid-resume outcomeです。
+`handler_resume_nested.reml`のMIR oracleは49 step、peak depth 4、exit 0です。State側は42をresumeし、Except側は`Err("boom")`でabortします。program exitだけでなく両branchの比較もmainが行うため、意味に依存するoracleになります。索引はMIR validation、propagate execution branch、handler stack、continuation consumed flag、unhandled/invalid-resume outcomeです。
 
 ## 17. standard operationはIDとnameを二重検査する
 
 callのcalleeにstd/runtime IDがあれば`call_operation`へ進みます。std APIではcallee identifier nameとIDからcanonical nameを得ます。`println`だけは`std.io.println`aliasへ正規化します。runtime call IDはpreflightで拒否済みです。operation nameがregistered一覧にあってもIDが一致しなければ実行しません。
 
-registered operationはformat/parser/math/collections/time/io/environment/random/test tooling等を含みます。これを「標準ライブラリ全体」と呼んではいけません。interpreterがpractical subsetとして手書きdispatchする一覧です。新しいsurface APIがfrontendで解決しても、このregistryとbranchがなければoperation unresolvedになります。
+registered operationはformat/parser/math/collections/time/io/environment/random/test tooling等を含みます。これを「標準ライブラリ全体」と呼んではいけません。interpreterがpractical subsetとして手書きでdispatchする一覧です。新しいsurface APIがfrontendで解決されても、このregistryとbranchがなければoperation unresolvedになります。
 
 <!-- walkthrough -->
 ### Walkthrough 26: `std.math.round_to`
 
-identifierとcall双方にcanonical StdApiIdを付け、Float 12.345とprecision 2を渡します。preflightがname/IDを検証し、call branchがnumeric helperへdispatchします。argument型/arity不一致はtype contract missing、数値処理failureはprogram panicへ分けます。
+identifierとcallの双方にcanonical StdApiIdを付け、Float 12.345とprecision 2を渡します。preflightがname/IDを検証し、call branchがnumeric helperへdispatchします。argumentの型やarityの不一致はtype contract missingへ、数値処理のfailureはprogram panicへ分けます。
 
 ### 現行補足――2026-08-24 RTDTIH実装同期
 
@@ -477,17 +477,17 @@ MIR interpreterはV07-B001〜B012が使うbyte長、scalar長、ASCII分類、By
 
 interpreterは`Option.*`と`Result.*`を大文字名の一般constructorとして扱わず、ADTのvariantとpayload数を検査して意味実行します。`Result.is_ok`は必ずBoolを返し、payload欠落や別の値種は`execution.mir.type_contract_missing`になります。これにより型検査成功と値モデル実装の分断を回帰テストで検出できます。
 
-選定した`std.path`、flags、config、`std.io.with_reader`、`with_writer`、`copy`も公開MIR dispatchへ加わったということです。reader/writerは世代付きscoped handleであり、callback終了時に成功・失敗を問わず失効します。失効後の利用は型契約エラーであり、filesystem capability不足とは別の失敗です。Normal hostの環境値はCLIで明示したmapを優先し、ambient process環境へ暗黙fallbackしません。
+選定した`std.path`、flags、config、`std.io.with_reader`、`with_writer`、`copy`も公開MIR dispatchへ加わっています。reader/writerは世代付きscoped handleであり、callback終了時に成功・失敗を問わず失効します。失効後の利用は型契約エラーであり、filesystem capability不足とは別の失敗です。Normal hostの環境値はCLIで明示したmapを優先し、ambient process環境へ暗黙にfallbackしません。
 
 <!-- racpeh-current-edition-20260825 -->
 
 ### 現行補足――RDEPETH追補: Plugin invokeとConductorを公開MIRで実行する {#rdepeth-v09-extension-interpreter}
 
-interpreterは検証済みWASM pluginのload、entrypoint allowlist、payload、fuel/memory、trap、unloadを公開`Plugin.invoke`から実行します。Conductorは型付きbounded one-value channelと既存`Machine` budget/cancel stateを使い、決定的DAG順でnodeを進めます。cycle、型、capacity、入力、取消し、資源失敗でも開始済みresourceを逆順cleanupし、そのtraceをoracleにします。
+interpreterは検証済みWASM pluginのload、entrypoint allowlist、payload、fuel/memory、trap、unloadを公開`Plugin.invoke`から実行します。Conductorは型付きbounded one-value channelと既存`Machine` budget/cancel stateを使い、決定的DAG順でnodeを進めます。cycle、型、capacity、入力、取消し、資源失敗でも開始済みresourceを逆順にcleanupし、そのtraceをoracleにします。
 
 ## 18. host modeは再現性とauthorityを分ける
 
-HostModeはNormal、Deterministic、Denyです。Deterministicは固定unix/monotonic time、xorshift風random state、virtual file map、environment mapをowned stateとして持ちます。Normalは実system time/file/environment/random相当へ接続し得るが、Const profileではtimeを拒否します。Denyはhost accessを拒否します。
+HostModeはNormal、Deterministic、Denyです。Deterministicは固定unix/monotonic time、xorshift風random state、virtual file map、environment mapをowned stateとして持ちます。Normalは実system time/file/environment/random相当へ接続し得ますが、Const profileではtimeを拒否します。Denyはhost accessを拒否します。
 
 `InterpreterOptions.capabilities`はtime、filesystem、environment、random等のoperation gateに使われます。HostModeが値を提供できてもcapabilityがなければ許可しない経路を確認します。frontend metadataではなくrun optionsがruntime authorityです。
 
@@ -501,27 +501,27 @@ flowchart TB
   H -->|Normal| OS["host OS"]
 ```
 
-traceにはHostOperation kindとoperation detailを出すが、environment value等のsecret payloadを入れません。deterministic testは二runのvalue/trace一致と、serialized traceにsecret valueがないことをassertします。再現可能性とredactionを同時に保証します。
+traceにはHostOperation kindとoperation detailを出しますが、environment value等のsecret payloadを入れません。deterministic testは2回のrunのvalue/trace一致と、serialized traceにsecret valueがないことをassertします。再現可能性とredactionを同時に保証します。
 
 <!-- walkthrough -->
 ### Walkthrough 27: deterministic environment
 
-capability `environment`、virtual map `SECRET_TOKEN -> redacted-value`を与え`std.system.environment.get`を二回別runします。両valueは`Some(redacted-value)`、traceは等しいです。しかしtrace JSONはvalue文字列を含みません。host stateはoptions cloneごとに初期化されます。
+capability `environment`とvirtual map `SECRET_TOKEN -> redacted-value`を与え、`std.system.environment.get`を2回別々にrunします。両方のvalueは`Some(redacted-value)`で、traceも等しいです。しかしtrace JSONはvalue文字列を含みません。host stateはoptions cloneごとに初期化されます。
 
 <!-- walkthrough -->
 ### Walkthrough 28: Deny mode
 
-Default optionsはHostMode::Denyかつcapability空です。時刻、environment、file、random operationは成功しません。純粋scalar programは動きます。安全なdefaultとは、host accessを暗黙許可せずcallerがprofile/capability/modeを明示することです。
+Default optionsはHostMode::Denyかつcapabilityが空です。時刻、environment、file、random operationは成功しません。純粋なscalar programは動きます。安全なdefaultとは、host accessを暗黙に許可せず、callerがprofile/capability/modeを明示することです。
 
 ### 現行補足――RNDPECH追補: portable valueとhost resourceを分ける
 
-MIR interpreterはURLをrecord、JSONをtagged value、SchemaとMigrationPlanを構造値として扱います。URLはscheme/ASCII hostの正準化とpercent tripletを検証し、JSONは有限number、escape、決定的object key順を守ります。Schema callbackはUnit返却を要求し、schema名不一致を`migration.schema.name_mismatch`へします。
+MIR interpreterはURLをrecord、JSONをtagged value、SchemaとMigrationPlanを構造値として扱います。URLはscheme/ASCII hostの正準化とpercent tripletを検証し、JSONは有限number、escape、決定的object key順を守ります。Schema callbackはUnit返却を要求し、schema名不一致を`migration.schema.name_mismatch`にします。
 
 host socket handleはこのsliceへ導入しません。HTTP/TCP/UDP operationはcanonical IDを保持したunsupportedでfail-closeし、native runtimeのresource stateをMIRの架空handleで代用しません。
 
 ## 19. resource budgetは四次元とcancelを持つ
 
-`ResourceBudget`既定値はsteps 1,000,000、call depth 256、allocation estimate 256MiB、wall time 30秒です。`ResourceUsage`はsteps、peak call depth、cumulative allocation bytesを返します。wall elapsedはoutcome fieldにないです。cancelは共有`Arc<AtomicBool>`で外部から設定できます。
+`ResourceBudget`の既定値はsteps 1,000,000、call depth 256、allocation estimate 256MiB、wall time 30秒です。`ResourceUsage`はsteps、peak call depth、cumulative allocation bytesを返します。wall elapsedはoutcome fieldにはありません。cancelは共有`Arc<AtomicBool>`で外部から設定できます。
 
 ```mermaid
 flowchart LR
@@ -537,29 +537,29 @@ flowchart LR
   B --> E
 ```
 
-safe pointはcleanup modeでなければstepを増し、max steps、cancel、wall timeを検査します。allocationはvalueのestimated bytesを累積し上限と比較します。値がscopeを抜けても減らないため、これはlifetime peak heapでなくrun中の割当量に近いです。usage field名`allocation_bytes`をlive memoryと誤解しません。
+safe pointはcleanup modeでなければstepを増やし、max steps、cancel、wall timeを検査します。allocationはvalueのestimated bytesを累積して上限と比較します。値がscopeを抜けても減らないため、これはlifetime peak heapではなくrun中の割当量に近いです。usage field名の`allocation_bytes`をlive memoryと誤解しません。
 
 全budget超過とcancelはcode `execution.mir.budget_exhausted`へ収束します。messageは`resource budget exhausted: steps/call_depth/allocation/wall_time`または`execution cancelled`で区別します。automationはcodeだけでなくstructured dimension fieldがない点を考慮します。
 
 <!-- walkthrough -->
 ### Walkthrough 29: max_steps=0
 
-entry call frameをpushした後、最初のbody `eval_expr`のsafe pointでstepが1になりlimit 0を超えてbudget errorになります。breakpointやliteral評価へ進みません。call depth 0はさらに前のcall_functionで止まるため、同じprogramでも最初の観測点が違います。
+entry call frameをpushした後、最初のbody `eval_expr`のsafe pointでstepが1になってlimit 0を超え、budget errorになります。breakpointやliteral評価へは進みません。call depth 0はさらに前のcall_functionで止まるため、同じprogramでも最初の観測点が異なります。
 
 <!-- walkthrough -->
 ### Walkthrough 30: allocation 0
 
-literalをparseしてallocateしようとするとestimated bytesを加算し、0上限を超えてerrorになります。Unitのestimateは0なのでUnitだけなら境界動作が異なる可能性があります。budget testはInt literal等、正のestimateを持つ値を使います。
+literalをparseしてallocateしようとすると、estimated bytesが加算され、上限0を超えてerrorになります。Unitのestimateは0なので、Unitだけなら境界動作が異なる可能性があります。budget testはInt literalなど、正のestimateを持つ値を使います。
 
 ### 現行補足――Cycle 4追補: 小さなVMにも停止予算を持たせる {#cycle4-v09-vm-budget}
 
-runtime DSLの`VmCore`は本巻の主interpreterより小さいが、bytecode、frame、instruction pointer、callbackを持つ以上、同じ停止性の問いがあります。旧`run`は`state.finished`になるまでloopし、exec callbackがinstruction pointerを戻し続ければ終了条件を持たなかったということです。
+runtime DSLの`VmCore`は本巻の主interpreterより小さいものの、bytecode、frame、instruction pointer、callbackを持つ以上、同じ停止性の問いがあります。旧`run`は`state.finished`になるまでloopし、exec callbackがinstruction pointerを戻し続ければ終了条件を持ちませんでした。
 
 現行`VmRunOptions`は既定1,000,000 stepと共有cancel flagを持ちます。loop先頭でcancelを確認し、実行済みstepが上限へ達したら`ResourceExhausted`を返します。cancelは`Cancelled`であり、通常のruntime failureやcallback panicと区別されます。上限値はwall clockではないためmachine速度に依存せず、同じbytecodeとcallbackなら同じ地点で停止します。
 
-trace callbackもraw trait-object pointerから安全な`&mut dyn FnMut`の再借用へ変わったということです。run loopは各stepでtraceを一時的に借り、step終了時に返します。panic isolation、`vm.trace` identity、`abort-operation` policyは維持されます。安全な借用へしたこととpanicを握り潰さないことは両立します。
+trace callbackもraw trait-object pointerから安全な`&mut dyn FnMut`の再借用へ変わりました。run loopは各stepでtraceを一時的に借り、step終了時に返します。panic isolation、`vm.trace` identity、`abort-operation` policyは維持されます。安全な借用にしたことと、panicを握り潰さないことは両立します。
 
-resource testはcallbackがframeのinstruction pointerを0へ戻すfixtureを使い、3 stepで有限に失敗します。cancel済みflagは最初の命令前に停止します。debuggerやtraceを有効にした時だけbudget消費が変わる設計にはしていないので、観測機能を足してもprogram stepの主oracleを維持できます。
+resource testはcallbackがframeのinstruction pointerを0へ戻すfixtureを使い、3 stepで有限に失敗します。cancel済みflagが立っている場合は最初の命令の前に停止します。debuggerやtraceを有効にしたときだけbudget消費が変わる設計にはしていないので、観測機能を足してもprogram stepの主oracleを維持できます。
 
 ## 20. traceとbreakpointは評価意味を変えない
 
@@ -578,12 +578,12 @@ flowchart TB
   W --> A["continue/into/over/out/terminate"]
 ```
 
-conditional breakpointはcurrent frame localの`display()`がequals文字列と一致するかを見るread-only条件です。一般Reml式を評価しないので副作用やresource消費を追加しません。local snapshotはtuple/array/record/constructorを再帰childrenへ展開するがclosure/parserはdisplayだけです。
+conditional breakpointはcurrent frame localの`display()`がequals文字列と一致するかを見るread-only条件です。一般的なReml式を評価しないので副作用やresource消費を追加しません。local snapshotはtuple/array/record/constructorを再帰的にchildrenへ展開しますが、closure/parserはdisplayだけです。
 
 <!-- walkthrough -->
 ### Walkthrough 31: controller stop/resume
 
-worker threadでprogramをrunし、ID 0 breakpointとcontrollerを渡します。Machineはevent channelへsnapshotを送りCondvarでresume actionまで待ちます。20ms以内にcompletionが来ないことをtestし、Continue後にvalue 7が返ります。channel/lock poisonやreceiver dropはTerminateへfail-closedします。
+worker threadでprogramをrunし、ID 0 breakpointとcontrollerを渡します。Machineはevent channelへsnapshotを送り、Condvarでresume actionを待ちます。20ms以内にcompletionが来ないことをtestします。Continue後にはvalue 7が返ります。channel/lock poisonやreceiver dropはTerminateへfail-closedします。
 
 <!-- walkthrough -->
 ### Walkthrough 32: source breakpoint
@@ -592,20 +592,20 @@ debug source tableでfile ID 1を`src/main.reml`、expr 0をline 2 column 1へ�
 
 ## 21. diagnosticとstackをoutcomeへ畳む
 
-`MirDiagnostic`はcode、message、optional function/expr/span、stackを持ちます。`at_expr`はcurrent functionとwire exprから位置を付けます。Machine最上位runがfailure時に`attach_stack`し、各frameのfunction/current expr/spanを`MirStackFrame`へします。control transfer private fieldはserde skipです。
+`MirDiagnostic`はcode、message、optional function/expr/span、stackを持ちます。`at_expr`はcurrent functionとwire exprから位置を付けます。Machine最上位のrunがfailure時に`attach_stack`を呼び出し、各frameのfunction/current expr/spanを`MirStackFrame`へ変換します。control transfer private fieldはserde skipです。
 
-診断codeは大きくcontrol/schema/function/expr/type/operation/variant/native/pointer/ffi/capability/budget/program panic等へ分かれます。messageだけをtest contractにすると文言改善が破壊になるが、budget dimensionは現在messageにしかありません。将来structured dimensionを追加する変更案があります。
+診断codeは大きくcontrol/schema/function/expr/type/operation/variant/native/pointer/ffi/capability/budget/program panicなどに分かれます。messageだけをtest contractにすると文言改善が破壊的変更になりますが、budget dimensionは現在messageにしかありません。将来的にstructured dimensionを追加する変更案があります。
 
 <!-- walkthrough -->
 ### Walkthrough 33: nested panic stack
 
-main→f→gのcallでgがpanicすると、g exprにfunction/ID/spanが付き、run top-levelで残存frameからstackを添えます。call_functionはframeをpopするタイミングがerror propagationより前か後かを精査し、実際にどのframeが残るかtestで固定する必要があります。本文はsource inspection以上のframe完全性を過大保証しません。
+main→f→gのcallでgがpanicすると、gのexprにfunction/ID/spanが付き、runのtop-levelで残存frameからstackを添えます。call_functionについては、frameをpopするタイミングがerror propagationより前か後かを精査し、実際にどのframeが残るかtestで固定する必要があります。本文はsource inspection以上のframe完全性を過大保証しません。
 
 ## 22. unsupported fixtureは実file境界を固定する
 
 <a id="interpreter-unsupported-fixtures"></a>
 
-integration testはrepositoryの四JSON fixtureを`include_bytes!`し、dead native→native unsupported、extern→ffi unsupported、pointer→pointer unsupported、async→variant unsupportedをassertします。手作りRust値でなく実artifact fileをloaderへ渡すため、serde tagとgateを同時に確認します。
+integration testはrepositoryの4つのJSON fixtureを`include_bytes!`し、dead native→native unsupported、extern→ffi unsupported、pointer→pointer unsupported、async→variant unsupportedをassertします。手作りのRust値ではなく実際のartifact fileをloaderへ渡すため、serde tagとgateを同時に確認します。
 
 <!-- walkthrough -->
 ### Walkthrough 34: four fixtures
@@ -616,7 +616,7 @@ integration testはrepositoryの四JSON fixtureを`include_bytes!`し、dead nat
 
 <a id="interpreter-loader-fuzz"></a>
 
-`reml_mir_fuzz`はcurrent headerとfunctions空のseed bytesを用意し、xorshift stateから各iteration 1〜8 byteを反転します。loader call全体を`catch_unwind`で包み、Rust panicならassertでiterationを報告します。通常の`Err(MirDiagnostic)`は成功扱いです。
+`reml_mir_fuzz`はcurrent headerと空のfunctionsを持つseed bytesを用意し、xorshift stateから各iterationで1〜8 byteを反転します。loader call全体を`catch_unwind`で包み、Rust panicならassertでiterationを報告します。通常の`Err(MirDiagnostic)`は成功扱いです。
 
 ```mermaid
 flowchart LR
@@ -630,7 +630,7 @@ flowchart LR
 <!-- walkthrough -->
 ### Walkthrough 35: fuzz 100
 
-argument100で100入力を作り、すべてpanicなしなら`reml.execution.mir-fuzz/1`、iterations 100、panics 0をstdoutへ出します。この証拠はmutation範囲のpanic-freeを保証するが、全JSON、長時間fuzz、sanitizer、resource exhaustionを保証しません。
+argument 100で100入力を作り、すべてpanicなしなら`reml.execution.mir-fuzz/1`、iterations 100、panics 0をstdoutへ出力します。この証拠はmutation範囲のpanic-freeを保証しますが、全JSON、長時間fuzz、sanitizer、resource exhaustionを保証しません。
 
 ### 現行補足――Cycle 5追補: malformed MIR harnessを結果分類器として読む {#cycle5-v09-mir-fuzz-oracle}
 
@@ -643,13 +643,13 @@ reml_mir_fuzz 64 0x2a
 => accepted=10 rejected=54 panics=0
 ```
 
-出力schema `reml.execution.mir-fuzz/2`はiterations、16進seed、mutation種数、三分類件数を持ちます。件数の和がiterationsであることも検査します。panic時はiteration、seed、mutation名をstderrへ残すため、同じCLIで再現できます。このharnessはcoverage-guided fuzzerの代替ではないが、通常CIで常設できるdeterministic regression oracleとして、外部fuzzerが見つけたseedの保存先にもなります。
+出力schema `reml.execution.mir-fuzz/2`はiterations、16進seed、mutation種数、三分類件数を持ちます。件数の和がiterationsと一致することも検査します。panic時はiteration、seed、mutation名をstderrへ残すため、同じCLIで再現できます。このharnessはcoverage-guided fuzzerの代替ではありませんが、通常CIで常設できるdeterministic regression oracleとして、外部fuzzerが見つけたseedの保存先にもなります。
 
 ## 24. benchmarkは性能目標でなく基準観測である
 
 <a id="interpreter-benchmark-harness"></a>
 
-benchmark binaryはscalar chain、recursive call、closure capture、pattern heavy、string/array allocation、std operation dispatch、deterministic I/O、trace off/onの9 scenarioを作ります。各30回runし、nanosecondsをsortしてp50/p95、最後のusage steps/allocation、trace flagをJSONへ出します。
+benchmark binaryはscalar chain、recursive call、closure capture、pattern heavy、string/array allocation、std operation dispatch、deterministic I/O、trace off/onの9 scenarioを作ります。各scenarioを30回runし、nanosecondsをsortしてp50/p95、最後のusage steps/allocation、trace flagをJSONへ出力します。
 
 ```mermaid
 flowchart TB
@@ -661,7 +661,7 @@ flowchart TB
   U --> J
 ```
 
-wall clock nsはmachine負荷で変わります。codeにpass/fail閾値はなく、CI performance guaranteeではありません。steps/allocationは同artifact/optionsならよりdeterministicな回帰signalです。trace on/offを同規模scalar programで比較し、debug overheadを観測できます。
+wall clock nsはmachine負荷で変わります。codeにpass/fail閾値はなく、CI performance guaranteeではありません。steps/allocationは同じartifact/optionsであれば、よりdeterministicな回帰signalになります。trace on/offを同規模のscalar programで比較し、debug overheadを観測できます。
 
 <!-- walkthrough -->
 ### Walkthrough 36: 9 scenario output
@@ -674,32 +674,32 @@ wall clock nsはmachine負荷で変わります。codeにpass/fail閾値はな�
 
 ## 25. testを保証範囲で読む
 
-library unit 16件はscalar、dangling/native、budget/breakpoint、debug controller、conditional/source breakpoint、cast、format、checked integer、deterministic host/redaction、forged ID、pointer、mutable/recursive closure、propagate、cycle/dead native、cancel cleanupを扱います。unsupported integration 1件を合わせ17件です。
+library unit 16件はscalar、dangling/native、budget/breakpoint、debug controller、conditional/source breakpoint、cast、format、checked integer、deterministic host/redaction、forged ID、pointer、mutable/recursive closure、propagate、cycle/dead native、cancel cleanupを扱います。unsupported integration 1件を合わせて17件です。
 
 effect handler、active pattern、module binding、parser runtime、全standard operation、trace上限、step over/out、pause/terminate、duplicate function/ID等を各専用testが網羅するとは限りません。source branchの存在をtest済み保証へ上乗せしません。特にinventory/effect差は追加test候補です。
 
 <!-- walkthrough -->
 ### Walkthrough 37: budget複合test
 
-一つのtestがsteps、breakpoint、debug baseline equivalence、call depth、allocation、wall time、cancelを順にassertします。pass数1を七機能の独立test数と数えません。一方各assertionは具体message/codeを固定します。Evidence reviewではtest case数とassertion coverageを分けます。
+一つのtestがsteps、breakpoint、debug baseline equivalence、call depth、allocation、wall time、cancelを順にassertします。pass数1を七機能の独立したtest数とは数えません。一方、各assertionは具体的なmessage/codeを固定します。Evidence reviewではtest case数とassertion coverageを分けます。
 
 ## 26. V10へ渡すもの
 
 V09の終点には、load済み`ExecutableMirProgram`へentry/args/optionsを渡し、finite resourceとdebug policyのもとで`InterpreterOutcome`を得るAPIがあります。しかし誰がengineとしてMIR interpreterを選ぶか、run configをentry/optionsへどう投影するか、cacheやartifactをどう管理するか、失敗時に別engineへfallbackするかはV10のexecution orchestrationです。
 
-本巻はfallbackを推測しません。interpreterがnative/async/externを拒否した事実を、execution crateがLLVMへ自動routeする保証へ変えません。V10にはstable diagnostic code、entry arity、run config accessor、profile、usage、trace/outcomeというconsumer-facing材料を渡します。
+本巻はfallbackを推測しません。interpreterがnative/async/externを拒否した事実を、execution crateがLLVMへ自動routeする保証へ変えません。V10にはstable diagnostic code、entry arity、run config accessor、profile、usage、trace/outcomeというconsumer-facingな材料を渡します。
 
 # 詳説編——実行stateをbranch単位で読む
 
 ## A. loaderをuntrusted-input boundaryとして読む
 
-loaderはfrontendが生成したartifactだけを読むように見えるが、JSON fileはcache、tool、editor、network、手編集を経由できます。したがってconsumerはproducerを信頼せず、Rust panic、無限再帰、out-of-range index、host escapeへ進む前に検証します。本節では`load_json`の各gateを、攻撃入力と正当な互換性の両面から読みます。
+loaderはfrontendが生成したartifactだけを読むように見えますが、JSON fileはcache、tool、editor、network、手編集を経由できます。したがってconsumerはproducerを信頼せず、Rust panic、無限再帰、out-of-range index、host escapeへ進む前に検証します。本節では`load_json`の各gateを、攻撃入力と正当な互換性の両面から読みます。
 
 ### A.1 decode errorの情報量
 
-serde errorをmessageへ埋めるとline/columnやexpected typeを利用者へ示せます。しかし入力そのものを大量にechoしないため、secret leakageやlog amplificationを抑えられます。error codeはcontrol invalidで、schema unsupportedとは分けます。loader callerはcodeから「同じcompilerで再生成すべきversion mismatch」か「file破損」を判断します。
+serde errorをmessageへ埋めるとline/columnやexpected typeを利用者へ示せます。一方で、入力そのものは大量にechoしないため、secret leakageやlog amplificationを抑えられます。error codeはcontrol invalidで、schema unsupportedとは分けます。loader callerはcodeから「同じcompilerで再生成すべきversion mismatch」か「file破損」かを判断します。
 
-JSON nesting depth、巨大string/vector、duplicate keyはserde decode時のresource problemになり得ます。current mutation harnessはseedと同じlengthのbyte反転なので巨大payloadを探索しません。production loaderへsize/depth上限を追加する場合、decode前byte length、serde recursion limit、prelink node countを別dimensionで設けます。ResourceBudgetはrun後のMachine用でありload memoryを制限しません。
+JSON nesting depth、巨大string/vector、duplicate keyはserde decode時のresource problemになり得ます。current mutation harnessはseedと同じlengthのbyte反転なので巨大payloadを探索しません。production loaderへsize/depth上限を追加する場合、decode前のbyte length、serde recursion limit、prelink node countを別のdimensionで設けます。ResourceBudgetはrun後のMachine用であり、load memoryを制限しません。
 
 ### A.2 header compatibilityの順番
 
@@ -709,39 +709,39 @@ wire structへ全bodyをdeserializeした後にheader compatibilityを呼ぶた�
 
 ### A.3 producer検査
 
-producer versionは存在してもnameだけをexact検査し、version rangeはここでは判定しません。schemaが意味互換性の主軸です。偽造producer nameを防ぐcryptographic signatureではありません。`reml-frontend`と書けば誰でも通せるため、provenance/署名が必要なら別artifact security layerが要ります。
+producer versionが存在してもnameだけをexact検査し、version rangeはここでは判定しません。schemaが意味互換性の主軸です。偽造producer nameを防ぐcryptographic signatureではありません。`reml-frontend`と書けば誰でも通せるため、provenance/署名が必要なら別のartifact security layerが必要です。
 
-producer field欠落とforeign nameはどちらもcontrol invalidだがmessageが違います。telemetryで分類したいならstructured reasonを追加します。name caseやwhitespaceをnormalizeせずexactに比べるmachine contractが望ましいです。
+producer field欠落とforeign nameはどちらもcontrol invalidですが、messageが違います。telemetryで分類したいならstructured reasonを追加します。name caseやwhitespaceをnormalizeせずexactに比べるmachine contractが望ましいです。
 
 ### A.4 target contract
 
-target name/versionは`reml-backend-mir/0.2` exactです。MIR interpreterというconsumerもbackend contractを共有します。CPU target triple、endianness、pointer widthはここに含まれず、raw pointerを全面拒否することでtarget memory model不足を補います。
+target name/versionは`reml-backend-mir/0.2`とのexact一致です。MIR interpreterというconsumerもbackend contractを共有します。CPU target triple、endianness、pointer widthはここに含まれず、raw pointerを全面拒否することでtarget memory modelの不足を補います。
 
-将来`reml-interpreter-mir`という別target dialectを作る場合、frontend producerとcontracts定数、execution routingを更新します。target mismatchを「似ているから」受理しvariant単位fallbackするとsilent semantic differenceになります。
+将来`reml-interpreter-mir`という別のtarget dialectを作る場合、frontend producerとcontracts定数、execution routingを更新します。target mismatchを「似ているから」と受理してvariant単位でfallbackすると、silent semantic differenceになります。
 
 ### A.5 extern/plugin gate
 
-externとplugin bootstrapはmodule-level vectorが非空なら即拒否します。function bodyが参照しないitemも同じです。extern JSONをtyped structへdecodeせず`JsonValue`で受けているため、内容検査よりpresence gateが先です。unsupported機能の複雑shapeをconsumerへ依存させない利点があります。
+externとplugin bootstrapはmodule-level vectorが非空なら即拒否します。function bodyが参照しないitemも同じです。extern JSONをtyped structへdecodeせず`JsonValue`で受けているため、内容検査よりpresence gateが先です。unsupported機能の複雑なshapeにconsumerを依存させない利点があります。
 
-plugin bootstrapを無視してpure entryだけ実行するoptionはcurrent codeにないです。実装するならplugin call referenceの静的探索、side effectful module init、capability、version/signatureを検査する必要があります。deadness証明なしのskipはしません。
+plugin bootstrapを無視してpure entryだけ実行するoptionはcurrent codeにはありません。実装するならplugin call referenceの静的探索、side effectful module init、capability、version/signatureを検査する必要があります。deadness証明なしのskipはしません。
 
 ### A.6 function uniqueness
 
 function nameをHashMapへ入れ、duplicateなら二つ目を拒否します。HashMap iteration順は使わず、functions vectorはwire順を保ちます。call lookupはname→index、debug/trace表示はwire nameです。empty nameを明示拒否するbranchがなければ、shared schemaやproducer invariantへ依存します。untrusted artifact validatorとしては空/予約prefixも検討します。
 
-functions emptyはfunction unresolvedになります。active pattern executableが後からfunctions vectorへ追加されても、empty checkは通常functions loopの直後かactive追加後かsource順を確認します。current sourceでは通常functionsが空ならactive patternだけのartifactも拒否します。entry callableが必要というpolicyです。
+functionsが空の場合はfunction unresolvedになります。active pattern executableが後からfunctions vectorへ追加されても、empty checkが通常functions loopの直後にあるかactive追加後にあるか、source順を確認します。current sourceでは通常functionsが空ならactive patternだけのartifactも拒否します。entry callableが必要というpolicyです。
 
 ### A.7 active pattern name collision
 
-active pattern mapsへのinsertがduplicateを明示検査するかを見ます。単純insertなら後勝ちになり、先に追加したexecutable functionはvectorへ残るがindex mapは後者を指す可能性があります。通常function nameとの衝突は合成prefixで避けるが、userがreserved nameを定義できるなら別問題です。
+active pattern mapsへのinsertがduplicateを明示検査するかを見ます。単純insertなら後勝ちになり、先に追加したexecutable functionはvectorへ残りますが、index mapは後者を指す可能性があります。通常function nameとの衝突は合成prefixで避けますが、userがreserved nameを定義できるなら別問題です。
 
 duplicate active pattern、active return carrier mismatch、parameter arityはcharacterization test候補です。shared producerが正しい前提でもfile boundaryではdefensive validationが望ましいです。
 
 ### A.8 preflightの順番とdiagnostic priority
 
-一exprにpointer typeとLLVM IR kindが同時にあるとpointer gateが先に返ります。runtime call IDとnative kindならruntime operation gateが先です。standard ID mismatchとunsupported kindもID検査が先になります。利用者が一つを直すと次errorが現れます。
+一つのexprにpointer typeとLLVM IR kindが同時にあると、pointer gateが先に返ります。runtime call IDとnative kindならruntime operation gateが先です。standard ID mismatchとunsupported kindもID検査が先になります。利用者が一つを直すと次のerrorが現れます。
 
-全error収集ではなくfirst-error方式はresourceを抑え、実行を確実に止めます。editor向けに複数diagnosticが必要なら上限付きcollectorを別APIにし、programを返しません。error orderをfunction/expr vector順でdeterministicに保ちます。
+全error収集ではなくfirst-error方式にすることで、resourceを抑え、実行を確実に止めます。editor向けに複数diagnosticが必要なら上限付きcollectorを別APIにし、programを返しません。error orderをfunction/expr vector順でdeterministicに保ちます。
 
 ## B. graph validationをvariant別に読む
 
@@ -749,43 +749,43 @@ duplicate active pattern、active return carrier mismatch、parameter arityはch
 
 ### B.1 leafとunary
 
-Identifier、Literal、Unknownはchildなしということです。AsCast、Propagate、Resume、Await、FieldAccess、TupleAccessは一childです。EffectBlock/Async/Unsafeはbodyを参照します。PanicとReturnはoptional IDなのでNoneなら空vector、Someなら一件です。
+Identifier、Literal、Unknownはchildなしです。AsCast、Propagate、Resume、Await、FieldAccess、TupleAccessはchildを一つ持ちます。EffectBlock/Async/Unsafeはbodyを参照します。PanicとReturnはoptional IDなのでNoneなら空vector、Someなら一件です。
 
 Unknownをleafとして扱ってもpreflightがvariant unsupportedで拒否します。child情報を持たないunknown tagを安全に探索できないため、exact schema gateと拒否が必要です。
 
 ### B.2 block
 
-blockはstatement内のLet value、Expr/Defer expr、Assign target/valueを列挙し、tail、defers、defer_lifoを追加します。同じdefer IDがstatement、defers、defer_lifoに重複してもDFS done setが再訪を抑えます。duplicate reference自体はinvalidとしません。
+blockはstatement内のLet value、Expr/Defer expr、Assign target/valueを列挙し、さらにtail、defers、defer_lifoを追加します。同じdefer IDがstatement、defers、defer_lifoに重複しても、DFSのdone setが再訪を抑えます。duplicate reference自体はinvalidとしません。
 
-cleanup順に同じIDが二回あれば実行も二回になる可能性があります。producerがdefersとdefer_lifoを同時に持つとruntimeはlifoだけを使うため、両vectorの集合一致をvalidatorは確認しません。semantic consistency testが別途必要です。
+cleanup順に同じIDが二回あれば、実行も二回になる可能性があります。producerがdefersとdefer_lifoを同時に持つ場合、runtimeはlifoだけを使うため、validatorは両vectorの集合一致を確認しません。semantic consistency testが別途必要です。
 
 ### B.3 callとcontrol
 
-Callはcalleeを先頭、argsをsource順に追加します。Binaryはleft/right、IfElseはcondition/then/else、Whileはcondition/bodyです。prelinkは順序を使わず存在/cycleだけを検査するが、同じhelperをgraph visualizerへ使えば表示順に影響します。
+Callはcalleeを先頭に、argsをsource順に追加します。Binaryはleft/right、IfElseはcondition/then/else、Whileはcondition/bodyです。prelinkは順序を使わず存在/cycleだけを検査しますが、同じhelperをgraph visualizerに使うと表示順に影響します。
 
-IfElseのelseがwire上必須IDであるため、producerはelseなしsourceをUnit expressionへloweringしている前提です。validatorはtype/result整合を見ないです。while bodyがconditionを参照してgraph cycleになるshapeは、runtime loopとは別の構造cycleとして拒否されます。loopはMachineがconditionを繰り返しevalすることで表します。
+IfElseのelseはwire上で必須IDであるため、producerはelseなしのsourceをUnit expressionへloweringしている前提です。validatorはtype/resultの整合を見ません。while bodyがconditionを参照してgraph cycleになるshapeは、runtime loopとは別の構造cycleとして拒否されます。loopはMachineがconditionを繰り返しevalすることで表します。
 
 ### B.4 lambdaとrec
 
-Lambdaはbodyをchildにするため、closure生成時にbody自体を評価しなくてもprelinkは存在/cycleを確認します。Recはtarget lambdaへの一edgeだけで、self referenceはruntime slotへ移します。この分離がwire graphをDAGに保ちます。
+Lambdaはbodyをchildにするため、closure生成時にbody自体を評価しなくても、prelinkは存在/cycleを確認します。Recはtarget lambdaへの1つのedgeだけを持ち、self referenceはruntime slotへ移します。この分離がwire graphをDAGに保ちます。
 
-capture名はexpression IDでないためvalidatorは解決しません。capture unresolvedはlambda評価時にcurrent local/global lookupでerrorになります。dead lambdaのunresolved captureは実行されなければpreflightを通ります。native variantと違い、name resolutionはreachability-dependentです。
+capture名はexpression IDではないため、validatorは解決しません。unresolved captureはlambda評価時にcurrent local/global lookupでerrorになります。dead lambdaのunresolved captureは実行されなければpreflightを通ります。native variantと違い、name resolutionはreachability-dependentです。
 
 ### B.5 match/handler
 
-Matchはtarget、各guard、各bodyを列挙します。pattern内にexpression IDはないです。active pattern name resolutionもprelink graphではなくruntime matchで行います。dead armのbody referenceは検査し、dead arm内unsupported variantもpreflightで拒否します。
+Matchはtarget、各guard、各bodyを列挙します。pattern内にexpression IDはありません。active patternのname resolutionもprelink graphではなくruntime matchで行います。dead armのbody referenceは検査し、dead arm内のunsupported variantもpreflightで拒否します。
 
-Handleはtargetとoperation/return entry bodiesを列挙します。handler parameterやeffect IDは参照でないです。PerformCallはargument一件です。nested handler bodyが元Handleへback referenceすればcycle拒否になります。continuationはwire edgeでなくFlow/markerで表します。
+Handleはtargetとoperation/return entry bodiesを列挙します。handler parameterやeffect IDは参照ではありません。PerformCallはargument一件を列挙します。nested handler bodyが元のHandleへback referenceすると、cycleとして拒否されます。continuationはwire edgeではなくFlow/markerで表します。
 
 ### B.6 native
 
-InlineAsmはoutput targetとinput expr、LLVM IRはinputsを列挙します。loadは結局native unsupportedだが、malformed referenceを先にprelinkで拒否し得ます。failure priorityとしてdanglingがnative unsupportedより先になります。unsupported featureでもstructural validationを省かない設計です。
+InlineAsmはoutput targetとinput expr、LLVM IRはinputsを列挙します。loadは結局native unsupportedですが、malformed referenceを先にprelinkで拒否し得ます。failure priorityとしては、danglingがnative unsupportedより先になります。unsupported featureでもstructural validationを省かない設計です。
 
 ### B.7 DFS complexity
 
-各nodeをdone集合へ入れ全edgeを一度辿るなら時間はO(V+E)、集合/map memoryはO(V)です。再帰Rust callを使うため非常に深いacyclic chainでnative stack overflowの可能性があります。mutation fuzzはseedが短く深さを探索しません。untrusted巨大artifactにはiterative DFSまたはdepth limitが望ましいです。
+各nodeをdone集合へ入れて全edgeを一度辿る場合、時間はO(V+E)、集合/mapのmemoryはO(V)です。再帰的なRust callを使うため、非常に深いacyclic chainではnative stack overflowの可能性があります。mutation fuzzはseedが短いため、深さを探索しません。untrustedな巨大artifactには、iterative DFSまたはdepth limitが望ましいです。
 
-cycle diagnosticはfunction名と検出IDを示すが、cycle path全体を示しません。debugging改善としてparent mapからpathを再構築できます。error output sizeに上限を置きます。
+cycle diagnosticはfunction名と検出IDを示しますが、cycle path全体は示しません。debugging改善としてparent mapからpathを再構築できます。error output sizeに上限を置きます。
 
 ## C. MirValueを意味とresourceの二面から読む
 
@@ -793,39 +793,39 @@ value enumは実行意味の中心です。同時にdisplay、equality、allocat
 
 ### C.1 scalar equality
 
-Bool/Int/UInt/Float/Char/Stringはderive PartialEqに従います。Float NaNは自身と等しくないです。binary equalityがMirValue PartialEqを使うならNaN semanticsもそれに従います。displayだけNaNをcanonical stringにしてもequalityは変わりません。
+Bool/Int/UInt/Float/Char/StringはderiveされたPartialEqに従います。FloatのNaNは自身と等しくありません。binary equalityがMirValueのPartialEqを使うなら、NaN semanticsもそれに従います。displayだけNaNをcanonical stringにしても、equalityは変わりません。
 
-IntとUIntの数値が同じでもvariantが違えば等しくないです。cast、literal parser、operator helperがtype labelに応じてどちらを作るかが重要です。pattern scalar literalのIntはi128へ変換され、UInt literal対応がshared scalar enumにあるかを確認します。
+IntとUIntの数値が同じでも、variantが違えば等しくありません。cast、literal parser、operator helperがtype labelに応じてどちらを作るかが重要です。pattern scalar literalのIntはi128へ変換され、UInt literal対応がshared scalar enumにあるかを確認します。
 
 ### C.2 composite ordering
 
-RecordにBTreeMapを使うためfield表示、snapshot children、estimated bytes iterationがkey順でdeterministicです。source insertion orderは保持しません。record equalityはkey/value集合です。Array/Tupleは順序を保持します。
+RecordにBTreeMapを使うため、field表示、snapshot children、estimated bytesのiterationはkey順でdeterministicです。source insertion orderは保持しません。record equalityはkey/value集合の比較です。Array/Tupleは順序を保持します。
 
-Constructorはnameとargsを持ちます。displayはzero argsならnameだけ、payloadありならcall-likeにします。pattern matchingではqualified末尾比較の経路があり、value equalityはfull name比較です。同じ二値関係でないため、pattern成功と`==`結果が異なる可能性を調査します。
+Constructorはnameとargsを持ちます。displayはzero argsならnameだけ、payloadありならcall-likeに表示します。pattern matchingではqualified末尾比較の経路があるのに対し、value equalityはfull name比較です。同じ二値関係ではないため、patternの成功と`==`の結果が異なる可能性を調査します。
 
 ### C.3 parser value equality
 
-ParserValueはrecursive Rc/closureを含みながらPartialEq deriveまたは手動実装の挙動を確認します。recursive cycleをdeep equalityするとstack overflowし得るため、test/parser matcherがどこで比較するか注意します。displayはDebug全体を出し得るため巨大parser graphをlocal snapshotへ出すcostもあります。
+ParserValueはrecursiveなRc/closureを含んでおり、PartialEqのderiveまたは手動実装の挙動を確認します。recursive cycleに対してdeep equalityを行うとstack overflowし得るため、test/parser matcherがどこで比較するかに注意します。displayはDebug全体を出し得るため、巨大なparser graphをlocal snapshotへ出すcostもあります。
 
 ParserMethodはparserをmoveしてmethod名と組にします。field accessした時点でmethod valueになり、callでcombinatorを合成します。一般record fieldと同じsyntaxを特別扱いするdomain-specific branchです。
 
 ### C.4 closure equality
 
-Closure PartialEqはcapture valuesを比較せずgenerationを含みます。generationはMachineごと0から始まりlambda評価ごとに増えます。同一runで同じlambda nodeをloop内で二度評価すれば異なります。別runでは同じ生成順なら同generationになり、program pointerは比較に含まれないため同じfunction/body/paramsなら等しいと扱われ得ます。
+ClosureのPartialEqはcapture valuesを比較せず、generationを比較に含みます。generationはMachineごとに0から始まり、lambda評価ごとに増えます。同一runで同じlambda nodeをloop内で二度評価すると異なります。別runでは同じ生成順なら同じgenerationになり、program pointerは比較に含まれないため、同じfunction/body/paramsであれば等しいと扱われ得ます。
 
-closure equalityをlanguage featureとして公開するなら、この実装上identityでよいか設計が必要です。現在はtest/internal comparison用と読むのが安全です。
+closure equalityをlanguage featureとして公開するなら、この実装上のidentityでよいか設計が必要です。現在はtest/internal comparison用と読むのが安全です。
 
 ### C.5 estimated bytes
 
-Unit 0、Bool/Char 1、Int/UInt/Float 16、String length、Tuple/Array 16+children、Record 24+key/value、Constructor name+args、Parser 16、Closure 32+capture count*16です。Rustの実sizeと一致しません。String capacity、BTreeMap node、Rc/RefCell、shared subgraph、parser nested sizeを無視します。
+Unitは0、Bool/Charは1、Int/UInt/Floatは16、Stringはlength、Tuple/Arrayは16+children、Recordは24+key/value、Constructorはname+args、Parserは16、Closureは32+capture count*16です。Rustの実sizeとは一致しません。String capacity、BTreeMap node、Rc/RefCell、shared subgraph、parserのnested sizeを無視します。
 
-allocation budgetはvalueを生成するたびこのestimateを累積します。cloneでallocateを呼ばない経路があればmemory増加がcountされません。逆に一時valueが解放されても累積は減りません。security hard limitとしては粗く、deterministic workload budgetとして有用です。本文ではpeak heapと呼びません。
+allocation budgetはvalueを生成するたびにこのestimateを累積します。cloneでallocateを呼ばない経路があれば、memory増加がcountされません。逆に一時valueが解放されても累積は減りません。security hard limitとしては粗いものの、deterministic workload budgetとして有用です。本文ではpeak heapと呼びません。
 
 ### C.6 displayとsecret
 
-outcome value、panic argument、conditional breakpoint、local snapshotはdisplayを使います。environment取得valueはoutcomeに表示され得るので、trace redactionだけでsecret全体を保護するわけではありません。callerがoutcomeをlogするpolicyはV10以降で扱います。
+outcome value、panic argument、conditional breakpoint、local snapshotはdisplayを使います。environmentから取得したvalueはoutcomeに表示され得るため、trace redactionだけでsecret全体を保護するわけではありません。callerがoutcomeをlogするpolicyはV10以降で扱います。
 
-closure/parser Debugが内部構造を出す場合、secret capture valueを避けるためClosure Debugはcapture namesだけを表示します。この工夫はredaction境界として重要です。Record/Stringは値を表示するためdebug local自体は機密情報になり得ます。
+closure/parserのDebugが内部構造を出す場合、secret capture valueの出力を避けるため、ClosureのDebugはcapture namesだけを表示します。この工夫はredaction境界として重要です。Record/Stringは値を表示するため、debug local自体は機密情報になり得ます。
 
 ### 現行補足――2026-08-23追補――Map・Set・IterのMIR値モデル
 
@@ -833,77 +833,77 @@ closure/parser Debugが内部構造を出す場合、secret capture valueを避�
 
 ## D. scopeとslot identityを読む
 
-Machineの名前解決はcurrent frame localsとglobalsを使います。nested blockごとのlexical scope stackを別に持たず、block letが同frame mapへinsertされるなら、block終了時にbindingをrollbackするかを`eval_block`で確認します。match guard falseはframe locals mapを保存/復元するが、block全体には同様の保存が見えません。typed unique name化やscope規則へ依存する可能性があります。
+Machineの名前解決はcurrent frame localsとglobalsを使います。nested blockごとのlexical scope stackを別に持たず、block内のletが同じframe mapへinsertされるなら、block終了時にbindingをrollbackするかを`eval_block`で確認します。match guardがfalseの場合はframe locals mapを保存/復元しますが、block全体には同様の保存が見えません。typed unique name化やscope規則に依存している可能性があります。
 
 ### D.1 bind shadowing
 
-`bind`はcurrent frame localsへname→new Slotをinsertします。既存nameがあれば置換します。shadowed slotをclosureがcapture済みならRcを保持し続けます。frame mapから消えてもclosure内slotは生存します。Rust Rcがlexical lifetimeをdynamicに延長します。
+`bind`はcurrent frame localsへname→new Slotをinsertします。既存のnameがあれば置換します。shadowed slotをclosureがcapture済みなら、Rcを保持し続けます。frame mapから消えてもclosure内のslotは生存します。RustのRcがlexical lifetimeをdynamicに延長します。
 
-globalsとlocalsが同名ならlookup orderでlocalがshadowします。module binding functionが先行globalを読むときframe localに同名parameterがなければglobalへ進みます。assignmentはtarget Identifier nameからlookupしslot.borrow_mutを書き換えます。
+globalsとlocalsが同名なら、lookup orderによってlocalがshadowします。module binding functionが先行globalを読むとき、frame localに同名のparameterがなければglobalへ進みます。assignmentはtargetのIdentifier nameからlookupし、slot.borrow_mutを書き換えます。
 
 ### D.2 immutability
 
-Let statementのmutable booleanをbindが保存する別metadataはSlot型にないです。assignment helperがwire declaration tableを参照しないなら、immutable letへのassignmentをruntimeが拒否しない可能性があります。frontend typed invariantを信頼する部分です。untrusted artifactを完全防御するならSlotへmutable flagを持たせます。
+Slot型には、bindがLet statementのmutable booleanを保存するための別metadataがありません。assignment helperがwire declaration tableを参照しない場合、immutable letへのassignmentをruntimeが拒否しない可能性があります。ここはfrontendのtyped invariantを信頼する部分です。untrusted artifactを完全に防御するなら、Slotにmutable flagを持たせます。
 
-mutable captureはcapture metadataのbooleanを使うため、declaration mutableとcapture mutableの整合もvalidatorが必要です。偽造artifactがimmutable localをmutable captureと記せば同slot共有になる可能性があります。source inspectionで実挙動をcharacterizeします。
+mutable captureはcapture metadataのbooleanを使うため、declarationのmutableとcaptureのmutableの整合の検証にもvalidatorが必要です。偽造artifactがimmutable localをmutable captureと記せば、同一slotの共有になる可能性があります。source inspectionで実挙動をcharacterizeします。
 
 ### D.3 RefCell borrow failure
 
-RefCellは同時mutable/immutable borrow違反でRust panicします。evaluatorは通常短いborrowをclone後に解放するが、expression内でborrow guardを保持したままrecursive callしないかreviewします。mutation fuzzが意味的valid JSONを深く探索しないため、RefCell panic-freeは専用testが必要です。
+RefCellは同時mutable/immutable borrowの違反でRust panicします。evaluatorは通常、短いborrowをclone後に解放しますが、expression内でborrow guardを保持したままrecursive callしないかをreviewします。mutation fuzzは意味的にvalidなJSONを深く探索しないため、RefCellのpanic-freeの検証には専用testが必要です。
 
-thread間共有はRcなのでSend/Syncでないです。programはworker threadへmoveできてもMachine/valueを複数threadで共有する並列interpreterではありません。debug controllerだけがArc/Mutexでcross-thread通信します。
+thread間共有については、Rcを使用しているためSend/Syncではありません。programはworker threadへmoveできても、Machine/valueを複数threadで共有する並列interpreterではありません。debug controllerだけがArc/Mutexでcross-thread通信します。
 
 ### D.4 recursive closure cycle
 
-self slotはClosureを所有し、そのClosure capturesが同slot Rcを所有するためreference cycleになる可能性があります。Machine run終了時にもRc cycleは自動解放されません。短命process/testでは目立たないが、同processで多数runするとleakし得るかを調査します。Weak referenceまたはcycle breakが改善案です。
+self slotはClosureを所有し、そのClosureのcapturesが同一slotのRcを所有するため、reference cycleになる可能性があります。Machine run終了時にもRc cycleは自動解放されません。短命process/testでは目立ちませんが、同一processで多数runしたときにleakし得るかを調査します。Weak referenceまたはcycle breakが改善案です。
 
-estimated allocationもこのcycleのlive memoryを追いません。recursive closure benchmarkが30runでprogram/Machine drop後にmemoryを保持するか、instrumentationで測る価値があります。
+estimated allocationもこのcycleのlive memoryを追いません。recursive closure benchmarkの30runで、program/Machineのdrop後にmemoryを保持するかどうかをinstrumentationで測る価値があります。
 
 ## E. expression evaluatorをfailure taxonomyで読む
 
-各branchのerror codeは、artifact契約違反、program-level failure、unsupported feature、authority denialを分けます。正しいtriageには「どんな値が来ればこのbranchへ入るか」だけでなく「誰が防ぐべきだったか」を見ます。
+各branchのerror codeは、artifact契約違反、program-level failure、unsupported feature、authority denialを分けます。正しくtriageするには、「どんな値が来ればこのbranchへ入るか」だけでなく「誰が防ぐべきだったか」も見ます。
 
 ### E.1 `execution.mir.control_invalid`
 
-identifier JSON name欠落、capture unresolved、let pattern mismatch、assignment target不正、arity mismatch等で使われます。手編集artifactやproducer bugを示す場合が多いです。language programの通常例外としてcatchすべきでないです。
+identifier JSONのname欠落、capture unresolved、let pattern mismatch、assignment target不正、arity mismatch等で使われます。手編集artifactやproducer bugを示す場合が多いです。language programの通常例外としてcatchすべきではありません。
 
-ただし let pattern mismatchはrefutable patternをletに許す言語ならprogram failureかもしれません。frontendがirrefutableを保証する前提でcontrol invalidになっています。仕様との同期を確認します。
+ただし、let pattern mismatchは、refutable patternをletに許す言語ならprogram failureかもしれません。frontendがirrefutableを保証する前提でcontrol invalidになっています。仕様との同期を確認します。
 
 ### E.2 `execution.mir.type_contract_missing`
 
-if/while condition非Bool、access target型不一致、format spec/arity、parser method arg、standard operation arg不一致、propagate operand不正等で使います。wire expressionの`ty`文字列存在をprelinkで確認してもruntime valueとの整合は保証されないため、dynamic checkが残ります。
+if/while conditionの非Bool、access targetの型不一致、format spec/arity、parser method arg、standard operation argの不一致、propagate operandの不正等で使います。wire expressionにおける`ty`文字列の存在をprelinkで確認しても、runtime valueとの整合は保証されないため、dynamic checkが残ります。
 
-名前はmissingだが「型metadataが空」だけでなくvalue shape mismatch全般を含みます。toolingが細かく分類するならreason enumが必要です。untrusted artifact、frontend bug、host return corruptionを切り分けます。
+名前はmissingですが、「型metadataが空」だけでなくvalue shape mismatch全般を含みます。toolingが細かく分類するならreason enumが必要です。untrusted artifact、frontend bug、host return corruptionを切り分けます。
 
 ### E.3 `execution.program.panic`
 
 explicit Panic、integer overflow/zero division等のbinary error、cast failure、missing field/out-of-range index、non-exhaustive match、math operation failureはprogram panicになります。正しいartifactでもinput dataで起き得ます。function/expr/span/stackを利用者へ示します。
 
-file read failureがprogram panic、capability denialはcapability codeになるなどhost branchでも区別します。存在しないvirtual fileとpermission denialの意味をmessageで確認します。
+file read failureはprogram panicに、capability denialはcapability codeになるなど、host branchでも区別します。存在しないvirtual fileとpermission denialの意味をmessageで確認します。
 
 ### E.4 unresolved
 
-function/expr/operation unresolvedはそれぞれstable codeが異なります。identifier nameが見つからない、active pattern nameがない、callable sentinelのnameがない、StdApiId mismatch、registered branchなしを区別します。operation nameがknown registryにあるがbranch implementationがないdriftもoperation unresolvedとして現れます。
+function/expr/operation unresolvedはそれぞれstable codeが異なります。identifier nameが見つからない、active pattern nameがない、callable sentinelのnameがない、StdApiId mismatch、registered branchなしといったケースを区別します。operation nameがknown registryにあるにもかかわらずbranch implementationがないdriftも、operation unresolvedとして現れます。
 
 ### E.5 unsupported
 
-variant/native/pointer/ffi/unsafeはload preflightで止めることが多く、eval branchにも同じ拒否が防御的に残ります。preflightを迂回するinternal testや将来program mutationでも安全にerrorへする二重防御です。code/messageがpreflight/evalで一致するかをtestします。
+variant/native/pointer/ffi/unsafeはload preflightで止めることが多く、eval branchにも同じ拒否が防御的に残ります。preflightを迂回するinternal testや将来のprogram mutationでも安全にerrorとする二重防御です。code/messageがpreflight/evalで一致するかをtestします。
 
 ## F. control flowを二層で運ぶ理由
 
-通常の式内では`Flow` enumを返します。function/closure call helperは最終的に`Result<MirValue, MirDiagnostic>`を返す公開しやすい形なので、Return/Propagate以外のEffectAbort/Resumeをprivate `control`付きdiagnosticへ包みます。次の`eval_expr`境界がcontrolを取り出しFlowへ戻します。
+通常の式内では`Flow` enumを返します。function/closure call helperは最終的に`Result<MirValue, MirDiagnostic>`を返す公開しやすい形のため、Return/Propagate以外のEffectAbort/Resumeをprivate `control`付きdiagnosticへ包みます。次の`eval_expr`境界でcontrolを取り出し、Flowへ戻します。
 
 ### F.1 Return
 
-Returnはblock/loop/matchから上位function bodyへ伝播し、`call_function`が値へ収束します。cleanupはFlowがContinue以外ならfinish_blockを通り先に実行されます。Return traceはfunction call helperがbody result後にemitします。explicit Return expressionのtraceはEnter/Leaveも残ります。
+Returnはblock/loop/matchから上位function bodyへ伝播し、`call_function`が値へ収束させます。cleanupは、FlowがContinue以外ならfinish_blockを通って先に実行されます。Return traceはfunction call helperがbodyのresult後にemitします。explicit Return expressionのtraceはEnter/Leaveも残ります。
 
 ### F.2 Propagate
 
-Propagateはfailure constructorをfunction boundaryまで短絡し、call_functionが通常valueとして返します。caller側にさらにPropagate expressionがあれば再び判定します。Rust `Err(MirDiagnostic)`ではないのでdebug stack/error outcomeになりません。Result/Option値としてprogram成功outcomeになり得ます。
+Propagateはfailure constructorをfunction boundaryまで短絡し、call_functionが通常valueとして返します。caller側にさらにPropagate expressionがあれば再び判定します。Rustの`Err(MirDiagnostic)`ではないため、debug stack/error outcomeにはなりません。Result/Option値としてprogramの成功outcomeになり得ます。
 
 ### F.3 Panic
 
-PanicはFlow variantにdiagnosticを持ち、block cleanup後にcall boundaryでErrへなります。`eval_expr_kind`が直接Errを返すfailureとの違いはcleanup経路でどう扱われるかを確認します。eval_blockはRust Errでもcleanupするため両方cleanup対象です。
+PanicはFlow variantにdiagnosticを持ち、block cleanup後にcall boundaryでErrになります。`eval_expr_kind`が直接Errを返すfailureとの違いとして、cleanup経路でどう扱われるかを確認します。eval_blockはRustのErrでもcleanupするため、両方ともcleanup対象です。
 
 ### F.4 EffectAbort
 
@@ -911,7 +911,7 @@ handler operation bodyがResumeせず値を返すと、performのcontinuationを
 
 ### F.5 Resume
 
-Resume marker parameterはString `@effect-resume`で表されるが、call branchが特別認識する経路とResume expression branchの関係を読みます。operation body内ResumeはFlow::Resumeになりperformへ値を戻します。handler外Resumeはfunction/closure boundaryでcontrol diagnosticとなり、最終的に意味あるerrorへ変換されるかをtestします。
+Resume marker parameterはString `@effect-resume`で表されますが、call branchが特別に認識する経路とResume expression branchの関係を読みます。operation body内のResumeはFlow::Resumeになり、performへ値を戻します。handler外のResumeはfunction/closure boundaryでcontrol diagnosticとなり、最終的に意味のあるerrorへ変換されるかをtestします。
 
 ### F.6 cleanup precedence
 
@@ -919,37 +919,37 @@ cleanup自身がpanic/errorになった場合、元のReturn/Propagate/Panic/bud
 
 ## G. blockとcleanupを終了経路ごとに読む
 
-deferの正しさは正常終了だけ見ても証明できません。statement error、tail error、Return、Propagate、Panic、EffectAbort、Resume、budget、cancelという各exitでcleanupへ到達するかを表にします。`eval_block`はstatement評価をclosureで包み、Rust Errならcleanup後Err、FlowがContinue以外ならfinish_block、全statement後tailを評価してfinishします。
+deferの正しさは正常終了だけを見ても証明できません。statement error、tail error、Return、Propagate、Panic、EffectAbort、Resume、budget、cancelという各exitでcleanupへ到達するかを表にします。`eval_block`はstatement評価をclosureで包み、Rust Errならcleanup後にErrを返し、FlowがContinue以外ならfinish_blockを実行し、全statementの評価後にtailを評価してfinishします。
 
 ### G.1 registrationとwire metadata
 
 Defer statementを評価するとexpressionをその場で実行せずruntime vectorへIDをpushします。producerが同じIDをblock `defers`/`defer_lifo`へも置きます。cleanupは三つのsourceのうち一つだけを選ぶため、runtime registration vectorが無視されるcaseがあります。
 
-例えばconditional controlでDefer statementに到達しなかったのにstatic `defer_lifo`にIDが入っていれば、cleanupが未登録deferを実行する可能性があります。V08 producerがblock defersをどの意味で生成するかとconsumerの優先規則を照合する必要があります。static listがlexical全deferか、実行済み登録だけかは実行意味を左右します。
+例えばconditional controlでDefer statementに到達しなかったのにstatic `defer_lifo`にIDが入っていれば、cleanupが未登録のdeferを実行する可能性があります。V08 producerがblock defersをどの意味で生成するかと、consumerの優先規則とを照合する必要があります。static listがlexicalな全deferを表すのか、実行済み登録だけを表すのかは、実行意味を左右します。
 
 ### G.2 LIFOの三経路
 
-defer_lifoが明示されればその順をそのまま使い、reverseしません。defersだけならreverse、runtime deferredだけならreverseします。producerがdefer_lifoを既にreverseしているため二重reverseしません。空vectorは「明示的にcleanupなし」か「metadataなし」かを区別せずfallback triggerになります。
+defer_lifoが明示されていればその順をそのまま使い、reverseしません。defersだけの場合やruntime deferredだけの場合はreverseします。producerがdefer_lifoを既にreverseしているため、二重にはreverseしません。空vectorは「明示的にcleanupなし」と「metadataなし」を区別せず、fallbackのtriggerになります。
 
-同じIDが二回ある場合、二回実行します。cleanup expressionがidempotentとは限りません。validatorでduplicateを拒否するか、sourceで同じdeferを二回登録可能なら正当とするか決めます。ID同一でも実行イベント二回を表し得るため単純dedupは意味を変えます。
+同じIDが二回ある場合は二回実行します。cleanup expressionはidempotentとは限りません。validatorでduplicateを拒否するか、sourceで同じdeferを二回登録可能なら正当とするかを決めます。同じIDでも二回の実行イベントを表し得るため、単純なdedupは意味を変えます。
 
 ### G.3 cleanup modeのsafe point
 
-safe pointがcleanup mode中にstep incrementとcancel/wall checkを完全skipするなら、cleanup実行はusage.stepsへ数えられません。benchmark/resource auditでcleanup costが見えにくいです。別`cleanup_steps` budgetを設ける改善案があります。現在は「budget超過後にもcleanupを試す」ことを優先します。
+safe pointがcleanup mode中にstep incrementとcancel/wall checkを完全にskipするなら、cleanupの実行はusage.stepsへ数えられません。そのため、benchmarkやresource auditでcleanup costが見えにくくなります。別の`cleanup_steps` budgetを設ける改善案もありますが、現在は「budget超過後にもcleanupを試す」ことを優先します。
 
-call_function内のcall depth checkやallocate内allocation checkもcleanup_modeを参照するか確認します。safe pointだけskipしてもcleanupが新function call/大allocationをすれば別budgetで失敗し得ます。unit testはsimple assignment cleanupなので全dimension完遂を保証しません。
+call_function内のcall depth checkやallocate内のallocation checkもcleanup_modeを参照するか確認します。safe pointだけをskipしても、cleanupが新たなfunction callや大きなallocationを行えば別のbudgetで失敗し得ます。unit testはsimple assignmentのcleanupなので、全dimensionでの完遂を保証しません。
 
 ### G.4 error preservation
 
-statement evaluationがbudget errorになり、cleanupもerrorならcleanup errorが返るsource pathを確認します。元diagnosticを失うと原因調査が難しいです。`MirDiagnostic`へsuppressed/caused_by vectorを加えれば両方保持できるが、serialization、stack、redaction、size上限を設計します。
+statement evaluationがbudget errorになり、cleanupもerrorになった場合にcleanup errorが返るsource pathを確認します。元のdiagnosticを失うと原因調査が難しくなります。`MirDiagnostic`へsuppressed/caused_by vectorを加えれば両方を保持できますが、その場合はserialization、stack、redaction、size上限を設計します。
 
-cleanup traceはexpr ID detailだけでfunction/spanがNoneの場合があります。後続`eval_expr` Enterには位置が付くためcorrelateできます。debuggerがcleanup modeを表示したいならTraceEvent detailをstructured fieldにします。
+cleanup traceはdetailがexpr IDだけで、function/spanがNoneの場合があります。後続の`eval_expr` Enterには位置が付くためcorrelateできます。debuggerがcleanup modeを表示したいなら、TraceEventのdetailをstructured fieldにします。
 
 ### G.5 nested block
 
-内側block cleanup後に外側block cleanupへ進みます。budget/cancelが内側で発生してcleanup mode falseへ戻した後、外側cleanupが再びtrueにします。early returnでも各stack frameのblock wrapperを通る限りLIFO nestingが保たれます。
+内側blockのcleanup後に、外側blockのcleanupへ進みます。内側でbudget/cancelが発生してcleanup modeをfalseへ戻した後も、外側のcleanupが再びtrueにします。early returnであっても、各stack frameのblock wrapperを通る限りLIFO nestingが保たれます。
 
-closure/function boundaryを越えるcontrol diagnosticへ包む前に、そのfunction内block cleanupが済む必要があります。testはnested defer orderとtrace sequenceを固定するとよいです。
+closure/function boundaryを越えるcontrol diagnosticへ包む前に、そのfunction内のblock cleanupが完了している必要があります。testではnested defer orderとtrace sequenceを固定するとよいです。
 
 ## H. closure、function、callable sentinelを比較する
 
@@ -957,31 +957,31 @@ interpreterには三種類のcallable representationがあります。named func
 
 ### H.1 eager argument evaluation
 
-callはargsをvector順にすべて`value()`で評価してからcalleeを調べます。callee exprそのものの値評価よりargumentが先であるsource code順に注意します。多くの言語ではcalleeを先に評価するため、callee expressionやargsがeffectfulなら差が観測されます。ただしcallee IDがIdentifierなら副作用はないことが多いです。
+callはargsをvector順にすべて`value()`で評価してからcalleeを調べます。callee exprそのものの値評価よりargumentが先になるsource code上の順序に注意します。多くの言語ではcalleeを先に評価するため、callee expressionやargsがeffectfulなら差が観測されます。ただし、callee IDがIdentifierなら副作用はないことが多いです。
 
-standard operation判定はcallee expr metadataを直接見るため、callee valueを評価せずoperationへ進みます。argumentはすでに評価済みです。arity mismatchでもargumentsの副作用が起きる可能性があります。frontend/typecheckがarityを保証する前提でもuntrusted artifactでは観測されます。
+standard operationの判定はcallee expr metadataを直接見るため、callee valueを評価せずにoperationへ進みます。その時点でargumentはすでに評価済みであるため、arity mismatchでもargumentsの副作用が起きる可能性があります。frontend/typecheckがarityを保証する前提でも、untrusted artifactではこの挙動が観測されます。
 
 ### H.2 named function
 
-callee exprがIdentifierでfunction_indicesにあれば直接callします。これが最短路で、`@callable` Stringを経由しません。constructor nameならallocate Constructorへします。その他ではcallee valueを評価しClosure/String/ParserMethodをmatchします。
+callee exprがIdentifierでありfunction_indicesにあれば直接callします。これが最短経路で、`@callable` Stringを経由しません。constructor nameならConstructorをallocateします。それ以外ではcallee valueを評価し、Closure/String/ParserMethodをmatchします。
 
-functionとconstructorが同名ならfunction lookupが先です。constructor判定は大文字等のheuristic`is_constructor`に依存します。name resolutionをwire stable IDでなくspellingから行う境界です。
+functionとconstructorが同名ならfunction lookupが先です。constructor判定は大文字などのheuristicである`is_constructor`に依存します。name resolutionをwireのstable IDではなくspellingから行う境界です。
 
 ### H.3 callable String
 
-identifierを一度letへ保存し後でcallするhigher-order named functionでは、valueが`@callable:name` Stringになります。通常String valueが同prefixを持てばcallableとして扱われる可能性があります。sentinelをuser dataと同じvariantに埋め込むdesignはcollision riskがあります。`MirValue::FunctionRef`専用variantが改善案です。
+identifierを一度letへ保存して後でcallするhigher-order named functionでは、valueが`@callable:name` Stringになります。通常のString valueが同じprefixを持つと、callableとして扱われる可能性があります。sentinelをuser dataと同じvariantに埋め込むdesignにはcollision riskがあるため、専用の`MirValue::FunctionRef` variantを設けることが改善案です。
 
-parser `MapFunction`/`AndThenFunction`もString prefixを保存します。rename、qualification、duplicate function validationとつながります。function indexを保存するとprogram lifetime/serializationを考える必要があるが、runtime valueならindexの方がcollisionを避けます。
+parserの`MapFunction`/`AndThenFunction`もString prefixを保存しており、rename、qualification、duplicate function validationと関わります。function indexを保存する場合はprogram lifetimeやserializationを考える必要がありますが、runtime valueであればindexの方がcollisionを避けられます。
 
 ### H.4 closure frame
 
-closure callはcaptures mapをcloneします。Rc slot cloneなのでmutable identityを保ち、immutableも既に独立slotを共有します。parameter nameがcapture nameと同じならlocals insertでparameter slotが上書きしshadowします。arity exact、call depth、peak depthはnamed functionと同様です。
+closure callはcaptures mapをcloneします。Rc slotのcloneであるためmutable identityを保ち、immutableも既に独立slotを共有します。parameter nameがcapture nameと同じなら、localsへのinsert時にparameter slotで上書きしてshadowします。exactなarity、call depth、peak depthの扱いはnamed functionと同様です。
 
-body function indexはlambdaが作られたowner functionです。closureを別functionへ渡してもexpr ID lookupはdefinition functionのvectorを使います。lexical closure semanticsを実現します。
+body function indexはlambdaが作られたowner functionを指します。closureを別のfunctionへ渡しても、expr IDのlookupはdefinition functionのvectorを使います。これによりlexical closure semanticsを実現します。
 
 ### H.5 varargsとdictionary
 
-wire functionにvarargs booleanがあってもcall_functionがparams length exactなら、追加argsは拒否します。varargs supportを追加するにはfixed paramsをbindし残りをArray/Tupleへ入れるconvention、type、standard operation、backend parityを決めます。
+wire functionにvarargs booleanがあっても、call_functionがparams lengthをexactに検査するなら追加のargsは拒否されます。varargs supportを追加するには、fixed paramsをbindして残りをArray/Tupleへ入れるconvention、type、standard operation、backend parityを決めます。
 
 dictionary hidden argsも同じarity boundaryを通ります。現行contractではcallee paramsとcaller argsへ同じhidden entryを追加し、interpreterは通常parameterと同じexact arity検査を行います。direct、higher-order、return、closure capture、recursive forwardingを別々のend-to-end oracleで維持します。
 
@@ -991,141 +991,141 @@ pattern matchingはlanguage semanticsへ直結します。static helper`match_pa
 
 ### I.1 wildcardとvariable
 
-Wildcardはbindingなしでtrue、Varはname→value cloneを一件入れます。duplicate variable nameがnested patternにあれば後のbindings.extendが上書きします。typecheckerが同一pattern内duplicateを拒否する前提か確認します。untrusted artifact validatorではduplicate bindingを検出できます。
+Wildcardはbindingなしでtrueとし、Varはname→value cloneを一件入れます。nested pattern内にduplicate variable nameがあれば、後のbindings.extendが上書きします。typecheckerが同一pattern内のduplicateを拒否する前提かどうかを確認します。untrusted artifactのvalidatorではduplicate bindingを検出できます。
 
-value cloneはcomposite全体をcloneし、Rc Closure/Parser内部はclone semanticsに従います。pattern binding allocationをResourceUsageへ加算しないため、large arrayを複数nameへbindするmemory estimateが不足し得ます。
+value cloneはcomposite全体をcloneし、Rc Closure/Parser内部はそのclone semanticsに従います。pattern binding時のallocationをResourceUsageへ加算しないため、large arrayを複数のnameへbindする場合にmemory estimateが不足し得ます。
 
 ### I.2 literal
 
-shared scalar literalを`scalar_pattern_value`へ変換します。Intのwire valueがi64ならi128へ、Float rawは`parse_float_literal_raw`で桁区切りのunderscoreを除いてparseし、Charはちょうど一Unicode scalar、String/Bool/Unitを対応します。同じhelperを通常のJSON literal loadも使うため、expressionとpatternで受理範囲がずれません。parse失敗はpattern側ではNoneとなり単なるpattern mismatchになり、malformed artifact errorにはならない可能性があります。
+shared scalar literalを`scalar_pattern_value`へ変換します。Intのwire valueがi64ならi128へ変換し、Float rawは`parse_float_literal_raw`で桁区切りのunderscoreを除いてparseします。Charはちょうど1つのUnicode scalarとして扱い、String/Bool/Unitにも対応します。通常のJSON literal loadでも同じhelperを使うため、expressionとpatternで受理範囲がずれません。parse失敗はpattern側ではNoneとなって単なるpattern mismatchになり、malformed artifact errorにはならない可能性があります。
 
-typecontractとしてinvalid literalをload時に拒否するvalidatorがありません。malformed charやfloatがnonmatchになるとdiagnosticが隠れます。prelink literal validationを追加する価値があります。
+type contractとしてinvalid literalをload時に拒否するvalidatorがありません。malformedなcharやfloatがnonmatchになるとdiagnosticが隠れてしまいます。prelinkのliteral validationを追加する価値があります。
 
 ### I.3 tuple/record
 
-tupleはpattern/value length exactで、各子のbindingsをmergeします。recordはpattern fieldsだけを要求し、valueに余分fieldがあってもmatchします。wire `rest` flagをruntime branchが読まないなら、rest falseでも余分fieldを許す可能性があります。current semanticsをtestで確認すべきgapです。
+tupleはpatternとvalueのlengthがexactで、各子のbindingsをmergeします。recordはpatternのfieldsだけを要求し、valueに余分なfieldがあってもmatchします。wireの`rest` flagをruntime branchが読まないなら、restがfalseでも余分なfieldを許す可能性があります。current semanticsをtestで確認すべきgapです。
 
-field patternがNoneならfield存在だけを検査しbindingしません。duplicate field keysは順に処理され同じvalueへ二patternを当てます。producer validationへ依存します。
+field patternがNoneならfieldの存在だけを検査してbindingしません。duplicate field keysは順に処理され、同じvalueへ二つのpatternを当てます。この点はproducerのvalidationへ依存します。
 
 ### I.4 constructor
 
-actualとpattern nameを`.`最後segmentで比較します。`A.Option.Some`と`B.Result.Some`が同じ`Some`としてmatchし得ます。typecheckerがtarget型で区別済みでもwire matcherはtype metadataを使いません。untrusted or mixed-module artifactではcollision riskです。
+actualとpatternのnameを`.`区切りの最後のsegmentで比較します。そのため、`A.Option.Some`と`B.Result.Some`が同じ`Some`としてmatchし得ます。typecheckerがtarget型で区別済みであっても、wire matcherはtype metadataを使いません。untrustedまたはmixed-moduleのartifactではcollision riskになります。
 
-argsはlength exactでrecursive matchします。zero-arg constructorはnameだけです。Propagateもname suffixを使うため、constructor qualificationの扱いを一貫して見直す必要があります。
+argsはlengthをexactに検査してrecursive matchします。zero-arg constructorはnameだけでmatchします。Propagateもname suffixを使うため、constructor qualificationの扱いを一貫して見直す必要があります。
 
 ### I.5 bindingとOR
 
-Bindingはinner成功bindingsを受け、nameへvalue全体を追加します。childが同名をbindしていた場合outer bindingが上書きします。ORはvariant順に最初の成功を返し、失敗variantのbindingsはlocal variableに残さずchild mapを置換します。
+Bindingはinnerで成功したbindingsを受け取り、nameへvalue全体を追加します。childが同名をbindしていた場合は、outer bindingが上書きします。ORはvariant順に最初の成功を返し、失敗したvariantのbindingsはlocal variableに残さずchild mapを置換します。
 
-OR各variantのbinding集合一致はtypechecker責務で、runtimeは検査しません。guard false後のlocals restoreと組み合わせ、first-match orderを保ちます。
+ORの各variantにおけるbinding集合の一致はtypecheckerの責務であり、runtimeは検査しません。guardがfalseだった後のlocals restoreと組み合わせ、first-match orderを保ちます。
 
 ### I.6 slice
 
-value lengthがhead+tail以上なら両端をexact matchします。rest descriptorがなくても長い中央を許すかを見ます。current conditionは最小長だけなのでRestなしでも余分中央を許す可能性があります。V08 producerがRestなしsliceをhead全要素/tail空として作るなら、exact length checkが必要です。
+value lengthがhead+tail以上なら両端をexact matchします。ここで、rest descriptorがなくても長い中央部分を許すかを確認します。current conditionは最小長だけなので、Restなしでも余分な中央部分を許す可能性があります。V08 producerがRestなしのsliceをhead全要素・tail空として作るなら、exact length checkが必要です。
 
-rest bindingは中央Array cloneを作るがallocateを通しません。resource estimate gapです。head/tail overlapはlength条件で防ぎます。tail length 0のslice expression `values[len..]`は安全です。
+rest bindingは中央のArray cloneを作りますが、allocateを通しません。これはresource estimate gapです。head/tailのoverlapはlength条件で防ぎます。tail lengthが0のslice expression `values[len..]`は安全です。
 
 ### I.7 range
 
-start/endはliteral patternだけをboundに変え、変換不能ならboundなしとして扱う`is_none_or`経路があります。malformed/nonliteral boundがopen rangeへ緩む可能性があります。compare_orderはInt/Charだけで、Float/String rangeはfalseになります。
+start/endはliteral patternだけをboundに変換し、変換不能ならboundなしとして扱う`is_none_or`経路があります。そのため、malformedやnonliteralのboundがopen rangeへ緩む可能性があります。compare_orderの対象はIntとCharだけで、FloatやStringのrangeはfalseになります。
 
-inclusive flagはendだけへ適用し、startは常に>=です。start/end逆転は全値不一致になります。NaNやUInt supportはないです。typecheckerとruntime supported setを同期します。
+inclusive flagはendだけに適用され、startは常に>=です。startとendが逆転している場合は、すべての値で不一致になります。NaNやUIntのsupportはありません。typecheckerとruntimeのsupported setを同期します。
 
 ### I.8 regex
 
-Regex variant名にもかかわらず実装は`value.contains(pattern)`です。`.`、`*`、anchor等をregex syntaxとして解釈しません。これはliteral substring patternであり、source languageがregexを約束するならsemantic gapです。名前をSubstringへ変えるかregex engineを導入しresource budgetを設けます。
+Regexというvariant名にもかかわらず、実装は`value.contains(pattern)`です。`.`、`*`、anchor等をregex syntaxとして解釈しません。これはliteral substring patternであり、source languageがregexを約束するならsemantic gapです。名前をSubstringへ変えるか、regex engineを導入してresource budgetを設けます。
 
-regex engineを導入する場合、compile error、catastrophic backtracking、Unicode mode、capture bindings、cacheを考えます。untrusted patternをload/precompileする方が実行中failureを減らします。
+regex engineを導入する場合は、compile error、catastrophic backtracking、Unicode mode、capture bindings、cacheを考慮します。untrusted patternは事前にload/precompileする方が、実行中のfailureを減らします。
 
 ### I.9 active pattern
 
-active executableを一argumentでnamed function callし、kindとcarrierで結果を解釈します。partialはOption/constructor等のcarrierからmiss/payloadを求め、totalは常にpayloadと見なす可能性があります。sourceを読みcarrier casesを表にします。
+active executableを1つのargumentでnamed function callし、kindとcarrierで結果を解釈します。partialはOption/constructor等のcarrierからmiss/payloadを求め、totalは常にpayloadと見なす可能性があります。sourceを読み、carrier casesを表にします。
 
-active callはresource budget、trace、call depthを通常functionと同じく消費します。pattern armを試すたびeffectful active functionが実行され得ます。guard false後に再試行しても結果cacheはないです。first-match orderがobservableです。
+active callはresource budget、trace、call depthを通常のfunctionと同様に消費します。pattern armを試すたびにeffectful active functionが実行され得ます。guardがfalseになった後に再試行しても結果のcacheはありません。first-match orderがobservableです。
 
 ## J. effect evaluatorの実装とsupport表示の差を読む
 
-effect branchは「コードがある」と「stable support」の間にあります。inventoryがExperimentalUnsupportedと記すなら、API利用者は将来変更を覚悟すべきです。しかしpreflightが通し実際に動くため、security boundaryとしてunsupportedを期待するcallerには意外です。どちらを正すか設計判断が必要です。
+effect branchは「コードがある」と「stable support」の間にあります。inventoryがExperimentalUnsupportedと記しているなら、API利用者は将来の変更を覚悟すべきです。しかしpreflightを通過して実際に動くため、security boundaryとしてunsupportedを期待するcallerには意外な挙動です。どちらを正すか設計判断が必要です。
 
 ### J.1 name matching
 
-perform qualified nameを最後の`::`、なければ最後の`.`で分けます。handler nameは`rsplit("::").next()`でeffect名末尾と比較します。dot-qualified handlerとの一貫性を確認します。moduleが違って末尾effect名同じならcollisionし得ます。
+performのqualified nameは最後の`::`、それがなければ最後の`.`で分けます。handler nameは`rsplit("::").next()`でeffect名の末尾と比較します。dot-qualified handlerとの一貫性を確認します。moduleが異なっても末尾のeffect名が同じならcollisionし得ます。
 
-operation entryはexact nameで比較します。ID/tagよりstringを使います。V08のEffectOpIdがwire handler dispatchで活用されるかを確認します。stable manifest keyをconsumerが無視するとrename/alias整合を再びspellingへ依存させます。
+operation entryはexact nameで比較します。IDやtagではなくstringを使います。V08のEffectOpIdがwire handler dispatchで活用されるかを確認します。stable manifest keyをconsumerが無視すると、rename/aliasの整合が再びspellingへ依存することになります。
 
 ### J.2 dynamic handler stack
 
-handler stackをreverse searchするためlexically/dynamically内側がshadowします。ActiveEffectHandlerはID、definition function index、handler decl cloneを持ちます。Handle target評価がRust Errでもpopを実行するsource順になっており、handler leakを防ぎます。
+handler stackをreverse searchするため、lexically/dynamically内側がshadowします。ActiveEffectHandlerはID、definition function index、handler decl cloneを持ちます。Handle targetの評価がRust Errになってもpopを実行するsource順になっており、handler leakを防ぎます。
 
-panic/unwindが本当のRust panicならpopされないがloader/evaluatorはResult/Flowで扱います。RefCell panic等が起きればMachineごとunwindします。catch_unwindはfuzz loaderだけでrunを包みません。
+panic/unwindが本当のRust panicならpopされませんが、loader/evaluatorはResult/Flowで扱います。RefCell panic等が起きればMachineごとunwindします。catch_unwindはfuzz loaderだけで使われており、runは包みません。
 
 ### J.3 operation arguments
 
-handler params末尾名がliteral `resume`ならcontinuation parameterとみなします。それ以外はvalue paramsです。value params 0ならperform argumentを捨て、1なら一値、複数ならargumentがTupleでexact lengthを要求します。parameter型はruntime検査しません。
+handler paramsの末尾名がliteral `resume`ならcontinuation parameterとみなします。それ以外はvalue paramsです。value paramsが0個ならperform argumentを捨て、1個なら単一の値として扱い、複数ならargumentがexact lengthのTupleであることを要求します。parameterの型はruntimeでは検査しません。
 
-resume markerはString sentinel `@effect-resume`です。user string collisionとcallable sentinel同様のriskがあります。専用Continuation valueにすればhandler外使用、one-shot policy、generation/handler IDを検査できます。
+resume markerはString sentinel `@effect-resume`です。user string collisionと、callable sentinelと同様のriskがあります。専用のContinuation valueにすれば、handler外での使用、one-shot policy、generation/handler IDを検査できます。
 
 ### J.4 resume semantics
 
-operation bodyのFlow::Resumeだけをperform site Continueへ変えます。この実装はcontinuationをfirst-class closureとして保存せず、現在call stackの同期的returnとして扱います。multi-shot、deferred resume、別thread resumeは表現しません。resume markerを値として渡しても一般callでどう使うかを見ます。
+operation bodyのFlow::Resumeだけをperform siteのContinueへ変換します。この実装はcontinuationをfirst-class closureとして保存せず、現在のcall stackにおける同期的なreturnとして扱います。multi-shot、deferred resume、別threadでのresumeは表現しません。resume markerを値として渡した場合に、一般のcallでどう使うかを確認します。
 
-Resumeなしのoperation returnはEffectAbortとなりtarget残りをskipします。handler operationからPropagate/Returnが出た場合もEffectAbortへ畳むbranchがあります。各Flowの期待をtestします。
+Resumeなしのoperation returnはEffectAbortとなり、targetの残りをskipします。handler operationからPropagate/Returnが出た場合もEffectAbortへ畳むbranchがあります。各Flowの期待挙動をtestします。
 
 ### J.5 return clause
 
-targetが通常Continueになった後だけreturn entryを探し、value_identへbindしてbodyを評価します。operation abortを同handlerがconsumeしたcaseは早期Continue returnし、return clauseを通らないsource branchに見えます。algebraic effect semanticsとして意図かをtestします。通常handlerではoperation resultにもreturn clauseを適用する設計もあります。
+targetが通常のContinueになった後だけreturn entryを探し、value_identへbindしてbodyを評価します。operation abortを同じhandlerがconsumeしたcaseでは早期にContinueでreturnし、return clauseを通らないsource branchに見えます。algebraic effect semanticsとして意図通りかをtestします。通常のhandlerでは、operation resultにもreturn clauseを適用する設計もあります。
 
 ### J.6 handler body frame
 
-handler bodyは新Frameをpushするがlocalsは渡されたparamsだけで、handler定義scopeのouter localsをcaptureするかを確認します。function indexはHandle ownerなのでexpr lookupはできるが、frame localsが置換されouter frameはstack下に残ります。`lookup_slot`がtop frameだけか全frames reverseかでlexical accessが変わります。
+handler bodyは新しいFrameをpushしますが、localsは渡されたparamsだけです。ここで、handler定義scopeのouter localsをcaptureするかを確認します。function indexはHandleのownerなのでexpr lookupはできますが、frame localsは置換され、outer frameはstackの下に残ります。`lookup_slot`がtop frameだけを見るか全framesをreverseで探すかによって、lexical accessが変わります。
 
-call depth budgetとpeak depthを消費します。operation一回ごとにframeを作ります。trace Call/Returnをemitしない専用helperならdebug call stack表示とtraceに差があります。
+call depth budgetとpeak depthを消費します。operation 1回ごとにframeを作ります。traceのCall/Returnをemitしない専用helperなら、debug call stackの表示とtraceに差が生じます。
 
 ### J.7 support policyを正す二案
 
-案一はinventoryに合わせ、preflightでPerform/Handle/Resume/EffectBlockもvariant unsupportedにします。practical engineのcontractは明瞭になるが既存experimental behaviorを使うtest/toolを壊します。案二は実装をcharacterizeし、supportをExperimentalSupported等へ細分化します。nested handler、resume、abort、return、unhandled、budget/debugをtestし、documentationへunstable保証を書きます。
+案一はinventoryに合わせ、preflightでPerform/Handle/Resume/EffectBlockもvariant unsupportedにします。practical engineのcontractは明瞭になりますが、既存のexperimental behaviorを使うtest/toolを壊します。案二は実装をcharacterizeし、supportをExperimentalSupported等へ細分化します。nested handler、resume、abort、return、unhandled、budget/debugをtestし、documentationへunstable保証を書きます。
 
-どちらでもinventory/preflight/evaluatorの三点一致をCIで自動検査します。enum variant名のcompile-time exhaustivenessからinventory entryとsupport policyを生成する設計もあります。
+どちらの案でも、inventory/preflight/evaluatorの三点一致をCIで自動検査します。enum variant名のcompile-time exhaustivenessからinventory entryとsupport policyを生成する設計もあります。
 
 ## K. standard operation dispatchをregistryとして読む
 
-`is_registered_std_operation`の長いmatchと`call_named_operation`の長いmatchは二つのregistryです。前者にあり後者にbranchがなければpreflight通過後runtime unresolved、後者にあり前者にないならpreflight拒否になります。二重source of truthを同期するtestが必要です。
+`is_registered_std_operation`の長いmatchと`call_named_operation`の長いmatchは2つのregistryです。前者にあり後者にbranchがなければpreflight通過後にruntime unresolvedとなり、後者にあり前者にないならpreflight拒否になります。二重のsource of truthを同期するtestが必要です。
 
 ### K.1 canonical ID
 
-StdApiIdはcanonical pathから生成されます。`println` aliasだけcanonical nameを変えます。callee IdentifierとCall双方にIDが付き得るがpreflightは各exprを検査します。Call側IDを見るとcallee exprへ戻りnameを得ます。callee IDがdanglingならprelinkが先に拒否します。
+StdApiIdはcanonical pathから生成されます。`println` aliasだけcanonical nameを変えます。calleeのIdentifierとCallの双方にIDが付き得ますが、preflightは各exprを検査します。Call側のIDを見る際はcallee exprへ戻ってnameを得ます。callee IDがdanglingならprelinkが先に拒否します。
 
-ID衝突耐性、algorithm/versionはcontractsの責務です。interpreterは再計算一致を確認するだけで、registryからID→operationを直接引きません。string matchが最終dispatchです。
+IDの衝突耐性やalgorithm/versionはcontractsの責務です。interpreterは再計算による一致を確認するだけで、registryからID→operationを直接引きません。string matchが最終dispatchです。
 
 ### K.2 pure operations
 
-math、collections、format、test value constructor等はhost accessなしでMirValueを変換します。結果compositeはallocateを通すbranchと通さないbranchを監査します。list filterはpredicate closureを各要素へcallしresource step/call depthを消費します。predicate非Boolはtype contract missingになります。
+math、collections、format、test value constructor等はhost accessなしでMirValueを変換します。結果のcompositeについては、allocateを通すbranchと通さないbranchを監査します。list filterは各要素に対してpredicate closureをcallし、resource stepとcall depthを消費します。predicateの結果がBoolでない場合はtype contract missingになります。
 
-list operationsがArrayで表現され、persistent listのstructural sharingをしないためpush/front/filterはclone allocationになります。estimated bytesと実costをbenchmarkで観測します。
+list operationsはArrayで表現されており、persistent listのstructural sharingを行わないため、push/front/filterはclone allocationになります。estimated bytesと実costをbenchmarkで観測します。
 
 ### K.3 I/O operations
 
-println等はstdout StringへappendしHostOperation traceを出すかを確認します。std.io.read_textはcapability、HostMode、pathを使いStringをallocateします。Normal modeは`std::fs`へ触れるためpath sandbox/working directory/symlink policyが重要です。interpreter optionsにroot pathがなければunrestricted host pathになり得るがcapabilityがgateします。
+println等は、stdout StringへappendしHostOperation traceを出すかを確認します。std.io.read_textはcapability、HostMode、pathを使ってStringをallocateします。Normal modeは`std::fs`へアクセスするため、path sandbox、working directory、symlink policyが重要です。interpreter optionsにroot pathがなければunrestricted host pathになり得ますが、capabilityがgateします。
 
-Deterministic files mapはpath exact keyで、path normalizationやdirectory traversalを行いません。test reproducibilityに向きます。Denyは拒否します。file content sizeはallocation budgetだけでなくread前limitが必要です。
+Deterministic files mapはpath exact keyで参照し、path normalizationやdirectory traversalを行いません。そのためtest reproducibilityに向いています。Denyでは拒否します。file content sizeについては、allocation budgetだけでなくread前のlimitも必要です。
 
 ### K.4 time/random/environment
 
-time deterministicは固定値を返し、monotonic valueを自動incrementするか固定かsourceを確認します。固定なら二回呼んでも同じで、elapsed simulationではありません。Normal monotonicはMachine started.elapsed、wall timeはSystemTimeです。
+time deterministicは固定値を返します。monotonic valueを自動incrementするか固定かはsourceを確認します。固定であれば二回呼んでも同じ値となり、elapsed simulationではありません。Normal monotonicはMachine started.elapsed、wall timeはSystemTimeです。
 
-random deterministicはowned u64 stateを更新し再現列を作ります。options cloneが同seedなら同run結果ということです。Normal randomのentropy sourceを確認します。environment deterministicはmap lookup、Normalはprocess environment、Deny拒否です。traceはkey/value payloadを出さない方針を保ちます。
+random deterministicはowned u64 stateを更新して再現列を作ります。optionsのcloneが同じseedであれば、同じrun結果になります。Normal randomのentropy sourceを確認します。environment deterministicはmap lookup、Normalはprocess environmentを参照し、Denyは拒否します。traceはkey/value payloadを出さない方針を保ちます。
 
 ### K.5 capability ordering
 
-operation branchでcapability存在をhost helper前に検査するか、helper内でmodeだけを見るかを調査します。capability不足とHostMode Denyのどちらのmessageを出すかがorderで決まります。time/file/environment/randomごとに一貫させます。
+operation branchでhost helperの前にcapabilityの存在を検査するか、helper内でmodeだけを見るかを調査します。capability不足とHostMode Denyのどちらのmessageを出すかは、このorderで決まります。time/file/environment/randomごとに一貫させます。
 
-profile ConstはNormal host timeを拒否するがDeterministicを許す可能性があります。const evaluationで固定host valueを許してよいかexecution policyと同期します。profile fieldはoutcomeへ返るためauditできます。
+profile ConstはNormal host timeを拒否する一方で、Deterministicを許す可能性があります。const evaluationで固定host valueを許してよいかは、execution policyと同期します。profile fieldはoutcomeへ返るためauditできます。
 
 ### K.6 test event side channel
 
-`mir_record_test_event`は環境変数`REML_TEST_EVENTS_PATH`があればappend fileへJSON lineを書きます。これはHostMode/capabilityを通る一般standard operationでなく、test tooling branchのside effectです。pathがuntrustedならfilesystem escapeになる可能性があり、test process環境だけで使う前提を明記します。
+`mir_record_test_event`は、環境変数`REML_TEST_EVENTS_PATH`が設定されていれば、append fileへJSON lineを書き込みます。これはHostMode/capabilityを通る一般的なstandard operationではなく、test tooling branchのside effectです。pathがuntrustedであればfilesystem escapeにつながる可能性があるため、test process環境だけで使う前提を明記します。
 
-open failureやwrite failureを無視するbest-effort設計です。program resultとtest event durabilityを同義にしません。eventにはengine env、actual/expectedが含まれ機密情報を持ち得ます。
+open failureやwrite failureを無視するbest-effort設計です。program resultとtest event durabilityは同義にしません。eventにはengine envやactual/expectedが含まれるため、機密情報を持ち得ます。
 
 ## L. parser runtimeを小さなinterpreterとして読む
 
@@ -1133,33 +1133,33 @@ ParserValueと`run_parser`/`parse_parser`は、MIR interpreter内にもう一つ
 
 ### L.1 primitive parser
 
-Eof、Identifier、Int10、StringLit、Whitespace、line/block commentがsource prefixを読みます。identifierはfirst alphabetic/underscore、後続alphanumeric/underscoreをUnicode-aware char predicateで扱います。Int10はASCII digitだけということです。String literalはquote、escape、newline拒否、unicode brace escapeを独自decodeします。
+Eof、Identifier、Int10、StringLit、Whitespace、line/block commentがsource prefixを読みます。identifierは先頭をalphabeticまたはunderscore、後続をalphanumericまたはunderscoreとして、Unicode-aware char predicateで扱います。Int10はASCII digitのみを対象とします。String literalはquote、escape、newline拒否、unicode brace escapeを独自にdecodeします。
 
 frontend language literalと完全一致するかをV04と比較します。escape集合、Unicode、raw string、error recoveryがdriftし得ます。standard parser APIとしてのprimitiveでありReml source parserそのものではない可能性もあります。
 
 ### L.2 combinator
 
-Orはleft successならrightを試しません。Thenは二parserを連続しTuple等へします。SkipL/SkipRは片側valueを捨てます。Many/SkipManyは繰返し、zero-length success parserによる無限loopを防ぐprogress checkが必要です。Keyword/Symbol/Tokenはtrailing parserを組み合わせます。
+Orはleft successならrightを試しません。Thenは二つのparserを連続して適用し、Tuple等へまとめます。SkipL/SkipRは片側のvalueを捨てます。Many/SkipManyは繰り返しを扱い、zero-length success parserによる無限loopを防ぐprogress checkが必要です。Keyword/Symbol/Tokenはtrailing parserを組み合わせます。
 
 Map/AndThenはClosureまたはnamed functionを呼び、Machine call depth/stepsを消費します。parser recursionとfunction recursionの二重depth limitがあるか、同じcall budgetだけかを見ます。ParserValue::Recursiveの未初期化handleを使った場合のdiagnosticを確認します。
 
 ### L.3 run result
 
-`std.parse.run`はParser、source、RunConfig constructorを受けるが、RunConfig内limits/recoveryをどこまで実際に適用するかを読みます。branchがconstructor nameだけ確認しfieldsを無視するなら、typed profileはtransport/displayだけで実行policyになっていません。parse resource limitをMachine budgetで代用している可能性があります。
+`std.parse.run`はParser、source、RunConfig constructorを受け取りますが、RunConfig内のlimits/recoveryをどこまで実際に適用しているかを読みます。branchがconstructor nameだけを確認してfieldsを無視するなら、typed profileはtransport/displayだけであり、実行policyになっていません。parse resource limitをMachine budgetで代用している可能性があります。
 
-diagnostics_first_messageはRecordのdiagnostics array firstをdisplayし、なければ`parse failed`ということです。parse_i64はRust parse errorをErr constructor Stringへします。language-level ResultでありMirDiagnosticではありません。
+diagnostics_first_messageはRecordのdiagnostics arrayの先頭要素をdisplayし、要素がなければ`parse failed`とします。parse_i64はRustのparse errorをErr constructorのStringへ変換します。これはlanguage-level Resultであり、MirDiagnosticではありません。
 
 ### L.4 test_parser matcher
 
-standard test toolingはAst、AstRest、AstSpan、Recovered、Metrics等のexpectationをMirValue constructorで受けます。current implementationではRecoveredが`!recovered`固定、Metricsのmin recoveries <=0等、簡略modelがあります。frontend production parserのrecovery metricsと同等と主張しません。
+standard test toolingはAst、AstRest、AstSpan、Recovered、Metrics等のexpectationをMirValue constructorで受け取ります。current implementationでは、Recoveredが`!recovered`固定、Metricsのmin recoveries <=0など、簡略modelが用いられています。frontend production parserのrecovery metricsと同等とは主張しません。
 
-matcher Any/Exact/Pattern/List/Recordをrecursiveに評価します。Patternは`...` wildcard付きstring projectionで、regexではありません。Golden/error expectation等registered nameとbranch coverageを照合します。
+matcher Any/Exact/Pattern/List/Recordをrecursiveに評価します。Patternは`...` wildcard付きのstring projectionで、regexではありません。Golden/error expectation等のregistered nameとbranch coverageを照合します。
 
 ### L.5 resourceとstack safety
 
-ParserValueがdeep nested combinatorならrecursive `parse_parser`でnative stackを使います。Machine safe pointを各parser nodeで呼ぶか確認します。呼ばなければ一expression内で多量parse作業をstep budgetが十分countしません。input length/backtracking/memo limit fieldsが実装されているかを監査します。
+ParserValueがdeep nested combinatorなら、recursiveな`parse_parser`でnative stackを使います。Machine safe pointを各parser nodeで呼ぶかを確認します。呼ばなければ、一つのexpression内で行われる大量のparse作業をstep budgetが十分にcountしません。input length/backtracking/memo limit fieldsが実装されているかを監査します。
 
-benchmarkにparser scenarioがないため、性能/resource baselineも不足します。長input、many zero progress、recursive parser、comment nestingをfuzz/property testへ入れます。
+benchmarkにparser scenarioがないため、性能/resource baselineも不足しています。長いinput、many zero progress、recursive parser、comment nestingをfuzz/property testへ入れます。
 
 ### 現行補足――RPPETH追補: parser Replyと公開統合を通常MIRへ載せる {#rppeth-v09-parser-interpreter}
 
@@ -1173,139 +1173,139 @@ HostModeとcapabilitiesは実世界への出口です。interpreterがdeterminis
 
 ### M.1 time
 
-`host_time(monotonic)`はDeterministicならstored unix/monotonic nsを返します。NormalかつprofileがConstでなければ、monotonicはMachine開始からのelapsed、wallはSystemTime nowをUNIX epochからnsへします。DenyまたはConst+Normalはdeniedです。
+`host_time(monotonic)`はDeterministicならstored unix/monotonic nsを返します。NormalかつprofileがConstでなければ、monotonicはMachine開始からのelapsed、wallはSystemTime nowをUNIX epochからのnsへ変換します。DenyまたはConst+Normalはdeniedです。
 
 capability checkがcall_named_operation外側にあるかを確認します。time operationの結果はTimestamp constructorへ変換されます。i128 nsがwire/high-level rangeへ収まるか、negative deterministic timeを許すかをtestします。SystemTimeがepoch前ならerrorになります。
 
-Deterministic monotonicが呼出ごとに増えなければ、timeout logic testには手動state update APIが必要です。Machine private stateなので同run内のoperation branchがincrementするかsourceを見ます。固定値は再現性が高いが時系列simulationを表しません。
+Deterministic monotonicが呼び出しごとに増えなければ、timeout logic testには手動のstate update APIが必要です。Machineのprivate stateなので、同run内のoperation branchがincrementするかどうかをsourceで確認します。固定値は再現性が高い一方で、時系列simulationは表しません。
 
 ### M.2 random
 
-deterministic randomはu64 stateへxorshift等を施しu128/UIntへ返します。seed 0で固定0になるalgorithmかをtestします。Normal randomがtime/address等から作る場合cryptographic qualityを保証しません。API名next_u64でもMirValue UIntはu128 containerなので上位bitは0です。
+deterministic randomはu64 stateへxorshift等を施し、u128/UIntとして返します。seed 0で固定0になるalgorithmかをtestします。Normal randomをtime/address等から作る場合、cryptographic qualityを保証しません。API名がnext_u64であっても、MirValue UIntはu128 containerなので上位bitは0になります。
 
-random state mutationはoptions.host内にあり、InterpreterOptions cloneの時点でcopyされます。同じprogram instanceを同options builderで二runすれば同列、同じoptions valueをmoveして一runだけなら比較できません。benchmarkはseed固定です。
+random state mutationはoptions.host内にあり、InterpreterOptions cloneの時点でcopyされます。同じprogram instanceを同じoptions builderで二回runすれば同じ列になりますが、同じoptions valueをmoveして一回runしただけでは比較できません。benchmarkはseed固定です。
 
 ### M.3 environment
 
-environment keyはString一件を要求します。Deterministic mapはSome/None constructor、Normalはprocess envのUnicode変換failureをどう扱うかを見ます。`std::env::var`はnon-Unicodeをerrorにします。Deny/capability不足はcapability diagnosticになります。
+environment keyはString一件を要求します。Deterministic mapではSome/None constructorになり、Normalではprocess envのUnicode変換failureをどう扱うかを確認します。`std::env::var`はnon-Unicodeをerrorにします。Deny/capability不足はcapability diagnosticになります。
 
-trace detailへoperation nameだけを出しkeyも出さないならsecret key名も守ります。outcome valueとlocal snapshotにはvalueが現れます。debuggerをtrusted userに限定し、telemetryへsnapshotを自動送信しません。
+trace detailへoperation nameだけを出してkeyを出さないなら、secret key名も守ります。outcome valueとlocal snapshotにはvalueが現れます。debuggerをtrusted userに限定し、telemetryへsnapshotを自動送信しません。
 
 ### M.4 files
 
 read_textはpath Stringを要求し、Deterministic mapからbytesをUTF-8 decodeするかStringとして保持するかsourceを読みます。Normalはfilesystemを読みます。capability名、path root、symlink、file size、encoding errorがfailure code/messageにどう出るかを固定します。
 
-read前にallocation budgetでfile sizeを検査できなければ、大fileをOS memoryへ読み込んだ後にallocate budgetで拒否します。security limitとしては遅いです。metadata lengthまたはstreaming readで先に制限する改善があります。
+read前にallocation budgetでfile sizeを検査できなければ、大きなfileをOS memoryへ読み込んだ後にallocation budgetで拒否することになります。security limitとしては遅いです。metadata lengthまたはstreaming readで先に制限する改善があります。
 
 ### M.5 output
 
 println/printがMachine stdout Stringへappendするならhost OS stdoutへ直接書かずoutcomeで回収できます。deterministic testに向きます。String growthがallocation budgetへcountされるかを見ます。stderr operationがあるか、panic diagnosticだけがstderr空のままかを確認します。
 
-outcome stdout/stderrをexecution crateが実process streamへいつ書くかはV10です。interpreter run自体の副作用とpresentationを分けます。
+outcomeのstdout/stderrをexecution crateが実processのstreamへいつ書くかはV10で扱います。interpreter run自体の副作用とpresentationを分けます。
 
 ### M.6 HostOperation trace
 
-emit detailはoperation名、payloadなしを原則にします。path/key/printed text/random value/timeを含めるとtraceがsecret/large dataになります。debuggingにargumentが必要ならredacted hash、length、classificationをstructuredに持ちます。
+emit detailはoperation名のみとし、payloadを含めないことを原則にします。path/key/printed text/random value/timeを含めると、traceにsecretやlarge dataが含まれることになります。debuggingにargumentが必要なら、redacted hash、length、classificationを構造化して持ちます。
 
-max_trace_eventsへ達した後もhost operation自体は実行します。trace dropがexecution意味を変えないことをtestします。dropped count fieldがないなら利用者はtrace完全性を判断できないため、truncated flag/countを追加する価値があります。
+max_trace_eventsへ達した後も、host operation自体は実行します。traceのdropが実行の意味を変えないことをtestします。dropped count fieldがないと利用者はtraceの完全性を判断できないため、truncated flagやcountを追加する価値があります。
 
 ## N. budget accountingを数式として読む
 
-ResourceUsageの各値がいつ増えるかを式で表します。stepsはcleanup外の`eval_expr`入口回数、peak depthはframe push後の最大frames length、allocation bytesは`allocate(value)`を通ったestimateの累積です。wall timeは`started.elapsed()`がlimitを越えたsafe pointで検出します。
+ResourceUsageの各値がいつ増えるかを式で表します。stepsはcleanup外の`eval_expr`の入口回数、peak depthはframe push後のframes lengthの最大値、allocation bytesは`allocate(value)`を通ったestimateの累積です。wall timeは`started.elapsed()`がlimitを超えたsafe pointで検出します。
 
 ### N.1 step
 
-一つのMIR nodeを同loopで百回評価すれば百step、vectorにdead nodeが千件あっても実行されなければ0stepです。preflight costはusageに入りません。standard operation内部loop、parser recursion、format文字走査は個別eval_exprを呼ばなければ追加stepになりません。
+一つのMIR nodeを同じloopで100回評価すれば100 step、vectorにdead nodeが1000件あっても実行されなければ0 stepです。preflight costはusageに入りません。standard operationの内部loop、parser recursion、formatの文字走査は、個別にeval_exprを呼ばなければ追加stepになりません。
 
-したがってmax_stepsはMIR-node dispatch budgetで、CPU instruction/timeの代理です。list filterはpredicate closureを呼ぶので要素ごとにstepsが増えるが、large string formattingは一nodeで多costになり得ます。wall timeが第二防御になります。
+したがってmax_stepsはMIR-node dispatch budgetであり、CPU instructionやtimeの代理指標です。list filterはpredicate closureを呼ぶため要素ごとにstepsが増えますが、large string formattingは1 nodeで大きなcostになり得ます。wall timeが第二の防御になります。
 
-比較条件はincrement後に`>`か`>=`かを確認します。max_steps=0で最初にerrorというtestから、少なくとも0件許可の意味が分かります。max_steps=NがN nodeを許すかN-1かをboundary tableで固定します。
+比較条件はincrement後に`>`か`>=`かを確認します。max_steps=0で最初にerrorになるというtestから、少なくとも0件許可を意味することが分かります。max_steps=NがN nodeを許すかN-1 nodeまでかをboundary tableで固定します。
 
 ### N.2 call depth
 
-call_function/call_closure/handler bodyがpush前に`frames.len() >= max`を検査します。entryも一frameとして数えます。module binding functionもentry前にdepthを使うが、call終了で0へ戻ります。peak depthはbindingとentryの最大です。
+call_function/call_closure/handler bodyは、push前に`frames.len() >= max`を検査します。entryも1 frameとして数えます。module binding functionもentry前にdepthを使いますが、call終了で0へ戻ります。peak depthはbindingとentryの最大値です。
 
-active pattern/standard callback/parser Map closureもframeを使います。effect handler bodyも使います。native Rust recursionのpattern/graph/parser helperはFrame depthへ出ないため、call depthがすべてのstack overflowを防ぐわけではありません。
+active pattern、standard callback、parser Map closureもframeを使います。effect handler bodyもframeを使います。native Rust recursionを用いるpattern/graph/parser helperはFrame depthに表れないため、call depthがすべてのstack overflowを防ぐわけではありません。
 
 ### N.3 allocation
 
-allocateはvalue estimateをusageへ加え、limit超過ならbudget diagnosticを返します。加算がcheckedかwrapping/saturatingかを確認します。u64 overflowで小さく戻ればlimit bypassになるためchecked/saturatingが必要です。
+allocateはvalue estimateをusageへ加え、limit超過ならbudget diagnosticを返します。加算がcheckedかwrapping/saturatingかを確認します。u64のoverflowで小さい値に戻るとlimit bypassになるため、checkedまたはsaturatingが必要です。
 
-値生成branchのすべてがallocateを通るわけではありません。Identifier clone、binary scalar result、field access clone、pattern bindings、frame slots、stdout growth、trace/snapshot allocationがcountされるかをinventoryします。current metricを「interpreter managed value allocation estimate」と狭く定義します。
+値生成branchのすべてがallocateを通るわけではありません。Identifier clone、binary scalar result、field access clone、pattern bindings、frame slots、stdout growth、trace/snapshot allocationがcountされるかを棚卸しします。current metricは「interpreter managed value allocation estimate」と狭く定義します。
 
 ### N.4 wall time
 
-wall timeはsafe pointでしか検出しません。一つのhost readやformat/parser operationが長時間blockすれば戻るまで超過を検出しません。OS I/O timeout、parser inner safe pointsが別途必要です。Duration::ZERO testは最初safe pointでerrorになります。
+wall timeはsafe pointでしか検出しません。一つのhost readやformat/parser operationが長時間blockすれば、処理が戻るまで超過を検出しません。OS I/O timeoutやparser inner safe pointsが別途必要です。Duration::ZEROのtestは最初のsafe pointでerrorになります。
 
-Instantはmonotonicなのでsystem clock変更に影響されません。deterministic profileでもresource wall timeは実host Instantを使うため、outcome success/failureがmachine loadで変わり得ます。完全再現性が必要ならwall budgetを無効化するかdeterministic virtual step timeへします。
+Instantはmonotonicなので、system clockの変更に影響されません。deterministic profileでもresource wall timeは実hostのInstantを使うため、outcomeのsuccess/failureがmachine loadで変わり得ます。完全な再現性が必要なら、wall budgetを無効化するかdeterministic virtual step timeへ切り替えます。
 
 ### N.5 cancellation
 
 Arc<AtomicBool>はcallerが別threadからstoreできます。Ordering::Relaxedはboolean signalだけで他data synchronizationをしないため十分です。safe point pollingなのでlong host/parser operation中は即応しません。cancel flagはrun開始前trueでも最初safe pointまたはcall前ではなくbodyで検出します。
 
-diagnostic codeをbudget exhaustedと共有するため、UIが「resource limit」表示だけするとuser cancellationを誤ります。message parseではなくreason enumを追加する設計がよいです。cleanup中はcancelを無視し、cleanup後に元cancel errorを返します。
+diagnostic codeをbudget exhaustedと共有するため、UIが「resource limit」とだけ表示するとuser cancellationを誤って伝えてしまいます。message parseではなくreason enumを追加する設計がよいです。cleanup中はcancelを無視し、cleanup後に元のcancel errorを返します。
 
 ### N.6 cleanup budget
 
-cleanupを無制限にすると悪意あるdeferが終了を妨げます。通常budgetをそのまま適用するとresource exhaustion時にcleanupできません。折衷としてmax_cleanup_steps、cleanup wall grace、host access deny、nested defer limitを設けます。outcome usageへcleanup stepsを別計上します。
+cleanupを無制限にすると悪意あるdeferが終了を妨げます。一方で、通常のbudgetをそのまま適用するとresource exhaustion時にcleanupできません。折衷案としてmax_cleanup_steps、cleanup wall grace、host access deny、nested defer limitを設けます。outcomeのusageにはcleanup stepsを別途計上します。
 
-cancel時cleanupが外部I/Oを行う場合、userが即停止を期待する一方resource releaseが必要です。capability/policy別にbest-effort cleanupを設計します。current codeの単一flagはシンプルだが保証範囲を狭く説明します。
+cancel時のcleanupが外部I/Oを行う場合、userは即時の停止を期待する一方で、resource releaseも必要です。capability/policy別にbest-effort cleanupを設計します。current codeの単一flagはシンプルですが、保証範囲を狭く説明します。
 
 ## O. debug state machineを停止理由ごとに読む
 
-debuggerはtrace collectionとinteractive stopの二機能を同じoptionsへ持ちます。trace=trueだけなら停止しません。breakpointがあってcontrollerなしならsnapshotをrecordして評価を続けます。controllerありならeventを送ってresume actionまでblockします。この違いをAPI利用者が理解する必要があります。
+debuggerはtrace collectionとinteractive stopの二つの機能を同じoptionsに持ちます。trace=trueだけなら停止しません。breakpointがありcontrollerがない場合は、snapshotをrecordして評価を続けます。controllerがある場合は、eventを送ってresume actionまでblockします。この違いをAPI利用者が理解する必要があります。
 
 ### O.1 expression breakpoint
 
-`break_expr_ids: BTreeSet<usize>`はIDだけでfunction qualifierがありません。current `maybe_breakpoint`がfunctionを併用せずset membershipだけなら、すべてのfunctionの同IDで停止します。V08でIDがfunction-localと説明したため、debug APIのscope gapです。`FunctionExprBreakpoint { function,id }`へ変える改善があります。
+`break_expr_ids: BTreeSet<usize>`はIDだけでfunction qualifierがありません。current `maybe_breakpoint`がfunctionを併用せずset membershipだけで判定するなら、すべてのfunctionの同じIDで停止します。V08で説明したとおりIDはfunction-localであるため、debug APIのscope gapになっています。`FunctionExprBreakpoint { function,id }`へ変える改善があります。
 
-global IDとして使いたいならproducerがmodule-global stable IDを作る必要があるがcurrent wireではありません。source breakpointの方がfunction scopeをdebug locationから絞れる可能性があります。
+global IDとして使いたいならproducerがmodule-globalなstable IDを作る必要がありますが、current wireではそうなっていません。source breakpointの方が、debug locationからfunction scopeを絞れる可能性があります。
 
 ### O.2 conditional breakpoint
 
-conditional entryもexpr ID、local name、equals stringだけでfunctionを持ちません。local lookupがcurrent frame topから値を取りdisplay equalityします。missing localはcondition falseかerrorかを確認します。一般expression evaluatorを呼ばないためread-onlyだが、display自体がlarge recursive valueでcostを使います。
+conditional entryもexpr ID、local name、equals stringだけでfunctionを持ちません。local lookupはcurrent frame topから値を取り、displayで等価比較します。missing localがcondition falseになるかerrorになるかを確認します。一般的なexpression evaluatorを呼ばないためread-onlyですが、display自体がlarge recursive valueに対してcostを使います。
 
-Float、String escaping、record field order、closure generationがcondition syntaxになります。typed comparisonではありません。`"42"` StringとInt 42のdisplayが同じ`42`なら区別できない可能性があります。conditionにMirValue scalar literalを持つ方が安全です。
+Float、String escaping、record field order、closure generationがそのままcondition syntaxになります。typed comparisonではありません。Stringの`"42"`とIntの42のdisplayが同じ`42`であれば区別できない可能性があります。conditionにMirValue scalar literalを持つ方が安全です。
 
 ### O.3 source breakpoint
 
 source breakpointはpath、line、optional ReadOnlyConditionを持ちます。debug info locationからfunction/expr ID→source file/rangeを探し、workspaceRelativePathを優先するかabsolute pathもmatchするかを見ます。path separator/case/symlink normalizationをconsumerで再び行うかを確認します。
 
-同lineに複数expressionがあればすべてで停止し得ます。column指定はAPIにないです。generated expressionが同spanを共有すればstepが増えます。breakpoint snapshot sourceにはcolumnが入るので表示できるが設定粒度はlineです。
+同じlineに複数のexpressionがあれば、すべてで停止し得ます。column指定はAPIにありません。generated expressionが同じspanを共有すればstepが増えます。breakpoint snapshotのsourceにはcolumnが入るため表示できますが、設定粒度はline単位です。
 
 ### O.4 step mode
 
-Intoは次expression、Overはreference depth以下/同call depth、Outは浅いdepthへ戻るまで等の判定を`step_reference_depth`とframes lengthで行います。modeがstop後resume actionからどう更新されるかを見ます。Continueはbreakpointだけ、Entry stopがいつ起きるかを確認します。
+Intoは次のexpression、Overはreference depth以下または同じcall depth、Outはより浅いdepthへ戻るまで、といった判定を`step_reference_depth`とframes lengthで行います。modeがstop後のresume actionからどう更新されるかを見ます。Continueはbreakpointのみで停止することや、Entry stopがいつ起きるかを確認します。
 
-call/handler/active pattern専用frameがtrace Callを出さなくてもdepthは増えるためstep over behaviorに影響します。module binding初期化中もentry前breakpoint/stepが起きるかをAPI仕様にします。
+call/handler/active pattern専用frameがtrace Callを出さなくてもdepthは増えるため、step over behaviorに影響します。module bindingの初期化中にもentry前のbreakpointやstepが起きるかどうかをAPI仕様として定めます。
 
 ### O.5 pause request
 
-controller.request_pauseはmutex state flagをtrueにし、Machine safe point/`maybe_breakpoint`がtakeします。CondvarへnotifyしないのはMachineがまだrunningでwaitしていないためです。long operationでは次exprまでpauseしません。
+controller.request_pauseはmutexのstate flagをtrueにし、Machineのsafe point/`maybe_breakpoint`がそれをtakeします。Condvarへnotifyしないのは、Machineがまだrunningでありwaitしていないためです。long operationでは次のexprまでpauseしません。
 
-複数pause requestはbooleanでcoalesceします。停止中にpauseを送ってもresume actionではありません。controller misuseをtestします。lock poison時take returns false、stop_and_waitはTerminateへfail-closedします。
+複数のpause requestはbooleanでcoalesceします。停止中にpauseを送ってもresume actionにはなりません。controllerのmisuseをtestします。lock poison時にはtakeがfalseを返し、stop_and_waitはTerminateへfail-closedします。
 
 ### O.6 stop snapshot
 
-snapshotはfunction、expr ID、span、source、stack、localsを持ちます。localsはcurrent frame BTreeMap順でrecursive childrenを作ります。globalsを含むかを確認します。closure capturesがcurrent locals mapにあるため表示されるが、outer frames/globalはstack nameだけかもしれません。
+snapshotはfunction、expr ID、span、source、stack、localsを持ちます。localsはcurrent frameのBTreeMap順でrecursive childrenを作ります。globalsを含むかを確認します。closure capturesはcurrent locals mapにあるため表示されますが、outer frames/globalはstack nameだけかもしれません。
 
 large/cyclic value snapshotはresource riskです。LocalSnapshotはclosure/parserを展開しないためRc cycleを避けます。Array/Record/Constructorは全要素を展開し、max children/depthがありません。debug optionにsnapshot limitを追加する価値があります。
 
 ### O.7 stop_and_wait
 
-event sendが失敗すればTerminate、mutex/condvar poisonもTerminateになります。receiverがeventを受けた後resumeを送らなければworkerは無期限blockします。callerはtimeout/cancelでcontroller.resume(Terminate)を保証する必要があります。Machine wall time budgetはwait中safe pointを回らないため解除しません。
+event sendが失敗すればTerminateとなり、mutex/condvar poisonでもTerminateになります。receiverがeventを受けた後にresumeを送らなければ、workerは無期限にblockします。callerはtimeout/cancelでcontroller.resume(Terminate)を保証する必要があります。Machineのwall time budgetはwait中にsafe pointを回らないため解除しません。
 
-debug session orchestrationはV10/toolingの責務だが、V09 APIのblocking contractとして明記します。Drop時auto-continue/terminateがないならRAII guardを検討します。
+debug session orchestrationはV10/toolingの責務ですが、V09 APIのblocking contractとして明記します。Drop時のauto-continue/terminateがないならRAII guardを検討します。
 
 ### O.8 trace sequence
 
-sequenceはtrace vector length等から単調増加します。maxに達した後eventを捨てるとsequenceも増えないか、内部counterは増えるかを見ます。Breakpoint eventをtraceへ追加する条件、snapshot vectorとの1対1を確認します。
+sequenceはtrace vectorのlength等から単調増加します。maxに達した後にeventを捨てるとsequenceも増えないのか、あるいは内部counterは増えるのかを見ます。Breakpoint eventをtraceへ追加する条件と、snapshot vectorとの1対1の対応を確認します。
 
-Enter/Leaveはerror時もLeaveをemitする`eval_expr` wrapperのsource順です。ただしsafe point/breakpointでerrorになればEnter前なのでpairがありません。Call/Returnもbody error時Return emit後に`flow?`するためpairが残ります。cleanup/Panic/HostOperationがnestedするsequenceをcase studyで追います。
+Enter/Leaveは、error時にもLeaveをemitする`eval_expr` wrapperのsource順です。ただしsafe point/breakpointでerrorになればEnter前のためpairがありません。Call/Returnもbodyのerror時にReturnをemitした後に`flow?`するため、pairが残ります。cleanup/Panic/HostOperationがnestedするsequenceをcase studyで追います。
 
 ## P. debug source mapとstackの接続
 
-`source_location`はdebug info sources/locationsからfunction名とMIR IDに合うentryを探します。source IDからpathを得てstart line/columnを返します。V08 producerがfunctionごとに同じIDを使うためfunction scope条件が不可欠です。
+`source_location`はdebug infoのsources/locationsからfunction名とMIR IDに合うentryを探します。source IDからpathを得てstart line/columnを返します。V08 producerがfunctionごとに同じIDを使うため、function scope条件が不可欠です。
 
 ### P.1 path choice
 
@@ -1315,19 +1315,19 @@ reproducible artifactのrelative pathとlocal debuggerのabsolute fileを結ぶw
 
 ### P.2 line/column trust
 
-consumerはdebug payloadのstartLine/startColumnを信頼し、lineStarts/source contentから再検算しません。untrusted current-schema artifactが不正lineを入れてもexecution semanticsには影響しないがUI misdirectionが起きます。source spanとdebug range整合validatorを追加できます。
+consumerはdebug payloadのstartLine/startColumnを信頼し、lineStarts/source contentから再検算しません。untrusted current-schema artifactが不正なlineを入れてもexecution semanticsには影響しませんが、UI misdirectionが起きます。source spanとdebug rangeの整合validatorを追加できます。
 
-source breakpointはlineだけでmatchし、span byteを使いません。debug payloadがないprogramではsource breakpointは作動せず、expr ID breakpointは使えます。run_config accessorと同様、debug info存在をcallerが先に確認できます。
+source breakpointはlineだけでmatchし、span byteを使いません。debug payloadがないprogramではsource breakpointは作動せず、expr ID breakpointは使えます。run_config accessorと同様、debug infoの存在をcallerが先に確認できます。
 
 ### P.3 stack timing
 
-`attach_stack`が最上位run error後に呼ばれるが、call_functionはbody resultを得たあとframeをpopし、その後`flow?`でerrorを伝播するsource順なら、errorが上がるたびframeがpopされ、最上位にはstackが空になる可能性があります。一方`eval_expr`内at_expr function位置は残ります。unit testにnested stack assertionがないため、full call stack保持は未保証として扱います。
+`attach_stack`は最上位のrun error後に呼ばれますが、call_functionがbody resultを得たあとでframeをpopし、その後`flow?`でerrorを伝播するsource順であれば、errorが上がるたびにframeがpopされ、最上位ではstackが空になる可能性があります。一方、`eval_expr`内のat_exprのfunction位置は残ります。unit testにnested stack assertionがないため、full call stackの保持は未保証として扱います。
 
-改善するならcall_functionがerrorへstack frameをprependしてからpopする、またはdiagnostic生成時にMachine frames snapshotを付けます。二重attachを避けます。debugger stackとdiagnostic stackを同じhelperで固定します。
+改善するなら、call_functionがerrorへstack frameをprependしてからpopするか、diagnostic生成時にMachineのframes snapshotを付けます。二重attachを避けます。debugger stackとdiagnostic stackを同じhelperで固定します。
 
 ### P.4 current_expr
 
-frame.current_exprはeval_expr lookup後に更新され、child評価中はchild ID、戻っても親へ復元しないsource可能性があります。error後stackのcurrent exprが最深childを示すのは有用だが、Leave時親へ戻すdebug steppingには影響します。stack frame current expression semanticsを「現在/最後に評価した」のどちらか明記します。
+frame.current_exprはeval_exprのlookup後に更新されてchild評価中はchild IDになり、戻っても親へ復元しないsource上の可能性があります。error後のstackのcurrent exprが最深childを示すのは有用ですが、Leave時に親へ戻すdebug steppingには影響します。stack frameのcurrent expression semanticsを「現在/最後に評価した」のどちらなのか明記します。
 
 recursive eval前にparent IDを保存/restoreする設計ならtraceとstackが一致します。current sourceをtestでcharacterizeします。
 
@@ -1337,29 +1337,29 @@ mutation harnessは外部fuzzerなしで常設でき、build artifact一つでpa
 
 ### Q.1 seedの性質
 
-seedはcurrent schema/producer/targetとfunctions空です。未変異ならloaderは`function_unresolved`を返します。成功programをseedにしないため、mutationの多くはJSON/schema入口で止まり、deep evaluator/prelink branchへ届きにくいです。
+seedはcurrent schema/producer/targetを持ち、functionsが空です。未変異ならloaderは`function_unresolved`を返します。成功programをseedにしないため、mutationの多くはJSON/schemaの入口で止まり、deep evaluator/prelink branchへ届きにくいです。
 
-複数seed corpusとしてvalid scalar、deep graph、all practical variants、active pattern、debug、module binding、standard operationを持つとcoverageが広がります。mutation後にrunまで行うharnessも別に作るが、host Deny、strict budget、catch_unwind、timeoutを設定します。
+複数のseed corpusとしてvalid scalar、deep graph、all practical variants、active pattern、debug、module binding、standard operationを持つとcoverageが広がります。mutation後にrunまで行うharnessも別に作りますが、host Deny、strict budget、catch_unwind、timeoutを設定します。
 
 ### Q.2 mutation operator
 
 1〜8 byte XORはlengthを変えません。truncation、insertion、duplicate key、huge number/string/vector、UTF-8 boundary、deep nestingを生成しにくいです。structured JSON mutationとraw byte mutationを併用します。ID/referenceだけを変えるsemantic mutatorはprelink/evaluatorへ到達しやすいです。
 
-PRNG stateはiterationを加えrotateします。platform usize差でindex結果が32/64bit異なる可能性を確認します。cross-platform corpus reproducibilityが必要ならu64 modulo lengthを明示します。
+PRNG stateはiterationを加えてrotateします。platformのusizeの差により、index結果が32/64bitで異なる可能性を確認します。cross-platform corpus reproducibilityが必要ならu64 modulo lengthを明示します。
 
 ### Q.3 catch_unwindの範囲
 
-catchは`load_json`だけを包みます。allocation abort、stack overflow、process abortは必ずcatchできるとは限りません。panic hookがstderrへ出す可能性もあります。Rust panic=unwind build前提です。sanitizer/Miri/AFL/libFuzzerを補完します。
+catchは`load_json`だけを包みます。allocation abort、stack overflow、process abortは必ずcatchできるとは限りません。panic hookがstderrへ出力する可能性もあります。Rustのpanic=unwind buildが前提です。sanitizer/Miri/AFL/libFuzzerを補完します。
 
-assert result.is_okだけなのでloaderが全入力を誤ってOkにしてもfuzzはpassします。panic-free contractだけを測ります。valid/invalid classification、error code stability、no excessive time/memoryは別oracleが必要です。
+assertがresult.is_okだけなので、loaderが全入力を誤ってOkにしてもfuzzはpassします。panic-free contractだけを測ります。valid/invalid classification、error code stability、no excessive time/memoryには別のoracleが必要です。
 
 ### Q.4 iteration count
 
-default10,000、traceでは100を使います。100 passはquick smokeで、coverage completenessを示しません。CI tierごとに100、10k、long-running corpusを分けます。benchmark同様出力schemaへseed/version/corpus hash/elapsedを足すと比較しやすいです。
+defaultでは10,000、traceでは100を使います。100 passはquick smokeであり、coverage completenessを示しません。CI tierごとに100、10k、long-running corpusを分けます。benchmarkと同様、出力schemaへseed/version/corpus hash/elapsedを足すと比較しやすいです。
 
 ## R. benchmark harnessを測定学として読む
 
-micro benchmarkはperformance regressionの入口だが、測定setupを理解せずp50/p95だけ比べると誤ります。programはscenarioごとに一度loadし、runを30回測ります。load/prelink costはelapsedに入りません。options/Machineは各run新規です。
+micro benchmarkはperformance regressionの入口ですが、測定setupを理解せずp50/p95だけ比べると誤ります。programはscenarioごとに一度loadし、runを30回測ります。load/prelink costはelapsedに入りません。options/Machineは各runで新規です。
 
 ### R.1 scalar chain
 
@@ -1367,321 +1367,321 @@ micro benchmarkはperformance regressionの入口だが、測定setupを理解�
 
 ### R.2 recursive call
 
-depth20のnamed function recursionはframe push/pop、name lookup、condition/binaryを測ります。max depth256内です。tail call optimizationはないです。depthを上げた別scenarioでbudget境界を測れるが、benchmarkは成功pathだけです。
+depth20のnamed function recursionはframe push/pop、name lookup、condition/binaryを測ります。max depth256内です。tail call optimizationはありません。depthを上げた別のscenarioでbudget境界を測れますが、benchmarkは成功pathだけです。
 
 ### R.3 closure capture
 
-base30をimmutable captureし12を加えるclosureはcapture slot clone、closure allocate、indirect callを測ります。mutable/recursive closureは別unit testにあるがbenchmarkしません。generationとRc overheadを含みます。
+base30をimmutable captureして12を加えるclosureは、capture slot clone、closure allocate、indirect callを測ります。mutable/recursive closureは別のunit testにありますが、benchmarkしません。generationとRc overheadを含みます。
 
 ### R.4 pattern heavy
 
-64armの最後にmatchするためlinear worst-like scanを測ります。pattern literal/bindingsは小さいです。decision tree optimizationが入ればsteps/timeが変わります。guard、record/slice/active patternは含みません。
+64個のarmの最後にmatchするため、linear worst-like scanを測ります。pattern literal/bindingsは小さいです。decision tree optimizationが入れば、steps/timeが変わります。guard、record/slice/active patternは含みません。
 
 ### R.5 allocation
 
-512 integer array literalでnested JSON literal parsing、MirValue vector、estimateを測ります。実allocator byteとusage estimateは一致しません。scenario名string_array_allocationでも実sourceを見てString要素があるか確認し、名前を盲信しません。
+512要素のinteger array literalで、nested JSON literal parsing、MirValue vector、estimateを測ります。実allocatorのbyte数とusage estimateは一致しません。scenario名がstring_array_allocationであっても、実sourceを見てString要素があるか確認し、名前を盲信しません。
 
 ### R.6 operation dispatch
 
-round_toはStdApiId preflightをload時に済ませ、runではcall operation、string match、numeric helperを測ります。registryが巨大化したときmatch codegen性能のbaselineになります。host accessはないです。
+round_toはStdApiId preflightをload時に済ませ、runではcall operation、string match、numeric helperを測ります。registryが巨大化したときのmatch codegen性能のbaselineになります。host accessはありません。
 
 ### R.7 deterministic I/O
 
-environment map一件を読みます。capability/HostMode branch、BTreeMap lookup、Option constructor allocationを測ります。real OS I/Oではないためfilesystem/network latency benchmarkではありません。
+environment mapから1件を読み込みます。capability/HostMode branch、BTreeMap lookup、Option constructor allocationを測ります。real OS I/Oではないため、filesystem/network latency benchmarkではありません。
 
 ### R.8 trace comparison
 
-trace off/onはscalar size50を使います。同じartifactだが別measure callでloadし、machine noiseがあります。debug traceがResourceUsageを変えないunit assertionと、wall overheadをp50/p95で観測します。trace vector allocationはusage allocation_bytesにcountされないため、memory overhead metricには現れません。
+trace off/onはscalar size50を使います。同じartifactですが別のmeasure callでloadしており、machine noiseがあります。debug traceがResourceUsageを変えないことはunit assertionで確認し、wall overheadはp50/p95で観測します。trace vector allocationはusage allocation_bytesにcountされないため、memory overhead metricには現れません。
 
 ### R.9 percentile
 
-valuesをunstable sortし、index`((len-1)*p).div_ceil(100)`を取ります。30 samplesのp50/p95 indexを手計算し、一般的nearest-rank定義と比較します。warmupを捨てず最初runも含みます。JITはないがOS cache/allocator warmupが影響します。
+valuesをunstable sortし、indexとして`((len-1)*p).div_ceil(100)`を取ります。30 samplesのp50/p95 indexを手計算し、一般的なnearest-rank定義と比較します。warmupを捨てず、最初のrunも含みます。JITはありませんが、OS cache/allocator warmupが影響します。
 
 ### R.10 JSON output
 
-schema、scenario、samples、p50/p95、steps、allocation、traceを持ちます。machine/OS/Rust version、commit、interpreter versionがないため異machine比較には情報不足です。benchmark runnerが外側で環境metadataを付けるかを確認します。数値閾値がないためcommand successとschema/scenario集合をV09 evidenceに使い、性能改善のpass/failには使いません。
+schema、scenario、samples、p50/p95、steps、allocation、traceを持ちます。machine/OS/Rust version、commit、interpreter versionがないため、異なるmachine間の比較には情報不足です。benchmark runnerが外側で環境metadataを付けるかを確認します。数値閾値がないため、command successとschema/scenario集合をV09 evidenceに使い、性能改善のpass/failには使いません。
 
 ## S. test suiteをassertion単位で読む
 
-16 unit testと1 integration testは広いが、5,735行すべてを均等に通すわけではありません。test名、fixture、assertion、通過しないbranchを対応付けます。test countではなく契約coverageを読みます。
+16件のunit testと1件のintegration testは広範囲にわたりますが、5,735行すべてを均等に通すわけではありません。test名、fixture、assertion、通過しないbranchを対応付けます。test countではなく契約coverageを読みます。
 
 ### S.1 scalar block
 
-`scalar_blockを実行する`はcurrent envelopeをloadし、20/22 literal、binary addition、block tailを実行してvalue/exit42をassertします。schema→prelink→Machine→scalar evaluator→outcomeの最小vertical sliceです。trace、usage exact、overflowは別testです。
+`scalar_blockを実行する`はcurrent envelopeをloadし、20と22のliteral、binary addition、block tailを実行してvalue/exit 42をassertします。schema→prelink→Machine→scalar evaluator→outcomeの最小vertical sliceです。trace、usage exact、overflowは別のtestです。
 
 ### S.2 dangling/native
 
-`danglingとnativeをpreflight拒否する`という名前でも表示されたfixtureはdangling binary assertionだけか、source全体を確認します。test名に複数機能があってassertionが一方だけなら証拠を過大評価しません。dead nativeは後の専用testとintegration fixtureが補います。
+`danglingとnativeをpreflight拒否する`という名前であっても、表示されたfixtureがdangling binaryのassertionだけかどうか、source全体を確認します。test名に複数機能が含まれていてもassertionが一方だけであれば、証拠を過大評価しません。dead nativeは後の専用testとintegration fixtureが補います。
 
 ### S.3 budget/breakpoint
 
-一test内でmax steps0、expr breakpoint、debug trace/stepとbaseline value/usage等価、call depth0、allocation0、wall zero、pre-cancelをassertします。breakpoint snapshot内容の全field、trace上限、cleanupは別testです。
+1つのtest内で、max steps 0、expr breakpoint、debug trace/stepとbaselineのvalue/usage等価性、call depth 0、allocation 0、wall zero、pre-cancelをassertします。breakpoint snapshot内容の全field、trace上限、cleanupは別のtestです。
 
-debugged usageがbaselineと同じというassertionはtrace/breakpoint bookkeepingをResourceUsageへ加算しないcontractを固定します。実memory/time overheadがない意味ではありません。
+debugged usageがbaselineと同じであるというassertionは、trace/breakpoint bookkeepingをResourceUsageへ加算しないcontractを固定します。実memory/time overheadがないという意味ではありません。
 
 ### S.4 controller
 
-worker thread、event receiver、completion channelで停止を検証します。stop reason/expr ID、resume前未完了、Continue後valueをassertします。StepOver/Out、Terminate、receiver drop、lock poison、pause requestは未保証です。timeout一秒はflaky riskがあるがdeadlock検出に必要です。
+worker thread、event receiver、completion channelで停止を検証します。stop reason/expr ID、resume前の未完了状態、Continue後のvalueをassertします。StepOver/Out、Terminate、receiver drop、lock poison、pause requestは未保証です。1秒のtimeoutにはflaky riskがありますが、deadlock検出に必要です。
 
 ### S.5 conditional/source breakpoint
 
-conditionalはparameter input42、equals42で一snapshot、value不変、locals表示をassertします。false condition、missing local、String/Int display collisionは未検証ということです。source breakpointはdebug schema fixtureを直接作りrelative path/line→source snapshotをassertします。複数function同IDやpath mismatchは未検証ということです。
+conditionalでは、parameter input 42、equals 42の条件で1つのsnapshot、value不変、locals表示をassertします。false condition、missing local、String/Int display collisionは未検証です。source breakpointではdebug schema fixtureを直接作り、relative path/line→source snapshotをassertします。複数functionでの同IDやpath mismatchは未検証です。
 
 ### S.6 cast/format/binary
 
-castはsigned/unsigned0bit error、signed/unsigned128bit successということです。負からunsigned、overflow、float/pointer castを網羅しません。formatはpadding、hex uppercase、float precision、escaped brace success、arg不足、String hex errorを確認します。checked additionはi64代表5値直積25caseをRust checked_addと比較し、他operator/widthは未保証です。
+castはsigned/unsignedの0bit errorと128bit successを確認します。負数からunsignedへの変換、overflow、float/pointer castは網羅しません。formatはpadding、hex uppercase、float precision、escaped braceのsuccessと、arg不足、String hexのerrorを確認します。checked additionはi64の代表5値の直積25caseをRustのchecked_addと比較しており、他のoperator/widthは未保証です。
 
 ### S.7 deterministic host
 
-environment operationのcanonical ID、capability、Deterministic map、traceを使い二run value/trace一致、secret value非包含をassertします。time/random/file/Normal/Deny、secret key非包含は別途必要です。options closureが毎回同host stateを作るため再現性を保証します。
+environment operationのcanonical ID、capability、Deterministic map、traceを使い、2回のrunでvalue/traceが一致することと、secret valueが含まれないことをassertします。time/random/file/Normal/Denyやsecret key非包含の検証は別途必要です。options closureが毎回同じhost stateを作るため、再現性を保証します。
 
 ### S.8 forged ID/pointer
 
-forged StdApiIdはknown nameでもoperation unresolved、raw pointer typeはpointer unsupportedをassertします。ID collisionやalias println、nested pointer label、return/paramだけpointer等を全て試しません。preflightはexpr.tyを見るためfunction return typeだけPtrでexprがUnitなら拒否するかを確認します。
+forged StdApiIdはknown nameであってもoperation unresolved、raw pointer typeはpointer unsupportedになることをassertします。ID collisionやalias println、nested pointer label、return/paramだけpointerのケースなどはすべては試しません。preflightはexpr.tyを見るため、function return typeだけがPtrでexprがUnitの場合に拒否するかを確認します。
 
 ### S.9 mutable/recursive closure
 
-一testにmutable capture二callでouter x=3と、recursive closure depth5で5の二fixtureがあります。immutable capture snapshot、Rc cycle leak、call depth failureは未検証ということです。具体ID graphが大きく、source change時snapshot保守costがあるがend-to-end valueを固定します。
+1つのtestに、mutable captureの2回callでouter x=3となるfixtureと、recursive closureのdepth 5で5となるfixtureの2つがあります。immutable capture snapshot、Rc cycle leak、call depth failureは未検証です。具体ID graphが大きく、source change時のsnapshot保守costはありますが、end-to-end valueを固定します。
 
 ### S.10 propagate
 
-nested let initializerのErr(7)がfunction境界まで短絡し、42 tailを無視することをassertします。Ok/Some/None、qualified user constructor collision、defer併用は未検証ということです。FlowをRust errorと分ける主要証拠です。
+nested let initializerのErr(7)がfunction境界まで短絡し、tailの42を無視することをassertします。Ok/Some/None、qualified user constructor collision、defer併用は未検証です。FlowをRust errorと分ける主要証拠です。
 
 ### S.11 cycle/dead native
 
-self-tail cycleをcontrol invalid、false branchのLLVM IRをnative unsupportedにします。cycleはroot/self一種で、mutual/dead cycle/deep chainは未検証ということです。dead nativeはwhole-program preflightのreachability-independent性を保証します。
+self-tail cycleをcontrol invalid、false branchのLLVM IRをnative unsupportedとします。cycleはroot/selfの1種のみで、mutual/dead cycle/deep chainは未検証です。dead nativeはwhole-program preflightのreachability-independent性を保証します。
 
 ### S.12 cancel cleanup
 
-低max steps、mutable x、defer assignを持つblockをrunしbudget codeとCleanup trace存在をassertします。x最終値はoutcomeにないためcleanupのassignment完了まで直接assertしません。cleanup中allocation/call/wall、nested order、cleanup errorは未保証です。
+低いmax steps、mutable x、defer assignを持つblockをrunし、budget codeとCleanup traceの存在をassertします。xの最終値はoutcomeに含まれないため、cleanupのassignment完了までは直接assertしません。cleanup中のallocation/call/wall、nested order、cleanup errorは未保証です。
 
 ### S.13 unsupported fixtures
 
-四実fileのexact codeをassertします。fixture内容のschema current、path、deadnessをreviewします。testはerror message、function/span、no side effectをassertしません。loader fail-closedのartifact-level regressionとして価値があります。
+4つの実fileのexact codeをassertします。fixture内容のschema current、path、deadnessをreviewします。testはerror message、function/span、no side effectをassertしません。loader fail-closedのartifact-level regressionとして価値があります。
 
 ### S.14 coverage gap
 
-専用testが不足する主要領域はeffect handler、active pattern、module binding、parser runtime、standard operation registry全対応、function duplicate/empty、active duplicate、trace truncation、step modes/pause/terminate、diagnostic nested stack、varargs、immutable assignment、record rest、slice exact、regex semanticsです。原稿はbranchを説明する際、これらをunit passへ算入しません。
+専用testが不足している主要領域は、effect handler、active pattern、module binding、parser runtime、standard operation registry全対応、function duplicate/empty、active duplicate、trace truncation、step modes/pause/terminate、diagnostic nested stack、varargs、immutable assignment、record rest、slice exact、regex semanticsです。本書ではbranchを説明する際、これらをunit passに算入しません。
 
 ## T. 変更ガイド——MIR variantを追加する
 
-新variant追加はcontractsとfrontendだけでなくinterpreterの六箇所以上へ波及します。support inventory、`expr_references`、preflight policy、`eval_expr_kind`、value/allocation/display、tests/unsupported fixture/benchmarkを更新します。debug traceとresource safe pointは共通wrapperを通る限り自動だが、variant内部loop/callは追加accountingが必要です。
+新しいvariantの追加は、contractsとfrontendだけでなくinterpreterの六箇所以上に波及します。support inventory、`expr_references`、preflight policy、`eval_expr_kind`、value/allocation/display、tests/unsupported fixture/benchmarkを更新します。debug traceとresource safe pointは共通wrapperを通る限り自動ですが、variant内部のloop/callには追加のaccountingが必要です。
 
 ### T.1 support levelを先に決める
 
-Practical、Experimental、NativeUnsupportedのどれかを決め、inventory labelとpreflightを一致させます。ExperimentalSupportedを表すenumがないなら追加するか、unsupportedならevaluator branchをreachableにしません。source commentへfeature gate/authorityを書きます。
+Practical、Experimental、NativeUnsupportedのどれにするかを決め、inventory labelとpreflightを一致させます。ExperimentalSupportedを表すenumがない場合は追加するか、unsupportedの場合はevaluator branchをreachableにしません。source commentにfeature gate/authorityを書きます。
 
 ### T.2 child references
 
-variantが持つ全MirExprIdを`expr_references`へ返します。optional、statement/pattern内部、handler entry等を忘れません。duplicate childは許すか、cycle検査が意味上のloopを誤拒否しない表現かを確認します。graph property testへvariantを追加します。
+variantが持つすべてのMirExprIdを`expr_references`で返します。optional、statement/pattern内部、handler entryなどを忘れないようにします。duplicate childを許すか、およびcycle検査が意味上のloopを誤って拒否しない表現になっているかを確認します。graph property testにvariantを追加します。
 
 ### T.3 evaluator
 
-child評価順、short circuit、Flow伝播、allocation、type mismatch code、program panic、unsupported codeを決めます。Rust panic/unwrapを避けます。large inner workにはsafe pointを追加します。host accessならcapability/HostMode/trace redactionを設計します。
+childの評価順、short circuit、Flow伝播、allocation、type mismatch code、program panic、unsupported codeを決めます。Rustのpanic/unwrapを避けます。large inner workにはsafe pointを追加します。host accessを伴う場合は、capability/HostMode/trace redactionを設計します。
 
 ### T.4 consumer parity
 
-LLVM backendや他engineが同variantをどう扱うかV11以降を検索します。MIR interpreterだけのdesugaringで意味が違わないかをcase fixtureで比較します。execution orchestrationがsupport inventoryをroutingに使うならversionとfallback policyを更新します。
+LLVM backendやほかのengineが同じvariantをどう扱うか、V11以降を検索します。MIR interpreterだけのdesugaringによって意味が変わらないかを、case fixtureで比較します。execution orchestrationがsupport inventoryをroutingに使う場合は、versionとfallback policyを更新します。
 
 ### T.5 schema rollout
 
-new wire variantはold consumerがcurrent schemaのままUnknownへ畳む可能性があります。実行意味に必須ならschema versionを上げます。producer/consumer rollout、cache invalidation、future rejection traceを更新します。optional variantでもdead code preflightがwhole artifactを拒否するpolicyを考慮します。
+新しいwire variantは、old consumerがcurrent schemaのままUnknownに畳み込む可能性があります。実行意味に必須であれば、schema versionを上げます。producer/consumer rollout、cache invalidation、future rejection traceを更新します。optional variantであっても、dead code preflightがwhole artifactを拒否するpolicyを考慮します。
 
 ## U. 変更ガイド——standard operationを追加する
 
-canonical pathとStdApiIdをcontracts/manifestで定義し、frontendがcallee/callへIDを付け、interpreter registered listとdispatch branchを同時更新します。name aliasが必要ならcanonical helperへ明示します。string nameだけでacceptしません。
+canonical pathとStdApiIdをcontracts/manifestで定義し、frontendがcallee/callにIDを付け、interpreterのregistered listとdispatch branchを同時に更新します。name aliasが必要な場合は、canonical helperに明示します。string nameだけではacceptしません。
 
 ### U.1 argument contract
 
-arity、MirValue shapes、error code、result typeをbranchで検査します。typecheckerが保証してもuntrusted artifactを扱います。composite resultはallocateを通します。callback closureならcall depth/Flow/error semanticsを決めます。
+arity、MirValue shapes、error code、result typeをbranchで検査します。typecheckerが保証していても、untrusted artifactを扱います。composite resultはallocateを通します。callback closureを扱う場合は、call depth/Flow/error semanticsを決めます。
 
 ### U.2 purityとhost
 
-pure operationかhost operationかを分類します。hostならcapability ID、Normal/Deterministic/Deny behavior、Const profile、trace redactionを実装します。Deterministicに合理的modelがないoperationはDenyするかvirtual resourceをoptionsへ追加します。
+pure operationかhost operationかを分類します。host operationの場合は、capability ID、Normal/Deterministic/Denyの各behavior、Const profile、trace redactionを実装します。Deterministicに合理的なmodelがないoperationは、Denyとするかvirtual resourceをoptionsに追加します。
 
 ### U.3 registry drift test
 
-registered名集合をiterateし、各canonical ID/nameがpreflightを通る最小call fixtureを生成します。dispatch branchの存在をcompile-timeに列挙できなければ代表args factoryを持ちます。逆にdispatch branchのnameがregistered集合へあることもassertします。
+registered名の集合をiterateし、各canonical ID/nameについてpreflightを通る最小のcall fixtureを生成します。dispatch branchの存在をcompile-timeに列挙できない場合は、代表args factoryを持ちます。逆に、dispatch branchのnameがregistered集合に含まれることもassertします。
 
 ### U.4 docs/benchmark
 
-operation categoryごとに一vertical testを置き、high-cost/new host operationはbenchmark scenarioを追加します。benchmark schema/scenario変更をhandoffへ記録します。operationの機能一覧で本文量を埋めず、代表的contractと共通patternを説明します。
+operation categoryごとに1つのvertical testを置き、high-cost/new host operationにはbenchmark scenarioを追加します。benchmarkのschema/scenario変更はhandoffに記録します。operationの機能一覧で本文量を埋めるのではなく、代表的なcontractと共通patternを説明します。
 
 ## V. 変更ガイド——value、budget、debugを拡張する
 
 ### V.1 MirValue variant
 
-new valueはdisplay、estimated bytes、PartialEq、snapshot children、pattern、format、binary/cast、host serializationを更新します。reference/cycleを持つならDebug/equality/snapshotが無限再帰しないようにします。Rc/Weak ownershipとdrop testを用意します。
+新しいvalueを追加する際は、display、estimated bytes、PartialEq、snapshot children、pattern、format、binary/cast、host serializationを更新します。reference/cycleを持つ場合は、Debug/equality/snapshotが無限再帰しないようにします。Rc/Weakのownershipとdrop testを用意します。
 
-Pointerを追加する場合はtarget-aware memory model、allocation/provenance/alignment/lifetime、unsafe policyを先に設計し、preflight pointer rejectionを解除します。単なるu64 address variantで済ませません。
+Pointerを追加する場合は、target-aware memory model、allocation/provenance/alignment/lifetime、unsafe policyを先に設計したうえで、preflightのpointer rejectionを解除します。単なるu64 address variantでは済ませません。
 
 ### V.2 ResourceBudget dimension
 
-parser nodes、output bytes、trace bytes、cleanup steps等を追加するならbudgetとusageの両struct、safe points、diagnostic reason、benchmark JSON、execution options mappingを更新します。既定値と0境界、saturation、cleanup behaviorをtestします。
+parser nodes、output bytes、trace bytes、cleanup stepsなどを追加する場合は、budgetとusageの両struct、safe points、diagnostic reason、benchmark JSON、execution options mappingを更新します。既定値、0境界、saturation、cleanup behaviorをtestします。
 
-既存diagnostic codeを維持しstructured dimension fieldを追加すればtool互換性を保てます。message parsing依存を減らします。wall timeはDurationをserializeしないoptions internalなのでCLI config mappingがV10にあります。
+既存のdiagnostic codeを維持しつつstructured dimension fieldを追加すれば、tool互換性を保てます。message parsingへの依存を減らします。wall timeはDurationをserializeしないoptions internalなので、CLI config mappingはV10にあります。
 
 ### V.3 Debug breakpoint key
 
-expr IDだけからfunction+IDへ変更する場合、API type、CLI/protocol、snapshot、testを更新します。source breakpoint column/module/path remapも設計します。old caller向けdeprecated constructorを用意できるが、ambiguous global ID semanticsを続けません。
+expr IDのみからfunction+IDへ変更する場合は、API type、CLI/protocol、snapshot、testを更新します。source breakpointのcolumn/module/path remapも設計します。old caller向けのdeprecated constructorは用意できますが、ambiguous global ID semanticsは続けません。
 
 ### V.4 snapshot limits
 
-max depth、max children、max string bytesをDebugOptionsへ追加し、truncated markerをLocalSnapshotへ持ちます。budget usageとdebug overheadを分けます。secret redaction callback/field policyを導入する場合、condition equalityはredacted値で行わずoriginal read-only valueをtyped比較します。
+max depth、max children、max string bytesをDebugOptionsに追加し、truncated markerをLocalSnapshotに持ちます。budget usageとdebug overheadを分けます。secret redactionのcallback/field policyを導入する場合は、condition equalityをredacted値で行わず、originalのread-only valueをtyped比較します。
 
 ### V.5 controller lifecycle
 
-session guard DropでTerminateを送る、stop timeout、async channel、multiple observersを検討します。MachineがCondvar wait中にcancellation/wall timeをpollできるtimed waitも必要です。debug wait時間をexecution wall budgetへ含めるか除外するかを明示します。
+session guardのDropでTerminateを送る仕組みや、stop timeout、async channel、multiple observersを検討します。MachineがCondvar wait中にcancellation/wall timeをpollできるtimed waitも必要です。debug wait時間をexecution wall budgetに含めるか除外するかを明示します。
 
 ## W. failure triageを症状から逆引きする
 
 ### W.1 `schema_unsupported`
 
-artifact header versionを確認しproducer binary/version、cache生成時刻を記録します。consumer upgradeかrecompileを選びます。body fieldを手で削ってcurrent versionへ書き換えません。target contract mismatchはcontrol invalidなので別laneです。
+artifact header versionを確認し、producer binary/versionとcache生成時刻を記録します。consumerのupgradeかrecompileを選びます。body fieldを手で削ってcurrent versionに書き換えません。target contract mismatchはcontrol invalidなので別laneです。
 
 ### W.2 `control_invalid`
 
-messageからmalformed JSON、producer/target、duplicate function/ID、cycle、arity、capture/assignment等を分類します。load時ならartifact graph、run時ならdynamic value/slotを見ます。同codeが広いためfunction/expr/spanの有無が手掛かりになります。
+messageから、malformed JSON、producer/target、duplicate function/ID、cycle、arity、capture/assignmentなどを分類します。load時ならartifact graph、run時ならdynamic value/slotを見ます。このcodeは対象範囲が広いため、function/expr/spanの有無が手掛かりになります。
 
 ### W.3 `expr_unresolved`
 
-function body、child reference、runtime eval lookupのどこかをmessageで分けます。wire expr vectorとID→index mapをdumpし、producerのpostorderやID relocationを確認します。別function IDを参照していないかを見ます。
+function body、child reference、runtime eval lookupのどこで起きたかをmessageから切り分けます。wire expr vectorとID→index mapをdumpし、producerのpostorderやID relocationを確認します。別function IDを参照していないかも見ます。
 
 ### W.4 `operation_unresolved`
 
-callee name、std_api_id、runtime_call_id、registered list、canonical alias、dispatch branchを比較します。known name+wrong IDならforgery/drift、correct ID+unregisteredならfrontend/interpreter version mismatch、registered+branchなしなら二registry driftです。
+callee name、std_api_id、runtime_call_id、registered list、canonical alias、dispatch branchを比較します。既知のnameに対して誤ったIDが指定されていればforgeryまたはdrift、正しいIDがunregisteredであればfrontendとinterpreterのversion mismatch、registeredであるのにdispatch branchがなければ2つのregistry間のdriftです。
 
 ### W.5 `variant/native/pointer/ffi/unsafe unsupported`
 
-support inventoryとpreflightを照合し、dead codeでも拒否するpolicyを利用者へ説明します。execution engineを変える判断はV10で行い、interpreter内でskip/fallbackしません。artifactを別targetで再生成できるか確認します。
+support inventoryとpreflightを照合し、dead codeであっても拒否するpolicyであることを利用者へ説明します。execution engineを変更する判断はV10で行い、interpreter内でskipやfallbackは行いません。あわせて、artifactを別targetで再生成できるかも確認します。
 
 ### W.6 `type_contract_missing`
 
-expr.ty空欄ならload時、runtime value shape/arityならeval時です。frontend typed dump、MIR expression、actual MirValueを比較します。手編集artifactだけでなくstandard operation registryの期待shape driftも疑います。
+expr.tyが空欄であればload時、runtime valueのshapeやarityの不整合であればeval時の失敗です。frontendのtyped dump、MIR expression、実際のMirValueを比較します。手動で編集したartifactだけでなく、standard operation registryが期待するshapeのdriftも疑います。
 
 ### W.7 `program.panic`
 
-function/expr/span/stack、trace Panic/Enter/Leave、stdout/stderr、cleanup eventsを保存します。language-level panic、overflow/index、match nonexhaustive、host file failureをmessageで分類します。Rust process panicではないことを確認します。
+function、expr、span、stack、traceのPanic/Enter/Leave、stdout/stderr、cleanup eventsを保存します。language-level panic、overflow/index、match nonexhaustive、host file failureのいずれかをmessageで分類し、Rust process panicではないことを確認します。
 
 ### W.8 `budget_exhausted`
 
-messageのdimension/cancel、usage values、budget options、trace最後のexpr、cleanup eventsを記録します。stepsはnode dispatch、allocationはestimate cumulativeであるため実CPU/heapと直接比較しません。debug wait/host blockでwall超過の場合safe point検出遅延を考えます。
+messageのdimension/cancel、usage values、budget options、traceの最後のexpr、cleanup eventsを記録します。stepsはnode dispatch基準、allocationはestimateの累積値であるため、実CPUや実heapと直接比較しません。debug waitやhost blockによってwallを超過した場合は、safe pointの検出遅延を考慮します。
 
 ### W.9 breakpointが止まらない
 
-debug info存在、path/line、workspace-relative、function/expr location、condition local/display、controller channelを確認します。expr IDがfunction-localで同ID他functionへ止まる逆問題も見ます。trace=trueだけではinteractive stopしません。
+debug infoの有無、path/line、workspace-relativeの扱い、function/expr location、conditionのlocal/display、controller channelを確認します。expr IDがfunction-localであるため、同じIDを持つ別のfunctionで停止してしまう逆の問題も確認します。trace=trueにしただけではinteractive stopしません。
 
 ### W.10 runが戻らない
 
-debug controller wait、long host I/O、parser recursion、cleanup infinite loop、while safe point/cancelのどれかを切り分けます。thread stackとlast traceを読みます。cancellationはdebug Condvar waitや一node内operationを即中断しません。
+debug controller wait、長時間のhost I/O、parser recursion、cleanupのinfinite loop、whileのsafe point/cancelのいずれかを切り分けます。thread stackと最後のtraceを確認します。cancellationは、debugのCondvar waitや1つのnode内のoperationを即座には中断しません。
 
 ## X. ケーススタディ
 
 ### X.1 support inventoryをroutingに使う
 
-execution orchestratorがartifactをscanし、inventoryでPracticalだけならMIR engineを選ぶとします。PerformCallはinventory上unsupportedなのでLLVMへrouteする一方、direct `load_json`なら実行できます。この不一致を許すとengine選択で挙動が変わります。
+execution orchestratorがartifactをscanし、inventory上でPracticalのみであればMIR engineを選ぶとします。PerformCallはinventory上unsupportedであるためLLVMへrouteされる一方、`load_json`を直接呼ぶ場合は実行できます。この不一致を許すと、engine選択によって挙動が変わってしまいます。
 
-解決にはinventoryを実preflight policyから生成するか、`ExecutableMirProgram::supports(bytes)`がloadと同じvalidatorを使います。experimental opt-in optionを追加する場合、load APIへpolicyを渡し、default fail-closedとtestを固定します。V10は表を独自複製しません。
+この問題を解決するには、inventoryを実際のpreflight policyから生成するか、`ExecutableMirProgram::supports(bytes)`がloadと同じvalidatorを使うようにします。experimental opt-in optionを追加する場合は、load APIへpolicyを渡し、デフォルトをfail-closedにしてtestで固定します。V10では表を独自に複製しません。
 
 ### X.2 resource-safe parser service
 
-untrusted sourceを`std.parse.run`で処理するserviceを考えます。Machine steps/wall/allocationだけではparser内部backtrackingやinput sizeを十分countしない可能性があります。RunConfig ParseLimits fieldsが実適用されるか確認し、未適用ならparser evaluatorへinput/depth/backtrack/node countersを実装します。
+untrusted sourceを`std.parse.run`で処理するserviceを考えます。Machineのsteps、wall、allocationだけでは、parser内部のbacktrackingやinput sizeを十分にcountできない可能性があります。RunConfigのParseLimits fieldsが実際に適用されるかを確認し、未適用であればparser evaluatorへinput/depth/backtrack/node countersを実装します。
 
-HostMode Deny、capabilities空、max output/trace/snapshot、cancel token、load size上限を設定します。fuzz corpusへdeep combinator/zero progress/Unicode escapeを加えます。MIR schema validationだけでuntrusted source安全性を主張しません。
+HostModeをDeny、capabilitiesを空にし、max output/trace/snapshot、cancel token、load sizeの上限を設定します。fuzz corpusにはdeep combinator、zero progress、Unicode escapeを加えます。MIR schema validationだけをもってuntrusted sourceに対する安全性を主張しません。
 
 ### X.3 deterministic test runner
 
-time、random、environment、filesを固定し、profile Deterministic、capabilitiesを最小集合にします。program、options seed/maps、interpreter version、MIR hashをtest artifactへ記録します。二run value/stdout/stderr/trace/usageを比較します。
+time、random、environment、filesを固定し、profileをDeterministic、capabilitiesを最小集合にします。program、optionsのseed/maps、interpreter version、MIR hashをtest artifactへ記録します。そのうえで、2回のrunのvalue、stdout、stderr、trace、usageを比較します。
 
-wall timeだけ実host依存なので閾値を十分大きくするかdeterministic modeで無効化します。debug traceにsecret payloadを入れず、outcome value/test event logのredaction policyを別にします。benchmark p50は再現性assertへ使いません。
+wall timeだけは実hostに依存するため、閾値を十分大きくするか、deterministic modeで無効化します。debug traceにはsecret payloadを入れず、outcome valueとtest event logのredaction policyを分けます。benchmarkのp50は再現性のassertには使いません。
 
 ### X.4 cancellationとdefer cleanup
 
-長loopにfile handle release deferがあるとします。cancel flagを別threadからsetし、次safe pointでbudget code/message cancel、blockがcleanup laneへ入ります。cleanup中safe pointはskipするがhost/file close operationのcapabilityとbudget挙動を確認します。
+長いloopにfile handleを解放するdeferがあるとします。別threadからcancel flagをsetすると、次のsafe pointでbudget codeとcancelのmessageにより中断され、blockがcleanup laneへ入ります。cleanup中はsafe pointをskipしますが、host/file close operationにおけるcapabilityとbudgetの挙動を確認します。
 
-cleanupが失敗した場合primary cancelを保持するdiagnostic chainingが必要です。interactive debuggerが停止中ならcancelだけでCondvarを起こさないためcontroller Terminateも送ります。V10 runnerが二signalを統括します。
+cleanupが失敗した場合にprimary cancelを保持するためのdiagnostic chainingが必要です。interactive debuggerが停止中であれば、cancelだけではCondvarを起こさないため、controllerのTerminateも送ります。V10のrunnerがこの2つのsignalを統括します。
 
 ### X.5 source breakpoint across workspace
 
-artifactは`src/main.reml` relative path、debuggerは`/work/project/src/main.reml` absoluteを持ちます。current exact matchで止まらないならexecution optionsへworkspace root/remapを渡します。artifact自体を書き換えずconsumer mapping layerで解決します。
+artifactは`src/main.reml`のようなrelative pathを持ち、debuggerは`/work/project/src/main.reml`のようなabsolute pathを持ちます。現在のexact matchで止まらない場合は、execution optionsへworkspace rootやremapを渡します。artifact自体は書き換えず、consumer側のmapping layerで解決します。
 
-同名relative pathを持つdependency moduleを区別するためmodule/source IDもkeyへ含めます。lineだけで複数exprへ止まるのでUIは最初/全てpolicyを決めます。expr ID breakpointをfallbackにする場合functionを含めます。
+同名のrelative pathを持つdependency moduleを区別するため、module/source IDもkeyへ含めます。line指定だけでは複数のexprで止まるため、UI側で最初だけ止めるか全てで止めるかのpolicyを決めます。expr ID breakpointをfallbackにする場合は、functionも併せて含めます。
 
 ### X.6 nested stack diagnostic
 
-main→parse→callback→panicのcaseで期待stackを設計します。current frame pop順でstackが失われるなら、error生成時snapshotまたは各call boundary prependへ修正します。function/expr/spanとdebug source locationを各frameへ付けます。
+main→parse→callback→panicのcaseで、期待するstackを設計します。現在のframe pop順でstackが失われるなら、error生成時にsnapshotを取る方式、または各call boundaryでprependする方式へ修正します。各frameには、function/expr/spanとdebug source locationを付けます。
 
-testはexact order、panic location、no duplicate、cleanup frame、active/effect handler frameをassertします。trace Call/Returnとstackを照合します。stack表示を直す変更はprogram semanticsを変えないがdebug schema/outcome contractへ影響します。
+testでは、exact order、panic location、重複がないこと（no duplicate）、cleanup frame、active/effect handler frameをassertします。また、traceのCall/Returnとstackを照合します。stack表示を直す変更はprogram semanticsを変えませんが、debug schemaやoutcome contractへ影響します。
 
 ### X.7 regex pattern correctness
 
-source `/^ab+$/`を期待するのにruntime containsなら文字列`xx^ab+$yy`がmatchし得ます。仕様がregexなら実engineを導入し、pattern compileをload/prelinkで行いExecutableProgramへcompiled formを置きます。compile errorはcontrol/type contract、input no-matchはNoneで分けます。
+sourceが`/^ab+$/`を期待しているのにruntimeがcontainsで判定していると、文字列`xx^ab+$yy`がmatchし得ます。仕様がregexであれば実engineを導入し、pattern compileをload/prelinkで行ってExecutableProgramへcompiled formを置きます。compile errorはcontrol/type contract、inputのno-matchはNoneとして区別します。
 
-regex complexityをresource budgetへ統合し、Unicode/capture/flagsをshared contractで表します。Practical support前にfuzz/timeout testを置きます。単にcrateを追加してcontainsを置換しません。
+regex complexityをresource budgetへ統合し、Unicode/capture/flagsをshared contractで表します。Practical supportとする前に、fuzz/timeout testを置きます。単にcrateを追加してcontainsを置換するだけの対応は行いません。
 
 ### X.8 recursive closure leak
 
-benchmark binaryを大量loopしprocess RSSが増える場合、self Rc cycleを疑います。Closure capture self slotをWeakにする、Machine drop時にknown recursive slotsをUnitへclearする、arena/GCを導入する案を比較します。
+benchmark binaryを大量にloopさせてprocess RSSが増える場合は、self Rc cycleを疑います。Closureがcaptureするself slotをWeakにする案、Machineのdrop時にknown recursive slotsをUnitへclearする案、arena/GCを導入する案を比較します。
 
-Weakならcall時upgrade failureをdiagnosticにします。closureがMachine外outcomeへ出るかを見ます。allocation usageへlive/cumulativeを分け、leak regression testをprocess/instrumented allocatorで行います。
+Weakを使う場合は、call時のupgrade failureをdiagnosticにします。closureがMachine外のoutcomeへ出るかも確認します。allocation usageをliveとcumulativeに分け、leak regression testをprocessまたはinstrumented allocatorで行います。
 
 ### X.9 module binding failure isolation
 
-binding aがhost environment、bがpanic、entryがpureとします。Machineはaをglobalへ入れbで失敗しentryへ進みません。outcome valueなしだがhost operation/trace/usageは残ります。次runは新Machineなのでaを再評価します。
+binding aがhost environment、bがpanic、entryがpureであるとします。Machineはaをglobalへ入れたあとbで失敗し、entryへは進みません。outcome valueはありませんが、host operation、trace、usageは残ります。次のrunは新しいMachineで行うため、aを再評価します。
 
-module initをexactly once process-wideにcacheする変更はhost side effect、failure retry、capability/options差を変えます。ExecutableProgramへglobalsを移さず、execution orchestratorのcache policyとしてversion/options keyを設計します。
+module initをprocess-wideにexactly onceでcacheするように変更すると、host side effect、failure retry、capability/optionsの差による挙動が変わります。ExecutableProgramへglobalsを移さず、execution orchestratorのcache policyとしてversion/options keyを設計します。
 
 ### X.10 operation registry generation
 
-contracts manifestからcanonical path、ID、arity/value schema、purity/capability、deterministic adapterをcode generateします。interpreterはgenerated registryからpreflight/dispatch skeletonを使い、handwritten semantics functionを登録します。missing functionをcompile errorにできます。
+contracts manifestから、canonical path、ID、arity/value schema、purity/capability、deterministic adapterをcode generateします。interpreterはgenerated registryのpreflight/dispatch skeletonを使い、handwrittenのsemantics functionを登録します。これにより、missing functionをcompile errorにできます。
 
-ただし標準operationの複雑overload/parser/test toolingを一つのgeneric schemaへ押し込みません。generated metadataとhandwritten matcherの境界を明確にし、artifact schema/versionを管理します。
+ただし、標準operationの複雑なoverload、parser、test toolingを1つのgeneric schemaへ押し込むことはしません。generated metadataとhandwritten matcherの境界を明確にし、artifactのschema/versionを管理します。
 
 ## Y. 読者実習
 
-第一に、scalar programのbodyからrecursive evaluation順を紙に書き、stepsとallocation estimateを予測します。実outcomeと比較し、どのvalue branchがallocateを通らないか特定します。trace on/offでusageが同じ理由を説明します。
+第一に、scalar programのbodyからrecursive evaluationの順序を紙に書き、stepsとallocation estimateを予測します。実際のoutcomeと比較し、どのvalue branchがallocateを通らないかを特定します。traceのon/offでusageが同じになる理由を説明します。
 
-第二に、duplicate ID、dangling child、self cycle、dead LLVM IRを一つずつartifactへ入れ、どのgate/codeが最初に返るか記録します。二不正を同時に入れdiagnostic priorityも確認します。loaderがprocess panicしないことをassertします。
+第二に、duplicate ID、dangling child、self cycle、dead LLVM IRを一つずつartifactへ入れ、どのgate/codeが最初に返るかを記録します。二つの不正を同時に入れてdiagnostic priorityも確認します。loaderがprocess panicしないことをassertします。
 
-第三に、mutable/immutable captureを同じprogramで比較しouter localの最終値を観測します。recursive closureのslot graphをRc矢印で描きます。Weak/cycle cleanup案を提案します。
+第三に、mutable/immutable captureを同じprogramで比較し、outer localの最終値を観測します。recursive closureのslot graphをRcの矢印で描きます。Weak/cycle cleanup案を提案します。
 
 第四に、全pattern variantのvalue/match/bindingsをtable testにします。record余分field、slice Restなし余分中央、qualified constructor衝突、nonliteral range、regex metacharacterを重点にcurrent behaviorをcharacterizeします。
 
-第五に、Perform/Handle/Resumeの最小artifactを作り、inventory、preflight、evaluator結果を比較します。resume、abort、return entry、unhandled、nested same-name handlerをtestします。support policyを変更せず事実を記録します。
+第五に、Perform/Handle/Resumeの最小artifactを作り、inventory、preflight、evaluatorの結果を比較します。resume、abort、return entry、unhandled、nested same-name handlerをtestします。support policyは変更せず、事実を記録します。
 
-第六に、Deterministic hostでtime二回、random三回、environment/fileを実行し、二run一致、trace payload非包含、capability不足、Denyを比較します。Normal modeはsandbox temp resourceだけで試しcleanupします。
+第六に、Deterministic hostでtimeを二回、randomを三回、environment/fileを実行し、二回のrunの一致、traceへのpayload非包含、capability不足、Denyを比較します。Normal modeはsandboxのtemp resourceだけで試し、cleanupします。
 
-第七に、steps/call/allocation/wall/cancel各境界をlimit-1/limit/limit+1でtable化します。nested deferを加えcleanup trace/order、usage counting、secondary failureを観測します。
+第七に、steps/call/allocation/wall/cancelの各境界をlimit-1/limit/limit+1でtable化します。nested deferを加え、cleanup trace/order、usage counting、secondary failureを観測します。
 
-第八に、二functionがともにexpr ID 0を持つartifactでexpression breakpointを設定し、停止scopeを確認します。source breakpoint、conditional、StepOver/Out、Pause/Terminate、receiver dropも試します。debug threadを必ずresume/terminateします。
+第八に、二つのfunctionがともにexpr ID 0を持つartifactでexpression breakpointを設定し、停止scopeを確認します。source breakpoint、conditional、StepOver/Out、Pause/Terminate、receiver dropも試します。debug threadは必ずresume/terminateします。
 
 第九に、fuzz harnessのseedをvalid scalarへ変えた別実験を作り、structured ID mutationを追加します。100/10kでerror code分布とpanicを記録します。production fileは変更せず調査packetへ結果を残します。
 
-第十に、benchmark JSONを二回取得しsteps/allocation/scenario/schemaは比較し、p50/p95は環境揺らぎとして記録します。interpreter version/commit/environment metadata追加案を作ります。
+第十に、benchmark JSONを二回取得してsteps/allocation/scenario/schemaを比較し、p50/p95は環境揺らぎとして記録します。interpreter version/commit/environmentのmetadata追加案を作ります。
 
 ## Z. 用語と最終不変条件
 
-**prelink**はwire name/ID参照を実行用indexへ解決しgraph validityを検査する段階です。machine code linkではありません。**preflight**はprogram全体がinterpreter support/policy範囲内か実行前に検査します。dead codeも対象です。
+**prelink**はwire name/ID参照を実行用indexへ解決し、graph validityを検査する段階です。machine code linkではありません。**preflight**はprogram全体がinterpreterのsupport/policy範囲内かを実行前に検査します。dead codeも対象です。
 
-**slot identity**は複数name/closureが同じmutable cellを共有する同一性です。値cloneとは違います。**frame**は一call/handler bodyのlocal slotsとcurrent exprを持ちます。**global**はmodule binding値のslotでrun-localです。
+**slot identity**は複数のname/closureが同じmutable cellを共有する同一性です。値のcloneとは異なります。**frame**は一つのcall/handler bodyのlocal slotsとcurrent exprを持ちます。**global**はmodule binding値のslotであり、run-localです。
 
-**Flow**はContinue/Return/Propagate/EffectAbort/Resume/Panicというlanguage control、**MirDiagnostic**は外部へ報告するfailureです。private control付きdiagnosticは二API shapeを橋渡ししserializationされません。
+**Flow**はContinue/Return/Propagate/EffectAbort/Resume/Panicというlanguage control、**MirDiagnostic**は外部へ報告するfailureです。private control付きdiagnosticは二つのAPI shapeを橋渡しし、serializationされません。
 
 **resource budget**はstep dispatch、frame depth、value allocation estimate、wall timeの上限です。実CPU命令、native stack、live heapの完全測定ではありません。**safe point**はbudget/cancel/debugをpollできるexpression境界です。
 
-**deterministic host**は時刻、乱数、file、environmentをvirtual stateから返し再現可能にします。authorityはcapabilitiesとmode/profileの組合せであり、frontend metadataではありません。**redaction**はtraceへsecret payloadを入れないことで、outcome/debug全体がsecret-freeという意味ではありません。
+**deterministic host**は時刻、乱数、file、environmentをvirtual stateから返すことで再現可能にします。authorityはcapabilitiesとmode/profileの組合せであり、frontend metadataではありません。**redaction**はtraceへsecret payloadを入れないことを指し、outcome/debug全体がsecret-freeであるという意味ではありません。
 
 **trace**は上限付きevent列、**breakpoint snapshot**は停止地点のstack/locals/source、**controller**は別threadからpause/resumeする同期handleです。controller待機はbudget safe pointを回さないblocking stateです。
 
 本巻で確定した不変条件は、current schema/producer/target、非空unique function、ID/reference/cycle validity、whole-program unsupported preflight、exact call arity、frame/slot評価、four-dimensional budget、module binding before entry、debug/outcome収束です。
 
-非保証も明確です。全MIR variantがPracticalではありません。effect inventoryとreachable evaluatorは一致しません。varargs arity、runtime immutability、record/slice/regexの完全仕様、active/effect/parser全branch、native stack/load resource limit、full diagnostic stack、function-scoped expr breakpoint、cleanup resource bound、Rc cycle解放はcurrent evidenceから完全保証できません。trait dictionary arityはE005/E006/E008/E010〜E012の範囲で保証し、未試験のcarrier形へ一般化しません。
+非保証も明確です。全MIR variantがPracticalではありません。effect inventoryとreachable evaluatorは一致しません。varargs arity、runtime immutability、record/slice/regexの完全仕様、active/effect/parser全branch、native stack/load resource limit、full diagnostic stack、function-scoped expr breakpoint、cleanup resource bound、Rc cycle解放はcurrent evidenceからは完全に保証できません。trait dictionary arityはE005/E006/E008/E010〜E012の範囲で保証し、未試験のcarrier形へは一般化しません。
 
 ## AA. 結語
 
 MIR interpreterの価値は、JSONをswitch文で評価できることだけではありません。transport artifactを実行可能programへ変える前に構造とsupportを検査し、実行中は値とcontrolを型のあるstateとして持ち、host authorityとresource/debug policyを外から注入し、成功も失敗も観測可能なoutcomeへ戻すことにあります。
 
-その設計を正しく読むには、loader passを安全性証明へ広げすぎず、budget数字を実memory保証と誤認せず、inventory labelをevaluator behaviorと照合し、test一件を全branch保証へ数えない姿勢が必要です。本巻は正常scalarだけでなくdead native、forged ID、cycle、cancel cleanup、secret redaction、debug blocking、experimental effect gapを同じsource-level精度で扱ったということです。
+その設計を正しく読むには、loader passを安全性証明へ広げすぎず、budgetの数値を実memory保証と誤認せず、inventory labelをevaluator behaviorと照合し、test一件を全branchの保証と見なさない姿勢が必要です。本巻では正常scalarだけでなく、dead native、forged ID、cycle、cancel cleanup、secret redaction、debug blocking、experimental effect gapを同じsource-levelの精度で扱いました。
 
 次巻では、このengine APIを外側から選び、run config、cache、target、artifact、AOT/ORC/Wasm/WASI、fallback policyを統括するexecution layerを読みます。V09が渡すのは、成功値だけではありません。拒否理由、usage、trace、breakpoint、profile、versionを含む、engineとしての完全な観測結果です。
 
@@ -1689,53 +1689,53 @@ MIR interpreterの価値は、JSONをswitch文で評価できることだけで�
 
 MIR interpreterはcompilerの「簡易実行器」ではありません。frontend/backendの共有契約を実際の値へ移すreference consumerであり、unsupported/native/host/resource/debugの境界を最も明示的に観測できる場所です。ここで意味が曖昧ならLLVM backendとの差を比較する基準も失います。
 
-一方、reference consumerという言葉も全仕様実装を意味しません。support inventory、preflight、evaluator、testsの差を見れば、Practical subset、experimental code、明示拒否、未検証branchが混在します。完全解説はその混在を平らな「対応済み」へ塗り替えず、どの層が何を保証するかを記録します。
+一方、reference consumerという言葉も全仕様実装を意味しません。support inventory、preflight、evaluator、testsの差を見れば、Practical subset、experimental code、明示拒否、未検証branchが混在しています。完全解説はその混在を平らな「対応済み」へ塗り替えず、どの層が何を保証するかを記録します。
 
 その記録があれば、新variantやoperationを追加するとき、loaderだけ通して安心せず、graph、state、budget、debug、host、consumer parityへ手を伸ばせます。障害時にもprocess panic、artifact invalid、program panic、capability denial、budget cancel、debug waitを別原因として切り分けられます。これが本巻の到達点です。
 
 ## AB. source fileを責務の帯に分ける
 
-`lib.rs`は5,700行を超えるため、先頭から末尾へ一度読むだけではstandard operationの長いmatchに中心設計が埋もれます。実務では責務の帯へ分け、変更目的に合う帯から隣接contractへ広げます。
+`lib.rs`は5,700行を超えるため、先頭から末尾まで一度読むだけではstandard operationの長いmatchに中心設計が埋もれてしまいます。実務では責務の帯へ分け、変更目的に合う帯から隣接するcontractへ広げます。
 
 ### AB.1 interface帯
 
 先頭約750行にはwire loader用struct、support inventory、value/parser/closure、diagnostic、resource、trace/debug、host/options/outcome、executable programが並びます。ここはpublic APIと長寿命data modelの帯です。field追加はserde/API/testへ広く影響します。
 
-まずderiveとvisibilityを見ます。MirValueはSerializeでない、MirDiagnostic/Outcome/Trace/SnapshotはSerialize、optionsはruntime inputでSerializeを必須にしない等、boundaryが異なります。Debug/PartialEqの手動実装はsecret/cycle/identity policyを表します。doc commentが少ないfieldは本文のowner/default/authority ledgerで補います。
+まずderiveとvisibilityを見ます。MirValueはSerializeではなく、MirDiagnostic/Outcome/Trace/SnapshotはSerializeであり、optionsはruntime inputのためSerializeを必須にしないなど、boundaryが異なります。Debug/PartialEqの手動実装はsecret/cycle/identity policyを表します。doc commentが少ないfieldは本文のowner/default/authority ledgerで補います。
 
 ### AB.2 load/prelink帯
 
 約750〜1180行は`load_json`、accessor、preflight、target validation、function prelink、reference enumeration、cycle detection、diagnostic position helperです。artifactが実行stateを持つ前のpure/mostly-pure validation帯で、fuzzの主対象です。
 
-この帯を変更するときはerror orderとfail-closed性を守ります。`load_json`途中でHostModeやfilesystemへ触れません。prelink resultはimmutable programに格納し、runごとに再validationしない前提になるため、wire dataを後からmutateできないownershipが重要です。
+この帯を変更するときはerror orderとfail-closed性を守ります。`load_json`の途中でHostModeやfilesystemへ触れません。prelink resultはimmutable programに格納し、runごとに再validationしない前提となるため、wire dataを後からmutateできないownershipが重要です。
 
 ### AB.3 Machine core帯
 
 約1180〜2400行はMachine state、run/call/module init、eval wrapper、expr match、literal/inline/block/call/closure/effect/matchです。language semanticsとresource/debug hookが交差する最重要帯です。
 
-`eval_expr_kind`へbranchを足すとき、子を`value`か`eval_expr`のどちらで呼ぶかがFlow伝播を左右します。`value`がReturn/Propagateをどう包むかを確認します。結果をallocateするか、Flow::Continueへ直接置くかがusageを変えます。at_exprを使えば位置が付くがMirDiagnostic::newだけではfunction/ID/spanが欠けます。
+`eval_expr_kind`へbranchを足すとき、子を`value`か`eval_expr`のどちらで呼ぶかがFlow伝播を左右します。`value`がReturn/Propagateをどう包むかを確認します。結果をallocateするか、Flow::Continueへ直接置くかがusageを変えます。at_exprを使えば位置が付きますが、MirDiagnostic::newだけではfunction/ID/spanが欠けます。
 
 ### AB.4 standard operation帯
 
-約2400〜3580行はnamed standard operationsの大きなdispatchです。domainごとにhelperへ分割されず一matchに集中するため、registry drift、review conflict、file可読性が課題になります。parse/test toolingのbranchが特に大きいです。
+約2400〜3580行は、named standard operationsの大きなdispatchです。domainごとにhelperへ分割されず1つのmatchに集中しているため、registry drift、review conflict、fileの可読性が課題になります。特にparse/test toolingのbranchが大きいです。
 
-分割するなら`call_parse_operation`等が`Option<Result<...>>`またはregistry dispatchを返し、unknownとargument errorを区別します。Machine mutable borrow、function/expr context、allocate/host helperを渡すAPIを設計します。単に別fileへ移すだけでもsource map/target inventoryを更新します。
+分割するなら、`call_parse_operation`などが`Option<Result<...>>`またはregistry dispatchを返し、unknownとargument errorを区別します。また、Machineのmutable borrow、function/expr context、allocate/host helperを渡すAPIを設計します。単に別fileへ移すだけでも、source map/target inventoryを更新します。
 
 ### AB.5 host/resource/debug帯
 
-約3580〜3960行はhost_time/read/env/random、value/expr/slot/bind/assign、allocate/safe_point/budget/emit/breakpoint/source/stackです。policyと観測の帯で、language variant追加からも呼ばれます。
+約3580〜3960行は、host_time/read/env/random、value/expr/slot/bind/assign、allocate/safe_point/budget/emit/breakpoint/source/stackです。policyと観測の帯であり、language variantの追加処理からも呼ばれます。
 
-budget check順、cleanup mode、trace limit、breakpoint condition、controller waitを変更すると全式へ影響します。focused testsだけでなくscalar baseline equivalence、cancel cleanup、deterministic host、debug concurrencyを再実行します。host helperはpayloadをdiagnostic/traceへ含める前にredaction reviewします。
+budget check順、cleanup mode、trace limit、breakpoint condition、controller waitを変更すると、すべての式へ影響します。focused testsだけでなく、scalar baseline equivalence、cancel cleanup、deterministic host、debug concurrencyも再実行します。host helperは、payloadをdiagnostic/traceへ含める前にredaction reviewを行います。
 
 ### AB.6 parser/value helper帯
 
 約3960〜5260行はparser evaluator、literal/binary/cast/format、registered operation list、test event、small parsers、test matcher、pattern matcher、ID helperです。shared contractとstandard library semanticsを手作業で再現する帯で、drift riskが高いです。
 
-helperがOptionを返すとmalformedとno-matchが同じになる場合があります。untrusted artifactに対してResultへすべき箇所を分類します。numeric width、format spec、Unicode、pattern qualified nameはspecと照合します。
+helperがOptionを返すと、malformedとno-matchが同じ扱いになる場合があります。untrusted artifactに対してResultを返すようにすべき箇所を分類します。numeric width、format spec、Unicode、pattern qualified nameはspecと照合します。
 
 ### AB.7 tests帯
 
-末尾約500行はJSON fixtureを直接作るunit testsです。helper `program`がschema/producer/targetを毎回正しく付け、loadを必ず通します。fixtureが大きいtestはbranch coverageが高い一方、field rename差分が読みにくいです。小helperでliteral/identifier/callを組み立てても、production serializerと同じbugを共有しないようgolden fileも併用します。
+末尾の約500行は、JSON fixtureを直接作るunit testsです。helper `program`がschema/producer/targetを毎回正しく付け、loadを必ず通します。fixtureが大きいtestはbranch coverageが高い一方、field rename時の差分が読みにくいです。小さなhelperでliteral/identifier/callを組み立てても、production serializerと同じbugを共有しないようgolden fileも併用します。
 
 ## AC. 不変条件をassertionへ変換する
 
@@ -1743,19 +1743,19 @@ helperがOptionを返すとmalformedとno-matchが同じになる場合があり
 
 ### AC.1 loader property
 
-任意accepted programについて、全function name unique、functions非empty、全expr type nonempty、ID unique、body/child resolved、graph acyclic、preflight supported、std ID/name canonicalです。`validate()` helperをpublic/privateに抽出しload resultへdebug_assertできます。
+任意のaccepted programについて、全function nameがunique、functionsが非empty、全expr typeがnonempty、IDがunique、body/childがresolved、graphがacyclic、preflightがsupported、std ID/nameがcanonicalです。`validate()` helperをpublic/privateに抽出し、load resultに対してdebug_assertできます。
 
-任意bytesについてloadはpanicしない、成功ならpropertyを満たします。fuzzerは成功resultにvalidatorを再適用します。size/depth上限を導入したらbounded time/memoryもpropertyにします。
+任意のbytesについてloadはpanicせず、成功した場合はpropertyを満たします。fuzzerは成功したresultにvalidatorを再適用します。size/depth上限を導入したら、bounded time/memoryもpropertyにします。
 
 ### AC.2 evaluation determinism
 
-HostMode::Deterministic、同program/options/argsならvalue、exit、stdout/stderr、diagnostic code/message/location、usage、trace、breakpointsが同じです。ただし wall time budgetで片方だけfailureにならない条件を設定します。interpreter versionも同じです。
+HostMode::Deterministicで同じprogram/options/argsであれば、value、exit、stdout/stderr、diagnostic code/message/location、usage、trace、breakpointsが同じになります。ただし、wall time budgetで片方だけfailureにならない条件を設定します。interpreter versionも同じです。
 
-Debug controllerのinteractive timingはtrace順へ影響しないかを比較します。pause request時点はnondeterministicなので除外/recordします。BTreeMap orderとfunction vector orderを固定します。
+Debug controllerのinteractive timingがtrace順へ影響しないかを比較します。pause request時点はnondeterministicなので除外/recordします。BTreeMap orderとfunction vector orderを固定します。
 
 ### AC.3 debug non-interference
 
-controllerなしtrace/breakpoint/stepを有効にしてもprogram value、stdout/stderr、diagnostic、semantic usageがbaselineと同じです。既存testはscalar一件でvalue/usageを確認します。closure/host/effect/cleanupでもproperty化します。
+controllerなしでtrace/breakpoint/stepを有効にしても、program value、stdout/stderr、diagnostic、semantic usageはbaselineと同じです。既存testはscalar 1件でvalue/usageを確認していますが、closure/host/effect/cleanupでもproperty化します。
 
 interactive Terminateは意図的に意味を変えます。Breakpoint snapshot生成によるallocation budget非計上はcontractとして明記します。condition readはslotをmutateしません。
 
@@ -1763,19 +1763,19 @@ interactive Terminateは意図的に意味を変えます。Breakpoint snapshot�
 
 登録済みdeferは各block exitで逆順に一回ずつ実行します。normal、return、propagate、panic、type error、budget、cancel、effect abort/resumeをparameterized testにします。static defers/defer_lifo/runtime registrationの組合せも含みます。
 
-cleanup secondary failure時のexpected diagnosticを決めます。nested blockはinner reverse後outer reverseということです。unregistered conditional deferを実行しないことを検証します。現在のstatic list policyが違えば仕様gapを先に解決します。
+cleanup secondary failure時のexpected diagnosticを決めます。nested blockではinner reverseの後にouter reverseの順になります。unregistered conditional deferを実行しないことを検証します。現在のstatic list policyが違えば、仕様gapを先に解決します。
 
 ### AC.5 scope identity
 
-immutable captureはsnapshot、mutable captureはshared slot、parameter shadowはnew slot、global/local shadow、match guard false bindings rollback、block scope exitをtestします。assignment immutable偽造artifactをどう扱うか期待を決めます。
+immutable captureはsnapshot、mutable captureはshared slot、parameter shadowはnew slotになることに加え、global/local shadow、match guard false bindings rollback、block scope exitをtestします。assignment immutable偽造artifactをどう扱うかについても、期待動作を決めます。
 
-Rc recursive closureは値を返し、program drop後cycleが残らない/許容するpolicyをmemory testで測ります。Closure equalityをlanguageから使わないならpublic exposureを狭めます。
+Rc recursive closureは値を返し、program drop後にcycleが残らないか、あるいは許容するかのpolicyをmemory testで測ります。Closure equalityをlanguageから使わないなら、public exposureを狭めます。
 
 ### AC.6 pattern algebra
 
 各patternについてsuccess bindings、failure None、malformed Errを分けます。OR first success、Binding merge、record rest/exact、slice rest/exact、range bound invalid、regex semantics、qualified constructor、active partial/totalをtable/property testにします。
 
-guard false後locals mapだけでなくmutable slot side effectsをどう扱うか仕様化します。通常、guard effectはrollbackしないためtestで観測を固定します。
+guardがfalseになった後、locals mapだけでなくmutable slot side effectsをどう扱うかも仕様化します。通常、guard effectはrollbackしないため、testで観測結果を固定します。
 
 ### AC.7 effect algebra
 
@@ -1791,19 +1791,19 @@ canonical operation metadataからregistered/dispatch/capability/deterministic s
 
 ### AD.1 `max_output_bytes`追加patch
 
-ResourceBudget/Usageへfield、Machine stdout/stderr append helper、host/println/test eventとの境界、budget diagnostic reasonを確認します。String value allocationとoutput bufferを二重countするかを決めます。既定値、zero、UTF-8 byte vs char、cleanup中outputをtestします。
+ResourceBudget/Usageへのfield追加、Machineのstdout/stderr append helper、host/println/test eventとの境界、budget diagnostic reasonを確認します。String value allocationとoutput bufferを二重countするかを決めます。既定値、zero、UTF-8 byte vs char、cleanup中のoutputをtestします。
 
-InterpreterOutcome schemaはRust API serialize shapeが変わります。execution wrapper/CLI/benchmarkへfieldを出すかを確認します。debug trace detailはoutputでないです。Deny hostでもpure printlnがMachine bufferへ書くならcapability policyを定めます。
+InterpreterOutcome schemaでは、Rust APIのserialize shapeが変わります。execution wrapper/CLI/benchmarkへfieldを出すかを確認します。debug trace detailはoutputではありません。Deny hostでもpure printlnがMachine bufferへ書くなら、capability policyを定めます。
 
 ### AD.2 `Sleep` operation追加patch
 
-Normal modeでthread sleepを許すとcancel/wall safe pointを長時間pollできません。Deterministic modeではvirtual monotonic timeを進め即時return、Deny拒否にします。capability time、Const profile、duration validation/overflow、trace payload redactionを実装します。
+Normal modeでthread sleepを許すと、cancel/wall safe pointを長時間pollできません。Deterministic modeではvirtual monotonic timeを進めて即時returnし、Denyでは拒否します。capability time、Const profile、duration validation/overflow、trace payload redactionを実装します。
 
 wall budgetをsleep前にremainingと比較し、cancel-aware condvar/parkを使います。benchmarkに実sleepを入れずvirtual scenarioを置きます。operation ID/name registryを同期します。
 
 ### AD.3 source breakpoint column追加patch
 
-SourceBreakpointへoptional columnを足し、line-only旧behaviorをdefaultにします。source_location start/end rangeのどのcolumnでmatchするか、expression spanを含むcolumn全体かstartだけかを決めます。UTF-8/LSP unitsを明記します。
+SourceBreakpointへoptional columnを追加し、line-onlyの旧behaviorをdefaultにします。source_locationのstart/end rangeのどのcolumnでmatchするか（expression spanを含むcolumn全体か、startだけか）を決めます。UTF-8/LSP unitsも明記します。
 
 debug schemaは1-based columnを使います。CLI/editor adapterは0-based UTF-16から変換します。testは同line二expr、日本語前置、column omitted/currentを含みます。path/function scope gapも同時に悪化させません。
 
@@ -1811,27 +1811,27 @@ debug schemaは1-based columnを使います。CLI/editor adapterは0-based UTF-
 
 new dependencyのsecurity/update、compile cache、flags/Unicode、resource limitをreviewします。pattern compileをload時に行うならExecutableProgramへcompiled objectを持たせ、Debug/Send/Clone要件を確認します。wire patternはshared typeから変更しない可能性があります。
 
-invalid regexをpattern nonmatchへ落とさずcontrol/type diagnosticにします。contains current behaviorとのcompatibility breakをschema/language versionで扱います。benchmark/fuzzを追加します。
+invalid regexをpattern nonmatchへ落とさず、control/type diagnosticにします。現在のcontains behaviorとのcompatibility breakをschema/language versionで扱います。benchmark/fuzzを追加します。
 
 ### AD.5 iterative graph DFS patch
 
-深いgraphでnative stack overflowを避けるためexplicit stackにします。white/gray/black stateとiterator positionを保持し、cycle ID/path、O(V+E)、deterministic orderを維持します。全expr起点でdead cycleも検出します。
+深いgraphでnative stack overflowを避けるため、explicit stackにします。white/gray/black stateとiterator positionを保持し、cycle ID/path、O(V+E)の計算量、deterministic orderを維持します。全exprを起点としてdead cycleも検出します。
 
-recursive/iterativeのproperty equivalenceをrandom small graphで比較し、10万chainをbounded stackでtestします。load memory budgetも設けます。HashMap index operator panicを避けます。
+recursive版とiterative版のproperty equivalenceをrandomなsmall graphで比較し、10万chainをbounded stackでtestします。load memory budgetも設けます。HashMapのindex operatorによるpanicを避けます。
 
 ### AD.6 diagnostic stack patch
 
-call_function/closure/handler/active pattern/parser callbackの各boundaryでframeをerrorへ追加する共通guardを作ります。frame pop前にcaptureし、同frame重複を避けます。at_expr primary locationとstack topの関係を定義します。
+call_function/closure/handler/active pattern/parser callbackの各boundaryでframeをerrorへ追加する共通guardを作ります。frame pop前にcaptureし、同一frameの重複を避けます。at_exprのprimary locationとstack topの関係を定義します。
 
-control transfer private diagnosticにはstackを付けず、real errorになった時だけ付けます。cleanup secondary errorはcleanup stackとprimary stackを両方保存します。serialization size上限を置きます。
+control transfer用のprivate diagnosticにはstackを付けず、real errorになったときだけ付けます。cleanupのsecondary errorではcleanup stackとprimary stackの両方を保存します。serialization sizeの上限を置きます。
 
 ## AE. 運用上の観測と限界
 
-interpreter versionは`reml-mir-interpreter/0.1`としてoutcomeへ出ります。crate package version0.1.0、MIR schema0.2、producer version、target0.2、benchmark/fuzz output schema1という複数versionを区別します。bug reportにはすべて記録します。
+interpreter versionは`reml-mir-interpreter/0.1`としてoutcomeへ出ます。crate package version 0.1.0、MIR schema 0.2、producer version、target 0.2、benchmark/fuzz output schema 1という複数のversionを区別します。bug reportにはすべて記録します。
 
 ### AE.1 logging
 
-crate内で直接loggerへ出すよりoutcome/traceへ値を返す設計は埋込みに向きます。callerがstdout/stderr/diagnostic/traceをどこへ出すか制御できます。debug controllerだけはchannelで途中eventを送ります。long-running progress eventはないです。
+crate内で直接loggerへ出力するよりoutcome/traceへ値を返す設計は、埋め込みに向きます。callerがstdout/stderr/diagnostic/traceをどこへ出力するか制御できます。debug controllerだけはchannelで途中eventを送ります。long-runningなprogress eventはありません。
 
 diagnostic messageにfile path/operation name/valueが含まれ得ます。trace redactionだけでlog policyは完了しません。structured fieldごとのclassificationが必要です。
 
@@ -1839,25 +1839,25 @@ diagnostic messageにfile path/operation name/valueが含まれ得ます。trace
 
 ExecutableMirProgramはDebugだが内部HashMap/wireでimmutableなので複数thread参照可能かSend/Sync deriveを確認します。MirWireExpr/JsonValueは通常Send/Syncだがprogram APIが&selfを取ります。MachineはRc/RefCellでthread-local、各runが独立ならparallel run可能です。
 
-DebugControllerはArc/MutexでSend、workerへoptionsをmoveします。HostMode::Normal process environment/filesystemをparallel runすると外部stateが共有されdeterministicでないです。test event appendも競合します。
+DebugControllerはArc/MutexによりSendであり、workerへoptionsをmoveします。HostMode::Normalでprocess environment/filesystemを伴うparallel runを行うと、外部stateが共有されてdeterministicになりません。test event appendも競合します。
 
 ### AE.3 caching
 
-load/prelink済みprogramを再利用するとJSON validation costを省けます。programにはrun_config/debug/module bindingsを保持するがmutable globals/hostは持たないためrun isolationがあります。active pattern maps/functionsもimmutableです。
+load/prelink済みprogramを再利用するとJSON validation costを省けます。programはrun_config/debug/module bindingsを保持しますが、mutable globals/hostは持たないためrun isolationがあります。active pattern maps/functionsもimmutableです。
 
-cache keyはartifact bytes/hash、interpreter version、MIR schema/targetを含めます。support/preflight bug fixで同artifact受理が変わるためinterpreter versionが重要です。V10でcache lifecycleを扱います。
+cache keyにはartifact bytes/hash、interpreter version、MIR schema/targetを含めます。support/preflightのbug fixで同一artifactの受理結果が変わるため、interpreter versionが重要です。V10でcache lifecycleを扱います。
 
 ### AE.4 outcome exit status
 
-Int/UInt valueがi32へ入ればその値、overflowならNoneか0のどちらかsourceを確認します。示されたcodeではi32::try_from(...).okなのでoverflow value成功でもexit_status Noneになり得ます。その他valueは0、Unit0です。valueとprocess exitを混同しません。
+Int/UInt valueがi32へ収まればその値となり、overflow時にNoneと0のどちらになるかはsourceで確認します。示されたcodeではi32::try_from(...).okなので、overflowするvalueで成功した場合でもexit_statusはNoneになり得ます。その他のvalueは0、Unitも0です。valueとprocess exitを混同しません。
 
-program panic/errorはexit_status Noneで、execution wrapperがprocess nonzeroへ変換する責務があります。entry returns Bool/Stringでも0になります。言語仕様のmain return contractと同期します。
+programのpanic/errorではexit_statusがNoneになり、execution wrapperがprocessのnonzeroへ変換する責務があります。entryがBool/Stringを返す場合でも0になります。言語仕様のmain return contractと同期します。
 
 ### AE.5 stdout/stderrとdiagnostic
 
 panic messageをstderr Stringへ自動appendせずdiagnosticに置くなら、callerがrenderします。programがpanic前にstdoutを書けばoutcomeに残ります。cleanupもoutputし得ます。error時にbufferをdiscardしません。
 
-deterministic rerun比較はdiagnostic stack/pathやtraceも含めるか選びます。absolute debug pathがmachine差を生みます。V08のworkspace-relative normalizationがここへ効きます。
+deterministic rerunの比較では、diagnostic stack/pathやtraceも含めるかを選びます。absolute debug pathがmachine差を生みます。V08のworkspace-relative normalizationがここへ効きます。
 
 ## AF. 最終読解チェック
 
@@ -1886,22 +1886,22 @@ deterministic rerun比較はdiagnostic stack/pathやtraceも含めるか選び�
 
 ## AH. 実装者用の一ページ調査票
 
-最後に、実際のbug reportへ添付できる調査票を示します。artifactについてはMIR schema、producer、target、hash、function/expr数、entry、run config/debug/plugin/externの有無を記録します。load failureなら最初のdiagnostic code/message/function/expr/spanと、JSON decode、compatibility、prelink、preflightのどこで止まったかを書きます。artifact全体を公開できない場合も、headerと問題functionをsecret除去して保存します。
+最後に、実際のbug reportへ添付できる調査票を示します。artifactについてはMIR schema、producer、target、hash、function/expr数、entry、run config/debug/plugin/externの有無を記録します。load failureなら最初のdiagnostic code/message/function/expr/spanと、JSON decode、compatibility、prelink、preflightのどこで止まったかを書きます。artifact全体を公開できない場合も、headerと問題のあるfunctionからsecretを除去して保存します。
 
-runについてはinterpreter version、profile、HostMode、capability名集合、budget四値、cancel初期値、entry/argumentの型と表示を記録します。Normal hostを使った場合はOS、working directory、environment/fileのうち何を参照したかを書くが、secret値は記録しません。Deterministicならseed、virtual time、mapのkey集合とcontent hashを残します。
+runについてはinterpreter version、profile、HostMode、capability名集合、budget四値、cancel初期値、entry/argumentの型と表示を記録します。Normal hostを使った場合はOS、working directory、environment/fileのうち何を参照したかを書きますが、secret値は記録しません。Deterministicならseed、virtual time、mapのkey集合とcontent hashを残します。
 
 outcomeについてはvalue、exit、diagnostic、usage、stdout/stderr長、trace件数/末尾event、breakpoint件数を記録します。traceがmaxへ達したかを現fieldだけで判定できなければ、その限界も書きます。debug controllerを使った場合はstop reason、resume action、workerが待機した時間、receiver/controller lifecycleを記録します。
 
-resource障害では、stepsがどのexpr入口でlimitを越えたか、call depthがentry/module binding/closure/active/effectのどこか、allocationがどのMirValueか、wall timeが長い一node operationかを切り分けます。cancelではflagをsetした時刻と次safe point、cleanup eventを照合します。allocation_bytesをRSSとして報告しません。
+resource障害では、stepsがどのexpr入口でlimitを越えたか、call depthがentry/module binding/closure/active/effectのどこか、allocationがどのMirValueか、wall timeが長い1つのnode operationによるものかを切り分けます。cancelではflagをsetした時刻と次のsafe point、cleanup eventを照合します。allocation_bytesをRSSとして報告しません。
 
 意味障害では、actual MirValue variant、expr.ty、operation name/ID、pattern variant/bindings、Flow、frame/local/global slotを記録します。mutable captureならRc identityをdebug instrumentationで比較し、名前/表示値だけで判断しません。constructorはfull qualified nameと末尾名を両方記録します。
 
-再現手順はloaderだけ、run without debug、run with trace、run with breakpointの順に最小化します。debugを外しても再現するならsemantic/resource、debug時だけならsnapshot/controller/stepを疑います。HostModeをDeterministic/Denyへ変え、host依存を切ります。budgetを十分大きくしても再現するかを確認するが、unsupported/authorityを緩めて通すことはしません。
+再現手順はloaderだけ、run without debug、run with trace、run with breakpointの順に最小化します。debugを外しても再現するならsemantic/resource、debug時だけならsnapshot/controller/stepを疑います。HostModeをDeterministic/Denyへ変え、host依存を切り離します。budgetを十分大きくしても再現するかを確認しますが、unsupported/authorityを緩めて通すことはしません。
 
-修正後は元の最小fixtureをunitまたはintegration testへし、同categoryの隣接boundaryも足します。loader panicならfuzz corpus、operation driftならregistry completeness、debug deadlockならcontroller lifecycle、resourceならlimit-1/limit/limit+1、patternならsuccess/failure/malformed三値を置きます。benchmark数字が変わる修正では、意味correctness testを先に通し、その後にsteps/allocation/p50/p95差を解釈します。
+修正後は元の最小fixtureをunit testまたはintegration testにし、同categoryの隣接boundaryも追加します。loader panicならfuzz corpus、operation driftならregistry completeness、debug deadlockならcontroller lifecycle、resourceならlimit-1/limit/limit+1、patternならsuccess/failure/malformedの三値を置きます。benchmarkの数値が変わる修正では、意味のcorrectness testを先に通し、その後にsteps/allocation/p50/p95の差を解釈します。
 
 この調査票はsourceを読まずに埋めるchecklistではありません。各欄が`ExecutableMirProgram`、`Machine`、`InterpreterOptions`、`InterpreterOutcome`のどのfield/symbolに対応するかを確認するための索引です。空欄があれば観測API不足として改善候補になります。
 
 ### Static Traits v1追補: logical witness実行
 
-MIR interpreterはdictionary tagをsource名やcandidate順から推測せず、frontendが確定したdictionary referenceとimplementation slotを実行します。outcomeの`reml.execution-trait-witness-audit/1` eventはspanを除くlogical slot、impl identity、requirements、型、nested witnessをhash化します。AOTと同じeventを比較することで、exit値が偶然一致して別implを使う回帰を検出します。
+MIR interpreterはdictionary tagをsource名やcandidate順から推測せず、frontendが確定したdictionary referenceとimplementation slotを実行します。outcomeの`reml.execution-trait-witness-audit/1` eventは、spanを除き、logical slot、impl identity、requirements、型、nested witnessをhash化します。AOTと同じeventを比較することで、別implを使いながらexit値が偶然一致する回帰を検出します。

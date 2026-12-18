@@ -4,7 +4,7 @@
 
 collectionの解説は、`List`、`Map`、`Vec`のAPIを並べるだけでは完成しません。同じ要素列でも、旧版を残す永続値、内部を更新する可変値、一件ずつ遅延生成するiterator、最後に具体containerへ確定するcollectorでは、時間と所有権の意味が違います。さらにReml runtimeは、更新や収集で生じた`mem`、`mut`、`rc`、`io`、`audit` effectとStage/capabilityを記録し、schemaやdata qualityへ接続します。
 
-本巻では43個のTier A targetを、値の生成、保持、共有、変異、遅延、確定、差分、検証という順に読みます。入口は`runtime/src/collections`のdata structure、中央は`prelude/iter`と`prelude/collectors`の消費protocol、出口は`data`のschema/change/qualityです。Rust runtimeと同名native C実装はconsumerが違うため、同一の内部表現だとは仮定しません。
+本巻では43個のTier A targetを、値の生成、保持、共有、変異、遅延、確定、差分、検証という順に読みます。入口は`runtime/src/collections`のdata structure、中央は`prelude/iter`と`prelude/collectors`の消費protocol、出口は`data`のschema/change/qualityです。Rust runtimeと同名のnative C実装はconsumerが異なるため、同一の内部表現だとは仮定しません。
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ collectorは`new`、`push`、`finish`を持つprotocolです。要素ごとの�
 
 ### 1.6 値、観測、権限を混ぜない
 
-`List<T>`や`Table<K,V>`はdata value、`EffectSet`や`CollectorAuditTrail`は操作の観測、capability handleは操作を実行するauthorityです。これらを一型へ詰めるとcollection比較が監査時刻に依存し、値のserializationが権限を漏らします。Effectful wrapperや`CollectOutcome`は組にして運ぶが、core valueとの境界を保ちます。
+`List<T>`や`Table<K,V>`はdata value、`EffectSet`や`CollectorAuditTrail`は操作の観測、capability handleは操作を実行するauthorityです。これらを一つの型へ詰めるとcollectionの比較が監査時刻に依存し、値のserializationが権限を漏らします。Effectful wrapperや`CollectOutcome`は組にして運びますが、core valueとの境界を保ちます。
 
 <a id="collections-persistent-arena-list"></a>
 
@@ -74,11 +74,11 @@ flowchart TD
 ### 2.2 walkthrough 2: `alloc`の所有権を数える
 
 <!-- walkthrough -->
-`alloc(10)`直後、nodeのstrong countには少なくともstorageと返却pointerの二つがあります。pointerをcloneすれば一つ増え、cloneをdropすれば減ります。元pointerをdropしてもstorage参照が残ります。`strong_count`を正確なbusiness metricとして使うのではなく、sharing testの局所証拠として扱います。
+`alloc(10)`直後、nodeのstrong countは少なくともstorageと返却pointerの二つになります。pointerをcloneすれば一つ増え、cloneをdropすれば減ります。元のpointerをdropしてもstorageの参照が残ります。`strong_count`を正確なbusiness metricとして使うのではなく、sharing testの局所的な証拠として扱います。
 
 ### 2.3 arena cloneはnode cloneではない
 
-`PersistentArena::clone`はstorageの`Arc`をcloneするだけで、node vectorやnode payloadを複製しません。複数のList snapshotが同じarenaを持てるのはこのためです。これがstructural sharingの土台になります。一方、arenaへ追加されたnodeは個別snapshotから到達不能になってもstorageが生きる間解放されません。
+`PersistentArena::clone`はstorageの`Arc`をcloneするだけで、node vectorやnode payloadを複製しません。複数のList snapshotが同じarenaを持てるのはこのためです。これがstructural sharingの土台になります。一方、arenaへ追加されたnodeは個別のsnapshotから到達不能になっても、storageが生きている間は解放されません。
 
 ### 2.4 walkthrough 3: arenaの保持コストを読む
 
@@ -87,31 +87,31 @@ persistent updateを大量に行い古いrootを捨てても、同じarenaが存
 
 ### 2.5 `ArenaPtr`は生pointerではない
 
-`ArenaPtr<T>`は`Arc<T>`のnewtypeで、`Deref`と`AsRef`により`&T`を提供します。`ptr_id`は`Arc::as_ptr`を`usize`へ変換した観測用identityであり、serialization可能な安定IDでも、解放後に再利用されないgeneration付きhandleでもないです。addressを外部contractへ使いません。
+`ArenaPtr<T>`は`Arc<T>`のnewtypeで、`Deref`と`AsRef`により`&T`を提供します。`ptr_id`は`Arc::as_ptr`を`usize`へ変換した観測用identityであり、serialization可能な安定IDでも、解放後に再利用されないgeneration付きhandleでもありません。addressを外部contractには使いません。
 
 ### 2.6 walkthrough 4: `ptr_id`の有効範囲
 
 <!-- walkthrough -->
-同時に生きる二つの`ArenaPtr` cloneが同じnodeを指すことの確認には使えます。processを跨ぐ比較、drop後の再利用、異なるallocator/buildの比較には使えません。sharing statsは一回のsnapshot traversal内でID集合を作る用途に限定します。
+同時に生きている二つの`ArenaPtr` cloneが同じnodeを指すことの確認には使えます。processを跨ぐ比較、drop後の再利用、異なるallocator/buildの比較には使えません。sharing statsは一回のsnapshot traversal内でID集合を作る用途に限定します。
 
 ### 2.7 Mutex poisonの境界
 
-`alloc`はstorage lockに`expect("arena poisoned")`を使います。node payloadをvectorへpushする短いcritical sectionでpanicが起きる可能性は小さいが、poison時はrecoverable errorではなくpanicになります。V12のABI panic sanitizer内から呼ばれる場合と、pure Rust APIから呼ばれる場合で外部挙動が異なります。
+`alloc`はstorage lockに`expect("arena poisoned")`を使います。node payloadをvectorへpushする短いcritical sectionでpanicが起きる可能性は小さいですが、poison時はrecoverable errorではなくpanicになります。V12のABI panic sanitizer内から呼ばれる場合と、pure Rust APIから呼ばれる場合で外部挙動が異なります。
 
 ### 2.8 walkthrough 5: poison policyを過大評価しない
 
 <!-- walkthrough -->
-`Mutex`を使っているからarenaが全failureを安全に返すとは言えません。lock acquisitionの`expect`を探し、panicがどのboundaryで捕捉されるかを確認します。productionでpoison recoveryが必要なら、node vectorのinvariantを再検証してからinnerを使う設計が要ります。
+`Mutex`を使っているからといって、arenaが全failureを安全に返すとは言えません。lock acquisitionの`expect`を探し、panicがどのboundaryで捕捉されるかを確認します。productionでpoison recoveryが必要なら、node vectorのinvariantを再検証してからinnerを使う設計が必要です。
 
 ## 3　Listをfinger-tree風の共有nodeとして読む
 
 ### 3.1 Listの三field
 
-`List<T>`はarena、optional root、cached lengthを持ちます。空Listはroot `None`、length zeroです。non-emptyならrootがleafまたはbranchを指し、leafが要素を所有します。cached lengthは`len()`をO(1)にするが、rootの実要素数と常に一致する必要があります。
+`List<T>`はarena、optional root、cached lengthを持ちます。空Listはrootが`None`、lengthがzeroです。non-emptyならrootがleafまたはbranchを指し、leafが要素を所有します。cached lengthは`len()`をO(1)にしますが、rootの実要素数と常に一致する必要があります。
 
 ### 3.2 balanced build
 
-`from_vec`は新arenaを作り、`build_balanced`で入力をnode木へ変えます。名前に「finger tree風」とあるが、古典的なdigit/middleを持つ完全なfinger treeだと推測せず、実際の`FingerTreeNode::{Leaf,Branch}`と構築規則を読みます。初期構築はbalanced tree、後続pushはrootにbranchを足す単純経路です。
+`from_vec`は新arenaを作り、`build_balanced`で入力をnode木へ変えます。名前に「finger tree風」とありますが、古典的なdigit/middleを持つ完全なfinger treeだと推測せず、実際の`FingerTreeNode::{Leaf,Branch}`と構築規則を読みます。初期構築はbalanced tree、後続pushはrootにbranchを足す単純経路です。
 
 ```mermaid
 flowchart TD
@@ -126,7 +126,7 @@ flowchart TD
 ### 3.3 walkthrough 6: `from_vec`の順序を確認する
 
 <!-- walkthrough -->
-入力`[1,2,3,4,5]`を左右へ分割する位置、branch traversalが左→右であること、`to_vec`が元順を復元することを追います。balanced buildのshapeが変わっても順序contractは変えません。emptyとsingletonも別に試します。
+入力`[1,2,3,4,5]`を左右へ分割する位置、branch traversalが左→右であること、`to_vec`が元の順序を復元することを追います。balanced buildのshapeが変わっても順序contractは変えません。emptyとsingletonも別に試します。
 
 ### 3.4 push_frontは既存rootを右に共有する
 
@@ -139,47 +139,47 @@ non-empty Listへ`push_front(value)`すると新leafを作り、新branchのleft
 ### 3.6 walkthrough 7: snapshot sharingをpointerで示す
 
 <!-- walkthrough -->
-old rootの`ptr_id`を記録し、push後のnew root childがそれと一致することをinternal testまたはsharing statsで確認します。old `to_vec`が変わらずnewだけ要素を持つことも同時にassertします。値の等価性とnode再利用の双方が必要です。
+old rootの`ptr_id`を記録し、push後のnew rootのchildがそれと一致することをinternal testまたはsharing statsで確認します。oldの`to_vec`が変わらず、newだけ要素を持つことも同時にassertします。値の等価性とnode再利用の双方が必要です。
 
 ### 3.7 concatとarena境界
 
-二つのListは異なるarenaを持つ可能性があります。concatが両rootを単純に同じarenaのbranchへ置けるのは、`ArenaPtr`自身がnodeの`Arc`を保持するからです。ただし新Listのarena storageが相手arenaの全nodeを登録するわけではありません。rootからのArc chainが相手node寿命を維持します。
+二つのListは異なるarenaを持つ可能性があります。concatが両rootを単純に同じarenaのbranchへ置けるのは、`ArenaPtr`自身がnodeの`Arc`を保持するからです。ただし、新Listのarena storageが相手arenaの全nodeを登録するわけではありません。rootからのArc chainが相手nodeの寿命を維持します。
 
 ### 3.8 walkthrough 8: concat後に入力Listをdropする
 
 <!-- walkthrough -->
-異なるarenaから作ったleft/rightをconcatし、両入力をdropしてもmerged traversalが成功することを確認します。merged rootからchild `ArenaPtr`がnodeを所有するためです。storageだけに寿命を依存しているという説明ではこの事実を説明できません。
+異なるarenaから作ったleftとrightをconcatし、両入力をdropしてもmerged traversalが成功することを確認します。merged rootから連なるchild `ArenaPtr`がnodeを所有するためです。寿命がstorageだけに依存しているという説明では、この事実を説明できません。
 
 ### 3.9 iteratorはstackでin-order traversalする
 
-`ListIter<T>`はrootからbranchを展開するためのstackを持ち、leafで`T: Clone`を返します。List自体をcloneしてもnodeは共有されるが、iteratorがyieldする要素はcloneされます。つまりnode sharingとelement extraction costは別です。
+`ListIter<T>`はrootからbranchを展開するためのstackを持ち、leafで`T: Clone`を返します。List自体をcloneしてもnodeは共有されますが、iteratorがyieldする要素はcloneされます。つまり、node sharingとelement extraction costは別です。
 
 ### 3.10 walkthrough 9: `T: Clone`が現れる場所
 
 <!-- walkthrough -->
-`len`やroot cloneには`T: Clone`が不要だが、`to_vec`、`map`、`fold`、`ListIter::next`には必要になります。API全体へ不要なClone boundを広げず、値を外へ複製するoperationだけに置かれているか確認します。
+`len`やroot cloneには`T: Clone`が不要ですが、`to_vec`、`map`、`fold`、`ListIter::next`には必要になります。不要なClone boundがAPI全体へ広げられず、値を外へ複製するoperationだけに置かれているかを確認します。
 
 ### 3.11 cached length invariant
 
-branch nodeも部分長を持ち、List rootとは別に構造情報を保持します。`push`やconcatで`self.len + other.len`がoverflowしうるか、branch constructorのlengthと一致するかを見ます。通常sizeで問題なくても、unchecked additionは理論上の境界です。
+branch nodeも部分長を持ち、List rootとは別に構造情報を保持します。`push`やconcatで`self.len + other.len`がoverflowしうるか、branch constructorのlengthと一致するかを見ます。通常のsizeでは問題なくても、unchecked additionは理論上の境界です。
 
 ### 3.12 walkthrough 10: lengthとtraversal countを照合する
 
 <!-- walkthrough -->
-empty、balanced、push front/backの連鎖、concatを作り、`len()`と`iter().count()`を比較します。構造共有後も旧/new双方で行います。node metadata bugは値順が正しくてもlenだけ壊すため、別assertionが要ります。
+empty、balanced、push front/backの連鎖、concatを作り、`len()`と`iter().count()`を比較します。構造共有後もold/newの双方で行います。node metadataのbugは値順が正しくてもlenだけを壊すため、別のassertionが要ります。
 
 ### 3.13 mapは新arena・新payloadを作る
 
-`List::map`は各要素へclosureを適用し、新しい`List<U>`を構築します。型が変わりうるため既存leafを共有できません。`fold`はiterator順にaccumulatorを更新します。persistentであることは全operationがnode共有することではなく、旧値を壊さないことを意味します。
+`List::map`は各要素へclosureを適用し、新しい`List<U>`を構築します。型が変わりうるため既存leafを共有できません。`fold`はiterator順にaccumulatorを更新します。persistentであることは全operationがnodeを共有することではなく、旧値を壊さないことを意味します。
 
 ### 3.14 sharing statsの読み方
 
-`ListSharingStats`はnode ID、payload size等からshared/uniqueと推定率を計算します。reuse ratioが高くてもarenaに到達不能nodeが残る可能性、element payload clone cost、tree depthは別です。metricを一つの性能結論へ縮約しません。
+`ListSharingStats`はnode IDやpayload size等からshared/uniqueと推定率を計算します。reuse ratioが高くても、arenaに到達不能nodeが残る可能性、element payload clone cost、tree depthは別です。metricを一つの性能結論へ縮約しません。
 
 ### 3.15 walkthrough 11: pushとmapのsharingを比較する
 
 <!-- walkthrough -->
-同じListにpushしたsnapshotとidentity mapしたListを比較します。pushは旧root subtreeを共有できるが、mapは値が同じでも新nodeになる可能性が高いです。value equalityとpointer sharingを区別する教材になります。
+同じListにpushしたsnapshotとidentity mapしたListを比較します。pushは旧rootのsubtreeを共有できますが、mapは値が同じでも新nodeになる可能性が高いです。value equalityとpointer sharingを区別する教材になります。
 
 <a id="collections-persistent-map-set-audit"></a>
 
@@ -191,7 +191,7 @@ left-leaning red-black tree（LLRB）は2-3 treeを二分木で表すbalanced se
 
 ### 4.2 Mapのrootとarena
 
-`PersistentMap<K,V>`はListと同様にarenaとrootを持ちます。nodeのentryは`Arc<Entry<K,V>>`で、左右childは`ArenaPtr<Node<K,V>>`、colorとsizeを持ちます。更新経路のnodeを再構築し、触らないchild/entryをcloneして共有します。
+`PersistentMap<K,V>`はListと同様にarenaとrootを持ちます。nodeのentryは`Arc<Entry<K,V>>`、左右childは`ArenaPtr<Node<K,V>>`で、ほかにcolorとsizeを持ちます。更新経路のnodeを再構築し、触らないchild/entryをcloneして共有します。
 
 ```mermaid
 flowchart TD
@@ -213,7 +213,7 @@ keyがLessならleft subtreeへ再帰し、戻り値の新leftと旧right/entry/
 ### 4.5 walkthrough 13: key置換とlenを分ける
 
 <!-- walkthrough -->
-既存keyへ新valueをinsertすると`inserted=false`でMap lenは増えません。root/path/entryは新しくなりうるが、他subtreeは共有されます。`FromIterator`でduplicate keyを渡したときlast-write-winsになるのはこのbranchの結果です。
+既存keyへ新valueをinsertすると`inserted=false`でMapのlenは増えません。root/path/entryは新しくなりえますが、他のsubtreeは共有されます。`FromIterator`でduplicate keyを渡したときlast-write-winsになるのはこのbranchの結果です。
 
 ### 4.6 fix_upの三規則
 
@@ -234,11 +234,11 @@ flowchart LR
 ### 4.7 walkthrough 14: ascending insertで高さを観測する
 
 <!-- walkthrough -->
-1から連続keyをinsertし、in-order keysがsorted、lenが正しく、rootがblack、red-right/連続redがないことをinternal invariant testで確認します。単に`get`が成功するだけではbalance bugを検出できません。heightも対数範囲の補助証拠になります。
+1から連続するkeyをinsertし、in-order keysがsortedであり、lenが正しく、rootがblackで、red-rightや連続redがないことをinternal invariant testで確認します。単に`get`が成功するだけではbalance bugを検出できません。heightも対数範囲の補助証拠になります。
 
 ### 4.8 size metadata
 
-node sizeは`1 + left.size + right.size`で計算されます。rotationやcolor flipでentry/childを組み替えた後も再計算しなければなりません。Mapの`len`はroot sizeから得られるため、metadata誤りはAPIへ直接現れます。
+node sizeは`1 + left.size + right.size`で計算されます。rotationやcolor flipでentry/childを組み替えた後も再計算しなければなりません。Mapの`len`はroot sizeから得られるため、metadataの誤りはAPIへ直接現れます。
 
 ### 4.9 walkthrough 15: rotation後のsize
 
@@ -251,12 +251,12 @@ BSTのin-order traversalによりkeysは`Ord`順になります。Mapはinsertio
 
 ### 4.11 merge_withのconflict resolver
 
-`merge_with`はbaseとdeltaを結合し、同じkeyではresolverが旧値と新値から結果を決めます。resolver call順とclone cost、返した値のownershipを見ます。`merge_with_change_set`は値結果だけでなく差分の監査情報も返します。
+`merge_with`はbaseとdeltaを結合し、同じkeyではresolverが旧値と新値から結果を決めます。resolverのcall順とclone cost、返した値のownershipを見ます。`merge_with_change_set`は値の結果だけでなく差分の監査情報も返します。
 
 ### 4.12 walkthrough 16: resolverの引数順
 
 <!-- walkthrough -->
-base `k=old`、delta `k=new`に非対称resolverを渡し、どちらが第一引数かを固定します。commutative加算だけのtestでは逆転を検出できません。change setのprevious/currentも同じ方向に揃えます。
+baseを`k=old`、deltaを`k=new`として非対称resolverを渡し、どちらが第一引数かを固定します。commutative加算だけのtestでは逆転を検出できません。change setのprevious/currentも同じ方向に揃えます。
 
 ### 4.13 Map diffの三分類
 
@@ -265,7 +265,7 @@ base `k=old`、delta `k=new`に非対称resolverを渡し、どちらが第一�
 ### 4.14 walkthrough 17: unchangedを数えない
 
 <!-- walkthrough -->
-old `{a:1,b:2}`、new `{b:2,c:3}`ではremoved a、added cだけでtotal 2になります。同値bをupdatedへ入れません。valueだけ変えたfixtureではupdated一件とprevious/currentを確認します。
+old `{a:1,b:2}`、new `{b:2,c:3}`では、removedがa、addedがcだけでtotal 2になります。同値のbはupdatedへ入れません。valueだけ変えたfixtureでは、updated一件とprevious/currentを確認します。
 
 ### 4.15 ChangeSetのdomain差
 
@@ -274,11 +274,11 @@ collections audit bridgeにも`ChangeSet`があり、data layerにも`data::chan
 ### 4.16 walkthrough 18: JSON round-trip
 
 <!-- walkthrough -->
-collections `ChangeSet::to_value`→`from_value`を往復し、kind、items、summaryが保存されるかを見ます。未知kind、欠落field、不正itemは`AuditBridgeError`にします。JSON parse成功とdomain validation成功を分けます。
+collectionsの`ChangeSet::to_value`→`from_value`を往復し、kind、items、summaryが保存されるかを見ます。未知のkind、欠落したfield、不正なitemは`AuditBridgeError`にします。JSON parseの成功とdomain validationの成功を分けます。
 
 ### 4.17 PersistentSetはMapの影ではない
 
-SetもLLRB nodeを持つがvalueではなく要素をkeyとして管理します。`insert`は新Setを返し、`diff`はselfにありotherにない要素、`partition`はpredicateで二Setへ分けます。Mapのkey viewだけで実装されていると仮定せず、固有APIとsharingを読みます。
+SetもLLRB nodeを持ちますが、valueではなく要素をkeyとして管理します。`insert`は新しいSetを返し、`diff`はselfにありotherにない要素を返し、`partition`はpredicateで二つのSetへ分けます。Mapのkey viewだけで実装されていると仮定せず、固有APIとsharingを読みます。
 
 ### 4.18 walkthrough 19: set diffの方向
 
@@ -287,12 +287,12 @@ SetもLLRB nodeを持つがvalueではなく要素をkeyとして管理します
 
 ### 4.19 partitionは二つの新rootを作る
 
-predicateを各要素へ適用してtrue/false側へinsertします。元Setは変わらないが、実装によっては元nodeを直接共有せず再構築します。persistentという語を「常に最大共有」と同一視しません。
+predicateを各要素へ適用してtrue/false側へinsertします。元のSetは変わりませんが、実装によっては元のnodeを直接共有せず再構築します。persistentという語を「常に最大共有」と同一視しません。
 
 ### 4.20 walkthrough 20: predicate call count
 
 <!-- walkthrough -->
-N要素Setのpartitionでpredicateが各要素ちょうど一回呼ばれることをcounterで確認します。出力のunionが元集合、intersectionが空であることも見ます。effectful predicateを許すAPIなら呼出し順もcontract候補になります。
+N要素のSetのpartitionで、predicateが各要素につきちょうど一回呼ばれることをcounterで確認します。出力のunionが元の集合と一致し、intersectionが空であることも見ます。effectful predicateを許すAPIなら、呼出し順もcontract候補になります。
 
 <a id="collections-mutable-cell-ref"></a>
 
@@ -314,7 +314,7 @@ pub fn set(&self, value: T) { unsafe { *self.value.get() = value } }
 
 ### 5.3 `Send`を維持し`Sync`を外す条件
 
-初版baselineの`Cell`は`T: Copy + Send + Sync`のときunsafeに`Sync`を実装していたということです。しかし`UnsafeCell`を複数threadから同期なしに書き換えるdata raceは、内側の`T: Sync`だけでは防げないです。SCC2-ED2ではこのimplを削除し、所有権ごとのthread移送を表す`Send`だけを維持したということです。現行の型契約は`Cell<u64>: Send + !Sync`です。
+初版baselineの`Cell`は、`T: Copy + Send + Sync`のときunsafeに`Sync`を実装していました。しかし、`UnsafeCell`を複数threadから同期なしに書き換えるdata raceは、内側の`T: Sync`だけでは防げません。SCC2-ED2ではこのimplを削除し、所有権ごとのthread移送を表す`Send`だけを維持しました。現行の型契約は`Cell<u64>: Send + !Sync`です。
 
 ### 5.4 walkthrough 22: unsafe implを局所契約として監査する
 
@@ -328,7 +328,7 @@ wrapperはcore Cellと`EffectSet`を持ち、new/get/set/replaceで`mut`や`cell
 ### 5.6 walkthrough 23: readとwriteのeffect差
 
 <!-- walkthrough -->
-new→get→set→replaceの各後でlabelsを採取します。getがmutation markerを増やさず、set/replaceが増やすかを見ます。constructorがallocation/cell effectを記録するかはsourceを確認し、期待を名前だけから作りません。
+new→get→set→replaceの各操作の後にlabelsを採取します。getがmutation markerを増やさず、set/replaceが増やすかを見ます。constructorがallocation/cell effectを記録するかはsourceを確認し、名前だけから期待を作りません。
 
 ### 5.7 RefはArc<RwLock<T>>
 
@@ -349,16 +349,16 @@ stateDiagram-v2
 ### 5.8 walkthrough 24: guardがlockを所有する
 
 <!-- walkthrough -->
-`RefGuard<'a,T>`のfieldが`RwLockReadGuard<'a,T>`、`RefMutGuard`がwrite guardを保持し、`Deref/DerefMut`だけを公開することを確認します。borrow function終了時ではなくguard drop時にunlockされます。guardを返すAPIのlifetimeがこれをcompile時に表します。
+`RefGuard<'a,T>`がfieldに`RwLockReadGuard<'a,T>`を、`RefMutGuard`がwrite guardを保持し、`Deref/DerefMut`だけを公開することを確認します。borrow function終了時ではなくguard drop時にunlockされます。guardを返すAPIのlifetimeがこれをcompile時に表します。
 
 ### 5.9 PoisonedとBorrowConflict
 
-panic中にwrite lockが保持されていた場合、後のlock acquisitionはpoison errorになります。`borrow`/`borrow_mut`はこれを`BorrowError::Poisoned`へ変換します。`try_borrow_mut`で既存reader/writerがいる通常競合は`Ok(None)`、single-owner回収失敗は`BorrowConflict`等、復旧意味を分けます。
+panic中にwrite lockが保持されていた場合、後のlock acquisitionはpoison errorになります。`borrow`/`borrow_mut`はこれを`BorrowError::Poisoned`へ変換します。`try_borrow_mut`で既存reader/writerがいる通常競合は`Ok(None)`、single-owner回収失敗は`BorrowConflict`とするなど、復旧の意味を分けます。
 
 ### 5.10 walkthrough 25: 競合をfailureとabsenceへ分ける
 
 <!-- walkthrough -->
-read guardを保持した状態で`try_borrow_mut`を呼び`Ok(None)`、blocking/regular write borrowの契約ではerrorまたは待機のどちらかを確認します。poison fixtureは別threadでwrite guard中panicを起こします。通常競合と破損疑いを同じmessageへ潰しません。
+read guardを保持した状態で`try_borrow_mut`を呼び`Ok(None)`になることを確認し、blocking/regular write borrowの契約ではerrorと待機のどちらかを確認します。poison fixtureでは別threadでwrite guard保持中にpanicを起こします。通常競合と破損の疑いを同じmessageへ潰しません。
 
 ### 5.11 strong_countとinto_inner
 
@@ -376,11 +376,11 @@ Refをcloneし、元から`into_inner`を試してconflictを確認します。c
 ### 5.14 walkthrough 27: capability deniedをborrow errorと区別する
 
 <!-- walkthrough -->
-construction時のcapability拒否、operation時のpoison、runtime borrow conflictを別variant/diagnostic codeで確認します。利用者の修正はpolicy、panic原因、borrow lifetimeで異なります。effect labelsも拒否前に成功操作として記録しません。
+construction時のcapability拒否、operation時のpoison、runtime borrow conflictを別variant/diagnostic codeで確認します。利用者の修正対象はpolicy、panic原因、borrow lifetimeで異なります。effect labelsも拒否前に成功操作として記録しません。
 
 ### 5.15 Dropでrc effectを閉じる
 
-EffectfulRefはclone時にreference count operationを記録し、Dropでreleaseを反映しうります。drop時に外部sinkへ失敗可能操作を行う設計は危険なので、局所effect stateの更新とproduction observationを区別します。cloneしたwrapper間でeffect setを共有するかsnapshotするかも読みます。
+EffectfulRefはclone時にreference count operationを記録し、Dropでreleaseを反映することがあります。drop時に外部sinkへ失敗しうる操作を行う設計は危険なので、局所effect stateの更新とproduction observationを区別します。cloneしたwrapper間でeffect setを共有するかsnapshotするかも読みます。
 
 ### 5.16 walkthrough 28: cloneのeffect visibility
 
@@ -414,16 +414,16 @@ flowchart LR
 ### 6.3 walkthrough 29: updateは順序を維持する
 
 <!-- walkthrough -->
-a,bをinsertし、aのvalueだけ更新します。iterationはa,bのまま、insert戻り値は旧aであることを見ます。更新で新order entryを足す実装ならduplicate yieldしない仕組みを確認します。
+a,bをinsertし、aのvalueだけを更新します。iterationはa,bのままで、insertの戻り値が旧aであることを見ます。更新で新しいorder entryを足す実装なら、duplicate yieldしない仕組みを確認します。
 
 ### 6.4 walkthrough 30: remove/reinsertは末尾へ移る
 
 <!-- walkthrough -->
-a,bをinsert、aをremove、aを再insertします。期待順がb,aならEntryId/queue設計と整合します。古いa recordがiteratorでskipされることを確認します。仕様が別ならsourceとtestを正本にします。
+a,bをinsertし、aをremoveしたあとでaを再insertします。期待順がb,aであればEntryId/queue設計と整合します。古いaのrecordがiteratorでskipされることを確認します。仕様が異なるならsourceとtestを正本にします。
 
 ### 6.5 iteratorは二索引の整合を検査する
 
-`TableIter`はqueueを進め、各(id,key)についてstorageを引き、ID一致時だけ`(&K,&V)`を返します。stale recordは内部cleanupなしにskipできるが、remove/reinsertを繰り返すとqueueにstaleが蓄積しうります。`clear`やcompactionの扱いを見ます。
+`TableIter`はqueueを進め、各(id,key)についてstorageを引き、IDが一致したときだけ`(&K,&V)`を返します。stale recordは内部cleanupなしでskipできますが、remove/reinsertを繰り返すとqueueにstale recordが蓄積することがあります。`clear`やcompactionの扱いを見ます。
 
 ### 6.6 walkthrough 31: lenとqueue長を混同しない
 
@@ -441,7 +441,7 @@ key 3,1,2の順にTableへinsertし、Table iteration `[3,1,2]`とBTreeMap keys 
 
 ### 6.9 EffectfulTable
 
-wrapperはmutationで`mut`、`to_map`のclone/配置で概算`mem`、CSV loadで`io`/blockingとcapabilityを記録します。core Tableのordering semanticsと観測を分離し、effectがcontainer equalityに混ざりません。
+wrapperはmutationで`mut`、`to_map`のclone/配置で概算`mem`、CSV loadで`io`/blockingとcapabilityを記録します。core Tableのordering semanticsと観測を分離しており、effectはcontainer equalityに混ざりません。
 
 ### 6.10 CSV loadの実装範囲
 
@@ -471,11 +471,11 @@ stateDiagram-v2
 ### 6.13 walkthrough 34: lenとcapacity
 
 <!-- walkthrough -->
-with_capacity(8)直後はlen 0、capacityは少なくとも8です。3件push後もcapacityが変わらないこと、reserveはadditional semanticsであること、shrink後capacity>=lenを確認します。allocatorがexact capacityを保証するとは限りません。
+with_capacity(8)直後はlenが0、capacityは少なくとも8です。3件pushしてもcapacityが変わらないこと、reserveがadditional semanticsであること、shrink後にcapacity>=lenとなることを確認します。allocatorがexact capacityを保証するとは限りません。
 
 ### 6.14 try_reserveとreserve
 
-`try_reserve`はallocation failure/capacity overflowを`TryReserveError`へ返せます。`reserve`は標準Vecと同様にpanic/abortの可能性を持つ便利APIです。外部入力由来の巨大capacityではfallible APIを選びます。
+`try_reserve`はallocation failure/capacity overflowを`TryReserveError`として返せます。`reserve`は標準Vecと同様にpanic/abortの可能性を持つ便利APIです。外部入力由来の巨大capacityではfallible APIを選びます。
 
 ### 6.15 walkthrough 35: capacity overflowを実allocationせず試す
 
@@ -489,11 +489,11 @@ iteratorからRuntimeVecを作るとき、size hintからcapacityを予約し、
 ### 6.17 walkthrough 36: misleading size_hint
 
 <!-- walkthrough -->
-下限0・上限巨大、または下限が実件数より小さいcustom iteratorを渡します。correctnessはhintに依存せず、予約量だけが変わるべきです。巨大上限を無条件予約しない防護を確認します。
+下限が0で上限が巨大な、または下限が実件数より小さいcustom iteratorを渡します。correctnessはhintに依存せず、予約量だけが変わるべきです。巨大な上限を無条件に予約しない防護を確認します。
 
 ### 6.18 VecからListへの時間モデル変換
 
-`to_list`はmutable contiguous bufferからpersistent treeへ値を移すまたはcloneします。`RuntimeVec::to_list(self)`はownerを消費できる一方、`EffectfulVec::to_list(&mut self)`には型bound/観測上の理由があります。signatureを実sourceで区別します。
+`to_list`はmutable contiguous bufferからpersistent treeへ値を移すかcloneします。`RuntimeVec::to_list(self)`はownerを消費できる一方、`EffectfulVec::to_list(&mut self)`には型bound/観測上の理由があります。signatureを実sourceで区別します。
 
 ### 6.19 walkthrough 37: transfer effect
 
@@ -507,7 +507,7 @@ with_capacity/reserve/shrinkではreservation/bytes、push/popではmutation、i
 ### 6.21 walkthrough 38: zero-sized type
 
 <!-- walkthrough -->
-`RuntimeVec<()>`へ多数pushし、lenは増えるがmemory bytesを件数そのものとして数えないことを確認します。capacity表現は標準VecのZST特例を持ちます。effect metricは論理操作回数とallocation量を分けます。
+`RuntimeVec<()>`へ多数pushし、lenは増えるものの、memory bytesは件数そのものとしては数えないことを確認します。capacity表現は標準VecのZST特例を持ちます。effect metricは論理操作回数とallocation量を分けます。
 
 <a id="prelude-iterator-state-generator-adapter"></a>
 
@@ -515,7 +515,7 @@ with_capacity/reserve/shrinkではreservation/bytes、push/popではmutation、i
 
 ### 7.1 `Iter<T>`は`Arc<IterCore<T>>`
 
-`Iter`をcloneすると、要素列を最初から再生する新iteratorは作られません。同じ`Arc<IterCore<T>>`を共有します。coreの`Mutex<IterState<T>>`に進行位置があるため、一方のcloneが`next`すれば他方から見える位置も進みます。cloneはcursor cloneではなくconsumer handle cloneです。
+`Iter`をcloneしても、要素列を最初から再生する新しいiteratorは作られず、同じ`Arc<IterCore<T>>`を共有します。coreの`Mutex<IterState<T>>`に進行位置があるため、一方のcloneで`next`を呼ぶと他方から見える位置も進みます。cloneはcursor cloneではなくconsumer handle cloneです。
 
 ```mermaid
 flowchart TD
@@ -528,38 +528,38 @@ flowchart TD
 ### 7.2 walkthrough 39: cloneが同じcursorを消費する
 
 <!-- walkthrough -->
-`Iter::from_list([1,2,3])`をcloneし、Aからnext、Bからnext、Aからnextを呼びます。結果が1,2,3なら共有cursorです。両方が1から始まると期待してはいけません。この性質は並行consumer、retry、collector再利用へ影響します。
+`Iter::from_list([1,2,3])`をcloneし、Aからnext、Bからnext、Aからnextの順に呼びます。結果が1,2,3なら共有cursorです。両方が1から始まると期待してはいけません。この性質は並行consumer、retry、collector再利用に影響します。
 
 ### 7.3 Mutexが守るもの
 
-lockはdriver、effect set、source/profile snapshotの整合を守ります。一回の`next_step`中は別consumerが同じdriverを進めません。driver closureが長時間blockすると、snapshot/effect_labelsもlock待ちになります。thread-safe handleであることとnon-blockingであることは別です。
+lockはdriver、effect set、source/profile snapshotの整合性を守ります。一回の`next_step`の実行中は、別のconsumerが同じdriverを進められません。driver closureが長時間blockすると、snapshotやeffect_labelsの取得もlock待ちになります。thread-safe handleであることとnon-blockingであることは別です。
 
 ### 7.4 walkthrough 40: driver closureから同じIterを再入しない
 
 <!-- walkthrough -->
-driverが自身と同じcoreの`effect_labels`や`next_step`を呼ぶ経路があればnon-reentrant Mutexでdeadlockします。adapterは上流Iterと下流Iterが別coreなので、下流lock中に上流lockを取る構造になります。pipeline間のlock順がcycleを作らないか読みます。
+driverが自身と同じcoreの`effect_labels`や`next_step`を呼ぶ経路があれば、non-reentrant Mutexでdeadlockします。adapterは上流Iterと下流Iterが別coreなので、下流のlock保持中に上流のlockを取る構造になります。pipeline間のlock順がcycleを作らないか読みます。
 
 ### 7.5 IterStateの四field
 
-`source`は由来と表示label、`stage_profile`は要求/実Stageとcapability、`effects`は現在までの観測、`driver`は次stepのmechanismです。sourceはdriverそのものではありません。adapter sourceはlabel/stage/markerを持ち、実上流はdriver closureが所有します。
+`source`は由来と表示label、`stage_profile`は要求/実Stageとcapability、`effects`は現在までの観測結果、`driver`は次stepのmechanismです。sourceはdriverそのものではありません。adapter sourceはlabel/stage/markerを持ち、実際の上流はdriver closureが所有します。
 
 ### 7.6 walkthrough 41: source labelと実data owner
 
 <!-- walkthrough -->
-map(filter(from_list))の各`stage_snapshot` source labelを確認します。表示用labelは診断に有用だが、全pipeline provenanceを自動保持するとは限りません。上流chainが必要ならmetadataに明示的なplan/parentを持つ設計が要ります。
+map(filter(from_list))の各`stage_snapshot`のsource labelを確認します。表示用labelは診断に有用ですが、全pipeline provenanceを自動保持するとは限りません。上流chainが必要なら、metadataに明示的なplan/parentを持つ設計が必要です。
 
 ### 7.7 IterSourceとIterDriver
 
-`IterSource::{Seed,Adapter,Empty}`は分類、`IterDriver`はvector/stepper/empty等の実駆動を担います。Seedはdriverを一度`take_driver`し、空driverへ置換してIterStateへ移します。これにより同じseedからdriverを二重消費しません。
+`IterSource::{Seed,Adapter,Empty}`は分類を、`IterDriver`はvector/stepper/empty等の実駆動を担います。Seedは`take_driver`でdriverを一度取り出し、空driverへ置換してIterStateへ移します。これにより、同じseedからdriverを二重消費しません。
 
 ### 7.8 walkthrough 42: seedのmoveを追う
 
 <!-- walkthrough -->
-`build_iter`→`IterSeed::new`→`Iter::from_seed`→`take_driver`→`IterState::with_driver`を追います。label/stage/effectsはsnapshotまたはclone、driver closureはmoveで一箇所へ移ります。所有権の移動を理解すれば、生成closureがどこまで生きるか説明できます。
+`build_iter`→`IterSeed::new`→`Iter::from_seed`→`take_driver`→`IterState::with_driver`の流れを追います。label/stage/effectsはsnapshotまたはcloneされ、driver closureはmoveで一箇所へ移ります。所有権の移動を理解すれば、生成closureがどこまで生きるかを説明できます。
 
 ### 7.9 IterStepの四状態
 
-`Ready(T)`は値、`Pending`は再試行、`Finished`は正常終端、`Error(IterError)`はiterator mechanism失敗です。`Option<T>`だけではPending/Finished、Finished/Errorを区別できないため、coreは四値を持ちます。しかし便利な`next() -> Option<T>`はReady以外をすべてNoneへ潰します。
+`Ready(T)`は値、`Pending`は再試行、`Finished`は正常終端、`Error(IterError)`はiterator mechanismの失敗を表します。`Option<T>`だけではPendingとFinished、あるいはFinishedとErrorを区別できないため、coreは四値を持ちます。しかし、便利な`next() -> Option<T>`はReady以外をすべてNoneへ潰します。
 
 ```mermaid
 stateDiagram-v2
@@ -577,16 +577,16 @@ stateDiagram-v2
 ### 7.10 walkthrough 43: `next`の情報損失
 
 <!-- walkthrough -->
-Pendingを一回返して次にReadyを返すcustom driverを考えます。`next_step` callerは再試行できるが、`next()`とRust `Iterator` adapterは最初のPendingをNone、つまり終端のように見せます。async/pending sourceを`IntoIterator`で消費してよいか、API contractとtestを確認します。
+Pendingを一回返したあとにReadyを返すcustom driverを考えます。`next_step`のcallerは再試行できますが、`next()`とRustの`Iterator` adapterは最初のPendingをNone、つまり終端のように見せます。async/pending sourceを`IntoIterator`で消費してよいか、API contractとtestを確認します。
 
 ### 7.11 drain_into_collectorのPending policy
 
-collector bridgeはPendingで`continue`し、すぐに再pollします。外部wakeやsleepを待たないdriverが連続Pendingを返せばbusy loopになります。`async_pending` effectを記録してもscheduler integrationにはなりません。Pending producerの契約を限定するか、waker/backoffを導入する必要があります。
+collector bridgeはPendingを受け取ると`continue`し、すぐに再pollします。外部wakeやsleepを待たないdriverが連続してPendingを返せばbusy loopになります。`async_pending` effectを記録してもscheduler integrationにはなりません。Pending producerの契約を限定するか、waker/backoffを導入する必要があります。
 
 ### 7.12 walkthrough 44: 永続Pendingを安全に試す
 
 <!-- walkthrough -->
-無限Pendingを直接collectしてtest runnerをhangさせず、N回Pending後Ready/Finishedを返すdriverでpoll countを測ります。N回即時pollされる現挙動を記録します。将来async化するならwaker/timeout/cancelを受入条件へ加えます。
+無限Pendingを直接collectしてtest runnerをhangさせるのではなく、N回Pendingを返したあとにReadyまたはFinishedを返すdriverでpoll countを測ります。N回即時pollされる現行の挙動を記録します。将来async化するなら、waker/timeout/cancelを受入条件へ加えます。
 
 ### 7.13 poison policy
 
@@ -599,13 +599,13 @@ map closureを二件目でpanicさせ、catch boundaryの外でIterを再利用�
 
 ### 現行補足――Cycle 3追補: `Pending`は無期限に回してよい値ではない
 
-同期terminal laneの`fold`、`collect`、`all`などは`IterStep::Pending => continue`でした。wakerもcancel tokenもないため、常にPendingを返すstepperはCPUを消費し続けます。現行`IterState`は`consecutive_pending_polls`と`pending_poll_budget`を持ち、既定1024回、設定値は最低1回に正規化します。
+同期terminal laneの`fold`、`collect`、`all`などは`IterStep::Pending => continue`でした。wakerもcancel tokenもないため、常にPendingを返すstepperはCPUを消費し続けます。現行の`IterState`は`consecutive_pending_polls`と`pending_poll_budget`を持ち、既定値は1024回で、設定値は最低1回に正規化します。
 
-budgetへ達すると`IterError::PendingBudgetExceeded { polls }`へ遷移し、各Pendingではlockを解放して`yield_now`します。Ready、Finished、Errorが現れれば連続counterは0へ戻ります。3回budgetのfixtureはpoll countが正確に3で止まることを検証するため、単なるtimeout testよりbusy loopの原因へ近いoracleになっています。
+budgetに達すると`IterError::PendingBudgetExceeded { polls }`へ遷移し、各Pendingではlockを解放して`yield_now`します。Ready、Finished、Errorが現れれば連続counterは0に戻ります。budgetを3回に設定したfixtureはpoll countが正確に3で止まることを検証するため、単なるtimeout testよりbusy loopの原因に近いoracleになっています。
 
 ### 7.15 stage snapshot
 
-`IteratorStageProfile`はIteratorKindからdefault requirement/actual/capabilityを作り、snapshotへsource labelを加えます。V12 root Stage型とは別の文字列ベース`StageRequirement`がprelude内にもあるため、rank/parse規則が完全共有されるとは仮定しません。
+`IteratorStageProfile`はIteratorKindからdefault requirement/actual/capabilityを作り、snapshotへsource labelを加えます。V12のroot Stage型とは別に、文字列ベースの`StageRequirement`がprelude内にもあるため、rank/parse規則が完全に共有されるとは仮定しません。
 
 ### 7.16 walkthrough 46: 二つのStage型を区別する
 
@@ -614,22 +614,22 @@ budgetへ達すると`IterError::PendingBudgetExceeded { polls }`へ遷移し、
 
 ### 7.17 EffectSetはbool以上の情報を持つ
 
-mem/mut/debug/pending/audit/cell/rc/unicode/io/security/transfer/time/fs_sync等のflagに加え、bytes、predicate calls、rc ops、I/O calls等のcounterを持ちます。mergeではflagをOR、counterをsaturating addします。counter overflowでwrapして小さく見せないためです。
+mem/mut/debug/pending/audit/cell/rc/unicode/io/security/transfer/time/fs_sync等のflagに加え、bytes、predicate calls、rc ops、I/O calls等のcounterを持ちます。mergeではflagをOR、counterをsaturating addします。counter overflow時にwrapして値が小さく見えないようにするためです。
 
 ### 7.18 walkthrough 47: effect mergeの代数
 
 <!-- walkthrough -->
-PUREとmut、mem bytes 10と20、predicate calls最大付近をmergeします。flagのidentity、counterの加算、saturationを確認します。merge順で結果が変わらない項目と、source/Stageのように別途扱うmetadataを区別します。
+PUREとmut、mem bytesの10と20、predicate callsの最大値付近をmergeします。flagのidentity、counterの加算、saturationを確認します。merge順で結果が変わらない項目と、source/Stageのように別途扱うmetadataを区別します。
 
 ## 8　Generatorとsource constructor
 
 ### 8.1 Generatorはcoroutineの最小模型
 
-`Generator<T>`は`Box<dyn FnMut() -> Option<T> + Send + 'static>`、done flag、last_value slotを持ちます。本物のstackful coroutineやyield suspension frameではなく、呼出しごとにclosureが次値を返すstepperです。closure captured stateが継続状態になります。
+`Generator<T>`は`Box<dyn FnMut() -> Option<T> + Send + 'static>`、done flag、last_value slotを持ちます。本物のstackful coroutineやyield suspension frameではなく、呼出しごとにclosureが次の値を返すstepperです。closureがcaptureしたstateが継続状態になります。
 
 ### 8.2 resumeのstate transition
 
-doneなら即Noneということです。slotがなければdoneへします。stepperがSomeを返すと一度last_valueへ置き直してtakeし、Noneならdoneをtrueにします。完了を観測するには一度Noneを返すresumeが必要で、生成直後の`is_done`はfalseです。
+doneなら即座にNoneを返します。slotがなければdoneへ遷移します。stepperがSomeを返すと一度last_valueへ置き直してtakeし、Noneならdoneをtrueにします。完了を観測するには一度Noneを返すresumeが必要で、生成直後の`is_done`はfalseです。
 
 ```mermaid
 stateDiagram-v2
@@ -642,20 +642,20 @@ stateDiagram-v2
 ### 8.3 walkthrough 48: is_doneの時点
 
 <!-- walkthrough -->
-最初からNoneを返すgeneratorを作ります。construction直後`is_done=false`、最初のresume後true、以後stepperが再呼出しされないことをcounterで確認します。potentially emptyとconfirmed finishedを区別する設計です。
+最初からNoneを返すgeneratorを作ります。construction直後は`is_done=false`、最初のresume後はtrueになり、以後stepperが再呼出しされないことをcounterで確認します。potentially emptyとconfirmed finishedを区別する設計です。
 
 ### 8.4 last_value slotの意味
 
-Some valueをslotへ入れてすぐtakeするため、通常resume終了時には空です。Debugの`has_last_value`は一時状態を外から観測しにくいです。将来borrowed yieldを実装するための形か、単なるmove補助かは現sourceだけから過大推測しません。
+Some valueをslotへ入れてすぐtakeするため、通常resume終了時には空です。Debugの`has_last_value`では一時状態を外から観測しにくいです。将来borrowed yieldを実装するための形か、単なるmove補助かは現sourceだけから過大推測しません。
 
 ### 8.5 walkthrough 49: GeneratorのSend境界
 
 <!-- walkthrough -->
-closureにはSend+'staticが必要だが、Generator自体を複数threadから同時resumeできるわけではありません。`&mut self`が排他ownerを要求します。SendとSync、sequential ownershipとparallel executionを区別します。
+closureにはSend+'staticが必要ですが、Generator自体を複数threadから同時resumeできるわけではありません。`&mut self`が排他ownerを要求します。SendとSync、sequential ownershipとparallel executionを区別します。
 
 ### 8.6 from_listは値を所有する
 
-入力を`Vec<T>`へmoveし、static driverにします。borrowed sliceを保持しないためIterは入力scopeから独立します。Persistent Listから呼ぶ場合、List iteratorでTをcloneしてVecへする経路ならnode sharingはIterへ直接持ち越されません。
+入力を`Vec<T>`へmoveし、static driverにします。borrowed sliceを保持しないためIterは入力scopeから独立します。Persistent Listから呼ぶ場合、List iteratorでTをcloneしてVecへ変換する経路ならnode sharingはIterへ直接持ち越されません。
 
 ### 8.7 walkthrough 50: persistentからlazyへのcopy境界
 
@@ -669,7 +669,7 @@ closureにはSend+'staticが必要だが、Generator自体を複数threadから�
 ### 8.9 walkthrough 51: error-preserving constructorを選ぶ
 
 <!-- walkthrough -->
-同じ`Err("bad")`を`from_result`へ渡すとcollectは空成功になります。一方`from_list(vec![Err("bad")])`をtry_collectするとItem errorになります。API選択がfailure semanticsを変えるため、名前と型を本文/例で明示します。
+同じ`Err("bad")`を`from_result`へ渡すとcollectは空の成功になります。一方`from_list(vec![Err("bad")])`をtry_collectするとItem errorになります。API選択がfailure semanticsを変えるため、名前と型を本文/例で明示します。
 
 ### 8.10 from_fnとfrom_generator
 
@@ -677,7 +677,7 @@ closureにはSend+'staticが必要だが、Generator自体を複数threadから�
 
 ### 8.11 onceとrepeat
 
-onceは一要素Vec driver、repeatはvalueを毎step cloneして永遠にReadyを返します。repeatにterminal collectを無制限で適用すれば終了しません。take/limit adapterが対象範囲に存在するか確認し、なければ利用者がshort-circuit terminalを使います。
+onceは一要素Vec driverで、repeatはvalueを毎step cloneして永遠にReadyを返します。repeatにterminal collectを無制限で適用すれば終了しません。take/limit adapterが対象範囲に存在するか確認し、なければ利用者がshort-circuit terminalを使います。
 
 ### 8.12 walkthrough 52: infinite sourceの安全なterminal
 
@@ -695,20 +695,20 @@ state 0からvalue=state、next=state+1を3まで生成し、0,1,2の順とclosu
 
 ### 8.15 try_unfoldは現在errorを保持しない
 
-closureがErrを返すと`IterStep::Finished`へし、初期effectにdebugを付けます。`IterStep::Error`や元Eを返しません。したがって名前の`try`からerror propagationを期待すると誤ります。現実装は「errorで静かに終了しdebug effectを残す」範囲です。
+closureがErrを返すと`IterStep::Finished`とし、初期effectにdebugを付けます。`IterStep::Error`や元Eを返しません。したがって名前の`try`からerror propagationを期待すると誤ります。現実装は「errorで静かに終了しdebug effectを残す」範囲です。
 
 ### 8.16 walkthrough 54: try_unfoldの情報損失を固定する
 
 <!-- walkthrough -->
-二件生成後Errを返しcollectします。結果が二件の正常終了として返るか、effect_labelsにdebugがあるかを確認します。将来TryCollectErrorへ変えるならpublic behavior changeであり、既存利用者のpartial-result契約を移行する必要があります。
+二件生成後にErrを返してcollectします。結果が二件の正常終了として返るか、effect_labelsにdebugがあるかを確認します。将来TryCollectErrorへ変えるならpublic behavior changeであり、既存利用者のpartial-result契約を移行する必要があります。
 
 ### 現行補足――Cycle 5追補: 整数rangeの「進む」をerrorを含めて定義する {#cycle5-v13-range-fail-close}
 
-`Iter::range(start, end, step)`はinclusive endを持つstepperです。旧実装はstep 0を1へ置き換え、`checked_add`がoverflowすると`unwrap_or(current)`で同じ値を次位置にしたということです。前者はcallerの契約違反を別のsequenceへ偽装し、後者は終端条件を越えられない同値yieldを作ります。
+`Iter::range(start, end, step)`はinclusive endを持つstepperです。旧実装はstep 0を1へ置き換え、`checked_add`がoverflowすると`unwrap_or(current)`で同じ値を次位置にしていました。前者はcallerの契約違反を別のsequenceへ偽装し、後者は終端条件を越えられない同値yieldを作ります。
 
 現行`IterError`には`InvalidRangeStep { step }`と`RangeOverflow { current, step }`があります。step 0は最初の`next_step`でerrorになり、次は`Finished`です。overflowでは現在値を一度返した後、次のpollで位置計算失敗をerrorとして返し、その後終了します。errorを毎回再生成しないため、terminal stateも更新します。
 
-ただし`current == end`なら次位置を計算せず、値を返して正常終了します。`i64::MAX..=i64::MAX`をstep 1で読むだけならoverflowではありません。一方、`i64::MAX - 1`からend `i64::MAX`へstep 2で進もうとすれば、次の数学的値を`i64`へ表せないためtyped overflowになります。この二fixtureを分けることで、「内部でchecked_addが失敗したか」ではなく、公開sequenceを完結できるかをoracleにします。
+ただし`current == end`なら次位置を計算せず、値を返して正常終了します。`i64::MAX..=i64::MAX`をstep 1で読むだけならoverflowではありません。一方、`i64::MAX - 1`からend `i64::MAX`へstep 2で進もうとすれば、次の数学的値を`i64`で表せないためtyped overflowになります。この二fixtureを分けることで、「内部でchecked_addが失敗したか」ではなく、公開sequenceを完結できるかをoracleにします。
 
 range consumerは`Ready`だけを集めてerrorを無視してはなりません。terminal laneは`IterStep::Error`を収集失敗へ伝播します。これはPending budgetと同じく、停止性を確保しながら入力誤りを成功sequenceへ変えない設計です。
 
@@ -734,7 +734,7 @@ nextは`checked_add(step).unwrap_or(current)`で、overflow時currentを変え�
 
 ### 9.1 AdapterPlan
 
-adapterは上流Iter、closure、Stage profile、EffectSetを新driverへ閉じ込めます。新Iterは`IterSource::Adapter`となり、実data ownerはdriver closure内の上流です。pipelineを作った時点では上流要素を消費しません。
+adapterは、上流のIter、closure、Stage profile、EffectSetを新しいdriverへ閉じ込めます。新しいIterは`IterSource::Adapter`となり、実際のdata ownerはdriver closure内の上流です。pipelineを作った時点では上流要素を消費しません。
 
 ```mermaid
 flowchart LR
@@ -749,20 +749,20 @@ flowchart LR
 ### 9.2 walkthrough 57: construction時にclosureを呼ばない
 
 <!-- walkthrough -->
-predicate/transform counterを用意し、pipeline構築直後は0、最初のterminal poll後に増えることを確認します。eager実装へ変わればside effect timingと無限source対応が変わります。
+predicate/transform counterを用意し、pipeline構築直後は0であり、最初のterminal poll後に増えることを確認します。eager実装へ変わると、side effect timingと無限sourceへの対応が変わります。
 
 ### 9.3 mapはReadyだけを変換する
 
-Ready(T)をtransformしてReady(U)にし、Pending/Finished/Errorは同種で伝播します。transformはTをmoveで受けるため、上流valueを後段へ残しません。Pending時にはeffectへpendingを記録します。
+Ready(T)をtransformしてReady(U)にし、Pending/Finished/Errorは同じ種別のまま伝播します。transformはTをmoveで受け取るため、上流valueを後段へ残しません。Pending時にはeffectへpendingを記録します。
 
 ### 9.4 walkthrough 58: mapのfailure transparency
 
 <!-- walkthrough -->
-Ready 1、Pending、Errorを返すdriverへmapを付け、transform callがReady一回だけであることを確認します。Error payloadが同じkind/capacity/strategyで伝わることを見ます。closure panicはIterErrorではなくpanicである点も分けます。
+Ready 1、Pending、Errorを返すdriverへmapを付け、transform callがReadyの1回だけであることを確認します。また、Error payloadが同じkind/capacity/strategyで伝わることも確かめます。closure panicはIterErrorではなくpanicである点も区別します。
 
 ### 9.5 filterは一回の下流stepで複数上流値を消費する
 
-predicate falseなら内部loopを続け、true、Pending、Finished、Errorが出るまで上流を進めます。したがって下流の一回`next_step`がpredicateを何度も呼ぶことがあります。入力順は保たれ、false要素は戻りません。
+predicateがfalseなら内部loopを続け、true、Pending、Finished、Errorが出るまで上流を進めます。したがって、下流の1回の`next_step`がpredicateを何度も呼ぶことがあります。入力順は保たれ、falseの要素は返りません。
 
 ### 9.6 walkthrough 59: filterのpredicate count
 
@@ -771,45 +771,45 @@ predicate falseなら内部loopを続け、true、Pending、Finished、Errorが�
 
 ### 9.7 filterがmut effectをmarkする理由
 
-predicate closureはFnMutで内部stateを変えうるため、adapter構築時と実呼出し時にmut/predicate markerを記録します。純粋predicateでも型だけから純粋性を証明できません。ただしReml effect semanticsとの対応が厳密か、runtime conservative accountingかを区別します。
+predicate closureはFnMutであり内部stateを変えうるため、adapter構築時と実呼出し時にmut/predicate markerを記録します。純粋なpredicateでも、型だけから純粋性を証明できません。ただし、Reml effect semanticsとの対応が厳密なのか、runtime conservative accountingなのかを区別します。
 
 ### 9.8 walkthrough 60: filtered-out値もeffectに数える
 
 <!-- walkthrough -->
-出力件数ではなくpredicateを評価した入力件数がpredicate_callsになります。監査/性能分析ではこの差が重要です。short circuit terminalと組み合わせたとき、評価されなかった後続値を数えません。
+出力件数ではなく、predicateを評価した入力件数がpredicate_callsになります。監査や性能分析ではこの差が重要です。short circuit terminalと組み合わせたときは、評価されなかった後続値を数えません。
 
 ### 9.9 StageをExact stableへ上書きする
 
-map/filterは上流profileを取り、requirement/actualをstableへ設定します。上流が別Stageだった場合のprovenanceがどう残るか、単純上書きで失われるかを読みます。adapter自体の契約と上流source契約は本来二段です。
+map/filterは上流profileを受け取り、requirement/actualをstableへ設定します。上流が別のStageだった場合にprovenanceがどう残るのか、あるいは単純な上書きで失われるのかを読み取ります。adapter自体の契約と上流sourceの契約は本来二段階です。
 
 ### 9.10 walkthrough 61: adapter chainのStage snapshot
 
 <!-- walkthrough -->
-custom profileのIterへmap/filterをつなぎ、各段のsnapshotを採取します。最終snapshotだけで上流requirementを説明できない場合、audit chainの限界として記します。Stableと書かれているから全上流がStableと結論しません。
+custom profileのIterへmap/filterをつなぎ、各段のsnapshotを採取します。最終snapshotだけで上流requirementを説明できない場合は、audit chainの限界として記録します。Stableと書かれているからといって、全上流がStableだと結論しません。
 
 ### 9.11 backpressureの不在
 
-pull型なので下流がnextを呼ばなければ上流は進まない点では自然なbackpressureがあります。しかしPending busy loop、buffer strategy、async wakeは別問題です。map/filterだけではqueue capacityやproducer speedを制御しません。
+pull型なので、下流がnextを呼ばなければ上流は進まないという点では自然なbackpressureがあります。しかし、Pending busy loop、buffer strategy、async wakeは別問題です。map/filterだけではqueue capacityやproducer speedを制御しません。
 
 ### 9.12 walkthrough 62: early drop
 
 <!-- walkthrough -->
-pipelineから一件だけnextしてIterをdropします。上流closure captured resourceがdropされ、残り要素は評価されないことをdrop counterで確認します。terminal short circuitも同様に未消費部分を残してpipelineをdropします。
+pipelineから1件だけnextしてIterをdropします。上流closureがcaptureしたresourceがdropされ、残りの要素は評価されないことをdrop counterで確認します。terminal short circuitも同様に、未消費部分を残したままpipelineをdropします。
 
 ## 10　terminal operationは終了と失敗の意味を決める
 
 ### 10.1 collect_list/vecはCollectorへ委譲する
 
-`collect_into_collector`はReadyをpush、Pendingを再試行、Finishedでfinish、Errorで`collector.iter_error`を返します。具体collectionの作り方とiterator protocolを分けます。collector側はIterErrorを自分のError型へ写す責務を持ちます。
+`collect_into_collector`はReadyでpush、Pendingで再試行、Finishedでfinishを行い、Errorで`collector.iter_error`を返します。具体的なcollectionの作り方とiterator protocolを分離します。collector側はIterErrorを自身のError型へ写す責務を持ちます。
 
 ### 10.2 foldは現在IterErrorでpartial accumulatorを返す
 
-`fold`はFinishedでaccumulatorを返すだけでなく、`IterStep::Error`でも同じaccumulatorを返します。errorを呼出し側へ伝えません。これは標準Iterator風のinfallible facadeだが、partial resultと完全resultを区別できません。
+`fold`はFinishedでaccumulatorを返すだけでなく、`IterStep::Error`でも同じaccumulatorを返します。errorを呼出し側へ伝えません。これは標準Iterator風のinfallible facadeですが、partial resultと完全なresultを区別できません。
 
 ### 10.3 walkthrough 63: partial fold
 
 <!-- walkthrough -->
-1,2の後にIterErrorを返すdriverをfoldすると3が返ることを確認します。これを「成功して全件foldした」と説明してはいけません。error-aware callerはcollectorまたは別APIを使います。改善するならreturn型の破壊変更を伴います。
+1、2の後にIterErrorを返すdriverをfoldすると3が返ることを確認します。これを「成功して全件foldした」と説明してはいけません。error-aware callerはcollectorまたは別のAPIを使います。改善するならreturn型の破壊的変更を伴います。
 
 ### 10.4 reduceもpartial Optionを返す
 
@@ -817,7 +817,7 @@ empty/終端前errorはNoneまたは途中accumulatorを返します。zero件�
 
 ### 10.5 all/any/findのshort circuit
 
-`all`は最初のfalseでfalse、正常emptyでtrueということです。`any`は最初のtrueでtrue、emptyでfalseということです。`find`は最初のmatchを返します。未消費後続は評価されません。IterErrorではall/anyはfalse、findはNoneへ正規化されるため、通常のpredicate結果とfailureが重なります。
+`all`は最初のfalseでfalseを返し、正常なemptyでtrueを返します。`any`は最初のtrueでtrueを返し、emptyでfalseを返します。`find`は最初のmatchを返します。未消費の後続要素は評価されません。IterError時にはall/anyはfalse、findはNoneへ正規化されるため、通常のpredicate結果とfailureが重なります。
 
 ```mermaid
 flowchart TD
@@ -842,25 +842,25 @@ closureがErrなら`?`で伝播するが、IterErrorは`Ok(acc)`へします。�
 ### 10.8 walkthrough 65: 二種類のerrorを注入する
 
 <!-- walkthrough -->
-closure errorとIterErrorを別fixtureで発生させます。前者はErr、後者はOk(partial)になる現契約を固定します。変更提案ではどの利用者がpartial successに依存するかを調査します。
+closure errorとIterErrorを別のfixtureで発生させます。前者はErr、後者はOk(partial)になる現在の契約を固定します。変更提案では、どの利用者がpartial successに依存するかを調査します。
 
 ### 10.9 try_collectは三つのfailure originを保持する
 
-`Iter<Result<T,E>>`を対象に、要素Errは`TryCollectError::Item`、collector push失敗は`Collector`、IterStep Errorは`Iter`へします。Finished時だけfinalizeしてauditを元Iterへmergeします。三分類は復旧担当を明確にします。
+`Iter<Result<T,E>>`を対象に、要素のErrは`TryCollectError::Item`、collectorのpush失敗は`Collector`、IterStep Errorは`Iter`にします。Finished時だけfinalizeしてauditを元のIterへmergeします。この三分類により、復旧担当が明確になります。
 
 ### 10.10 walkthrough 66: item errorでcollectorをfinishしない
 
 <!-- walkthrough -->
-Ok 1、Err bad、Ok 2を流し、pushは1回、finishは0回、後続2は未消費であることをmock collectorで確認します。partial collectorのdrop cleanupが必要です。auditへerrorをrecordする経路がItem errorでもあるかを確認します。
+Ok 1、Err bad、Ok 2を流し、pushは1回、finishは0回、後続の2は未消費であることをmock collectorで確認します。partial collectorのdrop cleanupが必要です。Item errorの場合でも、auditへerrorをrecordする経路があるかを確認します。
 
 ### 10.11 CollectorBridgeの役割
 
-bridgeは`&Iter`、collectorを持ち、push errorを共通CollectError auditへ記録し、finalizeでvalue/auditを返します。終端laneがconcrete collector内部fieldを知らず、監査mergeだけを共通化します。
+bridgeは`&Iter`とcollectorを持ち、push errorを共通のCollectError auditへ記録し、finalizeでvalue/auditを返します。終端laneはconcrete collectorの内部fieldを知らずに、監査mergeだけを共通化します。
 
 ### 10.12 walkthrough 67: finalize後のeffect merge
 
 <!-- walkthrough -->
-successful try_collect後、返却valueだけでなく元Iterのeffect_labelsへcollector auditが反映されることを見ます。error終了ではmergeされる項目とされない項目を確認します。観測が成功pathだけに偏らないかreviewします。
+try_collectの成功後、返却valueだけでなく元のIterのeffect_labelsにもcollector auditが反映されることを見ます。error終了ではmergeされる項目とされない項目を確認します。観測が成功pathだけに偏らないかreviewします。
 
 <a id="prelude-collector-protocol-audit"></a>
 
@@ -874,7 +874,7 @@ preludeの`Option`と`Result`はcanonical must-use型です。frontendは型meta
 
 ### 11.1 五つのoperation
 
-`Collector<T,C>`は`new`、`with_capacity`、`push`、`reserve`、`finish`に加え、`iter_error`を持ちます。default `with_capacity`/`reserve`は容量を無視して成功できるため、traitを実装しただけでcapacity予約が保証されるわけではありません。具体collectorのoverrideを読みます。
+`Collector<T,C>`は`new`、`with_capacity`、`push`、`reserve`、`finish`に加え、`iter_error`を持ちます。`with_capacity`/`reserve`のdefault実装は容量を無視して成功できるため、traitを実装しただけでcapacity予約が保証されるわけではありません。具体collectorのoverrideを読みます。
 
 ```mermaid
 stateDiagram-v2
@@ -891,29 +891,29 @@ stateDiagram-v2
 ### 11.2 walkthrough 68: default methodを保証と誤読しない
 
 <!-- walkthrough -->
-List/Map/Setの`with_capacity`が単に`new`を返すか、Vec/String/Numericが実予約するか比較します。callerはcapacity hintをoptimizationとして扱い、correctnessを依存させません。reserve defaultがno-opでも後続pushが成功すれば正しいです。
+List/Map/Setの`with_capacity`が単に`new`を返すか、Vec/String/Numericが実予約するかを比較します。callerはcapacity hintをoptimizationとして扱い、correctnessを依存させません。reserveのdefault実装がno-opでも、後続のpushが成功すれば正しいです。
 
 ### 11.3 Collectorはselfをfinishで消費する
 
-`finish(self) -> C`はbuilding collectorを再利用できなくし、buffer/value/auditを結果へ移します。`into_inner` defaultもfinishを呼ぶため「監査なしの生値取得」ではありません。具体実装のfinish markerが記録されます。
+`finish(self) -> C`はbuilding collectorを再利用できなくし、buffer/value/auditを結果へ移します。`into_inner`のdefault実装もfinishを呼ぶため、「監査なしの生値取得」ではありません。具体実装のfinish markerが記録されます。
 
 ### 11.4 walkthrough 69: finishの一回性
 
 <!-- walkthrough -->
-Rust ownershipにより同じcollectorへ二回finishはcompileできません。FFI/erased handle経由ではgeneration/consumed stateが必要になります。finish後にpushするAPIを別handleが可能にしていないか境界を確認します。
+Rustのownershipにより、同じcollectorに対してfinishを二回呼ぶコードはcompileできません。FFI/erased handle経由ではgeneration/consumed stateが必要になります。別のhandleからfinish後にpushできてしまうAPIがないか、境界を確認します。
 
 ### 11.5 ErrorはIntoDiagnosticを要求する
 
-collector固有errorは`IntoDiagnostic`へ変換できなければなりません。これによりiterator bridgeは具体error fieldを知らず、CLI/embedding等でGuardDiagnosticへ投影できます。単なる`Display`よりStage/effect/audit metadataを保持できます。
+collector固有のerrorは`IntoDiagnostic`へ変換できなければなりません。これにより、iterator bridgeは具体errorのfieldを知らないまま、CLI/embedding等でGuardDiagnosticへ投影できます。単なる`Display`と比べ、Stage/effect/audit metadataを保持できます。
 
 ### 11.6 CollectOutcomeはvalueと証拠を束ねる
 
-`CollectOutcome<C>`はvalueと`CollectorAuditTrail`を持ちます。`map`はvalue型だけ変換しauditを維持します。`into_parts`で明示的に分けられます。valueだけ欲しいhelperがauditを捨てる場合、それは権限判断を迂回するのではなく観測をconsumerが不要と判断する境界です。
+`CollectOutcome<C>`はvalueと`CollectorAuditTrail`を持ちます。`map`はvalue型だけを変換し、auditを維持します。`into_parts`で明示的に分けられます。valueだけが必要なhelperがauditを捨てる場合、それは権限判断を迂回しているのではなく、consumerが観測を不要と判断する境界です。
 
 ### 11.7 walkthrough 70: outcome mapでauditを保存する
 
 <!-- walkthrough -->
-List outcomeをlengthへmapし、kind、Stage、markers、effectsが変わらないことを確認します。value transform closureがpanicした場合のaudit回収不能も別に考えます。
+List outcomeをlengthへmapし、kind、Stage、markers、effectsが変わらないことを確認します。value transform closureがpanicした場合にauditを回収できなくなる点も別に考えます。
 
 ### 11.8 Stage profileはCollectorKindから作る
 
@@ -940,16 +940,16 @@ markerとeffect counterは`usize::saturating_add`等でoverflowを最大値へ�
 ### 11.13 walkthrough 73: saturationをdiagnosticにするか
 
 <!-- walkthrough -->
-test helperでcounterを最大付近にして加算し、wrapしないことを確認します。運用上saturationを検出したいなら別boolean/metricが必要です。通常collection件数では到達困難でも、外部値から加算するpathを調べます。
+test helperでcounterを最大値付近にして加算し、wrapしないことを確認します。運用上saturationを検出したいなら別のboolean/metricが必要です。通常のcollection件数では到達困難であっても、外部値から加算するpathを調べます。
 
 ### 11.14 record_change_set
 
-change set totalが正ならaudit effectをtrueにし、mem_bytesへtotalを加えます。ここでmem_bytesはliteral allocated bytesではなくchange item countを加えているため、単位が混ざって見えます。名前/contractを慎重に読みます。
+change set totalが正ならaudit effectをtrueにし、mem_bytesへtotalを加えます。ここでmem_bytesにはliteral allocated bytesではなくchange item countが加えられているため、単位が混ざって見えます。名前/contractを慎重に読みます。
 
 ### 11.15 walkthrough 74: metric unitの混在を見つける
 
 <!-- walkthrough -->
-MapCollector finish前後のmem_bytesを比較し、entry size推定にchange countが加わる現挙動を確認します。単位をbytesとして外部表示するなら改善候補であり、change_items別counterへ分ける案を出します。本文は現値を正確なallocation byteと呼びません。
+MapCollectorのfinish前後でmem_bytesを比較し、entry size推定にchange countが加わる現行の挙動を確認します。単位をbytesとして外部表示するなら改善候補であり、change_itemsという別counterへ分ける案を出します。本文では、現在の値を正確なallocation byteとは呼びません。
 
 ### 11.16 capability audit gate
 
@@ -959,14 +959,14 @@ MapCollector finish前後のmem_bytesを比較し、entry size推定にchange co
 
 <!-- book-anchor:rfcpeh-v13-prelude-consumer-contract -->
 
-Preludeの`Option`/`Result` APIはsource-level signatureだけでは完結しません。MIR consumerは`Some`/`None`、`Ok`/`Err`のarityを保ち、`map`、`and_then`、`match`等でcallbackを同じframe契約から呼び出します。RFCPEHではこの最小集合をinterpreter intrinsicとして固定したということです。
+Preludeの`Option`/`Result` APIはsource-level signatureだけでは完結しません。MIR consumerは`Some`/`None`、`Ok`/`Err`のarityを保ち、`map`、`and_then`、`match`等でcallbackを同じframe契約から呼び出します。RFCPEHではこの最小集合をinterpreter intrinsicとして固定しました。
 
 runtime facadeに同名関数があることは公開MIR可用性の証拠ではありません。追加時は型surface、consumer value model、正負テスト、操作projectionを別々に監査します。
 
 ### 11.17 walkthrough 75: capability denial後のvalue ownership
 
 <!-- walkthrough -->
-outcomeをconsumeしてgateを呼ぶ場合、Err内にvalueが残らないならcallerは構築済みcollectionを回収できません。これはfail-closedの一形態だがallocationは既に起きています。drop cleanupと監査拒否eventを確認します。
+outcomeをconsumeしてgateを呼ぶ場合、Err内にvalueが残らないならcallerは構築済みcollectionを回収できません。これはfail-closedの一形態ですが、allocationは既に起きています。drop cleanupと監査拒否eventを確認します。
 
 ### 11.18 extension payloadとaudit metadata
 
@@ -975,20 +975,20 @@ outcomeをconsumeしてgateを呼ぶ場合、Err内にvalueが残らないなら
 ### 11.19 walkthrough 76: 二形式の同値性
 
 <!-- walkthrough -->
-一つのtrailをCollectErrorへし、diagnostic extensionsとaudit_metadataを比較します。kind、required/mode/actual/source、capability、effect値が一致するか見ます。片方だけに新fieldを追加したtestを検出できるschema/goldenを設けます。
+一つのtrailをCollectErrorへ変換し、diagnostic extensionsとaudit_metadataを比較します。kind、required/mode/actual/source、capability、effect値が一致するか見ます。片方だけに新fieldを追加したtestを検出できるschema/goldenを設けます。
 
 ### 11.20 text metadataの吸収
 
-`append_text_metadata`はtext subsystemのcollector/Unicode観測をaudit metadataへ追加します。global/take型collectorなら、StringCollector以外のdiagnosticが偶然以前のtext metadataをdrainする危険を考えます。session ownershipとcall timingを確認します。
+`append_text_metadata`はtext subsystemのcollector/Unicode観測をaudit metadataへ追加します。global/take型collectorなら、StringCollector以外のdiagnosticが以前のtext metadataを偶然drainする危険を考えます。session ownershipとcall timingを確認します。
 
 ### 11.21 walkthrough 77: stale text auditを隔離する
 
 <!-- walkthrough -->
-text operation後、Map collector errorを生成し、text metadataが混入するか試します。仕様上関連する場合はcorrelationを持たせ、関連しないならcollector kind/sessionで隔離します。global drainは並列test lockが必要です。
+text operation後、Map collector errorを生成し、text metadataが混入するか試します。仕様上関連する場合はcorrelationを持たせ、関連しない場合はcollector kind/sessionで隔離します。global drainには並列test lockが必要です。
 
 ### 11.22 CollectError taxonomy
 
-MemoryError、CapacityOverflow、DuplicateKey、InvalidEncoding、IteratorFailure、UnstableOrder、CapabilityDenied、Customを持ちます。message/detail/error_key/capability/auditを加え、`IntoDiagnostic`でstable collector codeとkind metadataへします。kindが復旧方法を示します。
+MemoryError、CapacityOverflow、DuplicateKey、InvalidEncoding、IteratorFailure、UnstableOrder、CapabilityDenied、Customを持ちます。message/detail/error_key/capability/auditを加え、`IntoDiagnostic`でstable collector codeとkind metadataへ変換します。kindが復旧方法を示します。
 
 ### 11.23 walkthrough 78: kindから修正先を決める
 
@@ -1006,7 +1006,7 @@ Map duplicateではDebug表現をmessage/error_keyに入れます。keyがsecret
 
 ### 11.26 I/O errorの別diagnostic
 
-Table CSV loaderは`table_load_csv_io_to_diagnostic`で専用code/domain、source、io_error_kind/message、Table Stage metadataを作ります。一般CollectErrorではありません。低位I/O kindを保持する一方、pathや内容をどこまで出すか見ます。
+Table CSV loaderは`table_load_csv_io_to_diagnostic`で専用code/domain、source、io_error_kind/message、Table Stage metadataを作ります。一般的なCollectErrorではありません。低位I/O kindを保持する一方、pathや内容をどこまで出すか見ます。
 
 ### 11.27 walkthrough 80: not foundとpermission denied
 
@@ -1022,7 +1022,7 @@ Table CSV loaderは`table_load_csv_io_to_diagnostic`で専用code/domain、sourc
 ### 12.2 walkthrough 81: ListCollectorのtree depth
 
 <!-- walkthrough -->
-多数要素をpush_backしたListCollector結果と`List::from_vec`結果を比較します。値は同じでもnode shape/depth/sharing statsが異なりうります。計測なしに同じcomplexityを主張しません。
+多数要素をpush_backしたListCollectorの結果と`List::from_vec`の結果を比較します。値は同じでもnode shape/depth/sharing statsが異なり得ます。計測なしに同じcomplexityを主張しません。
 
 ### 12.3 finish時のmemory accounting
 
@@ -1031,11 +1031,11 @@ push時ではなくfinishでlogical payload bytesをまとめて記録します�
 ### 12.4 walkthrough 82: iter error前のList audit
 
 <!-- walkthrough -->
-数件push後IterErrorを起こし、error auditのmem flag/bytes/finish markerを成功時と比較します。partial allocationは存在してもfinish計算がありません。観測 gapとして説明します。
+数件push後にIterErrorを起こし、error auditのmem flag/bytes/finish markerを成功時と比較します。partial allocationは存在してもfinish計算がありません。観測gapとして説明します。
 
 ### 12.5 MapCollectorはduplicateを拒否する
 
-PersistentMap単体のFromIteratorはlast-write-winsだが、MapCollectorは`contains_key`でduplicateを検出し`DuplicateKey`を返します。同じ最終型でもconstructor pathによりpolicyが違います。collectorはdata lossを避けるstrict入口です。
+PersistentMap単体のFromIteratorはlast-write-winsですが、MapCollectorは`contains_key`でduplicateを検出し`DuplicateKey`を返します。同じ最終型でもconstructor pathによりpolicyが違います。collectorはdata lossを避けるstrictな入口です。
 
 ```mermaid
 flowchart TD
@@ -1071,7 +1071,7 @@ push時間とfinish時間、change set item数を別に測ります。collector�
 
 ### 12.11 SetCollectorのduplicate policy
 
-Setの数学的意味ではduplicate入力を無視しても同じ集合になるが、collectorは重複をerrorにするか、現在実装を確認します。Mapと同じstrictnessを持つなら入力品質の検査です。PersistentSet::insert単体は既存値を保持した新Setを返せます。
+Setの数学的意味ではduplicate入力を無視しても同じ集合になりますが、collectorが重複をerrorにするか、現在の実装を確認します。Mapと同じstrictnessを持つなら入力品質の検査です。PersistentSet::insert単体は既存値を保持した新Setを返せます。
 
 ### 12.12 walkthrough 86: Set duplicate
 
@@ -1080,12 +1080,12 @@ Setの数学的意味ではduplicate入力を無視しても同じ集合にな�
 
 ### 12.13 TableCollectorの順序と重複
 
-Tableへpushするcollectorはinsertion orderを保持します。duplicate keyで既存valueを更新するか拒否するか、Mapとの違いをsourceで読みます。KのEq+Hash+Clone+Debugはstorage/diagnosticに由来します。finish時にTableの順序を保ちます。
+Tableへpushするcollectorはinsertion orderを保持します。duplicate keyに対して既存のvalueを更新するか拒否するか、Mapとの違いをsourceで読み取ります。KのEq+Hash+Clone+Debugはstorageやdiagnosticの要件に由来します。finish時にTableの順序を保ちます。
 
 ### 12.14 walkthrough 87: MapとTableの同じpairs
 
 <!-- walkthrough -->
-(3,a),(1,b),(2,c)を両collectorへ渡し、Map keys sorted、Table iteration insertion orderを比較します。value集合が同じでも表示/CSV/export順が異なります。
+(3,a)、(1,b)、(2,c)を両collectorへ渡し、Mapのkeyがソートされる順とTableのiterationにおけるinsertion orderを比較します。valueの集合が同じでも、表示・CSV・exportの順序が異なります。
 
 ### 12.15 VecCollectorはfallible reserveを使う
 
@@ -1094,16 +1094,16 @@ with_capacityはRuntimeVecを予約しmem reservationを記録、pushでbuffer/m
 ### 12.16 walkthrough 88: VecとNumeric reserve差
 
 <!-- walkthrough -->
-overflowing additionalでVecCollectorはtyped Memory/Capacity errorを返せる一方、NumericCollectorはpanicの可能性があります。どちらも同じCollector traitでもoverride品質が違います。feature numeric境界も記録します。
+additionalがoverflowする場合、VecCollectorはtypedなMemory/Capacity errorを返せる一方、NumericCollectorはpanicする可能性があります。どちらも同じCollector traitを実装していますが、overrideの品質に差があります。あわせて、feature numericの境界も記録します。
 
 ### 12.17 memory bytesの二重計上可能性
 
-with_capacityでcapacity分、pushごとに一要素分を加え、finishは最低requiredへ補正します。予約capacityとlogical payloadを同じcounterへ加えると実使用を上回る可能性があります。これはaccounting conventionでありallocator実測ではありません。
+with_capacityでcapacity分を、pushごとに一要素分を加算し、finishでは最低requiredへ補正します。予約したcapacityとlogical payloadを同じcounterへ加算すると、実使用量を上回る可能性があります。これはaccounting conventionであり、allocatorの実測値ではありません。
 
 ### 12.18 walkthrough 89: capacityとpushのaccounting
 
 <!-- walkthrough -->
-capacity10で3要素をpushしmem_bytesが10要素分か13要素分かsource/testで確認します。counterの意味を「予約・追加を累積した操作量」と書き、live bytesと呼びません。必要ならreserved/live/cumulativeを分離する改善案にします。
+capacity 10で3要素をpushし、mem_bytesが10要素分になるか13要素分になるかをsourceとtestで確認します。counterの意味は「予約・追加を累積した操作量」と記載し、live bytesとは呼びません。必要であれば、reserved・live・cumulativeを分離する改善案とします。
 
 <a id="prelude-collector-concrete-terminal-ffi"></a>
 
@@ -1111,7 +1111,7 @@ capacity10で3要素をpushしmem_bytesが10要素分か13要素分かsource/tes
 
 ### 13.1 StringCollectorはbyteごとにUTF-8を検査する
 
-bufferへpushする前に`Utf8Validator`がlead/continuationを状態機械で検査します。ASCII、2/3/4 byte lead、surrogate回避、U+10FFFF上限のため、最初のcontinuation範囲をleadに応じて狭めます。検査成功後だけbufferを更新します。
+bufferへpushする前に、`Utf8Validator`がleadとcontinuationを状態機械で検査します。ASCIIおよび2/3/4 byte leadを扱い、surrogate回避とU+10FFFF上限のため、最初のcontinuationの許容範囲をleadに応じて狭めます。検査に成功した場合のみbufferを更新します。
 
 ```mermaid
 stateDiagram-v2
@@ -1141,25 +1141,25 @@ EDの次を9F以下にすることでUTF-16 surrogate領域D800〜DFFFを拒否�
 ### 13.4 walkthrough 91: boundary code point
 
 <!-- walkthrough -->
-U+D7FF、U+E000、U+10FFFFを受け入れ、U+D800相当、U+110000相当を拒否するbyte fixtureを使います。Rustの`str::from_utf8`と結果を比較するが、production validatorと同じ実装をexpected計算に使いません。
+U+D7FF、U+E000、U+10FFFFを受け入れ、U+D800相当およびU+110000相当を拒否するbyte fixtureを使います。Rustの`str::from_utf8`と結果を比較しますが、production validatorと同じ実装はexpectedの計算に使いません。
 
 ### 13.5 invalid byteはbufferへ入れない
 
-validator error後`buffer.push`へ進みません。offsetは現在buffer length、byteとexpected rangeをdetailへ入れます。validatorはinvalid continuation時pendingをzeroへ戻すため、errorを無視してcollector再利用する場合のstateを考えます。ただしpushがErrを返したcollectorを続行可能と仕様化しているか確認します。
+validatorのerror後は`buffer.push`へ進みません。offsetには現在のbuffer lengthを設定し、byteとexpected rangeをdetailへ入れます。validatorはinvalid continuation時にpendingをzeroへ戻すため、errorを無視してcollectorを再利用する場合のstateを考えます。ただし、pushがErrを返したcollectorを続行可能と仕様化しているか確認します。
 
 ### 13.6 walkthrough 92: error後の再利用
 
 <!-- walkthrough -->
-multi-byte途中にinvalid byteを入れErr後、ASCIIをpushしてfinishできるか試します。partial lead bytesはbufferに既に入っているため、String::from_utf8が失敗/panicする可能性があります。一般にはcollector error後をaborted stateとし再利用しない方が安全です。
+multi-byteの途中にinvalid byteを入れてErrになった後、ASCIIをpushしてfinishできるか試します。partial lead bytesは既にbufferへ入っているため、String::from_utf8が失敗またはpanicする可能性があります。一般には、collectorがerrorになった後をaborted stateとして再利用しない方が安全です。
 
 ### 13.7 truncated sequenceのfinish
 
-finishは`debug_assert!(pending==0)`の後`String::from_utf8(...).expect`します。release buildではdebug assertionがなくてもexpectはpanicします。truncated UTF-8をtyped CollectErrorで返すsignatureではありません。最後のpushが全lead/continuationを検査しても、終端時の不完全部分をfallibleに扱う余地があります。
+finishは`debug_assert!(pending==0)`の後、`String::from_utf8(...).expect`を呼び出します。release buildではdebug assertionがなくてもexpectがpanicします。truncated UTF-8をtypedなCollectErrorとして返すsignatureではありません。最後のpushが全lead/continuationを検査しても、終端時の不完全部分をfallibleに扱う余地があります。
 
 ### 13.8 walkthrough 93: truncated finishを境界化する
 
 <!-- walkthrough -->
-E2だけpushするとpush自体はOkでpending=2、finishでdebug assertionまたはexpect panicになります。testをcatch_unwindで隔離し、typed errorではない現挙動を記録します。改善案は`finish -> Result<Outcome,Error>`だがtrait全体変更になります。
+E2だけpushするとpush自体はOkとなりpending=2になりますが、finishでdebug assertionまたはexpectによるpanicが発生します。testをcatch_unwindで隔離し、typed errorにならない現行の挙動を記録します。改善案は`finish -> Result<Outcome,Error>`ですが、trait全体の変更になります。
 
 ### 13.9 String reserveもinfallible
 
@@ -1176,25 +1176,25 @@ NaN、+∞、-0をpushし、lengthと`to_bits`が保持されることを確認�
 
 ### 13.12 metrics capabilityとの接続
 
-`Iter<f64>::collect_numeric`は`MetricsStageGuard::verify`を先に行い、拒否をNumeric kindのaudit付きCapabilityDeniedへ変換します。collector自体を直接newして使うpathはこのgateを通るかを区別します。facade経路にauthorityがあります。
+`Iter<f64>::collect_numeric`は`MetricsStageGuard::verify`を先に行い、拒否された場合はNumeric kindのaudit付きCapabilityDeniedへ変換します。collector自体を直接newして使うpathがこのgateを通るかどうかを区別します。facade経路にauthorityがあります。
 
 ### 13.13 walkthrough 95: direct collectorとIter facade
 
 <!-- walkthrough -->
-同じvaluesをNumericCollector直接と`Iter::collect_numeric`で収集し、feature/capability条件とaudit差を比較します。public APIがdirect constructorをexportするならgate bypassが意図的なlow-level surfaceかを文書化します。
+同じvaluesをNumericCollectorの直接利用と`Iter::collect_numeric`のそれぞれで収集し、feature/capability条件とauditの差を比較します。public APIがdirect constructorをexportするのであれば、gate bypassが意図的なlow-level surfaceかどうかを文書化します。
 
 ### 13.14 first-gate helper
 
-`map_from_iter`はMapCollectorを使いduplicateを拒否、`map_from_pairs`はpersistent ListをIntoIteratorへ渡します。`vec_to_list`はRuntimeVecを消費し、`map_keys`はsorted Map keysをSetへinsertします。これらはcanonical std.collectionsの最小縦断を作ります。
+`map_from_iter`はMapCollectorを使ってduplicateを拒否し、`map_from_pairs`はpersistent ListをIntoIteratorへ渡します。`vec_to_list`はRuntimeVecを消費し、`map_keys`はsorted Map keysをSetへinsertします。これらはcanonicalなstd.collectionsの最小縦断を構成します。
 
 ### 13.15 walkthrough 96: map_from_pairsの順序
 
 <!-- walkthrough -->
-Listのpair順にcollector pushされるが、最終PersistentMap iterationはkey順です。duplicateが途中にあれば後続pairは消費されません。元Listはfunctionへmoveされるためerror時に返りません。
+Listのpair順にcollectorへpushされますが、最終的なPersistentMapのiterationはkey順になります。duplicateが途中にあれば後続のpairは消費されません。元のListはfunctionへmoveされるため、error時には返りません。
 
 ### 13.16 extension helper
 
-`table_to_map`はTable→BTreeMap→PersistentMapへ変換し、挿入順からkey順へ変えます。`table_load_csv`はio::ErrorをBox<GuardDiagnostic>へします。Boxは大きなdiagnosticをResult sizeから分離するが、ABI handleとは別です。
+`table_to_map`はTable→BTreeMap→PersistentMapの順に変換し、挿入順からkey順へ変えます。`table_load_csv`はio::ErrorをBox<GuardDiagnostic>へ変換します。Boxは大きなdiagnosticをResult sizeから分離しますが、ABI handleとは別です。
 
 ### 13.17 walkthrough 97: CSV error conversion chain
 
@@ -1203,25 +1203,25 @@ Table::load_csvのio::Resultからextension helper、GuardDiagnostic、CLI/embed
 
 ### 13.18 `ensure`は遅延error constructorを持つ
 
-`ensure(condition, || error)`はfalse時だけclosureを評価します。`ensure_not_null`はRemlOptionをvalueまたはerrorへします。`EnsureErrorBuilder`はguard kind、trigger、module path、pointer class、Stageからdiagnosticを作ります。
+`ensure(condition, || error)`はfalseのときだけclosureを評価します。`ensure_not_null`はRemlOptionをvalueまたはerrorへ変換します。`EnsureErrorBuilder`はguard kind、trigger、module path、pointer class、Stageからdiagnosticを作ります。
 
 ### 13.19 walkthrough 98: success時にerrorを作らない
 
 <!-- walkthrough -->
-error closureにcounter/高価なformatを入れ、condition trueでは呼ばれずfalseで一回だけ呼ばれることを確認します。guard metadataにsecret pointer値を入れずclassを使います。
+error closureにcounterや高価なformatを入れ、conditionがtrueのときは呼ばれず、falseのときに一回だけ呼ばれることを確認します。guard metadataにはsecret pointer値を入れず、classを使います。
 
 ### 13.20 prelude asyncは型surface
 
-`Future<T>`、`AsyncStream<T>`、`Task<T>`、`TaskScope`はprelude側の型/witnessであり、scheduler mechanismはV12 runtime executionにあります。本巻ではIter PendingとAsyncStreamの接点、値のownershipだけ扱います。型があることを完全async実装と呼びません。
+`Future<T>`、`AsyncStream<T>`、`Task<T>`、`TaskScope`はprelude側の型/witnessであり、scheduler mechanismはV12 runtime executionにあります。本巻ではIter PendingとAsyncStreamの接点、および値のownershipだけを扱います。型があることを完全なasync実装とは呼びません。
 
 ### 13.21 iterator FFI境界
 
-`prelude/iter/ffi.rs`はiteratorを外部/runtime ABIから扱うwitness/exportを持ちます。checked handle generationやnative symbol routeは後続巻の責務です。Rust `Iter` unit test成功とcompiled `iter.collect_list` route成功を分けます。
+`prelude/iter/ffi.rs`はiteratorを外部/runtime ABIから扱うwitness/exportを持ちます。checked handle generationやnative symbol routeは後続巻の責務です。Rust `Iter`のunit test成功と、compiled `iter.collect_list` routeの成功を分けて扱います。
 
 ### 13.22 walkthrough 99: compiled first-gateの既知境界
 
 <!-- walkthrough -->
-調査traceではfrontend MIR生成は成功したがbackendは`reml_closure__std_u002Ecollections_u002Eiter_u002Ecollect_list`未定義でpublish停止したということです。これはRust ListCollectorのfailureではありません。canonical API→backend route→native exportの接続欠落であり、V13 test成功をcompiled E2Eへ拡大しません。
+調査traceではfrontendのMIR生成は成功しましたが、backendでは`reml_closure__std_u002Ecollections_u002Eiter_u002Ecollect_list`が未定義のためpublishが停止しました。これはRust ListCollectorのfailureではありません。canonical API→backend route→native exportの接続欠落であり、V13のtest成功をcompiled E2Eへ拡大解釈しません。
 
 <a id="data-schema-quality-change"></a>
 
@@ -1229,7 +1229,7 @@ error closureにcounter/高価なformatを入れ、condition trueでは呼ばれ
 
 ### 14.1 schemaはRust型そのものではない
 
-`Schema`はname、description、optional version、field map、free-form metadataを持つserialization可能な値です。Rust compile-time型ではなく、runtime dataの期待形を記述します。したがってbuilderで作れても、実dataが従うことはvalidationを通すまで保証されません。
+`Schema`はname、description、optional version、field map、free-form metadataを持つserialization可能な値です。Rustのcompile-time型ではなく、runtime dataの期待形を記述します。したがってbuilderで作れても、実dataがそれに従うことはvalidationを通すまで保証されません。
 
 ```mermaid
 flowchart TD
@@ -1245,25 +1245,25 @@ flowchart TD
 
 ### 14.2 BTreeMapがfield順を決める
 
-fieldsは`BTreeMap<String,Field>`なので、serialization/iterationはfield名順になります。builderへ追加した順は保持しません。duplicate field nameを追加すると後のFieldが前を上書きします。MapCollectorのduplicate拒否とは異なるpolicyです。
+fieldsは`BTreeMap<String,Field>`なので、serialization/iterationはfield名順になります。builderへ追加した順は保持しません。duplicate field nameを追加すると、後から追加したFieldが前のFieldを上書きします。MapCollectorのduplicate拒否とは異なるpolicyです。
 
 ### 14.3 walkthrough 100: duplicate field builder
 
 <!-- walkthrough -->
-同名fieldを異なるtype/descriptionで二回追加し、lenが1、後値が残ることを確認します。schema authoringでduplicateをerrorにしたいならbuilderをfallibleにするかvalidatorを追加する必要があります。
+同名fieldを異なるtype/descriptionで二回追加し、lenが1になり、後から追加した値が残ることを確認します。schema authoringでduplicateをerrorにしたい場合は、builderをfallibleにするか、validatorを追加する必要があります。
 
 ### 14.4 SchemaVersionは三つの整数
 
-major/minor/patchと`as_string`を持つが、orderingやsemver pre-release/build metadataはないです。単なるversion valueであり、compatibility policyはV12 migration/manifest等の上位が決めます。deriveされたPartialEqだけからsemver互換を主張しません。
+major/minor/patchと`as_string`を持ちますが、orderingやsemver pre-release/build metadataはありません。単なるversion valueであり、compatibility policyはV12 migration/manifest等の上位が決めます。deriveされたPartialEqだけからsemver互換を主張しません。
 
 ### 14.5 walkthrough 101: version表示とpolicyを分ける
 
 <!-- walkthrough -->
-1.2.3のformat round-tripを確認し、1.10と1.2の大小判定APIが存在するかを見ます。なければstring lexicographic比較をcallerがしないようにします。
+1.2.3のformat round-tripを確認し、1.10と1.2の大小判定APIが存在するかを見ます。存在しなければ、callerがstring lexicographic比較をしないようにします。
 
 ### 14.6 Fieldのdefault required
 
-Fieldはname、SchemaDataType、required、description、default、examples、rules、metadataを持ちます。serde defaultもbuilder defaultもrequired=trueです。fieldがsampleに時々欠ける場合、inferenceがrequired=falseへするかを別途確認します。
+Fieldはname、SchemaDataType、required、description、default、examples、rules、metadataを持ちます。serde defaultもbuilder defaultもrequired=trueです。fieldがsampleに時々欠ける場合、inferenceがrequired=falseにするかを別途確認します。
 
 ### 14.7 walkthrough 102: default valueとrequiredの矛盾
 
@@ -1272,25 +1272,25 @@ required=false/defaultあり、required=true/defaultあり等をbuilderで作れ
 
 ### 14.8 SchemaDataTypeの再帰
 
-Boolean/Integer/Number/String/Bytes/Timestamp/Dateに加え、List、Map、Enum、Object、Reference、Anyを持ちます。Boxで再帰sizeを有限にし、ObjectはField mapを内包します。Reference解決registryやcycle検査はこの型定義だけにはないです。
+Boolean/Integer/Number/String/Bytes/Timestamp/Dateに加え、List、Map、Enum、Object、Reference、Anyを持ちます。Boxで再帰sizeを有限にし、ObjectはField mapを内包します。Reference解決registryやcycle検査はこの型定義だけにはありません。
 
 ### 14.9 walkthrough 103: recursive reference
 
 <!-- walkthrough -->
-Node schemaのnextをReference("Node")にしてbuilderは成功します。実validation/serializationがcycleをどう扱うかは別ownerを探します。Reference constructorの存在をresolver完成と呼びません。
+Node schemaのnextをReference("Node")にしてもbuilderは成功します。実validation/serializationがcycleをどう扱うかは別ownerを探します。Reference constructorの存在をresolverの完成とは呼びません。
 
 ### 14.10 Enum valueの等価性
 
-Enumは`Vec<Value>`を持ち、duplicate/heterogeneous valueを型上許せます。builder-level validationがなければ、consumerが集合化/順序保持を決めます。JSON numberの表現差も考えます。
+Enumは`Vec<Value>`を持ち、duplicate/heterogeneous valueを型上許容できます。builder-level validationがなければ、consumerが集合化/順序保持を決めます。JSON numberの表現差も考慮します。
 
 ### 14.11 walkthrough 104: Enum duplicate
 
 <!-- walkthrough -->
-["a","a",1]をEnumへ入れserializationできることと、validation semanticsが明示されているかを確認します。schema valueが作れることとwell-formedであることを分けます。
+["a","a",1]をEnumへ入れてserializationできることと、validation semanticsが明示されているかを確認します。schema valueを作れることと、それがwell-formedであることは分けて扱います。
 
 ### 14.12 ValidationRule
 
-ruleはid、kind、severity、message、paramsを持ちます。kindはrange、length、pattern等の構造化条件を表し、paramsは拡張用自由形式です。builderは入力を蓄積するが、同じid重複やkind/params整合を必ずしも検査しません。
+ruleはid、kind、severity、message、paramsを持ちます。kindはrange、length、pattern等の構造化条件を表し、paramsは拡張用の自由形式です。builderは入力を蓄積しますが、同じidの重複やkind/paramsの整合を必ずしも検査しません。
 
 ### 14.13 walkthrough 105: severity default
 
@@ -1307,30 +1307,30 @@ Schema/MigrationのMIR最小sliceは空field builderと同名schema planです�
 
 ### 15.1 diffの三集合
 
-`SchemaDiff::between`はold/new field名を比較し、added、removed、changedを作ります。changedはField全体を一件にするだけでなく、`FieldAttribute`としてtype、required、description、default、rules等の差を分類します。schema name/version/metadata差を対象に含むかsourceを読みます。
+`SchemaDiff::between`はold/newのfield名を比較し、added、removed、changedを作ります。changedはField全体を一件にするだけでなく、`FieldAttribute`としてtype、required、description、default、rules等の差を分類します。schemaのname/version/metadataの差を対象に含むかは、sourceを読んで確認します。
 
 ### 15.2 walkthrough 106: field内複数attribute変更
 
 <!-- walkthrough -->
-同じfieldのtypeとrequiredとdescriptionを同時変更し、FieldChangeが一件でattributes三件か、changed三件かを確認します。migration planが必要とする粒度と一致するかを見ます。
+同じfieldのtype、required、descriptionを同時に変更し、FieldChangeが一件でattributesが三件になるのか、changedが三件になるのかを確認します。migration planが必要とする粒度と一致するかを見ます。
 
 ### 15.3 added/removedの方向
 
-oldにだけあるfieldはremoved、newにだけあるfieldはaddedということです。同名ならField equality/attribute比較へ進みます。BTreeSet/BTreeMapにより結果順はname順になり、auditやtestが決定的になります。
+oldにだけあるfieldはremoved、newにだけあるfieldはaddedとなります。同名であればField equality/attribute比較へ進みます。BTreeSet/BTreeMapにより結果の順序はname順になり、auditやtestが決定的になります。
 
 ### 15.4 walkthrough 107: renameはremove+add
 
 <!-- walkthrough -->
-`name`を`full_name`へ変えると、mapping情報がなければremoved name + added full_nameになります。自動rename推論をしません。migration側で明示mappingを持つ必要があります。
+`name`を`full_name`へ変更すると、mapping情報がなければremoved name + added full_nameになります。renameの自動推論は行いません。migration側で明示的なmappingを持つ必要があります。
 
 ### 15.5 data ChangeSet
 
-`data::change_set::ChangeEntry`はpath、operation、previous/current、severity、messageを持ちます。operationはAdded/Removed/Updated等で、summaryは件数を集計します。collections audit ChangeSetと名前が同じでもfield modelが違います。
+`data::change_set::ChangeEntry`はpath、operation、previous/current、severity、messageを持ちます。operationはAdded/Removed/Updated等で、summaryはそれらの件数を集計します。collections auditのChangeSetとは名前が同じでもfield modelが異なります。
 
 ### 15.6 walkthrough 108: pathは構造を保つ
 
 <!-- walkthrough -->
-`["user","address","zip"]`のようなsegment列を一つのdot文字列へ早く潰しません。key自体にdotがある場合の曖昧性を避けます。diagnostic表示時だけescape付きでjoinします。
+`["user","address","zip"]`のようなsegment列を、早い段階で一つのdot文字列へ潰しません。key自体にdotが含まれる場合の曖昧性を避けるためです。diagnostic表示時のみescape付きでjoinします。
 
 ### 15.7 severity/messageはoptional
 
@@ -1339,22 +1339,22 @@ oldにだけあるfieldはremoved、newにだけあるfieldはaddedというこ�
 ### 15.8 walkthrough 109: change summary
 
 <!-- walkthrough -->
-added、removed、updatedを一件ずつpushし、totalと各countを確認します。severity/messageの有無が件数を変えないことを見ます。empty ChangeSetはzero summaryです。
+added、removed、updatedを一件ずつpushし、totalと各countを確認します。severity/messageの有無が件数に影響しないことを見ます。empty ChangeSetはzero summaryになります。
 
 ### 15.9 schema diffからmigrationへ
 
-V12 config migrationはfield追加/削除/型変更をplan stepとbreaking riskへ変えます。本巻のSchemaDiffはproducerです。FieldAttributeを落とすbridgeがあれば、required変更等のriskが失われます。型変換境界をtestします。
+V12のconfig migrationはfieldの追加/削除/型変更をplan stepとbreaking riskへ変換します。本巻のSchemaDiffはそのproducerです。FieldAttributeを落とすbridgeがあれば、required変更等のriskが失われます。型変換の境界をtestします。
 
 ### 15.10 walkthrough 110: required変更の伝播
 
 <!-- walkthrough -->
-optional→requiredをSchemaDiffで検出し、change set、migration plan、summaryまで追います。追加defaultがあればriskを下げる可能性は上位policyで判断します。diff自体は事実を保存します。
+optionalからrequiredへの変更をSchemaDiffで検出し、change set、migration plan、summaryまで追います。defaultの追加によってriskを下げられるかどうかは上位policyで判断します。diff自体は事実を保存します。
 
 ## 16　sampleからschemaを推定する
 
 ### 16.1 infer_data_type
 
-JSON null→Any、bool→Boolean、integer JSON number→Integer、それ以外number→Number、string→String、array→List、object→Objectへします。Bytes/Timestamp/Date/Enum/ReferenceはJSON valueだけから自動判定しません。意味的文字列をStringとして扱う保守的推定です。
+JSON null→Any、bool→Boolean、integer JSON number→Integer、それ以外のnumber→Number、string→String、array→List、object→Objectとして推定します。Bytes/Timestamp/Date/Enum/ReferenceはJSON valueだけからは自動判定しません。意味を持つ文字列もStringとして扱う保守的な推定です。
 
 ### 16.2 walkthrough 111: number分類
 
@@ -1363,7 +1363,7 @@ JSON null→Any、bool→Boolean、integer JSON number→Integer、それ以外n
 
 ### 16.3 arrayの型merge
 
-各要素型をreduceし、空arrayはAnyということです。Integer+NumberはNumber、同型は維持、List同士はitemを再帰merge、Object同士はfield merge、それ以外のconflictはAnyへします。union typeではなく情報を広げます。
+各要素の型をreduceし、空arrayはAnyになります。Integer+NumberはNumber、同型は維持、List同士はitemを再帰merge、Object同士はfield merge、それ以外のconflictはAnyにします。union typeではなく型情報を広げます。
 
 ```mermaid
 flowchart TD
@@ -1379,34 +1379,34 @@ flowchart TD
 ### 16.4 walkthrough 112: heterogeneous array
 
 <!-- walkthrough -->
-[1,2.5]はList<Number>、[1,"x"]はList<Any>、[]はList<Any>になるか確認します。Anyはunknown/anyの両意味を担うため、later sampleとのmerge規則が情報を狭める場合を読みます。
+[1,2.5]はList<Number>、[1,"x"]はList<Any>、[]はList<Any>になるか確認します。Anyはunknownとanyの両方の意味を担うため、後続sampleとのmerge規則が情報を狭める場合を読みます。
 
 ### 16.5 Any mergeの非対称な情報回復
 
-`(Any,other)|(other,Any)=>other`なのでnullとIntegerを観測するとIntegerへなります。Anyをtop typeと考えるならmerge結果はAnyになるはずだが、ここでは「未観測/unknown」に近いidentityとして扱います。SchemaDataType::Anyの意味がcontext依存します。
+`(Any,other)|(other,Any)=>other`なので、nullとIntegerを観測するとIntegerになります。Anyをtop typeと考えるならmerge結果はAnyになるはずですが、ここでは「未観測/unknown」に近いidentityとして扱います。SchemaDataType::Anyの意味がcontextに依存します。
 
 ### 16.6 walkthrough 113: null-onlyとnull+value
 
 <!-- walkthrough -->
-fieldがnullだけならAny、nullと1ならIntegerになります。一方required/nullable flagは別に記録されない可能性があります。型推定がnullability情報を失うことを明示します。
+fieldがnullだけならAny、nullと1ならIntegerになります。一方、required/nullable flagは別途記録されない可能性があります。型推定がnullability情報を失うことを明示します。
 
 ### 16.7 object merge
 
-同名fieldはdata typeをmergeし、片側だけのfieldはそのまま残します。sampleでfield欠落があってもField required defaultはtrueのままになりうります。観測頻度やoptional推定をしていない点は重要な限界です。
+同名fieldはdata typeをmergeし、片側だけのfieldはそのまま残します。sampleでfieldの欠落があっても、Fieldのrequiredのdefaultはtrueのままになりえます。観測頻度やoptional推定をしていない点は重要な限界です。
 
 ### 16.8 walkthrough 114: missing fieldとrequired
 
 <!-- walkthrough -->
-sample1にa,b、sample2にaだけを渡し、bがschemaに残りrequired=trueかを見ます。推定schemaをvalidationへ即使うとsample2自身を拒否しうります。required推定にはpresence countが必要です。
+sample1にa,b、sample2にaだけを渡し、bがschemaに残りrequired=trueになるかを見ます。推定schemaをそのままvalidationへ使うと、sample2自身を拒否しえます。requiredの推定にはpresence countが必要です。
 
 ### 16.9 top-level non-object
 
-infer_schemaはsample countを増やすが、objectでないsampleはroot fieldへ寄与しません。空sample列だけはdiagnostic error、non-objectだけの非空列はempty schema成功になりうります。API名からtop-level scalar schemaを推定すると期待しません。
+infer_schemaはsample countを増やしますが、objectでないsampleはroot fieldへ寄与しません。空のsample列だけはdiagnostic errorになりますが、non-objectだけの非空列はempty schemaとして成功になりえます。API名からtop-level scalar schemaを推定するとは期待できません。
 
 ### 16.10 walkthrough 115: emptyとnon-object-only
 
 <!-- walkthrough -->
-[]は`data.infer.empty_samples` error、[1,2]は名前だけのempty Schemaになるか確認します。後者をerrorにするかはcontract変更です。observed countとobject countを分ける改善案があります。
+[]は`data.infer.empty_samples` error、[1,2]は名前だけのempty Schemaになるか確認します。後者をerrorにするかどうかはcontract変更にあたります。observed countとobject countを分ける改善案があります。
 
 ### 16.11 field orderの決定性
 
@@ -1415,30 +1415,30 @@ rootはBTreeMapなのでsample input順にかかわらずfield名順でbuilder�
 ### 16.12 walkthrough 116: sample順入替
 
 <!-- walkthrough -->
-同じsample集合を逆順にし、型mergeがcommutativeな範囲でschema equalityを確認します。metadata/examplesがない現推定では順序非依存が期待されます。conflict mergeがAny/otherで順序依存しないか真理値表にします。
+同じsample集合を逆順にし、型mergeがcommutativeな範囲でschema equalityを確認します。metadata/examplesがない現在の推定では順序非依存が期待されます。conflict mergeがAny/otherで順序に依存しないかを真理値表にします。
 
 ## 17　data quality ruleとauto-fix
 
 ### 17.1 DataQualityRuleはclosureを持つ
 
-name、description、severityと`Fn(&T)->Result<(),QualityViolation>` validator、optional `Fn(T)->Result<T,QualityError>` fixerをBoxで所有します。ruleはSerializeできる宣言値ではなく実行objectです。thread間共有のためclosureはSend+Sync+'staticを要求します。
+name、description、severityに加えて、`Fn(&T)->Result<(),QualityViolation>`型のvalidatorと、optionalな`Fn(T)->Result<T,QualityError>`型のfixerをBoxで所有します。ruleはSerializeできる宣言値ではなく実行objectです。thread間で共有するため、closureにはSend+Sync+'staticを要求します。
 
 ### 17.2 validateの二重loop
 
-各data itemに全ruleを適用し、checkedはitem×rule、violationsはErr件数、severity_maxは違反ruleの最大値、findingsに詳細を追加します。rule errorでshort circuitせず全件収集します。
+各data itemに全ruleを適用し、checkedにはitem数×rule数、violationsにはErr件数、severity_maxには違反ruleの最大値を記録し、findingsに詳細を追加します。rule errorが発生してもshort circuitせず全件を収集します。
 
 ### 17.3 walkthrough 117: checkedとviolations
 
 <!-- walkthrough -->
-3 items×2 rulesでchecked=6ということです。二ruleが同じitemを拒否すればviolations=2で、違反item数1とは違います。severity_maxが最大rule severityになることを見ます。
+3 items×2 rulesでchecked=6になります。2つのruleが同じitemを拒否すればviolations=2となり、違反item数の1とは異なります。あわせて、severity_maxが最大のrule severityになることを確認します。
 
 ### 17.4 QualityViolationとrule metadata
 
-validatorはcode/messageを返し、reportはrule name/severityを組み合わせます。validator自身がseverityを決めないため、同じpredicateを異なるpolicy severityで再利用できます。code naming collisionを避ける必要があります。
+validatorはcodeとmessageを返し、reportはそれらにrule nameとseverityを組み合わせます。validator自身がseverityを決めないため、同じpredicateを異なるpolicy severityで再利用できます。ただし、code naming collisionを避ける必要があります。
 
 ### 17.5 auto_fixはrule順に値を変える
 
-各ruleを現在dataへvalidateし、成功ならskip、失敗かつfixerありならdataを置換して次ruleへ進みます。fixerなしなら即errorということです。fix後に同じruleを再validateしないため、fixerが本当に違反を直した保証はないです。
+各ruleを現在のdataに対してvalidateし、成功ならskipし、失敗かつfixerがある場合はdataを置換して次のruleへ進みます。fixerがない場合は即座にerrorになります。fix後に同じruleを再validateしないため、fixerが本当に違反を修正した保証はありません。
 
 ```mermaid
 flowchart TD
@@ -1453,76 +1453,76 @@ flowchart TD
 ### 17.6 walkthrough 118: fixer再検証の不在
 
 <!-- walkthrough -->
-違反値を別の違反値へ変えるfixerを作り、auto_fixがOkを返すか確認します。現行が再検証しないなら、callerが最後にvalidate_data_qualityを再実行すべきです。改善案は各fix直後または全fix後のverificationです。
+違反値を別の違反値へ変えるfixerを用意し、auto_fixがOkを返すかどうかを確認します。現行実装が再検証を行わないのであれば、callerが最後にvalidate_data_qualityを再実行すべきです。改善案としては、各fixの直後または全fix後にverificationを行う方法が挙げられます。
 
 ### 17.7 rule order dependence
 
-先のfixが後のruleを満たしたり壊したりするため、rule順で結果が変わります。rules slice順がcontractです。fixを繰り返してfixed pointへする実装ではありません。
+先のfixが後のruleを満たしたり逆に壊したりするため、ruleの適用順によって結果が変わります。rules sliceの順序そのものがcontractであり、fixを繰り返してfixed pointへ収束させる実装ではありません。
 
 ### 17.8 walkthrough 119: 非可換fixer
 
 <!-- walkthrough -->
-trimとminimum-length padding等、順で結果が変わる二fixerを使います。順序をreverseして結果/エラーを比較します。rule dependencyを明示しない自動並べ替えをしません。
+trimとminimum-length paddingなど、適用順によって結果が変わる2つのfixerを使います。順序をreverseして結果やエラーを比較します。なお、rule dependencyを明示しない自動並べ替えはしません。
 
 ### 17.9 fixer error code補完
 
-fixerが空codeのQualityErrorを返すとdefault `data.quality.autofix_failed`を設定します。既存codeは保持します。rule nameとmessageも失いません。
+fixerが空codeのQualityErrorを返した場合、defaultの`data.quality.autofix_failed`を設定します。既存のcodeはそのまま保持し、rule nameとmessageも失いません。
 
 ### 17.10 walkthrough 120: empty code only補完
 
 <!-- walkthrough -->
-emptyとcustom codeのfixer errorを試し、前者だけ補完されることを見ます。空白だけのcodeをemptyと扱うかはsourceの`is_empty`規則に従います。
+empty codeとcustom codeのfixer errorをそれぞれ試し、前者だけが補完されることを確認します。空白だけのcodeをemptyと扱うかどうかは、sourceの`is_empty`規則に従います。
 
 ## 18　ColumnStatsを近似値として読む
 
 ### 18.1 statsのfield
 
-count、optional distinct/min/max/mean/stddev、percentiles、histogram、last_updatedを持ちます。これらが同じsample universeから計算された保証は型だけにはないです。partial statsのmergeを許すためOptionが多いです。
+ColumnStatsはcount、optionalなdistinct/min/max/mean/stddev、percentiles、histogram、last_updatedを持ちます。これらが同一のsample universeから計算されたことは、型だけでは保証されません。partial statsのmergeを許容するため、Optionが多くなっています。
 
 ### 18.2 update_statsのcount
 
-入力Valueすべてでcountを増やし、`value.to_string()`をdistinct集合へ入れます。数値だけobserved_numbersへ入れてmin/max/mean/stddev/histogramを計算します。つまりcountは全値、数値統計のdenominatorは数値値だけです。
+入力されるすべてのValueでcountを増やし、`value.to_string()`をdistinct集合へ追加します。一方、数値だけをobserved_numbersへ入れてmin/max/mean/stddev/histogramを計算します。つまり、countはすべての値が対象であるのに対し、数値統計のdenominatorは数値だけです。
 
 ### 18.3 walkthrough 121: mixed values
 
 <!-- walkthrough -->
-[1,"x",2,null]を入れ、count=4、distinct増分4、mean=1.5になることを確認します。meanの分母がcount 4でないです。外部表示にnumeric_countがない点を限界として書きます。
+[1,"x",2,null]を入力し、count=4、distinct増分4、mean=1.5になることを確認します。ここで、meanの分母はcountの4ではありません。外部表示にnumeric_countがない点を限界として記録します。
 
 ### 18.4 distinctはupdate batchごとの和
 
-既存distinctに今回batch内distinct数をsaturating addします。過去batchと今回batchの重複は検出できないためglobal exact distinctではありません。merge_statsも左右distinctを足します。近似/上限的counterです。
+既存のdistinctに今回batch内のdistinct数をsaturating addします。過去batchと今回batchの間の重複は検出できないため、global exact distinctではありません。merge_statsも左右のdistinctを足し合わせます。いわば近似的・上限的なcounterです。
 
 ### 18.5 walkthrough 122: batch間duplicate
 
 <!-- walkthrough -->
-zeroへ[1,2]をupdate、結果へ[2,3]をupdateするとdistinctが4になりうるが真のdistinctは3です。APIをexact distinctと説明しません。HyperLogLog等のmergeable sketchまたはset stateが必要になります。
+zeroに対して[1,2]をupdateし、その結果へさらに[2,3]をupdateすると、真のdistinctは3であるにもかかわらずdistinctが4になり得ます。そのため、APIをexact distinctとは説明しません。正確な値を得るには、HyperLogLogなどのmergeable sketchまたはset stateが必要になります。
 
 ### 18.6 mean/stddev updateは既存値を重み付けしない
 
-update時、今回batchのmean/stddevを計算してcolumnへ上書きします。既存count/meanとのオンライン結合ではありません。min/maxは既存と結合します。fieldごとに累積性が違います。
+update時には、今回batchのmean/stddevを計算してcolumnへ上書きします。既存のcountやmeanとのオンライン結合ではありません。一方でmin/maxは既存値と結合するため、fieldごとに累積性が異なります。
 
 ### 18.7 walkthrough 123: incremental mean
 
 <!-- walkthrough -->
-batch [0,0]後に[10]をupdateすると真の全体meanは3.33だが、現meanは10になりうります。merge_statsも左右meanを単純平均しcountで重み付けしません。現行値を全期間統計と呼びません。
+batch [0,0]の後に[10]をupdateすると、真の全体meanは3.33ですが、現在のmeanは10になり得ます。merge_statsも左右のmeanを単純平均するだけで、countによる重み付けはしません。そのため、現行値を全期間統計とは呼びません。
 
 ### 18.8 histogram構築
 
-今回数値batchのmin/maxを4 bucketへ等幅分割し、max値を最後bucketへclampします。全値同一ならwidthをepsilonにします。既存histogramは今回生成で置換されます。percentileはupdateで計算しません。
+今回の数値batchのmin/maxを4つのbucketへ等幅分割し、max値は最後のbucketへclampします。すべての値が同一であればwidthをepsilonにします。既存のhistogramは今回生成したもので置換されます。なお、percentileはupdateでは計算しません。
 
 ### 18.9 walkthrough 124: constant values
 
 <!-- walkthrough -->
-[5,5,5]で4 bucketを作り、どのbucketへ3件入るか、各min/max labelを確認します。浮動小数epsilonにより表示上ほぼ同一境界ができます。duplicate bucket detectorはlabelとbit patternの組で判定します。
+[5,5,5]で4つのbucketを作り、どのbucketに3件が入るかと各min/max labelを確認します。浮動小数のepsilonにより、表示上はほぼ同一の境界ができます。duplicate bucket detectorはlabelとbit patternの組で判定します。
 
 ### 18.10 duplicate bucket validation
 
-更新前に既存histogramの同一(label,min bits,max bits)重複を拒否し、生成後にも検査します。NaN payloadや+0/-0は`to_bits`で区別されます。論理的に範囲が重なる別labelは重複と判定しません。
+更新前に既存histogram内の(label,min bits,max bits)が同一の重複を拒否し、生成後にも同様に検査します。NaN payloadや+0/-0は`to_bits`で区別されます。論理的に範囲が重なっていても、別labelであれば重複とは判定しません。
 
 ### 18.11 walkthrough 125: duplicateの定義
 
 <!-- walkthrough -->
-同label/同境界、別label/同境界、同label/重なるが異なる境界を作り、どれがerrorか確認します。overlap validationとは別機能です。
+同label・同境界、別label・同境界、同labelで範囲が重なるが異なる境界の各パターンを作り、どれがerrorになるかを確認します。なお、overlap validationとは別の機能です。
 
 ### 18.12 merge_statsの意味
 
@@ -1531,26 +1531,26 @@ count/distinctはsaturating add、min/maxはmin/max、mean/stddevは両方あれ
 ### 18.13 walkthrough 126: non-associative merge
 
 <!-- walkthrough -->
-countの違う三statsを異なる括り順でmergeし、meanが変わりうることを示します。distributed aggregationで任意reduce順を使いません。weighted momentsを保持する改善が必要です。
+countが異なる三つのstatsを異なる括り順でmergeし、meanが変わりうることを示します。distributed aggregationでは任意のreduce順を使いません。weighted momentsを保持する改善が必要です。
 
 ### 18.14 featureでmetric型/出力が変わる
 
-metrics有効時はdiagnostics `MetricPoint`を使いcount/distinct/min/max/mean/stddevを出します。無効時の軽量型ではcount/distinct/meanだけを出します。feature切替で出力点集合も異なります。compile facadeだけの差ではありません。
+metrics有効時はdiagnosticsの`MetricPoint`を使い、count/distinct/min/max/mean/stddevを出します。無効時の軽量型ではcount/distinct/meanだけを出します。featureの切替によって出力点の集合も異なります。compile facadeだけの差ではありません。
 
 ### 18.15 walkthrough 127: feature parity
 
 <!-- walkthrough -->
-同じColumnStatsをdefaultと`--features metrics`でas_metricし、name/tag/value集合を比較します。min/max/stddev欠落が意図かdriftかを判定します。consumerはfeature-independent schemaを期待してよいか確認します。
+同じColumnStatsに対してdefaultと`--features metrics`でas_metricを実行し、name/tag/valueの集合を比較します。min/max/stddevの欠落が意図的なものかdriftかを判定します。consumerがfeature-independent schemaを期待してよいかを確認します。
 
 ### 18.16 data facade lanes
 
-`base_lane`はinference/quality/stats/metric、`advanced_schema_lane`はschema builder/diff/validation型を再exportします。`data/mod.rs`はpublic facadeです。facadeに独自behaviorがない場合も、feature/public ownershipとドキュメント索引としてtargetに含まれます。
+`base_lane`はinference/quality/stats/metric、`advanced_schema_lane`はschema builder/diff/validationの型を再exportします。`data/mod.rs`はpublic facadeです。facadeに独自のbehaviorがない場合でも、feature/public ownershipおよびドキュメント索引としてtargetに含まれます。
 
 ## 19　横断ケーススタディ
 
 ### 19.1 ケースA: event streamを検査してMapへ集める
 
-sourceは`Iter<Result<(String,Event),ParseError>>`です。filterが不要eventを落とし、mapがkey/valueを整え、`try_collect(MapCollector)`が具体Mapへします。この短い経路に、shared cursor、lazy closure、predicate effect、item error、duplicate key、iterator error、collector auditが現れます。
+sourceは`Iter<Result<(String,Event),ParseError>>`です。filterが不要なeventを落とし、mapがkey/valueを整え、`try_collect(MapCollector)`が具体Mapへ集めます。この短い経路に、shared cursor、lazy closure、predicate effect、item error、duplicate key、iterator error、collector auditが現れます。
 
 ```mermaid
 sequenceDiagram
@@ -1571,38 +1571,38 @@ sequenceDiagram
 ### 19.2 walkthrough 128: ケースAのfailure matrix
 
 <!-- walkthrough -->
-parse Err、duplicate key、IterErrorを一つずつ別入力で発生させます。`TryCollectError::Item/Collector/Iter`が対応し、後続sourceが消費されず、finish markerが成功時だけあることを確認します。三failureを一fixtureに混ぜないです。
+parse Err、duplicate key、IterErrorを一つずつ別の入力で発生させます。`TryCollectError::Item/Collector/Iter`が対応し、後続sourceが消費されず、finish markerが成功時だけ存在することを確認します。三つのfailureを一つのfixtureに混ぜません。
 
 ### 19.3 ケースAのownership
 
-source valueはadapter closureへmoveされ、filterは`&T`でpredicateを呼んだ後accepted valueをそのままmove、mapが新valueへ変換し、collectorがkey/valueをpersistent nodeへmoveします。結果Mapはsource/adapterを保持しません。error時のpartial collectorはdropされます。
+source valueはadapter closureへmoveされ、filterは`&T`でpredicateを呼んだ後にaccepted valueをそのままmoveし、mapが新しいvalueへ変換し、collectorがkey/valueをpersistent nodeへmoveします。結果のMapはsource/adapterを保持しません。error時のpartial collectorはdropされます。
 
 ### 19.4 walkthrough 129: drop trace
 
 <!-- walkthrough -->
-Drop counter付きEventを使い、filtered-out、collected、error後未消費の各itemがいつdropされるか記録します。shared Iter cloneが残れば未消費sourceも残る可能性があります。memory leakと意図的ownership保持を区別します。
+Drop counter付きEventを使い、filtered-out、collected、error後に未消費となった各itemがいつdropされるかを記録します。shared Iterのcloneが残っていれば、未消費のsourceも残る可能性があります。memory leakと意図的なownership保持を区別します。
 
 ### 19.5 ケースB: mutable Tableをsnapshot Mapへ変える
 
-Tableへrecordsを挿入し、update/remove/reinsertを行い、挿入順viewを表示します。その後`table_to_map`でsorted persistent Mapへ変換し、old snapshotとのdiffをaudit change setにします。mutation identity、order、persistent snapshot、diffの四時間モデルを横断します。
+Tableへrecordsを挿入し、update/remove/reinsertを行い、挿入順のviewを表示します。その後`table_to_map`でsorted persistent Mapへ変換し、old snapshotとのdiffをaudit change setにします。mutation identity、order、persistent snapshot、diffの四つの時間モデルを横断します。
 
 ### 19.6 walkthrough 130: ケースBの順序表
 
 <!-- walkthrough -->
-各operation後にlive storage、physical order queue、public iteration、converted Map keysを表にします。stale EntryIdがpublic viewへ漏れず、Map変換でsortedになることを示します。value updateはupdated、remove/reinsertはold→new diffでvalue同値なら変更なしになりうる点も分けます。
+各operation後にlive storage、physical order queue、public iteration、converted Map keysを表にします。stale EntryIdがpublic viewへ漏れず、Map変換でsortedになることを示します。value updateはupdatedになるのに対し、remove/reinsertはold→new diffでvalueが同値なら変更なしになりうる点も区別します。
 
 ### 19.7 ケースC: persistent snapshotsを比較する
 
-base Mapへ一連のinsertを行い各versionを保存します。branch A/Bへ異なるdeltaを適用し、sharing statsとdiffを取ります。merge_with resolverで競合を解決し、change setをcollector auditへ付けます。version controlに似るが、commit IDやdisk persistenceはないです。
+base Mapへ一連のinsertを行い、各versionを保存します。branch A/Bへ異なるdeltaを適用し、sharing statsとdiffを取ります。merge_with resolverで競合を解決し、change setをcollector auditへ付けます。version controlに似ていますが、commit IDやdisk persistenceはありません。
 
 ### 19.8 walkthrough 131: ケースCの共有と独立
 
 <!-- walkthrough -->
-base key集合の一部node IDがA/Bで共有され、更新path nodeは異なることを確認します。Aを変更してもB/base valueが変わりません。resolverの引数順とmerge結果、added/updated/removed方向を固定します。
+base key集合の一部のnode IDがA/Bで共有され、更新pathのnodeは異なることを確認します。Aを変更してもBやbaseのvalueは変わりません。resolverの引数順とmerge結果、added/updated/removedの方向を固定します。
 
 ### 19.9 ケースD: byte streamをStringへする
 
-byte sourceをStringCollectorへ流します。各pushでUTF-8 stateが進み、invalid lead/continuationならtyped error、正常FinishedならStringとauditを返します。PendingやIterErrorはcollector bridgeで処理されます。一方truncated multi-byte sequenceはfinish panic境界が残ります。
+byte sourceをStringCollectorへ流します。各pushでUTF-8 stateが進み、invalid lead/continuationならtyped error、正常なFinishedならStringとauditを返します。PendingやIterErrorはcollector bridgeで処理されます。一方で、truncated multi-byte sequenceにはfinish panic境界が残ります。
 
 ### 19.10 walkthrough 132: ケースDの四終端
 
@@ -1611,7 +1611,7 @@ byte sourceをStringCollectorへ流します。各pushでUTF-8 stateが進み、
 
 ### 19.11 ケースE: sampleからschemaを作り品質修正する
 
-JSON object samplesからschemaを推定し、期待schemaとdiffします。data recordsへquality rulesを適用し、findingsを得ます。auto-fix後に再validationし、ColumnStatsを更新、metric pointsへ変換します。inference、declaration、validation、repair、observationは別段階です。
+JSON object samplesからschemaを推定し、期待schemaとdiffします。data recordsへquality rulesを適用し、findingsを得ます。auto-fix後に再validationし、ColumnStatsを更新してmetric pointsへ変換します。inference、declaration、validation、repair、observationは別の段階です。
 
 ```mermaid
 flowchart LR
@@ -1629,20 +1629,20 @@ flowchart LR
 ### 19.12 walkthrough 133: ケースEで推定を真実と呼ばない
 
 <!-- walkthrough -->
-一部sampleに欠けるfield、null、integer/number混在を入れます。推定required/nullabilityの限界をexpected schema diffで可視化します。auto-fix後に必ず再validateし、statsのincremental mean/distinctがexactでないことを注記します。
+一部のsampleで欠けるfield、null、integer/numberの混在を入れます。推定されたrequired/nullabilityの限界をexpected schema diffで可視化します。auto-fix後に必ず再validateし、statsのincremental mean/distinctがexactでないことを注記します。
 
 ### 19.13 ケースF: infinite sourceをshort-circuitする
 
-`Iter::repeat`またはunfold無限列にfilter/map/any/findを適用します。下流条件が満たされた時点でreturnし、pipelineをdropします。collect/fold/all(always true)との終了性が違います。lazinessは無限dataを扱える可能性を与えるが、terminal選択が停止性を決めます。
+`Iter::repeat`またはunfoldの無限列にfilter/map/any/findを適用します。下流条件が満たされた時点でreturnし、pipelineをdropします。collect/fold/all(always true)とは終了性が異なります。lazinessは無限dataを扱える可能性を与えますが、terminalの選択が停止性を決めます。
 
 ### 19.14 walkthrough 134: ケースFの消費件数
 
 <!-- walkthrough -->
-1から増えるunfoldにmap×2、filter divisible by 7、find >50をつなぎ、source/transform/predicate call countを測ります。期待値と未消費後続を示します。cloneした共有Iterが残る場合、find後のcursorから続行できるかも見ます。
+1から増えるunfoldにmap×2、filter divisible by 7、find >50をつなぎ、source/transform/predicateのcall countを測ります。期待値と未消費の後続を示します。cloneした共有Iterが残る場合に、find後のcursorから続行できるかも確認します。
 
 ### 19.15 共通pipeline
 
-六ケースは、ownerを持つsource→step transition→adapter/gate→concrete builder→value+observation→snapshot/diff/cleanupという同じ形を持ちます。collectionごとのAPIを暗記するより、各段階のtypeとfailureを探す方が新機能を読めます。
+六つのケースは、ownerを持つsource→step transition→adapter/gate→concrete builder→value+observation→snapshot/diff/cleanupという同じ形を持ちます。collectionごとのAPIを暗記するより、各段階のtypeとfailureを探す方が、新機能を読めます。
 
 ### 19.16 walkthrough 135: 新collectorをpipelineへ置く
 
@@ -1667,7 +1667,7 @@ QueueCollectorを追加すると仮定し、source item、ordering、capacity、
 
 ### 20.2 collections auditとmutable owner
 
-- `collections/audit_bridge.rs`はMap/Setのold/newをadded/removed/updated ChangeSetへする。JSON round-trip、kind、summary、deterministic orderを読み、data ChangeSetと混同しない。
+- `collections/audit_bridge.rs`はMap/Setのold/newをadded/removed/updatedのChangeSetへ変換する。JSON round-trip、kind、summary、deterministic orderを読み、data ChangeSetと混同しない。
 
 - `collections/mutable/mod.rs`はCell/Ref/Table/VecとEffectful wrapperを再exportする。public型名と実file ownerの索引である。
 
@@ -1687,11 +1687,11 @@ QueueCollectorを追加すると仮定し、source item、ordering、capacity、
 
 - `prelude/generator.rs`はFnMut stepper、done、last value、resume/Iteratorを持つ。stackful coroutineではない最小generatorである。
 
-- `prelude/ensure.rs`はguard metadata、diagnostic、EnsureError builder、lazy ensure helpersを持つ。collection pointer/Stage guardを共通診断へする。
+- `prelude/ensure.rs`はguard metadata、diagnostic、EnsureError builder、lazy ensure helpersを持つ。collection pointer/Stage guardを共通診断へ変換する。
 
 - `prelude/async.rs`はFuture/AsyncStream/Task/TaskScopeのprelude型surfaceである。scheduler mechanismはruntime execution ownerへ委ねる。
 
-- `prelude/iter/mod.rs`はiter submoduleのfacadeで、base/generator/adapter/terminal/try/ffiを束ねる。独自stateを持たないか確認しownerへ進む。
+- `prelude/iter/mod.rs`はiter submoduleのfacadeで、base/generator/adapter/terminal/try/ffiを束ねる。独自stateを持たないか確認し、ownerへ進む。
 
 - `prelude/iter/base_lane.rs`はIter/IterCore/IterState/IterSource/IterSeed/IterStep、Stage/effects、driver、buffer/errorを所有する。共有cursor、Mutex、Pending、error normalizationが中核である。
 
@@ -1717,7 +1717,7 @@ QueueCollectorを追加すると仮定し、source item、ordering、capacity、
 
 ### 20.5 concrete collector
 
-- `prelude/collectors/list.rs`はListCollectorのpush_back/finish/memory auditを持つ。capacity no-opとskewed tree可能性を確認する。
+- `prelude/collectors/list.rs`はListCollectorのpush_back/finish/memory auditを持つ。capacity no-opとskewed treeになる可能性を確認する。
 
 - `prelude/collectors/map.rs`はPersistentMap collector、duplicate rejection、entry memory、empty diff auditを持つ。FromIteratorのlast-write-winsと区別する。
 
@@ -1733,7 +1733,7 @@ QueueCollectorを追加すると仮定し、source item、ordering、capacity、
 
 ### 20.6 data owner
 
-- `data/mod.rs`はschema/change/qualityのpublic facade、`base_lane.rs`はinference/quality/stats/metric再export、`advanced_schema_lane.rs`はschema builder/diff型の再exportである。facadeとalgorithm ownerを区別する。
+- `data/mod.rs`はschema/change/qualityのpublic facade、`base_lane.rs`はinference/quality/stats/metricの再export、`advanced_schema_lane.rs`はschema builder/diff型の再exportである。facadeとalgorithm ownerを区別する。
 
 - `data/schema.rs`はSchema/Field/ValidationRule builders、recursive SchemaDataType、SchemaDiff/FieldChangeを所有する。builderがsemantic validationを自動実行しない点を読む。
 
@@ -1744,7 +1744,7 @@ QueueCollectorを追加すると仮定し、source item、ordering、capacity、
 ### 20.7 walkthrough 136: アトラスから逆引きする
 
 <!-- walkthrough -->
-「collect_mapで同じkeyが突然error」という症状ならMap treeでなくMapCollector duplicate policyから入り、first-gate/terminal/sourceへ遡ります。「Map::from_iterは成功」と両立します。ownerを誤ると正しい別constructorを変更してしまいます。
+「collect_mapで同じkeyが突然errorになる」という症状なら、Map treeではなくMapCollectorのduplicate policyから入り、first-gate/terminal/sourceへ遡ります。これは「Map::from_iterは成功する」という挙動とも両立します。ownerを誤ると、正しい別のconstructorを変更してしまいます。
 
 ## 21　試験コードを不変条件の実証として読む
 
@@ -1754,16 +1754,16 @@ QueueCollectorを追加すると仮定し、source item、ordering、capacity、
 
 ### 21.2 arena lifetime test
 
-arenaからpointerを作り、arena clone、pointer clone、元owner dropを組み合わせます。payload Drop counterで最終所有者まで解放されないことを確認します。strong_count exact値は一時cloneに左右されるので、必要な下限と最終dropを主にします。
+arenaからpointerを作り、arena clone、pointer clone、元ownerのdropを組み合わせます。payloadのDrop counterで、最終所有者がなくなるまで解放されないことを確認します。strong_countのexact値は一時cloneに左右されるため、必要な下限と最終dropを主眼にします。
 
 ### 21.3 walkthrough 137: arena leakと設計保持を分ける
 
 <!-- walkthrough -->
-同じarenaへ100 nodeをallocしrootから到達しないpointerをdropしてもpayloadがarena存続中dropされない現契約を確認します。arena drop後に全件dropされます。これをleak test failureではなくarena lifetime policyとして記録し、長寿命arenaのmemory riskを別に測ります。
+同じarenaへ100 nodeをallocし、rootから到達しないpointerをdropしても、arena存続中はpayloadがdropされないという現契約を確認します。arenaをdropした後に全件がdropされます。これをleak testのfailureではなくarena lifetime policyとして記録し、長寿命arenaのmemory riskは別に測ります。
 
 ### 21.4 List property
 
-任意vectorからListを作り、to_vec round-trip、len、push front/back、concat、map/foldを標準Vec modelと比較します。snapshot old valueも毎操作後に確認します。sequence generatorはempty、singleton、偏ったpush、concat treeを含めます。
+任意のvectorからListを作り、to_vec round-trip、len、push front/back、concat、map/foldを標準Vec modelと比較します。snapshotのold valueも毎操作後に確認します。sequence generatorにはempty、singleton、偏ったpush、concat treeを含めます。
 
 ### 21.5 walkthrough 138: model-based List test
 
@@ -1772,112 +1772,112 @@ arenaからpointerを作り、arena clone、pointer clone、元owner dropを組�
 
 ### 21.6 tree depthとstack safety
 
-push_backを繰り返したListが片側へ深くなるなら、iteratorがrecursiveかexplicit stackかを確認します。dropもArc treeの再帰dropでstackを使う可能性があります。極端Nのstress testはmemory/time上限を設けます。
+push_backを繰り返したListが片側へ深くなるなら、iteratorがrecursiveかexplicit stackかを確認します。dropもArc treeの再帰dropでstackを使う可能性があります。極端なNに対するstress testにはmemory/timeの上限を設けます。
 
 ### 21.7 walkthrough 139: skewed List
 
 <!-- walkthrough -->
-数万件をpush_backし、iterationがstack overflowせず順序を保つか、depth/時間を測ります。通常unitには小Nを置き、大N benchmark/stressを別にします。結果をbalanced tree保証へ一般化しません。
+数万件をpush_backし、iterationがstack overflowせず順序を保つかを確認し、depthと時間を測ります。通常のunitには小さいNを置き、大きいNのbenchmark/stressは別にします。この結果をbalanced treeの保証へ一般化しません。
 
 ### 21.8 LLRB invariant checker
 
-private test helperでBST order、root black、right-redなし、red nodeのred childなし、全root-leaf black height一致、stored size一致を再帰検査します。public get/keys testだけより強いです。
+private test helperでBST order、root black、right-redなし、red nodeのred childなし、全root-leafのblack height一致、stored sizeの一致を再帰的に検査します。publicのget/keys testだけより強い検証になります。
 
 ### 21.9 walkthrough 140: permutation insert
 
 <!-- walkthrough -->
-ascending、descending、zigzag、random seed固定のkey列をinsertし、各stepでinvariant checkerを通します。最後だけでは途中snapshotの破損を見逃します。旧rootもcheckerへ通します。
+ascending、descending、zigzag、およびrandom seed固定のkey列をinsertし、各stepでinvariant checkerを通します。最終状態だけの検査では途中snapshotの破損を見逃すためです。旧rootも同様にcheckerへ通します。
 
 ### 21.10 Map modelとduplicate policy
 
-PersistentMapはBTreeMap modelとlast-write-winsで比較します。MapCollectorはduplicate時errorになる別modelを使います。同じtest helperで期待を共有しません。merge resolverは非対称関数で引数順を試します。
+PersistentMapはBTreeMap modelとlast-write-winsで比較します。一方、MapCollectorはduplicate時にerrorになる別modelを使い、同じtest helperで期待値を共有しません。merge resolverには非対称関数を用いて引数順を試します。
 
 ### 21.11 walkthrough 141: diffのoracle
 
 <!-- walkthrough -->
-old/new BTreeMapから独立にadded/removed/updated集合を作り、collections ChangeSetと比較します。production diff関数をexpected生成に再利用しません。item順はsorted contractならsequenceとして比較します。
+old/newのBTreeMapから独立にadded/removed/updated集合を作り、collectionsのChangeSetと比較します。productionのdiff関数はexpected生成に再利用しません。item順については、sorted contractがある場合はsequenceとして比較します。
 
 ### 21.12 Cell safety testの限界
 
-single-thread get/set testは値behaviorを示すがthread共有の可否を証明しません。現行版はnegative compile modelを`assert_not_impl_any!(Cell<u64>: Sync)`で固定し、`Send`と値behaviorを別assertionで守ります。data raceを通常testで起こして成功/失敗を期待してはいけません。
+single-threadのget/set testは値の挙動を示しますが、thread共有の可否までは証明しません。現行版ではnegative compile modelを`assert_not_impl_any!(Cell<u64>: Sync)`で固定し、`Send`と値の挙動を別のassertionで守ります。通常testでdata raceを起こして成功や失敗を期待してはいけません。
 
 ### 21.13 walkthrough 142: unsafe impl evidence ledger
 
 <!-- walkthrough -->
-unsafe `Send`の安全性前提、所有権移送後に古いownerを使えないこと、同時set/getを型が禁止すること、内部同期がないことを文書化します。`!Sync` assertionと全access methodの監査を組にし、将来`Sync`を再導入するdiffを高リスクreviewへ上げます。
+unsafe `Send`の安全性前提、所有権移送後に古いownerを使えないこと、同時set/getを型が禁止すること、および内部同期がないことを文書化します。`!Sync` assertionと全access methodの監査を組み合わせ、将来`Sync`を再導入するdiffを高リスクreviewへ上げます。
 
 ### 21.14 Ref conflict/poison test
 
-read guard中try write、write guard中read、clone owner、panic中write、into_innerを分けます。blocking borrowを同threadでdeadlockさせず、try APIまたは別thread/barrierを使います。diagnostic code/metadataもassertします。
+read guard中のtry write、write guard中のread、clone owner、panic中のwrite、およびinto_innerをそれぞれ分けます。blocking borrowを同一threadでdeadlockさせず、try APIまたは別threadとbarrierを使います。diagnostic codeやmetadataもassertします。
 
 ### 21.15 walkthrough 143: poison fixture cleanup
 
 <!-- walkthrough -->
-専用threadでwrite guard取得後panicしjoin errorを期待、そのRefへborrowしてPoisonedを確認します。test runner全体のpanicではありません。poisoned valueを次testへ共有しません。
+専用threadでwrite guardを取得した後にpanicさせ、join errorとなることを期待したうえで、そのRefをborrowしてPoisonedを確認します。これはtest runner全体のpanicではありません。また、poisoned valueを次のtestへ共有しません。
 
 ### 21.16 Table state-machine test
 
-modelはlive `IndexMap`相当の挿入順で、insert update、remove、reinsert、clearをrandom操作します。public len/get/iteration/into_entries/to_mapを比較します。内部queue長はprivate helperでstale蓄積を測ります。
+modelにはliveな`IndexMap`相当の挿入順を用い、insert update、remove、reinsert、clearをrandomに操作します。そのうえでpublicのlen/get/iteration/into_entries/to_mapを比較し、内部queue長についてはprivate helperでstale蓄積を測ります。
 
 ### 21.17 walkthrough 144: EntryId wraparound
 
 <!-- walkthrough -->
-EntryId counter型とincrement policyを確認します。実際に最大回操作せず、test-only初期値を最大付近にできるならwrap/reuseを試します。generation再利用でstale queueがliveと誤一致しないかを見ます。
+EntryIdのcounter型とincrement policyを確認します。実際に最大回数まで操作せず、test-onlyの初期値を最大値付近に設定できるならwrap/reuseを試します。generationの再利用時に、stale queueがliveと誤一致しないかを確認します。
 
 ### 21.18 RuntimeVec allocation failure
 
-push正常値だけでなくtry_reserve capacity overflow、zero additional、ZST、shrink、List変換を試します。実OOMを起こさずoverflow branchを使います。effect accountingはlogical operationとcapacityを別expectedにします。
+pushの正常値だけでなく、try_reserveのcapacity overflow、zero additional、ZST、shrink、List変換も試します。実際のOOMは起こさず、overflow branchを使います。effect accountingではlogical operationとcapacityのexpectedを分けます。
 
 ### 現行補足――2026-08-23追補――公開意味論と性能証拠
 
-公開MIRではMapのキー昇順・同一キー更新、Setの重複排除・昇順、有限List起点Iterのmap/filter/take/fold、List/Map/Set collectorを選定範囲として実行します。runtime FFIの永続構造測定は別に、List 100,000件でpeak/input 1.7158、Map 50,000件で1.3903、両scenarioの平均再利用率1.0000を記録したということです。これは測定scenarioの証拠であり、公開MIRのvector表現や任意入力の計算量保証ではありません。Vec/Table/Cell/Refの公開MIRはdeferredです。
+公開MIRでは、Mapのキー昇順と同一キー更新、Setの重複排除と昇順、有限Listを起点とするIterのmap/filter/take/fold、およびList/Map/Set collectorを選定範囲として実行します。これとは別に、runtime FFIの永続構造測定ではList 100,000件でpeak/input 1.7158、Map 50,000件で1.3903、両scenarioの平均再利用率1.0000が記録されています。これは測定scenarioに対する証拠であり、公開MIRのvector表現や任意入力の計算量保証ではありません。なお、Vec/Table/Cell/Refの公開MIRはdeferredです。
 
 <!-- rfcpeh-current-edition-20260824 -->
 
 ### 21.19 walkthrough 145: reserve failureの非変更性
 
 <!-- walkthrough -->
-既存[1,2]のVecへ失敗するtry_reserveを行い、len/contentが変わらないことを確認します。effectful wrapperがfailureを成功reservationとして記録しないかも見ます。
+既存の[1,2]を持つVecに対して失敗するtry_reserveを行い、lenとcontentが変わらないことを確認します。あわせて、effectful wrapperがfailureを成功したreservationとして記録しないかも確認します。
 
 ### 21.20 iterator model test
 
-Ready/Pending/Finished/Errorのscripted driverを作り、next_step、next、drain、terminalごとの応答をtableで固定します。Pending永続はbounded stepsで調べ、hangさせません。shared clone interleaveも含めます。
+Ready/Pending/Finished/Errorを返すscripted driverを作り、next_step、next、drain、および各terminalの応答をtableで固定します。Pendingが永続するケースはbounded stepsで調べ、hangさせません。shared cloneのinterleaveも含めます。
 
 ### 21.21 walkthrough 146: terminal behavior matrix
 
 <!-- walkthrough -->
-各terminalにReady列の途中Errorを入れ、fold/reduce/all/any/find/try_fold/collect/try_collectのreturnを記録します。現行のpartial/fallbackとtyped errorを区別します。このmatrixは将来error semanticsを統一する際の互換性資料になります。
+各terminalに対してReady列の途中にErrorを入れ、fold/reduce/all/any/find/try_fold/collect/try_collectのreturnを記録します。現行のpartial/fallbackとtyped errorを区別します。このmatrixは、将来error semanticsを統一する際の互換性資料になります。
 
 ### 21.22 lazy adapter test
 
-closure call counterとDrop counterでconstruction時zero、pull時必要分、short circuit後未評価を確認します。filterは一stepで複数predicateを呼びます。Pending/Errorでclosureを呼びません。
+closure call counterとDrop counterを用いて、construction時は0回、pull時は必要分のみ、short circuit後は未評価であることを確認します。filterは1 stepで複数回predicateを呼びます。PendingやErrorではclosureを呼びません。
 
 ### 21.23 walkthrough 147: adapter chain order
 
 <!-- walkthrough -->
-map(f)→filter(p)とfilter(p)→map(f)でcall count/side effect順が違うことをevent vectorへ記録します。optimizerが勝手に順序を交換できません。pureと証明された場合だけfusion/reorderを検討します。
+map(f)→filter(p)とfilter(p)→map(f)でcall countやside effectの順序が異なることをevent vectorへ記録します。optimizerが勝手に順序を交換することはできません。pureと証明された場合だけfusion/reorderを検討します。
 
 ### 21.24 range boundary
 
-正負/zero step、inclusive end、start/end逆転、i64境界を少数stepで試します。overflow fixtureをcollectしません。known repeating behaviorをignoredにせず、bounded observationとしてtest可能です。
+正負およびzeroのstep、inclusive end、start/endの逆転、i64境界を少数のstepで試します。overflow fixtureはcollectしません。known repeating behaviorをignoredにせず、bounded observationとしてtestできます。
 
 ### 21.25 walkthrough 148: timeoutではなくstep bound
 
 <!-- walkthrough -->
-overflow rangeから3回next_stepし同値反復をassertするnegative/known behavior testを作ります。timeoutで「終わらない」を測るより決定的で速いです。修正時は期待をFinished/Errorへ更新します。
+overflow rangeに対してnext_stepを3回呼び出し、同値反復をassertするnegative/known behavior testを作ります。timeoutで「終わらない」ことを測るより決定的で速いです。修正時は期待値をFinished/Errorへ更新します。
 
 ### 21.26 collector protocol mock
 
-new/push/reserve/finish/iter_errorのcall countと受取値を記録するmock collectorを用意します。Finishedだけfinish、push errorで停止、IterErrorでiter_error、Pendingで再pollを確認します。finishがself consumeなのでstateをArc logへ外出しします。
+new/push/reserve/finish/iter_errorのcall countと受取値を記録するmock collectorを用意します。Finishedのときだけfinishが呼ばれること、push errorで停止すること、IterErrorでiter_errorが呼ばれること、Pendingで再pollされることを確認します。finishはselfをconsumeするため、stateをArc logへ外出しします。
 
 ### 21.27 walkthrough 149: failure後の後続消費
 
 <!-- walkthrough -->
-三件sourceで二件目pushを失敗させ、三件目driver callがないことを確認します。partial collector Dropが一回、finish zero、error audit一件であるべきかをcontractにします。
+三件のsourceで二件目のpushを失敗させ、三件目のdriver callがないことを確認します。partial collectorのDropが一回、finishが0回、error auditが一件であるべきかをcontractにします。
 
 ### 21.28 concrete collector cross-test
 
-同じsequenceをList/Vec、pairsをMap/Table、valuesをSetへ流し、順序/duplicate/memory markerの違いを比較します。共通traitだから同一semanticsと仮定せず、差を意図的にtest名へ出します。
+同じsequenceをList/Vecへ、pairsをMap/Tableへ、valuesをSetへそれぞれ流し、順序・duplicate・memory markerの違いを比較します。共通traitだからといって同一semanticsとは仮定せず、差を意図的にtest名へ出します。
 
 ### 21.29 walkthrough 150: audit kind copy-paste検出
 
@@ -1886,126 +1886,126 @@ new/push/reserve/finish/iter_errorのcall countと受取値を記録するmock c
 
 ### 21.30 UTF-8 differential test
 
-短いbyte列を生成し、push+finishの受理結果を`std::str::from_utf8`と比較します。ただしtruncated sequenceでfinish panicする現行APIをcatchし、typed rejection/panicを別分類にします。全Unicode scalar boundaryの固定fixtureも持ちます。
+短いbyte列を生成し、pushとfinishによる受理結果を`std::str::from_utf8`と比較します。ただし、truncated sequenceでfinishがpanicする現行APIの挙動をcatchし、typed rejectionとpanicを別分類として扱います。全Unicode scalar boundaryの固定fixtureも用意します。
 
 ### 21.31 walkthrough 151: invalid prefix後のbuffer
 
 <!-- walkthrough -->
-valid prefix+invalid byteでerror offset、bufferにinvalid byteがないことを確認します。validator stateとbuffer prefixが再利用可能かは別assertionにし、error後aborted contractならfinishしません。
+valid prefixとinvalid byteの組み合わせで、error offsetと、bufferにinvalid byteが含まれないことを確認します。validator stateとbuffer prefixが再利用可能かどうかは別のassertionに分け、error後にaborted contractとなる場合はfinishしません。
 
 ### 21.32 schema builder/diff test
 
-builder defaults、duplicate overwrite、recursive types、serde round-trip、added/removed/changed attributeを試します。field順はBTreeMapでcanonicalになります。well-formed validationがない項目は「作成可能」を「有効」と呼びません。
+builder defaults、duplicate overwrite、recursive types、serde round-trip、およびadded/removed/changed attributeを試します。field順はBTreeMapによってcanonicalになります。well-formed validationがない項目については、「作成可能」であることを「有効」とは呼びません。
 
 ### 21.33 walkthrough 152: serde missing default
 
 <!-- walkthrough -->
-required/rules/metadata等を省いた古いJSONをdeserializeしbuilder defaultと比較します。serialization後にdefault fieldが明示されるかも見ます。schema evolutionに影響します。
+required/rules/metadata等を省いた古いJSONをdeserializeし、builder defaultと比較します。さらに、serialization後にdefault fieldが明示されるかどうかも確認します。これらの挙動はschema evolutionに影響します。
 
 ### 21.34 inference property
 
-sample順を変えてschemaが等しいこと、同型mergeのidentity、Integer/Number widening、conflict→Any、null+typeの回復をtruth tableで試します。missing field required問題はexpected limitationとしてfixture化します。
+sample順を変えてもschemaが等しいこと、同型mergeのidentity、Integer/Numberのwidening、conflict→Any、null+typeの回復をtruth tableで試します。missing fieldのrequired問題は、expected limitationとしてfixture化します。
 
 ### 21.35 walkthrough 153: inference自己検証
 
 <!-- walkthrough -->
-推定schemaで元sample全件をvalidateできるかというpropertyを考えます。required/nullabilityのため失敗するなら、推定器の目標を「最小field/type概観」に限定するかalgorithmを改善します。目的をtestで明示します。
+推定schemaで元のsample全件をvalidateできるかというpropertyを考えます。required/nullabilityの制約で失敗するなら、推定器の目標を「最小field/type概観」に限定するか、algorithmを改善します。推定器の目的はtestで明示します。
 
 ### 21.36 quality rule test
 
-checked/violations/severity_max/findings、fixerなし、fixer failure code補完、rule order、fix後再validationを分けます。closure side effectを使いcall countを固定します。parallel実行は現実装にないです。
+checked/violations/severity_max/findings、fixerなし、fixer failure codeの補完、rule order、fix後の再validationを分けて検証します。closureのside effectを使い、call countを固定します。なお、parallel実行は現実装にはありません。
 
 ### 21.37 walkthrough 154: auto-fix原子性
 
 <!-- walkthrough -->
-最初のfix成功、二番目failureの場合、functionはErrだけを返し途中dataを返しません。内部dataはdropされます。rollback/partial resultが必要ならreturn型変更が要ります。transactionalと呼びません。
+最初のfixが成功し、二番目がfailureとなった場合、functionはErrだけを返し、途中のdataは返しません。内部dataはdropされます。rollbackやpartial resultが必要ならreturn型の変更が要ります。したがって、この挙動はtransactionalとは呼びません。
 
 ### 21.38 stats oracle
 
-single batchでは独立計算でcount/min/max/mean/population stddev/histogramを比較できます。複数update/mergeでは現行approximationを明示的expectedにし、真の統計との差も別test/reportにします。
+single batchでは、独立計算によってcount/min/max/mean/population stddev/histogramを比較できます。複数のupdate/mergeでは現行のapproximationを明示的なexpectedとし、真の統計との差も別のtest/reportとして扱います。
 
 ### 21.39 walkthrough 155: weighted mean regression
 
 <!-- walkthrough -->
-count1/mean10とcount9/mean0をmergeし、現行5と真の1を比較します。改善時にweighted formulaへ変わるbehavior changeを可視化します。既存consumerがapproximationに依存する可能性も調べます。
+count1/mean10とcount9/mean0をmergeし、現行の5と真の値1を比較します。改善時にweighted formulaへ切り替わるbehavior changeを可視化し、既存consumerがapproximationに依存する可能性も調べます。
 
 ### 21.40 feature matrix
 
-default、metrics、numeric（metricsを含む）でcompile/testし、as_metric outputとcollect_numeric gateを確認します。featureによりtest件数/公開型が変わるため、結果を単純加算しません。
+default、metrics、numeric（metricsを含む）の各構成でcompileとtestを実行し、as_metric outputとcollect_numeric gateを確認します。featureによってtest件数や公開型が変わるため、結果を単純加算しません。
 
 ### 21.41 walkthrough 156: feature-off compile surface
 
 <!-- walkthrough -->
-metrics無効時のlightweight ColumnMetricPoint fieldsと有効時diagnostics MetricPoint APIをconsumer fixtureでcompileします。共通で使える最小surfaceを特定します。numeric無効時に`collect_numeric`が存在しないことも明示します。
+metrics無効時のlightweightなColumnMetricPoint fieldsと、有効時のdiagnostics MetricPoint APIをconsumer fixtureでcompileし、共通で使える最小surfaceを特定します。また、numeric無効時に`collect_numeric`が存在しないことも明示します。
 
 ### 21.42 compiled/native evidenceの分離
 
-runtime lib unit、frontend typecheck、backend IR publish、native link/runは別の証拠です。`iter.collect_list`既知route欠落によりcompiled first-gateが止まっても、Rust collector testは独立に成功しうります。逆も同じです。
+runtime lib unit、frontend typecheck、backend IR publish、native link/runはそれぞれ別の証拠です。`iter.collect_list`の既知route欠落によりcompiled first-gateが止まっても、Rust collector testは独立して成功し得ます。逆も同様です。
 
 ### 21.43 walkthrough 157: evidence ledger
 
 <!-- walkthrough -->
-行にRust unit、frontend MIR、backend publish、native symbol/link、artifact runを置き、pass/fail/unverifiedとcommit/logを記します。一行の「collections tests pass」で五層を埋めません。
+各行にRust unit、frontend MIR、backend publish、native symbol/link、artifact runを置き、pass/fail/unverifiedとcommit/logを記します。一行の「collections tests pass」で五層すべてを埋めません。
 
 ## 22　障害を値・state・観測の層へ切り分ける
 
 ### 22.1 「古いListまで変わったように見える」
 
-まずT自身がinterior mutableか、List nodeが変わったかを分けます。persistent collectionはnode/rootを不変にしても、要素が`Arc<Mutex<_>>`等なら共有payload内部は変わりうります。`to_vec`がTをcloneしてもdeep immutableになるとは限りません。
+まずT自身がinterior mutableなのか、List node自体が変わったのかを切り分けます。persistent collectionはnode/rootを不変に保っても、要素が`Arc<Mutex<_>>`等であれば共有payloadの内部は変わり得ます。`to_vec`がTをcloneしても、deep immutableになるとは限りません。
 
 ### 22.2 walkthrough 158: payload aliasを調べる
 
 <!-- walkthrough -->
-要素をplain integerとshared Refに分けます。List push後に新List側のRef内容を変え、旧Listからも見えるならpayload sharingでありtree mutationではありません。node ptr_id、payload identity、値を三つに分けて記録します。
+要素をplain integerとshared Refに分けます。Listへのpush後に新List側のRef内容を変え、その変化が旧Listからも見えるならpayload sharingであり、tree mutationではありません。node ptr_id、payload identity、値の三つに分けて記録します。
 
 ### 22.3 「List操作が急に遅い」
 
-construction pathを確認します。`from_vec`はbalanced build、ListCollectorはpush_back連鎖、mapは全node再構築、to_vecは全要素cloneです。N、tree depth、T clone cost、arena保持node数、audit計算を測ります。persistentという語だけでO(1)を期待しません。
+construction pathを確認します。`from_vec`はbalanced build、ListCollectorはpush_backの連鎖、mapは全nodeの再構築、to_vecは全要素のcloneです。N、tree depth、Tのclone cost、arena保持node数、audit計算を測ります。persistentという語だけでO(1)を期待しません。
 
 ### 22.4 walkthrough 159: profileをoperationへ分解する
 
 <!-- walkthrough -->
-source generation、collector push、finish、to_vec、dropを別timerにします。finish時のchange set/auditが支配していればtree algorithmを直しません。node countとpayload bytesを別metricにします。
+source generation、collector push、finish、to_vec、dropを別のtimerにします。finish時のchange set/auditが支配的であれば、tree algorithmを直しません。node countとpayload bytesも別のmetricにします。
 
 ### 22.5 「Map lenだけ壊れる」
 
-keys/getが正しいのにlenが違う場合、LLRB node size metadata、rotation/build_nodeを優先します。inserted booleanとroot blackeningも確認します。value replacementでlenが増えるならEqual branchのflagです。
+keys/getの結果が正しいのにlenが違う場合は、LLRBのnode size metadataとrotation/build_nodeを優先して調べます。inserted booleanとroot blackeningも確認します。value replacementでlenが増えるなら、Equal branchのflagに原因があります。
 
 ### 22.6 walkthrough 160: 最小rotation sequence
 
 <!-- walkthrough -->
-3,2,1または1,2,3の短いinsertでrotationを発生させ、各node sizeを出します。大きなrandom treeから始めず、最初にmetadataがずれるstepを特定します。
+3,2,1または1,2,3といった短いinsertでrotationを発生させ、各node sizeを出力します。大きなrandom treeから始めず、最初にmetadataがずれるstepを特定します。
 
 ### 22.7 「Mapがduplicateを上書きした／拒否した」
 
-どのconstructorを使ったかを見ます。PersistentMap::insert/FromIteratorはreplacement、MapCollector/map_from_iter/collect_mapはstrict duplicate errorです。同じ型の異なるingestion policyであり、片方をbugと決めません。
+まず、どのconstructorを使ったかを確認します。PersistentMap::insert/FromIteratorはreplacementであり、MapCollector/map_from_iter/collect_mapはstrict duplicate errorです。同じ型に対する異なるingestion policyであり、片方をbugと決めつけません。
 
 ### 22.8 walkthrough 161: call-site contract
 
 <!-- walkthrough -->
-callerがconfiguration等でduplicateを拒否すべきか、eventのlatest-winsかを決め、適切なconstructorを選びます。API renameやpolicy enumで明確化する案もあります。既存behaviorを一律統一する前に利用者を調査します。
+caller側で、configuration等のようにduplicateを拒否すべきか、eventのようにlatest-winsとすべきかを決め、適切なconstructorを選びます。API renameやpolicy enumで意図を明確化する案もあります。既存のbehaviorを一律に統一する前に、利用者を調査します。
 
 ### 22.9 「Refが時々Poisonedになる」
 
-Poisonedは現在borrow競合ではなく、過去にwrite guard中panicした証拠です。panic site、thread join、guard lifetimeを探します。poisonをunwrapして値を使う前にinvariantが破損していないか判断します。
+Poisonedは現在のborrow競合ではなく、過去にwrite guard中にpanicした証拠です。panic site、thread join、guard lifetimeを探します。poisonをunwrapして値を使う前に、invariantが破損していないか判断します。
 
 ### 22.10 walkthrough 162: source chainを残す
 
 <!-- walkthrough -->
-BorrowError→GuardDiagnostic変換でPoisoned/Conflict/CapabilityDenied分類、operation、Ref identity相当を保存します。panic payloadの秘密はsanitizeします。単に「borrow failed」にしません。
+BorrowErrorからGuardDiagnosticへの変換では、Poisoned/Conflict/CapabilityDeniedの分類、operation、Ref identity相当の情報を保存します。panic payloadの秘密はsanitizeします。単に「borrow failed」にはしません。
 
 ### 22.11 「Tableの順序に古いkeyが出る」
 
-TableIterのEntryId一致、remove/update/reinsert時のID発行、queue stale skipを確認します。storage valueは正しいがiterationだけ壊れるなら二索引不整合です。to_map sorted outputでは再現しない可能性があります。
+TableIterでのEntryId一致、remove/update/reinsert時のID発行、queueのstale skipを確認します。storage valueは正しいのにiterationだけ壊れるなら、二索引の不整合です。to_mapのsorted outputでは再現しない可能性があります。
 
 ### 22.12 walkthrough 163: operation logを縮小する
 
 <!-- walkthrough -->
-insert/update/remove/reinsertのrandom failure sequenceをdelta debuggingし、最小操作列へします。各stepでstorage ID、queue record、public outputを出します。hash seedではなくfixed seedを維持します。
+insert/update/remove/reinsertのrandom failure sequenceをdelta debuggingし、最小操作列にします。各stepでstorage ID、queue record、public outputを出力します。hash seedではなくfixed seedを維持します。
 
 ### 22.13 「Vec reserve後にmemory metricが大きすぎる」
 
-mem_bytesがlive allocationかcumulative requested bytesかを確認します。with_capacityとpush/reserveが同じcounterへ足されます。`size_of<T>`、ZST、allocator over-allocationもあります。capacity APIのcorrectnessとmetric semanticsを分けます。
+mem_bytesがlive allocationかcumulative requested bytesかを確認します。with_capacityとpush/reserveは同じcounterに加算されます。`size_of<T>`、ZST、allocator over-allocationもあります。capacity APIのcorrectnessとmetric semanticsを分けます。
 
 ### 22.14 walkthrough 164: three memory quantities
 
@@ -2014,7 +2014,7 @@ logical payload=len×size、reserved lower-bound=capacity×size、accounted cumu
 
 ### 22.15 「iteratorが途中で終わる」
 
-consumerが`next()`/IntoIteratorか`next_step`/collectorかを見ます。Pending/ErrorはOption Noneへ潰れます。from_resultはErrをemptyへし、try_unfoldもErrをFinishedへします。filterが全件落とした正常終了も候補です。
+consumerが`next()`/IntoIteratorか`next_step`/collectorかを確認します。Pending/ErrorはOption Noneに潰れます。from_resultはErrをemptyにし、try_unfoldもErrをFinishedにします。filterが全件落とした正常終了も候補です。
 
 ### 22.16 walkthrough 165: last observed step
 
@@ -2023,16 +2023,16 @@ debug driverでReady/Pending/Finished/Errorを記録し、どのadapter/terminal
 
 ### 22.17 「collectがCPUを使い続ける」
 
-無限source、range overflow、永続Pending busy loop、filterが永久にtrue要素を見つけない、terminalがshort-circuitしない、の候補があります。thread stackとdriver state/poll countを採ります。collector内部のpushが進んでいるかを見ます。
+候補として、無限source、range overflow、永続Pending busy loop、filterが永久にtrue要素を見つけない場合、terminalがshort-circuitしない場合があります。thread stackとdriver state/poll countを採ります。collector内部のpushが進んでいるかを見ます。
 
 ### 22.18 walkthrough 166: progress vector
 
 <!-- walkthrough -->
-source polls、Ready count、Pending count、predicate calls、collector pushes、finish countを一定intervalで採ります。Pendingだけ増えるならwake問題、Ready/pushが増えるなら無限source、predicateだけ増えpush zeroならfilter条件です。
+source polls、Ready count、Pending count、predicate calls、collector pushes、finish countを一定intervalで採ります。Pendingだけ増えるならwakeの問題、Ready/pushが増えるなら無限source、predicateだけ増えてpushがzeroならfilter条件です。
 
 ### 22.19 「fold結果は出るがデータが足りない」
 
-IterError時partial accumulatorを返す現契約を疑います。fold/try_fold/reduce/all/any/findはerror-aware collectと異なります。upstream driver error auditが残るか確認します。完全性が必要な処理でinfallible terminalを選びません。
+IterError時にpartial accumulatorを返す現契約を疑います。fold/try_fold/reduce/all/any/findはerror-aware collectと異なります。upstream driverのerror auditが残るか確認します。完全性が必要な処理ではinfallible terminalを選びません。
 
 ### 22.20 walkthrough 167: complete flagの設計案
 
@@ -2041,25 +2041,25 @@ IterError時partial accumulatorを返す現契約を疑います。fold/try_fold
 
 ### 22.21 「StringCollectorがfinishでpanicする」
 
-最後のbyteがmulti-byte sequence途中ではないかを見ます。push時にleadは有効なのでOkだがpendingが残ります。error後collectorを再利用してbuffer/validatorがずれた場合も候補です。panic sanitizerの有無でsurfaceが変わります。
+最後のbyteがmulti-byte sequenceの途中ではないかを見ます。push時にleadは有効なのでOkですが、pendingが残ります。error後にcollectorを再利用してbuffer/validatorがずれた場合も候補です。panic sanitizerの有無でsurfaceが変わります。
 
 ### 22.22 walkthrough 168: byte offsetを採る
 
 <!-- walkthrough -->
-入力全体を文字列へlossy変換せずhexとoffset、validator pending/rangeを採ります。秘密dataならprefix/hashにします。typed InvalidEncodingとfinish panicを分類します。
+入力全体を文字列へlossy変換せず、hexとoffset、validatorのpending/rangeを採ります。秘密dataならprefix/hashにします。typed InvalidEncodingとfinish panicを分類します。
 
 ### 22.23 「schema推定が厳しすぎる」
 
-missing fieldでもrequired=true、null+typeでnullabilityを失う、top-level scalarを無視する点を確認します。推定schemaの目的がoverviewかvalidation-readyかを決めます。sample数/presence countを持たない現型ではoptional推定できません。
+missing fieldでもrequired=trueになる点、null+typeでnullabilityを失う点、top-level scalarを無視する点を確認します。推定schemaの目的がoverviewかvalidation-readyかを決めます。sample数/presence countを持たない現型ではoptionalを推定できません。
 
 ### 22.24 walkthrough 169: presence profile
 
 <!-- walkthrough -->
-fieldごとにobserved object countとpresence countを別途計測し、presence<objectsならrequired=falseとする案を試します。nullabilityはnull countを持ちます。既存SchemaDataTypeにNullableがないため表現変更も必要です。
+fieldごとにobserved object countとpresence countを別途計測し、presence<objectsならrequired=falseとする案を試します。nullabilityについてはnull countを持ちます。既存のSchemaDataTypeにNullableがないため、表現変更も必要です。
 
 ### 22.25 「統計をmergeしたらmeanが変」
 
-merge_statsはcount-weightedでなく二meanの単純平均、updateは既存meanへ今回batchを結合せず上書きします。distributed exact mergeを期待しません。count/sum/M2等のsufficient statisticsが必要です。
+merge_statsはcount-weightedではなく2つのmeanの単純平均であり、updateは既存meanに今回のbatchを結合せず上書きします。distributed exact mergeを期待しません。count/sum/M2等のsufficient statisticsが必要です。
 
 ### 22.26 walkthrough 170: provenance付きstats
 
@@ -2068,7 +2068,7 @@ merge_statsはcount-weightedでなく二meanの単純平均、updateは既存mea
 
 ### 22.27 「metrics featureでpointが消える／増える」
 
-cfg別as_metric実装を比較します。default lightweightはcount/distinct/mean、metrics版はmin/max/stddevも出します。consumerのfeature構成、binaryにlinkされたruntimeを確認します。data欠落とは限りません。
+cfg別のas_metric実装を比較します。defaultのlightweightはcount/distinct/meanを出し、metrics版はmin/max/stddevも出します。consumerのfeature構成と、binaryにlinkされたruntimeを確認します。data欠落とは限りません。
 
 ### 22.28 walkthrough 171: schema contract test
 
@@ -2088,48 +2088,48 @@ source canonical spelling、MIR StdApiId/identifier、LLVM callee、archive expo
 
 ### 23.1 persistent collection operation追加
 
-public method、node algorithm、metadata/invariant、iterator/order、sharing stats、facade、collector/first-gate、audit diff、tests、frontend/native境界を確認します。旧snapshot不変性を最初の受入条件にします。
+public method、node algorithm、metadata/invariant、iterator/order、sharing stats、facade、collector/first-gate、audit diff、tests、frontend/native境界を確認します。旧snapshotの不変性を最初の受入条件にします。
 
 ### 23.2 walkthrough 173: Map remove追加の設計
 
 <!-- walkthrough -->
-LLRB deletionはinsertより複雑で、move-red-left/right、root color、size、path copyが必要になります。単にBTreeMapへ変換して戻す実装はcorrectでもsharing/performanceが変わります。仕様と段階的実装を決めます。
+LLRB deletionはinsertより複雑で、move-red-left/right、root color、size、path copyが必要になります。単にBTreeMapへ変換して戻す実装は正しくても、sharingやperformanceが変わります。仕様と段階的実装を決めます。
 
 ### 23.3 mutable collection追加
 
-identity、borrow/thread model、mutation API、error、effect、conversion、Drop、FFI representationを先に定めます。UnsafeCellを使う場合はsafe API不変条件とSend/Sync証明を別記録にします。
+identity、borrow/thread model、mutation API、error、effect、conversion、Drop、FFI representationを先に定めます。UnsafeCellを使う場合は、safe APIの不変条件とSend/Syncの証明を別に記録します。
 
 ### 23.4 walkthrough 174: Queue追加
 
 <!-- walkthrough -->
-VecDeque owner、push/pop/front、iteration order、capacity、empty error、EffectfulQueue、QueueCollector、List/Vec変換を一式にします。native queueがなければRust-only availabilityを明示します。
+VecDeque owner、push/pop/front、iteration order、capacity、empty error、EffectfulQueue、QueueCollector、List/Vec変換を一式として用意します。native queueがなければ、Rust-only availabilityであることを明示します。
 
 ### 23.5 iterator source追加
 
-IterDriverがReady/Pending/Finished/Errorをどう返すか、ownership、Send+'static、Stage/capability、effect、termination、cancel/dropを定めます。Option constructorでerrorを失わないようsource型を選びます。
+IterDriverがReady/Pending/Finished/Errorをどう返すかに加え、ownership、Send+'static、Stage/capability、effect、termination、cancel/dropを定めます。Option constructorでerrorを失わないようにsource型を選びます。
 
 ### 23.6 walkthrough 175: file-line source
 
 <!-- walkthrough -->
-blocking I/Oならio/io_blocking capability/effect、read errorをIterError拡張、file handle Drop、line UTF-8、Pending不使用を設計します。text/IO巻のownerへ委譲し、iterator coreへparserを埋めません。
+blocking I/Oなら、io/io_blocking capability/effect、read errorのためのIterError拡張、file handleのDrop、line UTF-8、Pending不使用を設計します。text/IO巻のownerへ委譲し、iterator coreへparserを埋め込みません。
 
 ### 23.7 adapter追加
 
-上流をmove、metadata snapshot、Stage/effect更新、Ready/Pending/Finished/Errorの全arm、closure call timing、short circuit、Dropを実装します。map/filterのcopy-pasteでkind/source labelを間違えません。
+上流のmove、metadata snapshot、Stage/effectの更新、Ready/Pending/Finished/Errorの全arm、closure call timing、short circuit、Dropを実装します。map/filterのcopy-pasteでkind/source labelを間違えません。
 
 ### 23.8 walkthrough 176: take adapter
 
 <!-- walkthrough -->
-remaining countをclosure stateに持ち、zeroなら上流をpollせずFinished、N件後Finishedとします。infinite sourceを安全にcollectできます。N overflowはなく、effect/Stage、shared clone semanticsをtestします。
+remaining countをclosure stateに持ち、zeroなら上流をpollせずFinishedとし、N件後にFinishedとします。infinite sourceを安全にcollectできます。N overflowはなく、effect/Stageとshared clone semanticsをtestします。
 
 ### 23.9 terminal追加
 
-IterErrorを返すかfallbackにするかを明示し、Pending policy、short circuit、partial result、audit mergeを決めます。既存infallible terminalとの一貫性だけでerrorを捨てません。
+IterErrorを返すかfallbackにするかを明示し、Pending policy、short circuit、partial result、audit mergeを決めます。既存のinfallible terminalとの一貫性だけを理由にerrorを捨てません。
 
 ### 23.10 walkthrough 177: fallible find
 
 <!-- walkthrough -->
-`try_find -> Result<Option<T>,IterError>`を追加するならpredicate自体のerrorも必要か検討します。`TryFindError<Predicate,Iter>`でoriginを分けます。既存findはcompat wrapperにできるがsilent fallbackをdocumentします。
+`try_find -> Result<Option<T>,IterError>`を追加するなら、predicate自体のerrorも必要か検討します。`TryFindError<Predicate,Iter>`でoriginを分けます。既存のfindはcompat wrapperにできますが、silent fallbackをdocumentします。
 
 ### 23.11 collector追加
 
@@ -2147,7 +2147,7 @@ enum variant、serde tag、builder、equality/merge inference、diff、validatio
 ### 23.14 walkthrough 179: Nullable追加
 
 <!-- walkthrough -->
-`Nullable{inner}`またはField flagの選択、null-only/merge、requiredとの直交、serde schema、existing Any semantics、migration riskを整理します。inference sampleを再検証します。
+`Nullable{inner}`またはField flagの選択、null-only/merge、requiredとの直交性、serde schema、existing Any semantics、migration riskを整理します。inference sampleを再検証します。
 
 ### 23.15 quality rule追加
 
@@ -2156,25 +2156,25 @@ declarative ValidationRuleKindとclosure DataQualityRuleのどちらへ置くか
 ### 23.16 walkthrough 180: uniqueness rule
 
 <!-- walkthrough -->
-一item validatorだけではdataset全体uniqueを判定できません。stateful closure、pre-pass、collectorのduplicate policyのどこがownerか決めます。parallel/shared stateとmemoryを考慮します。
+単一itemのvalidatorだけでは、dataset全体がuniqueかどうかを判定できません。stateful closure、pre-pass、collectorのduplicate policyのうち、どこをownerにするかを決めます。parallel/shared stateとmemoryを考慮します。
 
 ### 23.17 stats merge改善
 
-count、numeric_count、sum、M2、distinct sketch、mergeable histogram等のsufficient stateを追加し、旧serialized ColumnStatsとのcompatibilityを保ちます。表示field mean/stddevだけから正確mergeは復元できません。
+count、numeric_count、sum、M2、distinct sketch、mergeable histogram等のsufficient stateを追加し、旧serialized ColumnStatsとのcompatibilityを保ちます。表示fieldのmean/stddevだけから正確なmergeは復元できません。
 
 ### 23.18 walkthrough 181: Welford merge
 
 <!-- walkthrough -->
-左右count/mean/M2からcombined mean/varianceを計算し、single-pass oracleと比較します。empty/one item、巨大値、NaN policyを決めます。旧statsはM2不在なのでapproximate/unknownとして扱います。
+左右のcount/mean/M2からcombined mean/varianceを計算し、single-pass oracleと比較します。empty/one item、巨大値、NaN policyを決めます。旧statsにはM2がないため、approximate/unknownとして扱います。
 
 ### 23.19 native/compiled route追加
 
-Rust public facadeとは別にcanonical API manifest、backend route、wrapper signature、native export、allocator/handle ownership、link/run smokeを更新します。RustとC container representationを一致させる必要はないがobservable semanticsを定めます。
+Rust public facadeとは別に、canonical API manifest、backend route、wrapper signature、native export、allocator/handle ownership、link/run smokeを更新します。RustとCのcontainer representationを一致させる必要はありませんが、observable semanticsを定めます。
 
 ### 23.20 walkthrough 182: collect_list route修正の受入
 
 <!-- walkthrough -->
-frontend type/MIR、backend callee publish、archive symbol、runtime list values、order、error/effect/auditのどこまで修正scopeに含むか明示します。symbolが解決しただけでcollector semantics完了としません。
+frontend type/MIR、backend callee publish、archive symbol、runtime list values、order、error/effect/auditのどこまでを修正scopeに含めるか明示します。symbolが解決しただけでcollector semanticsの完了とはしません。
 
 ### 23.21 change checklist
 
@@ -2183,7 +2183,7 @@ owner/時間モデル、旧値、identity、order、error origin、Stage/capabil
 ### 23.22 walkthrough 183: 小変更でchecklistを使う
 
 <!-- walkthrough -->
-CollectError kind一つ追加でもIntoDiagnostic、audit metadata、terminal conversion、golden、consumer match、FFI discriminant相当を確認します。diff行数よりcontract影響で範囲を決めます。
+CollectError kindを一つ追加するだけでも、IntoDiagnostic、audit metadata、terminal conversion、golden、consumer match、FFI discriminant相当を確認します。diff行数よりもcontractへの影響で範囲を決めます。
 
 ## 24. 設計を別の形にすると何が変わるか
 
@@ -2191,9 +2191,9 @@ CollectError kind一つ追加でもIntoDiagnostic、audit metadata、terminal co
 
 ### 24.1 iterator cursorを共有しない設計
 
-現在の`Iter<T>`は`Arc<Mutex<IterState<T>>>`をcloneします。clone後の二つのhandleは同じcursorを進めます。この選択なら、複数のconsumerへ同じstreamを安全に「分配」できるように見えるが、各consumerがどのitemを得るかは呼び出し順に依存します。`Clone`という一般的な名前から独立cursorを想像した読者には意外な契約です。
+現在の`Iter<T>`は`Arc<Mutex<IterState<T>>>`をcloneします。clone後の二つのhandleは同じcursorを進めます。この選択では、複数のconsumerへ同じstreamを安全に「分配」できるように見えますが、各consumerがどのitemを得るかは呼び出し順に依存します。`Clone`という一般的な名前から独立cursorを想像した読者には意外な契約です。
 
-代替案Aは、clone時にstateをdeep cloneして独立cursorを作る方法です。しかしclosure、外部resource、channel receiver、generator frameは一般にはcloneできません。`T: Clone`だけではsource stateを複製できません。代替案Bは`Iter`をclone不可にする方法です。所有権は明快になるが、既存のadapterやAPIがhandle cloneを必要としていれば破壊的変更になります。代替案Cは共有cursorを`SharedIter`と明示し、再実行可能な`Iterable`/factoryを別型にする方法です。型の数は増えるが、時間モデルがAPIに現れます。
+代替案Aは、clone時にstateをdeep cloneして独立cursorを作る方法です。しかしclosure、外部resource、channel receiver、generator frameは一般にはcloneできません。`T: Clone`だけではsource stateを複製できません。代替案Bは`Iter`をclone不可にする方法です。所有権は明快になりますが、既存のadapterやAPIがhandle cloneを必要としていれば破壊的変更になります。代替案Cは共有cursorを`SharedIter`と明示し、再実行可能な`Iterable`/factoryを別型にする方法です。型の数は増えますが、時間モデルがAPIに現れます。
 
 #### 24.1.1 walkthrough 184: 二つのconsumerを机上実行する
 
@@ -2203,7 +2203,7 @@ CollectError kind一つ追加でもIntoDiagnostic、audit metadata、terminal co
 #### 24.1.2 walkthrough 185: adapter cloneの波及
 
 <!-- walkthrough -->
-`map`が上流iteratorをclosureへcaptureしている場合、map iteratorのcloneも同じ上流を共有します。outer handleだけを見て独立性を判断できません。filter、take、buffer付きadapterを一段ずつ追い、どのArcが同一かを図に書きます。
+`map`が上流iteratorをclosureへcaptureしている場合、map iteratorのcloneも同じ上流を共有します。outer handleだけを見ても独立性は判断できません。filter、take、buffer付きadapterを一段ずつ追い、どのArcが同一かを図に書きます。
 
 ```mermaid
 flowchart LR
@@ -2215,7 +2215,7 @@ flowchart LR
 
 ### 24.2 Pendingを三値のまま保つ設計
 
-`IterStep`は`Yield`、`Pending`、`Finished`、`Error`を区別します。一方、便宜的な`next()`が`Option<T>`へ変換すると、値がない三つの理由が`None`へ畳み込まれます。この単純化は同期的な有限iteratorには使いやすいが、非同期sourceや診断可能なstreamには情報損失となります。
+`IterStep`は`Yield`、`Pending`、`Finished`、`Error`を区別します。一方、便宜的な`next()`が`Option<T>`へ変換すると、値がない三つの理由が`None`へ畳み込まれます。この単純化は同期的な有限iteratorには使いやすい一方で、非同期sourceや診断可能なstreamでは情報損失となります。
 
 代替案は`next_step()`を主APIとし、`next()`を同期source専用に限定することです。あるいは`Poll<Option<Result<T,E>>>`型へ寄せることもできます。ただしRust標準の`Poll`へ寄せるならwake-up契約とpinningの意味を実装しなければならず、名前だけ借りるのは危険です。現在のcollector loopが`Pending`で即時再試行するなら、待機の手掛かりがないためCPUを消費し続ける可能性があります。「まだない」と「もうない」は型だけでなくschedulerとの接続まで含めて設計されるべきです。
 
@@ -2233,7 +2233,7 @@ sourceが一個yieldした後にErrorを返します。`try_collect`はoriginを
 
 arenaはnode allocationと共有を単純化する一方、arenaが生きている間は到達不能になったnodeも保持します。persistent valueの旧versionを捨ててもstorage vectorからArcが参照されるため、個々のroot寿命だけでは回収されません。これはmemory leakと即断すべきではありません。arena単位で解放する意図的なregion allocationであり、問題になるかはarena寿命と更新量の比で決まります。
 
-代替案Aはarenaを使わず、node間のArcだけで到達性に従って回収する方法です。実装は局所的になるがallocation回数とmetadataが増えます。代替案Bは世代arenaを導入し、checkpoint以降のrootを新世代へ置く方法です。代替案Cはmark-and-sweepを行う方法だが、root registry、停止点、並行性、weak referenceを新たに設計する必要があります。persistent構造の利点を残したいなら、まず最大arena寿命、live node比、更新patternをmetricで測るべきです。
+代替案Aはarenaを使わず、node間のArcだけで到達性に従って回収する方法です。実装は局所的になりますが、allocation回数とmetadataが増えます。代替案Bは世代arenaを導入し、checkpoint以降のrootを新世代へ置く方法です。代替案Cはmark-and-sweepを行う方法ですが、root registry、停止点、並行性、weak referenceを新たに設計する必要があります。persistent構造の利点を残したいなら、まず最大arena寿命、live node比、更新patternをmetricで測るべきです。
 
 #### 24.3.1 walkthrough 188: retained nodeを数える
 
@@ -2247,7 +2247,7 @@ arenaはnode allocationと共有を単純化する一方、arenaが生きてい�
 
 ### 24.4 persistent listのbalanceを保証する設計
 
-初期構築が均衡木でも、更新操作が同じ側へbranchを足すだけなら深さは偏り得ます。公開契約が順序と永続性だけなら正しいが、計算量を暗黙に期待すると長い更新列で性能が変わります。型名やcommentにfinger treeという語があっても、digit、measure、rebalancingの完全な実装がなければ教科書的finger treeと同一視してはなりません。
+初期構築が均衡木でも、更新操作が同じ側へbranchを足すだけなら深さは偏り得ます。公開契約が順序と永続性だけなら正しいものの、計算量を暗黙に期待すると長い更新列で性能が変わります。型名やcommentにfinger treeという語があっても、digit、measure、rebalancingの完全な実装がなければ教科書的なfinger treeと同一視してはなりません。
 
 代替案にはRRB tree、persistent vector、完全なfinger tree、chunked ropeがあります。random access、両端操作、concat、iteration、memory localityのどれを優先するかで選択は変わります。現実のコードを評価するときは、名称よりもnode variant、更新関数、depth invariant、benchmarkを読みます。
 
@@ -2260,16 +2260,16 @@ arenaはnode allocationと共有を単純化する一方、arenaが生きてい�
 
 同じkeyが二度来たとき、`FromIterator`は後勝ち、`MapCollector`はduplicate errorという異なるpolicyを持ちます。この違いは誤りではありません。前者はRust collectionとして便利で、後者はdata lossを検知するingestion境界として有用です。しかし呼び出し側がconstructorを置き換えるだけで意味が変わります。
 
-代替案は`DuplicatePolicy::{KeepFirst,KeepLast,Reject,Merge}`を明示的に渡すこと、または`StrictMapCollector`のように型名へ出すことです。Mergeにはfallible closureとaudit記録が必要になります。どの案でもkeyの等価性と順序比較が整合すること、duplicate errorに最初と二番目の位置を含めるかを決めます。
+代替案は`DuplicatePolicy::{KeepFirst,KeepLast,Reject,Merge}`を明示的に渡すこと、または`StrictMapCollector`のように型名へ出すことです。Mergeにはfallible closureとaudit記録が必要になります。どの案でも、keyの等価性と順序比較が整合することを確認し、duplicate errorに最初と二番目の位置を含めるかを決めます。
 
 #### 24.5.1 walkthrough 191: 四policyのoracle
 
 <!-- walkthrough -->
-入力`[(a,1),(b,2),(a,3)]`へ各policyを適用し、value、error、audit eventを表にします。結果値だけでなく、拒否時に途中構築したmapが外へ漏れるか、collectorを再利用できるかも確認します。
+入力`[(a,1),(b,2),(a,3)]`へ各policyを適用し、value、error、audit eventを表にします。結果値だけでなく、拒否時に構築途中のmapが外へ漏れるか、collectorを再利用できるかも確認します。
 
 ### 24.6 Cellの境界を狭くする設計
 
-`UnsafeCell<T>`は共有参照から内部を変更するためのprimitiveであり、thread safetyを自動では与えません。`T: Copy`はmove/dropの複雑さを減らすが、data raceを防ぐ条件ではありません。unsafeな`Send`/`Sync`実装があるなら、同期方式または単一thread保証というsafety invariantが必要です。コメントだけで保証は成立せず、全constructorと全access pathが条件を守らなければなりません。
+`UnsafeCell<T>`は共有参照から内部を変更するためのprimitiveであり、thread safetyを自動では与えません。`T: Copy`はmove/dropの複雑さを減らしますが、data raceを防ぐ条件ではありません。unsafeな`Send`/`Sync`実装があるなら、同期方式または単一thread保証というsafety invariantが必要です。コメントだけで保証は成立せず、全constructorと全access pathが条件を守らなければなりません。
 
 採用された案Aは`Cell`を`!Sync`にします。atomic対応値が必要なら別container、共有任意値が必要ならlockを使う`Ref`という案は、現行Cellへ暗黙に混ぜず別APIとして残ります。完全解説の立場ではunsafe blockだけでなく、存在する`Send`と存在しない`Sync`の双方がcompilerへ何を約束するかを読みます。
 
@@ -2280,14 +2280,14 @@ arenaはnode allocationと共有を単純化する一方、arenaが生きてい�
 
 ### 24.7 Refのpoison policyを選ぶ
 
-`RwLock`はpanic中にwrite guardがdropされるとpoison状態を残し得ます。poisonをdomain errorへ変換すれば、利用者は破損可能性を認識できます。一方、内部値が実際には一貫しているcaseでも操作不能になります。`into_inner`で回復する設計、明示的repair callback、常にfail closedという選択があります。
+`RwLock`はpanic中にwrite guardがdropされるとpoison状態を残し得ます。poisonをdomain errorへ変換すれば、利用者は破損の可能性を認識できます。一方、内部値が実際には一貫しているcaseでも操作不能になります。`into_inner`で回復する設計、明示的なrepair callback、常にfail closedという選択があります。
 
 BorrowConflictとPoisonedは原因が異なります。前者は現在の競合で再試行可能かもしれず、後者は過去のpanicを示します。capability拒否、effect不足、lock競合まで一つのerror variantへまとめると運用診断が難しくなります。
 
 #### 24.7.1 walkthrough 193: panic後のread
 
 <!-- walkthrough -->
-write guard保持中に意図的にpanicし、catch_unwind後のread/writeを確認します。error variant、元panic情報、audit event、repair API有無を記録します。testはprocessを落とさずpoison contractを示します。
+write guard保持中に意図的にpanicし、catch_unwind後のread/writeを確認します。error variant、元のpanic情報、audit event、repair APIの有無を記録します。testはprocessを落とさずにpoison contractを示します。
 
 ### 24.8 Tableの順序を別indexで持つ理由
 
@@ -2302,7 +2302,7 @@ hash lookupと挿入順iterationは異なる要件です。storage mapとは別�
 
 ### 24.9 Collector Stageを型状態にする設計
 
-collectorは受け入れ中、完了済み、失敗済みというstageを持ち得ます。runtime enumで管理すると一つの型で扱いやすいが、finish後のpushを実行時errorにする必要があります。型状態`Collector<Open>`から`Collector<Finished>`へconsumeする設計なら不正順序の一部をcompile時に防げます。
+collectorは受け入れ中、完了済み、失敗済みというstageを持ち得ます。runtime enumで管理すると一つの型で扱いやすい一方、finish後のpushを実行時errorにする必要があります。型状態`Collector<Open>`をconsumeして`Collector<Finished>`へ遷移する設計なら、不正な順序の一部をcompile時に防げます。
 
 ただしtrait object、FFI、動的pipelineではstageを型parameterへ持ち回りにくいです。error後に部分状態を監査する要件もあります。現在のStageがprotocol契約なら、各concrete collectorが同じ遷移表に従うことをtestで保証する方が現実的かもしれません。
 
@@ -2337,7 +2337,7 @@ stateDiagram-v2
 
 sampleから直接確定Schemaを返すと、観測していない値を許すか否かが曖昧になります。代替案はまずEvidenceまたはObservedTypeを作り、policyを適用してSchemaへ確定する二段階方式です。Evidenceには観測count、null count、型候補、範囲、例外sampleを残せます。policyはstrict、permissive、nullable threshold等を選べます。
 
-この分離により`Any`が「任意型」なのか「情報不足」なのかを区別できます。二つはsubtyping上の挙動が似ても、diagnosticと将来のsample追加時の意味が違います。source codeではenum variant名だけでなくmerge関数がどちらとして扱うかを読みます。
+この分離により`Any`が「任意型」なのか「情報不足」なのかを区別できます。両者はsubtyping上の挙動が似ていても、diagnosticと将来のsample追加時の意味が違います。source codeではenum variant名だけでなく、merge関数がどちらとして扱うかを読みます。
 
 #### 24.11.1 walkthrough 197: null-only column
 
@@ -2357,9 +2357,9 @@ transaction方式では元値、proposal、採用理由、却下理由をaudit�
 
 ### 24.13 merge可能な統計量を持つ設計
 
-平均だけを保存しても、件数の異なる二groupの正確な平均は単純平均できません。分散もmean/stddevだけでは数値安定性を保ったmergeが難しいです。`count`、`sum`または`mean`、`M2`を持つWelford/Chan系の状態なら、partition結果を結合できます。distinct countは集合そのものまたはHyperLogLog等のsketch、quantileはt-digest等、histogramは共通bucket境界が必要になります。
+平均だけを保存しても、件数の異なる二つのgroupの正確な平均は単純平均では求められません。分散もmean/stddevだけでは数値安定性を保ったmergeが難しいです。`count`、`sum`または`mean`、`M2`を持つWelford/Chan系の状態なら、partition結果を結合できます。distinct countは集合そのものまたはHyperLogLog等のsketch、quantileはt-digest等、histogramは共通bucket境界が必要になります。
 
-ここで「正確」と「決定的」も分けます。floating point reductionはpartition順序で丸め差が出ります。分散処理でbit-for-bit一致を求めるなら順序固定や高精度accumulatorが必要で、性能とのtrade-offになります。
+ここで「正確」と「決定的」も分けます。floating point reductionはpartition順序で丸め差が出ます。分散処理でbit-for-bit一致を求めるなら順序固定や高精度accumulatorが必要で、性能とのtrade-offになります。
 
 #### 24.13.1 walkthrough 199: 不均衡partition
 
@@ -2379,7 +2379,7 @@ transaction方式では元値、proposal、採用理由、却下理由をaudit�
 
 PersistentArenaでは、返されたhandleが指すslotはarena寿命中に無効化されず、保存された`Arc<T>`の値は置換されないことが基本です。Listでは論理順序がnode traversal順と一致し、size metadataがsubtree要素数と一致します。LLRB Mapではrootがblack、red nodeの子がblack、全root-to-leaf pathのblack heightが等しく、key順序とsizeが一致します。
 
-Tableではactive EntryIdとstorage entryが対応し、iterationが論理挿入順を重複なく返します。RuntimeVecでは`len <= capacity`、初期化済み領域だけをdropし、ZSTでもpointer arithmeticが未定義動作を起こしません。Schemaではfield nameの一意性と、required/nullable/typeの組合せがvalidatorとbuilderで同じ意味を持つ必要があります。
+Tableではactive EntryIdとstorage entryが対応し、iterationが論理挿入順を重複なく返します。RuntimeVecでは`len <= capacity`を保ち、初期化済み領域だけをdropし、ZSTでもpointer arithmeticが未定義動作を起こしません。Schemaではfield nameが一意であり、required/nullable/typeの組合せがvalidatorとbuilderで同じ意味を持つ必要があります。
 
 #### 25.1.1 walkthrough 201: metadata破損をproperty testで探す
 
@@ -2399,9 +2399,9 @@ collectorではpush順がorder-sensitive collectionへ保存され、finish後�
 
 ### 25.3 障害不変条件
 
-失敗は値を壊さず、originを必要な境界まで保つべきです。MapCollectorがduplicateで失敗した際、既存entryが勝手に置換されないことということです。StringCollectorが不完全UTF-8で失敗した際、未検証byte列を`String`として構築しないことということです。Refのpoisonとborrow conflictを混同しないことということです。Schema validationがpanicではなく構造化errorを返すことが代表例です。
+失敗は値を壊さず、originを必要な境界まで保つべきです。代表例としては、MapCollectorがduplicateで失敗した際に既存entryが勝手に置換されないこと、StringCollectorが不完全UTF-8で失敗した際に未検証byte列を`String`として構築しないこと、Refのpoisonとborrow conflictを混同しないこと、そしてSchema validationがpanicではなく構造化errorを返すことが挙げられます。
 
-ただし「失敗後も再利用可能」は自動の要件ではありません。Failed stageのcollectorを永久に閉じる設計も有効です。重要なのは各実装で一貫し、呼び出し側が判定できることです。
+ただし、「失敗後も再利用可能」であることは自動的に求められる要件ではありません。Failed stageのcollectorを永久に閉じる設計も有効です。重要なのは、各実装で一貫しており、呼び出し側が判定できることです。
 
 #### 25.3.1 walkthrough 203: failure atomicity
 
@@ -2410,7 +2410,7 @@ collectorではpush順がorder-sensitive collectionへ保存され、finish後�
 
 ### 25.4 観測不変条件
 
-effect marker、audit event、metric、diagnosticは主値とは別の観測面です。同じ成功値を返しても、必要なcapabilityを迂回したり、監査記録が欠けたりすればシステム全体では同値でないです。逆にdebug metricの増減をsemantic failureと扱うべきでない場合もあります。各観測がnormativeかoperationalかを区別します。
+effect marker、audit event、metric、diagnosticは主値とは別の観測面です。同じ成功値を返しても、必要なcapabilityを迂回したり、監査記録が欠けたりすればシステム全体では同値ではありません。逆にdebug metricの増減をsemantic failureと扱うべきではない場合もあります。各観測がnormativeかoperationalかを区別します。
 
 collectorのStage、duplicate audit、data quality violation count、runtime metric、FFI status codeは異なるconsumerを持ちます。一つの文字列logだけに集約すると、testと機械処理が不安定になります。
 
@@ -2431,7 +2431,7 @@ collectorのStage、duplicate audit、data quality violation count、runtime met
 #### 25.5.1 walkthrough 205: commentを分類する
 
 <!-- walkthrough -->
-対象fileの「must」「should」「typically」「optimized」等のcommentを拾い、四分類へ置きます。test、type、unsafe safety comment、仕様のどれが裏付けるかを紐付けます。裏付けのない強い表現は調査課題になります。
+対象fileの「must」「should」「typically」「optimized」等のcommentを拾い、四分類に振り分けます。test、type、unsafe safety comment、仕様のどれが裏付けになっているかを紐付けます。裏付けのない強い表現は調査課題になります。
 
 ## 26. 障害から逆向きに読む
 
@@ -2444,7 +2444,7 @@ collectorのStage、duplicate audit、data quality violation count、runtime met
 #### 26.1.1 walkthrough 206: zero-step range
 
 <!-- walkthrough -->
-呼び出し引数0が内部で1へ正規化される箇所を特定します。利用者の期待がerrorか空列かなら、この正規化は驚きになります。正方向/逆方向、start=end、最大整数付近をtest matrixにします。
+呼び出し引数0が内部で1へ正規化される箇所を特定します。利用者がerrorや空列を期待している場合、この正規化は想定外の挙動になります。正方向/逆方向、start=end、最大整数付近をtest matrixにします。
 
 #### 26.1.2 walkthrough 207: overflow loop
 
@@ -2485,7 +2485,7 @@ sample数、missing field、null、異種型のmerge順を確認します。Any�
 #### 26.5.1 walkthrough 211: sample順序の置換
 
 <!-- walkthrough -->
-同じmultisetのsampleを全順序または代表的順序へ並べ替え、推論Schemaを比較します。結果が違えばmergeが非可換です。意図的priorityかbugかを仕様と照合します。
+同じmultisetのsampleをすべての順序または代表的な順序に並べ替え、推論Schemaを比較します。結果が違えばmergeが非可換です。意図的なpriorityかbugかを仕様と照合します。
 
 ### 26.6 quality scoreが改善したのに値が悪化する
 
@@ -2507,7 +2507,7 @@ empty identity、左右交換、三分割の結合順、single-pass oracleをtes
 
 ### 26.8 Rust testは通るがReml programが動かない
 
-Rust moduleのunit testはcollection/iteratorの内部意味論を検証するが、frontendからnative symbolへ到達する経路を保証しません。canonical API、型検査、MIR lowering、backend callee publish、archive export、link、runtime ABI、value representationを順に確認します。既知の`iter.collect_list`未定義routeは、この層の違いを示します。
+Rust moduleのunit testはcollection/iteratorの内部意味論を検証しますが、frontendからnative symbolへ到達する経路を保証しません。canonical API、型検査、MIR lowering、backend callee publish、archive export、link、runtime ABI、value representationを順に確認します。既知の`iter.collect_list`未定義routeは、この層の違いを示します。
 
 ```mermaid
 flowchart LR
@@ -2522,7 +2522,7 @@ flowchart LR
 #### 26.8.1 walkthrough 214: 最小route probe
 
 <!-- walkthrough -->
-一要素をlistへcollectする最小Reml programを作り、各層のartifactを保存します。undefined symbolならRust collectorの内部へ入る前の失敗です。Rust unit test成功をcompiled E2E成功として報告しません。
+一要素をlistへcollectする最小Reml programを作り、各層のartifactを保存します。undefined symbolならRust collectorの内部へ入る前の失敗です。Rust unit testの成功をcompiled E2Eの成功として報告しません。
 
 ## 27. 読者のための実践演習
 
@@ -2589,7 +2589,7 @@ capacity hintを無視しても結果値が正しければsemantic testは通り
 #### 27.7.1 walkthrough 221: shrinkしやすいgenerator
 
 <!-- walkthrough -->
-文字列とcut位置列を別々に生成し、失敗時に短い文字列と少ないchunkへ縮めます。絵文字、結合文字、ASCIIを含めるが、正規化同値とbyte同値を混同しません。
+文字列とcut位置列を別々に生成し、失敗時に短い文字列と少ないchunkへ縮めます。絵文字、結合文字、ASCIIを含めますが、正規化同値とbyte同値を混同しません。
 
 ### 27.8 演習H: schema inferenceのmetamorphic test
 
@@ -2607,11 +2607,11 @@ fix pipelineを繰り返し適用し、一回で固定点に達するか、有�
 #### 27.9.1 walkthrough 223: 二周期を作る
 
 <!-- walkthrough -->
-rule Aがxを0へ、rule Bが0を1へ、別条件で1を0へするような最小例を作ります。自動修正を一回だけ行う設計でも、再実行時の非冪等性として報告します。
+rule Aがxを0に、rule Bが0を1に、別条件で1を0にするような最小例を作ります。自動修正を一回だけ行う設計でも、再実行時の非冪等性として報告します。
 
 ### 27.10 演習J: parallel stats oracle
 
-同じdatasetを1、2、3、任意partitionへ分け、update後にmergeします。single-pass結果との誤差をmetricごとに定義します。empty partition、極端に不均衡、重複値、missing、NaNを含めます。
+同じdatasetを1、2、3、および任意の数のpartitionへ分け、update後にmergeします。single-passの結果との誤差をmetricごとに定義します。empty partition、極端な不均衡、重複値、missing、NaNを含めます。
 
 #### 27.10.1 walkthrough 224: 失敗を分類する
 
@@ -2653,7 +2653,7 @@ value equalityは二つの値の内容が等しいこと、identityは同じ実�
 
 ### 28.2 aliasingとstructural sharing
 
-aliasingは複数の参照が同じmemoryへ到達することを広く指します。structural sharingはimmutable/persistent構造で旧値と新値が変更されないnodeを共有する設計です。共有それ自体が安全性問題なのではありません。共有先を変更できるか、同期せず同時accessするかが問題になります。
+aliasingは複数の参照が同じmemoryへ到達することを広く指します。structural sharingはimmutable/persistent構造において、旧値と新値の間で変更されないnodeを共有する設計です。共有それ自体が安全性の問題なのではありません。共有先を変更できるか、同期せず同時accessするかが問題になります。
 
 PersistentArena内のArc node共有と、UnsafeCellを包むCellの共有は意味が大きく異なります。前者はnodeがimmutableなら旧versionを守ります。後者は内部可変性を導入するため、alias中のread/write規則を別途証明しなければなりません。
 
@@ -2661,7 +2661,7 @@ PersistentArena内のArc node共有と、UnsafeCellを包むCellの共有は意�
 
 Rustでは共有参照`&T`から通常は値を変更できません。interior mutabilityは`UnsafeCell`を基礎に、共有参照の外観を保ちながら内部を変更する仕組みです。`Cell`、`RefCell`、`Mutex`、`RwLock`はそれぞれ異なる制約でこれを提供します。
 
-本巻のCellはCopy値の軽い出し入れ、Refはlock guardを通した共有という別モデルです。名前が似ていても、borrow conflictをcompile時・runtime・lockで防ぐか、thread間共有できるか、poisonがあるかが異なります。
+本巻のCellはCopy値の軽い出し入れ、Refはlock guardを通した共有という別モデルです。名前が似ていても、borrow conflictをcompile時・runtime・lockのいずれで防ぐか、thread間で共有できるか、poisonがあるかが異なります。
 
 #### 28.3.1 walkthrough 228: container選択表
 
@@ -2678,11 +2678,11 @@ Rustでは共有参照`&T`から通常は値を変更できません。interior 
 
 guardはlock取得期間をRustのlifetimeとdropへ結び付ける値です。guardがdropされるとunlockされるため、return pathとpanic pathの両方を考えます。poisonはwrite中のpanicによって内部不変条件が壊れた可能性を後続利用者へ知らせる仕組みであり、data race検出そのものではありません。
 
-read/write guardを長く保持したままcallbackを呼ぶと、再入やlock orderによるdeadlockを招き得ます。callbackへ値cloneを渡す設計、guard内で直接処理する設計にはそれぞれ整合性とlivenessのtrade-offがあります。
+read/write guardを長く保持したままcallbackを呼ぶと、再入やlock orderによるdeadlockを招き得ます。callbackへ値のcloneを渡す設計と、guard内で直接処理する設計には、それぞれ整合性とlivenessのtrade-offがあります。
 
 ### 28.6 persistent data structure
 
-persistentとはstorageへ永続保存するという意味ではなく、更新後も旧versionを利用できるdata structureを指します。更新は新しいrootを返し、変更pathだけを新規作成して残りを共有することが多いです。完全なdeep copyより効率的だが、arena寿命やArc metadataというcostがあります。
+persistentとはstorageへ永続保存するという意味ではなく、更新後も旧versionを利用できるdata structureを指します。更新は新しいrootを返し、変更pathだけを新規作成して残りを共有することが多いです。完全なdeep copyより効率的ですが、arena寿命やArc metadataというcostがあります。
 
 永続性は履歴、undo、snapshot、並行readに向きます。一方、短命な一回限りの大量構築ではmutable builderの方が有利な場合があります。collectorがどちらへ集めるかは最終値だけでなく構築costを左右します。
 
@@ -2693,22 +2693,22 @@ persistentとはstorageへ永続保存するという意味ではなく、更新
 
 ### 28.7 arena allocation
 
-arena allocationは多数のobjectを一つの領域またはownerへまとめ、個別解放より領域単位解放を重視します。allocationが速くlifetime reasoningが単純になる一方、arena内で早く不要になったobjectを個別回収しにくいです。本実装の`Vec<Arc<T>>`保持は典型的なbump arenaと同一ではないが、arena寿命へ解放をまとめる性質を持ちます。
+arena allocationは多数のobjectを一つの領域またはownerへまとめ、個別解放より領域単位解放を重視します。allocationが速くlifetime reasoningが単純になる一方、arena内で早く不要になったobjectを個別回収しにくいです。本実装の`Vec<Arc<T>>`保持は典型的なbump arenaと同一ではありませんが、arena寿命へ解放をまとめる性質を持ちます。
 
 ### 28.8 LLRB tree
 
-Left-Leaning Red-Black treeは2-3 tree相当を二分木で表し、red linkを左へ傾ける規則でbalanceを保つ方式です。rotationとcolor flipは見た目の局所変形だが、BST order、red-red禁止、black height、size metadataを同時に守る必要があります。
+Left-Leaning Red-Black treeは2-3 treeに相当する構造を二分木で表し、red linkを左へ傾ける規則でbalanceを保つ方式です。rotationとcolor flipは見た目上は局所変形だが、BST order、red-red禁止、black height、size metadataを同時に守る必要があります。
 
 削除は挿入より複雑で、下りながらred linkを移動し、戻りでbalanceを直します。関数名を知るだけでなく、各branch前後の色とblack heightを小さな木で手描きすると理解しやすいです。
 
 #### 28.8.1 walkthrough 230: rotationの値追跡
 
 <!-- walkthrough -->
-三keyだけの木でleft rotationを行い、in-order列が不変、root/child色が規則通り、sizeが再計算されることを追います。pointer配置の変化とmap意味論の不変を分けます。
+3つのkeyだけの木でleft rotationを行い、in-order列が不変であること、root/childの色が規則通りであること、sizeが再計算されることを追います。pointer配置の変化とmap意味論の不変性とを区別します。
 
 ### 28.9 iterator、iterable、generator
 
-iteratorは「次の値」を返しながら進むcursor、iterableはiteratorを新しく作れる再走査可能な対象、generatorは中断・再開可能な計算またはclosureで値を生成する仕組みです。本実装の型名がこれらの教科書的区別を完全に採用しているとは限りません。cloneがcursor共有ならiterable factoryではありません。
+iteratorは「次の値」を返しながら進むcursor、iterableはiteratorを新しく作れる再走査可能な対象、generatorは中断・再開可能な計算またはclosureで値を生成する仕組みです。本実装の型名がこれらの教科書的な区別を完全に採用しているとは限りません。cloneがcursorを共有するなら、iterable factoryではありません。
 
 generator sourceのstateがclosure内にcaptureされる場合、その所有権、thread bound、panic、Pending、Finished後の呼び出しが契約になります。yieldされるTだけを見てもsourceの再実行可能性は分かりません。
 
@@ -2721,13 +2721,13 @@ lazyは必ず省memoryという意味ではありません。buffering adapter�
 #### 28.10.1 walkthrough 231: 副作用の時刻
 
 <!-- walkthrough -->
-counterを増やすmap closureを作り、adapter作成直後、next一回後、collect後のcounterを比較します。filterも加え、上流呼び出し数との差を見ます。
+counterを増やすmap closureを作り、adapter作成直後、nextを1回呼んだ後、collect後のcounterを比較します。filterも加え、上流の呼び出し回数との差を見ます。
 
 ### 28.11 backpressureとPending
 
 backpressureはconsumerの処理能力に合わせてproducerの進行を抑える仕組みです。Pendingというvariantが存在するだけではbackpressureになりません。wake-up、queue上限、再試行時刻、cancel伝播が必要です。即時loopでPendingを再試行するとbusy waitになり得ます。
 
-同期iteratorならPendingを禁止して単純化する案もあります。非同期sourceを扱うならschedulerと接続した別traitへ分ける案もあります。現在のコードがどちらを目指しているかは、variant定義だけでなくconsumer loopを読みます。
+同期iteratorならPendingを禁止して単純化する案もあります。非同期sourceを扱うならschedulerと接続した別traitへ分ける案もあります。現在のコードがどちらを目指しているかは、variant定義だけでなくconsumer loopを読んで確認します。
 
 ### 28.12 collectorとfold
 
@@ -2737,20 +2737,20 @@ collectorのfinishは単なるidentityとは限りません。buffer検証、tre
 
 ### 28.13 capacityとlength
 
-lengthは初期化済み要素数、capacityは再allocationせず保持できる領域の目安です。capacity hintは性能上の助言で、結果の論理長を意味しません。過大hintを盲信するとmemory pressure、過小でもreserveを繰り返すcostが生じります。
+lengthは初期化済み要素数、capacityは再allocationせず保持できる領域の目安です。capacity hintは性能上の助言であり、結果の論理長を意味しません。過大なhintを盲信するとmemory pressureを招き、過小なhintではreserveを繰り返すcostが生じます。
 
 ZSTでは要素がbyteを占めなくても論理lengthは増えます。raw allocation、pointer arithmetic、drop countの実装は通常型と別branchを持ち得ます。RuntimeVecの完全解説ではlen/capacityだけでなく初期化範囲を追います。
 
 ### 28.14 UTF-8のvalid prefix
 
-UTF-8は一文字が1〜4 byteで、chunk境界が文字境界に一致しません。collectorは入力byte列の最大valid prefixと不完全suffixを分け、suffixを次chunkへ持ち越せます。invalid continuationと「続きがまだ来ていない」は別状態です。finish時には後者もtruncated errorになります。
+UTF-8は一文字が1〜4 byteであり、chunk境界が文字境界と一致するとは限りません。collectorは入力byte列を最大valid prefixと不完全なsuffixに分け、suffixを次のchunkへ持ち越せます。invalid continuationと「続きがまだ来ていない」は別状態です。finish時には後者もtruncated errorになります。
 
 Unicode scalar value、grapheme cluster、表示幅はさらに別概念です。本巻のStringCollectorが保証するのはbyte列からvalid UTF-8 Stringへの構築であり、人間に見える一文字単位の分割や正規化まで自動では保証しません。
 
 #### 28.14.1 walkthrough 232: byte indexと文字index
 
 <!-- walkthrough -->
-ASCII、三byte文字、結合文字を含む文字列でbyte長、scalar count、grapheme相当数を比較します。collector testがどの単位をassertしているか明記します。
+ASCII、3 byte文字、結合文字を含む文字列で、byte長、scalar count、grapheme相当数を比較します。collector testがどの単位をassertしているかを明記します。
 
 ### 28.15 schema、validation、inference
 
@@ -2769,7 +2769,7 @@ required/optionalとnullable/non-nullableの四組へ、missing、null、integer
 
 ### 28.17 data quality ruleとschema constraint
 
-schema constraintは型や構造の基礎条件、quality ruleはdomain固有の品質要求を表すことが多いです。境界は固定ではないが、serialization可能性、実行closure、severity、auto-fix、dataset全体stateの有無が違います。uniquenessやcross-field relationは一item validatorだけで判定できません。
+schema constraintは型や構造の基礎条件、quality ruleはdomain固有の品質要求を表すことが多いです。境界は固定ではないが、serialization可能性、実行closure、severity、auto-fix、dataset全体のstateの有無が違います。uniquenessやcross-field relationは単一itemのvalidatorだけでは判定できません。
 
 ruleのmessageだけでなく安定したcodeを持てば、表示文言変更とmachine handlingを分離できます。severityはscore weightだけでなくgate policyにも使われるため、意味を一貫させます。
 
@@ -2779,26 +2779,26 @@ idempotenceは操作を一回適用した結果へ再度適用しても変わら
 
 ### 28.19 histogram、distinct、variance
 
-histogramは値域をbucketへ分けた頻度表で、境界が統計値の意味の一部です。distinct countは重複を除いた種類数で、partitionごとの数を加えるだけでは同じ値の跨り重複を除けません。varianceは平均との差の二乗平均に関係し、mergeには件数と十分な中間状態が必要です。
+histogramは値域をbucketへ分けた頻度表で、境界が統計値の意味の一部です。distinct countは重複を除いた種類数で、partitionごとの数を加えるだけではpartitionを跨ぐ重複を除けません。varianceは平均との差の二乗平均に関係し、mergeには件数と十分な中間状態が必要です。
 
 表示用ColumnStatsが持つfieldと、正確なstreaming/parallel集約に必要な内部stateは同じとは限りません。公開serialization互換を保ちながら内部accumulatorを別型にする設計も考えられます。
 
 ### 28.20 audit、effect、metric、diagnostic
 
-auditは誰が何をしたかという追跡可能な記録、effectは操作が必要とする/発生させる外部作用の分類、metricは運用状態を数量化する観測、diagnosticは利用者へ問題を伝える構造化情報です。四者は重なり得るがconsumerと保持期間が異なります。
+auditは誰が何をしたかという追跡可能な記録、effectは操作が必要とする/発生させる外部作用の分類、metricは運用状態を数量化する観測、diagnosticは利用者へ問題を伝える構造化情報です。四者は重なり得ますが、consumerと保持期間が異なります。
 
-duplicate key一件を例にすると、collector errorが主制御、diagnosticが位置と説明、auditが拒否操作、metricが件数、effect/capabilityが許可境界を担います。全部をerror文字列へ埋め込むと再利用しにくいです。
+duplicate key一件を例にすると、collector errorが主制御、diagnosticが位置と説明、auditが拒否操作、metricが件数、effect/capabilityが許可境界を担います。すべてをerror文字列へ埋め込むと再利用しにくくなります。
 
 #### 28.20.1 walkthrough 234: 一障害四面
 
 <!-- walkthrough -->
-MapCollector duplicateを起こし、error enum、diagnostic field、audit event、metric incrementを別々に追います。実装されていない面は空想で補わず、未接続として記します。
+MapCollectorでduplicateを起こし、error enum、diagnostic field、audit event、metric incrementを別々に追います。実装されていない面は空想で補わず、未接続として記します。
 
 ### 28.21 ABIとFFI
 
 ABIは関数呼び出し規約、symbol名、値表現、alignment、ownership等のbinary契約です。FFIは異なる言語/実行系間で関数を呼ぶ境界を指します。Rust public APIが正しくてもC ABI wrapperがexportされなければReml compiled programから使えません。
 
-VecやStringをそのままexternへ渡すのはlayout安定性とallocator ownershipの問題を持ちます。handle、pointer+length、status code、drop関数等を明示し、どちらがallocate/freeするか決める必要があります。本巻は意味論側を扱い、native wrapperの完全監査は後続巻へ送ります。
+VecやStringをそのままexternへ渡すと、layout安定性とallocator ownershipの問題が生じます。handle、pointer+length、status code、drop関数等を明示し、どちらがallocate/freeするか決める必要があります。本巻は意味論側を扱い、native wrapperの完全監査は後続巻へ送ります。
 
 ### 28.22 facadeとre-export
 
@@ -2822,7 +2822,7 @@ cfg/featureでre-exportが変わるなら、docs上のAPIと実際のbuildが一
 
 - 初期、進行中、Pending、Finished、Failedのstateは何か。
 - 旧versionは更新後も読めるか。同じidentityへmutationするか。
-- cloneした二handleの進行は独立か共有か。
+- cloneした二つのhandleの進行は独立か共有か。
 - finish/error後の再呼び出しは安定して同じ結果か。
 - callbackの副作用はadapter作成時か消費時か。
 
@@ -2857,13 +2857,13 @@ cfg/featureでre-exportが変わるなら、docs上のAPIと実際のbuildが一
 
 ## 30. この分冊から次の分冊へ
 
-本巻はruntime標準ライブラリのうち、collection、iteration/collection protocol、data schema/qualityを一つの流れとして読んです。入力がstepとして現れ、adapterで変換され、collectorで値になり、その値がschemaや品質規則で評価されます。各moduleは別々でも、所有権、順序、失敗、観測という共通軸で接続されます。
+本巻では、runtime標準ライブラリのうち、collection、iteration/collection protocol、data schema/qualityを一つの流れとして読みました。入力がstepとして現れ、adapterで変換され、collectorで値になり、その値がschemaや品質規則で評価されます。各moduleは別々でも、所有権、順序、失敗、観測という共通軸で接続されます。
 
 読者が持ち帰るべきなのはAPI名の一覧ではありません。PersistentArenaの寿命を見れば保持量を疑い、UnsafeCellを見ればsafety obligationを探し、Arc cloneを見ればidentity共有を確かめ、Option変換を見れば失われたerror stateを探します。Collectorのfinishを見れば残bufferとstageを、Schema inferenceを見ればsample外の不確実性を、統計mergeを見れば十分統計量を問います。この問い方がソースコードレベルの理解です。
 
 ### 30.1 到達した理解
 
-collectionについては、persistentとmutableを「変更できる/できない」という表面だけでなく、version identity、structural sharing、arena lifetime、lock/UnsafeCell、insertion order metadataまで追ったということです。iteratorについては、source、state、adapter、terminal、collectorの駆動関係を追い、PendingとErrorが簡便APIで消える境界、shared cursor、short circuitを確認しました。dataについては、builder、schema diff、inference、quality fixer、stats mergeを一つのdata lifecycleとして読んです。
+collectionについては、persistentとmutableを「変更できる/できない」という表面だけでなく、version identity、structural sharing、arena lifetime、lock/UnsafeCell、insertion order metadataまで追いました。iteratorについては、source、state、adapter、terminal、collectorの駆動関係を追い、PendingとErrorが簡便APIで消える境界、shared cursor、short circuitを確認しました。dataについては、builder、schema diff、inference、quality fixer、stats mergeを一つのdata lifecycleとして読みました。
 
 ### 30.2 残る境界
 
@@ -2876,7 +2876,7 @@ Rust runtime unit testsが示す意味論と、Reml sourceからcompile/link/run
 #### 30.3.1 walkthrough 236: 読了後の自己確認
 
 <!-- walkthrough -->
-コードを見ずに次の問いへ答え、答えの根拠行を後から探します。Iter cloneは独立かということです。Map duplicate policyは入口でどう違うかということです。CellとRefの同期モデルは何かということです。StringCollector finishの責務は何かということです。inferenceとvalidationは何が違うかということです。stats mergeに何が不足し得るかということです。答えと証拠が一致すれば、本巻の読解軸を次へ移せます。
+コードを見ずに次の問いへ答え、答えの根拠行を後から探します。Iter cloneは独立ですか。Map duplicate policyは入口でどう違いますか。CellとRefの同期モデルは何ですか。StringCollector finishの責務は何ですか。inferenceとvalidationは何が違いますか。stats mergeに何が不足し得ますか。答えと証拠が一致すれば、本巻の読解軸を次へ移せます。
 
 本巻の目的は、runtimeを単なる便利関数集として眺める段階から、表現と契約をコードで検証できる段階へ読者を移すことでした。43のTier A対象は独立した43項目ではなく、値が生まれ、共有され、進み、集約され、検査される一本の実行モデルを構成します。そのモデルを保ったまま個々の関数へ戻れることが、「ソースコード完全解説」という題名に対する本巻の答えです。
 
@@ -2889,4 +2889,4 @@ Rust runtime unit testsが示す意味論と、Reml sourceからcompile/link/run
 #### 30.4.1 walkthrough 237: 一時間の再読
 
 <!-- walkthrough -->
-変更対象一fileについて、owner、保持するstate、正常遷移、失敗遷移、観測面、既存test、compiled routeを一枚にまとめます。その一枚から説明できないbranchだけを本文とsourceへ戻って調べます。全巻を最初から読み直さずとも、共通軸を使って必要な深さへ到達できます。
+変更対象となる一つのfileについて、owner、保持するstate、正常遷移、失敗遷移、観測面、既存test、compiled routeを一枚にまとめます。その一枚から説明できないbranchだけを本文とsourceへ戻って調べます。全巻を最初から読み直さずとも、共通軸を使って必要な深さへ到達できます。

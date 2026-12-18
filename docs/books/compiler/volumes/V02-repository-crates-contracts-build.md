@@ -11,7 +11,7 @@ lang: "ja-JP"
 
 > **2026-09-21 current差分:** 旧 `reml.conductor-plan/1` は現行writer/実行契約ではない。共有正本は `reml.execution-graph/1` と `reml.execution-graph-abi/1` であり、旧wireは現行実行経路外の履歴として扱う。
 
-この分冊は、V01で追った値がcrateとprocessの境界をどう越えるかを読みます。
+この分冊では、V01で追った値がcrateとprocessの境界をどう越えるかを読み解きます。
 
 ## 1. 一つのprogramの背後にある複数の境界
 
@@ -19,11 +19,11 @@ lang: "ja-JP"
 
 V01では、一つのReml sourceがtoken、AST、Typed AST、shared MIRへ変わる道を追いました。V02では同じ道を、関数の内部ではなく境界から見直します。
 
-中心質問は「ある値の型と意味を、別のcrateやprocessがなぜ理解できるのか」です。この問いを追うと、directoryの役割だけでなく、変更がどこまで波及するかも分かります。
+中心となる問いは「ある値の型と意味を、別のcrateやprocessがなぜ理解できるのか」です。この問いを追うと、directoryの役割だけでなく、変更がどこまで波及するかも分かります。
 
 ### 一つの「接続」を四種類に分ける
 
-大きなrepositoryを最初にdirectory treeだけで読むと、名前は覚えられても値と責任の向きが見えません。まずV01のshared MIRを手掛かりに、次の接続を分けます。
+大きなrepositoryを最初にdirectory treeだけで読むと、名前は覚えられても値と責任の向きが見えません。まずV01のshared MIRを手掛かりに、接続を次の四種類に分けます。
 
 | 接続 | 何を渡すか | 主な検査者 |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ V01では、一つのReml sourceがtoken、AST、Typed AST、shared MIRへ変わ
 | native link | archive、dynamic library、symbol | build scriptとlinker |
 | subprocess protocol | 引数、標準入出力、exit code、file | 呼出側とCLI |
 
-どれも図では矢印ですが、壊れ方が異なります。Rust型の不一致はcompile時に見つかることがあります。JSONはdecodeできても意味がcompatibleとは限りません。native symbolの欠落はlink時またはload時まで現れない場合があります。subprocessはRustの型検査を越えないため、診断codeやschemaを明示的に固定する必要があります。
+どれも図では矢印ですが、壊れ方が異なります。Rust型の不一致はcompile時に見つかることがあります。JSONはdecodeできても意味がcompatibleとは限りません。native symbolの欠落はlink時またはload時まで現れない場合があります。subprocessではRustの型検査が境界を越えて働かないため、診断codeやschemaを明示的に固定する必要があります。
 
 ### 現行crate graphへV01の値を重ねる
 
@@ -55,7 +55,7 @@ flowchart LR
     F -->|"shared MIR"| B
 ```
 
-上側の矢印はCargo dependency、下側の`shared MIR`は値の論理的な受渡しです。同じ二crate間に複数種類の関係が存在する場合があります。
+上側の矢印はCargo dependency、下側の`shared MIR`は値の論理的な受渡しです。同じ二つのcrateの間に複数種類の関係が存在する場合があります。
 
 ここはbaselineからcurrent truthへ訂正した箇所です。旧稿はexecutionがfrontendへCargo依存せず、外部binaryやMIR fileだけで接続し得る構成として説明していました。現在の`compiler/execution/Cargo.toml`には`reml_frontend`と`reml_syntax`のlocal path dependencyがあります。したがって、executionのdependency closureにはfrontendが入ります。
 
@@ -65,25 +65,25 @@ flowchart LR
 
 V01の経路ではfrontendがMIR producerです。interpreterとLLVM backendはconsumerです。executionは利用するconsumerを選び、入力準備、能力判定、結果の統一表現を調停するorchestratorです。
 
-役割を分ける理由は、失敗ownerが異なるためです。
+役割を分ける理由は、失敗時のownerが異なるためです。
 
 - producerが不正なwireを作れば、frontendまたはcontracts projectionを調べます。
 - consumerがcurrent schemaを拒否すれば、consumer入口とcompatibility testを調べます。
 - engineが利用不能なら、executionの選択、feature、toolchainを調べます。
 - native symbolが欠ければ、runtime、build script、link directiveを調べます。
 
-「コンパイルに失敗した」という一語では、どの境界を直すか決まりません。値、契約、build、実行方式のどこで最初に拒否されたかを確認します。
+「コンパイルに失敗した」という一言では、どの境界を直すか決まりません。値、契約、build、実行方式のどこで最初に拒否されたかを確認します。
 
 ### この分冊でいうbuild
 
-ここでのbuildは、Reml sourceをMIRへ変換するcompile passだけを指しません。Rust packageをcompileし、必要ならC/C++ sourceをnative archiveへまとめます。さらにlibraryの探索位置とlink規則を伝え、binaryやlibrary artifactを作る工程まで含みます。
+ここでのbuildは、Reml sourceをMIRへ変換するcompile passだけを指すのではありません。Rust packageをcompileし、必要ならC/C++ sourceをnative archiveへまとめ、さらにlibraryの探索位置とlink規則を伝えてbinaryやlibrary artifactを作る工程までを含みます。
 
 V01はprogramの意味が各内部表現へどう移るかを扱いました。V02は、その変換器自体をどのfeature、target、platform、toolchain構成で存在させるかを扱います。
 
-読了後には、次の四変更を区別できることを目指します。
+読了後には、次の四つの変更を区別できることを目指します。
 
 1. 既存crateへRust moduleを追加します。
-2. crate間へCargo dependencyを追加します。
+2. crate間にCargo dependencyを追加します。
 3. Cargo featureでcompile対象を変えます。
 4. build scriptとlinkerでnative objectを成果物へ含めます。
 
@@ -144,9 +144,9 @@ flowchart TD
 
 **dependency closure**は、あるpackageをbuildするためにCargoが再帰的に必要とするdependencyの集合です。入口manifestが違えば、compile対象とbuild scriptの副作用も変わります。
 
-contractsのtestは、frontendやruntimeをclosureへ含めずに実行できます。syntaxも小さな依存集合で検証できます。一方、frontendはruntimeへproduction dependencyを持つため、frontend buildはruntimeのbuild scriptとnative projectの影響を受けます。
+contractsのtestは、frontendやruntimeをclosureへ含めずに実行できます。syntaxも小さな依存集合で検証できます。一方、frontendはruntimeへのproduction dependencyを持つため、frontend buildはruntimeのbuild scriptとnative projectの影響を受けます。
 
-現行executionはcontracts、frontend、syntax、interpreter、LLVM backendへlocal path dependencyを持ちます。旧稿にあった「executionのclosureにfrontendは入らない」という説明は、現在は当てはまりません。入口を選ぶときはdirectory名から推測せず、対象時点の`cargo metadata`で確認します。
+現行executionはcontracts、frontend、syntax、interpreter、LLVM backendへのlocal path dependencyを持ちます。旧稿にあった「executionのclosureにfrontendは入らない」という説明は、現在は当てはまりません。入口を選ぶときはdirectory名から推測せず、対象時点の`cargo metadata`で確認します。
 
 ### 独立manifestの利点と負担
 
@@ -156,7 +156,7 @@ contractsのtestは、frontendやruntimeをclosureへ含めずに実行できま
 
 今後さらにメンバーを増やす場合も、build output共有による速さだけで判断できません。feature unification、lockfile、build script output、root運用との衝突を評価します。
 
-所属するワークスペースが違うクレート同士でも、依存関係があります。path dependency、wire schema、native ABI、CLI protocolが境界を越えて結びます。一つのRust type systemで全体を同時compileしない境界があるからこそ、version、validation、diagnosticを明示したcontractが必要です。
+所属するワークスペースが違うクレート同士でも、依存関係があります。path dependency、wire schema、native ABI、CLI protocolが境界を越えて各crateを結びます。一つのRust type systemで全体を同時compileしない境界があるからこそ、version、validation、diagnosticを明示したcontractが必要です。
 
 次節では、一つのmanifestの中でも混同しやすいpackage、crate、target、artifactを分けます。
 
@@ -197,7 +197,7 @@ path = "src/bin/remlc.rs"
 
 package名とlibrary crate名は同じ`reml_frontend`ですが、同名のbinary crateと`remlc` binaryもあります。V01で読んだ`src/bin/reml_frontend.rs`は、package全体そのものではなく、一つのbinary入口です。
 
-さらに`tests/*.rs`はintegration test targetとして自動検出されます。現行`cargo metadata --no-deps`では、library、二つのbinary、多数のintegration testが同じpackageの`targets`配列に並びます。manifestの明示節だけを数えてpackageの全入口を決めてはいけません。
+さらに`tests/*.rs`はintegration test targetとして自動検出されます。現行の`cargo metadata --no-deps`では、library、二つのbinary、多数のintegration testが同じpackageの`targets`配列に並びます。manifestに明示された節だけを数えてpackageの全入口を決めてはいけません。
 
 ### package名・dependency key・crate pathを分ける
 
@@ -222,7 +222,7 @@ renameやpackage splitでは、どの名前を変えるかによって影響が�
 
 frontendやcontractsの`publish = false`は、通常のcrates.io公開を行わない意図をCargo metadataへ示します。これは`pub struct`がないという意味ではありません。contractsのpublic型はrepository内の複数consumerが利用します。
 
-反対に、manifestへlicenseやdescriptionがあっても、固定commitの配布手順やsemver保証まで自動的に成立しません。Cargo metadata上の配布方針と、Rust itemの可視性と、projectが約束する互換性を分けます。
+反対に、manifestにlicenseやdescriptionがあっても、固定commitの配布手順やsemver保証まで自動的に成立するわけではありません。Cargo metadata上の配布方針と、Rust itemの可視性と、projectが約束する互換性を分けます。
 
 ### crate typeは同じsourceのlink契約を変える
 
@@ -246,7 +246,7 @@ Cargoは規約により、manifestへ列挙していないtargetも自動検出�
 
 現行execution metadataにはlibraryと複数のbinary/test targetが現れます。代表例は`reml`、`reml_execution_aot`、`reml_jit_bench`、`reml_mir_dap`、`reml_orc_executor`、`reml_promotion_verify`です。
 
-targetがmetadataに存在しても、default invocationで必ずcompile/runされるとは限りません。runtimeの`plugin_wasm_bridge` testは`wasm_plugin_host`、numeric benchmarkは`numeric`を`required-features`として要求します。Cargoはtargetを認識した後、選択featureを満たすか検査します。
+targetがmetadataに存在しても、default invocationで必ずcompile/runされるとは限りません。runtimeの`plugin_wasm_bridge` testは`wasm_plugin_host`、numeric benchmarkは`numeric`を`required-features`として要求します。Cargoはtargetを認識した後、選択されたfeatureが要求を満たすか検査します。
 
 ```text
 manifest/source tree
@@ -305,11 +305,11 @@ flowchart LR
 
 ### contractsは依存反転の支点である
 
-contractsはRemlの他local packageへ依存せず、serde系の外部dependencyを使います。一方、frontend、interpreter、backend、execution、runtime、runtime/ffiがcontractsを参照します。
+contractsはRemlの他のlocal packageへ依存せず、serde系の外部dependencyを使います。一方、frontend、interpreter、backend、execution、runtime、runtime/ffiがcontractsを参照します。
 
 共有型をcontractsへ置くと、consumerはproducer実装ではなく契約へ依存できます。もしcontractsがfrontendのprivate ASTをimportすれば、interpreterがMIR wireを使うだけでもfrontend実装をclosureへ取り込み、循環の原因になります。
 
-ただし、中央にあるから何でも置いてよいわけではありません。複数consumerがversion付きで共有すべき型、診断、列挙値だけを置きます。frontend専用helperまで移すと、変更頻度の高い実装詳細が全consumerのrebuildと互換判断へ波及します。
+ただし、中央にあるからといって何でも置いてよいわけではありません。複数consumerがversion付きで共有すべき型、診断、列挙値だけを置きます。frontend専用helperまで移すと、変更頻度の高い実装詳細が全consumerのrebuildと互換判断へ波及します。
 
 ### 小さなcrateの名前から責務を推測しない
 
@@ -317,7 +317,7 @@ syntaxはserdeへ依存する小さなcrateで、frontendとexecutionが利用�
 
 adapterはhost capabilityやplatform情報をfrontendとruntime/ffiへ提供します。runtime本体はadapterへ直接依存しません。frontendはadapter、contracts、runtime、syntaxをnormal dependencyとして持ちます。
 
-この形は、理想化した「frontendはruntimeを一切知らない」という層図とは異なります。現在のsourceが必要とする標準surfaceやruntime型を正本にし、望ましい将来図を現行説明へ混ぜません。
+この形は、理想化した「frontendはruntimeを一切知らない」という層図とは異なります。現在のsourceが必要とする標準surfaceやruntime型を正本とし、望ましい将来図を現行の説明へ混ぜません。
 
 ### executionは複数の意味境界を束ねる
 
@@ -328,7 +328,7 @@ interpreterはcontractsを通してshared MIRを読みます。LLVM backendもco
 - frontend public Rust APIの変更は、Cargo dependencyを通じてexecution compileへ届きます。
 - shared MIR schemaの変更は、contractsを通じてinterpreter/backendの互換判定へ届きます。
 
-同じ変更が両方へ関係する場合もあります。frontend内部のMIR型を変えただけでwire projectionが同じなら、consumer schemaは変わらない場合があります。反対にwireの意味を変えれば、Rust compileが通ってもconsumer traceを再検証します。
+同じ変更が両方へ関係することもあります。frontend内部のMIR型を変えただけでwire projectionが同じなら、consumer schemaは変わらない場合があります。反対にwireの意味を変えた場合は、Rust compileが通ってもconsumer traceを再検証します。
 
 ### normal・dev・link dependencyを分ける
 
@@ -353,15 +353,15 @@ Cargoのnormal dependency graphは、向きがあり循環しないDAGです。�
 | interpreter/backend API | 対象consumerとexecution orchestration |
 | runtime/ffi dev surface | runtime/ffiとfrontend test closure |
 
-ffi_bindgenとxtaskは現行local Reml dependencyを持ちません。これは機能が重要でないという意味ではありません。compiler coreをclosureへ入れずにtoolをbuildできる一方、生成fileやcommand protocolの一致は専用testで固定する必要があります。
+ffi_bindgenとxtaskは現行ではlocalのReml dependencyを持ちません。これは機能が重要でないという意味ではありません。compiler coreをclosureへ入れずにtoolをbuildできる一方、生成fileやcommand protocolの一致は専用testで固定する必要があります。
 
-依存グラフを読んだ後は、契約の下流からconsumerへ進みます。次節ではcontracts crateを「共有物の置き場所」ではなく、依存方向と互換判定を安定させる支点として詳しく読みます。
+依存グラフを読んだ後は、契約の下流からconsumerへ進みます。次章ではcontracts crateを「共有物の置き場所」ではなく、依存方向と互換判定を安定させる支点として詳しく読みます。
 
 ## 5. contracts crateは共有物置ではなく依存反転の支点である
 
 <!-- walkthrough -->
 
-前章では、複数のcrateが`reml_contracts`へ向かう依存辺を確認しました。ここでの問いは「なぜ共有型を各実装crateへ置かないのか」です。答えを先に言えば、producerとconsumerの双方が、特定の実装から独立した同じ意味・形式・拒否条件を参照できるようにするためです。
+前章では、複数のcrateから`reml_contracts`へ向かう依存辺を確認しました。ここでの問いは「なぜ共有型を各実装crateへ置かないのか」です。答えを先に言えば、producerとconsumerの双方が、特定の実装から独立した同じ意味・形式・拒否条件を参照できるようにするためです。
 
 `compiler/contracts/Cargo.toml`にはRemlのlocal dependencyがありません。通常依存は`serde`と`serde_json`だけです。この小さな依存closureに、境界を越えて運ぶ所有値、schema version、検証関数を置きます。frontendのAST、LLVMのcontext、runtimeのraw pointerなど、特定実装の内部型は置きません。
 
@@ -383,7 +383,7 @@ ffi_bindgenとxtaskは現行local Reml dependencyを持ちません。これは�
 
 ### 依存の向きと値の流れを分ける
 
-**依存反転（dependency inversion）**とは、高水準の方針と低水準の実装を互いの具象型へ直接結合せず、双方が抽象的な境界へ依存する設計です。ここではfrontend、backend、interpreter、execution、runtimeなどがcontracts型をimportし、contractsはそれらの実装型を知りません。
+**依存反転（dependency inversion）**とは、高水準の方針と低水準の実装が互いの具象型へ直接結合せず、双方が抽象的な境界へ依存する設計です。ここではfrontend、backend、interpreter、execution、runtimeなどがcontracts型をimportし、contractsはそれらの実装型を知りません。
 
 ```mermaid
 flowchart TD
@@ -395,7 +395,7 @@ flowchart TD
     Contract -. "依存しない" .-> Impl["AST / LLVM context / runtime pointer"]
 ```
 
-この矢印はCargoの依存方向、つまりconsumerからdependencyへ向けています。一方、実行時の値はfrontendからMIR consumerへ流れます。同じ二component間でも、source dependencyとdata flowは逆向きになり得ます。図を読むときは、矢印が「import」と「値の提供」のどちらを示すかを最初に確かめます。
+この矢印はCargoの依存方向を示しており、consumerからdependencyへ向いています。一方、実行時の値はfrontendからMIR consumerへ流れます。同じ2つのcomponent間でも、source dependencyとdata flowは逆向きになり得ます。図を読むときは、矢印が「import」と「値の提供」のどちらを示すかを最初に確かめます。
 
 ### DTOはlogicのない袋ではない
 
@@ -438,9 +438,9 @@ let compatible = matches!(
 );
 ```
 
-native targetからWASI commandを作る、といった曖昧なfallbackは許しません。test名`wasm_artifact_matrix_is_closed`は、成功する組合せと失敗する組合せを固定します。`native_build_is_not_an_execution_request`は、native executableの構築要求に実行engineやprogram argumentが混入しないことを確認します。
+native targetからWASI commandを作る、といった曖昧なfallbackは許しません。`wasm_artifact_matrix_is_closed`は、成功する組合せと失敗する組合せを固定するtestです。`native_build_is_not_an_execution_request`は、native executableの構築要求に実行engineやprogram argumentが混入しないことを確認します。
 
-`RunArtifactMetadata`も名前に`Run`を含みますが、schema、identity、digest、project metadata、target/artifact整合を検査するだけです。`run_artifact_metadata_uses_the_spec_name_and_validates_digests`はdigestの形式不正を拒否します。`validate`は入力を読み`Result`を返す局所検査であり、filesystemやsubprocessを操作するbuild scriptではありません。
+`RunArtifactMetadata`も名前に`Run`を含みますが、行うのはschema、identity、digest、project metadata、target/artifact整合の検査だけです。`run_artifact_metadata_uses_the_spec_name_and_validates_digests`はdigestの形式不正を拒否します。`validate`は入力を読み`Result`を返す局所検査であり、filesystemやsubprocessを操作するbuild scriptではありません。
 
 ### stable IDはdomainを境界で固定する
 
@@ -472,7 +472,7 @@ V01でTyped ASTが`std_api_id`や`runtime_call_id`を運んだ理由もここへ
 | engine capability | `EXECUTION_FEATURE_CAPABILITIES` | 選んだengineは機能を実装済みか |
 | program requirement | `ExecutionFeatureRequirement` | このprogramは最低どのversionを必要とするか |
 
-validationはrequirementをcapability tableへ照合し、unknown、version不足、deferred、unsupportedを別のerror codeで返します。
+validationはrequirementをcapability tableと照合し、unknown、version不足、deferred、unsupportedを別のerror codeで返します。
 
 ```rust
 let Some(capability) = capabilities
@@ -509,7 +509,7 @@ projectionは言語仕様の第二正本ではありません。正準manifest�
 
 `native_embedding.rs`はinline assemblyとLLVM IR embeddingについて、capability IDとstageを表にします。primary effect、auxiliary effect、runtime effectも分けて記録します。native codeを実行するmoduleではありません。frontend validationとruntime policyが同じeffect vocabularyを参照するための契約です。
 
-「unsafeを宣言すればすべて許可する」と単純化せず、構文固有のprimary effectと、security・auditの横断scopeを分けます。両capabilityをexperimentalとして持つことも、すべてのengineで実行可能という意味ではありません。宣言、検証、lowering、runtime policyの各段階を別々に確認します。
+「unsafeを宣言すればすべて許可する」と単純化せず、構文固有のprimary effectと、security・auditの横断scopeを分けます。両capabilityをexperimentalとして持つことは、すべてのengineで実行可能という意味ではありません。宣言、検証、lowering、runtime policyの各段階を別々に確認します。
 
 ### Wasm/WASIは生成後の表面も閉じる
 
@@ -539,9 +539,9 @@ Core moduleの1 MiB、componentの4 MiBというbudgetは、Wasm規格そのも�
 
 <!-- walkthrough -->
 
-`reml_syntax`は「parserをもう一つ実装したcrate」ではありません。現行manifestの通常依存はserdeだけで、featureもtarget固有依存もありません。crate rootが公開するのは`index`と`architecture`の二moduleです。前者はsourceからproject index用の軽量データを作り、後者は複数fileのmodule graphとarchitecture policyを評価します。
+`reml_syntax`は「parserをもう一つ実装したcrate」ではありません。現行manifestの通常依存はserdeだけで、featureもtarget固有依存もありません。crate rootが公開するのは`index`と`architecture`の二つのmoduleです。前者はsourceからproject index用の軽量データを作り、後者は複数fileのmodule graphを集約し、architecture policyを評価します。
 
-ここでの中心質問は、なぜfrontend parserのASTを直接受け取らないのか、です。`index.rs`には二つの入口があります。
+ここでの中心となる問いは、なぜfrontend parserのASTを直接受け取らないのかという点です。`index.rs`には二つの入口があります。
 
 ```rust
 pub fn extract_project_items(source: &str, path: &str) -> SyntaxIndexFile;
@@ -565,7 +565,7 @@ flowchart LR
     Index --> Graph["architecture graph / IDE index"]
 ```
 
-この境界により、syntax crateはfrontend ASTのvariant追加、type checker、runtime/native buildを直接引き込みません。frontendがadapterを更新する責任を持ちます。一方、executionのarchitecture commandやIDE indexは同じ`SyntaxIndexFile`をconsumerにできます。軽量化の代償として、adapterで情報を落とす可能性があるため、DTOの表現力と変換testが重要です。
+この境界により、syntax crateはfrontend ASTのvariant追加、type checker、runtime/native buildを直接引き込みません。frontendがadapterを更新する責任を持ちます。一方、executionのarchitecture commandやIDE indexは、同じ`SyntaxIndexFile`のconsumerになれます。軽量化の代償として、adapterで情報を落とす可能性があるため、DTOの表現力と変換testが重要です。
 
 ### parse stateは確度を隠さない
 
@@ -592,7 +592,7 @@ policyにはdefault action、layer、allow/deny rule、期限付きexceptionが�
 
 現行syntax crateには11件の`#[test]`があります。heuristic symbol/dependency、AST入口、line map、namespace、local scopeに加え、architecture graph、policy、期限切れexceptionなどを確認します。この件数はスナップショットであり、品質目標ではありません。frontend adapter、executionのfile走査、IDE consumerには別のtestがあります。
 
-新しいAST declarationをindexへ出すときは、syntax crateへfrontend ASTをimportしません。まず軽量DTOで必要情報を表せるかを決め、frontend adapterを更新し、heuristic経路にも同じsymbol classが必要かを判断します。二経路の結果を完全一致させる必要はありませんが、parse state、namespace、位置、情報を落とした理由を明示します。
+新しいAST declarationをindexへ出すときは、syntax crateへfrontend ASTをimportしません。まず軽量DTOで必要情報を表せるかを決め、frontend adapterを更新し、heuristic経路にも同じsymbol classが必要かを判断します。二経路の結果を完全一致させる必要はありませんが、parse state、namespace、位置、および情報を落とした理由を明示します。
 
 この章の要点は、小さなcrateが「簡易parser」なのではなく、parser所有権から独立したindexとarchitecture判断の境界だということです。次章では、同じ名前でもpackageごとに意味が異なるCargo featureを、build graphの入力として読みます。
 
@@ -602,9 +602,9 @@ policyにはdefault action、layer、allow/deny rule、期限付きexceptionが�
 
 <!-- walkthrough -->
 
-Cargoの**feature**は、packageのconditional compilationとoptional dependencyを選ぶ名前付き集合です。原則としてadditiveに設計され、dependency graphの複数箇所から要求されたfeatureはunionされます。排他的な実行modeのswitchとして設計すると、別consumerが同時に有効化したとき矛盾しやすくなります。
+Cargoの**feature**は、packageのconditional compilationとoptional dependencyを選ぶ名前付き集合です。原則としてadditiveに設計され、dependency graphの複数箇所から要求されたfeatureはunionされます。排他的な実行modeのswitchとして設計すると、別のconsumerが同時に有効化したとき矛盾しやすくなります。
 
-Remlのmanifestには、optional dependencyを開くfeature、sourceの`cfg`だけを開く空feature、複数featureを束ねるbundle、旧名を保つaliasがあります。右辺の長さだけではbuild影響を判断できません。
+Remlのmanifestには、optional dependencyを開くfeature、sourceの`cfg`だけを開く空feature、複数featureを束ねるbundle、旧名を保つaliasがあります。右辺の長さだけではbuildへの影響を判断できません。
 
 ### frontendではpackage namespaceを分けて読む
 
@@ -622,7 +622,7 @@ schemars = { version = "0.8", optional = true, features = ["uuid1"] }
 reml_runtime = { path = "../runtime", features = ["metrics"] }
 ```
 
-`schema`はoptional dependencyのschemarsを有効にし、diagnostic modelなどの`JsonSchema` deriveを開きます。`time`とfrontend自身の`metrics`は現行sourceに対応する`cfg(feature = ...)`が見当たらないため、manifest上は選択できますが、現時点では実質的なcode差を確認できない予約面です。「空配列なら必ずsourceを切り替える」とは限りません。
+`schema`はoptional dependencyのschemarsを有効にし、diagnostic modelなどの`JsonSchema` deriveを開きます。`time`とfrontend自身の`metrics`は現行sourceには対応する`cfg(feature = ...)`が見当たらないため、manifest上は選択できますが、現時点では実質的なcode差を確認できない予約面です。「空配列なら必ずsourceを切り替える」とは限りません。
 
 一方、frontendからruntimeへのdependency edgeは常に`reml_runtime/metrics`を要求します。これは`reml_frontend/metrics`とは別packageのfeatureです。同じ綴りでもnamespaceは異なり、明示的な転送定義がなければ自動連動しません。現在はfrontend自身のfeatureを選ばなくても、このdependency closure内のruntimeではmetricsが有効になります。
 
@@ -640,7 +640,7 @@ numeric = ["decimal", "bigint", "ratio", "metrics"]
 "experimental-migration" = ["experimental_migration"]
 ```
 
-`numeric`を選ぶとdecimal、bigint、ratio、metricsが有効になり、ratioからもbigintが要求されます。Cargoは集合をunionするため重複要求は問題になりません。`wasm_plugin_host`はoptionalなWasmtimeとplugin bridge codeを開き、対応integration testにも`required-features`が指定されています。
+`numeric`を選ぶとdecimal、bigint、ratio、metricsが有効になり、ratioからもbigintが要求されます。Cargoは集合をunionするため重複要求は問題になりません。`wasm_plugin_host`はoptionalなWasmtimeとplugin bridge codeを開き、対応するintegration testにも`required-features`が指定されています。
 
 hyphen付き`experimental-migration`はunderscore版`experimental_migration`へのcompatibility aliasです。削除時はmanifestだけでなく、CLI、document、CIの`--features`指定も検索します。aliasがあることと、二つの独立実装があることを混同しません。
 
@@ -680,7 +680,7 @@ Cargo featureとruntime capabilityも別です。binaryへORC codeが含まれ�
 
 `cargo metadata`はfeature graphとrequired targetを示します。ただし、conditional sourceのcompile、external toolの存在、native link、runtime availabilityまでは証明しません。検証はmetadata、feature付きcompile/test、build scriptの外部前提の順に深めます。最後にbinary inspectionやintegration traceを確認します。
 
-この章の要点は、feature名を利用者向け能力名として直読せず、`package/feature`というbuild graph入力として解くことです。空featureでも`cfg`やbuild scriptを開き、同名featureでもpackageが違えば別物です。次章では、同様に多義的な`target`を五つの層へ分解します。
+この章の要点は、feature名を利用者向け能力名として直読せず、`package/feature`というbuild graphの入力として読み解くことです。空featureでも`cfg`やbuild scriptを開き、同名featureでもpackageが違えば別物です。次章では、同様に多義的な`target`を五つの層へ分解します。
 
 <a id="target-five-layers"></a>
 
@@ -700,7 +700,7 @@ Cargoのtargetはlibrary、binary、test、benchmark、custom buildなど、pack
 
 ### 3. hostはbuild処理を実行する側である
 
-build scriptやproc macroは通常host用にcompileされ、host上で実行されます。Cargoは`HOST`も渡します。build script内の`cfg!(target_os = "macos")`は、そのbuild script自身をcompileしたcfgです。cross compile時のtarget OSを知りたいなら、`TARGET`や`CARGO_CFG_TARGET_OS`との違いを確認しなければなりません。
+build scriptやproc macroは通常host用にcompileされ、host上で実行されます。Cargoは`HOST`も渡します。build script内の`cfg!(target_os = "macos")`は、そのbuild script自身をcompileしたときのcfgです。cross compile時のtarget OSを知りたいなら、`TARGET`や`CARGO_CFG_TARGET_OS`との違いを確認しなければなりません。
 
 native buildではhostとtargetが一致し、混同が表面化しにくくなります。macOS hostからLinux artifactを作るときに`cfg!(target_os = "macos")`でlink flagを選べば、target用ではなくhost用の判断になる可能性があります。
 
@@ -763,7 +763,7 @@ flowchart TD
 
 新しいtarget対応を追加するときは、五層を順に問います。新しいCargo binaryを作るのでしょうか。Rust tripleを増やすのでしょうか。cross compileするbuild scriptを直すのでしょうか。CanonicalTargetを増やすのでしょうか。executionの組合せとprofile capabilityを増やすのでしょうか。Linux/AArch64 native対応だけなら、`CanonicalTarget::Native`を増やさず、build scriptとnative toolchainの対応だけが必要な場合もあります。
 
-`cfg(test)`も検索上はtarget cfgに見えますが、production OS対応の証拠ではありません。機械的な`rg cfg`件数をtarget support数へ変換せず、どの層の条件分岐かを分類します。次章では、この区別を使ってhost上で動くbuild scriptを読みます。
+`cfg(test)`も検索上はtarget cfgに見えますが、production OS対応の証拠ではありません。`rg cfg`の件数を機械的にtarget support数へ変換せず、どの層の条件分岐かを分類します。次章では、この区別を使ってhost上で動くbuild scriptを読みます。
 
 <a id="build-script-model"></a>
 
@@ -804,7 +804,7 @@ cargo:rustc-link-arg=-Wl,--whole-archive
 
 link search pathはlibraryを探すdirectory、link libraryは名前付きlibrary、link argumentはlinkerへ直接渡すflagです。static archiveでは順序が意味を持つ場合があります。linkerが必要なmemberだけを取り出すため、後から現れたundefined symbolのために前のarchiveへ戻らないtoolchainもあります。
 
-`--whole-archive`やmacOSの`-force_load`は全memberを取り込み、symbol pruningを防ぎます。その代わり重複symbol、binary size、初期化副作用の可能性が増えます。強制loadは「linkを確実にする魔法」ではなく、ownershipと重複を理解して使うlink policyです。
+`--whole-archive`やmacOSの`-force_load`は全memberを取り込み、symbol pruningを防ぎます。その代わり重複symbolや初期化副作用の可能性が増え、binary sizeも大きくなります。強制loadは「linkを確実にする魔法」ではなく、ownershipと重複を理解して使うlink policyです。
 
 static libraryはobject群をlink時に成果物へ取り込みます。dynamic libraryは実行時loaderが別fileとして読みます。ORC経路はC native archiveをforce-loadし、Rust runtime dynamic libraryも必要とします。同じ「runtime」という名前でも別artifactです。
 
@@ -850,7 +850,7 @@ if env::var_os("CARGO_FEATURE_ORC_JIT").is_none() {
 }
 ```
 
-default buildではLLVM検出、archive加工、C++ compile、native link directiveを実行しません。binary側もORCを利用可能と偽りません。`reml_orc_executor --self-check`はfeature無効時に`execution.jit.orc_unavailable`を出し、exit 125になります。compileできたこととengineがavailableであることを分けています。
+default buildではLLVM検出、archive加工、C++ compile、native link directiveの出力を行いません。binary側もORCを利用可能と偽りません。`reml_orc_executor --self-check`はfeature無効時に`execution.jit.orc_unavailable`を出し、exit 125になります。compileできたこととengineがavailableであることを分けています。
 
 ### 前提artifactを二種類に分ける
 
@@ -871,9 +871,9 @@ featureを有効にすると、最初に`llvm-config --version`を実行しま�
 
 ### C++ bridgeとLLVM link flagを組み立てる
 
-`orc_bridge.cpp`は`llvm-config --cxxflags`を使ってcompileします。Windowsはclang-clと`.obj`・`.lib`、それ以外はclang++、`-fPIC`、`.o`・`.a`です。macOS hostでは`xcrun --show-sdk-path`を呼びます。bridge archiveの完成後も、LLVM system libraryと二種類のruntime artifactのlinkが残ります。
+`orc_bridge.cpp`は`llvm-config --cxxflags`を使ってcompileします。Windowsではclang-clと`.obj`・`.lib`を使い、それ以外ではclang++、`-fPIC`、`.o`・`.a`を使います。macOS hostでは`xcrun --show-sdk-path`を呼びます。bridge archiveの完成後も、LLVM system libraryと二種類のruntime artifactのlinkが残ります。
 
-LLVMのlink flagsは空白で分割し、`-L`、`-l`、framework、`-Wl,`、Windows `.lib`をCargo directiveへ変換します。完全なshell parserではないため、quoteを必要とするpathなどの可搬性は未検証です。source walkthroughから全installation layoutの成功までを主張しません。
+LLVMのlink flagsは空白で分割し、`-L`、`-l`、framework、`-Wl,`、Windows `.lib`をCargo directiveへ変換します。完全なshell parserではないため、quoteを必要とするpathなどの可搬性は未検証です。source walkthroughから全installation layoutでの成功までは主張しません。
 
 platformごとの最終処理は大きく異なります。
 
@@ -883,7 +883,7 @@ platformごとの最終処理は大きく異なります。
 | macOS | dynamic runtime、`-force_load`、rpath、framework、C++、PCRE2 |
 | Linux | dynamic runtime、`--whole-archive`、rpath、stdc++、PCRE2 |
 
-それ以外のOSはpanicします。Windows判定の一部は`TARGET`文字列ですが、default artifact名、macOS SDK、最終platform分岐にはhost側を表し得る`cfg!(target_os)`もあります。hostとtargetが異なるcross compileの一貫性は、追加検証が必要です。
+それ以外のOSではpanicします。Windows判定の一部は`TARGET`文字列を使いますが、default artifact名、macOS SDK、最終platform分岐にはhost側を表し得る`cfg!(target_os)`も使われています。hostとtargetが異なるcross compileの一貫性には、追加検証が必要です。
 
 ```mermaid
 flowchart TD
@@ -898,9 +898,9 @@ flowchart TD
     CXX --> Link["platform別link + runtime配置"]
 ```
 
-scriptはruntime dynamic libraryを`OUT_DIR`へcopyし、Windowsではprofile directoryにもDLLをcopyします。一部のcopy errorは捨てられるため、失敗がruntime load時まで遅れる可能性があります。再現なしにbugとは断定しませんが、buildからloadへdiagnosticが遅れる境界として監査対象になります。
+scriptはruntime dynamic libraryを`OUT_DIR`へcopyし、Windowsではprofile directoryにもDLLをcopyします。一部のcopy errorは捨てられるため、失敗の検出がruntime load時まで遅れる可能性があります。再現なしにbugとは断定しませんが、build時からload時へdiagnosticが遅れる境界として監査対象になります。
 
-現行execution sourceには101件の`#[test]`がありますが、件数は品質目標ではありません。本章で再確認したのはsourceとdefaultのunavailable契約です。`orc-jit`有効時の成功はLLVM 19.1、native archive、Rust dynamic runtime、platform libraryを必要とするため、この章の証拠から全platform成功を保証しません。
+現行execution sourceには101件の`#[test]`がありますが、件数は品質目標ではありません。本章で再確認したのはsourceとdefaultのunavailable契約です。`orc-jit`有効時の成功はLLVM 19.1、native archive、Rust dynamic runtime、platform libraryを必要とするため、この章の証拠から全platformでの成功を保証しません。
 
 <a id="runtime-native-build"></a>
 
@@ -934,9 +934,9 @@ PCRE2は`PCRE2_PREFIX`を優先し、なければ代表的なHomebrew pathを探
 
 ### configure、archive、final linkを別Gateにする
 
-CMake configureまたはbuild commandを起動できなければpanicし、非0 statusも説明付きで停止します。build targetは`reml_runtime`です。期待archiveはWindowsで`reml_runtime.lib`、それ以外で`libreml_runtime.a`です。commandが成功してもfileがなければ別のpanicにします。target名やoutput directoryのdriftをfinal linkerより前に検出できます。
+CMake configureまたはbuild commandを起動できなければpanicし、非0 statusの場合も説明付きで停止します。build targetは`reml_runtime`です。期待されるarchiveはWindowsで`reml_runtime.lib`、それ以外で`libreml_runtime.a`です。commandが成功してもfileがなければ別にpanicします。target名やoutput directoryのdriftをfinal linkerより前に検出できます。
 
-生成後はlink search pathとstatic `reml_runtime`をCargoへ渡します。WindowsはPCRE2 searchとdynamic linkを追加します。macOSとLinuxではsource metadataの5 symbolをruntime cdylibから公開するlink argumentも出します。C archiveをRust artifactへ入れるだけでなく、外部可視symbol contractをplatform linkerへ伝えます。
+生成後はlink search pathとstatic `reml_runtime`をCargoへ渡します。WindowsではPCRE2 searchとdynamic linkを追加します。macOSとLinuxではsource metadataの5 symbolをruntime cdylibから公開するlink argumentも出します。C archiveをRust artifactへ入れるだけでなく、外部可視symbol contractをplatform linkerへ伝えます。
 
 ```mermaid
 flowchart LR
@@ -955,9 +955,9 @@ flowchart LR
 
 履歴上、C native consumerが要求する7つのFiber監査hookがfinal linkで未解決になった事例がありました。これはCMake configure failureではありません。CMakeはarchiveを生成し、build scriptがfileを確認した後、Rust test binaryの最終linkで失敗したものです。
 
-現行実装ではnative-only consumer向けにGCC/Clangのweak no-op fallbackをarchiveへ含め、Rust runtimeを同時linkするとstrong Rust exportが上書きします。MSVCは`alternatename`経路です。「監査を常にno-opにした」のではなく、最終binaryがRust ownerを含むかどうかで同じABI symbolのownerを切り替えます。
+現行実装ではnative-only consumer向けにGCC/Clangのweak no-op fallbackをarchiveへ含め、Rust runtimeを同時にlinkするとstrong Rust exportが上書きします。MSVCでは`alternatename`経路を使います。「監査を常にno-opにした」のではなく、最終binaryがRust ownerを含むかどうかで同じABI symbolのownerを切り替えます。
 
-failureをconfigure、native compile/archive、Rust compile、final linkへ分けると修正ownerが変わります。source programのtype errorとも無関係です。過去の失敗は境界の教材として残しますが、現行で未解決だとは書きません。
+failureをconfigure、native compile/archive、Rust compile、final linkの段階に分けると、それぞれ修正ownerが異なります。source programのtype errorとも無関係です。過去の失敗は境界の教材として残しますが、現行で未解決だとは書きません。
 
 build scriptを変更するときは、success pathだけでなく再実行条件も確認します。source/include/CMakeListsの変更、環境変数、target/profileごとのOUT_DIRが監査対象です。cross compiler、static archiveのtransitive dependency、cdylib exportも確認します。次章では、archiveを生成せずsource tree側の既存成果物へ依存するruntime/ffiを比較します。
 
@@ -1011,17 +1011,17 @@ feature表を理解したかは、具体的なcommandからpackage closureとbui
 cargo test --manifest-path compiler/contracts/Cargo.toml
 ```
 
-local path dependencyとcustom build targetはありません。serde/serde_jsonとcontractsのlibrary/testがclosureです。現行76 testはMIR、CLI、execution、Wasm/WASIの局所契約を検査します。測定、昇格、route projectionも対象ですが、frontend parser、LLVM、runtime CMake、ORC bridgeは起動しません。
+local path dependencyとcustom build targetはありません。serde/serde_jsonとcontractsのlibrary/testがclosureです。現行の76件のtestはMIR、CLI、execution、Wasm/WASIの局所契約を検査します。測定、昇格、route projectionも対象ですが、frontend parser、LLVM、runtime CMake、ORC bridgeは起動しません。
 
 #### 2. syntax test
 
-syntaxはserdeだけに依存し、custom buildとfrontend dependencyを持ちません。現行11 testはindexとarchitecture policyを検査します。frontend AST adapterとの互換性はこのcommandだけでは分からないため、公開DTO変更時はfrontend/execution/IDE consumerのtestを次段階で加えます。
+syntaxはserdeだけに依存し、custom buildとfrontend dependencyを持ちません。現行の11件のtestはindexとarchitecture policyを検査します。frontend AST adapterとの互換性はこのcommandだけでは分からないため、公開DTO変更時はfrontend/execution/IDE consumerのtestを次段階で加えます。
 
 #### 3. frontend default testまたはbuild
 
 frontend自身は`default = []`ですが、通常依存のruntimeへ`features = ["metrics"]`を要求します。`default-features = false`ではないため、runtime側ではdefaultの`iter_ffi_exports`とedge要求の`metrics`が合流します。
 
-frontendへ`--no-default-features`を付けても、無効になるのはfrontend package自身のdefault集合です。runtime build scriptにはnative buildを閉じるfeature checkがないため、CMake、native archive、PCRE2やplatform linkの前提は残ります。入口packageだけを見てpure frontend buildだと判断できません。
+frontendへ`--no-default-features`を付けても、無効になるのはfrontend package自身のdefault集合です。runtime build scriptにはnative buildを閉じるfeature checkがないため、CMake、native archive、PCRE2やplatform linkの前提は残ります。入口packageだけを見てpure frontend buildだとは判断できません。
 
 frontend自身のtestではdev-dependencyのruntime/ffiが`prelude`付きでclosureへ入ります。`prelude`は`link_runtime`を含まないため、runtime/ffi build scriptは起動してもearly returnします。`runtime_support`を選ぶ場合とは異なります。
 
@@ -1029,7 +1029,7 @@ frontend自身のtestではdev-dependencyのruntime/ffiが`prelude`付きでclos
 
 現行executionはcontracts、frontend、interpreter、LLVM backend、syntaxの5 local normal dependencyを持ちます。基準稿の「frontend/runtimeはRust path dependencyではない」という説明は古いため訂正しました。frontend経由でruntimeがclosureへ入り、runtimeのCMake buildも影響し得ます。
 
-`orc-jit`は無効なのでexecution自身のbuild scriptはrerun directive後に戻ります。しかしWasmtime、WASI、WIT/component関連dependencyはoptionalではなくclosureへ入ります。ORC C++ bridgeを作らないことと、execution全体が軽量pure Rustであることは同じではありません。
+`orc-jit`は無効なので、execution自身のbuild scriptはrerun directive後に戻ります。しかしWasmtime、WASI、WIT/component関連dependencyはoptionalではないため、closureへ入ります。ORC C++ bridgeを作らないことと、execution全体が軽量なpure Rustであることは同じではありません。
 
 #### 5. executionのorc-jit構成
 
@@ -1041,13 +1041,13 @@ frontend自身のtestではdev-dependencyのruntime/ffiが`prelude`付きでclos
 
 runtime単独へ`--no-default-features`を付けると`iter_ffi_exports`は無効になります。しかしbuild scriptはfeatureで閉じていないため、CMake archiveは生成・linkされます。native build自体をoptionalにするなら、manifestとsource/build scriptを揃えた新しい設計が必要です。
 
-runtime/ffiのdefault構成は`link_runtime`不在で戻ります。`--features prelude`も同様です。`--features runtime_support`ではoptional Rust dependencyに加えて`link_runtime`が開き、source tree側archiveが必要になります。同じtestがpreludeだけで通っても、runtime_supportのlink成功までは推測できません。
+runtime/ffiのdefault構成は`link_runtime`が無効なため戻ります。`--features prelude`も同様です。`--features runtime_support`ではoptional Rust dependencyに加えて`link_runtime`が開き、source tree側archiveが必要になります。同じtestがpreludeだけで通っても、runtime_supportのlink成功までは推測できません。
 
 ### metadataからprovenance chainへ進む
 
 Cargo commandの意味は入口packageのfeature表だけでは決まりません。normal/dev dependency、dependency default feature、edgeで要求するfeatureを確認します。続いてcustom buildのfeature判定、optionalでないdependency、Cargo graph外のtoolとartifactを展開します。
 
-**provenance**は、artifactがどの入力と工程から来たかという来歴です。同名binaryでもfeature、target triple、profile、LLVM/CMake/PCRE2 version、native archive、contract schemaが違えば同じ能力とは限りません。実行証拠にはcommitとcommandだけでなく、選択feature、target、外部tool version、参照archive/dylib path、artifact digestを残します。
+**provenance**は、artifactがどの入力と工程から来たかという来歴です。同名binaryでもfeature、target triple、profile、LLVM/CMake/PCRE2 version、native archive、contract schemaが違えば同じ能力を持つとは限りません。実行証拠にはcommitとcommandだけでなく、選択feature、target、外部tool version、参照archive/dylib path、artifact digestを残します。
 
 Cargo metadata、verbose build log、artifact digest、engine self-check、integration traceは互いの代替ではありません。一つのprovenance chainの異なる段階です。次章では、これらの証拠がそれぞれ何を証明し、何を証明しないかを整理します。
 
@@ -1057,7 +1057,7 @@ sourceが正しく見えても、Cargoが同じgraphを解決するとは限り�
 
 ### metadataはCargoの解釈を示す
 
-compiler配下11 manifestへ次のcommandを実行し、すべてexit 0でした。
+compiler配下の11個のmanifestへ次のcommandを実行し、すべてexit 0でした。
 
 ```console
 cargo metadata --manifest-path compiler/<crate>/Cargo.toml --no-deps --format-version 1
@@ -1065,11 +1065,11 @@ cargo metadata --manifest-path compiler/<crate>/Cargo.toml --no-deps --format-ve
 
 `--no-deps`でも入口packageのdependency宣言、target、feature、manifest path、workspace rootを観測できます。executionとruntimeにはcustom-build targetが現れ、contractsの`src/build.rs`は現れません。runtimeでは`rlib`、`cdylib`、`staticlib`というcrate typeや、test/benchの`required-features`も確認できます。
 
-ただし`resolve`は`--no-deps`によりnullです。registry packageのversion、完全なfeature unification、license/securityを監査するには、完全metadataや`cargo tree -e features`が必要です。metadataは「選択可能なgraph」を示し、external toolchainやlink成功を示しません。
+ただし`resolve`は`--no-deps`によりnullです。registry packageのversion、完全なfeature unification、license/securityを監査するには、完全なmetadataや`cargo tree -e features`が必要です。metadataは「選択可能なgraph」を示すだけであり、external toolchainやlink成功は示しません。
 
 ### contracts testは局所的不変条件を示す
 
-現行contracts testは76件です。件数を品質scoreへせず、責任群で読みます。
+現行contracts testは76件です。件数を品質scoreにせず、責任群で読みます。
 
 | 責任群 | 主な確認 | 証明しないもの |
 | --- | --- | --- |
@@ -1086,13 +1086,13 @@ negative testは、何をfail-closedにするかを示します。producerが常
 
 現行syntax testは11件です。heuristic/AST index、line map、namespace、local scopeを検査します。architecture graph、layer policy、期限切れexception、incomplete parseも対象です。AST入口testはfrontend parserへ依存せずDTOを直接構築するため、境界の独立性も示します。
 
-しかしfrontend adapterが全AST declarationを正しく投影するか、executionがfilesystemを安全に走査するか、IDEがUTF-16位置へ正しく変換するかは別ownerです。syntax testだけでconsumer接続を保証しません。
+しかしfrontend adapterが全AST declarationを正しく投影するか、executionがfilesystemを安全に走査するか、IDEがUTF-16位置へ正しく変換するかは別ownerです。syntax testだけではconsumer接続を保証しません。
 
 ### execution testとORC self-checkは段階が違う
 
 現行execution sourceには101件の`#[test]`があります。さらにbinary/CLI integrationがあります。default suiteはproject transaction、artifact validation、target resolver、WASIを検査します。outcomeとORC policyも対象ですが、`orc-jit` feature付きC++ bridgeのlinkを必ず通るわけではありません。
 
-feature無効の`reml_orc_executor --self-check`はexit 125と`execution.jit.orc_unavailable`を返します。これはfalse successやsilent fallbackをしない証拠です。ORC実装全体が壊れている証拠でも、feature有効成功の証拠でもありません。
+feature無効の`reml_orc_executor --self-check`はexit 125と`execution.jit.orc_unavailable`を返します。これはfalse successやsilent fallbackをしない証拠です。ORC実装全体が壊れている証拠でも、feature有効時の成功の証拠でもありません。
 
 ### 過去のfailureと現在の結果を分ける
 
@@ -1112,9 +1112,9 @@ self-check/trace     load、availability、実行結果
 artifact digest      観測した生成物のidentity
 ```
 
-上位の証拠がないときに下位の証拠を代用しません。`orc-jit`がmanifestにあり、build.rsが妥当に見え、policy testがgreenでも、feature有効binaryのlinkとself-check成功は別です。反対にdefault self-checkが125でも、意図したfeature gateは正常に働いています。
+上位の証拠がないときに、下位の証拠で代用しません。`orc-jit`がmanifestにあり、build.rsが妥当に見え、policy testがgreenでも、featureを有効にしたbinaryのlinkとself-checkの成功とは別です。反対に、default self-checkが125を返しても、意図したfeature gateは正常に働いています。
 
-ABI inventoryも同じ考え方です。symbol名だけでなくdirection、calling convention、parameter/resultを追います。allocator/destructor、nullability、transfer、header/Rust/native/test ownerも同じ行へ置きます。parity checkはdeclared-only、defined-only、feature-unreachableを分類します。allowlistにはreason、owner、expiry、reopen conditionを要求します。これは全targetのABI正しさではなく、repository横断の更新漏れを検出するGateです。
+ABI inventoryも同じ考え方です。symbol名だけでなくdirection、calling convention、parameter/resultを追います。allocator/destructor、nullability、transfer、header/Rust/native/test ownerも同じ行に置きます。parity checkはdeclared-only、defined-only、feature-unreachableを分類します。allowlistにはreason、owner、expiry、reopen conditionを要求します。これは全targetのABIの正しさを確かめるものではなく、repository横断の更新漏れを検出するGateです。
 
 証拠の強さは件数ではなく、問いとidentityと版が一致しているかで決まります。次章では、失敗時にこの階層を入口から順に使います。
 
@@ -1124,11 +1124,11 @@ build failureでは、最後のlinker messageから無関係なsourceを直し�
 
 ### Gate 1: manifestとtarget
 
-rootには通常名の`Cargo.toml`がなく、各crateは`--manifest-path`を入口にします。manifest not found、package not member、target not foundなら、working directory、manifest、package名、binary名をmetadataで確認します。package `reml-llvm-backend`、crate `reml_llvm_backend`、binary `reml_backend`は別名です。
+rootには通常名の`Cargo.toml`がなく、各crateは`--manifest-path`を入口にします。manifest not found、package not member、target not foundが出た場合は、working directory、manifest、package名、binary名をmetadataで確認します。package `reml-llvm-backend`、crate `reml_llvm_backend`、binary `reml_backend`はそれぞれ別の名前です。
 
 ### Gate 2: packageごとのfeature
 
-`--features metrics`は入口packageのnamespaceです。frontendとruntimeの`metrics`は別で、現行frontendはruntime edgeへmetricsを常時要求します。unknown featureならspelling、hyphen/underscore alias、optional dependencyのimplicit featureを調べます。認識されてもcode差がなければ`cfg(feature)`を検索します。
+`--features metrics`の対象は入口packageのnamespaceです。frontendとruntimeの`metrics`は別であり、現行frontendはruntime edgeに対してmetricsを常時要求します。unknown featureになる場合はspelling、hyphen/underscore alias、optional dependencyのimplicit featureを調べます。認識されてもcodeに差が出なければ`cfg(feature)`を検索します。
 
 ### Gate 3: build scriptの入口とearly return
 
@@ -1140,7 +1140,7 @@ rootには通常名の`Cargo.toml`がなく、各crateは`--manifest-path`を入
 
 ### Gate 5: native artifact
 
-runtimeは`OUT_DIR/native-build`のarchiveを明示確認します。ORCはC native archiveとRust dynamic runtimeをassertします。runtime/ffiはsource tree側`native/build`を事前assertしないため、欠損がfinal linkまで遅れ得ます。同名fileでも生成場所、profile、target、featureを区別します。
+runtimeは`OUT_DIR/native-build`のarchiveを明示的に確認します。ORCはC native archiveとRust dynamic runtimeをassertします。runtime/ffiはsource tree側の`native/build`を事前にassertしないため、欠損の検出がfinal linkまで遅れ得ます。同名fileでも生成場所、profile、target、featureを区別します。
 
 ### Gate 6: final linker
 
@@ -1150,9 +1150,9 @@ undefined symbolでは参照元object、定義候補、archive member、link ord
 
 ### Gate 7: dynamic loaderとself-check
 
-link後もdylib、so、DLLやPCRE2が探索pathにないと起動できません。rpath、PATH系環境、copy先、architectureを確認します。ORC scriptにはcopy errorを捨てる箇所があるため、file存在を直接観測します。
+link後もdylib、so、DLLやPCRE2が探索pathにないと起動できません。rpath、PATH系の環境変数、copy先、architectureを確認します。ORC scriptにはcopy errorを捨てる箇所があるため、fileの存在を直接観測します。
 
-self-checkではexit code、stdout、stderr、artifact有無を一緒に記録します。feature無効の125、ABI/schema mismatch、program自身のexitを同一整数の意味へ潰しません。
+self-checkではexit code、stdout、stderr、artifactの有無を一緒に記録します。feature無効の125、ABI/schema mismatch、program自身のexitを、同じ整数値の意味へ潰して扱いません。
 
 ```mermaid
 flowchart TD
@@ -1164,9 +1164,9 @@ flowchart TD
     L --> D["7 loader/self-check"]
 ```
 
-既知のFiber failureがあったからといって、すべてのruntime failureを同じ原因にはしません。CMake configure、archive欠損、別symbol、loader failureは別です。逆に過去にgreenでも、現在のcommit、feature、target、environmentへ外挿しません。
+既知のFiber failureがあったからといって、すべてのruntime failureを同じ原因と見なしません。CMake configure、archive欠損、別symbol、loader failureはそれぞれ別です。逆に、過去にgreenでも、現在のcommit、feature、target、environmentへ外挿しません。
 
-この順序は一般的な「簡単なものから試す」ではありません。Remlの独立manifest、三build script、二つのnative生成場所、ORC self-checkに対応した診断順です。各Gateのowner fileと観測面を結ぶことで、修正範囲を狭めます。
+この順序は一般的な「簡単なものから試す」ではありません。Remlの独立manifest、三つのbuild script、二つのnative生成場所、ORC self-checkに対応した診断順です。各Gateのowner fileと観測面を結ぶことで、修正範囲を狭めます。
 
 ## 16. 変更シナリオで依存境界を使う
 
@@ -1174,13 +1174,13 @@ flowchart TD
 
 ### 新しいcompiler crateを追加する
 
-まずownerと入出力を決めます。frontend内部型をborrowするのか、shared MIRを読むのか、別schemaを持つのかでgraph位置が変わります。新directoryとmanifestだけでは、各manifest-path command、CI、script、inventory、配布toolchainへ自動参加しません。
+まずownerと入出力を決めます。frontend内部型をborrowするのか、shared MIRを読むのか、別schemaを持つのかでgraph上の位置が変わります。新しいdirectoryとmanifestを置いただけでは、各manifest-path command、CI、script、inventory、配布toolchainへ自動的には参加しません。
 
-contractsへ依存するなら、新crate固有stateを共有crateへ押し込みません。producer→新crate→consumerの成功traceだけでなく、古い/future schemaの拒否、failure時に後段artifactを公開しないことも確認します。package追加はbuild graph、contract graph、evidence graphの追加です。
+contractsへ依存するなら、新crate固有のstateを共有crateへ押し込みません。producer→新crate→consumerの成功traceだけでなく、古いschemaやfuture schemaの拒否、failure時に後段artifactを公開しないことも確認します。package追加はbuild graph、contract graph、evidence graphの追加です。
 
 ### contractsへfieldまたはvariantを追加する
 
-optional fieldへserde defaultを付けても、意味上安全とは限りません。security/capabilityを空にした結果が安全な拒否になるか、検査の迂回になるかを決めます。enum variantはdecodeとexhaustive matchへ影響します。producerがemitする前にconsumerを更新するか、schemaを上げてold consumerがpreflight拒否するようにします。
+optional fieldへserde defaultを付けても、意味上安全とは限りません。security/capabilityを空にした結果が安全な拒否になるか、検査の迂回になるかを決めます。enum variantはdecodeとexhaustive matchへ影響します。producerがemitする前にconsumerを更新するか、schemaを上げてold consumerがpreflightで拒否するようにします。
 
 roundtripだけでなくnegative validationを追加し、frontend、backend、interpreter、executionのconsumerを検索します。package versionと個別contract versionのどちらを変えるかもdecisionとして残します。
 
@@ -1188,37 +1188,37 @@ roundtripだけでなくnegative validationを追加し、frontend、backend、i
 
 ### Cargo featureを再編する
 
-compile-time包含、dependency選択、runtime policy、API stabilityのどれかを最初に決めます。source capabilityならCargo featureではなくcontracts/runtime policyがownerかもしれません。Cargo featureはadditiveに組み合わせられるかを確認します。
+compile-time包含、dependency選択、runtime policy、API stabilityのどれに当たるかを最初に決めます。source capabilityならCargo featureではなくcontracts/runtime policyがownerかもしれません。Cargo featureはadditiveに組み合わせられるかを確認します。
 
 sourceの`cfg(feature)`、build scriptの`CARGO_FEATURE_*`、`required-features` target、CI、docs、aliasを検索します。default/no-default/個別/bundleのmatrixをcompileし、external tool/linkを伴うlaneはself-checkまで確認します。feature renameではhyphenとunderscoreの正規化、canonical名、alias削除時期を記録します。
 
 ### 新しいtargetまたはhostを追加する
 
-Cargo target、Rust triple、host、CanonicalTarget、ExecutionTargetContract、profile capabilityを分けて設計します。既存enumへ一variant加えるだけではcross product validationが拒否します。success combinationとunsupported combinationをtestし、nativeへのsilent fallbackがないことも確認します。
+Cargo target、Rust triple、host、CanonicalTarget、ExecutionTargetContract、profile capabilityを分けて設計します。既存enumへvariantを1つ加えるだけでは、cross product validationに拒否されます。success combinationとunsupported combinationをtestし、nativeへのsilent fallbackがないことも確認します。
 
-native platformならC compiler、toolchain file、archive suffix、PCRE2、export flagを調べます。system library、ORC branch、rpath、dynamic library名も対象です。hostとtargetが違うtestを用意し、`cfg!(target_os)`と`TARGET`の混在を監査します。実hostがなければcompile-only/validation-onlyと証拠範囲を明記します。
+native platformならC compiler、toolchain file、archive suffix、PCRE2、export flagを調べます。system library、ORC branch、rpath、dynamic library名も対象です。hostとtargetが異なるtestを用意し、`cfg!(target_os)`と`TARGET`の混在を監査します。実hostがなければ、証拠範囲がcompile-only/validation-onlyであることを明記します。
 
 ### native sourceまたはsymbolを追加する
 
 CMakeListsのsource、header declaration、Rust extern/exportを追います。contracts symbol table、backend/interpreter route、rerun path、visibilityも対象です。archiveへobjectが入ることと、final binaryへmemberが保持されることは別です。`nm`や`llvm-nm`でdefined/undefinedを観測し、link順序とABI smoke testを確認します。
 
-ABI inventoryにはcalling convention、parameter/result、allocator/destructor、nullability、transfer、ownerを追加します。whole archiveが必要なら、通常抽出で保持されない理由と重複回避を説明します。linkがgreenでもlayoutやownershipが違えばruntime corruptionになるため、呼出しtraceが必要です。
+ABI inventoryにはcalling convention、parameter/result、allocator/destructor、nullability、transfer、ownerを追加します。whole archiveが必要なら、通常抽出で保持されない理由と重複回避の方法を説明します。linkがgreenでもlayoutやownershipが違えばruntime corruptionになるため、呼出しtraceが必要です。
 
 ### 生成contextと公開transactionを変更する
 
 `ffi_bindgen`の入力はheader textだけではありません。選んだ`compile_commands.json` entryのinclude、define、language standardを正規化し、headerと一緒にinput hashへ含めます。同じheaderでもcompile contextが違えば別の生成単位です。
 
-native artifactの公開も単なるrenameではありません。destination lock、ランダムworkspace、complete marker、sync、旧版backup、新版rename、parent syncというtransactionで扱います。process exit 0だけでなく、complete markerを持って公開されたdirectoryが成功artifactです。変更時はcrash途中の未完成directoryをconsumerが読まないことをtestします。
+native artifactの公開も単なるrenameではありません。destination lock、ランダムworkspace、complete marker、sync、旧版backup、新版rename、parent syncというtransactionで扱います。processがexit 0で終了するだけでなく、complete markerを持って公開されたdirectoryが成功artifactです。変更時はcrash途中の未完成directoryをconsumerが読まないことをtestします。
 
 ### builderやhandleの出口を変更する
 
-builderが`Manifest`を返すなら、その出口がvalidationを迂回しないか確認します。現行`ManifestBuilder::finish`は`ManifestDiagnosticResult<Manifest>`を返し、成功値を渡す前に`validate_manifest`を通します。negative testでは正常値を構築してから対象fieldだけを故障注入し、production constructionとの違いを明示します。
+builderが`Manifest`を返すなら、その出口がvalidationを迂回しないか確認します。現行の`ManifestBuilder::finish`は`ManifestDiagnosticResult<Manifest>`を返し、成功値を渡す前に`validate_manifest`を通します。negative testでは正常値を構築してから対象fieldだけに故障を注入し、production constructionとの違いを明示します。
 
-opaque handleもlayoutだけが契約ではありません。生成thread、利用可能entrypoint、dispose ownerまでが意味です。embedding contextはthread affinityを記録し、load/run/error/disposeで検査します。型ownerだけでなく、validityとlifetimeを確定する境界を追います。
+opaque handleもlayoutだけが契約ではありません。生成thread、利用可能なentrypoint、dispose ownerまでが契約に含まれます。embedding contextはthread affinityを記録し、load/run/error/disposeで検査します。型のownerだけでなく、validityとlifetimeを確定する境界を追います。
 
 ### workspace統合またはcontracts分割
 
-workspace統合はcommand簡素化とcache共有をもたらしますが、feature unification、resolver、profile、lockfile、OUT_DIR layoutを変えます。executionのruntime target推測、runtime/ffiの固定path、Windows copyのancestor仮定、script/reportのartifact pathを監査します。個別の `--manifest-path` を使う手順も維持します。
+workspace統合はcommandの簡素化とcache共有をもたらしますが、feature unification、resolver、profile、lockfile、OUT_DIR layoutを変えます。executionのruntime target推測、runtime/ffiの固定path、Windows copyのancestor仮定、script/reportのartifact pathを監査します。個別の `--manifest-path` を使う手順も維持します。
 
 contracts分割は無関係なrebuildとversion couplingを減らせます。一方、ID、target vocabulary、dependency cycle、re-export互換が課題です。module行数ではなくconsumer matrixとcontract lifecycleで判断します。下位primitive/ID crateが上位protocolへ依存しないDAGを保ちます。
 
@@ -1238,43 +1238,43 @@ contracts分割は無関係なrebuildとversion couplingを減らせます。一
 | runtime/ffi build.rs | 既存archive再利用でbuildを短くできる | source tree artifactのstale/cross-target混在 |
 | execution build.rs | 複雑なORC linkとABI filterを一か所へ集約できる | host/target混在、flag parsing、copy error、外部前提が集中する |
 
-個別contract versionは意味互換を分けますが、Cargo package releaseがそれを正しく運ぶ必要があります。route projectionは実装・証拠のdriftを検出しますが、evidence内容そのものを自動的に真にしません。transactional publishは未完成artifactを閉じますが、lockとrecoveryの運用costを持ちます。
+個別のcontract versionは意味互換を切り分けますが、Cargo package releaseがそれを正しく運ぶ必要があります。route projectionは実装と証拠のdriftを検出しますが、evidenceの内容そのものを自動的に真にするわけではありません。transactional publishは未完成artifactを閉じますが、lockとrecoveryの運用costを伴います。
 
 改善候補を本文のついでに実装変更へ混ぜません。owner、再現、risk、受理条件を持つ別flowで評価します。解説書の役割は、現行経路と限界を正確に示し、変更者がtrade-offを再評価できる材料を残すことです。
 
 ## 18. 読解のチェックポイント
 
-次の問いへ、directory名だけでなくmanifest、symbol、Gateを使って答えてみてください。
+次の問いに、directory名だけでなくmanifest、symbol、Gateを使って答えてみてください。
 
-1. monorepo全体が一Cargo workspaceではない根拠は何でしょうか。
+1. monorepo全体が一つのCargo workspaceではない根拠は何でしょうか。
 2. package、library crate、binary target、artifactはどう違うでしょうか。
-3. `reml-llvm-backend`と`reml_llvm_backend`はどの名前でしょうか。
+3. `reml-llvm-backend`と`reml_llvm_backend`はそれぞれどの名前でしょうか。
 4. contractsへconsumer実装型を置かない理由は何でしょうか。
 5. package versionとMIR schema versionを分ける理由は何でしょうか。
 6. contractsの`src/build.rs`とruntimeのroot `build.rs`は何が違うでしょうか。
-7. syntaxはどのDTO/adapterでfrontend ASTへの依存を避けるでしょうか。
+7. syntaxはどのDTO/adapterでfrontend ASTへの依存を避けているでしょうか。
 8. Parsed、Partial、Failed、Heuristicを誰が生成するでしょうか。
-9. 同名`metrics` featureがpackageごとに別である理由は何でしょうか。
+9. 同名の`metrics` featureがpackageごとに別である理由は何でしょうか。
 10. Cargo `orc-jit`、engine capability、program requirementは何が違うでしょうか。
 11. Cargo target、Rust triple、host、CanonicalTarget、execution contractの例を挙げられるでしょうか。
-12. execution defaultでLLVM処理へ進まない分岐はどこでしょうか。
+12. executionのdefaultでLLVM処理へ進まない分岐はどこでしょうか。
 13. ORCでC archiveとRust dynamic runtimeの両方が必要なのはなぜでしょうか。
-14. 現行archive filterが`parse_stub`を除く理由は何でしょうか。
-15. runtimeとruntime/ffiはarchiveを誰がどこへ作ると仮定するでしょうか。
+14. 現行のarchive filterが`parse_stub`を除く理由は何でしょうか。
+15. runtimeとruntime/ffiは、archiveを誰がどこへ作ると仮定しているでしょうか。
 16. CMake成功後のundefined symbolはどのGateでしょうか。
 17. metadata、unit test、link log、self-checkは何を証明しないでしょうか。
 18. 新target、新symbol、新contract fieldで同時に更新するGateは何でしょうか。
 
 repositoryを開いて、次のread-only exerciseを行えます。
 
-- 11 manifestのmetadataからpackage、workspace root、local edge、custom build、auto targetを表にします。
-- contracts public moduleを役割群へ分類し、各consumer edgeを一つ追います。
+- 11のmanifestのmetadataからpackage、workspace root、local edge、custom build、auto targetを表にします。
+- contractsのpublic moduleを役割群へ分類し、各consumer edgeを一つ追います。
 - runtimeの`numeric`とruntime/ffiの`runtime_support`で、Cargo closureと外部副作用を別欄にします。
 - execution build.rsでearly return後のcommand、file check、copy、link directiveを分類します。
-- 三build scriptについて、host macOS・target Linuxを仮定した調査項目を書きます。
-- contracts test名を局所validation、projection、consumer integrationへ分類します。
+- 三本のbuild scriptについて、host macOS・target Linuxを仮定した調査項目を書きます。
+- contractsのtest名を局所validation、projection、consumer integrationへ分類します。
 - ORC self-checkのexit、stdout、stderr、artifactを観測し、feature無効とtoolchain failureを分けます。
-- ABI inventoryの一symbolについてheader、Rust、native、test、ownershipを結びます。
+- ABI inventoryの一つのsymbolについて、header、Rust、native、test、ownershipを結びつけます。
 
 exerciseで実装変更は不要です。最初にdependencyとartifactをread-onlyで解決し、推測と確認済みを分けます。feature付きnative buildを試す場合は、外部前提、生成場所、cleanupを先に確認します。
 
@@ -1290,4 +1290,4 @@ Cargo featureはbuild graphの入力であり、runtime capabilityやAPI stabili
 
 testとmetadataには射程があります。contracts 76、syntax 11という現行testは局所契約を示します。metadataはCargoの解釈、link logはexternal link、self-checkはavailability、traceは実行結果を示します。件数や下位証拠を、未実行のplatformやfeature laneへ拡張しません。
 
-次のV03ではsource、span、token、lexerへ戻ります。V02の地図により、lexerがfrontend内の変換責任であり、Cargo featureやnative buildとは別の層だと分かります。byte offset、token分類、scanner stateを追うときも、owner、入力、出力、失敗、consumer、証拠という同じ読み方を使います。
+次のV03ではsource、span、token、lexerへ戻ります。V02の地図により、lexerがfrontend内の変換責任を担い、Cargo featureやnative buildとは別の層にあると分かります。byte offset、token分類、scanner stateを追うときも、owner、入力、出力、失敗、consumer、証拠という同じ読み方を使います。

@@ -6,9 +6,9 @@
 
 ## 0. 外部世界は再現できない——だから境界を設計する
 
-純粋な計算は、同じ入力へ同じ規則を適用すれば同じ答えへ戻れます。ファイル、環境変数、OSの変更通知、時計はそうではありません。読み始めた直後に別processがfileを消すことがあります。`read`は要求した長さより短く成功できます。wall clockは管理者や時刻同期で前後します。watcherは同じ編集をplatformごとに異なるevent列として伝え得ます。runtimeの仕事は、この不安定さを隠して「必ず同じ」と装うことではありません。不安定な外部状態へ触れた場所、許可した権限、得られた部分値、失敗時点、観測時刻を、上位層が判断できる値へ変えることです。
+純粋な計算は、同じ入力へ同じ規則を適用すれば同じ答えを得られます。ファイル、環境変数、OSの変更通知、時計はそうではありません。読み始めた直後に別processがfileを消すことがあります。`read`は要求した長さ未満で成功することがあります。wall clockは管理者や時刻同期で前後します。watcherは同じ編集をplatformごとに異なるevent列として伝え得ます。runtimeの仕事は、この不安定さを隠して「必ず同じ」と装うことではありません。不安定な外部状態へ触れた場所、許可した権限、得られた部分値、失敗時点、観測時刻を、上位層が判断できる値へ変えることです。
 
-V15では三つのlibraryを一続きで読みます。`std.io`はbyteの流れとresource寿命を扱います。`std.path`はOSが解釈する名前を値とpolicyへ変えます。`std.time`は観測時刻を表現し、実時計を差し替え可能なproviderへ包みます。三者を結ぶのは「境界の事実を失わない」という設計原則です。たとえばcopyの途中でwriterが失敗したなら、単に`write failed`では足りないです。どのoperationで、どのcapabilityを通り、何byteまで処理し、どのeffectを観測したかが必要になります。timezoneを解決できなければ、指定名だけでなく、platform、`TZ`、locale、要求stageが診断材料になります。
+V15では三つのlibraryを一続きで読みます。`std.io`はbyteの流れとresource寿命を扱います。`std.path`はOSが解釈する名前を値とpolicyへ変えます。`std.time`は観測時刻を表現し、実時計を差し替え可能なproviderへ包みます。三者を結ぶのは「境界の事実を失わない」という設計原則です。たとえばcopyの途中でwriterが失敗したなら、単に`write failed`では足りません。どのoperationで、どのcapabilityを通り、何byteまで処理し、どのeffectを観測したかが必要になります。timezoneを解決できなければ、指定名だけでなく、platform、`TZ`、locale、要求stageが診断材料になります。
 
 ```mermaid
 flowchart LR
@@ -19,17 +19,17 @@ flowchart LR
     C --> D["diagnostic・audit"]
 ```
 
-ここで四つの語を先に区別します。capabilityは「この操作を行う権限または成熟度を満たすか」という実行前のgateです。effectは「この経路がどの種類の外界作用を起こしたとruntimeが記録したか」という観測です。contextはoperation、path、処理byte数など、失敗を位置づける値です。diagnosticはそれらを利用者やtoolが消費できるcode、domain、metadataへ投影した結果です。capabilityが通ったからOS callが成功するとは限りません。effect bitが立ったから実際に指定byte数を転送したとも限りません。この差を保ったままsourceを読みます。
+ここで四つの語を先に区別します。capabilityは「この操作を行う権限や成熟度の条件を満たすか」という実行前のgateです。effectは「この経路がどの種類の外界作用を起こしたとruntimeが記録したか」という観測です。contextはoperation、path、処理byte数など、失敗を位置づける値です。diagnosticはそれらを利用者やtoolが消費できるcode、domain、metadataへ投影した結果です。capabilityが通ったからといってOS callが成功するとは限りません。effect bitが立ったからといって実際に指定byte数を転送したとも限りません。この差を保ったままsourceを読みます。
 
 ### 0.1 walkthrough 1: 存在しないfileを読む
 <!-- walkthrough -->
 
-`File::open("missing.reml")`では、最初に`io.fs.read`をBeta以上として検証します。権限が通った後、`std::fs::File::open`が`NotFound`を返します。前者はsecurity/availabilityの判断、後者は外部状態の結果です。`IoError`はkindを`NotFound`へ写し、contextへ`file.open`、path、capability、blocking I/O effectを保持します。二段階を一つの「open失敗」に潰さないため、読者はguardとsyscallの両方を追います。
+`File::open("missing.reml")`では、最初に`io.fs.read`がBeta以上であるかを検証します。権限が通った後、`std::fs::File::open`が`NotFound`を返します。前者はsecurity/availabilityの判断、後者は外部状態の結果です。`IoError`はkindを`NotFound`へ写し、contextに`file.open`、path、capability、blocking I/O effectを保持します。二段階を一つの「open失敗」に潰さないため、読者はguardとsyscallの両方を追います。
 
 ### 0.2 walkthrough 2: 同じtestを再現する
 <!-- walkthrough -->
 
-system clockを使うtestが`now()`を比較すると、二回目は別値になります。`VirtualClock::with_start`をglobal providerへinstallすれば、開始値と進行を制御できます。ただしglobal `CLOCK`はprocess-wideであり、別testと同時に差し替えると互いに干渉し得ます。決定性を得る設計が、同時にtest isolationという新しい責務を生みます。
+system clockを使うtestが`now()`を比較すると、二回目は別の値になります。`VirtualClock::with_start`をglobal providerへinstallすれば、開始値と進行を制御できます。ただしglobal `CLOCK`はprocess-wideであり、別testと同時に差し替えると互いに干渉し得ます。決定性を得る設計が、同時にtest isolationという新しい責務を生みます。
 
 ### 0.3 本巻が「完全解説」と呼ぶ範囲
 
@@ -39,7 +39,7 @@ system clockを使うtestが`now()`を比較すると、二回目は別値にな
 
 `runtime/src/io/mod.rs`は公開名を束ねるfacadeです。ここだけ読むと`File`、`Reader`、`Writer`、`watch`、`decode_stream`が同じ層の機能に見えます。しかし実際のownerは異なります。capability stageは`adapters.rs`、byte transferは`reader.rs`/`writer.rs`/`mod.rs`、error payloadは`context.rs`/`error.rs`、resource lifetimeは`scope.rs`、concurrencyは`watcher.rs`、監査保持は`watcher_audit.rs`が担います。
 
-`path/mod.rs`も同じで、値型とgeneric diagnosticを持つ一方、文字列styleは`string_utils.rs`、列挙は`glob.rs`、securityは`security.rs`へ分かれます。`time/mod.rs`は値、provider、global state、extensionを所有し、timezone、format、diagnostics、effectsを別moduleへ委譲します。この分割を覚える最短経路はAPI名でなく、変化するstateを探すことです。
+`path/mod.rs`も同じで、値型とgeneric diagnosticを持つ一方、文字列styleは`string_utils.rs`、列挙は`glob.rs`、securityは`security.rs`へ分かれます。`time/mod.rs`は値、provider、global state、extensionを所有し、timezone、format、diagnostics、effectsを別moduleへ委譲します。この分割を覚える最短経路は、API名ではなく変化するstateを探すことです。
 
 ```mermaid
 flowchart TD
@@ -76,7 +76,7 @@ commentにはsource-level renameやcompat facadeの履歴が残ります。`IoOp
 
 RFCPEHで公開MIRへ固定したのは、Pathの字句解析・正規化・root逸脱拒否、flags/configの純粋な最小操作、scoped reader/writerとcopy、environment.get、time.nowです。Pathのroot検査は字句的sliceであり、symlinkやTOCTOUまで保証しません。I/Oはfilesystem、環境はenvironment、時計はtime capabilityを個別に要求します。
 
-決定的テストでは環境mapとepochを明示し、通常I/Oテストでは出力先を一時directoryへ限定します。能力なしの拒否、未知フラグ、不明profile、root逸脱、callback失敗後のhandle失効を成功例と対にします。近接APIやAOT/JIT/Wasmを、このsliceの成功から対応済みへ広げてはなりません。
+決定的テストでは環境mapとepochを明示し、通常I/Oテストでは出力先を一時directoryへ限定します。能力なしの拒否、未知フラグ、不明profile、root逸脱、callback失敗後のhandle失効を成功例と対にします。このsliceの成功から、近接APIやAOT/JIT/Wasmまで対応済みへ広げてはなりません。
 
 ## 2. capability、effect、context、diagnosticを混同しない
 
@@ -84,7 +84,7 @@ capability guardは実行前条件を検証します。`FsAdapter::ensure_read_c
 
 effectは別の軸で、`IO_EFFECTS`というthread-local `Cell<EffectSet>`へ蓄積します。`record_io_operation`の`_bytes`引数は現行実装で使われず、blocking I/O bit/counterを立てるだけです。buffer allocationはmemとbyte countを記録します。`take_io_effects_snapshot`はcopyを返す「閲覧」ではなく、値を取り出して`PURE`へ戻すconsume操作です。
 
-contextはeffectの保存容器になり得るが、常に最新とは限りません。`IoContext::new`は生成時timestamp、empty effect、operationだけを持ちます。callerが`with_path`、`with_capability`、`with_bytes_processed`を順に加えます。成功時にTLS snapshotを捨てる経路もあれば、失敗時だけcontextへ付ける経路もあります。contextにbitがないことは、そのprocessでI/Oが一度もなかった証明ではありません。
+contextはeffectの保存容器になり得ますが、常に最新とは限りません。`IoContext::new`は生成時timestamp、empty effect、operationだけを持ちます。callerが`with_path`、`with_capability`、`with_bytes_processed`を順に加えます。成功時にTLS snapshotを捨てる経路もあれば、失敗時だけcontextへ付ける経路もあります。contextにbitがないことは、そのprocessでI/Oが一度もなかった証明ではありません。
 
 ```mermaid
 sequenceDiagram
@@ -114,16 +114,16 @@ sequenceDiagram
 ### 2.2 walkthrough 6: snapshotを二回取る
 <!-- walkthrough -->
 
-一回readを記録して`take_io_effects_snapshot()`を呼ぶと、最初は`io=true`, `io_blocking=true`を含みます。直後の二回目は空になります。testが先行操作のeffectを消してからassertするのはこのためです。複数libraryが同じthreadでsnapshotを奪い合うと観測順に依存します。
+一回readを記録して`take_io_effects_snapshot()`を呼ぶと、最初は`io=true`, `io_blocking=true`を含みます。直後の二回目は空になります。testが先行操作のeffectを消してからassertするのはこのためです。複数libraryが同じthreadでsnapshotを奪い合うと、結果は観測順に依存します。
 
 ### 2.3 walkthrough 7: watcher threadのeffect
 <!-- walkthrough -->
 
-watcher event loopは専用threadで`record_async_io_operation`します。caller threadから`take_io_effects_snapshot`しても、そのevent effectは見えません。watcherは別途`WatcherEventRecorder`へeventを保存するので、cross-threadの証拠はaudit snapshotから取ります。TLSと共有auditを同じ観測器だと思うと、eventが「消えた」ように見えます。
+watcher event loopは専用threadで`record_async_io_operation`を呼びます。caller threadから`take_io_effects_snapshot`を呼んでも、そのevent effectは見えません。watcherは別途`WatcherEventRecorder`へeventを保存するので、cross-threadの証拠はaudit snapshotから取ります。TLSと共有auditを同じ観測器だと思うと、eventが「消えた」ように見えます。
 
 ### 2.4 diagnosticはoperationでcodeを選び直す
 
-`IoErrorKind::InvalidInput`のdefault codeは`io.invalid_input`だが、context operationが`path.glob`なら`path.glob.io_error`、`watch`を含めば`io.watcher_error`になります。kindとcodeは一対一ではありません。kindは低水準分類、codeは利用者が修正する責務を示す分類です。
+`IoErrorKind::InvalidInput`のdefault codeは`io.invalid_input`ですが、context operationが`path.glob`なら`path.glob.io_error`、`watch`を含むなら`io.watcher_error`になります。kindとcodeは一対一ではありません。kindは低水準分類、codeは利用者が修正する責務を示す分類です。
 
 <a id="io-capability-file-contract"></a>
 
@@ -155,17 +155,17 @@ fn ensure_stage(
 }
 ```
 
-重要なのはcacheが「guard結果全体」でなく`StageId`だけを持つ点です。required effects、policy revision、caller identityは保存しません。最初の成功をprocess lifetimeへ一般化します。これは現行runtime registryを静的な起動時構成として扱う設計には合うが、動的sandbox tokenには合いません。
+重要なのはcacheが「guard結果全体」ではなく`StageId`だけを持つ点です。required effects、policy revision、caller identityは保存しません。最初の成功をprocess lifetimeへ一般化します。これは現行runtime registryを静的な起動時構成として扱う設計には合いますが、動的sandbox tokenには合いません。
 
 ### 3.1 walkthrough 8: permission readとfile read
 <!-- walkthrough -->
 
-`File::metadata_at`は`io.fs.read`だけでなく`fs.permissions.read`も検証します。前者はfile内容/metadataへ触れる一般I/O、後者はpermission情報というsecurity-sensitive fieldの取得を表します。二つのcontextを作るが、最終OS errorにはpermission contextを渡します。どのguardが失敗したかでcapability fieldが変わります。
+`File::metadata_at`は`io.fs.read`だけでなく`fs.permissions.read`も検証します。前者はfile内容やmetadataに触れる一般I/Oを、後者はpermission情報というsecurity-sensitive fieldの取得を表します。二つのcontextを作りますが、最終的なOS errorにはpermission contextを渡します。どのguardが失敗したかでcapability fieldが変わります。
 
 ### 3.2 walkthrough 9: capability errorの圧縮
 <!-- walkthrough -->
 
-registryの`CapabilityError`は`IoErrorKind::SecurityViolation`へ変換され、messageに元errorを埋めます。要求stageとactual stageの詳細はbridge registryのprobeまたは元messageへ依存します。失敗時には成功probeがないため、`IoError`単体にactual stageが構造化されない場合があります。TimeErrorのcapability field構造とは対称ではありません。
+registryの`CapabilityError`は`IoErrorKind::SecurityViolation`へ変換され、messageに元のerrorを埋め込みます。要求stageとactual stageの詳細はbridge registryのprobeまたは元のmessageに依存します。失敗時には成功probeがないため、`IoError`単体にはactual stageが構造化されない場合があります。TimeErrorのcapability field構造とは対称ではありません。
 
 ### 3.3 walkthrough 10: recursive watcher
 <!-- walkthrough -->
@@ -201,12 +201,12 @@ flowchart LR
 ### 4.2 walkthrough 12: Appendのround-trip
 <!-- walkthrough -->
 
-`options_from_mode(Append)`はappend=true、create=true、read=falseを作ります。これを`mode_from`へ戻すと、getterがread/write_enabledしかないため`Write`になります。Appendへ戻りません。CreateとTruncateも同様で、facade commentが将来getter追加を予定しています。compat mappingをserialization round-tripへ使ってはなりません。
+`options_from_mode(Append)`はappend=true、create=true、read=falseを作ります。これを`mode_from`へ戻すと、getterがread/write_enabledしかないため`Write`になり、Appendには戻りません。CreateとTruncateも同様で、facade commentでは将来のgetter追加が予定されています。compat mappingをserialization round-tripに使ってはなりません。
 
 ### 4.3 walkthrough 13: create_new conflict
 <!-- walkthrough -->
 
-既存pathへ`create_new(true)`でopenするとcapabilityは通ってもOSが`AlreadyExists`を返します。`IoErrorKind`にはAlreadyExists variantがなく、fallbackで`InvalidInput`へ圧縮されます。messageは元std errorを保つが、kindだけで競合を識別できません。
+既存pathに対して`create_new(true)`でopenすると、capabilityは通ってもOSが`AlreadyExists`を返します。`IoErrorKind`にはAlreadyExists variantがなく、fallbackで`InvalidInput`へ圧縮されます。messageは元のstd errorを保ちますが、kindだけでは競合を識別できません。
 
 ### 4.4 FileMetadataはsnapshot
 
@@ -215,17 +215,17 @@ size、readonly、is_dir、permission、created/modified/accessed timeは取得�
 ### 4.5 walkthrough 14: Unix mode
 <!-- walkthrough -->
 
-Unixでは`FilePermissions::from_metadata`が`MetadataExt::mode()`を保存し、open時は`OpenOptionsExt::mode()`へ渡します。値自体のmask検証は行いません。Windows attributesは別cfg branchです。macOS test成功からWindowsのattribute適用を証明できません。
+Unixでは`FilePermissions::from_metadata`が`MetadataExt::mode()`を保存し、open時は`OpenOptionsExt::mode()`へ渡します。値自体のmask検証は行いません。Windows attributesは別のcfg branchです。macOSでのtest成功からは、Windowsのattribute適用を証明できません。
 
 ### 4.6 walkthrough 15: FileのDrop
 <!-- walkthrough -->
 
-`Drop for File`は`record_fs_sync_operation()`を呼ぶが、`handle.sync_all()`や`sync_data()`は呼びません。したがってeffect上はfs_syncが記録されても、durability syscallの実行証拠ではありません。これは観測semanticsと実operationの差として高リスクです。明示的永続化が必要なら`sync_all`を呼びます。
+`Drop for File`は`record_fs_sync_operation()`を呼びますが、`handle.sync_all()`や`sync_data()`は呼びません。したがってeffect上はfs_syncが記録されても、durability syscallの実行証拠にはなりません。これは観測semanticsと実operationの差として高リスクです。明示的な永続化が必要なら`sync_all`を呼びます。
 
 ### 4.7 walkthrough 16: leak counter
 <!-- walkthrough -->
 
-File構築時に`FileHandleGuard::new()`がAtomic counterを増やし、guard Dropで減らします。counterはOS handle tableを直接数えるのではなく、このwrapperを通ったlive owner数です。`std::fs::File`を直接使うconsumerやcloneされたraw handleは含まれません。
+File構築時に`FileHandleGuard::new()`がAtomic counterを増やし、guardのDrop時に減らします。counterはOS handle tableを直接数えるのではなく、このwrapperを通ったlive owner数を数えます。`std::fs::File`を直接使うconsumerやcloneされたraw handleは含まれません。
 
 ## 5. Reader/Writerのprogress contract
 
@@ -242,7 +242,7 @@ stateDiagram-v2
     NeedBytes --> Failed: Err
 ```
 
-Writerの`write_all`も同じ発想で、partial writeならsliceを進めます。空でないsliceに`write`が0を返したときだけ`WriteZero`で止めます。errorにはそれまでの`total_written`をcontextへ上書きします。
+Writerの`write_all`も同じ発想で、partial writeならsliceを進めます。空でないsliceに対して`write`が0を返したときだけ`WriteZero`で止めます。error時には、それまでの`total_written`をcontextに上書きします。
 
 ```mermaid
 stateDiagram-v2
@@ -261,34 +261,34 @@ custom readerが毎回最大2byteを返しても、`read_exact([0;4])`は二回r
 ### 5.2 walkthrough 18: premature EOF
 <!-- walkthrough -->
 
-2byteしかないreaderへ4byte bufferを渡すと、最初に2、次に0が返ります。生成される`UnexpectedEof`は`IoError::new`だけで、read helperのpath/capability/effect contextを自動では引き継がありません。この便宜errorは詳細が薄いです。
+2byteしかないreaderへ4byte bufferを渡すと、最初に2、次に0が返ります。生成される`UnexpectedEof`は`IoError::new`だけで作られ、read helperのpath/capability/effect contextを自動では引き継ぎません。この便宜的なerrorは詳細が薄いです。
 
 ### 5.3 walkthrough 19: read_to_endのmemory
 <!-- walkthrough -->
 
-8KiB capacityのVecと8KiB stack chunkを使い、EOFまで伸長します。入力上限はないです。untrusted streamを読むとmemory budgetを越え得ます。commentはmem effect計測を述べるが、このmethod自身は`record_buffer_allocation`を呼ばず、underlying readのI/O effectも成功時にconsumeされます。commentと実観測の強さを分けます。
+8KiB capacityのVecと8KiB stack chunkを使い、EOFまで伸長します。入力上限はありません。untrusted streamを読むとmemory budgetを超え得ます。commentではmem effect計測について述べていますが、このmethod自身は`record_buffer_allocation`を呼ばず、underlying readのI/O effectも成功時にconsumeされます。commentと実観測の強さを分けます。
 
 ### 5.4 walkthrough 20: zero writer
 <!-- walkthrough -->
 
-writerが最初から0を返すと、`write_all`は`WriteZero`、operation `write_all`、bytes_processed=0を返します。二回目で0なら、それまでの値を残します。zeroはbusy loopを防ぐprotocol violationとして扱われます。
+writerが最初から0を返すと、`write_all`は`WriteZero`、operation `write_all`、bytes_processed=0を返します。二回目で0なら、それまでの値を残します。0が返ることは、busy loopを防ぐためにprotocol violationとして扱われます。
 
 ### 5.5 walkthrough 21: write_bytesの所有
 <!-- walkthrough -->
 
-`write_bytes(&mut self, bytes: Bytes)`はBytesを値で受け取るが、内部ではsliceを一回writeするだけです。partial writeでも残りを返さず、戻り値は書けた数です。全部必要なら`write_all_bytes`を使います。型をmoveしたことと、全contentを転送したことは別です。
+`write_bytes(&mut self, bytes: Bytes)`はBytesを値で受け取りますが、内部ではsliceを一回writeするだけです。partial writeでも残りを返さず、戻り値は書き込めた数です。全部書き込む必要があれば`write_all_bytes`を使います。型をmoveしたことと、全contentを転送したことは別です。
 
 ### 5.6 flushのguard
 
-blanket `Writer::flush`はwrite capabilityを再検証しません。`record_io_operation(0)`だけを行って標準flushを呼びます。任意の`T: Write`へ最初のoperationとしてflushだけ呼べるので、write guardが必ず先行するとは限りません。現行契約の非対称点です。
+blanket `Writer::flush`はwrite capabilityを再検証しません。`record_io_operation(0)`だけを行って標準flushを呼びます。任意の`T: Write`に対して最初のoperationとしてflushだけを呼べるので、write guardが必ず先行するとは限りません。現行契約の非対称点です。
 
 <a id="io-reader-writer-copy-buffer"></a>
 
 ### 現行補足――Cycle 5追補: EOFまで読むAPIにもresource contractがある {#cycle5-v15-bounded-reads}
 
-`read_to_end`は便利だが、EOFが来るまで`Vec`を増やすというresource policyを暗黙に持ちます。file sizeが既知とは限らず、pipeやsocketは終了しないこともあります。現行`Reader::read_to_end`は既定16 MiBを上限にし、明示的な`read_to_end_with_limit(max_bytes)`へ委譲します。chunkを追加する前に`buffer.len().checked_add(read)`を行い、算術overflowと上限超過を`IoErrorKind::LimitExceeded`へします。上限ちょうどは成功し、上限+1は部分`Bytes`を返しません。
+`read_to_end`は便利ですが、EOFが来るまで`Vec`を増やすというresource policyを暗黙に持ちます。file sizeが既知とは限らず、pipeやsocketは終了しないこともあります。現行の`Reader::read_to_end`は既定16 MiBを上限とし、明示的な`read_to_end_with_limit(max_bytes)`へ委譲します。chunkを追加する前に`buffer.len().checked_add(read)`を行い、算術overflowと上限超過を`IoErrorKind::LimitExceeded`に変換します。上限ちょうどは成功し、上限+1は部分`Bytes`を返しません。
 
-行読み取りも同じ問題を持ちます。改行なしの巨大入力は内部bufferが4 KiBでも`line_buffer`へ累積されます。`BufferedReader`は既定1 MiBの`max_line_bytes`を保持し、`with_max_line_bytes`で明示変更できます。newlineが現在chunkにあるbranchと、chunk全体を継ぎ足すbranchの両方で、extendより前に累積長を検査します。0 byte上限は設定ミスとして`InvalidInput`になります。
+行読み取りも同じ問題を持ちます。改行なしの巨大入力は、内部bufferが4 KiBでも`line_buffer`へ累積されます。`BufferedReader`は既定1 MiBの`max_line_bytes`を保持し、`with_max_line_bytes`で明示的に変更できます。newlineが現在のchunkにあるbranchと、chunk全体を継ぎ足すbranchの両方で、extendより前に累積長を検査します。0 byteの上限は設定ミスとして`InvalidInput`になります。
 
 新しい`LimitExceeded`はnative I/O ADTにも渡ります。既存variantのtag 0〜10を動かすとABI consumerの意味が変わるため、新variantは末尾tag 11へ追加しました。文字列codeは`io.limit_exceeded`です。ここにはbuffer pool全体のquotaや、自動でdiskへspillするpolicyは含まれません。一操作の返却値を有限にする契約と、process全体のmemory accountingは別のownerを持ちます。
 
@@ -298,9 +298,9 @@ blanket `Writer::flush`はwrite capabilityを再検証しません。`record_io_
 
 ### 現行補足――RNDPECH追補: TcpStreamをReader/Writer意味論へ接続する
 
-TCP facadeの`read`は上限1〜16 MiBで一回のreadを行い、要求数未満を成功、peer終了を空BytesのEOFとして返します。`write`は一回で受理したbyte数を返し、callerがpartial writeの残量を進めます。`shutdown(Read|Write|Both)`は方向別終了、`close`はhandle lifetime終了です。
+TCP facadeの`read`は上限1〜16 MiBで一回のreadを行い、要求数未満でも成功とし、peer終了を空BytesのEOFとして返します。`write`は一回で受理したbyte数を返し、callerがpartial writeの残量を進めます。`shutdown(Read|Write|Both)`は方向別の終了、`close`はhandle lifetimeの終了です。
 
-この意味論は`std.io`のpartial I/O原則と整合するが、TcpStreamそのものを汎用Reader/Writer trait実装へ昇格したわけではありません。would-block scheduler、非同期cancel、全socket optionはdeferredであり、現行証拠は同期native loopbackに限定します。
+この意味論は`std.io`のpartial I/O原則と整合しますが、TcpStreamそのものを汎用Reader/Writer trait実装へ昇格したわけではありません。would-block scheduler、非同期cancel、全socket optionはdeferredであり、現行証拠は同期native loopbackに限定します。
 
 ## 6. copyとTLS 64KiB buffer
 
@@ -318,7 +318,7 @@ loop {
 Ok(total)
 ```
 
-`IoCopyBuffer::lease`はTLS Vec poolを検索し、`len() >= min_capacity`の最初のbufferを`swap_remove`します。見つからなければ`Vec::with_capacity`し、その後`resize(min_capacity, 0)`でlengthを確保します。Drop時、poolが8本未満なら全byteをzero fillして返します。8本以上ならpoolへ返さず通常Dropします。
+`IoCopyBuffer::lease`はTLS Vec poolを検索し、`len() >= min_capacity`の最初のbufferを`swap_remove`します。見つからなければ`Vec::with_capacity`を呼び、その後`resize(min_capacity, 0)`でlengthを確保します。Drop時、poolが8本未満なら全byteをzero fillして返します。8本以上ならpoolへ返さず通常どおりDropします。
 
 ```mermaid
 flowchart TD
@@ -335,31 +335,31 @@ flowchart TD
 ### 6.1 walkthrough 22: buffer reuse
 <!-- walkthrough -->
 
-同じthreadでcopyを二回順番に行うと、最初のbufferはzero化されpoolへ戻り、二回目が再利用できます。別threadからは見えません。capacityが大きいbufferを小さいrequestへ使うと`len`も大きいままなので、BufferedReaderのcapacity getterは要求値より大きくなり得ます。
+同じthreadでcopyを二回順番に行うと、最初のbufferはzero化されてpoolへ戻り、二回目のcopyで再利用できます。別threadからは見えません。capacityが大きいbufferを小さいrequestへ使うと`len`も大きいままなので、BufferedReaderのcapacity getterが返す値は要求値より大きくなり得ます。
 
 ### 6.2 walkthrough 23: pool上限
 <!-- walkthrough -->
 
-九つのbufferを同時leaseして逆順にdropすると、最初の八本がpoolへ入り、九本目は捨てられます。上限は総memory byteではなく本数です。1MiB buffer八本ならthreadあたり約8MiBを保持し得ます。全thread合計の上限はないです。
+九つのbufferを同時にleaseして逆順にdropすると、最初の八本がpoolへ入り、九本目は捨てられます。上限は総memory byteではなく本数です。1MiB buffer八本ならthreadあたり約8MiBを保持し得ます。全thread合計の上限はありません。
 
 ### 6.3 walkthrough 24: zero fillの意味
 <!-- walkthrough -->
 
-poolへ戻るbufferだけは全lengthを0にするため、次operationへ旧file contentが残りにくいです。poolが満杯で破棄されるbufferはzero fillせずallocatorへ返します。これはmemory sanitizationの完全保証ではなく、再利用pool内部のdata hygieneです。
+poolへ戻るbufferだけは全lengthを0にするため、次のoperationへ旧file contentが残りにくくなります。poolが満杯で破棄されるbufferはzero fillせずallocatorへ返します。これはmemory sanitizationの完全保証ではなく、再利用pool内部のdata hygieneです。
 
 ### 6.4 walkthrough 25: copy_runtime_bridge_paths
 <!-- walkthrough -->
 
-path-to-path helperはread、write、permission modifyを先にguardし、標準Fileを直接open/createします。その後`copy`し、destination flush、permission同期へ進みます。source/destination contextをoperation名で再割当てします。Rust `io::File` wrapperではなく`StdFile`を使うので`FileHandleGuard` counterには現れません。
+path-to-path helperはread、write、permission modifyを先にguardし、標準Fileを直接open/createします。その後`copy`を行い、destinationのflush、permission同期へ進みます。source/destination contextをoperation名で再割当てします。Rustの`io::File` wrapperではなく`StdFile`を使うため、`FileHandleGuard` counterには現れません。
 
 ### 6.5 walkthrough 26: permission同期失敗
 <!-- walkthrough -->
 
-byte copyとflushが成功した後、source metadata取得またはdestination permission設定が失敗すると関数全体はErrになります。しかしdestination fileとcopied bytesは既に存在し得ます。transactional rollbackはないです。callerは「Errなら何も変わっていない」と仮定してはなりません。
+byte copyとflushが成功した後、source metadata取得またはdestination permission設定が失敗すると、関数全体はErrになります。しかしdestination fileとcopied bytesは既に存在し得ます。transactional rollbackはありません。callerは「Errなら何も変わっていない」と仮定してはなりません。
 
 ## 7. BufferedReaderの二つのbuffer
 
-`BufferedReader<R>`はinner reader、`IoCopyBuffer`、`start`、`end`、`IoContext`を所有します。内部bufferの未消費領域は半開区間`start..end`です。`available = end.saturating_sub(start)`、consumeは要求量とavailableの小さい方だけ進め、完全消費時にstart/endを0へ戻します。リングbufferではなく、空になったら先頭からrefillするlinear bufferです。
+`BufferedReader<R>`はinner reader、`IoCopyBuffer`、`start`、`end`、`IoContext`を所有します。内部bufferの未消費領域は半開区間`start..end`です。`available = end.saturating_sub(start)`とし、consumeは要求量とavailableの小さい方だけ進め、完全消費時にstart/endを0へ戻します。リングbufferではなく、空になったら先頭からrefillするlinear bufferです。
 
 constructorは要求capacityを4KiB以上へ切り上げ、1MiB超なら拒否します。0を指定しても4KiBになります。buffered capabilityを先にguardし、mem allocation effectを記録し、TLS snapshotをcontextへ移します。poolからより大きいVecを再利用した場合、context capacityはnormalize値で初期化された後、実buffer `len()`でusage updateされるので最終値は実lease長になります。
 
@@ -381,12 +381,12 @@ flowchart LR
 ### 7.2 walkthrough 28: capacity 1MiB+1
 <!-- walkthrough -->
 
-上限超過はcapability guardより前に`normalize_capacity`で`InvalidInput`になります。context operationは`buffered_reader`、capabilityはbuffered IOだが、TLS effectを消費していません。この失敗が前のoperation effectを誤って引き継ぐかどうかは、error contextがfixed empty labelsなので引き継がありません。
+上限超過はcapability guardより前に`normalize_capacity`で`InvalidInput`になります。context operationは`buffered_reader`、capabilityはbuffered IOですが、TLS effectを消費していません。error contextはfixed empty labelsなので、この失敗が前のoperation effectを誤って引き継ぐことはありません。
 
 ### 7.3 walkthrough 29: direct read
 <!-- walkthrough -->
 
-callerが100byte bufferへreadし、内部availableが4096なら100byteだけcopyしてstartを100進めます。inner readerは呼ばれません。この成功に新しいI/O effectはないが、contextには最後のrefill時effectが残っています。API call単位とOS call単位を分けるbufferingの本質です。
+callerが100byte bufferへreadし、内部availableが4096なら100byteだけcopyしてstartを100進めます。inner readerは呼ばれません。この成功に新しいI/O effectはありませんが、contextには最後のrefill時のeffectが残っています。API call単位とOS call単位を分けるbufferingの本質です。
 
 ### 7.4 walkthrough 30: CRLF
 <!-- walkthrough -->
@@ -401,12 +401,12 @@ buffer先頭がLFならpositionは0、何もappendせず1byte consumeし、空St
 ### 7.6 walkthrough 32: bufferを跨ぐ長行
 <!-- walkthrough -->
 
-改行なしの4KiB chunkを何度も読むと、各chunkを`line_buffer`へcopyします。内部buffer再利用でsyscall bufferは固定だが、返却するowned lineのVecは行長まで成長します。1MiB capacity上限は一行長の上限ではありません。untrusted single-line inputには別budgetが要ります。
+改行なしの4KiB chunkを何度も読むと、各chunkを`line_buffer`へcopyします。内部buffer再利用によりsyscall bufferは固定ですが、返却するowned lineのVecは行長まで成長します。1MiB capacity上限は一行長の上限ではありません。untrusted single-line inputには別budgetが要ります。
 
 ### 7.7 walkthrough 33: invalid UTF-8 line
 <!-- walkthrough -->
 
-line delimiterまでbyteを消費した後に`String::from_utf8`が失敗します。Errを返しても該当line bytesは内部readerから既に消費済みで、retryして別strategyへ切り替えるAPIはないです。contextはbuffered readerのcloneだがinvalid offsetを専用fieldに持ちません。
+line delimiterまでbyteを消費した後に`String::from_utf8`が失敗します。Errを返しても該当line bytesは内部readerから既に消費済みであり、retryして別strategyへ切り替えるAPIはありません。contextはbuffered readerのcloneですが、invalid offsetを専用fieldに持ちません。
 
 <a id="io-buffered-context-diagnostic"></a>
 
@@ -414,7 +414,7 @@ line delimiterまでbyteを消費した後に`String::from_utf8`が失敗しま�
 
 `IoContext`はerror messageの補助文字列ではなく、operationを中心にした構造化snapshotです。operation/helper/capabilityは`&'static str`、pathはowned standard PathBuf、bytesはoptional u64、timestampはfeatureに応じた値、effectはcopy、buffer/watch/globはowned statsです。static文字列に限定したことで任意plugin operation名を直接格納できない一方、cloneが軽く、danglingしません。
 
-`BufferStats`はcapacity、fill、last fill timestamp、`GlobStats`はpattern/offending path、`WatchStats`はqueue size/delayを持ちます。sizeはu32へclampされるため、4GiB超の論理値は上限へ飽和します。timestampは更新時点の観測であり、OS event発生時刻そのものとは限りません。
+`BufferStats`はcapacity、fill、last fill timestampを、`GlobStats`はpattern/offending pathを、`WatchStats`はqueue size/delayを持ちます。sizeはu32へclampされるため、4GiB超の論理値は上限へ飽和します。timestampは更新時点の観測であり、OS event発生時刻そのものとは限りません。
 
 `IoError`はkind、message、optional path、boxed context、platform、featureを所有します。source `std::io::Error`そのものは保持せず、kindと文字列へ変換します。`Error::source()`で元OS error chainを辿る設計ではありません。kind mappingは多数のstd kindを11分類へ圧縮します。AlreadyExistsなどはInvalidInputになります。
 
@@ -433,32 +433,32 @@ flowchart TD
 ### 8.1 walkthrough 34: operation code selection
 <!-- walkthrough -->
 
-InvalidInputでもoperationが`watch.limits`なら`contains("watch")`で`io.watcher_error`になります。`buffered_reader`は`buffer`と`read`を含むので`io.read_error.buffered`になります。`file.sync_all`はmatch対象が`sync_all`ではなくoperationが`file.sync_all`なので、`contains("write")`せず、`matches!(operation, "sync_all"...)`にも一致しません。default kind codeへ落ちます。commentが意図するsync write codeと実文字列の差を検査すべき箇所です。
+InvalidInputでもoperationが`watch.limits`なら`contains("watch")`で`io.watcher_error`になります。`buffered_reader`は`buffer`と`read`を含むので`io.read_error.buffered`になります。`file.sync_all`では、operationが`sync_all`ではなく`file.sync_all`であるため、`contains("write")`に該当せず、`matches!(operation, "sync_all"...)`にも一致しません。default kind codeへ落ちます。commentが意図するsync write codeと実文字列の差を検査すべき箇所です。
 
 ### 8.2 walkthrough 35: path precedence
 <!-- walkthrough -->
 
-IoError自身のpathがあればcontext pathより優先します。watcher backend errorが`with_path`で直接pathを付ける場合と、File errorがcontextへpathを持つ場合を統一表示するためです。同じerrorへ異なるpathを二箇所から入れるとouter pathが勝ちます。
+IoError自身のpathがあれば、context pathより優先します。watcher backend errorが`with_path`で直接pathを付ける場合と、File errorがcontextにpathを持つ場合を統一して表示するためです。同じerrorへ異なるpathを二箇所から入れると、outer pathが優先されます。
 
 ### 8.3 walkthrough 36: audit key flattening
 <!-- walkthrough -->
 
-extensionsでは`io` objectの下にbuffer/watch/glob objectを置きます。auditでは`io.buffer.capacity`、`io.watch.delay_ns`のようにflat keyへ展開します。consumerは二形式を混同できません。effect全fieldも`io.effects.*`へ複製され、schema追加時は両encoderを更新する必要があります。
+extensionsでは`io` objectの下にbuffer/watch/glob objectを置きます。auditでは`io.buffer.capacity`、`io.watch.delay_ns`のようにflat keyへ展開します。consumerは二形式を混同できません。effectの全fieldも`io.effects.*`へ複製され、schema追加時は両方のencoderを更新する必要があります。
 
 ### 8.4 walkthrough 37: bridge stage join
 <!-- walkthrough -->
 
-context capabilityが`io.fs.read`なら`attach_bridge_stage_metadata`がprocess registryから最新probeを探します。errorが別threadで作られた場合もregistryは共有されます。一方、capability名のprobeがまだない、またはclearされたならstage keyは欠けます。metadata存在を常に仮定しません。
+context capabilityが`io.fs.read`なら、`attach_bridge_stage_metadata`がprocess registryから最新のprobeを探します。errorが別threadで作られた場合もregistryは共有されます。一方、capability名のprobeがまだない場合やclearされた場合はstage keyが欠けます。そのため、metadataの存在を常に仮定しません。
 
 ### 8.5 error contextの上書き
 
-`with_context`は既存contextを置換し得て、`map_context`は存在時だけ変換します。helperがouter layerで`copy`へ変わるとinner operation/pathをどう保持するかはcall site次第です。error enrichmentは単調にfieldが増えるだけではなく、責務境界で再解釈されます。
+`with_context`は既存contextを置換し得る一方、`map_context`は既存contextが存在するときだけ変換します。helperがouter layerで`copy`へ変わる場合、inner operation/pathをどう保持するかはcall site次第です。error enrichmentは単調にfieldが増えるだけではなく、責務境界で再解釈されます。
 
 <a id="io-text-stream-unicode"></a>
 
 ## 9. UTF-8 text streamのincremental state
 
-V14でBytesとStringの型契約を読んです。本節ではbyte streamがvalid UTF-8のowned textへ変わる時間軸を追います。`decode_stream`はchunk Vec、pending buffer、output String、`total_consumed`、`bom_checked`、`reached_eof`を持ちます。UTF-8の1文字がchunk境界を跨ぐため、read一回ごとにStringへ変換してはなりません。`Utf8Error::error_len() == None`は「末尾が不完全で次byteを待てる」ことを示します。
+V14でBytesとStringの型契約を読みました。本節ではbyte streamがvalid UTF-8のowned textへ変わる時間軸を追います。`decode_stream`はchunk Vec、pending buffer、output String、`total_consumed`、`bom_checked`、`reached_eof`を持ちます。UTF-8の1文字がchunk境界を跨ぐため、read一回ごとにStringへ変換してはなりません。`Utf8Error::error_len() == None`は「末尾が不完全で次のbyteを待てる」ことを示します。
 
 ```mermaid
 stateDiagram-v2
@@ -472,56 +472,56 @@ stateDiagram-v2
     Decode --> Failed: invalid + Error
 ```
 
-decode開始時に`reset_io_effects`が現在threadの過去I/O effectを破棄します。その後underlying `Reader::read`自体が成功時snapshotをtakeして捨てるblanket implである場合、直後に`record_io_operation(read)`をもう一度呼び、text effectへmergeします。二重計数回避ではなく、readerの成功snapshotが外から見えないためdecode layerで再記録する設計です。
+decode開始時に`reset_io_effects`が現在threadの過去のI/O effectを破棄します。その後、underlyingの`Reader::read`自体が成功時のsnapshotをtakeして捨てるblanket implである場合は、直後に`record_io_operation(read)`をもう一度呼び、text effectへmergeします。これは二重計数の回避ではなく、readerの成功snapshotが外から見えないためdecode layerで再記録する設計です。
 
 ### 9.1 walkthrough 38: BOMが一byteずつ届く
 <!-- walkthrough -->
 
-Auto/Requireでbuffer長が3未満、EOFでなければ`bom_checked`はfalseのまま次readへ戻ります。`EF`、`BB`、`BF`が揃うと先頭三byteをdrainしてtrueになります。Ignoreでは最初からcheckedで、BOMは通常のU+FEFFとしてoutputへ残ります。
+Auto/Requireでbuffer長が3未満かつEOFでなければ、`bom_checked`はfalseのまま次のreadへ戻ります。`EF`、`BB`、`BF`が揃うと先頭3byteをdrainしてtrueになります。Ignoreでは最初からcheckedで、BOMは通常のU+FEFFとしてoutputへ残ります。
 
 ### 9.2 walkthrough 39: 空stream + Require
 <!-- walkthrough -->
 
-EOFかつbufferが空の場合、`handle_bom`はRequireでもerrorを返さずchecked=trueにします。その後空でbreakし、空Stringが成功します。commentの「BOM必須、欠落時error」と空streamの実挙動には例外があります。1byte以上の非BOMならmissing errorになります。
+EOFかつbufferが空の場合、`handle_bom`はRequireでもerrorを返さずchecked=trueにします。その後、空のままbreakして空Stringで成功します。commentにある「BOM必須、欠落時error」という説明に対し、空streamの実挙動は例外となっています。1byte以上の非BOM入力であればmissing errorになります。
 
 ### 9.3 walkthrough 40: BOM prefixだけでEOF
 <!-- walkthrough -->
 
-入力が`EF BB`で終わるとRequire branchのreached_eofかつnonemptyでmissing BOM errorになります。Autoならchecked=trueにした後、pending bytesをUTF-8不完全末尾としてErrorまたはReplaceへ渡します。同じbyte列でもBOM policyとinvalid policyの二段判断になります。
+入力が`EF BB`で終わると、Require branchではreached_eofかつnonemptyの条件によりmissing BOM errorになります。Autoならchecked=trueにした後、pending bytesを不完全なUTF-8末尾としてErrorまたはReplaceへ渡します。同じbyte列でも、BOM policyとinvalid policyの二段階で判断されます。
 
 ### 9.4 walkthrough 41: emojiを二chunkに分ける
 <!-- walkthrough -->
 
-🙂の4byteを2+2で読みます。最初の`from_utf8`はerror_len=None、consumed 0、needs_more=trueなのでbufferを保持します。二回目で4byte揃い、valid suffixとしてoutputへappendします。`total_consumed`はbufferからdrainしたbyteだけ増えます。
+🙂の4byteを2+2で読みます。最初の`from_utf8`はerror_len=None、consumed 0、needs_more=trueとなるためbufferを保持します。二回目で4byteが揃い、valid suffixとしてoutputへappendします。`total_consumed`はbufferからdrainしたbyte数だけ増えます。
 
 ### 9.5 walkthrough 42: invalid byte + Error
 <!-- walkthrough -->
 
-valid prefixの後にFFがあるとprefixをoutputへ移し、次iterationのvalid_up_to=0、error_len=Some(1)でUnicode eventを記録します。Error strategyは`total_consumed + consumed`をbyte offsetにした`InvalidUtf8`、phase `io.decode`を返します。partial outputは返しません。
+valid prefixの後にFFがあると、prefixをoutputへ移し、次のiterationでvalid_up_to=0、error_len=Some(1)となりUnicode eventを記録します。Error strategyでは、`total_consumed + consumed`をbyte offsetにした`InvalidUtf8`（phase `io.decode`）を返します。partial outputは返しません。
 
 ### 9.6 walkthrough 43: invalid byte + Replace
 <!-- walkthrough -->
 
-同じFFでU+FFFDを一つpushし、error_len分だけ進みます。複数invalid byteが一つのerror_lenとして報告されればreplacementも一つです。lossy decodeはbyte単位一対一置換ではありません。
+同じFFに対してU+FFFDを一つpushし、error_len分だけ進みます。複数のinvalid byteが一つのerror_lenとして報告されれば、replacementも一つです。lossy decodeはbyte単位の一対一置換ではありません。
 
 ### 9.7 walkthrough 44: incomplete suffix + Replace
 <!-- walkthrough -->
 
-EOFでbufferが残りneeds_moreならUnicode eventへ残byte数を記録し、ReplaceはU+FFFDを一つpushしてbufferをclearします。2byte不足でもreplacementは一ちます。Errorならoffsetはpending suffixの開始位置です。
+EOFでbufferが残りneeds_moreであれば、Unicode eventへ残byte数を記録し、ReplaceではU+FFFDを一つpushしてbufferをclearします。2byte不足でもreplacementは一つです。Errorならoffsetはpending suffixの開始位置です。
 
 ### 9.8 walkthrough 45: encode chunkが文字境界を切る
 <!-- walkthrough -->
 
-`encode_stream`はvalid StrのUTF-8 bytesを固定byte数でsliceします。slice indexはoffset+chunk_sizeで、chunk_sizeは任意256以上です。UTF-8文字の途中でも`&bytes[offset..end]`はbyte sliceなのでpanicせず、Writerへ断片を渡せます。受信側がstreamとして再構成すれば正しいです。各writeがtext character境界である保証はないです。
+`encode_stream`はvalid StrのUTF-8 bytesを固定byte数でsliceします。slice indexはoffset+chunk_sizeで、chunk_sizeは256以上の任意の値です。UTF-8文字の途中でも`&bytes[offset..end]`はbyte sliceなのでpanicせず、Writerへ断片を渡せます。受信側がstreamとして再構成すれば正しい結果になります。各writeがtext character境界である保証はありません。
 
 ### 9.9 walkthrough 46: empty encode
 <!-- walkthrough -->
 
-textが空でもinclude_bomなら先にBOMを書き、その後flushします。BOMなしでもflushは呼びます。flush errorはEncodeFailureへ変換されます。`UnexpectedEof` kindだけはphaseを`io.decode.eof`へ上書きするが、encode errorでUnexpectedEofでも同じ条件によりdecode.eofになるため、phase判定の非対称riskがあります。
+textが空でもinclude_bomなら先にBOMを書き、その後flushします。BOMなしでもflushは呼びます。flush errorはEncodeFailureへ変換されます。`UnexpectedEof` kindだけはphaseを`io.decode.eof`へ上書きしますが、encode errorでUnexpectedEofが起きた場合でも同じ条件によりdecode.eofになるため、phase判定に非対称なriskがあります。
 
 ### 9.10 I/O error source
 
-`map_io_error`はIoErrorをUnicodeErrorのsourceとして保持します。messageにはoperationとbytes_processedを複製します。V14のUnicodeError source chainが実際に使われる代表例です。ただし成功時effect mergeとfailure時mergeの順序に依存し、他のI/O operationが同threadでinterleaveするとsnapshot境界が曖昧になります。
+`map_io_error`はIoErrorをUnicodeErrorのsourceとして保持します。messageにはoperationとbytes_processedを複製します。V14のUnicodeError source chainが実際に使われる代表例です。ただし、成功時のeffect mergeとfailure時のmergeの順序に依存しており、他のI/O operationが同threadでinterleaveするとsnapshot境界が曖昧になります。
 
 <a id="io-scope-env-audit"></a>
 
@@ -537,17 +537,17 @@ stateDiagram-v2
     Released --> Dropped: value owned by caller
 ```
 
-`with_file`はmodeをFileOptionsへ変換してFileを作り、callbackへ`&mut File`を渡します。callbackがErrでもFile localはscopeを抜けてDropします。`with_temp_dir`は一意pathをcreateし、`TempDirGuard`をcallbackへ渡し、終了時にrecursive deleteします。panic unwindでもDropは走るが、process abortでは保証されません。
+`with_file`はmodeをFileOptionsへ変換してFileを作り、callbackへ`&mut File`を渡します。callbackがErrを返してもFileのlocal変数はscopeを抜けるとDropします。`with_temp_dir`は一意なpathをcreateして`TempDirGuard`をcallbackへ渡し、終了時にrecursive deleteします。panic unwindでもDropは走りますが、process abortでは保証されません。
 
 ### 10.1 walkthrough 47: ScopeGuardの通常Drop
 <!-- walkthrough -->
 
-value=temporary handle、callback=closeを入れます。scope終了でon_dropとvalueをtakeし、callbackへmoveします。callback内部がpanicすればDrop中panicになります。既にunwind中ならdouble panicでabortし得るため、cleanup callbackはpanicしない設計が望ましいです。
+value=temporary handle、callback=closeを入れます。scope終了時にon_dropとvalueをtakeし、callbackへmoveします。callback内部でpanicすればDrop中のpanicになります。既にunwind中ならdouble panicでabortし得るため、cleanup callbackはpanicしない設計が望ましいです。
 
 ### 10.2 walkthrough 48: into_inner
 <!-- walkthrough -->
 
-callbackを破棄してvalueを取り出すので、resource responsibilityがcallerへ移ります。leakではなく明示的disarmだが、callerがcleanupを忘れる可能性は増えます。API名だけでなくownership transferとして読みます。
+callbackを破棄してvalueを取り出すので、resource responsibilityがcallerへ移ります。leakではなく明示的なdisarmですが、callerがcleanupを忘れる可能性は増えます。API名だけでなくownership transferとして読みます。
 
 ### 10.3 walkthrough 49: with_file callback失敗
 <!-- walkthrough -->
@@ -557,16 +557,16 @@ callbackがIoErrorを返すとそのerrorがそのまま返ります。File Drop
 ### 10.4 walkthrough 50: temp directory cleanup失敗
 <!-- walkthrough -->
 
-`TempDirGuard::drop`は`let _ = remove_dir_all`でerrorを捨てます。callbackはOkでもdirectoryが残り得ます。一方ResourceGuardはその後dropしてcounterを減らすので、leak trackerは0でもdisk resourceが残る可能性があります。counterはwrapper lifetime、cleanup成功、OS resource存在を同一視しません。
+`TempDirGuard::drop`は`let _ = remove_dir_all`でerrorを捨てます。callbackがOkでもdirectoryが残り得ます。一方、ResourceGuardはその後dropしてcounterを減らすので、leak trackerは0でもdisk resourceが残る可能性があります。counterはwrapper lifetime、cleanupの成功、OS resourceの存在を同一視しません。
 
 ### 10.5 walkthrough 51: unique temp path
 <!-- walkthrough -->
 
-`env::temp_dir()`へsanitized prefix、process id、AtomicU64 suffixを結合します。slash/backslashだけをunderscoreへ変えます。異processではpidが区別し、同processではcounterが区別するが、古いprocessの残骸やcounter再起動と競合した場合のcreate raceはOS resultで検出します。
+`env::temp_dir()`へsanitized prefix、process id、AtomicU64 suffixを結合します。slash/backslashだけをunderscoreへ変えます。異なるprocessではpidで区別し、同一processではcounterで区別しますが、古いprocessの残骸やcounter再起動と競合した場合のcreate raceはOS resultで検出します。
 
 ### 10.6 environment snapshot
 
-`time_env_snapshot`は`TZ`、次に`LC_TIME`、なければ`LANG`を読みます。trim後空ならNone、non-Unicodeも`env::var` errorとしてNoneへ畳みます。snapshotは取得時のowned Stringで、後からenvironmentを変えても更新されません。environment mutation自体はprocess-globalであり、並列testでset/removeするとraceします。
+`time_env_snapshot`は`TZ`、次に`LC_TIME`、なければ`LANG`を読みます。trim後に空ならNoneとし、non-Unicodeも`env::var` errorとしてNoneへ畳みます。snapshotは取得時のowned Stringで、後からenvironmentを変えても更新されません。environment mutation自体はprocess-globalであり、並列testでset/removeするとraceします。
 
 ### 10.7 walkthrough 52: LC_TIMEが空
 <!-- walkthrough -->
@@ -580,7 +580,7 @@ LC_TIME="  "はNoneになり、`or_else`によりLANGへfallbackします。LC_T
 ### 10.9 walkthrough 53: duration overflow
 <!-- walkthrough -->
 
-duration nanosecondsをu64へ`try_from`し、失敗時u64::MAXへ飽和します。millisecondsは`as u64`であるが`std::time::Duration`は非負、極端値では下位bitへのcast semanticsに注意が要ります。recordは精密計測器というより有限JSON schemaへの投影です。
+duration nanosecondsをu64へ`try_from`し、失敗時はu64::MAXへ飽和します。millisecondsは`as u64`で変換します。`std::time::Duration`は非負ですが、極端値では下位bitへのcast semanticsに注意が要ります。recordは精密計測器というより有限JSON schemaへの投影です。
 
 ### 10.10 walkthrough 54: wall clockがepoch前
 <!-- walkthrough -->
@@ -610,7 +610,7 @@ flowchart TD
 ### 11.1 walkthrough 55: nonexistent path
 <!-- walkthrough -->
 
-path canonicalizeは失敗して元値を残し、続くexists checkでInvalidInputになります。capability guardより前なので、権限不足より入力不在が先に報告されます。security policyが「存在を漏らしたくない」場合には順序が情報leakになり得ます。
+path canonicalizeは失敗して元値を残し、続くexists checkでInvalidInputになります。capability guardより前なので、権限不足より入力不在が先に報告されます。「存在を漏らしたくない」というsecurity policyの場合には、この順序が情報leakになり得ます。
 
 ### 11.2 walkthrough 56: default watch
 <!-- walkthrough -->
@@ -620,7 +620,7 @@ path canonicalizeは失敗して元値を残し、続くexists checkでInvalidIn
 ### 11.3 walkthrough 57: rate limit 0
 <!-- walkthrough -->
 
-`Some(0)`はuses_resource_limits=trueなのでcapabilityを要求するが、RateLimiter constructorでは`filter(|v| *v > 0)`によりNoneへ変わり、実際は無制限になります。0を「全event拒否」と読むと逆になります。validationで拒否もされません。
+`Some(0)`ではuses_resource_limits=trueになるためcapabilityを要求するが、RateLimiter constructorでは`filter(|v| *v > 0)`によりNoneへ変わり、実際は無制限になります。0を「全event拒否」と読むと逆になります。validationでも拒否されません。
 
 ### 11.4 walkthrough 58: poll backend
 <!-- walkthrough -->
@@ -630,11 +630,11 @@ environment `REML_WATCHER_BACKEND=poll`がcase-insensitiveに一致すると100m
 ### 11.5 walkthrough 59: backend callback
 <!-- walkthrough -->
 
-notify callbackはqueue depthを先にincrementし、InstantとResultをchannelへsendします。send失敗時だけdecrementします。event payloadのpath数とは無関係にbackend callback一回を一queue itemと数えます。
+notify callbackはqueue depthを先にincrementし、InstantとResultをchannelへsendします。send失敗時だけdecrementします。event payloadのpath数とは無関係に、backend callback一回を一つのqueue itemと数えます。
 
 ## 12. watcher threadのevent loopとfilter
 
-thread loopはまずcommand channelをnonblocking確認し、次にevent channelを100ms timeoutで待ちます。event受信時にqueue depthをdecrementし、backend Errならdelay/queue metricsをIoErrorへ入れ、shared errorへ保存して終了します。成功eventはpathごとにdepth、exclude、kind、rateを評価し、許可されたものだけuser callbackへ同期送出します。
+thread loopはまずcommand channelをnonblockingで確認し、次にevent channelを100ms timeoutで待ちます。event受信時にqueue depthをdecrementし、backend Errならdelay/queue metricsをIoErrorへ入れ、shared errorへ保存して終了します。成功eventはpathごとにdepth、exclude、kind、rateを評価し、許可されたものだけuser callbackへ同期送出します。
 
 ```mermaid
 sequenceDiagram
@@ -659,7 +659,7 @@ notify `EventKind::Access`は`WatchEvent::from_kind`でNoneになり、callback/
 ### 12.2 walkthrough 61: rename
 <!-- walkthrough -->
 
-ModifyKind::NameはModified一種類へ畳みます。rename元とrename先がpathsに二つ含まれれば、各pathへModifiedを作り得ます。高水準enumにrename pairはないです。consumerがatomic renameを再構成できる保証はないです。
+ModifyKind::NameはModified一種類へ畳みます。rename元とrename先がpathsに二つ含まれれば、各pathへModifiedを作り得ます。高水準enumにrename pairはありません。consumerがatomic renameを再構成できる保証はありません。
 
 ### 12.3 walkthrough 62: exclude pattern
 <!-- walkthrough -->
@@ -679,17 +679,17 @@ event pathをcanonicalizeし、失敗時はparentだけcanonicalizeしてfilenam
 ### 12.6 walkthrough 65: slow callback
 <!-- walkthrough -->
 
-callbackはwatcher thread上で同期実行されます。500ms止まるとqueueが増え、次eventのdelayが大きくなります。rate limiterの`now`はevent処理開始時に一度取るため、一つのnotify Event内の複数pathは同じ時刻として数えます。callback panicはthreadをunwindさせるがshared errorへ変換されず、close時join panicがUnexpectedEofになります。
+callbackはwatcher thread上で同期実行されます。500ms止まるとqueueが増え、次のeventのdelayが大きくなります。rate limiterの`now`はevent処理開始時に一度取るため、一つのnotify Event内の複数pathは同じ時刻として数えます。callback panicはthreadをunwindさせるがshared errorへ変換されず、close時のjoin panicがUnexpectedEofになります。
 
 ### 12.7 effect snapshotの行方
 
-handle_eventは専用thread TLSへasync effectとwatch metricsを記録し、watch metricsだけ直後にtakeして捨てます。I/O effectはtakeしないのでthread内に蓄積するが、thread終了とともに消えます。外部からの主要な観測はaudit recorderです。
+handle_eventは専用threadのTLSへasync effectとwatch metricsを記録し、watch metricsだけ直後にtakeして捨てます。I/O effectはtakeしないのでthread内に蓄積するが、thread終了とともに消えます。外部からの主要な観測手段はaudit recorderです。
 
 ### 現行補足――Cycle 3追補: watcher burstとfilesystem transaction
 
 watcherのOS callbackは既定1024件の`sync_channel`へ`try_send`します。受理時だけqueue depthを残し、満杯ならdepthを戻してoverflow counterを増やします。workerはcounterを観測すると`OutOfMemory`分類のIO errorへ変換して停止し、`Watcher::close`が失敗を返します。coalesceやsilent dropを選ばないため、監視漏れを成功として扱いません。
 
-filesystem側では、PID名を事前確認して作る方式から、random create-new workspaceとdestination claimへ移ったということです。native artifactはcomplete markerとdirectory syncを持ち、backupが残った起動では新版markerの有無で新版採用か旧版復元を決めます。path文字列のcanonicalizeだけで競合を解決せず、「誰がclaimを持ち、どの状態がdurableか」をfileとdirectoryの状態として読みます。
+filesystem側では、PID名を事前確認して作る方式から、random create-new workspaceとdestination claimへ移りました。native artifactはcomplete markerとdirectory syncを持ち、backupが残った起動では新版markerの有無で新版採用か旧版復元を決めます。path文字列のcanonicalizeだけで競合を解決せず、「誰がclaimを持ち、どの状態がdurableか」をfileとdirectoryの状態として読みます。
 
 ## 13. close、audit ring、failure ownership
 
@@ -710,48 +710,48 @@ flowchart LR
 ### 13.1 walkthrough 66: explicit close
 <!-- walkthrough -->
 
-`watcher.close()`はselfをconsumeし、内部handle.closeを呼びます。return後にself Dropも走り、Dropから二回目closeが呼ばれるが、sender/JoinHandle/errorは既にtake済みなので通常Okになります。idempotenceはOption takeで作られます。
+`watcher.close()`はselfをconsumeし、内部のhandle.closeを呼びます。return後にselfのDropも走り、Dropから二回目のcloseが呼ばれますが、sender/JoinHandle/errorは既にtake済みなので通常はOkになります。idempotenceはOptionのtakeで実現されます。
 
 ### 13.2 walkthrough 67: handleが先にclose
 <!-- walkthrough -->
 
-clone handleがcloseするとthreadをjoinし、元Watcherはまだ値として存在するが監視は終わっています。元Watcherのaudit snapshotはstateに残るrecordを読めます。livenessとowner lifetimeは一致しません。
+cloneされたhandleがcloseするとthreadをjoinし、元のWatcherはまだ値として存在していますが、監視は終わっています。元のWatcherのaudit snapshotはstateに残るrecordを読めます。livenessとowner lifetimeは一致しません。
 
 ### 13.3 walkthrough 68: backend error
 <!-- walkthrough -->
 
-event channelでnotify Errを受けるとIoErrorをshared errorへ保存してthreadが終了します。callerがcloseするまでerrorは表面化しません。WatcherをDropだけするとclose resultを捨てるのでerrorは観測されません。reliabilityが必要なら明示closeを使います。
+event channelでnotify Errを受けると、IoErrorをshared errorへ保存してthreadが終了します。callerがcloseするまでerrorは表面化しません。WatcherをDropするだけだとclose resultを捨てるので、errorは観測されません。reliabilityが必要なら明示的なcloseを使います。
 
 ### 13.4 walkthrough 69: mutex poison
 <!-- walkthrough -->
 
-command/join/error mutexのlockは`expect`なのでpoison時panicします。backend errorはResult化されるが、internal synchronization failureはResultになりません。public `close`のErrors documentationより広いpanic boundaryがあります。
+command/join/error mutexのlockは`expect`なので、poison時にpanicします。backend errorはResult化されますが、internal synchronization failureはResultになりません。public `close`のErrors documentationより広いpanic boundaryがあります。
 
 ### 13.5 audit ring
 
-`WatcherEventRecorder`はbase pathsと`Arc<Mutex<State>>`を持ち、stateはtotal_eventsとVecDequeです。eventごとにtotalをsaturating_addし、capacity 64を越えたらfrontを捨てます。snapshotはrecent eventをcloneします。totalとrecent lengthは一致しなくてよいです。
+`WatcherEventRecorder`はbase pathsと`Arc<Mutex<State>>`を持ち、stateはtotal_eventsとVecDequeで構成されます。eventごとにtotalをsaturating_addし、capacity 64を超えたらfrontを捨てます。snapshotはrecent eventをcloneします。totalとrecent lengthは一致する必要はありません。
 
 ### 13.6 walkthrough 70: 100 event
 <!-- walkthrough -->
 
-100件delivery後、total_events=100、recentは最後の64件です。`is_empty`はtotalだけを見ます。JSON metadataには`io.watch.paths`、`events_total`、`events`を入れます。失われた先頭36件のdrop count専用fieldはないが、total-recent lengthから現在snapshotでは推測できます。
+100件のdelivery後、total_events=100となり、recentは最後の64件です。`is_empty`はtotalだけを見ます。JSON metadataには`io.watch.paths`、`events_total`、`events`を入れます。失われた先頭36件のdrop count専用fieldはありませんが、現在のsnapshotではtotalとrecent lengthの差から推測できます。
 
 ### 13.7 walkthrough 71: non-Unicode path
 <!-- walkthrough -->
 
-auditは`to_string_lossy`でpathをStringへします。Unixのinvalid UTF-8 bytesはU+FFFDへ置換され、異なるraw pathが同じ表示になる可能性があります。監査JSONはraw OS path identityのlossless証拠ではありません。
+auditは`to_string_lossy`でpathをStringへ変換します。Unixのinvalid UTF-8 bytesはU+FFFDへ置換され、異なるraw pathが同じ表示になる可能性があります。監査JSONはraw OS path identityのlosslessな証拠ではありません。
 
 ### 13.8 OS差を隠しすぎない
 
-supported platform checkはLinux/macOS/Windowsというcompile-time boolだけです。RecommendedWatcherのevent granularity、coalescing、rename、network filesystem対応は確認しません。current macOSのunit test成功を三platformのwatch semanticsへ一般化できません。
+supported platform checkはLinux/macOS/Windowsというcompile-time boolだけです。RecommendedWatcherのevent granularity、coalescing、rename、network filesystem対応は確認しません。現在のmacOSでのunit testの成功を、三つのplatformのwatch semanticsへ一般化することはできません。
 
 <a id="path-value-string-glob-security"></a>
 
 ## 14. PathBufとPathの所有/借用
 
-runtime `path::PathBuf`はstandard `PathBuf`を一fieldに所有するnewtype、`Path<'a>`はstandard `Path`を借用するviewです。textのString/Strと同様にowned/borrowedを型で分けるが、OS pathは必ずUTF-8ではありません。表示時には`Cow<str>`のlossy変換を使います。`PathBuf::from_std`は検証を行わず、`TryFrom<&str>`や`path(Str)`はempty/NULを拒否します。constructor経路によってinvariantが異なります。
+runtime `path::PathBuf`はstandard `PathBuf`を一つのfieldとして所有するnewtype、`Path<'a>`はstandard `Path`を借用するviewです。textのString/Strと同様にowned/borrowedを型で分けますが、OS pathは必ずしもUTF-8ではありません。表示時には`Cow<str>`のlossy変換を使います。`PathBuf::from_std`は検証を行わず、`TryFrom<&str>`や`path(Str)`はempty/NULを拒否します。constructor経路によってinvariantが異なります。
 
-pathの「正規化」も一種類ではありません。runtime value method `normalize()`はhost OSの`std::path::Component`を使います。`normalize_path_str(text, PathStyle::Windows)`はhostに関係なくWindows文字列規則を実装します。`fs::canonicalize`は実filesystemへ問い合わせsymlinkを解決します。三つを同じ操作として扱いません。
+pathの「正規化」も一種類ではありません。runtime value method `normalize()`はhost OSの`std::path::Component`を使います。`normalize_path_str(text, PathStyle::Windows)`はhostに関係なくWindowsの文字列規則を実装します。`fs::canonicalize`は実filesystemへ問い合わせてsymlinkを解決します。これら三つを同じ操作としては扱いません。
 
 ```mermaid
 flowchart TD
@@ -765,37 +765,37 @@ flowchart TD
 ### 14.1 walkthrough 72: empty path
 <!-- walkthrough -->
 
-`path(Str::from(""))`はPathErrorKind::Emptyになります。一方`PathBuf::new()`は空innerを作れます。public API自身が空pathを表現可能にしているため、「PathBufなら常に非空」はinvariantではありません。validation済みというdocは推奨construction pathの契約です。
+`path(Str::from(""))`はPathErrorKind::Emptyになります。一方、`PathBuf::new()`は空のinnerを作れます。public API自身が空pathを表現可能にしているため、「PathBufなら常に非空」はinvariantではありません。validation済みというdocは、推奨されるconstruction pathの契約です。
 
 ### 14.2 walkthrough 73: NUL
 <!-- walkthrough -->
 
-Rust StringはNULを含めるがOS path syscallの多くは拒否します。TryFromはbyte列に0があるかを検査し、NullByteとinvalid_inputを保持します。`from_std(OsString)`ならNULを含むplatform pathを未検証で包める可能性があります。
+Rust StringはNULを含められますが、OS path syscallの多くはこれを拒否します。TryFromはbyte列に0があるかを検査し、NullByteとinvalid_inputを保持します。`from_std(OsString)`ならNULを含むplatform pathを未検証で包める可能性があります。
 
 ### 14.3 walkthrough 74: non-Unicode OS path
 <!-- walkthrough -->
 
-Unix OsStrのinvalid UTF-8はPathBuf内で保持できます。`components_as_strings`やdiagnosticではlossy変換するのでreplacementが入ります。path equality/hashはinner bytesに基づくが、audit表示は同一化し得ます。security identityを表示文字列で比較してはなりません。
+Unix OsStrのinvalid UTF-8はPathBuf内で保持できます。`components_as_strings`やdiagnosticではlossy変換を行うため、replacementが入ります。path equality/hashはinner bytesに基づきますが、audit表示は同一化し得ます。security identityを表示文字列で比較してはなりません。
 
 ### 14.4 walkthrough 75: join absolute segment
 <!-- walkthrough -->
 
-standard PathBufの`push`はabsolute segmentを受けるとplatform規則でbaseを置換し得ます。runtime `PathBuf::join`はsegmentをempty/NUL検査した後pushしnormalizeするだけで、absolute禁止ではありません。`base=/safe`, `segment=/etc`なら結果は`/etc`になり得ます。security-sensitive joinにはsandbox_pathを別途使います。
+standard PathBufの`push`はabsolute segmentを受けるとplatform規則でbaseを置換し得ます。runtime `PathBuf::join`はsegmentにempty/NUL検査を行った後、pushしてnormalizeするだけで、absoluteは禁止されていません。`base=/safe`, `segment=/etc`なら結果は`/etc`になり得ます。security-sensitiveなjoinにはsandbox_pathを別途使います。
 
 ### 14.5 walkthrough 76: normalization to dot
 <!-- walkthrough -->
 
-相対`a/..`はcomponentをpopして空になり、最後に`.`を入れます。absolute rootはroot separatorへなります。`.`は「空文字列」ではなくcurrent directoryの意味を残すsentinelです。
+相対の`a/..`はcomponentをpopして空になり、最後に`.`を入れます。absolute rootはroot separatorになります。`.`は「空文字列」ではなくcurrent directoryの意味を残すsentinelです。
 
 ### 14.6 PathErrorの二つのorigin
 
-PathErrorはGenericまたはGlob contextをboxで持ちます。Globにはpatternとoffending pathがあります。effectはoptional boxed labelsで、generic validationには通常ないです。IntoDiagnosticはoriginによりcodeとmetadata構造を変えます。IoErrorと違いplatform/feature fieldを独立には持ちません。
+PathErrorはGenericまたはGlob contextをboxで持ちます。Globにはpatternとoffending pathがあります。effectはoptional boxed labelsで、generic validationには通常ありません。IntoDiagnosticはoriginによりcodeとmetadata構造を変えます。IoErrorと違い、platform/feature fieldを独立しては持ちません。
 
 ## 15. POSIX/Windows文字列正規化
 
 `string_utils.rs`はfilesystemへ触れず、入力文字列を`NormalizedPath { style, root, components, is_absolute }`へparseします。Nativeはcompile targetによりPosix/Windowsを選びます。POSIXは`/`だけをseparator、Windowsは`\`と`/`の両方をseparatorとして扱います。Windows rootはdrive absolute/relative、UNC、root-relativeを区別します。
 
-`apply_component`は空と`.`を捨て、`..`なら直前のnormal componentをpopします。popできずrelativeなら`..`を残し、absoluteならrootより上へは進めず捨てます。このlexical algorithmはsymlinkの意味を知りません。`link/..`がfilesystem上でparentへ戻るとは限らない点がsecurityの核心になります。
+`apply_component`は空と`.`を捨て、`..`なら直前のnormal componentをpopします。popできない場合、relativeなら`..`を残し、absoluteならrootより上へは進めないため捨てます。このlexical algorithmはsymlinkの意味を知りません。`link/..`がfilesystem上でparentへ戻るとは限らない点がsecurityの核心になります。
 
 ```mermaid
 flowchart LR
@@ -812,7 +812,7 @@ flowchart LR
 ### 15.1 walkthrough 77: POSIX duplicate separator
 <!-- walkthrough -->
 
-`a//b/./c`はempty componentとdotを捨て`a/b/c`になります。末尾separatorの情報もNormalizedPathには残りません。directory intentを末尾slashで表すconsumerにはlossyです。
+`a//b/./c`はempty componentとdotを捨てて`a/b/c`になります。末尾separatorの情報もNormalizedPathには残りません。directory intentを末尾slashで表すconsumerにとってはlossyです。
 
 ### 15.2 walkthrough 78: leading parent
 <!-- walkthrough -->
@@ -837,20 +837,20 @@ relative `../../a`は二つの`..`を保持します。次に`b/..`が来ればb
 ### 15.6 walkthrough 82: root-relative Windows
 <!-- walkthrough -->
 
-`\Windows\Temp`はdriveなしroot-relativeをabsolute=trueとして扱います。`is_absolute_str`の意味は「完全にdriveが確定したabsolute」と同じではありません。Windows security policyではdrive contextを別途考える必要があります。
+`\Windows\Temp`はdriveなしのroot-relativeですが、absolute=trueとして扱われます。`is_absolute_str`の意味は「完全にdriveが確定したabsolute」と同じではありません。Windows security policyではdrive contextを別途考える必要があります。
 
 ### 15.7 join_paths_str
 
-partsを順にnormalizeし、後続partがabsoluteなら既存resultを置換します。relativeならcomponentsへ追加して再度dot処理します。空partsやempty partのerror policyを読む必要があります。file system existenceは調べません。
+partsを順にnormalizeし、後続のpartがabsoluteなら既存のresultを置換します。relativeならcomponentsへ追加して再度dot処理を行います。空のpartsやempty partのerror policyを読む必要があります。file system existenceは調べません。
 
 ### 15.8 walkthrough 83: absolute reset
 <!-- walkthrough -->
 
-POSIX parts `["/safe", "sub", "/etc"]`では最後のabsoluteがそれまでを置換し`/etc`になります。一般path joinとして自然だが、sandbox joinとしては危険です。API利用側がsemanticを選びます。
+POSIX parts `["/safe", "sub", "/etc"]`では、最後のabsoluteがそれまでの結果を置換して`/etc`になります。一般的なpath joinとしては自然ですが、sandbox joinとしては危険です。API利用側がsemanticを選びます。
 
 ### 15.9 relative_to
 
-baseとtargetを同styleでnormalizeし、root/style compatibilityを検査してshared prefix長を数えます。baseの残component数だけ`..`を出し、target remainderを続けます。Windows component比較はASCII case-insensitive、POSIXはcase-sensitiveです。実filesystemがcase-insensitiveかどうかではなく、指定style policyで決まります。
+baseとtargetを同じstyleでnormalizeし、root/style compatibilityを検査してshared prefix長を数えます。baseの残りcomponent数だけ`..`を出し、target remainderを続けます。Windowsのcomponent比較はASCII case-insensitive、POSIXはcase-sensitiveです。実filesystemがcase-insensitiveかどうかではなく、指定されたstyle policyで決まります。
 
 ### 15.10 walkthrough 84: case差
 <!-- walkthrough -->
@@ -859,7 +859,7 @@ Windows styleで`C:\Users\A`から`c:\users\B`へのrelativeはroot/Usersを共�
 
 ## 16. globの列挙と順序
 
-`path::glob`は入力validation、I/O effect記録、read capability guard、`glob_with` iterator構築、entry列挙、runtime PathBuf化、lossy文字列sortの順に進みます。MatchOptionsはcase-sensitive、separatorをliteral必須にしない、leading dotもliteral必須にしません。shell globと同じだと仮定せず、固定optionを見ます。
+`path::glob`は入力validation、I/O effect記録、read capability guard、`glob_with` iterator構築、entry列挙、runtime PathBuf化、lossy文字列sortの順に進みます。MatchOptionsはcase-sensitiveで、separatorをliteral必須にせず、leading dotもliteral必須にしません。shell globと同じだと仮定せず、固定optionを見ます。
 
 ```rust
 const MATCH_OPTIONS: MatchOptions = MatchOptions {
@@ -869,27 +869,27 @@ const MATCH_OPTIONS: MatchOptions = MatchOptions {
 };
 ```
 
-capability guardとpattern parseの両方でI/O effectが立ちます。invalid patternでも「filesystemへ列挙した」とは限らないが、path glob operationとしてI/O effectを持ちます。effectは実syscallの厳密traceではありません。
+capability guardとpattern parseの両方でI/O effectが立ちます。invalid patternでも「filesystemへ列挙した」とは限りませんが、path glob operationとしてI/O effectを持ちます。effectは実syscallの厳密なtraceではありません。
 
 ### 16.1 walkthrough 85: invalid bracket
 <!-- walkthrough -->
 
-不正patternはPathErrorKind::InvalidPattern、input、glob pattern、I/O effectを持ちます。diagnostic codeは`path.glob.invalid_pattern`で、auditにはpatternとeffectが入ります。offending pathはないです。
+不正なpatternはPathErrorKind::InvalidPattern、input、glob pattern、I/O effectを持ちます。diagnostic codeは`path.glob.invalid_pattern`で、auditにはpatternとeffectが入ります。offending pathはありません。
 
 ### 16.2 walkthrough 86: permission denial
 <!-- walkthrough -->
 
-read capabilityが失敗するとIoErrorをPathErrorKind::Ioへ変換します。元IoErrorはsource chainとして保持しません。messageに埋め、pattern contextとsnapshot effectを付けます。security violation kindはPathError側でIoへ圧縮されます。
+read capabilityが失敗するとIoErrorをPathErrorKind::Ioへ変換します。元のIoErrorはsource chainとして保持しません。messageに埋め込み、pattern contextとsnapshot effectを付けます。security violation kindはPathError側でIoへ圧縮されます。
 
 ### 16.3 walkthrough 87: enumeration error
 <!-- walkthrough -->
 
-iterator内の一entryがerrorになると即座にErrを返し、それまで集めたmatchesは破棄します。partial result APIではありません。offending pathをlossy stringへしdiagnosticへ残します。
+iterator内の1つのentryがerrorになると即座にErrを返し、それまで集めたmatchesは破棄します。partial result APIではありません。offending pathをlossy stringへ変換し、diagnosticへ残します。
 
 ### 16.4 walkthrough 88: order
 <!-- walkthrough -->
 
-filesystem列挙順はplatform依存なので、結果を`to_string_lossy`の辞書順へsortします。再現性は上がるが、invalid Unicode path同士の置換後stringが等しい場合のtie順はidentityを表しません。Rust stable sortかどうかより、comparison keyのlossinessが先に問題になります。
+filesystem列挙順はplatform依存なので、結果を`to_string_lossy`の辞書順でsortします。再現性は上がりますが、invalid Unicode path同士で置換後のstringが等しい場合のtie順はidentityを表しません。Rustのstable sortかどうかより、comparison keyのlossinessが先に問題になります。
 
 ### 16.5 dot fileとseparator
 
@@ -912,7 +912,7 @@ flowchart TD
     W -->|yes| OK["normalized PathBuf"]
 ```
 
-この図の「lexical」が重要です。`starts_with`はcomponent prefixを比較するが、symlink解決、mount、hard link、rename raceを見ないです。security policyはpath文字列/構造のgateであり、OS handleをrootへ固定するopenat系sandboxではありません。
+この図の「lexical」が重要です。`starts_with`はcomponent prefixを比較しますが、symlink解決、mount、hard link、rename raceは見ません。security policyはpath文字列/構造のgateであり、OS handleをrootへ固定するopenat系sandboxではありません。
 
 ### 17.1 walkthrough 89: relative denied
 <!-- walkthrough -->
@@ -922,7 +922,7 @@ policy defaultはallow_relative=falseです。`spec`はnormalize後もrelative�
 ### 17.2 walkthrough 90: allowed root
 <!-- walkthrough -->
 
-root `/workspace`、target `/workspace/src/main.reml`ならcomponent prefixで成功します。文字列prefix `/workspace2`はcomponent starts_withではfalseなので拒否されます。単純string prefixより安全です。
+root `/workspace`、target `/workspace/src/main.reml`ならcomponent prefixで成功します。文字列prefix `/workspace2`はcomponent starts_withではfalseなので拒否されます。単純なstring prefixより安全です。
 
 ### 17.3 walkthrough 91: absolute traversal without roots
 <!-- walkthrough -->
@@ -932,7 +932,7 @@ input `/safe/../etc`は先にnormalizeされ`/etc`になります。ParentDirは
 ### 17.4 walkthrough 92: sandbox relative escape
 <!-- walkthrough -->
 
-root `/sandbox`、input `../../etc`はnormalize後もleading parentが残るためTraversalで拒否します。input `a/../../etc`も`../etc`となり拒否します。一方`a/../etc`は`etc`となりroot内へjoinされます。これはlexically root内へ戻るため許可されます。
+root `/sandbox`、input `../../etc`はnormalize後もleading parentが残るためTraversalで拒否されます。input `a/../../etc`も`../etc`となり拒否されます。一方`a/../etc`は`etc`となりroot内へjoinされます。これはlexically root内へ戻るため許可されます。
 
 ### 17.5 walkthrough 93: absolute replacement
 <!-- walkthrough -->
@@ -941,7 +941,7 @@ sandbox_pathへabsolute `/etc`を渡すと、そのままresolvedにし、root p
 
 ### 17.6 allow_symlinks field
 
-SecurityPolicyはallow_symlinks getterを持つが、`validate_path`と`sandbox_path`はこのfieldを参照しません。symlink検査は別関数`is_safe_symlink`を明示的に呼ぶ必要があります。policyにfalseを設定しただけでpath traversal中のsymlinkが拒否されるとは限りません。
+SecurityPolicyはallow_symlinks getterを持ちますが、`validate_path`と`sandbox_path`はこのfieldを参照しません。symlink検査には別関数`is_safe_symlink`を明示的に呼ぶ必要があります。policyにfalseを設定しただけでpath traversal中のsymlinkが拒否されるとは限りません。
 
 ### 17.7 walkthrough 94: ordinary file
 <!-- walkthrough -->
@@ -951,20 +951,20 @@ SecurityPolicyはallow_symlinks getterを持つが、`validate_path`と`sandbox_
 ### 17.8 walkthrough 95: absolute symlink
 <!-- walkthrough -->
 
-targetがabsoluteならSymlinkViolation/SymlinkAbsoluteTargetで拒否します。relative targetをnormalizeし、parentが残ればSymlinkTraversalで拒否します。`dir/../file`はnormalize後fileとなり許可されます。
+targetがabsoluteならSymlinkViolation/SymlinkAbsoluteTargetで拒否します。relative targetはnormalizeし、parentが残ればSymlinkTraversalで拒否します。`dir/../file`はnormalize後にfileとなり許可されます。
 
 ### 17.9 TOCTOU
 
-`is_safe_symlink`で確認した直後に別processがlinkを差し替えられます。検査とopenは同じfile descriptor operationではありません。安全なboolを得たことは将来のopenを保証しません。高保証sandboxにはdirectory handle相対open、no-follow flag、post-open verificationなどが必要になります。
+`is_safe_symlink`で確認した直後に別processがlinkを差し替え得ます。検査とopenは同じfile descriptor operationではありません。安全なboolを得たことは将来のopenを保証しません。高保証sandboxにはdirectory handle相対open、no-follow flag、post-open verificationなどが必要になります。
 
 ### 17.10 walkthrough 96: capability failure metadata
 <!-- walkthrough -->
 
-security policy guard失敗はPathSecurityErrorKind::CapabilityDenied、reason CapabilityDenied、capability `security.fs.policy`、policy名/digestを持ちます。symlink query失敗はcapability名が`fs.symlink.query`になります。IntoDiagnosticはkindごとのsecurity codeとflat audit keyを生成します。
+security policy guardの失敗時はPathSecurityErrorKind::CapabilityDenied、reasonにCapabilityDenied、capabilityに`security.fs.policy`、およびpolicy名/digestを持ちます。symlink queryの失敗時はcapability名が`fs.symlink.query`になります。IntoDiagnosticはkindごとのsecurity codeとflat audit keyを生成します。
 
 ### 17.11 security effect
 
-PathSecurityErrorは生成時にEffectSetへsecurity eventを一回記録したlabelsをboxで持ちます。IO TLS effectをconsumeする設計ではなく、error固有の宣言的labelです。Path glob effectと同じ起源だと考えません。
+PathSecurityErrorは生成時に、EffectSetへsecurity eventを一回記録したlabelsをboxで保持します。IO TLS effectをconsumeする設計ではなく、error固有の宣言的labelです。Path glob effectと同じ起源とは見なしません。
 
 ### 17.12 platform差
 
@@ -974,14 +974,14 @@ Windows drive、UNC、case、junction/reparse point、Unix symlink、macOS volum
 
 ## 18. Timestamp/Durationの正規化
 
-`Timestamp`と`Duration`はどちらも`seconds: i64`, `nanos: i32`を持つCopy値です。違いは意味で、TimestampはUNIX epoch上の点、Durationは二点の差または移動量です。constructorは合計nanosecondsをi128で作り、Euclidean divisionでsecondsと0以上1,000,000,000未満のnanosへ分解します。負値でもnanos fieldを負にしません。
+`Timestamp`と`Duration`はどちらも`seconds: i64`と`nanos: i32`を持つCopy値です。両者の違いはその意味にあり、TimestampはUNIX epoch上の点、Durationは二点の差または移動量を表します。constructorは合計nanosecondsをi128で計算し、Euclidean divisionによってsecondsと0以上1,000,000,000未満のnanosへ分解します。負値でもnanos fieldを負にしません。
 
 ```rust
 let seconds = total.div_euclid(1_000_000_000);
 let nanos = total.rem_euclid(1_000_000_000);
 ```
 
-このcanonical formによりderiveされたOrdが時間順と一致します。もし`(-1, -500_000_000)`のような非canonical表現を許せばfield比較が難しくなります。serde deriveはprivate fieldへ直接deserializeするが、deriveされたDeserializeはconstructorを通らず、noncanonical nanosを受け入れる可能性がある点は別途監査が必要です。型commentの「保証」はpublic constructorsに強く、deserialize経路のvalidationをsourceで確認しなければなりません。
+このcanonical formにより、deriveされたOrdが時間順と一致します。もし`(-1, -500_000_000)`のような非canonical表現を許せばfield比較が難しくなります。serde deriveはprivate fieldへ直接deserializeしますが、deriveされたDeserializeはconstructorを通らないため、noncanonicalなnanosを受け入れる可能性がある点は別途監査が必要です。型commentの「保証」はpublic constructorsに対して強く、deserialize経路のvalidationをsourceで確認しなければなりません。
 
 ```mermaid
 flowchart LR
@@ -995,22 +995,22 @@ flowchart LR
 ### 18.1 walkthrough 97: positive carry
 <!-- walkthrough -->
 
-`Timestamp::try_from_parts(1, 1_500_000_000)`はtotal 2.5秒となり`(2, 500_000_000)`へ正規化します。from_partsは同じ処理後、errorならpanicする便宜APIです。
+`Timestamp::try_from_parts(1, 1_500_000_000)`はtotal 2.5秒となり、`(2, 500_000_000)`へ正規化されます。from_partsは同じ処理のあと、errorならpanicする便宜APIです。
 
 ### 18.2 walkthrough 98: negative borrow
 <!-- walkthrough -->
 
-`Duration::from_parts(0, -1)`はtotal -1nsで、Euclidean分解によりseconds=-1、nanos=999,999,999となります。`is_negative`はseconds<0だけを見るがcanonical formなので正しいです。nanosが正でも全体は負です。
+`Duration::from_parts(0, -1)`はtotal -1nsで、Euclidean分解によりseconds=-1、nanos=999,999,999となります。`is_negative`はseconds<0だけを見ますが、canonical formなので正しいです。nanosが正でも全体は負です。
 
 ### 18.3 walkthrough 99: negative half second
 <!-- walkthrough -->
 
-`Duration::from_parts(-1, 500_000_000)`は-0.5秒です。人間がfieldを「-1.5秒」と読み違えやすいです。totalはseconds*1e9+nanosなので、正規化表現の規則を先に理解します。
+`Duration::from_parts(-1, 500_000_000)`は-0.5秒です。人がfieldを見て「-1.5秒」と読み違えやすい表現です。totalはseconds*1e9+nanosなので、正規化表現の規則を先に理解しておきます。
 
 ### 18.4 walkthrough 100: range edge
 <!-- walkthrough -->
 
-最大はi64::MAX秒+999,999,999ns、最小はi64::MIN秒ちょうどです。負側に対称な追加fractionはないです。`split_total_nanos`がinclusive rangeを検査します。
+最大はi64::MAX秒+999,999,999ns、最小はi64::MIN秒ちょうどです。負側に対称な追加fractionはありません。`split_total_nanos`がinclusive rangeを検査します。
 
 ### 18.5 panic APIとResult API
 
@@ -1019,17 +1019,17 @@ flowchart LR
 ### 18.6 walkthrough 101: duration_between extremes
 <!-- walkthrough -->
 
-i64::MIN秒とi64::MAX秒のTimestamp差はDuration表現範囲を超え、`duration_between`はexpect panicします。Timestamp二点がそれぞれvalidでも差がvalidとは限りません。manual/system clockの通常近傍では問題になりにくいが、fuzz入力では重要です。
+i64::MIN秒とi64::MAX秒のTimestamp差はDurationの表現範囲を超え、`duration_between`はexpectでpanicします。Timestamp二点がそれぞれvalidでも、その差がvalidとは限りません。manual/system clockの通常近傍では問題になりにくいですが、fuzz入力では重要です。
 
 ### 18.7 SystemTimeのepoch前
 
-`Timestamp::from_system_time`はduration_since成功なら正、errorならerror.durationを負にします。UNIX_EPOCH-1nsはcanonical(-1, 999,999,999)になります。time crateのOffsetDateTime表現範囲はTimestampのi64全域より狭いので、format時に別overflowが起こり得ます。
+`Timestamp::from_system_time`はduration_sinceが成功なら正の値、errorならerror.durationを負の値にします。UNIX_EPOCH-1nsはcanonicalな(-1, 999,999,999)になります。time crateのOffsetDateTime表現範囲はTimestampのi64全域より狭いので、format時に別のoverflowが起こり得ます。
 
 ## 19. ClockProviderとsystem clock
 
 `ClockProvider: Send + Sync`はwall `now`、`monotonic_now`、`sleep_until`の三操作を持ちます。global `CLOCK`は`RwLock<ClockState>`でprovider Arc、mode、profileを保持します。callerはread lock中にproviderをcloneし、lockを解放してからmethodを呼びます。slow sleep中にglobal write lockを保持しません。
 
-SystemClockAdapterは作成時の`Instant`と同時点のSystemTime由来Timestampをbaseとして保存します。wall `now`は毎回SystemTimeを読みます。monotonicは現在Instant-base Instantのelapsedをbase Timestampへ足します。戻り型をTimestampへ統一するため、monotonic valueにもepoch風の数が付くが、意味はadapter起動時wallを基準にした単調軸です。
+SystemClockAdapterは作成時の`Instant`と、同時点のSystemTime由来のTimestampをbaseとして保存します。wall `now`は毎回SystemTimeを読みます。monotonicは現在Instant-base Instantのelapsedをbase Timestampへ足します。戻り型をTimestampへ統一するため、monotonic valueにもepoch風の数が付きますが、意味はadapter起動時のwallを基準にした単調軸です。
 
 ```mermaid
 flowchart TD
@@ -1043,17 +1043,17 @@ flowchart TD
 ### 19.1 walkthrough 102: wall clock adjustment
 <!-- walkthrough -->
 
-OS wall clockが後ろへ調整されれば二回の`now()`は減少し得ます。monotonic_nowはInstant elapsedなので同じadapter lifetimeでは減少しません。timeout計算にwallを使わずmonotonicを使う理由です。
+OS wall clockが後ろへ調整されれば、二回の`now()`の戻り値は減少し得ます。monotonic_nowはInstantのelapsedに基づくため、同じadapter lifetimeの間は減少しません。これがtimeout計算にwallを使わずmonotonicを使う理由です。
 
 ### 19.2 walkthrough 103: adapter reinstall
 <!-- walkthrough -->
 
-`install_system_clock`は新しいSystemClockAdapterを作ります。monotonic baseが再設定されるため、reinstall前後のmonotonic Timestamp連続性は保証されません。modeは同じSystemでもprovider generationが変わります。
+`install_system_clock`は新しいSystemClockAdapterを作ります。monotonic baseが再設定されるため、reinstall前後でmonotonic Timestampの連続性は保証されません。modeは同じSystemでもprovider generationが変わります。
 
 ### 19.3 walkthrough 104: sleep zero
 <!-- walkthrough -->
 
-public `sleep(0)`はまずmonotonic_nowを呼びdeadline=currentにします。その後provider sleep_untilがもう一度currentを取得し、deadline<=currentで即returnします。少なくとも複数のtime call metricが増え得ます。API一回とmetrics calls一回は同義でないです。
+public `sleep(0)`はまずmonotonic_nowを呼び、deadline=currentにします。その後providerのsleep_untilがもう一度currentを取得し、deadline<=currentで即returnします。少なくとも複数のtime call metricが増え得ます。API一回とmetrics calls一回は同義ではありません。
 
 ### 19.4 walkthrough 105: sleep latency
 <!-- walkthrough -->
@@ -1066,9 +1066,9 @@ System sleep_untilはcurrentを取得し、差をStdDurationへ変換してthrea
 
 ## 20. VirtualClockとManualClock
 
-VirtualClockはMutex内にwall_nowとmonotonic_nowを持ちます。advanceは負durationを拒否し、両方へ同じdeltaを足します。sleep_untilはdeadlineがfutureならmonotonicをdeadlineへ置き、同じ差をwallへ足します。実threadを寝かせないのでdeterministic testに向きます。
+VirtualClockはMutex内にwall_nowとmonotonic_nowを持ちます。advanceは負のdurationを拒否し、両方へ同じdeltaを足します。sleep_untilはdeadlineがfutureならmonotonicをdeadlineへ設定し、同じ差をwallへ足します。実threadを寝かせないのでdeterministic testに向きます。
 
-ManualClockは同じ二値にtick_quantumとauto_advanceを加えます。しかしpublicなexternal tick methodをManualClock自身には持ちません。auto_advance=falseのsleepはerrorになり、外部がproviderをdowncastしてstateを進めるAPIもtraitにはないです。名前上のmanual tickと実用経路には制約があります。
+ManualClockは同じ二値にtick_quantumとauto_advanceを加えます。しかしManualClock自身はpublicなexternal tick methodを持ちません。auto_advance=falseのsleepはerrorになり、外部がproviderをdowncastしてstateを進めるAPIもtraitにはありません。名前上のmanual tickと実用経路の間には制約があります。
 
 ```mermaid
 stateDiagram-v2
@@ -1087,37 +1087,37 @@ stateDiagram-v2
 ### 20.1 walkthrough 106: virtual independent origins
 <!-- walkthrough -->
 
-wall start=100秒、monotonic origin=0秒で作れます。advance 1秒後はwall=101、mono=1になります。sleep deadlineはmonotonic axis上のTimestampとして渡します。二軸を同じnumeric rangeでも混同しません。
+wall start=100秒、monotonic origin=0秒で作れます。1秒advanceした後はwall=101、mono=1になります。sleep deadlineはmonotonic axis上のTimestampとして渡します。二軸は同じnumeric rangeであっても混同しません。
 
 ### 20.2 walkthrough 107: virtual past deadline
 <!-- walkthrough -->
 
-deadline<=monotonicならstateを変えずOkということです。time callはzero latencyで一回記録します。wallも戻りません。
+deadline<=monotonicならstateを変えずOkとなります。time callはzero latencyで一回記録します。wallも戻りません。
 
 ### 20.3 walkthrough 108: manual quantum
 <!-- walkthrough -->
 
-quantum=10ms、現在0、deadline=15ms、auto=trueならsteps=ceil(15/10)=2、20ms進みます。deadlineを5ms overshootします。sleep後の時刻がdeadlineと等しいとは限らず、「少なくともdeadline」を保証します。
+quantum=10ms、現在0、deadline=15ms、auto=trueならsteps=ceil(15/10)=2となり、20ms進みます。deadlineを5ms overshootします。sleep後の時刻がdeadlineと等しいとは限らず、「少なくともdeadline」を保証します。
 
 ### 20.4 walkthrough 109: manual auto=false
 <!-- walkthrough -->
 
-future deadlineでSystemClockUnavailable kindのerrorを返します。TimeErrorKindにManualAdvanceRequiredがないため、clock availabilityへ圧縮されます。messageで区別します。
+future deadlineではSystemClockUnavailable kindのエラーを返します。TimeErrorKindにManualAdvanceRequiredがないため、clock availabilityのエラーへ集約されます。区別はmessageで行います。
 
 ### 20.5 walkthrough 110: invalid quantum
 <!-- walkthrough -->
 
-zero/negative quantumはInvalidFormatになります。時間算術errorではなくconfiguration formatとして扱います。extension decode成功後provider constructionで失敗する経路です。
+0または負のquantumはInvalidFormatになります。時間算術エラーではなく、configuration formatのエラーとして扱います。extension decodeの成功後、provider constructionで失敗する経路です。
 
 ### 20.6 Mutex poison
 
-virtual/manual state lock poisonはSystemClockUnavailableへ変換します。IO watcherの内部mutexがexpect panicするのと異なり、time providerはResultにします。同じruntimeでもpoison policyは統一されていません。
+virtual/manualのstate lockがpoisonされた場合は、SystemClockUnavailableへ変換します。IO watcherの内部mutexがexpectでpanicするのと異なり、time providerはResultで返します。同じruntimeでもpoison policyは統一されていません。
 
 ## 21. global CLOCKとextension初期化
 
 `CLOCK`はprocess-wideで、installはwrite lockを取りprovider/mode/profileを一括更新します。既存Arc cloneを取得済みのcallは旧providerを使い続けられます。installとcallが競合してもmemory safetyは守られるが、切替時点に線形な全callが新modeへ揃うとは限りません。
 
-`TIME_EXTENSION_INIT: OnceLock<Result<(),TimeError>>`は最初の`now`等でenvironmentを一度読みます。mode envがなければOkを保存します。invalid modeならErrをcloneして以後ずっと返します。optional env値のparse失敗は多くがNoneへ畳まれ、defaultへ進みます。
+`TIME_EXTENSION_INIT: OnceLock<Result<(),TimeError>>`は、最初の`now`などの呼び出し時にenvironmentを一度だけ読みます。mode envがなければOkを保存します。invalid modeならErrを保存し、以後はそれをcloneして返し続けます。optionalなenv値のparse失敗は多くがNoneへ畳まれ、defaultへ進みます。
 
 ```mermaid
 flowchart TD
@@ -1133,60 +1133,60 @@ flowchart TD
 ### 21.1 walkthrough 111: invalid mode
 <!-- walkthrough -->
 
-`REML_E2E_TIME_MODE=warp`で最初にnowを呼ぶとInvalidFormatをOnceLockへ保存します。後からenvをsystemへ直しても同processではretryしません。restartまたはRunConfig applyの順序を考える必要があります。
+`REML_E2E_TIME_MODE=warp`で最初にnowを呼ぶと、InvalidFormatがOnceLockへ保存されます。後からenvをsystemへ直しても、同じprocessではretryしません。restartするか、RunConfig applyの順序を考える必要があります。
 
 ### 21.2 walkthrough 112: invalid tick
 <!-- walkthrough -->
 
-mode=manual、tick ms=`abc`はparse::<i64>().ok()でNoneになり、既定1msを使います。typoはerrorになりません。modeだけがstrict、他fieldはlenientという非対称です。
+mode=manual、tick ms=`abc`の場合はparse::<i64>().ok()でNoneになり、既定の1msを使います。typoはエラーになりません。modeだけがstrictで、他のfieldはlenientという非対称になっています。
 
 ### 21.3 walkthrough 113: invalid bool
 <!-- walkthrough -->
 
-auto advance=`yes`はNoneになりmanual default falseを使います。将来sleepでerrorになるまでconfiguration typoが表面化しません。
+auto advance=`yes`はNoneになり、manualのdefaultであるfalseを使います。将来sleepでエラーになるまで、configurationのtypoが表面化しません。
 
 ### 21.4 walkthrough 114: RunConfig apply
 <!-- walkthrough -->
 
-`apply_time_extension_from_run_config`はextensions["time"]をserde decodeしproviderをinstallした後、OnceLockへOkをsetしようとします。既にOnceLockがsetならsetは無視されるが、provider install自体は完了しています。以後ensureは以前のcached Errを返す可能性があり、providerが変わってもpublic nowが失敗し続ける境界を検討すべきです。
+`apply_time_extension_from_run_config`はextensions["time"]をserde decodeしてproviderをinstallした後、OnceLockへOkをsetしようとします。すでにOnceLockがset済みならsetは無視されますが、providerのinstall自体は完了しています。以後、ensureは以前のcached Errを返す可能性があり、providerが変わってもpublicなnowが失敗し続ける境界を検討すべきです。
 
 ### 21.5 walkthrough 115: no extension
 <!-- walkthrough -->
 
-explicit applyでNoneならsystem clockを新規installしmode Systemを返します。environment modeがあっても、この関数自体はenvを読みません。どちらが先に呼ばれるかでproviderが変わります。
+explicit applyでNoneの場合は、system clockを新規installし、mode Systemを返します。environment modeがあっても、この関数自体はenvを読みません。どちらが先に呼ばれるかでproviderが変わります。
 
 ### 21.6 global test isolation
 
-time testsはvirtualをinstallし最後にsystemへ戻すものがあります。しかしpanicすればrestoreされません。Rust test runnerが並列にtime testsを動かすとglobal stateへ同時に触れます。dedicated lock/RAII resetがsourceにない部分は、test成功を強いparallel isolation証拠にしません。
+time testsの中には、virtualをinstallして最後にsystemへ戻すものがあります。しかし、panicするとrestoreされません。Rust test runnerがtime testsを並列に動かすと、global stateへ同時に触れます。dedicated lockやRAII resetがsourceにない部分では、testの成功を強いparallel isolationの証拠にはしません。
 
 ## 22. time effectとmetrics
 
-TIME_EFFECTS、TIME_METRICS、TIME_CLOCK_MODEはthread-local Cellです。provider operationは`record_time_call`でtime effect bit/count、calls、total/max latencyを更新します。modeはpublic wrapperがglobal stateを読み、別TLS cellへ書きます。take metrics時にはcurrent modeをsnapshotへ付け、metrics本体をdefaultへ戻します。ただしmode cellはresetしません。
+TIME_EFFECTS、TIME_METRICS、TIME_CLOCK_MODEはthread-localなCellです。provider operationは`record_time_call`でtime effectのbit/count、calls、total/max latencyを更新します。modeはpublic wrapperがglobal stateから読み取り、別のTLS cellへ書き込みます。metricsのtake時にはcurrent modeをsnapshotへ付け、metrics本体をdefaultへ戻します。ただし、mode cellはresetしません。
 
 ### 22.1 walkthrough 116: effectとmetricsを別々にtake
 <!-- walkthrough -->
 
-time effect snapshotを取ってもmetricsは残ります。metricsを取ってもeffectは残ります。二つは独立Cellです。test setupは両方clearする必要があります。
+time effect snapshotを取ってもmetricsは残ります。metricsを取ってもeffectは残ります。この二つは独立したCellです。test setupでは両方をclearする必要があります。
 
 ### 22.2 walkthrough 117: empty metrics
 <!-- walkthrough -->
 
-callがなくてもtake_time_syscall_metricsはensure initとrecord_current_clock_modeを行い、calls=0だがclock_mode=Some(System等)を返します。mode存在はcall存在を意味しません。
+callがなくても、take_time_syscall_metricsはensure initとrecord_current_clock_modeを行い、calls=0のままclock_mode=Some(Systemなど)を返します。modeが存在することは、callが存在することを意味しません。
 
 ### 22.3 walkthrough 118: cross-thread provider
 <!-- walkthrough -->
 
-providerはglobalなので別threadにも同じmodeが見えます。しかしmetrics/effectsは各threadに分かれます。workerでnowを呼びmainでtakeしてもcalls=0になり得ます。watcherと同じ観測境界です。
+providerはglobalなので、別threadからも同じmodeが見えます。しかし、metrics/effectsは各threadに分かれています。workerでnowを呼び、mainでtakeしてもcalls=0になり得ます。watcherと同じ観測境界です。
 
 ### 22.4 saturating metrics
 
-calls、total latencyはsaturating add、maxは最大値です。overflowでpanicしない代わりに、飽和した事実を示すflagはないです。長寿命processでsnapshotを定期consumeしないと精度が落ち得ます。
+callsとtotal latencyはsaturating addで加算され、maxは最大値を保持します。overflowでpanicしない代わりに、飽和した事実を示すflagはありません。長寿命のprocessでsnapshotを定期的にconsumeしないと、精度が落ち得ます。
 
 <a id="time-timezone-format-diagnostic"></a>
 
 ## 23. timezone capabilityとfixed offset
 
-`Timezone`はname Stringとoffset Durationだけを持ちます。zone rule、transition table、abbreviation historyはないです。`timezone(name)`はlookup capabilityをBeta以上でguardし、三件の限定IANA表、UTC/GMT/Z/Etc/UTC、UTC/GMT prefixまたは符号付きoffsetをparseします。localは別capabilityで`OffsetDateTime::now_local()`から呼出時点offsetを一つ取ります。
+`Timezone`はname Stringとoffset Durationだけを持ちます。zone rule、transition table、abbreviation historyはありません。`timezone(name)`はlookup capabilityをBeta以上でguardしたうえで、三件の限定IANA表、UTC/GMT/Z/Etc/UTC、およびUTC/GMT prefixまたは符号付きoffsetをparseします。localは別のcapabilityで、`OffsetDateTime::now_local()`から呼び出し時点のoffsetを一つ取得します。
 
 ```mermaid
 flowchart TD
@@ -1201,7 +1201,7 @@ flowchart TD
 ### 23.1 walkthrough 119: Asia/Tokyo
 <!-- walkthrough -->
 
-case-insensitive lookupでnameはtable正準`Asia/Tokyo`、offset +9hになります。DSTがないzoneなので現行例では実用値に近いが、tzdb versionは持ちません。
+case-insensitive lookupにより、nameはtable正準の`Asia/Tokyo`、offsetは+9hになります。DSTがないzoneなので現行例では実用値に近いものの、tzdb versionは持ちません。
 
 ### 23.2 walkthrough 120: Europe/London夏
 <!-- walkthrough -->
@@ -1216,29 +1216,29 @@ tableは常に0です。夏時間の+1hを適用しません。timestampをJuly�
 ### 23.4 walkthrough 122: `UTC+09:30`
 <!-- walkthrough -->
 
-hours/minutesをparseし34200秒、canonical name `UTC+09:30`を作ります。±18hが上限で、18:01は最終range checkで拒否します。
+hours/minutesをparseし、34200秒のoffsetとcanonical name `UTC+09:30`を作ります。±18hが上限で、18:01は最終range checkで拒否します。
 
 ### 23.5 walkthrough 123: `UTC+`
 <!-- walkthrough -->
 
-prefix後specが`+`、body空ならparse_offset_componentsはSome(0)を返します。`UTC-`も0として成功しcanonical UTCになります。表記として不完全でも現行parserは受けます。strict input validationを追加するならdataset/testを更新します。
+prefix後のspecが`+`でbodyが空なら、parse_offset_componentsはSome(0)を返します。`UTC-`も0として成功し、canonicalなUTCになります。表記として不完全でも現行parserは受け入れます。strict input validationを追加するなら、dataset/testを更新します。
 
 ### 23.6 walkthrough 124: local
 <!-- walkthrough -->
 
-localは現在時点のoffsetを取り、canonical `UTC±HH:MM`名を作ります。zone identityや将来transitionは失います。hermetic CIではnow_localが失敗しTimeErrorへenvironment snapshotを付けます。testもfailureを許容しています。
+localは現在時点のoffsetを取得し、canonicalな`UTC±HH:MM`名を作ります。zone identityや将来のtransitionは失われます。hermetic CIではnow_localが失敗し、TimeErrorへenvironment snapshotを付けます。testもfailureを許容しています。
 
 ### 23.7 convert_timezoneの意味
 
-`ts + (to.offset - from.offset)`を計算します。一般的なinstant Timestampはtimezone変換してもepoch値を変えず表示offsetだけ変える設計もあるが、現行APIは数値を移動します。これは「local wall coordinateの変換」として読む必要があります。命名だけからinstant-preservingと仮定しません。
+`ts + (to.offset - from.offset)`を計算します。一般的なinstant Timestampでは、timezone変換してもepoch値を変えず表示offsetだけを変える設計もありますが、現行APIは数値を移動します。これは「local wall coordinateの変換」として読む必要があります。命名だけからinstant-preservingとは仮定しません。
 
 ### 23.8 capability actual stage
 
-timezone guard失敗時TimeErrorにはrequired AtLeast Betaを入れるがactualはNoneです。guard error detailをmessageへ使います。IO bridgeの成功probe metadataとは別系統で、stage audit schemaは統一されていません。
+timezone guard失敗時、TimeErrorにはrequiredとしてAtLeast Betaを入れますが、actualはNoneです。guard error detailをmessageに使います。IO bridgeの成功probe metadataとは別系統であり、stage audit schemaは統一されていません。
 
 ## 24. RFC3339/Unix/custom format
 
-`TimeFormat`はRfc3339、Unix、Custom(String)ということです。format/parseの前にLocaleIdを`TIME_LOCALE_TABLE`へ照合し、statusとformat supportを検査します。localeを省略するとundです。locale承認後、RFC3339はtime crateのwell-known format、Unixは独自decimal、Customはpattern translatorとtime format_descriptionを使います。
+`TimeFormat`はRfc3339、Unix、Custom(String)の3種類です。format/parseの前にLocaleIdを`TIME_LOCALE_TABLE`と照合し、statusとformat supportを検査します。localeを省略するとundになります。locale承認後、RFC3339はtime crateのwell-known format、Unixは独自decimal、Customはpattern translatorとtime format_descriptionを使います。
 
 ```mermaid
 flowchart LR
@@ -1256,22 +1256,22 @@ flowchart LR
 ### 24.1 walkthrough 125: Unix 1.5
 <!-- walkthrough -->
 
-formatはtotal nanosのabsolute値をseconds/nanosへ分け、末尾zeroを削って`1.5`にします。parseはfractionを9桁へ右paddingし500,000,000nsにします。round-tripします。
+formatはtotal nanosのabsolute値をsecondsとnanosに分け、末尾zeroを削って`1.5`にします。parseはfractionを9桁に右paddingして500,000,000nsにし、round-tripします。
 
 ### 24.2 walkthrough 126: Unix -0.5
 <!-- walkthrough -->
 
-Timestamp canonical(-1,500,000,000)のtotalは-0.5秒ということです。formatはsignをtotalから取り`-0.5`を出します。parseはsignを整数+fraction全体へ掛けて同じcanonical formへ戻します。
+Timestamp canonical(-1,500,000,000)のtotalは-0.5秒です。formatはsignをtotalから取り、`-0.5`を出力します。parseはsignを整数+fraction全体へ掛けて同じcanonical formへ戻します。
 
 ### 24.3 walkthrough 127: bare sign
 <!-- walkthrough -->
 
-input `-`はsign=-1、digits空、seconds=0、fractionなしとなりtotal 0で成功します。`+`も0、`.`もempty integer/empty fractionで0になり得ます。numeric grammarとして厳密ではありません。current datasetがこのedgeを拒否する証拠はないです。
+input `-`はsign=-1、digitsが空、seconds=0、fractionなしとなり、total 0で成功します。`+`も0、`.`もempty integer/empty fractionで0になり得ます。numeric grammarとしては厳密ではありません。current datasetがこのedgeを拒否する証拠はありません。
 
 ### 24.4 walkthrough 128: 10桁fraction
 <!-- walkthrough -->
 
-`1.1234567899`はloopが全charのdigit性を検査するが最初の9桁だけ保存し、最後の9を捨てます。結果は1.123456789秒で、errorにもroundingにもなりません。precision loss policyを明記する必要があります。
+`1.1234567899`では、loopが全charのdigit性を検査しますが、最初の9桁だけを保存し、最後の9を捨てます。結果は1.123456789秒で、errorにもroundingにもなりません。precision loss policyを明記する必要があります。
 
 ### 24.5 walkthrough 129: RFC3339 offset
 <!-- walkthrough -->
@@ -1280,20 +1280,20 @@ OffsetDateTime parserは入力offsetをinstantへ変換し、TimestampはUTC epo
 
 ### 24.6 custom parse fallback
 
-まずOffsetDateTime、失敗ならPrimitiveDateTimeをUTCと仮定、さらにDateだけならmidnight UTCを仮定します。同じpatternがoffsetを含まないと暗黙UTCになります。local timezoneは使いません。
+まずOffsetDateTimeとして試し、失敗した場合はPrimitiveDateTimeをUTCと仮定し、さらにDateだけの場合はmidnight UTCを仮定します。同じpatternがoffsetを含まない場合、暗黙にUTCになります。local timezoneは使いません。
 
 ### 24.7 walkthrough 130: date only
 <!-- walkthrough -->
 
-pattern `[year]-[month]-[day]`と`1970-01-02`はDate parseへ進み00:00:00 UTC、epoch+86400秒になります。localeやenvironment TZはoffsetへ影響しません。
+pattern `[year]-[month]-[day]`と`1970-01-02`はDate parseへ進み、00:00:00 UTC（epoch+86400秒）になります。localeやenvironment TZはoffsetに影響しません。
 
 ### 24.8 text effect
 
-parse開始時はinput byte長、format成功時はoutput byte長を`record_text_unicode_event`へ渡します。time effectではなくtext Unicode effectへ記録します。format failureがoutput前ならUnicode eventがない場合があります。
+parse開始時はinput byte長、format成功時はoutput byte長を`record_text_unicode_event`へ渡します。time effectではなくtext Unicode effectに記録します。output前にformatが失敗した場合、Unicode eventが記録されない場合があります。
 
 ## 25. ICU風translatorとlocale table
 
-Custom patternに`[`が一つでもあればtime crate native記法としてそのまま返します。なければICU風tokenを訳します。対応はy、M数値、d、H、m、s、Sだけで、textual month、timezone、weekday、12-hour/AM-PMなどは未対応です。同じletterのrun lengthを数え、subsecondは9桁へclampします。
+Custom patternに`[`が一つでもあれば、time crate native記法としてそのまま返します。含まれていなければICU風tokenを訳します。対応しているのはy、M（数値）、d、H、m、s、Sだけで、textual month、timezone、weekday、12-hour/AM-PMなどは未対応です。同じletterのrun lengthを数え、subsecondは9桁へclampします。
 
 ### 25.1 walkthrough 131: `yyyy-MM-dd`
 <!-- walkthrough -->
@@ -1303,26 +1303,26 @@ yyyyはfull year、MMはzero-padded numeric month、ddはzero-padded dayへ変�
 ### 25.2 walkthrough 132: `MMM`
 <!-- walkthrough -->
 
-M length 3はtextual month unsupportedとしてInvalidFormatになります。ja-JPがsupportedでも日本語月名へはなりません。locale表のsupports_customは「すべてのlocale表現対応」ではなく、subset translator利用可能という意味です。
+Mのlength 3はtextual month unsupportedとしてInvalidFormatになります。ja-JPがsupportedでも日本語月名にはなりません。locale表のsupports_customは「すべてのlocale表現への対応」ではなく、subset translatorが利用可能という意味です。
 
 ### 25.3 walkthrough 133: quote
 <!-- walkthrough -->
 
-`yyyy'年'MM'月'`はquote内literalをoutputへ直接追加します。二つのquoteは単一apostropheになります。閉じquoteがない場合、consume_literalはEOFまで読みErrorを返しません。unterminated quoteをstrictに拒否しません。
+`yyyy'年'MM'月'`では、quote内のliteralをoutputへ直接追加します。二つのquoteは単一のapostropheになります。閉じquoteがない場合、consume_literalはEOFまで読み、Errorを返しません。unterminated quoteをstrictに拒否しません。
 
 ### 25.4 walkthrough 134: patternに`[`を含む
 <!-- walkthrough -->
 
-ICU literalとして`[`を含めたつもりでもresolverは全patternをnative formatとして扱います。syntax modeを明示enumで持たずheuristicで選ぶため、mixed notationのerror位置が分かりにくいです。
+ICU literalとして`[`を含めたつもりでも、resolverはpattern全体をnative formatとして扱います。syntax modeを明示的なenumで持たずheuristicで選ぶため、mixed notationのerror位置が分かりにくくなります。
 
 ### 25.5 locale table
 
-und、ja-JP、tr-TRはsupportedで全三format trueということです。az-Latn、zh-TWはPlannedで、format別flagがtrueでもstatus checkが先に失敗します。fallbackは提案messageに使うだけで、自動fallbackしません。表のcommentは別repository `kestrel`の絶対pathをSourceとして残し、生成script provenanceが現repositoryから再現可能かは未確認です。
+und、ja-JP、tr-TRはsupportedで、3つのformatすべてがtrueです。az-Latn、zh-TWはPlannedで、format別flagがtrueでもstatus checkが先に失敗します。fallbackは提案messageに使うだけで、自動fallbackはしません。表のcommentには別repository `kestrel`の絶対pathがSourceとして残っており、生成scriptのprovenanceが現repositoryから再現可能かは未確認です。
 
 ### 25.6 walkthrough 135: planned locale
 <!-- walkthrough -->
 
-az-Latn + RFC3339はsupports_rfc3339=trueでもstatus PlannedなのでInvalidFormat、`try tr-TR`をmessageへ入れます。feature availabilityとlocale parse成功を分けるV14の原則がtimeにも続きます。
+az-Latn + RFC3339は、supports_rfc3339=trueでもstatusがPlannedのためInvalidFormatになり、`try tr-TR`をmessageへ入れます。feature availabilityとlocale parse成功を分けるV14の原則がtimeにも続いています。
 
 ### 25.7 walkthrough 136: unknown locale
 <!-- walkthrough -->
@@ -1331,9 +1331,9 @@ LocaleIdとしてparseできてもtableにないen-USはunknown locale errorに�
 
 ## 26. TimeErrorからParseError/Diagnosticへ
 
-TimeErrorは四kindとmessageに加え、timestamp、timezone、format pattern、locale、platform、capability、required/actual stage、environment timezone/localeを所有します。IntoDiagnosticはdomain runtime、kind default code、`extensions.time` object、flat `time.*` audit metadataを作ります。errorがsource chainを持つ設計ではありません。
+TimeErrorは4つのkindとmessageに加え、timestamp、timezone、format pattern、locale、platform、capability、required/actual stage、environment timezone/localeを所有します。IntoDiagnosticはdomain runtime、kind default code、`extensions.time` object、flat `time.*` audit metadataを作ります。errorがsource chainを持つ設計ではありません。
 
-`time_error_to_diagnostic`はphaseを受け、phaseがparseならdomain parser、それ以外はtimeへ変え、plain noteと`time.phase`/`time.kind`を追加します。`time_error_to_parse_error`はcallerが渡したSpanをstart/end metadataへ入れ、TimeError cloneのtime extensionを移します。Time parser自身が入力offsetを計算してSpanを作るわけではありません。
+`time_error_to_diagnostic`はphaseを受け、phaseがparseならdomainをparser、それ以外ならtimeへ変え、plain noteと`time.phase`/`time.kind`を追加します。`time_error_to_parse_error`はcallerが渡したSpanをstart/end metadataへ入れ、TimeError cloneのtime extensionを移します。Time parser自身が入力offsetを計算してSpanを作るわけではありません。
 
 ```mermaid
 flowchart LR
@@ -1348,29 +1348,29 @@ flowchart LR
 ### 26.1 walkthrough 137: invalid timezone
 <!-- walkthrough -->
 
-`UTC+99:99`ならTimeErrorへtimezone inputとenv snapshotを入れ、code `time.invalid_timezone`になります。extensionsとauditの両方にtimezoneを複製します。messageはkind名を自動prefixせずconstructorの内容を使います。
+`UTC+99:99`ならTimeErrorへtimezone inputとenv snapshotを入れ、codeは`time.invalid_timezone`になります。extensionsとauditの両方にtimezoneを複製します。messageはkind名を自動prefixせず、constructorの内容を使います。
 
 ### 26.2 walkthrough 138: parse phase
 <!-- walkthrough -->
 
-custom parse失敗を`time_error_to_diagnostic(err,"parse")`へ渡すとdomain parserになります。直接`err.into_diagnostic()`ならruntimeのままということです。call siteが同じerrorのdomainを決めます。
+custom parse失敗を`time_error_to_diagnostic(err,"parse")`へ渡すと、domainはparserになります。直接`err.into_diagnostic()`を呼んだ場合はruntimeのままです。同じerrorでも、call siteがdomainを決めます。
 
 ### 26.3 walkthrough 139: Span
 <!-- walkthrough -->
 
-input全体のSpanをcallerが渡せばParseErrorは全体を指します。TimeErrorはfractionの何文字目が不正かを持たないため、helperは精密offsetを再構成しません。詳細parser diagnosticにはformat.rs側でpositionを保存する拡張が必要になります。
+input全体のSpanをcallerが渡せば、ParseErrorは全体を指します。TimeErrorはfractionの何文字目が不正かを持たないため、helperは精密なoffsetを再構成しません。詳細なparser diagnosticにはformat.rs側でpositionを保存する拡張が必要になります。
 
 ### 26.4 environment privacy
 
-TZ/LC_TIME/LANGをauditへ入れるのはdebugに有用だが、environment metadataはdeployment情報になり得ます。現行codeはredaction policyを持ちません。外部送信するaudit sink側でpolicyが必要です。
+TZ/LC_TIME/LANGをauditへ入れるのはdebugに有用ですが、environment metadataはdeployment情報になり得ます。現行codeはredaction policyを持ちません。外部送信するaudit sink側でpolicyが必要です。
 
 ### 26.5 platform field
 
-TimeError::new時に`std::env::consts::OS`をstatic保存します。cross-compile target上で実行される値であり、build hostではありません。testはcurrent macOSだけを観測します。
+TimeError::new時に`std::env::consts::OS`をstaticに保存します。これは実行されるcross-compile targetの値であり、build hostの値ではありません。testはcurrent macOSだけを観測します。
 
 ## 27. 横断case: 設定fileを安全に読み、時刻付き監査を残す
 
-ここまで部品ごとに読んできたが、利用者の仕事は部品名を覚えることではありません。たとえばservice起動時に設定fileを読むという一見単純な仕事でも、実装上はpathの組み立て、sandbox判定、capability確認、handleのopen、byteのread、UTF-8 decode、時刻の取得、診断へのcontext付与が連鎖します。この節では、その連鎖を「どの保証を誰が与えるか」という観点から再構成します。
+ここまで部品ごとに読んできましたが、利用者の仕事は部品名を覚えることではありません。たとえばservice起動時に設定fileを読むという一見単純な仕事でも、実装上はpathの組み立て、sandbox判定、capability確認、handleのopen、byteのread、UTF-8 decode、時刻の取得、診断へのcontext付与が連鎖します。この節では、その連鎖を「どの保証を誰が与えるか」という観点から再構成します。
 
 題材は、管理者が指定したrootの下にある`config/app.toml`を読み、処理時刻と結果を監査へ残す処理です。重要なのは、便利な一個の関数が安全性を一括して提供するとは考えないことです。`path::security`が与えるのはlexical containment、`FsAdapter`が与えるのはcapability stage確認、`File`が与えるのはhandle ownership、`Reader`が与えるのはpartial progressの抽象、`TextReader`が与えるのはincremental UTF-8、clockが与えるのは選択されたprovider上の現在値です。これらを合成したcall siteだけが、applicationとしての保証を定義できます。
 
@@ -1390,21 +1390,21 @@ flowchart LR
 
 最初にrootを信頼済みの設定値として固定し、利用者入力はrelative pathに限定します。`PathBuf::from_std`を通すだけでは空文字やNULのvalidationを必ずしも受けないため、どのconstructorを入口にするかを明記します。Windows文字列を受けるAPIなら`normalize_windows`、host pathを受けるAPIならcomponent basedのlexical normalizeというように、styleを曖昧にしません。
 
-ここで`normalize`という名前だけを根拠に安全だと判断してはいけません。`a/../b`を`b`へ畳むことはできても、途中componentがsymlinkであるか、mount pointを跨ぐか、check後にdirectory entryが置換されたかは分かりません。security policyの`allow_symlinks` fieldが存在していても、現行`validate_path`と`sandbox_path`はそれを参照しません。したがって「falseにしたからsymlinkを拒否した」というレビュー結論は誤りです。
+ここで`normalize`という名前だけを根拠に安全だと判断してはいけません。`a/../b`を`b`へ畳むことはできても、途中のcomponentがsymlinkであるか、mount pointを跨ぐか、check後にdirectory entryが置換されたかは分かりません。security policyの`allow_symlinks` fieldが存在していても、現行の`validate_path`と`sandbox_path`はそれを参照しません。したがって「falseにしたからsymlinkを拒否した」というレビュー結論は誤りです。
 
 ### 27.2 walkthrough 140: 正常なrelative path
 <!-- walkthrough -->
 
-入力rootを`/srv/reml`、relativeを`config/app.toml`とします。component列はParentDirを含まず、join後のlexical normalizeは`/srv/reml/config/app.toml`となります。component-wise `starts_with(root)`が成立し、sandbox結果を返します。この時点でfileの存在、種別、symlink不在、read権限はまだ確認されていません。
+入力rootを`/srv/reml`、relativeを`config/app.toml`とします。component列はParentDirを含まず、join後のlexical normalizeの結果は`/srv/reml/config/app.toml`となります。component-wiseの`starts_with(root)`が成立し、sandbox結果を返します。この時点でfileの存在、種別、symlinkの不在、read権限はまだ確認されていません。
 
 ### 27.3 walkthrough 141: `..`を含む入力
 <!-- walkthrough -->
 
-入力が`../../etc/passwd`なら、joinしてnormalizeしたcandidateはroot外へ出ります。security errorとなりopenへ進みません。これは明瞭な早期拒否です。一方、root内のsymlink `config/link -> /etc`を経由する`config/link/passwd`はlexicalにはroot内のままです。前者が防げた事実を後者の保証へ拡張してはなりません。
+入力が`../../etc/passwd`なら、joinしてnormalizeしたcandidateはroot外へ出ます。security errorとなりopenへ進みません。これは明瞭な早期拒否です。一方、root内のsymlink `config/link -> /etc`を経由する`config/link/passwd`はlexicalにはroot内のままです。前者が防げた事実を後者の保証へ拡張してはなりません。
 
 ### 27.4 capability checkの粒度
 
-openの前に`FsAdapter`は操作に応じたcapability guardを呼びます。readはBeta以上、permission read/modifyの一部はStable exactという違いがあります。StageIdの成功はprocess-wide `OnceCell`へcacheされるので、同じ操作classの二回目以降はpolicy objectを再照会しません。長時間process内でpolicyを動的に下げたい設計なら、このcacheは「高速化の詳細」ではなくsemanticsに関わります。
+openの前に`FsAdapter`は操作に応じたcapability guardを呼びます。readはBeta以上、permission read/modifyの一部はStable exactという違いがあります。StageIdの成功はprocess-wideな`OnceCell`へcacheされるので、同じ操作classの二回目以降はpolicy objectを再照会しません。長時間動作するprocess内でpolicyを動的に下げたい設計なら、このcacheは「高速化の詳細」ではなくsemanticsに関わります。
 
 capabilityを確認できてもOS permissionが保証されるわけではありません。逆にOSが読めてもlanguage policyにより拒否されることがあります。診断ではrequired stage、actual stage、OS由来のIoError kindを混ぜずに持つ必要があります。利用者に「permission denied」とだけ表示すると、どちらを変更すべきか判断できません。
 
@@ -1415,42 +1415,42 @@ capabilityを確認できてもOS permissionが保証されるわけではあり
 
 ### 27.6 handle ownershipとcontext
 
-openが成功したら`File`は標準library handle、表示用path、`FileHandleGuard`を所有します。error contextへpathを残したい場合、open前の候補pathとopen後のFileが持つpathのどちらを正準とするか決めます。相対入力をそのまま記録するとincident時にcwdが不明で再現できず、絶対pathを記録するとdeployment構造やtenant名を漏らし得ます。`IoContext`は構造を提供するがredaction policyまでは提供しません。
+openが成功したら`File`は標準library handle、表示用path、`FileHandleGuard`を所有します。error contextへpathを残したい場合、open前の候補pathとopen後のFileが持つpathのどちらを正準とするか決めます。相対入力をそのまま記録するとincident時にcwdが不明で再現できず、絶対pathを記録するとdeployment構造やtenant名を漏らし得ます。`IoContext`は構造を提供しますが、redaction policyまでは提供しません。
 
-`File`のDropが`fs_sync` effectを記録する点にも注意します。これは実際に`sync_all` syscallを呼んだという証拠ではありません。durabilityが必要なら明示的なsync成功を業務結果に含め、Drop時effectを代替にしません。監査metricは観測したsoftware eventであり、hardwareへ永続化された証明書ではありません。
+`File`のDropが`fs_sync` effectを記録する点にも注意します。これは実際に`sync_all` syscallを呼んだという証拠ではありません。durabilityが必要なら明示的なsync成功を業務結果に含め、Drop時のeffectを代替にしません。監査metricは観測したsoftware eventであり、hardwareへ永続化されたことの証明書ではありません。
 
 ### 27.7 walkthrough 143: open失敗
 <!-- walkthrough -->
 
-候補pathが存在しない場合、標準I/O errorはNotFoundへ圧縮され、IoErrorへpathとoperationを付加できます。元の`std::io::Error` source chainは保持されないため、OS固有errnoを後段で再取得できるとは限りません。診断要件がerrnoを必要とするなら、変換点でmetadataとして保存する変更が要ります。
+候補pathが存在しない場合、標準I/O errorはNotFoundへ圧縮され、IoErrorへpathとoperationを付加できます。元の`std::io::Error` source chainは保持されないため、OS固有のerrnoを後段で再取得できるとは限りません。診断要件がerrnoを必要とするなら、変換点でmetadataとして保存する変更が必要です。
 
 ### 27.8 byte列を最後まで読むとは何か
 
-Reader contractでは一回の`read`が要求長より短くてもEOFではありません。設定file loaderは通常loopして0を受けるまで集めます。`read_exact`なら途中EOFをUnexpectedEofとして扱うが、可変長file全体にはlengthを先に知る必要があります。metadata lengthを予約容量に使うことはできるものの、open後にfileが変化し得るため正確な終了条件にはなりません。
+Reader contractでは一回の`read`が要求長より短くてもEOFではありません。設定file loaderは通常loopして0を受けるまで集めます。`read_exact`なら途中のEOFをUnexpectedEofとして扱いますが、可変長file全体を読むにはlengthを先に知る必要があります。metadata lengthを予約容量に使うことはできるものの、open後にfileが変化し得るため正確な終了条件にはなりません。
 
-巨大fileへの防御もReader trait自身にはないです。`read_to_end`相当を無制限に使えばmemory exhaustionへ繋がります。設定fileならapplication側で最大byte数を定め、limit+1まで読んで超過を検出します。これは「外部入力を読む」機能の一部であって、performance tuningだけではありません。
+巨大fileへの防御もReader trait自身にはありません。`read_to_end`相当を無制限に使えばmemory exhaustionへ繋がります。設定fileならapplication側で最大byte数を定め、limit+1まで読んで超過を検出します。これは「外部入力を読む」機能の一部であって、performance tuningだけではありません。
 
 ### 27.9 walkthrough 144: short read
 <!-- walkthrough -->
 
-8 KiBのbufferを渡して最初のreadが120 byteを返します。loaderは120 byteで完了と判断せず、残りcapacityまたは新しいbufferへreadを続けます。次に0ならEOFです。途中でInterrupted相当がどのkindへ写るか、retryを標準libraryへ任せるかcall siteで行うかもsource上で確認します。
+8 KiBのbufferを渡して最初のreadが120 byteを返します。loaderは120 byteで完了と判断せず、残りのcapacityまたは新しいbufferへreadを続けます。次に0が返ればEOFです。途中でInterrupted相当がどのkindへ写るか、retryを標準libraryへ任せるかcall siteで行うかもsource上で確認します。
 
 ### 27.10 UTF-8 decodeと失敗後state
 
 byte列をTextReaderへ渡すと、BOMやmulti-byte sequenceがchunk境界を跨いでもstateを保ちます。Error policyではinvalid sequenceで失敗し、Replace policyではreplacement characterを出します。重要な違いは、line readerがinvalid UTF-8を検出した時点で内部line bufferをすでに消費している場合があることです。失敗後に同じreaderからraw bytesを回収できるとは仮定しません。
 
-設定syntax parserへ渡す前に文字encoding policyを決めます。静かな置換はavailabilityを上げるが、identifierやsecretのbyteが変化して別の意味になる可能性があります。設定fileではErrorを選び、利用者向け文書入力ではReplaceを選ぶ、といったdomain別policyが必要です。
+設定syntax parserへ渡す前に文字encoding policyを決めます。静かな置換はavailabilityを上げますが、identifierやsecretのbyteが変化して別の意味になる可能性があります。設定fileではErrorを選び、利用者向け文書入力ではReplaceを選ぶ、といったdomain別policyが必要です。
 
 ### 27.11 walkthrough 145: BOM分割
 <!-- walkthrough -->
 
-UTF-8 BOMの先頭二byteだけが最初のchunk、三byte目と本文が次のchunkに来ります。decoderは最初のchunkを文字として確定せずpending stateへ置きます。次のchunkでBOMと認識し、本文だけを返します。各chunkを独立に`from_utf8`する実装へ置換するとこのcaseが壊れます。
+UTF-8 BOMの先頭二byteだけが最初のchunk、三byte目と本文が次のchunkに来ます。decoderは最初のchunkを文字として確定せずpending stateへ置きます。次のchunkでBOMと認識し、本文だけを返します。各chunkを独立に`from_utf8`する実装へ置換するとこのcaseが壊れます。
 
 ### 27.12 時刻を取得して監査へ束ねる
 
-読み込み成功時刻を取るなら、wall clockかmonotonicかを選びます。人間向けaudit timestampにはwallが必要だが、duration測定にはmonotonicが適します。system providerのmonotonic値は「起動時wall timestamp + Instant経過」で表現され、provider再installではbaseが変わります。異なるprovider lifetimeを跨いだ値の比較を暗黙に行いません。
+読み込み成功時刻を取るなら、wall clockかmonotonicかを選びます。人間向けaudit timestampにはwallが必要ですが、duration測定にはmonotonicが適します。system providerのmonotonic値は「起動時wall timestamp + Instant経過」で表現され、providerの再installではbaseが変わります。異なるprovider lifetimeを跨いだ値の比較を暗黙に行いません。
 
-locale付き表示は監査の正準値と分けます。正準recordにはnormalized TimestampかRFC3339 UTC、表示時にlocale/timezoneを適用します。`convert_timezone`はinstantを保った表示変換ではなくoffset差分だけtimestamp数値を変える実装なので、保存用timestampへ適用すると別instantとして扱われる危険があります。
+locale付き表示は監査の正準値と分けます。正準recordにはnormalized TimestampかRFC3339 UTCを用い、表示時にlocale/timezoneを適用します。`convert_timezone`はinstantを保った表示変換ではなくoffset差分だけtimestamp数値を変える実装なので、保存用timestampへ適用すると別instantとして扱われる危険があります。
 
 ### 27.13 walkthrough 146: audit record
 <!-- walkthrough -->
@@ -1459,9 +1459,9 @@ recordに`candidate_path_hash`、read byte数、decode policy、clock mode、nor
 
 ### 27.14 failure matrix
 
-この一連の処理には少なくとも四つの失敗面があります。path policy拒否、capability拒否、OS I/O失敗、text/time変換失敗です。すべてをIoErrorへ潰すとdiagnostic domainが失われます。逆にすべてを別型のまま上へ漏らすとapplication APIが扱いにくいです。境界型を作るなら、source domain、operation、safe path identity、required/actual capability、retry可能性を失わないsum typeが望ましいです。
+この一連の処理には少なくとも四つの失敗面があります。path policy拒否、capability拒否、OS I/O失敗、text/time変換失敗です。すべてをIoErrorへ潰すとdiagnostic domainが失われます。逆にすべてを別型のまま上へ漏らすとapplication APIが扱いにくくなります。境界型を作るなら、source domain、operation、safe path identity、required/actual capability、retry可能性を失わないsum typeが望ましいです。
 
-「retry可能」はerror kindだけから決めにくいです。NotFoundはconfigurationでは恒久的だがwatcher直後のatomic replaceでは一時的かもしれません。PermissionDeniedもOS policy変更待ちなのかlanguage stage不足なのかで対応が異なります。source code完全解説として重要なのは、enum一覧ではなく、判断に必要な情報がどの変換で落ちるかを追跡することです。
+「retry可能」はerror kindだけから決めにくいです。NotFoundはconfigurationでは恒久的ですが、watcher直後のatomic replaceでは一時的かもしれません。PermissionDeniedもOS policy変更待ちなのかlanguage stage不足なのかで対応が異なります。source code完全解説として重要なのは、enum一覧ではなく、判断に必要な情報がどの変換で落ちるかを追跡することです。
 
 ## 28. 横断case: watcherで更新を検出しvirtual timeでtestする
 
@@ -1469,7 +1469,7 @@ recordに`candidate_path_hash`、read byte数、decode policy、clock mode、nor
 
 ### 28.1 event deliveryを四段に分ける
 
-notify backendのcallbackはeventをmpscへ送り、専用threadが受信し、filter/rate limitを通して利用者callbackを同期呼び出しし、その後auditへ記録します。したがってslow callbackはbackend callbackそのものを直接止めなくても、channel backlogを増やします。channelがunboundedならmemory pressure、boundedへ変えればdrop/backpressure policyが新たに必要になります。
+notify backendのcallbackはeventをmpscへ送り、専用threadが受信し、filter/rate limitを通して利用者callbackを同期呼び出しし、その後auditへ記録します。したがってslow callbackはbackend callbackそのものを直接止めなくても、channel backlogを増やします。channelがunboundedならmemory pressureが生じ、boundedへ変えればdrop/backpressure policyが新たに必要になります。
 
 ```mermaid
 sequenceDiagram
@@ -1490,7 +1490,7 @@ sequenceDiagram
 ### 28.2 walkthrough 147: burst更新
 <!-- walkthrough -->
 
-editorがtemporary fileを書き、renameし、metadataを更新すると、複数raw eventが短時間に到着します。現行watcherはrenameをModified相当へ圧縮し、access eventを無視します。application callbackが各Modifiedごとにreloadすれば中間stateを読む可能性があります。debounce/coalescingはwatcherの現在の保証ではなく利用側の責任です。
+editorがtemporary fileを書き、renameし、metadataを更新すると、複数のraw eventが短時間に到着します。現行watcherはrenameをModified相当へ圧縮し、access eventを無視します。application callbackがModifiedごとにreloadすれば中間stateを読む可能性があります。debounce/coalescingは現行watcherの保証ではなく利用側の責任です。
 
 ### 28.3 recursion defaultを読む
 
@@ -1508,11 +1508,11 @@ capability側では`max_events_per_second=Some(0)`がresource-limit capability�
 ### 28.6 walkthrough 149: zero rate
 <!-- walkthrough -->
 
-Some(0)で開始すると高いstageを要求される可能性があるため、policy次第でstartが拒否されます。要求を満たして開始すると今度はeventを無制限に通します。この挙動を「毎秒0件」と期待したtestは逆になります。boundary testにはcapability判定とevent deliveryの両方が必要です。
+Some(0)で開始すると高いstageを要求される可能性があるため、policy次第でstartが拒否されます。要求を満たして開始すると今度はeventを無制限に通します。この挙動は「毎秒0件」を期待したtestの想定と逆になります。boundary testにはcapability判定とevent deliveryの両方が必要です。
 
 ### 28.7 virtual timeが支配できる範囲
 
-VirtualClockのsleepはtimestampを指定量だけ進めます。ManualClockはquantum単位へ切り上げます。だがnotify backendのevent発生やmpsc schedulingはclock providerを参照しません。debounce実装がReml time APIを使っていても、event到着待ちがreal thread schedulingならtestには同期barrierが要ります。
+VirtualClockのsleepはtimestampを指定量だけ進めます。ManualClockはquantum単位へ切り上げます。しかしnotify backendのevent発生やmpsc schedulingはclock providerを参照しません。debounce実装がReml time APIを使っていても、event到着待ちがreal thread schedulingならtestには同期barrierが要ります。
 
 clock providerはglobal RwLockに入り、Arc cloneを得た後はlock外で呼ばれます。test AがVirtualClockをinstallし、並行test BがSystemClockを期待すると干渉します。test module内mutex、serial runner、scoped provider APIの導入などでisolationを明示します。
 
@@ -1525,18 +1525,18 @@ quantum 10ms、現在0ms、debounce 25msならManualClock sleepは30msまで進�
 
 利用者callbackがerrorを返す設計かpanicする設計かでthread寿命が変わります。watcher内部のmutex poisonは`expect`でpanicし得ます。closeはsender、join handle、errorをOptionからtakeし、一度だけ所有権を回収します。Dropはclose errorを捨てるので、callbackやjoinの失敗を観測したい利用者は明示closeを必須にします。
 
-「RAIIだから安全」という説明では足りないです。RAIIが保証するのはcleanup試行であり、その成功観測ではありません。TempDirも同様にbest-effort cleanupでerrorを捨てます。外部resourceのcleanupには、明示closeを結果へ含める厳格pathと、Dropの最後の安全網を分ける設計が有効です。
+「RAIIだから安全」という説明では足りません。RAIIが保証するのはcleanup試行であり、その成功観測ではありません。TempDirも同様にbest-effort cleanupでerrorを捨てます。外部resourceのcleanupには、明示closeを結果へ含める厳格pathと、Dropによる最後の安全網を分ける設計が有効です。
 
 ### 28.10 walkthrough 151: close二回
 <!-- walkthrough -->
 
-一回目closeでsenderをdropし、threadをjoinし、保存errorを返します。二回目はOptionが空なので同じjoinを繰り返しません。idempotentに見えても、一回目のerrorを呼出側が捨てれば二回目から復元できません。error ownershipも一度きりです。
+一回目のcloseでsenderをdropし、threadをjoinし、保存errorを返します。二回目はOptionが空なので同じjoinを繰り返しません。idempotentに見えても、一回目のerrorを呼出側が捨てれば二回目では復元できません。error ownershipも一度きりです。
 
 ### 28.11 audit ringの意味
 
 watcher auditはtotal countと最新64件を持ちます。長時間運用ではtotalが全体量、ringは直近sampleであり、全event ledgerではありません。rate limitでdropされたeventがauditに残らないなら、totalもbackend入力数ではなく通過後event数になります。どの地点でcountするかをmetric名に反映しなければ運用者が誤読します。
 
-pathはlossy表示されるため、非UTF-8 pathのbyte identityを保存しません。security incident調査に完全なpathが必要ならOsStr byte相当をplatform-awareに符号化する別fieldが要ります。その場合もprivacy、容量、portable serializationのtrade-offが生じります。
+pathはlossy表示されるため、非UTF-8 pathのbyte identityを保存しません。security incident調査に完全なpathが必要ならOsStr byte相当をplatform-awareに符号化する別fieldが要ります。その場合もprivacy、容量、portable serializationのtrade-offが生じます。
 
 ### 28.12 walkthrough 152: 65件目
 <!-- walkthrough -->
@@ -1565,7 +1565,7 @@ metadata field追加ではplatform failureをNoneにするのかerrorにする�
 
 `buffer.rs`（T0484）はTLS 64KiB buffer pool、`effects.rs`（T0487）はI/O観測、`mod.rs`（T0494）はmodule境界、`reader.rs`（T0497）はpartial read、`writer.rs`（T0502）はpartial writeとcopyを所有します。copy performanceを変えたいとき、buffer sizeだけを探すのではなく、pool返却時zero-fill、thread-local最大八個、error pathでの返却、copied countの型を読みます。
 
-poolの上限はbyte budgetでなく個数です。将来可変長bufferを許すなら八個という制限だけではmemory上限になりません。zero-fillはreuse時の機密情報混入を減らすが、返却前に全64KiBを書き潰すcostがあります。copy先へ書いたbyteは後続permission sync失敗でrollbackされないため、transactional copyという名前を付けません。
+poolの上限はbyte budgetではなく個数です。将来可変長bufferを許すなら八個という制限だけではmemory上限になりません。zero-fillはreuse時の機密情報混入を減らしますが、返却前に全64KiBを書き潰すcostがあります。copy先へ書いたbyteは後続permission sync失敗でrollbackされないため、transactional copyという名前を付けません。
 
 Reader/Writerのblanket implementationを変更するとstd trait実装済みの全型へ影響します。`write_all`のzero progressをerrorにする契約はinfinite loop防止であり、最適化で消してはなりません。flushがwrite capability guardを再実行しないのは、handle作成時guardを信頼する設計と見るか、動的policy変更への穴と見るかを明文化します。
 
@@ -1573,11 +1573,11 @@ Reader/Writerのblanket implementationを変更するとstd trait実装済みの
 
 `buffered.rs`（T0485）はcursorとline buffer、`context.rs`（T0486）は構造化context、`error.rs`（T0489）はerror kindとdiagnostic投影を担います。buffered readerをring bufferへ置換するなら、4KiB minimum、1MiB maximum、CRLF処理、invalid UTF-8時のconsume semantics、EOF後の返値をgolden testに固定します。
 
-IoContextへfieldを増やす変更はserialization、display、diagnostic extensions、privacy reviewへ波及します。IoError kindを細分化するとstd::io::ErrorKind mappingだけでなくdiagnostic code安定性が変わります。operation matcherが`file.sync_all`と`sync_all`のような名前差に弱いなら、文字列heuristicを増やすよりtyped operation enumへ寄せる方が保守しやすいです。
+IoContextへfieldを増やす変更はserialization、display、diagnostic extensions、privacy reviewへ波及します。IoError kindを細分化するとstd::io::ErrorKind mappingだけでなくdiagnostic codeの安定性も変わります。operation matcherが`file.sync_all`と`sync_all`のような名前差に弱いなら、文字列heuristicを増やすよりtyped operation enumへ寄せる方が保守しやすいです。
 
 ### 29.4 io-text-stream-unicode
 
-`text_stream.rs`（T0499）はBOM、pending byte、decode policy、encode chunkを一つのstate machineへ集めます。変更時の中心はchunk境界です。同じ入力を一括chunk、1 byteずつ、すべての二分割位置で与え、同じtextまたは同じerrorになるpropertyを検査します。Require BOMでempty streamが成功する現状、encode側UnexpectedEofがdecode.eofへ写り得る共有mappingは、互換性を決めてから修正します。
+`text_stream.rs`（T0499）はBOM、pending byte、decode policy、encode chunkを一つのstate machineへ集めます。変更時の中心はchunk境界です。同じ入力を一括chunk、1 byteずつ、すべての二分割位置で与え、同じtextまたは同じerrorになるpropertyを検査します。Require BOMでempty streamが成功する現状や、encode側のUnexpectedEofがdecode.eofへ写り得る共有mappingは、互換性を決めてから修正します。
 
 ### 29.5 io-scope-env-audit
 
@@ -1591,7 +1591,7 @@ IoContextへfieldを増やす変更はserialization、display、diagnostic exten
 
 `glob.rs`（T0525）は列挙、`mod.rs`（T0526）はPathBuf/Path、`security.rs`（T0527）はlexical containment、`string_utils.rs`（T0528）はPOSIX/Windows文字列表現を担います。path bugではまず「host path」「明示style文字列」「canonical filesystem path」のどれを扱う関数かを特定します。三者のnormalizeを同義にしません。
 
-glob option変更はmatchingだけでなくdotfile、separator、case、結果順序、non-UTF-8 loss、partial error policyへ波及します。security変更ではallow_symlinks fieldを実際のvalidationへ結ぶだけでもTOCTOUは残ります。strong sandboxが目的ならdirectory handle相対openやplatform primitiveまで設計範囲が広がります。
+glob option変更はmatchingだけでなくdotfile、separator、case、結果順序、non-UTF-8 loss、partial error policyへ波及します。security変更では、allow_symlinks fieldを実際のvalidationへ結ぶだけではTOCTOUが残ります。strong sandboxが目的ならdirectory handle相対openやplatform primitiveまで設計範囲が広がります。
 
 ### 29.8 time-value-clock-extension
 
@@ -1603,7 +1603,7 @@ provider追加ではnow、monotonic、sleepの三操作を個別に定義しま�
 
 `diagnostics.rs`（T0638）はbridge、`error.rs`（T0640）はTimeError、`format.rs`（T0641）はRFC3339/Unix/custom、`format/icu.rs`（T0642）はpattern変換、`format/locale_generated.rs`（T0643）はlocale表、`timezone.rs`（T0645）はfixed offsetと限定IANAを担います。
 
-IANA zone追加は名前表へoffsetを一個足すだけではDST/historyを表現できません。locale追加も生成表のstatusとformat flagsだけでmonth name等が実装されるわけではありません。Unix parserのbare sign/dot受理、10桁以降切捨て、ICU unterminated quote受理をstrict化すると既存入力互換性が変わります。diagnostic span精度を上げるにはparserが位置情報を保存する必要があり、最後のadapterだけでは直せません。
+IANA zone追加では、名前表へoffsetを一個足すだけではDST/historyを表現できません。locale追加でも、生成表のstatusとformat flagsだけではmonth name等が実装されるわけではありません。Unix parserのbare sign/dot受理、10桁以降切捨て、ICU unterminated quote受理をstrict化すると既存入力互換性が変わります。diagnostic span精度を上げるにはparserが位置情報を保存する必要があり、最後のadapterだけでは直せません。
 
 ## 30. representative testと証拠の限界
 
@@ -1621,7 +1621,7 @@ metadataの時刻型、path/time module公開、locale formatterなどはfeature
 
 ### 30.3 property test候補
 
-Timestamp正規化には、結果nanosが常に0以上10^9未満、総nanosecondsが入力と等しい、checked add/subがi128 oracleと一致する性質があります。text streamにはchunk分割不変性、path lexical normalizeにはidempotence、Reader/Writer loopには有限progressまたは明示errorという性質があります。個別example testに加え、境界値生成でこれらを探索します。
+Timestamp正規化には、結果nanosが常に0以上10^9未満であり、総nanosecondsが入力と等しく、checked add/subがi128 oracleと一致するという性質があります。text streamにはchunk分割不変性、path lexical normalizeにはidempotence、Reader/Writer loopには有限progressまたは明示errorという性質があります。個別example testに加え、境界値生成でこれらを探索します。
 
 globやWindows pathでは「正規化後renderして再parse」が完全round tripにならない場合があります。drive-relative semanticsを現行rendererが変えるなら、無理にround-trip propertyを置くのでなく、lossの存在をregression fixtureにします。property testは望ましい性質を発見する道具でもあり、現実を勝手に仕様化する道具ではありません。
 
@@ -1635,7 +1635,7 @@ temporary directory上のsymlink testは現在のOS/filesystem behaviorを観測
 
 ### 30.6 diagnostic snapshotの注意
 
-diagnostic JSON snapshotはcode/domain/metadata shapeの後方互換を守るのに有効だが、path、OS名、environment locale、message wordingが不安定要素になり得ます。安定fieldとinformational fieldを分け、必要なら値を正規化します。すべてをwildcardにすると重要な欠落を見逃します。
+diagnostic JSON snapshotはcode/domain/metadata shapeの後方互換を守るのに有効ですが、path、OS名、environment locale、message wordingが不安定要素になり得ます。安定fieldとinformational fieldを分け、必要なら値を正規化します。すべてをwildcardにすると重要な欠落を見逃します。
 
 ### 30.7 negative evidence
 
@@ -1651,7 +1651,7 @@ testが存在しないことも記録すべき証拠です。本分冊で特に�
 
 ### 31.1 「読めるはずのfileがstage不足になる」
 
-まずIoError/Diagnosticのrequired stageとactual stage、operation名を見ます。`adapters.rs`のoperation-to-requirement mapping、StageId cache hit、bridge probe順を確認します。OS permissionを先に変更してもlanguage capability拒否は直りません。逆にstageを上げてもNotFoundやPermissionDeniedは別問題です。
+まずIoError/Diagnosticのrequired stageとactual stage、operation名を見ます。`adapters.rs`のoperation-to-requirement mapping、StageId cache hit、bridge probe順を確認します。OS permissionを先に変更してもlanguage capability拒否は直りません。逆に、NotFoundやPermissionDeniedは別問題なのでstageを上げても直りません。
 
 再現が二回目だけ異なるならprocess-wide cacheを疑います。testを別processで走らせると消えるなら、policy差し替えとOnceCellの組合せが候補になります。cacheをflushできるAPIがない以上、同一process内の順序を証拠へ含めます。
 
@@ -1665,11 +1665,11 @@ BufferedReaderのline bufferとUTF-8 decode順を見ます。invalid UTF-8検出
 
 ### 31.4 「監視callbackが突然止まった」
 
-backend callback、mpsc送信、専用thread、user callbackのどこまでeventが来たかをauditで見ます。ただしauditはcallback後に記録されるため、callback内panicは当該eventを残さない可能性があります。thread join errorは明示closeで取得し、Dropだけに任せません。mutex poisonのexpect panicもstack trace候補にします。
+backend callback、mpsc送信、専用thread、user callbackのどこまでeventが到達したかをauditで確認します。ただし、auditはcallback後に記録されるため、callback内でpanicが起きると当該eventが残らない可能性があります。thread join errorは明示的なcloseで取得し、Dropだけに任せません。mutex poisonによるexpect panicもstack traceの候補にします。
 
 ### 31.5 「rate limit 0なのに大量eventが来る」
 
-options parseとcapability要求を確認した後、RateLimiterの0 branchを見ます。現行はunlimited解釈です。documentationと実装のどちらを正すか決め、0/None/positiveの三値testを追加します。
+options parseとcapability要求を確認した後、RateLimiterの0 branchを見ます。現行ではunlimitedとして解釈されます。documentationと実装のどちらを正すか決め、0/None/positiveの三値testを追加します。
 
 ### 31.6 「sandbox内判定なのに外部fileを読んだ」
 
@@ -1677,7 +1677,7 @@ options parseとcapability要求を確認した後、RateLimiterの0 branchを�
 
 ### 31.7 「Windows drive-relative pathが絶対風になった」
 
-inputをhost PathBufへ直行させず、`string_utils`のparse modelとrenderを追います。`C:foo`と`C:\foo`は意味が違います。normalizeがseparatorを追加するならdrive-relative semanticsを失います。fixtureにはinput/output文字列だけでなくroot kindを保存します。
+inputをhost PathBufへ直接渡さず、`string_utils`のparse modelとrenderを追います。`C:foo`と`C:\foo`は意味が違います。normalizeがseparatorを追加してしまうと、drive-relative semanticsが失われます。fixtureにはinput/output文字列だけでなくroot kindも保存します。
 
 ### 31.8 「時刻が後戻りした」
 
@@ -1689,7 +1689,7 @@ Manual modeのquantumとround-upを確認します。25ms要求を10ms quantum�
 
 ### 31.10 「timezone変換後にinstantが変わった」
 
-`convert_timezone`がdisplay offsetだけを変えるのかtimestamp数値へoffset差を加えるのかsourceを見ます。現行は後者で、instant-preserving formattingとは異なります。保存値はUTC timestampのまま、formatterへtimezone contextを渡す設計を優先します。
+`convert_timezone`がdisplay offsetだけを変えるのか、timestamp数値へoffset差を加えるのかをsourceで確認します。現行は後者であり、instant-preserving formattingとは異なります。保存値はUTC timestampのまま保ち、formatterへtimezone contextを渡す設計を優先します。
 
 ### 31.11 「Unix時刻の不正入力が0になった」
 
@@ -1697,15 +1697,15 @@ inputが`-`、`+`、`.`のようなbare punctuationでないか確認します�
 
 ### 31.12 「localeを追加したのに月名が出ない」
 
-locale generated tableのstatus/flagsとICU translatorのtoken supportは別層です。tableをSupportedへしただけではMMMのtext monthが実装されません。pattern resolver、locale data、formatterの三点を変更します。generated commentの外部absolute provenanceも再生成手順へ直します。
+locale generated tableのstatus/flagsとICU translatorのtoken supportは別層です。tableをSupportedにしただけではMMMのtext monthは実装されません。pattern resolver、locale data、formatterの三点を変更します。generated commentの外部absolute provenanceも再生成手順へ直します。
 
 ## 32. 変更演習と次巻への接続
 
-最後に、sourceを読んだ知識を変更設計へ変えます。演習の目的は答えを暗記することではなく、変更前に不変条件、影響owner、test、未保証を言語化できるようにすることです。
+最後に、sourceを読んで得た知識を変更設計へ活かします。演習の目的は答えを暗記することではなく、変更前に不変条件、影響owner、test、未保証を言語化できるようにすることです。
 
 ### 32.1 演習A: bounded copy
 
-最大16MiBだけcopyするAPIを追加します。問いは、limit到達を成功16MiBとするか、source超過をerrorとするか、limit+1をどう観測するかです。TLS buffer poolは再利用できるが、copied countとdestination partial stateをerrorへ残す必要があります。permission sync失敗時rollbackなしも文書化します。
+最大16MiBだけcopyするAPIを追加します。ここでの問いは、limit到達を16MiBの成功とするか、source超過をerrorとするか、limit+1をどう観測するかです。TLS buffer poolは再利用できますが、copied countとdestination partial stateをerrorへ残す必要があります。permission sync失敗時にrollbackしない点も文書化します。
 
 設計案は`copy_limited(reader, writer, limit, policy)`とし、policyにExactOrErrorとPrefixOkを持たせます。Readerがshort readしてもlimitまでloopし、Writer zero progressは既存contractどおりerrorにします。testは0、1、buffer境界、limit-1、limit、limit+1、途中read error、途中write errorを置きます。
 
@@ -1727,17 +1727,17 @@ global providerによるtest干渉を減らすため、operationへ`&dyn ClockPr
 
 ### 32.6 演習F: timezone database
 
-fixed offset表からIANA transition databaseへ移ります。zone identity、instantからoffsetを求めるlookup、local civil timeのambiguous/nonexistent、data version、更新方法が新しい責務になります。`convert_timezone`はinstantを変えずpresentation contextを変えるAPIへ再設計します。Tokyoのように現在DSTがないzoneだけのtestでは足りず、New Yorkのspring gap/fall overlapを置きます。
+fixed offset表からIANA transition databaseへ移ります。zone identity、instantからoffsetを求めるlookup、local civil timeのambiguous/nonexistentの扱い、data version、更新方法が新しい責務になります。`convert_timezone`はinstantを変えずpresentation contextを変えるAPIへ再設計します。Tokyoのように現在DSTがないzoneだけのtestでは足りず、New Yorkのspring gap/fall overlapを置きます。
 
 ### 32.7 演習G: precise parse span
 
-Unix/custom/ICU parserの内部errorへbyte offsetとexpected tokenを持たせます。最後にcaller Spanへ合成する際、UTF-8 byte offsetとcharacter columnを混同しません。TimeErrorのdomain metadataを保ちながらParseErrorへ変換します。snapshot testはcodeだけでなくspan start/endを固定します。
+Unix/custom/ICU parserの内部errorへbyte offsetとexpected tokenを持たせます。最後にcaller Spanへ合成する際、UTF-8 byte offsetとcharacter columnを混同しません。TimeErrorのdomain metadataを保ちながらParseErrorへ変換します。snapshot testではcodeだけでなくspan start/endも固定します。
 
 ### 32.8 レビュー用不変条件
 
-I/Oでは、partial progressをEOFと誤認しない、zero progressで無限loopしない、Drop effectをsyscall成功と呼びません。pathでは、lexical normalizeをfilesystem containmentと呼ばない、styleを暗黙に混ぜないです。timeでは、nanosecondsをcanonical rangeへ保つ、wallとmonotonicを区別する、timezone表示で保存instantを変えません。観測では、TLS snapshotのconsumerを一つに決め、lossy ringを全履歴と呼びません。
+I/Oでは、partial progressをEOFと誤認せず、zero progressで無限loopせず、Drop effectをsyscall成功と呼びません。pathでは、lexical normalizeをfilesystem containmentと呼ばず、styleを暗黙に混ぜません。timeでは、nanosecondsをcanonical rangeへ保ち、wallとmonotonicを区別し、timezone表示で保存instantを変えません。観測では、TLS snapshotのconsumerを一つに決め、lossy ringを全履歴と呼びません。
 
-この不変条件は抽象的な標語ではありません。それぞれreader.rs、writer.rs、file.rs、security.rs、string_utils.rs、time/mod.rs、timezone.rs、effects.rs、watcher_audit.rsの具体的branchへ戻れます。review commentには不変条件名だけでなく、壊れる入力例と対応symbolを添えます。
+これらの不変条件は抽象的な標語ではありません。それぞれreader.rs、writer.rs、file.rs、security.rs、string_utils.rs、time/mod.rs、timezone.rs、effects.rs、watcher_audit.rsの具体的branchへ戻れます。review commentには不変条件名だけでなく、壊れる入力例と対応symbolも添えます。
 
 ### 32.9 本文中の用語をもう一度結ぶ
 
@@ -1759,7 +1759,7 @@ source codeを完全に理解しようとすると、つい定義側だけを詳
 
 事前条件は、pathがOS APIへ渡せること、FileOptionsが矛盾しないこと、対応capabilityが満たされることです。成功後はFileがhandle guardを所有し、read/writeの可否はopen modeに依存します。失敗後はhandleが返らず、IoErrorへoperation/path/contextが投影されます。ただし元errnoの全情報を保持するとは限りません。
 
-観測副作用としてbridge probeやeffect metricがあるが、それらの記録位置はOS syscallの前後で同一ではありません。metricの増加を成功後条件へ読み替えません。未保証は、pathのsymlink安全性、file内容の不変性、open後のpermission維持、Drop時のdurabilityです。
+観測副作用としてbridge probeやeffect metricがありますが、それらの記録位置はOS syscallの前後で同一ではありません。metricの増加を成功後条件へ読み替えません。未保証は、pathのsymlink安全性、file内容の不変性、open後のpermission維持、Drop時のdurabilityです。
 
 ### 33.2 walkthrough 153: read flagなしのread
 <!-- walkthrough -->
@@ -1768,7 +1768,7 @@ write-only optionで開いたhandleへreadを試みます。capability guardを�
 
 ### 33.3 metadataの契約
 
-metadata取得はsnapshotであり、その直後のfile状態を固定しません。length、file type、permissions、timestampsは取得時点の観測です。Timestampへの変換が失敗したfieldをNoneへ落とす場合、Noneは「時刻が存在しない」「platformが提供しない」「変換に失敗した」を区別しません。呼出側が厳格性を必要とするなら、optional fieldだけでは足りないです。
+metadata取得はsnapshotであり、その直後のfile状態を固定しません。length、file type、permissions、timestampsは取得時点の観測です。Timestampへの変換が失敗したfieldをNoneへ落とす場合、Noneは「時刻が存在しない」「platformが提供しない」「変換に失敗した」を区別しません。呼出側が厳格性を必要とするなら、optional fieldだけでは足りません。
 
 metadata lengthを元にexact allocationしても、concurrent writerが伸縮できます。regular fileかどうかもopen handleとpath lookupのどちらへ紐づくかでrace特性が違います。security-sensitive codeではpath metadataとhandle metadataを混同しません。
 
@@ -1780,9 +1780,9 @@ copy後のpermission適用が失敗した場合、destination byteは残り得�
 
 ### 33.5 Readerの契約
 
-Reader::readの成功値nは0以上buffer長以下です。0は通常EOFだが、空bufferを渡した場合にも0になり得るため、call siteが空bufferでEOF判定しないようにします。nが正ならそのprefixだけが初期化・更新されたbyteであり、残りの古い内容を読みません。
+Reader::readの成功値nは0以上buffer長以下です。0は通常EOFですが、空bufferを渡した場合にも0になり得るため、call siteが空bufferでEOF判定しないようにします。nが正ならそのprefixだけが初期化・更新されたbyteであり、残りの古い内容を読みません。
 
-一回のshort readはfailureでもEOF証明でもないです。network、pipe、buffered source、interrupted schedulingでは自然に起こります。loopはprogressを数え、error時に既に得たprefixを捨てるか返すかをAPIごとに決めます。`read_exact`は必要量未満をerrorにするため、部分byteの可視性を文書化します。
+一回のshort readはfailureでもEOF証明でもありません。network、pipe、buffered source、interrupted schedulingでは自然に起こります。loopはprogressを数え、error時に既に得たprefixを捨てるか返すかをAPIごとに決めます。`read_exact`は必要量未満をerrorにするため、部分byteの可視性を文書化します。
 
 ### 33.6 walkthrough 154: 空buffer
 <!-- walkthrough -->
@@ -1793,7 +1793,7 @@ Reader::readの成功値nは0以上buffer長以下です。0は通常EOFだが�
 
 Writer::writeは全byteを消費する保証を持ちません。nだけ進め、残りを再送します。Ok(0)が続くwriterに対し`write_all`がloopし続けないようzero progressをerrorにします。途中まで外部へ出たbyteはerrorで取り消されません。
 
-flushはlanguage bufferをOSやdeviceへ押し出す操作だが、永続媒体への同期と同義ではありません。現行flush経路がwrite capability guardを再実行しないなら、open時の権限をhandle lifetimeへ引き継ぐ設計です。動的revokeを目標にするならhandle operationごとのguardが必要になるが、costとcache semanticsも変わります。
+flushはlanguage bufferをOSやdeviceへ押し出す操作ですが、永続媒体への同期と同義ではありません。現行flush経路がwrite capability guardを再実行しないなら、open時の権限をhandle lifetimeへ引き継ぐ設計です。動的revokeを目標にするならhandle operationごとのguardが必要になりますが、costとcache semanticsも変わります。
 
 ### 33.8 BufferedReaderの契約
 
@@ -1803,9 +1803,9 @@ line APIはdelimiterを除くか含むか、CRLFのCRを除くか、EOF直前の
 
 ### 33.9 TextReader/TextWriterの契約
 
-incremental decoderのstateは一回のmethod callを越えて生きります。途中byteを保持している間は、入力を消費したが文字を出していません。EOFでpending sequenceが残る場合のpolicyを明示します。BOM policyもfirst chunkだけでなくstream全体の先頭状態に適用します。
+incremental decoderのstateは一回のmethod callを越えて生き残ります。途中byteを保持している間は、入力を消費していますが、文字を出していません。EOFでpending sequenceが残る場合のpolicyを明示します。BOM policyもfirst chunkだけでなくstream全体の先頭状態に適用します。
 
-encode結果をbyte chunkへ分けると、一つのUnicode scalarのUTF-8 byte列がchunk境界で分かれ得ます。それはbyte streamとして合法だが、各chunkを独立UTF-8 stringと仮定するconsumerには不都合です。chunk型がbytesなのかtext fragmentなのかを型と文書で揃えます。
+encode結果をbyte chunkへ分けると、一つのUnicode scalarのUTF-8 byte列がchunk境界で分かれ得ます。それはbyte streamとして合法ですが、各chunkを独立UTF-8 stringと仮定するconsumerには不都合です。chunk型がbytesなのかtext fragmentなのかを型と文書で揃えます。
 
 ### 33.10 ScopeGuardとTempDirの契約
 
@@ -1815,25 +1815,25 @@ test fixtureではDrop頼みだけでなく、終了後にpath不在をassertし
 
 ### 33.11 PathBuf/Pathの契約
 
-owned PathBufとborrowed Pathの関係はRust標準の発想に近いが、runtime wrapper固有のvalidationとnormalizationがあります。`from_std`がvalidationを迂回するなら、wrapper型を持つだけで「検証済み」とは言えません。validated subtypeが必要かを検討します。
+owned PathBufとborrowed Pathの関係はRust標準の発想に近いですが、runtime wrapper固有のvalidationとnormalizationがあります。`from_std`がvalidationを迂回するなら、wrapper型を持つだけで「検証済み」とは言えません。validated subtypeが必要かを検討します。
 
 joinはabsolute rhsをどう扱うか、empty componentを保つか、separator styleをhostへ寄せるかを確認します。display stringはround trip identityではありません。非UTF-8 pathをlossy conversionした後にsecurity decisionへ使いません。
 
 ### 33.12 Globの契約
 
-globはpatternに合うpath集合を返すが、列挙中errorを部分結果とともに返すか、全体を失敗にするかで利用者体験が変わります。現行はpartial matchesを捨てます。結果をlossy stringでsortするなら、異なるOsStrが同じ表示へ潰れ得ます。
+globはpatternに合うpath集合を返しますが、列挙中errorを部分結果とともに返すか、全体を失敗にするかで利用者体験が変わります。現行はpartial matchesを捨てます。結果をlossy stringでsortするなら、異なるOsStrが同じ表示へ潰れ得ます。
 
 leading dotとseparatorのliteral requirementがないdefaultは、shell globの感覚と異なる可能性があります。設定file探索に使うならhidden fileを意図せず含めないかtestします。case sensitivityもfilesystemのcase behaviorとは別のmatcher optionです。
 
 ### 33.13 ClockProviderの契約
 
-providerはwall now、monotonic、sleepを一組で提供するが、三者の相互関係は実装ごとに異なります。SystemClockのmonotonicはwall base+elapsed、VirtualClock sleepはexact jump、ManualClockはquantum round-upです。「ClockProviderだから同じ時間挙動」とは言えません。
+providerはwall now、monotonic、sleepを一組で提供しますが、三者の相互関係は実装ごとに異なります。SystemClockのmonotonicはwall base+elapsed、VirtualClock sleepはexact jump、ManualClockはquantum round-upです。「ClockProviderだから同じ時間挙動」とは言えません。
 
 sleepはreal blockingかlogical advanceかも違います。production codeがsleep中に他threadへ譲ることを期待するとVirtualClockでbusy loopが露呈しない場合があります。provider contractにblocking/scheduling propertyを持たせるか、scheduler abstractionと分けます。
 
 ### 33.14 Timestamp/Durationの契約
 
-canonical representationはsecondsとnanosecondsをEuclidean normalizationし、nanosを0以上10^9未満へ置きます。たとえば-1 nanosecondはseconds -1、nanos 999,999,999となります。人間の直感的な符号分解と異なるが、比較と算術を一貫させます。
+canonical representationはsecondsとnanosecondsをEuclidean normalizationし、nanosを0以上10^9未満へ置きます。たとえば-1 nanosecondはseconds -1、nanos 999,999,999となります。人間の直感的な符号分解と異なりますが、比較と算術を一貫させます。
 
 convenience arithmeticがoverflowでpanicしchecked variantがerrorを返すなら、外部入力にはcheckedを使います。Deserializeがderived implementationなら不正な非canonical pairを直接構築できないか監査します。constructorだけが不変条件を守ってもserialization入口が迂回すれば型全体の保証にはなりません。
 
@@ -1849,18 +1849,18 @@ formatはRFC3339、Unix、Customでgrammarとstrictnessが違います。locale 
 
 ### 34.1 OS errorからIoErrorへ
 
-標準I/O操作が`std::io::Error`を返します。変換はErrorKindをruntime IoErrorKindへ圧縮し、message、operation、path、contextを加えます。圧縮でraw_os_errorやsource chainが落ちるなら、後段はerrno固有の分岐をできません。portable APIには利点だが、debug metadataには不足し得ます。
+標準I/O操作が`std::io::Error`を返します。変換ではErrorKindをruntime IoErrorKindへ圧縮し、message、operation、path、contextを加えます。圧縮によってraw_os_errorやsource chainが落ちるなら、後段ではerrno固有の分岐ができません。portable APIとしては利点ですが、debug metadataとしては不足し得ます。
 
 次にIntoDiagnosticがdomain、code、message、extensions、audit metadataへ投影します。operation文字列からcodeを選ぶheuristicが完全一致なら、prefix付きoperationで別codeになります。error constructorごとにoperation naming conventionを統一するかtyped enumを導入します。
 
 ### 34.2 walkthrough 155: sync operation名
 <!-- walkthrough -->
 
-発生点は`file.sync_all`、matcherが`sync_all`だけを認識するとgeneric I/O codeになります。利用者には同期失敗であることがmessageに残ってもmachine routingが変わります。snapshot testはmessageだけでなくcodeとoperation metadataを検査します。
+発生点が`file.sync_all`であるのに対し、matcherが`sync_all`だけを認識するとgeneric I/O codeになります。利用者向けのmessageに同期失敗であることが残っても、machine routingが変わります。snapshot testはmessageだけでなくcodeとoperation metadataを検査します。
 
 ### 34.3 capability errorの投影
 
-capability拒否にはrequired stageとactual stageが必要です。bridge probe metadataが記録されても、cache hitか実guard実行かを区別できるか確認します。拒否時はOS syscallへ到達していないため、PermissionDeniedへ混ぜないです。retry方針もpolicy更新待ちとfilesystem permission変更待ちで異なります。
+capability拒否にはrequired stageとactual stageが必要です。bridge probe metadataが記録されても、cache hitか実guard実行かを区別できるか確認します。拒否時はOS syscallへ到達していないため、PermissionDeniedへ混ぜません。retry方針もpolicy更新待ちとfilesystem permission変更待ちで異なります。
 
 ### 34.4 text decode errorの投影
 
@@ -1868,13 +1868,13 @@ invalid UTF-8ではinvalid byte位置、pending state、decode policy、stream o
 
 ### 34.5 watcher内部errorの所有
 
-backend setup errorはstart callerへ同期的に返せます。thread開始後errorは共有slotへ保存しclose時に返すか、callbackへ通知する必要があります。Dropでは返せません。channel send失敗はreceiver終了を示し、backend callback側で誰が観測するかが問題になります。
+backend setup errorはstart callerへ同期的に返せます。thread開始後のerrorは共有slotへ保存してclose時に返すか、callbackへ通知する必要があります。Dropでは返せません。channel send失敗はreceiver終了を示し、backend callback側で誰が観測するかが問題になります。
 
 join panicを一つのIoErrorへ変換するとpanic payloadやbacktraceが落ち得ます。library境界としてpanicを封じる利点とdebug可能性を比較します。少なくともthread名、phase、last audit sequenceをmetadataへ加えると位置が絞れます。
 
 ### 34.6 security errorの投影
 
-root escape拒否では元input、normalized candidate、root、拒否理由を持つと診断しやすいが、絶対path公開はprivacy riskになります。利用者向けmessageと管理auditを分けます。symlink query失敗は「unsafe」と「判定不能」を区別します。判定不能をsafeへ倒しません。
+root escape拒否では元input、normalized candidate、root、拒否理由を持つと診断しやすいですが、絶対pathの公開はprivacy riskになります。利用者向けmessageと管理auditを分けます。symlink query失敗は「unsafe」と「判定不能」を区別します。判定不能をsafeへ倒しません。
 
 ### 34.7 time provider errorの投影
 
@@ -1892,15 +1892,15 @@ path securityを「`..`を消したから安全」で終わらせないため、
 
 ### 35.1 threat A: 文字列だけが敵対的
 
-rootは信頼済みでfilesystem treeは変化しないと仮定します。この範囲ではabsolute input拒否、ParentDirによるescape、Windows prefix/UNC、NUL、empty path、separator混在を正規化・validationで扱えます。component-wise comparisonは文字列prefix比較より`/safe-root2`誤受理を避けます。
+rootは信頼済みでfilesystem treeは変化しないと仮定します。この範囲ではabsolute input拒否、ParentDirによるescape、Windows prefix/UNC、NUL、empty path、separator混在を正規化・validationで扱えます。component-wise comparisonは文字列prefix比較と異なり、`/safe-root2`の誤受理を避けます。
 
-それでもUnicode confusableやcase foldingは表示上の欺瞞を残します。security decisionはlossy displayでなくnative componentへ行い、UIには引用・escapeを使います。glob pattern injectionも別面で、入力をpatternとして扱うかliteral pathとして扱うかを型で分けます。
+それでもUnicode confusableやcase foldingは表示上の欺瞞を残します。security decisionはlossy displayではなくnative componentに対して行い、UIには引用・escapeを使います。glob pattern injectionも別の側面であり、入力をpatternとして扱うかliteral pathとして扱うかを型で分けます。
 
 ### 35.2 threat B: symlinkを事前配置できる
 
-candidateがroot内でも途中componentのsymlinkが外へ向けます。`allow_symlinks` flagを読み飛ばす現行実装では拒否されません。各componentのsymlink metadataを調べても、検査後に交換できる攻撃者がいなければ有用だが、競合攻撃には足りないです。
+candidateがroot内でも途中componentのsymlinkが外を向き得ます。`allow_symlinks` flagを読み飛ばす現行実装では拒否されません。各componentのsymlink metadataを調べる方法は、検査後に交換できる攻撃者がいなければ有用ですが、競合攻撃には足りません。
 
-canonicalizeは存在するpathに対して実体を解決できるが、新規作成先や末尾不存在では扱いが難しいです。またcanonicalize後openまでに交換され得ます。保証文には前提を付け、「検査時点の既存pathについてroot内実体を確認」と限定します。
+canonicalizeは存在するpathに対して実体を解決できますが、新規作成先や末尾不存在では扱いが難しいです。また、canonicalize後からopenまでに交換され得ます。保証文には前提を付け、「検査時点の既存pathについてroot内実体を確認」と限定します。
 
 ### 35.3 threat C: 同時交換できる
 
@@ -1910,9 +1910,9 @@ Rustの型では`SandboxRootHandle`と`ResolvedFileHandle`のようなcapability
 
 ### 35.4 threat D: resource exhaustion
 
-securityはescapeだけではありません。recursive watcher、unbounded channel、unbounded line buffer、globの巨大match集合、copyの無制限byte、audit pathの巨大文字列はresource exhaustion面を持ちます。limitは個数、byte、depth、rate、時間のどれかを明示します。0やNoneの意味を統一します。
+securityはescapeだけではありません。recursive watcher、unbounded channel、unbounded line buffer、globの巨大match集合、copyの無制限byte、audit pathの巨大文字列はresource exhaustionの側面を持ちます。limitは個数、byte、depth、rate、時間のどれかを明示します。0やNoneの意味を統一します。
 
-buffer poolがthreadごと最大八個でもthread数が無制限ならprocess全体上限ではありません。watcherごとに専用threadとqueueを持つならwatcher count limitも必要になります。capability resource-limit stageと実runtime enforcementが一致しているかを横断reviewします。
+buffer poolがthreadごとに最大八個でも、thread数が無制限ならprocess全体の上限にはなりません。watcherごとに専用threadとqueueを持つならwatcher count limitも必要になります。capability resource-limit stageと実runtime enforcementが一致しているかを横断reviewします。
 
 ### 35.5 threat E: information disclosure
 
@@ -1942,19 +1942,19 @@ clock metricでvirtual/manual callもsyscall数に入るなら、provider_call�
 
 ### 36.2 TLS metricの集約
 
-thread-local counterはlock contentionを避けるが、thread終了時の回収と全thread集約が必要です。destructive snapshotを二consumerが呼ぶと後のconsumerは0を見ます。唯一のcollectorを決め、exporterとdiagnosticが同じsnapshot関数を直接呼びません。
+thread-local counterはlock contentionを避けますが、thread終了時の回収と全thread集約が必要です。destructive snapshotを二つのconsumerが呼ぶと、後のconsumerは0を見ます。唯一のcollectorを決め、exporterとdiagnosticが同じsnapshot関数を直接呼びません。
 
-watcher専用threadのTLS metricはmain threadから見えない可能性があります。callback後audit ringだけがcross-thread観測なら、effect metricとの数が一致しないのは当然です。metric ownership diagramを運用文書へ載せます。
+watcher専用threadのTLS metricはmain threadから見えない可能性があります。callback後のaudit ringだけがcross-thread観測なら、effect metricと数が一致しないのは当然です。metric ownership diagramを運用文書へ載せます。
 
 ### 36.3 sequenceとcausality
 
-同じfile reloadについてpath validation、open、read、decode、clock、auditを結ぶcorrelation idがなければ、並行requestのeventを混同します。IoContextへrequest idを追加するか、上位spanへぶら下げます。timestampだけで因果順序を決めません。wall clockは後退し、thread間では同時値があります。
+同じfile reloadについてpath validation、open、read、decode、clock、auditを結ぶcorrelation idがなければ、並行requestのeventを混同します。IoContextへrequest idを追加するか、上位spanへぶら下げます。timestampだけで因果順序を決めません。wall clockは後退することがあり、thread間では同じ値を取ることもあります。
 
-watcher eventにはbackend receive sequence、callback start/end、audit appendを分けるとqueue delayが測れます。最新64件ringだけでは長時間percentileを出せないためaggregate histogramと併用します。
+watcher eventでは、backend receive sequence、callback start/end、audit appendを分けるとqueue delayが測れます。最新64件のringだけでは長時間のpercentileを出せないため、aggregate histogramと併用します。
 
 ### 36.4 cardinality control
 
-raw path、operation自由文字列、locale、timezoneをmetric labelにするとcardinalityが爆発します。metricにはtyped operation/categoryを使い、詳細はtrace/logへ置きます。error messageをlabelにしません。diagnostic codeは比較的安定だが、source-specific subtypeをどこまで増やすかbudgetを持ちます。
+raw path、operationの自由文字列、locale、timezoneをmetric labelにするとcardinalityが爆発します。metricにはtyped operation/categoryを使い、詳細はtrace/logへ置きます。error messageをlabelにしません。diagnostic codeは比較的安定していますが、source-specific subtypeをどこまで増やすかについてbudgetを持ちます。
 
 ### 36.5 privacy and retention
 
@@ -1962,7 +1962,7 @@ watcher ring 64件という容量はmemory上限であってretention policyで�
 
 ### 36.6 observability acceptance criteria
 
-一つの正常reloadについて、試行から成功までcorrelationできることということです。一つの失敗について、capability/OS/decode/timeのdomainを区別できることということです。watcher dropやqueue delayを観測できることということです。cleanup成功を試行数から誤推定しないことということです。metric snapshotがconsumer順に依存しないことということです。この五点をintegration testとdashboard queryで検証します。
+一つの正常reloadについて、試行から成功までcorrelationできることです。一つの失敗について、capability/OS/decode/timeのdomainを区別できることです。watcher dropやqueue delayを観測できることです。cleanupの成功を試行数から誤推定しないことです。metric snapshotがconsumer順に依存しないことです。この五点をintegration testとdashboard queryで検証します。
 
 ## 37. 保守者のための変更手順
 
@@ -1976,7 +1976,7 @@ watcher ring 64件という容量はmemory上限であってretention policyで�
 
 ### 37.2 ownerから外側へ辿る
 
-algorithm ownerを直し、公開facade/reexport、capability adapter、bridge、error/diagnostic、logging/effect、call sitesを検索します。たとえばTimeError kind追加ならformat.rsだけでなくerror.rs、diagnostics.rs、parse adapter、snapshotを更新します。operation文字列検索にはliteralとconstructorの両方を使います。
+algorithm ownerを直し、公開facade/reexport、capability adapter、bridge、error/diagnostic、logging/effect、call sitesを検索します。たとえばTimeErrorのkindを追加するなら、format.rsだけでなくerror.rs、diagnostics.rs、parse adapter、snapshotを更新します。operation文字列の検索にはliteralとconstructorの両方を使います。
 
 ### 37.3 testを層別に置く
 
@@ -1988,7 +1988,7 @@ source commentは局所的なwhy、技術書本文は複数ownerを跨ぐ保証�
 
 ### 37.5 reviewで問う五つ
 
-失敗後に外部stateはどこまで変わるかということです。global/TLS cacheは次のtestやrequestへ何を残すかということです。metricは試行と成功のどちらを数えるかということです。path/time/textの表現変換で情報を落としていないかということです。platform差と攻撃者の同時操作をどこまで仮定するかということです。この五問に答えられないpatchは、正常系testが通っても設計reviewを終えていません。
+失敗後に外部stateはどこまで変わるでしょうか。global/TLS cacheは次のtestやrequestへ何を残すでしょうか。metricは試行と成功のどちらを数えるでしょうか。path/time/textの表現変換で情報を落としていないでしょうか。platform差と攻撃者の同時操作をどこまで仮定するでしょうか。この五問に答えられないpatchは、正常系testが通っても設計reviewを終えていません。
 
 ### 37.6 release noteへ書くこと
 
@@ -1996,7 +1996,7 @@ API追加だけでなく、strictness変更、default recursion、rate zero、fo
 
 ### 37.7 完了判定
 
-33 targetがsource mapの九anchorへ結ばれ、本文からsymbolへ戻れ、walkthroughが正常・境界・失敗を含み、focused/full testの実測が証拠台帳へ残り、未確認事項が明記されていることを確認します。文字量は内容の代わりではないが、一冊として読者を導くための十分な説明空間を確保したかを測る下限として使います。
+33 targetがsource mapの九つのanchorへ結ばれ、本文からsymbolへ戻れ、walkthroughが正常・境界・失敗を含み、focused/full testの実測が証拠台帳へ残り、未確認事項が明記されていることを確認します。文字量は内容の代わりではありませんが、一冊として読者を導くための十分な説明空間を確保したかを測る下限として使います。
 
 本巻で何度も見たのは、便利な一語と実装の保証範囲のずれです。sync effectはdurabilityではなく、normalizeはsecure resolutionではなく、locale supportは完全な国際化ではなく、virtual timeは全並行性の決定性ではありません。保守者の仕事は、これらのずれを隠すことではなく、型、名前、診断、test、本文を通じて利用者が正しく判断できる形にすることです。
 
@@ -2008,16 +2008,16 @@ API追加だけでなく、strictness変更、default recursion、rate zero、fo
 
 対照Aはdefault FileOptions、対照Bはappend=trueです。Aはread intentとしてcapability readを要求し、標準OpenOptionsもreadを有効にします。Bはwrite_enabledがtrueとなり、facadeのIoOpenMode逆投影ではWriteへ縮約されます。append固有情報はこの時点で失われます。
 
-診断やauditがIoOpenModeだけを保存すると、Bがoverwrite writeなのかappendなのか後から区別できません。open optionsの全flagをcontextへ残すか、mode enumを細分化するかが設計選択になります。機密性の問題は小さいが、再現性には大きいです。
+診断やauditがIoOpenModeだけを保存すると、Bがoverwrite writeなのかappendなのか後から区別できません。open optionsの全flagをcontextへ残すか、mode enumを細分化するかが設計選択になります。機密性の問題は小さいですが、再現性への影響は大きいです。
 
 ### 38.2 walkthrough 156: appendとtruncate
 <!-- walkthrough -->
 
-append=trueとtruncate=trueを別々に作り、IoOpenModeへ変換します。どちらもWriteになり得るが、OS結果は末尾追加と長さ0化で全く違います。round-trip mappingを設定保存に使いません。source of truthはFileOptionsです。
+append=trueとtruncate=trueを別々に作り、IoOpenModeへ変換します。どちらもWriteになり得ますが、OSでの結果は末尾追加と長さ0化で全く違います。round-trip mappingを設定保存に使いません。source of truthはFileOptionsです。
 
 ### 38.3 explicit closeとDrop
 
-対照Aは操作完了後に明示sync/close結果を確認し、対照Bはscopeを抜けてDropへ任せます。Aでは失敗をcallerへ返せます。Bではhandle guard cleanupとeffect記録は行われても、sync syscall成功を得られません。program終了直前ほど「Dropされた」ことと「永続化された」ことの差が重要になります。
+対照Aは操作完了後に明示的なsync/closeの結果を確認し、対照Bはscopeを抜けてDropへ任せます。Aでは失敗をcallerへ返せます。Bではhandle guard cleanupとeffect記録は行われても、sync syscallの成功を得られません。program終了直前ほど「Dropされた」ことと「永続化された」ことの差が重要になります。
 
 ### 38.4 read loopとsingle read
 
@@ -2026,40 +2026,40 @@ append=trueとtruncate=trueを別々に作り、IoOpenModeへ変換します。�
 ### 38.5 walkthrough 157: 7 byteを3,3,1で読む
 <!-- walkthrough -->
 
-sourceは`abcdefg`、各read上限3とします。stateは0→3→6→7、次の0で終了します。各nがbuffer長未満でも継続します。累積countとdestination内容が一致し、余剰領域を追加しないことを確認します。
+sourceは`abcdefg`、各readの上限は3とします。stateは0→3→6→7と進み、次の0で終了します。各nがbuffer長未満でも継続します。累積countとdestinationの内容が一致し、余剰領域を追加しないことを確認します。
 
 ### 38.6 write loopとzero writer
 
-対照Aは毎回1 byte進むwriter、対照Bは常にOk(0)を返すwriterです。Aは遅くても有限回で完了します。Bはwrite_allがzero progress errorを出さなければ無限loopになります。timeout testだけに頼らず、最初の0で期待kindになることをunit testします。
+対照Aは毎回1 byte進むwriter、対照Bは常にOk(0)を返すwriterです。Aは遅くても有限回で完了します。Bはwrite_allがzero progress errorを出さなければ無限loopになります。timeout testだけに頼らず、最初の0で期待するkindになることをunit testで確認します。
 
 ### 38.7 buffer reuseと新規確保
 
-対照Aは同一threadでcopyを繰り返しTLS poolを再利用、対照Bは毎回別threadで実行します。Aは最大八bufferを再利用でき、返却時zero-fill costを払います。Bは各TLS lifecycleで確保し、thread終了時に解放します。benchmark結果はthread modelと共に報告します。
+対照Aは同一threadでcopyを繰り返してTLS poolを再利用し、対照Bは毎回別threadで実行します。Aは最大8個のbufferを再利用でき、返却時にzero-fill costを払います。Bは各TLS lifecycleで確保し、thread終了時に解放します。benchmark結果はthread modelと共に報告します。
 
-pool metricが個数だけなら64KiB固定の現在はbyteへ換算できるが、将来size可変になると成立しません。実装前提をmetric consumerへ埋め込みません。
+pool metricが個数だけなら64KiB固定の現在はbyteへ換算できますが、将来sizeが可変になると成立しません。実装の前提をmetric consumerへ埋め込みません。
 
 ### 38.8 UTF-8 ErrorとReplace
 
-同じinvalid byte列をError policyとReplace policyへ渡します。Errorは処理を止めるが、どこまで内部cursorを消費したかを確認します。Replaceは処理を継続し、出力lengthやreplacement countが入力byte数と単純対応しません。
+同じinvalid byte列をError policyとReplace policyへ渡します。Errorは処理を止めますが、どこまで内部cursorを消費したかを確認します。Replaceは処理を継続し、出力lengthやreplacement countが入力byte数と単純には対応しません。
 
-security-sensitive identifierではReplaceにより二つの異なるbyte列が同じtextへ写る可能性があります。display用途とidentity用途を分けます。元byteをauditへ残す場合はprivacyとsize limitを設けます。
+security-sensitive identifierではReplaceにより二つの異なるbyte列が同じtextへ写る可能性があります。display用途とidentity用途を分けます。元byteをauditへ残す場合は、privacyへの配慮とsize limitを設けます。
 
 ### 38.9 walkthrough 158: invalid byteを挟む
 <!-- walkthrough -->
 
-ASCII `ab`、invalid byte、`cd`を入力します。Replaceなら`ab�cd`、Errorならinvalid位置で失敗します。chunkをinvalid byte直前で分けてもpolicy結果が一致するかを見ます。line APIでは失敗後cursor位置もassertします。
+ASCII `ab`、invalid byte、`cd`を入力します。Replaceなら`ab�cd`になり、Errorならinvalid byteの位置で失敗します。chunkをinvalid byteの直前で分けてもpolicyの結果が一致するかを確認します。line APIでは失敗後のcursor位置もassertします。
 
 ### 38.10 empty streamとRequire BOM
 
-対照Aはempty stream、対照BはBOMなしASCII一文字です。Require policyがBを拒否してもAを成功させる現行branchがあります。emptyに「encoding evidenceが不要」とする仕様か、抜けなのかを決めます。strict化時は空設定file利用者へ影響します。
+対照Aはempty stream、対照BはBOMなしのASCII一文字です。Require policyがBを拒否してもAを成功させる現行branchがあります。emptyに対して「encoding evidenceが不要」とする仕様なのか、抜けなのかを決めます。strict化する際は、空の設定fileの利用者へ影響します。
 
 ### 38.11 watcher defaultと明示depth
 
-対照Aはmax_depth=None、対照Bは明示的な浅いdepthです。Aはrecursiveになります。Bはfilter対象を限定するがbackendごとのdepth実装も確認します。default optionを構築するtestだけでなく、backend registration引数までassertします。
+対照Aはmax_depth=None、対照Bは明示的な浅いdepthです。Aはrecursiveになります。Bはfilter対象を限定しますが、backendごとのdepth実装も確認します。default optionを構築するtestだけでなく、backend registrationの引数までassertします。
 
 ### 38.12 callback fastとslow
 
-fast callbackではqueueが空に近く、audit timestampとbackend event時刻の差が小さいです。slow callbackではqueue待ちが増え、auditがcallback後なので遅延をevent発生時刻と誤認しやすいです。receive timestamp、callback start/endを分ければ診断できます。
+fast callbackではqueueが空に近く、audit timestampとbackend event時刻の差が小さいです。slow callbackではqueue待ちが増え、auditがcallback後になるため、遅延を含んだ時刻をevent発生時刻と誤認しやすいです。receive timestampとcallback start/endを分ければ診断できます。
 
 ### 38.13 walkthrough 159: callback内reload
 <!-- walkthrough -->
@@ -2068,11 +2068,11 @@ callbackが同じ監視directoryへtemporary fileを書けば、新しいevent�
 
 ### 38.14 close成功とthread panic
 
-正常closeではsender dropによりloop終了、join成功、errorなしを返します。thread panicではjoin payloadを変換します。Drop経路なら変換結果を捨てます。testは明示closeを使い、panic原因とclose errorの対応を固定します。
+正常closeではsenderのdropによりloopが終了し、joinが成功してerrorなしを返します。thread panicではjoin payloadを変換します。Drop経路なら変換結果を捨てます。testは明示closeを使い、panic原因とclose errorの対応を固定します。
 
 ### 38.15 POSIX absoluteとWindows root-relative
 
-`/x`はPOSIX absoluteだが、Windowsの`\x`はcurrent drive root-relativeとしてdrive absoluteと異なります。host OS上のPathBuf parserへ両方を投げるとtest hostに依存します。明示style parserでroot kindを比較します。
+`/x`はPOSIX absoluteですが、Windowsの`\x`はcurrent drive root-relativeとしてdrive absoluteと異なります。host OS上のPathBuf parserへ両方を投げるとtest hostに依存します。明示的なstyle parserでroot kindを比較します。
 
 ### 38.16 drive-relativeとdrive-absolute
 
@@ -2085,11 +2085,11 @@ callbackが同じ監視directoryへtemporary fileを書けば、新しいevent�
 
 ### 38.18 lexical pathとcanonical path
 
-同じ`root/a/../b`はlexicalに`root/b`となります。`a`がsymlinkでも、ParentDir処理をfilesystem semanticsで評価すると結果が異なる場合があります。canonicalizeはfilesystemへ照会するが存在とpermissionを要求します。用途名にlexical/canonicalを含めると誤用が減ります。
+同じ`root/a/../b`はlexicalには`root/b`となります。`a`がsymlinkでも、ParentDir処理をfilesystem semanticsで評価すると結果が異なる場合があります。canonicalizeはfilesystemへ照会しますが、存在とpermissionを要求します。用途名にlexical/canonicalを含めると誤用が減ります。
 
 ### 38.19 sandbox escapeとsymlink escape
 
-`../../outside`はlexical checkで拒否される一方、`inside/link/file`はlinkが外向きでも通り得ます。二つを同じnegative test groupへ置き、一方だけ成功して「sandbox安全」とまとめません。保証表ではtraversal inputとfilesystem indirectionを別行にします。
+`../../outside`はlexical checkで拒否される一方、`inside/link/file`はlinkが外向きでも通り得ます。二つを同じnegative test groupへ置き、一方だけ成功したからといって「sandbox安全」とまとめません。保証表ではtraversal inputとfilesystem indirectionを別行にします。
 
 ### 38.20 SystemClockとVirtualClock
 
@@ -2102,45 +2102,45 @@ System providerからmonotonic値m1を取り、Virtual providerをinstallしm2�
 
 ### 38.22 VirtualClockとManualClock
 
-Virtualは要求durationをexact加算します。Manualはquantumへ切り上げ、auto=falseならfuture sleepを拒否します。scheduler simulationでovershootが意味を持つか、単なる決定的nowが欲しいかで選びます。
+Virtualは要求durationをexactに加算します。Manualはquantumへ切り上げ、auto=falseならfuture sleepを拒否します。scheduler simulationでovershootが意味を持つか、単なる決定的なnowが欲しいかで選びます。
 
 ### 38.23 valid envとinvalid env
 
-extension mode環境値がvalidならprovider設定を行いOnceLockへ成功をcacheします。invalidならErr自体がcacheされ、その後環境を直しても再読しません。起動設定のfail-fastには合うが、hot reloadには合いません。RunConfig applyとの相互作用を同一process testで確認します。
+extension modeの環境値がvalidならprovider設定を行い、OnceLockへ成功をcacheします。invalidならErr自体がcacheされ、その後環境を直しても再読み込みしません。起動設定のfail-fastには合いますが、hot reloadには合いません。RunConfig applyとの相互作用を同一process testで確認します。
 
 ### 38.24 positive nanosとnegative nanos
 
-`(0,1)`はそのまま、`(0,-1)`は`(-1,999999999)`へ正規化されます。total nanosecondsは等しいです。符号表示をsecondsだけで決めると-1nsを負と認識できるが、duration formatがpairを独自に扱うと誤りやすいです。
+`(0,1)`はそのまま、`(0,-1)`は`(-1,999999999)`へ正規化されます。正規化前後でtotal nanosecondsは等しいです。符号表示をsecondsだけで決めると-1nsを負と認識できますが、duration formatがpairを独自に扱うと誤りやすいです。
 
 ### 38.25 walkthrough 162: 10^9 nanos
 <!-- walkthrough -->
 
-`(5,1_000_000_000)`は`(6,0)`になります。`(5,-1_000_000_000)`は`(4,0)`になります。Euclidean divisionを使う理由は負余りをcanonical rangeへ揃えるためです。Rustの除算/剰余をそのまま使う実装変更ではnegative fixtureを必ず走らせます。
+`(5,1_000_000_000)`は`(6,0)`になります。`(5,-1_000_000_000)`は`(4,0)`になります。Euclidean divisionを使う理由は、負の余りをcanonical rangeへ揃えるためです。Rustの除算/剰余をそのまま使う実装変更では、negative fixtureを必ず走らせます。
 
 ### 38.26 RFC3339とUnix decimal
 
-RFC3339はcalendarとoffsetを表し、Unix decimalはepoch secondsとfractionを表します。前者はtime crate parserへ多くを委ね、後者は独自grammarを持ちます。strictness差を共通TimeErrorだけから推測しません。
+RFC3339はcalendarとoffsetを表し、Unix decimalはepoch secondsとfractionを表します。前者はtime crate parserへ多くを委ね、後者は独自のgrammarを持ちます。strictnessの差を共通のTimeErrorだけから推測しません。
 
 ### 38.27 Unix `-0.1`とbare `-`
 
-`-0.1`のtotal nanosecondsを正規化する処理と、bare signをzero defaultする処理は別branchです。負小数の正しい正規化testが通ってもgrammarの穴は残ります。lexical validationを先に置きます。
+`-0.1`のtotal nanosecondsを正規化する処理と、bare signをzero defaultする処理は別のbranchです。負の小数を正しく正規化するtestが通っても、grammarの穴は残ります。lexical validationを先に置きます。
 
 ### 38.28 walkthrough 163: 10桁fraction
 <!-- walkthrough -->
 
-`.1234567899`を与えると最初の9桁だけをnanosにし末尾を捨てる現行挙動を確認します。round half evenでもerrorでもないです。financial/measurement domainでsilent truncationを許すかは上位仕様で決めます。
+`.1234567899`を与えると最初の9桁だけをnanosにして末尾を捨てる現行挙動を確認します。round half evenでもerrorでもありません。financial/measurement domainでsilent truncationを許すかは上位仕様で決めます。
 
 ### 38.29 native customとICU風custom
 
-patternに`[`が一つあれば全体をnative syntaxとして扱います。ICU literal中のbracketでもmodeが切り替わります。明示PatternSyntax enumを導入すればheuristicを除けるが、API変更になります。移行中はAuto/Native/Icuの三modeを考えられます。
+patternに`[`が一つあれば全体をnative syntaxとして扱います。ICU literal中のbracketでもmodeが切り替わります。明示的なPatternSyntax enumを導入すればheuristicを除けますが、API変更になります。移行中はAuto/Native/Icuの三modeが考えられます。
 
 ### 38.30 locale supportedとtoken supported
 
-ja-JPがSupportedでもMMMはunsupportedです。locale rowはformat family availability、translatorはtoken capabilityを表します。UIで「日本語対応」とだけ表示すると過大な期待を作ります。supported pattern subsetを公開します。
+ja-JPがSupportedでもMMMはunsupportedです。locale rowはformat family availability、translatorはtoken capabilityを表します。UIで「日本語対応」とだけ表示すると過大な期待を生みます。supported pattern subsetを公開します。
 
 ### 38.31 direct TimeErrorとparse adapter
 
-同じTimeErrorを直接IntoDiagnosticすればruntime domain、parse adapterを通せばparser domainとSpanが付きます。log集計でdomainが変わることを理解します。根本kindを`extensions.time.kind`で共通追跡できるようにします。
+同じTimeErrorを直接IntoDiagnosticすればruntime domain、parse adapterを通せばparser domainとSpanが付きます。log集計でdomainが変わることを理解します。根本のkindを`extensions.time.kind`で共通して追跡できるようにします。
 
 ## 39. 反例から導く設計原則
 
@@ -2148,7 +2148,7 @@ ja-JPがSupportedでもMMMはunsupportedです。locale rowはformat family avai
 
 ### 39.1 「型に入ったから検証済み」ではない
 
-PathBuf wrapperへ`from_std`で入る経路がvalidationを迂回します。Timestampがderived Deserializeで非canonical pairを受け得るなら同様です。constructorが複数ある型では、全入口が不変条件を守るかを監査します。守れないならRaw/Validatedを型で分けます。
+PathBuf wrapperへ`from_std`で入る経路がvalidationを迂回します。Timestampがderived Deserializeで非canonical pairを受け入れ得るなら同様です。constructorが複数ある型では、すべての入口が不変条件を守るかを監査します。守れないならRaw/Validatedを型で分けます。
 
 ### 39.2 「cacheは性能だけ」ではない
 
@@ -2156,15 +2156,15 @@ StageId OnceCellとextension OnceLockは、最初の結果を後続callへ固定
 
 ### 39.3 「metricが増えたから成功した」ではない
 
-Drop effect、attempt記録、virtual provider callはいずれも実OS成功と一致しない場合があります。event名にphaseを含め、success/failureを別counterにします。metricから保証を主張するとき、記録位置をsourceで確認します。
+Drop effect、attempt記録、virtual provider callはいずれも実OSの成功と一致しない場合があります。event名にphaseを含め、success/failureを別のcounterにします。metricから保証を主張するときは、記録位置をsourceで確認します。
 
 ### 39.4 「Noneだから制限なし/無効」は一意でない
 
-watcher max_depth Noneはrecursive、rate Some(0)はruntimeでunlimitedだがcapability側では制限要求になります。optional numeric fieldはAbsent、Unlimited、Disabled、Limited(n)のenumにすると意味を揃えやすいです。
+watcher max_depth Noneはrecursive、rate Some(0)はruntimeではunlimitedですが、capability側では制限要求になります。optional numeric fieldはAbsent、Unlimited、Disabled、Limited(n)のenumにすると意味を揃えやすいです。
 
 ### 39.5 「RAIIだからerrorも処理済み」ではない
 
-Dropはcleanupを試みられるがResultをcallerへ返せません。File、Watcher、TempDirで同じ問題が形を変えて現れます。明示finish/close/remove APIを用意し、Dropはfallbackとします。must-use guardやlintで厳格pathを促せます。
+Dropはcleanupを試みられますが、Resultをcallerへ返せません。File、Watcher、TempDirで同じ問題が形を変えて現れます。明示的なfinish/close/remove APIを用意し、Dropはfallbackとします。must-use guardやlintで厳格なpathを促せます。
 
 ### 39.6 「文字列表示がidentity」ではない
 
@@ -2172,7 +2172,7 @@ Dropはcleanupを試みられるがResultをcallerへ返せません。File、Wa
 
 ### 39.7 「最新64件が履歴」ではない
 
-ringはbounded sampleです。dropされたrate event、callback panic前event、65件より古いeventはないです。total count、drop count、persistent sinkを組み合わせ、各数の計測地点を定義します。
+ringはbounded sampleです。dropされたrate event、callback panic前のevent、65件より古いeventはありません。total count、drop count、persistent sinkを組み合わせ、各数の計測地点を定義します。
 
 ### 39.8 「global設定はtestごとに独立」ではない
 
@@ -2184,11 +2184,11 @@ offset差をTimestampへ加える実装はinstantを変えます。zone context�
 
 ### 39.10 「supported localeは完全実装」ではない
 
-生成表のSupportedとtoken translatorのsubsetは独立です。status、format family、token/data coverageを三層表示します。planned rowでflagがtrueでもstatus checkが先に失敗する優先順も文書化します。
+生成表のSupportedとtoken translatorのsubsetは独立です。status、format family、token/data coverageを三層で表示します。planned rowでflagがtrueでもstatus checkが先に失敗する優先順も文書化します。
 
 ### 39.11 「parserがerrorなら位置も知る」ではない
 
-TimeErrorがinvalid inputを知っていてもbyte offsetを保存しなければ、adapterはcaller Span全体しか付けられません。精密診断は発生点で位置を集めます。後段message解析で復元しません。
+TimeErrorがinvalid inputを知っていてもbyte offsetを保存しなければ、adapterはcaller Span全体しか付けられません。精密な診断では発生点で位置を集めます。後段のmessage解析で復元しません。
 
 ### 39.12 「正常test数が多いほど境界も安全」ではない
 
@@ -2196,7 +2196,7 @@ TimeErrorがinvalid inputを知っていてもbyte offsetを保存しなけれ�
 
 ### 39.13 読者への最終チェック
 
-次の問いにsource pathとsymbolで答えられるか確認します。FileOptionsのappend情報はどこで縮約されるかということです。copy bufferはいつzero-fillされるかということです。invalid UTF-8 line失敗後にcursorはどこかということです。watcher eventはcallback前後どちらでauditされるかということです。allow_symlinksはvalidationへ効くかということです。Timestampの負nanosはどう正規化されるかということです。ManualClockがovershootする理由は何かということです。Unix fractionの余剰桁はどうなるかということです。TimeErrorのSpanは誰が与えるかということです。
+次の問いにsource pathとsymbolで答えられるか確認します。FileOptionsのappend情報はどこで縮約されるでしょうか。copy bufferはいつzero-fillされるでしょうか。invalid UTF-8 lineの失敗後にcursorはどこにあるでしょうか。watcher eventはcallbackの前後どちらでauditされるでしょうか。allow_symlinksはvalidationへ効くでしょうか。Timestampの負のnanosはどう正規化されるでしょうか。ManualClockがovershootする理由は何でしょうか。Unix fractionの余剰桁はどうなるでしょうか。TimeErrorのSpanは誰が与えるでしょうか。
 
 答えられない問いは失敗ではなく、source mapへ戻る入口です。完全解説とは全行を言い換えることではありません。変更や障害に直面した読者が、責務のowner、隣接する保証、情報が落ちる変換点、検証すべき反例へ自力で到達できる地図を持つことです。
 
@@ -2206,20 +2206,20 @@ TimeErrorがinvalid inputを知っていてもbyte offsetを保存しなけれ�
 
 ### 40.1 要求を分解する
 
-曖昧な要求は「指定root以下の設定fileを監視し、更新後100msの静穏期間を待ってUTF-8として読み、parse成功時だけ新設定へ入れ替え、UTC時刻付きで結果を監査する」と書き直します。ここにはpath containment、watcher recursion、debounce clock、bounded read、decode、parse transaction、auditという七契約があります。
+曖昧な要求は「指定root以下の設定fileを監視し、更新後100msの静穏期間を待ってUTF-8として読み、parse成功時だけ新設定へ入れ替え、UTC時刻付きで結果を監査する」と書き直します。ここにはpath containment、watcher recursion、debounce clock、bounded read、decode、parse transaction、auditという七つの契約があります。
 
 さらに非要求を明示します。初版では敵対者による同時symlink交換を防げない、DST表示は扱わない、processを跨ぐ監査永続化は上位loggerへ任せる、といった境界です。非要求を書かないとreviewerは実装が欠けているのか意図的に範囲外なのか判断できません。
 
 ### 40.2 path入口を選ぶ
 
-信頼済みrootは起動時に一度作り、利用者relative pathはvalidationを必ず通るconstructorへ入れます。`from_std`が検証を迂回するなら入口には使いません。host pathだけを受けるのか、Windows style設定をUnix hostでも解析するのかをAPIで分けます。
+信頼済みrootは起動時に一度作り、利用者のrelative pathはvalidationを必ず通るconstructorへ渡します。`from_std`が検証を迂回するなら入口には使いません。host pathだけを受け付けるのか、Windows style設定をUnix hostでも解析するのかをAPIで分けます。
 
-candidateはsecurity.rsのlexical containmentへ渡します。ここで`allow_symlinks=false`を設定して満足せず、field参照を検索します。現行で効かないなら、文書へlexical-onlyと書き、起動時にcanonical root/candidateを確認する暫定策か、secure handle resolutionを別taskへ切ります。
+candidateはsecurity.rsのlexical containmentへ渡します。ここで`allow_symlinks=false`を設定して満足せず、field参照を検索します。現行で効かないなら、文書へlexical-onlyと明記し、起動時にcanonical root/candidateを確認する暫定策を採るか、secure handle resolutionを別taskへ切ります。
 
 ### 40.3 walkthrough 164: 設定pathのidentity
 <!-- walkthrough -->
 
-利用者入力`config/app.toml`、normalized absolute、canonicalized best-effort、監査用pseudonymの四値を混ぜないです。openには検証後candidate、UIには相対入力、incident相関にはpseudonymを使います。canonical値が取得不能でもrelative入力まで失いません。
+利用者入力`config/app.toml`、normalized absolute、canonicalized best-effort、監査用pseudonymの四つの値を混ぜません。openには検証後のcandidate、UIには相対入力、incident相関にはpseudonymを使います。canonical値が取得不能でもrelative入力まで失いません。
 
 ### 40.4 watcher optionを閉じる
 
@@ -2246,22 +2246,22 @@ clockはcore state machineへ注入し、production wrapperがglobal providerを
 ### 40.6 walkthrough 165: 三連event
 <!-- walkthrough -->
 
-t=0、30、80msにeventが来ります。deadlineは100、130、180msへ動きます。t=179ではreloadせず、180でgeneration 3を一回reloadします。VirtualClockならexact、ManualClock quantum 10msでもこの値は一致します。quantum 16msならovershootを許容するassertionにします。
+t=0、30、80msにeventが来ます。deadlineは100、130、180msへ動きます。t=179ではreloadせず、180でgeneration 3を一回reloadします。VirtualClockならexact、ManualClock quantum 10msでもこの値は一致します。quantum 16msならovershootを許容するassertionにします。
 
 ### 40.7 bounded readを作る
 
-設定上限を1MiBとします。File metadata lengthが上限超過なら早期拒否できるが、raceを考えread loopにもlimitを置きます。limit+1 byteを観測したらTooLargeとして失敗し、既存設定を保持します。途中I/O errorでも既存設定を保持します。
+設定上限を1MiBとします。File metadata lengthが上限超過なら早期拒否できますが、raceを考慮してread loopにもlimitを置きます。limit+1 byteを観測したらTooLargeとして失敗し、既存設定を保持します。途中I/O errorでも既存設定を保持します。
 
-bufferはTLS copy poolを流用するか、parser向けVecへ直接読むかを比較します。copy poolは64KiB固定でreuseに利点があるが、最終的に全byteをVecへ持つならcopy回数も測ります。機密設定を含むbufferのzero-fill timingを確認します。
+bufferはTLS copy poolを流用するか、parser向けVecへ直接読むかを比較します。copy poolは64KiB固定でreuseに利点がありますが、最終的に全byteをVecに持つならcopy回数も測ります。機密設定を含むbufferのzero-fill timingを確認します。
 
 ### 40.8 walkthrough 166: metadataは小さいがread超過
 <!-- walkthrough -->
 
-metadata時点で512KiB、その後writerが伸ばしてreadが1MiB+1になります。metadataだけで許可せずloop側が超過を拒否します。destination Vecにはprefixがあるがparseへ渡さずdropします。監査にはactual observed lower boundを記録します。
+metadata時点で512KiB、その後writerが伸ばしてreadが1MiB+1になります。metadataだけで許可せずloop側が超過を拒否します。destination Vecにはprefixがありますが、parseへ渡さずdropします。監査にはactual observed lower boundを記録します。
 
 ### 40.9 decodeとparseをtransactionにする
 
-UTF-8 Error policyで全byteをdecodeし、parseは新しい設定値へ行います。decodeまたはparseが失敗してもlive設定を変更しません。成功後にArc等のsnapshotを一度にswapします。これがapplication-level transactionであり、File read自体のtransactionではありません。
+UTF-8 Error policyで全byteをdecodeし、parseして新しい設定値を作ります。decodeまたはparseが失敗してもlive設定を変更しません。成功後にArc等のsnapshotを一度にswapします。これがapplication-level transactionであり、File read自体のtransactionではありません。
 
 invalid UTF-8 errorにはbyte offsetがあるなら保存し、なければ全file Spanとして正直に示します。Replaceで続行しない理由は、設定key/value identityの変化を避けるためです。BOMはAllow/StripとしRequireにはしない、といったpolicyも要求へ書きます。
 
@@ -2269,7 +2269,7 @@ invalid UTF-8 errorにはbyte offsetがあるなら保存し、なければ全fi
 
 recordはcorrelation id、watch generation、safe path identity、event receive monotonic、reload wall UTC、read bytes、decode policy、result domain/code、durationを持ちます。raw設定内容や絶対pathは入れません。durationは同一provider generationのmonotonic差から取ります。
 
-watcher audit ringとは別にapplication reload recordを作ります。前者はevent delivery、後者は業務処理結果を表します。件数が一致しなくてもよいです。metricsにはreload_success/failure、too_large、decode_error、parse_error、queue_delay、reload_durationを低cardinality labelで出します。
+watcher audit ringとは別にapplication reload recordを作ります。前者はevent delivery、後者は業務処理結果を表します。件数が一致しなくても構いません。metricsにはreload_success/failure、too_large、decode_error、parse_error、queue_delay、reload_durationを低cardinality labelで出します。
 
 ### 40.11 walkthrough 167: parse失敗
 <!-- walkthrough -->
@@ -2296,19 +2296,19 @@ global CLOCKを使うwrapper testは直列化し、core testは注入providerで
 
 ### 40.15 設計レビュー記録の例
 
-決定: lexical containmentは提供するがstrong symlink race防御は初版範囲外ということです。理由: portable secure handle APIが未整備ということです。緩和: trust boundaryを管理者所有directoryへ限定し、起動時canonical check、監査へroot identityを保存ということです。追跡task: directory-handle relative openを設計します。
+決定: lexical containmentは提供しますが、strong symlink race防御は初版の範囲外とします。理由: portable secure handle APIが未整備であるためです。緩和: trust boundaryを管理者所有directoryへ限定し、起動時のcanonical checkと監査へのroot identity保存を行います。追跡task: directory-handle relative openを設計します。
 
-決定: global clockをcoreへ直接読ませずprovider注入ということです。理由: test isolationとdeadline logicの決定性ということです。wrapperは既存global APIを使い互換維持ということです。決定: UTF-8 Replaceを使いません。理由:設定identityをsilent変更しません。こうした記録がsource comment、test、本文の間を結びます。
+決定: global clockをcoreへ直接読ませずproviderを注入します。理由: test isolationとdeadline logicの決定性を確保するためです。wrapperは既存global APIを使い互換を維持します。決定: UTF-8 Replaceを使いません。理由: 設定identityをsilentに変更しないためです。こうした記録がsource comment、test、本文の間を結びます。
 
 ### 40.16 完了後の障害訓練
 
 運用前に四つのfaultを注入します。stage不足、read途中error、invalid UTF-8、callback thread panicです。各faultについてlive設定が保持され、domain/codeが正しく、相関recordが残り、shutdownがhangしないことを確認します。さらに1MiB+1、event burst、wall clock後退を入れます。
 
-障害訓練は未知のすべてを証明しないが、設計時に約束したfailure stateが実際に観測できるかを確認します。診断messageが分かりやすくてもmetricだけでは原因が見えない、あるいはerrorは返るが外部stateが部分変更される、といったずれを発見できます。
+障害訓練は未知のすべてを証明しませんが、設計時に約束したfailure stateが実際に観測できるかを確認します。診断messageが分かりやすくてもmetricだけでは原因が見えない、あるいはerrorは返るが外部stateが部分変更される、といったずれを発見できます。
 
 ### 40.17 実習の結論
 
-一つのreload機能を設計するだけで、本巻の九anchorの大半を横断したということです。これはruntimeが過度に複雑だからではなく、外部世界との境界が本質的に複数の保証から成るからです。各保証をownerへ戻し、合成点でapplication contractを作ることがsource-level理解です。
+一つのreload機能を設計するだけで、本巻の九つのanchorの大半を横断したことになります。これはruntimeが過度に複雑だからではなく、外部世界との境界が本質的に複数の保証から成るからです。各保証をownerへ戻し、合成点でapplication contractを作ることがsource-level理解です。
 
 API referenceなら関数名と引数を調べれば終わります。完全解説がさらに必要とされる理由は、成功後だけでなく失敗後state、cache lifetime、thread ownership、情報損失、攻撃者model、観測地点まで読者が判断しなければ安全な変更にならないからです。本巻の地図と反例を使えば、新しいI/O・path・time APIが追加されても、同じ問いを当てて責務を位置づけられます。
 
@@ -2324,13 +2324,13 @@ bufferingを加えるなら、最大memory、partial progress、EOF、invalid da
 
 ### 41.2 watcher障害を調べるとき
 
-eventがbackendへ来たか、mpscへ送られたか、threadで分類されたか、rate/filterを通ったか、callbackが戻ったか、auditへ入ったかの順に切ります。audit ringにないことをbackend未発生の証拠にしません。close errorを得るには明示closeを使い、Dropに任せた実行との差を再現します。
+eventがbackendへ来たか、mpscへ送られたか、threadで分類されたか、rate/filterを通ったか、callbackが戻ったか、auditへ入ったかの順に切り分けます。audit ringにないことをbackend未発生の証拠にしません。close errorを得るには明示的なcloseを使い、Dropに任せた実行との差を再現します。
 
 負荷問題ではrecursive default、監視root、channel bound、callback時間、rate 0、ring容量を一緒に見ます。単一のevents-per-second値だけではqueue遅延やdrop地点は分かりません。
 
 ### 41.3 path/securityを変更するとき
 
-入力がhost nativeか明示POSIX/Windowsかを最初に固定します。lexical normalize、canonicalize、secure resolutionを別の箱として図にします。攻撃者がfilesystemを変更できるかを決め、保証をその前提へ限定します。
+入力がhost nativeか明示的なPOSIX/Windowsかを最初に固定します。lexical normalize、canonicalize、secure resolutionを別の箱として図にします。攻撃者がfilesystemを変更できるかを決め、保証をその前提へ限定します。
 
 `allow_symlinks`のような設定fieldは宣言だけでなく使用箇所を検索します。lossy stringは表示専用とし、component identityやsecurity判定へ戻しません。Windows drive-relativeとUNCはPOSIX fixtureとは別に持ちます。
 
@@ -2344,12 +2344,12 @@ eventがbackendへ来たか、mpscへ送られたか、threadで分類された�
 
 filter文字列はmodule境界と一致するとは限りません。実行されたtest名を保存し、通過件数だけで対象範囲を説明しません。global/TLS stateを持つsuiteでは単独実行と全体実行の双方を見ます。platform integrationの成功をportable proofと呼びません。
 
-testがない境界は、未保証一覧へ残します。これは将来の優先順位を決める資料になります。特にTOCTOU、watcher overload、Drop failure、extension cached error、DST、非UTF-8 identityは独立した追跡価値があります。
+testがない境界は、未保証一覧へ残します。これは将来の優先順位を決める資料になります。特にTOCTOU、watcher overload、Drop failure、extension cached error、DST、非UTF-8 identityは独立して追跡する価値があります。
 
 ### 41.6 walkthrough 168: 新しいbug report
 <!-- walkthrough -->
 
-「reload後の時刻が一時間ずれ、ときどきfileも古い」という報告を受けます。最初からtimezone.rsだけを疑いません。file側はwatcher event順、debounce、read/parse transactionを、時刻側は保存UTC、convert_timezone、providerを分けます。correlation idで同じgenerationか確認し、二つのbugが一つのmessageに混ざっていないか切ります。
+「reload後の時刻が一時間ずれ、ときどきfileも古い」という報告を受けます。最初からtimezone.rsだけを疑いません。file側はwatcher event順、debounce、read/parse transactionを、時刻側は保存UTC、convert_timezone、providerを分けます。correlation idで同じgenerationか確認し、二つのbugが一つのmessageに混ざっていないか切り分けます。
 
 ### 41.7 読解完了の基準
 
@@ -2361,4 +2361,4 @@ testがない境界は、未保証一覧へ残します。これは将来の優�
 
 I/Oはbyteを運ぶだけではなく、権限、部分進行、resource lifetimeを扱います。pathは文字列ではなく、platform規則とfilesystem identityとsecurity前提を扱います。timeは数値ではなく、正規化、時間源、暦表示、test制御を扱います。三領域を結ぶのがerrorとobservabilityです。
 
-この構造を理解すると、外部世界の不確実さを一個の便利APIで消そうとしなくなります。代わりに、どの層で何を確かめ、何を値として保持し、失敗後に何が残り、何を未保証として利用者へ伝えるかを設計できます。Reml runtimeのsource codeは、その判断を具体的な型、branch、thread、cache、testとして記録しています。本巻はその記録を読めるようにするための分冊です。
+この構造を理解すると、外部世界の不確実さを一つの便利なAPIで消そうとしなくなります。代わりに、どの層で何を確かめ、何を値として保持し、失敗後に何が残り、何を未保証として利用者へ伝えるかを設計できます。Reml runtimeのsource codeは、その判断を具体的な型、branch、thread、cache、testとして記録しています。本巻はその記録を読めるようにするための分冊です。
