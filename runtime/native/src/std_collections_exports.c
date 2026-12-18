@@ -1566,3 +1566,76 @@ int64_t List_u002Elength(void* list) {
 int64_t std_u002Ecollections_u002Elist_u002Elength(void* list) {
     return reml_std_collections_list_len(list);
 }
+
+void* reml_list_from_ptrs(void* const* values, size_t count) {
+    void* list = List_u002Eempty();
+    if (values == NULL || count == 0) {
+        return list;
+    }
+    for (size_t i = count; i > 0; i--) {
+        void* next = List_u002Epush_front(list, values[i - 1]);
+        dec_ref(list);
+        list = next;
+    }
+    return list;
+}
+
+void* reml_list_from_owned(void** values, size_t count) {
+    void* list = reml_list_from_ptrs(values, count);
+    if (values != NULL && count > 0) {
+        for (size_t i = 0; i < count; i++) {
+            if (values[i] != NULL) {
+                dec_ref(values[i]);
+            }
+        }
+    }
+    return list;
+}
+
+void* reml_std_collections_list_singleton(void* value) {
+    return List_u002Epush_front(NULL, value);
+}
+
+void* List_u002Erange(int64_t start, int64_t end) {
+    void* list = List_u002Eempty();
+    if (end <= start) {
+        return list;
+    }
+    for (int64_t value = end - 1; value >= start; value--) {
+        void* boxed = reml_box_i64(value);
+        void* next = List_u002Epush_front(list, boxed);
+        dec_ref(list);
+        dec_ref(boxed);
+        list = next;
+        if (value == INT64_MIN) {
+            break;
+        }
+    }
+    return list;
+}
+
+void* List_u002Epop_front(void* list) {
+    if (list == NULL) {
+        return NULL;
+    }
+    if (reml_get_type_tag(list) == REML_TAG_ARRAY) {
+        const reml_array_t* array = (const reml_array_t*)list;
+        if (array->len <= 0 || array->items == NULL) {
+            return NULL;
+        }
+        void* head = array->items[0];
+        int64_t tail_len = array->len - 1;
+        void* tail = reml_array_from(tail_len, tail_len == 0 ? NULL : array->items + 1);
+        void* values[2] = { head, tail };
+        void* result = reml_tuple_from(2, values);
+        dec_ref(tail);
+        return result;
+    }
+    const reml_list_node_t* node = (const reml_list_node_t*)list;
+    void* values[2] = { node->head, (void*)node->tail };
+    return reml_tuple_from(2, values);
+}
+
+void* std_u002Ecollections_u002Elist_u002Epop_front(void* list) {
+    return List_u002Epop_front(list);
+}

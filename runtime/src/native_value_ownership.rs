@@ -1,27 +1,17 @@
-//! Transfers initial references into native records and lists.
-//! Constructors retain child references for their parent, and these helpers consume each input reference once.
-use crate::collections_list_abi::runtime_build_ptr_list_payload;
-use crate::{dec_ref, reml_record_from};
+//! Transfers initial references into native records and lists via C runtime helpers.
 use std::ffi::c_void;
 
-pub(crate) unsafe fn runtime_owned_record(mut fields: Vec<*mut c_void>) -> *mut c_void {
-    let record = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
-    unsafe { release_initial_refs(fields) };
-    record
+unsafe extern "C" {
+    fn reml_record_from_owned(count: i64, fields: *mut *mut c_void) -> *mut c_void;
+    fn reml_list_from_owned(values: *mut *mut c_void, count: usize) -> *mut c_void;
 }
 
-pub(crate) unsafe fn runtime_owned_list(values: Vec<*mut c_void>) -> *mut c_void {
-    let list = unsafe { runtime_build_ptr_list_payload(&values) };
-    unsafe { release_initial_refs(values) };
-    list
+pub(crate) unsafe fn runtime_owned_record(mut fields: Vec<*mut c_void>) -> *mut c_void {
+    unsafe { reml_record_from_owned(fields.len() as i64, fields.as_mut_ptr()) }
 }
-// Consume the input vector in order after the constructor retains its children. Own the vector's iterator here.
-unsafe fn release_initial_refs(values: Vec<*mut c_void>) {
-    for value in values {
-        if !value.is_null() {
-            unsafe { dec_ref(value) };
-        }
-    }
+
+pub(crate) unsafe fn runtime_owned_list(mut values: Vec<*mut c_void>) -> *mut c_void {
+    unsafe { reml_list_from_owned(values.as_mut_ptr(), values.len()) }
 }
 
 #[cfg(test)]
@@ -29,7 +19,7 @@ mod native_aggregate_boundary_tests {
     use super::*;
     use crate::collections_list_abi::runtime_collect_ptr_list;
     use crate::native_value_access::net_field_ptr;
-    use crate::{inc_ref, reml_foreign_owner_new, reml_get_type_tag, REML_TAG_RECORD};
+    use crate::{dec_ref, inc_ref, reml_foreign_owner_new, reml_get_type_tag, REML_TAG_RECORD};
     use std::sync::{
         atomic::{AtomicUsize, Ordering},
         Arc,

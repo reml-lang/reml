@@ -19,43 +19,23 @@ unsafe extern "C" {
     fn List_u002Eis_empty(list: *mut c_void) -> bool;
     fn List_u002Elength(list: *mut c_void) -> i64;
     fn reml_std_collections_list_len(list: *mut c_void) -> i64;
+    fn List_u002Erange(start: i64, end: i64) -> *mut c_void;
+    fn List_u002Epop_front(list: *mut c_void) -> *mut c_void;
+    fn reml_std_collections_list_singleton(value: *mut c_void) -> *mut c_void;
 }
 
 pub extern "C" fn reml_runtime_list_head(list: *mut c_void) -> *mut c_void {
     unsafe { List_u002Ehead(list) }
 }
 
-#[export_name = "List_u002Erange"]
 pub extern "C" fn reml_runtime_list_range(start: i64, end: i64) -> *mut c_void {
-    let mut list = unsafe { List_u002Eempty() };
-    if end <= start {
-        return list;
-    }
-    for value in (start..end).rev() {
-        let boxed = unsafe { reml_box_i64(value) };
-        list = unsafe { runtime_list_push_front_owned_local(list, boxed) };
-        unsafe { dec_ref(boxed) };
-    }
-    list
+    unsafe { List_u002Erange(start, end) }
 }
 
-#[export_name = "List_u002Epop_front"]
 pub extern "C" fn reml_runtime_list_pop_front(list: *mut c_void) -> *mut c_void {
-    if list.is_null() {
-        return std::ptr::null_mut();
-    }
-    let tag = unsafe { reml_get_type_tag(list) };
-    if tag == REML_TAG_ARRAY {
-        return unsafe { list_pop_front_array(&*(list as *const RemlArray)) };
-    }
-    let node = list as *mut crate::parse::ffi::reml_list_node_t;
-    let head = unsafe { (*node).head };
-    let tail = unsafe { (*node).tail as *mut c_void };
-    let mut values = [head, tail];
-    unsafe { reml_tuple_from(values.len() as i64, values.as_mut_ptr()) }
+    unsafe { List_u002Epop_front(list) }
 }
 
-#[export_name = "std_u002Ecollections_u002Elist_u002Epop_front"]
 pub extern "C" fn reml_runtime_std_collections_list_pop_front(list: *mut c_void) -> *mut c_void {
     reml_runtime_list_pop_front(list)
 }
@@ -244,9 +224,8 @@ pub extern "C" fn reml_std_collections_list_sort_by_export(
 }
 
 /// Canonical generic value ABI, separate from the historical i64 singleton ABI.
-#[export_name = "reml_std_collections_list_singleton"]
 pub extern "C" fn reml_std_collections_list_singleton_export(value: *mut c_void) -> *mut c_void {
-    unsafe { List_u002Epush_front(std::ptr::null_mut(), value) }
+    unsafe { reml_std_collections_list_singleton(value) }
 }
 
 pub extern "C" fn reml_runtime_list_is_empty(list: *mut c_void) -> bool {
@@ -391,23 +370,6 @@ pub extern "C" fn reml_std_collections_list_slice_export(
         }
     };
     ok_result(unsafe { runtime_build_ptr_list_payload(&values[start_index..end_index]) })
-}
-
-unsafe fn list_pop_front_array(array: &RemlArray) -> *mut c_void {
-    if array.len <= 0 || array.items.is_null() {
-        return std::ptr::null_mut();
-    }
-    let head = unsafe { *array.items };
-    let tail_len = (array.len - 1).max(0) as usize;
-    let mut tail_items = Vec::with_capacity(tail_len);
-    for index in 0..tail_len {
-        tail_items.push(unsafe { *array.items.add(index + 1) });
-    }
-    let tail = unsafe { reml_array_from(tail_items.len() as i64, tail_items.as_mut_ptr()) };
-    let mut values = [head, tail];
-    let result = unsafe { reml_tuple_from(values.len() as i64, values.as_mut_ptr()) };
-    unsafe { dec_ref(tail) };
-    result
 }
 
 fn list_selector_keys(

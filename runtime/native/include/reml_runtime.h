@@ -762,6 +762,15 @@ void* reml_c_struct_storage_v1(void* value);
 
 /** Borrows the field from the canonical record slot. */
 void* reml_record_get(void* record, int64_t index);
+void* reml_record_from_owned(int64_t count, void** fields);
+bool reml_record_get_checked(void* value, size_t index, size_t expected_fields, void** out_field);
+bool reml_record_replace_field(void* record_ptr, size_t index, void* value);
+bool reml_duration_decode(void* value, uint64_t* out_seconds, uint32_t* out_nanos);
+void* reml_list_from_ptrs(void* const* values, size_t count);
+void* reml_list_from_owned(void** values, size_t count);
+void* List_u002Erange(int64_t start, int64_t end);
+void* List_u002Epop_front(void* list);
+void* std_u002Ecollections_u002Elist_u002Epop_front(void* list);
 
 /* ========== Array API (Phase 3) ========== */
 
@@ -2383,6 +2392,7 @@ typedef struct {
  * @return New list containing the appended element.
  */
 void* List_u002Epush_back(void* list_ptr, void* value_ptr);
+void* List_u002Eempty(void);
 void* List_u002Epush_front(void* list_ptr, void* value_ptr);
 
 /**

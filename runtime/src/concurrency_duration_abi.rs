@@ -1,31 +1,28 @@
-//! Native duration decoder for actors, processes, and signals. Validates borrowed fields.
-use super::{net_field_ptr, reml_get_type_tag, reml_unbox_i64, REML_TAG_INT, REML_TAG_RECORD};
+//! Native duration decoder backed by `reml_duration_decode` in `record.c`.
 use std::{ffi::c_void, time::Duration as StdDuration};
+
+unsafe extern "C" {
+    fn reml_duration_decode(
+        value: *mut c_void,
+        out_seconds: *mut u64,
+        out_nanos: *mut u32,
+    ) -> bool;
+}
+
 pub(super) fn actor_duration_from_value(value: *mut c_void) -> Option<StdDuration> {
-    if value.is_null() || unsafe { reml_get_type_tag(value) } != REML_TAG_RECORD {
-        return None;
+    let mut seconds: u64 = 0;
+    let mut nanos: u32 = 0;
+    if unsafe { reml_duration_decode(value, &mut seconds, &mut nanos) } {
+        Some(StdDuration::new(seconds, nanos))
+    } else {
+        None
     }
-    let seconds = net_field_ptr(value, 0);
-    let nanos = net_field_ptr(value, 1);
-    if seconds.is_null()
-        || nanos.is_null()
-        || unsafe { reml_get_type_tag(seconds) } != REML_TAG_INT
-        || unsafe { reml_get_type_tag(nanos) } != REML_TAG_INT
-    {
-        return None;
-    }
-    let seconds = unsafe { reml_unbox_i64(seconds) };
-    let nanos = unsafe { reml_unbox_i64(nanos) };
-    if seconds < 0 || !(0..1_000_000_000).contains(&nanos) {
-        return None;
-    }
-    Some(StdDuration::new(seconds as u64, nanos as u32))
 }
 
 #[cfg(test)]
 mod duration_boundary_tests {
     use super::*;
-    use crate::{dec_ref, reml_box_i64, reml_record_from};
+    use crate::{dec_ref, reml_box_i64, reml_record_from, reml_unbox_i64};
     #[test]
     fn duration_checks_second_and_nanosecond_fields_and_preserves_extras_and_borrows() {
         assert_eq!(actor_duration_from_value(std::ptr::null_mut()), None);

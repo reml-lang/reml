@@ -310,3 +310,73 @@ void* reml_record_get(void* record_ptr, int64_t index) {
     }
     return record->values[index];
 }
+
+void* reml_record_from_owned(int64_t count, void** fields) {
+    void* record = reml_record_from(count, fields);
+    if (fields != NULL && count > 0) {
+        for (int64_t i = 0; i < count; i++) {
+            if (fields[i] != NULL) {
+                dec_ref(fields[i]);
+            }
+        }
+    }
+    return record;
+}
+
+bool reml_record_get_checked(void* value, size_t index, size_t expected_fields, void** out_field) {
+    if (value == NULL || out_field == NULL || reml_get_type_tag(value) != REML_TAG_RECORD) {
+        return false;
+    }
+    const reml_record_t* record = (const reml_record_t*)value;
+    if (record->field_count != (int64_t)expected_fields || record->values == NULL) {
+        return false;
+    }
+    if (index >= expected_fields) {
+        return false;
+    }
+    *out_field = record->values[index];
+    return true;
+}
+
+bool reml_record_replace_field(void* record_ptr, size_t index, void* value) {
+    if (record_ptr == NULL || reml_get_type_tag(record_ptr) != REML_TAG_RECORD) {
+        return false;
+    }
+    reml_record_t* record = (reml_record_t*)record_ptr;
+    if (record->field_count < 0 || index >= (size_t)record->field_count || record->values == NULL) {
+        return false;
+    }
+    if (value != NULL) {
+        inc_ref(value);
+    }
+    void* previous = record->values[index];
+    record->values[index] = value;
+    if (previous != NULL) {
+        dec_ref(previous);
+    }
+    return true;
+}
+
+bool reml_duration_decode(void* value, uint64_t* out_seconds, uint32_t* out_nanos) {
+    if (value == NULL || out_seconds == NULL || out_nanos == NULL) {
+        return false;
+    }
+    if (reml_get_type_tag(value) != REML_TAG_RECORD) {
+        return false;
+    }
+    void* seconds_val = reml_field_access(value, "0");
+    void* nanos_val = reml_field_access(value, "1");
+    if (seconds_val == NULL || nanos_val == NULL ||
+        reml_get_type_tag(seconds_val) != REML_TAG_INT ||
+        reml_get_type_tag(nanos_val) != REML_TAG_INT) {
+        return false;
+    }
+    int64_t seconds = reml_unbox_i64(seconds_val);
+    int64_t nanos = reml_unbox_i64(nanos_val);
+    if (seconds < 0 || nanos < 0 || nanos >= 1000000000) {
+        return false;
+    }
+    *out_seconds = (uint64_t)seconds;
+    *out_nanos = (uint32_t)nanos;
+    return true;
+}

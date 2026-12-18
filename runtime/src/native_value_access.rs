@@ -1,7 +1,7 @@
 //! Native record, tuple, and ADT layouts, field borrowing and exclusive replacement, and strict config decoding.
 use crate::native_value_codec::{config_string_from_value, RemlArray};
 use crate::{
-    dec_ref, inc_ref, reml_box_i64, reml_field_access, reml_get_type_tag, reml_unbox_bool,
+    dec_ref, reml_box_i64, reml_field_access, reml_get_type_tag, reml_unbox_bool,
     reml_unbox_i64, REML_TAG_ARRAY, REML_TAG_BOOL, REML_TAG_INT, REML_TAG_RECORD,
 };
 use std::ffi::{c_void, CString};
@@ -25,12 +25,16 @@ pub(crate) fn p50_record_field(
     index: usize,
     expected_fields: usize,
 ) -> Option<*mut c_void> {
-    if value.is_null() || unsafe { reml_get_type_tag(value) } != REML_TAG_RECORD {
-        return None;
+    unsafe extern "C" {
+        fn reml_record_get_checked(
+            value: *mut c_void,
+            index: usize,
+            expected_fields: usize,
+            out_field: *mut *mut c_void,
+        ) -> bool;
     }
-    let record = unsafe { &*(value as *const RemlRecord) };
-    (record.field_count == expected_fields as i64 && !record.values.is_null())
-        .then(|| unsafe { *record.values.add(index) })
+    let mut field = std::ptr::null_mut();
+    unsafe { reml_record_get_checked(value, index, expected_fields, &mut field) }.then_some(field)
 }
 
 pub(crate) fn net_field_ptr(record: *mut c_void, index: usize) -> *mut c_void {
@@ -48,18 +52,11 @@ pub(crate) unsafe fn p50_record_replace_field(
     index: usize,
     value: *mut c_void,
 ) -> bool {
-    let Some(slot) = (unsafe { mutable_record_slot(record, index) }) else {
-        return false;
-    };
-    if !value.is_null() {
-        unsafe { inc_ref(value) };
+    unsafe extern "C" {
+        fn reml_record_replace_field(record: *mut c_void, index: usize, value: *mut c_void)
+            -> bool;
     }
-    let previous = unsafe { *slot };
-    unsafe { *slot = value };
-    if !previous.is_null() {
-        unsafe { dec_ref(previous) };
-    }
-    true
+    unsafe { reml_record_replace_field(record, index, value) }
 }
 
 pub(crate) unsafe fn config_bool_from_value(value: *mut c_void) -> Result<bool, String> {
@@ -119,17 +116,6 @@ pub(crate) struct RemlTuple {
 pub(crate) struct RemlAdt {
     pub(crate) tag: i32,
     pub(crate) payload: *mut c_void,
-}
-
-unsafe fn mutable_record_slot(record: *mut c_void, index: usize) -> Option<*mut *mut c_void> {
-    if record.is_null() || unsafe { reml_get_type_tag(record) } != REML_TAG_RECORD {
-        return None;
-    }
-    let record = unsafe { &mut *(record as *mut RemlRecord) };
-    if record.field_count < 0 || index >= record.field_count as usize || record.values.is_null() {
-        return None;
-    }
-    Some(unsafe { record.values.add(index) })
 }
 
 unsafe fn decode_config_string_items(array: &RemlArray) -> Result<Vec<String>, String> {
