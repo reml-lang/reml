@@ -27,6 +27,7 @@ set(RUNTIME_SOURCES
     src/std_system_audit_exports.c
     ${REML_STDLIB_V3_NATIVE_SOURCES}
     src/std_encode_schema_exports.c
+    src/std_errors_adt_exports.c
     src/std_system_diagnostics_exports.c
     src/std_collections_iter_exports.c
     src/std_concurrency_atomic_exports.c

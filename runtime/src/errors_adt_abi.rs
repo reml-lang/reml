@@ -1,254 +1,150 @@
-//! `std.errors` option and result ABI, callback evaluation, and ownership transfer.
-use super::{
-    dec_ref, inc_ref, reml_adt_new, reml_adt_payload, reml_box_bool, reml_call, reml_get_type_tag,
-    reml_is_ctor_tag, reml_unbox_bool, REML_TAG_BOOL, RESULT_TAG_ERR, RESULT_TAG_OK,
-};
+//! Thin Rust wrappers for `std.errors` Option/Result ABI implemented in `std_errors_adt_exports.c`.
 use std::ffi::c_void;
 
-extern "C" {
-    fn reml_option_some(payload: *mut c_void) -> *mut c_void;
-    fn reml_option_payload(option: *mut c_void) -> *mut c_void;
-    fn reml_take_ctor_payload_Some(option: *mut c_void) -> *mut c_void;
+unsafe extern "C" {
+    #[link_name = "reml_std_errors_option_none_v1"]
+    fn c_reml_std_errors_option_none_v1() -> *mut c_void;
+    #[link_name = "reml_std_errors_option_some_v1"]
+    fn c_reml_std_errors_option_some_v1(value: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_option_map_v1"]
+    fn c_reml_std_errors_option_map_v1(option: *mut c_void, closure: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_option_and_then_v1"]
+    fn c_reml_std_errors_option_and_then_v1(
+        option: *mut c_void,
+        closure: *mut c_void,
+    ) -> *mut c_void;
+    #[link_name = "reml_std_errors_option_ok_or_v1"]
+    fn c_reml_std_errors_option_ok_or_v1(option: *mut c_void, error: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_ensure_v1"]
+    fn c_reml_std_errors_ensure_v1(condition: *mut c_void, error: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_ensure_not_null_v1"]
+    fn c_reml_std_errors_ensure_not_null_v1(value: *mut c_void, error: *mut c_void)
+        -> *mut c_void;
+    #[link_name = "reml_std_errors_result_err_v1"]
+    fn c_reml_std_errors_result_err_v1(error: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_result_and_then_v1"]
+    fn c_reml_std_errors_result_and_then_v1(
+        result: *mut c_void,
+        closure: *mut c_void,
+    ) -> *mut c_void;
+    #[link_name = "reml_std_errors_result_is_err_v1"]
+    fn c_reml_std_errors_result_is_err_v1(result: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_result_is_ok_v1"]
+    fn c_reml_std_errors_result_is_ok_v1(result: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_result_ok_v1"]
+    fn c_reml_std_errors_result_ok_v1(value: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_result_map_v1"]
+    fn c_reml_std_errors_result_map_v1(result: *mut c_void, closure: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_errors_result_map_error_v1"]
+    fn c_reml_std_errors_result_map_error_v1(
+        result: *mut c_void,
+        closure: *mut c_void,
+    ) -> *mut c_void;
+    #[link_name = "reml_std_errors_result_unwrap_or_v1"]
+    fn c_reml_std_errors_result_unwrap_or_v1(
+        result: *mut c_void,
+        fallback: *mut c_void,
+    ) -> *mut c_void;
 }
 
-#[export_name = "reml_std_errors_option_none_v1"]
 pub extern "C" fn reml_std_errors_option_none_v1() -> *mut c_void {
-    std::ptr::null_mut()
+    unsafe { c_reml_std_errors_option_none_v1() }
 }
 
-#[export_name = "reml_std_errors_option_some_v1"]
 pub extern "C" fn reml_std_errors_option_some_v1(value: *mut c_void) -> *mut c_void {
-    unsafe { reml_option_some(value) }
+    unsafe { c_reml_std_errors_option_some_v1(value) }
 }
 
-#[export_name = "reml_std_errors_option_map_v1"]
 pub extern "C" fn reml_std_errors_option_map_v1(
     option: *mut c_void,
     closure: *mut c_void,
 ) -> *mut c_void {
-    call_option_callback(option, closure)
-        .map(|value| unsafe { reml_option_some(value) })
-        .unwrap_or(std::ptr::null_mut())
+    unsafe { c_reml_std_errors_option_map_v1(option, closure) }
 }
 
-#[export_name = "reml_std_errors_option_and_then_v1"]
 pub extern "C" fn reml_std_errors_option_and_then_v1(
     option: *mut c_void,
     closure: *mut c_void,
 ) -> *mut c_void {
-    call_option_callback(option, closure).unwrap_or(std::ptr::null_mut())
+    unsafe { c_reml_std_errors_option_and_then_v1(option, closure) }
 }
 
-fn call_option_callback(option: *mut c_void, closure: *mut c_void) -> Option<*mut c_void> {
-    if option.is_null() {
-        return None;
-    }
-    if closure.is_null() {
-        unsafe { dec_ref(option) };
-        return None;
-    }
-    Some(unsafe { call_with_owned_argument(closure, reml_option_payload(option), option) })
-}
-
-#[export_name = "reml_std_errors_option_ok_or_v1"]
 pub extern "C" fn reml_std_errors_option_ok_or_v1(
     option: *mut c_void,
     error: *mut c_void,
 ) -> *mut c_void {
-    if !option.is_null() {
-        return unsafe {
-            result_with_owned_payload(RESULT_TAG_OK, reml_take_ctor_payload_Some(option))
-        };
-    }
-    unsafe { error_thunk_result(error, NullErrorOutcome::Reject) }
+    unsafe { c_reml_std_errors_option_ok_or_v1(option, error) }
 }
 
-#[export_name = "reml_std_errors_ensure_v1"]
 pub extern "C" fn reml_std_errors_ensure_v1(
     condition: *mut c_void,
     error: *mut c_void,
 ) -> *mut c_void {
-    if condition.is_null() || unsafe { reml_get_type_tag(condition) } != REML_TAG_BOOL {
-        return std::ptr::null_mut();
-    }
-    if unsafe { reml_unbox_bool(condition) } {
-        return unsafe { reml_adt_new(RESULT_TAG_OK, std::ptr::null_mut()) };
-    }
-    unsafe { error_thunk_result(error, NullErrorOutcome::Preserve) }
+    unsafe { c_reml_std_errors_ensure_v1(condition, error) }
 }
 
-#[export_name = "reml_std_errors_ensure_not_null_v1"]
 pub extern "C" fn reml_std_errors_ensure_not_null_v1(
     value: *mut c_void,
     error: *mut c_void,
 ) -> *mut c_void {
-    if !value.is_null() {
-        return unsafe { result_with_owned_payload(RESULT_TAG_OK, value) };
-    }
-    unsafe { error_thunk_result(error, NullErrorOutcome::Preserve) }
+    unsafe { c_reml_std_errors_ensure_not_null_v1(value, error) }
 }
 
-#[export_name = "reml_std_errors_result_err_v1"]
 pub extern "C" fn reml_std_errors_result_err_v1(error: *mut c_void) -> *mut c_void {
-    unsafe { result_with_owned_payload(RESULT_TAG_ERR, error) }
+    unsafe { c_reml_std_errors_result_err_v1(error) }
 }
 
-#[export_name = "reml_std_errors_result_and_then_v1"]
 pub extern "C" fn reml_std_errors_result_and_then_v1(
     result: *mut c_void,
     closure: *mut c_void,
 ) -> *mut c_void {
-    match result_callback_input(result, RESULT_TAG_ERR, RESULT_TAG_OK) {
-        ResultCallbackInput::PassThrough => result,
-        ResultCallbackInput::Invalid => {
-            unsafe { dec_ref(result) };
-            std::ptr::null_mut()
-        }
-        ResultCallbackInput::Invoke(payload) => unsafe {
-            call_with_owned_argument(closure, payload, result)
-        },
-    }
+    unsafe { c_reml_std_errors_result_and_then_v1(result, closure) }
 }
 
-#[export_name = "reml_std_errors_result_is_err_v1"]
 pub extern "C" fn reml_std_errors_result_is_err_v1(result: *mut c_void) -> *mut c_void {
-    unsafe { reml_box_bool(reml_is_ctor_tag(result, RESULT_TAG_ERR) as u8) }
+    unsafe { c_reml_std_errors_result_is_err_v1(result) }
 }
 
-#[export_name = "reml_std_errors_result_is_ok_v1"]
 pub extern "C" fn reml_std_errors_result_is_ok_v1(result: *mut c_void) -> *mut c_void {
-    unsafe { reml_box_bool(reml_is_ctor_tag(result, RESULT_TAG_OK) as u8) }
+    unsafe { c_reml_std_errors_result_is_ok_v1(result) }
 }
 
-#[export_name = "reml_std_errors_result_ok_v1"]
 pub extern "C" fn reml_std_errors_result_ok_v1(value: *mut c_void) -> *mut c_void {
-    unsafe { result_with_owned_payload(RESULT_TAG_OK, value) }
+    unsafe { c_reml_std_errors_result_ok_v1(value) }
 }
 
-#[export_name = "reml_std_errors_result_map_v1"]
 pub extern "C" fn reml_std_errors_result_map_v1(
     result: *mut c_void,
     closure: *mut c_void,
 ) -> *mut c_void {
-    unsafe { map_result_owned(result, closure, RESULT_TAG_ERR, RESULT_TAG_OK) }
+    unsafe { c_reml_std_errors_result_map_v1(result, closure) }
 }
 
-#[export_name = "reml_std_errors_result_map_error_v1"]
 pub extern "C" fn reml_std_errors_result_map_error_v1(
     result: *mut c_void,
     closure: *mut c_void,
 ) -> *mut c_void {
-    unsafe { map_result_owned(result, closure, RESULT_TAG_OK, RESULT_TAG_ERR) }
+    unsafe { c_reml_std_errors_result_map_error_v1(result, closure) }
 }
 
-#[export_name = "reml_std_errors_result_unwrap_or_v1"]
 pub extern "C" fn reml_std_errors_result_unwrap_or_v1(
     result: *mut c_void,
     fallback: *mut c_void,
 ) -> *mut c_void {
-    if unsafe { reml_is_ctor_tag(result, RESULT_TAG_OK) } {
-        let payload = unsafe { reml_adt_payload(result) };
-        unsafe {
-            inc_ref(payload);
-            dec_ref(result);
-            dec_ref(fallback);
-        }
-        return payload;
-    }
-    if unsafe { reml_is_ctor_tag(result, RESULT_TAG_ERR) } {
-        unsafe { dec_ref(result) };
-        return fallback;
-    }
-    unsafe {
-        dec_ref(result);
-        dec_ref(fallback);
-    }
-    std::ptr::null_mut()
-}
-
-enum NullErrorOutcome {
-    Reject,
-    Preserve,
-}
-
-unsafe fn result_with_owned_payload(tag: i32, payload: *mut c_void) -> *mut c_void {
-    let result = unsafe { reml_adt_new(tag, payload) };
-    unsafe { dec_ref(payload) };
-    result
-}
-
-unsafe fn error_thunk_result(error: *mut c_void, null_outcome: NullErrorOutcome) -> *mut c_void {
-    let error = unsafe { reml_call(error, 0, std::ptr::null_mut()) };
-    if error.is_null() && matches!(null_outcome, NullErrorOutcome::Reject) {
-        return std::ptr::null_mut();
-    }
-    let result = unsafe { reml_adt_new(RESULT_TAG_ERR, error) };
-    if !error.is_null() {
-        unsafe { dec_ref(error) };
-    }
-    result
-}
-
-unsafe fn call_with_owned_argument(
-    closure: *mut c_void,
-    argument: *mut c_void,
-    owner: *mut c_void,
-) -> *mut c_void {
-    let mut arguments = [argument];
-    let mapped = unsafe { reml_call(closure, 1, arguments.as_mut_ptr()) };
-    unsafe { dec_ref(owner) };
-    mapped
-}
-
-enum ResultCallbackInput {
-    PassThrough,
-    Invalid,
-    Invoke(*mut c_void),
-}
-
-fn result_callback_input(
-    result: *mut c_void,
-    pass_tag: i32,
-    mapped_tag: i32,
-) -> ResultCallbackInput {
-    if unsafe { reml_is_ctor_tag(result, pass_tag) } {
-        return ResultCallbackInput::PassThrough;
-    }
-    if !unsafe { reml_is_ctor_tag(result, mapped_tag) } {
-        return ResultCallbackInput::Invalid;
-    }
-    ResultCallbackInput::Invoke(unsafe { reml_adt_payload(result) })
-}
-
-unsafe fn map_result_owned(
-    result: *mut c_void,
-    closure: *mut c_void,
-    pass_tag: i32,
-    mapped_tag: i32,
-) -> *mut c_void {
-    match result_callback_input(result, pass_tag, mapped_tag) {
-        ResultCallbackInput::PassThrough => result,
-        ResultCallbackInput::Invalid => {
-            unsafe { dec_ref(result) };
-            std::ptr::null_mut()
-        }
-        ResultCallbackInput::Invoke(payload) => {
-            let mapped = unsafe { call_with_owned_argument(closure, payload, result) };
-            if mapped.is_null() {
-                return std::ptr::null_mut();
-            }
-            unsafe { result_with_owned_payload(mapped_tag, mapped) }
-        }
-    }
+    unsafe { c_reml_std_errors_result_unwrap_or_v1(result, fallback) }
 }
 
 #[cfg(test)]
 mod adt_callback_boundary_tests {
     use super::*;
+    use crate::{
+        dec_ref, inc_ref, reml_adt_payload, reml_is_ctor_tag, RESULT_TAG_ERR, RESULT_TAG_OK,
+    };
     use std::sync::atomic::{AtomicUsize, Ordering};
     static CALLS: AtomicUsize = AtomicUsize::new(0);
     unsafe extern "C" {
         fn reml_closure_new(env: *mut c_void, code: *mut c_void) -> *mut c_void;
+        fn reml_option_payload(option: *mut c_void) -> *mut c_void;
     }
     unsafe extern "C" fn identity(
         _env: *mut c_void,

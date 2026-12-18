@@ -1,9 +1,8 @@
 //! I/O copy provider integration, metadata diagnostics, and owned field projection.
 use super::{
-    config_string_from_value, dec_ref, inc_ref, reml_box_i64, reml_get_type_tag, reml_record_from,
-    reml_result_err_payload, reml_result_ok_payload, reml_runtime_io_copy_resources,
-    reml_source_metadata_register_record, runtime_build_guard_diagnostic_payload, RemlRecord,
-    REML_TAG_RECORD,
+    config_string_from_value, dec_ref, reml_box_i64, reml_record_from, reml_result_err_payload,
+    reml_result_ok_payload, reml_runtime_io_copy_resources, reml_source_metadata_register_record,
+    runtime_build_guard_diagnostic_payload,
 };
 use std::ffi::c_void;
 
@@ -31,45 +30,33 @@ pub extern "C" fn reml_runtime_io_metadata(path: *mut c_void) -> *mut c_void {
     }
 }
 
-#[export_name = "reml_std_io_metadata_size"]
+unsafe extern "C" {
+    #[link_name = "reml_std_io_metadata_size"]
+    fn c_reml_std_io_metadata_size(metadata: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_io_metadata_permissions"]
+    fn c_reml_std_io_metadata_permissions(metadata: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_io_permissions_unix_mode"]
+    fn c_reml_std_io_permissions_unix_mode(permissions: *mut c_void) -> *mut c_void;
+    #[link_name = "reml_std_io_permissions_windows_attributes"]
+    fn c_reml_std_io_permissions_windows_attributes(permissions: *mut c_void) -> *mut c_void;
+}
+
 pub extern "C" fn reml_runtime_io_metadata_size(metadata: *mut c_void) -> *mut c_void {
-    unsafe { io_record_field_owned(metadata, 0, 4) }.unwrap_or(std::ptr::null_mut())
+    unsafe { c_reml_std_io_metadata_size(metadata) }
 }
 
-#[export_name = "reml_std_io_metadata_permissions"]
 pub extern "C" fn reml_runtime_io_metadata_permissions(metadata: *mut c_void) -> *mut c_void {
-    unsafe { io_record_field_owned(metadata, 3, 4) }.unwrap_or(std::ptr::null_mut())
+    unsafe { c_reml_std_io_metadata_permissions(metadata) }
 }
 
-#[export_name = "reml_std_io_permissions_unix_mode"]
 pub extern "C" fn reml_runtime_io_permissions_unix_mode(permissions: *mut c_void) -> *mut c_void {
-    unsafe { io_record_field_owned(permissions, 0, 2) }.unwrap_or(std::ptr::null_mut())
+    unsafe { c_reml_std_io_permissions_unix_mode(permissions) }
 }
 
-#[export_name = "reml_std_io_permissions_windows_attributes"]
 pub extern "C" fn reml_runtime_io_permissions_windows_attributes(
     permissions: *mut c_void,
 ) -> *mut c_void {
-    unsafe { io_record_field_owned(permissions, 1, 2) }.unwrap_or(std::ptr::null_mut())
-}
-
-unsafe fn io_record_field_owned(
-    value: *mut c_void,
-    index: usize,
-    expected_fields: i64,
-) -> Option<*mut c_void> {
-    if value.is_null() || unsafe { reml_get_type_tag(value) } != REML_TAG_RECORD {
-        return None;
-    }
-    let record = unsafe { &*(value as *const RemlRecord) };
-    if record.field_count != expected_fields || record.values.is_null() {
-        return None;
-    }
-    let field = unsafe { *record.values.add(index) };
-    if !field.is_null() {
-        unsafe { inc_ref(field) };
-    }
-    Some(field)
+    unsafe { c_reml_std_io_permissions_windows_attributes(permissions) }
 }
 
 fn box_io_permissions_record(permissions: crate::io::FilePermissions) -> *mut c_void {
