@@ -22,6 +22,11 @@ const raw = {
     './spec/README.ja.md',
     './spec/{boundaries,compile-time,control,grammar,source,values}/*.md',
   ], { base: '../../../../..', query: '?raw', import: 'default', eager: true }),
+  ...import.meta.glob([
+    './docs/books/README.md',
+    './docs/books/{programming,compiler}/README.md',
+    './docs/books/{programming,compiler}/volumes/*.md',
+  ], { base: '../../../../..', query: '?raw', import: 'default', eager: true }),
 };
 
 // 参照資料は対応表に登録した原稿だけを読み取る。モジュールの内部資料は掲載しない。
@@ -36,13 +41,14 @@ export const SECTIONS = [
   { key: 'examples', title: 'コード例', dir: 'docs/examples' },
   { key: 'spec', title: '言語仕様', dir: 'spec' },
   { key: 'reference', title: '参照資料', dir: 'docs/reference' },
+  { key: 'books', title: '書籍', dir: 'docs/books' },
 ];
 
 /** 初回の一括取り込みを除き、各原稿の最終変更日を記録する。 */
 const updated = new Map();
 if (COMMIT) {
   let date = '';
-  for (const line of git('-C', ROOT, 'log', '--min-parents=1', '--format=@%cs', '--name-only', '--', 'spec', 'docs/spec', 'docs/reference', 'docs/site', 'docs/examples', ...references.keys()).split('\n')) {
+  for (const line of git('-C', ROOT, 'log', '--min-parents=1', '--format=@%cs', '--name-only', '--', 'spec', 'docs/spec', 'docs/reference', 'docs/site', 'docs/examples', 'docs/books', ...references.keys()).split('\n')) {
     if (line.startsWith('@')) date = line.slice(1);
     else if (line && !updated.has(line)) updated.set(line, date);
   }
@@ -57,8 +63,20 @@ const urlOf = (id, section) => {
   if (id === 'docs/site/home.md') return '/';
   const prefix = section.key === 'site' ? '/' : `/${section.key}/`;
   const rel = id.slice(section.dir.length + 1).replace(/\.md$/, '').replace(/(^|\/)README$/, '');
-  return prefix + (rel ? rel + '/' : '');
+  const clean = section.key === 'books' ? rel.replace(/\/volumes\//, '/') : rel;
+  return prefix + (clean ? clean + '/' : '');
 };
+
+/** 先頭の YAML フロントマターを取り除き、title があって H1 が無い場合は補う */
+function stripFrontmatter(markdown) {
+  const text = markdown.replace(/\r\n/g, '\n');
+  const match = text.match(/^---\n([\s\S]*?)\n---\n+/);
+  if (!match) return text;
+  const body = text.slice(match[0].length);
+  if (/^#\s+.+/m.test(body)) return body;
+  const title = match[1].match(/^title:\s*(.+)$/m)?.[1]?.trim().replace(/^["']|["']$/g, '');
+  return title ? `# ${title}\n\n${body}` : body;
+}
 
 /** 保存場所に依存しない識別子 → ページ */
 export const pages = new Map();
@@ -69,7 +87,8 @@ for (const [key, markdown] of Object.entries(raw)) {
   const repoPath = key.replace(/^\.\//, '');
   const original = sourceKey(repoPath);
   // GitHub 用の言語切り替えは日本語サイトでは同じページへのリンクになる。
-  const source = original === repoPath ? markdown : markdown.replace(/^(# [^\n]+\n\n)\[English\]\([^)]+\.md\)\n\n/, '$1');
+  const cleaned = stripFrontmatter(markdown);
+  const source = original === repoPath ? cleaned : cleaned.replace(/^(# [^\n]+\n\n)\[English\]\([^)]+\.md\)\n\n/, '$1');
   if (references.size && repoPath.startsWith('docs/reference/') && !references.has(original)) {
     throw new Error(`公開用の原稿が対応表にありません: ${repoPath}`);
   }
@@ -98,25 +117,45 @@ function buildNav(section) {
   const readme = pages.get(`${section.dir}/README.md`);
   const groups = [];
   const seen = new Set([readme]);
-  let h2 = '';
-  let current = null;
-  for (const line of readme.source.split('\n')) {
-    const heading = line.match(/^(##|###)\s+(.+)$/);
-    if (heading) {
-      const name = heading[2].replace(/`/g, '').replace(/\s*\{#[^}]+\}$/, '');
-      if (heading[1] === '##') h2 = name;
-      current = { title: heading[1] === '##' ? name : `${h2} › ${name}`, items: [], dirs: new Set() };
-      groups.push(current);
-      continue;
+  if (section.key === 'books') {
+    for (const line of readme.source.split('\n')) {
+      const bookLink = line.match(/^\s*[-*]\s+\[([^\]]+)\]\(([^)#\s]+)\)/);
+      if (!bookLink) continue;
+      const bookReadme = pages.get(pageKey(path.posix.join(path.posix.dirname(readme.repoPath), bookLink[2])));
+      if (!bookReadme || seen.has(bookReadme)) continue;
+      seen.add(bookReadme);
+      const items = [];
+      for (const volLine of bookReadme.source.split('\n')) {
+        const item = volLine.match(/^\s*[-*]\s+\[([^\]]+)\]\((volumes\/[^)#\s]+)\)\s*(?:[—–:-]\s*(.*))?$/);
+        if (!item) continue;
+        const page = pages.get(pageKey(path.posix.join(path.posix.dirname(bookReadme.repoPath), item[2])));
+        if (!page || seen.has(page)) continue;
+        seen.add(page);
+        items.push({ page, label: item[1].replace(/`/g, ''), desc: plain(item[3] ?? '') });
+      }
+      groups.push({ title: bookLink[1].replace(/`/g, ''), index: bookReadme, items, dirs: new Set() });
     }
-    // 本文や表のリンクも含め、この分類が扱うディレクトリを覚えておく
-    for (const [, file] of current ? line.matchAll(/\]\(([^)#\s]+\.md)/g) : []) current.dirs.add(path.posix.dirname(path.posix.join(section.dir, file)));
-    const item = line.match(/^\s*[-*]\s+\[([^\]]+)\]\(([^)#\s]+)\)\s*(?:[—–-]\s*(.*))?$/);
-    if (!item || !current) continue;
-    const page = pages.get(pageKey(path.posix.join(path.posix.dirname(readme.repoPath), item[2])));
-    if (!page || seen.has(page) || page.section !== section) continue;
-    seen.add(page);
-    current.items.push({ page, label: item[1].replace(/`/g, ''), desc: plain(item[3] ?? '') });
+  } else {
+    let h2 = '';
+    let current = null;
+    for (const line of readme.source.split('\n')) {
+      const heading = line.match(/^(##|###)\s+(.+)$/);
+      if (heading) {
+        const name = heading[2].replace(/`/g, '').replace(/\s*\{#[^}]+\}$/, '');
+        if (heading[1] === '##') h2 = name;
+        current = { title: heading[1] === '##' ? name : `${h2} › ${name}`, items: [], dirs: new Set() };
+        groups.push(current);
+        continue;
+      }
+      // 本文や表のリンクも含め、この分類が扱うディレクトリを覚えておく
+      for (const [, file] of current ? line.matchAll(/\]\(([^)#\s]+\.md)/g) : []) current.dirs.add(path.posix.dirname(path.posix.join(section.dir, file)));
+      const item = line.match(/^\s*[-*]\s+\[([^\]]+)\]\(([^)#\s]+)\)\s*(?:[—–-]\s*(.*))?$/);
+      if (!item || !current) continue;
+      const page = pages.get(pageKey(path.posix.join(path.posix.dirname(readme.repoPath), item[2])));
+      if (!page || seen.has(page) || page.section !== section) continue;
+      seen.add(page);
+      current.items.push({ page, label: item[1].replace(/`/g, ''), desc: plain(item[3] ?? '') });
+    }
   }
   const rest = [...pages.values()].filter((p) => p.section === section && !seen.has(p));
   if (rest.length) {
@@ -358,8 +397,26 @@ export function describe(page) {
 /** 目次上の現在地（分類・順番・前後） */
 export function locate(page) {
   const section = nav.find((s) => s.key === page.section.key);
+  const group = section.groups.find((g) => g.index === page || g.items.some((x) => x.page === page));
+  if (section.key === 'books') {
+    if (page === section.index) {
+      const first = section.groups[0];
+      return { section, group: undefined, prev: undefined, next: first?.index ? { page: first.index, label: first.title } : first?.items[0] };
+    }
+    if (group) {
+      if (page === group.index) {
+        return { section, group, prev: { page: section.index, label: `${section.title}の目次` }, next: group.items[0] };
+      }
+      const at = group.items.findIndex((x) => x.page === page);
+      return {
+        section,
+        group,
+        prev: at > 0 ? group.items[at - 1] : group.index ? { page: group.index, label: group.title } : undefined,
+        next: group.items[at + 1],
+      };
+    }
+  }
   const flat = [{ page: section.index, label: `${section.title}の目次` }, ...section.groups.flatMap((g) => g.items)];
   const at = flat.findIndex((x) => x.page === page);
-  const group = section.groups.find((g) => g.items.some((x) => x.page === page));
   return { section, group, prev: flat[at - 1], next: flat[at + 1] };
 }

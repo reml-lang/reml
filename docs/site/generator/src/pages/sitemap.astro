@@ -12,7 +12,7 @@ import { nav, sitePages } from '../lib/docs.mjs';
           <h2><a href={s.index.url}>{s.title}</a></h2>
           {s.groups.map((g) => (
             <>
-              <h3>{g.title}</h3>
+              <h3>{g.index ? <a href={g.index.url}>{g.title}</a> : g.title}</h3>
               <ul>{g.items.map((x) => <li><a href={x.page.url}>{x.label}</a>{x.desc && <p>{x.desc}</p>}</li>)}</ul>
             </>
           ))}

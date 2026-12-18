@@ -57,5 +57,6 @@ Reml（Readable & Expressive Meta Language）は、小さなパーサーを組�
 ## 次に読む
 
 - [コード例](../examples/README.ja.md) — 目的ごとの例を読んで動かす
+- [書籍](../books/README.md) — 『Remlプログラミング』と『Reml コンパイラ・ソースコード完全解説』を読む
 - [現在の状況](status.ja.md) — 使える範囲を確認する
 - [参照資料](../reference/README.ja.md) — 標準ライブラリと実行環境を調べる

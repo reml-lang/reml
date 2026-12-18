@@ -11,12 +11,14 @@ const { section, group, prev, next } = locate(page);
 const { html, headings } = render(page);
 const position = group ? group.items.findIndex((x) => x.page === page) : -1;
 // 右の目次が入らない幅では、長い文書の見出しを本文の先頭に折りたたんで置く（コード例は短いので省く）
-const inlineToc = section.key !== 'examples' && headings.length >= 3;
-const split = inlineToc ? html.indexOf('</h1>') + '</h1>'.length : 0;
+const h1End = html.indexOf('</h1>');
+const inlineToc = section.key !== 'examples' && headings.length >= 3 && h1End >= 0;
+const split = inlineToc ? h1End + '</h1>'.length : 0;
+const isGroupIndex = group?.index === page;
 const crumbs = [
   { label: section.title, url: section.index.url },
-  ...(group ? [{ label: group.title }] : []),
-  ...(page.isIndex ? [] : [{ label: page.title }]),
+  ...(group ? [{ label: group.title, url: isGroupIndex ? undefined : group.index?.url }] : []),
+  ...(page.isIndex || isGroupIndex ? [] : [{ label: page.title }]),
 ];
 ---
 <Base title={page.title} description={describe(page)} current={section.key} crumbs={crumbs}>
@@ -29,14 +31,17 @@ const crumbs = [
         {section.groups.map((g) => (
           <details open={g === group}>
             <summary class:list={[{ here: g === group }]}>{g.title}<span class="count">{g.items.length}</span></summary>
-            <ul>{g.items.map((x) => <li><a href={x.page.url} aria-current={x.page === page ? 'page' : undefined}>{x.label}</a></li>)}</ul>
+            <ul>
+              {g.index && <li><a href={g.index.url} aria-current={g.index === page ? 'page' : undefined}>書籍の概要</a></li>}
+              {g.items.map((x) => <li><a href={x.page.url} aria-current={x.page === page ? 'page' : undefined}>{x.label}</a></li>)}
+            </ul>
           </details>
         ))}
       </nav>
     </aside>
     <main class="main" id="main">
       <article class="article">
-        {group && (
+        {group && position >= 0 && (
           <div class="strip">
             <div class="strip-head"><span>{group.title} の中の位置</span><span>{position + 1} / {group.items.length}</span></div>
             <ol>{group.items.map((x, i) => <li><a href={x.page.url} title={x.label} aria-current={x.page === page ? 'page' : undefined}>{i + 1}</a></li>)}</ol>

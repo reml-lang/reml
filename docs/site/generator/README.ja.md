@@ -13,6 +13,7 @@
 | `docs/examples/` | `/examples/` 以下 |
 | `spec/`（移行中は `docs/spec/` も対象） | `/spec/` 以下 |
 | [参照資料の対応表](../../reference/pages.json)に登録した各モジュールの原稿と目次 | `/reference/` 以下 |
+| `docs/books/`（入口、各書籍の目次、`volumes/`） | `/books/` 以下 |
 
 [生成処理](src/lib/docs.mjs)は、仕様の目次と各分野の直下にある章を読み込みます。適合例は[対応表](../../reference/pages.json)に登録したものだけを参照資料として公開します。
 
