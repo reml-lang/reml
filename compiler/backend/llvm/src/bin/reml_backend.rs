@@ -21,6 +21,10 @@ struct CliArgs {
     emit_llvm: Option<PathBuf>,
     /// Destination for the IR after the `--opt-level` pipeline, for object generation.
     emit_optimized_llvm: Option<PathBuf>,
+    /// Optional directory to emit split CGU `.ll` files (Phase 3a prototype).
+    emit_cgu_dir: Option<PathBuf>,
+    /// Optional content-addressed object cache directory for CGU `.o` reuse (Phase 3b).
+    cgu_cache_dir: Option<PathBuf>,
     c_abi_source: Option<PathBuf>,
     /// Name of the generated LLVM module.
     module_name: Option<String>,
@@ -51,6 +55,8 @@ fn parse_args() -> Result<CliArgs, String> {
     let mut mir_path = None;
     let mut emit_llvm = None;
     let mut emit_optimized_llvm = None;
+    let mut emit_cgu_dir = None;
+    let mut cgu_cache_dir = None;
     let mut c_abi_source = None;
     let mut module_name = None;
     let mut target = None;
@@ -73,6 +79,18 @@ fn parse_args() -> Result<CliArgs, String> {
                     .next()
                     .ok_or("--emit-optimized-llvm には出力パスが必要です")?;
                 emit_optimized_llvm = Some(PathBuf::from(value));
+            }
+            "--emit-cgu-dir" => {
+                let value = args
+                    .next()
+                    .ok_or("--emit-cgu-dir には出力ディレクトリが必要です")?;
+                emit_cgu_dir = Some(PathBuf::from(value));
+            }
+            "--cgu-cache-dir" => {
+                let value = args
+                    .next()
+                    .ok_or("--cgu-cache-dir にはキャッシュディレクトリが必要です")?;
+                cgu_cache_dir = Some(PathBuf::from(value));
             }
             "--emit-llvm" => {
                 let value = args.next().ok_or("--emit-llvm には出力パスが必要です")?;
@@ -147,6 +165,8 @@ fn parse_args() -> Result<CliArgs, String> {
         mir_path,
         emit_llvm,
         emit_optimized_llvm,
+        emit_cgu_dir,
+        cgu_cache_dir,
         c_abi_source,
         module_name,
         target,
@@ -468,6 +488,468 @@ fn run_mlir_backend(
         .map_err(|error| format!("LLVM IR を出力できません: {error}"))
 }
 
+fn cgu_name_for_function(name: &str) -> String {
+    if let Some(rest) = name.strip_prefix("root.") {
+        if let Some((module_path, _func)) = rest.rsplit_once('.') {
+            if !module_path.is_empty() {
+                return module_path.to_string();
+            }
+        }
+    }
+    "__entry".to_string()
+}
+
+fn sanitize_cgu_filename(cgu: &str) -> String {
+    cgu.chars()
+        .map(|ch| {
+            if ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '.') {
+                ch
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+
+fn define_line_to_declare(define_line: &str) -> Option<String> {
+    let trimmed = define_line.trim();
+    let after_define = trimmed.strip_prefix("define ")?;
+    let sig = after_define.split('{').next()?.trim();
+    // Strip linkage/visibility keywords commonly emitted before the return type.
+    let mut rest = sig;
+    for kw in [
+        "private ",
+        "internal ",
+        "available_externally ",
+        "linkonce ",
+        "weak ",
+        "common ",
+        "appending ",
+        "extern_weak ",
+        "linkonce_odr ",
+        "weak_odr ",
+        "dso_local ",
+    ] {
+        while let Some(stripped) = rest.strip_prefix(kw) {
+            rest = stripped.trim_start();
+        }
+    }
+    if let Some(pos) = rest.find(" !dbg ") {
+        rest = rest[..pos].trim_end();
+    }
+    Some(format!("declare {rest}"))
+}
+
+fn strip_dbg_from_function_ir(ir: &str) -> String {
+    let mut out = String::with_capacity(ir.len());
+    for line in ir.lines() {
+        let trimmed = line.trim_start();
+        if trimmed.starts_with("call void @llvm.dbg.") {
+            continue;
+        }
+        if trimmed.starts_with("define ") {
+            if let Some(pos) = line.find(" !dbg !") {
+                let prefix = line[..pos].trim_end();
+                if line.trim_end().ends_with('{') {
+                    out.push_str(prefix);
+                    out.push_str(" {\n");
+                } else {
+                    out.push_str(prefix);
+                    out.push('\n');
+                }
+                continue;
+            }
+        }
+        let cleaned = if let Some(pos) = line.find(", !dbg !") {
+            &line[..pos]
+        } else if let Some(pos) = line.find(" !dbg !") {
+            &line[..pos]
+        } else {
+            line
+        };
+        out.push_str(cleaned);
+        out.push('\n');
+    }
+    out
+}
+
+fn is_metadata_line(line: &str) -> bool {
+    let t = line.trim_start();
+    t.starts_with('!')
+}
+
+fn global_line_to_external(global_line: &str) -> Option<(String, String)> {
+    let trimmed = global_line.trim();
+    let (lhs, rhs) = trimmed.split_once('=')?;
+    let lhs = lhs.trim();
+    if lhs.is_empty() {
+        return None;
+    }
+    let rhs = rhs.trim();
+    let after_kw = if let Some(pos) = rhs.find("constant ") {
+        &rhs[pos + "constant ".len()..]
+    } else if let Some(pos) = rhs.find("global ") {
+        &rhs[pos + "global ".len()..]
+    } else {
+        return None;
+    };
+    let after_kw = after_kw.trim_start();
+    let ty = if after_kw.starts_with('[') {
+        let end = after_kw.find(']')?;
+        after_kw[..=end].to_string()
+    } else if after_kw.starts_with('{') {
+        let end = after_kw.find('}')?;
+        after_kw[..=end].to_string()
+    } else {
+        after_kw.split_whitespace().next()?.to_string()
+    };
+    Some((lhs.to_string(), format!("{lhs} = external global {ty}")))
+}
+
+fn cgu_cache_key(
+    target_triple: &str,
+    data_layout: &str,
+    opt_level: OptimizationLevel,
+    ir: &[u8],
+) -> String {
+    // 128-bit double FNV-1a (two independent seeds) + length mix for zero-dep deterministic cache keys.
+    let mut h1: u64 = 0xcbf29ce484222325;
+    let mut h2: u64 = 0x84222325cbf29ce4;
+    let opt = format!("{opt_level:?}");
+    for chunk in [
+        b"reml-cgu-v1\0".as_slice(),
+        target_triple.as_bytes(),
+        b"\0",
+        data_layout.as_bytes(),
+        b"\0",
+        opt.as_bytes(),
+        b"\0",
+        ir,
+    ] {
+        for &byte in chunk {
+            h1 ^= u64::from(byte);
+            h1 = h1.wrapping_mul(0x100000001b3);
+            h2 ^= u64::from(byte.rotate_left(3));
+            h2 = h2.wrapping_mul(0x9e3779b97f4a7c15);
+        }
+    }
+    format!("{h1:016x}{h2:016x}{:016x}", ir.len() as u64)
+}
+
+fn compile_cgu_object_cached(
+    ll_path: &Path,
+    cache_dir: &Path,
+    key: &str,
+    opt_level: OptimizationLevel,
+) -> Result<(PathBuf, bool), String> {
+    let entry_dir = cache_dir.join("cgu").join("v1").join(key);
+    let unit_obj = entry_dir.join("unit.o");
+    let complete = entry_dir.join("complete.json");
+    if unit_obj.is_file() && complete.is_file() {
+        return Ok((unit_obj, true));
+    }
+
+    fs::create_dir_all(entry_dir.parent().expect("cgu cache parent"))
+        .map_err(|e| format!("create cgu cache dir: {e}"))?;
+    let tmp_dir = env::temp_dir().join(format!("reml_cgu_{}_{}", std::process::id(), key));
+    fs::create_dir_all(&tmp_dir).map_err(|e| format!("create tmp cgu dir: {e}"))?;
+    let opt_ll = tmp_dir.join("opt.ll");
+    let tmp_obj = tmp_dir.join("unit.o");
+
+    let (pipeline, llc_opt) = match opt_level {
+        OptimizationLevel::O0 => ("default<O0>", "-O0"),
+        OptimizationLevel::O1 => ("default<O1>", "-O1"),
+        OptimizationLevel::O2 => ("default<O2>", "-O2"),
+        OptimizationLevel::O3 => ("default<O3>", "-O3"),
+        OptimizationLevel::Os => ("default<Os>", "-O2"),
+    };
+    let opt = llvm_tool("opt", "REML_LLVM_OPT");
+    let llc = llvm_tool("llc", "REML_LLC");
+
+    let compile_res = (|| {
+        let mut opt_cmd = Command::new(&opt);
+        opt_cmd
+            .arg(format!("-passes=verify,{pipeline},verify"))
+            .arg("-S")
+            .arg(ll_path)
+            .arg("-o")
+            .arg(&opt_ll);
+        run_llvm_gate_command(opt_cmd, "cgu_opt", None)?;
+
+        let mut llc_cmd = Command::new(&llc);
+        llc_cmd
+            .arg(llc_opt)
+            .arg("-filetype=obj")
+            .arg(&opt_ll)
+            .arg("-o")
+            .arg(&tmp_obj);
+        run_llvm_gate_command(llc_cmd, "cgu_llc", None)?;
+
+        let manifest = format!("{{\"format_version\":1,\"cgu_key\":\"{key}\"}}\n");
+        let tmp_entry = entry_dir.with_extension(format!("tmp-{}", std::process::id()));
+        fs::create_dir_all(&tmp_entry).map_err(|e| format!("create tmp entry: {e}"))?;
+        let dest_obj = tmp_entry.join("unit.o");
+        fs::copy(&tmp_obj, &dest_obj).map_err(|e| format!("copy unit.o: {e}"))?;
+        fs::write(tmp_entry.join("complete.json"), manifest)
+            .map_err(|e| format!("write complete.json: {e}"))?;
+        match fs::rename(&tmp_entry, &entry_dir) {
+            Ok(()) => {}
+            Err(_) if unit_obj.is_file() && complete.is_file() => {
+                let _ = fs::remove_dir_all(&tmp_entry);
+            }
+            Err(e) => {
+                let _ = fs::remove_dir_all(&tmp_entry);
+                return Err(format!("publish cgu cache entry: {e}"));
+            }
+        }
+        Ok(())
+    })();
+    let _ = fs::remove_dir_all(&tmp_dir);
+    compile_res?;
+    Ok((unit_obj, false))
+}
+
+fn extract_referenced_symbols(body: &str) -> std::collections::HashSet<&str> {
+    let mut refs = std::collections::HashSet::new();
+    let bytes = body.as_bytes();
+    let len = bytes.len();
+    let mut i = 0;
+    while i < len {
+        if bytes[i] == b'@' {
+            let start = i;
+            i += 1;
+            if i < len && bytes[i] == b'"' {
+                i += 1;
+                while i < len && bytes[i] != b'"' {
+                    i += 1;
+                }
+                if i < len {
+                    i += 1;
+                    refs.insert(&body[start..i]);
+                }
+            } else {
+                while i < len
+                    && (bytes[i].is_ascii_alphanumeric()
+                        || matches!(bytes[i], b'_' | b'$' | b'.' | b'-'))
+                {
+                    i += 1;
+                }
+                if i > start + 1 {
+                    refs.insert(&body[start..i]);
+                }
+            }
+        } else {
+            i += 1;
+        }
+    }
+    refs
+}
+
+fn emit_cgu_units(
+    snapshot: &reml_llvm_backend::BackendDiffSnapshot,
+    cgu_dir: &Path,
+    opt_level: OptimizationLevel,
+    cgu_cache_dir: Option<&Path>,
+) -> Result<(), String> {
+    use std::collections::{BTreeMap, BTreeSet};
+
+    let emit_started = Instant::now();
+    fs::create_dir_all(cgu_dir).map_err(|e| format!("create_dir_all: {e}"))?;
+    let mut groups: BTreeMap<String, Vec<&reml_llvm_backend::BackendFunctionRecord>> =
+        BTreeMap::new();
+    let mut function_decls: BTreeMap<String, String> = BTreeMap::new();
+    let mut function_owner: BTreeMap<String, String> = BTreeMap::new();
+
+    for function in &snapshot.functions {
+        let cgu = cgu_name_for_function(&function.name);
+        groups.entry(cgu.clone()).or_default().push(function);
+        if let Some(define_line) = function
+            .llvm_ir
+            .lines()
+            .find(|line| line.trim_start().starts_with("define "))
+        {
+            if let Some(decl) = define_line_to_declare(define_line) {
+                if let Some(at_pos) = decl.find('@') {
+                    let sym = decl[at_pos..]
+                        .split('(')
+                        .next()
+                        .unwrap_or_default()
+                        .trim()
+                        .to_string();
+                    function_decls.insert(sym.clone(), decl);
+                    function_owner.insert(sym, cgu);
+                }
+            }
+        }
+    }
+
+    let external_globals: Vec<(String, String)> = snapshot
+        .llvm_globals
+        .iter()
+        .filter_map(|global| global_line_to_external(global))
+        .collect();
+
+    let mut written = Vec::new();
+    let mut cache_inputs: Vec<(PathBuf, String)> = Vec::new();
+    if !snapshot.llvm_globals.is_empty() {
+        let mut buf = String::new();
+        buf.push_str("; ModuleID = \"__globals\"\n");
+        buf.push_str(&format!("target triple = \"{}\"\n", snapshot.target_triple));
+        buf.push_str(&format!(
+            "target datalayout = \"{}\"\n\n",
+            snapshot.data_layout
+        ));
+        for global in &snapshot.llvm_globals {
+            if is_metadata_line(global) {
+                continue;
+            }
+            // Promote private/internal linkage to external in __globals.ll so other CGUs can link against them.
+            let exported = if let Some((lhs, rhs)) = global.split_once('=') {
+                let rhs = rhs.trim_start();
+                let rhs = rhs
+                    .strip_prefix("private ")
+                    .or_else(|| rhs.strip_prefix("internal "))
+                    .unwrap_or(rhs);
+                format!("{}= {rhs}", lhs)
+            } else {
+                global.clone()
+            };
+            buf.push_str(&exported);
+            buf.push('\n');
+        }
+        let path = cgu_dir.join("__globals.ll");
+        fs::write(&path, buf.as_bytes()).map_err(|e| format!("write {}: {e}", path.display()))?;
+        if cgu_cache_dir.is_some() {
+            let key = cgu_cache_key(
+                &snapshot.target_triple,
+                &snapshot.data_layout,
+                opt_level,
+                buf.as_bytes(),
+            );
+            cache_inputs.push((path, key));
+        }
+        written.push("__globals.ll".to_string());
+    }
+
+    for (cgu, functions) in &groups {
+        let mut buf = String::new();
+        buf.push_str(&format!("; ModuleID = \"{cgu}\"\n"));
+        buf.push_str(&format!("target triple = \"{}\"\n", snapshot.target_triple));
+        buf.push_str(&format!(
+            "target datalayout = \"{}\"\n\n",
+            snapshot.data_layout
+        ));
+        for decl in &snapshot.llvm_decls {
+            buf.push_str(decl);
+            buf.push('\n');
+        }
+        if !snapshot.llvm_decls.is_empty() {
+            buf.push('\n');
+        }
+        let mut body = String::new();
+        for function in functions {
+            body.push_str(&strip_dbg_from_function_ir(&function.llvm_ir));
+            body.push('\n');
+        }
+        let refs = extract_referenced_symbols(&body);
+        let mut wrote_global = false;
+        for (sym, ext) in &external_globals {
+            if refs.contains(sym.as_str()) {
+                buf.push_str(ext);
+                buf.push('\n');
+                wrote_global = true;
+            }
+        }
+        if wrote_global {
+            buf.push('\n');
+        }
+
+        let mut referenced_externs = BTreeSet::new();
+        for sym in &refs {
+            if let Some(owner) = function_owner.get(*sym) {
+                if owner != cgu {
+                    referenced_externs.insert(*sym);
+                }
+            }
+        }
+        for sym in referenced_externs {
+            if let Some(decl) = function_decls.get(sym) {
+                buf.push_str(decl);
+                buf.push('\n');
+            }
+        }
+        buf.push('\n');
+        buf.push_str(&body);
+
+        let filename = format!("{}.ll", sanitize_cgu_filename(cgu));
+        let path = cgu_dir.join(&filename);
+        fs::write(&path, buf.as_bytes()).map_err(|e| format!("write {}: {e}", path.display()))?;
+        if cgu_cache_dir.is_some() {
+            let key = cgu_cache_key(
+                &snapshot.target_triple,
+                &snapshot.data_layout,
+                opt_level,
+                buf.as_bytes(),
+            );
+            cache_inputs.push((path, key));
+        }
+        written.push(filename);
+    }
+    let emit_ms = emit_started.elapsed().as_secs_f64() * 1000.0;
+
+    let mut objects = Vec::new();
+    let mut cache_hits = 0usize;
+    let mut cache_misses = 0usize;
+    let codegen_started = Instant::now();
+    if let Some(cache_dir) = cgu_cache_dir {
+        let compiled = std::thread::scope(|scope| {
+            let handles = cache_inputs
+                .iter()
+                .map(|(ll_path, key)| {
+                    scope.spawn(|| compile_cgu_object_cached(ll_path, cache_dir, key, opt_level))
+                })
+                .collect::<Vec<_>>();
+            handles
+                .into_iter()
+                .map(|h| h.join().expect("cgu compile thread panicked"))
+                .collect::<Result<Vec<_>, String>>()
+        })?;
+        for (obj_path, hit) in compiled {
+            if hit {
+                cache_hits += 1;
+            } else {
+                cache_misses += 1;
+            }
+            objects.push(obj_path.to_string_lossy().into_owned());
+        }
+        if env::var_os("REML_CGU_CACHE_STATS").is_some() {
+            eprintln!(
+                "[CGUCACHE] units={} hit={} miss={} emit_ms={:.2} codegen_ms={:.2}",
+                written.len(),
+                cache_hits,
+                cache_misses,
+                emit_ms,
+                codegen_started.elapsed().as_secs_f64() * 1000.0
+            );
+        }
+    }
+
+    let units_json = written
+        .iter()
+        .map(|name| format!("\"{name}\""))
+        .collect::<Vec<_>>()
+        .join(",");
+    let objects_json = objects
+        .iter()
+        .map(|path| format!("\"{}\"", path.replace('\\', "\\\\").replace('"', "\\\"")))
+        .collect::<Vec<_>>()
+        .join(",");
+    let manifest = format!("{{\"units\":[{units_json}],\"objects\":[{objects_json}]}}\n");
+    fs::write(cgu_dir.join("manifest.json"), manifest)
+        .map_err(|e| format!("write manifest.json: {e}"))?;
+    Ok(())
+}
+
 /// Entry point for `reml_backend`.
 fn main() {
     let args = match parse_args() {
@@ -504,6 +986,7 @@ fn main() {
         .module_name
         .clone()
         .unwrap_or_else(|| "reml_module".to_string());
+    let snapshot_started = Instant::now();
     let snapshot = match generate_snapshot_from_mir_json(
         &args.mir_path,
         target_machine,
@@ -517,6 +1000,7 @@ fn main() {
             std::process::exit(2);
         }
     };
+    let snapshot_ms = snapshot_started.elapsed().as_secs_f64() * 1000.0;
 
     if !snapshot.passed {
         eprintln!("backend verification failed");
@@ -537,31 +1021,55 @@ fn main() {
         eprintln!("backend.mir.extern.struct_by_value_output_required: C ABI 境界ソースの出力先を指定してください");
         std::process::exit(1);
     }
-    let module_ir = render_module_ir(&snapshot);
-    // `--emit-on-error` is also useful when the LLVM verifier fails.
-    // Emit the invalid IR before verification so it remains available for inspection.
-    if args.emit_on_error {
-        if let Err(err) = write_output(args.emit_llvm.clone(), &module_ir) {
-            eprintln!("LLVM IR の出力に失敗しました: {err}");
+    let skip_monolithic_verify = args.emit_cgu_dir.is_some()
+        && args.cgu_cache_dir.is_some()
+        && args.emit_llvm.is_none()
+        && args.emit_optimized_llvm.is_none()
+        && !args.emit_on_error;
+    if !skip_monolithic_verify {
+        let module_ir = render_module_ir(&snapshot);
+        // `--emit-on-error` is also useful when the LLVM verifier fails.
+        // Emit the invalid IR before verification so it remains available for inspection.
+        if args.emit_on_error {
+            if let Err(err) = write_output(args.emit_llvm.clone(), &module_ir) {
+                eprintln!("LLVM IR の出力に失敗しました: {err}");
+                std::process::exit(2);
+            }
+        }
+        // `--emit-llvm` verifies LLVM IR with `opt`, but deliberately does not
+        // require `llc` to have a backend for the requested target. Object
+        // emission belongs to the AOT/object pipeline and is tested separately.
+        if let Err(error) = verify_module_with_llvm(
+            &module_ir,
+            args.opt_level,
+            args.emit_optimized_llvm.as_deref(),
+        ) {
+            eprintln!("{error}");
+            std::process::exit(1);
+        }
+        if !args.emit_on_error {
+            if let Err(err) = write_output(args.emit_llvm, &module_ir) {
+                eprintln!("LLVM IR の出力に失敗しました: {err}");
+                std::process::exit(2);
+            }
+        }
+    }
+    let cgu_started = Instant::now();
+    if let Some(cgu_dir) = args.emit_cgu_dir.as_deref() {
+        if let Err(err) =
+            emit_cgu_units(&snapshot, cgu_dir, args.opt_level, args.cgu_cache_dir.as_deref())
+        {
+            eprintln!("CGU の出力に失敗しました: {err}");
             std::process::exit(2);
         }
     }
-    // `--emit-llvm` verifies LLVM IR with `opt`, but deliberately does not
-    // require `llc` to have a backend for the requested target. Object
-    // emission belongs to the AOT/object pipeline and is tested separately.
-    if let Err(error) = verify_module_with_llvm(
-        &module_ir,
-        args.opt_level,
-        args.emit_optimized_llvm.as_deref(),
-    ) {
-        eprintln!("{error}");
-        std::process::exit(1);
-    }
-    if !args.emit_on_error {
-        if let Err(err) = write_output(args.emit_llvm, &module_ir) {
-            eprintln!("LLVM IR の出力に失敗しました: {err}");
-            std::process::exit(2);
-        }
+    if env::var_os("REML_CGU_CACHE_STATS").is_some() {
+        eprintln!(
+            "[BACKEND-PROFILE] snapshot_ms={:.2} cgu_total_ms={:.2} skip_monolith={}",
+            snapshot_ms,
+            cgu_started.elapsed().as_secs_f64() * 1000.0,
+            skip_monolithic_verify
+        );
     }
     if !snapshot.passed {
         std::process::exit(1);

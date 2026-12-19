@@ -25,7 +25,7 @@ use crate::span::Span;
 use indexmap::IndexMap;
 use once_cell::sync::OnceCell;
 use reml_analysis_model::semantic_query::SemanticDefinitionIdentity;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
 use thiserror::Error;
 
@@ -104,7 +104,7 @@ const DEFAULT_DUALWRITE_ROOT: &str = "reports/dual-write/front-end";
 static GLOBAL_TYPECHECK_CONFIG: OnceCell<TypecheckConfig> = OnceCell::new();
 
 /// Compilation target used to validate `@cfg(target_...)` on native escape hatches.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NativeTargetContext {
     /// The target triple.
     pub triple: Option<String>,
@@ -127,15 +127,15 @@ pub struct ComptimeCacheOptions {
 ///
 /// Collects the options used by each part of type inference. This configuration
 /// was introduced as a starting point for W3 and W4.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypecheckConfig {
     /// Context used to resolve effect profiles and capability stages.
     pub effect_context: StageContext,
     /// `@requires_capability` の明示的なコンパイル側の Stage。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribute_capability_grant: Option<StageId>,
     /// 明示的なコンパイル Stage を設定したオプションまたは設定元。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribute_capability_grant_source: Option<String>,
     /// Mode for processing effect rows.
     pub type_row_mode: TypeRowMode,
@@ -150,6 +150,9 @@ pub struct TypecheckConfig {
     /// コンパイル時評価の保存先と対象環境。
     #[serde(skip)]
     pub comptime_cache: Option<ComptimeCacheOptions>,
+    /// モジュール単位の増分キャッシュ保存先（指定時のみ利用）。
+    #[serde(skip)]
+    pub incremental_cache_dir: Option<PathBuf>,
     /// 設定しない場合、評価が必要な式だけが診断を返す。
     #[serde(skip)]
     pub comptime_evaluator: Option<super::ComptimeEvaluator>,
@@ -213,6 +216,7 @@ impl Default for TypecheckConfig {
             runtime_capabilities: Vec::new(),
             native_target: None,
             comptime_cache: None,
+            incremental_cache_dir: None,
             comptime_evaluator: super::driver::default_evaluator(),
             trace_enabled: false,
             production_lints: false,
@@ -325,6 +329,7 @@ impl TypecheckConfigBuilder {
             runtime_capabilities: self.runtime_capabilities.unwrap_or_default(),
             native_target: self.native_target,
             comptime_cache: None,
+            incremental_cache_dir: None,
             comptime_evaluator: super::driver::default_evaluator(),
             trace_enabled: self.trace_enabled.unwrap_or(false),
             production_lints: self.production_lints.unwrap_or(false),
@@ -374,7 +379,7 @@ pub type StageTrace = Vec<StageTraceStep>;
 /// let context = StageContext::default();
 /// assert!(context.stage_trace.is_empty());
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StageContext {
     /// The runtime stage requirement.
     pub runtime: StageRequirement,
@@ -488,7 +493,7 @@ impl StageContext {
 /// let stage = StageId::beta();
 /// assert_eq!(stage.as_str(), "beta");
 /// ```
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct StageId(SmolStr);
 
 impl StageId {
@@ -577,7 +582,7 @@ pub enum StageIdParseError {
 /// let requirement = StageRequirement::AtLeast(StageId::stable());
 /// assert!(!requirement.is_exact());
 /// ```
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StageRequirement {
     /// Requires an exact match with the specified stage.
     Exact(StageId),
@@ -991,7 +996,7 @@ fn stage_trace_override_steps(
 /// let mode = TypeRowMode::DualWrite;
 /// assert_eq!(mode, TypeRowMode::DualWrite);
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TypeRowMode {
     /// Records metadata only.
     MetadataOnly,
@@ -1037,7 +1042,7 @@ pub struct TypeRowModeParseError(String);
 /// let config = RecoverConfig::default();
 /// assert!(config.emit_expected_tokens);
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecoverConfig {
     /// Whether to emit expected tokens.
     pub emit_expected_tokens: bool,
@@ -1207,7 +1212,7 @@ pub(crate) enum AssertionValue {
 }
 
 /// Role of a name in the standard library surface.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SurfaceRole {
     /// The public canonical name defined by the specification.
@@ -1225,7 +1230,7 @@ pub enum SurfaceRole {
 }
 
 /// Visibility of a standard library surface.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SurfaceVisibility {
     /// Public under its fully qualified path.
@@ -1241,7 +1246,7 @@ pub enum SurfaceVisibility {
 }
 
 /// Standard library surface metadata, including owner, role, and canonical target.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SurfaceMetadata {
     /// The owner namespace in the specification or implementation.
@@ -1251,10 +1256,10 @@ pub struct SurfaceMetadata {
     /// Visibility in source.
     pub visibility: SurfaceVisibility,
     /// The public canonical path this name resolves to.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub canonical_name: Option<String>,
     /// Stable standard API path for a binding whose public name changed.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) api_identity_path: Option<String>,
     /// Whether the declaration uses the standard C calling convention with fixed arguments.
     #[serde(skip)]
@@ -1311,7 +1316,7 @@ impl SurfaceMetadata {
 }
 
 /// Named surface metadata for an audit dump.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SurfaceAuditEntry {
     /// The name registered in the registry.
@@ -1565,6 +1570,12 @@ impl<T: Clone> std::ops::DerefMut for Shared<T> {
     }
 }
 
+#[derive(Debug, Clone)]
+pub(super) struct ValueBindingsSnapshot {
+    bindings: Shared<IndexMap<String, Binding>>,
+    binding_surfaces: Shared<IndexMap<String, SurfaceMetadata>>,
+}
+
 /// Environment used during type inference.
 ///
 /// Call `enter_scope` to create a child scope and `exit_scope` to return to its parent.
@@ -1652,6 +1663,26 @@ impl TypeEnv {
             effect_operations: Rc::default(),
             parent: None,
         }
+    }
+
+    pub(super) fn is_value_bindings_empty(&self) -> bool {
+        self.bindings.is_empty() && self.binding_surfaces.is_empty() && self.parent.is_none()
+    }
+
+    pub(super) fn value_bindings_snapshot(&self) -> ValueBindingsSnapshot {
+        ValueBindingsSnapshot {
+            bindings: self.bindings.clone(),
+            binding_surfaces: self.binding_surfaces.clone(),
+        }
+    }
+
+    pub(super) fn apply_value_bindings_snapshot(&mut self, snapshot: &ValueBindingsSnapshot) {
+        self.bindings = snapshot.bindings.clone();
+        self.binding_surfaces = snapshot.binding_surfaces.clone();
+    }
+
+    pub(super) fn trait_identities_table(&self) -> &IndexMap<String, TraitIdentity> {
+        &self.trait_identities
     }
 
     pub(crate) fn set_cfg_exclusions(&mut self, exclusions: Vec<CfgExclusion>) {

@@ -20,6 +20,7 @@ pub(super) struct TypecheckOptions {
     pub(super) production_lints: bool,
     pub(super) comptime_cache_directory: Option<PathBuf>,
     pub(super) comptime_target: Option<String>,
+    pub(super) incremental_cache_directory: Option<PathBuf>,
 }
 
 pub(super) fn parse_argument<I: Iterator<Item = String>>(
@@ -48,6 +49,13 @@ pub(super) fn parse_argument<I: Iterator<Item = String>>(
             options.comptime_target = Some(
                 args.next()
                     .ok_or("--comptime-target には対象ターゲットを指定してください")?,
+            );
+        }
+        "--incremental-cache-dir" => {
+            options.incremental_cache_directory = Some(
+                args.next()
+                    .ok_or("--incremental-cache-dir には保存先を指定してください")?
+                    .into(),
             );
         }
         "--effect-stage-runtime" => {

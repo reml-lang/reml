@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 /// One step in the stage resolution trace.
@@ -18,7 +18,7 @@ use serde_json::{Map, Value};
 /// };
 /// assert_eq!(step.source, "cli_option");
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StageTraceStep {
     /// The source category.
     pub source: String,

@@ -5,7 +5,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
 
 use super::env::StageId;
@@ -303,7 +303,7 @@ impl CapabilityDescriptor {
 /// let cap = RuntimeCapability::parse("io@beta").expect("parse");
 /// assert_eq!(cap.id(), "io");
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RuntimeCapability {
     id: SmolStr,
     stage: StageId,

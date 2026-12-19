@@ -7,20 +7,21 @@ use super::pattern_preflight::validate_pattern_match_envelopes;
 use super::wire_preflight::{validate_pilot_subset_variants, validate_residual_wire_payloads};
 use super::{MirModuleSpec, MirResidualWireError, MirSnapshotError};
 use reml_mir::MirEnvelopeHeader;
+use serde::Deserialize;
 use serde_json::Value;
-use std::{fs::File, path::Path};
+use std::{fs, path::Path};
 impl MirModuleSpec {
     /// Reads the MIR specification from a JSON file.
     pub(super) fn from_file<P: AsRef<Path>>(path: P) -> Result<Self, MirSnapshotError> {
-        let file = File::open(path)?;
-        let value: Value = serde_json::from_reader(file)?;
+        let bytes = fs::read(path)?;
+        let value: Value = serde_json::from_slice(&bytes)?;
         let envelope_header = validate_raw_envelope(&value)?;
         deserialize_validated_module(value, envelope_header)
     }
 }
 
 fn validate_raw_envelope(value: &Value) -> Result<MirEnvelopeHeader, MirSnapshotError> {
-    let envelope_header: MirEnvelopeHeader = serde_json::from_value(value.clone())?;
+    let envelope_header = MirEnvelopeHeader::deserialize(value)?;
     envelope_header.compatibility()?;
     if let Some(target) = &envelope_header.target_contract {
         if !target.is_current() {

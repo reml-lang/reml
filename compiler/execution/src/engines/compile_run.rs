@@ -654,11 +654,13 @@ fn build_plan(
             "-o".into(),
             path(&object),
         ]);
+        let use_cgu_cache = selected.mlir.is_none()
+            && options.keep_artifacts.is_none()
+            && !options.source_modules.is_empty()
+            && options.cache_directory.is_some();
         let mut backend_args = vec![
             "--mir".into(),
             path(&mir),
-            "--emit-llvm".into(),
-            path(&llvm),
             "--emit-c-abi-source".into(),
             path(&c_abi_source),
             "--target".into(),
@@ -666,8 +668,25 @@ fn build_plan(
             "--opt-level".into(),
             options.optimization.clone(),
         ];
-        if optimize {
-            backend_args.extend(["--emit-optimized-llvm".into(), path(&optimized)]);
+        if use_cgu_cache {
+            let cgu_dir = workspace.join("cgu");
+            let cgu_cache = options
+                .cache_directory
+                .as_deref()
+                .expect("checked above")
+                .join("incremental")
+                .join("cgu");
+            backend_args.extend([
+                "--emit-cgu-dir".into(),
+                path(&cgu_dir),
+                "--cgu-cache-dir".into(),
+                path(&cgu_cache),
+            ]);
+        } else {
+            backend_args.extend(["--emit-llvm".into(), path(&llvm)]);
+            if optimize {
+                backend_args.extend(["--emit-optimized-llvm".into(), path(&optimized)]);
+            }
         }
         if let Some(mlir) = &selected.mlir {
             backend_args.extend([
@@ -729,6 +748,16 @@ fn frontend_args(options: &CompileRunOptions, mir: String) -> Vec<String> {
     }
     if let Some(label) = options.source_label.as_deref() {
         args.extend(["--source-label".into(), label.into()]);
+    }
+    if let Some(cache_dir) = options.cache_directory.as_deref() {
+        args.extend([
+            "--incremental-cache-dir".into(),
+            cache_dir
+                .join("incremental")
+                .join("frontend")
+                .to_string_lossy()
+                .into_owned(),
+        ]);
     }
     args.extend(["--emit-mir".into(), mir]);
     args.extend(frontend_artifact_args(options));

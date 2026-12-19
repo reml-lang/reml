@@ -790,9 +790,10 @@ impl TypecheckDriver {
             .map(|trait_decl| trait_decl.name.name.clone())
             .collect::<HashSet<_>>();
         effective_imported_traits.extend(
-            stdlib_surface::types::stdlib_trait_declarations()
-                .into_iter()
-                .filter(|trait_decl| !imported_trait_names.contains(&trait_decl.name.name)),
+            stdlib_surface::types::stdlib_trait_declarations_ref()
+                .iter()
+                .filter(|trait_decl| !imported_trait_names.contains(&trait_decl.name.name))
+                .cloned(),
         );
         let imported_traits = effective_imported_traits.as_slice();
         let mut metrics = TypecheckMetrics::default();
@@ -1128,7 +1129,7 @@ impl TypecheckDriver {
 
         let mut solver = ConstraintSolver::new();
         let mut var_gen = TypeVarGen::default();
-        let mut module_env = TypeEnv::new();
+        let mut module_env = stdlib_surface::types::prelude_type_env();
         module_env.comptime_evaluator = config.comptime_evaluator;
         if let Some(cache) = ComptimeCache::from_config(
             config,
@@ -1156,7 +1157,6 @@ impl TypecheckDriver {
         );
         trait_names.insert("Copy".to_string());
 
-        stdlib_surface::types::apply_prelude_types(&mut module_env);
         let has_official_db_package = imported_snapshot.is_some_and(|snapshot| {
             snapshot
                 .packages
@@ -1391,6 +1391,9 @@ impl TypecheckDriver {
         );
         register_builtin_marker_traits(&mut module_env);
         register_prelude_value_bindings(&mut module_env, &mut var_gen);
+        // Keep the cached stdlib value tables immutable in the parent scope so
+        // subsequent module-local inserts do not trigger `Rc::make_mut` clones.
+        module_env = module_env.enter_scope();
         if has_official_db_package {
             stdlib_surface::values::apply_official_db_package_contract(
                 &mut module_env,
@@ -3907,7 +3910,7 @@ fn collect_experimental_effect_syntax_in_expr(
 }
 
 /// Completion status of a type check.
-#[derive(Debug, Serialize, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Serialize, serde::Deserialize, Default, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum TypecheckStatus {
     /// Type checking has yet to run.
@@ -4078,7 +4081,7 @@ impl TypecheckReport {
 }
 
 /// Function summary from type inference.
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, serde::Deserialize, Clone)]
 pub struct TypedFunctionSummary {
     pub name: String,
     pub param_types: Vec<String>,
@@ -4086,6 +4089,58 @@ pub struct TypedFunctionSummary {
     pub typed_exprs: usize,
     pub constraints: usize,
     pub unresolved_identifiers: usize,
+}
+
+impl TypecheckReport {
+    pub(in crate::typeck) fn is_incrementally_restorable(&self) -> bool {
+        self.is_success()
+            && self.violations.is_empty()
+            && self.source_implementations.entries.is_empty()
+            && self.source_implementations.bindings.is_empty()
+            && self.source_implementations.comptime_bindings.is_empty()
+            && self.source_newtype_layouts.is_empty()
+            && self.returned_callable_summaries.is_empty()
+            && self.scoped_io_borrows.is_empty()
+            && self.sync_ownership.is_empty()
+            && self.source_comptime_values.is_empty()
+            && self.source_pattern_constants.is_empty()
+            && self.source_collector_candidates.is_empty()
+    }
+
+    pub(in crate::typeck) fn to_cached_checked_module(
+        &self,
+    ) -> Option<source_modules::incremental_cache::CachedCheckedModule> {
+        if !self.is_incrementally_restorable() {
+            return None;
+        }
+        Some(source_modules::incremental_cache::CachedCheckedModule {
+            status: self.status,
+            functions: self.functions.clone(),
+            typed_module: self.typed_module.clone(),
+            mir: self.mir.clone(),
+            used_impls: self.used_impls.clone(),
+            qualified_call_table: self.qualified_call_table.clone(),
+            local_references: self.local_references.clone(),
+            source_function_schemes: self.source_function_schemes.clone(),
+            source_value_schemes: self.source_value_schemes.clone(),
+        })
+    }
+
+    pub(in crate::typeck) fn from_cached_checked_module(
+        cached: source_modules::incremental_cache::CachedCheckedModule,
+    ) -> Self {
+        let mut report = Self::default();
+        report.status = cached.status;
+        report.functions = cached.functions;
+        report.typed_module = cached.typed_module;
+        report.mir = cached.mir;
+        report.used_impls = cached.used_impls;
+        report.qualified_call_table = cached.qualified_call_table;
+        report.local_references = cached.local_references;
+        report.source_function_schemes = cached.source_function_schemes;
+        report.source_value_schemes = cached.source_value_schemes;
+        report
+    }
 }
 
 /// Kind of return value used by an active pattern.
@@ -4194,6 +4249,44 @@ fn is_retired_system_path(path: &str) -> bool {
 
 /// Registers prelude value bindings in the environment.
 fn register_prelude_value_bindings(env: &mut TypeEnv, var_gen: &mut TypeVarGen) {
+    use std::cell::RefCell;
+
+    type CachedPreludeValues = (
+        indexmap::IndexMap<String, TraitIdentity>,
+        super::env::ValueBindingsSnapshot,
+        TypeVarGen,
+    );
+
+    thread_local! {
+        static PRELUDE_VALUE_CACHE: RefCell<Option<CachedPreludeValues>> = const { RefCell::new(None) };
+    }
+
+    if env.is_value_bindings_empty() && *var_gen == TypeVarGen::default() {
+        let hit = PRELUDE_VALUE_CACHE.with(|cache| {
+            let borrowed = cache.borrow();
+            let (cached_traits, snapshot, cached_var_gen) = borrowed.as_ref()?;
+            if env.trait_identities_table() == cached_traits {
+                env.apply_value_bindings_snapshot(snapshot);
+                *var_gen = cached_var_gen.clone();
+                Some(())
+            } else {
+                None
+            }
+        });
+        if hit.is_some() {
+            return;
+        }
+        let trait_identities = env.trait_identities_table().clone();
+        stdlib_surface::values::apply_stdlib_contract_all(env, var_gen)
+            .expect("stdlib value registry invariant: aggregate contract hook");
+        let snapshot = env.value_bindings_snapshot();
+        let next_var_gen = var_gen.clone();
+        PRELUDE_VALUE_CACHE.with(|cache| {
+            *cache.borrow_mut() = Some((trait_identities, snapshot, next_var_gen));
+        });
+        return;
+    }
+
     stdlib_surface::values::apply_stdlib_contract_all(env, var_gen)
         .expect("stdlib value registry invariant: aggregate contract hook");
 }

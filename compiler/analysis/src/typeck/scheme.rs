@@ -10,7 +10,7 @@ use super::types::{Type, TypeVarGen, TypeVariable};
 use indexmap::IndexMap;
 use reml_analysis_model::effect_row::FutureCallableContract;
 use reml_mir::MirAllocationSummary;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
 
 /// Identifier for a named constraint.
@@ -36,7 +36,7 @@ pub type ConstraintName = SmolStr;
 /// let scheme = Scheme::simple(Type::builtin(BuiltinType::Int));
 /// assert_eq!(scheme.ty.to_string(), "Int");
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Scheme {
     /// The quantified variables.
     pub quantifiers: Vec<TypeVariable>,
@@ -53,7 +53,7 @@ pub struct Scheme {
     /// 呼び出し先に効果を確定できない経路があるかを、ソース集合の検査で伝播する。
     #[serde(skip)]
     pub(crate) unresolved_effects: bool,
-    #[serde(skip_serializing_if = "FutureCallableContract::is_empty")]
+    #[serde(default, skip_serializing_if = "FutureCallableContract::is_empty")]
     pub(crate) future_contract: FutureCallableContract,
     /// The versioned allocation summary propagated across import and call boundaries.
     #[serde(default)]

@@ -3,7 +3,7 @@
 //! [`MirModule::from_typed_module`](crate::semantics::mir::MirModule::from_typed_module) builds a MIR module.
 //! [`build_match_lowerings`](crate::semantics::mir::build_match_lowerings) collects match lowering summaries.
 
-use serde::{Serialize, Serializer};
+use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -52,10 +52,18 @@ fn is_false(value: &bool) -> bool {
     !*value
 }
 
+fn default_mir_schema_version() -> &'static str {
+    MIR_SCHEMA_VERSION
+}
+
 /// A MIR module lowered from the typed AST.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirModule {
     /// The MIR schema version.
+    #[serde(
+        default = "default_mir_schema_version",
+        skip_deserializing
+    )]
     pub schema_version: &'static str,
     /// Audit information for the frontend component that produced the MIR.
     pub producer: MirProducer,
@@ -996,10 +1004,10 @@ fn line_column_for_offset(offset: u32, line_starts: &[u32]) -> (u32, u32) {
 }
 
 /// Summary of an implementation block.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirImplSpec {
     /// The implemented trait name.
-    #[serde(rename = "trait", skip_serializing_if = "Option::is_none")]
+    #[serde(default, rename = "trait", skip_serializing_if = "Option::is_none")]
     pub trait_name: Option<String>,
     /// The type receiving the implementation.
     pub target: String,
@@ -1013,12 +1021,12 @@ pub struct MirImplSpec {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub methods: Vec<String>,
     /// The implementation block span.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub span: Option<Span>,
 }
 
 /// Summary of an associated type.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirAssociatedType {
     /// The associated type name.
     pub name: String,
@@ -1027,7 +1035,7 @@ pub struct MirAssociatedType {
 }
 
 /// Summary of an associated constant.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirAssociatedConst {
     pub name: String,
     pub ty: String,
@@ -1035,21 +1043,21 @@ pub struct MirAssociatedConst {
 }
 
 /// Resolution details for a qualified call.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirQualifiedCall {
     /// The qualified call kind.
     pub kind: MirQualifiedCallKind,
     /// The owner type or trait name.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<String>,
     /// The callee name.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// The resolved implementation ID.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub impl_id: Option<String>,
     /// The Self type specified with `via`.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub explicit_self_type: Option<String>,
     /// The explicit arguments of the trait reference.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1058,24 +1066,24 @@ pub struct MirQualifiedCall {
     #[serde(default, skip_serializing_if = "is_false")]
     pub witness_explicit: bool,
     /// Source-independent dispatch identity resolved in the typed AST.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub identity: Option<Box<typed::ResolvedCallIdentity>>,
     /// The receiver evaluation count and argument order.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evaluation: Option<Box<typed::CallEvaluationPlan>>,
     /// The normalized receiver type.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub receiver_ty: Option<String>,
     /// The implementation candidates.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub impl_candidates: Vec<String>,
     /// The call site span.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub span: Option<Span>,
 }
 
 /// Kind of qualified call.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum MirQualifiedCallKind {
     /// A call to a type method.
@@ -1089,10 +1097,10 @@ pub enum MirQualifiedCallKind {
 }
 
 /// A MIR function definition.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirFunction {
     /// Definition identity retained for a function originating in source.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub definition: Option<reml_analysis_model::semantic_query::SemanticDefinitionIdentity>,
     /// The function name.
     pub name: String,
@@ -1124,9 +1132,9 @@ pub struct MirFunction {
     /// 呼び出し元へ公開する効果。注釈があればその上限を公開する。
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub effects: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect_details: Option<reml_analysis_model::effect_row::FunctionEffectDetails>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub call_effects: Option<reml_analysis_model::effect_row::CallableEffectRow>,
     /// The parameters.
     pub params: Vec<MirParam>,
@@ -1153,7 +1161,7 @@ pub struct MirFunction {
 }
 
 /// MIR representation of a module binding.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirModuleBinding {
     /// The binding name.
     pub name: String,
@@ -1166,7 +1174,7 @@ pub struct MirModuleBinding {
 }
 
 /// MIR representation of an extern definition.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirExtern {
     /// The extern name.
     pub name: String,
@@ -1183,13 +1191,13 @@ pub struct MirExtern {
     /// Whether it uses C variadic arguments.
     pub varargs: bool,
     /// The normalized calling convention.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub calling_convention: Option<String>,
     /// Target triples on which the extern is available.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     /// The unverified ownership request.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ownership: Option<String>,
     /// The verified versioned ownership contract.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1197,14 +1205,14 @@ pub struct MirExtern {
 }
 
 /// MIR representation of an extern parameter.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirExternParam {
     pub name: String,
     pub ty: String,
 }
 
 /// MIR representation of an active pattern.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirActivePattern {
     /// The active pattern name.
     pub name: String,
@@ -1227,7 +1235,7 @@ pub struct MirActivePattern {
 }
 
 /// MIR function parameter information.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirParam {
     /// The parameter name.
     pub name: String,
@@ -1455,7 +1463,7 @@ fn project_patterns(patterns: &[MirPattern]) -> Result<Vec<SharedPattern>, MirPi
 }
 
 /// MIR lambda capture information.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirLambdaCapture {
     /// The captured name.
     pub name: String,
@@ -1469,7 +1477,7 @@ pub struct MirLambdaCapture {
 }
 
 /// A MIR expression node.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirExpr {
     /// The expression node ID.
     pub id: MirExprId,
@@ -1478,17 +1486,17 @@ pub struct MirExpr {
     /// The expression type.
     pub ty: String,
     /// The standard API ID resolved during type checking.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub std_api_id: Option<StdApiId>,
     /// Stable ID of an internal compiler runtime operation.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub runtime_call_id: Option<RuntimeCallId>,
     /// Dictionary references used by the expression.
     pub dict_ref_ids: Vec<typed::DictRefId>,
     /// 多相ラムダの型変数、または呼び出し位置で具体化した型引数。
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub callable_layout_types: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub factory_layout: Option<reml_mir::MirFactoryLayout>,
     /// The expression kind.
     pub kind: MirExprKind,
@@ -1693,7 +1701,7 @@ fn mir_expr_kind_label(kind: &MirExprKind) -> &'static str {
 }
 
 /// A MIR statement node.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirStmt {
     /// The statement span.
     pub span: Span,
@@ -1702,7 +1710,7 @@ pub struct MirStmt {
 }
 
 /// Kind of MIR statement.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum MirStmtKind {
     /// A binding statement.
@@ -1738,7 +1746,7 @@ pub enum MirStmtKind {
 }
 
 /// Kind of MIR expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum MirExprKind {
     /// A literal expression.
@@ -1773,7 +1781,7 @@ pub enum MirExprKind {
         /// The argument expression IDs.
         args: Vec<MirExprId>,
         /// The extern binding name resolved during type checking.
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         extern_binding: Option<String>,
     },
     /// A lambda expression.
@@ -1791,7 +1799,7 @@ pub enum MirExprKind {
         /// The ID of the expression being bound recursively.
         target: MirExprId,
         /// The optional recursive binding name.
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         ident: Option<Ident>,
     },
     /// A block expression.
@@ -1800,7 +1808,7 @@ pub enum MirExprKind {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         statements: Vec<MirStmt>,
         /// The optional tail expression.
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         tail: Option<MirExprId>,
         /// The expressions registered for deferred execution.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1812,7 +1820,7 @@ pub enum MirExprKind {
     /// A return expression.
     Return {
         /// The optional expression ID of the return value.
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         value: Option<MirExprId>,
     },
     /// An error propagation expression.
@@ -1823,7 +1831,7 @@ pub enum MirExprKind {
     /// A panic call.
     Panic {
         /// The optional panic argument.
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         argument: Option<MirExprId>,
     },
     /// A binary operation.
@@ -1860,9 +1868,9 @@ pub enum MirExprKind {
     /// Record construction with field initializers in source order.
     Record {
         fields: Vec<MirRecordField>,
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         type_name: Option<String>,
-        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         c_struct: bool,
     },
     /// An indexing expression.
@@ -2009,43 +2017,43 @@ pub enum MirExprKind {
 }
 
 /// MIR representation of an effect invocation.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirEffectCall {
     /// Stable operation ID independent of its source spelling.
     pub effect_op_id: EffectOpId,
     /// The effect name.
     pub effect: Ident,
     /// Identity of the effect that owns the operation.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<String>,
     /// The operation name within its owner.
     pub operation: String,
     /// The resolved handler identity, if available.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub handler_identity: Option<String>,
     /// The argument expression ID.
     pub argument: MirExprId,
 }
 
 /// A MIR handler definition.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirHandlerDecl {
     /// The handler name.
     pub name: String,
     /// Resolved owner for a standard effect.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<String>,
     /// The handler entries.
     pub entries: Vec<MirHandlerEntry>,
     /// The definition span.
     pub span: Span,
     /// Optional effect metadata.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect_meta: Option<MirEffectMeta>,
 }
 
 /// A MIR handler entry.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum MirHandlerEntry {
     /// A handler for an effect operation.
@@ -2071,21 +2079,21 @@ pub enum MirHandlerEntry {
 }
 
 /// MIR metadata for an effect.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirEffectMeta {
     /// The optional effect tag.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect_tag: Option<String>,
     /// The optional stage information.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stage: Option<String>,
     /// The optional capability ID.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capability_id: Option<String>,
 }
 
 /// A MIR inline assembly output.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirInlineAsmOutput {
     /// The constraint string.
     pub constraint: String,
@@ -2098,7 +2106,7 @@ pub struct MirInlineAsmOutput {
 }
 
 /// A MIR inline assembly input.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirInlineAsmInput {
     /// The constraint string.
     pub constraint: String,
@@ -2109,15 +2117,15 @@ pub struct MirInlineAsmInput {
 }
 
 /// MIR representation of a match arm.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirMatchArm {
     /// The match pattern.
     pub pattern: MirPattern,
     /// The optional guard condition.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guard: Option<MirExprId>,
     /// The optional alias.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub alias: Option<String>,
     /// The body expression ID.
     pub body: MirExprId,
@@ -2145,8 +2153,125 @@ impl Serialize for MirPattern {
     }
 }
 
+impl<'de> Deserialize<'de> for MirPattern {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let shared = SharedPattern::deserialize(deserializer)?;
+        Ok(mir_pattern_from_shared(shared))
+    }
+}
+
+fn mir_pattern_from_shared(shared: SharedPattern) -> MirPattern {
+    let span = Span::new(shared.span.start, shared.span.end);
+    let kind = match shared.kind {
+        SharedPatternKind::Tagged(tagged) => match tagged {
+            SharedTaggedPatternKind::Wildcard => MirPatternKind::Wildcard,
+            SharedTaggedPatternKind::Var { name } => MirPatternKind::Var { name },
+            SharedTaggedPatternKind::Literal { value } => {
+                MirPatternKind::Literal(literal_from_shared_scalar(value, span))
+            }
+            SharedTaggedPatternKind::Tuple { elements } => MirPatternKind::Tuple {
+                elements: elements.into_iter().map(mir_pattern_from_shared).collect(),
+            },
+            SharedTaggedPatternKind::Record { fields, has_rest } => MirPatternKind::Record {
+                fields: fields
+                    .into_iter()
+                    .map(|field| MirPatternRecordField {
+                        key: field.key,
+                        value: field
+                            .value
+                            .map(|pattern| Box::new(mir_pattern_from_shared(*pattern))),
+                    })
+                    .collect(),
+                has_rest,
+            },
+            SharedTaggedPatternKind::Constructor { name, args } => MirPatternKind::Constructor {
+                name,
+                args: args.into_iter().map(mir_pattern_from_shared).collect(),
+            },
+            SharedTaggedPatternKind::Binding {
+                name,
+                pattern,
+                via_at,
+            } => MirPatternKind::Binding {
+                name,
+                pattern: Box::new(mir_pattern_from_shared(*pattern)),
+                via_at,
+            },
+            SharedTaggedPatternKind::Or { variants } => MirPatternKind::Or {
+                variants: variants.into_iter().map(mir_pattern_from_shared).collect(),
+            },
+            SharedTaggedPatternKind::Slice(slice) => MirPatternKind::Slice(MirSlicePattern {
+                head: slice.head.into_iter().map(mir_pattern_from_shared).collect(),
+                rest: slice.rest.map(|rest| MirSliceRest {
+                    binding: rest.binding,
+                }),
+                tail: slice.tail.into_iter().map(mir_pattern_from_shared).collect(),
+            }),
+            SharedTaggedPatternKind::Range {
+                start,
+                end,
+                inclusive,
+            } => MirPatternKind::Range {
+                start: start.map(|pattern| Box::new(mir_pattern_from_shared(*pattern))),
+                end: end.map(|pattern| Box::new(mir_pattern_from_shared(*pattern))),
+                inclusive,
+            },
+            SharedTaggedPatternKind::Regex { pattern } => MirPatternKind::Regex { pattern },
+        },
+        SharedPatternKind::Active(call) => MirPatternKind::Active(MirActivePatternCall {
+            name: call.name,
+            kind: match call.kind {
+                SharedActivePatternKind::Partial => typed::ActivePatternKind::Partial,
+                SharedActivePatternKind::Total => typed::ActivePatternKind::Total,
+            },
+            argument: call
+                .argument
+                .map(|pattern| Box::new(mir_pattern_from_shared(*pattern))),
+            input_binding: call.input_binding,
+            miss_target: call.miss_target.map(|_| MirJumpTarget::NextArm),
+        }),
+    };
+    MirPattern {
+        span,
+        ty: shared.ty,
+        kind,
+    }
+}
+
+fn literal_from_shared_scalar(value: MirScalarLiteral, _span: Span) -> Literal {
+    let kind = match value {
+        MirScalarLiteral::Int { value, raw, base } => LiteralKind::Int {
+            value,
+            raw,
+            base: match base {
+                MirIntBase::Base2 => IntBase::Base2,
+                MirIntBase::Base8 => IntBase::Base8,
+                MirIntBase::Base10 => IntBase::Base10,
+                MirIntBase::Base16 => IntBase::Base16,
+            },
+        },
+        MirScalarLiteral::Float { raw } => LiteralKind::Float { raw },
+        MirScalarLiteral::Char { value } => LiteralKind::Char { value },
+        MirScalarLiteral::String { value, string_kind } => LiteralKind::String {
+            value,
+            string_kind: match string_kind {
+                MirStringKind::Normal => StringKind::Normal,
+                MirStringKind::Raw => StringKind::Raw,
+                MirStringKind::Multiline => StringKind::Multiline,
+                MirStringKind::C => StringKind::C,
+            },
+        },
+        MirScalarLiteral::Bool { value } => LiteralKind::Bool { value },
+        MirScalarLiteral::Unit => LiteralKind::Unit,
+    };
+    Literal { value: kind }
+}
+
 /// Kind of MIR pattern.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum MirPatternKind {
     /// A wildcard.
@@ -2212,55 +2337,55 @@ pub enum MirPatternKind {
 }
 
 /// MIR representation of a slice pattern.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirSlicePattern {
     /// The leading element patterns.
     pub head: Vec<MirPattern>,
     /// The optional rest element.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rest: Option<MirSliceRest>,
     /// The trailing element patterns.
     pub tail: Vec<MirPattern>,
 }
 
 /// A rest element in a slice pattern.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirSliceRest {
     /// The optional name bound to the rest.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub binding: Option<String>,
 }
 
 /// MIR representation of a record pattern field.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirPatternRecordField {
     /// The field name.
     pub key: String,
     /// The optional field pattern.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<Box<MirPattern>>,
 }
 
 /// MIR representation of an active pattern invocation.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MirActivePatternCall {
     /// The active pattern name.
     pub name: String,
     /// The active pattern kind.
     pub kind: typed::ActivePatternKind,
     /// The optional argument pattern.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub argument: Option<Box<MirPattern>>,
     /// The optional name bound to the input.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input_binding: Option<String>,
     /// The optional jump target on a failed match.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub miss_target: Option<MirJumpTarget>,
 }
 
 /// Jump target for a pattern match.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MirJumpTarget {
     /// Continue with the next match arm.
@@ -2268,7 +2393,7 @@ pub enum MirJumpTarget {
 }
 
 /// Lowering plan for a match expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MatchLoweringPlan {
     /// The lowering owner, such as a function name.
     pub owner: String,
@@ -2285,19 +2410,19 @@ pub struct MatchLoweringPlan {
 }
 
 /// Lowering information for a match arm.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MatchArmLowering {
     /// The lowered pattern.
     pub pattern: PatternLowering,
     /// Whether the arm has a guard.
     pub has_guard: bool,
     /// The optional alias.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub alias: Option<String>,
 }
 
 /// Summary of pattern lowering.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PatternLowering {
     /// The pattern kind label.
     pub label: String,
@@ -2306,7 +2431,7 @@ pub struct PatternLowering {
     /// Whether the pattern always matches.
     pub always_matches: bool,
     /// Lowering summaries for child patterns.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<PatternLowering>,
 }
 

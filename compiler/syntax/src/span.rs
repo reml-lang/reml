@@ -3,7 +3,7 @@
 //! Defines a common byte offset convention for lexing and diagnostics.
 //! `Span` and `SpanTagged` associate byte ranges with source values.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::fmt;
 
 /// A half-open source range.
@@ -11,7 +11,7 @@ use std::fmt;
 /// `start` and `end` are byte offsets defining the range `[start, end)`.
 /// The constructor clamps an end before the start to the start, yielding an empty range.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Span {
     /// The starting byte offset.
     pub start: u32,
@@ -77,7 +77,7 @@ impl fmt::Display for Span {
 /// A value paired with its `Span`.
 ///
 /// Preserves the source location associated with a diagnostic, AST node, or other value.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SpanTagged<T> {
     /// The associated source location.
     pub span: Span,

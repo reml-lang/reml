@@ -934,6 +934,23 @@ pub fn run_aot_build_lane(
     )
 }
 
+fn cgu_manifest_objects(plan: &AotLanePlan) -> Option<Vec<String>> {
+    let manifest_path = plan.executable.with_file_name("cgu").join("manifest.json");
+    let bytes = std::fs::read(manifest_path).ok()?;
+    let value: Value = serde_json::from_slice(&bytes).ok()?;
+    let objects: Vec<String> = value
+        .get("objects")?
+        .as_array()?
+        .iter()
+        .filter_map(|item| item.as_str().map(str::to_owned))
+        .collect();
+    if objects.is_empty() {
+        None
+    } else {
+        Some(objects)
+    }
+}
+
 pub(crate) fn run_aot_lane_mode(
     plan: &AotLanePlan,
     expected: &ExecutionCompatibility,
@@ -981,22 +998,56 @@ pub(crate) fn run_aot_lane_mode(
         "engine": "aot",
         "profile": profile_name(plan.request.profile),
     })];
+    let mut active_cgu_objects: Option<Vec<String>> = None;
     for stage in &plan.stages {
+        if stage.stage == "llvm_object" && active_cgu_objects.is_some() {
+            timings.push(ExecutionStageTiming {
+                stage: stage.stage.clone(),
+                elapsed_ns: 0,
+            });
+            audit.push(json!({
+                "event": "execution.stage_completed",
+                "stage": stage.stage,
+                "skipped": "cgu_cache",
+            }));
+            continue;
+        }
         let started = Instant::now();
         let bridge_source = plan.executable.with_file_name("module_c_abi.c");
         let mut link_with_bridge = None;
-        if stage.stage == "link"
-            && bridge_source
+        if stage.stage == "link" {
+            let needs_bridge = bridge_source
                 .metadata()
-                .is_ok_and(|metadata| metadata.len() != 0)
-        {
-            let mut args = stage.args.clone();
-            args.insert(0, bridge_source.to_string_lossy().into_owned());
-            if cfg!(windows) {
-                let object = bridge_source.with_extension("obj");
-                args.insert(1, format!("/Fo:{}", object.display()));
+                .is_ok_and(|metadata| metadata.len() != 0);
+            if needs_bridge || active_cgu_objects.is_some() {
+                let mut args = if let Some(objects) = active_cgu_objects.as_deref() {
+                    let object_name = plan.executable.with_file_name(if cfg!(windows) {
+                        "module.obj"
+                    } else {
+                        "module.o"
+                    });
+                    let object_str = object_name.to_string_lossy();
+                    let mut expanded = Vec::with_capacity(stage.args.len() + objects.len());
+                    for arg in &stage.args {
+                        if arg == object_str.as_ref() {
+                            expanded.extend(objects.iter().cloned());
+                        } else {
+                            expanded.push(arg.clone());
+                        }
+                    }
+                    expanded
+                } else {
+                    stage.args.clone()
+                };
+                if needs_bridge {
+                    args.insert(0, bridge_source.to_string_lossy().into_owned());
+                    if cfg!(windows) {
+                        let object = bridge_source.with_extension("obj");
+                        args.insert(1, format!("/Fo:{}", object.display()));
+                    }
+                }
+                link_with_bridge = Some(args);
             }
-            link_with_bridge = Some(args);
         }
         let args = link_with_bridge.as_deref().unwrap_or(&stage.args);
         let mut output = None;
@@ -1063,6 +1114,9 @@ pub(crate) fn run_aot_lane_mode(
                     "event": "execution.stage_completed",
                     "stage": stage.stage,
                 }));
+                if stage.stage == "backend" {
+                    active_cgu_objects = cgu_manifest_objects(plan);
+                }
                 if stage.stage == "frontend" {
                     if !output.status.success() {
                         frontend_warnings = frontend_warning_diagnostics(&output.stdout);

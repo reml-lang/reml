@@ -1049,15 +1049,29 @@ pub fn generate_snapshot_from_mir_json<P: AsRef<Path>>(
     default_module_name: impl Into<String>,
 ) -> Result<BackendDiffSnapshot, MirSnapshotError> {
     let module_default = default_module_name.into();
+    let profile = std::env::var_os("REML_CGU_CACHE_STATS").is_some();
+    let t0 = std::time::Instant::now();
     let spec = MirModuleSpec::from_file(path)?;
+    let t1 = std::time::Instant::now();
     validate_buffer_io_native_boundary(&spec, Some(&target_machine.triple))?;
-    snapshot_generation::generate_snapshot_from_spec(
+    let t2 = std::time::Instant::now();
+    let snapshot = snapshot_generation::generate_snapshot_from_spec(
         spec,
         target_machine,
         runtime_symbols,
         metadata,
         module_default,
-    )
+    )?;
+    if profile {
+        let t3 = std::time::Instant::now();
+        eprintln!(
+            "[SNAPSHOT-PROFILE] parse_ms={:.2} validate_ms={:.2} codegen_ir_ms={:.2}",
+            (t1 - t0).as_secs_f64() * 1000.0,
+            (t2 - t1).as_secs_f64() * 1000.0,
+            (t3 - t2).as_secs_f64() * 1000.0,
+        );
+    }
+    Ok(snapshot)
 }
 
 // ABI が提供されないターゲットへ格納操作や借用を下ろさない。

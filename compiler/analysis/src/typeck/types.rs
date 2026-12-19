@@ -2,7 +2,7 @@
 //!
 //! Represents type variables, built-in types, and compound types for inference and constraint solving.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt;
@@ -11,7 +11,7 @@ use super::env::StageRequirement;
 use reml_analysis_model::effect_row::FutureEffectRow;
 
 /// Callback capture reuse contract recorded by a typed execution graph.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ExecutionGraphCaptureContract {
     Reusable,
@@ -20,7 +20,7 @@ pub enum ExecutionGraphCaptureContract {
 }
 
 /// Internal compiler type that accompanies the visible `ExecutionGraph<I, O>` type.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExecutionGraphType {
     pub input: Box<Type>,
     pub output: Box<Type>,
@@ -30,7 +30,7 @@ pub struct ExecutionGraphType {
 }
 
 /// Internal type that retains the latent contract of a `PlanBuilder<I>` until it finishes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlanBuilderType {
     pub input: Box<Type>,
     pub latent_effects: BTreeSet<SmolStr>,
@@ -54,7 +54,7 @@ pub struct PlanBuilderType {
 /// # Notes
 ///
 /// - `TypeVariable` is a `Copy` value.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct TypeVariable {
     /// The internal identifier.
     id: u32,
@@ -108,7 +108,7 @@ impl fmt::Display for TypeVariable {
 /// let ty = Type::builtin(BuiltinType::Bool);
 /// assert_eq!(ty.kind(), TypeKind::Builtin);
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TypeKind {
     /// A type variable.
@@ -144,7 +144,7 @@ pub enum TypeKind {
 /// let ty = Type::arrow(vec![Type::var(variable)], Type::builtin(BuiltinType::Int));
 /// assert_eq!(ty.to_string(), "('t0) -> Int");
 /// ```
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Type {
     /// A type variable.
@@ -158,10 +158,10 @@ pub enum Type {
         /// The return type.
         result: Box<Type>,
         /// 呼び出し時の潜在効果。型から確定できない場合は省略する。
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         call_effects: Option<Vec<String>>,
         /// 呼び出し側で安全性の前提を保証する関数型。
-        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         requires_unsafe: bool,
     },
     /// 呼び出しごとに具体化する関数型。束縛名は de Bruijn 添字で表す。
@@ -178,7 +178,7 @@ pub enum Type {
     /// 実行結果の型と、その値を計算するときに必要な効果。
     Future {
         output: Box<Type>,
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         latent_effects: Option<FutureEffectRow>,
     },
     /// A latent contract displayed in source form as `ExecutionGraph<I, O>`.
@@ -880,7 +880,7 @@ impl fmt::Display for TypeDisplay<'_> {
 /// let builtin = BuiltinType::Bool;
 /// assert_eq!(builtin.as_str(), "Bool");
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BuiltinType {
     /// A signed 64-bit integer, shared by the alias `Int` and canonical name `Int64`.
@@ -1052,7 +1052,7 @@ impl fmt::Display for BuiltinType {
 /// assert_eq!(context.stage, "beta");
 /// assert_eq!(context.requirements.len(), 1);
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CapabilityContext {
     /// The analysis stage label.
     pub stage: SmolStr,
@@ -1115,7 +1115,7 @@ impl CapabilityContext {
 /// let second = gen.next();
 /// assert_ne!(first, second);
 /// ```
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TypeVarGen {
     /// The next type variable ID to issue.
     counter: u32,

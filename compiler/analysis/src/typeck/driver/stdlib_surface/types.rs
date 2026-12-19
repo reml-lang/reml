@@ -646,7 +646,24 @@ pub(in super::super) fn apply_profile_web_types(env: &mut TypeEnv) {
 ///
 /// Pass complete declarations to trait processing. An opaque name in `TypeEnv` alone would omit
 /// implementation coherence, associated types, and method resolution.
-pub(in super::super) fn stdlib_trait_declarations() -> Vec<TraitDecl> {
+pub(in super::super) fn stdlib_trait_declarations_ref() -> &'static [TraitDecl] {
+    static STDLIB_TRAIT_DECLARATIONS: std::sync::LazyLock<Vec<TraitDecl>> =
+        std::sync::LazyLock::new(build_stdlib_trait_declarations);
+    STDLIB_TRAIT_DECLARATIONS.as_slice()
+}
+
+pub(in super::super) fn prelude_type_env() -> TypeEnv {
+    thread_local! {
+        static PRELUDE_TYPE_ENV: TypeEnv = {
+            let mut env = TypeEnv::new();
+            apply_prelude_types(&mut env);
+            env
+        };
+    }
+    PRELUDE_TYPE_ENV.with(TypeEnv::clone)
+}
+
+fn build_stdlib_trait_declarations() -> Vec<TraitDecl> {
     use reml_contracts::stdlib::v3::{SurfaceDeclaration, TypeDeclarationKind};
 
     let span = Span::default();
@@ -810,12 +827,16 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     use reml_contracts::stdlib::v3::{self as v3, catalog_ref};
 
     let span = Span::default();
-    let authored_type_keys = reml_contracts::stdlib::v3::authored_contract_ref()
-        .surfaces
-        .iter()
-        .filter(|surface| surface.category == reml_contracts::stdlib::StdlibCategory::Type)
-        .map(|surface| surface.canonical_path.clone())
-        .collect::<std::collections::BTreeSet<_>>();
+    static AUTHORED_TYPE_KEYS: std::sync::LazyLock<std::collections::BTreeSet<String>> =
+        std::sync::LazyLock::new(|| {
+            reml_contracts::stdlib::v3::authored_contract_ref()
+                .surfaces
+                .iter()
+                .filter(|surface| surface.category == reml_contracts::stdlib::StdlibCategory::Type)
+                .map(|surface| surface.canonical_path.clone())
+                .collect()
+        });
+    let authored_type_keys = &*AUTHORED_TYPE_KEYS;
     let entries: &[(&str, &[&str])] = &[
         ("Parser", &["T"]),
         ("Located", &["T"]),

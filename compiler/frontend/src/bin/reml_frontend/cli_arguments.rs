@@ -148,6 +148,8 @@ pub(super) fn parse_args_from_cli(
         });
     }
 
+    typecheck_config.incremental_cache_dir = typecheck_options.incremental_cache_directory;
+
     Ok(CliArgs {
         program_name,
         raw_args: audit_args,

@@ -1,13 +1,13 @@
 //! Structured identities for trait declarations, references, and implementations.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 use crate::span::Span;
 use crate::typeck::Type;
 
 /// Trait identity, including its declaring module.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub(crate) struct TraitIdentity {
     pub definition_package: String,
     pub module_path: String,
@@ -77,26 +77,26 @@ impl TraitIdentity {
 }
 
 /// A trait reference retaining all type arguments.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub(crate) struct StructuredTraitRef {
     pub identity: TraitIdentity,
     pub arguments: Vec<String>,
 }
 
 /// An obligation head with separate `for` target and trait arguments.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub(crate) struct TraitObligationKey {
     pub trait_ref: StructuredTraitRef,
     pub target: String,
 }
 
 /// An obligation with source provenance that supports type substitution.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct TraitObligation {
     pub trait_identity: TraitIdentity,
     pub target_ty: Type,
     pub arguments: Vec<Type>,
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub associated_types: BTreeMap<String, Type>,
     pub span: Span,
 }
@@ -118,7 +118,7 @@ impl TraitObligation {
 }
 
 /// Semantic identity of an implementation definition.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct ImplIdentity {
     pub head: TraitObligationKey,
     pub definition_module: String,

@@ -5,15 +5,15 @@
 
 use std::fmt;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::span::Span;
 
 /// Root node of a complete module AST.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Module {
     /// 回復によって補った、元の入力上の区切り記号。
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_deserializing, skip_serializing_if = "Vec::is_empty")]
     pub inserted_delimiters: Vec<InsertedDelimiter>,
     /// 条件不成立で除去した名前と、その参照を診断するための位置。
     #[serde(skip)]
@@ -92,7 +92,7 @@ impl Module {
 }
 
 /// AST of a module body.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModuleBody {
     /// The `effect` declarations.
     pub effects: Vec<EffectDecl>,
@@ -108,7 +108,7 @@ pub struct ModuleBody {
 }
 
 /// AST of a `module` declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModuleDecl {
     /// The module path.
     pub path: ModulePath,
@@ -140,7 +140,7 @@ fn render_generics(generics: &[Ident]) -> String {
 }
 
 /// AST of a module header.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModuleHeader {
     /// The module path.
     pub path: ModulePath,
@@ -153,7 +153,7 @@ pub struct ModuleHeader {
 }
 
 /// AST of a `use` declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UseDecl {
     /// Whether the declaration is marked `pub`.
     pub is_pub: bool,
@@ -199,7 +199,7 @@ impl UseDecl {
 }
 
 /// Tree representation of a `use` declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum UseTree {
     /// A path import written as `use foo.bar`.
@@ -308,7 +308,7 @@ impl UseTree {
 }
 
 /// An item within an import tree.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UseItem {
     /// The import item's name.
     pub name: Option<Ident>,
@@ -374,7 +374,7 @@ impl UseItem {
 }
 
 /// Operator fixity and associativity.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FixityKind {
     /// A prefix operator.
     Prefix,
@@ -432,7 +432,7 @@ impl FixityKind {
     }
 }
 /// AST of an effect declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EffectDecl {
     /// Attributes attached to the effect declaration.
     pub attrs: Vec<Attribute>,
@@ -447,7 +447,7 @@ pub struct EffectDecl {
 }
 
 /// AST of an effect operation declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OperationDecl {
     /// Attributes attached to the operation.
     pub attrs: Vec<Attribute>,
@@ -461,7 +461,7 @@ pub struct OperationDecl {
 }
 
 /// AST of a handler declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HandlerDecl {
     /// The handler name.
     pub name: Ident,
@@ -472,7 +472,7 @@ pub struct HandlerDecl {
 }
 
 /// An entry in a handler body.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum HandlerEntry {
     /// A clause that handles an effect operation.
@@ -500,7 +500,7 @@ pub enum HandlerEntry {
 }
 
 /// Common wrapper for a top-level declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Decl {
     /// Attributes attached to the declaration.
     pub attrs: Vec<Attribute>,
@@ -604,7 +604,7 @@ impl Decl {
 }
 
 /// Kind of top-level declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum DeclKind {
     /// A `let` declaration.
@@ -683,7 +683,7 @@ pub enum DeclKind {
 }
 
 /// A first-class test declared at module scope.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TestDecl {
     /// The source identifier used for the machine-readable test identity.
     pub identifier: Ident,
@@ -697,7 +697,7 @@ pub struct TestDecl {
 }
 
 /// AST of a type declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeDecl {
     /// The type name.
     pub name: Ident,
@@ -765,7 +765,7 @@ impl TypeDecl {
 }
 
 /// Body of a type declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TypeDeclBody {
     /// A type alias.
@@ -786,7 +786,7 @@ pub enum TypeDeclBody {
 }
 
 /// A variant in a type declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeDeclVariant {
     /// The variant name.
     pub name: Ident,
@@ -821,7 +821,7 @@ impl TypeDeclVariant {
 }
 
 /// Payload of a variant in a type declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TypeDeclVariantPayload {
     /// A record payload.
@@ -871,7 +871,7 @@ impl TypeDeclVariantPayload {
 }
 
 /// A function declared in an `extern` block.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExternItem {
     /// Attributes attached to the external function.
     pub attrs: Vec<Attribute>,
@@ -884,7 +884,7 @@ pub struct ExternItem {
 }
 
 /// AST of an effect annotation.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EffectAnnotation {
     /// The effect tags.
     pub tags: Vec<Ident>,
@@ -927,7 +927,7 @@ impl EffectAnnotation {
 }
 
 /// AST of a function signature.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FunctionSignature {
     /// The function name.
     pub name: Ident,
@@ -1071,7 +1071,7 @@ impl FunctionSignature {
 }
 
 /// AST of a trait declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TraitDecl {
     /// The trait name.
     pub name: Ident,
@@ -1086,7 +1086,7 @@ pub struct TraitDecl {
 }
 
 /// AST of a struct declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StructDecl {
     /// The struct name.
     pub name: Ident,
@@ -1115,7 +1115,7 @@ impl StructDecl {
 }
 
 /// AST of an enum declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EnumDecl {
     /// An enum declaration represents a sum type.
     /// The enum name.
@@ -1151,7 +1151,7 @@ impl EnumDecl {
 }
 
 /// Payload of an enum variant.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum VariantPayload {
     /// A record payload.
@@ -1191,7 +1191,7 @@ impl VariantPayload {
 }
 
 /// AST of an enum variant.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EnumVariant {
     /// The variant name.
     pub name: Ident,
@@ -1203,7 +1203,7 @@ pub struct EnumVariant {
 }
 
 /// An item declared in a trait.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TraitItem {
     /// Attributes attached to the item.
     pub attrs: Vec<Attribute>,
@@ -1214,7 +1214,7 @@ pub struct TraitItem {
 }
 
 /// Kind of trait item.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TraitItemKind {
     /// A function signature with an optional default implementation.
@@ -1252,7 +1252,7 @@ pub enum TraitItemKind {
 }
 
 /// AST of an impl declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImplDecl {
     /// The generic parameter names.
     pub generics: Vec<Ident>,
@@ -1270,7 +1270,7 @@ pub struct ImplDecl {
 }
 
 /// An item in an impl declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ImplItem {
     /// A function definition.
@@ -1280,7 +1280,7 @@ pub enum ImplItem {
 }
 
 /// A predicate in a `where` clause.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum WherePredicate {
     /// A trait bound on a type.
@@ -1348,7 +1348,7 @@ impl WherePredicate {
 }
 
 /// AST of a trait reference.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TraitRef {
     /// The trait name.
     pub name: Ident,
@@ -1432,7 +1432,7 @@ impl TraitRef {
 }
 
 /// AST of an attribute.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Attribute {
     /// The attribute name.
     pub name: Ident,
@@ -1443,7 +1443,7 @@ pub struct Attribute {
 }
 
 /// Visibility of a declaration.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Visibility {
     /// Public visibility (`pub`).
@@ -1453,7 +1453,7 @@ pub enum Visibility {
 }
 
 /// AST of an expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Expr {
     /// The expression kind.
     pub kind: ExprKind,
@@ -1462,7 +1462,7 @@ pub struct Expr {
 }
 
 /// 前置伝播、局所宣言と自動伝播の範囲を区別する。
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Propagation {
     /// 式の外側を一層開く。
@@ -1476,7 +1476,7 @@ pub enum Propagation {
 }
 
 /// Kind of expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ExprKind {
     /// A literal expression.
@@ -1736,7 +1736,7 @@ pub enum ExprKind {
 }
 
 /// A component of an interpolated string.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum InterpolatedStringSegment {
     /// A literal text fragment.
@@ -1752,7 +1752,7 @@ pub enum InterpolatedStringSegment {
 }
 
 /// Kind of binary operator.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum BinaryOp {
     /// Addition operator.
     Add,
@@ -1867,7 +1867,7 @@ impl BinaryOp {
 }
 
 /// Kind of unary operator.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum UnaryOp {
     /// Logical negation operator.
     Not,
@@ -1923,7 +1923,7 @@ impl UnaryOp {
 }
 
 /// An arm of a `match` expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MatchArm {
     /// The pattern to match.
     pub pattern: Pattern,
@@ -1941,7 +1941,7 @@ pub struct MatchArm {
 }
 
 /// Body of a `handle` expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HandleExpr {
     /// The expression handled.
     pub target: Box<Expr>,
@@ -1952,7 +1952,7 @@ pub struct HandleExpr {
 }
 
 /// AST of a `perform` invocation.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EffectCall {
     /// Name of the effect to invoke.
     pub effect: Ident,
@@ -1961,7 +1961,7 @@ pub struct EffectCall {
 }
 
 /// An inline assembly output.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InlineAsmOutput {
     /// The constraint string.
     pub constraint: String,
@@ -1970,7 +1970,7 @@ pub struct InlineAsmOutput {
 }
 
 /// An inline assembly input.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InlineAsmInput {
     /// The constraint string.
     pub constraint: String,
@@ -1979,7 +1979,7 @@ pub struct InlineAsmInput {
 }
 
 /// AST of an inline assembly expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InlineAsmExpr {
     /// The assembly template string.
     pub template: String,
@@ -1994,7 +1994,7 @@ pub struct InlineAsmExpr {
 }
 
 /// AST of an embedded LLVM IR expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LlvmIrExpr {
     /// The result type annotation.
     pub result_type: TypeAnnot,
@@ -2005,19 +2005,38 @@ pub struct LlvmIrExpr {
 }
 
 /// AST of a literal expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Literal {
     /// The literal kind.
     pub value: LiteralKind,
 }
 
+fn deserialize_i128_literal<'de, D: serde::Deserializer<'de>>(d: D) -> Result<i128, D::Error> {
+    let value = serde_json::Value::deserialize(d)?;
+    if let Some(n) = value.as_i64() {
+        return Ok(i128::from(n));
+    }
+    if let Some(n) = value.as_u64() {
+        return Ok(i128::from(n));
+    }
+    if let Some(s) = value.as_str() {
+        if let Ok(n) = s.parse::<i128>() {
+            return Ok(n);
+        }
+    }
+    Err(serde::de::Error::custom(format!(
+        "integer literal out of range: {value}"
+    )))
+}
+
 /// Kind of literal.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum LiteralKind {
     /// An integer literal.
     Int {
         /// The numeric value.
+        #[serde(deserialize_with = "deserialize_i128_literal")]
         value: i128,
         /// The literal's spelling in the source.
         raw: String,
@@ -2081,7 +2100,7 @@ pub enum LiteralKind {
 }
 
 /// A field in a record literal.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordField {
     /// The field name.
     pub key: Ident,
@@ -2157,7 +2176,7 @@ fn literal_type_name(literal: &Literal) -> Option<String> {
 }
 
 /// Radix of an integer literal.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IntBase {
     /// Binary notation.
@@ -2183,7 +2202,7 @@ impl IntBase {
 }
 
 /// Kind of string literal.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum StringKind {
     /// A regular string.
@@ -2197,7 +2216,7 @@ pub enum StringKind {
 }
 
 /// AST of a pattern.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Pattern {
     /// The pattern kind.
     pub kind: PatternKind,
@@ -2348,7 +2367,7 @@ impl Pattern {
 }
 
 /// Kind of pattern.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PatternKind {
     /// A literal pattern.
@@ -2434,7 +2453,7 @@ pub enum PatternKind {
 }
 
 /// A field in a record pattern.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PatternRecordField {
     /// The field name.
     pub key: Ident,
@@ -2443,7 +2462,7 @@ pub struct PatternRecordField {
 }
 
 /// An element of a slice pattern.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum SlicePatternItem {
     /// An ordinary element pattern.
@@ -2457,7 +2476,7 @@ pub enum SlicePatternItem {
 }
 
 /// AST of an identifier.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Ident {
     /// The identifier text.
     pub name: String,
@@ -2486,7 +2505,7 @@ impl Ident {
 }
 
 /// A qualified name.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QualifiedName {
     /// The qualified name's segments.
     pub segments: Vec<Ident>,
@@ -2570,7 +2589,7 @@ impl QualifiedName {
 }
 
 /// AST of a module path.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ModulePath {
     /// A path anchored at the root (`::`).
@@ -2630,7 +2649,7 @@ impl ModulePath {
 }
 
 /// The first component of a relative path.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum RelativeHead {
     /// A path starting with `self`.
     #[serde(rename = "self")]
@@ -2663,7 +2682,7 @@ impl RelativeHead {
 }
 
 /// AST of a function definition.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Function {
     /// The function name.
     pub name: Ident,
@@ -2824,7 +2843,7 @@ impl Function {
 }
 
 /// AST of an active pattern declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActivePatternDecl {
     /// The active pattern name.
     pub name: Ident,
@@ -2894,7 +2913,7 @@ impl ActivePatternDecl {
 }
 
 /// AST of a macro declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MacroDecl {
     /// The macro name.
     pub name: Ident,
@@ -2907,7 +2926,7 @@ pub struct MacroDecl {
 }
 
 /// AST of an actor spec declaration.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActorSpecDecl {
     /// The actor spec name.
     pub name: Ident,
@@ -2920,7 +2939,7 @@ pub struct ActorSpecDecl {
 }
 
 /// AST of a function parameter.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Param {
     /// The parameter pattern.
     pub pattern: Pattern,
@@ -2960,7 +2979,7 @@ impl Param {
 }
 
 /// AST of a type annotation.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeAnnot {
     /// The type expression kind.
     pub kind: TypeKind,
@@ -2999,7 +3018,7 @@ impl TypeAnnot {
 }
 
 /// A member of a sum or union type.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TypeUnionVariant {
     /// A type annotation as a union member.
@@ -3049,7 +3068,7 @@ impl TypeUnionVariant {
 }
 
 /// Purpose of a type annotation.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AnnotationKind {
     /// Annotation for a function return type.
@@ -3061,7 +3080,7 @@ pub enum AnnotationKind {
 }
 
 /// Kind of type expression.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TypeKind {
     /// A type named by an identifier.
@@ -3151,7 +3170,7 @@ pub enum TypeKind {
 }
 
 /// 固定長配列の長さを指定する整数またはコンパイル時の名前。
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeArrayLength {
     #[serde(flatten)]
     pub kind: TypeArrayLengthKind,
@@ -3160,7 +3179,7 @@ pub struct TypeArrayLength {
     pub span: Span,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum TypeArrayLengthKind {
     Literal { value: i64 },
@@ -3283,7 +3302,7 @@ impl TypeKind {
 }
 
 /// A literal used as a type.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TypeLiteral {
     /// An integer type literal.
@@ -3311,7 +3330,7 @@ impl TypeLiteral {
 }
 
 /// An element of a tuple type.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeTupleElement {
     /// An optional label.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3331,7 +3350,7 @@ impl TypeTupleElement {
 }
 
 /// A field in a record type.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeRecordField {
     /// The field name.
     pub label: Ident,
@@ -3354,7 +3373,7 @@ impl TypeRecordField {
 }
 
 /// AST of a statement.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Stmt {
     /// The statement kind.
     pub kind: StmtKind,
@@ -3395,7 +3414,7 @@ pub(super) fn legacy_statement_shape(ast: impl Serialize) -> serde_json::Value {
 }
 
 /// Kind of statement.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum StmtKind {
     /// A declaration statement.
