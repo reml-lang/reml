@@ -65,6 +65,88 @@ mod tests {
         let object = emit(&program, NativeAotTarget::WindowsX64, "2").unwrap();
         assert_eq!(&object[..2], &0x8664u16.to_le_bytes());
     }
+
+    #[cfg(feature = "cranelift-jit")]
+    #[test]
+    fn jit_executes_scalar_main_and_600_func_chain() {
+        use crate::native_aot::scalar::{Function, INT64};
+        use std::time::Instant;
+
+        let target = NativeAotTarget::host().expect("supported host target");
+
+        // 1. Minimal constant main -> 42
+        let mut main = Function::new(Vec::new(), ScalarType::Int(INT64));
+        let result = main.value(ScalarType::Int(INT64));
+        main.blocks[0]
+            .operations
+            .push(Operation::Constant(result, 42));
+        main.blocks[0].terminator = Some(Terminator::Return(result));
+        let minimal = Program {
+            functions: vec![main],
+            externs: Vec::new(),
+            c_function_pointers: Vec::new(),
+            main: 0,
+            strings: Vec::new(),
+            globals: Vec::new(),
+            launch_capabilities_slot: None,
+            has_panic: false,
+        };
+        assert_eq!(run_jit(&minimal, target, "0").unwrap(), 42);
+
+        // 2. 600-function chain (matches synth_30m_20f function count)
+        let mut functions = Vec::with_capacity(601);
+        for i in 0..600usize {
+            let mut f = Function::new(vec![ScalarType::Int(INT64)], ScalarType::Int(INT64));
+            let arg = 0;
+            let res = if i == 0 {
+                let c = f.value(ScalarType::Int(INT64));
+                f.blocks[0].operations.push(Operation::Constant(c, 42));
+                c
+            } else {
+                let prev = f.value(ScalarType::Int(INT64));
+                f.blocks[0]
+                    .operations
+                    .push(Operation::Call(prev, i - 1, vec![arg]));
+                prev
+            };
+            f.blocks[0].terminator = Some(Terminator::Return(res));
+            functions.push(f);
+        }
+        let mut entry = Function::new(Vec::new(), ScalarType::Int(INT64));
+        let x = entry.value(ScalarType::Int(INT64));
+        entry.blocks[0].operations.push(Operation::Constant(x, 41));
+        let ret = entry.value(ScalarType::Int(INT64));
+        entry.blocks[0]
+            .operations
+            .push(Operation::Call(ret, 599, vec![x]));
+        entry.blocks[0].terminator = Some(Terminator::Return(ret));
+        functions.push(entry);
+
+        let chain = Program {
+            functions,
+            externs: Vec::new(),
+            c_function_pointers: Vec::new(),
+            main: 600,
+            strings: Vec::new(),
+            globals: Vec::new(),
+            launch_capabilities_slot: None,
+            has_panic: false,
+        };
+        for opt in ["0", "2"] {
+            let t0 = Instant::now();
+            let obj = emit(&chain, target, opt).unwrap();
+            let emit_ms = t0.elapsed().as_secs_f64() * 1000.0;
+
+            let t1 = Instant::now();
+            let code = run_jit(&chain, target, opt).unwrap();
+            let jit_ms = t1.elapsed().as_secs_f64() * 1000.0;
+            assert_eq!(code, 42);
+            eprintln!(
+                "[CRANELIFT-JIT-BENCH] opt=O{opt} funcs=601 obj_bytes={} object_emit_ms={emit_ms:.2} jit_compile_and_run_ms={jit_ms:.2}",
+                obj.len()
+            );
+        }
+    }
 }
 
 pub(super) fn emit(
@@ -74,6 +156,16 @@ pub(super) fn emit(
 ) -> Result<Vec<u8>, String> {
     generate(program, target, optimization)
         .map_err(|error| format!("Cranelift のオブジェクト生成: {error}"))
+}
+
+#[cfg(feature = "cranelift-jit")]
+pub(super) fn run_jit(
+    program: &Program,
+    target: NativeAotTarget,
+    optimization: &str,
+) -> Result<i32, String> {
+    run_jit_inner(program, target, optimization)
+        .map_err(|error| format!("Cranelift JIT 実行: {error}"))
 }
 
 fn scalar_type(ty: ScalarType) -> Type {
@@ -139,9 +231,9 @@ fn extern_result(
     }
 }
 
-fn callback_descriptor_operands(
+fn callback_descriptor_operands<M: Module>(
     builder: &mut FunctionBuilder<'_>,
-    module: &ObjectModule,
+    module: &M,
     strings: &[DataId],
     descriptor: callback::Descriptor,
 ) -> [Value; 3] {
@@ -254,8 +346,8 @@ fn boxing_types(ty: ScalarType, string: RuntimeStringAbi) -> Vec<Type> {
     }
 }
 
-fn declare(
-    module: &mut ObjectModule,
+fn declare<M: Module>(
+    module: &mut M,
     name: &str,
     linkage: Linkage,
     params: &[Type],
@@ -271,14 +363,13 @@ fn declare(
     Ok(module.declare_function(name, linkage, &signature)?)
 }
 
-fn generate(
-    program: &Program,
+fn build_isa(
     target: NativeAotTarget,
     optimization: &str,
-) -> Result<Vec<u8>, Box<dyn Error>> {
-    let c_parameter = |ty| extern_param(ty, target);
+    is_pic: bool,
+) -> Result<std::sync::Arc<dyn isa::TargetIsa>, Box<dyn Error>> {
     let mut flags = settings::builder();
-    flags.set("is_pic", "true")?;
+    flags.set("is_pic", if is_pic { "true" } else { "false" })?;
     flags.set(
         "opt_level",
         match optimization {
@@ -292,8 +383,51 @@ fn generate(
         .triple()
         .parse()
         .map_err(|error| format!("{error}"))?;
-    let isa = isa::lookup(triple)?.finish(settings::Flags::new(flags))?;
+    Ok(isa::lookup(triple)?.finish(settings::Flags::new(flags))?)
+}
+
+fn generate(
+    program: &Program,
+    target: NativeAotTarget,
+    optimization: &str,
+) -> Result<Vec<u8>, Box<dyn Error>> {
+    let isa = build_isa(target, optimization, true)?;
     let mut module = ObjectModule::new(ObjectBuilder::new(isa, "reml", default_libcall_names())?);
+    let _main = compile_into_module(&mut module, program, target)?;
+    Ok(module.finish().emit()?)
+}
+
+#[cfg(feature = "cranelift-jit")]
+fn run_jit_inner(
+    program: &Program,
+    target: NativeAotTarget,
+    optimization: &str,
+) -> Result<i32, Box<dyn Error>> {
+    use cranelift_jit::{JITBuilder, JITModule};
+
+    extern "C" fn noop_set_stack_base(_base: *const u8) {}
+
+    let isa = build_isa(target, optimization, false)?;
+    let mut builder = JITBuilder::with_isa(isa, default_libcall_names());
+    builder.symbol(
+        "reml_effect_stack_set_stack_base",
+        noop_set_stack_base as *const u8,
+    );
+    let mut module = JITModule::new(builder);
+    let main_id = compile_into_module(&mut module, program, target)?;
+    module.finalize_definitions()?;
+    let main_ptr = module.get_finalized_function(main_id);
+    // Safety: `compile_into_module` always defines `main` with signature `(i32, *const u8) -> i32`.
+    let main_fn: extern "C" fn(i32, *const u8) -> i32 = unsafe { std::mem::transmute(main_ptr) };
+    Ok(main_fn(0, std::ptr::null()))
+}
+
+fn compile_into_module<M: Module>(
+    mut module: &mut M,
+    program: &Program,
+    target: NativeAotTarget,
+) -> Result<FuncId, Box<dyn Error>> {
+    let c_parameter = |ty| extern_param(ty, target);
     let pointer = module.isa().pointer_type();
     // Microsoft x64 passes the C `reml_string_t` as the address of temporary storage.
     let string = RuntimeStringAbi {
@@ -1732,7 +1866,7 @@ fn generate(
         builder.finalize(frontend_config);
     }
     module.define_function(main, &mut context)?;
-    Ok(module.finish().emit()?)
+    Ok(main)
 }
 
 fn pack_pointers(
