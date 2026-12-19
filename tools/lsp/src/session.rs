@@ -2,12 +2,43 @@
 //!
 //! Synchronizes document contents through `didOpen`, `didChange`, and `didSave`.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use serde::Deserialize;
 
 use crate::diagnostic::json::source_utf8_offset;
 use crate::parser::{ast::Module, ParseResult, ParserOptions, RunConfig, SyntaxRecoveryLimits};
+use crate::typeck::{TypecheckConfig, TypecheckDriver, TypecheckReport};
+
+const TYPECHECK_CACHE_MAX_ENTRIES: usize = 64;
+
+#[derive(Clone)]
+struct CachedTypecheckEntry {
+    version: i64,
+    text_len: usize,
+    text_hash: (u64, u64),
+    syntax_limits: SyntaxRecoveryLimits,
+    report: Rc<TypecheckReport>,
+}
+
+thread_local! {
+    static TYPECHECK_CACHE: RefCell<HashMap<String, CachedTypecheckEntry>> =
+        RefCell::new(HashMap::new());
+}
+
+fn double_fnv1a(text: &str) -> (u64, u64) {
+    let mut h1: u64 = 0xcbf29ce484222325;
+    let mut h2: u64 = 0x84222325cbf29ce4;
+    for &b in text.as_bytes() {
+        h1 ^= u64::from(b);
+        h1 = h1.wrapping_mul(0x100000001b3);
+        h2 ^= u64::from(b.rotate_left(3));
+        h2 = h2.wrapping_mul(0x9e3779b97f4a7c15);
+    }
+    (h1, h2)
+}
 
 /// Parameters for `textDocument/didOpen`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -202,6 +233,48 @@ impl OpenDocument {
         let mut options = ParserOptions::from_run_config(&run_config);
         options.syntax_limits = self.syntax_limits;
         crate::analysis::analyze_with_options(&self.text, options, run_config, None)
+    }
+
+    /// Reuses the single-module `TypecheckReport` for unchanged `(uri, version, text, syntax_limits)`.
+    pub(crate) fn infer_module_cached(&self, module: &Module) -> Rc<TypecheckReport> {
+        let text_hash = double_fnv1a(&self.text);
+        let text_len = self.text.len();
+        if let Some(hit) = TYPECHECK_CACHE.with(|cache| {
+            let cache = cache.borrow();
+            let entry = cache.get(&self.uri)?;
+            if entry.version == self.version
+                && entry.text_len == text_len
+                && entry.text_hash == text_hash
+                && entry.syntax_limits == self.syntax_limits
+            {
+                Some(Rc::clone(&entry.report))
+            } else {
+                None
+            }
+        }) {
+            return hit;
+        }
+        let report = Rc::new(TypecheckDriver::infer_module(
+            Some(module),
+            &TypecheckConfig::default(),
+        ));
+        TYPECHECK_CACHE.with(|cache| {
+            let mut cache = cache.borrow_mut();
+            if cache.len() >= TYPECHECK_CACHE_MAX_ENTRIES && !cache.contains_key(&self.uri) {
+                cache.clear();
+            }
+            cache.insert(
+                self.uri.clone(),
+                CachedTypecheckEntry {
+                    version: self.version,
+                    text_len,
+                    text_hash,
+                    syntax_limits: self.syntax_limits,
+                    report: Rc::clone(&report),
+                },
+            );
+        });
+        report
     }
 }
 
@@ -601,5 +674,40 @@ mod tests {
         assert_eq!(document.version, 3);
         assert_eq!(document.text, "let value = 3");
         assert_eq!(store.revision(), revision);
+    }
+
+    #[test]
+    fn infer_module_cached_reuses_report_until_document_changes() {
+        let uri = "file:///typecheck_cache_test.reml";
+        let mut store = DocumentStore::new();
+        store.apply_did_open(DidOpenTextDocumentParams {
+            text_document: super::TextDocumentItem {
+                uri: uri.to_string(),
+                language_id: "reml".to_string(),
+                version: 1,
+                text: "pub fn add(x: Int, y: Int) -> Int = x + y\n".to_string(),
+            },
+        });
+        let doc_v1 = store.get(uri).unwrap();
+        let mod_v1 = doc_v1.parse().value.unwrap();
+        let first = doc_v1.infer_module_cached(&mod_v1);
+        let second = doc_v1.infer_module_cached(&mod_v1);
+        assert!(std::rc::Rc::ptr_eq(&first, &second));
+
+        store.apply_did_change(DidChangeTextDocumentParams {
+            text_document: VersionedTextDocumentIdentifier {
+                uri: uri.to_string(),
+                version: 2,
+            },
+            content_changes: vec![TextDocumentContentChangeEvent {
+                range: None,
+                range_length: None,
+                text: "pub fn add(x: Int, y: Int) -> Int = x + y + 1\n".to_string(),
+            }],
+        });
+        let doc_v2 = store.get(uri).unwrap();
+        let mod_v2 = doc_v2.parse().value.unwrap();
+        let third = doc_v2.infer_module_cached(&mod_v2);
+        assert!(!std::rc::Rc::ptr_eq(&first, &third));
     }
 }

@@ -13,7 +13,7 @@ use super::standard_api::{
 use super::symbol_lookup::extract_identifier_at_position;
 use crate::lsp::protocol::JsonRpcResponse;
 use crate::lsp::session::{DocumentStore, HoverParams};
-use crate::typeck::{TypecheckConfig, TypecheckDriver, TypecheckReport};
+use crate::typeck::TypecheckReport;
 use serde_json::{json, Value};
 
 /// Builds the `textDocument/hover` response.
@@ -41,7 +41,7 @@ pub(super) fn build_hover_response(
         return JsonRpcResponse::success(id, hover);
     }
     if let Some(module) = document.parse().value {
-        let report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
+        let report = document.infer_module_cached(&module);
         if let Some(hover) = typecheck_hover(
             &report,
             &document.text,

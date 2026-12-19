@@ -58,7 +58,8 @@ fn test_lenses_preserve_order_ranges_and_commands() {
                     )
                 });
                 assert_eq!(a, b);
-                assert_eq!(x, y);
+                // `current` reuses the cached `TypecheckReport` per unchanged document version.
+                assert!(y.0 <= x.0 && y.1 <= x.1, "cached={y:?} original={x:?}");
                 assert_eq!(
                     serde_json::to_vec(&a).unwrap(),
                     serde_json::to_vec(&b).unwrap()

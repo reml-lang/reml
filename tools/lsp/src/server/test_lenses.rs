@@ -3,7 +3,6 @@ use super::positions::span_to_lsp_range;
 use super::{document_module_name, document_uri_from_params, COMMAND_DEBUG_TEST, COMMAND_RUN_TEST};
 use crate::lsp::{protocol::JsonRpcResponse, session::DocumentStore};
 use crate::testing::{build_test_discovery, TestDiscoveryContext};
-use crate::typeck::{TypecheckConfig, TypecheckDriver};
 use crate::Span;
 use serde_json::{json, Value};
 
@@ -23,7 +22,7 @@ pub(super) fn build_code_lens_response(
     let Some(module) = parsed.value.as_ref() else {
         return JsonRpcResponse::success(id, json!([]));
     };
-    let report = TypecheckDriver::infer_module(Some(module), &TypecheckConfig::default());
+    let report = document.infer_module_cached(module);
     if !report.is_success() {
         return JsonRpcResponse::success(id, json!([]));
     }

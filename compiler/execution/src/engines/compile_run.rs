@@ -1792,4 +1792,60 @@ mod tests {
             ArtifactPublishLock::acquire(root.path(), "artifact", Duration::from_secs(60)).is_ok()
         );
     }
+
+    #[test]
+    fn build_plan_enables_incremental_caches_for_multi_module_builds() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("main.reml");
+        let helper = root.path().join("helper.reml");
+        fs::write(&source, b"fn main() -> Int { 0 }").unwrap();
+        fs::write(&helper, b"pub fn one() -> Int { 1 }").unwrap();
+        let cache_root = root.path().join("cache");
+        let workspace = root.path().join("work");
+        fs::create_dir(&workspace).unwrap();
+        let toolchain = CompileRunToolchain {
+            frontend: root.path().join("reml_frontend"),
+            backend: root.path().join("reml_backend"),
+            opt: root.path().join("opt"),
+            llc: root.path().join("llc"),
+            linker: root.path().join("clang"),
+            runtime_native: root.path().join("native.a"),
+            runtime_rust: root.path().join("rust.a"),
+        };
+
+        // Single-file build keeps the monolithic LLVM path.
+        let single_opts = options(source.clone(), cache_root.clone());
+        let single_plan =
+            build_plan(&single_opts, &toolchain, &SelectedTools::default(), &workspace).unwrap();
+        let single_fe = &single_plan.stages[0].args;
+        assert!(single_fe.contains(&"--incremental-cache-dir".to_string()));
+        let single_be = &single_plan.stages[1].args;
+        assert!(single_be.contains(&"--emit-llvm".to_string()));
+        assert!(!single_be.contains(&"--emit-cgu-dir".to_string()));
+
+        // Multi-module build switches backend to CGU cache mode.
+        let mut multi_opts = options(source, cache_root.clone());
+        multi_opts.source_modules = vec![helper];
+        let multi_plan =
+            build_plan(&multi_opts, &toolchain, &SelectedTools::default(), &workspace).unwrap();
+        let multi_fe = &multi_plan.stages[0].args;
+        assert!(multi_fe.contains(
+            &cache_root
+                .join("incremental")
+                .join("frontend")
+                .to_string_lossy()
+                .into_owned()
+        ));
+        let multi_be = &multi_plan.stages[1].args;
+        assert!(!multi_be.contains(&"--emit-llvm".to_string()));
+        assert!(!multi_be.contains(&"--emit-optimized-llvm".to_string()));
+        assert!(multi_be.contains(&"--emit-cgu-dir".to_string()));
+        assert!(multi_be.contains(
+            &cache_root
+                .join("incremental")
+                .join("cgu")
+                .to_string_lossy()
+                .into_owned()
+        ));
+    }
 }

@@ -49,7 +49,7 @@ pub(super) fn build_inlay_hint_response(
     let mut hints = build_inlay_hints(&document.text);
     if !hints.is_empty() && (document.text.contains('[') || document.text.contains("Buffer")) {
         if let Some(parsed) = document.parse().value {
-            let types = inferred_types(&parsed, &document.text);
+            let types = inferred_types(document, &parsed);
             for hint in &mut hints {
                 let position = &hint["position"];
                 let key = (

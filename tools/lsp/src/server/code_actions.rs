@@ -28,7 +28,6 @@ use crate::lsp::{
     session::{CodeActionParams, DocumentStore, OpenDocument, Range},
 };
 use crate::parser::ast::Module;
-use crate::typeck::{TypecheckConfig, TypecheckDriver};
 use crate::{
     diagnostic::DiagnosticFixIt,
     parser::{CompatibilitySyntaxOccurrence, ParseResult},
@@ -224,7 +223,7 @@ fn append_typecheck_code_actions(
     module: &Module,
     actions: &mut Vec<Value>,
 ) {
-    let report = TypecheckDriver::infer_module(Some(module), &TypecheckConfig::default());
+    let report = document.infer_module_cached(module);
     actions.extend(super::propagation::actions(document, params.range, &report));
     actions.extend(build_missing_trait_item_code_actions(
         document,

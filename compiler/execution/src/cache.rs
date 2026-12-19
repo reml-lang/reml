@@ -375,6 +375,37 @@ impl CompileCache {
         Ok(removed)
     }
 
+    /// Removes stale entries under `incremental/frontend/modules/v1` and `incremental/cgu/cgu/v1`.
+    pub fn prune_incremental_older_than(&self, max_age: Duration) -> io::Result<usize> {
+        let now = SystemTime::now();
+        let mut removed = 0;
+        for rel in [
+            Path::new("incremental").join("frontend").join("modules").join("v1"),
+            Path::new("incremental").join("cgu").join("cgu").join("v1"),
+        ] {
+            let bucket = self.root.join(rel);
+            if !bucket.is_dir() {
+                continue;
+            }
+            for item in fs::read_dir(&bucket)? {
+                let path = item?.path();
+                if !path.is_dir() || !path.starts_with(&bucket) {
+                    continue;
+                }
+                let modified = fs::metadata(&path).and_then(|meta| meta.modified());
+                let is_stale = modified
+                    .ok()
+                    .and_then(|mtime| now.duration_since(mtime).ok())
+                    .is_some_and(|age| age > max_age);
+                if is_stale {
+                    fs::remove_dir_all(path)?;
+                    removed += 1;
+                }
+            }
+        }
+        Ok(removed)
+    }
+
     pub fn total_size_bytes(&self) -> io::Result<u64> {
         Ok(self
             .inspect()?
@@ -673,5 +704,40 @@ mod tests {
         assert_eq!(cache.total_size_bytes().unwrap(), 10);
         assert_eq!(cache.prune_to_size(5).unwrap(), 1);
         assert_eq!(cache.total_size_bytes().unwrap(), 5);
+    }
+
+    #[test]
+    fn prune_incremental_older_than_removes_stale_frontend_and_cgu_entries() {
+        let root = tempfile::tempdir().unwrap();
+        let cache = CompileCache::new(root.path().join("cache"));
+        let fe_entry = root
+            .path()
+            .join("cache/incremental/frontend/modules/v1/fe_entry");
+        let cgu_entry = root.path().join("cache/incremental/cgu/cgu/v1/cgu_entry");
+        fs::create_dir_all(&fe_entry).unwrap();
+        fs::create_dir_all(&cgu_entry).unwrap();
+        fs::write(fe_entry.join("complete.json"), b"{}").unwrap();
+        fs::write(cgu_entry.join("complete.json"), b"{}").unwrap();
+
+        // Nothing removed when max_age is large.
+        assert_eq!(
+            cache
+                .prune_incremental_older_than(Duration::from_secs(3600))
+                .unwrap(),
+            0
+        );
+        assert!(fe_entry.is_dir());
+        assert!(cgu_entry.is_dir());
+
+        // Entries become stale once max_age is zero.
+        std::thread::sleep(Duration::from_millis(10));
+        assert_eq!(
+            cache
+                .prune_incremental_older_than(Duration::from_secs(0))
+                .unwrap(),
+            2
+        );
+        assert!(!fe_entry.exists());
+        assert!(!cgu_entry.exists());
     }
 }

@@ -1701,6 +1701,71 @@ mod tests {
         assert_eq!(std::fs::read_to_string(log).unwrap().lines().count(), 2);
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn aot_skips_llc_and_links_cgu_manifest_objects() {
+        let directory = tempfile::tempdir().unwrap();
+        let workspace = directory.path();
+        let log = workspace.join("link_args.log");
+        let expected = ExecutionCompatibility::current("0.0.0");
+        let mut input = plan(expected.clone());
+        input.executable = workspace.join("program");
+        std::os::unix::fs::symlink("/usr/bin/true", &input.executable).unwrap();
+        let module_obj = workspace.join("module.o");
+        let cgu_dir = workspace.join("cgu");
+        let cgu_a = workspace.join("cgu_a.o");
+        let cgu_b = workspace.join("cgu_b.o");
+        let backend = input
+            .stages
+            .iter_mut()
+            .find(|stage| stage.stage == "backend")
+            .unwrap();
+        backend.program = "/bin/sh".into();
+        backend.args = vec![
+            "-c".into(),
+            r#"mkdir -p "$1" && printf '{"units":["a.ll","b.ll"],"objects":["%s","%s"]}\n' "$2" "$3" > "$1/manifest.json""#.into(),
+            "backend".into(),
+            cgu_dir.to_string_lossy().into_owned(),
+            cgu_a.to_string_lossy().into_owned(),
+            cgu_b.to_string_lossy().into_owned(),
+        ];
+        // `llvm_object` must be skipped when CGU manifest objects are present.
+        let llc = input
+            .stages
+            .iter_mut()
+            .find(|stage| stage.stage == "llvm_object")
+            .unwrap();
+        llc.program = "/path/that/must/not/be/launched".into();
+        let link = input
+            .stages
+            .iter_mut()
+            .find(|stage| stage.stage == "link")
+            .unwrap();
+        link.program = "/bin/sh".into();
+        link.args = vec![
+            "-c".into(),
+            r#"log="$1"; shift; printf '%s\n' "$@" > "$log""#.into(),
+            "link".into(),
+            log.to_string_lossy().into_owned(),
+            module_obj.to_string_lossy().into_owned(),
+        ];
+        let outcome = run_aot_lane(&input, &expected);
+        assert_eq!(outcome.termination, ExecutionTerminationKind::Exited);
+        assert!(outcome.audit.iter().any(|entry| {
+            entry.get("stage").and_then(Value::as_str) == Some("llvm_object")
+                && entry.get("skipped").and_then(Value::as_str) == Some("cgu_cache")
+        }));
+        let recorded = std::fs::read_to_string(log).unwrap();
+        let lines: Vec<&str> = recorded.lines().collect();
+        assert_eq!(
+            lines,
+            vec![
+                cgu_a.to_string_lossy().as_ref(),
+                cgu_b.to_string_lossy().as_ref(),
+            ]
+        );
+    }
+
     #[test]
     fn version_mismatch_prevents_every_stage_from_running() {
         let expected = ExecutionCompatibility::current("0.0.0");
