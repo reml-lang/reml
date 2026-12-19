@@ -413,3 +413,11 @@ pub fn emit(
         ))
     }
 }
+
+#[cfg(feature = "cranelift-jit")]
+pub fn run_cranelift_jit(mir: &Path, optimization: &str) -> Result<i32, CodegenError> {
+    let target = NativeAotTarget::host().ok_or_else(|| {
+        CodegenError::Unsupported("対象ホストで Cranelift JIT を利用できません".into())
+    })?;
+    scalar::run_jit(target, mir, optimization)
+}

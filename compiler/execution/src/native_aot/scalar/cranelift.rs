@@ -163,6 +163,68 @@ mod tests {
         .unwrap_err();
         assert_eq!(err, vec!["system".to_string()]);
     }
+
+    #[cfg(feature = "cranelift-jit")]
+    #[test]
+    #[ignore]
+    fn survey_execution_examples_through_cranelift_jit() {
+        use std::path::Path;
+        use std::process::Command;
+
+        let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let repo_root = manifest_dir.parent().unwrap().parent().unwrap();
+        let frontend = repo_root.join("compiler/frontend/target/release/reml_frontend");
+        let examples_dir = repo_root.join("tests/examples/execution");
+        let temp = tempfile::tempdir().unwrap();
+
+        let mut files: Vec<_> = std::fs::read_dir(&examples_dir)
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("reml"))
+            .collect();
+        files.sort();
+
+        let mut passed = 0usize;
+        let mut failed = 0usize;
+        for file in files {
+            let stem = file.file_stem().unwrap().to_string_lossy();
+            if stem == "mlir_loop_panic_defer" {
+                // `reml_panic_raise` terminates the current process via C `exit(1)` after running defers.
+                eprintln!("[SKIP-PROCESS-EXIT] {stem}");
+                continue;
+            }
+            let mir = temp.path().join(format!("{stem}.mir.json"));
+            let status = Command::new(&frontend)
+                .args(["--emit-mir"])
+                .arg(&mir)
+                .arg(&file)
+                .output()
+                .unwrap();
+            if !status.status.success() {
+                eprintln!("[FE-FAIL] {stem}");
+                failed += 1;
+                continue;
+            }
+            match crate::native_aot::run_cranelift_jit(&mir, "0") {
+                Ok(code) => {
+                    eprintln!("[PASS] {stem} rc={code}");
+                    passed += 1;
+                }
+                Err(err) => {
+                    let msg = match err {
+                        crate::native_aot::CodegenError::Unsupported(m) => {
+                            format!("Unsupported: {m}")
+                        }
+                        crate::native_aot::CodegenError::Failed(m) => format!("Failed: {m}"),
+                    };
+                    eprintln!("[FAIL] {stem}: {msg}");
+                    failed += 1;
+                }
+            }
+        }
+        eprintln!("[SURVEY-TOTAL] passed={passed} failed={failed}");
+    }
 }
 
 pub(super) fn emit(
@@ -435,6 +497,86 @@ pub(super) fn validate_jit_symbols(
     }
 }
 
+#[cfg(all(feature = "cranelift-jit", feature = "orc-jit"))]
+fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'static str> {
+    extern "C" {
+        fn dec_ref();
+        fn inc_ref();
+        fn reml_adt_new();
+        fn reml_adt_payload();
+        fn reml_array_from();
+        fn reml_array_get_propagating();
+        fn reml_array_length();
+        fn reml_box_bool();
+        fn reml_box_i64();
+        fn reml_box_string();
+        fn reml_effect_stack_set_stack_base();
+        fn reml_fixed_int_propagating();
+        fn reml_is_ctor_tag();
+        fn reml_list_from_values_v1();
+        fn reml_panic_cleanup_enter();
+        fn reml_panic_cleanup_leave();
+        fn reml_panic_finish();
+        fn reml_panic_generation();
+        fn reml_panic_keep_returned_error_v1();
+        fn reml_panic_raise();
+        fn reml_source_metadata_register_variant();
+        fn reml_std_io_println();
+        fn reml_string_release();
+        fn reml_string_retain();
+        fn reml_tuple_from();
+        fn reml_tuple_get();
+        fn reml_unbox_i64();
+        fn std_u002Ecollections_u002Elist_u002Epop_front();
+    }
+    let table: &[(&str, *const u8)] = &[
+        ("dec_ref", dec_ref as *const u8),
+        ("inc_ref", inc_ref as *const u8),
+        ("reml_adt_new", reml_adt_new as *const u8),
+        ("reml_adt_payload", reml_adt_payload as *const u8),
+        ("reml_array_from", reml_array_from as *const u8),
+        ("reml_array_get_propagating", reml_array_get_propagating as *const u8),
+        ("reml_array_length", reml_array_length as *const u8),
+        ("reml_box_bool", reml_box_bool as *const u8),
+        ("reml_box_i64", reml_box_i64 as *const u8),
+        ("reml_box_string", reml_box_string as *const u8),
+        ("reml_effect_stack_set_stack_base", reml_effect_stack_set_stack_base as *const u8),
+        ("reml_fixed_int_propagating", reml_fixed_int_propagating as *const u8),
+        ("reml_is_ctor_tag", reml_is_ctor_tag as *const u8),
+        ("reml_list_from_values_v1", reml_list_from_values_v1 as *const u8),
+        ("reml_panic_cleanup_enter", reml_panic_cleanup_enter as *const u8),
+        ("reml_panic_cleanup_leave", reml_panic_cleanup_leave as *const u8),
+        ("reml_panic_finish", reml_panic_finish as *const u8),
+        ("reml_panic_generation", reml_panic_generation as *const u8),
+        ("reml_panic_keep_returned_error_v1", reml_panic_keep_returned_error_v1 as *const u8),
+        ("reml_panic_raise", reml_panic_raise as *const u8),
+        ("reml_source_metadata_register_variant", reml_source_metadata_register_variant as *const u8),
+        ("reml_std_io_println", reml_std_io_println as *const u8),
+        ("reml_string_release", reml_string_release as *const u8),
+        ("reml_string_retain", reml_string_retain as *const u8),
+        ("reml_tuple_from", reml_tuple_from as *const u8),
+        ("reml_tuple_get", reml_tuple_get as *const u8),
+        ("reml_unbox_i64", reml_unbox_i64 as *const u8),
+        ("std_u002Ecollections_u002Elist_u002Epop_front", std_u002Ecollections_u002Elist_u002Epop_front as *const u8),
+    ];
+    let mut names = Vec::with_capacity(table.len());
+    for &(name, ptr) in table {
+        builder.symbol(name, ptr);
+        names.push(name);
+    }
+    names
+}
+
+#[cfg(all(feature = "cranelift-jit", not(feature = "orc-jit")))]
+fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'static str> {
+    extern "C" fn noop_set_stack_base(_base: *const u8) {}
+    builder.symbol(
+        "reml_effect_stack_set_stack_base",
+        noop_set_stack_base as *const u8,
+    );
+    vec!["reml_effect_stack_set_stack_base"]
+}
+
 #[cfg(feature = "cranelift-jit")]
 fn run_jit_inner(
     program: &Program,
@@ -443,14 +585,9 @@ fn run_jit_inner(
 ) -> Result<i32, Box<dyn Error>> {
     use cranelift_jit::{JITBuilder, JITModule};
 
-    extern "C" fn noop_set_stack_base(_base: *const u8) {}
-
     let isa = build_isa(target, optimization, false)?;
     let mut builder = JITBuilder::with_isa(isa, default_libcall_names());
-    builder.symbol(
-        "reml_effect_stack_set_stack_base",
-        noop_set_stack_base as *const u8,
-    );
+    let registered = register_runtime_symbols(&mut builder);
     let mut module = JITModule::new(builder);
     let main_id = compile_into_module(&mut module, program, target)?;
 
@@ -465,6 +602,21 @@ fn run_jit_inner(
         return Err(format!(
             "execution.jit.symbol_denied: non-allowlisted symbols: {}",
             rejected.join(", ")
+        )
+        .into());
+    }
+
+    let mut unresolved: Vec<String> = imports
+        .iter()
+        .filter(|sym| !registered.contains(&sym.as_str()))
+        .cloned()
+        .collect();
+    if !unresolved.is_empty() {
+        unresolved.sort();
+        unresolved.dedup();
+        return Err(format!(
+            "execution.jit.symbol_unresolved: missing runtime bindings: {}",
+            unresolved.join(", ")
         )
         .into());
     }

@@ -922,6 +922,17 @@ pub(super) fn emit(
         .map_err(|error| CodegenError::Failed(format!("{}: {error}", output.display())))
 }
 
+#[cfg(feature = "cranelift-jit")]
+pub(super) fn run_jit(
+    target: super::NativeAotTarget,
+    mir: &Path,
+    optimization: &str,
+) -> Result<i32, CodegenError> {
+    let module = reml_llvm_backend::integration::load_native_aot_module(mir, target.llvm_triple())?;
+    let program = lower(&module)?;
+    cranelift::run_jit(&program, target, optimization).map_err(CodegenError::Failed)
+}
+
 struct ModuleLowering {
     signatures: BTreeMap<String, Signature>,
     extern_indices: BTreeMap<String, usize>,
