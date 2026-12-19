@@ -147,6 +147,22 @@ mod tests {
             );
         }
     }
+
+    #[cfg(feature = "cranelift-jit")]
+    #[test]
+    fn validate_jit_symbols_rejects_disallowed_imports() {
+        assert!(validate_jit_symbols(
+            &["reml_effect_stack_set_stack_base".to_string()],
+            &["reml_effect_stack_set_stack_base"],
+        )
+        .is_ok());
+        let err = validate_jit_symbols(
+            &["reml_effect_stack_set_stack_base".to_string(), "system".to_string()],
+            &["reml_effect_stack_set_stack_base"],
+        )
+        .unwrap_err();
+        assert_eq!(err, vec!["system".to_string()]);
+    }
 }
 
 pub(super) fn emit(
@@ -398,6 +414,28 @@ fn generate(
 }
 
 #[cfg(feature = "cranelift-jit")]
+pub(super) fn validate_jit_symbols(
+    imports: &[String],
+    extra_allowed: &[&str],
+) -> Result<(), Vec<String>> {
+    use std::collections::BTreeSet;
+    let allowed: BTreeSet<String> = reml_contracts::execution::jit_runtime_symbols()
+        .map(str::to_owned)
+        .chain(extra_allowed.iter().map(|s| (*s).to_owned()))
+        .collect();
+    let rejected: Vec<String> = imports
+        .iter()
+        .filter(|sym| !allowed.contains(sym.as_str()))
+        .cloned()
+        .collect();
+    if rejected.is_empty() {
+        Ok(())
+    } else {
+        Err(rejected)
+    }
+}
+
+#[cfg(feature = "cranelift-jit")]
 fn run_jit_inner(
     program: &Program,
     target: NativeAotTarget,
@@ -415,6 +453,22 @@ fn run_jit_inner(
     );
     let mut module = JITModule::new(builder);
     let main_id = compile_into_module(&mut module, program, target)?;
+
+    // Fail closed before finalizing if any imported symbol is outside the shared allowlist.
+    let imports: Vec<String> = module
+        .declarations()
+        .get_functions()
+        .filter(|(_, decl)| decl.linkage == Linkage::Import)
+        .filter_map(|(_, decl)| decl.name.clone())
+        .collect();
+    if let Err(rejected) = validate_jit_symbols(&imports, &["reml_effect_stack_set_stack_base"]) {
+        return Err(format!(
+            "execution.jit.symbol_denied: non-allowlisted symbols: {}",
+            rejected.join(", ")
+        )
+        .into());
+    }
+
     module.finalize_definitions()?;
     let main_ptr = module.get_finalized_function(main_id);
     // Safety: `compile_into_module` always defines `main` with signature `(i32, *const u8) -> i32`.
