@@ -18,6 +18,7 @@ engineは実行方式、execution profileは実行時の条件を選ぶ。正準
 | --- | --- |
 | `aot` | AOT。事前にコンパイルした成果物を実行する |
 | `llvm_jit` | LLVM JIT。LLVM moduleを実行時にコンパイルする |
+| `cranelift_jit` | Cranelift JIT（オプトイン `--features cranelift-jit`）。LLVM非依存・子プロセス分離で型付きMIRの対応サブセットを実行時にコンパイル・実行する |
 | `mir` | typed MIR interpreter。型検査済みMIRを解釈実行する |
 
 利用者向けCLIは `reml`、engineを明示する正準構文は `reml run --engine <ID>` とする。
@@ -463,6 +464,12 @@ QBE と Cranelift は、対応型を持つモジュール直下の `let`・`cons
 `llvm_jit` は、利用者が明示した `jit` Capabilityを要求する。
 
 正準実装はLLVM major 19のORC LLJITであり、最低versionは19.1.0とする。「19.1以上」をLLVM 20以降の受理と読んではならない（LLVM integration ADR）。
+
+### Cranelift JIT
+
+`cranelift_jit` は `--features cranelift-jit` で有効化されるオプトイン実行エンジンであり、LLVMツールチェインに依存せず `reml_runtime` とリンクして動作する。
+
+実行時は `reml __cranelift-jit-run` による子プロセス分離を行い、タイムアウト・終了コード・パニック時の `REML_PANIC_DIAGNOSTIC_V1` 出力を親プロセスから隔離する。未対応の型や標準API（例: `Buffer<T>`、`std.collections.list.to_iter`、`std.math.round_to`）を含むプログラムは明示的に拒否する。
 
 external `lli` はfeasibility・診断用driverに限定する。
 
