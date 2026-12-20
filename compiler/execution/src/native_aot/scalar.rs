@@ -340,6 +340,14 @@ impl TypeTable {
             let layout = intern_layout(&mut self.arrays, ScalarType::Int(element));
             return Ok(ScalarType::ArrayBorrow(layout, true));
         }
+        if let Some(element) = token
+            .strip_prefix("&[")
+            .and_then(|ty| ty.strip_suffix(']'))
+            .and_then(FixedIntegerType::from_type_token)
+        {
+            let layout = intern_layout(&mut self.arrays, ScalarType::Int(element));
+            return Ok(ScalarType::ArrayBorrow(layout, false));
+        }
         let element = token
             .strip_prefix('[')
             .and_then(|ty| ty.strip_suffix(']'))

@@ -511,6 +511,7 @@ fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'st
         fn reml_box_i64();
         fn reml_box_string();
         fn reml_effect_stack_set_stack_base();
+        fn reml_fixed_array_write_checked_v1();
         fn reml_fixed_int_propagating();
         fn reml_is_ctor_tag();
         fn reml_list_from_values_v1();
@@ -541,6 +542,7 @@ fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'st
         ("reml_box_i64", reml_box_i64 as *const u8),
         ("reml_box_string", reml_box_string as *const u8),
         ("reml_effect_stack_set_stack_base", reml_effect_stack_set_stack_base as *const u8),
+        ("reml_fixed_array_write_checked_v1", reml_fixed_array_write_checked_v1 as *const u8),
         ("reml_fixed_int_propagating", reml_fixed_int_propagating as *const u8),
         ("reml_is_ctor_tag", reml_is_ctor_tag as *const u8),
         ("reml_list_from_values_v1", reml_list_from_values_v1 as *const u8),
@@ -598,7 +600,13 @@ fn run_jit_inner(
         .filter(|(_, decl)| decl.linkage == Linkage::Import)
         .filter_map(|(_, decl)| decl.name.clone())
         .collect();
-    if let Err(rejected) = validate_jit_symbols(&imports, &["reml_effect_stack_set_stack_base"]) {
+    if let Err(rejected) = validate_jit_symbols(
+        &imports,
+        &[
+            "reml_effect_stack_set_stack_base",
+            "reml_fixed_array_write_checked_v1",
+        ],
+    ) {
         return Err(format!(
             "execution.jit.symbol_denied: non-allowlisted symbols: {}",
             rejected.join(", ")
