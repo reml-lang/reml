@@ -46,6 +46,24 @@ pub(super) fn jit(
     }
 }
 
+#[allow(dead_code)]
+pub(super) fn cranelift_jit(
+    profiles: Vec<ExecutionProfileId>,
+    problem: Option<ExecutionAvailabilityProblem>,
+) -> ExecutionEngineDescriptorV2 {
+    ExecutionEngineDescriptorV2 {
+        engine: ExecutionEngineId::CraneliftJit,
+        profiles,
+        required_capabilities: Vec::new(),
+        feature_capabilities: execution_feature_capabilities(ExecutionEngineId::CraneliftJit),
+        debug_supported: false,
+        trace_supported: false,
+        artifact_kinds: vec!["mir".into(), "audit".into()],
+        debug_adapter: None,
+        availability_problems: problem.into_iter().collect(),
+    }
+}
+
 pub(super) fn mir(
     profiles: Vec<ExecutionProfileId>,
     problem: Option<ExecutionAvailabilityProblem>,

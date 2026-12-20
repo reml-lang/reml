@@ -33,6 +33,7 @@ pub(super) fn parse(args: &[String]) -> (CliGlobalOptions, Option<UnicodeSelecti
                         "mir" => ExecutionEngineId::Mir,
                         "aot" => ExecutionEngineId::Aot,
                         "llvm_jit" => ExecutionEngineId::LlvmJit,
+                        "cranelift_jit" => ExecutionEngineId::CraneliftJit,
                         _ => fail("cli.option.engine_invalid", &value),
                     });
                 } else {

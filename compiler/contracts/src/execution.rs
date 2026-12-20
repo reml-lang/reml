@@ -141,6 +141,7 @@ fn validate_named_layout(
 pub enum ExecutionEngineId {
     Aot,
     LlvmJit,
+    CraneliftJit,
     Mir,
 }
 
@@ -184,6 +185,7 @@ pub struct ExecutionFeatureContract {
     pub version: u32,
     pub aot: ExecutionFeatureSupportLevel,
     pub llvm_jit: ExecutionFeatureSupportLevel,
+    pub cranelift_jit: ExecutionFeatureSupportLevel,
     pub mir: ExecutionFeatureSupportLevel,
 }
 
@@ -193,6 +195,7 @@ pub const EXECUTION_FEATURE_CAPABILITIES: &[ExecutionFeatureContract] = &[
         version: 1,
         aot: ExecutionFeatureSupportLevel::Supported,
         llvm_jit: ExecutionFeatureSupportLevel::Supported,
+        cranelift_jit: ExecutionFeatureSupportLevel::Deferred,
         mir: ExecutionFeatureSupportLevel::Supported,
     },
     ExecutionFeatureContract {
@@ -200,6 +203,7 @@ pub const EXECUTION_FEATURE_CAPABILITIES: &[ExecutionFeatureContract] = &[
         version: 1,
         aot: ExecutionFeatureSupportLevel::Supported,
         llvm_jit: ExecutionFeatureSupportLevel::Supported,
+        cranelift_jit: ExecutionFeatureSupportLevel::Unsupported,
         mir: ExecutionFeatureSupportLevel::Supported,
     },
     ExecutionFeatureContract {
@@ -207,6 +211,7 @@ pub const EXECUTION_FEATURE_CAPABILITIES: &[ExecutionFeatureContract] = &[
         version: 1,
         aot: ExecutionFeatureSupportLevel::Supported,
         llvm_jit: ExecutionFeatureSupportLevel::Supported,
+        cranelift_jit: ExecutionFeatureSupportLevel::Unsupported,
         mir: ExecutionFeatureSupportLevel::Supported,
     },
     ExecutionFeatureContract {
@@ -214,6 +219,7 @@ pub const EXECUTION_FEATURE_CAPABILITIES: &[ExecutionFeatureContract] = &[
         version: 1,
         aot: ExecutionFeatureSupportLevel::Unsupported,
         llvm_jit: ExecutionFeatureSupportLevel::Unsupported,
+        cranelift_jit: ExecutionFeatureSupportLevel::Unsupported,
         mir: ExecutionFeatureSupportLevel::Supported,
     },
     ExecutionFeatureContract {
@@ -221,6 +227,7 @@ pub const EXECUTION_FEATURE_CAPABILITIES: &[ExecutionFeatureContract] = &[
         version: 1,
         aot: ExecutionFeatureSupportLevel::Supported,
         llvm_jit: ExecutionFeatureSupportLevel::Supported,
+        cranelift_jit: ExecutionFeatureSupportLevel::Unsupported,
         mir: ExecutionFeatureSupportLevel::Supported,
     },
     ExecutionFeatureContract {
@@ -228,6 +235,7 @@ pub const EXECUTION_FEATURE_CAPABILITIES: &[ExecutionFeatureContract] = &[
         version: 1,
         aot: ExecutionFeatureSupportLevel::Supported,
         llvm_jit: ExecutionFeatureSupportLevel::Supported,
+        cranelift_jit: ExecutionFeatureSupportLevel::Supported,
         mir: ExecutionFeatureSupportLevel::Supported,
     },
     ExecutionFeatureContract {
@@ -235,6 +243,7 @@ pub const EXECUTION_FEATURE_CAPABILITIES: &[ExecutionFeatureContract] = &[
         version: 1,
         aot: ExecutionFeatureSupportLevel::Supported,
         llvm_jit: ExecutionFeatureSupportLevel::Supported,
+        cranelift_jit: ExecutionFeatureSupportLevel::Supported,
         mir: ExecutionFeatureSupportLevel::Supported,
     },
     ExecutionFeatureContract {
@@ -242,6 +251,7 @@ pub const EXECUTION_FEATURE_CAPABILITIES: &[ExecutionFeatureContract] = &[
         version: 1,
         aot: ExecutionFeatureSupportLevel::Supported,
         llvm_jit: ExecutionFeatureSupportLevel::Supported,
+        cranelift_jit: ExecutionFeatureSupportLevel::Deferred,
         mir: ExecutionFeatureSupportLevel::Supported,
     },
 ];
@@ -257,6 +267,7 @@ pub fn execution_feature_capabilities(
             support: match engine {
                 ExecutionEngineId::Aot => contract.aot,
                 ExecutionEngineId::LlvmJit => contract.llvm_jit,
+                ExecutionEngineId::CraneliftJit => contract.cranelift_jit,
                 ExecutionEngineId::Mir => contract.mir,
             },
         })
@@ -297,6 +308,7 @@ impl ExecutionFeatureRequirementError {
                     match engine {
                         ExecutionEngineId::Aot => "aot",
                         ExecutionEngineId::LlvmJit => "llvm_jit",
+                        ExecutionEngineId::CraneliftJit => "cranelift_jit",
                         ExecutionEngineId::Mir => "mir",
                     }
                     .into(),

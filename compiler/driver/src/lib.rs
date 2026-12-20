@@ -12,12 +12,13 @@ use reml_contracts::execution::{
 pub fn select_engine(
     engine: Option<&str>,
 ) -> Result<SelectedExecutionValue<ExecutionEngineId>, String> {
-    use ExecutionEngineId::{Aot, LlvmJit, Mir};
+    use ExecutionEngineId::{Aot, CraneliftJit, LlvmJit, Mir};
     use ExecutionSelectionSource::{Cli, Default};
     Ok(match engine {
         None => SelectedExecutionValue::new(Aot, Default),
         Some("aot") => SelectedExecutionValue::new(Aot, Cli),
         Some("llvm_jit") => SelectedExecutionValue::new(LlvmJit, Cli),
+        Some("cranelift_jit") => SelectedExecutionValue::new(CraneliftJit, Cli),
         Some("mir") => SelectedExecutionValue::new(Mir, Cli),
         Some(value) => return Err(format!("execution.engine.unavailable: {value}")),
     })

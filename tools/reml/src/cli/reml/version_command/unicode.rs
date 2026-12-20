@@ -212,6 +212,7 @@ impl UnicodeReport {
         let engine = match self.engine {
             ExecutionEngineId::Aot => "aot",
             ExecutionEngineId::LlvmJit => "llvm_jit / orc",
+            ExecutionEngineId::CraneliftJit => "cranelift_jit",
             ExecutionEngineId::Mir => "mir",
         };
         println!("Unicode データ ({engine}, {})", self.target.as_str());

@@ -148,7 +148,7 @@ impl Arguments {
             test_id: self.selection.exact_id.as_deref(),
             compat_main: self.mode.compat_main,
         };
-        if !matches!(engine.as_str(), "aot" | "llvm_jit" | "mir") {
+        if !matches!(engine.as_str(), "aot" | "llvm_jit" | "cranelift_jit" | "mir") {
             errors.abort(Setup, "test.engine.invalid", engine);
         }
         if !matches!(

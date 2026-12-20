@@ -1,6 +1,7 @@
 //! Coordinate preparation, one engine request, source cleanup, then output.
 mod aot;
 mod artifact;
+mod cranelift_jit;
 mod jit;
 mod mir;
 mod output;
@@ -338,6 +339,9 @@ pub(super) fn run_with_profile(
             wasm_memory_bytes,
         ),
         ExecutionEngineId::LlvmJit => jit::run(input, settings, artifact, engine_target, jit),
+        ExecutionEngineId::CraneliftJit => {
+            cranelift_jit::run(input, settings, artifact, engine_target)
+        }
         ExecutionEngineId::Mir => mir::run(
             input,
             settings,
