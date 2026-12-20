@@ -505,28 +505,38 @@ fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'st
         fn reml_adt_new();
         fn reml_adt_payload();
         fn reml_array_from();
+        fn reml_array_get();
         fn reml_array_get_propagating();
         fn reml_array_length();
+        fn reml_array_slice();
         fn reml_box_bool();
         fn reml_box_i64();
         fn reml_box_string();
         fn reml_effect_stack_set_stack_base();
         fn reml_fixed_array_write_checked_v1();
         fn reml_fixed_int_propagating();
+        fn reml_int_sub_checked();
         fn reml_is_ctor_tag();
         fn reml_list_from_values_v1();
+        fn reml_list_index_v1();
+        fn reml_list_slice_v1();
         fn reml_panic_cleanup_enter();
         fn reml_panic_cleanup_leave();
         fn reml_panic_finish();
         fn reml_panic_generation();
         fn reml_panic_keep_returned_error_v1();
         fn reml_panic_raise();
+        fn reml_record_from();
+        fn reml_record_get();
+        fn reml_source_metadata_register_record();
         fn reml_source_metadata_register_variant();
+        fn reml_std_collections_list_len();
         fn reml_std_io_println();
         fn reml_string_release();
         fn reml_string_retain();
         fn reml_tuple_from();
         fn reml_tuple_get();
+        fn reml_unbox_bool();
         fn reml_unbox_i64();
         fn std_u002Ecollections_u002Elist_u002Epop_front();
     }
@@ -536,28 +546,38 @@ fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'st
         ("reml_adt_new", reml_adt_new as *const u8),
         ("reml_adt_payload", reml_adt_payload as *const u8),
         ("reml_array_from", reml_array_from as *const u8),
+        ("reml_array_get", reml_array_get as *const u8),
         ("reml_array_get_propagating", reml_array_get_propagating as *const u8),
         ("reml_array_length", reml_array_length as *const u8),
+        ("reml_array_slice", reml_array_slice as *const u8),
         ("reml_box_bool", reml_box_bool as *const u8),
         ("reml_box_i64", reml_box_i64 as *const u8),
         ("reml_box_string", reml_box_string as *const u8),
         ("reml_effect_stack_set_stack_base", reml_effect_stack_set_stack_base as *const u8),
         ("reml_fixed_array_write_checked_v1", reml_fixed_array_write_checked_v1 as *const u8),
         ("reml_fixed_int_propagating", reml_fixed_int_propagating as *const u8),
+        ("reml_int_sub_checked", reml_int_sub_checked as *const u8),
         ("reml_is_ctor_tag", reml_is_ctor_tag as *const u8),
         ("reml_list_from_values_v1", reml_list_from_values_v1 as *const u8),
+        ("reml_list_index_v1", reml_list_index_v1 as *const u8),
+        ("reml_list_slice_v1", reml_list_slice_v1 as *const u8),
         ("reml_panic_cleanup_enter", reml_panic_cleanup_enter as *const u8),
         ("reml_panic_cleanup_leave", reml_panic_cleanup_leave as *const u8),
         ("reml_panic_finish", reml_panic_finish as *const u8),
         ("reml_panic_generation", reml_panic_generation as *const u8),
         ("reml_panic_keep_returned_error_v1", reml_panic_keep_returned_error_v1 as *const u8),
         ("reml_panic_raise", reml_panic_raise as *const u8),
+        ("reml_record_from", reml_record_from as *const u8),
+        ("reml_record_get", reml_record_get as *const u8),
+        ("reml_source_metadata_register_record", reml_source_metadata_register_record as *const u8),
         ("reml_source_metadata_register_variant", reml_source_metadata_register_variant as *const u8),
+        ("reml_std_collections_list_len", reml_std_collections_list_len as *const u8),
         ("reml_std_io_println", reml_std_io_println as *const u8),
         ("reml_string_release", reml_string_release as *const u8),
         ("reml_string_retain", reml_string_retain as *const u8),
         ("reml_tuple_from", reml_tuple_from as *const u8),
         ("reml_tuple_get", reml_tuple_get as *const u8),
+        ("reml_unbox_bool", reml_unbox_bool as *const u8),
         ("reml_unbox_i64", reml_unbox_i64 as *const u8),
         ("std_u002Ecollections_u002Elist_u002Epop_front", std_u002Ecollections_u002Elist_u002Epop_front as *const u8),
     ];
@@ -605,6 +625,7 @@ fn run_jit_inner(
         &[
             "reml_effect_stack_set_stack_base",
             "reml_fixed_array_write_checked_v1",
+            "reml_record_get",
         ],
     ) {
         return Err(format!(

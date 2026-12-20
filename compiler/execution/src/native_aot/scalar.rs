@@ -280,13 +280,16 @@ impl TypeTable {
             }
         }
         for sum in &module.sum_types {
-            let fields = sum
-                .variants
-                .iter()
-                .flat_map(|variant| &variant.parameters)
-                .map(|ty| table.parse(ty, 0))
-                .collect::<Result<Vec<_>, _>>()
-                .ok();
+            let fields = if sum.type_parameters.is_empty() {
+                sum.variants
+                    .iter()
+                    .flat_map(|variant| &variant.parameters)
+                    .map(|ty| table.parse(ty, 0))
+                    .collect::<Result<Vec<_>, _>>()
+                    .ok()
+            } else {
+                None
+            };
             table.sum_key_fields.push(fields);
         }
         Ok(table)
@@ -299,6 +302,57 @@ impl TypeTable {
         }
         if let Some(index) = self.sum_indices.get(token) {
             return Ok(ScalarType::Sum(*index));
+        }
+        if let Some((base, rest)) = token.split_once('<') {
+            if let Some(raw_args) = rest.strip_suffix('>') {
+                if let Some(&template_idx) = self.sum_indices.get(base.trim()) {
+                    let template = self.sums[template_idx].clone();
+                    if !template.type_parameters.is_empty() {
+                        let args = split_fields(raw_args)?;
+                        if args.len() == template.type_parameters.len() {
+                            let subst: BTreeMap<&str, &str> = template
+                                .type_parameters
+                                .iter()
+                                .map(String::as_str)
+                                .zip(args.iter().copied())
+                                .collect();
+                            let instantiated = MirSumType {
+                                name: template.name.clone(),
+                                type_parameters: Vec::new(),
+                                variants: template
+                                    .variants
+                                    .iter()
+                                    .map(|variant| reml_mir::MirSumVariant {
+                                        name: variant.name.clone(),
+                                        parameters: variant
+                                            .parameters
+                                            .iter()
+                                            .map(|param| {
+                                                reml_mir::rewrite_type_identifiers(param, |id| {
+                                                    subst.get(id).map(|arg| (*arg).to_string())
+                                                })
+                                            })
+                                            .collect(),
+                                    })
+                                    .collect(),
+                            };
+                            let new_index = self.sums.len();
+                            self.sums.push(instantiated.clone());
+                            self.sum_key_fields.push(None);
+                            self.sum_indices.insert(token.to_string(), new_index);
+                            let fields = instantiated
+                                .variants
+                                .iter()
+                                .flat_map(|variant| &variant.parameters)
+                                .map(|ty| self.parse(ty, level + 1))
+                                .collect::<Result<Vec<_>, _>>()
+                                .ok();
+                            self.sum_key_fields[new_index] = fields;
+                            return Ok(ScalarType::Sum(new_index));
+                        }
+                    }
+                }
+            }
         }
         if let Some(signature) = CFunctionPointer::from_type_token(token) {
             return Ok(self.c_function_pointer(signature));
