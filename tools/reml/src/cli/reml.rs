@@ -173,6 +173,19 @@ pub fn main() {
         }
         return;
     }
+    #[cfg(feature = "cranelift-jit")]
+    if args.first().map(String::as_str) == Some(reml_execution::native_aot::INTERNAL_CRANELIFT_JIT) {
+        let [_, mir, optimization] = args.as_slice() else {
+            fail("内部 Cranelift JIT 実行の引数が不足しています".into());
+        };
+        match reml_execution::native_aot::run_cranelift_jit(
+            std::path::Path::new(mir),
+            optimization,
+        ) {
+            Ok(code) => std::process::exit(code),
+            Err(error) => error.report(),
+        }
+    }
     if dispatch::handled(&args) {
         return;
     }

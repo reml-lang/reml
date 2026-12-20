@@ -320,6 +320,7 @@ fn executable_file(path: PathBuf) -> Option<PathBuf> {
 }
 
 pub const INTERNAL_CODEGEN: &str = "__native-aot-codegen";
+pub const INTERNAL_CRANELIFT_JIT: &str = "__cranelift-jit-run";
 pub(crate) const UNSUPPORTED_CODEGEN_EXIT: i32 = 65;
 
 pub enum CodegenError {
@@ -420,4 +421,33 @@ pub fn run_cranelift_jit(mir: &Path, optimization: &str) -> Result<i32, CodegenE
         CodegenError::Unsupported("対象ホストで Cranelift JIT を利用できません".into())
     })?;
     scalar::run_jit(target, mir, optimization)
+}
+
+#[cfg(feature = "cranelift-jit")]
+pub struct CraneliftJitOutput {
+    pub status: std::process::ExitStatus,
+    pub stdout: Vec<u8>,
+    pub stderr: Vec<u8>,
+    pub timed_out: bool,
+}
+
+#[cfg(feature = "cranelift-jit")]
+pub fn run_cranelift_jit_isolated(
+    executor: &Path,
+    mir: &Path,
+    optimization: &str,
+    timeout_ms: Option<u64>,
+) -> std::io::Result<CraneliftJitOutput> {
+    let args = vec![
+        INTERNAL_CRANELIFT_JIT.to_string(),
+        mir.to_string_lossy().into_owned(),
+        optimization.to_string(),
+    ];
+    let out = crate::command_output(executor, &args, None, timeout_ms, false)?;
+    Ok(CraneliftJitOutput {
+        status: out.status,
+        stdout: out.stdout,
+        stderr: out.stderr,
+        timed_out: out.timed_out,
+    })
 }

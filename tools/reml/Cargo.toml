@@ -17,6 +17,7 @@ path = "src/debug.rs"
 [features]
 default = []
 orc-jit = ["reml_execution/orc-jit"]
+cranelift-jit = ["reml_execution/cranelift-jit"]
 
 [dependencies]
 reml_driver = { path = "../../compiler/driver" }

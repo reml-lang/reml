@@ -10,7 +10,7 @@ links = "reml_execution"
 [features]
 default = []
 orc-jit = ["dep:reml_runtime"]
-cranelift-jit = ["dep:cranelift-jit"]
+cranelift-jit = ["dep:cranelift-jit", "dep:reml_runtime"]
 
 [dependencies]
 reml_driver = { path = "../driver" }

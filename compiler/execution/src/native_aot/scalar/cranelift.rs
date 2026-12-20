@@ -189,11 +189,6 @@ mod tests {
         let mut failed = 0usize;
         for file in files {
             let stem = file.file_stem().unwrap().to_string_lossy();
-            if stem == "mlir_loop_panic_defer" {
-                // `reml_panic_raise` terminates the current process via C `exit(1)` after running defers.
-                eprintln!("[SKIP-PROCESS-EXIT] {stem}");
-                continue;
-            }
             let mir = temp.path().join(format!("{stem}.mir.json"));
             let status = Command::new(&frontend)
                 .args(["--emit-mir"])
@@ -204,6 +199,35 @@ mod tests {
             if !status.status.success() {
                 eprintln!("[FE-FAIL] {stem}");
                 failed += 1;
+                continue;
+            }
+            if stem == "mlir_loop_panic_defer" {
+                let reml_bin = repo_root.join("tools/reml/target/debug/reml");
+                if reml_bin.is_file() {
+                    let res = crate::native_aot::run_cranelift_jit_isolated(
+                        &reml_bin,
+                        &mir,
+                        "0",
+                        Some(5000),
+                    )
+                    .unwrap();
+                    let stderr = String::from_utf8_lossy(&res.stderr);
+                    if res.status.code() == Some(1)
+                        && stderr.contains("REML_PANIC_DIAGNOSTIC_V1")
+                    {
+                        eprintln!("[PASS-ISOLATED-PANIC] {stem} rc=1");
+                        passed += 1;
+                    } else {
+                        eprintln!(
+                            "[FAIL] {stem}: unexpected isolated exit {:?} stderr={}",
+                            res.status.code(),
+                            stderr.trim()
+                        );
+                        failed += 1;
+                    }
+                } else {
+                    eprintln!("[SKIP-PROCESS-EXIT] {stem}");
+                }
                 continue;
             }
             match crate::native_aot::run_cranelift_jit(&mir, "0") {
@@ -497,7 +521,7 @@ pub(super) fn validate_jit_symbols(
     }
 }
 
-#[cfg(all(feature = "cranelift-jit", feature = "orc-jit"))]
+#[cfg(feature = "cranelift-jit")]
 fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'static str> {
     extern "C" {
         fn dec_ref();
@@ -589,16 +613,6 @@ fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'st
     names
 }
 
-#[cfg(all(feature = "cranelift-jit", not(feature = "orc-jit")))]
-fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'static str> {
-    extern "C" fn noop_set_stack_base(_base: *const u8) {}
-    builder.symbol(
-        "reml_effect_stack_set_stack_base",
-        noop_set_stack_base as *const u8,
-    );
-    vec!["reml_effect_stack_set_stack_base"]
-}
-
 #[cfg(feature = "cranelift-jit")]
 fn run_jit_inner(
     program: &Program,
@@ -654,7 +668,10 @@ fn run_jit_inner(
     let main_ptr = module.get_finalized_function(main_id);
     // Safety: `compile_into_module` always defines `main` with signature `(i32, *const u8) -> i32`.
     let main_fn: extern "C" fn(i32, *const u8) -> i32 = unsafe { std::mem::transmute(main_ptr) };
-    Ok(main_fn(0, std::ptr::null()))
+    Ok(reml_runtime::with_native_launch_capabilities(
+        String::new(),
+        || main_fn(0, std::ptr::null()),
+    ))
 }
 
 fn compile_into_module<M: Module>(
