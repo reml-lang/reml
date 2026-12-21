@@ -1018,6 +1018,7 @@ mod p50_system_process_third_runtime_tests {
         // so keep the remaining owners alive until this process-level smoke test ends.
     }
 
+    #[cfg(unix)]
     #[test]
     fn process_termination_and_bounded_output_preserve_the_abi_contract() {
         terminated_child_handle_becomes_stale();
@@ -1045,6 +1046,7 @@ mod p50_system_process_fourth_runtime_tests {
         let configured = reml_runtime_system_process_args(command, values);
         (program, command, configured)
     }
+    #[cfg(unix)]
     #[test]
     fn try_wait_and_timeout_keep_child_live_until_terminal_status() {
         let (program, command, configured) =

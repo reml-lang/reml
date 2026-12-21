@@ -164,7 +164,9 @@ pub(super) fn infer_from_source_set(
             &path_syntax,
             lock,
             artifacts,
-        );
+        )
+        // ロックなしの経路と同じく、安定したエラーコードを含む表示にする。
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()).into());
     }
     Ok(
         TypecheckDriver::infer_source_modules_with_path_syntax(&modules, 0, config, &path_syntax)

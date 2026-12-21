@@ -139,7 +139,7 @@ function(reml_runtime_link_test_provider name)
             )
         elseif(WIN32)
             target_link_libraries(${name} PRIVATE
-                ws2_32 bcrypt advapi32 userenv ntdll shell32 ole32
+                ws2_32 bcrypt advapi32 userenv synchronization ntdll shell32 ole32
             )
         else()
             # Link the single Rust provider with the Linux Rust standard library's system dependencies.

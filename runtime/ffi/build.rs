@@ -11,6 +11,11 @@ fn main() {
     {
         return;
     }
+    // Windows の C 専用アーカイブは、同じ最終バイナリに Rust runtime があると
+    // シンボルが二重定義になる。Windows では reml_runtime クレートを提供元にする。
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        return;
+    }
     // Link libreml_runtime.a from runtime/native/build.
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let runtime_native = manifest

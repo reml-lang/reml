@@ -212,10 +212,12 @@ void* reml_raw_layout_bundle_resolve_v2(void* creator, void* invocation) {
 }
 
 /* Fail-closed fallback for standalone native tests that do not link the Rust registry provider. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK bool reml_raw_memory_is_handle_v1(void* handle) {
     (void)handle;
     return false;
 }
+#endif
 
 static void* raw_addr_of_impl(int64_t value) { return (void*)(uintptr_t)value; }
 

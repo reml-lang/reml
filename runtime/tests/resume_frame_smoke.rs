@@ -1,3 +1,7 @@
+// Windows には弱いシンボルの代替がないため、Rust 側の定義をリンクに含める。
+#[cfg(windows)]
+use reml_runtime as _;
+
 use std::ffi::c_void;
 
 #[repr(C)]

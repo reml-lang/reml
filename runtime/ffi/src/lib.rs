@@ -17,6 +17,10 @@ use std::{
     ptr::NonNull,
 };
 
+// Windows では Rust runtime の定義をリンクに含める。
+#[cfg(all(windows, feature = "link_runtime"))]
+use reml_runtime as _;
+
 mod audit;
 mod capability;
 mod capability_handle;

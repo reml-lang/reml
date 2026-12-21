@@ -621,8 +621,9 @@ fn retry_stops_and_preserves_the_first_error_when_predicate_returns_false() {
 
 #[test]
 fn async_error_cause_can_outlive_its_parent_error() {
+    // Windows の待機は約 15.6ms 刻みのため、期限と処理時間の差を十分に取る。
     let mut error = timeout(Duration::from_millis(1), || {
-        std::thread::sleep(Duration::from_millis(3));
+        std::thread::sleep(Duration::from_millis(100));
     })
     .expect_err("timeout");
     error.cause.push(AsyncErrorLink {

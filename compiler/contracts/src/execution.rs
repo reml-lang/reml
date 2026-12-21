@@ -1359,6 +1359,7 @@ pub const JIT_CORE_RUNTIME_SYMBOLS: &[&str] = &[
     "reml_box_char",
     "reml_box_float",
     "reml_box_i64",
+    "reml_box_i64_shared",
     "reml_box_u64",
     "reml_box_string",
     "reml_call",

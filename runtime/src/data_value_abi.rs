@@ -245,8 +245,9 @@ mod tests {
             (0, 0)
         );
         assert_eq!(
-            timestamp_parts(UNIX_EPOCH + Duration::new(7, 123)),
-            (7, 123)
+            // Windows の SystemTime は 100ns 単位。
+            timestamp_parts(UNIX_EPOCH + Duration::new(7, 500)),
+            (7, 500)
         );
         assert_eq!(
             timestamp_duration_parts(Duration::new(u64::MAX, 999_999_999)),

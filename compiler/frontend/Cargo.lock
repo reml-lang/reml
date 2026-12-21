@@ -1485,6 +1485,7 @@ dependencies = [
  "regex",
  "reml_adapter",
  "reml_contracts",
+ "reml_runtime",
  "reml_runtime_core",
  "serde",
  "serde_json",

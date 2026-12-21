@@ -18,6 +18,9 @@
 #define REML_WEAK
 #endif
 
+/* Defined below, or by the Rust runtime in the Windows embedded build. */
+void* Set_u002Eempty_set(void);
+
 REML_WEAK void* Map_u002Eempty_map(void);
 REML_WEAK void* Map_u002Einsert(void* map_ptr, uintptr_t key, uintptr_t value);
 
@@ -1141,10 +1144,13 @@ REML_WEAK bool Map_u002Econtains_key(void* map_ptr, uintptr_t key) {
     return reml_map_find(map_ptr, key, NULL);
 }
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* Set_u002Eempty_set(void) {
     return reml_set_new();
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* Set_u002Einsert(void* set_ptr, uintptr_t value) {
     void* source = set_ptr;
     if (source == NULL) {
@@ -1156,10 +1162,13 @@ REML_WEAK void* Set_u002Einsert(void* set_ptr, uintptr_t value) {
     }
     return next;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK bool Set_u002Econtains(void* set_ptr, uintptr_t value) {
     return set_ptr != NULL && reml_set_contains(set_ptr, (void*)value) != 0;
 }
+#endif
 
 REML_WEAK int64_t Set_u002Elen(void* set_ptr) {
     return set_ptr == NULL ? 0 : reml_set_len(set_ptr);
@@ -1170,6 +1179,7 @@ REML_WEAK int64_t Set_u002Elen(void* set_ptr) {
  * When linked with the Rust runtime, the strong Rust implementation replaces this weak definition.
  */
 #if !defined(REML_RUNTIME_RUST_EMBEDDED) || defined(__GNUC__) || defined(__clang__)
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* Set_u002Efrom_list(void* values) {
     void* set = Set_u002Eempty_set();
     if (values == NULL) {
@@ -1193,6 +1203,7 @@ REML_WEAK void* Set_u002Efrom_list(void* values) {
     }
     return set;
 }
+#endif
 #endif  // standalone native runtime or weak-symbol toolchain
 
 REML_WEAK void* reml_std_collections_map_empty_map(void) { return Map_u002Eempty_map(); }
@@ -1208,7 +1219,9 @@ REML_WEAK bool reml_std_collections_map_contains_key(void* map_ptr, void* key) {
     return Map_u002Econtains_key(map_ptr, (uintptr_t)key);
 }
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* reml_std_collections_set_empty_set(void) { return Set_u002Eempty_set(); }
+#endif
 
 /* P30-018 canonical spelling. The historical empty_set export remains available. */
 REML_WEAK void* reml_std_collections_set_empty(void) { return Set_u002Eempty_set(); }
@@ -1224,9 +1237,11 @@ REML_WEAK void reml_std_collections_native_set_dispose(void* set_ptr) {
 }
 
 #if !defined(REML_RUNTIME_RUST_EMBEDDED)
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* reml_std_collections_set_from_list(void* values) {
     return Set_u002Efrom_list(values);
 }
+#endif
 #endif
 
 #if defined(__GNUC__) || defined(__clang__)

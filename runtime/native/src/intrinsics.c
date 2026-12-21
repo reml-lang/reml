@@ -95,20 +95,24 @@ __attribute__((weak_import)) int reml_std_concurrency_task_scope_finish_register
 );
 #if !defined(REML_RUNTIME_IO_HOOK_STRICT)
 /** Weak fallback that returns NULL when `IO.perform` is unavailable. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 __attribute__((weak)) void* reml_runtime_io_perform(const char* effect, void* payload) {
     (void)effect;
     (void)payload;
     return NULL;
 }
+#endif
 #else
 __attribute__((weak_import)) void* reml_runtime_io_perform(const char* effect, void* payload);
 #endif
 /** Internal weak fallback that returns NULL when the `IO.perform` implementation is unlinked. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 __attribute__((weak)) void* reml_runtime_io_perform_impl(const char* effect, void* payload) {
     (void)effect;
     (void)payload;
     return NULL;
 }
+#endif
 #elif defined(__GNUC__) || defined(__clang__)
 __attribute__((weak)) int reml_std_system_runtime_capability_reentrant_resume_allowed(const char* effect);
 __attribute__((weak)) int reml_runtime_emit_fiber_stage_mismatch(void);
@@ -119,20 +123,24 @@ __attribute__((weak)) int reml_std_concurrency_task_scope_finish_registered(
 );
 #if !defined(REML_RUNTIME_IO_HOOK_STRICT)
 /** Weak fallback that returns NULL when `IO.perform` is unavailable. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 __attribute__((weak)) void* reml_runtime_io_perform(const char* effect, void* payload) {
     (void)effect;
     (void)payload;
     return NULL;
 }
+#endif
 #else
 __attribute__((weak)) void* reml_runtime_io_perform(const char* effect, void* payload);
 #endif
 /** Internal weak fallback that returns NULL when the `IO.perform` implementation is unlinked. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 __attribute__((weak)) void* reml_runtime_io_perform_impl(const char* effect, void* payload) {
     (void)effect;
     (void)payload;
     return NULL;
 }
+#endif
 #else
 int reml_std_system_runtime_capability_reentrant_resume_allowed(const char* effect);
 int reml_runtime_emit_fiber_stage_mismatch(void);
@@ -4613,6 +4621,7 @@ static int reml_parallel_resume_effect_allowed(const char* effect) {
 }
 
 /** Reports whether the runtime supports reentrant resume. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 __attribute__((weak)) int reml_std_system_runtime_capability_reentrant_resume_allowed(const char* effect) {
     if (effect == NULL) {
         return 0;
@@ -4625,11 +4634,14 @@ __attribute__((weak)) int reml_std_system_runtime_capability_reentrant_resume_al
     }
     return reml_async_reentrant_resume_enabled();
 }
+#endif
 
 /** Default implementation of the fiber stage mismatch diagnostic hook. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 __attribute__((weak)) int reml_runtime_emit_fiber_stage_mismatch(void) {
     return 0;
 }
+#endif
 
 __attribute__((weak)) void* reml_runtime_io_perform(const char* effect, void* payload);
 #else
@@ -4768,6 +4780,7 @@ static void reml_async_scheduler_start(void) {
 
 #if defined(__GNUC__) || defined(__clang__)
 /** Public entry point for submitting a resume job to the async scheduler. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 __attribute__((weak)) int reml_async_scheduler_enqueue(void* resume_ptr, void* payload) {
     if (!reml_async_scheduler_is_enabled()) {
         return 0;
@@ -4776,6 +4789,7 @@ __attribute__((weak)) int reml_async_scheduler_enqueue(void* resume_ptr, void* p
     reml_async_scheduler_enqueue_job(resume_ptr, payload);
     return 1;
 }
+#endif
 #else
 /** Public entry point for submitting a resume job to the async scheduler. */
 #if !defined(REML_RUNTIME_RUST_EMBEDDED)

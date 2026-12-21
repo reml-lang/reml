@@ -719,6 +719,8 @@ mod process_boundary_tests {
             assert!(!called);
             assert!(!reml_std_platform_process_handle_release(handle));
             reml_std_platform_process_handle_drop(handle);
+            // POSIX の操作は Unix 以外ではハンドルを調べる前に Unsupported になる。
+            #[cfg(unix)]
             error(
                 reml_platform_posix_process_kill_v2(handle),
                 "std.platform.posix.process.kill",

@@ -146,10 +146,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let worker = std::thread::Builder::new()
         .name("reml-frontend".to_string())
         .stack_size(FRONTEND_STACK_BYTES)
-        .spawn(|| cli_entry::run_cli().map_err(|error| error.to_string()))?;
+        .spawn(|| cli_entry::run_cli().map_err(|error| format!("{error:?}")))?;
     match worker.join() {
         Ok(Ok(())) => Ok(()),
-        Ok(Err(error)) => Err(std::io::Error::new(std::io::ErrorKind::Other, error).into()),
+        // 他の OS で `main` がエラーを返した場合と同じ表示にする。文字列化して
+        // 包み直すと、エラー種別（NotFound など）が失われる。
+        Ok(Err(error)) => {
+            eprintln!("Error: {error}");
+            std::process::exit(1);
+        }
         Err(_) => Err(std::io::Error::new(
             std::io::ErrorKind::Other,
             "reml frontend worker panicked",

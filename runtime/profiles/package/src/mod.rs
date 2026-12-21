@@ -1618,10 +1618,7 @@ pub extern "C" fn reml_profile_package_write_lockfile_v1(
             let _ = fs::remove_file(&staging);
             return err(ErrorKind::IoFailure);
         }
-        if fs::File::open(parent)
-            .and_then(|directory| directory.sync_all())
-            .is_err()
-        {
+        if sync_directory(parent).is_err() {
             if let Some(prior) = prior {
                 let rollback = transaction_path(parent, "lockfile-rollback");
                 if fs::write(&rollback, prior).is_ok() {
@@ -1635,6 +1632,17 @@ pub extern "C" fn reml_profile_package_write_lockfile_v1(
         }
         ok(std::ptr::null_mut())
     }
+}
+
+#[cfg(not(windows))]
+fn sync_directory(path: &std::path::Path) -> std::io::Result<()> {
+    fs::File::open(path)?.sync_all()
+}
+
+/// Windows cannot open a directory as a file; the file itself is synced before publication.
+#[cfg(windows)]
+fn sync_directory(_path: &std::path::Path) -> std::io::Result<()> {
+    Ok(())
 }
 
 unsafe fn text_record(value: &str) -> *mut c_void {

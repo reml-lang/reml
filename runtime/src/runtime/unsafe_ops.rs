@@ -3037,7 +3037,11 @@ mod raw_memory_registry_tests {
         }
 
         let source_value = 0x0102_0304_0506_0708_i64;
-        let mut unaligned_source = [0_u8; 9];
+        // 先頭を 8 バイト境界に固定し、add(1) が必ず非整列になるようにする。
+        #[repr(align(8))]
+        struct Aligned([u8; 9]);
+        let mut aligned_storage = Aligned([0_u8; 9]);
+        let unaligned_source = &mut aligned_storage.0;
         unaligned_source[1..].copy_from_slice(&source_value.to_ne_bytes());
         let (src, src_owner) =
             unsafe { register(unaligned_source.as_mut_ptr().add(1), 8, 8, false) };

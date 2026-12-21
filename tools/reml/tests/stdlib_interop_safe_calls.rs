@@ -9,8 +9,14 @@ fn ffi_test_library_path() -> String {
     let fixture = std::env::var_os("REML_FFI_TEST_LIBRARY")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
+            // Windows では CMake が非 ASCII パスの確認を兼ねた名前で出力する。
+            let name = if cfg!(windows) {
+                "reml_ffi_寿命"
+            } else {
+                "reml_ffi_test_fixture"
+            };
             repository.join("runtime/native/build").join(format!(
-                "{}reml_ffi_test_fixture{}",
+                "{}{name}{}",
                 std::env::consts::DLL_PREFIX,
                 std::env::consts::DLL_SUFFIX
             ))

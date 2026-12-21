@@ -5268,6 +5268,7 @@ fn main() -> Int {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn test_runner_reports_named_assertion_operation_and_reproduction_identity() {
     let directory = tempfile::tempdir().expect("temp directory");

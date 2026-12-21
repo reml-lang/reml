@@ -534,6 +534,7 @@ pub fn generate_link_command_with_pcre2(
                 OsString::from("bcrypt.lib"),
                 OsString::from("advapi32.lib"),
                 OsString::from("userenv.lib"),
+                OsString::from("synchronization.lib"),
                 OsString::from("ntdll.lib"),
                 OsString::from("shell32.lib"),
                 OsString::from("ole32.lib"),
@@ -916,7 +917,8 @@ mod tests {
         let path = PathBuf::from("SDK 共有/lib/linux")
             .join(env::consts::ARCH)
             .join("shared");
-        assert_eq!(args.iter().filter(|a| **a == path.as_os_str()).count(), 2);
+        // パス区切りは OS で異なるため、構成要素で比較する。
+        assert_eq!(args.iter().filter(|a| Path::new(a) == path).count(), 2);
         assert!(args.contains(&"-laccesskit".into()));
     }
 
@@ -1088,9 +1090,10 @@ mod tests {
             Some(dir.into_os_string()),
             Some("SDK 共有".into()),
         );
+        // Windows では結合した区切りが `\` になるため、パスの構成要素で比較する。
         assert_eq!(
-            enabled[0],
-            PathBuf::from("SDK 共有/lib/windows/x86_64/msvc/shared/accesskit.lib").as_os_str()
+            Path::new(&enabled[0]),
+            Path::new("SDK 共有/lib/windows/x86_64/msvc/shared/accesskit.lib")
         );
         assert_eq!(enabled[1..], args);
     }

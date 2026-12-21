@@ -42,7 +42,8 @@ fn requests_keep_default_unicode_path_dot_metadata_and_log_order() {
         ],
     );
     assert!(output.status.success());
-    assert_eq!(String::from_utf8(output.stderr).unwrap(), "[TELEMETRY] constraint_graph を tmp/telemetry/main-constraint_graph.json へ書き出しました\n[TELEMETRY] constraint_graph を 日本😀.json へ書き出しました\n");
+    // Windows では出力先ディレクトリとファイル名が `\` で結合される。
+    assert_eq!(String::from_utf8(output.stderr).unwrap().replace('\\', "/"), "[TELEMETRY] constraint_graph を tmp/telemetry/main-constraint_graph.json へ書き出しました\n[TELEMETRY] constraint_graph を 日本😀.json へ書き出しました\n");
     for (path, dot) in [
         (
             "tmp/telemetry/main-constraint_graph.json",
@@ -53,7 +54,13 @@ fn requests_keep_default_unicode_path_dot_metadata_and_log_order() {
         let value = read(root.path(), path);
         assert_eq!(value["schema_version"], "3.0.0-alpha");
         assert_eq!(value["input"], "main.reml");
-        assert_eq!(value["graph"]["export_dot"], dot);
+        assert_eq!(
+            value["graph"]["export_dot"]
+                .as_str()
+                .unwrap()
+                .replace('\\', "/"),
+            dot
+        );
         assert_eq!(value["functions"].as_array().unwrap().len(), 2);
         assert_eq!(value["functions"][0]["name"], "first");
         assert_eq!(value["functions"][1]["name"], "second");

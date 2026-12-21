@@ -1442,7 +1442,7 @@ fn source_modules_attribute_initializers_to_the_defining_file() {
         .iter()
         .find(|source| source["id"] == initializer["source"]["fileId"])
         .unwrap();
-    assert!(file["path"].as_str().unwrap().ends_with("/helper.reml"));
+    assert!(std::path::Path::new(file["path"].as_str().unwrap()).ends_with("helper.reml"));
 }
 
 #[test]

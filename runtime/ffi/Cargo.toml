@@ -50,6 +50,10 @@ sha2 = { version = "0.10", optional = true }
 uuid = { version = "1.8", features = ["serde"], optional = true }
 wasmtime = { version = "6.0", default-features = false, features = ["cranelift"], optional = true }
 
+# Windows では link_runtime の実体も Rust runtime が提供する（build.rs を参照）。
+[target.'cfg(windows)'.dependencies]
+reml_runtime = { path = ".." }
+
 [dev-dependencies]
 tempfile = "3.9"
 

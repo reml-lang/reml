@@ -144,9 +144,11 @@ fn multiple_sources_keep_physical_entry_and_each_function_attribution_in_input_o
                 names[1],
             ],
         );
-        assert!(source_for(&mir, "main").ends_with("/main.reml"));
-        assert!(source_for(&mir, "root.helper.answer").ends_with("/helper.reml"));
-        assert!(source_for(&mir, "root.other.value").ends_with("/other.reml"));
+        assert!(std::path::Path::new(source_for(&mir, "main")).ends_with("main.reml"));
+        assert!(
+            std::path::Path::new(source_for(&mir, "root.helper.answer")).ends_with("helper.reml")
+        );
+        assert!(std::path::Path::new(source_for(&mir, "root.other.value")).ends_with("other.reml"));
         let sources = mir["debug"]["sources"].as_array().unwrap();
         assert!(sources[1]["path"].as_str().unwrap().ends_with(names[0]));
         assert!(sources[2]["path"].as_str().unwrap().ends_with(names[1]));

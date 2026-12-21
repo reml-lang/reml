@@ -1102,9 +1102,11 @@ void* reml_runtime_io_copy_resources(void* reader, void* writer) {
     return failure != NULL ? failure : reml_result_ok_payload(reml_box_i64((int64_t)total));
 }
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* reml_std_io_copy(void* reader, void* writer) {
     return reml_runtime_io_copy_resources(reader, writer);
 }
+#endif
 
 static void* reml_io_box_permissions_snapshot(const char* path, const struct stat* stat_info) {
     void* unix_mode = NULL;
@@ -1146,6 +1148,7 @@ static void* reml_io_box_timestamp_snapshot(int64_t seconds) {
     return timestamp;
 }
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* reml_std_io_metadata(void* path_value) {
     if (!reml_path_has_native_style(path_value)) {
         return reml_io_path_style_error();
@@ -1182,6 +1185,7 @@ REML_WEAK void* reml_std_io_metadata(void* path_value) {
     dec_ref(metadata_fields[3]);
     return reml_result_ok_payload(metadata);
 }
+#endif
 
 static bool reml_io_path_value(void* value, char* buffer, size_t capacity) {
     return value != NULL && reml_get_type_tag(value) == REML_TAG_STRING &&

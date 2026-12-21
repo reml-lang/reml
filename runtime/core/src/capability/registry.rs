@@ -543,6 +543,18 @@ fn set_native_fiber_tls_enabled(enabled: bool) {
 #[cfg(not(feature = "native-hooks"))]
 fn set_native_fiber_tls_enabled(_enabled: bool) {}
 
+// `native-hooks` は機能の統合により、ネイティブ実装をリンクしないバイナリでも有効になる。
+// MSVC は未解決の参照を残せないため、実装がない場合だけ使う代替を指定する。
+#[cfg(all(feature = "native-hooks", target_env = "msvc"))]
+#[no_mangle]
+extern "C" fn reml_runtime_core_fiber_tls_fallback(_enabled: c_int) {}
+
+#[cfg(all(feature = "native-hooks", target_env = "msvc"))]
+std::arch::global_asm!(
+    ".section .drectve,\"yn\"",
+    ".ascii \" /alternatename:reml_fiber_set_tls_enabled=reml_runtime_core_fiber_tls_fallback \"",
+);
+
 #[cfg(feature = "native-hooks")]
 extern "C" {
     /// FFI entry point for communicating TLS availability to the fiber implementation.

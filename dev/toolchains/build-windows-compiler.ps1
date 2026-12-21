@@ -87,6 +87,11 @@ try {
     $env:REML_RUNTIME_PATH = Join-Path $nativeBuild 'reml_runtime.lib'
     $env:REML_RUST_RUNTIME_PATH = Join-Path $runtimeTarget 'reml_runtime.lib'
     $reml = Join-Path $executionTarget 'reml.exe'
+    if (-not $SkipOrc) {
+        # The isolated ORC executor loads these DLLs from its own directory.
+        Copy-Item -LiteralPath $env:REML_ORC_RUNTIME_DYNAMIC -Destination $executionTarget -Force
+        Copy-Item -LiteralPath (Join-Path $env:PCRE2_PREFIX 'bin\pcre2-8.dll') -Destination $executionTarget -Force
+    }
     $sample = Join-Path $repositoryRoot 'tests\examples\execution\println_runtime.reml'
     Test-RemlOutput $reml $sample 'mir'
     Test-RemlOutput $reml $sample 'aot'

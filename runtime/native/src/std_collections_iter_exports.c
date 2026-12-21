@@ -331,6 +331,7 @@ bool reml_generator_from_fn_pull(void* generator, bool propagating, void** out) 
  * @return Newly created Iter adapter, or NULL if `generator == NULL`.
  */
 #if !defined(REML_RUNTIME_RUST_EMBEDDED)
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* reml_std_collections_iter_from_generator(void* generator) {
     if (generator == NULL) {
         return NULL;
@@ -348,6 +349,7 @@ REML_WEAK void* reml_std_collections_iter_from_generator(void* generator) {
     return iter;
 }
 #endif
+#endif
 
 /**
  * @brief Creates an adapter that reads at most the requested number of leading elements.
@@ -357,6 +359,7 @@ REML_WEAK void* reml_std_collections_iter_from_generator(void* generator) {
  * @return Newly created take adapter, or NULL for invalid input.
  */
 #if !defined(REML_RUNTIME_RUST_EMBEDDED)
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* reml_std_collections_iter_generator_take(void* iter_ptr, int64_t count) {
     if (iter_ptr == NULL) {
         return NULL;
@@ -373,6 +376,7 @@ REML_WEAK void* reml_std_collections_iter_generator_take(void* iter_ptr, int64_t
     inc_ref(iter_ptr);
     return iter;
 }
+#endif
 #endif
 
 /**
@@ -522,11 +526,14 @@ static void* reml_iter_fold_boxed(void* iter_ptr, void* init, void* closure,
     return acc;
 }
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* reml_iter_fold_propagating(void* iter_ptr, void* init, void* closure) {
     return reml_iter_fold_boxed(iter_ptr, init, closure, false);
 }
+#endif
 
 /** Legacy fold ABI using a raw value and tag. Terminates at the C call boundary on failure. */
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK uint64_t reml_std_collections_iter_fold(void* iter_ptr,
                                                    uint64_t init,
                                                    uint32_t acc_tag,
@@ -551,6 +558,7 @@ REML_WEAK uint64_t reml_std_collections_iter_fold(void* iter_ptr,
     }
     return acc;
 }
+#endif
 #endif
 
 REML_WEAK void* reml_std_collections_list_empty(void) { return List_u002Eempty(); }

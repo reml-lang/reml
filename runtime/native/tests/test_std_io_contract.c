@@ -21,6 +21,10 @@ void* reml_std_io_fs_copy(void* source, void* destination);
 void* reml_std_io_fs_move(void* source, void* destination);
 void* reml_std_io_fs_atomic_replace(void* source, void* destination);
 
+/* Legacy C providers that are kept for C-only consumers and are not in the public header. */
+void* reml_std_io_buffered_with_reader_v2(void* reader, int64_t capacity, void* callback);
+void* reml_std_io_read_line(void* buffered_reader);
+
 /* Satisfies the weak Rust task scope hook reference in the C-only runtime test. */
 int reml_std_concurrency_task_scope_finish_registered(
     int64_t scope_id, int cancelled, void** error_out

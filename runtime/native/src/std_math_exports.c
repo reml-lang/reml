@@ -71,6 +71,7 @@ static double std_math_clamp(double value, double min, double max) {
     return value;
 }
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_f64_result_t reml_runtime_std_math_round_to_checked_v1(
     double value,
     int64_t places
@@ -83,7 +84,9 @@ REML_WEAK reml_abi_f64_result_t reml_runtime_std_math_round_to_checked_v1(
     };
     return result;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_f64_result_t reml_runtime_std_math_truncate_to_checked_v1(
     double value,
     int64_t places
@@ -96,7 +99,9 @@ REML_WEAK reml_abi_f64_result_t reml_runtime_std_math_truncate_to_checked_v1(
     };
     return result;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_f64_result_t reml_runtime_std_math_clamp_checked_v1(
     double value,
     double min,
@@ -119,7 +124,9 @@ REML_WEAK reml_abi_f64_result_t reml_runtime_std_math_clamp_checked_v1(
     };
     return result;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_optional_f64_result_t reml_runtime_std_math_z_score_checked_v1(
     double value,
     double mean,
@@ -141,21 +148,27 @@ REML_WEAK reml_abi_optional_f64_result_t reml_runtime_std_math_z_score_checked_v
     }
     return result;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_optional_f64_result_t reml_runtime_std_math_mean_checked_v1(
     reml_abi_owned_handle_t values
 ) {
     (void)values;
     return checked_optional_unavailable();
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_optional_f64_result_t reml_runtime_std_math_variance_checked_v1(
     reml_abi_owned_handle_t values
 ) {
     (void)values;
     return checked_optional_unavailable();
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_optional_f64_result_t reml_runtime_std_math_percentile_checked_v1(
     reml_abi_owned_handle_t values,
     double percentile
@@ -164,7 +177,9 @@ REML_WEAK reml_abi_optional_f64_result_t reml_runtime_std_math_percentile_checke
     (void)percentile;
     return checked_optional_unavailable();
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_owned_handle_result_t reml_runtime_std_math_rolling_average_checked_v1(
     int64_t window,
     reml_abi_owned_handle_t values
@@ -179,7 +194,9 @@ REML_WEAK reml_abi_owned_handle_result_t reml_runtime_std_math_rolling_average_c
     };
     return result;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_f64_result_t reml_runtime_std_math_correlation_checked_v1(
     reml_abi_owned_handle_t x,
     reml_abi_owned_handle_t y
@@ -194,7 +211,9 @@ REML_WEAK reml_abi_f64_result_t reml_runtime_std_math_correlation_checked_v1(
     };
     return result;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_linear_model_result_t reml_runtime_std_math_linear_regression_checked_v1(
     reml_abi_owned_handle_t points
 ) {
@@ -209,7 +228,9 @@ REML_WEAK reml_abi_linear_model_result_t reml_runtime_std_math_linear_regression
     };
     return result;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_owned_handle_result_t reml_runtime_std_math_histogram_checked_v1(
     reml_abi_owned_handle_t values,
     reml_abi_owned_handle_t buckets
@@ -224,7 +245,9 @@ REML_WEAK reml_abi_owned_handle_result_t reml_runtime_std_math_histogram_checked
     };
     return result;
 }
+#endif
 
+#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK reml_abi_owned_handle_result_t reml_runtime_std_math_quantiles_checked_v1(
     reml_abi_owned_handle_t values,
     reml_abi_owned_handle_t points
@@ -239,3 +262,4 @@ REML_WEAK reml_abi_owned_handle_result_t reml_runtime_std_math_quantiles_checked
     };
     return result;
 }
+#endif
