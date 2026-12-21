@@ -1,0 +1,4 @@
+# The sources and test fixtures are compared byte for byte, so keep LF on every platform.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
