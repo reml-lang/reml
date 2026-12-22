@@ -62,6 +62,9 @@ static HWND control(HWND parent, const wchar_t *class_name, const char *text, DW
     return made;
 }
 
+/* Where the right column's leftmost controls start. */
+enum { RIGHT_COLUMN = 390 };
+
 static void heading(HWND window, const char *text, double x, double y)
 {
     control(window, L"STATIC", text, 0, 0, x, y, 300, 20);
@@ -73,9 +76,12 @@ static HWND combo(HWND window, const char *label, int id, double x, double y)
     return control(window, L"COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, id, x + 118, y, 210, 300);
 }
 
+/* A check box paints its whole rectangle again when the pointer is over it or
+ * it changes, so one of the left column must end before the right one begins. */
 static void check(HWND window, const char *label, int id, double x, double y)
 {
-    control(window, L"BUTTON", label, BS_AUTOCHECKBOX | WS_TABSTOP, id, x, y, 360, 22);
+    const double width = x < RIGHT_COLUMN ? RIGHT_COLUMN - x : 360;
+    control(window, L"BUTTON", label, BS_AUTOCHECKBOX | WS_TABSTOP, id, x, y, width, 22);
 }
 
 static void put(HWND window, int id, const char *text)
