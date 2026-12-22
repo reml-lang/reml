@@ -18031,6 +18031,12 @@ pub(crate) fn split_generic_type_token(token: &str) -> Option<(&str, Vec<String>
 fn infer_type_variable_binding(template: &str, actual: &str, variable: &str) -> Option<String> {
     let template = template.trim();
     let actual = actual.trim();
+    // A shared borrow of an owned argument keeps the argument's own type at the call site.
+    if let Some(referent) = template.strip_prefix('&') {
+        if !actual.starts_with('&') {
+            return infer_type_variable_binding(referent, actual, variable);
+        }
+    }
     if template == variable {
         return Some(actual.to_string());
     }

@@ -500,6 +500,14 @@ fn infer_call(
             is_extern: extern_binding.is_some(),
             dict_dispatch_call,
             skip_signature_unify,
+            self_receiver: resolved_impl
+                .as_ref()
+                .is_some_and(|implementation| implementation.has_receiver)
+                || (resolved_receiver_ty.is_some()
+                    && (dict_dispatch_call
+                        || qualified_call.as_ref().is_some_and(|call| {
+                            matches!(call.kind, super::super::typed::QualifiedCallKind::TypeMethod)
+                        }))),
         },
         state,
     );

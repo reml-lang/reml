@@ -2503,7 +2503,7 @@ impl TypecheckDriver {
                 context: function_context,
                 loop_context: &mut function_loop_context,
             };
-            let typed_body = infer_function(function, generic_map_ref, &mut infer_state);
+            let typed_body = infer_function(function, generic_map_ref, None, &mut infer_state);
 
             all_constraints.append(&mut constraints);
 
@@ -2920,7 +2920,7 @@ impl TypecheckDriver {
                     type_from_annotation_with_alias_args(
                         annotation,
                         generic_map_ref,
-                        None,
+                        Some(&alias_args),
                         &env,
                         &mut violations,
                     )
@@ -3004,7 +3004,12 @@ impl TypecheckDriver {
                     }
                     infer_state.context = function_context;
                 }
-                let typed_body = infer_function(function, generic_map_ref, &mut infer_state);
+                let typed_body = infer_function(
+                    function,
+                    generic_map_ref,
+                    Some(&alias_args),
+                    &mut infer_state,
+                );
                 all_constraints.append(&mut constraints);
 
                 let substitution = solver.substitution().clone();
@@ -5177,6 +5182,8 @@ fn extend_impl_associated_type_aliases(
             env,
             violations,
         ) {
+            // `Self.Item` in a method signature parses as the single name `Self::Item`.
+            alias_args.insert(format!("Self::{}", decl.name.name), resolved.clone());
             alias_args.insert(decl.name.name.clone(), resolved);
         }
     }
@@ -6032,6 +6039,7 @@ fn collect_trait_impl_index(
             &mut associated_types,
             &mut errors,
         );
+        associated_types.retain(|name, _| !name.starts_with("Self::"));
         if let (Some(heads), Some(requests)) = (comptime_heads.as_deref_mut(), requests) {
             let reads = head_reads.unwrap_or_default();
             heads.push(comptime::ComptimeImplHead {
@@ -7054,16 +7062,22 @@ fn collect_trait_method_impls(
                 }
                 _ => local_impl_id,
             };
+            // `&self` は `self: &Self` なので、借用の参照先を実装の対象と比べる。
             let has_receiver = first_parameter_type
-                .and_then(|annotation| {
-                    impl_target_label_from_annotation_with_generics(
-                        annotation,
-                        &receiver_generics,
-                        env,
-                        violations,
-                    )
+                .map(|annotation| match &annotation.kind {
+                    TypeKind::Ref { target, .. } => target.as_ref(),
+                    _ => annotation,
                 })
-                .is_some_and(|label| label == target_key)
+                .is_some_and(|annotation| {
+                    matches!(&annotation.kind, TypeKind::Ident { name } if name.name == "Self")
+                        || impl_target_label_from_annotation_with_generics(
+                            annotation,
+                            &receiver_generics,
+                            env,
+                            violations,
+                        )
+                        .is_some_and(|label| label == target_key)
+                })
                 || (first_parameter_type.is_none()
                     && env.lookup(function_name.as_str()).is_some_and(|binding| {
                         matches!(
@@ -7227,7 +7241,11 @@ fn insert_imported_trait_method_impls(
                         })
                         .is_some_and(|parameter| {
                             let mut solver = ConstraintSolver::new();
-                            solver.unify(parameter, head_target.clone()).is_ok()
+                            let receiver = match parameter {
+                                Type::Ref { target, .. } => *target,
+                                owned => owned,
+                            };
+                            solver.unify(receiver, head_target.clone()).is_ok()
                         })
                 })
             });
@@ -10341,6 +10359,20 @@ fn resolve_trait_method_impl(
     let prove_builtin =
         immutable::requirement_proof(env, context.where_trait_obligations, substitution);
     for candidate in targets.values().flatten() {
+        // A record value has no name of its own, so match it against the record an alias
+        // target stands for and then prove the goal for the declared target.
+        let target_ty = if matches!(target_ty, Type::Record { .. })
+            && ConstraintSolver::new()
+                .unify(
+                    expand_type_aliases(&candidate.head_target, env, &mut Vec::new()),
+                    target_ty.clone(),
+                )
+                .is_ok()
+        {
+            &candidate.head_target
+        } else {
+            target_ty
+        };
         let mut head_solver = ConstraintSolver::new();
         if head_solver
             .unify(candidate.head_target.clone(), target_ty.clone())
@@ -13337,6 +13369,7 @@ struct ExpectedLambdaSignature<'a> {
 fn infer_function(
     function: &Function,
     generic_map_ref: Option<&HashMap<String, TypeVariable>>,
+    alias_args: Option<&HashMap<String, Type>>,
     state: &mut InferState<'_, '_>,
 ) -> TypedExprDraft {
     let mut loop_context = LoopContextStack::default();
@@ -13347,9 +13380,13 @@ fn infer_function(
         .filter_map(|param| param.type_annotation.as_ref())
         .chain(function.ret_type.iter())
     {
-        if let Some(ty) =
-            type_from_annotation(annotation, generic_map_ref, state.env, state.violations)
-        {
+        if let Some(ty) = type_from_annotation_with_alias_args(
+            annotation,
+            generic_map_ref,
+            alias_args,
+            state.env,
+            state.violations,
+        ) {
             state
                 .stats
                 .type_application_observations
@@ -13378,7 +13415,13 @@ fn infer_function(
         body_result.ty = generator_type(state.solver.substitution().apply(yield_ty));
     }
     let declared_return_ty = function.ret_type.as_ref().and_then(|annot| {
-        type_from_annotation(annot, generic_map_ref, state.env, state.violations)
+        type_from_annotation_with_alias_args(
+            annot,
+            generic_map_ref,
+            alias_args,
+            state.env,
+            state.violations,
+        )
     });
     let propagate_boundary_ty = declared_return_ty
         .as_ref()

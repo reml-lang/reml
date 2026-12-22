@@ -17,6 +17,8 @@ pub(super) struct ParameterSignature<'a> {
     pub(super) is_extern: bool,
     pub(super) dict_dispatch_call: bool,
     pub(super) skip_signature_unify: bool,
+    /// The first argument is the receiver of a resolved inherent or trait method.
+    pub(super) self_receiver: bool,
 }
 pub(super) fn bind(
     expr: &Expr,
@@ -34,6 +36,7 @@ pub(super) fn bind(
         is_extern,
         dict_dispatch_call,
         skip_signature_unify,
+        self_receiver,
     } = signature;
     // Unify the callee with an arrow type to require a function.
     let callee_arrow = Type::arrow(param_types.to_vec(), result_type.clone())
@@ -134,6 +137,11 @@ pub(super) fn bind(
         .or_else(|| (!is_extern).then(|| shared_sum_borrow_target(&arg_result.ty, &expected, state)).flatten())
         .or_else(|| shared_ref_borrow_target(std_api_id, index, &arg_result.ty, &expected, state))
         .or_else(|| (!is_extern).then(|| shared_string_borrow_target(&arg_result.ty, &expected, state)).flatten())
+        .or_else(|| {
+            (self_receiver && index == 0)
+                .then(|| shared_receiver_borrow_target(&arg_result.ty, &expected, state))
+                .flatten()
+        })
         .or(foreign_borrow)
         .or(borrowed_slice.as_ref())
         .unwrap_or(param_ty);
@@ -324,6 +332,35 @@ fn shared_sum_borrow_target<'a>(
     );
     (proof(&immutable::identity(), target) == Some(true)
         && proof(&immutable::shareable_identity(), target) == Some(true))
+        .then_some(target)
+}
+
+// A `&self` method borrows its receiver for the duration of the call. As with owned sums,
+// only values that are immutable and shareable can be lent without changing representation.
+fn shared_receiver_borrow_target<'a>(
+    actual: &Type,
+    expected: &'a Type,
+    state: &InferState<'_, '_>,
+) -> Option<&'a Type> {
+    use super::super::super::immutable;
+
+    let Type::Ref { target, mutable: false } = expected else {
+        return None;
+    };
+    let actual = state.solver.substitution().apply(actual);
+    match actual {
+        Type::Ref { .. } => return None,
+        // A generic receiver is dispatched through its dictionary, whose method takes the value.
+        Type::Var(_) => return Some(target),
+        _ => {}
+    }
+    let proof = immutable::requirement_proof(
+        state.env,
+        state.context.where_trait_obligations,
+        state.solver.substitution(),
+    );
+    (proof(&immutable::identity(), &actual) == Some(true)
+        && proof(&immutable::shareable_identity(), &actual) == Some(true))
         .then_some(target)
 }
 

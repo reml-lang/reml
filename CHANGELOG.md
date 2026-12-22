@@ -16,3 +16,5 @@
 - [言語仕様書](spec/README.md)の規則から、受理・拒否の例と期待結果を参照できます。旧 ID と入力の関係を[適合例の一覧](tests/conformance/cases.json)に残しています。
 - 日常の検査と CI で使う[対象別のコマンド](dev/xtask/README.md)を追加しました。
 - `reml run --engine mir` と `reml_frontend` の起動を高速化しました。標準ライブラリ契約を呼び出しごとに組み立て直していたのをやめ、`hello` の起動が約 390 ms から約 35 ms になりました（出力は変わりません）。言語サーバーの試験も同様に短くなります。
+- trait の実装で `&self`、`Self`、`Self.Item` を trait と同じように書くと `typeclass.impl.signature_mismatch` で拒否されていたのを直しました。同じ診断の「実際」の署名に関数本体が混ざらないようにしました。
+- `&self` のメソッドを、値からそのまま `x.show()` や `P.show(x)` の形で呼べるようにしました（`int`・`string`・直和型・レコード・総称 impl・型引数経由）。AOT で総称型の借用引数を解決できなかった不具合と、impl 内で関連型を `Item` と書けなかった不具合も直しました。

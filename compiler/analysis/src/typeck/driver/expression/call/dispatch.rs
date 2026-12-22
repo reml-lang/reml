@@ -475,7 +475,9 @@ pub(in crate::typeck::driver) fn inherent_receiver_symbol(
             let Type::Arrow { parameters, .. } = &binding.scheme.ty else { return false };
             let Some(receiver) = parameters.first() else { return false };
             !receiver.free_type_variables().is_empty()
-                && ConstraintSolver::new().unify(receiver.clone(), ty.clone()).is_ok()
+                && ConstraintSolver::new()
+                    .unify(super::super::super::pattern_referent(receiver).clone(), ty.clone())
+                    .is_ok()
         })
         .map(str::to_owned)
         .collect::<Vec<_>>();
@@ -554,7 +556,11 @@ fn resolve_qualified(
                             .map(|target| (target, explicit_witness_arguments)),
                     )
                 }) {
-                    let actual_receiver = solver.substitution().apply(&first_arg.ty);
+                    // 借用したレシーバーは、参照先の型の実装を選ぶ。
+                    let actual_receiver = super::super::super::pattern_referent(
+                        &solver.substitution().apply(&first_arg.ty),
+                    )
+                    .clone();
                     let resolved = if let Some(explicit) = explicit_witness_target {
                         unify_with_span(
                             env,
@@ -649,6 +655,7 @@ fn resolve_qualified(
                         // Retaining the dictionary ABI preserves function value passing and keeps semantics stable
                         // when additional implementations become available.
                         *dict_dispatch_call = true;
+                        *resolved_receiver_ty = Some(resolved.clone());
                         if dict_dispatch_return.is_none() {
                             *dict_dispatch_return = lookup_trait_method_return_type(
                                 context.trait_method_impls,

@@ -170,7 +170,21 @@ impl ImplMethod<'_> {
 
     fn render(&self) -> String {
         match self {
-            Self::Function(function) => function.render(),
+            // `Function::render` appends the body; diagnostics compare signatures only.
+            Self::Function(function) => FunctionSignature {
+                name: function.name.clone(),
+                qualified_name: function.qualified_name.clone(),
+                generics: function.generics.clone(),
+                params: function.params.clone(),
+                varargs: false,
+                ret_type: function.ret_type.clone(),
+                where_clause: function.where_clause.clone(),
+                effect: function.effect.clone(),
+                is_async: function.is_async,
+                is_unsafe: function.is_unsafe,
+                span: function.span,
+            }
+            .render(),
             Self::Signature(signature) => signature.render(),
         }
     }
@@ -486,21 +500,25 @@ fn validate_impl_items(
                 .flat_map(|reference| reference.args.iter()),
         )
         .map(|(generic, argument)| (generic.name.clone(), argument.render()))
-        .chain(std::iter::once((
-            "Self".to_string(),
-            impl_decl.target.render(),
-        )))
         .collect::<HashMap<_, _>>();
+    // `Self` and associated types mean the same thing on both sides of the contract. The trait's
+    // type parameters are only substituted on the trait side: an impl may reuse their names.
+    let mut impl_substitution =
+        HashMap::from([("Self".to_string(), impl_decl.target.render())]);
+    trait_substitution.extend(impl_substitution.clone());
     for (name, contract) in &associated_type_contracts {
         let selected = associated_types
             .get(name)
             .map(|(ty, _)| *ty)
             .or(contract.default);
         if let Some(selected) = selected {
-            trait_substitution.insert(
-                name.clone(),
-                normalize_rendered_type(&selected.render(), &trait_substitution),
-            );
+            let selected = normalize_rendered_type(&selected.render(), &trait_substitution);
+            // The parser spells `Self.Item` as `Self::Item`.
+            let projection = format!("Self::{name}");
+            trait_substitution.insert(name.clone(), selected.clone());
+            trait_substitution.insert(projection.clone(), selected.clone());
+            impl_substitution.insert(name.clone(), selected.clone());
+            impl_substitution.insert(projection, selected);
         }
     }
 
@@ -517,9 +535,12 @@ fn validate_impl_items(
             }
             continue;
         };
-        if let Some((expected, actual)) =
-            signature_mismatch(contract.signature, method, &trait_substitution)
-        {
+        if let Some((expected, actual)) = signature_mismatch(
+            contract.signature,
+            method,
+            &trait_substitution,
+            &impl_substitution,
+        ) {
             issues.push(ConformanceIssue {
                 kind: ConformanceIssueKind::SignatureMismatch { expected, actual },
                 trait_name: trait_name.clone(),
@@ -584,7 +605,7 @@ fn validate_impl_items(
         }
         let expected =
             normalize_rendered_type(&contract.type_annotation.render(), &trait_substitution);
-        let actual = normalize_rendered_type(&actual_type.render(), &HashMap::new());
+        let actual = normalize_rendered_type(&actual_type.render(), &impl_substitution);
         if expected != actual {
             issues.push(ConformanceIssue {
                 kind: ConformanceIssueKind::AssociatedConstTypeMismatch { expected, actual },
@@ -632,18 +653,17 @@ fn validate_impl_items(
 fn signature_mismatch(
     expected: &FunctionSignature,
     actual: &ImplMethod<'_>,
-    base_substitution: &HashMap<String, String>,
+    base_trait_substitution: &HashMap<String, String>,
+    base_impl_substitution: &HashMap<String, String>,
 ) -> Option<(String, String)> {
-    let mut trait_substitution = base_substitution.clone();
+    let mut trait_substitution = base_trait_substitution.clone();
     for (index, generic) in expected.generics.iter().enumerate() {
         trait_substitution.insert(generic.name.clone(), format!("$M{index}"));
     }
-    let actual_substitution = actual
-        .generic_names()
-        .into_iter()
-        .enumerate()
-        .map(|(index, name)| (name.to_string(), format!("$M{index}")))
-        .collect::<HashMap<_, _>>();
+    let mut actual_substitution = base_impl_substitution.clone();
+    for (index, name) in actual.generic_names().into_iter().enumerate() {
+        actual_substitution.insert(name.to_string(), format!("$M{index}"));
+    }
     let expected_params = expected
         .params
         .iter()
@@ -718,9 +738,13 @@ fn normalize_rendered_type(rendered: &str, substitution: &HashMap<String, String
         }
         token.clear();
     };
-    for ch in rendered.chars() {
+    let mut chars = rendered.chars().peekable();
+    while let Some(ch) = chars.next() {
         if ch.is_alphanumeric() || ch == '_' || ch == '\'' {
             token.push(ch);
+        } else if ch == ':' && token == "Self" && chars.next_if_eq(&':').is_some() {
+            // `Self::Item` is a single projection, not `Self` followed by `Item`.
+            token.push_str("::");
         } else {
             flush(&mut token, &mut output);
             if !ch.is_whitespace() {

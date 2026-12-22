@@ -1928,3 +1928,177 @@ fn main() -> Int64 { Show.show(42) }
             .collect::<Vec<_>>()
     );
 }
+
+#[test]
+fn impl_method_may_spell_self_and_self_items_like_the_trait() {
+    let sources = [
+        // `&self` expands to `self: &Self` on both sides.
+        r#"
+type N = | N(Int64)
+trait P { fn show(&self) -> Int64; }
+impl P for N { fn show(&self) -> Int64 = 7 }
+fn main() -> Int64 { N(1).show() }
+"#,
+        r#"
+type R = {v: Int64}
+trait P { fn show(&self) -> Int64; }
+impl P for R { fn show(&self) -> Int64 = self.v }
+fn read(r: R) -> Int64 = r.show()
+fn main() -> Int64 { read({v: 7}) }
+"#,
+        r#"
+trait P { fn show(&self) -> Int64; }
+impl P for int { fn show(&self) -> Int64 = 7 }
+impl P for string { fn show(&self) -> Int64 = 7 }
+fn main() -> Int64 { 0 }
+"#,
+        r#"
+type N = | N(Int64)
+trait P { fn pick(a: Self, b: Self) -> Self; }
+impl P for N { fn pick(a: Self, b: Self) -> Self = b }
+fn main() -> Int64 { match P.pick(N(1), N(7)) with | N(v) -> v }
+"#,
+        r#"
+type N = | N(Int64)
+trait P { type Item; fn put(a: Self, x: Self.Item) -> Self.Item; }
+impl P for N { type Item = Int64; fn put(a: Self, x: Self.Item) -> Self.Item = x }
+fn main() -> Int64 { P.put(N(1), 7) }
+"#,
+        // The impl may also write out the types that `Self` and `Self.Item` stand for.
+        r#"
+type N = | N(Int64)
+trait P { type Item; fn put(a: Self, x: Self.Item) -> Self.Item; }
+impl P for N { type Item = Int64; fn put(a: N, x: Int64) -> Int64 = x }
+fn main() -> Int64 { P.put(N(1), 7) }
+"#,
+    ];
+
+    for source in sources {
+        let report = typecheck(source);
+        assert!(
+            report.violations.is_empty() && report.can_publish_mir(),
+            "{source}: {:?}",
+            report
+                .violations
+                .iter()
+                .map(|violation| (&violation.code, &violation.message))
+                .collect::<Vec<_>>()
+        );
+    }
+}
+
+#[test]
+fn impl_method_types_differing_from_self_are_rejected_without_printing_the_body() {
+    let cases = [
+        r#"
+type N = | N(Int64)
+trait P { fn put(a: Self, b: Self) -> Int64; }
+impl P for N { fn put(a: N, b: Int64) -> Int64 = 4242 }
+"#,
+        r#"
+type N = | N(Int64)
+trait P { fn show(&self) -> Int64; }
+impl P for N { fn show(self: Self) -> Int64 = 4242 }
+"#,
+        r#"
+type N = | N(Int64)
+trait P { fn show(&self) -> Int64; }
+impl P for N { fn show(self: &Int64) -> Int64 = 4242 }
+"#,
+        r#"
+type N = | N(Int64)
+trait P { type Item; fn get(a: Self) -> Self.Item; }
+impl P for N { type Item = Int64; fn get(a: Self) -> Bool = 4242 }
+"#,
+    ];
+
+    for case in cases {
+        let source = format!("{case}fn main() -> Int64 {{ 0 }}\n");
+        let report = typecheck(&source);
+        let mismatch = report
+            .violations
+            .iter()
+            .find(|violation| violation.code == "typeclass.impl.signature_mismatch")
+            .unwrap_or_else(|| panic!("{source}: expected a signature mismatch"));
+        assert!(!mismatch.message.contains("4242"), "{}", mismatch.message);
+        assert!(!report.can_publish_mir(), "{source} must fail closed");
+    }
+}
+
+#[test]
+fn ref_self_methods_accept_owned_receivers_in_both_call_forms() {
+    let sources = [
+        r#"
+trait P { fn show(&self) -> Int64; }
+impl P for int { fn show(&self) -> Int64 = 7 }
+impl P for string { fn show(&self) -> Int64 = self.len() }
+fn read(x: int, s: string) -> Int64 = x.show() + P.show(x) + s.show() + P.show(s)
+fn main() -> Int64 { read(1, "a") + 1.show() + P.show("a") }
+"#,
+        r#"
+type N = | N(Int64)
+trait P { fn show(&self) -> Int64; }
+impl P for N { fn show(&self) -> Int64 = 7 }
+fn main() -> Int64 { let n = N(1); n.show() + P.show(n) + P.show(N(2)) }
+"#,
+        r#"
+type Box<T> = | Box(T)
+trait P { fn show(&self) -> Int64; }
+impl<T> P for Box<T> { fn show(&self) -> Int64 = 7 }
+fn main() -> Int64 { Box(1).show() + P.show(Box(true)) }
+"#,
+        r#"
+type Box<T> = | Box(T)
+impl<T> Box<T> { fn show(&self) -> Int64 = 7 }
+fn main() -> Int64 { Box(1).show() }
+"#,
+        r#"
+type R = {v: Int64}
+trait P { fn show(&self) -> Int64; fn get(self: Self) -> Int64; }
+impl P for R { fn show(&self) -> Int64 = self.v fn get(self: Self) -> Int64 = self.v }
+fn main() -> Int64 { let r = {v: 7}; r.show() + P.show({v: 7}) + {v: 7}.show() + P.get({v: 7}) }
+"#,
+        r#"
+trait P<T> { fn show(&self) -> Int64; }
+impl P<int> for int { fn show(&self) -> Int64 = 7 }
+fn use_p<T>(x: T) -> Int64 where P<T> { x.show() + P.show(x) }
+fn main() -> Int64 { use_p(1) }
+"#,
+        r#"
+type N = | N(Int64)
+trait P { type Item; fn put(a: Self, x: Item) -> Item; }
+impl P for N { type Item = Int64; fn put(a: Self, x: Item) -> Item = x }
+fn main() -> Int64 { P.put(N(1), 7) }
+"#,
+    ];
+
+    for source in sources {
+        let report = typecheck(source);
+        assert!(
+            report.violations.is_empty() && report.can_publish_mir(),
+            "{source}: {:?}",
+            report
+                .violations
+                .iter()
+                .map(|violation| (&violation.code, &violation.message))
+                .collect::<Vec<_>>()
+        );
+    }
+}
+
+#[test]
+fn ref_self_methods_still_require_an_implementation_for_the_receiver() {
+    for call in ["P.show(true)", "true.show()", "P.show({w: 1})"] {
+        let source = format!(
+            r#"
+type R = {{v: Int64}}
+trait P {{ fn show(&self) -> Int64; }}
+impl P for int {{ fn show(&self) -> Int64 = 7 }}
+impl P for R {{ fn show(&self) -> Int64 = self.v }}
+fn main() -> Int64 {{ {call} }}
+"#
+        );
+        let report = typecheck(&source);
+        assert!(!report.can_publish_mir(), "{call} must fail closed");
+    }
+}
