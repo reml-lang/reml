@@ -11,10 +11,19 @@ typedef struct {
     unsigned down, up, commands, pointers, wheel;
     double scale;
 } log_state;
+static void pump(DWORD milliseconds)
+{
+    const ULONGLONG end = GetTickCount64() + milliseconds;
+    while (GetTickCount64() < end) {
+        MSG message;
+        while (PeekMessageW(&message, NULL, 0, 0, PM_REMOVE)) DispatchMessageW(&message);
+        Sleep(5);
+    }
+}
 static bool key(void *data, const wh_key *k)
 {
     log_state *log = data;
-    CHECK(k->native_code == VK_RIGHT && k->repeat == (log->down == 1));
+    CHECK(k->native_code == VK_RIGHT && k->repeat == (log->down >= 1));
     log->down++;
     return true;
 }
@@ -60,7 +69,9 @@ int main(void)
     CHECK(wh_input_set_key_release(in,release) == WH_OK);
     CHECK(wh_input_take_focus(in) == WH_OK);
     CHECK(wh_input_set_key_repeat(in,0,0) == WH_OK);
-    CHECK(wh_input_set_key_repeat(in,0.3,0.1) == WH_INVALID_ARGUMENT);
+    CHECK(wh_input_set_key_repeat(in,0.3,0) == WH_INVALID_ARGUMENT);
+    CHECK(wh_input_set_key_repeat(in,0.3,0.1) == WH_OK);
+    CHECK(wh_input_set_key_repeat(in,0,0) == WH_OK);
     CHECK(wh_input_set_cursor_areas(in,NULL,1) == WH_INVALID_ARGUMENT);
     SendMessageW(hwnd,WM_KEYDOWN,VK_RIGHT,1);
     SendMessageW(hwnd,WM_KEYUP,VK_RIGHT,0);
@@ -75,7 +86,23 @@ int main(void)
     SendMessageW(hwnd,WM_RBUTTONUP,0,MAKELPARAM(12,8));
     SendMessageW(hwnd,WM_MOUSEWHEEL,MAKEWPARAM(0,WHEEL_DELTA),0);
     CHECK(log.pointers == 3 && log.wheel == 1 && GetCapture() != hwnd);
+    /* With its own times the system's repetitions are dropped, and the library
+     * repeats after the delay until the key is released. */
+    CHECK(wh_input_set_key_repeat(in,0.05,0.02) == WH_OK);
+    log.down = 0;
+    log.up = 0;
+    SendMessageW(hwnd,WM_KEYDOWN,VK_RIGHT,1);
+    SendMessageW(hwnd,WM_KEYDOWN,VK_RIGHT,1L<<30);
+    CHECK(log.down == 1);
+    pump(200);
+    CHECK(log.down >= 3);
+    SendMessageW(hwnd,WM_KEYUP,VK_RIGHT,0);
+    pump(30); /* One may already have been posted. */
+    const unsigned stopped = log.down;
+    pump(100);
+    CHECK(log.down == stopped && log.up == 1);
     wh_input_destroy(in);
+    log.down = 2;
     SendMessageW(hwnd,WM_KEYDOWN,VK_RIGHT,1);
     CHECK(log.down == 2);
     CHECK(wh_window_destroy(window) == WH_OK);

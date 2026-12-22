@@ -76,7 +76,7 @@ done
 
 `windowhost::input` をリンクし、GUI スレッドで `wh_input_create` に窓を渡します。借用 HWND に入力用サブクラスを1つだけ取り付けます。閉鎖前に `wh_input_destroy` で外します。ポインターは DPI から論理座標に変換し、ドラッグ中は捕捉します。ホイールの単位は行です。
 
-編集コマンドがキーより先に通知されます。ゲームでキーを優先するときは `wh_input_set_key_priority` を真にし、`wh_input_set_key_release` で解放も登録します。反復は OS の設定に従います。キーの文字は補助情報で、本文の確定と変換は IME が担当します。`window_host_win32_input` が優先順、反復、解放、ドラッグ、ホイール、登録解除を試験します。
+編集コマンドがキーより先に通知されます。ゲームでキーを優先するときは `wh_input_set_key_priority` を真にし、`wh_input_set_key_release` で解放も登録します。反復は初期状態では OS の設定に従い、`wh_input_set_key_repeat` で開始までの時間と間隔を指定するとライブラリが反復します（IME が受け取るキーは OS の反復のままです）。キーの文字は補助情報で、本文の確定と変換は IME が担当します。`window_host_win32_input` が優先順、反復、解放、ドラッグ、ホイール、登録解除を試験します。
 
 ## 自前描画ホストの入力（macOS）
 

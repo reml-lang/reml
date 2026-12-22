@@ -19,6 +19,10 @@ struct wh_input {
     size_t count;
     unsigned dispatch_depth;
     bool first, disposed;
+    UINT delay, interval; /* Own repetition in milliseconds; zero for the system's. */
+    WPARAM held;          /* The key being repeated, or zero. */
+    LPARAM held_bits;
+    bool held_system;
 };
 
 static const unsigned slot;
@@ -88,6 +92,39 @@ static bool keyboard(wh_input *in, WPARAM vk, LPARAM bits, bool down)
     return !in->disposed && !in->first && in->callbacks.key && in->callbacks.key(in->data, &key);
 }
 
+/* A reserved bit of a key message's lParam marks the repetitions made here. */
+enum { OWN_REPEAT = 1 << 25 };
+
+static void stop_repeat(wh_input *in)
+{
+    if (in->held && in->hwnd) KillTimer(in->hwnd, (UINT_PTR)&slot);
+    in->held = 0;
+}
+
+/* True when a key press is the system's repetition and is not wanted. */
+static bool repeat_filter(wh_input *in, UINT msg, WPARAM vk, LPARAM bits)
+{
+    if (!in->delay || vk == VK_PROCESSKEY) return false; /* The input method's keys stay the system's. */
+    if (vk == VK_SHIFT || vk == VK_CONTROL || vk == VK_MENU) {
+        if (!(bits & (1L << 30))) stop_repeat(in);
+        return false;
+    }
+    if (bits & OWN_REPEAT) return false;
+    if (bits & (1L << 30)) {
+        /* The character the system translated it into goes with it. */
+        MSG waiting;
+        while (PeekMessageW(&waiting, in->hwnd, WM_CHAR, WM_DEADCHAR, PM_REMOVE)) {}
+        while (PeekMessageW(&waiting, in->hwnd, WM_SYSCHAR, WM_SYSDEADCHAR, PM_REMOVE)) {}
+        return true;
+    }
+    stop_repeat(in);
+    in->held = vk;
+    in->held_bits = bits;
+    in->held_system = msg == WM_SYSKEYDOWN;
+    SetTimer(in->hwnd, (UINT_PTR)&slot, in->delay, NULL);
+    return false;
+}
+
 static void cursor(wh_input *in)
 {
     POINT point;
@@ -114,9 +151,26 @@ static LRESULT handle(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR id, wh
         in->hwnd = NULL;
         break;
     case WM_SETFOCUS: case WM_KILLFOCUS:
+        stop_repeat(in);
         if (in->callbacks.focus) in->callbacks.focus(in->data, msg == WM_SETFOCUS);
         break;
+    case WM_TIMER:
+        if (wp != (WPARAM)&slot) break;
+        if (in->held) {
+            SetTimer(hwnd, (UINT_PTR)&slot, in->interval, NULL);
+            PostMessageW(hwnd, in->held_system ? WM_SYSKEYDOWN : WM_KEYDOWN, in->held,
+                         in->held_bits | (1L << 30) | OWN_REPEAT);
+        }
+        return 0;
+    case WM_ENTERMENULOOP:
+        stop_repeat(in);
+        break;
     case WM_KEYDOWN: case WM_SYSKEYDOWN: case WM_KEYUP: case WM_SYSKEYUP:
+        if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) {
+            if (repeat_filter(in, msg, wp, lp)) return 0;
+        } else if (wp == in->held) {
+            stop_repeat(in);
+        }
         if (keyboard(in, wp, lp, msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN)) return 0;
         break;
     case WM_SETCURSOR:
@@ -134,7 +188,7 @@ static LRESULT handle(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR id, wh
             (msg == WM_MOUSEMOVE && (wp & MK_MBUTTON)) ? WH_BUTTON_MIDDLE : WH_BUTTON_PRIMARY;
         double s = scale(hwnd);
         const wh_pointer pointer = {kind, GET_X_LPARAM(lp)/s, GET_Y_LPARAM(lp)/s, modifiers(), 1, button};
-        if (kind == WH_POINTER_DOWN) { SetFocus(hwnd); SetCapture(hwnd); }
+        if (kind == WH_POINTER_DOWN) { stop_repeat(in); SetFocus(hwnd); SetCapture(hwnd); }
         if (up && !(wp & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) && GetCapture() == hwnd)
             ReleaseCapture();
         if (!in->disposed) in->callbacks.pointer(in->data, &pointer);
@@ -219,7 +273,14 @@ wh_result wh_input_set_key_repeat(wh_input *in, double delay, double interval)
 {
     wh_result result = valid(in);
     if (result != WH_OK) return result;
-    return delay == 0 && interval == 0 ? WH_OK : WH_INVALID_ARGUMENT;
+    const bool off = delay == 0 && interval == 0;
+    if (!off && !(isfinite(delay) && isfinite(interval) && delay >= 0.001 && delay <= 60 &&
+                  interval >= 0.001 && interval <= 60))
+        return WH_INVALID_ARGUMENT;
+    stop_repeat(in);
+    in->delay = (UINT)(delay * 1000 + 0.5);
+    in->interval = (UINT)(interval * 1000 + 0.5);
+    return WH_OK;
 }
 
 wh_result wh_input_set_cursor_areas(wh_input *in, const wh_cursor_area *areas, size_t count)
@@ -245,6 +306,7 @@ wh_result wh_input_set_cursor_areas(wh_input *in, const wh_cursor_area *areas, s
 void wh_input_destroy(wh_input *in)
 {
     if (!in || in->disposed || in->thread != GetCurrentThreadId()) return;
+    stop_repeat(in);
     if (in->hwnd && !RemoveWindowSubclass(in->hwnd, dispatch, (UINT_PTR)&slot)) return;
     in->disposed = true;
     if (in->hwnd && GetCapture() == in->hwnd) ReleaseCapture();
