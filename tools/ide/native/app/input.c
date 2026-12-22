@@ -110,9 +110,9 @@ bool on_command(void *context, wh_command command, bool extend)
         editor_delete_selection(app->tab->ed);
         break;
     case WH_COMMAND_PASTE: {
-        libcocoa_ref string = libcocoa_pasteboard_read_text(libcocoa_pasteboard_general());
-        const char *text = string ? libcocoa_string_utf8(string) : NULL;
+        char *text = platform_clipboard_read();
         if (text) editor_paste(app->tab->ed, text);
+        free(text);
         break;
     }
     case WH_COMMAND_UNDO: editor_undo(app->tab->ed); break;

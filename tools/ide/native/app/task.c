@@ -1,7 +1,6 @@
 #include "task.h"
 
-#include <libcocoa/panels.h>
-#include <libcocoa/watch.h>
+#include "platform.h"
 
 #include <stdlib.h>
 
@@ -11,13 +10,13 @@ enum { CHUNK = 16 * 1024, CHUNKS = 4 };
 typedef struct {
     task *owner;
     pb_stream stream;
-    libcocoa_watch *watch;
+    platform_watch *watch;
 } reader;
 
 struct task {
     pb_process *process;
     reader readers[2];
-    libcocoa_watch *exit_watch;
+    platform_watch *exit_watch;
     task_callbacks callbacks;
     bool running, stop_requested;
     int references;     /* The owner and a pending enqueued check. */
@@ -34,7 +33,7 @@ static bool read_some(task *job, pb_stream stream)
         return true;
     }
     if (result != PB_AGAIN) {
-        libcocoa_watch_cancel(job->readers[stream].watch);
+        platform_watch_cancel(job->readers[stream].watch);
         job->readers[stream].watch = NULL;
     }
     return false;
@@ -49,10 +48,10 @@ static void readable(void *context)
 static void cancel_watches(task *job)
 {
     for (int i = 0; i < 2; ++i) {
-        libcocoa_watch_cancel(job->readers[i].watch);
+        platform_watch_cancel(job->readers[i].watch);
         job->readers[i].watch = NULL;
     }
-    libcocoa_watch_cancel(job->exit_watch);
+    platform_watch_cancel(job->exit_watch);
     job->exit_watch = NULL;
 }
 
@@ -99,11 +98,10 @@ task *task_start(const char *const *argv, const char *directory, const task_call
     job->references = 2;
     for (pb_stream stream = PB_STDOUT; stream <= PB_STDERR; ++stream) {
         job->readers[stream] = (reader){job, stream, NULL};
-        job->readers[stream].watch = libcocoa_watch_readable(pb_descriptor(job->process, stream), readable,
-                                                             &job->readers[stream]);
+        job->readers[stream].watch = platform_watch_output(job->process, stream, readable, &job->readers[stream]);
     }
-    job->exit_watch = libcocoa_watch_exit(pb_id(job->process), exited, job);
-    libcocoa_enqueue_main(check_exit, job);
+    job->exit_watch = platform_watch_exit(job->process, exited, job);
+    platform_enqueue(check_exit, job);
     return job;
 }
 

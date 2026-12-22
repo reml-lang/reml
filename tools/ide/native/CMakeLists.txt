@@ -1,5 +1,15 @@
 cmake_minimum_required(VERSION 3.26)
-project(reml_ide LANGUAGES C CXX OBJC)
+if(CMAKE_HOST_WIN32)
+    project(reml_ide LANGUAGES C CXX)
+else()
+    project(reml_ide LANGUAGES C CXX OBJC)
+endif()
+
+if(WIN32)
+    # The port is in progress: only the parts that need no window build so far.
+    include(cmake/WindowsCore.cmake)
+    return()
+endif()
 
 if(NOT APPLE)
     message(FATAL_ERROR "The native IDE currently builds on macOS.")
@@ -20,8 +30,8 @@ add_library(yyjson STATIC third_party/yyjson/yyjson.c)
 target_include_directories(yyjson PUBLIC third_party/yyjson)
 
 add_library(ide_editor STATIC app/editor.c app/document.c app/file.c app/highlight.c app/output.c app/task.c
-    app/complete.c app/explorer.c app/lsp.c app/problems.c app/rows.c app/disk.c app/watcher.c
-    app/settings.c app/settings_window.c app/theme.c app/scrollbar.c app/search.c
+    app/complete.c app/explorer.c app/lsp.c app/lsp_position.c app/problems.c app/rows.c app/disk.c app/watcher.c
+    app/platform/macos.c app/settings.c app/settings_window.c app/theme.c app/scrollbar.c app/search.c
     app/findbar.c app/tabs.c app/session.c app/finder.c app/palette.c app/fileops.c app/pathset.c app/tree_model.c)
 target_include_directories(ide_editor PUBLIC app)
 target_link_libraries(ide_editor PUBLIC
@@ -109,7 +119,7 @@ get_filename_component(ide_reml_cli "${CMAKE_CURRENT_SOURCE_DIR}/../../../tools/
     ABSOLUTE)
 set(IDE_REML_CLI "${ide_reml_cli}" CACHE FILEPATH "The reml command the IDE runs by default")
 
-add_executable(reml-ide MACOSX_BUNDLE app/main.c app/menus.c app/context_menu.c app/tree_view.c app/box.c app/find.c app/analysis.c app/documents.c app/selftest.c app/view.c app/input.c app/settings_apply.c app/tree_sync.c app/edit_commands.c app/keys.c app/input_source.c app/vim.c app/emacs.c)
+add_executable(reml-ide MACOSX_BUNDLE app/platform/macos_png.c app/main.c app/menus.c app/context_menu.c app/tree_view.c app/box.c app/find.c app/analysis.c app/documents.c app/selftest.c app/view.c app/input.c app/settings_apply.c app/tree_sync.c app/edit_commands.c app/keys.c app/input_source.c app/vim.c app/emacs.c)
 target_compile_definitions(reml-ide PRIVATE IDE_REML_CLI="${IDE_REML_CLI}" IDE_REML_LSP="${IDE_REML_LSP}")
 target_link_libraries(reml-ide PRIVATE ide_editor uicomponents::core windowhost::windowhost libcocoa::libcocoa
     filedialogbridge::filedialogbridge "-framework ImageIO" "-framework Carbon")

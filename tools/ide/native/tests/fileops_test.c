@@ -2,13 +2,18 @@
 #include "fileops.h"
 
 #include <errno.h>
-#include <ftw.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include "test_win32.h"
+#else
+#include <ftw.h>
+#include <limits.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 static int failures;
 #define CHECK(condition)                                                        \
@@ -19,6 +24,7 @@ static int failures;
         }                                                                       \
     } while (0)
 
+#ifndef _WIN32
 static int remove_one(const char *path, const struct stat *info, int flag, struct FTW *where)
 {
     (void)info;
@@ -26,6 +32,7 @@ static int remove_one(const char *path, const struct stat *info, int flag, struc
     (void)where;
     return remove(path);
 }
+#endif
 
 static void write_text(const char *path, const char *text)
 {
@@ -69,8 +76,17 @@ int main(void)
           !strcmp(fileops_relative("/a", "/ab/c"), "/ab/c") && !strcmp(fileops_relative("/a", "/a"), ".") &&
           !strcmp(fileops_relative(NULL, "/x"), "/x"));
 
+#ifdef _WIN32
+    CHECK(fileops_name_problem("a\\b") && fileops_name_problem("a:b") && fileops_name_problem("a.") &&
+          fileops_name_problem("nul") && fileops_name_problem("Com1.txt") && !fileops_name_problem("console"));
+    fileops_parent("C:/a", text, sizeof(text));
+    CHECK(!strcmp(text, "C:/"));
+    char root[PATH_MAX];
+    if (!test_folder(root)) return 2;
+#else
     char root[] = "/private/tmp/ide-fileops-XXXXXX";
     if (!mkdtemp(root)) return 2;
+#endif
     char one[PATH_MAX], two[PATH_MAX], three[PATH_MAX];
 
     snprintf(one, sizeof(one), "%s/a.txt", root);
@@ -104,7 +120,8 @@ int main(void)
     char buffer[64];
     CHECK(!strcmp(read_text(two, buffer, sizeof(buffer)), "hello"));
     CHECK(!strcmp(read_text(one, buffer, sizeof(buffer)), "other"));
-    CHECK(fileops_move(two, "/private/tmp/ide-fileops-missing-dir/x") != 0 && fileops_exists(two));
+    snprintf(three, sizeof(three), "%s/missing-dir/x", root);
+    CHECK(fileops_move(two, three) != 0 && fileops_exists(two));
 
     /* A folder goes into another, not into itself. */
     snprintf(one, sizeof(one), "%s/dir", root);
@@ -128,7 +145,22 @@ int main(void)
     snprintf(two, sizeof(two), "%s/b copy.txt", root);
     CHECK(fileops_copy(one, two) == 0 && !strcmp(read_text(two, buffer, sizeof(buffer)), "hello"));
 
+#ifdef _WIN32
+    /* Japanese names, and renaming only the case of a name. */
+    snprintf(one, sizeof(one), "%s/日本語", root);
+    snprintf(two, sizeof(two), "%s/日本語 copy", root);
+    CHECK(fileops_create_folder(one) == 0);
+    snprintf(three, sizeof(three), "%s/日本語/中.txt", root);
+    CHECK(fileops_create_file(three) == 0 && fileops_copy(one, two) == 0);
+    snprintf(three, sizeof(three), "%s/日本語 copy/中.txt", root);
+    CHECK(fileops_exists(three));
+    snprintf(one, sizeof(one), "%s/b.txt", root);
+    snprintf(two, sizeof(two), "%s/B.txt", root);
+    CHECK(fileops_move(one, two) == 0 && !strcmp(read_text(two, buffer, sizeof(buffer)), "hello"));
+    test_remove_tree(root);
+#else
     nftw(root, remove_one, 16, FTW_DEPTH | FTW_PHYS);
+#endif
     if (failures) fprintf(stderr, "%d failures\n", failures);
     return failures ? 1 : 0;
 }

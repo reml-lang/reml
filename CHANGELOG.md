@@ -4,6 +4,8 @@
 
 ## 未リリース
 
+- [軽量 IDE](tools/ide/native/README.md#windows移植中) の Windows 版（移植中）を追加しました。編集、タブ、ファイル一覧、検索と置換、実行と検査、言語サーバー、設定、Vim / Emacs が使えます。支援技術にはファイル一覧、タブ、検索欄を公開しますが、本文は公開していません。
+- `libwindowhost` の Windows 版で独自のキー反復を指定できるようにし、`libuisurface` の Windows 版の描画のちらつきを直しました。
 - 公開 CLI とデバッガのビルド・試験の入口を [tools/reml](tools/reml/README.md) に移しました。CLI の実行ファイル名は `reml` です。
 - [構文解析](compiler/syntax/README.md)、[意味解析](compiler/analysis/README.md)、[整形](tools/fmt/README.md)、[言語サーバー](tools/lsp/README.md)を個別に検査できます。
 - [標準ライブラリ](libraries/std/README.md)の各分野から宣言、実装、適合例をたどれます。言語サーバーは `std.parse.run` などの補完候補に公開署名と実行方式ごとの対応状況を表示します。

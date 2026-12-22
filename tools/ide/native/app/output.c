@@ -91,6 +91,17 @@ static const char *numbers(const char *text, size_t *line, size_t *column)
     return end;
 }
 
+/* Where a path starts: at a slash, or on Windows also at a drive. */
+static bool absolute_path(const char *at)
+{
+    if (*at == '/') return true;
+#ifdef _WIN32
+    return ((*at >= 'A' && *at <= 'Z') || (*at >= 'a' && *at <= 'z')) && at[1] == ':' && (at[2] == '/' || at[2] == '\\');
+#else
+    return false;
+#endif
+}
+
 bool output_location(const char *text, char *path, size_t path_size, size_t *line, size_t *column)
 {
     const char *start = text;
@@ -99,11 +110,12 @@ bool output_location(const char *text, char *path, size_t path_size, size_t *lin
     if (arrow) {
         start += 4;
     } else {
-        const char *separator = strstr(start, ": /");
+        const char *separator = strstr(start, ": ");
+        while (separator && !absolute_path(separator + 2)) separator = strstr(separator + 1, ": ");
         if (!separator || memchr(start, ' ', (size_t)(separator - start))) return false;
         start = separator + 2;
     }
-    if (*start != '/') return false;
+    if (!absolute_path(start)) return false;
     for (const char *colon = strchr(start, ':'); colon; colon = strchr(colon + 1, ':')) {
         const char *end = numbers(colon, line, column);
         if (!end || (arrow ? *end != '\0' : *end != ':')) continue;

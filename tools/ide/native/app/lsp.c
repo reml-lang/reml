@@ -1,6 +1,6 @@
 #include "lsp.h"
 
-#include <libcocoa/watch.h>
+#include "platform.h"
 #include <processbridge/processbridge.h>
 #include <yyjson.h>
 
@@ -14,7 +14,7 @@ typedef struct { char *data; size_t length, capacity; } buffer;
 
 struct lsp {
     pb_process *process;
-    libcocoa_watch *output_watch, *error_watch, *input_watch;
+    platform_watch *output_watch, *error_watch, *input_watch;
     lsp_callbacks callbacks;
     buffer in, out;
     size_t sent;            /* Bytes of out already written. */
@@ -55,26 +55,6 @@ static bool append(buffer *into, const char *bytes, size_t length)
     into->length += length;
     into->data[into->length] = '\0';
     return true;
-}
-
-size_t lsp_byte_of(const char *line, size_t length, uint32_t character)
-{
-    size_t at = 0;
-    for (uint32_t units = 0; at < length && units < character;) {
-        units += (unsigned char)line[at] >= 0xf0 ? 2 : 1;
-        do ++at; while (at < length && ((unsigned char)line[at] & 0xc0) == 0x80);
-    }
-    return at;
-}
-
-uint32_t lsp_character_of(const char *line, size_t offset)
-{
-    uint32_t units = 0;
-    for (size_t i = 0; i < offset; ++i) {
-        const unsigned char byte = (unsigned char)line[i];
-        if ((byte & 0xc0) != 0x80) units += byte >= 0xf0 ? 2 : 1;
-    }
-    return units;
 }
 
 /* The byte offset of a position in a whole text, clipped to it. */
@@ -217,9 +197,17 @@ static char *file_uri(const char *path)
     if (!uri) return NULL;
     memcpy(uri, "file://", 7);
     size_t at = 7;
+#ifdef _WIN32
+    /* A drive is file:///C:/..., the colon left as it is. */
+    const bool drive = path[0] && path[1] == ':';
+    if (drive) uri[at++] = '/';
+#endif
     for (const unsigned char *in = (const unsigned char *)path; *in; ++in) {
-        const bool plain = (*in >= 'a' && *in <= 'z') || (*in >= 'A' && *in <= 'Z') ||
-                           (*in >= '0' && *in <= '9') || strchr("-._~/", *in);
+        bool plain = (*in >= 'a' && *in <= 'z') || (*in >= 'A' && *in <= 'Z') ||
+                     (*in >= '0' && *in <= '9') || strchr("-._~/", *in);
+#ifdef _WIN32
+        plain = plain || (drive && in == (const unsigned char *)path + 1);
+#endif
         if (plain) {
             uri[at++] = (char)*in;
         } else {
@@ -245,9 +233,9 @@ static void release(lsp *client)
 static void shut(lsp *client)
 {
     client->dead = true;
-    libcocoa_watch_cancel(client->output_watch);
-    libcocoa_watch_cancel(client->error_watch);
-    libcocoa_watch_cancel(client->input_watch);
+    platform_watch_cancel(client->output_watch);
+    platform_watch_cancel(client->error_watch);
+    platform_watch_cancel(client->input_watch);
     client->output_watch = client->error_watch = client->input_watch = NULL;
     pb_destroy(client->process);
     client->process = NULL;
@@ -277,8 +265,7 @@ static void flush(lsp *client)
             client->sent += count;
         } else if (result == PB_OK || result == PB_AGAIN) {
             if (!client->input_watch) {
-                client->input_watch = libcocoa_watch_writable(pb_input_descriptor(client->process),
-                                                              write_out, client);
+                client->input_watch = platform_watch_input(client->process, write_out, client);
             }
             return;
         } else {
@@ -287,7 +274,7 @@ static void flush(lsp *client)
         }
     }
     client->out.length = client->sent = 0;
-    libcocoa_watch_cancel(client->input_watch);
+    platform_watch_cancel(client->input_watch);
     client->input_watch = NULL;
 }
 
@@ -635,7 +622,7 @@ static void drain_errors(void *context)
     char chunk[CHUNK];
     size_t count;
     if (pb_read(client->process, PB_STDERR, chunk, sizeof(chunk), &count) == PB_END) {
-        libcocoa_watch_cancel(client->error_watch);
+        platform_watch_cancel(client->error_watch);
         client->error_watch = NULL;
     }
 }
@@ -651,8 +638,8 @@ lsp *lsp_start(const char *const *argv, const char *directory, const lsp_callbac
         return NULL;
     }
     client->callbacks = *callbacks;
-    client->output_watch = libcocoa_watch_readable(pb_descriptor(client->process, PB_STDOUT), readable, client);
-    client->error_watch = libcocoa_watch_readable(pb_descriptor(client->process, PB_STDERR), drain_errors, client);
+    client->output_watch = platform_watch_output(client->process, PB_STDOUT, readable, client);
+    client->error_watch = platform_watch_output(client->process, PB_STDERR, drain_errors, client);
 
     yyjson_mut_val *params;
     client->next_id = 1;

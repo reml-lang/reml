@@ -2,7 +2,11 @@
 
 #include "fileops.h"
 
+#ifdef _WIN32
+#include "platform_win32.h" /* PATH_MAX */
+#else
 #include <limits.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +15,8 @@ char *join_path(const char *folder, const char *name)
 {
     const size_t size = strlen(folder) + strlen(name) + 2;
     char *path = malloc(size);
-    if (path) snprintf(path, size, "%s%s%s", folder, strcmp(folder, "/") ? "/" : "", name);
+    const size_t end = strlen(folder);
+    if (path) snprintf(path, size, "%s%s%s", folder, end && folder[end - 1] == '/' ? "" : "/", name);
     return path;
 }
 

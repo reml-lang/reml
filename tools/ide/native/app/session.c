@@ -3,7 +3,6 @@
 
 #include <yyjson.h>
 
-#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -11,10 +10,120 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#ifdef _WIN32
+#include "platform_win32.h"
+#include <windows.h>
+#include <io.h>
+#include <process.h>
+
+/* The few system calls this file makes, over UTF-8 paths. The lock is held on a
+ * file that other instances open too, and goes with the process like flock does. */
+enum { LOCK_EX = 2, LOCK_NB = 4 };
+#define O_CLOEXEC 0
+#define F_OK 0
+#define access(path, mode) stat_exists(path)
+typedef long long ssize_t;
+struct stat {
+    time_t st_mtime;
+    struct timespec st_mtimespec;
+};
+
+static int mkdir_utf8(const char *path)
+{
+    wchar_t *wide = win_wide(path);
+    const bool made = wide && CreateDirectoryW(wide, NULL);
+    const DWORD attributes = wide ? GetFileAttributesW(wide) : INVALID_FILE_ATTRIBUTES;
+    free(wide);
+    if (made) return 0;
+    errno = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) ? EEXIST : EACCES;
+    return -1;
+}
+
+static int unlink_utf8(const char *path)
+{
+    wchar_t *wide = win_wide(path);
+    const bool done = wide && DeleteFileW(wide);
+    free(wide);
+    return done ? 0 : -1;
+}
+
+static int rmdir_utf8(const char *path)
+{
+    wchar_t *wide = win_wide(path);
+    const bool done = wide && RemoveDirectoryW(wide);
+    free(wide);
+    return done ? 0 : -1;
+}
+
+static int rename_utf8(const char *from, const char *to)
+{
+    wchar_t *a = win_wide(from), *b = win_wide(to);
+    const bool done = a && b && MoveFileExW(a, b, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+    free(a);
+    free(b);
+    return done ? 0 : -1;
+}
+
+static int stat_utf8(const char *path, struct stat *out)
+{
+    wchar_t *wide = win_wide(path);
+    WIN32_FILE_ATTRIBUTE_DATA data;
+    const bool found = wide && GetFileAttributesExW(wide, GetFileExInfoStandard, &data);
+    free(wide);
+    if (!found) return -1;
+    /* 100 ns steps from 1601 to seconds and nanoseconds from 1970. */
+    const unsigned long long ticks = ((unsigned long long)data.ftLastWriteTime.dwHighDateTime << 32) |
+                                     data.ftLastWriteTime.dwLowDateTime;
+    const unsigned long long since = ticks - 116444736000000000ull;
+    out->st_mtime = (time_t)(since / 10000000ull);
+    out->st_mtimespec.tv_sec = out->st_mtime;
+    out->st_mtimespec.tv_nsec = (long)(since % 10000000ull) * 100;
+    return 0;
+}
+
+static int stat_exists(const char *path)
+{
+    struct stat info;
+    return stat_utf8(path, &info);
+}
+
+static int open_utf8(const char *path, int flags)
+{
+    wchar_t *wide = win_wide(path);
+    const DWORD access = (flags & O_WRONLY) ? GENERIC_WRITE : GENERIC_READ | GENERIC_WRITE;
+    const HANDLE handle = wide ? CreateFileW(wide, access, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                             NULL, (flags & O_TRUNC) ? CREATE_ALWAYS : OPEN_ALWAYS,
+                                             FILE_ATTRIBUTE_NORMAL, NULL)
+                               : INVALID_HANDLE_VALUE;
+    free(wide);
+    if (handle == INVALID_HANDLE_VALUE) return -1;
+    const int descriptor = _open_osfhandle((intptr_t)handle, _O_BINARY);
+    if (descriptor < 0) CloseHandle(handle);
+    return descriptor;
+}
+
+static int flock_utf8(int descriptor, int how)
+{
+    OVERLAPPED at = {0};
+    return LockFileEx((HANDLE)_get_osfhandle(descriptor),
+                      LOCKFILE_EXCLUSIVE_LOCK | ((how & LOCK_NB) ? LOCKFILE_FAIL_IMMEDIATELY : 0), 0, 1, 0, &at)
+        ? 0 : -1;
+}
+
+#define mkdir(path, mode) mkdir_utf8(path)
+#define unlink(path) unlink_utf8(path)
+#define rmdir(path) rmdir_utf8(path)
+#define rename(from, to) rename_utf8(from, to)
+#define stat(path, info) stat_utf8(path, info)
+#define open(path, flags, mode) open_utf8(path, flags)
+#define flock(descriptor, how) flock_utf8(descriptor, how)
+#else
+#include <dirent.h>
 #include <sys/file.h>
 #include <sys/stat.h>
-#include <time.h>
 #include <unistd.h>
+#endif
 
 /* <directory>/sessions/<name>/lock, session.json and <tab>-<version>.txt */
 
@@ -118,6 +227,9 @@ void session_close(session *s)
     for (size_t i = 0; i < s->adopted_count; ++i) release_orphan(&s->adopted[i]);
     if (!s->written && s->own[0]) remove_folder(s->own); /* Nothing was kept in it. */
     if (s->lock >= 0) close(s->lock);
+#ifdef _WIN32
+    if (!s->written && s->own[0]) rmdir(s->own); /* An open file keeps its folder. */
+#endif
     free(s);
 }
 
@@ -282,6 +394,11 @@ bool session_write(session *s, const tabs *list, const tab *active, const char *
             } else if (make_folders(s->unrecovered)) {
                 char to[PATH_MAX];
                 const char *name = strrchr(s->adopted[i].path, '/');
+#ifdef _WIN32
+                /* A folder with an open file in it cannot be moved. */
+                if (s->adopted[i].lock >= 0) close(s->adopted[i].lock);
+                s->adopted[i].lock = -1;
+#endif
                 if (name && join(to, s->unrecovered, name + 1)) rename(s->adopted[i].path, to);
             }
             release_orphan(&s->adopted[i]);
@@ -294,6 +411,28 @@ bool session_write(session *s, const tabs *list, const tab *active, const char *
 }
 
 /* --- Restoring --- */
+
+static yyjson_doc *read_manifest(const char *path)
+{
+#ifdef _WIN32
+    /* yyjson opens the file with the ANSI code page. */
+    wchar_t *wide = win_wide(path);
+    FILE *in = wide ? _wfopen(wide, L"rb") : NULL;
+    free(wide);
+    if (!in) return NULL;
+    yyjson_doc *doc = NULL;
+    fseek(in, 0, SEEK_END);
+    const long size = ftell(in);
+    char *bytes = size >= 0 ? malloc((size_t)size + 1) : NULL;
+    rewind(in);
+    if (bytes && fread(bytes, 1, (size_t)size, in) == (size_t)size) doc = yyjson_read(bytes, (size_t)size, 0);
+    free(bytes);
+    fclose(in);
+    return doc;
+#else
+    return yyjson_read_file(path, 0, NULL, NULL);
+#endif
+}
 
 /* Locks and reads what ended instances left, oldest first. */
 static void adopt(session *s)
@@ -317,7 +456,7 @@ static void adopt(session *s)
             continue;
         }
         one.written = info.st_mtimespec;
-        one.manifest = yyjson_read_file(path, 0, NULL, NULL);
+        one.manifest = read_manifest(path);
         yyjson_val *root = one.manifest ? yyjson_doc_get_root(one.manifest) : NULL;
         one.failed = yyjson_get_int(yyjson_obj_get(root, "version")) != FORMAT ||
                      !yyjson_is_arr(yyjson_obj_get(root, "tabs"));

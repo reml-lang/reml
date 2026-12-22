@@ -299,10 +299,18 @@ int main(int argc, char **argv)
     if (argc < 2) { fprintf(stderr, "usage: vim_test CASES | --run TEXT KEYS\n"); return 2; }
     FILE *file = fopen(argv[1], "r");
     if (!file) { fprintf(stderr, "cannot open %s\n", argv[1]); return 2; }
+#ifdef _WIN32 /* No getline. The longest case line is far shorter than this. */
+    static char line[1 << 16];
+#else
     char *line = NULL;
     size_t capacity = 0;
+#endif
     int checked = 0, failed = 0, skipped = 0;
+#ifdef _WIN32
+    while (fgets(line, sizeof(line), file)) {
+#else
     while (getline(&line, &capacity, file) > 0) {
+#endif
         size_t n = strlen(line);
         while (n && (line[n - 1] == '\n' || line[n - 1] == '\r')) line[--n] = 0;
         if (!n || line[0] == '#') continue;
@@ -337,7 +345,9 @@ int main(int argc, char **argv)
         free(expected);
         free(o.text);
     }
+#ifndef _WIN32
     free(line);
+#endif
     fclose(file);
     printf("%d cases, %d failed%s\n", checked, failed, skipped ? " (some lines skipped)" : "");
     return failed ? 1 : 0;

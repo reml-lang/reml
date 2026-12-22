@@ -1,10 +1,16 @@
 #include "explorer.h"
 
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include "platform_win32.h"
+#else
+#include <dirent.h>
+#include <strings.h>
 #include <sys/stat.h>
+#endif
 
 enum { ENTRY_LIMIT = 5000 };
 
@@ -87,8 +93,13 @@ static bool read_folder(explorer *files, uic_item item)
         bool is_folder = next->d_type == DT_DIR;
         if (next->d_type == DT_LNK || next->d_type == DT_UNKNOWN) {
             char *full = join(path, next->d_name);
+#ifdef _WIN32
+            win_info info;
+            is_folder = full && !win_stat(full, &info) && info.folder;
+#else
             struct stat info;
             is_folder = full && !stat(full, &info) && S_ISDIR(info.st_mode);
+#endif
             free(full);
         }
         entries[count] = (entry){strdup(next->d_name), is_folder};

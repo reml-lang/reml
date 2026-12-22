@@ -19,7 +19,7 @@ static void send_text(app_state *app)
 static void change_settled(void *context)
 {
     app_state *app = context;
-    libcocoa_watch_cancel(app->change_timer);
+    platform_cancel(app->change_timer);
     app->change_timer = NULL;
     /* A composition ends in another change, which schedules again. */
     if (!editor_document(app->tab->ed)->composing && analysable(app)) send_text(app);
@@ -33,8 +33,8 @@ void schedule_analysis(app_state *app)
     app->tab->seen_version = doc->text_version;
     problems_clear_check(app->tab->found); /* It was about the saved text. */
     if (!app->server || !analysable(app)) return;
-    libcocoa_watch_cancel(app->change_timer);
-    app->change_timer = libcocoa_watch_after(CHANGE_DELAY, change_settled, app);
+    platform_cancel(app->change_timer);
+    app->change_timer = platform_after(CHANGE_DELAY, change_settled, app);
 }
 
 static void server_diagnostics(void *context, const lsp_diagnostic *list, size_t count)
@@ -165,7 +165,7 @@ void analyse_document(app_state *app)
     /* The server answers anew. What the check found stays with the tab. */
     problems_set_server(app->tab->found, NULL, 0, editor_document(app->tab->ed));
     dismiss(app);
-    libcocoa_watch_cancel(app->change_timer);
+    platform_cancel(app->change_timer);
     app->change_timer = NULL;
     app->tab->seen_version = editor_document(app->tab->ed)->text_version;
     if (!analysable(app)) {
@@ -199,7 +199,7 @@ void start_analysis(app_state *app)
 
 void stop_analysis(app_state *app)
 {
-    libcocoa_watch_cancel(app->change_timer);
+    platform_cancel(app->change_timer);
     app->change_timer = NULL;
     dismiss(app);
     lsp_destroy(app->server);
@@ -232,7 +232,7 @@ void suggest(app_state *app)
             doc_visible_copy(doc, start, caret, text);
             const lsp_position position = {(uint32_t)line, lsp_character_of(text, caret - start)};
             free(text);
-            libcocoa_watch_cancel(app->change_timer);
+            platform_cancel(app->change_timer);
             app->change_timer = NULL;
             send_text(app);
             app->suggest_waiting = true;
@@ -263,7 +263,7 @@ static bool ready_to_ask(app_state *app)
         return false;
     }
     if (app->change_timer) { /* Typing the server has not been told about. */
-        libcocoa_watch_cancel(app->change_timer);
+        platform_cancel(app->change_timer);
         app->change_timer = NULL;
         send_text(app);
     }

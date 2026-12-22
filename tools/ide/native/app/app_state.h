@@ -21,18 +21,17 @@
 #include <windowhost/macos.h>
 #include <windowhost/macos_input.h>
 
-#include <ImageIO/ImageIO.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
 #include <sys/stat.h>
-#include <sys/sysctl.h>
 #include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
+#include "platform.h"
 #include "complete.h"
 #include "emacs.h"
 #include "disk.h"
@@ -91,7 +90,7 @@ typedef struct {
     tabs *tabs;
     tab *tab;                    /* The active one. */
     session *keep;               /* NULL when nothing is kept between starts. */
-    libcocoa_watch *keep_timer;
+    platform_timer *keep_timer;
     bool keep_failed;
     tab *kept_active;            /* The one shown when quitting began. */
     ide_settings settings;
@@ -112,7 +111,8 @@ typedef struct {
     ime_context *ime;
 
     watcher *watch;              /* Changes made by other programs. */
-    libcocoa_watch *watch_source, *watch_timer;
+    libcocoa_watch *watch_source;
+    platform_timer *watch_timer;
     bool file_changed, folders_changed;
     int asking;                  /* An alert is waiting for an answer. */
     explorer *files;
@@ -145,7 +145,7 @@ typedef struct {
 
     lsp *server;
     bool server_failed;
-    libcocoa_watch *change_timer;
+    platform_timer *change_timer;
     task *checker;               /* `reml check` after saving. */
     output_filter checker_filter;
     char *checker_output;
@@ -205,7 +205,7 @@ typedef struct {
     uint64_t find_message_revision;
 
     /* The caret blinks while the editor has focus. */
-    libcocoa_watch *blink_timer;
+    platform_timer *blink_timer;
     bool caret_on;
     uint64_t caret_revision, caret_anchor, caret_cursor, caret_preedit;
 

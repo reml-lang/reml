@@ -200,7 +200,7 @@ void schedule_analysis(app_state *app);
 
 
 bool may_quit(app_state *app);
-libcocoa_termination_decision may_terminate(void *context);
+bool may_terminate(void *context);
 tab *new_tab(app_state *app);
 void perform(app_state *app, next_action action);
 void start_job(app_state *app, bool check);

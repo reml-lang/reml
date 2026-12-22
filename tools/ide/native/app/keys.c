@@ -83,9 +83,7 @@ static bool host_redo(void *context) { return editor_redo(current_editor(context
 static char *host_clipboard_get(void *context)
 {
     (void)context;
-    libcocoa_ref string = libcocoa_pasteboard_read_text(libcocoa_pasteboard_general());
-    const char *text = string ? libcocoa_string_utf8(string) : NULL;
-    return text ? strdup(text) : NULL;
+    return platform_clipboard_read();
 }
 
 static void host_clipboard_set(void *context, const char *text, size_t length)

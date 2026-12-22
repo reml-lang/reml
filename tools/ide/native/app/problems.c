@@ -2,9 +2,20 @@
 
 #include "output.h"
 
-#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include "platform_win32.h"
+#else
+#include <limits.h>
+#endif
+
+#ifdef _WIN32
+static bool resolve(const char *path, char out[PATH_MAX]) { return win_resolve(path, out); }
+#else
+static bool resolve(const char *path, char out[PATH_MAX]) { return realpath(path, out) != NULL; }
+#endif
 
 static const uint32_t ERROR_MARK = 0xffff6b6b, WARNING_MARK = 0xffe8c06a;
 
@@ -137,7 +148,7 @@ void problems_set_check(problems *list, const char *output, const char *path, co
             line[length] = '\0';
             size_t row, column;
             if (output_location(line, found, sizeof(found), &row, &column) &&
-                (!strcmp(found, path) || (realpath(found, resolved) && !strcmp(resolved, path))) &&
+                (!strcmp(found, path) || (resolve(found, resolved) && !strcmp(resolved, path))) &&
                 row && row <= doc_line_count(doc)) {
                 size_t size, offset = 0;
                 char *text = line_of(doc, row - 1, &size);

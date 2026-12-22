@@ -4,15 +4,26 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include "platform_win32.h"
+#else
 #include <sys/stat.h>
+#endif
 
 disk_state disk_sync(disk_memory *memory, editor *ed, ide_file *file, bool discard)
 {
     if (!file->path || editor_document(ed)->composing) return DISK_SAME;
     if (!discard && file_unchanged(file)) return DISK_SAME;
 
+#ifdef _WIN32
+    win_info info;
+    const int status = win_stat(file->path, &info);
+    if (status == ENOENT || status == ENOTDIR) {
+#else
     struct stat info;
     if (stat(file->path, &info) && (errno == ENOENT || errno == ENOTDIR)) {
+#endif
         if (!editor_modified(ed)) memory->untouched = editor_document(ed)->text_version;
         editor_mark_unsaved(ed);
         return DISK_REMOVED;

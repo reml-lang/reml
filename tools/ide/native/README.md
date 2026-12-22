@@ -320,6 +320,57 @@ open $W/ide/reml-ide.app --args "$PWD/examples/ファイル名.reml"
 
 コマンドはリポジトリのルートから実行します。アプリはビルドディレクトリの Reskia を参照するため、単体での配布はまだできません。
 
+## Windows（移植中）
+
+Windows 版は移植中です。指定なしで構成すると、窓を使わない部分（本文、ファイルの読み書きと操作、選択の扱い、Vim・Emacs のキー操作）とその試験だけを組み、Reskia を指定するとアプリ本体も組みます。clang（MSVC ABI）、CMake 3.26 以上、Ninja を使い、開発者用の環境でリポジトリのルートから実行します。ビルド先は任意の作業領域にします。
+
+```powershell
+cmake -S tools/ide/native -B $work/ide-core -G Ninja -DCMAKE_C_COMPILER=clang
+cmake --build $work/ide-core
+ctest --test-dir $work/ide-core --output-on-failure
+```
+
+`-DRESKIA_SOURCE_DIR=...` と `-DRESKIA_BUILD_DIR=...`（`libreskia.dll` のある場所）を加えると、編集器、タブ、ファイル一覧の試験も組みます。このときは C と C++ のコンパイラを `clang-cl` にそろえます。このときは `reml-ide.exe`（実行ファイルのある場所に `libreskia.dll` が複製される）も組み、窓に編集器を表示します。`reml-ide [ファイル]` は、Ctrl+O（開く）、Ctrl+S（保存）、Ctrl+Shift+S（名前を付けて保存）、Ctrl+T（新しいタブ）、Ctrl+W（タブを閉じる）、Ctrl+Tab（次のタブ）が使えます。開いているタブと未保存の本文は `%LOCALAPPDATA%\Reml\IDE` に保存され、次の起動で戻ります。確認用には、`reml-ide [ファイル] [--type 文字] [--key 名前] [--chord ctrl+s] [--click x,y] [--wheel 行] [--open ファイル] [--save-as パス] [--close] [--answer n] [--state フォルダ] [--dump 文書.txt] [--dump-tabs 一覧.txt] [--capture 画像.png] [--seconds 秒]` があります。窓のメッセージや実際のキー入力を送り、文書、タブの一覧、表示を書き出して終わります。確認用の実行は、`--state` を付けない限り利用者の状態に触れません。F5 で実行（保存してから `reml run --engine mir`）、F6 で検査、Shift+F5 で停止、Ctrl+J で出力パネルの表示を切り替えます。`.reml` を開くと言語サーバーの診断が波線で出ます。`reml` は環境変数 `REML_CLI`、言語サーバーは `REML_LSP` で指定します（なければ PATH から `reml.exe`、`reml_frontend.exe` を探します）。確認用に `--run`、`--check`、`--dump-panel 出力.txt` があります。`-DIDE_REML_LSP=...\reml_frontend.exe` を付けて構成すると、実際の言語サーバーと話す `ide_lsp` 試験も実行します。Ctrl+I で補完（↑↓、Enter / Tab、Esc）、F1 でホバー、F12 で定義へ移動（Alt+← で戻る）、Alt+Shift+F で整形が使え、結果は編集器の下の帯に出ます。保存後と開いたときに `reml check` を走らせて型の誤りを波線にします。色分けは `-DIDE_REML_HIGHLIGHT=ON` を付けて構成すると使えます（cargo が字句解析のライブラリを作ります。初回は数分かかります）。確認用に `--dump-state 状態.txt`（帯の文字、キャレット、選択、候補、波線の数）と、`--chord f1|f12|alt+left|alt+shift+f|ctrl+i` があります。フォルダーは `reml-ide フォルダ` か Ctrl+Shift+O で開きます。Ctrl+B で一覧の表示を切り替え、Ctrl+Shift+E で一覧にキーを移します。一覧では ↑↓←→、Enter / Space（開く）、F2（名前の変更）、Delete（ゴミ箱）、Ctrl+C / X / V、Ctrl+D（複製）、Shift+Alt+C / R（パス、相対パスのコピー）、Ctrl+Alt+R（エクスプローラーで表示）が使えます。Ctrl+N と Ctrl+Shift+N は新しいファイルとフォルダー、Ctrl+P はファイル名で開く、Ctrl+Shift+F はフォルダー内の検索です。ほかのプログラムの変更は 0.5 秒ごとに確かめて、一覧と本文に反映します。操作はメニューバーと右クリックメニューからも使えます（下の表）。
+
+### 配布用フォルダー（Windows）
+
+再配布できるのは Release 版だけです（Debug 版はデバッグ用の実行時 DLL を使います）。開発者用の環境で、Release で構成してから集めます。
+
+```powershell
+cmake -S tools/ide/native -B $work/ide-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DRESKIA_SOURCE_DIR=$reskia/skia -DRESKIA_BUILD_DIR=$work/reskia -DIDE_REML_HIGHLIGHT=ON -Daccesskit_DIR=$accesskit
+cmake --build $work/ide-release
+cmake --install $work/ide-release --prefix $work/reml-ide --component ide
+```
+
+`$accesskit` は [AccessKit C 0.23.0 の公式配布物](https://github.com/AccessKit/accesskit-c/releases/tag/0.23.0) `accesskit-c-0.23.0.zip`（SHA-256 `dd2f84f51bea0bcf01270a7505b2b85a7945d40d703b6f479d64963accb4b95d`）を展開した `accesskit-c-0.23.0` フォルダーです。省くと支援技術への公開なしで組みます。
+
+フォルダーには `reml-ide.exe`、`libreskia.dll`、`accesskit.dll`、Visual C++ の実行時 DLL、`licenses/` が入り、フォルダーごと移して起動できます。実行・検査・診断に使う `reml.exe` と `reml_frontend.exe` は含みません。設定ウィンドウで場所を指定するか、PATH に置きます。画面読み上げなど支援技術（UI Automation）には、ファイル一覧、タブ、検索欄とそのボタン、状態行を公開し、行の選択と展開、タブの切り替えと閉じる操作、ボタンを実行できます。**本文と出力欄の文字は公開していません**（部品の `libaccessibilitybridge` に文字を扱う役割がありません）。メニューと設定ウィンドウは Windows 標準の部品です。
+
+起動時間とメモリの基準値（2026年12月22日、AMD Ryzen 5 3500、メモリ 16 GB、Windows 11、150% 表示、無題の文書）: 起動してから窓が応答するまで約 130 ms（直後の初回は約 390 ms）、待機中のプライベートメモリ約 13 MB、ワーキングセット約 31 MB。言語サーバーなどの子プロセスは含みません。
+
+### 検索、設定、キー操作（Windows）
+
+| 操作 | キー |
+| --- | --- |
+| 検索 / 置換 / 次 / 前 / 選択部分で検索 | Ctrl+F / Ctrl+H / F3 / Shift+F3 / Ctrl+E |
+| 行へ移動 / 次の問題へ | Ctrl+G / F8 |
+| 次の一致を選択に追加 / 行コメント | Ctrl+D / Ctrl+/ |
+| 字下げ / 字下げ解除 | Ctrl+] / Ctrl+[ |
+| 行を移動 / 複製 | Alt+↑↓ / Shift+Alt+↑↓ |
+| 定義へ移動 | F12 / Ctrl+クリック |
+| 文字の拡大 / 縮小 / 既定 | Ctrl++ / Ctrl+- / Ctrl+0 |
+| 設定 | Ctrl+, |
+
+設定は `HKEY_CURRENT_USER\Software\Reml\dev.reml.ide.native` に保存します（`REML_IDE_SETTINGS` で名前を変えられます）。変更はすぐに反映します。Vim と Emacs では、キー操作が有効な間は Ctrl の組み合わせを Vim / Emacs が先に受け取ります（Emacs の Meta は Alt）。Vim のノーマルモードでは日本語入力を閉じます。
+
+ウィンドウとファイル一覧の操作は macOS 版と同じです。一覧の右端と状態行のドラッグで幅と高さを変え、状態行のクリックで次の問題へ移り、一覧の行はフォルダへドラッグして移動します。一覧の横スクロールは Shift+ホイールでもできます。大きさと窓の位置は次の起動に引き継ぎます。「キーの長押し」でアプリ独自の反復を選べます（IME が受け取るキーは OS の反復のままです）。設定ウィンドウは Tab / Shift+Tab で項目を移り、Esc で閉じます。
+
+ダークでは、タイトルバー、メニューバー、メニュー、設定ウィンドウも暗くします。ハイコントラストの設定中は Windows の表示のままです。メニューと一部の部品の暗い表示は、Windows が公開していない仕組み（`uxtheme.dll` の序数指定の関数、ダーク用テーマ名、メニューバー描画のメッセージ）を使うため、今後の Windows の更新で明るい表示に戻る可能性があります。Windows 10 1903 より前ではメニューは明るいままです。確認のダイアログなど、Windows が作る窓は明るいままの場合があります。
+
+確認用に `--settings 名前`、`--menu 項目名`、`--context x,y[,n]`（n 番目の項目を選ぶ。省くと項目を記録するだけ）があります。
+
+アプリの中のパスは UTF-8 で、区切りに `/` を使います。
+
 ## 起動時間とメモリの基準値
 
 `measure_baseline.sh <reml-ide.app> [フォルダ]` で、窓なしの最初の描画までの時間と、4 秒後の常駐メモリを測ります。設定と状態は使い捨てで、利用者のものには触れません。機能を足したあとに悪化していないかを見る指標です。

@@ -100,7 +100,7 @@ void ime_edited(void *context)
 long ask(app_state *app, const char *title, const char *detail, const char *const *buttons, size_t count)
 {
     ++app->asking;
-    const long choice = libcocoa_alert_choose(title, detail, buttons, count);
+    const long choice = platform_alert(title, detail, buttons, count);
     --app->asking;
     schedule_disk(app);
     return choice;
@@ -151,7 +151,7 @@ static void window_event(wh_window *window, const wh_event *event, void *context
 {
     if (event->kind != WH_CLOSE_REQUESTED) return;
     wh_window_resolve_close(window, event->state.pending_close, WH_CLOSE_CANCEL);
-    libcocoa_enqueue_main(ask_to_quit, context);
+    platform_enqueue(ask_to_quit, context);
 }
 
 bool write_png(uisurface *surface, const char *path);
@@ -212,7 +212,7 @@ static void start(void *context)
 
     /* The application exists now, so the chosen appearance can take effect. */
     apply_appearance(app);
-    libcocoa_application_observe_appearance(appearance_changed, app);
+    platform_observe_appearance(appearance_changed, app);
 
     app->surface = uisurface_create();
     const uisurface_macos_options surface_options = {
@@ -248,11 +248,11 @@ static void start(void *context)
     if (!app->box) fail("input box");
 
     install_menus(app);
-    libcocoa_application_set_termination_callback(may_terminate, app);
+    platform_set_quit_handler(may_terminate, app);
     if (!app->window_snapshot) {
         wh_window_set_shown(app->window, true);
         wh_window_request_focus(app->window);
-        libcocoa_application_activate();
+        platform_activate();
         wh_input_take_focus(app->input);
     }
     struct stat info;
@@ -273,7 +273,7 @@ static void start(void *context)
     else frame(app);
     keep_now(app, false); /* What was taken over is kept here before anything. */
     if (app->run_test && app->tab->file.path) start_job(app, !strcmp(app->run_test, "check"));
-    libcocoa_enqueue_main(first_frame, app);
+    platform_enqueue(first_frame, app);
 }
 
 int main(int argc, char **argv)

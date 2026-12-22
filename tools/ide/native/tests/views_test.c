@@ -1,8 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include "test_win32.h"
+#define mkdir(path, mode) _mkdir(path)
+#else
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 #include "complete.h"
 #include "explorer.h"
@@ -111,8 +116,13 @@ static void write_file(const char *path)
 
 static void listing(void)
 {
+#ifdef _WIN32
+    char folder[PATH_MAX];
+    CHECK(test_folder(folder));
+#else
     char folder[] = "/tmp/reml-ide-views-XXXXXX";
     CHECK(mkdtemp(folder));
+#endif
     CHECK(!chdir(folder));
     CHECK(!mkdir("src", 0700) && !mkdir(".git", 0700) && !mkdir("src/deep", 0700));
     write_file("b.reml");
@@ -143,7 +153,13 @@ static void listing(void)
     CHECK(uic_tree_row_count(explorer_tree(files)) == 6); /* Folders stay open. */
     explorer_destroy(files);
     CHECK(!unlink("src/deep/c.reml") && !unlink("src/new.reml") && !rmdir("src/deep") && !rmdir("src"));
-    CHECK(!unlink("b.reml") && !unlink("A.txt") && !rmdir(".git") && !chdir("/") && !rmdir(folder));
+    CHECK(!unlink("b.reml") && !unlink("A.txt") && !rmdir(".git"));
+#ifdef _WIN32
+    CHECK(!chdir("C:/"));
+    test_remove_tree(folder);
+#else
+    CHECK(!chdir("/") && !rmdir(folder));
+#endif
 }
 
 int main(void)

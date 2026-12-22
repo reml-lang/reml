@@ -2,8 +2,7 @@
 
 #include "theme.h"
 
-#include <libcocoa/native.h>
-#include <libcocoa/preferences.h>
+#include "platform.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,11 +13,10 @@ static const char *const modes[] = {"system", "light", "dark"};
 /* Copies a stored string, leaving the value as it was without one. */
 static bool load_text(const char *domain, const char *key, char *out, size_t size)
 {
-    libcocoa_ref value = libcocoa_preferences_copy_string(domain, key);
-    const char *text = value ? libcocoa_string_utf8(value) : NULL;
+    char *text = platform_setting_get(domain, key);
     const bool found = text && strlen(text) < size;
     if (found) memcpy(out, text, strlen(text) + 1);
-    if (value) libcocoa_release(value);
+    free(text);
     return found;
 }
 
@@ -108,14 +106,14 @@ ide_settings settings_load(const char *domain)
 
 static bool save_switch(const char *domain, const char *key, bool on)
 {
-    return libcocoa_preferences_set_string(domain, key, on ? "on" : "off");
+    return platform_setting_set(domain, key, on ? "on" : "off");
 }
 
 static bool save_number(const char *domain, const char *key, int number)
 {
     char text[16];
     snprintf(text, sizeof(text), "%d", number);
-    return libcocoa_preferences_set_string(domain, key, text);
+    return platform_setting_set(domain, key, text);
 }
 
 bool settings_save(const char *domain, const ide_settings *settings)
@@ -132,30 +130,29 @@ bool settings_save(const char *domain, const ide_settings *settings)
     saved &= save_switch(domain, "emacs_clipboard", settings->emacs_clipboard);
     saved &= save_switch(domain, "emacs_option_meta", settings->emacs_option_meta);
     saved &= save_switch(domain, "emacs_escape_meta", settings->emacs_escape_meta);
-    saved &= libcocoa_preferences_set_string(domain, "key_bindings", settings->keymap == KEYMAP_VIM ? "vim" : settings->keymap == KEYMAP_EMACS ? "emacs" : "standard");
-    saved &= libcocoa_preferences_set_string(domain, "vim_escape",
+    saved &= platform_setting_set(domain, "key_bindings", settings->keymap == KEYMAP_VIM ? "vim" : settings->keymap == KEYMAP_EMACS ? "emacs" : "standard");
+    saved &= platform_setting_set(domain, "vim_escape",
                                              settings->vim_escape == VIM_ESCAPE_JJ ? "jj" : settings->vim_escape == VIM_ESCAPE_JK ? "jk" : "none");
     saved &= save_switch(domain, "own_key_repeat", settings->own_repeat);
     saved &= save_number(domain, "indent_width", settings->indent_width);
     saved &= save_number(domain, "repeat_delay", settings->repeat_delay);
     saved &= save_number(domain, "repeat_interval", settings->repeat_interval);
-    saved &= libcocoa_preferences_set_string(domain, "reml_path", settings->reml_path);
-    saved &= libcocoa_preferences_set_string(domain, "frontend_path", settings->frontend_path);
-    saved &= libcocoa_preferences_set_string(domain, "mono_font", settings->mono_font);
-    saved &= libcocoa_preferences_set_string(domain, "standard_font", settings->standard_font);
+    saved &= platform_setting_set(domain, "reml_path", settings->reml_path);
+    saved &= platform_setting_set(domain, "frontend_path", settings->frontend_path);
+    saved &= platform_setting_set(domain, "mono_font", settings->mono_font);
+    saved &= platform_setting_set(domain, "standard_font", settings->standard_font);
     saved &= save_number(domain, "font_size", settings->font_size);
     saved &= save_number(domain, "line_height", settings->line_percent);
-    saved &= libcocoa_preferences_set_string(domain, "appearance", modes[mode]);
-    saved &= libcocoa_preferences_set_string(domain, "theme", theme_name(settings->theme));
+    saved &= platform_setting_set(domain, "appearance", modes[mode]);
+    saved &= platform_setting_set(domain, "theme", theme_name(settings->theme));
     return saved;
 }
 
 double settings_load_length(const char *domain, const char *name, double fallback)
 {
-    libcocoa_ref value = libcocoa_preferences_copy_string(domain, name);
-    const char *text = value ? libcocoa_string_utf8(value) : NULL;
+    char *text = platform_setting_get(domain, name);
     const double length = text ? strtod(text, NULL) : 0;
-    if (value) libcocoa_release(value);
+    free(text);
     return length >= 1 && length <= 100000 ? length : fallback;
 }
 
@@ -163,5 +160,5 @@ bool settings_save_length(const char *domain, const char *name, double length)
 {
     char text[32];
     snprintf(text, sizeof(text), "%.0f", length);
-    return libcocoa_preferences_set_string(domain, name, text);
+    return platform_setting_set(domain, name, text);
 }

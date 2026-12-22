@@ -5,17 +5,77 @@
 #include <textbuffer/textbuffer.h>
 
 #include <errno.h>
-#include <fcntl.h>
-#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include "platform_win32.h"
+
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <limits.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 enum { SIZE_LIMIT = 256 * 1024 * 1024 };
 
 static const char bom[] = "\xef\xbb\xbf";
 
+#ifdef _WIN32
+static void remember(ide_file *file, const win_info *info)
+{
+    file->device = info->device;
+    file->inode = info->inode;
+    file->size = info->size;
+    file->seconds = info->seconds;
+    file->nanoseconds = info->nanoseconds;
+}
+
+bool file_unchanged(const ide_file *file)
+{
+    win_info info;
+    if (win_stat(file->path, &info)) return false;
+    return file->device == info.device && file->inode == info.inode && file->size == info.size &&
+           file->seconds == info.seconds && file->nanoseconds == info.nanoseconds;
+}
+
+/* The path with links resolved and '/' separators, or as given when it names nothing. */
+static char *copy_path(const char *path)
+{
+    wchar_t *wide = win_wide(path);
+    if (!wide) return NULL;
+    const HANDLE handle = CreateFileW(wide, FILE_READ_ATTRIBUTES,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    free(wide);
+    if (handle != INVALID_HANDLE_VALUE) {
+        wchar_t resolved[PATH_MAX];
+        const DWORD length = GetFinalPathNameByHandleW(handle, resolved, PATH_MAX, FILE_NAME_NORMALIZED);
+        CloseHandle(handle);
+        if (length && length < PATH_MAX) return win_utf8(resolved);
+    }
+    char *copy = strdup(path);
+    for (char *at = copy; at && *at; ++at) {
+        if (*at == '\\') *at = '/';
+    }
+    return copy;
+}
+
+static file_status read_all(HANDLE handle, char *bytes, size_t size, size_t *read_size)
+{
+    size_t total = 0;
+    while (total < size) {
+        DWORD count = 0;
+        if (!ReadFile(handle, bytes + total, (DWORD)(size - total), &count, NULL)) return FILE_UNREADABLE;
+        if (!count) break;
+        total += count;
+    }
+    *read_size = total;
+    return FILE_OK;
+}
+#else
 static void remember(ide_file *file, const struct stat *info)
 {
     file->device = (uint64_t)info->st_dev;
@@ -53,6 +113,7 @@ static file_status read_all(int descriptor, char *bytes, size_t size, size_t *re
     *read_size = total;
     return FILE_OK;
 }
+#endif
 
 /* Turns CRLF into LF when every line break is CRLF, so saving can restore it. */
 static bool strip_carriage_returns(char *text, size_t *length)
@@ -77,6 +138,31 @@ file_status file_load(ide_file *file, const char *path, char **text, size_t *len
 {
     *text = NULL;
     *length = 0;
+#ifdef _WIN32
+    win_info info;
+    const int missing = win_stat(path, &info);
+    wchar_t *wide = missing || info.folder ? NULL : win_wide(path);
+    const HANDLE handle = wide
+        ? CreateFileW(wide, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                      OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL)
+        : INVALID_HANDLE_VALUE;
+    const DWORD opened = GetLastError();
+    free(wide);
+    if (handle == INVALID_HANDLE_VALUE || GetFileType(handle) != FILE_TYPE_DISK) {
+        file->error = missing ? missing : info.folder ? EINVAL : win_errno(opened);
+        if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle);
+        return FILE_UNREADABLE;
+    }
+    file_status status = info.size > SIZE_LIMIT ? FILE_TOO_LARGE : FILE_OK;
+    char *bytes = NULL;
+    size_t size = 0;
+    if (status == FILE_OK) {
+        bytes = malloc((size_t)info.size + 1);
+        status = bytes ? read_all(handle, bytes, (size_t)info.size, &size) : FILE_NO_MEMORY;
+        if (status == FILE_UNREADABLE) file->error = win_errno(GetLastError());
+    }
+    CloseHandle(handle);
+#else
     const int descriptor = open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
     struct stat info;
     if (descriptor < 0 || fstat(descriptor, &info) || !S_ISREG(info.st_mode)) {
@@ -93,6 +179,7 @@ file_status file_load(ide_file *file, const char *path, char **text, size_t *len
         if (status == FILE_UNREADABLE) file->error = errno;
     }
     close(descriptor);
+#endif
     const bool marked = status == FILE_OK && size >= 3 && !memcmp(bytes, bom, 3);
     if (marked) {
         size -= 3;
@@ -140,18 +227,28 @@ static bool write_text(atomicwrite_handle *handle, const ide_file *file, const c
 static file_status publish(ide_file *file, const char *path, const char *text, size_t length)
 {
     /* Renaming over a read-only file would succeed, so check first. */
+#ifdef _WIN32
+    win_info existing;
+    if (!win_stat(path, &existing) && existing.read_only) {
+        file->error = EACCES;
+        return FILE_UNWRITABLE;
+    }
+#else
     if (access(path, W_OK) && errno != ENOENT) {
         file->error = errno;
         return FILE_UNWRITABLE;
     }
+#endif
     atomicwrite_handle *handle;
     atomicwrite_result result = atomicwrite_begin(path, ATOMICWRITE_REPLACE, &handle);
     if (result.status != ATOMICWRITE_OK) {
         file->error = result.os_error;
         return FILE_UNWRITABLE;
     }
+#ifndef _WIN32
     struct stat before;
     const bool created = stat(path, &before) != 0;
+#endif
     result = atomicwrite_preserve_permissions(handle);
     file->error = result.os_error;
     bool written = result.status == ATOMICWRITE_OK && write_text(handle, file, text, length, &file->error);
@@ -161,18 +258,25 @@ static file_status publish(ide_file *file, const char *path, const char *text, s
         written = result.status == ATOMICWRITE_OK || result.status == ATOMICWRITE_PUBLISHED_CLEANUP_FAILED;
     }
     atomicwrite_free(handle);
+#ifndef _WIN32 /* On Windows a new file inherits the rules of its folder. */
     if (written && created) { /* A new file gets the usual permissions. */
         const mode_t mask = umask(0);
         umask(mask);
         chmod(path, 0666 & ~mask);
     }
+#endif
     return written ? FILE_OK : FILE_UNWRITABLE;
 }
 
 static void record(ide_file *file)
 {
+#ifdef _WIN32
+    win_info info;
+    if (!win_stat(file->path, &info)) remember(file, &info);
+#else
     struct stat info;
     if (!stat(file->path, &info)) remember(file, &info);
+#endif
 }
 
 file_status file_save(ide_file *file, const char *text, size_t length, bool overwrite)

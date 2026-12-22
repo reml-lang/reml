@@ -520,8 +520,13 @@ static void styles(void)
         size_t count;
         char **families = tl_families(fixed, &count);
         CHECK(families && count > 0);
+#ifdef _WIN32
+        const char *const known = "Consolas"; /* A fixed pitch font every Windows has. */
+#else
+        const char *const known = "Menlo";
+#endif
         bool menlo = false;
-        for (size_t i = 0; i < count; ++i) menlo |= !strcmp(families[i], "Menlo");
+        for (size_t i = 0; i < count; ++i) menlo |= !strcmp(families[i], known);
         CHECK(menlo == (fixed == 1));
         tl_families_free(families, count);
     }

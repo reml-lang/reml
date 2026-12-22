@@ -2,11 +2,16 @@
 
 #include "fileops.h"
 
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include "test_win32.h"
+#else
+#include <limits.h>
 #include <unistd.h>
+#endif
 
 static int failures;
 #define CHECK(condition)                                                        \
@@ -36,10 +41,14 @@ static void paths(void)
 
 static void rules(void)
 {
+    char real[PATH_MAX];
+#ifdef _WIN32
+    CHECK(test_folder(real));
+#else
     char root[PATH_MAX] = "/tmp/ide-tree-model-XXXXXX";
     CHECK(mkdtemp(root));
-    char real[PATH_MAX];
     CHECK(realpath(root, real));
+#endif
     char sub[PATH_MAX], other[PATH_MAX], file[PATH_MAX], inner[PATH_MAX], clash[PATH_MAX];
     snprintf(sub, sizeof(sub), "%s/sub", real);
     snprintf(other, sizeof(other), "%s/other", real);
@@ -100,9 +109,13 @@ static void rules(void)
     pathset_clear(&many);
     pathset_clear(&one);
 
+#ifdef _WIN32
+    test_remove_tree(real);
+#else
     char command[PATH_MAX + 16];
     snprintf(command, sizeof(command), "rm -rf '%s'", real);
     CHECK(!system(command));
+#endif
 }
 
 static tree_action key(unsigned code, bool shift, bool other, bool command, tree_cursor at)

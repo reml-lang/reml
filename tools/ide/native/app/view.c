@@ -349,10 +349,10 @@ static void paint_status(app_state *app, uisurface_rect area, uint64_t generatio
 
 static void schedule_blink(app_state *app)
 {
-    libcocoa_watch_cancel(app->blink_timer);
+    platform_cancel(app->blink_timer);
     app->blink_timer = NULL;
     /* Measuring runs keep the caret still. */
-    if (app->focused && !app->tree_focus && !app->bench_total) app->blink_timer = libcocoa_watch_after(BLINK, blink, app);
+    if (app->focused && !app->tree_focus && !app->bench_total) app->blink_timer = platform_after(BLINK, blink, app);
 }
 
 /* Only the caret's row changes, so the rest of the window is left alone. */
@@ -473,7 +473,7 @@ static void keep_due(void *context)
 
 void keep_now(app_state *app, bool quitting)
 {
-    libcocoa_watch_cancel(app->keep_timer);
+    platform_cancel(app->keep_timer);
     app->keep_timer = NULL;
     if (!app->keep) return;
     const bool failed = !session_write(app->keep, app->tabs,
@@ -497,8 +497,8 @@ static void schedule_keep(app_state *app)
     }
     const bool large = unsaved > KEEP_AT_ONCE_LIMIT;
     if (app->keep_timer && !large) return;
-    libcocoa_watch_cancel(app->keep_timer);
-    app->keep_timer = libcocoa_watch_after(large ? KEEP_PAUSE : KEEP_DELAY, keep_due, app);
+    platform_cancel(app->keep_timer);
+    app->keep_timer = platform_after(large ? KEEP_PAUSE : KEEP_DELAY, keep_due, app);
 }
 
 void frame(app_state *app)

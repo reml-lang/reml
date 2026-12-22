@@ -1,6 +1,8 @@
 #include "app_state.h"
 #include "app_services.h"
 
+#include <sys/sysctl.h>
+
 static const char sample[] =
     "// Reml IDE\n"
     "// この欄は IME で入力できます。\n"
@@ -320,24 +322,7 @@ bool write_png(uisurface *surface, const char *path)
     uisurface_image image;
     if (!uisurface_get_image(surface, &image)) return false;
     const uisurface_metrics metrics = uisurface_get_metrics(surface);
-    CGColorSpaceRef colors = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-    CGContextRef context = CGBitmapContextCreate((void *)image.rgba, metrics.pixel_width, metrics.pixel_height,
-        8, image.stride, colors, (uint32_t)kCGImageAlphaPremultipliedLast);
-    CGImageRef picture = context ? CGBitmapContextCreateImage(context) : NULL;
-    CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)path, (CFIndex)strlen(path), false);
-    CGImageDestinationRef destination = url ?
-        CGImageDestinationCreateWithURL(url, CFSTR("public.png"), 1, NULL) : NULL;
-    bool written = false;
-    if (destination && picture) {
-        CGImageDestinationAddImage(destination, picture, NULL);
-        written = CGImageDestinationFinalize(destination);
-    }
-    if (destination) CFRelease(destination);
-    if (url) CFRelease(url);
-    CGImageRelease(picture);
-    CGContextRelease(context);
-    CGColorSpaceRelease(colors);
-    return written;
+    return platform_write_png(image.rgba, (int)metrics.pixel_width, (int)metrics.pixel_height, image.stride, path);
 }
 
 /* Renders the initial editor without a window. */

@@ -1,12 +1,17 @@
 #include "finder.h"
 
-#include <dirent.h>
-#include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include "platform_win32.h"
+#else
+#include <dirent.h>
+#include <limits.h>
 #include <sys/stat.h>
+#endif
 
 struct finder_files {
     char **paths;
@@ -39,11 +44,17 @@ static kind kind_of(const char *path, const struct dirent *entry)
 {
     if (entry->d_type == DT_REG) return KIND_FILE;
     if (entry->d_type == DT_DIR) return KIND_FOLDER;
+#ifdef _WIN32
+    /* Only links and junctions get here. One to a file counts as a file, and one to a folder as nothing. */
+    win_info link;
+    return !win_stat(path, &link) && !link.folder ? KIND_FILE : KIND_OTHER;
+#else
     struct stat info;
     /* A link to a file counts as a file, and one to a folder as nothing. */
     if (entry->d_type == DT_LNK) return stat(path, &info) == 0 && S_ISREG(info.st_mode) ? KIND_FILE : KIND_OTHER;
     if (lstat(path, &info) != 0) return KIND_OTHER;
     return S_ISREG(info.st_mode) ? KIND_FILE : S_ISDIR(info.st_mode) ? KIND_FOLDER : KIND_OTHER;
+#endif
 }
 
 /* Lists a folder and the folders in it, by name.
@@ -104,8 +115,13 @@ finder_files *finder_scan(const char *root, size_t limit, bool *truncated)
     bool ignored;
     if (!truncated) truncated = &ignored;
     *truncated = false;
+#ifdef _WIN32
+    win_info info;
+    if (!root || win_stat(root, &info) != 0 || !info.folder) return NULL;
+#else
     struct stat info;
     if (!root || stat(root, &info) != 0 || !S_ISDIR(info.st_mode)) return NULL;
+#endif
     finder_files *files = calloc(1, sizeof(*files));
     if (!files) return NULL;
     char path[PATH_MAX];

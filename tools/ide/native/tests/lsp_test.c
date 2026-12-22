@@ -1,10 +1,17 @@
 /* Talks to the real language server given as the argument. */
+#ifdef _WIN32
+#include "platform_win32.h"
+#include <windows.h>
+/* One step of the loop the application runs: due timers, then a short wait. */
+#define libcocoa_run_loop_step(seconds) (platform_run_due(), Sleep((DWORD)((seconds) * 1000)))
+#else
 #include <libcocoa/native.h>
+#include <unistd.h>
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "lsp.h"
 
@@ -115,16 +122,22 @@ static void helpers(void)
 int main(int argc, char **argv)
 {
     helpers();
+#ifdef _WIN32
+    if (argc < 2 || GetFileAttributesA(argv[1]) == INVALID_FILE_ATTRIBUTES) return 77; /* Skipped. */
+    const char *const folder = "C:/", *const document = "C:/Users/日本 語/x.reml";
+#else
     if (argc < 2 || access(argv[1], X_OK)) return 77; /* Skipped. */
+    const char *const folder = "/tmp", *const document = "/tmp/日本 語/x.reml";
+#endif
     record seen = {0};
     const lsp_callbacks callbacks = {.diagnostics = diagnostics, .completion = completion,
         .definition = definition, .hover = hover, .formatting = formatting, .stopped = stopped, .context = &seen};
     const char *const command[] = {argv[1], "--lsp", "--stdio", NULL};
-    lsp *client = lsp_start(command, "/tmp", &callbacks, NULL);
+    lsp *client = lsp_start(command, folder, &callbacks, NULL);
     CHECK(client && lsp_alive(client));
 
     const char broken[] = "fn main() {\n  let = 1\n}\n";
-    lsp_open(client, "/tmp/日本 語/x.reml", broken, sizeof(broken) - 1);
+    lsp_open(client, document, broken, sizeof(broken) - 1);
     wait_for(&seen.reports, 1);
     CHECK(seen.problems > 0);
 
@@ -195,8 +208,12 @@ int main(int argc, char **argv)
     lsp_close_document(client);
     lsp_destroy(client);
 
+#ifdef _WIN32
+    const char *const exits[] = {"cmd.exe", "/d", "/c", "exit 0", NULL};
+#else
     const char *const exits[] = {"/usr/bin/true", NULL};
-    client = lsp_start(exits, "/tmp", &callbacks, NULL);
+#endif
+    client = lsp_start(exits, folder, &callbacks, NULL);
     CHECK(client);
     wait_for(&seen.stops, 1);
     CHECK(!lsp_alive(client));

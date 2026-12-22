@@ -1,15 +1,22 @@
 #define _DARWIN_C_SOURCE
 #include "session.h"
 
-#include <dirent.h>
 #include <fcntl.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include "test_win32.h"
+#include <process.h>
+#define realpath(path, out) (win_resolve(path, out) ? (out) : NULL)
+#define mkdir(path, mode) _mkdir(path)
+#else
+#include <dirent.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#endif
 
 #define CHECK(expression) do { \
     if (!(expression)) { \
@@ -80,34 +87,65 @@ static void drop(restored *r)
     free(r->folder);
 }
 
-/* A process that edits, writes and is killed without cleaning up. */
+/* What a process that edits and writes does before it is killed without
+ * cleaning up. */
+static void crash_child(const char *path, const char *typed, const char *untitled)
+{
+    session *s = session_open("state");
+    tabs *list = tabs_create();
+    CHECK(s && list);
+    tab *first = open_file(list, path);
+    editor_select(first->ed, 0, 0);
+    editor_insert(first->ed, typed, strlen(typed));
+    if (untitled) {
+        tab *other = add(list);
+        tabs_activate(list, other);
+        editor_insert(other->ed, untitled, strlen(untitled));
+    }
+    CHECK(session_write(s, list, tabs_active(list), NULL, false));
+}
+
+#ifdef _WIN32
+static const char *own_program;
+
+static void crash_with(const char *path, const char *typed, const char *untitled)
+{
+    /* The same program again, which ends without session_close. */
+    char quoted_typed[64], quoted_untitled[64];
+    snprintf(quoted_typed, sizeof(quoted_typed), "\"%s\"", typed);
+    snprintf(quoted_untitled, sizeof(quoted_untitled), "\"%s\"", untitled ? untitled : "");
+    CHECK(_spawnl(_P_WAIT, own_program, own_program, "--crash", path, quoted_typed, quoted_untitled, NULL) == 0);
+}
+#else
 static void crash_with(const char *path, const char *typed, const char *untitled)
 {
     const pid_t child = fork();
     CHECK(child >= 0);
     if (!child) {
-        session *s = session_open("state");
-        tabs *list = tabs_create();
-        CHECK(s && list);
-        tab *first = open_file(list, path);
-        editor_select(first->ed, 0, 0);
-        editor_insert(first->ed, typed, strlen(typed));
-        if (untitled) {
-            tab *other = add(list);
-            tabs_activate(list, other);
-            editor_insert(other->ed, untitled, strlen(untitled));
-        }
-        CHECK(session_write(s, list, tabs_active(list), NULL, false));
+        crash_child(path, typed, untitled);
         _exit(0); /* No session_close. */
     }
     int status;
     CHECK(waitpid(child, &status, 0) == child && WIFEXITED(status) && !WEXITSTATUS(status));
 }
+#endif
 
-int main(void)
+int main(int argc, char **argv)
 {
+#ifdef _WIN32
+    own_program = argv[0];
+    if (argc == 5 && !strcmp(argv[1], "--crash")) {
+        crash_child(argv[2], argv[3], argv[4][0] ? argv[4] : NULL);
+        _exit(0);
+    }
+    char directory[PATH_MAX];
+    CHECK(test_folder(directory) && !chdir(directory));
+#else
+    (void)argc;
+    (void)argv;
     char directory[] = "session-test-XXXXXX";
     CHECK(mkdtemp(directory) && !chdir(directory));
+#endif
     put("a.reml", "alpha\nbeta\n");
     put("b.reml", "gamma\r\ndelta\r\n");
     char folder[PATH_MAX], a[PATH_MAX], b[PATH_MAX];
@@ -233,10 +271,15 @@ int main(void)
     CHECK(entries("state/unrecovered") == 1);
     drop(&r);
 
+#ifdef _WIN32
+    CHECK(!chdir("C:/"));
+    test_remove_tree(directory);
+#else
     CHECK(!chdir(".."));
     char command[256];
     snprintf(command, sizeof(command), "rm -rf '%s'", directory);
     CHECK(!system(command));
+#endif
     puts("session tests passed");
     return 0;
 }

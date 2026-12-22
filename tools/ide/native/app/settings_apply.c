@@ -69,10 +69,10 @@ void appearance_changed(void *context, bool dark) { restyle(context, dark); }
 
 void apply_appearance(app_state *app)
 {
-    static const libcocoa_window_appearance appearances[] = {
-        LIBCOCOA_APPEARANCE_SYSTEM, LIBCOCOA_APPEARANCE_LIGHT, LIBCOCOA_APPEARANCE_DARK};
-    libcocoa_application_set_appearance(appearances[app->settings.mode]);
-    restyle(app, libcocoa_application_is_dark());
+    static const platform_appearance appearances[] = {
+        PLATFORM_APPEARANCE_SYSTEM, PLATFORM_APPEARANCE_LIGHT, PLATFORM_APPEARANCE_DARK};
+    platform_set_appearance(appearances[app->settings.mode]);
+    restyle(app, platform_is_dark());
 }
 
 static bool looks_differ(const ide_settings *a, const ide_settings *b)
@@ -239,7 +239,7 @@ static void sync_file(app_state *app, bool discard)
 static void apply_disk_changes(void *context)
 {
     app_state *app = context;
-    libcocoa_watch_cancel(app->watch_timer);
+    platform_cancel(app->watch_timer);
     app->watch_timer = NULL;
     /* Whatever postponed these repaints afterwards and schedules them again. */
     if (app->asking || app->dialog) return;
@@ -257,7 +257,7 @@ void schedule_disk(app_state *app)
 {
     if (app->watch_timer || app->asking || app->dialog) return;
     if (!app->folders_changed && !(app->file_changed && !editor_document(app->tab->ed)->composing)) return;
-    app->watch_timer = libcocoa_watch_after(DISK_DELAY, apply_disk_changes, app);
+    app->watch_timer = platform_after(DISK_DELAY, apply_disk_changes, app);
 }
 
 void disk_events(void *context)

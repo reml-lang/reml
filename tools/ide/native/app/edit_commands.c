@@ -6,7 +6,7 @@
 bool copy_selection(editor *from)
 {
     char *text = editor_copy_selection(from);
-    if (text) libcocoa_pasteboard_write_text(libcocoa_pasteboard_general(), text);
+    if (text) platform_clipboard_write(text);
     free(text);
     return text != NULL;
 }

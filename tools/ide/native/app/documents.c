@@ -136,7 +136,7 @@ static void job_done(void *context, pb_status status)
         free(text);
         fflush(stdout);
         app->quit_confirmed = true;
-        libcocoa_application_terminate(NULL);
+        platform_quit();
     }
 }
 
@@ -183,7 +183,7 @@ void perform(app_state *app, next_action action)
         break;
     case THEN_QUIT:
         app->quit_confirmed = true;
-        libcocoa_application_terminate(NULL);
+        platform_quit();
         break;
     case THEN_RUN: if (app->tab->file.path) start_job(app, false); break;
     case THEN_CHECK: if (app->tab->file.path) start_job(app, true); break;
@@ -281,7 +281,7 @@ static void dialog_done(filedialogbridge_request *request, const filedialogbridg
             document_changed(app);
             check_saved(app);
             app->queued = after; /* After the sheet has gone away. */
-            libcocoa_enqueue_main(perform_queued, app);
+            platform_enqueue(perform_queued, app);
         }
     }
     filedialogbridge_destroy(request);
@@ -363,15 +363,15 @@ void close_tab(app_state *app, tab *which)
     if (shown != which) activate(app, shown);
 }
 
-libcocoa_termination_decision may_terminate(void *context)
+bool may_terminate(void *context)
 {
     app_state *app = context;
-    if (!app->quit_confirmed && !may_quit(app)) return LIBCOCOA_TERMINATE_CANCEL;
+    if (!app->quit_confirmed && !may_quit(app)) return false;
     /* After the questions, so that what was not to be saved is not kept. */
     keep_now(app, true);
     session_close(app->keep);
     app->keep = NULL;
-    libcocoa_watch_cancel(app->blink_timer);
+    platform_cancel(app->blink_timer);
     app->blink_timer = NULL;
     app->focused = false;
     task_destroy(app->job); /* Do not leave commands running. */
@@ -381,7 +381,7 @@ libcocoa_termination_decision may_terminate(void *context)
     lsp_destroy(app->server);
     app->job = app->checker = NULL;
     app->server = NULL;
-    return LIBCOCOA_TERMINATE_NOW;
+    return true;
 }
 
 void menu_new(void *context)

@@ -6,14 +6,11 @@
 
 /* ---- Files and folders in the file list ---- */
 
-void copy_text(const char *text) { libcocoa_pasteboard_write_text(libcocoa_pasteboard_general(), text); }
+void copy_text(const char *text) { platform_clipboard_write(text); }
 
 void reveal_in_finder(const char *path)
 {
-    libcocoa_ref url = libcocoa_url_from_path(libcocoa_string_from_utf8(path));
-    if (!url) return;
-    libcocoa_ref urls = libcocoa_array_create(&url, 1);
-    if (urls) libcocoa_workspace_reveal_file_urls(urls);
+    platform_reveal(&path, 1);
 }
 
 static void tree_error(app_state *app, const char *what, const char *path, int error)
@@ -414,7 +411,7 @@ void menu_tree_delete(void *context)
     if (ask(app, title, detail, buttons, 2) == 1) {
         for (size_t i = 0; i < roots.count; ++i) {
             const char *path = roots.items[i];
-            if (!libcocoa_workspace_trash_file_url(libcocoa_url_from_path(libcocoa_string_from_utf8(path)))) {
+            if (!platform_trash(path)) {
                 tree_error(app, "ゴミ箱に入れられません", path, EACCES);
                 break;
             }
@@ -477,17 +474,7 @@ void menu_tree_reveal(void *context)
     app_state *app = context;
     pathset roots = {0};
     tree_targets(app, &roots);
-    libcocoa_ref *urls = roots.count ? malloc(roots.count * sizeof(*urls)) : NULL;
-    size_t used = 0;
-    for (size_t i = 0; urls && i < roots.count; ++i) {
-        libcocoa_ref url = libcocoa_url_from_path(libcocoa_string_from_utf8(roots.items[i]));
-        if (url) urls[used++] = url;
-    }
-    if (used) {
-        libcocoa_ref list = libcocoa_array_create(urls, used);
-        if (list) libcocoa_workspace_reveal_file_urls(list);
-    }
-    free(urls);
+    if (roots.count) platform_reveal((const char *const *)roots.items, roots.count);
     pathset_clear(&roots);
 }
 
