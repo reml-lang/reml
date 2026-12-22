@@ -70,12 +70,14 @@ static uint8_t composite(uint8_t source, uint8_t background, unsigned remaining)
 
 static void paint(win_surface *win, HDC dc, const RECT *dirty)
 {
-    FillRect(dc, dirty, win->background);
     const uisurface_metrics m = uisurface_get_metrics(win->surface);
     const RECT image_bounds = {0, 0, (LONG)m.pixel_width, (LONG)m.pixel_height};
     RECT area;
     uisurface_image image;
-    if (!win->drawable || !IntersectRect(&area, dirty, &image_bounds) || !uisurface_get_image(win->surface, &image)) return;
+    if (!win->drawable || !IntersectRect(&area, dirty, &image_bounds) || !uisurface_get_image(win->surface, &image)) {
+        FillRect(dc, dirty, win->background);
+        return;
+    }
 
     const LONG width = area.right - area.left, height = area.bottom - area.top;
     const size_t row = (size_t)width * 4;
@@ -97,6 +99,16 @@ static void paint(win_surface *win, HDC dc, const RECT *dirty)
         .biSize = sizeof(BITMAPINFOHEADER), .biWidth = width, .biHeight = -height,
         .biPlanes = 1, .biBitCount = 32, .biCompression = BI_RGB
     }};
+    /* Only what the picture does not cover is filled. Filling under it first
+     * would be seen until the picture arrives, as flicker. */
+    if (!EqualRect(&area, dirty)) {
+        const int saved = SaveDC(dc);
+        if (saved) {
+            ExcludeClipRect(dc, area.left, area.top, area.right, area.bottom);
+            FillRect(dc, dirty, win->background);
+            RestoreDC(dc, saved);
+        }
+    }
     StretchDIBits(dc, area.left, area.top, width, height, 0, 0, width, height,
                    tile, &bitmap, DIB_RGB_COLORS, SRCCOPY);
     free(tile);

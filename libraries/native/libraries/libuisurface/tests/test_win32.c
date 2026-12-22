@@ -53,6 +53,53 @@ static void verify_print(HWND window, uisurface_metrics metrics, uisurface_pixel
     DeleteDC(target);
 }
 
+/* What another thread sees on the window while it repaints. The picture covers
+ * the sampled pixels, so the background behind it must never show through. */
+typedef struct {
+    HWND window;
+    volatile LONG stop;
+    long samples, bare;
+} watcher;
+
+static DWORD WINAPI watch(void *context)
+{
+    watcher *seen = context;
+    HDC dc = GetDC(seen->window);
+    if (!dc) return 1;
+    while (!InterlockedCompareExchange(&seen->stop, 0, 0)) {
+        const COLORREF color = GetPixel(dc, 100, 100);
+        if (color == CLR_INVALID) continue;
+        ++seen->samples;
+        if (color != RGB(28, 72, 120)) ++seen->bare;
+    }
+    ReleaseDC(seen->window, dc);
+    return 0;
+}
+
+static void verify_no_flicker(HWND window, uisurface *surface)
+{
+    uisurface_repaint(surface);
+    UpdateWindow(window);
+    watcher seen = {.window = window};
+    HANDLE thread = CreateThread(NULL, 0, watch, &seen, 0, NULL);
+    CHECK(thread);
+    const ULONGLONG end = GetTickCount64() + 1000;
+    unsigned paints = 0;
+    while (GetTickCount64() < end) {
+        uisurface_repaint(surface);
+        UpdateWindow(window);
+        GdiFlush();
+        ++paints;
+    }
+    InterlockedExchange(&seen.stop, 1);
+    CHECK(WaitForSingleObject(thread, 5000) == WAIT_OBJECT_0);
+    CloseHandle(thread);
+    printf("flicker: %u repaints, %ld samples, %ld without the picture\n", paints, seen.samples, seen.bare);
+    fflush(stdout);
+    CHECK(seen.samples > 100);
+    CHECK(seen.bare == 0);
+}
+
 int main(void)
 {
     CHECK(SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2));
@@ -73,6 +120,8 @@ int main(void)
     CHECK(calls == 1);
     ShowWindow(window, SW_SHOWNOACTIVATE);
     UpdateWindow(window);
+    ValidateRect(window, NULL);
+    verify_no_flicker(window, surface);
     ValidateRect(window, NULL);
     const uisurface_metrics metrics = uisurface_get_metrics(surface);
     const uisurface_rect dirty = {24, 28, 16, 12};
