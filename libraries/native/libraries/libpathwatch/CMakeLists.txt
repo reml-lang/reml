@@ -1,15 +1,22 @@
 cmake_minimum_required(VERSION 3.21)
 project(pathwatch VERSION 0.1.0 LANGUAGES C)
 
-# Linux (inotify) and Windows backends are not written yet.
-if(NOT APPLE)
-    message(FATAL_ERROR "libpathwatch currently builds on macOS only")
+# A Linux (inotify) backend is not written yet.
+if(NOT APPLE AND NOT WIN32)
+    message(FATAL_ERROR "libpathwatch currently builds on macOS and Windows only")
 endif()
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-add_library(pathwatch src/pathwatch_kqueue.c)
+if(WIN32)
+    set(pathwatch_source src/pathwatch_win32.c)
+    set(pathwatch_test_source tests/pathwatch_win32_test.c)
+else()
+    set(pathwatch_source src/pathwatch_kqueue.c)
+    set(pathwatch_test_source tests/pathwatch_test.c)
+endif()
+add_library(pathwatch ${pathwatch_source})
 add_library(pathwatch::pathwatch ALIAS pathwatch)
 set_target_properties(pathwatch PROPERTIES
     C_STANDARD 17
@@ -38,7 +45,7 @@ option(PATHWATCH_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
 if(PATHWATCH_BUILD_TESTS)
     include(CTest)
     if(BUILD_TESTING)
-        add_executable(pathwatch_test tests/pathwatch_test.c)
+        add_executable(pathwatch_test ${pathwatch_test_source})
         set_target_properties(pathwatch_test PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED YES)
         target_link_libraries(pathwatch_test PRIVATE pathwatch::pathwatch)
         add_test(NAME pathwatch COMMAND pathwatch_test)

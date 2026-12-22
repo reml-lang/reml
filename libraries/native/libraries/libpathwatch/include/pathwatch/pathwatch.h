@@ -36,7 +36,8 @@ typedef struct {
 pathwatch_status pathwatch_create(pathwatch **watcher);
 /* Closes every watch and the descriptor. NULL is ignored. */
 void pathwatch_destroy(pathwatch *watcher);
-/* Readable while changes wait to be read. The watcher owns it. */
+/* Readable while changes wait to be read. The watcher owns it. On Windows
+ * there is none (-1): the host calls pathwatch_read from time to time. */
 int pathwatch_descriptor(const pathwatch *watcher);
 
 /* Watches a file or a folder. The path is copied. It may be missing as long as
