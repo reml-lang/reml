@@ -1,6 +1,7 @@
 #define COBJMACROS
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <objbase.h> /* uiautomation.h needs "interface", which LEAN_AND_MEAN leaves out. */
 #include <initguid.h>
 #include <uiautomation.h>
 
