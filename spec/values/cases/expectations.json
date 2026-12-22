@@ -1,5 +1,6 @@
 [
   {"input": "calls/calls.reml", "rule": "expressions", "outcome": "accept", "effects": {"marked": ["io"], "scale": []}, "exit": 0, "stdout": ["入力 3", "後段 9", "入力 3", "後段 9", "入力 3", "入力 3"]},
+  {"input": "calls/string-methods.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": []},
   {"input": "calls/units.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": []},
   {"input": "core/active_patterns/bnf-activepattern-guard-ok.reml", "rule": "patterns", "outcome": "accept"},
   {"input": "core/active_patterns/bnf-activepattern-partial-ok.reml", "rule": "patterns", "outcome": "accept"},

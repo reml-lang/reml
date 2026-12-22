@@ -2,9 +2,10 @@
 use super::super::{
     apply_execution_graph_call_contract, attach_resolved_call_identity,
     bind_associated_type_obligations, expand_type_aliases, is_format_callee, is_value_member,
-    make_typed, render_qualified_access, unify_with_span, unresolved_source_namespace_member, unresolved_std_namespace_member,
+    make_typed, render_qualified_access, type_is_stringifiable, unify_with_span, unresolved_source_namespace_member, unresolved_std_namespace_member,
     validate_call_trait_obligations, BuiltinType, Expr, ExprKind, InferState, Span, SurfaceRole,
     Type, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
+    TypedInterpolatedStringSegmentDraft,
 };
 
 use super::operand_bindings::{bind_operand, with_operand_bindings};
@@ -246,6 +247,33 @@ fn infer_call(
         }
         outcome
     });
+    // A primitive's `to_string()` has the same meaning as interpolating the receiver alone.
+    if args.is_empty()
+        && backward.is_none()
+        && !from_pipe
+        && implicit_receiver.is_some()
+        && early_dispatch.as_ref().is_some_and(|dispatch| {
+            dispatch.desugared_callee.is_none()
+                && dispatch.qualified_call.is_none()
+                && !dispatch.trait_resolution_failed
+        })
+        && matches!(&callee.kind, ExprKind::FieldAccess { field, .. } if field.name == "to_string")
+        && receiver.as_ref().is_some_and(|value| {
+            type_is_stringifiable(&state.solver.substitution().apply(&value.ty))
+        })
+    {
+        if let Some(value) = receiver.take() {
+            let dicts = value.dict_ref_ids.clone();
+            return make_typed(
+                expr,
+                TypedExprKindDraft::InterpolatedString {
+                    segments: vec![TypedInterpolatedStringSegmentDraft::Expr(value)],
+                },
+                Type::builtin(BuiltinType::Str),
+                dicts,
+            );
+        }
+    }
     let (call_callee, call_qualification) = early_dispatch.as_ref().map_or(
         (desugared_callee.as_ref(), qualified_call.as_ref()),
         |dispatch| {

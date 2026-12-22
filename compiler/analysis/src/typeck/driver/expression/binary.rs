@@ -1,7 +1,7 @@
 //! Infers binary expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
     coerce_numeric_literal, combine_numeric_types, expand_type_aliases, infer_expr_with_expected,
-    infer_expr_with_state, make_typed, unify_with_span, BinaryOp, BuiltinType, Constraint, Expr,
+    infer_expr_with_state, make_typed, read_borrowed_string, unify_with_span, BinaryOp, BuiltinType, Constraint, Expr,
     ExprKind, InferState, StdApiId, Type, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
 use reml_contracts::float_math::complex::{
@@ -47,6 +47,8 @@ pub(in crate::typeck::driver) fn infer(
         } else {
             infer_expr_with_state(right, state)
         };
+        read_borrowed_string(&mut left_result, state.solver);
+        read_borrowed_string(&mut right_result, state.solver);
         if matches!(left_result.kind, TypedExprKindDraft::Literal(_)) {
             let expected = state.solver.substitution().apply(&right_result.ty);
             let expected = expand_type_aliases(&expected, state.env, state.violations);

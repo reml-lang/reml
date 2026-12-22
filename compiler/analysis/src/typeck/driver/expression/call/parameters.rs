@@ -3,7 +3,7 @@ use reml_contracts::stdlib::{v3::graphics_parameter_ownership, Ownership};
 
 use super::super::super::{
     coerce_array_literal_to_expected_list, coerce_numeric_literal, decode_limits,
-    expand_type_aliases, infer_expr_boxed, infer_lambda_with_expected_signature, unify_with_span,
+    expand_type_aliases, infer_expr_boxed, infer_lambda_with_expected_signature, read_borrowed_string, unify_with_span,
     validate_raw_memory_copy_constraint, validate_schema_mapping_literal,
     validate_std_encode_json_number_constraint, validate_std_math_constraint, Constraint,
     ExpectedLambdaSignature, Expr, ExprKind, InferState, StdApiId, Type, TypedExprDraft,
@@ -82,6 +82,9 @@ pub(super) fn bind(
         }
         coerce_array_literal_to_expected_list(arg_result, &expected);
         coerce_numeric_literal(arg_result, &expected);
+        if !is_extern && matches!(expected, Type::Builtin(crate::typeck::BuiltinType::Str)) {
+            read_borrowed_string(arg_result, state.solver);
+        }
         let array_borrow = if is_extern {
             None
         } else {
@@ -130,6 +133,7 @@ pub(super) fn bind(
         )
         .or_else(|| (!is_extern).then(|| shared_sum_borrow_target(&arg_result.ty, &expected, state)).flatten())
         .or_else(|| shared_ref_borrow_target(std_api_id, index, &arg_result.ty, &expected, state))
+        .or_else(|| (!is_extern).then(|| shared_string_borrow_target(&arg_result.ty, &expected, state)).flatten())
         .or(foreign_borrow)
         .or(borrowed_slice.as_ref())
         .unwrap_or(param_ty);
@@ -321,6 +325,20 @@ fn shared_sum_borrow_target<'a>(
     (proof(&immutable::identity(), target) == Some(true)
         && proof(&immutable::shareable_identity(), target) == Some(true))
         .then_some(target)
+}
+
+// A `&string` parameter borrows an owned string for the duration of the call.
+// Both have the same runtime representation, so only the expected type changes.
+fn shared_string_borrow_target<'a>(
+    actual: &Type,
+    expected: &'a Type,
+    state: &InferState<'_, '_>,
+) -> Option<&'a Type> {
+    let Type::Ref { target, mutable: false } = expected else {
+        return None;
+    };
+    let string = Type::builtin(crate::typeck::BuiltinType::Str);
+    (**target == string && state.solver.substitution().apply(actual) == string).then_some(target)
 }
 
 fn slice_argument_type(

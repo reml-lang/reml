@@ -194,6 +194,19 @@ fn utf8.decode(bytes: bytes) -> Result<string, UnicodeError>
 fn bytes.from_list(values: List<int>) -> Result<bytes, UnicodeError> // effect {mem}
 ```
 
+#### メソッド形の呼び出し
+
+`string` と借用型 `&string` の値には、次のメソッド形を書けます。それぞれ対応する操作と同じ意味です。同じ名前のトレイトメソッドや固有メソッドが `string` に実装されている場合は、そのメソッドを呼びます。
+
+| 表記 | 同じ意味の操作 |
+| --- | --- |
+| `text.len()` | `std.text.byte_len(text)`（UTF-8のバイト数） |
+| `text.is_empty()` | `std.text.is_empty(text)` |
+| `text.starts_with(prefix)` | `std.text.starts_with(text, prefix)` |
+| `value.to_string()` | `value` だけを埋め込んだ文字列補間 `"{value}"` |
+
+`to_string()` は `string`、`&string`、数値、`bool`、`char` の値で使えます。型が呼び出し位置で定まらないレシーバーは、この置き換えの対象外です。[実行例](../../../spec/values/cases/calls/string-methods.reml)
+
 | 操作 | 入力・返値・所有権 |
 | --- | --- |
 | `append` | 2つの文字列を連結し、入力ownerと独立したowned `string`を返す |

@@ -1,6 +1,6 @@
 //! Validates format templates and infers argument types.
 use super::super::super::{
-    format_spec_accepts_type, format_spec_supported, infer_expr_with_state, make_typed,
+    format_spec_accepts_type, format_spec_supported, infer_expr_with_state, make_typed, read_borrowed_string,
     scan_format_placeholders, typed, BuiltinType, Expr, ExprKind, Ident, InferState, Literal,
     LiteralKind, Type, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
@@ -104,7 +104,8 @@ pub(super) fn infer(expr: &Expr, args: &[Expr], state: &mut InferState<'_, '_>) 
                     ));
             }
         }
-        let typed_arg = infer_expr_with_state(arg, state);
+        let mut typed_arg = infer_expr_with_state(arg, state);
+        read_borrowed_string(&mut typed_arg, state.solver);
         let resolved_ty = state.solver.substitution().apply(&typed_arg.ty);
         if !format_spec_accepts_type(placeholder.spec.as_deref(), &resolved_ty) {
             state

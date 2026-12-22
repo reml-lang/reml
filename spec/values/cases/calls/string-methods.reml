@@ -1,0 +1,57 @@
+// String method syntax calls the std.text functions; `len` counts UTF-8 bytes.
+type Label = { name: string }
+
+// Borrowed receivers accept the same method syntax.
+type Name = | Name(string)
+
+fn borrowed_ok(name: &Name) -> bool =
+  match name with
+  | Name(text) ->
+    text.len() == 4 &&
+    !text.is_empty() &&
+    text.starts_with("re") &&
+    text.to_string() == "reml"
+
+// A `string` argument is borrowed for a `&string` parameter.
+fn size(text: &string) -> int = text.len()
+fn id(text: &string) -> &string = text
+fn borrowed_local() -> &string = { let text = "lo" + "cal"; id(text) }
+
+// A borrowed string can be read wherever an operand or argument only needs its value.
+fn owned(text: string) -> string = text
+
+fn readable(text: &string, other: &string) -> bool = {
+  let shown = "<{text}>";
+  let formatted = format("[{}]", text);
+  let joined = text + "!" + other;
+  text == "abc" && "abc" == text && text != other && text < other &&
+  shown == "<abc>" && formatted == "[abc]" && joined == "abc!abd" &&
+  owned(text) == "abc"
+}
+
+fn main() -> int {
+  let text = "e\u{0301}あ";
+  let empty = "";
+  let owned = text.to_string();
+  let label: Label = { name: "reml" };
+  let answer = 5;
+  let flag = true;
+  let mark = 'x';
+  if text.len() == 6 &&
+    !text.is_empty() &&
+    empty.is_empty() &&
+    text.starts_with("e") &&
+    !text.starts_with("x") &&
+    owned == text &&
+    label.name.len() == 4 &&
+    ("ab" + "c").len() == 3 &&
+    answer.to_string() == "5" &&
+    flag.to_string() == "true" &&
+    mark.to_string() == "x" &&
+    borrowed_ok(Name("reml")) &&
+    size(text) == 6 &&
+    size("reml") == 4 &&
+    (text |> size) == 6 &&
+    borrowed_local().to_string() == "local" &&
+    readable("abc", "abd") then 0 else 1
+}

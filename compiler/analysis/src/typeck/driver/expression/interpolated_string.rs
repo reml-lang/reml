@@ -1,6 +1,6 @@
 //! Infers interpolated strings. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
-    infer_expr_with_state, make_typed, type_is_stringifiable, BuiltinType, Expr, ExprKind,
+    infer_expr_with_state, make_typed, read_borrowed_string, type_is_stringifiable, BuiltinType, Expr, ExprKind,
     InferState, InterpolatedStringSegment, Type, TypecheckViolation, TypedExprDraft,
     TypedExprKindDraft, TypedInterpolatedStringSegmentDraft,
 };
@@ -21,7 +21,8 @@ pub(in crate::typeck::driver) fn infer(
                     typed_segments.push(TypedInterpolatedStringSegmentDraft::Text(value.clone()));
                 }
                 InterpolatedStringSegment::Expr { expr: inner } => {
-                    let result = infer_expr_with_state(inner, state);
+                    let mut result = infer_expr_with_state(inner, state);
+                    read_borrowed_string(&mut result, state.solver);
                     let resolved_ty = state.solver.substitution().apply(&result.ty);
                     if !type_is_stringifiable(&resolved_ty) {
                         state.violations.push(

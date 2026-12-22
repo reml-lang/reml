@@ -4,6 +4,9 @@
 
 ## 未リリース
 
+- `&string` の値を、比較、文字列の連結、補間、`format`、`string` 型の引数で `string` として使えるようにしました。
+- 引数の型が `&string` の関数に `string` の値を渡せるようにしました。以前は型エラーになり、呼び出す方法がほとんどありませんでした。[文字列型の名前と借用](spec/values/values-and-types.md#a1-プリミティブ基本型)
+- 文字列（借用型 `&string` を含む）の `len()`（UTF-8 のバイト数）、`is_empty()`、`starts_with()` と、文字列・数値・`bool`・`char` の `to_string()` が、型検査を通った後に実行で失敗する不具合を直しました。MIR では実行時エラー、AOT では一部が panic や異常終了になっていました。[メソッド形の呼び出し](libraries/std/text/reference.md#メソッド形の呼び出し)
 - [軽量 IDE](tools/ide/native/README.md#windows移植中) の Windows 版（移植中）を追加しました。編集、タブ、ファイル一覧、検索と置換、実行と検査、言語サーバー、設定、Vim / Emacs が使えます。支援技術にはファイル一覧、タブ、検索欄を公開しますが、本文は公開していません。
 - `libwindowhost` の Windows 版で独自のキー反復を指定できるようにし、`libuisurface` の Windows 版の描画のちらつきを直しました。
 - 公開 CLI とデバッガのビルド・試験の入口を [tools/reml](tools/reml/README.md) に移しました。CLI の実行ファイル名は `reml` です。

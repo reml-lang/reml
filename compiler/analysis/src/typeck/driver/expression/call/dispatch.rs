@@ -1,11 +1,12 @@
 //! Resolves method, trait, and receiver dispatch using solver proofs and declaration identities.
 use super::super::super::{
+    BuiltinType,
     declared_record_field_type, explicit_trait_head_matches,
     filter_trait_candidates_by_return_type, impl_target_label_from_type, infer_expr_boxed,
     inherent_function_has_receiver, is_builtin_structural_receiver_method,
     lookup_trait_method_return_type, normalize_impl_target_for_match,
-    resolve_prelude_receiver_method, resolve_trait_associated_item, resolve_trait_method_by_name,
-    resolve_trait_method_impl, trait_method_has_receiver, trait_solver_failure_from_blocked, typed,
+    read_borrowed_string, resolve_prelude_receiver_method, resolve_trait_associated_item, resolve_trait_method_by_name,
+    resolve_trait_method_impl, trait_method_has_receiver, trait_solver_failure_from_blocked, type_is_stringifiable, typed,
     unify_with_span, ConstraintSolver, Expr, FunctionContext, Ident, InferState, Span,
     TraitMethodImpl, Type, TypeEnv, TypecheckViolation, TypedExprDraft,
 };
@@ -178,6 +179,11 @@ fn resolve_method(
                     // when calling a closure stored in a record field.
                     typed_args.remove(0);
                     expanded_args.remove(0);
+                } else if method_name == "to_string" && converts_to_string(&resolved) {
+                    // The caller lowers this to interpolation; another type's trait does not apply.
+                    if let Some(receiver) = typed_args.first_mut() {
+                        read_borrowed_string(receiver, solver);
+                    }
                 } else if let Some(prelude_name) =
                     resolve_prelude_receiver_method(&resolved, method_name.as_str())
                         .filter(|name| env.lookup(name.as_str()).is_some())
@@ -186,6 +192,9 @@ fn resolve_method(
                         name: prelude_name,
                         span: *method_span,
                     }));
+                    if let Some(receiver) = typed_args.first_mut() {
+                        read_borrowed_string(receiver, solver);
+                    }
                 } else {
                     if let Some((code, reason)) = trait_solver_failure_from_blocked(&blocked) {
                         violations.push(TypecheckViolation::trait_solver_failure(
@@ -253,7 +262,7 @@ fn resolve_receiver(
     }
     // Box the inferred receiver at each link in a method chain so the recursive frames
     // fit on the normal stack even for deep builder chains.
-    let receiver_result = infer_expr_boxed(receiver_expr, state);
+    let mut receiver_result = infer_expr_boxed(receiver_expr, state);
     let resolved = state.solver.substitution().apply(&receiver_result.ty);
     if resolve_generic_method(
         &resolved, method_name, *method_span, outcome,
@@ -354,6 +363,10 @@ fn resolve_receiver(
                     context: state.context,
                 },
             );
+        } else if method_name == "to_string" && converts_to_string(&resolved) {
+            // Hand the receiver back so that the caller can lower this to interpolation.
+            read_borrowed_string(&mut receiver_result, state.solver);
+            typed_args.insert(0, receiver_result);
         } else if let Some(prelude_name) = if method_name == "read_up_to" {
             Some("std.io.stream.read".into())
         } else {
@@ -364,10 +377,20 @@ fn resolve_receiver(
                     name: prelude_name,
                     span: *method_span,
                 }));
+                read_borrowed_string(&mut receiver_result, state.solver);
                 typed_args.insert(0, receiver_result);
             }
         }
     }
+}
+
+fn converts_to_string(receiver: &Type) -> bool {
+    type_is_stringifiable(receiver) || is_borrowed_string(receiver)
+}
+
+fn is_borrowed_string(receiver: &Type) -> bool {
+    matches!(receiver, Type::Ref { target, .. }
+        if matches!(target.as_ref(), Type::Builtin(BuiltinType::Str)))
 }
 
 /// 型引数のレシーバーでは、制約に含まれるトレイト宣言から呼び出し先を選ぶ。

@@ -12516,6 +12516,17 @@ fn is_format_callee(expr: &Expr) -> bool {
     matches!(normalized, "format" | "std.text.format")
 }
 
+/// Strings are immutable and `&string` has the same runtime representation as `string`,
+/// so an operand that only reads the value can be typed as `string`.
+fn read_borrowed_string(value: &mut TypedExprDraft, solver: &ConstraintSolver) {
+    let ty = solver.substitution().apply(&value.ty);
+    if matches!(&ty, Type::Ref { target, .. }
+        if matches!(target.as_ref(), Type::Builtin(BuiltinType::Str)))
+    {
+        value.ty = Type::builtin(BuiltinType::Str);
+    }
+}
+
 fn type_is_stringifiable(ty: &Type) -> bool {
     matches!(ty, Type::Builtin(builtin) if builtin.is_numeric()
         || matches!(builtin, BuiltinType::Str | BuiltinType::Bool | BuiltinType::Char))
@@ -12739,6 +12750,18 @@ fn resolve_prelude_receiver_method(target_ty: &Type, method: &str) -> Option<Str
             _ => return None,
         }
         .into());
+    }
+    if matches!(storage, Type::Builtin(BuiltinType::Str)) {
+        // Strings have no runtime fields, so method syntax calls the std.text function.
+        return Some(
+            match method {
+                "len" => "std.text.byte_len",
+                "is_empty" => "std.text.is_empty",
+                "starts_with" => "std.text.starts_with",
+                _ => return None,
+            }
+            .into(),
+        );
     }
     let Type::App { constructor, .. } = target_ty else {
         return None;
