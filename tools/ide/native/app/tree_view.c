@@ -1,3 +1,4 @@
+#include <errno.h>
 #include "app_state.h"
 #include "app_services.h"
 #include "tree_model.h"
