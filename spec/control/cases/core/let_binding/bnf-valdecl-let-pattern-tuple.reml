@@ -3,11 +3,11 @@ module Spec.Language.Chapter1.Let.PatternTuple
 use std.errors
 
 // BNF: ValDecl + TuplePattern（docs/spec/1-5-formal-grammar-bnf.md §2/§5）
-fn sum_pair(pair: (Int, Int)) -> Int {
+fn sum_pair(pair: (int, int)) -> int {
   let (x, y) = pair
   x + y
 }
 
-fn main() -> Int {
+fn main() -> int {
   sum_pair((1, 2))
 }

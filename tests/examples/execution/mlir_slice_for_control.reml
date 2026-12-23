@@ -14,7 +14,7 @@ fn scan(values: &[i64]) -> i64 {
   trace
 }
 
-fn edit(values: &mut [i64]) -> i64 {
+fn edit(values: &write [i64]) -> i64 {
   let trace = scan(values)
   values[0] = 42
   trace

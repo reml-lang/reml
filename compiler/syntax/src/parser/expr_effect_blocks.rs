@@ -30,6 +30,7 @@ where
                 .repeated(),
         )
         .map(|(first, rest)| merge_dotted_ident(first, rest))
+        .try_map(super::declaration_leaves::reject_mut_effect)
 }
 
 fn build_effect_tags<'src>(

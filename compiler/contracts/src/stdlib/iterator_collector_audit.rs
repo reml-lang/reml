@@ -34,7 +34,7 @@ impl IteratorCollectorAudit {
             let merged = self.metadata.get(&key).and_then(|previous| {
                 let effect = key.strip_prefix("collector.effect.")?;
                 match effect {
-                    "mem" | "mut" | "debug" | "async_pending" | "audit" | "cell" | "rc"
+                    "mem" | "write" | "debug" | "async_pending" | "audit" | "cell" | "rc"
                     | "transfer" | "io" | "io_blocking" | "io_async" | "security" | "time"
                     | "unicode" | "fs_sync" => {
                         let previous = previous.as_bool()?;

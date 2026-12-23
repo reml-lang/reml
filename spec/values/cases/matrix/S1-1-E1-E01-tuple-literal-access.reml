@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.E1.TupleLiteralAccess
 
 use std.errors
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let t = (1, true, "s",)
   let u = ()
   let first = t.0

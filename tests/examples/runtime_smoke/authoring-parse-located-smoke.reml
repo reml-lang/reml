@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringParseLocated
 use std.parse as Parse
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let result = Parse.run(
     Parse.located(Parse.int10()),
     "42",

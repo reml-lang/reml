@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseParserTemporaryLifecycle
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let result = Parse.run(Parse.string("x"), "x", config)
   let ok = match result.value with

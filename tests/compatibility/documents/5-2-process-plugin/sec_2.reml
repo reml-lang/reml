@@ -1,6 +1,6 @@
 pub type Command = {
   program: Path,
-  args: List<Str>,
+  args: List<string>,
   cwd: Option<Path>,
   env: Environment,
   stdin: StdioSpec,

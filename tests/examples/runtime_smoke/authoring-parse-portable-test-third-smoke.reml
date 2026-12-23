@@ -3,19 +3,19 @@ module Runtime.Smoke.AuthoringParsePortableTestThird
 use std.parse as Parse
 use std.text as Text
 
-fn int_value_is(result: ParseResult<Int>, expected: Int) -> Bool {
+fn int_value_is(result: ParseResult<int>, expected: int) -> bool {
   match result.value with
     | Some(value) -> value == expected
     | Option.None -> false
 }
 
-fn bytes_text_is(value: Bytes, expected: Str) -> Bool {
+fn bytes_text_is(value: bytes, expected: string) -> bool {
   match Text.utf8.decode(value) with
     | Ok(text) -> text == expected
     | Err(_) -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let take_ok = match Parse.run_bytes(
     Parse.bytes.take(2),

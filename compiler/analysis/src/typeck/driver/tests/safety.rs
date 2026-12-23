@@ -5,7 +5,7 @@ use super::*;
 fn no_panic_rejects_expect_and_preserves_panic_effect() {
     let report = typecheck_source(
         "@no_panic\n\
-         fn require_value(value: Option<Int>) -> Int {\n\
+         fn require_value(value: Option<int>) -> int {\n\
            value.expect(\"required\")\n\
          }",
     );
@@ -27,8 +27,8 @@ fn no_panic_rejects_expect_and_preserves_panic_effect() {
 #[test]
 fn explicit_effect_bound_checks_callbacks_invoked_by_standard_functions() {
     let report = typecheck_source(
-        "fn log(value: Int) -> Int { println(\"called\"); value }\n\
-         fn guarded() -> Option<Int> !{} = Option.map(Some(1), log)",
+        "fn log(value: int) -> int { println(\"called\"); value }\n\
+         fn guarded() -> Option<int> !{} = Option.map(Some(1), log)",
     );
     assert!(violation_codes(&report).contains("effects.contract.mismatch"));
     assert!(!report.can_publish_mir());
@@ -38,9 +38,9 @@ fn explicit_effect_bound_checks_callbacks_invoked_by_standard_functions() {
 fn no_panic_rejects_explicit_panic_and_assert() {
     let report = typecheck_source(
         "@no_panic\n\
-         fn stop() -> Int { panic(\"stopped\") }\n\
+         fn stop() -> int { panic(\"stopped\") }\n\
          @no_panic\n\
-         fn verify(flag: Bool) -> () { assert(flag) }",
+         fn verify(flag: bool) -> () { assert(flag) }",
     );
     assert_eq!(
         report
@@ -62,7 +62,7 @@ fn no_panic_rejects_explicit_panic_and_assert() {
 
 #[test]
 fn assert_lowers_to_conditional_panic_mir() {
-    let report = typecheck_source("fn verify(flag: Bool) -> () { assert(flag) }");
+    let report = typecheck_source("fn verify(flag: bool) -> () { assert(flag) }");
     assert!(
         report.violations.is_empty(),
         "violations={:?}",
@@ -87,9 +87,9 @@ fn assert_lowers_to_conditional_panic_mir() {
 #[test]
 fn no_panic_rejects_transitive_panic_effect() {
     let report = typecheck_source(
-        "fn require_value(value: Option<Int>) -> Int { value.expect(\"required\") }\n\
+        "fn require_value(value: Option<int>) -> int { value.expect(\"required\") }\n\
          @no_panic\n\
-         fn checked(value: Option<Int>) -> Int { require_value(value) }",
+         fn checked(value: Option<int>) -> int { require_value(value) }",
     );
     assert!(
         violation_codes(&report).contains("effects.contract.no_panic"),
@@ -108,9 +108,9 @@ fn no_panic_rejects_transitive_panic_effect() {
 #[test]
 fn no_panic_fails_closed_through_dynamic_callee() {
     let report = typecheck_source(
-        "fn invoke(f: fn() -> Int) -> Int { f() }\n\
+        "fn invoke(f: fn() -> int) -> int { f() }\n\
          @no_panic\n\
-         fn guarded(f: fn() -> Int) -> Int { invoke(f) }",
+         fn guarded(f: fn() -> int) -> int { invoke(f) }",
     );
     assert!(
         violation_codes(&report).contains("effects.contract.no_panic"),
@@ -134,7 +134,7 @@ fn safety_attributes_reject_their_declared_effect_rows() {
         ("no_blocking", "io_blocking", "effects.contract.no_blocking"),
         ("no_timer", "io_timer", "effects.contract.no_timer"),
     ] {
-        let source = format!("@{attribute}\nfn guarded() -> Int !{{{effect}}} {{ 1 }}");
+        let source = format!("@{attribute}\nfn guarded() -> int !{{{effect}}} {{ 1 }}");
         let report = typecheck_source(&source);
         assert!(
             violation_codes(&report).contains(expected_code),
@@ -164,7 +164,7 @@ fn explicit_effect_bounds_limit_direct_and_transitive_effects() {
         ("!{}", "println(\"ready\"); 42", None),
     ] {
         let source = format!(
-            "fn fail() -> Int = panic(\"stop\")\nfn guarded() -> Int {annotation} {{ {body} }}"
+            "fn fail() -> int = panic(\"stop\")\nfn guarded() -> int {annotation} {{ {body} }}"
         );
         let report = typecheck_source(&source);
         if let Some(expected) = expected {
@@ -197,20 +197,20 @@ fn explicit_effect_bounds_limit_direct_and_transitive_effects() {
 #[test]
 fn effect_bounds_distinguish_creating_and_invoking_local_functions() {
     let report = typecheck_source(
-        "fn factory(stop: Bool) -> fn() -> Int !{} = || if stop then panic(\"stop\") else 42\n\
-         fn allowed() -> Int !{panic} { let fail = || panic(\"stop\"); let call = fail; call() }\n\
-         fn harmless() -> Int !{} { let answer = || 42; answer() }",
+        "fn factory(stop: bool) -> fn() -> int !{} = || if stop then panic(\"stop\") else 42\n\
+         fn allowed() -> int !{panic} { let fail = || panic(\"stop\"); let call = fail; call() }\n\
+         fn harmless() -> int !{} { let answer = || 42; answer() }",
     );
     assert!(report.can_publish_mir(), "{:?}", report.violations);
     assert_eq!(report.typed_module.functions[0].effects.len(), 0);
 
     let report = typecheck_source(
-        "fn forbidden() -> Int !{} { let fail = || panic(\"stop\"); let call = fail; call() }",
+        "fn forbidden() -> int !{} { let fail = || panic(\"stop\"); let call = fail; call() }",
     );
     assert!(violation_codes(&report).contains("effects.contract.mismatch"));
     assert!(!report.can_publish_mir());
 
-    let report = typecheck_source("fn uncertain(f: fn() -> Int) -> Int !{} = f()");
+    let report = typecheck_source("fn uncertain(f: fn() -> int) -> int !{} = f()");
     assert!(violation_codes(&report).contains("effects.contract.unproven"));
     assert!(!report.can_publish_mir());
 }
@@ -218,16 +218,16 @@ fn effect_bounds_distinguish_creating_and_invoking_local_functions() {
 #[test]
 fn effect_bounds_follow_module_function_aliases() {
     let report = typecheck_source(
-        "fn answer() -> Int !{} = 42\n\
+        "fn answer() -> int !{} = 42\n\
          let ready = answer\n\
-         fn main() -> Int !{} = ready()",
+         fn main() -> int !{} = ready()",
     );
     assert!(report.can_publish_mir(), "{:?}", report.violations);
 
     let report = typecheck_source(
-        "fn invoke(callback: fn() -> Int) -> Int = callback()\n\
+        "fn invoke(callback: fn() -> int) -> int = callback()\n\
          let forwarded = invoke\n\
-         fn main() -> Int !{} = forwarded(|| 42)",
+         fn main() -> int !{} = forwarded(|| 42)",
     );
     assert!(violation_codes(&report).contains("effects.contract.unproven"));
     assert!(!report.can_publish_mir());

@@ -28,11 +28,11 @@ fn std_time_canonical_bindings_are_typechecked() {
 fn roundtrip(
   ts: Timestamp,
   fmt: TimeFormat,
-  input: Str
+  input: string
 ) -> Result<Timestamp, Diagnostic> {
   let _: Result<Timestamp, TimeError> = std.time.now()
   let _: Result<Instant, TimeError> = std.time.instant_now()
-  let _: Result<Str, Diagnostic> = std.time.format(ts, fmt)
+  let _: Result<string, Diagnostic> = std.time.format(ts, fmt)
   std.time.parse(input, fmt)
 }
 
@@ -77,25 +77,25 @@ fn forged() -> Timestamp {
 fn time_records_expose_only_public_fields() {
     let report = typecheck_source(
         r#"
-fn fields(duration: Duration, error: TimeError, zone: Timezone) -> Int {
-  let _: Int = duration.nanos
+fn fields(duration: Duration, error: TimeError, zone: Timezone) -> int {
+  let _: int = duration.nanos
   let _: TimeErrorKind = error.kind
-  let _: Str = error.message
+  let _: string = error.message
   let _: Option<Timestamp> = error.timestamp
-  let _: Option<Str> = error.timezone
-  let _: Option<Str> = error.format_pattern
-  let _: Option<Str> = error.locale
-  let _: Str = zone.name
+  let _: Option<string> = error.timezone
+  let _: Option<string> = error.format_pattern
+  let _: Option<string> = error.locale
+  let _: string = zone.name
   let _: Duration = zone.offset
   duration.seconds
 }
-fn format_kind(fmt: TimeFormat) -> Int {
+fn format_kind(fmt: TimeFormat) -> int {
   match fmt with
   | TimeFormat.Rfc3339 -> 0
   | TimeFormat.Unix -> 1
   | TimeFormat.Custom(pattern) -> 2
 }
-fn error_kind(kind: TimeErrorKind) -> Int {
+fn error_kind(kind: TimeErrorKind) -> int {
   match kind with
   | TimeErrorKind.SystemClockUnavailable -> 0
   | TimeErrorKind.InvalidTimezone -> 1
@@ -128,7 +128,7 @@ fn time_records_reject_construction_from_raw_literals() {
 
 #[test]
 fn time_error_hides_internal_metadata() {
-    let report = typecheck_source("fn hidden(error: TimeError) -> Str { error.platform }");
+    let report = typecheck_source("fn hidden(error: TimeError) -> string { error.platform }");
     assert!(!report.violations.is_empty());
 }
 
@@ -139,7 +139,7 @@ fn time_format_aliases_preserve_payload_types() {
         for spelling in [variant, canonical.as_str()] {
             let source = format!(
                 "fn value() -> TimeFormat = {spelling}{arguments}\n\
-                 fn check(value: TimeFormat) -> Int {{\n\
+                 fn check(value: TimeFormat) -> int {{\n\
                    match value {{ | {spelling}{arguments} -> 42 | _ -> 7 }}\n\
                  }}"
             );
@@ -162,7 +162,7 @@ fn time_format_aliases_preserve_payload_types() {
 
         let legacy = ParserDriver::parse(&format!(
             "fn value() -> TimeFormat = TimeFormat::{variant}{arguments}\n\
-             fn check(value: TimeFormat) -> Int {{\n\
+             fn check(value: TimeFormat) -> int {{\n\
                match value {{ | TimeFormat::{variant}{arguments} -> 42 | _ -> 7 }}\n\
              }}"
         ));
@@ -191,9 +191,9 @@ fn user_declarations_and_import_renames_do_not_trigger_time_alias_warnings() {
         r#"
 use std.text.unicode.grapheme.{display_width as Custom}
 
-fn Unix() -> Int = 42
-fn number() -> Int = Unix()
-fn width() -> Int = Custom("abc")
+fn Unix() -> int = 42
+fn number() -> int = Unix()
+fn width() -> int = Custom("abc")
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -208,13 +208,13 @@ fn arithmetic(instant: Instant, timestamp: Timestamp, delta: Duration) -> Orderi
   let _: Result<Timestamp, TimeError> = std.time.add_timestamp(timestamp, delta)
   std.time.compare(instant, instant)
 }
-fn units(value: Int) -> Result<Duration, TimeError> {
+fn units(value: int) -> Result<Duration, TimeError> {
   let _: TimeUnit = TimeUnit.Nanoseconds
   std.time.duration(value, TimeUnit.Microseconds)
 }
 fn deadline_ops(delta: Duration, deadline: Deadline, since: Instant) -> Result<Duration, TimeError> {
   let _: Result<Deadline, TimeError> = std.time.deadline.after(delta)
-  let _: Result<Bool, TimeError> = std.time.deadline.has_expired(deadline)
+  let _: Result<bool, TimeError> = std.time.deadline.has_expired(deadline)
   let _: Result<Duration, TimeError> = std.time.elapsed(since)
   std.time.deadline.remaining(deadline)
 }
@@ -227,7 +227,7 @@ fn deadline_ops(delta: Duration, deadline: Deadline, since: Instant) -> Result<D
 fn time_unit_is_a_closed_sum_with_four_constructors() {
     let report = typecheck_source(
         r#"
-fn unit_tag(unit: TimeUnit) -> Int {
+fn unit_tag(unit: TimeUnit) -> int {
   match unit with
   | TimeUnit.Seconds -> 0
   | TimeUnit.Milliseconds -> 1
@@ -242,7 +242,7 @@ fn unit_tag(unit: TimeUnit) -> Int {
 #[test]
 fn portable_time_rejects_draft_default_clock_arguments() {
     let report = typecheck_source(
-        "fn bad(delta: Duration, clock: Int) { std.time.deadline.after(delta, clock) }",
+        "fn bad(delta: Duration, clock: int) { std.time.deadline.after(delta, clock) }",
     );
     assert!(!report.violations.is_empty());
 }
@@ -271,9 +271,9 @@ fn fake(start: Instant, clock: FakeClock, duration: Duration) -> Result<(), Time
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn bad(clock: Int) { std.time.instant_now(clock) }",
+        "fn bad(clock: int) { std.time.instant_now(clock) }",
         "fn bad(duration: Duration) { std.time.sleep(duration) }",
-        "fn bad(duration: Duration, options: Int) { std.time.timer(duration, options) }",
+        "fn bad(duration: Duration, options: int) { std.time.timer(duration, options) }",
     ] {
         assert!(!typecheck_source(source).violations.is_empty());
     }

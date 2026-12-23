@@ -1,7 +1,7 @@
 module Spec.Syntax.LetVarAudit.Success.VarReassignTyped
 
-fn main() -> Int {
-  var total: Int = 0
+fn main() -> int {
+  var total: int = 0
   total = total + 40
   total = total + 2
   if total == 42 then 0 else 1

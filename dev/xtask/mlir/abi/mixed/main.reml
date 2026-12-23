@@ -2,7 +2,7 @@ module Main
 use package.Measure as Measure
 
 fn offset() -> i64 = 2
-fn select(n: f64) -> Str {
+fn select(n: f64) -> string {
   let code = Measure.convert(n)
   if code == 42 then "値" + "🌱" else "失敗"
 }

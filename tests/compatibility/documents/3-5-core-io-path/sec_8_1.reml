@@ -9,7 +9,7 @@ trait Writer {}
 
 // 同期 IO を非同期コンテキストで使用
 fn async_read<R: Reader>(reader: R) -> AsyncResult<Bytes>          // `effect {io.async}`
-fn async_write<W: Writer>(writer: W, data: Bytes) -> AsyncResult<Int> // `effect {io.async}`
+fn async_write<W: Writer>(writer: W, data: Bytes) -> AsyncResult<int> // `effect {io.async}`
 
 // バッチ処理とストリーミング
 fn batch_process_files<T>(paths: List<Path>, processor: (Path) -> Result<T, IoError>) -> AsyncResult<List<T>>

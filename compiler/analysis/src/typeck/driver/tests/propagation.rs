@@ -3,7 +3,7 @@ use super::*;
 
 #[test]
 fn propagate_rejects_non_option_result_operand_and_blocks_mir_publication() {
-    let report = typecheck_source("fn main() -> Int { try 42 }");
+    let report = typecheck_source("fn main() -> int { try 42 }");
     assert_eq!(
         violation_codes(&report),
         BTreeSet::from(["type.propagate.operand_invalid"]),
@@ -21,8 +21,8 @@ fn propagate_rejects_non_option_result_operand_and_blocks_mir_publication() {
 #[test]
 fn propagate_rejects_outer_container_mismatch() {
     let report = typecheck_source(
-        "fn source() -> Option<Int> { Some(1) }\n\
-         fn main() -> Result<Int, Str> {\n\
+        "fn source() -> Option<int> { Some(1) }\n\
+         fn main() -> Result<int, string> {\n\
            let value = try source()\n\
            Ok(value)\n\
          }",
@@ -45,8 +45,8 @@ fn propagate_rejects_outer_container_mismatch() {
 #[test]
 fn propagate_rejects_result_error_type_mismatch() {
     let report = typecheck_source(
-        "fn source() -> Result<Int, Int> { Err(1) }\n\
-         fn main() -> Result<Int, Str> {\n\
+        "fn source() -> Result<int, int> { Err(1) }\n\
+         fn main() -> Result<int, string> {\n\
            let value = try source()\n\
            Ok(value)\n\
          }",
@@ -69,9 +69,9 @@ fn propagate_rejects_result_error_type_mismatch() {
 #[test]
 fn propagate_accepts_equivalent_record_error_aliases() {
     let report = typecheck_source(
-        "type ErrorShape = { message: Str }\n\
-         fn source() -> Result<Int, ErrorShape> { Err(ErrorShape { message: \"bad\" }) }\n\
-         fn main() -> Result<Int, ErrorShape> {\n\
+        "type ErrorShape = { message: string }\n\
+         fn source() -> Result<int, ErrorShape> { Err(ErrorShape { message: \"bad\" }) }\n\
+         fn main() -> Result<int, ErrorShape> {\n\
            let value = try source()\n\
            Ok(value)\n\
          }",
@@ -88,7 +88,7 @@ fn propagate_accepts_equivalent_record_error_aliases() {
 #[test]
 fn propagate_allows_unannotated_result_return_inference() {
     let report = typecheck_source(
-        "fn source() -> Result<Int, Str> { Ok(1) }\n\
+        "fn source() -> Result<int, string> { Ok(1) }\n\
          fn inferred() {\n\
            let value = try source()\n\
            Ok(value)\n\
@@ -106,9 +106,9 @@ fn propagate_allows_unannotated_result_return_inference() {
 #[test]
 fn propagate_uses_lambda_boundary_instead_of_outer_function() {
     let report = typecheck_source(
-        "fn source() -> Result<Int, Str> { Ok(1) }\n\
-         fn main() -> Int {\n\
-           let parse = || -> Result<Int, Str> {\n\
+        "fn source() -> Result<int, string> { Ok(1) }\n\
+         fn main() -> int {\n\
+           let parse = fn() -> Result<int, string> {\n\
              let value = try source()\n\
              Ok(value)\n\
            }\n\
@@ -144,8 +144,8 @@ fn propagate_preserves_generic_result_error_type() {
 #[test]
 fn propagate_rejects_default_argument_without_propagation_boundary() {
     let report = typecheck_source(
-        "fn source() -> Option<Int> { Some(1) }\n\
-         fn main(value: Int = try source()) -> Int { value }",
+        "fn source() -> Option<int> { Some(1) }\n\
+         fn main(value: int = try source()) -> int { value }",
     );
     assert!(
         violation_codes(&report).contains("type.propagate.outside_boundary"),

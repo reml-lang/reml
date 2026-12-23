@@ -936,7 +936,7 @@ fn package_value_type_annotation_in(
         Type::FixedArray { element, length } => format!("[{}; {length}]", annotate(element)),
         Type::Slice { element } => format!("[{}]", annotate(element)),
         Type::Ref { target, mutable } => {
-            let qualifier = if *mutable { "mut " } else { "" };
+            let qualifier = if *mutable { "write " } else { "" };
             format!("&{qualifier}{}", annotate(target))
         }
     }

@@ -11,7 +11,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 効果タグ | `@pure`, `effect {diagnostic}`, `effect {audit}`, `effect {io}`, `effect {migration}`, `effect {db}`, `effect {io.async}`, `effect {mut}`, `effect {mem}` |
+| 効果タグ | `@pure`, `effect {diagnostic}`, `effect {audit}`, `effect {io}`, `effect {migration}`, `effect {db}`, `effect {io.async}`, `effect {write}`, `effect {mem}` |
 | 現行物理互換名 | `std.db`, `std.db.migration` |
 | 論理正準配置 | `official.db`、`official.db.migration`（`reml-official-db` / independent semver） |
 | 契約参照モジュール | `std.errors.diagnostic`, `std.system.audit`, `std.system.inspect`, `std.collections.table`, `std.encode.schema` |
@@ -80,7 +80,7 @@ fn secret_text(text: string) -> Result<SecretText, DbError>
 @must_use
 fn query.bind<T: DbEncode>(statement: Statement, name: Parameter, value: T) -> Result<Statement, DbError>
 fn query.close(rows: RowStream) -> Result<(), DbError> !{db}
-fn migration.apply<T>(connection: &mut Connection, plan: MigrationPlan<T>, deadline: Deadline) -> Result<MigrationReport, MigrationError> !{db}
+fn migration.apply<T>(connection: &write Connection, plan: MigrationPlan<T>, deadline: Deadline) -> Result<MigrationReport, MigrationError> !{db}
 ```
 
 `Connection`、`Pool`、`PooledConnection`、`Statement`、`RowStream` は package provider が発行する opaque resource である。`DbResource` は、この閉じた resource 集合だけに実装する。generic `close` は、任意の値や異なる provider の handle を受理しない。
@@ -95,12 +95,12 @@ resource identity の kind、provider generation、一回性を検証する。st
 **クエリとプールの入口。**
 
 ```reml
-fn query.prepare<C: DbSession>(connection: &mut C, sql: Text) -> Result<Statement, DbError> !{db}
-fn query.execute<C: DbSession>(connection: &mut C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> !{db, io.async}
-fn query.execute_with_args<C: DbSession>(connection: &mut C, statement: Statement, arguments: Map<string, bytes>, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> !{db, io.async}
-fn query.query<C: DbSession>(connection: &mut C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> !{db, io.async}
-fn query.query_with_args<C: DbSession>(connection: &mut C, statement: Statement, arguments: Map<string, bytes>, options: QueryOptions) -> Result<RowStream, DbError> !{db, io.async}
-fn query.next(rows: &mut RowStream) -> Result<Option<Row>, DbError> !{db, io.async}
+fn query.prepare<C: DbSession>(connection: &write C, sql: Text) -> Result<Statement, DbError> !{db}
+fn query.execute<C: DbSession>(connection: &write C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> !{db, io.async}
+fn query.execute_with_args<C: DbSession>(connection: &write C, statement: Statement, arguments: Map<string, bytes>, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> !{db, io.async}
+fn query.query<C: DbSession>(connection: &write C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> !{db, io.async}
+fn query.query_with_args<C: DbSession>(connection: &write C, statement: Statement, arguments: Map<string, bytes>, options: QueryOptions) -> Result<RowStream, DbError> !{db, io.async}
+fn query.next(rows: &write RowStream) -> Result<Option<Row>, DbError> !{db, io.async}
 fn query.parameter(text: string) -> Result<Parameter, DbError>
 fn query.get_bytes(row: Row, column: string) -> Result<bytes, DbError>
 fn query.get<T: DbDecode>(row: Row, column: Column) -> Result<T, DbError>
@@ -138,12 +138,12 @@ versioned C ABI では型 parameter を直接表現せず、row bytes を owned 
 **transaction と savepoint の入口。** 第3の package 実装 slice は、次の6入口を扱う。
 
 ```reml
-fn transaction.begin(connection: &mut Connection, options: TransactionOptions) -> Result<Transaction, DbError> !{db, io.async}
+fn transaction.begin(connection: &write Connection, options: TransactionOptions) -> Result<Transaction, DbError> !{db, io.async}
 fn transaction.commit(transaction: Transaction) -> Result<(), DbError> !{db, io.async}
 fn transaction.rollback(transaction: Transaction) -> Result<(), DbError> !{db, io.async}
-fn transaction.savepoint(transaction: &mut Transaction, name: Text) -> Result<Savepoint, DbError> !{db}
-fn transaction.rollback_to(transaction: &mut Transaction, savepoint: Savepoint) -> Result<(), DbError> !{db}
-fn transaction.with_transaction<T>(connection: &mut Connection, options: TransactionOptions, run: (Transaction) -> Result<T, DbError>) -> Result<T, DbError> !{db, io.async}
+fn transaction.savepoint(transaction: &write Transaction, name: Text) -> Result<Savepoint, DbError> !{db}
+fn transaction.rollback_to(transaction: &write Transaction, savepoint: Savepoint) -> Result<(), DbError> !{db}
+fn transaction.with_transaction<T>(connection: &write Connection, options: TransactionOptions, run: (Transaction) -> Result<T, DbError>) -> Result<T, DbError> !{db, io.async}
 ```
 
 `Transaction` は一意終端 owner である。同じ `Connection` 上で同時に live にできるのは1件だけである。`commit` と `rollback` は owner を一度だけ消費し、二重終端と終端後の利用を `AlreadyClosed` へ写像する。
@@ -236,7 +236,7 @@ fn plan<T>(old: Schema<T>, new: Schema<T>) -> ChangeSet                        /
 ## 3. `std.db.migration` 側の要約・運用境界
 
 ```reml
-fn diff_to_table(diff: ChangeSet) -> Table<string, Json>   // `effect {mut}`
+fn diff_to_table(diff: ChangeSet) -> Table<string, Json>   // `effect {write}`
 fn render_summary(diff: ChangeSet, fmt: OutputFormat) -> string // `effect {mem}`
 ```
 

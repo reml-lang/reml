@@ -4,7 +4,7 @@ use std.parse as Parse
 use std.errors
 
 // ラベル有り: `expression` ラベルで期待集合を概念名へ寄せる
-fn expr() -> Parse.Parser<Int> {
+fn expr() -> Parse.Parser<int> {
   Parse.label(
     "expression",
     Parse.expect_int()
@@ -14,8 +14,8 @@ fn expr() -> Parse.Parser<Int> {
   )
 }
 
-fn main() -> Str {
+fn main() -> string {
   match Parse.run(expr(), "1 + )") with
-    Ok(value) -> format("parsed=%d", [value])
-    Err(diag) -> diag.message
+    | Ok(value) -> format("parsed=%d", [value])
+    | Err(diag) -> diag.message
 }

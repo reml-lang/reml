@@ -1,13 +1,13 @@
-pub enum SchedulingPolicy = Normal | Fifo | RoundRobin | Deadline | Custom(Str)
+pub enum SchedulingPolicy = Normal | Fifo | RoundRobin | Deadline | Custom(string)
 
-pub type Priority = Int32
+pub type Priority = i32
 
 pub type PreviousScheduler = {
   policy: SchedulingPolicy,
   priority: Priority,
 }
 
-pub type TimerHandle = UInt64
+pub type TimerHandle = u64
 
 pub type TimerHandler = fn(TimerEvent) -> ()
 

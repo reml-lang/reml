@@ -2,7 +2,7 @@ module Runtime.Smoke.P50IoFilesystemPathPortableStdMultiLayerGap002PrintWasm
 
 use std.io as IO
 
-fn main() -> Int !{io} {
+fn main() -> int !{io} {
   IO.print("p50-io-print-wasi")
   0
 }

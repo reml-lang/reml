@@ -520,7 +520,7 @@ pub fn emit_module_with_options(
                 // 本体と渡される関数を同一モジュール内で個別に検査する。
                 (!row.complete && (function.is_public || !closure::has_callback(function)))
                     || row.effects.iter().any(|effect| {
-                        !(matches!(effect.as_str(), "io" | "panic" | "mem" | "read" | "mut")
+                        !(matches!(effect.as_str(), "io" | "panic" | "mem" | "read" | "write")
                             || effects::has_handler(function, effect)
                             || (tasks && matches!(effect.as_str(), "scheduler" | "async"))
                             || (!foreign.is_empty() && matches!(effect.as_str(), "unsafe" | "ffi")))

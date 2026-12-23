@@ -24,11 +24,11 @@ use std.encode.hex as Hex
 use std.encode.json as JsonCodec
 use std.text as Text
 
-fn decode_json(text: Str, options: JsonDecodeOptions) -> Result<Json, DecodeError> { JsonCodec.decode(text, options) }
-fn encode_json(value: Json, options: JsonWriteOptions) -> Result<Str, EncodeError> { JsonCodec.encode(value, options) }
+fn decode_json(text: string, options: JsonDecodeOptions) -> Result<Json, DecodeError> { JsonCodec.decode(text, options) }
+fn encode_json(value: Json, options: JsonWriteOptions) -> Result<string, EncodeError> { JsonCodec.encode(value, options) }
 fn new_decoder(options: JsonDecodeOptions) -> JsonDecoder<Json> { JsonCodec.decoder(options) }
 
-fn main() -> Int {
+fn main() -> int {
   let decode_options = { max_input_bytes: 4096, max_depth: 32, reject_duplicate_keys: true }
   let write_options = { pretty: false, sort_keys: true, max_output_bytes: 4096 }
   let _decoder = new_decoder(decode_options)

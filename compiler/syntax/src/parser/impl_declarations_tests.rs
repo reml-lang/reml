@@ -25,7 +25,7 @@ fn fixture_function_signature<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -39,7 +39,7 @@ fn fixture_function_signature<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -218,7 +218,7 @@ fn fixture_before<'src>(
     );
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let impl_item = choice((
         function
@@ -439,7 +439,7 @@ fn fixture_current<'src>(
     );
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let impl_item = build_impl_item(&function, &const_decl, &type_decl, &let_decl, &var_decl);
     let impl_body = build_impl_body(impl_item);
@@ -512,24 +512,24 @@ fn outcome(input: &str, tokens: &[(TokenKind, Range<usize>)], before: bool) -> O
 fn impl_grammar_preserves_empty_body_precedence_nominal_fallback_and_errors() {
     for input in [
         "impl Int{}",
-        "impl Label<Int> for Int{}",
+        "impl Label<int> for int{}",
         "@tag impl Int{}",
         "impl<T> Label<T> for T {fn f(x:T)->T=x;}",
-        "impl Int {const X:Int=1;type A=Int;let x=1;var y=2;fn f()=1;}",
+        "impl Int {const X:int=1;type A=int;let x=1;var y=2;fn f()=1;}",
         "impl Int {fn f(){} fn g()=1}",
         "impl あ{}",
-        "impl module.Target<Int>{}",
-        "impl (Int,Int) {}",
+        "impl module.Target<int>{}",
+        "impl (int,int) {}",
         "impl &Int {}",
-        "impl (Int,Int) for Int {}",
+        "impl (int,int) for int {}",
         "impl Int where Int:Eq {}",
         "impl",
         "impl Int",
         "impl Int{",
         "impl Int for",
-        "impl Label<Int> for Int {fn f()=}",
+        "impl Label<int> for int {fn f()=}",
         "impl Int{fn}",
-        "impl Int {const X:Int=}",
+        "impl Int {const X:int=}",
         "impl Int {type A=}",
         "impl Int {pub fn f()=1}",
         "pub impl Int{}",
@@ -570,7 +570,7 @@ fn impl_grammar_preserves_empty_body_precedence_nominal_fallback_and_errors() {
 fn impl_ast_preserves_fields_invalid_header_spans_and_empty_items() {
     for input in [
         "impl Int{}",
-        "impl Label<Int> for Int{}",
+        "impl Label<int> for int{}",
         "@tag impl Int{}",
         "impl<T> Label<T> for T {fn f(x:T)->T=x;}",
         "impl Int {fn f(){} fn g()=1}",
@@ -629,7 +629,7 @@ fn recursive_impl_types_and_bodies_match_legacy_on_fixed_stack_and_in_benchmarks
                     assert_eq!(outcome(&input, &tokens, false), expected);
                 }
             }
-            let input = "@tag impl Label<Int> for Int {const X:Int=1;fn f(x:Int)->Int=x;}";
+            let input = "@tag impl Label<int> for int {const X:int=1;fn f(x:int)->int=x;}";
             let tokens = token_stream(input);
             let expected = outcome(input, &tokens, true);
             assert!(expected.0);

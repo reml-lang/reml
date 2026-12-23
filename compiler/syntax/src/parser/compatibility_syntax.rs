@@ -16,10 +16,8 @@ use crate::{
 };
 
 use super::ast::{
-    Attribute, Decl, DeclKind, Expr, ExprKind, Function, FunctionSignature, HandlerEntry, Ident,
-    ImplItem, InterpolatedStringSegment, LiteralKind, Module, Param, Stmt, StmtKind, TraitItemKind,
-    TraitRef, TypeAnnot, TypeDeclBody, TypeDeclVariantPayload, TypeKind, TypeRecordField,
-    TypeUnionVariant, VariantPayload, WherePredicate,
+    Attribute, Decl, DeclKind, Expr, ExprKind, Function, HandlerEntry,
+    ImplItem, InterpolatedStringSegment, LiteralKind, Module, Stmt, StmtKind, TraitItemKind,
 };
 use super::canonical_profile;
 use super::path_syntax::{
@@ -161,18 +159,12 @@ fn index_ast_roles(
     }
     for active in &module.active_patterns {
         visit_attributes(&active.attrs, source, parse_complete, occurrences);
-        for param in &active.params {
-            visit_param_type(param, source, parse_complete, occurrences);
-        }
         visit_expr(&active.body, tokens, source, parse_complete, occurrences);
     }
     for effect in &module.effects {
         visit_attributes(&effect.attrs, source, parse_complete, occurrences);
         for operation in &effect.operations {
             visit_attributes(&operation.attrs, source, parse_complete, occurrences);
-            if let Some(signature) = &operation.signature {
-                visit_type(signature, source, parse_complete, occurrences);
-            }
         }
     }
     for decl in &module.decls {
@@ -197,75 +189,33 @@ fn visit_decl(
         };
     }
     match &decl.kind {
-        DeclKind::Let {
-            value,
-            type_annotation,
-            ..
-        }
-        | DeclKind::Var {
-            value,
-            type_annotation,
-            ..
-        } => {
-            if let Some(ty) = type_annotation {
-                visit_type(ty, source, parse_complete, occurrences);
-            }
+        DeclKind::Let { value, .. }
+        | DeclKind::Var { value, .. } => {
             visit!(value);
         }
-        DeclKind::Const {
-            value,
-            type_annotation,
-            ..
-        } => {
-            visit_type(type_annotation, source, parse_complete, occurrences);
+        DeclKind::Const { value, .. } => {
             visit!(value);
-        }
-        DeclKind::Fn { signature } => {
-            visit_signature_types(signature, source, parse_complete, occurrences)
         }
         DeclKind::Test(test) => visit!(&test.body),
         DeclKind::Trait(trait_decl) => {
             for item in &trait_decl.items {
                 visit_attributes(&item.attrs, source, parse_complete, occurrences);
                 match &item.kind {
-                    TraitItemKind::Function {
-                        signature,
-                        default_body,
-                    } => {
-                        visit_signature_types(signature, source, parse_complete, occurrences);
+                    TraitItemKind::Function { default_body, .. } => {
                         if let Some(body) = default_body {
                             visit!(body);
                         }
                     }
-                    TraitItemKind::AssociatedConst {
-                        type_annotation,
-                        default,
-                        ..
-                    } => {
-                        visit_type(type_annotation, source, parse_complete, occurrences);
+                    TraitItemKind::AssociatedConst { default, .. } => {
                         if let Some(default) = default {
                             visit!(default);
                         }
                     }
-                    TraitItemKind::AssociatedType {
-                        bounds, default, ..
-                    } => {
-                        for bound in bounds {
-                            visit_trait_ref(bound, source, parse_complete, occurrences);
-                        }
-                        if let Some(default) = default {
-                            visit_type(default, source, parse_complete, occurrences);
-                        }
-                    }
+                    TraitItemKind::AssociatedType { .. } => {}
                 }
             }
         }
         DeclKind::Impl(impl_decl) => {
-            if let Some(trait_ref) = &impl_decl.trait_ref {
-                visit_trait_ref(trait_ref, source, parse_complete, occurrences);
-            }
-            visit_type(&impl_decl.target, source, parse_complete, occurrences);
-            visit_where_predicates(&impl_decl.where_clause, source, parse_complete, occurrences);
             for item in &impl_decl.items {
                 match item {
                     ImplItem::Function(function) => {
@@ -283,14 +233,11 @@ fn visit_decl(
                 match entry {
                     HandlerEntry::Operation {
                         attrs,
-                        params,
+                        params: _,
                         body,
                         ..
                     } => {
                         visit_attributes(attrs, source, parse_complete, occurrences);
-                        for param in params {
-                            visit_param_type(param, source, parse_complete, occurrences);
-                        }
                         visit!(body);
                     }
                     HandlerEntry::Return { body, .. } => visit!(body),
@@ -307,9 +254,6 @@ fn visit_decl(
             }
             for active in &module_decl.body.active_patterns {
                 visit_attributes(&active.attrs, source, parse_complete, occurrences);
-                for param in &active.params {
-                    visit_param_type(param, source, parse_complete, occurrences);
-                }
                 visit!(&active.body);
             }
             for decl in &module_decl.body.decls {
@@ -319,40 +263,19 @@ fn visit_decl(
                 visit!(expr);
             }
         }
-        DeclKind::Type { decl } => {
-            if let Some(body) = &decl.body {
-                visit_type_decl_body(body, source, parse_complete, occurrences);
-            }
-        }
-        DeclKind::Struct(struct_decl) => {
-            visit_type_fields(&struct_decl.fields, source, parse_complete, occurrences)
-        }
-        DeclKind::Enum(enum_decl) => {
-            for variant in &enum_decl.variants {
-                if let Some(payload) = &variant.payload {
-                    visit_variant_payload(payload, source, parse_complete, occurrences);
-                }
-            }
-        }
+        DeclKind::Fn { .. } | DeclKind::Type { .. } | DeclKind::Struct(_) | DeclKind::Enum(_) => {}
         DeclKind::Extern { functions, .. } => {
             for function in functions {
                 visit_attributes(&function.attrs, source, parse_complete, occurrences);
-                visit_signature_types(&function.signature, source, parse_complete, occurrences);
             }
         }
         DeclKind::Effect(effect) => {
             visit_effect(effect, source, parse_complete, occurrences);
         }
         DeclKind::Macro(macro_decl) => {
-            for param in &macro_decl.params {
-                visit_param_type(param, source, parse_complete, occurrences);
-            }
             visit!(&macro_decl.body);
         }
         DeclKind::ActorSpec(actor_spec) => {
-            for param in &actor_spec.params {
-                visit_param_type(param, source, parse_complete, occurrences);
-            }
             visit!(&actor_spec.body);
         }
     }
@@ -367,9 +290,6 @@ fn visit_effect(
     visit_attributes(&effect.attrs, source, parse_complete, occurrences);
     for operation in &effect.operations {
         visit_attributes(&operation.attrs, source, parse_complete, occurrences);
-        if let Some(signature) = &operation.signature {
-            visit_type(signature, source, parse_complete, occurrences);
-        }
     }
 }
 
@@ -402,211 +322,6 @@ fn visit_function_types(
     occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
 ) {
     visit_attributes(&function.attrs, source, parse_complete, occurrences);
-    for param in &function.params {
-        visit_param_type(param, source, parse_complete, occurrences);
-    }
-    if let Some(ret_type) = &function.ret_type {
-        visit_type(ret_type, source, parse_complete, occurrences);
-    }
-    visit_where_predicates(&function.where_clause, source, parse_complete, occurrences);
-}
-
-fn visit_signature_types(
-    signature: &FunctionSignature,
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    for param in &signature.params {
-        visit_param_type(param, source, parse_complete, occurrences);
-    }
-    if let Some(ret_type) = &signature.ret_type {
-        visit_type(ret_type, source, parse_complete, occurrences);
-    }
-    visit_where_predicates(&signature.where_clause, source, parse_complete, occurrences);
-}
-
-fn visit_param_type(
-    param: &Param,
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    if let Some(ty) = &param.type_annotation {
-        visit_type(ty, source, parse_complete, occurrences);
-    }
-}
-
-fn visit_where_predicates(
-    predicates: &[WherePredicate],
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    for predicate in predicates {
-        match predicate {
-            WherePredicate::TypeBound { target, bounds, .. } => {
-                visit_type(target, source, parse_complete, occurrences);
-                for bound in bounds {
-                    visit_trait_ref(bound, source, parse_complete, occurrences);
-                }
-            }
-            WherePredicate::Trait { trait_ref } => {
-                visit_trait_ref(trait_ref, source, parse_complete, occurrences)
-            }
-        }
-    }
-}
-
-fn visit_trait_ref(
-    trait_ref: &TraitRef,
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    for argument in &trait_ref.args {
-        visit_type(argument, source, parse_complete, occurrences);
-    }
-}
-
-fn visit_type_decl_body(
-    body: &TypeDeclBody,
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    match body {
-        TypeDeclBody::Alias { ty } | TypeDeclBody::Newtype { ty } => {
-            visit_type(ty, source, parse_complete, occurrences)
-        }
-        TypeDeclBody::Sum { variants } => {
-            for variant in variants {
-                if let Some(payload) = &variant.payload {
-                    match payload {
-                        TypeDeclVariantPayload::Record { fields, .. } => {
-                            visit_type_fields(fields, source, parse_complete, occurrences)
-                        }
-                        TypeDeclVariantPayload::Tuple { elements } => {
-                            for element in elements {
-                                visit_type(&element.ty, source, parse_complete, occurrences);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-fn visit_variant_payload(
-    payload: &VariantPayload,
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    match payload {
-        VariantPayload::Record { fields } => {
-            visit_type_fields(fields, source, parse_complete, occurrences)
-        }
-        VariantPayload::Tuple { elements } => {
-            for element in elements {
-                visit_type(&element.ty, source, parse_complete, occurrences);
-            }
-        }
-    }
-}
-
-fn visit_type_fields(
-    fields: &[TypeRecordField],
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    for field in fields {
-        visit_type(&field.ty, source, parse_complete, occurrences);
-    }
-}
-
-fn visit_type(
-    ty: &TypeAnnot,
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    match &ty.kind {
-        TypeKind::Ident { name } => {
-            index_builtin_type_name(name, source, parse_complete, occurrences)
-        }
-        TypeKind::App { callee, args } => {
-            index_builtin_type_name(callee, source, parse_complete, occurrences);
-            for argument in args {
-                visit_type(argument, source, parse_complete, occurrences);
-            }
-        }
-        TypeKind::Array { element, .. }
-        | TypeKind::Slice { element }
-        | TypeKind::Ref {
-            target: element, ..
-        } => visit_type(element, source, parse_complete, occurrences),
-        TypeKind::Projection {
-            self_type,
-            trait_ref,
-            ..
-        }
-        | TypeKind::WitnessProjection {
-            self_type,
-            trait_ref,
-            ..
-        } => {
-            visit_type(self_type, source, parse_complete, occurrences);
-            visit_trait_ref(trait_ref, source, parse_complete, occurrences);
-        }
-        TypeKind::Tuple { elements } => {
-            for element in elements {
-                visit_type(&element.ty, source, parse_complete, occurrences);
-            }
-        }
-        TypeKind::Record { fields } => {
-            visit_type_fields(fields, source, parse_complete, occurrences)
-        }
-        TypeKind::Fn { params, ret, .. } => {
-            for param in params {
-                visit_type(param, source, parse_complete, occurrences);
-            }
-            visit_type(ret, source, parse_complete, occurrences);
-        }
-        TypeKind::Union { variants } => {
-            for variant in variants {
-                match variant {
-                    TypeUnionVariant::Type { ty } => {
-                        visit_type(ty, source, parse_complete, occurrences)
-                    }
-                    TypeUnionVariant::Variant { payload, .. } => {
-                        if let Some(payload) = payload {
-                            visit_variant_payload(payload, source, parse_complete, occurrences);
-                        }
-                    }
-                }
-            }
-        }
-        TypeKind::Literal { .. } => {}
-    }
-}
-
-fn index_builtin_type_name(
-    name: &Ident,
-    source: &str,
-    parse_complete: bool,
-    occurrences: &mut Vec<CompatibilitySyntaxOccurrence>,
-) {
-    let Some(alias) =
-        canonical_profile().compatibility_alias(SemanticRole::BuiltinTypeName, &name.name)
-    else {
-        return;
-    };
-    if let Some(occurrence) = occurrence(&alias.id, name.span, source, parse_complete) {
-        occurrences.push(occurrence);
-    }
 }
 
 fn visit_expr(
@@ -670,17 +385,13 @@ fn visit_expr(
         ExprKind::Resume { value } => visit!(value),
         ExprKind::Lambda {
             params,
-            ret_type,
+            ret_type: _,
             body,
         } => {
             for param in params {
-                visit_param_type(param, source, parse_complete, occurrences);
                 if let Some(default) = &param.default {
                     visit!(default);
                 }
-            }
-            if let Some(ret_type) = ret_type {
-                visit_type(ret_type, source, parse_complete, occurrences);
             }
             visit!(body);
         }
@@ -695,9 +406,8 @@ fn visit_expr(
         | ExprKind::Yield { expr }
         | ExprKind::Spawn { expr }
         | ExprKind::Join { expr } => visit!(expr),
-        ExprKind::AsCast { expr, target } => {
+        ExprKind::AsCast { expr, target: _ } => {
             visit!(expr);
-            visit_type(target, source, parse_complete, occurrences);
         }
         ExprKind::RecordUpdate { target, fields } => {
             visit!(target);
@@ -770,14 +480,11 @@ fn visit_expr(
                 match entry {
                     HandlerEntry::Operation {
                         attrs,
-                        params,
+                        params: _,
                         body,
                         ..
                     } => {
                         visit_attributes(attrs, source, parse_complete, occurrences);
-                        for param in params {
-                            visit_param_type(param, source, parse_complete, occurrences);
-                        }
                         visit!(body);
                     }
                     HandlerEntry::Return { body, .. } => visit!(body),

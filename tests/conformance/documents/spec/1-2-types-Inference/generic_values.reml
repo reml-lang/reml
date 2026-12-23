@@ -3,7 +3,7 @@ fn id<T>(value: T) -> T = value
 
 // 2つの要素のタプルを受け取り、前後を入れ替える関数
 fn swap<T, U>(pair: (T, U)) -> (U, T) = (pair.1, pair.0)
-fn main() -> Int {
+fn main() -> int {
   let pair = swap((20, 22))
   if id(true) then id(pair.0 + pair.1) else 0
 }

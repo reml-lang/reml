@@ -1,4 +1,4 @@
-fn attach_diag_meta(src: Str, parse_error: ParseError, diff: Json) -> Diagnostic {
+fn attach_diag_meta(src: string, parse_error: ParseError, diff: Json) -> Diagnostic {
   let diag = pretty(src, parse_error, PrettyOptions { locale : "ja" })
   diag.extensions.insert("config.diff", diff.toJson())
   diag.extensions.insert("run_id", currentRunId())

@@ -18,14 +18,14 @@ fn six_signatures_in_canonical_option_and_result_namespaces_typecheck() {
 use std.errors.option as ErrorOption
 use std.errors.result as ErrorResult
 
-fn none_value() -> Option<Str> { ErrorOption.none() }
-fn some_value(value: Str) -> Option<Str> { ErrorOption.some(value) }
-fn mapped(value: Option<Str>) -> Option<Str> { ErrorOption.map(value, |item| item) }
-fn required(value: Option<Str>) -> Result<Str, Str> {
+fn none_value() -> Option<string> { ErrorOption.none() }
+fn some_value(value: string) -> Option<string> { ErrorOption.some(value) }
+fn mapped(value: Option<string>) -> Option<string> { ErrorOption.map(value, |item| item) }
+fn required(value: Option<string>) -> Result<string, string> {
   ErrorOption.ok_or(value, || "missing")
 }
-fn failed(message: Str) -> Result<Int, Str> { ErrorResult.err(message) }
-fn chained(value: Result<Str, Str>) -> Result<Str, Str> {
+fn failed(message: string) -> Result<int, string> { ErrorResult.err(message) }
+fn chained(value: Result<string, string>) -> Result<string, string> {
   ErrorResult.and_then(value, |item| ErrorOption.ok_or(ErrorOption.some(item), || "missing"))
 }
 "#;
@@ -53,7 +53,7 @@ fn ok_or_requires_an_error_thunk() {
     let source = r#"
 use std.errors.option as ErrorOption
 
-fn invalid(value: Option<Str>) -> Result<Str, Str> {
+fn invalid(value: Option<string>) -> Result<string, string> {
   ErrorOption.ok_or(value, "eager")
 }
 "#;

@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringParsePortableTestSixth
 use std.parse as Parse
 use std.collections.list as List
 
-fn bracketed() -> Parser<Str> {
+fn bracketed() -> Parser<string> {
   Parse.do_notation(|bind| {
     let _open = bind(Parse.string("["))
     let body = bind(Parse.string("ok"))
@@ -12,11 +12,11 @@ fn bracketed() -> Parser<Str> {
   })
 }
 
-fn has_unit(value: Option<Unit>) -> Bool {
+fn has_unit(value: Option<Unit>) -> bool {
   match value with | Some(_) -> true | Option.None -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let cut_reject_ok = match Parse.run(Parse.or(Parse.cut(Parse.string("a")), Parse.string("b")), "b", config).value with
     | Option.None -> true

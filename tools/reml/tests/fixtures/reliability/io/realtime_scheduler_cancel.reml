@@ -5,19 +5,19 @@ fn mark_ready() !{io, io.blocking} {
   let _ = std.io.with_writer(std.path.from_string("scheduler-body-ready"), |_writer| Ok(()))
 }
 
-fn is_ready() -> Bool !{io, io.blocking} {
+fn is_ready() -> bool !{io, io.blocking} {
   Result.is_ok(std.io.with_reader(std.path.from_string("scheduler-body-ready"), |_reader| Ok(())))
 }
 
-fn while_scheduled() -> Result<Int64, Str> {
+fn while_scheduled() -> Result<i64, string> {
   defer println("スケジューリング本体を退出")
   mark_ready()
   while true { () }
   Ok(1)
 }
 
-fn main() -> Int64 {
-  let task = spawn async { Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as Int32, while_scheduled) }
+fn main() -> i64 {
+  let task = spawn async { Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as i32, while_scheduled) }
   while !is_ready() { () }
   Task.cancel(task, Some("スケジューリング本体を取消し"))
   match join task with

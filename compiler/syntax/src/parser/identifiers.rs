@@ -11,7 +11,6 @@ pub(super) fn build_ident<'src>(
         just(TokenKind::Identifier),
         just(TokenKind::UpperIdentifier),
         just(TokenKind::KeywordSelf),
-        just(TokenKind::KeywordMut),
         just(TokenKind::KeywordNew),
         just(TokenKind::KeywordTest),
         just(TokenKind::KeywordExpect),
@@ -29,7 +28,6 @@ pub(super) fn build_lower_ident<'src>(
 ) -> impl ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src {
     choice((
         just(TokenKind::Identifier),
-        just(TokenKind::KeywordMut),
         just(TokenKind::KeywordSelf),
         just(TokenKind::KeywordTest),
         just(TokenKind::KeywordExpect),

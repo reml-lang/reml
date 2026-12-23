@@ -27,11 +27,11 @@ fn std_parse_streaming_minimal_bindings_are_typechecked() {
         r#"
 use std.parse as Parse
 
-fn use_streaming(parser: Parser<Int>, feeder: Feeder, cont: Continuation<Int>, cfg: StreamingConfig) -> Int {
-  let _: StreamOutcome<Int> = Parse.stream.run_stream(parser, feeder, cfg)
-  let _: StreamOutcome<Int> = Parse.stream.resume(cont, "more")
+fn use_streaming(parser: Parser<int>, feeder: Feeder, cont: Continuation<int>, cfg: StreamingConfig) -> int {
+  let _: StreamOutcome<int> = Parse.stream.run_stream(parser, feeder, cfg)
+  let _: StreamOutcome<int> = Parse.stream.resume(cont, "more")
   let _: DemandHint = Parse.stream.DemandHint()
-  let _: StreamOutcome<Int> = Parse.stream.StreamOutcome(0)
+  let _: StreamOutcome<int> = Parse.stream.StreamOutcome(0)
   0
 }
 "#,
@@ -54,7 +54,7 @@ fn std_parse_streaming_missing_constructors_are_rejected() {
         r#"
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let _: Feeder = Parse.stream.Feeder(["42"])
   let _: StreamingConfig = Parse.stream.StreamingConfig(8)
   0

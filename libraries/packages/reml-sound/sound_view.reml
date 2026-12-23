@@ -16,16 +16,16 @@ pub fn play<M>(clip: AudioClip, gain: float, length: Sound.FrameCount,
     on_end: M, on_cancel: M, on_error: (Failure) -> M) -> Command<M> =
   .Play({ clip, gain, length: length.count, on_end, on_cancel, on_error })
 
-fn cancel(s: &mut AudioSession) -> Result<(), AudioError> {
+fn cancel(s: &write AudioSession) -> Result<(), AudioError> {
   try Sound.stop_all(s)
   try Ui.drain(s)
   Ok(())
 }
 
-fn begin<M>(s: &mut AudioSession, win: &Window, request: Request<M>)
+fn begin<M>(s: &write AudioSession, win: &Window, request: Request<M>)
     -> Result<int, AudioError> {
   try let at = Sound.next_frame(s)
-  let cue = Sound.cue(at) with { gain: request.gain }
+  let cue = { ..Sound.cue(at), gain: request.gain }
   try let voice = Sound.play(s, request.clip, cue)
   try Sound.stop(s, voice, Sound.frame(at.index + request.length))
   // 停止位置の通知も取り出せるように最後に1フレームだけ余分に進める。
@@ -34,7 +34,7 @@ fn begin<M>(s: &mut AudioSession, win: &Window, request: Request<M>)
 
 fn inactive<M>(replay: List<M>) -> Option<Request<M>> = None
 
-fn drive<T, M>(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
+fn drive<T, M>(s: &write AudioSession, win: &Window, events: &EventStream<GuiEvent>,
     initial: T, update: (T, M) -> Change<T, M>, view: (T) -> Gui.View<M>,
     replay: List<M>, check: (T) -> int) -> Result<int, GuiError> {
   let key = try Low.window_key(win)
@@ -128,11 +128,11 @@ fn drive<T, M>(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent
   }
 }
 
-pub fn run<T, M>(s: &mut AudioSession, title: string, size: (int, int), initial: T,
+pub fn run<T, M>(s: &write AudioSession, title: string, size: (int, int), initial: T,
     update: (T, M) -> Change<T, M>, view: (T) -> Gui.View<M>,
     replay: List<M> = [], check: (T) -> int = |model| 0) -> Result<int, GuiError> {
   let background = len(replay) > 0
-  Ui.window(s, title, size, background) with |session, win, events| {
+  Ui.window(s, title, size, background) <| |session, win, events| {
     drive(session, win, events, initial, update, view, replay, check)
   }
 }

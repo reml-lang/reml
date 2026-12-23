@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringParsePortableTestTwelfth
 use std.parse as Parse
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let not_followed_ok = match Parse.run(
     Parse.skip_l(Parse.not_followed_by(Parse.string("b")), Parse.string("a")),

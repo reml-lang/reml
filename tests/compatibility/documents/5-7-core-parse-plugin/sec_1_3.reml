@@ -5,7 +5,7 @@ pub type alias PluginDependency = {
 }
 
 pub type alias PluginBundleManifest = {
-  bundle_id: Str,
+  bundle_id: string,
   bundle_version: PluginSemVer,
   plugins: List<ParserPlugin>,
   signature: Option<PluginSignature>,

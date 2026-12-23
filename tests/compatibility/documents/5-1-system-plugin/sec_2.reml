@@ -11,10 +11,10 @@ pub type MacOSSyscalls
 pub type WasiSyscalls
 
 pub type alias LinuxSyscalls = {
-  sys_read: fn(fd: Int32, buf: MutPtr<UInt8>, len: size_t) -> Result<size_t, SyscallError>,
-  sys_write: fn(fd: Int32, buf: Ptr<UInt8>, len: size_t) -> Result<size_t, SyscallError>,
-  sys_openat: fn(dirfd: Int32, path: Ptr<UInt8>, flags: Int32, mode: Int32) -> Result<Int32, SyscallError>,
-  sys_close: fn(fd: Int32) -> Result<(), SyscallError>,
+  sys_read: fn(fd: i32, buf: MutPtr<u8>, len: size_t) -> Result<size_t, SyscallError>,
+  sys_write: fn(fd: i32, buf: Ptr<u8>, len: size_t) -> Result<size_t, SyscallError>,
+  sys_openat: fn(dirfd: i32, path: Ptr<u8>, flags: i32, mode: i32) -> Result<i32, SyscallError>,
+  sys_close: fn(fd: i32) -> Result<(), SyscallError>,
   // 追加候補: epoll, mmap, clone 等
 }
 

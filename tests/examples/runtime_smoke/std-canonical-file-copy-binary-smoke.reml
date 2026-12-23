@@ -3,11 +3,11 @@ module Examples.RuntimeSmoke.StdCanonicalFileCopyBinarySmoke
 use std.io as IO
 use std.path as Path
 
-fn resolve_path_buf(raw: Str) -> PathBuf {
+fn resolve_path_buf(raw: string) -> PathBuf {
   Result.match(path(raw), |value| value, |_e| resolve_path_buf(raw))
 }
 
-fn run_copy(src: Path, dst: PathBuf) -> Result<UInt64, IoError> !{io, io_blocking} {
+fn run_copy(src: Path, dst: PathBuf) -> Result<u64, IoError> !{io, io_blocking} {
   with_reader(src, |reader| {
     with_writer(dst, |writer| {
       copy(reader, writer)
@@ -15,7 +15,7 @@ fn run_copy(src: Path, dst: PathBuf) -> Result<UInt64, IoError> !{io, io_blockin
   })
 }
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let src: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/core-io-file-copy/runtime-fixture/binary-input.bin")
   let dst: PathBuf = resolve_path_buf("reports/build-artifacts/stdlib-rebuild-pipeline/core-io-file-copy/runtime-fixture/sandbox-root/binary-output.bin")
 

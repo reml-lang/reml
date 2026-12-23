@@ -10,5 +10,5 @@ fn tune_async_runtime(metrics: AsyncMetrics) -> AsyncRuntimeConfig
 fn adaptive_scheduling(workload: WorkloadProfile) -> SchedulingStrategy
 
 // バッチ処理とストリーミングの最適化
-fn batch_futures<T>(futures: List<Future<T>>, batch_size: Int) -> Future<List<T>>
-fn stream_with_backpressure<T>(stream: AsyncStream<T>, buffer_size: Int) -> AsyncStream<T>
+fn batch_futures<T>(futures: List<Future<T>>, batch_size: int) -> Future<List<T>>
+fn stream_with_backpressure<T>(stream: AsyncStream<T>, buffer_size: int) -> AsyncStream<T>

@@ -3,16 +3,16 @@ module Spec.Matrix.S1_2.B2.TraitImplWhereFilter
 use std.errors
 
 trait Add<A, B, R> { fn add(a: A, b: B) -> R; }
-trait Eq<A, B> { fn eq(a: A, b: B) -> Bool; }
+trait Eq<A, B> { fn eq(a: A, b: B) -> bool; }
 
-impl Add<Int, Int, Int> for Int where Int: Eq<Int, Int> {
-  fn add(a: Int, b: Int) -> Int = 1
+impl Add<int, int, int> for int where int: Eq<int, int> {
+  fn add(a: int, b: int) -> int = 1
 }
 
-impl Add<Int64, Int64, Int64> for Int64 {
-  fn add(a: Int64, b: Int64) -> Int64 = 2
+impl Add<i64, i64, i64> for i64 {
+  fn add(a: i64, b: i64) -> i64 = 2
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   Add.add(40, 2)
 }

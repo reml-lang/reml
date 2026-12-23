@@ -47,8 +47,8 @@ fn preserve_status(status: ExitStatus) -> ExitStatus { status }
 #[test]
 fn platform_process_types_reject_integer_and_record_literals() {
     for source in [
-        r#"fn wrong(value: Int) -> ProcessId { value }"#,
-        r#"fn wrong(value: Int) -> ExitStatus { value }"#,
+        r#"fn wrong(value: int) -> ProcessId { value }"#,
+        r#"fn wrong(value: int) -> ExitStatus { value }"#,
         r#"fn wrong(pid: ProcessId) -> ExitStatus { pid }"#,
         r#"fn wrong() -> ProcessHandle { {} }"#,
         r#"fn wrong(pid: ProcessId) -> ProcessHandle { { pid: pid, started_at: None } }"#,
@@ -65,16 +65,16 @@ fn platform_process_types_reject_integer_and_record_literals() {
 fn platform_process_options_can_be_constructed_and_errors_expose_public_fields() {
     let report = typecheck_source(
         r#"
-fn command(program: Path, args: List<Str>, cwd: Option<Path>, env: Option<Map<Str, Str>>, stdio: Option<StdioOptions>) -> Command {
+fn command(program: Path, args: List<string>, cwd: Option<Path>, env: Option<Map<string, string>>, stdio: Option<StdioOptions>) -> Command {
   { program: program, args: args, cwd: cwd, env: env, stdio: stdio }
 }
 
-fn options(stdin: Option<Path>, stdout: Option<Path>, stderr: Option<Path>, detach: Bool) -> SpawnOptions {
+fn options(stdin: Option<Path>, stdout: Option<Path>, stderr: Option<Path>, detach: bool) -> SpawnOptions {
   { stdin: stdin, stdout: stdout, stderr: stderr, detach: detach }
 }
 
 fn error_kind(error: ProcessError) -> ProcessErrorKind { error.kind }
-fn error_message(error: ProcessError) -> Str { error.message }
+fn error_message(error: ProcessError) -> string { error.message }
 fn unsupported() -> ProcessErrorKind { ProcessErrorKind.Unsupported }
 "#,
     );

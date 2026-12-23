@@ -20,15 +20,15 @@ fn eight_portable_text_values_have_exact_signatures_and_std_api_ids() {
 use std.text as Text
 use std.text.convert as Convert
 
-fn contains(text: Str, needle: Str) -> Bool { Text.contains(text, needle) }
-fn ends(text: Str, suffix: Str) -> Bool { Text.ends_with(text, suffix) }
-fn bool_text(value: Bool) -> Str { Convert.format_bool(value) }
-fn float_text(value: Float) -> Str { Convert.format_float(value) }
-fn int_text(value: Int) -> Str { Convert.format_int(value) }
-fn bool_value(text: Str) -> Result<Bool, ParseError> { Convert.parse_bool(text) }
-fn float_value(text: Str) -> Result<Float, ParseError> { Convert.parse_float(text) }
-fn finite_float_value(text: Str) -> Result<Float, ParseError> { Convert.parse_finite_float(text) }
-fn int_value(text: Str) -> Result<Int, ParseError> { Convert.parse_int(text) }
+fn contains(text: string, needle: string) -> bool { Text.contains(text, needle) }
+fn ends(text: string, suffix: string) -> bool { Text.ends_with(text, suffix) }
+fn bool_text(value: bool) -> string { Convert.format_bool(value) }
+fn float_text(value: float) -> string { Convert.format_float(value) }
+fn int_text(value: int) -> string { Convert.format_int(value) }
+fn bool_value(text: string) -> Result<bool, ParseError> { Convert.parse_bool(text) }
+fn float_value(text: string) -> Result<float, ParseError> { Convert.parse_float(text) }
+fn finite_float_value(text: string) -> Result<float, ParseError> { Convert.parse_finite_float(text) }
+fn int_value(text: string) -> Result<int, ParseError> { Convert.parse_int(text) }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -62,9 +62,9 @@ fn portable_text_conversion_rejects_invalid_types() {
         r#"
 use std.text as Text
 use std.text.convert as Convert
-fn bad_contains(value: Int) { let _ = Text.contains(value, "1") }
-fn bad_format(value: Str) { let _ = Convert.format_int(value) }
-fn bad_parse(value: Int) { let _ = Convert.parse_float(value) }
+fn bad_contains(value: int) { let _ = Text.contains(value, "1") }
+fn bad_format(value: string) { let _ = Convert.format_int(value) }
+fn bad_parse(value: int) { let _ = Convert.parse_float(value) }
 "#,
     );
     assert!(!report.is_success());

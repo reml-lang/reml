@@ -2,11 +2,11 @@ use std.system.runtime.realtime as Realtime
 use std.time as Clock
 use std.io as Io
 
-fn finished(result: Result<(), RealTimeError>) -> Bool = match result with
+fn finished(result: Result<(), RealTimeError>) -> bool = match result with
 | Ok(()) -> true
 | Err(_) -> false
 
-fn is_timer_error(result: Result<(), RealTimeError>, expected: RealTimeErrorKind) -> Bool = match result with
+fn is_timer_error(result: Result<(), RealTimeError>, expected: RealTimeErrorKind) -> bool = match result with
 | Err(error) -> match (error.kind, expected) with
   | (RealTimeErrorKind.UnknownTimer, RealTimeErrorKind.UnknownTimer) -> true
   | (RealTimeErrorKind.SelfWait, RealTimeErrorKind.SelfWait) -> true
@@ -14,13 +14,13 @@ fn is_timer_error(result: Result<(), RealTimeError>, expected: RealTimeErrorKind
   | _ -> false
 | Ok(()) -> false
 
-fn earlier(left: Instant, right: Instant) -> Bool = match Clock.compare(left, right) with
+fn earlier(left: Instant, right: Instant) -> bool = match Clock.compare(left, right) with
 | Ordering.Less -> true
 | _ -> false
 
 fn never_start(_event: TimerEvent) -> () = panic("取消し済みタイマーが開始しました")
 
-fn run_cancelled() -> Bool {
+fn run_cancelled() -> bool {
   match Realtime.create_timer(Clock.duration.from_millis(2000), never_start) with
   | Err(_) -> false
   | Ok(timer) ->
@@ -31,7 +31,7 @@ fn run_cancelled() -> Bool {
         is_timer_error(Realtime.wait_timer(timer), RealTimeErrorKind.UnknownTimer)
 }
 
-fn start_checked(before: Instant, label: Str) -> Result<TimerHandle, RealTimeError> {
+fn start_checked(before: Instant, label: string) -> Result<TimerHandle, RealTimeError> {
   let callback = |event| {
     if earlier(event.scheduled, before) ||
       earlier(event.fired_at, event.scheduled) ||
@@ -46,7 +46,7 @@ fn start_checked(before: Instant, label: Str) -> Result<TimerHandle, RealTimeErr
   Realtime.create_timer(Clock.duration.from_millis(5), callback)
 }
 
-fn run_handler() -> Bool {
+fn run_handler() -> bool {
   match Clock.instant_now() with
   | Err(_) -> false
   | Ok(before) -> match start_checked(before, "利用者ハンドラーが実行されました") with
@@ -54,7 +54,7 @@ fn run_handler() -> Bool {
     | Ok(timer) -> finished(Realtime.wait_timer(timer)) && finished(Realtime.release_timer(timer))
 }
 
-fn run_failed() -> Bool {
+fn run_failed() -> bool {
   match Realtime.create_timer(Clock.duration.from_millis(0), |_event| panic("タイマーの本体が失敗しました")) with
   | Err(_) -> false
   | Ok(timer) ->
@@ -63,7 +63,7 @@ fn run_failed() -> Bool {
         is_timer_error(Realtime.wait_timer(timer), RealTimeErrorKind.UnknownTimer)
 }
 
-fn run_invalid_capture() -> Bool {
+fn run_invalid_capture() -> bool {
   let shared = Slot(8)
   let callback = |_event| {
     if shared.value == 8 then panic("可変の捕捉値がワーカーに渡されました") else ()
@@ -78,7 +78,7 @@ fn run_invalid_capture() -> Bool {
     }
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   match Realtime.sleep_precise(Clock.duration.from_millis(2)) with
   | Err(_) -> 1
   | Ok(elapsed) ->

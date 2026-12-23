@@ -7,16 +7,16 @@ extern "C" {
   @link_name("malloc")
   @callconv("aapcs64")
   @ownership(result: true, mode: "owned", allocator: "libc", destructor: "free", mutability: "mut")
-  fn malloc(size: size_t) -> Ptr<UInt8>;
+  fn malloc(size: size_t) -> Ptr<u8>;
 
   @target("arm64-apple-darwin")
   @link_name("free")
   @callconv("aapcs64")
   @ownership(parameter: "ptr", mode: "transferred", allocator: "libc", destructor: "free", mutability: "mut")
-  fn free(ptr: Ptr<UInt8>) -> ();
+  fn free(ptr: Ptr<u8>) -> ();
 }
 
-pub fn main() -> Int64 {
+pub fn main() -> i64 {
   let ptr = malloc(64);
   free(ptr);
   0

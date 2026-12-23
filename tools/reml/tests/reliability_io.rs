@@ -70,7 +70,7 @@ fn stdin_lines_rejects_an_iterator_escaping_the_callback() {
     let source = directory.path().join("escape.reml");
     std::fs::write(
         &source,
-        "use std.io as IO\nfn escaped() -> Result<Iter<Result<string, IoError>>, IoError> = IO.with_stdin_lines() with |lines| { Ok(lines) }\nfn main() -> int = 0\n",
+        "use std.io as IO\nfn escaped() -> Result<Iter<Result<string, IoError>>, IoError> = IO.with_stdin_lines() <| |lines| { Ok(lines) }\nfn main() -> int = 0\n",
     )
     .unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))

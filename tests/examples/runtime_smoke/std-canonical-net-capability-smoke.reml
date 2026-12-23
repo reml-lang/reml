@@ -10,7 +10,7 @@ fn verify_gate29(
   Runtime.verify_capability_stage(id, requirement)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = verify_gate29("net.http.client", AtLeast(Stable))
   let _ = verify_gate29("net.udp.send", AtLeast(Beta))
   0

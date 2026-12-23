@@ -225,7 +225,7 @@ fn excluded_name_diagnostic_uses_the_reference_and_failed_attribute() {
 @cfg(capability: "net.connect")
 fn selected() = ignored_inside_excluded_body
 
-fn main() -> Int = selected()
+fn main() -> int = selected()
 "#;
     let parsed = parse_with_cfg(source);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -253,16 +253,16 @@ fn chosen() = 0
 fn chosen() = 42
 
 @cfg(feature: "disabled")
-const fallback: Int = missing_initializer
+const fallback: int = missing_initializer
 
-fn with_local_binding() -> Int {
+fn with_local_binding() -> int {
   let fallback = 7
   fallback
 }
 
-fn use_excluded() -> Int = fallback
-fn unrelated() -> Int = unknown_name
-fn main() -> Int = chosen() + with_local_binding()
+fn use_excluded() -> int = fallback
+fn unrelated() -> int = unknown_name
+fn main() -> int = chosen() + with_local_binding()
 "#;
     let parsed = parse_with_cfg(source);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -293,7 +293,7 @@ fn main() -> Int = chosen() + with_local_binding()
 
 #[test]
 fn excluded_type_is_reported_once_at_the_annotation() {
-    let source = "@cfg(feature: \"disabled\")\ntype Removed = Int\n\nfn identity(value: Removed) -> Int = 0\n";
+    let source = "@cfg(feature: \"disabled\")\ntype Removed = int\n\nfn identity(value: Removed) -> int = 0\n";
     let parsed = parse_with_cfg(source);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
@@ -309,10 +309,10 @@ fn excluded_type_is_reported_once_at_the_annotation() {
 fn excluded_effect_operation_points_to_its_attribute() {
     let source = r#"@cfg(feature: "disabled")
 effect Counter : io {
-  operation next : Unit -> Int
+  operation next : Unit -> int
 }
 
-fn main() -> Int !{} = perform Counter.next(())
+fn main() -> int !{} = perform Counter.next(())
 "#;
     let parsed = parse_with_cfg(source);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -339,20 +339,20 @@ fn main() -> Int !{} = perform Counter.next(())
 fn excluded_effect_operation_does_not_mask_live_or_unknown_operations() {
     let source = r#"@cfg(feature: "disabled")
 effect Removed : io {
-  operation next : Unit -> Int
+  operation next : Unit -> int
 }
 
 @cfg(feature: "disabled")
 effect Counter : io {
-  operation next : Unit -> Int
+  operation next : Unit -> int
 }
 
 effect Counter : io {
-  operation next : Unit -> Int
+  operation next : Unit -> int
 }
 
-fn live() -> Int = perform Counter.next(())
-fn unknown() -> Int = perform Removed.typo(())
+fn live() -> int = perform Counter.next(())
+fn unknown() -> int = perform Removed.typo(())
 "#;
     let parsed = parse_with_cfg(source);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -380,9 +380,9 @@ fn unknown() -> Int = perform Removed.typo(())
 #[test]
 fn excluded_active_pattern_does_not_make_the_fallback_unreachable() {
     let source = r#"@cfg(feature: "disabled")
-pattern (|Selected|)(n: Int) = n
+pattern (|Selected|)(n: int) = n
 
-fn main() -> Int {
+fn main() -> int {
   match 1 with
   | (|Selected|) selected -> selected
   | _ -> 0

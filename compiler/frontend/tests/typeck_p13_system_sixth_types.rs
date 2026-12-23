@@ -23,7 +23,7 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 #[test]
 fn capability_aliases_and_stage_requirement_are_nongeneric() {
     for name in ["RuntimeCapability", "StageRequirement", "TargetCapability"] {
-        let source = format!("fn bad(value: {name}<Int>) -> Int {{ 0 }}");
+        let source = format!("fn bad(value: {name}<int>) -> int {{ 0 }}");
         let report = check(&source);
         assert!(
             codes(&report).contains(&"type.generic_arity_mismatch"),
@@ -37,10 +37,10 @@ fn capability_aliases_and_stage_requirement_are_nongeneric() {
 fn capability_aliases_have_the_same_type_identity_as_str() {
     let report = check(
         r#"
-fn runtime_from_str(value: Str) -> RuntimeCapability { value }
-fn runtime_to_str(value: RuntimeCapability) -> Str { value }
-fn target_from_str(value: Str) -> TargetCapability { value }
-fn target_to_str(value: TargetCapability) -> Str { value }
+fn runtime_from_str(value: string) -> RuntimeCapability { value }
+fn runtime_to_str(value: RuntimeCapability) -> string { value }
+fn target_from_str(value: string) -> TargetCapability { value }
+fn target_to_str(value: TargetCapability) -> string { value }
 fn known_runtime() -> RuntimeCapability { "runtime.async" }
 fn known_target() -> TargetCapability { "thread.local" }
 "#,
@@ -97,7 +97,7 @@ fn inspect(value: StageRequirement) -> StageId {
     assert!(complete.violations.is_empty(), "{:?}", complete.violations);
 
     let incomplete = check(
-        "fn bad(value: StageRequirement) -> Int { match value with | StageRequirement.Exact(stage) -> 0 }",
+        "fn bad(value: StageRequirement) -> int { match value with | StageRequirement.Exact(stage) -> 0 }",
     );
     assert!(
         codes(&incomplete).contains(&"pattern.exhaustiveness.missing"),

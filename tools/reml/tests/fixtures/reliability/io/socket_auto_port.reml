@@ -3,19 +3,19 @@ use package(NetProfile).profile.net.udp as Udp
 use std.concurrency.task as Task
 use std.net.addr as Addr
 
-fn closed<T>(result: Result<T, NetError>) -> Bool {
+fn closed<T>(result: Result<T, NetError>) -> bool {
   match result with
   | Err(error) -> error.diagnostic_key == "profile.net.socket.closed"
   | Ok(_) -> false
 }
 
-fn invalid_destination<T>(result: Result<T, NetError>, key: Str, message: Str) -> Bool {
+fn invalid_destination<T>(result: Result<T, NetError>, key: string, message: string) -> bool {
   match result with
   | Err(error) -> error.diagnostic_key == key && error.message == message
   | Ok(_) -> false
 }
 
-fn check_tcp(listen_address: SocketAddress, cancellation: Cancellation) -> Result<Bool, NetError> {
+fn check_tcp(listen_address: SocketAddress, cancellation: Cancellation) -> Result<bool, NetError> {
   let listen: ListenOptions = {backlog: 8, reuse_address: false}
   let connect: ConnectOptions = {deadline: None, cancellation: cancellation}
   var listener = try Tcp.bind(listen_address, listen)
@@ -28,16 +28,16 @@ fn check_tcp(listen_address: SocketAddress, cancellation: Cancellation) -> Resul
   let (accepted, peer) = try Tcp.accept(listener, cancellation)
   var stream = accepted
   let sent = try Tcp.write(client, std.text.utf8.encode("tcp"), cancellation)
-  let bytes = try Tcp.read(stream, 3 as UInt, cancellation)
+  let bytes = try Tcp.read(stream, 3 as uint, cancellation)
   let _ = try Tcp.close(listener)
   let query_closed = closed(Tcp.local_address(second))
   let _ = try Tcp.close(client)
   let _ = try Tcp.close(stream)
-  Ok(rejected && query_closed && address.port > 0 as UInt && address.port == same.port &&
-    peer.port > 0 as UInt && sent == 3 as UInt && std.text.utf8.decode_lossy(bytes) == "tcp")
+  Ok(rejected && query_closed && address.port > 0 as uint && address.port == same.port &&
+    peer.port > 0 as uint && sent == 3 as uint && std.text.utf8.decode_lossy(bytes) == "tcp")
 }
 
-fn check_udp(listen_address: SocketAddress, loopback: SocketAddress, cancellation: Cancellation) -> Result<Bool, NetError> {
+fn check_udp(listen_address: SocketAddress, loopback: SocketAddress, cancellation: Cancellation) -> Result<bool, NetError> {
   let options: UdpOptions = {reuse_address: false, broadcast: false}
   var socket = try Udp.bind(listen_address, options)
   let second = socket
@@ -47,20 +47,20 @@ fn check_udp(listen_address: SocketAddress, loopback: SocketAddress, cancellatio
   let rejected = invalid_destination(Udp.send_to(socket, bytes, loopback, None, cancellation),
     "profile.net.udp.invalid_destination_port", "UDP send destination port must be between 1 and 65535")
   let sent = try Udp.send_to(socket, bytes, peer, None, cancellation)
-  let received = try Udp.receive_from(socket, 16 as UInt, None, cancellation)
+  let received = try Udp.receive_from(socket, 16 as uint, None, cancellation)
   let _ = try Udp.close(socket)
-  Ok(rejected && closed(Udp.local_address(second)) && address.port > 0 as UInt &&
-    received.peer.port == address.port && sent == 3 as UInt && std.text.utf8.decode_lossy(received.bytes) == "udp")
+  Ok(rejected && closed(Udp.local_address(second)) && address.port > 0 as uint &&
+    received.peer.port == address.port && sent == 3 as uint && std.text.utf8.decode_lossy(received.bytes) == "udp")
 }
 
-fn report(result: Result<Bool, NetError>, status: Int64) -> Int64 {
+fn report(result: Result<bool, NetError>, status: i64) -> i64 {
   match result with
   | Ok(true) -> 0
   | Ok(false) -> status
   | Err(error) -> { let _ = println(error.diagnostic_key); status }
 }
 
-fn check_all(loopback_v4: SocketAddress, loopback_v6: SocketAddress, listen_address: SocketAddress, cancellation: Cancellation) -> Int64 {
+fn check_all(loopback_v4: SocketAddress, loopback_v6: SocketAddress, listen_address: SocketAddress, cancellation: Cancellation) -> i64 {
   let tcp_v4 = report(check_tcp(loopback_v4, cancellation), 2)
   let tcp_v6 = report(check_tcp(loopback_v6, cancellation), 3)
   let udp_v4 = report(check_udp(loopback_v4, loopback_v4, cancellation), 4)
@@ -74,7 +74,7 @@ fn check_all(loopback_v4: SocketAddress, loopback_v6: SocketAddress, listen_addr
   else { 42 }
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let token = Task.with_task_scope(|scope| Ok(Task.cancellation(scope)))
   match (Addr.parse_socket("127.0.0.1:0"), Addr.parse_socket("[::1]:0"), Addr.parse_socket("0.0.0.0:0"), token) with
   | (Ok(loopback_v4), Ok(loopback_v6), Ok(listen_address), Ok(cancellation)) ->

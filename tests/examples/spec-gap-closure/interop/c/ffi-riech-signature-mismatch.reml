@@ -3,7 +3,7 @@ module Spec.GapClosure.Stdstd.interop.c.RiechSignatureMismatch
 use builtin.std.interop.c
 use builtin.std.interop.c.dsl as ffi
 
-fn mismatch() -> Int =
+fn mismatch() -> int =
   effect {ffi, unsafe} {
     let opened = ffi.bind_library("libm")
     match opened with
@@ -15,6 +15,6 @@ fn mismatch() -> Int =
       }
   }
 
-fn main() -> Int {
+fn main() -> int {
   mismatch()
 }

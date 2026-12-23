@@ -1,14 +1,14 @@
 module Examples.Wasm.CoreLoop
 
 // mutable localとwhile loopのcontrol-flow loweringを検証する。
-fn countdown(start: Int) -> Int {
-  var current: Int = start
+fn countdown(start: int) -> int {
+  var current: int = start
   while current > 0 {
     current = current - 1
   }
   current
 }
 
-fn main() -> Int {
+fn main() -> int {
   countdown(100)
 }

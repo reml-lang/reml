@@ -46,7 +46,7 @@ fn std_tools_test_snapshot_binding_is_typechecked() {
         r#"
 use std.tools.test as Test
 
-fn main() -> Str {
+fn main() -> string {
   let outcome = Test.assert_snapshot("demo", "alpha")
   match outcome with
     | Ok(_) -> "snapshot:ok"
@@ -125,9 +125,9 @@ fn std_tools_test_table_binding_is_typechecked() {
         r#"
 use std.tools.test as Test
 
-fn render(value: Str) -> Str { value }
+fn render(value: string) -> string { value }
 
-fn main() -> Str {
+fn main() -> string {
   let cases: List<{ input: string, expected: string }> = [
     { input: "alpha", expected: "alpha" },
     { input: "beta", expected: "beta" },
@@ -215,7 +215,7 @@ fn std_tools_test_fuzz_binding_is_typechecked() {
 use std.tools.test as Test
 use std.text as Text
 
-fn main() -> Str {
+fn main() -> string {
   let config = {
     seed: Text.utf8.encode("seed"),
     max_cases: 4,
@@ -282,23 +282,23 @@ use std.parse as Parse
 use std.tools.test as Test
 
 type Expr =
-  | Int(Int)
+  | Int(int)
 
 type AtSpec =
-  | Offset(Int)
+  | Offset(int)
 
 type ErrorExpectation = {
-  code: Str,
+  code: string,
   at: Option<AtSpec>,
-  message: Option<Str>,
+  message: Option<string>,
 }
 
 type DslExpectation =
   | Error(ErrorExpectation)
 
 type DslCase = {
-  name: Option<Str>,
-  source: Str,
+  name: Option<string>,
+  source: string,
   expect: DslExpectation,
 }
 
@@ -306,7 +306,7 @@ fn parser() -> Parser<Expr> {
   Parse.ok(Int(1))
 }
 
-fn main() -> Str {
+fn main() -> string {
   let at = match Test.at.offset(3) with
     | Ok(at) -> at
     | Err(_) -> return "dsl:error"

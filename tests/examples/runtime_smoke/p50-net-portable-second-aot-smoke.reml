@@ -5,8 +5,8 @@ use std.net.naming as Naming
 use std.net.url as UrlApi
 
 fn resolve_name(
-  host: Str,
-  service: Option<Str>,
+  host: string,
+  service: Option<string>,
   options: ResolveOptions,
 ) -> Result<List<SocketAddress>, ResolveError> !{net} {
   Naming.resolve(host, service, options)
@@ -15,11 +15,11 @@ fn resolve_name(
 fn reverse_name(
   address: IpAddress,
   deadline: Option<Deadline>,
-) -> Result<Str, ResolveError> !{net} {
+) -> Result<string, ResolveError> !{net} {
   Naming.reverse(address, deadline)
 }
 
-fn main() -> Int {
+fn main() -> int {
   match Addr.parse_socket("[::1]:443") with
   | Err(_) -> 1
   | Ok(socket) -> if Addr.format_socket(socket) != "[::1]:443" then 2 else

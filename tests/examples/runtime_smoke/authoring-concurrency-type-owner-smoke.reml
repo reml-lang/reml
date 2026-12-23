@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringConcurrencyTypeOwner
 
 use std.time.duration as Duration
 
-fn origin_code(value: AsyncErrorOrigin) -> Int {
+fn origin_code(value: AsyncErrorOrigin) -> int {
   match value with
   | AsyncErrorOrigin.Task -> 0
   | AsyncErrorOrigin.Channel -> 1
@@ -15,21 +15,21 @@ fn origin_code(value: AsyncErrorOrigin) -> Int {
   | AsyncErrorOrigin.External(_) -> 8
 }
 
-fn backoff_code(value: BackoffStrategy) -> Int {
+fn backoff_code(value: BackoffStrategy) -> int {
   match value with
   | BackoffStrategy.Linear(_) -> 0
   | BackoffStrategy.Exponential(_) -> 1
   | BackoffStrategy.Custom(_) -> 2
 }
 
-fn policy_code(value: ErrorPropagationPolicy) -> Int {
+fn policy_code(value: ErrorPropagationPolicy) -> int {
   match value with
   | ErrorPropagationPolicy.FailFast -> 0
   | ErrorPropagationPolicy.Isolate(_) -> 1
   | ErrorPropagationPolicy.Retry(_) -> 2
 }
 
-fn main() -> Int {
+fn main() -> int {
   let label = "clock" + ".monotonic"
   let origin = AsyncErrorOrigin.Capability(label)
   let retained_origin = origin

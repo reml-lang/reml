@@ -3,24 +3,24 @@ use std.collections.list as List
 use std.path as Path
 use std.text as Text
 
-fn marker_exists(name: Str) -> Bool !{io, io.blocking} {
+fn marker_exists(name: string) -> bool !{io, io.blocking} {
   match Path.exists(Path.from_string(name)) with
   | Ok(true) -> true
   | _ -> false
 }
 
-fn record(name: Str, contents: Str) -> Unit !{io, io.blocking} {
+fn record(name: string, contents: string) -> Unit !{io, io.blocking} {
   let _ = IO.fs.write_atomic(Path.from_string(name), Text.utf8.encode(contents), AtomicWriteDurability.VisibilityOnly)
   ()
 }
 
-fn record_change(path: Path) -> Bool !{io, io.blocking} {
+fn record_change(path: Path) -> bool !{io, io.blocking} {
   let name = Path.to_string(path)
   record("observed", name)
   Text.ends_with(name, "/recovered.txt")
 }
 
-fn await_burst() -> Unit !{io, io.blocking, mut} {
+fn await_burst() -> Unit !{io, io.blocking, write} {
   record("blocked", "blocked")
   var attempts = 0
   while attempts < 2000000 && !marker_exists("go") {
@@ -29,7 +29,7 @@ fn await_burst() -> Unit !{io, io.blocking, mut} {
   ()
 }
 
-fn record_and_stop(event: WatchEvent, stop: WatchStop) -> Unit !{io, io.blocking, mut} {
+fn record_and_stop(event: WatchEvent, stop: WatchStop) -> Unit !{io, io.blocking, write} {
   if marker_exists("burst") && !marker_exists("go") then await_burst() else ()
   let recovered = match event with
   | WatchEvent.Created(path) -> record_change(path)
@@ -48,7 +48,7 @@ fn record_and_stop(event: WatchEvent, stop: WatchStop) -> Unit !{io, io.blocking
   else ()
 }
 
-fn observe(watcher: Watcher) -> Result<Bool, IoError> !{io, io.blocking, mut} {
+fn observe(watcher: Watcher) -> Result<bool, IoError> !{io, io.blocking, write} {
   let delivered = try IO.dispatch_watcher(watcher, 5000)
   var active = delivered
   var remaining = 5
@@ -62,10 +62,10 @@ fn observe(watcher: Watcher) -> Result<Bool, IoError> !{io, io.blocking, mut} {
   Ok(delivered && !active && !after_stop && marker_exists("stopped"))
 }
 
-fn main() -> Int !{io, io.blocking, mut} {
+fn main() -> int !{io, io.blocking, write} {
   let burst = marker_exists("burst")
-  let capacity: UInt = if burst then 1 else 1024
-  let one: UInt = 1
+  let capacity: uint = if burst then 1 else 1024
+  let one: uint = 1
   let limits: WatchLimits = { event_queue_capacity: capacity, exclude_patterns: List.empty(), max_depth: None, max_events_per_second: Some(one) }
   match IO.watch_with_limits(List.singleton(Path.from_string("watched")), limits, |event, stop| record_and_stop(event, stop)) with
   | Ok(watcher) -> {

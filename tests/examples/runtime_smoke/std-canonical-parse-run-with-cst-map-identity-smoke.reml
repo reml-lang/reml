@@ -2,11 +2,11 @@ module Runtime.Smoke.StdCanonicalParseRunWithCstMapIdentity
 
 use std.parse as Parse
 
-fn digits() -> Parser<Str> {
+fn digits() -> Parser<string> {
   Parse.int10().map(|x| x)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-with-cst-map-identity] start")
   let input = "42"
   let baseline = Parse.run(digits(), input, Parse.run_config.default())

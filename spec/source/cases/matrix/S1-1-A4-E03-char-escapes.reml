@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.A4.CharEscapes
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let newline = '\n'
   let tab = '\t'
   let quote = '\''

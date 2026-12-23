@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringSystemSixthOperationUnsupported
 use std.system.runtime as Runtime
 
 fn all_targets() -> Set<TargetCapability> { Runtime.target_capabilities() }
-fn has_target(value: TargetCapability) -> Bool { Runtime.has_target_capability(value) }
-fn target_name(value: TargetCapability) -> Str { Runtime.capability_name(value) }
+fn has_target(value: TargetCapability) -> bool { Runtime.has_target_capability(value) }
+fn target_name(value: TargetCapability) -> string { Runtime.capability_name(value) }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

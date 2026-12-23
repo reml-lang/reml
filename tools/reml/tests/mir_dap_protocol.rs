@@ -153,7 +153,7 @@ fn reverse_debugging_restores_recorded_locals_and_stops_at_external_file_writes(
     std::fs::write(
         &program,
         format!(
-            "fn main() -> Int = {{\n  let before = 10\n  let _ = std.io.fs.write_atomic(std.path.from_string({}), std.text.utf8.encode(\"executed\"), AtomicWriteDurability.VisibilityOnly)\n  let after = before + 5\n  after\n}}\n",
+            "fn main() -> int = {{\n  let before = 10\n  let _ = std.io.fs.write_atomic(std.path.from_string({}), std.text.utf8.encode(\"executed\"), AtomicWriteDurability.VisibilityOnly)\n  let after = before + 5\n  after\n}}\n",
             serde_json::to_string(&target).unwrap()
         ),
     )

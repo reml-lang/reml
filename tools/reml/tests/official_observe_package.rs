@@ -90,20 +90,20 @@ fn flush_bridge(bridge_handle: BridgeHandle, deadline: Deadline) -> Result<(), B
 fn install_bridge(bridge: Bridge) -> Result<BridgeHandle, BridgeError> !{observe} { Observe.bridge.install(bridge) }
 fn trace_bridge(options: LogTraceOptions) -> Bridge { Observe.bridge.log_to_trace(options) }
 fn audit_bridge(options: SecurityAuditOptions) -> Bridge { Observe.bridge.security_to_audit(options) }
-fn add_metric(counter: Counter, value: UInt, attributes: Map<Str, MetricValue>) -> Result<(), BridgeError> !{observe} { Observe.metric.add(counter, value, attributes) }
-fn make_counter(name: Str, options: MetricOptions) -> Result<Counter, BridgeError> !{observe} { Observe.metric.counter(name, options) }
-fn make_histogram(name: Str, options: HistogramOptions) -> Result<Histogram, ObserveError> !{observe} { Observe.metric.histogram(name, options) }
-fn record_metric(histogram: Histogram, value: Float, attributes: Map<Str, MetricValue>) -> Result<(), ObserveError> !{observe} { Observe.metric.record(histogram, value, attributes) }
+fn add_metric(counter: Counter, value: uint, attributes: Map<string, MetricValue>) -> Result<(), BridgeError> !{observe} { Observe.metric.add(counter, value, attributes) }
+fn make_counter(name: string, options: MetricOptions) -> Result<Counter, BridgeError> !{observe} { Observe.metric.counter(name, options) }
+fn make_histogram(name: string, options: HistogramOptions) -> Result<Histogram, ObserveError> !{observe} { Observe.metric.histogram(name, options) }
+fn record_metric(histogram: Histogram, value: float, attributes: Map<string, MetricValue>) -> Result<(), ObserveError> !{observe} { Observe.metric.record(histogram, value, attributes) }
 fn shutdown_observe(deadline: Deadline) -> Result<(), ObserveError> !{observe, io_async} { Observe.shutdown(deadline) }
-fn make_span(name: Str, attributes: Map<Str, MetricValue>) -> Result<Span, TraceError> !{observe} { Observe.trace.span(name, attributes) }
+fn make_span(name: string, attributes: Map<string, MetricValue>) -> Result<Span, TraceError> !{observe} { Observe.trace.span(name, attributes) }
 fn current_context() -> Result<TraceContext, TraceError> !{observe} { Observe.trace.context() }
-fn emit_event(span: Span, name: Str, attributes: Map<Str, MetricValue>) -> Result<(), TraceError> !{observe} { Observe.trace.event(span, name, attributes) }
+fn emit_event(span: Span, name: string, attributes: Map<string, MetricValue>) -> Result<(), TraceError> !{observe} { Observe.trace.event(span, name, attributes) }
 fn extract_context(carrier: HeaderMap) -> Result<TraceContext, TraceError> { Observe.trace.extract(carrier) }
 fn within_span<T, E>(span: Span, run: () -> Result<T, E>) -> Result<T, E> { Observe.trace.in_span(span, run) }
-fn inject_context(context: TraceContext, carrier: &mut HeaderMap) -> Result<(), TraceError> { Observe.trace.inject(context, carrier) }
+fn inject_context(context: TraceContext, carrier: &write HeaderMap) -> Result<(), TraceError> { Observe.trace.inject(context, carrier) }
 
-fn main() -> Int {
-  let options: DiagnosticLogOptions = { include_notes: true, max_message_bytes: 128 as UInt }
+fn main() -> int {
+  let options: DiagnosticLogOptions = { include_notes: true, max_message_bytes: 128 as uint }
   let _bridge = Observe.bridge.diagnostic_to_log(options)
   0
 }

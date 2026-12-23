@@ -1,7 +1,7 @@
 module SpecAudit.TypeCastPrint.StringToInt
 
-fn main() -> Int {
+fn main() -> int {
   let text = "42"
-  let n = text as Int64
+  let n = text as i64
   n
 }

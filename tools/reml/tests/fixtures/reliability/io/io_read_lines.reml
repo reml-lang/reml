@@ -5,24 +5,24 @@ use std.text as Text
 type EmptyReader = new Unit
 
 impl Reader for EmptyReader {
-  fn read(self: EmptyReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} {
+  fn read(self: EmptyReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} {
     Ok(0)
   }
 
-  fn read_exact(self: EmptyReader, size: Int) -> Result<Bytes, IoError> !{io, mut} {
+  fn read_exact(self: EmptyReader, size: int) -> Result<bytes, IoError> !{io, write} {
     Ok(Text.utf8.encode("unexpected"))
   }
 }
 
-fn line_equals(line: Option<Str>, expected: Str) -> Bool {
+fn line_equals(line: Option<string>, expected: string) -> bool {
   match line with | Some(text) -> text == expected | Option.None -> false
 }
 
-fn at_eof(line: Option<Str>) -> Bool {
+fn at_eof(line: Option<string>) -> bool {
   match line with | Some(_) -> false | Option.None -> true
 }
 
-fn read_lines(buffered: BufferedReader<Reader>) -> Result<Bool, IoError> {
+fn read_lines(buffered: BufferedReader<Reader>) -> Result<bool, IoError> {
   let first = try Fs.read_line(buffered)
   let empty = try Fs.read_line(buffered)
   let last = try Fs.read_line(buffered)
@@ -32,7 +32,7 @@ fn read_lines(buffered: BufferedReader<Reader>) -> Result<Bool, IoError> {
      && at_eof(end) && at_eof(repeated_end))
 }
 
-fn verify() -> Result<Bool, IoError> {
+fn verify() -> Result<bool, IoError> {
   let opened = try Fs.reader_open("lines.txt")
   let direct = try read_lines(try Errors.map_error(Fs.buffered(opened, 0), |failure| failure.cause))
   let custom = try Errors.map_error(Fs.buffered(EmptyReader(()), 0), |failure| failure.cause)
@@ -45,6 +45,6 @@ fn verify() -> Result<Bool, IoError> {
   Ok(direct && at_eof(custom_end) && invalid_utf8 && line_equals(recovered, "ok"))
 }
 
-fn main() -> Int {
+fn main() -> int {
   match verify() with | Ok(true) -> 42 | _ -> 1
 }

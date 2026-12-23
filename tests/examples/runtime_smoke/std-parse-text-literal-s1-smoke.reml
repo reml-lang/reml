@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseTextLiteralS1
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   println("std.parse text literal checkpoint=int-radix")
   let int_radix = match Parse.run_partial(Parse.int(16), "CAFE!", config).result.value with

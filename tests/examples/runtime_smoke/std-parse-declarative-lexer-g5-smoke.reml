@@ -4,7 +4,7 @@ use std.parse as Parse
 
 let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"keyword_if\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"if\"\u007D,\"priority\":20,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"space\",\"token_kind\":3,\"pattern\":\u007B\"kind\":\"repeat\",\"child\":\u007B\"kind\":\"literal\",\"text\":\" \"\u007D,\"min\":1,\"max\":null\u007D,\"priority\":0,\"channel\":\"trivia\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"equal\",\"token_kind\":4,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"=\"\u007D,\"priority\":0,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"equal_equal\",\"token_kind\":5,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"==\"\u007D,\"priority\":0,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":32,\"max_pattern_states\":1024\u007D\u007D"
 
-fn main() -> Int {
+fn main() -> int {
   match Parse.lexer_spec.decode(specification) with
     | Ok(lexer) -> {
       let output = Parse.tokenize(lexer, "g5-smoke", "if == =")

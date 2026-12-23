@@ -1,7 +1,7 @@
 use std.io.fs as FS
 use std.path as Path
 
-fn main() -> Int !{io, io.blocking} {
+fn main() -> int !{io, io.blocking} {
   match FS.open_root(Path.from_string("fixture-root")) with
   | Err(error) ->
     match error.kind with

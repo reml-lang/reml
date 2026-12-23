@@ -12,7 +12,7 @@ type GcStrategy =
 
 type GcHeap = { strategy: GcStrategy }
 
-type GcRef = { heap: GcHeap, ptr: Int }
+type GcRef = { heap: GcHeap, ptr: int }
 
 type RootScope = GcHeap
 
@@ -20,17 +20,17 @@ type GcErrorKind =
   | AllocationFailed
   | CollectFailed
 
-type GcError = { kind: GcErrorKind, message: Str }
+type GcError = { kind: GcErrorKind, message: string }
 
 fn Gc.create(strategy: GcStrategy) -> GcHeap = { strategy: strategy }
 
-fn Gc.with_scope(heap: GcHeap, f: fn(RootScope) -> Int) -> Int =
+fn Gc.with_scope(heap: GcHeap, f: fn(RootScope) -> int) -> int =
   f(heap)
 
-fn Gc.alloc(scope: RootScope, _value: Str) -> Result<GcRef, GcError> =
+fn Gc.alloc(scope: RootScope, _value: string) -> Result<GcRef, GcError> =
   Ok({ heap: scope, ptr: 1 })
 
-fn main() -> Int {
+fn main() -> int {
   match Gc.alloc(Gc.create(Arena), "dsl:node") with
   | Ok(_ref) -> 1
   | Err(_err) -> 0

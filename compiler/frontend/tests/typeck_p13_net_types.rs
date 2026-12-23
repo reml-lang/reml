@@ -28,9 +28,9 @@ use std.collections.map as Map
 fn config() -> ClientConfig {
   { timeout_ms: Some(1500), max_redirects: 2, default_headers: Map.empty_map() }
 }
-fn timeout(value: ClientConfig) -> Option<Int> { value.timeout_ms }
-fn redirects(value: ClientConfig) -> Int { value.max_redirects }
-fn headers(value: ClientConfig) -> Map<Str, Str> { value.default_headers }
+fn timeout(value: ClientConfig) -> Option<int> { value.timeout_ms }
+fn redirects(value: ClientConfig) -> int { value.max_redirects }
+fn headers(value: ClientConfig) -> Map<string, string> { value.default_headers }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -40,7 +40,7 @@ fn headers(value: ClientConfig) -> Map<Str, Str> { value.default_headers }
 fn net_operation_generated_records_allow_field_reads() {
     let report = check(
         r#"
-fn datagram_bytes(value: Datagram) -> Bytes { value.bytes }
+fn datagram_bytes(value: Datagram) -> bytes { value.bytes }
 fn datagram_peer(value: Datagram) -> SocketAddr { value.peer }
 fn http_kind(value: HttpError) -> HttpErrorKind { value.kind }
 fn http_cause(value: HttpError) -> Option<NetError> { value.cause }
@@ -54,7 +54,7 @@ fn net_url(value: NetError) -> Option<Url> { value.url }
 #[test]
 fn net_operation_generated_records_reject_raw_literals() {
     for source in [
-        r#"fn bad(bytes: Bytes, peer: SocketAddr) -> Datagram { { bytes: bytes, peer: peer } }"#,
+        r#"fn bad(bytes: bytes, peer: SocketAddr) -> Datagram { { bytes: bytes, peer: peer } }"#,
         r#"fn bad(kind: HttpErrorKind, cause: Option<NetError>) -> HttpError { { kind: kind, message: "x", diagnostic_key: "x", status: None, cause: cause } }"#,
         r#"fn bad(kind: NetErrorKind, url: Option<Url>) -> NetError { { kind: kind, message: "x", diagnostic_key: "x", retryable: false, url: url } }"#,
     ] {
@@ -70,10 +70,10 @@ fn net_operation_generated_records_reject_raw_literals() {
 #[test]
 fn net_readonly_records_reject_field_reassignment() {
     for source in [
-        "fn bad(value: ClientConfig) !{mut} { value.max_redirects =  1 }",
-        "fn bad(value: Datagram, bytes: Bytes) !{mut} { value.bytes =  bytes }",
-        "fn bad(value: HttpError) !{mut} { value.message =  \"x\" }",
-        "fn bad(value: NetError) !{mut} { value.retryable =  false }",
+        "fn bad(value: ClientConfig) !{write} { value.max_redirects =  1 }",
+        "fn bad(value: Datagram, bytes: bytes) !{write} { value.bytes =  bytes }",
+        "fn bad(value: HttpError) !{write} { value.message =  \"x\" }",
+        "fn bad(value: NetError) !{write} { value.retryable =  false }",
     ] {
         let report = check(source);
         assert!(
@@ -123,12 +123,12 @@ fn twice(client: Client, first: Request, second: Request) !{net} {
 fn request_and_socket_addr_allow_readonly_input_record_construction() {
     let report = check(
         r#"
-fn request(method: HttpMethod, url: Url, headers: Map<Str, Str>, body: Bytes) -> Request {
+fn request(method: HttpMethod, url: Url, headers: Map<string, string>, body: bytes) -> Request {
   { method: method, url: url, headers: headers, body: body }
 }
-fn peer(host: Str, port: Int) -> SocketAddr { { host: host, port: port } }
+fn peer(host: string, port: int) -> SocketAddr { { host: host, port: port } }
 fn request_url(value: Request) -> Url { value.url }
-fn peer_port(value: SocketAddr) -> Int { value.port }
+fn peer_port(value: SocketAddr) -> int { value.port }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -138,13 +138,13 @@ fn peer_port(value: SocketAddr) -> Int { value.port }
 fn response_and_url_allow_field_projection_and_reject_raw_literals() {
     let projection = check(
         r#"
-fn status(value: Response) -> Int { value.status }
-fn body(value: Response) -> Bytes { value.body }
-fn scheme(value: Url) -> Str { value.scheme }
+fn status(value: Response) -> int { value.status }
+fn body(value: Response) -> bytes { value.body }
+fn scheme(value: Url) -> string { value.scheme }
 fn authority(value: Url) -> UrlAuthority { value.authority }
-fn path(value: Url) -> Str { value.path }
-fn query(value: Url) -> Option<Str> { value.query }
-fn fragment(value: Url) -> Option<Str> { value.fragment }
+fn path(value: Url) -> string { value.path }
+fn query(value: Url) -> Option<string> { value.query }
+fn fragment(value: Url) -> Option<string> { value.fragment }
 "#,
     );
     assert!(
@@ -154,8 +154,8 @@ fn fragment(value: Url) -> Option<Str> { value.fragment }
     );
 
     for source in [
-        r#"fn bad(status: Int, headers: Map<Str, Str>, body: Bytes) -> Response { { status: status, headers: headers, body: body } }"#,
-        r#"fn bad(scheme: Str, authority: UrlAuthority, path: Str, query: Option<Str>, fragment: Option<Str>) -> Url { { scheme: scheme, authority: authority, path: path, query: query, fragment: fragment } }"#,
+        r#"fn bad(status: int, headers: Map<string, string>, body: bytes) -> Response { { status: status, headers: headers, body: body } }"#,
+        r#"fn bad(scheme: string, authority: UrlAuthority, path: string, query: Option<string>, fragment: Option<string>) -> Url { { scheme: scheme, authority: authority, path: path, query: query, fragment: fragment } }"#,
     ] {
         let report = check(source);
         assert!(
@@ -169,10 +169,10 @@ fn fragment(value: Url) -> Option<Str> { value.fragment }
 #[test]
 fn net_response_and_url_records_reject_field_reassignment() {
     for source in [
-        "fn bad(value: Request, body: Bytes) !{mut} { value.body =  body }",
-        "fn bad(value: Response) !{mut} { value.status =  200 }",
-        "fn bad(value: SocketAddr) !{mut} { value.port =  80 }",
-        "fn bad(value: Url) !{mut} { value.path =  \"/\" }",
+        "fn bad(value: Request, body: bytes) !{write} { value.body =  body }",
+        "fn bad(value: Response) !{write} { value.status =  200 }",
+        "fn bad(value: SocketAddr) !{write} { value.port =  80 }",
+        "fn bad(value: Url) !{write} { value.path =  \"/\" }",
     ] {
         let report = check(source);
         assert!(
@@ -225,7 +225,7 @@ use std.net.socket.tcp as Tcp
 use std.net.socket.tcp.listener as TcpListener
 use std.net.socket.udp as Udp
 
-fn stream_ops(stream: TcpStream, bytes: Bytes) !{net} {
+fn stream_ops(stream: TcpStream, bytes: bytes) !{net} {
   let _ = Tcp.write(stream, bytes)
   let _ = Tcp.read(stream, 1)
   let _ = Tcp.shutdown(stream, ShutdownMode.Both)
@@ -237,7 +237,7 @@ fn listener_ops(listener: TcpListener) !{net} {
   let _ = TcpListener.close(listener)
 }
 
-fn udp_ops(socket: UdpSocket, bytes: Bytes, peer: SocketAddr) !{net} {
+fn udp_ops(socket: UdpSocket, bytes: bytes, peer: SocketAddr) !{net} {
   let _ = Udp.send_to(socket, bytes, peer)
   let _ = Udp.recv_from(socket)
   let _ = Udp.close(socket)
@@ -251,12 +251,12 @@ fn udp_ops(socket: UdpSocket, bytes: Bytes, peer: SocketAddr) !{net} {
 fn url_authority_and_error_allow_field_projection_and_reject_raw_literals() {
     let projection = check(
         r#"
-fn authority_user_info(value: UrlAuthority) -> Option<Str> { value.user_info }
-fn authority_host(value: UrlAuthority) -> Str { value.host }
-fn authority_port(value: UrlAuthority) -> Option<Int> { value.port }
+fn authority_user_info(value: UrlAuthority) -> Option<string> { value.user_info }
+fn authority_host(value: UrlAuthority) -> string { value.host }
+fn authority_port(value: UrlAuthority) -> Option<int> { value.port }
 fn error_kind(value: UrlError) -> UrlErrorKind { value.kind }
-fn error_message(value: UrlError) -> Str { value.message }
-fn error_key(value: UrlError) -> Str { value.diagnostic_key }
+fn error_message(value: UrlError) -> string { value.message }
+fn error_key(value: UrlError) -> string { value.diagnostic_key }
 "#,
     );
     assert!(
@@ -266,7 +266,7 @@ fn error_key(value: UrlError) -> Str { value.diagnostic_key }
     );
 
     for source in [
-        r#"fn bad(user_info: Option<Str>, host: Str, port: Option<Int>) -> UrlAuthority { { user_info: user_info, host: host, port: port } }"#,
+        r#"fn bad(user_info: Option<string>, host: string, port: Option<int>) -> UrlAuthority { { user_info: user_info, host: host, port: port } }"#,
         r#"fn bad(kind: UrlErrorKind) -> UrlError { { kind: kind, message: "x", diagnostic_key: "net.url.x" } }"#,
     ] {
         let report = check(source);
@@ -282,16 +282,16 @@ fn error_key(value: UrlError) -> Str { value.diagnostic_key }
 fn url_parts_allows_construction_and_reads_of_seven_readonly_fields() {
     let report = check(
         r#"
-fn parts(scheme: Str, user_info: Option<Str>, host: Str, port: Option<Int>, path: Str, query: Option<Str>, fragment: Option<Str>) -> UrlParts {
+fn parts(scheme: string, user_info: Option<string>, host: string, port: Option<int>, path: string, query: Option<string>, fragment: Option<string>) -> UrlParts {
   { scheme: scheme, user_info: user_info, host: host, port: port, path: path, query: query, fragment: fragment }
 }
-fn scheme(value: UrlParts) -> Str { value.scheme }
-fn user_info(value: UrlParts) -> Option<Str> { value.user_info }
-fn host(value: UrlParts) -> Str { value.host }
-fn port(value: UrlParts) -> Option<Int> { value.port }
-fn path(value: UrlParts) -> Str { value.path }
-fn query(value: UrlParts) -> Option<Str> { value.query }
-fn fragment(value: UrlParts) -> Option<Str> { value.fragment }
+fn scheme(value: UrlParts) -> string { value.scheme }
+fn user_info(value: UrlParts) -> Option<string> { value.user_info }
+fn host(value: UrlParts) -> string { value.host }
+fn port(value: UrlParts) -> Option<int> { value.port }
+fn path(value: UrlParts) -> string { value.path }
+fn query(value: UrlParts) -> Option<string> { value.query }
+fn fragment(value: UrlParts) -> Option<string> { value.fragment }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -300,9 +300,9 @@ fn fragment(value: UrlParts) -> Option<Str> { value.fragment }
 #[test]
 fn url_helper_records_reject_field_reassignment() {
     for source in [
-        "fn bad(value: UrlAuthority) !{mut} { value.host =  \"x\" }",
-        "fn bad(value: UrlError) !{mut} { value.message =  \"x\" }",
-        "fn bad(value: UrlParts) !{mut} { value.path =  \"/\" }",
+        "fn bad(value: UrlAuthority) !{write} { value.host =  \"x\" }",
+        "fn bad(value: UrlError) !{write} { value.message =  \"x\" }",
+        "fn bad(value: UrlParts) !{write} { value.path =  \"/\" }",
     ] {
         let report = check(source);
         assert!(

@@ -4,16 +4,16 @@ use builtin.std.encode.schema
 
 fn quality_api_smoke(
   samples: Iter<Json>,
-  row: Int,
-  rows: Iter<Int>,
-  rules: List<DataQualityRule<Int>>
-) -> Result<Int, DataError> {
+  row: int,
+  rows: Iter<int>,
+  rules: List<DataQualityRule<int>>
+) -> Result<int, DataError> {
   let _ = try std.encode.schema.infer_schema(samples)
   let _ = std.encode.schema.validate_data_quality(rows, rules)
   std.encode.schema.auto_fix_quality_issues(row, rules)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[data-s01] start")
   let _ = println("[data-s01] quality API signature wired")
   let _ = println("[data-s01] end")

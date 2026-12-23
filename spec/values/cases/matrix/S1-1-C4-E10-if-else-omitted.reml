@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C4.IfElseOmitted
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   // else 省略（Rust風 block 形式）
   if false {
     42

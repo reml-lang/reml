@@ -7,10 +7,10 @@ type Option<T> =
   | None
 
 effect IterAudit : io {
-  operation probe : Option<Int> -> Unit
+  operation probe : Option<int> -> Unit
 }
 
-fn main() -> Int {
+fn main() -> int {
   perform IterAudit.probe(Some(1))
   0
 }

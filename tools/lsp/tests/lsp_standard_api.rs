@@ -290,7 +290,7 @@ fn public_standard_hover_and_completion_routes_match_original() {
 #[test]
 fn public_storage_api_completion_and_hover_use_the_catalog() {
     let uri = "file:///workspace/storage.reml";
-    let source = "fn shared(slot: Slot<Int>) -> Slot<Int> = std.collections.slot.share(slot)";
+    let source = "fn shared(slot: Slot<int>) -> Slot<int> = std.collections.slot.share(slot)";
     let character = source.find("share(").unwrap();
     let mut input = Vec::new();
     for message in [

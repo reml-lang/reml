@@ -21,7 +21,7 @@ fn unicode_config() -> RunConfig {
     .finish()
 }
 
-fn main() -> Str {
+fn main() -> string {
   let input = "α"
   let result = Parse.run(parser, input, unicode_config())
   match result.value with

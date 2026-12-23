@@ -2,7 +2,7 @@ module Spec.GapClosure.Plugin.ExtensionRuntimeUnsafeSmoke
 
 use builtin.std.system.runtime as Runtime
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[plugin-runtime-unsafe-smoke] start")
   let has_plugin = Runtime.has_capability("plugin.demo.runtime_unsafe_smoke.audit")
   if has_plugin then {

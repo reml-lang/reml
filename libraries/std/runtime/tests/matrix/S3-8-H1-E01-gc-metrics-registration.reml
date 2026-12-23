@@ -6,16 +6,16 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type CapabilityId = Str
+type CapabilityId = string
 
 type CapabilityError =
   | AlreadyRegistered { id: CapabilityId }
   | MissingCapability { id: CapabilityId }
 
-type CapabilityHandle = Int
+type CapabilityHandle = int
 
 type MetricsCapability = {
-  last_pause_ms: Float,
+  last_pause_ms: float,
 }
 
 type CapabilityRegistry = {
@@ -23,14 +23,14 @@ type CapabilityRegistry = {
 }
 
 type MetricPoint<T> = {
-  name: Str,
+  name: string,
   value: T,
 }
 
 fn register(cap: CapabilityId, value: CapabilityHandle) -> Result<(), CapabilityError> = Ok(())
 fn registry() -> CapabilityRegistry = { metrics: { last_pause_ms: 2.5 } }
 
-fn metric_point(name: Str, value: Float) -> MetricPoint<Float> =
+fn metric_point(name: string, value: float) -> MetricPoint<float> =
   { name, value }
 
 fn my_gc_capability() -> CapabilityHandle = 0
@@ -42,12 +42,12 @@ fn bootstrap_runtime() -> Result<(), CapabilityError> {
   Ok(())
 }
 
-fn collect_gc_metrics() -> Result<MetricPoint<Float>, CapabilityError> {
+fn collect_gc_metrics() -> Result<MetricPoint<float>, CapabilityError> {
   let metrics = registry().metrics
   Ok(metric_point("gc.pause_ms", metrics.last_pause_ms))
 }
 
-fn main() -> Result<MetricPoint<Float>, CapabilityError> {
+fn main() -> Result<MetricPoint<float>, CapabilityError> {
   let _ = try bootstrap_runtime()
   collect_gc_metrics()
 }

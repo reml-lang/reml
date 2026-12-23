@@ -1,5 +1,5 @@
 module examples.runtime_smoke.authoring_interop_ptr_raw_unsupported
 
-unsafe fn main() -> Ptr<Int> {
+unsafe fn main() -> Ptr<int> {
   std.interop.c.raw.addr_of(42)
 }

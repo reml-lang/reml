@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Config.S01
 
 use builtin.std.system.config as Config
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[config-s01] start")
   let _ = Config.compatibility_profile("strict-json")
   let _ = println("[config-s01] compatibility_profile strict-json done")

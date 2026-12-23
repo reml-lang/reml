@@ -54,17 +54,17 @@ fn canonical_import_rename_edits_and_member_namespace_are_preserved() {
     let uri = "file:///main.reml";
     for (source, selected, inserted) in [
         (
-            "use std.collections.list.{push_back}\nfn f(xs: List<Int>) = push_back(xs, 1)\n",
+            "use std.collections.list.{push_back}\nfn f(xs: List<int>) = push_back(xs, 1)\n",
             "push_back",
             "push_back as extend",
         ),
         (
-            "use std.collections.list.{push_back as append}\nfn f(xs: List<Int>) = append(xs, 1)\n",
+            "use std.collections.list.{push_back as append}\nfn f(xs: List<int>) = append(xs, 1)\n",
             "append",
             "extend",
         ),
         (
-            "use std.collections.list.push_back as append\nfn f(xs: List<Int>) = append(xs, 1)\n",
+            "use std.collections.list.push_back as append\nfn f(xs: List<int>) = append(xs, 1)\n",
             "append",
             "extend",
         ),
@@ -185,8 +185,8 @@ fn rename_response_and_public_multiple_documents_match_original() {
     let uri = "file:///workspace/hover.reml";
     let sources = [
         "fn name() = 1\nfn f() = name()\n// 😀 name\n",
-        "use std.collections.list.{push_back}\nfn f(xs: List<Int>) = push_back(xs,1)\n",
-        "use std.collections.list.{push_back as append}\nfn f(xs: List<Int>) = append(xs,1)\n",
+        "use std.collections.list.{push_back}\nfn f(xs: List<int>) = push_back(xs,1)\n",
+        "use std.collections.list.{push_back as append}\nfn f(xs: List<int>) = append(xs,1)\n",
         "fn f(value: Owner) = { type(Owner).same(value); value.same() }\n",
         "",
     ];

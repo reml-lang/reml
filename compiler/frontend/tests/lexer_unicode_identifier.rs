@@ -176,7 +176,7 @@ fn confusable_names_point_to_both_spellings() {
 #[test]
 fn emoji_in_text_and_adjacent_arithmetic_keep_their_token_boundaries() {
     let source = concat!(
-        "fn multiply(a: Int,b: Int) = a*b\n",
+        "fn multiply(a: int,b: int) = a*b\n",
         "test 確認 \"👩‍💻\" { let value = \"🇯🇵\"; expect value == \"🇯🇵\" }",
     );
     let parsed = ParserDriver::parse(source);

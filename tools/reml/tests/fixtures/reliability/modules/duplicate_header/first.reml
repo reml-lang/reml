@@ -1,2 +1,2 @@
 module Duplicate
-pub fn first() -> Int { 1 }
+pub fn first() -> int { 1 }

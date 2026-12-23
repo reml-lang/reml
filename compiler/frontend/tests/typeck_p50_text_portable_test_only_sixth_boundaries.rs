@@ -22,18 +22,18 @@ use std.text.pretty as Pretty
 use std.text.regex as Regex
 use std.text.string as String
 
-type RegexHandle = { token: Int }
-type RegexRunMode = { token: Int }
-type RegexMatch = { token: Int }
+type RegexHandle = { token: int }
+type RegexRunMode = { token: int }
+type RegexMatch = { token: int }
 
-fn pretty(value: Str) -> Doc { Pretty.text(value) }
-fn regex(regex: RegexHandle, value: Str, mode: RegexRunMode) -> RegexMatch { Regex.run(regex, value, mode) }
-fn replace(value: Str, pattern: TextPattern, replacement: Str) -> Result<Str, UnicodeError> { Text.replace(value, pattern, replacement) }
-fn slice(value: Str, range: Utf8ByteRange) -> Result<Str, TextPositionError> { Text.slice_by_byte(value, range) }
-fn suffix(value: Str, start: UInt) -> Result<Str, TextPositionError> { Text.slice_from_byte(value, start) }
-fn words(value: Str) -> List<Str> { Text.split_whitespace(value) }
-fn starts(value: Str) -> Bool { Text.starts_with(value, "a") }
-fn all(value: Str, predicate: Char -> Bool) -> Bool { String.all(value, predicate) }
+fn pretty(value: string) -> Doc { Pretty.text(value) }
+fn regex(regex: RegexHandle, value: string, mode: RegexRunMode) -> RegexMatch { Regex.run(regex, value, mode) }
+fn replace(value: string, pattern: TextPattern, replacement: string) -> Result<string, UnicodeError> { Text.replace(value, pattern, replacement) }
+fn slice(value: string, range: Utf8ByteRange) -> Result<string, TextPositionError> { Text.slice_by_byte(value, range) }
+fn suffix(value: string, start: uint) -> Result<string, TextPositionError> { Text.slice_from_byte(value, start) }
+fn words(value: string) -> List<string> { Text.split_whitespace(value) }
+fn starts(value: string) -> bool { Text.starts_with(value, "a") }
+fn all(value: string, predicate: char -> bool) -> bool { String.all(value, predicate) }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -68,12 +68,12 @@ use std.text as Text
 use std.text.pretty as Pretty
 use std.text.regex as Regex
 use std.text.string as String
-fn bad_pretty(value: Int) { let _ = Pretty.text(value) }
+fn bad_pretty(value: int) { let _ = Pretty.text(value) }
 fn bad_regex(regex: RegexHandle, mode: RegexRunMode) { let _ = Regex.run(regex, 1, mode) }
-fn bad_replace(value: Str, pattern: TextPattern) { let _ = Text.replace(value, pattern, 1) }
-fn bad_slice(value: Str, range: GraphemeRange) { let _ = Text.slice_by_byte(value, range) }
-fn bad_words(value: Int) { let _ = Text.split_whitespace(value) }
-fn bad_all(value: Str) { let _ = String.all(value, 1) }
+fn bad_replace(value: string, pattern: TextPattern) { let _ = Text.replace(value, pattern, 1) }
+fn bad_slice(value: string, range: GraphemeRange) { let _ = Text.slice_by_byte(value, range) }
+fn bad_words(value: int) { let _ = Text.split_whitespace(value) }
+fn bad_all(value: string) { let _ = String.all(value, 1) }
 "#,
     );
     assert!(!report.is_success());

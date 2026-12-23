@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Text.S02
 
 use builtin.std.text
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[text-s02] start")
   let base = "re"
   let merged = std.text.append(base, "ml")

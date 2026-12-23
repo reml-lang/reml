@@ -1,6 +1,6 @@
 pub type Timestamp
 
-enum TimeFormat = Rfc3339 | Unix | Custom(Str)
+enum TimeFormat = Rfc3339 | Unix | Custom(string)
 
-fn format(ts: Timestamp, fmt: TimeFormat) -> Result<Str, Diagnostic> // `effect {unicode}`
-fn parse(str: Str, fmt: TimeFormat) -> Result<Timestamp, Diagnostic>    // `effect {unicode}`
+fn format(ts: Timestamp, fmt: TimeFormat) -> Result<string, Diagnostic> // `effect {unicode}`
+fn parse(str: string, fmt: TimeFormat) -> Result<Timestamp, Diagnostic>    // `effect {unicode}`

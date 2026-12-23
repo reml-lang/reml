@@ -1,7 +1,7 @@
 use std.io as IO
 
 fn first_line() -> Result<Option<string>, IoError> =
-  IO.with_stdin_lines() with |lines| {
+  IO.with_stdin_lines() <| |lines| {
     for item in lines {
       return Ok(Some(try item))
     }
@@ -9,7 +9,7 @@ fn first_line() -> Result<Option<string>, IoError> =
   }
 
 fn check() -> Result<int, IoError> {
-  let nested = try (IO.with_stdin_lines() with |_| {
+  let nested = try (IO.with_stdin_lines() <| |_| {
     match first_line() with
     | Err(error) -> Ok(error.kind == IoErrorKind.InvalidInput && error.path == Option.None)
     | _ -> Ok(false)

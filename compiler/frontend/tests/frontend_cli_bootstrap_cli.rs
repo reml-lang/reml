@@ -25,8 +25,8 @@ fn events(output: &Output) -> Vec<Value> {
 fn successful_and_diagnostic_failure_runs_complete_pipeline_before_public_exit() {
     let root = tempdir().unwrap();
     for (source, exit) in [
-        ("fn main() -> Int64 { 42 }", 0),
-        ("fn main() -> Int64 { missing_name }", 1),
+        ("fn main() -> i64 { 42 }", 0),
+        ("fn main() -> i64 { missing_name }", 1),
     ] {
         fs::write(root.path().join("main.reml"), source).unwrap();
         let output = run(

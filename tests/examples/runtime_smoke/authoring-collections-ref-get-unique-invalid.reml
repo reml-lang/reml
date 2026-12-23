@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringCollectionsSlotFreezeUniqueInvalid
 use std.collections.slot as SlotOps
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let pending = Parse.stream.run_stream(
     Parse.string("abc"),
     Parse.stream.feeder("a", false),

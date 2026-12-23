@@ -7,7 +7,7 @@ pub type Diagnostic
 
 pub enum DiagnosticDomain =
   | Template
-  | Other(Str)
+  | Other(string)
 
 pub enum TemplateMessageKey =
   | RenderFailure                   // `template.render.failure`
@@ -18,9 +18,9 @@ pub enum TemplateMessageKey =
 fn diagnostic_template(key: TemplateMessageKey, span: Option<Span>, data: TemplateDiagData) -> Diagnostic
 
 pub type TemplateDiagData = {
-  template_id: Option<Str>,
+  template_id: Option<string>,
   segment: Option<TemplateSegmentId>,
-  filter: Option<Str>,
+  filter: Option<string>,
   capability: Option<CapabilityId>,
   escape_policy: Option<EscapePolicy>,
   context_snapshot: Option<Json>,

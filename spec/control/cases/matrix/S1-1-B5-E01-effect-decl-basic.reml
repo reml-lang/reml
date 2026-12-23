@@ -1,10 +1,10 @@
 module Spec.Matrix.S1_1.B5.EffectDeclBasic
 
 effect Console : io {
-  operation log : Str -> Unit
-  operation ask : Str -> Str
+  operation log : string -> Unit
+  operation ask : string -> string
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

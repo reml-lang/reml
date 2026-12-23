@@ -8,11 +8,11 @@ let sc =
     .or(Parse.comment_block("/*", "*/", true))
     |> Parse.skip_many
 
-fn ident() -> Parser<Str> {
+fn ident() -> Parser<string> {
   Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-ident-baseline] start")
   let input = "answer"
   let result = Parse.run(ident(), input, Parse.run_config.default())

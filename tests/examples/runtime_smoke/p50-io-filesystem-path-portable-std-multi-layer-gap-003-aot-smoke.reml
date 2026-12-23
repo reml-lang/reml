@@ -4,22 +4,22 @@ use std.io as IO
 use std.path as Path
 use std.text as Text
 
-type LocalReader = new Int
-type LocalWriter = new Int
+type LocalReader = new int
+type LocalWriter = new int
 
 impl Reader for LocalReader {
-  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { Ok(0) }
-  fn read_exact(self: LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} {
+  fn read(self: LocalReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} { Ok(0) }
+  fn read_exact(self: LocalReader, size: int) -> Result<bytes, IoError> !{io, write} {
     Ok(Text.utf8.encode("Reml"))
   }
 }
 
 impl Writer for LocalWriter {
-  fn write(self: LocalWriter, buf: Bytes) -> Result<Int, IoError> !{io, mut} { Ok(4) }
-  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, mut} { Ok(()) }
+  fn write(self: LocalWriter, buf: bytes) -> Result<int, IoError> !{io, write} { Ok(4) }
+  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, write} { Ok(()) }
 }
 
-fn read_file(path: Path) -> Bool !{io, io_blocking, mut, panic, read} {
+fn read_file(path: Path) -> bool !{io, io_blocking, write, panic, read} {
   match IO.stream.open_reader(path) with
   | Err(_) -> false
   | Ok(file) -> {
@@ -30,7 +30,7 @@ fn read_file(path: Path) -> Bool !{io, io_blocking, mut, panic, read} {
   }
 }
 
-fn write_file(path: Path, options: FileOptions, bytes: Bytes) -> Bool !{io, io_blocking, mut} {
+fn write_file(path: Path, options: FileOptions, bytes: bytes) -> bool !{io, io_blocking, write} {
   match IO.stream.open_writer(path, options) with
   | Err(_) -> false
   | Ok(file) -> {
@@ -41,7 +41,7 @@ fn write_file(path: Path, options: FileOptions, bytes: Bytes) -> Bool !{io, io_b
   }
 }
 
-fn main() -> Int !{io, io_blocking, mut, panic, read} {
+fn main() -> int !{io, io_blocking, write, panic, read} {
   let input: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/input.txt")
   let output: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/output.txt")
   let whole: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/whole.txt")

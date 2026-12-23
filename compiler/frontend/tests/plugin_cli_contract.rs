@@ -1354,7 +1354,7 @@ fn plugin_development_activation_preserves_normal_install_and_stays_in_project()
     assert_eq!(fs::read(&installed).unwrap(), normal_state);
 
     let source = root.join("main.reml");
-    fs::write(&source, "fn main() -> Int64 { 42 }").unwrap();
+    fs::write(&source, "fn main() -> i64 { 42 }").unwrap();
     let mir = root.join("main.mir.json");
     for (stage, expected) in [("dev", "local/plugin/reml.toml"), ("prod", "remote")] {
         let output = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))

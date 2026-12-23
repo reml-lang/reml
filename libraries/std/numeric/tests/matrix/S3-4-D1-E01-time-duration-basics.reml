@@ -5,17 +5,17 @@ type Result<T, E> =
   | Err(E)
 
 type alias Timestamp = {
-  seconds: Int64,
-  nanos: Int32
+  seconds: i64,
+  nanos: i32
 }
 
 type alias Duration = {
-  seconds: Int64,
-  nanos: Int32
+  seconds: i64,
+  nanos: i32
 }
 
 type alias TimeError = {
-  message: Str
+  message: string
 }
 
 fn now() -> Result<Timestamp, TimeError> =

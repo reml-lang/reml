@@ -24,8 +24,8 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn ffi_value_and_span_uint8_have_the_same_type_identity() {
     let report = check(
         r#"
-fn to_value(value: Span<UInt8>) -> FfiValue { value }
-fn to_span(value: FfiValue) -> Span<UInt8> { value }
+fn to_value(value: Span<u8>) -> FfiValue { value }
+fn to_span(value: FfiValue) -> Span<u8> { value }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -35,18 +35,18 @@ fn to_span(value: FfiValue) -> Span<UInt8> { value }
 fn ffi_wrap_spec_is_user_constructible_with_four_read_only_fields() {
     let report = check(
         r#"
-fn make_spec(name: Str, null_check: Bool, own: Option<Ownership>, error_map: Option<Str>) -> FfiWrapSpec {
+fn make_spec(name: string, null_check: bool, own: Option<Ownership>, error_map: Option<string>) -> FfiWrapSpec {
   { name: name, null_check: null_check, ownership_mode: own, error_map: error_map }
 }
-fn get_name(cfg: FfiWrapSpec) -> Str { cfg.name }
-fn get_null_check(cfg: FfiWrapSpec) -> Bool { cfg.null_check }
+fn get_name(cfg: FfiWrapSpec) -> string { cfg.name }
+fn get_null_check(cfg: FfiWrapSpec) -> bool { cfg.null_check }
 fn get_ownership(cfg: FfiWrapSpec) -> Option<Ownership> { cfg.ownership_mode }
-fn get_error_map(cfg: FfiWrapSpec) -> Option<Str> { cfg.error_map }
+fn get_error_map(cfg: FfiWrapSpec) -> Option<string> { cfg.error_map }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
-    let readonly = check("fn bad(value: FfiWrapSpec) !{mut} { value.name =  value.name }");
+    let readonly = check("fn bad(value: FfiWrapSpec) !{write} { value.name =  value.name }");
     assert!(
         codes(&readonly).contains(&"language.record.immutable_assignment"),
         "{:?}",
@@ -91,7 +91,7 @@ fn opaque_ffi_types_reject_raw_values_record_literals_and_field_access() {
                 report.violations
             );
         }
-        let source = format!("fn bad(value: {name}) -> Int {{ value.address }}");
+        let source = format!("fn bad(value: {name}) -> int {{ value.address }}");
         let report = check(&source);
         assert!(
             codes(&report).contains(&"language.scope.unresolved_ident"),
@@ -105,8 +105,8 @@ fn opaque_ffi_types_reject_raw_values_record_literals_and_field_access() {
 fn raw_pointer_enforces_generic_arity_and_accepts_checked_promotion() {
     for name in ["MutPtr", "NonNullPtr"] {
         for source in [
-            format!("fn bad(value: {name}) -> Int {{ 0 }}"),
-            format!("fn bad(value: {name}<Int, Str>) -> Int {{ 0 }}"),
+            format!("fn bad(value: {name}) -> int {{ 0 }}"),
+            format!("fn bad(value: {name}<int, string>) -> int {{ 0 }}"),
         ] {
             let report = check(&source);
             assert!(
@@ -118,7 +118,7 @@ fn raw_pointer_enforces_generic_arity_and_accepts_checked_promotion() {
     }
 
     let accepted = check(
-        "fn ok(value: Ptr<Int>) -> Result<NonNullPtr<Int>, UnsafeError> { std.interop.c.raw.require_non_null(value) }",
+        "fn ok(value: Ptr<int>) -> Result<NonNullPtr<int>, UnsafeError> { std.interop.c.raw.require_non_null(value) }",
     );
     assert!(accepted.violations.is_empty(), "{:?}", accepted.violations);
 }

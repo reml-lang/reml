@@ -5,19 +5,19 @@ use std.collections.list as List
 use std.system.runtime as Runtime
 
 fn reml_rt_test_public_inspect_scope_sample_v1(
-  input_mask: Int,
-  node_path_segments: Int
+  input_mask: int,
+  node_path_segments: int
 ) -> ExecutionMetricsScope
 
-fn decode_path(value: Str) -> Result<Str, CliError> = Ok(value)
+fn decode_path(value: string) -> Result<string, CliError> = Ok(value)
 
-fn build_command() -> CliCommand<Str> {
+fn build_command() -> CliCommand<string> {
   let decoder = Cli.positional("input", "input file", decode_path)
   let decoder_copy = decoder
   Cli.command("example", "read input", decoder_copy)
 }
 
-fn inspect_public_scope() -> Int {
+fn inspect_public_scope() -> int {
   let root = reml_rt_test_public_inspect_scope_sample_v1(3, 2)
   let nested = std.system.inspect.execution_metrics_scope.sub_scope(
     root,
@@ -32,7 +32,7 @@ fn inspect_public_scope() -> Int {
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   let target: TargetCapability = "target.wasi"
   if Runtime.capability_name(target) != "target.wasi" then {
     1

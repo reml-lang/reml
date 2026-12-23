@@ -4,17 +4,17 @@ use std.math as Math
 use std.collections.list as List
 use std.collections.iter as Iter
 
-fn pair(left: Float, right: Float) -> List<Float> {
+fn pair(left: float, right: float) -> List<float> {
   List.push_back(List.singleton(left), right)
 }
 
-fn average_and_variance(items: List<Float>) -> Result<(Float, Float), StatisticsError> {
+fn average_and_variance(items: List<float>) -> Result<(float, float), StatisticsError> {
   let average = try Math.mean(List.iter(items))
   let variance = try Math.variance(List.iter(items))
   Ok((average, variance))
 }
 
-fn values_work() -> Bool {
+fn values_work() -> bool {
   let samples = Iter.map(List.iter(pair(1.0, 3.0)), |value| value * 2.0)
   match (average_and_variance(pair(1.0, 3.0)), average_and_variance(List.singleton(4.0)), Math.mean(samples)) with
     | (Ok((average, population)), Ok((single, spread)), Ok(mapped_average)) ->
@@ -22,7 +22,7 @@ fn values_work() -> Bool {
     | _ -> false
 }
 
-fn extremes_work() -> Bool {
+fn extremes_work() -> bool {
   let extremes = pair(-1e308, 1e308)
   let representable = pair(-1e154, 1e154)
   let recovering = List.push_back(List.push_back(pair(-1.35e154, 1.35e154), 0.0), 0.0)
@@ -36,7 +36,7 @@ fn extremes_work() -> Bool {
     | _ -> false
 }
 
-fn detects_empty(result: Result<Float, StatisticsError>) -> Bool {
+fn detects_empty(result: Result<float, StatisticsError>) -> bool {
   match result with
     | Err(error) ->
       match error.kind with
@@ -45,7 +45,7 @@ fn detects_empty(result: Result<Float, StatisticsError>) -> Bool {
     | _ -> false
 }
 
-fn rejects_non_finite(result: Result<Float, StatisticsError>) -> Bool {
+fn rejects_non_finite(result: Result<float, StatisticsError>) -> bool {
   match result with
     | Err(error) ->
       match error.kind with
@@ -54,8 +54,8 @@ fn rejects_non_finite(result: Result<Float, StatisticsError>) -> Bool {
     | _ -> false
 }
 
-fn main() -> Int {
-  let empty: List<Float> = List.empty()
+fn main() -> int {
+  let empty: List<float> = List.empty()
   let nan = 0.0 / 0.0
   let infinity = 1.0 / 0.0
   if !values_work() then 1

@@ -7,7 +7,7 @@ fn make_limits() -> ParseLimits {
   limits
 }
 
-fn main() -> Int {
+fn main() -> int {
   let limits = make_limits()
   let config = Parse.run_config.with_limits(Parse.run_config.default(), limits)
   let parsed = Parse.run(Parse.string("x"), "x", config)

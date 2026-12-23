@@ -6,4 +6,4 @@ fn rejected(native_fn: FfiRawFn, options: FfiWrapSpec) -> Result<FfiWrappedFn, F
   ffi.wrap(native_fn, options)
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

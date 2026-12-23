@@ -11,12 +11,12 @@ type VmErrorKind =
   | StackUnderflow
   | RuntimeFailure
 
-type VmError = { kind: VmErrorKind, code: Int }
+type VmError = { kind: VmErrorKind, code: int }
 
-type VmState = { ip: Int, stack: List<Int> }
+type VmState = { ip: int, stack: List<int> }
 
 type Op =
-  | Push(Int)
+  | Push(int)
   | Add
   | Halt
 
@@ -40,7 +40,7 @@ fn Vm.run(
   | [op, .._rest] -> exec(state, op)
   | [] -> Err({ kind: Halted, code: 3 })
 
-fn main() -> Int {
+fn main() -> int {
   match Vm.run({ ops: [Halt] }, { ip: 0, stack: [] }, exec_entry) with
   | Ok(_next) -> 1
   | Err(_err) -> 0

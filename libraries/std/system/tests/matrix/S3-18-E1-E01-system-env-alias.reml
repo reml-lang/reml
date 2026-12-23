@@ -14,13 +14,13 @@ type Unit =
   | Unit
 
 type PlatformInfo = {
-  os: Str,
-  arch: Str,
-  family: Str,
+  os: string,
+  arch: string,
+  family: string,
 }
 
 type EnvContext = {
-  operation_name: Str,
+  operation_name: string,
   platform: PlatformInfo,
 }
 
@@ -33,21 +33,21 @@ type EnvErrorKind =
 
 type EnvError = {
   kind: EnvErrorKind,
-  message: Str,
-  key: Option<Str>,
+  message: string,
+  key: Option<string>,
   context: Option<EnvContext>,
 }
 
-fn Env.get_env(key: Str) -> Result<Option<Str>, EnvError> =
+fn Env.get_env(key: string) -> Result<Option<string>, EnvError> =
   Ok(Some(key))
 
-fn Env.set_env(_key: Str, _value: Str) -> Result<Unit, EnvError> =
+fn Env.set_env(_key: string, _value: string) -> Result<Unit, EnvError> =
   Ok(Unit)
 
-fn Env.remove_env(_key: Str) -> Result<Unit, EnvError> =
+fn Env.remove_env(_key: string) -> Result<Unit, EnvError> =
   Ok(Unit)
 
-fn main() -> Int {
+fn main() -> int {
   let _ = Env.get_env("REML_CONFIG_COMPAT")
   let _ = Env.set_env("REML_SYSTEM_ENV", "1")
   let _ = Env.remove_env("REML_SYSTEM_ENV")

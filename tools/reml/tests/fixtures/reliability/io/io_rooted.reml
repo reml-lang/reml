@@ -2,14 +2,14 @@ use std.io as IO
 use std.path as Path
 use std.text as Text
 
-fn read_child(root: DirectoryRoot, child: Str, options: Option<RootOpenOptions>) -> Result<Bytes, IoError> !{io, io.blocking, mut} {
+fn read_child(root: DirectoryRoot, child: string, options: Option<RootOpenOptions>) -> Result<bytes, IoError> !{io, io.blocking, write} {
   let file = try IO.fs.open_under(root, Path.from_string(child), options)
   let result = IO.stream.read_exact(file, 4)
   let _ = try IO.stream.close(file)
   result
 }
 
-fn reads_reml(root: DirectoryRoot, options: Option<RootOpenOptions>, child: Str) -> Bool !{io, io.blocking, mut} {
+fn reads_reml(root: DirectoryRoot, options: Option<RootOpenOptions>, child: string) -> bool !{io, io.blocking, write} {
   match read_child(root, child, options) with
   | Ok(bytes) ->
     match Text.utf8.decode(bytes) with
@@ -18,7 +18,7 @@ fn reads_reml(root: DirectoryRoot, options: Option<RootOpenOptions>, child: Str)
   | Err(_) -> false
 }
 
-fn open_fails(root: DirectoryRoot, child: Str, options: Option<RootOpenOptions>, expected: IoErrorKind) -> Bool !{io, io.blocking} {
+fn open_fails(root: DirectoryRoot, child: string, options: Option<RootOpenOptions>, expected: IoErrorKind) -> bool !{io, io.blocking} {
   match IO.fs.open_under(root, Path.from_string(child), options) with
   | Err(error) ->
     match (error.path, error.operation) with
@@ -28,13 +28,13 @@ fn open_fails(root: DirectoryRoot, child: Str, options: Option<RootOpenOptions>,
   | Ok(_) -> false
 }
 
-fn inspects(input: Str, expected: Option<Str>) -> Bool !{io, io.blocking} {
+fn inspects(input: string, expected: Option<string>) -> bool !{io, io.blocking} {
   match IO.fs.inspect_symlink(Path.from_string(input)) with
   | Ok(inspection) -> Path.to_string(inspection.path) == input && inspection.target == expected
   | Err(_) -> false
 }
 
-fn lexical_checks() -> Bool {
+fn lexical_checks() -> bool {
   let root = Path.from_string("/root")
   let child = Path.from_string("dir/file.txt")
   match (Path.resolve_under_lexically(root, child), Path.resolve_under_lexically(root, Path.from_string("../outside.txt"))) with
@@ -45,7 +45,7 @@ fn lexical_checks() -> Bool {
   | _ -> false
 }
 
-fn check_root(root: DirectoryRoot) -> Int !{io, io.blocking, mut} {
+fn check_root(root: DirectoryRoot) -> int !{io, io.blocking, write} {
   let strict = Some(RootOpenOptions.DenySymlinks)
   let allow = Some(RootOpenOptions.AllowWithinRoot)
   if !lexical_checks() then 1
@@ -64,7 +64,7 @@ fn check_root(root: DirectoryRoot) -> Int !{io, io.blocking, mut} {
   else 42
 }
 
-fn main() -> Int !{io, io.blocking, mut} {
+fn main() -> int !{io, io.blocking, write} {
   match IO.fs.open_root(Path.from_string("fixture-root")) with
   | Ok(root) -> check_root(root)
   | Err(_) -> 13

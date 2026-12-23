@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringTextBuilderPatternErrorLifecycle
 
 use std.text as Text
 
-fn inspect_error(error: UnicodeError) -> Int {
+fn inspect_error(error: UnicodeError) -> int {
   let _message = error.message
   let _offset = error.offset
   let _phase = error.phase
@@ -16,7 +16,7 @@ fn inspect_error(error: UnicodeError) -> Int {
   | UnicodeErrorKind.EncodeFailure -> 6
 }
 
-fn main() -> Int {
+fn main() -> int {
   let builder = Text.builder.new()
   let built = Text.builder.finish(builder)
   match Text.find("hello world", TextPattern.Literal("world")) with

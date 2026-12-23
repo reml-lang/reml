@@ -141,7 +141,7 @@ macro_rules! parse_case {
 fn function_and_value_bindings_preserve_order_and_incomplete_input_errors() {
     for input in [
         "let あ = 42",
-        "let あ: Int = 42",
+        "let あ: int = 42",
         "let あ() = 42",
         "let あ(x,y,) -> Int = 42",
         "let あ(x) -> = 42",

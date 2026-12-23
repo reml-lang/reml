@@ -8,15 +8,15 @@ let sc =
     .or(Parse.comment_block("/*", "*/", true))
     |> Parse.skip_many
 
-fn kw(text: Str) -> Parser<()> {
+fn kw(text: string) -> Parser<()> {
   Parse.keyword(sc, text)
 }
 
-fn let_number_plain() -> Parser<((), Str)> {
+fn let_number_plain() -> Parser<((), string)> {
   kw("let").then(Parse.int10())
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-with-cst-then-plain-only] start")
   let input = "let 42"
   let result = std.parse.cst.run_with_cst(let_number_plain(), input, Parse.run_config.default())

@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseTextPositionWhitespaceS1
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let bol_start = match Parse.run_partial(Parse.bol(), "x", config).result.value with
     | Some(_) -> true

@@ -10,22 +10,22 @@ type NormalizationForm =
   | NFKC
   | NFKD
 
-type alias UnicodeError = { kind: UnicodeErrorKind, message: Str }
+type alias UnicodeError = { kind: UnicodeErrorKind, message: string }
 
 type UnicodeErrorKind =
   | InvalidUtf8
   | UnsupportedScalar
   | UnsupportedLocale
 
-fn normalize(string: Str, form: NormalizationForm) -> Result<Str, UnicodeError> =
+fn normalize(string: string, form: NormalizationForm) -> Result<string, UnicodeError> =
   Ok(string)
 
-fn is_normalized(str: Str, form: NormalizationForm) -> Bool =
+fn is_normalized(str: string, form: NormalizationForm) -> bool =
   true
 
-fn prepare_identifier(str: Str) -> Result<Str, UnicodeError> =
+fn prepare_identifier(str: string) -> Result<string, UnicodeError> =
   Ok(str)
 
-fn main() -> Bool {
+fn main() -> bool {
   is_normalized("id", NFC)
 }

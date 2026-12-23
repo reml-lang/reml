@@ -4,7 +4,7 @@ type Wrap<T> = new T
 
 trait Eq<T> { fn eq(left: T, right: T) -> bool; }
 impl Eq<i64> for i64 { fn eq(left: i64, right: i64) -> bool = left == right }
-impl<T> Eq<Wrap<T>> for Wrap<T> where Eq<T> {
+impl<T> Eq<Wrap<T>> for Wrap<T> where T: Eq {
   fn eq(left: Wrap<T>, right: Wrap<T>) -> bool = true
 }
 
@@ -20,7 +20,7 @@ trait IntoIterator<T>: Iterator<T> { fn into_iter(value: T) -> T; }
 impl<T> IntoIterator<T> for T { fn into_iter(value: T) -> T = value }
 
 trait Collector<Item, Output> { fn collect(value: Item) -> Output; }
-impl<T> Collector<T, i64> for T where Show<T> {
+impl<T> Collector<T, i64> for T where T: Show {
   fn collect(value: T) -> i64 = 20
 }
 

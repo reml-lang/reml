@@ -19,14 +19,14 @@ fn concurrency_accepts_canonical_qualified_names() {
 use std.concurrency.task as Task
 
 fn retained(
-  future: Future<Int>,
+  future: Future<int>,
   strategy: RestartStrategy,
   scheduler: SchedulerHandle,
   scope: TaskScope,
-  scoped_future: Future<Int>
+  scoped_future: Future<int>
 ) {
-  let _: Result<Task<Int>, AsyncError> = Task.spawn_supervised(future, strategy, scheduler)
-  let _: Task<Int> = Task.task_scope.spawn(scope, scoped_future)
+  let _: Result<Task<int>, AsyncError> = Task.spawn_supervised(future, strategy, scheduler)
+  let _: Task<int> = Task.task_scope.spawn(scope, scoped_future)
 }
 "#,
     );
@@ -37,7 +37,7 @@ fn retained(
 fn advanced_concurrency_is_not_reexported_into_the_prelude() {
     let report = check(
         r#"
-fn shallow(future: Future<Int>, strategy: RestartStrategy, scheduler: SchedulerHandle) {
+fn shallow(future: Future<int>, strategy: RestartStrategy, scheduler: SchedulerHandle) {
   let _ = spawn_supervised(future, strategy, scheduler)
 }
 "#,

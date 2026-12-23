@@ -23,7 +23,7 @@ fn emit_inspect_payload_audit(scope: ExecutionMetricsScope) !{audit} = {
   reml_rt_test_emit_inspect_audit_v1(scope)
 }
 
-fn run_inspect_payload() -> Int {
+fn run_inspect_payload() -> int {
   let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
     "std_canonical_inspect_diagnostics_audit",
     "inspect_payload",
@@ -40,6 +40,6 @@ fn run_inspect_payload() -> Int {
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   run_inspect_payload()
 }

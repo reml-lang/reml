@@ -14,20 +14,20 @@ pub enum HttpMethod =
 pub type Request = {
   method: HttpMethod,
   url: Url,
-  headers: Map<Str, Str>,
-  body: Bytes,
+  headers: Map<string, string>,
+  body: bytes,
 }
 
 pub type Response = {
-  status: Int,
-  headers: Map<Str, Str>,
-  body: Bytes,
+  status: int,
+  headers: Map<string, string>,
+  body: bytes,
 }
 
 pub type ClientConfig = {
-  timeout_ms: Option<Int>,
-  max_redirects: Int,
-  default_headers: Map<Str, Str>,
+  timeout_ms: Option<int>,
+  max_redirects: int,
+  default_headers: Map<string, string>,
 }
 
 pub type Client = { config: ClientConfig }

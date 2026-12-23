@@ -3,7 +3,7 @@ module Examples.RuntimeSmoke.P30022OrdinaryIoRemoveUnsupported
 use std.io.fs as Fs
 use std.path as Path
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let path: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p05-e02f-io-scoped-resource/source.txt")
   if Result.is_ok(Fs.remove(path)) then 0 else 1
 }

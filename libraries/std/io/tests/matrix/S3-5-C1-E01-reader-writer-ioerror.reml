@@ -10,23 +10,23 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Bytes = List<UInt8>
-type alias CapabilityId = Str
+type alias Bytes = List<u8>
+type alias CapabilityId = string
 
 type alias Path = { raw: Bytes }
 
 type alias IoError = {
   kind: IoErrorKind,
-  message: Str,
+  message: string,
   path: Option<Path>,
   context: Option<IoContext>,
 }
 
 type alias IoContext = {
-  operation: Str,
+  operation: string,
   path: Option<Path>,
   capability: Option<CapabilityId>,
-  bytes_processed: Option<UInt64>,
+  bytes_processed: Option<u64>,
   effects: EffectLabels,
   buffer: Option<BufferStats>,
   watch: Option<WatchStats>,
@@ -34,15 +34,15 @@ type alias IoContext = {
 }
 
 type alias EffectLabels = {
-  io: Bool,
-  io_blocking: Bool,
-  mem: Bool,
-  security: Bool,
+  io: bool,
+  io_blocking: bool,
+  mem: bool,
+  security: bool,
 }
 
-type alias BufferStats = { capacity: Int, fill: Int }
-type alias WatchStats = { queue_size: Int, delay_ns: UInt64 }
-type alias GlobStats = { pattern: Str, offending_path: Option<Path> }
+type alias BufferStats = { capacity: int, fill: int }
+type alias WatchStats = { queue_size: int, delay_ns: u64 }
+type alias GlobStats = { pattern: string, offending_path: Option<Path> }
 
 type IoErrorKind =
   | NotFound
@@ -58,21 +58,21 @@ type IoErrorKind =
   | UnsupportedPlatform
 
 trait Reader {
-  fn read(self: &mut Reader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read};
-  fn read_exact(self: &mut Reader, size: Int) -> Result<Bytes, IoError>;
+  fn read(self: &write Reader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read};
+  fn read_exact(self: &write Reader, size: int) -> Result<Bytes, IoError>;
 }
 
 trait Writer {
-  fn write(self: &mut Writer, buf: Bytes) -> Result<Int, IoError>;
-  fn flush(self: &mut Writer) -> Result<(), IoError>;
+  fn write(self: &write Writer, buf: Bytes) -> Result<int, IoError>;
+  fn flush(self: &write Writer) -> Result<(), IoError>;
 }
 
-fn copy<R: Reader, W: Writer>(reader: &mut R, writer: &mut W) -> Result<UInt64, IoError> =
+fn copy<R: Reader, W: Writer>(reader: &write R, writer: &write W) -> Result<u64, IoError> =
   match reader.read_exact(0) with
-    Ok(buf) -> {
+    | Ok(buf) -> {
       let _ = writer.write(buf)
       Ok(0)
     }
-    Err(e) -> Err(e)
+    | Err(e) -> Err(e)
 
-fn main() -> Int = 0
+fn main() -> int = 0

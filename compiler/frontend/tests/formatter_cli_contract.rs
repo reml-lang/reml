@@ -79,7 +79,7 @@ fn formats_slice_types_without_rewriting_their_form() {
     std::fs::write(
         &path,
         "fn count(a: &int [ ], b: &[ int ]) -> int = len(a) + len(b)\n\
-         fn count_mut(a: &mut int [ ], b: &mut [ int ]) -> int = len(a) + len(b)\n\
+         fn count_mut(a: &write int [ ], b: &write [ int ]) -> int = len(a) + len(b)\n\
          fn rows(a: &int [ ] [ 3 ], b: &[ int [ 3 ] ]) -> int = len(a) + len(b)\n",
     )
     .expect("write source");
@@ -89,7 +89,7 @@ fn formats_slice_types_without_rewriting_their_form() {
     assert_eq!(
         std::fs::read_to_string(path).expect("formatted"),
         "fn count(a: &int[], b: &[int]) -> int = len(a) + len(b)\n\
-         fn count_mut(a: &mut int[], b: &mut [int]) -> int = len(a) + len(b)\n\
+         fn count_mut(a: &write int[], b: &write [int]) -> int = len(a) + len(b)\n\
          fn rows(a: &int[][3], b: &[int[3]]) -> int = len(a) + len(b)\n",
     );
     assert_eq!(formatter(&["--check", path]).status.code(), Some(0));
@@ -188,7 +188,7 @@ fn selected_slice_emits_versioned_semantic_report_and_is_idempotent() {
     let path = directory.path().join("selected.reml");
     std::fs::write(
         &path,
-        "module Format.Selected\nfn main() -> Int {\n  let values=[1,2,3]\n  values[0]+2\n}\n",
+        "module Format.Selected\nfn main() -> int {\n  let values=[1,2,3]\n  values[0]+2\n}\n",
     )
     .expect("write source");
 
@@ -204,7 +204,7 @@ fn selected_slice_emits_versioned_semantic_report_and_is_idempotent() {
     assert_eq!(report["files"][0]["changed"], true);
     assert_eq!(
         std::fs::read_to_string(&path).expect("formatted source"),
-        "module Format.Selected\nfn main() -> Int {\n  let values = [1, 2, 3]\n  values[0] + 2\n}\n"
+        "module Format.Selected\nfn main() -> int {\n  let values = [1, 2, 3]\n  values[0] + 2\n}\n"
     );
 
     let second = formatter(&[
@@ -293,14 +293,14 @@ fn formatter_preserves_at_sigil_and_rewrites_registry_safe_aliases() {
         .take()
         .expect("stdin pipe")
         .write_all(
-            b"extern \"C\" {\n  @calling_convention(\"c\")  \n  @ownership(parameter: \"x\", mode: \"borrowed\", lifetime: \"call\")  \n  fn value(x: Ptr<Int>) -> Int;\n}\n",
+            b"extern \"C\" {\n  @calling_convention(\"c\")  \n  @ownership(parameter: \"x\", mode: \"borrowed\", lifetime: \"call\")  \n  fn value(x: Ptr<int>) -> int;\n}\n",
         )
         .expect("write source");
     let output = child.wait_with_output().expect("formatter output");
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(
         output.stdout,
-        b"extern \"C\" {\n  @callconv(\"c\")\n  @ownership(parameter: \"x\", mode: \"borrowed\", lifetime: \"call\")\n  fn value(x: Ptr < Int >) -> Int;\n}\n"
+        b"extern \"C\" {\n  @callconv(\"c\")\n  @ownership(parameter: \"x\", mode: \"borrowed\", lifetime: \"call\")\n  fn value(x: Ptr < int >) -> int;\n}\n"
     );
     assert!(!String::from_utf8_lossy(&output.stdout).contains("#["));
 }

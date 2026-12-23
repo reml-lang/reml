@@ -2,31 +2,31 @@ use std.collections.list as List
 use std.encode.csv as Csv
 use std.io as IO
 
-fn options(record_bytes: Int, field_bytes: Int, fields: Int) -> CsvOptions {
+fn options(record_bytes: int, field_bytes: int, fields: int) -> CsvOptions {
   { delimiter: ",", quote: "\"", allow_crlf: true, max_record_bytes: record_bytes, max_field_bytes: field_bytes, max_fields: fields }
 }
 
-fn matches_row(result: Result<Option<List<Str>>, CsvReadError>, first: Str, second: Str) -> Bool {
+fn matches_row(result: Result<Option<List<string>>, CsvReadError>, first: string, second: string) -> bool {
   match result with
   | Ok(Some(fields)) ->
     List.length(fields) == 2 && List.get(fields, 0) == Some(first) && List.get(fields, 1) == Some(second)
   | _ -> false
 }
 
-fn matches_error(result: Result<Option<List<Str>>, CsvReadError>, code: Str, row: UInt, offset: UInt, continued: Bool) -> Bool {
+fn matches_error(result: Result<Option<List<string>>, CsvReadError>, code: string, row: uint, offset: uint, continued: bool) -> bool {
   match result with
   | Err(error) -> error.code == code && error.record_number == Some(row) &&
       error.byte_offset == Some(offset) && error.can_continue == continued
   | _ -> false
 }
 
-fn at_eof(result: Result<Option<List<Str>>, CsvReadError>) -> Bool {
+fn at_eof(result: Result<Option<List<string>>, CsvReadError>) -> bool {
   match result with
   | Ok(None) -> true
   | _ -> false
 }
 
-fn clean(path: Str, empty: Bool) -> Bool {
+fn clean(path: string, empty: bool) -> bool {
   match IO.reader_open(path) with
   | Err(_) -> false
   | Ok(source) -> {
@@ -42,7 +42,7 @@ fn clean(path: Str, empty: Bool) -> Bool {
   }
 }
 
-fn recover() -> Bool {
+fn recover() -> bool {
   match IO.reader_open("recover.csv") with
   | Err(_) -> false
   | Ok(source) -> {
@@ -57,7 +57,7 @@ fn recover() -> Bool {
   }
 }
 
-fn recover_final() -> Bool {
+fn recover_final() -> bool {
   match IO.reader_open("recover-final.csv") with
   | Err(_) -> false
   | Ok(source) -> {
@@ -68,7 +68,7 @@ fn recover_final() -> Bool {
   }
 }
 
-fn fail_fast() -> Bool {
+fn fail_fast() -> bool {
   match IO.reader_open("recover.csv") with
   | Err(_) -> false
   | Ok(source) -> {
@@ -82,7 +82,7 @@ fn fail_fast() -> Bool {
   }
 }
 
-fn fatal(path: Str, limits: CsvOptions, expected: Str, offset: UInt) -> Bool {
+fn fatal(path: string, limits: CsvOptions, expected: string, offset: uint) -> bool {
   match IO.reader_open(path) with
   | Err(_) -> false
   | Ok(source) -> {
@@ -94,7 +94,7 @@ fn fatal(path: Str, limits: CsvOptions, expected: Str, offset: UInt) -> Bool {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   if !clean("normal.csv", false) then 1
   else if !clean("empty.csv", true) then 2
   else if !recover() then 3

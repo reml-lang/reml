@@ -1,9 +1,9 @@
 module Examples.Interpreter.ScalarCalls
 
-fn compute(a: Int64, b: Int64) -> Int64 {
+fn compute(a: i64, b: i64) -> i64 {
   if a > b then a - b else a + b
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   compute(20, 5)
 }

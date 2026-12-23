@@ -19,9 +19,9 @@ fn four_set_and_buffer_apis_accept_canonical_signatures() {
 use std.collections.set as Set
 use std.collections.buffer as Work
 
-fn intersection(left: Set<Int>, right: Set<Int>) -> Set<Int> { Set.intersection(left, right) }
-fn union(left: Set<Int>, right: Set<Int>) -> Set<Int> { Set.union(left, right) }
-fn pop(items: &mut Buffer<int>) -> Option<int> !{mem, mut, panic} { Work.pop(items) }
+fn intersection(left: Set<int>, right: Set<int>) -> Set<int> { Set.intersection(left, right) }
+fn union(left: Set<int>, right: Set<int>) -> Set<int> { Set.union(left, right) }
+fn pop(items: &write Buffer<int>) -> Option<int> !{mem, write, panic} { Work.pop(items) }
 fn with_capacity(capacity: int) -> Result<Buffer<int>, CollectError> !{mem} {
   Work.with_capacity(capacity)
 }
@@ -35,7 +35,7 @@ fn buffer_apis_reject_wrong_result_and_error_types() {
     for source in [
         r#"
 use std.collections.buffer as Work
-fn bad(items: &mut Buffer<int>) -> Buffer<int> { Work.pop(items) }
+fn bad(items: &write Buffer<int>) -> Buffer<int> { Work.pop(items) }
 "#,
         r#"
 use std.collections.buffer as Work

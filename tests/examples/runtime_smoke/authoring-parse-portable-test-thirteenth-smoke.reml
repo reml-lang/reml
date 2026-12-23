@@ -4,11 +4,11 @@ module Runtime.Smoke.AuthoringParsePortableTestThirteenth
 
 use std.parse as Parse
 
-fn subtract_values(left: Int, right: Int) -> Int {
+fn subtract_values(left: int, right: int) -> int {
   left - right
 }
 
-fn main() -> Int {
+fn main() -> int {
   let limits = Parse.parse_limits.new(1024, 64, 64, 64, 64)
   let config = Parse.run_config.with_limits(Parse.run_config.default(), limits)
 

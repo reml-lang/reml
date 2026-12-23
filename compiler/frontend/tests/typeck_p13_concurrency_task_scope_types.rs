@@ -43,18 +43,18 @@ fn policy_explicit(scheduler: SchedulerHandle) -> SchedulingPolicy { SchedulingP
 fn task_scope_options_is_a_read_only_input_record_with_three_fields() {
     let report = check(
         r#"
-fn options(timeout: Option<Duration>, cancel: Bool, origin: Option<Str>) -> TaskScopeOptions {
+fn options(timeout: Option<Duration>, cancel: bool, origin: Option<string>) -> TaskScopeOptions {
   { join_timeout: timeout, cancel_on_timeout: cancel, origin: origin }
 }
 fn timeout(value: TaskScopeOptions) -> Option<Duration> { value.join_timeout }
-fn cancel(value: TaskScopeOptions) -> Bool { value.cancel_on_timeout }
-fn origin(value: TaskScopeOptions) -> Option<Str> { value.origin }
+fn cancel(value: TaskScopeOptions) -> bool { value.cancel_on_timeout }
+fn origin(value: TaskScopeOptions) -> Option<string> { value.origin }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     let missing = check(
-        "fn bad(cancel: Bool, origin: Option<Str>) -> TaskScopeOptions { { cancel_on_timeout: cancel, origin: origin } }",
+        "fn bad(cancel: bool, origin: Option<string>) -> TaskScopeOptions { { cancel_on_timeout: cancel, origin: origin } }",
     );
     assert!(
         codes(&missing).contains(&"type.mismatch"),
@@ -63,7 +63,7 @@ fn origin(value: TaskScopeOptions) -> Option<Str> { value.origin }
     );
 
     let mutation =
-        check("fn bad(value: TaskScopeOptions) !{mut} { value.cancel_on_timeout =  true }");
+        check("fn bad(value: TaskScopeOptions) !{write} { value.cancel_on_timeout =  true }");
     assert!(
         codes(&mutation).contains(&"language.record.immutable_assignment"),
         "{:?}",
@@ -77,8 +77,8 @@ fn task_scope_options_preserves_its_named_type_through_bindings() {
         r#"
 use std.concurrency.task as Task
 
-fn body(scope: TaskScope) -> Result<Int, AsyncError> { Ok(1) }
-fn run(options: TaskScopeOptions) -> Result<Int, AsyncError> {
+fn body(scope: TaskScope) -> Result<int, AsyncError> { Ok(1) }
+fn run(options: TaskScopeOptions) -> Result<int, AsyncError> {
   Task.with_task_scope_options(options, body)
 }
 "#,
@@ -107,17 +107,17 @@ fn task_scope_opaque_types_reject_raw_value_construction() {
 fn stream_batch_and_task_require_one_type_argument() {
     let report = check(
         r#"
-fn batch(value: StreamBatch<Int>) -> StreamBatch<Int> { value }
-fn task(value: Task<Int>) -> Task<Int> { value }
+fn batch(value: StreamBatch<int>) -> StreamBatch<int> { value }
+fn task(value: Task<int>) -> Task<int> { value }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
         "fn bad(value: StreamBatch) -> StreamBatch { value }",
-        "fn bad(value: StreamBatch<Int, Str>) -> StreamBatch<Int, Str> { value }",
+        "fn bad(value: StreamBatch<int, string>) -> StreamBatch<int, string> { value }",
         "fn bad(value: Task) -> Task { value }",
-        "fn bad(value: Task<Int, Str>) -> Task<Int, Str> { value }",
+        "fn bad(value: Task<int, string>) -> Task<int, string> { value }",
     ] {
         assert!(!check(source).violations.is_empty(), "{source}");
     }

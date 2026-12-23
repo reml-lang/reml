@@ -3,6 +3,6 @@ module Spec.Matrix.S1_1.B1.UseDecl
 use std.parse as Parse
 use std.parse.{bytes, op as Operator, bytes.{u8 as parse_u8, u16_be}}
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

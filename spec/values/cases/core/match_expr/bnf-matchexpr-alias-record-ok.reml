@@ -4,15 +4,15 @@ use std.errors
 
 // BNF: MatchExpr + MatchAlias + RecordPattern（docs/spec/1-5-formal-grammar-bnf.md §4, §5）
 // レコードを分解しつつ alias で全体を参照する例
-type Point = { x: Int, y: Int }
+type Point = { x: int, y: int }
 
-fn describe(target: Option<Point>) -> Str {
+fn describe(target: Option<Point>) -> string {
   match target with
-    Some({ x, y }) as point ->
+    | Some({ x, y }) as point ->
       format("point(%d,%d) len=%d", [point.x, point.y, x + y])
-    Option.None -> "none"
+    | Option.None -> "none"
 }
 
-fn main() -> Str {
+fn main() -> string {
   describe(Some({ x : 4, y : 9 }))
 }

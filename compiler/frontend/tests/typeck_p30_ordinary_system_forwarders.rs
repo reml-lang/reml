@@ -20,19 +20,19 @@ use std.system.cli as Cli
 
 fn default_kind() -> Cli.CliErrorKind = Cli.CliErrorKind.MissingArgument
 
-fn flag() -> ArgDecoder<Bool> {
+fn flag() -> ArgDecoder<bool> {
   std.system.cli.flag("verbose", "enable verbose output")
 }
 
-fn command(decoder: ArgDecoder<Bool>) -> CliCommand<Bool> {
+fn command(decoder: ArgDecoder<bool>) -> CliCommand<bool> {
   std.system.cli.command("reml", "Reml compiler", decoder)
 }
 
-fn parse_explicit(command: CliCommand<Bool>, args: List<Str>) -> Result<Bool, CliError> {
+fn parse_explicit(command: CliCommand<bool>, args: List<string>) -> Result<bool, CliError> {
   std.system.cli.parse(command, args)
 }
 
-fn parse_default(command: CliCommand<Bool>) -> Result<Bool, CliError> {
+fn parse_default(command: CliCommand<bool>) -> Result<bool, CliError> {
   std.system.cli.parse(command)
 }
 "#,
@@ -44,7 +44,7 @@ fn parse_default(command: CliCommand<Bool>) -> Result<Bool, CliError> {
 fn canonical_env_get_accepts_a_fallible_return_type() {
     let report = check(
         r#"
-fn get(name: Str) -> Result<Option<Str>, EnvError> {
+fn get(name: string) -> Result<Option<string>, EnvError> {
   std.system.env.get(name)
 }
 "#,
@@ -84,10 +84,10 @@ fn retired_cli_and_environment_names_are_unresolved() {
 #[test]
 fn canonical_system_signatures_reject_array_arguments_and_infallible_environment_results() {
     for source in [
-        r#"fn invalid(cli: CliCommand<Bool>, args: [Str]) -> Result<Bool, CliError> {
+        r#"fn invalid(cli: CliCommand<bool>, args: [string]) -> Result<bool, CliError> {
   std.system.cli.parse(cli, args)
 }"#,
-        r#"fn invalid(name: Str) -> Option<Str> { std.system.env.get(name) }"#,
+        r#"fn invalid(name: string) -> Option<string> { std.system.env.get(name) }"#,
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "{source}");
@@ -108,8 +108,8 @@ fn generic_cli_types_require_one_type_argument() {
 #[test]
 fn canonical_system_functions_are_not_reexported_into_the_prelude() {
     for source in [
-        r#"fn invalid() -> ArgDecoder<Bool> { flag("x", "x") }"#,
-        r#"fn invalid(name: Str) -> Result<Option<Str>, EnvError> { get(name) }"#,
+        r#"fn invalid() -> ArgDecoder<bool> { flag("x", "x") }"#,
+        r#"fn invalid(name: string) -> Result<Option<string>, EnvError> { get(name) }"#,
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "{source}");

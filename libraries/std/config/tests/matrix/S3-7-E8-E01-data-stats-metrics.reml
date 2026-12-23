@@ -5,22 +5,22 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Json = Str
+type alias Json = string
 
-type alias Diagnostic = { code: Str }
+type alias Diagnostic = { code: string }
 
 type alias ColumnStats = {
-  count: UInt64,
-  distinct: Option<UInt64>,
+  count: u64,
+  distinct: Option<u64>,
 }
 
 type Option<T> =
   | Some(T)
   | None
 
-type alias MetricPoint<T> = { name: Str, value: T }
+type alias MetricPoint<T> = { name: string, value: T }
 
-type alias Float = Float64
+type alias Float = f64
 
 type alias Iter<T> = List<T>
 
@@ -29,4 +29,4 @@ fn merge_stats(left: ColumnStats, right: ColumnStats) -> ColumnStats
 fn as_metric(points: ColumnStats) -> List<MetricPoint<Float>>
 
 
-fn main() -> Int = 0
+fn main() -> int = 0

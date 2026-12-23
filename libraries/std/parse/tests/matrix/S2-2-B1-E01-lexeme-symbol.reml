@@ -4,7 +4,7 @@ use std.parse as Parse
 
 let sc = ok(())
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   symbol(sc, text)
 }
 
@@ -20,7 +20,7 @@ let parser =
     eof()
   )
 
-fn main() -> Str {
+fn main() -> string {
   let result = Parse.run(parser, "x y", Parse.run_config.default())
   match result.value with
     | Some(_) -> "ok"

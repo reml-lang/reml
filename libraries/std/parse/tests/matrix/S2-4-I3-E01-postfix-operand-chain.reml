@@ -1,13 +1,13 @@
 module Spec.Matrix.S2_4.I3.PostfixOperandChain
 
-fn make(first: Int, second: Int) -> [(Int, Int)] {
+fn make(first: int, second: int) -> [(int, int)] {
   [
     (first, second),
     (second, first),
   ]
 }
 
-fn main() -> Str {
+fn main() -> string {
   let a = make(10, 11)[0].0
   let b = make(20, 21)[1].1
   if a == 10 && b == 20 then "ok" else "error"

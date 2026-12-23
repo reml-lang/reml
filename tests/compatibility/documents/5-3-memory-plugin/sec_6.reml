@@ -1,4 +1,4 @@
 fn map_file(path: Path, protection: MemoryProtection) -> Result<MappedMemory, MemoryError> // effect {memory, io, unsafe}
-fn map_shared_buffer(name: Str, size: UInt) -> Result<SharedMemory, MemoryError>          // effect {memory, process, unsafe}
+fn map_shared_buffer(name: string, size: uint) -> Result<SharedMemory, MemoryError>          // effect {memory, process, unsafe}
 fn unmap(memory: MappedMemory) -> Result<(), MemoryError>                                  // effect {memory}
-fn remap(memory: &mut MappedMemory, new_len: UInt) -> Result<(), MemoryError>             // effect {memory, unsafe}
+fn remap(memory: &write MappedMemory, new_len: uint) -> Result<(), MemoryError>             // effect {memory, unsafe}

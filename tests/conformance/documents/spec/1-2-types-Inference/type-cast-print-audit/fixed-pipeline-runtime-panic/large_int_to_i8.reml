@@ -1,7 +1,7 @@
 module SpecAudit.TypeCastPrint.RuntimePanic.LargeIntToI8
 
-fn main() -> Int {
-  let value = 128 as Int8
+fn main() -> int {
+  let value = 128 as i8
   let _ = value
   0
 }

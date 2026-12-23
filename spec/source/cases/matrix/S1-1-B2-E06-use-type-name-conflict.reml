@@ -2,4 +2,4 @@ module Spec.Matrix.S1_1.B2.UseTypeNameConflict
 
 use std.parse as Parse
 
-type alias Parse = Int
+type alias Parse = int

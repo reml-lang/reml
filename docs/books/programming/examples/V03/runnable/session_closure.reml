@@ -1,7 +1,7 @@
 module Book.V03.SessionClosure
 
 fn pace_checker(target: int) -> fn(int) -> bool {
-  |pace: int| -> bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
 }
 
 fn apply(value: int, predicate: fn(int) -> bool) -> bool {

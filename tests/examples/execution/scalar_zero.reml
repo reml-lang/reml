@@ -1,5 +1,5 @@
 module Examples.Execution.ScalarZero
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

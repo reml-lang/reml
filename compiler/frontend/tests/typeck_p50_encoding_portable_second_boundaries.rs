@@ -20,12 +20,12 @@ use std.encode.csv as Csv
 use std.encode.hex as Hex
 use std.encode.json as JsonCodec
 
-fn write(writer: Writer, fields: Iter<Str>, options: CsvOptions) -> Result<Unit, EncodeError> { Csv.write_record(writer, fields, options) }
-fn hex_decode(text: Str) -> Result<Bytes, DecodeError> { Hex.decode(text) }
-fn hex_encode(bytes: Bytes, case: LetterCase) -> Str { Hex.encode(bytes, case) }
-fn json_decode<T>(text: Str, options: JsonDecodeOptions) -> Result<T, DecodeError> { JsonCodec.decode(text, options) }
+fn write(writer: Writer, fields: Iter<string>, options: CsvOptions) -> Result<Unit, EncodeError> { Csv.write_record(writer, fields, options) }
+fn hex_decode(text: string) -> Result<bytes, DecodeError> { Hex.decode(text) }
+fn hex_encode(bytes: bytes, case: LetterCase) -> string { Hex.encode(bytes, case) }
+fn json_decode<T>(text: string, options: JsonDecodeOptions) -> Result<T, DecodeError> { JsonCodec.decode(text, options) }
 fn json_decoder<T>(options: JsonDecodeOptions) -> JsonDecoder<T> { JsonCodec.decoder(options) }
-fn json_encode<T>(value: T, options: JsonWriteOptions) -> Result<Str, EncodeError> { JsonCodec.encode(value, options) }
+fn json_encode<T>(value: T, options: JsonWriteOptions) -> Result<string, EncodeError> { JsonCodec.encode(value, options) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);

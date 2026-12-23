@@ -29,7 +29,7 @@ fn std_system_config_compatibility_profile_binding_is_typechecked() {
         r#"
 use std.system.config as Config
 
-fn main() -> Int {
+fn main() -> int {
   let profile: Result<ConfigCompatibility, Diagnostic> =
     Config.compatibility_profile("strict-json")
   let _ = profile
@@ -162,7 +162,7 @@ fn bridge_flow(
   format: ConfigFormat,
   stage: Stage,
   options: ResolveCompatOptions
-) -> Int {
+) -> int {
   let profiled: ConfigCompatibility =
     Config.compatibility_profile_for_stage(format, stage)
   let merged: RunConfig = Config.with_compat(cfg, compat)
@@ -201,7 +201,7 @@ fn app_schema() -> Schema<AppConfig> {
   Schema.schema("AppConfig", |_builder| ())
 }
 
-fn parse_stream(reader: Reader) -> Result<Result<AppConfig, Diagnostic>, IoError> !{io, io_blocking, mut, config} {
+fn parse_stream(reader: Reader) -> Result<Result<AppConfig, Diagnostic>, IoError> !{io, io_blocking, write, config} {
   let buffered_reader: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), |failure| failure.cause)
   Ok(Config.parse_yaml_stream(buffered_reader, app_schema()))
 }
@@ -235,12 +235,12 @@ fn app_schema() -> Schema<AppConfig> {
   Schema.schema("AppConfig", |_builder| ())
 }
 
-fn open_buffered_reader(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking, mut} {
+fn open_buffered_reader(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking, write} {
   let reader = try IO.reader_open(Path.to_string(path))
   Errors.map_error(IO.buffered(reader, 64 * 1024), |failure| failure.cause)
 }
 
-fn run_config_load(path: Path) -> Result<Result<AppConfig, Diagnostic>, IoError> !{io, io_blocking, mut, config} {
+fn run_config_load(path: Path) -> Result<Result<AppConfig, Diagnostic>, IoError> !{io, io_blocking, write, config} {
   let buffered_reader = try open_buffered_reader(path)
   Ok(Config.parse_yaml_stream(buffered_reader, app_schema()))
 }
@@ -273,20 +273,20 @@ type Option<T> =
   | None
 
 type alias Service = {
-  port: Int,
-  name: Str,
-  host: Str,
-  enabled: Bool,
-  tags: List<Str>,
-  timeout_seconds: Option<Float>,
-  notes: Option<Str>,
+  port: int,
+  name: string,
+  host: string,
+  enabled: bool,
+  tags: List<string>,
+  timeout_seconds: Option<float>,
+  notes: Option<string>,
 }
 
 type alias ConfigSchemaHints = {
-  manifest_path: Option<Str>,
-  compatibility: Str,
-  feature_guard: List<Str>,
-  diff: List<Str>,
+  manifest_path: Option<string>,
+  compatibility: string,
+  feature_guard: List<string>,
+  diff: List<string>,
 }
 
 type alias AppConfig = {

@@ -11,7 +11,7 @@ type DslStageBounds = {
 }
 
 type DslExportSignature<T> = {
-  name: Str,
+  name: string,
   category: DslCategory,
   root_type: TypeRef<T>,
   produces: DslCategory,

@@ -4,11 +4,11 @@ use std.parse as Parse
 
 let sc = Parse.space()
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   Parse.symbol(sc, text)
 }
 
-fn kw(text: Str) -> Parser<()> {
+fn kw(text: string) -> Parser<()> {
   Parse.keyword(sc, text)
 }
 
@@ -38,7 +38,7 @@ let parser =
     )
   )
 
-fn main() -> Str {
+fn main() -> string {
   let result = Parse.run(parser, "let x=1", Parse.run_config.default())
   match result.value with
     | Some(_) -> "ok"

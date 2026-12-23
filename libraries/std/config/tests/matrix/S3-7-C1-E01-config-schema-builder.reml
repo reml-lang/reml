@@ -5,4 +5,4 @@ use std.encode.schema as Schema
 fn build_schema() -> Schema<Json> =
   Schema.schema("User", |_builder| ())
 
-fn main() -> Int = 0
+fn main() -> int = 0

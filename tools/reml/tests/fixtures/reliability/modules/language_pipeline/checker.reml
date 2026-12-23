@@ -2,6 +2,6 @@ module Checker
 
 use std.text as Text
 
-pub fn has_duplicate(source: Str) -> Bool = Text.starts_with(source, "duplicate")
-pub fn has_type_mismatch(source: Str) -> Bool = Text.starts_with(source, "type-error")
-pub fn has_multiple_errors(source: Str) -> Bool = Text.starts_with(source, "multi-error")
+pub fn has_duplicate(source: string) -> bool = Text.starts_with(source, "duplicate")
+pub fn has_type_mismatch(source: string) -> bool = Text.starts_with(source, "type-error")
+pub fn has_multiple_errors(source: string) -> bool = Text.starts_with(source, "multi-error")

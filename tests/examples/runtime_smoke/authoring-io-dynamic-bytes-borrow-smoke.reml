@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringIoDynamicBytesBorrow
 use std.io as IO
 use std.text as Text
 
-fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
+fn main() -> int !{io, write, io_blocking, mem, panic, read} {
   match IO.reader_open("input.txt") with
   | Err(_) -> 1
   | Ok(source) -> {
@@ -13,15 +13,15 @@ fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
       match IO.reader_open("input.txt") with
       | Err(_) -> 3
       | Ok(reader) -> {
-        let zero = 0 as UInt8
+        let zero = 0 as u8
         let buffer = Buffer([zero, zero, zero, zero])
         match reader.read(buffer) with
         | Err(_) -> 4
         | Ok(count) -> {
-          let start = std.collections.list.singleton(buffer[0] as Int)
-          let two = std.collections.list.push_back(start, buffer[1] as Int)
-          let three = std.collections.list.push_back(two, buffer[2] as Int)
-          let prefix = Text.bytes.from_list(std.collections.list.push_back(three, buffer[3] as Int))
+          let start = std.collections.list.singleton(buffer[0] as int)
+          let two = std.collections.list.push_back(start, buffer[1] as int)
+          let three = std.collections.list.push_back(two, buffer[2] as int)
+          let prefix = Text.bytes.from_list(std.collections.list.push_back(three, buffer[3] as int))
           let same = match prefix with | Ok(snapshot) -> snapshot == bytes | Err(_) -> false
           let copied = IO.with_writer(std.path.from_string("borrow-output.txt"), |writer| {
             let written = try writer.write(bytes)

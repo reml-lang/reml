@@ -1,17 +1,17 @@
 use std.io as Fs
 use std.path as Paths
 
-fn has_text(result: Result<Str, IoError>, expected: Str) -> Bool {
+fn has_text(result: Result<string, IoError>, expected: string) -> bool {
   match result with | Ok(text) -> text == expected | Err(_) -> false
 }
 
-fn has_limit(result: Result<Str, IoError>, expected: Str) -> Bool {
+fn has_limit(result: Result<string, IoError>, expected: string) -> bool {
   match result with
   | Err(error) -> error.kind == IoErrorKind.LimitExceeded && error.message == expected
   | Ok(_) -> false
 }
 
-fn decode_options(strategy: InvalidSequenceStrategy, output_limit: Option<UInt>) -> TextDecodeOptions {
+fn decode_options(strategy: InvalidSequenceStrategy, output_limit: Option<uint>) -> TextDecodeOptions {
   { buffer_size: 256, bom_handling: BomHandling.Auto, invalid_sequence: strategy, max_output_bytes: output_limit }
 }
 
@@ -19,7 +19,7 @@ test bom_and_input_boundaries {
   let bom = Paths.from_string("bom.txt")
   let empty = Paths.from_string("empty.txt")
   let defaults = Fs.decode_options_default()
-  let maximum: UInt = 18446744073709551615
+  let maximum: uint = 18446744073709551615
   let reordered = Fs.read_text(options: defaults, max_input_bytes: 4, path: bom)
   expect has_text(reordered, "x")
   expect has_text(Fs.read_text(bom, maximum, defaults), "x")
@@ -33,7 +33,7 @@ test input_limit_precedes_decoding {
   let large = Paths.from_string("large.txt")
   let split = Paths.from_string("split.txt")
   let strict = decode_options(InvalidSequenceStrategy.Error, Option.None)
-  let output = decode_options(InvalidSequenceStrategy.Error, Some(1 as UInt))
+  let output = decode_options(InvalidSequenceStrategy.Error, Some(1 as uint))
   expect has_limit(Fs.read_text(invalid, 256, strict), "read_text input exceeds max_input_bytes")
   expect has_limit(Fs.read_text(large, 4096, output), "read_text input exceeds max_input_bytes")
   expect match Fs.read_text(split, 257, strict) with
@@ -43,9 +43,9 @@ test input_limit_precedes_decoding {
 
 test output_limit_counts_decoded_utf8 {
   let invalid = Paths.from_string("replacement.txt")
-  let too_small = decode_options(InvalidSequenceStrategy.Replace, Some(3 as UInt))
-  let exact = decode_options(InvalidSequenceStrategy.Replace, Some(4 as UInt))
+  let too_small = decode_options(InvalidSequenceStrategy.Replace, Some(3 as uint))
+  let exact = decode_options(InvalidSequenceStrategy.Replace, Some(4 as uint))
   expect has_limit(Fs.read_text(invalid, 2, too_small), "read_text decoded output exceeds max_output_bytes")
   expect has_text(Fs.read_text(invalid, 2, exact), "�x")
-  expect has_text(Fs.read_text(Paths.from_string("bom.txt"), 4, decode_options(InvalidSequenceStrategy.Error, Some(1 as UInt))), "x")
+  expect has_text(Fs.read_text(Paths.from_string("bom.txt"), 4, decode_options(InvalidSequenceStrategy.Error, Some(1 as uint))), "x")
 }

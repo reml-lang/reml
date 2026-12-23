@@ -2,15 +2,15 @@ use std.net.naming as Naming
 use std.concurrency.task as Task
 use std.time as Clock
 
-fn marked(path: Str) -> Bool !{io, io.blocking} {
+fn marked(path: string) -> bool !{io, io.blocking} {
   Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
 }
 
-fn mark(path: Str) -> Bool !{io, io.blocking} {
+fn mark(path: string) -> bool !{io, io.blocking} {
   Result.is_ok(std.io.with_writer(std.path.from_string(path), |_writer| Ok(())))
 }
 
-fn token(cancel: Bool) -> Result<Cancellation, AsyncError> {
+fn token(cancel: bool) -> Result<Cancellation, AsyncError> {
   Task.with_task_scope(|scope| {
     let cancellation = Task.cancellation(scope)
     if cancel { let _ = Task.task_scope.cancel_all(scope, None) }
@@ -19,22 +19,22 @@ fn token(cancel: Bool) -> Result<Cancellation, AsyncError> {
 }
 
 fn options(deadline: Option<Deadline>, cancellation: Cancellation) -> ResolveOptions {
-  {ipv4: true, ipv6: true, max_results: 8 as UInt, deadline: deadline, cancellation: cancellation}
+  {ipv4: true, ipv6: true, max_results: 8 as uint, deadline: deadline, cancellation: cancellation}
 }
 
-fn error_is(result: Result<List<SocketAddress>, ResolveError>, kind: Str) -> Bool {
+fn error_is(result: Result<List<SocketAddress>, ResolveError>, kind: string) -> bool {
   match result with
   | Err(error) -> Naming.error_kind(error) == kind
   | Ok(_) -> false
 }
 
-fn has_addresses(result: Result<List<SocketAddress>, ResolveError>) -> Bool {
+fn has_addresses(result: Result<List<SocketAddress>, ResolveError>) -> bool {
   match result with
   | Ok(addresses) -> !std.collections.list.is_empty(addresses)
   | Err(_) -> false
 }
 
-fn check_preflight(cancellation: Cancellation, cancelled: Cancellation, expired: Deadline) -> Bool {
+fn check_preflight(cancellation: Cancellation, cancelled: Cancellation, expired: Deadline) -> bool {
   let host = "resolver-before.localhost"
   let expired_options = options(Some(expired), cancellation)
   let cancelled_options = options(None, cancelled)
@@ -45,7 +45,7 @@ fn check_preflight(cancellation: Cancellation, cancelled: Cancellation, expired:
   !marked("unexpected-started")
 }
 
-fn check_async_wait(cancellation: Cancellation) -> Bool {
+fn check_async_wait(cancellation: Cancellation) -> bool {
   let waiting = spawn async {
     match Clock.deadline.after(Clock.duration.from_millis(650)) with
     | Ok(deadline) -> {
@@ -68,7 +68,7 @@ fn check_async_wait(cancellation: Cancellation) -> Bool {
   peer_ran && returned_early && released && has_addresses(Naming.resolve_async("localhost", Some("443"), options(None, cancellation)))
 }
 
-fn check_sync_wait(cancellation: Cancellation) -> Bool {
+fn check_sync_wait(cancellation: Cancellation) -> bool {
   match Clock.deadline.after(Clock.duration.from_millis(80)) with
   | Ok(deadline) -> {
     let result = Naming.resolve("resolver-sync.localhost", Some("443"), options(Some(deadline), cancellation))
@@ -77,7 +77,7 @@ fn check_sync_wait(cancellation: Cancellation) -> Bool {
   | Err(_) -> false
 }
 
-fn check_active_cancellation() -> Result<Bool, AsyncError> {
+fn check_active_cancellation() -> Result<bool, AsyncError> {
   Task.with_task_scope(|scope| {
     let cancellation = Task.cancellation(scope)
     let trigger = spawn async {
@@ -93,7 +93,7 @@ fn check_active_cancellation() -> Result<Bool, AsyncError> {
   })
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   match (token(false), token(true), Clock.deadline.after(Clock.duration.from_millis(0))) with
   | (Ok(cancellation), Ok(cancelled), Ok(expired)) -> {
     if !check_preflight(cancellation, cancelled, expired) { 2 }

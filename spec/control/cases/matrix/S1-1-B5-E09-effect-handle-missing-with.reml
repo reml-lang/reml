@@ -1,7 +1,7 @@
 module Spec.Matrix.S1_1.B5.EffectHandleMissingWith
 
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 fn run() -> Unit {
@@ -12,6 +12,6 @@ fn run() -> Unit {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

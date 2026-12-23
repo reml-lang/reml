@@ -11,31 +11,31 @@ type TestErrorKind =
 
 type TestError = {
   kind: TestErrorKind,
-  message: Str,
+  message: string,
 }
 
 type SnapshotPolicy = {
-  mode: Str,
-  normalize: Bool,
-  max_bytes: Int,
+  mode: string,
+  normalize: bool,
+  max_bytes: int,
 }
 
-fn Test.assert_eq(actual: Int, expected: Int) -> Result<(), TestError> =
+fn Test.assert_eq(actual: int, expected: int) -> Result<(), TestError> =
   if actual == expected then
     Ok(())
   else
     Err({ kind: AssertionFailed, message: "assert_eq failed" })
 
-fn Test.test_with(policy: SnapshotPolicy, name: Str, body: () -> Result<(), TestError>) -> Result<(), TestError> {
+fn Test.test_with(policy: SnapshotPolicy, name: string, body: () -> Result<(), TestError>) -> Result<(), TestError> {
   let _ = policy
   let _ = name
   body()
 }
 
-fn main() -> Int {
+fn main() -> int {
   let policy = { mode: "verify", normalize: true, max_bytes: 16 }
   let outcome = Test.test_with(policy, "std_tools_test_with", || Test.assert_eq(2, 2))
   match outcome with
-    Ok(_) -> 0
-    Err(_) -> 1
+    | Ok(_) -> 0
+    | Err(_) -> 1
 }

@@ -1,10 +1,10 @@
 module Examples.RuntimeSmoke.P50SystemEnvProcessSecondAotSmoke
 
-fn command(program: Path, args: List<Str>, cwd: Option<Path>, env: Option<Map<Str, Str>>) -> Command {
+fn command(program: Path, args: List<string>, cwd: Option<Path>, env: Option<Map<string, string>>) -> Command {
   { program: program, args: args, cwd: cwd, env: env }
 }
 
-fn main() -> Int !{runtime} {
+fn main() -> int !{runtime} {
   match std.system.env.current_exe() with
     | Err(_) -> 1
     | Ok(program) -> {

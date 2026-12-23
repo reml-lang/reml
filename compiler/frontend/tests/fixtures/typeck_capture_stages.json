@@ -2922,7 +2922,7 @@
               "kind": "future",
               "latent_effects": {
                 "effects": [
-                  "mut"
+                  "write"
                 ]
               },
               "output": {
@@ -2938,7 +2938,7 @@
           "future_contract": {
             "result": {
               "effects": [
-                "mut"
+                "write"
               ]
             }
           },

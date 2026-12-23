@@ -2,4 +2,4 @@ module Reliability.UppercaseMissingAlias
 
 use package.missing as Missing
 
-fn main() -> Int { Missing.answer() }
+fn main() -> int { Missing.answer() }

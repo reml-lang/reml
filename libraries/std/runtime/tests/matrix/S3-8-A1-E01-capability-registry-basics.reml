@@ -11,12 +11,12 @@ type Option<T> =
   | None
 
 
-type CapabilityId = Str
+type CapabilityId = string
 
-type EffectTag = Str
-type Path = Str
-type SemVer = Str
-type Timestamp = Int
+type EffectTag = string
+type Path = string
+type SemVer = string
+type Timestamp = int
 
 type StageId =
   | Experimental
@@ -29,9 +29,9 @@ type StageRequirement =
 
 type CapabilityProvider =
   | Core
-  | Plugin { package: Str, version: Option<SemVer> }
-  | ExternalBridge { name: Str, version: Option<SemVer> }
-  | RuntimeComponent { name: Str }
+  | Plugin { package: string, version: Option<SemVer> }
+  | ExternalBridge { name: string, version: Option<SemVer> }
+  | RuntimeComponent { name: string }
 
 type CapabilityDescriptor = {
   id: CapabilityId,
@@ -42,12 +42,12 @@ type CapabilityDescriptor = {
   last_verified_at: Option<Timestamp>,
 }
 
-type CapabilityHandle = Int
+type CapabilityHandle = int
 
 type CapabilityError =
   | AlreadyRegistered { id: CapabilityId }
   | StageViolation { id: CapabilityId, required: StageRequirement, actual: StageId }
-  | SecurityViolation { id: CapabilityId, detail: Str }
+  | SecurityViolation { id: CapabilityId, detail: string }
 
 fn register(cap: CapabilityId, value: CapabilityHandle) -> Result<(), CapabilityError> = Ok(())
 fn get(cap: CapabilityId) -> Option<CapabilityHandle> = None

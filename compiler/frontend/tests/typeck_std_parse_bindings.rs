@@ -25,12 +25,12 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 fn std_parse_span_fields_follow_the_input_position_record_contract() {
     let valid = typecheck_source(
         r#"
-fn main() -> Int {
+fn main() -> int {
   let span = std.parse.span.empty()
   let start: InputPosition = span.start
-  let _: Int = start.byte
-  let _: Int = span.start.line
-  let _: Int = span.end.column
+  let _: int = start.byte
+  let _: int = span.start.line
+  let _: int = span.end.column
   0
 }
 "#,
@@ -46,12 +46,12 @@ fn main() -> Int {
     );
     let invalid = typecheck_source(
         r#"
-fn wrong() -> Str {
+fn wrong() -> string {
   let span = std.parse.span.empty()
   span.start.byte
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }
 "#,
@@ -74,7 +74,7 @@ fn main() -> Int {
 fn recovery_config_preserves_nominal_boundaries_and_factory_types() {
     let valid = typecheck_source(
         r#"
-fn main() -> Int {
+fn main() -> int {
   let mode: RecoveryMode = std.parse.recovery_mode.collect()
   let original: RecoveryProfile = std.parse.recovery_profile.new(mode, 3)
   let _: RecoveryProfile = std.parse.recovery_profile.with_sync_token(original, ";")
@@ -95,11 +95,11 @@ fn main() -> Int {
     for source in [
         r#"
 fn wrong() -> RecoveryMode { "collect" }
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 "#,
         r#"
 fn wrong() -> RecoveryMode { 1 }
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 "#,
     ] {
         let invalid = typecheck_source(source);
@@ -122,7 +122,7 @@ fn main() -> Int { 0 }
 fn layout_profile_preserves_public_record_and_parameter_types() {
     let valid = typecheck_source(
         r#"
-fn main() -> Int {
+fn main() -> int {
   let profile: LayoutProfile = {
     indent_token: "<indent>",
     dedent_token: "<dedent>",
@@ -130,8 +130,8 @@ fn main() -> Int {
     offside: true,
     allow_mixed_tabs: false,
   }
-  let _: Str = profile.indent_token
-  let _: Bool = profile.offside
+  let _: string = profile.indent_token
+  let _: bool = profile.offside
   let _: Parser<()> = std.parse.layout(profile)
   let _: Parser<()> = std.parse.layout_token(profile, "<indent>")
   0
@@ -161,7 +161,7 @@ fn main() -> Int {
     let invalid = typecheck_source(
         r#"
 fn wrong() -> Parser<()> { std.parse.layout(42) }
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 "#,
     );
     assert!(
@@ -184,13 +184,13 @@ fn std_parse_runner_bindings_are_typechecked() {
         r#"
 use std.parse as Parse
 
-fn main() -> Int {
-  let parser: Parser<Int> = std.parse.ok(7)
+fn main() -> int {
+  let parser: Parser<int> = std.parse.ok(7)
   let cfg: RunConfig = std.parse.run_config.default()
-  let _: ParseResult<Int> = std.parse.run(parser, "input", cfg)
-  let _: ParseResultWithRest<Int> = std.parse.run_partial(parser, "input", cfg)
-  let _: ParseResult<CstOutput<Int>> = std.parse.cst.run_with_cst(parser, "input", cfg)
-  let _: ParseResult<CstOutput<Int>> = std.parse.cst.run_with_cst_shared(parser, "input", cfg)
+  let _: ParseResult<int> = std.parse.run(parser, "input", cfg)
+  let _: ParseResultWithRest<int> = std.parse.run_partial(parser, "input", cfg)
+  let _: ParseResult<CstOutput<int>> = std.parse.cst.run_with_cst(parser, "input", cfg)
+  let _: ParseResult<CstOutput<int>> = std.parse.cst.run_with_cst_shared(parser, "input", cfg)
   0
 }
 "#,
@@ -211,34 +211,34 @@ fn main() -> Int {
 fn std_parse_stream_v2_public_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
-fn resume_binary(continuation: Continuation<Str>, bytes: Bytes) -> StreamOutcome<Str> {
+fn resume_binary(continuation: Continuation<string>, bytes: bytes) -> StreamOutcome<string> {
   std.parse.stream.resume_bytes_v2(continuation, bytes)
 }
 
-fn take(outcome: StreamOutcome<Str>) -> Continuation<Str> =
+fn take(outcome: StreamOutcome<string>) -> Continuation<string> =
   match std.parse.stream.take_continuation_v2(outcome) with
     | Ok(continuation) -> continuation
     | Err(_) -> panic("継続を取得できません")
 
-fn main() -> Int {
-  let parser: Parser<Str> = std.parse.string("ok")
+fn main() -> int {
+  let parser: Parser<string> = std.parse.string("ok")
   let feeder: Feeder = std.parse.stream.feeder("ok-rest", false)
   let base: StreamingConfig = std.parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false)
   let lex: LexProfile = std.parse.lex_profile.new(std.parse.spaces0(), std.parse.identifier_profile.ascii_compat())
   let config: StreamingConfig = std.parse.stream.with_lex(base, lex)
-  let outcome: StreamOutcome<Str> = std.parse.stream.run_stream_v2(parser, feeder, config)
-  let continuation: Continuation<Str> = take(outcome)
-  let _: StreamOutcome<Str> = std.parse.stream.resume_v2(continuation, "more")
-  let _: StreamOutcome<Str> = std.parse.stream.finish_v2(continuation)
+  let outcome: StreamOutcome<string> = std.parse.stream.run_stream_v2(parser, feeder, config)
+  let continuation: Continuation<string> = take(outcome)
+  let _: StreamOutcome<string> = std.parse.stream.resume_v2(continuation, "more")
+  let _: StreamOutcome<string> = std.parse.stream.finish_v2(continuation)
   let cancel_pending = std.parse.stream.run_stream_v2(parser, feeder, config)
   let error_pending = std.parse.stream.run_stream_v2(parser, feeder, config)
-  let _: StreamOutcome<Str> = std.parse.stream.cancel_v2(take(cancel_pending))
-  let _: StreamOutcome<Str> = std.parse.stream.feeder_error_v2(take(error_pending))
-  let _: ParseResult<Str> = std.parse.stream.to_result_v2(outcome)
-  let _: Str = std.parse.stream.status_v2(outcome)
-  let _: Bytes = std.parse.stream.rest_v2(outcome)
-  let _: Result<Int, StreamAccessError> = std.parse.stream.received_bytes_v2(outcome)
-  let _: Result<Int, StreamAccessError> = std.parse.stream.reclaimed_bytes_v2(outcome)
+  let _: StreamOutcome<string> = std.parse.stream.cancel_v2(take(cancel_pending))
+  let _: StreamOutcome<string> = std.parse.stream.feeder_error_v2(take(error_pending))
+  let _: ParseResult<string> = std.parse.stream.to_result_v2(outcome)
+  let _: string = std.parse.stream.status_v2(outcome)
+  let _: bytes = std.parse.stream.rest_v2(outcome)
+  let _: Result<int, StreamAccessError> = std.parse.stream.received_bytes_v2(outcome)
+  let _: Result<int, StreamAccessError> = std.parse.stream.reclaimed_bytes_v2(outcome)
   0
 }
 "#,
@@ -335,7 +335,7 @@ fn precedence_builder_rejects_assignment_to_a_different_value_type() {
         r#"
 use std.parse as Parse
 
-fn wrong() -> PrecedenceBuilder<Str> {
+fn wrong() -> PrecedenceBuilder<string> {
   Parse.op.precedence(Parse.ok(1), {})
 }
 "#,
@@ -352,10 +352,10 @@ fn std_parse_opbuilder_implicit_import_alias_is_typechecked() {
         r#"
 use std.parse.op.OpBuilder
 
-fn main() -> Int {
+fn main() -> int {
   let builder: OpBuilder = OpBuilder.new()
   let configured: OpBuilder = builder.level(10, :infix_left, ["+"])
-  let _: Parser<Int> = configured.build(std.parse.ok(1))
+  let _: Parser<int> = configured.build(std.parse.ok(1))
   0
 }
 "#,
@@ -373,8 +373,8 @@ fn std_parse_then_compatibility_alias_uses_public_surface() {
         r#"
 use std.parse as Parse
 
-fn main() -> Int {
-  let parser: Parser<(Int, Int)> = Parse.then_(Parse.ok(1), Parse.ok(2))
+fn main() -> int {
+  let parser: Parser<(int, int)> = Parse.then_(Parse.ok(1), Parse.ok(2))
   let result = Parse.run(parser, "", Parse.run_config.default())
   match result.value with
   | Some((1, 2)) -> 0
@@ -395,7 +395,7 @@ fn std_parse_expect_bindings_are_typechecked() {
         r#"
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let _: Parser<()> = std.parse.expect_keyword("let")
   let _: Parser<()> = std.parse.expect_symbol("=")
   0
@@ -421,7 +421,7 @@ fn std_parse_fail_with_expectations_binding_is_typechecked() {
 use std.parse as Parse
 use std.collections.list as List
 
-fn parser() -> Parser<Int> {
+fn parser() -> Parser<int> {
   std.parse.fail_with_expectations(
     "数値として解釈できません",
     List.singleton("number"),
@@ -448,10 +448,10 @@ fn std_parse_lex_numeric_parsers_require_explicit_radix() {
         r#"
 use std.text.char
 
-fn main() -> Int {
-  let _: Result<Int, StringError> = std.parse.parse_i64("42", 10)
-  let _: Result<UInt, StringError> = std.parse.parse_u64("42", 10)
-  let _: Result<Float, StringError> = std.parse.parse_f64("42.0")
+fn main() -> int {
+  let _: Result<int, StringError> = std.parse.parse_i64("42", 10)
+  let _: Result<uint, StringError> = std.parse.parse_u64("42", 10)
+  let _: Result<float, StringError> = std.parse.parse_f64("42.0")
   0
 }
 "#,
@@ -467,10 +467,10 @@ fn main() -> Int {
             .collect::<Vec<_>>()
     );
     for expression in [
-        "let _: Result<UInt, StringError> = std.parse.parse_u64(\"42\")",
-        "let _: Result<Int, StringError> = std.parse.parse_u64(\"42\", 10)",
+        "let _: Result<uint, StringError> = std.parse.parse_u64(\"42\")",
+        "let _: Result<int, StringError> = std.parse.parse_u64(\"42\", 10)",
     ] {
-        let report = typecheck_source(&format!("fn main() -> Int {{\n {expression}\n 0\n}}"));
+        let report = typecheck_source(&format!("fn main() -> int {{\n {expression}\n 0\n}}"));
         assert!(!report.violations.is_empty(), "{expression}");
     }
 }
@@ -481,11 +481,11 @@ fn std_parse_lex_string_lit_returns_parser_of_str() {
         r#"
 use std.text.char as Char
 
-fn main() -> Int {
-  let _: Parser<Str> = std.parse.string_lit()
-  let _: Parser<Str> = std.parse.string_case_insensitive("select")
-  let _: Parser<Char> = std.parse.satisfy(|c| Char.is_xid_start(c))
-  let _: Parser<Str> = std.parse.take_while(|c| Char.is_xid_continue(c))
+fn main() -> int {
+  let _: Parser<string> = std.parse.string_lit()
+  let _: Parser<string> = std.parse.string_case_insensitive("select")
+  let _: Parser<char> = std.parse.satisfy(|c| Char.is_xid_start(c))
+  let _: Parser<string> = std.parse.take_while(|c| Char.is_xid_continue(c))
   0
 }
 "#,
@@ -506,8 +506,8 @@ fn main() -> Int {
 fn std_parse_declarative_lexer_pipeline_is_typechecked() {
     let report = typecheck_source(
         r#"
-fn main() -> Str {
-  let result: Result<LexerSpec, Str> = std.parse.lexer_spec.decode("{{}}")
+fn main() -> string {
+  let result: Result<LexerSpec, string> = std.parse.lexer_spec.decode("{{}}")
   match result with | Ok(lexer) -> std.parse.lexer_output.to_json(std.parse.tokenize(lexer, "fixture", "if x"), true) | Err(message) -> message
 }
 "#,
@@ -530,9 +530,9 @@ fn std_parse_choice_and_map_direct_bindings_are_typechecked() {
         r#"
 use std.parse as Parse
 
-fn main() -> Int {
-  let _: Parser<Int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
-  let _: Parser<Int> = std.parse.map(std.parse.ok(1), |x| x)
+fn main() -> int {
+  let _: Parser<int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
+  let _: Parser<int> = std.parse.map(std.parse.ok(1), |x| x)
   0
 }
 "#,
@@ -556,26 +556,26 @@ fn std_parse_combinator_surface_bindings_are_typechecked() {
 use std.parse as Parse
 use std.parse as P
 
-fn parser() -> Parser<Int> {
+fn parser() -> Parser<int> {
   std.parse.do_notation(|bind| {
     let n = bind(std.parse.ok(1))
     std.parse.ok(n)
   })
 }
 
-fn main() -> Int {
-  let _: Parser<Str> = std.parse.string("hi")
-  let _: Parser<Char> = std.parse.char('a')
-  let _: Parser<Int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
-  let _: Parser<Int> = std.parse.map(std.parse.ok(1), |x| x)
-  let _: Parser<Int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
-  let _: Parser<Int> = std.parse.map(std.parse.ok(1), |x| x)
-  let _: Parser<Str> = std.parse.delimited(std.parse.char('['), std.parse.string("x"), std.parse.char(']'))
-  let _: Parser<Int> = std.parse.skip_r(std.parse.ok(1), std.parse.ok(()))
-  let _: Parser<Option<Int>> = std.parse.opt(std.parse.ok(1))
-  let _: Parser<List<Int>> = std.parse.many(std.parse.ok(1))
-  let _: Parser<List<Int>> = std.parse.sep_by(std.parse.ok(1), std.parse.char(','))
-  let _: Parser<Int> = parser()
+fn main() -> int {
+  let _: Parser<string> = std.parse.string("hi")
+  let _: Parser<char> = std.parse.char('a')
+  let _: Parser<int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
+  let _: Parser<int> = std.parse.map(std.parse.ok(1), |x| x)
+  let _: Parser<int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
+  let _: Parser<int> = std.parse.map(std.parse.ok(1), |x| x)
+  let _: Parser<string> = std.parse.delimited(std.parse.char('['), std.parse.string("x"), std.parse.char(']'))
+  let _: Parser<int> = std.parse.skip_r(std.parse.ok(1), std.parse.ok(()))
+  let _: Parser<Option<int>> = std.parse.opt(std.parse.ok(1))
+  let _: Parser<List<int>> = std.parse.many(std.parse.ok(1))
+  let _: Parser<List<int>> = std.parse.sep_by(std.parse.ok(1), std.parse.char(','))
+  let _: Parser<int> = parser()
   0
 }
 "#,
@@ -711,25 +711,25 @@ fn sc() -> Parser<()> {
   std.parse.whitespace() |> std.parse.skip_many
 }
 
-fn sym(token: Str) -> Parser<()> = std.parse.symbol(sc(), token)
+fn sym(token: string) -> Parser<()> = std.parse.symbol(sc(), token)
 
-fn number_token() -> Parser<Str> {
+fn number_token() -> Parser<string> {
   std.parse.token(std.parse.int10(), sc()).map(|pair| pair.0)
 }
 
-fn raw_symbol_token() -> Parser<Str> {
+fn raw_symbol_token() -> Parser<string> {
   sym("(").map(|_| "(").or(number_token())
 }
 
-fn token_stream() -> Parser<List<Str>> {
+fn token_stream() -> Parser<List<string>> {
   std.parse.rule(
     "lisp.tokens",
     sc().skipL(std.parse.many(raw_symbol_token())).skipR(std.parse.eof()),
   )
 }
 
-fn main() -> Int {
-  let _: Parser<List<Str>> = token_stream()
+fn main() -> int {
+  let _: Parser<List<string>> = token_stream()
   0
 }
 "#,
@@ -1591,11 +1591,11 @@ fn main() -> Unit {
 fn user_defined_println_takes_precedence_over_the_prelude_alias() {
     let report = typecheck_source(
         r#"
-fn println(text: Str) -> Int {
+fn println(text: string) -> int {
   41
 }
 
-fn main() -> Int {
+fn main() -> int {
   println("local") + 1
 }
 "#,
@@ -1888,11 +1888,11 @@ fn cst_output_rejects_an_incorrect_ast_field_type() {
     let source = r#"
 module Test.CstOutputFieldMismatch
 
-fn invalid(output: CstOutput<Int>) -> Str {
+fn invalid(output: CstOutput<int>) -> string {
   output.ast
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 "#;
     let report = typecheck_source(source);
     assert!(
@@ -1902,11 +1902,11 @@ fn main() -> Int { 0 }
 
     let literal = typecheck_source(
         r#"
-fn invalid(node: CstNode) -> CstOutput<Int> {
+fn invalid(node: CstNode) -> CstOutput<int> {
   { ast: 1, cst: node }
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 "#,
     );
     assert!(
@@ -2001,28 +2001,28 @@ fn std_parse_snake_case_canonical_surface_is_typechecked() {
         r#"
 use std.text.char as Char
 
-fn main() -> Int {
-  let value: Parser<Int> = std.parse.ok(1)
-  let separator: Parser<Str> = std.parse.string_case_insensitive(",")
+fn main() -> int {
+  let value: Parser<int> = std.parse.ok(1)
+  let separator: Parser<string> = std.parse.string_case_insensitive(",")
   let trivia: Parser<()> = std.parse.whitespace()
-  let _: Parser<Int> = std.parse.and_then(value, |n| std.parse.ok(n))
-  let _: Parser<Int> = std.parse.skip_l(trivia, value)
-  let _: Parser<Int> = std.parse.skip_l_with(trivia, value)
-  let _: Parser<Int> = std.parse.skip_r(value, trivia)
-  let _: Parser<Int> = std.parse.skip_r_with(value, trivia)
-  let _: Parser<List<Int>> = std.parse.sep_by(value, separator)
-  let _: Parser<List<Int>> = std.parse.sep_by1(value, separator)
-  let _: Parser<List<Int>> = std.parse.many_till(value, separator)
+  let _: Parser<int> = std.parse.and_then(value, |n| std.parse.ok(n))
+  let _: Parser<int> = std.parse.skip_l(trivia, value)
+  let _: Parser<int> = std.parse.skip_l_with(trivia, value)
+  let _: Parser<int> = std.parse.skip_r(value, trivia)
+  let _: Parser<int> = std.parse.skip_r_with(value, trivia)
+  let _: Parser<List<int>> = std.parse.sep_by(value, separator)
+  let _: Parser<List<int>> = std.parse.sep_by1(value, separator)
+  let _: Parser<List<int>> = std.parse.many_till(value, separator)
   let _: Parser<()> = std.parse.not_followed_by(value)
-  let _: Parser<Str> = std.parse.take_while(|c| Char.is_xid_continue(c))
+  let _: Parser<string> = std.parse.take_while(|c| Char.is_xid_continue(c))
   let _: Parser<()> = std.parse.comment_line("//")
   let _: Parser<()> = std.parse.comment_block("/*", "*/", true)
   let _: Parser<()> = std.parse.skip_many(trivia)
   let _: Parser<()> = std.parse.skip_many(std.parse.string("discarded"))
-  let _: Result<Int, StringError> = std.parse.parse_i64("42", 10)
-  let _: Result<UInt, StringError> = std.parse.parse_u64("42", 10)
-  let _: Result<Float, StringError> = std.parse.parse_f64("42.0")
-  let _: Parser<Str> = std.parse.string_lit()
+  let _: Result<int, StringError> = std.parse.parse_i64("42", 10)
+  let _: Result<uint, StringError> = std.parse.parse_u64("42", 10)
+  let _: Result<float, StringError> = std.parse.parse_f64("42.0")
+  let _: Parser<string> = std.parse.string_lit()
   0
 }
 "#,
@@ -2043,15 +2043,15 @@ fn main() -> Int {
 fn p50_parse_test_only_026_accepts_full_signatures_and_audit_effect() {
     let report = typecheck_source(
         r#"
-fn main() -> Int !{audit} {
-  let body: Parser<Str> = std.parse.string("x")
+fn main() -> int !{audit} {
+  let body: Parser<string> = std.parse.string("x")
   let space: Parser<()> = std.parse.hspace0()
-  let _: Parser<Str> = std.parse.trace(body)
-  let _: Parser<Str> = std.parse.trim(space, body)
-  let _: Parser<Str> = std.parse.trim_with(body, space)
-  let _: Parser<Char> = std.parse.unicode_category("Lu")
-  let _: Parser<Char> = std.parse.unicode_property("White_Space")
-  let _: Parser<Char> = std.parse.unicode_script("Hiragana")
+  let _: Parser<string> = std.parse.trace(body)
+  let _: Parser<string> = std.parse.trim(space, body)
+  let _: Parser<string> = std.parse.trim_with(body, space)
+  let _: Parser<char> = std.parse.unicode_category("Lu")
+  let _: Parser<char> = std.parse.unicode_property("White_Space")
+  let _: Parser<char> = std.parse.unicode_script("Hiragana")
   let _: Parser<()> = std.parse.vspace0()
   std.parse.warn_confusable("aа")
   0
@@ -2073,8 +2073,8 @@ fn main() -> Int !{audit} {
 fn p50_parse_test_only_026_rejects_mismatched_types() {
     let wrong_type = typecheck_source(
         r#"
-fn main() -> Int {
-  let _: Parser<Int> = std.parse.unicode_category("Lu")
+fn main() -> int {
+  let _: Parser<int> = std.parse.unicode_category("Lu")
   0
 }
 "#,
@@ -2086,7 +2086,7 @@ fn main() -> Int {
 fn p50_parse_test_only_019_accepts_full_whitespace_signatures() {
     let report = typecheck_source(
         r#"
-fn main() -> Int {
+fn main() -> int {
   let _: Parser<()> = std.parse.whitespace()
   0
 }
@@ -2107,8 +2107,8 @@ fn main() -> Int {
 fn p50_parse_test_only_019_rejects_mismatched_whitespace_types() {
     let report = typecheck_source(
         r#"
-fn main() -> Int {
-  let _: Parser<Str> = std.parse.whitespace()
+fn main() -> int {
+  let _: Parser<string> = std.parse.whitespace()
   0
 }
 "#,

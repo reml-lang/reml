@@ -1,12 +1,12 @@
 pub type Span
 
-pub enum PiiType = Email | PhoneNumber | CreditCard | SocialSecurityNumber | Custom(Str)
+pub enum PiiType = Email | PhoneNumber | CreditCard | SocialSecurityNumber | Custom(string)
 
 pub type RedactPolicy = {
   pii_types: List<PiiType>,
-  replacement: Str,
-  preserve_structure: Bool,
+  replacement: string,
+  preserve_structure: bool,
 }
 
-fn detect_pii(text: Str) -> List<(PiiType, Span)>                    // `@pure`
+fn detect_pii(text: string) -> List<(PiiType, Span)>                    // `@pure`
 fn redact_pii(diag: Diagnostic, policy: RedactPolicy) -> Diagnostic  // `effect {privacy}`

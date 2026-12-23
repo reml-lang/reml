@@ -9,36 +9,36 @@ use std.tools.test as Test
 /// エラーは安定した code と半開区間 [start, end) を持つ。
 type JsonValue =
   | JNull
-  | JBool(Bool)
-  | JNumber(Float)
-  | JString(Str)
+  | JBool(bool)
+  | JNumber(float)
+  | JString(string)
   | JArray(List<JsonValue>)
   | JObject(List<JsonMember>)
 
 type JsonMember =
-  | Member(Str, JsonValue)
+  | Member(string, JsonValue)
 
 type Token =
-  | LBrace(Int) | RBrace(Int)
-  | LBracket(Int) | RBracket(Int)
-  | Colon(Int) | Comma(Int)
-  | StringToken(Str, Int, Int)
-  | NumberToken(Float, Int, Int)
-  | BoolToken(Bool, Int, Int)
-  | NullToken(Int, Int)
+  | LBrace(int) | RBrace(int)
+  | LBracket(int) | RBracket(int)
+  | Colon(int) | Comma(int)
+  | StringToken(string, int, int)
+  | NumberToken(float, int, int)
+  | BoolToken(bool, int, int)
+  | NullToken(int, int)
 
-type ParseError = { code: Str, start: Int, end: Int }
+type ParseError = { code: string, start: int, end: int }
 
-fn error(code: Str, start: Int, end: Int) -> ParseError =
+fn error(code: string, start: int, end: int) -> ParseError =
   { code: code, start: start, end: end }
 
-fn is_space(ch: Char) -> Bool = ch == ' ' || ch == '\n' || ch == '\r' || ch == '\t'
-fn is_digit(ch: Char) -> Bool = ch >= '0' && ch <= '9'
+fn is_space(ch: char) -> bool = ch == ' ' || ch == '\n' || ch == '\r' || ch == '\t'
+fn is_digit(ch: char) -> bool = ch >= '0' && ch <= '9'
 
-fn tokenize(source: Str) -> Result<List<Token>, ParseError> =
+fn tokenize(source: string) -> Result<List<Token>, ParseError> =
   tokenize_at(source, 0, List.empty())
 
-fn tokenize_at(source: Str, index: Int, acc: List<Token>) -> Result<List<Token>, ParseError> {
+fn tokenize_at(source: string, index: int, acc: List<Token>) -> Result<List<Token>, ParseError> {
   if index >= Text.len(source) then Ok(acc) else {
     let ch = Text.char_at(source, index)
     if is_space(ch) then tokenize_at(source, index + 1, acc)
@@ -66,10 +66,10 @@ fn tokenize_at(source: Str, index: Int, acc: List<Token>) -> Result<List<Token>,
   }
 }
 
-fn starts_at(source: Str, index: Int, prefix: Str) -> Bool =
+fn starts_at(source: string, index: int, prefix: string) -> bool =
   Text.starts_with(Text.string.slice_from_scalar(source, index), prefix)
 
-fn read_string(source: Str, index: Int, acc: Str, escaped: Bool) -> Result<(Str, Int), ParseError> {
+fn read_string(source: string, index: int, acc: string, escaped: bool) -> Result<(string, int), ParseError> {
   if index >= Text.len(source) then Err(error("json.unclosed_string", index, index)) else {
     let ch = Text.char_at(source, index)
     if escaped then {
@@ -91,7 +91,7 @@ fn read_string(source: Str, index: Int, acc: Str, escaped: Bool) -> Result<(Str,
   }
 }
 
-fn read_number(source: Str, start: Int) -> Result<(Float, Int), ParseError> {
+fn read_number(source: string, start: int) -> Result<(float, int), ParseError> {
   let after_sign = if Text.char_at(source, start) == '-' then start + 1 else start
   let after_integer = scan_digits(source, after_sign)
   if after_integer == after_sign then Err(error("json.invalid_number", start, after_integer)) else {
@@ -109,13 +109,13 @@ fn read_number(source: Str, start: Int) -> Result<(Float, Int), ParseError> {
   }
 }
 
-fn scan_digits(source: Str, index: Int) -> Int {
+fn scan_digits(source: string, index: int) -> int {
   if index < Text.len(source) && is_digit(Text.char_at(source, index)) then
     scan_digits(source, index + 1)
   else index
 }
 
-fn scan_exponent(source: Str, index: Int) -> Int {
+fn scan_exponent(source: string, index: int) -> int {
   if index < Text.len(source) && (Text.char_at(source, index) == 'e' || Text.char_at(source, index) == 'E') then {
     let first = index + 1
     let digits = if first < Text.len(source) && (Text.char_at(source, first) == '+' || Text.char_at(source, first) == '-') then first + 1 else first
@@ -123,7 +123,7 @@ fn scan_exponent(source: Str, index: Int) -> Int {
   } else index
 }
 
-fn parse_json(source: Str) -> Result<JsonValue, ParseError> {
+fn parse_json(source: string) -> Result<JsonValue, ParseError> {
   match tokenize(source) with
   | Err(problem) -> Err(problem)
   | Ok(tokens) ->
@@ -179,7 +179,7 @@ fn parse_object(tokens: List<Token>, members: List<JsonMember>) -> Result<(JsonV
     | _ -> Err(error("json.expected_member_name", token_start(token), token_start(token) + 1))
 }
 
-fn parse_member_colon(key: Str, tokens: List<Token>, members: List<JsonMember>) -> Result<(JsonValue, List<Token>), ParseError> {
+fn parse_member_colon(key: string, tokens: List<Token>, members: List<JsonMember>) -> Result<(JsonValue, List<Token>), ParseError> {
   match List.pop_front(tokens) with
   | Some((Colon(_), rest)) ->
     match parse_value(rest) with
@@ -197,7 +197,7 @@ fn parse_object_separator(tokens: List<Token>, members: List<JsonMember>) -> Res
   | Option.None -> Err(error("json.expected_object_end", 0, 0))
 }
 
-fn token_start(token: Token) -> Int {
+fn token_start(token: Token) -> int {
   match token with
   | LBrace(pos) -> pos
   | RBrace(pos) -> pos
@@ -211,7 +211,7 @@ fn token_start(token: Token) -> Int {
   | NullToken(pos, _) -> pos
 }
 
-fn value_weight(value: JsonValue) -> Int {
+fn value_weight(value: JsonValue) -> int {
   match value with
   | JsonValue.JNull -> 1
   | JBool(_) -> 1
@@ -221,25 +221,25 @@ fn value_weight(value: JsonValue) -> Int {
   | JObject(members) -> 1 + members_weight(members)
 }
 
-fn values_weight(items: List<JsonValue>) -> Int {
+fn values_weight(items: List<JsonValue>) -> int {
   match List.pop_front(items) with
   | Option.None -> 0
   | Some((value, rest)) -> value_weight(value) + values_weight(rest)
 }
 
-fn members_weight(members: List<JsonMember>) -> Int {
+fn members_weight(members: List<JsonMember>) -> int {
   match List.pop_front(members) with
   | Option.None -> 0
   | Some((Member(_, value), rest)) -> 1 + value_weight(value) + members_weight(rest)
 }
 
-fn parse_weight(source: Str) -> Result<Int, ParseError> {
+fn parse_weight(source: string) -> Result<int, ParseError> {
   match parse_json(source) with
   | Ok(value) -> Ok(value_weight(value))
   | Err(problem) -> Err(problem)
 }
 
-fn braced(body: Str) -> Str =
+fn braced(body: string) -> string =
   Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
 
 fn run_tests() -> Result<Unit, Diagnostic> {
@@ -256,7 +256,7 @@ fn run_tests() -> Result<Unit, Diagnostic> {
   Ok(())
 }
 
-fn main() -> Int {
+fn main() -> int {
   match run_tests() with
   | Ok(_) -> {
     let _ = println("json_parser result=ok")

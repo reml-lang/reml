@@ -4,7 +4,7 @@ pub type Column<T, Meta> = {
   meta: Meta,
 }
 
-pub type SchemaRecord<T> = Map<Str, Column<T, ColumnMeta>>
+pub type SchemaRecord<T> = Map<string, Column<T, ColumnMeta>>
 
 fn column<T>(dtype: TypeRef<T>, constraints: List<Constraint<T>>) -> Column<T, ColumnMeta> // `@pure`
 fn resource<P, K>(prefix: P, key: K) -> ResourceId<P, K>                                   // `@pure`

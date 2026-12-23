@@ -58,7 +58,7 @@ fn generic_copy_checks_ownership_across_source_modules() {
         "main.reml",
         &format!(
             "{imports}fn moving(value: Permit) -> Permit {{ Helper.identity(value) }}\n\
-                  fn copies() -> (Int64, Int64) {{ Bridge.forward(4) }}"
+                  fn copies() -> (i64, i64) {{ Bridge.forward(4) }}"
         ),
     );
     let accepted = run(dir.path(), &flags);
@@ -102,7 +102,7 @@ fn excluded_public_member_reports_the_attribute_in_its_own_file() {
         write(
             dir.path(),
             "main.reml",
-            &format!("module main\n{import}\nfn main() -> Int = {body}\n"),
+            &format!("module main\n{import}\nfn main() -> int = {body}\n"),
         );
         let output = run(dir.path(), &["--source-module", "helper.reml"]);
         assert!(!output.status.success(), "{import}");
@@ -127,12 +127,12 @@ fn source_modules_preserve_imports_order_seals_and_executable_mir() {
     write(
         dir.path(),
         "helper.reml",
-        "module helper\npub fn answer() -> Int64 { 42 }",
+        "module helper\npub fn answer() -> i64 { 42 }",
     );
     write(
         dir.path(),
         "other.reml",
-        "module other\npub fn __reml_module_init() -> Int64 { 7 }",
+        "module other\npub fn __reml_module_init() -> i64 { 7 }",
     );
     for (use_decl, call) in [
         ("use package.helper as helper", "helper.answer()"),
@@ -141,7 +141,7 @@ fn source_modules_preserve_imports_order_seals_and_executable_mir() {
         write(
             dir.path(),
             "main.reml",
-            &format!("module main\n{use_decl}\nfn main() -> Int64 {{ {call} }}"),
+            &format!("module main\n{use_decl}\nfn main() -> i64 {{ {call} }}"),
         );
         for names in [["helper.reml", "other.reml"], ["other.reml", "helper.reml"]] {
             let output = run(
@@ -230,7 +230,7 @@ fn public_alias_keeps_private_sum_representation_sealed_across_source_modules() 
             dir.path(),
             "main.reml",
             &format!(
-                "module main\nuse package.span as Range\nuse package.span.CheckedSpan\n{declarations}\nfn main() -> Int64 {{ {body} }}"
+                "module main\nuse package.span as Range\nuse package.span.CheckedSpan\n{declarations}\nfn main() -> i64 {{ {body} }}"
             ),
         );
         let output = run(
@@ -260,11 +260,11 @@ fn default_arguments_use_the_definition_scope_and_reuse_evaluated_values() {
         "helper.reml",
         concat!(
             "module helper\nlet seed = 20\n",
-            "pub fn answer(base: Int, extra: Int = base + seed) -> Int = extra\n",
+            "pub fn answer(base: int, extra: int = base + seed) -> int = extra\n",
             "pub fn copy_seed<T>(value: T, other: T = value) -> T where T: Copy = other\n",
-            "trait Score<T> { fn score(value: T) -> Int }\n",
-            "impl Score<Int> for Int { fn score(value: Int) -> Int = value * 2 }\n",
-            "pub fn scored<T>(value: T, result: Int = Score.score(value)) -> Int where Score<T> = result\n",
+            "trait Score<T> { fn score(value: T) -> int }\n",
+            "impl Score<int> for int { fn score(value: int) -> int = value * 2 }\n",
+            "pub fn scored<T>(value: T, result: int = Score.score(value)) -> int where T: Score = result\n",
         ),
     );
     write(
@@ -274,14 +274,14 @@ fn default_arguments_use_the_definition_scope_and_reuse_evaluated_values() {
 use package.helper.answer
 use package.helper.copy_seed
 use package.helper.scored
-trait Score<T> { fn score(value: T) -> Int }
-impl Score<Int> for Int { fn score(value: Int) -> Int = 100 }
+trait Score<T> { fn score(value: T) -> int }
+impl Score<int> for int { fn score(value: int) -> int = 100 }
 let seed = 2
-fn start(value: Int = seed) -> Int {
+fn start(value: int = seed) -> int {
   let _ = println("start")
   value + 20
 }
-fn main() -> Int {
+fn main() -> int {
   let seed = 100
   answer(start()) + copy_seed(0) + scored(1) - 2
 }
@@ -311,22 +311,22 @@ fn default_arguments_resolve_traits_and_same_named_types_across_source_files() {
     write(
         dir.path(),
         "traits.reml",
-        "module Traits\npub trait Score<T> { fn score(value: T) -> Int }",
+        "module Traits\npub trait Score<T> { fn score(value: T) -> int }",
     );
     write(
         dir.path(),
         "first.reml",
         concat!(
             "module First\nuse package.Traits.Score\n",
-            "type alias Carrier = Int\npub type Number = new Carrier\n",
+            "type alias Carrier = int\npub type Number = new Carrier\n",
             "pub fn make() -> Number = Number(0)\n",
-            "impl Score<Number> for Number { fn score(value: Number) -> Int = 41 }\n",
+            "impl Score<Number> for Number { fn score(value: Number) -> int = 41 }\n",
         ),
     );
     write(
         dir.path(),
         "second.reml",
-        "module Second\npub type Number<T> = new T\npub fn make() -> Number<Int> = Number(0)",
+        "module Second\npub type Number<T> = new T\npub fn make() -> Number<int> = Number(0)",
     );
     write(
         dir.path(),
@@ -334,7 +334,7 @@ fn default_arguments_resolve_traits_and_same_named_types_across_source_files() {
         concat!(
             "module Scores\nuse package.Traits.Score as Scoring\n",
             "use package.Second.Number as Other\n",
-            "impl Scoring<Other<Int>> for Other<Int> { fn score(value: Other<Int>) -> Int = 1 }\n",
+            "impl Scoring<Other<int>> for Other<int> { fn score(value: Other<int>) -> int = 1 }\n",
         ),
     );
     write(
@@ -342,8 +342,8 @@ fn default_arguments_resolve_traits_and_same_named_types_across_source_files() {
         "helper.reml",
         concat!(
             "module Helper\nuse package.Traits as Rules\n",
-            "pub fn measure<T>(value: T, result: Int = Rules.Score.score(value)) ",
-            "-> Int where Rules.Score<T> = result\n",
+            "pub fn measure<T>(value: T, result: int = Rules.Score.score(value)) ",
+            "-> int where T: Rules.Score = result\n",
         ),
     );
     write(
@@ -352,7 +352,7 @@ fn default_arguments_resolve_traits_and_same_named_types_across_source_files() {
         concat!(
             "module Entry\nuse package.Helper.measure\n",
             "use package.First.Number as FirstNumber\nuse package.Second as Other\n",
-            "fn main() -> Int = measure(FirstNumber(0)) + measure(Other.Number(0))\n",
+            "fn main() -> int = measure(FirstNumber(0)) + measure(Other.Number(0))\n",
         ),
     );
     let output = run(
@@ -403,7 +403,7 @@ fn destructured_parameters_are_available_in_bodies_and_source_module_defaults() 
         dir.path(),
         "helper.reml",
         "module Helper\n\
-         pub fn combine((left, right): (Int, Int), total: Int = left + right) -> Int {\n\
+         pub fn combine((left, right): (int, int), total: int = left + right) -> int {\n\
              let add = |(x, y)| x + y\n\
              add((left, total))\n\
          }",
@@ -412,7 +412,7 @@ fn destructured_parameters_are_available_in_bodies_and_source_module_defaults() 
         dir.path(),
         "main.reml",
         "module Entry\nuse package.Helper.combine\n\
-         fn main() -> Int = combine((5, 18)) + combine((4, 100), total: 10)",
+         fn main() -> int = combine((5, 18)) + combine((4, 100), total: 10)",
     );
     let output = run(
         dir.path(),
@@ -440,13 +440,13 @@ fn handled_defaults_bind_parameters_in_their_own_scopes() {
         r#"module Helper
 @effect_stage("experimental")
 @effect_realm("local")
-effect Offset : state { operation get : Int -> Int }
-pub fn combine(base: Int, delta: Int, finish: Int, value: Int, total: Int =
+effect Offset : state { operation get : int -> int }
+pub fn combine(base: int, delta: int, finish: int, value: int, total: int =
     handle perform Offset.get(1) with handler Offset {
         operation get(delta, resume) { resume(base + delta) }
         return value { value + finish }
     }
-) -> Int = total
+) -> int = total
 "#,
     );
     write(
@@ -454,7 +454,7 @@ pub fn combine(base: Int, delta: Int, finish: Int, value: Int, total: Int =
         "main.reml",
         r#"module Entry
 use package.Helper.combine
-fn main() -> Int {
+fn main() -> int {
     if combine(40, 100, 1, 100) == 42 {
         combine(0, 0, 0, 0, total: 42)
     } else { 1 }
@@ -504,7 +504,7 @@ fn canonical_package_and_standard_origins_keep_identical_paths_distinct() {
     write(
         dir.path(),
         "local_list.reml",
-        "module std.collections.list\npub fn singleton(value: Int) -> Int = value + 2",
+        "module std.collections.list\npub fn singleton(value: int) -> int = value + 2",
     );
     write(
         dir.path(),
@@ -512,7 +512,7 @@ fn canonical_package_and_standard_origins_keep_identical_paths_distinct() {
         r#"module app.main
 use package.std.collections.list as Local
 use std.collections.list as Standard
-fn main() -> Int {
+fn main() -> int {
     let actual = Local.singleton(40)
     if Standard.is_empty(Standard.singleton(6)) { 0 } else { actual }
 }
@@ -543,10 +543,10 @@ fn main() -> Int {
 #[test]
 fn source_reexports_keep_the_defining_function_and_initializer() {
     let dir = tempdir().unwrap();
-    write(dir.path(), "helper.reml", "module Audit.Helper\npub fn identity<T>(value: T) -> T = value\npub let seed = 42\nfn hidden() -> Int64 = 7");
+    write(dir.path(), "helper.reml", "module Audit.Helper\npub fn identity<T>(value: T) -> T = value\npub let seed = 42\nfn hidden() -> i64 = 7");
     write(dir.path(), "facade.reml", "module Audit.Facade\npub use package.Audit.Helper.{identity as renamed}\npub use package.Audit.Helper.seed\npub use package.Audit.Helper as Contents");
     write(dir.path(), "bridge.reml", "module Audit.Bridge\npub use package.Audit.Facade.renamed as apply\npub use package.Audit.Facade.seed");
-    write(dir.path(), "main.reml", "module Audit.App\nuse package.Audit.Bridge.{apply}\nuse package.Audit.Bridge.seed\nuse package.Audit.Facade.Contents as Original\nlet start = seed\nfn main() -> Int64 = apply(Original.identity(start))");
+    write(dir.path(), "main.reml", "module Audit.App\nuse package.Audit.Bridge.{apply}\nuse package.Audit.Bridge.seed\nuse package.Audit.Facade.Contents as Original\nlet start = seed\nfn main() -> i64 = apply(Original.identity(start))");
     let options = [
         "--source-module",
         "bridge.reml",
@@ -586,7 +586,7 @@ fn source_reexports_keep_the_defining_function_and_initializer() {
     write(
         dir.path(),
         "main.reml",
-        "module Audit.App\nfn main() -> Int64 = 42",
+        "module Audit.App\nfn main() -> i64 = 42",
     );
     fs::remove_file(dir.path().join("mir.json")).unwrap();
     let rejected = run(dir.path(), &options);
@@ -601,7 +601,7 @@ fn source_reexports_keep_builtin_and_workspace_entries_distinct() {
     write(
         dir.path(),
         "local_errors.reml",
-        "module std.errors\npub fn ensure() -> Int64 = 42",
+        "module std.errors\npub fn ensure() -> i64 = 42",
     );
     write(
         dir.path(),
@@ -618,7 +618,7 @@ fn source_reexports_keep_builtin_and_workspace_entries_distinct() {
         "use package.Audit.Facade as Guards\n",
         "use package.Audit.Facade.validate\n",
         "use package.Audit.Facade.{errors.{ensure as check}}\n",
-        "fn main() -> Int64 {\n",
+        "fn main() -> i64 {\n",
         "  let _ = Guards.errors.ensure(true, || \"error\")\n",
         "  let _ = validate(true, || \"error\")\n",
         "  let _ = check(true, || \"error\")\n",
@@ -667,13 +667,13 @@ fn source_reexports_keep_builtin_and_workspace_entries_distinct() {
 #[test]
 fn source_reexports_keep_nominal_type_identity() {
     let dir = tempdir().unwrap();
-    write(dir.path(), "helper.reml", "module Audit.Helper\npub type Token = new Int64\ntype Hidden = new Int64\npub fn original(value: Token) -> Token = value");
+    write(dir.path(), "helper.reml", "module Audit.Helper\npub type Token = new i64\ntype Hidden = new i64\npub fn original(value: Token) -> Token = value");
     write(
         dir.path(),
         "facade.reml",
         "module Audit.Facade\npub use package.Audit.Helper.Token as Ticket",
     );
-    write(dir.path(), "main.reml", "module Audit.App\nuse package.Audit.Facade.Ticket as LocalTicket\nuse package.Audit.Helper.{original}\nfn preserve(value: LocalTicket) -> LocalTicket = original(value)\nfn main() -> Int64 { let _ = preserve(LocalTicket(42)); 42 }");
+    write(dir.path(), "main.reml", "module Audit.App\nuse package.Audit.Facade.Ticket as LocalTicket\nuse package.Audit.Helper.{original}\nfn preserve(value: LocalTicket) -> LocalTicket = original(value)\nfn main() -> i64 { let _ = preserve(LocalTicket(42)); 42 }");
     let output = run(
         dir.path(),
         &[
@@ -712,9 +712,9 @@ fn source_reexports_keep_nominal_type_identity() {
         dir.path(),
         "main.reml",
         concat!(
-            "module Audit.App\nuse package.Audit.Helper as Owner\ntype Hidden = new Int\n",
+            "module Audit.App\nuse package.Audit.Helper as Owner\ntype Hidden = new int\n",
             "fn leak(value: Owner.Hidden) -> Hidden = value\n",
-            "fn main() -> Int { let _ = package.Audit.Helper.Hidden(0); 42 }",
+            "fn main() -> int { let _ = package.Audit.Helper.Hidden(0); 42 }",
         ),
     );
     let output = run(
@@ -739,8 +739,8 @@ fn reexported_types_and_trait_signatures_keep_the_defining_modules_length() {
         dir.path(),
         "origin.reml",
         "module origin\ncomptime let COUNT = 2\npub comptime let WIDTH = COUNT\n\
-         pub type alias Pair = Int[COUNT]\n\
-         pub trait Measure<T> { fn measure(value: Int[COUNT]) -> Int; }",
+         pub type alias Pair = int[COUNT]\n\
+         pub trait Measure<T> { fn measure(value: int[COUNT]) -> int; }",
     );
     write(
         dir.path(),
@@ -754,12 +754,12 @@ fn reexported_types_and_trait_signatures_keep_the_defining_modules_length() {
         "module main\nuse package.facade as Facade\n\
          use package.facade.Pair\nuse package.facade.Measure\n\
          comptime let COUNT = 3\n\
-         impl Measure<[Int; 2]> for [Int; 2] {\n\
-           fn measure(value: [Int; 2]) -> Int = value[1]\n\
+         impl Measure<[int; 2]> for [int; 2] {\n\
+           fn measure(value: [int; 2]) -> int = value[1]\n\
          }\n\
-         fn main() -> Int {\n\
+         fn main() -> int {\n\
            let pair: Pair = [40, 42]\n\
-           let row: [Int; Facade.WIDTH] = pair\n\
+           let row: [int; Facade.WIDTH] = pair\n\
            Measure.measure(row)\n\
          }",
     );
@@ -786,7 +786,7 @@ fn source_reexport_propagates_inferred_effects_through_a_public_caller() {
     write(
         dir.path(),
         "helper.reml",
-        "module Audit.Helper\npub fn answer() -> Int64 { let _ = println(\"origin\"); 42 }",
+        "module Audit.Helper\npub fn answer() -> i64 { let _ = println(\"origin\"); 42 }",
     );
     write(
         dir.path(),
@@ -796,12 +796,12 @@ fn source_reexport_propagates_inferred_effects_through_a_public_caller() {
     write(
         dir.path(),
         "bridge.reml",
-        "module Audit.Bridge\nuse package.Audit.Facade.inner\npub fn relay() -> Int64 = inner()",
+        "module Audit.Bridge\nuse package.Audit.Facade.inner\npub fn relay() -> i64 = inner()",
     );
     write(
         dir.path(),
         "main.reml",
-        "module Audit.App\nuse package.Audit.Bridge.relay\n@pure\nfn main() -> Int64 = relay()",
+        "module Audit.App\nuse package.Audit.Bridge.relay\n@pure\nfn main() -> i64 = relay()",
     );
     let output = run(
         dir.path(),
@@ -857,7 +857,7 @@ fn source_factory_generalizes_once_through_a_reexport_and_tracks_the_invocation(
                 dir.path(),
                 "main.reml",
                 &format!(
-                    "module Audit.App\n{import}\nfn main() -> Int64 !{{{effect}}} {{\n    let id = {call}\n    let number = id(40)\n    if id(true) then number + 2 else 0\n}}"
+                    "module Audit.App\n{import}\nfn main() -> i64 !{{{effect}}} {{\n    let id = {call}\n    let number = id(40)\n    if id(true) then number + 2 else 0\n}}"
                 ),
             );
             let mir_name = format!("{name}-{accepted}.json");
@@ -917,12 +917,12 @@ fn source_factory_propagates_effects_through_a_forwarding_definition() {
     write(
         dir.path(),
         "factory.reml",
-        "module Audit.Factory\npub fn make() -> fn(Int64) -> Int64 !{} = |value| { let _ = println(\"called\"); value }",
+        "module Audit.Factory\npub fn make() -> fn(i64) -> i64 !{} = |value| { let _ = println(\"called\"); value }",
     );
     write(
         dir.path(),
         "forward.reml",
-        "module Audit.Forward\nuse package.Audit.Factory.make\npub fn forward() -> fn(Int64) -> Int64 !{} = make()",
+        "module Audit.Forward\nuse package.Audit.Factory.make\npub fn forward() -> fn(i64) -> i64 !{} = make()",
     );
     for (bound, invokes, accepted) in [("", false, true), ("io", true, true), ("", true, false)] {
         let body = if invokes {
@@ -931,7 +931,7 @@ fn source_factory_propagates_effects_through_a_forwarding_definition() {
             "let _ = forward(); 42"
         };
         write(dir.path(), "main.reml", &format!(
-            "module Audit.App\nuse package.Audit.Forward.forward\nfn main() -> Int64 !{{{bound}}} {{ {body} }}"
+            "module Audit.App\nuse package.Audit.Forward.forward\nfn main() -> i64 !{{{bound}}} {{ {body} }}"
         ));
         let output = run(
             dir.path(),
@@ -974,7 +974,7 @@ fn source_factory_keeps_effectful_generators_monomorphic() {
     write(
         dir.path(),
         "main.reml",
-        "module Audit.App\nuse package.Audit.Factory.make\nfn main() -> Int64 !{io} { let id = make(); let _ = id(40); let _ = id(true); 42 }",
+        "module Audit.App\nuse package.Audit.Factory.make\nfn main() -> i64 !{io} { let id = make(); let _ = id(40); let _ = id(true); 42 }",
     );
     let output = run(
         dir.path(),
@@ -1006,8 +1006,8 @@ fn source_factory_propagates_unknown_effects_and_release_warnings() {
         dir.path(),
         "factory.reml",
         r#"module Audit.Factory
-pub fn opaque(source: fn(Int64) -> Int64) -> fn(Int64) -> Int64 !{} = |value| source(value)
-pub fn checked() -> fn(Int64) -> Int64 !{} = |value| Option.expect(Some(value), "missing")"#,
+pub fn opaque(source: fn(i64) -> i64) -> fn(i64) -> i64 !{} = |value| source(value)
+pub fn checked() -> fn(i64) -> i64 !{} = |value| Option.expect(Some(value), "missing")"#,
     );
     for (body, effects, code, status) in [
         (
@@ -1027,7 +1027,7 @@ pub fn checked() -> fn(Int64) -> Int64 !{} = |value| Option.expect(Some(value), 
             dir.path(),
             "main.reml",
             &format!(
-                "module Audit.App\nuse package.Audit.Factory.{{opaque, checked}}\nfn main() -> Int64 !{{{effects}}} {{ {body} }}"
+                "module Audit.App\nuse package.Audit.Factory.{{opaque, checked}}\nfn main() -> i64 !{{{effects}}} {{ {body} }}"
             ),
         );
         let output = run(
@@ -1064,12 +1064,12 @@ fn super_imports_use_the_declared_module_parents() {
     write(
         dir.path(),
         "different_filename.reml",
-        "module Audit.Helper\npub fn answer() -> Int64 = 42",
+        "module Audit.Helper\npub fn answer() -> i64 = 42",
     );
     write(
         dir.path(),
         "root_helper.reml",
-        "module root.Audit.Helper\npub fn answer() -> Int64 = 101",
+        "module root.Audit.Helper\npub fn answer() -> i64 = 101",
     );
     for (module, import, allowed) in [
         ("module Audit.App\n", "package.Audit.Helper", true),
@@ -1084,7 +1084,7 @@ fn super_imports_use_the_declared_module_parents() {
         write(
             dir.path(),
             "main.reml",
-            &format!("{module}use {import} as H\nfn main() -> Int64 = H.answer()"),
+            &format!("{module}use {import} as H\nfn main() -> i64 = H.answer()"),
         );
         let mir_path = dir.path().join("mir.json");
         if mir_path.exists() {
@@ -1135,7 +1135,7 @@ fn grouped_imports_are_checked_even_if_unused() {
     write(
         dir.path(),
         "helper.reml",
-        "module Audit.Helper\npub fn answer() -> Int64 = 42\nfn hidden() -> Int64 = 7\npub let scalar = 42",
+        "module Audit.Helper\npub fn answer() -> i64 = 42\nfn hidden() -> i64 = 7\npub let scalar = 42",
     );
     for (import, expected_code) in [
         ("package.Audit.Helper.{answer}", None),
@@ -1167,7 +1167,7 @@ fn grouped_imports_are_checked_even_if_unused() {
         write(
             dir.path(),
             "main.reml",
-            &format!("module Audit.App\nuse {import}\nfn main() -> Int64 = 42"),
+            &format!("module Audit.App\nuse {import}\nfn main() -> i64 = 42"),
         );
         let mir_path = dir.path().join("mir.json");
         if mir_path.exists() {
@@ -1202,12 +1202,12 @@ fn grouped_import_errors_point_to_the_importing_source() {
     write(
         dir.path(),
         "main.reml",
-        "module Audit.App\nfn main() -> Int = 42",
+        "module Audit.App\nfn main() -> int = 42",
     );
     write(
         dir.path(),
         "helper.reml",
-        "module Audit.Helper\npub fn item() -> Int = 0",
+        "module Audit.Helper\npub fn item() -> int = 0",
     );
     write(
         dir.path(),
@@ -1244,17 +1244,17 @@ fn grouped_static_imports_work_in_a_public_function_of_another_module() {
     write(
         dir.path(),
         "helper.reml",
-        "module Audit.Helper\npub fn answer() -> Int64 = 42",
+        "module Audit.Helper\npub fn answer() -> i64 = 42",
     );
     write(
         dir.path(),
         "wrapper.reml",
-        "module Audit.Wrapper\nuse package.Audit.Helper.{answer as imported}\npub fn answer() -> Int64 = imported()",
+        "module Audit.Wrapper\nuse package.Audit.Helper.{answer as imported}\npub fn answer() -> i64 = imported()",
     );
     write(
         dir.path(),
         "main.reml",
-        "module Audit.App\nuse package.Audit.Wrapper.{answer}\nfn main() -> Int64 = answer()",
+        "module Audit.App\nuse package.Audit.Wrapper.{answer}\nfn main() -> i64 = answer()",
     );
     let output = run(
         dir.path(),
@@ -1284,23 +1284,23 @@ fn imported_generic_signature_binds_associated_type_from_selected_impl() {
         dir.path(),
         "helper.reml",
         r#"module Helper
-pub fn preview<C>(builder: C) -> Option<via(Collector<Int, Int> for C)::Error>
-where C: Collector<Int, Int> { None }
+pub fn preview<C>(builder: C) -> Option<via(Collector<int, int> for C)::Error>
+where C: Collector<int, int> { None }
 "#,
     );
     let main = r#"module Main
 use package.Helper.preview
-type LocalCollector = new Str
-impl Collector<Int, Int> for LocalCollector {
+type LocalCollector = new string
+impl Collector<int, int> for LocalCollector {
   type Error = CollectError
   fn create() -> LocalCollector = LocalCollector("")
-  fn with_capacity(capacity: Int) -> LocalCollector !{mem} = LocalCollector("")
-  fn reserve(self: LocalCollector, additional: Int) -> Result<Unit, CollectError> !{mut, mem} = Ok(())
-  fn push(self: LocalCollector, value: Int) -> Result<Unit, CollectError> !{mut} = Ok(())
-  fn finish(self: LocalCollector) -> Int = 42
-  fn into_inner(self: LocalCollector) -> Int = 42
+  fn with_capacity(capacity: int) -> LocalCollector !{mem} = LocalCollector("")
+  fn reserve(self: LocalCollector, additional: int) -> Result<Unit, CollectError> !{write, mem} = Ok(())
+  fn push(self: LocalCollector, value: int) -> Result<Unit, CollectError> !{write} = Ok(())
+  fn finish(self: LocalCollector) -> int = 42
+  fn into_inner(self: LocalCollector) -> int = 42
 }
-fn main() -> Int {
+fn main() -> int {
   let result: Option<CollectError> = preview(LocalCollector(""))
   42
 }
@@ -1333,12 +1333,12 @@ fn source_failure_keeps_input_order_and_precedes_trait_lock_read() {
     write(
         dir.path(),
         "main.reml",
-        "module main\nfn main() -> Int64 { 42 }",
+        "module main\nfn main() -> i64 { 42 }",
     );
     write(
         dir.path(),
         "bad.reml",
-        "module bad\npub fn broken() -> Int64 {",
+        "module bad\npub fn broken() -> i64 {",
     );
     for flag in [false, true] {
         let mut options = vec![
@@ -1379,7 +1379,7 @@ fn warnings_in_source_modules_point_to_the_defining_file() {
     write(
         dir.path(),
         "main.reml",
-        "module main\nfn main() -> Int64 { 42 }",
+        "module main\nfn main() -> i64 { 42 }",
     );
     write(
         dir.path(),
@@ -1408,7 +1408,7 @@ fn source_modules_attribute_initializers_to_the_defining_file() {
     write(
         dir.path(),
         "main.reml",
-        "module Main\nuse package.Helper.value\nlet result = value\nfn main() -> Int64 { result }",
+        "module Main\nuse package.Helper.value\nlet result = value\nfn main() -> i64 { result }",
     );
     write(
         dir.path(),
@@ -1448,11 +1448,11 @@ fn source_modules_attribute_initializers_to_the_defining_file() {
 #[test]
 fn source_header_is_required_even_in_parse_only() {
     let dir = tempdir().unwrap();
-    write(dir.path(), "main.reml", "fn main() -> Int64 { 42 }");
+    write(dir.path(), "main.reml", "fn main() -> i64 { 42 }");
     write(
         dir.path(),
         "headerless.reml",
-        "pub fn answer() -> Int64 { 42 }",
+        "pub fn answer() -> i64 { 42 }",
     );
     for options in [
         vec!["--source-module", "headerless.reml"],
@@ -1468,11 +1468,11 @@ fn source_header_is_required_even_in_parse_only() {
 #[test]
 fn parse_only_validates_additional_modules_and_skips_trait_lock_and_mir() {
     let dir = tempdir().unwrap();
-    write(dir.path(), "main.reml", "fn main() -> Int64 { 42 }");
+    write(dir.path(), "main.reml", "fn main() -> i64 { 42 }");
     write(
         dir.path(),
         "helper.reml",
-        "module helper\npub fn answer() -> Int64 { 42 }",
+        "module helper\npub fn answer() -> i64 { 42 }",
     );
     let output = run(
         dir.path(),
@@ -1501,12 +1501,12 @@ fn duplicate_modules_and_missing_entry_header_still_fail_closed() {
     write(
         dir.path(),
         "main.reml",
-        "module main\nfn main() -> Int64 { 42 }",
+        "module main\nfn main() -> i64 { 42 }",
     );
     write(
         dir.path(),
         "helper.reml",
-        "module helper\npub fn answer() -> Int64 { 42 }",
+        "module helper\npub fn answer() -> i64 { 42 }",
     );
     failure(
         run(
@@ -1520,7 +1520,7 @@ fn duplicate_modules_and_missing_entry_header_still_fail_closed() {
         ),
         "helper",
     );
-    write(dir.path(), "main.reml", "fn main() -> Int64 { 42 }");
+    write(dir.path(), "main.reml", "fn main() -> i64 { 42 }");
     failure(
         run(dir.path(), &["--source-module", "helper.reml"]),
         "language.module.entry_header_missing: main.reml の先頭で `module app.math`",

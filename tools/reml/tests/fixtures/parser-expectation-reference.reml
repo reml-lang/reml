@@ -2,7 +2,7 @@ use std.collections.list as List
 use std.parse as Parse
 use std.tools.test as Test
 
-fn refused<T>(result: Result<T, Diagnostic>, message: Str) -> Bool {
+fn refused<T>(result: Result<T, Diagnostic>, message: string) -> bool {
   match result with
     | Ok(_) -> {
         let _ = println("expected failure: {message}")
@@ -17,7 +17,7 @@ fn refused<T>(result: Result<T, Diagnostic>, message: Str) -> Bool {
         }
 }
 
-fn passed<T>(result: Result<T, Diagnostic>) -> Bool {
+fn passed<T>(result: Result<T, Diagnostic>) -> bool {
   match result with
     | Ok(_) -> true
     | Err(error) -> {
@@ -28,7 +28,7 @@ fn passed<T>(result: Result<T, Diagnostic>) -> Bool {
 
 fn parser_conditions() -> Result<Unit, Diagnostic> {
   let location = try Test.at.offset(0)
-  let matcher: TestMatcher<Str> = Test.matcher.any()
+  let matcher: TestMatcher<string> = Test.matcher.any()
   let span = try Test.expectation.ast_span(matcher, 0, 0)
   let recoveries = try Test.expectation.metrics(matcher, 0)
   let error = Test.error_expectation("parser.syntax.error", Some(location), None)
@@ -40,14 +40,14 @@ fn parser_conditions() -> Result<Unit, Diagnostic> {
   Test.test_parser(Parse.ok("actual"), cases)
 }
 
-fn golden(ast: Str) -> Result<Unit, Diagnostic> {
+fn golden(ast: string) -> Result<Unit, Diagnostic> {
   let fixture = Test.golden_case("reference", "parser.input", ast, "parser.error")
-  let expectation: ParserExpectation<Str> = Test.expectation.golden(fixture)
+  let expectation: ParserExpectation<string> = Test.expectation.golden(fixture)
   Test.test_parser(Parse.ok("actual"), List.singleton(Test.case("golden", "ignored", expectation)))
 }
 
-fn main() -> Int {
-  let matcher: TestMatcher<Str> = Test.matcher.any()
+fn main() -> int {
+  let matcher: TestMatcher<string> = Test.matcher.any()
   let invalid = refused(Test.at.offset(-1), "期待位置") &&
     refused(Test.expectation.ast_span(matcher, -1, 2), "期待範囲") &&
     refused(Test.expectation.ast_span(matcher, 0, -1), "期待範囲") &&

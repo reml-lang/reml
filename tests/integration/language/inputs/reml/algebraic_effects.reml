@@ -3,14 +3,14 @@ module samples.language_impl_samples.algebraic_effects
 use builtin.std.tools.test as Test
 
 /// State/Except/Chooseのoperationと単一handler境界を実行する小言語。
-effect State : state { operation get : Unit -> Int }
-effect Except : error { operation raise : Str -> Never }
-effect Choose : choice { operation choose : (Int, Int) -> Int }
+effect State : state { operation get : Unit -> int }
+effect Except : error { operation raise : string -> Never }
+effect Choose : choice { operation choose : (int, int) -> int }
 
-type Expr = | Lit(Int) | Add(Expr, Expr) | Div(Expr, Expr) | Get | Pick(Int, Int) | Fail(Str)
-type EvalOutcome = | Value(Int) | DivisionByZero | ExplicitFailure
+type Expr = | Lit(int) | Add(Expr, Expr) | Div(Expr, Expr) | Get | Pick(int, int) | Fail(string)
+type EvalOutcome = | Value(int) | DivisionByZero | ExplicitFailure
 
-fn eval_state(expr: Expr) -> Int {
+fn eval_state(expr: Expr) -> int {
   match expr with
   | Lit(value) -> value
   | Add(left, right) -> eval_state(left) + eval_state(right)
@@ -20,7 +20,7 @@ fn eval_state(expr: Expr) -> Int {
   | Fail(_) -> 0
 }
 
-fn eval_choose(expr: Expr) -> Int {
+fn eval_choose(expr: Expr) -> int {
   match expr with
   | Lit(value) -> value
   | Add(left, right) -> eval_choose(left) + eval_choose(right)
@@ -30,19 +30,19 @@ fn eval_choose(expr: Expr) -> Int {
   | Fail(_) -> 0
 }
 
-fn run_state(expr: Expr, initial: Int) -> Int =
+fn run_state(expr: Expr, initial: int) -> int =
   handle eval_state(expr) with handler State {
     operation get(resume) { resume(initial) }
     return value { value }
   }
 
-fn run_choose_left(expr: Expr) -> Int =
+fn run_choose_left(expr: Expr) -> int =
   handle eval_choose(expr) with handler Choose {
     operation choose(left, _, resume) { resume(left) }
     return value { value }
   }
 
-fn run_choose_right(expr: Expr) -> Int =
+fn run_choose_right(expr: Expr) -> int =
   handle eval_choose(expr) with handler Choose {
     operation choose(_, right, resume) { resume(right) }
     return value { value }
@@ -57,12 +57,12 @@ fn eval_checked(expr: Expr) -> EvalOutcome {
   | Expr.Get -> Value(0)
   | Pick(_, _) -> Value(0)
 }
-fn is_zero(expr: Expr) -> Bool = match expr with | Lit(value) -> value == 0 | _ -> false
+fn is_zero(expr: Expr) -> bool = match expr with | Lit(value) -> value == 0 | _ -> false
 
-fn is_division_error(expr: Expr) -> Bool = match eval_checked(expr) with | EvalOutcome.DivisionByZero -> true | _ -> false
-fn is_explicit_error(expr: Expr) -> Bool = match eval_checked(expr) with | EvalOutcome.ExplicitFailure -> true | _ -> false
+fn is_division_error(expr: Expr) -> bool = match eval_checked(expr) with | EvalOutcome.DivisionByZero -> true | _ -> false
+fn is_explicit_error(expr: Expr) -> bool = match eval_checked(expr) with | EvalOutcome.ExplicitFailure -> true | _ -> false
 
-fn main() -> Int {
+fn main() -> int {
   if run_state(Add(Get, Lit(5)), 7) != 12 then Test.fail("effects state failed")
   else if run_choose_left(Add(Pick(10, 20), Lit(1))) != 11 then Test.fail("effects choose left failed")
   else if run_choose_right(Add(Pick(10, 20), Lit(1))) != 21 then Test.fail("effects choose right failed")

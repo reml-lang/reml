@@ -1,6 +1,6 @@
 use std.collections.buffer as Work
 
-effect Gate : state { operation get : Unit -> Int }
+effect Gate : state { operation get : Unit -> int }
 
 fn read(element: &Slot<int>, _marker: int) -> int = element.value
 

@@ -22,12 +22,12 @@ fn checked_factory_result_is_generalized_without_repeating_the_call() {
     for factory in [
         "fn factory<T>() -> fn(T) -> T = |value| value",
         "fn factory<T>() -> fn(T) -> T { var ready = false; ready = true; let id = |value| if ready then value else value; id }",
-        "fn factory<T>(ready: Bool = true) -> fn(T) -> T = if ready then |value| value else |value| value",
+        "fn factory<T>(ready: bool = true) -> fn(T) -> T = if ready then |value| value else |value| value",
     ] {
         let call = if factory.contains("ready: Bool") { "factory(true)" } else { "factory()" };
         let source = format!(
-            "fn main() -> Int {{ let id = {call}; let another_id = id; \
-             let as_int: fn(Int) -> Int = another_id; let number = as_int(40); \
+            "fn main() -> int {{ let id = {call}; let another_id = id; \
+             let as_int: fn(int) -> int = another_id; let number = as_int(40); \
              if another_id(true) then number + 2 else 0 }}\n{factory}"
         );
         let parsed = ParserDriver::parse(&source);
@@ -71,15 +71,15 @@ fn factory_generalization_keeps_effects_and_shared_state_monomorphic() {
     for (setup, factory, binding) in [
         ("", "fn factory<T>() -> fn(T) -> T { println(\"creating\"); |value| value }", "let id = factory()"),
         ("", "fn factory<T>() -> fn(T) -> T = |value| value", "var id = factory()"),
-        ("", "fn factory<T>() -> fn(T) -> T = |value| value", "let id: fn(Int) -> Int = factory()"),
-        ("", "fn factory<T>(ready: Bool = { println(\"default\"); true }) -> fn(T) -> T = if ready then |value| value else |value| value", "let id = factory()"),
+        ("", "fn factory<T>() -> fn(T) -> T = |value| value", "let id: fn(int) -> int = factory()"),
+        ("", "fn factory<T>(ready: bool = { println(\"default\"); true }) -> fn(T) -> T = if ready then |value| value else |value| value", "let id = factory()"),
         (
             "",
             "fn factory<T>(state: Slot<Option<T>>) -> fn(T) -> T = |value| { state.value = Some(value); value }",
             "let state = Slot(None); let id = factory(state)",
         ),
     ] {
-        let source = format!("{setup}\n{factory}\nfn main() -> Int {{ {binding}; let _ = id(40); let _ = id(true); 42 }}");
+        let source = format!("{setup}\n{factory}\nfn main() -> int {{ {binding}; let _ = id(40); let _ = id(true); 42 }}");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{source}: {:?}", parsed.diagnostics);
         let report =
@@ -96,16 +96,16 @@ fn explicitly_quantified_factory_results_are_instantiated_at_each_call() {
     for source in [
         "fn same<T>(value: T) -> T = value
          fn factory() -> fn<T>(T) -> T = |value| same(value)
-         fn main() -> Int { let id = factory(); let number = id(40); if id(true) then number + 2 else 0 }",
+         fn main() -> int { let id = factory(); let number = id(40); if id(true) then number + 2 else 0 }",
         "fn factory<T>(base: T) -> fn<U>(U) -> (T, U) = |value| (base, value)
-         fn main() -> Int { let pair = factory(40); let (_, flag) = pair(true); let (base, offset) = pair(2); if flag then base + offset else 0 }",
+         fn main() -> int { let pair = factory(40); let (_, flag) = pair(true); let (base, offset) = pair(2); if flag then base + offset else 0 }",
         "fn factory<T>(base: T) -> fn<T>(T) -> T = |value| value
-         fn main() -> Int { let id = factory(false); if id(true) then id(42) else 0 }",
+         fn main() -> int { let id = factory(false); if id(true) then id(42) else 0 }",
         "fn factory() -> fn<T>(T) -> T { return |value| value }
-         fn apply(id: fn<U>(U) -> U) -> Int { if id(true) then id(42) else 0 }
-         fn main() -> Int = apply(factory())",
+         fn apply(id: fn<U>(U) -> U) -> int { if id(true) then id(42) else 0 }
+         fn main() -> int = apply(factory())",
         "type alias Identity = fn<U>(U) -> U
-         fn main() -> Int { let id: Identity = |value| value; if id(true) then id(42) else 0 }",
+         fn main() -> int { let id: Identity = |value| value; if id(true) then id(42) else 0 }",
     ] {
         let parsed = ParserDriver::parse(source);
         assert!(parsed.diagnostics.is_empty(), "{source}: {:?}", parsed.diagnostics);
@@ -134,7 +134,7 @@ fn explicitly_quantified_factory_results_reject_fixed_types_and_shared_state() {
     for source in [
         "fn factory() -> fn<T>(T) -> T = |value| 42",
         "fn factory<T>(base: T) -> fn<T>(T) -> T = |value| base",
-        "fn factory(ready: Bool) -> fn<T>(T) -> T {
+        "fn factory(ready: bool) -> fn<T>(T) -> T {
              if ready then { return |value| 42 }
              |value| value
          }",
@@ -194,7 +194,7 @@ fn returned_callable_effects_distinguish_creation_and_invocation() {
             Some("effects.contract.mismatch"),
         ),
     ] {
-        let source = format!("{factory}\nfn main() -> Int64 !{{{bound}}} {{ {body} }}");
+        let source = format!("{factory}\nfn main() -> i64 !{{{bound}}} {{ {body} }}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -228,15 +228,15 @@ fn returned_callable_effects_distinguish_creation_and_invocation() {
 #[test]
 fn returned_callable_effects_follow_alternative_returns_and_wrappers() {
     let factory = r#"
-        fn log(value: Int64) -> Int64 { println("called"); value }
-        fn factory(ready: Bool) -> fn(Int64) -> Int64 !{} {
+        fn log(value: i64) -> i64 { println("called"); value }
+        fn factory(ready: bool) -> fn(i64) -> i64 !{} {
             if ready then { return log }
             let id = |value| value
             id
         }
-        fn forward() -> fn(Int64) -> Int64 !{} = factory(true)
+        fn forward() -> fn(i64) -> i64 !{} = factory(true)
         let module_callback = forward()
-        fn invoke() -> Int64 {
+        fn invoke() -> i64 {
             let first = forward()
             let same = first
             same(42)
@@ -248,7 +248,7 @@ fn returned_callable_effects_follow_alternative_returns_and_wrappers() {
         ("!{io} = module_callback(42)", true),
         ("!{} = module_callback(42)", false),
     ] {
-        let source = format!("{factory}\nfn main() -> Int64 {main}");
+        let source = format!("{factory}\nfn main() -> i64 {main}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -288,12 +288,12 @@ fn returned_callable_effects_follow_alternative_returns_and_wrappers() {
 #[test]
 fn returned_callable_effects_follow_captured_immutable_functions() {
     let source = r#"
-        fn log(value: Int64) -> Int64 { println("called"); value }
-        fn factory() -> fn(Int64) -> Int64 !{} {
+        fn log(value: i64) -> i64 { println("called"); value }
+        fn factory() -> fn(i64) -> i64 !{} {
             let captured = log
             |value| captured(value)
         }
-        fn main() -> Int64 !{io} = factory()(42)
+        fn main() -> i64 !{io} = factory()(42)
     "#;
     let parsed = ParserDriver::parse(source);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -304,12 +304,12 @@ fn returned_callable_effects_follow_captured_immutable_functions() {
 #[test]
 fn returned_callable_effects_remain_unproven_for_opaque_values() {
     for (factory, main) in [
-        ("fn factory(source: fn(Int64) -> Int64) -> fn(Int64) -> Int64 !{} = |value| source(value)",
+        ("fn factory(source: fn(i64) -> i64) -> fn(i64) -> i64 !{} = |value| source(value)",
          "let call = factory(|value| value); call(42)"),
-        ("fn factory() -> fn(Int64) -> Int64 !{} = |value| value",
+        ("fn factory() -> fn(i64) -> i64 !{} = |value| value",
          "var call = factory(); call = |value| { println(\"dynamic\"); value }; call(42)"),
     ] {
-        let source = format!("{factory}\nfn main() -> Int64 !{{}} {{ {main} }}");
+        let source = format!("{factory}\nfn main() -> i64 !{{}} {{ {main} }}");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{source}: {:?}", parsed.diagnostics);
         let report =
@@ -326,7 +326,7 @@ fn tuple_and_record_destructuring_preserve_generalized_function_types() {
         "let { id, .. } = { id: |value| value, ignored: 0 }",
     ] {
         let source = format!(
-            "fn main() -> Int !{{}} {{ {binding}; let number = id(40); if id(true) then number + 2 else 0 }}"
+            "fn main() -> int !{{}} {{ {binding}; let number = id(40); if id(true) then number + 2 else 0 }}"
         );
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -346,7 +346,7 @@ fn effect_bounds_follow_functions_destructured_from_literals() {
         "let (report, _) = (|| { println(\"called\"); 42 }, 0)",
         "let {report, ..} = {report: || { println(\"called\"); 42 }, ignored: 0}",
     ] {
-        let source = format!("fn main() -> Int !{{}} {{ {binding}; report() }}");
+        let source = format!("fn main() -> int !{{}} {{ {binding}; report() }}");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let report =
@@ -365,7 +365,7 @@ fn destructuring_keeps_shared_slot_types_monomorphic() {
     ] {
         for (call, can_publish) in [("store(42)", true), ("store(true)", false)] {
             let source = format!(
-                "fn main() -> Int {{ \
+                "fn main() -> int {{ \
                  let state = Slot(None); let other = std.collections.slot.share(state); \
                  {binding}; other.value = Some(42); let _ = {call}; 42 }}"
             );
@@ -389,11 +389,11 @@ fn destructuring_keeps_shared_slot_types_monomorphic() {
 #[test]
 fn record_update_and_record_match_survive_formatting() {
     for source in [
-        "fn main()->int{let x=40;let a={x:0,y:1};let b=a with{x,y:2,};b.x+b.y}",
-        "fn main()->int{let x=42;match {x:0} with {x} with {x: value} -> value}",
-        "fn main()->Int{let original={x:0,y:2};var current=original;current=current with{x:40,}; current.x+original.x+current.y}",
-        "fn main() -> Int = match {x: 0} with {x: 42} with {x: value} as whole when value > 0 -> whole.x | _ -> 0",
-        "fn main() -> Int = (match {x: 42} with {x: _, ..} -> 42)",
+        "fn main()->int{let x=40;let a={x:0,y:1};let b={ ..a, x,y:2, };b.x+b.y}",
+        "fn main()->int{let x=42;match { ..{x:0}, x } with | {x: value} -> value}",
+        "fn main()->int{let original={x:0,y:2};var current=original;current={ ..current, x:40, }; current.x+original.x+current.y}",
+        "fn main() -> int = match { ..{x: 0}, x: 42 } with | {x: value} as whole when value > 0 -> whole.x | _ -> 0",
+        "fn main() -> int = (match {x: 42} with | {x: _, ..} -> 42)",
     ] {
         let formatted = reml_fmt::format_document_text(source);
         for input in [source, formatted.as_str()] {
@@ -411,33 +411,33 @@ fn record_update_and_record_match_survive_formatting() {
 #[test]
 fn record_update_rejects_invalid_fields_and_hidden_representation() {
     for (source, code) in [
-        ("fn main() = {x: 0} with {x}", "language.scope.unresolved_ident"),
-        ("fn main() { let y = 1; {x: 0} with {y} }", "type.record.update.unknown_field"),
-        ("fn main() { let x = 1; {x: 0} with {x, x: 2} }", "type.record.update.duplicate_field"),
-        ("fn main() { let x = true; {x: 0} with {x} }", "type.mismatch"),
+        ("fn main() = { ..{x: 0}, x }", "language.scope.unresolved_ident"),
+        ("fn main() { let y = 1; { ..{x: 0}, y } }", "type.record.update.unknown_field"),
+        ("fn main() { let x = 1; { ..{x: 0}, x, x: 2 } }", "type.record.update.duplicate_field"),
+        ("fn main() { let x = true; { ..{x: 0}, x } }", "type.mismatch"),
         (
-            "fn main() { let nanos = 0; std.time.duration.from_millis(1) with {nanos} }",
+            "fn main() { let nanos = 0; { ..std.time.duration.from_millis(1), nanos } }",
             "type.record.update.not_record",
         ),
         (
-            "fn main() -> Int = 42 with {x: 1}",
+            "fn main() -> int = { ..42, x: 1 }",
             "type.record.update.not_record",
         ),
         (
-            "type Wrapped = new {x: Int}\nfn update(value: Wrapped) -> Wrapped = value with {x: 0}",
+            "type Wrapped = new {x: int}\nfn update(value: Wrapped) -> Wrapped = { ..value, x: 0 }",
             "type.record.update.not_record",
         ),
         (
-            "fn main() = {x: 42} with {unknown: 1}",
+            "fn main() = { ..{x: 42}, unknown: 1 }",
             "type.record.update.unknown_field",
         ),
         (
-            "fn main() = {x: 42} with {x: 1, x: 2}",
+            "fn main() = { ..{x: 42}, x: 1, x: 2 }",
             "type.record.update.duplicate_field",
         ),
-        ("fn main() = {x: 42} with {x: true}", "type.mismatch"),
+        ("fn main() = { ..{x: 42}, x: true }", "type.mismatch"),
         (
-            "fn main() -> {x: Int} !{} = {x: 0} with {x: { println(\"update\"); 42 }}",
+            "fn main() -> {x: int} !{} = { ..{x: 0}, x: { println(\"update\"); 42 } }",
             "effects.contract.mismatch",
         ),
     ] {
@@ -461,7 +461,7 @@ fn record_update_rejects_invalid_fields_and_hidden_representation() {
 #[test]
 fn pipe_placeholder_diagnostic_shows_an_explicit_lambda() {
     for call in ["add(_, 2)", "add(2, _)", "add(amount: _)"] {
-        let source = format!("fn main() -> Int = 40 |> {call}");
+        let source = format!("fn main() -> int = 40 |> {call}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed
@@ -472,27 +472,27 @@ fn pipe_placeholder_diagnostic_shows_an_explicit_lambda() {
             parsed.diagnostics
         );
     }
-    let parsed = ParserDriver::parse("fn main() -> Int = 0 |> (|_| 42)");
+    let parsed = ParserDriver::parse("fn main() -> int = 0 |> (|_| 42)");
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
 }
 
 #[test]
 fn statement_boundaries_and_tail_values_survive_formatting() {
     for (source, statement_count, has_tail, valid) in [
-        ("fn main() -> Int { 42 }", 1, true, true),
-        ("fn main() -> Int { 42\n}", 1, true, true),
+        ("fn main() -> int { 42 }", 1, true, true),
+        ("fn main() -> int { 42\n}", 1, true, true),
         ("fn main() -> Unit { 42; }", 1, false, true),
-        ("fn main() -> Int { 42; }", 1, false, false),
-        ("fn main() -> Int { return 42; }", 1, false, true),
-        ("fn main() -> Int { 20\n(42)\n}", 2, true, true),
-        ("fn main() -> Int { 20\n[1,2]\n42\n}", 3, true, true),
-        ("fn main() -> Int { 20\n-2\n42\n}", 3, true, true),
-        ("fn main() -> Int { 20 /*\n*/ -2\n42\n}", 3, true, true),
-        ("fn main() -> Int { 20\r\n-2\r\n42\r\n}", 3, true, true),
-        ("fn main() -> Int { (44\n-2) }", 1, true, true),
-        ("fn main() -> Int { 20 +\n22 }", 1, true, true),
-        ("fn main() -> Int { 42\n|> (|n| n) }", 1, true, true),
-        ("fn main() -> Int { (42, 0)\n.0 }", 1, true, true),
+        ("fn main() -> int { 42; }", 1, false, false),
+        ("fn main() -> int { return 42; }", 1, false, true),
+        ("fn main() -> int { 20\n(42)\n}", 2, true, true),
+        ("fn main() -> int { 20\n[1,2]\n42\n}", 3, true, true),
+        ("fn main() -> int { 20\n-2\n42\n}", 3, true, true),
+        ("fn main() -> int { 20 /*\n*/ -2\n42\n}", 3, true, true),
+        ("fn main() -> int { 20\r\n-2\r\n42\r\n}", 3, true, true),
+        ("fn main() -> int { (44\n-2) }", 1, true, true),
+        ("fn main() -> int { 20 +\n22 }", 1, true, true),
+        ("fn main() -> int { 42\n|> (|n| n) }", 1, true, true),
+        ("fn main() -> int { (42, 0)\n.0 }", 1, true, true),
         ("fn main() -> Unit { 42; let value = 0 }", 2, false, true),
     ] {
         let formatted = reml_fmt::format_document_text(source);
@@ -525,10 +525,10 @@ fn statement_boundaries_and_tail_values_survive_formatting() {
     }
 
     for invalid in [
-        "fn main() -> Int { 20\n+22 }",
-        "fn main() -> Int { 42\n/2 }",
-        "fn main() -> Int { let value = 42 value }",
-        "fn main() -> Int { var value = 42\nvalue\n= 0\nvalue }",
+        "fn main() -> int { 20\n+22 }",
+        "fn main() -> int { 42\n/2 }",
+        "fn main() -> int { let value = 42 value }",
+        "fn main() -> int { var value = 42\nvalue\n= 0\nvalue }",
     ] {
         let parsed = ParserDriver::parse(invalid);
         assert!(!parsed.diagnostics.is_empty(), "{invalid:?}");
@@ -538,21 +538,21 @@ fn statement_boundaries_and_tail_values_survive_formatting() {
 #[test]
 fn yield_checks_the_generator_return_type_in_its_own_scope() {
     for (source, violation) in [
-        ("fn numbers() -> Generator<Int> { yield 40; yield 2 }", None),
+        ("fn numbers() -> Generator<int> { yield 40; yield 2 }", None),
         (
-            "fn numbers() -> Generator<Bool> { yield 42 }",
+            "fn numbers() -> Generator<bool> { yield 42 }",
             Some("type.mismatch"),
         ),
         (
-            "fn numbers() -> Int { yield 42; 42 }",
+            "fn numbers() -> int { yield 42; 42 }",
             Some("type.mismatch"),
         ),
         (
-            "fn main() -> Int { let generate = || { yield 42 }; 42 }",
+            "fn main() -> int { let generate = || { yield 42 }; 42 }",
             None,
         ),
         (
-            "fn main() -> Int { let pending = async { yield 42 }; 42 }",
+            "fn main() -> int { let pending = async { yield 42 }; 42 }",
             Some("effects.handler.invalid_yield_context"),
         ),
     ] {
@@ -591,10 +591,10 @@ fn yield_checks_the_generator_return_type_in_its_own_scope() {
 #[test]
 fn explicit_trait_arguments_select_the_receiver_convention() {
     let source = r#"
-trait Measure<T> { fn measure(value: T) -> Int }
-impl Measure<Int> for Int { fn measure(value: Int) -> Int = value }
-impl Measure<Bool> for Int { fn measure(value: Bool) -> Int = if value then 22 else 0 }
-fn main() -> Int = via(Measure<Int> for Int)::measure(20) + via(Measure<Bool> for Int)::measure(true)
+trait Measure<T> { fn measure(value: T) -> int }
+impl Measure<int> for int { fn measure(value: int) -> int = value }
+impl Measure<bool> for int { fn measure(value: bool) -> int = if value then 22 else 0 }
+fn main() -> int = via(Measure<int> for int)::measure(20) + via(Measure<bool> for int)::measure(true)
 "#;
     let parsed = ParserDriver::parse(source);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -622,7 +622,7 @@ fn explicit_generic_parameters_keep_their_identity_in_the_body() {
         ("fn bad<T>(value: T) -> T { return 42 }", false),
         ("fn bad<A, B>(first: A, second: B) -> A = second", false),
         (
-            "fn id<T>(value: T) -> T = value\nfn main() -> Int = if id(true) then id(42) else 0",
+            "fn id<T>(value: T) -> T = value\nfn main() -> int = if id(true) then id(42) else 0",
             true,
         ),
         (
@@ -662,7 +662,7 @@ fn explicit_generic_parameters_keep_their_identity_in_the_body() {
 fn match_arm_alias_uses_the_scrutinee_type() {
     for (body, valid) in [("whole + 41", false), ("if whole then 42 else 0", true)] {
         let source =
-            format!("fn main() -> Int = match true with | _ as whole when true -> {body} | _ -> 0");
+            format!("fn main() -> int = match true with | _ as whole when true -> {body} | _ -> 0");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let report =
@@ -680,19 +680,19 @@ fn match_arm_alias_uses_the_scrutinee_type() {
 #[test]
 fn value_bindings_require_patterns_that_cover_the_value_type() {
     for (source, refutable) in [
-        ("let Some(value): Option<Int> = None\nfn main() -> Int = value", true),
-        ("fn take(input: Option<Int>) -> Int { let Some(value) = input; value }", true),
-        ("fn take(input: Option<Int>) -> Int { var Some(value) = input; value }", true),
-        ("fn take(input: (Int, Option<Int>)) -> Int { let (offset, Some(value)) = input; offset + value }", true),
-        ("fn take(input: List<Int>) -> Int { let [value] = input; value }", true),
-        ("fn take(input: [Int; 1]) -> Int { let [42] = input; 42 }", true),
-        ("type Wrapped = | Wrapped(Bool)\nfn take(input: Wrapped) -> Int { let Wrapped(true) = input; 42 }", true),
-        ("type Wrapped = | Wrapped(Int)\nfn take(input: Wrapped) -> Int { let Wrapped(value) = input; value }", false),
-        ("fn take(input: [Int; 1]) -> Int { let [value] = input; value }", false),
-        ("fn take(input: List<Int>) -> Int { let [..] = input; 42 }", false),
-        ("fn take(input: (Bool, Int)) -> Int { let (true | false, value) = input; value }", false),
-        ("fn take(input: ({answer: Int, unused: Int}, Int)) -> Int { let ({answer, ..}, offset) = input; answer + offset }", false),
-        ("fn take(input: Option<Int>) -> Int = match input with | Some(value) -> value | Option.None -> 42", false),
+        ("let Some(value): Option<int> = None\nfn main() -> int = value", true),
+        ("fn take(input: Option<int>) -> int { let Some(value) = input; value }", true),
+        ("fn take(input: Option<int>) -> int { var Some(value) = input; value }", true),
+        ("fn take(input: (int, Option<int>)) -> int { let (offset, Some(value)) = input; offset + value }", true),
+        ("fn take(input: List<int>) -> int { let [value] = input; value }", true),
+        ("fn take(input: [int; 1]) -> int { let [42] = input; 42 }", true),
+        ("type Wrapped = | Wrapped(bool)\nfn take(input: Wrapped) -> int { let Wrapped(true) = input; 42 }", true),
+        ("type Wrapped = | Wrapped(int)\nfn take(input: Wrapped) -> int { let Wrapped(value) = input; value }", false),
+        ("fn take(input: [int; 1]) -> int { let [value] = input; value }", false),
+        ("fn take(input: List<int>) -> int { let [..] = input; 42 }", false),
+        ("fn take(input: (bool, int)) -> int { let (true | false, value) = input; value }", false),
+        ("fn take(input: ({answer: int, unused: int}, int)) -> int { let ({answer, ..}, offset) = input; answer + offset }", false),
+        ("fn take(input: Option<int>) -> int = match input with | Some(value) -> value | Option.None -> 42", false),
     ] {
         let parsed = ParserDriver::parse(source);
         assert!(parsed.diagnostics.is_empty(), "{source}: {:?}", parsed.diagnostics);
@@ -705,15 +705,15 @@ fn value_bindings_require_patterns_that_cover_the_value_type() {
 #[test]
 fn fixed_array_lengths_are_checked_when_the_value_changes_context() {
     for source in [
-        "fn main() -> Int { let xs: [Int; 2] = [1, 2, 3]; xs[0] }",
-        "fn main() -> Int { let xs: [Int; 2] = []; 42 }",
-        "fn use_it(xs: [Int; 2]) -> Int = xs[0]\nfn main() -> Int = use_it([1, 2, 3])",
-        "fn use_it(xs: [Int; 2]) -> Int = xs[0]\nfn main() -> Int { let ys: [Int; 3] = [1, 2, 3]; use_it(ys) }",
-        "fn use_it(xs: [Int; 2]) -> Int = xs[0]\nfn main() -> Int { let ys = [1, 2, 3]; use_it(ys) }",
-        "fn use_it(xs: List<Int>) -> Int = xs[0]\nfn main() -> Int { let ys: [Int; 2] = [1, 2]; use_it(ys) }",
-        "fn wrong() -> [Int; 2] = [1, 2, 3]\nfn main() -> Int = 42",
-        "fn wrong(flag: Bool) -> [Int; 2] = match flag with | true -> [1, 2] | false -> [3]\nfn main() -> Int = 42",
-        "fn main() -> Int { var xs: [Int; 2] = [1, 2]; xs =  [1, 2, 3]; xs[0] }",
+        "fn main() -> int { let xs: [int; 2] = [1, 2, 3]; xs[0] }",
+        "fn main() -> int { let xs: [int; 2] = []; 42 }",
+        "fn use_it(xs: [int; 2]) -> int = xs[0]\nfn main() -> int = use_it([1, 2, 3])",
+        "fn use_it(xs: [int; 2]) -> int = xs[0]\nfn main() -> int { let ys: [int; 3] = [1, 2, 3]; use_it(ys) }",
+        "fn use_it(xs: [int; 2]) -> int = xs[0]\nfn main() -> int { let ys = [1, 2, 3]; use_it(ys) }",
+        "fn use_it(xs: List<int>) -> int = xs[0]\nfn main() -> int { let ys: [int; 2] = [1, 2]; use_it(ys) }",
+        "fn wrong() -> [int; 2] = [1, 2, 3]\nfn main() -> int = 42",
+        "fn wrong(flag: bool) -> [int; 2] = match flag with | true -> [1, 2] | false -> [3]\nfn main() -> int = 42",
+        "fn main() -> int { var xs: [int; 2] = [1, 2]; xs =  [1, 2, 3]; xs[0] }",
     ] {
         let parsed = ParserDriver::parse(source);
         assert!(parsed.diagnostics.is_empty(), "{source}: {:?}", parsed.diagnostics);
@@ -726,12 +726,12 @@ fn fixed_array_lengths_are_checked_when_the_value_changes_context() {
 #[test]
 fn fixed_array_context_accepts_exact_lengths_and_preserves_the_mir_type() {
     let source = r#"
-type Pair = [Int; 2]
+type Pair = [int; 2]
 fn second<T>(xs: [T; 2]) -> T = xs[1]
 fn make() -> Pair = match true with | true -> [40, 2] | false -> [21, 21]
-fn main() -> Int {
-  let empty: [Int; 0] = []
-  let matrix: [[Int; 2]; 2] = [[1, 2], [3, 4]]
+fn main() -> int {
+  let empty: [int; 0] = []
+  let matrix: [[int; 2]; 2] = [[1, 2], [3, 4]]
   let inferred = [1, 2]
   let _ = second(inferred)
   let pair = if true then make() else [40, 2]
@@ -762,13 +762,13 @@ fn main() -> Int {
 #[test]
 fn if_without_else_checks_the_implicit_unit_branch() {
     for (source, mismatch) in [
-        ("fn main() -> Int = if false then 42", true),
-        ("fn main() -> Int { if false { 42 } }", true),
-        ("fn main() -> Int = if false then 42 else ()", true),
-        ("fn main() -> Int { if true then 3; 42 }", true),
-        ("fn main() -> Int { if true then (); 42 }", false),
+        ("fn main() -> int = if false then 42", true),
+        ("fn main() -> int { if false { 42 } }", true),
+        ("fn main() -> int = if false then 42 else ()", true),
+        ("fn main() -> int { if true then 3; 42 }", true),
+        ("fn main() -> int { if true then (); 42 }", false),
         (
-            "fn main(flag: Bool) -> Int { if flag then return 42; 41 }",
+            "fn main(flag: bool) -> int { if flag then return 42; 41 }",
             false,
         ),
     ] {
@@ -796,14 +796,14 @@ fn if_without_else_checks_the_implicit_unit_branch() {
 #[test]
 fn no_panic_distinguishes_data_construction_from_effectful_calls() {
     for (body, rejects) in [
-        ("fn make() -> Result<Int, Str> = Ok(42)", false),
-        ("fn make() -> Result<Int, Str> = Err(\"bad\")", false),
-        ("fn make() -> Option<Int> = Some(42)", false),
+        ("fn make() -> Result<int, string> = Ok(42)", false),
+        ("fn make() -> Result<int, string> = Err(\"bad\")", false),
+        ("fn make() -> Option<int> = Some(42)", false),
         ("fn make() -> Choice = Value(42)", false),
-        ("fn make() -> Option<Int> = Some(panic(\"bad\"))", true),
-        ("fn make(callable: Int -> Int) -> Int = callable(42)", true),
+        ("fn make() -> Option<int> = Some(panic(\"bad\"))", true),
+        ("fn make(callable: int -> int) -> int = callable(42)", true),
     ] {
-        let source = format!("type Choice = | Value(Int)\n@no_panic\n{body}");
+        let source = format!("type Choice = | Value(int)\n@no_panic\n{body}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -830,23 +830,23 @@ fn no_panic_distinguishes_data_construction_from_effectful_calls() {
 #[test]
 fn no_panic_checks_scalar_index_operations() {
     for (output, call, rejects) in [
-        ("Char", "Text.char_at(text, index)", true),
-        ("Char", "StringOps.char_at(text, index)", true),
-        ("Str", "StringOps.slice_by_scalar(text, index, 2)", true),
-        ("Str", "StringOps.slice_from_scalar(text, index)", true),
+        ("char", "Text.char_at(text, index)", true),
+        ("char", "StringOps.char_at(text, index)", true),
+        ("string", "StringOps.slice_by_scalar(text, index, 2)", true),
+        ("string", "StringOps.slice_from_scalar(text, index)", true),
         (
-            "Result<Str, TextPositionError>",
+            "Result<string, TextPositionError>",
             "Text.slice_by_byte(text, range)",
             false,
         ),
         (
-            "Result<Str, TextPositionError>",
+            "Result<string, TextPositionError>",
             "Text.slice_from_byte(text, 1)",
             false,
         ),
     ] {
         let source = format!(
-            "use std.text as Text\nuse std.text.string as StringOps\n@no_panic\nfn checked(text: Str, index: Int, range: Utf8ByteRange) -> {output} = {call}"
+            "use std.text as Text\nuse std.text.string as StringOps\n@no_panic\nfn checked(text: string, index: int, range: Utf8ByteRange) -> {output} = {call}"
         );
         let parsed = ParserDriver::parse(&source);
         assert!(
@@ -874,7 +874,7 @@ fn no_alloc_checks_text_growth_from_string_addition() {
         (r#""" + right"#, false),
         (r#"left + """#, false),
     ] {
-        let source = format!("@no_alloc\nfn combine_parts(left: Str, right: Str) -> Str = {body}");
+        let source = format!("@no_alloc\nfn combine_parts(left: string, right: string) -> string = {body}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -905,7 +905,7 @@ fn no_alloc_distinguishes_original_text_comparison_and_explicit_normalization() 
         (r#""é" == "é""#, false),
         ("Unicode.eq_canonical(left, right)", true),
     ] {
-        let source = format!("use std.text.unicode as Unicode\n@no_alloc\nfn compare(left: Str, right: Str) -> Bool = {body}");
+        let source = format!("use std.text.unicode as Unicode\n@no_alloc\nfn compare(left: string, right: string) -> bool = {body}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -940,7 +940,7 @@ fn active_pattern_calls_contribute_transitive_effects_to_pure_checks() {
             Some("Normalize"),
         ),
     ] {
-        let text = format!("fn helper(n: Int) -> Int = {helper}\n{pattern_attr}pattern (|Normalize|)(n: Int) = helper(n)\n{main_attr}fn main() -> Int = match 42 with\n| (|Normalize|) n -> n\n");
+        let text = format!("fn helper(n: int) -> int = {helper}\n{pattern_attr}pattern (|Normalize|)(n: int) = helper(n)\n{main_attr}fn main() -> int = match 42 with\n| (|Normalize|) n -> n\n");
         let parsed = ParserDriver::parse(&text);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let report =
@@ -966,20 +966,20 @@ fn active_pattern_calls_contribute_transitive_effects_to_pure_checks() {
 
 #[test]
 fn dsl_export_checks_the_resolved_type_and_effectful_calls() {
-    let prefix = "use std.parse as Parse\nfn factory() -> Parser<Str> { println(\"factory\"); Parse.int10() }\n@dsl_export\n";
+    let prefix = "use std.parse as Parse\nfn factory() -> Parser<string> { println(\"factory\"); Parse.int10() }\n@dsl_export\n";
     for (declaration, violation) in [
-        ("pub fn entry() -> Parser<Str> = Parse.int10()", None),
-        ("pub const entry: Parser<Str> = Parse.int10()", None),
+        ("pub fn entry() -> Parser<string> = Parse.int10()", None),
+        ("pub const entry: Parser<string> = Parse.int10()", None),
         (
-            "pub fn entry() -> Int = 42",
+            "pub fn entry() -> int = 42",
             Some("dsl.export.type_mismatch"),
         ),
         (
             "pub const entry: Int = 42",
             Some("dsl.export.type_mismatch"),
         ),
-        ("pub fn entry() -> Parser<Str> = factory()", Some("E1303")),
-        ("pub const entry: Parser<Str> = factory()", Some("E1303")),
+        ("pub fn entry() -> Parser<string> = factory()", Some("E1303")),
+        ("pub const entry: Parser<string> = factory()", Some("E1303")),
     ] {
         let source = format!("{prefix}{declaration}");
         let parsed = ParserDriver::parse(&source);
@@ -1008,7 +1008,7 @@ fn dsl_export_checks_the_resolved_type_and_effectful_calls() {
 
 #[test]
 fn dsl_export_checks_inferred_effects_of_returned_graph_nodes() {
-    let header = "use std.concurrency.plan as Plan\nfn pure_source() -> Int = 42\nfn effect_source() -> Int { println(\"node\"); 42 }\nfn factory() -> ExecutionGraph<Unit, Int> = Plan.flow(effect_source)\n@dsl_export\n";
+    let header = "use std.concurrency.plan as Plan\nfn pure_source() -> int = 42\nfn effect_source() -> int { println(\"node\"); 42 }\nfn factory() -> ExecutionGraph<Unit, int> = Plan.flow(effect_source)\n@dsl_export\n";
     for (body, allowed) in [
         ("Plan.flow(pure_source)", true),
         ("Plan.flow(effect_source)", false),
@@ -1018,7 +1018,7 @@ fn dsl_export_checks_inferred_effects_of_returned_graph_nodes() {
             true,
         ),
     ] {
-        let source = format!("{header}pub fn entry() -> ExecutionGraph<Unit, Int> = {body}");
+        let source = format!("{header}pub fn entry() -> ExecutionGraph<Unit, int> = {body}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -1049,7 +1049,7 @@ fn capability_attributes_require_matching_ids_and_mature_enough_grants() {
     let stages = ["experimental", "beta", "stable"];
     for (required_rank, required) in stages.into_iter().enumerate() {
         let source = format!(
-            "@requires_capability(id: \"test.selected\", stage: \"{required}\")\nfn main() -> Int = 42"
+            "@requires_capability(id: \"test.selected\", stage: \"{required}\")\nfn main() -> int = 42"
         );
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -1097,11 +1097,11 @@ fn capability_attributes_require_matching_ids_and_mature_enough_grants() {
 #[test]
 fn integer_constant_overflow_prevents_mir_publication() {
     for (source, overflow) in [
-        ("fn value() -> Int8 = 120 + 7", false),
-        ("fn value() -> Int8 = 127 + 1", true),
-        ("fn value() -> Int8 = (127 + 1) - 1", true),
-        ("fn value(x: Int8) -> Int8 = x + 1", false),
-        ("fn value() -> UInt8 = 0 - 1", true),
+        ("fn value() -> i8 = 120 + 7", false),
+        ("fn value() -> i8 = 127 + 1", true),
+        ("fn value() -> i8 = (127 + 1) - 1", true),
+        ("fn value(x: i8) -> i8 = x + 1", false),
+        ("fn value() -> u8 = 0 - 1", true),
         ("const value: Int8 = 127 + 1", true),
     ] {
         let parsed = ParserDriver::parse(source);
@@ -1134,15 +1134,15 @@ fn integer_constant_overflow_prevents_mir_publication() {
 #[test]
 fn line_initial_prefixes_preserve_statement_boundaries() {
     for (source, initializer_is_binary, statements_count) in [
-        ("fn main() -> Int { let a = 40\n-2\na + 2 }", false, 3),
+        ("fn main() -> int { let a = 40\n-2\na + 2 }", false, 3),
         (
-            "fn main() -> Int { let a = 40 // value\r\n-2\r\na + 2 }",
+            "fn main() -> int { let a = 40 // value\r\n-2\r\na + 2 }",
             false,
             3,
         ),
-        ("fn main() -> Int { let a = 40\n*other\na + 2 }", false, 3),
-        ("fn main() -> Int { let a = 40 -\n2\na + 2 }", true, 2),
-        ("fn main() -> Int { let a = (40\n-2)\na + 2 }", true, 2),
+        ("fn main() -> int { let a = 40\n*other\na + 2 }", false, 3),
+        ("fn main() -> int { let a = 40 -\n2\na + 2 }", true, 2),
+        ("fn main() -> int { let a = (40\n-2)\na + 2 }", true, 2),
     ] {
         let result = reml_fmt::format_document(source);
         assert!(result.semantic_preserved, "{source}: {:?}", result.plan);
@@ -1178,7 +1178,7 @@ fn named_call_evaluates_each_argument_once_before_passing_parameter_slots() {
     use reml_frontend::semantics::mir::{MirExprKind, MirPatternKind, MirStmtKind};
 
     let parsed = ParserDriver::parse(
-        "fn mark(n: Int) -> Int = n\nfn pair(a: Int, b: Int) -> Int = a * 10 + b\nfn main() -> Int = pair(b:mark(2), a:mark(1))",
+        "fn mark(n: int) -> int = n\nfn pair(a: int, b: int) -> int = a * 10 + b\nfn main() -> int = pair(b:mark(2), a:mark(1))",
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
@@ -1442,7 +1442,7 @@ fn reassignment_checks_the_right_hand_side_in_statements_and_deferred_statements
         ("defer x = 40", None),
     ] {
         let source =
-            format!("fn main() -> Int {{ var x: Int8 = 1; {assignment}; (x as Int) + 2 }}");
+            format!("fn main() -> int {{ var x: i8 = 1; {assignment}; (x as int) + 2 }}");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let report =
@@ -1459,7 +1459,7 @@ fn reassignment_checks_the_right_hand_side_in_statements_and_deferred_statements
 #[test]
 fn reassignment_is_rejected_in_value_and_condition_positions() {
     for expression in ["let _ = (x = 40); x", "if x = 1 { 42 } else { 0 }"] {
-        let source = format!("fn main() -> Int {{ var x = 1; {expression} }}");
+        let source = format!("fn main() -> int {{ var x = 1; {expression} }}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.iter().any(|diagnostic| {
@@ -1643,7 +1643,7 @@ fn ch1_text_005_rejects_unclosed_interpolation() {
         r#"
 module SpecAudit.TypeCastPrint.InterpolatedStringUnclosed
 
-fn main() -> Int {
+fn main() -> int {
   let s = "hello {name"
   0
 }
@@ -1669,7 +1669,7 @@ fn ch1_text_006_rejects_empty_interpolation() {
         r#"
 module SpecAudit.TypeCastPrint.InterpolatedStringEmpty
 
-fn main() -> Int {
+fn main() -> int {
   let s = "hello {}"
   0
 }
@@ -1857,7 +1857,7 @@ fn ch1_text_014_rejects_named_placeholder_in_format_literal() {
         r#"
 module SpecAudit.TypeCastPrint.FormatNamedPlaceholder
 
-fn main() -> Int {
+fn main() -> int {
   let name = "Reml"
   let s = format("hello {name}", name)
   0
@@ -1886,7 +1886,7 @@ module SpecAudit.TypeCastPrint.FormatInferredLambda
 
 use std.collections.list as List
 
-fn labels(names: List<Str>) -> List<Str> {
+fn labels(names: List<string>) -> List<string> {
   List.map(names, |name| format("name={}", name))
 }
 "#,
@@ -2049,7 +2049,7 @@ module Spec.Syntax.LetVarAudit.Failure.UseShadowEnsure
 
 use std.errors.{ensure}
 
-fn main() -> Int {
+fn main() -> int {
   let ensure = 1
   ensure
 }
@@ -2072,7 +2072,7 @@ fn main() -> Int {
 #[test]
 fn std_errors_module_and_explicit_item_imports_resolve_the_same_definitions() {
     let source = r#"
-fn main() -> Result<Int, Str> {
+fn main() -> Result<int, string> {
   let first = ENSURE(true, || "error")
   let second = ENSURE_NOT_NULL(Some(42), || "missing")
   second
@@ -2151,7 +2151,7 @@ module Spec.Syntax.LetVarAudit.Success.UseAliasShadowScope
 
 use std.errors as Errors
 
-fn main() -> Int {
+fn main() -> int {
   let Option = 1
   Option
 }
@@ -2179,7 +2179,7 @@ module Spec.Syntax.LetVarAudit.Failure.UseBraceShadow
 
 use std.errors.{ensure as Option}
 
-fn main() -> Int {
+fn main() -> int {
   let Option = 1
   Option
 }
@@ -2207,7 +2207,7 @@ module Spec.Syntax.LetVarAudit.Failure.UseAliasShadow
 
 use std.errors.{ensure as check_guard}
 
-fn main() -> Int {
+fn main() -> int {
   let check_guard = 1
   check_guard
 }
@@ -2453,7 +2453,7 @@ fn ch1_match_002_accepts_tuple_literal_pattern() {
 #[test]
 fn match_rejects_bool_and_tuple_patterns_for_integer_targets() {
     for pattern in ["true", "(value, _)"] {
-        let source = format!("fn main() -> Int = match 42 with | {pattern} -> 1 | _ -> 0");
+        let source = format!("fn main() -> int = match 42 with | {pattern} -> 1 | _ -> 0");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let report =
@@ -2478,13 +2478,7 @@ fn match_alternatives_require_the_same_bindings() {
             "1 | 2 as whole",
             Some("pattern.alternative.binding_names"),
         ),
-        (
-            "2",
-            "whole @ 1 | 2",
-            Some("pattern.alternative.binding_names"),
-        ),
         ("2", "(1 | 2) as whole", None),
-        ("2", "whole @ (1 | 2)", None),
         (
             "(1, true)",
             "(item, _) | (_, item)",
@@ -2492,7 +2486,7 @@ fn match_alternatives_require_the_same_bindings() {
         ),
         ("(1, 2)", "(item, _) | (_, item) when item > 0", None),
     ] {
-        let source = format!("fn main() -> Int = match {target} with | {pattern} -> 42 | _ -> 0");
+        let source = format!("fn main() -> int = match {target} with | {pattern} -> 42 | _ -> 0");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -2614,7 +2608,7 @@ fn ch1_match_003_accepts_guard_and_alias() {
         let source = r#"
 module Spec.Language.Chapter1.ActivePatterns.AliasOrder
 
-fn demo(n: Int) -> Int = {
+fn demo(n: int) -> int = {
   match n with
   | _ as value when value > 0 -> value
   | _ -> 0
@@ -2673,7 +2667,7 @@ fn match_guard_requires_when_after_compatibility_window() {
     let source = r#"
 module Spec.Language.Chapter1.ActivePatterns.IfGuard
 
-fn demo(n: Int) -> Int = {
+fn demo(n: int) -> int = {
   match n with
   | _ if n > 0 -> n
   | _ -> 0
@@ -2722,9 +2716,9 @@ module Spec.Language.Chapter1.ActivePatterns.PureEffect
 use std.errors
 
 @pure
-pattern (|Logger|_|)(n: Int) = perform Console("ping")
+pattern (|Logger|_|)(n: int) = perform Console("ping")
 
-fn main() -> Int = {
+fn main() -> int = {
   match 1 with
   | (|Logger|_|) v -> v
   | _ -> 0
@@ -2752,9 +2746,9 @@ fn active_pattern_name_conflicts_with_function_symbol() {
     let source = r#"
 module Spec.Language.Chapter1.ActivePatterns.NameConflict
 
-pattern (|Demo|)(n: Int) = n
+pattern (|Demo|)(n: int) = n
 
-fn Demo(n: Int) -> Int = n
+fn Demo(n: int) -> int = n
 "#;
     let module = ParserDriver::parse(source)
         .value
@@ -2780,7 +2774,7 @@ use std.errors
 
 pattern (|IsFoo|_|)(s: String) = if s == "foo" then Some(()) else None
 
-fn main() -> Int = {
+fn main() -> int = {
   match "foo" with
   | (|IsFoo|_|) () -> 1
 }
@@ -2821,9 +2815,9 @@ module Spec.Language.Chapter1.ActivePatterns.TotalCoverage
 
 use std.errors
 
-pattern (|Total|)(n: Int) = n
+pattern (|Total|)(n: int) = n
 
-fn main() -> Int = {
+fn main() -> int = {
   match 1 with
   | (|Total|) v -> v
 }
@@ -2852,9 +2846,9 @@ module Spec.Language.Chapter1.ActivePatterns.GuardedTotal
 
 use std.errors
 
-pattern (|Always|)(n: Int) = n
+pattern (|Always|)(n: int) = n
 
-fn eval(n: Int) -> Int = {
+fn eval(n: int) -> int = {
   match n with
   | (|Always|) v when v > 0 -> v
   | (|Always|) v -> v + 1
@@ -3012,7 +3006,7 @@ fn match_reports_unreachable_arm_after_wildcard() {
     let source = r#"
 module Spec.Language.Chapter1.ActivePatterns.Unreachable
 
-fn demo(n: Int) -> Int = {
+fn demo(n: int) -> int = {
   match n with
   | _ -> 0
   | 1 -> 1
@@ -3575,57 +3569,57 @@ fn ch1_eff_701_reports_purity_violation() {
 fn assignment_effect_depends_on_whether_the_binding_can_be_observed_outside() {
     for (source, expected_mut, expected_purity_violation) in [
         (
-            "@pure\nfn main() -> Int { var x = 1; x =  40; x + 2 }",
+            "@pure\nfn main() -> int { var x = 1; x =  40; x + 2 }",
             false,
             false,
         ),
         (
-            "@pure\nfn main() -> Int { var x = 1; let _ = { x = 40 }; x + 2 }",
+            "@pure\nfn main() -> int { var x = 1; let _ = { x = 40 }; x + 2 }",
             false,
             false,
         ),
         (
-            "fn update() -> Int { var x = 1; x =  40; x + 2 }\n@pure\nfn main() -> Int = update()",
+            "fn update() -> int { var x = 1; x =  40; x + 2 }\n@pure\nfn main() -> int = update()",
             false,
             false,
         ),
         (
-            "fn main() -> Int { var x = 1; x =  40; x + 2 }",
+            "fn main() -> int { var x = 1; x =  40; x + 2 }",
             false,
             false,
         ),
         (
-            "@pure\nfn main() -> Int { let _ = |x| { var y = x; y =  40; y }; 42 }",
+            "@pure\nfn main() -> int { let _ = |x| { var y = x; y =  40; y }; 42 }",
             false,
             false,
         ),
         (
-            "@pure\nfn main() -> Int { var x = 1; defer { x = 40 }; 42 }",
+            "@pure\nfn main() -> int { var x = 1; defer { x = 40 }; 42 }",
             false,
             false,
         ),
         (
-            "var x = 1\n@pure\nfn main() -> Int { let _ = { var x = 2; x = 3 }; x = 42; x }",
+            "var x = 1\n@pure\nfn main() -> int { let _ = { var x = 2; x = 3 }; x = 42; x }",
             true,
             true,
         ),
         (
-            "var x = 1\n@pure\nfn main() -> Int { var x = 2; x = 42; x }",
+            "var x = 1\n@pure\nfn main() -> int { var x = 2; x = 42; x }",
             false,
             false,
         ),
         (
-            "@pure\nfn main() -> fn() -> Int { var x = 1; x = 42; || x }",
+            "@pure\nfn main() -> fn() -> int { var x = 1; x = 42; || x }",
             false,
             false,
         ),
         (
-            "@pure\nfn main() -> fn() -> Int { var x = 1; x = 42; || { x = 40; x } }",
+            "@pure\nfn main() -> fn() -> int { var x = 1; x = 42; || { x = 40; x } }",
             true,
             true,
         ),
         (
-            "@pure\nfn main() -> Int { var x = 1; x = 42; let _ = unsafe { std.interop.c.raw.addr_of(x) }; x }",
+            "@pure\nfn main() -> int { var x = 1; x = 42; let _ = unsafe { std.interop.c.raw.addr_of(x) }; x }",
             true,
             true,
         ),
@@ -3651,7 +3645,7 @@ fn assignment_effect_depends_on_whether_the_binding_can_be_observed_outside() {
             .find(|function| function.name == "main")
             .unwrap();
         assert_eq!(
-            main.effects.iter().any(|effect| effect == "mut"),
+            main.effects.iter().any(|effect| effect == "write"),
             expected_mut,
             "{source}"
         );
@@ -3664,8 +3658,8 @@ fn assignment_effect_depends_on_whether_the_binding_can_be_observed_outside() {
 #[test]
 fn mutable_buffer_operations_contribute_their_stdlib_effect() {
     for signature in [
-        "fn update(values: &mut Buffer<int>) -> Unit = Work.push(values, 40)",
-        "fn update(values: &mut Buffer<int>) -> Unit { values[0] = 40; () }",
+        "fn update(values: &write Buffer<int>) -> Unit = Work.push(values, 40)",
+        "fn update(values: &write Buffer<int>) -> Unit { values[0] = 40; () }",
     ] {
         let source = format!("use std.collections.buffer as Work\n@pure\n{signature}\n");
         let parsed = ParserDriver::parse(&source);
@@ -3681,7 +3675,7 @@ fn mutable_buffer_operations_contribute_their_stdlib_effect() {
             report.typed_module.functions[0]
                 .effects
                 .iter()
-                .any(|effect| effect == "mut"),
+                .any(|effect| effect == "write"),
             "{signature}"
         );
     }
@@ -3793,7 +3787,7 @@ fn effect_limit_diagnostic_points_to_each_invocation_and_the_annotation() {
             &["panic"][..],
         ),
         (
-            "fn make() -> fn(Int) -> Int !{} = |value| { let _ = println(\"called\"); value }\nfn main() -> Int !{} = make()(42)",
+            "fn make() -> fn(int) -> int !{} = |value| { let _ = println(\"called\"); value }\nfn main() -> int !{} = make()(42)",
             "!{}",
             "make()(42)",
             None,
@@ -3801,7 +3795,7 @@ fn effect_limit_diagnostic_points_to_each_invocation_and_the_annotation() {
             &["io"][..],
         ),
         (
-            "fn main() -> Int !{} { let callback = |value| { let _ = println(\"called\"); value }; let _ = callback(1); callback(42) }",
+            "fn main() -> int !{} { let callback = |value| { let _ = println(\"called\"); value }; let _ = callback(1); callback(42) }",
             "!{}",
             "callback(1)",
             Some("callback(42)"),

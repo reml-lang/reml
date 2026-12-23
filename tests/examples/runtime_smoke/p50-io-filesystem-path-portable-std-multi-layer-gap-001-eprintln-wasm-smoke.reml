@@ -2,7 +2,7 @@ module Runtime.Smoke.P50IoFilesystemPathPortableStdMultiLayerGap001EprintlnWasm
 
 use std.io as IO
 
-fn main() -> Int !{io} {
+fn main() -> int !{io} {
   IO.eprintln("p50-io-eprintln-wasi")
   0
 }

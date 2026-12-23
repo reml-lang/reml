@@ -2,16 +2,16 @@ module Runtime.Smoke.AuthoringParsePortableSecond
 
 use std.parse as Parse
 
-fn main() -> Int {
-  let left: Parser<Int> = Parse.parser.pure(7)
-  let right: Parser<Int> = Parse.parser.pure(8)
-  let parser: Parser<(Int, Int)> = Parse.parser.then(left, right)
+fn main() -> int {
+  let left: Parser<int> = Parse.parser.pure(7)
+  let right: Parser<int> = Parse.parser.pure(8)
+  let parser: Parser<(int, int)> = Parse.parser.then(left, right)
   let config: StreamingConfig = Parse.stream.config(1024, 1024, 1024, 1024, 8)
   let feeder: Feeder = Parse.stream.feeder("", false)
-  let started: StreamOutcome<(Int, Int)> = Parse.stream.start(parser, feeder, config)
+  let started: StreamOutcome<(int, int)> = Parse.stream.start(parser, feeder, config)
   match Parse.stream.take_continuation(started) with
   | Ok(continuation) -> {
-      let _fed: StreamOutcome<(Int, Int)> = Parse.stream.feed(continuation, "")
+      let _fed: StreamOutcome<(int, int)> = Parse.stream.feed(continuation, "")
       println("portable parse second=ok")
       0
     }

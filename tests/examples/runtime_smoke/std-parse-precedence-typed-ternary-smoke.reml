@@ -2,11 +2,11 @@ module Runtime.Smoke.StdParsePrecedenceTypedTernary
 
 use std.parse as Parse
 
-fn combine(condition: Int, middle: Int, other: Int) -> Int {
+fn combine(condition: int, middle: int, other: int) -> int {
   condition + middle * other
 }
 
-fn main() -> Int {
+fn main() -> int {
   let atom = Parse.or(
     Parse.map(Parse.string("雪"), |_| 2),
     Parse.or(Parse.map(Parse.string("b"), |_| 3), Parse.map(Parse.string("c"), |_| 4)),
@@ -15,7 +15,7 @@ fn main() -> Int {
   let colon = Parse.map(Parse.string(":"), |_| ())
   let delimiters = { head: question, mid: colon }
   let parser = Parse.op.precedence(atom, {})
-    .level(|level: OpLevel<Int>| {
+    .level(fn(level: OpLevel<int>) {
       level
         .ternary({ build: combine, head: delimiters.head, mid: delimiters.mid })
         .ternary({

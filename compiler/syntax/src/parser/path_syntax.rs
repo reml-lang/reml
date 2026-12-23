@@ -590,7 +590,6 @@ fn segment(token: &Token, source: &str) -> Option<PathSegmentSyntax> {
             | TokenKind::UpperIdentifier
             | TokenKind::KeywordSelf
             | TokenKind::KeywordSuper
-            | TokenKind::KeywordMut
             | TokenKind::KeywordActor
             | TokenKind::KeywordUse
             | TokenKind::KeywordNew

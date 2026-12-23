@@ -8,23 +8,23 @@ let sc =
     .or(Parse.comment_block("/*", "*/", true))
     |> Parse.skip_many
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   Parse.symbol(sc, text)
 }
 
-fn kw(text: Str) -> Parser<()> {
+fn kw(text: string) -> Parser<()> {
   Parse.keyword(sc, text)
 }
 
-fn ident() -> Parser<Str> {
+fn ident() -> Parser<string> {
   Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
 }
 
-fn let_ident_equals() -> Parser<(((), Str), ())> {
+fn let_ident_equals() -> Parser<(((), string), ())> {
   kw("let").then(ident()).then(sym("="))
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-let-ident-equals-baseline] start")
   let input = "let answer ="
   let result = Parse.run(let_ident_equals(), input, Parse.run_config.default())

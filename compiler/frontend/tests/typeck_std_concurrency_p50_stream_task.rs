@@ -28,19 +28,19 @@ use std.concurrency.task.Future as LegacyFutureApi
 use std.concurrency.task as TaskApi
 
 fn stream_signatures() {
-  let _: fn(StreamBatch<Int>) -> Int = Batch.dropped
-  let _: fn(StreamBatch<Int>) -> List<Int> = Batch.items
-  let _: fn(StreamBatch<Int>) -> Int = Batch.max_buffered
-  let _: fn(StreamBatch<Int>) -> Int = Batch.pending
-  let _: fn(StreamBatch<Int>) -> List<Int> = LegacyBatch.items
-  let _: fn(AsyncStream<Int>, ExecutionPlan) -> AsyncStream<Int> = Stream.with_plan
-  let _: fn(AsyncStream<Int>, ResourceLimitSet) -> AsyncStream<Int> = Stream.with_resource_limits
+  let _: fn(StreamBatch<int>) -> int = Batch.dropped
+  let _: fn(StreamBatch<int>) -> List<int> = Batch.items
+  let _: fn(StreamBatch<int>) -> int = Batch.max_buffered
+  let _: fn(StreamBatch<int>) -> int = Batch.pending
+  let _: fn(StreamBatch<int>) -> List<int> = LegacyBatch.items
+  let _: fn(AsyncStream<int>, ExecutionPlan) -> AsyncStream<int> = Stream.with_plan
+  let _: fn(AsyncStream<int>, ResourceLimitSet) -> AsyncStream<int> = Stream.with_resource_limits
 }
 
 fn task_signatures() {
-  let _: fn(Future<Int>, fn(Int) -> Str) -> Future<Str> = FutureApi.map
-  let _: fn(Future<Int>, fn(Int) -> Str) -> Future<Str> = LegacyFutureApi.map
-  let _: fn(Task<Int>) -> Result<Int, AsyncError> = TaskApi.join_task
+  let _: fn(Future<int>, fn(int) -> string) -> Future<string> = FutureApi.map
+  let _: fn(Future<int>, fn(int) -> string) -> Future<string> = LegacyFutureApi.map
+  let _: fn(Task<int>) -> Result<int, AsyncError> = TaskApi.join_task
 }
 "#,
     );
@@ -51,7 +51,7 @@ fn task_signatures() {
 fn join_task_rejects_a_future_argument() {
     let violations = typecheck(
         r#"
-fn wrong(future: Future<Int>) -> Result<Int, AsyncError> {
+fn wrong(future: Future<int>) -> Result<int, AsyncError> {
   std.concurrency.task.join_task(future)
 }
 "#,

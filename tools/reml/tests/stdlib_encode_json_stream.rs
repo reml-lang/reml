@@ -22,12 +22,12 @@ fn portable_json_stream_reaches_darwin_aot_and_wasm_fails_closed() {
         r#"module Runtime.Smoke.PortableJsonStream
 use std.encode.json as JsonCodec
 
-fn parse_json(text: Str, limits: JsonLimits) -> Result<Json, DecodeError> { JsonCodec.parse(text, limits) }
+fn parse_json(text: string, limits: JsonLimits) -> Result<Json, DecodeError> { JsonCodec.parse(text, limits) }
 fn new_encoder(options: JsonWriteOptions) -> JsonEncoder<Json> { JsonCodec.encoder(options) }
-fn read_json<R: Reader>(reader: &mut R, options: JsonDecodeOptions) -> Result<Json, DecodeError> !{io} { JsonCodec.read(reader, options) }
-fn write_json<W: Writer>(writer: &mut W, value: Json, options: JsonWriteOptions) -> Result<(), EncodeError> !{io} { JsonCodec.write(writer, value, options) }
+fn read_json<R: Reader>(reader: &write R, options: JsonDecodeOptions) -> Result<Json, DecodeError> !{io} { JsonCodec.read(reader, options) }
+fn write_json<W: Writer>(writer: &write W, value: Json, options: JsonWriteOptions) -> Result<(), EncodeError> !{io} { JsonCodec.write(writer, value, options) }
 
-fn main() -> Int {
+fn main() -> int {
   let limits = { max_depth: 32, max_input_bytes: 4096 }
   let write_options = { pretty: false, sort_keys: true, max_output_bytes: 4096 }
   let _encoder = new_encoder(write_options)

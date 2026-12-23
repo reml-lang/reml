@@ -19,12 +19,12 @@ fn solved(m: Model) -> bool {
 fn update(m: Model, input: Game.Input<Action>, display: Display<Model>) -> Model {
   if Game.pressed(input, Action.Reset) then return initial()
   if solved(m) then return m
-  if Game.pressed(input, Action.Left) then return m with { cursor: (m.cursor + 4) % 5 }
-  if Game.pressed(input, Action.Right) then return m with { cursor: (m.cursor + 1) % 5 }
+  if Game.pressed(input, Action.Left) then return { ..m, cursor: (m.cursor + 4) % 5 }
+  if Game.pressed(input, Action.Right) then return { ..m, cursor: (m.cursor + 1) % 5 }
   if Game.pressed(input, Action.Switch) {
     let lamps = [for i in 0..5 ->
       if m.cursor - 1 <= i && i <= m.cursor + 1 then !m.lamps[i] else m.lamps[i]]
-    return m with { lamps: lamps, moves: m.moves + 1 }
+    return { ..m, lamps: lamps, moves: m.moves + 1 }
   }
   m
 }

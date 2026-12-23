@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.C3.ValueRestrictionVar
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   var id = |x| x
   id(1)
 }

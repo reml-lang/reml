@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.D1.PowerRightAssoc
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let x = 2 ** 3 ** 2
   x
 }

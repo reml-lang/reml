@@ -30,8 +30,8 @@ use std.parse as Parse
 use std.tools.syntax as Syntax
 use std.tools.lsp as Lsp
 
-fn main() -> Str {
-  let parser: Parser<Int> = Parse.ok(1)
+fn main() -> string {
+  let parser: Parser<int> = Parse.ok(1)
   let model = Syntax.collect_with_source(parser, "let x = 1", Parse.run_config.default())
   let _ = Syntax.standard_capabilities(model)
   let _ = Syntax.apply_standard_capabilities(model, Lsp.server)
@@ -59,8 +59,8 @@ fn public_syntax_dtos_keep_nominal_identity_across_signatures() {
 use std.parse as Parse
 use std.tools.syntax as Syntax
 
-fn main() -> Int {
-  let parser: Parser<Int> = Parse.ok(1)
+fn main() -> int {
+  let parser: Parser<int> = Parse.ok(1)
   let model: DeriveModel = Syntax.collect_with_source(parser, "let x = 1", Parse.run_config.default())
   let capabilities: LspCapabilities = Syntax.standard_capabilities(model)
   let _ = capabilities

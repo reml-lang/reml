@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseStreamWhitespace
 
 use std.parse as Parse
 
-fn span_is(state: StreamState<()>, end_byte: Int, line: Int, column: Int) -> Bool =
+fn span_is(state: StreamState<()>, end_byte: int, line: int, column: int) -> bool =
   match state with
   | StreamState.Complete(parsed, _) ->
     match parsed.span with
@@ -12,7 +12,7 @@ fn span_is(state: StreamState<()>, end_byte: Int, line: Int, column: Int) -> Boo
     | Option.None -> false
   | _ -> false
 
-fn verify_whitespace() -> Result<Int, StreamAccessError> {
+fn verify_whitespace() -> Result<int, StreamAccessError> {
   let initial = Parse.stream.config(64, 64, 64, 64, 16)
   let ascii_lex = Parse.lex_profile.new(Parse.spaces0(), Parse.identifier_profile.ascii_compat())
   let unicode_lex = Parse.lex_profile.new(Parse.spaces0(), Parse.identifier_profile.unicode())
@@ -85,7 +85,7 @@ fn verify_whitespace() -> Result<Int, StreamAccessError> {
      else 0)
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_whitespace() with
   | Ok(status) -> status
   | Err(_) -> 6

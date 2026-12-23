@@ -8,7 +8,7 @@ fn load_and_validate(path: Path) -> Result<(), Diagnostic> !{io, config} {
   Manifest.validate_manifest(manifest)
 }
 
-fn main() -> Int !{io, config} {
+fn main() -> int !{io, config} {
   let path = Path.from_string("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml")
   Result.match(load_and_validate(path), |_unit| 0, |_diagnostic| 1)
 }

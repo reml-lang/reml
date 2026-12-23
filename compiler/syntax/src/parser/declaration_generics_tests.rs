@@ -105,34 +105,14 @@ where
     type_parser
         .clone()
         .then_ignore(just(TokenKind::Colon))
-        .then(
-            trait_reference
-                .clone()
-                .separated_by(just(TokenKind::Comma))
-                .at_least(1),
-        )
+        .then(trait_reference.clone())
         .map_with_span(
-            |(target, bounds), span: Range<usize>| WherePredicate::TypeBound {
+            |(target, bound), span: Range<usize>| WherePredicate::TypeBound {
                 target,
-                bounds,
+                bounds: vec![bound],
                 span: range_to_span(span),
             },
         )
-}
-fn before_build_where_predicate<'src, B, R>(
-    type_bound: B,
-    trait_reference: &R,
-) -> impl ChumskyParser<TokenKind, WherePredicate, Error = Simple<TokenKind>> + Clone + 'src
-where
-    B: ChumskyParser<TokenKind, WherePredicate, Error = Simple<TokenKind>> + Clone + 'src,
-    R: ChumskyParser<TokenKind, TraitRef, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    choice((
-        type_bound,
-        trait_reference
-            .clone()
-            .map(|trait_ref| WherePredicate::Trait { trait_ref }),
-    ))
 }
 fn before_build_where_clause<'src, P>(
     where_predicate: &P,
@@ -202,7 +182,7 @@ fn where_before<'src>(
     let ty = fixture_type(source);
     let reference = before_build_trait_reference(&ty);
     let bound = before_build_type_bound(&ty, &reference);
-    let predicate = before_build_where_predicate(bound, &reference);
+    let predicate = bound;
     before_build_where_clause(&predicate)
 }
 fn fixture_current<'src>(
@@ -219,7 +199,7 @@ fn where_current<'src>(
     let ty = fixture_type(source);
     let reference = build_trait_reference(&ty);
     let bound = build_type_bound(&ty, &reference);
-    let predicate = build_where_predicate(bound, &reference);
+    let predicate = bound;
     build_where_clause(&predicate)
 }
 
@@ -470,4 +450,28 @@ fn recursive_generic_bounds_match_legacy_on_fixed_stack_and_in_benchmarks() {
         .unwrap()
         .join()
         .unwrap();
+}
+
+#[test]
+fn where_clause_takes_one_typed_constraint_per_entry() {
+    for source in [
+        "trait Base {}\nimpl<T> Base for T where T: Base {}",
+        "trait Base<T> {}\nimpl<T> Base<T> for T where T: Base<T> {}",
+        "fn f<T, U>(x: T, y: U) -> i64 where T: Show, U: Show { 0 }",
+    ] {
+        let parsed = super::super::ParserDriver::parse(source);
+        assert!(
+            parsed.diagnostics.is_empty(),
+            "{source}\n{:?}",
+            parsed.diagnostics
+        );
+    }
+    for source in [
+        "fn f<T>(x: T) -> i64 where Show<T> { 0 }",
+        "fn f<T>(x: T) -> i64 where Show { 0 }",
+        "fn f<T>(x: T) -> i64 where T: Show, Eq { 0 }",
+    ] {
+        let parsed = super::super::ParserDriver::parse(source);
+        assert!(!parsed.diagnostics.is_empty(), "{source}");
+    }
 }

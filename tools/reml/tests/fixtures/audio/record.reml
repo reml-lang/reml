@@ -1,7 +1,7 @@
 module Examples.Audio.Record
 use package(Sound).sound as Sound
 
-fn capture(s: &mut AudioSession) -> Result<int, AudioError> {
+fn capture(s: &write AudioSession) -> Result<int, AudioError> {
   try let first = Sound.record(s, Sound.frames(240000))
   try let cancelled = Sound.recording(s, first, .Discard)
   match cancelled with

@@ -2,9 +2,9 @@ module Spec.Matrix.S1_1.C6.BlockBindings
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let total = {
-    var acc: Int = 0
+    var acc: int = 0
     acc = acc + 1
     acc
   }

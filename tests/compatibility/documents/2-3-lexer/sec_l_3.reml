@@ -1,4 +1,4 @@
-let strLit: Parser<Str> =
+let strLit: Parser<string> =
   lexeme(sc,
     stringLit()
     .or(std.parse.string_raw())

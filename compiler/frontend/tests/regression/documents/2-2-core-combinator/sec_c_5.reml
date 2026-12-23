@@ -1,7 +1,7 @@
 type EmbeddedDslSpec<T> = {
-  dsl_id: Str,
-  start: Str,
-  end: Str,
+  dsl_id: string,
+  start: string,
+  end: string,
   parser: Parser<T>,
   lsp: Option<LspServer>,
   mode: EmbeddedMode,
@@ -11,14 +11,14 @@ type EmbeddedDslSpec<T> = {
 type EmbeddedMode = ParallelSafe | SequentialOnly | Exclusive
 
 type ContextBridge =
-  | Inherit([Str])
+  | Inherit([string])
   | Custom(ContextBridgeHandler)
 
-type ContextBridgePayload = Map<Str, Json>
+type ContextBridgePayload = Map<string, Json>
 type ContextBridgeHandler = fn(ContextBridgePayload) -> ContextBridgePayload
 
 type EmbeddedNode<T> = {
-  dsl_id: Str,
+  dsl_id: string,
   span: Span,
   ast: T,
   cst: Option<CstNode>,

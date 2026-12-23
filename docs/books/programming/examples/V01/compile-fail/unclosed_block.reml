@@ -1,5 +1,5 @@
 module Book.V01.UnclosedBlock
 
-fn main() -> Int {
+fn main() -> int {
   0
 

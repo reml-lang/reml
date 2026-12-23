@@ -1,4 +1,4 @@
-fn sum(xs: List<Int64>) -> Int64 = {
+fn sum(xs: List<i64>) -> i64 = {
   var acc = 0
   for x in xs { acc = acc + x }
   acc

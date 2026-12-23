@@ -1141,7 +1141,7 @@ mod tests {
                 "type Msg =",
                 "  | Ping(Str)",
                 "  | Stop",
-                "type Result = Ok(Int) | Err(Str) | Pending",
+                "type Result = Ok(int) | Err(string) | Pending",
             ]
             .join("\n")
             .as_str(),
@@ -1234,7 +1234,7 @@ mod tests {
     #[test]
     fn reference_scope_limits_local_let_to_block() {
         let content = [
-            "fn scoped() -> Int {",
+            "fn scoped() -> int {",
             "  item",
             "  if ready {",
             "    let item = 1",
@@ -1261,7 +1261,7 @@ mod tests {
     #[test]
     fn reference_scope_limits_pattern_binding_to_arm() {
         let content = [
-            "fn decode(input: Option<Int>) -> Int {",
+            "fn decode(input: Option<int>) -> int {",
             "  match input with",
             "  | Some(value) -> value",
             "  | Option.None -> 0",

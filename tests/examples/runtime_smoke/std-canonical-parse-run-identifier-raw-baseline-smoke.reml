@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalParseRunIdentifierRawBaseline
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-identifier-raw-baseline] start")
   let input = "answer"
   let result = Parse.run(Parse.identifier(), input, Parse.run_config.default())

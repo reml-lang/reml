@@ -8,7 +8,7 @@ fn build_removed_field_schema() -> Schema<Json> =
 fn build_base_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope", |_builder| ())
 
-fn main() -> Int {
+fn main() -> int {
   let _: SchemaDiff<Json> = Schema.diff(build_removed_field_schema(), build_base_schema())
   0
 }

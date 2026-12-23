@@ -2,25 +2,25 @@ use std.collections.iter as Iter
 use std.collections.list as List
 use std.concurrency.channel as Channel
 
-type Summary = { order: Int, text: Str }
+type Summary = { order: int, text: string }
 
-fn append_text(text: Str, value: Int) -> Str {
+fn append_text(text: string, value: int) -> string {
   "{text}{value}"
 }
 
-fn accumulate(summary: Summary, value: Int) -> Summary {
+fn accumulate(summary: Summary, value: int) -> Summary {
   { order: summary.order * 10 + value, text: append_text(summary.text, value) }
 }
 
-fn checked(summary: Summary, value: Int) -> Result<Summary, Str> {
+fn checked(summary: Summary, value: int) -> Result<Summary, string> {
   if value == 2 then Err("second") else Ok(accumulate(summary, value))
 }
 
-fn values() -> Iter<Int> {
+fn values() -> Iter<int> {
   List.iter(List.push_back(List.push_back(List.singleton(1), 2), 3))
 }
 
-fn short_circuit(initial: Summary) -> Bool {
+fn short_circuit(initial: Summary) -> bool {
   let (sender, receiver) = Channel.bounded(3)
   let _ = Channel.try_send(sender, 1)
   let _ = Channel.try_send(sender, 2)
@@ -35,17 +35,17 @@ fn short_circuit(initial: Summary) -> Bool {
     | Ok(_) -> false
 }
 
-fn keep_none(_: Option<Int>, _: Int) -> Result<Option<Int>, Str> { Ok(None) }
-fn keep_unit(_: Unit, _: Int) -> Result<Unit, Str> { Ok(()) }
-fn unit_step(_: Unit, _: Int) -> Unit { () }
+fn keep_none(_: Option<int>, _: int) -> Result<Option<int>, string> { Ok(None) }
+fn keep_unit(_: Unit, _: int) -> Result<Unit, string> { Ok(()) }
+fn unit_step(_: Unit, _: int) -> Unit { () }
 
-fn main() -> Int {
+fn main() -> int {
   let initial: Summary = { order: 0, text: "initial:" }
-  let empty: Iter<Int> = Iter.empty()
+  let empty: Iter<int> = Iter.empty()
   let empty_summary = Iter.fold(empty, initial, accumulate)
   let summary = Iter.fold(values(), initial, accumulate)
   let text = Iter.fold(values(), "", append_text)
-  let empty_try: Iter<Int> = Iter.empty()
+  let empty_try: Iter<int> = Iter.empty()
   let empty_ok = match Iter.try_fold(empty_try, initial, checked) with
     | Ok(state) -> state.order == 0 && state.text == "initial:"
     | Err(_) -> false

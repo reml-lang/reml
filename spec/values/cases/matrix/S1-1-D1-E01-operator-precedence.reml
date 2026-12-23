@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.D1.OperatorPrecedence
 
 use std.errors
 
-fn main() -> Bool {
+fn main() -> bool {
   let a = 1 + 2 * 3
   let b = -1 ** 2
   let squared = (-1) ** 2

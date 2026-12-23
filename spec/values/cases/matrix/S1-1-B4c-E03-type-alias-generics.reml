@@ -2,6 +2,6 @@ module Spec.Matrix.S1_1.B4c.TypeAliasGenerics
 
 type alias Box<T> = { value: T }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

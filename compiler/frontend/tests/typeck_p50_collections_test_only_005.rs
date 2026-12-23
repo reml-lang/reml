@@ -19,14 +19,14 @@ fn eight_collection_apis_in_slice_005_accept_canonical_signatures() {
 use std.collections.list as List
 use std.collections.map as Map
 
-fn sort_by(xs: List<Int>) -> List<Int> { List.sort_by(xs, |value| value) }
-fn zip(xs: List<Int>, ys: List<Str>) -> List<(Int, Str)> { List.zip(xs, ys) }
-fn contains_key(map: Map<Int, Str>) -> Bool { Map.contains_key(map, 1) }
-fn empty() -> Map<Int, Str> { Map.empty() }
-fn from_list(xs: List<(Int, Str)>) -> Map<Int, Str> { Map.from_list(xs) }
-fn from_pairs(xs: List<(Int, Str)>) -> Result<Map<Int, Str>, CollectError> { Map.from_pairs(xs) }
-fn get(map: Map<Int, Str>) -> Option<Str> { Map.get(map, 1) }
-fn insert(map: Map<Int, Str>) -> Map<Int, Str> { Map.insert(map, 1, "one") }
+fn sort_by(xs: List<int>) -> List<int> { List.sort_by(xs, |value| value) }
+fn zip(xs: List<int>, ys: List<string>) -> List<(int, string)> { List.zip(xs, ys) }
+fn contains_key(map: Map<int, string>) -> bool { Map.contains_key(map, 1) }
+fn empty() -> Map<int, string> { Map.empty() }
+fn from_list(xs: List<(int, string)>) -> Map<int, string> { Map.from_list(xs) }
+fn from_pairs(xs: List<(int, string)>) -> Result<Map<int, string>, CollectError> { Map.from_pairs(xs) }
+fn get(map: Map<int, string>) -> Option<string> { Map.get(map, 1) }
+fn insert(map: Map<int, string>) -> Map<int, string> { Map.insert(map, 1, "one") }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -37,11 +37,11 @@ fn map_checks_key_type_and_from_pairs_checks_input_shape() {
     for source in [
         r#"
 use std.collections.map as Map
-fn bad(map: Map<Int, Str>) -> Option<Str> { Map.get(map, "wrong") }
+fn bad(map: Map<int, string>) -> Option<string> { Map.get(map, "wrong") }
 "#,
         r#"
 use std.collections.map as Map
-fn bad(xs: List<Int>) -> Result<Map<Int, Str>, CollectError> { Map.from_pairs(xs) }
+fn bad(xs: List<int>) -> Result<Map<int, string>, CollectError> { Map.from_pairs(xs) }
 "#,
     ] {
         let report = check(source);

@@ -3,11 +3,11 @@ module Runtime.Smoke.StdCanonicalParseRunWithCstRenderLeafIdentifier
 use std.parse as Parse
 use std.text.pretty as Pretty
 
-fn identifier() -> Parser<Str> {
+fn identifier() -> Parser<string> {
   Parse.identifier()
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-with-cst-render-leaf-identifier] start")
   let input = "answer"
   let result = std.parse.cst.run_with_cst(identifier(), input, Parse.run_config.default())

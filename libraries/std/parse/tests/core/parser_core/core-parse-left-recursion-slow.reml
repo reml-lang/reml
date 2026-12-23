@@ -12,11 +12,11 @@ let sc: Parse.Parser<()> =
   (Lex.spaceOrTabsOrNewlines)
   |> Parse.skip_many
 
-fn sym(text: Str) -> Parse.Parser<()> {
+fn sym(text: string) -> Parse.Parser<()> {
   Lex.symbol(sc, text)
 }
 
-fn integer() -> Parse.Parser<Int> {
+fn integer() -> Parse.Parser<int> {
   Lex.lexeme(sc, Lex.int(10))
     .and_then(|digits|
       match Parse.parse_i64(digits, 10) with
@@ -25,7 +25,7 @@ fn integer() -> Parse.Parser<Int> {
     )
 }
 
-let expr_left_recursion_slow: Parse.Parser<Int> =
+let expr_left_recursion_slow: Parse.Parser<int> =
   Parse.rule(
     "expr_left_recursion_slow",
     Parse.choice([
@@ -37,7 +37,7 @@ let expr_left_recursion_slow: Parse.Parser<Int> =
     ]),
   )
 
-fn profile_config(path: Str) -> RunConfig {
+fn profile_config(path: string) -> RunConfig {
   RunConfig.builder()
     .with_extension("parse", {
       profile: true,
@@ -46,11 +46,11 @@ fn profile_config(path: Str) -> RunConfig {
     .finish()
 }
 
-fn sample_source() -> Str {
+fn sample_source() -> string {
   "1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1"
 }
 
-fn main() -> Str {
+fn main() -> string {
   let cfg = profile_config(
     "libraries/std/parse/tests/expected/core/parser_core/core-parse-left-recursion-slow.profile.json"
   )

@@ -7,7 +7,7 @@ fn sync() -> Parser<()> {
   Parse.string(";").map(|_| ())
 }
 
-fn main() -> Int {
+fn main() -> int {
   let input = "x;tail /* preserved */"
   let parser = Parse.recover_until(Parse.int10(), sync(), "fallback")
   let result = std.parse.cst.run_with_cst(parser, input, Parse.run_config.default())

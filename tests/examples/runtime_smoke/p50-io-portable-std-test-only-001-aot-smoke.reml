@@ -8,7 +8,7 @@ fn audit_sink(_diagnostic: Diagnostic) -> Result<Unit, AuditError> {
   Ok(())
 }
 
-fn main() -> Int !{io, io_blocking, mut, audit} {
+fn main() -> int !{io, io_blocking, write, audit} {
   let input_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-001/runtime-fixture/input.txt"
   let created_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-001/runtime-fixture/created.txt"
   let encoded_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-001/runtime-fixture/encoded.txt"

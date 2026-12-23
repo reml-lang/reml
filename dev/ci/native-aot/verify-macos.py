@@ -66,9 +66,9 @@ def audit_selection(outcome, backend, linker):
 
 def verify_float64():
     loop = source("float64-loop", """
-fn compute(rounds: Float64, seed: Float64) -> Float64 {
-  var remaining: Float64 = rounds
-  var value: Float64 = seed
+fn compute(rounds: f64, seed: f64) -> f64 {
+  var remaining: f64 = rounds
+  var value: f64 = seed
   while remaining > 0.0 {
     value := value * 1.75 + 0.3125
     if value >= 256.0 { value := value - 256.0 } else { () }
@@ -77,20 +77,20 @@ fn compute(rounds: Float64, seed: Float64) -> Float64 {
   value
 }
 
-fn main() -> Int64 {
-  compute(30000000.0, 17.0) as Int64
+fn main() -> i64 {
+  compute(30000000.0, 17.0) as i64
 }
 """)
     compare = source("float64-compare", """
-fn divide(n: Float64, d: Float64) -> Float64 { n / d }
-fn compare(nan: Float64, inf: Float64, neg_zero: Float64) -> Int64 {
+fn divide(n: f64, d: f64) -> f64 { n / d }
+fn compare(nan: f64, inf: f64, neg_zero: f64) -> i64 {
   if nan == nan { 1 }
   else if nan < inf { 2 }
   else if nan >= inf { 3 }
   else if nan != nan {
-    if nan as Bool {
+    if nan as bool {
       if neg_zero == 0.0 {
-        if neg_zero as Bool { 4 }
+        if neg_zero as bool { 4 }
         else if divide(1.0, neg_zero) < 0.0 {
           if divide(1.0, -neg_zero) > 0.0 { 42 } else { 5 }
         }
@@ -103,16 +103,16 @@ fn compare(nan: Float64, inf: Float64, neg_zero: Float64) -> Int64 {
   else { 8 }
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   compare(divide(0.0, 0.0), divide(1.0, 0.0), -0.0)
 }
 """)
     casts = source("float64-casts", """
-fn from_int(x: Int64) -> Float64 { x as Float64 }
-fn from_bool(x: Bool) -> Float64 { x as Float64 }
-fn to_int(x: Float64) -> Int64 { x as Int64 }
+fn from_int(x: i64) -> f64 { x as f64 }
+fn from_bool(x: bool) -> f64 { x as f64 }
+fn to_int(x: f64) -> i64 { x as i64 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   if from_int(9007199254740993) == 9007199254740992.0 {
     if to_int(-3.75) == -3 {
       if to_int(-9223372036854775808.0) == (-9223372036854775807 - 1) {
@@ -137,9 +137,9 @@ fn main() -> Int64 {
                           ("upper", "9223372036854775808.0"),
                           ("lower", "-9223372036854777856.0")):
         path = source(f"float64-{name}", """
-fn divide(n: Float64, d: Float64) -> Float64 { n / d }
-fn to_int(x: Float64) -> Int64 { x as Int64 }
-""" + f"fn main() -> Int64 {{ to_int({operand}) }}\n")
+fn divide(n: f64, d: f64) -> f64 { n / d }
+fn to_int(x: f64) -> i64 { x as i64 }
+""" + f"fn main() -> i64 {{ to_int({operand}) }}\n")
         failures.append((path, 1, "E7102"))
 
     verify_float_cases((*outcomes, *failures))
@@ -147,43 +147,43 @@ fn to_int(x: Float64) -> Int64 { x as Int64 }
 
 def verify_float32():
     rounding = source("float32-rounding", """
-fn rounded_add(x: Float32, one: Float32) -> Float32 { (x + one) - x }
-fn from_int(x: Int64) -> Float32 { x as Float32 }
-fn narrow(x: Float64) -> Float32 { x as Float32 }
-fn main() -> Int64 {
+fn rounded_add(x: f32, one: f32) -> f32 { (x + one) - x }
+fn from_int(x: i64) -> f32 { x as f32 }
+fn narrow(x: f64) -> f32 { x as f32 }
+fn main() -> i64 {
   let result = rounded_add(from_int(16777216), from_int(1))
-  if (result as Float64) != 0.0 { 1 }
-  else if (narrow(16777217.0) as Int64) != 16777216 { 2 }
-  else if (from_int(18014399583223809) as Int64) == 18014400656965632 { 42 }
+  if (result as f64) != 0.0 { 1 }
+  else if (narrow(16777217.0) as i64) != 16777216 { 2 }
+  else if (from_int(18014399583223809) as i64) == 18014400656965632 { 42 }
   else { 3 }
 }
 """)
     arithmetic = source("float32-loop", """
-fn calculate(start: Float32, step: Float32, count: Int64) -> Float32 {
-  var x: Float32 = start
-  var n: Int64 = count
+fn calculate(start: f32, step: f32, count: i64) -> f32 {
+  var x: f32 = start
+  var n: i64 = count
   while n > 0 {
     x := ((x + step) * step) / (step * step)
     n := n - 1
   }
   x
 }
-fn main() -> Int64 {
-  let z = -(false as Float32)
+fn main() -> i64 {
+  let z = -(false as f32)
   if z as Bool { 1 }
-  else if ((true as Float32) / z) < (0.0 as Float32) {
-    let x = calculate(82 as Float32, 2 as Float32, 1)
-    let wide = x as Float64
-    wide as Int64
+  else if ((true as f32) / z) < (0.0 as f32) {
+    let x = calculate(82 as f32, 2 as f32, 1)
+    let wide = x as f64
+    wide as i64
   }
   else { 2 }
 }
 """)
     nan = source("float32-nan", """
-fn divide(x: Float32, y: Float32) -> Float32 { x / y }
-fn main() -> Int64 {
-  let nan = divide(0 as Float32, 0 as Float32)
-  if nan != nan { nan as Int64 } else { 2 }
+fn divide(x: f32, y: f32) -> f32 { x / y }
+fn main() -> i64 {
+  let nan = divide(0 as f32, 0 as f32)
+  if nan != nan { nan as i64 } else { 2 }
 }
 """)
     verify_float_cases(((rounding, 42, None), (arithmetic, 42, None), (nan, 1, "E7102")))
@@ -214,54 +214,54 @@ fn calculate(a: {ty}, b: {ty}) -> {ty} {{
   value := value * b
   value - b
 }}
-fn main() -> Int64 {{
+fn main() -> i64 {{
   let answer = calculate(20 as {ty}, two())
   if answer >= (42 as {ty}) {{
     if answer / two() == (21 as {ty}) {{
-      if answer % (5 as {ty}) != (3 as {ty}) {{ answer as Int64 }} else {{ 3 }}
+      if answer % (5 as {ty}) != (3 as {ty}) {{ answer as i64 }} else {{ 3 }}
     }} else {{ 2 }}
   }} else {{ 1 }}
 }}
 """)
         cases.append((path, 42, None))
     high = source("uint64-high-bit", """
-fn divide(a: UInt64, b: UInt64) -> UInt64 { a / b }
-fn main() -> Int64 {
-  let max_signed = 9223372036854775807 as UInt64
-  let high = (1 as UInt64) + max_signed
+fn divide(a: u64, b: u64) -> u64 { a / b }
+fn main() -> i64 {
+  let max_signed = 9223372036854775807 as u64
+  let high = (1 as u64) + max_signed
   let max_value = high + max_signed
-  let identity = (max_value * (1 as UInt64)) as UInt64
-  let nearest = (high + (549755813889 as UInt64)) as Float32
+  let identity = (max_value * (1 as u64)) as u64
+  let nearest = (high + (549755813889 as u64)) as f32
   if high > max_signed {
-    if divide(max_value, high) != (1 as UInt64) { 2 }
+    if divide(max_value, high) != (1 as u64) { 2 }
     else if max_value % high != max_signed { 3 }
-    else if (high as Float64) != 9223372036854775808.0 { 4 }
-    else if (9223372036854775808.0 as UInt64) != high { 5 }
-    else if (nearest as Float64) != 9223373136366403584.0 { 6 }
+    else if (high as f64) != 9223372036854775808.0 { 4 }
+    else if (9223372036854775808.0 as u64) != high { 5 }
+    else if (nearest as f64) != 9223373136366403584.0 { 6 }
     else if identity != max_value { 8 }
-    else if max_value as Bool { 42 }
+    else if max_value as bool { 42 }
     else { 7 }
   } else { 1 }
 }
 """)
     signed = source("signed-division", """
-fn calculate(x: Int8, y: Int8) -> Int64 {
-  if x < (0 as Int8) {
-    if x / y == (-2 as Int8) {
-      if x % y == (-1 as Int8) { 42 } else { 3 }
+fn calculate(x: i8, y: i8) -> i64 {
+  if x < (0 as i8) {
+    if x / y == (-2 as i8) {
+      if x % y == (-1 as i8) { 42 } else { 3 }
     } else { 2 }
   } else { 1 }
 }
-fn main() -> Int64 { calculate(-7 as Int8, 3 as Int8) }
+fn main() -> i64 { calculate(-7 as i8, 3 as i8) }
 """)
     conversions = source("width-conversions", """
-fn main() -> Int64 {
-  let narrow = (-1.75 as Float32) as Int16
-  let wide = 4294967295 as UInt32
-  if narrow == (-1 as Int16) {
-    if (wide as Int64) == 4294967295 {
-      if (true as Int32) == (1 as Int32) {
-        if ((0 as UInt8) as Bool) { 4 } else { 42 }
+fn main() -> i64 {
+  let narrow = (-1.75 as f32) as i16
+  let wide = 4294967295 as u32
+  if narrow == (-1 as i16) {
+    if (wide as i64) == 4294967295 {
+      if (true as i32) == (1 as i32) {
+        if ((0 as u8) as bool) { 4 } else { 42 }
       } else { 3 }
     } else { 2 }
   } else { 1 }
@@ -282,16 +282,16 @@ fn main() -> Int64 {
     for name, ty, left, operator, right in failures:
         path = source(name, f"""
 fn compute(a: {ty}, b: {ty}) -> {ty} {{ a {operator} b }}
-fn main() -> Int64 {{ compute({left} as {ty}, {right} as {ty}) as Int64 }}
+fn main() -> i64 {{ compute({left} as {ty}, {right} as {ty}) as i64 }}
 """)
         diagnostic = "division by zero" if right == "0" else "integer overflow"
         cases.append((path, 1, diagnostic))
     cases.append((source("uint64-add-overflow", """
-fn main() -> Int64 {
-  let first = 9223372036854775807 as UInt64
-  let max_value = first + first + (1 as UInt64)
-  let overflow = max_value + (1 as UInt64)
-  overflow as Int64
+fn main() -> i64 {
+  let first = 9223372036854775807 as u64
+  let max_value = first + first + (1 as u64)
+  let overflow = max_value + (1 as u64)
+  overflow as i64
 }
 """), 1, "integer overflow"))
     for name, expression, diag in (
@@ -301,7 +301,7 @@ fn main() -> Int64 {
         ("cast-unsigned-float-upper", "(18446744073709551616.0 as UInt64) as Int64", "E7102"),
         ("cast-unsigned-float-negative", "(-1.5 as UInt32) as Int64", "E7102"),
     ):
-        path = source(name, f"fn main() -> Int64 {{ {expression} }}\n")
+        path = source(name, f"fn main() -> i64 {{ {expression} }}\n")
         cases.append((path, 1, diag))
 
     for path, expected, diagnostic in cases:
@@ -322,12 +322,12 @@ fn main() -> Int64 {
 
 def verify_integer_literals():
     bounds = source("integer-literal-bounds", """
-fn maximum() -> UInt64 { 18446744073709551615 }
-fn minimum() -> Int64 { -9223372036854775808 }
-fn narrow(flag: Bool) -> Int8 {
+fn maximum() -> u64 { 18446744073709551615 }
+fn minimum() -> i64 { -9223372036854775808 }
+fn narrow(flag: bool) -> i8 {
   if flag { -128 } else { 127 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if maximum() == 0xffff_ffff_ffff_ffff {
     if minimum() == -0x8000_0000_0000_0000 {
       if narrow(true) == -128 {
@@ -338,17 +338,17 @@ fn main() -> Int64 {
 }
 """)
     contexts = source("integer-literal-contexts", """
-fn add(a: Int8, b: Int8 = 2) -> Int8 { a + b }
-fn echo(x: UInt64) -> UInt64 { x }
-fn main() -> Int64 {
-  let annotated: Int8 = { 38 + 2 }
-  var digit: UInt8 = 0
+fn add(a: i8, b: i8 = 2) -> i8 { a + b }
+fn echo(x: u64) -> u64 { x }
+fn main() -> i64 {
+  let annotated: i8 = { 38 + 2 }
+  var digit: u8 = 0
   digit := 255
   let answer = add(annotated)
   let high = echo(0x8000_0000_0000_0000)
   if digit == 255 {
     if high > 9223372036854775807 {
-      if add(40, 2) == answer { answer as Int64 } else { 3 }
+      if add(40, 2) == answer { answer as i64 } else { 3 }
     } else { 2 }
   } else { 1 }
 }
@@ -369,22 +369,22 @@ fn main() -> Int64 {
          "language.literal.integer_out_of_range"),
         ("literal-default-negative-overflow", "let _ = -9223372036854775809\n  42",
          "language.literal.integer_out_of_range"),
-        ("literal-context-overflow", "let _ : Int8 = 128\n  42",
+        ("literal-context-overflow", "let _ : i8 = 128\n  42",
          "language.literal.integer_out_of_range"),
-        ("literal-context-negative-unsigned", "let _ : UInt8 = -1\n  42",
+        ("literal-context-negative-unsigned", "let _ : u8 = -1\n  42",
          "language.literal.integer_out_of_range"),
         ("literal-embedded-overflow", "let _ = [9223372036854775808]\n  42",
          "language.literal.integer_out_of_range"),
-        ("literal-already-typed", "let value: Int = 42\n  let _ : Int8 = value\n  42",
+        ("literal-already-typed", "let value: int = 42\n  let _ : i8 = value\n  42",
          "type.mismatch"),
         ("literal-parser-overflow", "let _ = 18446744073709551616\n  42",
          "parser.syntax.expected_tokens"),
     )
-    invalid_sources = [(source(name, f"fn main() -> Int64 {{\n  {body}\n}}\n"), diagnostic)
+    invalid_sources = [(source(name, f"fn main() -> i64 {{\n  {body}\n}}\n"), diagnostic)
                        for name, body, diagnostic in invalid_bodies]
     invalid_sources.append((source("literal-discarded-module", """
 let _ = 9223372036854775808
-fn main() -> Int64 { 42 }
+fn main() -> i64 { 42 }
 """), "language.literal.integer_out_of_range"))
     for path, diagnostic in invalid_sources:
         for backend in BACKENDS:
@@ -400,8 +400,8 @@ fn main() -> Int64 { 42 }
 
 def verify_strings():
     copy = source("string-copy", """
-fn combine(left: Str, right: Str) -> Str { left + right }
-fn main() -> Int64 {
+fn combine(left: string, right: string) -> string { left + right }
+fn main() -> i64 {
   let result = combine("Reml ", "文字列")
   let copy = result
   std.io.println(copy)
@@ -409,8 +409,8 @@ fn main() -> Int64 {
 }
 """)
     lifecycle = source("string-lifecycle", """
-fn forward(value: Str) -> Str { value }
-fn choose(flag: Bool, value: Str) -> Str {
+fn forward(value: string) -> string { value }
+fn choose(flag: bool, value: string) -> string {
   if flag {
     let local = value + ""
     local
@@ -419,10 +419,10 @@ fn choose(flag: Bool, value: Str) -> Str {
     local
   }
 }
-fn main() -> Int64 {
-  var value: Str = "初" + "期"
+fn main() -> i64 {
+  var value: string = "初" + "期"
   let snapshot = value
-  var count: Int64 = 0
+  var count: i64 = 0
   while count < 20 {
     let value = choose(count == 0, forward("毎" + "回"))
     let _ = "unused" + value
@@ -436,13 +436,13 @@ fn main() -> Int64 {
 }
 """)
     mixed = source("string-arguments", """
-fn choose(a: Int64, b: Int64, c: Int64, d: Int64, e: Int64, f: Int64,
-          g: Int64, text: Str, flag: Bool, suffix: Str) -> Str {
+fn choose(a: i64, b: i64, c: i64, d: i64, e: i64, f: i64,
+          g: i64, text: string, flag: bool, suffix: string) -> string {
   if flag {
     if a + b + c + d + e + f + g == 28 { text + suffix } else { "integer" }
   } else { "flag" }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let combined = choose(1, 2, 3, 4, 5, 6, 7, "長", true, "さ")
   let empty = "" + ""
   std.io.println(empty)
@@ -538,20 +538,20 @@ def verify_aggregate_cases(cases, run_case):
 
 def verify_tuples():
     mixed = source("tuple-strings", """
-fn make_pair(number: Int64, label: Str) -> (Int64, Str) {
+fn make_pair(number: i64, label: string) -> (i64, string) {
   (number, label + "確認")
 }
-fn use_pair(pair: (Int64, Str)) -> Int64 {
+fn use_pair(pair: (i64, string)) -> i64 {
   std.io.println(pair.1)
   pair.0
 }
-fn main() -> Int64 { use_pair(make_pair(42, "組")) }
+fn main() -> i64 { use_pair(make_pair(42, "組")) }
 """)
     nested = source("tuple-lifecycle", """
-fn make_pair(number: Int64, label: Str) -> (Int64, Str) { (number, label + "値") }
-fn wrap(pair: (Int64, Str)) -> ((Int64, Str), Bool) { (pair, true) }
-fn as_pair(pair: (Int64, Str)) -> (Int64, Str) { pair }
-fn main() -> Int64 {
+fn make_pair(number: i64, label: string) -> (i64, string) { (number, label + "値") }
+fn wrap(pair: (i64, string)) -> ((i64, string), bool) { (pair, true) }
+fn as_pair(pair: (i64, string)) -> (i64, string) { pair }
+fn main() -> i64 {
   var bundle = wrap(make_pair(42, "旧"))
   let copy = bundle
   bundle := bundle
@@ -564,23 +564,23 @@ fn main() -> Int64 {
 }
 """)
     numeric = source("tuple-carriers", """
-fn report(label: Str, n: Int8) -> Int8 {
+fn report(label: string, n: i8) -> i8 {
   std.io.println(label)
   n
 }
-fn create() -> (Int8, UInt64, Float32, Float64, Bool, ()) {
-  let n: Int8 = -2
-  let result: (Int8, UInt64, Float32, Float64, Bool, ()) =
+fn create() -> (i8, u64, f32, f64, bool, ()) {
+  let n: i8 = -2
+  let result: (i8, u64, f32, f64, bool, ()) =
     (report("先", n), 18446744073709551615, 0.25, 1.5, report("後", 1) == 1, ())
   result
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = create()
   let _ = result.5
   if result.4 {
     if result.0 == -2 {
       if result.1 == 18446744073709551615 {
-        if result.2 == (0.25 as Float32) {
+        if result.2 == (0.25 as f32) {
           if result.3 == 1.5 { 42 } else { 5 }
         } else { 4 }
       } else { 3 }
@@ -594,8 +594,8 @@ fn main() -> Int64 {
     verify_owners(nested.stem, "旧値\n新値\n", 12, "タプル")
 
     range_error = source("tuple-literal-range", """
-fn data() -> ((Int8, UInt64), Bool) { ((128, 18446744073709551615), false) }
-fn main() -> Int64 { 42 }
+fn data() -> ((i8, u64), bool) { ((128, 18446744073709551615), false) }
+fn main() -> i64 { 42 }
 """)
     for backend in BACKENDS:
         _, outcome = cli(f"tuple-literal-range-{backend}", "build",
@@ -605,7 +605,7 @@ fn main() -> Int64 { 42 }
         assert any(d["code"] == "language.literal.integer_out_of_range"
                    for d in outcome["diagnostics"]), outcome
 
-    unsupported = source("tuple-unsupported", "fn main() -> Int64 { let pair = ('a', 42)\n pair.1 }\n")
+    unsupported = source("tuple-unsupported", "fn main() -> i64 { let pair = ('a', 42)\n pair.1 }\n")
     for backend in ("qbe", "cranelift"):
         _, outcome = cli(f"tuple-unsupported-{backend}", "run",
                          ["--engine", "aot", "--backend", backend, "--linker", "lld"],
@@ -619,27 +619,27 @@ fn main() -> Int64 { 42 }
 
 def verify_records():
     mixed = source("record-strings", """
-type Entry = { number: Int64, label: Str }
-fn make_item(number: Int64, label: Str) -> Entry {
+type Entry = { number: i64, label: string }
+fn make_item(number: i64, label: string) -> Entry {
   Entry { label: label + "確認", number: number }
 }
-fn read_item(entry: Entry) -> Int64 {
+fn read_item(entry: Entry) -> i64 {
   std.io.println(entry.label)
   entry.number
 }
-fn take_label() -> Str { make_item(0, "射影").label }
-fn main() -> Int64 {
+fn take_label() -> string { make_item(0, "射影").label }
+fn main() -> i64 {
   std.io.println(take_label())
   read_item(make_item(42, "記録"))
 }
 """)
     nested = source("record-lifecycle", """
-type Entry = { number: Int64, label: Str }
-type Parcel = { pair: (Entry, Bool), mark: Str }
-fn make_item(number: Int64, label: Str) -> Entry { Entry { label: label + "値", number: number } }
+type Entry = { number: i64, label: string }
+type Parcel = { pair: (Entry, bool), mark: string }
+fn make_item(number: i64, label: string) -> Entry { Entry { label: label + "値", number: number } }
 fn package(item: Entry) -> Parcel { Parcel { mark: item.label + "袋", pair: (item, true) } }
 fn keep(item: Parcel) -> Parcel { item }
-fn main() -> Int64 {
+fn main() -> i64 {
   var parcel = package(make_item(42, "旧"))
   let saved = parcel
   parcel := parcel
@@ -654,31 +654,31 @@ fn main() -> Int64 {
 }
 """)
     numeric = source("record-carriers", """
-type Samples = { unsigned: UInt64, signed: Int8, fraction: Float32, ok: Bool, end: Bool, blank: () }
-fn report(message: Str) -> Bool {
+type Samples = { unsigned: u64, signed: i8, fraction: f32, ok: bool, end: bool, blank: () }
+fn report(message: string) -> bool {
   std.io.println(message)
   true
 }
 fn produce() -> Samples {
   Samples { ok: report("先"), blank: (), signed: -2, end: report("後"), unsigned: 18446744073709551615, fraction: 0.25 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let item = produce()
-  let surface: { z: Bool, j: UInt8, a: Bool } = { z: item.ok, j: 255, a: report("構造") }
+  let surface: { z: bool, j: u8, a: bool } = { z: item.ok, j: 255, a: report("構造") }
   let _ = item.blank
   if false && report("評価されない") { 6 }
   else if (surface.a || report("評価されない")) && surface.z && surface.j == 255 && item.end {
     if item.signed == -2 {
       if item.unsigned == 18446744073709551615 {
-        if item.fraction == (0.25 as Float32) { 42 } else { 4 }
+        if item.fraction == (0.25 as f32) { 42 } else { 4 }
       } else { 3 }
     } else { 2 }
   } else { 1 }
 }
 """)
     shadowed = source("record-stdlib-name-shadow", """
-type AuditEnvelope = { note: Int64 }
-fn main() -> Int64 {
+type AuditEnvelope = { note: i64 }
+fn main() -> i64 {
   let custom = AuditEnvelope { note: 42 }
   custom.note
 }
@@ -689,11 +689,11 @@ use std.collections.iter as Iter
 use std.collections.map as Map
 use std.encode.json as Json
 
-type AuditEnvelope = { note: Int64, metadata: Int64 }
-fn user_audit(note: Int64) -> AuditEnvelope { AuditEnvelope { note: note, metadata: 5 } }
-fn user_note(value: AuditEnvelope) -> Int64 { value.note - value.metadata }
+type AuditEnvelope = { note: i64, metadata: i64 }
+fn user_audit(note: i64) -> AuditEnvelope { AuditEnvelope { note: note, metadata: 5 } }
+fn user_note(value: AuditEnvelope) -> i64 { value.note - value.metadata }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let custom = user_audit(47)
   let pairs = List.singleton((2, 42))
   match Iter.collect_map(List.iter(pairs)) {
@@ -713,8 +713,8 @@ fn main() -> Int64 {
     verify_owners(nested.stem, "旧値袋\n新値袋\n旧値\n", 18, "レコード")
 
     range_error = source("record-literal-range", """
-type Small = { number: Int8 }
-fn main() -> Int64 { let _ = Small { number: 128 }\n 42 }
+type Small = { number: i8 }
+fn main() -> i64 { let _ = Small { number: 128 }\n 42 }
 """)
     for backend in BACKENDS:
         _, outcome = cli(f"record-literal-range-{backend}", "build",
@@ -725,8 +725,8 @@ fn main() -> Int64 { let _ = Small { number: 128 }\n 42 }
                    for d in outcome["diagnostics"]), outcome
 
     unsupported = source("record-unsupported", """
-type Payload = { items: Map<Int64, Int64>, number: Int64 }
-fn main() -> Int64 {
+type Payload = { items: Map<i64, i64>, number: i64 }
+fn main() -> i64 {
   let item = Payload { items: std.collections.map.empty(), number: 42 }
   item.number
 }
@@ -745,9 +745,9 @@ fn main() -> Int64 {
 
 def verify_tagged_values():
     simple = source("tagged-values", """
-type Reply = | Ready(Int64, Str) | Empty
-fn create(number: Int64, text: Str) -> Reply { Ready(number, text + "確認") }
-fn read(reply: Reply) -> Int64 {
+type Reply = | Ready(i64, string) | Empty
+fn create(number: i64, text: string) -> Reply { Ready(number, text + "確認") }
+fn read(reply: Reply) -> i64 {
   match reply {
     | Ready(number, message) -> {
       std.io.println(message)
@@ -756,20 +756,20 @@ fn read(reply: Reply) -> Int64 {
     | Empty -> 0
   }
 }
-fn main() -> Int64 { read(create(42, "タグ")) }
+fn main() -> i64 { read(create(42, "タグ")) }
 """)
     nested = source("tagged-lifecycle", """
-type Message = | Text(Str) | Blank
-type Reply = | Wrap(Message, Int64) | Miss
-fn make(label: Str, number: Int64) -> Reply { Wrap(Text(label + "値"), number) }
-fn detach(reply: Reply) -> Str {
+type Message = | Text(string) | Blank
+type Reply = | Wrap(Message, i64) | Miss
+fn make(label: string, number: i64) -> Reply { Wrap(Text(label + "値"), number) }
+fn detach(reply: Reply) -> string {
   match reply {
     | Wrap(Text(message), number) when number == 99 -> "誤った枝"
     | Wrap(Text(message), _) -> message
     | _ -> "空"
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   var reply = make("元", 42)
   let saved = reply
   reply := reply
@@ -785,20 +785,20 @@ fn main() -> Int64 {
 }
 """)
     recursive = source("tagged-recursive", """
-type Chain = | Link(Int8, Chain) | Tail(Float32, UInt64) | Stop
-fn seed(small: Int8, value: Float32, number: UInt64) -> Chain {
+type Chain = | Link(i8, Chain) | Tail(f32, u64) | Stop
+fn seed(small: i8, value: f32, number: u64) -> Chain {
   Link(small, Tail(value, number))
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match seed(-7, 0.25, 18446744073709551615) {
-    | Link(small, Tail(value, number)) when small == -7 && value == (0.25 as Float32) && number == 18446744073709551615 -> 42
+    | Link(small, Tail(value, number)) when small == -7 && value == (0.25 as f32) && number == 18446744073709551615 -> 42
     | _ -> 1
   }
 }
 """)
     qualified = source("tagged-qualified", """
-type Reply = | Ready(Int64) | Empty
-fn main() -> Int64 {
+type Reply = | Ready(i64) | Empty
+fn main() -> i64 {
   match Reply::Ready(42) with
   | Ready(number) -> number
   | Empty -> 1
@@ -810,15 +810,15 @@ fn main() -> Int64 {
     verify_owners(nested.stem, "元値\n一時値\n", 13, "タグ付き値")
 
     shared_name = source("tagged-shared-name", """
-type First = | Skip | Shared(Int64)
-type Second = | Shared(Str) | SkipTwo
-fn decode(first: First, second: Second) -> Int64 {
+type First = | Skip | Shared(i64)
+type Second = | Shared(string) | SkipTwo
+fn decode(first: First, second: Second) -> i64 {
   let number = match first { | First::Shared(value) -> value | _ -> 0 }
   let text = match second { | Second::Shared(value) -> value | _ -> "" }
   std.io.println(text)
   number
 }
-fn main() -> Int64 { decode(First::Shared(42), Second::Shared("同名")) }
+fn main() -> i64 { decode(First::Shared(42), Second::Shared("同名")) }
 """)
     for backend, stages in BACKENDS.items():
         result, outcome = cli(f"tagged-shared-name-{backend}", "run",
@@ -828,9 +828,9 @@ fn main() -> Int64 { decode(First::Shared(42), Second::Shared("同名")) }
         assert result.stdout == "同名\n".encode() and not result.stderr
 
     ambiguous = source("tagged-unqualified-shared", """
-type First = | Shared(Int64) | Skip
-type Second = | Shared(Str) | SkipTwo
-fn main() -> Int64 {
+type First = | Shared(i64) | Skip
+type Second = | Shared(string) | SkipTwo
+fn main() -> i64 {
   let item = Shared("同名")
   match item { | Shared(_) -> 42 | _ -> 0 }
 }
@@ -849,21 +849,21 @@ fn main() -> Int64 {
 
 def verify_option_result():
     lifecycle = source("option-result-lifecycle", """
-fn optional(label: Str, enabled: Bool) -> Option<Str> {
+fn optional(label: string, enabled: bool) -> Option<string> {
   let message = label + "値"
   if enabled { Some(message) } else { None }
 }
-fn result(value: Option<Str>, enabled: Bool) -> Result<Str, Str> {
+fn result(value: Option<string>, enabled: bool) -> Result<string, string> {
   match value {
     | Some(message) when enabled -> Ok(message)
     | Some(message) -> Err(message + "失敗")
     | None -> Err("空")
   }
 }
-fn read(value: Result<Str, Str>) -> Str {
+fn read(value: Result<string, string>) -> string {
   match value { | Ok(message) -> message | Err(message) -> message }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   var saved = optional("元", true)
   let copy = saved
   saved := optional("省略", false)
@@ -879,14 +879,14 @@ fn main() -> Int64 {
 }
 """)
     nested_option = source("option-nested", """
-fn absent() -> Option<Int64> { None }
-fn make(level: Int64) -> Option<Option<Option<Int64>>> {
+fn absent() -> Option<i64> { None }
+fn make(level: i64) -> Option<Option<Option<i64>>> {
   if level == 0 { None }
   else if level == 1 { Some(None) }
   else if level == 2 { Some(Some(absent())) }
   else { Some(Some(Some(39))) }
 }
-fn score(value: Option<Option<Option<Int64>>>) -> Int64 {
+fn score(value: Option<Option<Option<i64>>>) -> i64 {
   match value {
     | Some(Some(Some(number))) -> number
     | Some(Some(None)) -> 2
@@ -894,66 +894,66 @@ fn score(value: Option<Option<Option<Int64>>>) -> Int64 {
     | None -> 0
   }
 }
-fn main() -> Int64 { score(make(0)) + score(make(1)) + score(make(2)) + score(make(3)) }
+fn main() -> i64 { score(make(0)) + score(make(1)) + score(make(2)) + score(make(3)) }
 """)
     unit = source("option-unit", """
-fn make(flag: Bool) -> Option<Unit> { if flag { Some(()) } else { None } }
-fn read(value: Option<Unit>) -> Int64 {
+fn make(flag: bool) -> Option<Unit> { if flag { Some(()) } else { None } }
+fn read(value: Option<Unit>) -> i64 {
   match value { | Some(()) -> 40 | None -> 2 }
 }
-fn main() -> Int64 { read(make(true)) + read(make(false)) }
+fn main() -> i64 { read(make(true)) + read(make(false)) }
 """)
     scalars = source("result-scalar-width", """
-fn some_value(n: UInt8) -> Option<UInt8> { Some(n) }
-fn no_value() -> Option<UInt8> { None }
-fn check(value: Option<UInt8>) -> Result<UInt8, Float32> {
-  match value { | Some(n) -> Ok(n) | None -> Err(10.5 as Float32) }
+fn some_value(n: u8) -> Option<u8> { Some(n) }
+fn no_value() -> Option<u8> { None }
+fn check(value: Option<u8>) -> Result<u8, f32> {
+  match value { | Some(n) -> Ok(n) | None -> Err(10.5 as f32) }
 }
-fn score(value: Result<UInt8, Float32>) -> Int64 {
+fn score(value: Result<u8, f32>) -> i64 {
   match value {
-    | Ok(n) -> (n as Int64) - 215
-    | Err(n) -> if n == (10.5 as Float32) { 2 } else { 1 }
+    | Ok(n) -> (n as i64) - 215
+    | Err(n) -> if n == (10.5 as f32) { 2 } else { 1 }
   }
 }
-fn main() -> Int64 { score(check(some_value(255))) + score(check(no_value())) }
+fn main() -> i64 { score(check(some_value(255))) + score(check(no_value())) }
 """)
     nested_result = source("result-nested-miss", """
-fn outcome(flag: Bool) -> Option<Result<Result<Int64, Str>, Str>> {
+fn outcome(flag: bool) -> Option<Result<Result<i64, string>, string>> {
   if flag { Some(Ok(Ok(42))) } else { Some(Err("違う型")) }
 }
-fn pick(input: Option<Result<Result<Int64, Str>, Str>>) -> Int64 {
+fn pick(input: Option<Result<Result<i64, string>, string>>) -> i64 {
   match input {
     | Some(Ok(Ok(number))) -> number
     | Some(Err(_)) -> 0
     | _ -> 1
   }
 }
-fn main() -> Int64 { pick(outcome(false)) + pick(outcome(true)) }
+fn main() -> i64 { pick(outcome(false)) + pick(outcome(true)) }
 """)
     verify_aggregate_cases(((lifecycle, "元値\n一時値失敗\n空\n"), (nested_option, ""),
                             (unit, ""), (scalars, ""), (nested_result, "")), lifecycle)
     verify_owners(lifecycle.stem, "元値\n一時値失敗\n空\n", 12, "OptionとResult")
     verify_owners(nested_option.stem, "", 4, "入れ子のOption")
     inline = source("option-inline-array", """
-fn choose() -> Option<Option<Int64>> {
-  let items: [Option<Option<Int64>>; 1] = [Some(None)]
+fn choose() -> Option<Option<i64>> {
+  let items: [Option<Option<i64>>; 1] = [Some(None)]
   items[0]
 }
-fn main() -> Int64 { match choose() { | Some(None) -> 42 | _ -> 1 } }
+fn main() -> i64 { match choose() { | Some(None) -> 42 | _ -> 1 } }
 """)
     result, outcome = cli(inline.stem, "run", ["--engine", "aot"], inline, 42)
     require_stages(outcome, BACKENDS["llvm"])
     assert not result.stdout and not result.stderr
     array_payload = source("option-array-payload", """
-fn make() -> Option<[Int64; 1]> { Some([7]) }
-fn main() -> Int64 {
+fn make() -> Option<[i64; 1]> { Some([7]) }
+fn main() -> i64 {
   match make() { | Some(_) -> 42 | None -> 1 }
 }
 """)
     verify_aggregate_cases(((array_payload, ""),), None)
     unsupported = source("option-unsupported-payload", """
-fn make() -> Option<Bytes> { None }
-fn main() -> Int64 {
+fn make() -> Option<bytes> { None }
+fn main() -> i64 {
   match make() { | None -> 42 | Some(_) -> 1 }
 }
 """)
@@ -970,8 +970,8 @@ fn main() -> Int64 {
 
 def verify_patterns():
     tuple_case = source("pattern-tuple-lifetime", """
-fn make(prefix: Str) -> (Int64, Str) { (42, prefix + "値") }
-fn read(enabled: Bool) -> Str {
+fn make(prefix: string) -> (i64, string) { (42, prefix + "値") }
+fn read(enabled: bool) -> string {
   match make("組") {
     | (41, _) -> "不一致"
     | pair @ (42, text) when enabled && pair.0 == 42 -> text
@@ -979,15 +979,15 @@ fn read(enabled: Bool) -> Str {
     | _ -> "空"
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let text = read(false)
   std.io.println(text)
   if text == "組値" { 42 } else { 1 }
 }
 """)
     record_case = source("pattern-record", """
-type Entry = { key: Int64, label: Str, enabled: Bool }
-fn read(item: Entry) -> Int64 {
+type Entry = { key: i64, label: string, enabled: bool }
+fn read(item: Entry) -> i64 {
   match item {
     | { key: 41, .. } -> 1
     | { enabled: false, .. } -> 2
@@ -995,23 +995,23 @@ fn read(item: Entry) -> Int64 {
     | _ -> 3
   }
 }
-fn main() -> Int64 { read(Entry { enabled: true, label: "記" + "録", key: 42 }) }
+fn main() -> i64 { read(Entry { enabled: true, label: "記" + "録", key: 42 }) }
 """)
     nested = source("pattern-nested", """
-type Detail = { checked: Bool, count: UInt64, text: Str }
-type Packet = | Packet(Detail, (Int8, Char, Float32)) | Empty
-fn make(value: Float32, code: Char, small: Int8) -> Packet {
+type Detail = { checked: bool, count: u64, text: string }
+type Packet = | Packet(Detail, (i8, char, f32)) | Empty
+fn make(value: f32, code: char, small: i8) -> Packet {
   let detail = Detail { count: 18446744073709551615, checked: true, text: "入れ" + "子" }
   Packet(detail, (small, code, value))
 }
-fn read(packet: Packet) -> Str {
+fn read(packet: Packet) -> string {
   match packet {
     | Packet({ checked: false, .. }, _) -> "停止"
     | Packet({ count: 18446744073709551615, text, .. }, (-7, '𠮷', 0.1)) -> text
     | _ -> "空"
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let hit = read(make(0.1, '𠮷', -7))
   let miss = read(make(0.2, '𠮷', -7))
   std.io.println(hit)
@@ -1019,20 +1019,20 @@ fn main() -> Int64 {
 }
 """)
     scalar = source("pattern-literals", """
-fn select(value: Float64, number: Int8, letter: Char) -> Int64 {
+fn select(value: f64, number: i8, letter: char) -> i64 {
   let a = match value { | -0.0 -> 10 | _ -> 4 }
   let b = match number { | -7 -> 3 | _ -> 1 }
   let c = match letter { | '𠮷' -> 8 | _ -> 1 }
   a + b + c
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let word = match "文" + "字" { | "文字" -> 14 | _ -> 0 }
   let unit = match () { | () -> 1 }
   select(0.0, -7, '𠮷') + select(0.0 / 0.0, 0, '字') + word + unit
 }
 """)
     scope = source("pattern-scope", """
-fn main() -> Int64 {
+fn main() -> i64 {
   let code = '外'
   let value = match ('𠮷', 40) {
     | (code, _) when code == '字' -> 1
@@ -1047,8 +1047,8 @@ fn main() -> Int64 {
     verify_owners(tuple_case.stem, "組値\n", 4, "タプルのパターン")
 
     outside = source("pattern-out-of-range", """
-fn check(number: UInt8) -> Int64 { match number { | 256 -> 1 | _ -> 42 } }
-fn main() -> Int64 { check(42) }
+fn check(number: u8) -> i64 { match number { | 256 -> 1 | _ -> 42 } }
+fn main() -> i64 { check(42) }
 """)
     for backend in BACKENDS:
         _, outcome = cli(f"{outside.stem}-{backend}", "build", ["--backend", backend], outside, 1)
@@ -1058,14 +1058,14 @@ fn main() -> Int64 { check(42) }
 
 def verify_range_or():
     signed = source("range-signed", """
-type Reply = | Ready(Int8) | Empty
-fn check(value: Int8) -> Int64 {
+type Reply = | Ready(i8) | Empty
+fn check(value: i8) -> i64 {
   match Ready(value) { | Ready(-6..-3) -> 1 | _ -> 0 }
 }
-fn open(value: Int8) -> Int64 {
+fn open(value: i8) -> i64 {
   match value { | ..=-7 -> 1 | 3.. -> 2 | _ -> 0 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if check(-6) == 1 && check(-4) == 1 && check(-3) == 0 &&
      check(100) == 0 && open(-7) == 1 && open(-6) == 0 && open(3) == 2 {
     42
@@ -1073,18 +1073,18 @@ fn main() -> Int64 {
 }
 """)
     unsigned = source("range-unsigned", """
-type Reply = | Ready(UInt64) | Empty
-fn boxed(value: UInt64) -> Int64 {
+type Reply = | Ready(u64) | Empty
+fn boxed(value: u64) -> i64 {
   match Ready(value) { | Ready(9223372036854775808..=18446744073709551615) -> 1 | _ -> 0 }
 }
-fn direct(value: UInt64) -> Int64 {
+fn direct(value: u64) -> i64 {
   match value {
     | ..9223372036854775808 -> 0
     | 9223372036854775808..18446744073709551615 -> 1
     | 18446744073709551615 -> 2
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if boxed(9223372036854775807) == 0 && boxed(9223372036854775808) == 1 &&
      boxed(18446744073709551615) == 1 && direct(9223372036854775807) == 0 &&
      direct(9223372036854775808) == 1 && direct(18446744073709551615) == 2 {
@@ -1093,34 +1093,34 @@ fn main() -> Int64 {
 }
 """)
     choices = source("or-nested", """
-type Reply = | Cell((Int64, Str), (Int64, Str)) | Empty
-type Pair = | Duo((Str, Str), Int64) | Unset
-fn select(reply: Reply) -> Str {
+type Reply = | Cell((i64, string), (i64, string)) | Empty
+type Pair = | Duo((string, string), i64) | Unset
+fn select(reply: Reply) -> string {
   match reply {
     | Cell((0, text), _) | Cell(_, (1, text)) -> text
     | _ -> "空"
   }
 }
-fn nested(pair: Pair) -> Int64 {
+fn nested(pair: Pair) -> i64 {
   match pair {
     | Duo(("前", text) | (text, "後"), 0) when text == "元値" -> 42
     | _ -> 1
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   std.io.println(select(Cell((0, "先" + "値"), (1, "別" + "値"))))
   std.io.println(select(Cell((2, "別" + "値"), (1, "後" + "値"))))
   nested(Duo(("元" + "値", "後"), 0))
 }
 """)
     guards = source("or-first-guard", """
-fn selected(value: (Int64, Int64)) -> Int64 {
+fn selected(value: (i64, i64)) -> i64 {
   match value { | (n, 0) | (1, n) -> n | _ -> 1 }
 }
-fn guarded(value: (Int64, Int64)) -> Int64 {
+fn guarded(value: (i64, i64)) -> i64 {
   match value { | (n, _) | (_, n) when n == 42 -> 1 | _ -> 42 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if selected((1, 42)) == 42 { guarded((1, 42)) } else { 1 }
 }
 """)
@@ -1132,14 +1132,14 @@ fn main() -> Int64 {
     verify_owners(choices.stem, "先値\n後値\n", 27, "選択パターン")
 
     overflow = source("range-bound-overflow", """
-fn check(value: UInt8) -> Int64 { match value { | 0..=256 -> 1 | _ -> 42 } }
-fn main() -> Int64 { check(0) }
+fn check(value: u8) -> i64 { match value { | 0..=256 -> 1 | _ -> 42 } }
+fn main() -> i64 { check(0) }
 """)
     inverted = source("range-bound-inverted", """
-fn check(value: UInt64) -> Int64 {
+fn check(value: u64) -> i64 {
   match value { | 18446744073709551615..=9223372036854775808 -> 1 | _ -> 42 }
 }
-fn main() -> Int64 { check(0) }
+fn main() -> i64 { check(0) }
 """)
     for path, code in ((overflow, "language.literal.integer_out_of_range"),
                        (inverted, "pattern.range.bound_inverted")):
@@ -1149,22 +1149,22 @@ fn main() -> Int64 { check(0) }
             assert any(d["code"] == code for d in outcome["diagnostics"]), outcome
 
     dynamic = source("range-dynamic-bound", """
-fn check(value: Int64, threshold: Int64) -> Int64 {
+fn check(value: i64, threshold: i64) -> i64 {
   match value { | threshold..=42 -> 1 | _ -> 42 }
 }
-fn main() -> Int64 { check(0, 1) }
+fn main() -> i64 { check(0, 1) }
 """)
     different_name = source("or-different-name", """
-fn main() -> Int64 {
+fn main() -> i64 {
   let pair = (1, 0)
   match pair { | (n, 42) | (1, m) -> n | _ -> 1 }
 }
 """)
     different_type = source("or-different-type", """
-fn check(pair: (Int64, UInt8)) -> Int64 {
+fn check(pair: (i64, u8)) -> i64 {
   match pair { | (n, 0) | (42, n) -> 42 | _ -> 1 }
 }
-fn main() -> Int64 { check((42, 1)) }
+fn main() -> i64 { check((42, 1)) }
 """)
     for path in (dynamic, different_name, different_type):
         for backend in ("qbe", "cranelift"):
@@ -1179,8 +1179,8 @@ fn main() -> Int64 { check((42, 1)) }
 
 def verify_regex():
     direct = source("regex-whole-string", """
-fn classify(value: Str) -> Int64 { match value with | r"a|a+" -> 1 | _ -> 0 }
-fn main() -> Int64 {
+fn classify(value: string) -> i64 { match value with | r"a|a+" -> 1 | _ -> 0 }
+fn main() -> i64 {
   let empty = match "" { | r"" -> 1 | _ -> 0 }
   if classify("aaa") == 1 && classify("baaa") == 0 &&
      classify("aaab") == 0 && classify("") == 0 && empty == 1 {
@@ -1189,18 +1189,18 @@ fn main() -> Int64 {
 }
 """)
     nested = source("regex-nested-owned", """
-type Message = { code: Str, text: Str }
-type Ticket = | Ready((Message, Option<Str>)) | Empty
-fn read(ticket: Ticket) -> Str {
+type Message = { code: string, text: string }
+type Ticket = | Ready((Message, Option<string>)) | Empty
+fn read(ticket: Ticket) -> string {
   match ticket {
     | Ready(({ code: r"票[0-9]+", text }, Some(r"ok"))) when text != "" -> text
     | _ -> "空"
   }
 }
-fn make(code: Str, text: Str, tag: Option<Str>) -> Ticket {
+fn make(code: string, text: string, tag: Option<string>) -> Ticket {
   Ready((Message { code: code, text: text }, tag))
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let value = read(make("票" + "12", "標" + "題", Some("o" + "k")))
   std.io.println(value)
   if value == "標題" && read(make("前票12", "他", Some("ok"))) == "空" &&
@@ -1209,8 +1209,8 @@ fn main() -> Int64 {
 }
 """)
     nul = source("regex-nul", """
-fn check(value: Str) -> Int64 { match value { | r"a<NULL>b" -> 1 | _ -> 0 } }
-fn main() -> Int64 {
+fn check(value: string) -> i64 { match value { | r"a<NULL>b" -> 1 | _ -> 0 } }
+fn main() -> i64 {
   if check("a<NULL>b") == 1 && check("a") == 0 && check("a<NULL>bc") == 0 {
     42
   } else { 1 }
@@ -1223,7 +1223,7 @@ fn main() -> Int64 {
     verify_aggregate_cases(cases, nested)
 
     invalid = source("regex-invalid", """
-fn main() -> Int64 { match "abc" { | r"[" -> 1 | _ -> 42 } }
+fn main() -> i64 { match "abc" { | r"[" -> 1 | _ -> 42 } }
 """)
     _, outcome = cli(f"{invalid.stem}-mir", "run", ["--engine", "mir"], invalid, 1)
     assert any(d["code"] == "execution.mir.regex_pattern_invalid" for d in outcome["diagnostics"]), outcome
@@ -1235,11 +1235,11 @@ fn main() -> Int64 { match "abc" { | r"[" -> 1 | _ -> 42 } }
         assert not result.stdout and not result.stderr
 
     wrong_type = source("regex-nested-wrong-type", """
-type Reply = | Ready((Str, UInt8)) | Empty
-fn check(value: Reply) -> Int64 {
+type Reply = | Ready((string, u8)) | Empty
+fn check(value: Reply) -> i64 {
   match value { | Ready((r"ok", r"5")) -> 1 | _ -> 42 }
 }
-fn main() -> Int64 { check(Ready(("ok", 5))) }
+fn main() -> i64 { check(Ready(("ok", 5))) }
 """)
     line, column = next((index, text.index('r"5"') + 1)
                         for index, text in enumerate(wrong_type.read_text().splitlines(), 1)
@@ -1251,7 +1251,7 @@ fn main() -> Int64 { check(Ready(("ok", 5))) }
         assert len(diagnostics) == 1 and f":{line}:{column}:" in diagnostics[0]["message"], diagnostics
 
     bytes_case = source("regex-bytes", """
-fn check(value: Bytes) -> Int64 { match value { | r"abc" -> 42 | _ -> 1 } }
+fn check(value: bytes) -> i64 { match value { | r"abc" -> 42 | _ -> 1 } }
 fn main() -> i64 { check(std.text.utf8.encode("abc")) }
 """)
     for mode in ("mir", "llvm"):
@@ -1267,7 +1267,7 @@ fn main() -> i64 { check(std.text.utf8.encode("abc")) }
 
 def verify_slices():
     edges = source("slice-edges", """
-fn classify(xs: [Int64]) -> Int64 {
+fn classify(xs: [i64]) -> i64 {
   match xs {
     | [] -> 1
     | [1] -> 2
@@ -1275,7 +1275,7 @@ fn classify(xs: [Int64]) -> Int64 {
     | _ -> 0
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if classify([]) == 1 && classify([1]) == 2 &&
      classify([1, 9]) == 0 && classify([1, 2, 3]) == 4 &&
      classify([1, 5, 2, 3]) == 4 && classify([0, 2, 3]) == 0 &&
@@ -1285,14 +1285,14 @@ fn main() -> Int64 {
 }
 """)
     ownership = source("slice-owner", """
-fn middle(values: [Str], guard_value: Int64) -> [Str] {
+fn middle(values: [string], guard_value: i64) -> [string] {
   match values {
     | ["先", ..rest, "後"] when guard_value == 0 -> ["誤"]
     | ["先", ..rest, "後"] -> rest
     | _ -> []
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   var original = ["先", "中" + "央", "後"]
   let saved = middle(original, 1)
   original := []
@@ -1302,12 +1302,12 @@ fn main() -> Int64 {
 }
 """)
     nested = source("slice-nested-or", """
-type Envelope = | Packet([[Int64]], Int64) | Empty
-fn make(first: Int64, value: Int64) -> Envelope {
+type Envelope = | Packet([[i64]], i64) | Empty
+fn make(first: i64, value: i64) -> Envelope {
   let one = [first, value]
   Packet([one, [3]], 9)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let kept = match make(2, 42) {
     | Packet([[_, ..middle], [3]], 0) | Packet([[2, ..middle], [3]], 9) -> middle
     | _ -> [0]
@@ -1316,14 +1316,14 @@ fn main() -> Int64 {
 }
 """)
     widths = source("slice-integers", """
-fn make() -> [Int8] { [-7, 2, 9] }
-fn read(xs: [Int8]) -> Int64 {
-  match xs { | [-8..=-6, ..middle, 9] -> middle[0] as Int64 | _ -> 0 }
+fn make() -> [i8] { [-7, 2, 9] }
+fn read(xs: [i8]) -> i64 {
+  match xs { | [-8..=-6, ..middle, 9] -> middle[0] as i64 | _ -> 0 }
 }
-fn pick(values: [Char]) -> Char {
+fn pick(values: [char]) -> char {
   match values { | [_, picked, ..] -> picked | _ -> '?' }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let picked = pick(['前', '𠮷', '後'])
   match picked { | '𠮷' -> 40 + read(make()) | _ -> 1 }
 }
@@ -1336,10 +1336,10 @@ fn main() -> Int64 {
     verify_owners(ownership.stem, "中央\n", 8, "スライス")
 
     incomplete = source("slice-incomplete", """
-fn check(values: [Int64]) -> Int64 {
+fn check(values: [i64]) -> i64 {
   match values { | [] -> 0 | [1, ..] -> 42 }
 }
-fn main() -> Int64 { check([2]) }
+fn main() -> i64 { check([2]) }
 """)
     for backend in BACKENDS:
         _, outcome = cli(f"{incomplete.stem}-{backend}", "build",
@@ -1352,23 +1352,23 @@ def verify_active_patterns():
     canonical = ROOT / "tests/conformance/documents/spec/1-1-syntax/active_patterns.reml"
     direct = source("active-direct", canonical.read_text())
     nested = source("active-nested", """
-pattern (|Positive|_|)(value: Int64) =
+pattern (|Positive|_|)(value: i64) =
   if value > 0 then Some(value) else None
-pattern (|Quotient|)(value: Int64) = 42 / value
-fn check(value: (Int64, Int64)) -> Int64 {
+pattern (|Quotient|)(value: i64) = 42 / value
+fn check(value: (i64, i64)) -> i64 {
   match value {
     | (1, (|Positive|_|) n) when n > 0 -> n
     | (0, (|Quotient|) 42) -> 42
     | _ -> 0
   }
 }
-fn main() -> Int64 { check((1, -1)) + check((2, 0)) + check((0, 1)) }
+fn main() -> i64 { check((1, -1)) + check((2, 0)) + check((0, 1)) }
 """)
     ownership = source("active-ownership", """
-pattern (|Decorate|)(value: Str) = value + "央"
-pattern (|Take|_|)(value: Str) =
+pattern (|Decorate|)(value: string) = value + "央"
+pattern (|Take|_|)(value: string) =
   if value == "中" then Some(value + "央") else None
-fn select(value: Str, guard_value: Bool) -> Str {
+fn select(value: string, guard_value: bool) -> string {
   match value {
     | (|Take|_|) "誤" -> "誤"
     | (|Decorate|) result when guard_value -> result
@@ -1376,7 +1376,7 @@ fn select(value: Str, guard_value: Bool) -> Str {
     | _ -> ""
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let text = select("中", false)
   std.io.println(text)
   if text == "中央" && select("中", true) == "中央" && select("不一致", false) == "" {
@@ -1385,16 +1385,16 @@ fn main() -> Int64 {
 }
 """)
     nullable = source("active-option", """
-pattern (|Wrapped|_|)(value: Int64) =
+pattern (|Wrapped|_|)(value: i64) =
   if value > 0 then Some(if value == 42 then Some(value) else None) else None
-fn check(value: Int64) -> Int64 {
+fn check(value: i64) -> i64 {
   match value {
     | (|Wrapped|_|) None -> 1
     | (|Wrapped|_|) Some(n) -> n
     | _ -> 0
   }
 }
-fn main() -> Int64 { check(-1) + check(1) + check(41 + 1) - 1 }
+fn main() -> i64 { check(-1) + check(1) + check(41 + 1) - 1 }
 """)
     cases = ((direct, ""), (nested, ""), (ownership, "中央\n"), (nullable, ""))
     for path, stdout in cases:
@@ -1404,9 +1404,9 @@ fn main() -> Int64 { check(-1) + check(1) + check(41 + 1) - 1 }
     verify_owners(ownership.stem, "中央\n", 9, "アクティブパターン")
 
     incomplete = source("active-incomplete", """
-pattern (|ToInt|)(value: Bool) = if value { 1 } else { 0 }
-fn check(value: Bool) -> Int64 { match value { | (|ToInt|) 1 -> 42 } }
-fn main() -> Int64 { check(false) }
+pattern (|ToInt|)(value: bool) = if value { 1 } else { 0 }
+fn check(value: bool) -> i64 { match value { | (|ToInt|) 1 -> 42 } }
+fn main() -> i64 { check(false) }
 """)
     for backend in BACKENDS:
         _, outcome = cli(f"{incomplete.stem}-{backend}", "build",
@@ -1415,12 +1415,12 @@ fn main() -> Int64 { check(false) }
         assert not any(e["event"] == "execution.stage_completed" for e in outcome["audit"]), outcome
 
     effects = source("active-effect", """
-fn log(value: Int64) -> Int64 {
+fn log(value: i64) -> i64 {
   std.io.println("副作用")
   value
 }
-pattern (|Log|)(value: Int64) = log(value)
-fn main() -> Int64 { match 42 { | (|Log|) value -> value } }
+pattern (|Log|)(value: i64) = log(value)
+fn main() -> i64 { match 42 { | (|Log|) value -> value } }
 """)
     for backend in ("qbe", "cranelift"):
         _, outcome = cli(f"{effects.stem}-{backend}", "build",
@@ -1434,20 +1434,20 @@ fn main() -> Int64 { match 42 { | (|Log|) value -> value } }
 def verify_closures():
     cases = (
         (source("function-value", """
-fn plus(value: Int64) -> Int64 { value + 2 }
-fn apply(value: Int64, function: fn(Int64) -> Int64) -> Int64 {
+fn plus(value: i64) -> i64 { value + 2 }
+fn apply(value: i64, function: fn(i64) -> i64) -> i64 {
   function(value)
 }
-fn step() -> Int64 { 2 }
-fn no_args(function: fn() -> Int64) -> Int64 { function() }
-fn main() -> Int64 { apply(38, plus) + no_args(step) }
+fn step() -> i64 { 2 }
+fn no_args(function: fn() -> i64) -> i64 { function() }
+fn main() -> i64 { apply(38, plus) + no_args(step) }
 """), ''),
         (source("closure-capture", """
-fn build(prefix: Str) -> fn(Str) -> Str {
-  |suffix: Str| -> Str { prefix + suffix }
+fn build(prefix: string) -> fn(string) -> string {
+  |suffix: string| -> string { prefix + suffix }
 }
-fn apply(value: Str, function: fn(Str) -> Str) -> Str { function(value) }
-fn main() -> Int64 {
+fn apply(value: string, function: fn(string) -> string) -> string { function(value) }
+fn main() -> i64 {
   let built = build("前" + "半")
   let line = apply("後半", built)
   std.io.println(line)
@@ -1455,30 +1455,30 @@ fn main() -> Int64 {
 }
 """), '前半後半\n'),
         (source("closure-call-order", """
-fn mark(label: Str, value: Int64) -> Int64 {
+fn mark(label: string, value: i64) -> i64 {
   std.io.println(label)
   value
 }
-fn main() -> Int64 {
-  ({ std.io.println("callee"); |left: Int64, right: Int64| -> Int64 { left + right } })(
+fn main() -> i64 {
+  ({ std.io.println("callee"); |left: i64, right: i64| -> i64 { left + right } })(
     mark("first", 40),
     mark("second", 2)
   )
 }
 """), 'callee\nfirst\nsecond\n'),
         (source("closure-in-aggregate", """
-fn plus(value: Int64) -> Int64 { value + 2 }
-fn main() -> Int64 {
+fn plus(value: i64) -> i64 { value + 2 }
+fn main() -> i64 {
   let stored = (Some(plus), 40)
   match stored { | (Some(function), input) -> function(input) | _ -> 1 }
 }
 """), ''),
         (source("closure-nested", """
-fn plus(value: Int64) -> Int64 { value + 2 }
-fn compose(function: fn(Int64) -> Int64, delta: Int64) -> fn(Int64) -> Int64 {
-  |value: Int64| -> Int64 { function(value) + delta }
+fn plus(value: i64) -> i64 { value + 2 }
+fn compose(function: fn(i64) -> i64, delta: i64) -> fn(i64) -> i64 {
+  |value: i64| -> i64 { function(value) + delta }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   var selected = compose(plus, 90)
   let saved = selected
   selected := compose(saved, 8)
@@ -1486,13 +1486,13 @@ fn main() -> Int64 {
 }
 """), ''),
         (source("closure-scalars", """
-fn narrow(value: Int8) -> Int8 { value - 1 }
-fn apply_narrow(f: fn(Int8) -> Int8, value: Int8) -> Int8 { f(value) }
-fn apply_float(f: fn(Float32) -> Float32, value: Float32) -> Float32 { f(value) }
-fn main() -> Int64 {
-  let scale = |value: Float32| -> Float32 { value * 2.0 }
+fn narrow(value: i8) -> i8 { value - 1 }
+fn apply_narrow(f: fn(i8) -> i8, value: i8) -> i8 { f(value) }
+fn apply_float(f: fn(f32) -> f32, value: f32) -> f32 { f(value) }
+fn main() -> i64 {
+  let scale = |value: f32| -> f32 { value * 2.0 }
   let scaled = apply_float(scale, 5.0)
-  40 + (scaled as Int64) + (apply_narrow(narrow, -7) as Int64)
+  40 + (scaled as i64) + (apply_narrow(narrow, -7) as i64)
 }
 """), ''),
     )
@@ -1504,9 +1504,9 @@ fn main() -> Int64 {
     verify_owners(capture.stem, "前半後半\n", 7, "クロージャ")
 
     mutable_capture = source("closure-mutable", """
-fn main() -> Int64 {
-  var value: Int64 = 40
-  let update = |delta: Int64| -> Int64 { value := value + delta; value }
+fn main() -> i64 {
+  var value: i64 = 40
+  let update = |delta: i64| -> i64 { value := value + delta; value }
   update(2)
 }
 """)
@@ -1518,13 +1518,13 @@ fn main() -> Int64 {
                    for d in outcome["diagnostics"]), outcome
 
     active_indirect = source("closure-active-effect", """
-fn apply(f: fn(Int64) -> Int64, value: Int64) -> Int64 { f(value) }
-fn log(value: Int64) -> Int64 {
+fn apply(f: fn(i64) -> i64, value: i64) -> i64 { f(value) }
+fn log(value: i64) -> i64 {
   std.io.println("副作用")
   value
 }
-pattern (|Log|)(value: Int64) = apply(log, value)
-fn main() -> Int64 { match 42 { | (|Log|) value -> value } }
+pattern (|Log|)(value: i64) = apply(log, value)
+fn main() -> i64 { match 42 { | (|Log|) value -> value } }
 """)
     for backend in ("qbe", "cranelift"):
         _, outcome = cli(f"{active_indirect.stem}-{backend}", "build",
@@ -1621,50 +1621,50 @@ def verify_modules():
 def verify_generic_layout():
     project = ROOT / "tools/reml/tests/fixtures/reliability/modules/generic_types"
     choose = """
-fn choose<T>(flag: Bool, first: T, second: T) -> T {
+fn choose<T>(flag: bool, first: T, second: T) -> T {
   if flag { first } else { second }
 }
 """
     tuple_only = source("generic-tuple-only", choose + """
-fn main() -> Int64 {
+fn main() -> i64 {
   let pair = choose(true, (40, 2), (0, 0))
   pair.0 + pair.1
 }
 """)
     string_only = source("generic-string-only", """
 fn identity<T>(value: T) -> T { value }
-fn repeat<T>(n: Int64, value: T) -> T {
+fn repeat<T>(n: i64, value: T) -> T {
   if n == 0 { value } else { repeat(n - 1, value) }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let name = repeat(2, identity("検" + "証"))
   if name == "検証" { 42 } else { 1 }
 }
 """)
     function_value = source("generic-function-value", """
 fn identity<T>(value: T) -> T { value }
-fn pass(apply: fn(Str) -> Str, text: Str) -> Str { apply(text) }
-fn main() -> Int64 {
+fn pass(apply: fn(string) -> string, text: string) -> string { apply(text) }
+fn main() -> i64 {
   let text = pass(identity, "検" + "証")
   if text == "検証" { 42 } else { 1 }
 }
 """)
     record = source("generic-owned-record", choose + """
-type Row = { text: Str, number: Int64 }
-fn main() -> Int64 {
+type Row = { text: string, number: i64 }
+fn main() -> i64 {
   let row = choose(false, Row { text: "失" + "敗", number: 1 }, Row { text: "検" + "証", number: 42 })
   if row.text == "検証" { row.number } else { 2 }
 }
 """)
     array = source("generic-owned-array", choose + """
-fn main() -> Int64 {
+fn main() -> i64 {
   let values = choose(true, ["検" + "証"], ["失" + "敗"])
   if values[0] == "検証" { 42 } else { 1 }
 }
 """)
     option = source("generic-owned-option", choose + """
-fn main() -> Int64 {
-  let picked: Option<Str> = choose(false, Some("失" + "敗"), Some("検" + "証"))
+fn main() -> i64 {
+  let picked: Option<string> = choose(false, Some("失" + "敗"), Some("検" + "証"))
   match picked {
     | Some(text) -> if text == "検証" { 42 } else { 1 }
     | None -> 2
@@ -1673,11 +1673,11 @@ fn main() -> Int64 {
 """)
     shadowed = source("generic-shadowed", """
 fn identity<T>(value: T) -> T { value }
-fn local(value: Str) -> Str {
-  let identity = |text: Str| -> Str { text + "証" }
+fn local(value: string) -> string {
+  let identity = |text: string| -> string { text + "証" }
   identity(value)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if local("検") == "検証" { 42 } else { 1 }
 }
 """)
@@ -1714,7 +1714,7 @@ fn main() -> Int64 {
 
     returned = source("generic-early-return", """
 fn identity<T>(value: T) -> T { return value }
-fn main() -> Int64 {
+fn main() -> i64 {
   let text = identity("検" + "証")
   if text == "検証" { 42 } else { 1 }
 }
@@ -1729,25 +1729,25 @@ fn main() -> Int64 {
 def verify_early_return():
     cases = [
         (source("early-branch", """
-fn choose(flag: Bool, text: Str) -> Str {
+fn choose(flag: bool, text: string) -> string {
   let replacement = "別" + "物"
   if flag { return text } else { () }
   replacement
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let text = choose(true, "検" + "証")
   if text == "検証" { 42 } else { 1 }
 }
 """), '', 2),
         (source("early-all-branches", """
-fn select(flag: Bool) -> Int64 {
+fn select(flag: bool) -> i64 {
   if flag { return 42 } else { return 1 }
   2
 }
-fn main() -> Int64 { select(true) }
+fn main() -> i64 { select(true) }
 """), '', None),
         (source("early-loop", """
-fn select(limit: Int64) -> Str {
+fn select(limit: i64) -> string {
   var i = 0
   while i < limit {
     let found = "検" + "証"
@@ -1756,26 +1756,26 @@ fn select(limit: Int64) -> Str {
   }
   "未使用"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if select(3) == "検証" { 42 } else { 1 }
 }
 """), '', 2),
         (source("early-match", """
-fn select(flag: Bool) -> Str {
+fn select(flag: bool) -> string {
   match (if flag { Some("検" + "証") } else { None }) {
     | Some(text) -> { return text }
     | None -> ()
   }
   "未使用"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if select(true) == "検証" { 42 } else { 1 }
 }
 """), '', 2),
         (source("early-lambda", """
-fn main() -> Int64 {
+fn main() -> i64 {
   let prefix = "検" + "証"
-  let apply = |flag: Bool| -> Str {
+  let apply = |flag: bool| -> string {
     if flag { return prefix } else { () }
     "未使用"
   }
@@ -1783,7 +1783,7 @@ fn main() -> Int64 {
 }
 """), '', 6),
         (source("early-defer", """
-fn select(flag: Bool) -> Str {
+fn select(flag: bool) -> string {
   let text = "検" + "証"
   defer std.io.println("外側")
   if flag {
@@ -1793,12 +1793,12 @@ fn select(flag: Bool) -> Str {
   defer std.io.println("未登録")
   "別"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if select(true) == "検証" { 42 } else { 1 }
 }
 """), '内側\n外側\n', 1),
         (source("early-defer-continue", """
-fn select(flag: Bool) -> Str {
+fn select(flag: bool) -> string {
   let text = "検" + "証"
   defer std.io.println("外側")
   if flag {
@@ -1808,59 +1808,59 @@ fn select(flag: Bool) -> Str {
   defer std.io.println("未登録")
   "別"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   if select(false) == "別" { 42 } else { 1 }
 }
 """), '未登録\n外側\n', None),
         (source("early-argument", """
-fn add(text: Str, number: Int64) -> Int64 {
+fn add(text: string, number: i64) -> i64 {
   std.io.println(text)
   number + 1
 }
-fn select(flag: Bool) -> Int64 {
+fn select(flag: bool) -> i64 {
   add("引数" + "一時値", if flag { return 42 } else { 1 })
 }
-fn main() -> Int64 { select(true) }
+fn main() -> i64 { select(true) }
 """), '', 1),
         (source("early-argument-continue", """
-fn add(text: Str, number: Int64) -> Int64 {
+fn add(text: string, number: i64) -> i64 {
   std.io.println(text)
   number + 1
 }
-fn select(flag: Bool) -> Int64 {
+fn select(flag: bool) -> i64 {
   add("引数" + "一時値", if flag { return 40 } else { 1 })
 }
-fn main() -> Int64 { select(true) + select(false) }
+fn main() -> i64 { select(true) + select(false) }
 """), '引数一時値\n', 2),
         (source("early-short-circuit", """
-fn decide(flag: Bool) -> Int64 {
+fn decide(flag: bool) -> i64 {
   if flag && (if flag { return 41 } else { false }) { 2 } else { 1 }
 }
-fn main() -> Int64 { decide(true) + decide(false) }
+fn main() -> i64 { decide(true) + decide(false) }
 """), '', None),
         (source("early-condition", """
-fn select(flag: Bool) -> Int64 {
+fn select(flag: bool) -> i64 {
   if (if flag { return 41 } else { true }) { 1 } else { 2 }
 }
-fn main() -> Int64 { select(true) + select(false) }
+fn main() -> i64 { select(true) + select(false) }
 """), '', None),
         (source("early-match-input", """
-fn select(flag: Bool) -> Int64 {
+fn select(flag: bool) -> i64 {
   match (if flag { return 41 } else { 1 }) {
     | 1 -> 1
     | _ -> 2
   }
 }
-fn main() -> Int64 { select(true) + select(false) }
+fn main() -> i64 { select(true) + select(false) }
 """), '', None),
         (source("early-match-guard", """
-fn select(flag: Bool) -> Int64 {
+fn select(flag: bool) -> i64 {
   match 1 {
     | n when (if flag { return 41 } else { true }) -> n
     | _ -> 2
   }
 }
-fn main() -> Int64 { select(true) + select(false) }
+fn main() -> i64 { select(true) + select(false) }
 """), '', None),
     ]
 
@@ -1906,7 +1906,7 @@ fn marker() -> () {
   defer { return }
   ()
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   marker()
   42
 }
@@ -1938,33 +1938,33 @@ def verify_defer_control_rejection(path, operator):
 def verify_defer_propagation_rejection():
     path = source("propagate-in-defer", """
 fn check() -> Option<()> { None }
-fn run() -> Option<Int64> {
+fn run() -> Option<i64> {
   defer { if false { check()? } else { () } }
   Some(42)
 }
-fn main() -> Int64 { match run() { | Some(n) -> n | None -> 1 } }
+fn main() -> i64 { match run() { | Some(n) -> n | None -> 1 } }
 """)
     verify_defer_control_rejection(path, "?")
 
 
 def verify_defer_local_control():
     path = source("defer-local-callable-control", """
-fn absent() -> Option<Int64> { None }
-fn named(value: Option<Int64>) -> Option<Int64> {
+fn absent() -> Option<i64> { None }
+fn named(value: Option<i64>) -> Option<i64> {
   let n = value?
   return Some(n)
 }
-fn call(value: Option<Int64>, callback: fn(Option<Int64>) -> Option<Int64>) -> Option<Int64> {
+fn call(value: Option<i64>, callback: fn(Option<i64>) -> Option<i64>) -> Option<i64> {
   callback(value)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer {
     let direct = named(Some(40))
-    let negative = call(absent(), |value| -> Option<Int64> {
+    let negative = call(absent(), |value| -> Option<i64> {
       let n = value?
       return Some(n)
     })
-    let local = |value: Option<Int64>| -> Option<Int64> {
+    let local = |value: Option<i64>| -> Option<i64> {
       let n = value?
       return Some(n + 2)
     }
@@ -1989,7 +1989,7 @@ def verify_panic(backends):
     long_message = "長い理由。" * 48
     cases = (
         (source("panic-local", """
-fn stop(flag: Bool) -> Int64 {
+fn stop(flag: bool) -> i64 {
   defer { std.io.println("外") }
   let _ = if flag {
     defer { std.io.println("内") }
@@ -1998,100 +1998,100 @@ fn stop(flag: Bool) -> Int64 {
   defer { std.io.println("退出後に登録") }
   42
 }
-fn main() -> Int64 { stop(true) }
+fn main() -> i64 { stop(true) }
 """), '内\n外\n', '停止', None),
         (source("panic-direct-call", """
-fn crash() -> Int64 {
+fn crash() -> i64 {
   defer { std.io.println("末端") }
   panic("呼び出し先の失敗")
 }
-fn forward() -> Int64 {
+fn forward() -> i64 {
   defer { std.io.println("中継") }
   crash()
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口") }
   forward()
 }
 """), '末端\n中継\n入口\n', '呼び出し先の失敗', None),
         (source("panic-preserved", """
-fn crash() -> Int64 {
+fn crash() -> i64 {
   defer { std.io.println("残る後始末") }
   defer { panic("後始末の失敗") }
   panic("元の失敗")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("呼び出し元") }
   crash()
 }
 """), '残る後始末\n呼び出し元\n', '元の失敗', None),
         (source("panic-closure", """
-fn crash(message: Str) -> Float64 {
+fn crash(message: string) -> f64 {
   defer { std.io.println("名前付き関数") }
   panic(message)
 }
-fn invoke(callback: fn(Str) -> Float64, message: Str) -> Float64 {
+fn invoke(callback: fn(string) -> f64, message: string) -> f64 {
   defer { std.io.println("間接呼び出し") }
   callback(message)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口") }
   let named = crash
-  let callback = |message: Str| -> Float64 {
+  let callback = |message: string| -> f64 {
     defer { std.io.println("ラムダ") }
     named(message)
   }
   let value = invoke(callback, "クロージャの" + "失敗")
   std.io.println("失敗後")
-  value as Int64
+  value as i64
 }
 """), '名前付き関数\nラムダ\n間接呼び出し\n入口\n', 'クロージャの失敗', None),
         (source("panic-module-binding", """
 let first = earlier()
 let second = fail(first)
 
-fn earlier() -> Str {
+fn earlier() -> string {
   std.io.println("初期化済み")
   "先に" + "確保"
 }
-fn fail(value: Str) -> Str {
+fn fail(value: string) -> string {
   defer { std.io.println("初期化の後始末") }
   panic(value + "された値")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   std.io.println(second)
   42
 }
 """), '初期化済み\n初期化の後始末\n', '先に確保された値', 2),
         (source("panic-unchosen", """
-fn maybe(flag: Bool) -> Int64 {
+fn maybe(flag: bool) -> i64 {
   defer { std.io.println("後始末") }
   if flag { panic("失敗") } else { 42 }
 }
-fn main() -> Int64 { maybe(false) }
+fn main() -> i64 { maybe(false) }
 """), '後始末\n', None, None),
         (source("panic-long-message", """
-fn stop(message: Str) -> Int64 {
+fn stop(message: string) -> i64 {
   defer { std.io.println("停止の後始末") }
   panic(message)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let owned = "LONG_MESSAGE" + "末尾"
   defer { std.io.println("入口の後始末") }
   stop(owned)
 }
 """.replace("LONG_MESSAGE", long_message)), '停止の後始末\n入口の後始末\n', long_message + "末尾", 1),
         (source("panic-deferred-call", """
-fn fail(message: Str) -> () {
+fn fail(message: string) -> () {
   defer { std.io.println("失敗側の後始末") }
   panic(message)
 }
-fn make() -> Str {
+fn make() -> string {
   defer { std.io.println("同じスコープに残る予約") }
   defer { fail("後始末の" + "失敗") }
   "返らない" + "文字列"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("呼び出し元") }
   let value = make()
   std.io.println(value)
@@ -2099,7 +2099,7 @@ fn main() -> Int64 {
 }
 """), '失敗側の後始末\n同じスコープに残る予約\n呼び出し元\n', '後始末の失敗', 2),
         (source("panic-loop", """
-fn main() -> Int64 {
+fn main() -> i64 {
   var n = 0
   defer { std.io.println("外") }
   while n < 3 {
@@ -2112,7 +2112,7 @@ fn main() -> Int64 {
 }
 """), '反復を継続\n反復の後始末\n反復の後始末\n外\n', '二回目', None),
         (source("panic-branching-defer", """
-fn run(fail: Bool) -> Int64 {
+fn run(fail: bool) -> i64 {
   defer {
     if fail {
       match 7 { | 7 -> std.io.println("失敗側") | _ -> std.io.println("未選択") }
@@ -2122,19 +2122,19 @@ fn run(fail: Bool) -> Int64 {
   }
   if fail { panic("分岐した後始末") } else { 42 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let _ = run(false)
   run(true)
 }
 """), '成功側\n失敗側\n', '分岐した後始末', None),
         (source("panic-assert", """
-fn checked(ok: Bool) -> Int64 {
+fn checked(ok: bool) -> i64 {
   defer { std.io.println("検査終了") }
   assert(ok)
   std.io.println("検査後")
   42
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口終了") }
   checked(false)
 }
@@ -2143,11 +2143,11 @@ fn main() -> Int64 {
 fn stop() -> () {
   panic("return の後始末で失敗")
 }
-fn make() -> Str {
+fn make() -> string {
   defer { stop() }
   return "失う" + "戻り値"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口で解放") }
   let value = make()
   std.io.println(value)
@@ -2155,13 +2155,13 @@ fn main() -> Int64 {
 }
 """), '入口で解放\n', 'return の後始末で失敗', 1),
         (source("panic-on-propagation", """
-fn failed() -> Result<Int64, Str> { Err("元の" + "Err") }
-fn run() -> Result<Int64, Str> {
+fn failed() -> Result<i64, string> { Err("元の" + "Err") }
+fn run() -> Result<i64, string> {
   defer { panic("伝播時の後始末で失敗") }
   let value = failed()?
   Ok(value)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口で解放") }
   match run() { | Ok(value) -> value | _ -> 42 }
 }
@@ -2184,8 +2184,8 @@ def verify_scoped_io():
 
     cases = (
         (io_source("scoped-copy", """
-fn main() -> Int64 !{io, io_blocking} {
-  let expected: UInt = 6
+fn main() -> i64 !{io, io_blocking} {
+  let expected: uint = 6
   let result = std.io.with_reader(std.path.from_string(INPUT_PATH), |reader| {
     std.io.with_writer(std.path.from_string(OUTPUT_PATH), |writer| {
       std.io.stream.copy(reader, writer)
@@ -2198,8 +2198,8 @@ fn main() -> Int64 !{io, io_blocking} {
 }
 """), 42, "", True, None),
         (io_source("scoped-result-error", """
-fn main() -> Int64 !{io, io_blocking} {
-  let result = std.io.with_reader(std.path.from_string(INPUT_PATH), |reader| -> Result<UInt, IoError> {
+fn main() -> i64 !{io, io_blocking} {
+  let result = std.io.with_reader(std.path.from_string(INPUT_PATH), |reader| -> Result<uint, IoError> {
     defer { std.io.println("Result の後始末") }
     let size = std.io.with_writer(std.path.from_string(MISSING_PATH), |writer| {
       std.io.stream.copy(reader, writer)
@@ -2210,12 +2210,12 @@ fn main() -> Int64 !{io, io_blocking} {
 }
 """), 42, "Result の後始末\n", False, None),
         (io_source("scoped-panic", """
-fn fail(reader: Reader, writer: Writer) -> Result<UInt, IoError> !{io, io_blocking} {
+fn fail(reader: Reader, writer: Writer) -> Result<uint, IoError> !{io, io_blocking} {
   defer { std.io.println("Writer の後始末") }
   let _ = std.io.stream.copy(reader, writer)?
   panic("コールバック本体の失敗")
 }
-fn main() -> Int64 !{io, io_blocking} {
+fn main() -> i64 !{io, io_blocking} {
   defer { std.io.println("呼び出し元の後始末") }
   let _ = std.io.with_reader(std.path.from_string(INPUT_PATH), |reader| {
     defer {
@@ -2296,7 +2296,7 @@ fn fail_in_cleanup() -> Unit {
   defer { std.io.println("内側の後始末") }
   panic("呼び出し先の失敗")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("残る後始末") }
   defer {
     std.io.println("次の失敗")
@@ -2316,13 +2316,13 @@ fn main() -> Int64 {
         ),
         (
             source("cleanup-return-panic", """
-fn pending_return() -> Str {
+fn pending_return() -> string {
   let value = "解放する" + "戻り値"
   defer { std.io.println("残る局所の後始末") }
   defer { panic("正常退出時の後始末の失敗") }
   return value
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("呼び出し元の後始末") }
   let value = pending_return()
   std.io.println(value)
@@ -2336,7 +2336,7 @@ fn main() -> Int64 {
         ),
         (
             source("cleanup-tail-panic", """
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("外側の後始末") }
   let value = {
     defer { std.io.println("内側の後始末") }
@@ -2354,11 +2354,11 @@ fn main() -> Int64 {
         ),
         (
             source("cleanup-lambda-panic", """
-fn work() -> Str {
+fn work() -> string {
   defer { std.io.println("呼び出し元の残る後始末") }
   defer {
     let reason = "ラムダの" + "失敗"
-    let fail = |marker: Int64| -> Unit {
+    let fail = |marker: i64| -> Unit {
       defer { std.io.println("ラムダ内の後始末") }
       panic(reason)
     }
@@ -2367,7 +2367,7 @@ fn work() -> Str {
   }
   return "破棄する" + "戻り値"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   std.io.println(work())
   42
 }
@@ -2379,14 +2379,14 @@ fn main() -> Int64 {
         ),
         (
             source("cleanup-propagate-panic", """
-fn early_error() -> Result<Int, Str> { Err("通常の失敗値") }
-fn work() -> Result<Int, Str> {
+fn early_error() -> Result<int, string> { Err("通常の失敗値") }
+fn work() -> Result<int, string> {
   defer { std.io.println("伝播時の残る後始末") }
   defer { panic("伝播時の後始末の失敗") }
   let value = early_error()?
   Ok(value)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let _ = work()
   42
 }
@@ -2419,10 +2419,10 @@ fn main() -> Int64 {
             ], outcome
         print(f"{path.stem} の MIR とネイティブ6構成で後始末と診断が一致", flush=True)
     timed = source("cleanup-body-budget", """
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("予算切れ後の後始末") }
   defer { panic("後始末の失敗") }
-  var remaining: Int64 = 10000
+  var remaining: i64 = 10000
   while remaining > 0 { remaining := remaining - 1 }
   42
 }
@@ -2476,39 +2476,39 @@ def verify_panic_cases(cases, backends):
 def verify_iter_callbacks():
     cases = (
         (source("iter-fold-scalar", """
-fn main() -> Int64 {
+fn main() -> i64 {
   Generator.from_fn(|| Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(38, |acc: Int64, value: Int64| { acc + value })
+    |> std.collections.iter.fold(38, |acc: i64, value: i64| { acc + value })
 }
 """), "", None, None),
         (source("iter-fold-empty", """
-fn end() -> Option<Int64> { None }
-fn never_called() -> Option<Int64> { panic("空列で生成器が呼ばれた") }
-fn main() -> Int64 {
+fn end() -> Option<i64> { None }
+fn never_called() -> Option<i64> { panic("空列で生成器が呼ばれた") }
+fn main() -> i64 {
   let from_end = Generator.from_fn(end)
     |> std.collections.iter.from_generator
-    |> std.collections.iter.fold(40, |acc: Int64, value: Int64| { panic("終端を誤認した") })
+    |> std.collections.iter.fold(40, |acc: i64, value: i64| { panic("終端を誤認した") })
   let from_zero = Generator.from_fn(never_called)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(0)
-    |> std.collections.iter.fold(from_end, |acc: Int64, value: Int64| { panic("空でない") })
+    |> std.collections.iter.fold(from_end, |acc: i64, value: i64| { panic("空でない") })
   Generator.from_fn(never_called)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(-1)
-    |> std.collections.iter.fold(from_zero + 2, |acc: Int64, value: Int64| { panic("空でない") })
+    |> std.collections.iter.fold(from_zero + 2, |acc: i64, value: i64| { panic("空でない") })
 }
 """), "", None, None),
         (source("iter-fold-null", """
-fn next_value() -> Option<Option<Int64>> { Some(None) }
-fn combine(acc: Option<Int64>, value: Option<Int64>) -> Option<Int64> {
+fn next_value() -> Option<Option<i64>> { Some(None) }
+fn combine(acc: Option<i64>, value: Option<i64>) -> Option<i64> {
   match value {
     | None -> { std.io.println("要素は None"); None }
     | Some(x) -> Some(x)
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let total = Generator.from_fn(next_value)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
@@ -2517,24 +2517,24 @@ fn main() -> Int64 {
 }
 """), "要素は None\n要素は None\n", None, None),
         (source("iter-fold-string", """
-fn piece() -> Option<Str> { Some("入" + "力") }
-fn main() -> Int64 {
+fn piece() -> Option<string> { Some("入" + "力") }
+fn main() -> i64 {
   let total = Generator.from_fn(piece)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold("開" + "始", |acc: Str, value: Str| { acc + value })
+    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
   std.io.println(total)
   if total == "開始入力入力" { 42 } else { 2 }
 }
 """), "開始入力入力\n", None, 15),
         (source("iter-fold-callback-panic", """
-fn next_value() -> Option<Int64> { std.io.println("生成"); Some(2) }
-fn main() -> Int64 {
+fn next_value() -> Option<i64> { std.io.println("生成"); Some(2) }
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let total = Generator.from_fn(next_value)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(3)
-    |> std.collections.iter.fold(0, |acc: Int64, value: Int64| {
+    |> std.collections.iter.fold(0, |acc: i64, value: i64| {
       defer { std.io.println("コールバック後始末") }
       if acc == 2 { panic("コールバックの失敗") } else { acc + value }
     })
@@ -2544,29 +2544,29 @@ fn main() -> Int64 {
 """), "生成\nコールバック後始末\n生成\nコールバック後始末\n入口の後始末\n",
          "コールバックの失敗", None),
         (source("iter-fold-generator-panic", """
-fn next_value() -> Option<Int64> {
+fn next_value() -> Option<i64> {
   defer { std.io.println("生成器の後始末") }
   Some([2][1])
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   Generator.from_fn(next_value)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(0, |acc: Int64, value: Int64| {
+    |> std.collections.iter.fold(0, |acc: i64, value: i64| {
       std.io.println("未到達")
       acc + value
     })
 }
 """), "生成器の後始末\n入口の後始末\n", "array index is out of range", None),
         (source("iter-fold-string-panic", """
-fn piece() -> Option<Str> { Some("入" + "力") }
-fn main() -> Int64 {
+fn piece() -> Option<string> { Some("入" + "力") }
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let total = Generator.from_fn(piece)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold("開" + "始", |acc: Str, value: Str| {
+    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| {
       if acc == "開始" { acc + value } else { panic("蓄積後の失敗") }
     })
   std.io.println(total)
@@ -2574,9 +2574,9 @@ fn main() -> Int64 {
 }
 """), "入口の後始末\n", "蓄積後の失敗", 13),
         (source("iter-fold-reuse", """
-fn next_value() -> Option<Int64> { std.io.println("生成"); Some(2) }
-fn add(acc: Int64, value: Int64) -> Int64 { acc + value }
-fn main() -> Int64 {
+fn next_value() -> Option<i64> { std.io.println("生成"); Some(2) }
+fn add(acc: i64, value: i64) -> i64 { acc + value }
+fn main() -> i64 {
   let input = Generator.from_fn(next_value)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
@@ -2585,18 +2585,18 @@ fn main() -> Int64 {
 }
 """), "生成\n生成\n", None, None),
         (source("iter-fold-narrow", """
-fn next_char() -> Option<Char> { Some('猫') }
-fn next_narrow() -> Option<Int8> { Some(2 as Int8) }
-fn main() -> Int64 {
+fn next_char() -> Option<char> { Some('猫') }
+fn next_narrow() -> Option<i8> { Some(2 as i8) }
+fn main() -> i64 {
   let character = Generator.from_fn(next_char)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(1)
-    |> std.collections.iter.fold('犬', |acc: Char, value: Char| { value })
+    |> std.collections.iter.fold('犬', |acc: char, value: char| { value })
   let number = Generator.from_fn(next_narrow)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(1)
-    |> std.collections.iter.fold(40 as Int8, |acc: Int8, value: Int8| { acc + value })
-  if character == '猫' { number as Int64 } else { 2 }
+    |> std.collections.iter.fold(40 as i8, |acc: i8, value: i8| { acc + value })
+  if character == '猫' { number as i64 } else { 2 }
 }
 """), "", None, None),
     )
@@ -2606,43 +2606,43 @@ fn main() -> Int64 {
 def verify_iter_map():
     cases = (
         (source("iter-map-lazy", """
-fn next_item() -> Option<Int64> { std.io.println("生成"); Some(2) }
-fn convert(value: Int64) -> Int64 { std.io.println("変換"); value }
-fn main() -> Int64 {
+fn next_item() -> Option<i64> { std.io.println("生成"); Some(2) }
+fn convert(value: i64) -> i64 { std.io.println("変換"); value }
+fn main() -> i64 {
   let mapped = Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
     |> std.collections.iter.map(convert)
   std.io.println("準備")
   mapped
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(38, |acc: Int64, value: Int64| {
+    |> std.collections.iter.fold(38, |acc: i64, value: i64| {
       std.io.println("畳み込み")
       acc + value
     })
 }
 """), "準備\n生成\n変換\n畳み込み\n生成\n変換\n畳み込み\n", None, None),
         (source("iter-map-empty", """
-fn never_pull() -> Option<Int64> { panic("生成が未到達") }
-fn never_map(value: Int64) -> Int64 { panic("変換が未到達") }
-fn main() -> Int64 {
+fn never_pull() -> Option<i64> { panic("生成が未到達") }
+fn never_map(value: i64) -> i64 { panic("変換が未到達") }
+fn main() -> i64 {
   let first = Generator.from_fn(never_pull)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(0)
     |> std.collections.iter.map(never_map)
-    |> std.collections.iter.fold(42, |acc: Int64, value: Int64| { acc + value })
+    |> std.collections.iter.fold(42, |acc: i64, value: i64| { acc + value })
   Generator.from_fn(never_pull)
     |> std.collections.iter.from_generator
     |> std.collections.iter.map(never_map)
     |> std.collections.iter.take(-1)
-    |> std.collections.iter.fold(first, |acc: Int64, value: Int64| { acc + value })
+    |> std.collections.iter.fold(first, |acc: i64, value: i64| { acc + value })
 }
 """), "", None, None),
         (source("iter-map-null", """
-fn nothing(value: Int64) -> Option<Int64> { None }
-fn count_none(acc: Int64, value: Option<Int64>) -> Int64 {
+fn nothing(value: i64) -> Option<i64> { None }
+fn count_none(acc: i64, value: Option<i64>) -> i64 {
   match value { | None -> acc + 1 | Some(x) -> x }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   Generator.from_fn(|| Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.map(nothing)
@@ -2651,54 +2651,54 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-map-input-panic", """
-fn next_item() -> Option<Int64> {
+fn next_item() -> Option<i64> {
   defer { std.io.println("生成の後始末") }
   Some([2][1])
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
-    |> std.collections.iter.map(|value: Int64| { std.io.println("未到達"); value })
-    |> std.collections.iter.fold(0, |acc: Int64, value: Int64| { acc + value })
+    |> std.collections.iter.map(|value: i64| { std.io.println("未到達"); value })
+    |> std.collections.iter.fold(0, |acc: i64, value: i64| { acc + value })
 }
 """), "生成の後始末\n入口の後始末\n", "array index is out of range", None),
         (source("iter-map-chain-panic", """
-fn next_item() -> Option<Str> { Some("入" + "力") }
-fn main() -> Int64 {
+fn next_item() -> Option<string> { Some("入" + "力") }
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
-    |> std.collections.iter.map(|value: Str| { value + "済" })
-    |> std.collections.iter.map(|value: Str| {
+    |> std.collections.iter.map(|value: string| { value + "済" })
+    |> std.collections.iter.map(|value: string| {
       defer { std.io.println(value) }
       panic("変換に失敗")
     })
-    |> std.collections.iter.map(|value: Str| { std.io.println("未到達"); value })
-    |> std.collections.iter.fold("開" + "始", |acc: Str, value: Str| { acc + value })
+    |> std.collections.iter.map(|value: string| { std.io.println("未到達"); value })
+    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
   42
 }
 """), "入力済\n入口の後始末\n", "変換に失敗", 16),
         (source("iter-map-nested", """
-fn sum(value: Int64) -> Int64 {
+fn sum(value: i64) -> i64 {
   Generator.from_fn(|| Some(value))
     |> std.collections.iter.from_generator
-    |> std.collections.iter.map(|n: Int64| { n + 1 })
+    |> std.collections.iter.map(|n: i64| { n + 1 })
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(0, |acc: Int64, n: Int64| { acc + n })
+    |> std.collections.iter.fold(0, |acc: i64, n: i64| { acc + n })
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   Generator.from_fn(|| Some(3))
     |> std.collections.iter.from_generator
     |> std.collections.iter.map(sum)
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(26, |acc: Int64, value: Int64| { acc + value })
+    |> std.collections.iter.fold(26, |acc: i64, value: i64| { acc + value })
 }
 """), "", None, None),
         (source("iter-map-list-lazy", """
-fn project(value: Str) -> Str { std.io.println(value); value + "済" }
-fn main() -> Int64 {
-  let empty: List<Str> = std.collections.list.empty()
+fn project(value: string) -> string { std.io.println(value); value + "済" }
+fn main() -> i64 {
+  let empty: List<string> = std.collections.list.empty()
   let mapped = empty
     |> std.collections.list.push_front("後" + "半")
     |> std.collections.list.push_front("前" + "半")
@@ -2707,24 +2707,24 @@ fn main() -> Int64 {
   std.io.println("準備")
   let result = mapped
     |> std.collections.iter.take(1)
-    |> std.collections.iter.fold("開" + "始", |acc: Str, value: Str| { acc + value })
+    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
   std.io.println(result)
   if result == "開始前半済" { 42 } else { 2 }
 }
 """), "準備\n前半\n開始前半済\n", None, 19),
         (source("iter-map-list-panic", """
-fn convert(value: Str) -> Str {
+fn convert(value: string) -> string {
   defer { std.io.println(value) }
   if value == "二番" { panic("変換に失敗") } else { value + "済" }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = std.collections.list.singleton("三" + "番")
     |> std.collections.list.push_front("二" + "番")
     |> std.collections.list.push_front("一" + "番")
     |> std.collections.list.iter
     |> std.collections.iter.map(convert)
-    |> std.collections.iter.fold("開" + "始", |acc: Str, value: Str| {
+    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| {
       std.io.println(value)
       acc + value
     })
@@ -2733,15 +2733,15 @@ fn main() -> Int64 {
 }
 """), "一番\n一番済\n二番\n入口の後始末\n", "変換に失敗", 21),
         (source("iter-map-list-singleton", """
-fn main() -> Int64 {
+fn main() -> i64 {
   let text = std.collections.list.singleton("唯" + "一")
     |> std.collections.list.iter
-    |> std.collections.iter.map(|value: Str| { value + "件" })
-    |> std.collections.iter.fold("", |acc: Str, value: Str| { acc + value })
-  let number = std.collections.list.singleton(250 as UInt8)
+    |> std.collections.iter.map(|value: string| { value + "件" })
+    |> std.collections.iter.fold("", |acc: string, value: string| { acc + value })
+  let number = std.collections.list.singleton(250 as u8)
     |> std.collections.list.iter
-    |> std.collections.iter.map(|x: UInt8| { x as Int64 })
-    |> std.collections.iter.fold(0, |acc: Int64, value: Int64| { acc + value })
+    |> std.collections.iter.map(|x: u8| { x as i64 })
+    |> std.collections.iter.fold(0, |acc: i64, value: i64| { acc + value })
   if text == "唯一件" { number - 208 } else { 2 }
 }
 """), "", None, None),
@@ -2752,11 +2752,11 @@ fn main() -> Int64 {
 def verify_iter_filter():
     cases = (
         (source("iter-filter-list-order", """
-fn selected(value: Str) -> Bool {
+fn selected(value: string) -> bool {
   std.io.println(value)
   value == "採用"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let accepted = std.collections.list.singleton("未" + "到達")
     |> std.collections.list.push_front("採" + "用")
     |> std.collections.list.push_front("不" + "採用")
@@ -2765,50 +2765,50 @@ fn main() -> Int64 {
   std.io.println("準備")
   let answer = accepted
     |> std.collections.iter.take(1)
-    |> std.collections.iter.fold("", |acc: Str, value: Str| { acc + value })
+    |> std.collections.iter.fold("", |acc: string, value: string| { acc + value })
   std.io.println(answer)
   if answer == "採用" { 42 } else { 2 }
 }
 """), "準備\n不採用\n採用\n採用\n", None, 20),
         (source("iter-filter-take-before", """
-fn next_item() -> Option<Int64> { std.io.println("生成"); Some(2) }
-fn reject(value: Int64) -> Bool { std.io.println("判定"); value == 0 }
-fn main() -> Int64 {
+fn next_item() -> Option<i64> { std.io.println("生成"); Some(2) }
+fn reject(value: i64) -> bool { std.io.println("判定"); value == 0 }
+fn main() -> i64 {
   Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
     |> std.collections.iter.filter(reject)
-    |> std.collections.iter.fold(42, |acc: Int64, value: Int64| {
+    |> std.collections.iter.fold(42, |acc: i64, value: i64| {
       std.io.println("未到達")
       acc + value
     })
 }
 """), "生成\n判定\n生成\n判定\n", None, 12),
         (source("iter-filter-empty", """
-fn source_end() -> Option<Int64> { None }
-fn never_pull() -> Option<Int64> { panic("未到達の取得") }
-fn never_select(value: Int64) -> Bool { panic("未到達の判定") }
-fn main() -> Int64 {
+fn source_end() -> Option<i64> { None }
+fn never_pull() -> Option<i64> { panic("未到達の取得") }
+fn never_select(value: i64) -> bool { panic("未到達の判定") }
+fn main() -> i64 {
   let empty = Generator.from_fn(source_end)
     |> std.collections.iter.from_generator
     |> std.collections.iter.filter(never_select)
-    |> std.collections.iter.fold(40, |acc: Int64, value: Int64| { acc + value })
+    |> std.collections.iter.fold(40, |acc: i64, value: i64| { acc + value })
   Generator.from_fn(never_pull)
     |> std.collections.iter.from_generator
     |> std.collections.iter.filter(never_select)
     |> std.collections.iter.take(0)
-    |> std.collections.iter.fold(empty + 2, |acc: Int64, value: Int64| { acc + value })
+    |> std.collections.iter.fold(empty + 2, |acc: i64, value: i64| { acc + value })
 }
 """), "", None, None),
         (source("iter-filter-null", """
-fn next_item() -> Option<Option<Int64>> { Some(None) }
-fn selected(value: Option<Int64>) -> Bool {
+fn next_item() -> Option<Option<i64>> { Some(None) }
+fn selected(value: Option<i64>) -> bool {
   match value { | None -> true | Some(_) -> false }
 }
-fn count_none(acc: Int64, value: Option<Int64>) -> Int64 {
+fn count_none(acc: i64, value: Option<i64>) -> i64 {
   match value { | None -> acc + 1 | Some(x) -> x }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
     |> std.collections.iter.filter(selected)
@@ -2817,20 +2817,20 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-filter-predicate-panic", """
-fn selected(value: Str) -> Bool {
+fn selected(value: string) -> bool {
   defer { std.io.println(value) }
   if value == "失敗済" { panic("選別に失敗") } else { value == "採用済" }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let answer = std.collections.list.singleton("未" + "到達")
     |> std.collections.list.push_front("失" + "敗")
     |> std.collections.list.push_front("採" + "用")
     |> std.collections.list.push_front("破" + "棄")
     |> std.collections.list.iter
-    |> std.collections.iter.map(|value: Str| { value + "済" })
+    |> std.collections.iter.map(|value: string| { value + "済" })
     |> std.collections.iter.filter(selected)
-    |> std.collections.iter.fold("開" + "始", |acc: Str, value: Str| {
+    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| {
       std.io.println("畳み込み")
       acc + value
     })
@@ -2839,45 +2839,45 @@ fn main() -> Int64 {
 }
 """), "破棄済\n採用済\n畳み込み\n失敗済\n入口の後始末\n", "選別に失敗", 32),
         (source("iter-filter-source-panic", """
-fn next_item() -> Option<Int64> {
+fn next_item() -> Option<i64> {
   defer { std.io.println("生成の後始末") }
   Some([2][1])
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(|item: Int64| { std.io.println("未到達"); true })
-    |> std.collections.iter.fold(0, |acc: Int64, item: Int64| { acc + item })
+    |> std.collections.iter.filter(|item: i64| { std.io.println("未到達"); true })
+    |> std.collections.iter.fold(0, |acc: i64, item: i64| { acc + item })
 }
 """), "生成の後始末\n入口の後始末\n", "array index is out of range", None),
         (source("iter-filter-nested-terminal", """
-fn paired(value: Int64) -> Bool {
+fn paired(value: i64) -> bool {
   let answer = Generator.from_fn(|| Some(value))
     |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(|n: Int64| { n > 0 })
+    |> std.collections.iter.filter(|n: i64| { n > 0 })
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(0, |acc: Int64, n: Int64| { acc + n })
+    |> std.collections.iter.fold(0, |acc: i64, n: i64| { acc + n })
   answer == 4
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   Generator.from_fn(|| Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.filter(paired)
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(38, |acc: Int64, n: Int64| { acc + n })
+    |> std.collections.iter.fold(38, |acc: i64, n: i64| { acc + n })
 }
 """), "", None, None),
         (source("iter-filter-chained", """
-fn main() -> Int64 {
+fn main() -> i64 {
   let answer = std.collections.list.singleton(3)
     |> std.collections.list.push_front(2)
     |> std.collections.list.push_front(1)
     |> std.collections.list.iter
-    |> std.collections.iter.filter(|n: Int64| { n > 1 })
-    |> std.collections.iter.map(|n: Int64| { n + 39 })
-    |> std.collections.iter.filter(|n: Int64| { n > 41 })
-    |> std.collections.iter.fold(0, |acc: Int64, n: Int64| { acc + n })
+    |> std.collections.iter.filter(|n: i64| { n > 1 })
+    |> std.collections.iter.map(|n: i64| { n + 39 })
+    |> std.collections.iter.filter(|n: i64| { n > 41 })
+    |> std.collections.iter.fold(0, |acc: i64, n: i64| { acc + n })
   answer
 }
 """), "", None, None),
@@ -2888,12 +2888,12 @@ fn main() -> Int64 {
 def verify_iter_try_fold():
     cases = (
         (source("iter-try-fold-short", """
-fn next_item() -> Option<Int64> { std.io.println("生成"); Some(2) }
-fn stop(acc: Int64, value: Int64) -> Result<Int64, Str> {
+fn next_item() -> Option<i64> { std.io.println("生成"); Some(2) }
+fn stop(acc: i64, value: i64) -> Result<i64, string> {
   std.io.println("畳み込み")
   Err("中断")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(3)
@@ -2902,25 +2902,25 @@ fn main() -> Int64 {
 }
 """), "生成\n畳み込み\n中断\n", None, None),
         (source("iter-try-fold-empty", """
-fn next_item() -> Option<Int64> { panic("未到達の取得") }
-fn never_step(acc: UInt8, item: Int64) -> Result<UInt8, Str> { panic("未到達の畳み込み") }
-fn main() -> Int64 {
+fn next_item() -> Option<i64> { panic("未到達の取得") }
+fn never_step(acc: u8, item: i64) -> Result<u8, string> { panic("未到達の畳み込み") }
+fn main() -> i64 {
   let result = Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(0)
-    |> std.collections.iter.try_fold(250 as UInt8, never_step)
-  match result { | Ok(value) -> (value as Int64) - 208 | _ -> 2 }
+    |> std.collections.iter.try_fold(250 as u8, never_step)
+  match result { | Ok(value) -> (value as i64) - 208 | _ -> 2 }
 }
 """), "", None, None),
         (source("iter-try-fold-null", """
-fn update(acc: Option<Str>, item: Int64) -> Result<Option<Str>, Str> {
+fn update(acc: Option<string>, item: i64) -> Result<Option<string>, string> {
   match acc {
     | None -> { std.io.println("None を保持"); Ok(None) }
     | Some(_) -> Err("想定外の値")
   }
 }
-fn main() -> Int64 {
-  let initial: Option<Str> = None
+fn main() -> i64 {
+  let initial: Option<string> = None
   let result = Generator.from_fn(|| Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
@@ -2929,11 +2929,11 @@ fn main() -> Int64 {
 }
 """), "None を保持\nNone を保持\n", None, None),
         (source("iter-try-fold-owned-err", """
-fn update(acc: Str, value: Str) -> Result<Str, Str> {
+fn update(acc: string, value: string) -> Result<string, string> {
   std.io.println(value)
   if value == "失敗" { Err(acc + value) } else { Ok(acc + value) }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton("未" + "到達")
     |> std.collections.list.push_front("失" + "敗")
     |> std.collections.list.push_front("前" + "半")
@@ -2948,11 +2948,11 @@ fn main() -> Int64 {
         (source("iter-try-fold-owned-ok", """
 use std.collections.iter as Iter
 
-fn update(acc: Str, value: Str) -> Result<Str, Str> { Ok(acc + value) }
-fn main() -> Int64 {
+fn update(acc: string, value: string) -> Result<string, string> { Ok(acc + value) }
+fn main() -> i64 {
   let result = std.collections.list.singleton("取" + "得")
     |> std.collections.list.iter
-    |> Iter.map(|item: Str| { item + "済" })
+    |> Iter.map(|item: string| { item + "済" })
     |> Iter.try_fold("収" + "集", update)
   match result {
     | Ok(value) -> { std.io.println(value); if value == "収集取得済" { 42 } else { 2 } }
@@ -2961,19 +2961,19 @@ fn main() -> Int64 {
 }
 """), "収集取得済\n", None, 17),
         (source("iter-try-fold-predicate-panic", """
-fn next_item() -> Option<Int64> {
+fn next_item() -> Option<i64> {
   std.io.println("生成")
   Some(2)
 }
-fn accept(item: Int64) -> Bool {
+fn accept(item: i64) -> bool {
   defer { std.io.println("判定の後始末") }
   panic("判定に失敗")
 }
-fn update(acc: Int64, item: Int64) -> Result<Int64, Str> {
+fn update(acc: i64, item: i64) -> Result<i64, string> {
   std.io.println("未到達")
   Ok(acc + item)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
@@ -2983,11 +2983,11 @@ fn main() -> Int64 {
 }
 """), "生成\n判定の後始末\n入口の後始末\n", "判定に失敗", None),
         (source("iter-try-fold-callback-panic", """
-fn update(acc: Str, value: Str) -> Result<Str, Str> {
+fn update(acc: string, value: string) -> Result<string, string> {
   defer { std.io.println(value) }
   if value == "失敗" { panic("畳み込みに失敗") } else { Ok(acc + value) }
 }
-fn run_fold() -> Result<Str, Str> {
+fn run_fold() -> Result<string, string> {
   defer { std.io.println("走査の後始末") }
   std.collections.list.singleton("未" + "到達")
     |> std.collections.list.push_front("失" + "敗")
@@ -2995,7 +2995,7 @@ fn run_fold() -> Result<Str, Str> {
     |> std.collections.list.iter
     |> std.collections.iter.try_fold("開" + "始", update)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = run_fold()
   std.io.println("未到達")
@@ -3003,15 +3003,15 @@ fn main() -> Int64 {
 }
 """), "前半\n失敗\n走査の後始末\n入口の後始末\n", "畳み込みに失敗", 18),
         (source("iter-try-fold-generator-panic", """
-fn next_item() -> Option<Int64> {
+fn next_item() -> Option<i64> {
   defer { std.io.println("生成の後始末") }
   Some([2][1])
 }
-fn update(acc: Int64, value: Int64) -> Result<Int64, Str> {
+fn update(acc: i64, value: i64) -> Result<i64, string> {
   std.io.println("未到達")
   Ok(acc + value)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
@@ -3027,10 +3027,10 @@ def verify_iter_collect_list():
     cases = (
         (source("iter-collect-list-order", """
 use std.collections.iter as Iter
-fn collect(source: Iter<Int64>) -> Result<CollectOutcome<List<Int64>>, CollectError> {
+fn collect(source: Iter<i64>) -> Result<CollectOutcome<List<i64>>, CollectError> {
   Iter.collect_list(source)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton(2)
     |> std.collections.list.push_front(4)
     |> std.collections.list.iter
@@ -3038,7 +3038,7 @@ fn main() -> Int64 {
   match result {
     | Ok(outcome) -> outcome.value
         |> std.collections.list.iter
-        |> Iter.fold(0, |acc: Int64, n: Int64| { 10 * acc + n })
+        |> Iter.fold(0, |acc: i64, n: i64| { 10 * acc + n })
     | Err(error) -> match error.kind {
         | CollectErrorKind::IteratorFailure -> 3
         | _ -> 2
@@ -3047,10 +3047,10 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-list-audit", """
-fn check(metadata: Map<Str, Json>, fields: (Option<Str>, Option<Json>, Option<Str>)) -> Int64 {
+fn check(metadata: Map<string, Json>, fields: (Option<string>, Option<Json>, Option<string>)) -> i64 {
   match fields { | (None, None, None) -> 42 | _ -> 2 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton(3)
     |> std.collections.list.iter
     |> std.collections.iter.collect_list
@@ -3064,8 +3064,8 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-list-empty", """
-fn never_called() -> Option<UInt8> { panic("空列で生成器が呼ばれた") }
-fn main() -> Int64 {
+fn never_called() -> Option<u8> { panic("空列で生成器が呼ばれた") }
+fn main() -> i64 {
   let result = Generator.from_fn(never_called)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(0)
@@ -3073,16 +3073,16 @@ fn main() -> Int64 {
   match result {
     | Ok(outcome) -> outcome.value
         |> std.collections.list.iter
-        |> std.collections.iter.fold(42, |acc: Int64, item: UInt8| { 2 })
+        |> std.collections.iter.fold(42, |acc: i64, item: u8| { 2 })
     | _ -> 1
   }
 }
 """), "", None, None),
         (source("iter-collect-list-null-element", """
-fn append(acc: Int64, item: Option<Int64>) -> Int64 {
+fn append(acc: i64, item: Option<i64>) -> i64 {
   match item { | None -> 10 * acc + 4 | Some(n) -> 10 * acc + n }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton(Some(2))
     |> std.collections.list.push_front(None)
     |> std.collections.list.iter
@@ -3096,18 +3096,18 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-list-owned", """
-fn gather(tail: Str) -> Result<CollectOutcome<List<Str>>, CollectError> {
+fn gather(tail: string) -> Result<CollectOutcome<List<string>>, CollectError> {
   std.collections.list.singleton("二" + tail)
     |> std.collections.list.push_front("一" + tail)
     |> std.collections.list.iter
-    |> std.collections.iter.map(|item: Str| { item + "追加" })
+    |> std.collections.iter.map(|item: string| { item + "追加" })
     |> std.collections.iter.collect_list
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match gather("番") {
     | Ok(outcome) -> {
         let text = outcome.value |> std.collections.list.iter
-          |> std.collections.iter.fold("", |acc: Str, item: Str| { acc + item })
+          |> std.collections.iter.fold("", |acc: string, item: string| { acc + item })
         std.io.println(text)
         if text == "一番追加二番追加" { 42 } else { 2 }
       }
@@ -3116,11 +3116,11 @@ fn main() -> Int64 {
 }
 """), "一番追加二番追加\n", None, {"llvm": 32, "qbe": 29, "cranelift": 29}),
         (source("iter-collect-list-map-panic", """
-fn convert(value: Str) -> Str {
+fn convert(value: string) -> string {
   defer { std.io.println(value) }
   if value == "失敗" { panic("収集前の変換に失敗") } else { value + "収集済み" }
 }
-fn gather() -> Int64 {
+fn gather() -> i64 {
   defer { std.io.println("収集の後始末") }
   let result = std.collections.list.singleton("何" + "も起きない")
     |> std.collections.list.push_front("失" + "敗")
@@ -3130,17 +3130,17 @@ fn gather() -> Int64 {
     |> std.collections.iter.collect_list
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   gather()
 }
 """), "成功\n失敗\n収集の後始末\n入口の後始末\n", "収集前の変換に失敗", 16),
         (source("iter-collect-list-filter-panic", """
-fn accept(value: Str) -> Bool {
+fn accept(value: string) -> bool {
   defer { std.io.println(value) }
   if value == "失敗" { panic("収集前の選別に失敗") } else { value != "除外" }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = std.collections.list.singleton("失" + "敗")
     |> std.collections.list.push_front("成" + "功")
@@ -3152,11 +3152,11 @@ fn main() -> Int64 {
 }
 """), "除外\n成功\n失敗\n入口の後始末\n", "収集前の選別に失敗", 16),
         (source("iter-collect-list-generator-panic", """
-fn next_item() -> Option<Int64> {
+fn next_item() -> Option<i64> {
   defer { std.io.println("生成の後始末") }
   panic("収集前の生成に失敗")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
@@ -3165,18 +3165,18 @@ fn main() -> Int64 {
 }
 """), "生成の後始末\n入口の後始末\n", "収集前の生成に失敗", None),
         (source("iter-collect-list-nested", """
-fn collect_inner(n: Int64) -> List<Int64> {
+fn collect_inner(n: i64) -> List<i64> {
   let result = Generator.from_fn(|| Some(n))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
     |> std.collections.iter.collect_list
   match result { | Ok(outcome) -> outcome.value | _ -> std.collections.list.empty() }
 }
-fn add_inner(acc: Int64, values: List<Int64>) -> Int64 {
+fn add_inner(acc: i64, values: List<i64>) -> i64 {
   values |> std.collections.list.iter
-    |> std.collections.iter.fold(acc, |sum: Int64, n: Int64| { sum + n })
+    |> std.collections.iter.fold(acc, |sum: i64, n: i64| { sum + n })
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = Generator.from_fn(|| Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
@@ -3196,14 +3196,14 @@ def verify_iter_collect_vec():
     cases = (
         (source("iter-collect-vec-order", """
 use std.collections.vec as Vector
-fn gather(tail: Str) -> Result<CollectOutcome<Vec<Str>>, CollectError> {
+fn gather(tail: string) -> Result<CollectOutcome<Vec<string>>, CollectError> {
   std.collections.list.singleton("二" + tail)
     |> std.collections.list.push_front("一" + tail)
     |> std.collections.list.iter
-    |> std.collections.iter.map(|item: Str| { item + "追加" })
+    |> std.collections.iter.map(|item: string| { item + "追加" })
     |> std.collections.iter.collect_vec
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match gather("番") {
     | Ok(outcome) -> {
       let values = outcome.value
@@ -3225,10 +3225,10 @@ fn main() -> Int64 {
 }
 """), "二番追加\n一番追加\n", None, {"llvm": 23, "qbe": 20, "cranelift": 20}),
         (source("iter-collect-vec-audit", """
-fn check(metadata: Map<Str, Json>, fields: (Option<Str>, Option<Json>, Option<Str>)) -> Int64 {
+fn check(metadata: Map<string, Json>, fields: (Option<string>, Option<Json>, Option<string>)) -> i64 {
   match fields { | (None, None, None) -> 42 | _ -> 2 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton(3)
     |> std.collections.list.iter
     |> std.collections.iter.collect_vec
@@ -3245,8 +3245,8 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-vec-empty", """
-fn never_called() -> Option<UInt8> { panic("空列で生成器が呼ばれた") }
-fn main() -> Int64 {
+fn never_called() -> Option<u8> { panic("空列で生成器が呼ばれた") }
+fn main() -> i64 {
   let result = Generator.from_fn(never_called)
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(0)
@@ -3258,7 +3258,7 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-vec-null-element", """
-fn inspect(values: Vec<Option<Option<Int64>>>) -> Int64 {
+fn inspect(values: Vec<Option<Option<i64>>>) -> i64 {
   let a = std.collections.vec.pop(values)
   let b = std.collections.vec.pop(values)
   let c = std.collections.vec.pop(values)
@@ -3268,7 +3268,7 @@ fn inspect(values: Vec<Option<Option<Int64>>>) -> Int64 {
     | _ -> 2
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton(None)
     |> std.collections.list.push_front(Some(None))
     |> std.collections.list.push_front(Some(Some(42)))
@@ -3278,13 +3278,13 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-vec-growth", """
-fn sum(values: Vec<Int64>, acc: Int64) -> Int64 {
+fn sum(values: Vec<i64>, acc: i64) -> i64 {
   match std.collections.vec.pop(values) {
     | Some(value) -> sum(values, acc + value)
     | None -> acc
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = Generator.from_fn(|| Some(4))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(10)
@@ -3293,11 +3293,11 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-vec-map-panic", """
-fn convert(value: Str) -> Str {
+fn convert(value: string) -> string {
   defer { std.io.println(value) }
   if value == "失敗" { panic("Vec 収集前の変換に失敗") } else { value + "収集済み" }
 }
-fn gather() -> Int64 {
+fn gather() -> i64 {
   defer { std.io.println("収集の後始末") }
   let result = std.collections.list.singleton("何" + "も起きない")
     |> std.collections.list.push_front("失" + "敗")
@@ -3307,17 +3307,17 @@ fn gather() -> Int64 {
     |> std.collections.iter.collect_vec
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   gather()
 }
 """), "成功\n失敗\n収集の後始末\n入口の後始末\n", "Vec 収集前の変換に失敗", 17),
         (source("iter-collect-vec-filter-panic", """
-fn accept(value: Str) -> Bool {
+fn accept(value: string) -> bool {
   defer { std.io.println(value) }
   if value == "失敗" { panic("Vec 収集前の選別に失敗") } else { value != "除外" }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = std.collections.list.singleton("失" + "敗")
     |> std.collections.list.push_front("成" + "功")
@@ -3329,11 +3329,11 @@ fn main() -> Int64 {
 }
 """), "除外\n成功\n失敗\n入口の後始末\n", "Vec 収集前の選別に失敗", 17),
         (source("iter-collect-vec-generator-panic", """
-fn next_item() -> Option<Int64> {
+fn next_item() -> Option<i64> {
   defer { std.io.println("生成の後始末") }
   panic("Vec 収集前の生成に失敗")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item)
     |> std.collections.iter.from_generator
@@ -3345,7 +3345,7 @@ fn main() -> Int64 {
     verify_panic_cases(cases, BACKENDS)
 
     unsupported = source("iter-collect-vec-unsupported-mut", """
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton(41)
     |> std.collections.list.iter
     |> std.collections.iter.collect_vec
@@ -3369,23 +3369,23 @@ fn main() -> Int64 {
 def verify_iter_collect_set():
     cases = (
         (source("iter-collect-set-signed", """
-fn place(acc: Int64, item: Int8) -> Int64 {
+fn place(acc: i64, item: i8) -> i64 {
   if acc == 0 && item == -2 { 1 }
   else if acc == 1 && item == 7 { 42 }
   else { 2 }
 }
-fn gather() -> Result<CollectOutcome<Set<Int8>>, CollectError> {
-  std.collections.list.singleton(7 as Int8)
-    |> std.collections.list.push_front(-2 as Int8)
-    |> std.collections.list.push_front(7 as Int8)
+fn gather() -> Result<CollectOutcome<Set<i8>>, CollectError> {
+  std.collections.list.singleton(7 as i8)
+    |> std.collections.list.push_front(-2 as i8)
+    |> std.collections.list.push_front(7 as i8)
     |> std.collections.list.iter
     |> std.collections.iter.collect_set
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match gather() {
     | Ok(outcome) -> {
       let values = outcome.value
-      if std.collections.set.len(values) == 2 && std.collections.set.contains(values, -2 as Int8) {
+      if std.collections.set.len(values) == 2 && std.collections.set.contains(values, -2 as i8) {
         values |> std.collections.set.to_list |> std.collections.list.iter |> std.collections.iter.fold(0, place)
       } else { 3 }
     }
@@ -3395,24 +3395,24 @@ fn main() -> Int64 {
 """), "", None, None),
         (source("iter-collect-set-strings", """
 use std.collections.set as Sets
-fn gather(tail: Str) -> Result<CollectOutcome<Set<Str>>, CollectError> {
+fn gather(tail: string) -> Result<CollectOutcome<Set<string>>, CollectError> {
   let captured = "甲" + tail
   std.collections.list.singleton(3)
     |> std.collections.list.push_front(2)
     |> std.collections.list.push_front(1)
     |> std.collections.list.iter
-    |> std.collections.iter.map(|item: Int64| {
+    |> std.collections.iter.map(|item: i64| {
         if item == 1 { captured } else if item == 2 { "甲種" } else { "乙" + tail }
     })
     |> std.collections.iter.collect_set
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match gather("種") {
     | Ok(outcome) -> {
       let values = outcome.value
       if Sets.len(values) == 2 && Sets.contains(values, "甲" + "種") && !Sets.contains(values, "未" + "登録") {
         let text = values |> Sets.to_list |> std.collections.list.iter
-          |> std.collections.iter.fold("", |acc: Str, item: Str| { acc + item })
+          |> std.collections.iter.fold("", |acc: string, item: string| { acc + item })
         std.io.println(text)
         if text == "乙種甲種" { 42 } else { 2 }
       } else { 3 }
@@ -3422,14 +3422,14 @@ fn main() -> Int64 {
 }
 """), "乙種甲種\n", None, {"llvm": 44, "qbe": 41, "cranelift": 41}),
         (source("iter-collect-set-uint32", """
-fn place(acc: Int64, item: UInt32) -> Int64 {
+fn place(acc: i64, item: u32) -> i64 {
   if acc == 0 && item == 1 { 1 }
   else if acc == 1 && item == 4294967295 { 42 }
   else { 2 }
 }
-fn main() -> Int64 {
-  let result = std.collections.list.singleton(1 as UInt32)
-    |> std.collections.list.push_front(4294967295 as UInt32)
+fn main() -> i64 {
+  let result = std.collections.list.singleton(1 as u32)
+    |> std.collections.list.push_front(4294967295 as u32)
     |> std.collections.list.iter
     |> std.collections.iter.collect_set
   match result {
@@ -3440,7 +3440,7 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-set-bool-char-unit", """
-fn chars() -> Int64 {
+fn chars() -> i64 {
   let result = std.collections.list.singleton('乙')
     |> std.collections.list.push_front('甲')
     |> std.collections.list.push_front('乙')
@@ -3452,13 +3452,13 @@ fn chars() -> Int64 {
     | _ -> 2
   }
 }
-fn units() -> Int64 {
+fn units() -> i64 {
   let result = std.collections.list.singleton(())
     |> std.collections.list.push_front(())
     |> std.collections.list.iter |> std.collections.iter.collect_set
   match result { | Ok(outcome) -> std.collections.set.len(outcome.value) | _ -> 2 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton(false)
     |> std.collections.list.push_front(true)
     |> std.collections.list.push_front(false)
@@ -3474,11 +3474,11 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-set-audit-empty", """
-fn check(metadata: Map<Str, Json>, fields: (Option<Str>, Option<Json>, Option<Str>)) -> Int64 {
+fn check(metadata: Map<string, Json>, fields: (Option<string>, Option<Json>, Option<string>)) -> i64 {
   match fields { | (None, None, None) -> 42 | _ -> 2 }
 }
-fn never_called() -> Option<Int64> { panic("空列で生成器が呼ばれた") }
-fn main() -> Int64 {
+fn never_called() -> Option<i64> { panic("空列で生成器が呼ばれた") }
+fn main() -> i64 {
   let result = Generator.from_fn(never_called) |> std.collections.iter.from_generator
     |> std.collections.iter.take(0) |> std.collections.iter.collect_set
   match result {
@@ -3493,13 +3493,13 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-set-map-panic", """
-fn convert(item: Int64) -> Str {
+fn convert(item: i64) -> string {
   defer { std.io.println("変換の後始末") }
   if item == 3 { panic("集合の変換に失敗") }
   else if item <= 2 { "重" + "複" }
   else { panic("失敗の後に走査した") }
 }
-fn gather() -> Int64 {
+fn gather() -> i64 {
   defer { std.io.println("収集の後始末") }
   let result = std.collections.list.singleton(4)
     |> std.collections.list.push_front(3)
@@ -3510,17 +3510,17 @@ fn gather() -> Int64 {
     |> std.collections.iter.collect_set
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   gather()
 }
 """), "変換の後始末\n変換の後始末\n変換の後始末\n収集の後始末\n入口の後始末\n", "集合の変換に失敗", 20),
         (source("iter-collect-set-filter-panic", """
-fn accept(value: Str) -> Bool {
+fn accept(value: string) -> bool {
   defer { std.io.println(value) }
   if value == "失敗" { panic("集合の選別に失敗") } else { value != "除外" }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = std.collections.list.singleton("失" + "敗")
     |> std.collections.list.push_front("採" + "用")
@@ -3533,11 +3533,11 @@ fn main() -> Int64 {
 }
 """), "除外\n採用\n採用\n失敗\n入口の後始末\n", "集合の選別に失敗", 23),
         (source("iter-collect-set-generator-panic", """
-fn next_item() -> Option<Int64> {
+fn next_item() -> Option<i64> {
   defer { std.io.println("生成の後始末") }
   panic("集合の生成に失敗")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item) |> std.collections.iter.from_generator
     |> std.collections.iter.collect_set
@@ -3549,7 +3549,7 @@ fn main() -> Int64 {
 
     for name, value in (("tuple-option", "(1, Some(2))"), ("option", "Some(1)")):
         unsupported = source(f"iter-collect-set-{name}", f"""
-fn main() -> Int64 {{
+fn main() -> i64 {{
   let result = std.collections.list.singleton({value}) |> std.collections.list.iter |> std.collections.iter.collect_set
   match result {{ | Ok(_) -> 42 | _ -> 2 }}
 }}
@@ -3566,22 +3566,22 @@ def verify_iter_collect_map():
     cases = (
         (source("iter-collect-map-value", """
 use std.collections.map as Maps
-fn item_order(acc: Int64, pair: (Str, Option<(Str, Int64)>)) -> Int64 {
+fn item_order(acc: i64, pair: (string, Option<(string, i64)>)) -> i64 {
   match pair {
     | ("乙種", None) -> if acc == 0 { 1 } else { 2 }
     | ("甲種", Some(("保管", 41))) -> if acc == 1 { 42 } else { 3 }
     | _ -> 4
   }
 }
-fn gather(tail: Str) -> Result<CollectOutcome<Map<Str, Option<(Str, Int64)>>>, CollectError> {
+fn gather(tail: string) -> Result<CollectOutcome<Map<string, Option<(string, i64)>>>, CollectError> {
   let key = "甲" + tail
   let value = "保" + "管"
-  let pair: (Str, Option<(Str, Int64)>) = ("乙" + tail, None)
+  let pair: (string, Option<(string, i64)>) = ("乙" + tail, None)
   std.collections.list.singleton(pair)
     |> std.collections.list.push_front((key, Some((value, 41))))
     |> std.collections.list.iter |> std.collections.iter.collect_map
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match gather("種") {
     | Ok(outcome) -> {
       let map = outcome.value
@@ -3594,8 +3594,8 @@ fn main() -> Int64 {
 }
 """), "", None, {"llvm": 48, "qbe": 45, "cranelift": 45}),
         (source("iter-collect-map-empty", """
-fn never_called() -> Option<(Int64, Str)> { panic("空列から取得した") }
-fn main() -> Int64 {
+fn never_called() -> Option<(i64, string)> { panic("空列から取得した") }
+fn main() -> i64 {
   let result = Generator.from_fn(never_called) |> std.collections.iter.from_generator
     |> std.collections.iter.take(0) |> std.collections.iter.collect_map
   match result {
@@ -3612,20 +3612,20 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-map-duplicate", """
-fn item(index: Int64, key: Str) -> (Str, Str) {
+fn item(index: i64, key: string) -> (string, string) {
   if index == 1 { ("先" + "行", "保" + "管") }
   else if index == 2 { (key, "最" + "初") }
   else if index == 3 { ("共通鍵", "衝" + "突") }
   else { panic("衝突後に取得した") }
 }
-fn gather(tail: Str) -> Result<CollectOutcome<Map<Str, Str>>, CollectError> {
+fn gather(tail: string) -> Result<CollectOutcome<Map<string, string>>, CollectError> {
   let key = "共通" + tail
   std.collections.list.singleton(4) |> std.collections.list.push_front(3)
     |> std.collections.list.push_front(2) |> std.collections.list.push_front(1)
-    |> std.collections.list.iter |> std.collections.iter.map(|index: Int64| { item(index, key) })
+    |> std.collections.list.iter |> std.collections.iter.map(|index: i64| { item(index, key) })
     |> std.collections.iter.collect_map
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match gather("鍵") {
     | Err(error) -> {
       match (error.kind, error.key, error.detail, error.capability) {
@@ -3648,41 +3648,41 @@ fn main() -> Int64 {
 }
 """), "collector rejected duplicate key\n", None, {"llvm": 57, "qbe": 54, "cranelift": 54}),
         (source("iter-collect-map-pull-order", """
-fn item() -> Option<(Str, Int64)> { std.io.println("取得"); Some(("鍵", 1)) }
-fn main() -> Int64 {
+fn item() -> Option<(string, i64)> { std.io.println("取得"); Some(("鍵", 1)) }
+fn main() -> i64 {
   let result = Generator.from_fn(item) |> std.collections.iter.from_generator
     |> std.collections.iter.take(3) |> std.collections.iter.collect_map
   match result { | Err(_) -> 42 | _ -> 2 }
 }
 """), "取得\n取得\n", None, None),
         (source("iter-collect-map-key-text", """
-fn wide_key() -> Int64 {
-  let pair = (4294967295 as UInt32, 2)
+fn wide_key() -> i64 {
+  let pair = (4294967295 as u32, 2)
   let result = std.collections.list.singleton(pair) |> std.collections.list.push_front(pair)
     |> std.collections.list.iter |> std.collections.iter.collect_map
   match result { | Err(error) -> match error.key { | Some("4294967295") -> 10 | _ -> 1 } | _ -> 2 }
 }
-fn unit_key() -> Int64 {
+fn unit_key() -> i64 {
   let result = std.collections.list.singleton(((), 1))
     |> std.collections.list.push_front(((), 2))
     |> std.collections.list.iter |> std.collections.iter.collect_map
   match result { | Err(error) -> match error.key { | Some("()") -> 10 | _ -> 1 } | _ -> 2 }
 }
-fn bool_key() -> Int64 {
+fn bool_key() -> i64 {
   let result = std.collections.list.singleton((false, 1))
     |> std.collections.list.push_front((false, 2))
     |> std.collections.list.iter |> std.collections.iter.collect_map
   match result { | Err(error) -> match error.key { | Some("false") -> 10 | _ -> 1 } | _ -> 2 }
 }
-fn char_key() -> Int64 {
+fn char_key() -> i64 {
   let result = std.collections.list.singleton(('鍵', 1))
     |> std.collections.list.push_front(('鍵', 2))
     |> std.collections.list.iter |> std.collections.iter.collect_map
   match result { | Err(error) -> match error.key { | Some("鍵") -> 10 | _ -> 1 } | _ -> 2 }
 }
-fn main() -> Int64 {
-  let result = std.collections.list.singleton((-2 as Int8, 1))
-    |> std.collections.list.push_front((-2 as Int8, 2))
+fn main() -> i64 {
+  let result = std.collections.list.singleton((-2 as i8, 1))
+    |> std.collections.list.push_front((-2 as i8, 2))
     |> std.collections.list.iter |> std.collections.iter.collect_map
   match result {
     | Err(error) -> match error.key {
@@ -3694,12 +3694,12 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-map-map-panic", """
-fn convert(value: Int64) -> (Str, Str) {
+fn convert(value: i64) -> (string, string) {
   defer { std.io.println("変換の後始末") }
   if value == 1 { ("保" + "持", "中" + "身") }
   else { panic("Map の変換に失敗") }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let _ = std.collections.list.singleton(2) |> std.collections.list.push_front(1)
     |> std.collections.list.iter |> std.collections.iter.map(convert)
@@ -3709,12 +3709,12 @@ fn main() -> Int64 {
 }
 """), "変換の後始末\n変換の後始末\n入口の後始末\n", "Map の変換に失敗", 16),
         (source("iter-collect-map-filter-panic", """
-fn accept(pair: (Str, Str)) -> Bool {
+fn accept(pair: (string, string)) -> bool {
   defer { std.io.println("選別の後始末") }
   let (key, _) = pair
   if key == "破棄" { panic("Map の選別に失敗") } else { true }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let _ = std.collections.list.singleton(("破" + "棄", "候" + "補"))
     |> std.collections.list.push_front(("保" + "持", "中" + "身"))
@@ -3725,12 +3725,12 @@ fn main() -> Int64 {
 }
 """), "選別の後始末\n選別の後始末\n入口の後始末\n", "Map の選別に失敗", 20),
         (source("iter-collect-map-generator-panic", """
-fn from_source() -> Option<(Str, Str)> {
+fn from_source() -> Option<(string, string)> {
   let text = "生成器の" + "後始末"
   defer { std.io.println(text) }
   panic("Map の生成に失敗")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let _ = Generator.from_fn(from_source) |> std.collections.iter.from_generator |> std.collections.iter.collect_map
   std.io.println("収集を継続")
@@ -3741,7 +3741,7 @@ fn main() -> Int64 {
     verify_panic_cases(cases, ("llvm", "qbe", "cranelift"))
     for name, key in (("tuple-option", "(1, Some(2))"), ("option", "Some(1)")):
         unsupported = source(f"iter-collect-map-{name}", f"""
-fn main() -> Int64 {{
+fn main() -> i64 {{
   let result = std.collections.list.singleton(({key}, 1))
     |> std.collections.list.iter |> std.collections.iter.collect_map
   match result {{ | Ok(_) -> 42 | _ -> 2 }}
@@ -3761,9 +3761,9 @@ fn main() -> Int64 {{
 def verify_iter_collect_table():
     cases = (
         (source("iter-collect-table-order", """
-fn gather(suffix: Str) -> Iter<(Str, Option<Str>)> {
-  let first: (Str, Option<Str>) = ("z" + suffix, Some("内" + "側"))
-  let second: (Str, Option<Str>) = ("a" + suffix, None)
+fn gather(suffix: string) -> Iter<(string, Option<string>)> {
+  let first: (string, Option<string>) = ("z" + suffix, Some("内" + "側"))
+  let second: (string, Option<string>) = ("a" + suffix, None)
   let result = std.collections.list.singleton(second)
     |> std.collections.list.push_front(first)
     |> std.collections.list.iter |> std.collections.iter.collect_table
@@ -3775,35 +3775,35 @@ fn gather(suffix: Str) -> Iter<(Str, Option<Str>)> {
     | _ -> panic("収集に失敗")
   }
 }
-fn check(index: Int64, pair: (Str, Option<Str>)) -> Int64 {
+fn check(index: i64, pair: (string, Option<string>)) -> i64 {
   match pair {
     | ("z鍵", Some("内側")) -> if index == 0 { 1 } else { -1 }
     | ("a鍵", None) -> if index == 1 { 42 } else { -1 }
     | _ -> -1
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   gather("鍵") |> std.collections.iter.fold(0, check)
 }
 """), "", None, {"llvm": 40, "qbe": 37, "cranelift": 37}),
         (source("iter-collect-table-empty", """
-fn fail() -> Option<(Int64, Str)> { panic("空列から取得した") }
-fn main() -> Int64 {
+fn fail() -> Option<(i64, string)> { panic("空列から取得した") }
+fn main() -> i64 {
   let result = Generator.from_fn(fail) |> std.collections.iter.from_generator
     |> std.collections.iter.take(0) |> std.collections.iter.collect_table
   match result {
     | Ok(outcome) -> std.collections.table.iter(outcome.value)
-      |> std.collections.iter.fold(42, |acc: Int64, item: (Int64, Str)| { acc - 1 })
+      |> std.collections.iter.fold(42, |acc: i64, item: (i64, string)| { acc - 1 })
     | _ -> 1
   }
 }
 """), "", None, None),
         (source("iter-collect-table-vs-map-order", """
-fn concat(text: Str, pair: (Str, Int64)) -> Str {
+fn concat(text: string, pair: (string, i64)) -> string {
   let (key, _) = pair
   text + key
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = std.collections.list.singleton(("a", 20))
     |> std.collections.list.push_front(("z", 22))
     |> std.collections.list.iter |> std.collections.iter.collect_table
@@ -3822,11 +3822,11 @@ fn main() -> Int64 {
 }
 """), "za\naz\n", None, None),
         (source("iter-collect-table-duplicate", """
-fn item() -> Option<(Str, Str)> {
+fn item() -> Option<(string, string)> {
   std.io.println("取得")
   Some(("共通" + "鍵", "中" + "身"))
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = Generator.from_fn(item) |> std.collections.iter.from_generator
     |> std.collections.iter.take(3) |> std.collections.iter.collect_table
   match result {
@@ -3845,9 +3845,9 @@ fn main() -> Int64 {
 }
 """), "取得\n取得\n", None, {"llvm": 42, "qbe": 39, "cranelift": 39}),
         (source("iter-collect-table-key-text", """
-fn main() -> Int64 {
-  let result = std.collections.list.singleton((-2 as Int8, 1))
-    |> std.collections.list.push_front((-2 as Int8, 2))
+fn main() -> i64 {
+  let result = std.collections.list.singleton((-2 as i8, 1))
+    |> std.collections.list.push_front((-2 as i8, 2))
     |> std.collections.list.iter |> std.collections.iter.collect_table
   match result {
     | Err(error) -> match (error.kind, error.key) {
@@ -3859,12 +3859,12 @@ fn main() -> Int64 {
 }
 """), "", None, None),
         (source("iter-collect-table-map-panic", """
-fn convert(value: Int64) -> (Str, Str) {
+fn convert(value: i64) -> (string, string) {
   defer { std.io.println("変換の後始末") }
   if value == 1 { ("保" + "持", "中" + "身") }
   else { panic("Table の変換に失敗") }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let _ = std.collections.list.singleton(2) |> std.collections.list.push_front(1)
     |> std.collections.list.iter |> std.collections.iter.map(convert)
@@ -3874,7 +3874,7 @@ fn main() -> Int64 {
 }
 """), "変換の後始末\n変換の後始末\n入口の後始末\n", "Table の変換に失敗", 17),
         (source("iter-collect-table-filter-panic", """
-fn gather() -> Iter<(Str, Str)> {
+fn gather() -> Iter<(string, string)> {
   let result = std.collections.list.singleton(("破" + "棄", "候" + "補"))
     |> std.collections.list.push_front(("保" + "持", "中" + "身"))
     |> std.collections.list.iter |> std.collections.iter.collect_table
@@ -3883,12 +3883,12 @@ fn gather() -> Iter<(Str, Str)> {
     | _ -> panic("最初の収集に失敗")
   }
 }
-fn accept(pair: (Str, Str)) -> Bool {
+fn accept(pair: (string, string)) -> bool {
   defer { std.io.println("選別の後始末") }
   let (key, _) = pair
   if key == "破棄" { panic("Table の選別に失敗") } else { true }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let _ = gather() |> std.collections.iter.filter(accept) |> std.collections.iter.collect_table
   std.io.println("収集を継続")
@@ -3896,12 +3896,12 @@ fn main() -> Int64 {
 }
 """), "選別の後始末\n選別の後始末\n入口の後始末\n", "Table の選別に失敗", {"llvm": 43, "qbe": 40, "cranelift": 40}),
         (source("iter-collect-table-generator-panic", """
-fn fail() -> Option<(Str, Str)> {
+fn fail() -> Option<(string, string)> {
   let message = "生成器の" + "後始末"
   defer { std.io.println(message) }
   panic("Table の生成に失敗")
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let _ = Generator.from_fn(fail) |> std.collections.iter.from_generator |> std.collections.iter.collect_table
   std.io.println("収集を継続")
@@ -3912,7 +3912,7 @@ fn main() -> Int64 {
     verify_panic_cases(cases, ("llvm", "qbe", "cranelift"))
     for name, key in (("tuple-option", "(1, Some(2))"), ("option", "Some(1)")):
         unsupported = source(f"iter-collect-table-{name}", f"""
-fn main() -> Int64 {{
+fn main() -> i64 {{
   let result = std.collections.list.singleton(({key}, 1))
     |> std.collections.list.iter |> std.collections.iter.collect_table
   match result {{ | Ok(_) -> 42 | _ -> 2 }}
@@ -3938,16 +3938,16 @@ use std.collections.set as Set
 use std.collections.table as Table
 use std.encode.json as Json
 
-fn maximum() -> UInt64 { 18446744073709551615 }
-fn boundary() -> UInt64 { 9223372036854775808 }
-fn signed_maximum() -> UInt64 { 9223372036854775807 }
-fn pairs() -> List<(UInt64, Int64)> {
-  List.singleton((0 as UInt64, 4))
+fn maximum() -> u64 { 18446744073709551615 }
+fn boundary() -> u64 { 9223372036854775808 }
+fn signed_maximum() -> u64 { 9223372036854775807 }
+fn pairs() -> List<(u64, i64)> {
+  List.singleton((0 as u64, 4))
     |> List.push_front((signed_maximum(), 3))
     |> List.push_front((maximum(), 2))
     |> List.push_front((boundary(), 1))
 }
-fn signed_boundary_order(index: Int64, pair: (UInt64, Int64)) -> Int64 {
+fn signed_boundary_order(index: i64, pair: (u64, i64)) -> i64 {
   match pair {
     | (0, 4) -> if index == 0 { 1 } else { -1 }
     | (9223372036854775807, 3) -> if index == 1 { 2 } else { -1 }
@@ -3959,12 +3959,12 @@ fn signed_boundary_order(index: Int64, pair: (UInt64, Int64)) -> Int64 {
 """
     cases = [
         (source("uint64-map-order", keys + """
-fn main() -> Int64 {
+fn main() -> i64 {
   match pairs() |> List.iter |> Iter.collect_map {
     | Ok(outcome) -> {
       let map = outcome.value
       if Map.contains_key(map, maximum()) && Map.contains_key(map, boundary())
-          && Map.contains_key(map, 0 as UInt64) && !Map.contains_key(map, 1 as UInt64) {
+          && Map.contains_key(map, 0 as u64) && !Map.contains_key(map, 1 as u64) {
         map |> Map.to_list |> List.iter |> Iter.fold(0, signed_boundary_order)
       } else { 2 }
     }
@@ -3973,19 +3973,19 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("uint64-set-order", keys + """
-fn order(index: Int64, key: UInt64) -> Int64 {
+fn order(index: i64, key: u64) -> i64 {
   if index == 0 && key == 0 { 1 }
   else if index == 1 && key == signed_maximum() { 2 }
   else if index == 2 && key == boundary() { 3 }
   else if index == 3 && key == maximum() { 42 }
   else { -1 }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let captured = maximum()
   let input = List.singleton(0) |> List.push_front(1)
     |> List.push_front(2) |> List.push_front(3) |> List.push_front(2)
-  let values = input |> List.iter |> Iter.map(|item: Int64| {
-    if item == 0 { 0 as UInt64 }
+  let values = input |> List.iter |> Iter.map(|item: i64| {
+    if item == 0 { 0 as u64 }
     else if item == 1 { boundary() }
     else if item == 2 { captured }
     else { signed_maximum() }
@@ -3994,7 +3994,7 @@ fn main() -> Int64 {
     | Ok(outcome) -> {
       let set = outcome.value
       if Set.len(set) == 4 && Set.contains(set, maximum()) && Set.contains(set, boundary())
-          && !Set.contains(set, 1 as UInt64) {
+          && !Set.contains(set, 1 as u64) {
         set |> Set.to_list |> List.iter |> Iter.fold(0, order)
       } else { 2 }
     }
@@ -4003,7 +4003,7 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("uint64-table-order", keys + """
-fn insertion_order(index: Int64, pair: (UInt64, Int64)) -> Int64 {
+fn insertion_order(index: i64, pair: (u64, i64)) -> i64 {
   match pair {
     | (9223372036854775808, 1) -> if index == 0 { 1 } else { -1 }
     | (18446744073709551615, 2) -> if index == 1 { 2 } else { -1 }
@@ -4012,7 +4012,7 @@ fn insertion_order(index: Int64, pair: (UInt64, Int64)) -> Int64 {
     | _ -> -1
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match pairs() |> List.iter |> Iter.collect_table {
     | Ok(outcome) -> {
       let table = outcome.value
@@ -4032,7 +4032,7 @@ fn main() -> Int64 {
         ("from-pairs", "input |> Map.from_pairs"),
     ):
         cases.append((source(f"uint64-{label}-duplicate", keys + r"""
-fn main() -> Int64 {
+fn main() -> i64 {
   let input = List.singleton((maximum(), 1))
     |> List.push_front((boundary(), 2))
     |> List.push_front((maximum(), 3))
@@ -4067,7 +4067,7 @@ fn negative_zero() -> FLOAT_TYPE { -zero() }
 fn infinity() -> FLOAT_TYPE { (1.0 as FLOAT_TYPE) / zero() }
 fn negative_infinity() -> FLOAT_TYPE { -infinity() }
 fn nan() -> FLOAT_TYPE { zero() / zero() }
-fn entries() -> List<(FLOAT_TYPE, Int64)> {
+fn entries() -> List<(FLOAT_TYPE, i64)> {
   let same_nan = nan()
   List.singleton((same_nan, 6))
     |> List.push_front((infinity(), 4))
@@ -4076,11 +4076,11 @@ fn entries() -> List<(FLOAT_TYPE, Int64)> {
     |> List.push_front((negative_infinity(), 1))
     |> List.push_front((negative_zero(), 3))
 }
-fn append_digit(acc: Int64, pair: (FLOAT_TYPE, Int64)) -> Int64 {
+fn append_digit(acc: i64, pair: (FLOAT_TYPE, i64)) -> i64 {
   let (_, digit) = pair
   acc * 10 + digit
 }
-fn key_order(map: Map<FLOAT_TYPE, Int64>) -> Bool {
+fn key_order(map: Map<FLOAT_TYPE, i64>) -> bool {
   let order = map |> Map.to_list |> List.iter |> Iter.fold(0, append_digit)
   order == 123456 || order == 561234
 }
@@ -4092,7 +4092,7 @@ fn key_order(map: Map<FLOAT_TYPE, Int64>) -> Bool {
 
         cases.extend((
             (fixture("map-order", """
-fn main() -> Int64 {
+fn main() -> i64 {
   match entries() |> List.iter |> Iter.collect_map {
     | Ok(outcome) -> {
       let map = outcome.value
@@ -4104,7 +4104,7 @@ fn main() -> Int64 {
 }
 """), ""),
             (fixture("set-order", """
-fn append_key(acc: Int64, key: FLOAT_TYPE) -> Int64 {
+fn append_key(acc: i64, key: FLOAT_TYPE) -> i64 {
   let digit =
     if key != key { 5 }
     else if key == negative_infinity() { 1 }
@@ -4114,7 +4114,7 @@ fn append_key(acc: Int64, key: FLOAT_TYPE) -> Int64 {
     else { 9 }
   acc * 10 + digit
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let same_nan = nan()
   let items = List.singleton(same_nan)
     |> List.push_front(negative_zero())
@@ -4137,7 +4137,7 @@ fn main() -> Int64 {
 }
 """), ""),
             (fixture("table-order", """
-fn main() -> Int64 {
+fn main() -> i64 {
   match entries() |> List.iter |> Iter.collect_table {
     | Ok(outcome) -> {
       let table = outcome.value
@@ -4156,7 +4156,7 @@ fn main() -> Int64 {
             ("from-pairs-infinite", "input |> Map.from_pairs", "infinity()", "infinity()", "inf"),
         ):
             body = r"""
-fn main() -> Int64 {
+fn main() -> i64 {
   let input = List.singleton((LAST_KEY, 3))
     |> List.push_front((nan(), 2))
     |> List.push_front((FIRST_KEY, 1))
@@ -4190,29 +4190,29 @@ use std.collections.table as Table
 use std.encode.json as Json
 """
     order = imports + """
-fn key(outer: UInt64, inner: Int64, suffix: Str) -> (UInt64, (Int64, Str)) {
+fn key(outer: u64, inner: i64, suffix: string) -> (u64, (i64, string)) {
   (outer, (inner, "鍵" + suffix))
 }
-fn pairs() -> List<((UInt64, (Int64, Str)), Int64)> {
-  let maximum: UInt64 = 18446744073709551615
-  List.singleton((key(10 as UInt64, 0, "三"), 3))
-    |> List.push_front((key(2 as UInt64, 12, "二"), 2))
-    |> List.push_front((key(2 as UInt64, 3, "一"), 1))
+fn pairs() -> List<((u64, (i64, string)), i64)> {
+  let maximum: u64 = 18446744073709551615
+  List.singleton((key(10 as u64, 0, "三"), 3))
+    |> List.push_front((key(2 as u64, 12, "二"), 2))
+    |> List.push_front((key(2 as u64, 3, "一"), 1))
     |> List.push_front((key(maximum, -1, "四"), 4))
 }
-fn append_rank(acc: Int64, pair: ((UInt64, (Int64, Str)), Int64)) -> Int64 {
+fn append_rank(acc: i64, pair: ((u64, (i64, string)), i64)) -> i64 {
   let (_, rank) = pair
   acc * 10 + rank
 }
 """
     cases = [
         (source("tuple-map-order", order + """
-fn main() -> Int64 {
+fn main() -> i64 {
   match pairs() |> List.iter |> Iter.collect_map {
     | Ok(outcome) -> {
       let map = outcome.value
-      if Map.contains_key(map, key(2 as UInt64, 3, "一"))
-          && !Map.contains_key(map, key(2 as UInt64, 3, "二")) {
+      if Map.contains_key(map, key(2 as u64, 3, "一"))
+          && !Map.contains_key(map, key(2 as u64, 3, "二")) {
         let digits = map |> Map.to_list |> List.iter |> Iter.fold(0, append_rank)
         if digits == 1234 { 42 } else { 2 }
       } else { 3 }
@@ -4222,7 +4222,7 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("tuple-table-order", order + """
-fn main() -> Int64 {
+fn main() -> i64 {
   match pairs() |> List.iter |> Iter.collect_table {
     | Ok(outcome) -> {
       let table = outcome.value
@@ -4235,16 +4235,16 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("tuple-set-float-members", imports + """
-fn zero() -> Float64 { 0.0 }
-fn negative_zero() -> Float64 { -zero() }
-fn append_rank(acc: Int64, key: (Float64, Int64)) -> Int64 {
+fn zero() -> f64 { 0.0 }
+fn negative_zero() -> f64 { -zero() }
+fn append_rank(acc: i64, key: (f64, i64)) -> i64 {
   let (number, index) = key
   let digit = if number != number { 3 }
     else if 1.0 / number == -(1.0 / zero()) { index }
     else { 9 }
   acc * 10 + digit
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let nan = zero() / zero()
   let values = List.singleton((nan, 3))
     |> List.push_front((zero(), 1))
@@ -4272,10 +4272,10 @@ fn main() -> Int64 {
         ("tuple-from-pairs-duplicate", "input |> Map.from_pairs"),
     ):
         cases.append((source(name, imports + r"""
-fn key(suffix: Str) -> (Str, (), (Int64, UInt32)) {
-  ("甲" + suffix, (), (7, 4294967295 as UInt32))
+fn key(suffix: string) -> (string, (), (i64, u32)) {
+  ("甲" + suffix, (), (7, 4294967295 as u32))
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let input = List.singleton((key("鍵"), 3))
     |> List.push_front((key("別"), 2))
     |> List.push_front((key("鍵"), 1))
@@ -4306,34 +4306,34 @@ use std.collections.table as Table
 use std.encode.json as Json
 """
     ordered = imports + """
-type Detail = { text: Str, rank: Int64 }
-type Key = { payload: Detail, index: UInt64 }
-fn key(index: UInt64, rank: Int64, suffix: Str) -> Key {
+type Detail = { text: string, rank: i64 }
+type Key = { payload: Detail, index: u64 }
+fn key(index: u64, rank: i64, suffix: string) -> Key {
   Key { payload: Detail { text: "鍵" + suffix, rank: rank }, index: index }
 }
-fn query(index: UInt64, rank: Int64, suffix: Str) -> Key {
+fn query(index: u64, rank: i64, suffix: string) -> Key {
   Key { index: index, payload: Detail { rank: rank, text: "鍵" + suffix } }
 }
-fn entries() -> List<(Key, Int64)> {
-  let maximum: UInt64 = 18446744073709551615
-  List.singleton((key(10 as UInt64, 0, "三"), 3))
-    |> List.push_front((key(2 as UInt64, 12, "二"), 2))
-    |> List.push_front((key(2 as UInt64, 3, "一"), 1))
+fn entries() -> List<(Key, i64)> {
+  let maximum: u64 = 18446744073709551615
+  List.singleton((key(10 as u64, 0, "三"), 3))
+    |> List.push_front((key(2 as u64, 12, "二"), 2))
+    |> List.push_front((key(2 as u64, 3, "一"), 1))
     |> List.push_front((key(maximum, -1, "四"), 4))
 }
-fn append_digit(acc: Int64, entry: (Key, Int64)) -> Int64 {
+fn append_digit(acc: i64, entry: (Key, i64)) -> i64 {
   let (_, digit) = entry
   acc * 10 + digit
 }
 """
     cases = [
         (source("record-map-order", ordered + """
-fn main() -> Int64 {
+fn main() -> i64 {
   match entries() |> List.iter |> Iter.collect_map {
     | Ok(outcome) -> {
       let map = outcome.value
-      if Map.contains_key(map, query(2 as UInt64, 3, "一"))
-          && !Map.contains_key(map, query(2 as UInt64, 3, "二")) {
+      if Map.contains_key(map, query(2 as u64, 3, "一"))
+          && !Map.contains_key(map, query(2 as u64, 3, "二")) {
         let order = map |> Map.to_list |> List.iter |> Iter.fold(0, append_digit)
         if order == 1234 { 42 } else { 2 }
       } else { 3 }
@@ -4343,7 +4343,7 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("record-table-order", ordered + """
-fn main() -> Int64 {
+fn main() -> i64 {
   match entries() |> List.iter |> Iter.collect_table {
     | Ok(outcome) -> {
       let table = outcome.value
@@ -4356,18 +4356,18 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("record-set-float-members", imports + """
-type Key = { rank: Int64, number: Float64 }
-fn zero() -> Float64 { 0.0 }
-fn negative_zero() -> Float64 { -zero() }
-fn key(number: Float64, rank: Int64) -> Key { Key { rank: rank, number: number } }
-fn append_digit(acc: Int64, item: Key) -> Int64 {
+type Key = { rank: i64, number: f64 }
+fn zero() -> f64 { 0.0 }
+fn negative_zero() -> f64 { -zero() }
+fn key(number: f64, rank: i64) -> Key { Key { rank: rank, number: number } }
+fn append_digit(acc: i64, item: Key) -> i64 {
   let number = item.number
   let digit = if number != number { 3 }
     else if 1.0 / number == -(1.0 / zero()) { item.rank }
     else { 9 }
   acc * 10 + digit
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let same_nan = key(zero() / zero(), 3)
   let keys = List.singleton(same_nan)
     |> List.push_front(key(zero(), 1))
@@ -4389,9 +4389,9 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("record-row-duplicate", imports + """
-fn main() -> Int64 {
-  let first: { code: Int64, label: Str } = { code: 2, label: "構造" }
-  let second: { label: Str, code: Int64 } = { label: "構" + "造", code: 2 }
+fn main() -> i64 {
+  let first: { code: i64, label: string } = { code: 2, label: "構造" }
+  let second: { label: string, code: i64 } = { label: "構" + "造", code: 2 }
   let input = List.singleton((first, 1)) |> List.push_front((second, 2))
   match input |> List.iter |> Iter.collect_map {
     | Err(error) -> match (error.kind, error.key) {
@@ -4409,12 +4409,12 @@ fn main() -> Int64 {
         ("record-from-pairs-duplicate", "input |> Map.from_pairs"),
     ):
         cases.append((source(name, imports + r"""
-type Leaf = { value: UInt32, text: Str }
-type Key = { nested: (Leaf, ()), name: Str }
-fn key(suffix: Str) -> Key {
-  Key { nested: (Leaf { value: 4294967295 as UInt32, text: "保" + "管" }, ()), name: "甲" + suffix }
+type Leaf = { value: u32, text: string }
+type Key = { nested: (Leaf, ()), name: string }
+fn key(suffix: string) -> Key {
+  Key { nested: (Leaf { value: 4294967295 as u32, text: "保" + "管" }, ()), name: "甲" + suffix }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let input = List.singleton((key("鍵"), 3))
     |> List.push_front((key("別"), 2))
     |> List.push_front((key("鍵"), 1))
@@ -4435,8 +4435,8 @@ fn main() -> Int64 {
 
     verify_collection_key_cases(cases)
     unsupported = source("record-key-array-field", imports + """
-type Key = { value: Array<Int64> }
-fn main() -> Int64 {
+type Key = { value: Array<i64> }
+fn main() -> i64 {
   let input = List.singleton((Key { value: [1] }, 2))
   match input |> List.iter |> Iter.collect_map { | Ok(_) -> 42 | _ -> 2 }
 }
@@ -4463,9 +4463,9 @@ use std.encode.json as Json
 """
     cases = [
         (source("tagged-key-order", imports + """
-type Key = | Zebra(Int64) | Alpha(Int64)
-fn digit(acc: Int64, entry: (Key, Int64)) -> Int64 { acc * 10 + entry.1 }
-fn main() -> Int64 {
+type Key = | Zebra(i64) | Alpha(i64)
+fn digit(acc: i64, entry: (Key, i64)) -> i64 { acc * 10 + entry.1 }
+fn main() -> i64 {
   let input = List.singleton((Alpha(10), 2))
     |> List.push_front((Zebra(0), 3))
     |> List.push_front((Alpha(2), 1))
@@ -4483,10 +4483,10 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("tagged-key-recursive", imports + """
-type Key = | Link(Int64, Key) | End
+type Key = | Link(i64, Key) | End
 fn first() -> Key { Link(2, Link(10, End)) }
 fn second() -> Key { Key::Link(2, Key::Link(10, Key::End)) }
-fn main() -> Int64 {
+fn main() -> i64 {
   let keys = List.singleton(End)
     |> List.push_front(first())
     |> List.push_front(Link(2, End))
@@ -4502,9 +4502,9 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("tagged-key-float-members", imports + """
-type Key = | Number(Float64, Int64) | Empty
-fn zero() -> Float64 { 0.0 }
-fn main() -> Int64 {
+type Key = | Number(f64, i64) | Empty
+fn zero() -> f64 { 0.0 }
+fn main() -> i64 {
   let nan = Number(zero() / zero(), 3)
   let keys = List.singleton(nan)
     |> List.push_front(Number(zero(), 1))
@@ -4542,7 +4542,7 @@ fn first() -> Key {{ {first} }}
 fn second() -> Key {{ {second} }}
 """
         text += r"""
-fn main() -> Int64 {
+fn main() -> i64 {
   let input = List.singleton((first(), 1)) |> List.push_front((second(), 2))
   match COLLECT {
     | Err(error) -> match (error.kind, error.key) {
@@ -4561,8 +4561,8 @@ fn main() -> Int64 {
     verify_collection_key_cases(cases)
 
     unsupported = source("tagged-key-array-payload", imports + """
-type Key = | Simple(Int64) | Unhandled(Array<Int64>)
-fn main() -> Int64 {
+type Key = | Simple(i64) | Unhandled(Array<i64>)
+fn main() -> i64 {
   let input = List.singleton((Simple(7), 42))
   match input |> List.iter |> Iter.collect_map { | Ok(_) -> 42 | _ -> 2 }
 }
@@ -4592,14 +4592,14 @@ use std.encode.json as Json
 fn empty() -> Option<Option<Unit>> { None }
 fn wrapped() -> Option<Option<Unit>> { Some(None) }
 fn unit() -> Option<Option<Unit>> { Some(Some(())) }
-fn digit(acc: Int64, value: Option<Option<Unit>>) -> Int64 {
+fn digit(acc: i64, value: Option<Option<Unit>>) -> i64 {
   let n = match value {
     | None -> 1
     | Some(inner) -> match inner { | None -> 2 | Some(_) -> 3 }
   }
   acc * 10 + n
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let keys = List.singleton(unit())
     |> List.push_front(wrapped()) |> List.push_front(empty()) |> List.push_front(wrapped())
   match keys |> List.iter |> Iter.collect_set {
@@ -4615,8 +4615,8 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("option-key-table-map", imports + """
-fn to_map() -> Result<Map<Option<Str>, Option<Int64>>, CollectError> {
-  let tail: List<(Option<Str>, Option<Int64>)> = List.singleton((Some("乙"), Some(42)))
+fn to_map() -> Result<Map<Option<string>, Option<i64>>, CollectError> {
+  let tail: List<(Option<string>, Option<i64>)> = List.singleton((Some("乙"), Some(42)))
   let rows = List.push_front(tail, (None, Some(2)))
     |> List.push_front((Some("甲"), None))
   match rows |> List.iter |> Iter.collect_table {
@@ -4624,7 +4624,7 @@ fn to_map() -> Result<Map<Option<Str>, Option<Int64>>, CollectError> {
     | Err(error) -> Err(error)
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match to_map() {
     | Ok(map) -> {
       match (Map.get(map, Some("甲")), Map.get(map, Some("乙")), Map.get(map, Some("不在"))) {
@@ -4637,9 +4637,9 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("result-key-order", imports + """
-fn digit(acc: Int64, item: (Result<Int64, Int64>, Int64)) -> Int64 { acc * 10 + item.1 }
-fn main() -> Int64 {
-  let tail: List<(Result<Int64, Int64>, Int64)> = List.singleton((Ok(10), 4))
+fn digit(acc: i64, item: (Result<i64, i64>, i64)) -> i64 { acc * 10 + item.1 }
+fn main() -> i64 {
+  let tail: List<(Result<i64, i64>, i64)> = List.singleton((Ok(10), 4))
   let rows = List.push_front(tail, (Err(10), 2))
     |> List.push_front((Ok(2), 3)) |> List.push_front((Err(2), 1))
   match rows |> List.iter |> Iter.collect_map {
@@ -4654,8 +4654,8 @@ fn main() -> Int64 {
 }
 """), ""),
         (source("option-key-float-members", imports + """
-fn zero() -> Float64 { 0.0 }
-fn main() -> Int64 {
+fn zero() -> f64 { 0.0 }
+fn main() -> i64 {
   let nan = Some(zero() / zero())
   let keys = List.singleton(nan)
     |> List.push_front(Some(zero()))
@@ -4674,22 +4674,22 @@ fn main() -> Int64 {
 """), ""),
     ]
     for name, declarations, expression, display, collector in (
-        ("option-key-collision", 'fn make() -> Option<Str> { Some("甲" + "鍵") }',
+        ("option-key-collision", 'fn make() -> Option<string> { Some("甲" + "鍵") }',
          "make()", "Some(甲鍵)", "input |> List.iter |> Iter.collect_map"),
-        ("result-key-collision", 'fn make() -> Result<Int64, Str> { Err("失" + "敗") }',
+        ("result-key-collision", 'fn make() -> Result<i64, string> { Err("失" + "敗") }',
          "make()", "Err(失敗)", "input |> Map.from_pairs"),
         ("option-result-record-key", """
-type Key = { mode: Option<Str>, result: Result<(Option<Unit>, Int64), Str> }
+type Key = { mode: Option<string>, result: Result<(Option<Unit>, i64), string> }
 fn make() -> Key { Key { result: Ok((Some(()), 7)), mode: None } }
 """, "make()", "{mode: None, result: Ok((Some(()), 7))}",
          "input |> List.iter |> Iter.collect_table"),
         ("option-recursive-sum-key", """
-type Key = | Step(Option<Int64>, Key) | End
+type Key = | Step(Option<i64>, Key) | End
 fn make() -> Key { Step(Some(7), Step(None, End)) }
 """, "make()", "Step(Some(7), Step(None, End))", "input |> List.iter |> Iter.collect_map"),
     ):
         text = imports + declarations + "\n" + r"""
-fn main() -> Int64 {
+fn main() -> i64 {
   let input = List.singleton((MAKE, 1)) |> List.push_front((MAKE, 2))
   match COLLECT {
     | Err(error) -> match (error.kind, error.key) {
@@ -4708,8 +4708,8 @@ fn main() -> Int64 {
     verify_collection_key_cases(cases)
 
     unsupported = source("result-key-array-payload", imports + """
-fn make() -> Result<Int64, Array<Int64>> { Ok(7) }
-fn main() -> Int64 {
+fn make() -> Result<i64, Array<i64>> { Ok(7) }
+fn main() -> i64 {
   let input = List.singleton((make(), 42))
   match input |> List.iter |> Iter.collect_map { | Ok(_) -> 42 | _ -> 2 }
 }
@@ -4725,18 +4725,18 @@ fn main() -> Int64 {
     print("配列を含む Result キーの生成前診断を確認", flush=True)
 
     factories = source("typed-key-factories", imports + """
-fn item() -> Option<Option<Int64>> { Some(None) }
-fn make_map() -> Map<Option<Option<Int64>>, Int64> {
-  let empty: Map<Option<Option<Int64>>, Int64> = Map.empty()
+fn item() -> Option<Option<i64>> { Some(None) }
+fn make_map() -> Map<Option<Option<i64>>, i64> {
+  let empty: Map<Option<Option<i64>>, i64> = Map.empty()
   let initial = Map.insert(empty, item(), 7)
   Map.insert(initial, item(), 42)
 }
-fn make_set() -> Set<Option<Option<Int64>>> {
+fn make_set() -> Set<Option<Option<i64>>> {
   let values = List.singleton(item()) |> List.push_front(item()) |> List.push_front(None)
   Set.from_list(values)
 }
-fn count(acc: Int64, item: (Option<Option<Int64>>, Int64)) -> Int64 { acc + 1 }
-fn main() -> Int64 {
+fn count(acc: i64, item: (Option<Option<i64>>, i64)) -> i64 { acc + 1 }
+fn main() -> i64 {
   let map = make_map()
   let set = make_set()
   let pairs = Map.to_list(map)
@@ -4784,19 +4784,19 @@ def verify_iter_try_collect():
 use std.collections.iter as Iter
 use std.collections.list as List
 """ + extra_types + """
-type LocalCollector = new Str
-impl Collector<Int, CollectOutcome<List<Int>>> for LocalCollector {
+type LocalCollector = new string
+impl Collector<int, CollectOutcome<List<int>>> for LocalCollector {
   type Error = ERROR_TYPE
   fn create() -> LocalCollector = LocalCollector("")
-  fn with_capacity(capacity: Int) -> LocalCollector !{mem} = LocalCollector("")
-  fn reserve(self: LocalCollector, additional: Int) -> Result<Unit, ERROR_TYPE> !{mut, mem} = Ok(())
-  fn push(self: LocalCollector, value: Int) -> Result<Unit, ERROR_TYPE> !{mut} {
+  fn with_capacity(capacity: int) -> LocalCollector !{mem} = LocalCollector("")
+  fn reserve(self: LocalCollector, additional: int) -> Result<Unit, ERROR_TYPE> !{write, mem} = Ok(())
+  fn push(self: LocalCollector, value: int) -> Result<Unit, ERROR_TYPE> !{write} {
 """.replace("ERROR_TYPE", error) + push + """
   }
-  fn finish(self: LocalCollector) -> CollectOutcome<List<Int>> {
+  fn finish(self: LocalCollector) -> CollectOutcome<List<int>> {
 """ + finish + """
   }
-  fn into_inner(self: LocalCollector) -> CollectOutcome<List<Int>> = panic("into_inner を呼んだ")
+  fn into_inner(self: LocalCollector) -> CollectOutcome<List<int>> = panic("into_inner を呼んだ")
 }
 """ + program)
 
@@ -4810,13 +4810,13 @@ impl Collector<Int, CollectOutcome<List<Int>>> for LocalCollector {
 """
     cases = (
         (collector("iter-try-collect-item", accept, stop, """
-fn item() -> Option<Result<Int, Str>> {
+fn item() -> Option<Result<int, string>> {
   std.io.println("取得")
   Some(Err("項目" + "失敗"))
 }
-fn main() -> Int {
+fn main() -> int {
   let input = Generator.from_fn(item) |> Iter.from_generator |> Iter.take(3)
-  let result: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let result: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(input, LocalCollector("構" + "築"))
   match result {
     | Err(TryCollectError::Item("項目失敗")) -> 42
@@ -4832,13 +4832,13 @@ fn main() -> Int {
       | _ -> panic("衝突を検出しなかった")
     }
 """, stop, r"""
-fn item() -> Option<Result<Int, Str>> {
+fn item() -> Option<Result<int, string>> {
   std.io.println("取得")
   Some(Ok(21))
 }
-fn main() -> Int {
+fn main() -> int {
   let input = Generator.from_fn(item) |> Iter.from_generator |> Iter.take(3)
-  let result: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let result: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(input, LocalCollector("構" + "築"))
   match result {
     | Err(TryCollectError::Collector(error)) -> match (error.kind, error.key, error.audit.audit_id) {
@@ -4855,13 +4855,13 @@ use std.collections.map as Map
 use std.encode.json as Json
 """), "取得\n", None, {"llvm": 52, "qbe": 49, "cranelift": 49}),
         (collector("iter-try-collect-distinct-error", '    Err(Rejected("独立" + "失敗"))', stop, """
-fn item() -> Option<Result<Int, Bool>> {
+fn item() -> Option<Result<int, bool>> {
   std.io.println("取得")
   Some(Ok(42))
 }
-fn main() -> Int {
+fn main() -> int {
   let input = Generator.from_fn(item) |> Iter.from_generator |> Iter.take(3)
-  let result: Result<List<Int>, TryCollectError<Bool, PushError>> =
+  let result: Result<List<int>, TryCollectError<bool, PushError>> =
     Iter.try_collect(input, LocalCollector("構" + "築"))
   match result {
     | Err(TryCollectError::Collector(Rejected("独立失敗"))) -> 42
@@ -4869,22 +4869,22 @@ fn main() -> Int {
   }
 }
 """, error="PushError", extra_types="""
-type PushError = | Rejected(Str) | Missing
+type PushError = | Rejected(string) | Missing
 impl IntoDiagnostic<PushError> for PushError {
   fn into_diagnostic(self: PushError) -> Diagnostic = panic("CollectorError を変換した")
 }
 """), "取得\n", None, 16),
         (collector("iter-try-collect-success", accept, finishes, """
-fn item() -> Option<Result<Int, Str>> {
+fn item() -> Option<Result<int, string>> {
   std.io.println("取得")
   Some(Ok(21))
 }
-fn main() -> Int {
+fn main() -> int {
   let input = Generator.from_fn(item) |> Iter.from_generator |> Iter.take(2)
-  let result: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let result: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(input, LocalCollector("構" + "築"))
   match result {
-    | Ok(values) -> values |> List.iter |> Iter.fold(0, |sum: Int, value: Int| { sum + value })
+    | Ok(values) -> values |> List.iter |> Iter.fold(0, |sum: int, value: int| { sum + value })
     | _ -> 2
   }
 }
@@ -4902,16 +4902,16 @@ fn main() -> Int {
       | _ -> panic("収集結果を取得できなかった")
     }
 """, """
-fn ending() -> Option<Result<Int, Str>> {
+fn ending() -> Option<Result<int, string>> {
   std.io.println("終了")
   None
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let input = Generator.from_fn(ending) |> Iter.from_generator
-  let result: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let result: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(input, LocalCollector("監" + "査"))
   match result {
-    | Ok(values) -> values |> List.iter |> Iter.fold(0, |sum: Int, value: Int| { sum + value })
+    | Ok(values) -> values |> List.iter |> Iter.fold(0, |sum: int, value: int| { sum + value })
     | _ -> 7
   }
 }
@@ -4920,16 +4920,16 @@ use std.collections.map as Map
 use std.encode.json as Json
 """), "終了\n", None, None),
         (collector("iter-try-collect-exhausted", accept, '    std.io.println("完了")\n' + finishes, """
-fn exhausted() -> Option<Result<Int, Str>> {
+fn exhausted() -> Option<Result<int, string>> {
   std.io.println("末尾")
   None
 }
-fn main() -> Int {
+fn main() -> int {
   let input = Generator.from_fn(exhausted) |> Iter.from_generator
   let shared = input
-  let first: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let first: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(input, LocalCollector("最初"))
-  let second: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let second: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(shared, LocalCollector("二回目"))
   match (first, second) {
     | (Ok(_), Ok(_)) -> 42
@@ -4938,40 +4938,40 @@ fn main() -> Int {
 }
 """), "末尾\n完了\n完了\n", None, None),
         (collector("iter-try-collect-generator-panic", accept, stop, """
-fn item() -> Option<Result<Int, Str>> {
+fn item() -> Option<Result<int, string>> {
   let message = "生成器の" + "後始末"
   defer { std.io.println(message) }
   panic("生成器の失敗")
 }
-fn main() -> Int {
+fn main() -> int {
   defer { std.io.println("入口の後始末") }
   let input = Generator.from_fn(item) |> Iter.from_generator |> Iter.take(2)
-  let _: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let _: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(input, LocalCollector("構" + "築"))
   std.io.println("収集に戻った")
   42
 }
 """), "生成器の後始末\n入口の後始末\n", "生成器の失敗", 9),
         (collector("iter-try-collect-finish-panic", accept, '    panic("finish の失敗")', """
-fn item() -> Option<Result<Int, Str>> { Some(Ok(21)) }
-fn main() -> Int {
+fn item() -> Option<Result<int, string>> { Some(Ok(21)) }
+fn main() -> int {
   defer { std.io.println("入口の後始末") }
   let input = Generator.from_fn(item) |> Iter.from_generator |> Iter.take(1)
-  let _: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let _: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(input, LocalCollector("構" + "築"))
   std.io.println("収集に戻った")
   42
 }
 """), "入口の後始末\n", "finish の失敗", 11),
         (collector("iter-try-collect-push-panic", '    panic("push の失敗")', stop, """
-fn item() -> Option<Result<Int, Str>> {
+fn item() -> Option<Result<int, string>> {
   std.io.println("取得")
   Some(Ok(21))
 }
-fn main() -> Int {
+fn main() -> int {
   defer { std.io.println("入口の後始末") }
   let input = Generator.from_fn(item) |> Iter.from_generator |> Iter.take(2)
-  let _: Result<List<Int>, TryCollectError<Str, CollectError>> =
+  let _: Result<List<int>, TryCollectError<string, CollectError>> =
     Iter.try_collect(input, LocalCollector("構" + "築"))
   std.io.println("収集に戻った")
   42
@@ -5020,18 +5020,18 @@ use std.collections.list as List
 use std.collections.map as Map
 use std.encode.json as Json
 
-fn meta(metadata: Map<Str, Json>, key: Str) -> Str {
+fn meta(metadata: Map<string, Json>, key: string) -> string {
   Json.stringify(Map.get(metadata, key))
 }
 
-fn missing(metadata: Map<Str, Json>, key: Str) -> Bool {
+fn missing(metadata: Map<string, Json>, key: string) -> bool {
   match Map.get(metadata, key) {
     | None -> true
     | Some(_) -> false
   }
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let key = "共通" + "鍵"
   let head = List.singleton((key, 2))
   let failure = List.push_front(head, (key, 1)) |> List.iter |> Iter.collect_KIND
@@ -5065,7 +5065,7 @@ use std.collections.list as List
 use std.collections.map as Map
 use std.encode.json as Json
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let head = List.singleton((4, 41))
   let failure = Map.from_pairs(List.push_front(head, (4, 40)))
   let success = Map.from_pairs(List.push_front(head, (2, 42)))
@@ -5112,7 +5112,7 @@ fn make_diagnostic() -> Diagnostic {
   }
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let diagnostic = make_diagnostic()
   let copied = Json.stringify(Map.get(diagnostic.audit_metadata, "collections.conflict_key"))
   let original = Json.stringify(Map.get(diagnostic.audit.metadata, "collections.conflict_key"))
@@ -5153,83 +5153,83 @@ use std.collections.iter as Iter
 use std.collections.list as List
 
 fn parse_all<C>(
-  items: Iter<Str>,
-  parse_item: (Str) -> Result<Int, Str>,
+  items: Iter<string>,
+  parse_item: (string) -> Result<int, string>,
   builder: C,
 ) -> Result<
-  List<Int>,
+  List<int>,
   TryCollectError<
-    Str,
-    via(Collector<Int, CollectOutcome<List<Int>>> for C)::Error
+    string,
+    via(Collector<int, CollectOutcome<List<int>>> for C)::Error
   >
 >
-where C: Collector<Int, CollectOutcome<List<Int>>> {
+where C: Collector<int, CollectOutcome<List<int>>> {
   items
     |> Iter.map(parse_item)
     |> Iter.try_collect(builder)
 }
 
-type LocalCollector = new Str
-impl Collector<Int, CollectOutcome<List<Int>>> for LocalCollector {
+type LocalCollector = new string
+impl Collector<int, CollectOutcome<List<int>>> for LocalCollector {
   type Error = CollectError
   fn create() -> LocalCollector = LocalCollector("")
-  fn with_capacity(capacity: Int) -> LocalCollector !{mem} = LocalCollector("")
-  fn reserve(self: LocalCollector, additional: Int) -> Result<Unit, CollectError> !{mut, mem} = Ok(())
-  fn push(self: LocalCollector, value: Int) -> Result<Unit, CollectError> !{mut} = Ok(())
-  fn finish(self: LocalCollector) -> CollectOutcome<List<Int>> {
+  fn with_capacity(capacity: int) -> LocalCollector !{mem} = LocalCollector("")
+  fn reserve(self: LocalCollector, additional: int) -> Result<Unit, CollectError> !{write, mem} = Ok(())
+  fn push(self: LocalCollector, value: int) -> Result<Unit, CollectError> !{write} = Ok(())
+  fn finish(self: LocalCollector) -> CollectOutcome<List<int>> {
     match List.singleton(42) |> List.iter |> Iter.collect_list {
       | Ok(outcome) -> outcome
       | _ -> panic("finish が失敗")
     }
   }
-  fn into_inner(self: LocalCollector) -> CollectOutcome<List<Int>> = panic("into_inner を呼んだ")
+  fn into_inner(self: LocalCollector) -> CollectOutcome<List<int>> = panic("into_inner を呼んだ")
 }
-fn parse_item(value: Str) -> Result<Int, Str> {
+fn parse_item(value: string) -> Result<int, string> {
   std.io.println("解析")
   if value == "項目エラー" then Err("項目" + "失敗") else Ok(21)
 }
-type SecondCollector = new Str
-impl Collector<Int, CollectOutcome<List<Int>>> for SecondCollector {
+type SecondCollector = new string
+impl Collector<int, CollectOutcome<List<int>>> for SecondCollector {
   type Error = CollectError
   fn create() -> SecondCollector = SecondCollector("")
-  fn with_capacity(capacity: Int) -> SecondCollector !{mem} = SecondCollector("")
-  fn reserve(self: SecondCollector, additional: Int) -> Result<Unit, CollectError> !{mut, mem} = Ok(())
-  fn push(self: SecondCollector, value: Int) -> Result<Unit, CollectError> !{mut} = Ok(())
-  fn finish(self: SecondCollector) -> CollectOutcome<List<Int>> {
+  fn with_capacity(capacity: int) -> SecondCollector !{mem} = SecondCollector("")
+  fn reserve(self: SecondCollector, additional: int) -> Result<Unit, CollectError> !{write, mem} = Ok(())
+  fn push(self: SecondCollector, value: int) -> Result<Unit, CollectError> !{write} = Ok(())
+  fn finish(self: SecondCollector) -> CollectOutcome<List<int>> {
     match List.singleton(41) |> List.iter |> Iter.collect_list {
       | Ok(outcome) -> outcome
       | _ -> panic("finish が失敗")
     }
   }
-  fn into_inner(self: SecondCollector) -> CollectOutcome<List<Int>> = panic("into_inner を呼んだ")
+  fn into_inner(self: SecondCollector) -> CollectOutcome<List<int>> = panic("into_inner を呼んだ")
 }
 
-type PushError = | Rejected(Str) | Missing
-type FailingCollector = new Str
+type PushError = | Rejected(string) | Missing
+type FailingCollector = new string
 impl IntoDiagnostic<PushError> for PushError {
   fn into_diagnostic(self: PushError) -> Diagnostic = panic("失敗を変換した")
 }
-impl Collector<Int, CollectOutcome<List<Int>>> for FailingCollector {
+impl Collector<int, CollectOutcome<List<int>>> for FailingCollector {
   type Error = PushError
   fn create() -> FailingCollector = FailingCollector("")
-  fn with_capacity(capacity: Int) -> FailingCollector !{mem} = FailingCollector("")
-  fn reserve(self: FailingCollector, additional: Int) -> Result<Unit, PushError> !{mut, mem} = Ok(())
-  fn push(self: FailingCollector, value: Int) -> Result<Unit, PushError> !{mut} =
+  fn with_capacity(capacity: int) -> FailingCollector !{mem} = FailingCollector("")
+  fn reserve(self: FailingCollector, additional: int) -> Result<Unit, PushError> !{write, mem} = Ok(())
+  fn push(self: FailingCollector, value: int) -> Result<Unit, PushError> !{write} =
     Err(Rejected("独立" + "失敗"))
-  fn finish(self: FailingCollector) -> CollectOutcome<List<Int>> = panic("短絡後に finish を呼んだ")
-  fn into_inner(self: FailingCollector) -> CollectOutcome<List<Int>> = panic("into_inner を呼んだ")
+  fn finish(self: FailingCollector) -> CollectOutcome<List<int>> = panic("短絡後に finish を呼んだ")
+  fn into_inner(self: FailingCollector) -> CollectOutcome<List<int>> = panic("into_inner を呼んだ")
 }
-fn main() -> Int {
+fn main() -> int {
   let positive = parse_all(List.singleton("成功") |> List.iter, parse_item, LocalCollector("構" + "築"))
   let second = parse_all(List.singleton("同じ型の別実装") |> List.iter, parse_item, SecondCollector("構" + "築"))
-  let negative: Result<List<Int>, TryCollectError<Str, PushError>> =
+  let negative: Result<List<int>, TryCollectError<string, PushError>> =
     parse_all(List.singleton("失敗") |> List.iter, parse_item, FailingCollector("構" + "築"))
   let item = parse_all(List.singleton("二件目") |> List.push_front("項目エラー") |> List.iter,
                        parse_item, FailingCollector("構" + "築"))
   match (positive, second, negative, item) {
     | (Ok(values), Ok(other), Err(TryCollectError::Collector(Rejected("独立失敗"))), Err(TryCollectError::Item("項目失敗"))) -> {
-        let first_sum = values |> List.iter |> Iter.fold(0, |sum: Int, value: Int| { sum + value })
-        let second_sum = other |> List.iter |> Iter.fold(0, |sum: Int, value: Int| { sum + value })
+        let first_sum = values |> List.iter |> Iter.fold(0, |sum: int, value: int| { sum + value })
+        let second_sum = other |> List.iter |> Iter.fold(0, |sum: int, value: int| { sum + value })
         if first_sum == 42 && second_sum == 41 then 42 else 3
       }
     | _ -> 2
@@ -5242,21 +5242,21 @@ def verify_iter_try_collect_generic():
     source_path = source("iter-try-collect-generic", generic_collector_source())
     forwarding = """
 fn forward<C>(
-  items: Iter<Str>,
-  parse_item: (Str) -> Result<Int, Str>,
+  items: Iter<string>,
+  parse_item: (string) -> Result<int, string>,
   builder: C,
-) -> Result<List<Int>, TryCollectError<Str, via(Collector<Int, CollectOutcome<List<Int>>> for C)::Error>>
-where C: Collector<Int, CollectOutcome<List<Int>>> {
+) -> Result<List<int>, TryCollectError<string, via(Collector<int, CollectOutcome<List<int>>> for C)::Error>>
+where C: Collector<int, CollectOutcome<List<int>>> {
   let __dict__Collector = 99
   parse_all(items, parse_item, builder)
 }
 
 fn relay<C>(
-  items: Iter<Str>,
-  parse_item: (Str) -> Result<Int, Str>,
+  items: Iter<string>,
+  parse_item: (string) -> Result<int, string>,
   builder: C,
-) -> Result<List<Int>, TryCollectError<Str, via(Collector<Int, CollectOutcome<List<Int>>> for C)::Error>>
-where C: Collector<Int, CollectOutcome<List<Int>>> {
+) -> Result<List<int>, TryCollectError<string, via(Collector<int, CollectOutcome<List<int>>> for C)::Error>>
+where C: Collector<int, CollectOutcome<List<int>>> {
   forward(items, parse_item, builder)
 }
 """
@@ -5307,7 +5307,7 @@ use std.collections.map as Map
 use std.encode.json as Json
 """
     audit_push = """
-  fn push(self: LocalCollector, value: Int) -> Result<Unit, CollectError> !{mut} {
+  fn push(self: LocalCollector, value: int) -> Result<Unit, CollectError> !{write} {
     let key = "転送" + "監査"
     let pairs = List.singleton((key, value)) |> List.push_front((key, value))
     match pairs |> List.iter |> Iter.collect_map {
@@ -5317,12 +5317,12 @@ use std.encode.json as Json
   }
 """
     audit_builder = builder.replace(
-        "  fn push(self: LocalCollector, value: Int) -> Result<Unit, CollectError> !{mut} = Ok(())\n",
+        "  fn push(self: LocalCollector, value: int) -> Result<Unit, CollectError> !{write} = Ok(())\n",
         audit_push,
     )
     audit_builder = re.sub(
-        r"fn finish\(self: LocalCollector\) -> CollectOutcome<List<Int>> \{.*?\n  \}",
-        'fn finish(self: LocalCollector) -> CollectOutcome<List<Int>> = panic("失敗後に完了した")',
+        r"fn finish\(self: LocalCollector\) -> CollectOutcome<List<int>> \{.*?\n  \}",
+        'fn finish(self: LocalCollector) -> CollectOutcome<List<int>> = panic("失敗後に完了した")',
         audit_builder,
         flags=re.S,
     )
@@ -5375,13 +5375,13 @@ use std.encode.json as Json
 {use}
 {module_imports}
 {implementation}
-fn parse_item(text: Str) -> Result<Int, Str> {{
+fn parse_item(text: string) -> Result<int, string> {{
   std.io.println("{module}")
   Ok(21)
 }}
-pub fn run() -> Int {{
+pub fn run() -> int {{
   let items = {items}
-  let result: Result<List<Int>, TryCollectError<Str, {error}>> = {result}
+  let result: Result<List<int>, TryCollectError<string, {error}>> = {result}
   match result {{
     {arm}
     | _ -> 2
@@ -5393,7 +5393,7 @@ use root.Left as Left
 use root.Right as Right
 use root.Failure as Failure
 use root.Refusal as Refusal
-fn main() -> Int {
+fn main() -> int {
   if Left::run() == 41 && Right::run() == 42 && Failure::run() == 43 && Refusal::run() == 44 { 42 } else { 2 }
 }
 """)
@@ -5488,7 +5488,7 @@ fn calculate(a: {ty}, b: {ty}) -> {ty} {{
   defer {{ std.io.println(text) }}
   a {op} b
 }}
-fn main() -> Int64 {{
+fn main() -> i64 {{
   defer {{ std.io.println("入口の後始末") }}
   let _ = calculate({left}, {right})
   std.io.println("未到達")
@@ -5510,7 +5510,7 @@ fn convert(value: {source_type}) -> {target_type} {{
   defer {{ std.io.println("変換の後始末") }}
   value as {target_type}
 }}
-fn main() -> Int64 {{
+fn main() -> i64 {{
   defer {{ std.io.println("入口の後始末") }}
   let apply = convert
   let _ = apply({value})
@@ -5520,29 +5520,29 @@ fn main() -> Int64 {{
 """), "変換の後始末\n入口の後始末\n", message, None))
     cases.extend((
         (source("numeric-success-bounds", """
-fn remainder(a: Int64, b: Int64) -> Int64 { a % b }
-fn code_point(value: Int64) -> Char { value as Char }
-fn keep(ch: Char) -> Char { ch }
-fn main() -> Int64 {
+fn remainder(a: i64, b: i64) -> i64 { a % b }
+fn code_point(value: i64) -> char { value as char }
+fn keep(ch: char) -> char { ch }
+fn main() -> i64 {
   defer { std.io.println("正常終了") }
   let rem = remainder(-9223372036854775808, -1)
-  let truncated = (-0.25) as UInt8
+  let truncated = (-0.25) as u8
   let convert = code_point
   let letter = keep(convert(12354))
   if rem == 0 && truncated == 0 && letter == 'あ' { 42 } else { 2 }
 }
 """), "正常終了\n", None, None),
         (source("numeric-deferred-failure", """
-fn stop(zero: Int64) -> () {
+fn stop(zero: i64) -> () {
   defer { std.io.println("後始末の呼び出し先") }
   let _ = 7 / zero
   std.io.println("未到達")
 }
-fn make() -> Str {
+fn make() -> string {
   defer { stop(0) }
   return "戻らない" + "文字列"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let message = make()
   std.io.println(message)
@@ -5552,33 +5552,33 @@ fn main() -> Int64 {
         (source("numeric-global-failure", """
 let first = "初期化した" + "値"
 let second = initialize(first, 0)
-fn initialize(value: Str, divisor: Int64) -> Int64 {
+fn initialize(value: string, divisor: i64) -> i64 {
   defer { std.io.println(value) }
   1 / divisor
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   std.io.println("未到達")
   second
 }
 """), "初期化した値\n", "division by zero", 1),
         (source("numeric-operand-temporary", """
-fn combine(text: Str, number: Int64) -> Int64 {
+fn combine(text: string, number: i64) -> i64 {
   std.io.println(text)
   number
 }
-fn invoke_with_zero(divisor: Int64) -> Int64 {
+fn invoke_with_zero(divisor: i64) -> i64 {
   defer { std.io.println("引数評価の後始末") }
   combine("評価済みの" + "引数", 1 / divisor)
 }
-fn main() -> Int64 { invoke_with_zero(0) }
+fn main() -> i64 { invoke_with_zero(0) }
 """), "引数評価の後始末\n", "division by zero", 1),
         (source("numeric-active-failure", """
-pattern (|Quotient|)(value: Int64) = 42 / value
-fn check(value: Int64) -> Int64 {
+pattern (|Quotient|)(value: i64) = 42 / value
+fn check(value: i64) -> i64 {
   defer { std.io.println("照合の後始末") }
   match value { | (|Quotient|) result -> result }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   check(0)
 }
@@ -5597,12 +5597,12 @@ def verify_array_bounds():
         ("empty", "[]", "0"),
     ):
         cases.append((source(f"array-bounds-{name}", f"""
-fn get(values: [Int64], position: Int64) -> Int64 {{
+fn get(values: [i64], position: i64) -> i64 {{
   defer {{ std.io.println("取得の後始末") }}
   values[position]
 }}
-fn main() -> Int64 {{
-  let values: [Int64] = {values}
+fn main() -> i64 {{
+  let values: [i64] = {values}
   defer {{ std.io.println("入口の後始末") }}
   let result = get(values, {index})
   std.io.println("失敗後")
@@ -5611,20 +5611,20 @@ fn main() -> Int64 {{
 """), "取得の後始末\n入口の後始末\n", reason, None))
     cases.extend((
         (source("array-bounds-temporary", """
-fn build_values() -> [Str] {
+fn build_values() -> [string] {
   std.io.println("対象を評価")
   let values = ["前" + "半"]
   values
 }
-fn get_position(value: Int64) -> Int64 {
+fn get_position(value: i64) -> i64 {
   std.io.println("添字を評価")
   value
 }
-fn get(position: Int64) -> Str {
+fn get(position: i64) -> string {
   defer { std.io.println("取得の後始末") }
   build_values()[get_position(position)]
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let read = get
   let text = read(-1)
@@ -5633,23 +5633,23 @@ fn main() -> Int64 {
 }
 """), "対象を評価\n添字を評価\n取得の後始末\n入口の後始末\n", reason, 5),
         (source("array-bounds-nested", """
-fn position() -> Int64 {
+fn position() -> i64 {
   defer { std.io.println("添字の後始末") }
   [0][1]
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let _ = ["評" + "価"][position()]
   42
 }
 """), "添字の後始末\n入口の後始末\n", reason, 5),
         (source("array-bounds-valid-owner", """
-fn get(position: Int64) -> Str {
+fn get(position: i64) -> string {
   let values = ["先" + "頭", "末" + "尾"]
   defer { std.io.println("取得の後始末") }
   values[position]
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let first = get(0)
   let last = get(1)
@@ -5659,8 +5659,8 @@ fn main() -> Int64 {
 }
 """), "取得の後始末\n取得の後始末\n先頭\n末尾\n入口の後始末\n", None, 10),
         (source("array-bounds-valid-null", """
-fn absent() -> Option<Int64> { None }
-fn main() -> Int64 {
+fn absent() -> Option<i64> { None }
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let units = [()]
   let absent_values = [absent()]
@@ -5669,32 +5669,32 @@ fn main() -> Int64 {
 }
 """), "入口の後始末\n", None, None),
         (source("array-bounds-valid-char", """
-fn pick(values: [Char], position: Int64) -> Char { values[position] }
-fn expected() -> Char { '𠮷' }
-fn main() -> Int64 {
+fn pick(values: [char], position: i64) -> char { values[position] }
+fn expected() -> char { '𠮷' }
+fn main() -> i64 {
   let pair = (pick(['前', '𠮷'], 1), 42)
   if pair.0 == expected() { pair.1 } else { 2 }
 }
 """), "", None, 6),
         (source("array-bounds-guard", """
-fn choose(values: [Str]) -> Int64 {
+fn choose(values: [string]) -> i64 {
   defer { std.io.println("照合の後始末") }
   match values {
     | ["先頭", ..rest] when rest[0] == "末尾" -> 42
     | _ -> 1
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   choose(["先" + "頭"])
 }
 """), "照合の後始末\n入口の後始末\n", reason, 4),
         (source("array-bounds-deferred", """
-fn make() -> Str {
+fn make() -> string {
   defer { let _ = [42][1] }
   return "未" + "到"
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let value = make()
   std.io.println(value)
@@ -5708,16 +5708,16 @@ fn main() -> Int64 {
 def verify_propagation():
     cases = (
         (source("propagate-option", """
-fn present(ok: Bool) -> Option<Str> {
+fn present(ok: bool) -> Option<string> {
   if ok { Some("前" + "後") } else { None }
 }
-fn choose(ok: Bool) -> Option<Str> {
+fn choose(ok: bool) -> Option<string> {
   defer { std.io.println("先に登録") }
   let value = present(ok)?
   defer { std.io.println("成功後に登録") }
   Some(value)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match choose(false) {
     | Some(_) -> 1
     | None -> match choose(true) {
@@ -5728,10 +5728,10 @@ fn main() -> Int64 {
 }
 """), '先に登録\n成功後に登録\n先に登録\n', 3),
         (source("propagate-result", """
-fn produce(ok: Bool) -> Result<Str, Str> {
+fn produce(ok: bool) -> Result<string, string> {
   if ok { Ok("成" + "功") } else { Err("失" + "敗") }
 }
-fn adjust(ok: Bool) -> Result<Str, Str> {
+fn adjust(ok: bool) -> Result<string, string> {
   defer { std.io.println("外") }
   let value = {
     defer { std.io.println("内") }
@@ -5740,7 +5740,7 @@ fn adjust(ok: Bool) -> Result<Str, Str> {
   std.io.println("継続")
   Ok(value)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match adjust(false) {
     | Ok(_) -> 1
     | Err(error) -> if error == "失敗" { 42 } else { 2 }
@@ -5748,19 +5748,19 @@ fn main() -> Int64 {
 }
 """), '内\n外\n', 3),
         (source("propagate-nested-option", """
-fn nested(level: Int64) -> Option<Option<Str>> {
+fn nested(level: i64) -> Option<Option<string>> {
   if level == 0 { None }
   else if level == 1 { Some(None) }
   else { Some(Some("内" + "側")) }
 }
-fn map(level: Int64) -> Option<Int64> {
+fn map(level: i64) -> Option<i64> {
   let inner = nested(level)?
   match inner {
     | None -> Some(20)
     | Some(value) -> if value == "内側" { Some(22) } else { Some(1) }
   }
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match (map(0), map(1), map(2)) {
     | (None, Some(x), Some(y)) -> x + y
     | _ -> 1
@@ -5768,25 +5768,25 @@ fn main() -> Int64 {
 }
 """), '', None),
         (source("propagate-arguments", """
-fn first() -> Result<Str, Str> {
+fn first() -> Result<string, string> {
   std.io.println("第一引数")
   Ok("第" + "一")
 }
-fn check(ok: Bool) -> Result<Int64, Str> {
+fn check(ok: bool) -> Result<i64, string> {
   std.io.println("第二引数")
   if ok { Ok(42) } else { Err("元の" + "失敗") }
 }
-fn last() -> Int64 { std.io.println("第三引数"); 0 }
-fn combine(text: Str, value: Int64, tail: Int64) -> Int64 {
+fn last() -> i64 { std.io.println("第三引数"); 0 }
+fn combine(text: string, value: i64, tail: i64) -> i64 {
   std.io.println(text)
   value + tail
 }
-fn run(ok: Bool) -> Result<Int64, Str> {
+fn run(ok: bool) -> Result<i64, string> {
   let local = "局" + "所"
   defer { std.io.println(local) }
   Ok(combine(first()?, check(ok)?, last()))
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match run(false) {
     | Err(error) -> if error == "元の失敗" { match run(true) { | Ok(n) -> n | Err(_) -> 1 } } else { 2 }
     | Ok(_) -> 3
@@ -5794,12 +5794,12 @@ fn main() -> Int64 {
 }
 """), '第一引数\n第二引数\n局所\n第一引数\n第二引数\n第三引数\n第一\n局所\n', 15),
         (source("propagate-lambda", """
-fn pick(flag: Bool) -> Option<Bool> {
+fn pick(flag: bool) -> Option<bool> {
   std.io.println("判定")
   if flag { Some(true) } else { None }
 }
-fn main() -> Int64 {
-  let check = |take: Bool, pass: Bool| -> Option<Int64> {
+fn main() -> i64 {
+  let check = |take: bool, pass: bool| -> Option<i64> {
     defer { std.io.println("後始末") }
     if take && pick(pass)? { Some(42) } else { Some(1) }
   }
@@ -5810,22 +5810,22 @@ fn main() -> Int64 {
 }
 """), '後始末\n判定\n後始末\n判定\n後始末\n', None),
         (source("propagate-unit", """
-fn source(present: Bool) -> Option<()> {
+fn source(present: bool) -> Option<()> {
   if present { Some(()) } else { None }
 }
-fn run(present: Bool) -> Option<Int64> {
+fn run(present: bool) -> Option<i64> {
   let _ = source(present)?
   Some(42)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match (run(false), run(true)) { | (None, Some(n)) -> n | _ -> 1 }
 }
 """), "", None),
         (source("propagate-match-guard", """
-fn guard(pass: Bool) -> Result<Bool, Str> {
+fn guard(pass: bool) -> Result<bool, string> {
   if pass { Ok(true) } else { Err("照" + "合") }
 }
-fn run(pass: Bool) -> Result<Int64, Str> {
+fn run(pass: bool) -> Result<i64, string> {
   defer { std.io.println("照合後") }
   let value = match ("対" + "象", 42) {
     | (label, n) when guard(pass)? ->
@@ -5834,7 +5834,7 @@ fn run(pass: Bool) -> Result<Int64, Str> {
   }
   Ok(value)
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   match run(false) {
     | Err(error) -> if error == "照合" { match run(true) { | Ok(n) -> n | _ -> 1 } } else { 2 }
     | Ok(_) -> 3
@@ -5847,9 +5847,9 @@ fn main() -> Int64 {
     verify_defer_propagation_rejection()
 
     wrong_error = source("propagate-wrong-error", """
-fn check() -> Result<Int64, Str> { Err("失敗") }
-fn run() -> Result<Int64, Int64> { Ok(check()?) }
-fn main() -> Int64 { match run() { | Ok(n) -> n | Err(n) -> n } }
+fn check() -> Result<i64, string> { Err("失敗") }
+fn run() -> Result<i64, i64> { Ok(check()?) }
+fn main() -> i64 { match run() { | Ok(n) -> n | Err(n) -> n } }
 """)
     for engine in ("mir", *BACKENDS):
         options = (["--engine", "mir"] if engine == "mir"
@@ -5864,10 +5864,10 @@ fn main() -> Int64 { match run() { | Ok(n) -> n | Err(n) -> n } }
 def verify_effect_boundary():
     cases = (
         (source("effect-arithmetic", """
-fn main() -> Int64 { effect {unsafe} { 40 + 2 } }
+fn main() -> i64 { effect {unsafe} { 40 + 2 } }
 """), "", None),
         (source("effect-let-branch", """
-fn choose(flag: Bool) -> Int64 {
+fn choose(flag: bool) -> i64 {
   let value = effect {io} {
     if flag {
       std.io.println("選んだ枝")
@@ -5879,14 +5879,14 @@ fn choose(flag: Bool) -> Int64 {
   }
   value
 }
-fn main() -> Int64 { choose(true) }
+fn main() -> i64 { choose(true) }
 """), "選んだ枝\n", None),
         (source("effect-call-owner", """
-fn print(value: Str) -> Int64 {
+fn print(value: string) -> i64 {
   std.io.println(value)
   42
 }
-fn choose(flag: Bool, left: Str, right: Str) -> Int64 {
+fn choose(flag: bool, left: string, right: string) -> i64 {
   print(effect {io} {
     if flag {
       std.io.println("選んだ枝")
@@ -5897,10 +5897,10 @@ fn choose(flag: Bool, left: Str, right: Str) -> Int64 {
     }
   })
 }
-fn main() -> Int64 { choose(true, "前半", "後半") }
+fn main() -> i64 { choose(true, "前半", "後半") }
 """), "選んだ枝\n前半後半\n", None),
         (source("effect-defer-return", """
-fn run(flag: Bool) -> Int64 {
+fn run(flag: bool) -> i64 {
   defer { std.io.println("外") }
   let value = effect {io} {
     defer { std.io.println("内") }
@@ -5909,11 +5909,11 @@ fn run(flag: Bool) -> Int64 {
   std.io.println("退出後")
   value
 }
-fn main() -> Int64 { run(true) }
+fn main() -> i64 { run(true) }
 """), "内\n外\n", None),
         (source("effect-in-lambda", """
-fn main() -> Int64 {
-  let check = |flag: Bool| -> Int64 {
+fn main() -> i64 {
+  let check = |flag: bool| -> i64 {
     if effect {io} {
       if flag {
         std.io.println("条件")
@@ -5928,8 +5928,8 @@ fn main() -> Int64 {
 }
 """), "条件\n", None),
         (source("unsafe-authorized", """
-unsafe fn add(a: Int64, b: Int64) -> Int64 { a + b }
-unsafe fn main() -> Int64 { unsafe { add(40, 2) } }
+unsafe fn add(a: i64, b: i64) -> i64 { a + b }
+unsafe fn main() -> i64 { unsafe { add(40, 2) } }
 """), "", "execution.mir.unsafe_policy_denied"),
     )
     for path, stdout, mir_error in cases:
@@ -5965,11 +5965,11 @@ unsafe fn main() -> Int64 { unsafe { add(40, 2) } }
 
     for path, diagnostic in (
         (source("unsafe-missing", """
-fn main() -> Int64 { unsafe { 42 } }
+fn main() -> i64 { unsafe { 42 } }
 """), "effects.unsafe.missing_effect"),
         (source("unsafe-pure", """
 @pure
-fn main() -> Int64 { unsafe { 42 } }
+fn main() -> i64 { unsafe { 42 } }
 """), "effects.unsafe.pure_violation"),
     ):
         for engine in ("mir", *BACKENDS):
@@ -5981,7 +5981,7 @@ fn main() -> Int64 { unsafe { 42 } }
 
     for path, detail, flags, status in (
         (source("effect-raw-inactive", """
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   let flag = false
   effect {unsafe} {
     if flag {
@@ -5993,13 +5993,13 @@ unsafe fn main() -> Int64 {
 }
 """), "std.interop.c.raw.check_alignment", [], 42),
         (source("effect-raw-unused-generic", """
-unsafe fn latent<T>(pointer: Ptr<T>) -> Bool { std.interop.c.raw.check_alignment(pointer) }
-fn main() -> Int64 { 42 }
+unsafe fn latent<T>(pointer: Ptr<T>) -> bool { std.interop.c.raw.check_alignment(pointer) }
+fn main() -> i64 { 42 }
 """), "std.interop.c.raw.check_alignment", [], 42),
         (source("effect-active-unsafe", """
-unsafe fn read(value: Int64) -> Int64 { value }
-pattern (|Read|)(value: Int64) = effect {unsafe} { read(value) }
-fn main() -> Int64 { match 42 { | (|Read|) value -> value } }
+unsafe fn read(value: i64) -> i64 { value }
+pattern (|Read|)(value: i64) = effect {unsafe} { read(value) }
+fn main() -> i64 { match 42 { | (|Read|) value -> value } }
 """), "のunsafe 効果", [], 42),
         (ROOT / "docs/books/programming/examples/V05/experimental/handler_resume_nested.reml",
          "効果", ["--experimental-effects"], 0),
@@ -6115,15 +6115,15 @@ extern "C" {
   @link_name("abs")
   @callconv("c")
   @target("arm64-apple-darwin")
-  fn int_abs(value: Int32) -> Int32;
+  fn int_abs(value: i32) -> i32;
   @link_name("llabs")
-  fn long_abs(value: Int64) -> Int64;
+  fn long_abs(value: i64) -> i64;
   @link_name("reml_verify_unused_symbol")
-  fn unused(value: UInt64) -> UInt64;
+  fn unused(value: u64) -> u64;
 }
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe {
-    if int_abs(-42 as Int32) == (42 as Int32) && long_abs(-4294967338) == 4294967338 {
+    if int_abs(-42 as i32) == (42 as i32) && long_abs(-4294967338) == 4294967338 {
       42
     } else { 1 }
   }
@@ -6132,37 +6132,37 @@ unsafe fn main() -> Int64 {
     mixed = source("ffi-c-scalars", """
 extern "C" {
   @link_name("reml_verify_ffi_i32")
-  fn signed32(value: Int32) -> Int32;
+  fn signed32(value: i32) -> i32;
   @link_name("reml_verify_ffi_u32")
-  fn unsigned32(value: UInt32) -> UInt32;
+  fn unsigned32(value: u32) -> u32;
   @link_name("reml_verify_ffi_i64")
-  fn signed64(value: Int64) -> Int64;
+  fn signed64(value: i64) -> i64;
   @link_name("reml_verify_ffi_u64")
-  fn unsigned64(value: UInt64) -> UInt64;
+  fn unsigned64(value: u64) -> u64;
   @link_name("reml_verify_ffi_f32")
-  fn single(value: Float32) -> Float32;
+  fn single(value: f32) -> f32;
   @link_name("reml_verify_ffi_f64")
-  fn double(value: Float64) -> Float64;
+  fn double(value: f64) -> f64;
   @link_name("reml_verify_ffi_stack")
-  fn mix(a: Int32, p: Float64, b: Int64, q: Float64, c: Int32, r: Float64,
-         d: Int64, s: Float64, e: Int32, t: Float64, f: Int64, u: Float64,
-         g: Int32, v: Float64, h: Int64, w: Float64, i: Int32, x: Float32,
-         j: Int64, y: Float64) -> Int64;
+  fn mix(a: i32, p: f64, b: i64, q: f64, c: i32, r: f64,
+         d: i64, s: f64, e: i32, t: f64, f: i64, u: f64,
+         g: i32, v: f64, h: i64, w: f64, i: i32, x: f32,
+         j: i64, y: f64) -> i64;
 }
-unsafe fn main() -> Int64 {
-  let upper: UInt64 = 17293822569102704640
-  let expected: UInt64 = 17293822569102704682
+unsafe fn main() -> i64 {
+  let upper: u64 = 17293822569102704640
+  let expected: u64 = 17293822569102704682
   unsafe {
-    if (signed32(-41 as Int32) as Int64) != -42 { 1 }
-    else if (unsigned32(4026531840 as UInt32) as UInt64) != (4026531882 as UInt64) { 2 }
+    if (signed32(-41 as i32) as i64) != -42 { 1 }
+    else if (unsigned32(4026531840 as u32) as u64) != (4026531882 as u64) { 2 }
     else if signed64(-4294967296) != -4294967338 { 3 }
     else if unsigned64(upper) != expected { 4 }
-    else if (single(-10.0 as Float32) as Float64) != -10.5 { 5 }
+    else if (single(-10.0 as f32) as f64) != -10.5 { 5 }
     else if double(16777216.0) != 16777216.25 { 6 }
     else {
-      mix(-1 as Int32, 1.25, -2, 2.25, -3 as Int32, 3.25, -4, 4.25,
-          -5 as Int32, 5.25, -6, 6.25, -7 as Int32, 7.25, -8, 8.25,
-          -9 as Int32, 9.25 as Float32, -10, 10.25)
+      mix(-1 as i32, 1.25, -2, 2.25, -3 as i32, 3.25, -4, 4.25,
+          -5 as i32, 5.25, -6, 6.25, -7 as i32, 7.25, -8, 8.25,
+          -9 as i32, 9.25 as f32, -10, 10.25)
     }
   }
 }
@@ -6175,40 +6175,40 @@ unsafe fn main() -> Int64 {
     assert not result.stdout and not outcome["diagnostics"], outcome
 
     for name, declaration, detail, completed in (
-        ("unit-parameter", 'extern "C" { @link_name("wrong") fn wrong(x: Unit) -> Int64; }',
+        ("unit-parameter", 'extern "C" { @link_name("wrong") fn wrong(x: Unit) -> i64; }',
          "type_shape_unsupported", ["frontend"]),
         # macOS arm64 では固定引数が C スカラーの宣言を受理する。対象外の固定引数を検査する。
         ("varargs", 'extern "C" { @link_name("variadic") fn variadic(x: Unit, ...) -> i64; }',
          "varargs_unsupported", ["frontend"]),
-        ("target", f'extern "C" {{ @link_name("wrong") @target("{foreign_target}") fn wrong(x: Int64) -> Int64; }}',
+        ("target", f'extern "C" {{ @link_name("wrong") @target("{foreign_target}") fn wrong(x: i64) -> i64; }}',
          "target_mismatch", ["frontend"]),
-        ("callconv", 'extern "C" { @link_name("wrong") @callconv("win64") fn wrong(x: Int64) -> Int64; }',
+        ("callconv", 'extern "C" { @link_name("wrong") @callconv("win64") fn wrong(x: i64) -> i64; }',
          "callconv_target_mismatch", ["frontend"]),
-        ("unsafe", 'extern "C" { @link_name("abs") fn unmarked(x: Int32) -> Int32; }\nfn main() -> Int64 { unmarked(1 as Int32) as Int64 }',
+        ("unsafe", 'extern "C" { @link_name("abs") fn unmarked(x: i32) -> i32; }\nfn main() -> i64 { unmarked(1 as i32) as i64 }',
          "ffi.contract.unsafe_required", []),
         ("unsafe-effect", '''
-extern "C" { @link_name("abs") fn unmarked(x: Int32) -> Int32; }
+extern "C" { @link_name("abs") fn unmarked(x: i32) -> i32; }
 fn main() -> i64 !{ffi} { (unsafe { unmarked(1 as i32) }) as i64 }
 ''', "effects.contract.mismatch", []),
         ("outside-block", '''
-extern "C" { @link_name("abs") fn unmarked(x: Int32) -> Int32; }
-unsafe fn main() -> Int64 {
-  let value = unsafe { unmarked(1 as Int32) }
-  unmarked(value) as Int64
+extern "C" { @link_name("abs") fn unmarked(x: i32) -> i32; }
+unsafe fn main() -> i64 {
+  let value = unsafe { unmarked(1 as i32) }
+  unmarked(value) as i64
 }
 ''', "ffi.contract.unsafe_required", []),
         ("function-value", '''
-extern "C" { @link_name("abs") @callconv("system") fn unmarked(x: Int32) -> Int32; }
-unsafe fn main() -> Int64 {
+extern "C" { @link_name("abs") @callconv("system") fn unmarked(x: i32) -> i32; }
+unsafe fn main() -> i64 {
   unsafe {
     let indirect = unmarked
-    indirect(1 as Int32) as Int64
+    indirect(1 as i32) as i64
   }
 }
 ''', "ffi.contract.function_value_unsupported", []),
     ):
         path = source(f"ffi-unsupported-{name}", declaration
-                      + ("\nfn main() -> Int64 { 42 }\n" if completed else "\n"))
+                      + ("\nfn main() -> i64 { 42 }\n" if completed else "\n"))
         for backend in BACKENDS:
             label = f"{path.stem}-{backend}"
             artifacts = WORK / f"{label}-artifacts"
@@ -6228,9 +6228,9 @@ unsafe fn main() -> Int64 {
 extern "C" {
   @link_name("reml_verify_borrowed_ptr")
   @ownership(parameter: "data", mode: "borrowed", lifetime: "call", mutability: "const")
-  fn read(data: Ptr<UInt8>) -> Int64;
+  fn read(data: Ptr<u8>) -> i64;
 }
-fn main() -> Int64 { 42 }
+fn main() -> i64 { 42 }
 """)
     for backend in BACKENDS:
         label = f"{borrowed_pointer.stem}-{backend}"
@@ -6245,18 +6245,18 @@ fn main() -> Int64 { 42 }
 def verify_extern_c_narrow():
     env = ffi_test_environment("check-extern-narrow.c")
     narrow = source("ffi-c-narrow", """
-type alias CSigned = Int8
+type alias CSigned = i8
 type alias CByte = CSigned
-type alias CUnsignedHalf = UInt16
-type alias CFlag = Bool
+type alias CUnsignedHalf = u16
+type alias CFlag = bool
 type alias CVoid = Unit
 extern "C" {
   @link_name("reml_verify_ffi_i8")
   fn signed_byte(value: CByte) -> CByte;
   @link_name("reml_verify_ffi_u8")
-  fn unsigned_byte(value: UInt8) -> UInt8;
+  fn unsigned_byte(value: u8) -> u8;
   @link_name("reml_verify_ffi_i16")
-  fn signed_half(value: Int16) -> Int16;
+  fn signed_half(value: i16) -> i16;
   @link_name("reml_verify_ffi_u16")
   fn unsigned_half(value: CUnsignedHalf) -> CUnsignedHalf;
   @link_name("reml_verify_ffi_bool")
@@ -6264,28 +6264,28 @@ extern "C" {
   @link_name("reml_verify_ffi_reset")
   fn reset() -> CVoid;
   @link_name("reml_verify_ffi_count")
-  fn count() -> UInt8;
+  fn count() -> u8;
   @link_name("reml_verify_ffi_note")
-  fn note(a: CByte, b: UInt8, c: Int16, d: CUnsignedHalf, e: CFlag,
-          f: CByte, g: UInt8, h: Int16, i: CUnsignedHalf, j: CFlag, k: CByte);
+  fn note(a: CByte, b: u8, c: i16, d: CUnsignedHalf, e: CFlag,
+          f: CByte, g: u8, h: i16, i: CUnsignedHalf, j: CFlag, k: CByte);
 }
-unsafe fn early(skip: Bool) -> Int64 {
+unsafe fn early(skip: bool) -> i64 {
   unsafe {
-    let byte = signed_byte(if skip { return 42 } else { -125 as Int8 })
-    if (byte as Int64) == -42 { 42 } else { 7 }
+    let byte = signed_byte(if skip { return 42 } else { -125 as i8 })
+    if (byte as i64) == -42 { 42 } else { 7 }
   }
 }
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe {
     reset()
-    note(-125 as Int8, 240 as UInt8, -32000 as Int16, 64000 as UInt16, true,
-         -19 as Int8, 219 as UInt8, -31003 as Int16, 65042 as UInt16, false, -100 as Int8)
-    if (signed_byte(-125 as Int8) as Int64) != -42 { 1 }
-    else if (unsigned_byte(240 as UInt8) as UInt64) != (250 as UInt64) { 2 }
-    else if (signed_half(-32000 as Int16) as Int64) != -1042 { 3 }
-    else if (unsigned_half(64000 as UInt16) as UInt64) != (65042 as UInt64) { 4 }
+    note(-125 as i8, 240 as u8, -32000 as i16, 64000 as u16, true,
+         -19 as i8, 219 as u8, -31003 as i16, 65042 as u16, false, -100 as i8)
+    if (signed_byte(-125 as i8) as i64) != -42 { 1 }
+    else if (unsigned_byte(240 as u8) as u64) != (250 as u64) { 2 }
+    else if (signed_half(-32000 as i16) as i64) != -1042 { 3 }
+    else if (unsigned_half(64000 as u16) as u64) != (65042 as u64) { 4 }
     else if invert(false) == false || invert(true) { 5 }
-    else if (count() as Int64) != 1 { 6 }
+    else if (count() as i64) != 1 { 6 }
     else if early(false) == 42 { early(true) }
     else { 8 }
   }
@@ -6325,17 +6325,17 @@ extern "C" {
   @ownership(parameter = "ready", mode = "borrowed", lifetime = "call", mutability = "const")
   @ownership(parameter = "factor", mode = "borrowed", lifetime = "call", mutability = "const")
   @ownership(parameter = "marker", mode = "borrowed", lifetime = "call", mutability = "const")
-  fn foreign_read(offset: Int16, left: Ptr<Int32>, right: Ptr<Int16>, enabled: Bool,
-      ready: Ptr<Bool>, factor: Ptr<Float64>, marker: Ptr<UInt8>) -> Int64;
+  fn foreign_read(offset: i16, left: Ptr<i32>, right: Ptr<i16>, enabled: bool,
+      ready: Ptr<bool>, factor: Ptr<f64>, marker: Ptr<u8>) -> i64;
 }
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe {
-    var left: Int32 = 7
+    var left: i32 = 7
     let pointer = std.interop.c.raw.addr_of(left)
-    left = 34 as Int32
-    foreign_read(-2 as Int16, pointer, std.interop.c.raw.addr_of(10 as Int16), true,
+    left = 34 as i32
+    foreign_read(-2 as i16, pointer, std.interop.c.raw.addr_of(10 as i16), true,
         std.interop.c.raw.addr_of(true), std.interop.c.raw.addr_of(1.25),
-        std.interop.c.raw.addr_of(240 as UInt8))
+        std.interop.c.raw.addr_of(240 as u8))
   }
 }
 """)
@@ -6356,14 +6356,14 @@ unsafe fn main() -> Int64 {
 extern "C" {
   @link_name("reml_verify_ffi_print_borrow")
   @ownership(parameter = "value", mode = "borrowed", lifetime = "call", mutability = "const")
-  fn print_borrow(value: Ptr<Int32>) -> Unit;
+  fn print_borrow(value: Ptr<i32>) -> Unit;
 }
-fn relay(value: Ptr<Int32>) -> Ptr<Int32> { value }
-unsafe fn main() -> Int64 {
+fn relay(value: Ptr<i32>) -> Ptr<i32> { value }
+unsafe fn main() -> i64 {
   unsafe {
-    var index: Int64 = 0
+    var index: i64 = 0
     while index < 2 {
-      let value: Int32 = index as Int32
+      let value: i32 = index as i32
       let pointer = relay(std.interop.c.raw.addr_of(value))
       defer { print_borrow(pointer) }
       index = index + 1
@@ -6385,24 +6385,24 @@ unsafe fn main() -> Int64 {
 extern "C" {
   @link_name("reml_verify_ffi_print_borrow")
   @ownership(parameter = "value", mode = "borrowed", lifetime = "call", mutability = "const")
-  fn print_borrow(value: Ptr<Int32>) -> Unit;
+  fn print_borrow(value: Ptr<i32>) -> Unit;
 }
-unsafe fn observe(pointer: Ptr<Int32>) -> Bool {
+unsafe fn observe(pointer: Ptr<i32>) -> bool {
   unsafe {
     print_borrow(pointer)
     true
   }
 }
-unsafe fn count(limit: Int64) -> Int64 {
+unsafe fn count(limit: i64) -> i64 {
   unsafe {
-    var index: Int64 = 0
-    while index < limit && observe(std.interop.c.raw.addr_of(index as Int32)) {
+    var index: i64 = 0
+    while index < limit && observe(std.interop.c.raw.addr_of(index as i32)) {
       index = index + 1
     }
     index
   }
 }
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe { 40 + count(0) + count(2) }
 }
 """)
@@ -6420,17 +6420,17 @@ extern "C" {
   @link_name("reml_verify_ffi_pointer_must_not_run")
   @ownership(parameter = "left", mode = "borrowed", lifetime = "call", mutability = "const")
   @ownership(parameter = "right", mode = "borrowed", lifetime = "call", mutability = "const")
-  fn must_not_run(left: Ptr<Int32>, right: Ptr<Int32>) -> Int64;
+  fn must_not_run(left: Ptr<i32>, right: Ptr<i32>) -> i64;
 }
-unsafe fn expired() -> Ptr<Int32> {
+unsafe fn expired() -> Ptr<i32> {
   unsafe {
-    let gone: Int32 = 42
+    let gone: i32 = 42
     std.interop.c.raw.addr_of(gone)
   }
 }
-unsafe fn main() -> Int64 !{io} {
+unsafe fn main() -> i64 !{io} {
   unsafe {
-    let live: Int32 = 7
+    let live: i32 = 7
     let dead = expired()
     defer { std.io.println("後始末") }
     must_not_run(std.interop.c.raw.addr_of(live), dead)
@@ -6451,9 +6451,9 @@ unsafe fn main() -> Int64 !{io} {
 extern "C" {
   @link_name("unselected")
   @ownership(parameter = "ptr", mode = "borrowed", lifetime = "call", mutability = "mut")
-  fn unselected(ptr: Ptr<Int32>) -> Int64;
+  fn unselected(ptr: Ptr<i32>) -> i64;
 }
-fn main() -> Int64 { 42 }
+fn main() -> i64 { 42 }
 """)
     for backend in BACKENDS:
         label = f"{mutable.stem}-{backend}"
@@ -6472,34 +6472,34 @@ def verify_extern_c_owned():
 extern "C" {
   @link_name("reml_verify_ffi_allocate")
   @ownership(result = true, mode = "owned", allocator = "verify-ffi", destructor = "reml_verify_ffi_destroy", nullable = false)
-  fn allocate(value: Int64) -> std.interop.c.memory.ForeignPtr<Int64>;
+  fn allocate(value: i64) -> std.interop.c.memory.ForeignPtr<i64>;
   @link_name("reml_verify_ffi_read_owned")
   @ownership(parameter = "value", mode = "borrowed", lifetime = "call", mutability = "const")
-  fn observe(value: std.interop.c.memory.ForeignPtr<Int64>) -> Int64;
+  fn observe(value: std.interop.c.memory.ForeignPtr<i64>) -> i64;
   @link_name("reml_verify_ffi_release_count")
-  fn releases() -> Int64;
+  fn releases() -> i64;
 }
 """
     positive = source("ffi-c-owned", externs + """
-fn relay(value: std.interop.c.memory.ForeignPtr<Int64>) -> std.interop.c.memory.ForeignPtr<Int64> {
+fn relay(value: std.interop.c.memory.ForeignPtr<i64>) -> std.interop.c.memory.ForeignPtr<i64> {
   value
 }
-unsafe fn create() -> std.interop.c.memory.ForeignPtr<Int64> {
+unsafe fn create() -> std.interop.c.memory.ForeignPtr<i64> {
   unsafe {
     let original = allocate(42)
     let copy = original
     return relay(copy)
   }
 }
-unsafe fn fail() -> Result<Int64, Int64> {
+unsafe fn fail() -> Result<i64, i64> {
   unsafe {
     let value = allocate(17)
     let _ = observe(value)
-    let failure: Result<Int64, Int64> = Err(8)
+    let failure: Result<i64, i64> = Err(8)
     match failure { | Err(error) -> Err(error) | Ok(_) -> Ok(0) }
   }
 }
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe {
     let value = create()
     let _ = allocate(7)
@@ -6512,7 +6512,7 @@ unsafe fn main() -> Int64 {
 }
 """)
     panicking = source("ffi-c-owned-panic", externs + """
-unsafe fn main() -> Int64 !{io} {
+unsafe fn main() -> i64 !{io} {
   unsafe {
     let value = allocate(21)
     let copy = value
@@ -6524,7 +6524,7 @@ unsafe fn main() -> Int64 !{io} {
 }
 """)
     invalid_source = externs + """
-unsafe fn main() -> Int64 !{io} {
+unsafe fn main() -> i64 !{io} {
   unsafe {
     let value = allocate(9)
     defer { std.io.println("後始末") }
@@ -6572,7 +6572,7 @@ unsafe fn main() -> Int64 !{io} {
                                                 'link_name("reml_verify_ffi_destroy")'),
          "destructor_symbol_conflict"),
     ):
-        path = source(f"ffi-c-owned-{name}", declarations + "fn main() -> Int64 { 42 }\n")
+        path = source(f"ffi-c-owned-{name}", declarations + "fn main() -> i64 { 42 }\n")
         for backend in BACKENDS:
             label = f"{path.stem}-{backend}"
             artifacts = WORK / f"{label}-artifacts"
@@ -6595,15 +6595,15 @@ def verify_extern_c_transfer():
     declarations = f"""
   @link_name("reml_verify_ffi_allocate")
   @ownership(result = true, mode = "owned", {allocation}, mutability = "mut")
-  fn allocate(value: Int64) -> {pointer};
+  fn allocate(value: i64) -> {pointer};
   @link_name("reml_verify_ffi_allocate_readonly")
   @ownership(result = true, mode = "owned", {allocation}, mutability = "const")
-  fn allocate_readonly(value: Int64) -> {pointer};
+  fn allocate_readonly(value: i64) -> {pointer};
   @link_name("reml_verify_ffi_read_owned")
   @ownership(parameter = "value", mode = "borrowed", lifetime = "call", mutability = "const")
-  fn observe(value: {pointer}) -> Int64;
+  fn observe(value: {pointer}) -> i64;
   @link_name("reml_verify_ffi_release_count")
-  fn releases() -> Int64;
+  fn releases() -> i64;
 """
 
     def fixture(name, extra, body):
@@ -6614,12 +6614,12 @@ def verify_extern_c_transfer():
   {parameter("left", mutable=True)}
   @ownership(parameter = "view", mode = "borrowed", lifetime = "call", mutability = "const")
   {parameter("right")}
-  fn consume(left: {pointer}, view: {pointer}, right: {pointer}) -> Int64;
+  fn consume(left: {pointer}, view: {pointer}, right: {pointer}) -> i64;
   @link_name("reml_verify_ffi_destroy")
   {parameter("value")}
   fn destroy(value: {pointer});
 """, """
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe {
     let left = allocate(39)
     let view = allocate(2)
@@ -6637,9 +6637,9 @@ unsafe fn main() -> Int64 {
   fn destroy(value: {pointer});
   @link_name("reml_verify_ffi_reject_one")
   @ownership(parameter = "value", mode = "borrowed", lifetime = "call", mutability = "const")
-  fn must_not_enter(value: {pointer}) -> Int64;
+  fn must_not_enter(value: {pointer}) -> i64;
 """, """
-unsafe fn main() -> Int64 !{io} {
+unsafe fn main() -> i64 !{io} {
   unsafe {
     let value = allocate(8)
     let copy = value
@@ -6655,9 +6655,9 @@ unsafe fn main() -> Int64 !{io} {
   @link_name("reml_verify_ffi_reject_pair")
   {parameter("left")}
   {right_annotation}
-  fn must_not_enter(left: {pointer}, right: {right_ty}) -> Int64;
+  fn must_not_enter(left: {pointer}, right: {right_ty}) -> i64;
 """, setup + """
-unsafe fn main() -> Int64 !{io} {
+unsafe fn main() -> i64 !{io} {
   unsafe {
     let value = allocate(12)
     let backup = value
@@ -6691,8 +6691,8 @@ fn argument_failure() -> {pointer} {{ panic("引数の評価で失敗") }}
          "所有権を保持\n解放 12\n", "引数の評価で失敗"),
         (reject_pair("raw-expired", '@ownership(parameter = "right", mode = "borrowed", lifetime = "call")',
                      "Ptr<Int64>", "expired()", """
-unsafe fn expired() -> Ptr<Int64> {
-  unsafe { let n: Int64 = 4; std.interop.c.raw.addr_of(n) }
+unsafe fn expired() -> Ptr<i64> {
+  unsafe { let n: i64 = 4; std.interop.c.raw.addr_of(n) }
 }
 """),
          "所有権を保持\n解放 12\n", "E7201: FFI borrowed pointer is expired"),
@@ -6728,7 +6728,7 @@ unsafe fn expired() -> Ptr<Int64> {
   {parameter("value")}
   fn destroy(value: {pointer});
 """, """
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe {
     let value = allocate(8)
     destroy(value)
@@ -6752,43 +6752,43 @@ def verify_extern_c_indirect():
     named = """
 extern "C" {
   @link_name("reml_verify_ffi_indirect_mix")
-  fn native_calculate(first: Int8, second: UInt16, scale: Float32, flag: Bool) -> Int8;
+  fn native_calculate(first: i8, second: u16, scale: f32, flag: bool) -> i8;
   @link_name("reml_verify_ffi_indirect_void")
   fn native_notify();
   @link_name("reml_verify_ffi_indirect_void_calls")
-  fn count_notifications() -> Int64;
+  fn count_notifications() -> i64;
 }
-type Calculation = std.interop.c.function.FnPtr<(Int8, UInt16, Float32, Bool), Int8>
+type Calculation = std.interop.c.function.FnPtr<(i8, u16, f32, bool), i8>
 fn relay(pointer: Calculation) -> Calculation { pointer }
-unsafe fn compute(pointer: Calculation) -> Int8 {
-  unsafe { pointer(-13 as Int8, 52 as UInt16, 2.0 as Float32, true) }
+unsafe fn compute(pointer: Calculation) -> i8 {
+  unsafe { pointer(-13 as i8, 52 as u16, 2.0 as f32, true) }
 }
 """
     from_c = """
 extern "C" {
   @link_name("reml_verify_ffi_select_target")
-  fn select_target(primary: Bool) -> Calculation;
+  fn select_target(primary: bool) -> Calculation;
   @link_name("reml_verify_ffi_apply_target")
-  fn apply_target(pointer: Calculation) -> Int8;
+  fn apply_target(pointer: Calculation) -> i8;
   @link_name("reml_verify_ffi_null_target")
   fn null_target() -> Calculation;
   @link_name("reml_verify_ffi_apply_float_target")
-  fn apply_float_target(pointer: FnPtr<(Float64,), Float64>, value: Float64) -> Float64;
+  fn apply_float_target(pointer: FnPtr<(f64,), f64>, value: f64) -> f64;
   @link_name("fabs")
-  fn absolute_value(value: Float64) -> Float64;
+  fn absolute_value(value: f64) -> f64;
 }
 """
     good = source("ffi-c-indirect", named + from_c + """
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   let chosen = relay(native_calculate)
   let notify: FnPtr<(), Unit> = native_notify
   unsafe {
     notify()
     let from_c = select_target(true)
     let other = select_target(false)
-    if compute(chosen) == (42 as Int8) && compute(from_c) == (42 as Int8) &&
-        compute(other) == (-62 as Int8) &&
-        apply_target(chosen) == (42 as Int8) && count_notifications() == 1 {
+    if compute(chosen) == (42 as i8) && compute(from_c) == (42 as i8) &&
+        compute(other) == (-62 as i8) &&
+        apply_target(chosen) == (42 as i8) && count_notifications() == 1 {
       if apply_float_target(absolute_value, -42.0) == 42.0 { 42 } else { 1 }
     } else { 1 }
   }
@@ -6813,7 +6813,7 @@ unsafe fn main() -> i64 {
   unsafe {
     defer { let _ = std.io.println("後始末") }
     let pointer = null_target()
-    compute(pointer) as Int64
+    compute(pointer) as i64
   }
 }
 """)
@@ -6832,11 +6832,11 @@ unsafe fn main() -> i64 {
         ("arity", "unsafe { pointer(-13 as Int8) as Int64 }", "ffi.contract.arity_mismatch"),
         ("argument", "unsafe { pointer(true, 52 as UInt16, 2.0 as Float32, true) as Int64 }",
          "type.mismatch"),
-        ("closure", "let _copy: (Int8, UInt16, Float32, Bool) -> Int8 = pointer; 42", "type.mismatch"),
+        ("closure", "let _copy: (i8, u16, f32, bool) -> i8 = pointer; 42", "type.mismatch"),
     ]
     for name, body, diagnostic in rejects:
         path = source(f"ffi-c-indirect-{name}", named + f"""
-unsafe fn main() -> Int64 {{
+unsafe fn main() -> i64 {{
   let pointer = native_calculate
   {body}
 }}
@@ -6852,7 +6852,7 @@ unsafe fn main() -> Int64 {{
     for name, value in (("option", "Some(native_calculate)"), ("record", "Holder { callback: native_calculate }")):
         path = source(f"ffi-c-indirect-storage-{name}", named + f"""
 type Holder = {{ callback: Calculation }}
-fn main() -> Int64 {{
+fn main() -> i64 {{
   let _value = {value}
   42
 }}
@@ -6866,9 +6866,9 @@ fn main() -> Int64 {{
             require_stages(outcome, ["frontend"])
             assert not (artifacts / object_name).exists()
     shadow = source("ffi-c-indirect-shadow", """
-type alias FnPtr<A, B> = Int64
-fn relay(value: FnPtr<Bool, Bool>) -> Int64 { value }
-fn main() -> Int64 { relay(42) }
+type alias FnPtr<A, B> = i64
+fn relay(value: FnPtr<bool, bool>) -> i64 { value }
+fn main() -> i64 { relay(42) }
 """)
     for backend, stages in BACKENDS.items():
         label = f"{shadow.stem}-{backend}"
@@ -6884,17 +6884,17 @@ use std.interop.c.dsl as ffi
 use std.interop.c.function as c_callback
 extern "C" {
   @link_name("reml_verify_ffi_call_callback")
-  fn apply_callback(callback: CallbackHandle<(Float64,), Float64>, value: Float64) -> Float64;
+  fn apply_callback(callback: CallbackHandle<(f64,), f64>, value: f64) -> f64;
   @link_name("reml_verify_ffi_call_signed_callback")
-  fn apply_signed_callback(callback: CallbackHandle<(Int32,), Int32>, value: Int32) -> Int32;
+  fn apply_signed_callback(callback: CallbackHandle<(i32,), i32>, value: i32) -> i32;
   @link_name("reml_verify_ffi_callbacks_completed")
-  fn completed() -> Int64;
+  fn completed() -> i64;
 }
 """
     captured = source("ffi-c-callback-captured", declarations + """
-unsafe fn main() -> Int64 {
-  let captured: Float64 = 2.0
-  let closure = |value: Float64| -> Float64 { captured * value }
+unsafe fn main() -> i64 {
+  let captured: f64 = 2.0
+  let closure = |value: f64| -> f64 { captured * value }
   unsafe {
     let signature = ffi.fn_sig([ffi.double], ffi.double, false)
     match c_callback.bind_fn_ptr(closure, signature, 0.0) {
@@ -6928,13 +6928,13 @@ unsafe fn main() -> Int64 {
 
     env = ffi_test_environment("check-extern-callback.c")
     signed = source("ffi-c-callback-signed", declarations + """
-fn negate(value: Int32) -> Int32 { (0 as Int32) - value }
-unsafe fn main() -> Int64 {
+fn negate(value: i32) -> i32 { (0 as i32) - value }
+unsafe fn main() -> i64 {
   unsafe {
     let signature = ffi.fn_sig([ffi.int], ffi.int, false)
     match c_callback.bind_fn_ptr(negate, signature, 0 as i32) {
       | Ok(owner) -> {
-          let answer = apply_signed_callback(owner, -42 as Int32)
+          let answer = apply_signed_callback(owner, -42 as i32)
           match c_callback.free_callback(owner) {
             | Ok(_) -> match answer {
                 | Ok(value) -> if completed() == 1 { value as i64 } else { 3 }
@@ -6953,7 +6953,7 @@ fn fail(value: f64) -> f64 !{io, panic} {
   defer { std.io.println("コールバックの後始末") }
   panic("コールバック内で失敗")
 }
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe {
     let signature = ffi.fn_sig([ffi.double], ffi.double, false)
     match c_callback.bind_fn_ptr(fail, signature, 0.0) {
@@ -6976,8 +6976,8 @@ unsafe fn main() -> Int64 {
 }
 """)
     mismatched = source("ffi-c-callback-mismatch", declarations + """
-fn twice(value: Float64) -> Float64 { value * 2.0 }
-unsafe fn main() -> Int64 {
+fn twice(value: f64) -> f64 { value * 2.0 }
+unsafe fn main() -> i64 {
   unsafe {
     let signature = ffi.fn_sig([ffi.int], ffi.double, false)
     match c_callback.bind_fn_ptr(twice, signature, 0.0) {
@@ -6988,7 +6988,7 @@ unsafe fn main() -> Int64 {
 }
 """)
     released = source("ffi-c-callback-released", declarations + """
-fn twice(value: Float64) -> Float64 { value * 2.0 }
+fn twice(value: f64) -> f64 { value * 2.0 }
 unsafe fn main() -> i64 !{ffi, unsafe, io, panic} {
   unsafe {
     let signature = ffi.fn_sig([ffi.double], ffi.double, false)
@@ -7047,9 +7047,9 @@ unsafe fn main() -> i64 !{ffi, unsafe, io, panic} {
          "ffi.contract.callback_signature"),
     ):
         path = source(f"ffi-c-callback-{name}", declarations + f"""
-fn twice(value: Float64) -> Float64 {{ value * 2.0 }}
-fn text(value: Str) -> Str {{ value }}
-unsafe fn main() -> Int64 {{
+fn twice(value: f64) -> f64 {{ value * 2.0 }}
+fn text(value: string) -> string {{ value }}
+unsafe fn main() -> i64 {{
   let signature = ffi.fn_sig([ffi.double], ffi.double, false)
   {body}
 }}
@@ -7071,48 +7071,48 @@ def verify_module_bindings():
 let first = read_later()
 let later = announce()
 
-fn read_later() -> Int64 { later + 2 }
+fn read_later() -> i64 { later + 2 }
 
-fn announce() -> Int64 {
+fn announce() -> i64 {
   let _ = std.io.println("依存先を初期化")
   40
 }
 
-fn main() -> Int64 { first + later - 40 }
+fn main() -> i64 { first + later - 40 }
 """)
     callable_value = source("module-binding-callable", """
 let shift = build()
-let scale: Float32 = 1.0 as Float32
+let scale: f32 = 1.0 as f32
 
-fn build() -> fn(Int64) -> Int64 {
-  let bonus: Int64 = 2
-  |value: Int64| -> Int64 { value + bonus }
+fn build() -> fn(i64) -> i64 {
+  let bonus: i64 = 2
+  |value: i64| -> i64 { value + bonus }
 }
 
-fn main() -> Int64 { shift((40.0 as Float32 * scale) as Int64) }
+fn main() -> i64 { shift((40.0 as f32 * scale) as i64) }
 """)
     deferred = source("module-binding-deferred-call", """
 let callback = make()
 
-fn make() -> fn(Int64) -> Int64 {
-  |count: Int64| -> Int64 {
+fn make() -> fn(i64) -> i64 {
+  |count: i64| -> i64 {
     if count == 0 { 42 } else { callback(count - 1) }
   }
 }
 
-fn main() -> Int64 { callback(2) }
+fn main() -> i64 { callback(2) }
 """)
     owned_branch = source("module-binding-owned-branch", """
 let choose = make()
 
-fn make() -> fn(Bool) -> Str {
+fn make() -> fn(bool) -> string {
   let first = "前" + "半"
-  |flag: Bool| -> Str {
+  |flag: bool| -> string {
     if flag { first } else { "異" + "常" }
   }
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let first = choose(true)
   let second = choose(false)
   if first == "前半" && second == "異常" { 42 } else { 1 }
@@ -7156,8 +7156,8 @@ fn main() -> Int64 {
                            for e in outcome["audit"]), outcome
 
     unsupported = source("module-binding-unsupported", """
-let bytes_identity = |value: Bytes| -> Bytes { value }
-fn main() -> Int64 { 42 }
+let bytes_identity = |value: bytes| -> bytes { value }
+fn main() -> i64 { 42 }
 """)
     for backend in ("qbe", "cranelift"):
         _, outcome = cli(f"module-binding-unsupported-{backend}", "build",
@@ -7174,42 +7174,42 @@ def verify_initialization_cycles():
     code = "language.module.initialization_cycle"
     direct = source("initialization-direct", """
 let value = read_value()
-fn read_value() -> Int64 { value }
-fn main() -> Int64 { 42 }
+fn read_value() -> i64 { value }
+fn main() -> i64 { 42 }
 """)
     closure = source("initialization-dynamic-call", """
 let value = dispatch(read_value)
-fn dispatch(action: fn() -> Int64) -> Int64 { action() }
-fn read_value() -> Int64 { value }
-fn main() -> Int64 { 42 }
+fn dispatch(action: fn() -> i64) -> i64 { action() }
+fn read_value() -> i64 { value }
+fn main() -> i64 { 42 }
 """)
     branch = """
 let value = choose(FLAG)
-fn choose(flag: Bool) -> Int64 = if flag { value } else { 42 }
-fn main() -> Int64 { value }
+fn choose(flag: bool) -> i64 = if flag { value } else { 42 }
+fn main() -> i64 { value }
 """
     taken = source("initialization-dynamic-branch", branch.replace("FLAG", "true"))
     skipped = source("initialization-skipped-branch", branch.replace("FLAG", "false"))
     ordinary_recursion = source("initialization-function-recursion", """
 let value = first(2)
-fn first(count: Int64) -> Int64 { if count == 0 { 42 } else { second(count - 1) } }
-fn second(count: Int64) -> Int64 { first(count) }
-fn main() -> Int64 { value }
+fn first(count: i64) -> i64 { if count == 0 { 42 } else { second(count - 1) } }
+fn second(count: i64) -> i64 { first(count) }
+fn main() -> i64 { value }
 """)
     deferred = source("initialization-deferred-closure", """
 let callback = make()
-fn make() -> fn(Int64) -> Int64 {
-  |count: Int64| -> Int64 { if count == 0 { 42 } else { callback(count - 1) } }
+fn make() -> fn(i64) -> i64 {
+  |count: i64| -> i64 { if count == 0 { 42 } else { callback(count - 1) } }
 }
-fn main() -> Int64 { callback(2) }
+fn main() -> i64 { callback(2) }
 """)
     shadowed = source("initialization-local-shadow", """
 let value = read_value()
-fn read_value() -> Int64 {
+fn read_value() -> i64 {
   let value = 42
   value
 }
-fn main() -> Int64 { value }
+fn main() -> i64 { value }
 """)
     selections = [("mir", ["--engine", "mir"], None, None)]
     selections.extend((f"{backend}-{linker}", ["--engine", "aot", "--backend", backend,
@@ -7263,8 +7263,8 @@ def verify_linux_elf():
         else ("x86-64", b"X86-64", b"ld-linux-x86-64.so.2")
     )
     fixture = source(f"elf-{isa}", """
-fn append_suffix(value: Str) -> Str { value + " ABI" }
-fn main() -> Int64 {
+fn append_suffix(value: string) -> string { value + " ABI" }
+fn main() -> i64 {
   let value = append_suffix("ELF")
   let _ = std.io.println(value)
   match value { | r"ELF ABI" -> 42 | _ -> 1 }
@@ -7331,7 +7331,7 @@ fn main() -> Int64 {
     (WORK / "elf-matrix.tsv").write_text("\n".join(rows) + "\n")
 
     unsupported = source("elf-unsupported", """
-fn main() -> Int64 {
+fn main() -> i64 {
   match std.text.utf8.encode("abc") { | r"abc" -> 42 | _ -> 1 }
 }
 """)
@@ -7358,8 +7358,8 @@ fn main() -> Int64 {
 
 def verify_macos_x86_64():
     fixture = source("macho-x86-64", """
-fn append_suffix(value: Str) -> Str { value + " ABI" }
-fn main() -> Int64 {
+fn append_suffix(value: string) -> string { value + " ABI" }
+fn main() -> i64 {
   let value = append_suffix("Mach-O")
   let _ = std.io.println(value)
   match value { | r"Mach-O ABI" -> 42 | _ -> 1 }
@@ -7424,9 +7424,9 @@ fn main() -> Int64 {
 
 def verify_windows_x86_64():
     fixture = source("pe-x86-64", """
-fn append_suffix(value: Str) -> Str { value + " ABI" }
-fn pack(value: Str) -> (Str, Int64) { (append_suffix(value), 42) }
-fn main() -> Int64 {
+fn append_suffix(value: string) -> string { value + " ABI" }
+fn pack(value: string) -> (string, i64) { (append_suffix(value), 42) }
+fn main() -> i64 {
   let (value, expected) = pack("PE")
   let _ = std.path.from_string(value)
   let _ = std.io.println(value)
@@ -7736,19 +7736,19 @@ def main():
             "--iter-collect-audit-only、--collect-error-diagnostic-only です"
         )
     smoke = source("smoke", """
-fn add(left: Int64, right: Int64) -> Int64 {
+fn add(left: i64, right: i64) -> i64 {
   left + right
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let _ = std.io.println("reml-aot 日本語")
   add(40, 2)
 }
 """)
     loop = source("loop", """
-fn main() -> Int64 {
-  var n: Int64 = 4
-  var sum: Int64 = 0
+fn main() -> i64 {
+  var n: i64 = 4
+  var sum: i64 = 0
   while n > 0 {
     sum := sum + (if n >= 3 { n } else { 1 })
     n := n - 1
@@ -7786,14 +7786,14 @@ fn main() -> Int64 {
         ("division", "42 / x", "division by zero"),
     ):
         argument = "9223372036854775807" if name == "overflow" else "0"
-        trap = source(name, f"fn compute(x: Int64) -> Int64 {{ {code} }}\nfn main() -> Int64 {{ compute({argument}) }}\n")
+        trap = source(name, f"fn compute(x: i64) -> i64 {{ {code} }}\nfn main() -> i64 {{ compute({argument}) }}\n")
         for backend in BACKENDS:
             result, outcome = cli(f"{name}-{backend}", "run",
                                   ["--engine", "aot", "--backend", backend, "--linker", "lld"], trap, 1)
             assert not result.stdout and outcome["termination"] == "exited", outcome
             assert f"Message: {message}\n".encode() in result.stderr, result.stderr
 
-    unsupported = source("bytes-value", "fn helper(x: Bytes) -> Bytes { x }\nfn main() -> Int64 { 0 }\n")
+    unsupported = source("bytes-value", "fn helper(x: bytes) -> bytes { x }\nfn main() -> i64 { 0 }\n")
     for backend in ("qbe", "cranelift"):
         artifact = WORK / f"artifact-{backend}-lld"
         executable = artifact / "program"

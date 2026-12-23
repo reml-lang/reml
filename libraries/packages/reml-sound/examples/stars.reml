@@ -35,7 +35,7 @@ fn update(m: Model, left: bool, right: bool) -> Sound.Step<Model, Effect> {
   let dx = (if right then 5 else 0) - (if left then 5 else 0)
   let x = if m.x + dx < 0 then 0 else if m.x + dx > 336 then 336 else m.x + dx
   let y = m.y + 2
-  if y < 216 then return { model: m with { x, y }, actions: [] }
+  if y < 216 then return { model: { ..m, x, y }, actions: [] }
   let caught = x <= m.star && m.star < x + 64
   let missed = if caught then m.missed else m.missed + 1
   let score = if caught then m.score + 1 else m.score
@@ -54,7 +54,7 @@ fn track_id(key: Track) -> int = 1
 fn music(m: Model, clips: Clips) -> Sound.Mix<Track> =
   Sound.mix([when m.playing then Sound.layer(Track.Night, clips.music, clips.routes.music, Sound.frames(17280))])
 
-fn issue(s: &mut AudioSession, clips: Clips, action: Effect) -> Result<(), AudioError> {
+fn issue(s: &write AudioSession, clips: Clips, action: Effect) -> Result<(), AudioError> {
   let envelope: AudioDuck = { db: -9.0, attack: 1920, hold: 6720, release: 17280 }
   match action with
   | .Duck -> {
@@ -64,13 +64,13 @@ fn issue(s: &mut AudioSession, clips: Clips, action: Effect) -> Result<(), Audio
   | _ -> {
       try let at = Sound.next_frame(s)
       let pan = if action == Effect.Finish then -0.7 else 0.7
-      let cue = Sound.cue(at) with { gain: 0.3, pan } |> Sound.on_bus(clips.routes.effects)
+      let cue = { ..Sound.cue(at), gain: 0.3, pan } |> Sound.on_bus(clips.routes.effects)
       try Sound.play(s, clips.star, cue)
       Ok(())
     }
 }
 
-fn batch(s: &mut AudioSession, clips: Clips, before: Model, bindings: List<Binding<Key>>,
+fn batch(s: &write AudioSession, clips: Clips, before: Model, bindings: List<Binding<Key>>,
     ticks: List<GameTick>) -> Result<Model, AudioError> {
   var model = before
   for tick in ticks {
@@ -100,7 +100,7 @@ fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {
   ])
 }
 
-fn drive(s: &mut AudioSession, clips: Clips, win: &Window, events: &EventStream<GuiEvent>) -> Result<int, GuiError> {
+fn drive(s: &write AudioSession, clips: Clips, win: &Window, events: &EventStream<GuiEvent>) -> Result<int, GuiError> {
   let bindings: List<Binding<Key>> = [
     bind(.Left, [.Left, .PadLeft]), bind(.Right, [.Right, .PadRight]), bind(.Start, [.Space, .PadA])
   ]
@@ -122,7 +122,7 @@ fn drive(s: &mut AudioSession, clips: Clips, win: &Window, events: &EventStream<
       | .KeyDown(key) -> !key.repeat && key.characters == " "
       | _ -> frame.button == 1 && frame.down
     if !model.playing && start {
-      model = initial() with { playing: true }
+      model = { ..initial(), playing: true }
       tail = 0
     }
     let was_playing = model.playing
@@ -136,19 +136,19 @@ fn drive(s: &mut AudioSession, clips: Clips, win: &Window, events: &EventStream<
     | Ok(left) -> { tail = left }
     if frame.draw {
       let current = model
-      try Low.with_frame(win) with |canvas| { draw(canvas, current) }
+      try Low.with_frame(win) <| |canvas| { draw(canvas, current) }
     }
   }
 }
 
-fn check(s: &mut AudioSession, clips: Clips) -> Result<int, AudioError> {
-  let ready = initial() with { playing: true }
+fn check(s: &write AudioSession, clips: Clips) -> Result<int, AudioError> {
+  let ready = { ..initial(), playing: true }
   try Sound.apply_mix(s, music(ready, clips), track_id)
-  let caught = update(ready with { y: 214 }, false, false)
+  let caught = update({ ..ready, y: 214 }, false, false)
   assert(caught.model.score == 1 && len(caught.actions) == 2)
   for sound in caught.actions { try issue(s, clips, sound) }
   try Sound.render_wav(s, Sound.frames(800))
-  let last = update(caught.model with { missed: 2, y: 214, star: 16 }, false, false)
+  let last = update({ ..caught.model, missed: 2, y: 214, star: 16 }, false, false)
   assert(!last.model.playing && len(last.actions) == 1)
   for sound in last.actions { try issue(s, clips, sound) }
   try Sound.apply_mix(s, music(last.model, clips), track_id)
@@ -165,7 +165,7 @@ fn check(s: &mut AudioSession, clips: Clips) -> Result<int, AudioError> {
   Ok(0)
 }
 
-fn play(s: &mut AudioSession, song: Bytes, effect_wav: Bytes, automatic: bool, routing: Routes) -> Result<int, AudioError> {
+fn play(s: &write AudioSession, song: bytes, effect_wav: bytes, automatic: bool, routing: Routes) -> Result<int, AudioError> {
   try let music_clip = Sound.decode(s, song)
   try let star = Sound.decode(s, effect_wav)
   let clips: Clips = { music: music_clip, star, routes: routing }
@@ -173,7 +173,7 @@ fn play(s: &mut AudioSession, song: Bytes, effect_wav: Bytes, automatic: bool, r
   try Sound.volume(s, bus, 0.18)
   if automatic then return check(s, clips)
   try Sound.connect_output(s)
-  let result = Ui.window(s, "星の音", (400, 280), false) with |session, win, events| {
+  let result = Ui.window(s, "星の音", (400, 280), false) <| |session, win, events| {
     drive(session, clips, win, events)
   }
   match result with
@@ -181,12 +181,12 @@ fn play(s: &mut AudioSession, song: Bytes, effect_wav: Bytes, automatic: bool, r
   | Ok(code) -> Ok(code)
 }
 
-fn run(song: Bytes, effect_wav: Bytes, automatic: bool) -> int {
-  let format = Sound.stereo() with { voices: 12, clips: 2 }
+fn run(song: bytes, effect_wav: bytes, automatic: bool) -> int {
+  let format = { ..Sound.stereo(), voices: 12, clips: 2 }
   let routing = match routes(format) with
     | Err(_) -> return 6
     | Ok(value) -> value
-  let result = Sound.with_offline(format) with |session| {
+  let result = Sound.with_offline(format) <| |session| {
     play(session, song, effect_wav, automatic, routing)
   }
   match result with
@@ -195,7 +195,7 @@ fn run(song: Bytes, effect_wav: Bytes, automatic: bool) -> int {
 }
 
 @requires_capability(id: "io.fs.read", stage: "stable")
-fn read(path: string) -> Result<Bytes, IoError> = IO.read_bytes(Paths.from_string(path), 4194304)
+fn read(path: string) -> Result<bytes, IoError> = IO.read_bytes(Paths.from_string(path), 4194304)
 
 fn application(automatic: bool) -> int =
   match (read("music.wav"), read("star.wav")) with

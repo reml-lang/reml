@@ -7,7 +7,7 @@ use std::{cmp::Ordering, collections::BTreeSet};
 pub fn compare_effects(left: &str, right: &str) -> Ordering {
     fn rank(tag: &str) -> u8 {
         match tag {
-            "mut" => 0,
+            "write" => 0,
             "io" => 1,
             "panic" => 2,
             "unsafe" => 3,

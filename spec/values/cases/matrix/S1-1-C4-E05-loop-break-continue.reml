@@ -2,8 +2,8 @@ module Spec.Matrix.S1_1.C4.LoopBreakContinue
 
 use std.errors
 
-fn main() -> Int {
-  var counter: Int = 0
+fn main() -> int {
+  var counter: int = 0
   loop {
     counter = counter + 1
     if counter >= 2 then {

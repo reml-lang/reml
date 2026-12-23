@@ -35,7 +35,7 @@ fn audit_and_config_types_are_nongeneric() {
         "DuplicateKeyPolicy",
         "KeyPolicy",
     ] {
-        let source = format!("fn bad(value: {name}<Int>) -> Int {{ 0 }}");
+        let source = format!("fn bad(value: {name}<int>) -> int {{ 0 }}");
         let report = check(&source);
         assert!(
             codes(&report).contains(&"type.generic_arity_mismatch"),
@@ -49,12 +49,12 @@ fn audit_and_config_types_are_nongeneric() {
 fn audit_records_and_function_aliases_preserve_their_public_shapes() {
     let report = check(
         r#"
-fn make_policy(level: AuditLevel, include_patterns: List<Str>, exclude_patterns: List<Str>, retention_days: Option<UInt32>, anonymize_pii: Bool) -> AuditPolicy {
+fn make_policy(level: AuditLevel, include_patterns: List<string>, exclude_patterns: List<string>, retention_days: Option<u32>, anonymize_pii: bool) -> AuditPolicy {
   { level: level, include_patterns: include_patterns, exclude_patterns: exclude_patterns, retention_days: retention_days, anonymize_pii: anonymize_pii }
 }
 fn policy_level(value: AuditPolicy) -> AuditLevel { value.level }
-fn make_error(kind: AuditErrorKind, message: Str) -> AuditError { { kind: kind, message: message } }
-fn error_message(value: AuditError) -> Str { value.message }
+fn make_error(kind: AuditErrorKind, message: string) -> AuditError { { kind: kind, message: message } }
+fn error_message(value: AuditError) -> string { value.message }
 fn sink_identity(value: AuditSink) -> fn(Diagnostic) -> Result<(), AuditError> { value }
 fn sink_alias(value: fn(Diagnostic) -> Result<(), AuditError>) -> AuditSink { value }
 "#,
@@ -62,8 +62,8 @@ fn sink_alias(value: fn(Diagnostic) -> Result<(), AuditError>) -> AuditSink { va
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn bad(value: AuditPolicy) !{mut} { value.anonymize_pii =  false }",
-        "fn bad(value: AuditError) !{mut} { value.message =  value.message }",
+        "fn bad(value: AuditPolicy) !{write} { value.anonymize_pii =  false }",
+        "fn bad(value: AuditError) !{write} { value.message =  value.message }",
     ] {
         let report = check(source);
         assert!(
@@ -78,18 +78,18 @@ fn sink_alias(value: fn(Diagnostic) -> Result<(), AuditError>) -> AuditSink { va
 fn config_records_preserve_named_identity_with_leading_trivia() {
     let report = check(
         r#"
-fn make_compat(trivia: ConfigTriviaProfile, trailing_comma: TrailingCommaMode, unquoted_key: KeyPolicy, duplicate_key: DuplicateKeyPolicy, number: NumberCompatibility, feature_guard: Set<Str>) -> ConfigCompatibility {
+fn make_compat(trivia: ConfigTriviaProfile, trailing_comma: TrailingCommaMode, unquoted_key: KeyPolicy, duplicate_key: DuplicateKeyPolicy, number: NumberCompatibility, feature_guard: Set<string>) -> ConfigCompatibility {
   { trivia: trivia, trailing_comma: trailing_comma, unquoted_key: unquoted_key, duplicate_key: duplicate_key, number: number, feature_guard: feature_guard }
 }
 fn trivia(value: ConfigCompatibility) -> ConfigTriviaProfile { value.trivia }
-fn make_layer(compatibility: ConfigCompatibilityOverrides, profile_label: Option<Str>) -> CompatibilityLayer { { compatibility: compatibility, profile_label: profile_label } }
+fn make_layer(compatibility: ConfigCompatibilityOverrides, profile_label: Option<string>) -> CompatibilityLayer { { compatibility: compatibility, profile_label: profile_label } }
 fn layer_compatibility(value: CompatibilityLayer) -> ConfigCompatibilityOverrides { value.compatibility }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     let mutation =
-        check("fn bad(value: ConfigCompatibility) !{mut} { value.trivia =  value.trivia }");
+        check("fn bad(value: ConfigCompatibility) !{write} { value.trivia =  value.trivia }");
     assert!(
         codes(&mutation).contains(&"language.record.immutable_assignment"),
         "{:?}",
@@ -128,7 +128,7 @@ fn k2() -> KeyPolicy { KeyPolicy.AllowAlphaNumeric }
     for source in [
         "fn bad() -> ConfigFormat { ConfigFormat.Yaml }",
         "fn bad() -> ConfigSource { ConfigCompatibilitySource.Cli }",
-        "fn bad(value: Int) -> KeyPolicy { value }",
+        "fn bad(value: int) -> KeyPolicy { value }",
         "fn bad(value: ConfigFormat) -> ConfigSource { value }",
     ] {
         let report = check(source);
@@ -145,12 +145,12 @@ fn k2() -> KeyPolicy { KeyPolicy.AllowAlphaNumeric }
 #[test]
 fn closed_audit_and_config_sum_types_require_exhaustive_matches() {
     for source in [
-        "fn bad(value: ConfigFormat) -> Int { match value with | ConfigFormat.Json -> 0 }",
-        "fn bad(value: ConfigSource) -> Int { match value with | ConfigSource.Cli -> 0 }",
-        "fn bad(value: AuditLevel) -> Int { match value with | AuditLevel.Off -> 0 }",
-        "fn bad(value: AuditErrorKind) -> Int { match value with | AuditErrorKind.Transport -> 0 }",
-        "fn bad(value: DuplicateKeyPolicy) -> Int { match value with | DuplicateKeyPolicy.Error -> 0 }",
-        "fn bad(value: KeyPolicy) -> Int { match value with | KeyPolicy.Forbid -> 0 }",
+        "fn bad(value: ConfigFormat) -> int { match value with | ConfigFormat.Json -> 0 }",
+        "fn bad(value: ConfigSource) -> int { match value with | ConfigSource.Cli -> 0 }",
+        "fn bad(value: AuditLevel) -> int { match value with | AuditLevel.Off -> 0 }",
+        "fn bad(value: AuditErrorKind) -> int { match value with | AuditErrorKind.Transport -> 0 }",
+        "fn bad(value: DuplicateKeyPolicy) -> int { match value with | DuplicateKeyPolicy.Error -> 0 }",
+        "fn bad(value: KeyPolicy) -> int { match value with | KeyPolicy.Forbid -> 0 }",
     ] {
         let report = check(source);
         assert!(codes(&report).contains(&"pattern.exhaustiveness.missing"), "{source}: {:?}", report.violations);

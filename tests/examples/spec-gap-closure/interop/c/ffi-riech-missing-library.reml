@@ -3,7 +3,7 @@ module Spec.GapClosure.Stdstd.interop.c.RiechMissingLibrary
 use builtin.std.interop.c
 use builtin.std.interop.c.dsl as ffi
 
-fn missing() -> Int =
+fn missing() -> int =
   effect {ffi, unsafe} {
     let opened = ffi.bind_library("/definitely/missing/reml-ffi-library")
     match opened with
@@ -11,6 +11,6 @@ fn missing() -> Int =
     | Ok(_) -> 1
   }
 
-fn main() -> Int {
+fn main() -> int {
   missing()
 }

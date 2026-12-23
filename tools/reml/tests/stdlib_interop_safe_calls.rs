@@ -56,7 +56,7 @@ fn const_pointer_descriptor() -> FfiType {{
   ffi.const_ptr(ffi.double)
 }}
 
-fn main() -> Int =
+fn main() -> int =
   effect {{ffi, unsafe}} {{
     let safe_opened = c_ffi.bind_library("{fixture_path}")
     match safe_opened with
@@ -144,14 +144,14 @@ fn typed_ffi_function_remains_callable_after_library_close() {
 use std.interop.ffi.LibraryOptions as LibraryOptions
 use std.path as Path
 
-fn call_after_close() -> Result<Float, FfiError> !{{ffi, unsafe}} {{
+fn call_after_close() -> Result<float, FfiError> !{{ffi, unsafe}} {{
   let library = try Ffi.load(Path.from_string("{fixture_path}"), LibraryOptions.Local)
   let function = try Ffi.symbol(library, "reml_ffi_test_sentinel")
   let _ = try Ffi.close(library)
   Ffi.call(function, 5.0)
 }}
 
-fn main() -> Int {{
+fn main() -> int {{
   match call_after_close() with
   | Ok(value) -> if value == 32.0 then 0 else 1
   | Err(_) -> 2

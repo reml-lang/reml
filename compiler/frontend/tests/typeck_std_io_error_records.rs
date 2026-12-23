@@ -26,11 +26,11 @@ fn io_error_exposes_public_fields_with_exact_types() {
     let report = typecheck_source(
         r#"
 fn kind(error: IoError) -> IoErrorKind { error.kind }
-fn message(error: IoError) -> Str { error.message }
+fn message(error: IoError) -> string { error.message }
 fn path(error: IoError) -> Option<Path> { error.path }
-fn operation(error: IoError) -> Option<Str> { error.operation }
+fn operation(error: IoError) -> Option<string> { error.operation }
 fn capability(error: IoError) -> Option<CapabilityId> { error.capability }
-fn read_exact_eof(error: IoError) -> Option<{partial: Bytes, requested: Int}> {
+fn read_exact_eof(error: IoError) -> Option<{partial: bytes, requested: int}> {
   error.read_exact_eof
 }
 "#,
@@ -104,7 +104,7 @@ fn broken_pipe() -> IoErrorKind { IoErrorKind.BrokenPipe }
 
 #[test]
 fn io_error_keeps_the_context_field_private() {
-    let report = typecheck_source(r#"fn invalid(error: IoError) -> Str { error.context }"#);
+    let report = typecheck_source(r#"fn invalid(error: IoError) -> string { error.context }"#);
     assert!(
         !report.violations.is_empty(),
         "runtime内部IoContextを公開fieldとして漏らさないこと"

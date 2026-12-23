@@ -3,7 +3,7 @@ module Spec.Matrix.S2_3.E1a.NumericParseError
 use std.parse as Parse
 use std.parse as Lex
 
-fn float_value() -> Parser<Float> {
+fn float_value() -> Parser<float> {
   let repr = "1e9999"
   let span = Parse.span(0, 1, 1, 6, 1, 7)
   Parse.fail_error(
@@ -15,7 +15,7 @@ fn float_value() -> Parser<Float> {
   )
 }
 
-fn main() -> Str {
+fn main() -> string {
   let input = "1e9999"
   let result = Parse.run(float_value(), input, Parse.run_config.default())
   match result.value with

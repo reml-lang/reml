@@ -39,19 +39,19 @@ fn shared_error_records_expose_the_canonical_fields() {
     assert_success(
         r#"
 fn memory_kind(error: MemoryError) -> MemoryErrorKind { error.kind }
-fn memory_message(error: MemoryError) -> Str { error.message }
-fn memory_os_code(error: MemoryError) -> Option<Int> { error.os_code }
+fn memory_message(error: MemoryError) -> string { error.message }
+fn memory_os_code(error: MemoryError) -> Option<int> { error.os_code }
 
 fn unsafe_kind(error: UnsafeError) -> UnsafeErrorKind { error.kind }
-fn unsafe_message(error: UnsafeError) -> Str { error.message }
+fn unsafe_message(error: UnsafeError) -> string { error.message }
 fn unsafe_location(error: UnsafeError) -> Option<CodeLocation> { error.location }
 
-fn location_module_name(location: CodeLocation) -> Option<Str> { location.module_name }
-fn location_line(location: CodeLocation) -> Option<Int> { location.line }
-fn location_column(location: CodeLocation) -> Option<Int> { location.column }
+fn location_module_name(location: CodeLocation) -> Option<string> { location.module_name }
+fn location_line(location: CodeLocation) -> Option<int> { location.line }
+fn location_column(location: CodeLocation) -> Option<int> { location.column }
 
-fn validation_code(error: ValidationError) -> Str { error.code }
-fn validation_message(error: ValidationError) -> Str { error.message }
+fn validation_code(error: ValidationError) -> string { error.code }
+fn validation_message(error: ValidationError) -> string { error.message }
 "#,
     );
 }
@@ -90,7 +90,7 @@ fn memory_leak() -> UnsafeErrorKind { UnsafeErrorKind.MemoryLeak }
 fn error_kind_pattern_matching_is_exhaustive() {
     let report = typecheck_source(
         r#"
-fn incomplete(kind: UnsafeErrorKind) -> Int =
+fn incomplete(kind: UnsafeErrorKind) -> int =
   match kind with
   | UnsafeErrorKind.NullPointer -> 0
 "#,
@@ -110,11 +110,11 @@ fn incomplete(kind: UnsafeErrorKind) -> Int =
 fn diagnostic_record_exposes_the_complete_public_shape() {
     assert_success(
         r#"
-fn schema_version(value: Diagnostic) -> Str { value.schema_version }
+fn schema_version(value: Diagnostic) -> string { value.schema_version }
 fn diagnostic_id(value: Diagnostic) -> Option<Uuid> { value.id }
 fn severity_hint(value: Diagnostic) -> Option<SeverityHint> { value.severity_hint }
-fn source_dsl(value: Diagnostic) -> Option<Str> { value.source_dsl }
-fn codes(value: Diagnostic) -> List<Str> { value.codes }
+fn source_dsl(value: Diagnostic) -> Option<string> { value.source_dsl }
+fn codes(value: Diagnostic) -> List<string> { value.codes }
 fn location(value: Diagnostic) -> Option<Location> { value.location }
 fn span_trace(value: Diagnostic) -> List<TraceFrame> { value.span_trace }
 fn secondary(value: Diagnostic) -> List<SpanLabel> { value.secondary }
@@ -132,12 +132,12 @@ fn timestamp(value: Diagnostic) -> Timestamp { value.timestamp }
 fn diagnostic_nested_records_expose_canonical_fields() {
     assert_success(
         r#"
-fn span_label_message(value: SpanLabel) -> Option<Str> { value.message }
+fn span_label_message(value: SpanLabel) -> Option<string> { value.message }
 fn note_span(value: DiagnosticNote) -> Option<Span> { value.span }
 fn structured_actions(value: StructuredHint) -> List<FixIt> { value.actions }
-fn location_end_column(value: Location) -> Int { value.end_column }
+fn location_end_column(value: Location) -> int { value.end_column }
 fn trace_span(value: TraceFrame) -> Span { value.span }
-fn token_hint(value: ExpectedToken) -> Option<Str> { value.hint }
+fn token_hint(value: ExpectedToken) -> Option<string> { value.hint }
 fn expected_tokens(value: ExpectationSummary) -> List<ExpectedToken> { value.expected_tokens }
 "#,
     );
@@ -151,8 +151,8 @@ fn severity() -> Severity { Severity.Warning }
 fn domain() -> DiagnosticDomain { DiagnosticDomain.Parser }
 fn severity_hint() -> SeverityHint { SeverityHint.Retry }
 fn recoverability() -> Recoverability { Recoverability.Recoverable }
-fn insert(span: Span, text: Str) -> FixIt { FixIt.Insert(span, text) }
-fn replace(span: Span, text: Str) -> FixIt { FixIt.Replace(span, text) }
+fn insert(span: Span, text: string) -> FixIt { FixIt.Insert(span, text) }
+fn replace(span: Span, text: string) -> FixIt { FixIt.Replace(span, text) }
 fn delete(span: Span) -> FixIt { FixIt.Delete(span) }
 "#,
     );
@@ -162,10 +162,10 @@ fn delete(span: Span) -> FixIt { FixIt.Delete(span) }
 fn hint_and_uuid_are_string_aliases() {
     assert_success(
         r#"
-fn hint_to_string(value: Hint) -> Str { value }
-fn string_to_hint(value: Str) -> Hint { value }
-fn uuid_to_string(value: Uuid) -> Str { value }
-fn string_to_uuid(value: Str) -> Uuid { value }
+fn hint_to_string(value: Hint) -> string { value }
+fn string_to_hint(value: string) -> Hint { value }
+fn uuid_to_string(value: Uuid) -> string { value }
+fn string_to_uuid(value: string) -> Uuid { value }
 "#,
     );
 }
@@ -174,21 +174,21 @@ fn string_to_uuid(value: Str) -> Uuid { value }
 fn diagnostic_builder_owner_cannot_be_finished_twice_or_reused() {
     assert_success(
         r#"
-fn valid_transfer() -> Int {
+fn valid_transfer() -> int {
   let builder = std.errors.diagnostic.builder("transfer")
   let forwarded = builder
   let _ = forwarded.finish()
   0
 }
 
-fn valid_setter_transfer() -> Int {
+fn valid_setter_transfer() -> int {
   let builder = std.errors.diagnostic.builder("setter transfer")
   let updated = std.errors.diagnostic.with_code(builder, "updated.code")
   let _ = std.errors.diagnostic.finish(updated)
   0
 }
 
-fn valid_exclusive_branch(flag: Bool) -> Int {
+fn valid_exclusive_branch(flag: bool) -> int {
   let builder = std.errors.diagnostic.builder("branch transfer")
   let _ = if flag then {
     let _ = std.errors.diagnostic.finish(builder)
@@ -202,7 +202,7 @@ fn valid_exclusive_branch(flag: Bool) -> Int {
 
 fn forward(builder: DiagnosticBuilder) -> DiagnosticBuilder { builder }
 
-fn valid_return_transfer() -> Int {
+fn valid_return_transfer() -> int {
   let builder = std.errors.diagnostic.builder("return transfer")
   let returned = forward(builder)
   let _ = std.errors.diagnostic.finish(returned)
@@ -213,7 +213,7 @@ fn valid_return_transfer() -> Int {
 
     let double_finish = typecheck_source(
         r#"
-fn invalid() -> Int {
+fn invalid() -> int {
   let builder = std.errors.diagnostic.builder("single use")
   let _ = builder.finish()
   let _ = builder.finish()
@@ -232,7 +232,7 @@ fn invalid() -> Int {
 
     let use_after_finish = typecheck_source(
         r#"
-fn invalid() -> Int {
+fn invalid() -> int {
   let builder = std.errors.diagnostic.builder("single use")
   let _ = std.errors.diagnostic.finish(builder)
   let _ = std.errors.diagnostic.with_code(builder, "late.code")
@@ -251,7 +251,7 @@ fn invalid() -> Int {
 
     let alias_reuse = typecheck_source(
         r#"
-fn invalid() -> Int {
+fn invalid() -> int {
   let builder = std.errors.diagnostic.builder("single owner")
   let forwarded = builder
   let _ = forwarded.finish()
@@ -271,7 +271,7 @@ fn invalid() -> Int {
 
     let parameter_reuse = typecheck_source(
         r#"
-fn consume_twice(builder: DiagnosticBuilder) -> Int {
+fn consume_twice(builder: DiagnosticBuilder) -> int {
   let _ = std.errors.diagnostic.finish(builder)
   let _ = std.errors.diagnostic.finish(builder)
   0
@@ -289,12 +289,12 @@ fn consume_twice(builder: DiagnosticBuilder) -> Int {
 
     let call_transfer_reuse = typecheck_source(
         r#"
-fn consume(builder: DiagnosticBuilder) -> Int {
+fn consume(builder: DiagnosticBuilder) -> int {
   let _ = std.errors.diagnostic.finish(builder)
   0
 }
 
-fn invalid() -> Int {
+fn invalid() -> int {
   let builder = std.errors.diagnostic.builder("call transfer")
   let _ = consume(builder)
   let _ = std.errors.diagnostic.finish(builder)
@@ -313,7 +313,7 @@ fn invalid() -> Int {
 
     let branch_join_reuse = typecheck_source(
         r#"
-fn invalid(flag: Bool) -> Int {
+fn invalid(flag: bool) -> int {
   let builder = std.errors.diagnostic.builder("branch join")
   let _ = if flag then {
     let _ = std.errors.diagnostic.finish(builder)

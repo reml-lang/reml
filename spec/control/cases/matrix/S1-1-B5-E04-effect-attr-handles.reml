@@ -1,17 +1,17 @@
 module Spec.Matrix.S1_1.B5.EffectAttrHandles
 
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 @handles(Console)
-fn write(message: Str) -> Unit {
+fn write(message: string) -> Unit {
   handle perform Console.log(message) with handler Console {
     operation log(text, resume) { resume(()) }
     return value { value }
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

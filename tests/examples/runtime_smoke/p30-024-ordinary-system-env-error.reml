@@ -1,6 +1,6 @@
 module Examples.RuntimeSmoke.P30024OrdinarySystemEnvError
 
-fn main() -> Int {
+fn main() -> int {
   match std.system.env.get("") with
   | Ok(_) -> 1
   | Err(error) -> match error.kind with

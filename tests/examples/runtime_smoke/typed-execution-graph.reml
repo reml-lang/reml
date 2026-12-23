@@ -1,8 +1,8 @@
-fn source() -> Int = 40
+fn source() -> int = 40
 
-fn add_two(value: Int) -> Int = value + 2
+fn add_two(value: int) -> int = value + 2
 
-fn graph() -> ExecutionGraph<Unit, Int> =
+fn graph() -> ExecutionGraph<Unit, int> =
   std.concurrency.plan.then_step(
     std.concurrency.plan.flow(source),
     add_two,
@@ -18,7 +18,7 @@ fn options() -> PlanRunOptions = {
   resources: std.concurrency.resource.resource_limit_set.new(None, None),
 }
 
-fn main() -> Int =
+fn main() -> int =
   match std.concurrency.plan.run(graph(), (), options()) with
   | Ok(value) -> value
   | Err(_) -> 1

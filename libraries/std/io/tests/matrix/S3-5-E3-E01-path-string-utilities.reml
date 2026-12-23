@@ -7,21 +7,21 @@ type Result<T, E> =
   | Err(E)
 
 
-type alias PathError = { message: Str }
+type alias PathError = { message: string }
 
 type PathStyle =
   | Native
   | Posix
   | Windows
 
-fn normalize_path_str(text: Str, style: PathStyle) -> Result<Str, PathError> = Ok(text)
-fn join_paths_str(parts: List<Str>, style: PathStyle) -> Result<Str, PathError> =
+fn normalize_path_str(text: string, style: PathStyle) -> Result<string, PathError> = Ok(text)
+fn join_paths_str(parts: List<string>, style: PathStyle) -> Result<string, PathError> =
   match parts with
-    [head, tail] -> Ok(head + "/" + tail)
-    _ -> Ok("")
-fn is_absolute_str(text: Str, style: PathStyle) -> Bool = text.starts_with("/")
+    | [head, tail] -> Ok(head + "/" + tail)
+    | _ -> Ok("")
+fn is_absolute_str(text: string, style: PathStyle) -> bool = text.starts_with("/")
 
-fn main() -> Result<Bool, PathError> {
+fn main() -> Result<bool, PathError> {
   let _ = try normalize_path_str("/srv/app/../tmp", Native)
   let _ = try join_paths_str(["/srv", "app"], Posix)
   Ok(is_absolute_str("/srv/app", Native))

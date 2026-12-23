@@ -7,6 +7,6 @@ var cell = []
 
 let reuse = cell
 
-fn main() -> Str {
+fn main() -> string {
   "value-restriction"
 }

@@ -2,6 +2,6 @@ module Spec.Matrix.S2_1.D2.NoPackrat
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   1
 }

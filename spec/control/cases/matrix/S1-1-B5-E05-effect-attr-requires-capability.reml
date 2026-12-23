@@ -1,14 +1,14 @@
 module Spec.Matrix.S1_1.B5.EffectAttrRequiresCapability
 
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 @requires_capability(id: "runtime.experimental", stage: "experimental")
-fn write(message: Str) -> Unit {
+fn write(message: string) -> Unit {
   perform Console.log(message)
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

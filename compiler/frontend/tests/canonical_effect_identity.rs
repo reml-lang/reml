@@ -63,8 +63,8 @@ fn legacy_dotted_effect_spelling_has_the_same_operation_identity() {
 fn lexically_handled_operation_keeps_handler_identity() {
     let report = typecheck(
         r#"
-effect Counter : io { operation next : Unit -> Int64 }
-fn main() -> Int64 {
+effect Counter : io { operation next : Unit -> i64 }
+fn main() -> i64 {
   handle perform Counter::next(()) with
     handler Counter {
       operation next(_unit, resume) { resume(1) }
@@ -88,8 +88,8 @@ fn resume_diagnostic_points_to_the_second_call_on_the_path() {
     let prefix = r#"
 @effect_stage("experimental")
 @effect_realm("local")
-effect Counter : state { operation next : Unit -> Int64 }
-fn evaluate(prefer_left: Bool) -> Int64 =
+effect Counter : state { operation next : Unit -> i64 }
+fn evaluate(prefer_left: bool) -> i64 =
   handle perform Counter::next(()) with
     handler Counter {
       operation next(resume) {

@@ -4,7 +4,7 @@ use std.parse as Parse
 
 let sc = Parse.ok(())
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   Parse.symbol(sc, text)
 }
 
@@ -25,7 +25,7 @@ let recover_until = Parse.recover_until(stmt(), sync(), ())
 let recover_insert = Parse.recover_with_insert(stmt(), sync(), "=", ())
 let recover_context = Parse.recover_with_context(stmt(), sync(), "expected statement", ())
 
-fn main() -> Str {
+fn main() -> string {
   let _ = recover_default
   let _ = recover_until
   let _ = recover_insert

@@ -6,13 +6,13 @@ use builtin.std.tools.test as Test
 
 /// S 式 AST。
 type Expr =
-  | Number(Float64)
-  | Symbol(Str)
+  | Number(f64)
+  | Symbol(string)
   | ListExpr(List<Expr>)
 
 /// 評価結果。
 type Value =
-  | VNumber(Float64)
+  | VNumber(f64)
 
 /// 空白とコメントを読み飛ばすスキーマ。
 fn sc() -> Parser<()> {
@@ -22,17 +22,17 @@ fn sc() -> Parser<()> {
     |> Parse.skip_many
 }
 
-fn sym(token: Str) -> Parser<()> = Parse.symbol(sc(), token)
+fn sym(token: string) -> Parser<()> = Parse.symbol(sc(), token)
 
-fn number_token() -> Parser<Str> {
+fn number_token() -> Parser<string> {
   Parse.token(Parse.int10(), sc()).map(|pair| pair.0)
 }
 
-fn identifier_token() -> Parser<Str> {
+fn identifier_token() -> Parser<string> {
   Parse.token(Parse.identifier(), sc()).map(|pair| pair.0)
 }
 
-fn symbol_token() -> Parser<Str> {
+fn symbol_token() -> Parser<string> {
   let parser =
     sym("+").map(|_| "+")
       .or(sym("-").map(|_| "-"))
@@ -46,11 +46,11 @@ fn number_expr() -> Parser<Expr> {
   number_token().map(number_from_token)
 }
 
-fn number_from_token(token: Str) -> Expr =
+fn number_from_token(token: string) -> Expr =
   match Parse.parse_f64(token) with | Ok(number) -> Number(number) | Err(_) -> Number(0.0)
 
 fn list_from_items(items: List<Expr>) -> Expr = ListExpr(items)
-fn symbol_from_name(name: Str) -> Expr = Symbol(name)
+fn symbol_from_name(name: string) -> Expr = Symbol(name)
 
 fn expr_parser() -> Parser<Expr> {
   Parse.recursive("lisp.expr", |self|
@@ -60,7 +60,7 @@ fn expr_parser() -> Parser<Expr> {
   )
 }
 
-fn parse(source: Str) -> Result<Expr, Str> {
+fn parse(source: string) -> Result<Expr, string> {
   let parser = Parse.rule("lisp.document", sc().skip_l(expr_parser()).skip_r(Parse.eof()))
   let parse_result = Parse.run(parser, source, Parse.run_config.default())
   match parse_result.value with
@@ -68,28 +68,28 @@ fn parse(source: Str) -> Result<Expr, Str> {
   | None -> Err("パースエラー: " + Parse.diagnostics_first_message(parse_result))
 }
 
-fn eval(source: Str) -> Result<Value, Str> {
+fn eval(source: string) -> Result<Value, string> {
   match parse(source) with
   | Ok(parsed) -> eval_expr(parsed)
   | Err(message) -> Err(message)
 }
 
-fn rejected(result: Result<Value, Str>) -> Bool = match result with | Ok(_) -> false | Err(_) -> true
+fn rejected(result: Result<Value, string>) -> bool = match result with | Ok(_) -> false | Err(_) -> true
 
-fn eval_expr(expr: Expr) -> Result<Value, Str> {
+fn eval_expr(expr: Expr) -> Result<Value, string> {
   match expr with
   | Number(n) -> Ok(VNumber(n))
   | Symbol(_) -> Err("シンボル単体は評価できません")
   | ListExpr(items) -> eval_list(items)
 }
 
-fn eval_list(items: List<Expr>) -> Result<Value, Str> {
+fn eval_list(items: List<Expr>) -> Result<Value, string> {
   match List.pop_front(items) with
   | None -> Err("空の式は評価できません")
   | Some((head, rest)) -> eval_call(head, rest)
 }
 
-fn eval_call(head: Expr, rest: List<Expr>) -> Result<Value, Str> {
+fn eval_call(head: Expr, rest: List<Expr>) -> Result<Value, string> {
   match head with
   | Symbol(name) ->
     match List.pop_front(rest) with
@@ -104,7 +104,7 @@ fn eval_call(head: Expr, rest: List<Expr>) -> Result<Value, Str> {
   | _ -> Err("リスト先頭はシンボルである必要があります")
 }
 
-fn eval_two_args(name: Str, lhs_expr: Expr, rhs_expr: Expr) -> Result<Value, Str> {
+fn eval_two_args(name: string, lhs_expr: Expr, rhs_expr: Expr) -> Result<Value, string> {
   match eval_expr(lhs_expr) with
   | Ok(VNumber(lhs)) ->
     match eval_expr(rhs_expr) with
@@ -113,7 +113,7 @@ fn eval_two_args(name: Str, lhs_expr: Expr, rhs_expr: Expr) -> Result<Value, Str
   | Err(message) -> Err(message)
 }
 
-fn eval_binary(name: Str, lhs: Float64, rhs: Float64) -> Result<Value, Str> {
+fn eval_binary(name: string, lhs: f64, rhs: f64) -> Result<Value, string> {
   if name == "+" then {
     Ok(VNumber(lhs + rhs))
   } else if name == "-" then {
@@ -143,7 +143,7 @@ fn run_tests() -> Result<Unit, Diagnostic> {
   Ok(())
 }
 
-fn main() -> Int {
+fn main() -> int {
   match run_tests() with
   | Ok(_) -> {
     let _ = println("mini_lisp_combinator result=ok")

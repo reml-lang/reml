@@ -13,4 +13,4 @@ fn invalid_owner_reuse() -> Client {
   client
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

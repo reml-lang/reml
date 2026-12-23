@@ -287,6 +287,7 @@ fn format_selected_token_gaps(
     let mut previous = None;
     let mut follows_write_modifier = false;
     let mut follows_inclusive_range = false;
+    let mut follows_spread = false;
     let mut import_brace_depth = 0usize;
     let mut type_owners = paths
         .iter()
@@ -296,7 +297,6 @@ fn format_selected_token_gaps(
         })
         .peekable();
     let mut type_owner_end = 0;
-    let mut pattern_binding = false;
     let mut outer_items = None;
     let mut after_group = false;
     let mut group_indent = String::new();
@@ -311,11 +311,7 @@ fn format_selected_token_gaps(
             return source.to_string();
         }
         let gap = &source[cursor..start];
-        let after_binding = pattern_binding;
-        pattern_binding =
-            token.kind == TokenKind::At && crate::attribute_syntax::pattern_at(tokens, index);
         if token.kind == TokenKind::At
-            && !pattern_binding
             && tokens
                 .get(index + 1)
                 .is_some_and(|t| t.kind == TokenKind::LBracket)
@@ -348,9 +344,7 @@ fn format_selected_token_gaps(
             && gap.bytes().all(|byte| matches!(byte, b' ' | b'\t'));
         if start < type_owner_end {
             output.push_str(gap);
-        } else if (pattern_binding || after_binding || after_group)
-            && gap.bytes().all(|b| matches!(b, b' ' | b'\t'))
-        {
+        } else if after_group && gap.bytes().all(|b| matches!(b, b' ' | b'\t')) {
             output.push(' ');
         } else if outer_item && gap.contains('\n') && gap.chars().all(char::is_whitespace) {
             output.push_str(gap.trim_end_matches([' ', '\t']));
@@ -364,6 +358,8 @@ fn format_selected_token_gaps(
         {
             // 区切りを詰めると、可変借用が `write` 型への読み取り借用に変わり得る。
             output.push(' ');
+        } else if follows_spread && gap.bytes().all(|byte| matches!(byte, b' ' | b'\t')) {
+            // `{..base` の `..` は範囲演算子ではないので、元の値を離さない。
         } else if !compact_import_gap {
             let previous_operator = if follows_inclusive_range {
                 Some(TokenKind::DotDot)
@@ -383,6 +379,7 @@ fn format_selected_token_gaps(
         follows_write_modifier = previous == Some(TokenKind::Ampersand)
             && token.kind == TokenKind::Identifier
             && &source[start..end] == "write";
+        follows_spread = token.kind == TokenKind::DotDot && previous == Some(TokenKind::LBrace);
         follows_inclusive_range =
             previous == Some(TokenKind::DotDot) && token.kind == TokenKind::Assign;
         previous = Some(token.kind);
@@ -633,7 +630,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn formats_attribute_groups_and_slice_bindings_separately() {
+    fn formats_attribute_groups() {
         for (source, expected) in [
             (
                 "@ [ pure,inline, ]@[no_panic]fn f()=1",
@@ -654,16 +651,6 @@ mod tests {
             assert_eq!(result.formatted, expected);
             assert_eq!(format_document_text(expected), expected);
         }
-        let pattern =
-            "fn main() -> int = match [20, 22] with | pair@[pure,inline] -> pure + inline | _ -> 0";
-        let result = format_document(pattern);
-        assert!(result.semantic_preserved);
-        assert!(
-            result.formatted.contains("pair @ [pure, inline]"),
-            "{}",
-            result.formatted
-        );
-        assert_eq!(format_document_text(&result.formatted), result.formatted);
     }
 
     #[test]
@@ -676,12 +663,12 @@ mod tests {
 
     #[test]
     fn formats_around_a_dotted_type_owner_without_editing_its_type() {
-        let source = "fn bytes()->MemorySize {type(MemoryLayout<Int>).size}\n";
+        let source = "fn bytes()->MemorySize {type(MemoryLayout<int>).size}\n";
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved);
         assert_eq!(
             outcome.formatted,
-            "fn bytes() -> MemorySize { type(MemoryLayout<Int>).size }\n"
+            "fn bytes() -> MemorySize { type(MemoryLayout<int>).size }\n"
         );
         assert_eq!(format_document_text(&outcome.formatted), outcome.formatted);
     }
@@ -691,7 +678,7 @@ mod tests {
         let source = r###"module 整形
 // line comment:  spacing stays
 /* block comment:  spacing stays */
-fn main() -> Int {
+fn main() -> int {
   let 値=[1,2,3]
   let record={name: r#"raw  text"#, value: 値[0]+2}
   if true { record.value } else { 0 }
@@ -713,19 +700,32 @@ fn main() -> Int {
     }
 
     #[test]
-    fn trailing_block_call_keeps_its_spelling_next_to_match_arms() {
+    fn backward_pipe_lambda_keeps_its_spelling_next_to_match_arms() {
         let source = r#"
 fn apply(value: int, action: (int) -> int) -> int { action(value) }
 fn main() -> int {
-  match apply(1) with |x| { x+1 } with
+  match apply(1) <| |x| { x+1 } with
   | 2 -> apply(40, |x| { x+2 })
   | _ -> 0
 }
 "#;
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved, "{outcome:?}");
-        assert!(outcome.formatted.contains("apply(1) with |x|"));
+        assert!(outcome.formatted.contains("apply(1) <| |x|"));
         assert!(outcome.formatted.contains("apply(40, |x|"));
+    }
+
+    #[test]
+    fn record_update_keeps_the_base_next_to_the_spread() {
+        let source = "fn f(p: Point) -> Point = {  .. p , x:1 }\n";
+        let outcome = format_document(source);
+        assert!(outcome.semantic_preserved, "{outcome:?}");
+        assert!(
+            outcome.formatted.contains("{ ..p, x: 1 }"),
+            "{}",
+            outcome.formatted
+        );
+        assert_eq!(format_document_text(&outcome.formatted), outcome.formatted);
     }
 
     #[test]
@@ -735,7 +735,7 @@ fn main() -> int {
             "{functions}fn main() -> int {{\n  match with apply(20) as x,\n    apply(x as int+1) as y {{ x+y }} with\n  | 41 -> 42\n  | _ -> 0\n}}\n"
         );
         let nested = format!(
-            "{functions}fn main() -> int {{\n  match apply(20) with |x| {{\n    apply(x as int+1) with |y| {{ x+y }}\n  }} with\n  | 41 -> 42\n  | _ -> 0\n}}\n"
+            "{functions}fn main() -> int {{\n  match apply(20, |x| {{\n    apply(x as int+1, |y| {{ x+y }})\n  }}) with\n  | 41 -> 42\n  | _ -> 0\n}}\n"
         );
         let parsed_grouped = crate::analysis::analyze_source(&grouped);
         let parsed_nested = crate::analysis::analyze_source(&nested);
@@ -761,12 +761,12 @@ fn main() -> int {
     #[test]
     fn named_call_uses_colon_and_default_parameter_uses_equals() {
         let source =
-            "fn render(indent:Int=2) -> Int = indent\nfn main() -> Int = render(indent :4)\n";
+            "fn render(indent:int=2) -> int = indent\nfn main() -> int = render(indent :4)\n";
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved);
         assert_eq!(
             outcome.formatted,
-            "fn render(indent: Int = 2) -> Int = indent\nfn main() -> Int = render(indent: 4)\n"
+            "fn render(indent: int = 2) -> int = indent\nfn main() -> int = render(indent: 4)\n"
         );
         assert_eq!(format_document_text(&outcome.formatted), outcome.formatted);
     }
@@ -816,7 +816,7 @@ fn main() -> int {
 
     #[test]
     fn canonical_unchanged_and_failed_are_distinct() {
-        let canonical = "fn identity(value: Int8) -> Int8 = value\n";
+        let canonical = "fn identity(value: i8) -> i8 = value\n";
         let unchanged = format_document(canonical);
         assert_eq!(unchanged.plan.mode, FormatMode::Unchanged);
         assert!(unchanged.semantic_preserved);
@@ -832,11 +832,11 @@ fn main() -> int {
     fn every_complete_parser_input_uses_the_same_canonical_writer() {
         let corpus = [
             "module Demo\n",
-            "fn identity(value: Int) -> Int = value\n",
-            "fn choose(value: Int) -> Int = if value > 0 then value else 0\n",
-            "fn guarded(value: Int) -> Int = match value with | n when n > 0 -> n | _ -> 0\n",
+            "fn identity(value: int) -> int = value\n",
+            "fn choose(value: int) -> int = if value > 0 then value else 0\n",
+            "fn guarded(value: int) -> int = match value with | n when n > 0 -> n | _ -> 0\n",
             "fn record() = { name: \"demo\", values: [1, 2, 3] }\n",
-            "trait Echo<T> { fn echo(value: T) -> T; }\nimpl Echo<Int> for Int { fn echo(value: Int) -> Int = value }\n",
+            "trait Echo<T> { fn echo(value: T) -> T; }\nimpl Echo<int> for int { fn echo(value: int) -> int = value }\n",
             "fn emit() !{audit} = perform Audit(\"event\")\n",
         ];
         for source in corpus {
@@ -869,27 +869,27 @@ fn main() -> int {
     #[test]
     fn formats_backward_pipe_with_both_line_breaks_and_preserves_labels() {
         let source = concat!(
-            "fn add(total x:Int,y:Int)->Int=x+y\n",
-            "fn double(x:Int)->Int=x*2\n",
-            "fn main()->Int {\n",
-            "  let f=fn(x:Int)=x\n",
+            "fn add(total x:int,y:int)->int=x+y\n",
+            "fn double(x:int)->int=x*2\n",
+            "fn main()->int {\n",
+            "  let f=fn(x:int)=x\n",
             "  let a=add(total:2)<|\n",
             "    double()<|20\n",
             "  f(a)\n",
             "}\n",
-            "fn entry()->Int {\n",
+            "fn entry()->int {\n",
             "  add(total:2)\n",
             "    <| (20|>double())\n",
             "}\n",
         );
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved, "{:?}", outcome.plan);
-        assert!(outcome.formatted.contains("add(total x: Int, y: Int)"));
+        assert!(outcome.formatted.contains("add(total x: int, y: int)"));
         assert!(outcome.formatted.contains("add(total: 2) <|\n"));
         assert!(outcome
             .formatted
             .contains("add(total: 2)\n    <| (20 |> double())"));
-        assert!(outcome.formatted.contains("fn(x: Int) = x"));
+        assert!(outcome.formatted.contains("fn(x: int) = x"));
         assert_eq!(format_document_text(&outcome.formatted), outcome.formatted);
     }
 
@@ -940,7 +940,7 @@ fn main() -> int {
     #[test]
     fn migration_report_keeps_owner_and_api_identity_without_unsafe_edit() {
         let source = r#"use builtin.std.collections.list as List
-fn f(xs: List<Int>) -> List<Int> {
+fn f(xs: List<int>) -> List<int> {
   let ys = List::push_back(xs, 1)
   List::push_back(ys, 2)
 }

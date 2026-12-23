@@ -2,10 +2,10 @@ module Examples.Native.Asm.InlineAsmScalarOutput
 
 @cfg(target_family: "unix")
 @unstable("inline_asm")
-unsafe fn capture_register() -> Int64 !{native}
+unsafe fn capture_register() -> i64 !{native}
 {
   unsafe {
-    var output: Int64 = 0
+    var output: i64 = 0
     inline_asm(
       "nop",
       outputs("=r": output),
@@ -15,7 +15,7 @@ unsafe fn capture_register() -> Int64 !{native}
   }
 }
 
-fn main() -> Str !{native}
+fn main() -> string !{native}
 {
   let _ = unsafe capture_register()
   "inline_asm_scalar_output=ok"

@@ -48,7 +48,7 @@ fn handle_descriptor_preserves_effect_scope_and_provider() {
     assert_eq!(plugin_handle.descriptor().stage(), StageId::Experimental);
 
     let collections_handle: CapabilityHandle = CollectionsCapability::new(
-        make_descriptor("collections.ref", StageId::Stable, &["mem", "mut", "rc"]),
+        make_descriptor("collections.ref", StageId::Stable, &["mem", "write", "rc"]),
         CollectionsCapabilityMetadata {
             collector_effects: vec!["collector.effect.rc".into()],
             tracks_mutation: true,
@@ -60,7 +60,7 @@ fn handle_descriptor_preserves_effect_scope_and_provider() {
     assert!(collections_handle
         .descriptor()
         .effect_scope()
-        .contains("mut"));
+        .contains("write"));
 }
 
 #[test]

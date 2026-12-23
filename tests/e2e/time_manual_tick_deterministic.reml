@@ -2,7 +2,7 @@ module tooling.e2e.time_manual_tick_deterministic
 
 use std.concurrency.task as Task
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let outcome = Task.with_task_scope(|scope| {
     let cancellation = Task.cancellation(scope)
     let _ = std.time.instant_now()

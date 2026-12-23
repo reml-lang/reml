@@ -2,11 +2,11 @@ module Runtime.Smoke.P50ObservabilityPortableFirstAot
 
 use std.observability.log as Log
 
-fn make(level: LogLevel, message: Str) -> Result<LogEvent, LogError> {
+fn make(level: LogLevel, message: string) -> Result<LogEvent, LogError> {
   Log.event(level, message)
 }
 
-fn enrich(event: LogEvent, key: Str, value: Json) -> Result<LogEvent, LogError> {
+fn enrich(event: LogEvent, key: string, value: Json) -> Result<LogEvent, LogError> {
   Log.field(event, key, value)
 }
 
@@ -22,7 +22,7 @@ fn flush(deadline: Deadline) -> Result<(), LogError> !{observe, io_async} {
   Log.flush(deadline)
 }
 
-fn main() -> Int {
+fn main() -> int {
   match Log.debug("debug") with
   | Err(_) -> 1
   | Ok(_) -> match Log.info("info") with

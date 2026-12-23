@@ -24,18 +24,18 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn encode_user_constructible_records_and_aliases_preserve_type_boundaries() {
     let report = check(
         r#"
-fn export_ref(name: Str, signature: Option<DslExportSignature<Json>>) -> DslExportRef {
+fn export_ref(name: string, signature: Option<DslExportSignature<Json>>) -> DslExportRef {
   { name: name, signature: signature }
 }
 fn dsl_entry(entry: Path, exports: List<DslExportRef>, kind: DslCategory, effects: Set<EffectTag>, capabilities: List<CapabilityId>) -> DslEntry {
   { entry: entry, exports: exports, kind: kind, expect_effects: effects, allow_prerelease: false, capabilities: capabilities, summary: None }
 }
-fn rule(name: Str, validator: (Int) -> Result<Unit, QualityViolation>, severity: QualitySeverity) -> DataQualityRule<Int> {
+fn rule(name: string, validator: (int) -> Result<Unit, QualityViolation>, severity: QualitySeverity) -> DataQualityRule<int> {
   { name: name, description: "", validator: validator, severity: severity }
 }
 fn violation(value: Diagnostic) -> QualityViolation { QualityViolation { diagnostic: value } }
-fn category(value: Str) -> DslCategory { value }
-fn attribute(value: Str) -> FieldAttribute { value }
+fn category(value: string) -> DslCategory { value }
+fn attribute(value: string) -> FieldAttribute { value }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -44,12 +44,12 @@ fn attribute(value: Str) -> FieldAttribute { value }
 #[test]
 fn public_encode_records_have_read_only_fields() {
     for source in [
-        "fn bad(value: DslEntry) !{mut} { value.summary =  None }",
-        "fn bad(value: DslExportRef) !{mut} { value.name =  \"x\" }",
-        "fn bad(value: DataQualityRule<Int>) !{mut} { value.description =  \"x\" }",
-        "fn bad(value: QualityViolation) !{mut} { value.diagnostic =  value.diagnostic }",
-        "fn bad(value: Field<Int>) !{mut} { value.required =  false }",
-        "fn bad(value: FieldChange<Int>) !{mut} { value.name =  \"x\" }",
+        "fn bad(value: DslEntry) !{write} { value.summary =  None }",
+        "fn bad(value: DslExportRef) !{write} { value.name =  \"x\" }",
+        "fn bad(value: DataQualityRule<int>) !{write} { value.description =  \"x\" }",
+        "fn bad(value: QualityViolation) !{write} { value.diagnostic =  value.diagnostic }",
+        "fn bad(value: Field<int>) !{write} { value.required =  false }",
+        "fn bad(value: FieldChange<int>) !{write} { value.name =  \"x\" }",
     ] {
         let report = check(source);
         assert!(
@@ -64,17 +64,17 @@ fn public_encode_records_have_read_only_fields() {
 fn field_and_field_change_expose_fields_but_reject_raw_literals() {
     let report = check(
         r#"
-fn field_name<T>(value: Field<T>) -> Str { value.name }
-fn field_required<T>(value: Field<T>) -> Bool { value.required }
-fn change_name<T>(value: FieldChange<T>) -> Str { value.name }
+fn field_name<T>(value: Field<T>) -> string { value.name }
+fn field_required<T>(value: Field<T>) -> bool { value.required }
+fn change_name<T>(value: FieldChange<T>) -> string { value.name }
 fn change_attributes<T>(value: FieldChange<T>) -> List<FieldAttribute> { value.attributes }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn bad(ty: TypeRef<Int>) -> Field<Int> { { data_type: ty, description: None, name: \"x\", required: true } }",
-        "fn bad(field: Field<Int>, attrs: List<FieldAttribute>) -> FieldChange<Int> { { name: \"x\", previous: field, current: field, attributes: attrs } }",
+        "fn bad(ty: TypeRef<int>) -> Field<int> { { data_type: ty, description: None, name: \"x\", required: true } }",
+        "fn bad(field: Field<int>, attrs: List<FieldAttribute>) -> FieldChange<int> { { name: \"x\", previous: field, current: field, attributes: attrs } }",
     ] {
         let report = check(source);
         assert!(codes(&report).contains(&"type.mismatch"), "{source}: {:?}", report.violations);
@@ -118,7 +118,7 @@ fn critical() -> QualitySeverity { QualitySeverity.Critical }
             .is_empty()
     );
     assert!(
-        !check("fn bad(value: QualitySeverity<Int>) -> QualitySeverity<Int> { value }")
+        !check("fn bad(value: QualitySeverity<int>) -> QualitySeverity<int> { value }")
             .violations
             .is_empty()
     );

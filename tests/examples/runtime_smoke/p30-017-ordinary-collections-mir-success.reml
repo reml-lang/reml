@@ -5,7 +5,7 @@ use std.collections.iter as Iter
 use std.collections.list as List
 use std.collections.map as Map
 
-fn main() -> Int {
+fn main() -> int {
   let values = List.empty()
     |> List.push_back(3)
     |> List.push_back(1)

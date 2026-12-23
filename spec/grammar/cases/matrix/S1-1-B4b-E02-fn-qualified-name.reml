@@ -1,8 +1,8 @@
 module Spec.Matrix.S1_1.B4b.FnQualifiedName
 
-fn std.tools.dsl.object.call(x: Int) -> Int = x
-fn Example.Dsl.Object.apply(y: Int) -> Int = y
+fn std.tools.dsl.object.call(x: int) -> int = x
+fn Example.Dsl.Object.apply(y: int) -> int = y
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

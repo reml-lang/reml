@@ -2,11 +2,11 @@ module Runtime.Smoke.AuthoringParsePortableTestEighth
 
 use std.parse as Parse
 
-fn has_unit(result: ParseResult<Unit>) -> Bool {
+fn has_unit(result: ParseResult<Unit>) -> bool {
   match result.value with | Some(_) -> true | Option.None -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let unicode_config = Parse.run_config.with_lex(
     Parse.run_config.default(),
     Parse.lex_profile.new(Parse.ok(()), Parse.identifier_profile.unicode()),

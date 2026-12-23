@@ -4,7 +4,7 @@ use std.parse as Parse
 
 let sc = Parse.comment_line("//")
 
-fn main() -> Int {
+fn main() -> int {
   let start_msg = "[std-canonical-parse-generated-sc-comment-line-distinct-local-both-println] start"
   let end_msg = "[std-canonical-parse-generated-sc-comment-line-distinct-local-both-println] end"
   let _ = println(start_msg)

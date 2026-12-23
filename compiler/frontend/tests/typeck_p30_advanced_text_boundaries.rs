@@ -18,9 +18,9 @@ fn text_string_accepts_qualified_functions() {
         r#"
 use std.text as Text
 
-fn canonical(text: Str, index: Int) -> Str {
-  let _: Char = Text.string.char_at(text, index)
-  let _: Int = Text.string.char_len(text)
+fn canonical(text: string, index: int) -> string {
+  let _: char = Text.string.char_at(text, index)
+  let _: int = Text.string.char_len(text)
   Text.string.slice_from_scalar(text, index)
 }
 "#,
@@ -32,7 +32,7 @@ fn canonical(text: Str, index: Int) -> Str {
 fn advanced_text_string_is_not_reexported_into_the_prelude() {
     let report = check(
         r#"
-fn shallow(text: Str, index: Int) {
+fn shallow(text: string, index: int) {
   let _ = char_at(text, index)
   let _ = char_len(text)
   let _ = slice_from_scalar(text, index)

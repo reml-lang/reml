@@ -3,7 +3,7 @@ use std.concurrency.task as Task
 use std.net.http as Http
 use std.net.url as Url
 
-fn cancellation(cancelled: Bool) -> Result<Cancellation, AsyncError> {
+fn cancellation(cancelled: bool) -> Result<Cancellation, AsyncError> {
   Task.with_task_scope(|scope| {
     let token = Task.cancellation(scope)
     if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
@@ -11,23 +11,23 @@ fn cancellation(cancelled: Bool) -> Result<Cancellation, AsyncError> {
   })
 }
 
-fn received(result: Result<Response, HttpError>, status: Int) -> Bool {
+fn received(result: Result<Response, HttpError>, status: int) -> bool {
   match result with
   | Ok(response) -> response.status == status && std.text.utf8.decode_lossy(response.body) == "ok"
   | Err(_) -> false
 }
 
-fn is_error(result: Result<Response, HttpError>, key: Str) -> Bool {
+fn is_error(result: Result<Response, HttpError>, key: string) -> bool {
   match result with
   | Err(error) -> error.diagnostic_key == key
   | Ok(_) -> false
 }
 
-fn repeat(client: Client, get_url: Url, post_url: Url, open: Cancellation, cancelled: Cancellation) -> Int64 {
-  let options: RequestOptions = {max_body_bytes: 64 as UInt, max_json_depth: 8 as UInt, cancellation: open}
-  let preflight: RequestOptions = {max_body_bytes: 0 as UInt, max_json_depth: 8 as UInt, cancellation: open}
-  let stopped: RequestOptions = {max_body_bytes: 64 as UInt, max_json_depth: 8 as UInt, cancellation: cancelled}
-  let limited: RequestOptions = {max_body_bytes: 1 as UInt, max_json_depth: 8 as UInt, cancellation: open}
+fn repeat(client: Client, get_url: Url, post_url: Url, open: Cancellation, cancelled: Cancellation) -> i64 {
+  let options: RequestOptions = {max_body_bytes: 64 as uint, max_json_depth: 8 as uint, cancellation: open}
+  let preflight: RequestOptions = {max_body_bytes: 0 as uint, max_json_depth: 8 as uint, cancellation: open}
+  let stopped: RequestOptions = {max_body_bytes: 64 as uint, max_json_depth: 8 as uint, cancellation: cancelled}
+  let limited: RequestOptions = {max_body_bytes: 1 as uint, max_json_depth: 8 as uint, cancellation: open}
   let get = Net.http.request(HttpMethod.Get, get_url)
   let post = Net.http.body(Net.http.request(HttpMethod.Post, post_url), std.text.utf8.encode("payload"))
   let send = Net.http.send
@@ -42,7 +42,7 @@ fn repeat(client: Client, get_url: Url, post_url: Url, open: Cancellation, cance
   else { 42 }
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let config: ClientConfig = {timeout_ms: Some(1500), max_redirects: 0, default_headers: std.collections.map.empty_map()}
   match std.system.env.get("REML_HTTP_ORIGIN") with
   | Ok(Option.Some(origin)) -> match (Url.parse(origin + "/empty"), Url.parse(origin + "/bytes"), cancellation(false), cancellation(true), Net.http.client(config)) with

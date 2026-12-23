@@ -1,13 +1,13 @@
 use std.io.fs as FS
 use std.path as Path
 
-fn is_same(left: Str, right: Str, expected: Bool) -> Bool !{io, io.blocking} {
+fn is_same(left: string, right: string, expected: bool) -> bool !{io, io.blocking} {
   match FS.same_file(Path.from_string(left), Path.from_string(right)) with
   | Ok(same) -> same == expected
   | Err(_) -> false
 }
 
-fn is_missing(left: Str, right: Str, failed: Str) -> Bool !{io, io.blocking} {
+fn is_missing(left: string, right: string, failed: string) -> bool !{io, io.blocking} {
   match FS.same_file(Path.from_string(left), Path.from_string(right)) with
   | Err(error) ->
     match (error.kind, error.path, error.operation) with
@@ -17,7 +17,7 @@ fn is_missing(left: Str, right: Str, failed: Str) -> Bool !{io, io.blocking} {
   | Ok(_) -> false
 }
 
-fn style_is_rejected() -> Bool !{io, io.blocking} {
+fn style_is_rejected() -> bool !{io, io.blocking} {
   let native = Path.from_string("identity-original.txt")
   match Path.parse_with_style("identity-original.txt", PathStyle.Windows) with
   | Ok(foreign) ->
@@ -28,7 +28,7 @@ fn style_is_rejected() -> Bool !{io, io.blocking} {
   | Err(_) -> false
 }
 
-fn main() -> Int !{io, io.blocking} {
+fn main() -> int !{io, io.blocking} {
   let original = "identity-original.txt"
   let missing = "identity-missing.txt"
   let dangling = "identity-dangling.txt"

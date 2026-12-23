@@ -27,7 +27,7 @@ fn concrete_list_binding_rejects_element_type_drift() {
         r#"
 use std.collections.list as List
 
-fn main() -> Int {
+fn main() -> int {
   let numbers = List.push_back(List.empty(), 1)
   let _mixed = List.push_back(numbers, "two")
   0
@@ -54,7 +54,7 @@ fn concrete_map_binding_rejects_key_type_drift() {
         r#"
 use std.collections.map as Map
 
-fn main() -> Int {
+fn main() -> int {
   let first = Map.insert(Map.empty_map(), "chapter", 6)
   let _second = Map.insert(first, 7, 8)
   0
@@ -157,7 +157,7 @@ fn wrong() -> Unit {
 fn vec_cannot_be_constructed_from_a_record_literal() {
     let report = typecheck_source(
         r#"
-fn forged() -> Vec<Int> {
+fn forged() -> Vec<int> {
   { items = [] }
 }
 "#,
@@ -175,7 +175,7 @@ fn std_collections_list_canonical_bindings_are_typechecked() {
 use std.collections.iter as Iter
 use std.collections.list as List
 
-fn build(xs: List<Int>) -> List<Int> {
+fn build(xs: List<int>) -> List<int> {
   let ys = List.singleton(1)
   let _ = List.is_empty(xs)
   let _ = List.length(xs)
@@ -194,31 +194,31 @@ fn build(xs: List<Int>) -> List<Int> {
   List.push_back(ws, 2)
 }
 
-fn fold_sum(xs: List<Int>) -> Int {
+fn fold_sum(xs: List<int>) -> int {
   List.fold(xs, 0, |acc, _x| acc)
 }
 
-fn iter_view(xs: List<Int>) -> Iter<Int> {
+fn iter_view(xs: List<int>) -> Iter<int> {
   List.iter(xs)
 }
 
-fn sorted_pairs(xs: List<(Int, Int)>) -> List<(Int, Int)> {
+fn sorted_pairs(xs: List<(int, int)>) -> List<(int, int)> {
   List.sort_by(xs, |(key, _value)| key)
 }
 
-fn pair_up(xs: List<Int>, ys: List<Str>) -> List<(Int, Str)> {
+fn pair_up(xs: List<int>, ys: List<string>) -> List<(int, string)> {
   List.zip(xs, ys)
 }
 
-fn make_empty() -> List<Int> {
+fn make_empty() -> List<int> {
   List.empty()
 }
 
-fn make_range() -> List<Int> {
+fn make_range() -> List<int> {
   List.range(0, 5)
 }
 
-fn visit_all(xs: List<Int>) -> Unit {
+fn visit_all(xs: List<int>) -> Unit {
   List.for_each(xs, |_x| ())
 }
 "#,
@@ -239,15 +239,15 @@ fn visit_all(xs: List<Int>) -> Unit {
 fn std_collections_box_helper_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
-fn boxed(value: Int) -> Box<Int> {
+fn boxed(value: int) -> Box<int> {
   Box.of(value)
 }
 
-fn unboxed(value: Int) -> Int {
+fn unboxed(value: int) -> int {
   *Box.of(value)
 }
 
-fn unboxed_via_helper(value: Int) -> Int {
+fn unboxed_via_helper(value: int) -> int {
   Box.unbox(Box.of(value))
 }
 "#,
@@ -273,8 +273,8 @@ use std.collections.list as List
 use std.collections.table as Table
 use std.collections.slot as SlotOps
 
-fn table_roundtrip() -> List<(Str, Int)> {
-  let table: Table<Str, Int> = Table.new_table()
+fn table_roundtrip() -> List<(string, int)> {
+  let table: Table<string, int> = Table.new_table()
   Table.insert(table, "alpha", 1)
   Table.insert(table, "beta", 2)
   Map.to_list(Table.freeze(table))
@@ -368,15 +368,15 @@ use std.collections.map as Map
 use std.collections.table as Table
 use std.path as Path
 
-fn load_fixture() -> Result<Table<Str, Str>, Diagnostic> {
+fn load_fixture() -> Result<Table<string, string>, Diagnostic> {
   Table.load_csv(Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-smoke/runtime-fixture/input.csv"))
 }
 
-fn load_with_header(path: Path) -> Result<Table<Str, Str>, Diagnostic> !{io} {
+fn load_with_header(path: Path) -> Result<Table<string, string>, Diagnostic> !{io} {
   Table.load_csv_with_header(path)
 }
 
-fn mainline() -> Result<Bool, Diagnostic> {
+fn mainline() -> Result<bool, Diagnostic> {
   Result.map(load_fixture(), |table| Map.contains(Table.freeze(table), "alpha"))
 }
 "#,
@@ -435,7 +435,7 @@ fn std_collections_map_get_binding_is_typechecked() {
         r#"
 use std.collections.map as Map
 
-fn lookup(map: Map<Str, Int>) -> Option<Int> {
+fn lookup(map: Map<string, int>) -> Option<int> {
   Map.get(map, "answer")
 }
 "#,
@@ -459,8 +459,8 @@ fn std_collections_map_contains_and_to_list_bindings_are_typechecked() {
 use std.collections.list as List
 use std.collections.map as Map
 
-fn inspect(map: Map<Str, Int>) -> List<(Str, Int)> {
-  let _: Bool = Map.contains(map, "answer")
+fn inspect(map: Map<string, int>) -> List<(string, int)> {
+  let _: bool = Map.contains(map, "answer")
   Map.to_list(map)
 }
 "#,
@@ -484,7 +484,7 @@ fn std_collections_map_from_list_binding_is_typechecked() {
 use std.collections.list as List
 use std.collections.map as Map
 
-fn build(entries: List<(Str, Int)>) -> Map<Str, Int> {
+fn build(entries: List<(string, int)>) -> Map<string, int> {
   Map.from_list(entries)
 }
 "#,
@@ -508,11 +508,11 @@ fn std_collections_set_from_list_and_to_list_bindings_are_typechecked() {
 use std.collections.list as List
 use std.collections.set as Set
 
-fn roundtrip(xs: List<Str>) -> List<Str> {
+fn roundtrip(xs: List<string>) -> List<string> {
   Set.to_list(Set.from_list(xs))
 }
 
-fn difference_and_empty(xs: List<Str>, ys: List<Str>) -> Bool {
+fn difference_and_empty(xs: List<string>, ys: List<string>) -> bool {
   let lhs = Set.from_list(xs)
   let rhs = Set.from_list(ys)
   Set.is_empty(Set.difference(lhs, rhs))
@@ -540,23 +540,23 @@ use std.collections.list as List
 use std.collections.map as Map
 use std.collections.set as Set
 
-fn entries() -> List<(Str, Int)> {
+fn entries() -> List<(string, int)> {
   let values = List.empty()
   let values = List.push_back(values, ("alpha", 1))
   List.push_back(values, ("beta", 2))
 }
 
-fn index_map() -> Map<Str, Int> {
+fn index_map() -> Map<string, int> {
   Map.from_list(entries())
 }
 
-fn difference_set() -> Set<Int> {
+fn difference_set() -> Set<int> {
   let lhs = Set.from_list(List.push_back(List.push_back(List.empty(), 1), 2))
   let rhs = Set.from_list(List.singleton(2))
   Set.difference(lhs, rhs)
 }
 
-fn mainline(xs: List<Int>) -> Result<CollectOutcome<List<Int>>, CollectError> {
+fn mainline(xs: List<int>) -> Result<CollectOutcome<List<int>>, CollectError> {
   let iter0 = List.iter(xs)
   let iter1 = Iter.map(iter0, |x| x + 1)
   let iter2 = Iter.filter(iter1, |x| x > 2)

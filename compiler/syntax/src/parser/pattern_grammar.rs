@@ -75,10 +75,7 @@ where
         ))
         .boxed();
 
-        let alternative = recursive(|alternative| {
-            let binding = build_binding_pattern(ident, &alternative, base_pattern);
-            build_range_pattern(binding)
-        });
+        let alternative = build_range_pattern(build_binding_pattern(ident, base_pattern));
         alternative
             .clone()
             .separated_by(just(TokenKind::Bar))
@@ -303,30 +300,17 @@ where
     .map_with_span(|entries, span: Range<usize>| make_record_pattern(entries, span))
 }
 
-fn build_binding_pattern<'src, I, P, B>(
+fn build_binding_pattern<'src, I, B>(
     ident: I,
-    alternative: &P,
     base_pattern: B,
 ) -> impl ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src
 where
     I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
-    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
     B: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
 {
     let base_pattern_for_as = base_pattern.clone();
     let base_pattern_for_choice = base_pattern.clone();
     choice((
-        ident
-            .then_ignore(just(TokenKind::At))
-            .then(alternative.clone())
-            .map_with_span(|(name, pattern), span: Range<usize>| Pattern {
-                span: range_to_span(span),
-                kind: PatternKind::Binding {
-                    name,
-                    pattern: Box::new(pattern),
-                    via_at: true,
-                },
-            }),
         base_pattern_for_as
             .then(just(TokenKind::KeywordAs).ignore_then(ident))
             .map_with_span(|(pattern, name), span: Range<usize>| Pattern {
@@ -334,7 +318,6 @@ where
                 kind: PatternKind::Binding {
                     name,
                     pattern: Box::new(pattern),
-                    via_at: false,
                 },
             }),
         base_pattern_for_choice,

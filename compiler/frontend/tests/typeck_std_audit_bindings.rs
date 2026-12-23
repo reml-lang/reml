@@ -89,7 +89,7 @@ use std.system.audit as Audit
 fn emit_bridge_audit(diag: Diagnostic, sink: AuditSink) -> Result<(), AuditError> !{audit} =
   Audit.emit(diag, sink)
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 "#,
     );
 

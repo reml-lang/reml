@@ -38,9 +38,9 @@ fn program() -> Parse.Parser<List<()>> {
     .skip_r(Parse.expect_eof())
 }
 
-fn main() -> Str {
+fn main() -> string {
   let source = "{ let x = ; { let y = 1; } let z = 2; } { let ok = 4; }"
   match Parse.run_with_recovery(program(), source) with
-    Err(diag) -> diag.to_json()
-    Ok(_) -> "ok"
+    | Err(diag) -> diag.to_json()
+    | Ok(_) -> "ok"
 }

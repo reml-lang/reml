@@ -68,8 +68,8 @@ pub(super) fn text_pretty_render_bridge_preserves_literal_doc_text() {
 pub(super) fn text_doc_run_doctest_bridge_accepts_success_only_runner_lane() {
     let page = unsafe {
         Doc_u002Eextract(crate::parse::ffi::reml_string_t {
-            data: "/// add\nfn add(a: Int, b: Int) -> Int { a + b }".as_ptr(),
-            length: "/// add\nfn add(a: Int, b: Int) -> Int { a + b }".len() as i64,
+            data: "/// add\nfn add(a: int, b: int) -> int { a + b }".as_ptr(),
+            length: "/// add\nfn add(a: int, b: int) -> int { a + b }".len() as i64,
         })
     };
     let page = decode_ok_payload(page);

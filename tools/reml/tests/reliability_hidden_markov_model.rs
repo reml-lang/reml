@@ -76,7 +76,7 @@ fn scoped_keys_and_float_array_writes_keep_their_type_checks() {
             r#"
 use std.collections.iter as Iter
 fn rejected(a: &float[2]) -> Option<(int, float)> {
-  let key = |index: int| a[index]
+  let key = fn(index: int) = a[index]
   Iter.max_with_key(Iter.range(0, 2), key)
 }
 fn main() -> int = 0

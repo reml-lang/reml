@@ -11,23 +11,23 @@ type TestErrorKind =
 
 type TestError = {
   kind: TestErrorKind,
-  message: Str,
+  message: string,
 }
 
-fn Test.assert_eq(actual: Int, expected: Int) -> Result<(), TestError> =
+fn Test.assert_eq(actual: int, expected: int) -> Result<(), TestError> =
   if actual == expected then
     Ok(())
   else
     Err({ kind: AssertionFailed, message: "assert_eq failed" })
 
-fn Test.test(name: Str, body: () -> Result<(), TestError>) -> Result<(), TestError> {
+fn Test.test(name: string, body: () -> Result<(), TestError>) -> Result<(), TestError> {
   let _ = name
   body()
 }
 
-fn main() -> Int {
+fn main() -> int {
   let outcome = Test.test("std_tools_test_basic", || Test.assert_eq(1, 1))
   match outcome with
-    Ok(_) -> 0
-    Err(_) -> 1
+    | Ok(_) -> 0
+    | Err(_) -> 1
 }

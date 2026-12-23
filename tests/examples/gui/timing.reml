@@ -55,7 +55,7 @@ fn run(win: Window, events: EventStream<GuiEvent>) -> Result<(), GuiError> {
     }
     x = advance(x, frame.updates)
     if frame.draw {
-      try Gui.with_frame(win) with |canvas| { draw(canvas, x, score) }
+      try Gui.with_frame(win) <| |canvas| { draw(canvas, x, score) }
       shown = x
     }
   }

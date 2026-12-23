@@ -23,20 +23,20 @@ fn eight_actor_apis_accept_canonical_signatures() {
 use std.concurrency.actor as Actor
 use std.time.duration as Duration
 
-fn identity_int_codec() -> Codec<Int, Int> {
+fn identity_int_codec() -> Codec<int, int> {
   "identity"
 }
 
-type StockRequest = GetStock(ReplyTo<Int>) | Ignore
+type StockRequest = GetStock(ReplyTo<int>) | Ignore
 
-fn decode_reply(_quantity: Int) -> Result<Str, AsyncError> {
+fn decode_reply(_quantity: int) -> Result<string, AsyncError> {
   Ok("在庫あり")
 }
 
 fn request(target: ActorRef<StockRequest>) {
-  let _: Future<Result<Int, AsyncError>> =
+  let _: Future<Result<int, AsyncError>> =
     Actor.ask(target, |reply_to| GetStock(reply_to), Duration.from_millis(5))
-  let _: Future<Result<Str, AsyncError>> =
+  let _: Future<Result<string, AsyncError>> =
     Actor.ask_with(target, |reply_to| GetStock(reply_to), decode_reply, Duration.from_millis(5))
 }
 
@@ -46,12 +46,12 @@ fn channel() -> Result<(), AsyncError> {
       | Ok(endpoints) -> endpoints
       | Err(error) -> return Err(error)
   let _: Future<Result<(), AsyncError>> = Actor.send(sender, 11)
-  let _: Future<Result<Int, AsyncError>> = Actor.receive(receiver)
+  let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
   Actor.close_channel(sender)
 }
 
 fn metrics(
-  receiver: DslReceiver<Int>,
+  receiver: DslReceiver<int>,
   options: ChannelMetricOptions,
 ) -> Result<ChannelMetricsHandle, AsyncError> {
   Actor.channel_metrics(receiver, "actor.receiver", options)
@@ -71,7 +71,7 @@ fn actor_send_rejects_a_mismatched_sender_message_type() {
         r#"
 use std.concurrency.actor as Actor
 
-fn wrong(sender: DslSender<Int>) {
+fn wrong(sender: DslSender<int>) {
   let _ = Actor.send(sender, "wrong")
 }
 "#,
@@ -86,13 +86,13 @@ fn ask_with_preserves_the_decoder_reply_type() {
 use std.concurrency.actor as Actor
 use std.time.duration as Duration
 
-fn decode_reply(message: Int) -> Result<Str, AsyncError> {
+fn decode_reply(message: int) -> Result<string, AsyncError> {
   Ok("reply")
 }
 
-type Request = Read(ReplyTo<Int>) | Ignore
+type Request = Read(ReplyTo<int>) | Ignore
 
-fn wrong(target: ActorRef<Request>) -> Future<Result<Int, AsyncError>> {
+fn wrong(target: ActorRef<Request>) -> Future<Result<int, AsyncError>> {
   Actor.ask_with(target, |reply_to| Read(reply_to), decode_reply, Duration.from_millis(5))
 }
 "#,

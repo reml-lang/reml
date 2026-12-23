@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Async.S02
 
 
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[async-s02] start")
   let _ = println("[async-s02] checkpoint: build io payload")
   let payload = Async.wait_io_ms_payload(0)

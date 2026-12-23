@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringIoInvalidBeforeRead
 use std.io as IO
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   match IO.reader_open("input.txt") with
   | Err(_) -> 1
   | Ok(reader) -> {

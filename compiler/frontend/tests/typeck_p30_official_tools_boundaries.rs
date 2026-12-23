@@ -16,7 +16,7 @@ fn check(source: &str) -> TypecheckReport {
 fn official_parse_tooling_does_not_resolve_as_a_compiler_builtin() {
     let report = check(
         r#"
-fn relocated() -> Int {
+fn relocated() -> int {
   let _ = official.parse.tooling.diagnostics(0)
   0
 }

@@ -6,4 +6,4 @@ pub fn identity(value: i64) -> i64 = value
 @inline("always")
 fn pass(value: i64) -> i64 = identity(value)
 
-fn main() -> Int64 = pass(42)
+fn main() -> i64 = pass(42)

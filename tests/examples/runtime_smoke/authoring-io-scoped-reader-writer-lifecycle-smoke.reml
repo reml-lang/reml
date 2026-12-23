@@ -3,7 +3,7 @@ module Examples.RuntimeSmoke.AuthoringIoScopedReaderWriterLifecycleSmoke
 use std.io as IO
 use std.path as Path
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let src: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p05-e02f-io-scoped-resource/source.txt")
   let dst: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p05-e02f-io-scoped-resource/copied.txt")
 

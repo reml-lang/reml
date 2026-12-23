@@ -15,7 +15,7 @@ use tempfile::tempdir;
 use reml_runtime as _;
 
 fn prepare(root: &Path) {
-    fs::write(root.join("main.reml"),"module exported\npub trait External<T> { fn run(value: T) -> Int64; }\nfn dependency_answer() -> Int64 { 42 }\nimpl<T> External<T> for T { fn run(value: T) -> Int64 = dependency_answer() }").unwrap();
+    fs::write(root.join("main.reml"),"module exported\npub trait External<T> { fn run(value: T) -> i64; }\nfn dependency_answer() -> i64 { 42 }\nimpl<T> External<T> for T { fn run(value: T) -> i64 = dependency_answer() }").unwrap();
     let identity = PackageIdentity {
         name: "publication".into(),
         resolved_version: "1.0.0".into(),
@@ -75,9 +75,9 @@ fn locked_reexport_preserves_returned_callable_contract() {
         root.join("factory.reml"),
         concat!(
             "module lib.factory\n",
-            "fn log(value: Int) -> Int { let _ = println(\"callback\"); value }\n",
+            "fn log(value: int) -> int { let _ = println(\"callback\"); value }\n",
             "pub fn make<T>() -> fn(T) -> T !{} = |value| value\n",
-            "pub fn typed() -> fn(Int) -> Int !{} = log\n",
+            "pub fn typed() -> fn(int) -> int !{} = log\n",
         ),
     )
     .unwrap();
@@ -153,18 +153,18 @@ fn locked_reexport_preserves_returned_callable_contract() {
             .unwrap()
     };
     let inferred =
-        "fn main() -> Int !{} { let id = Library.create(); if id(true) then id(42) else 0 }";
-    let with_io = "fn main() -> Int !{io} { let callback = Library.typed(); callback(42) }";
+        "fn main() -> int !{} { let id = Library.create(); if id(true) then id(42) else 0 }";
+    let with_io = "fn main() -> int !{io} { let callback = Library.typed(); callback(42) }";
     for entry in [
         inferred,
         with_io,
-        "fn main() -> Int !{} { let callback = Library.typed(); 42 }",
+        "fn main() -> int !{} { let callback = Library.typed(); 42 }",
     ] {
         let output = consumer(entry);
         assert!(output.status.success(), "{output:?}");
         fs::remove_file(root.join("consumer.mir.json")).unwrap();
     }
-    let output = consumer("fn main() -> Int !{} { let callback = Library.typed(); callback(42) }");
+    let output = consumer("fn main() -> int !{} { let callback = Library.typed(); callback(42) }");
     assert_eq!(output.status.code(), Some(1), "{output:?}");
     assert!(
         String::from_utf8_lossy(&output.stdout).contains("effects.contract.mismatch"),
@@ -220,9 +220,9 @@ fn effect_bounds_use_the_completeness_of_package_functions_and_defaults() {
     fs::write(
         root.join("main.reml"),
         "module Provider\n\
-         pub fn invoke(callback: fn() -> Int) -> Int = callback()\n\
-         pub fn answer() -> Int !{} = 42\n\
-         pub fn choose(callback: fn() -> Int, value: Int = callback()) -> Int = value\n\
+         pub fn invoke(callback: fn() -> int) -> int = callback()\n\
+         pub fn answer() -> int !{} = 42\n\
+         pub fn choose(callback: fn() -> int, value: int = callback()) -> int = value\n\
          pub let ready = answer\n\
          pub let forwarded = invoke",
     )
@@ -315,9 +315,9 @@ fn effect_bounds_use_the_completeness_of_package_functions_and_defaults() {
     };
     fs::write(root.join("lock.json"), serde_json::to_vec(&lock).unwrap()).unwrap();
     for entry in [
-        "fn main() -> Int !{} = invoke(|| 42)",
-        "fn main() -> Int !{} = choose(|| 42)",
-        "fn main() -> Int !{} = forwarded(|| 42)",
+        "fn main() -> int !{} = invoke(|| 42)",
+        "fn main() -> int !{} = choose(|| 42)",
+        "fn main() -> int !{} = forwarded(|| 42)",
     ] {
         let output = validate_consumer(entry, "environment.json", true);
         assert_eq!(output.status.code(), Some(1), "{output:?}");
@@ -328,7 +328,7 @@ fn effect_bounds_use_the_completeness_of_package_functions_and_defaults() {
         assert!(!root.join("consumer.mir.json").exists());
     }
     let output = validate_consumer(
-        "fn main() -> Int !{} = choose(|| 0, value: ready() + answer() - 42)",
+        "fn main() -> int !{} = choose(|| 0, value: ready() + answer() - 42)",
         "environment.json",
         true,
     );
@@ -351,7 +351,7 @@ fn effect_bounds_use_the_completeness_of_package_functions_and_defaults() {
         serde_json::to_vec(&conflicting).unwrap(),
     )
     .unwrap();
-    let output = validate_consumer("fn main() -> Int !{} = answer()", "conflicting.json", false);
+    let output = validate_consumer("fn main() -> int !{} = answer()", "conflicting.json", false);
     assert!(!output.status.success(), "{output:?}");
     assert!(
         String::from_utf8_lossy(&output.stderr).contains("typeclass.artifact.effect_row_mismatch"),
@@ -372,7 +372,7 @@ fn effect_bounds_use_the_completeness_of_package_functions_and_defaults() {
     fs::write(root.join("lock.json"), serde_json::to_vec(&lock).unwrap()).unwrap();
     fs::write(root.join("recoverable.json"), recoverable).unwrap();
     let output = validate_consumer(
-        "fn main() -> Int !{} = ready() + answer() - 42",
+        "fn main() -> int !{} = ready() + answer() - 42",
         "recoverable.json",
         false,
     );
@@ -395,9 +395,9 @@ fn effect_bounds_use_the_completeness_of_package_functions_and_defaults() {
     fs::write(root.join("legacy.json"), legacy_bytes).unwrap();
     lock.packages[0].artifact_sha256 = trait_artifact_sha256(&decoded).unwrap();
     fs::write(root.join("lock.json"), serde_json::to_vec(&lock).unwrap()).unwrap();
-    let output = validate_consumer("fn main() -> Int = answer()", "legacy.json", false);
+    let output = validate_consumer("fn main() -> int = answer()", "legacy.json", false);
     assert!(output.status.success(), "{output:?}");
-    let output = validate_consumer("fn main() -> Int !{} = answer()", "legacy.json", false);
+    let output = validate_consumer("fn main() -> int !{} = answer()", "legacy.json", false);
     assert_eq!(output.status.code(), Some(1), "{output:?}");
     assert!(
         String::from_utf8_lossy(&output.stdout).contains("effects.contract.unproven"),
@@ -467,7 +467,7 @@ fn provider_reexports_keep_the_original_api_and_type() {
         concat!(
             "module Bridge.Api\n",
             "pub use package(Math).official.math.{mean as average, StatsOptions as Options}\n",
-            "pub fn marker(value: Str = \"category::name\") -> Str = value\n",
+            "pub fn marker(value: string = \"category::name\") -> string = value\n",
         ),
         &[
             "--trait-lock",
@@ -546,7 +546,7 @@ fn provider_reexports_keep_the_original_api_and_type() {
     let output = consume(concat!(
         "module Consumer.Entry\n",
         "use package(Bridge).Bridge.Api as Stats\n",
-        "fn call(values: Array<Float>, opts: Stats.Options) = Stats.average(values, opts)\n"
+        "fn call(values: Array<float>, opts: Stats.Options) = Stats.average(values, opts)\n"
     ));
     assert!(
         output.status.success(),
@@ -645,8 +645,8 @@ fn published_builtin_aliases_resolve_without_dependency_code() {
             "module Consumer.Entry\n",
             "use package(Bridge).Bridge.Api.{announce as notify, Handle}\n",
             "use package(Bridge).Bridge.Api as Api\n",
-            "fn same(value: Handle<Int>) -> Api.Handle<Int> = value\n",
-            "fn main() -> Int {\n",
+            "fn same(value: Handle<int>) -> Api.Handle<int> = value\n",
+            "fn main() -> int {\n",
             "  let _ = notify(\"ready\")\n",
             "  let _ = Api.announce(\"ready\")\n",
             "  42\n",
@@ -868,12 +868,12 @@ fn published_async_default_keeps_effects_separate() {
     fs::write(
         root.path().join("main.reml"),
         r#"module exported
-fn seed() -> Int !{io} {
+fn seed() -> int !{io} {
   let _ = println("default")
   42
 }
-pub async fn task(value: Int = seed()) -> Int = value
-pub fn wait(value: Future<Int>) -> Int = await value
+pub async fn task(value: int = seed()) -> int = value
+pub fn wait(value: Future<int>) -> int = await value
 "#,
     )
     .unwrap();
@@ -888,7 +888,7 @@ pub fn wait(value: Future<Int>) -> Int = await value
         .iter()
         .find(|function| function.name == "task")
         .unwrap();
-    assert_eq!(function.signature, "async fn task(value: Int) -> Int");
+    assert_eq!(function.signature, "async fn task(value: int) -> int");
     assert_eq!(function.effects, ["mem"]);
     let future = function
         .future_effects
@@ -933,7 +933,7 @@ fn published_source_set_keeps_module_identity_and_defaults() {
             "pub use package.lib.beta.{answer as other, value as other_value}\n",
             "pub use package.lib.rules.Score as Rating\n",
             "let seed = 33\npub const value: Int = seed\n",
-            "pub fn answer() -> Int = internal()\nfn internal() -> Int = seed\n",
+            "pub fn answer() -> int = internal()\nfn internal() -> int = seed\n",
         ),
     )
     .unwrap();
@@ -941,10 +941,10 @@ fn published_source_set_keeps_module_identity_and_defaults() {
         root.path().join("rules.reml"),
         concat!(
             "module lib.rules\n",
-            "fn offset_seed() -> Int = 2\n",
+            "fn offset_seed() -> int = 2\n",
             "pub trait Score<T> {\n",
-            "  fn score(points value: T) -> Int\n",
-            "  fn offset(self, by value: Int, extra: Int = value + offset_seed()) -> Int\n",
+            "  fn score(points value: T) -> int\n",
+            "  fn offset(self, by value: int, extra: int = value + offset_seed()) -> int\n",
             "}\n",
         ),
     )
@@ -953,20 +953,20 @@ fn published_source_set_keeps_module_identity_and_defaults() {
         root.path().join("beta.reml"),
         concat!(
             "module lib.beta\nuse package.lib.rules as Rules\n",
-            "impl Rules.Score<Int> for Int {\n",
-            "  fn score(value: Int) -> Int = value + 42\n",
-            "  fn offset(self, delta: Int, extra: Int) -> Int = self + delta + extra\n",
+            "impl Rules.Score<int> for int {\n",
+            "  fn score(value: int) -> int = value + 42\n",
+            "  fn offset(self, delta: int, extra: int) -> int = self + delta + extra\n",
             "}\n",
-            "impl Rules.Score<Str> for Str {\n",
-            "  fn score(value: Str) -> Int = 1\n",
-            "  fn offset(self, delta: Int, extra: Int) -> Int = delta + extra\n",
+            "impl Rules.Score<string> for string {\n",
+            "  fn score(value: string) -> int = 1\n",
+            "  fn offset(self, delta: int, extra: int) -> int = delta + extra\n",
             "}\n",
             "let seed = 9\npub let value = seed\npub let pair = (seed, seed)\npub let nothing = None\n",
-            "pub fn answer(value: Int = 2) -> Int = internal(value)\n",
-            "pub fn point({x, y}: {x: Int, y: Int}, weight offset: Int = 0, total: Int = x + y + offset) -> Int = total\n",
-            "pub fn scored<T>(value: T, result: Int = Rules.Score.score(points: value)) ",
-            "-> Int where Rules.Score<T> = result\n",
-            "fn internal(value: Int) -> Int = value + seed - 2\n",
+            "pub fn answer(value: int = 2) -> int = internal(value)\n",
+            "pub fn point({x, y}: {x: int, y: int}, weight offset: int = 0, total: int = x + y + offset) -> int = total\n",
+            "pub fn scored<T>(value: T, result: int = Rules.Score.score(points: value)) ",
+            "-> Int where T: Rules.Score = result\n",
+            "fn internal(value: int) -> int = value + seed - 2\n",
         ),
     )
     .unwrap();
@@ -1011,7 +1011,7 @@ fn published_source_set_keeps_module_identity_and_defaults() {
     assert!(point.signature.contains("weight offset: Int = 0"));
     assert_eq!(point.default_inputs[&2], [0, 1]);
     let scored = &environment.public_functions[3];
-    assert!(scored.signature.contains("where Rules.Score<T>"));
+    assert!(scored.signature.contains("where T: Rules.Score"));
     let score = &scored.trait_bindings["Rules::Score"];
     assert_eq!(score.module_path, "lib.rules");
     assert_eq!(environment.public_trait_aliases[0].definition_name, "Score");
@@ -1113,14 +1113,14 @@ fn published_source_set_keeps_module_identity_and_defaults() {
             "module consumer\n",
             "use package(Provider).lib.{alpha.{answer as first, other as second, value as imported, other_value, Rating as Evidence}, beta as Beta}\n",
             "let combined = imported + other_value\n",
-            "fn tuple() -> (Int, Int) = Beta.pair\n",
-            "fn int_option() -> Option<Int> = Beta.nothing\n",
-            "fn bool_option() -> Option<Bool> = Beta.nothing\n",
-            "fn shadow(imported: Int) -> Int = imported\n",
-            "fn score<T>(input: T) -> Int where Evidence<T> = Beta.scored(input)\n",
-            "fn score_direct(input: Int) -> Int = Evidence.score(points: input)\n",
-            "fn offset(input: Int) -> Int = input.offset(by: 10)\n",
-            "fn main() -> Int = combined + first() + second(value: 2) + Beta.answer() - shadow(51) + score(0) - score_direct(0) + 42 - Beta.scored(\"text\") - 41 + Beta.point({x: 5, y: -5}, weight: 0) + offset(20) - 42\n",
+            "fn tuple() -> (int, int) = Beta.pair\n",
+            "fn int_option() -> Option<int> = Beta.nothing\n",
+            "fn bool_option() -> Option<bool> = Beta.nothing\n",
+            "fn shadow(imported: int) -> int = imported\n",
+            "fn score<T>(input: T) -> int where T: Evidence = Beta.scored(input)\n",
+            "fn score_direct(input: int) -> int = Evidence.score(points: input)\n",
+            "fn offset(input: int) -> int = input.offset(by: 10)\n",
+            "fn main() -> int = combined + first() + second(value: 2) + Beta.answer() - shadow(51) + score(0) - score_direct(0) + 42 - Beta.scored(\"text\") - 41 + Beta.point({x: 5, y: -5}, weight: 0) + offset(20) - 42\n",
         ),
     )
     .unwrap();
@@ -1163,12 +1163,12 @@ fn locked_publication_keeps_reexports_and_dependency_initializers() {
         root.join("main.reml"),
         concat!(
             "module base.api\n",
-            "pub const seed: Int = 40\n",
-            "pub fn finish(offset: Int = 2) -> Int = seed + offset\n",
-            "pub enum Signal = Ready(Int) | Empty\n",
+            "pub const seed: int = 40\n",
+            "pub fn finish(offset: int = 2) -> int = seed + offset\n",
+            "pub enum Signal = Ready(int) | Empty\n",
             "pub enum Generic<T> = Carry(T) | Absent\n",
-            "type Hidden = new Int\n",
-            "pub fn generic_value() -> Generic<Int> = Generic.Carry(0)\n",
+            "type Hidden = new int\n",
+            "pub fn generic_value() -> Generic<int> = Generic.Carry(0)\n",
         ),
     )
     .unwrap();
@@ -1340,7 +1340,7 @@ fn locked_publication_keeps_reexports_and_dependency_initializers() {
         consumer(
             concat!(
                 "module consumer\nuse package(Bridge).facade.total\n",
-                "fn main() -> Int = total\n"
+                "fn main() -> int = total\n"
             ),
             &[],
         ),
@@ -1349,17 +1349,17 @@ fn locked_publication_keeps_reexports_and_dependency_initializers() {
     assert!(!root.join("consumer.mir").exists());
     let hidden = format!("{}.Hidden", name.strip_suffix(".Generic").unwrap());
     let hidden_source = format!(
-        "module consumer\nfn leak(value: {hidden}) -> {hidden} = value\nfn main() -> Int = 42\n"
+        "module consumer\nfn leak(value: {hidden}) -> {hidden} = value\nfn main() -> int = 42\n"
     );
     let unexposed = consumer(&hidden_source, &["--trait-code-artifact", "provider.code"]);
     assert!(!unexposed.status.success(), "{unexposed:?}");
     assert!(String::from_utf8_lossy(&unexposed.stdout).contains("type.unresolved_ident"));
     assert!(!root.join("consumer.mir").exists());
     let output = consumer(concat!("module consumer\nuse package(Bridge).facade as BridgeApi\n",
-        "fn main() -> Int {\n",
+        "fn main() -> int {\n",
         "  let x: BridgeApi.Output = BridgeApi.transfer(BridgeApi.Transferred.Ready(BridgeApi.start))\n",
-        "  let seed = match x with BridgeApi.Transferred.Ready(n) -> n | BridgeApi.Transferred.Empty -> 0\n",
-        "  let offset = match BridgeApi.generic_value() with BridgeApi.Generic.Carry(n) -> n | BridgeApi.Generic.Absent -> 1\n",
+        "  let seed = match x with | BridgeApi.Transferred.Ready(n) -> n | BridgeApi.Transferred.Empty -> 0\n",
+        "  let offset = match BridgeApi.generic_value() with | BridgeApi.Generic.Carry(n) -> n | BridgeApi.Generic.Absent -> 1\n",
         "  if BridgeApi.total == BridgeApi.complete() { seed + 2 + offset } else { 0 }\n",
         "}\n"),
         &["--trait-code-artifact", "provider.code"]);

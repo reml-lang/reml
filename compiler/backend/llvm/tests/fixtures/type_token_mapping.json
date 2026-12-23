@@ -50,12 +50,12 @@
   },
   {
     "diagnostics": [],
-    "token": "&mut",
+    "token": "&write",
     "type": "Pointer"
   },
   {
     "diagnostics": [],
-    "token": "& mut unknown",
+    "token": "& write unknown",
     "type": "Ref { mutable: true, to: Pointer }"
   },
   {
@@ -65,7 +65,7 @@
   },
   {
     "diagnostics": [],
-    "token": "&mut i8",
+    "token": "&write i8",
     "type": "Ref { mutable: true, to: I8 }"
   },
   {

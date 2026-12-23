@@ -4,7 +4,7 @@ use builtin.std.text.Pretty
 type Parser<T>
 type Ast
 
-fn format_with_cst(parser: Parser<Ast>, input: Str) -> Str {
+fn format_with_cst(parser: Parser<Ast>, input: string) -> string {
   let result = std.parse.cst.run_with_cst(parser, input, RunConfig{})
   match result.value with
   | Some(output) -> {

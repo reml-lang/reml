@@ -8,9 +8,9 @@ use std.system.audit as Audit
 fn reml_runtime_inspect_scope_from_execution_scope(
   scope_result: Result<ExecutionMetricsScope, CapabilityError>
 ) -> ExecutionMetricsScope
-fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> Str
-fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> Str
-fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> string
+fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> string
+fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> string
 fn reml_runtime_inspect_capability_id(scope: ExecutionMetricsScope) -> CapabilityId
 fn reml_runtime_inspect_stage_requirement(scope: ExecutionMetricsScope) -> StageRequirement
 fn reml_runtime_inspect_build_payload_diagnostic(
@@ -24,35 +24,35 @@ fn reml_runtime_inspect_emit_payload_audit(
   strict_result: Result<CapabilityHandle, CapabilityError>
 ) !{audit}
 
-fn derive_guard_delta_registry_code(scope: ExecutionMetricsScope) -> Str {
+fn derive_guard_delta_registry_code(scope: ExecutionMetricsScope) -> string {
   reml_runtime_inspect_registry_code(scope)
 }
 
-fn derive_guard_delta_limits_hint(scope: ExecutionMetricsScope) -> Str {
+fn derive_guard_delta_limits_hint(scope: ExecutionMetricsScope) -> string {
   reml_runtime_inspect_limits_hint(scope)
 }
 
-fn derive_guard_delta_audit_event(scope: ExecutionMetricsScope) -> Str {
+fn derive_guard_delta_audit_event(scope: ExecutionMetricsScope) -> string {
   reml_runtime_inspect_audit_event(scope)
 }
 
 fn derive_guard_delta_capability_id(scope: ExecutionMetricsScope) -> CapabilityId {
-  let registry_code: Str = derive_guard_delta_registry_code(scope)
-  let _: Str = registry_code
+  let registry_code: string = derive_guard_delta_registry_code(scope)
+  let _: string = registry_code
   reml_runtime_inspect_capability_id(scope)
 }
 
 fn derive_guard_delta_soft_requirement(scope: ExecutionMetricsScope) -> StageRequirement {
-  let limits_hint: Str = derive_guard_delta_limits_hint(scope)
-  let _: Str = limits_hint
+  let limits_hint: string = derive_guard_delta_limits_hint(scope)
+  let _: string = limits_hint
   reml_runtime_inspect_stage_requirement(scope)
 }
 
 fn derive_guard_delta_strict_requirement(scope: ExecutionMetricsScope) -> StageRequirement {
-  let limits_hint: Str = derive_guard_delta_limits_hint(scope)
-  let audit_event: Str = derive_guard_delta_audit_event(scope)
-  let _: Str = limits_hint
-  let _: Str = audit_event
+  let limits_hint: string = derive_guard_delta_limits_hint(scope)
+  let audit_event: string = derive_guard_delta_audit_event(scope)
+  let _: string = limits_hint
+  let _: string = audit_event
   AtLeast(Stable)
 }
 
@@ -72,7 +72,7 @@ fn verify_guard_delta_strict_guard(
   Runtime.verify_capability_stage(capability_id, strict_requirement)
 }
 
-fn run_guard_delta() -> Int {
+fn run_guard_delta() -> int {
   let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
     "std_canonical_inspect_capability_guard_delta",
     "guard_delta",
@@ -86,18 +86,18 @@ fn run_guard_delta() -> Int {
     std.system.inspect.execution_metrics_scope.sub_scope(root_scope, ["pipeline", "guard", "delta", "diagnostics", "audit"])
 
   let capability_id: CapabilityId = derive_guard_delta_capability_id(nested_scope)
-  let capability_registry_code: Str = derive_guard_delta_registry_code(nested_scope)
+  let capability_registry_code: string = derive_guard_delta_registry_code(nested_scope)
   let soft_requirement: StageRequirement = derive_guard_delta_soft_requirement(nested_scope)
-  let soft_requirement_hint: Str = derive_guard_delta_limits_hint(nested_scope)
+  let soft_requirement_hint: string = derive_guard_delta_limits_hint(nested_scope)
   let strict_requirement: StageRequirement = derive_guard_delta_strict_requirement(nested_scope)
-  let strict_requirement_audit_event: Str = derive_guard_delta_audit_event(nested_scope)
+  let strict_requirement_audit_event: string = derive_guard_delta_audit_event(nested_scope)
 
   let _: CapabilityId = capability_id
-  let _: Str = capability_registry_code
+  let _: string = capability_registry_code
   let _: StageRequirement = soft_requirement
-  let _: Str = soft_requirement_hint
+  let _: string = soft_requirement_hint
   let _: StageRequirement = strict_requirement
-  let _: Str = strict_requirement_audit_event
+  let _: string = strict_requirement_audit_event
 
   let soft_result: Result<CapabilityHandle, CapabilityError> =
     verify_guard_delta_soft_guard(nested_scope)
@@ -112,6 +112,6 @@ fn run_guard_delta() -> Int {
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   run_guard_delta()
 }

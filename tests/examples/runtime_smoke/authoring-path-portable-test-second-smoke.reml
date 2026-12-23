@@ -6,7 +6,7 @@ module Runtime.Smoke.AuthoringPathPortableTestSecond
 use std.path as Path
 use std.collections.list as Lists
 
-fn main() -> Int {
+fn main() -> int {
   let view = Path.from_string("/srv/app/./cache")
 
   match Path.path("/srv/app") with

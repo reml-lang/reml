@@ -83,10 +83,10 @@ fn official_toml_reaches_native_aot_and_wasm_fails_closed() {
         r#"module Packages.Consumer
 use package(OfficialEncode).official.encode.toml as Toml
 
-fn decode_json(text: Str, options: TomlOptions) -> Result<Json, DecodeError> { Toml.decode(text, options) }
-fn encode_json(value: Json) -> Result<Str, EncodeError> { Toml.encode(value) }
+fn decode_json(text: string, options: TomlOptions) -> Result<Json, DecodeError> { Toml.decode(text, options) }
+fn encode_json(value: Json) -> Result<string, EncodeError> { Toml.encode(value) }
 
-fn main() -> Int {
+fn main() -> int {
   let options = { max_input_bytes: 4096, max_output_bytes: 4096, max_depth: 32, reject_duplicate_keys: true }
   let tiny = { max_input_bytes: 4, max_output_bytes: 4096, max_depth: 32, reject_duplicate_keys: true }
   match decode_json("count = 2\nname = \"reml\"\n", options) with

@@ -5,12 +5,12 @@ use std.encode.schema as Schema
 use std.parse as Parse
 use std.text as Text
 
-fn identity(value: Json) -> Result<Json, Str> = Ok(value)
+fn identity(value: Json) -> Result<Json, string> = Ok(value)
 
-fn object(label: Str, value: Json) -> Json =
+fn object(label: string, value: Json) -> Json =
   Json.object(Map.from_list(List.singleton((label, value))))
 
-fn read_integer(value: Json) -> Result<Json, Str> {
+fn read_integer(value: Json) -> Result<Json, string> {
   match Text.split_once(Json.stringify(Some(value)), "\"") with
     | Some(("", tail)) ->
         match Text.split_once(tail, "\"") with
@@ -22,13 +22,13 @@ fn read_integer(value: Json) -> Result<Json, Str> {
     | _ -> Err("文字列が必要です")
 }
 
-fn mapped_is(plan: ValidatedMapping<Json, Json>, value: Str, expected: Json) -> Bool {
+fn mapped_is(plan: ValidatedMapping<Json, Json>, value: string, expected: Json) -> bool {
   match Schema.apply_mapping(plan, object("user_id", Json.string(value))) with
     | Ok(actual) -> Json.stringify(Some(actual)) == Json.stringify(Some(expected))
     | Err(_) -> false
 }
 
-fn conversion_failed(plan: ValidatedMapping<Json, Json>) -> Bool {
+fn conversion_failed(plan: ValidatedMapping<Json, Json>) -> bool {
   match Schema.apply_mapping(plan, object("user_id", Json.string("unknown"))) with
     | Err(error) ->
         match error.field with
@@ -39,13 +39,13 @@ fn conversion_failed(plan: ValidatedMapping<Json, Json>) -> Bool {
     | Ok(_) -> false
 }
 
-fn rename_only(source: Schema<Json>, renamed: Schema<Json>, mapping: FieldMapping) -> Bool {
+fn rename_only(source: Schema<Json>, renamed: Schema<Json>, mapping: FieldMapping) -> bool {
   match Schema.prepare_mapping(source, renamed, mapping, List.empty(), identity, identity) with
     | Ok(plan) -> mapped_is(plan, "Alice", object("id", Json.string("Alice")))
     | Err(_) -> false
 }
 
-fn use_conversion(source: Schema<Json>, dest: Schema<Json>, mapping: FieldMapping) -> Bool {
+fn use_conversion(source: Schema<Json>, dest: Schema<Json>, mapping: FieldMapping) -> bool {
   let conversion: FieldConversion = { convert: read_integer, source: "user_id", target: "id" }
   match Schema.prepare_mapping(source, dest, mapping, List.singleton(conversion), identity, identity) with
     | Ok(plan) ->
@@ -55,20 +55,20 @@ fn use_conversion(source: Schema<Json>, dest: Schema<Json>, mapping: FieldMappin
     | Err(_) -> false
 }
 
-fn rejected(source: Schema<Json>, dest: Schema<Json>, description: Str, code: Str) -> Bool {
+fn rejected(source: Schema<Json>, dest: Schema<Json>, description: string, code: string) -> bool {
   let mapping: FieldMapping = { description: description }
   match Schema.prepare_mapping(source, dest, mapping, List.empty(), identity, identity) with
     | Err(error) -> error.code == code
     | Ok(_) -> false
 }
 
-fn legacy_mapping(source: Schema<Json>, dest: Schema<Json>, mapping: FieldMapping) -> Bool {
+fn legacy_mapping(source: Schema<Json>, dest: Schema<Json>, mapping: FieldMapping) -> bool {
   match Schema.map_schema(source, dest, mapping) with
     | Ok(schema) -> List.length(Schema.diff(dest, schema).modified) == 0
     | Err(_) -> false
 }
 
-fn legacy_transform(source: Schema<Json>, dest: Schema<Json>) -> Bool {
+fn legacy_transform(source: Schema<Json>, dest: Schema<Json>) -> bool {
   let input = object("user_id", Json.string("Alice"))
   let same = match Schema.transform_data(input, source, source) with
     | Ok(value) -> Json.stringify(Some(value)) == Json.stringify(Some(input))
@@ -79,7 +79,7 @@ fn legacy_transform(source: Schema<Json>, dest: Schema<Json>) -> Bool {
   same && different
 }
 
-fn main() -> Int {
+fn main() -> int {
   let source: Schema<Json> = Schema.schema("User#field=user_id:string", |_builder| ())
   let renamed: Schema<Json> = Schema.schema("Renamed#field=id:string", |_builder| ())
   let dest: Schema<Json> = Schema.schema("Id#field=id:int", |_builder| ())

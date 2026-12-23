@@ -10,7 +10,7 @@ let term = Parse.or(
   ),
 )
 
-fn subtract_values(left: Int, right: Int) -> Int {
+fn subtract_values(left: int, right: int) -> int {
   left - right
 }
 
@@ -18,7 +18,7 @@ let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
 let unit_term = Parse.map(Parse.string("n"), |_| ())
 let closure_operator = Parse.map(Parse.string("+"), |_| (|_, _| ()))
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   println("std.parse chain checkpoint=left")
   let left = match Parse.run(Parse.chainl1(term, subtract), "a-b-c", config).value with

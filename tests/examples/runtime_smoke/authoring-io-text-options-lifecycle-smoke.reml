@@ -2,7 +2,7 @@ module Examples.RuntimeSmoke.AuthoringIoTextOptionsLifecycleSmoke
 
 use std.io as IO
 
-fn main() -> Int {
+fn main() -> int {
   let decode_options = IO.decode_options_default()
   let decode_alias = decode_options
   let encode_options = IO.encode_options_default()

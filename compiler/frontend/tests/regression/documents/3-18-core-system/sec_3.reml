@@ -1,7 +1,7 @@
 module std.system.process
 
-pub type ProcessId = Int
-pub type ExitStatus = Int
+pub type ProcessId = int
+pub type ExitStatus = int
 pub type Duration
 pub type Timestamp
 pub type Path
@@ -9,16 +9,16 @@ pub type Signal
 
 pub type Command = {
   program: Path,
-  args: List<Str>,
+  args: List<string>,
   cwd: Option<Path>,
-  env: Option<Map<Str, Str>>,
+  env: Option<Map<string, string>>,
 }
 
 pub type SpawnOptions = {
   stdin: Option<Path>,
   stdout: Option<Path>,
   stderr: Option<Path>,
-  detach: Bool,
+  detach: bool,
 }
 
 pub type ProcessHandle = {
@@ -26,28 +26,28 @@ pub type ProcessHandle = {
   started_at: Option<Timestamp>,
 }
 
-pub type ThreadHandle = Int
+pub type ThreadHandle = int
 pub type ThreadStart = fn() -> Result<(), ThreadError>
 
 pub type ThreadOptions = {
-  name: Option<Str>,
-  stack_size: Option<Int>,
-  detached: Bool,
+  name: Option<string>,
+  stack_size: Option<int>,
+  detached: bool,
 }
 
 pub enum ThreadErrorKind = CreationFailed | JoinFailed | Unsupported
 
 pub type ThreadError = {
   kind: ThreadErrorKind,
-  message: Str,
+  message: string,
 }
 
 pub enum ProcessErrorKind = SpawnFailed | PermissionDenied | TimedOut | TerminatedBySignal | Unsupported
 
 pub type ProcessError = {
   kind: ProcessErrorKind,
-  message: Str,
-  context: Option<Str>,
+  message: string,
+  context: Option<string>,
 }
 
 fn spawn(command: Command, options: SpawnOptions) -> Result<ProcessHandle, ProcessError> // effect {process}

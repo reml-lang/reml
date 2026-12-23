@@ -3,7 +3,7 @@ module Examples.RuntimeSmoke.AuthoringIoScopedAot
 use std.io as IO
 use std.path as Path
 
-fn error_fields_ok(error: IoError, expected_operation: Str) -> Bool {
+fn error_fields_ok(error: IoError, expected_operation: string) -> bool {
   let { capability, kind, message, operation, path } = error
   let kind_ok = match kind with | IoErrorKind.InvalidInput -> true | _ -> false
   let path_ok = match path with | Option.None -> true | _ -> false
@@ -12,11 +12,11 @@ fn error_fields_ok(error: IoError, expected_operation: Str) -> Bool {
   kind_ok && message != "" && path_ok && capability_ok && operation_ok
 }
 
-fn callback_failure(_writer: Writer) -> Result<Int, IoError> {
+fn callback_failure(_writer: Writer) -> Result<int, IoError> {
   Err(IoError { kind : IoErrorKind.InvalidInput, message : "callback-error", path : None, operation : Some("callback"), capability : None })
 }
 
-fn main() -> Int !{io, io_blocking, mut} {
+fn main() -> int !{io, io_blocking, write} {
   let src: Path = Path.from_string("input.txt")
   let dst: Path = Path.from_string("scoped-output.txt")
 

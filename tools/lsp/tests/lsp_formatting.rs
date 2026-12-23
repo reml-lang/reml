@@ -49,7 +49,7 @@ struct LspServerState {
 #[test]
 fn braced_match_clears_lsp_diagnostics_after_closing_brace_and_formats_in_place() {
     let uri = "file:///workspace/braced-match.reml";
-    let partial = "fn main()->Int = match true{\n  // アーム\n  | true->42\n  | false->0\n";
+    let partial = "fn main()->int = match true{\n  // アーム\n  | true->42\n  | false->0\n";
     let complete = format!("{partial}}}\n");
     let messages = [
         json!({"jsonrpc":"2.0","method":"textDocument/didOpen","params":{
@@ -98,7 +98,7 @@ fn braced_match_clears_lsp_diagnostics_after_closing_brace_and_formats_in_place(
 #[test]
 fn recovered_delimiter_edit_uses_the_published_utf16_position() {
     let uri = "file:///workspace/incomplete.reml";
-    let lines = ["fn draft() -> Str = ((\"🙂\"", "fn after() -> Int = 42"];
+    let lines = ["fn draft() -> string = ((\"🙂\"", "fn after() -> int = 42"];
     let character = lines[0].encode_utf16().count();
     let messages = [
         json!({"jsonrpc":"2.0","method":"textDocument/didOpen","params":{
@@ -151,9 +151,9 @@ fn recovered_delimiter_edit_uses_the_published_utf16_position() {
 fn syntax_limit_retains_quick_fix_and_applies_to_later_document_versions() {
     let uri = "file:///workspace/limited.reml";
     let lines = [
-        "fn first() -> Str = (\"🙂\"",
-        "fn second() -> Int = (2",
-        "fn after() -> Int = 42",
+        "fn first() -> string = (\"🙂\"",
+        "fn second() -> int = (2",
+        "fn after() -> int = 42",
     ];
     let edited = format!("{})\n{}\n{}\n", lines[0], lines[1], lines[2]);
     let range = json!({"start":{"line":0,"character":0},"end":{"line":3,"character":0}});

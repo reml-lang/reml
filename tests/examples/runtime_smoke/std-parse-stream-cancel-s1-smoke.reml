@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseStreamCancelS1
 
 use std.parse as Parse
 
-fn verify_cancellation() -> Result<Int, StreamAccessError> {
+fn verify_cancellation() -> Result<int, StreamAccessError> {
   let parser = Parse.string("abc")
   let config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
   let pending = Parse.stream.run_stream(parser, Parse.stream.feeder("a", false), config)
@@ -15,7 +15,7 @@ fn verify_cancellation() -> Result<Int, StreamAccessError> {
   | _ -> { println("std.parse stream cancel=ng"); Ok(2) }
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_cancellation() with
   | Ok(status) -> status
   | Err(_) -> 3

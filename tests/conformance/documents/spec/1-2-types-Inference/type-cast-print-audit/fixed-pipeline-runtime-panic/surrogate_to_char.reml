@@ -1,7 +1,7 @@
 module SpecAudit.TypeCastPrint.RuntimePanic.SurrogateToChar
 
-fn main() -> Int {
-  let ch = 55296 as Char
+fn main() -> int {
+  let ch = 55296 as char
   let _ = ch
   0
 }

@@ -1,4 +1,4 @@
-fn process_payload(body: Bytes) -> Int {
+fn process_payload(body: bytes) -> int {
     match std.text.utf8.decode(body) with
     | Ok(text) -> if text == "storage" { 42 } else { 6 }
     | Err(_) -> 7

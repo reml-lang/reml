@@ -3,20 +3,20 @@ pub type Json
 
 pub type AsyncError = {
   kind: AsyncErrorKind,
-  message: Str,
+  message: string,
   span: Option<Span>,
   cause: List<AsyncErrorLink>,
-  metadata: Map<Str, Json>,
+  metadata: Map<string, Json>,
 }
 
 pub type AsyncErrorLink = {
   kind: AsyncErrorKind,
-  message: Str,
+  message: string,
   origin: AsyncErrorOrigin,
   span: Option<Span>,
-  metadata: Map<Str, Json>,
+  metadata: Map<string, Json>,
 }
 
-pub enum AsyncErrorOrigin = Task | Channel | Actor | Scheduler | Timer | Capability(Str) | Ffi | Config | External(Str)
+pub enum AsyncErrorOrigin = Task | Channel | Actor | Scheduler | Timer | Capability(string) | Ffi | Config | External(string)
 
 pub enum AsyncErrorKind = Cancelled | Timeout | RuntimeUnavailable | InvalidConfiguration | CodecFailure

@@ -1,5 +1,5 @@
-pub type MethodId = Str
-pub type DispatchTableId = Int
+pub type MethodId = string
+pub type DispatchTableId = int
 
 pub enum DispatchKind =
   | ClassBased
@@ -8,7 +8,7 @@ pub enum DispatchKind =
 pub type DispatchTable<Value> = {
   id: DispatchTableId,
   kind: DispatchKind,
-  name: Str,
+  name: string,
   parent: Option<DispatchTableId>,
   methods: Map<MethodId, MethodEntry<Value>>,
 }
@@ -18,14 +18,14 @@ pub type MethodEntry<Value> =
 
 pub type ObjectHandle<Value> = {
   payload: Value,
-  shape_id: Int,
+  shape_id: int,
 }
 
-pub type MethodCacheKey = { shape_id: Int, name: MethodId }
+pub type MethodCacheKey = { shape_id: int, name: MethodId }
 
 pub type MethodCache<Value> = {}
 
-pub type DispatchError = { kind: DispatchErrorKind, message: Str }
+pub type DispatchError = { kind: DispatchErrorKind, message: string }
 
 pub enum DispatchErrorKind =
   | MethodNotFound
@@ -40,7 +40,7 @@ fn Object.call<Value>(
   obj: ObjectHandle<Value>,
   name: MethodId,
   args: List<Value>,
-  cache: Option<&mut MethodCache<Value>>
+  cache: Option<&write MethodCache<Value>>
 ) -> Result<Value, DispatchError> // `effect {runtime}`
 
 fn Object.lookup<Value>(
@@ -48,5 +48,5 @@ fn Object.lookup<Value>(
   name: MethodId
 ) -> Option<MethodEntry<Value>>
 
-fn Object.class_builder<Value>(name: Str) -> ClassBuilder<Value>
-fn Object.prototype_builder<Value>(name: Str) -> PrototypeBuilder<Value>
+fn Object.class_builder<Value>(name: string) -> ClassBuilder<Value>
+fn Object.prototype_builder<Value>(name: string) -> PrototypeBuilder<Value>

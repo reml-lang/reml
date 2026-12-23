@@ -16,11 +16,11 @@ pub type Uuid
 pub type u16
 
 pub type SupervisorSpec = {
-  name: Str,
+  name: string,
   strategy: RestartStrategy,
   children: List<ChildSpec>,
   health_check: Option<SupervisorHealthCheck>,
-  audit_label: Option<Str>,
+  audit_label: Option<string>,
 }
 
 pub type ChildSpec = {
@@ -61,7 +61,7 @@ pub type SupervisorEvent = {
 pub enum SupervisorOutcome = Restarted | Escalated | Exhausted | Stopped | Failed(AsyncErrorKind)
 
 pub type SupervisorDescriptor = {
-  name: Str,
+  name: string,
   strategy: RestartStrategy,
   children: List<ChildDigest>,
 }
@@ -80,7 +80,7 @@ fn supervisor_stats(supervisor: SupervisorHandle) -> SupervisorStats         // 
 pub type SupervisorStats = {
   restarts_in_window: u16,
   window_started_at: Timestamp,
-  exhausted: Bool,
+  exhausted: bool,
 }
 
 pub type SupervisorHealthCheck = {

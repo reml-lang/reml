@@ -4,17 +4,17 @@ module tooling.e2e.thread_fiber_result_kind_unknown
 pub type Fiber<T>
 
 effect Thread : fiber {
-  operation spawn : (fn() -> Int) -> Fiber<Int>
+  operation spawn : (fn() -> int) -> Fiber<int>
   operation yield : Unit -> Unit
-  operation join : Fiber<Int> -> Int
+  operation join : Fiber<int> -> int
 }
 
-fn worker() -> Int {
+fn worker() -> int {
   perform Thread.yield(())
   1
 }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let fiber = perform Thread.spawn(|| worker())
   let _ = perform Thread.join(fiber)
   0

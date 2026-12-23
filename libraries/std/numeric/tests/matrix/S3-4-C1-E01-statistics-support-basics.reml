@@ -2,30 +2,30 @@ module Spec.Matrix.S3_4.C1.StatisticsSupportBasics
 
 type alias Iter<T> = List<T>
 type alias Map<K, V> = List<(K, V)>
-type alias QuantilePoint = Float
+type alias QuantilePoint = float
 
 type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Diagnostic = { message: Str }
+type alias Diagnostic = { message: string }
 
-type alias HistogramBucket = { lower: Float, upper: Float }
+type alias HistogramBucket = { lower: float, upper: float }
 
 type alias HistogramBucketState = {
   bucket: HistogramBucket,
-  count: UInt64,
-  sum: Option<Float>
+  count: u64,
+  sum: Option<float>
 }
 
 type alias LinearModel = {
-  slope: Float,
-  intercept: Float
+  slope: float,
+  intercept: float
 }
 
 type alias StatisticsError = {
   kind: StatisticsErrorKind,
-  message: Str
+  message: string
 }
 
 type StatisticsErrorKind =
@@ -33,22 +33,22 @@ type StatisticsErrorKind =
   | InvalidParameter
   | NumericalInstability
 
-fn histogram(iter: Iter<Float>, buckets: List<HistogramBucket>) -> Result<List<HistogramBucketState>, Diagnostic> =
+fn histogram(iter: Iter<float>, buckets: List<HistogramBucket>) -> Result<List<HistogramBucketState>, Diagnostic> =
   Ok([])
 
-fn rolling_average(window: Int, values: Iter<Float>) -> Iter<Float> = []
+fn rolling_average(window: int, values: Iter<float>) -> Iter<float> = []
 
-fn z_score(value: Float, mean: Float, stddev: Float) -> Option<Float> = None
+fn z_score(value: float, mean: float, stddev: float) -> Option<float> = None
 
-fn quantiles(iter: Iter<Float>, points: List<Float>) -> Result<Map<QuantilePoint, Float>, StatisticsError> =
+fn quantiles(iter: Iter<float>, points: List<float>) -> Result<Map<QuantilePoint, float>, StatisticsError> =
   Ok([])
 
-fn correlation(x: Iter<Float>, y: Iter<Float>) -> Result<Float, StatisticsError> =
+fn correlation(x: Iter<float>, y: Iter<float>) -> Result<float, StatisticsError> =
   Ok(0.0)
 
-fn linear_regression(points: Iter<(Float, Float)>) -> Result<LinearModel, StatisticsError> =
+fn linear_regression(points: Iter<(float, float)>) -> Result<LinearModel, StatisticsError> =
   Ok({ slope: 0.0, intercept: 0.0 })
 
-fn main() -> Result<Map<QuantilePoint, Float>, StatisticsError> {
+fn main() -> Result<Map<QuantilePoint, float>, StatisticsError> {
   quantiles([1.0, 2.0, 3.0], [0.5, 0.9])
 }

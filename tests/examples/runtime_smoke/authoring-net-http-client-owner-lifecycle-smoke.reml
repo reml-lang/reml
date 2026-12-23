@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringNetHttpClientOwnerLifecycle
 use std.collections.map as Map
 use std.net.http as Http
 
-fn main() -> Int {
+fn main() -> int {
   let client = Http.client({
     timeout_ms: Some(1500),
     max_redirects: 2,

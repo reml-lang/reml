@@ -96,7 +96,7 @@ fn parse_reml_type_synonyms() {
         }
     );
     assert_eq!(
-        parse_reml_type("&mut [i32]"),
+        parse_reml_type("&write [i32]"),
         RemlType::Ref {
             mutable: true,
             to: Box::new(RemlType::Slice(Box::new(RemlType::I32)))

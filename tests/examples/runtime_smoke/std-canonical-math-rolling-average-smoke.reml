@@ -3,7 +3,7 @@ module Examples.RuntimeSmoke.StdCanonicalMathRollingAverageSmoke
 use std.collections.iter as Iter
 use std.collections.list as List
 
-fn samples() -> Iter<Float> {
+fn samples() -> Iter<float> {
   List.iter(
     List.push_back(
       List.push_back(
@@ -18,7 +18,7 @@ fn samples() -> Iter<Float> {
   )
 }
 
-fn main() -> Int {
+fn main() -> int {
   let averaged = std.math.rolling_average(3, samples())
   let collected = Iter.collect_list(Iter.take(averaged, 2))
 

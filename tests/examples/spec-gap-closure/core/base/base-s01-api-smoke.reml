@@ -2,12 +2,12 @@ module Spec.GapClosure.Std.Base.S01
 
 use builtin.std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[base-s01] start")
-  let some_opt: Option<Int> = Some(3)
-  let none_opt: Option<Int> = None
-  let ok_res: Result<Int, Str> = Ok(5)
-  let err_res: Result<Int, Str> = Err("boom")
+  let some_opt: Option<int> = Some(3)
+  let none_opt: Option<int> = None
+  let ok_res: Result<int, string> = Ok(5)
+  let err_res: Result<int, string> = Err("boom")
   let _ = println("[base-s01] fixtures ready")
 
   let a = Option.is_none(some_opt)

@@ -7,21 +7,21 @@ type Result<T, E> =
   | Err(E)
 
 
-type alias Bytes = List<UInt8>
+type alias Bytes = List<u8>
 
-type alias IoError = { message: Str }
+type alias IoError = { message: string }
 
 type AsyncResult<T> = Result<T, IoError>
 
 type AsyncIter =
   | AsyncIter(values: List<Bytes>)
 
-type alias Path = { raw: Str }
+type alias Path = { raw: string }
 
 fn async_read(reader: Bytes) -> AsyncResult<Bytes> = Ok(reader)
-fn async_write(writer: Bytes, data: Bytes) -> AsyncResult<Int> = Ok(0)
+fn async_write(writer: Bytes, data: Bytes) -> AsyncResult<int> = Ok(0)
 
-fn batch_process_files(paths: List<Path>, processor: (Path) -> Result<Int, IoError>) -> AsyncResult<List<Int>> =
+fn batch_process_files(paths: List<Path>, processor: (Path) -> Result<int, IoError>) -> AsyncResult<List<int>> =
   Ok([])
 
 fn stream_file_contents(path: Path) -> AsyncResult<AsyncIter> = Ok(AsyncIter([]))

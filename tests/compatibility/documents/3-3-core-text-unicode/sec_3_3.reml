@@ -1,2 +1,2 @@
-fn unicode_error_to_parse_error(span: Span, err: UnicodeError, phase: Str) -> ParseError
-fn unicode_error_to_diagnostic(span: Span, err: UnicodeError, phase: Str) -> Diagnostic
+fn unicode_error_to_parse_error(span: Span, err: UnicodeError, phase: string) -> ParseError
+fn unicode_error_to_diagnostic(span: Span, err: UnicodeError, phase: string) -> Diagnostic

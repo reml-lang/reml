@@ -2,6 +2,6 @@ module Spec.Matrix.S2_1.A1.ParseResultSuccess
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   1
 }

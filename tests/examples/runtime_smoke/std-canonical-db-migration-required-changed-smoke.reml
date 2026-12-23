@@ -9,7 +9,7 @@ fn build_old_schema() -> Schema<Json> =
 fn build_required_changed_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope#field=trace_id:string:required", |_builder| ())
 
-fn main() -> Int {
+fn main() -> int {
   let old = build_old_schema()
   let next_schema = build_required_changed_schema()
   let estimated =

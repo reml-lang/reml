@@ -8,44 +8,44 @@ trait Mul<A, B, R> { fn mul(a: A, b: B) -> R; }
 trait Div<A, B, R> { fn div(a: A, b: B) -> R; }
 trait Rem<A, B, R> { fn rem(a: A, b: B) -> R; }
 trait Neg<A, R> { fn neg(a: A) -> R; }
-trait Eq<A, B> { fn eq(a: A, b: B) -> Bool; }
-trait Lt<A, B> { fn lt(a: A, b: B) -> Bool; }
-trait Le<A, B> { fn le(a: A, b: B) -> Bool; }
-trait Gt<A, B> { fn gt(a: A, b: B) -> Bool; }
-trait Ge<A, B> { fn ge(a: A, b: B) -> Bool; }
+trait Eq<A, B> { fn eq(a: A, b: B) -> bool; }
+trait Lt<A, B> { fn lt(a: A, b: B) -> bool; }
+trait Le<A, B> { fn le(a: A, b: B) -> bool; }
+trait Gt<A, B> { fn gt(a: A, b: B) -> bool; }
+trait Ge<A, B> { fn ge(a: A, b: B) -> bool; }
 
-impl Add<Int64, Int64, Int64> for Int64 { fn add(a: Int64, b: Int64) -> Int64 = 0 }
-impl Sub<Int64, Int64, Int64> for Int64 { fn sub(a: Int64, b: Int64) -> Int64 = 0 }
-impl Mul<Int64, Int64, Int64> for Int64 { fn mul(a: Int64, b: Int64) -> Int64 = 0 }
-impl Div<Int64, Int64, Int64> for Int64 { fn div(a: Int64, b: Int64) -> Int64 = 0 }
-impl Rem<Int64, Int64, Int64> for Int64 { fn rem(a: Int64, b: Int64) -> Int64 = 0 }
-impl Neg<Int64, Int64> for Int64 { fn neg(a: Int64) -> Int64 = 0 }
-impl Eq<Int64, Int64> for Int64 { fn eq(a: Int64, b: Int64) -> Bool = true }
-impl Lt<Int64, Int64> for Int64 { fn lt(a: Int64, b: Int64) -> Bool = true }
-impl Le<Int64, Int64> for Int64 { fn le(a: Int64, b: Int64) -> Bool = true }
-impl Gt<Int64, Int64> for Int64 { fn gt(a: Int64, b: Int64) -> Bool = true }
-impl Ge<Int64, Int64> for Int64 { fn ge(a: Int64, b: Int64) -> Bool = true }
+impl Add<i64, i64, i64> for i64 { fn add(a: i64, b: i64) -> i64 = 0 }
+impl Sub<i64, i64, i64> for i64 { fn sub(a: i64, b: i64) -> i64 = 0 }
+impl Mul<i64, i64, i64> for i64 { fn mul(a: i64, b: i64) -> i64 = 0 }
+impl Div<i64, i64, i64> for i64 { fn div(a: i64, b: i64) -> i64 = 0 }
+impl Rem<i64, i64, i64> for i64 { fn rem(a: i64, b: i64) -> i64 = 0 }
+impl Neg<i64, i64> for i64 { fn neg(a: i64) -> i64 = 0 }
+impl Eq<i64, i64> for i64 { fn eq(a: i64, b: i64) -> bool = true }
+impl Lt<i64, i64> for i64 { fn lt(a: i64, b: i64) -> bool = true }
+impl Le<i64, i64> for i64 { fn le(a: i64, b: i64) -> bool = true }
+impl Gt<i64, i64> for i64 { fn gt(a: i64, b: i64) -> bool = true }
+impl Ge<i64, i64> for i64 { fn ge(a: i64, b: i64) -> bool = true }
 
-impl Add<Float64, Float64, Float64> for Float64 { fn add(a: Float64, b: Float64) -> Float64 = 0.0 }
-impl Sub<Float64, Float64, Float64> for Float64 { fn sub(a: Float64, b: Float64) -> Float64 = 0.0 }
-impl Mul<Float64, Float64, Float64> for Float64 { fn mul(a: Float64, b: Float64) -> Float64 = 0.0 }
-impl Div<Float64, Float64, Float64> for Float64 { fn div(a: Float64, b: Float64) -> Float64 = 0.0 }
-impl Rem<Float64, Float64, Float64> for Float64 { fn rem(a: Float64, b: Float64) -> Float64 = 0.0 }
-impl Neg<Float64, Float64> for Float64 { fn neg(a: Float64) -> Float64 = 0.0 }
-impl Eq<Float64, Float64> for Float64 { fn eq(a: Float64, b: Float64) -> Bool = true }
-impl Lt<Float64, Float64> for Float64 { fn lt(a: Float64, b: Float64) -> Bool = true }
-impl Le<Float64, Float64> for Float64 { fn le(a: Float64, b: Float64) -> Bool = true }
-impl Gt<Float64, Float64> for Float64 { fn gt(a: Float64, b: Float64) -> Bool = true }
-impl Ge<Float64, Float64> for Float64 { fn ge(a: Float64, b: Float64) -> Bool = true }
+impl Add<f64, f64, f64> for f64 { fn add(a: f64, b: f64) -> f64 = 0.0 }
+impl Sub<f64, f64, f64> for f64 { fn sub(a: f64, b: f64) -> f64 = 0.0 }
+impl Mul<f64, f64, f64> for f64 { fn mul(a: f64, b: f64) -> f64 = 0.0 }
+impl Div<f64, f64, f64> for f64 { fn div(a: f64, b: f64) -> f64 = 0.0 }
+impl Rem<f64, f64, f64> for f64 { fn rem(a: f64, b: f64) -> f64 = 0.0 }
+impl Neg<f64, f64> for f64 { fn neg(a: f64) -> f64 = 0.0 }
+impl Eq<f64, f64> for f64 { fn eq(a: f64, b: f64) -> bool = true }
+impl Lt<f64, f64> for f64 { fn lt(a: f64, b: f64) -> bool = true }
+impl Le<f64, f64> for f64 { fn le(a: f64, b: f64) -> bool = true }
+impl Gt<f64, f64> for f64 { fn gt(a: f64, b: f64) -> bool = true }
+impl Ge<f64, f64> for f64 { fn ge(a: f64, b: f64) -> bool = true }
 
-impl Eq<Bool, Bool> for Bool { fn eq(a: Bool, b: Bool) -> Bool = true }
+impl Eq<bool, bool> for bool { fn eq(a: bool, b: bool) -> bool = true }
 
-impl Add<Str, Str, Str> for Str {
-  fn add(a: Str, b: Str) -> Str = "ok"
+impl Add<string, string, string> for string {
+  fn add(a: string, b: string) -> string = "ok"
 }
 
-impl Eq<Str, Str> for Str {
-  fn eq(a: Str, b: Str) -> Bool = true
+impl Eq<string, string> for string {
+  fn eq(a: string, b: string) -> bool = true
 }
 
-fn main() -> Int64 = 0
+fn main() -> i64 = 0

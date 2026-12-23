@@ -2,6 +2,6 @@ module Spec.Matrix.S1_1.B2.Visibility
 
 pub use std.errors
 
-pub fn main() -> Int {
+pub fn main() -> int {
   0
 }

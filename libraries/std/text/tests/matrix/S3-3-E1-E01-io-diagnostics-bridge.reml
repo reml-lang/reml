@@ -4,30 +4,30 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias UnicodeError = Str
+type alias UnicodeError = string
 
 type alias TextDecodeOptions = {
-  buffer_size: Int,
-  bom_handling: Str,
-  invalid_sequence: Str
+  buffer_size: int,
+  bom_handling: string,
+  invalid_sequence: string
 }
-type alias TextEncodeOptions = { buffer_size: Int, include_bom: Bool }
+type alias TextEncodeOptions = { buffer_size: int, include_bom: bool }
 
-type alias GraphemeStats = { grapheme_count: Int }
+type alias GraphemeStats = { grapheme_count: int }
 
-type alias Reader = Int
-type alias Writer = Int
+type alias Reader = int
+type alias Writer = int
 
-fn decode_stream(reader: Reader, options: TextDecodeOptions) -> Result<Str, UnicodeError> =
+fn decode_stream(reader: Reader, options: TextDecodeOptions) -> Result<string, UnicodeError> =
   Ok("ok")
 
-fn encode_stream(writer: Writer, text: Str, options: TextEncodeOptions) -> Result<(), UnicodeError> =
+fn encode_stream(writer: Writer, text: string, options: TextEncodeOptions) -> Result<(), UnicodeError> =
   Ok(())
 
-fn log_grapheme_stats(text: Str) -> Result<GraphemeStats, UnicodeError> =
+fn log_grapheme_stats(text: string) -> Result<GraphemeStats, UnicodeError> =
   Ok({ grapheme_count: 0 })
 
-fn main() -> Result<Str, UnicodeError> {
+fn main() -> Result<string, UnicodeError> {
   let decode_options = { buffer_size: 4096, bom_handling: "auto", invalid_sequence: "replace" }
   let encode_options = { buffer_size: 4096, include_bom: true }
   let reader: Reader = 0

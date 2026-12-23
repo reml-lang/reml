@@ -6,7 +6,7 @@ use std.collections.list as List
 use std.time.deadline as Deadline
 use std.time.duration as Duration
 
-fn verify_affine(info: GpuDeviceInfo, count: int) -> Result<Bool, GpuError> {
+fn verify_affine(info: GpuDeviceInfo, count: int) -> Result<bool, GpuError> {
   let scale = 1.25 as f32
   let offset = -0.5 as f32
   var values: f32[*] = [*]
@@ -14,7 +14,7 @@ fn verify_affine(info: GpuDeviceInfo, count: int) -> Result<Bool, GpuError> {
     Buffer.push(values, ((i % 97) - 48) as f32)
 
   let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
-  Gpu.with_device(info, limits) with |device| {
+  Gpu.with_device(info, limits) <| |device| {
     let src: GpuBuffer<f32> = try Gpu.upload(device, values)
     var dst = try Gpu.zeros(device, count)
     var submission = try Gpu.affine_into(device, dst, src, scale: scale, offset: offset)
@@ -34,20 +34,20 @@ fn verify_affine(info: GpuDeviceInfo, count: int) -> Result<Bool, GpuError> {
   }
 }
 
-fn verify_device(info: GpuDeviceInfo) -> Result<Bool, GpuError> {
+fn verify_device(info: GpuDeviceInfo) -> Result<bool, GpuError> {
   let empty = try verify_affine(info, 0)
   let single = try verify_affine(info, 1)
   let many = try verify_affine(info, 4103)
   Ok(empty && single && many)
 }
 
-fn verify_metal(infos: List<GpuDeviceInfo>) -> Result<Bool, GpuError> {
+fn verify_metal(infos: List<GpuDeviceInfo>) -> Result<bool, GpuError> {
   match List.head(infos) with
     | Some(info) -> if info.backend == "metal" then verify_device(info) else Ok(false)
     | None -> Ok(false)
 }
 
-fn report(result: Result<Bool, GpuError>) -> int {
+fn report(result: Result<bool, GpuError>) -> int {
   match result with
     | Ok(true) -> {
         let _ = println("Metal と CPU の結果が一致しました (0, 1, 4103 要素)")

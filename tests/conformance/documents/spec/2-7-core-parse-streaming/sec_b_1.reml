@@ -1,16 +1,16 @@
 type DemandHint = {
-  min_bytes: Int,
-  preferred_bytes: Option<Int>,
+  min_bytes: int,
+  preferred_bytes: Option<int>,
   frame_boundary: Option<TokenClass>
 }
 
 trait Feeder {
-  fn pull(&mut self, demand: DemandHint) -> FeederYield
+  fn pull(&write self, demand: DemandHint) -> FeederYield
 }
 
 type FeederYield = Chunk | Await | Closed | FeederError
 
-type Chunk = { bytes: Bytes }
+type Chunk = { bytes: bytes }
 
 type Await = {}
 

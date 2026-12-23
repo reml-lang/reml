@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Config.S02
 
 
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[config-s02] start")
   let _ = println("[config-s02] checkpoint: profile toml-relaxed")
   let _ = std.system.config.compatibility_profile("toml-relaxed")

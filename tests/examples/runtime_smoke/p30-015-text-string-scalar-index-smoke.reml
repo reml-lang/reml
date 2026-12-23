@@ -2,7 +2,7 @@ module RuntimeSmoke.P30AdvancedTextScalarIndex
 
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let sample = "aé🙂"
   let scalar_count = Text.string.char_len(sample)
   let second = Text.string.char_at(sample, 1)

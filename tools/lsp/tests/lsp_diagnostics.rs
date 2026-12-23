@@ -301,8 +301,8 @@ fn actual_parser_collection_and_public_notifications_match_original() {
 #[test]
 fn unicode_diagnostic_ranges_follow_the_published_document_version() {
     let uri = "file:///workspace/diagnostic.reml";
-    let opened = "fn main() -> Int { let label = \"😀e\u{301}\"; let = 0 }\n";
-    let changed = "\nfn main() -> Int { let label = \"漢😀e\u{301}\"; let = 0 }\n";
+    let opened = "fn main() -> int { let label = \"😀e\u{301}\"; let = 0 }\n";
+    let changed = "\nfn main() -> int { let label = \"漢😀e\u{301}\"; let = 0 }\n";
     let messages = [
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{
             "capabilities":{"general":{"positionEncodings":["utf-8","utf-16"]}}
@@ -361,15 +361,15 @@ fn lsp_architecture_rechecks_open_buffers_and_keeps_confirmed_policy_diagnostics
     let app = relative("app.reml");
     let editing = relative("editing.reml");
     let missing = relative("unsaved.reml");
-    let app_text = "module App.Main\nuse package.Domain.Model as Model\nfn main() -> Int = 0\n";
-    let incomplete = "module App.Editing\nuse package.\nfn main() -> Int = 0\n";
+    let app_text = "module App.Main\nuse package.Domain.Model as Model\nfn main() -> int = 0\n";
+    let incomplete = "module App.Editing\nuse package.\nfn main() -> int = 0\n";
     let unresolved =
-        "module App.Editing\nuse package.Missing.Target as Missing\nfn main() -> Int = 0\n";
+        "module App.Editing\nuse package.Missing.Target as Missing\nfn main() -> int = 0\n";
     std::fs::write(path.join("app.reml"), app_text).unwrap();
     std::fs::write(path.join("editing.reml"), incomplete).unwrap();
     std::fs::write(
         path.join("domain.reml"),
-        "module Domain.Model\nfn answer() -> Int = 42\n",
+        "module Domain.Model\nfn answer() -> int = 42\n",
     )
     .unwrap();
     std::fs::write(path.join("policy.json"), json!({
@@ -391,7 +391,7 @@ fn lsp_architecture_rechecks_open_buffers_and_keeps_confirmed_policy_diagnostics
         json!({"jsonrpc":"2.0","method":"textDocument/didChange","params":{
             "textDocument":{"uri":editing,"version":2},"contentChanges":[{"text":unresolved}]
         }}),
-        open(&missing, "module Missing.Target\nfn answer() -> Int = 42\n"),
+        open(&missing, "module Missing.Target\nfn answer() -> int = 42\n"),
         json!({"jsonrpc":"2.0","method":"textDocument/didClose","params":{"textDocument":{"uri":missing}}}),
     ];
     let mut input = Vec::new();

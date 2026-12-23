@@ -23,6 +23,6 @@ fn write_pid(path: Path, pid: ProcessId) -> Result<(), DaemonError> {
   Daemon.write_pid_file(path, pid)
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

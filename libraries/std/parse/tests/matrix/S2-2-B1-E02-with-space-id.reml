@@ -4,7 +4,7 @@ use std.parse as Parse
 let sc = ok(())
 let space_id = sc.space_id()
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   symbol(sc, text)
 }
 
@@ -17,7 +17,7 @@ let parser =
     eof()
   ).with_space(sc)
 
-fn main() -> Str {
+fn main() -> string {
   let _ = space_id
   let result = Parse.run(parser, "xy", Parse.run_config.default())
   match result.value with

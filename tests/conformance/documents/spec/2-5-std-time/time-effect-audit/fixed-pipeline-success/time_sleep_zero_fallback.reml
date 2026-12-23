@@ -6,7 +6,7 @@ effect Time : time {
   operation sleep : (Duration, Cancellation) -> Result<(), AsyncError>
 }
 
-fn main() -> Int {
+fn main() -> int {
   let result = Task.with_task_scope(|scope| {
     let cancellation = Task.cancellation(scope)
     perform Time.sleep((std.time.duration.seconds(0), cancellation))

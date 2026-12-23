@@ -7,7 +7,7 @@ fn write_lines() -> Result<Unit, IoError> !{io} {
   Io.eprintln("診断")
 }
 
-fn main() -> Int {
+fn main() -> int {
   match write_lines() with
   | Ok(_) -> 42
   | Err(error) -> if error.kind == IoErrorKind.BrokenPipe then 43 else 1

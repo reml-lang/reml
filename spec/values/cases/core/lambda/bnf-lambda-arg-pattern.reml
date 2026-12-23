@@ -5,6 +5,6 @@ use std.errors
 // BNF: Lambda（docs/spec/1-5-formal-grammar-bnf.md §4）
 let destruct_pair = |(label, count)| label + count
 
-fn main() -> Int {
+fn main() -> int {
   destruct_pair((3, 4))
 }

@@ -1,7 +1,7 @@
 pub type alias PluginSignature = {
   algorithm: SignatureAlgorithm,    // "ed25519" など
   certificate: Option<Base64>,
-  issued_to: Option<Str>,
+  issued_to: Option<string>,
   valid_until: Option<Timestamp>,
 }
 

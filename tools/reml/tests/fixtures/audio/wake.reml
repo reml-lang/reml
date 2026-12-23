@@ -12,7 +12,7 @@ fn message(event: AudioNotice) -> Msg =
   | .Ended -> .Done
   | _ -> .Other
 
-fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>) -> Result<int, AudioError> {
+fn drive(s: &write AudioSession, win: &Window, events: &EventStream<GuiEvent>) -> Result<int, AudioError> {
   try let blank = Sound.render_wav(s, Sound.frames(480))
   try let clip = Sound.decode(s, blank.wav)
   try Sound.connect_output(s)

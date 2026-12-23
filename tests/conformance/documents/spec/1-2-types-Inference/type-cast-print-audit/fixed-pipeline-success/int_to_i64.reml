@@ -1,8 +1,8 @@
 module SpecAudit.TypeCastPrint.FixedPipeline.IntToI64
 
-fn main() -> Int {
+fn main() -> int {
   let n = 42
-  let widened = n as Int64
+  let widened = n as i64
   let _ = println(format("{}", widened))
   0
 }

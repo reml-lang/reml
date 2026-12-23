@@ -16,7 +16,7 @@ type CliSummary = {
   started_at: Timestamp,
   finished_at: Timestamp,
   artifact: Option<Path>,
-  stats: Map<Str, Json>,
+  stats: Map<string, Json>,
 }
 
 enum CliCommand = Build | Test | Fmt | Check | Publish | New

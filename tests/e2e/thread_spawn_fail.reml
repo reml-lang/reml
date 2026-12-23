@@ -4,12 +4,12 @@ module tooling.e2e.thread_spawn_fail
 pub type Fiber<T>
 
 effect Thread : fiber {
-  operation spawn : (fn() -> Int) -> Fiber<Int>
+  operation spawn : (fn() -> int) -> Fiber<int>
   operation yield : Unit -> Unit
-  operation join : Fiber<Int> -> Int
+  operation join : Fiber<int> -> int
 }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let _ = perform Thread.spawn(|| 1)
   0
 }

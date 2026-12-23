@@ -3,7 +3,7 @@ module Runtime.Smoke.StdParseUnsupportedRecoveryS1
 use std.parse as Parse
 use std.collections.list as List
 
-fn bracketed() -> Parser<Str> {
+fn bracketed() -> Parser<string> {
   Parse.do_notation(|bind| {
     let _open = bind(Parse.string("["))
     let body = bind(Parse.string("ok"))
@@ -12,7 +12,7 @@ fn bracketed() -> Parser<Str> {
   })
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let char_ok = match Parse.run(Parse.char('λ'), "λ", config).value with
     | Some('λ') -> true

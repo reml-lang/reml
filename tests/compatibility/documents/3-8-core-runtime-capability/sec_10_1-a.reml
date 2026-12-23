@@ -1,9 +1,9 @@
-pub type RuntimeBridgeId = Str
+pub type RuntimeBridgeId = string
 
-pub type RuntimeBridgeRegistry = Int
-pub type RuntimeBridgeDescriptor = Int
-pub type RuntimeBridgeError = Int
-pub type RuntimeBridgeHandle = Int
+pub type RuntimeBridgeRegistry = int
+pub type RuntimeBridgeDescriptor = int
+pub type RuntimeBridgeError = int
+pub type RuntimeBridgeHandle = int
 
 fn runtime_bridge_registry() -> RuntimeBridgeRegistry                     // `effect {runtime}`
 fn register_bridge(descriptor: RuntimeBridgeDescriptor) -> Result<(), RuntimeBridgeError> // `effect {runtime}`

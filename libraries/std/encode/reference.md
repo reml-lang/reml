@@ -662,12 +662,12 @@ pub type JsonLimits = {
 
 fn std.encode.base64.decode(text: string, options: Base64Options = Base64Options.standard()) -> Result<bytes, DecodeError>
 fn std.encode.base64.encode(bytes: bytes, options: Base64Options = Base64Options.standard()) -> string
-fn std.encode.binary.read<T: BinaryDecode, R: Reader>(reader: &mut R, endian: Endian) -> Result<T, DecodeError> !{io}
-fn std.encode.binary.write<T: BinaryEncode, W: Writer>(writer: &mut W, value: T, endian: Endian) -> Result<(), EncodeError> !{io}
+fn std.encode.binary.read<T: BinaryDecode, R: Reader>(reader: &write R, endian: Endian) -> Result<T, DecodeError> !{io}
+fn std.encode.binary.write<T: BinaryEncode, W: Writer>(writer: &write W, value: T, endian: Endian) -> Result<(), EncodeError> !{io}
 fn std.encode.csv.reader(reader: Reader, options: CsvOptions = CsvOptions.default()) -> CsvReader
 fn std.encode.csv.reader_with_mode(reader: Reader, options: CsvOptions, mode: CsvReadMode) -> CsvReader
-fn std.encode.csv.read_record(reader: &mut CsvReader) -> Result<Option<List<string>>, CsvReadError> !{io, io.blocking, mut}
-fn std.encode.csv.write_record<W: Writer>(writer: &mut W, fields: Iter<string>, options: CsvOptions = CsvOptions.default()) -> Result<(), EncodeError> !{io}
+fn std.encode.csv.read_record(reader: &write CsvReader) -> Result<Option<List<string>>, CsvReadError> !{io, io.blocking, write}
+fn std.encode.csv.write_record<W: Writer>(writer: &write W, fields: Iter<string>, options: CsvOptions = CsvOptions.default()) -> Result<(), EncodeError> !{io}
 fn std.encode.hex.decode(text: string) -> Result<bytes, DecodeError>
 fn std.encode.hex.encode(bytes: bytes, case: LetterCase = LetterCase.Lower) -> string
 fn std.encode.json.decode<T: JsonDecode>(text: string, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<T, DecodeError>
@@ -675,8 +675,8 @@ fn std.encode.json.decoder<T: JsonDecode>(options: JsonDecodeOptions = JsonDecod
 fn std.encode.json.encode<T: JsonEncode>(value: T, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<string, EncodeError>
 fn std.encode.json.encoder<T: JsonEncode>(options: JsonWriteOptions = JsonWriteOptions.compact()) -> JsonEncoder<T>
 fn std.encode.json.parse(text: string, limits: JsonLimits = JsonLimits.safe()) -> Result<Json, DecodeError>
-fn std.encode.json.read<T: JsonDecode, R: Reader>(reader: &mut R, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<T, DecodeError> !{io}
-fn std.encode.json.write<T: JsonEncode, W: Writer>(writer: &mut W, value: T, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<(), EncodeError> !{io}
+fn std.encode.json.read<T: JsonDecode, R: Reader>(reader: &write R, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<T, DecodeError> !{io}
+fn std.encode.json.write<T: JsonEncode, W: Writer>(writer: &write W, value: T, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<(), EncodeError> !{io}
 ```
 
 **options の既定値。** 次の表は、各 factory が定める意味上の既定値を示す。

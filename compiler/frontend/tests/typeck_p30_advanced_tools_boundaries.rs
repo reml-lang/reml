@@ -19,7 +19,7 @@ fn tools_test_accepts_qualified_functions_and_typed_cases() {
 use std.parse as Parse
 use std.tools.test as Test
 
-fn render(value: Int) -> Str {
+fn render(value: int) -> string {
   if value == 1 then "1" else "other"
 }
 

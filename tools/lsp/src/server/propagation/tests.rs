@@ -77,7 +77,7 @@ fn nested_callbacks_identify_the_innermost_parameter() {
 
 #[test]
 fn callback_boundary_and_delayed_work() {
-    let source = "fn run(f: (int) -> Result<int, int>) -> Result<int, int> = f(1)\nfn f() -> Result<int, int> = run() with |v| { return Ok(v) }";
+    let source = "fn run(f: (int) -> Result<int, int>) -> Result<int, int> = f(1)\nfn f() -> Result<int, int> = run() <| |v| { return Ok(v) }";
     let (detail, _) = inspect(source, "return");
     assert!(
         detail.contains("コールバック") && detail.contains("run") && detail.contains("Result"),

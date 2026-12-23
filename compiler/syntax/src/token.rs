@@ -83,8 +83,6 @@ pub enum TokenKind {
     KeywordConst,
     /// The `comptime` keyword.
     KeywordComptime,
-    /// The `mut` keyword.
-    KeywordMut,
     /// The `move` keyword.
     KeywordMove,
     /// The `fn` keyword.
@@ -312,7 +310,6 @@ impl TokenKind {
             KeywordVar => "var",
             KeywordConst => "const",
             KeywordComptime => "comptime",
-            KeywordMut => "mut",
             KeywordMove => "move",
             KeywordFn => "fn",
             KeywordTest => "test",

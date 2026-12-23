@@ -7,7 +7,7 @@ use std::{
 };
 use tempfile::tempdir;
 fn run(root: &Path, options: &[&str]) -> Output {
-    fs::write(root.join("main.reml"), "fn main() -> Int64 { 42 }").unwrap();
+    fs::write(root.join("main.reml"), "fn main() -> i64 { 42 }").unwrap();
     Command::new(env!("CARGO_BIN_EXE_reml_frontend"))
         .current_dir(root)
         .args([

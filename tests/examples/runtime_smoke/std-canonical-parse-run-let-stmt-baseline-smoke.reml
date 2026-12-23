@@ -8,23 +8,23 @@ let sc =
     .or(Parse.comment_block("/*", "*/", true))
     |> Parse.skip_many
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   Parse.symbol(sc, text)
 }
 
-fn kw(text: Str) -> Parser<()> {
+fn kw(text: string) -> Parser<()> {
   Parse.keyword(sc, text)
 }
 
-fn ident() -> Parser<Str> {
+fn ident() -> Parser<string> {
   Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
 }
 
-fn number() -> Parser<Str> {
+fn number() -> Parser<string> {
   Parse.token(Parse.int10(), sc).map(|pair| pair.0)
 }
 
-let let_stmt: Parser<Str> =
+let let_stmt: Parser<string> =
   Parse.rule(
     "let_stmt",
     kw("let")
@@ -34,7 +34,7 @@ let let_stmt: Parser<Str> =
       .map(|parts| parts.1)
   )
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-let-stmt-baseline] start")
   let input = "let answer = 42\n"
   let result = Parse.run(let_stmt, input, Parse.run_config.default())

@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Diagnostics.F01
 
 use builtin.std.system.diagnostics
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[diagnostics-f01] start")
   let _ = println("[diagnostics-f01] expect arity mismatch at std.system.diagnostics.emit()")
   let _ = std.system.diagnostics.emit()

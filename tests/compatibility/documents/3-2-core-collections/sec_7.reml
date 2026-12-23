@@ -1,17 +1,17 @@
 use std.collections.iter as Iter
 
 fn parse_all<C>(
-  items: Iter<Str>,
-  parse_item: (Str) -> Result<Int, Diagnostic>,
+  items: Iter<string>,
+  parse_item: (string) -> Result<int, Diagnostic>,
   builder: C,
 ) -> Result<
-  CollectOutcome<List<Int>>,
+  CollectOutcome<List<int>>,
   CollectFailure<TryCollectError<
     Diagnostic,
-    via(Collector<Int, CollectOutcome<List<Int>>> for C)::Error
+    via(Collector<int, CollectOutcome<List<int>>> for C)::Error
   >>
 >
-where C: Collector<Int, CollectOutcome<List<Int>>> {
+where C: Collector<int, CollectOutcome<List<int>>> {
   items
     |> Iter.map(parse_item)
     |> Iter.try_collect(builder)

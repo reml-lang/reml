@@ -273,7 +273,7 @@ mod original {
 
     /// Checks whether the keyword depends on context.
     fn is_contextual_keyword_literal(literal: &str) -> bool {
-        matches!(literal, "mut" | "self" | "operation" | "pattern")
+        matches!(literal, "self" | "operation" | "pattern")
     }
 
     /// Checks whether the spelling is reserved.
@@ -289,7 +289,6 @@ mod original {
                 | "let"
                 | "var"
                 | "const"
-                | "mut"
                 | "move"
                 | "fn"
                 | "type"
@@ -532,7 +531,6 @@ fn reserved_keyword_matrix_keeps_contextual_exceptions_decl_heads_and_lexeme_fal
         TokenKind::KeywordLet,
         TokenKind::KeywordVar,
         TokenKind::KeywordConst,
-        TokenKind::KeywordMut,
         TokenKind::KeywordMove,
         TokenKind::KeywordFn,
         TokenKind::KeywordTest,
@@ -650,7 +648,7 @@ fn reserved_keyword_matrix_keeps_contextual_exceptions_decl_heads_and_lexeme_fal
                 Some("test"),
                 Some("expect"),
                 Some("require"),
-                Some("mut"),
+                Some("write"),
                 Some("operation"),
                 Some("pattern"),
                 Some("self"),
@@ -691,7 +689,6 @@ fn static_and_generic_windows_keep_owner_boundary_angle_priority_and_full_diagno
         TokenKind::KeywordLet,
         TokenKind::KeywordVar,
         TokenKind::KeywordConst,
-        TokenKind::KeywordMut,
         TokenKind::KeywordMove,
         TokenKind::KeywordFn,
         TokenKind::KeywordTest,

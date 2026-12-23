@@ -1,9 +1,9 @@
 module Helper
 
 pub fn identity<T>(value: T) -> T { value }
-pub fn choose<T>(flag: Bool, yes: T, no: T) -> T {
+pub fn choose<T>(flag: bool, yes: T, no: T) -> T {
   if flag { yes } else { no }
 }
-pub fn repeat<T>(count: Int64, value: T) -> T {
+pub fn repeat<T>(count: i64, value: T) -> T {
   if count == 0 { value } else { repeat(count - 1, value) }
 }

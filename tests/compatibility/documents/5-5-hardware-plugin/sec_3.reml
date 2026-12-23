@@ -1,6 +1,6 @@
 pub type HardwareError = {
   kind: HardwareErrorKind,
-  message: Str,
+  message: string,
 }
 
 pub enum HardwareErrorKind = Unsupported | PermissionDenied | InvalidNode | OperationFailed

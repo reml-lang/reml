@@ -5,9 +5,9 @@ pub type VmState<Value> = {
   frames: List<CallFrame>,
 }
 
-pub type CallFrame = { ip: Int }
+pub type CallFrame = { ip: int }
 
-pub type VmError = { kind: VmErrorKind, message: Str }
+pub type VmError = { kind: VmErrorKind, message: string }
 
 pub enum VmErrorKind =
   | Halted
@@ -15,7 +15,7 @@ pub enum VmErrorKind =
   | StackUnderflow
   | RuntimeFailure
 
-enum Op = | Push(Int) | Add | Halt
+enum Op = | Push(int) | Add | Halt
 
 fn exec_op<Value>(state: VmState<Value>, op: Op) -> Result<VmState<Value>, VmError> = todo
 

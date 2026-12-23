@@ -4,12 +4,12 @@ use package(Sound).sound as Sound
 fn on_error(e: AudioError) -> int =
   if e.kind == AudioErrorKind.StaleId then 3 else 4
 
-fn send(s: &mut AudioSession, current: Sound.Capture, action: Sound.RecordingAction)
+fn send(s: &write AudioSession, current: Sound.Capture, action: Sound.RecordingAction)
     -> (Sound.Capture, Option<int>) =
   Sound.capture_event(s, current, action, on_level: |level| 1, on_finish: |take| 2,
     on_cancel: 0, on_error: on_error)
 
-fn exercise(s: &mut AudioSession) -> Result<int, AudioError> {
+fn exercise(s: &write AudioSession) -> Result<int, AudioError> {
   let first = Sound.capture(s, Sound.frames(240000))
   let (cancelled, msg) = send(s, first, .Discard)
   if msg != Some(0) || Sound.listening(cancelled) then return Ok(1)

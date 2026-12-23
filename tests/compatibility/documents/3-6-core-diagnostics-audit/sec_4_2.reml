@@ -6,11 +6,11 @@ fn security_audit(event: SecurityEvent, sink: AuditSink) -> Result<(), AuditErro
 
 pub type SecurityEvent = {
   event_type: SecurityEventType,
-  user_id: Option<Str>,
-  resource: Option<Str>,
+  user_id: Option<string>,
+  resource: Option<string>,
   outcome: SecurityOutcome,
   timestamp: Timestamp,
 }
 
 pub enum SecurityEventType = Login | Logout | DataAccess | PermissionChange | ConfigModification
-pub enum SecurityOutcome = Success | Failure(Str) | Suspicious(Str)
+pub enum SecurityOutcome = Success | Failure(string) | Suspicious(string)

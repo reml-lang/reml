@@ -301,7 +301,7 @@ fn fixed_array_map_rejects_invalid_types() {
         ),
         (
             "callback",
-            "let _ = Array.map([1, 2], |value: char| value)",
+            "let _ = Array.map([1, 2], fn(value: char) = value)",
             "type.mismatch",
         ),
         (
@@ -518,7 +518,7 @@ fn integral_image_rejects_invalid_borrows_and_fixed_matrix_writes() {
             "ownership.storage.borrow_escape",
         ),
         (
-            "fn f(image: &Image) { let read = |i: int| image.sums[i] }",
+            "fn f(image: &Image) { let read = fn(i: int) = image.sums[i] }",
             "ownership.storage.borrow_escape",
         ),
         (
@@ -1230,7 +1230,7 @@ fn loop_value_diagnostics_use_the_innermost_target() {
         ),
         (
             2,
-            "fn main() { loop { let stop = |arg: int| { break arg }; break } }",
+            "fn main() { loop { let stop = fn(arg: int) { break arg }; break } }",
             "language.control_flow.loop_required",
         ),
     ] {
@@ -1753,9 +1753,9 @@ fn mark(name: string, value: int) -> int {
 }
 fn main() -> int {
   let pan = 4
-  let changed = base() with { z: mark("先", 9), pan, a: mark("後", 2) }
+  let changed = { ..base(), z: mark("先", 9), pan, a: mark("後", 2) }
   assert(changed.a == 2 && changed.z == 9 && changed.pan == pan)
-  assert((changed with { pan }).pan == (changed with { pan: pan }).pan)
+  assert(({ ..changed, pan }).pan == ({ ..changed, pan: pan }).pan)
   let twice = actions(2, false)
   assert(len(twice) == 3 && twice[2] == Action.Duck(.Music))
   assert(twice[0] == twice[1])
@@ -2229,13 +2229,13 @@ fn generic_returns_keep_boxed_arguments_alive() {
         r#"
 fn identity<T>(value: T) -> T = value
 
-fn choose<T>(condition: Bool, left: T, right: T) -> T {
+fn choose<T>(condition: bool, left: T, right: T) -> T {
   let copy = left
   if condition { return copy; }
   identity(right)
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   if choose(true, true, false) {
     choose(false, 0, 19) + choose(true, 23, 0)
   } else {
@@ -2294,22 +2294,22 @@ fn json_number_rejects_nonfinite_values_at_construction() {
         (
             r#"let _ = println(JsonApi.stringify(Some(JsonApi.number(1.0))))
   let _ = println(JsonApi.stringify(Some(JsonApi.null())))
-  let largest: UInt = 18446744073709551615
+  let largest: uint = 18446744073709551615
   let _ = println(JsonApi.stringify(Some(JsonApi.number(largest))))
-  let construct: (UInt) -> Json = JsonApi.number
+  let construct: (uint) -> Json = JsonApi.number
   let _ = println(JsonApi.stringify(Some(construct(largest))))"#,
             Ok("1.0\nnull\n18446744073709551615\n18446744073709551615\ncleanup\n"),
         ),
         ("let _ = JsonApi.number(1.0 / zero)", Err("cleanup\n")),
         (
-            "let construct: (Float) -> Json = JsonApi.number\n  let _ = construct(zero / zero)",
+            "let construct: (float) -> Json = JsonApi.number\n  let _ = construct(zero / zero)",
             Err("cleanup\n"),
         ),
     ] {
         std::fs::write(
             &source,
             format!(
-                "use std.encode.json as JsonApi\nfn main() -> Int {{\n  defer {{ let _ = println(\"cleanup\") }}\n  let zero = 0.0\n  {input}\n  42\n}}"
+                "use std.encode.json as JsonApi\nfn main() -> int {{\n  defer {{ let _ = println(\"cleanup\") }}\n  let zero = 0.0\n  {input}\n  42\n}}"
             ),
         )
         .expect("write JSON number fixture");
@@ -2357,7 +2357,7 @@ use std.net.http as Http
 use std.net.url as UrlApi
 use std.text as Text
 
-fn main() -> Int !{net} {
+fn main() -> int !{net} {
   match UrlApi.parse("http://127.0.0.1:1/") {
   | Err(_) -> 6
   | Ok(url) -> {

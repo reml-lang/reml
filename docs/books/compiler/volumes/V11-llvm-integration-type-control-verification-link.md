@@ -9,7 +9,7 @@ V10では、コンパイル済み成果物をどのengineへ渡し、実行結�
 題材には、概念上次の関数を使います。
 
 ```reml
-fn classify(x: Int) -> Int {
+fn classify(x: int) -> int {
   let y = if x > 0 { x + 1 } else { 0 }
   match y { 0 => 10, n => n * 2 }
 }

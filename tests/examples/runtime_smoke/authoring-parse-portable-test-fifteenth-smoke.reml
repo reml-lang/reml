@@ -4,7 +4,7 @@ module Runtime.Smoke.AuthoringParsePortableTestFifteenth
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let limits = Parse.parse_limits.new(4096, 64, 64, 64, 64)
   let collect = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 8)
   let collect_one = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 1)

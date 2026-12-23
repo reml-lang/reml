@@ -154,7 +154,7 @@ impl<T: Copy> EffectfulCell<T> {
     ///
     /// - The inner `Cell` stores a copy of `value`.
     /// - There is no borrow of the input after the call.
-    /// - Adds the `mut` and `cell` effect tags.
+    /// - Adds the `write` and `cell` effect tags.
     pub fn set(&self, value: T) {
         self.record_cell_effect();
         self.cell.set(value);
@@ -165,7 +165,7 @@ impl<T: Copy> EffectfulCell<T> {
     /// # Notes
     ///
     /// - Returns a copy of the previous value.
-    /// - Adds the `mut` and `cell` effect tags, as `set` does.
+    /// - Adds the `write` and `cell` effect tags, as `set` does.
     pub fn replace(&self, value: T) -> T {
         self.record_cell_effect();
         self.cell.replace(value)
@@ -241,7 +241,7 @@ mod tests {
         let labels = cell.effect_labels();
         assert!(
             labels.mutating,
-            "Cell.set / replace は effect {{mut}} を記録する"
+            "Cell.set / replace は effect {{write}} を記録する"
         );
         assert!(
             labels.cell,

@@ -1,7 +1,7 @@
 module Profiles.SystemImageIo
 use package(MediaProfile).profile.media as Media
 
-fn check_frame(frames: List<MediaFrame>) -> Bool {
+fn check_frame(frames: List<MediaFrame>) -> bool {
   match std.collections.list.head(frames) with
     | Some(frame) -> {
         std.collections.list.len(frames) == 1 &&
@@ -13,7 +13,7 @@ fn check_frame(frames: List<MediaFrame>) -> Bool {
     | None -> false
 }
 
-fn decode_png(opened: MediaDecoder, prefix: Bytes, suffix: Bytes, full: Bytes) -> Bool {
+fn decode_png(opened: MediaDecoder, prefix: bytes, suffix: bytes, full: bytes) -> bool {
   var decoder = opened
   let buffered = match Media.decode(decoder, prefix) with
     | Ok(frames) -> std.collections.list.is_empty(frames)
@@ -32,7 +32,7 @@ fn decode_png(opened: MediaDecoder, prefix: Bytes, suffix: Bytes, full: Bytes) -
     | _ -> false
 }
 
-fn accepts_png(format: MediaFormat) -> Bool {
+fn accepts_png(format: MediaFormat) -> bool {
   let options: DecoderOptions = { max_input_bytes: 77, max_frames_per_call: 1 }
   let prefix = std.encode.hex.decode("89504e470d0a1a0a")
   let suffix = std.encode.hex.decode("0000000d494844520000000200000002080600000072b60d240000001449444154789c63f8cfc0f01f0c81341030340000474b087913f160d00000000049454e44ae426082")
@@ -55,14 +55,14 @@ fn accepts_png(format: MediaFormat) -> Bool {
     | _ -> false
 }
 
-fn has_no_echo() -> Bool {
+fn has_no_echo() -> bool {
   let echo: MediaFormat = { mime_type: "application/octet-stream", codec: "reml.media.echo/1" }
   match Media.decoders(echo) with
     | Ok(infos) -> std.collections.list.is_empty(infos)
     | Err(_) -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let png: MediaFormat = { mime_type: "image/png", codec: "png" }
   match Media.decoders(png) with
     | Err(error) -> {

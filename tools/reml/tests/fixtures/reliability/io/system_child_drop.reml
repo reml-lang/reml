@@ -1,15 +1,15 @@
-fn shell(script: Str) -> Result<Child, ProcessError> {
+fn shell(script: string) -> Result<Child, ProcessError> {
   let command = std.system.process.command(std.path.from_string("/bin/sh"))
   std.system.process.spawn(std.system.process.arg(std.system.process.arg(command, "-c"), script))
 }
 
-fn release_child() -> Bool {
+fn release_child() -> bool {
   match shell("i=0; while [ ! -e \"$REML_N100_DROP_DIR/finish\" ]; do i=$((i+1)); [ \"$i\" -lt 300 ] || exit 1; /bin/sleep 0.01; done; : > \"$REML_N100_DROP_DIR/finished\"") with
   | Err(_) -> false
   | Ok(_) -> true
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   if release_child() {
     match shell(": > \"$REML_N100_DROP_DIR/finish\"; i=0; while [ ! -e \"$REML_N100_DROP_DIR/finished\" ]; do i=$((i+1)); [ \"$i\" -lt 300 ] || exit 1; /bin/sleep 0.01; done; : > \"$REML_N100_DROP_DIR/observed\"") with
     | Err(_) -> 2

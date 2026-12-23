@@ -2,4 +2,4 @@ module Session.Platform.Clock
 
 use std.text as Text
 
-fn clock_kind() -> Int = 1
+fn clock_kind() -> int = 1

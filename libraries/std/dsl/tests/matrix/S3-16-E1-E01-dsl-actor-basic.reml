@@ -13,26 +13,26 @@ type ActorErrorKind =
   | MailboxUnavailable
   | RuntimeFailure
 
-type ActorError = { kind: ActorErrorKind, message: Str }
+type ActorError = { kind: ActorErrorKind, message: string }
 
 type ActorDefinition = {
-  name: Str,
-  on_message: fn(Str) -> Result<Int, ActorError>,
+  name: string,
+  on_message: fn(string) -> Result<int, ActorError>,
 }
 
-type SupervisorSpec = { policy: Str }
+type SupervisorSpec = { policy: string }
 
 type SupervisionBridge = { policy: SupervisorSpec }
 
 type MailboxBridge = {
-  send: fn(Str) -> Result<Int, ActorError>,
+  send: fn(string) -> Result<int, ActorError>,
 }
 
-type ActorSystem = { name: Str }
+type ActorSystem = { name: string }
 
-fn mailbox_send(_message: Str) -> Result<Int, ActorError> = Ok(1)
+fn mailbox_send(_message: string) -> Result<int, ActorError> = Ok(1)
 
-fn on_message(_msg: Str) -> Result<Int, ActorError> = Ok(1)
+fn on_message(_msg: string) -> Result<int, ActorError> = Ok(1)
 
 fn Actor.spawn(
   _system: ActorSystem,
@@ -43,7 +43,7 @@ fn Actor.spawn(
   | Ok(_) -> Ok({ send: mailbox_send })
   | Err(err) -> Err(err)
 
-fn main() -> Int {
+fn main() -> int {
   match Actor.spawn({ name: "local" }, { name: "Echo", on_message: on_message }, None) with
   | Ok(_mailbox) -> 1
   | Err(_err) -> 0

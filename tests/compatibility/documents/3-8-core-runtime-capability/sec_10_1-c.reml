@@ -1,20 +1,20 @@
-pub type RuntimeBridgeId = Str
-pub type CapabilityId = Str
-pub type StageRequirement = Str
-pub type StageId = Str
-pub type Text = Str
+pub type RuntimeBridgeId = string
+pub type CapabilityId = string
+pub type StageRequirement = string
+pub type StageId = string
+pub type Text = string
 
 pub type RuntimeBridgeAuditSpec = {
-  audit_domain: Str,                  // 例: "bridge.reload"
-  mandatory_events: Set<Str>,         // 例: {"bridge.reload", "bridge.rollback"}
-  requires_audit_effect: Bool,
-  rollout_checklist: List<Str>,
+  audit_domain: string,                  // 例: "bridge.reload"
+  mandatory_events: Set<string>,         // 例: {"bridge.reload", "bridge.rollback"}
+  requires_audit_effect: bool,
+  rollout_checklist: List<string>,
 }
 
 pub enum RuntimeBridgeError =
   | AlreadyRegistered { id: RuntimeBridgeId }
   | CapabilityViolation { id: RuntimeBridgeId, capability: CapabilityId, required_stage: StageRequirement, actual_stage: StageId }
-  | TargetMismatch { id: RuntimeBridgeId, requested: Str, detected: Str }
+  | TargetMismatch { id: RuntimeBridgeId, requested: string, detected: string }
   | StageViolation { id: RuntimeBridgeId, required: StageRequirement, actual: StageId }
   | ReloadUnsupported { id: RuntimeBridgeId }
-  | ReloadFailure { id: RuntimeBridgeId, detail: Option<Str> }
+  | ReloadFailure { id: RuntimeBridgeId, detail: Option<string> }

@@ -1,6 +1,6 @@
 @pure
 @no_panic
-pub fn eval(expr: Expr) -> Result<Int64, Error> = try expr
+pub fn eval(expr: Expr) -> Result<i64, Error> = try expr
 
 impl Parser<T> {
   @inline

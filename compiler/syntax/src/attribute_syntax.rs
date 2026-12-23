@@ -1,33 +1,11 @@
 //! 編集中の未閉じの囲みも扱うため、字句列から属性名と外側の区切りをたどる。
 use crate::{lexer::lex_source, Span, Token, TokenKind as K};
 
-pub fn pattern_at(tokens: &[Token], mut at: usize) -> bool {
-    // 束縛名の直前がパターンの開始位置かを確認する。条件式の末尾の識別子や
-    // 直前の単独属性も @ の前に現れ得る。
-    while at >= 2 && tokens[at - 1].kind == K::Identifier {
-        match tokens[at - 2].kind {
-            K::At => at -= 2,
-            K::Bar
-            | K::KeywordLet
-            | K::KeywordVar
-            | K::KeywordFor
-            | K::KeywordWith
-            | K::LParen
-            | K::LBracket
-            | K::Comma
-            | K::Colon => return true,
-            _ => break,
-        }
-    }
-    false
-}
-
 /// 構文解析が既に報告した位置に限って、外側の区切りの直し方を返す。
 pub(crate) fn group_error(tokens: &[Token], offset: u32) -> Option<&'static str> {
     let index = tokens.partition_point(|t| t.span.start < offset);
     let at = tokens[..index].iter().rposition(|t| t.kind == K::At)?;
     if tokens.get(at + 1)?.kind != K::LBracket
-        || pattern_at(tokens, at)
         || !group_tokens(tokens, at + 1)
             .take_while(|&i| i <= index)
             .any(|i| i == index)
@@ -88,9 +66,6 @@ pub fn attribute_name(source: &str, offset: usize) -> Option<AttributeName<'_>> 
     let at = tokens
         .iter()
         .rposition(|t| t.kind == K::At && t.span.start as usize <= offset)?;
-    if pattern_at(tokens, at) {
-        return None;
-    }
     let grouped = tokens.get(at + 1).is_some_and(|t| t.kind == K::LBracket);
     let separator = if grouped {
         std::iter::once(at + 1)

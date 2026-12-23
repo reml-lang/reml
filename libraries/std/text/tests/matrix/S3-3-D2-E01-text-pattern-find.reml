@@ -9,24 +9,24 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Grapheme = Str
+type alias Grapheme = string
 type alias GraphemeSeq = List<Grapheme>
 
 type TextPattern =
-  | Literal(Str)
+  | Literal(string)
   | GraphemeSeq(GraphemeSeq)
 
-type alias UnicodeError = { message: Str }
-type alias ByteIndex = Int
-type alias GraphemeIndex = Int
+type alias UnicodeError = { message: string }
+type alias ByteIndex = int
+type alias GraphemeIndex = int
 
-fn find(str: Str, pat: TextPattern) -> Option<ByteIndex> =
+fn find(str: string, pat: TextPattern) -> Option<ByteIndex> =
   None
 
-fn find_grapheme(str: Str, pat: TextPattern) -> Option<GraphemeIndex> =
+fn find_grapheme(str: string, pat: TextPattern) -> Option<GraphemeIndex> =
   None
 
-fn replace(str: Str, pat: TextPattern, replacement: Str) -> Result<Str, UnicodeError> =
+fn replace(str: string, pat: TextPattern, replacement: string) -> Result<string, UnicodeError> =
   Ok(str)
 
 fn main() -> Option<ByteIndex> {

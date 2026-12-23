@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalNetUrlToText
 
 use std.net.url as Url
 
-fn main() -> Int {
+fn main() -> int {
   match Url.build({
     scheme: "HTTP",
     user_info: Some("user"),

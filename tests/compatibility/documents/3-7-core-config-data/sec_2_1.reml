@@ -13,15 +13,15 @@ fn estimate_migration_cost<T>(plan: MigrationPlan<T>) -> Result<MigrationCost, M
 pub type MigrationPlan = {
   steps: List<MigrationStep>,
   estimated_duration: Duration,
-  requires_downtime: Bool,
+  requires_downtime: bool,
   data_loss_risk: RiskLevel,
 }
 
 pub enum MigrationStep =
-  | AddField { name: Str, field: Field<T>, default: Option<T> }
-  | RemoveField { name: Str, backup_location: Option<Path> }
-  | RenameField { old_name: Str, new_name: Str }
-  | ChangeType { name: Str, old_type: TypeRef<T>, new_type: TypeRef<U>, converter: Option<(T) -> Result<U, ConversionError>> }
+  | AddField { name: string, field: Field<T>, default: Option<T> }
+  | RemoveField { name: string, backup_location: Option<Path> }
+  | RenameField { old_name: string, new_name: string }
+  | ChangeType { name: string, old_type: TypeRef<T>, new_type: TypeRef<U>, converter: Option<(T) -> Result<U, ConversionError>> }
   | ReorganizeData { strategy: ReorganizationStrategy }
 
 pub enum RiskLevel = None | Low | Medium | High | Critical

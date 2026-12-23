@@ -1,13 +1,13 @@
 use std.path as Path
 use std.collections.list as List
 
-fn is_absolute(text: Str, style: PathStyle) -> Bool {
+fn is_absolute(text: string, style: PathStyle) -> bool {
   match Path.parse_with_style(text, style) with
   | Ok(path) -> Path.is_absolute(path)
   | Err(_) -> false
 }
 
-fn normalized_matches_string(text: Str, style: PathStyle, expected: Str) -> Bool {
+fn normalized_matches_string(text: string, style: PathStyle, expected: string) -> bool {
   match (
     Path.parse_with_style(text, style),
     Path.normalize_path_str(text, style),
@@ -22,7 +22,7 @@ fn normalized_matches_string(text: Str, style: PathStyle, expected: Str) -> Bool
   | _ -> false
 }
 
-fn compatible_path_buf_operations() -> Bool {
+fn compatible_path_buf_operations() -> bool {
   match (
     Path.path_with_style("C:/workspace", PathStyle.Windows),
     Path.path_with_style("logs\\check.txt", PathStyle.Windows),
@@ -47,7 +47,7 @@ fn compatible_path_buf_operations() -> Bool {
   | _ -> false
 }
 
-fn resolve_formats() -> Bool {
+fn resolve_formats() -> bool {
   match (
     Path.parse_with_style("C:/workspace", PathStyle.Windows),
     Path.parse_with_style("logs/output.txt", PathStyle.Windows),
@@ -62,7 +62,7 @@ fn resolve_formats() -> Bool {
   | _ -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let text = "C:/Pictures"
   let native_ok = match Path.parse(text) with
     | Ok(path) -> Path.is_absolute(path) == is_absolute(text, Path.NATIVE)

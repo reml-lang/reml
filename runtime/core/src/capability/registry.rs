@@ -718,7 +718,7 @@ fn native_capability(id: &'static str, stage: StageId, effects: &[&str]) -> Capa
 /// Builds a registration handle for the collection capability for reference types.
 fn collections_ref_capability() -> CapabilityHandle {
     CapabilityHandle::Collections(CollectionsCapability::new(
-        descriptor("collections.ref", StageId::Stable, &["mem", "mut", "rc"]),
+        descriptor("collections.ref", StageId::Stable, &["mem", "write", "rc"]),
         CollectionsCapabilityMetadata {
             collector_effects: vec!["collector.effect.rc".into(), "collector.effect.mut".into()],
             tracks_mutation: true,

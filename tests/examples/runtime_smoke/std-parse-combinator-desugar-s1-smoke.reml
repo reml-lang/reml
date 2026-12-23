@@ -2,11 +2,11 @@ module Runtime.Smoke.StdParseCombinatorDesugarS1
 
 use std.parse as Parse
 
-fn has_value(result: ParseResult<Str>, expected: Str) -> Bool {
+fn has_value(result: ParseResult<string>, expected: string) -> bool {
   match result.value with | Some(value) -> value == expected | Option.None -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let between_ok = has_value(
     Parse.run(Parse.between(Parse.string("("), Parse.int10(), Parse.string(")")), "(42)", config),

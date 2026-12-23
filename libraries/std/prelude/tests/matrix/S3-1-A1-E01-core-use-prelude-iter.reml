@@ -8,23 +8,23 @@ type Option<T> =
   | None
 
 type Iter =
-  | Iter(values: List<Int>)
+  | Iter(values: List<int>)
 
-fn Option.is_some(value: Option<Int>) -> Bool =
+fn Option.is_some(value: Option<int>) -> bool =
   match value with
-    Some(_) -> true
-    Option.None -> false
+    | Some(_) -> true
+    | Option.None -> false
 
-fn Iter.from_list(values: List<Int>) -> Iter = Iter(values)
+fn Iter.from_list(values: List<int>) -> Iter = Iter(values)
 
-fn std.collections.iter.fold(iter: Iter, init: Int, f: (Int, Int) -> Int) -> Int =
+fn std.collections.iter.fold(iter: Iter, init: int, f: (int, int) -> int) -> int =
   match iter with
-    Iter(_) -> f(init, 0)
+    | Iter(_) -> f(init, 0)
 
-fn add(acc: Int, x: Int) -> Int = acc + x
+fn add(acc: int, x: int) -> int = acc + x
 
-fn main() -> Int {
-  let xs: List<Int> = [1, 2, 3,]
+fn main() -> int {
+  let xs: List<int> = [1, 2, 3,]
   let total = xs
     |> Iter.from_list
     |> std.collections.iter.fold(0, add)

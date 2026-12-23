@@ -86,7 +86,7 @@ fn execution_graph_carrier_survives_typed_ast_to_mir_lowering() {
         .runtime_capabilities(vec![RuntimeCapability::new("audit", StageId::beta())])
         .build();
     let report = typecheck_source_with_config(
-        "fn source() -> Int !{audit} = 1\nfn make() -> ExecutionGraph<Unit, Int> = std.concurrency.plan.flow(source)\nfn execute(options: PlanRunOptions) -> Result<Int, ExecutionGraphError> = std.concurrency.plan.run(make(), (), options)",
+        "fn source() -> int !{audit} = 1\nfn make() -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(source)\nfn execute(options: PlanRunOptions) -> Result<int, ExecutionGraphError> = std.concurrency.plan.run(make(), (), options)",
         &config,
     );
     assert!(
@@ -150,7 +150,7 @@ fn execution_graph_carrier_survives_typed_ast_to_mir_lowering() {
 
 #[test]
 fn execution_graph_run_rejects_pure_contexts_and_missing_capabilities() {
-    let source = "fn source() -> Int !{audit} = 1\nfn make() -> ExecutionGraph<Unit, Int> = std.concurrency.plan.flow(source)\n@pure\nfn execute(options: PlanRunOptions) -> Result<Int, ExecutionGraphError> = std.concurrency.plan.run(make(), (), options)";
+    let source = "fn source() -> int !{audit} = 1\nfn make() -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(source)\n@pure\nfn execute(options: PlanRunOptions) -> Result<int, ExecutionGraphError> = std.concurrency.plan.run(make(), (), options)";
     let report = typecheck_source(source);
     assert!(
         report.violations.iter().any(|violation| {
@@ -181,7 +181,7 @@ fn execution_graph_run_requires_capabilities_even_at_a_sufficient_stage() {
         })
         .build();
     let report = typecheck_source_with_config(
-        "fn source() -> Int !{audit} = 1\nfn make() -> ExecutionGraph<Unit, Int> = std.concurrency.plan.flow(source)\nfn execute(options: PlanRunOptions) -> Result<Int, ExecutionGraphError> = std.concurrency.plan.run(make(), (), options)",
+        "fn source() -> int !{audit} = 1\nfn make() -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(source)\nfn execute(options: PlanRunOptions) -> Result<int, ExecutionGraphError> = std.concurrency.plan.run(make(), (), options)",
         &config,
     );
     assert!(report.violations.iter().any(|violation| {
@@ -192,7 +192,7 @@ fn execution_graph_run_requires_capabilities_even_at_a_sufficient_stage() {
 #[test]
 fn execution_graph_api_chain_lowers_to_a_mir_dag_with_resolved_callables() {
     let report = typecheck_source(
-        "fn source() -> Int = 40\nfn sink(value: Int) -> Int = value + 2\nfn make() -> ExecutionGraph<Unit, Int> = std.concurrency.plan.then_step(std.concurrency.plan.flow(source), sink)",
+        "fn source() -> int = 40\nfn sink(value: int) -> int = value + 2\nfn make() -> ExecutionGraph<Unit, int> = std.concurrency.plan.then_step(std.concurrency.plan.flow(source), sink)",
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
     let graph = report
@@ -217,7 +217,7 @@ fn execution_graph_api_chain_lowers_to_a_mir_dag_with_resolved_callables() {
 #[test]
 fn piped_execution_graph_retains_each_stage_once() {
     let report = typecheck_source(
-        "fn source() -> Int = 40\nfn step(value: Int) -> Int = value + 1\nfn make() -> ExecutionGraph<Unit, Int> = std.concurrency.plan.flow(source) |> std.concurrency.plan.then_step(step) |> std.concurrency.plan.then_step(step)",
+        "fn source() -> int = 40\nfn step(value: int) -> int = value + 1\nfn make() -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(source) |> std.concurrency.plan.then_step(step) |> std.concurrency.plan.then_step(step)",
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
     assert_eq!(report.mir.execution_graphs.len(), 1);
@@ -234,7 +234,7 @@ fn piped_execution_graph_retains_each_stage_once() {
 #[test]
 fn only_stable_std_api_ids_trigger_execution_graph_lowering() {
     let report = typecheck_source(
-        "fn source() -> Int = 1\nfn flow(callback: () -> Int) -> Int = callback()\nfn main() -> Int = flow(source)",
+        "fn source() -> int = 1\nfn flow(callback: () -> int) -> int = callback()\nfn main() -> int = flow(source)",
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
     assert!(report.typed_module.execution_graphs.is_empty());
@@ -244,7 +244,7 @@ fn only_stable_std_api_ids_trigger_execution_graph_lowering() {
 #[test]
 fn execution_graph_builder_api_infers_result_and_typed_handles() {
     let report = typecheck_source(
-        "fn source() -> Int = 1\nfn add(builder: PlanBuilder<Unit>) -> Result<(PlanBuilder<Unit>, PlanNode, OutputPort<Int>), ExecutionGraphDefinitionError> = std.concurrency.plan.builder.add_source(builder, source)",
+        "fn source() -> int = 1\nfn add(builder: PlanBuilder<Unit>) -> Result<(PlanBuilder<Unit>, PlanNode, OutputPort<int>), ExecutionGraphDefinitionError> = std.concurrency.plan.builder.add_source(builder, source)",
     );
     assert!(
         report.is_success(),
@@ -318,7 +318,7 @@ fn assert_plan_violation(source: &str, expected: &str) -> reml_frontend::Span {
 
 #[test]
 fn execution_graph_builder_rejects_zero_capacity_at_the_connection() {
-    let source = "fn source() -> Int = 1\nfn step(value: Int) -> Int = value\nfn bad() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, step_input, 0 as UInt32)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}";
+    let source = "fn source() -> int = 1\nfn step(value: int) -> int = value\nfn bad() -> Result<ExecutionGraph<Unit, int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, step_input, 0 as u32)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}";
     let span = assert_plan_violation(source, "plan.capacity.invalid");
     let connect = source.find("std.concurrency.plan.builder.connect").unwrap() as u32;
     assert!(span.start <= connect && connect < span.end);
@@ -326,35 +326,35 @@ fn execution_graph_builder_rejects_zero_capacity_at_the_connection() {
 
 #[test]
 fn execution_graph_builder_rejects_handles_from_other_graphs() {
-    let source = "fn source() -> Int = 1\nfn step(value: Int) -> Int = value\nfn bad() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {\n  let (left, left_input) = std.concurrency.plan.builder.create()\n  let (left, source_node, source_output) = try std.concurrency.plan.builder.add_source(left, source)\n  let (right, right_input) = std.concurrency.plan.builder.create()\n  let (right, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(right, step)\n  let right = try std.concurrency.plan.builder.connect(right, source_output, step_input)\n  std.concurrency.plan.builder.finish(right, step_output)\n}";
+    let source = "fn source() -> int = 1\nfn step(value: int) -> int = value\nfn bad() -> Result<ExecutionGraph<Unit, int>, ExecutionGraphDefinitionError> = {\n  let (left, left_input) = std.concurrency.plan.builder.create()\n  let (left, source_node, source_output) = try std.concurrency.plan.builder.add_source(left, source)\n  let (right, right_input) = std.concurrency.plan.builder.create()\n  let (right, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(right, step)\n  let right = try std.concurrency.plan.builder.connect(right, source_output, step_input)\n  std.concurrency.plan.builder.finish(right, step_output)\n}";
     assert_plan_violation(source, "plan.handle.foreign_graph");
 }
 
 #[test]
 fn execution_graph_builder_rejects_mixed_data_and_order_cycles() {
-    let source = "fn source() -> Int = 1\nfn step(value: Int) -> Int = value\nfn bad() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, step_input)\n  let builder = try std.concurrency.plan.builder.order_before(builder, step_node, source_node)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}";
+    let source = "fn source() -> int = 1\nfn step(value: int) -> int = value\nfn bad() -> Result<ExecutionGraph<Unit, int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, step_input)\n  let builder = try std.concurrency.plan.builder.order_before(builder, step_node, source_node)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}";
     assert_plan_violation(source, "plan.graph.cycle");
 }
 
 #[test]
 fn execution_graph_builder_rejects_stale_builder_aliases() {
-    let source = "fn source() -> Int = 1\nfn step(value: Int) -> Int = value\nfn bad() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let stale = builder\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (stale, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(stale, step)\n  std.concurrency.plan.builder.finish(stale, step_output)\n}";
+    let source = "fn source() -> int = 1\nfn step(value: int) -> int = value\nfn bad() -> Result<ExecutionGraph<Unit, int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let stale = builder\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (stale, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(stale, step)\n  std.concurrency.plan.builder.finish(stale, step_output)\n}";
     assert_plan_violation(source, "plan.handle.stale");
 }
 
 #[test]
 fn execution_graph_builder_rejects_fan_out_and_unconnected_inputs() {
-    let fan_out = "fn source() -> Int = 1\nfn step(value: Int) -> Int = value\nfn bad() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (builder, first_node, first_input, first_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let (builder, second_node, second_input, second_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, first_input)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, second_input)\n  std.concurrency.plan.builder.finish(builder, second_output)\n}";
+    let fan_out = "fn source() -> int = 1\nfn step(value: int) -> int = value\nfn bad() -> Result<ExecutionGraph<Unit, int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (builder, first_node, first_input, first_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let (builder, second_node, second_input, second_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, first_input)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, second_input)\n  std.concurrency.plan.builder.finish(builder, second_output)\n}";
     assert_plan_violation(fan_out, "plan.topology.unsupported_fan_out");
 
-    let unconnected = "fn step(value: Int) -> Int = value\nfn bad() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}";
+    let unconnected = "fn step(value: int) -> int = value\nfn bad() -> Result<ExecutionGraph<Unit, int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}";
     assert_plan_violation(unconnected, "plan.graph.unconnected_input");
 }
 
 #[test]
 fn execution_graph_builder_typechecks_port_types_and_directions() {
     let mismatch = typecheck_source(
-        "fn source() -> Int = 1\nfn step(value: Str) -> Str = value\nfn bad() -> Result<ExecutionGraph<Unit, Str>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, step_input)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}",
+        "fn source() -> int = 1\nfn step(value: string) -> string = value\nfn bad() -> Result<ExecutionGraph<Unit, string>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, source_output, step_input)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}",
     );
     assert!(mismatch
         .violations
@@ -362,7 +362,7 @@ fn execution_graph_builder_typechecks_port_types_and_directions() {
         .any(|violation| violation.code == "type.mismatch" && violation.span.is_some()));
 
     let reversed = typecheck_source(
-        "fn step(value: Int) -> Int = value\nfn bad() -> Result<ExecutionGraph<Int, Int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, step_input, step_output)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}",
+        "fn step(value: int) -> int = value\nfn bad() -> Result<ExecutionGraph<int, int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, step_node, step_input, step_output) = try std.concurrency.plan.builder.add_step(builder, step)\n  let builder = try std.concurrency.plan.builder.connect(builder, step_input, step_output)\n  std.concurrency.plan.builder.finish(builder, step_output)\n}",
     );
     assert!(reversed
         .violations
@@ -373,7 +373,7 @@ fn execution_graph_builder_typechecks_port_types_and_directions() {
 #[test]
 fn execution_graph_builder_preserves_latent_effects_in_schemes_and_mir() {
     let report = typecheck_source(
-        "fn source() -> Int !{audit} = 1\nfn make() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  std.concurrency.plan.builder.finish(builder, source_output)\n}",
+        "fn source() -> int !{audit} = 1\nfn make() -> Result<ExecutionGraph<Unit, int>, ExecutionGraphDefinitionError> = {\n  let (builder, input) = std.concurrency.plan.builder.create()\n  let (builder, source_node, source_output) = try std.concurrency.plan.builder.add_source(builder, source)\n  std.concurrency.plan.builder.finish(builder, source_output)\n}",
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
     let make = report
@@ -398,7 +398,7 @@ fn execution_graph_builder_preserves_latent_effects_in_schemes_and_mir() {
 #[test]
 fn execution_graph_closure_captures_survive_the_module_boundary() {
     let report = typecheck_source(
-        "fn make(seed: Int) -> ExecutionGraph<Unit, Int> = std.concurrency.plan.flow(|| seed)",
+        "fn make(seed: int) -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(|| seed)",
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
     let make = &report.typed_module.functions[0];
@@ -416,7 +416,7 @@ fn execution_graph_closure_captures_survive_the_module_boundary() {
 #[test]
 fn execution_graph_reports_unresolved_dynamic_callable_effects_with_spans() {
     let report = typecheck_source(
-        "fn left() -> Int = 1\nfn right() -> Int = 2\nfn bad() -> ExecutionGraph<Unit, Int> = std.concurrency.plan.flow(if true { left } else { right })",
+        "fn left() -> int = 1\nfn right() -> int = 2\nfn bad() -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(if true { left } else { right })",
     );
     let violation = report
         .violations

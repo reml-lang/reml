@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseStreamingG9
 
 use std.parse as Parse
 
-fn verify_stream() -> Result<Int, StreamAccessError> {
+fn verify_stream() -> Result<int, StreamAccessError> {
   let parser = Parse.string("abc")
   let config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
   let feeder = Parse.stream.feeder("a", false)
@@ -26,7 +26,7 @@ fn verify_stream() -> Result<Int, StreamAccessError> {
   | _ -> Ok(3)
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_stream() with
   | Ok(status) -> status
   | Err(_) -> 6

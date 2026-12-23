@@ -1,9 +1,9 @@
-fn body_failure(_child: Child) -> Result<Int64, Str> {
+fn body_failure(_child: Child) -> Result<i64, string> {
   defer println("本体のdefer")
   panic("プロセス管理スコープの本体で中断")
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   defer println("呼び出し側のdefer")
   let duration = std.time.duration.from_millis(2000)
   let command = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "15")

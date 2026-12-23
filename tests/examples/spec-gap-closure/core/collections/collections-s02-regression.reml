@@ -3,23 +3,23 @@ module Spec.GapClosure.Std.Collections.S02
 use builtin.std.collections.list as List
 use builtin.std.collections.map as Map
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[collections-s02] start")
 
   let unique_pairs = List.empty()
     |> List.push_front(("alpha", 1))
     |> List.push_front(("beta", 2))
   let unique_ok = match Map.from_pairs(unique_pairs) with
-    Ok(_) -> true
-    Err(_) -> false
+    | Ok(_) -> true
+    | Err(_) -> false
   let _ = println("[collections-s02] unique pairs checked")
 
   let duplicate_pairs = List.empty()
     |> List.push_front(("dup", 1))
     |> List.push_front(("dup", 2))
   let duplicate_ng = match Map.from_pairs(duplicate_pairs) with
-    Ok(_) -> false
-    Err(DuplicateKey(_)) -> true
+    | Ok(_) -> false
+    | Err(DuplicateKey(_)) -> true
   let _ = println("[collections-s02] duplicate pairs checked")
 
   if unique_ok && duplicate_ng then 0 else 1

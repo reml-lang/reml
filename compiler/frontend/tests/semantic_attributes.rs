@@ -112,7 +112,7 @@ fn grouping_preserves_typed_and_mir_attributes() {
     for inline in ["inline", "inline(\"always\")", "inline(\"never\")"] {
         let lower = |prefix: &str| {
             let module =
-                parsed_module(&format!("{prefix}\nfn identity(value: Int) -> Int = value"));
+                parsed_module(&format!("{prefix}\nfn identity(value: int) -> int = value"));
             let report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
             assert!(report.violations.is_empty(), "{:?}", report.violations);
             let mir = MirModule::from_typed_module(&report.typed_module);
@@ -137,7 +137,7 @@ fn inline_hint_reaches_typed_and_mir_without_changing_semantics() {
         "MirFunction.attributes"
     );
     let module = parsed_module(
-        "@inline\nfn hinted(value: Int) -> Int = value + 1\n\n@inline(\"always\")\nfn forced(value: Int) -> Int = value + 1\n\n@inline(\"never\")\nfn forbidden(value: Int) -> Int = value + 1",
+        "@inline\nfn hinted(value: int) -> int = value + 1\n\n@inline(\"always\")\nfn forced(value: int) -> int = value + 1\n\n@inline(\"never\")\nfn forbidden(value: int) -> int = value + 1",
     );
     let report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -198,7 +198,7 @@ fn handles_requires_a_complete_lexical_handler() {
     let valid = parsed_module(
         r#"
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 @handles(Console)
@@ -218,7 +218,7 @@ fn logged() =
     let missing = parsed_module(
         r#"
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 @handles(Console)
@@ -236,7 +236,7 @@ fn logged() = perform Console.log("hello")
 fn handles_forwarding_remains_in_the_residual_effect_set() {
     let source = r#"
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 @handles(Console)
@@ -289,8 +289,8 @@ fn value() = 1
     let incomplete = parsed_module(
         r#"
 effect Console : io {
-  operation log : Str -> Unit
-  operation ask : Str -> Str
+  operation log : string -> Unit
+  operation ask : string -> string
 }
 
 @handles(Console)
@@ -317,7 +317,7 @@ fn handles_rejects_an_unhandled_site_even_when_another_site_is_caught() {
     let module = parsed_module(
         r#"
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 @handles(Console)

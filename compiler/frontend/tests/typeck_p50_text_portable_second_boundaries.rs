@@ -21,14 +21,14 @@ use std.text as Text
 use std.text.unicode as Unicode
 use std.text.utf8 as Utf8
 
-fn joined(parts: Iter<Str>, separator: Str) -> Result<Str, UnicodeError> { Text.join(parts, separator) }
-fn lines(text: Str) -> Iter<Str> { Text.lines(text) }
-fn split(text: Str, separator: Str) -> Iter<Str> { Text.split(text, separator) }
-fn split_once(text: Str, separator: Str) -> Option<(Str, Str)> { Text.split_once(text, separator) }
-fn trim(text: Str) -> Str { Text.trim(text) }
-fn chars(text: Str) -> Iter<Char> { Unicode.chars(text) }
-fn graphemes(text: Str) -> Iter<Str> { Unicode.graphemes(text) }
-fn decode(bytes: Bytes) -> Result<Str, UnicodeError> { Utf8.decode(bytes) }
+fn joined(parts: Iter<string>, separator: string) -> Result<string, UnicodeError> { Text.join(parts, separator) }
+fn lines(text: string) -> Iter<string> { Text.lines(text) }
+fn split(text: string, separator: string) -> Iter<string> { Text.split(text, separator) }
+fn split_once(text: string, separator: string) -> Option<(string, string)> { Text.split_once(text, separator) }
+fn trim(text: string) -> string { Text.trim(text) }
+fn chars(text: string) -> Iter<char> { Unicode.chars(text) }
+fn graphemes(text: string) -> Iter<string> { Unicode.graphemes(text) }
+fn decode(bytes: bytes) -> Result<string, UnicodeError> { Utf8.decode(bytes) }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -61,9 +61,9 @@ fn second_portable_text_batch_rejects_invalid_input_types() {
         r#"
 use std.text as Text
 use std.text.utf8 as Utf8
-fn bad_join(parts: Str) { let _ = Text.join(parts, ",") }
-fn bad_split(text: Str) { let _ = Text.split(text, 1) }
-fn bad_decode(text: Str) { let _ = Utf8.decode(text) }
+fn bad_join(parts: string) { let _ = Text.join(parts, ",") }
+fn bad_split(text: string) { let _ = Text.split(text, 1) }
+fn bad_decode(text: string) { let _ = Utf8.decode(text) }
 "#,
     );
     assert!(!report.is_success());

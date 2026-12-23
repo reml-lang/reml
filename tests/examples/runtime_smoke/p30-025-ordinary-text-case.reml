@@ -2,7 +2,7 @@ module Runtime.Smoke.P30025OrdinaryTextCase
 
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let lower = Text.string.to_lowercase("İ")
   let upper = Text.string.to_uppercase("Straße")
   if lower == "i̇" && upper == "STRASSE" then 0 else 1

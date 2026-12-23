@@ -1,4 +1,4 @@
 module Second
 use package.First as First
 
-pub const second: Int64 = First.base + 2
+pub const second: i64 = First.base + 2

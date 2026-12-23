@@ -1,6 +1,6 @@
 module Runtime.Smoke.StdCanonicalPlatformMacFoundationNsString
 
-fn main() -> Int {
+fn main() -> int {
   let units = std.platform.mac.cocoa.foundation.nsstring_utf16_len("A🙂")
   if units == 3 then 0 else 1
 }

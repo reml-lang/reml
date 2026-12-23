@@ -6,16 +6,16 @@ use builtin.std.tools.test as Test
 /// 外部I/Oの代わりに件数とchecksumを渡し、固定clock/ID、capability、
 /// resource budget、stage timeoutを契約として扱う。
 type PipelinePlan = {
-  run_id: Str,
-  source_items: Int,
-  transform_cost: Int,
-  memory_budget: Int,
-  allow_pipeline: Bool,
-  deadline: Int,
-  clock: Int,
+  run_id: string,
+  source_items: int,
+  transform_cost: int,
+  memory_budget: int,
+  allow_pipeline: bool,
+  deadline: int,
+  clock: int,
 }
 type PipelineOutcome =
-  | Delivered(Int)
+  | Delivered(int)
   | InvalidPlan
   | CapabilityDenied
   | ResourceExhausted
@@ -31,20 +31,20 @@ fn execute(plan: PipelinePlan) -> PipelineOutcome {
   else Delivered(100 + transform_checksum(plan.source_items, plan.transform_cost))
 }
 
-fn transform_checksum(items: Int, cost: Int) -> Int = items * cost + items
+fn transform_checksum(items: int, cost: int) -> int = items * cost + items
 
-fn delivered(result: PipelineOutcome, expected: Int) -> Bool =
+fn delivered(result: PipelineOutcome, expected: int) -> bool =
   match result with | Delivered(value) -> value == expected | _ -> false
-fn invalid(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.InvalidPlan -> true | _ -> false
-fn denied(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.CapabilityDenied -> true | _ -> false
-fn exhausted(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.ResourceExhausted -> true | _ -> false
-fn timed_out(result: PipelineOutcome) -> Bool = match result with | PipelineOutcome.TimedOut -> true | _ -> false
-fn plan(run_id: Str, items: Int, cost: Int, budget: Int, allowed: Bool, deadline: Int, clock: Int) -> PipelinePlan = {
+fn invalid(result: PipelineOutcome) -> bool = match result with | PipelineOutcome.InvalidPlan -> true | _ -> false
+fn denied(result: PipelineOutcome) -> bool = match result with | PipelineOutcome.CapabilityDenied -> true | _ -> false
+fn exhausted(result: PipelineOutcome) -> bool = match result with | PipelineOutcome.ResourceExhausted -> true | _ -> false
+fn timed_out(result: PipelineOutcome) -> bool = match result with | PipelineOutcome.TimedOut -> true | _ -> false
+fn plan(run_id: string, items: int, cost: int, budget: int, allowed: bool, deadline: int, clock: int) -> PipelinePlan = {
   run_id: run_id, source_items: items, transform_cost: cost, memory_budget: budget,
   allow_pipeline: allowed, deadline: deadline, clock: clock,
 }
 
-fn main() -> Int {
+fn main() -> int {
   if !delivered(execute(plan("pipe-01", 4, 2, 8, true, 105, 100)), 112) then Test.fail("execution normal pipeline failed")
   else if !delivered(execute(plan("pipe-02", 0, 1, 1, true, 101, 100)), 100) then Test.fail("execution empty pipeline failed")
   else if !invalid(execute(plan("", 2, 1, 4, true, 102, 100))) then Test.fail("execution plan guard failed")

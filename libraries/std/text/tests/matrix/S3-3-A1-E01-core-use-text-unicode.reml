@@ -4,11 +4,11 @@ use std as Core
 use std.text as Text
 use std.text.unicode as Unicode
 
-type alias Grapheme = Str
+type alias Grapheme = string
 
-fn Unicode.segment_graphemes(text: Str) -> List<Grapheme> = [text]
+fn Unicode.segment_graphemes(text: string) -> List<Grapheme> = [text]
 
-fn main() -> Int {
+fn main() -> int {
   let _parts = Unicode.segment_graphemes("hi")
   0
 }

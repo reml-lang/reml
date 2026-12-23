@@ -14,7 +14,7 @@ fn conflicting_patch() -> Patch<Json> =
     Schema.set_description("trace_id", Some("CurrentTraceId")),
   )
 
-fn main() -> Int {
+fn main() -> int {
   let baseline = Schema.apply_patch(build_schema(), left_only_patch())
   let patched = Schema.apply_patch(build_schema(), conflicting_patch())
   let diff = Schema.diff(baseline, patched)

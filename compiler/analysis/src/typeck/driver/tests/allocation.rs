@@ -3,7 +3,7 @@ use super::*;
 
 #[test]
 fn no_alloc_accepts_proven_allocation_free_function_and_reaches_mir() {
-    let report = typecheck_source("@no_alloc\nfn identity(value: Int) -> Int { value }");
+    let report = typecheck_source("@no_alloc\nfn identity(value: int) -> int { value }");
     assert!(
         report.violations.is_empty(),
         "violations={:?}",
@@ -34,7 +34,7 @@ fn no_alloc_accepts_proven_allocation_free_function_and_reaches_mir() {
 #[test]
 fn no_alloc_consumes_audited_stdlib_summary() {
     let report = typecheck_source(
-        "@no_alloc\nfn clamp(value: Float) -> Float { std.math.clamp(value, 0.0, 1.0) }",
+        "@no_alloc\nfn clamp(value: float) -> float { std.math.clamp(value, 0.0, 1.0) }",
     );
     assert!(
         report.violations.is_empty(),
@@ -49,7 +49,7 @@ fn no_alloc_consumes_audited_stdlib_summary() {
 
 #[test]
 fn no_alloc_consumes_verified_cross_module_summary() {
-    let provider = typecheck_source("@no_alloc\nfn identity(value: Int) -> Int { value }");
+    let provider = typecheck_source("@no_alloc\nfn identity(value: int) -> int { value }");
     let function: reml_mir::MirFunctionEnvelope<serde_json::Value> =
         serde_json::from_value(serde_json::to_value(&provider.mir.functions[0]).unwrap())
             .expect("shared allocation artifact");
@@ -62,7 +62,7 @@ fn no_alloc_consumes_verified_cross_module_summary() {
         function,
     };
     let module =
-        ParserDriver::parse("@no_alloc\nfn guarded(value: Int) -> Int { dep.identity(value) }")
+        ParserDriver::parse("@no_alloc\nfn guarded(value: int) -> int { dep.identity(value) }")
             .value
             .expect("consumer AST");
     let report = TypecheckDriver::infer_module_with_allocation_artifacts(
@@ -84,7 +84,7 @@ fn no_alloc_consumes_verified_cross_module_summary() {
 
 #[test]
 fn cross_module_summary_rejects_forged_body_digest() {
-    let provider = typecheck_source("@no_alloc\nfn identity(value: Int) -> Int { value }");
+    let provider = typecheck_source("@no_alloc\nfn identity(value: int) -> int { value }");
     let mut function: reml_mir::MirFunctionEnvelope<serde_json::Value> =
         serde_json::from_value(serde_json::to_value(&provider.mir.functions[0]).unwrap())
             .expect("shared allocation artifact");
@@ -97,7 +97,7 @@ fn cross_module_summary_rejects_forged_body_digest() {
         )),
         function,
     };
-    let module = ParserDriver::parse("fn main(value: Int) -> Int { dep.identity(value) }")
+    let module = ParserDriver::parse("fn main(value: int) -> int { dep.identity(value) }")
         .value
         .expect("consumer AST");
     let error = TypecheckDriver::infer_module_with_allocation_artifacts(
@@ -113,8 +113,8 @@ fn cross_module_summary_rejects_forged_body_digest() {
 fn resolved_canonical_effect_call_reseals_allocation_body_digest() {
     let source = "@effect_stage(\"experimental\")\n\
                   @effect_realm(\"local\")\n\
-                  effect State : state { operation get : Unit -> Int }\n\
-                  fn evaluate() -> Int { perform State::get(()) }";
+                  effect State : state { operation get : Unit -> int }\n\
+                  fn evaluate() -> int { perform State::get(()) }";
     let module = ParserDriver::parse(source)
         .value
         .expect("canonical effect source");
@@ -133,9 +133,9 @@ fn resolved_canonical_effect_call_reseals_allocation_body_digest() {
 #[test]
 fn no_alloc_rejects_direct_and_transitive_mem_effects() {
     let report = typecheck_source(
-        "fn allocate() -> Int !{mem} { 1 }\n\
+        "fn allocate() -> int !{mem} { 1 }\n\
          @no_alloc\n\
-         fn guarded() -> Int { allocate() }",
+         fn guarded() -> int { allocate() }",
     );
     assert!(
         violation_codes(&report).contains("effects.contract.no_alloc"),
@@ -167,7 +167,7 @@ fn no_alloc_rejects_direct_and_transitive_mem_effects() {
 
 #[test]
 fn no_alloc_fails_closed_for_dynamic_callee() {
-    let report = typecheck_source("@no_alloc\nfn invoke(f: fn() -> Int) -> Int { f() }");
+    let report = typecheck_source("@no_alloc\nfn invoke(f: fn() -> int) -> int { f() }");
     assert!(
         violation_codes(&report).contains("effects.contract.no_alloc"),
         "violations={:?}",
@@ -182,7 +182,7 @@ fn no_alloc_fails_closed_for_dynamic_callee() {
 #[test]
 fn no_alloc_recursive_scalar_scc_converges_to_no_alloc() {
     let report = typecheck_source(
-        "@no_alloc\nfn countdown(value: Int) -> Int {\n  if value == 0 { 0 } else { countdown(value - 1) }\n}",
+        "@no_alloc\nfn countdown(value: int) -> int {\n  if value == 0 { 0 } else { countdown(value - 1) }\n}",
     );
     assert!(
         report.violations.is_empty(),

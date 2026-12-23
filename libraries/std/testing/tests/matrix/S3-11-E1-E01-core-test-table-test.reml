@@ -7,27 +7,27 @@ type Result<T, E> =
   | Err(E)
 
 type TestError = {
-  message: Str,
+  message: string,
 }
 
 type TableCase<T> = {
   input: T,
-  expected: Str,
+  expected: string,
 }
 
-fn Test.table_test<T>(cases: List<TableCase<T>>, render: (T) -> Str) -> Result<(), TestError> {
+fn Test.table_test<T>(cases: List<TableCase<T>>, render: (T) -> string) -> Result<(), TestError> {
   let _ = cases
   let _ = render
   Ok(())
 }
 
-fn main() -> Int {
-  let cases: List<TableCase<Str>> = [
+fn main() -> int {
+  let cases: List<TableCase<string>> = [
     { input: "alpha", expected: "alpha" },
     { input: "beta", expected: "beta" },
   ]
   let outcome = Test.table_test(cases, |value| value)
   match outcome with
-    Ok(_) -> 0
-    Err(_) -> 1
+    | Ok(_) -> 0
+    | Err(_) -> 1
 }

@@ -3,4 +3,4 @@ pub type Diagnostic
 pub type Duration
 pub type Path
 
-fn log_io(event: Str, path: Option<Path>, duration: Duration, audit: AuditSink) -> Result<(), Diagnostic> // `effect {audit}`
+fn log_io(event: string, path: Option<Path>, duration: Duration, audit: AuditSink) -> Result<(), Diagnostic> // `effect {audit}`

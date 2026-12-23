@@ -10,6 +10,6 @@ use std.errors
 // 期待: 括弧閉じ忘れ（`(1 + 2`）が、`parser.syntax.expected_tokens` の期待集合を
 // 「式開始」などの広い期待へ巻き戻してしまい、`)` へ自然に収束しない可能性を保持する。
 
-fn main() -> Int {
+fn main() -> int {
   (1 + 2
 }

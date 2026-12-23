@@ -1,11 +1,11 @@
 module examples.runtime_smoke.authoring_interop_raw_handle_guards_smoke
 
-fn aligned<T: Copy>(value: T) -> Bool {
+fn aligned<T: Copy>(value: T) -> bool {
   let ptr = std.interop.c.raw.addr_of(value);
   std.interop.c.raw.check_alignment(ptr)
 }
 
-fn checked(value: UInt, offset: Int, lower: UInt, upper: UInt) -> Result<Unit, UnsafeError> {
+fn checked(value: uint, offset: int, lower: uint, upper: uint) -> Result<Unit, UnsafeError> {
   let ptr = std.interop.c.raw.addr_of(value);
   std.interop.c.raw.bounds_check(ptr, offset, (lower, upper))
 }
@@ -15,19 +15,19 @@ fn loaded<T: Copy>(value: T) -> Result<T, UnsafeError> {
   unsafe std.interop.c.raw.read(ptr)
 }
 
-unsafe fn copied<T: Copy>(src: Ptr<T>, dst: MutPtr<T>, count: UInt) -> Result<Unit, UnsafeError> {
+unsafe fn copied<T: Copy>(src: Ptr<T>, dst: MutPtr<T>, count: uint) -> Result<Unit, UnsafeError> {
   unsafe std.interop.c.raw.copy_to(src, dst, count)
 }
 
-unsafe fn copied_distinct<T: Copy>(src: Ptr<T>, dst: MutPtr<T>, count: UInt) -> Result<Unit, UnsafeError> {
+unsafe fn copied_distinct<T: Copy>(src: Ptr<T>, dst: MutPtr<T>, count: uint) -> Result<Unit, UnsafeError> {
   unsafe std.interop.c.raw.copy_nonoverlapping(src, dst, count)
 }
 
-unsafe fn filled<T: Copy>(dst: MutPtr<T>, value: T, count: UInt) -> Result<Unit, UnsafeError> {
+unsafe fn filled<T: Copy>(dst: MutPtr<T>, value: T, count: uint) -> Result<Unit, UnsafeError> {
   unsafe std.interop.c.raw.fill(dst, value, count)
 }
 
-fn main() -> Str {
+fn main() -> string {
   let alignment = aligned(42);
   let read_result = loaded(42);
   let ptr = std.interop.c.raw.addr_of(42);

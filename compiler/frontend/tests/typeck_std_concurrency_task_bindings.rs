@@ -116,12 +116,12 @@ fn spawn_flow() -> Result<(), AsyncError> {
       origin: Some("typeck.std.concurrency.task"),
     },
     |scope| {
-      let future: Future<Int> =
+      let future: Future<int> =
         Task.future.map(
           Task.sleep_async(Duration.from_millis(1)),
           |_| 1
         )
-      let _: Task<Int> = Task.task_scope.spawn(scope, future)
+      let _: Task<int> = Task.task_scope.spawn(scope, future)
       let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
       Task.task_scope.cancel_all(scope, None)
     }
@@ -149,10 +149,10 @@ fn spawn_and_join_keep_the_single_future_argument_contract() {
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn spawn_join_flow() -> Result<Int, AsyncError> {
-  let future: Future<Int> =
+fn spawn_join_flow() -> Result<int, AsyncError> {
+  let future: Future<int> =
     Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 42)
-  let task: Task<Int> = Task.spawn(future)
+  let task: Task<int> = Task.spawn(future)
   Task.join_task(task)
 }
 "#,
@@ -173,7 +173,7 @@ fn spawn_join_flow() -> Result<Int, AsyncError> {
 use std.concurrency.task as Task
 
 fn old_spawn_flow() {
-  let _: Task<Int> = Task.spawn(42)
+  let _: Task<int> = Task.spawn(42)
 }
 "#,
     );
@@ -232,10 +232,10 @@ fn task_names_require_canonical_paths() {
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn operations(scope: TaskScope, future: Future<Int>) {
-  let _: Future<Str> = Task.future.map(future, |value| "ok")
+fn operations(scope: TaskScope, future: Future<int>) {
+  let _: Future<string> = Task.future.map(future, |value| "ok")
   let _: Result<RestartStrategy, AsyncError> = Task.restart_strategy.permanent(3, Duration.from_millis(10))
-  let _: Task<Int> = Task.task_scope.spawn(scope, future)
+  let _: Task<int> = Task.task_scope.spawn(scope, future)
   let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
   let _: Result<(), AsyncError> = Task.task_scope.cancel_all(scope, None)
 }

@@ -6,7 +6,7 @@ pub enum Flag =
 
 pub fn make() -> Flag { On }
 
-pub fn score(flag: Flag) -> Int {
+pub fn score(flag: Flag) -> int {
   match flag with
   | Flag.On -> 10
   | Flag.Off -> 0

@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseLimitsBoundary
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let zero_limits = Parse.parse_limits.new(0, -1, -1, -1, -1)
   let zero_config = Parse.run_config.with_limits(Parse.run_config.default(), zero_limits)
   let rejected = Parse.run(Parse.string("x"), "x", zero_config)

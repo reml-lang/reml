@@ -11,9 +11,9 @@ type alias ScopeGuard<T> = {
   on_drop: (T) -> (),
 }
 
-type alias File = { fd: Int }
+type alias File = { fd: int }
 
-type alias IoError = { message: Str }
+type alias IoError = { message: string }
 
 fn guard<T>(value: T, on_drop: (T) -> ()) -> ScopeGuard<T> = { value, on_drop }
 fn into_inner<T>(guard: ScopeGuard<T>) -> T = guard.value

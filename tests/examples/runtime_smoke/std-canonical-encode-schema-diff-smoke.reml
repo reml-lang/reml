@@ -8,7 +8,7 @@ fn build_base_schema() -> Schema<Json> =
 fn build_added_field_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope#field=trace_id", |_builder| ())
 
-fn main() -> Int {
+fn main() -> int {
   let _: SchemaDiff<Json> = Schema.diff(build_base_schema(), build_added_field_schema())
   0
 }

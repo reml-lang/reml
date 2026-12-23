@@ -3,7 +3,7 @@ module Runtime.Smoke.P50EncodeJsonFirstValues
 use std.collections.map as Map
 use std.encode.json as Json
 
-fn main() -> Int {
+fn main() -> int {
   let null_value = Json.null()
   let string_value = Json.string("owned-json-text")
   let bool_value = Json.bool(true)

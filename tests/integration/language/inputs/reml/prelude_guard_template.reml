@@ -4,8 +4,8 @@ use builtin.std.tools.test as Test
 
 /// generated preludeが行うnull/stage/capability guardの決定的template。
 type Stage = | Stable | Beta | Experimental
-type GuardOutcome = | Accepted(Int) | NullRejected | StageRejected | CapabilityRejected
-type GuardRequest = { has_value: Bool, required: Stage, actual: Stage, capability: Bool, value: Int }
+type GuardOutcome = | Accepted(int) | NullRejected | StageRejected | CapabilityRejected
+type GuardRequest = { has_value: bool, required: Stage, actual: Stage, capability: bool, value: int }
 
 fn guard(request: GuardRequest) -> GuardOutcome {
   if !request.has_value then NullRejected
@@ -13,16 +13,16 @@ fn guard(request: GuardRequest) -> GuardOutcome {
   else if !request.capability then CapabilityRejected
   else Accepted(request.value)
 }
-fn stage_rank(stage: Stage) -> Int = match stage with | Stage.Stable -> 3 | Stage.Beta -> 2 | Stage.Experimental -> 1
-fn stage_allows(required: Stage, actual: Stage) -> Bool = stage_rank(actual) >= stage_rank(required)
-fn accepts(result: GuardOutcome, value: Int) -> Bool = match result with | Accepted(actual) -> actual == value | _ -> false
-fn is_null(result: GuardOutcome) -> Bool = match result with | GuardOutcome.NullRejected -> true | _ -> false
-fn is_stage(result: GuardOutcome) -> Bool = match result with | GuardOutcome.StageRejected -> true | _ -> false
-fn is_capability(result: GuardOutcome) -> Bool = match result with | GuardOutcome.CapabilityRejected -> true | _ -> false
-fn request(has_value: Bool, required: Stage, actual: Stage, capability: Bool, value: Int) -> GuardRequest =
+fn stage_rank(stage: Stage) -> int = match stage with | Stage.Stable -> 3 | Stage.Beta -> 2 | Stage.Experimental -> 1
+fn stage_allows(required: Stage, actual: Stage) -> bool = stage_rank(actual) >= stage_rank(required)
+fn accepts(result: GuardOutcome, value: int) -> bool = match result with | Accepted(actual) -> actual == value | _ -> false
+fn is_null(result: GuardOutcome) -> bool = match result with | GuardOutcome.NullRejected -> true | _ -> false
+fn is_stage(result: GuardOutcome) -> bool = match result with | GuardOutcome.StageRejected -> true | _ -> false
+fn is_capability(result: GuardOutcome) -> bool = match result with | GuardOutcome.CapabilityRejected -> true | _ -> false
+fn request(has_value: bool, required: Stage, actual: Stage, capability: bool, value: int) -> GuardRequest =
   { has_value: has_value, required: required, actual: actual, capability: capability, value: value }
 
-fn main() -> Int {
+fn main() -> int {
   if !accepts(guard(request(true, Beta, Stable, true, 42)), 42) then Test.fail("prelude guard success failed")
   else if !is_null(guard(request(false, Stable, Stable, true, 0))) then Test.fail("prelude guard null failed")
   else if !is_stage(guard(request(true, Stable, Beta, true, 0))) then Test.fail("prelude guard stage failed")

@@ -2,7 +2,7 @@ use package(OfficialNet).official.net as Net
 use std.net.http as Http
 use std.net.url as Url
 
-fn invalid_config(result: Result<Client, HttpError>, key: Str) -> Bool {
+fn invalid_config(result: Result<Client, HttpError>, key: string) -> bool {
   match result with
   | Err(error) -> match error.kind with
     | HttpErrorKind.ProtocolViolation -> error.diagnostic_key == key
@@ -10,7 +10,7 @@ fn invalid_config(result: Result<Client, HttpError>, key: Str) -> Bool {
   | Ok(_) -> false
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let headers = std.collections.map.empty_map()
   let bad: ClientConfig = {timeout_ms: Some(1500), max_redirects: -1, default_headers: headers}
   let bad_timeout: ClientConfig = {timeout_ms: Some(0), max_redirects: 0, default_headers: headers}

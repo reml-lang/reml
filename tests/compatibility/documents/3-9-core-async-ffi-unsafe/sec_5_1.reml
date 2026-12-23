@@ -15,9 +15,9 @@ pub type AsyncCapability<T> = {
 }
 
 pub type AsyncRuntimeConfig = {
-  worker_threads: Option<Int>,
-  max_blocking_threads: Option<Int>,
+  worker_threads: Option<int>,
+  max_blocking_threads: Option<int>,
   thread_stack_size: Option<MemorySize>,
-  enable_io_driver: Bool,
-  enable_time_driver: Bool,
+  enable_io_driver: bool,
+  enable_time_driver: bool,
 }

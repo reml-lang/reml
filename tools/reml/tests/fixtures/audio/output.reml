@@ -1,7 +1,7 @@
 module Examples.Audio.Output
 use package(Sound).sound as Sound
 
-fn preview(session: &mut AudioSession) -> Result<int, AudioError> {
+fn preview(session: &write AudioSession) -> Result<int, AudioError> {
   try let silence = Sound.render_wav(session, Sound.frames(6400))
   try let clip = Sound.decode(session, silence.wav)
   try Sound.connect_output(session)

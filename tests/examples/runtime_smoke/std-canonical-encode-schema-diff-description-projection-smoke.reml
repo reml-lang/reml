@@ -9,14 +9,14 @@ fn build_old_schema() -> Schema<Json> =
 fn build_new_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope#field=trace_id:string:desc=AuditTraceId", |_builder| ())
 
-fn project_description(change: FieldChange<Json>) -> Int = {
+fn project_description(change: FieldChange<Json>) -> int = {
   let _: List<FieldAttribute> = change.attributes
-  let _: Option<Str> = change.previous.description
-  let _: Option<Str> = change.current.description
+  let _: Option<string> = change.previous.description
+  let _: Option<string> = change.current.description
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   let diff = Schema.diff(build_old_schema(), build_new_schema())
   match List.head(diff.modified) with
   | Some(change) -> project_description(change)

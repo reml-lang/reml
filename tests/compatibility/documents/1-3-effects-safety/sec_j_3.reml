@@ -1,8 +1,8 @@
 use std.interop.c.types.size_t
 
-extern "C" fn qsort(ptr: Ptr<UInt8>, len: size_t, elem: size_t, cmp: Ptr<void>) -> void;
+extern "C" fn qsort(ptr: Ptr<u8>, len: size_t, elem: size_t, cmp: Ptr<void>) -> void;
 
-fn sortBytes(xs: Vec<UInt8>) -> Vec<UInt8> = {
+fn sortBytes(xs: Vec<u8>) -> Vec<u8> = {
   unsafe {
     qsort(xs.ptr(), xs.len(), 1, cmp_ptr)  // ffi + unsafe
   }

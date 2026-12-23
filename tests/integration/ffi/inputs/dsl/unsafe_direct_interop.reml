@@ -3,7 +3,7 @@ module examples.ffi.dsl.unsafe_direct_interop
 use std.interop.c.dsl as Dsl
 use std.interop.ffi as Ffi
 
-pub fn cos_raw(x: Float64) -> Result<Float64, FfiError> =
+pub fn cos_raw(x: f64) -> Result<f64, FfiError> =
   effect {ffi, unsafe} {
     let lib = try Dsl.bind_library("m")
     let raw = try lib.bind_fn("cos", Dsl.fn_sig([Dsl.double], Dsl.double, false))

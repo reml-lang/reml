@@ -547,7 +547,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let source = root.path().join("main.reml");
         let lli = root.path().join("lli-18");
-        fs::write(&source, "fn main() -> Int { 0 }").unwrap();
+        fs::write(&source, "fn main() -> int { 0 }").unwrap();
         fs::write(&lli, "#!/bin/sh\necho 'LLVM version 18.0.0'\n").unwrap();
         let mut permissions = fs::metadata(&lli).unwrap().permissions();
         permissions.set_mode(0o755);

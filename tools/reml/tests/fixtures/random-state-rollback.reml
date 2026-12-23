@@ -2,8 +2,8 @@ use std.collections.list as List
 use std.identity.uuid as Identity
 use std.random as Random
 
-fn main() -> Int !{mut, random, time} {
-  let seed: UInt = 42
+fn main() -> int !{write, random, time} {
+  let seed: uint = 42
   let tested = Random.seeded(seed, RandomAlgorithm.Stable)
   let reference = Random.seeded(seed, RandomAlgorithm.Stable)
   let values = List.push_back(List.singleton(10), 20)

@@ -1,27 +1,27 @@
 pub type SyscallError
 pub type i64
-pub type SyscallRet = Int64
+pub type SyscallRet = i64
 pub type SyscallThunk = fn() -> Result<SyscallRet, SyscallError>
 pub type AuditSink
 pub type Json
 pub type Map<K, V> = List<(K, V)>
 
 pub type SyscallDescriptor = {
-  name: Str,
-  audit_metadata: Map<Str, Json>,
+  name: string,
+  audit_metadata: Map<string, Json>,
 }
 
 pub type AuditContext = new {
-  domain: Str,
-  subject: Str,
+  domain: string,
+  subject: string,
   sink: AuditSink,
-  metadata: Map<Str, Json>,
+  metadata: Map<string, Json>,
 }
 
 impl AuditContext {
-  fn new(domain: Str, subject: Str, sink: AuditSink) -> Result<AuditContext, SyscallError> = todo
-  fn with_metadata(self, metadata: Map<Str, Json>) -> Self = todo
-  fn log(self, event: Str, payload: Json) -> Result<(), SyscallError> = todo
+  fn new(domain: string, subject: string, sink: AuditSink) -> Result<AuditContext, SyscallError> = todo
+  fn with_metadata(self, metadata: Map<string, Json>) -> Self = todo
+  fn log(self, event: string, payload: Json) -> Result<(), SyscallError> = todo
 }
 
 fn audited_syscall(

@@ -8,7 +8,7 @@ fn make_sequence(n: int) -> Result<int[*], CollectError> {
 }
 
 // 標準ライブラリの Fisher–Yates で並びをその場でシャッフルする
-fn shuffle_with_seed(data: &mut int[*], seed: uint) -> () !{mut, panic} {
+fn shuffle_with_seed(data: &write int[*], seed: uint) -> () !{write, panic} {
   let rng = Random.seeded(seed, RandomAlgorithm.Stable)
   data.shuffle(rng)
 }
@@ -17,7 +17,7 @@ fn shuffle_with_seed(data: &mut int[*], seed: uint) -> () !{mut, panic} {
 fn next_state(state: int) -> int = (state * 1103515245 + 12345) % 2147483648
 
 // Fisher–Yates を手で書いた版。ソートの教材として並びの動きが追える
-fn shuffle_manual(data: &mut int[*], seed: int) -> () !{mut, panic, read} {
+fn shuffle_manual(data: &write int[*], seed: int) -> () !{write, panic, read} {
   var state = seed
   var i = data.len() - 1
   while i > 0 {

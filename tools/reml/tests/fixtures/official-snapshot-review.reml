@@ -1,8 +1,8 @@
 use package(OfficialTesting).official.testing.snapshot as Review
 
-type SnapshotValue = { message: Str }
+type SnapshotValue = { message: string }
 
-fn main() -> Int {
+fn main() -> int {
   let value: SnapshotValue = { message: "accepted" }
   match Review.assert_snapshot("session", value, SnapshotPolicy.Update) with
     | Ok(_) -> 0

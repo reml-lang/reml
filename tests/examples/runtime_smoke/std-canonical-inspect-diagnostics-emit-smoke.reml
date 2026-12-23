@@ -16,7 +16,7 @@ fn build_inspect_diagnostic_diagnostic(scope: ExecutionMetricsScope) -> Diagnost
   reml_rt_test_build_inspect_diagnostic_v1(scope)
 }
 
-fn run_inspect_diagnostic() -> Int {
+fn run_inspect_diagnostic() -> int {
   let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
     "std_canonical_inspect_diagnostics_emit",
     "inspect_diagnostic",
@@ -33,6 +33,6 @@ fn run_inspect_diagnostic() -> Int {
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   run_inspect_diagnostic()
 }

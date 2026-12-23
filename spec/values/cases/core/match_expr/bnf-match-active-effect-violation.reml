@@ -4,15 +4,15 @@ use std.errors
 
 @pure
 // 診断: pattern.active.effect_violation（副作用を伴う Active Pattern）
-pattern (|Impure|_|)(n: Int) = {
+pattern (|Impure|_|)(n: int) = {
   perform Console.log("impure") // 想定: 純粋契約に反する副作用
   if n > 0 then Some(n) else None
 }
 
-fn classify(n: Int) -> Str {
+fn classify(n: int) -> string {
   match n with
     | (|Impure|_|) v -> "v=" + v.to_string()
     | _ -> "other"
 }
 
-fn main() -> Str = classify(1)
+fn main() -> string = classify(1)

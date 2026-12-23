@@ -162,7 +162,7 @@ fn escape(tree: &write Tree) -> &write Tree =
 fn unreachable_arm_after_total_active_pattern() {
     let source = r#"
 pattern (|Total|)(x) = x
-fn run(x: Int) -> Int =
+fn run(x: int) -> int =
   match x with
   | (|Total|) v -> v
   | _ -> 0
@@ -182,7 +182,7 @@ fn run(x: Int) -> Int =
 #[test]
 fn slice_without_empty_arm_reports_missing_exhaustiveness() {
     let source = r#"
-fn take(xs: Array<Int>) -> Int =
+fn take(xs: Array<int>) -> int =
   match xs with
   | [head, ..tail] -> head
 "#;
@@ -197,7 +197,7 @@ fn take(xs: Array<Int>) -> Int =
 #[test]
 fn wildcard_first_arm_marks_following_range_unreachable() {
     let source = r#"
-fn classify(x: Int) -> Int =
+fn classify(x: int) -> int =
   match x with
   | _ -> 0
   | 1..=2 -> 1
@@ -213,8 +213,8 @@ fn classify(x: Int) -> Int =
 #[test]
 fn sum_type_missing_arm_reports_exhaustiveness() {
     let source = r#"
-type Foo = | Bar(Int) | Baz
-fn classify(x: Foo) -> Int =
+type Foo = | Bar(int) | Baz
+fn classify(x: Foo) -> int =
   match x with
   | Bar(_) -> 1
 "#;
@@ -229,8 +229,8 @@ fn classify(x: Foo) -> Int =
 #[test]
 fn sum_type_all_arms_satisfy_exhaustiveness() {
     let source = r#"
-type Foo = | Bar(Int) | Baz
-fn classify(x: Foo) -> Int =
+type Foo = | Bar(int) | Baz
+fn classify(x: Foo) -> int =
   match x with
   | Bar(_) -> 1
   | Foo.Baz -> 0
@@ -304,7 +304,7 @@ fn sum_list_payload_requires_all_lengths_and_elements_without_guards() {
 #[test]
 fn sum_list_payload_coverage_includes_the_other_arguments() {
     let source = r#"
-type Packet<T> = | Entries(List<T>, Bool) | Missing
+type Packet<T> = | Entries(List<T>, bool) | Missing
 fn count(packet: Packet<i64>) -> i64 =
   match packet with
   | Packet.Entries([], _) -> 0
@@ -326,7 +326,7 @@ fn count(packet: Packet<i64>) -> i64 =
 #[test]
 fn bare_constructor_spelling_binds_the_whole_value() {
     let source = r#"
-fn keep(value: Option<Int>) -> Option<Int> {
+fn keep(value: Option<int>) -> Option<int> {
   let None = value
   match None with | None -> None
 }
@@ -343,7 +343,7 @@ fn keep(value: Option<Int>) -> Option<Int> {
 #[test]
 fn empty_constructor_pattern_requires_its_owner() {
     let source = r#"
-fn unwrap(value: Option<Int>) -> Int =
+fn unwrap(value: Option<int>) -> int =
   match value with | None() -> 0 | Some(payload) -> payload
 "#;
     let module = parse_module(source);
@@ -356,9 +356,9 @@ fn constructor_pattern_requires_a_declared_case_of_the_matched_type() {
     let source = r#"
 enum Status = | Ready
 enum Other = | Ready
-fn qualified(value: Status) -> Int =
+fn qualified(value: Status) -> int =
   match value with | Other.Ready -> 1 | _ -> 0
-fn unresolved(value: Status) -> Int =
+fn unresolved(value: Status) -> int =
   match value with | missing(payload) -> 1 | _ -> 0
 "#;
     let module = parse_module(source);
@@ -373,8 +373,8 @@ fn nested_match_body_does_not_break_outer_sum_exhaustiveness() {
 type RepeatKind = | ZeroOrMore | OneOrMore
 type AnchorKind = | Start | End
 type Regex =
-  | Literal(Str)
-  | CharClass(Int)
+  | Literal(string)
+  | CharClass(int)
   | Dot
   | Concat(List<Regex>)
   | Alternation(List<Regex>)
@@ -382,7 +382,7 @@ type Regex =
   | Group(Regex)
   | Anchor(AnchorKind)
 
-fn check(regex: Regex) -> Bool =
+fn check(regex: Regex) -> bool =
   match regex with
   | Literal(_s) -> true
   | CharClass(_cs) -> true

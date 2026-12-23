@@ -3,7 +3,7 @@ module Runtime.Smoke.StdCanonicalToolsLsp
 use std.collections.list as List
 use std.tools.lsp as Lsp
 
-fn main() -> Int {
+fn main() -> int {
   let diag = Lsp.diagnostic(
     range: Lsp.range(0, 0, 0, 1),
     severity: Lsp.DiagnosticSeverity.Warning,

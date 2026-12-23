@@ -1,3 +1,3 @@
-fn diff_to_table(diff: ChangeSet) -> Table<Str, Json>                      // `effect {mut}`
-fn render_summary(diff: ChangeSet, fmt: OutputFormat) -> Str            // `effect {mem}`
+fn diff_to_table(diff: ChangeSet) -> Table<string, Json>                      // `effect {write}`
+fn render_summary(diff: ChangeSet, fmt: OutputFormat) -> string            // `effect {mem}`
 fn attach_exit_code(diag: Diagnostic) -> ExitCode                          // `@pure`

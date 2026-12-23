@@ -6,7 +6,7 @@ use std.system.config as Config
 use std.encode.schema as Schema
 use std.collections.list as List
 
-fn schema() -> Schema<Int> =
+fn schema() -> Schema<int> =
   Schema.schema("P50SystemConfig", |_builder| ())
 
 fn sink(_diagnostic: Diagnostic) -> Result<(), AuditError> {
@@ -18,9 +18,9 @@ fn attach_context(event: AuditEvent, context: AuditContext) -> AuditEvent !{audi
 }
 
 fn policy() -> AuditPolicy {
-  let include_patterns: List<Str> = List.empty()
-  let exclude_patterns: List<Str> = List.empty()
-  let retention_days: Option<UInt32> = None
+  let include_patterns: List<string> = List.empty()
+  let exclude_patterns: List<string> = List.empty()
+  let retention_days: Option<u32> = None
   let value: AuditPolicy = {
     level : AuditLevel.Off,
     include_patterns : include_patterns,
@@ -35,7 +35,7 @@ fn diagnostic() -> Diagnostic {
   Diag.finish(Diag.with_code(Diag.builder("p50 system audit"), "p50.system.audit"))
 }
 
-fn main() -> Int !{audit, config} {
+fn main() -> int !{audit, config} {
   let diag = diagnostic()
   let audit_sink = sink
   let emitted = Audit.emit(diag, audit_sink)

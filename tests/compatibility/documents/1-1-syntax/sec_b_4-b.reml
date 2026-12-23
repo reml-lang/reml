@@ -1,5 +1,5 @@
-  fn add(a: Int64, b: Int64) -> Int64 = a + b
+  fn add(a: i64, b: i64) -> i64 = a + b
 
-  pub fn fact(n: Int64) -> Int64 {
+  pub fn fact(n: i64) -> i64 {
     if n <= 1 then 1 else n * fact(n - 1)
   }

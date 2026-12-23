@@ -31,10 +31,10 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 
 #[test]
 fn source_modules_resolve_alias_and_static_import_independent_of_input_order() {
-    let helper = parse_module("module helper\npub fn answer() -> Int { 42 }");
+    let helper = parse_module("module helper\npub fn answer() -> int { 42 }");
     for main_source in [
-        "module main\nuse package.helper as helper\nfn main() -> Int { helper.answer() - 42 }",
-        "module main\nuse package.helper.answer\nfn main() -> Int { answer() - 42 }",
+        "module main\nuse package.helper as helper\nfn main() -> int { helper.answer() - 42 }",
+        "module main\nuse package.helper.answer\nfn main() -> int { answer() - 42 }",
     ] {
         let main = parse_module(main_source);
         let modules = [
@@ -72,12 +72,12 @@ fn unresolved_source_module_member_is_rejected_before_codegen() {
         r#"
 module Reliability.UppercaseMissingAlias
 use package.missing as Missing
-fn main() -> Int { Missing.answer() }
+fn main() -> int { Missing.answer() }
 "#,
         r#"
 module main
 use package.helper as helper
-fn main() -> Int { helper.answer() }
+fn main() -> int { helper.answer() }
 "#,
     ] {
         let report = typecheck_source(source);
@@ -157,7 +157,7 @@ fn effect_stage_mismatch_is_serialized() {
 
 #[test]
 fn intrinsic_missing_effect_is_reported() {
-    let report = typecheck_source(r#"@intrinsic("llvm.ctpop.i64") fn pop(x: Int) = x"#);
+    let report = typecheck_source(r#"@intrinsic("llvm.ctpop.i64") fn pop(x: int) = x"#);
     assert!(
         report
             .violations
@@ -169,7 +169,7 @@ fn intrinsic_missing_effect_is_reported() {
 
 #[test]
 fn intrinsic_invalid_type_is_reported() {
-    let report = typecheck_source(r#"@intrinsic("llvm.ctpop.i64") fn pop(x: Str) !{native} = x"#);
+    let report = typecheck_source(r#"@intrinsic("llvm.ctpop.i64") fn pop(x: string) !{native} = x"#);
     assert!(
         report
             .violations
@@ -393,7 +393,7 @@ fn bad() !{native} {
 #[test]
 fn llvm_ir_missing_effect_is_reported() {
     let report = typecheck_source(
-        r#"fn add(a: Int, b: Int) = unsafe { llvm_ir!(Int) { "%0 = add i32 $0, $1", inputs(a, b) } }"#,
+        r#"fn add(a: int, b: int) = unsafe { llvm_ir!(int) { "%0 = add i32 $0, $1", inputs(a, b) } }"#,
     );
     assert!(
         report
@@ -407,7 +407,7 @@ fn llvm_ir_missing_effect_is_reported() {
 #[test]
 fn llvm_ir_missing_cfg_is_reported() {
     let report = typecheck_source(
-        r#"fn add(a: Int, b: Int) !{native} = unsafe { llvm_ir!(Int) { "%0 = add i32 $0, $1", inputs(a, b) } }"#,
+        r#"fn add(a: int, b: int) !{native} = unsafe { llvm_ir!(int) { "%0 = add i32 $0, $1", inputs(a, b) } }"#,
     );
     assert!(
         report
@@ -443,8 +443,8 @@ fn llvm_ir_matching_native_gates_are_accepted() {
         r#"
 @cfg(target_family: "unix")
 @unstable("llvm_ir")
-fn add(a: Int, b: Int) !{native} = unsafe {
-  llvm_ir!(Int) { "%0 = add i64 $0, $1", inputs(a, b) }
+fn add(a: int, b: int) !{native} = unsafe {
+  llvm_ir!(int) { "%0 = add i64 $0, $1", inputs(a, b) }
 }
 "#,
     );
@@ -571,8 +571,8 @@ fn native_construct_with_capability_is_accepted() {
         r#"
 @cfg(target_family: "unix")
 @unstable("llvm_ir")
-fn add(a: Int, b: Int) !{native} = unsafe {
-  llvm_ir!(Int) { "%0 = add i64 $0, $1", inputs(a, b) }
+fn add(a: int, b: int) !{native} = unsafe {
+  llvm_ir!(int) { "%0 = add i64 $0, $1", inputs(a, b) }
 }
 "#,
         config,
@@ -611,10 +611,10 @@ fn resume_in_return_handler_is_reported() {
     let report = typecheck_with_config(
         r#"
 effect State : state {
-  operation get : Unit -> Int
+  operation get : Unit -> int
 }
 
-fn bad(x: Int) -> Int =
+fn bad(x: int) -> int =
   handle x with handler State {
     operation get(resume) {
       resume(1)
@@ -811,7 +811,7 @@ fn ffi_contract_unsupported_abi_is_reported() {
         r#"
 extern "Rust" {
   @link_name("puts")
-  fn puts(x: Int) -> Int;
+  fn puts(x: int) -> int;
 }
 "#,
     );
@@ -836,7 +836,7 @@ extern "C" {
   @link_name("fixture_slice")
   fn borrowed(values: &[u8]) -> i32;
   @link_name("fixture_mutable_slice")
-  fn writable(values: &mut [u8]) -> i32;
+  fn writable(values: &write [u8]) -> i32;
   @link_name("fixture_fixed_result")
   fn fixed_result() -> Packet;
   @link_name("fixture_raw")
@@ -906,7 +906,7 @@ fn perform_without_experimental_effects_reports_feature_gate() {
 
 #[test]
 fn effect_annotation_is_accepted_without_experimental_effects() {
-    let report = typecheck_source(r#"fn emit() -> Int !{audit} = 1"#);
+    let report = typecheck_source(r#"fn emit() -> int !{audit} = 1"#);
     assert!(
         !report
             .violations
@@ -921,7 +921,7 @@ fn effect_declaration_without_experimental_effects_reports_feature_gate() {
     let report = typecheck_source(
         r#"
 effect State : state {
-  operation get : Unit -> Int
+  operation get : Unit -> int
 }
 "#,
     );
@@ -944,7 +944,7 @@ fn effect_declaration_metadata_is_preserved_into_typed_and_mir() {
 @effect_stage("experimental")
 @effect_realm("local")
 effect State : state {
-  operation get : Unit -> Int
+  operation get : Unit -> int
 }
 "#,
         config,
@@ -962,7 +962,7 @@ fn effect_declaration_rejects_invalid_stage() {
 @effect_stage("preview")
 @effect_realm("local")
 effect State : state {
-  operation get : Unit -> Int
+  operation get : Unit -> int
 }
 "#,
     );
@@ -998,7 +998,7 @@ fn explicit_runtime_effect_requires_declared_capability() {
 @effect_stage("beta")
 @effect_realm("runtime.console")
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 fn emit() -> Unit {

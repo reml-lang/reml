@@ -1,6 +1,6 @@
 module Runtime.Smoke.StdCanonicalPlatformPosixProcessWait
 
-fn main() -> Int {
+fn main() -> int {
   match std.platform.posix.process.spawn_handle("/usr/bin/true", std.collections.list.empty()) with
     | Ok(child) -> std.platform.posix.process.wait(child)
     | Err(_) -> -1

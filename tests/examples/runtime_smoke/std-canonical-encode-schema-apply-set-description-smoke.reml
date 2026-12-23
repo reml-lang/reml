@@ -8,7 +8,7 @@ fn build_schema() -> Schema<Json> =
 fn set_description_patch() -> Patch<Json> =
   Schema.set_description("trace_id", None)
 
-fn main() -> Int {
+fn main() -> int {
   let original = build_schema()
   let patched = Schema.apply_patch(original, set_description_patch())
   let diff = Schema.diff(build_schema(), patched)

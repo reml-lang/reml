@@ -41,21 +41,21 @@ fn decode_limits_checks_known_bytes_at_nominal_construction() {
 use std.text.utf8 as Utf8
 
 fn checks() -> Unit {
-  let _: DecodeLimits = { max_output_bytes: 0 as UInt, max_chunk_bytes: 1 as UInt }
-  let _ = Utf8.decoder({ max_output_bytes: 1 as UInt, max_chunk_bytes: (16777216 + 1) as UInt })
-  let _ = Utf8.decoder({ max_output_bytes: 16777216 as UInt, max_chunk_bytes: 1 as UInt })
+  let _: DecodeLimits = { max_output_bytes: 0 as uint, max_chunk_bytes: 1 as uint }
+  let _ = Utf8.decoder({ max_output_bytes: 1 as uint, max_chunk_bytes: (16777216 + 1) as uint })
+  let _ = Utf8.decoder({ max_output_bytes: 16777216 as uint, max_chunk_bytes: 1 as uint })
 }
 
-fn derived(bytes: UInt) -> DecodeLimits {
-  { max_output_bytes: bytes, max_chunk_bytes: 1 as UInt }
+fn derived(bytes: uint) -> DecodeLimits {
+  { max_output_bytes: bytes, max_chunk_bytes: 1 as uint }
 }
 
 fn literal_return() -> DecodeLimits {
-  { max_output_bytes: 1 as UInt, max_chunk_bytes: 0 as UInt }
+  { max_output_bytes: 1 as uint, max_chunk_bytes: 0 as uint }
 }
 
-fn structurally_equal() -> { max_output_bytes: UInt, max_chunk_bytes: UInt } {
-  { max_output_bytes: 0 as UInt, max_chunk_bytes: 0 as UInt }
+fn structurally_equal() -> { max_output_bytes: uint, max_chunk_bytes: uint } {
+  { max_output_bytes: 0 as uint, max_chunk_bytes: 0 as uint }
 }
 "#,
     );
@@ -71,17 +71,17 @@ fn structurally_equal() -> { max_output_bytes: UInt, max_chunk_bytes: UInt } {
 fn prelude_core_types_accept_structural_and_adt_usage() {
     let report = typecheck_source(
         r#"
-fn triple() -> (Int, Bool, Str) = (1, true, "ok")
+fn triple() -> (int, bool, string) = (1, true, "ok")
 
-fn keep_record(value: { x: Int, y: Bool }) -> { x: Int, y: Bool } = value
+fn keep_record(value: { x: int, y: bool }) -> { x: int, y: bool } = value
 
-fn option_value() -> Option<Int> = Some(1)
+fn option_value() -> Option<int> = Some(1)
 
-fn result_value() -> Result<Int, Str> = Ok(1)
+fn result_value() -> Result<int, string> = Ok(1)
 
-fn canonical_str(value: Str) -> Str = value
+fn canonical_str(value: string) -> string = value
 
-fn half_open_range() -> Range<Int> = 1 .. 4
+fn half_open_range() -> Range<int> = 1 .. 4
 
 fn never_identity(value: Never) -> Never = value
 "#,
@@ -98,7 +98,7 @@ fn never_identity(value: Never) -> Never = value
     );
 
     for name in ["String", "Text"] {
-        let report = typecheck_source(&format!("fn identity(value: {name}) -> Str = value"));
+        let report = typecheck_source(&format!("fn identity(value: {name}) -> string = value"));
         assert!(
             violation_codes(&report).contains(&"type.unresolved_ident"),
             "{name}: {:?}",
@@ -111,11 +111,11 @@ fn never_identity(value: Never) -> Never = value
 fn never_rejects_inhabited_values_at_type_boundaries() {
     for source in [
         "fn bad() -> Never = 42",
-        "fn bad(take: Never) -> Int = 0\nfn main() -> Int = bad(42)",
-        "fn bad() -> Int { let value: Never = 42; 0 }",
-        "fn bad(value: Never) -> Int { var x = value; x =  42; 0 }",
-        "fn bad(flag: Bool) -> Never { if flag { return 42 }; panic(\"stop\") }",
-        "fn bad(flag: Bool) -> Never { if flag { return }; panic(\"stop\") }",
+        "fn bad(take: Never) -> int = 0\nfn main() -> int = bad(42)",
+        "fn bad() -> int { let value: Never = 42; 0 }",
+        "fn bad(value: Never) -> int { var x = value; x =  42; 0 }",
+        "fn bad(flag: bool) -> Never { if flag { return 42 }; panic(\"stop\") }",
+        "fn bad(flag: bool) -> Never { if flag { return }; panic(\"stop\") }",
         "type Empty = Never\nfn bad() -> Empty = 42",
         "fn keep<T>(value: T) -> T = value\nfn bad() -> Never = keep(42)",
         "fn bad() -> Option<Never> = Some(42)",
@@ -136,11 +136,11 @@ fn never_flows_out_of_diverging_expressions_and_preserves_reachable_branch_types
         r#"
 type Empty = Never
 fn exit() -> Empty = panic("stop")
-fn argument(value: Int) -> Int = value
-fn call() -> Int = argument(exit())
-fn diverges_on_left() -> Int = if false then exit() else 42
-fn diverges_on_right() -> Int = if true then 42 else exit()
-fn diverges_in_match() -> Int = match true with | false -> exit() | true -> 42
+fn argument(value: int) -> int = value
+fn call() -> int = argument(exit())
+fn diverges_on_left() -> int = if false then exit() else 42
+fn diverges_on_right() -> int = if true then 42 else exit()
+fn diverges_in_match() -> int = match true with | false -> exit() | true -> 42
 fn empty_option() -> Option<Never> = None
 "#,
     );
@@ -150,19 +150,19 @@ fn empty_option() -> Option<Never> = None
 #[test]
 fn never_payloads_do_not_require_matching_an_uninhabited_variant() {
     for source in [
-        "fn unwrap(value: Option<Never>) -> Int = match value with | Option.None -> 42",
-        "fn unwrap(value: Result<Int, Never>) -> Int = match value with | Ok(n) -> n",
-        "fn unwrap(value: Result<Never, Int>) -> Int = match value with | Err(n) -> n",
-        "type Void = Never\nfn unwrap(value: Option<Void>) -> Int = match value with | Option.None -> 42",
-        "type Choice<T> = | Missing | Found(T)\nfn unwrap(value: Choice<Never>) -> Int = match value with | Choice.Missing -> 42",
+        "fn unwrap(value: Option<Never>) -> int = match value with | Option.None -> 42",
+        "fn unwrap(value: Result<int, Never>) -> int = match value with | Ok(n) -> n",
+        "fn unwrap(value: Result<Never, int>) -> int = match value with | Err(n) -> n",
+        "type Void = Never\nfn unwrap(value: Option<Void>) -> int = match value with | Option.None -> 42",
+        "type Choice<T> = | Missing | Found(T)\nfn unwrap(value: Choice<Never>) -> int = match value with | Choice.Missing -> 42",
     ] {
         let report = typecheck_source(source);
         assert!(report.can_publish_mir(), "{source}: {:?}", report.violations);
     }
     for source in [
-        "fn unwrap(value: Option<Int>) -> Int = match value with | Option.None -> 42",
-        "fn unwrap(value: Result<Int, Never>) -> Int = match value with | Ok(0) -> 42",
-        "type Choice<T> = | Missing | Found(T)\nfn unwrap(value: Choice<Int>) -> Int = match value with | Choice.Missing -> 42",
+        "fn unwrap(value: Option<int>) -> int = match value with | Option.None -> 42",
+        "fn unwrap(value: Result<int, Never>) -> int = match value with | Ok(0) -> 42",
+        "type Choice<T> = | Missing | Found(T)\nfn unwrap(value: Choice<int>) -> int = match value with | Choice.Missing -> 42",
     ] {
         let report = typecheck_source(source);
         assert!(
@@ -176,11 +176,11 @@ fn never_payloads_do_not_require_matching_an_uninhabited_variant() {
 #[test]
 fn newtype_literal_constructors_preserve_nominal_identity() {
     for expression in [
-        "fn convert() -> Int64 = UserId(42)",
-        "fn use_int(value: Int64) -> Int64 = value\nfn convert() -> Int64 = use_int(UserId(42))",
-        "fn convert() -> Int64 { let value: Int64 = UserId(42); value }",
-        "fn convert() -> Int64 { let wrapped: UserId = UserId(42); wrapped }",
-        "fn convert() -> (Int64, Bool) = (UserId(42), true)",
+        "fn convert() -> i64 = UserId(42)",
+        "fn use_int(value: i64) -> i64 = value\nfn convert() -> i64 = use_int(UserId(42))",
+        "fn convert() -> i64 { let value: i64 = UserId(42); value }",
+        "fn convert() -> i64 { let wrapped: UserId = UserId(42); wrapped }",
+        "fn convert() -> (i64, bool) = (UserId(42), true)",
     ] {
         let report = typecheck_source(&format!("type UserId = new Int64\n{expression}"));
         assert!(
@@ -190,17 +190,17 @@ fn newtype_literal_constructors_preserve_nominal_identity() {
         );
         assert!(!report.can_publish_mir(), "{expression}");
     }
-    let report = typecheck_source("type UserId = new Int64\nfn create() -> UserId = UserId(42)");
+    let report = typecheck_source("type UserId = new i64\nfn create() -> UserId = UserId(42)");
     assert!(report.can_publish_mir(), "{:?}", report.violations);
 }
 
 #[test]
 fn unsupported_anonymous_unions_do_not_discard_type_annotations() {
     for source in [
-        "fn use_int(value: Int | Bool) -> Int = 42\nfn main() -> Int = use_int(\"wrong\")",
-        "fn use_int(value: (Int | Bool)) -> Int = 42\nfn main() -> Int = use_int(\"wrong\")",
-        "fn wrong() -> Int | Bool = \"wrong\"",
-        "type alias Mixed = Int | Bool\nfn wrong(value: Mixed) -> Int = 42",
+        "fn use_int(value: int | bool) -> int = 42\nfn main() -> int = use_int(\"wrong\")",
+        "fn use_int(value: (int | bool)) -> int = 42\nfn main() -> int = use_int(\"wrong\")",
+        "fn wrong() -> int | bool = \"wrong\"",
+        "type alias Mixed = int | bool\nfn wrong(value: Mixed) -> int = 42",
     ] {
         let report = typecheck_source(source);
         assert_eq!(
@@ -215,13 +215,13 @@ fn unsupported_anonymous_unions_do_not_discard_type_annotations() {
         );
         assert!(!report.can_publish_mir(), "{source}");
     }
-    let report = typecheck_source("fn same(value: Int | Int) -> Int = value");
+    let report = typecheck_source("fn same(value: int | int) -> int = value");
     assert!(report.can_publish_mir(), "{:?}", report.violations);
 }
 
 #[test]
 fn range_requires_matching_endpoint_types() {
-    let report = typecheck_source("fn bad() -> Range<Int> = 1 .. \"four\"");
+    let report = typecheck_source("fn bad() -> Range<int> = 1 .. \"four\"");
     assert!(
         violation_codes(&report).contains(&"type.mismatch"),
         "Range の始点と終点の型不一致を拒否すること: {:?}",
@@ -232,8 +232,8 @@ fn range_requires_matching_endpoint_types() {
 #[test]
 fn tuple_and_record_are_not_fixed_arity_nominal_type_constructors() {
     for source in [
-        "fn bad(value: Tuple<Int, Bool>) -> Int = 0",
-        "fn bad(value: Record<Int>) -> Int = 0",
+        "fn bad(value: Tuple<int, bool>) -> int = 0",
+        "fn bad(value: Record<int>) -> int = 0",
     ] {
         let report = typecheck_source(source);
         assert!(
@@ -247,10 +247,10 @@ fn tuple_and_record_are_not_fixed_arity_nominal_type_constructors() {
 #[test]
 fn option_and_result_constructor_arities_are_enforced() {
     for source in [
-        "fn bad() -> Option<Int> = Some()",
-        "fn bad() -> Option<Int> = None(1)",
-        "fn bad() -> Result<Int, String> = Ok()",
-        "fn bad() -> Result<Int, String> = Err()",
+        "fn bad() -> Option<int> = Some()",
+        "fn bad() -> Option<int> = None(1)",
+        "fn bad() -> Result<int, String> = Ok()",
+        "fn bad() -> Result<int, String> = Err()",
     ] {
         let report = typecheck_source(source);
         assert!(
@@ -265,12 +265,12 @@ fn option_and_result_constructor_arities_are_enforced() {
 fn option_and_result_exhaustiveness_is_enforced() {
     for source in [
         r#"
-fn bad(value: Option<Int>) -> Int =
+fn bad(value: Option<int>) -> int =
   match value with
   | Some(inner) -> inner
 "#,
         r#"
-fn bad(value: Result<Int, String>) -> Int =
+fn bad(value: Result<int, String>) -> int =
   match value with
   | Ok(inner) -> inner
 "#,

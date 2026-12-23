@@ -29,7 +29,7 @@ fn std_tools_lsp_minimal_bindings_are_typechecked() {
 use std.tools.lsp as Lsp
 use std.collections.list as List
 
-fn main() -> Str {
+fn main() -> string {
   let diag = Lsp.diagnostic(
     range: Lsp.range(0, 0, 0, 1),
     severity: Lsp.DiagnosticSeverity.Warning,
@@ -58,7 +58,7 @@ fn std_tools_lsp_versioned_related_bindings_are_typechecked() {
 use std.tools.lsp as Lsp
 use std.collections.list as List
 
-fn main() -> Str {
+fn main() -> string {
   let start_character = Lsp.utf16_character("a😀é日本", 1)
   let end_character = Lsp.utf16_character("a😀é日本", 14)
   let diag = Lsp.diagnostic_related(

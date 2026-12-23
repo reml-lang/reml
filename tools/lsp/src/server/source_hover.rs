@@ -12,33 +12,26 @@ pub(super) fn build_canonical_profile_hover(
     line: u32,
     character: u32,
 ) -> Option<Value> {
-    build_resolved_canonical_profile_hover(source, line, character, |_, _, _| Some(true))
+    build_resolved_canonical_profile_hover(source, line, character, |_, _, _| true)
 }
 
 pub(super) fn build_resolved_canonical_profile_hover(
     source: &str,
     line: u32,
     character: u32,
-    inspect_primitive: impl FnOnce(usize, usize, &str) -> Option<bool>,
+    inspect_primitive: impl FnOnce(usize, usize, &str) -> bool,
 ) -> Option<Value> {
     let offset = lsp_position_to_byte_offset(source, line, character)?;
     let (start, end, spelling) = canonical_spelling_range(source, offset)?;
     let adapter = crate::lsp::canonical_profile();
     let profile = adapter.profile();
     let (entry, compatibility_id) = canonical_spelling_entry(adapter, profile, spelling)?;
-    let can_replace = if entry.role == SemanticRole::BuiltinTypeName {
-        inspect_primitive(start, end, spelling)?
-    } else {
-        true
-    };
+    // 型名は、その位置が組み込み型を指すときだけ説明する。
+    if entry.role == SemanticRole::BuiltinTypeName && !inspect_primitive(start, end, spelling) {
+        return None;
+    }
     let compatibility = compatibility_id
-        .map(|id| {
-            if can_replace {
-                format!("\n\nCompatibility entry: `{id}`; use the canonical spelling.")
-            } else {
-                format!("\n\n互換登録 `{id}`。このスコープで正準表記は別の宣言を指します。")
-            }
-        })
+        .map(|id| format!("\n\nCompatibility entry: `{id}`; use the canonical spelling."))
         .unwrap_or_default();
     Some(json!({
         "contents": {

@@ -4,10 +4,10 @@ use builtin.std.text.unicode;
 use builtin.std.parse;
 
 type Token =
-  | Identifier(name: Str)
-  | Number(value: Str)
+  | Identifier(name: string)
+  | Number(value: string)
   | Emoji(grapheme: Grapheme)
-  | DocComment(text: Str)
+  | DocComment(text: string)
 
 fn tokenize_identifier() -> Parser<Token> =
   Unicode.segment_words(lexeme(spaces0(), identifier_raw()))

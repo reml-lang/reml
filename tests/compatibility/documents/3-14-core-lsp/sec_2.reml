@@ -1,6 +1,6 @@
-fn position(line: Int, character: Int) -> Position
-fn range(start_line: Int, start_char: Int, end_line: Int, end_char: Int) -> Range
-fn diagnostic(range: Range, severity: DiagnosticSeverity, message: Str) -> LspDiagnostic
+fn position(line: int, character: int) -> Position
+fn range(start_line: int, start_char: int, end_line: int, end_char: int) -> Range
+fn diagnostic(range: Range, severity: DiagnosticSeverity, message: string) -> LspDiagnostic
 
-fn encode_publish(uri: Str, diagnostics: List<LspDiagnostic>) -> Str
-fn decode_message(payload: Str) -> Result<JsonRpcMessage, LspError>
+fn encode_publish(uri: string, diagnostics: List<LspDiagnostic>) -> string
+fn decode_message(payload: string) -> Result<JsonRpcMessage, LspError>

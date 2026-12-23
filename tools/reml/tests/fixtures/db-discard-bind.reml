@@ -2,7 +2,7 @@ module Packages.DbDiscardBind
 
 use package(DbPackage).official.db as Db
 
-fn discard(statement: Statement, name: Parameter) -> Int {
+fn discard(statement: Statement, name: Parameter) -> int {
   Db.query.bind(statement, name, "discarded")
   let _ = Db.query.bind(statement, name, "explicit discard")
   0

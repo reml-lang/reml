@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringNetUdpLifecycle
 use std.net.socket.udp as Udp
 use std.net.url as Url
 
-fn main() -> Int {
+fn main() -> int {
   let parsed = Url.parse("udp://127.0.0.1:19022/")
   match parsed with
   | Ok(url) -> {

@@ -18,7 +18,7 @@ fn from_error_accepts_the_standard_string_implementation() {
         r#"
 use std.errors.diagnostic as Diag
 
-fn canonical(message: Str) -> Diagnostic {
+fn canonical(message: string) -> Diagnostic {
   Diag.from_error(message)
 }
 "#,
@@ -32,7 +32,7 @@ fn from_str_alias_keeps_the_same_type_contract() {
         r#"
 use std.errors.diagnostic as Diag
 
-fn compatibility(message: Str) -> Diagnostic {
+fn compatibility(message: string) -> Diagnostic {
   Diag.from_str(message)
 }
 "#,
@@ -98,7 +98,7 @@ fn no_shallow_errors_reexports_are_registered() {
         r#"
 use std.errors as Errors
 
-fn invalid(message: Str) -> Diagnostic {
+fn invalid(message: string) -> Diagnostic {
   Errors.from_error(message)
 }
 "#,

@@ -7,11 +7,11 @@ pub type IoError
 pub enum IoOpenMode = Read | Write | Append | Create | Truncate
 
 effect Io : io {
-  operation open : (Str, IoOpenMode) -> Result<IoHandle, IoError>
-  operation read : (IoHandle, Int) -> Result<Str, IoError>
-  operation write : (IoHandle, Str) -> Result<Int, IoError>
+  operation open : (string, IoOpenMode) -> Result<IoHandle, IoError>
+  operation read : (IoHandle, int) -> Result<string, IoError>
+  operation write : (IoHandle, string) -> Result<int, IoError>
   operation close : IoHandle -> Result<Unit, IoError>
-  operation log : Str -> Result<Unit, IoError>
+  operation log : string -> Result<Unit, IoError>
 }
 
 fn _touch_open_modes() -> IoOpenMode {
@@ -23,7 +23,7 @@ fn _touch_open_modes() -> IoOpenMode {
   Read
 }
 
-fn write_then_read_with_handle(io_handle: IoHandle, path: Str, content: Str) -> Result<Str, IoError> {
+fn write_then_read_with_handle(io_handle: IoHandle, path: string, content: string) -> Result<string, IoError> {
   match perform Io.write((io_handle, content)) with
   | Ok(_written) -> {
     let _ = perform Io.close(io_handle)
@@ -38,13 +38,13 @@ fn write_then_read_with_handle(io_handle: IoHandle, path: Str, content: Str) -> 
   | Err(err) -> Err(err)
 }
 
-fn write_then_read(path: Str, content: Str) -> Result<Str, IoError> {
+fn write_then_read(path: string, content: string) -> Result<string, IoError> {
   match perform Io.open((path, Create)) with
   | Ok(io_handle) -> write_then_read_with_handle(io_handle, path, content)
   | Err(err) -> Err(err)
 }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let _ = _touch_open_modes()
   match write_then_read("io_virtualization_memory.txt", "hello") with
   | Ok(value) -> if value == "hello" then 42 else 1

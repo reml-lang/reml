@@ -1,6 +1,6 @@
 module Spec.Matrix.S1_1.B6c.CfgUnknownKey
 
 @cfg(target: "unknown-target")
-fn platform_id() -> Str {
+fn platform_id() -> string {
   "unknown"
 }

@@ -29,7 +29,7 @@ fn options() -> PlanRunOptions {
 }
 
 
-fn main() -> Int =
+fn main() -> int =
   match Plan.run(pipeline(), (), options()) with
   | Ok(value) -> value
   | Err(_) -> 1

@@ -3,7 +3,7 @@ use std.concurrency.task as Task
 use std.net.http as Http
 use std.net.url as Url
 
-fn token(cancelled: Bool) -> Result<Cancellation, AsyncError> {
+fn token(cancelled: bool) -> Result<Cancellation, AsyncError> {
   Task.with_task_scope(|scope| {
     let value = Task.cancellation(scope)
     if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
@@ -11,13 +11,13 @@ fn token(cancelled: Bool) -> Result<Cancellation, AsyncError> {
   })
 }
 
-fn make_request(client: Client, url: Url, options: RequestOptions, official: Bool) -> Result<Response, HttpError> {
+fn make_request(client: Client, url: Url, options: RequestOptions, official: bool) -> Result<Response, HttpError> {
   let request = Net.http.body(Net.http.request(HttpMethod.Post, url), std.text.utf8.encode("payload"))
   if official { Net.http.send(client, request, options) }
   else { Http.request(client, request) }
 }
 
-fn kind_name(kind: HttpErrorKind) -> Str {
+fn kind_name(kind: HttpErrorKind) -> string {
   match kind with
   | HttpErrorKind.ConnectionFailed -> "ConnectionFailed"
   | HttpErrorKind.InvalidResponse -> "InvalidResponse"
@@ -26,7 +26,7 @@ fn kind_name(kind: HttpErrorKind) -> Str {
   | _ -> "Other"
 }
 
-fn matching_error(result: Result<Response, HttpError>, key: Str, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<Int>, location: Option<Str>) -> Bool {
+fn matching_error(result: Result<Response, HttpError>, key: string, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<int>, location: Option<string>) -> bool {
   match result with
   | Err(error) -> {
     let header_matches = match (error.response_headers, location) with
@@ -58,14 +58,14 @@ fn matching_error(result: Result<Response, HttpError>, key: Str, kind: HttpError
   | Ok(_) -> false
 }
 
-fn check_request(target: Str, options: RequestOptions, official: Bool, key: Str, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<Int>, location: Option<Str>) -> Bool {
+fn check_request(target: string, options: RequestOptions, official: bool, key: string, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<int>, location: Option<string>) -> bool {
   let config: ClientConfig = {timeout_ms: Some(1000), max_redirects: 0, default_headers: std.collections.map.empty_map()}
   match (Url.parse(target), Net.http.client(config)) with
   | (Ok(url), Ok(client)) -> matching_error(make_request(client, url, options, official), key, kind, progress, status, location)
   | _ -> false
 }
 
-fn check_transport(origin: Str, refused: Str, options: RequestOptions, official: Bool) -> Bool {
+fn check_transport(origin: string, refused: string, options: RequestOptions, official: bool) -> bool {
   check_request(refused + "/connect", options, official, "net.http.connection_failed", HttpErrorKind.ConnectionFailed, HttpRequestProgress.NotSent, None, None) &&
   check_request(origin + "/silent", options, official, "net.http.invalid_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.PossiblySent, None, None) &&
   check_request(origin + "/head", options, official, "net.http.invalid_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), None) &&
@@ -74,12 +74,12 @@ fn check_transport(origin: Str, refused: Str, options: RequestOptions, official:
   check_request(origin + "/slow", options, official, "net.http.read_failed", HttpErrorKind.Timeout, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42"))
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   match (std.system.env.get("REML_HTTP_ORIGIN"), std.system.env.get("REML_HTTP_REFUSED"), token(false), token(true)) with
   | (Ok(Option.Some(origin)), Ok(Option.Some(refused)), Ok(live), Ok(cancelled)) -> {
-    let options: RequestOptions = {max_body_bytes: 64 as UInt, max_json_depth: 4 as UInt, cancellation: live}
-    let stopped: RequestOptions = {max_body_bytes: 64 as UInt, max_json_depth: 4 as UInt, cancellation: cancelled}
-    let limited: RequestOptions = {max_body_bytes: 1 as UInt, max_json_depth: 4 as UInt, cancellation: live}
+    let options: RequestOptions = {max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: live}
+    let stopped: RequestOptions = {max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: cancelled}
+    let limited: RequestOptions = {max_body_bytes: 1 as uint, max_json_depth: 4 as uint, cancellation: live}
     if !check_transport(origin, refused, options, false) { 2 }
     else if !check_transport(origin, refused, options, true) { 3 }
     else if !check_request(origin + "/cancelled", stopped, true, "official.net.http.cancelled", HttpErrorKind.Timeout, HttpRequestProgress.NotSent, None, None) { 4 }

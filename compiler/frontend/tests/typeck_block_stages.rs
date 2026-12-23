@@ -8,10 +8,10 @@ use reml_frontend::typeck::{TypecheckConfig, TypecheckDriver};
 #[test]
 fn block_stages_keep_scope_tail_dictionary_and_diagnostic_order() {
     let sources = [
-        ("fn mixed(value: Int64) -> Int64 { let local = value; let fixed: Int64 = 2; var current = local; current =  fixed; defer current =  current + 1; current }", true),
-        ("fn empty() -> Unit {}\nfn declarations() -> Unit { let value = 1; let fixed: Int64 = 2; var current = value }\ntest assertions { expect true; require true }", true),
-        ("fn scope(value: Int64) -> Int64 { let inside = { let value = 2; value }; value + inside }", true),
-        ("fn stopped() -> Int64 { return 1; missing }\nfn immutable() { let value = 1; value =  true }\ntest assertions { expect 1; require 2 }", false),
+        ("fn mixed(value: i64) -> i64 { let local = value; let fixed: i64 = 2; var current = local; current =  fixed; defer current =  current + 1; current }", true),
+        ("fn empty() -> Unit {}\nfn declarations() -> Unit { let value = 1; let fixed: i64 = 2; var current = value }\ntest assertions { expect true; require true }", true),
+        ("fn scope(value: i64) -> i64 { let inside = { let value = 2; value }; value + inside }", true),
+        ("fn stopped() -> i64 { return 1; missing }\nfn immutable() { let value = 1; value =  true }\ntest assertions { expect 1; require 2 }", false),
     ];
     let mut actual = Vec::new();
     for (source, accepted) in sources {

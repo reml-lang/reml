@@ -13,7 +13,7 @@ fn verify_previous_revision0(
   Runtime.verify_capability_stage(id, requirement)
 }
 
-fn parse_tcp_url(text: Str) -> Result<Url, NetError> {
+fn parse_tcp_url(text: string) -> Result<Url, NetError> {
   match Url.parse(text) with
   | Ok(url) -> Ok(url)
   | Err(_) -> Err({
@@ -25,7 +25,7 @@ fn parse_tcp_url(text: Str) -> Result<Url, NetError> {
     })
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = verify_previous_revision0("net.tcp.listen", AtLeast(Stable))
   let _ = verify_previous_revision0("net.tcp.connect", AtLeast(Stable))
   let accept_url = parse_tcp_url("http://127.0.0.1:20009/")

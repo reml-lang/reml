@@ -4,35 +4,35 @@ use std.parse as Lex
 use std.text as Text
 use std.text.unicode as Unicode
 
-type alias Grapheme = Str
+type alias Grapheme = string
 
 type Result<T, E> =
   | Ok(T)
   | Err(E)
 
 type Token =
-  | Identifier(Str)
+  | Identifier(string)
   | Emoji(Grapheme)
 
-fn Unicode.prepare_identifier(word: Str) -> Result<Str, Str> =
+fn Unicode.prepare_identifier(word: string) -> Result<string, string> =
   Ok(word)
 
-fn Unicode.segment_words(text: Str) -> List<Str> =
+fn Unicode.segment_words(text: string) -> List<string> =
   [text]
 
-fn Unicode.segment_graphemes(text: Str) -> List<Grapheme> =
+fn Unicode.segment_graphemes(text: string) -> List<Grapheme> =
   [text]
 
 
 type alias Parser<T> = T
 
-fn tokenize_identifier(text: Str) -> Token {
+fn tokenize_identifier(text: string) -> Token {
   let normalized = Unicode.prepare_identifier(text)
   let _ = normalized
   Identifier(text)
 }
 
-fn tokenize_emoji(text: Str) -> Token {
+fn tokenize_emoji(text: string) -> Token {
   let _ = Unicode.segment_graphemes(text)
   Emoji(text)
 }

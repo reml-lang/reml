@@ -21,7 +21,7 @@ fn physical_input_logical_label_tokens_and_stream_switches_stay_separate() {
         let root = tempdir().unwrap();
         fs::write(
             root.path().join("physical.reml"),
-            "fn main() -> Int64 { 42 }",
+            "fn main() -> i64 { 42 }",
         )
         .unwrap();
         let output = run(
@@ -68,7 +68,7 @@ fn input_then_tokens_then_dualwrite_rejections_preserve_prior_outputs() {
     let root = tempdir().unwrap();
     fs::write(
         root.path().join("physical.reml"),
-        "fn main() -> Int64 { 42 }",
+        "fn main() -> i64 { 42 }",
     )
     .unwrap();
     fs::write(root.path().join("blocked"), "file").unwrap();

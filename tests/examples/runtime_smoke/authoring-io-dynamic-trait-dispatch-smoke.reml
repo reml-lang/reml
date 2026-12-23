@@ -1,8 +1,8 @@
 module Runtime.Smoke.AuthoringIoDynamicTraitDispatch
 use std.io as IO
 
-fn exact<R: Reader>(reader: R, size: Int) -> Result<Bytes, IoError> !{io, mut} { reader.read_exact(size) }
-fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
+fn exact<R: Reader>(reader: R, size: int) -> Result<bytes, IoError> !{io, write} { reader.read_exact(size) }
+fn main() -> int !{io, write, io_blocking, mem, panic, read} {
   match IO.reader_open("input.txt") with
   | Err(_) -> 1
   | Ok(reader) -> {
@@ -12,7 +12,7 @@ fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
       match IO.reader_open("input.txt") with
       | Err(_) -> 3
       | Ok(second) -> {
-        let zero = 0 as UInt8
+        let zero = 0 as u8
         let buffer = Buffer([zero, zero, zero, zero, zero, zero, zero])
         match second.read(buffer) with
         | Err(_) -> 4

@@ -575,13 +575,13 @@ enum ShutdownDirection = Read | Write | Both
 
 fn profile.net.local.bind(name: LocalSocketName) -> Result<LocalListener, NetError> !{net}
 fn profile.net.local.connect(name: LocalSocketName, deadline: Option<Deadline>) -> Result<LocalStream, NetError> !{net, io.async}
-fn profile.net.tcp.accept(listener: &mut TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> !{net, io.async}
+fn profile.net.tcp.accept(listener: &write TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> !{net, io.async}
 fn profile.net.tcp.bind(address: SocketAddress, options: ListenOptions) -> Result<TcpListener, NetError> !{net}
 fn profile.net.tcp.close<T: SocketResource>(resource: &T) -> Result<(), NetError> !{net}
 fn profile.net.tcp.connect(address: SocketAddress, options: ConnectOptions) -> Result<TcpStream, NetError> !{net, io.async}
 fn profile.net.tcp.local_address(listener: &TcpListener) -> Result<SocketAddress, NetError> !{net}
-fn profile.net.tcp.read(stream: &mut TcpStream, max_bytes: USize, cancellation: Cancellation) -> Result<bytes, NetError> !{net, io.async}
-fn profile.net.tcp.shutdown(stream: &mut TcpStream, direction: ShutdownDirection) -> Result<(), NetError> !{net}
+fn profile.net.tcp.read(stream: &write TcpStream, max_bytes: USize, cancellation: Cancellation) -> Result<bytes, NetError> !{net, io.async}
+fn profile.net.tcp.shutdown(stream: &write TcpStream, direction: ShutdownDirection) -> Result<(), NetError> !{net}
 ```
 
 **入力recordと明示引数。** `LocalSocketName`、`ListenOptions`、`ConnectOptions`は、利用者が構築できる読み取り専用recordであり、フィールド再代入を認めない。

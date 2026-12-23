@@ -6,15 +6,15 @@ trait Numeric<T> {
 }
 
 trait OrderedFloat<T> {
-  fn is_nan(self: T) -> Bool;
-  fn is_infinite(self: T) -> Bool;
+  fn is_nan(self: T) -> bool;
+  fn is_infinite(self: T) -> bool;
   fn total_cmp(self: T, other: T) -> Ordering;
 }
 
-fn lerp<T: Numeric + Copy>(start: T, end: T, t: Float) -> T // `@pure`
+fn lerp<T: Numeric + Copy>(start: T, end: T, t: float) -> T // `@pure`
 fn mean<T: Numeric>(iter: Iter<T>) -> Option<T>             // `@pure`
 fn variance<T: Numeric>(iter: Iter<T>) -> Option<T>         // `@pure`
-fn percentile(iter: Iter<Float>, p: Float) -> Option<Float> // `@pure`
+fn percentile(iter: Iter<float>, p: float) -> Option<float> // `@pure`
 fn median<T: Numeric + Ord>(iter: Iter<T>) -> Option<T>     // `@pure`
 fn mode<T: Numeric + Eq + Hash>(iter: Iter<T>) -> Option<T> // `@pure`
 fn range<T: Numeric + Ord>(iter: Iter<T>) -> Option<(T, T)> // `@pure`

@@ -30,7 +30,7 @@ fn syntax_check_accepts_warnings_unless_promoted_to_errors() {
     let root = tempdir().unwrap();
     fs::write(
         root.path().join("main.reml"),
-        "// \u{2066}note\u{2069}\nfn main() -> Int = 42\n",
+        "// \u{2066}note\u{2069}\nfn main() -> int = 42\n",
     )
     .unwrap();
 
@@ -54,7 +54,7 @@ fn syntax_check_accepts_warnings_unless_promoted_to_errors() {
 #[test]
 fn recovered_delimiters_have_original_positions_and_block_mir_publication() {
     let root = tempdir().unwrap();
-    let source = "fn draft() -> Str = (\"🙂\"\nfn next() -> Int = (2\nfn after() -> Int = 42\n";
+    let source = "fn draft() -> string = (\"🙂\"\nfn next() -> int = (2\nfn after() -> int = 42\n";
     fs::write(root.path().join("main.reml"), source).unwrap();
     let (code, envelope) = run(root.path(), "main.reml", &["--emit-diagnostics"], false);
     assert_eq!(code, 1);
@@ -94,7 +94,7 @@ fn recovered_delimiters_have_original_positions_and_block_mir_publication() {
 #[test]
 fn syntax_fail_fast_reports_the_first_insertion_without_recovering() {
     let root = tempdir().unwrap();
-    let source = "// \u{2066}note\u{2069}\nfn first() -> Int = (1\nfn second() -> Int = (2\n";
+    let source = "// \u{2066}note\u{2069}\nfn first() -> int = (1\nfn second() -> int = (2\n";
     fs::write(root.path().join("main.reml"), source).unwrap();
     let mut first_fix = None;
     for (mode, expected_errors, recovered) in [("collect", 2, true), ("fail-fast", 1, false)] {
@@ -137,7 +137,7 @@ fn syntax_fail_fast_keeps_source_order_across_lexer_and_grammar_errors() {
         ("(1", "parser.syntax.expected_tokens"),
     ] {
         let source =
-            format!("fn first() -> Int = {first}\nfn second() -> Int = §\nfn after() = 3\n");
+            format!("fn first() -> int = {first}\nfn second() -> int = §\nfn after() = 3\n");
         fs::write(root.path().join("main.reml"), source).unwrap();
         let (code, value) = run(
             root.path(),
@@ -173,7 +173,7 @@ fn syntax_fail_fast_keeps_source_order_across_lexer_and_grammar_errors() {
 #[test]
 fn syntax_limits_keep_prior_fixes_and_reject_even_with_hidden_diagnostics() {
     let root = tempdir().unwrap();
-    let source = "fn first() -> Str = (\"🙂\"\nfn second() -> Int = (2\nfn after() -> Int = 42\n";
+    let source = "fn first() -> string = (\"🙂\"\nfn second() -> int = (2\nfn after() -> int = 42\n";
     fs::write(root.path().join("main.reml"), source).unwrap();
     for (flag, resource, reason) in [
         (
@@ -238,7 +238,7 @@ fn hidden_warning_preserves_exit_and_fail_on_warning_blocks_publication() {
         let root = tempdir().unwrap();
         fs::write(
             root.path().join("main.reml"),
-            "fn main() -> Int { Some(1)\n0 }",
+            "fn main() -> int { Some(1)\n0 }",
         )
         .unwrap();
         let mut options = vec![
@@ -263,7 +263,7 @@ fn audit_policy_changes_audit_fields_after_filter_and_preserves_failure() {
         let root = tempdir().unwrap();
         fs::write(
             root.path().join("main.reml"),
-            "fn main() -> Int64 { missing_name }",
+            "fn main() -> i64 { missing_name }",
         )
         .unwrap();
         let mut options = vec![
@@ -308,7 +308,7 @@ fn audit_policy_changes_audit_fields_after_filter_and_preserves_failure() {
 #[test]
 fn manifest_export_errors_are_added_before_filter_and_block_publication() {
     let root = tempdir().unwrap();
-    fs::write(root.path().join("main.reml"), "fn main() -> Int64 { 42 }").unwrap();
+    fs::write(root.path().join("main.reml"), "fn main() -> i64 { 42 }").unwrap();
     fs::write(root.path().join("reml.toml"), "[project]\nname=\"diagnostics\"\nversion=\"1.0.0\"\nkind=\"application\"\n[dsl.demo]\nentry=\"main.reml\"\nkind=\"config\"\nexports=[\"Missing\"]\n").unwrap();
     let (code, envelope) = run(
         root.path(),
@@ -349,7 +349,7 @@ fn runtime_test_diagnostics_are_taken_before_filter_and_execution_respects_guard
             false,
         ),
     ] {
-        fs::write(&path, "fn main() -> Int64 { 42 }").unwrap();
+        fs::write(&path, "fn main() -> i64 { 42 }").unwrap();
         let mir = root.path().join("mir.json");
         if mir.exists() {
             fs::remove_file(&mir).unwrap();
@@ -385,7 +385,7 @@ fn runtime_scenarios_keep_rejections_success_and_disabled_guards() {
         let input = format!("tests/examples/practical/{label}.reml");
         let path = root.path().join(&input);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(path, "fn main() -> Int64 { 42 }").unwrap();
+        fs::write(path, "fn main() -> i64 { 42 }").unwrap();
         let (code, envelope) = run(root.path(), &input, &[], false);
         let diagnostics = envelope["diagnostics"].as_array().unwrap();
         assert_eq!(code, if expected.is_some() { 1 } else { 0 });

@@ -1,12 +1,12 @@
 module tooling.e2e.async_await_scheduler_fanout_100
 
 
-fn pure_future(value: Int) -> Future<Int> =
+fn pure_future(value: int) -> Future<int> =
   async { value }
 
-pub fn main() -> Int {
-  var acc: Int = 0
-  var i: Int = 0
+pub fn main() -> int {
+  var acc: int = 0
+  var i: int = 0
   while i < 100 {
     let task = pure_future(i)
     acc = acc + await task

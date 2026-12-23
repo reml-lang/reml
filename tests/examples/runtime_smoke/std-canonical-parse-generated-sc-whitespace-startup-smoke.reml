@@ -4,7 +4,7 @@ use std.parse as Parse
 
 let sc = Parse.whitespace()
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-generated-sc-whitespace-startup] start")
   let _ = sc
   let _ = println("[std-canonical-parse-generated-sc-whitespace-startup] end")

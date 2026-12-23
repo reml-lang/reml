@@ -1,8 +1,8 @@
 module SpecAudit.TypeCastPrint.FloatToI64
 
-fn main() -> Int {
+fn main() -> int {
   let value = 42.9
-  let truncated = value as Int64
+  let truncated = value as i64
   let _ = println(format("{}", truncated))
   0
 }

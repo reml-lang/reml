@@ -23,26 +23,26 @@ fn StdMap.insert<K, V>(map: Map<K, V>, key: K, value: V) -> Map<K, V> =
 
 fn StdMap.get<K, V>(map: Map<K, V>, key: K) -> Option<V> =
   match map with
-    Cons((current, value), tail) ->
+    | Cons((current, value), tail) ->
       if current == key then Some(value) else StdMap.get(tail, key)
-    List.Nil -> None
+    | List.Nil -> None
 
 fn Map.keys<K, V>(map: Map<K, V>) -> List<K> =
   match map with
-    Cons((key, _), tail) -> Cons(key, Map.keys(tail))
-    List.Nil -> Nil
+    | Cons((key, _), tail) -> Cons(key, Map.keys(tail))
+    | List.Nil -> Nil
 
 fn StdSet.empty_set<T>() -> Set<T> = Nil
 
 fn StdSet.insert<T>(set: Set<T>, value: T) -> Set<T> =
   Cons(value, set)
 
-fn StdSet.contains<T>(set: Set<T>, value: T) -> Bool =
+fn StdSet.contains<T>(set: Set<T>, value: T) -> bool =
   match set with
-    Cons(head, tail) -> if head == value then true else StdSet.contains(tail, value)
-    List.Nil -> false
+    | Cons(head, tail) -> if head == value then true else StdSet.contains(tail, value)
+    | List.Nil -> false
 
-fn main() -> Bool {
+fn main() -> bool {
   let users = StdSet.empty_set()
     |> StdSet.insert("alice")
     |> StdSet.insert("bob")

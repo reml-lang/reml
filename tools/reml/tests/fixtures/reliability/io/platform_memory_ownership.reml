@@ -1,13 +1,13 @@
 use std.platform.system.memory as Memory
 
-fn saved_bytes(memory: MappedMemory) -> Result<Bool, MemoryError> !{memory, unsafe} = unsafe {
-  let bytes = try Memory.read(memory, 3 as UInt, 5 as UInt)
+fn saved_bytes(memory: MappedMemory) -> Result<bool, MemoryError> !{memory, unsafe} = unsafe {
+  let bytes = try Memory.read(memory, 3 as uint, 5 as uint)
   let len = try Memory.len(memory)
   let _ = try Memory.munmap(memory)
-  Ok(len == 8192 as UInt && std.encode.hex.encode(bytes, LetterCase.Lower) == "7361766564")
+  Ok(len == 8192 as uint && std.encode.hex.encode(bytes, LetterCase.Lower) == "7361766564")
 }
 
-fn refused_transfer(memory: MappedMemory) -> Result<Bool, MemoryError> {
+fn refused_transfer(memory: MappedMemory) -> Result<bool, MemoryError> {
   let transfer = Memory.into_shared
   match transfer(memory) with
   | Ok(shared) -> {
@@ -19,30 +19,30 @@ fn refused_transfer(memory: MappedMemory) -> Result<Bool, MemoryError> {
     | _ -> Ok(false)
 }
 
-fn anonymous_mapping() -> Result<Bool, MemoryError> !{memory, io, unsafe} = unsafe {
+fn anonymous_mapping() -> Result<bool, MemoryError> !{memory, io, unsafe} = unsafe {
   let flags = std.collections.set.insert(std.collections.set.empty(), MmapFlags.Anonymous)
   let request: MmapRequest = {addr: None, file: None, flags: flags, len: 32, offset: None, protection: MemoryProtection.ReadWrite}
   let memory = try Memory.mmap(request)
-  let _ = try Memory.write(memory, 3 as UInt, std.text.utf8.encode("saved"))
-  let refusal = Memory.remap(memory, 0 as UInt)
+  let _ = try Memory.write(memory, 3 as uint, std.text.utf8.encode("saved"))
+  let refusal = Memory.remap(memory, 0 as uint)
   let old_len = try Memory.len(memory)
-  let old_bytes = try Memory.read(memory, 3 as UInt, 5 as UInt)
-  let _ = try Memory.remap(memory, 8192 as UInt)
+  let old_bytes = try Memory.read(memory, 3 as uint, 5 as uint)
+  let _ = try Memory.remap(memory, 8192 as uint)
   match refusal with
   | Err(error) -> match error.kind with
     | MemoryErrorKind.InvalidArgument ->
-      if old_len == 32 as UInt && std.encode.hex.encode(old_bytes, LetterCase.Lower) == "7361766564" {
+      if old_len == 32 as uint && std.encode.hex.encode(old_bytes, LetterCase.Lower) == "7361766564" {
         refused_transfer(memory)
       } else { Ok(false) }
     | _ -> Ok(false)
   | Ok(_) -> Ok(false)
 }
 
-fn file_mapping() -> Result<Bool, MemoryError> !{memory, io, unsafe} = unsafe {
+fn file_mapping() -> Result<bool, MemoryError> !{memory, io, unsafe} = unsafe {
   let memory = try Memory.map_file(std.path.from_string("backing"), MemoryProtection.ReadWrite)
-  let _ = try Memory.write(memory, 0 as UInt, std.text.utf8.encode("private"))
-  let refusal = Memory.remap(memory, 8192 as UInt)
-  let bytes = try Memory.read(memory, 0 as UInt, 7 as UInt)
+  let _ = try Memory.write(memory, 0 as uint, std.text.utf8.encode("private"))
+  let refusal = Memory.remap(memory, 8192 as uint)
+  let bytes = try Memory.read(memory, 0 as uint, 7 as uint)
   let _ = try Memory.unmap(memory)
   match refusal with
   | Err(error) -> match error.kind with
@@ -51,7 +51,7 @@ fn file_mapping() -> Result<Bool, MemoryError> !{memory, io, unsafe} = unsafe {
   | Ok(_) -> Ok(false)
 }
 
-fn mapped_round_trip(shared: SharedMemory) -> Result<Bool, MemoryError> {
+fn mapped_round_trip(shared: SharedMemory) -> Result<bool, MemoryError> {
   match Memory.into_mapped(shared) with
   | Err(_) -> Ok(false)
   | Ok(memory) -> match Memory.into_shared(memory) with
@@ -62,20 +62,20 @@ fn mapped_round_trip(shared: SharedMemory) -> Result<Bool, MemoryError> {
     }
 }
 
-fn shared_mapping(name: Str) -> Result<Bool, MemoryError> !{memory, process, unsafe} = unsafe {
-  let shared = try Memory.map_shared_buffer(name, 16 as UInt)
+fn shared_mapping(name: string) -> Result<bool, MemoryError> !{memory, process, unsafe} = unsafe {
+  let shared = try Memory.map_shared_buffer(name, 16 as uint)
   let request: SharedMemoryRequest = {name: Some(name), create: false, size: 16, protection: MemoryProtection.ReadOnly, flags: std.collections.set.empty()}
   let opened = Memory.shared_open(request)
   let _ = try Memory.shared_unlink(name)
   let reader = try opened
-  let _ = try Memory.shared_write(shared, 0 as UInt, std.text.utf8.encode("shared"))
+  let _ = try Memory.shared_write(shared, 0 as uint, std.text.utf8.encode("shared"))
   let round_trip = try mapped_round_trip(shared)
-  let bytes = try Memory.shared_read(reader, 0 as UInt, 6 as UInt)
+  let bytes = try Memory.shared_read(reader, 0 as uint, 6 as uint)
   let _ = try Memory.shared_close(reader)
   Ok(round_trip && std.encode.hex.encode(bytes, LetterCase.Lower) == "736861726564")
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   match anonymous_mapping() with
   | Ok(true) -> match file_mapping() with
     | Ok(true) -> match std.system.env.get("REML_N181_SHM") with

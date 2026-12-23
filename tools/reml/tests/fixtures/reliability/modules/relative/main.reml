@@ -2,4 +2,4 @@ module Parent.Main
 
 use self.Helper as Helper
 
-fn main() -> Int { Helper.answer() - 42 }
+fn main() -> int { Helper.answer() - 42 }

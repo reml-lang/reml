@@ -4,6 +4,6 @@ trait Boxed {
   type Item;
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

@@ -7,7 +7,7 @@
 ```reml
 let at = Sound.frame(63)
 let pan = -0.5
-let options = Sound.cue(at) with { pan, gain: 0.75 }
+let options = { ..Sound.cue(at), pan, gain: 0.75 }
 try let voice = Sound.play(session, clip, options)
 ```
 
@@ -16,14 +16,14 @@ try let voice = Sound.play(session, clip, options)
 ## セッションを使う範囲
 
 ```reml
-let format = Sound.stereo() with { rate: 44100, voices: 4 }
-let result = Sound.with_offline(format) with |s| {
+let format = { ..Sound.stereo(), rate: 44100, voices: 4 }
+let result = Sound.with_offline(format) <| |s| {
   try Sound.render_wav(s, Sound.frames(64))
   Sound.next_frame(s)
 }
 ```
 
-`result` は `Result<Sound.Frame, Sound.SessionError>`。`with_offline` は機器を開かず、`with_output` は接続してから本処理を始める。`with_input` でマイクを開くのは `record` の時点。コールバックは `&mut AudioSession` を受け取り、`Result<T, AudioError>` を返す。セッションを外に返したり、中で `close` したりすることはできない。
+`result` は `Result<Sound.Frame, Sound.SessionError>`。`with_offline` は機器を開かず、`with_output` は接続してから本処理を始める。`with_input` でマイクを開くのは `record` の時点。コールバックは `&write AudioSession` を受け取り、`Result<T, AudioError>` を返す。セッションを外に返したり、中で `close` したりすることはできない。
 
 `mono()` と `stereo()` は 48 kHz、32声、2バス、16素材。28音を予約する作例と、BGM と効果音を分ける作例に対応する。発音枠ごとにミキサーの状態と通知・命令各2件、バスごとにゲインと減衰、素材ごとに未登録の枠を先に確保する。大量の事前確保を防ぐため、この3つの入口では発音枠1〜4,096、バス1〜256、素材枠1〜65,536に制限する。低水準の `offline` の制限は従来どおり。
 
@@ -214,7 +214,7 @@ try Graph.ramp(session, voice, pan, to: 1.0, duration: Sound.frames(24000))
 `use package(Processor).processor as Dsp` で読み込む。次はクリップ全体のピークを0.8に合わせてから、先頭の480フレームをフェードインし、区間ごとに倍率を半減する。
 
 ```reml
-let filter = Dsp.processor(1.0) with |level, block| {
+let filter = Dsp.processor(1.0) <| |level, block| {
   let sound = block |> Dsp.fade_in(480) |> Dsp.gain(level)
   { state: level * 0.5, samples: sound.samples }
 }

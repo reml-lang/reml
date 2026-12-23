@@ -81,63 +81,6 @@ where
         })
 }
 
-fn build_bar_lambda_parameters<'src, P>(
-    lambda_param: P,
-) -> impl ChumskyParser<TokenKind, Vec<Param>, Error = Simple<TokenKind>> + Clone + 'src
-where
-    P: ChumskyParser<TokenKind, Param, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    lambda_param
-        .separated_by(just(TokenKind::Comma))
-        .allow_trailing()
-        .or_not()
-        .map(|params| params.unwrap_or_default())
-}
-
-fn build_empty_bar_lambda<'src, T, B>(
-    type_parser_for_expr: &T,
-    lambda_body_expr: &B,
-) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
-where
-    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
-    B: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    just(TokenKind::LogicalOr)
-        .ignore_then(
-            just(TokenKind::Arrow)
-                .ignore_then(type_parser_for_expr.clone().cut())
-                .or_not(),
-        )
-        .then(lambda_body_expr.clone())
-        .map_with_span(|(ret_type, body), span: Range<usize>| {
-            make_lambda_expr(Vec::new(), ret_type, body, span)
-        })
-}
-
-fn build_named_bar_lambda<'src, P, T, B>(
-    bar_lambda_params: P,
-    type_parser_for_expr: &T,
-    lambda_body_expr: &B,
-) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
-where
-    P: ChumskyParser<TokenKind, Vec<Param>, Error = Simple<TokenKind>> + Clone + 'src,
-    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
-    B: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    just(TokenKind::Bar)
-        .ignore_then(bar_lambda_params)
-        .then_ignore(just(TokenKind::Bar))
-        .then(
-            just(TokenKind::Arrow)
-                .ignore_then(type_parser_for_expr.clone().cut())
-                .or_not(),
-        )
-        .then(lambda_body_expr.clone())
-        .map_with_span(|((params, ret_type), body), span: Range<usize>| {
-            make_lambda_expr(params, ret_type, body, span)
-        })
-}
-
 fn make_lambda_expr(
     params: Vec<Param>,
     ret_type: Option<TypeAnnot>,
@@ -154,21 +97,38 @@ fn make_lambda_expr(
     }
 }
 
-pub(super) fn build_bar_lambda<'src, P, T, B>(
-    lambda_param: P,
-    type_parser_for_expr: &T,
+/// 縦棒ラムダは型注釈と戻り値型を持たない。型を書く場合は `fn(...)` を使う。
+pub(super) fn build_bar_lambda<'src, P, B>(
+    pattern_for_lambda_param: &P,
     lambda_body_expr: &B,
 ) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
 where
-    P: ChumskyParser<TokenKind, Param, Error = Simple<TokenKind>> + Clone + 'src,
-    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
+    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
     B: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
 {
-    let bar_lambda_params = build_bar_lambda_parameters(lambda_param);
-    let bar_lambda_empty = build_empty_bar_lambda(type_parser_for_expr, lambda_body_expr);
-    let bar_lambda_expr =
-        build_named_bar_lambda(bar_lambda_params, type_parser_for_expr, lambda_body_expr);
-    choice((bar_lambda_empty, bar_lambda_expr))
+    let param = pattern_for_lambda_param.clone().map(|pattern| Param {
+        external_label: None,
+        span: pattern.span,
+        pattern,
+        type_annotation: None,
+        default: None,
+    });
+    let params = param
+        .separated_by(just(TokenKind::Comma))
+        .allow_trailing()
+        .or_not()
+        .map(|params| params.unwrap_or_default());
+    let empty = just(TokenKind::LogicalOr)
+        .ignore_then(lambda_body_expr.clone())
+        .map_with_span(|body, span: Range<usize>| make_lambda_expr(Vec::new(), None, body, span));
+    let named = just(TokenKind::Bar)
+        .ignore_then(params)
+        .then_ignore(just(TokenKind::Bar))
+        .then(lambda_body_expr.clone())
+        .map_with_span(|(params, body), span: Range<usize>| {
+            make_lambda_expr(params, None, body, span)
+        });
+    choice((empty, named))
 }
 
 #[cfg(test)]

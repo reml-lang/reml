@@ -741,7 +741,7 @@ mod tests {
     fn effectful_vec_new_marks_mut_only() {
         let vec: EffectfulVec<i32> = EffectfulVec::new();
         let labels = vec.effects();
-        assert!(labels.mutating, "Vec.new は effect {{mut}} を記録する");
+        assert!(labels.mutating, "Vec.new は effect {{write}} を記録する");
         assert!(!labels.mem, "Vec.new は effect {{mem}} を記録しない");
     }
 
@@ -750,7 +750,7 @@ mod tests {
         let mut vec: EffectfulVec<i32> = EffectfulVec::new();
         vec.push(1);
         let labels = vec.effects();
-        assert!(labels.mutating, "Vec.push は effect {{mut}} を維持する");
+        assert!(labels.mutating, "Vec.push は effect {{write}} を維持する");
         assert!(!labels.mem, "Vec.push は effect {{mem}} を追加しない");
     }
 
@@ -761,7 +761,7 @@ mod tests {
         let labels = vec.effects();
         assert!(
             labels.mutating,
-            "Vec.shrink_to_fit は effect {{mut}} を記録する"
+            "Vec.shrink_to_fit は effect {{write}} を記録する"
         );
         assert!(labels.mem, "Vec.shrink_to_fit は effect {{mem}} を記録する");
     }

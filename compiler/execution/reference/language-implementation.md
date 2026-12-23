@@ -177,7 +177,7 @@ JSONの型情報も、出力によって`ty`、`return_type`、引数の型な�
 
 `i64`などは[数値型identityとlayout型](../../../spec/values/values-and-types.md#a11-数値型identityとlayout型)の数値型に対応するMIRトークンです。
 
-固定長配列の長さは型検査からMIR出力まで保持されます。`&mut [int]` に `int[N]` を渡すときも、引数側の借用には `N` を記録します。LLVM の呼び出しではこの長さと借用先のアドレスを渡します。 [固定長配列の配置](execution-modes.md#41-cli-で選ぶ代替ネイティブ-aot)
+固定長配列の長さは型検査からMIR出力まで保持されます。`&write [int]` に `int[N]` を渡すときも、引数側の借用には `N` を記録します。LLVM の呼び出しではこの長さと借用先のアドレスを渡します。 [固定長配列の配置](execution-modes.md#41-cli-で選ぶ代替ネイティブ-aot)
 
 この表は出力を読むための観測例です。すべての型やwire版の完全な文法ではなく、backendのcarrier・メモリ配置・借用安全性の証明でもありません。
 

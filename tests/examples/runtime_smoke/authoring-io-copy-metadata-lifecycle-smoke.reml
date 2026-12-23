@@ -30,7 +30,7 @@ fn copy_and_measure(src: Path, dst: Path) !{io, io_blocking} {
   else copy_alias
 }
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let src: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-io-file-copy/runtime-fixture/input.txt")
   let dst: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-io-file-copy/runtime-fixture/sandbox-root/output.txt")
   if Result.is_ok(copy_and_measure(src, dst)) then 0 else 1

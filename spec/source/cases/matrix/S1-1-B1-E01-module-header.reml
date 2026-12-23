@@ -1,5 +1,5 @@
 module Spec.Matrix.S1_1.B1.ModuleHeader
 
-fn main() -> Int {
+fn main() -> int {
   1
 }

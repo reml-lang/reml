@@ -15,7 +15,7 @@ const OUTPUTS: [(&str, &str); 7] = [
     ("--emit-impl-registry", "impl.json"),
 ];
 fn run(root: &Path, blocked: Option<usize>, options: &[&str]) -> Output {
-    fs::write(root.join("main.reml"), "fn main() -> Int64 { 42 }").unwrap();
+    fs::write(root.join("main.reml"), "fn main() -> i64 { 42 }").unwrap();
     let mut command = Command::new(env!("CARGO_BIN_EXE_reml_frontend"));
     command
         .current_dir(root)

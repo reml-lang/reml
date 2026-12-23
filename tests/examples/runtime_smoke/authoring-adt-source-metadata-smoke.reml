@@ -2,19 +2,19 @@ module RuntimeSmoke.AuthoringAdtSourceMetadata
 
 type AuthoringValue =
   | Empty
-  | Count(Int)
-  | Named(Str, Int)
+  | Count(int)
+  | Named(string, int)
 
-fn build_named(label: Str, value: Int) -> AuthoringValue = Named(label, value)
+fn build_named(label: string, value: int) -> AuthoringValue = Named(label, value)
 
-fn project(value: AuthoringValue) -> Int {
+fn project(value: AuthoringValue) -> int {
   match value with
   | AuthoringValue.Empty -> 0
   | Count(number) -> number
   | Named(label, number) -> if label == "answer" then number else -1
 }
 
-fn main() -> Int {
+fn main() -> int {
   let value = build_named("answer", 42)
   if project(value) == 42 then {
     let _ = println("authoring_adt_source_metadata result=ok")

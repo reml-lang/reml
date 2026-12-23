@@ -2,8 +2,8 @@ module Examples.RuntimeSmoke.P30023OrdinaryPathStyleForwarders
 
 use std.path as PathApi
 
-fn main() -> Int {
-  let absolute_ok: Bool = PathApi.is_absolute_str("C:\\Windows", PathStyle.Windows)
+fn main() -> int {
+  let absolute_ok: bool = PathApi.is_absolute_str("C:\\Windows", PathStyle.Windows)
   match PathApi.normalize_path_str("/tmp/./work/../logs", PathStyle.Posix) with
   | Err(_) -> 1
   | Ok(_) -> match PathApi.normalize_path_str("c:/work/./src/../bin", PathStyle.Windows) with

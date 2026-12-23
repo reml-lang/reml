@@ -3,12 +3,12 @@ module Spec.GapClosure.Std.Collections.F01
 use builtin.std.collections.iter as Iter
 use builtin.std.collections.list as List
 
-fn add(acc: Int, x: Int) -> Int = acc + x
+fn add(acc: int, x: int) -> int = acc + x
 
-fn sum_list(values: List<Int>) -> Int =
+fn sum_list(values: List<int>) -> int =
   Iter.fold(List.iter(values), 0, add)
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[collections-f01] start")
   let _ = println("[collections-f01] expect type mismatch at sum_list(List<Str>)")
 

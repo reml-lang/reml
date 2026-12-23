@@ -33,7 +33,7 @@ fn metrics_and_capability_types_are_nongeneric() {
         "CapabilityDescriptor",
         "CapabilityProvider",
     ] {
-        let source = format!("fn bad(value: {name}<Int>) -> Int {{ 0 }}");
+        let source = format!("fn bad(value: {name}<int>) -> int {{ 0 }}");
         let report = check(&source);
         assert!(
             codes(&report).contains(&"type.generic_arity_mismatch"),
@@ -56,8 +56,8 @@ fn digest_memory(value: ResourceLimitDigest) -> Option<MemoryLimit> { value.memo
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn bad(registry: MetricsRegistry, execution_id: Str, pipeline_id: Str, node_path: List<Str>, resolved_limits: ResourceLimitDigest, execution_plan: Option<ExecutionPlanDigest>) -> ExecutionMetricsScope { { registry: registry, execution_id: execution_id, pipeline_id: pipeline_id, node_path: node_path, resolved_limits: resolved_limits, execution_plan: execution_plan } }",
-        "fn bad(kind: CapabilityErrorKind, capability_id: Option<CapabilityId>, required_stage: Option<StageRequirement>, actual_stage: Option<StageId>, capability_metadata: Option<CapabilityDescriptor>, message: Option<Str>) -> CapabilityError { { kind: kind, capability_id: capability_id, required_stage: required_stage, actual_stage: actual_stage, capability_metadata: capability_metadata, message: message } }",
+        "fn bad(registry: MetricsRegistry, execution_id: string, pipeline_id: string, node_path: List<string>, resolved_limits: ResourceLimitDigest, execution_plan: Option<ExecutionPlanDigest>) -> ExecutionMetricsScope { { registry: registry, execution_id: execution_id, pipeline_id: pipeline_id, node_path: node_path, resolved_limits: resolved_limits, execution_plan: execution_plan } }",
+        "fn bad(kind: CapabilityErrorKind, capability_id: Option<CapabilityId>, required_stage: Option<StageRequirement>, actual_stage: Option<StageId>, capability_metadata: Option<CapabilityDescriptor>, message: Option<string>) -> CapabilityError { { kind: kind, capability_id: capability_id, required_stage: required_stage, actual_stage: actual_stage, capability_metadata: capability_metadata, message: message } }",
         "fn bad(id: CapabilityId, stage: StageId, effect_scope: Set<EffectTag>, provider: CapabilityProvider, manifest_path: Option<Path>, last_verified_at: Option<Timestamp>) -> CapabilityDescriptor { { id: id, stage: stage, effect_scope: effect_scope, provider: provider, manifest_path: manifest_path, last_verified_at: last_verified_at } }",
     ] {
         let report = check(source);
@@ -65,7 +65,7 @@ fn digest_memory(value: ResourceLimitDigest) -> Option<MemoryLimit> { value.memo
     }
 
     let mutation =
-        check("fn bad(value: CapabilityDescriptor) !{mut} { value.stage =  value.stage }");
+        check("fn bad(value: CapabilityDescriptor) !{write} { value.stage =  value.stage }");
     assert!(
         codes(&mutation).contains(&"language.record.immutable_assignment"),
         "{:?}",
@@ -99,9 +99,9 @@ fn e3() -> CapabilityErrorKind { CapabilityErrorKind.SecurityViolation }
 fn e4() -> CapabilityErrorKind { CapabilityErrorKind.UnsafeViolation }
 fn e5() -> CapabilityErrorKind { CapabilityErrorKind.StageViolation }
 fn p0() -> CapabilityProvider { CapabilityProvider.Core }
-fn p1(package: Str, version: Option<Str>) -> CapabilityProvider { CapabilityProvider.Plugin(package, version) }
-fn p2(name: Str, version: Option<Str>) -> CapabilityProvider { CapabilityProvider.ExternalBridge(name, version) }
-fn p3(name: Str) -> CapabilityProvider { CapabilityProvider.RuntimeComponent(name) }
+fn p1(package: string, version: Option<string>) -> CapabilityProvider { CapabilityProvider.Plugin(package, version) }
+fn p2(name: string, version: Option<string>) -> CapabilityProvider { CapabilityProvider.ExternalBridge(name, version) }
+fn p3(name: string) -> CapabilityProvider { CapabilityProvider.RuntimeComponent(name) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -113,7 +113,7 @@ fn capability_constructors_reject_unknown_variants_and_incorrect_payloads() {
         "fn bad(value: IoCapability) -> CapabilityHandle { CapabilityHandle.Gc(value) }",
         "fn bad() -> CapabilityHandle { CapabilityHandle.Collections }",
         "fn bad() -> CapabilityErrorKind { CapabilityErrorKind.NotRegistered }",
-        "fn bad(name: Str) -> CapabilityProvider { CapabilityProvider.Plugin(name) }",
+        "fn bad(name: string) -> CapabilityProvider { CapabilityProvider.Plugin(name) }",
         "fn bad() -> CapabilityProvider { CapabilityProvider.Native }",
     ] {
         assert!(!check(source).violations.is_empty(), "{source}");
@@ -123,9 +123,9 @@ fn capability_constructors_reject_unknown_variants_and_incorrect_payloads() {
 #[test]
 fn three_closed_sum_types_require_exhaustive_matches() {
     for source in [
-        "fn bad(value: CapabilityHandle) -> Int { match value with | CapabilityHandle.Gc(inner) -> 0 }",
-        "fn bad(value: CapabilityErrorKind) -> Int { match value with | CapabilityErrorKind.NotFound -> 0 }",
-        "fn bad(value: CapabilityProvider) -> Int { match value with | CapabilityProvider.Core -> 0 }",
+        "fn bad(value: CapabilityHandle) -> int { match value with | CapabilityHandle.Gc(inner) -> 0 }",
+        "fn bad(value: CapabilityErrorKind) -> int { match value with | CapabilityErrorKind.NotFound -> 0 }",
+        "fn bad(value: CapabilityProvider) -> int { match value with | CapabilityProvider.Core -> 0 }",
     ] {
         let report = check(source);
         assert!(

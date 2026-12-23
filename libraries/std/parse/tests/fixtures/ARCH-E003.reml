@@ -4,11 +4,11 @@ use std.parse as Parse
 
 let trailing = Parse.ok(())
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   Parse.symbol(trailing, text)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let committed = sym("a").skip_r(Parse.cut(Parse.label("b", sym("b"))))
   let result = Parse.run(committed.or(sym("a")), "a", Parse.run_config.default())
   let failed = match result.value with | None -> true | Some(_) -> false

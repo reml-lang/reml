@@ -9,4 +9,4 @@ type alias LexPack = {
 
 fn lex_pack(profile: ConfigTriviaProfile = ConfigTriviaProfile.strict_json) -> LexPack =
   LexPack { space: todo, symbol: todo, ident: todo }
-fn parse_entry<T>(p: Parser<T>, src: Str, cfg: RunConfig = {}) -> ParseResult<T> = todo
+fn parse_entry<T>(p: Parser<T>, src: string, cfg: RunConfig = {}) -> ParseResult<T> = todo

@@ -3,10 +3,10 @@ module Runtime.Smoke.StdCanonicalToolsTestTableTest
 use std.tools.test as Test
 use std.collections.list as List
 
-fn render(value: Str) -> Str { value }
+fn render(value: string) -> string { value }
 fn render_number(value: int) -> string = "{value}"
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-table-test] start")
   let cases: List<{ input: string, expected: string }> = [
     { input : "alpha", expected : "alpha" },

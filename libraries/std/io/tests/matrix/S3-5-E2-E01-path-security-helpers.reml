@@ -11,19 +11,19 @@ type Result<T, E> =
   | Err(E)
 
 
-type alias PathBuf = { raw: Str }
+type alias PathBuf = { raw: string }
 
 type alias SecurityPolicy = {
   allowed_roots: List<PathBuf>,
-  allow_relative: Bool,
-  allow_symlinks: Bool,
+  allow_relative: bool,
+  allow_symlinks: bool,
 }
 
 type alias PathSecurityError = {
   kind: PathSecurityErrorKind,
-  message: Str,
+  message: string,
   path: Option<PathBuf>,
-  reason: Str,
+  reason: string,
 }
 
 type PathSecurityErrorKind =
@@ -36,16 +36,16 @@ type PathSecurityErrorKind =
 type alias SecurityError = PathSecurityError
 type alias SecurityErrorKind = PathSecurityErrorKind
 
-fn path(text: Str) -> Result<PathBuf, PathSecurityError> = Ok({ raw: text })
+fn path(text: string) -> Result<PathBuf, PathSecurityError> = Ok({ raw: text })
 fn validate_path(path: PathBuf, policy: SecurityPolicy) -> Result<PathBuf, PathSecurityError> =
   match policy.allow_relative with
-    true -> Ok(path)
-    false -> Err({ kind: InvalidInput, message: "denied", path: Some(path), reason: "relative_path_denied" })
+    | true -> Ok(path)
+    | false -> Err({ kind: InvalidInput, message: "denied", path: Some(path), reason: "relative_path_denied" })
 fn sandbox_path(path: PathBuf, root: PathBuf) -> Result<PathBuf, PathSecurityError> =
   Ok({ raw: root.raw + "/" + path.raw })
-fn is_safe_symlink(path: PathBuf) -> Result<Bool, PathSecurityError> = Ok(false)
+fn is_safe_symlink(path: PathBuf) -> Result<bool, PathSecurityError> = Ok(false)
 
-fn main() -> Result<Bool, PathSecurityError> {
+fn main() -> Result<bool, PathSecurityError> {
   let root = { raw: "/srv/app" }
   let policy = { allowed_roots: [root], allow_relative: false, allow_symlinks: false }
   let raw = try path("tmp/config.toml")

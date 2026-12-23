@@ -8,16 +8,16 @@ pub type u8
 
 pub type UnsafeCapability = {
   enable_raw_pointers: fn(UnsafePolicy) -> Result<(), CapabilityError>,
-  allocate_raw: fn(MemorySize, MemorySize) -> Result<MutPtr<UInt8>, CapabilityError>,
-  deallocate_raw: fn(MutPtr<UInt8>, MemorySize, MemorySize) -> Result<(), CapabilityError>,
-  track_allocation: fn(NonNullPtr<UInt8>, MemorySize) -> Result<AllocationId, CapabilityError>,
-  verify_pointer: fn(Ptr<UInt8>) -> Result<PointerInfo, CapabilityError>,
+  allocate_raw: fn(MemorySize, MemorySize) -> Result<MutPtr<u8>, CapabilityError>,
+  deallocate_raw: fn(MutPtr<u8>, MemorySize, MemorySize) -> Result<(), CapabilityError>,
+  track_allocation: fn(NonNullPtr<u8>, MemorySize) -> Result<AllocationId, CapabilityError>,
+  verify_pointer: fn(Ptr<u8>) -> Result<PointerInfo, CapabilityError>,
 }
 
 pub type UnsafePolicy = {
-  enable_bounds_checking: Bool,
-  enable_use_after_free_detection: Bool,
-  enable_double_free_detection: Bool,
+  enable_bounds_checking: bool,
+  enable_use_after_free_detection: bool,
+  enable_double_free_detection: bool,
   max_allocations: Option<MemorySize>,
   allocation_size_limit: Option<MemorySize>,
 }

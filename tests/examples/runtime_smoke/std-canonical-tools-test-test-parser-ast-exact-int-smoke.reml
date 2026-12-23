@@ -5,21 +5,21 @@ use std.tools.test as Test
 
 type AstMatcher =
   | Any
-  | Exact(Int)
+  | Exact(int)
 
 type DslExpectation =
   | Ast(AstMatcher)
 
 type DslCase = {
-  source: Str,
+  source: string,
   expect: DslExpectation,
 }
 
-fn parser() -> Parser<Int> {
+fn parser() -> Parser<int> {
   Parse.ok(1)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-test-parser-ast-exact-int] start")
   let expectation = Test.expectation.ast(Test.matcher.exact(1))
   let parser_case = Test.case("ast-exact-int", "ignored", expectation)

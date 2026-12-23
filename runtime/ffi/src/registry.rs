@@ -194,7 +194,7 @@ impl CapabilityRegistry {
                     CapabilityHandle::reference(crate::CapabilityDescriptor::new(
                         "collections.ref",
                         StageId::Stable,
-                        vec!["mem".to_string(), "mut".to_string(), "rc".to_string()],
+                        vec!["mem".to_string(), "write".to_string(), "rc".to_string()],
                         crate::CapabilityProvider::RuntimeComponent {
                             name: "collections.ref".to_string(),
                         },

@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalNetUrlParse
 
 use std.net.url as Url
 
-fn main() -> Int {
+fn main() -> int {
   match Url.parse("http://127.0.0.1/health?x=1#frag") with
   | Ok(url) ->
     if url.scheme == "http" then

@@ -13,7 +13,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 効果タグ | `effect {io}`, `effect {mut}`, `effect {mem}`, `effect {io.blocking}`, `effect {io.async}`, `effect {security}`, `effect {audit}` |
+| 効果タグ | `effect {io}`, `effect {write}`, `effect {mem}`, `effect {io.blocking}`, `effect {io.async}`, `effect {security}`, `effect {audit}` |
 | 正準名 | `std.io` |
 | 契約参照モジュール | `std.errors.diagnostic`, `std.system.diagnostics`, `std.system.audit`, `std.concurrency`, `std.path`, `std.time`, `std.text` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.path`](../path/reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
@@ -304,13 +304,13 @@ trait・関数・エラー型の宣言は、型、引数、返値、効果を読
 
 ```reml
 trait Reader {
-  fn read(&mut self, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, read, write, panic};
-  fn read_exact(&mut self, size: int) -> Result<bytes, IoError>;
+  fn read(&write self, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, read, write, panic};
+  fn read_exact(&write self, size: int) -> Result<bytes, IoError>;
 }
 
 trait Writer {
-  fn write(&mut self, buf: &bytes) -> Result<int, IoError>;
-  fn flush(&mut self) -> Result<(), IoError>;
+  fn write(&write self, buf: &bytes) -> Result<int, IoError>;
+  fn flush(&write self) -> Result<(), IoError>;
 }
 
 trait Close {
@@ -325,11 +325,11 @@ fn writer_create(path: string) -> Result<Writer, IoError> !{io, io.blocking}
 
 fn std.io.stream.open_reader(path: Path) -> Result<File, IoError> !{io, io.blocking}
 fn std.io.stream.open_writer(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking}
-fn std.io.stream.read<R: Reader>(reader: &mut R, max_bytes: uint) -> Result<bytes, IoError> !{io, read, mut, panic}
-fn std.io.stream.read_exact<R: Reader>(reader: &mut R, size: uint) -> Result<bytes, IoError> !{io, mut}
-fn std.io.stream.write<W: Writer>(writer: &mut W, bytes: &bytes) -> Result<uint, IoError> !{io, mut}
-fn std.io.stream.write_all<W: Writer>(writer: &mut W, bytes: &bytes) -> Result<(), IoError> !{io, mut}
-fn std.io.stream.flush<W: Writer>(writer: &mut W) -> Result<(), IoError> !{io, mut}
+fn std.io.stream.read<R: Reader>(reader: &write R, max_bytes: uint) -> Result<bytes, IoError> !{io, read, write, panic}
+fn std.io.stream.read_exact<R: Reader>(reader: &write R, size: uint) -> Result<bytes, IoError> !{io, write}
+fn std.io.stream.write<W: Writer>(writer: &write W, bytes: &bytes) -> Result<uint, IoError> !{io, write}
+fn std.io.stream.write_all<W: Writer>(writer: &write W, bytes: &bytes) -> Result<(), IoError> !{io, write}
+fn std.io.stream.flush<W: Writer>(writer: &write W) -> Result<(), IoError> !{io, write}
 fn std.io.write_bytes(path: Path, bytes: &bytes, options: FileOptions) -> Result<(), IoError> !{io, io.blocking}
 ```
 
@@ -419,8 +419,8 @@ fn open(path: Path) -> Result<File, IoError> !{io, io.blocking}
 fn create(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking}
 fn metadata(path: Path) -> Result<FileMetadata, IoError> !{io, io.blocking}
 fn remove(path: Path) -> Result<(), IoError> !{io, io.blocking}
-fn sync_all(file: &mut File) -> Result<(), IoError> !{io, io.blocking, mut}
-fn sync_data(file: &mut File) -> Result<(), IoError> !{io, io.blocking, mut}
+fn sync_all(file: &write File) -> Result<(), IoError> !{io, io.blocking, write}
+fn sync_data(file: &write File) -> Result<(), IoError> !{io, io.blocking, write}
 ```
 
 **生成操作のproviderと借用。**
@@ -691,17 +691,17 @@ whole-inputの既決判断は[read/print/stdin](decisions/p50-io-filesystem-path
 ```reml
 type BufferedReader<R: Reader>
 fn buffered<R: Reader>(reader: R, capacity: int) -> Result<BufferedReader<R>, { cause: IoError, reader: R }>
-fn read_line<R: Reader>(reader: &mut BufferedReader<R>) -> Result<Option<string>, IoError> !{io, io.blocking, read, mut, panic}
+fn read_line<R: Reader>(reader: &write BufferedReader<R>) -> Result<Option<string>, IoError> !{io, io.blocking, read, write, panic}
 
-fn decode_stream(reader: &mut Reader, options: TextDecodeOptions) -> Result<string, Diagnostic> !{io, io.blocking, mut}
-fn encode_stream(writer: &mut Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic> !{io, io.blocking, mut}
+fn decode_stream(reader: &write Reader, options: TextDecodeOptions) -> Result<string, Diagnostic> !{io, io.blocking, write}
+fn encode_stream(writer: &write Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic> !{io, io.blocking, write}
 
 type Watcher
 type WatchStop
 type WatchEvent = Created(Path) | Modified(Path) | Deleted(Path) | RescanRequired(List<Path>)
-fn watch(paths: List<Path>, callback: (WatchEvent, WatchStop) -> () !{io, io.blocking, mut}) -> Result<Watcher, IoError> !{io, io.blocking}
-fn watch_with_limits(paths: List<Path>, limits: WatchLimits, callback: (WatchEvent, WatchStop) -> () !{io, io.blocking, mut}) -> Result<Watcher, IoError> !{io, io.blocking}
-fn dispatch_watcher(watcher: Watcher, timeout_ms: uint) -> Result<bool, IoError> !{io, io.blocking, mut}
+fn watch(paths: List<Path>, callback: (WatchEvent, WatchStop) -> () !{io, io.blocking, write}) -> Result<Watcher, IoError> !{io, io.blocking}
+fn watch_with_limits(paths: List<Path>, limits: WatchLimits, callback: (WatchEvent, WatchStop) -> () !{io, io.blocking, write}) -> Result<Watcher, IoError> !{io, io.blocking}
+fn dispatch_watcher(watcher: Watcher, timeout_ms: uint) -> Result<bool, IoError> !{io, io.blocking, write}
 fn request_watch_stop(stop: WatchStop) -> Result<(), IoError> !{io}
 fn close_watcher(watcher: Watcher) -> Result<(), IoError> !{io, io.blocking}
 ```
@@ -759,7 +759,7 @@ pub type WatchLimits = {
 - `watch` と `watch_with_limits` は開始時に `io.watch@beta` 以上の許可を要求する。許可不足は `IoErrorKind.PermissionDenied`、ホストが監視を提供できない場合は `IoErrorKind.UnsupportedPlatform` を返す。Remlからは LLVM native AOT で利用でき、CLIでは `reml run --capability io.watch` で許可を付与する。
 - `event_queue_capacity` は待機中の通常通知の件数上限、`max_events_per_second` は直近1秒間に配送する通常通知の件数上限とする。指定する値は1から4,294,967,295までとする。`watch` の既定は待機1024件、頻度制限なし。待ち行列で隣り合った同一パスの `Modified` は1件にまとめる。深さの上限は0から255、`None` は深さ制限なしとし、`exclude_patterns` はglobで指定する。
 - OSまたはRemlの待ち行列で取りこぼしを検出すると `RescanRequired(roots)` を保持する。古くなった待機中の通知を捨て、その範囲も再走査対象に含める。影響範囲が分かる場合は該当する監視ルート、分からない場合はすべての監視ルートを示す。通常通知の上限とは別に保持し、次にコールバックを呼べる時点で優先して配送する。回復可能な取りこぼしの後も監視を続ける。
-- `watch` と `watch_with_limits` は直接呼び出してコールバックを登録する。登録時にコールバックの効果が `io`、`io.blocking`、`mut` の範囲に収まることを検査する。
+- `watch` と `watch_with_limits` は直接呼び出してコールバックを登録する。登録時にコールバックの効果が `io`、`io.blocking`、`write` の範囲に収まることを検査する。
 - `dispatch_watcher` は登録したスレッドで1件を待ち、その場でコールバックを実行して `Ok(true)` を返す。期限切れか停止済みの場合は `Ok(false)` を返す。`timeout_ms = 0` は待たずに確認する。配信済みのイベントを非同期ストリームなどで扱う場合は、[`std.concurrency`](../concurrency/reference.md#4-下位章の見取り図) を参照する。
 - `close_watcher` は新しい通知の受付を止め、待機中の通常通知と再走査通知を破棄し、実行中のコールバックがあれば完了を待って資源を解放する。完了した監視の再終了は成功する。コールバックは受け取った `WatchStop` で `request_watch_stop` を呼び、自身の完了待ちをせずに停止を要求できる。
 
@@ -972,7 +972,7 @@ current canonical native direct-call providerは`event: reml_string_t`、`path: 
 
 **共通する借用・返却ownerと効果**
 
-- resourceと入力Bytesはnative callの間だけ借用する。返却Resultは独立したReml ARC ownerであり、空の成功値や失敗値も割当を伴い得る。effectは`io`・`mut`を保持する。
+- resourceと入力Bytesはnative callの間だけ借用する。返却Resultは独立したReml ARC ownerであり、空の成功値や失敗値も割当を伴い得る。effectは`io`・`write`を保持する。
 
 **読み取り：Bytesの更新と独立所有の返却値**
 

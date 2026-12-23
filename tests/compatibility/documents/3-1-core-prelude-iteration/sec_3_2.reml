@@ -2,6 +2,6 @@ fn empty<T>() -> Iter<T>
 fn once<T>(value: T) -> Iter<T>
 fn repeat<T>(value: T) -> Iter<T>
 fn from_list<T>(values: List<T>) -> Iter<T>
-fn range(start: Int, end: Int, step: Int = 1) -> Iter<Int>
+fn range(start: int, end: int, step: int = 1) -> Iter<int>
 fn unfold<S, T>(state: S, f: (S) -> Option<(T, S)>) -> Iter<T>
 fn try_unfold<S, T, E>(state: S, f: (S) -> Result<Option<(T, S)>, E>) -> Iter<Result<T, E>>

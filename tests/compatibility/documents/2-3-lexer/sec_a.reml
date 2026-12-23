@@ -1,19 +1,19 @@
 // 1) 一文字（コードポイント）判定
-fn satisfy(pred: Char -> Bool) -> Parser<Char> = todo
+fn satisfy(pred: char -> bool) -> Parser<char> = todo
 
 // 2) 固定文字列（最長一致、NFC 前提）
-fn string(s: Str) -> Parser<Str> = todo
+fn string(s: string) -> Parser<string> = todo
 
 // 3) 1 文字でも良い “集合”
-fn std.parse.one_of(chars: Str) -> Parser<Char> = todo      // 任意の 1 文字が含まれていれば
-fn std.parse.none_of(chars: Str) -> Parser<Char> = todo     // いずれでもない
+fn std.parse.one_of(chars: string) -> Parser<char> = todo      // 任意の 1 文字が含まれていれば
+fn std.parse.none_of(chars: string) -> Parser<char> = todo     // いずれでもない
 
 // 4) 走査（※空成功を返さない版も提供）
-fn takeWhile(pred: Char -> Bool)  -> Parser<Str> = todo     // 0 文字以上
-fn std.parse.take_while1(pred: Char -> Bool) -> Parser<Str> = todo     // 1 文字以上（空なら失敗）
+fn takeWhile(pred: char -> bool)  -> Parser<string> = todo     // 0 文字以上
+fn std.parse.take_while1(pred: char -> bool) -> Parser<string> = todo     // 1 文字以上（空なら失敗）
 
 // 5) 直後を覗くだけ（非消費）
-fn peek() -> Parser<Option<Char>> = todo
+fn peek() -> Parser<Option<char>> = todo
 
 // 6) 行区切り（CR/LF/CRLF を LF へ正規化）
 fn std.parse.line_ending() -> Parser<()> = todo    // 行末を 1 回読む（非返却）

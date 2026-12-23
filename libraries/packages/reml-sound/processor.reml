@@ -14,11 +14,11 @@ pub fn start<S>(state: S, position: int = 0) -> Processor<S> = { state, position
 pub fn frames(block: Block) -> int =
   if block.channels <= 0 then 0 else len(block.samples) / block.channels
 
-pub fn read(session: &mut AudioSession, clip: AudioClip, start: int, count: int)
+pub fn read(session: &write AudioSession, clip: AudioClip, start: int, count: int)
     -> Result<Block, AudioError> =
   Low.read_block(session, clip, start, count)
 
-pub fn clip(session: &mut AudioSession, block: Block) -> Result<AudioClip, AudioError> =
+pub fn clip(session: &write AudioSession, block: Block) -> Result<AudioClip, AudioError> =
   Low.block_clip(session, block)
 
 // 同じ時刻の全チャンネルを一緒に処理し、時計を一度だけ進める。
@@ -32,11 +32,11 @@ pub fn process<S>(p: Processor<S>, block: Block, apply: (S, Block) -> Output<S>)
   let result = apply(p.state, block)
   if len(result.samples) != len(block.samples) then return None
   let next = start(result.state, block.start + count)
-  Some({ next, block: block with { samples: result.samples } })
+  Some({ next, block: { ..block, samples: result.samples } })
 }
 
 pub fn gain(block: Block, scale: float) -> Block =
-  block with { samples: [for value in block.samples -> value * scale] }
+  { ..block, samples: [for value in block.samples -> value * scale] }
 
 pub fn fade_in(block: Block, length: int) -> Block {
   if length <= 0 || block.channels <= 0 then return block
@@ -45,7 +45,7 @@ pub fn fade_in(block: Block, length: int) -> Block {
     if frame >= length then block.samples[i]
     else block.samples[i] * (frame as float) / (length as float)
   }]
-  block with { samples }
+  { ..block, samples }
 }
 
 // 先に全区間の最大値を求めてから、すべての区間に同じ倍率を使う。
@@ -65,7 +65,7 @@ pub type Summary<S> = { state: S, frames: int, blocks: int, clipped: int }
 pub fn processor<S>(initial: S, apply: (S, Block) -> Output<S>) -> Filter<S> = { initial, apply }
 
 // 正規化の基準は変換前の全標本。状態付きの利用者関数は本処理で一度だけ呼ぶ。
-fn scale_for(s: &mut AudioSession, source: AudioClip, chunk: int, target: float)
+fn scale_for(s: &write AudioSession, source: AudioClip, chunk: int, target: float)
     -> Result<float, AudioError> {
   var maximum = 0.0
   var offset = 0
@@ -78,7 +78,7 @@ fn scale_for(s: &mut AudioSession, source: AudioClip, chunk: int, target: float)
   Ok(if maximum == 0.0 then 1.0 else target / maximum)
 }
 
-fn emit(s: &mut AudioSession, path: string, block: Block, last: bool) -> Result<int, AudioError> {
+fn emit(s: &write AudioSession, path: string, block: Block, last: bool) -> Result<int, AudioError> {
   try let sound = clip(s, block)
   let cue: AudioCue = { start: block.start, gain: 1.0, pan: 0.0, bus: 0, fade: 0, repeat: false }
   try Low.play(s, sound, cue)
@@ -91,7 +91,7 @@ fn emit(s: &mut AudioSession, path: string, block: Block, last: bool) -> Result<
   Ok(count)
 }
 
-fn convert<S>(s: &mut AudioSession, bytes: Bytes, path: string, filter: Filter<S>, chunk: int,
+fn convert<S>(s: &write AudioSession, bytes: bytes, path: string, filter: Filter<S>, chunk: int,
     normalize: Option<float>) -> Result<Summary<S>, ProcessError> {
   let source = match Low.decode(s, bytes) with
     | Err(e) -> return Err(.Audio(e))

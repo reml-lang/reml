@@ -3,11 +3,11 @@ module Runtime.Smoke.P50EncodeSchemaSecondValues
 use std.collections.list as List
 use std.encode.schema as Schema
 
-fn compile_quality(value: Int, rules: List<DataQualityRule<Int>>) -> Result<Int, DataError> {
+fn compile_quality(value: int, rules: List<DataQualityRule<int>>) -> Result<int, DataError> {
   Schema.auto_fix_quality_issues(value, rules)
 }
 
-fn compile_metrics(stats: ColumnStats) -> List<MetricPoint<Float>> {
+fn compile_metrics(stats: ColumnStats) -> List<MetricPoint<float>> {
   Schema.as_metric(stats)
 }
 
@@ -23,27 +23,27 @@ fn compile_compatibility(old: SchemaVersion, next: SchemaVersion) -> Compatibili
   Schema.check_compatibility(old, next)
 }
 
-fn compile_patch_release(schema: Schema<Json>, patch: Patch<Json>) -> Int {
+fn compile_patch_release(schema: Schema<Json>, patch: Patch<Json>) -> int {
   let _ = Schema.apply_patch(schema, patch)
   0
 }
 
-fn compile_metrics_release(stats: ColumnStats) -> Int {
+fn compile_metrics_release(stats: ColumnStats) -> int {
   let _ = Schema.as_metric(stats)
   0
 }
 
-fn compile_version_release(old: Schema<Json>, next: Schema<Json>) -> Int {
+fn compile_version_release(old: Schema<Json>, next: Schema<Json>) -> int {
   let _ = Schema.auto_version_schema(old, next)
   0
 }
 
-fn compile_compatibility_release(old: SchemaVersion, next: SchemaVersion) -> Int {
+fn compile_compatibility_release(old: SchemaVersion, next: SchemaVersion) -> int {
   let _ = Schema.check_compatibility(old, next)
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = compile_quality(7, List.empty())
   0
 }

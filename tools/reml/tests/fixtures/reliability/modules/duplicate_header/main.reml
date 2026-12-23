@@ -1,2 +1,2 @@
 module main
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

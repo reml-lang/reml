@@ -859,7 +859,7 @@ impl fmt::Display for TypeDisplay<'_> {
             Type::Slice { element } => write!(f, "[{}]", nested(element)),
             Type::Ref { target, mutable } => {
                 if *mutable {
-                    write!(f, "&mut {}", nested(target))
+                    write!(f, "&write {}", nested(target))
                 } else {
                     write!(f, "&{}", nested(target))
                 }

@@ -34,8 +34,8 @@ unsafe fn make_span<T>(ptr: Ptr<T>, len: uint) -> Result<Span<T>, UnsafeError> {
 fn split<T>(span: Span<T>, index: uint) -> Result<(Span<T>, Span<T>), UnsafeError> {
   std.interop.c.raw.span_split_at(span, index)
 }
-fn aligned<T>(ptr: Ptr<T>) -> Bool { std.interop.c.raw.check_alignment(ptr) }
-fn describe<T>(ptr: Ptr<T>) -> Str { std.interop.c.raw.debug_repr(ptr) }
+fn aligned<T>(ptr: Ptr<T>) -> bool { std.interop.c.raw.check_alignment(ptr) }
+fn describe<T>(ptr: Ptr<T>) -> string { std.interop.c.raw.debug_repr(ptr) }
 fn within(ptr: Ptr<uint>, offset: int, bounds: (uint, uint)) -> Result<(), UnsafeError> {
   std.interop.c.raw.bounds_check(ptr, offset, bounds)
 }
@@ -78,7 +78,7 @@ fn bounds_check_accepts_only_tuple_bounds() {
 #[test]
 fn span_split_at_preserves_the_element_type() {
     let report = check(
-        "unsafe fn bad(span: Span<Int>, index: uint) -> Result<(Span<Str>, Span<Str>), UnsafeError> { std.interop.c.raw.span_split_at(span, index) }",
+        "unsafe fn bad(span: Span<int>, index: uint) -> Result<(Span<string>, Span<string>), UnsafeError> { std.interop.c.raw.span_split_at(span, index) }",
     );
     assert!(
         codes(&report).contains(&"type.mismatch"),

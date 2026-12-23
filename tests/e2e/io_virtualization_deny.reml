@@ -7,11 +7,11 @@ pub type IoError
 pub enum IoOpenMode = Read | Write | Append | Create | Truncate
 
 effect Io : io {
-  operation open : (Str, IoOpenMode) -> Result<IoHandle, IoError>
-  operation read : (IoHandle, Int) -> Result<Str, IoError>
-  operation write : (IoHandle, Str) -> Result<Int, IoError>
+  operation open : (string, IoOpenMode) -> Result<IoHandle, IoError>
+  operation read : (IoHandle, int) -> Result<string, IoError>
+  operation write : (IoHandle, string) -> Result<int, IoError>
   operation close : IoHandle -> Result<Unit, IoError>
-  operation log : Str -> Result<Unit, IoError>
+  operation log : string -> Result<Unit, IoError>
 }
 
 fn _touch_open_modes() -> IoOpenMode {
@@ -23,7 +23,7 @@ fn _touch_open_modes() -> IoOpenMode {
   Read
 }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let _ = _touch_open_modes()
   match perform Io.open(("io_virtualization_deny.txt", Create)) with
   | Ok(_) -> 1

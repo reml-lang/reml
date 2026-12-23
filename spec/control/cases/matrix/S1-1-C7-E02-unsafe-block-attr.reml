@@ -3,7 +3,7 @@ module Spec.Matrix.S1_1.C7.UnsafeBlockAttr
 use std.errors
 
 @inline
-fn main() -> Int {
+fn main() -> int {
   let value = unsafe { 2 }
   value
 }

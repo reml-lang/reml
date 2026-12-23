@@ -2,4 +2,4 @@ pub opaque type MappedMemory
 
 pub enum MemoryProtection = ReadOnly | ReadWrite | ReadExecute | ReadWriteExecute
 
-pub enum MmapFlags = Private | Shared | Anonymous | Fixed | HugePage | Custom(Str)
+pub enum MmapFlags = Private | Shared | Anonymous | Fixed | HugePage | Custom(string)

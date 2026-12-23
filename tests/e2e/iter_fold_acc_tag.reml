@@ -1,9 +1,9 @@
 module tooling.e2e.iter_fold_acc_tag
 
 
-var gen_counter: Int = 0
+var gen_counter: int = 0
 
-fn next_value() -> Option<Str> =
+fn next_value() -> Option<string> =
   if gen_counter == 0 then {
     gen_counter = 1
     Some("a")
@@ -14,32 +14,32 @@ fn next_value() -> Option<Str> =
     None
   }
 
-fn build_generator() -> Generator<Str> {
+fn build_generator() -> Generator<string> {
   gen_counter = 0
   Generator.from_fn(next_value)
 }
 
-fn fold_bool() -> Bool =
+fn fold_bool() -> bool =
   build_generator()
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(true, |acc: Bool, _value: Str| { if acc then false else true })
+    |> std.collections.iter.fold(true, fn(acc: bool, _value: string) { if acc then false else true })
 
-fn fold_float() -> Float =
+fn fold_float() -> float =
   build_generator()
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(0.5, |acc: Float, _value: Str| { acc + 1.25 })
+    |> std.collections.iter.fold(0.5, fn(acc: float, _value: string) { acc + 1.25 })
 
-fn fold_char() -> Char =
+fn fold_char() -> char =
   build_generator()
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
-    |> std.collections.iter.fold('a', |acc: Char, _value: Str| {
+    |> std.collections.iter.fold('a', fn(acc: char, _value: string) {
       if acc == 'a' then 'b' else 'c'
     })
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let _ = fold_bool()
   let ok_char = fold_char() == 'c'
   let _ = fold_float()

@@ -114,14 +114,14 @@ fn resolved_time_report(consumer: &str) -> bool {
 }
 
 const CONSUMER: &str = r#"use package(OfficialTime).official.time.civil as Civil
-fn version(database: TimeZoneDatabase) -> Str { Civil.database_version(database) }
-fn format(value: OffsetDateTime, precision: TimePrecision) -> Str { Civil.format_iso8601(value, precision) }
-fn localized(value: ZonedDateTime, locale: LocaleId) -> Result<Str, LocalizedDateTimeError> { Civil.format_localized(value, locale) }
+fn version(database: TimeZoneDatabase) -> string { Civil.database_version(database) }
+fn format(value: OffsetDateTime, precision: TimePrecision) -> string { Civil.format_iso8601(value, precision) }
+fn localized(value: ZonedDateTime, locale: LocaleId) -> Result<string, LocalizedDateTimeError> { Civil.format_localized(value, locale) }
 fn zone(timestamp: Timestamp, zone: TimeZone) -> ZonedDateTime { Civil.in_zone(timestamp, zone) }
-fn load(name: Str, database: TimeZoneDatabase) -> Result<TimeZone, TimeZoneError> { Civil.load_zone(name, database) }
+fn load(name: string, database: TimeZoneDatabase) -> Result<TimeZone, TimeZoneError> { Civil.load_zone(name, database) }
 fn date() -> Result<LocalDateTime, LocalTimeError> { Civil.local_datetime(year: 2024, month: 11, day: 3, hour: 1, minute: 30, second: 0, nanosecond: 0) }
-fn locale_version() -> Str { Civil.locale_data_version() }
-fn parse_time(text: Str) -> Result<OffsetDateTime, DateTimeParseError> { Civil.parse_rfc3339(text) }
+fn locale_version() -> string { Civil.locale_data_version() }
+fn parse_time(text: string) -> Result<OffsetDateTime, DateTimeParseError> { Civil.parse_rfc3339(text) }
 fn local(value: LocalDateTime, zone: TimeZone, policy: LocalTimePolicy) -> Result<ZonedDateTime, LocalTimeError> { Civil.resolve_local(value, zone, policy) }
 fn instant(value: ZonedDateTime) -> Timestamp { Civil.to_timestamp(value) }
 "#;
@@ -147,11 +147,11 @@ fn zoned_date_time_does_not_expose_its_private_local_projection() {
 #[test]
 fn time_signatures_require_explicit_arguments() {
     let missing_database = r#"use package(OfficialTime).official.time.civil as Civil
-fn bad(name: Str) -> Result<TimeZone, TimeZoneError> { Civil.load_zone(name) }
+fn bad(name: string) -> Result<TimeZone, TimeZoneError> { Civil.load_zone(name) }
 "#;
     assert!(!resolved_time_report(missing_database));
     let missing_precision = r#"use package(OfficialTime).official.time.civil as Civil
-fn bad(value: OffsetDateTime) -> Str { Civil.format_iso8601(value) }
+fn bad(value: OffsetDateTime) -> string { Civil.format_iso8601(value) }
 "#;
     assert!(!resolved_time_report(missing_precision));
 }

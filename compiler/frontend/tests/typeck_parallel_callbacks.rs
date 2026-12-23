@@ -38,7 +38,7 @@ fn parallel_allows_a_read_only_scalar_and_local_updates() {
     let source = r#"
 use std.concurrency.parallel as Par
 fn example(bias: int) -> Result<int[*], ParallelError> =
-  Par.generate(8) with |i| {
+  Par.generate(8) <| |i| {
     var total = i
     total += bias
     total
@@ -83,7 +83,7 @@ fn parallel_capture_allows_only_read_only_int_lists() {
             r#"use std.concurrency.parallel as Par
 fn example() -> Result<int[*], ParallelError> {{
   {binding}
-  Par.generate(8) with |i| {{
+  Par.generate(8) <| |i| {{
     i + len(items)
   }}
 }}

@@ -3,11 +3,11 @@ module Runtime.Smoke.AuthoringParsePortableTestSeventh
 use std.parse as Parse
 use std.collections.list as List
 
-fn has_unit(value: Option<Unit>) -> Bool {
+fn has_unit(value: Option<Unit>) -> bool {
   match value with | Some(_) -> true | Option.None -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let symbol_ok = has_unit(Parse.run(Parse.expect_symbol("=>"), "=>", config).value)
   let symbol_reject_ok = match Parse.run(Parse.expect_symbol("=>"), "=", config).value with

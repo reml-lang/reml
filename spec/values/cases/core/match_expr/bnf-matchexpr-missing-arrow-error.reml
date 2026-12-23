@@ -4,12 +4,12 @@ use std.errors
 
 // BNF: MatchExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
 // `->` を欠落させて構文エラーを確認する。
-fn describe(state: Option<Str>) -> Str {
+fn describe(state: Option<string>) -> string {
   match state with
     | Some(name) name
     | Option.None -> "none"
 }
 
-fn main() -> Str {
+fn main() -> string {
   describe(Some("phase4"))
 }

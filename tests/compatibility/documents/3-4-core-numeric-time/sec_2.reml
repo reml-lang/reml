@@ -4,20 +4,20 @@ pub type LinearModel
 
 pub type HistogramBucketState = {
   bucket: HistogramBucket,
-  count: UInt64,
-  sum: Option<Float>
+  count: u64,
+  sum: Option<float>
 }
 
-fn histogram(iter: Iter<Float>, buckets: List<HistogramBucket>) -> Result<List<HistogramBucketState>, Diagnostic> // `@pure`
-fn rolling_average(window: Int, values: Iter<Float>) -> Iter<Float>                                            // `@pure`
-fn z_score(value: Float, mean: Float, stddev: Float) -> Option<Float>                                            // `@pure`
-fn quantiles(iter: Iter<Float>, points: List<Float>) -> Result<Map<Float, Float>, StatisticsError>             // `@pure`
-fn correlation(x: Iter<Float>, y: Iter<Float>) -> Result<Float, StatisticsError>                               // `@pure`
-fn linear_regression(points: Iter<(Float, Float)>) -> Result<LinearModel, StatisticsError>                      // `@pure`
+fn histogram(iter: Iter<float>, buckets: List<HistogramBucket>) -> Result<List<HistogramBucketState>, Diagnostic> // `@pure`
+fn rolling_average(window: int, values: Iter<float>) -> Iter<float>                                            // `@pure`
+fn z_score(value: float, mean: float, stddev: float) -> Option<float>                                            // `@pure`
+fn quantiles(iter: Iter<float>, points: List<float>) -> Result<Map<float, float>, StatisticsError>             // `@pure`
+fn correlation(x: Iter<float>, y: Iter<float>) -> Result<float, StatisticsError>                               // `@pure`
+fn linear_regression(points: Iter<(float, float)>) -> Result<LinearModel, StatisticsError>                      // `@pure`
 
 pub type StatisticsError = {
   kind: StatisticsErrorKind,
-  message: Str,
+  message: string,
 }
 
 pub enum StatisticsErrorKind = InsufficientData | InvalidParameter | NumericalInstability

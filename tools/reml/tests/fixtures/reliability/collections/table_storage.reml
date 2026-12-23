@@ -9,7 +9,7 @@ fn lookup(table: &Table<int, int>, key: int) -> int =
     | Some(value) -> value
     | None -> -1
 
-fn put(table: &mut Table<int, int>, key: int, value: int) -> Unit =
+fn put(table: &write Table<int, int>, key: int, value: int) -> Unit =
   Work.insert(table, key, value)
 
 fn nested() -> bool {
@@ -27,7 +27,7 @@ fn take_owned() -> bool {
     | None -> false
 }
 
-fn put_owned(table: &mut Table<int, Slot<int>>) -> Unit =
+fn put_owned(table: &write Table<int, Slot<int>>) -> Unit =
   Work.insert(table, 1, Slot(7))
 
 fn collection() -> bool {

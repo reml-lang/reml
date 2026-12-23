@@ -5,22 +5,22 @@ use std.tools.test as Test
 
 type AstMatcher =
   | Any
-  | Exact(Int)
-  | Pattern(Str)
+  | Exact(int)
+  | Pattern(string)
 
 type DslExpectation =
   | Ast(AstMatcher)
 
 type DslCase = {
-  source: Str,
+  source: string,
   expect: DslExpectation,
 }
 
-fn parser() -> Parser<Int> {
+fn parser() -> Parser<int> {
   Parse.ok(1)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-test-parser-ast-pattern-int] start")
   let expectation = Test.expectation.ast(Test.matcher.pattern("1"))
   let parser_case = Test.case("ast-pattern-int", "ignored", expectation)

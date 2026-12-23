@@ -5,15 +5,15 @@ use std.system.inspect.ExecutionMetricsScope
 use std.system.diagnostics as SysDiag
 use std.system.audit as Audit
 
-type RuntimeBridgeId = Str
-type RuntimeBridgeDescriptor = Str
+type RuntimeBridgeId = string
+type RuntimeBridgeDescriptor = string
 
 fn reml_runtime_inspect_scope_from_execution_scope(
   scope_result: Result<ExecutionMetricsScope, CapabilityError>
 ) -> ExecutionMetricsScope
-fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> Str
-fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> Str
-fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> string
+fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> string
+fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> string
 fn reml_runtime_inspect_capability_id(scope: ExecutionMetricsScope) -> CapabilityId
 fn reml_runtime_inspect_stage_requirement(scope: ExecutionMetricsScope) -> StageRequirement
 fn reml_runtime_inspect_build_payload_diagnostic(
@@ -27,35 +27,35 @@ fn reml_runtime_inspect_emit_payload_audit(
   strict_result: Result<CapabilityHandle, CapabilityError>
 ) !{audit}
 
-fn derive_runtime_entry9_metrics_registry_code(scope: ExecutionMetricsScope) -> Str {
+fn derive_runtime_entry9_metrics_registry_code(scope: ExecutionMetricsScope) -> string {
   reml_runtime_inspect_registry_code(scope)
 }
 
-fn derive_runtime_entry9_metrics_limits_hint(scope: ExecutionMetricsScope) -> Str {
+fn derive_runtime_entry9_metrics_limits_hint(scope: ExecutionMetricsScope) -> string {
   reml_runtime_inspect_limits_hint(scope)
 }
 
-fn derive_runtime_entry9_report_registry_code(scope: ExecutionMetricsScope) -> Str {
+fn derive_runtime_entry9_report_registry_code(scope: ExecutionMetricsScope) -> string {
   reml_runtime_inspect_registry_code(scope)
 }
 
-fn derive_runtime_entry9_report_audit_event(scope: ExecutionMetricsScope) -> Str {
+fn derive_runtime_entry9_report_audit_event(scope: ExecutionMetricsScope) -> string {
   reml_runtime_inspect_audit_event(scope)
 }
 
 fn derive_runtime_entry9_bridge_descriptor(scope: ExecutionMetricsScope) -> RuntimeBridgeDescriptor {
-  let report_registry_code: Str = derive_runtime_entry9_report_registry_code(scope)
-  let _: Str = report_registry_code
+  let report_registry_code: string = derive_runtime_entry9_report_registry_code(scope)
+  let _: string = report_registry_code
   reml_runtime_inspect_registry_code(scope)
 }
 
 fn derive_runtime_entry9_bridge_id(scope: ExecutionMetricsScope) -> RuntimeBridgeId {
-  let metrics_registry_code: Str = derive_runtime_entry9_metrics_registry_code(scope)
-  let _: Str = metrics_registry_code
+  let metrics_registry_code: string = derive_runtime_entry9_metrics_registry_code(scope)
+  let _: string = metrics_registry_code
   reml_runtime_inspect_registry_code(scope)
 }
 
-fn run_runtime_entry9() -> Int {
+fn run_runtime_entry9() -> int {
   let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
     "std_canonical_inspect_guard_delta_bridge",
     "runtime_entry9",
@@ -70,10 +70,10 @@ fn run_runtime_entry9() -> Int {
   let report_scope: ExecutionMetricsScope =
     std.system.inspect.execution_metrics_scope.sub_scope(metrics_scope, ["pipeline", "guard", "delta", "bridge", "report"])
 
-  let metrics_registry_code: Str = derive_runtime_entry9_metrics_registry_code(metrics_scope)
-  let metrics_limits_hint: Str = derive_runtime_entry9_metrics_limits_hint(metrics_scope)
-  let report_registry_code: Str = derive_runtime_entry9_report_registry_code(report_scope)
-  let report_audit_event: Str = derive_runtime_entry9_report_audit_event(report_scope)
+  let metrics_registry_code: string = derive_runtime_entry9_metrics_registry_code(metrics_scope)
+  let metrics_limits_hint: string = derive_runtime_entry9_metrics_limits_hint(metrics_scope)
+  let report_registry_code: string = derive_runtime_entry9_report_registry_code(report_scope)
+  let report_audit_event: string = derive_runtime_entry9_report_audit_event(report_scope)
   let capability_id: CapabilityId = reml_runtime_inspect_capability_id(report_scope)
   let soft_requirement: StageRequirement = reml_runtime_inspect_stage_requirement(metrics_scope)
   let strict_requirement: StageRequirement = AtLeast(Stable)
@@ -81,9 +81,9 @@ fn run_runtime_entry9() -> Int {
   let bridge_descriptor: RuntimeBridgeDescriptor = derive_runtime_entry9_bridge_descriptor(report_scope)
   let bridge_id: RuntimeBridgeId = derive_runtime_entry9_bridge_id(metrics_scope)
 
-  let _: Str = metrics_limits_hint
-  let _: Str = report_registry_code
-  let _: Str = report_audit_event
+  let _: string = metrics_limits_hint
+  let _: string = report_registry_code
+  let _: string = report_audit_event
   let _: RuntimeBridgeDescriptor = bridge_descriptor
   let _: RuntimeBridgeId = bridge_id
 
@@ -104,6 +104,6 @@ fn run_runtime_entry9() -> Int {
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   run_runtime_entry9()
 }

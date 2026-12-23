@@ -3,11 +3,11 @@ use builtin.std.io as SurveyIO
 
 use builtin.std.parse as Parse
 
-fn subtract_values(left: Int, right: Int) -> Int {
+fn subtract_values(left: int, right: int) -> int {
   left - right
 }
 
-fn main() -> Int {
+fn main() -> int {
   SurveyIO::println("authoring parse precedence builder lifecycle=start")
   let atom = Parse::map(Parse::string("a"), |_| 10)
   let subtract = Parse::map(Parse::string("-"), |_| subtract_values)

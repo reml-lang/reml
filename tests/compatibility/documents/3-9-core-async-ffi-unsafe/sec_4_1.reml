@@ -3,13 +3,13 @@ pub type CodeLocation
 pub type u8
 pub type MemoryOffset
 
-fn verify_memory_safety(ptr: Ptr<UInt8>, size: MemorySize) -> Result<(), UnsafeError>  // `effect {unsafe}`
-fn check_alignment<T>(ptr: Ptr<T>) -> Bool                                     // `effect {unsafe}`
-fn bounds_check(ptr: Ptr<UInt8>, offset: MemoryOffset, bounds: (MemorySize, MemorySize)) -> Result<(), UnsafeError> // `effect {unsafe}`
+fn verify_memory_safety(ptr: Ptr<u8>, size: MemorySize) -> Result<(), UnsafeError>  // `effect {unsafe}`
+fn check_alignment<T>(ptr: Ptr<T>) -> bool                                     // `effect {unsafe}`
+fn bounds_check(ptr: Ptr<u8>, offset: MemoryOffset, bounds: (MemorySize, MemorySize)) -> Result<(), UnsafeError> // `effect {unsafe}`
 
 pub type UnsafeError = {
   kind: UnsafeErrorKind,
-  message: Str,
+  message: string,
   location: Option<CodeLocation>,
 }
 

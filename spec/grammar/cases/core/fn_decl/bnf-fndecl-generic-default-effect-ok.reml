@@ -3,10 +3,10 @@ module Spec.Language.Chapter1.FnDecl.GenericDefault
 use std.errors
 
 // BNF: FnDecl / FnSignature（docs/spec/1-5-formal-grammar-bnf.md §2）
-fn summarize<T>(value: T, label: Str = "cli") -> Str !{io} where T: Display {
+fn summarize<T>(value: T, label: string = "cli") -> string where T: Display !{io} {
   format("value=%s | label=%s", [value.to_string(), label])
 }
 
-fn main() -> Str {
+fn main() -> string {
   summarize(42)
 }

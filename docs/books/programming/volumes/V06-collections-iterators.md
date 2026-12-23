@@ -1120,9 +1120,9 @@ sourceは、どこから要素が来るかを決めます。adapterは、要素�
 ```text
 List<Session>
   -- source -->  Iter<Session>
-  -- adapter ->  Iter<Int>
-  -- adapter ->  Iter<Int>
-  -- terminal -> Int
+  -- adapter ->  Iter<int>
+  -- adapter ->  Iter<int>
+  -- terminal -> int
 ```
 
 一つ目のadapterが各セッションを読了ページへ写し、二つ目が必要な候補だけを渡し、terminalが合計するとします。途中の二段階はどちらも`Iter<int>`であり、ページ値を保持した完成済み`List<int>`ではありません。最後に`int`へ変わった時点で、この型追跡ではpipelineが閉じています。
@@ -1181,7 +1181,7 @@ let doubled = Iter.map(source, |value| value * 2)
 
 ```text
 Iter<T> -- map(T -> U) --> Iter<U>
-Iter<Int> -- map(Int -> Str) --> Iter<Str>
+Iter<int> -- map(int -> string) --> Iter<string>
 ```
 
 型を追うときは、イテレータ全体ではなくclosure一回分を先に読みます。`int -> string`が分かれば、外側は`Iter<int> -> Iter<string>`です。たとえば整数`2`を文字列`"2 pages"`へ変換するなら、後続の`filter`や`fold`が受け取る要素も`string`になります。
@@ -1203,7 +1203,7 @@ let selected = Iter.filter(source, |value| value > 5)
 型の流れは次の形です。
 
 ```text
-Iter<T> -- filter(T -> Bool) --> Iter<T>
+Iter<T> -- filter(T -> bool) --> Iter<T>
 ```
 
 `map`とは異なり、入力要素型`T`は変わりません。一方、後続へ渡す候補数は減ることがあります。入力がn要素なら、出力候補は0個からn個までです。
@@ -1235,7 +1235,7 @@ Iter<T> -- filter(T -> Bool) --> Iter<T>
 `take(3)`は、後続へ最大三要素だけを渡すadapterです。sourceが一要素しか供給しなければ結果候補も一要素であり、三要素を埋めるために値を作り足す操作ではありません。
 
 ```text
-Iter<T> -- take(Int) --> Iter<T>
+Iter<T> -- take(int) --> Iter<T>
 ```
 
 要素型`T`は変わらず、後続が要求できる候補数に上限が加わります。件数引数の型は`int`です。本巻の負の型fixtureでは、ここへ`string`を渡すと`type.mismatch`になります。この証拠が確認するのは引数型であり、負の値など個別の数値境界まで同じfixtureで証明するものではありません。
@@ -1511,7 +1511,7 @@ pipelineの最後で何を得たいかによって、終了操作を選びます
 現在のイテレータ実行境界を避けながら、foldの蓄積規則を`List.pop_front`による再帰として値検証できます。
 
 ```reml
-fn summarize(values: List<int>, count: int, total: int) -> (Int, int) {
+fn summarize(values: List<int>, count: int, total: int) -> (int, int) {
   match List.pop_front(values) with
   | Option.None -> (count, total)
   | Some((head, rest)) -> summarize(rest, count + 1, total + head)
@@ -1873,10 +1873,10 @@ fn main() -> int {
 
 ```text
 Summary {
-  count: Int,
-  total: Int,
-  min: Option<Int>,
-  max: Option<Int>
+  count: int,
+  total: int,
+  min: Option<int>,
+  max: Option<int>
 }
 ```
 
@@ -2550,8 +2550,8 @@ APIや変数名には方針を表します。`validWithinFirstCandidates`なら�
 
 ```text
 Summary {
-  sum: Int,
-  count: Int,
+  sum: int,
+  count: int,
 }
 ```
 

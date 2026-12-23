@@ -4,9 +4,9 @@ use std.errors
 
 // BNF: TypeDecl / new Type（docs/spec/1-5-formal-grammar-bnf.md §2）
 type Phase4Plan = new {
-  id: Str,
-  owners: Array<Str>,
-  progress: Int,
+  id: string,
+  owners: Array<string>,
+  progress: int,
 }
 
 fn phase4_bootstrap() -> Phase4Plan {

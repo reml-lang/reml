@@ -103,7 +103,7 @@ fn build_diagnostic() -> Diagnostic {
     .finish()
 }
 
-fn main() -> Int {
+fn main() -> int {
   SysDiag.emit(build_diagnostic())
   0
 }

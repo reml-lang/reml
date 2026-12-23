@@ -142,8 +142,8 @@ fn main() = unsafe {
 #[test]
 fn parses_llvm_ir_expr() {
     let source = r#"
-fn main(a: Int, b: Int) = unsafe {
-  llvm_ir!(Int) {
+fn main(a: int, b: int) = unsafe {
+  llvm_ir!(int) {
     "%0 = add i32 $0, $1",
     inputs(a, b)
   }

@@ -11,4 +11,4 @@ fn remote_audit_sink(endpoint: Url) -> AuditSink                     // リモ�
 
 // 複数シンクの組み合わせ
 fn multi_audit_sink(sinks: List<AuditSink>) -> AuditSink             // 並列出力
-fn filtered_audit_sink(sink: AuditSink, filter: (Diagnostic) -> Bool) -> AuditSink // フィルタリング
+fn filtered_audit_sink(sink: AuditSink, filter: (Diagnostic) -> bool) -> AuditSink // フィルタリング

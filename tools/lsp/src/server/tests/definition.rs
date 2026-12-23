@@ -59,24 +59,24 @@ fn assert_definition(source: &str, name: &str, from: usize, to: usize) {
 
 #[test]
 fn definition_columns_are_utf16_units() {
-    let source = "fn main() -> Int = { let _note = \"日本語😀\"; target() }\n\
-                  fn other() -> Str = \"日本語😀\"  fn target() -> Int = 1\r\n";
+    let source = "fn main() -> int = { let _note = \"日本語😀\"; target() }\n\
+                  fn other() -> string = \"日本語😀\"  fn target() -> int = 1\r\n";
     assert_definition(source, "target", 0, 1);
 }
 
 #[test]
 fn definition_resolves_unicode_names() {
-    let source = "fn 合計(値1: Int) -> Int = 値1 + 1\nfn main() -> Int = 合計(2)\n";
+    let source = "fn 合計(値1: int) -> int = 値1 + 1\nfn main() -> int = 合計(2)\n";
     assert_definition(source, "合計", 1, 0);
     assert_definition(source, "値1", 1, 0);
 }
 
 #[test]
 fn definition_prefers_parameters_and_locals_over_top_level_names() {
-    let source = "fn value() -> Int = 1\n\
-                  fn twice(value: Int) -> Int = value + value\n\
-                  fn local() -> Int = {\n  let value = 2\n  value\n}\n\
-                  fn outer() -> Int = value()\n";
+    let source = "fn value() -> int = 1\n\
+                  fn twice(value: int) -> int = value + value\n\
+                  fn local() -> int = {\n  let value = 2\n  value\n}\n\
+                  fn outer() -> int = value()\n";
     assert_definition(source, "value", 2, 1);
     assert_definition(source, "value", 3, 1);
     assert_definition(source, "value", 5, 4);
@@ -85,7 +85,7 @@ fn definition_prefers_parameters_and_locals_over_top_level_names() {
 
 #[test]
 fn definition_follows_nested_shadowing() {
-    let source = "fn main() -> Int = {\n  let n = 1\n  let m = {\n    let n = n + 1\n    n\n  }\n  n + m\n}\n";
+    let source = "fn main() -> int = {\n  let n = 1\n  let m = {\n    let n = n + 1\n    n\n  }\n  n + m\n}\n";
     let at = |nth| source.match_indices("n").nth(nth).unwrap().0;
     let name_at = |line: &str, delta: usize| source.find(line).unwrap() + delta;
     let outer = name_at("let n = 1", 4);
@@ -102,14 +102,14 @@ fn definition_follows_nested_shadowing() {
 #[test]
 fn definition_resolves_pattern_bindings() {
     for source in [
-        "fn item() -> Int = 0\nfn main() -> Int = {\n  let apply = |item: Int| item + 1\n  apply(2)\n}\n",
-        "fn item() -> Int = 0\nfn main() -> Int = {\n  let apply = fn(item: Int) -> Int = item\n  apply(2)\n}\n",
-        "fn item() -> Int = 0\nfn main() -> Int = match 1 with\n  | item -> item\n",
-        "fn item() -> Int = 0\nfn main() -> Int = {\n  for item in [1, 2] {\n    item\n  }\n  0\n}\n",
-        "fn item() -> Int = 0\nfn main() -> Int = {\n  let (item, rest) = (1, 2)\n  item + rest\n}\n",
-        "fn item() -> Int = 0\nfn main() -> Int = {\n  var item = 1\n  item = 2\n  0\n}\n",
-        "fn item() -> Int = 0\nfn main() -> Str = {\n  let item = 1\n  f\"{item}\"\n}\n",
-        "fn item() -> Int = 0\nfn main() = {\n  let item = 1\n  { item: item }\n}\n",
+        "fn item() -> int = 0\nfn main() -> int = {\n  let apply = fn(item: int) = item + 1\n  apply(2)\n}\n",
+        "fn item() -> int = 0\nfn main() -> int = {\n  let apply = fn(item: int) -> int = item\n  apply(2)\n}\n",
+        "fn item() -> int = 0\nfn main() -> int = match 1 with\n  | item -> item\n",
+        "fn item() -> int = 0\nfn main() -> int = {\n  for item in [1, 2] {\n    item\n  }\n  0\n}\n",
+        "fn item() -> int = 0\nfn main() -> int = {\n  let (item, rest) = (1, 2)\n  item + rest\n}\n",
+        "fn item() -> int = 0\nfn main() -> int = {\n  var item = 1\n  item = 2\n  0\n}\n",
+        "fn item() -> int = 0\nfn main() -> string = {\n  let item = 1\n  f\"{item}\"\n}\n",
+        "fn item() -> int = 0\nfn main() = {\n  let item = 1\n  { item: item }\n}\n",
     ] {
         let uses = source.match_indices("item").count();
         // 2 番目が束縛、最後が参照。レコードのキーは参照に数えない。

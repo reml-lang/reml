@@ -95,7 +95,7 @@ fn can_specialize(function: &MirFunctionEnvelope<MirExprJson>, collector: bool) 
             .declared_effects
             .iter()
             .chain(function.callable_effects())
-            .all(|effect| effect == "io" || collector && matches!(effect.as_str(), "mut" | "panic"))
+            .all(|effect| effect == "io" || collector && matches!(effect.as_str(), "write" | "panic"))
         && function
             .generic_layout_params
             .iter()
@@ -631,14 +631,9 @@ fn convert_shared_tagged_pattern_kind(pattern: SharedTaggedPatternKind) -> MirPa
             name,
             args: args.into_iter().map(convert_pattern).collect(),
         },
-        SharedTaggedPatternKind::Binding {
-            name,
-            pattern,
-            via_at,
-        } => MirPatternKind::Binding {
+        SharedTaggedPatternKind::Binding { name, pattern } => MirPatternKind::Binding {
             name,
             pattern: Box::new(convert_pattern(*pattern)),
-            via_at,
         },
         SharedTaggedPatternKind::Or { variants } => MirPatternKind::Or {
             variants: variants.into_iter().map(convert_pattern).collect(),

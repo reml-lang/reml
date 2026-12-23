@@ -4,24 +4,24 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias UnicodeError = { message: Str }
+type alias UnicodeError = { message: string }
 
 type SanitizePolicy =
   | Strict
   | Lenient
 
-type alias SuspiciousPattern = { label: Str, span: (Int, Int) }
+type alias SuspiciousPattern = { label: string, span: (int, int) }
 
 
-fn sanitize_input(text: Str, policy: SanitizePolicy) -> Result<Str, UnicodeError> =
+fn sanitize_input(text: string, policy: SanitizePolicy) -> Result<string, UnicodeError> =
   Ok(text)
 
-fn detect_suspicious_patterns(text: Str) -> List<SuspiciousPattern> =
+fn detect_suspicious_patterns(text: string) -> List<SuspiciousPattern> =
   []
 
-fn safe_truncate(text: Str, max_bytes: Int) -> Str =
+fn safe_truncate(text: string, max_bytes: int) -> string =
   text
 
-fn main() -> Result<Str, UnicodeError> {
+fn main() -> Result<string, UnicodeError> {
   sanitize_input("data", Strict)
 }

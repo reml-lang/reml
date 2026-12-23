@@ -271,13 +271,13 @@ fn task.cancellation(scope: TaskScope) -> Cancellation
 fn task.race<T>(tasks: List<Task<T>>, cancellation: Cancellation) -> Result<T, AsyncError> where T: Immutable, T: Shareable // effect {io.async}
 fn task.race_index<T>(tasks: List<Task<T>>, cancellation: Cancellation) -> Result<int, AsyncError> // effect {io.async}
 fn task.race_cancel_remaining<T>(tasks: List<Task<T>>, cancellation: Cancellation, cleanup_timeout: Duration) -> Result<T, AsyncError> where T: Immutable, T: Shareable // effect {io.async}
-fn task.try_race<T>(tasks: List<Task<T>>) -> Result<Option<T>, AsyncError> !{scheduler} where T: Immutable, T: Shareable
+fn task.try_race<T>(tasks: List<Task<T>>) -> Result<Option<T>, AsyncError> where T: Immutable, T: Shareable !{scheduler}
 fn task.first_success<T>(tasks: List<Task<T>>, cancellation: Cancellation) -> Result<T, AsyncError> where T: Immutable, T: Shareable // effect {io.async}
 fn task.with_deadline<T>(deadline: Deadline, body: fn(Cancellation) -> Result<T, AsyncError>) -> Result<T, AsyncError> // effect {io.async}
 fn task.yield_now() -> () // effect {io.async}
 ```
 
-**一要素の取得。** `next`はstream ownerを共有したまま、内部cursor（読取り位置）だけを進めるため、公開署名へ`&mut`を露出しない。結果と失敗は次のように分かれる。
+**一要素の取得。** `next`はstream ownerを共有したまま、内部cursor（読取り位置）だけを進めるため、公開署名へ`&write`を露出しない。結果と失敗は次のように分かれる。
 
 | 状態・条件 | 結果・分類 |
 | --- | --- |
@@ -1099,14 +1099,13 @@ type AsyncDiagnosticExtension = {
 
 ## 18. 添字と区間を使った並列処理
 
-`use std.concurrency.parallel as Par` で次の関数を利用できます。後置 `with` で初期化関数を渡せます。
+`use std.concurrency.parallel as Par` で次の関数を利用できます。`<|` で初期化関数を渡せます。
 
 ```reml
 enum ParallelError = InvalidSize | OutOfMemory | RuntimeUnavailable
 
 fn generate<T>(count: int, init: fn(int) -> T !{read, mem, panic})
-  -> Result<T[*], ParallelError> !{read, mem, panic, scheduler}
-  where T: Immutable, T: Shareable
+  -> Result<T[*], ParallelError> where T: Immutable, T: Shareable !{read, mem, panic, scheduler}
 
 fn reduce_chunks<T>(
   pixels: &int[],
@@ -1114,8 +1113,7 @@ fn reduce_chunks<T>(
   identity: T,
   map: fn(&int[]) -> T !{read, mem, panic},
   merge: fn(T, T) -> T !{read, mem, panic},
-) -> Result<T, ParallelError> !{read, mem, panic, scheduler}
-  where T: Immutable, T: Shareable
+) -> Result<T, ParallelError> where T: Immutable, T: Shareable !{read, mem, panic, scheduler}
 
 fn reduce_range<T>(
   range: Range<int>,
@@ -1123,8 +1121,7 @@ fn reduce_range<T>(
   identity: T,
   map: fn(int, int) -> T !{read, mem, panic},
   merge: fn(T, T) -> T !{read, mem, panic},
-) -> Result<T, ParallelError> !{read, mem, panic, scheduler}
-  where T: Immutable, T: Shareable
+) -> Result<T, ParallelError> where T: Immutable, T: Shareable !{read, mem, panic, scheduler}
 ```
 
 `generate` は添字 `0..count` ごとに初期化関数を一度呼び、添字順に `Buffer` へ格納します。`count = 0` は空の `Buffer` を返します。`reduce_chunks` は読み取り整数スライスを先頭から `chunk_size` 要素ずつに分け、各区間を `map` へ渡します。最後の区間は短くなることがあります。全区間の結果がそろったら、入力順に `identity` から `merge` で畳み込みます。空の入力では、コールバックを呼ばずに `identity` を返します。結合順はワーカー数で変わりません。結合全体を逐次に評価しても、浮動小数点演算の丸めは区間内の計算方法に依存します。

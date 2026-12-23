@@ -1,6 +1,6 @@
 module SpecAudit.TypeCastPrint.ToStringInt
 
-fn main() -> Int {
+fn main() -> int {
   let n = 42
   let s = n.to_string()
   let _ = println(s)

@@ -2,17 +2,17 @@ module Runtime.Smoke.StdParseStreamTakeContinuation
 
 use std.parse as Parse
 
-fn already_taken(result: Result<Continuation<Str>, StreamAccessError>) -> Bool =
+fn already_taken(result: Result<Continuation<string>, StreamAccessError>) -> bool =
   match result with
   | Err(StreamAccessError.ContinuationAlreadyTaken) -> true
   | _ -> false
 
-fn unavailable(result: Result<Continuation<Str>, StreamAccessError>) -> Bool =
+fn unavailable(result: Result<Continuation<string>, StreamAccessError>) -> bool =
   match result with
   | Err(StreamAccessError.ContinuationUnavailable) -> true
   | _ -> false
 
-fn v1_contract() -> Bool {
+fn v1_contract() -> bool {
   let parser = Parse.string("ok")
   let config = Parse.stream.config(64, 64, 64, 64, 16)
   let initial = Parse.stream.run_stream(parser, Parse.stream.feeder("o", false), config)
@@ -35,7 +35,7 @@ fn v1_contract() -> Bool {
   | Err(_) -> false
 }
 
-fn v2_contract() -> Bool {
+fn v2_contract() -> bool {
   let parser = Parse.string("ok")
   let config = Parse.stream.config_v2(8, 4, 0, 32, false)
   let initial = Parse.stream.run_stream_v2(parser, Parse.stream.feeder("ok余!", false), config)
@@ -61,7 +61,7 @@ fn v2_contract() -> Bool {
   | Err(_) -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   if !v1_contract() then 1
   else if !v2_contract() then 2
   else 0

@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Path.S02
 
 use builtin.std.path
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[path-s02] start")
   let _ = Path.normalize_path_str("/srv/app/./logs/../cache", Native)
   let _ = println("[path-s02] normalize_path_str done")

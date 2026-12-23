@@ -1177,7 +1177,7 @@ let summary = {
 ```text
 if  条件  then  真側  else  偽側
      │           │           │
-   Bool       結果候補A   結果候補B
+   bool       結果候補A   結果候補B
      └───────────┴───────────┘
                   ↓
              if全体の値

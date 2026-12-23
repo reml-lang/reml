@@ -2,11 +2,11 @@ module Spec.Matrix.S1_1.C3.PatternsBindingGuard
 
 use std.errors
 
-fn sum_when(value: Option<Int>) -> Int {
+fn sum_when(value: Option<int>) -> int {
   match value with
   | Some(n) as _whole when n > 0 -> n + 1
-  | _captured @ Some(n) -> n + 1
+  | Some(n) as _captured -> n + 1
   | _ -> 0
 }
 
-fn main() -> Int = sum_when(Some(2))
+fn main() -> int = sum_when(Some(2))

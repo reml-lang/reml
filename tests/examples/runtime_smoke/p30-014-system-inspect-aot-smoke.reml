@@ -1,11 +1,11 @@
 module Runtime.Smoke.P30AdvancedSystemInspect
 
 fn reml_rt_test_inspect_scope_sample_v1(
-  input_mask: Int,
-  node_path_segments: Int
+  input_mask: int,
+  node_path_segments: int
 ) -> ExecutionMetricsScope
 
-fn main() -> Int {
+fn main() -> int {
   let root: ExecutionMetricsScope = reml_rt_test_inspect_scope_sample_v1(31, 2)
   let nested: ExecutionMetricsScope =
     std.system.inspect.execution_metrics_scope.sub_scope(root, ["p30", "child"])

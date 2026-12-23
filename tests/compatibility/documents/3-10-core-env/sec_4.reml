@@ -1,36 +1,36 @@
 pub type TargetProfile = {
-  id: Str,
-  triple: Str,
-  os: Str,
-  family: Str,
-  arch: Str,
-  abi: Option<Str>,
-  vendor: Option<Str>,
-  env: Option<Str>,
+  id: string,
+  triple: string,
+  os: string,
+  family: string,
+  arch: string,
+  abi: Option<string>,
+  vendor: Option<string>,
+  env: Option<string>,
   stdlib_version: Option<SemVer>,
-  runtime_revision: Option<Str>,
-  features: Set<Str>,
-  capabilities: Set<Str>,
-  diagnostics: Bool,
-  extra: Map<Str, Str>
+  runtime_revision: Option<string>,
+  features: Set<string>,
+  capabilities: Set<string>,
+  diagnostics: bool,
+  extra: Map<string, string>
 }
 
 pub type RunConfigTarget = {
-  os: Str,
-  family: Str,
-  arch: Str,
-  abi: Option<Str>,
-  vendor: Option<Str>,
-  env: Option<Str>,
-  profile_id: Option<Str>,
-  triple: Option<Str>,
-  features: Set<Str>,
-  feature_requirements: Set<Str>,
-  capabilities: Set<Str>,
+  os: string,
+  family: string,
+  arch: string,
+  abi: Option<string>,
+  vendor: Option<string>,
+  env: Option<string>,
+  profile_id: Option<string>,
+  triple: Option<string>,
+  features: Set<string>,
+  feature_requirements: Set<string>,
+  capabilities: Set<string>,
   stdlib_version: Option<SemVer>,
-  runtime_revision: Option<Str>,
-  diagnostics: Bool,
-  extra: Map<Str, Str>
+  runtime_revision: Option<string>,
+  diagnostics: bool,
+  extra: Map<string, string>
 }
 
 fn infer_target_from_env() -> Result<TargetProfile, EnvError>    // `effect {io}`

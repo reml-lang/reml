@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.C2.RigidAnnotationBasic
 
 use std.errors
 
-fn main() -> Int {
-  let id: (Int) -> Int = |x| x
+fn main() -> int {
+  let id: (int) -> int = |x| x
   id(1)
 }

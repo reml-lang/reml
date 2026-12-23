@@ -3,12 +3,12 @@ module Spec.GapClosure.Std.Iter.S02
 use builtin.std as Core
 use builtin.std.collections.iter as Iter
 
-fn add(acc: Int, x: Int) -> Int {
+fn add(acc: int, x: int) -> int {
   let _ = println("[iter-s02] fold step")
   acc + x
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[iter-s02] start")
   let g1 = Generator.from_fn(|| Some(2))
   let _ = println("[iter-s02] g1 ready")

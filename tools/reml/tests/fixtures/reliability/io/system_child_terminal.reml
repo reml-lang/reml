@@ -1,4 +1,4 @@
-fn check_terminal(child: Child) -> Int64 {
+fn check_terminal(child: Child) -> i64 {
   match std.system.process.wait(child, None) with
   | Err(_) -> 1
   | Ok(_) -> match std.system.process.terminate(child, std.time.duration.from_millis(0)) with
@@ -14,7 +14,7 @@ fn check_terminal(child: Child) -> Int64 {
       | _ -> 11
 }
 
-fn check_running(child: Child) -> Int64 {
+fn check_running(child: Child) -> i64 {
   match std.system.process.try_wait(child) with
   | Err(_) -> 12
   | Ok(status) -> match status with
@@ -30,14 +30,14 @@ fn check_running(child: Child) -> Int64 {
           | _ -> 17
 }
 
-fn check_natural_exit() -> Int64 {
+fn check_natural_exit() -> i64 {
   let command = std.system.process.command(std.path.from_string("/usr/bin/true"))
   match std.system.process.spawn(command) with
   | Err(_) -> 2
   | Ok(child) -> check_terminal(child)
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let result = check_natural_exit()
   if result != 42 {
     result

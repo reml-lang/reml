@@ -8,7 +8,7 @@ fn make_duration() -> Duration {
   copy
 }
 
-fn main() -> Int {
+fn main() -> int {
   let value = make_duration()
   let copy = value
   let seconds = Duration.seconds(3)

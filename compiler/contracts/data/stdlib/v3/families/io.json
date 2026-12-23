@@ -893,7 +893,7 @@
                 "effects": {
                   "effects": [
                     "io",
-                    "mut"
+                    "write"
                   ],
                   "openRow": null
                 },
@@ -1492,7 +1492,7 @@
                   "effects": [
                     "io",
                     "read",
-                    "mut",
+                    "write",
                     "panic"
                   ],
                   "openRow": null
@@ -1542,7 +1542,7 @@
                 "effects": {
                   "effects": [
                     "io",
-                    "mut"
+                    "write"
                   ],
                   "openRow": null
                 },
@@ -1940,7 +1940,7 @@
                 "effects": {
                   "effects": [
                     "io",
-                    "mut"
+                    "write"
                   ],
                   "openRow": null
                 },
@@ -1982,7 +1982,7 @@
                 "effects": {
                   "effects": [
                     "io",
-                    "mut"
+                    "write"
                   ],
                   "openRow": null
                 },
@@ -4273,7 +4273,7 @@
             "effects": [
               "io",
               "io.blocking",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -4346,7 +4346,7 @@
             "effects": [
               "io",
               "io.blocking",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -4461,7 +4461,7 @@
             "effects": [
               "io",
               "io.blocking",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -6114,7 +6114,7 @@
               "io",
               "io.blocking",
               "read",
-              "mut",
+              "write",
               "panic"
             ],
             "openRow": null
@@ -6674,7 +6674,7 @@
           "effects": {
             "effects": [
               "io",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -6890,7 +6890,7 @@
             "effects": [
               "io",
               "read",
-              "mut",
+              "write",
               "panic"
             ],
             "openRow": null
@@ -6966,7 +6966,7 @@
           "effects": {
             "effects": [
               "io",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -7041,7 +7041,7 @@
           "effects": {
             "effects": [
               "io",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -7115,7 +7115,7 @@
           "effects": {
             "effects": [
               "io",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -7177,7 +7177,7 @@
             "effects": [
               "io",
               "io.blocking",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -7241,7 +7241,7 @@
             "effects": [
               "io",
               "io.blocking",
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -7315,7 +7315,7 @@
                   "effects": [
                     "io",
                     "io.blocking",
-                    "mut"
+                    "write"
                   ],
                   "openRow": null
                 }
@@ -7432,7 +7432,7 @@
                   "effects": [
                     "io",
                     "io.blocking",
-                    "mut"
+                    "write"
                   ],
                   "openRow": null
                 }

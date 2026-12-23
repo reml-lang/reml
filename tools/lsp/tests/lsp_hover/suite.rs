@@ -119,13 +119,13 @@ fn new_response(state: &LspServerState, params: Option<Value>) -> Value {
 fn hover_selection_and_public_stdio_agree() {
     let sources = [
         "@pure\nfn value() = 3\n",
-        "fn f(x: Int64) = x\n",
         "fn f(x: i64) = x\n",
-        "use std.collections.list.{push_back as append}\nfn f(xs: List<Int>) = append(xs, 1)\n",
-        "use std.collections.list.push_back\nfn f(xs: List<Int>) = push_back(xs, 1)\n",
+        "fn f(x: i64) = x\n",
+        "use std.collections.list.{push_back as append}\nfn f(xs: List<int>) = append(xs, 1)\n",
+        "use std.collections.list.push_back\nfn f(xs: List<int>) = push_back(xs, 1)\n",
         "std.parse.text.literal\n",
         "std.concurrency.plan.run\n",
-        "fn mismatch() -> Int64 = true\n",
+        "fn mismatch() -> i64 = true\n",
         "fn broken( = \"日本😀\"\n",
         "// 日本😀\r\nfn normal() = 3\n",
         "",
@@ -268,7 +268,7 @@ fn diagnostic_range_priority_fallback_bytes_and_allocations_match_original() {
 }
 #[test]
 fn real_trait_and_violation_hover_match_original() {
-    let source="trait Show<T> { fn show(value: T) -> Int64; }\nimpl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\nfn main() -> Int64 { Show.show(42) }\n";
+    let source="trait Show<T> { fn show(value: T) -> i64; }\nimpl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\nfn main() -> i64 { Show.show(42) }\n";
     let module = ParserDriver::parse(source).value.unwrap();
     let mut report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
     let index = report
@@ -323,7 +323,7 @@ fn real_trait_and_violation_hover_match_original() {
     original::append_nested_trait_proofs(&mut a, witnesses, 1);
     current::append_nested_trait_proofs(&mut b, witnesses, 1);
     assert_eq!(a, b);
-    let bad = "fn bad() -> Int64 = true\n";
+    let bad = "fn bad() -> i64 = true\n";
     let module = ParserDriver::parse(bad).value.unwrap();
     let report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
     assert!(!report.violations.is_empty());
@@ -365,7 +365,7 @@ fn canonical_hover_entries_aliases_utf16_bytes_allocations_and_public_routes_mat
             comparisons += 1;
         }
     }
-    for (source, character) in [("fn f(x: Str) = x\n", 9), ("fn f(x: Int64) = x\n", 10)] {
+    for (source, character) in [("fn f(x: string) = x\n", 9), ("fn f(x: i64) = x\n", 10)] {
         let state = state(source);
         let expected = old_response(&state, params(0, character));
         assert_eq!(new_response(&state, params(0, character)), expected);
@@ -395,11 +395,6 @@ fn primitive_hover_requires_a_resolved_builtin_type_reference() {
             "fn f(x: string) = x\n",
             "string",
             Some("Canonical `string`"),
-        ),
-        (
-            "type alias i32 = u8\nfn f(x: Int32) = x\n",
-            "Int32",
-            Some("このスコープで正準表記は別の宣言を指します"),
         ),
         (
             "type alias string = u8\nfn f(x: string) = x\n",
@@ -511,7 +506,6 @@ fn is_reml_keyword(word: &str) -> bool {
             | "let"
             | "match"
             | "module"
-            | "mut"
             | "pub"
             | "return"
             | "struct"

@@ -2,7 +2,7 @@ module Example.CoreCollections.SlotSharing
 
 use std.collections.slot as SlotOps
 
-fn update(counter: &mut Slot<int>) -> int {
+fn update(counter: &write Slot<int>) -> int {
   counter.value = counter.value + 1
   counter.value
 }

@@ -11,7 +11,7 @@ fn build() -> Result<LogEvent, LogError> {
   Log.field(third, "API_KEYRING", "visible")
 }
 
-fn fill(remaining: Int) -> Result<Unit, LogError> {
+fn fill(remaining: int) -> Result<Unit, LogError> {
   if remaining == 0 then Ok(())
   else {
     let _ = try Log.info("pending")
@@ -19,7 +19,7 @@ fn fill(remaining: Int) -> Result<Unit, LogError> {
   }
 }
 
-fn pressure_is_reported() -> Bool {
+fn pressure_is_reported() -> bool {
   match Log.warn("rejected") with
     | Err(LogError.Backpressure(pressure)) -> {
         let used = pressure.used
@@ -31,13 +31,13 @@ fn pressure_is_reported() -> Bool {
     | _ -> false
 }
 
-fn retained_after_deadline(deadline: Deadline) -> Bool {
+fn retained_after_deadline(deadline: Deadline) -> bool {
   match Log.flush(deadline) with
     | Err(LogError.DeadlineExpired(count)) -> count == 1024
     | _ -> false
 }
 
-fn flush_then_accept(deadline: Deadline) -> Int {
+fn flush_then_accept(deadline: Deadline) -> int {
   match Log.flush(deadline) with
     | Err(_) -> 8
     | Ok(_) -> {
@@ -47,7 +47,7 @@ fn flush_then_accept(deadline: Deadline) -> Int {
       }
 }
 
-fn check_queue(event: LogEvent) -> Int {
+fn check_queue(event: LogEvent) -> int {
   match (Log.emit(event), fill(1023)) with
     | (Ok(_), Ok(_)) -> {
         if !pressure_is_reported() then return 3
@@ -63,7 +63,7 @@ fn check_queue(event: LogEvent) -> Int {
     | _ -> 11
 }
 
-fn main() -> Int {
+fn main() -> int {
   match build() with
     | Err(_) -> 1
     | Ok(event) -> {

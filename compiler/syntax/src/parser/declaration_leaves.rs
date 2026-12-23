@@ -16,15 +16,25 @@ pub(super) fn build_visibility(
 }
 
 #[cfg(test)]
-pub(super) fn build_receiver_pattern(
-) -> impl ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Copy {
-    build_borrowed_receiver().map(|(pattern, _)| pattern)
+pub(super) fn build_receiver_pattern<'src>(
+    source: &'src str,
+) -> impl ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src {
+    build_borrowed_receiver(source).map(|(pattern, _)| pattern)
 }
 
-pub(super) fn build_borrowed_receiver(
-) -> impl ChumskyParser<TokenKind, (Pattern, bool), Error = Simple<TokenKind>> + Copy {
+/// `&self` と `&write self` を読む。`write` はこの位置だけの文脈語。
+pub(super) fn build_borrowed_receiver<'src>(
+    source: &'src str,
+) -> impl ChumskyParser<TokenKind, (Pattern, bool), Error = Simple<TokenKind>> + Clone + 'src {
+    let write = just(TokenKind::Identifier).try_map(move |_, span: Range<usize>| {
+        if source.get(span.clone()) == Some("write") {
+            Ok(())
+        } else {
+            Err(Simple::expected_input_found(span, Vec::new(), None))
+        }
+    });
     just(TokenKind::Ampersand)
-        .ignore_then(just(TokenKind::KeywordMut).or_not())
+        .ignore_then(write.or_not())
         .then_ignore(just(TokenKind::KeywordSelf))
         .map_with_span(|modifier, span: Range<usize>| {
             let span = range_to_span(span);
@@ -60,6 +70,18 @@ pub(super) fn receiver_annotation(pattern: &Pattern, mutable: bool) -> TypeAnnot
     }
 }
 
+/// 状態変更の効果は `write` と書く。`mut` は効果タグとして受理しない。
+pub(super) fn reject_mut_effect(
+    tag: Ident,
+    span: Range<usize>,
+) -> Result<Ident, Simple<TokenKind>> {
+    if tag.name == "mut" {
+        Err(Simple::expected_input_found(span, Vec::new(), None))
+    } else {
+        Ok(tag)
+    }
+}
+
 pub(super) fn build_effect_annotation<'src, P>(
     ident: P,
 ) -> impl ChumskyParser<TokenKind, EffectAnnotation, Error = Simple<TokenKind>> + Clone + 'src
@@ -84,7 +106,8 @@ where
             }
             head.span = range_to_span(span);
             head
-        });
+        })
+        .try_map(reject_mut_effect);
     just(TokenKind::Not)
         .ignore_then(delimited_with_cut(
             TokenKind::LBrace,

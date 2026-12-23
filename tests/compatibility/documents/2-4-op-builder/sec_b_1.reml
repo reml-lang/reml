@@ -1,6 +1,6 @@
 use builtin.std.parse.OpBuilder
 
-fn build_expr_parser(atom: Parser<Int>) -> Parser<Int> {
+fn build_expr_parser(atom: Parser<int>) -> Parser<int> {
   let builder = OpBuilder.new()
   builder.level(90, :prefix, ["-"])
   builder.level(80, :infix_right, ["^"])

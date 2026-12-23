@@ -5,11 +5,11 @@ pub enum GcStrategy =
 
 pub type GcHeap = { strategy: GcStrategy }
 
-pub type GcRef<T> = { heap: GcHeap, ptr: Int }
+pub type GcRef<T> = { heap: GcHeap, ptr: int }
 
-pub type RootScope = { heap: GcHeap, roots: List<Int> }
+pub type RootScope = { heap: GcHeap, roots: List<int> }
 
-pub type GcError = { kind: GcErrorKind, message: Str }
+pub type GcError = { kind: GcErrorKind, message: string }
 
 pub enum GcErrorKind =
   | AllocationFailed

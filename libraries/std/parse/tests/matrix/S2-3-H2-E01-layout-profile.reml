@@ -29,7 +29,7 @@ let parser =
     )
   )
 
-fn main() -> Str {
+fn main() -> string {
   let input = "block\n  line1\n"
   let result = Parse.run(parser, input, Parse.run_config.default())
   match result.value with

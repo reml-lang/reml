@@ -5,6 +5,6 @@ pub type NetError
 pub type SocketAddr
 
 fn bind(url: Url) -> Result<UdpSocket, NetError> // `effect {net}`
-fn send_to(socket: UdpSocket, bytes: Bytes, peer: SocketAddr) -> Result<Int, NetError> // `effect {net}`
+fn send_to(socket: UdpSocket, bytes: bytes, peer: SocketAddr) -> Result<int, NetError> // `effect {net}`
 fn recv_from(socket: UdpSocket) -> Result<Datagram, NetError> // `effect {net}`
 fn close(socket: UdpSocket) -> Result<(), NetError> // `effect {net}`

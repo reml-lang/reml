@@ -6,6 +6,6 @@ pub type AsyncErrorLink
 type AsyncDiagnosticExtension = {
   kind: AsyncErrorKind,
   origin: AsyncErrorOrigin,
-  metadata: Map<Str, Json>,
+  metadata: Map<string, Json>,
   cause_chain: List<AsyncErrorLink>,
 }

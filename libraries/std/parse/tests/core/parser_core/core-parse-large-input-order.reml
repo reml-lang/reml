@@ -15,7 +15,7 @@ use std.errors
 // WS5-LARGE-INPUT-PADDING（ここを複製して入力サイズを稼ぐ）
 // padding:0123456789abcdef
 
-fn main() -> Int {
+fn main() -> int {
   // EOF まで読み切る必要がある形にして、入力末尾付近の位置更新を必ず通す。
   (1 + 2
 }

@@ -7,10 +7,10 @@ fn sc() -> Parser<()> =
   Lex.whitespace()
     |> Lex.skip_many
 
-fn sym(s: Str) -> Parser<()> =
+fn sym(s: string) -> Parser<()> =
   Lex.symbol(sc(), s)
 
-let int_value: Parser<Int> =
+let int_value: Parser<int> =
   Lex.int(10)
     |> Lex.lexeme_with(sc())
     |> andThen(|digits|
@@ -19,7 +19,7 @@ let int_value: Parser<Int> =
         | Err(_) -> Parse.fail("整数として解釈できません")
       )
 
-let expr: Parser<Int> =
+let expr: Parser<int> =
   precedence(int_value, { space: sc() })
     .level(|lvl| {
       lvl.infixl(sym("*").map(|_| (|a, b| a * b)))
@@ -29,7 +29,7 @@ let expr: Parser<Int> =
     })
     .build()
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let result = Parse.run(expr, "1+2*3", RunConfig.default())
   match result.value with
     | Some(_) -> 0

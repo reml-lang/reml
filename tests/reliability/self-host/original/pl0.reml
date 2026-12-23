@@ -10,40 +10,40 @@ type Token =
   | Begin | End | While | Do | Write
   | AssignToken | Semicolon | Dot | LParen | RParen
   | Plus | Minus | Star | Slash
-  | NumberToken(Int) | IdentToken(Str)
+  | NumberToken(int) | IdentToken(string)
 
 type Expr =
-  | Number(Int)
-  | Variable(Str)
+  | Number(int)
+  | Variable(string)
   | Binary(Op, Expr, Expr)
 
 type Op = Add | Sub | Mul | Div
 
 type Stmt =
-  | Assign(Str, Expr)
+  | Assign(string, Expr)
   | WhileStmt(Expr, Stmts)
   | WriteStmt(Expr)
 
 type Stmts = | SNil | SCons(Stmt, Stmts)
-type Binding = | Binding(Str, Int)
+type Binding = | Binding(string, int)
 type Env = | ENil | ECons(Binding, Env)
-type Runtime = | Runtime(Env, List<Int>)
-type ParseError = { code: Str, start: Int, end: Int }
-type ExecError = { code: Str }
+type Runtime = | Runtime(Env, List<int>)
+type ParseError = { code: string, start: int, end: int }
+type ExecError = { code: string }
 
-fn parse_error(code: Str, start: Int) -> ParseError {
+fn parse_error(code: string, start: int) -> ParseError {
   let end = start + 1
   { code: code, start: start, end: end }
 }
 
-fn is_space(ch: Char) -> Bool = ch == ' ' || ch == '\n' || ch == '\r' || ch == '\t'
-fn is_digit(ch: Char) -> Bool = ch >= '0' && ch <= '9'
-fn is_alpha(ch: Char) -> Bool = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '_'
-fn is_alnum(ch: Char) -> Bool = is_alpha(ch) || is_digit(ch)
+fn is_space(ch: char) -> bool = ch == ' ' || ch == '\n' || ch == '\r' || ch == '\t'
+fn is_digit(ch: char) -> bool = ch >= '0' && ch <= '9'
+fn is_alpha(ch: char) -> bool = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '_'
+fn is_alnum(ch: char) -> bool = is_alpha(ch) || is_digit(ch)
 
-fn tokenize(source: Str) -> Result<List<Token>, ParseError> = tokenize_at(source, 0, List.empty())
+fn tokenize(source: string) -> Result<List<Token>, ParseError> = tokenize_at(source, 0, List.empty())
 
-fn tokenize_at(source: Str, index: Int, acc: List<Token>) -> Result<List<Token>, ParseError> {
+fn tokenize_at(source: string, index: int, acc: List<Token>) -> Result<List<Token>, ParseError> {
   if index >= Text.len(source) then Ok(acc) else {
     let ch = Text.char_at(source, index)
     if is_space(ch) then tokenize_at(source, index + 1, acc)
@@ -70,17 +70,17 @@ fn tokenize_at(source: Str, index: Int, acc: List<Token>) -> Result<List<Token>,
   }
 }
 
-fn scan_digits(source: Str, index: Int) -> Int {
+fn scan_digits(source: string, index: int) -> int {
   if index < Text.len(source) && is_digit(Text.char_at(source, index)) then scan_digits(source, index + 1)
   else index
 }
 
-fn scan_identifier(source: Str, index: Int) -> Int {
+fn scan_identifier(source: string, index: int) -> int {
   if index < Text.len(source) && is_alnum(Text.char_at(source, index)) then scan_identifier(source, index + 1)
   else index
 }
 
-fn keyword_or_ident(word: Str) -> Token {
+fn keyword_or_ident(word: string) -> Token {
   match word with
   | "begin" -> Begin
   | "end" -> End
@@ -90,7 +90,7 @@ fn keyword_or_ident(word: Str) -> Token {
   | _ -> IdentToken(word)
 }
 
-fn parse_program(source: Str) -> Result<Stmts, ParseError> {
+fn parse_program(source: string) -> Result<Stmts, ParseError> {
   match tokenize(source) with
   | Err(problem) -> Err(problem)
   | Ok(tokens) ->
@@ -144,7 +144,7 @@ fn parse_stmt(tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
   | _ -> Err(parse_error("pl0.expected_statement", 0))
 }
 
-fn parse_assign(name: Str, tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
+fn parse_assign(name: string, tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
   match List.pop_front(tokens) with
   | Some((AssignToken, rest)) ->
     match parse_expr(rest) with
@@ -217,15 +217,15 @@ fn parse_factor(tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> 
   | _ -> Err(parse_error("pl0.expected_expression", 0))
 }
 
-fn lookup(env: Env, name: Str) -> Result<Int, ExecError> {
+fn lookup(env: Env, name: string) -> Result<int, ExecError> {
   match env with
   | ENil -> Err({ code: "pl0.undefined_variable" })
   | ECons(Binding(key, value), rest) -> if key == name then Ok(value) else lookup(rest, name)
 }
 
-fn put(env: Env, name: Str, value: Int) -> Env = ECons(Binding(name, value), env)
+fn put(env: Env, name: string, value: int) -> Env = ECons(Binding(name, value), env)
 
-fn eval(expr: Expr, env: Env) -> Result<Int, ExecError> {
+fn eval(expr: Expr, env: Env) -> Result<int, ExecError> {
   match expr with
   | Number(value) -> Ok(value)
   | Variable(name) -> lookup(env, name)
@@ -238,7 +238,7 @@ fn eval(expr: Expr, env: Env) -> Result<Int, ExecError> {
       | Ok(rhs) -> apply_op(op, lhs, rhs)
 }
 
-fn apply_op(op: Op, lhs: Int, rhs: Int) -> Result<Int, ExecError> {
+fn apply_op(op: Op, lhs: int, rhs: int) -> Result<int, ExecError> {
   match op with
   | Add -> Ok(lhs + rhs)
   | Sub -> Ok(lhs - rhs)
@@ -246,7 +246,7 @@ fn apply_op(op: Op, lhs: Int, rhs: Int) -> Result<Int, ExecError> {
   | Div -> if rhs == 0 then Err({ code: "pl0.division_by_zero" }) else Ok(lhs / rhs)
 }
 
-fn exec(stmts: Stmts, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+fn exec(stmts: Stmts, runtime: Runtime, fuel: int) -> Result<Runtime, ExecError> {
   if fuel <= 0 then Err({ code: "pl0.fuel_exhausted" }) else {
     match stmts with
     | SNil -> Ok(runtime)
@@ -257,7 +257,7 @@ fn exec(stmts: Stmts, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError>
   }
 }
 
-fn exec_stmt(stmt: Stmt, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+fn exec_stmt(stmt: Stmt, runtime: Runtime, fuel: int) -> Result<Runtime, ExecError> {
   match runtime with
   | Runtime(env, output) ->
     match stmt with
@@ -272,7 +272,7 @@ fn exec_stmt(stmt: Stmt, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecErr
     | WhileStmt(cond, body) -> exec_while(cond, body, Runtime(env, output), fuel)
 }
 
-fn exec_while(cond: Expr, body: Stmts, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+fn exec_while(cond: Expr, body: Stmts, runtime: Runtime, fuel: int) -> Result<Runtime, ExecError> {
   if fuel <= 0 then Err({ code: "pl0.fuel_exhausted" }) else {
     match runtime with
     | Runtime(env, output) ->
@@ -287,7 +287,7 @@ fn exec_while(cond: Expr, body: Stmts, runtime: Runtime, fuel: Int) -> Result<Ru
   }
 }
 
-fn run(source: Str) -> Result<Runtime, Str> {
+fn run(source: string) -> Result<Runtime, string> {
   match parse_program(source) with
   | Err(_) -> Err("parse_error")
   | Ok(program) ->
@@ -296,7 +296,7 @@ fn run(source: Str) -> Result<Runtime, Str> {
     | Ok(runtime) -> Ok(runtime)
 }
 
-fn outputs_equal(actual: List<Int>, expected: List<Int>) -> Bool {
+fn outputs_equal(actual: List<int>, expected: List<int>) -> bool {
   match List.pop_front(actual) with
   | None -> List.is_empty(expected)
   | Some((value, actual_rest)) ->
@@ -305,18 +305,18 @@ fn outputs_equal(actual: List<Int>, expected: List<Int>) -> Bool {
     | Some((wanted, expected_rest)) -> value == wanted && outputs_equal(actual_rest, expected_rest)
 }
 
-fn expect_output(source: Str, expected: List<Int>) -> Bool {
+fn expect_output(source: string, expected: List<int>) -> bool {
   match run(source) with | Ok(Runtime(_, output)) -> outputs_equal(output, expected) | Err(_) -> false
 }
-fn expect_error(source: Str) -> Bool { match run(source) with | Ok(_) -> false | Err(_) -> true }
-fn list1(a: Int) -> List<Int> = List.push_back(List.empty(), a)
-fn list3(a: Int, b: Int, c: Int) -> List<Int> = List.push_back(List.push_back(list1(a), b), c)
+fn expect_error(source: string) -> bool { match run(source) with | Ok(_) -> false | Err(_) -> true }
+fn list1(a: int) -> List<int> = List.push_back(List.empty(), a)
+fn list3(a: int, b: int, c: int) -> List<int> = List.push_back(List.push_back(list1(a), b), c)
 
-pub fn verify_loop(source: Str) -> Bool = expect_output(source, list3(3, 2, 1))
-pub fn verify_precedence(source: Str) -> Bool = expect_output(source, list1(14))
-pub fn verify_error(source: Str) -> Bool = expect_error(source)
+pub fn verify_loop(source: string) -> bool = expect_output(source, list3(3, 2, 1))
+pub fn verify_precedence(source: string) -> bool = expect_output(source, list1(14))
+pub fn verify_error(source: string) -> bool = expect_error(source)
 
-fn main() -> Int {
+fn main() -> int {
   let passed =
     Test.check(expect_output("begin x := 3; while x do begin write x; x := x - 1 end end.", list3(3, 2, 1)), "pl0 loop case failed") &&
     Test.check(expect_output("begin x := 2 + 3 * 4; write x end.", list1(14)), "pl0 precedence case failed") &&

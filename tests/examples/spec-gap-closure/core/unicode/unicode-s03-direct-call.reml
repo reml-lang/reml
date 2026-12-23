@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Unicode.S03
 
 use builtin.std.text.unicode
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[unicode-s03] start")
   let folded = std.text.unicode.to_casefold("Straße")
   let _ = println("[unicode-s03] to_casefold done")

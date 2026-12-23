@@ -5,7 +5,7 @@ let cached_value = {
   42
 }
 
-fn main() -> Int {
+fn main() -> int {
   let first = cached_value
   let second = cached_value
   if first == 42 && second == 42 then 0 else 1

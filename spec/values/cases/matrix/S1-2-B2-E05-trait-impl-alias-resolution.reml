@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.B2.TraitImplAliasResolution
 
 use std.errors
 
-type alias MyInt = Int64
+type alias MyInt = i64
 
 trait Add<A, B, R> { fn add(a: A, b: B) -> R; }
 
@@ -10,7 +10,7 @@ impl Add<MyInt, MyInt, MyInt> for MyInt {
   fn add(a: MyInt, b: MyInt) -> MyInt = 42
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let x: MyInt = 40
   Add.add(x, 2)
 }

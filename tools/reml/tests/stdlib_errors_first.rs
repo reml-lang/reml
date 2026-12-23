@@ -23,7 +23,7 @@ fn errors_first_reaches_darwin_aot_and_wasm_fails_closed() {
 use std.errors.availability as Availability
 use std.errors.diagnostic as Diag
 
-fn main() -> Int !{runtime, io} {
+fn main() -> int !{runtime, io} {
   let denied = Availability.denied("runtime.async", DenialReason.PolicyDenied)
   let unavailable = Availability.unavailable("missing.p50.capability", UnavailableReason.ProviderMissing)
   let unsupported = Availability.unsupported("runtime.async", "wasm32-wasip2")

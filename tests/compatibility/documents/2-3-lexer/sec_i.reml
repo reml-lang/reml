@@ -2,7 +2,7 @@
 fn std.parse.forbid_bidi_controls() -> Parser<()> = todo      // 文字列/コメント以外の出現でエラー
 
 // NFC でない連なりを検出（識別子などで使用）
-fn std.parse.require_nfc(s: Str) -> Result<Str, NfcError> = todo
+fn std.parse.require_nfc(s: string) -> Result<string, NfcError> = todo
 
 // 見かけ紛らわし（UAX #39）を検出して notes に追加
-fn std.parse.warn_confusable(s: Str) -> () = todo
+fn std.parse.warn_confusable(s: string) -> () = todo

@@ -511,7 +511,7 @@ fn value_signature(path: &str) -> Signature {
             vec![("hasher", named("Hasher")), ("bytes", bytes())],
             result(unit()),
             vec![Ownership::BorrowedMut, Ownership::Borrowed],
-            vec!["mut".into()],
+            vec!["write".into()],
         ),
         "std.identity.uuid.format" => (
             vec![("value", named("Uuid")), ("style", named("UuidStyle"))],
@@ -555,7 +555,7 @@ fn value_signature(path: &str) -> Signature {
             vec![("rng", named("Rng"))],
             TypeExpr::primitive(PrimitiveType::Float),
             vec![Ownership::BorrowedMut],
-            vec!["mut".into()],
+            vec!["write".into()],
         ),
         "std.random.int" => (
             vec![
@@ -567,7 +567,7 @@ fn value_signature(path: &str) -> Signature {
             ],
             result_with(TypeExpr::primitive(PrimitiveType::Int), "RangeError"),
             vec![Ownership::BorrowedMut, Ownership::Borrowed],
-            vec!["mut".into()],
+            vec!["write".into()],
         ),
         RANDOM_WEIGHTED_INDEX => (
             vec![
@@ -582,13 +582,13 @@ fn value_signature(path: &str) -> Signature {
             ],
             result_with(TypeExpr::primitive(PrimitiveType::Int), "WeightError"),
             vec![Ownership::BorrowedMut, Ownership::Borrowed],
-            vec!["mut".into()],
+            vec!["write".into()],
         ),
         "std.random.next_u64" => (
             vec![("rng", named("Rng"))],
             named("UInt"),
             vec![Ownership::BorrowedMut],
-            vec!["mut".into()],
+            vec!["write".into()],
         ),
         "std.random.sample" => (
             vec![
@@ -604,7 +604,7 @@ fn value_signature(path: &str) -> Signature {
                 "SampleError",
             ),
             vec![Ownership::BorrowedMut, Ownership::Borrowed, Ownership::Copy],
-            vec!["mut".into()],
+            vec!["write".into()],
         ),
         "std.random.secure.bytes" => (
             vec![("length", named("USize"))],
@@ -642,13 +642,13 @@ fn value_signature(path: &str) -> Signature {
             ],
             unit(),
             vec![Ownership::BorrowedMut, Ownership::BorrowedMut],
-            vec!["mut".into(), "panic".into()],
+            vec!["write".into(), "panic".into()],
         ),
         "std.random.split" => (
             vec![("rng", named("Rng"))],
             named("Rng"),
             vec![Ownership::BorrowedMut],
-            vec!["mut".into()],
+            vec!["write".into()],
         ),
         _ => unreachable!("fixed value"),
     };

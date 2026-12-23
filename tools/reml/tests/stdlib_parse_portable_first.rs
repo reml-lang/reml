@@ -8,7 +8,7 @@ fn public_parse_limits_resolve_sources_and_report_configuration_errors() {
         &source,
         r#"use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let parser = Parse.string("é")
   let compat = Parse.run_config.builder().with_extension("limits.max_input_bytes", 1).finish()
   let negative = Parse.run_config.builder().with_extension("limits.max_input_bytes", -1).finish()
@@ -121,7 +121,7 @@ fn portable_runner_defaults_and_explicit_limits_have_the_same_public_semantics()
         &source,
         r#"use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let parser = Parse.string("é")
   let defaulted = Parse.parse_all(parser, "é")
   let explicit = Parse.parse_all(parser, "é", ParseLimits.default())
@@ -180,19 +180,19 @@ fn portable_parse_first_reaches_darwin_aot_and_wasm_fails_closed() {
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let limits: ParseLimits = Parse.parse_limits.new(64, 64, 64, 64, 64)
-  let pure: Parser<Int> = Parse.parser.pure(7)
-  let cut: Parser<Int> = Parse.parser.cut(pure)
-  let mapped: Parser<Int> = Parse.parser.map(cut, |value| value)
-  let chosen: Parser<Int> = Parse.parser.or(mapped, Parse.parser.pure(8))
-  let recovered: Parser<Int> = Parse.parser.recover(chosen, Parse.eof(), 9)
-  let parser: Parser<List<Int>> = Parse.parser.repeat(recovered, 1, Some(2))
-  let _all: ParseResult<List<Int>> = Parse.parse_all(parser, "", limits)
+  let pure: Parser<int> = Parse.parser.pure(7)
+  let cut: Parser<int> = Parse.parser.cut(pure)
+  let mapped: Parser<int> = Parse.parser.map(cut, |value| value)
+  let chosen: Parser<int> = Parse.parser.or(mapped, Parse.parser.pure(8))
+  let recovered: Parser<int> = Parse.parser.recover(chosen, Parse.eof(), 9)
+  let parser: Parser<List<int>> = Parse.parser.repeat(recovered, 1, Some(2))
+  let _all: ParseResult<List<int>> = Parse.parse_all(parser, "", limits)
   println("portable parse all=ok")
   let prefix_limits: ParseLimits = Parse.parse_limits.new(64, 64, 64, 64, 64)
-  let prefix_parser: Parser<Int> = Parse.parser.pure(10)
-  let _prefix: ParseResultWithRest<Int> = Parse.parse_prefix(prefix_parser, "tail", prefix_limits)
+  let prefix_parser: Parser<int> = Parse.parser.pure(10)
+  let _prefix: ParseResultWithRest<int> = Parse.parse_prefix(prefix_parser, "tail", prefix_limits)
   println("portable parse prefix=ok")
   println("portable parse first=ok")
   0

@@ -237,7 +237,7 @@ fn statement_grammar_preserves_all_branches_defer_assignment_and_error_spans() {
     for input in [
         "let x = 1",
         "var x = 1",
-        "let x: Int = 1",
+        "let x: int = 1",
         "var x: Int = 1",
         "let f() = 1",
         "x =  1",
@@ -291,7 +291,7 @@ fn statement_ast_preserves_declarations_assignments_defer_and_spans() {
     for input in [
         "let x = 1",
         "var x = 1",
-        "let x: Int = 1",
+        "let x: int = 1",
         "var x: Int = 1",
         "let f() = 1",
         "x =  1",

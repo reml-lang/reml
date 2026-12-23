@@ -9,41 +9,41 @@ use std.system.audit as Audit
 fn reml_runtime_inspect_scope_from_execution_scope(
   scope_result: Result<ExecutionMetricsScope, CapabilityError>
 ) -> ExecutionMetricsScope
-fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> Str
-fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> Str
-fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> string
+fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> string
+fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> string
 fn reml_rt_test_build_inspect_diagnostic_v1(scope: ExecutionMetricsScope) -> Diagnostic
 fn reml_rt_test_emit_inspect_audit_v1(scope: ExecutionMetricsScope) !{audit}
 
-fn derive_runtime_entry5_code(scope: ExecutionMetricsScope) -> Str {
+fn derive_runtime_entry5_code(scope: ExecutionMetricsScope) -> string {
   let _: MetricsRegistry = std.system.inspect.execution_metrics_scope.registry(scope)
   reml_runtime_inspect_registry_code(scope)
 }
 
-fn derive_runtime_entry5_hint(scope: ExecutionMetricsScope) -> Str {
+fn derive_runtime_entry5_hint(scope: ExecutionMetricsScope) -> string {
   let _: ResourceLimitDigest = std.system.inspect.execution_metrics_scope.resolved_limits(scope)
   reml_runtime_inspect_limits_hint(scope)
 }
 
-fn derive_runtime_entry5_audit_event(scope: ExecutionMetricsScope) -> Str {
+fn derive_runtime_entry5_audit_event(scope: ExecutionMetricsScope) -> string {
   let _: MetricsRegistry = std.system.inspect.execution_metrics_scope.registry(scope)
   let _: ResourceLimitDigest = std.system.inspect.execution_metrics_scope.resolved_limits(scope)
   reml_runtime_inspect_audit_event(scope)
 }
 
 fn build_runtime_entry5_diagnostic(scope: ExecutionMetricsScope) -> Diagnostic {
-  let _: Str = derive_runtime_entry5_code(scope)
-  let _: Str = derive_runtime_entry5_hint(scope)
+  let _: string = derive_runtime_entry5_code(scope)
+  let _: string = derive_runtime_entry5_hint(scope)
   reml_rt_test_build_inspect_diagnostic_v1(scope)
 }
 
 fn emit_runtime_entry5_audit(scope: ExecutionMetricsScope) !{audit} = {
-  let _: Str = derive_runtime_entry5_audit_event(scope)
+  let _: string = derive_runtime_entry5_audit_event(scope)
   let _ = Audit
   reml_rt_test_emit_inspect_audit_v1(scope)
 }
 
-fn run_runtime_entry5() -> Int {
+fn run_runtime_entry5() -> int {
   let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
     "std_canonical_inspect_diagnostics_audit_emit",
     "runtime_entry5",
@@ -61,6 +61,6 @@ fn run_runtime_entry5() -> Int {
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   run_runtime_entry5()
 }

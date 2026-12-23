@@ -99,7 +99,7 @@ fn std_db_migration_summary_binding_is_typechecked() {
 use std.db.migration as Migration
 use std.encode.schema as Schema
 
-fn render_summary_markdown(old: Schema<Json>, next_schema: Schema<Json>) -> Str {
+fn render_summary_markdown(old: Schema<Json>, next_schema: Schema<Json>) -> string {
   let diff = Schema.plan(old, next_schema)
   Migration.render_summary(diff, OutputFormat.Markdown)
 }
@@ -124,7 +124,7 @@ fn std_db_migration_diff_to_table_binding_is_typechecked() {
 use std.db.migration as Migration
 use std.encode.schema as Schema
 
-fn diff_to_table_value(old: Schema<Json>, next_schema: Schema<Json>) -> Table<Str, Json> {
+fn diff_to_table_value(old: Schema<Json>, next_schema: Schema<Json>) -> Table<string, Json> {
   let diff = Schema.plan(old, next_schema)
   Migration.diff_to_table(diff)
 }

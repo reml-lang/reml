@@ -3,19 +3,19 @@ module Runtime.Smoke.P50EncodeSchemaFourthValues
 use std.collections.list as List
 use std.encode.schema as Schema
 
-fn compile_project<T>(value: Schema<T>, fields: List<Str>) -> Schema<T> {
+fn compile_project<T>(value: Schema<T>, fields: List<string>) -> Schema<T> {
   Schema.project_schema(value, fields)
 }
 
-fn compile_replace<T>(name: Str, ty: Str) -> Patch<T> {
+fn compile_replace<T>(name: string, ty: string) -> Patch<T> {
   Schema.replace_field_type(name, ty)
 }
 
-fn compile_description<T>(name: Str, description: Option<Str>) -> Patch<T> {
+fn compile_description<T>(name: string, description: Option<string>) -> Patch<T> {
   Schema.set_description(name, description)
 }
 
-fn compile_required<T>(name: Str, required: Bool) -> Patch<T> {
+fn compile_required<T>(name: string, required: bool) -> Patch<T> {
   Schema.set_required(name, required)
 }
 
@@ -38,15 +38,15 @@ fn compile_stats(
   Schema.update_stats(stats, values)
 }
 
-fn main() -> Int {
-  let source: Schema<Int> = Schema.schema("Source", |_builder| ())
+fn main() -> int {
+  let source: Schema<int> = Schema.schema("Source", |_builder| ())
   let fields = List.push_back(List.empty(), "value")
   let projected = Schema.project_schema(source, fields)
   let schemas = List.push_back(List.empty(), projected)
   let _union = Schema.union_schemas(schemas)
-  let _replace: Patch<Int> = Schema.replace_field_type("value", "Number")
-  let _description: Patch<Int> = Schema.set_description("value", Some("payload"))
-  let _required: Patch<Int> = Schema.set_required("value", true)
+  let _replace: Patch<int> = Schema.replace_field_type("value", "Number")
+  let _description: Patch<int> = Schema.set_description("value", Some("payload"))
+  let _required: Patch<int> = Schema.set_required("value", true)
   let transformed = Schema.transform_data(7, source, source)
   match transformed with | Ok(value) -> value | Err(_) -> 0
 }

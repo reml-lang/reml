@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Time.S01
 
 use std.time as Time
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[time-s01] start")
   let now = Time.now()
   let _ = println("[time-s01] now done")

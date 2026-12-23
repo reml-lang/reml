@@ -534,8 +534,8 @@ let v = try expr
 
 ```reml
 match expr with
-  Ok(value) -> value
-  Err(error) -> return Err(error)
+  | Ok(value) -> value
+  | Err(error) -> return Err(error)
 ```
 
 `Option`では、同じ対応を`Some(value)`と`None -> return None`で読む。失敗時に予約済みの`defer`を実行する規則は[D.3](../../../spec/control/failure-and-cleanup.md#d3-リソース安全defer)に従う。この簡易展開だけで、型検査・最内boundary・後始末の規則を置き換えない。

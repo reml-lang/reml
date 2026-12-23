@@ -2,10 +2,10 @@ module tooling.e2e.handler_env_capture_min
 
 
 effect State : state {
-  operation get : Unit -> Int
+  operation get : Unit -> int
 }
 
-fn eval(x: Int) -> Result<Int, Str> =
+fn eval(x: int) -> Result<int, string> =
   handle perform State.get(()) with handler State {
     operation get(resume) {
       let x = 1
@@ -16,7 +16,7 @@ fn eval(x: Int) -> Result<Int, Str> =
     }
   }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let x = 10
   let result = eval(x)
   match result with

@@ -4,21 +4,21 @@ module Runtime.Smoke.AuthoringParsePortableTestTwentySixth
 
 use std.parse as Parse
 
-fn owned_trim() -> Parser<Str> {
+fn owned_trim() -> Parser<string> {
   let space = Parse.hspace0()
   let body = Parse.string("x")
   Parse.trim(space, body)
 }
 
-fn has_text(result: ParseResult<Str>, expected: Str) -> Bool {
+fn has_text(result: ParseResult<string>, expected: string) -> bool {
   match result.value with | Some(value) -> value == expected | Option.None -> false
 }
 
-fn no_char(result: ParseResult<Char>) -> Bool {
+fn no_char(result: ParseResult<char>) -> bool {
   match result.value with | Option.None -> true | Some(_) -> false
 }
 
-fn main() -> Int !{audit, io} {
+fn main() -> int !{audit, io} {
   let config = Parse.run_config.default()
 
   let trace_ok = has_text(Parse.run(Parse.trace(Parse.string("trace")), "trace", config), "trace")

@@ -4,11 +4,11 @@ use std.system.cli as Cli
 use std.system.inspect as Inspect
 use std.system.runtime as Runtime
 
-fn copy_cli_command(value: CliCommand<Bool>) -> CliCommand<Bool> {
+fn copy_cli_command(value: CliCommand<bool>) -> CliCommand<bool> {
   let copied = value
   copied
 }
-fn copy_cli_result(value: Result<Bool, CliError>) -> Result<Bool, CliError> {
+fn copy_cli_result(value: Result<bool, CliError>) -> Result<bool, CliError> {
   let copied = value
   copied
 }
@@ -41,49 +41,49 @@ fn copy_provider(value: CapabilityProvider) -> CapabilityProvider {
   copied
 }
 
-fn drop_cli_command(value: CliCommand<Bool>) -> Int {
+fn drop_cli_command(value: CliCommand<bool>) -> int {
   let copied = value
   0
 }
-fn drop_cli_result(value: Result<Bool, CliError>) -> Int {
+fn drop_cli_result(value: Result<bool, CliError>) -> int {
   let copied = value
   0
 }
-fn drop_scope(value: ExecutionMetricsScope) -> Int {
+fn drop_scope(value: ExecutionMetricsScope) -> int {
   let copied = value
   0
 }
-fn drop_registry(value: MetricsRegistry) -> Int {
+fn drop_registry(value: MetricsRegistry) -> int {
   let copied = value
   0
 }
-fn drop_limits(value: ResourceLimitDigest) -> Int {
+fn drop_limits(value: ResourceLimitDigest) -> int {
   let copied = value
   0
 }
-fn drop_capability_error(value: CapabilityError) -> Int {
+fn drop_capability_error(value: CapabilityError) -> int {
   let copied = value
   0
 }
-fn drop_capability_handle(value: CapabilityHandle) -> Int {
+fn drop_capability_handle(value: CapabilityHandle) -> int {
   let copied = value
   0
 }
-fn drop_descriptor(value: CapabilityDescriptor) -> Int {
+fn drop_descriptor(value: CapabilityDescriptor) -> int {
   let copied = value
   0
 }
-fn drop_provider(value: CapabilityProvider) -> Int {
+fn drop_provider(value: CapabilityProvider) -> int {
   let copied = value
   0
 }
 
-fn scope_execution(value: ExecutionMetricsScope) -> Str { value.execution_id }
+fn scope_execution(value: ExecutionMetricsScope) -> string { value.execution_id }
 fn limit_memory(value: ResourceLimitDigest) -> Option<MemoryLimit> { value.memory }
-fn capability_message(value: CapabilityError) -> Option<Str> { value.message }
+fn capability_message(value: CapabilityError) -> Option<string> { value.message }
 fn descriptor_id(value: CapabilityDescriptor) -> CapabilityId { value.id }
 
-fn main() -> Int {
+fn main() -> int {
   let cli_definition = Cli.command("example", "trace options", Cli.flag("trace", "show trace"))
   let copied = copy_cli_command(cli_definition)
   let provider = copy_provider(CapabilityProvider.Core)

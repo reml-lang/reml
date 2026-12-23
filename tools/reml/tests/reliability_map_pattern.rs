@@ -37,13 +37,13 @@ fn map_persistence_and_nested_option_tuple_match_on_mir_and_aot() {
 #[test]
 fn regex_pattern_matches_the_entire_string() {
     let source = r#"
-fn classify(text: Str) -> Int {
+fn classify(text: string) -> int {
   match text with
   | r"a+" as _matched -> 42
   | _ -> 0
 }
 
-fn main() -> Int {
+fn main() -> int {
   classify("aaa") + classify("baaa") + classify("aaab") + classify("a+")
 }
 "#;
@@ -74,12 +74,12 @@ fn main() -> Int {
 #[test]
 fn both_match_forms_evaluate_the_target_once_on_mir_and_aot() {
     let setup = r#"
-fn target() -> Int {
+fn target() -> int {
   let _ = std.io.println("target")
   42
 }
 
-fn main() -> Int =
+fn main() -> int =
   match target()
 "#;
     let arms = r#"

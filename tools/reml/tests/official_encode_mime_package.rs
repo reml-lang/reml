@@ -82,14 +82,14 @@ fn remaining_official_encode_mime_apis_reach_native_aot_and_wasm_fails_closed() 
         r#"module Packages.Consumer
 use package(OfficialEncode).official.encode.mime as Mime
 
-fn format(value: MediaType) -> Str { Mime.format_media_type(value) }
+fn format(value: MediaType) -> string { Mime.format_media_type(value) }
 fn multipart(boundary: Boundary) -> MultipartWriter { Mime.multipart(boundary) }
-fn next(reader: &mut MultipartReader) -> Result<Option<MimePartReader>, MimeError> { Mime.next_part(reader) }
-fn parse(text: Str) -> Result<MediaType, MimeError> { Mime.parse_media_type(text) }
+fn next(reader: &write MultipartReader) -> Result<Option<MimePartReader>, MimeError> { Mime.next_part(reader) }
+fn parse(text: string) -> Result<MediaType, MimeError> { Mime.parse_media_type(text) }
 fn reader<R: Reader>(input: R, boundary: Boundary, limits: MultipartLimits) -> MultipartReader { Mime.reader(input, boundary, limits) }
-fn write<W: Writer>(writer: &mut MultipartWriter, output: &mut W, part: MimePart, limits: MultipartLimits) -> Result<(), MimeError> { Mime.write_part(writer, output, part, limits) }
+fn write<W: Writer>(writer: &write MultipartWriter, output: &write W, part: MimePart, limits: MultipartLimits) -> Result<(), MimeError> { Mime.write_part(writer, output, part, limits) }
 
-fn main() -> Int64 { 0 }
+fn main() -> i64 { 0 }
 "#,
     )
     .expect("write consumer");

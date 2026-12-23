@@ -3,7 +3,7 @@ module Spec.GapClosure.Std.Io.S02
 use builtin.std.io
 use builtin.std.path
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[io-s02] start")
   let _ = Path.join_paths_str(["/srv", "app", "config"], Native)
   let _ = println("[io-s02] join_paths_str done")

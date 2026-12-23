@@ -3,7 +3,7 @@ module Runtime.Smoke.P50SystemPortableFifth
 use std.collections.set as Set
 use std.system.runtime as Runtime
 
-fn main() -> Int {
+fn main() -> int {
   let runtime_capabilities = Runtime.runtime_capabilities()
   let runtime_copy = runtime_capabilities
   let target_capabilities = Runtime.target_capabilities()

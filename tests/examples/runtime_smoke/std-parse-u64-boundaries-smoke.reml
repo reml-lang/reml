@@ -2,21 +2,21 @@ module Runtime.Smoke.StdParseU64Boundaries
 
 use std.parse as Parse
 
-fn accepts(text: Str, radix: Int, expected: UInt) -> Bool =
+fn accepts(text: string, radix: int, expected: uint) -> bool =
   match Parse.parse_u64(text, radix) with
   | Ok(value) -> value == expected
   | Err(_) -> false
 
-fn rejects(text: Str, radix: Int, offset: Int, byte: UInt, detail: Str) -> Bool =
+fn rejects(text: string, radix: int, offset: int, byte: uint, detail: string) -> bool =
   match Parse.parse_u64(text, radix) with
   | Ok(_) -> false
   | Err(error) -> error.offset == offset && error.byte == byte && std.text.contains(error.detail, detail)
 
-fn narrow(value: UInt) -> Result<Int, NumericConversionError> =
+fn narrow(value: uint) -> Result<int, NumericConversionError> =
   std.math.convert.try_into(value)
 
-fn main() -> Int {
-  let max: UInt64 = 18446744073709551615
+fn main() -> int {
+  let max: u64 = 18446744073709551615
   let values_ok = accepts("0", 10, 0) &&
     accepts("9223372036854775807", 10, 9223372036854775807) &&
     accepts("9223372036854775808", 10, 9223372036854775808) &&

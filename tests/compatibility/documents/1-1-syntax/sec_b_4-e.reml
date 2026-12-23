@@ -1,11 +1,11 @@
-  impl Show<Int64> for Int64 {
-    fn show(self) -> Str = self.to_string()
+  impl Show<i64> for i64 {
+    fn show(self) -> string = self.to_string()
   }
 
-  type Counter = | Counter(Int64)
+  type Counter = | Counter(i64)
 
   impl Counter {
-    pub fn current(self) -> Int64 =
+    pub fn current(self) -> i64 =
       match self with
       | Counter(value) -> value
   }

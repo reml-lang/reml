@@ -6,10 +6,10 @@ type Light =
   | On
   | Off
 
-fn is_on(light: Light) -> Int {
+fn is_on(light: Light) -> int {
   match light with
   | Light.On -> 1
   | Light.Off -> 0
 }
 
-fn main() -> Int = is_on(On)
+fn main() -> int = is_on(On)

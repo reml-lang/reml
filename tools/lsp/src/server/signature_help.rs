@@ -1,16 +1,13 @@
 //! Finds the call site and renders signature help from borrowed documents.
-use super::code_actions::resolved_primitive_replacements;
 use super::positions::call_prefix_at_position;
-use super::project::ProjectContext;
 use crate::lsp::{
     protocol::JsonRpcResponse,
-    session::{DefinitionParams, DocumentStore, OpenDocument},
+    session::{DefinitionParams, DocumentStore},
 };
 use crate::parser::ast::{
     Decl, DeclKind, ExternItem, Function, FunctionSignature, Ident, ImplItem, Module, TraitDecl,
     TraitItemKind,
 };
-use crate::parser::ParseResult;
 use serde_json::{json, Value};
 
 /// Builds the `textDocument/signatureHelp` response.
@@ -18,7 +15,6 @@ pub(super) fn build_signature_help_response(
     id: crate::lsp::protocol::JsonRpcId,
     params: Option<Value>,
     documents: &DocumentStore,
-    project: &ProjectContext,
 ) -> JsonRpcResponse {
     let Some(params) = params else {
         return JsonRpcResponse::success(id, Value::Null);
@@ -40,8 +36,7 @@ pub(super) fn build_signature_help_response(
     let Some(module) = parse_result.value.as_ref() else {
         return JsonRpcResponse::success(id, Value::Null);
     };
-    let canonical = signature_display_module(document, documents, project, &parse_result);
-    let signatures = build_signature_help_items(canonical.as_ref().unwrap_or(module), call.callee);
+    let signatures = build_signature_help_items(module, call.callee);
     if signatures.is_empty() {
         return JsonRpcResponse::success(id, Value::Null);
     }
@@ -53,41 +48,6 @@ pub(super) fn build_signature_help_response(
             "activeParameter": active_parameter_index(call.arguments),
         }),
     )
-}
-
-fn signature_display_module(
-    document: &OpenDocument,
-    documents: &DocumentStore,
-    project: &ProjectContext,
-    parsed: &ParseResult<Module>,
-) -> Option<Module> {
-    if !parsed.syntax_accepted() {
-        return None;
-    }
-    let mut edits = resolved_primitive_replacements(
-        document,
-        documents,
-        project,
-        parsed,
-        parsed.compatibility_syntax.iter(),
-    );
-    if edits.is_empty() {
-        return None;
-    }
-    edits.sort_by_key(|(occurrence, _)| std::cmp::Reverse(occurrence.span.start));
-    let mut display = document.clone();
-    for (occurrence, canonical) in edits {
-        let span = occurrence.span.start as usize..occurrence.span.end as usize;
-        if display.text.get(span.clone())? != occurrence.spelling {
-            return None;
-        }
-        display.text.replace_range(span, canonical);
-    }
-    let displayed = display.parse();
-    displayed
-        .syntax_accepted()
-        .then_some(displayed.value)
-        .flatten()
 }
 
 fn active_parameter_index(argument_text: &str) -> usize {

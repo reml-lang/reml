@@ -21,12 +21,12 @@ fn run(root: &Path, flags: &[&str]) -> Output {
 fn prepare(root: &Path) {
     fs::write(
         root.join("main.reml"),
-        "module main\nfn main() -> Int64 { 42 }",
+        "module main\nfn main() -> i64 { 42 }",
     )
     .unwrap();
     fs::write(
         root.join("helper.reml"),
-        "module helper\npub fn answer() -> Int64 { 7 }",
+        "module helper\npub fn answer() -> i64 { 7 }",
     )
     .unwrap();
     let lock = PackageResolutionLock {
@@ -120,7 +120,7 @@ fn packaged_generic_functions_preserve_sync_ownership_requirements() {
         root.join("main.reml"),
         format!(
             "{header}fn relay(value: Permit) -> Permit {{ Provider.relay(value) }}\n\
-         fn main() -> Int64 {{ let (answer, _) = Provider.duplicate(42)\n answer }}"
+         fn main() -> i64 {{ let (answer, _) = Provider.duplicate(42)\n answer }}"
         ),
     )
     .unwrap();
@@ -182,7 +182,7 @@ fn locked_single_source_accepts_header_or_display_fallback() {
     prepare(root.path());
     for header in [true, false] {
         if !header {
-            fs::write(root.path().join("main.reml"), "fn main() -> Int64 { 42 }").unwrap();
+            fs::write(root.path().join("main.reml"), "fn main() -> i64 { 42 }").unwrap();
         }
         let output = run(
             root.path(),
@@ -228,7 +228,7 @@ fn authored_package_import_requires_a_lock_even_when_unused() {
     prepare(root.path());
     fs::write(
         root.path().join("main.reml"),
-        "module main\nuse package(Dep).api\nfn main() -> Int = 42",
+        "module main\nuse package(Dep).api\nfn main() -> int = 42",
     )
     .unwrap();
     failure(
@@ -337,15 +337,15 @@ fn package_dependency_environment_and_code_reach_executable_cli_mir() {
     let root = tempdir().unwrap();
     prepare(root.path());
     let source = r#"
-pub trait External<T> { fn run(value: T) -> Int64; }
-fn dependency_answer() -> Int64 { 42 }
-impl<T> External<T> for T { fn run(value: T) -> Int64 = dependency_answer() }
-enum Sealed = Measured(Int64)
+pub trait External<T> { fn run(value: T) -> i64; }
+fn dependency_answer() -> i64 { 42 }
+impl<T> External<T> for T { fn run(value: T) -> i64 = dependency_answer() }
+enum Sealed = Measured(i64)
 pub type alias Measure = Sealed
 pub enum MeasureError = Negative
-pub fn measure(value: Int64) -> Result<Measure, MeasureError> =
+pub fn measure(value: i64) -> Result<Measure, MeasureError> =
   if value < 0 then Err(MeasureError.Negative) else Ok(Sealed.Measured(value))
-pub fn read_measure(value: Measure) -> Int64 =
+pub fn read_measure(value: Measure) -> i64 =
   match value with | Sealed.Measured(raw) -> raw
 "#;
     let parsed = ParserDriver::parse(source);
@@ -401,7 +401,7 @@ pub fn read_measure(value: Measure) -> Int64 =
     .unwrap();
     fs::write(
         root.path().join("main.reml"),
-        "module main\nuse package(Dep).packages.dependency.External\nfn main() -> Int64 { External.run(0) }",
+        "module main\nuse package(Dep).packages.dependency.External\nfn main() -> i64 { External.run(0) }",
     )
     .unwrap();
     check_mir(
@@ -434,7 +434,7 @@ pub fn read_measure(value: Measure) -> Int64 =
     fs::write(
         root.path().join("main.reml"),
         format!(
-            "{imported}fn main() -> Int64 {{ match Office.measure(42) with | Ok(value) -> Office.read_measure(value) | Err(Office.MeasureError.Negative) -> 1 }}"
+            "{imported}fn main() -> i64 {{ match Office.measure(42) with | Ok(value) -> Office.read_measure(value) | Err(Office.MeasureError.Negative) -> 1 }}"
         ),
     )
     .unwrap();
@@ -442,15 +442,15 @@ pub fn read_measure(value: Measure) -> Int64 =
     fs::remove_file(root.path().join("mir.json")).unwrap();
     for (body, diagnostic) in [
         (
-            "fn main() -> Int64 { let _wrapped: Measure = Measure.Measured(-1); 42 }",
+            "fn main() -> i64 { let _wrapped: Measure = Measure.Measured(-1); 42 }",
             "language.module.item_unresolved",
         ),
         (
-            "fn main() -> Int64 { match Office.measure(42) with | Ok(v) -> v.raw | Err(_) -> 1 }",
+            "fn main() -> i64 { match Office.measure(42) with | Ok(v) -> v.raw | Err(_) -> 1 }",
             "language.scope.unresolved_ident",
         ),
         (
-            "extern \"C\" { @link_name(\"unchecked\") fn unchecked() -> Measure; }\nfn main() -> Int64 { 42 }",
+            "extern \"C\" { @link_name(\"unchecked\") fn unchecked() -> Measure; }\nfn main() -> i64 { 42 }",
             "ffi.contract.private_representation",
         ),
     ] {
@@ -495,7 +495,7 @@ fn packaged_c_structs_keep_one_declaration_and_its_layout_order() {
     fs::write(
         root.join("provider.reml"),
         "module provider\npub struct Reading { z: u8, value: u32, a: u8 }\n\
-         pub fn change(value: Reading) -> Reading = value with { value: 42 }",
+         pub fn change(value: Reading) -> Reading = { ..value, value: 42 }",
     )
     .unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))

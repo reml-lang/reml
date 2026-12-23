@@ -2,7 +2,7 @@ module Examples.Practical.StdParse.Expression
 
 use builtin.std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let atom = Parse::int10()
   let grammar = atom.then(Parse::string("+")).then(atom).skip_r(Parse::eof())
   match Parse::run(grammar, "20+22", Parse.run_config::default()).value with

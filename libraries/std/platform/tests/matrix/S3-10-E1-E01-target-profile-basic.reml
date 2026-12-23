@@ -12,7 +12,7 @@ type Result<T, E> =
 
 type Set<T> = List<T>
 type Map<K, V> = [(K, V)]
-type SemVer = Str
+type SemVer = string
 
 type EnvErrorKind =
   | NotFound
@@ -23,50 +23,50 @@ type EnvErrorKind =
 
 type EnvError = {
   kind: EnvErrorKind,
-  message: Str,
-  key: Option<Str>,
-  context: Option<Str>,
+  message: string,
+  key: Option<string>,
+  context: Option<string>,
 }
 
 type PlatformInfo = {
-  os: Str,
-  family: Str,
-  arch: Str,
+  os: string,
+  family: string,
+  arch: string,
 }
 
 type TargetProfile = {
-  id: Str,
-  triple: Str,
-  os: Str,
-  family: Str,
-  arch: Str,
-  abi: Option<Str>,
-  vendor: Option<Str>,
-  env: Option<Str>,
+  id: string,
+  triple: string,
+  os: string,
+  family: string,
+  arch: string,
+  abi: Option<string>,
+  vendor: Option<string>,
+  env: Option<string>,
   stdlib_version: Option<SemVer>,
-  runtime_revision: Option<Str>,
-  features: Set<Str>,
-  capabilities: Set<Str>,
-  diagnostics: Bool,
-  extra: Map<Str, Str>,
+  runtime_revision: Option<string>,
+  features: Set<string>,
+  capabilities: Set<string>,
+  diagnostics: bool,
+  extra: Map<string, string>,
 }
 
 type RunConfigTarget = {
-  os: Str,
-  family: Str,
-  arch: Str,
-  abi: Option<Str>,
-  vendor: Option<Str>,
-  env: Option<Str>,
-  profile_id: Option<Str>,
-  triple: Option<Str>,
-  features: Set<Str>,
-  feature_requirements: Set<Str>,
-  capabilities: Set<Str>,
+  os: string,
+  family: string,
+  arch: string,
+  abi: Option<string>,
+  vendor: Option<string>,
+  env: Option<string>,
+  profile_id: Option<string>,
+  triple: Option<string>,
+  features: Set<string>,
+  feature_requirements: Set<string>,
+  capabilities: Set<string>,
   stdlib_version: Option<SemVer>,
-  runtime_revision: Option<Str>,
-  diagnostics: Bool,
-  extra: Map<Str, Str>,
+  runtime_revision: Option<string>,
+  diagnostics: bool,
+  extra: Map<string, string>,
 }
 
 fn sample_profile() -> TargetProfile = {
@@ -110,7 +110,7 @@ fn Env.resolve_run_config_target(_profile: TargetProfile) -> RunConfigTarget = {
 fn Env.merge_runtime_target(cfg: RunConfigTarget, _runtime: PlatformInfo) -> RunConfigTarget =
   cfg
 
-fn main() -> Int {
+fn main() -> int {
   let _ = Env.infer_target_from_env()
   let cfg = Env.resolve_run_config_target(sample_profile())
   let runtime = { os: "macos", family: "unix", arch: "aarch64" }

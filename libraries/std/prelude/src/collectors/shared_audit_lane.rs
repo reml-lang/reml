@@ -332,7 +332,7 @@ impl CollectorAuditTrail {
 
         let mut effects = JsonObject::new();
         effects.insert("mem".into(), Value::Bool(self.effects.mem));
-        effects.insert("mut".into(), Value::Bool(self.effects.mutating));
+        effects.insert("write".into(), Value::Bool(self.effects.mutating));
         effects.insert("debug".into(), Value::Bool(self.effects.debug));
         effects.insert(
             "async_pending".into(),

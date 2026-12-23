@@ -10,7 +10,7 @@ fn swap<T, U>(pair: Pair<T, U>) -> Pair<U, T> {
   (pair.1, pair.0)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let pair = (1, "one")
   let swapped = swap(pair)
   let _ = swapped.0

@@ -37,7 +37,7 @@ fn adjust_owned_elements() -> bool {
   | _ -> false
 }
 
-fn adjust_empty_loan(values: &mut Buffer<int>) -> bool {
+fn adjust_empty_loan(values: &write Buffer<int>) -> bool {
   let increased = Work.reserve(values, 16)
   let decreased = Work.shrink_to_fit(values)
   let zero = Work.reserve(values, 0)

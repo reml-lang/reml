@@ -158,8 +158,8 @@ pub readonly record StringError {
 pub type TextBuilder
 
 fn builder() -> TextBuilder
-fn decode_stream(reader: &mut IO.Reader, options: TextDecodeOptions) -> Result<string, Diagnostic>
-fn encode_stream(writer: &mut IO.Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic>
+fn decode_stream(reader: &write IO.Reader, options: TextDecodeOptions) -> Result<string, Diagnostic>
+fn encode_stream(writer: &write IO.Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic>
 ```
 
 | 型 | 役割 | 関連する操作名 | 効果の概観 |
@@ -175,7 +175,7 @@ fn encode_stream(writer: &mut IO.Writer, text: string, options: TextEncodeOption
 
 `bytes.from_list(List<int>)` は生バイト列を構築する。各整数が `0..=255` に入らなければ `InvalidRange` を返す。`utf8.decode` は不正UTF-8に `InvalidUtf8` を返し、最初の不正列より前の有効バイト数を `offset` に保持する。
 
-**公開名・効果の照合（F289）:** 冒頭の`builder()`という宣言概要と、直下の正準署名`builder.new()`の公開pathへの対応は照合が必要である。表の補助API名、個別の`effect {mem}` / `effect {mut}`、catalogの効果情報も実行台帳F289で追補する。宣言概要から新しいaliasや一律の効果集合を導入しない。
+**公開名・効果の照合（F289）:** 冒頭の`builder()`という宣言概要と、直下の正準署名`builder.new()`の公開pathへの対応は照合が必要である。表の補助API名、個別の`effect {mem}` / `effect {write}`、catalogの効果情報も実行台帳F289で追補する。宣言概要から新しいaliasや一律の効果集合を導入しない。
 
 ### 2.1 基礎文字列・builder・Bytes変換の正準署名
 
@@ -187,7 +187,7 @@ fn utf8.encode(text: string) -> bytes
 fn byte_len(text: string) -> int
 
 fn builder.new() -> TextBuilder
-fn builder.push_str(builder: &mut TextBuilder, text: string) -> () // effect {mut}
+fn builder.push_str(builder: &write TextBuilder, text: string) -> () // effect {write}
 fn builder.finish(builder: TextBuilder) -> string
 
 fn utf8.decode(bytes: bytes) -> Result<string, UnicodeError>
@@ -367,7 +367,7 @@ fn std.text.utf8.decode_lossy(bytes: bytes) -> string
 fn std.text.utf8.encode(text: string) -> bytes
 fn std.text.utf8.decoder(limits: DecodeLimits) -> Utf8Decoder !{panic}
 fn std.text.utf8.decoder_lossy(limits: DecodeLimits) -> Utf8Decoder !{panic}
-fn std.text.utf8.feed(decoder: &mut Utf8Decoder, bytes: bytes) -> Result<string, UnicodeError> !{mut}
+fn std.text.utf8.feed(decoder: &write Utf8Decoder, bytes: bytes) -> Result<string, UnicodeError> !{write}
 fn std.text.utf8.finish(decoder: Utf8Decoder) -> Result<string, UnicodeError>
 fn std.text.string.to_lowercase(text: string) -> string
 fn std.text.string.to_uppercase(text: string) -> string
@@ -609,8 +609,8 @@ fn format(fmt: string, args: ...) -> string
 
 | 公開API | シグネチャ | 効果 | 返値と責務 |
 | --- | --- | --- | --- |
-| `std.io.decode_stream` | `fn decode_stream(reader: &mut Reader, options: TextDecodeOptions) -> Result<string, Diagnostic>` | `!{io, io.blocking, mut}` | ストリームから文字列を読む。公開失敗は`Diagnostic`。Unicode由来の失敗も診断へ変換する |
-| `std.io.encode_stream` | `fn encode_stream(writer: &mut Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic>` | `!{io, io.blocking, mut}` | 文字列を書き出し、書き出したbyte数を返す |
+| `std.io.decode_stream` | `fn decode_stream(reader: &write Reader, options: TextDecodeOptions) -> Result<string, Diagnostic>` | `!{io, io.blocking, write}` | ストリームから文字列を読む。公開失敗は`Diagnostic`。Unicode由来の失敗も診断へ変換する |
+| `std.io.encode_stream` | `fn encode_stream(writer: &write Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic>` | `!{io, io.blocking, write}` | 文字列を書き出し、書き出したbyte数を返す |
 | `std.text.log_grapheme_stats` | `fn log_grapheme_stats(text: string) -> Result<GraphemeStats, UnicodeError>` | `effect {unicode}` | 幅・統計を集計する。結果は監査メタデータの入力源にもなりうる |
 
 `TextDecodeOptions` / `TextEncodeOptions`は[std.io §6の公開input recordと既定値](../io/reference.md#62-text-options-defaultの現行物理abi)を参照する。Unicode由来の失敗種別は、本章後半の[`UnicodeErrorKind`契約](#4-unicode-型と基本契約)に従う。`std.text`は`UnicodeError`を一次境界とし、公開codecの`Diagnostic`とは層を分ける。診断のモデルと変換は[`std.errors.diagnostic`](../errors/reference.md)、提示・transport・observabilityは[`std.system.diagnostics`](../system/reference.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)と協調する。
@@ -1229,8 +1229,8 @@ pub type TemplateFilter = fn(Value, List<Value>, &TemplateRenderCtx) -> Result<V
 pub type TemplateFilterRegistry
 pub type TemplateFilterId = u32
 
-fn register_secure(registry: &mut TemplateFilterRegistry, name: string, filter: TemplateFilter, requires: CapabilityId) -> Result<(), TemplateFilterError>
-fn register_pure(registry: &mut TemplateFilterRegistry, name: string, filter: TemplateFilter) -> Result<(), TemplateFilterError>
+fn register_secure(registry: &write TemplateFilterRegistry, name: string, filter: TemplateFilter, requires: CapabilityId) -> Result<(), TemplateFilterError>
+fn register_pure(registry: &write TemplateFilterRegistry, name: string, filter: TemplateFilter) -> Result<(), TemplateFilterError>
 fn lookup(registry: &TemplateFilterRegistry, id: TemplateFilterId) -> Option<(TemplateFilter, CapabilityId)>
 ```
 
@@ -1726,7 +1726,7 @@ Markdownの詳細な書式・末尾改行と、各engineで確認した範囲は
 
 旧`2-3-core-text-unicode.md`の`Text`中心の説明は、本章の基礎面へ再編した履歴として読む。
 
-文字列の正準型名は `string`。`string` は移行用の互換表記として受理する。`String` と `Text` は利用者宣言で定義された場合に解決する。解決規則は[A.1](../../../spec/values/values-and-types.md#a1-プリミティブ基本型)を参照する。
+文字列の型名は `string`。旧名 `Str` は組み込み型を指さない。`String` と `Text` は利用者宣言で定義された場合に解決する。解決規則は[A.1](../../../spec/values/values-and-types.md#a1-プリミティブ基本型)を参照する。
 
 型名の`String` / `Text`と、例で`use std.text as Text`のように付けるmodule aliasは別の文脈である。module aliasの綴りが同じでも、廃止した組込み文字列型名を提供する宣言にはならない。
 

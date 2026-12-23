@@ -7,18 +7,18 @@ fn pass(_: TestContext) -> Result<Unit, std.testing.TestFailure> = Ok(())
 fn fail(_: TestContext) -> Result<Unit, std.testing.TestFailure> =
   Testing.assert_equal("実際", "期待")
 
-fn cases(remaining: Int) -> List<TestCase> {
+fn cases(remaining: int) -> List<TestCase> {
   if remaining <= 0 then List.empty()
   else List.push_front(cases(remaining - 1), Testing.test("同じ名前", pass))
 }
 
-fn options(deadline: Deadline, output_byte_limit: UInt) -> TestOptions {
-  let seed: UInt = 73
-  let case_limit: UInt = 65
+fn options(deadline: Deadline, output_byte_limit: uint) -> TestOptions {
+  let seed: uint = 73
+  let case_limit: uint = 65
   { seed: seed, case_limit: case_limit, output_byte_limit: output_byte_limit, deadline: deadline }
 }
 
-fn retains_attempts(report: TestReport) -> Bool {
+fn retains_attempts(report: TestReport) -> bool {
   match (report.error, List.pop_front(report.cases)) with
     | (Some(error), Some((item, _))) -> {
       match List.pop_front(item.attempts) with
@@ -36,7 +36,7 @@ fn retains_attempts(report: TestReport) -> Bool {
     | _ -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   match Clock.deadline.after(Clock.duration.from_millis(5000)) with
     | Err(_) -> 2
     | Ok(deadline) -> {

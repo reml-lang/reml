@@ -100,7 +100,7 @@ Phase4 bootstrap plan
 includes parser + runtime
 """
 
-fn main() -> Str {
+fn main() -> string {
   raw_path + " | " + multiline
 }
 ```

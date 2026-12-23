@@ -52,7 +52,7 @@ fn calculate(parser: Parser<Calculation>, text: string) -> Calculation {
 
 fn run() -> Result<(), IoError> {
   let parser = grammar()
-  IO.with_stdin_lines() with |lines| {
+  IO.with_stdin_lines() <| |lines| {
     for item in lines {
       let line = Text.trim(try item)
       if line == "quit" then break

@@ -139,7 +139,6 @@ fn all_token_kinds_keep_keyword_priority_and_every_candidate_field() {
         TokenKind::KeywordLet,
         TokenKind::KeywordVar,
         TokenKind::KeywordConst,
-        TokenKind::KeywordMut,
         TokenKind::KeywordMove,
         TokenKind::KeywordFn,
         TokenKind::KeywordTest,

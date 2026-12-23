@@ -1,8 +1,8 @@
 module SpecAudit.TypeCastPrint.FixedPipeline.BoolToInt
 
-fn main() -> Int {
+fn main() -> int {
   let flag = true
-  let n = flag as Int64
+  let n = flag as i64
   let _ = println(format("{}", n))
   0
 }

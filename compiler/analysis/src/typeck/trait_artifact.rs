@@ -343,14 +343,13 @@ pub(crate) fn imported_trait_declarations_from_exports(
                             .iter()
                             .map(|argument| replace_artifact_generics(argument))
                             .collect::<Vec<_>>();
-                        if arguments.is_empty() {
-                            goal.trait_identity.declaration_name.clone()
+                        let target = replace_artifact_generics(&goal.self_type);
+                        let name = &goal.trait_identity.declaration_name;
+                        // 引数が対象型だけなら、`T: Trait` の省略形と同じ要求になる。
+                        if arguments == [target.clone()] {
+                            format!("{target}: {name}")
                         } else {
-                            format!(
-                                "{}<{}>",
-                                goal.trait_identity.declaration_name,
-                                arguments.join(", ")
-                            )
+                            format!("{target}: {name}<{}>", arguments.join(", "))
                         }
                     })
                     .collect::<Vec<_>>()

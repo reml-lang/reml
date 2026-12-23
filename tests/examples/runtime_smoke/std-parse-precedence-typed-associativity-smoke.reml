@@ -2,11 +2,11 @@ module Runtime.Smoke.StdParsePrecedenceTypedAssociativity
 
 use std.parse as Parse
 
-fn subtract(left: Int, right: Int) -> Int {
+fn subtract(left: int, right: int) -> int {
   left - right
 }
 
-fn main() -> Int {
+fn main() -> int {
   let atom = Parse.or(
     Parse.map(Parse.string("雪"), |_| 10),
     Parse.or(

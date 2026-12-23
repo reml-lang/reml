@@ -7,22 +7,22 @@ type Result<T, E> =
   | Err(E)
 
 type TestError = {
-  message: Str,
+  message: string,
 }
 
 type alias FuzzConfig = {
-  seed: List<Int>,
-  max_cases: Int,
-  max_bytes: Int,
+  seed: List<int>,
+  max_cases: int,
+  max_bytes: int,
 }
 
-fn Test.fuzz_bytes(config: FuzzConfig, f: ([Int]) -> Result<(), TestError>) -> Result<(), TestError> =
+fn Test.fuzz_bytes(config: FuzzConfig, f: ([int]) -> Result<(), TestError>) -> Result<(), TestError> =
   f(config.seed)
 
-fn main() -> Int {
+fn main() -> int {
   let config: FuzzConfig = { seed: [1, 2, 3], max_cases: 4, max_bytes: 8 }
   let outcome = Test.fuzz_bytes(config, |_| Ok(()))
   match outcome with
-    Ok(_) -> 0
-    Err(_) -> 1
+    | Ok(_) -> 0
+    | Err(_) -> 1
 }

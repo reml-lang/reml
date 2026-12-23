@@ -3,7 +3,7 @@ use serde_json::Value;
 use std::{fs, path::Path, process::Command};
 use tempfile::tempdir;
 
-const VALID: &str = "@dsl_export(name: \"Demo\", category: \"config\", version: \"0.1\")\npub fn export_dsl() -> Parser<Int> { std.parse.ok(0) }\nfn main() -> Int { 0 }";
+const VALID: &str = "@dsl_export(name: \"Demo\", category: \"config\", version: \"0.1\")\npub fn export_dsl() -> Parser<int> { std.parse.ok(0) }\nfn main() -> int { 0 }";
 fn manifest(entry: &str, name: &str, version: &str) -> String {
     format!("[project]\nname=\"exports\"\nversion=\"1.0.0\"\nkind=\"application\"\n[dsl.demo]\nentry=\"{entry}\"\nkind=\"config\"\nexports=[{{name=\"{name}\",signature={{name=\"{name}\",category=\"config\",version=\"{version}\",allows_effects=[],requires_capabilities=[]}}}}]\n")
 }
@@ -129,7 +129,7 @@ fn visibility_attribute_descriptor_and_missing_export_fail_in_manifest_order() {
     );
     let (code, envelope) = run(
         root.path(),
-        "fn demo() -> Int64 { 0 }\nfn main() -> Int64 { demo() }",
+        "fn demo() -> i64 { 0 }\nfn main() -> i64 { demo() }",
         &config,
         &[],
     );
@@ -171,7 +171,7 @@ fn category_checks_precede_shared_descriptor_version_drift() {
 #[test]
 fn unmatched_entry_is_skipped_and_parse_only_still_checks_matching_exports() {
     let root = tempdir().unwrap();
-    fs::write(root.path().join("other.reml"), "fn other() -> Int64 { 7 }").unwrap();
+    fs::write(root.path().join("other.reml"), "fn other() -> i64 { 7 }").unwrap();
     let (code, envelope) = run(
         root.path(),
         VALID,
@@ -183,7 +183,7 @@ fn unmatched_entry_is_skipped_and_parse_only_still_checks_matching_exports() {
     fs::remove_file(root.path().join("mir.json")).unwrap();
     let (code, envelope) = run(
         root.path(),
-        "fn main() -> Int64 { missing_name }",
+        "fn main() -> i64 { missing_name }",
         &manifest("main.reml", "Missing", "0.1"),
         &["--emit-diagnostics"],
     );
@@ -224,7 +224,7 @@ fn signature_lists_canonicalize_and_missing_fields_use_entry_fallback() {
 #[test]
 fn mir_publishes_only_the_selected_export_from_the_source_candidates() {
     let root = tempdir().unwrap();
-    let source = "@dsl_export(name: \"Shared\", category: \"config\", version: \"0.1\")\npub const shared: Parser<Int> = std.parse.ok(1)\n@dsl_export(name: \"Alpha\", category: \"config\", version: \"0.1\")\npub const alpha: Parser<Int> = std.parse.ok(3)\n@dsl_export(name: \"Shared\", category: \"config\", version: \"0.2\")\npub fn exported() -> Parser<Int> { std.parse.ok(2) }\nfn main() -> Int { 0 }";
+    let source = "@dsl_export(name: \"Shared\", category: \"config\", version: \"0.1\")\npub const shared: Parser<int> = std.parse.ok(1)\n@dsl_export(name: \"Alpha\", category: \"config\", version: \"0.1\")\npub const alpha: Parser<int> = std.parse.ok(3)\n@dsl_export(name: \"Shared\", category: \"config\", version: \"0.2\")\npub fn exported() -> Parser<int> { std.parse.ok(2) }\nfn main() -> int { 0 }";
     let (code, envelope) = run(
         root.path(),
         source,
@@ -256,10 +256,10 @@ fn mir_selects_exports_by_manifest_entry_file_and_name() {
     let additional = VALID
         .replace("0.1", "0.2")
         .replace(
-            "-> Parser<Int> { std.parse.ok(0) }",
+            "-> Parser<int> { std.parse.ok(0) }",
             r#"= std.parse.ok("text")"#,
         )
-        .replace("fn main() -> Int { 0 }", "");
+        .replace("fn main() -> int { 0 }", "");
     fs::write(
         root.path().join("dsl.reml"),
         format!("module dsl\n{additional}"),
@@ -288,11 +288,11 @@ fn published_value_and_execution_graph_keep_checked_types() {
     let source = r#"
 use std.concurrency.plan as Plan
 @dsl_export(name: "Value")
-pub const parser: Parser<Int> = std.parse.ok(0)
-fn value() -> Int = 42
+pub const parser: Parser<int> = std.parse.ok(0)
+fn value() -> int = 42
 @dsl_export(name: "Graph")
 pub fn graph() = Plan.flow(value)
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 "#;
     let config = "[project]\nname=\"exports\"\nversion=\"1.0.0\"\n[dsl.demo]\nentry=\"main.reml\"\nexports=[\"Graph\",\"Value\"]\n";
     let (code, envelope) = run(root.path(), source, config, &[]);

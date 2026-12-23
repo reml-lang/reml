@@ -1,6 +1,6 @@
 use std.errors.diagnostic as Diag
 
-fn main() -> Int {
+fn main() -> int {
   let canonical = Diag.from_error("owned diagnostic message")
   let compatibility = Diag.from_str("owned diagnostic message")
   if canonical == compatibility then 0 else 1

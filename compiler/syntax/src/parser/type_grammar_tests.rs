@@ -345,10 +345,7 @@ where
                 })
                 .ignore_then(atom.clone())
                 .map(|target| (true, target));
-            let legacy = just(TokenKind::KeywordMut)
-                .or_not()
-                .then(atom.clone())
-                .map(|(marker, target)| (marker.is_some(), target));
+            let legacy = atom.clone().map(|target| (false, target));
             let ref_type = just(TokenKind::Ampersand)
                 .ignore_then(write.or(legacy).cut())
                 .map_with_span(|(mutable, target), span: Range<usize>| TypeAnnot {
@@ -556,17 +553,17 @@ fn type_grammar_preserves_branch_precedence_cuts_labels_and_error_spans() {
         "via(Trait<Str> for Int)::Item",
         "via(Trait for)::Item",
         "viaWrong(Trait for Int)::Item",
-        "fn() -> Int",
-        "fn(x:Int,Str,) -> Bool",
+        "fn() -> int",
+        "fn(x:int,string,) -> bool",
         "fn<T>(T) -> T",
         "fn<T, U>(value:T) -> fn<V>(V) -> (T,U,V)",
-        "fn<>(Int) -> Int",
+        "fn<>(int) -> int",
         "(a:Int,Str) -> Bool",
         "Int -> Str -> Bool",
         "Int|Str",
         "Some(Int)|None()",
         "Record{a:Int=42}|Tuple(Int)",
-        "&mut Int",
+        "&write Int",
         "&write Int",
         "&&Int",
         "(Int,",

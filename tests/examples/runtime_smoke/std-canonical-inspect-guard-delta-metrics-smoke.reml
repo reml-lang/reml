@@ -8,9 +8,9 @@ use std.system.audit as Audit
 fn reml_runtime_inspect_scope_from_execution_scope(
   scope_result: Result<ExecutionMetricsScope, CapabilityError>
 ) -> ExecutionMetricsScope
-fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> Str
-fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> Str
-fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> Str
+fn reml_runtime_inspect_registry_code(scope: ExecutionMetricsScope) -> string
+fn reml_runtime_inspect_limits_hint(scope: ExecutionMetricsScope) -> string
+fn reml_runtime_inspect_audit_event(scope: ExecutionMetricsScope) -> string
 fn reml_runtime_inspect_capability_id(scope: ExecutionMetricsScope) -> CapabilityId
 fn reml_runtime_inspect_stage_requirement(scope: ExecutionMetricsScope) -> StageRequirement
 fn reml_runtime_inspect_build_payload_diagnostic(
@@ -24,7 +24,7 @@ fn reml_runtime_inspect_emit_payload_audit(
   strict_result: Result<CapabilityHandle, CapabilityError>
 ) !{audit}
 
-fn run_runtime_entry8() -> Int {
+fn run_runtime_entry8() -> int {
   let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
     "std_canonical_inspect_guard_delta_metrics",
     "runtime_entry8",
@@ -39,11 +39,11 @@ fn run_runtime_entry8() -> Int {
   let report_scope: ExecutionMetricsScope =
     std.system.inspect.execution_metrics_scope.sub_scope(metrics_scope, ["pipeline", "guard", "delta", "metrics", "report"])
 
-  let metrics_registry_code: Str = reml_runtime_inspect_registry_code(metrics_scope)
-  let metrics_limits_hint: Str = reml_runtime_inspect_limits_hint(metrics_scope)
-  let report_registry_code: Str = reml_runtime_inspect_registry_code(report_scope)
-  let report_limits_hint: Str = reml_runtime_inspect_limits_hint(report_scope)
-  let report_audit_event: Str = reml_runtime_inspect_audit_event(report_scope)
+  let metrics_registry_code: string = reml_runtime_inspect_registry_code(metrics_scope)
+  let metrics_limits_hint: string = reml_runtime_inspect_limits_hint(metrics_scope)
+  let report_registry_code: string = reml_runtime_inspect_registry_code(report_scope)
+  let report_limits_hint: string = reml_runtime_inspect_limits_hint(report_scope)
+  let report_audit_event: string = reml_runtime_inspect_audit_event(report_scope)
   let capability_id: CapabilityId = reml_runtime_inspect_capability_id(report_scope)
   let soft_requirement: StageRequirement = reml_runtime_inspect_stage_requirement(metrics_scope)
   let strict_requirement: StageRequirement = AtLeast(Stable)
@@ -57,11 +57,11 @@ fn run_runtime_entry8() -> Int {
   let _: CapabilityId = capability_id
   let _: StageRequirement = soft_requirement
   let _: StageRequirement = strict_requirement
-  let _: Str = metrics_registry_code
-  let _: Str = metrics_limits_hint
-  let _: Str = report_registry_code
-  let _: Str = report_limits_hint
-  let _: Str = report_audit_event
+  let _: string = metrics_registry_code
+  let _: string = metrics_limits_hint
+  let _: string = report_registry_code
+  let _: string = report_limits_hint
+  let _: string = report_audit_event
   let _: MetricsRegistry = root_registry
   let _: MetricsRegistry = metrics_registry
   let _: MetricsRegistry = report_registry
@@ -82,6 +82,6 @@ fn run_runtime_entry8() -> Int {
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   run_runtime_entry8()
 }

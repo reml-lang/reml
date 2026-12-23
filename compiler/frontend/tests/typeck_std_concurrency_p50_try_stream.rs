@@ -23,26 +23,26 @@ fn eight_try_channel_and_stream_bindings_typecheck() {
 use std.concurrency.channel as Channel
 use std.concurrency.stream as Stream
 
-fn try_ops(sender: Sender<Int>, receiver: Receiver<Int>) -> Result<(), TrySendError<Int>> {
-  let _: Result<Option<Int>, TryReceiveError> = Channel.try_receive(receiver)
+fn try_ops(sender: Sender<int>, receiver: Receiver<int>) -> Result<(), TrySendError<int>> {
+  let _: Result<Option<int>, TryReceiveError> = Channel.try_receive(receiver)
   Channel.try_send(sender, 7)
 }
 
 fn pipeline(
-  receiver: Receiver<Int>,
-  predicate: fn(Int) -> Bool,
-  mapper: fn(Int) -> Str,
+  receiver: Receiver<int>,
+  predicate: fn(int) -> bool,
+  mapper: fn(int) -> string,
   ordering: StreamOrdering,
   cancellation: Cancellation,
-) -> Result<List<Str>, StreamError> {
-  let source: AsyncStream<Int> = Stream.from_receiver(receiver)
-  let filtered: AsyncStream<Int> = Stream.filter(source, predicate)
-  let mapped: AsyncStream<Str> = Stream.map(filtered, mapper)
-  let buffered: AsyncStream<Str> = Stream.buffer(mapped, 8, ordering)
+) -> Result<List<string>, StreamError> {
+  let source: AsyncStream<int> = Stream.from_receiver(receiver)
+  let filtered: AsyncStream<int> = Stream.filter(source, predicate)
+  let mapped: AsyncStream<string> = Stream.map(filtered, mapper)
+  let buffered: AsyncStream<string> = Stream.buffer(mapped, 8, ordering)
   Stream.collect(buffered, 32, cancellation)
 }
 
-fn stop(stream: AsyncStream<Int>, reason: CancelReason) -> () {
+fn stop(stream: AsyncStream<int>, reason: CancelReason) -> () {
   Stream.cancel(stream, reason)
 }
 "#,
@@ -56,7 +56,7 @@ fn stream_buffer_rejects_a_boolean_capacity() {
         r#"
 use std.concurrency.stream as Stream
 
-fn wrong(stream: AsyncStream<Int>) -> AsyncStream<Int> {
+fn wrong(stream: AsyncStream<int>) -> AsyncStream<int> {
   Stream.buffer(stream, true, StreamOrdering.Preserve)
 }
 "#,

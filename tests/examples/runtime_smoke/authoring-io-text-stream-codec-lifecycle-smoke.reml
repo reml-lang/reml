@@ -2,7 +2,7 @@ module Examples.RuntimeSmoke.AuthoringIoTextStreamCodecLifecycleSmoke
 
 use std.io as IO
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let reader_result = IO.reader_open(
     "reports/build-artifacts/stdlib-rebuild-pipeline/std-io-file-copy/runtime-fixture/input.txt",
   )

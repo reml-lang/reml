@@ -1,10 +1,10 @@
 module Spec.Matrix.S1_1.B6c.CfgBasic
 
 @cfg(target: "cli")
-fn platform_id() -> Str {
+fn platform_id() -> string {
   "cli"
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

@@ -1,12 +1,12 @@
 pub type i64
 pub type i32
-pub type SyscallNumber = Int64
+pub type SyscallNumber = i64
 
 pub type SyscallError = {
   kind: SyscallErrorKind,
-  message: Str,
+  message: string,
   number: SyscallNumber,
-  errno: Option<Int32>,
+  errno: Option<i32>,
 }
 
 pub enum SyscallErrorKind = AccessDenied | InvalidArgument | Interrupted | WouldBlock | NotSupported | Fault | Unknown

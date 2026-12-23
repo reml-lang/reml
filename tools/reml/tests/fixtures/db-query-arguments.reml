@@ -5,16 +5,16 @@ use std.collections.list as List
 use std.collections.map as Map
 use std.text as Text
 
-fn arguments(value: Str) -> Map<Str, Bytes> =
+fn arguments(value: string) -> Map<string, bytes> =
   Map.from_list(List.singleton(("user_id", Text.utf8.encode(value))))
 
-fn missing(error: DbError) -> Bool {
+fn missing(error: DbError) -> bool {
   match error.parameter with
     | Some(name) -> error.code == "official.db.missing_parameter" && name == "user_id"
     | Option.None -> false
 }
 
-fn column_is(row: Row, column: Str, expected: Str) -> Bool {
+fn column_is(row: Row, column: string, expected: string) -> bool {
   match Db.query.get_bytes(row, column) with
     | Ok(bytes) ->
         match Text.utf8.decode(bytes) with
@@ -23,7 +23,7 @@ fn column_is(row: Row, column: Str, expected: Str) -> Bool {
     | Err(_) -> false
 }
 
-fn stream_is(stream: RowStream, sql: Str, expected: Str) -> Bool !{db, io.async} {
+fn stream_is(stream: RowStream, sql: string, expected: string) -> bool !{db, io.async} {
   var rows = stream
   let found = match Db.query.next(rows) with
     | Ok(Some(row)) -> column_is(row, "sql", sql) && column_is(row, "user_id", expected)
@@ -34,7 +34,7 @@ fn stream_is(stream: RowStream, sql: Str, expected: Str) -> Bool !{db, io.async}
   found && ended
 }
 
-fn verify() -> Result<Int, DbError> !{db, io.async} {
+fn verify() -> Result<int, DbError> !{db, io.async} {
   let url = try Db.secret_text("memory:n119")
   let conn_options: ConnectOptions = { read_only: false }
   var conn = try Db.connect(url, conn_options)
@@ -95,7 +95,7 @@ fn verify() -> Result<Int, DbError> !{db, io.async} {
   else Ok(0)
 }
 
-fn main() -> Int !{db, io.async} {
+fn main() -> int !{db, io.async} {
   match verify() with
     | Ok(result) -> result
     | Err(_) -> 18

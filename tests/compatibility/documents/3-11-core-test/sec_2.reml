@@ -1,7 +1,7 @@
 pub type TestError = {
   kind: TestErrorKind,
-  message: Str,
-  context: Map<Str, Str>,
+  message: string,
+  context: Map<string, string>,
 }
 
 pub enum TestErrorKind =
@@ -12,18 +12,18 @@ pub enum TestErrorKind =
   | FuzzCrash
 
 pub type SnapshotPolicy = {
-  mode: Str,          // "verify" | "update" | "record"
-  normalize: Bool,
-  max_bytes: Int,
+  mode: string,          // "verify" | "update" | "record"
+  normalize: bool,
+  max_bytes: int,
 }
 
 pub type TestCase = {
-  name: Str,
+  name: string,
   body: fn() -> Result<(), TestError>,
 }
 
 fn assert_eq<T: Eq>(actual: T, expected: T) -> Result<(), TestError>
-fn assert_snapshot(name: Str, value: Str) -> Result<(), TestError>
-fn assert_snapshot_with(policy: SnapshotPolicy, name: Str, value: Str) -> Result<(), TestError>
-fn run_test(name: Str, body: fn() -> Result<(), TestError>) -> Result<(), TestError>
-fn test_with(policy: SnapshotPolicy, name: Str, body: fn() -> Result<(), TestError>) -> Result<(), TestError>
+fn assert_snapshot(name: string, value: string) -> Result<(), TestError>
+fn assert_snapshot_with(policy: SnapshotPolicy, name: string, value: string) -> Result<(), TestError>
+fn run_test(name: string, body: fn() -> Result<(), TestError>) -> Result<(), TestError>
+fn test_with(policy: SnapshotPolicy, name: string, body: fn() -> Result<(), TestError>) -> Result<(), TestError>

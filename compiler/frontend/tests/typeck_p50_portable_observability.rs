@@ -18,14 +18,14 @@ fn check(source: &str) -> TypecheckReport {
 fn eight_portable_observability_apis_accept_signatures_and_builtin_witnesses() {
     let report = check(
         r#"
-fn debug(message: Str) -> Result<(), LogError> !{observe} { std.observability.log.debug(message) }
+fn debug(message: string) -> Result<(), LogError> !{observe} { std.observability.log.debug(message) }
 fn emit(value: LogEvent) -> Result<(), LogError> !{observe} { std.observability.log.emit(value) }
-fn attach_error(value: LogEvent, failure: Str) -> Result<LogEvent, LogError> { std.observability.log.error(value, failure) }
-fn make(level: LogLevel, message: Str) -> Result<LogEvent, LogError> { std.observability.log.event(level, message) }
-fn attach_field(value: LogEvent, key: Str, field_value: Json) -> Result<LogEvent, LogError> { std.observability.log.field(value, key, field_value) }
+fn attach_error(value: LogEvent, failure: string) -> Result<LogEvent, LogError> { std.observability.log.error(value, failure) }
+fn make(level: LogLevel, message: string) -> Result<LogEvent, LogError> { std.observability.log.event(level, message) }
+fn attach_field(value: LogEvent, key: string, field_value: Json) -> Result<LogEvent, LogError> { std.observability.log.field(value, key, field_value) }
 fn flush(deadline: Deadline) -> Result<(), LogError> !{observe, io_async} { std.observability.log.flush(deadline) }
-fn info(message: Str) -> Result<(), LogError> !{observe} { std.observability.log.info(message) }
-fn warn(message: Str) -> Result<(), LogError> !{observe} { std.observability.log.warn(message) }
+fn info(message: string) -> Result<(), LogError> !{observe} { std.observability.log.info(message) }
+fn warn(message: string) -> Result<(), LogError> !{observe} { std.observability.log.warn(message) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -52,9 +52,9 @@ fn warn(message: Str) -> Result<(), LogError> !{observe} { std.observability.log
 #[test]
 fn portable_observability_rejects_invalid_types_and_noncanonical_witnesses() {
     for source in [
-        "fn bad(value: Int) -> Result<(), LogError> !{observe} { std.observability.log.info(value) }",
-        "fn bad(value: Str, message: Str) -> Result<LogEvent, LogError> { std.observability.log.event(value, message) }",
-        "fn bad(value: LogEvent, key: Str, other: LogEvent) -> Result<LogEvent, LogError> { std.observability.log.field(value, key, other) }",
+        "fn bad(value: int) -> Result<(), LogError> !{observe} { std.observability.log.info(value) }",
+        "fn bad(value: string, message: string) -> Result<LogEvent, LogError> { std.observability.log.event(value, message) }",
+        "fn bad(value: LogEvent, key: string, other: LogEvent) -> Result<LogEvent, LogError> { std.observability.log.field(value, key, other) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "must reject: {source}");
@@ -65,7 +65,7 @@ fn portable_observability_rejects_invalid_types_and_noncanonical_witnesses() {
 fn portable_observability_borrows_builder_inputs() {
     let report = check(
         r#"
-fn reuse(value: LogEvent, key: Str, json: Json) -> Result<LogEvent, LogError> {
+fn reuse(value: LogEvent, key: string, json: Json) -> Result<LogEvent, LogError> {
   let _ = std.observability.log.field(value, key, json)
   std.observability.log.field(value, key, json)
 }
@@ -88,7 +88,7 @@ fn log_level_import_alias_lowers_to_the_canonical_constructor() {
 use std.observability.log.{LogLevel as Level}
 
 fn info() -> LogLevel { Level.Info }
-fn inspect(level: Level) -> Int {
+fn inspect(level: Level) -> int {
   match level with
   | Level.Info -> 42
   | _ -> 0

@@ -3,17 +3,17 @@ module Spec.Language.Chapter1.TraitImpl.Duplicate
 use std.errors
 
 trait MiniDisplay {
-  fn render(self) -> Str
+  fn render(self) -> string
 }
 
-impl MiniDisplay for Int {
-  fn render(self) -> Str = self.to_string()
+impl MiniDisplay for int {
+  fn render(self) -> string = self.to_string()
 }
 
-impl MiniDisplay for Int {
-  fn render(self) -> Str = self.to_string()
+impl MiniDisplay for int {
+  fn render(self) -> string = self.to_string()
 }
 
-fn main() -> Str {
+fn main() -> string {
   "duplicate-impl"
 }

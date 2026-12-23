@@ -1,4 +1,4 @@
 module Main
 use package.Left as Left
 use package.Right as Right
-fn main() -> Int64 { Left.score(Left.make(40)) + Right.score(Right.make("確認")) }
+fn main() -> i64 { Left.score(Left.make(40)) + Right.score(Right.make("確認")) }

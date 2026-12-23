@@ -8,11 +8,11 @@ use std.errors
 // Parse.run("alpha = ;")
 
 type Value =
-  | Num(Float64)
-  | Str(Str)
-  | Var(Str)
+  | Num(f64)
+  | Str(string)
+  | Var(string)
 
-type Assignment = { name: Str, value: Value }
+type Assignment = { name: string, value: Value }
 
 // LexPack 入口: 空白/コメント + ラベル付き identifier/number/string をまとめ、RunConfig.lex へプロファイル情報を書き戻す。
 fn make_lex_pack() {
@@ -101,20 +101,20 @@ fn program(lex) -> Parse.Parser<List<Assignment>> {
     .skip_l(Parse.eof())
 }
 
-fn format_value(value: Value) -> Str {
+fn format_value(value: Value) -> string {
   match value with
   | Num(n) -> format("%g", [n])
   | Str(text) -> format("\"%s\"", [text])
   | Var(name) -> name
 }
 
-fn format_assignments(assignments: List<Assignment>) -> Str {
+fn format_assignments(assignments: List<Assignment>) -> string {
   let parts = assignments
     |> std.collections.list.map(|a| format("%s=%s", [a.name, format_value(a.value)]))
   format("assignments=[%s]", [Text.join(parts, ",")])
 }
 
-fn run_case(label: Str, expected: Str, lex, cfg: RunConfig, source: Str) -> Str {
+fn run_case(label: string, expected: string, lex, cfg: RunConfig, source: string) -> string {
   match Parse.run(program(lex), source, cfg) with
   | Ok(assignments) -> format("%s: %s", [label, format_assignments(assignments)])
   | Err(diag) -> {
@@ -122,7 +122,7 @@ fn run_case(label: Str, expected: Str, lex, cfg: RunConfig, source: Str) -> Str 
     }
 }
 
-fn main() -> Str {
+fn main() -> string {
   let lex = make_lex_pack()
   let cfg = lex_run_config(lex)
 

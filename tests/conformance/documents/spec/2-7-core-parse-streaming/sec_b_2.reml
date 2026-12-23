@@ -1,6 +1,6 @@
 type StreamError = {
   kind: StreamErrorKind,
-  message: Str,
+  message: string,
   cause: Option<Json>
 }
 

@@ -1,7 +1,7 @@
 module tooling.e2e.async_spawn_join_min
 
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let t1 = spawn async { 40 }
   let t2 = spawn async { 2 }
   let a = join t1

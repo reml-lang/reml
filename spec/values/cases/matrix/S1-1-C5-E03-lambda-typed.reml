@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C5.LambdaTyped
 
 use std.errors
 
-fn main() -> Int {
-  let twice = |x: Int| -> Int { x * 2 }
+fn main() -> int {
+  let twice = fn(x: int) -> int { x * 2 }
   twice(3)
 }

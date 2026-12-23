@@ -277,14 +277,14 @@ fn implicit_path_is_rejected_without_cross_domain_fallback() {
 fn dot_resolves_static_owners_by_declaration_and_respects_value_shadowing() {
     for source in [
         r#"
-type lower = new Int64
-impl lower { fn make() -> Int64 = 42 }
-fn main() -> Int64 { lower.make() }
+type lower = new i64
+impl lower { fn make() -> i64 = 42 }
+fn main() -> i64 { lower.make() }
 "#,
         r#"
-type 型 = new Int64
-impl 型 { fn 作る() -> Int64 = 42 }
-fn main() -> Int64 { 型.作る() }
+type 型 = new i64
+impl 型 { fn 作る() -> i64 = 42 }
+fn main() -> i64 { 型.作る() }
 "#,
     ] {
         let parsed = ParserDriver::parse(source);
@@ -307,9 +307,9 @@ fn main() -> Int64 { 型.作る() }
     }
     let parsed = ParserDriver::parse(
         r#"
-type lower = new Int64
-impl lower { fn make() -> Int64 = 42 }
-fn main() -> Int64 { let lower = 0; lower.make() }
+type lower = new i64
+impl lower { fn make() -> i64 = 42 }
+fn main() -> i64 { let lower = 0; lower.make() }
 "#,
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);

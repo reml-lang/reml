@@ -8,26 +8,26 @@ fn call_stages_keep_types_constraints_diagnostics_and_public_artifacts() {
         // 従来のスナップショットと同じバイト位置で照合するため、ドットの後に空白を入れる。
         (
             r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn apply(f: (Int64) -> Int64, value: Int64) -> Int64 { f(value) }
-fn add(left: Int64, right: Int64 = 2) -> Int64 { left + right }
-fn main() -> Int64 { apply(|value| add(right : 2, left : value), Show. show(40)) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn apply(f: (i64) -> i64, value: i64) -> i64 { f(value) }
+fn add(left: i64, right: i64 = 2) -> i64 { left + right }
+fn main() -> i64 { apply(|value| add(right : 2, left : value), Show. show(40)) }
 "#,
             true,
         ),
         (
             r#"
 use std.io as IO
-type LocalReader = new Bytes
+type LocalReader = new bytes
 impl Reader for LocalReader {
-  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} = Ok(0)
-  fn read_exact(LocalReader(value): LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} = Ok(value)
+  fn read(self: LocalReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} = Ok(0)
+  fn read_exact(LocalReader(value): LocalReader, size: int) -> Result<bytes, IoError> !{io, write} = Ok(value)
 }
-fn buffered<R: Reader>(reader: R) -> Result<BufferedReader<R>, { cause: IoError, reader: R }> !{io, mut, io_blocking} {
+fn buffered<R: Reader>(reader: R) -> Result<BufferedReader<R>, { cause: IoError, reader: R }> !{io, write, io_blocking} {
   IO. buffered(reader, 256)
 }
-fn direct(reader: LocalReader, size: UInt) -> Result<Bytes, IoError> !{io, mut} {
+fn direct(reader: LocalReader, size: uint) -> Result<bytes, IoError> !{io, write} {
   std.io.stream.read_exact(reader, size)
 }
 "#,
@@ -36,8 +36,8 @@ fn direct(reader: LocalReader, size: UInt) -> Result<Bytes, IoError> !{io, mut} 
         (
             r#"
 use std.collections.iter as Iter
-fn collect<C>(xs: Iter<Int>, builder: C) -> Result<CollectOutcome<List<Int>>, CollectError>
-where C: Collector<Int, CollectOutcome<List<Int>>> { Iter.collect(xs, builder, 128) }
+fn collect<C>(xs: Iter<int>, builder: C) -> Result<CollectOutcome<List<int>>, CollectError>
+where C: Collector<int, CollectOutcome<List<int>>> { Iter.collect(xs, builder, 128) }
 "#,
             true,
         ),

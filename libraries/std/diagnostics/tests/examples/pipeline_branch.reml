@@ -3,18 +3,18 @@
 
 use builtin.std as Core;
 
-fn choose(flag: Bool) -> Int {
+fn choose(flag: bool) -> int {
   if flag == true then 1 else 2
 }
 
-fn trigger_console(value: Int) -> Unit =
+fn trigger_console(value: int) -> Unit =
   perform Console.log(value.to_string())
 
-fn pipeline_branch(flag: Bool) -> Int {
+fn pipeline_branch(flag: bool) -> int {
   let base = 10;
   let delta = choose(flag);
   let _ = trigger_console(delta);
   base + delta
 }
 
-fn main() -> Int = pipeline_branch(true)
+fn main() -> int = pipeline_branch(true)

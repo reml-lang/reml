@@ -1,7 +1,7 @@
 pub type BenchmarkHarness = {
   input_generator: fn() -> Json,                     // `effect {runtime}`
-  iterations: UInt32,
-  warmup: UInt32,
-  metrics: List<MetricPoint<Float>>,                // `@pure`
+  iterations: u32,
+  warmup: u32,
+  metrics: List<MetricPoint<float>>,                // `@pure`
   trace: Option<TraceSink>,
 }

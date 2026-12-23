@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.D1.PatternTupleBindings
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let value = (1, (2, 3))
   let (x, (y, _)) = value
   x

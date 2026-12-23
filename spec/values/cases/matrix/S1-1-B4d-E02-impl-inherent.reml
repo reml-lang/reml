@@ -8,6 +8,6 @@ impl<T> Tray<T> {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

@@ -28,7 +28,7 @@ fn fn_lambda_checks_explicit_return_type_against_both_exit_forms() {
     for lambda in [
         "fn() -> bool = 42",
         "fn() -> bool { return 42 }",
-        "|x: int| -> bool { x }",
+        "fn(x: int) -> bool { x }",
     ] {
         let report = typecheck_source(&format!("fn main() -> int {{ let f = {lambda}; 0 }}"));
         assert!(
@@ -60,29 +60,29 @@ fn backward_pipe_binds_the_last_slot_with_defaults_and_forward_pipe() {
 fn receiver_calls_use_declaration_slots_and_trait_labels() {
     const DECLARATIONS: &str = r#"
 trait Offset {
-  fn offset(self, by amount: Int = 2) -> Int
-  fn identity(self) -> Int
+  fn offset(self, by amount: int = 2) -> int
+  fn identity(self) -> int
 }
-impl Offset for Int {
-  fn offset(self, delta: Int) -> Int = self + delta
-  fn identity(self) -> Int = self
+impl Offset for int {
+  fn offset(self, delta: int) -> int = self + delta
+  fn identity(self) -> int = self
 }
-type Scalable = new Int
-fn adjustment_seed() -> Int = 2
+type Scalable = new int
+fn adjustment_seed() -> int = 2
 impl Scalable {
-  fn scale(self, by factor: Int, adjustment: Int = factor + adjustment_seed()) -> Int =
+  fn scale(self, by factor: int, adjustment: int = factor + adjustment_seed()) -> int =
     factor + adjustment
 }
 "#;
     for (ty, body) in [
-        ("Int", "value.offset(by: 2)"),
-        ("Int", "value.offset()"),
-        ("Int", "Offset.offset(value, by: 2)"),
-        ("Int", "value.offset() <| 2"),
+        ("int", "value.offset(by: 2)"),
+        ("int", "value.offset()"),
+        ("int", "Offset.offset(value, by: 2)"),
+        ("int", "value.offset() <| 2"),
         ("Scalable", "value.scale(by: 2)"),
         ("Scalable", "value.scale(by: 2) <| 2"),
     ] {
-        let source = format!("{DECLARATIONS}fn entry(value: {ty}) -> Int = {body}");
+        let source = format!("{DECLARATIONS}fn entry(value: {ty}) -> int = {body}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -97,11 +97,11 @@ impl Scalable {
         );
     }
     let bad_label = typecheck_source(&format!(
-        "{DECLARATIONS}fn entry(value: Int) -> Int = value.offset(self: 2)"
+        "{DECLARATIONS}fn entry(value: int) -> int = value.offset(self: 2)"
     ));
     assert!(violation_codes(&bad_label).contains("call.named_arg.unknown"));
     let receiver_only = typecheck_source(&format!(
-        "{DECLARATIONS}fn entry(value: Int) -> Int = value.identity() <| 2"
+        "{DECLARATIONS}fn entry(value: int) -> int = value.identity() <| 2"
     ));
     assert!(violation_codes(&receiver_only).contains("call.backward_pipe.no_parameter"));
     let declaration_mismatch = DECLARATIONS.replace("self, delta:", "self, shift delta:");
@@ -137,11 +137,11 @@ fn main() -> int { let seed = fn() = 100; 20.offset(by: 10) }
 fn backward_pipe_checks_the_arity_of_a_function_value() {
     for (parameters, call, code) in [
         ("", "f() <| 42", "call.backward_pipe.no_parameter"),
-        ("x: Int", "f(1) <| 42", "call.named_arg.duplicate"),
-        ("x: Int, y: Int", "f() <| 42", "type.mismatch"),
+        ("x: int", "f(1) <| 42", "call.named_arg.duplicate"),
+        ("x: int, y: int", "f() <| 42", "type.mismatch"),
     ] {
         let report = typecheck_source(&format!(
-            "fn main() -> Int {{ let f = fn({parameters}) = 42; {call} }}"
+            "fn main() -> int {{ let f = fn({parameters}) = 42; {call} }}"
         ));
         assert!(
             violation_codes(&report).contains(code),
@@ -154,7 +154,7 @@ fn backward_pipe_checks_the_arity_of_a_function_value() {
 #[test]
 fn must_use_warns_for_discarded_option_without_blocking_mir() {
     let report = typecheck_source(
-        "fn main() -> Int {\n\
+        "fn main() -> int {\n\
            Some(1)\n\
            0\n\
          }",
@@ -172,11 +172,11 @@ fn must_use_warns_for_discarded_option_without_blocking_mir() {
 #[test]
 fn must_use_accepts_explicit_discard_binding_and_tail_return() {
     let report = typecheck_source(
-        "fn explicit() -> Int {\n\
+        "fn explicit() -> int {\n\
            let _ = Some(1)\n\
            0\n\
          }\n\
-         fn tail() -> Option<Int> { Some(1) }",
+         fn tail() -> Option<int> { Some(1) }",
     );
     assert!(
         !violation_codes(&report).contains("effects.contract.must_use"),
@@ -191,9 +191,9 @@ fn custom_type_and_function_must_use_contracts_are_preserved() {
         "@must_use\n\
          type Ticket\n\
          @must_use\n\
-         fn issue() -> Int { 1 }\n\
+         fn issue() -> int { 1 }\n\
          fn inspect(ticket: Ticket) -> Ticket { ticket }\n\
-         fn main(ticket: Ticket) -> Int {\n\
+         fn main(ticket: Ticket) -> int {\n\
            issue()\n\
            inspect(ticket)\n\
            0\n\
@@ -220,19 +220,19 @@ fn custom_type_and_function_must_use_contracts_are_preserved() {
 fn must_use_resolves_immutable_aliases_and_rejects_shadowed_origins() {
     let report = typecheck_source(
         "@must_use\n\
-         fn compute() -> Int = 1\n\
+         fn compute() -> int = 1\n\
          let global = compute\n\
-         fn uses_global() -> Int { global(); 42 }\n\
-         fn checked() -> Int {\n\
+         fn uses_global() -> int { global(); 42 }\n\
+         fn checked() -> int {\n\
            let callback = compute\n\
            let invoke = callback\n\
            invoke()\n\
            let _ = callback()\n\
            42\n\
          }\n\
-         fn shadowed(compute: fn() -> Int) -> Int { compute(); 42 }\n\
-         fn changed() -> Int { var callback = compute; callback = || 7; callback(); 42 }\n\
-         fn dynamic_value(action: fn() -> Option<Int>) -> Int { action(); 42 }",
+         fn shadowed(compute: fn() -> int) -> int { compute(); 42 }\n\
+         fn changed() -> int { var callback = compute; callback = || 7; callback(); 42 }\n\
+         fn dynamic_value(action: fn() -> Option<int>) -> int { action(); 42 }",
     );
     let warnings = report
         .violations
@@ -256,8 +256,8 @@ fn must_await_takes_priority_over_must_use_for_same_discard() {
     let report = typecheck_source(
         "@must_await\n\
          @must_use\n\
-         fn launch(task: Task<Int>) -> Task<Int> { task }\n\
-         fn main(task: Task<Int>) -> Int {\n\
+         fn launch(task: Task<int>) -> Task<int> { task }\n\
+         fn main(task: Task<int>) -> int {\n\
            launch(task)\n\
            0\n\
          }",
@@ -274,7 +274,7 @@ fn must_await_takes_priority_over_must_use_for_same_discard() {
 #[test]
 fn production_profile_warns_on_expect_without_blocking_default_publication() {
     let module = ParserDriver::parse(
-        "fn require_value(value: Option<Int>) -> Int { value.expect(\"required\") }",
+        "fn require_value(value: Option<int>) -> int { value.expect(\"required\") }",
     )
     .value
     .expect("AST");

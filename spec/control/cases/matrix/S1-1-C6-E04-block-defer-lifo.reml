@@ -2,8 +2,8 @@ module Spec.Matrix.S1_1.C6.BlockDeferLifo
 
 use std.errors
 
-fn main() -> Int {
-  var acc: Int = 0
+fn main() -> int {
+  var acc: int = 0
   let _ = {
     defer { acc = acc + 1 }
     defer { acc = acc * 10 }

@@ -9,7 +9,7 @@ fn old_schema() -> Schema<Json> =
 fn next_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope#field=trace_id:string", |_builder| ())
 
-fn main() -> Int {
+fn main() -> int {
   let diff = Schema.plan(old_schema(), next_schema())
   let summary = Migration.render_summary(diff, OutputFormat.Markdown)
   if summary == "" then 1 else 0

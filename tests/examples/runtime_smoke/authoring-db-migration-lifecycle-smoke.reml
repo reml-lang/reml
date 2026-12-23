@@ -4,10 +4,10 @@ use std.db.migration as migration
 use std.encode.schema as schema
 use std.path as path
 
-fn build_schema() -> Schema<Str> =
+fn build_schema() -> Schema<string> =
   schema.schema("LifecycleEnvelope", |_builder| ())
 
-fn main() -> Int {
+fn main() -> int {
   let old = build_schema()
   let next_schema = build_schema()
   let plan_result = migration.validate_migration(old, next_schema)

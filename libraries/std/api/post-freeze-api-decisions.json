@@ -9432,7 +9432,7 @@
       "public_tier": "reml-core-type",
       "signature_or_declaration": "{\"kind\":\"type\",\"typeParameters\":[{\"name\":\"T\",\"constraints\":[]}],\"declaration\":{\"kind\":\"opaque\",\"layout_owner\":\"runtime/native/src/std_collections_exports.c::reml_ref_t\"}}",
       "availability": "current-location",
-      "effect_contract": "effect {rc, mut}",
+      "effect_contract": "effect {rc, write}",
       "compatibility_status": "canonical-with-legacy-alias",
       "spec_owner": "docs/spec/2-2-std-collections.md",
       "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/",

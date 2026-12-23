@@ -291,7 +291,6 @@ fn group_items_have_local_edits_and_hover_only_in_attribute_positions() {
         "@[pure, // inl§ine\n]",
         "// @inl§ine",
         "fn f() = \"@inl§ine\"",
-        "fn f() = match [1, 2] with | pair@[pure, inl§ine] -> pure | _ -> 0",
     ] {
         assert!(complete(source).is_none(), "{source}");
         let hover = request(source, "textDocument/hover");

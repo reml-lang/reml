@@ -8,28 +8,28 @@ use builtin.std.tools.test as Test
 /// std.parse で字句層を構築し、再帰下降で JSON AST を組み立てる版。
 type JsonValue =
   | JNull
-  | JBool(Bool)
-  | JNumber(Float)
-  | JString(Str)
+  | JBool(bool)
+  | JNumber(float)
+  | JString(string)
   | JArray(List<JsonValue>)
   | JObject(List<JsonMember>)
 
-type JsonMember = | Member(Str, JsonValue)
+type JsonMember = | Member(string, JsonValue)
 
 type Token =
   | LBrace | RBrace | LBracket | RBracket | Colon | Comma
-  | StringToken(Str) | NumberToken(Str) | WordToken(Str)
+  | StringToken(string) | NumberToken(string) | WordToken(string)
 
-type LocatedToken = | At(Token, Int)
-type ParseError = { code: Str, start: Int, end: Int }
+type LocatedToken = | At(Token, int)
+type ParseError = { code: string, start: int, end: int }
 
-fn error(code: Str, start: Int) -> ParseError {
+fn error(code: string, start: int) -> ParseError {
   let end = start + 1
   { code: code, start: start, end: end }
 }
 
 fn sc() -> Parser<()> = Parse.whitespace() |> Parse.skip_many
-fn sym(text: Str) -> Parser<()> = Parse.symbol(sc(), text)
+fn sym(text: string) -> Parser<()> = Parse.symbol(sc(), text)
 
 fn raw_token() -> Parser<Token> {
   sym(Text.from_char('{')).map(|_| LBrace)
@@ -46,20 +46,20 @@ fn raw_token() -> Parser<Token> {
 fn token_stream() -> Parser<List<Token>> =
   Parse.rule("json.tokens", sc().skip_l(Parse.many(raw_token())).skip_r(Parse.eof()))
 
-fn tokenize(source: Str) -> Result<List<LocatedToken>, ParseError> {
+fn tokenize(source: string) -> Result<List<LocatedToken>, ParseError> {
   let result = Parse.run(token_stream(), source, Parse.run_config.default())
   match result.value with
   | Some(tokens) -> Ok(locate(tokens, 0, List.empty()))
   | Option.None -> Err(error("json.lexical", 0))
 }
 
-fn locate(tokens: List<Token>, index: Int, acc: List<LocatedToken>) -> List<LocatedToken> {
+fn locate(tokens: List<Token>, index: int, acc: List<LocatedToken>) -> List<LocatedToken> {
   match List.pop_front(tokens) with
   | Option.None -> acc
   | Some((token, rest)) -> locate(rest, index + 1, List.push_back(acc, At(token, index)))
 }
 
-fn parse_json(source: Str) -> Result<JsonValue, ParseError> {
+fn parse_json(source: string) -> Result<JsonValue, ParseError> {
   match tokenize(source) with
   | Err(problem) -> Err(problem)
   | Ok(tokens) ->
@@ -87,7 +87,7 @@ fn parse_value(tokens: List<LocatedToken>) -> Result<(JsonValue, List<LocatedTok
     | _ -> Err(error("json.expected_value", pos))
 }
 
-fn parse_word(word: Str, pos: Int, rest: List<LocatedToken>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+fn parse_word(word: string, pos: int, rest: List<LocatedToken>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
   if word == "true" then Ok((JBool(true), rest))
   else if word == "false" then Ok((JBool(false), rest))
   else if word == "null" then Ok((JNull, rest))
@@ -126,7 +126,7 @@ fn parse_object(tokens: List<LocatedToken>, members: List<JsonMember>) -> Result
     | _ -> Err(error("json.expected_member_name", pos))
 }
 
-fn parse_member_colon(key: Str, tokens: List<LocatedToken>, members: List<JsonMember>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
+fn parse_member_colon(key: string, tokens: List<LocatedToken>, members: List<JsonMember>) -> Result<(JsonValue, List<LocatedToken>), ParseError> {
   match List.pop_front(tokens) with
   | Option.None -> Err(error("json.expected_colon", 0))
   | Some((At(token, pos), rest)) ->
@@ -148,7 +148,7 @@ fn parse_object_separator(tokens: List<LocatedToken>, members: List<JsonMember>)
     | _ -> Err(error("json.expected_object_separator", pos))
 }
 
-fn value_weight(value: JsonValue) -> Int {
+fn value_weight(value: JsonValue) -> int {
   match value with
   | JsonValue.JNull -> 1
   | JBool(_) -> 1
@@ -158,25 +158,25 @@ fn value_weight(value: JsonValue) -> Int {
   | JObject(members) -> 1 + members_weight(members)
 }
 
-fn values_weight(items: List<JsonValue>) -> Int {
+fn values_weight(items: List<JsonValue>) -> int {
   match List.pop_front(items) with
   | Option.None -> 0
   | Some((value, rest)) -> value_weight(value) + values_weight(rest)
 }
 
-fn members_weight(members: List<JsonMember>) -> Int {
+fn members_weight(members: List<JsonMember>) -> int {
   match List.pop_front(members) with
   | Option.None -> 0
   | Some((Member(_, value), rest)) -> 1 + value_weight(value) + members_weight(rest)
 }
 
-fn parse_weight(source: Str) -> Result<Int, ParseError> {
+fn parse_weight(source: string) -> Result<int, ParseError> {
   match parse_json(source) with
   | Ok(value) -> Ok(value_weight(value))
   | Err(problem) -> Err(problem)
 }
 
-fn braced(body: Str) -> Str = Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
+fn braced(body: string) -> string = Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
 
 fn run_tests() -> Result<Unit, Diagnostic> {
   let object_case = braced("\"name\":\"Reml\",\"values\":[1,true,null]")
@@ -189,7 +189,7 @@ fn run_tests() -> Result<Unit, Diagnostic> {
   Ok(())
 }
 
-fn main() -> Int {
+fn main() -> int {
   match run_tests() with
   | Ok(_) -> { let _ = println("json_parser_combinator result=ok"); 0 }
   | Err(_) -> { let _ = println("json_parser_combinator result=ng"); 1 }

@@ -2,6 +2,6 @@ module Spec.Matrix.S1_1.D1.LogicalAndLeftAssoc
 
 use std.errors
 
-fn main() -> Bool {
+fn main() -> bool {
   true && false && true
 }

@@ -20,14 +20,14 @@ fn eight_test_only_portable_text_values_have_exact_signatures() {
 use std.text.bytes as TextBytes
 use std.text.char as TextChar
 
-fn from_slice(text: Str) -> Bytes { std.text.utf8.encode(text) }
-fn alphabetic(value: Char) -> Bool { TextChar.is_alphabetic(value) }
-fn alphanumeric(value: Char) -> Bool { TextChar.is_alphanumeric(value) }
-fn digit(value: Char) -> Bool { TextChar.is_digit(value) }
-fn numeric(value: Char) -> Bool { TextChar.is_numeric(value) }
-fn punctuation(value: Char) -> Bool { TextChar.is_punctuation(value) }
-fn symbol(value: Char) -> Bool { TextChar.is_symbol(value) }
-fn whitespace(value: Char) -> Bool { TextChar.is_whitespace(value) }
+fn from_slice(text: string) -> bytes { std.text.utf8.encode(text) }
+fn alphabetic(value: char) -> bool { TextChar.is_alphabetic(value) }
+fn alphanumeric(value: char) -> bool { TextChar.is_alphanumeric(value) }
+fn digit(value: char) -> bool { TextChar.is_digit(value) }
+fn numeric(value: char) -> bool { TextChar.is_numeric(value) }
+fn punctuation(value: char) -> bool { TextChar.is_punctuation(value) }
+fn symbol(value: char) -> bool { TextChar.is_symbol(value) }
+fn whitespace(value: char) -> bool { TextChar.is_whitespace(value) }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -60,8 +60,8 @@ fn second_test_only_portable_text_batch_rejects_invalid_input_types() {
         r#"
 use std.text.bytes as TextBytes
 use std.text.char as TextChar
-fn bad_slice(value: Int) { let _ = std.text.utf8.encode(value) }
-fn bad_char(value: Str) { let _ = TextChar.is_symbol(value) }
+fn bad_slice(value: int) { let _ = std.text.utf8.encode(value) }
+fn bad_char(value: string) { let _ = TextChar.is_symbol(value) }
 "#,
     );
     assert!(!report.is_success());

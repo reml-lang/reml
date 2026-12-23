@@ -15,7 +15,7 @@ pub(super) fn is_owner(token: &str) -> bool {
 }
 
 pub(super) fn borrow_mode(token: &str) -> Option<bool> {
-    if let Some(ty) = token.strip_prefix("&mut ") {
+    if let Some(ty) = token.strip_prefix("&write ") {
         is_owner(ty).then_some(true)
     } else {
         is_owner(token.strip_prefix('&')?).then_some(false)

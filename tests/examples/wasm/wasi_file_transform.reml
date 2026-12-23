@@ -1,11 +1,11 @@
 module Examples.Wasm.WasiFileTransform
 
 // WASI command shim が byte ごとに呼び出す Reml 側の変換処理。
-pub fn transform_byte(value: Int) -> Int {
+pub fn transform_byte(value: int) -> int {
   if value >= 97 && value <= 122 then value - 32 else value
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = std.io.println("reml-wasi-command: Reml std.io active")
   0
 }

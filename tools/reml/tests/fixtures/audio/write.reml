@@ -4,7 +4,7 @@ use package(Graph).graph as Graph
 
 @requires_capability(id: "io.fs.write", stage: "stable")
 fn main() -> int {
-  let format = Sound.mono() with { voices: 1 }
+  let format = { ..Sound.mono(), voices: 1 }
   let tone = Graph.impulse() |> Graph.gain(2.0) |> Graph.output(frames: 16)
   match Sound.write_wav("impulse.wav", format, tone) with
   | Ok(saved) -> { if saved.frames != 16 || saved.clipped != 1 then return 1 }

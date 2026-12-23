@@ -13,7 +13,7 @@ use serde_json::json;
 use std::path::Path;
 fn report() -> TypecheckReport {
     let parsed =
-        ParserDriver::parse("fn first(x: Int64) -> Int64 { x }\nfn second() -> Int64 { 2 }");
+        ParserDriver::parse("fn first(x: i64) -> i64 { x }\nfn second() -> i64 { 2 }");
     let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
     assert!(report.is_success());
     report

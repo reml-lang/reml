@@ -4,7 +4,7 @@ use std.parse as Parse
 let sc: Parser<()> = Parse.skip_many(Parse.whitespace())
 let parser = Parse.lexeme_with(Parse.int_auto(), sc)
 
-fn main() -> Bool {
+fn main() -> bool {
   let auto_ok =
     match Parse.run(parser, "0xff", Parse.run_config.default()).value with
       | Some(_) -> true

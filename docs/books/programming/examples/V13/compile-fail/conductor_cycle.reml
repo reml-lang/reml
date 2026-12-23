@@ -1,10 +1,10 @@
 module Book.V13.ConductorCycle
 
-fn stage() -> Int = 1
+fn stage() -> int = 1
 
 conductor pipeline {
-  source: Int = stage() |> depends_on([transform])
-  transform: Int = stage() |> depends_on([source])
+  source: int = stage() |> depends_on([transform])
+  transform: int = stage() |> depends_on([source])
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

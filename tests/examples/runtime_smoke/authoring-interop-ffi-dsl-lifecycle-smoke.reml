@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringInteropFfiDslLifecycle
 use std.interop.c as c_ffi
 use std.interop.c.dsl as ffi
 
-fn main() -> Int =
+fn main() -> int =
   effect {ffi, unsafe} {
     let safe_opened = c_ffi.bind_library("libm")
     match safe_opened with

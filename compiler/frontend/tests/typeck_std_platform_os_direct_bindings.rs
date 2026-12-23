@@ -25,7 +25,7 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 fn std_platform_mac_foundation_nsstring_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-fn utf16_len(value: Str) -> Int {
+fn utf16_len(value: string) -> int {
   std.platform.mac.cocoa.foundation.nsstring_utf16_len(value)
 }
 "#,
@@ -64,7 +64,7 @@ fn std_platform_mac_foundation_nsstring_runtime_smoke_is_typechecked() {
 fn std_platform_posix_process_spawn_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-fn spawn_true() -> Int {
+fn spawn_true() -> int {
   std.platform.posix.process.spawn("/usr/bin/true")
 }
 "#,
@@ -85,7 +85,7 @@ fn spawn_true() -> Int {
 fn std_platform_posix_process_wait_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-fn wait_true() -> Int {
+fn wait_true() -> int {
   match std.platform.posix.process.spawn_handle("/usr/bin/true", []) with
     | Ok(child) -> std.platform.posix.process.wait(child)
     | Err(_) -> -1

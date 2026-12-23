@@ -206,7 +206,7 @@ fn adapter<T: PlatformHandle, U: PortableAdapter<T>>(handle: T)
 fn capability(id: CapabilityId) -> CapabilityStatus !{runtime}
 fn capability_detail(id: CapabilityId) -> CapabilityStatusDetail !{runtime}
 fn close<T: PlatformHandle>(handle: T) -> Result<(), PlatformError> !{platform}
-fn invoke<T: PlatformHandle, U>(handle: &mut T, operation: PlatformOperation<U>)
+fn invoke<T: PlatformHandle, U>(handle: &write T, operation: PlatformOperation<U>)
   -> Result<U, PlatformError> !{platform}
 fn open<T: PlatformHandle>(request: PlatformRequest<T>)
   -> Result<T, PlatformError> !{platform}
@@ -329,7 +329,7 @@ fn Process.kill(handle: ProcessHandle, signal: Signal) -> Result<(), ProcessErro
 fn Process.into_child(handle: ProcessHandle) -> Result<Child, (ProcessHandle, ProcessError)> !{process}
 fn Process.from_child(child: Child) -> Result<ProcessHandle, (Child, ProcessError)> !{process}
 fn Process.spawn_piped(command: Command) -> Result<ProcessHandle, ProcessError> !{process, memory}
-fn Process.wait_with_options(handle: &mut ProcessHandle, options: WaitOptions) -> Result<ExitStatus, ProcessError> !{process, io.blocking, memory}
+fn Process.wait_with_options(handle: &write ProcessHandle, options: WaitOptions) -> Result<ExitStatus, ProcessError> !{process, io.blocking, memory}
 fn Process.collected_output(handle: &ProcessHandle) -> Result<ProcessOutput, ProcessError> !{process, memory}
 ```
 

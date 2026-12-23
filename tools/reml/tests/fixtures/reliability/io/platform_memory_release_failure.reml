@@ -1,6 +1,6 @@
 use std.platform.system.memory as Memory
 
-fn wait_for_cleanup() -> Bool {
+fn wait_for_cleanup() -> bool {
   var attempts = 0
   var released = false
   while attempts < 200000 && !released {
@@ -12,7 +12,7 @@ fn wait_for_cleanup() -> Bool {
   released
 }
 
-fn main() -> Int64 !{memory, io, io.blocking, unsafe} {
+fn main() -> i64 !{memory, io, io.blocking, unsafe} {
   match unsafe { Memory.map_file(std.path.from_string("release-target"), MemoryProtection.ReadOnly) } with
   | Err(_) -> 1
   | Ok(memory) -> match Memory.unmap(memory) with

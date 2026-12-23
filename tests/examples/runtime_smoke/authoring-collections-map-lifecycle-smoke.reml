@@ -3,13 +3,13 @@ module Runtime.Smoke.AuthoringCollectionsMapLifecycle
 use std.collections.list as List
 use std.collections.map as Map
 
-fn entries() -> List<(Str, Int)> {
+fn entries() -> List<(string, int)> {
   let values = List.empty()
   let values = List.push_back(values, ("alpha", 1))
   List.push_back(values, ("beta", 2))
 }
 
-fn finish_early(flag: Bool) -> Int {
+fn finish_early(flag: bool) -> int {
   let original = Map.from_list(entries())
   let copied = original
   if flag then {
@@ -20,7 +20,7 @@ fn finish_early(flag: Bool) -> Int {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let original = Map.from_list(entries())
   let shared = original
   let updated = Map.insert(shared, "beta", 20)

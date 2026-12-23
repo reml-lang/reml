@@ -560,7 +560,7 @@ pub(in super::super) fn apply_std_io_public_boundaries(
             "io".into(),
             "io.blocking".into(),
             "read".into(),
-            "mut".into(),
+            "write".into(),
             "panic".into(),
         ]),
         ty: Type::arrow(
@@ -570,7 +570,7 @@ pub(in super::super) fn apply_std_io_public_boundaries(
     };
     registry.register("std.io.read_line", read_line_scheme)?;
 
-    let stream_effects = BTreeSet::from(["io".into(), "mut".into()]);
+    let stream_effects = BTreeSet::from(["io".into(), "write".into()]);
     for (path, is_reader) in [
         ("std.io.stream.flush", false),
         ("std.io.stream.read", true),

@@ -1,12 +1,12 @@
 use std.path as Path
 
-fn compare(text: Str, style: PathStyle, other: Str, other_style: PathStyle, expected: Bool) -> Bool {
+fn compare(text: string, style: PathStyle, other: string, other_style: PathStyle, expected: bool) -> bool {
   match (Path.parse_with_style(text, style), Path.parse_with_style(other, other_style)) with
   | (Ok(left), Ok(right)) -> (left == right) == expected && (left != right) == !expected
   | _ -> false
 }
 
-fn normalized_equal(left: Str, right: Str, style: PathStyle) -> Bool {
+fn normalized_equal(left: string, right: string, style: PathStyle) -> bool {
   match (Path.parse_with_style(left, style), Path.parse_with_style(right, style)) with
   | (Ok(a), Ok(b)) ->
     match (Path.normalize_lexically(a), Path.normalize_lexically(b)) with
@@ -15,7 +15,7 @@ fn normalized_equal(left: Str, right: Str, style: PathStyle) -> Bool {
   | _ -> false
 }
 
-fn compare_bufs() -> Bool {
+fn compare_bufs() -> bool {
   match (
     Path.path_with_style("a//./b", PathStyle.Posix),
     Path.path_with_style("a/b", PathStyle.Posix),
@@ -26,7 +26,7 @@ fn compare_bufs() -> Bool {
   | _ -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let posix = PathStyle.Posix
   let windows = PathStyle.Windows
   let native = if Path.is_absolute_str("C:/Pictures", PathStyle.Native) then windows else posix

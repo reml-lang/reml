@@ -1,20 +1,20 @@
 pub type DocItem = {
-  name: Str,
-  summary: Str,
-  body: Str,
-  examples: List<Str>,
+  name: string,
+  summary: string,
+  body: string,
+  examples: List<string>,
 }
 
 pub type DocPage = { items: List<DocItem> }
 
-pub type DocError = { kind: DocErrorKind, message: Str }
+pub type DocError = { kind: DocErrorKind, message: string }
 
 pub enum DocErrorKind =
   | ParseFailed
   | RenderFailed
   | DoctestFailed
 
-fn extract(source: Str) -> Result<DocPage, DocError>
-fn render_markdown(page: DocPage) -> Str
-fn render_html(page: DocPage) -> Str
+fn extract(source: string) -> Result<DocPage, DocError>
+fn render_markdown(page: DocPage) -> string
+fn render_html(page: DocPage) -> string
 fn run_doctest(page: DocPage) -> Result<(), DocError>

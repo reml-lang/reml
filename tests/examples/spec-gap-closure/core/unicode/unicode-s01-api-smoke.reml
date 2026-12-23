@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Unicode.S01
 
 use builtin.std.text.unicode
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[unicode-s01] start")
   let same_bytes = std.text.unicode.eq_bytes("reml", "reml")
   let _ = println("[unicode-s01] eq_bytes done")

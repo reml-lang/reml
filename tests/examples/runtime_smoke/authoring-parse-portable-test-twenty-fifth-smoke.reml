@@ -6,17 +6,17 @@ use std.parse as Parse
 
 let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"keyword_if\",\"token_kind\":7,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"if\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"unicode_name\",\"token_kind\":8,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"\\u5909\\u6570\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":8,\"max_pattern_states\":128\u007D\u007D"
 
-fn decode_lexeme(token: TokenView) -> Str = token.lexeme
+fn decode_lexeme(token: TokenView) -> string = token.lexeme
 
-fn owned_decoder() -> Parser<TypedToken<Str>> {
+fn owned_decoder() -> Parser<TypedToken<string>> {
   Parse.token_decode(Parse.token_view_lexeme("if"), |token| token.lexeme)
 }
 
-fn no_str(result: ParseResult<Str>) -> Bool {
+fn no_str(result: ParseResult<string>) -> bool {
   match result.value with | Option.None -> true | Some(_) -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   match Parse.lexer_spec.decode(specification) with
     | Err(_) -> { let _ = println("portable parse test twenty-fifth=spec-ng"); 1 }

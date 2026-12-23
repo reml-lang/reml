@@ -5,7 +5,7 @@ use package(Music).music as Music
 
 fn main() -> int {
   let f = Sound.stereo()
-  let cd = f with { rate: 44100 }
+  let cd = { ..f, rate: 44100 }
   let osc = Graph.sine(Graph.khz(0.88)) |> Graph.level(Sound.db(-10.0))
   if Result.is_ok(Graph.output_with_tail(osc)) then return 1
   let shape: Graph.Shape = { attack: 144, release_at: 960, end_at: 21600, level: 0.18 }
@@ -28,7 +28,7 @@ fn main() -> int {
   if Result.is_ok(Sound.length(f, Sound.sec(9223372036854775807))) then return 10
   if Result.is_ok(Sound.at(f, Sound.ms(-1))) then return 11
   for rate in [44100, 48000] {
-    let fmt = f with { rate }
+    let fmt = { ..f, rate }
     match Sound.length(fmt, Sound.ms(100)) with
     | Ok(n) -> { if n.count != rate / 10 then return 12 }
     | Err(_) -> return 13

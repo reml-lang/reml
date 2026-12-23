@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseLexProfileLifecycle
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let original = Parse.lex_profile.new(
     Parse.skip_many(Parse.whitespace()),
     Parse.identifier_profile.unicode(),

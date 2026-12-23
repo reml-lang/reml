@@ -6,7 +6,7 @@ pub fn push_twice<T>(first: T, second: T) -> List<T> {
   List.push_back(List.push_back(List.empty(), first), second)
 }
 
-pub fn sum(values: List<Int>) -> Int {
+pub fn sum(values: List<int>) -> int {
   match List.pop_front(values) with
   | Option.None -> 0
   | Some((value, rest)) -> value + sum(rest)

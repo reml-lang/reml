@@ -1,5 +1,5 @@
 @pure
-fn sum(xs: List<Int64>) -> Int64 = {
+fn sum(xs: List<i64>) -> i64 = {
   print("x")
   fold(xs, 0, |acc, x| acc + x)
 }

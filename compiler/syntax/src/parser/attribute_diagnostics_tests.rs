@@ -788,11 +788,11 @@ fn registered_contract_precedes_intrinsic_and_target_rejection_keeps_span() {
 #[test]
 fn public_attribute_targets_and_rejections_match_original_collector() {
     for source in [
-        "@intrinsic(1) fn sqrt(x: Int) = x",
+        "@intrinsic(1) fn sqrt(x: int) = x",
         "@must_ues\nfn value() = 1",
         "@pure\n@pure\nfn value() = 1",
-        "extern \"C\" { @ownership(parameter: \"missing\", mode: \"borrowed\") fn f(value: Ptr<Int>) -> Int; }",
-        "trait A { @pure fn f() -> Int; }",
+        "extern \"C\" { @ownership(parameter: \"missing\", mode: \"borrowed\") fn f(value: Ptr<int>) -> int; }",
+        "trait A { @pure fn f() -> int; }",
         "impl A { @pure fn f() = 1 }",
     ] {
         let parsed=crate::parser::ParserDriver::parse(source);

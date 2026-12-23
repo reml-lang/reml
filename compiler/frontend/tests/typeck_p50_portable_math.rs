@@ -16,39 +16,39 @@ fn check(source: &str) -> TypecheckReport {
 fn portable_math_accepts_builtin_instances_and_generic_results() {
     let report = check(
         r#"
-fn abs_int(value: Int) -> Int { std.math.abs(value) }
-fn abs_float(value: Float) -> Float { std.math.abs(value) }
-fn add_int(left: Int, right: Int) -> Result<Int, ArithmeticError> { std.math.checked.add(left, right) }
-fn sub_uint(left: UInt, right: UInt) -> Result<UInt, ArithmeticError> { std.math.checked.sub(left, right) }
-fn mul_int(left: Int, right: Int) -> Result<Int, ArithmeticError> { std.math.checked.mul(left, right) }
-fn div_uint(left: UInt, right: UInt) -> Result<UInt, ArithmeticError> {
+fn abs_int(value: int) -> int { std.math.abs(value) }
+fn abs_float(value: float) -> float { std.math.abs(value) }
+fn add_int(left: int, right: int) -> Result<int, ArithmeticError> { std.math.checked.add(left, right) }
+fn sub_uint(left: uint, right: uint) -> Result<uint, ArithmeticError> { std.math.checked.sub(left, right) }
+fn mul_int(left: int, right: int) -> Result<int, ArithmeticError> { std.math.checked.mul(left, right) }
+fn div_uint(left: uint, right: uint) -> Result<uint, ArithmeticError> {
   std.math.checked.div(left, right)
 }
 @pure
-fn clamp_checked(value: Float, lower: Float, upper: Float) -> Result<Float, ClampError> {
+fn clamp_checked(value: float, lower: float, upper: float) -> Result<float, ClampError> {
   std.math.checked.clamp(value, lower, upper)
 }
-fn try_float(value: Int) -> Result<Float, NumericConversionError> {
+fn try_float(value: int) -> Result<float, NumericConversionError> {
   std.math.convert.try_into(value)
 }
-fn round_int(value: Float, mode: RoundingMode) -> Result<Int, NumericConversionError> {
+fn round_int(value: float, mode: RoundingMode) -> Result<int, NumericConversionError> {
   std.math.convert.round_into(value, mode)
 }
-fn cosine(value: Float) -> Float { std.math.cos(value) }
-fn exponential(value: Float) -> Float { std.math.exp(value) }
-fn logarithm(value: Float, base: Float) -> Result<Float, DomainError> {
+fn cosine(value: float) -> float { std.math.cos(value) }
+fn exponential(value: float) -> float { std.math.exp(value) }
+fn logarithm(value: float, base: float) -> Result<float, DomainError> {
   std.math.log(value, base)
 }
-fn maximum(left: Int, right: Int) -> Int { std.math.max(left, right) }
-fn minimum(left: UInt, right: UInt) -> UInt { std.math.min(left, right) }
-fn power(left: Float, right: Float) -> Float { std.math.pow(left, right) }
-fn saturating_add(left: Int, right: Int) -> Int { std.math.saturating.add(left, right) }
-fn saturating_sub(left: UInt, right: UInt) -> UInt { std.math.saturating.sub(left, right) }
-fn sign(value: Float) -> Ordering { std.math.sign(value) }
-fn sine(value: Float) -> Float { std.math.sin(value) }
-fn square_root(value: Float) -> Result<Float, DomainError> { std.math.sqrt(value) }
-fn tangent(value: Float) -> Float { std.math.tan(value) }
-fn wrapping_add(left: UInt, right: UInt) -> UInt { std.math.wrapping.add(left, right) }
+fn maximum(left: int, right: int) -> int { std.math.max(left, right) }
+fn minimum(left: uint, right: uint) -> uint { std.math.min(left, right) }
+fn power(left: float, right: float) -> float { std.math.pow(left, right) }
+fn saturating_add(left: int, right: int) -> int { std.math.saturating.add(left, right) }
+fn saturating_sub(left: uint, right: uint) -> uint { std.math.saturating.sub(left, right) }
+fn sign(value: float) -> Ordering { std.math.sign(value) }
+fn sine(value: float) -> float { std.math.sin(value) }
+fn square_root(value: float) -> Result<float, DomainError> { std.math.sqrt(value) }
+fn tangent(value: float) -> float { std.math.tan(value) }
+fn wrapping_add(left: uint, right: uint) -> uint { std.math.wrapping.add(left, right) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -57,21 +57,21 @@ fn wrapping_add(left: UInt, right: UInt) -> UInt { std.math.wrapping.add(left, r
 #[test]
 fn portable_math_rejects_invalid_concrete_instances() {
     for source in [
-        "fn bad(value: Bool) -> Bool { std.math.abs(value) }",
+        "fn bad(value: bool) -> bool { std.math.abs(value) }",
         "fn bad(value: i32) -> i32 { std.math.abs(value) }",
         "fn bad(value: f32) -> f32 { std.math.abs(value) }",
-        "fn old(left: Int, right: Int) -> Option<Int> { std.math.checked.add(left, right) }",
-        "fn old(left: Int, right: Int) -> Option<Int> { std.math.checked.sub(left, right) }",
-        "fn old(left: Int, right: Int) -> Option<Int> { std.math.checked.mul(left, right) }",
-        "fn bad(left: Float, right: Float) -> Result<Float, ArithmeticError> { std.math.checked.add(left, right) }",
-        "fn bad(value: Bool) -> Result<Int, NumericConversionError> { std.math.convert.try_into(value) }",
-        "fn bad(value: Int) -> Int { std.math.exp(value) }",
-        "fn bad(left: Bool, right: Bool) -> Bool { std.math.max(left, right) }",
-        "fn bad(left: Int, right: UInt) -> Int { std.math.pow(left, right) }",
-        "fn bad(value: UInt) -> Ordering { std.math.sign(value) }",
-        "fn bad(value: Int) -> Int { std.math.sin(value) }",
-        "fn bad(value: Bool) -> Result<Bool, DomainError> { std.math.sqrt(value) }",
-        "fn bad(left: Float, right: Float) -> Float { std.math.wrapping.add(left, right) }",
+        "fn old(left: int, right: int) -> Option<int> { std.math.checked.add(left, right) }",
+        "fn old(left: int, right: int) -> Option<int> { std.math.checked.sub(left, right) }",
+        "fn old(left: int, right: int) -> Option<int> { std.math.checked.mul(left, right) }",
+        "fn bad(left: float, right: float) -> Result<float, ArithmeticError> { std.math.checked.add(left, right) }",
+        "fn bad(value: bool) -> Result<int, NumericConversionError> { std.math.convert.try_into(value) }",
+        "fn bad(value: int) -> int { std.math.exp(value) }",
+        "fn bad(left: bool, right: bool) -> bool { std.math.max(left, right) }",
+        "fn bad(left: int, right: uint) -> int { std.math.pow(left, right) }",
+        "fn bad(value: uint) -> Ordering { std.math.sign(value) }",
+        "fn bad(value: int) -> int { std.math.sin(value) }",
+        "fn bad(value: bool) -> Result<bool, DomainError> { std.math.sqrt(value) }",
+        "fn bad(left: float, right: float) -> float { std.math.wrapping.add(left, right) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "must reject: {source}");

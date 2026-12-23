@@ -347,11 +347,11 @@ fn format_reml_type(ty: &RemlType) -> String {
         }
         RemlType::Slice(inner) => format!("[{}]", format_reml_type(inner)),
         RemlType::ReadOnlyIntegerSlice => "&[integer]".into(),
-        RemlType::MutableIntegerSlice => "&mut [integer]".into(),
+        RemlType::MutableIntegerSlice => "&write [integer]".into(),
         RemlType::Set(inner) => format!("Set<{}>", format_reml_type(inner)),
         RemlType::Ref { mutable, to } => {
             if *mutable {
-                format!("&mut {}", format_reml_type(to))
+                format!("&write {}", format_reml_type(to))
             } else {
                 format!("&{}", format_reml_type(to))
             }

@@ -7,7 +7,7 @@ use crate::parser::ast::{
     TraitItemKind, TypeAnnot, WherePredicate,
 };
 use crate::span::Span;
-use crate::typeck::driver::normalize_annotation_effect_tag_name;
+use crate::typeck::driver::normalize_effect_tag_name;
 use crate::typeck::trait_artifact::rewrite_declaration_array_lengths;
 
 use super::model::{ImplIdentity, StructuredTraitRef, TraitIdentity, TraitObligationKey};
@@ -695,7 +695,7 @@ fn normalize_effect(effect: Option<&EffectAnnotation>) -> Vec<String> {
     let mut tags = effect
         .into_iter()
         .flat_map(|annotation| annotation.tags.iter())
-        .map(|tag| normalize_annotation_effect_tag_name(&tag.name))
+        .map(|tag| normalize_effect_tag_name(&tag.name))
         .collect::<Vec<_>>();
     tags.sort();
     tags.dedup();
@@ -734,7 +734,11 @@ fn normalize_rendered_type(rendered: &str, substitution: &HashMap<String, String
         if let Some(replacement) = substitution.get(token.as_str()) {
             output.extend(replacement.chars().filter(|ch| !ch.is_whitespace()));
         } else {
-            output.push_str(token);
+            // 標準の契約は型の内部表記で書かれるため、ソースの型名にそろえて比べる。
+            output.push_str(
+                reml_contracts::canonical_language_profile::builtin_type_source_name(token)
+                    .unwrap_or(token),
+            );
         }
         token.clear();
     };

@@ -177,8 +177,7 @@ warning開始や互換入力の一律拒否を、新たに決定したもので�
 GenericParams   ::= "<" Ident { "," Ident } ">"
 GenericArgs     ::= "<" Type { "," Type } ">"
 WhereClause     ::= "where" Constraint { "," Constraint }
-Constraint      ::= TraitRef
-                  | Type ":" TraitRef
+Constraint      ::= Type ":" TraitRef
 ```
 
 `GenericParams` は宣言が導入する型パラメータ名、`GenericArgs` は型の参照時に与える型引数です。
@@ -187,7 +186,7 @@ Constraint      ::= TraitRef
 
 `WhereClause` は型・traitの要求を付けます。`TraitRef`は[宣言](#2-宣言)で定義します。
 
-一引数の `where Trait<T>` と `where T: Trait` は、[トレイトを用いた型の制約（`where` 句）](../values/traits.md#b3-トレイトを用いた型の制約where-句)が定める同じ要求を表します。
+`where` の制約は `where T: Trait` の形で、一つの制約にトレイトを一つ書きます。型引数を持つトレイトは `where T: Add<T, T, T>` のように書きます。意味は[トレイトを用いた型の制約（`where` 句）](../values/traits.md#b3-トレイトを用いた型の制約where-句)が定めます。
 
 要求が満たされるかの検査は型システムの規則であり、生成規則だけでは判定しません。
 
@@ -269,7 +268,7 @@ EffectTagSegment ::= Ident | "async"
 
 空の `EffectTags` は `!{}` と書き、空の効果上限を指定します。注釈を省略した場合は、関数本体と呼出し先から効果を推論します。 [効果行の型付け](../control/effects.md#c6-副作用effectシステムへの接続)
 
-この生成規則は効果注釈を一つ置く基本形を示します。戻り値型を省略する場合や、効果注釈を `where` の前後に置く場合について、正準形と互換入力の照合は F27 に記録しています。 実行台帳
+効果注釈は一つだけ書き、`where` 句がある場合はその後ろに置きます。
 
 **アクティブパターン**
 
@@ -613,7 +612,6 @@ PostfixOp       ::= "." MemberIdent
                   | "." IntLiteral
                   | "[" Expr "]"
                   | "(" Args? ")"
-                  | RecordUpdate
 MemberIdent     ::= Ident | "match"
 
 Primary         ::= Literal
@@ -624,6 +622,7 @@ Primary         ::= Literal
                   | "(" Expr ")"
                   | TupleLiteral
                   | RecordLiteral
+                  | RecordUpdate
                   | TypedRecordLiteral
                   | ArrayLiteral
                   | Lambda
@@ -652,7 +651,7 @@ TypedRecordLiteral ::= UpperIdent RecordLiteral
                      | Ident "." { MemberIdent "." } UpperIdent RecordLiteral
                      | ContextualConstructor RecordLiteral
 FieldInit       ::= Ident [ ":" Expr ]
-RecordUpdate    ::= "with" "{" UpdateField { "," UpdateField } [","] "}"
+RecordUpdate    ::= "{" ".." Expr "," UpdateField { "," UpdateField } [","] "}"
 UpdateField     ::= Ident [":" Expr]
 ArrayLiteral    ::= "[" [ListItem { "," ListItem } [","]] "]"
                   | "[" [Expr { "," Expr } ","] "*" "]"
@@ -663,7 +662,7 @@ ListItem        ::= "when" Expr "then" ListItem
 
 **呼出し・名前・添字。** `Args?` は引数0個以上、`Arg` の `Ident ":"` は名前付き引数です。仮引数の既定値は宣言側で `=` を使います。
 
-`WithBinding` の後置式は括弧付き呼び出しで終わり、続く `as` はコールバックの仮引数名を導入します。複数の束縛は、最初の呼び出しが最も外側になるように後置 `with` へ展開します。 [複数の呼び出しをまとめる with](../values/expressions.md#複数の呼び出しをまとめる-with)
+`WithBinding` の後置式は括弧付き呼び出しで終わり、続く `as` はコールバックの仮引数名を導入します。複数の束縛は、最初の呼び出しが最も外側になるように、各呼び出しの追加の位置引数へ展開します。 [複数の呼び出しをまとめる with](../values/expressions.md#複数の呼び出しをまとめる-with)
 
 `comptime { ... }` はブロックの結果をコンパイル時に確定する基礎式です。通常のブロックと同じ式位置に置けます。 [コンパイル時評価の契約](../compile-time/comptime.md#1-コンパイル時ブロック)
 
@@ -700,14 +699,14 @@ ListItem        ::= "when" Expr "then" ListItem
 | `()` | 単位値です。[リテラル & 字句要素](#7-リテラル--字句要素)の `UnitLiteral` で定義します |
 | `(expr)` / `TupleLiteral` | 前者は括弧付きの式、後者は2要素以上のtupleです。末尾コンマを付けても `(expr,)` は許可しません |
 | `RecordLiteral` / `TypedRecordLiteral` | fieldの値を `name: expr`、既存の同名束縛を使う省略形を `name` と書きます。型名を前置する場合は、その定義とfieldの契約へ照合します |
-| `RecordUpdate` | 元の式に後置し、一つ以上の `name: expr` または `name` を指定します。`name` は `name: name` と同じです。指定した既存フィールドを置き換えた新しい値を作ります |
+| `RecordUpdate` | 先頭の `..` に元の式を書き、続けて一つ以上の `name: expr` または `name` を指定します。`name` は `name: name` と同じです。指定した既存フィールドを置き換えた新しい値を作ります |
 | `ArrayLiteral` | 0要素以上です。要素型を揃えます。生成節を含むときは `List` になります。末尾の単独の `*` は `Buffer` を指定し、各要素には通常の式だけを許します |
 
 `ListItem` の最初の2形式を[生成節](../values/expressions.md#list-items)と呼びます。生成節は要素の位置だけに書けます。`for` の反復元に続く `->` は生成節を導き、`do` や本体ブロックは通常の `ForExpr` を導きます。内側の `match` のガードとアームはその式の一部です。
 
 tuple・record・arrayの末尾コンマを許します。recordの省略形で使う名前は定義済みである必要があり、field式は記述順に評価します。
 
-`match value with { field: pattern } -> body` では `MatchArm` として波括弧を読みます。パターンの後ろに `when` や `as` を置いた場合も同じです。`handle value with handler ...` では `HandlerLiteral` を読みます。
+`match value with | { field: pattern } -> body` の波括弧は、`MatchArm` のレコードパターンです。`with` の直後の波括弧は、`|` で始まるアームをまとめる形です。`handle value with handler ...` では `HandlerLiteral` を読みます。
 
 fieldの値の評価順とABIの格納順は別です。
 
@@ -755,11 +754,11 @@ MatchAlias      ::= "as" Ident
 
 各本体の結果型とパターンの網羅性は1.2の検査対象です。部分アクティブパターンが一致しない場合は次のアームへ進みます。形と適用条件は[パターンマッチの活用](../values/patterns.md#c3-パターンマッチの活用)と[パターン](#5-パターン)を読み合わせてください。
 
-アームの別名は `when` の前に置きます。パターンで得た束縛はガードと本体から参照できます。選択肢全体に名前を付けるときは `(p | q) as name` または `name @ (p | q)` と書きます。
+アームの別名は `when` の前に置きます。パターンで得た束縛はガードと本体から参照できます。選択肢全体に名前を付けるときは `(p | q) as name` と書きます。
 
 波括弧形式は、対象式に続く `{` から対応する `}` までに、`|` で始まるアームを1個以上置きます。コンマやセミコロンをアーム間の区切りにすると構文エラーになります。アームのパターンや本体の内部では、それぞれの区切り規則に従います。入れ子のアームの所属は[制御構文](../values/expressions.md#syntax-control-flow)に従います。
 
-現行パーサーは `with` 形式のアームで先頭の `|` の省略も受理します。この入力互換性と正準記法の差はF66で扱います。
+`with` 形式でも、各アームは最初のアームを含めて `|` で始めます。
 
 **旧guard表記。** 正準のキーワードは `when` です。D005当初は `if` をwarning付きの互換入力としましたが、現行profile 5とparserはその形を構文拒否します。旧案内は履歴として残し、現在もwarningだけで使えるとは読みません。条件分岐の `if` は別の構文です。
 
@@ -852,17 +851,15 @@ frontendの受理、型付きABI情報の保持、LLVMのpre/post検証、object
 **無名関数。** `Lambda` は関数の値を作る形です。作成と、本体の呼出しを区別してください。
 
 ```ebnf
-Lambda          ::= BarLambdaHead [RetType] Expr
+Lambda          ::= BarLambdaHead Expr
                   | "fn" "(" LambdaParams? ")" [RetType] FnBody
 BarLambdaHead   ::= "||" | "|" [BarParams] "|"
-BarParams       ::= BarParam { "," BarParam } [","]
-BarParam        ::= Pattern [":" BarParamType]
-BarParamType    ::= Type
+BarParams       ::= Pattern { "," Pattern } [","]
 LambdaParams    ::= LambdaParam { "," LambdaParam } [","]
 LambdaParam     ::= Pattern [":" Type]
 ```
 
-引数は0個以上で、縦棒形式で引数が0個の場合は `|| body` と書きます。`BarParamType` では区切り文字の外側に出た縦棒が仮引数列を閉じます。ラムダの仮引数に外部ラベルと既定式はありません。正準言語プロファイル7では旧 `fn(...) => 式` を診断し、`=` または直接のブロックを案内します。
+引数は0個以上で、縦棒形式で引数が0個の場合は `|| body` と書きます。縦棒形式には型注釈と戻り値型を書けません。型を書くときは `fn(...)` を使います。ラムダの仮引数に外部ラベルと既定式はありません。正準言語プロファイル7では旧 `fn(...) => 式` を診断し、`=` または直接のブロックを案内します。
 
 通常完了する本体の値が返却値になり、明示した戻り値型には本体を整合させます。引数のパターン分解・外側の字句スコープにある束縛の捕捉は[無名関数（ラムダ）](../values/expressions.md#c5-無名関数ラムダ)と1.2に従います。
 
@@ -900,7 +897,6 @@ Pattern         ::= OrPattern
 OrPattern       ::= BindingPattern { "|" BindingPattern }
 BindingPattern  ::= BindingPrimary
                   | BindingPrimary "as" Ident
-                  | Ident "@" BindingPrimary
 BindingPrimary  ::= WildcardPattern
                   | PatternLiteral
                   | NamePattern
@@ -916,7 +912,7 @@ BindingPrimary  ::= WildcardPattern
 
 単独の名前は、先頭の大小文字にかかわらず対応する値を束縛します。`_`は値を無視します。
 
-`pat as name`と`name @ pat`は、内側の分解による束縛に加え、照合した値全体へ名前を付ける形です。
+`pat as name`は、内側の分解による束縛に加え、照合した値全体へ名前を付ける形です。
 
 ここで定める別名はパターン内の束縛です。アーム全体の別名、ガードからの可視性、照合対象との型の一致は[式](#4-式)の `match` と、実行台帳の F49・F118 を参照してください。 実行台帳のF49・F118
 
@@ -992,7 +988,7 @@ PrimaryType     ::= SimpleType | ProjectionType | GroupedType | TupleType
 GroupedType     ::= "(" Type ")"
 RefType         ::= "&" [BorrowMode] TypeAtom
 RefFnType       ::= "&" [BorrowMode] (FnType | RefFnType)
-BorrowMode      ::= "write" | "mut"
+BorrowMode      ::= "write"
 ```
 
 矢印型は右結合です。
@@ -1011,8 +1007,6 @@ BorrowMode      ::= "write" | "mut"
 | `A \| B -> C` | `A \| (B -> C)` |
 | `(A -> B) \| C` | 関数型と `C` を列挙 |
 | `(A \| B) -> C` | `A \| B` を引数型とする関数型 |
-
-縦棒ラムダの仮引数型では、括弧の外の最初の縦棒で仮引数列を閉じます。型の和を記述する場合は `|x: (int | int)| x` のように括弧でまとめます。
 
 **名前・型引数・関連型。** `SimpleType`は型名と、必要なら型引数を表します。
 
@@ -1080,7 +1074,7 @@ SliceTarget     ::= "[" Type "]"
 | `[T; N]`、`T[N]` | 同じ要素型と固定長。`N` には `ArrayLength` を使う |
 | `List<T>` | 型 `T` の要素を持つ所有列 |
 | `&T[]` / `&write T[]`、`&[T]` / `&write [T]` | 型 `T` の要素が並ぶ区間を借用する |
-| `&T` / `&write T` | 所有権を移さずアクセスする参照。`&write T` と `&mut T` は同じ可変借用型 |
+| `&T` / `&write T` | 所有権を移さずアクセスする参照。`&write T` は可変借用型 |
 
 連続する後置寸法は左から外側、内側の順に読みます。`T[A][B]` は `[[T; B]; A]`、`(T[A])[B]` は `[[T; A]; B]` です。後置部は借用、矢印、型の `|` より強く結合します。`&T[N]` は `&[T; N]`、`(&T)[N]` は `[&T; N]` です。
 

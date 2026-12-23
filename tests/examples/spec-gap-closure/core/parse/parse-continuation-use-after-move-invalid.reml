@@ -2,7 +2,7 @@ module SpecGapClosure.Core.Parse.ContinuationUseAfterMoveInvalid
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let pending = Parse.stream.run_stream(
     Parse.string("abc"),
     Parse.stream.feeder("a", false),

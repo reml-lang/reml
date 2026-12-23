@@ -2,4 +2,4 @@ module Spec.Matrix.S1_1.C1.FnBodyExpr
 
 use std.errors
 
-fn main() -> Int = 40 + 2
+fn main() -> int = 40 + 2

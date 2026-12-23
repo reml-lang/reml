@@ -2,7 +2,7 @@ module Runtime.Smoke.P30OrdinaryToolsAssertEqMismatch
 
 use std.tools.test as Test
 
-fn main() -> Int {
+fn main() -> int {
   match Test.assert_eq(
     { value: 7, labels: ["actual"] },
     { value: 8, labels: ["expected"] },

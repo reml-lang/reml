@@ -18,7 +18,7 @@ use std::{
 };
 use tempfile::tempdir;
 fn prepare(root: &Path) {
-    let parsed = ParserDriver::parse("pub trait External<T> { fn run(value: T) -> Int64; }\nfn dependency_answer() -> Int64 { 42 }\nimpl<T> External<T> for T { fn run(value: T) -> Int64 = dependency_answer() }");
+    let parsed = ParserDriver::parse("pub trait External<T> { fn run(value: T) -> i64; }\nfn dependency_answer() -> i64 { 42 }\nimpl<T> External<T> for T { fn run(value: T) -> i64 = dependency_answer() }");
     let module = parsed.value.as_ref().unwrap();
     let report = TypecheckDriver::infer_module(Some(module), &TypecheckConfig::default());
     assert!(report.is_success());
@@ -71,7 +71,7 @@ fn prepare(root: &Path) {
     fs::write(
         root.join("main.reml"),
         "use package(Dependency).packages.external.External\n\
-         fn main() -> Int64 { External.run(0) }",
+         fn main() -> i64 { External.run(0) }",
     )
     .unwrap();
 }
@@ -119,7 +119,7 @@ fn packaged_io_borrow_tracks_which_tuple_field_leaves_the_scope() {
     .unwrap();
     fs::write(
         root.join("provider.reml"),
-        "module ReaderHelpers\npub fn pair(reader: Reader) -> (Reader, Int) = (reader, 42)\n",
+        "module ReaderHelpers\npub fn pair(reader: Reader) -> (Reader, int) = (reader, 42)\n",
     )
     .unwrap();
     let published = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))
@@ -165,7 +165,7 @@ fn packaged_io_borrow_tracks_which_tuple_field_leaves_the_scope() {
         }],
     };
     fs::write(root.join("lock.json"), serde_json::to_vec(&lock).unwrap()).unwrap();
-    for (ty, selected) in [("Int", "count"), ("Reader", "borrowed")] {
+    for (ty, selected) in [("int", "count"), ("Reader", "borrowed")] {
         fs::write(
             root.join("main.reml"),
             format!(
@@ -178,9 +178,9 @@ fn packaged_io_borrow_tracks_which_tuple_field_leaves_the_scope() {
         .unwrap();
         let output = run(root, &[]);
         let stdout = String::from_utf8_lossy(&output.stdout);
-        assert_eq!(output.status.success(), ty == "Int", "{stdout}");
-        assert_eq!(root.join("mir.json").exists(), ty == "Int");
-        if ty == "Int" {
+        assert_eq!(output.status.success(), ty == "int", "{stdout}");
+        assert_eq!(root.join("mir.json").exists(), ty == "int");
+        if ty == "int" {
             fs::remove_file(root.join("mir.json")).unwrap();
         } else {
             assert!(
@@ -228,8 +228,8 @@ fn locked_dependency_overlap_reports_both_implementations_before_publishing_mir(
     let root = tempdir().unwrap();
     prepare(root.path());
     let local_impl = "use package(Dependency).packages.external.External\n\
-        type Owned = new Int64\n\
-        impl External<Owned> for Owned { fn run(value: Owned) -> Int64 = 7 }\n";
+        type Owned = new i64\n\
+        impl External<Owned> for Owned { fn run(value: Owned) -> i64 = 7 }\n";
     for additional_source in [false, true] {
         let options = if additional_source {
             fs::write(
@@ -239,14 +239,14 @@ fn locked_dependency_overlap_reports_both_implementations_before_publishing_mir(
             .unwrap();
             fs::write(
                 root.path().join("main.reml"),
-                "module app.main\nfn main() -> Int64 = 42\n",
+                "module app.main\nfn main() -> i64 = 42\n",
             )
             .unwrap();
             &["--source-module", "providers.reml"][..]
         } else {
             fs::write(
                 root.path().join("main.reml"),
-                format!("module app.main\n{local_impl}fn main() -> Int64 = 42\n"),
+                format!("module app.main\n{local_impl}fn main() -> i64 = 42\n"),
             )
             .unwrap();
             &[][..]
@@ -342,15 +342,15 @@ fn package_imports_link_same_named_public_functions_to_their_locked_definitions(
     };
     for (name, alias, checksum, value) in [("left", "Left", "a", 33), ("right", "Right", "b", 9)] {
         let mut source = format!(
-            "module api\npub fn answer() -> Int = {value}\npub fn add(base: Int, extra: Int = 2) -> Int = base + extra\nfn hidden() -> Int = 100\npub fn with_private_default(value: Int = hidden()) -> Int = value\npub fn with_dependent_default(base: Int, extra: Int = base + 2) -> Int = extra\n"
+            "module api\npub fn answer() -> int = {value}\npub fn add(base: int, extra: int = 2) -> int = base + extra\nfn hidden() -> int = 100\npub fn with_private_default(value: int = hidden()) -> int = value\npub fn with_dependent_default(base: int, extra: int = base + 2) -> int = extra\n"
         );
         if name == "left" {
             source.push_str(
                 r#"
-pub trait Score<T> { fn score(value: T) -> Int }
-impl Score<Int> for Int { fn score(value: Int) -> Int = value + 2 }
-impl Score<Str> for Str { fn score(value: Str) -> Int = 42 }
-pub fn measure<T>(input: T, value: Int = Score.score(input)) -> Int where Score<T> = value
+pub trait Score<T> { fn score(value: T) -> int }
+impl Score<int> for int { fn score(value: int) -> int = value + 2 }
+impl Score<string> for string { fn score(value: string) -> int = 42 }
+pub fn measure<T>(input: T, value: int = Score.score(input)) -> int where T: Score = value
 "#,
             );
         }
@@ -434,7 +434,7 @@ pub fn measure<T>(input: T, value: Int = Score.score(input)) -> Int where Score<
     let consumer = concat!(
         "use package(Left).api.{answer as from_left, add}\n",
         "use package(Right).api as RightApi\n",
-        "fn main() -> Int = add(base: from_left()) + RightApi.answer() - 2",
+        "fn main() -> int = add(base: from_left()) + RightApi.answer() - 2",
     );
     let code = [
         "--trait-code-artifact",
@@ -455,7 +455,7 @@ pub fn measure<T>(input: T, value: Int = Score.score(input)) -> Int where Score<
         concat!(
             "module local.helper\n",
             "use package(Right).api.answer as dependency_answer\n",
-            "pub fn answer() -> Int = dependency_answer()\n",
+            "pub fn answer() -> int = dependency_answer()\n",
         ),
     )
     .unwrap();
@@ -465,7 +465,7 @@ pub fn measure<T>(input: T, value: Int = Score.score(input)) -> Int where Score<
         "use package.local.helper.answer as own\n",
         "use package(Left).api.answer as dependency\n",
         "use std.collections.list as List\n",
-        "fn main() -> Int = if List.is_empty(List.singleton(1)) { 0 } else { own() + dependency() }",
+        "fn main() -> int = if List.is_empty(List.singleton(1)) { 0 } else { own() + dependency() }",
     ), "mixed.mir", &with_source);
     assert!(mixed.status.success(), "{mixed:?}");
     let data = fs::read(root.path().join("mixed.mir")).unwrap();
@@ -475,7 +475,7 @@ pub fn measure<T>(input: T, value: Int = Score.score(input)) -> Int where Score<
     assert_eq!(result.value.as_deref(), Some("42"));
 
     let output = run(
-        "use package(Left).api.hidden\nfn main() -> Int = 0",
+        "use package(Left).api.hidden\nfn main() -> int = 0",
         "rejected.mir",
         &code,
     );
@@ -486,8 +486,8 @@ pub fn measure<T>(input: T, value: Int = Score.score(input)) -> Int where Score<
     let private_default = run(
         concat!(
             "use package(Left).api.{with_private_default, with_dependent_default}\n",
-            "fn hidden() -> Int = 7\n",
-            "fn main() -> Int = with_private_default() + with_private_default(value: 2) + with_dependent_default(40)",
+            "fn hidden() -> int = 7\n",
+            "fn main() -> int = with_private_default() + with_private_default(value: 2) + with_dependent_default(40)",
         ),
         "private-default.mir",
         &code,
@@ -506,8 +506,8 @@ pub fn measure<T>(input: T, value: Int = Score.score(input)) -> Int where Score<
     let generic_default = run(
         concat!(
             "use package(Left).api.measure\n",
-            "fn forward<T>(input: T) -> Int where Score<T> = measure(input)\n",
-            "fn main() -> Int = forward(40) + measure(\"text\") - 42",
+            "fn forward<T>(input: T) -> int where T: Score = measure(input)\n",
+            "fn main() -> int = forward(40) + measure(\"text\") - 42",
         ),
         "generic-default.mir",
         &code,

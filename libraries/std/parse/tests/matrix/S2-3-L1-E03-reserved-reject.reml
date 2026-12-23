@@ -6,7 +6,7 @@ let sc: Parser<()> =
   Lex.whitespace()
     |> Parse.skip_many
 
-fn kw(text: Str) -> Parser<()> {
+fn kw(text: string) -> Parser<()> {
   Lex.keyword(sc, text)
     |> map_with(|_| ())
 }
@@ -29,21 +29,21 @@ let parser =
     )
   )
 
-fn parse_ok(input: Str) -> Bool {
+fn parse_ok(input: string) -> bool {
   let result = Parse.run(parser, input, Parse.run_config.default())
   match result.value with
     | Some(_) -> true
     | Option.None -> false
 }
 
-fn parse_reject(input: Str) -> Bool {
+fn parse_reject(input: string) -> bool {
   let result = Parse.run(parser, input, Parse.run_config.default())
   match result.value with
     | Some(_) -> false
     | Option.None -> true
 }
 
-fn main() -> Str {
+fn main() -> string {
   let ok = parse_ok("alpha") && parse_reject("let")
   if ok then "ok" else "error"
 }

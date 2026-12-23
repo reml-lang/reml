@@ -9,14 +9,14 @@ type PlatformInfo = {
   os: OS,
   arch: Architecture,
   family: TargetFamily,
-  variant: Option<Str>,
-  features: List<Str>,
+  variant: Option<string>,
+  features: List<string>,
   runtime_capabilities: List<RuntimeCapability>,
   target_capabilities: List<TargetCapability>,
-  profile_id: Option<Str>,
-  triple: Option<Str>,
-  stdlib_version: Option<Str>,
-  runtime_revision: Option<Str>,
+  profile_id: Option<string>,
+  triple: Option<string>,
+  stdlib_version: Option<string>,
+  runtime_revision: Option<string>,
 }
 
 type OS =
@@ -25,7 +25,7 @@ type OS =
   | MacOS
   | FreeBSD
   | Wasm
-  | Other(Str)
+  | Other(string)
 
 type Architecture =
   | X64
@@ -34,13 +34,13 @@ type Architecture =
   | ARM
   | WASM32
   | RISCV64
-  | Other(Str)
+  | Other(string)
 
 type TargetFamily =
   | Unix
   | Windows
   | Wasm
-  | Other(Str)
+  | Other(string)
 
 type RuntimeCapability =
   | SIMD
@@ -70,10 +70,10 @@ fn platform_info() -> PlatformInfo = {
 fn platform_capabilities() -> List<RuntimeCapability> = platform_info().runtime_capabilities
 fn target_capabilities() -> List<TargetCapability> = platform_info().target_capabilities
 
-fn has_target_capability(cap: TargetCapability) -> Bool =
+fn has_target_capability(cap: TargetCapability) -> bool =
   true
 
-fn main() -> Bool {
+fn main() -> bool {
   let _ = platform_capabilities()
   let _ = target_capabilities()
   has_target_capability(UnicodeNfc)

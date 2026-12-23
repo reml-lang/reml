@@ -22,22 +22,22 @@ fn StdList.push_front<T>(list: List<T>, value: T) -> List<T> =
 
 fn StdList.map<T, U>(list: List<T>, f: (T) -> U) -> List<U> =
   match list with
-    Cons(head, tail) -> Cons(f(head), StdList.map(tail, f))
-    List.Nil -> Nil
+    | Cons(head, tail) -> Cons(f(head), StdList.map(tail, f))
+    | List.Nil -> Nil
 
 fn StdList.fold<T, S>(list: List<T>, init: S, f: (S, T) -> S) -> S =
   match list with
-    Cons(head, tail) -> StdList.fold(tail, f(init, head), f)
-    List.Nil -> init
+    | Cons(head, tail) -> StdList.fold(tail, f(init, head), f)
+    | List.Nil -> init
 
 fn List.to_iter<T>(list: List<T>) -> Iter<T> = Iter(list)
 
-fn add(acc: Int, x: Int) -> Int = acc + x
+fn add(acc: int, x: int) -> int = acc + x
 
-fn sum(value: List<Int>) -> Int =
+fn sum(value: List<int>) -> int =
   StdList.fold(value, 0, add)
 
-fn main() -> Int {
+fn main() -> int {
   let items = StdList.empty()
     |> StdList.push_front(3)
     |> StdList.push_front(2)

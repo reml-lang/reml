@@ -743,7 +743,7 @@ fn time_signature(path: &str) -> Signature {
             }
         } else if path == "std.time.testing.advance" {
             EffectSet {
-                effects: vec!["mut".into()],
+                effects: vec!["write".into()],
                 open_row: None,
             }
         } else {

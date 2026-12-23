@@ -1,16 +1,16 @@
 module Runtime.Smoke.P50MathPortableSecond
 
-fn exponential(value: Float) -> Float = std.math.exp(value)
-fn logarithm(value: Float, base: Float) -> Result<Float, DomainError> =
+fn exponential(value: float) -> float = std.math.exp(value)
+fn logarithm(value: float, base: float) -> Result<float, DomainError> =
   std.math.log(value, base)
-fn maximum(left: Int, right: Int) -> Int = std.math.max(left, right)
-fn minimum(left: UInt, right: UInt) -> UInt = std.math.min(left, right)
-fn float_power(base: Float, exponent: Float) -> Float = std.math.pow(base, exponent)
-fn int_power(base: Int, exponent: Int) -> Int = std.math.pow(base, exponent)
-fn saturating_add(left: Int, right: Int) -> Int = std.math.saturating.add(left, right)
-fn saturating_sub(left: UInt, right: UInt) -> UInt = std.math.saturating.sub(left, right)
-fn number_sign(value: Float) -> Ordering = std.math.sign(value)
+fn maximum(left: int, right: int) -> int = std.math.max(left, right)
+fn minimum(left: uint, right: uint) -> uint = std.math.min(left, right)
+fn float_power(base: float, exponent: float) -> float = std.math.pow(base, exponent)
+fn int_power(base: int, exponent: int) -> int = std.math.pow(base, exponent)
+fn saturating_add(left: int, right: int) -> int = std.math.saturating.add(left, right)
+fn saturating_sub(left: uint, right: uint) -> uint = std.math.saturating.sub(left, right)
+fn number_sign(value: float) -> Ordering = std.math.sign(value)
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

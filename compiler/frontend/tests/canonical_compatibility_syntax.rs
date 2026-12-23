@@ -20,7 +20,7 @@ fn canonical_spellings_parse() {
     for source in [
         "fn update() = { var current = 0; current = 1; current }",
         "fn make() = { legacy: 1, canonical: 2 }",
-        "fn positive(value: Int) -> Int = match value with | n when n > 0 -> n | _ -> 0",
+        "fn positive(value: int) -> int = match value with | n when n > 0 -> n | _ -> 0",
         "fn emit() !{audit} = perform Audit(\"event\")",
     ] {
         let parsed = ParserDriver::parse(source);
@@ -36,7 +36,7 @@ fn canonical_spellings_parse() {
 fn retired_token_spellings_are_rejected() {
     for source in [
         "fn f() = do Console.log(\"x\")",
-        "fn f(x: Int) = match x with | n if n > 0 -> n | _ -> 0",
+        "fn f(x: int) = match x with | n if n > 0 -> n | _ -> 0",
         "fn f() = { var x = 0; x := 1; x }",
         "fn f() = Named { value = 1 }",
     ] {
@@ -66,8 +66,8 @@ fn retired_builtin_type_spellings_do_not_publish_mir() {
 #[test]
 fn retired_attribute_aliases_are_rejected() {
     for source in [
-        r#"extern "C" { @calling_convention("c") @link_name("f") fn f() -> Int; }"#,
-        r#"extern "C" { @ffi_link_name("f") fn f() -> Int; }"#,
+        r#"extern "C" { @calling_convention("c") @link_name("f") fn f() -> int; }"#,
+        r#"extern "C" { @ffi_link_name("f") fn f() -> int; }"#,
         r#"@dsl_export(capabilities: ["io"]) fn f() = 0"#,
     ] {
         let parsed = ParserDriver::parse(source);

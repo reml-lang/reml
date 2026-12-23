@@ -15,7 +15,7 @@ macro_rules! compare {
     }};
 }
 fn artifact() -> reml_contracts::trait_environment::TraitEnvironmentArtifact {
-    let source = "pub trait Show<T> { fn show(value: T) -> Int64; }\nimpl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\n";
+    let source = "pub trait Show<T> { fn show(value: T) -> i64; }\nimpl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\n";
     let config = reml_syntax::parser::RunConfig::default();
     let module = ParserDriver::parse_with_options_and_run_config(
         source,
@@ -52,7 +52,7 @@ fn store(source: &str) -> LspServerState {
 }
 #[test]
 fn trait_query_impl_items_spans_order_and_allocations_match_original() {
-    let source="trait Show<T> { fn show(value: T) -> Int64; }\nimpl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\n";
+    let source="trait Show<T> { fn show(value: T) -> i64; }\nimpl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\n";
     let mut module = ParserDriver::parse(source).value.unwrap();
     assert!(module
         .decls
@@ -258,7 +258,7 @@ fn dependency_implementation_resolves_the_imported_path() {
         ("", "Dep.Show.show(42)", false),
         ("", "Dep::Show::show(42)", false),
     ] {
-        let source = format!("{import}\nfn main() -> Int64 {{ {expression} }}\n");
+        let source = format!("{import}\nfn main() -> i64 {{ {expression} }}\n");
         let parsed = ParserDriver::parse(&source);
         let line = source.lines().nth(1).unwrap();
         let character = line.rfind('(').unwrap() - 1;
@@ -304,10 +304,10 @@ fn response(state: &LspServerState, p: Option<Value>, old: bool) -> Value {
 }
 #[test]
 fn implementation_response_multi_documents_dependency_error_and_public_route_match_original() {
-    let trait_source = "trait Show<T> { fn show(value: T) -> Int64; }\n";
-    let impl_source = "impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\n";
+    let trait_source = "trait Show<T> { fn show(value: T) -> i64; }\n";
+    let impl_source = "impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\n";
     let dependency_source =
-        "use package(Dep).dependency as Api\nfn main() -> Int64 { Api.Show.show(42) }\n";
+        "use package(Dep).dependency as Api\nfn main() -> i64 { Api.Show.show(42) }\n";
     let uri = "file:///workspace/hover.reml";
     let value = artifact();
     let file = tempfile::NamedTempFile::new().unwrap();

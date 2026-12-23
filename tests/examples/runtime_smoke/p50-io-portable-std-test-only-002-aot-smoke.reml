@@ -3,7 +3,7 @@ module Runtime.Smoke.P50IoPortableStdTestOnly002Aot
 use std.io as IO
 use std.path as Path
 
-fn main() -> Int !{io, io_blocking, mut, panic, read} {
+fn main() -> int !{io, io_blocking, write, panic, read} {
   let input_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-002/runtime-fixture/input.txt"
   let created_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-002/runtime-fixture/created.txt"
   let scoped_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-portable-std-test-only-002/runtime-fixture/scoped.txt"

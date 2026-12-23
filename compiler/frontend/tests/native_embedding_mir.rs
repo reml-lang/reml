@@ -54,10 +54,10 @@ unsafe fn asm_once() -> Unit !{native, unsafe}
 
 @cfg(target_arch: "x86_64")
 @unstable("inline_asm")
-unsafe fn asm_output_once() -> Int64 !{native, unsafe}
+unsafe fn asm_output_once() -> i64 !{native, unsafe}
 {
   unsafe {
-    var output: Int64 = 0
+    var output: i64 = 0
     inline_asm("", outputs("=r": output), options("volatile"))
     output
   }
@@ -65,7 +65,7 @@ unsafe fn asm_output_once() -> Int64 !{native, unsafe}
 
 @cfg(target_arch: "x86_64")
 @unstable("inline_asm")
-unsafe fn asm_branch_once(flag: Bool) -> Unit !{native, unsafe}
+unsafe fn asm_branch_once(flag: bool) -> Unit !{native, unsafe}
 {
   unsafe {
     if flag then {
@@ -78,10 +78,10 @@ unsafe fn asm_branch_once(flag: Bool) -> Unit !{native, unsafe}
 
 @cfg(target_arch: "x86_64")
 @unstable("llvm_ir")
-unsafe fn add_once(a: Int, b: Int) -> Int !{native, unsafe}
+unsafe fn add_once(a: int, b: int) -> int !{native, unsafe}
 {
   unsafe {
-    llvm_ir!(Int) {
+    llvm_ir!(int) {
       "%0 = add i64 $0, $1",
       inputs(a, b)
     }

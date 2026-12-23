@@ -2,6 +2,6 @@ module Spec.Matrix.S2_1.F1.ParseErrorExpected
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let x =
 }

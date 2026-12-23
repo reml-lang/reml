@@ -4,12 +4,12 @@ use std.collections.map as Map
 use std.collections.table as Table
 use std.path as Path
 
-fn load_fixture() -> Result<Table<Str, Str>, Diagnostic> !{io} =
+fn load_fixture() -> Result<Table<string, string>, Diagnostic> !{io} =
   Table.load_csv(
     Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-smoke/runtime-fixture/input.csv")
   )
 
-fn main() -> Int !{io, mem, panic, read} {
+fn main() -> int !{io, mem, panic, read} {
   let _ = println("[std-canonical-collections-table-load-csv] start")
   match load_fixture() with
     | Ok(table) -> {

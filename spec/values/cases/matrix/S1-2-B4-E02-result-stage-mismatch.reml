@@ -7,7 +7,7 @@ type Result<T, E> =
   | Err(E)
 
 effect IterProbe : io {
-  operation probe : Result<Int, Int> -> Unit
+  operation probe : Result<int, int> -> Unit
 }
 
 fn main() -> Unit {

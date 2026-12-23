@@ -17,7 +17,7 @@
 説明では、概念を具体化するため次のようなsourceを想定します。
 
 ```reml
-fn main() -> Int {
+fn main() -> int {
   40 + 2
 }
 ```

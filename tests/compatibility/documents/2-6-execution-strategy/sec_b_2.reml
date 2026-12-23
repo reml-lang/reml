@@ -1,12 +1,12 @@
 type RunConfig = {
-  require_eof: Bool = false,
-  packrat: Bool = false,
+  require_eof: bool = false,
+  packrat: bool = false,
   left_recursion: "off" | "on" | "auto" = "auto",
-  trace: Bool = false,
-  merge_warnings: Bool = true,
-  legacy_result: Bool = false,
+  trace: bool = false,
+  merge_warnings: bool = true,
+  legacy_result: bool = false,
   locale: Option<Locale> = None,
   extensions: RunConfigExtensions = {}
 }
 
-type RunConfigExtensions = Map<Str, Any>
+type RunConfigExtensions = Map<string, Any>

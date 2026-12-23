@@ -1,11 +1,11 @@
 module Spec.Matrix.S3_7.H3.SchemaOperations
 use std.encode.schema as Schema
 
-type alias FieldMapping = { description: Str }
+type alias FieldMapping = { description: string }
 
-type alias MappingError = { code: Str }
+type alias MappingError = { code: string }
 
-type alias TransformError = { code: Str }
+type alias TransformError = { code: string }
 
 type Result<T, E> =
   | Ok(T)
@@ -35,7 +35,7 @@ fn union_schemas(schemas: List<Schema<Json>>) -> Schema<Json> =
 fn intersect_schemas(schemas: List<Schema<Json>>) -> Option<Schema<Json>> =
   Schema.intersect_schemas(schemas)
 
-fn project_schema(schema: Schema<Json>, fields: List<Str>) -> Schema<Json> =
+fn project_schema(schema: Schema<Json>, fields: List<string>) -> Schema<Json> =
   Schema.project_schema(schema, fields)
 
-fn main() -> Int = 0
+fn main() -> int = 0

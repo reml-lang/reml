@@ -3,15 +3,15 @@ module Runtime.Smoke.AuthoringParseCstOwnership
 use std.parse as Parse
 use std.text.pretty as Pretty
 
-fn identifier() -> Parser<Str> {
+fn identifier() -> Parser<string> {
   Parse.identifier()
 }
 
-fn keep_cst(output: CstOutput<Str>) -> CstNode {
+fn keep_cst(output: CstOutput<string>) -> CstNode {
   output.cst
 }
 
-fn main() -> Int {
+fn main() -> int {
   println("authoring parse cst ownership=start")
   let result = std.parse.cst.run_with_cst(
     identifier(),

@@ -19,16 +19,16 @@ fn eight_list_and_map_apis_accept_canonical_signatures() {
 use std.collections.list as List
 use std.collections.map as Map
 
-fn len(xs: List<Int>) -> Int { List.len(xs) }
-fn remove(xs: List<Int>, index: Int) -> Result<(Int, List<Int>), BoundsError> { List.remove(xs, index) }
-fn slice(xs: List<Int>, range: Range<Int>) -> Result<List<Int>, BoundsError> { List.slice(xs, range) }
-fn to_iter(xs: List<Int>) -> Iter<Int> { List.to_iter(xs) }
-fn keys(xs: Map<Int, String>) -> Iter<Int> { Map.keys(xs) }
-fn merge(left: Map<Int, String>, right: Map<Int, String>) -> Map<Int, String> {
+fn len(xs: List<int>) -> int { List.len(xs) }
+fn remove(xs: List<int>, index: int) -> Result<(int, List<int>), BoundsError> { List.remove(xs, index) }
+fn slice(xs: List<int>, range: Range<int>) -> Result<List<int>, BoundsError> { List.slice(xs, range) }
+fn to_iter(xs: List<int>) -> Iter<int> { List.to_iter(xs) }
+fn keys(xs: Map<int, String>) -> Iter<int> { Map.keys(xs) }
+fn merge(left: Map<int, String>, right: Map<int, String>) -> Map<int, String> {
   Map.merge(left, right, |base, delta| base)
 }
-fn remove_key(xs: Map<Int, String>) -> (Option<String>, Map<Int, String>) { Map.remove(xs, 1) }
-fn values(xs: Map<Int, String>) -> Iter<String> { Map.values(xs) }
+fn remove_key(xs: Map<int, String>) -> (Option<String>, Map<int, String>) { Map.remove(xs, 1) }
+fn values(xs: Map<int, String>) -> Iter<String> { Map.values(xs) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -39,15 +39,15 @@ fn list_and_map_apis_reject_legacy_usize_and_wrong_map_return_types() {
     for source in [
         r#"
 use std.collections.list as List
-fn bad(xs: List<Int>) -> Option<(Int, List<Int>)> { List.remove(xs, 0) }
+fn bad(xs: List<int>) -> Option<(int, List<int>)> { List.remove(xs, 0) }
 "#,
         r#"
 use std.collections.map as Map
-fn bad(xs: Map<Int, String>) -> List<Int> { Map.keys(xs) }
+fn bad(xs: Map<int, String>) -> List<int> { Map.keys(xs) }
 "#,
         r#"
 use std.collections.map as Map
-fn bad(left: Map<Int, String>, right: Map<Int, String>) -> Map<Int, String> {
+fn bad(left: Map<int, String>, right: Map<int, String>) -> Map<int, String> {
   Map.merge(left, right, |key, base, delta| base)
 }
 "#,

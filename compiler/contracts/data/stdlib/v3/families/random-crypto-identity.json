@@ -2769,7 +2769,7 @@
           },
           "effects": {
             "effects": [
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -3124,7 +3124,7 @@
           },
           "effects": {
             "effects": [
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -3195,7 +3195,7 @@
           },
           "effects": {
             "effects": [
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -3248,7 +3248,7 @@
           },
           "effects": {
             "effects": [
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -3338,7 +3338,7 @@
           },
           "effects": {
             "effects": [
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -3609,7 +3609,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "panic"
             ],
             "openRow": null
@@ -3659,7 +3659,7 @@
           },
           "effects": {
             "effects": [
-              "mut"
+              "write"
             ],
             "openRow": null
           },
@@ -3730,7 +3730,7 @@
           },
           "effects": {
             "effects": [
-              "mut"
+              "write"
             ],
             "openRow": null
           },

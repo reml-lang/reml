@@ -12,7 +12,7 @@ fn pair_parser() {
   Parse.keyword(sc, "let").then(Parse.int10())
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-then-keyword-inline-baseline] start")
   let input = "let 42"
   let baseline = Parse.run(pair_parser(), input, Parse.run_config.default())

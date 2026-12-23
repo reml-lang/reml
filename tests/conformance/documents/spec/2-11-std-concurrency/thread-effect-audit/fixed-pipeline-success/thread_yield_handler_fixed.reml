@@ -3,14 +3,14 @@ module Spec.StdConcurrency.ThreadEffectAudit.YieldHandlerFixed
 use builtin.std.errors
 
 effect Thread : fiber {
-  operation yield : Unit -> Int
+  operation yield : Unit -> int
 }
 
-fn run_yield() -> Int {
+fn run_yield() -> int {
   perform Thread::yield(())
 }
 
-fn main() -> Int {
+fn main() -> int {
   handle run_yield() with
     handler Thread {
       operation yield(_unit, resume) {

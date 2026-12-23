@@ -14,7 +14,7 @@ fn pair_parser() {
   lhs().then(Parse.int10())
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-then-direct-shape-baseline] start")
   let input = "42 7"
   let baseline = Parse.run(pair_parser(), input, Parse.run_config.default())

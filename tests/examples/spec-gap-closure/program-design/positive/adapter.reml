@@ -3,4 +3,4 @@ module Session.Adapter.Memory
 use package.Session.Domain.Session
 use package.Session.Platform.Clock
 
-fn capacity() -> Int = 32
+fn capacity() -> int = 32

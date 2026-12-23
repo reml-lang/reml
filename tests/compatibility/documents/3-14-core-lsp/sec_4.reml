@@ -5,17 +5,17 @@ pub type DeriveModel = {
   hovers: List<HoverEntry>,
 }
 
-pub type CompletionItem = { label: Str, kind: Str }
+pub type CompletionItem = { label: string, kind: string }
 
 pub type OutlineNode = {
-  name: Str,
-  kind: Str,
+  name: string,
+  kind: string,
   children: List<OutlineNode>,
 }
 
-pub type SemanticToken = { kind: Str, range: Range }
+pub type SemanticToken = { kind: string, range: Range }
 
-pub type HoverEntry = { name: Str, doc: Str }
+pub type HoverEntry = { name: string, doc: string }
 
 fn Derive.collect<T>(parser: Parser<T>) -> DeriveModel
 fn Derive.standard_capabilities(model: DeriveModel) -> LspCapabilities

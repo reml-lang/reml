@@ -2,6 +2,6 @@ module Spec.Matrix.S2_5.B5.CutReset
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let xs = [1, 2
 }

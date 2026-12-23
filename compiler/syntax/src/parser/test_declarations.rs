@@ -19,7 +19,6 @@ pub(super) fn test_header_suffix(
     if !matches!(
         after_keyword.next()?,
         TokenKind::Identifier
-            | TokenKind::KeywordMut
             | TokenKind::KeywordSelf
             | TokenKind::KeywordTest
             | TokenKind::KeywordExpect

@@ -6,13 +6,13 @@ use std.collections.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 
-type alias Key = (Int, { probe: Option<Float>, suffix: Int })
+type alias Key = (int, { probe: Option<float>, suffix: int })
 
-fn key(value: Float, suffix: Int) -> Key {
+fn key(value: float, suffix: int) -> Key {
   (7, { probe: Some(value), suffix: suffix })
 }
 
-fn representative(order: Int, value: Key) -> Int {
+fn representative(order: int, value: Key) -> int {
   let field = value.1
   let sign = match field.probe with
     | Some(probe) -> if 1.0 / probe < 0.0 then 2 else 1
@@ -20,7 +20,7 @@ fn representative(order: Int, value: Key) -> Int {
   order * 10 + sign
 }
 
-fn set_nested(nan: Float, other_nan: Float) -> Bool {
+fn set_nested(nan: float, other_nan: float) -> bool {
   let values = List.singleton(key(other_nan, 1))
     |> List.push_front(key(-0.0, 1))
     |> List.push_front(key(-0.0, 2))
@@ -41,7 +41,7 @@ fn set_nested(nan: Float, other_nan: Float) -> Bool {
     }
 }
 
-fn map_nested(nan: Float, other_nan: Float) -> Bool {
+fn map_nested(nan: float, other_nan: float) -> bool {
   let pairs = List.singleton((key(nan, 1), 7))
     |> List.push_front((key(-0.0, 1), 5))
     |> List.push_front((key(-0.0, 2), 6))
@@ -58,7 +58,7 @@ fn map_nested(nan: Float, other_nan: Float) -> Bool {
         !Map.contains_key(result.value, key(other_nan, 2))
 }
 
-fn table_nested(nan: Float, other_nan: Float) -> Bool {
+fn table_nested(nan: float, other_nan: float) -> bool {
   let table = Table.new_table()
   Table.insert(table, key(nan, 1), 8)
   Table.insert(table, key(other_nan, 1), 9)
@@ -72,10 +72,10 @@ fn table_nested(nan: Float, other_nan: Float) -> Bool {
   before && removed && !Map.contains_key(Table.freeze(table), key(other_nan, 1))
 }
 
-fn f32_keys() -> Bool {
-  let zero: Float32 = 0.0
-  let negative_zero: Float32 = -0.0
-  let one: Float32 = 1.0
+fn f32_keys() -> bool {
+  let zero: f32 = 0.0
+  let negative_zero: f32 = -0.0
+  let one: f32 = 1.0
   let inf = one / zero
   let nan = zero / zero
   let other_nan = inf - inf
@@ -89,7 +89,7 @@ fn f32_keys() -> Bool {
         Set.contains(result.value, nan) && nan != other_nan && zero == negative_zero
 }
 
-fn main() -> Int {
+fn main() -> int {
   let zero = 0.0
   let nan = zero / zero
   let inf = 1.0 / zero

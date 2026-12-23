@@ -99,33 +99,33 @@ fn official_net_reaches_native_aot_and_wasm_fails_closed() {
         r#"module Packages.Consumer
 use package(OfficialNet).official.net as Net
 
-fn set_body(request: Request, bytes: Bytes) -> Request { Net.http.body(request, bytes) }
+fn set_body(request: Request, bytes: bytes) -> Request { Net.http.body(request, bytes) }
 fn take_stream(response: Response) -> BodyReader { Net.http.body_stream(response) }
 fn make_client(options: ClientOptions) -> Result<Client, HttpError> { Net.http.client(options) }
 fn close_response(response: Response) -> Result<(), HttpError> !{net} { Net.http.close(response) }
 fn fetch(client: Client, url: Url, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} { Net.http.get(client, url, options) }
 fn fetch_json(client: Client, url: Url, options: RequestOptions) -> Result<Json, HttpError> !{net, io.async} { Net.http.get_json(client, url, options) }
-fn set_header(request: Request, name: HeaderName, value: Str) -> Request { Net.http.header(request, name, value) }
-fn add_query(request: Request, name: Str, value: Str) -> Request { Net.http.query(request, name, value) }
-fn read(response: Response, limit: UInt) -> () !{net, io.async} { let _body = Net.http.read_body(response, limit);
+fn set_header(request: Request, name: HeaderName, value: string) -> Request { Net.http.header(request, name, value) }
+fn add_query(request: Request, name: string, value: string) -> Request { Net.http.query(request, name, value) }
+fn read(response: Response, limit: uint) -> () !{net, io.async} { let _body = Net.http.read_body(response, limit);
   () }
 fn make_request(method: HttpMethod, url: Url) -> Request { Net.http.request(method, url) }
 fn send(client: Client, request: Request, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} { Net.http.send(client, request, options) }
 fn make_tls_client(options: TlsClientOptions) -> Result<TlsClient, TlsError> !{security} { Net.tls.client(options) }
 fn close_tls(stream: TlsStream) -> Result<(), TlsError> !{net} { Net.tls.close(stream) }
-fn connect_tls(client: TlsClient, stream: TcpStream, name: Str, deadline: Option<Deadline>) -> Result<TlsStream, TlsError> !{net, security} { Net.tls.connect(client, stream, name, deadline) }
-fn protocol(stream: TlsStream) -> Option<Str> { Net.tls.negotiated_protocol(stream) }
+fn connect_tls(client: TlsClient, stream: TcpStream, name: string, deadline: Option<Deadline>) -> Result<TlsStream, TlsError> !{net, security} { Net.tls.connect(client, stream, name, deadline) }
+fn protocol(stream: TlsStream) -> Option<string> { Net.tls.negotiated_protocol(stream) }
 fn certificate(stream: TlsStream) -> Result<CertificateInfo, TlsError> { Net.tls.peer_certificate(stream) }
-fn websocket_text(value: Str) -> Message { Message.Text(value) }
-fn websocket_binary(value: Bytes) -> Message { Message.Binary(value) }
+fn websocket_text(value: string) -> Message { Message.Text(value) }
+fn websocket_binary(value: bytes) -> Message { Message.Binary(value) }
 fn websocket_connect(url: Url, options: WebSocketOptions) -> Result<WebSocket, WebSocketError> { Net.websocket.connect(url, options) }
 fn websocket_send(socket: WebSocket, message: Message, cancellation: Cancellation) -> Result<(), WebSocketError> { Net.websocket.send(socket, message, cancellation) }
 fn websocket_receive(socket: WebSocket, cancellation: Cancellation) -> Result<Option<Message>, WebSocketError> { Net.websocket.receive(socket, cancellation) }
-fn websocket_ping(socket: WebSocket, payload: Bytes) -> Result<(), WebSocketError> { Net.websocket.ping(socket, payload) }
-fn websocket_close(socket: WebSocket, code: CloseCode, reason: Str) -> Result<(), WebSocketError> { Net.websocket.close(socket, code, reason) }
+fn websocket_ping(socket: WebSocket, payload: bytes) -> Result<(), WebSocketError> { Net.websocket.ping(socket, payload) }
+fn websocket_close(socket: WebSocket, code: CloseCode, reason: string) -> Result<(), WebSocketError> { Net.websocket.close(socket, code, reason) }
 fn websocket_upgrade(request: Request, options: WebSocketOptions) -> Result<(Response, WebSocket), WebSocketError> { Net.websocket.upgrade(request, options) }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 "#,
     )
     .expect("write consumer");

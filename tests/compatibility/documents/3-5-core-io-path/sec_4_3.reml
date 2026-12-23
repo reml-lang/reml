@@ -2,6 +2,6 @@ pub type PathError
 
 pub enum PathStyle = Native | Posix | Windows
 
-fn normalize_path(text: Str, style: PathStyle = Native) -> Result<Str, PathError>    // `@pure`
-fn join_paths(parts: List<Str>, style: PathStyle = Native) -> Result<Str, PathError>  // `@pure`
-fn is_absolute_str(text: Str, style: PathStyle = Native) -> Bool                      // `@pure`
+fn normalize_path(text: string, style: PathStyle = Native) -> Result<string, PathError>    // `@pure`
+fn join_paths(parts: List<string>, style: PathStyle = Native) -> Result<string, PathError>  // `@pure`
+fn is_absolute_str(text: string, style: PathStyle = Native) -> bool                      // `@pure`

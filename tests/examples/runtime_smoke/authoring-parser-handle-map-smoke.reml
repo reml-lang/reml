@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParserHandleMap
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let parser = Parse.int10().map(|value| value)
   let result = Parse.run(parser, "42", Parse.run_config.default())
   match result.value with

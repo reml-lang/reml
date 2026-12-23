@@ -5,7 +5,7 @@ fn copy_sink(value: AuditSink) -> AuditSink { let copied = value copied }
 fn copy_error(value: AuditError) -> AuditError { let copied = value copied }
 fn copy_layer(value: CompatibilityLayer) -> CompatibilityLayer { let copied = value copied }
 fn copy_compatibility(value: ConfigCompatibility) -> ConfigCompatibility { let copied = value copied }
-fn make_policy(level: AuditLevel, include_patterns: List<Str>, exclude_patterns: List<Str>, retention_days: Option<UInt>, anonymize_pii: Bool) -> AuditPolicy {
+fn make_policy(level: AuditLevel, include_patterns: List<string>, exclude_patterns: List<string>, retention_days: Option<uint>, anonymize_pii: bool) -> AuditPolicy {
   {
     level : level,
     include_patterns : include_patterns,
@@ -23,7 +23,7 @@ fn make_sink() -> AuditSink {
   |_diagnostic| { Ok(()) }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let error = copy_error(make_error())
   let sink = copy_sink(make_sink())
   let source = ConfigSource.Cli

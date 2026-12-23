@@ -19,8 +19,8 @@ trait Numeric<T> {
 }
 
 trait Floating<T> {
-  fn is_nan(self: T) -> Bool;
-  fn is_infinite(self: T) -> Bool;
+  fn is_nan(self: T) -> bool;
+  fn is_infinite(self: T) -> bool;
   fn total_cmp(self: T, other: T) -> Ordering;
 }
 
@@ -32,6 +32,6 @@ fn median<T: Numeric + PartialOrd + Clone>(iter: Iter<T>) -> Option<T> = None
 fn mode<T: Numeric + Eq + Hash + Clone>(iter: Iter<T>) -> Option<T> = None
 fn range<T: Numeric + Ord + Clone>(iter: Iter<T>) -> Option<(T, T)> = None
 
-fn main() -> Option<Int> {
+fn main() -> Option<int> {
   mean([1, 2, 3])
 }

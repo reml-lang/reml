@@ -2,9 +2,9 @@ module Spec.Matrix.S1_2.C7.RecordLiteralMismatch
 
 use std.errors
 
-type alias Point = { x: Int, y: Bool }
+type alias Point = { x: int, y: bool }
 
-fn main() -> Int {
+fn main() -> int {
   let _point: Point = { x: 1, y: 2 }
   0
 }

@@ -24,7 +24,7 @@ fn lens_state(source: &str) -> LspServerState {
 #[test]
 fn test_lenses_preserve_order_ranges_and_commands() {
     for source in [
-        "module App.Main\nfn main() -> Int64 { 0 }\n",
+        "module App.Main\nfn main() -> i64 { 0 }\n",
         "test works { expect true }",
         "",
         "fn broken(",

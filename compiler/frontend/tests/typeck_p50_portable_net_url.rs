@@ -16,7 +16,7 @@ fn check(source: &str) -> TypecheckReport {
 fn two_portable_url_apis_accept_complete_signatures() {
     let report = check(
         r#"
-fn parse_url(text: Str) -> Result<Url, UrlError> {
+fn parse_url(text: string) -> Result<Url, UrlError> {
   std.net.url.parse(text)
 }
 fn build_url(parts: UrlParts) -> Result<Url, UrlError> {
@@ -30,10 +30,10 @@ fn build_url(parts: UrlParts) -> Result<Url, UrlError> {
 #[test]
 fn portable_url_apis_reject_wrong_argument_types_and_arity() {
     for source in [
-        "fn bad(value: Int) -> Result<Url, UrlError> { std.net.url.parse(value) }",
+        "fn bad(value: int) -> Result<Url, UrlError> { std.net.url.parse(value) }",
         "fn bad() -> Result<Url, UrlError> { std.net.url.parse() }",
-        "fn bad(value: Str) -> Result<Url, UrlError> { std.net.url.build(value) }",
-        "fn bad(parts: UrlParts) -> Str { std.net.url.build(parts) }",
+        "fn bad(value: string) -> Result<Url, UrlError> { std.net.url.build(value) }",
+        "fn bad(parts: UrlParts) -> string { std.net.url.build(parts) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "must reject: {source}");
@@ -44,7 +44,7 @@ fn portable_url_apis_reject_wrong_argument_types_and_arity() {
 fn portable_url_apis_borrow_owned_inputs() {
     let report = check(
         r#"
-fn parse_twice(text: Str) -> Result<Url, UrlError> {
+fn parse_twice(text: string) -> Result<Url, UrlError> {
   let _ = std.net.url.parse(text)
   std.net.url.parse(text)
 }

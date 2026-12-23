@@ -1,4 +1,4 @@
-fn append(a: Str, b: Str) -> Str = a + b
+fn append(a: string, b: string) -> string = a + b
 fn main() -> i64 {
   defer { let _ = std.io.println("終了") }
   var message = ""

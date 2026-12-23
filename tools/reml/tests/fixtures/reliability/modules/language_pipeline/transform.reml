@@ -1,12 +1,12 @@
 module Transform
 
 pub fn normalize(
-  ast: Int,
-  symbols: Int,
-  unicode: Int,
-  recovery: Int,
-  collection: Int,
-  closure: Int,
-) -> Str {
+  ast: int,
+  symbols: int,
+  unicode: int,
+  recovery: int,
+  collection: int,
+  closure: int,
+) -> string {
   "ast={ast};symbols={symbols};unicode={unicode};recovery={recovery};collection={collection};closure={closure}\n"
 }

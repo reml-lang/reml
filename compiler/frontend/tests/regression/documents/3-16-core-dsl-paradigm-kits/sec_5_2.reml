@@ -3,7 +3,7 @@ pub type ActorSystem = {}
 pub type SupervisorSpec = {}
 
 pub type ActorDefinition<Message> = {
-  name: Str,
+  name: string,
   on_message: fn(Message) -> Result<(), ActorError>,
 }
 
@@ -16,7 +16,7 @@ pub type SupervisionBridge = {
   spec: SupervisorSpec,
 }
 
-pub type ActorError = { kind: ActorErrorKind, message: Str }
+pub type ActorError = { kind: ActorErrorKind, message: string }
 
 pub enum ActorErrorKind =
   | SpawnFailed

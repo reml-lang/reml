@@ -3,7 +3,7 @@ module Reliability.IoRoundtrip
 use std.io as IO
 use std.path as PathApi
 
-fn main() -> Int !{io, io_blocking, mut} {
+fn main() -> int !{io, io_blocking, write} {
   let path = PathApi.from_string("rrcr-io-roundtrip.txt")
   let options: FileOptions = { append: false, truncate: true, permissions: None }
   match IO.write_text_with_options(path, "Reml構文\n", options) with

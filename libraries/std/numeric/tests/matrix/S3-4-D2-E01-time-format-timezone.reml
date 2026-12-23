@@ -4,33 +4,33 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Diagnostic = { message: Str }
+type alias Diagnostic = { message: string }
 
 type alias Timestamp = {
-  seconds: Int64,
-  nanos: Int32
+  seconds: i64,
+  nanos: i32
 }
 
 type TimeFormat =
   | Rfc3339
   | Unix
-  | Custom(Str)
+  | Custom(string)
 
-fn format(ts: Timestamp, fmt: TimeFormat) -> Result<Str, Diagnostic> =
+fn format(ts: Timestamp, fmt: TimeFormat) -> Result<string, Diagnostic> =
   Ok("1970-01-01T00:00:00Z")
 
-fn parse(str: Str, fmt: TimeFormat) -> Result<Timestamp, Diagnostic> =
+fn parse(str: string, fmt: TimeFormat) -> Result<Timestamp, Diagnostic> =
   Ok({ seconds: 0, nanos: 0 })
 
 type alias Duration = {
-  seconds: Int64,
-  nanos: Int32
+  seconds: i64,
+  nanos: i32
 }
 
-type alias TimeError = { message: Str }
+type alias TimeError = { message: string }
 
 type alias Timezone = {
-  name: Str,
+  name: string,
   offset: Duration
 }
 
@@ -40,12 +40,12 @@ fn utc() -> Timezone =
 fn local() -> Result<Timezone, TimeError> =
   Ok(utc())
 
-fn timezone(name: Str) -> Result<Timezone, TimeError> =
+fn timezone(name: string) -> Result<Timezone, TimeError> =
   Ok({ name: name, offset: { seconds: 9 * 3600, nanos: 0 } })
 
 fn convert_timezone(ts: Timestamp, from: Timezone, to: Timezone) -> Result<Timestamp, TimeError> =
   Ok(ts)
 
-fn main() -> Result<Str, Diagnostic> {
+fn main() -> Result<string, Diagnostic> {
   format({ seconds: 0, nanos: 0 }, Rfc3339)
 }

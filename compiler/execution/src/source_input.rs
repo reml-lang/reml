@@ -107,7 +107,7 @@ mod tests {
     fn inline_source_identity_includes_the_logical_name_and_bytes() {
         let workspace = std::env::current_dir().expect("current directory");
         let prepared = PreparedExecutionSource::prepare(
-            CliSourceInput::Inline("fn main() -> Int { 0 }".into()),
+            CliSourceInput::Inline("fn main() -> int { 0 }".into()),
             workspace.clone(),
         )
         .expect("prepare inline source");
@@ -122,11 +122,11 @@ mod tests {
         );
         assert_eq!(
             prepared.identity().sha256.as_deref(),
-            Some("2593be66b1a34c490743c2f89ac2b401617972516c840b016050b495fd43142c")
+            Some("184a51957818b10a4997673e16b7b3f6d4c4b76b49a3bc0d2312dbcfe5de1cbd")
         );
         assert_eq!(
             prepared.inline_bytes(),
-            Some("fn main() -> Int { 0 }".as_bytes())
+            Some("fn main() -> int { 0 }".as_bytes())
         );
     }
 

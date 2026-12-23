@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringRandomCryptoIdentityThird
 use std.collections.list as ListOps
 use std.random as Random
 
-fn main() -> int !{mem, mut, panic, random, security} {
+fn main() -> int !{mem, write, panic, random, security} {
   let root = Random.seeded(42, RandomAlgorithm.Stable)
   let child = Random.split(root)
   let values = Buffer([10, 20, 30])

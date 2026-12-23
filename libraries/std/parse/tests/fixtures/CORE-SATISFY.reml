@@ -2,11 +2,11 @@ module StdParse.G3.CoreSatisfy
 
 use std.parse as Parse
 
-fn is_a(ch: Char) -> Bool {
+fn is_a(ch: char) -> bool {
   ch == 'a'
 }
 
-fn main() -> Int {
+fn main() -> int {
   let parser = Parse.satisfy(is_a).skip_r(Parse.eof())
   match Parse.run(parser, "a", Parse.run_config.default()).value with
   | Some('a') -> 0

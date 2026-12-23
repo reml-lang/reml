@@ -32,8 +32,8 @@ fn require(manifest: CapabilityManifest, id: CapabilityId, limits: ResourceLimit
 fn instantiate(manifest: CapabilityManifest) -> Result<Host, HostError> !{host}
 fn query(host: Host, id: CapabilityId) -> CapabilityStatus
 fn query_detail(host: Host, id: CapabilityId) -> CapabilityStatusDetail
-fn request(host: &mut Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> !{host}
-fn revoke(host: &mut Host, grant: CapabilityGrant) -> Result<(), HostError> !{host}
+fn request(host: &write Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> !{host}
+fn revoke(host: &write Host, grant: CapabilityGrant) -> Result<(), HostError> !{host}
 fn shutdown(host: Host) -> Result<(), HostError> !{host}
 ```
 
@@ -53,7 +53,7 @@ fn shutdown(host: Host) -> Result<(), HostError> !{host}
 
 grantは生成したhostに所属し、別hostでrevokeできない。
 
-`profile.host.capability.request` と `profile.host.capability.revoke` には、`var` で宣言した局所束縛か、既存の `&mut Host` を渡す。局所束縛は呼び出しの間だけ可変借用する。grantは取消し操作が消費する。
+`profile.host.capability.request` と `profile.host.capability.revoke` には、`var` で宣言した局所束縛か、既存の `&write Host` を渡す。局所束縛は呼び出しの間だけ可変借用する。grantは取消し操作が消費する。
 
 未revokeのgrantが残る `shutdown` は `CleanupFailed` とし、成功へ丸めない。
 
@@ -65,10 +65,10 @@ ABI 境界は、消費済みの Host や grant の再利用、二重解放、無
 
 ```reml
 fn create_loop(options: EventLoopOptions) -> EventLoop
-fn post<T: HostMessage>(event_loop: &mut EventLoop, message: T) -> Result<(), HostError> !{host}
-fn receive<T: HostMessage>(event_loop: &mut EventLoop, cancellation: Cancellation) -> Result<T, HostError> !{host, async}
-fn suspend(event_loop: &mut EventLoop) -> Result<SuspendToken, HostError> !{host}
-fn resume(event_loop: &mut EventLoop, token: SuspendToken) -> Result<(), HostError> !{host}
+fn post<T: HostMessage>(event_loop: &write EventLoop, message: T) -> Result<(), HostError> !{host}
+fn receive<T: HostMessage>(event_loop: &write EventLoop, cancellation: Cancellation) -> Result<T, HostError> !{host, async}
+fn suspend(event_loop: &write EventLoop) -> Result<SuspendToken, HostError> !{host}
+fn resume(event_loop: &write EventLoop, token: SuspendToken) -> Result<(), HostError> !{host}
 fn terminate(event_loop: EventLoop, deadline: Deadline) -> Result<(), HostError> !{host}
 ```
 
@@ -76,7 +76,7 @@ fn terminate(event_loop: EventLoop, deadline: Deadline) -> Result<(), HostError>
 
 event queueは `EventLoopOptions` が定める有限queue長と有限step数の制約に従い、step予算を必ず消費する。
 
-`create_loop` は `EventLoop` を返し、他の操作は公開の `Result` を返す。イベントループの生成には `reml-profile-host-0.1-v1` の専用ハンドルを使う。更新するイベント操作には `var` で宣言した局所束縛か、既存の `&mut EventLoop` を渡す。
+`create_loop` は `EventLoop` を返し、他の操作は公開の `Result` を返す。イベントループの生成には `reml-profile-host-0.1-v1` の専用ハンドルを使う。更新するイベント操作には `var` で宣言した局所束縛か、既存の `&write EventLoop` を渡す。
 
 失敗の分類は次のとおりである。
 

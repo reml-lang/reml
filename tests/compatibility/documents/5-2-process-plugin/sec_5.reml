@@ -1,14 +1,14 @@
 pub type ProcessError = {
   kind: ProcessErrorKind,
-  message: Str,
-  code: Option<Int32>,
+  message: string,
+  code: Option<i32>,
 }
 
 pub enum ProcessErrorKind = SpawnFailed | TimedOut | TerminatedBySignal | InvalidCommand | PermissionDenied | Unsupported
 
 pub type ThreadError = {
   kind: ThreadErrorKind,
-  message: Str,
+  message: string,
 }
 
 pub enum ThreadErrorKind = CreationFailed | JoinFailed | InvalidAffinity | Unsupported

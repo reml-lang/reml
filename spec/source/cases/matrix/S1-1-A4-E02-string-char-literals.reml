@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.A4.StringCharLiterals
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let normal = "hello\n"
   let raw = r"^\d+$"
   let raw_hash = r#"He said "hi""#

@@ -12,56 +12,56 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Manifest = { name: Str }
+type alias Manifest = { name: string }
 
 type alias Diagnostic = {
-  code: Str,
-  message: Str,
+  code: string,
+  message: string,
 }
 
 type alias AuditSink = {
-  id: Str,
+  id: string,
 }
 
 type alias ConfigCompatibilityDigest = {
-  format: Str,
-  profile: Str,
-  stage: Str,
+  format: string,
+  profile: string,
+  stage: string,
 }
 
 type alias ConfigLintContext = {
-  source: Str,
-  manifest_path: Option<Str>,
-  profile: Str,
+  source: string,
+  manifest_path: Option<string>,
+  profile: string,
   compatibility: Option<ConfigCompatibilityDigest>,
-  snapshot: Option<Str>,
+  snapshot: Option<string>,
 }
 
 type alias ConfigIssue = {
-  key_path: List<Str>,
-  feature_guard: Option<Str>,
-  schema_id: Option<Str>,
-  diff_summary: Option<Str>,
+  key_path: List<string>,
+  feature_guard: Option<string>,
+  schema_id: Option<string>,
+  diff_summary: Option<string>,
 }
 
 type alias ConfigDiagnosticExtension = {
-  source: Str,
-  manifest_path: Option<Str>,
-  key_path: List<Str>,
-  profile: Str,
+  source: string,
+  manifest_path: Option<string>,
+  key_path: List<string>,
+  profile: string,
   compatibility: Option<ConfigCompatibilityDigest>,
-  feature_guard: Option<Str>,
-  schema: Option<Str>,
-  diff: Option<Str>,
-  snapshot: Option<Str>,
+  feature_guard: Option<string>,
+  schema: Option<string>,
+  diff: Option<string>,
+  snapshot: Option<string>,
 }
 
 type alias ResolveCompatOptions = {
-  source: Str,
+  source: string,
 }
 
 type alias ResolvedConfigCompatibility = {
-  source: Str,
+  source: string,
 }
 
 fn check_manifest(manifest: Manifest) -> Result<(), Diagnostic> = Ok(())
@@ -89,4 +89,4 @@ fn config_extension_from_ctx(
   }
 
 
-fn main() -> Int = 0
+fn main() -> int = 0

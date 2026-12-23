@@ -22,7 +22,7 @@ fn json_stringify_reaches_darwin_aot_and_wasm_fails_closed() {
         r#"module Runtime.Smoke.JsonStringify
 use std.encode.json as JsonCodec
 
-fn main() -> Int {
+fn main() -> int {
   let none_text = JsonCodec.stringify(None)
   let limits = { max_depth: 32, max_input_bytes: 4096 }
   match JsonCodec.parse("[2,1]", limits) with

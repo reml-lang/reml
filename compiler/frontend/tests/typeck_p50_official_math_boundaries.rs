@@ -112,13 +112,13 @@ fn resolved_math_report(consumer: &str) -> bool {
 
 const CONSUMER: &str = r#"use package(OfficialMath).official.math as Math
 use package(OfficialMath).official.math.array as ArrayMath
-fn broadcast(left: ArrayView<Float>, right: ArrayView<Float>) -> Result<(ArrayView<Float>, ArrayView<Float>), ShapeError> { ArrayMath.broadcast(left, right) }
-fn correlation(left: ArrayView<Float>, right: ArrayView<Float>, options: StatsOptions) -> Result<Float, StatsError> { Math.correlation(left, right, options) }
-fn map(values: ArrayView<Float>, f: (Float) -> Float) -> Result<Array<Float>, StatsError> { Math.map(values, f) }
-fn mean(values: ArrayView<Float>, options: StatsOptions) -> Result<Float, StatsError> { Math.mean(values, options) }
-fn quantile(values: ArrayView<Float>, probability: Float, method: QuantileMethod) -> Result<Float, StatsError> { Math.quantile(values, probability, method) }
-fn reduce(values: ArrayView<Float>, reducer: Reducer<Float, Float>) -> Result<Float, StatsError> { Math.reduce(values, reducer) }
-fn variance(values: ArrayView<Float>, options: VarianceOptions) -> Result<Float, StatsError> { Math.variance(values, options) }
+fn broadcast(left: ArrayView<float>, right: ArrayView<float>) -> Result<(ArrayView<float>, ArrayView<float>), ShapeError> { ArrayMath.broadcast(left, right) }
+fn correlation(left: ArrayView<float>, right: ArrayView<float>, options: StatsOptions) -> Result<float, StatsError> { Math.correlation(left, right, options) }
+fn map(values: ArrayView<float>, f: (float) -> float) -> Result<Array<float>, StatsError> { Math.map(values, f) }
+fn mean(values: ArrayView<float>, options: StatsOptions) -> Result<float, StatsError> { Math.mean(values, options) }
+fn quantile(values: ArrayView<float>, probability: float, method: QuantileMethod) -> Result<float, StatsError> { Math.quantile(values, probability, method) }
+fn reduce(values: ArrayView<float>, reducer: Reducer<float, float>) -> Result<float, StatsError> { Math.reduce(values, reducer) }
+fn variance(values: ArrayView<float>, options: VarianceOptions) -> Result<float, StatsError> { Math.variance(values, options) }
 "#;
 
 #[test]
@@ -137,7 +137,7 @@ fn statistics_signatures_require_explicit_options() {
     for method in ["mean", "variance"] {
         let missing_options = format!(
             "use package(OfficialMath).official.math as Math
-fn bad(values: ArrayView<Float>) -> Result<Float, StatsError> {{ Math.{method}(values) }}
+fn bad(values: ArrayView<float>) -> Result<float, StatsError> {{ Math.{method}(values) }}
 "
         );
         assert!(!resolved_math_report(&missing_options), "{method}");
@@ -149,7 +149,7 @@ fn historical_statistics_names_do_not_resolve_as_package_members() {
     for (method, options) in [("mean", "StatsOptions"), ("variance", "VarianceOptions")] {
         let historical = format!(
             "use package(OfficialMath).official.math.array as ArrayMath
-fn bad(values: ArrayView<Float>, options: {options}) -> Result<Float, StatsError> {{ ArrayMath.{method}(values, options) }}
+fn bad(values: ArrayView<float>, options: {options}) -> Result<float, StatsError> {{ ArrayMath.{method}(values, options) }}
 "
         );
         assert!(!resolved_math_report(&historical), "{method}");

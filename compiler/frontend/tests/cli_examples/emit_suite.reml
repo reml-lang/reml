@@ -2,13 +2,13 @@
 
 use builtin.std.errors
 
-fn square(n: Int64) -> Int64 = n * n
+fn square(n: i64) -> i64 = n * n
 
-fn choose(flag: Bool, lhs: Int64, rhs: Int64) -> Int64 {
+fn choose(flag: bool, lhs: i64, rhs: i64) -> i64 {
   if flag == true then lhs else rhs
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let primary = square(3)
   let fallback = square(2)
   choose(true, primary, fallback)

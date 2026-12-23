@@ -24,15 +24,15 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn input_position_is_a_user_constructible_read_only_record() {
     let report = check(
         r#"
-fn position(byte: Int, line: Int, column: Int) -> InputPosition {
+fn position(byte: int, line: int, column: int) -> InputPosition {
   { byte = byte, line = line, column = column }
 }
-fn byte(value: InputPosition) -> Int { value.byte }
+fn byte(value: InputPosition) -> int { value.byte }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
-    let mutation = check("fn bad(value: InputPosition) !{mut} { value.line =  0 }");
+    let mutation = check("fn bad(value: InputPosition) !{write} { value.line =  0 }");
     assert!(
         codes(&mutation).contains(&"language.record.immutable_assignment"),
         "{:?}",
@@ -44,9 +44,9 @@ fn byte(value: InputPosition) -> Int { value.byte }
 fn located_allows_field_access_but_rejects_raw_literal_construction() {
     let projection = check(
         r#"
-fn value(item: Located<Str>) -> Str { item.value }
-fn span(item: Located<Str>) -> Span { item.span }
-fn synthetic(item: Located<Str>) -> Bool { item.synthetic }
+fn value(item: Located<string>) -> string { item.value }
+fn span(item: Located<string>) -> Span { item.span }
+fn synthetic(item: Located<string>) -> bool { item.synthetic }
 "#,
     );
     assert!(
@@ -56,7 +56,7 @@ fn synthetic(item: Located<Str>) -> Bool { item.synthetic }
     );
 
     let forged = check(
-        "fn bad(value: Str, span: Span) -> Located<Str> { { value = value, span = span, synthetic = false } }",
+        "fn bad(value: string, span: Span) -> Located<string> { { value = value, span = span, synthetic = false } }",
     );
     assert!(
         codes(&forged).contains(&"type.mismatch"),
@@ -69,8 +69,8 @@ fn synthetic(item: Located<Str>) -> Bool { item.synthetic }
 fn lex_diagnostic_allows_field_access_but_rejects_raw_literal_construction() {
     let projection = check(
         r#"
-fn code(value: LexDiagnostic) -> Str { value.code }
-fn message(value: LexDiagnostic) -> Str { value.message }
+fn code(value: LexDiagnostic) -> string { value.code }
+fn message(value: LexDiagnostic) -> string { value.message }
 "#,
     );
     assert!(
@@ -80,7 +80,7 @@ fn message(value: LexDiagnostic) -> Str { value.message }
     );
 
     let forged = check(
-        "fn bad(code: Str, message: Str) -> LexDiagnostic { { code = code, message = message } }",
+        "fn bad(code: string, message: string) -> LexDiagnostic { { code = code, message = message } }",
     );
     assert!(
         codes(&forged).contains(&"type.mismatch"),
@@ -111,12 +111,12 @@ fn parse_second_opaque_types_reject_raw_values_and_record_literals() {
 
 #[test]
 fn located_requires_one_type_argument() {
-    let valid = check("fn keep(value: Located<Int>) -> Located<Int> { value }");
+    let valid = check("fn keep(value: Located<int>) -> Located<int> { value }");
     assert!(valid.violations.is_empty(), "{:?}", valid.violations);
 
     for source in [
         "fn bad(value: Located) -> Located { value }",
-        "fn bad(value: Located<Int, Str>) -> Located<Int, Str> { value }",
+        "fn bad(value: Located<int, string>) -> Located<int, string> { value }",
     ] {
         assert!(!check(source).violations.is_empty(), "{source}");
     }
@@ -128,7 +128,7 @@ fn identifier_profile_factories_return_the_same_sealed_type() {
         r#"
 use std.parse as Parse
 fn keep(value: IdentifierProfile) -> IdentifierProfile { value }
-fn main() -> Int {
+fn main() -> int {
   let _ = keep(Parse.identifier_profile.unicode())
   let _ = keep(Parse.identifier_profile.ascii_compat())
   0

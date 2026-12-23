@@ -3,14 +3,14 @@ module Runtime.Smoke.AuthoringCollectionsSetLifecycle
 use std.collections.list as List
 use std.collections.set as Set
 
-fn values() -> List<Int> {
+fn values() -> List<int> {
   let items = List.empty()
   let items = List.push_back(items, 2)
   let items = List.push_back(items, 1)
   List.push_back(items, 2)
 }
 
-fn finish_early(flag: Bool) -> Int {
+fn finish_early(flag: bool) -> int {
   let original = Set.from_list(values())
   let copied = original
   if flag then {
@@ -21,7 +21,7 @@ fn finish_early(flag: Bool) -> Int {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let original = Set.from_list(values())
   let shared = original
   let updated = Set.insert(shared, 3)

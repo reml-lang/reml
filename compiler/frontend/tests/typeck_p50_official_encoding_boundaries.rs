@@ -88,7 +88,7 @@ fn resolved_package_succeeds(package_name: &str, namespace: &str, consumer: &str
 fn official_encoding_does_not_resolve_as_a_compiler_builtin() {
     for source in [
         "use package(OfficialPackage).official.archive as Archive\nfn stop(reader: ArchiveReader) -> Result<(), ArchiveError> { Archive.close(reader) }\n",
-        "use package(OfficialPackage).official.encode.mime as Mime\nfn done<W: Writer>(writer: MultipartWriter, output: &mut W) -> Result<(), MimeError> { Mime.finish(writer, output) }\n",
+        "use package(OfficialPackage).official.encode.mime as Mime\nfn done<W: Writer>(writer: MultipartWriter, output: &write W) -> Result<(), MimeError> { Mime.finish(writer, output) }\n",
     ] {
         let report = TypecheckDriver::infer_module(Some(&parse(source)), &TypecheckConfig::default());
         assert!(!report.is_success(), "package artifactなしで解決してはならない");
@@ -113,13 +113,13 @@ fn only_the_resolved_archive_package_enables_archive_apis() {
 #[test]
 fn only_the_resolved_encode_package_enables_mime_apis() {
     let mime = r#"use package(OfficialPackage).official.encode.mime as Mime
-fn done<W: Writer>(writer: MultipartWriter, output: &mut W) -> Result<(), MimeError> { Mime.finish(writer, output) }
-fn format(value: MediaType) -> Str { Mime.format_media_type(value) }
+fn done<W: Writer>(writer: MultipartWriter, output: &write W) -> Result<(), MimeError> { Mime.finish(writer, output) }
+fn format(value: MediaType) -> string { Mime.format_media_type(value) }
 fn multipart(boundary: Boundary) -> MultipartWriter { Mime.multipart(boundary) }
-fn next(reader: &mut MultipartReader) -> Result<Option<MimePartReader>, MimeError> { Mime.next_part(reader) }
-fn parse(text: Str) -> Result<MediaType, MimeError> { Mime.parse_media_type(text) }
+fn next(reader: &write MultipartReader) -> Result<Option<MimePartReader>, MimeError> { Mime.next_part(reader) }
+fn parse(text: string) -> Result<MediaType, MimeError> { Mime.parse_media_type(text) }
 fn reader<R: Reader>(input: R, boundary: Boundary, limits: MultipartLimits) -> MultipartReader { Mime.reader(input, boundary, limits) }
-fn write<W: Writer>(writer: &mut MultipartWriter, output: &mut W, part: MimePart, limits: MultipartLimits) -> Result<(), MimeError> { Mime.write_part(writer, output, part, limits) }
+fn write<W: Writer>(writer: &write MultipartWriter, output: &write W, part: MimePart, limits: MultipartLimits) -> Result<(), MimeError> { Mime.write_part(writer, output, part, limits) }
 "#;
     assert!(resolved_package_succeeds(
         "reml-official-encode",

@@ -19,15 +19,15 @@ fn collection_apis_in_slice_007_and_table_remove_accept_canonical_signatures() {
 use std.collections.set as Set
 use std.collections.table as Table
 
-fn difference(left: Set<Int>, right: Set<Int>) -> Set<Int> { Set.difference(left, right) }
-fn empty() -> Set<Int> { Set.empty() }
-fn from_list(values: List<Int>) -> Set<Int> { Set.from_list(values) }
-fn insert(set: Set<Int>, value: Int) -> Set<Int> { Set.insert(set, value) }
-fn is_empty(set: Set<Int>) -> Bool { Set.is_empty(set) }
-fn len(set: Set<Int>) -> Int { Set.len(set) }
-fn to_list(set: Set<Int>) -> List<Int> { Set.to_list(set) }
-fn table_insert(table: &mut Table<Int, Str>) -> Unit { Table.insert(table, 1, "one") }
-fn table_remove(table: &mut Table<Int, Str>) -> Option<Str> { Table.remove(table, 1) }
+fn difference(left: Set<int>, right: Set<int>) -> Set<int> { Set.difference(left, right) }
+fn empty() -> Set<int> { Set.empty() }
+fn from_list(values: List<int>) -> Set<int> { Set.from_list(values) }
+fn insert(set: Set<int>, value: int) -> Set<int> { Set.insert(set, value) }
+fn is_empty(set: Set<int>) -> bool { Set.is_empty(set) }
+fn len(set: Set<int>) -> int { Set.len(set) }
+fn to_list(set: Set<int>) -> List<int> { Set.to_list(set) }
+fn table_insert(table: &write Table<int, string>) -> Unit { Table.insert(table, 1, "one") }
+fn table_remove(table: &write Table<int, string>) -> Option<string> { Table.remove(table, 1) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -38,15 +38,15 @@ fn set_difference_and_table_updates_check_their_type_relationships() {
     for source in [
         r#"
 use std.collections.set as Set
-fn bad(left: Set<Int>, right: Set<Str>) -> Set<Int> { Set.difference(left, right) }
+fn bad(left: Set<int>, right: Set<string>) -> Set<int> { Set.difference(left, right) }
 "#,
         r#"
 use std.collections.table as Table
-fn bad(table: &mut Table<Int, Str>) -> Unit { Table.insert(table, "wrong", "one") }
+fn bad(table: &write Table<int, string>) -> Unit { Table.insert(table, "wrong", "one") }
 "#,
         r#"
 use std.collections.table as Table
-fn bad(table: &mut Table<Int, Str>) -> Option<Str> { Table.remove(table, "wrong") }
+fn bad(table: &write Table<int, string>) -> Option<string> { Table.remove(table, "wrong") }
 "#,
     ] {
         let report = check(source);
@@ -68,16 +68,16 @@ fn table_updates_and_snapshots_distinguish_read_and_mut() {
 use std.collections.table as Table
 
 fn create() -> Table<int, int> = Table.new_table()
-fn change(table: &mut Table<int, int>) -> Unit = Table.insert(table, 1, 2)
-fn remove(table: &mut Table<int, int>) -> Option<int> = Table.remove(table, 1)
+fn change(table: &write Table<int, int>) -> Unit = Table.insert(table, 1, 2)
+fn remove(table: &write Table<int, int>) -> Option<int> = Table.remove(table, 1)
 fn snapshot(table: &Table<int, int>) -> Iter<(int, int)> = Table.iter(table)
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
     for (name, effect) in [
         ("create", "mem"),
-        ("change", "mut"),
-        ("remove", "mut"),
+        ("change", "write"),
+        ("remove", "write"),
         ("snapshot", "read"),
     ] {
         let function = report

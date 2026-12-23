@@ -8,19 +8,19 @@ use builtin.std.collections.list as List
 type alias Box<T> = T
 
 type Expr =
-  | Lit(Int)
-  | Var(Str)
+  | Lit(int)
+  | Var(string)
   | Add(Box<Expr>, Box<Expr>)
   | Mul(Box<Expr>, Box<Expr>)
   | Div(Box<Expr>, Box<Expr>)
   | Get
   | Put(Box<Expr>)
-  | Fail(Str)
+  | Fail(string)
   | Choose(Box<Expr>, Box<Expr>)
 
-type Env = List<(Str, Int)>
+type Env = List<(string, int)>
 
-fn eval(expr: Expr, env: Env) -> Int =
+fn eval(expr: Expr, env: Env) -> int =
   match expr with
   | Lit(n) -> n
   | Var(name) -> 0
@@ -32,7 +32,7 @@ fn eval(expr: Expr, env: Env) -> Int =
   | Fail(msg) -> 0
   | Choose(left, right) -> eval(left, env) + eval(right, env)
 
-fn main() -> Int {
+fn main() -> int {
   let env = std.collections.list.empty()
   let arithmetic = eval(Add(Lit(1), Mul(Lit(2), Lit(3))), env)
   let divided = eval(Div(Lit(8), Lit(2)), env)

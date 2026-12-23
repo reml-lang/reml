@@ -18,7 +18,7 @@ fn json_string_accepts_its_canonical_name_and_signature() {
         r#"
 use std.encode.json as Json
 
-fn construct(value: Str) -> Json {
+fn construct(value: string) -> Json {
   Json.string(value)
 }
 "#,
@@ -46,7 +46,7 @@ fn no_shallow_encode_string_reexport_is_registered() {
         r#"
 use std.encode as Encode
 
-fn invalid(value: Str) -> Json {
+fn invalid(value: string) -> Json {
   Encode.string(value)
 }
 "#,

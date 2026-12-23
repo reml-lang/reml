@@ -2,23 +2,23 @@ module Runtime.Smoke.StdParsePrecedenceTypedFixities
 
 use std.parse as Parse
 
-fn negate(value: Int) -> Int {
+fn negate(value: int) -> int {
   0 - value
 }
 
-fn add_one(value: Int) -> Int {
+fn add_one(value: int) -> int {
   value + 1
 }
 
-fn double(value: Int) -> Int {
+fn double(value: int) -> int {
   value * 2
 }
 
-fn subtract(left: Int, right: Int) -> Int {
+fn subtract(left: int, right: int) -> int {
   left - right
 }
 
-fn main() -> Int {
+fn main() -> int {
   let atom = Parse.or(
     Parse.map(Parse.string("a"), |_| 10),
     Parse.map(Parse.string("b"), |_| 3),

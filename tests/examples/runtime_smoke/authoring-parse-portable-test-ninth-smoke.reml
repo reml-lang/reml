@@ -2,11 +2,11 @@ module Runtime.Smoke.AuthoringParsePortableTestNinth
 
 use std.parse as Parse
 
-fn has_unit(value: Option<Unit>) -> Bool {
+fn has_unit(value: Option<Unit>) -> bool {
   match value with | Some(_) -> true | Option.None -> false
 }
 
-fn has_text(value: Option<Str>, expected: Str) -> Bool {
+fn has_text(value: Option<string>, expected: string) -> bool {
   match value with | Some(value) -> value == expected | Option.None -> false
 }
 
@@ -35,7 +35,7 @@ let layout_block =
     ),
   )
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let int_auto_ok = match Parse.run_partial(Parse.int_auto(), "0xCA_FE!", config).result.value with
     | Some(pair) -> pair.0 == 16 && pair.1 == "CA_FE"

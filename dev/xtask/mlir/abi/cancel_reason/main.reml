@@ -2,7 +2,7 @@ use std.concurrency.task as Task
 
 extern "C" {
   @link_name("signal_started")
-  fn signal(value: Int64) -> Int64;
+  fn signal(value: i64) -> i64;
 }
 
 fn worker(n: i64) -> i64 {

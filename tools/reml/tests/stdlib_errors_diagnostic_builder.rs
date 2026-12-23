@@ -31,7 +31,7 @@ fn empty_audit() -> AuditEnvelope = AuditEnvelope {
   metadata: Map.empty_map(),
 }
 
-fn main() -> Int {
+fn main() -> int {
   let uuid = Diag.new_uuid()
   let spare = Diag.builder("scope release")
   let diagnostic =

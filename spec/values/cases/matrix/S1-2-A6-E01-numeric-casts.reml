@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.A6.NumericCasts
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let a = 1 + 2
   let b = 10 - 3
   let c = 2 * 4

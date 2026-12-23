@@ -1,7 +1,7 @@
   type Expr =
-    | Int(Int64)
+    | Int(i64)
     | Add(Expr, Expr)
     | Neg(Expr)
 
   type alias ByteBuffer = Buffer<u8>
-  type UserId = new { value: Int64 }
+  type UserId = new { value: i64 }

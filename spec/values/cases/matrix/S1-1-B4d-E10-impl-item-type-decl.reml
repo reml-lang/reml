@@ -6,6 +6,6 @@ impl<T> Tray<T> {
   type alias Item = T
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

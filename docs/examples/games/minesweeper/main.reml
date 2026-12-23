@@ -64,14 +64,14 @@ fn toggle(m: Model) -> Model {
   let flags = if contains(m.flags, m.cursor) then
     [for i in m.flags -> when i != m.cursor then i]
     else m.flags.push_front(m.cursor)
-  m with { flags: flags }
+  { ..m, flags: flags }
 }
 
 fn reveal(m: Model, tick: int) -> Model {
   if contains(m.flags, m.cursor) || contains(m.opened, m.cursor) then return m
   let clues =
     if List.len(m.clues) == 0 then layout(m.cursor, tick) else m.clues
-  if clues[m.cursor] < 0 then return m with { phase: Phase.Lost }
+  if clues[m.cursor] < 0 then return { ..m, phase: Phase.Lost }
 
   // 空白の隣だけを次に調べる。数字と旗に出会ったら、そこで止める。
   var opened = m.opened
@@ -90,7 +90,7 @@ fn reveal(m: Model, tick: int) -> Model {
     pending = next
   }
   let phase = if List.len(opened) == 54 then Phase.Won else Phase.Playing
-  m with { clues: clues, opened: opened, phase: phase }
+  { ..m, clues: clues, opened: opened, phase: phase }
 }
 
 fn move_cursor(cell: int, input: Game.Input<Action>) -> int {
@@ -110,7 +110,7 @@ fn update(m: Model, input: Game.Input<Action>,
   }
   if Game.pressed(input, Action.Flag) then return toggle(m)
   if Game.pressed(input, Action.Open) then return reveal(m, input.number)
-  m with { cursor: move_cursor(m.cursor, input) }
+  { ..m, cursor: move_cursor(m.cursor, input) }
 }
 
 fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {

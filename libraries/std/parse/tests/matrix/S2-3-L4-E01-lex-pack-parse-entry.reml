@@ -5,7 +5,7 @@ use std.parse as Lex
 
 type alias LexPack = {
   space: Parser<()>,
-  ident: Parser<Str>,
+  ident: Parser<string>,
 }
 
 fn lex_pack() -> LexPack {
@@ -18,14 +18,14 @@ fn lex_pack() -> LexPack {
   LexPack { space : space, ident : ident }
 }
 
-fn parse_entry(parser: Parser<()>, src: Str) -> Bool {
+fn parse_entry(parser: Parser<()>, src: string) -> bool {
   let result = Parse.run(parser, src, Parse.run_config.default())
   match result.value with
     | Some(_) -> true
     | Option.None -> false
 }
 
-fn main() -> Str {
+fn main() -> string {
   let pack = lex_pack()
   let parser =
     rule(

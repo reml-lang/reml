@@ -79,8 +79,8 @@ fn only_the_resolved_system_artifact_enables_six_apis_and_three_referenced_types
 use package(SystemProfile).profile.system.signal as Signals
 fn cancellation(subscription: SignalSubscription) -> Cancellation { Signals.cancellation(subscription) }
 fn close(subscription: SignalSubscription) -> Result<(), SignalError> { Signals.close(subscription) }
-fn receive(subscription: &mut SignalSubscription, cancellation: Cancellation) -> Result<SignalEvent, SignalError> { Signals.receive(subscription, cancellation) }
-fn restore(subscription: &mut SignalSubscription, signal: Signal) -> Result<(), SignalError> { Signals.restore(subscription, signal) }
+fn receive(subscription: &write SignalSubscription, cancellation: Cancellation) -> Result<SignalEvent, SignalError> { Signals.receive(subscription, cancellation) }
+fn restore(subscription: &write SignalSubscription, signal: Signal) -> Result<(), SignalError> { Signals.restore(subscription, signal) }
 fn subscribe(signals: Set<Signal>, options: SignalOptions) -> Result<SignalSubscription, SignalError> { Signals.subscribe(signals, options) }
 fn termination() -> Result<SignalSubscription, SignalError> { Signals.termination() }
 "#,
@@ -131,7 +131,7 @@ fn termination() -> Result<SignalSubscription, SignalError> { Signals.terminatio
 fn receive_and_subscribe_require_explicit_arguments() {
     let (artifact, lock) = resolved_profile();
     for source in [
-        "use package(SystemProfile).profile.system.signal as Signals\nfn bad(subscription: &mut SignalSubscription) -> Result<SignalEvent, SignalError> { Signals.receive(subscription) }",
+        "use package(SystemProfile).profile.system.signal as Signals\nfn bad(subscription: &write SignalSubscription) -> Result<SignalEvent, SignalError> { Signals.receive(subscription) }",
         "use package(SystemProfile).profile.system.signal as Signals\nfn bad(signals: Set<Signal>) -> Result<SignalSubscription, SignalError> { Signals.subscribe(signals) }",
     ] {
         let consumer = ParserDriver::parse(source);

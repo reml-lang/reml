@@ -15,7 +15,7 @@ fn collect_config() -> RunConfig {
   Parse.run_config.with_recovery(Parse.run_config.default(), profile)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let default_result = Parse.run(
     Parse.recover_with_default(Parse.cut(Parse.int10()), sync(), "default"),
     "x;rest",

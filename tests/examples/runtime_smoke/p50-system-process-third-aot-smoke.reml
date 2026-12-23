@@ -5,8 +5,8 @@ fn no_path() -> Option<Path> = None
 
 fn output_options() -> OutputOptions {
   {
-    max_stdout_bytes : 64 as UInt,
-    max_stderr_bytes : 64 as UInt,
+    max_stdout_bytes : 64 as uint,
+    max_stderr_bytes : 64 as uint,
     timeout : no_duration(),
   }
 }
@@ -15,7 +15,7 @@ fn stdio_options() -> StdioOptions {
   { stdin : no_path(), stdout : no_path(), stderr : no_path() }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let echo_command = std.system.process.command(std.path.from_string("/bin/echo"))
   let echo_args = std.system.process.args(echo_command, std.collections.list.to_iter(["hello"]))
   let echo_cwd = std.system.process.cwd(echo_args, std.path.from_string("/tmp"))

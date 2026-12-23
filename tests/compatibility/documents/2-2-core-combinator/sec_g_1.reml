@@ -3,8 +3,8 @@ type ParserMetaKind = Rule | Keyword | Symbol | Token
 type ParserMeta = {
   id: ParserId,
   kind: ParserMetaKind,
-  name: Str,
-  doc: Option<Str>,
+  name: string,
+  doc: Option<string>,
   children: List<ParserId>,
-  token_kind: Option<Str>,
+  token_kind: Option<string>,
 }

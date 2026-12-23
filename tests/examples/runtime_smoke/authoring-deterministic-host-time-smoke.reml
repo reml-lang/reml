@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringDeterministicHostTime
 
-fn main() -> Int {
+fn main() -> int {
   match std.time.now() with
   | Ok(timestamp) ->
       if timestamp.seconds == 1700000000 && timestamp.nanos == 0 then {

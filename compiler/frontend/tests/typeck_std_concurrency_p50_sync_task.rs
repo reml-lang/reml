@@ -25,26 +25,26 @@ use std.concurrency.task as Task
 
 fn sync_ops(
   barrier: Barrier,
-  lock: RwLock<Int>,
+  lock: RwLock<int>,
   deadline: Option<Deadline>,
-) -> Result<WriteGuard<Int>, LockError> {
-  let _: RwLock<Int> = Sync.rw_lock(42)
+) -> Result<WriteGuard<int>, LockError> {
+  let _: RwLock<int> = Sync.rw_lock(42)
   let _: Result<Semaphore, LockError> = Sync.semaphore(4)
-  let _: Result<Int, LockError> = Sync.wait(barrier, deadline)
+  let _: Result<int, LockError> = Sync.wait(barrier, deadline)
   Sync.write(lock, deadline)
 }
 
 fn task_ops(
-  task: Task<Int>,
+  task: Task<int>,
   scope: TaskScope,
-  tasks: List<Task<Int>>,
+  tasks: List<Task<int>>,
   cancellation: Cancellation,
   deadline: Deadline,
   reason: CancelReason,
-) -> Result<Int, AsyncError> {
+) -> Result<int, AsyncError> {
   let _: () = Task.cancel(task, reason)
   let _: Cancellation = Task.cancellation(scope)
-  let _: Result<Int, AsyncError> = Task.race(tasks, cancellation)
+  let _: Result<int, AsyncError> = Task.race(tasks, cancellation)
   Task.with_deadline(deadline, |_| Ok(7))
 }
 "#,
@@ -72,10 +72,10 @@ fn generic_copy_checks_concrete_sync_ownership() {
 fn duplicate<T>(value: T) -> (T, T) { (value, value) }
 fn copy_through<T>(value: T) -> (T, T) { duplicate(value) }
 fn apply<T>(operation: (T) -> (T, T), value: T) -> (T, T) { operation(value) }
-fn choose<T>(left: Bool, value: T) -> T { if left { value } else { value } }
+fn choose<T>(left: bool, value: T) -> T { if left { value } else { value } }
 "#;
     let ordinary = typecheck(&format!(
-        "{generic_functions}\nfn copies() -> (Int, Int) {{ apply(duplicate, 1) }}\n\
+        "{generic_functions}\nfn copies() -> (int, int) {{ apply(duplicate, 1) }}\n\
          fn moves(value: Permit) -> Permit {{ choose(true, value) }}"
     ));
     assert!(ordinary.is_empty(), "violations: {ordinary:?}");
@@ -104,9 +104,9 @@ fn choose<T>(left: Bool, value: T) -> T { if left { value } else { value } }
 #[test]
 fn match_patterns_commit_sync_ownership_once() {
     let definitions =
-        "enum Holder = Full(Permit) | Empty\nfn consume(_permit: Permit) -> Bool { false }\n";
+        "enum Holder = Full(Permit) | Empty\nfn consume(_permit: Permit) -> bool { false }\n";
     let valid = typecheck(&format!(
-        "{definitions}fn check(value: Holder, selected: Bool) -> Bool {{\n\
+        "{definitions}fn check(value: Holder, selected: bool) -> bool {{\n\
          match value with\n | Full(item) when selected -> true\n | Full(item) -> consume(item)\n | _ -> false\n}}"
     ));
     assert!(valid.is_empty(), "violations: {valid:?}");
@@ -116,12 +116,12 @@ fn match_patterns_commit_sync_ownership_once() {
             "ownership.unique.pattern_guard_moves:",
         ),
         (
-            "whole @ Full(item)",
+            "Full(item) as whole",
             "ownership.unique.overlapping_pattern:",
         ),
     ] {
         let source = format!(
-            "{definitions}fn check(value: Holder) -> Bool {{\n\
+            "{definitions}fn check(value: Holder) -> bool {{\n\
              match value with\n | {arm} -> true\n | _ -> false\n}}"
         );
         let violations = typecheck(&source);

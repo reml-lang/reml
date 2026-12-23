@@ -247,14 +247,14 @@ fn outcome(input: &str, tokens: &[(TokenKind, Range<usize>)], before: bool) -> O
 }
 #[test]
 fn handler_grammar_preserves_entry_kinds_arguments_and_error_spans() {
-    for input in ["handle 1 with handler demo{operation get(x:Int=1){x} return result{result}}","handle 1 handler demo{return x{x}}","handle 1 with handler demo{operation get(){1}}","handle 1 with handler demo{operation get(x,){1}}","handle 1 with handler demo{operation spawn(){1} operation join(x){x} operation yield(){1}}","handle あ with handler 名{return 結果{結果}}","handle 1 with handler demo{@tag operation get(x){x}}","handle 1 with handler demo{}","handle 1 with handler demo{operation get(x:){x}}","handle 1 with handler demo{operation get(x=){x}}","handle 1 with handler demo{operation get(,){x}}","handle 1 with handler demo{operation get(x){x}","handle 1 with handler demo{return {x}}","handle 1 with handler demo{return x x}","handle 1 with handler demo{operation get x {x}}","handle 1 with handler demo{operation get(x y){x}}","handle 1 with handler demo{operation get(x){1} return r{r} operation get(){2}}","handle 1 with handler demo{operation get(x:Int,y:Int=1,){x}}","handle 1 with","handle"]{
+    for input in ["handle 1 with handler demo{operation get(x:int=1){x} return result{result}}","handle 1 handler demo{return x{x}}","handle 1 with handler demo{operation get(){1}}","handle 1 with handler demo{operation get(x,){1}}","handle 1 with handler demo{operation spawn(){1} operation join(x){x} operation yield(){1}}","handle あ with handler 名{return 結果{結果}}","handle 1 with handler demo{@tag operation get(x){x}}","handle 1 with handler demo{}","handle 1 with handler demo{operation get(x:){x}}","handle 1 with handler demo{operation get(x=){x}}","handle 1 with handler demo{operation get(,){x}}","handle 1 with handler demo{operation get(x){x}","handle 1 with handler demo{return {x}}","handle 1 with handler demo{return x x}","handle 1 with handler demo{operation get x {x}}","handle 1 with handler demo{operation get(x y){x}}","handle 1 with handler demo{operation get(x){1} return r{r} operation get(){2}}","handle 1 with handler demo{operation get(x:int,y:int=1,){x}}","handle 1 with","handle"]{
   let tokens=token_stream(input);assert_eq!(outcome(input,&tokens,false),outcome(input,&tokens,true),"{input}");for n in 0..=tokens.len(){assert_eq!(outcome(input,&tokens[..n],false),outcome(input,&tokens[..n],true),"{input} prefix {n}");for tag in [TokenKind::Identifier,TokenKind::KeywordOperation,TokenKind::RParen,TokenKind::RBrace,TokenKind::Unknown]{let mut altered=tokens[..n].to_vec();altered.push((tag,input.len()..input.len()));assert_eq!(outcome(input,&altered,false),outcome(input,&altered,true),"{input} altered {n} {tag:?}");}}
  }
 }
 #[test]
 fn handler_ast_preserves_optional_with_entries_target_and_spans() {
     for input in [
-        "handle 1 with handler demo{operation get(x:Int=1){x} return result{result}}",
+        "handle 1 with handler demo{operation get(x:int=1){x} return result{result}}",
         "handle 1 handler demo{return x{x}}",
         "handle 1 with handler demo{operation spawn(){1}}",
     ] {
@@ -326,7 +326,7 @@ fn recursive_handlers_match_legacy_on_fixed_stack_and_in_benchmarks() {
                 assert_eq!(outcome(&input, &tokens, false), expected, "depth {depth}");
             }
             let input =
-                "handle 1 with handler demo{operation get(x:Int=1){x} return result{result}}";
+                "handle 1 with handler demo{operation get(x:int=1){x} return result{result}}";
             let tokens = token_stream(input);
             let expected = outcome(input, &tokens, true);
             assert!(expected.0);

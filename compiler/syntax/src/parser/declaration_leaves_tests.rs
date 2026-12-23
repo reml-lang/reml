@@ -10,20 +10,6 @@ fn before_build_visibility(
         .map(|vis| vis.unwrap_or(Visibility::Private))
 }
 
-fn before_build_receiver_pattern(
-) -> impl ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Copy {
-    just(TokenKind::Ampersand)
-        .then(just(TokenKind::KeywordMut).or_not())
-        .then(just(TokenKind::KeywordSelf))
-        .map_with_span(|_, span: Range<usize>| Pattern {
-            span: range_to_span(span.clone()),
-            kind: PatternKind::Var(Ident {
-                name: "self".to_string(),
-                span: range_to_span(span),
-            }),
-        })
-}
-
 fn before_build_effect_annotation<'src, P>(
     ident: P,
 ) -> impl ChumskyParser<TokenKind, EffectAnnotation, Error = Simple<TokenKind>> + Clone + 'src
@@ -98,7 +84,6 @@ fn visibility_receivers_and_flags_preserve_defaults_and_spans() {
     let tags = [
         TokenKind::KeywordPub,
         TokenKind::Ampersand,
-        TokenKind::KeywordMut,
         TokenKind::KeywordSelf,
         TokenKind::KeywordAsync,
         TokenKind::KeywordUnsafe,
@@ -117,10 +102,6 @@ fn visibility_receivers_and_flags_preserve_defaults_and_spans() {
                     assert_eq!(
                         outcome(build_visibility(), input, &tokens),
                         outcome(before_build_visibility(), input, &tokens)
-                    );
-                    assert_eq!(
-                        outcome(build_receiver_pattern(), input, &tokens),
-                        outcome(before_build_receiver_pattern(), input, &tokens)
                     );
                     assert_eq!(
                         outcome(build_async_flag(), input, &tokens),

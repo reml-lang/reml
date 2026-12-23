@@ -3,7 +3,7 @@ module examples.ffi.dsl.wrapped_safe_interop
 use std.interop.c.dsl as Dsl
 use std.interop.ffi as Ffi
 
-pub fn cos_safe(x: Float64) -> Result<Float64, FfiError> !{ffi} {
+pub fn cos_safe(x: f64) -> Result<f64, FfiError> !{ffi} {
   let signature = Dsl.fn_sig([Dsl.double], Dsl.double, false)
   let cos = try Dsl.bind_verified("cos", signature)
   Ffi.call_verified(cos, x)

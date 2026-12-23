@@ -18,16 +18,17 @@ fn can_add(m: Model) -> bool = Str.trim(m.draft) != "" && len(m.tasks) < 100
 
 fn update(m: Model, msg: Msg) -> Model =
   match msg with
-  | .Edit(text) -> m with { draft: text }
+  | .Edit(text) -> { ..m, draft: text }
   | .Add -> {
       if !can_add(m) then return m
       let task: TodoItem =
         { id: m.next, title: Str.trim(m.draft), done: false }
       { draft: "", tasks: m.tasks.push_front(task), next: m.next + 1 }
     }
-  | .Toggle(id) -> m with { tasks: [for t in m.tasks ->
-      if t.id == id then t with { done: !t.done } else t] }
-  | .Remove(id) -> m with {
+  | .Toggle(id) -> { ..m, tasks: [for t in m.tasks ->
+      if t.id == id then { ..t, done: !t.done } else t] }
+  | .Remove(id) -> {
+      ..m,
       tasks: [for t in m.tasks -> when t.id != id then t]
     }
 

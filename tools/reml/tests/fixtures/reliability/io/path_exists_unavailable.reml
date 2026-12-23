@@ -1,6 +1,6 @@
 use std.path as Path
 
-fn main() -> Int !{io, io.blocking} {
+fn main() -> int !{io, io.blocking} {
   match Path.exists(Path.from_string("exists-file.txt")) with
   | Err(error) ->
     match error.kind with

@@ -2,6 +2,6 @@ module Spec.Matrix.S2_6.B2.LeftRecursionAuto
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   1
 }

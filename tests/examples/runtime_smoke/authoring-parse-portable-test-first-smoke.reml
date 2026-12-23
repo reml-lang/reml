@@ -3,17 +3,17 @@ module Runtime.Smoke.AuthoringParsePortableTestFirst
 use std.parse as Parse
 use std.text as Text
 
-fn bind_b(_value: Str) -> Parser<Str> {
+fn bind_b(_value: string) -> Parser<string> {
   Parse.string("b")
 }
 
-fn int_value_is(result: ParseResult<Int>, expected: Int) -> Bool {
+fn int_value_is(result: ParseResult<int>, expected: int) -> bool {
   match result.value with
     | Some(value) -> value == expected
     | Option.None -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let and_then_ok = match Parse.run(
     Parse.and_then(Parse.string("a"), bind_b),

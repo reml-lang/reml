@@ -4,7 +4,7 @@ use std.collections.slot as SlotOps
 
 fn read(element: &Slot<int>) -> int = element.value
 
-fn next_index(counter: &mut Slot<int>) -> int {
+fn next_index(counter: &write Slot<int>) -> int {
   counter.value = counter.value + 1
   0
 }

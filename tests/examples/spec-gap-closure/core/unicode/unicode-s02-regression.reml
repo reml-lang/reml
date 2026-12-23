@@ -3,7 +3,7 @@ module Spec.GapClosure.Std.Unicode.S02
 use builtin.std.text
 use builtin.std.text.unicode
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[unicode-s02] start")
   let folded = std.text.unicode.to_casefold("REML")
   let _ = println("[unicode-s02] to_casefold done")

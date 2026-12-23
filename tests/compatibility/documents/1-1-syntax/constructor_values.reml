@@ -1,4 +1,4 @@
-fn main() -> Int {
+fn main() -> int {
   let make = Some
   match make(42) with
   | Some(value) -> value

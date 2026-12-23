@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Time.F01
 
 use builtin.std.time
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[time-f01] start")
   let _ = println("[time-f01] expect arity mismatch at Time.now(1)")
   let _ = Time.now(1)

@@ -6,7 +6,7 @@ effect Thread : fiber {
   operation yield : Unit -> Unit
 }
 
-fn main() -> Int {
+fn main() -> int {
   perform Thread::yield(())
   0
 }

@@ -1,6 +1,6 @@
 use std.tools.test as Test
 
-fn render(value: Str) -> Str { value }
+fn render(value: string) -> string { value }
 
 test table_cases "同じ名前" {
   let first = Test.table_test([

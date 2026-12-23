@@ -427,7 +427,7 @@ pub fn validate_table_receiver<'a>(
         return Ok(());
     };
     let prefix = if matches!(operation, TABLE_INSERT | TABLE_REMOVE | TABLE_SHARE) {
-        "&mut Table<"
+        "&write Table<"
     } else {
         "&Table<"
     };
@@ -489,7 +489,7 @@ pub fn validate_shuffle_buffer<'a>(
     };
     let valid = match args.as_slice() {
         [_, buffer] => expression(*buffer).is_some_and(|value| {
-            let ty = value.ty.strip_prefix("&mut ").unwrap_or(&value.ty);
+            let ty = value.ty.strip_prefix("&write ").unwrap_or(&value.ty);
             ty.starts_with("Buffer<") && ty.ends_with('>')
         }),
         _ => false,
@@ -1530,7 +1530,6 @@ pub enum MirTaggedPatternKind {
     Binding {
         name: String,
         pattern: Box<MirPattern>,
-        via_at: bool,
     },
     Or {
         variants: Vec<MirPattern>,
@@ -2824,7 +2823,6 @@ mod tests {
                 kind: MirPatternKind::Tagged(MirTaggedPatternKind::Binding {
                     name: "x".into(),
                     pattern: Box::new(leaf()),
-                    via_at: true,
                 }),
             },
             MirPattern {

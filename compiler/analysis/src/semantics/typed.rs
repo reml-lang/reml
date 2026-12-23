@@ -1125,8 +1125,6 @@ pub enum TypedPatternKind {
         name: String,
         /// The nested pattern.
         pattern: Box<TypedPattern>,
-        /// Whether this uses `@` notation.
-        via_at: bool,
     },
     /// An or-pattern.
     Or {

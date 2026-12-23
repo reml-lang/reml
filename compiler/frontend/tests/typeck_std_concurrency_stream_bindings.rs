@@ -27,7 +27,7 @@ fn std_concurrency_stream_bindings_are_typechecked() {
         r#"
 use std.concurrency.resource
 
-fn build() -> AsyncStream<Int> {
+fn build() -> AsyncStream<int> {
   let xs = [0, 1, 2]
   let stream = std.concurrency.stream.from_iter(xs)
   let plan: ExecutionPlan = {
@@ -118,7 +118,7 @@ fn racpeh_stream_request_and_batch_accessors_typecheck() {
         r#"
 use std.concurrency.stream as Stream
 
-fn main() -> Int {
+fn main() -> int {
   let stream = Stream.from_iter([1, 2])
   let _ = Stream.request(stream, "one", 2)
   0
@@ -140,18 +140,18 @@ fn canonical_and_legacy_stream_batch_names_share_a_type() {
         r#"
 use std.concurrency.stream as Stream
 
-fn compare_batch_names(batch: StreamBatch<Int>) -> Bool {
-  let _: List<Int> = Stream.stream_batch.items(batch)
-  let _: Int = Stream.stream_batch.dropped(batch)
-  let _: Int = Stream.stream_batch.pending(batch)
-  let _: Int = Stream.stream_batch.max_buffered(batch)
-  let canonical: Bool = Stream.stream_batch.completed(batch)
+fn compare_batch_names(batch: StreamBatch<int>) -> bool {
+  let _: List<int> = Stream.stream_batch.items(batch)
+  let _: int = Stream.stream_batch.dropped(batch)
+  let _: int = Stream.stream_batch.pending(batch)
+  let _: int = Stream.stream_batch.max_buffered(batch)
+  let canonical: bool = Stream.stream_batch.completed(batch)
 
-  let _: List<Int> = Stream.StreamBatch.items(batch)
-  let _: Int = Stream.StreamBatch.dropped(batch)
-  let _: Int = Stream.StreamBatch.pending(batch)
-  let _: Int = Stream.StreamBatch.max_buffered(batch)
-  let legacy: Bool = Stream.StreamBatch.completed(batch)
+  let _: List<int> = Stream.StreamBatch.items(batch)
+  let _: int = Stream.StreamBatch.dropped(batch)
+  let _: int = Stream.StreamBatch.pending(batch)
+  let _: int = Stream.StreamBatch.max_buffered(batch)
+  let legacy: bool = Stream.StreamBatch.completed(batch)
   canonical == legacy
 }
 "#,

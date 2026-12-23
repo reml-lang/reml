@@ -1,9 +1,9 @@
 type Span = {
   source: SourceId,
-  byte_start: Int, byte_end: Int,
-  line_start: Int, col_start: Int,
-  line_end: Int,   col_end: Int
+  byte_start: int, byte_end: int,
+  line_start: int, col_start: int,
+  line_end: int,   col_end: int
 }
 
 // 成功断片の履歴（IDE/可視化目的）。既定は OFF。
-type SpanTrace = List<(name: Str, span: Span)>
+type SpanTrace = List<(name: string, span: Span)>

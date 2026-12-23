@@ -8,7 +8,7 @@ unsafe fn add_native(a: i32, b: i32) -> i32 !{native, unsafe} {
 
 @cfg(target_os: "macos")
 @cfg(target_arch: "aarch64")
-fn main() -> Int64 !{native, unsafe} {
-  let value = unsafe { add_native(19 as Int32, 23 as Int32) }
-  value as Int64
+fn main() -> i64 !{native, unsafe} {
+  let value = unsafe { add_native(19 as i32, 23 as i32) }
+  value as i64
 }

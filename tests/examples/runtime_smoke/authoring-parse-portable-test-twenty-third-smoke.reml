@@ -4,24 +4,24 @@ module Runtime.Smoke.AuthoringParsePortableTestTwentyThird
 
 use std.parse as Parse
 
-fn has_text(value: Option<Str>, expected: Str) -> Bool {
+fn has_text(value: Option<string>, expected: string) -> bool {
   match value with | Some(value) -> value == expected | Option.None -> false
 }
 
-fn has_none(result: ParseResult<Str>) -> Bool {
+fn has_none(result: ParseResult<string>) -> bool {
   match result.value with | Option.None -> true | Some(_) -> false
 }
 
-fn has_unit(result: ParseResult<Unit>) -> Bool {
+fn has_unit(result: ParseResult<Unit>) -> bool {
   match result.value with | Some(_) -> true | Option.None -> false
 }
 
-fn owned_literal() -> ParseResult<Str> {
+fn owned_literal() -> ParseResult<string> {
   let parser = Parse.string_raw_hash(1)
   Parse.run(parser, "r#\"owned\"#", Parse.run_config.default())
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
 
   let escaped_ok = has_text(

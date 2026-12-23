@@ -2,7 +2,7 @@ use reml_frontend::parser::ParserDriver;
 
 #[test]
 fn intrinsic_attribute_requires_string_literal() {
-    let result = ParserDriver::parse(r#"@intrinsic(1) fn sqrt(x: Int) = x"#);
+    let result = ParserDriver::parse(r#"@intrinsic(1) fn sqrt(x: int) = x"#);
     assert!(
         result
             .diagnostics
@@ -16,7 +16,7 @@ fn intrinsic_attribute_requires_string_literal() {
 fn rust_style_attributes_are_rejected_without_ast() {
     let sources = [
         "#[pure]\nfn answer() = 42",
-        "extern \"C\" {\n  #[link_name(\"puts\")]\n  fn puts(x: Int) -> Int;\n}",
+        "extern \"C\" {\n  #[link_name(\"puts\")]\n  fn puts(x: int) -> int;\n}",
         "fn answer() = {\n  #[cfg(target = \"cli\")]\n  { 42 }\n}",
     ];
 

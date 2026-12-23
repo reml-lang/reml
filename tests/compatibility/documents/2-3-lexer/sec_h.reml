@@ -1,5 +1,5 @@
 fn bol() -> Parser<()> = todo                     // 行頭（BOL）
 fn eol() -> Parser<()> = todo                     // 行末（EOL）
-fn std.parse.indent_eq(n: Int) -> Parser<()> = todo        // その行の列 == n
-fn std.parse.indent_gt(n: Int) -> Parser<()> = todo        // 列 > n
-fn column() -> Parser<Int> = todo               // 現在列（グラフェム数）
+fn std.parse.indent_eq(n: int) -> Parser<()> = todo        // その行の列 == n
+fn std.parse.indent_gt(n: int) -> Parser<()> = todo        // 列 > n
+fn column() -> Parser<int> = todo               // 現在列（グラフェム数）

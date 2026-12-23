@@ -4,7 +4,7 @@
 
 use builtin.std as Core;
 
-fn pipeline_success() -> Int =
+fn pipeline_success() -> int =
   21 + 21
 
-fn main() -> Int = pipeline_success()
+fn main() -> int = pipeline_success()

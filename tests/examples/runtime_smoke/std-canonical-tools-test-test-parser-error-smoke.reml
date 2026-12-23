@@ -5,10 +5,10 @@ use std.parse as Parse
 use std.tools.test as Test
 
 type AtSpec =
-  | Offset(Int)
+  | Offset(int)
 
 type ErrorExpectation = {
-  code: Str,
+  code: string,
   at: Option<AtSpec>,
 }
 
@@ -16,11 +16,11 @@ type DslExpectation =
   | Error(ErrorExpectation)
 
 type DslCase = {
-  source: Str,
+  source: string,
   expect: DslExpectation,
 }
 
-fn parser() -> Parser<Str> {
+fn parser() -> Parser<string> {
   Parse.int10()
 }
 
@@ -32,7 +32,7 @@ fn check_parser() -> Result<Unit, Diagnostic> {
   Test.test_parser(parser(), List.singleton(parser_case))
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-test-parser-error] start")
   let code = match check_parser() with
     | Ok(_) -> 0

@@ -3,9 +3,9 @@ module Spec.GapClosure.Std.Iter.F01
 use builtin.std as Core
 use builtin.std.collections.iter as Iter
 
-fn add(acc: Int, x: Int) -> Int = acc + x
+fn add(acc: int, x: int) -> int = acc + x
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[iter-f01] start")
   let _ = println("[iter-f01] expect type mismatch at Iter.take(\"2\")")
   let generator = Generator.from_fn(|| Some(1))

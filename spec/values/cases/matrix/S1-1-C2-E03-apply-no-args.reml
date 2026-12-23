@@ -2,8 +2,8 @@ module Spec.Matrix.S1_1.C2.ApplyNoArgs
 
 use std.errors
 
-fn answer() -> Int = 42
+fn answer() -> int = 42
 
-fn main() -> Int {
+fn main() -> int {
   answer()
 }

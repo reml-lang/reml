@@ -58,9 +58,9 @@ fn match<Value>(value: Value) = value
 fn parses_member_match_call_expression() {
     let source = r#"
 fn use_option_match(
-  value: Option<Int>,
-  on_some: fn(Int) -> Int,
-  on_none: fn() -> Int
+  value: Option<int>,
+  on_some: fn(int) -> int,
+  on_none: fn() -> int
 ) = value.match(on_some, on_none)
 "#;
     let parsed = ParserDriver::parse(source);

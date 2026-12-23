@@ -13,5 +13,5 @@ pub type MemoryUsage = {
   heap_used: MemorySize,
   heap_total: MemorySize,
   stack_size: MemorySize,
-  gc_overhead: Float,
+  gc_overhead: float,
 }

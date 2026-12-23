@@ -7,9 +7,9 @@ pub type VmState<Value> = {
   frames: List<CallFrame>,
 }
 
-pub type CallFrame = { ip: Int }
+pub type CallFrame = { ip: int }
 
-pub type VmError = { kind: VmErrorKind, message: Str }
+pub type VmError = { kind: VmErrorKind, message: string }
 
 pub enum VmErrorKind =
   | Halted

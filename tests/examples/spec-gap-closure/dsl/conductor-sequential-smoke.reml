@@ -1,13 +1,13 @@
 module Spec.GapClosure.Dsl.ConductorSequentialSmoke
 
-fn source() -> Int = 40
+fn source() -> int = 40
 
-fn sink(value: Int) -> Int = value + 2
+fn sink(value: int) -> int = value + 2
 
-fn pipeline() -> ExecutionGraph<Unit, Int> =
+fn pipeline() -> ExecutionGraph<Unit, int> =
   std.concurrency.plan.then_step(
     std.concurrency.plan.flow(source),
     sink,
   )
 
-fn main() -> Int = 0
+fn main() -> int = 0

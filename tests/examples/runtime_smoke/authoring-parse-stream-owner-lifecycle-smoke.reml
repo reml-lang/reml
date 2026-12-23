@@ -12,7 +12,7 @@ fn abandon_continuation() -> Result<(), StreamAccessError> {
   Ok(())
 }
 
-fn verify_owners() -> Result<Int, StreamAccessError> {
+fn verify_owners() -> Result<int, StreamAccessError> {
   let config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
   let config_copy = config
   let feeder = Parse.stream.feeder("abc", true)
@@ -52,7 +52,7 @@ fn verify_owners() -> Result<Int, StreamAccessError> {
   }
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_owners() with
   | Ok(status) -> status
   | Err(_) -> 2

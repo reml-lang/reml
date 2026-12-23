@@ -3,7 +3,7 @@ use std.interop.c.types.size_t
 extern "C" {
   @ownership(parameter: "left", mode: "borrowed", length: "left_count")
   @ownership(parameter: "right", mode: "borrowed", length: "right_count")
-  fn add_samples(left: &mut [u16], left_count: size_t, right: &mut [u16], right_count: size_t) -> u32;
+  fn add_samples(left: &write [u16], left_count: size_t, right: &write [u16], right_count: size_t) -> u32;
 }
 
 unsafe fn main() -> i64 {

@@ -19,7 +19,7 @@ fn first_portable_net_batch_accepts_complete_signatures() {
 use std.net.url as Url
 use std.net.socket.udp as Udp
 
-fn render(url: Url) -> Str { Url.to_text(url) }
+fn render(url: Url) -> string { Url.to_text(url) }
 fn close(socket: UdpSocket) -> Result<(), NetError> !{net} { Udp.close(socket) }
 "#,
     );
@@ -29,10 +29,10 @@ fn close(socket: UdpSocket) -> Result<(), NetError> !{net} { Udp.close(socket) }
 #[test]
 fn first_portable_net_batch_rejects_wrong_argument_and_result_types() {
     for source in [
-        "fn bad(value: Str) -> Str { std.net.url.to_text(value) }",
-        "fn bad(value: Url) -> Int { std.net.url.to_text(value) }",
+        "fn bad(value: string) -> string { std.net.url.to_text(value) }",
+        "fn bad(value: Url) -> int { std.net.url.to_text(value) }",
         "fn bad(value: Url) -> Result<(), NetError> !{net} { std.net.socket.udp.close(value) }",
-        "fn bad(value: UdpSocket) -> Str !{net} { std.net.socket.udp.close(value) }",
+        "fn bad(value: UdpSocket) -> string !{net} { std.net.socket.udp.close(value) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "must reject: {source}");
@@ -43,7 +43,7 @@ fn first_portable_net_batch_rejects_wrong_argument_and_result_types() {
 fn first_portable_net_batch_borrows_owned_inputs() {
     let report = check(
         r#"
-fn render_twice(value: Url) -> Str {
+fn render_twice(value: Url) -> string {
   let _ = std.net.url.to_text(value)
   std.net.url.to_text(value)
 }

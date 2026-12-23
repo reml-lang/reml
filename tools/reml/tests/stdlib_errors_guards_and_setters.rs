@@ -25,12 +25,12 @@ use std.errors as Errors
 use std.errors.diagnostic as Diag
 use std.parse.span as Span
 
-fn tick(counter: &mut Slot<int>, message: string) -> string {
+fn tick(counter: &write Slot<int>, message: string) -> string {
   counter.value = counter.value + 1
   message
 }
 
-fn main() -> Int {
+fn main() -> int {
   let counter = Slot(0)
   let diagnostic =
     Diag.builder("guard boundary")
@@ -46,7 +46,7 @@ fn main() -> Int {
   let true_result = Errors.ensure(true, || tick(true_counter, "unexpected true"))
   let false_result = Errors.ensure(false, || tick(false_counter, "expected false"))
   let some_result = Errors.ensure_not_null(Some(7), || tick(some_counter, "unexpected some"))
-  let none_result: Result<Int, Str> = Errors.ensure_not_null(None, || tick(none_counter, "expected none"))
+  let none_result: Result<int, string> = Errors.ensure_not_null(None, || tick(none_counter, "expected none"))
   let branches = match true_result with | Ok(_) -> 1 | Err(_) -> 0
   let branches = branches + match false_result with | Err(_) -> 1 | Ok(_) -> 0
   let branches = branches + match some_result with | Ok(value) -> value | Err(_) -> 0

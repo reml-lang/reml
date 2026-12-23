@@ -1,4 +1,4 @@
 // Unicode 攻撃の軽減
-fn sanitize_input(text: Str, policy: SanitizePolicy) -> Result<Str, UnicodeError> // `effect {unicode}`
-fn detect_suspicious_patterns(text: Str) -> List<SuspiciousPattern>                 // `@pure`
-fn safe_truncate(text: Str, max_bytes: Int) -> Str                               // `@pure`
+fn sanitize_input(text: string, policy: SanitizePolicy) -> Result<string, UnicodeError> // `effect {unicode}`
+fn detect_suspicious_patterns(text: string) -> List<SuspiciousPattern>                 // `@pure`
+fn safe_truncate(text: string, max_bytes: int) -> string                               // `@pure`

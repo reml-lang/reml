@@ -4,17 +4,17 @@ use std.text as Text
 type EmptyReader = new Unit
 
 impl Reader for EmptyReader {
-  fn read(self: EmptyReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} { Ok(0) }
-  fn read_exact(self: EmptyReader, size: Int) -> Result<Bytes, IoError> !{io, mut} {
+  fn read(self: EmptyReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} { Ok(0) }
+  fn read_exact(self: EmptyReader, size: int) -> Result<bytes, IoError> !{io, write} {
     Ok(Text.utf8.encode(""))
   }
 }
 
-fn wrap<R: Reader>(reader: R, capacity: Int) -> Result<BufferedReader<R>, { cause: IoError, reader: R }> {
+fn wrap<R: Reader>(reader: R, capacity: int) -> Result<BufferedReader<R>, { cause: IoError, reader: R }> {
   Fs.buffered(reader, capacity)
 }
 
-fn recover(capacity: Int, expected: IoErrorKind) -> Result<Bool, IoError> {
+fn recover(capacity: int, expected: IoErrorKind) -> Result<bool, IoError> {
   let reader = try Fs.reader_open("lines.txt")
   let _ = try reader.read_exact(7)
   match Fs.buffered(reader, capacity) with
@@ -33,7 +33,7 @@ fn recover(capacity: Int, expected: IoErrorKind) -> Result<Bool, IoError> {
   }
 }
 
-fn recover_custom() -> Result<Bool, IoError> {
+fn recover_custom() -> Result<bool, IoError> {
   match wrap(EmptyReader(()), -1) with
   | Ok(_) -> Ok(false)
   | Err(failure) -> match wrap(failure.reader, 0) with
@@ -43,13 +43,13 @@ fn recover_custom() -> Result<Bool, IoError> {
       | Some(_) -> Ok(false)
 }
 
-fn verify() -> Result<Bool, IoError> {
+fn verify() -> Result<bool, IoError> {
   let negative = try recover(-1, IoErrorKind.InvalidInput)
   let oversized = try recover(1048577, IoErrorKind.LimitExceeded)
   let custom = try recover_custom()
   Ok(negative && oversized && custom)
 }
 
-fn main() -> Int {
+fn main() -> int {
   match verify() with | Ok(true) -> 42 | _ -> 1
 }

@@ -4,10 +4,10 @@ pub type AuditError
 
 pub type AuditPolicy = {
   level: AuditLevel,
-  include_patterns: List<Str>,
-  exclude_patterns: List<Str>,
-  retention_days: Option<UInt32>,
-  anonymize_pii: Bool,
+  include_patterns: List<string>,
+  exclude_patterns: List<string>,
+  retention_days: Option<u32>,
+  anonymize_pii: bool,
 }
 
 pub enum AuditLevel = Off | Error | Warning | Info | Debug | Trace

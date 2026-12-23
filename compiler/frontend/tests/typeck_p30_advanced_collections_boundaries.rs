@@ -18,10 +18,10 @@ fn try_collect_accepts_qualified_name_and_generic_result() {
 use std.collections.iter as Iter
 
 fn retained<C>(
-  xs: Iter<Result<Int, Str>>,
+  xs: Iter<Result<int, string>>,
   builder: C
-) -> Result<CollectOutcome<Vec<Int>>, CollectFailure<TryCollectError<Str, via(Collector<Int, CollectOutcome<Vec<Int>>> for C)::Error>>>
-where C: Collector<Int, CollectOutcome<Vec<Int>>> {
+) -> Result<CollectOutcome<Vec<int>>, CollectFailure<TryCollectError<string, via(Collector<int, CollectOutcome<Vec<int>>> for C)::Error>>>
+where C: Collector<int, CollectOutcome<Vec<int>>> {
   Iter.try_collect(xs, builder)
 }
 "#;
@@ -42,10 +42,10 @@ fn try_collect_is_not_reexported_into_the_prelude() {
     let report = check(
         r#"
 fn shallow<C>(
-  xs: Iter<Result<Int, Str>>,
+  xs: Iter<Result<int, string>>,
   builder: C
-) -> Result<CollectOutcome<Vec<Int>>, CollectFailure<TryCollectError<Str, via(Collector<Int, CollectOutcome<Vec<Int>>> for C)::Error>>>
-where C: Collector<Int, CollectOutcome<Vec<Int>>> {
+) -> Result<CollectOutcome<Vec<int>>, CollectFailure<TryCollectError<string, via(Collector<int, CollectOutcome<Vec<int>>> for C)::Error>>>
+where C: Collector<int, CollectOutcome<Vec<int>>> {
   try_collect(xs, builder)
 }
 "#,

@@ -5,9 +5,9 @@ use builtin.std.encode.schema;
 pub type Duration
 pub type AuditSink
 
-fn duration_to_ms(d: Duration) -> Float // `@pure`
+fn duration_to_ms(d: Duration) -> float // `@pure`
 
-fn summarize_latency(samples: Iter<Duration>, audit: AuditSink) -> Result<MetricPoint<Float>, Diagnostic> {
+fn summarize_latency(samples: Iter<Duration>, audit: AuditSink) -> Result<MetricPoint<float>, Diagnostic> {
   let ms = samples
     |> std.collections.iter.map(duration_to_ms)
     |> std.collections.iter.collect_vec();

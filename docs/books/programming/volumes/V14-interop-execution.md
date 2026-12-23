@@ -837,7 +837,7 @@ unsupported APIをno-opにすると、file書込みや同期処理が成功し�
 
 ### 16.1 target policyを純粋に試す
 
-target policyの中心は、「このtargetで、このfeatureを使ってよいか」という判定です。toolchain探索やhost起動と一緒にすると、拒否規則のtestまで外部環境へ依存します。まず、targetとfeatureだけを受け取り、同じ入力には常に同じBoolを返す純粋関数として入場表をmodel化します。
+target policyの中心は、「このtargetで、このfeatureを使ってよいか」という判定です。toolchain探索やhost起動と一緒にすると、拒否規則のtestまで外部環境へ依存します。まず、targetとfeatureだけを受け取り、同じ入力には常に同じboolを返す純粋関数として入場表をmodel化します。
 
 <!-- book-example: V14-E002 -->
 ```reml
@@ -872,7 +872,7 @@ fn main() -> int {
 
 `main`は二つの代表cellを同時に確認します。`supported(WasiCommand, FileRead)`はtrueであり、`supported(WasmCore, NativeFfi)`はfalseでなければなりません。前者はWASI commandが宣言したfilesystem capabilityを使えるというmodel、後者はimport-free Coreへnative C ABIを持ち込まないというmodelです。両方が期待どおりなら終了値0になります。
 
-現行公開V14-E002は、MIR engineで終了値0になることを再確認しました。これは純粋なmatchとBool判定が主処理まで実行された証拠です。Wasm artifactを生成した証拠、WASI filesystemを開いた証拠、actual importとcapability manifestを照合した証拠ではありません。
+現行公開V14-E002は、MIR engineで終了値0になることを再確認しました。これは純粋なmatchとbool判定が主処理まで実行された証拠です。Wasm artifactを生成した証拠、WASI filesystemを開いた証拠、actual importとcapability manifestを照合した証拠ではありません。
 
 ### modelとproduction registryの分担
 

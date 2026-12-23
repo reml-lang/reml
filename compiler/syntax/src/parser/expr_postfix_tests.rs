@@ -192,7 +192,6 @@ fn before_fold_postfix(base: Expr, postfixes: Vec<Postfix>) -> Expr {
     postfixes
         .into_iter()
         .fold(base, |acc, postfix| match postfix {
-            Postfix::RecordUpdate(..) => unreachable!("旧parserにwithによる更新はない"),
             Postfix::Call(mut args, span) => {
                 let call_span = args.iter().fold(span_union(acc.span(), span), |s, arg| {
                     span_union(s, arg.span())
@@ -271,7 +270,7 @@ fn fixture_current<'src>(
             delimited_with_cut(TokenKind::LParen, expr.clone(), TokenKind::RParen),
         ))
         .boxed();
-        build_postfix(source, ident, &expr, &atom, None, &[])
+        build_postfix(source, ident, &expr, &atom, &[])
     })
 }
 
@@ -504,4 +503,77 @@ fn recursive_postfix_expressions_match_legacy_on_fixed_stack_and_in_benchmarks()
         .unwrap()
         .join()
         .unwrap();
+}
+
+#[test]
+fn record_update_uses_a_spread_and_with_is_not_a_postfix() {
+    for (source, accepted) in [
+        ("fn f() = { ..p, x: 1 }", true),
+        ("fn f() = { ..make(), x, y: 2, }", true),
+        ("fn f() = { ..p, x: 1 }.x", true),
+        ("fn f() = { let q = { ..p, x: 1 }; q }", true),
+        ("fn f() = run() <| |x| { x }", true),
+        ("fn f() = run() <| || { 1 }", true),
+        ("fn f() = { ..p }", false),
+        ("fn f() = { x: 1, ..p }", false),
+        ("fn f() = p with { x: 1 }", false),
+        ("fn f() = run() with |x| { x }", false),
+    ] {
+        let parsed = crate::parser::ParserDriver::parse(source);
+        assert_eq!(
+            parsed.diagnostics.is_empty(),
+            accepted,
+            "{source}\n{:?}",
+            parsed.diagnostics
+        );
+    }
+}
+
+#[test]
+fn state_writes_are_spelled_write_and_mut_is_not_a_modifier() {
+    for (source, accepted) in [
+        ("fn f(a: &write int[]) -> Unit !{write} = ()", true),
+        ("fn f() -> Unit !{io, write} = ()", true),
+        ("type T = { n: int }\nimpl T { fn set(&write self) = () }", true),
+        ("type T = { n: int }\nimpl T { fn get(&self) = () }", true),
+        ("fn f(a: &mut int[]) = ()", false),
+        ("fn f() -> Unit !{mut} = ()", false),
+        ("fn f() -> Unit !{io, mut} = ()", false),
+        ("type T = { n: int }\nimpl T { fn set(&mut self) = () }", false),
+    ] {
+        let parsed = crate::parser::ParserDriver::parse(source);
+        assert_eq!(
+            parsed.diagnostics.is_empty(),
+            accepted,
+            "{source}\n{:?}",
+            parsed.diagnostics
+        );
+    }
+}
+
+#[test]
+fn typed_bar_lambdas_and_omitted_delimiters_are_rejected() {
+    for (source, accepted) in [
+        ("fn f() = |x, y| x + y", true),
+        ("fn f() = || { 1 }", true),
+        ("fn f() = fn(x: int) -> int = x", true),
+        ("fn f(x) = match x with | a -> a", true),
+        ("fn f(xs) = for x in xs do g(x)", true),
+        ("fn f<T>() -> T where T: Show !{io} = g()", true),
+        ("fn f() = |x: int| x", false),
+        ("fn f() = |x| -> int x", false),
+        ("fn f() = || -> int 1", false),
+        ("fn f(x) = match x with a -> a", false),
+        ("fn f(xs) = for x in xs g(x)", false),
+        ("fn f(c) = while c g()", false),
+        ("fn f<T>() -> T !{io} where T: Show = g()", false),
+    ] {
+        let parsed = crate::parser::ParserDriver::parse(source);
+        assert_eq!(
+            parsed.diagnostics.is_empty(),
+            accepted,
+            "{source}\n{:?}",
+            parsed.diagnostics
+        );
+    }
 }

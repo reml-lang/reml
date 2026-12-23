@@ -3,11 +3,11 @@ pattern (|Positive|_|)(value: i64) =
 
 pattern (|Normalize|)(value: i64) = value
 
-fn positive_or_zero(value: Int64) -> Int64 =
+fn positive_or_zero(value: i64) -> i64 =
   match value with
   | (|Positive|_|) n -> n
   | _ -> 0
 
-fn main() -> Int64 =
+fn main() -> i64 =
   match positive_or_zero(42) + positive_or_zero(-1) with
   | (|Normalize|) n -> n

@@ -3,13 +3,13 @@ pub type i32
 pub type TimeError
 
 pub type Timestamp = {
-  seconds: Int64,
-  nanos: Int32,
+  seconds: i64,
+  nanos: i32,
 }
 
 pub type Duration = {
-  seconds: Int64,
-  nanos: Int32,
+  seconds: i64,
+  nanos: i32,
 }
 
 fn now() -> Result<Timestamp, TimeError>                      // `effect {time}`

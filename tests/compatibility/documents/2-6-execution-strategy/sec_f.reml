@@ -2,7 +2,7 @@ type RegexRunConfig = {
   engine: RegexEngineMode = RegexEngineMode.Auto,
   memo: RegexMemoPolicy = RegexMemoPolicy.Auto,
   unicode_profile: Option<UnicodeClassProfile> = None,
-  max_backtrack_depth: Int = 256,
+  max_backtrack_depth: int = 256,
   timeout: Option<Duration> = None,
 }
 

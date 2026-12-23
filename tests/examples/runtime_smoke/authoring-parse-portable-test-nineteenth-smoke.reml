@@ -8,15 +8,15 @@ fn owned_whitespace() -> Parser<()> {
   Parse.whitespace()
 }
 
-fn has_unit(result: ParseResult<()>) -> Bool {
+fn has_unit(result: ParseResult<()>) -> bool {
   match result.value with | Some(()) -> true | Option.None -> false
 }
 
-fn has_text(result: ParseResult<Str>, expected: Str) -> Bool {
+fn has_text(result: ParseResult<string>, expected: string) -> bool {
   match result.value with | Some(value) -> value == expected | Option.None -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let ascii_lex = Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.ascii_compat())
   let ascii_config = Parse.run_config.with_lex(config, ascii_lex)

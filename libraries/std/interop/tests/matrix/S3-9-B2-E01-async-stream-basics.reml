@@ -9,9 +9,9 @@ type Poll<T> =
   | Ready(T)
   | Pending
 
-type Context = { waker_id: Str }
+type Context = { waker_id: string }
 
-type Future<T> = { poll: (&mut Context) -> Poll<T> }
+type Future<T> = { poll: (&write Context) -> Poll<T> }
 
 type AsyncStream<T> = {
   next: () -> Future<Option<T>>,
@@ -20,7 +20,7 @@ type AsyncStream<T> = {
 fn from_iter<T>(_iter: List<T>) -> AsyncStream<T> =
   { next: || { poll: |_| Ready(None) } }
 
-fn buffer<T>(stream: AsyncStream<T>, _size: Int) -> AsyncStream<T> = stream
+fn buffer<T>(stream: AsyncStream<T>, _size: int) -> AsyncStream<T> = stream
 
 fn map_async<T, U>(stream: AsyncStream<T>, _f: (T) -> Future<U>) -> AsyncStream<U> {
   let _ = stream
@@ -30,10 +30,10 @@ fn map_async<T, U>(stream: AsyncStream<T>, _f: (T) -> Future<U>) -> AsyncStream<
 fn collect_async<T>(_stream: AsyncStream<T>) -> Future<List<T>> =
   { poll: |_| Ready([]) }
 
-fn add_one_future(_value: Int) -> Future<Int> =
+fn add_one_future(_value: int) -> Future<int> =
   { poll: |_| Ready(1) }
 
-fn main() -> Future<List<Int>> {
+fn main() -> Future<List<int>> {
   let stream = from_iter([1, 2, 3])
   let buffered = buffer(stream, 4)
   let mapped = map_async(buffered, add_one_future)

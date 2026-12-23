@@ -5,33 +5,33 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Value = Str
+type alias Value = string
 
-type alias TemplateRenderCtx = Str
+type alias TemplateRenderCtx = string
 
-type alias CapabilityId = Str
+type alias CapabilityId = string
 
-type alias Diagnostic = Str
+type alias Diagnostic = string
 
 type TemplateError =
   | ParseError(Diagnostic)
-  | FilterMissing(Str)
+  | FilterMissing(string)
   | CapabilityMissing(CapabilityId)
-  | RenderPanic(Str)
+  | RenderPanic(string)
   | SinkFailed(Diagnostic)
 
 type alias TemplateFilterError = TemplateError
 
 type alias TemplateFilter = (Value, List<Value>, &TemplateRenderCtx) -> Result<Value, TemplateError>
 
-type alias TemplateFilterId = Int
+type alias TemplateFilterId = int
 
-type alias TemplateFilterRegistry = { entries: List<(Str, TemplateFilterId)> }
+type alias TemplateFilterRegistry = { entries: List<(string, TemplateFilterId)> }
 
-fn register_secure(registry: TemplateFilterRegistry, name: Str, filter: TemplateFilter, requires: CapabilityId) -> Result<(), TemplateFilterError> =
+fn register_secure(registry: TemplateFilterRegistry, name: string, filter: TemplateFilter, requires: CapabilityId) -> Result<(), TemplateFilterError> =
   Ok(())
 
-fn register_pure(registry: TemplateFilterRegistry, name: Str, filter: TemplateFilter) -> Result<(), TemplateFilterError> =
+fn register_pure(registry: TemplateFilterRegistry, name: string, filter: TemplateFilter) -> Result<(), TemplateFilterError> =
   Ok(())
 
 fn lookup(registry: TemplateFilterRegistry, id: TemplateFilterId) -> Option<(TemplateFilter, CapabilityId)> =

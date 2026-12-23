@@ -1,11 +1,11 @@
-pub type Any = Int
+pub type Any = int
 pub type ReloadState<T> = T
-pub type Bytes = List<Int>
+pub type Bytes = List<int>
 
 pub type RuntimeBridgeReloadSpec = {
-  diff_format: Str,                    // 例: "SchemaDiff<Old, New>"
-  state_format: Str,                   // 例: "ReloadState<T>"
-  requires_audit_id: Bool,
+  diff_format: string,                    // 例: "SchemaDiff<Old, New>"
+  state_format: string,                   // 例: "ReloadState<T>"
+  requires_audit_id: bool,
   rollback: RuntimeBridgeRollbackPolicy,
   diagnostics: RuntimeBridgeReloadDiagnostics,
 }
@@ -13,9 +13,9 @@ pub type RuntimeBridgeReloadSpec = {
 pub enum RuntimeBridgeRollbackPolicy = Required | Optional | Unsupported
 
 pub type RuntimeBridgeReloadDiagnostics = {
-  reload_event: Str,                   // 例: "bridge.reload"
-  rollback_event: Option<Str>,         // 例: Some("bridge.rollback")
-  diff_diagnostic: Str,                // 例: "bridge.diff.rejected"
+  reload_event: string,                   // 例: "bridge.reload"
+  rollback_event: Option<string>,         // 例: Some("bridge.rollback")
+  diff_diagnostic: string,                // 例: "bridge.diff.rejected"
 }
 
 pub type RuntimeBridgeReloadHandle = {

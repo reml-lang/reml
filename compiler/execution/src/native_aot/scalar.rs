@@ -1181,7 +1181,7 @@ fn lower(module: &NativeAotModule) -> Result<Program, String> {
                 .any(|effect| {
                     !matches!(
                         effect.as_str(),
-                        "io" | "io.blocking" | "mut" | "unsafe" | "ffi" | "panic"
+                        "io" | "io.blocking" | "write" | "unsafe" | "ffi" | "panic"
                     ) && !(effect == "mem"
                         && module.static_collector_methods.contains(&function.name))
                 })
@@ -1305,7 +1305,7 @@ fn validate_active_pattern_effects(
             effect = Some("io 効果");
         }
         if function.mut_effect {
-            effect = Some("mut 効果");
+            effect = Some("write 効果");
         }
         if function.unsafe_effect {
             effect = Some("unsafe 効果");
@@ -1464,7 +1464,7 @@ impl<'a> Lowerer<'a> {
             .callable_effects()
             .iter()
             .chain(&wire.declared_effects)
-            .any(|effect| effect == "mut");
+            .any(|effect| effect == "write");
         function.unsafe_effect = wire.is_unsafe
             || wire
                 .callable_effects()

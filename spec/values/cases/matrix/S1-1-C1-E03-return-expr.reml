@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C1.ReturnExpr
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   return {
     let base = 30
     base + 12

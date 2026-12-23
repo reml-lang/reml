@@ -2,16 +2,16 @@ module Spec.Matrix.S2_4.I1.TernaryRightAssoc
 
 use std.parse as Parse
 let sc = Parse.space()
-fn sym(s: Str) -> Parser<()> = Parse.symbol(sc, s)
+fn sym(s: string) -> Parser<()> = Parse.symbol(sc, s)
 
-let int_value: Parser<Int> =
+let int_value: Parser<int> =
   sym("0").map(|_| 0)
     .or(sym("1").map(|_| 1))
     .or(sym("2").map(|_| 2))
     .or(sym("3").map(|_| 3))
     .or(sym("4").map(|_| 4))
 
-let expr: Parser<Int> =
+let expr: Parser<int> =
   Parse.precedence(int_value)
     .level(|lvl| {
       lvl.ternary({
@@ -22,10 +22,10 @@ let expr: Parser<Int> =
     })
     .build()
 
-let parser: Parser<Int> =
+let parser: Parser<int> =
   Parse.skip_r(expr, Parse.eof())
 
-fn main() -> Str {
+fn main() -> string {
   let input = "1 ? 2 : 0 ? 3 : 4"
   let result = Parse.run(parser, input, Parse.run_config.default())
   match result.value with

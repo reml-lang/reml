@@ -3,12 +3,12 @@ module Runtime.Smoke.StdParseStreamCompletion
 use std.parse as Parse
 use std.text as Text
 
-fn count_is(count: Result<Int, StreamAccessError>, expected: Int) -> Bool =
+fn count_is(count: Result<int, StreamAccessError>, expected: int) -> bool =
   match count with
   | Ok(value) -> value == expected
   | Err(_) -> false
 
-fn v1_requires_end() -> Result<Bool, StreamAccessError> {
+fn v1_requires_end() -> Result<bool, StreamAccessError> {
   let parser = Parse.string("ok")
   let config = Parse.stream.config(64, 64, 64, 64, 16)
   let waiting = Parse.stream.run_stream(parser, Parse.stream.feeder("ok", false), config)
@@ -36,7 +36,7 @@ fn v1_requires_end() -> Result<Bool, StreamAccessError> {
   | _ -> Ok(false)
 }
 
-fn retry_initial_chunk(finished: Bool) -> Result<Bool, StreamAccessError> {
+fn retry_initial_chunk(finished: bool) -> Result<bool, StreamAccessError> {
   let parser = Parse.string("ok")
   let config = Parse.stream.config_v2(8, 2, 0, 32, false)
   let blocked = Parse.stream.run_stream_v2(parser, Parse.stream.feeder("ok!", finished), config)
@@ -60,7 +60,7 @@ fn retry_initial_chunk(finished: Bool) -> Result<Bool, StreamAccessError> {
   | _ -> Ok(false)
 }
 
-fn absolute_end_after_reclaim() -> Result<Bool, StreamAccessError> {
+fn absolute_end_after_reclaim() -> Result<bool, StreamAccessError> {
   let parser = Parse.skip_many(Parse.string("abcd"))
   let config = Parse.stream.config_v2(8, 8, 0, 32, true)
   let waiting = Parse.stream.run_stream_v2(parser, Parse.stream.feeder("abcdab", false), config)
@@ -79,7 +79,7 @@ fn absolute_end_after_reclaim() -> Result<Bool, StreamAccessError> {
   | _ -> Ok(false)
 }
 
-fn main() -> Int {
+fn main() -> int {
   if v1_requires_end() != Ok(true) then 1
   else if retry_initial_chunk(false) != Ok(true) then 2
   else if retry_initial_chunk(true) != Ok(true) then 3

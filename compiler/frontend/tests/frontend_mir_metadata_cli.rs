@@ -96,7 +96,7 @@ fn source_for<'a>(mir: &'a Value, name: &str) -> &'a str {
 #[test]
 fn single_source_uses_logical_label_and_carries_pruning_provenance() {
     let root = tempdir().unwrap();
-    fs::write(root.path().join("main.reml"), "module main\n@cfg(feature: \"disabled\")\nfn removed() = missing_name\n@requires_capability(id: \"net.connect\", stage: \"stable\")\nfn main() -> Int64 { 42 }").unwrap();
+    fs::write(root.path().join("main.reml"), "module main\n@cfg(feature: \"disabled\")\nfn removed() = missing_name\n@requires_capability(id: \"net.connect\", stage: \"stable\")\nfn main() -> i64 { 42 }").unwrap();
     let (mir, provenance) = compile(root.path(), &["--source-label", "表示😀.reml"]);
     assert_eq!(source_for(&mir, "main"), "表示😀.reml");
     assert!(mir["functions"]
@@ -123,13 +123,13 @@ fn multiple_sources_keep_physical_entry_and_each_function_attribution_in_input_o
     let root = tempdir().unwrap();
     fs::write(
         root.path().join("main.reml"),
-        "module main\nuse package.helper as helper\nfn main() -> Int64 { helper.answer() }",
+        "module main\nuse package.helper as helper\nfn main() -> i64 { helper.answer() }",
     )
     .unwrap();
-    fs::write(root.path().join("helper.reml"), "module helper\n@requires_capability(id: \"net.connect\", stage: \"stable\")\npub fn answer() -> Int64 { 42 }").unwrap();
+    fs::write(root.path().join("helper.reml"), "module helper\n@requires_capability(id: \"net.connect\", stage: \"stable\")\npub fn answer() -> i64 { 42 }").unwrap();
     fs::write(
         root.path().join("other.reml"),
-        "module other\npub fn value() -> Int64 { 7 }",
+        "module other\npub fn value() -> i64 { 7 }",
     )
     .unwrap();
     for names in [["helper.reml", "other.reml"], ["other.reml", "helper.reml"]] {

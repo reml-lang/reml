@@ -129,14 +129,14 @@ fn check_package_ids(report: &TypecheckReport) {
 
 const CONSUMER: &str = r#"use package(OfficialText).official.text.regex as RegexApi
 use package(OfficialText).official.text.template as TemplateApi
-fn compile_regex(pattern: Str, options: RegexOptions) -> Result<Regex, RegexError> { RegexApi.compile(pattern, options) }
-fn regex_matches(regex: Regex, text: Str) -> Result<Bool, RegexError> { RegexApi.is_match(regex, text) }
-fn regex_find(regex: Regex, text: Str) -> Result<Option<Match>, RegexError> { RegexApi.find(regex, text) }
-fn regex_captures(regex: Regex, text: Str) -> Result<Option<Captures>, RegexError> { RegexApi.captures(regex, text) }
-fn regex_replace(regex: Regex, text: Str, replacement: Replacement, limit: USize) -> Result<Str, RegexError> { RegexApi.replace(regex, text, replacement, limit) }
-fn compile_template(source: Str, limits: TemplateLimits) -> Result<Template, TemplateError> { TemplateApi.compile(source, limits) }
-fn render_template(template: Template, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Str, TemplateError> { TemplateApi.render(template, values, options) }
-fn compile_with_filters(source: Str, limits: TemplateLimits, filters: TemplateFilters) -> Result<Template, TemplateError> { TemplateApi.compile_with_filters(source, limits, filters) }
+fn compile_regex(pattern: string, options: RegexOptions) -> Result<Regex, RegexError> { RegexApi.compile(pattern, options) }
+fn regex_matches(regex: Regex, text: string) -> Result<bool, RegexError> { RegexApi.is_match(regex, text) }
+fn regex_find(regex: Regex, text: string) -> Result<Option<Match>, RegexError> { RegexApi.find(regex, text) }
+fn regex_captures(regex: Regex, text: string) -> Result<Option<Captures>, RegexError> { RegexApi.captures(regex, text) }
+fn regex_replace(regex: Regex, text: string, replacement: Replacement, limit: USize) -> Result<string, RegexError> { RegexApi.replace(regex, text, replacement, limit) }
+fn compile_template(source: string, limits: TemplateLimits) -> Result<Template, TemplateError> { TemplateApi.compile(source, limits) }
+fn render_template(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> { TemplateApi.render(template, values, options) }
+fn compile_with_filters(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<Template, TemplateError> { TemplateApi.compile_with_filters(source, limits, filters) }
 fn identity(value: TemplateValue, _args: List<TemplateValue>) -> Result<TemplateValue, TemplateError> { Ok(value) }
 fn register_identity() -> Result<TemplateFilters, TemplateError> {
     let callback = identity
@@ -149,17 +149,17 @@ fn print_value(value: TemplateValue, _args: List<TemplateValue>) -> Result<Templ
 fn register_protected() -> Result<TemplateFilters, TemplateError> !{runtime} {
     TemplateApi.filters.register_secure(TemplateApi.filters.empty(), "protected", print_value, "runtime.io", Stage.Stable)
 }
-fn compile_protected(source: Str, limits: TemplateLimits, filters: TemplateFilters) -> Result<SecureTemplate, TemplateError> {
+fn compile_protected(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<SecureTemplate, TemplateError> {
     TemplateApi.compile_with_capabilities(source, limits, filters)
 }
-fn render_protected(template: SecureTemplate, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Str, TemplateError> {
+fn render_protected(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> {
     TemplateApi.render_with_capabilities(template, values, options)
 }
-fn discard(_chunk: Str) -> Result<Unit, TemplateError> { Ok(()) }
-fn stream(template: Template, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> !{} {
+fn discard(_chunk: string) -> Result<Unit, TemplateError> { Ok(()) }
+fn stream(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> !{} {
     TemplateApi.render_to_sink(template, values, options, discard)
 }
-fn stream_protected(template: SecureTemplate, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> {
+fn stream_protected(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> {
     TemplateApi.render_to_sink_with_capabilities(template, values, options, discard)
 }
 fn regex_options() -> RegexOptions { RegexApi.options.default() }
@@ -185,9 +185,9 @@ fn only_the_resolved_text_package_enables_values_and_types() {
 fn compile_and_render_require_explicit_arguments() {
     let missing = r#"use package(OfficialText).official.text.regex as RegexApi
 use package(OfficialText).official.text.template as TemplateApi
-fn bad_regex(pattern: Str) -> Result<Regex, RegexError> { RegexApi.compile(pattern) }
-fn bad_template(source: Str) -> Result<Template, TemplateError> { TemplateApi.compile(source) }
-fn bad_render(template: Template, values: Map<Str, TemplateValue>) -> Result<Str, TemplateError> { TemplateApi.render(template, values) }
+fn bad_regex(pattern: string) -> Result<Regex, RegexError> { RegexApi.compile(pattern) }
+fn bad_template(source: string) -> Result<Template, TemplateError> { TemplateApi.compile(source) }
+fn bad_render(template: Template, values: Map<string, TemplateValue>) -> Result<string, TemplateError> { TemplateApi.render(template, values) }
 "#;
     assert!(!resolved_text_report(missing).is_success());
 }
@@ -200,11 +200,11 @@ fn streaming_render_accounts_for_sink_effects() {
     ] {
         let consumer = format!(
             r#"use package(OfficialText).official.text.template as TemplateApi
-fn write(chunk: Str) -> Result<Unit, TemplateError> {{
+fn write(chunk: string) -> Result<Unit, TemplateError> {{
     println(chunk)
     Ok(())
 }}
-fn wrongly_pure(template: Template, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> !{{}} {{
+fn wrongly_pure(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> !{{}} {{
     {call}
 }}
 "#,
@@ -248,7 +248,7 @@ fn register_dynamic(callback: (TemplateValue, List<TemplateValue>) -> Result<Tem
         ),
         (
             r#"use package(OfficialText).official.text.template.filters as Filters
-fn hold_registration() -> Int {
+fn hold_registration() -> int {
     let register = Filters.register_pure
     0
 }
@@ -297,16 +297,16 @@ test filter_shadowing {
 fn protected_rendering_preserves_the_open_callback_effect() {
     for source in [
         r#"use package(OfficialText).official.text.template as TemplateApi
-fn restricted(template: SecureTemplate, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Str, TemplateError> !{runtime} {
+fn restricted(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> !{runtime} {
     TemplateApi.render_with_capabilities(template, values, options)
 }
 "#,
         r#"use package(OfficialText).official.text.template as TemplateApi
-fn unrestricted(template: SecureTemplate, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Str, TemplateError> {
+fn unrestricted(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> {
     let run = TemplateApi.render_with_capabilities
     run(template, values, options)
 }
-fn restricted(template: SecureTemplate, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Str, TemplateError> !{runtime} {
+fn restricted(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> !{runtime} {
     unrestricted(template, values, options)
 }
 "#,
@@ -324,7 +324,7 @@ fn restricted(template: SecureTemplate, values: Map<Str, TemplateValue>, options
     }
     let report = resolved_text_report(
         r#"use package(OfficialText).official.text.template as TemplateApi
-fn mismatched(template: SecureTemplate, values: Map<Str, TemplateValue>, options: RenderOptions) -> Result<Str, TemplateError> {
+fn mismatched(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> {
     TemplateApi.render(template, values, options)
 }
 "#,

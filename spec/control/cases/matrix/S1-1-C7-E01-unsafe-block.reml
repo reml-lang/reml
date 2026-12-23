@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C7.UnsafeBlock
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let value = unsafe { 1 }
   value
 }

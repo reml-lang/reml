@@ -5,7 +5,7 @@ use reml_frontend::parser::ParserDriver;
 fn public_value_declarations_preserve_attributes_visibility_and_owned_syntax() {
     for (index, source, visibility, attrs) in [
         (0, "pub const 値: Int = 1;\n", Visibility::Public, 0),
-        (1, "pub let value: Int = 1\n", Visibility::Public, 0),
+        (1, "pub let value: int = 1\n", Visibility::Public, 0),
         (2, "var value: Int = 1\n", Visibility::Private, 0),
         (
             3,

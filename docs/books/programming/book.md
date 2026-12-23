@@ -3635,7 +3635,7 @@ let summary = {
 ```text
 if  条件  then  真側  else  偽側
      │           │           │
-   Bool       結果候補A   結果候補B
+   bool       結果候補A   結果候補B
      └───────────┴───────────┘
                   ↓
              if全体の値
@@ -7143,7 +7143,7 @@ fn main() -> int {
 処理系の診断には、初学者がまだ学んでいない型変数の表記が現れる場合があります。すべての記号を先に解読しようとせず、まず次の二行を自分で書いてください。
 
 ```text
-宣言が要求する仮引数: pages: Int, minutes: Int   → 2個です
+宣言が要求する仮引数: pages: int, minutes: int   → 2個です
 呼び出しが渡す引数:   72                         → 1個です
 ```
 
@@ -7301,8 +7301,8 @@ let label = summary(79, 80)
 
 | 入力 | 条件 | 選ぶ式 | 末尾式の値 | 関数の結果 |
 |---|---|---|---|---|
-| 96, 80 | `true` | `"steady"` | `"steady": Str` | `"steady": Str` |
-| 79, 80 | `false` | `"slow"` | `"slow": Str` | `"slow": Str` |
+| 96, 80 | `true` | `"steady"` | `"steady": string` | `"steady": string` |
+| 79, 80 | `false` | `"slow"` | `"slow": string` | `"slow": string` |
 
 #### ブロックの値と関数の値を接続する
 
@@ -8295,8 +8295,8 @@ let answer = is_positive(3)
 関数値そのものの型と、呼び出し結果の型を並べると次のようになります。
 
 ```text
-is_positive     : fn(Int) -> Bool
-is_positive(3)  : Bool
+is_positive     : fn(int) -> bool
+is_positive(3)  : bool
 ```
 
 関数値を`bool`が必要な場所でそのまま使うと、呼び出し可能な値と真偽値を混同することになります。反対に、`bool`の結果を関数値が必要な場所へ渡すこともできません。まず式の型が関数型なのか、矢印の右側にある結果型なのかを確認します。
@@ -8345,7 +8345,7 @@ fn reached_default_target(pace: int) -> bool {
 関数値を別の関数へ渡すと、受け取った側は、その関数値を使って処理を実行できます。通常のデータだけでなく、「どの処理を行うか」も引数として渡す形です。判定関数を受け取る`apply`から始めます。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -8367,7 +8367,7 @@ fn is_even(value: int) -> bool {
   value % 2 == 0
 }
 
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -8457,13 +8457,13 @@ let wrong_policy = apply(3, is_even)
 前節の判定関数は、次の型を持ちます。
 
 ```text
-fn(Int) -> Bool
+fn(int) -> bool
 ```
 
 `fn`の直後にある丸括弧は、仮引数型の並びです。この例では`int`が一つなので、呼び出しには整数の引数が一つ必要です。矢印の右側にある`bool`は、一回呼び出した後に得られる結果の型です。
 
 ```text
-fn( Int ) -> Bool
+fn( int ) -> bool
     └入力┘    └出力
 ```
 
@@ -8480,7 +8480,7 @@ fn( Int ) -> Bool
 二つの整数を一度に受け取る関数型は、次のように書きます。
 
 ```text
-fn(Int, Int) -> Bool
+fn(int, int) -> bool
 ```
 
 丸括弧の中に二つの型があるため、一回の呼び出しに二つの引数が必要です。たとえば、ペースが目標以上かを判定する関数に対応します。
@@ -8505,7 +8505,7 @@ fn reached_target(pace: int, target: int) -> bool {
 矢印の右側が別の関数型になることもあります。
 
 ```text
-fn(Int) -> fn(Int) -> Bool
+fn(int) -> fn(int) -> bool
 ```
 
 この型は、一回目の呼び出しで`int`を受け取っても、直ちに`bool`を返すのではありません。一回目の結果として、`fn(int) -> bool`という別の関数値を返します。返された関数値をもう一度呼び出すと、初めて`bool`を得ます。
@@ -8513,7 +8513,7 @@ fn(Int) -> fn(Int) -> Bool
 一回の呼び出し境界ごとに括弧を補って読むと、次の形になります。
 
 ```text
-fn(Int) -> (fn(Int) -> Bool)
+fn(int) -> (fn(int) -> bool)
 ```
 
 | 段階 | 入力 | 結果 |
@@ -8524,7 +8524,7 @@ fn(Int) -> (fn(Int) -> Bool)
 本巻で後に扱う`pace_checker`を、型の読み方だけ先に見ます。
 
 ```text
-pace_checker : fn(Int) -> fn(Int) -> Bool
+pace_checker : fn(int) -> fn(int) -> bool
 ```
 
 一回目に目標値`80`を渡すと、ペースを一つ受け取る判定関数値が返ると読みます。
@@ -8580,7 +8580,7 @@ predicate(value)
 `apply(3, is_positive)`の値の流れを、呼び出し先の解決まで含めて追います。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 
@@ -8756,14 +8756,14 @@ let even = apply(3, is_even)
 ラムダは、名前付きの最上位関数を先に宣言せず、式を書ける場所で関数値を作ります。短い書き方というだけでなく、「後で呼び出せる処理を、ここで値として作ります」という式です。本章の検証用の例では、次の形を使います。
 
 ```reml
-|pace: int| -> bool { pace >= target }
+fn(pace: int) -> bool { pace >= target }
 ```
 
-縦棒、矢印、波括弧には、それぞれ異なる役割があります。
+`fn(...)`、矢印、波括弧には、それぞれ異なる役割があります。型を書かないときは `|pace| pace >= target` の縦棒形式も使えます。
 
 | 構文 | 役割 | この例の意味 |
 |---|---|---|
-| `|pace: int|` | 仮引数の並び | `int`の`pace`を一つ受け取る |
+| `fn(pace: int)` | 仮引数の並び | `int`の`pace`を一つ受け取る |
 | `-> bool` | 戻り値型 | 呼び出し結果が`bool`になる |
 | `{ pace >= target }` | 関数本体 | ペースと目標を比較する |
 
@@ -8775,9 +8775,9 @@ let even = apply(3, is_even)
 
 ```text
 ラムダ式を評価します
-  |pace: Int| -> Bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
                     ↓
-  fn(Int) -> Boolの関数値を得ます
+  fn(int) -> boolの関数値を得ます
                     ↓
   この時点ではpaceの値も比較結果もありません
 ```
@@ -8788,7 +8788,7 @@ let even = apply(3, is_even)
 関数値を96で呼び出します
   pace = 96
   96 >= targetを評価します
-  Boolを返します
+  boolを返します
 ```
 
 作成時と呼び出し時の違いを表にします。
@@ -8805,8 +8805,8 @@ let even = apply(3, is_even)
 目標値を一度受け取り、その目標を使う判定関数値を返す`pace_checker`を考えます。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -8847,7 +8847,7 @@ let answer = reached(96)
 
 ラムダ式を見つけたら、次の四点を記録してください。
 
-1. 縦棒の中で導入する仮引数と型は何か。
+1. 仮引数列で導入する仮引数と型は何か。
 2. 矢印の右にある戻り値型は何か。
 3. 本体はいつ、どの引数で評価されるか。
 4. 本体で使う名前のうち、仮引数でないものは何か。
@@ -8859,8 +8859,8 @@ let answer = reached(96)
 ラムダ本体に現れる名前が、すべてラムダの仮引数とは限りません。名前ごとに、どの宣言や束縛が導入したかを調べます。まず、前節の`pace_checker`をもう一度見ます。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -8868,7 +8868,7 @@ fn pace_checker(target: int) -> fn(Int) -> bool {
 
 | 名前 | どこで導入されるか | ラムダから見た分類 |
 |---|---|---|
-| `pace` | ラムダの縦棒の中 | ラムダ自身の仮引数 |
+| `pace` | ラムダの仮引数列 | ラムダ自身の仮引数 |
 | `target` | 外側の`pace_checker`の仮引数 | 自由変数 |
 
 自由変数とは、ある式の中で使われるものの、その式自身の仮引数や局所束縛としては導入されていない名前です。`target`はラムダの外側にある束縛を参照するため、このラムダにとって自由変数です。
@@ -8898,7 +8898,7 @@ pace_checker全体
 
 ```text
 クロージャ
-├─ 処理: |pace: Int| -> Bool { pace >= target }
+├─ 処理: fn(pace: int) -> bool { pace >= target }
 └─ 環境: target = 80
 ```
 
@@ -8979,8 +8979,8 @@ let strict_result = strict(96)
 `pace_checker(80)`が返すクロージャを、`reached`へ束縛する例を使います。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 
 let reached = pace_checker(80)
@@ -9008,7 +9008,7 @@ let reached = pace_checker(80)
 |---|---|---|
 | 作成元 | `pace_checker(80)` | 外側の関数を呼ぶ時 |
 | 処理 | ラムダ本体`pace >= target` | ラムダ式の定義から分かる |
-| 仮引数 | `|pace: int|` | ラムダ式の定義から分かる |
+| 仮引数 | `fn(pace: int)` | ラムダ式の定義から分かる |
 | 捕捉環境 | 外側の`target`と引数`80` | クロージャを作る時 |
 | 戻り値 | `-> bool` | ラムダ式の型から分かる |
 | 束縛先 | `let reached = ...` | 呼び出す側の束縛時 |
@@ -9086,8 +9086,8 @@ let strict = pace_checker(100)
 `pace_checker`のラムダにある`target`は、ラムダを囲む`pace_checker`の仮引数を参照します。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -9098,7 +9098,7 @@ fn pace_checker(target: int) -> fn(Int) -> bool {
         ↓ targetは見つかりません
 ラムダ内の局所束縛: ありません
         ↓ targetは見つかりません
-外側のpace_checker: target: Intがあります
+外側のpace_checker: target: intがあります
         ↓
 この束縛を捕捉元にします
 ```
@@ -9188,9 +9188,9 @@ fn pace_checker(target: int) -> fn(Int) -> bool {
 `pace_checker`が`target`一つだけを捕捉する場合、契約は比較的明確です。
 
 ```text
-明示的な入力: pace: Int
-捕捉した入力: target: Int
-結果: Bool
+明示的な入力: pace: int
+捕捉した入力: target: int
+結果: bool
 ```
 
 ところが、クロージャが目標、表示文言、単位、利用者設定などを外側から参照すると、見かけ上の仮引数は一つでも、実質的な入力は多くなります。捕捉を隠れた入力として一覧にし、本当に判定方針に必要かを確認します。
@@ -9347,8 +9347,8 @@ V10では並行実行を扱います。複数の処理が同じクロージャ�
 `pace_checker`は目標値を一度受け取り、その目標を使って複数のペースを判定できるクロージャを返します。呼び出す側は「目標80」という方針を先に設定し、後続のコードでは判定したいペースだけを渡せます。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 
 let reached = pace_checker(80)
@@ -9412,7 +9412,7 @@ let answer = apply(96, reached)
 ```text
 target 80
    ↓ pace_checkerがクロージャを作ります
-reached: fn(Int) -> Bool
+reached: fn(int) -> bool
    ↓ applyのpredicateへ渡します
 predicate(96)
    ↓ reachedの本体を実行します
@@ -9471,12 +9471,12 @@ let strict_result = strict(96)
 本巻では、二つの代表例を使います。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -9506,7 +9506,7 @@ predicate(96)
 ```text
 pace_checker本体のラムダ
         ↓ クロージャを作ります
-fn(Int) -> Boolの関数値
+fn(int) -> boolの関数値
         ↓ 戻り値です
 呼び出す側のreached
 ```
@@ -9582,7 +9582,7 @@ V06の反復処理では、コレクションの各要素へ関数値を適用�
 `apply`は、対象の整数値と判定関数値を受け取り、対象値を判定関数へ一回渡し、その`bool`結果を返します。短い本体ですが、責任の境界は明確です。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -9696,8 +9696,8 @@ let answer = apply(96, reached)
 `main`が`pace_checker(80)`を呼び出します。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -9715,11 +9715,11 @@ fn pace_checker(target: int) -> fn(Int) -> bool {
 この時点で`pace`の値はありません。ラムダはまだ呼び出されておらず、比較結果もありません。`reached`は`true`ではなく、後から`int`を一つ受け取る関数値です。
 
 ```text
-80: Int
+80: int
   ↓ pace_checkerのtargetへ渡します
 target = 80
   ↓ ラムダが自由変数として捕捉します
-reached: fn(Int) -> Bool
+reached: fn(int) -> bool
 ```
 
 #### 捕捉表を中間成果物として固定する
@@ -9742,7 +9742,7 @@ reached: fn(Int) -> Bool
 次に、`apply(96, reached)`を呼び出します。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -9861,7 +9861,7 @@ main: answer = true
 module Book.V03.SessionClosure
 
 fn pace_checker(target: int) -> fn(int) -> bool {
-  |pace: int| -> bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
 }
 
 fn apply(value: int, predicate: fn(int) -> bool) -> bool {
@@ -11317,7 +11317,7 @@ fn main() -> int {
 
 ```reml
 fn pace_checker(target: int) -> fn(int) -> bool {
-  |pace: int| -> bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -11336,7 +11336,7 @@ V03-E002の完全ソースは次のとおりです。
 module Book.V03.SessionClosure
 
 fn pace_checker(target: int) -> fn(int) -> bool {
-  |pace: int| -> bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
 }
 
 fn apply(value: int, predicate: fn(int) -> bool) -> bool {
@@ -12108,7 +12108,7 @@ V03の`pace_per_hour`は、入力と結果の型を示します。0分以下で0
 `int`は、正、0、負の値を表せます。ページ数や分数が正であるべき領域でも、`int`を受け取る関数は無効値が入る可能性を考えなければなりません。
 
 ```text
-広い型 Int を受けます
+広い型 int を受けます
   ↓
 関数ごとに正数か検証します
   ↓
@@ -12151,9 +12151,9 @@ V03では現在の`int`と`string`の契約を正確に読み、より豊かな�
 同じ型の仮引数が並ぶと、実引数の順序を取り違えても型検査が通る場合があります。コンパイラは二つとも`int`であることを確認できますが、どちらが開始、終了、幅、高さ、ページ数、分数なのかまでは型だけから判断できません。
 
 ```text
-range(start: Int, end: Int)
-resize(width: Int, height: Int)
-pace_per_hour(pages: Int, minutes: Int)
+range(start: int, end: int)
+resize(width: int, height: int)
+pace_per_hour(pages: int, minutes: int)
 ```
 
 どの関数も二つの整数を受け取ります。しかし、順序には領域上の意味があります。
@@ -12203,7 +12203,7 @@ let pace = pace_per_hour(pages, minutes)
 公開APIで取り違えが重大になる、呼出し箇所が多い、同じ型の値が三つ以上並ぶ、単位変換が頻繁に起きるといった場合は、レコードや別の領域型を検討します。
 
 ```text
-Int, Int
+int, int
   ↓ 役割を型へ移します
 ReadingInterval { pages, minutes }
 ```
@@ -12242,7 +12242,7 @@ ReadingInterval { pages, minutes }
 同じ整数0だけでは、呼出し側はこの二つを区別できません。-1のような番兵値を選んでも、将来その値が正常範囲へ入ったり、呼出し側が確認を忘れたりする問題が残ります。
 
 ```text
-Intの0
+intの0
   ├─ 正常な速度0です
   └─ 計算不能の代替値です
 ```
@@ -12310,7 +12310,7 @@ V03の中心例では、`pace_per_hour`、`summary`、`pace_checker`が値を返
 
 ```text
 // minutesは正でなければなりません
-fn pace_per_hour(pages: Int, minutes: Int) -> Int
+fn pace_per_hour(pages: int, minutes: int) -> int
 ```
 
 コメントは読者へ意図を伝えますが、呼出し側が0を渡すことを機械的には防ぎません。呼出し箇所が増えると、各利用者が同じ確認を覚えて実装する必要があります。ある場所では0を拒否し、別の場所では0を既定値へ変えれば、同じ関数の前提が利用者ごとに揺れます。
@@ -12392,8 +12392,8 @@ V03では具体的な強制停止機構を実行例として創作しません�
 #### 目標80を持つ関数値を分解する
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -12536,7 +12536,7 @@ V03-E002の`pace_checker`が捕捉するのは`target: int`一つです。意味
 
 ```text
 捕捉環境
-  ├─ target: Int
+  ├─ target: int
   └─ all_users: 大きな一覧
              └─ 実際に使うのは一件の属性だけです
 ```
@@ -12610,7 +12610,7 @@ V03-E002の`pace_checker`が捕捉するのは`target: int`一つです。意味
 V03-E002の`apply`は、`fn(int) -> bool`を受け取り、一回呼び出して`bool`を返します。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -15032,12 +15032,12 @@ type DeliveryMethod =
 
 ```text
 Order                                  積
-├─ item_count: Int
+├─ item_count: int
 └─ delivery: DeliveryMethod
    ├─ Pickup                           和の一方
    └─ ShipTo(Address)                  和のもう一方
       └─ Address                       積
-         └─ zone: Int
+         └─ zone: int
 ```
 
 `Order`は`item_count`と`delivery`を同時に持つため、積です。`DeliveryMethod`は`Pickup`または`ShipTo(Address)`の一方を持つため、直和です。`ShipTo`を選んだ場合の内側には、住所項目を同時に持つ`Address`という積があります。
@@ -15145,12 +15145,12 @@ V04では失敗値の本格的な扱いを先取りせず、「住所が存在�
 
 ```text
 Order                                      積
-├─ item_count: Int
+├─ item_count: int
 └─ delivery: DeliveryMethod                和
    ├─ Pickup
    └─ ShipTo(Address)                      付随データ
       └─ Address                           積
-         ├─ zone: Int
+         ├─ zone: int
          └─ location: Location             和
             ├─ Domestic
             └─ International(CountryCode)
@@ -15411,7 +15411,7 @@ match method with
 ```reml
 type DeliveryDecision =
   | LocalPickup
-  | RouteTo(Int)
+  | RouteTo(int)
 ```
 
 店頭受取なら`LocalPickup`、配送なら`RouteTo(address.zone)`を返せば、二つの分岐はどちらも`DeliveryDecision`型です。違いを失わず、一つの結果型として後段へ渡せます。後段では再びパターン照合し、表示、経路計算、保存などの責務に応じて処理できます。
@@ -15744,7 +15744,7 @@ keep : a -> a
 次に`main`の`keep(42)`を見ます。整数literal `42`は`int`なので、parameterの型`a`へ次の要求が加わります。
 
 ```text
-a = Int
+a = int
 ```
 
 この呼び出しについて`a`が`int`へ統一されると、`keep`の戻り値も同じ`int`になります。よって局所binding `answer`の型は、annotationがなくても`int`です。
@@ -15834,7 +15834,7 @@ errorの表示位置だけを直そうとせず、二つの要求のsourceまで
 最も単純なのは、型変数`a`と具体型`int`の統一です。
 
 ```text
-a = Int
+a = int
 ```
 
 この要求が成立すれば、以降その関係の中に現れる`a`を`int`として扱えます。前節の`keep(42)`では、引数型`a`とinteger literalの型`int`がこの形で統一され、同じ`a`で表した戻り値も`int`になります。
@@ -15842,7 +15842,7 @@ a = Int
 型constructorを含む場合は、まず外側の形を比べ、対応する内側の型を比べます。
 
 ```text
-Envelope<a> = Envelope<Int>
+Envelope<a> = Envelope<int>
 ```
 
 両辺の外側は同じ`Envelope`なので、残る要求は内側の`a = int`です。入れ子が深くても、同じ形を対応づけながら内側へ進むという読み方は変わりません。
@@ -15875,8 +15875,8 @@ unificationによって型変数`a`を`int`へ対応づけたら、その情報�
 
 ```text
 推論前:       a -> a
-substitution: a = Int
-適用後:       Int -> Int
+substitution: a = int
+適用後:       int -> int
 ```
 
 入力側だけを`int`へ変え、戻り値側の`a`を未確定のまま残すことはできません。二つの位置は同じ型変数で結ばれているため、一つの決定が両方へ届きます。型変数の再登場が関係を表す、という6.2節の説明が、ここで実際の更新として現れます。
@@ -15917,7 +15917,7 @@ forall a. a -> a
 
 ```text
 definitionの形: forall a. a -> a
-Intでのcall:    Int -> Int
+intでのcall:    int -> int
 別のcall:       別の具体型 -> 同じ具体型
 ```
 
@@ -15942,7 +15942,7 @@ V04-E003の証拠だけから、同じfixture内のあらゆる別型callまでc
 たとえば、次の戻り値annotationを考えます。
 
 ```text
-fn main() -> Int
+fn main() -> int
 ```
 
 これは`main`のbodyが最終的に`int`になることを要求します。body内の最後の式から`int`が得られれば要求は一致します。`string`が得られれば、annotationの期待と実際の式が衝突します。annotationが実装を自動的に`int`へ変換するわけではありません。
@@ -16034,9 +16034,9 @@ language.inference.return_conflict
 第一の方向は、両branchをlabelへそろえることです。elseも`"disabled"`のような`string`を返します。
 
 ```text
-then:  "ready"    : Str
-else:  "disabled" : Str
-result:             Str
+then:  "ready"    : string
+else:  "disabled" : string
+result:             string
 ```
 
 functionの問いが「現在の状態を表示するlabelは何か」なら、この修正が自然です。戻り値annotation `-> string`も関数名`choose_label`も、その意図と一致します。
@@ -16044,9 +16044,9 @@ functionの問いが「現在の状態を表示するlabelは何か」なら、�
 第二の方向は、両branchを数値codeへそろえることです。then側を数値へ変え、戻り値annotationも`int`にします。
 
 ```text
-then:  1 : Int
-else:  0 : Int
-result:   Int
+then:  1 : int
+else:  0 : int
+result:   int
 ```
 
 functionの問いが「状態をどの機械処理用codeへ変換するか」なら、こちらが適します。ただし関数名もlabelではなくcodeを表す名前へ見直すべきです。型だけを`int`へそろえ、名前とdocumentがlabelのままでは、別の不整合が残ります。
@@ -16055,8 +16055,8 @@ functionの問いが「状態をどの機械処理用codeへ変換するか」�
 
 ```reml
 type LabelDecision =
-  | Ready(Str)
-  | Disabled(Int)
+  | Ready(string)
+  | Disabled(int)
 ```
 
 この設計ではcallerが`Ready`と`Disabled`を`match`し、それぞれのpayloadを扱います。branchの結果型はどちらも`LabelDecision`として統一でき、`string`と`int`の違いはvariantの内側へ保存されます。
@@ -16105,8 +16105,8 @@ V04-F003なら、else branchの`0`からactual `int`を説明できます。expe
 長いgeneric errorでは、型表現全体を一度に理解しようとせず、外側から同じ部分を取り除いていきます。
 
 ```text
-Envelope<Int>
-Envelope<Str>
+Envelope<int>
+Envelope<string>
 ```
 
 この組では、外側の`Envelope`は一致しています。最初の違いはpayloadの`int`と`string`です。したがって、`Envelope`そのものの利用を疑う前に、内側の値を決めた箇所を探します。
@@ -16114,8 +16114,8 @@ Envelope<Str>
 function型でも、対応する位置を比べます。
 
 ```text
-(Int) -> Str
-(Int) -> Int
+(int) -> string
+(int) -> int
 ```
 
 引数型`int`は一致し、違うのは戻り値の`string`と`int`です。callの引数を変更しても、この衝突は解消しません。function body、戻り値annotation、結果の利用箇所を調べる方が直接的です。
@@ -16208,9 +16208,9 @@ apply_label(order, order_label)
 関係する型は、概念上次のとおりです。
 
 ```text
-apply_label : (T, fn(T) -> Int) -> Int
+apply_label : (T, fn(T) -> int) -> int
 order       : Order
-order_label : fn(Order) -> Int
+order_label : fn(Order) -> int
 ```
 
 これをworksheetへ移します。
@@ -16226,7 +16226,7 @@ order_label : fn(Order) -> Int
 次に、第2 argumentにCustomer用functionを渡した場合を考えます。
 
 ```text
-customer_label : fn(Customer) -> Int
+customer_label : fn(Customer) -> int
 ```
 
 worksheetの2行目は次のように変わります。
@@ -16264,8 +16264,8 @@ record literalの型を調べるときは、外側で期待されるrecord type�
 周囲のannotationが`Envelope<int>`なら、外側から`T = int`というconstraintが先に加わります。`payload`へ`int`の値を入れれば要求は一致します。`string`の値を入れれば、次の衝突になります。
 
 ```text
-外側annotation: T = Int
-payload:        T = Str
+外側annotation: T = int
+payload:        T = string
 ```
 
 diagnosticが`payload`の式を指していても、expected `int`の由来はrecord全体の`Envelope<int>`です。field単独の誤りに見えるときも、外側のannotationやcall先signatureまで戻ってください。
@@ -16273,8 +16273,8 @@ diagnosticが`payload`の式を指していても、expected `int`の由来はre
 反対に周囲のannotationがなく、他に`T`を決める要求もなければ、`payload`の値から`T`を推論できる場合があります。
 
 ```text
-payloadがIntなら T = Int
-payloadがStrなら T = Str
+payloadがintなら T = int
+payloadがstringなら T = string
 ```
 
 この違いは、annotationが推論を止めるのではなくconstraintを追加するという6.7節の説明と同じです。外側の要求がある場合はfield由来の要求と統一し、ない場合はfieldが型変数を具体化する手掛かりになります。
@@ -16489,7 +16489,7 @@ type AddressEnvelope = { payload: Address, revision: int }
 概念上、二つの定義の共通部分は次のように表せます。
 
 ```text
-Envelope<T> = { payload: T, revision: Int }
+Envelope<T> = { payload: T, revision: int }
 ```
 
 `T`へ`int`を入れれば`payload: int`の形になり、`Address`を入れれば`payload: Address`の形になります。`revision`はどちらでも`int`のままです。genericが再利用するのは、値そのものではなく、型同士の配置と関係です。
@@ -16534,7 +16534,7 @@ fn main() -> int {
 ```text
 Envelope<T>
 ├─ payload  : T
-└─ revision : Int
+└─ revision : int
 ```
 
 `T`はtype parameterです。`payload`の型だけが利用時の具体型に応じて変わり、`revision`は常に`int`です。`T`という値をfieldへ保存するのではなく、record定義内の型位置を同じparameterで結んでいます。
@@ -16542,15 +16542,15 @@ Envelope<T>
 次にalias宣言を読みます。
 
 ```text
-OrderEnvelope = Envelope<Int>
+OrderEnvelope = Envelope<int>
 ```
 
 ここでは`T = int`として具体化します。その対応をrecord本体へ適用すると、概念上のfield型は次のようになります。
 
 ```text
 OrderEnvelope
-├─ payload  : Int
-└─ revision : Int
+├─ payload  : int
+└─ revision : int
 ```
 
 aliasは新しいfieldを追加せず、`Envelope<int>`という具体化にdomain上の名前を付けます。`OrderEnvelope`を読むcallerは、genericな形のうち注文で使う具体型を名前から確認できます。
@@ -16567,9 +16567,9 @@ aliasは新しいfieldを追加せず、`Envelope<int>`という具体化にdoma
 最後に`main`では、`current(7)`が`OrderEnvelope`を返し、その`.payload`は`int`です。したがって次の減算が成立します。
 
 ```text
-current(7).payload : Int
-7                  : Int
-result             : Int
+current(7).payload : int
+7                  : int
+result             : int
 ```
 
 実行時には`payload`に`7`が入り、`7 - 7`によってexit 0になります。type parameterの具体化と、runtimeで運ばれる値を分けて読むことが大切です。`T = int`は型検査時の関係であり、実行時の`payload = 7`は値のflowです。
@@ -16594,9 +16594,9 @@ type Change<T> = {
 `T`は`before`と`after`の両方に現れます。`Change<int>`として具体化すると、同じsubstitution `T = int`が二つのfieldに適用されます。
 
 ```text
-Change<Int>
-├─ before : Int
-└─ after  : Int
+Change<int>
+├─ before : int
+└─ after  : int
 ```
 
 したがって、`before`だけを`int`、`after`だけを`string`にはできません。両fieldを同じ`T`で結んだこと自体が、「変更前後は同じ種類の値である」というcontractです。
@@ -16683,7 +16683,7 @@ bodyが受け取った値をそのまま返すため、概念的な型関係は`
 一方、V04-C001の`apply_label<T>`はtype parameterを明示し、値と、その値を処理するfunctionを同じ`T`で結びます。概念的な関係は次のとおりです。
 
 ```text
-apply_label<T> : (T, fn(T) -> Int) -> Int
+apply_label<T> : (T, fn(T) -> int) -> int
 ```
 
 第一argumentが`T`を具体化し、第二argumentのfunction inputも同じ`T`でなければなりません。具体的な`int`用や`Order`用のdefinitionを複製せず、二つのargumentの型関係を一箇所に書くのがgeneric functionの価値です。
@@ -16718,7 +16718,7 @@ Remlの型推論を説明するとき、本巻は日常的なgeneric functionを
 ```text
 genericなdefinition
         ↓ callで具体化
-Int -> Int
+int -> int
 ```
 
 callerはgenericなdefinitionを呼び、そのcallで必要な具体型を使います。日常のgeneric recordやfunctionで必要になるのは、多くの場合この形です。
@@ -16765,7 +16765,7 @@ generic functionを、「runtimeで`T`の正体を調べ、`int`ならこの処�
 たとえば`Envelope<T>`は、payloadの型位置を`T`で開いています。
 
 ```text
-Envelope<Int>     ─ payloadはInt
+Envelope<int>     ─ payloadはint
 Envelope<Address> ─ payloadはAddress
 ```
 
@@ -16810,8 +16810,8 @@ generic型のdiagnosticは、type parameterと入れ子が増えるほど長く�
 最初の比較例です。
 
 ```text
-expected: Envelope<Int>
-actual:   Envelope<Str>
+expected: Envelope<int>
+actual:   Envelope<string>
 ```
 
 外側の`Envelope`は一致しています。最初の違いはpayload parameterの`int`と`string`です。したがって、調査対象は`Envelope`のfield構造全体ではなく、payload値を作った式と、payloadに`int`を要求したannotationや利用箇所です。
@@ -16819,7 +16819,7 @@ actual:   Envelope<Str>
 次は外側から違う例です。
 
 ```text
-expected: Envelope<Int>
+expected: Envelope<int>
 actual:   Order
 ```
 
@@ -16828,8 +16828,8 @@ actual:   Order
 type parameterの個数も比較点です。
 
 ```text
-expected: Change<Int>
-actual:   Change<Int, Str>
+expected: Change<int>
+actual:   Change<int, string>
 ```
 
 同じ`Change`という名前が見えても、parameter数が異なります。使用しているtype constructorのarity、importやaliasの参照先、definition自体が想定と同じかを先に確認します。内側の`int`だけが一致していることに引かれて、別の形を同じ型とみなさないでください。
@@ -16844,8 +16844,8 @@ actual:   Change<Int, Str>
 最後の行は、`Change<T>`のように同じtype parameterが複数位置へ現れる場合です。`before`へ`int`を入れると、`T = int`が得られます。その後`after`へ`string`を入れれば、後者のfieldでmismatchが観測されるかもしれません。
 
 ```text
-before : T = Int  ★ 最初の具体化
-after  : T = Str  ← 衝突を観測
+before : T = int  ★ 最初の具体化
+after  : T = string  ← 衝突を観測
 ```
 
 error spanが`after`にあっても、expected `int`の由来は`before`です。原因をafter単独の値として扱わず、同じ`T`で二つのfieldを結んだcontractへ戻ります。
@@ -16907,7 +16907,7 @@ type parameterを追加しても、definition内部のfield、function input/out
 次の概念例を考えます。
 
 ```text
-type Envelope<T> = { revision: Int }
+type Envelope<T> = { revision: int }
 ```
 
 `T`は型名のparameter listにありますが、record本体には現れません。`Envelope<int>`と`Envelope<string>`を見ても、値の構造はどちらも`revision: int`だけです。
@@ -16915,7 +16915,7 @@ type Envelope<T> = { revision: Int }
 通常の`Envelope<T>`なら、`payload: T`から具体型を追えます。
 
 ```text
-payloadが7        -> T = Int
+payloadが7        -> T = int
 payloadがaddress  -> T = Address
 ```
 
@@ -16995,8 +16995,8 @@ generic化は共通shapeを一箇所へ集めますが、それだけでdomain�
 たとえば、次の二つのdomain名を考えます。
 
 ```text
-OrderEnvelope    = Envelope<Int>
-CustomerEnvelope = Envelope<Int>
+OrderEnvelope    = Envelope<int>
+CustomerEnvelope = Envelope<int>
 ```
 
 どちらも同じ`Envelope<int>`のaliasなら、型checker上も交換可能になる可能性があります。名前は注文と顧客を示していても、payloadはどちらも生の`int`です。generic化はEnvelope shapeの重複を減らしましたが、注文IDと顧客IDの違いを型関係へ追加してはいません。
@@ -17008,7 +17008,7 @@ CustomerEnvelopeを作る
         ↓
 OrderEnvelopeを受け取るfunctionへ渡す
         ↓
-同じEnvelope<Int>として通る可能性
+同じEnvelope<int>として通る可能性
 ```
 
 aliasがdomain語彙を読みやすくしても、それが新しいnominalな安全境界を作るかは別の問いです。current言語仕様とfixtureで区別を確認せず、名前だけで安全になったとみなさないでください。
@@ -17045,7 +17045,7 @@ genericな共通型を導入した後、一つの利用型だけが追加field�
 ```text
 Envelope<T> = {
   payload: T,
-  revision: Int,
+  revision: int,
   approval_code: OptionalCode,
 }
 ```
@@ -17131,7 +17131,7 @@ type alias OrderEnvelope = Envelope<int>
 
 ```text
 名前を与える:
-  Envelope<Int> ── alias ──> OrderEnvelope
+  Envelope<int> ── alias ──> OrderEnvelope
 
 新しい境界を作る:
   元の型 ── constructor / wrapper ──> 区別される型
@@ -17157,8 +17157,8 @@ aliasは、nested generic、function型、tuple、長いqualified typeへ名前�
 たとえば次の二つのsignatureは、同じ型構造を指していても、読者へ見せる情報の順番が違います。
 
 ```text
-fn current(value: Int) -> Envelope<Int>
-fn current(value: Int) -> OrderEnvelope
+fn current(value: int) -> Envelope<int>
+fn current(value: int) -> OrderEnvelope
 ```
 
 前者はgenericの具体化を直接見せます。generic APIを学ぶ場所や、payload型をその場で確認したい実装では役立ちます。後者は注文domainでの役割を先に見せます。callerが必要とするのが構造の詳細より「注文のrevision付き値」であるなら、`OrderEnvelope`の方がsignatureを簡潔に読めます。
@@ -17177,7 +17177,7 @@ aliasが特に役立つ状況を、目的から分類します。
 
 単に文字数が減るかだけでなく、同じ名前が複数のsignatureで同じ役割を表すかを見てください。一度しか現れず、元の型表記の方が明確なら、aliasを増やしてもdefinitionへ移動する手間が増えるだけです。反対に、同じ複雑な型が公開境界に何度も現れ、変更理由も共通なら、alias definitionが読み方と変更点の索引になります。
 
-ただし、aliasの名前を見ただけで安全性を推測しないでください。`CustomerId`と`OrderId`がどちらもInt aliasなら、compilerが取り違えを拒否するとは限りません。current compilerで実際の等値性をprobeし、拒否が必要なら別の型構造を選びます。
+ただし、aliasの名前を見ただけで安全性を推測しないでください。`CustomerId`と`OrderId`がどちらもint aliasなら、compilerが取り違えを拒否するとは限りません。current compilerで実際の等値性をprobeし、拒否が必要なら別の型構造を選びます。
 
 採用前には、「この名前が消えたら何が読みにくくなるか」と「この名前があっても何を拒否できないか」に一文ずつ答えます。前者はdocumentation上の価値、後者は型安全性の境界です。両方を記録すれば、aliasへ期待する役割を過不足なく保てます。
 
@@ -17236,7 +17236,7 @@ ItemCount
       ↓ definitionへ移動
 Count
       ↓ definitionへ移動
-Int
+int
 ```
 
 このchainで各段が新しい型境界を作らないなら、型checkerから見た関係はほぼ変わらない一方、読者は三回展開して基礎型へ到達します。名前が増えるほど説明が増えるとは限りません。隣り合う二つの名前が同じ役割を言い換えているだけなら、renameの候補です。
@@ -17264,7 +17264,7 @@ aliasは読む地点で情報を圧縮し、definitionを開いた地点で情�
 aliasは一箇所でrepresentationを差し替えられるため便利ですが、その変更はaliasを使う全箇所へ影響します。`OrderEnvelope = Envelope<int>`を`Envelope<Order>`へ変えれば、payload projectionのconsumerが変わります。
 
 ```text
-type alias OrderEnvelope = Envelope<Int>
+type alias OrderEnvelope = Envelope<int>
                          ↓ 変更
 type alias OrderEnvelope = Envelope<Order>
 ```
@@ -17385,8 +17385,8 @@ alias chainを辿るtool supportがあっても、読者がsignatureから意味
 alias名を変える作業と、alias先の型を変える作業を同時に行うと、compile failureの原因を切り分けにくくなります。まず互換aliasを追加して名前を移行し、consumerが新名へ揃ってからrepresentationを変更する方法があります。
 
 ```text
-段階1: OldName = Envelope<Int>  →  NewName = Envelope<Int>
-段階2: NewName = Envelope<Int>  →  NewName = Envelope<Order>
+段階1: OldName = Envelope<int>  →  NewName = Envelope<int>
+段階2: NewName = Envelope<int>  →  NewName = Envelope<Order>
 ```
 
 段階1では語彙と参照先だけを移し、値の形は保ちます。段階2では名前を固定したままpayload型を変えます。失敗が起きたとき、前者ならimportや参照の移行、後者ならconstructorやconsumerの型契約を中心に調べられます。
@@ -17522,7 +17522,7 @@ recordは次のようにalias definitionの近くへ置けます。
 
 ```text
 Decision: OrderEnvelopeを公開signatureのdomain名として採用する。
-Non-goal: Envelope<Int>との交換を拒否せず、構築validationも追加しない。
+Non-goal: Envelope<int>との交換を拒否せず、構築validationも追加しない。
 Reopen when: payload identity、validation、ownerのいずれかが注文固有になる。
 Evidence: V04-E004のdefinition、check、MIR run。
 ```
@@ -17597,7 +17597,7 @@ Orderを受け取る
   ↓
 item_countを取り出す
   ↓
-Intを返す
+intを返す
 ```
 
 callerは`order_label`という名前から対象と目的を確認でき、bodyでは一つのdomain型だけを追えば済みます。errorが起きても、genericなconstraintやimpl探索を経由せず、argument、field access、return typeへ戻れます。
@@ -17659,12 +17659,12 @@ fn main() -> int {
 }
 ```
 
-`apply_label`はTの値と、TをIntへ変換するfunctionを受け取ります。同じTがvalue位置とlabelerのinput位置に現れるため、別の型用functionを誤って渡せません。call siteではどのpolicyを使うかを明示します。
+`apply_label`はTの値と、Tをintへ変換するfunctionを受け取ります。同じTがvalue位置とlabelerのinput位置に現れるため、別の型用functionを誤って渡せません。call siteではどのpolicyを使うかを明示します。
 
 signatureを位置ごとに分解します。
 
 ```text
-apply_label<T>(value: T, labeler: fn(T) -> Int) -> Int
+apply_label<T>(value: T, labeler: fn(T) -> int) -> int
                └─ T ─────────────┘
 ```
 
@@ -17688,13 +17688,13 @@ order_label(order)
 4
 ```
 
-`apply_label`自身は`Order`のfieldを知りません。具体的な操作は`order_label`が所有し、共通部分は「値を対応するlabelerへ渡してIntを受け取る」というflowだけです。genericなpipelineがdomain詳細へ依存せず、callerが操作を注入します。
+`apply_label`自身は`Order`のfieldを知りません。具体的な操作は`order_label`が所有し、共通部分は「値を対応するlabelerへ渡してintを受け取る」というflowだけです。genericなpipelineがdomain詳細へ依存せず、callerが操作を注入します。
 
 call siteの`apply_label(order, order_label)`には、今回使うpolicyが値の隣に現れます。監査用とUI用の二つのlabelerがあれば、callerが同じ`Order`に対してどちらを使うか選べます。このcall単位の選択可能性がfunction argumentの中心です。
 
 このprogramはpublic check、MIR test、MIR runを通り、exit 0です。trait dispatchへ依存せず、操作の差し替えを実行可能な形で学べます。
 
-直接証明される範囲も限定します。V04-C001が示すのは、明示type parameter `T`、function型argument、`Order`での具体化、間接call、Int結果、選定MIR経路です。任意の高階関数、closure capture、複数のtype parameter、trait dispatchまで成功するとは一般化しません。
+直接証明される範囲も限定します。V04-C001が示すのは、明示type parameter `T`、function型argument、`Order`での具体化、間接call、int結果、選定MIR経路です。任意の高階関数、closure capture、複数のtype parameter、trait dispatchまで成功するとは一般化しません。
 
 読み解くときは次の順に追います。
 
@@ -17732,7 +17732,7 @@ call site
 第三の長所は、operationを受け取るalgorithmが少数なら、trait declarationやimpl coherenceを増やさずに済むことです。必要なsignatureが一行に現れます。
 
 ```text
-labeler: fn(T) -> Int
+labeler: fn(T) -> int
 ```
 
 この一行が、inputは同じ`T`、outputは`int`という局所contractです。contractを理解するために別fileのtrait宣言とimpl一覧を往復する必要がありません。operationを利用するalgorithmが一つか二つなら、この局所性は大きな利点です。
@@ -17831,7 +17831,7 @@ trait宣言は必要なmethod signatureを示し、implは特定型の実装を�
 
 ```text
 Label<T>
-└─ label : T -> Int
+└─ label : T -> int
 ```
 
 `Label<T>`が表すのは、`T`の値を受け取って`int`を返す操作の要求です。trait名は、単なるfunction型`fn(T) -> int`へ「labelとして使う」という意味を与えます。複数のgeneric consumerが同じ操作を要求するとき、この名前が共通の語彙になります。
@@ -17880,7 +17880,7 @@ trait constraintを持つgeneric functionがoperationを呼ぶには、T用の�
 
 ```text
 LabelDictionary<T>
-└─ label : T -> Int
+└─ label : T -> int
 ```
 
 generic consumerは`T`の内部fieldを直接知る代わりに、このoperationを使います。`Order`用dictionaryなら`Order`を受け取るlabel実装へ、別の型用dictionaryならその型の実装へ接続します。
@@ -18339,9 +18339,9 @@ policy数が増えて複数のoperationを一緒に渡すなら、複数のfunct
 
 ```text
 DisplayPolicy<T>
-├─ label   : T -> Int
-├─ summary : T -> Int
-└─ detail  : T -> Int
+├─ label   : T -> int
+├─ summary : T -> int
+└─ detail  : T -> int
 ```
 
 `compactPolicy`と`auditPolicy`のように複数の値を作れば、同じ型に対して異なるoperation集合を選べます。ただし、この構造は説明用です。current Remlでは、generic record、function field、construction、indirect call、MIR runを組み合わせた経路を検証できていません。そのため、runnableな正準codeとして提示しません。
@@ -18735,9 +18735,9 @@ V04-E001の`LooseOrder`を読み、fieldの型を変えずに作れる値を考�
 
 ```text
 LooseOrder
-├─ item_count   : Int
-├─ delivery_kind: Int
-└─ address_zone : Int
+├─ item_count   : int
+├─ delivery_kind: int
+└─ address_zone : int
 ```
 
 すべてのfieldが存在し、値が`int`であることは型から読めます。一方、正の個数、delivery kindのcode集合、店頭受取と住所zoneの関係は型表示だけからは分かりません。
@@ -18758,14 +18758,14 @@ worksheetを埋めます。
 
 表の値は唯一の正解ではありません。自分が置いた規約と一貫し、consumerで起きる誤動作まで説明できることが重要です。
 
-解答では、型が何を保証しているかも書きます。三fieldが存在し、いずれもIntであることは保証します。field名による可読性もあります。不正状態を持つからといって、record全体が無価値なのではありません。recordが解決した問題と、残した問題を分けます。
+解答では、型が何を保証しているかも書きます。三fieldが存在し、いずれもintであることは保証します。field名による可読性もあります。不正状態を持つからといって、record全体が無価値なのではありません。recordが解決した問題と、残した問題を分けます。
 
 ```text
 解決したこと:
   位置だけの値ではなく、三つの名前付きfieldを一緒に運べます。
 
 残ったこと:
-  各Intの値域、codeの意味、field間の排他関係は表現していません。
+  各intの値域、codeの意味、field間の排他関係は表現していません。
 ```
 
 次に、欠けたcontractをどこへ移すか提案します。
@@ -18801,11 +18801,11 @@ Address = region × zone × priority
 
 ```text
 Address
-├─ region   : Str
-├─ zone     : Int
-└─ priority : Bool
+├─ region   : string
+├─ zone     : int
+└─ priority : bool
 
-zone_of : Address -> Int
+zone_of : Address -> int
 ```
 
 sourceでは、type declaration、一つのrecord literal、`address.zone`を返すfunction、結果を確認する`main`を用意します。ここに示した図は構造要件であり、提出するReml codeは自分でpublic checkし、runnableとするならMIR runまで記録してください。
@@ -18869,7 +18869,7 @@ DeliveryMethod
 | `int` payload | 値が局所的で、他の整数と混同しない | 意味上の境界を型名で示しにくい |
 | `LockerId` record | 識別子を独立概念として扱い、将来fieldを足す可能性がある | constructorとprojectionが増える |
 
-「fieldが一つだからrecord」「短いからInt」と機械的に決めてはいけません。値がどの境界を越えるか、別の`int`と取り違える余地があるか、将来の変更をどこへ閉じ込めたいかを書いて選びます。
+「fieldが一つだからrecord」「短いからint」と機械的に決めてはいけません。値がどの境界を越えるか、別の`int`と取り違える余地があるか、将来の変更をどこへ閉じ込めたいかを書いて選びます。
 
 演習手順は次のとおりです。
 
@@ -18991,10 +18991,10 @@ bodyは受け取った`value`をそのまま返します。そのため入力と
 ```text
 answer = keep(42)
 
-42 : Int
-a  := Int
-keep(42) : Int
-answer   : Int
+42 : int
+a  := int
+keep(42) : int
+answer   : int
 ```
 
 ここで`a := int`は、このcallで行うsubstitutionです。definitionそのものを永久に`int -> int`へ書き換える意味ではありません。一般的な型と、一つの利用地点で具体化した型を混同しないでください。
@@ -19025,17 +19025,17 @@ constraintは最後の行から突然生まれるとは限りません。argumen
 次に、`keep(true)`を使う別functionを考えます。
 
 ```text
-Intの利用:  keep(42)   では a := Int
-Boolの利用: keep(true) では a := Bool
+intの利用:  keep(42)   では a := int
+boolの利用: keep(true) では a := bool
 ```
 
-これはpolymorphismを理解するための予測です。current compilerで確かめる場合は、IntとBoolの複数利用を同じfixtureへ入れ、public checkのcommand、exit、diagnosticを記録してください。V04-E003で既に得た証拠が一つのInt callだけなら、そこから複数利用時の一般化まで実証済みとは断定しません。
+これはpolymorphismを理解するための予測です。current compilerで確かめる場合は、intとboolの複数利用を同じfixtureへ入れ、public checkのcommand、exit、diagnosticを記録してください。V04-E003で既に得た証拠が一つのint callだけなら、そこから複数利用時の一般化まで実証済みとは断定しません。
 
-失敗例も一つ作ります。`keep(42)`の結果をBool annotationへ結び付けるなど、`a = int`と`a = bool`を同じcall経路へ要求し、どのconstraintが衝突するかを先に予測します。成功例だけより、型関係の読み違いを見つけやすくなります。
+失敗例も一つ作ります。`keep(42)`の結果をbool annotationへ結び付けるなど、`a = int`と`a = bool`を同じcall経路へ要求し、どのconstraintが衝突するかを先に予測します。成功例だけより、型関係の読み違いを見つけやすくなります。
 
-`a -> a`は「どんな値でもIntへ変えるfunction」ではありません。同じ`a`が入力と出力に現れるため、受け取った型を保つ関係です。また、「すべての値を必ずそのまま返す」という実装全体の意味まで型だけで証明するわけでもありません。ここで読み取れるのは入力型と出力型の一致です。
+`a -> a`は「どんな値でもintへ変えるfunction」ではありません。同じ`a`が入力と出力に現れるため、受け取った型を保つ関係です。また、「すべての値を必ずそのまま返す」という実装全体の意味まで型だけで証明するわけでもありません。ここで読み取れるのは入力型と出力型の一致です。
 
-提出物は、definition時の型、constraint一覧、Int callのsubstitution、周辺式から来る要求、Bool利用の予測、failure予測、実行した場合のcheck記録です。一般形、具体化、実測済み範囲の三つを別々に書いてください。
+提出物は、definition時の型、constraint一覧、int callのsubstitution、周辺式から来る要求、bool利用の予測、failure予測、実行した場合のcheck記録です。一般形、具体化、実測済み範囲の三つを別々に書いてください。
 
 #### 演習6: Branch mismatchをconstraintへ戻す
 
@@ -19044,9 +19044,9 @@ V04-F003をpublic checkし、`language.inference.return_conflict`を「型が違
 対象のfunctionを、まず三つのconstraint sourceへ分解します。
 
 ```text
-choose_label(...) : Str       ── result = Str
-then branch       : "ready"   ── result = Str
-else branch       : 0         ── result = Int
+choose_label(...) : string       ── result = string
+then branch       : "ready"   ── result = string
+else branch       : 0         ── result = int
 ```
 
 同じ`if` expressionの結果には一つの型が必要です。戻り値annotationとthen branchは`string`を要求し、else branchは`int`を要求します。この三本を一本のresultへ結ぶと、`string = int`という満たせないconstraintが現れます。
@@ -19080,7 +19080,7 @@ else branch       : 0         ── result = Int
 ```text
 予測:
   primary = language.inference.return_conflict
-  conflict = Str と Int
+  conflict = string と int
 
 実測:
   command = ...
@@ -19105,8 +19105,8 @@ else branch       : 0         ── result = Int
 最初のmodelは次の形です。
 
 ```text
-OrderEnvelope    = { payload: OrderId,    revision: Int }
-CustomerEnvelope = { payload: CustomerId, revision: Int }
+OrderEnvelope    = { payload: OrderId,    revision: int }
+CustomerEnvelope = { payload: CustomerId, revision: int }
 ```
 
 二recordはfield構造が同じでも、domain上の意味まで同じとは限りません。まずconcrete版をpublic checkし、constructorとconsumerを最低一つずつ用意してください。この時点の成功をrefactor前baselineとして記録します。
@@ -19114,7 +19114,7 @@ CustomerEnvelope = { payload: CustomerId, revision: Int }
 次に、重複した構造だけを型parameterへ移します。
 
 ```text
-Envelope<T> = { payload: T, revision: Int }
+Envelope<T> = { payload: T, revision: int }
 
 OrderEnvelope    = Envelope<OrderId>
 CustomerEnvelope = Envelope<CustomerId>
@@ -19178,8 +19178,8 @@ alias導入前後で、functionが受け取るrepresentation自体は変わら�
 次に、同じrepresentationへ二つの名前を付けます。
 
 ```text
-type OrderRevision = Envelope<Int>
-type CustomerRevision = Envelope<Int>
+type OrderRevision = Envelope<int>
+type CustomerRevision = Envelope<int>
 ```
 
 一方を受け取るfunctionへ他方の値を渡すfailure候補を作ります。実行前に、受理されるか拒否されるかを予測し、理由を記録してください。
@@ -19239,17 +19239,17 @@ V04-C001を基に、同じ`Order`を異なる規則でlabelへ変換します。
 二つのlabelerを用意してください。
 
 ```text
-item_count_label : Order -> Int
-fixed_code_label : Order -> Int
+item_count_label : Order -> int
+fixed_code_label : Order -> int
 
-apply_label : (Order, Order -> Int) -> Int
+apply_label : (Order, Order -> int) -> int
 ```
 
 一つ目は注文の`item_count`を返し、二つ目は固定codeを返します。どちらも入力と出力の型は同じですが、business上の意味は違います。`apply_label`はpolicyの内容を知るのではなく、受け取ったfunctionを対象へ適用する責務だけを持ちます。
 
 ```text
 Order ───────┐
-             ├─ apply_label ── Int
+             ├─ apply_label ── int
 label policy ┘
 ```
 
@@ -19297,7 +19297,7 @@ argumentが二段になった事実だけで失敗とは判定しません。各
 
 ```text
 order : Order                  ── T = Order
-customer_label : Customer -> Int ── T = Customer
+customer_label : Customer -> int ── T = Customer
 
 同じcallでは Order = Customer を要求して衝突
 ```
@@ -19727,7 +19727,7 @@ V04の例では、次の規則が残ります。
 
 ```text
 Order
-├─ item_count : Int
+├─ item_count : int
 └─ delivery   : DeliveryMethod
 
 DeliveryMethod
@@ -20154,7 +20154,7 @@ V04の注文modelでは、少なくとも次の候補がありました。
 | 案 | 現在の判断 | 主な理由 | 再評価する条件 |
 |---|---|---|---|
 | integer kind | domain内部では却下 | tagとpayloadの関係を型で表しにくい | wire format境界で数値tagが必須 |
-| 二つのBool | 却下 | 同時trueなど無効な組合せを作れる | 独立した二条件である要求へ変わる |
+| 二つのbool | 却下 | 同時trueなど無効な組合せを作れる | 独立した二条件である要求へ変わる |
 | optional address | 却下 | Pickupにもaddress fieldが現れる | caseと無関係に住所を保持する要求へ変わる |
 | sum payload | 採用 | 排他的なcaseと固有dataを同時に表す | 外部が自由にcaseを追加するopen集合になる |
 | trait | 条件付き保留 | general dispatchのpublic evidenceが不足 | end-to-end evidenceとcoherence方針が揃う |
@@ -20440,14 +20440,14 @@ review後は、改善したpackageだけを同じreviewerまたは別のreviewer
 
 ```text
 LooseOrder
-  kind: Int
-  zone: Int
+  kind: int
+  zone: int
   ...
 
         ↓ 要求の関係を読み直す
 
 Order
-  item_count: Int
+  item_count: int
   delivery: DeliveryMethod
 
 DeliveryMethod
@@ -20655,7 +20655,7 @@ V04の直和型とパターン照合は、この準備になっています。�
 この違いを、次のように捉えてください。
 
 ```text
-目印値       ── Intの解釈を注釈と記憶へ預ける
+目印値       ── intの解釈を注釈と記憶へ預ける
 Option/Result ── 状態の違いを型と構築子へ置く
 ```
 
@@ -21463,7 +21463,7 @@ panicを選ぶ基準は、発生が稀かどうかではありません。稀な
 値の流れは次のようになります。
 
 ```text
-外部のInt
+外部のint
    │ constructorで検証
    ├─ 条件違反 ──→ Err
    └─ 条件成立 ──→ 検証済みの正数型 ──→ 内部処理
@@ -21552,7 +21552,7 @@ assertionは、実装者が「ここでは成立している」と仮定した�
 たとえば`minutes > 0`が公開APIの条件だとします。公開constructorが生の`int`を受け取り、条件違反を`Result`で返すなら、内部関数は検証済みの値を受け取れます。
 
 ```text
-raw Int ── 公開境界で検証 ──→ 検証済みminutes ──→ 内部処理
+raw int ── 公開境界で検証 ──→ 検証済みminutes ──→ 内部処理
              └─ 不正 ──→ ResultのErr
 ```
 
@@ -21640,7 +21640,7 @@ panicを採用する場合は、判断結果をコード上の雰囲気だけに
 読むときは、値の流れと作用の流れを二本に分けます。
 
 ```text
-値の流れ:   入力Int ── report ──→ 返却Int
+値の流れ:   入力int ── report ──→ 返却int
 作用の流れ: report ── println ──→ 外部から観測できる出力
 ```
 
@@ -22546,7 +22546,7 @@ compilerや依存versionを更新したら、三行をまとめて同じ順で�
 
 ```text
 外部文字列
-  └─ 構文解析 ──> Int
+  └─ 構文解析 ──> int
                     └─ domain検証 ──> 許容範囲のminutes
                                          └─ 検証済み型を構築
 ```
@@ -23168,7 +23168,7 @@ unknownを空messageや`Ok`へ変えると、context lossだけでなくsilent s
 
 ```text
 port text
-  └─ parse成功 ──> Int
+  └─ parse成功 ──> int
                     └─ range check
 ```
 
@@ -23183,7 +23183,7 @@ validation成功後もraw `string`や`int`を返すと、値だけを見た後�
 検証を通った値は、`ValidatedId`や`PositiveCount`のようなsemantic typeへ変えます。検証済み型は、値の検証を通過したことを示す証明書です。
 
 ```text
-raw Int ── positive check ──> PositiveCount
+raw int ── positive check ──> PositiveCount
 ```
 
 内部関数は`PositiveCount`を受け取り、「0より大きい」という構築時の不変条件を前提にできます。ただし、I/O成功や権限など、構築時に確認していない条件までは保証しません。
@@ -25293,9 +25293,9 @@ sourceは、どこから要素が来るかを決めます。adapterは、要素�
 ```text
 List<Session>
   -- source -->  Iter<Session>
-  -- adapter ->  Iter<Int>
-  -- adapter ->  Iter<Int>
-  -- terminal -> Int
+  -- adapter ->  Iter<int>
+  -- adapter ->  Iter<int>
+  -- terminal -> int
 ```
 
 一つ目のadapterが各セッションを読了ページへ写し、二つ目が必要な候補だけを渡し、terminalが合計するとします。途中の二段階はどちらも`Iter<int>`であり、ページ値を保持した完成済み`List<int>`ではありません。最後に`int`へ変わった時点で、この型追跡ではpipelineが閉じています。
@@ -25354,7 +25354,7 @@ let doubled = Iter.map(source, |value| value * 2)
 
 ```text
 Iter<T> -- map(T -> U) --> Iter<U>
-Iter<Int> -- map(Int -> Str) --> Iter<Str>
+Iter<int> -- map(int -> string) --> Iter<string>
 ```
 
 型を追うときは、イテレータ全体ではなくclosure一回分を先に読みます。`int -> string`が分かれば、外側は`Iter<int> -> Iter<string>`です。たとえば整数`2`を文字列`"2 pages"`へ変換するなら、後続の`filter`や`fold`が受け取る要素も`string`になります。
@@ -25376,7 +25376,7 @@ let selected = Iter.filter(source, |value| value > 5)
 型の流れは次の形です。
 
 ```text
-Iter<T> -- filter(T -> Bool) --> Iter<T>
+Iter<T> -- filter(T -> bool) --> Iter<T>
 ```
 
 `map`とは異なり、入力要素型`T`は変わりません。一方、後続へ渡す候補数は減ることがあります。入力がn要素なら、出力候補は0個からn個までです。
@@ -25408,7 +25408,7 @@ Iter<T> -- filter(T -> Bool) --> Iter<T>
 `take(3)`は、後続へ最大三要素だけを渡すadapterです。sourceが一要素しか供給しなければ結果候補も一要素であり、三要素を埋めるために値を作り足す操作ではありません。
 
 ```text
-Iter<T> -- take(Int) --> Iter<T>
+Iter<T> -- take(int) --> Iter<T>
 ```
 
 要素型`T`は変わらず、後続が要求できる候補数に上限が加わります。件数引数の型は`int`です。本巻の負の型fixtureでは、ここへ`string`を渡すと`type.mismatch`になります。この証拠が確認するのは引数型であり、負の値など個別の数値境界まで同じfixtureで証明するものではありません。
@@ -25684,7 +25684,7 @@ pipelineの最後で何を得たいかによって、終了操作を選びます
 現在のイテレータ実行境界を避けながら、foldの蓄積規則を`List.pop_front`による再帰として値検証できます。
 
 ```reml
-fn summarize(values: List<int>, count: int, total: int) -> (Int, int) {
+fn summarize(values: List<int>, count: int, total: int) -> (int, int) {
   match List.pop_front(values) with
   | Option.None -> (count, total)
   | Some((head, rest)) -> summarize(rest, count + 1, total + head)
@@ -26046,10 +26046,10 @@ fn main() -> int {
 
 ```text
 Summary {
-  count: Int,
-  total: Int,
-  min: Option<Int>,
-  max: Option<Int>
+  count: int,
+  total: int,
+  min: Option<int>,
+  max: Option<int>
 }
 ```
 
@@ -26723,8 +26723,8 @@ APIや変数名には方針を表します。`validWithinFirstCandidates`なら�
 
 ```text
 Summary {
-  sum: Int,
-  count: Int,
+  sum: int,
+  count: int,
 }
 ```
 
@@ -28028,8 +28028,8 @@ Remlの仕様は`std.text.unicode.Grapheme`と書記素分割の公開面を定�
 そこで、領域型として`ByteIndex`、`CharIndex`、`GraphemeIndex`、`DisplayColumn`を分けます。内部の表現がどれも`int`であっても、型名が単位を保持します。関数の入力と出力を見るだけで、どの座標を受け取り、どの座標へ変換するかを確認できます。
 
 ```reml
-type ByteIndex = ByteIndex(Int)
-type GraphemeIndex = GraphemeIndex(Int)
+type ByteIndex = ByteIndex(int)
+type GraphemeIndex = GraphemeIndex(int)
 
 fn byte_offset_for_grapheme(text: string, index: GraphemeIndex) -> Option<ByteIndex>
 ```
@@ -29012,7 +29012,7 @@ API名が示す領域境界を守ります。識別子には識別子方針、�
 原文の`string`をどこでも比較できる設計では、正規化やケースフォールドを忘れやすくなります。処理前の原文と処理済みのキーが同じ型なので、引数を取り違えても型検査を通るためです。そこで、決められた生成関数だけが作れる`SearchKey`を用意します。
 
 ```reml
-type SearchKey = SearchKey(Str)
+type SearchKey = SearchKey(string)
 
 fn make_search_key(raw: string) -> Result<SearchKey, UnicodeError> {
   // validate -> NFC -> casefold
@@ -31204,7 +31204,7 @@ fn main() -> int {
 
 `execution`はプログラム実行の観測です。ここでは`exit_status=0`、標準出力と標準エラーは空文字列です。`termination`は実行がどの終端へ達したかを表します。`exited`は、プログラムが通常の終了経路へ到達したことを示します。これは終了値が必ず0という意味ではありません。終了の種類は`termination`、プログラムが返した値は`exit_status`で別々に読みます。
 
-`counts`はこのcaseの件数、外側の`summary`は報告全体の集計です。`discovered_count=1`と`executed_count=1`から、一件を見つけて一件を実行したと読めます。`assertion_count=0`は、四つのBool条件を独立したassertionとして数えていないことを示します。`operation_count=0`も、このfixtureについて記録された標準操作の件数が0という意味です。`main_executed=true`を打ち消す値ではありません。
+`counts`はこのcaseの件数、外側の`summary`は報告全体の集計です。`discovered_count=1`と`executed_count=1`から、一件を見つけて一件を実行したと読めます。`assertion_count=0`は、四つのbool条件を独立したassertionとして数えていないことを示します。`operation_count=0`も、このfixtureについて記録された標準操作の件数が0という意味です。`main_executed=true`を打ち消す値ではありません。
 
 したがって、この報告からは、ソースコード単位の一件がMIRで実行され、`main`が終了値0へ到達し、テストコマンドがpassと分類したことが分かります。一方、`main`内のどの条件が個別に成功したかまでは分かりません。終了値が1になった場合、比較式と四つの期待値を切り分けるか、caseを分けるか、異なる失敗コードを返すように設計する必要があります。
 
@@ -31487,7 +31487,7 @@ V08-F002の合格条件は、公開`check`が終了値1となり、診断群に`
 
 | 規則 | 成立する境界 | 成立しない境界 | 観測するsignal | 段階 |
 | --- | --- | --- | --- | --- |
-| 読書時間 | 1、1440 | 0、1441 | Boolまたは`Rejected`理由コード | プログラム実行 |
+| 読書時間 | 1、1440 | 0、1441 | boolまたは`Rejected`理由コード | プログラム実行 |
 | `format`の引数個数 | placeholder数=引数数 | 個数不一致 | 診断コード | frontend検査 |
 | `Result`の`match` | `Ok`と`Err`を処理 | `Err`が欠落 | `pattern.exhaustiveness.missing` | frontend検査 |
 | 不変束縛 | 値を読む | 再代入する | 束縛の診断コード | frontend検査 |
@@ -31499,11 +31499,11 @@ V08-F002の合格条件は、公開`check`が終了値1となり、診断群に`
 3. 規則の一つ外へ出る最小の反例は何か。
 4. 内外の違いを、どの段階の何で観測するか。
 
-読書時間の行では、境界は数値の区間です。1と1440が内側、0と1441が一つ外にあります。Boolまたは`Rejected`理由コードをプログラム実行で観測します。45、60、90という途中値をいくつ増やしても、0や1441を試さなければ境界規則の証拠にはなりません。
+読書時間の行では、境界は数値の区間です。1と1440が内側、0と1441が一つ外にあります。boolまたは`Rejected`理由コードをプログラム実行で観測します。45、60、90という途中値をいくつ増やしても、0や1441を試さなければ境界規則の証拠にはなりません。
 
 `format`の引数個数は、数値範囲ではなく構文中の二つの個数の関係です。placeholderと引数の数が等しければ成立し、違えばfrontendが診断します。`Result`の網羅性も、実行時の一つの値ではなく、型が持つvariantとpattern集合の関係です。不変束縛の行では、値を読む操作は許され、再代入は束縛規則の境界を越えます。
 
-このように、境界の形は数値、個数、型の可能性、許可された操作などさまざまです。signalもBool、ドメイン理由コード、frontend診断に分かれます。すべてを「終了値1」でまとめると、どの規則の境界を越えたか分かりません。安定した理由コードや診断コードを組み合わせます。
+このように、境界の形は数値、個数、型の可能性、許可された操作などさまざまです。signalもbool、ドメイン理由コード、frontend診断に分かれます。すべてを「終了値1」でまとめると、どの規則の境界を越えたか分かりません。安定した理由コードや診断コードを組み合わせます。
 
 一行が必ず一つのテストになるわけでもありません。四つの数値を一つのfixtureへまとめることも、失敗理由を独立したcaseへ分けることもできます。重要なのは、表の各境界へ少なくとも一つの観測可能なcaseが対応し、空白の境界を把握できることです。
 
@@ -32646,15 +32646,15 @@ security testでは、偽secret、禁止network、cache汚染、HTML payload、�
 
 | Case | fixture | 分類 | 境界 | 主oracle |
 | --- | --- | --- | --- | --- |
-| V08-E001 | `unit_limit.reml` | unit相当 | 純粋な整数境界 | Bool結果、main終了値 |
-| V08-E002 | `integration_report.reml` | integration | 範囲規則とformat | 完全なStr、main終了値 |
+| V08-E001 | `unit_limit.reml` | unit相当 | 純粋な整数境界 | bool結果、main終了値 |
+| V08-E002 | `integration_report.reml` | integration | 範囲規則とformat | 完全なstring、main終了値 |
 | V08-E003 | `negative_policy.reml` | negative unit相当 | domain validation | `Rejected` code、main終了値 |
 | V08-F001 | `return_type_mismatch.reml` | compile-fail | return type | `type.mismatch` |
 | V08-F002 | `non_exhaustive_result.reml` | compile-fail | Result match | `pattern.exhaustiveness.missing` |
 | V08-F003 | `format_argument_count.reml` | compile-fail | format arity | code、span、note 2対1 |
 | V08-F004 | `immutable_fixture.reml` | compile-fail | binding | `language.binding.immutable_assignment` |
 
-E系三件はmanifest上で`check-test-run`として登録されています。2026年8月24日の現行観測では、公開`check`、MIR `test`、MIR `run`のいずれも終了値0です。ただし、一つのsourceを一つのcaseとして実行するため、内部のBool式や文字列比較が独立したassertionとしてreportされるわけではありません。mainの終了値へ集約されたoracleだと理解します。
+E系三件はmanifest上で`check-test-run`として登録されています。2026年8月24日の現行観測では、公開`check`、MIR `test`、MIR `run`のいずれも終了値0です。ただし、一つのsourceを一つのcaseとして実行するため、内部のbool式や文字列比較が独立したassertionとしてreportされるわけではありません。mainの終了値へ集約されたoracleだと理解します。
 
 F系四件は、成功する出力ではなく拒否contractを守ります。F001とF002はprimary code、F003はcodeに加えて主要範囲とplaceholder 2対引数1のnote、F004はcodeと対象bindingを確認済みです。人向けmessage全文や診断件数は、この表から安定契約へ追加しません。
 
@@ -32670,13 +32670,13 @@ minutes規則の単体testでは、受理範囲1〜1440の両端と、その一�
 
 ただし、現行V08-E001はこのminutes規則を直接実装していません。`fits(actual, limit)`へ0、5、6、-1を渡し、0以上5以下という汎用範囲を一つのmainで確認します。公開`check`、MIR `test`、MIR `run`の成功は証拠ですが、sessionの1〜1440や二つのdomain codeまで証明したことにはなりません。
 
-したがって、現状のfixtureは「閉区間のBool判定を実行できる」基礎testとして残し、minutes用にはnamed caseを追加するのが目標です。各caseに入力と、期待する受理値または拒否codeを持たせます。main終了値だけでなく、どのcaseが期待と異なったかをreportできれば、1440側だけが退行した場合にも原因をすぐ示せます。
+したがって、現状のfixtureは「閉区間のbool判定を実行できる」基礎testとして残し、minutes用にはnamed caseを追加するのが目標です。各caseに入力と、期待する受理値または拒否codeを持たせます。main終了値だけでなく、どのcaseが期待と異なったかをreportできれば、1440側だけが退行した場合にも原因をすぐ示せます。
 
-一つのmainへ四つのBool式を`&&`でまとめる形は簡潔ですが、途中結果とassertion件数が見えません。現行のtest reportもsourceを一件として数え、個々の式を独立したassertionにはしません。成熟したrunnerではtable-driven testへ移し、case IDと結果を別々に記録します。
+一つのmainへ四つのbool式を`&&`でまとめる形は簡潔ですが、途中結果とassertion件数が見えません。現行のtest reportもsourceを一件として数え、個々の式を独立したassertionにはしません。成熟したrunnerではtable-driven testへ移し、case IDと結果を別々に記録します。
 
 V08-B002では、`std.tools.test.table_test` を使った表形式テストを公開MIRで実行します。読書時間の境界をさらに詳しく検査するには、負値、0、1、1440、1441を名前付きのケースにして、値と診断コードを個別に観測します。
 
-Int最大値やoverflowは、現在のarithmetic contractをこの章で別途probeしていないため一般には保証しません。追加するなら、minutes domainの範囲拒否と、Int演算自体のoverflow挙動を別のtestへ分けます。
+int最大値やoverflowは、現在のarithmetic contractをこの章で別途probeしていないため一般には保証しません。追加するなら、minutes domainの範囲拒否と、int演算自体のoverflow挙動を別のtestへ分けます。
 
 #### 12.4 integration coverage
 
@@ -32918,7 +32918,7 @@ sourceを削れば行番号とcolumnは動きます。その数値の完全一�
 
 修正直後は、incidentへ直接対応する二つのcaseに対象を絞って検証します。修正済みのpositive sourceに対して`fmt --check`、公開`check`、JSON報告付き`test`、`run`を順に実行します。各commandの結果を独立に記録し、最後の終了値だけで前段の成功を代用しません。
 
-positive caseでは、format結果がrequirements由来の期待Strと完全一致することをprogram内でassertします。`expected=2 actual=1`のように二値を区別し、argument順の入れ替えも検出します。`check`の成功だけでは、main実行や文字列oracleへ到達した証拠になりません。
+positive caseでは、format結果がrequirements由来の期待stringと完全一致することをprogram内でassertします。`expected=2 actual=1`のように二値を区別し、argument順の入れ替えも検出します。`check`の成功だけでは、main実行や文字列oracleへ到達した証拠になりません。
 
 negative側はV08-F003相当のcompile-fail fixtureです。公開`check`が終了値1となり、診断群に`language.format.argument_count_mismatch`が含まれることを確認します。positive修正に合わせてexpected codeを消したり、invalid sourceをvalidへ書き換えたりしません。
 
@@ -34101,7 +34101,7 @@ fn main() -> int {
 }
 ```
 
-`open`はパスを要求し、Strを直接渡すソースコードは`type.mismatch`で拒否されます。パス解析やセキュリティの段階を飛ばしてファイルを開けないことは、APIの良い境界です。ただし、型がパスになっただけで認可済みとは限りません。`ParsedPath`と`AuthorizedPath`のようなドメインラッパーをアプリケーションで追加すると、査読可能性が上がります。
+`open`はパスを要求し、stringを直接渡すソースコードは`type.mismatch`で拒否されます。パス解析やセキュリティの段階を飛ばしてファイルを開けないことは、APIの良い境界です。ただし、型がパスになっただけで認可済みとは限りません。`ParsedPath`と`AuthorizedPath`のようなドメインラッパーをアプリケーションで追加すると、査読可能性が上がります。
 
 ##### 対照例を作る
 
@@ -34447,7 +34447,7 @@ V09-B003は公開検査とMIR実行がともに終了値0です。正常解析�
 フラグパーサーが`--jobs 0`を文字列として受理しても、ドメイン上有効とは限りません。構文解析と意味妥当性検査を分けます。
 
 1. オプション名、引数数、形を解析する。
-2. StrをInt/パス/enumへ変換する。
+2. stringをint/パス/enumへ変換する。
 3. 範囲、相互排他、依存関係を検証する。
 4. 実行可能な計画を構築する。
 
@@ -34476,7 +34476,7 @@ fn main() -> int {
 }
 ```
 
-`parse`は`List<string>`を要求し、一つのStrは`type.mismatch`で拒否されます。シェルで空白分割したテキストを渡すのではなく、OS/プロセスが保持する引数境界を保ちます。ここでは「パスに空白がある場合、再分割は情報を壊す」と捉えます。
+`parse`は`List<string>`を要求し、一つのstringは`type.mismatch`で拒否されます。シェルで空白分割したテキストを渡すのではなく、OS/プロセスが保持する引数境界を保ちます。ここでは「パスに空白がある場合、再分割は情報を壊す」と捉えます。
 
 ##### 読み解きの焦点
 
@@ -34644,7 +34644,7 @@ fn main() -> int {
 }
 ```
 
-設定読み込みへIntを渡すソースコードは`type.mismatch`で拒否されます。実用コードではパスであることに加え、認可済み読み取りパス、大きさ上限、エンコーディング、スキーマバージョンを確認します。型検査は最初の防波堤であり、最後の妥当性検査ではありません。
+設定読み込みへintを渡すソースコードは`type.mismatch`で拒否されます。実用コードではパスであることに加え、認可済み読み取りパス、大きさ上限、エンコーディング、スキーマバージョンを確認します。型検査は最初の防波堤であり、最後の妥当性検査ではありません。
 
 ##### 対照例を作る
 
@@ -34860,7 +34860,7 @@ fn main() -> int !{io, runtime, time} {
 - 診断: 人間やツールが原因と場所を理解する。
 - 終了値: 親プロセスが大分類を判断する。
 
-一つの巨大Strへ潰してから再解析しません。IoError/PathSecurityError/CliError/診断をアプリケーションエラー ADTへ集約し、安定分類から診断コードと終了を決めます。ソースコードエラーの原因連鎖を保持します。
+一つの巨大stringへ潰してから再解析しません。IoError/PathSecurityError/CliError/診断をアプリケーションエラー ADTへ集約し、安定分類から診断コードと終了を決めます。ソースコードエラーの原因連鎖を保持します。
 
 ##### 対照例を作る
 
@@ -35433,7 +35433,7 @@ CLI テストを不安定にする入力を列挙します。
 
 #### 18.2 改行、エンコーディング、メタデータ
 
-テキストファイルの改行と、ファイルシステムのパスエンコーディングは別の問題です。入力内容は UTF-8/LF の方針にできても、パス自体を Unicode の Str へ可逆（lossless）に変換できないプラットフォームがあります。そのため、不可逆（lossy）な表示と操作上の同一性を分けます。
+テキストファイルの改行と、ファイルシステムのパスエンコーディングは別の問題です。入力内容は UTF-8/LF の方針にできても、パス自体を Unicode の string へ可逆（lossless）に変換できないプラットフォームがあります。そのため、不可逆（lossy）な表示と操作上の同一性を分けます。
 
 アクセス権メタデータも、Unix モード、Windows 属性、ACL で異なります。共通サブセットを移植可能な契約とし、プラットフォーム拡張は明示します。ゴールデンにホスト固有の値を無条件に固定しません。
 
@@ -35502,7 +35502,7 @@ CLI テストを不安定にする入力を列挙します。
 
 #### 19.2 上限付き解析
 
-行ベースのパーサーは行長の上限を先に確認します。区切り文字が来るまで上限のないStrへ追加しません。レコード件数、項目件数、数値の長さも制限します。この境界では「不正入力で通常入力より極端に遅くなるalgorithmic complexity attackを考える」と説明できます。
+行ベースのパーサーは行長の上限を先に確認します。区切り文字が来るまで上限のないstringへ追加しません。レコード件数、項目件数、数値の長さも制限します。この境界では「不正入力で通常入力より極端に遅くなるalgorithmic complexity attackを考える」と説明できます。
 
 上限失敗はI/O エラーと内容診断を区別します。バイト予算超過ならどの上限、実測/最大、部分的レコード群をメタデータにします。この境界では「完全内容をメッセージへ出さない」と説明できます。
 
@@ -36078,7 +36078,7 @@ Failing 書き手は累計 32 バイトまでは accept し、次の書き込み
 
 #### パスを扱うとき
 
-- Strのまま連結していないか。
+- stringのまま連結していないか。
 - 解析、正規化、認可、`open`を分けたか。
 - 基準ディレクトリの同一性とリンク/絶対/親の方針があるか。
 - 妥当性検査と利用の競合を検討したか。
@@ -36435,7 +36435,7 @@ fn main() -> int {
 }
 ```
 
-`spawn`が要求するのはFutureであり、Intそのものではありません。現行フロントエンドは`type.mismatch`で拒否します。このエラーは初心者の書き間違いに見えますが、重要な意味を持ちます。判断の要点は「値と未完了計算を型で分離すれば、すでに計算済みの値をschedulerへ渡したと誤解することを防げる」です。
+`spawn`が要求するのはFutureであり、intそのものではありません。現行フロントエンドは`type.mismatch`で拒否します。このエラーは初心者の書き間違いに見えますが、重要な意味を持ちます。判断の要点は「値と未完了計算を型で分離すれば、すでに計算済みの値をschedulerへ渡したと誤解することを防げる」です。
 
 ##### 対照例を作る
 
@@ -37107,7 +37107,7 @@ fn main() -> int {
 }
 ```
 
-capacityはIntでありStrではないため`type.mismatch`になります。型がIntでも負数や過大値を許すとは限らず、ドメイン妥当性検査は別に必要です。この境界では、0をrendezvousとして扱うか拒否するか、メモリ予算から上限をどう決めるかもAPI契約に含めます。
+capacityはintでありstringではないため`type.mismatch`になります。型がintでも負数や過大値を許すとは限らず、ドメイン妥当性検査は別に必要です。この境界では、0をrendezvousとして扱うか拒否するか、メモリ予算から上限をどう決めるかもAPI契約に含めます。
 
 ##### 失敗から逆算する
 
@@ -37926,7 +37926,7 @@ attackerがcancel直前まで高コストな処理を進めさせるslow request
 
 #### 18.2 フロントエンド registryを読む
 
-Reml 現行フロントエンドのconcurrency registryは、module パス、値名前、schemeを登録します。これはソースコードがどの名前を解決し、どの型へ推論されるかの所有者です。Future.mapの型変数、TaskScope.spawnがFutureを要求すること、channel capacityがIntであることはここから検証できます。
+Reml 現行フロントエンドのconcurrency registryは、module パス、値名前、schemeを登録します。これはソースコードがどの名前を解決し、どの型へ推論されるかの所有者です。Future.mapの型変数、TaskScope.spawnがFutureを要求すること、channel capacityがintであることはここから検証できます。
 
 一方registry entryはruntime 操作の存在を保証しません。公開検査が通って実行が操作未解決になるのはこの境界です。読者は「型検査実装済み」と「実行実装済み」を別列で一覧します。
 
@@ -37944,7 +37944,7 @@ Reml 現行フロントエンドのconcurrency registryは、module パス、値
 
 固定パイプライン報告は、特定のsampleをフロントエンド、MIR、backend、runtime staticlib、リンク、実行まで通した証拠です。「再現コマンド、成果物、終了値があり、単なる設計文書より強い」という関係を押さえてください。ただし、sampleが通らない分岐、エラーパス、callback、generic型までは証明しません。
 
-この境界では「actor spawn 報告ではcallback pointerを評価せずdummy definitionからopaque ハンドルを返すと明記される」と説明できます。この限定を落として「actor callbackが実行できる」と要約すれば誤りになります。ask 報告でもsynchronous Int round tripを仕様のFuture reply全体へ拡大しません。この境界では「報告書の現行契約と乖離欄を読む」と説明できます。
+この境界では「actor spawn 報告ではcallback pointerを評価せずdummy definitionからopaque ハンドルを返すと明記される」と説明できます。この限定を落として「actor callbackが実行できる」と要約すれば誤りになります。ask 報告でもsynchronous int round tripを仕様のFuture reply全体へ拡大しません。この境界では「報告書の現行契約と乖離欄を読む」と説明できます。
 
 ##### 失敗から逆算する
 
@@ -38084,7 +38084,7 @@ fn main() -> int {
 }
 ```
 
-現行フロントエンドは、期間を受け取る位置に Int を渡す例を `type.mismatch` で拒否します。判断の要点は「単位付き期間を要求することで、milliseconds か seconds かという曖昧さを減らす」です。期限 API と組み合わせるときも、wall-clock タイムスタンプと期間を混同しません。
+現行フロントエンドは、期間を受け取る位置に int を渡す例を `type.mismatch` で拒否します。判断の要点は「単位付き期間を要求することで、milliseconds か seconds かという曖昧さを減らす」です。期限 API と組み合わせるときも、wall-clock タイムスタンプと期間を混同しません。
 
 compile-fail教材では診断コードを主オラクルにし、全文メッセージへ過度に依存しません。表現改善で文面が変わっても意味境界は維持できます。ソース範囲が引数位置を指すかはreader 査読で確認します。
 
@@ -39242,9 +39242,9 @@ fn main() -> int {
 
 `Json.bool`は`bool`を受け取るconstructorです。このコードはその位置へ`int`の`1`を渡しています。入力型が一致しないため、主処理を実行する前の型検査で`type.mismatch`になります。失敗位置はJSON parserでもネットワークでもありません。
 
-ここで型が守るのは「Bool constructorへBoolを渡す」というAPI契約です。`Json.bool(true)`へ直せば、この型誤りは解消します。しかし、型が通ったJSON値が業務上も正しいとは限りません。
+ここで型が守るのは「bool constructorへboolを渡す」というAPI契約です。`Json.bool(true)`へ直せば、この型誤りは解消します。しかし、型が通ったJSON値が業務上も正しいとは限りません。
 
-たとえば`active`項目をJSON stringの`"true"`にした場合、JSON構文としては正しくても、schemaがBoolを要求すればschema validationで拒否します。`active: true`がschemaに合っていても、その利用者に更新権限がなければauthorizationで拒否します。型検査、JSON構文、schema、業務規則、権限は別の停止点です。
+たとえば`active`項目をJSON stringの`"true"`にした場合、JSON構文としては正しくても、schemaがboolを要求すればschema validationで拒否します。`active: true`がschemaに合っていても、その利用者に更新権限がなければauthorizationで拒否します。型検査、JSON構文、schema、業務規則、権限は別の停止点です。
 
 負例を読むときは、単に「失敗した」で終わらせません。どの入力を与え、どの段階で、どの診断コードにより停止し、後段の操作が未実行であるかを確認します。この例では`Json.bool(1)`が入力、型検査が停止段階、`type.mismatch`が観測診断であり、JSON生成と外部操作は実行されません。
 
@@ -39857,7 +39857,7 @@ fn main() -> int {
 
 `main`は二つの対照例を一度に確かめます。同じ`Timeout`と200msの残り時間でも、idempotentなら`true`、non-idempotentなら`false`です。終了値0は、この関係が成立したことを示します。timeoutというerror名だけではなく、operation semanticsが判断を変える点が焦点です。
 
-decisionをpureにすると、failure、idempotency、remaining deadlineの組合せをtable testにできます。境界値として0ms、負値、正値を並べ、各`Failure` variantとBoolを直積で確認できます。randomなnetwork failureを待たず、policyの分岐漏れを固定入力で再現できます。
+decisionをpureにすると、failure、idempotency、remaining deadlineの組合せをtable testにできます。境界値として0ms、負値、正値を並べ、各`Failure` variantとboolを直積で確認できます。randomなnetwork failureを待たず、policyの分岐漏れを固定入力で再現できます。
 
 ただし、この関数が`true`を返しても、実際のretryを直ちに開始できるとは限りません。この例が表すのは三入力による最小分類です。productionでは、少なくとも次の入力を追加します。
 
@@ -39875,7 +39875,7 @@ decisionをpureにすると、failure、idempotency、remaining deadlineの組�
 
 実行側は、pure functionが返した判断と、その判断に使った入力snapshotを記録します。後から「なぜretryしたか」を再現でき、policy変更前後の差も比較できます。secretやbody内容を残さず、failure category、idempotency根拠、remaining budget、適用ruleを記録します。
 
-この例はretry policy全体ではなく、判断を値へ閉じ込める最小形です。後続節で待機方法と共有budgetを加え、個別requestのBoolをsystem全体の負荷制御へ接続します。
+この例はretry policy全体ではなく、判断を値へ閉じ込める最小形です。後続節で待機方法と共有budgetを加え、個別requestのboolをsystem全体の負荷制御へ接続します。
 
 #### 9.3 BackoffとJitter
 
@@ -41088,7 +41088,7 @@ retry decisionをpure tableとして設計します。invalid request、connecti
 - 残りdeadlineとglobal retry budget
 - actionと停止理由
 
-actionは`Reject`、`RetryAfter`、`QueryOutcome`、`StopBudget`など、次処理が一意になる語にします。Boolでは不十分です。
+actionは`Reject`、`RetryAfter`、`QueryOutcome`、`StopBudget`など、次処理が一意になる語にします。boolでは不十分です。
 
 invalid requestは停止します。connection refused/503は一時的categoryであり、かつbudget/deadline内の場合だけretryし、hintがdeadline後なら停止します。
 
@@ -41427,7 +41427,7 @@ failure injectorは`point`, `fire_on_attempt`, `times`を持ち、「全体で�
 
 **Result unknown（結果不明）**: callerがtimeoutやconnection lossを観測したものの、remote effectがcommitされたか確定できない状態です。「失敗した」こととは異なります。after-send timeoutでは、同一operation identityによる照会や再送で結果を回収します。
 
-**Retry（再試行）**: failure後にoperationをもう一度試すpolicyです。errorが一時的というだけでは足りず、operation phase、deadline、attempt上限、global budget、backoff、idempotencyを合わせて判断します。actionはBoolでなく停止理由や待機時間を含めます。
+**Retry（再試行）**: failure後にoperationをもう一度試すpolicyです。errorが一時的というだけでは足りず、operation phase、deadline、attempt上限、global budget、backoff、idempotencyを合わせて判断します。actionはboolでなく停止理由や待機時間を含めます。
 
 **Backoff（待機間隔制御）**: retry間隔を増やし、downstreamが回復する時間を確保するpolicyです。jitterは複数clientが同時に再試行する同期を崩します。backoffはretryを安全にするものではなく、安全性は分類、identity、budgetから得ます。
 
@@ -41495,7 +41495,7 @@ decisionには少なくともoperation phase、送信済みの可能性、idempo
 
 多数のclientが同時にretryすると、回復中のdownstreamへさらに負荷を加えるretry stormになります。exponential backoffとjitterは集中を緩和しますが、無制限retryを正当化しません。global token、concurrency上限、circuit状態でfresh requestの容量を守ります。
 
-したがってmetadataはpure decision tableへの入力にし、出力を`RetryAfter`、`QueryOutcome`、`StopBudget`、`StopDeadline`などへ分けます。testでは同じ一時errorに対し、budget有無、key有無、before/after-sendでactionが変わることを確認します。review artifactはerror型のBoolではなく、このtableとbudget ownershipです。
+したがってmetadataはpure decision tableへの入力にし、出力を`RetryAfter`、`QueryOutcome`、`StopBudget`、`StopDeadline`などへ分けます。testでは同じ一時errorに対し、budget有無、key有無、before/after-sendでactionが変わることを確認します。review artifactはerror型のboolではなく、このtableとbudget ownershipです。
 
 #### 23.4 「JSONなら互換」
 
@@ -41760,7 +41760,7 @@ URLをparseできてもnetwork effectは起きていません。TCP connectが�
 
 #### Retryとidempotencyをpolicyにする
 
-retryは`retryable` flagへ従うloopではありません。failure category、operation phase、残りdeadline、attempt上限、global budget、backoff/jitter、server hint、idempotencyを入力とするpolicyです。出力もBoolではなく、`Reject`、`RetryAfter`、`QueryOutcome`、`StopBudget`、`StopDeadline`のように次の処理と停止理由を表します。
+retryは`retryable` flagへ従うloopではありません。failure category、operation phase、残りdeadline、attempt上限、global budget、backoff/jitter、server hint、idempotencyを入力とするpolicyです。出力もboolではなく、`Reject`、`RetryAfter`、`QueryOutcome`、`StopBudget`、`StopDeadline`のように次の処理と停止理由を表します。
 
 idempotency keyは単なるrequest IDではありません。caller scope、canonical payload fingerprint、operation state、保存resultを持つrecordです。conditional insertでsingle ownerを確立し、同じkey・同じpayloadはjoin/replay、同じkey・異なるpayloadはconflictにします。crash recovery、lease takeover、expiryもeffect scopeに合わせて設計します。
 
@@ -42726,9 +42726,9 @@ Parser<A> ──成功(value: A, 次位置 j)──▶ map変換 ──▶ 成�
   │
   └─ 十進数字の並び
         │
-        ├─ Intへ変換できない ───▶ 値変換の失敗
+        ├─ intへ変換できない ───▶ 値変換の失敗
         │
-        └─ Intへ変換できる
+        └─ intへ変換できる
               │
               ├─ 許可範囲外 ────▶ 業務検査の失敗
               └─ 許可範囲内 ────▶ Port値
@@ -42945,11 +42945,11 @@ assignmentを日本語で書けば、「識別子の次に等号、その次に�
 完成したASTでは、V04で扱った直和型へ各枝を写してから束ねます。
 
 ```text
-string parser  : Parser<Str>  ─map─▶ Parser<Value>
-integer parser : Parser<Int>  ─map─▶ Parser<Value>
-boolean parser : Parser<Bool> ─map─▶ Parser<Value>
+string parser  : Parser<string>  ─map─▶ Parser<Value>
+integer parser : Parser<int>  ─map─▶ Parser<Value>
+boolean parser : Parser<bool> ─map─▶ Parser<Value>
 
-Value = StringValue(Str) | IntValue(Int) | BoolValue(Bool)
+Value = StringValue(string) | IntValue(int) | BoolValue(bool)
 ```
 
 各枝は違う構文と一時的な値を持っていても、選択へ入る時点では同じ`Value`を返します。下流は「どのparserが成功したか」を外部のflagで推測せず、`Value`の構築子をmatchできます。
@@ -43499,7 +43499,7 @@ Unicode profileの具体的な文字集合、NFC、Bidi制御文字の規則はl
 source:  "a\\nb"
          └─────┘  認識したsource範囲
 
-value:   a + 改行 + b  escape後のStr
+value:   a + 改行 + b  escape後のstring
 ```
 
 現行仕様の`string_lit`はescape後の`string`を返します。applicationが設定値だけを必要とするなら、この値をASTへ入れれば十分です。一方、formatter、構文highlight、正確な書き戻しでは、元のquote種類やescape綴りも必要です。`"a\\nb"`と実際の改行を含む別表記が同じ値になっても、source上の形は同じではありません。
@@ -43802,7 +43802,7 @@ fn main() -> int {
 
 ```text
 service api { host = "127.0.0.1" port = 8080 enabled = true }
-│       │   └──────────── body: List<Str> ───────────────────┘
+│       │   └──────────── body: List<string> ───────────────────┘
 │       └─ service名: "api"
 └─ 固定語の値は捨てる
 
@@ -43823,7 +43823,7 @@ bodyのlistを作ってから捨てるため、このfixtureはsettingsを下流
 | closing braceなしを拒否 | block終端を必須にした |
 | closing brace後の`trailing`を拒否 | documentが`eof`まで要求した |
 
-失敗の有無を一つのBoolへ投影しているため、このfixture単独では各診断codeや主spanを直接観測しません。V12-F001〜F004が、それぞれの失敗経路を固有markerと終了値1で補います。
+失敗の有無を一つのboolへ投影しているため、このfixture単独では各診断codeや主spanを直接観測しません。V12-F001〜F004が、それぞれの失敗経路を固有markerと終了値1で補います。
 
 #### Host言語と教材入力のbraceを分ける
 
@@ -44197,7 +44197,7 @@ V12-B001は、次の型が同時に成立することを固定します。
 let base: Parser<string> = Parse.label("integer", Parse.int10())
 let _: Parser<string> = Parse.attempt(base)
 let _: Parser<string> = Parse.cut(base)
-let _: Parser<(Str, Span)> = Parse.spanned(base)
+let _: Parser<(string, Span)> = Parse.spanned(base)
 ```
 
 これは名前解決、引数、結果型がfrontendの公開面へ接続されている証拠です。加えて専用probeは成功値、byte位置、`consumed`、`committed`、expected集合を通常MIRで観測します。
@@ -45065,9 +45065,9 @@ type Setting = {
 }
 
 enum SettingValue {
-  Number(Int),
-  Text(Str),
-  Flag(Bool),
+  Number(int),
+  Text(string),
+  Flag(bool),
 }
 ```
 
@@ -45971,7 +45971,7 @@ H001〜H010では小さなparserと設計境界を一問ずつ確認し、H011�
 
 ```reml
 enum Value {
-  BoolValue(Bool),
+  BoolValue(bool),
   // 他のvalue kindはH010で統合する
 }
 ```
@@ -46020,12 +46020,12 @@ ident()
 `ident()`が`Parser<string>`、`sym("=")`が`Parser<()>`、`raw_value()`が`Parser<Value>`だとします。一段目の`then_`は両方の成功値を残すため、`Parser<(string, ())>`です。二段目は、その組全体と`Value`を組にします。
 
 ```text
-ident               : Str
+ident               : string
 sym("=")            : ()
-then_(ident, sym)   : (Str, ())
+then_(ident, sym)   : (string, ())
 raw_value           : Value
 then_(then_(...), raw_value)
-                    : ((Str, ()), Value)
+                    : ((string, ()), Value)
 ```
 
 三要素の`(string, (), Value)`に自動で平坦化されるわけではありません。左で作った組が、次の左要素になります。合成の括弧を変えれば型の括弧も変わるため、要素数だけから位置アクセスを決めません。
@@ -46100,7 +46100,7 @@ let document0 = Parse.skip_r(list0, Parse.eof())
 
 ```text
 sym("[")        → ()          左の値を捨てる
-items0 / items1 → List<Int>   この値を残す
+items0 / items1 → List<int>   この値を残す
 sym("]")        → ()          右の値を捨てる
 Parse.eof()     → ()          全消費だけを検査する
 ```
@@ -46679,12 +46679,12 @@ parserが認識した構造を、consumerがもう一度解析しなくてよい
 
 ```text
 Value
-  = StringValue(Str)
-  | IntValue(Int)
-  | BoolValue(Bool)
-  | IntListValue(List<Located<Int>>)
+  = StringValue(string)
+  | IntValue(int)
+  | BoolValue(bool)
+  | IntListValue(List<Located<int>>)
 
-Located<T> = { value: T, span: Span, synthetic: Bool }
+Located<T> = { value: T, span: Span, synthetic: bool }
 ```
 
 list全体にもspanを持たせるなら、`Located<Value>`で外側を包みます。これにより位置は三層になります。
@@ -47943,14 +47943,14 @@ DSLの公開入口がグラフを返す場合は、公開名、入力と出力�
 ```reml
 module Book.V13.ConductorCycle
 
-fn stage() -> Int = 1
+fn stage() -> int = 1
 
 conductor pipeline {
-  source: Int = stage() |> depends_on([transform])
-  transform: Int = stage() |> depends_on([source])
+  source: int = stage() |> depends_on([transform])
+  transform: int = stage() |> depends_on([source])
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 ```
 
 <!-- book-example: V13-F003 -->
@@ -47959,7 +47959,7 @@ module Book.V13.ConductorUnknownTarget
 
 fn stage() -> int = 1
 
-conductor pipeline { source: Int := stage() }
+conductor pipeline { source: int := stage() }
 
 @conductor_contract_target("missing")
 fn contract() -> ConductorCapabilityContract = {
@@ -48317,7 +48317,7 @@ V13-F004は`type.mismatch`で拒否されます。これは第一の防壁です
 3. descriptorによるproviderと要求Stageの確認
 4. runtime policyによる現在profileでの利用許可の確認
 
-`has_capability`の`true`は、このうち現在registryから見える能力の存在を示します。呼び出し側が特定Stageやeffect scopeを要求するなら、契約を単純なBoolだけに縮めず、起動時のrequirements検証やdescriptor照合へ進みます。観測面、登録面、利用許可面を分けることで、「名前は見えたが、必要な条件では使えない」という失敗を説明できます。
+`has_capability`の`true`は、このうち現在registryから見える能力の存在を示します。呼び出し側が特定Stageやeffect scopeを要求するなら、契約を単純なboolだけに縮めず、起動時のrequirements検証やdescriptor照合へ進みます。観測面、登録面、利用許可面を分けることで、「名前は見えたが、必要な条件では使えない」という失敗を説明できます。
 
 ### 17. 静的検査と動的拡張
 
@@ -49040,7 +49040,7 @@ Compile-time requirement、provider解決、runtime policy、sandbox import、�
 
 ##### 5. 署名を安全性の証明と誤解する
 
-署名はbytesとpublisher identityの関係を検証します。信頼済みpublisherのartifactにも、bug、過剰権限、無限loop、古いschemaはあり得ます。署名成功を「安全」というBool値に縮約すると、後続の防御が失われます。
+署名はbytesとpublisher identityの関係を検証します。信頼済みpublisherのartifactにも、bug、過剰権限、無限loop、古いschemaはあり得ます。署名成功を「安全」というbool値に縮約すると、後続の防御が失われます。
 
 Digest、signature、publisher/revocation、capability policy、sandbox、resource limit、ABI/schema validation、runtime monitoringを別の層に分けます。Testには、署名済みだが`unsafe` approvalがない場合、署名済みだがdigestが不一致の場合、署名済みだがmemory上限を超過する場合を含めます。ある層のpassを他層の証拠には使いません。
 
@@ -49903,7 +49903,7 @@ Domain validatorへ本物のregistryを接続すると、graph不変条件のtes
 
 Policy testも暗号実装を通さず、署名・digest検査済みを表す`VerifiedArtifact`を入力にします。ここで確認するのはprofile、capability、approvalのdecisionです。一方signature verifierのtestでは、固定key、正しい署名、一byte改変、未知鍵、失効鍵が本体です。同じ「署名済み」という言葉でも、境界によってfakeにする側が逆になります。
 
-Doubleが保証する前提は型とbuilder名に表します。任意のBoolを`verified = true`として渡すより、必要なidentityを持つ`VerifiedArtifactFixture`を使えば、policy testが前段保証に依存していることが見えます。ただしfixture型を作っただけで実際の暗号検査を証明したとは書きません。
+Doubleが保証する前提は型とbuilder名に表します。任意のboolを`verified = true`として渡すより、必要なidentityを持つ`VerifiedArtifactFixture`を使えば、policy testが前段保証に依存していることが見えます。ただしfixture型を作っただけで実際の暗号検査を証明したとは書きません。
 
 #### 一fixtureへ一つの失敗を置く
 
@@ -51893,7 +51893,7 @@ unsupported APIをno-opにすると、file書込みや同期処理が成功し�
 
 #### 16.1 target policyを純粋に試す
 
-target policyの中心は、「このtargetで、このfeatureを使ってよいか」という判定です。toolchain探索やhost起動と一緒にすると、拒否規則のtestまで外部環境へ依存します。まず、targetとfeatureだけを受け取り、同じ入力には常に同じBoolを返す純粋関数として入場表をmodel化します。
+target policyの中心は、「このtargetで、このfeatureを使ってよいか」という判定です。toolchain探索やhost起動と一緒にすると、拒否規則のtestまで外部環境へ依存します。まず、targetとfeatureだけを受け取り、同じ入力には常に同じboolを返す純粋関数として入場表をmodel化します。
 
 <!-- book-example: V14-E002 -->
 ```reml
@@ -51928,7 +51928,7 @@ fn main() -> int {
 
 `main`は二つの代表cellを同時に確認します。`supported(WasiCommand, FileRead)`はtrueであり、`supported(WasmCore, NativeFfi)`はfalseでなければなりません。前者はWASI commandが宣言したfilesystem capabilityを使えるというmodel、後者はimport-free Coreへnative C ABIを持ち込まないというmodelです。両方が期待どおりなら終了値0になります。
 
-現行公開V14-E002は、MIR engineで終了値0になることを再確認しました。これは純粋なmatchとBool判定が主処理まで実行された証拠です。Wasm artifactを生成した証拠、WASI filesystemを開いた証拠、actual importとcapability manifestを照合した証拠ではありません。
+現行公開V14-E002は、MIR engineで終了値0になることを再確認しました。これは純粋なmatchとbool判定が主処理まで実行された証拠です。Wasm artifactを生成した証拠、WASI filesystemを開いた証拠、actual importとcapability manifestを照合した証拠ではありません。
 
 #### modelとproduction registryの分担
 

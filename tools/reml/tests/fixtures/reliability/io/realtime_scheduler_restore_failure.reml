@@ -1,24 +1,24 @@
 use std.system.runtime.realtime as Realtime
 
-fn completed() -> Result<Int64, Str> = Ok(42)
-fn declined() -> Result<Int64, Str> = Err("本体の失敗")
+fn completed() -> Result<i64, string> = Ok(42)
+fn declined() -> Result<i64, string> = Err("本体の失敗")
 
-fn check_both_failures() -> Bool {
-  match Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as Int32, declined) with
+fn check_both_failures() -> bool {
+  match Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as i32, declined) with
   | Err(RealTimeScopeError.BodyAndRestore(message, cleanup)) -> match cleanup.kind with
     | RealTimeErrorKind.SchedulerFailed -> message == "本体の失敗"
     | _ -> false
   | _ -> false
 }
 
-fn check_restore_failure() -> Bool {
-  match Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as Int32, completed) with
+fn check_restore_failure() -> bool {
+  match Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as i32, completed) with
   | Err(RealTimeScopeError.Restore(cleanup)) -> match cleanup.kind with
     | RealTimeErrorKind.SchedulerFailed -> true
     | _ -> false
   | _ -> false
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   if check_both_failures() && check_restore_failure() then 42 else 4
 }

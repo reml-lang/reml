@@ -6,7 +6,7 @@ use package.Generic as Generic
 use package.MutualA as MutualA
 use package.Shadow as Shadow
 
-fn main() -> Int {
+fn main() -> int {
   (Chain0.value()
     + Data.score(Data.make())
     + Generic.identity(0)

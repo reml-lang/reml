@@ -15,9 +15,9 @@ fn succeeds(source: &str) -> bool {
 #[test]
 fn stringify_accepts_option_json_and_returns_str() {
     let source = r#"use std.encode.json as JsonCodec
-fn stringify(value: Option<Json>) -> Str { JsonCodec.stringify(value) }
-fn none_text() -> Str { JsonCodec.stringify(None) }
-fn some_text(value: Json) -> Str { JsonCodec.stringify(Some(value)) }
+fn stringify(value: Option<Json>) -> string { JsonCodec.stringify(value) }
+fn none_text() -> string { JsonCodec.stringify(None) }
+fn some_text(value: Json) -> string { JsonCodec.stringify(Some(value)) }
 "#;
     assert!(succeeds(source));
 }

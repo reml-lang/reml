@@ -2,13 +2,13 @@ module Spec.Matrix.S3_1.B2.TryOperator
 
 use std.errors
 
-fn add_optional(a: Option<Int>, b: Option<Int>) -> Option<Int> {
+fn add_optional(a: Option<int>, b: Option<int>) -> Option<int> {
   let x = try a
   let y = try b
   Some(x + y)
 }
 
-fn main() -> Result<Int, Str> {
-  let v: Int = try parse_int("3")
+fn main() -> Result<int, string> {
+  let v: int = try parse_int("3")
   Ok(v + 1)
 }

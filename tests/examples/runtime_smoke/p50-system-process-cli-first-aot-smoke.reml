@@ -2,15 +2,15 @@ module Examples.RuntimeSmoke.P50SystemProcessCliFirstAotSmoke
 
 use std.collections.list as List
 
-fn decode_seven(_value: Str) -> Result<Int, CliError> {
+fn decode_seven(_value: string) -> Result<int, CliError> {
   Ok(7)
 }
 
-fn run_optional(_value: Option<Int>) -> Result<Int, Diagnostic> {
+fn run_optional(_value: Option<int>) -> Result<int, Diagnostic> {
   Ok(0)
 }
 
-fn main() -> Int !{process} {
+fn main() -> int !{process} {
   let positional = std.system.cli.positional("input", "input value", decode_seven)
   let positional_command = std.system.cli.command("tool", "tool help", positional)
   let positional_ok = match std.system.cli.parse(positional_command, List.singleton("source.reml")) with

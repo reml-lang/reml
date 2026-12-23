@@ -1,7 +1,7 @@
 type ProdProfile = | ProdProfile
 impl Profile for ProdProfile {
   fn id(&self) -> ProfileId = ProfileId.new("prod")
-  fn overrides(&self) -> Map<Str, Any> = Map.empty().insert("score.max", 5.0)
+  fn overrides(&self) -> Map<string, Any> = Map.empty().insert("score.max", 5.0)
 }
 
 let report = validate_with_profile(hardenedSchema, incoming, ProdProfile)

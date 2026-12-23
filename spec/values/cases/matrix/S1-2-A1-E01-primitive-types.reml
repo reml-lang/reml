@@ -3,21 +3,21 @@ module Spec.Matrix.S1_2.A1.PrimitiveTypes
 use std.errors
 
 fn accept_primitives(
-  a: Int8,
-  b: Int16,
-  c: Int32,
-  d: Int64,
-  e: Int,
-  f: UInt8,
-  g: UInt16,
-  h: UInt32,
-  i: UInt64,
-  j: UInt,
-  k: Float32,
-  l: Float64,
-  m: Bool,
-  n: Char,
-  o: Str,
+  a: i8,
+  b: i16,
+  c: i32,
+  d: i64,
+  e: int,
+  f: u8,
+  g: u16,
+  h: u32,
+  i: u64,
+  j: uint,
+  k: f32,
+  l: f64,
+  m: bool,
+  n: char,
+  o: string,
   p: ()
 ) -> () {
   let _ = a

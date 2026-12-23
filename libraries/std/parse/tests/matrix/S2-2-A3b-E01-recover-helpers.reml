@@ -4,7 +4,7 @@ use std.parse as Parse
 
 let sc = Parse.ok(())
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   Parse.symbol(sc, text)
 }
 
@@ -29,7 +29,7 @@ let block =
 
 let recover_block = Parse.panic_block(block, sym("{"), sym("}"), ())
 
-fn main() -> Str {
+fn main() -> string {
   let _ = sync_point
   let _ = recover_missing_stmt
   let _ = recover_panic_stmt

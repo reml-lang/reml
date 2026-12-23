@@ -4,9 +4,9 @@ use std.interop.ffi as interop
 use std.interop.ffi.LibraryOptions as LibraryOptions
 use std.path as path
 
-fn verify(value: Float) -> Int = if value == 1.0 then 0 else 4
+fn verify(value: float) -> int = if value == 1.0 then 0 else 4
 
-fn main() -> Int =
+fn main() -> int =
   effect {ffi, unsafe} {
     match interop.load(
       path.from_string("/usr/lib/libSystem.B.dylib"),

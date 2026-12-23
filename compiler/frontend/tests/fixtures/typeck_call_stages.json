@@ -2059,7 +2059,7 @@
         "kind": "equal",
         "left": {
           "call_effects": [
-            "mut",
+            "write",
             "io"
           ],
           "kind": "arrow",
@@ -2470,7 +2470,7 @@
         "name": "impl__Reader____LocalReader__read",
         "param_types": [
           "LocalReader",
-          "&mut Buffer<UInt8>"
+          "&write Buffer<UInt8>"
         ],
         "return_type": "Result<Int, IoError>",
         "typed_exprs": 2,
@@ -2653,13 +2653,13 @@
           "call_effects": {
             "complete": true,
             "effects": [
-              "mut",
+              "write",
               "io",
               "io.blocking"
             ]
           },
           "declared_effects": [
-            "mut",
+            "write",
             "io",
             "io.blocking"
           ],
@@ -2671,18 +2671,18 @@
           "dict_ref_ids": [],
           "effect_details": {
             "declared_upper_bound": [
-              "mut",
+              "write",
               "io",
               "io.blocking"
             ],
             "inference_complete": true,
             "inferred_effects": [
-              "mut",
+              "write",
               "io"
             ]
           },
           "effects": [
-            "mut",
+            "write",
             "io",
             "io.blocking"
           ],
@@ -2704,7 +2704,7 @@
                 "end": 432,
                 "start": 420
               },
-              "ty": "('t619, i64, ('t619, &mut Buffer<u8>) -> Result<i64, IoError>) -> Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+              "ty": "('t619, i64, ('t619, &write Buffer<u8>) -> Result<i64, IoError>) -> Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
             },
             {
               "dict_ref_ids": [],
@@ -2779,7 +2779,7 @@
                 "end": 445,
                 "start": 420
               },
-              "ty": "('t619, &mut Buffer<u8>) -> Result<i64, IoError>"
+              "ty": "('t619, &write Buffer<u8>) -> Result<i64, IoError>"
             },
             {
               "dict_ref_ids": [],
@@ -2817,7 +2817,7 @@
                 "end": 445,
                 "start": 420
               },
-              "ty": "&mut Buffer<u8>"
+              "ty": "&write Buffer<u8>"
             },
             {
               "dict_ref_ids": [],
@@ -2853,7 +2853,7 @@
                 "end": 445,
                 "start": 420
               },
-              "ty": "('t619, &mut Buffer<u8>) -> Result<i64, IoError>"
+              "ty": "('t619, &write Buffer<u8>) -> Result<i64, IoError>"
             },
             {
               "dict_ref_ids": [],
@@ -2891,7 +2891,7 @@
                 "end": 445,
                 "start": 420
               },
-              "ty": "&mut Buffer<u8>"
+              "ty": "&write Buffer<u8>"
             },
             {
               "dict_ref_ids": [
@@ -2929,7 +2929,7 @@
                 "end": 445,
                 "start": 420
               },
-              "ty": "('t619, &mut Buffer<u8>) -> Result<i64, IoError>"
+              "ty": "('t619, &write Buffer<u8>) -> Result<i64, IoError>"
             },
             {
               "dict_ref_ids": [],
@@ -2967,7 +2967,7 @@
                 "end": 445,
                 "start": 420
               },
-              "ty": "&mut Buffer<u8>"
+              "ty": "&write Buffer<u8>"
             },
             {
               "dict_ref_ids": [
@@ -3130,7 +3130,7 @@
                       "end": 445,
                       "start": 420
                     },
-                    "ty": "&mut Buffer<u8>"
+                    "ty": "&write Buffer<u8>"
                   }
                 ]
               },
@@ -3138,7 +3138,7 @@
                 "end": 445,
                 "start": 420
               },
-              "ty": "('t619, &mut Buffer<u8>) -> Result<i64, IoError>"
+              "ty": "('t619, &write Buffer<u8>) -> Result<i64, IoError>"
             },
             {
               "dict_ref_ids": [],
@@ -3226,12 +3226,12 @@
           "call_effects": {
             "complete": true,
             "effects": [
-              "mut",
+              "write",
               "io"
             ]
           },
           "declared_effects": [
-            "mut",
+            "write",
             "io"
           ],
           "definition": {
@@ -3245,17 +3245,17 @@
           ],
           "effect_details": {
             "declared_upper_bound": [
-              "mut",
+              "write",
               "io"
             ],
             "inference_complete": true,
             "inferred_effects": [
-              "mut",
+              "write",
               "io"
             ]
           },
           "effects": [
-            "mut",
+            "write",
             "io"
           ],
           "exprs": [
@@ -3525,14 +3525,14 @@
           "call_effects": {
             "complete": true,
             "effects": [
-              "mut",
+              "write",
               "io",
               "panic",
               "read"
             ]
           },
           "declared_effects": [
-            "mut",
+            "write",
             "io",
             "panic",
             "read"
@@ -3545,7 +3545,7 @@
           "dict_ref_ids": [],
           "effect_details": {
             "declared_upper_bound": [
-              "mut",
+              "write",
               "io",
               "panic",
               "read"
@@ -3554,7 +3554,7 @@
             "inferred_effects": []
           },
           "effects": [
-            "mut",
+            "write",
             "io",
             "panic",
             "read"
@@ -3630,7 +3630,7 @@
                 "end": 109,
                 "start": 106
               },
-              "ty": "&mut Buffer<u8>"
+              "ty": "&write Buffer<u8>"
             }
           ],
           "return_type": "Result<i64, IoError>",
@@ -3661,12 +3661,12 @@
           "call_effects": {
             "complete": true,
             "effects": [
-              "mut",
+              "write",
               "io"
             ]
           },
           "declared_effects": [
-            "mut",
+            "write",
             "io"
           ],
           "definition": {
@@ -3677,14 +3677,14 @@
           "dict_ref_ids": [],
           "effect_details": {
             "declared_upper_bound": [
-              "mut",
+              "write",
               "io"
             ],
             "inference_complete": true,
             "inferred_effects": []
           },
           "effects": [
-            "mut",
+            "write",
             "io"
           ],
           "exprs": [
@@ -4197,7 +4197,7 @@
                                           "end": 445,
                                           "start": 420
                                         },
-                                        "ty": "&mut Buffer<UInt8>"
+                                        "ty": "&write Buffer<UInt8>"
                                       }
                                     ],
                                     "callee": {
@@ -4216,7 +4216,7 @@
                                         "end": 445,
                                         "start": 420
                                       },
-                                      "ty": "('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+                                      "ty": "('t619, &write Buffer<UInt8>) -> Result<Int, IoError>"
                                     },
                                     "kind": "call"
                                   },
@@ -4283,7 +4283,7 @@
                                           "end": 445,
                                           "start": 420
                                         },
-                                        "ty": "&mut Buffer<UInt8>"
+                                        "ty": "&write Buffer<UInt8>"
                                       }
                                     ],
                                     "callee": {
@@ -4302,7 +4302,7 @@
                                         "end": 445,
                                         "start": 420
                                       },
-                                      "ty": "('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+                                      "ty": "('t619, &write Buffer<UInt8>) -> Result<Int, IoError>"
                                     },
                                     "kind": "call"
                                   },
@@ -4369,7 +4369,7 @@
                                           "end": 445,
                                           "start": 420
                                         },
-                                        "ty": "&mut Buffer<UInt8>"
+                                        "ty": "&write Buffer<UInt8>"
                                       }
                                     ],
                                     "callee": {
@@ -4388,7 +4388,7 @@
                                         "end": 445,
                                         "start": 420
                                       },
-                                      "ty": "('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+                                      "ty": "('t619, &write Buffer<UInt8>) -> Result<Int, IoError>"
                                     },
                                     "kind": "call"
                                   },
@@ -4474,7 +4474,7 @@
                               "end": 445,
                               "start": 420
                             },
-                            "ty": "&mut Buffer<UInt8>"
+                            "ty": "&write Buffer<UInt8>"
                           }
                         ]
                       },
@@ -4482,7 +4482,7 @@
                         "end": 445,
                         "start": 420
                       },
-                      "ty": "('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+                      "ty": "('t619, &write Buffer<UInt8>) -> Result<Int, IoError>"
                     }
                   ],
                   "callee": {
@@ -4501,7 +4501,7 @@
                       "end": 432,
                       "start": 420
                     },
-                    "ty": "('t619, Int, ('t619, &mut Buffer<UInt8>) -> Result<Int, IoError>) -> Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
+                    "ty": "('t619, Int, ('t619, &write Buffer<UInt8>) -> Result<Int, IoError>) -> Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
                   },
                   "kind": "call"
                 },
@@ -4519,7 +4519,7 @@
             "ty": "Result<BufferedReader<'t619>, {cause: IoError, reader: 't619}>"
           },
           "declared_effects": [
-            "mut",
+            "write",
             "io",
             "io.blocking"
           ],
@@ -4595,18 +4595,18 @@
           "dict_ref_ids": [],
           "effect_details": {
             "declared_upper_bound": [
-              "mut",
+              "write",
               "io",
               "io.blocking"
             ],
             "inference_complete": true,
             "inferred_effects": [
-              "mut",
+              "write",
               "io"
             ]
           },
           "effects": [
-            "mut",
+            "write",
             "io",
             "io.blocking"
           ],
@@ -4869,7 +4869,7 @@
             "ty": "Result<Bytes, IoError>"
           },
           "declared_effects": [
-            "mut",
+            "write",
             "io"
           ],
           "definition": {
@@ -4883,17 +4883,17 @@
           ],
           "effect_details": {
             "declared_upper_bound": [
-              "mut",
+              "write",
               "io"
             ],
             "inference_complete": true,
             "inferred_effects": [
-              "mut",
+              "write",
               "io"
             ]
           },
           "effects": [
-            "mut",
+            "write",
             "io"
           ],
           "name": "direct",
@@ -5002,7 +5002,7 @@
             "ty": "Result<Int, IoError>"
           },
           "declared_effects": [
-            "mut",
+            "write",
             "io",
             "panic",
             "read"
@@ -5015,7 +5015,7 @@
           "dict_ref_ids": [],
           "effect_details": {
             "declared_upper_bound": [
-              "mut",
+              "write",
               "io",
               "panic",
               "read"
@@ -5024,7 +5024,7 @@
             "inferred_effects": []
           },
           "effects": [
-            "mut",
+            "write",
             "io",
             "panic",
             "read"
@@ -5041,13 +5041,13 @@
               "ty": "LocalReader"
             },
             {
-              "annotation": "&mut Buffer<UInt8>",
+              "annotation": "&write Buffer<UInt8>",
               "name": "buf",
               "span": {
                 "end": 109,
                 "start": 106
               },
-              "ty": "&mut Buffer<UInt8>"
+              "ty": "&write Buffer<UInt8>"
             }
           ],
           "return_annotation": "Result<Int, IoError>",
@@ -5125,7 +5125,7 @@
             "ty": "Result<Bytes, IoError>"
           },
           "declared_effects": [
-            "mut",
+            "write",
             "io"
           ],
           "definition": {
@@ -5136,14 +5136,14 @@
           "dict_ref_ids": [],
           "effect_details": {
             "declared_upper_bound": [
-              "mut",
+              "write",
               "io"
             ],
             "inference_complete": true,
             "inferred_effects": []
           },
           "effects": [
-            "mut",
+            "write",
             "io"
           ],
           "name": "impl__Reader____LocalReader__read_exact",
@@ -5209,7 +5209,7 @@
           "allocation_summary": "unknown",
           "callable_type": {
             "call_effects": [
-              "mut",
+              "write",
               "io",
               "io.blocking"
             ],
@@ -5253,7 +5253,7 @@
           },
           "constraints": [],
           "effects": [
-            "mut",
+            "write",
             "io",
             "io.blocking"
           ],
@@ -5280,7 +5280,7 @@
           "allocation_summary": "may_alloc",
           "callable_type": {
             "call_effects": [
-              "mut",
+              "write",
               "io"
             ],
             "kind": "arrow",
@@ -5313,7 +5313,7 @@
           },
           "constraints": [],
           "effects": [
-            "mut",
+            "write",
             "io"
           ],
           "id": 1,
@@ -5324,7 +5324,7 @@
           "allocation_summary": "unknown",
           "callable_type": {
             "call_effects": [
-              "mut",
+              "write",
               "io",
               "panic",
               "read"
@@ -5369,20 +5369,20 @@
           },
           "constraints": [],
           "effects": [
-            "mut",
+            "write",
             "io",
             "panic",
             "read"
           ],
           "id": 2,
           "quantifiers": [],
-          "ty": "(LocalReader, &mut Buffer<UInt8>) -> Result<Int, IoError>"
+          "ty": "(LocalReader, &write Buffer<UInt8>) -> Result<Int, IoError>"
         },
         {
           "allocation_summary": "unknown",
           "callable_type": {
             "call_effects": [
-              "mut",
+              "write",
               "io"
             ],
             "kind": "arrow",
@@ -5415,7 +5415,7 @@
           },
           "constraints": [],
           "effects": [
-            "mut",
+            "write",
             "io"
           ],
           "id": 3,

@@ -2,7 +2,7 @@ module Runtime.Smoke.P30DiagnosticWithDomain
 
 use std.errors.diagnostic as Diag
 
-fn main() -> Int {
+fn main() -> int {
   let base = Diag.builder("configuration mismatch")
   let configured = Diag.with_domain(base, DiagnosticDomain.Config)
   let _ = Diag.finish(configured)

@@ -34,10 +34,10 @@ fn main() -> int {
   // 0 番と 4 番だけが空いた終盤から、パスと終局を試す。
   let endgame = [for i in 0..64 ->
     if i == 0 || i == 4 then 0 else if i == 1 || i == 5 then -1 else 1]
-  let again = press(start with { board: endgame, cursor: 0 }, .Place)
+  let again = press({ ..start, board: endgame, cursor: 0 }, .Place)
   assert(again.passed && again.turn == 1)
   show(again)
-  let done = press(again with { cursor: 4 }, .Place)
+  let done = press({ ..again, cursor: 4 }, .Place)
   assert(done.turn == 0 && count(done.board, 1) == 64)
   show(done)
   assert(press(done, .Reset).turn == 1)

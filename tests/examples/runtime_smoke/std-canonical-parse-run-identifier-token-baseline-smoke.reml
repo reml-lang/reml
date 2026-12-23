@@ -8,7 +8,7 @@ let sc =
     .or(Parse.comment_block("/*", "*/", true))
     |> Parse.skip_many
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-identifier-token-baseline] start")
   let input = "answer"
   let result = Parse.run(Parse.token(Parse.identifier(), sc), input, Parse.run_config.default())

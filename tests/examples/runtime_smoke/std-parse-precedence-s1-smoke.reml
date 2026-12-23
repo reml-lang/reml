@@ -3,7 +3,7 @@ module Runtime.Smoke.StdParsePrecedenceS1
 use std.parse as Parse
 use std.parse.op.op_builder as OpBuilder
 
-fn subtract_values(left: Int, right: Int) -> Int {
+fn subtract_values(left: int, right: int) -> int {
   left - right
 }
 
@@ -17,7 +17,7 @@ let atom = Parse.or(
 
 let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
 
-fn main() -> Int {
+fn main() -> int {
   let builder = Parse.op.precedence(atom, {})
   let configured = builder.level(|level| level.infixl(subtract))
   let parser = configured.build()

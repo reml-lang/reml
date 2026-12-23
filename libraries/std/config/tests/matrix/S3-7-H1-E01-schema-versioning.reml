@@ -7,4 +7,4 @@ fn check_compatibility(old, new_schema) =
 fn auto_version_schema(old, new_schema) =
   Schema.auto_version_schema(old, new_schema)
 
-fn main() -> Int = 0
+fn main() -> int = 0

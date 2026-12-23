@@ -5,4 +5,4 @@ use std.collections.list as List
 
 fn bridge() -> ContextBridge { Tools.ContextBridge.inherit(List.singleton("trace")) }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

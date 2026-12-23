@@ -8,6 +8,6 @@ use std.errors
 // これは std.parse の Cut/Commit（= `Reply.committed`）設計が、
 // 式パーサ（演算子優先度/括弧）の“誤誘導しない失敗”へ落ちることを検証するサンプルである。
 
-fn main() -> Int {
+fn main() -> int {
   (1 +)
 }

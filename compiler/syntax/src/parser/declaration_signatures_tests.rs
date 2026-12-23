@@ -36,13 +36,11 @@ where
                 .ignore_then(type_parser.clone())
                 .or_not(),
         )
-        .then(effect_annotation.clone().or_not())
         .then(where_clause.clone())
         .then(effect_annotation.clone().or_not())
         .map_with_span(|value, span: Range<usize>| {
             let (value, effect_after_where) = value;
             let (value, mut where_clause) = value;
-            let (value, effect_before_where) = value;
             let (value, ret_type) = value;
             let (value, params_varargs) = value;
             let (value, (generics, mut inline_bounds)) = value;
@@ -51,7 +49,7 @@ where
             let (value, qualified_name) = value;
             let ((is_async, is_unsafe), fn_span) = value;
             let (params, varargs) = params_varargs;
-            let effect = effect_after_where.or(effect_before_where);
+            let effect = effect_after_where;
             let signature_span = range_to_span(span);
             let is_qualified = qualified_name.segments.len() > 1;
             let name = qualified_name.to_ident();
@@ -116,13 +114,11 @@ where
                 .ignore_then(type_parser.clone())
                 .or_not(),
         )
-        .then(effect_annotation.clone().or_not())
         .then(where_clause.clone())
         .then(effect_annotation.clone().or_not())
         .map_with_span(|value, span: Range<usize>| {
             let (value, effect_after_where) = value;
             let (value, mut where_clause) = value;
-            let (value, effect_before_where) = value;
             let (value, ret_type) = value;
             let (value, params_varargs) = value;
             let (value, (generics, mut inline_bounds)) = value;
@@ -132,7 +128,7 @@ where
             let (value, receiver) = value;
             let ((is_async, is_unsafe), fn_span) = value;
             let (params, varargs) = params_varargs;
-            let effect = effect_after_where.or(effect_before_where);
+            let effect = effect_after_where;
             let signature_span = range_to_span(span);
             let signature = FunctionSignature {
                 name,
@@ -183,7 +179,6 @@ fn before_make_function_signature(
 ) -> FunctionSignature {
     let (value, effect_after_where) = value;
     let (value, mut where_clause) = value;
-    let (value, effect_before_where) = value;
     let (value, ret_type) = value;
     let (value, params_varargs) = value;
     let (value, (generics, mut inline_bounds)) = value;
@@ -192,7 +187,7 @@ fn before_make_function_signature(
     let (value, qualified_name) = value;
     let ((is_async, is_unsafe), fn_span) = value;
     let (params, varargs) = params_varargs;
-    let effect = effect_after_where.or(effect_before_where);
+    let effect = effect_after_where;
     let signature_span = range_to_span(span);
     let is_qualified = qualified_name.segments.len() > 1;
     let name = qualified_name.to_ident();
@@ -221,7 +216,6 @@ fn before_make_method_signature(
 ) -> (TypeAnnot, FunctionSignature) {
     let (value, effect_after_where) = value;
     let (value, mut where_clause) = value;
-    let (value, effect_before_where) = value;
     let (value, ret_type) = value;
     let (value, params_varargs) = value;
     let (value, (generics, mut inline_bounds)) = value;
@@ -231,7 +225,7 @@ fn before_make_method_signature(
     let (value, receiver) = value;
     let ((is_async, is_unsafe), fn_span) = value;
     let (params, varargs) = params_varargs;
-    let effect = effect_after_where.or(effect_before_where);
+    let effect = effect_after_where;
     let signature_span = range_to_span(span);
     let signature = FunctionSignature {
         name,
@@ -271,7 +265,7 @@ fn fixture_before_0<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -285,7 +279,7 @@ fn fixture_before_0<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -315,7 +309,7 @@ fn fixture_before_1<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -329,7 +323,7 @@ fn fixture_before_1<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -358,7 +352,7 @@ fn fixture_before_2<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -370,7 +364,7 @@ fn fixture_before_2<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -398,7 +392,7 @@ fn fixture_current_0<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -412,7 +406,7 @@ fn fixture_current_0<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -443,7 +437,7 @@ fn fixture_current_1<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -457,7 +451,7 @@ fn fixture_current_1<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -487,7 +481,7 @@ fn fixture_current_2<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -499,7 +493,7 @@ fn fixture_current_2<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -580,7 +574,7 @@ fn function_method_and_extern_signatures_preserve_ast_and_error_spans() {
             vec![
                 "fn Int::run()",
                 "fn Bag<T>::get(self)",
-                "async unsafe fn Bag<T>::get(self, x:Int)->Int !{io} where T:Show !{mut}",
+                "async unsafe fn Bag<T>::get(self, x:int)->int !{io} where T:Show !{write}",
                 "fn 整数::実行()",
                 "fn Int::",
                 "fn Bag<>::get()",
@@ -595,12 +589,12 @@ fn function_method_and_extern_signatures_preserve_ast_and_error_spans() {
                 "fn run()",
                 "fn Foo::run()",
                 "fn あ()",
-                "async unsafe fn run<T:Show>(x:Int=1)->Int !{io} where T:Eq !{mut}",
+                "async unsafe fn run<T:Show>(x:int=1)->int !{io} where T:Eq !{write}",
                 "fn run<T>() where T:Show",
                 "fn run() !{io}",
-                "fn run() where Show !{mut}",
+                "fn run() where Show !{write}",
                 "fn run(...)",
-                "fn run(x:Int,...)",
+                "fn run(x:int,...)",
                 "fn run(x,)",
                 "fn run(x,y,)",
                 "fn run<T:()>()",
@@ -675,27 +669,15 @@ fn signature_ast_preserves_bound_order_effect_precedence_and_spans() {
         bounds: vec![super::super::TraitRef::from_type_annotation(&ty).unwrap()],
         span: Span::new(14, 22),
     };
-    let before = EffectAnnotation {
-        tags: vec![Ident {
-            name: "io".into(),
-            span: Span::new(20, 22),
-        }],
-        span: Span::new(18, 23),
-    };
     let after = EffectAnnotation {
         tags: vec![Ident {
-            name: "mut".into(),
+            name: "write".into(),
             span: Span::new(31, 34),
         }],
         span: Span::new(29, 35),
     };
     for is_qualified in [false, true] {
-        for effects in [
-            (None, None),
-            (Some(before.clone()), None),
-            (None, Some(after.clone())),
-            (Some(before.clone()), Some(after.clone())),
-        ] {
+        for effect in [None, Some(after.clone())] {
             let qual = if is_qualified {
                 qualified.clone()
             } else {
@@ -708,9 +690,8 @@ fn signature_ast_preserves_bound_order_effect_precedence_and_spans() {
             let value = (value, (vec![name.clone()], vec![inline.clone()]));
             let value = (value, (vec![], false));
             let value = (value, Some(ty.clone()));
-            let value = (value, effects.0.clone());
             let value = (value, vec![extra.clone()]);
-            let value = (value, effects.1.clone());
+            let value = (value, effect.clone());
             let expected = before_make_function_signature(value.clone(), 0..40);
             let current = make_function_signature(value, 0..40);
             assert_eq!(current.span, Span::new(0, 40));
@@ -724,9 +705,8 @@ fn signature_ast_preserves_bound_order_effect_precedence_and_spans() {
             let value = (value, (vec![name.clone()], vec![inline.clone()]));
             let value = (value, (vec![], false));
             let value = (value, Some(ty.clone()));
-            let value = (value, effects.0.clone());
             let value = (value, vec![extra.clone()]);
-            let value = (value, effects.1.clone());
+            let value = (value, effect.clone());
             assert_eq!(
                 serde_json::to_value(make_method_signature(value.clone(), 0..40)).unwrap(),
                 serde_json::to_value(before_make_method_signature(value, 0..40)).unwrap()
@@ -734,9 +714,9 @@ fn signature_ast_preserves_bound_order_effect_precedence_and_spans() {
         }
     }
     for (mode, input) in [
-        (0, "fn run<T:Show>(x:Int)->Int !{io} where T:Eq !{mut}"),
+        (0, "fn run<T:Show>(x:int)->int where T:Eq !{write}"),
         (1, "fn Bag<T>::get(self)"),
-        (2, "fn run(x:Int,...)"),
+        (2, "fn run(x:int,...)"),
     ] {
         let tokens = token_stream(input);
         let expected = outcome(input, &tokens, true, mode);
@@ -762,7 +742,7 @@ fn recursive_signatures_match_legacy_on_fixed_stack_and_in_benchmarks() {
                     assert_eq!(outcome(&input, &tokens, false, mode), expected);
                 }
             }
-            let input = "fn run<T:Show>(x:Int)->Int !{io} where T:Eq";
+            let input = "fn run<T:Show>(x:int)->int !{io} where T:Eq";
             let tokens = token_stream(input);
             let expected = outcome(input, &tokens, true, 0);
             assert!(expected.0);

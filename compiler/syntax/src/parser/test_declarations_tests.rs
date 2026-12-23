@@ -275,7 +275,7 @@ fn recursive_test_declarations_match_legacy_on_fixed_stack_and_in_benchmarks() {
                 assert!(expected.0, "{input}: {expected:?}");
                 assert_eq!(outcome(&input, &tokens, false), expected);
             }
-            let input = "@tag pub test okay \"表示名\" {let x:Int=1;x.new= 1;expect 1;defer x= 1;}";
+            let input = "@tag pub test okay \"表示名\" {let x:int=1;x.new= 1;expect 1;defer x= 1;}";
             let tokens = token_stream(input);
             let expected = outcome(input, &tokens, true);
             assert!(expected.0);

@@ -4,15 +4,15 @@ use std.parse as Parse
 use std.parse as Lex
 use std.errors
 
-fn is_space(c: Char) -> Bool {
+fn is_space(c: char) -> bool {
   c == ' '
 }
 
-fn is_name(c: Char) -> Bool {
+fn is_name(c: char) -> bool {
   c == 'x'
 }
 
-fn is_tail(c: Char) -> Bool {
+fn is_tail(c: char) -> bool {
   c == 'a' || c == 'b' || c == 'c' || c == '1' || c == '2' || c == '3'
 }
 
@@ -26,7 +26,7 @@ let parser =
     |> map_with(|_| ())
     |> rule_with("root")
 
-fn main() -> Str {
+fn main() -> string {
   let input = "let x+abc123\n"
   let result = Parse.run(parser, input, Parse.run_config.default())
   match result.value with

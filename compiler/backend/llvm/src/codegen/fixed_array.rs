@@ -22,7 +22,7 @@ pub(super) fn type_length(token: &str) -> Option<u64> {
     let token = token
         .trim()
         .trim_start_matches('&')
-        .trim_start_matches("mut ")
+        .trim_start_matches("write ")
         .trim();
     let (_, length) = token.strip_prefix('[')?.strip_suffix(']')?.rsplit_once(';')?;
     length.trim().parse().ok()

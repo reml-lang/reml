@@ -325,7 +325,7 @@ pub(super) fn storage_borrow_mode(ty: &str) -> Option<StorageBorrowMode> {
     if let Some(write) = reml_analysis_model::fixed_integer_semantics::array_borrow_write(ty) {
         return Some(if write { StorageBorrowMode::Write } else { StorageBorrowMode::Read });
     }
-    if let Some(target) = ty.strip_prefix("&mut ") {
+    if let Some(target) = ty.strip_prefix("&write ") {
         storage_name(target).map(|_| StorageBorrowMode::Write)
     } else {
         storage_name(ty.strip_prefix('&')?).map(|_| StorageBorrowMode::Read)
@@ -1179,7 +1179,7 @@ impl<'module> Checker<'module> {
         let Some(target) = ty.trim().strip_prefix('&') else {
             return false;
         };
-        let target = target.strip_prefix("mut ").unwrap_or(target);
+        let target = target.strip_prefix("write ").unwrap_or(target);
         target.starts_with('{')
             || self.contexts[&self.module]
                 .types
@@ -1191,7 +1191,7 @@ impl<'module> Checker<'module> {
         let Some(target) = ty.trim().strip_prefix('&') else {
             return false;
         };
-        let target = target.strip_prefix("mut ").unwrap_or(target);
+        let target = target.strip_prefix("write ").unwrap_or(target);
         is_graphics_owner(target, &|name| self.contexts[&self.module].types.get(name))
     }
 
@@ -1326,7 +1326,7 @@ impl<'module> Checker<'module> {
                 for arm in arms {
                     let mut current = fallthrough.clone();
                     let loans_before_arm = current.storage_borrows.len();
-                    if target.ty.starts_with("&mut ") && self.algebraic_borrow(&target.ty)
+                    if target.ty.starts_with("&write ") && self.algebraic_borrow(&target.ty)
                         && matches!(&arm.pattern.kind, TypedPatternKind::Constructor { args, .. } if !args.is_empty())
                     {
                         if let TypedExprKind::Identifier { ident } = &target.kind {
@@ -1412,7 +1412,7 @@ impl<'module> Checker<'module> {
             }
             TypedExprKind::FieldAccess { target, field }
                 if field.name == "len" && target.ty.ends_with(']')
-                    && target.ty.trim_start_matches('&').trim_start_matches("mut ").starts_with('[') =>
+                    && target.ty.trim_start_matches('&').trim_start_matches("write ").starts_with('[') =>
             {
                 if matches!(target.kind, TypedExprKind::Identifier { .. }) {
                     self.identifier(target, bindings, false);
@@ -1496,7 +1496,7 @@ impl<'module> Checker<'module> {
                     if let Some(mode) = formal_parameters
                         .get(index)
                         .and_then(|ty| storage_borrow_mode(ty).or_else(|| {
-                            (self.algebraic_borrow(ty) || self.graphics_borrow(ty)).then_some(if ty.starts_with("&mut ") {
+                            (self.algebraic_borrow(ty) || self.graphics_borrow(ty)).then_some(if ty.starts_with("&write ") {
                                 StorageBorrowMode::Write
                             } else {
                                 StorageBorrowMode::Read

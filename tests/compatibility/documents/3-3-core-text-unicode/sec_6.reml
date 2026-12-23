@@ -1,7 +1,7 @@
 type TextBuilder
 
 fn builder() -> TextBuilder                               // `effect {mem}`
-fn append(builder: &mut TextBuilder, value: Str) -> ()     // `effect {mut, unicode}`
-fn push_grapheme(builder: &mut TextBuilder, g: Grapheme) -> () // `effect {mut, unicode}`
-fn reserve(builder: &mut TextBuilder, additional: Int) -> ()  // `effect {mut, mem}`
-fn finish(builder: TextBuilder) -> Str                  // `effect {mem}`
+fn append(builder: &write TextBuilder, value: string) -> ()     // `effect {write, unicode}`
+fn push_grapheme(builder: &write TextBuilder, g: Grapheme) -> () // `effect {write, unicode}`
+fn reserve(builder: &write TextBuilder, additional: int) -> ()  // `effect {write, mem}`
+fn finish(builder: TextBuilder) -> string                  // `effect {mem}`

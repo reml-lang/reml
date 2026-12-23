@@ -4,10 +4,10 @@ use std.interop.resource as resource
 use std.interop.resource.OwnershipTarget as OwnershipTarget
 
 fn inspect_and_limit(
-  owned: std.interop.resource.OwnedHandle<Int>
-) -> Bool {
+  owned: std.interop.resource.OwnedHandle<int>
+) -> bool {
   let policy: std.interop.resource.ResourceLimit = {
-    max_active_borrows : 1 as UInt,
+    max_active_borrows : 1 as uint,
     allow_transfer : true,
   }
   let limited = resource.limit(owned, policy)
@@ -15,29 +15,29 @@ fn inspect_and_limit(
 }
 
 fn close_owned(
-  owned: std.interop.resource.OwnedHandle<Int>
-) -> Int !{ffi} {
+  owned: std.interop.resource.OwnedHandle<int>
+) -> int !{ffi} {
   match resource.close(owned) with
   | Ok(_) -> 0
   | Err(_) -> 1
 }
 
 fn transfer_owned(
-  owned: std.interop.resource.OwnedHandle<Int>
-) -> Int !{ffi} {
+  owned: std.interop.resource.OwnedHandle<int>
+) -> int !{ffi} {
   match resource.transfer(owned, OwnershipTarget.NativeHost) with
   | Ok(_) -> 0
   | Err(_) -> 1
 }
 
 fn register_owned(
-  raw: std.interop.c.memory.ForeignPtr<Int>,
-  release_fn: (std.interop.c.memory.ForeignPtr<Int>) -> ()
-) -> Int =
+  raw: std.interop.c.memory.ForeignPtr<int>,
+  release_fn: (std.interop.c.memory.ForeignPtr<int>) -> ()
+) -> int =
   effect {unsafe} {
     match resource.owned(raw, release_fn) with
     | Ok(_) -> 0
     | Err(_) -> 1
   }
 
-fn main() -> Int = 0
+fn main() -> int = 0

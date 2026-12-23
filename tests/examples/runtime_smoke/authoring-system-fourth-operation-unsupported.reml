@@ -6,4 +6,4 @@ fn blocked() -> CapabilityRegistry {
   Runtime.get_capability_registry()
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

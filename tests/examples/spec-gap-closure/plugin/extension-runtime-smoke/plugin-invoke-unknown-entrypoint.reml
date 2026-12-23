@@ -3,7 +3,7 @@ module Spec.GapClosure.Plugin.InvokeUnknownEntrypoint
 use builtin.std.system.runtime as Runtime
 use builtin.std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let payload = Text.utf8.encode("must-not-run")
   match Runtime.plugin.invoke(
     "plugin.demo.runtime_smoke",

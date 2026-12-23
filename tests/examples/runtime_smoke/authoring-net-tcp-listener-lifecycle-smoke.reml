@@ -4,7 +4,7 @@ use std.net.socket.tcp as Tcp
 use std.net.socket.tcp.listener as TcpListener
 use std.net.url as Url
 
-fn main() -> Int {
+fn main() -> int {
   let parsed = Url.parse("http://127.0.0.1:19024/")
   match parsed with
   | Ok(url) -> {

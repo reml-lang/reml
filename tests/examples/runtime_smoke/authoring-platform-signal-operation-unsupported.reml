@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringPlatformSignalOperationUnsupported
 
 use std.platform.system.signal as SignalOps
 
-fn main() -> Int {
+fn main() -> int {
   let info: SignalInfo = { signal : 15, sender : None }
   let detail = SignalOps.from_runtime_info(info)
   if detail.info.signal == 15 then 0 else 1

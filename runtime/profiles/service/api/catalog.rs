@@ -597,7 +597,7 @@ fn signature(path: &str) -> Signature {
             vec![],
             vec![p("controller", named("ShutdownController"))],
             lifecycle_result(unit()),
-            vec!["mut"],
+            vec!["write"],
             vec![Ownership::BorrowedMut],
         ),
         "profile.service.lifecycle.readiness" => (

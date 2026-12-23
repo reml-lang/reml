@@ -1092,11 +1092,11 @@ fn reml_type_debug_label(ty: &RemlType) -> String {
         }
         RemlType::Slice(element) => format!("[{}]", reml_type_debug_label(element)),
         RemlType::ReadOnlyIntegerSlice => "&[integer]".into(),
-        RemlType::MutableIntegerSlice => "&mut [integer]".into(),
+        RemlType::MutableIntegerSlice => "&write [integer]".into(),
         RemlType::Set(element) => format!("Set<{}>", reml_type_debug_label(element)),
         RemlType::Ref { mutable, to } => {
             if *mutable {
-                format!("&mut {}", reml_type_debug_label(to))
+                format!("&write {}", reml_type_debug_label(to))
             } else {
                 format!("&{}", reml_type_debug_label(to))
             }

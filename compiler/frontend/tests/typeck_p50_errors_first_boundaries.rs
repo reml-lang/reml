@@ -34,9 +34,9 @@ fn unsupported(id: CapabilityId, profile: ProfileId) -> AvailabilityError {
   Availability.unsupported(id, profile)
 }
 
-fn from_error(message: Str) -> Diagnostic { Diag.from_error(message) }
+fn from_error(message: string) -> Diagnostic { Diag.from_error(message) }
 fn redact(value: Diagnostic, policy: RedactionPolicy) -> Diagnostic { Diag.redact(value, policy) }
-fn render(value: Diagnostic, style: DiagnosticStyle) -> Str { Diag.render(value, style) }
+fn render(value: Diagnostic, style: DiagnosticStyle) -> string { Diag.render(value, style) }
 fn with_cause(value: Diagnostic, cause: Diagnostic) -> Diagnostic { Diag.with_cause(value, cause) }
 "#;
     assert!(succeeds(source));

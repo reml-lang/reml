@@ -1,11 +1,11 @@
-pub type Signal = Int
+pub type Signal = int
 pub type SignalHandler = fn(Signal) -> ()
 pub type PreviousHandler = SignalHandler
-pub type SignalMask = Int
-pub type ProcessId = Int
-pub type Duration = Int
+pub type SignalMask = int
+pub type ProcessId = int
+pub type Duration = int
 pub type SignalInfo = { signal: Signal, sender: ProcessId }
-pub type SignalError = Int
+pub type SignalError = int
 pub type Set<T> = List<T>
 
 pub type SignalCapability = {

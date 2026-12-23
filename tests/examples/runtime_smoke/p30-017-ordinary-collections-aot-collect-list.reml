@@ -3,7 +3,7 @@ module Runtime.Smoke.P30017OrdinaryCollectionsAotCollectList
 use std.collections.iter as Iter
 use std.collections.list as List
 
-fn main() -> Int {
+fn main() -> int {
   let values = List.empty()
     |> List.push_back(4)
     |> List.push_back(8)

@@ -2,9 +2,9 @@ pub type NetError
 
 pub type HttpError = {
   kind: HttpErrorKind,
-  message: Str,
-  diagnostic_key: Str,
-  status: Option<Int>,
+  message: string,
+  diagnostic_key: string,
+  status: Option<int>,
   cause: Option<NetError>,
 }
 

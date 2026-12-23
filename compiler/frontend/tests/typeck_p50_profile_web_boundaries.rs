@@ -24,11 +24,11 @@ fn profile_artifact(
 ) {
     let provider_source = if package_name == "reml-profile-web" {
         parse(&format!(
-            "module {module_path}\npub trait StructuredClone {{}}\nimpl StructuredClone for Int {{}}\n"
+            "module {module_path}\npub trait StructuredClone {{}}\nimpl StructuredClone for int {{}}\n"
         ))
     } else {
         parse(&format!(
-            "module {module_path}\npub trait HostMessage {{}}\nimpl HostMessage for Int {{}}\n"
+            "module {module_path}\npub trait HostMessage {{}}\nimpl HostMessage for int {{}}\n"
         ))
     };
     let provider_report =
@@ -90,7 +90,7 @@ fn host_profile_artifact_does_not_expose_web_apis() {
         r#"
 use package(HostProfile).profile.web as Web
 
-fn abort(controller: AbortController, reason: Str) -> () {
+fn abort(controller: AbortController, reason: string) -> () {
   Web.abort(controller, reason)
 }
 "#,
@@ -133,15 +133,15 @@ fn only_the_resolved_web_profile_enables_eight_apis() {
         r#"
 use package(WebProfile).profile.web as Web
 
-fn abort(controller: AbortController, reason: Str) -> () {
+fn abort(controller: AbortController, reason: string) -> () {
   Web.abort(controller, reason)
 }
 
-fn body_stream(response: WebResponse) -> AsyncStream<Bytes> {
+fn body_stream(response: WebResponse) -> AsyncStream<bytes> {
   Web.body_stream(response)
 }
 
-fn clone_value(value: Int, limits: CloneLimits) -> Result<Int, WebError> {
+fn clone_value(value: int, limits: CloneLimits) -> Result<int, WebError> {
   Web.clone(value, limits)
 }
 
@@ -149,19 +149,19 @@ fn fetch(request: WebRequest, options: FetchOptions) -> Result<WebResponse, WebE
   Web.fetch(request, options)
 }
 
-fn load(storage: WebStorage, key: Str) -> Result<Option<Int>, WebError> {
+fn load(storage: WebStorage, key: string) -> Result<Option<int>, WebError> {
   Web.load(storage, key)
 }
 
-fn parse_url(text: Str, base: Option<Url>) -> Result<Url, UrlError> {
+fn parse_url(text: string, base: Option<Url>) -> Result<Url, UrlError> {
   Web.parse_url(text, base)
 }
 
-fn storage(namespace: Str) -> Result<WebStorage, WebError> {
+fn storage(namespace: string) -> Result<WebStorage, WebError> {
   Web.storage(namespace)
 }
 
-fn store(storage: WebStorage, key: Str, value: Int) -> Result<(), WebError> {
+fn store(storage: WebStorage, key: string, value: int) -> Result<(), WebError> {
   Web.store(storage, key, value)
 }
 "#,

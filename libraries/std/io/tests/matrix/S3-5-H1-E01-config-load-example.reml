@@ -11,34 +11,34 @@ type Option<T> =
   | Some(T)
   | None
 
-type alias Path = { raw: Str }
+type alias Path = { raw: string }
 
-type alias IoError = { message: Str }
+type alias IoError = { message: string }
 
-type alias Diagnostic = { message: Str }
+type alias Diagnostic = { message: string }
 
-type alias BufferedReader<R> = { inner: R, capacity: Int }
+type alias BufferedReader<R> = { inner: R, capacity: int }
 
-type alias AppConfig = { loaded: Bool }
+type alias AppConfig = { loaded: bool }
 
-type alias FileReader = { id: Int }
+type alias FileReader = { id: int }
 
-fn path(text: Str) -> Path = { raw: text }
-fn buffered(reader: FileReader, capacity: Int) -> BufferedReader<FileReader> = { inner: reader, capacity }
-fn read_line(reader: &mut BufferedReader<FileReader>) -> Result<Option<Str>, IoError> = Ok(Some("key=value"))
+fn path(text: string) -> Path = { raw: text }
+fn buffered(reader: FileReader, capacity: int) -> BufferedReader<FileReader> = { inner: reader, capacity }
+fn read_line(reader: &write BufferedReader<FileReader>) -> Result<Option<string>, IoError> = Ok(Some("key=value"))
 fn with_reader<T>(path: Path, f: (FileReader) -> Result<T, IoError>) -> Result<T, IoError> =
   if path.raw == "" then Err({ message: "empty" }) else f({ id: 1 })
 
-fn Config.parse_yaml(text: Str) -> Result<AppConfig, Diagnostic> = Ok({ loaded: true })
+fn Config.parse_yaml(text: string) -> Result<AppConfig, Diagnostic> = Ok({ loaded: true })
 
-fn load_config(path_text: Str) -> Result<AppConfig, Diagnostic> =
+fn load_config(path_text: string) -> Result<AppConfig, Diagnostic> =
   match with_reader(path(path_text), |reader| {
     let _ = buffered(reader, 64 * 1024)
     match Config.parse_yaml("{ key: value }") with
-      Ok(config) -> Ok(config)
-      Err(diag) -> Err(diag)
+      | Ok(config) -> Ok(config)
+      | Err(diag) -> Err(diag)
   }) with
-    Ok(config) -> Ok(config)
-    Err(err) -> Err({ message: err.message })
+    | Ok(config) -> Ok(config)
+    | Err(err) -> Err({ message: err.message })
 
 fn main() -> Result<AppConfig, Diagnostic> = load_config("/srv/app/config.yaml")

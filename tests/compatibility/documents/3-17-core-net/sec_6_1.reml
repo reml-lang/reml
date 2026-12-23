@@ -5,6 +5,6 @@ pub type SocketAddr
 pub type UdpSocket
 
 pub type Datagram = {
-  bytes: Bytes,
+  bytes: bytes,
   peer: SocketAddr,
 }

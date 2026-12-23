@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseCombinatorSurfaceS1
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let lex = Parse.lex_profile.new(Parse.ok(()), Parse.identifier_profile.ascii_compat())
   let recovery = Parse.recovery_profile.new(Parse.recovery_mode.fail_fast(), 1)
   let config = Parse.run_config.with_recovery(

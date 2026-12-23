@@ -12,7 +12,7 @@ fn parse(source: &str) -> ParseResult<Module> {
 
 #[test]
 fn source_linking_keeps_entry_aliases_execution_and_allocation_seals_in_both_orders() {
-    let helper = parse("module helper\npub fn answer() -> Int64 { 42 }");
+    let helper = parse("module helper\npub fn answer() -> i64 { 42 }");
     for use_decl in [
         "use package.helper as helper",
         "use package.helper.answer as result",
@@ -23,7 +23,7 @@ fn source_linking_keeps_entry_aliases_execution_and_allocation_seals_in_both_ord
             "helper.answer()"
         };
         let main = parse(&format!(
-            "module main\n{use_decl}\nfn main() -> Int64 {{ {call} }}"
+            "module main\n{use_decl}\nfn main() -> i64 {{ {call} }}"
         ));
         for reverse in [false, true] {
             let mut modules = vec![
@@ -83,7 +83,7 @@ fn source_set_rejects_invalid_entry_and_duplicate_module_before_inference() {
         TypecheckDriver::infer_source_modules(&[], 0, &config).unwrap_err(),
         SourceModuleTypecheckError::Empty
     );
-    let main = parse("fn main() -> Int64 { 42 }");
+    let main = parse("fn main() -> i64 { 42 }");
     let source = SourceModuleInput {
         module_path: "main",
         module: main.value.as_ref().unwrap(),
@@ -101,7 +101,7 @@ fn source_set_rejects_invalid_entry_and_duplicate_module_before_inference() {
 
 #[test]
 fn source_set_rejects_duplicate_public_definition() {
-    let module = parse("pub fn answer() -> Int64 { 1 }\npub fn answer() -> Int64 { 2 }");
+    let module = parse("pub fn answer() -> i64 { 1 }\npub fn answer() -> i64 { 2 }");
     let error = TypecheckDriver::infer_source_modules(
         &[SourceModuleInput {
             module_path: "helper",

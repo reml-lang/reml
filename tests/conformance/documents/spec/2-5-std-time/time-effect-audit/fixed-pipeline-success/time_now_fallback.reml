@@ -4,9 +4,9 @@ effect Time : time {
   operation now : Unit -> Result<Timestamp, TimeError>
 }
 
-fn main() -> Int {
+fn main() -> int {
   let result = perform Time.now(())
   match result with
-    Ok(_) -> 0
-    Err(_) -> 1
+    | Ok(_) -> 0
+    | Err(_) -> 1
 }

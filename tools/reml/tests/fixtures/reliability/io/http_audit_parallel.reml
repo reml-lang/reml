@@ -9,10 +9,10 @@ fn configuration() -> ClientConfig {
 }
 
 fn request_options(token: Cancellation) -> RequestOptions {
-  {max_body_bytes: 64 as UInt, max_json_depth: 4 as UInt, cancellation: token}
+  {max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: token}
 }
 
-fn receive_empty(endpoint: Str, options: RequestOptions, official: Bool) -> Bool {
+fn receive_empty(endpoint: string, options: RequestOptions, official: bool) -> bool {
   match (Url.parse(endpoint), Net.http.client(configuration())) with
   | (Ok(url), Ok(client)) -> {
     let result =
@@ -25,7 +25,7 @@ fn receive_empty(endpoint: Str, options: RequestOptions, official: Bool) -> Bool
   | _ -> false
 }
 
-fn parallel_requests(origin: Str, options: RequestOptions) -> Bool {
+fn parallel_requests(origin: string, options: RequestOptions) -> bool {
   let endpoint = origin + "/parallel"
   let first = spawn async { receive_empty(endpoint, options, false) }
   let second = spawn async { receive_empty(endpoint, options, true) }
@@ -34,7 +34,7 @@ fn parallel_requests(origin: Str, options: RequestOptions) -> Bool {
   | _ -> false
 }
 
-fn invalid_json(origin: Str, options: RequestOptions) -> Bool {
+fn invalid_json(origin: string, options: RequestOptions) -> bool {
   match (Url.parse(origin + "/json"), Net.http.client(configuration())) with
   | (Ok(url), Ok(client)) -> match Net.http.get_json(client, url, options) with
     | Err(error) -> error.diagnostic_key == "official.net.http.invalid_json"
@@ -42,7 +42,7 @@ fn invalid_json(origin: Str, options: RequestOptions) -> Bool {
   | _ -> false
 }
 
-fn cancel_during_response(origin: Str) -> Bool {
+fn cancel_during_response(origin: string) -> bool {
   let check = Task.with_task_scope(|scope| {
     let options = request_options(Task.cancellation(scope))
     let timer = spawn async {
@@ -65,7 +65,7 @@ fn cancel_during_response(origin: Str) -> Bool {
   | Err(_) -> false
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let live = Task.with_task_scope(|scope| Ok(request_options(Task.cancellation(scope))))
   match (std.system.env.get("REML_HTTP_ORIGIN"), live) with
   | (Ok(Option.Some(origin)), Ok(options)) -> {

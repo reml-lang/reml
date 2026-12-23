@@ -1,28 +1,28 @@
-pub type RuntimeBridgeId = Int
-pub type DemandHint = Int
-pub type Text = Str
-pub type StageRequirement = Int
-pub type StageId = Int
-pub type RuntimeBridgeHandle = Int
-pub type RuntimeBridgeError = Int
+pub type RuntimeBridgeId = int
+pub type DemandHint = int
+pub type Text = string
+pub type StageRequirement = int
+pub type StageId = int
+pub type RuntimeBridgeHandle = int
+pub type RuntimeBridgeError = int
 
 pub type StreamSignal = {
   kind: StreamSignalKind,                  // Pending / Resume / Error / Completed
   bridge_id: RuntimeBridgeId,
   demand_hint: Option<DemandHint>,
-  last_reason: Option<Str>,               // 例: "pending.backpressure"
+  last_reason: Option<string>,               // 例: "pending.backpressure"
   stage_required: Option<StageRequirement>,
   stage_actual: Option<StageId>,
-  flow_policy: Option<Str>,               // "auto" / "manual"
+  flow_policy: Option<string>,               // "auto" / "manual"
   backpressure: Option<BackpressureSignal>,
 }
 
 pub enum StreamSignalKind = Pending | Resume | Error | Completed
 
 pub type BackpressureSignal = {
-  max_lag_bytes: Option<Int>,
-  debounce_ms: Option<Int>,
-  throttle_ratio: Option<Float>,
+  max_lag_bytes: Option<int>,
+  debounce_ms: Option<int>,
+  throttle_ratio: Option<float>,
 }
 
 impl RuntimeBridgeHandle {

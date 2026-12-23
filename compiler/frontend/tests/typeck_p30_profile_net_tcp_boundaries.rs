@@ -16,7 +16,7 @@ fn check(source: &str) -> TypecheckReport {
 fn profile_net_tcp_does_not_resolve_as_a_compiler_builtin() {
     let report = check(
         r#"
-fn relocated() -> Int {
+fn relocated() -> int {
   let _ = profile.net.tcp.connect(0)
   0
 }
@@ -36,7 +36,7 @@ fn std_net_tcp_preserves_eight_compatibility_functions() {
 use std.net.socket.tcp as Tcp
 use std.net.socket.tcp.listener as TcpListener
 
-fn retained(url: Url, stream: TcpStream, listener: TcpListener, bytes: Bytes) -> Unit {
+fn retained(url: Url, stream: TcpStream, listener: TcpListener, bytes: bytes) -> Unit {
   let _ = Tcp.connect(url)
   let _ = Tcp.listen(url)
   let _ = Tcp.accept(listener)

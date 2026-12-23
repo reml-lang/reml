@@ -3,9 +3,9 @@ module Spec.Matrix.S2_4.F1.OpBuilderLevelConflict
 use std.parse as Parse
 use std.parse.op.op_builder as OpBuilder
 
-let atom: Parser<Int> = ok(0)
+let atom: Parser<int> = ok(0)
 
-fn main() -> Str {
+fn main() -> string {
   let builder = OpBuilder.new()
   builder.level(10, :infix_left, ["+"])
   builder.level(10, :prefix, ["-"])

@@ -3,7 +3,7 @@
 use super::token_driver::continuation_token;
 use super::{
     range_to_span, span_union, CutParserExt, Expr, ExprKind, Ident, Literal, LiteralKind, Param,
-    Pattern, PatternKind, RecordField, Span, Stmt, StmtKind, TokenKind,
+    Pattern, PatternKind, Span, Stmt, StmtKind, TokenKind,
 };
 use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
@@ -12,7 +12,6 @@ use std::ops::Range;
 enum Postfix {
     Call(Vec<Expr>, Span),
     Field { name: Ident, static_access: bool },
-    RecordUpdate(Vec<RecordField>, Span),
     TupleIndex(u32, Span),
     Index(Expr, Span),
 }
@@ -178,35 +177,6 @@ where
     ))
 }
 
-fn build_record_update<'src, I, E>(
-    ident: I,
-    expr: &E,
-    line_starts: &'src [usize],
-) -> impl ChumskyParser<TokenKind, Postfix, Error = Simple<TokenKind>> + Clone + 'src
-where
-    I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
-    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    // match のレコードパターンへ戻れるよう、コロン直後も確定しない。
-    let field = ident
-        .then(just(TokenKind::Colon).ignore_then(expr.clone()).or_not())
-        .map(|(key, value)| super::expr_collections::make_record_field(key, value));
-    let match_arm_tail =
-        super::expr_match::build_match_tail(ident, expr).then_ignore(just(TokenKind::Arrow));
-    continuation_token(TokenKind::KeywordWith, line_starts)
-        .ignore_then(just(TokenKind::LBrace))
-        .ignore_then(
-            field
-                .separated_by(just(TokenKind::Comma))
-                .at_least(1)
-                .allow_trailing(),
-        )
-        .then_ignore(just(TokenKind::RBrace))
-        // `match value with {field: pattern} ... -> body` の波括弧は照合パターン。
-        .then_ignore(match_arm_tail.not().rewind().ignored().or(end()))
-        .map_with_span(|fields, span| Postfix::RecordUpdate(fields, range_to_span(span)))
-}
-
 fn build_call_core<'src, A, P>(
     atom: &A,
     postfix: P,
@@ -233,13 +203,6 @@ fn fold_postfix(acc: Expr, postfix: Postfix) -> Expr {
         }
         Postfix::TupleIndex(index, span) => fold_tuple_index(acc, index, span),
         Postfix::Index(index, span) => fold_index(acc, index, span),
-        Postfix::RecordUpdate(fields, span) => Expr {
-            span: span_union(acc.span(), span),
-            kind: ExprKind::RecordUpdate {
-                target: Box::new(acc),
-                fields,
-            },
-        },
     }
 }
 
@@ -370,7 +333,6 @@ pub(super) fn build_postfix<'src, I, E, A>(
     ident_for_expr: I,
     expr: &E,
     atom: &A,
-    block_lambda: Option<chumsky::BoxedParser<'src, TokenKind, Expr, Simple<TokenKind>>>,
     line_starts: &'src [usize],
 ) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
 where
@@ -381,21 +343,6 @@ where
     let named_call_arg = build_named_call_argument(ident_for_expr, expr);
 
     let call_args = build_call_arguments(named_call_arg, expr, line_starts);
-    let call_args = match block_lambda {
-        Some(block_lambda) => call_args
-            .then(
-                continuation_token(TokenKind::KeywordWith, line_starts)
-                    .ignore_then(block_lambda)
-                    .or_not(),
-            )
-            .map(|((mut args, span), trailing)| {
-                args.extend(trailing);
-                (args, span)
-            })
-            .boxed(),
-        None => call_args.boxed(),
-    };
-
     let field_ident = build_field_identifier(ident_for_expr);
 
     let tuple_index = build_tuple_index(source);
@@ -410,8 +357,7 @@ where
         line_starts,
     );
 
-    let record_update = build_record_update(ident_for_expr, expr, line_starts);
-    let call_core = build_call_core(atom, postfix.or(record_update));
+    let call_core = build_call_core(atom, postfix);
 
     call_core
         .then(

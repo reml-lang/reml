@@ -1,6 +1,6 @@
 module Runtime.Smoke.PlatformSystemDaemonFailClosed
 
-fn main() -> Int {
+fn main() -> int {
   let options = DaemonOptions {
     name: "reml-daemon-fail-closed",
     pid_file: None,

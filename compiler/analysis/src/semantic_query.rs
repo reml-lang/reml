@@ -776,7 +776,7 @@ mod tests {
 
     #[test]
     fn builds_query_without_mutating_typecheck_output() {
-        let source = "module demo.query\nfn answer(value: Int64) -> Int64 = value";
+        let source = "module demo.query\nfn answer(value: i64) -> i64 = value";
         let parsed = ParserDriver::parse(source);
         let before = parsed.value.as_ref().expect("AST");
         let report = TypecheckDriver::infer_module(Some(before), &TypecheckConfig::default());
@@ -806,8 +806,8 @@ mod tests {
 
     #[test]
     fn canonical_and_compatibility_types_share_semantic_digests() {
-        let canonical = "module demo.query\nfn helper(value: Int64) -> Int64 = value\nfn answer(value: Int64) -> Int64 = helper(value)";
-        let compatibility = "module demo.query\nfn helper(value: Int) -> Int = value\nfn answer(value: Int) -> Int = helper(value)";
+        let canonical = "module demo.query\nfn helper(value: i64) -> i64 = value\nfn answer(value: i64) -> i64 = helper(value)";
+        let compatibility = "module demo.query\nfn helper(value: int) -> int = value\nfn answer(value: int) -> int = helper(value)";
         let canonical_query = query_for(canonical, "answer");
         let compatibility_query = query_for(compatibility, "answer");
 
@@ -834,7 +834,7 @@ mod tests {
 
     #[test]
     fn finite_sum_match_carries_a_sealed_exhaustiveness_witness() {
-        let source = "module demo.query\ntype Token = | Number(Int64) | Empty\nfn classify(token: Token) -> Int64 { match token with | Number(_) -> 1 | Token.Empty -> 0 }";
+        let source = "module demo.query\ntype Token = | Number(i64) | Empty\nfn classify(token: Token) -> i64 { match token with | Number(_) -> 1 | Token.Empty -> 0 }";
         let parsed = ParserDriver::parse(source);
         let report =
             TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
@@ -870,9 +870,9 @@ mod tests {
 
     #[test]
     fn match_witness_is_format_stable_and_pattern_order_invalidates_digests() {
-        let compact = "module demo.query\ntype Token = | Number(Int64) | Empty\nfn classify(token: Token) -> Int64 { match token with | Number(_) -> 1 | Token.Empty -> 0 }";
-        let formatted = "module demo.query\n\ntype Token =\n  | Number(Int64)\n  | Empty\n\nfn classify(token: Token) -> Int64 {\n  match token with\n    | Number(_) -> 1\n    | Token.Empty -> 0\n}\n";
-        let reordered = "module demo.query\ntype Token = | Number(Int64) | Empty\nfn classify(token: Token) -> Int64 { match token with | Token.Empty -> 0 | Number(_) -> 1 }";
+        let compact = "module demo.query\ntype Token = | Number(i64) | Empty\nfn classify(token: Token) -> i64 { match token with | Number(_) -> 1 | Token.Empty -> 0 }";
+        let formatted = "module demo.query\n\ntype Token =\n  | Number(i64)\n  | Empty\n\nfn classify(token: Token) -> i64 {\n  match token with\n    | Number(_) -> 1\n    | Token.Empty -> 0\n}\n";
+        let reordered = "module demo.query\ntype Token = | Number(i64) | Empty\nfn classify(token: Token) -> i64 { match token with | Token.Empty -> 0 | Number(_) -> 1 }";
         let compact_report = report_for(compact);
         let formatted_report = report_for(formatted);
         let reordered_report = report_for(reordered);
@@ -901,7 +901,7 @@ mod tests {
 
     #[test]
     fn missing_and_unsupported_match_domains_remain_explicit() {
-        let missing = report_for("module demo.query\ntype Token = | Number(Int64) | Empty\nfn classify(token: Token) -> Int64 { match token with | Number(_) -> 1 }");
+        let missing = report_for("module demo.query\ntype Token = | Number(i64) | Empty\nfn classify(token: Token) -> i64 { match token with | Number(_) -> 1 }");
         let missing_coverage = match_coverage(&missing, "classify");
         assert!(!missing_coverage.exhaustive);
         assert_eq!(missing_coverage.missing_constructors, ["Empty"]);
@@ -910,7 +910,7 @@ mod tests {
             .iter()
             .any(|violation| violation.code == "pattern.exhaustiveness.missing"));
 
-        let unsupported = report_for("module demo.query\nfn classify(value: Int64) -> Int64 { match value with | 0 -> 0 | _ -> 1 }");
+        let unsupported = report_for("module demo.query\nfn classify(value: i64) -> i64 { match value with | 0 -> 0 | _ -> 1 }");
         assert_eq!(
             match_coverage(&unsupported, "classify").domain,
             TypedMatchCoverageDomain::Unsupported
@@ -952,9 +952,9 @@ mod tests {
     #[test]
     fn referenced_package_expands_to_transitive_locked_closure() {
         let source = r#"module demo.query
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn answer() -> Int64 { Show::show(42) }"#;
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn answer() -> i64 { Show::show(42) }"#;
         let parsed = ParserDriver::parse(source);
         let mut report =
             TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
@@ -1030,17 +1030,17 @@ fn answer() -> Int64 { Show::show(42) }"#;
         let source = r#"
 module Review.Effects
 
-fn log_value(value: Int) -> Int !{panic, io} {
+fn log_value(value: int) -> int !{panic, io} {
   println("value")
   value
 }
 
-fn call_log(value: Int) -> Int !{ffi, io.async, unsafe, panic, mut, io} {
+fn call_log(value: int) -> int !{ffi, io.async, unsafe, panic, write, io} {
   log_value(value)
 }
 
-fn empty_bound() -> Int !{} = 1
-fn no_bound() -> Int = 1
+fn empty_bound() -> int !{} = 1
+fn no_bound() -> int = 1
 "#;
         let report = report_for(source);
         let query = build_function_query(&report, "log_value", source).unwrap();
@@ -1053,7 +1053,7 @@ fn no_bound() -> Int = 1
         let mut caller = build_function_query(&report, "call_log", source).unwrap();
         assert_eq!(
             caller.effects,
-            ["mut", "io", "panic", "unsafe", "ffi", "io.async"]
+            ["write", "io", "panic", "unsafe", "ffi", "io.async"]
         );
         assert_eq!(
             caller.signature.call_effects.as_ref(),
@@ -1081,15 +1081,15 @@ module Review.CallableEffects
 
 fn identity<T>(value: T) -> T = value
 
-fn announce(value: Int) -> Int !{io} {
+fn announce(value: int) -> int !{io} {
   println("value")
   value
 }
 
-fn quiet(value: Int) -> Int !{} = value
+fn quiet(value: int) -> int !{} = value
 fn retain() = identity(announce)
-fn choose(flag: Bool) = if flag { announce } else { quiet }
-fn invoke() -> Int !{io} {
+fn choose(flag: bool) = if flag { announce } else { quiet }
+fn invoke() -> int !{io} {
   let handlers = {call: announce}
   handlers.call(7)
 }

@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.A4.NumericLiterals
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let dec = 42
   let bin = 0b1010
   let oct = 0o755

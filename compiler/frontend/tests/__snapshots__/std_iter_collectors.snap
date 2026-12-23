@@ -159,7 +159,6 @@ collect_map_duplicate: {
         "io_blocking_calls": 0,
         "mem": true,
         "mem_bytes": 28,
-        "mut": true,
         "predicate_calls": 0,
         "rc": false,
         "rc_ops": 0,
@@ -168,7 +167,8 @@ collect_map_duplicate: {
         "time": false,
         "time_calls": 0,
         "transfer": false,
-        "unicode": false
+        "unicode": false,
+        "write": true
       },
       "error_key": "\"dup\"",
       "error_kind": "duplicate_key",
@@ -302,7 +302,6 @@ collect_string_invalid: {
         "io_blocking_calls": 0,
         "mem": true,
         "mem_bytes": 0,
-        "mut": true,
         "predicate_calls": 0,
         "rc": false,
         "rc_ops": 0,
@@ -311,7 +310,8 @@ collect_string_invalid: {
         "time": false,
         "time_calls": 0,
         "transfer": false,
-        "unicode": false
+        "unicode": false,
+        "write": true
       },
       "error_kind": "invalid_encoding",
       "kind": "string",
@@ -449,7 +449,6 @@ collect_table_duplicate: {
         "io_blocking_calls": 0,
         "mem": true,
         "mem_bytes": 28,
-        "mut": true,
         "predicate_calls": 0,
         "rc": false,
         "rc_ops": 0,
@@ -458,7 +457,8 @@ collect_table_duplicate: {
         "time": false,
         "time_calls": 0,
         "transfer": false,
-        "unicode": false
+        "unicode": false,
+        "write": true
       },
       "error_key": "\"dup\"",
       "error_kind": "duplicate_key",

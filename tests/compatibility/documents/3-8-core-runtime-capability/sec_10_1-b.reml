@@ -1,18 +1,18 @@
-pub type RuntimeBridgeId = Str
-pub type StageId = Str
-pub type CapabilityId = Str
-pub type EffectTag = Str
-pub type RuntimeBridgeReloadSpec = Int
-pub type RuntimeBridgeAuditSpec = Int
-pub type RuntimeBridgeReloadHandle = Int
-pub type Path = Str
+pub type RuntimeBridgeId = string
+pub type StageId = string
+pub type CapabilityId = string
+pub type EffectTag = string
+pub type RuntimeBridgeReloadSpec = int
+pub type RuntimeBridgeAuditSpec = int
+pub type RuntimeBridgeReloadHandle = int
+pub type Path = string
 
 pub type RuntimeBridgeDescriptor = {
   id: RuntimeBridgeId,
   stage: StageId,
   required_capabilities: Set<CapabilityId>,
   required_effects: Set<EffectTag>,
-  target_profiles: Set<Str>,          // 例: "native-x86_64", "wasm32-wasip2"
+  target_profiles: Set<string>,          // 例: "native-x86_64", "wasm32-wasip2"
   reload: Option<RuntimeBridgeReloadSpec>,
   audit: RuntimeBridgeAuditSpec,
   manifest_path: Option<Path>,

@@ -9,7 +9,7 @@ fn retired_path_quick_fix_uses_the_exact_spelling() {
         ("use ::std.collections.list as List", None),
         ("use root.std.local as Local", None),
         ("use builtin /* keep */ .std.text", None),
-        ("fn bytes() = type(MemoryLayout<Int>)::size", Some(".")),
+        ("fn bytes() = type(MemoryLayout<int>)::size", Some(".")),
         ("module :: /* keep */ Workspace.Sample", Some("")),
         ("use Workspace.Sample as Sample", None),
     ] {
@@ -85,9 +85,9 @@ fn grouped_static_import_completion_is_owner_scoped_and_identity_backed() {
 fn imported_static_alias_hover_reports_definition_identity() {
     let source = concat!(
         "use std.collections.{list.{push_back as append}}\n",
-        "fn f(xs: List<Int>) = append(xs, 1)\n",
-        "fn field(value: {append: Int}) = value.append\n",
-        "fn shadow(append: Int) = append\n",
+        "fn f(xs: List<int>) = append(xs, 1)\n",
+        "fn field(value: {append: int}) = value.append\n",
+        "fn shadow(append: int) = append\n",
     );
     let hover = build_standard_import_hover(source, 1, 24).expect("導入名の情報");
     let value = hover
@@ -104,7 +104,7 @@ fn imported_static_alias_hover_reports_definition_identity() {
 
 #[test]
 fn imported_static_rename_adds_or_updates_alias_without_renaming_definition() {
-    let source = "use std.collections.list.push_back\nfn f(xs: List<Int>) = push_back(xs, 1)\n";
+    let source = "use std.collections.list.push_back\nfn f(xs: List<int>) = push_back(xs, 1)\n";
     let edit = rename_import(source, "push_back", "append").expect("別名を追加する編集");
     let edits = edit
         .pointer("/changes/file:~1~1~1workspace~1main.reml")
@@ -119,7 +119,7 @@ fn imported_static_rename_adds_or_updates_alias_without_renaming_definition() {
         .any(|edit| edit.get("newText") == Some(&json!("append"))));
 
     let aliased =
-        "use std.collections.list.{push_back as append}\nfn f(xs: List<Int>) = append(xs, 1)\n";
+        "use std.collections.list.{push_back as append}\nfn f(xs: List<int>) = append(xs, 1)\n";
     let edit = rename_import(aliased, "append", "add_last").expect("別名を変更する編集");
     let encoded = serde_json::to_string(&edit).unwrap();
     assert!(!encoded.contains("push_back as add_last"));
@@ -143,10 +143,10 @@ fn rename_import(source: &str, spelling: &str, new_name: &str) -> Option<Value> 
 fn imported_rename_preserves_other_bindings_and_utf16_ranges() {
     let source = concat!(
         "use std.collections.list.{push_back as 追加, push_back as another}\n",
-        "fn f(xs: List<Int>) = { let _ = \"🍎\"; 追加(xs, 1) }\n",
-        "fn field(x: {追加: Int}) = x.追加\n",
-        "fn shadow(追加: Int) = 追加\n",
-        "fn same_api(xs: List<Int>) = another(xs, 1)\n",
+        "fn f(xs: List<int>) = { let _ = \"🍎\"; 追加(xs, 1) }\n",
+        "fn field(x: {追加: int}) = x.追加\n",
+        "fn shadow(追加: int) = 追加\n",
+        "fn same_api(xs: List<int>) = another(xs, 1)\n",
         "fn text() = \"追加\"\n",
     );
     let edit = rename_import(source, "追加", "末尾追加").expect("UTF-16の名前変更");
@@ -171,9 +171,9 @@ fn imported_rename_preserves_other_bindings_and_utf16_ranges() {
 fn imported_rename_edits_interpolations_and_preserves_literal_text_and_shadowing() {
     let source = concat!(
         "use std.collections.list.{len as count}\n",
-        r#"fn text(xs: List<Int>) = "🍎 \u{7B} count size { count(xs) } { \"nested {count(xs)}\" }""#,
+        r#"fn text(xs: List<int>) = "🍎 \u{7B} count size { count(xs) } { \"nested {count(xs)}\" }""#,
         "\n",
-        r#"fn shadow(count: Int) = "count {count}""#,
+        r#"fn shadow(count: int) = "count {count}""#,
         "\n",
     );
     let parsed = crate::parser::ParserDriver::parse(source);
@@ -227,7 +227,7 @@ fn imported_rename_edits_interpolations_and_preserves_literal_text_and_shadowing
 fn namespace_alias_rename_follows_resolved_member_accesses() {
     let source = concat!(
         "use std.collections.{list as Seq}\n",
-        "fn f(xs: List<Int>) = Seq.push_back(xs, 1)\n",
+        "fn f(xs: List<int>) = Seq.push_back(xs, 1)\n",
         "fn member_value() = Seq.push_back\n",
     );
     let hover = build_standard_import_hover(source, 1, 24).expect("名前空間の情報");
@@ -256,11 +256,11 @@ fn rename_request_keeps_an_import_and_a_same_named_function_separate() {
             imported,
             concat!(
                 "use std.collections.list.{push_back as append}\n",
-                "fn f(xs: List<Int>) = append(xs, 1)\n",
+                "fn f(xs: List<int>) = append(xs, 1)\n",
                 "fn message() = \"append\"\n",
             ),
         ),
-        (local, "fn append(x: Int) = x\nfn call() = append(42)\n"),
+        (local, "fn append(x: int) = x\nfn call() = append(42)\n"),
     ] {
         documents.apply_did_open(
             serde_json::from_value(json!({
@@ -311,13 +311,13 @@ fn project_import_rename_uses_open_sources_inside_the_package() {
                 "module Workspace.Main\n",
                 "use package.Workspace.Tools.{twice as double}\n",
                 "use std.collections.list.{push_back as append}\n",
-                "fn calculate(xs: List<Int>) = append(xs, double(21))\n",
-                "fn shadow(double: Int) = double\n",
+                "fn calculate(xs: List<int>) = append(xs, double(21))\n",
+                "fn shadow(double: int) = double\n",
             ),
         ),
         (
             definition,
-            "module Workspace.Tools\npub fn twice(value: Int) -> Int = value * 2\n",
+            "module Workspace.Tools\npub fn twice(value: int) -> int = value * 2\n",
         ),
         (
             "file:///other/tools.reml",
@@ -396,10 +396,10 @@ fn manifest_imports_use_disk_sources_with_open_document_overlays() {
     let consumer = concat!(
         "module Workspace.Main\n",
         "use package.Workspace.Tools.twice as compute\n",
-        "fn main() -> Int = compute(21)\n",
+        "fn main() -> int = compute(21)\n",
     );
-    let original = "module Workspace.Tools\npub fn twice(value: Int) -> Int = value * 2\n";
-    let missing = "module Workspace.Tools\npub fn other(value: Int) -> Int = value\n";
+    let original = "module Workspace.Tools\npub fn twice(value: int) -> int = value * 2\n";
+    let missing = "module Workspace.Tools\npub fn other(value: int) -> int = value\n";
     fs::write(&main, consumer).unwrap();
     fs::write(&tools, original).unwrap();
     fs::write(root.join("outside.reml"), missing).unwrap();
@@ -488,7 +488,7 @@ fn public_reexport_rename_keeps_an_unaliased_original_and_edits_closed_consumers
     let source = concat!(
         "module Workspace.Facade\n",
         "pub use package.Workspace.Origin.twice\n",
-        "pub fn call(value: Int) -> Int = twice(value)\n",
+        "pub fn call(value: int) -> int = twice(value)\n",
     );
     fs::write(&owner, source).unwrap();
     fs::write(
@@ -498,13 +498,13 @@ fn public_reexport_rename_keeps_an_unaliased_original_and_edits_closed_consumers
             "use package.Workspace.Facade.twice\n",
             "use package.Workspace.Facade.{twice as retained}\n",
             "use package.Workspace.Origin.{twice as original}\n",
-            "fn main() -> Int = twice(7) + retained(7) + original(7)\n",
+            "fn main() -> int = twice(7) + retained(7) + original(7)\n",
         ),
     )
     .unwrap();
     fs::write(
         root.join("src/origin.reml"),
-        "module Workspace.Origin\npub fn twice(value: Int) -> Int = value * 2\n",
+        "module Workspace.Origin\npub fn twice(value: int) -> int = value * 2\n",
     )
     .unwrap();
     let uri = file_uri(&owner).unwrap();
@@ -567,16 +567,16 @@ fn public_argument_label_rename_edits_call_sites_in_other_sources() {
         &owner,
         concat!(
             "module Workspace.Owner\n",
-            "pub fn convert(amount value: Int) -> Int = value\n",
-            "pub trait Adjust { fn adjust(self, by delta: Int, extra: Int = delta) -> Int }\n",
-            "impl Adjust for Int { fn adjust(self, step: Int, extra: Int) -> Int = self + step + extra }\n",
+            "pub fn convert(amount value: int) -> int = value\n",
+            "pub trait Adjust { fn adjust(self, by delta: int, extra: int = delta) -> int }\n",
+            "impl Adjust for int { fn adjust(self, step: int, extra: int) -> int = self + step + extra }\n",
         ),
     )
     .unwrap();
     let call =
-        "fn main() -> Int = produce(amount: 21) + Other.convert(amount: 21) + local(amount: 0)";
+        "fn main() -> int = produce(amount: 21) + Other.convert(amount: 21) + local(amount: 0)";
     let source = format!(
-        "module Workspace.Main\nuse package.Workspace.Owner.{{convert as produce, Adjust}}\nuse package.Workspace.Owner as Other\nfn local(amount input: Int) -> Int = input\n{call}\nfn adjusted(value: Int) -> Int = value.adjust(by: 10)\n"
+        "module Workspace.Main\nuse package.Workspace.Owner.{{convert as produce, Adjust}}\nuse package.Workspace.Owner as Other\nfn local(amount input: int) -> int = input\n{call}\nfn adjusted(value: int) -> int = value.adjust(by: 10)\n"
     );
     fs::write(&consumer, &source).unwrap();
     let uri = file_uri(&consumer).unwrap();
@@ -642,13 +642,13 @@ fn public_type_rename_preserves_aliases_and_updates_closed_consumers() {
     let direct = root.join("src/direct.reml");
     let model = concat!(
         "module model\n",
-        "pub enum Ticket = Issued(Int64) | Empty\n",
-        "pub type Existing = Int64\n",
-        "pub fn read(value: Ticket) -> Int64 {\n",
-        "  match value with Ticket.Issued(number) -> number | Ticket.Empty -> 0\n",
+        "pub enum Ticket = Issued(i64) | Empty\n",
+        "pub type Existing = i64\n",
+        "pub fn read(value: Ticket) -> i64 {\n",
+        "  match value with | Ticket.Issued(number) -> number | Ticket.Empty -> 0\n",
         "}\n",
-        "impl Ticket { fn amount(value: Int64) -> Int64 = value }\n",
-        "pub fn count(value: Int64) -> Int64 = type(Ticket).amount(value)\n",
+        "impl Ticket { fn amount(value: i64) -> i64 = value }\n",
+        "pub fn count(value: i64) -> i64 = type(Ticket).amount(value)\n",
     );
     fs::write(&owner, model).unwrap();
     fs::write(&facade, "module facade\npub use package.model.Ticket\n").unwrap();
@@ -665,12 +665,12 @@ fn public_type_rename_preserves_aliases_and_updates_closed_consumers() {
             "use package.facade as Facade\n",
             "use package.facade.{Ticket as Retained}\n",
             "fn generic<Ticket>(value: Ticket) -> Ticket = value\n",
-            "fn echo(_ as Ticket: Int64) -> Int64 = Ticket\n",
-            "fn main() -> Int64 {\n",
+            "fn echo(_ as Ticket: i64) -> i64 = Ticket\n",
+            "fn main() -> i64 {\n",
             "  let item: Facade.Ticket = Model.Ticket.Issued(40)\n",
             "  let retained: Retained = item\n",
             "  let direct: package.model.Ticket = retained\n",
-            "  let counted = match direct with Model.Ticket.Issued(value) -> value | Model.Ticket.Empty -> 0\n",
+            "  let counted = match direct with | Model.Ticket.Issued(value) -> value | Model.Ticket.Empty -> 0\n",
             "  counted + Model.count(2)\n",
             "}\n",
         ),
@@ -744,10 +744,10 @@ fn imported_type_rename_includes_constructors_and_preserves_local_bindings() {
         "fn collection(items: List<Ticket>) = items\n",
         "type alias Card = Ticket\n",
         "fn generic<Ticket>(value: Ticket) -> Ticket = value\n",
-        "fn shadow(_ as Ticket: Int) = Ticket\n",
+        "fn shadow(_ as Ticket: int) = Ticket\n",
         "fn make() -> Ticket = Ticket(21)\n",
-        "fn pack(value: Int) -> Choice = Choice.Ready(value)\n",
-        "fn unpack(value: Choice) -> Int = match value with Choice.Ready(n) -> n | Choice.Empty -> 0\n",
+        "fn pack(value: int) -> Choice = Choice.Ready(value)\n",
+        "fn unpack(value: Choice) -> int = match value with | Choice.Ready(n) -> n | Choice.Empty -> 0\n",
         "fn empty() -> Choice = Choice.Empty\n",
     );
     let mut documents = DocumentStore::new();
@@ -755,7 +755,7 @@ fn imported_type_rename_includes_constructors_and_preserves_local_bindings() {
         (uri, source),
         (
             "file:///workspace/tools.reml",
-            "module Workspace.Tools\npub type Token = new Int\npub enum Signal = Ready(Int) | Empty\n",
+            "module Workspace.Tools\npub type Token = new int\npub enum Signal = Ready(int) | Empty\n",
         ),
     ] {
         documents.apply_did_open(
@@ -912,11 +912,11 @@ fn rename_explicit_type_owner_separates_same_named_lexical_bindings() {
 
     let uri = "file:///workspace/private_type.reml";
     let source = concat!(
-        "type lower = new Int64\n",
+        "type lower = new i64\n",
         "type alias Alias = lower\n",
-        "impl lower { fn make(amount: Int64) -> Int64 = amount }\n",
-        "fn other(input: lower) -> Int64 { lower.make(0) }\n",
-        "fn main() -> Int64 {\n",
+        "impl lower { fn make(amount: i64) -> i64 = amount }\n",
+        "fn other(input: lower) -> i64 { lower.make(0) }\n",
+        "fn main() -> i64 {\n",
         "  let original = lower(0)\n",
         "  let { lower } = { lower: 40 }\n",
         "  let nested = { let lower = 2; lower }\n",

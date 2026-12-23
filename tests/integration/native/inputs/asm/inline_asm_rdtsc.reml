@@ -18,12 +18,12 @@ fn read_cycle_counter_lo() -> Int32 !{native}
 }
 
 @cfg(not(target_arch: "x86_64"))
-fn read_cycle_counter_lo() -> Int32
+fn read_cycle_counter_lo() -> i32
 {
   0
 }
 
-fn main() -> Str !{native}
+fn main() -> string !{native}
 {
   let _ = read_cycle_counter_lo()
   "inline_asm=ok"

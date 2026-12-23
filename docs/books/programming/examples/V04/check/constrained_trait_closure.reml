@@ -4,9 +4,9 @@ trait Show<T> { fn show(value: T) -> i64; }
 impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
 impl Show<bool> for bool { fn show(value: bool) -> i64 = if value then 1 else 0 }
 
-fn use_show<T>(value: T) -> i64 where Show<T> { Show.show(value) }
+fn use_show<T>(value: T) -> i64 where T: Show { Show.show(value) }
 fn main() -> i64 {
   let constrained = use_show;
-  let captured = |value: i64| -> i64 { constrained(value) };
+  let captured = fn(value: i64) -> i64 { constrained(value) };
   captured(42)
 }

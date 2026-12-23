@@ -26,7 +26,7 @@ fn package() -> PackageIdentity {
     }
 }
 fn environment() -> TraitEnvironmentArtifact {
-    let parsed = ParserDriver::parse("fn helper() -> Int64 { 1 }");
+    let parsed = ParserDriver::parse("fn helper() -> i64 { 1 }");
     let module = parsed.value.as_ref().unwrap();
     let report = TypecheckDriver::infer_module(Some(module), &TypecheckConfig::default());
     assert!(report.is_success());

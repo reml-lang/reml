@@ -5,7 +5,7 @@ use std.random as Random
 
 // Rngの公開constructorは後続sliceが所有する。この関数をAOTへ残して
 // 3 consumer ABIのsymbol/型/ownershipを検証し、mainはOS entropy UUIDだけを実行する。
-fn random_consumers(rng: Rng, range: Range<Int>) -> Int !{mut} {
+fn random_consumers(rng: Rng, range: Range<int>) -> int !{write} {
   let word = Random.next_u64(rng)
   let fraction = Random.float(rng)
   match Random.int(rng, range) with
@@ -13,7 +13,7 @@ fn random_consumers(rng: Rng, range: Range<Int>) -> Int !{mut} {
   | Ok(_) -> if fraction >= 0.0 then 0 else 2
 }
 
-fn main() -> Int !{random, time} {
+fn main() -> int !{random, time} {
   let known = "550e8400-e29b-41d4-a716-446655440000"
   match Identity.parse(known) with
   | Err(_) -> 1

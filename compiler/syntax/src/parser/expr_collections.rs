@@ -225,12 +225,12 @@ where
         })
 }
 
-pub(super) fn build_record_fields<'src, P, T, E, I>(
+fn build_record_field<'src, P, T, E, I>(
     pattern_for_lambda_param: &P,
     type_parser_for_expr: &T,
     expr: &E,
     ident: I,
-) -> impl ChumskyParser<TokenKind, Vec<RecordField>, Error = Simple<TokenKind>> + Clone + 'src
+) -> impl ChumskyParser<TokenKind, RecordField, Error = Simple<TokenKind>> + Clone + 'src
 where
     P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
     T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
@@ -246,7 +246,23 @@ where
 
     let record_field_value = choice((record_field_lambda, expr.clone()));
 
-    let record_literal_field = build_record_literal_field(ident, record_field_value);
+    build_record_literal_field(ident, record_field_value)
+}
+
+pub(super) fn build_record_fields<'src, P, T, E, I>(
+    pattern_for_lambda_param: &P,
+    type_parser_for_expr: &T,
+    expr: &E,
+    ident: I,
+) -> impl ChumskyParser<TokenKind, Vec<RecordField>, Error = Simple<TokenKind>> + Clone + 'src
+where
+    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
+    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
+    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
+    I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
+{
+    let record_literal_field =
+        build_record_field(pattern_for_lambda_param, type_parser_for_expr, expr, ident);
 
     just(TokenKind::LBrace)
         .ignore_then(
@@ -256,6 +272,41 @@ where
                 .allow_trailing(),
         )
         .then_ignore(just(TokenKind::RBrace))
+}
+
+/// `{ ..base, field: value }`。元の値を先に評価し、指定した項目だけを置き換える。
+pub(super) fn build_record_update<'src, P, T, E, I>(
+    pattern_for_lambda_param: &P,
+    type_parser_for_expr: &T,
+    expr: &E,
+    ident: I,
+) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
+where
+    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
+    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
+    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
+    I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
+{
+    let field = build_record_field(pattern_for_lambda_param, type_parser_for_expr, expr, ident);
+
+    just(TokenKind::LBrace)
+        .ignore_then(just(TokenKind::DotDot))
+        .ignore_then(expr.clone())
+        .then_ignore(just(TokenKind::Comma))
+        .then(
+            field
+                .separated_by(just(TokenKind::Comma))
+                .at_least(1)
+                .allow_trailing(),
+        )
+        .then_ignore(just(TokenKind::RBrace))
+        .map_with_span(|(target, fields), span: Range<usize>| Expr {
+            span: range_to_span(span),
+            kind: ExprKind::RecordUpdate {
+                target: Box::new(target),
+                fields,
+            },
+        })
 }
 
 pub(super) fn build_record_literal<'src, F>(

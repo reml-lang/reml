@@ -1,5 +1,5 @@
 pub type TestError
 
-pub type TableCase<T> = { input: T, expected: Str }
+pub type TableCase<T> = { input: T, expected: string }
 
-fn table_test<T>(cases: List<TableCase<T>>, render: fn(T) -> Str) -> Result<(), TestError>
+fn table_test<T>(cases: List<TableCase<T>>, render: fn(T) -> string) -> Result<(), TestError>

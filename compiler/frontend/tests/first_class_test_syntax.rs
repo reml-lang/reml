@@ -40,7 +40,7 @@ fn parser_builds_test_decl_and_assertion_statements() {
 
 #[test]
 fn typecheck_keeps_tests_separate_from_production_functions() {
-    let parsed = ParserDriver::parse("fn helper() -> Int = 1\ntest works { expect helper() == 1 }");
+    let parsed = ParserDriver::parse("fn helper() -> int = 1\ntest works { expect helper() == 1 }");
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -61,8 +61,8 @@ fn appending_test_does_not_change_production_mir_symbols_or_payload() {
         serde_json::to_value(&report.mir.functions).expect("serialize production MIR")
     }
 
-    let production = "fn helper() -> Int = 1";
-    let with_test = "fn helper() -> Int = 1\ntest works { expect helper() == 1 }";
+    let production = "fn helper() -> int = 1";
+    let with_test = "fn helper() -> int = 1\ntest works { expect helper() == 1 }";
     assert_eq!(production_mir(production), production_mir(with_test));
 }
 
@@ -110,7 +110,7 @@ test accepted { expect true; standard_result() }
 #[test]
 fn keyword_labels_and_member_segments_remain_compatible() {
     let parsed = ParserDriver::parse(
-        "type Case = { expect: Int }\nfn read(value: Case) -> Int = value.expect\nfn use_test_module() = std.tools.test.check(true)",
+        "type Case = { expect: int }\nfn read(value: Case) -> int = value.expect\nfn use_test_module() = std.tools.test.check(true)",
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     assert!(parsed.value.is_some());
@@ -120,14 +120,14 @@ fn keyword_labels_and_member_segments_remain_compatible() {
 fn contextual_test_words_are_ordinary_names_outside_assertion_positions() {
     let source = r#"
 module test.expect.require
-type Fields = { test: Int, expect: Int, require: Int }
-fn test(expect: Int, require: Int) -> Int = expect + require
-fn expect(test: Int) -> Int { test }
-fn require(test: Int) -> Int {
+type Fields = { test: int, expect: int, require: int }
+fn test(expect: int, require: int) -> int = expect + require
+fn expect(test: int) -> int { test }
+fn require(test: int) -> int {
     let expect = 1
     expect - test
 }
-fn main() -> Int {
+fn main() -> int {
     let value = Fields { test: 1, expect: 2, require: 3 }
     test(expect: expect(value.test), require: require(value.expect)) + value.require
 }

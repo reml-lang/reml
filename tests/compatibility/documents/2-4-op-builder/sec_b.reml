@@ -6,12 +6,12 @@ let sym(s) = symbol(sc, s)
 let int = lexeme(sc, std.parse.int(10)).map(|digits| parseI64(digits))
 
 // operand: 括弧 / 単項マイナス(後述の prefix レベルでも可) / 数
-let atom: Parser<Int64> =
+let atom: Parser<i64> =
   (sym("(").then(cut_here()).then(rec expr).then(expect("')'", sym(")"))).map(|(_,v,_)| v))
     .or(int)
     .label("atom")
 
-let expr: Parser<Int64> =
+let expr: Parser<i64> =
   precedence(atom, { operand_label: "expression", space: sc })
     .level(|lvl| {                   // postfix
       lvl.postfix(sym("!").map(|_| (|a| fact(a))))

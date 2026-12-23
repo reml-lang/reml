@@ -11,15 +11,15 @@ fn check(source: &str) -> TypecheckReport {
 fn reader_and_writer_can_be_implemented_without_redeclaring_traits() {
     let report = check(
         r#"
-type LocalReader = new Bytes
-type LocalWriter = new Int
+type LocalReader = new bytes
+type LocalWriter = new int
 impl Reader for LocalReader {
-  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} = Ok(0)
-  fn read_exact(LocalReader(value): LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} = Ok(value)
+  fn read(self: LocalReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} = Ok(0)
+  fn read_exact(LocalReader(value): LocalReader, size: int) -> Result<bytes, IoError> !{io, write} = Ok(value)
 }
 impl Writer for LocalWriter {
-  fn write(self: LocalWriter, buf: Bytes) -> Result<Int, IoError> !{io, mut} = Ok(0)
-  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, mut} = Ok(())
+  fn write(self: LocalWriter, buf: bytes) -> Result<int, IoError> !{io, write} = Ok(0)
+  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, write} = Ok(())
 }
 "#,
     );
@@ -29,7 +29,7 @@ impl Writer for LocalWriter {
 #[test]
 fn reader_and_writer_implementations_require_all_mandatory_methods() {
     for name in ["Reader", "Writer"] {
-        let report = check(&format!("type Local = new Int\nimpl {name} for Local {{}}"));
+        let report = check(&format!("type Local = new int\nimpl {name} for Local {{}}"));
         assert!(
             report
                 .violations
@@ -53,10 +53,10 @@ fn reader_and_writer_implementations_require_all_mandatory_methods() {
 fn reader_read_exact_requires_a_bytes_return_value() {
     let report = check(
         r#"
-type LocalReader = new Int
+type LocalReader = new int
 impl Reader for LocalReader {
-  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} = Ok(0)
-  fn read_exact(self: LocalReader, size: Int) -> Result<Int, IoError> !{io, mut} = Ok(0)
+  fn read(self: LocalReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} = Ok(0)
+  fn read_exact(self: LocalReader, size: int) -> Result<int, IoError> !{io, write} = Ok(0)
 }
 "#,
     );
@@ -78,7 +78,7 @@ impl Reader for LocalReader {
 fn reader_bound_allows_method_calls() {
     let report = check(
         r#"
-fn read_count<R: Reader>(reader: R, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} {
+fn read_count<R: Reader>(reader: R, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} {
   reader.read(buf)
 }
 "#,
@@ -90,15 +90,15 @@ fn read_count<R: Reader>(reader: R, buf: &mut Buffer<UInt8>) -> Result<Int, IoEr
 fn reader_forwarding_methods_resolve_concrete_dynamic_and_generic_readers() {
     let report = check(
         r#"
-type LocalReader = new Bytes
+type LocalReader = new bytes
 impl Reader for LocalReader {
-  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} = Ok(0)
-  fn read_exact(LocalReader(value): LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} = Ok(value)
+  fn read(self: LocalReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} = Ok(0)
+  fn read_exact(LocalReader(value): LocalReader, size: int) -> Result<bytes, IoError> !{io, write} = Ok(value)
 }
-fn concrete(r: LocalReader, buf: &mut u8[*]) -> Result<int, IoError> { r.read_into(buf) }
-fn file(r: File, buf: &mut u8[*]) -> Result<int, IoError> { r.read_into(buf) }
-fn dynamic(r: Reader, buf: &mut u8[*]) -> Result<int, IoError> { r.read_into(buf) }
-fn generic<R: Reader>(r: R, buf: &mut u8[*]) -> Result<int, IoError> { r.read_into(buf) }
+fn concrete(r: LocalReader, buf: &write u8[*]) -> Result<int, IoError> { r.read_into(buf) }
+fn file(r: File, buf: &write u8[*]) -> Result<int, IoError> { r.read_into(buf) }
+fn dynamic(r: Reader, buf: &write u8[*]) -> Result<int, IoError> { r.read_into(buf) }
+fn generic<R: Reader>(r: R, buf: &write u8[*]) -> Result<int, IoError> { r.read_into(buf) }
 fn limited<R: Reader>(r: R, count: uint) -> Result<bytes, IoError> { r.read_up_to(count) }
 fn limited_dynamic(r: Reader, count: uint) -> Result<bytes, IoError> { r.read_up_to(count) }
 "#,
@@ -108,7 +108,7 @@ fn limited_dynamic(r: Reader, count: uint) -> Result<bytes, IoError> { r.read_up
 
 #[test]
 fn buffered_reader_rejects_non_reader_type_arguments() {
-    let report = check("fn invalid(value: BufferedReader<Int>) -> Int { 0 }");
+    let report = check("fn invalid(value: BufferedReader<int>) -> int { 0 }");
     assert!(
         !report.violations.is_empty(),
         "Readerを満たさないIntを受理した"
@@ -130,12 +130,12 @@ fn buffered_reader_accepts_explicit_bounds_aliases_and_dynamic_readers() {
 #[test]
 fn buffered_reader_constraints_reach_generics_aliases_locals_and_returns() {
     for source in [
-        "fn invalid<R>(value: BufferedReader<R>) -> Int { 0 }",
-        "fn invalid<R: Reader, S>(value: BufferedReader<S>) -> Int { 0 }",
-        "type Wrapped<T> = BufferedReader<T>\nfn invalid(value: Wrapped<Int>) -> Int { 0 }",
-        "fn invalid() -> Option<BufferedReader<Int>> { None }",
-        "fn invalid() -> Int { let value: Option<BufferedReader<Int>> = None; 0 }",
-        "fn invalid(value: (Int, BufferedReader<Int>)) -> Int { 0 }",
+        "fn invalid<R>(value: BufferedReader<R>) -> int { 0 }",
+        "fn invalid<R: Reader, S>(value: BufferedReader<S>) -> int { 0 }",
+        "type Wrapped<T> = BufferedReader<T>\nfn invalid(value: Wrapped<int>) -> int { 0 }",
+        "fn invalid() -> Option<BufferedReader<int>> { None }",
+        "fn invalid() -> int { let value: Option<BufferedReader<int>> = None; 0 }",
+        "fn invalid(value: (int, BufferedReader<int>)) -> int { 0 }",
     ] {
         let report = check(source);
         assert!(
@@ -153,8 +153,8 @@ fn buffered_reader_constraints_reach_generics_aliases_locals_and_returns() {
 fn inline_reader_bounds_are_required_at_call_sites() {
     let report = check(
         r#"
-fn need<R: Reader>(value: R) -> Int { 0 }
-fn invalid() -> Int { need(1) }
+fn need<R: Reader>(value: R) -> int { 0 }
+fn invalid() -> int { need(1) }
 "#,
     );
     assert!(
@@ -171,10 +171,10 @@ fn invalid() -> Int { need(1) }
 fn buffered_reader_uses_the_concrete_reader_impl_proof() {
     let report = check(
         r#"
-type LocalReader = new Bytes
+type LocalReader = new bytes
 impl Reader for LocalReader {
-  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} = Ok(0)
-  fn read_exact(LocalReader(value): LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} = Ok(value)
+  fn read(self: LocalReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} = Ok(0)
+  fn read_exact(LocalReader(value): LocalReader, size: int) -> Result<bytes, IoError> !{io, write} = Ok(value)
 }
 fn valid(value: BufferedReader<LocalReader>) -> BufferedReader<LocalReader> { value }
 "#,
@@ -190,18 +190,18 @@ fn decode() -> TextDecodeOptions {
   { buffer_size: 0, bom_handling: BomHandling.Auto, invalid_sequence: InvalidSequenceStrategy.Replace, max_output_bytes: Option.None }
 }
 fn encode() -> TextEncodeOptions { { buffer_size: 1048576, include_bom: true } }
-fn capacity(value: TextDecodeOptions) -> Int { value.buffer_size }
+fn capacity(value: TextDecodeOptions) -> int { value.buffer_size }
 fn bom(value: TextDecodeOptions) -> BomHandling { value.bom_handling }
 fn strategy(value: TextDecodeOptions) -> InvalidSequenceStrategy { value.invalid_sequence }
-fn output_limit(value: TextDecodeOptions) -> Option<UInt> { value.max_output_bytes }
-fn enabled(value: TextEncodeOptions) -> Bool { value.include_bom }
-fn bom_tag(value: BomHandling) -> Int {
+fn output_limit(value: TextDecodeOptions) -> Option<uint> { value.max_output_bytes }
+fn enabled(value: TextEncodeOptions) -> bool { value.include_bom }
+fn bom_tag(value: BomHandling) -> int {
   match value with
   | BomHandling.Auto -> 0
   | BomHandling.Require -> 1
   | BomHandling.Ignore -> 2
 }
-fn strategy_tag(value: InvalidSequenceStrategy) -> Int {
+fn strategy_tag(value: InvalidSequenceStrategy) -> int {
   match value with
   | InvalidSequenceStrategy.Error -> 0
   | InvalidSequenceStrategy.Replace -> 1
@@ -226,8 +226,8 @@ fn text_options_enums_reject_integer_tag_construction() {
 #[test]
 fn text_options_enum_matching_requires_all_constructors() {
     for source in [
-        "fn invalid(value: BomHandling) -> Int { match value with | BomHandling.Auto -> 0 | BomHandling.Require -> 1 }",
-        "fn invalid(value: InvalidSequenceStrategy) -> Int { match value with | InvalidSequenceStrategy.Error -> 0 }",
+        "fn invalid(value: BomHandling) -> int { match value with | BomHandling.Auto -> 0 | BomHandling.Require -> 1 }",
+        "fn invalid(value: InvalidSequenceStrategy) -> int { match value with | InvalidSequenceStrategy.Error -> 0 }",
     ] {
         let report = check(source);
         assert!(report.violations.iter().any(|v| v.code == "pattern.exhaustiveness.missing"), "{source}: {:?}", report.violations);
@@ -237,10 +237,10 @@ fn text_options_enum_matching_requires_all_constructors() {
 #[test]
 fn text_options_rejects_field_reassignment() {
     for source in [
-        "fn invalid(value: TextDecodeOptions) !{mut} { value.buffer_size =  1 }",
-        "fn invalid(value: TextEncodeOptions) !{mut} { value.include_bom =  false }",
-        "fn invalid(value: TextDecodeOptions) !{mut} { var local = value; local.buffer_size =  1 }",
-        "fn invalid(value: TextEncodeOptions) !{mut} { var local = value; local.include_bom =  false }",
+        "fn invalid(value: TextDecodeOptions) !{write} { value.buffer_size =  1 }",
+        "fn invalid(value: TextEncodeOptions) !{write} { value.include_bom =  false }",
+        "fn invalid(value: TextDecodeOptions) !{write} { var local = value; local.buffer_size =  1 }",
+        "fn invalid(value: TextEncodeOptions) !{write} { var local = value; local.include_bom =  false }",
     ] {
         let report = check(source);
         assert!(report.violations.iter().any(|v| v.code == "language.record.immutable_assignment"), "{source}: {:?}", report.violations);
@@ -249,7 +249,7 @@ fn text_options_rejects_field_reassignment() {
 
 #[test]
 fn text_options_var_allows_replacing_the_whole_record() {
-    let report = check("fn valid(value: TextEncodeOptions) -> TextEncodeOptions !{mut} { var local = value; local =  { buffer_size: 256, include_bom: false }; local }");
+    let report = check("fn valid(value: TextEncodeOptions) -> TextEncodeOptions !{write} { var local = value; local =  { buffer_size: 256, include_bom: false }; local }");
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 }
 
@@ -260,8 +260,8 @@ fn io_resources_preserve_opaque_boundaries_and_type_argument_arity() {
         "fn invalid() -> Writer { { raw_handle: 1 } }",
         "fn invalid() -> BufferedReader<Reader> { { reader: 1, capacity: 256 } }",
         "fn invalid(value: BufferedReader<Reader>) -> Reader { value.reader }",
-        "fn invalid(value: BufferedReader<Reader>) -> Int { value.capacity }",
-        "fn invalid(value: BufferedReader<Reader, Int>) -> Int { 0 }",
+        "fn invalid(value: BufferedReader<Reader>) -> int { value.capacity }",
+        "fn invalid(value: BufferedReader<Reader, int>) -> int { 0 }",
     ] {
         let report = check(source);
         assert!(
@@ -275,12 +275,12 @@ fn io_resources_preserve_opaque_boundaries_and_type_argument_arity() {
 fn dynamic_resources_satisfy_standard_trait_methods_and_generic_bounds() {
     let report = check(
         r#"
-fn exact(reader: Reader, size: Int) -> Result<Bytes, IoError> !{io, mut} = reader.read_exact(size)
-fn read(reader: Reader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} = reader.read(buf)
-fn write(writer: Writer, buf: Bytes) -> Result<Int, IoError> !{io, mut} = writer.write(buf)
-fn flush(writer: Writer) -> Result<Unit, IoError> !{io, mut} = writer.flush()
-fn generic<R: Reader>(reader: R, size: Int) -> Result<Bytes, IoError> !{io, mut} = reader.read_exact(size)
-fn forward(reader: Reader) -> Result<Bytes, IoError> !{io, mut} = generic(reader, 0)
+fn exact(reader: Reader, size: int) -> Result<bytes, IoError> !{io, write} = reader.read_exact(size)
+fn read(reader: Reader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} = reader.read(buf)
+fn write(writer: Writer, buf: bytes) -> Result<int, IoError> !{io, write} = writer.write(buf)
+fn flush(writer: Writer) -> Result<Unit, IoError> !{io, write} = writer.flush()
+fn generic<R: Reader>(reader: R, size: int) -> Result<bytes, IoError> !{io, write} = reader.read_exact(size)
+fn forward(reader: Reader) -> Result<bytes, IoError> !{io, write} = generic(reader, 0)
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -327,7 +327,7 @@ fn source_cannot_call_native_trait_adapters_by_internal_name() {
         ),
     ] {
         for source in [
-            format!("fn bypass({params}) -> Result<{result}, IoError> !{{io, mut}} {{ {name}({args}) }}"),
+            format!("fn bypass({params}) -> Result<{result}, IoError> !{{io, write}} {{ {name}({args}) }}"),
             format!("fn bypass() -> Unit {{ let callback = {name}; () }}"),
         ] {
             let report = check(&source);
@@ -342,7 +342,7 @@ fn reader_read_requires_a_writable_byte_buffer() {
     for ty in ["Bytes", "Buffer<Int>", "&Buffer<UInt8>"] {
         for (generic, reader) in [("", "Reader"), ("<R: Reader>", "R")] {
             let report = check(&format!(
-                "fn invalid{generic}(reader: {reader}, buf: {ty}) -> Result<Int, IoError> !{{io, read, mut, panic}} {{ reader.read(buf) }}"
+                "fn invalid{generic}(reader: {reader}, buf: {ty}) -> Result<int, IoError> !{{io, read, write, panic}} {{ reader.read(buf) }}"
             ));
             assert!(
                 report
@@ -360,9 +360,9 @@ fn reader_read_requires_a_writable_byte_buffer() {
 fn internal_providers_preserve_dynamic_trait_effect_and_allocation_inference() {
     let report = check(
         r#"
-fn direct(reader: Reader) -> Result<Bytes, IoError> { reader.read_exact(0) }
-fn generic<R: Reader>(reader: R) -> Result<Bytes, IoError> { reader.read_exact(0) }
-fn forwarded(reader: Reader) -> Result<Bytes, IoError> { generic(reader) }
+fn direct(reader: Reader) -> Result<bytes, IoError> { reader.read_exact(0) }
+fn generic<R: Reader>(reader: R) -> Result<bytes, IoError> { reader.read_exact(0) }
+fn forwarded(reader: Reader) -> Result<bytes, IoError> { generic(reader) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -384,7 +384,7 @@ fn forwarded(reader: Reader) -> Result<Bytes, IoError> { generic(reader) }
             function.effects
         );
         assert!(
-            function.effects.iter().any(|effect| effect == "mut"),
+            function.effects.iter().any(|effect| effect == "write"),
             "{name}: {:?}",
             function.effects
         );
@@ -400,10 +400,10 @@ fn concrete_io_trait_calls_use_the_selected_implementation_effects() {
 
     let report = check(
         r#"
-type LocalWriter = new Int
+type LocalWriter = new int
 impl Writer for LocalWriter {
-  fn write(self: LocalWriter, buf: Bytes) -> Result<Int, IoError> !{io, mut} { Ok(0) }
-  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, mut} { Ok(()) }
+  fn write(self: LocalWriter, buf: bytes) -> Result<int, IoError> !{io, write} { Ok(0) }
+  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, write} { Ok(()) }
 }
 fn restricted(writer: LocalWriter) -> Result<Unit, IoError> !{io} { writer.flush() }
 "#,
@@ -413,7 +413,7 @@ fn restricted(writer: LocalWriter) -> Result<Unit, IoError> !{io} { writer.flush
             .violations
             .iter()
             .any(|violation| violation.code == "effects.contract.mismatch"
-                && violation.message.contains("超過 `mut`")),
+                && violation.message.contains("超過 `write`")),
         "{:?}",
         report.violations
     );
@@ -440,10 +440,10 @@ fn same_named_user_trait_does_not_satisfy_the_standard_reader_bound() {
     let report = check(
         r#"
 use std.io as IO
-trait Reader { fn read(self: Self, buf: Bytes) -> Result<Int, IoError>; }
-type Local = new Int
-impl Reader for Local { fn read(self: Local, buf: Bytes) -> Result<Int, IoError> = Ok(0) }
-fn invalid(value: Local) -> Result<BufferedReader<Local>, IoError> !{io,mut,io_blocking} { IO.buffered(value, 256) }
+trait Reader { fn read(self: Self, buf: bytes) -> Result<int, IoError>; }
+type Local = new int
+impl Reader for Local { fn read(self: Local, buf: bytes) -> Result<int, IoError> = Ok(0) }
+fn invalid(value: Local) -> Result<BufferedReader<Local>, IoError> !{io, write, io_blocking} { IO.buffered(value, 256) }
 "#,
     );
     assert!(
@@ -466,13 +466,13 @@ fn open_file(path: Path) -> Result<File, IoError> !{io, io_blocking} {
 fn create_file(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io_blocking} {
   std.io.create(path, options)
 }
-fn decode(reader: Reader, options: TextDecodeOptions) -> Result<Str, Diagnostic> !{io, io_blocking, mut} {
+fn decode(reader: Reader, options: TextDecodeOptions) -> Result<string, Diagnostic> !{io, io_blocking, write} {
   std.io.decode_stream(reader, options)
 }
-fn encode(writer: Writer, text: Str, options: TextEncodeOptions) -> Result<Int, Diagnostic> !{io, io_blocking, mut} {
+fn encode(writer: Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic> !{io, io_blocking, write} {
   std.io.encode_stream(writer, text, options)
 }
-fn audit(event: Str, path: Option<Path>, duration: Duration, sink: AuditSink) -> Result<Unit, Diagnostic> !{audit} {
+fn audit(event: string, path: Option<Path>, duration: Duration, sink: AuditSink) -> Result<Unit, Diagnostic> !{audit} {
   std.io.log_io(event, path, duration, sink)
 }
 "#,
@@ -483,8 +483,8 @@ fn audit(event: Str, path: Option<Path>, duration: Duration, sink: AuditSink) ->
 #[test]
 fn p50_io_rejects_legacy_generic_log_and_invalid_buffered_types() {
     for source in [
-        "fn invalid(event: Str, path: Int, duration: Int, sink: Int) -> Unit { std.io.log_io(event, path, duration, sink) }",
-        "fn invalid(value: Int) -> Result<BufferedReader<Int>, IoError> { std.io.buffered(value, 256) }",
+        "fn invalid(event: string, path: int, duration: int, sink: int) -> Unit { std.io.log_io(event, path, duration, sink) }",
+        "fn invalid(value: int) -> Result<BufferedReader<int>, IoError> { std.io.buffered(value, 256) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "旧または不正署名を受理した: {source}");
@@ -495,27 +495,27 @@ fn p50_io_rejects_legacy_generic_log_and_invalid_buffered_types() {
 fn p50_io_second_slice_checks_seven_canonical_signatures_and_effects() {
     let report = check(
         r#"
-fn opened_reader(path: Str) -> Result<Reader, IoError> !{io, io_blocking} {
+fn opened_reader(path: string) -> Result<Reader, IoError> !{io, io_blocking} {
   std.io.reader_open(path)
 }
-fn created_writer(path: Str) -> Result<Writer, IoError> !{io, io_blocking} {
+fn created_writer(path: string) -> Result<Writer, IoError> !{io, io_blocking} {
   std.io.writer_create(path)
 }
-fn synced_all(file: File) -> Result<Unit, IoError> !{io, io_blocking, mut} {
+fn synced_all(file: File) -> Result<Unit, IoError> !{io, io_blocking, write} {
   std.io.sync_all(file)
 }
-fn synced_data(file: File) -> Result<Unit, IoError> !{io, io_blocking, mut} {
+fn synced_data(file: File) -> Result<Unit, IoError> !{io, io_blocking, write} {
   std.io.sync_data(file)
 }
-fn line<R: Reader>(reader: BufferedReader<R>) -> Result<Option<Str>, IoError> !{io, io_blocking, mut, panic, read} {
+fn line<R: Reader>(reader: BufferedReader<R>) -> Result<Option<string>, IoError> !{io, io_blocking, write, panic, read} {
   std.io.read_line(reader)
 }
-fn reader_callback(reader: Reader) -> Result<Int, IoError> { Ok(1) }
-fn writer_callback(writer: Writer) -> Result<Int, IoError> { Ok(2) }
-fn scoped_reader(path: Path) -> Result<Int, IoError> !{io, io_blocking} {
+fn reader_callback(reader: Reader) -> Result<int, IoError> { Ok(1) }
+fn writer_callback(writer: Writer) -> Result<int, IoError> { Ok(2) }
+fn scoped_reader(path: Path) -> Result<int, IoError> !{io, io_blocking} {
   std.io.with_reader(path, reader_callback)
 }
-fn scoped_writer(path: Path) -> Result<Int, IoError> !{io, io_blocking} {
+fn scoped_writer(path: Path) -> Result<int, IoError> !{io, io_blocking} {
   std.io.with_writer(path, writer_callback)
 }
 "#,
@@ -526,8 +526,8 @@ fn scoped_writer(path: Path) -> Result<Int, IoError> !{io, io_blocking} {
 #[test]
 fn reader_callback_effects_are_required_for_short_and_line_reads() {
     for source in [
-        "fn read(reader: Reader) -> Result<Bytes, IoError> !{io, read, mut} { std.io.stream.read(reader, 1) }",
-        "fn read(reader: BufferedReader<Reader>) -> Result<Option<Str>, IoError> !{io, io_blocking, read, mut} { std.io.read_line(reader) }",
+        "fn read(reader: Reader) -> Result<bytes, IoError> !{io, read, write} { std.io.stream.read(reader, 1) }",
+        "fn read(reader: BufferedReader<Reader>) -> Result<Option<string>, IoError> !{io, io_blocking, read, write} { std.io.read_line(reader) }",
     ] {
         let report = check(source);
         assert!(
@@ -545,7 +545,7 @@ fn stream_read_reborrows_an_owned_file_through_a_standard_alias() {
     let report = check(
         r#"
 use std.io as IO
-fn read_then_close(file: File) -> Result<Unit, IoError> !{io, read, mut, panic} {
+fn read_then_close(file: File) -> Result<Unit, IoError> !{io, read, write, panic} {
   let _ = IO.stream.read(file, 5)
   let _ = IO.stream.read_exact(file, 1)
   IO.stream.close(file)
@@ -568,9 +568,9 @@ fn invalid(file: File) -> Result<Unit, IoError> !{io} {
 #[test]
 fn p50_io_second_slice_rejects_invalid_file_reader_paths() {
     for source in [
-        "fn invalid(value: Int) -> Result<Unit, IoError> { std.io.sync_all(value) }",
-        "fn invalid(value: BufferedReader<Int>) -> Result<Option<Str>, IoError> { std.io.read_line(value) }",
-        "fn callback(reader: Reader) -> Result<Int, IoError> { Ok(0) }\nfn invalid() -> Result<Int, IoError> { std.io.with_reader(1, callback) }",
+        "fn invalid(value: int) -> Result<Unit, IoError> { std.io.sync_all(value) }",
+        "fn invalid(value: BufferedReader<int>) -> Result<Option<string>, IoError> { std.io.read_line(value) }",
+        "fn callback(reader: Reader) -> Result<int, IoError> { Ok(0) }\nfn invalid() -> Result<int, IoError> { std.io.with_reader(1, callback) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "不正な第2 slice入力を受理した: {source}");
@@ -590,16 +590,16 @@ fn open_other(reader: Reader) -> Result<Reader, IoError> !{io, io_blocking} {
 fn owned(path: Path) -> Result<Reader, IoError> !{io, io_blocking} {
   std.io.with_reader(path, |reader| open_other(reader))
 }
-fn immediate(path: Path) -> Result<Int, IoError> !{io, io_blocking} {
+fn immediate(path: Path) -> Result<int, IoError> !{io, io_blocking} {
   std.io.with_reader(path, |reader| {
     let local = || { let _ = reader; 42 }
     Ok(local())
   })
 }
-fn read_inside(path: Path) -> Result<Bytes, IoError> !{io, io_blocking, mut} {
+fn read_inside(path: Path) -> Result<bytes, IoError> !{io, io_blocking, write} {
   std.io.with_reader(path, |reader| reader.read_exact(0))
 }
-fn buffer_inside(path: Path) -> Result<Option<Str>, IoError> !{io, io_blocking, mut, panic, read} {
+fn buffer_inside(path: Path) -> Result<Option<string>, IoError> !{io, io_blocking, write, panic, read} {
   std.io.with_reader(path, |reader| {
     let buffer = try Errors.map_error(std.io.buffered(reader, 256), |failure| failure.cause)
     std.io.read_line(buffer)
@@ -611,10 +611,10 @@ fn escaped(path: Path) -> Result<Reader, IoError> !{io, io_blocking} {
 fn captured(path: Path) -> Result<fn() -> Reader, IoError> !{io, io_blocking} {
   std.io.with_reader(path, |reader| Ok(|| { reader }))
 }
-fn buffered_escape(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking, mut} {
+fn buffered_escape(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking, write} {
   std.io.with_reader(path, |reader| Errors.map_error(std.io.buffered(reader, 256), |failure| failure.cause))
 }
-fn failed_buffer_escape(path: Path) -> Result<Option<Reader>, IoError> !{io, io_blocking, mut} {
+fn failed_buffer_escape(path: Path) -> Result<Option<Reader>, IoError> !{io, io_blocking, write} {
   std.io.with_reader(path, |reader| {
     match std.io.buffered(reader, -1) with
     | Err(failure) -> Ok(Some(failure.reader))
@@ -636,7 +636,7 @@ fn scoped_lines_keeps_the_iterator_in_scope_but_can_return_a_line() {
     let report = check(
         r#"
 fn first_line(path: Path) -> Result<string, IoError> {
-  std.io.with_lines(path) with |lines| {
+  std.io.with_lines(path) <| |lines| {
     for item in lines {
       return Ok(try item)
     }
@@ -644,10 +644,10 @@ fn first_line(path: Path) -> Result<string, IoError> {
   }
 }
 fn escaped(path: Path) -> Result<Iter<Result<string, IoError>>, IoError> {
-  std.io.with_lines(path) with |lines| { Ok(lines) }
+  std.io.with_lines(path) <| |lines| { Ok(lines) }
 }
 fn captured(path: Path) -> Result<fn() -> Iter<Result<string, IoError>>, IoError> {
-  std.io.with_lines(path) with |lines| { Ok(|| { lines }) }
+  std.io.with_lines(path) <| |lines| { Ok(|| { lines }) }
 }
 "#,
     );
@@ -700,7 +700,7 @@ fn escape(path: Path) -> Result<Writer, IoError> {
 fn buffered_consumes_the_original_reader_binding() {
     let report = check(
         r#"
-fn reuse(reader: Reader) -> Result<Bytes, IoError> !{io, mut, io_blocking} {
+fn reuse(reader: Reader) -> Result<bytes, IoError> !{io, write, io_blocking} {
   let _ = std.io.buffered(reader, -1)
   reader.read_exact(1)
 }
@@ -721,7 +721,7 @@ fn read_text_named_input_limit_uses_the_public_signature() {
     let accepted = check(
         r#"
 use std.io as Fs
-fn read(path: Path) -> Result<Str, IoError> !{io, io_blocking} {
+fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
     Fs.read_text(options: Fs.decode_options_default(), max_input_bytes: 4, path: path)
 }
 "#,
@@ -731,7 +731,7 @@ fn read(path: Path) -> Result<Str, IoError> !{io, io_blocking} {
     let invalid = check(
         r#"
 use std.io as Fs
-fn read(path: Path) -> Result<Str, IoError> !{io, io_blocking} {
+fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
     Fs.read_text(path, limit: 4, Fs.decode_options_default())
 }
 "#,
@@ -744,7 +744,7 @@ fn read(path: Path) -> Result<Str, IoError> !{io, io_blocking} {
     let missing = check(
         r#"
 use std.io as Fs
-fn read(path: Path) -> Result<Str, IoError> !{io, io_blocking} {
+fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
     Fs.read_text(path: path, options: Fs.decode_options_default())
 }
 "#,
@@ -756,20 +756,20 @@ fn read(path: Path) -> Result<Str, IoError> !{io, io_blocking} {
 fn p50_filesystem_second_slice_accepts_seven_functions_and_close_impls() {
     let report = check(
         r#"
-fn temporary(prefix: Str) -> Result<TempDir, IoError> !{io, io_blocking} {
+fn temporary(prefix: string) -> Result<TempDir, IoError> !{io, io_blocking} {
   std.io.fs.temp_dir(prefix)
 }
-fn descendants(path: Path, depth: UInt, entries: UInt) -> Result<List<PathBuf>, IoError> !{io, io_blocking} {
+fn descendants(path: Path, depth: uint, entries: uint) -> Result<List<PathBuf>, IoError> !{io, io_blocking} {
   std.io.fs.walk(path, depth, entries)
 }
-fn raw_print(text: Str) -> Result<Unit, IoError> !{io} { std.io.print(text) }
-fn bytes(path: Path, limit: UInt) -> Result<Bytes, IoError> !{io, io_blocking} {
+fn raw_print(text: string) -> Result<Unit, IoError> !{io} { std.io.print(text) }
+fn bytes(path: Path, limit: uint) -> Result<bytes, IoError> !{io, io_blocking} {
   std.io.read_bytes(path, limit)
 }
-fn input(limit: UInt) -> Result<Bytes, IoError> !{io, io_blocking} {
+fn input(limit: uint) -> Result<bytes, IoError> !{io, io_blocking} {
   std.io.read_stdin(limit)
 }
-fn text(path: Path, limit: UInt, options: TextDecodeOptions) -> Result<Str, IoError> !{io, io_blocking} {
+fn text(path: Path, limit: uint, options: TextDecodeOptions) -> Result<string, IoError> !{io, io_blocking} {
   std.io.read_text(path, limit, options)
 }
 fn close_file(file: File) -> Result<Unit, IoError> !{io} {
@@ -786,8 +786,8 @@ fn close_temp(temp: TempDir) -> Result<Unit, IoError> !{io} {
 #[test]
 fn p50_filesystem_second_slice_rejects_invalid_arguments_and_use_after_close() {
     for source in [
-        "fn invalid(value: Int) -> Result<Unit, IoError> !{io} { std.io.stream.close(value) }",
-        "fn invalid(path: Path) -> Result<Bytes, IoError> !{io, io_blocking} { std.io.read_bytes(path, -1) }",
+        "fn invalid(value: int) -> Result<Unit, IoError> !{io} { std.io.stream.close(value) }",
+        "fn invalid(path: Path) -> Result<bytes, IoError> !{io, io_blocking} { std.io.read_bytes(path, -1) }",
         "fn invalid(temp: TempDir) -> Result<Unit, IoError> !{io} { let _ = std.io.stream.close(temp); std.io.stream.close(temp) }",
     ] {
         let report = check(source);
@@ -799,9 +799,9 @@ fn p50_filesystem_second_slice_rejects_invalid_arguments_and_use_after_close() {
 fn p50_filesystem_slice_checks_eight_canonical_signatures_and_effects() {
     let report = check(
         r#"
-fn stderr_line(text: Str) -> Result<Unit, IoError> !{io} { std.io.eprintln(text) }
+fn stderr_line(text: string) -> Result<Unit, IoError> !{io} { std.io.eprintln(text) }
 fn replace(source: Path, destination: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.atomic_replace(source, destination) }
-fn copy_path(source: Path, destination: Path) -> Result<UInt, IoError> !{io, io_blocking} { std.io.fs.copy_file(source, destination) }
+fn copy_path(source: Path, destination: Path) -> Result<uint, IoError> !{io, io_blocking} { std.io.fs.copy_file(source, destination) }
 fn mkdir(path: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.create_dir(path) }
 fn stat(path: Path) -> Result<FileMetadata, IoError> !{io, io_blocking} { std.io.fs.metadata(path) }
 fn move_entry(source: Path, destination: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.move_path(source, destination) }
@@ -815,10 +815,10 @@ fn unlink(path: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.re
 #[test]
 fn p50_filesystem_slice_rejects_mixing_paths_and_stream_copy() {
     for source in [
-        "fn invalid(path: Path) -> Result<UInt, IoError> { std.io.fs.copy_file(path, 1) }",
+        "fn invalid(path: Path) -> Result<uint, IoError> { std.io.fs.copy_file(path, 1) }",
         "fn invalid(path: Path) -> Result<List<PathBuf>, IoError> { std.io.fs.read_dir(1) }",
         "fn invalid(path: Path) -> Result<Unit, IoError> { std.io.fs.move_path(path, 1) }",
-        "fn invalid(path: Path) -> Result<UInt, IoError> { std.io.stream.copy(path, path) }",
+        "fn invalid(path: Path) -> Result<uint, IoError> { std.io.stream.copy(path, path) }",
     ] {
         let report = check(source);
         assert!(
@@ -832,24 +832,24 @@ fn p50_filesystem_slice_rejects_mixing_paths_and_stream_copy() {
 fn p50_filesystem_third_slice_accepts_file_and_user_witnesses() {
     let report = check(
         r#"
-type LocalReader = new Bytes
-type LocalWriter = new Int
+type LocalReader = new bytes
+type LocalWriter = new int
 impl Reader for LocalReader {
-  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} = Ok(0)
-  fn read_exact(LocalReader(value): LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} = Ok(value)
+  fn read(self: LocalReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} = Ok(0)
+  fn read_exact(LocalReader(value): LocalReader, size: int) -> Result<bytes, IoError> !{io, write} = Ok(value)
 }
 impl Writer for LocalWriter {
-  fn write(self: LocalWriter, buf: Bytes) -> Result<Int, IoError> !{io, mut} = Ok(0)
-  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, mut} = Ok(())
+  fn write(self: LocalWriter, buf: bytes) -> Result<int, IoError> !{io, write} = Ok(0)
+  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, write} = Ok(())
 }
 fn open_r(path: Path) -> Result<File, IoError> !{io, io_blocking} { std.io.stream.open_reader(path) }
 fn open_w(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io_blocking} { std.io.stream.open_writer(path, options) }
-fn read_file(file: File, size: UInt) -> Result<Bytes, IoError> !{io, mut, panic, read} { std.io.stream.read(file, size) }
-fn exact_local(reader: LocalReader, size: UInt) -> Result<Bytes, IoError> !{io, mut} { std.io.stream.read_exact(reader, size) }
-fn write_file(file: File, bytes: Bytes) -> Result<UInt, IoError> !{io, mut} { std.io.stream.write(file, bytes) }
-fn write_local(writer: LocalWriter, bytes: Bytes) -> Result<Unit, IoError> !{io, mut} { std.io.stream.write_all(writer, bytes) }
-fn flush_file(file: File) -> Result<Unit, IoError> !{io, mut} { std.io.stream.flush(file) }
-fn whole(path: Path, bytes: Bytes, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} { std.io.write_bytes(path, bytes, options) }
+fn read_file(file: File, size: uint) -> Result<bytes, IoError> !{io, write, panic, read} { std.io.stream.read(file, size) }
+fn exact_local(reader: LocalReader, size: uint) -> Result<bytes, IoError> !{io, write} { std.io.stream.read_exact(reader, size) }
+fn write_file(file: File, bytes: bytes) -> Result<uint, IoError> !{io, write} { std.io.stream.write(file, bytes) }
+fn write_local(writer: LocalWriter, bytes: bytes) -> Result<Unit, IoError> !{io, write} { std.io.stream.write_all(writer, bytes) }
+fn flush_file(file: File) -> Result<Unit, IoError> !{io, write} { std.io.stream.flush(file) }
+fn whole(path: Path, bytes: bytes, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} { std.io.write_bytes(path, bytes, options) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -858,8 +858,8 @@ fn whole(path: Path, bytes: Bytes, options: FileOptions) -> Result<Unit, IoError
 #[test]
 fn p50_filesystem_third_slice_rejects_incorrect_traits_and_arguments() {
     for source in [
-        "fn invalid(value: Int, size: UInt) -> Result<Bytes, IoError> !{io, mut} { std.io.stream.read(value, size) }",
-        "fn invalid(value: Int, bytes: Bytes) -> Result<Unit, IoError> !{io, mut} { std.io.stream.write_all(value, bytes) }",
+        "fn invalid(value: int, size: uint) -> Result<bytes, IoError> !{io, write} { std.io.stream.read(value, size) }",
+        "fn invalid(value: int, bytes: bytes) -> Result<Unit, IoError> !{io, write} { std.io.stream.write_all(value, bytes) }",
         "fn invalid(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io_blocking} { std.io.stream.open_writer(options, path) }",
     ] {
         let report = check(source);
@@ -871,7 +871,7 @@ fn p50_filesystem_third_slice_rejects_incorrect_traits_and_arguments() {
 fn p50_filesystem_fourth_slice_typechecks_write_text_signature() {
     let report = check(
         r#"
-fn write(path: Path, value: Str, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} {
+fn write(path: Path, value: string, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} {
   std.io.write_text_with_options(path, value, options)
 }
 "#,
@@ -880,7 +880,7 @@ fn write(path: Path, value: Str, options: FileOptions) -> Result<Unit, IoError> 
 
     for source in [
         "fn invalid(path: Path, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} { std.io.write_text_with_options(path, 1, options) }",
-        "fn invalid(path: Path, value: Str, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} { std.io.write_text_with_options(options, value, path) }",
+        "fn invalid(path: Path, value: string, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} { std.io.write_text_with_options(options, value, path) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "不正なwrite_text入力を受理: {source}");

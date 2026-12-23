@@ -10,4 +10,4 @@ fn type_ref_identity(value: TypeRef<Json>) -> TypeRef<Json> = {
   value
 }
 
-fn main() -> Int = 0
+fn main() -> int = 0

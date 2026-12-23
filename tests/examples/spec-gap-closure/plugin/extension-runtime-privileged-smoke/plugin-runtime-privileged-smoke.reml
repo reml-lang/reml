@@ -2,7 +2,7 @@ module Spec.GapClosure.Plugin.ExtensionRuntimePrivilegedSmoke
 
 use builtin.std.system.runtime as Runtime
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[plugin-runtime-privileged-smoke] start")
   let has_plugin = Runtime.has_capability("plugin.demo.runtime_privileged_smoke.audit")
   if has_plugin then {

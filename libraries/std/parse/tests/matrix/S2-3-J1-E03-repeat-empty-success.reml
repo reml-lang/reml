@@ -5,7 +5,7 @@ use std.parse as Parse
 let parser =
   Parse.many(Parse.ok(()))
 
-fn main() -> Str {
+fn main() -> string {
   let result = Parse.run(parser, "", Parse.run_config.default())
   let message = Parse.diagnostics_first_message(result)
   if message == "繰り返し本体が空成功しました" then "ok" else "error"

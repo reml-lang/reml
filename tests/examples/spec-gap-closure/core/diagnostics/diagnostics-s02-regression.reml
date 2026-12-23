@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Diagnostics.S02
 
 use builtin.std.system.diagnostics
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[diagnostics-s02] start")
   let _ = println("[diagnostics-s02] checkpoint: first emit")
   let first = Diagnostics.diagnostic_from_str("[diagnostics-s02] emit payload #1")

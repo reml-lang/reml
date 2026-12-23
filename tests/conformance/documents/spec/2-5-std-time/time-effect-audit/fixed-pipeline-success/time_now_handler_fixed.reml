@@ -4,12 +4,12 @@ effect Time : time {
   operation now : Unit -> Result<Timestamp, TimeError>
 }
 
-fn read_now() -> Int {
+fn read_now() -> int {
   let _ = perform Time.now(())
   0
 }
 
-fn main() -> Int =
+fn main() -> int =
   handle read_now() with handler Time {
     operation now(resume) {
       let completed = resume(std.time.now())

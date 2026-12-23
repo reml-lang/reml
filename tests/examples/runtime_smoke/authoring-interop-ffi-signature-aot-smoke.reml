@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringInteropFfiSignatureAot
 
 use std.interop.c.dsl as ffi
 
-fn main() -> Int =
+fn main() -> int =
   effect {ffi, unsafe} {
     let opened = ffi.bind_library("libm")
     match opened with

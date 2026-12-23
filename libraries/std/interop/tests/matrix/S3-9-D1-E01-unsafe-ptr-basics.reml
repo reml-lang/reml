@@ -8,17 +8,17 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type Ptr<T> = { addr: Int }
+type Ptr<T> = { addr: int }
 
-type MutPtr<T> = { addr: Int }
+type MutPtr<T> = { addr: int }
 
-type NonNullPtr<T> = { addr: Int }
+type NonNullPtr<T> = { addr: int }
 
-type Span<T> = { ptr: NonNullPtr<T>, len: Int }
+type Span<T> = { ptr: NonNullPtr<T>, len: int }
 
-type TaggedPtr<T> = { raw: Ptr<T>, label: Option<Str> }
+type TaggedPtr<T> = { raw: Ptr<T>, label: Option<string> }
 
-type CodeLocation = { file: Str, line: Int, column: Int }
+type CodeLocation = { file: string, line: int, column: int }
 
 type UnsafeErrorKind =
   | NullPointer
@@ -30,7 +30,7 @@ type UnsafeErrorKind =
 
 type UnsafeError = {
   kind: UnsafeErrorKind,
-  message: Str,
+  message: string,
   location: Option<CodeLocation>,
 }
 
@@ -45,17 +45,17 @@ fn read<T>(_ptr: Ptr<T>) -> Result<T, UnsafeError> =
 fn write<T>(_ptr: MutPtr<T>, _value: T) -> Result<(), UnsafeError> =
   Err({ kind: OutOfBounds, message: "out of bounds", location: None })
 
-fn span_from_raw_parts<T>(ptr: Ptr<T>, len: Int) -> Result<Span<T>, UnsafeError> =
+fn span_from_raw_parts<T>(ptr: Ptr<T>, len: int) -> Result<Span<T>, UnsafeError> =
   match require_non_null(ptr) with
   | Ok(non_null) -> Ok({ ptr: non_null, len: len })
   | Err(err) -> Err(err)
 
-fn tag<T>(ptr: Ptr<T>, label: Str) -> TaggedPtr<T> =
+fn tag<T>(ptr: Ptr<T>, label: string) -> TaggedPtr<T> =
   { raw: ptr, label: Some(label) }
 
-fn audited_unsafe_block<T, A>(_operation: Str, arg: A, f: (A) -> T) -> T = f(arg)
+fn audited_unsafe_block<T, A>(_operation: string, arg: A, f: (A) -> T) -> T = f(arg)
 
-fn main() -> Result<Span<Int>, UnsafeError> {
+fn main() -> Result<Span<int>, UnsafeError> {
   let raw = addr_of(0)
   let tagged = tag(raw, "input")
   let _ = tagged

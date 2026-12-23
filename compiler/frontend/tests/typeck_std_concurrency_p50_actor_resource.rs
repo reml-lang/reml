@@ -27,9 +27,9 @@ use std.concurrency.resource.memory_limit as MemoryLimitApi
 fn actor_ops(
   system: ActorSystem,
   metrics: ChannelMetricsHandle,
-  target: ActorRef<Str>,
+  target: ActorRef<string>,
 ) {
-  let _: fn(ActorSystem, fn() -> Int, fn(Str, Int, ActorContext) -> Future<Unit>) -> Result<ActorRef<Str>, AsyncError> = Actor.spawn_actor
+  let _: fn(ActorSystem, fn() -> int, fn(string, int, ActorContext) -> Future<Unit>) -> Result<ActorRef<string>, AsyncError> = Actor.spawn_actor
   let _: Result<(), AsyncError> = Actor.tell(target, "hello")
   let _: Result<ChannelMetricsSample, AsyncError> = Actor.snapshot_channel_metrics(metrics)
 }

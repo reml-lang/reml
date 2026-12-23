@@ -2,6 +2,6 @@ module Spec.Matrix.S1_1.D1.EqualityPrecedence
 
 use std.errors
 
-fn main() -> Bool {
+fn main() -> bool {
   1 + 1 == 2
 }

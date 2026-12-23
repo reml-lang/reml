@@ -6,20 +6,20 @@ use std.parse as Parse
 
 let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"if\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":8,\"max_pattern_states\":128\u007D\u007D"
 
-fn has_text(value: Option<Str>, expected: Str) -> Bool {
+fn has_text(value: Option<string>, expected: string) -> bool {
   match value with | Some(value) -> value == expected | Option.None -> false
 }
 
-fn no_text(result: ParseResult<Str>) -> Bool {
+fn no_text(result: ParseResult<string>) -> bool {
   match result.value with | Option.None -> true | Some(_) -> false
 }
 
-fn owned_take() -> ParseResultWithRest<Str> {
+fn owned_take() -> ParseResultWithRest<string> {
   let parser = Parse.take_while(|c| c == 'あ' || c == 'い')
   Parse.run_partial(parser, "あい!", Parse.run_config.default())
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
 
   let take_unicode = has_text(

@@ -1,12 +1,12 @@
 use std.net.url as Url
 
-fn matches_url(result: Result<Url, UrlError>, text: Str, port: Int) -> Bool {
+fn matches_url(result: Result<Url, UrlError>, text: string, port: int) -> bool {
   match result with
   | Ok(url) -> url.authority.port == Some(port) && Url.to_text(url) == text
   | Err(_) -> false
 }
 
-fn invalid_port(result: Result<Url, UrlError>) -> Bool {
+fn invalid_port(result: Result<Url, UrlError>) -> bool {
   match result with
   | Err(error) -> match error.kind with
     | UrlErrorKind.InvalidPort -> error.diagnostic_key == "net.url.invalid_port"
@@ -14,11 +14,11 @@ fn invalid_port(result: Result<Url, UrlError>) -> Bool {
   | Ok(_) -> false
 }
 
-fn build(scheme: Str, host: Str, port: Option<Int>) -> Result<Url, UrlError> {
+fn build(scheme: string, host: string, port: Option<int>) -> Result<Url, UrlError> {
   Url.build({scheme: scheme, user_info: None, host: host, port: port, path: "/", query: None, fragment: None})
 }
 
-fn defaults(scheme: Str, port: Int, explicit: Str) -> Bool {
+fn defaults(scheme: string, port: int, explicit: string) -> bool {
   let ipv6 = scheme + "://[::1]/"
   let ipv4 = scheme + "://127.0.0.1/"
   matches_url(Url.parse(ipv6), ipv6, port) &&
@@ -31,7 +31,7 @@ fn defaults(scheme: Str, port: Int, explicit: Str) -> Bool {
   matches_url(build(scheme, "127.0.0.1", Some(port)), ipv4, port)
 }
 
-fn bounds(scheme: Str) -> Bool {
+fn bounds(scheme: string) -> bool {
   let base = scheme + "://[::1]:"
   invalid_port(Url.parse(base + "0/")) &&
   invalid_port(Url.parse(base + "65536/")) &&
@@ -45,13 +45,13 @@ fn bounds(scheme: Str) -> Bool {
   matches_url(build(scheme, "::1", Some(65535)), base + "65535/", 65535)
 }
 
-fn missing_authority(result: Result<Url, UrlError>) -> Bool {
+fn missing_authority(result: Result<Url, UrlError>) -> bool {
   match result with
   | Err(error) -> error.diagnostic_key == "net.url.missing_authority"
   | Ok(_) -> false
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   if !defaults("http", 80, "80") { 1 }
   else if !defaults("https", 443, "443") { 2 }
   else if !defaults("ws", 80, "80") || !defaults("wss", 443, "443") { 3 }

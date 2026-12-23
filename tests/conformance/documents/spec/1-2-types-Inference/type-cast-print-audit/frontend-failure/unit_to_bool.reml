@@ -1,7 +1,7 @@
 module SpecAudit.TypeCastPrint.UnitToBool
 
-fn main() -> Int {
-  let value = () as Bool
+fn main() -> int {
+  let value = () as bool
   let _ = value
   0
 }

@@ -15,7 +15,7 @@ fn update(m: Model, input: Game.Input<Action>, display: Display<Model>) -> Model
   if let Some(seen) = Game.at_press(input, Action.Decide, display) {
     if seen.score == m.score && hit(seen.x) then return { x: 3, score: m.score + 1 }
   }
-  m with { x: (m.x + 3) % (320 - block(m.x).width + 1) }
+  { ..m, x: (m.x + 3) % (320 - block(m.x).width + 1) }
 }
 
 fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> =

@@ -1,8 +1,8 @@
 @cfg(target_arch: "x86_64")
 @unstable("inline_asm")
-unsafe fn read_counter() -> (UInt32, UInt32) !{native} {
-  var lo: UInt32 = 0 as UInt32
-  var hi: UInt32 = 0 as UInt32
+unsafe fn read_counter() -> (u32, u32) !{native} {
+  var lo: u32 = 0 as u32
+  var hi: u32 = 0 as u32
   unsafe {
     inline_asm(
       "rdtsc",

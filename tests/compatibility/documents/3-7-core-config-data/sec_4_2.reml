@@ -1,7 +1,7 @@
 type EmailFormat = | EmailFormat
-impl Constraint<Str> for EmailFormat {
-  fn id() -> Str = "constraint.email.format"
-  fn check(value: &Str, ctx: ConstraintContext) -> Result<(), Diagnostic> = {
+impl Constraint<string> for EmailFormat {
+  fn id() -> string = "constraint.email.format"
+  fn check(value: &string, ctx: ConstraintContext) -> Result<(), Diagnostic> = {
     if Regex.is_match("^[^@]+@[^@]+$", value) then
       Ok(())
     else

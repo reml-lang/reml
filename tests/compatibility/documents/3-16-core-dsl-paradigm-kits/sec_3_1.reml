@@ -1,5 +1,5 @@
-pub type MethodId = Str
-pub type DispatchTableId = Int
+pub type MethodId = string
+pub type DispatchTableId = int
 
 pub enum DispatchKind =
   | ClassBased
@@ -8,7 +8,7 @@ pub enum DispatchKind =
 pub type DispatchTable<Value> = {
   id: DispatchTableId,
   kind: DispatchKind,
-  name: Str,
+  name: string,
   parent: Option<DispatchTableId>,
   methods: Map<MethodId, MethodEntry<Value>>,
 }
@@ -18,18 +18,18 @@ pub type MethodEntry<Value> =
 
 pub type ObjectHandle<Value> = {
   payload: Value,
-  shape_id: Int,
+  shape_id: int,
 }
 
-pub type MethodCacheKey = { shape_id: Int, name: MethodId }
+pub type MethodCacheKey = { shape_id: int, name: MethodId }
 
 pub type alias MethodCache<Value> = {
   lookup: fn(&MethodCache<Value>, MethodCacheKey) -> Option<MethodEntry<Value>>,
-  record: fn(&mut MethodCache<Value>, MethodCacheKey, MethodEntry<Value>) -> (),
-  invalidate: fn(&mut MethodCache<Value>, DispatchTableId) -> (),
+  record: fn(&write MethodCache<Value>, MethodCacheKey, MethodEntry<Value>) -> (),
+  invalidate: fn(&write MethodCache<Value>, DispatchTableId) -> (),
 }
 
-pub type DispatchError = { kind: DispatchErrorKind, message: Str }
+pub type DispatchError = { kind: DispatchErrorKind, message: string }
 
 pub enum DispatchErrorKind =
   | MethodNotFound

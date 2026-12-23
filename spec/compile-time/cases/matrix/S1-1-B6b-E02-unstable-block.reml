@@ -1,7 +1,7 @@
 module Spec.Matrix.S1_1.B6b.UnstableBlock
 
-fn read_cycle() -> Int {
+fn read_cycle() -> int {
   unsafe @unstable("inline_asm") { 0 }
 }
 
-fn main() -> Int = read_cycle()
+fn main() -> int = read_cycle()

@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseRecoveryProfileLifecycle
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let original = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 3)
   let copied = original
   let updated = Parse.recovery_profile.with_sync_token(copied, ";")

@@ -1,28 +1,28 @@
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn mark(path: Str) !{io, io.blocking} {
+fn mark(path: string) !{io, io.blocking} {
   let _ = std.io.with_writer(std.path.from_string(path), |_writer| Ok(()))
 }
 
-fn marked(path: Str) -> Bool !{io, io.blocking} {
+fn marked(path: string) -> bool !{io, io.blocking} {
   Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
 }
 
-fn spinning_body(_child: Child) -> Result<Int64, Str> {
+fn spinning_body(_child: Child) -> Result<i64, string> {
   defer println("管理スコープの本体を退出")
   mark("body-ready")
   while true { () }
   Ok(7)
 }
 
-fn returning_body(_child: Child) -> Result<Int64, Str> {
+fn returning_body(_child: Child) -> Result<i64, string> {
   defer println("管理スコープの本体を退出")
   mark("wait-ready")
   Ok(7)
 }
 
-fn managed(spin: Bool) -> Result<Int64, ChildScopeError<Str>> {
+fn managed(spin: bool) -> Result<i64, ChildScopeError<string>> {
   let command = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "15")
   if spin {
     std.system.process.with_child(command, Duration.from_millis(10000), Duration.from_millis(2000), spinning_body)
@@ -31,7 +31,7 @@ fn managed(spin: Bool) -> Result<Int64, ChildScopeError<Str>> {
   }
 }
 
-fn check_cancellation(spin: Bool, ready: Str) -> Bool {
+fn check_cancellation(spin: bool, ready: string) -> bool {
   let task = spawn async { managed(spin) }
   while !marked(ready) { () }
   let observer = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "0.02")
@@ -46,7 +46,7 @@ fn check_cancellation(spin: Bool, ready: Str) -> Bool {
   | _ -> false
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   if check_cancellation(true, "body-ready") && check_cancellation(false, "wait-ready") {
     42
   } else {

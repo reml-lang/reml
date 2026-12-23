@@ -1,15 +1,15 @@
 type ConfigTriviaProfile = {
-  line: List<Str> = ["//"],
+  line: List<string> = ["//"],
   block: List<CommentPair> = [CommentPair("/*", "*/", nested: false)],
-  shebang: Bool = false,
-  hash_inline: Bool = false,
-  doc_comment: Option<Str> = None,
+  shebang: bool = false,
+  hash_inline: bool = false,
+  doc_comment: Option<string> = None,
 }
 
 type CommentPair = {
-  start: Str,
-  end: Str,
-  nested: Bool = true,
+  start: string,
+  end: string,
+  nested: bool = true,
 }
 
 const ConfigTriviaProfile.strict_json: ConfigTriviaProfile = todo
@@ -18,4 +18,4 @@ const ConfigTriviaProfile.toml_relaxed: ConfigTriviaProfile = todo
 
 fn config_trivia(profile: ConfigTriviaProfile) -> Parser<()> = todo
 fn config_lexeme<A>(profile: ConfigTriviaProfile, p: Parser<A>) -> Parser<A> = todo
-fn config_symbol(profile: ConfigTriviaProfile, s: Str) -> Parser<()> = todo
+fn config_symbol(profile: ConfigTriviaProfile, s: string) -> Parser<()> = todo

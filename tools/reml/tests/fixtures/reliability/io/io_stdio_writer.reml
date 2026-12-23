@@ -1,7 +1,7 @@
 use std.io as Io
 use std.text.utf8 as Utf8
 
-fn write_error_stream() -> Int {
+fn write_error_stream() -> int {
   let errors = Io.stderr()
   match Io.stream.write_all(errors, Utf8.encode("診断")) with
   | Err(_) -> 2
@@ -11,7 +11,7 @@ fn write_error_stream() -> Int {
     | Ok(_) -> 42
 }
 
-fn main() -> Int {
+fn main() -> int {
   let output = Io.stdout()
   let written = Io.stream.write_all(output, Utf8.encode("書込み"))
   match written with

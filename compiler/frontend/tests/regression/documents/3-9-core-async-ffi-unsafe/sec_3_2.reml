@@ -4,7 +4,7 @@ pub type NonNullPtr<T>
 pub type UnsafeError
 
 fn addr_of<T>(value: &T) -> Ptr<T>
-fn addr_of_mut<T>(value: &mut T) -> MutPtr<T>
+fn addr_of_mut<T>(value: &write T) -> MutPtr<T>
 fn from_option<T>(value: Option<NonNullPtr<T>>) -> Ptr<T>
 fn require_non_null<T>(ptr: Ptr<T>) -> Result<NonNullPtr<T>, UnsafeError>
 fn cast<T, U>(ptr: Ptr<T>) -> Ptr<U>                                       // `unsafe`

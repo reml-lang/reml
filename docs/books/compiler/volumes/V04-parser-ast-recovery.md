@@ -381,9 +381,9 @@ recordの内容は、fieldまたはDotDotを同じseparated listで読むため�
 
 fieldは`key: pattern`またはkeyだけを受け取り、valueをOption<Box<Pattern>>にします。keyだけの場合は、shorthand bindingとして後段で解釈できます。なお、このmapがrest位置の重複や順序制約を検査しているわけではなく、複数のDotDotがあってもhas_restがtrueに畳まれ得る点はtest対象になります。
 
-### bindingは`name @ pattern`と`pattern as name`
+### bindingは`pattern as name`
 
-これら2つの表記を同じPatternKind::Bindingにまとめ、`via_at`のboolで区別します。spanはproduction全体のrangeになります。Boxのchildが元のpatternを所有します。source syntaxの差を完全に捨てず、boolで一部保存する例です。
+この表記はPatternKind::Bindingになります。spanはproduction全体のrangeになります。Boxのchildが元のpatternを所有します。
 
 rangeはstart/endをOption<Box<Pattern>>で持ち、DotDotの後にAssignがあればinclusiveをtrueとします。source上の表記は`..=`に相当しますが、lexerではDotDotとAssignの2 tokenになります。startなしやendなしも表せます。
 
@@ -395,11 +395,11 @@ bar lambda `|x| body`では、Barがparameter list delimiterでもあります�
 
 これはcontext-sensitiveな曖昧性を、grammar variantを分けて解決する例です。新しいpatternを追加したときは、一般のpatternだけでなくlambda parameterでも許可するかを判断しなければなりません。
 
-### ウォークスルー7――`name @ Some(x) | None`の木
+### ウォークスルー7――`Some(x) as name | None`の木
 
 <!-- walkthrough -->
 
-left alternativeでは、binding parserがname `name`、At、child constructorのSome(x)を読み、Binding nodeを作ります。Barの後はconstructorのNoneになります。最終layerがこれら2つのvariantをPatternKind::Orで包みます。rootのspanは先頭のnameからNoneの末尾までです。
+left alternativeでは、binding parserがchild constructorのSome(x)、`as`、name `name`を読み、Binding nodeを作ります。Barの後はconstructorのNoneになります。最終layerがこれら2つのvariantをPatternKind::Orで包みます。rootのspanは先頭のSomeからNoneの末尾までです。
 
 bindingのchildであるSomeは、constructorのargs VecにVar xを持ちます。Noneもargsが空のConstructorです。patternは値の計算順ではなく、matching alternativeとbinding scopeを表す木になります。
 
@@ -622,7 +622,7 @@ flowchart LR
     U --> T["TypeAnnot"]
 ```
 
-referenceはatom自身をoperandにします。`&mut T`はAmpersand、optional mut、atomの順で読み、`TypeKind::Ref { target, mutable }`となります。targetがfull union parserではなくatomであるため、複雑な型をreferenceにするときはdelimiterによるgrouping可否をgrammarから確かめる必要があります。
+referenceはatom自身をoperandにします。`&write T`はAmpersand、任意の文脈語`write`、atomの順で読み、`TypeKind::Ref { target, mutable }`となります。targetがfull union parserではなくatomであるため、複雑な型をreferenceにするときはdelimiterによるgrouping可否をgrammarから確かめる必要があります。
 
 ### 名前型と型適用
 
@@ -709,7 +709,7 @@ module parserの後半は、関数、type、struct、enum、trait、impl、effec
 
 ### parameterはpatternから始まる
 
-function parameterは単なる名前ではなくpattern、optional type、optional defaultを持ちます。`&mut self`はreceiver専用parserがVar pattern `self`へ正規化します。通常parameterはblock向けpattern grammarを使うため、destructuring parameterを表現できます。
+function parameterは単なる名前ではなくpattern、optional type、optional defaultを持ちます。`&write self`はreceiver専用parserがVar pattern `self`へ正規化します。通常parameterはblock向けpattern grammarを使うため、destructuring parameterを表現できます。
 
 `Param.span`は現在pattern spanから作られます。default expressionの末尾までparameter全体を覆うとは限りません。このようなspan policyはdiagnostic underlineの粒度に現れます。field名がspanだからといって「構文全体のrange」と思い込まずにconstructorを読みます。
 
@@ -797,7 +797,7 @@ collectorは各category内ではpush順を保ちます。しかしeffect、funct
 
 ```reml
 fn first() = 1
-struct Pair { left: Int, right: Int }
+struct Pair { left: int, right: int }
 effect Log { operation write: fn(String) -> Unit }
 ```
 
@@ -869,7 +869,7 @@ renderはsnapshot、diagnostic補助、debugging、canonical表示には有用�
 原文を次のようにします。
 
 ```reml
-fn f( x : Int ) = x  // identity
+fn f( x : int ) = x  // identity
 ```
 
 ASTにはfunction名、parameter pattern、type、body identifier、各spanが入ります。したがって「fはInt parameter xを受け、xを返す」ことは読み取れます。sourceが残っていればspanで元断片も切り出せます。

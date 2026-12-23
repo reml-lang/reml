@@ -3,19 +3,19 @@ module Runtime.Smoke.P50IoFilesystemPathPortableStdMultiLayerGap002Aot
 use std.io as IO
 use std.path as Path
 
-fn close_temp(result: Result<TempDir, IoError>) -> Bool !{io} {
+fn close_temp(result: Result<TempDir, IoError>) -> bool !{io} {
   match result with
   | Ok(temp) -> Result.is_ok(IO.stream.close(temp))
   | Err(_) -> false
 }
 
-fn close_file(result: Result<File, IoError>) -> Bool !{io} {
+fn close_file(result: Result<File, IoError>) -> bool !{io} {
   match result with
   | Ok(file) -> Result.is_ok(IO.stream.close(file))
   | Err(_) -> false
 }
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let root_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-002/runtime-fixture"
   let input_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-002/runtime-fixture/input.txt"
   let root: Path = Path.from_string(root_text)

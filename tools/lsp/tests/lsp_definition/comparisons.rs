@@ -307,10 +307,10 @@ fn definition_location_response_and_public_route_match_original() {
         "fn foo() = 1\nfn bar() = foo()",
         "let item = 1\nfn f() = item",
         "var item = 1\nfn f() = item",
-        "const item: Int64 = 1\nfn f() = item",
+        "const item: i64 = 1\nfn f() = item",
         "type Expr = Number | Symbol\nfn f() = Number",
-        "struct Point { x: Int64 }\nfn f() = Point",
-        "trait Show<T> { fn show(value: T) -> Int64; }\n",
+        "struct Point { x: i64 }\nfn f() = Point",
+        "trait Show<T> { fn show(value: T) -> i64; }\n",
         "日本😀\r\nfn foo() = 1",
         "fn broken(",
     ] {

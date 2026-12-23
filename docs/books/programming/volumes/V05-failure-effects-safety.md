@@ -103,7 +103,7 @@ V04の直和型とパターン照合は、この準備になっています。�
 この違いを、次のように捉えてください。
 
 ```text
-目印値       ── Intの解釈を注釈と記憶へ預ける
+目印値       ── intの解釈を注釈と記憶へ預ける
 Option/Result ── 状態の違いを型と構築子へ置く
 ```
 
@@ -911,7 +911,7 @@ panicを選ぶ基準は、発生が稀かどうかではありません。稀な
 値の流れは次のようになります。
 
 ```text
-外部のInt
+外部のint
    │ constructorで検証
    ├─ 条件違反 ──→ Err
    └─ 条件成立 ──→ 検証済みの正数型 ──→ 内部処理
@@ -1000,7 +1000,7 @@ assertionは、実装者が「ここでは成立している」と仮定した�
 たとえば`minutes > 0`が公開APIの条件だとします。公開constructorが生の`int`を受け取り、条件違反を`Result`で返すなら、内部関数は検証済みの値を受け取れます。
 
 ```text
-raw Int ── 公開境界で検証 ──→ 検証済みminutes ──→ 内部処理
+raw int ── 公開境界で検証 ──→ 検証済みminutes ──→ 内部処理
              └─ 不正 ──→ ResultのErr
 ```
 
@@ -1088,7 +1088,7 @@ panicを採用する場合は、判断結果をコード上の雰囲気だけに
 読むときは、値の流れと作用の流れを二本に分けます。
 
 ```text
-値の流れ:   入力Int ── report ──→ 返却Int
+値の流れ:   入力int ── report ──→ 返却int
 作用の流れ: report ── println ──→ 外部から観測できる出力
 ```
 
@@ -1994,7 +1994,7 @@ compilerや依存versionを更新したら、三行をまとめて同じ順で�
 
 ```text
 外部文字列
-  └─ 構文解析 ──> Int
+  └─ 構文解析 ──> int
                     └─ domain検証 ──> 許容範囲のminutes
                                          └─ 検証済み型を構築
 ```
@@ -2616,7 +2616,7 @@ unknownを空messageや`Ok`へ変えると、context lossだけでなくsilent s
 
 ```text
 port text
-  └─ parse成功 ──> Int
+  └─ parse成功 ──> int
                     └─ range check
 ```
 
@@ -2631,7 +2631,7 @@ validation成功後もraw `string`や`int`を返すと、値だけを見た後�
 検証を通った値は、`ValidatedId`や`PositiveCount`のようなsemantic typeへ変えます。検証済み型は、値の検証を通過したことを示す証明書です。
 
 ```text
-raw Int ── positive check ──> PositiveCount
+raw int ── positive check ──> PositiveCount
 ```
 
 内部関数は`PositiveCount`を受け取り、「0より大きい」という構築時の不変条件を前提にできます。ただし、I/O成功や権限など、構築時に確認していない条件までは保証しません。

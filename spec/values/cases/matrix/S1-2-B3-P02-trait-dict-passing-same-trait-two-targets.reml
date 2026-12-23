@@ -1,19 +1,19 @@
 module Spec.Matrix.S1_2.B3.TraitDictPassingSameTraitTwoTargets
 
-trait Show<T> { fn show(value: T) -> Int64; }
+trait Show<T> { fn show(value: T) -> i64; }
 
-impl Show<Int64> for Int64 {
-  fn show(value: Int64) -> Int64 = value
+impl Show<i64> for i64 {
+  fn show(value: i64) -> i64 = value
 }
 
-impl Show<Bool> for Bool {
-  fn show(value: Bool) -> Int64 = if value then 1 else 0
+impl Show<bool> for bool {
+  fn show(value: bool) -> i64 = if value then 1 else 0
 }
 
-fn show_pair<T, U>(left: T, right: U) -> Int64 where Show<T>, Show<U> {
+fn show_pair<T, U>(left: T, right: U) -> i64 where T: Show, U: Show {
   Show.show(left) + Show.show(right)
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   show_pair(41, true)
 }

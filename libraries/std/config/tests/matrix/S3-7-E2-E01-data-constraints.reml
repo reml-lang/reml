@@ -5,30 +5,30 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Text = Str
+type alias Text = string
 
 type alias Diagnostic = {
-  code: Str,
-  message: Str,
+  code: string,
+  message: string,
 }
 
 type alias ConstraintContext = {
-  path: Str,
+  path: string,
 }
 
 trait Constraint<T> {
-  fn id() -> Str;
+  fn id() -> string;
   fn check(value: &T, ctx: ConstraintContext) -> Result<(), Diagnostic>;
 }
 
-type alias Regex = { pattern: Str }
+type alias Regex = { pattern: string }
 
-fn regex_is_match(pattern: Str, value: &Str) -> Bool = true
+fn regex_is_match(pattern: string, value: &string) -> bool = true
 
 type EmailFormat = | EmailFormat
-impl Constraint<Str> for EmailFormat {
-  fn id() -> Str = "constraint.email.format"
-  fn check(value: &Str, ctx: ConstraintContext) -> Result<(), Diagnostic> = {
+impl Constraint<string> for EmailFormat {
+  fn id() -> string = "constraint.email.format"
+  fn check(value: &string, ctx: ConstraintContext) -> Result<(), Diagnostic> = {
     if regex_is_match("^[^@]+@[^@]+$", value) then
       Ok(())
     else
@@ -37,7 +37,7 @@ impl Constraint<Str> for EmailFormat {
 }
 
 type alias Range<T> = { min: T, max: T }
-fn Range.new(min: Float64, max: Float64) -> Range<Float64> = { min : min, max : max }
+fn Range.new(min: f64, max: f64) -> Range<f64> = { min : min, max : max }
 
 
-fn main() -> Int = 0
+fn main() -> int = 0

@@ -451,7 +451,7 @@ pub fn borrowed_pointer_row(token: &str) -> Option<(CScalarType, u64)> {
 pub fn borrowed_slice_pointee(token: &str) -> Option<(CScalarType, Option<u64>, bool)> {
     let reference = token.trim().strip_prefix('&')?.trim_start();
     let (slice, mutable) = reference
-        .strip_prefix("mut ")
+        .strip_prefix("write ")
         .map_or((reference, false), |slice| (slice.trim_start(), true));
     let element = slice.strip_prefix('[')?.strip_suffix(']')?;
     if let Some(scalar) = CScalarType::from_type_token(element) {

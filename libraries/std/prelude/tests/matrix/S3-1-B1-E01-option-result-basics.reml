@@ -10,35 +10,35 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-fn Option.map(value: Option<Int>, f: (Int) -> Int) -> Option<Int> =
+fn Option.map(value: Option<int>, f: (int) -> int) -> Option<int> =
   match value with
-    Some(v) -> Some(f(v))
-    Option.None -> None
+    | Some(v) -> Some(f(v))
+    | Option.None -> None
 
-fn Option.ok_or(value: Option<Int>, err: () -> Str) -> Result<Int, Str> =
+fn Option.ok_or(value: Option<int>, err: () -> string) -> Result<int, string> =
   match value with
-    Some(v) -> Ok(v)
-    Option.None -> Err(err())
+    | Some(v) -> Ok(v)
+    | Option.None -> Err(err())
 
-fn Result.map(value: Result<Int, Str>, f: (Int) -> Int) -> Result<Int, Str> =
+fn Result.map(value: Result<int, string>, f: (int) -> int) -> Result<int, string> =
   match value with
-    Ok(v) -> Ok(f(v))
-    Err(e) -> Err(e)
+    | Ok(v) -> Ok(f(v))
+    | Err(e) -> Err(e)
 
-fn Result.and_then(value: Result<Int, Str>, f: (Int) -> Result<Int, Str>) -> Result<Int, Str> =
+fn Result.and_then(value: Result<int, string>, f: (int) -> Result<int, string>) -> Result<int, string> =
   match value with
-    Ok(v) -> f(v)
-    Err(e) -> Err(e)
+    | Ok(v) -> f(v)
+    | Err(e) -> Err(e)
 
-fn increment(value: Option<Int>) -> Option<Int> =
+fn increment(value: Option<int>) -> Option<int> =
   value |> Option.map(|x| x + 1)
 
-fn parse(flag: Bool) -> Result<Int, Str> =
+fn parse(flag: bool) -> Result<int, string> =
   if flag then Ok(1) else Err("missing")
 
-fn add_one(x: Int) -> Result<Int, Str> = Ok(x + 1)
+fn add_one(x: int) -> Result<int, string> = Ok(x + 1)
 
-fn main() -> Result<Int, Str> {
+fn main() -> Result<int, string> {
   let _ = Option.ok_or(increment(Some(1)), || { "none" })
   let mapped = Result.map(parse(true), |x| x + 1)
   Result.and_then(mapped, add_one)

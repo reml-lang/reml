@@ -10,20 +10,20 @@ use std.system.config as Config
 use std.system.diagnostics as Diagnostics
 use std.system.cli as Cli
 
-fn int_schema() -> Schema<Int> =
+fn int_schema() -> Schema<int> =
   Schema.schema("P50SystemPortable002Int", |_builder| ())
 
 fn diagnostic() -> Diagnostic =
   Diag.finish(Diag.with_code(Diag.builder("p50 system portable 002"), "p50.system.portable.002"))
 
-fn parse_stream(path: Path, schema: Schema<Int>) -> Result<Result<Int, Diagnostic>, IoError> !{io, io_blocking, config, mut} {
+fn parse_stream(path: Path, schema: Schema<int>) -> Result<Result<int, Diagnostic>, IoError> !{io, io_blocking, config, write} {
   IO.with_reader(path, |reader| {
     let buffered: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), |failure| failure.cause)
     Ok(Config.parse_yaml_stream(buffered, schema))
   })
 }
 
-fn main() -> Int !{io, io_blocking, config, mut} {
+fn main() -> int !{io, io_blocking, config, write} {
   let path = Path.from_string("tests/examples/runtime_smoke/p50-system-portable-std-test-only-002-config.yaml")
   let schema = int_schema()
   let loaded = Config.load(path, schema)

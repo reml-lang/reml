@@ -9,22 +9,22 @@ type Option<T> =
   | None
 
 
-type MethodId = Str
+type MethodId = string
 
 type DispatchErrorKind =
   | MethodNotFound
   | ArityMismatch
   | RuntimeFailure
 
-type DispatchError = { kind: DispatchErrorKind, message: Str }
+type DispatchError = { kind: DispatchErrorKind, message: string }
 
-type ObjectHandle = { payload: Str, shape_id: Int }
+type ObjectHandle = { payload: string, shape_id: int }
 
-type MethodEntry = fn(ObjectHandle, List<Str>) -> Result<Str, DispatchError>
+type MethodEntry = fn(ObjectHandle, List<string>) -> Result<string, DispatchError>
 
-type DispatchTable = { name: Str }
+type DispatchTable = { name: string }
 
-fn method_speak(obj: ObjectHandle, _args: List<Str>) -> Result<Str, DispatchError> =
+fn method_speak(obj: ObjectHandle, _args: List<string>) -> Result<string, DispatchError> =
   Ok(obj.payload)
 
 fn Object.lookup(table: DispatchTable, name: MethodId) -> Option<MethodEntry> =
@@ -34,13 +34,13 @@ fn Object.call(
   table: DispatchTable,
   obj: ObjectHandle,
   name: MethodId,
-  args: List<Str>
-) -> Result<Str, DispatchError> =
+  args: List<string>
+) -> Result<string, DispatchError> =
   match Object.lookup(table, name) with
   | Some(entry) -> entry(obj, args)
   | Option.None -> Err({ kind: MethodNotFound, message: "method not found" })
 
-fn main() -> Int {
+fn main() -> int {
   match Object.call({ name: "Animal" }, { payload: "woof", shape_id: 1 }, "speak", []) with
   | Ok(value) -> if value == "woof" then 1 else 0
   | Err(_err) -> 0

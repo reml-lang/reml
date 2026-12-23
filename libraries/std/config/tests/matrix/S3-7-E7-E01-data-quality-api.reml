@@ -1,26 +1,26 @@
 module Spec.Matrix.S3_7.E7.DataQualityApi
 
 
-type alias Diagnostic = { code: Str }
+type alias Diagnostic = { code: string }
 
 type alias QualityViolation = { diagnostic: Diagnostic }
 
-type alias QualityError = { code: Str }
+type alias QualityError = { code: string }
 
 type alias QualityReport = {
   findings: List<QualityFinding>,
 }
 
 type alias QualityFinding = {
-  rule: Str,
+  rule: string,
   severity: QualitySeverity,
   diagnostic: Diagnostic,
-  auto_fixed: Bool,
+  auto_fixed: bool,
 }
 
 type alias DataQualityRule<T> = {
-  name: Str,
-  description: Str,
+  name: string,
+  description: string,
   validator: (T) -> Result<(), QualityViolation>,
   severity: QualitySeverity,
 }
@@ -39,4 +39,4 @@ fn validate_data_quality<T>(data: List<T>, rules: List<DataQualityRule<T>>) -> Q
 fn auto_fix_quality_issues<T>(data: T, rules: List<DataQualityRule<T>>) -> Result<T, QualityError>
 
 
-fn main() -> Int = 0
+fn main() -> int = 0

@@ -11,7 +11,7 @@ let parser =
     |> map_with(|_| ())
     |> rule_with("root")
 
-fn main() -> Bool {
+fn main() -> bool {
   let safe = Parse.run(parser, "alpha", Parse.run_config.default()).value
   let unsafe_parse = Parse.run(parser, "a\u{2066}b", Parse.run_config.default()).value
 

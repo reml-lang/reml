@@ -28,7 +28,7 @@ fn security_policy_uses_canonical_fields_for_construction_and_access() {
 fn policy(roots: List<PathBuf>) -> SecurityPolicy {
   SecurityPolicy { allowed_roots: roots, allow_relative: true, allow_symlinks: false }
 }
-fn relative(policy: SecurityPolicy) -> Bool { policy.allow_relative }
+fn relative(policy: SecurityPolicy) -> bool { policy.allow_relative }
 "#,
     );
     assert!(
@@ -45,7 +45,7 @@ fn allow_traversal_normalizes_to_allow_relative_with_a_warning() {
 fn policy(roots: List<PathBuf>) -> SecurityPolicy {
   SecurityPolicy { allowed_roots: roots, allow_traversal: true, allow_symlinks: false }
 }
-fn relative(policy: SecurityPolicy) -> Bool { policy.allow_traversal }
+fn relative(policy: SecurityPolicy) -> bool { policy.allow_traversal }
 "#,
     );
     assert_eq!(
@@ -75,9 +75,9 @@ fn path_security_error_exposes_fields_but_rejects_literal_construction() {
     let fields = typecheck_source(
         r#"
 fn kind(error: PathSecurityError) -> PathSecurityErrorKind { error.kind }
-fn message(error: PathSecurityError) -> Str { error.message }
+fn message(error: PathSecurityError) -> string { error.message }
 fn path(error: PathSecurityError) -> Option<PathBuf> { error.path }
-fn reason(error: PathSecurityError) -> Str { error.reason }
+fn reason(error: PathSecurityError) -> string { error.reason }
 "#,
     );
     assert!(fields.violations.is_empty(), "公開4 fieldを読めること");

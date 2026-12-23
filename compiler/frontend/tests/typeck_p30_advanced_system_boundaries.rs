@@ -23,13 +23,13 @@ fn filtered(event: AuditEvent, policy: AuditPolicy) -> Option<AuditEvent> !{audi
   Audit.apply_policy(event, policy)
 }
 
-fn canonical(scope: ExecutionMetricsScope, children: List<Str>) -> ResourceLimitDigest {
+fn canonical(scope: ExecutionMetricsScope, children: List<string>) -> ResourceLimitDigest {
   let nested: ExecutionMetricsScope = Inspect.execution_metrics_scope.sub_scope(scope, children)
   let _: MetricsRegistry = Inspect.execution_metrics_scope.registry(nested)
   Inspect.execution_metrics_scope.resolved_limits(nested)
 }
 
-fn compatibility(scope: ExecutionMetricsScope, children: List<Str>) -> ResourceLimitDigest {
+fn compatibility(scope: ExecutionMetricsScope, children: List<string>) -> ResourceLimitDigest {
   let nested: ExecutionMetricsScope = Inspect.ExecutionMetricsScope.sub_scope(scope, children)
   let _: MetricsRegistry = Inspect.ExecutionMetricsScope.registry(nested)
   Inspect.ExecutionMetricsScope.resolved_limits(nested)

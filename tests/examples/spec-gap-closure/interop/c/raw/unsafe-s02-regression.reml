@@ -2,7 +2,7 @@ module Spec.GapClosure.Stdstd.interop.c.Raw.S02
 
 use builtin.std.interop.c.raw as Unsafe
 
-unsafe fn main() -> Int {
+unsafe fn main() -> int {
   let _ = println("[interop-c-raw-s02] start")
   let ptr = Unsafe.addr_of(73)
   let _ = println("[interop-c-raw-s02] checkpoint: require_non_null")

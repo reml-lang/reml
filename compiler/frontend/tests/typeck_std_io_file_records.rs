@@ -49,7 +49,7 @@ fn options() -> FileOptions {
 fn file_metadata_exposes_public_fields() {
     let report = typecheck_source(
         r#"
-fn size(metadata: FileMetadata) -> UInt { metadata.size }
+fn size(metadata: FileMetadata) -> uint { metadata.size }
 fn created(metadata: FileMetadata) -> Option<Timestamp> { metadata.created }
 fn modified(metadata: FileMetadata) -> Option<Timestamp> { metadata.modified }
 fn permissions(metadata: FileMetadata) -> Permissions { metadata.permissions }

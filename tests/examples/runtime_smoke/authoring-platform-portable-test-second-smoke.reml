@@ -7,7 +7,7 @@ use std.platform.system.env as Env
 use std.platform.system.process as Process
 use std.platform.system.signal as SignalOps
 
-fn main() -> Int !{io, security, audit, process, signal, io_blocking} {
+fn main() -> int !{io, security, audit, process, signal, io_blocking} {
   match Env.set_env("REML_P50_PLATFORM_SECOND_AOT", "ok") with
   | Err(_) -> 1
   | Ok(_) -> {

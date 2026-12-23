@@ -198,7 +198,7 @@ fn call_value_lowering_preserves_constructor_direct_and_indirect_ownership() {
             vec!["Slot<Int64>", "Int64"],
             "Unit",
             false,
-            "(&mut Slot<Int64>, Int64) -> Unit",
+            "(&write Slot<Int64>, Int64) -> Unit",
         ),
         ("closure", vec!["Int64"], "Int64", true, "(Int64) -> Int64"),
         ("closure", vec!["Int64"], "Bool", true, "(Int64) -> Bool"),

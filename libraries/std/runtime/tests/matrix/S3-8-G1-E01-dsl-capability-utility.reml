@@ -5,8 +5,8 @@ type Option<T> =
   | None
 
 
-type CapabilityId = Str
-type EffectTag = Str
+type CapabilityId = string
+type EffectTag = string
 
 type StageId =
   | Experimental
@@ -29,7 +29,7 @@ type DslCapabilityRequirement = {
 }
 
 type DslCapabilityProfile = {
-  id: Str,
+  id: string,
   requires: List<DslCapabilityRequirement>,
   stage_bounds: DslStageBounds,
 }
@@ -49,7 +49,7 @@ type CapabilityBridgeRecord = {
   id: CapabilityId,
   stage: StageRequirement,
   effect_scope: List<EffectTag>,
-  aliases: List<Str>,
+  aliases: List<string>,
 }
 
 type CapabilityBridgeManifest = {

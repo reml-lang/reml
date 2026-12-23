@@ -3,7 +3,7 @@ module Runtime.Smoke.StdParseBinaryTlvG10
 use std.parse as Parse
 use std.text as Text
 
-fn verify_packet() -> Result<Int, StreamAccessError> {
+fn verify_packet() -> Result<int, StreamAccessError> {
   let body = Parse.bytes.u16_be()
   let tlv = Parse.bytes.length_prefixed_u8(body, 16)
   let packet = Parse.bytes.u8().skip_l(tlv)
@@ -35,7 +35,7 @@ fn verify_packet() -> Result<Int, StreamAccessError> {
   | _ -> Ok(4)
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_packet() with
   | Ok(status) -> status
   | Err(_) -> 8

@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C5.LambdaPattern
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let add_pair = |(left, right)| left + right
   add_pair((1, 2))
 }

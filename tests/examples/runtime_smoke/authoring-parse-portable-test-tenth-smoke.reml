@@ -5,17 +5,17 @@ use std.text as Text
 
 let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"ok\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"space\",\"token_kind\":2,\"pattern\":\u007B\"kind\":\"repeat\",\"child\":\u007B\"kind\":\"literal\",\"text\":\" \"\u007D,\"min\":1,\"max\":null\u007D,\"priority\":0,\"channel\":\"trivia\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":32,\"max_pattern_states\":1024\u007D\u007D"
 
-fn has_unit(value: Option<Unit>) -> Bool {
+fn has_unit(value: Option<Unit>) -> bool {
   match value with | Some(_) -> true | Option.None -> false
 }
 
-fn has_text(value: Option<Str>, expected: Str) -> Bool {
+fn has_text(value: Option<string>, expected: string) -> bool {
   match value with | Some(value) -> value == expected | Option.None -> false
 }
 
 fn space() -> Parser<Unit> = Parse.hspace1()
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.with_lex(
     Parse.run_config.default(),
     Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.ascii_compat()),

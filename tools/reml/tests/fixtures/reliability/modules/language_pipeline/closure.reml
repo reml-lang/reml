@@ -1,6 +1,6 @@
 module Closure
 
-pub fn captured_score(base: Int) -> Int {
+pub fn captured_score(base: int) -> int {
   let add_base = |value| value + base
   add_base(3)
 }

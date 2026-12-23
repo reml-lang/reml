@@ -155,25 +155,25 @@ use package(MediaProfile).profile.media as Media
 
 fn devices() -> Result<List<GpuDeviceInfo>, GpuError> !{gpu} { Gpu.devices() }
 fn open(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<GpuDevice, GpuError> !{gpu} { Gpu.open(info, limits) }
-fn submit(device: &mut GpuDevice, commands: CommandBuffer) -> Result<Submission, GpuError> !{gpu} { Gpu.submit(device, commands) }
-fn wait(submission: &mut Submission, deadline: Deadline) -> Result<(), GpuError> !{gpu} { Gpu.wait(submission, deadline) }
+fn submit(device: &write GpuDevice, commands: CommandBuffer) -> Result<Submission, GpuError> !{gpu} { Gpu.submit(device, commands) }
+fn wait(submission: &write Submission, deadline: Deadline) -> Result<(), GpuError> !{gpu} { Gpu.wait(submission, deadline) }
 fn close(device: GpuDevice) -> Result<(), GpuError> !{gpu} { Gpu.close(device) }
 fn application(options: ApplicationOptions) -> Result<Application, GuiError> !{gui} { Gui.application(options) }
 fn clipboard(application: Application) -> Result<Clipboard, AvailabilityError> !{gui} { Gui.clipboard(application) }
 fn accessibility(window: Window) -> Result<AccessibilityTree, GuiError> !{gui} { Gui.accessibility(window) }
-fn window(application: &mut Application, options: WindowOptions) -> Result<Window, GuiError> !{gui} { Gui.window(application, options) }
+fn window(application: &write Application, options: WindowOptions) -> Result<Window, GuiError> !{gui} { Gui.window(application, options) }
 fn events(application: Application) -> Result<EventStream<GuiEvent>, GuiError> !{gui} { Gui.events(application) }
-fn dispatch(application: &mut Application, event: GuiEvent) -> Result<(), GuiError> !{gui} { Gui.dispatch(application, event) }
+fn dispatch(application: &write Application, event: GuiEvent) -> Result<(), GuiError> !{gui} { Gui.dispatch(application, event) }
 fn notify(application: Application, notification: Notification) -> Result<(), GuiError> !{gui} { Gui.notify(application, notification) }
 fn close_gui(application: Application) -> Result<(), GuiError> !{gui} { Gui.close(application) }
 fn decoders(format: MediaFormat) -> Result<List<MediaDecoderInfo>, MediaError> !{media} { Media.decoders(format) }
 fn decoder(format: MediaFormat, options: DecoderOptions) -> Result<MediaDecoder, MediaError> !{media} { Media.decoder(format, options) }
-fn decode(decoder: &mut MediaDecoder, input: Bytes) -> Result<List<MediaFrame>, MediaError> !{media} { Media.decode(decoder, input) }
+fn decode(decoder: &write MediaDecoder, input: bytes) -> Result<List<MediaFrame>, MediaError> !{media} { Media.decode(decoder, input) }
 fn finish(decoder: MediaDecoder) -> Result<List<MediaFrame>, MediaError> !{media} { Media.finish(decoder) }
 
-fn retry_gpu(info: GpuDeviceInfo) -> Bool {
+fn retry_gpu(info: GpuDeviceInfo) -> bool {
   let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
-  let scoped = Gpu.with_device(info, limits) with |device| { Gpu.zeros(device, 1) }
+  let scoped = Gpu.with_device(info, limits) <| |device| { Gpu.zeros(device, 1) }
   let zeros_unavailable = match scoped with
     | Err(error) -> error.kind == GpuErrorKind.Unsupported
     | Ok(_) -> false
@@ -206,7 +206,7 @@ fn retry_gpu(info: GpuDeviceInfo) -> Bool {
       }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let gpu_status = match Gpu.devices() with
     | Ok(infos) -> match std.collections.list.head(infos) with
       | Some(info) -> if retry_gpu(info) then 0 else 2
@@ -238,7 +238,7 @@ fn main() -> Int {
                   | Ok(event) -> event.kind == GuiMessageKind.Empty
                   | Err(_) -> false
                 let rect: PaintRect = { x: 1, y: 2, width: 16, height: 16, argb: 4294901760 }
-                let painted = Gui.with_frame(child) with |canvas| { Gui.fill(canvas, rect) }
+                let painted = Gui.with_frame(child) <| |canvas| { Gui.fill(canvas, rect) }
                 let closed = Result.is_ok(Gui.close(app))
                 let child_closed = match Gui.accessibility(child) with
                   | Err(error) -> error.kind == GuiErrorKind.Closed

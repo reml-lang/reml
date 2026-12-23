@@ -32,9 +32,9 @@ fn run_cases(deadline: Deadline) -> TestReport {
   let fifth = Testing.test_with_id("project::limited", "limited", skip_case)
   let initial = List.push_back(List.push_back(List.singleton(first), second), third)
   let cases = List.push_back(List.push_back(initial, fourth), fifth)
-  let seed: UInt = 73
-  let case_limit: UInt = 4
-  let byte_limit: UInt = 4096
+  let seed: uint = 73
+  let case_limit: uint = 4
+  let byte_limit: uint = 4096
   let options: TestOptions = { seed: seed, case_limit: case_limit, output_byte_limit: byte_limit, deadline: deadline }
   Testing.run(cases, options)
 }
@@ -42,21 +42,21 @@ fn run_cases(deadline: Deadline) -> TestReport {
 fn duplicate_id_report(deadline: Deadline) -> TestReport {
   let first = Testing.test_with_id("project::duplicate", "first", skip_case)
   let second = Testing.test_with_id("project::duplicate", "second", skip_case)
-  let seed: UInt = 73
-  let case_limit: UInt = 2
-  let byte_limit: UInt = 4096
+  let seed: uint = 73
+  let case_limit: uint = 2
+  let byte_limit: uint = 4096
   let options: TestOptions = { seed: seed, case_limit: case_limit, output_byte_limit: byte_limit, deadline: deadline }
   Testing.run(List.push_back(List.singleton(first), second), options)
 }
 
-fn format_json(report: TestReport, format: ReportFormat) -> Str = Testing.render(report, format)
+fn format_json(report: TestReport, format: ReportFormat) -> string = Testing.render(report, format)
 
-fn format_human(report: TestReport) -> Str {
+fn format_human(report: TestReport) -> string {
   let render = Testing.render
   render(report, ReportFormat.Human)
 }
 
-fn main() -> Int {
+fn main() -> int {
   match Clock.deadline.after(Clock.duration.from_millis(5000)) with
     | Err(_) -> 2
     | Ok(deadline) -> {

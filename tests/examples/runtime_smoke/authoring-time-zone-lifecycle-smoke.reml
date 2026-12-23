@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringTimeZoneLifecycle
 
 use std.time as Time
 
-fn zone_name(input: Str) -> Str {
+fn zone_name(input: string) -> string {
   match Time.timezone(input) with
   | Ok(zone) -> {
     let copy = zone
@@ -11,7 +11,7 @@ fn zone_name(input: Str) -> Str {
   | Err(error) -> error.message
 }
 
-fn main() -> Int {
+fn main() -> int {
   let name = zone_name("UTC+09:00")
   let message = zone_name("UTC+99:00")
   let _ = println(message)

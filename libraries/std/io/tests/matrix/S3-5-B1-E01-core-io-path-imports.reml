@@ -8,15 +8,15 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias File = { path: Str }
-type alias Stdin = { fd: Int }
-type alias Stdout = { fd: Int }
+type alias File = { path: string }
+type alias Stdin = { fd: int }
+type alias Stdout = { fd: int }
 
-fn open(path: Str) -> Result<File, Str> = Ok({ path })
+fn open(path: string) -> Result<File, string> = Ok({ path })
 fn stdin() -> Stdin = { fd: 0 }
 fn stdout() -> Stdout = { fd: 1 }
 
-fn main() -> Result<Stdout, Str> {
+fn main() -> Result<Stdout, string> {
   let _ = stdin()
   Ok(stdout())
 }

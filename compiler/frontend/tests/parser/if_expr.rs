@@ -3,7 +3,7 @@ use reml_frontend::parser::ParserDriver;
 
 #[test]
 fn parses_then_style_if_without_else() {
-    let source = "fn main(flag: Bool) = if flag then 1";
+    let source = "fn main(flag: bool) = if flag then 1";
     let result = ParserDriver::parse(source);
     assert!(
         result.diagnostics.is_empty(),
@@ -27,7 +27,7 @@ fn parses_then_style_if_without_else() {
 #[test]
 fn parses_block_style_if_with_else_if_chain() {
     let source = r#"
-fn main(a: Int, b: Int) = if a == b {
+fn main(a: int, b: int) = if a == b {
   0
 } else if a < b {
   1
@@ -71,7 +71,7 @@ fn main(a: Int, b: Int) = if a == b {
 
 #[test]
 fn rejects_non_block_else_in_block_style_if() {
-    let source = "fn main(flag: Bool) = if flag { 1 } else 2";
+    let source = "fn main(flag: bool) = if flag { 1 } else 2";
     let result = ParserDriver::parse(source);
     let codes = result
         .diagnostics

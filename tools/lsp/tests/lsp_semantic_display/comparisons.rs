@@ -28,12 +28,12 @@ fn texts() -> [&'static str; 9] {
         "",
         "😀 let named = 2",
         "let x = 1",
-        "fn hello(a: Int64) = a",
+        "fn hello(a: i64) = a",
         "// 日本😀\r\nlet value = 1\r\nconst typed: Int64 = 2",
         "module App.Main\nuse std.collections.list\nfn main() = std.math.i64.abs(1)",
         "fn broken(",
         "let x\nlet y = 1\nvar z = 2",
-        "// fn comment \"let text = 1\" \n type Box = Int64\ntrait Show {}",
+        "// fn comment \"let text = 1\" \n type Box = i64\ntrait Show {}",
     ]
 }
 #[test]

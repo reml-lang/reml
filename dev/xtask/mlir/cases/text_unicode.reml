@@ -1,4 +1,4 @@
-fn join_text(a: Str, b: Str) -> Str = a + b
+fn join_text(a: string, b: string) -> string = a + b
 fn main() -> i64 {
   let text = join_text("é", "🌱")
   let _ = std.io.println(text)

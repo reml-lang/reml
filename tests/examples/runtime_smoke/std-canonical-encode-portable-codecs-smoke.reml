@@ -4,13 +4,13 @@ use std.encode.binary as Binary
 use std.encode.csv as Csv
 use std.text as Text
 
-fn decode(text: Str, options: Base64Options) -> Result<Bytes, DecodeError> { Base64.decode(text, options) }
+fn decode(text: string, options: Base64Options) -> Result<bytes, DecodeError> { Base64.decode(text, options) }
 fn binary_read<T>(reader: Reader, endian: Endian) -> Result<T, DecodeError> { Binary.read(reader, endian) }
 fn binary_write<T>(writer: Writer, value: T, endian: Endian) -> Result<Unit, EncodeError> { Binary.write(writer, value, endian) }
 fn csv_reader(reader: Reader, options: CsvOptions) -> CsvReader { Csv.reader(reader, options) }
-fn csv_next(reader: CsvReader) -> Result<Option<List<Str>>, CsvReadError> { Csv.read_record(reader) }
+fn csv_next(reader: CsvReader) -> Result<Option<List<string>>, CsvReadError> { Csv.read_record(reader) }
 
-fn main() -> Int {
+fn main() -> int {
   let standard = { alphabet : "standard", padding : true, ignore_whitespace : false, max_decoded_bytes : 1024 }
   let url_safe = { alphabet : "url_safe", padding : true, ignore_whitespace : false, max_decoded_bytes : 1024 }
   let no_padding = { alphabet : "standard", padding : false, ignore_whitespace : false, max_decoded_bytes : 1024 }

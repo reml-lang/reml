@@ -1,6 +1,6 @@
 module Examples.RuntimeSmoke.StdCanonicalMathZScoreInvalidSmoke
 
-fn main() -> Int {
+fn main() -> int {
   let negative_stddev = Option.is_none(std.math.z_score(1.0, 0.0, 0.0 - 10.0))
 
   if negative_stddev { 0 } else { 1 }

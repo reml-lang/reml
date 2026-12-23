@@ -4,9 +4,9 @@ use std.errors
 
 fn cleanup() -> () = ()
 
-fn main() -> Int {
+fn main() -> int {
   let total = {
-    var acc: Int = 0
+    var acc: int = 0
     defer cleanup()
     acc = acc + 2
     acc

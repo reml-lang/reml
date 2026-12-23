@@ -22,12 +22,12 @@ type EnvErrorKind =
 
 type EnvError = {
   kind: EnvErrorKind,
-  message: Str,
-  key: Option<Str>,
-  context: Option<Str>,
+  message: string,
+  key: Option<string>,
+  context: Option<string>,
 }
 
-type Path = Str
+type Path = string
 
 fn Path.normalize_path(path: Path) -> Path =
   path
@@ -35,13 +35,13 @@ fn Path.normalize_path(path: Path) -> Path =
 fn Env.get_temp_dir() -> Result<Path, EnvError> =
   Ok("/tmp")
 
-fn Env.cache_dir(app: Str) -> Result<Path, EnvError> =
+fn Env.cache_dir(app: string) -> Result<Path, EnvError> =
   Ok(Path.normalize_path(app))
 
-fn Env.config_dir(app: Str) -> Result<Path, EnvError> =
+fn Env.config_dir(app: string) -> Result<Path, EnvError> =
   Ok(Path.normalize_path(app))
 
-fn main() -> Int {
+fn main() -> int {
   let _ = Env.get_temp_dir()
   let _ = Env.cache_dir("reml")
   let _ = Env.config_dir("reml")

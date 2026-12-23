@@ -113,12 +113,12 @@ fn resolved_locale_report(consumer: &str) -> bool {
 
 const CONSUMER: &str = r#"use package(OfficialLocale).official.locale as Locale
 use std.collections.map as Map
-fn parse_locale(tag: Str) -> Result<LocaleId, LocaleError> { Locale.parse(tag) }
+fn parse_locale(tag: string) -> Result<LocaleId, LocaleError> { Locale.parse(tag) }
 fn build_collator(locale: LocaleId, options: CollationOptions) -> Result<Collator, LocaleError> { Locale.collator(locale, options) }
-fn compare(collator: Collator, left: Str, right: Str) -> Ordering { Locale.compare(collator, left, right) }
-fn version() -> Str { Locale.data_version() }
-fn message(catalog: MessageCatalog, locale: LocaleId, key: Str, arguments: Map<Str, MessageValue>) -> Result<Str, LocaleError> { Locale.format_message(catalog, locale, key, arguments) }
-fn message_with_resolution(catalog: MessageCatalog, locale: LocaleId, key: Str, arguments: Map<Str, MessageValue>) -> Result<FormattedMessage, LocaleError> { Locale.format_message_with_resolution(catalog, locale, key, arguments) }
+fn compare(collator: Collator, left: string, right: string) -> Ordering { Locale.compare(collator, left, right) }
+fn version() -> string { Locale.data_version() }
+fn message(catalog: MessageCatalog, locale: LocaleId, key: string, arguments: Map<string, MessageValue>) -> Result<string, LocaleError> { Locale.format_message(catalog, locale, key, arguments) }
+fn message_with_resolution(catalog: MessageCatalog, locale: LocaleId, key: string, arguments: Map<string, MessageValue>) -> Result<FormattedMessage, LocaleError> { Locale.format_message_with_resolution(catalog, locale, key, arguments) }
 fn plural(locale: LocaleId, value: Decimal, kind: PluralKind) -> Result<PluralCategory, LocaleError> { Locale.plural_category(locale, value, kind) }
 fn current() -> Result<LocaleId, LocaleError> !{runtime} { Locale.system() }
 fn options() -> CollationOptions {

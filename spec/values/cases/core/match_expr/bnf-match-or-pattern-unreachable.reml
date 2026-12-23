@@ -3,10 +3,10 @@ module Spec.Language.Chapter1.Match.OrPatternUnreachable
 use std.errors
 
 // 診断: pattern.unreachable_arm（先行アーム `_` がすべてを捕捉）
-fn describe(value: Option<Int>) -> Str {
+fn describe(value: Option<int>) -> string {
   match value with
     | _ -> "any"
     | Some(x) -> "some=" + x.to_string()
 }
 
-fn main() -> Str = describe(Some(1))
+fn main() -> string = describe(Some(1))

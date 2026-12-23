@@ -2,27 +2,27 @@ module Spec.Matrix.S1_2.A2.ArraySliceRef
 
 use std.errors
 
-type alias Fixed4 = [Int; 4]
+type alias Fixed4 = [int; 4]
 type alias Slice = &[int]
-type alias RefPair = (&Int, &mut Int)
+type alias RefPair = (&int, &write int)
 
-fn take_arrays(xs: Fixed4, ys: List<int>) -> Int {
+fn take_arrays(xs: Fixed4, ys: List<int>) -> int {
   let _ = xs
   let _ = ys
   0
 }
 
-fn take_slice(ys: Slice) -> Int {
+fn take_slice(ys: Slice) -> int {
   let _ = ys
   0
 }
 
-fn take_refs(pair: RefPair) -> Int {
+fn take_refs(pair: RefPair) -> int {
   let _ = pair
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   let values: List<int> = [1, 2, 3]
   let _ = take_arrays([1, 2, 3, 4], values)
   0

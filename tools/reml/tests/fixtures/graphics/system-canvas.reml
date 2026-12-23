@@ -14,7 +14,7 @@ fn exercise(child: Window, stream: EventStream<GuiEvent>, automatic: bool) -> Re
   if selected.renderer == GuiRenderer.Cpu && selected.reason != "gpu_unavailable" then return Ok(11)
   let key = try Gui.window_key(child)
   let _ = try Gui.set_revision(child, 7)
-  let _ = try Gui.with_frame(child) with |canvas| { draw(canvas, 8) }
+  let _ = try Gui.with_frame(child) <| |canvas| { draw(canvas, 8) }
   var moved = false
   var count = 0
   while !automatic || count < 24 {
@@ -32,7 +32,7 @@ fn exercise(child: Window, stream: EventStream<GuiEvent>, automatic: bool) -> Re
     if event.kind == GuiMessageKind.Redraw {
       if event.window_id != key.window_id || event.generation != key.generation then return Ok(12)
       let left = if moved then 40 else 8
-      let _ = try Gui.with_frame(child) with |canvas| { draw(canvas, left) }
+      let _ = try Gui.with_frame(child) <| |canvas| { draw(canvas, left) }
       if automatic && moved {
         let _ = try Gui.request_close(child)
       }

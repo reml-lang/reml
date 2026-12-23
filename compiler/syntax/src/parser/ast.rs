@@ -1292,7 +1292,8 @@ pub enum WherePredicate {
         /// Span of the entire predicate.
         span: Span,
     },
-    /// A bound that specifies a trait alone.
+    /// A supertrait lowered from a trait header (`trait Child<T>: Parent<T>`).
+    /// A `where` clause cannot be written in this form.
     Trait {
         /// The trait reference.
         trait_ref: TraitRef,
@@ -1335,12 +1336,12 @@ impl WherePredicate {
     pub fn render(&self) -> String {
         match self {
             WherePredicate::TypeBound { target, bounds, .. } => {
-                let bounds = bounds
+                let target = target.render();
+                bounds
                     .iter()
-                    .map(TraitRef::render)
+                    .map(|bound| format!("{target}: {}", bound.render()))
                     .collect::<Vec<_>>()
-                    .join(" + ");
-                format!("{}: {}", target.render(), bounds)
+                    .join(", ")
             }
             WherePredicate::Trait { trait_ref } => trait_ref.render(),
         }
@@ -2280,28 +2281,20 @@ impl Pattern {
             PatternKind::Guard { pattern, guard } => {
                 format!("{} if {}", pattern.render(), guard.render())
             }
-            PatternKind::Binding {
-                name,
-                pattern,
-                via_at,
-            } => {
-                let parenthesize = matches!(pattern.kind, PatternKind::Or { .. })
-                    || (!via_at
-                        && matches!(
-                            pattern.kind,
-                            PatternKind::Range { .. } | PatternKind::Binding { .. }
-                        ));
+            PatternKind::Binding { name, pattern } => {
+                let parenthesize = matches!(
+                    pattern.kind,
+                    PatternKind::Or { .. }
+                        | PatternKind::Range { .. }
+                        | PatternKind::Binding { .. }
+                );
                 let inner = pattern.render();
                 let inner = if parenthesize {
                     format!("({inner})")
                 } else {
                     inner
                 };
-                if *via_at {
-                    format!("{} @ {inner}", name.name)
-                } else {
-                    format!("{inner} as {}", name.name)
-                }
+                format!("{inner} as {}", name.name)
             }
             PatternKind::Or { variants } => variants
                 .iter()
@@ -2411,8 +2404,6 @@ pub enum PatternKind {
         name: Ident,
         /// The nested pattern.
         pattern: Box<Pattern>,
-        /// Whether the binding uses `@` notation.
-        via_at: bool,
     },
     /// An or-pattern.
     Or {
@@ -3252,7 +3243,7 @@ impl TypeKind {
                     rendered
                 };
                 if *mutable {
-                    format!("&mut {rendered}")
+                    format!("&write {rendered}")
                 } else {
                     format!("&{rendered}")
                 }
@@ -4041,7 +4032,7 @@ impl Expr {
                     .iter()
                     .map(|field| format!("{}: {}", field.key.name, field.value.render()))
                     .collect::<Vec<_>>();
-                format!("{} with {{ {} }}", target.render(), fields.join(", "))
+                format!("{{ ..{}, {} }}", target.render(), fields.join(", "))
             }
             ExprKind::Break { value } => format!(
                 "break {}",

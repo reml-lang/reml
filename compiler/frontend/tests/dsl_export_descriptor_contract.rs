@@ -48,9 +48,9 @@ fn write_source(dir: &Path) -> std::path::PathBuf {
     maximum: Stage.Stable,
   }
 )
-pub fn export_dsl() -> Parser<Int> = std.parse.ok(0)
+pub fn export_dsl() -> Parser<int> = std.parse.ok(0)
 
-fn main() -> Int = 0
+fn main() -> int = 0
 "#,
     )
     .expect("source");

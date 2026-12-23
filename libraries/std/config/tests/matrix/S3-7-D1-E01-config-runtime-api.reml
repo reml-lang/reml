@@ -2,7 +2,7 @@ module Spec.Matrix.S3_7.D1.ConfigRuntimeApi
 
 use std.system.config as Config
 
-type alias AppConfig = { name: Str }
+type alias AppConfig = { name: string }
 
 fn load(path: Path, schema: Schema<AppConfig>) -> Result<AppConfig, Diagnostic> !{io, config} =
   Config.load(path, schema)
@@ -17,4 +17,4 @@ fn apply_diff(value: AppConfig, patch: ConfigPatch<AppConfig>, schema: Schema<Ap
   Config.apply_diff(value, patch, schema)
 
 
-fn main() -> Int = 0
+fn main() -> int = 0

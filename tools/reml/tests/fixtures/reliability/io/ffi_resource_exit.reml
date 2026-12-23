@@ -3,26 +3,26 @@ use std.interop.resource.{BorrowedHandle, OwnedHandle, OwnershipTarget, Resource
 use std.interop.c.memory.ForeignPtr as ForeignPtr
 use std.io as Io
 
-fn fail_borrow(_borrowed: BorrowedHandle<Int64>) -> Result<Int64, FfiError> =
+fn fail_borrow(_borrowed: BorrowedHandle<i64>) -> Result<i64, FfiError> =
   panic("public resource borrower panicked")
 
-pub fn resource_borrow_panic(owner: OwnedHandle<Int64>) -> Int64 !{ffi, io, panic} {
+pub fn resource_borrow_panic(owner: OwnedHandle<i64>) -> i64 !{ffi, io, panic} {
   defer { let _ = Io.println("caller defer"); () }
   match Resource.borrow(owner, fail_borrow) with
   | Ok(value) -> value
   | Err(_) -> 40
 }
 
-fn borrow_constant<T>(owner: OwnedHandle<T>) -> Result<Int64, FfiError> !{ffi} =
+fn borrow_constant<T>(owner: OwnedHandle<T>) -> Result<i64, FfiError> !{ffi} =
   Resource.borrow(owner, |_borrowed| Ok(42))
 
-pub fn resource_borrow_ok(owner: OwnedHandle<Int64>) -> Int64 !{ffi} {
+pub fn resource_borrow_ok(owner: OwnedHandle<i64>) -> i64 !{ffi} {
   match borrow_constant(owner) with
   | Ok(value) -> value
   | Err(_) -> 40
 }
 
-fn return_error(_borrowed: BorrowedHandle<Int64>) -> Result<Int64, FfiError> {
+fn return_error(_borrowed: BorrowedHandle<i64>) -> Result<i64, FfiError> {
   let error: FfiError = {
     kind: FfiErrorKind.CallFailed,
     library_path: None,
@@ -32,14 +32,14 @@ fn return_error(_borrowed: BorrowedHandle<Int64>) -> Result<Int64, FfiError> {
   Err(error)
 }
 
-pub fn resource_borrow_error(owner: OwnedHandle<Int64>) -> Int64 !{ffi} {
+pub fn resource_borrow_error(owner: OwnedHandle<i64>) -> i64 !{ffi} {
   match Resource.borrow(owner, return_error) with
   | Ok(_) -> 40
   | Err(error) -> if error.message == "borrow callback error" then 42 else 41
 }
 
-pub fn resource_recover_transfer(owner: OwnedHandle<Int64>) -> Int64 !{ffi} {
-  let policy: ResourceLimit = { max_active_borrows: 0 as UInt, allow_transfer: false }
+pub fn resource_recover_transfer(owner: OwnedHandle<i64>) -> i64 !{ffi} {
+  let policy: ResourceLimit = { max_active_borrows: 0 as uint, allow_transfer: false }
   let limited = Resource.limit(owner, policy)
   match Resource.transfer(limited, OwnershipTarget.NativeHost) with
   | Ok(_) -> 40
@@ -53,7 +53,7 @@ pub fn resource_recover_transfer(owner: OwnedHandle<Int64>) -> Int64 !{ffi} {
     }
 }
 
-pub fn resource_close_panic(owner: OwnedHandle<Int64>) -> Int64 !{ffi, io} {
+pub fn resource_close_panic(owner: OwnedHandle<i64>) -> i64 !{ffi, io} {
   defer { let _ = Io.println("caller defer"); () }
   match Resource.close(owner) with
   | Ok(_) -> 42
@@ -61,9 +61,9 @@ pub fn resource_close_panic(owner: OwnedHandle<Int64>) -> Int64 !{ffi, io} {
 }
 
 pub fn resource_register_and_close(
-  raw: ForeignPtr<Int64>,
-  release: (ForeignPtr<Int64>) -> (),
-) -> Int64 = effect {unsafe, ffi} {
+  raw: ForeignPtr<i64>,
+  release: (ForeignPtr<i64>) -> (),
+) -> i64 = effect {unsafe, ffi} {
   match Resource.owned(raw, release) with
   | Err(_) -> 40
   | Ok(owner) -> match Resource.close(owner) with
@@ -71,4 +71,4 @@ pub fn resource_register_and_close(
     | Err(_) -> 41
 }
 
-fn main() -> Int64 = 0
+fn main() -> i64 = 0

@@ -1,7 +1,7 @@
 use std.collections.list as List
 use std.encode.schema as Schema
 
-fn required_is(patch: Patch<Json>, initial: Bool, expected: Bool) -> Bool {
+fn required_is(patch: Patch<Json>, initial: bool, expected: bool) -> bool {
   let original: Schema<Json> = if initial then
     Schema.schema("Envelope#field=trace_id:int:required", |_builder| ())
   else
@@ -12,14 +12,14 @@ fn required_is(patch: Patch<Json>, initial: Bool, expected: Bool) -> Bool {
     | Option.None -> initial == expected
 }
 
-fn required_conflict(left: Patch<Json>, right: Patch<Json>, expected: Bool) -> Bool {
+fn required_conflict(left: Patch<Json>, right: Patch<Json>, expected: bool) -> bool {
   match Schema.merge_patches(left, right) with
     | Err(PatchConflict.Required(field, left, right)) ->
         field == "trace_id" && left == expected && right != expected
     | _ -> false
 }
 
-fn description_conflict() -> Bool {
+fn description_conflict() -> bool {
   let left: Patch<Json> = Schema.set_description("trace_id", None)
   let right: Patch<Json> = Schema.set_description("trace_id", Some("監査ID"))
   match Schema.merge_patches(left, right) with
@@ -28,7 +28,7 @@ fn description_conflict() -> Bool {
     | _ -> false
 }
 
-fn field_type_conflict() -> Bool {
+fn field_type_conflict() -> bool {
   let left: Patch<Json> = Schema.replace_field_type("trace_id", "integer")
   let right: Patch<Json> = Schema.replace_field_type("trace_id", "String")
   match Schema.merge_patches(left, right) with
@@ -37,7 +37,7 @@ fn field_type_conflict() -> Bool {
     | _ -> false
 }
 
-fn independent_attributes(optional: Patch<Json>) -> Bool {
+fn independent_attributes(optional: Patch<Json>) -> bool {
   let original: Schema<Json> = Schema.schema("Envelope#field=trace_id:int:required:desc=Old", |_builder| ())
   let annotation: Patch<Json> = Schema.set_description("trace_id", Some("New"))
   match Schema.merge_patches(optional, annotation) with
@@ -54,7 +54,7 @@ fn independent_attributes(optional: Patch<Json>) -> Bool {
     | Err(_) -> false
 }
 
-fn same_effect(ordered: Patch<Json>, optional: Patch<Json>) -> Bool {
+fn same_effect(ordered: Patch<Json>, optional: Patch<Json>) -> bool {
   match Schema.merge_patches(ordered, optional) with
     | Ok(merged) ->
         match Schema.merge_patches(merged, Schema.identity_patch()) with
@@ -63,7 +63,7 @@ fn same_effect(ordered: Patch<Json>, optional: Patch<Json>) -> Bool {
     | Err(_) -> false
 }
 
-fn distinct_fields(optional: Patch<Json>) -> Bool {
+fn distinct_fields(optional: Patch<Json>) -> bool {
   let original: Schema<Json> = Schema.schema("Envelope#field=trace_id:int,field=span_id:int", |_builder| ())
   let span = Schema.set_required("span_id", false)
   match Schema.merge_patches(span, optional) with
@@ -74,7 +74,7 @@ fn distinct_fields(optional: Patch<Json>) -> Bool {
     | Err(_) -> false
 }
 
-fn first_conflict() -> Bool {
+fn first_conflict() -> bool {
   let left: Patch<Json> = Schema.combine_patches(
     Schema.set_required("trace_id", true),
     Schema.replace_field_type("span_id", "Int"),
@@ -89,7 +89,7 @@ fn first_conflict() -> Bool {
     | _ -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let required: Patch<Json> = Schema.set_required("trace_id", true)
   let optional: Patch<Json> = Schema.set_required("trace_id", false)
   let optional_last = Schema.combine_patches(required, optional)

@@ -125,18 +125,18 @@ use package(OfficialTesting).official.testing.doctest as DocTestApi
 use package(OfficialTesting).official.testing.fuzz as Fuzz
 use package(OfficialTesting).official.testing.property as Property
 use package(OfficialTesting).official.testing.snapshot as SnapshotApi
-fn make_benchmark(name: Str, context: BenchmarkContext, run: (BenchmarkContext) -> Unit) -> Result<Benchmark, official.testing.TestFailure> { Benchmarking.benchmark(name, context, run) }
+fn make_benchmark(name: string, context: BenchmarkContext, run: (BenchmarkContext) -> Unit) -> Result<Benchmark, official.testing.TestFailure> { Benchmarking.benchmark(name, context, run) }
 fn discover_docs(paths: List<Path>, options: official.testing.TestOptions) -> Result<List<DocTest>, official.testing.TestFailure> { DocTestApi.discover(paths, options) }
-fn core_count(report: std.testing.TestReport) -> UInt { report.not_run }
-fn official_count(report: official.testing.TestReport) -> UInt { report.discovered }
+fn core_count(report: std.testing.TestReport) -> uint { report.not_run }
+fn official_count(report: official.testing.TestReport) -> uint { report.discovered }
 fn run_docs(tests: List<DocTest>, options: official.testing.TestOptions) -> official.testing.TestReport { DocTestApi.run(tests, options) }
-fn run_doc_cases(tests: List<DocTest>, options: official.testing.TestOptions, policy: official.testing.CasePolicy, evaluate: (DocTest) -> Result<Str, official.testing.TestFailure>) -> official.testing.CaseReport { DocTestApi.run_cases(tests, options, policy, evaluate) }
-fn fuzz<Input: Arbitrary>(name: Str, check: (Input) -> Result<Unit, official.testing.TestFailure>) -> FuzzTarget { Fuzz.target(name, check) }
-fn make_property<T>(name: Str, generator: Generator<T>, check: (T) -> Result<Unit, official.testing.TestFailure>) -> PropertyTest { Property.property(name, generator, check) }
-fn make_shrinking_property<T>(name: Str, generator: Generator<T>, check: (T) -> Result<Unit, official.testing.TestFailure>, shrink: (T) -> List<T>) -> PropertyTest { Property.property_with_shrink(name, generator, check, shrink) }
+fn run_doc_cases(tests: List<DocTest>, options: official.testing.TestOptions, policy: official.testing.CasePolicy, evaluate: (DocTest) -> Result<string, official.testing.TestFailure>) -> official.testing.CaseReport { DocTestApi.run_cases(tests, options, policy, evaluate) }
+fn fuzz<Input: Arbitrary>(name: string, check: (Input) -> Result<Unit, official.testing.TestFailure>) -> FuzzTarget { Fuzz.target(name, check) }
+fn make_property<T>(name: string, generator: Generator<T>, check: (T) -> Result<Unit, official.testing.TestFailure>) -> PropertyTest { Property.property(name, generator, check) }
+fn make_shrinking_property<T>(name: string, generator: Generator<T>, check: (T) -> Result<Unit, official.testing.TestFailure>, shrink: (T) -> List<T>) -> PropertyTest { Property.property_with_shrink(name, generator, check, shrink) }
 fn run_property(property_test: PropertyTest, options: PropertyOptions) -> PropertyReport { Property.run(property_test, options) }
 fn run_cases(property_test: PropertyTest, options: PropertyOptions, policy: official.testing.CasePolicy) -> official.testing.CaseReport { Property.run_cases(property_test, options, policy) }
-fn check_snapshot<T: Snapshot>(name: Str, value: T, policy: SnapshotPolicy) -> Result<Unit, official.testing.TestFailure> { SnapshotApi.assert_snapshot(name, value, policy) }
+fn check_snapshot<T: Snapshot>(name: string, value: T, policy: SnapshotPolicy) -> Result<Unit, official.testing.TestFailure> { SnapshotApi.assert_snapshot(name, value, policy) }
 "#;
 
 #[test]
@@ -160,7 +160,7 @@ fn property_shrinking_uses_the_generator_item_type() {
 fn doctest_runner_checks_the_evaluators_effects() {
     let source = CONSUMER.to_owned()
         + r#"
-fn evaluate(_: DocTest) -> Result<Str, official.testing.TestFailure> {
+fn evaluate(_: DocTest) -> Result<string, official.testing.TestFailure> {
   let _ = println("opened")
   Ok("")
 }
@@ -180,7 +180,7 @@ fn doctest_and_snapshot_require_explicit_arguments() {
     let missing = r#"use package(OfficialTesting).official.testing.doctest as DocTestApi
 use package(OfficialTesting).official.testing.snapshot as SnapshotApi
 fn bad_discover(paths: List<Path>) -> Result<List<DocTest>, official.testing.TestFailure> { DocTestApi.discover(paths) }
-fn bad_snapshot<T: Snapshot>(name: Str, value: T) -> Result<Unit, official.testing.TestFailure> { SnapshotApi.assert_snapshot(name, value) }
+fn bad_snapshot<T: Snapshot>(name: string, value: T) -> Result<Unit, official.testing.TestFailure> { SnapshotApi.assert_snapshot(name, value) }
 "#;
     assert!(!resolved_testing_report(missing));
 }

@@ -2022,7 +2022,7 @@
       "owner": "P50-encoding-portable-std-multi-layer-gap-001",
       "reason": "P50 encoding C1でbounded codec、typed binary pilot、CSV reader lifecycleへ収束",
       "changes": {
-        "signature_or_declaration": "fn write<T: BinaryEncode, W: Writer>(writer: &mut W, value: T, endian: Endian) -> Result<(), EncodeError> !{io}",
+        "signature_or_declaration": "fn write<T: BinaryEncode, W: Writer>(writer: &write W, value: T, endian: Endian) -> Result<(), EncodeError> !{io}",
         "effect_contract": "io",
         "spec_owner": "docs/spec/2-12-std-encode.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/encode.rs",
@@ -2173,7 +2173,7 @@
       "owner": "P50-network-official-package-multi-layer-gap-002",
       "reason": "P50 official.net C1でHTTP cursor、TLS resource、明示options、bounded metadata、target境界へ収束",
       "changes": {
-        "signature_or_declaration": "fn read_body(response: &mut Response, limit: UInt) -> Result<Bytes, HttpError> !{net, io.async}",
+        "signature_or_declaration": "fn read_body(response: &write Response, limit: UInt) -> Result<Bytes, HttpError> !{net, io.async}",
         "availability": "official-package",
         "public_tier": "official-package",
         "spec_owner": "docs/spec/4-12-official-net-package.md",
@@ -2422,7 +2422,7 @@
       "owner": "P50-system-process-cli-portable-std-multi-layer-gap-004",
       "reason": "C1でterminal型閉包、Child待機状態機械、完全署名、direct-native ABIを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn wait(child: &mut Child, deadline: Option<Deadline>) -> Result<ExitStatus, ProcessError> !{process, io.blocking}",
+        "signature_or_declaration": "fn wait(child: &write Child, deadline: Option<Deadline>) -> Result<ExitStatus, ProcessError> !{process, io.blocking}",
         "effect_contract": "process;io.blocking",
         "spec_owner": "docs/spec/2-10-std-system.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
@@ -2438,7 +2438,7 @@
       "owner": "P50-encoding-portable-std-multi-layer-gap-005",
       "reason": "P50 encoding C1/C2でtyped JSON stream、limits、unique encoder lifecycle、versioned ABIへ収束",
       "changes": {
-        "signature_or_declaration": "fn read<T: JsonDecode, R: Reader>(reader: &mut R, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<T, DecodeError> !{io}",
+        "signature_or_declaration": "fn read<T: JsonDecode, R: Reader>(reader: &write R, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<T, DecodeError> !{io}",
         "effect_contract": "io",
         "availability": "portable-std",
         "public_tier": "canonical",
@@ -2470,7 +2470,7 @@
       "owner": "P50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-001",
       "reason": "P50 GPU/GUI C1で独立runtime-profile artifact、型閉包、availability、resource/thread境界へ収束",
       "changes": {
-        "signature_or_declaration": "fn submit(device: &mut GpuDevice, commands: CommandBuffer) -> Result<Submission, GpuError> !{gpu}",
+        "signature_or_declaration": "fn submit(device: &write GpuDevice, commands: CommandBuffer) -> Result<Submission, GpuError> !{gpu}",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
         "spec_owner": "docs/spec/1-10-runtime-profiles-gpu-gui.md",
@@ -2777,7 +2777,7 @@
       "owner": "P50-network-runtime-profile-multi-layer-gap-001",
       "reason": "P50 profile.net C1で独立profile ABI、7型閉包、bounded/cancellation/ownership境界へ収束",
       "changes": {
-        "signature_or_declaration": "fn shutdown(stream: &mut TcpStream, direction: ShutdownDirection) -> Result<(), NetError> !{net}",
+        "signature_or_declaration": "fn shutdown(stream: &write TcpStream, direction: ShutdownDirection) -> Result<(), NetError> !{net}",
         "effect_contract": "net",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -2822,7 +2822,7 @@
       "owner": "P50-service-lifecycle-runtime-profile-multi-layer-gap-002",
       "reason": "P50 service lifecycle C1で明示options、単調shutdown状態機械、bounded supervisor、既存Deadline/AsyncStream再利用へ収束",
       "changes": {
-        "signature_or_declaration": "fn request_shutdown(controller: &mut ShutdownController, reason: ShutdownReason) -> Result<(), LifecycleError> !{io.async}",
+        "signature_or_declaration": "fn request_shutdown(controller: &write ShutdownController, reason: ShutdownReason) -> Result<(), LifecycleError> !{io.async}",
         "effect_contract": "io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -3054,8 +3054,8 @@
       "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-002",
       "reason": "C1で完全署名、direct-native ABI、ownership/effectを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn next_u64(rng: &mut Rng) -> UInt !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn next_u64(rng: &write Rng) -> UInt !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-18-std-crypto-identity.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/random_crypto_identity_catalog.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs",
@@ -3279,7 +3279,7 @@
       "owner": "P50-network-runtime-profile-multi-layer-gap-002",
       "reason": "P50 profile.net C1で2型閉包、明示引数、bounded I/Oとowner境界へ収束",
       "changes": {
-        "signature_or_declaration": "fn send_to(socket: &mut UdpSocket, bytes: Bytes, peer: SocketAddress, deadline: Option<Deadline>) -> Result<usize, NetError> !{net, io.async}",
+        "signature_or_declaration": "fn send_to(socket: &write UdpSocket, bytes: Bytes, peer: SocketAddress, deadline: Option<Deadline>) -> Result<usize, NetError> !{net, io.async}",
         "effect_contract": "net,io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -3370,8 +3370,8 @@
       "owner": "P50-io-filesystem-path-portable-std-multi-layer-gap-003",
       "reason": "P50 IO filesystem/path第3 slice C1でstream witness、partial I/O、所有権、target境界を固定",
       "changes": {
-        "signature_or_declaration": "fn read<R: Reader>(reader: &mut R, max_bytes: UInt) -> Result<Bytes, IoError> !{io, mut}",
-        "effect_contract": "io,mut",
+        "signature_or_declaration": "fn read<R: Reader>(reader: &write R, max_bytes: UInt) -> Result<Bytes, IoError> !{io, write}",
+        "effect_contract": "io,write",
         "spec_owner": "docs/spec/2-7-std-io.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
         "runtime_owner": "runtime/native/src/std_io_exports.c",
@@ -3581,7 +3581,7 @@
       "owner": "P50-service-lifecycle-runtime-profile-multi-layer-gap-002",
       "reason": "P50 service lifecycle C1で明示options、単調shutdown状態機械、bounded supervisor、既存Deadline/AsyncStream再利用へ収束",
       "changes": {
-        "signature_or_declaration": "fn begin_drain(controller: &mut ShutdownController, deadline: Deadline) -> Result<(), LifecycleError> !{io.async}",
+        "signature_or_declaration": "fn begin_drain(controller: &write ShutdownController, deadline: Deadline) -> Result<(), LifecycleError> !{io.async}",
         "effect_contract": "io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -3846,7 +3846,7 @@
       "owner": "P50-encoding-official-package-multi-layer-gap-001",
       "reason": "P50 encoding C1/C2で独立official package境界、型閉包、versioned ABIとfixture providerへ収束",
       "changes": {
-        "signature_or_declaration": "fn compress<R: Reader, W: Writer>(format: Compression, reader: &mut R, writer: &mut W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> !{io}",
+        "signature_or_declaration": "fn compress<R: Reader, W: Writer>(format: Compression, reader: &write R, writer: &write W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> !{io}",
         "effect_contract": "io",
         "availability": "official-package",
         "public_tier": "official-package",
@@ -3913,8 +3913,8 @@
       "owner": "P50-io-filesystem-path-portable-std-multi-layer-gap-003",
       "reason": "P50 IO filesystem/path第3 slice C1でstream witness、partial I/O、所有権、target境界を固定",
       "changes": {
-        "signature_or_declaration": "fn read_exact<R: Reader>(reader: &mut R, size: UInt) -> Result<Bytes, IoError> !{io, mut}",
-        "effect_contract": "io,mut",
+        "signature_or_declaration": "fn read_exact<R: Reader>(reader: &write R, size: UInt) -> Result<Bytes, IoError> !{io, write}",
+        "effect_contract": "io,write",
         "spec_owner": "docs/spec/2-7-std-io.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
         "runtime_owner": "runtime/native/src/std_io_exports.c",
@@ -4341,7 +4341,7 @@
       "owner": "P50-interop-platform-portable-std-multi-layer-gap-003",
       "reason": "P50 interop-platform C1でportable surface、native provider、世代付きborrow/loader leaseへ収束",
       "changes": {
-        "signature_or_declaration": "fn marshal<T: ForeignLayout>(value: &T, arena: &mut ForeignArena) -> Result<ForeignValue<T>, FfiError> !{ffi, unsafe}",
+        "signature_or_declaration": "fn marshal<T: ForeignLayout>(value: &T, arena: &write ForeignArena) -> Result<ForeignValue<T>, FfiError> !{ffi, unsafe}",
         "availability": "portable-surface-native-provider",
         "effect_contract": "ffi;unsafe",
         "spec_owner": "docs/spec/2-14-std-interop.md",
@@ -4503,7 +4503,7 @@
       "owner": "P50-encoding-official-package-multi-layer-gap-001",
       "reason": "P50 encoding C1/C2で独立official package境界、型閉包、versioned ABIとfixture providerへ収束",
       "changes": {
-        "signature_or_declaration": "fn create<W: Writer>(format: ArchiveFormat, writer: &mut W, entries: Iter<ArchiveEntry>, options: CreateOptions) -> Result<(), ArchiveError> !{io}",
+        "signature_or_declaration": "fn create<W: Writer>(format: ArchiveFormat, writer: &write W, entries: Iter<ArchiveEntry>, options: CreateOptions) -> Result<(), ArchiveError> !{io}",
         "effect_contract": "io",
         "availability": "official-package",
         "public_tier": "official-package",
@@ -5144,7 +5144,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-002",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn prepare<C: DbSession>(connection: &mut C, sql: Text) -> Result<Statement, DbError> !{db}",
+        "signature_or_declaration": "fn prepare<C: DbSession>(connection: &write C, sql: Text) -> Result<Statement, DbError> !{db}",
         "compatibility_status": "canonical-package-contract-p50-db-002",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -5165,7 +5165,7 @@
       "owner": "P50-service-lifecycle-runtime-profile-multi-layer-gap-003",
       "reason": "P50 service supervisor C1で明示options、typed stale-id failure、bounded registry/restart、terminal shutdownへ収束",
       "changes": {
-        "signature_or_declaration": "fn start_child(supervisor: &mut Supervisor, child: ChildSpec) -> Result<ChildId, SupervisorError> !{io.async}",
+        "signature_or_declaration": "fn start_child(supervisor: &write Supervisor, child: ChildSpec) -> Result<ChildId, SupervisorError> !{io.async}",
         "effect_contract": "io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -5230,7 +5230,7 @@
       "owner": "P50-encoding-official-package-multi-layer-gap-001",
       "reason": "P50 encoding C1/C2で独立official package境界、型閉包、versioned ABIとfixture providerへ収束",
       "changes": {
-        "signature_or_declaration": "fn decompress<R: Reader, W: Writer>(format: Compression, reader: &mut R, writer: &mut W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> !{io}",
+        "signature_or_declaration": "fn decompress<R: Reader, W: Writer>(format: Compression, reader: &write R, writer: &write W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> !{io}",
         "effect_contract": "io",
         "availability": "official-package",
         "public_tier": "official-package",
@@ -5264,8 +5264,8 @@
       "owner": "P50-io-filesystem-path-portable-std-multi-layer-gap-003",
       "reason": "P50 IO filesystem/path第3 slice C1でstream witness、partial I/O、所有権、target境界を固定",
       "changes": {
-        "signature_or_declaration": "fn flush<W: Writer>(writer: &mut W) -> Result<Unit, IoError> !{io, mut}",
-        "effect_contract": "io,mut",
+        "signature_or_declaration": "fn flush<W: Writer>(writer: &write W) -> Result<Unit, IoError> !{io, write}",
+        "effect_contract": "io,write",
         "spec_owner": "docs/spec/2-7-std-io.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
         "runtime_owner": "runtime/native/src/std_io_exports.c",
@@ -5473,8 +5473,8 @@
       "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-001",
       "reason": "C1で完全署名、direct-native ABI、ownership/effectを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn update(hasher: &mut Hasher, bytes: Bytes) -> Result<(), CryptoError> !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn update(hasher: &write Hasher, bytes: Bytes) -> Result<(), CryptoError> !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-18-std-crypto-identity.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/random_crypto_identity_catalog.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs",
@@ -5498,7 +5498,7 @@
       "owner": "P50-system-process-cli-portable-std-multi-layer-gap-004",
       "reason": "C1でterminal型閉包、Child待機状態機械、完全署名、direct-native ABIを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn try_wait(child: &mut Child) -> Result<Option<ExitStatus>, ProcessError> !{process}",
+        "signature_or_declaration": "fn try_wait(child: &write Child) -> Result<Option<ExitStatus>, ProcessError> !{process}",
         "effect_contract": "process",
         "spec_owner": "docs/spec/2-10-std-system.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
@@ -5642,8 +5642,8 @@
       "owner": "P50-text-portable-std-multi-layer-gap-003",
       "reason": "P50 text C1でUTF-8 streaming型閉包、UnicodeError統合、unique decoder ABIへ収束",
       "changes": {
-        "signature_or_declaration": "fn feed(decoder: &mut Utf8Decoder, bytes: Bytes) -> Result<Text, UnicodeError> !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn feed(decoder: &write Utf8Decoder, bytes: Bytes) -> Result<Text, UnicodeError> !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-3-std-text.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/text_catalog.rs",
         "runtime_owner": "runtime/src/lib.rs",
@@ -5851,8 +5851,8 @@
       "owner": "P50-io-filesystem-path-portable-std-multi-layer-gap-003",
       "reason": "P50 IO filesystem/path第3 slice C1でstream witness、partial I/O、所有権、target境界を固定",
       "changes": {
-        "signature_or_declaration": "fn write_all<W: Writer>(writer: &mut W, bytes: Bytes) -> Result<Unit, IoError> !{io, mut}",
-        "effect_contract": "io,mut",
+        "signature_or_declaration": "fn write_all<W: Writer>(writer: &write W, bytes: Bytes) -> Result<Unit, IoError> !{io, write}",
+        "effect_contract": "io,write",
         "spec_owner": "docs/spec/2-7-std-io.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
         "runtime_owner": "runtime/native/src/std_io_exports.c",
@@ -5926,7 +5926,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-002",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn next(rows: &mut RowStream) -> Result<Option<Row>, DbError> !{db, io.async}",
+        "signature_or_declaration": "fn next(rows: &write RowStream) -> Result<Option<Row>, DbError> !{db, io.async}",
         "compatibility_status": "canonical-package-contract-p50-db-002",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -6111,8 +6111,8 @@
       "owner": "P50-service-lifecycle-runtime-profile-multi-layer-gap-002",
       "reason": "P50 service lifecycle C1で明示options、単調shutdown状態機械、bounded supervisor、既存Deadline/AsyncStream再利用へ収束",
       "changes": {
-        "signature_or_declaration": "fn mark_ready(controller: &mut ShutdownController) -> Result<(), LifecycleError> !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn mark_ready(controller: &write ShutdownController) -> Result<(), LifecycleError> !{write}",
+        "effect_contract": "write",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
         "spec_owner": "docs/spec/1-11-runtime-profile-service.md",
@@ -6161,7 +6161,7 @@
       "owner": "P50-encoding-official-package-multi-layer-gap-001",
       "reason": "P50 encoding C1/C2で独立official package境界、型閉包、versioned ABIとfixture providerへ収束",
       "changes": {
-        "signature_or_declaration": "fn finish<W: Writer>(writer: MultipartWriter, output: &mut W) -> Result<(), MimeError> !{io}",
+        "signature_or_declaration": "fn finish<W: Writer>(writer: MultipartWriter, output: &write W) -> Result<(), MimeError> !{io}",
         "effect_contract": "io",
         "availability": "official-package",
         "public_tier": "official-package",
@@ -6399,7 +6399,7 @@
       "owner": "P50-encoding-official-package-multi-layer-gap-002",
       "reason": "P50 encoding C1/C2で独立official package境界、型閉包、versioned ABIとfixture providerへ収束",
       "changes": {
-        "signature_or_declaration": "fn next_part(reader: &mut MultipartReader) -> Result<Option<MimePartReader>, MimeError> !{io}",
+        "signature_or_declaration": "fn next_part(reader: &write MultipartReader) -> Result<Option<MimePartReader>, MimeError> !{io}",
         "effect_contract": "io",
         "availability": "official-package",
         "public_tier": "official-package",
@@ -6529,7 +6529,7 @@
       "owner": "P50-encoding-official-package-multi-layer-gap-001",
       "reason": "P50 encoding C1/C2で独立official package境界、型閉包、versioned ABIとfixture providerへ収束",
       "changes": {
-        "signature_or_declaration": "fn entries(reader: &mut ArchiveReader) -> Iter<Result<ArchiveEntryInfo, ArchiveError>> !{io}",
+        "signature_or_declaration": "fn entries(reader: &write ArchiveReader) -> Iter<Result<ArchiveEntryInfo, ArchiveError>> !{io}",
         "effect_contract": "io",
         "availability": "official-package",
         "public_tier": "official-package",
@@ -6580,7 +6580,7 @@
       "owner": "P50-time-portable-std-multi-layer-gap-002",
       "reason": "C1で未宣言default型を除去し、既存clock/cancellation/testing identityとowned Timerへ収束",
       "changes": {
-        "signature_or_declaration": "fn advance(clock: FakeClock, duration: Duration) -> Result<(), TimeError> !{mut}",
+        "signature_or_declaration": "fn advance(clock: FakeClock, duration: Duration) -> Result<(), TimeError> !{write}",
         "spec_owner": "docs/spec/2-5-std-time.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/time_catalog.rs",
         "runtime_owner": "runtime/src/time/portable.rs",
@@ -6882,7 +6882,7 @@
       "owner": "P50-embedded-host-runtime-profile-multi-layer-gap-001",
       "reason": "P50 host C1でruntime-profile artifact境界、型閉包、有限limitへ収束",
       "changes": {
-        "signature_or_declaration": "fn revoke(host: &mut Host, grant: CapabilityGrant) -> Result<(), HostError> !{host}",
+        "signature_or_declaration": "fn revoke(host: &write Host, grant: CapabilityGrant) -> Result<(), HostError> !{host}",
         "compatibility_status": "canonical-runtime-profile-contract-p50-host-001",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -7093,7 +7093,7 @@
       "owner": "P50-network-runtime-profile-multi-layer-gap-002",
       "reason": "P50 profile.net C1で2型閉包、明示引数、bounded I/Oとowner境界へ収束",
       "changes": {
-        "signature_or_declaration": "fn write(stream: &mut TcpStream, bytes: Bytes, cancellation: Cancellation) -> Result<usize, NetError> !{net, io.async}",
+        "signature_or_declaration": "fn write(stream: &write TcpStream, bytes: Bytes, cancellation: Cancellation) -> Result<usize, NetError> !{net, io.async}",
         "effect_contract": "net,io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -7110,7 +7110,7 @@
       "owner": "P50-network-runtime-profile-multi-layer-gap-001",
       "reason": "P50 profile.net C1で独立profile ABI、7型閉包、bounded/cancellation/ownership境界へ収束",
       "changes": {
-        "signature_or_declaration": "fn accept(listener: &mut TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> !{net, io.async}",
+        "signature_or_declaration": "fn accept(listener: &write TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> !{net, io.async}",
         "effect_contract": "net,io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -7389,7 +7389,7 @@
       "owner": "P50-encoding-portable-std-multi-layer-gap-005",
       "reason": "P50 encoding C1/C2でtyped JSON stream、limits、unique encoder lifecycle、versioned ABIへ収束",
       "changes": {
-        "signature_or_declaration": "fn write<T: JsonEncode, W: Writer>(writer: &mut W, value: T, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<(), EncodeError> !{io}",
+        "signature_or_declaration": "fn write<T: JsonEncode, W: Writer>(writer: &write W, value: T, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<(), EncodeError> !{io}",
         "effect_contract": "io",
         "availability": "portable-std",
         "public_tier": "canonical",
@@ -7503,7 +7503,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-003",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn rollback_to(transaction: &mut Transaction, savepoint: Savepoint) -> Result<(), DbError> !{db}",
+        "signature_or_declaration": "fn rollback_to(transaction: &write Transaction, savepoint: Savepoint) -> Result<(), DbError> !{db}",
         "compatibility_status": "canonical-package-contract-p50-db-003",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -7546,7 +7546,7 @@
       "owner": "P50-embedded-host-runtime-profile-multi-layer-gap-001",
       "reason": "P50 host C1でruntime-profile artifact境界、型閉包、有限limitへ収束",
       "changes": {
-        "signature_or_declaration": "fn request(host: &mut Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> !{host}",
+        "signature_or_declaration": "fn request(host: &write Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> !{host}",
         "compatibility_status": "canonical-runtime-profile-contract-p50-host-001",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -7768,8 +7768,8 @@
       "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-002",
       "reason": "C1で完全署名、direct-native ABI、ownership/effectを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn float(rng: &mut Rng) -> Float !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn float(rng: &write Rng) -> Float !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-18-std-crypto-identity.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/random_crypto_identity_catalog.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs",
@@ -7879,8 +7879,8 @@
       "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-003",
       "reason": "C1でdefault引数を明示引数へ補正し、generic ownership、secure entropy、deterministic stateを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn sample<T>(rng: &mut Rng, values: List<T>, count: USize) -> Result<List<T>, SampleError> !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn sample<T>(rng: &write Rng, values: List<T>, count: USize) -> Result<List<T>, SampleError> !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-18-std-crypto-identity.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/random_crypto_identity_catalog.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs",
@@ -7920,7 +7920,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-003",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn savepoint(transaction: &mut Transaction, name: Text) -> Result<Savepoint, DbError> !{db}",
+        "signature_or_declaration": "fn savepoint(transaction: &write Transaction, name: Text) -> Result<Savepoint, DbError> !{db}",
         "compatibility_status": "canonical-package-contract-p50-db-003",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -8162,7 +8162,7 @@
       "owner": "P50-encoding-portable-std-multi-layer-gap-003",
       "reason": "P50 encoding C1でCSV writer、hex codec、bounded typed JSON adapterへ収束",
       "changes": {
-        "signature_or_declaration": "fn write_record<W: Writer>(writer: &mut W, fields: Iter<Text>, options: CsvOptions = CsvOptions.default()) -> Result<(), EncodeError> !{io}",
+        "signature_or_declaration": "fn write_record<W: Writer>(writer: &write W, fields: Iter<Text>, options: CsvOptions = CsvOptions.default()) -> Result<(), EncodeError> !{io}",
         "effect_contract": "io",
         "spec_owner": "docs/spec/2-12-std-encode.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/encode.rs",
@@ -8197,7 +8197,7 @@
       "owner": "P50-interop-platform-runtime-profile-multi-layer-gap-002",
       "reason": "P50 platform C1で独立runtime-profile、generic descriptor ABI、owner回収、read-only capabilityへ収束",
       "changes": {
-        "signature_or_declaration": "fn invoke<T: PlatformHandle, U>(handle: &mut T, operation: PlatformOperation<U>) -> Result<U, PlatformError> !{platform}",
+        "signature_or_declaration": "fn invoke<T: PlatformHandle, U>(handle: &write T, operation: PlatformOperation<U>) -> Result<U, PlatformError> !{platform}",
         "compatibility_status": "canonical-runtime-profile-contract-p50-platform-002",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -8333,7 +8333,7 @@
       "owner": "P50-encoding-portable-std-multi-layer-gap-001",
       "reason": "P50 encoding C1でbounded codec、typed binary pilot、CSV reader lifecycleへ収束",
       "changes": {
-        "signature_or_declaration": "fn read<T: BinaryDecode, R: Reader>(reader: &mut R, endian: Endian) -> Result<T, DecodeError> !{io}",
+        "signature_or_declaration": "fn read<T: BinaryDecode, R: Reader>(reader: &write R, endian: Endian) -> Result<T, DecodeError> !{io}",
         "effect_contract": "io",
         "spec_owner": "docs/spec/2-12-std-encode.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/encode.rs",
@@ -8396,7 +8396,7 @@
       "owner": "P50-encoding-official-package-multi-layer-gap-001",
       "reason": "P50 encoding C1/C2で独立official package境界、型閉包、versioned ABIとfixture providerへ収束",
       "changes": {
-        "signature_or_declaration": "fn extract(reader: &mut ArchiveReader, destination: Path, policy: ExtractPolicy) -> Result<ExtractReport, ArchiveError> !{io}",
+        "signature_or_declaration": "fn extract(reader: &write ArchiveReader, destination: Path, policy: ExtractPolicy) -> Result<ExtractReport, ArchiveError> !{io}",
         "effect_contract": "io",
         "availability": "official-package",
         "public_tier": "official-package",
@@ -8545,7 +8545,7 @@
       "owner": "P50-encoding-portable-std-multi-layer-gap-001",
       "reason": "P50 encoding C1でbounded codec、typed binary pilot、CSV reader lifecycleへ収束",
       "changes": {
-        "signature_or_declaration": "fn read_record(reader: &mut CsvReader) -> Result<Option<List<Text>>, DecodeError> !{io}",
+        "signature_or_declaration": "fn read_record(reader: &write CsvReader) -> Result<Option<List<Text>>, DecodeError> !{io}",
         "effect_contract": "io",
         "spec_owner": "docs/spec/2-12-std-encode.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/encode.rs",
@@ -8672,7 +8672,7 @@
       "owner": "P50-observability-official-package-multi-layer-gap-002",
       "reason": "P50 official.observe C1で既存artifact互換拡張、histogram/trace/shutdown状態、carrier/callback、versioned ABIへ収束",
       "changes": {
-        "signature_or_declaration": "fn inject(context: TraceContext, carrier: &mut HeaderMap) -> Result<(), TraceError>",
+        "signature_or_declaration": "fn inject(context: TraceContext, carrier: &write HeaderMap) -> Result<(), TraceError>",
         "availability": "official-package",
         "public_tier": "official-package",
         "spec_owner": "docs/spec/4-13-official-observe-package.md",
@@ -8689,8 +8689,8 @@
       "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-002",
       "reason": "C1で完全署名、direct-native ABI、ownership/effectを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn int(rng: &mut Rng, range: Range<Int>) -> Result<Int, RangeError> !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn int(rng: &write Rng, range: Range<Int>) -> Result<Int, RangeError> !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-18-std-crypto-identity.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/random_crypto_identity_catalog.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs",
@@ -8782,7 +8782,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-001",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn apply(connection: &mut Connection, plan: MigrationPlan<T>, deadline: Deadline) -> Result<MigrationReport, MigrationError> !{db}",
+        "signature_or_declaration": "fn apply(connection: &write Connection, plan: MigrationPlan<T>, deadline: Deadline) -> Result<MigrationReport, MigrationError> !{db}",
         "compatibility_status": "canonical-package-contract-p50-db-001",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -8810,7 +8810,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-002",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn execute<C: DbSession>(connection: &mut C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> !{db, io.async}",
+        "signature_or_declaration": "fn execute<C: DbSession>(connection: &write C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> !{db, io.async}",
         "compatibility_status": "canonical-package-contract-p50-db-002",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -8832,7 +8832,7 @@
       "owner": "P50-network-runtime-profile-multi-layer-gap-001",
       "reason": "P50 profile.net C1で独立profile ABI、7型閉包、bounded/cancellation/ownership境界へ収束",
       "changes": {
-        "signature_or_declaration": "fn read(stream: &mut TcpStream, max_bytes: usize, cancellation: Cancellation) -> Result<Bytes, NetError> !{net, io.async}",
+        "signature_or_declaration": "fn read(stream: &write TcpStream, max_bytes: usize, cancellation: Cancellation) -> Result<Bytes, NetError> !{net, io.async}",
         "effect_contract": "net,io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -8881,7 +8881,7 @@
       "owner": "P50-service-lifecycle-runtime-profile-multi-layer-gap-001",
       "reason": "P50 service C1で独立runtime-profile、既存net型再利用、明示options、bounded body/route/server lifecycleへ収束",
       "changes": {
-        "signature_or_declaration": "fn read_body(request: &mut Request, limit: usize) -> Result<Bytes, ServiceError> !{io.async}",
+        "signature_or_declaration": "fn read_body(request: &write Request, limit: usize) -> Result<Bytes, ServiceError> !{io.async}",
         "effect_contract": "io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -9015,8 +9015,8 @@
       "owner": "P50-text-portable-std-test-only-001",
       "reason": "P50 text test-only C1で完全署名、TextBuilder/Bytes ownership、versioned ABIへ収束",
       "changes": {
-        "signature_or_declaration": "fn push_str(builder: &mut TextBuilder, text: Str) -> Unit !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn push_str(builder: &write TextBuilder, text: Str) -> Unit !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-3-std-text.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/text_catalog.rs",
         "runtime_owner": "runtime/src/lib.rs",
@@ -9238,7 +9238,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-002",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn query<C: DbSession>(connection: &mut C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> !{db, io.async}",
+        "signature_or_declaration": "fn query<C: DbSession>(connection: &write C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> !{db, io.async}",
         "compatibility_status": "canonical-package-contract-p50-db-002",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -9278,7 +9278,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-003",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn begin(connection: &mut Connection, options: TransactionOptions) -> Result<Transaction, DbError> !{db, io.async}",
+        "signature_or_declaration": "fn begin(connection: &write Connection, options: TransactionOptions) -> Result<Transaction, DbError> !{db, io.async}",
         "compatibility_status": "canonical-package-contract-p50-db-003",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -9367,8 +9367,8 @@
       "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-003",
       "reason": "C1でdefault引数を明示引数へ補正し、generic ownership、secure entropy、deterministic stateを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn split(rng: &mut Rng) -> Rng !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn split(rng: &write Rng) -> Rng !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-18-std-crypto-identity.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/random_crypto_identity_catalog.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs",
@@ -9425,8 +9425,8 @@
       "owner": "P50-io-filesystem-path-portable-std-multi-layer-gap-003",
       "reason": "P50 IO filesystem/path第3 slice C1でstream witness、partial I/O、所有権、target境界を固定",
       "changes": {
-        "signature_or_declaration": "fn write<W: Writer>(writer: &mut W, bytes: Bytes) -> Result<UInt, IoError> !{io, mut}",
-        "effect_contract": "io,mut",
+        "signature_or_declaration": "fn write<W: Writer>(writer: &write W, bytes: Bytes) -> Result<UInt, IoError> !{io, write}",
+        "effect_contract": "io,write",
         "spec_owner": "docs/spec/2-7-std-io.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
         "runtime_owner": "runtime/native/src/std_io_exports.c",
@@ -9545,7 +9545,7 @@
       "owner": "P50-system-process-cli-portable-std-multi-layer-gap-003",
       "reason": "C1でprocess型共有、4型閉包、完全署名、direct-native ABI、unique Child lifecycleを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn terminate(child: &mut Child, grace: Duration) -> Result<ExitStatus, ProcessError> !{process}",
+        "signature_or_declaration": "fn terminate(child: &write Child, grace: Duration) -> Result<ExitStatus, ProcessError> !{process}",
         "effect_contract": "process",
         "spec_owner": "docs/spec/2-10-std-system.md",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
@@ -9831,7 +9831,7 @@
       "owner": "P50-network-runtime-profile-multi-layer-gap-002",
       "reason": "P50 profile.net C1で2型閉包、明示引数、bounded I/Oとowner境界へ収束",
       "changes": {
-        "signature_or_declaration": "fn receive_from(socket: &mut UdpSocket, limit: usize, deadline: Option<Deadline>) -> Result<Datagram, NetError> !{net, io.async}",
+        "signature_or_declaration": "fn receive_from(socket: &write UdpSocket, limit: usize, deadline: Option<Deadline>) -> Result<Datagram, NetError> !{net, io.async}",
         "effect_contract": "net,io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -9948,7 +9948,7 @@
       "owner": "P50-service-lifecycle-runtime-profile-multi-layer-gap-003",
       "reason": "P50 service supervisor C1で明示options、typed stale-id failure、bounded registry/restart、terminal shutdownへ収束",
       "changes": {
-        "signature_or_declaration": "fn stop_child(supervisor: &mut Supervisor, child: ChildId, deadline: Deadline) -> Result<(), SupervisorError> !{io.async}",
+        "signature_or_declaration": "fn stop_child(supervisor: &write Supervisor, child: ChildId, deadline: Deadline) -> Result<(), SupervisorError> !{io.async}",
         "effect_contract": "io.async",
         "availability": "runtime-profile",
         "public_tier": "runtime-profile",
@@ -10039,7 +10039,7 @@
       "owner": "P50-database-official-package-multi-layer-gap-003",
       "reason": "P50 DB C1でofficial package境界、型閉包、明示artifact activationへ収束",
       "changes": {
-        "signature_or_declaration": "fn with_transaction<T>(connection: &mut Connection, options: TransactionOptions, run: (Transaction) -> Result<T, DbError>) -> Result<T, DbError> !{db, io.async}",
+        "signature_or_declaration": "fn with_transaction<T>(connection: &write Connection, options: TransactionOptions, run: (Transaction) -> Result<T, DbError>) -> Result<T, DbError> !{db, io.async}",
         "compatibility_status": "canonical-package-contract-p50-db-003",
         "implementation_maturity": "contract-reopen-in-progress",
         "test_maturity": "contract-test-added"
@@ -10138,7 +10138,7 @@
       "owner": "P50-encoding-official-package-multi-layer-gap-002",
       "reason": "P50 encoding C1/C2で独立official package境界、型閉包、versioned ABIとfixture providerへ収束",
       "changes": {
-        "signature_or_declaration": "fn write_part<W: Writer>(writer: &mut MultipartWriter, output: &mut W, part: MimePart, limits: MultipartLimits) -> Result<(), MimeError> !{io}",
+        "signature_or_declaration": "fn write_part<W: Writer>(writer: &write MultipartWriter, output: &write W, part: MimePart, limits: MultipartLimits) -> Result<(), MimeError> !{io}",
         "effect_contract": "io",
         "availability": "official-package",
         "public_tier": "official-package",
@@ -10172,8 +10172,8 @@
       "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-003",
       "reason": "C1でdefault引数を明示引数へ補正し、generic ownership、secure entropy、deterministic stateを正準契約へ収束",
       "changes": {
-        "signature_or_declaration": "fn shuffle<T>(rng: &mut Rng, values: &mut Vec<T>) -> () !{mut}",
-        "effect_contract": "mut",
+        "signature_or_declaration": "fn shuffle<T>(rng: &write Rng, values: &write Vec<T>) -> () !{write}",
+        "effect_contract": "write",
         "spec_owner": "docs/spec/2-18-std-crypto-identity.md",
         "frontend_owner": "compiler/contracts/src/stdlib/v3/random_crypto_identity_catalog.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs",

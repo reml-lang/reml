@@ -242,7 +242,7 @@ fn power_binds_before_the_leading_minus_of_an_unparenthesized_base() {
     }
 
     let parse_body = |body| {
-        let source = format!("fn probe(value: Int) -> Int = {body}");
+        let source = format!("fn probe(value: int) -> int = {body}");
         let parsed = super::super::ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),

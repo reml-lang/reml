@@ -5,12 +5,12 @@ use std.parse as Parse
 use std.tools.test as Test
 
 type Expr =
-  | Int(Int)
+  | Int(int)
   | Add(Expr, Expr)
 
 type Ast = {
   root: Expr,
-  source_kind: Str,
+  source_kind: string,
 }
 
 fn parser() -> Parser<Ast> {
@@ -20,7 +20,7 @@ fn parser() -> Parser<Ast> {
   })
 }
 
-fn passed(result: Result<Unit, Diagnostic>) -> Bool {
+fn passed(result: Result<Unit, Diagnostic>) -> bool {
   match result with
     | Ok(_) -> true
     | Err(error) -> {
@@ -54,7 +54,7 @@ fn check_parser() -> Result<Unit, Diagnostic> {
   Test.test_parser(parser(), cases)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let scalar_ok = passed(Test.assert_eq(42, 42))
   let adt_ok = passed(Test.assert_eq(Add(Int(1), Int(2)), Add(Int(1), Int(2))))
   let record_ok = passed(Test.assert_eq(

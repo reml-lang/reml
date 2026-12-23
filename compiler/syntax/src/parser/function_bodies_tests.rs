@@ -226,7 +226,7 @@ fn function_body_parser_preserves_statement_order_fields_and_error_spans() {
         "{x::new::then= 1;}",
         "{defer x= 1;expect 1;require 値;}",
         "{defer 1}",
-        "{let x:Int=1}",
+        "{let x:int=1}",
         "{let f()=1}",
         "{",
         "{let",
@@ -278,7 +278,7 @@ fn function_body_ast_preserves_assignment_target_spans() {
         "{1}",
         "{let x=1;var y=2;x.new.then= 1;}",
         "{defer x::new= 1;expect 1;require 値;}",
-        "{let x:Int=1}",
+        "{let x:int=1}",
     ] {
         let tokens = token_stream(input);
         let expected = outcome(input, &tokens, true);
@@ -304,7 +304,7 @@ fn recursive_function_bodies_match_legacy_on_fixed_stack_and_in_benchmarks() {
                     assert_eq!(outcome(&input, &tokens, false), expected);
                 }
             }
-            let input = "{let x:Int=1;var y=2;x.new.then= 1;defer x= 1;expect 1;require y;}";
+            let input = "{let x:int=1;var y=2;x.new.then= 1;defer x= 1;expect 1;require y;}";
             let tokens = token_stream(input);
             let expected = outcome(input, &tokens, true);
             assert!(expected.0);

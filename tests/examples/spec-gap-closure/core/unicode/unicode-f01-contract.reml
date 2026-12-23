@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Unicode.F01
 
 use builtin.std.text.unicode
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[unicode-f01] start")
   let _ = println("[unicode-f01] expect type mismatch at std.text.unicode.eq_bytes(1, \"x\")")
   let _ = std.text.unicode.eq_bytes(1, "x")

@@ -1,9 +1,9 @@
 module Examples.Interpreter.Recursion
 
-fn sum_to(value: Int64) -> Int64 {
+fn sum_to(value: i64) -> i64 {
   if value == 0 then 0 else value + sum_to(value - 1)
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   sum_to(10)
 }

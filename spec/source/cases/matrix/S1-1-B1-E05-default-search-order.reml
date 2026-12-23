@@ -5,6 +5,6 @@ use package.Parent.ParentSymbol
 use package.Root.RootSymbol
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

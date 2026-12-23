@@ -8,7 +8,7 @@ pub type ActorId
 pub type ActorRef<T>
 
 pub type TransportHandle = {
-  name: Str,
+  name: string,
   codec: Codec<Bytes, Bytes>,
   secure: TransportSecurity,
   metrics: TransportMetrics,
@@ -20,4 +20,4 @@ fn register_transport(system: &ActorSystem, transport: TransportHandle)
 fn route(system: &ActorSystem, node: NodeId, actor: ActorId)
   -> Result<ActorRef<Bytes>, AsyncError>                                // `effect {io.async}`
 
-pub enum TransportSecurity = None | TLS { alpn: Str, pin: Option<Bytes> }
+pub enum TransportSecurity = None | TLS { alpn: string, pin: Option<Bytes> }

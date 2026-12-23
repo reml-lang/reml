@@ -3,13 +3,13 @@ module Spec.Language.Chapter2.Parser.Recover
 use std.parse as Parse
 use std.errors
 
-fn statement() -> Parse.Parser<Int> {
+fn statement() -> Parse.Parser<int> {
   Parse.and_then(Parse.expect_keyword("let"), Parse.expect_ident())
 }
 
-fn main() -> Str {
+fn main() -> string {
   let source = "let = 1"
   match Parse.run_with_recovery(statement(), source) with
-    Err(diag) -> diag.to_json()
-    Ok(_) -> "unexpected-ok"
+    | Err(diag) -> diag.to_json()
+    | Ok(_) -> "unexpected-ok"
 }

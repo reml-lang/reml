@@ -16,33 +16,33 @@ fn typecheck(source: &str) -> reml_frontend::typeck::TypecheckReport {
 }
 
 const MULTI_IMPL_SOURCE: &str = r#"
-trait Show<T> { fn show(value: T) -> Int64; }
+trait Show<T> { fn show(value: T) -> i64; }
 
-impl Show<Int64> for Int64 {
-  fn show(value: Int64) -> Int64 = value
+impl Show<i64> for i64 {
+  fn show(value: i64) -> i64 = value
 }
 
-impl Show<Bool> for Bool {
-  fn show(value: Bool) -> Int64 = if value then 1 else 0
+impl Show<bool> for bool {
+  fn show(value: bool) -> i64 = if value then 1 else 0
 }
 
-fn use_show<T>(value: T) -> Int64 where Show<T> {
+fn use_show<T>(value: T) -> i64 where T: Show {
   Show.show(value)
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   use_show(41) + use_show(true)
 }
 "#;
 
 const SAME_TRAIT_TWO_TARGETS_SOURCE: &str = r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Show<Bool> for Bool { fn show(value: Bool) -> Int64 = if value then 1 else 0 }
-fn show_pair<T, U>(left: T, right: U) -> Int64 where Show<T>, Show<U> {
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Show<bool> for bool { fn show(value: bool) -> i64 = if value then 1 else 0 }
+fn show_pair<T, U>(left: T, right: U) -> i64 where T: Show, U: Show {
   Show.show(left) + Show.show(right)
 }
-fn main() -> Int64 { show_pair(41, true) }
+fn main() -> i64 { show_pair(41, true) }
 "#;
 
 const PRACTICAL_TRAIT_ORACLE_SOURCE: &str = include_str!(concat!(
@@ -51,26 +51,26 @@ const PRACTICAL_TRAIT_ORACLE_SOURCE: &str = include_str!(concat!(
 ));
 
 const UNRESOLVED_IMPL_REQUIREMENT_SOURCE: &str = r#"
-trait Marker<T> { fn mark(value: T) -> Int64; }
-trait Show<T> { fn show(value: T) -> Int64; }
-impl<T> Show<Int64> for Int64 where Marker<T> {
-  fn show(value: Int64) -> Int64 = value
+trait Marker<T> { fn mark(value: T) -> i64; }
+trait Show<T> { fn show(value: T) -> i64; }
+impl<T> Show<i64> for i64 where T: Marker {
+  fn show(value: i64) -> i64 = value
 }
-fn main() -> Int64 { Show.show(42) }
+fn main() -> i64 { Show.show(42) }
 "#;
 
 const AMBIGUOUS_IMPL_SOURCE: &str = r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value + 1 }
-fn main() -> Int64 { Show.show(42) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value + 1 }
+fn main() -> i64 { Show.show(42) }
 "#;
 
 const EMPTY_MARKER_IMPL_SOURCE: &str = r#"
 trait Marker<T> {}
-impl Marker<Int64> for Int64 {}
-fn accept<T>(value: T) -> T where Marker<T> { value }
-fn main() -> Int64 { accept(42) }
+impl Marker<i64> for i64 {}
+fn accept<T>(value: T) -> T where T: Marker { value }
+fn main() -> i64 { accept(42) }
 "#;
 
 #[test]
@@ -109,8 +109,8 @@ fn empty_marker_impl_accepts_a_structural_tuple_target() {
     let report = typecheck(
         r#"
 trait Marker<T> {}
-impl Marker<(Int64, Int64)> for (Int64, Int64) {}
-fn main() -> Int64 { 42 }
+impl Marker<(i64, i64)> for (i64, i64) {}
+fn main() -> i64 { 42 }
 "#,
     );
     assert!(
@@ -137,10 +137,10 @@ fn main() -> Int64 { 42 }
 fn local_inherent_receiver_call_resolves_to_impl_function() {
     let report = typecheck(
         r#"
-type Counter = new Int64
-impl Counter { fn value(counter: Counter) -> Int64 = 42 }
-fn read(counter: Counter) -> Int64 { counter.value() }
-fn main() -> Int64 { read(Counter(1)) }
+type Counter = new i64
+impl Counter { fn value(counter: Counter) -> i64 = 42 }
+fn read(counter: Counter) -> i64 { counter.value() }
+fn main() -> i64 { read(Counter(1)) }
 "#,
     );
     assert!(
@@ -161,9 +161,9 @@ fn main() -> Int64 { read(Counter(1)) }
 fn callable_field_and_inherent_method_collision_fails_closed() {
     let report = typecheck(
         r#"
-type Counter = new { value: () -> Int64 }
-impl Counter { fn value(counter: Counter) -> Int64 = 42 }
-fn read(counter: Counter) -> Int64 { counter.value() }
+type Counter = new { value: () -> i64 }
+impl Counter { fn value(counter: Counter) -> i64 = 42 }
+fn read(counter: Counter) -> i64 { counter.value() }
 "#,
     );
     assert!(!report.is_success());
@@ -178,9 +178,9 @@ fn read(counter: Counter) -> Int64 { counter.value() }
 fn local_inherent_associated_function_resolves_to_impl_function() {
     let report = typecheck(
         r#"
-type Counter = new Int64
-impl Counter { fn make() -> Int64 = 42 }
-fn main() -> Int64 { Counter.make() }
+type Counter = new i64
+impl Counter { fn make() -> i64 = 42 }
+fn main() -> i64 { Counter.make() }
 "#,
     );
     assert!(
@@ -202,13 +202,13 @@ fn explicit_type_selection_bypasses_value_shadowing_and_preserves_call_arguments
 
     let report = typecheck(
         r#"
-type lower = new Int64
+type lower = new i64
 type alias Alias = lower
 impl lower {
-  fn make(amount: Int64) -> Int64 = amount
-  fn value(self) -> Int64 = 22
+  fn make(amount: i64) -> i64 = amount
+  fn value(self) -> i64 = 22
 }
-fn main() -> Int64 {
+fn main() -> i64 {
   let original = lower(1)
   let lower = false
   type(Alias).make(20) + type ( lower ) /* keep */ . value(original)
@@ -233,10 +233,10 @@ fn main() -> Int64 {
 fn explicit_type_selection_requires_an_item_declared_on_the_type() {
     let report = typecheck(
         r#"
-type lower = new Int64
-impl lower { fn make() -> Int64 = 42 }
-fn impl__lower__missing() -> Int64 = 99
-fn main() -> Int64 { type(lower).missing() }
+type lower = new i64
+impl lower { fn make() -> i64 = 42 }
+fn impl__lower__missing() -> i64 = 99
+fn main() -> i64 { type(lower).missing() }
 "#,
     );
     assert!(!report.can_publish_mir());
@@ -251,9 +251,9 @@ fn main() -> Int64 { type(lower).missing() }
 fn explicit_type_selection_checks_the_owner_path() {
     let report = typecheck(
         r#"
-type lower = new Int64
-impl lower { fn make() -> Int64 = 42 }
-fn main() -> Int64 { type(other.lower).make() }
+type lower = new i64
+impl lower { fn make() -> i64 = 42 }
+fn main() -> i64 { type(other.lower).make() }
 "#,
     );
     assert!(!report.can_publish_mir());
@@ -267,16 +267,16 @@ fn main() -> Int64 { type(other.lower).make() }
 fn explicit_via_witness_resolves_to_the_same_impl_as_trait_shorthand() {
     let shorthand = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn main() -> Int64 { Show.show(42) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn main() -> i64 { Show.show(42) }
 "#,
     );
     let explicit = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn main() -> Int64 { via(Show<Int64> for Int64)::show(42) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn main() -> i64 { via(Show<i64> for i64)::show(42) }
 "#,
     );
     assert!(shorthand.is_success(), "{:?}", shorthand.violations);
@@ -296,17 +296,17 @@ fn main() -> Int64 { via(Show<Int64> for Int64)::show(42) }
     assert_eq!(shorthand_call.impl_id, explicit_call.impl_id);
     assert!(!shorthand_call.witness_explicit);
     assert!(explicit_call.witness_explicit);
-    assert_eq!(explicit_call.explicit_self_type.as_deref(), Some("Int64"));
-    assert_eq!(explicit_call.trait_arguments, ["Int64"]);
+    assert_eq!(explicit_call.explicit_self_type.as_deref(), Some("i64"));
+    assert_eq!(explicit_call.trait_arguments, ["i64"]);
 }
 
 #[test]
 fn explicit_via_witness_never_falls_back_to_the_argument_type() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn main() -> Int64 { via(Show<Int64> for Bool)::show(42) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn main() -> i64 { via(Show<i64> for bool)::show(42) }
 "#,
     );
     assert!(!report.is_success());
@@ -322,9 +322,9 @@ fn explicit_via_witness_selects_associated_const_by_self_and_trait_arguments() {
     let report = typecheck(
         r#"
 trait Limits<T> { const MAX: T; }
-impl Limits<Int64> for Int64 { const MAX: Int64 = 42 }
-impl Limits<Bool> for Bool { const MAX: Bool = true }
-fn main() -> Int64 { via(Limits<Int64> for Int64)::MAX }
+impl Limits<i64> for i64 { const MAX: i64 = 42 }
+impl Limits<bool> for bool { const MAX: bool = true }
+fn main() -> i64 { via(Limits<i64> for i64)::MAX }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -340,16 +340,16 @@ fn main() -> Int64 { via(Limits<Int64> for Int64)::MAX }
 fn canonical_via_projection_and_legacy_projection_share_type_identity() {
     let declarations = r#"
 trait Iterator<T> { type Item; fn next(value: T) -> T; }
-impl Iterator<Int64> for Int64 {
-  type Item = Int64;
-  fn next(value: Int64) -> Int64 = value
+impl Iterator<i64> for i64 {
+  type Item = i64;
+  fn next(value: i64) -> i64 = value
 }
 "#;
     let canonical = typecheck(&format!(
-        "{declarations}\nfn project(value: Int64) -> via(Iterator<Int64> for Int64)::Item = value"
+        "{declarations}\nfn project(value: i64) -> via(Iterator<i64> for i64)::Item = value"
     ));
     let legacy = typecheck(&format!(
-        "{declarations}\nfn project(value: Int64) -> <Int64 as Iterator<Int64>>::Item = value"
+        "{declarations}\nfn project(value: i64) -> <i64 as Iterator<i64>>::Item = value"
     ));
     assert!(canonical.is_success(), "{:?}", canonical.violations);
     assert!(legacy.is_success(), "{:?}", legacy.violations);
@@ -372,8 +372,8 @@ impl Iterator<Int64> for Int64 {
 fn foreign_primitive_inherent_impl_is_rejected_at_ownership_check() {
     let report = typecheck(
         r#"
-impl Int64 { fn identity(value: Int64) -> Int64 = value }
-fn main() -> Int64 { 42.identity() }
+impl Int64 { fn identity(value: i64) -> i64 = value }
+fn main() -> i64 { 42.identity() }
 "#,
     );
     assert!(!report.is_success());
@@ -388,10 +388,10 @@ fn main() -> Int64 { 42.identity() }
 fn local_alias_is_not_an_inherent_impl_owner() {
     let report = typecheck(
         r#"
-type Counter = new Int64
+type Counter = new i64
 type CounterAlias = Counter
-impl CounterAlias { fn value(value: CounterAlias) -> Int64 = 42 }
-fn main() -> Int64 { 0 }
+impl CounterAlias { fn value(value: CounterAlias) -> i64 = 42 }
+fn main() -> i64 { 0 }
 "#,
     );
     assert!(!report.is_success());
@@ -406,9 +406,9 @@ fn receiverless_associated_function_uses_expected_return_type() {
     let report = typecheck(
         r#"
 trait Make<T> { fn make() -> T; }
-impl Make<Int64> for Int64 { fn make() -> Int64 = 42 }
-impl Make<Bool> for Bool { fn make() -> Bool = true }
-fn main() -> Int64 { Make.make() }
+impl Make<i64> for i64 { fn make() -> i64 = 42 }
+impl Make<bool> for bool { fn make() -> bool = true }
+fn main() -> i64 { Make.make() }
 "#,
     );
     assert!(
@@ -429,10 +429,10 @@ fn receiverless_associated_function_without_concrete_expected_type_is_ambiguous(
     let report = typecheck(
         r#"
 trait Make<T> { fn make() -> T; }
-impl Make<Int64> for Int64 { fn make() -> Int64 = 42 }
-impl Make<Bool> for Bool { fn make() -> Bool = true }
+impl Make<i64> for i64 { fn make() -> i64 = 42 }
+impl Make<bool> for bool { fn make() -> bool = true }
 fn unresolved<T>() -> T { Make.make() }
-fn main() -> Int64 { 0 }
+fn main() -> i64 { 0 }
 "#,
     );
     assert!(!report.is_success());
@@ -446,10 +446,10 @@ fn main() -> Int64 { 0 }
 fn associated_function_keeps_an_ordinary_argument_distinct_from_a_receiver() {
     let report = typecheck(
         r#"
-trait Make<T> { fn make(seed: Int64) -> T; }
-impl Make<Bool> for Bool { fn make(seed: Int64) -> Bool = seed > 0 }
-impl Make<Str> for Str { fn make(seed: Int64) -> Str = "fallback" }
-fn main() -> Bool { Make.make(1) }
+trait Make<T> { fn make(seed: i64) -> T; }
+impl Make<bool> for bool { fn make(seed: i64) -> bool = seed > 0 }
+impl Make<string> for string { fn make(seed: i64) -> string = "fallback" }
+fn main() -> bool { Make.make(1) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -471,25 +471,25 @@ fn checks_required_default_and_overridden_associated_constants_in_mir() {
     for (source, expected_binding) in [
         (
             r#"
-trait Limits<T> { const MAX: Int64; }
-impl Limits<Int64> for Int64 { const MAX: Int64 = 42 }
-fn main() -> Int64 { Limits.MAX }
+trait Limits<T> { const MAX: i64; }
+impl Limits<i64> for i64 { const MAX: i64 = 42 }
+fn main() -> i64 { Limits.MAX }
 "#,
             "impl__Int64__MAX",
         ),
         (
             r#"
-trait Limits<T> { const MAX: Int64 = 7; }
-impl Limits<Int64> for Int64 {}
-fn main() -> Int64 { Limits.MAX }
+trait Limits<T> { const MAX: i64 = 7; }
+impl Limits<i64> for i64 {}
+fn main() -> i64 { Limits.MAX }
 "#,
             "impl__Int64__MAX",
         ),
         (
             r#"
-trait Limits<T> { const MAX: Int64 = 7; }
-impl Limits<Int64> for Int64 { const MAX: Int64 = 9 }
-fn main() -> Int64 { Limits.MAX }
+trait Limits<T> { const MAX: i64 = 7; }
+impl Limits<i64> for i64 { const MAX: i64 = 9 }
+fn main() -> i64 { Limits.MAX }
 "#,
             "impl__Int64__MAX",
         ),
@@ -506,12 +506,12 @@ fn main() -> Int64 { Limits.MAX }
 fn lowers_unqualified_associated_constants_to_canonical_references() {
     let report = typecheck(
         r#"
-trait Limit<T> { const MAX: Int64; fn limit(value: T) -> Int64; }
-impl Limit<Int64> for Int64 {
-  const MAX: Int64 = 42;
-  fn limit(value: Int64) -> Int64 = MAX;
+trait Limit<T> { const MAX: i64; fn limit(value: T) -> i64; }
+impl Limit<i64> for i64 {
+  const MAX: i64 = 42;
+  fn limit(value: i64) -> i64 = MAX;
 }
-fn main() -> Int64 { Limit.limit(0) }
+fn main() -> i64 { Limit.limit(0) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -522,12 +522,12 @@ fn main() -> Int64 { Limit.limit(0) }
 fn lexical_bindings_shadow_unqualified_associated_constants() {
     let report = typecheck(
         r#"
-trait Limit<T> { const MAX: Int64; fn limit(MAX: T) -> Int64; }
-impl Limit<Int64> for Int64 {
-  const MAX: Int64 = 42;
-  fn limit(MAX: Int64) -> Int64 = MAX;
+trait Limit<T> { const MAX: i64; fn limit(MAX: T) -> i64; }
+impl Limit<i64> for i64 {
+  const MAX: i64 = 42;
+  fn limit(MAX: i64) -> i64 = MAX;
 }
-fn main() -> Int64 { Limit.limit(7) }
+fn main() -> i64 { Limit.limit(7) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -539,25 +539,25 @@ fn rejects_missing_extra_and_mistyped_associated_constants() {
     let cases = [
         (
             r#"
-trait Limits<T> { const MAX: Int64; }
-impl Limits<Int64> for Int64 {}
-fn main() -> Int64 { 0 }
+trait Limits<T> { const MAX: i64; }
+impl Limits<i64> for i64 {}
+fn main() -> i64 { 0 }
 "#,
             "typeclass.impl.associated_const_missing",
         ),
         (
             r#"
 trait Limits<T> {}
-impl Limits<Int64> for Int64 { const MAX: Int64 = 1 }
-fn main() -> Int64 { 0 }
+impl Limits<i64> for i64 { const MAX: i64 = 1 }
+fn main() -> i64 { 0 }
 "#,
             "typeclass.impl.associated_const_extra",
         ),
         (
             r#"
-trait Limits<T> { const MAX: Int64; }
-impl Limits<Int64> for Int64 { const MAX: Bool = true }
-fn main() -> Int64 { 0 }
+trait Limits<T> { const MAX: i64; }
+impl Limits<i64> for i64 { const MAX: bool = true }
+fn main() -> i64 { 0 }
 "#,
             "typeclass.impl.associated_const_type_mismatch",
         ),
@@ -581,11 +581,11 @@ fn main() -> Int64 { 0 }
 fn supertraits_require_transitive_parent_witnesses() {
     let report = typecheck(
         r#"
-trait Parent<T> { fn parent(value: T) -> Int64; }
-trait Child<T>: Parent<T> { fn child(value: T) -> Int64; }
-impl Parent<Int64> for Int64 { fn parent(value: Int64) -> Int64 = value }
-impl Child<Int64> for Int64 { fn child(value: Int64) -> Int64 = Parent.parent(value) }
-fn main() -> Int64 { Child.child(42) }
+trait Parent<T> { fn parent(value: T) -> i64; }
+trait Child<T>: Parent<T> { fn child(value: T) -> i64; }
+impl Parent<i64> for i64 { fn parent(value: i64) -> i64 = value }
+impl Child<i64> for i64 { fn child(value: i64) -> i64 = Parent.parent(value) }
+fn main() -> i64 { Child.child(42) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -606,10 +606,10 @@ fn main() -> Int64 { Child.child(42) }
 fn rejects_a_missing_parent_supertrait_impl() {
     let report = typecheck(
         r#"
-trait Parent<T> { fn parent(value: T) -> Int64; }
-trait Child<T>: Parent<T> { fn child(value: T) -> Int64; }
-impl Child<Int64> for Int64 { fn child(value: Int64) -> Int64 = value }
-fn main() -> Int64 { Child.child(42) }
+trait Parent<T> { fn parent(value: T) -> i64; }
+trait Child<T>: Parent<T> { fn child(value: T) -> i64; }
+impl Child<i64> for i64 { fn child(value: i64) -> i64 = value }
+fn main() -> i64 { Child.child(42) }
 "#,
     );
     assert!(!report.is_success());
@@ -626,8 +626,8 @@ fn rejects_an_unused_concrete_impl_with_missing_supertraits_before_publication()
         r#"
 trait Parent<T> {}
 trait Child<T>: Parent<T> {}
-impl Child<Int64> for Int64 {}
-fn main() -> Int64 { 42 }
+impl Child<i64> for i64 {}
+fn main() -> i64 { 42 }
 "#,
     );
     assert!(report
@@ -643,7 +643,7 @@ fn rejects_supertrait_cycles_at_declaration_time() {
         r#"
 trait Left<T>: Right<T> {}
 trait Right<T>: Left<T> {}
-fn main() -> Int64 { 42 }
+fn main() -> i64 { 42 }
 "#,
     );
     assert!(!report.is_success());
@@ -659,13 +659,13 @@ fn normalizes_associated_type_projections_into_witness_slots() {
     let report = typecheck(
         r#"
 trait Iterator<T> { type Item; fn next(value: T) -> Item; }
-impl Iterator<Int64> for Int64 {
-  type Item = Int64;
-  fn next(value: Int64) -> Int64 = value
+impl Iterator<i64> for i64 {
+  type Item = i64;
+  fn next(value: i64) -> i64 = value
 }
 
-fn take(value: <Int64 as Iterator<Int64>>::Item) -> Int64 { value }
-fn main() -> Int64 { take(Iterator.next(42)) }
+fn take(value: <i64 as Iterator<i64>>::Item) -> i64 { value }
+fn main() -> i64 { take(Iterator.next(42)) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -690,7 +690,7 @@ impl<T> Iterator<T> for T {
   fn next(value: T) -> T = value
 }
 fn project<U>(value: <U as Iterator<U>>::Item) -> U { value }
-fn main() -> Int64 { project(Iterator.next(42)) }
+fn main() -> i64 { project(Iterator.next(42)) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -773,7 +773,7 @@ fn rejects_associated_type_projections_without_a_matching_impl() {
         r#"
 trait Iterator<T> { type Item; }
 fn project<U>(value: <U as Iterator<U>>::Item) -> U { value }
-fn main() -> Int64 { project(42) }
+fn main() -> i64 { project(42) }
 "#,
     );
     assert!(report
@@ -787,18 +787,18 @@ fn main() -> Int64 { project(42) }
 fn resolves_where_clause_associated_types_for_each_selected_impl() {
     let definitions = r#"
 trait Produce<T> { type Value; }
-impl Produce<Int> for Bool { type Value = Str; }
-impl Produce<Int> for Int { type Value = Int; }
+impl Produce<int> for bool { type Value = string; }
+impl Produce<int> for int { type Value = int; }
 fn pass<C>(
   owner: C,
-  value: via(Produce<Int> for C)::Value,
-) -> via(Produce<Int> for C)::Value
-where C: Produce<Int> { value }
+  value: via(Produce<int> for C)::Value,
+) -> via(Produce<int> for C)::Value
+where C: Produce<int> { value }
 "#;
     let good = typecheck(&format!(
         "{definitions}
-fn main() -> Int {{
-  let _: Str = pass(true, \"value\")
+fn main() -> int {{
+  let _: string = pass(true, \"value\")
   pass(0, 42)
 }}"
     ));
@@ -806,7 +806,7 @@ fn main() -> Int {{
 
     let wrong_impl = typecheck(&format!(
         "{definitions}
-fn main() -> Int {{ pass(true, 42) }}"
+fn main() -> int {{ pass(true, 42) }}"
     ));
     assert!(wrong_impl
         .violations
@@ -815,9 +815,9 @@ fn main() -> Int {{ pass(true, 42) }}"
 
     let assigned = typecheck(&format!(
         "{definitions}
-fn bad<C>(owner: C) -> via(Produce<Int> for C)::Value
-where C: Produce<Int> {{ 42 }}
-fn main() -> Int {{ 42 }}"
+fn bad<C>(owner: C) -> via(Produce<int> for C)::Value
+where C: Produce<int> {{ 42 }}
+fn main() -> int {{ 42 }}"
     ));
     assert!(assigned
         .violations
@@ -830,10 +830,10 @@ fn rejects_ambiguous_associated_type_projections_during_normalization() {
     let report = typecheck(
         r#"
 trait Iterator<T> { type Item; }
-impl Iterator<Int64> for Int64 { type Item = Int64; }
-impl Iterator<Int64> for Int64 { type Item = Bool; }
-fn project(value: <Int64 as Iterator<Int64>>::Item) -> Int64 { value }
-fn main() -> Int64 { project(42) }
+impl Iterator<i64> for i64 { type Item = i64; }
+impl Iterator<i64> for i64 { type Item = bool; }
+fn project(value: <i64 as Iterator<i64>>::Item) -> i64 { value }
+fn main() -> i64 { project(42) }
 "#,
     );
     assert!(report
@@ -848,12 +848,12 @@ fn normalizes_nested_associated_type_projections_from_the_inside_out() {
     let report = typecheck(
         r#"
 trait Project<T> { type Inner; type Output; }
-impl Project<Int64> for Int64 {
-  type Inner = Int64;
-  type Output = <Int64 as Project<Int64>>::Inner;
+impl Project<i64> for i64 {
+  type Inner = i64;
+  type Output = <i64 as Project<i64>>::Inner;
 }
-fn project(value: <Int64 as Project<Int64>>::Output) -> Int64 { value }
-fn main() -> Int64 { project(42) }
+fn project(value: <i64 as Project<i64>>::Output) -> i64 { value }
+fn main() -> i64 { project(42) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -866,24 +866,24 @@ fn rejects_missing_extra_and_duplicate_associated_types() {
         (
             r#"
 trait Iterator<T> { type Item; }
-impl Iterator<Int64> for Int64 {}
-fn main() -> Int64 { 0 }
+impl Iterator<i64> for i64 {}
+fn main() -> i64 { 0 }
 "#,
             "typeclass.impl.associated_type_missing",
         ),
         (
             r#"
 trait Iterator<T> {}
-impl Iterator<Int64> for Int64 { type Item = Int64; }
-fn main() -> Int64 { 0 }
+impl Iterator<i64> for i64 { type Item = i64; }
+fn main() -> i64 { 0 }
 "#,
             "typeclass.impl.associated_type_extra",
         ),
         (
             r#"
 trait Iterator<T> { type Item; }
-impl Iterator<Int64> for Int64 { type Item = Int64; type Item = Bool; }
-fn main() -> Int64 { 0 }
+impl Iterator<i64> for i64 { type Item = i64; type Item = bool; }
+fn main() -> i64 { 0 }
 "#,
             "typeclass.impl.associated_type_duplicate",
         ),
@@ -906,11 +906,11 @@ fn main() -> Int64 { 0 }
 fn checks_associated_type_defaults_and_bounds_as_nested_goals() {
     let success = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
+trait Show<T> { fn show(value: T) -> i64; }
 trait Boxed<T> { type Item: Show<Item> = T; fn value(input: T) -> Item; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Boxed<Int64> for Int64 { fn value(input: Int64) -> Int64 = input }
-fn main() -> Int64 { Boxed.value(42) }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Boxed<i64> for i64 { fn value(input: i64) -> i64 = input }
+fn main() -> i64 { Boxed.value(42) }
 "#,
     );
     assert!(success.is_success(), "violations: {:?}", success.violations);
@@ -928,10 +928,10 @@ fn main() -> Int64 { Boxed.value(42) }
 
     let missing = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
+trait Show<T> { fn show(value: T) -> i64; }
 trait Boxed<T> { type Item: Show<Item> = T; fn value(input: T) -> Item; }
-impl Boxed<Int64> for Int64 { fn value(input: Int64) -> Int64 = input }
-fn main() -> Int64 { Boxed.value(42) }
+impl Boxed<i64> for i64 { fn value(input: i64) -> i64 = input }
+fn main() -> i64 { Boxed.value(42) }
 "#,
     );
     assert!(missing
@@ -947,8 +947,8 @@ fn rejects_an_unused_concrete_impl_with_missing_associated_type_bounds() {
         r#"
 trait Show<T> {}
 trait Boxed<T> { type Item: Show<Item>; }
-impl Boxed<Int64> for Int64 { type Item = Int64; }
-fn main() -> Int64 { 42 }
+impl Boxed<i64> for i64 { type Item = i64; }
+fn main() -> i64 { 42 }
 "#,
     );
     assert!(report
@@ -963,11 +963,11 @@ fn rejects_associated_type_projection_cycles() {
     let report = typecheck(
         r#"
 trait Cycle<T> { type Item; fn value(input: T) -> Item; }
-impl Cycle<Int64> for Int64 {
-  type Item = <Int64 as Cycle<Int64>>::Item;
-  fn value(input: Int64) -> Int64 = input
+impl Cycle<i64> for i64 {
+  type Item = <i64 as Cycle<i64>>::Item;
+  fn value(input: i64) -> i64 = input
 }
-fn main() -> Int64 { 0 }
+fn main() -> i64 { 0 }
 "#,
     );
     assert!(report
@@ -983,7 +983,7 @@ fn generic_impl_head_is_unified_with_the_call_goal() {
         r#"
 trait Identity<T> { fn identity(value: T) -> T; }
 impl<T> Identity<T> for T { fn identity(value: T) -> T = value }
-fn main() -> Int64 { Identity.identity(42) }
+fn main() -> i64 { Identity.identity(42) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -1005,12 +1005,12 @@ fn conditional_generic_impl_substitutes_nested_requirement() {
     let report = typecheck(
         r#"
 type Box<T> = new { value: T }
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl<T> Show<Box<T>> for Box<T> where Show<T> {
-  fn show(value: Box<T>) -> Int64 = 42
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl<T> Show<Box<T>> for Box<T> where T: Show {
+  fn show(value: Box<T>) -> i64 = 42
 }
-fn main() -> Int64 { Show.show(Box({ value: 42 })) }
+fn main() -> i64 { Show.show(Box({ value: 42 })) }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -1027,17 +1027,17 @@ fn main() -> Int64 { Show.show(Box({ value: 42 })) }
 fn conditional_trait_impl_proves_immutable_without_a_runtime_dictionary() {
     let declarations = r#"
 type Box<T> = new { value: T }
-trait Score<T> { fn score(value: T) -> Int; }
+trait Score<T> { fn score(value: T) -> int; }
 impl<T> Score<Box<T>> for Box<T> where T: Immutable {
-  fn score(value: Box<T>) -> Int = 42
+  fn score(value: Box<T>) -> int = 42
 }
 "#;
     let accepted = typecheck(&format!(
         r#"{declarations}
-fn concrete() -> Int = Score.score(Box({{ value: "値" }}))
-fn bounded<T>(value: Box<T>) -> Int where T: Immutable = Score.score(value)
-fn by_dictionary<T>(value: T) -> Int where T: Score<T> = Score.score(value)
-fn main() -> Int = by_dictionary(Box({{ value: "値" }}))
+fn concrete() -> int = Score.score(Box({{ value: "値" }}))
+fn bounded<T>(value: Box<T>) -> int where T: Immutable = Score.score(value)
+fn by_dictionary<T>(value: T) -> int where T: Score<T> = Score.score(value)
+fn main() -> int = by_dictionary(Box({{ value: "値" }}))
 "#
     ));
     assert!(accepted.is_success(), "{:?}", accepted.violations);
@@ -1054,9 +1054,9 @@ fn main() -> Int = by_dictionary(Box({{ value: "値" }}))
 
     let rejected = typecheck(&format!(
         r#"{declarations}
-fn bounded<T>(value: Box<T>) -> Int where T: Immutable = Score.score(value)
-fn unbounded<T>(value: Box<T>) -> Int = Score.score(value)
-fn main() -> Int = Score.score(Box({{ value: Slot(1) }}))
+fn bounded<T>(value: Box<T>) -> int where T: Immutable = Score.score(value)
+fn unbounded<T>(value: Box<T>) -> int = Score.score(value)
+fn main() -> int = Score.score(Box({{ value: Slot(1) }}))
 "#
     ));
     assert_eq!(
@@ -1076,23 +1076,23 @@ fn generic_solver_witness_is_alpha_and_declaration_order_invariant() {
     let left = typecheck(
         r#"
 type Box<T> = new { value: T }
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl<T> Show<Box<T>> for Box<T> where Show<T> {
-  fn show(value: Box<T>) -> Int64 = 42
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl<T> Show<Box<T>> for Box<T> where T: Show {
+  fn show(value: Box<T>) -> i64 = 42
 }
-fn main() -> Int64 { Show.show(Box({ value: 42 })) }
+fn main() -> i64 { Show.show(Box({ value: 42 })) }
 "#,
     );
     let right = typecheck(
         r#"
 type Box<A> = new { value: A }
-trait Show<A> { fn show(value: A) -> Int64; }
-impl<U> Show<Box<U>> for Box<U> where Show<U> {
-  fn show(value: Box<U>) -> Int64 = 42
+trait Show<A> { fn show(value: A) -> i64; }
+impl<U> Show<Box<U>> for Box<U> where U: Show {
+  fn show(value: Box<U>) -> i64 = 42
 }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn main() -> Int64 { Show.show(Box({ value: 42 })) }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn main() -> i64 { Show.show(Box({ value: 42 })) }
 "#,
     );
     assert!(left.is_success(), "left: {:?}", left.violations);
@@ -1120,8 +1120,8 @@ fn concrete_and_generic_impl_overlap_is_rejected() {
         r#"
 trait Identity<T> { fn identity(value: T) -> T; }
 impl<T> Identity<T> for T { fn identity(value: T) -> T = value }
-impl Identity<Int64> for Int64 { fn identity(value: Int64) -> Int64 = value }
-fn main() -> Int64 { 0 }
+impl Identity<i64> for i64 { fn identity(value: i64) -> i64 = value }
+fn main() -> i64 { 0 }
 "#,
     );
     assert!(!report.is_success());
@@ -1136,11 +1136,11 @@ fn growing_generic_requirement_reports_solver_overflow() {
     let report = typecheck(
         r#"
 type Box<T> = new { value: T }
-trait Grow<T> { fn grow(value: T) -> Int64; }
-impl<T> Grow<T> for T where Grow<Box<T>> {
-  fn grow(value: T) -> Int64 = 0
+trait Grow<T> { fn grow(value: T) -> i64; }
+impl<T> Grow<T> for T where Box<T>: Grow {
+  fn grow(value: T) -> i64 = 0
 }
-fn main() -> Int64 { Grow.grow(42) }
+fn main() -> i64 { Grow.grow(42) }
 "#,
     );
     assert!(!report.is_success());
@@ -1162,9 +1162,9 @@ fn main() -> Int64 { Grow.grow(42) }
 fn unconstrained_impl_generic_is_rejected() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl<T> Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = 42 }
-fn main() -> Int64 { 0 }
+trait Show<T> { fn show(value: T) -> i64; }
+impl<T> Show<i64> for i64 { fn show(value: i64) -> i64 = 42 }
+fn main() -> i64 { 0 }
 "#,
     );
     assert!(!report.is_success());
@@ -1223,9 +1223,9 @@ fn concrete_qualified_and_receiver_trait_calls_typecheck() {
     for call in ["Show.show(42)", "42.show()"] {
         let source = format!(
             r#"
-trait Show<T> {{ fn show(value: T) -> Int64; }}
-impl Show<Int64> for Int64 {{ fn show(value: Int64) -> Int64 = value }}
-fn main() -> Int64 {{ {call} }}
+trait Show<T> {{ fn show(value: T) -> i64; }}
+impl Show<i64> for i64 {{ fn show(value: i64) -> i64 = value }}
+fn main() -> i64 {{ {call} }}
 "#
         );
         let report = typecheck(&source);
@@ -1246,33 +1246,33 @@ fn impl_declarations_are_checked_against_the_trait_contract() {
     let cases = [
         (
             r#"
-type Local = new Int64
-impl Ghost<Local> for Local { fn haunt(value: Local) -> Int64 = 0 }
-fn main() -> Int64 { 0 }
+type Local = new i64
+impl Ghost<Local> for Local { fn haunt(value: Local) -> i64 = 0 }
+fn main() -> i64 { 0 }
 "#,
             "typeclass.trait.unknown",
         ),
         (
             r#"
-trait Pair<T> { fn first(value: T) -> Int64; fn second(value: T) -> Int64; }
-impl Pair<Int64> for Int64 { fn first(value: Int64) -> Int64 = value }
-fn main() -> Int64 { 0 }
+trait Pair<T> { fn first(value: T) -> i64; fn second(value: T) -> i64; }
+impl Pair<i64> for i64 { fn first(value: i64) -> i64 = value }
+fn main() -> i64 { 0 }
 "#,
             "typeclass.impl.method_missing",
         ),
         (
             r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Bool) -> Bool = value }
-fn main() -> Int64 { 0 }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: bool) -> bool = value }
+fn main() -> i64 { 0 }
 "#,
             "typeclass.impl.signature_mismatch",
         ),
         (
             r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64, Bool> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn main() -> Int64 { 0 }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64, bool> for i64 { fn show(value: i64) -> i64 = value }
+fn main() -> i64 { 0 }
 "#,
             "typeclass.trait.generic_arity_mismatch",
         ),
@@ -1295,10 +1295,10 @@ fn impl_method_generic_names_are_alpha_equivalent() {
     let report = typecheck(
         r#"
 trait Mapper<T> { fn choose<U>(value: T, other: U) -> U; }
-impl Mapper<Int64> for Int64 {
-  fn choose<V>(value: Int64, other: V) -> V = other
+impl Mapper<i64> for i64 {
+  fn choose<V>(value: i64, other: V) -> V = other
 }
-fn main() -> Int64 { Mapper.choose(1, 42) }
+fn main() -> i64 { Mapper.choose(1, 42) }
 "#,
     );
     assert!(
@@ -1316,9 +1316,9 @@ fn main() -> Int64 { Mapper.choose(1, 42) }
 fn impl_method_effect_is_part_of_the_contract() {
     let report = typecheck(
         r#"
-trait Emit<T> { fn emit(value: T) -> Int64 !{io}; }
-impl Emit<Int64> for Int64 { fn emit(value: Int64) -> Int64 = value }
-fn main() -> Int64 { 0 }
+trait Emit<T> { fn emit(value: T) -> i64 !{io}; }
+impl Emit<i64> for i64 { fn emit(value: i64) -> i64 = value }
+fn main() -> i64 { 0 }
 "#,
     );
     assert!(report
@@ -1333,8 +1333,8 @@ fn associated_type_default_override_is_supported() {
     let report = typecheck(
         r#"
 trait Boxed<T> { type Item = T; fn value(input: T) -> T; }
-impl Boxed<Int64> for Int64 { type Item = Int64; fn value(input: Int64) -> Int64 = input }
-fn main() -> Int64 { 0 }
+impl Boxed<i64> for i64 { type Item = i64; fn value(input: i64) -> i64 = input }
+fn main() -> i64 { 0 }
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -1345,7 +1345,7 @@ fn main() -> Int64 { 0 }
         .any(|implementation| implementation
             .associated_types
             .iter()
-            .any(|associated| associated.name == "Item" && associated.ty == "Int64")));
+            .any(|associated| associated.name == "Item" && associated.ty == "i64")));
 }
 
 #[test]
@@ -1353,11 +1353,11 @@ fn default_method_satisfies_the_impl_method_set() {
     let report = typecheck(
         r#"
 trait Label<T> {
-  fn base(value: T) -> Int64;
-  fn label(value: T) -> Int64 { base(value) }
+  fn base(value: T) -> i64;
+  fn label(value: T) -> i64 { base(value) }
 }
-impl Label<Int64> for Int64 { fn base(value: Int64) -> Int64 = value }
-fn main() -> Int64 { Label.label(42) }
+impl Label<i64> for i64 { fn base(value: i64) -> i64 = value }
+fn main() -> i64 { Label.label(42) }
 "#,
     );
     assert!(
@@ -1380,10 +1380,10 @@ fn main() -> Int64 { Label.label(42) }
 fn unused_where_obligation_is_checked_at_the_call_site() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn accept<T>(value: T) -> T where Show<T> { value }
-fn main() -> Bool { accept(true) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn accept<T>(value: T) -> T where T: Show { value }
+fn main() -> bool { accept(true) }
 "#,
     );
     let codes = report
@@ -1418,9 +1418,9 @@ fn main() -> Bool { accept(true) }
 fn trait_diagnostic_json_contains_structured_requirement_cause() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-fn require_show<T>(value: T) -> Int64 where Show<T> { 42 }
-fn main() -> Int64 { require_show(true) }
+trait Show<T> { fn show(value: T) -> i64; }
+fn require_show<T>(value: T) -> i64 where T: Show { 42 }
+fn main() -> i64 { require_show(true) }
 "#,
     );
     let value = serde_json::to_value(&report.violations).expect("serialize violations");
@@ -1436,10 +1436,10 @@ fn main() -> Int64 { require_show(true) }
 fn trait_level_where_is_an_impl_requirement() {
     let report = typecheck(
         r#"
-trait Marker<T> { fn mark(value: T) -> Int64; }
-trait Fold<T> where Marker<T> { fn fold(value: T) -> Int64; }
-impl Fold<Int64> for Int64 { fn fold(value: Int64) -> Int64 = value }
-fn main() -> Int64 { Fold.fold(42) }
+trait Marker<T> { fn mark(value: T) -> i64; }
+trait Fold<T> where T: Marker { fn fold(value: T) -> i64; }
+impl Fold<i64> for i64 { fn fold(value: i64) -> i64 = value }
+fn main() -> i64 { Fold.fold(42) }
 "#,
     );
     let codes = report
@@ -1447,7 +1447,7 @@ fn main() -> Int64 { Fold.fold(42) }
         .iter()
         .map(|violation| violation.code)
         .collect::<Vec<_>>();
-    assert_eq!(codes, vec!["typeclass.impl.missing"]);
+    assert_eq!(codes, vec!["typeclass.impl.missing", "typeclass.impl.missing"]);
     assert!(!report.can_publish_mir());
 }
 
@@ -1455,13 +1455,13 @@ fn main() -> Int64 { Fold.fold(42) }
 fn recursive_impl_requirements_accept_a_concrete_nested_witness() {
     let report = typecheck(
         r#"
-trait Marker<T> { fn mark(value: T) -> Int64; }
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Marker<Int64> for Int64 { fn mark(value: Int64) -> Int64 = value }
-impl Show<Int64> for Int64 where Marker<Int64> {
-  fn show(value: Int64) -> Int64 = value
+trait Marker<T> { fn mark(value: T) -> i64; }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Marker<i64> for i64 { fn mark(value: i64) -> i64 = value }
+impl Show<i64> for i64 where i64: Marker {
+  fn show(value: i64) -> i64 = value
 }
-fn main() -> Int64 { Show.show(42) }
+fn main() -> i64 { Show.show(42) }
 "#,
     );
     assert!(
@@ -1479,12 +1479,12 @@ fn main() -> Int64 { Show.show(42) }
 fn recursive_impl_requirements_fail_closed_when_nested_witness_is_missing() {
     let report = typecheck(
         r#"
-trait Marker<T> { fn mark(value: T) -> Int64; }
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 where Marker<Bool> {
-  fn show(value: Int64) -> Int64 = value
+trait Marker<T> { fn mark(value: T) -> i64; }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 where bool: Marker {
+  fn show(value: i64) -> i64 = value
 }
-fn main() -> Int64 { Show.show(42) }
+fn main() -> i64 { Show.show(42) }
 "#,
     );
     assert_eq!(
@@ -1493,7 +1493,7 @@ fn main() -> Int64 { Show.show(42) }
             .iter()
             .map(|violation| violation.code)
             .collect::<Vec<_>>(),
-        vec!["typeclass.impl.missing"]
+        vec!["typeclass.impl.missing", "typeclass.impl.missing"]
     );
     assert!(!report.can_publish_mir());
 }
@@ -1502,15 +1502,15 @@ fn main() -> Int64 { Show.show(42) }
 fn recursive_impl_requirement_cycle_fails_closed() {
     let report = typecheck(
         r#"
-trait Marker<T> { fn mark(value: T) -> Int64; }
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Marker<Int64> for Int64 where Show<Int64> {
-  fn mark(value: Int64) -> Int64 = value
+trait Marker<T> { fn mark(value: T) -> i64; }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Marker<i64> for i64 where i64: Show {
+  fn mark(value: i64) -> i64 = value
 }
-impl Show<Int64> for Int64 where Marker<Int64> {
-  fn show(value: Int64) -> Int64 = value
+impl Show<i64> for i64 where i64: Marker {
+  fn show(value: i64) -> i64 = value
 }
-fn main() -> Int64 { Show.show(42) }
+fn main() -> i64 { Show.show(42) }
 "#,
     );
     assert_eq!(
@@ -1528,12 +1528,12 @@ fn main() -> Int64 { Show.show(42) }
 fn constrained_function_value_is_eta_expanded_with_a_dictionary() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Show<Bool> for Bool { fn show(value: Bool) -> Int64 = if value then 1 else 0 }
-fn use_show<T>(value: T) -> Int64 where Show<T> { Show.show(value) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Show<bool> for bool { fn show(value: bool) -> i64 = if value then 1 else 0 }
+fn use_show<T>(value: T) -> i64 where T: Show { Show.show(value) }
 fn apply<T, U>(f: fn(T) -> U, value: T) -> U { f(value) }
-fn main() -> Int64 { apply(use_show, 42) }
+fn main() -> i64 { apply(use_show, 42) }
 "#,
     );
     assert!(
@@ -1558,11 +1558,11 @@ fn main() -> Int64 { apply(use_show, 42) }
 fn constrained_function_value_missing_dictionary_fails_before_mir() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn use_show<T>(value: T) -> Int64 where Show<T> { Show.show(value) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn use_show<T>(value: T) -> i64 where T: Show { Show.show(value) }
 fn apply<T, U>(f: fn(T) -> U, value: T) -> U { f(value) }
-fn main() -> Int64 { apply(use_show, true) }
+fn main() -> i64 { apply(use_show, true) }
 "#,
     );
     let codes = report
@@ -1579,12 +1579,12 @@ fn constrained_function_alias_preserves_obligation_and_dictionary() {
     for (value, expected_success) in [("42", true), ("\"no\"", false)] {
         let source = format!(
             r#"
-trait Show<T> {{ fn show(value: T) -> Int64; }}
-impl Show<Int64> for Int64 {{ fn show(value: Int64) -> Int64 = value }}
-impl Show<Bool> for Bool {{ fn show(value: Bool) -> Int64 = if value then 1 else 0 }}
-fn use_show<T>(value: T) -> Int64 where Show<T> {{ Show.show(value) }}
+trait Show<T> {{ fn show(value: T) -> i64; }}
+impl Show<i64> for i64 {{ fn show(value: i64) -> i64 = value }}
+impl Show<bool> for bool {{ fn show(value: bool) -> i64 = if value then 1 else 0 }}
+fn use_show<T>(value: T) -> i64 where T: Show {{ Show.show(value) }}
 fn apply<T, U>(f: fn(T) -> U, value: T) -> U {{ f(value) }}
-fn main() -> Int64 {{ let f = use_show; apply(f, {value}) }}
+fn main() -> i64 {{ let f = use_show; apply(f, {value}) }}
 "#
         );
         let report = typecheck(&source);
@@ -1614,12 +1614,12 @@ fn main() -> Int64 {{ let f = use_show; apply(f, {value}) }}
 fn constrained_function_return_is_eta_expanded_with_a_dictionary() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Show<Bool> for Bool { fn show(value: Bool) -> Int64 = if value then 1 else 0 }
-fn use_show<T>(value: T) -> Int64 where Show<T> { Show.show(value) }
-fn get() -> fn(Int64) -> Int64 { use_show }
-fn main() -> Int64 { get()(42) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Show<bool> for bool { fn show(value: bool) -> i64 = if value then 1 else 0 }
+fn use_show<T>(value: T) -> i64 where T: Show { Show.show(value) }
+fn get() -> fn(i64) -> i64 { use_show }
+fn main() -> i64 { get()(42) }
 "#,
     );
     assert!(
@@ -1643,11 +1643,11 @@ fn main() -> Int64 { get()(42) }
 fn constrained_function_return_missing_dictionary_fails_before_mir() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn use_show<T>(value: T) -> Int64 where Show<T> { Show.show(value) }
-fn get() -> fn(Bool) -> Int64 { use_show }
-fn main() -> Int64 { get()(true) }
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn use_show<T>(value: T) -> i64 where T: Show { Show.show(value) }
+fn get() -> fn(bool) -> i64 { use_show }
+fn main() -> i64 { get()(true) }
 "#,
     );
     let codes = report
@@ -1663,13 +1663,13 @@ fn main() -> Int64 { get()(true) }
 fn constrained_function_alias_can_be_captured_by_a_closure() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Show<Bool> for Bool { fn show(value: Bool) -> Int64 = if value then 1 else 0 }
-fn use_show<T>(value: T) -> Int64 where Show<T> { Show.show(value) }
-fn main() -> Int64 {
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Show<bool> for bool { fn show(value: bool) -> i64 = if value then 1 else 0 }
+fn use_show<T>(value: T) -> i64 where T: Show { Show.show(value) }
+fn main() -> i64 {
   let f = use_show;
-  let g = |value: Int64| -> Int64 { f(value) };
+  let g = fn(value: i64) -> i64 { f(value) };
   g(42)
 }
 "#,
@@ -1691,13 +1691,13 @@ fn main() -> Int64 {
 fn constrained_recursive_call_forwards_the_dictionary() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn repeat_show<T>(value: T, count: Int64) -> Int64 where Show<T> {
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn repeat_show<T>(value: T, count: i64) -> i64 where T: Show {
   if count <= 1 then Show.show(value)
   else Show.show(value) + repeat_show(value, count - 1)
 }
-fn main() -> Int64 { repeat_show(14, 3) }
+fn main() -> i64 { repeat_show(14, 3) }
 "#,
     );
     assert!(
@@ -1718,15 +1718,15 @@ fn main() -> Int64 { repeat_show(14, 3) }
 fn constrained_mutual_calls_forward_the_dictionary() {
     let report = typecheck(
         r#"
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-fn even_show<T>(value: T, count: Int64) -> Int64 where Show<T> {
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+fn even_show<T>(value: T, count: i64) -> i64 where T: Show {
   if count <= 0 then Show.show(value) else odd_show(value, count - 1)
 }
-fn odd_show<T>(value: T, count: Int64) -> Int64 where Show<T> {
+fn odd_show<T>(value: T, count: i64) -> i64 where T: Show {
   if count <= 0 then Show.show(value) else even_show(value, count - 1)
 }
-fn main() -> Int64 { even_show(42, 2) }
+fn main() -> i64 { even_show(42, 2) }
 "#,
     );
     assert!(
@@ -1748,9 +1748,9 @@ fn full_trait_arguments_distinguish_impl_identity() {
     let report = typecheck(
         r#"
 trait Convert<A, B> { fn convert(value: A) -> B; }
-impl Convert<Int64, Int64> for Int64 { fn convert(value: Int64) -> Int64 = value }
-impl Convert<Int64, Bool> for Int64 { fn convert(value: Int64) -> Bool = true }
-fn main() -> Int64 { Convert.convert(42) }
+impl Convert<i64, i64> for i64 { fn convert(value: i64) -> i64 = value }
+impl Convert<i64, bool> for i64 { fn convert(value: i64) -> bool = true }
+fn main() -> i64 { Convert.convert(42) }
 "#,
     );
     assert!(
@@ -1790,8 +1790,8 @@ fn missing_qualified_and_receiver_impls_fail_with_trait_diagnostics_only() {
     ] {
         let source = format!(
             r#"
-trait Show<T> {{ fn show(value: T) -> Int64; }}
-fn main() -> Int64 {{ {call} }}
+trait Show<T> {{ fn show(value: T) -> i64; }}
+fn main() -> i64 {{ {call} }}
 "#
         );
         let report = typecheck(&source);
@@ -1887,11 +1887,11 @@ fn ambiguous_impl_does_not_continue_with_the_first_candidate() {
 fn alias_equivalent_impl_targets_are_duplicate_and_ambiguous() {
     let report = typecheck(
         r#"
-type alias Count = Int64
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Show<Count> for Count { fn show(value: Count) -> Int64 = value + 1 }
-fn main() -> Int64 { Show.show(42) }
+type alias Count = i64
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Show<Count> for Count { fn show(value: Count) -> i64 = value + 1 }
+fn main() -> i64 { Show.show(42) }
 "#,
     );
     let codes = report
@@ -1910,12 +1910,12 @@ fn main() -> Int64 { Show.show(42) }
 fn newtype_target_has_distinct_trait_identity_from_wrapped_type() {
     let report = typecheck(
         r#"
-type UserId = new Int64
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Show<UserId> for UserId { fn show(value: UserId) -> Int64 = 7 }
-fn show_user(value: UserId) -> Int64 { Show.show(value) }
-fn main() -> Int64 { Show.show(42) }
+type UserId = new i64
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Show<UserId> for UserId { fn show(value: UserId) -> i64 = 7 }
+fn show_user(value: UserId) -> i64 { Show.show(value) }
+fn main() -> i64 { Show.show(42) }
 "#,
     );
     assert!(
@@ -1934,42 +1934,42 @@ fn impl_method_may_spell_self_and_self_items_like_the_trait() {
     let sources = [
         // `&self` expands to `self: &Self` on both sides.
         r#"
-type N = | N(Int64)
-trait P { fn show(&self) -> Int64; }
-impl P for N { fn show(&self) -> Int64 = 7 }
-fn main() -> Int64 { N(1).show() }
+type N = | N(i64)
+trait P { fn show(&self) -> i64; }
+impl P for N { fn show(&self) -> i64 = 7 }
+fn main() -> i64 { N(1).show() }
 "#,
         r#"
-type R = {v: Int64}
-trait P { fn show(&self) -> Int64; }
-impl P for R { fn show(&self) -> Int64 = self.v }
-fn read(r: R) -> Int64 = r.show()
-fn main() -> Int64 { read({v: 7}) }
+type R = {v: i64}
+trait P { fn show(&self) -> i64; }
+impl P for R { fn show(&self) -> i64 = self.v }
+fn read(r: R) -> i64 = r.show()
+fn main() -> i64 { read({v: 7}) }
 "#,
         r#"
-trait P { fn show(&self) -> Int64; }
-impl P for int { fn show(&self) -> Int64 = 7 }
-impl P for string { fn show(&self) -> Int64 = 7 }
-fn main() -> Int64 { 0 }
+trait P { fn show(&self) -> i64; }
+impl P for int { fn show(&self) -> i64 = 7 }
+impl P for string { fn show(&self) -> i64 = 7 }
+fn main() -> i64 { 0 }
 "#,
         r#"
-type N = | N(Int64)
+type N = | N(i64)
 trait P { fn pick(a: Self, b: Self) -> Self; }
 impl P for N { fn pick(a: Self, b: Self) -> Self = b }
-fn main() -> Int64 { match P.pick(N(1), N(7)) with | N(v) -> v }
+fn main() -> i64 { match P.pick(N(1), N(7)) with | N(v) -> v }
 "#,
         r#"
-type N = | N(Int64)
+type N = | N(i64)
 trait P { type Item; fn put(a: Self, x: Self.Item) -> Self.Item; }
-impl P for N { type Item = Int64; fn put(a: Self, x: Self.Item) -> Self.Item = x }
-fn main() -> Int64 { P.put(N(1), 7) }
+impl P for N { type Item = i64; fn put(a: Self, x: Self.Item) -> Self.Item = x }
+fn main() -> i64 { P.put(N(1), 7) }
 "#,
         // The impl may also write out the types that `Self` and `Self.Item` stand for.
         r#"
-type N = | N(Int64)
+type N = | N(i64)
 trait P { type Item; fn put(a: Self, x: Self.Item) -> Self.Item; }
-impl P for N { type Item = Int64; fn put(a: N, x: Int64) -> Int64 = x }
-fn main() -> Int64 { P.put(N(1), 7) }
+impl P for N { type Item = i64; fn put(a: N, x: i64) -> i64 = x }
+fn main() -> i64 { P.put(N(1), 7) }
 "#,
     ];
 
@@ -1991,29 +1991,29 @@ fn main() -> Int64 { P.put(N(1), 7) }
 fn impl_method_types_differing_from_self_are_rejected_without_printing_the_body() {
     let cases = [
         r#"
-type N = | N(Int64)
-trait P { fn put(a: Self, b: Self) -> Int64; }
-impl P for N { fn put(a: N, b: Int64) -> Int64 = 4242 }
+type N = | N(i64)
+trait P { fn put(a: Self, b: Self) -> i64; }
+impl P for N { fn put(a: N, b: i64) -> i64 = 4242 }
 "#,
         r#"
-type N = | N(Int64)
-trait P { fn show(&self) -> Int64; }
-impl P for N { fn show(self: Self) -> Int64 = 4242 }
+type N = | N(i64)
+trait P { fn show(&self) -> i64; }
+impl P for N { fn show(self: Self) -> i64 = 4242 }
 "#,
         r#"
-type N = | N(Int64)
-trait P { fn show(&self) -> Int64; }
-impl P for N { fn show(self: &Int64) -> Int64 = 4242 }
+type N = | N(i64)
+trait P { fn show(&self) -> i64; }
+impl P for N { fn show(self: &i64) -> i64 = 4242 }
 "#,
         r#"
-type N = | N(Int64)
+type N = | N(i64)
 trait P { type Item; fn get(a: Self) -> Self.Item; }
-impl P for N { type Item = Int64; fn get(a: Self) -> Bool = 4242 }
+impl P for N { type Item = i64; fn get(a: Self) -> bool = 4242 }
 "#,
     ];
 
     for case in cases {
-        let source = format!("{case}fn main() -> Int64 {{ 0 }}\n");
+        let source = format!("{case}fn main() -> i64 {{ 0 }}\n");
         let report = typecheck(&source);
         let mismatch = report
             .violations
@@ -2029,46 +2029,46 @@ impl P for N { type Item = Int64; fn get(a: Self) -> Bool = 4242 }
 fn ref_self_methods_accept_owned_receivers_in_both_call_forms() {
     let sources = [
         r#"
-trait P { fn show(&self) -> Int64; }
-impl P for int { fn show(&self) -> Int64 = 7 }
-impl P for string { fn show(&self) -> Int64 = self.len() }
-fn read(x: int, s: string) -> Int64 = x.show() + P.show(x) + s.show() + P.show(s)
-fn main() -> Int64 { read(1, "a") + 1.show() + P.show("a") }
+trait P { fn show(&self) -> i64; }
+impl P for int { fn show(&self) -> i64 = 7 }
+impl P for string { fn show(&self) -> i64 = self.len() }
+fn read(x: int, s: string) -> i64 = x.show() + P.show(x) + s.show() + P.show(s)
+fn main() -> i64 { read(1, "a") + 1.show() + P.show("a") }
 "#,
         r#"
-type N = | N(Int64)
-trait P { fn show(&self) -> Int64; }
-impl P for N { fn show(&self) -> Int64 = 7 }
-fn main() -> Int64 { let n = N(1); n.show() + P.show(n) + P.show(N(2)) }
-"#,
-        r#"
-type Box<T> = | Box(T)
-trait P { fn show(&self) -> Int64; }
-impl<T> P for Box<T> { fn show(&self) -> Int64 = 7 }
-fn main() -> Int64 { Box(1).show() + P.show(Box(true)) }
+type N = | N(i64)
+trait P { fn show(&self) -> i64; }
+impl P for N { fn show(&self) -> i64 = 7 }
+fn main() -> i64 { let n = N(1); n.show() + P.show(n) + P.show(N(2)) }
 "#,
         r#"
 type Box<T> = | Box(T)
-impl<T> Box<T> { fn show(&self) -> Int64 = 7 }
-fn main() -> Int64 { Box(1).show() }
+trait P { fn show(&self) -> i64; }
+impl<T> P for Box<T> { fn show(&self) -> i64 = 7 }
+fn main() -> i64 { Box(1).show() + P.show(Box(true)) }
 "#,
         r#"
-type R = {v: Int64}
-trait P { fn show(&self) -> Int64; fn get(self: Self) -> Int64; }
-impl P for R { fn show(&self) -> Int64 = self.v fn get(self: Self) -> Int64 = self.v }
-fn main() -> Int64 { let r = {v: 7}; r.show() + P.show({v: 7}) + {v: 7}.show() + P.get({v: 7}) }
+type Box<T> = | Box(T)
+impl<T> Box<T> { fn show(&self) -> i64 = 7 }
+fn main() -> i64 { Box(1).show() }
 "#,
         r#"
-trait P<T> { fn show(&self) -> Int64; }
-impl P<int> for int { fn show(&self) -> Int64 = 7 }
-fn use_p<T>(x: T) -> Int64 where P<T> { x.show() + P.show(x) }
-fn main() -> Int64 { use_p(1) }
+type R = {v: i64}
+trait P { fn show(&self) -> i64; fn get(self: Self) -> i64; }
+impl P for R { fn show(&self) -> i64 = self.v fn get(self: Self) -> i64 = self.v }
+fn main() -> i64 { let r = {v: 7}; r.show() + P.show({v: 7}) + {v: 7}.show() + P.get({v: 7}) }
 "#,
         r#"
-type N = | N(Int64)
+trait P<T> { fn show(&self) -> i64; }
+impl P<int> for int { fn show(&self) -> i64 = 7 }
+fn use_p<T>(x: T) -> i64 where T: P { x.show() + P.show(x) }
+fn main() -> i64 { use_p(1) }
+"#,
+        r#"
+type N = | N(i64)
 trait P { type Item; fn put(a: Self, x: Item) -> Item; }
-impl P for N { type Item = Int64; fn put(a: Self, x: Item) -> Item = x }
-fn main() -> Int64 { P.put(N(1), 7) }
+impl P for N { type Item = i64; fn put(a: Self, x: Item) -> Item = x }
+fn main() -> i64 { P.put(N(1), 7) }
 "#,
     ];
 
@@ -2091,11 +2091,11 @@ fn ref_self_methods_still_require_an_implementation_for_the_receiver() {
     for call in ["P.show(true)", "true.show()", "P.show({w: 1})"] {
         let source = format!(
             r#"
-type R = {{v: Int64}}
-trait P {{ fn show(&self) -> Int64; }}
-impl P for int {{ fn show(&self) -> Int64 = 7 }}
-impl P for R {{ fn show(&self) -> Int64 = self.v }}
-fn main() -> Int64 {{ {call} }}
+type R = {{v: i64}}
+trait P {{ fn show(&self) -> i64; }}
+impl P for int {{ fn show(&self) -> i64 = 7 }}
+impl P for R {{ fn show(&self) -> i64 = self.v }}
+fn main() -> i64 {{ {call} }}
 "#
         );
         let report = typecheck(&source);

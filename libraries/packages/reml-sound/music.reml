@@ -56,7 +56,7 @@ pub fn delay<A>(score: Score<A>, by: Beats) -> Result<Score<A>, MusicError> {
   try let end = advance(score.length.count, by)
   let notes = [for entry in score.notes -> {
     try let at = advance(entry.at, by)
-    entry with { at }
+    { ..entry, at }
   }]
   Ok({ notes, length: { count: end } })
 }
@@ -127,9 +127,9 @@ pub fn transpose(score: Score<int>, semitones: int) -> Result<Score<int>, MusicE
   let notes: List<Note<int>> = [for entry in score.notes -> {
     if entry.value < 0 || entry.value > 127 || semitones < -entry.value || semitones > 127 - entry.value
       then return Err(.InvalidPitch)
-    entry with { value: entry.value + semitones }
+    { ..entry, value: entry.value + semitones }
   }]
-  Ok(score with { notes })
+  Ok({ ..score, notes })
 }
 
 pub fn midi_hz(pitch: int) -> Result<float, MusicError> {
@@ -223,18 +223,18 @@ pub fn next_bar(t: Transport) -> Result<int, MusicError> {
 pub fn commit(t: Transport, until: int) -> Result<Transport, MusicError> {
   if t.paused then return Err(.Paused)
   if until < t.boundary then return Err(.Committed)
-  Ok(t with { boundary: until })
+  Ok({ ..t, boundary: until })
 }
 
-pub fn pause(t: Transport) -> Transport = t with { paused: true }
+pub fn pause(t: Transport) -> Transport = { ..t, paused: true }
 
 pub fn resume(t: Transport, now: int) -> Result<Transport, MusicError> {
   if !t.paused || now < t.boundary then return Err(.InvalidClock)
   try let origin = plus(t.origin, now - t.boundary)
-  Ok(t with { origin, boundary: now, paused: false })
+  Ok({ ..t, origin, boundary: now, paused: false })
 }
 
-pub fn cancel(t: Transport) -> Transport = t with { cancelled: true }
+pub fn cancel(t: Transport) -> Transport = { ..t, cancelled: true }
 
 // 指定位置以降のテンポを置き換える。変更が効く時刻は frame_at で得る。
 pub fn tempo(t: Transport, change: Tempo) -> Result<Transport, MusicError> {
@@ -242,7 +242,7 @@ pub fn tempo(t: Transport, change: Tempo) -> Result<Transport, MusicError> {
   try let first = frame_at(t, change.at)
   if first < t.boundary then return Err(.Committed)
   let rows = [for row in t.tempos -> when before(row.at, change.at) then row, change]
-  Ok(t with { tempos: rows })
+  Ok({ ..t, tempos: rows })
 }
 
 fn timing<A>(t: Transport, entry: Note<A>, now: int, late: Late) -> Result<Scheduled<A>, MusicError> {
@@ -317,16 +317,16 @@ pub fn shift(score: Score<Pitch>, semitones: int) -> Result<Score<Pitch>, MusicE
   let notes: List<Note<Pitch>> = [for item in score.notes -> {
     let n = item.value.midi
     if n < 0 || n > 127 || semitones < -n || semitones > 127 - n then return Err(.InvalidPitch)
-    item with { value: { midi: n + semitones } }
+    { ..item, value: { midi: n + semitones } }
   }]
-  Ok(score with { notes })
+  Ok({ ..score, notes })
 }
 
 pub fn cycle<A>(values: List<A>) -> Pattern<A> =
   { values, per_bar: len(values), gate: eighth() }
 
-pub fn divide<A>(p: Pattern<A>, count: int) -> Pattern<A> = p with { per_bar: count }
-pub fn gate<A>(p: Pattern<A>, length: Beats) -> Pattern<A> = p with { gate: length }
+pub fn divide<A>(p: Pattern<A>, count: int) -> Pattern<A> = { ..p, per_bar: count }
+pub fn gate<A>(p: Pattern<A>, length: Beats) -> Pattern<A> = { ..p, gate: length }
 
 // 拍子が小数拍でも小節頭からの有理数で求める。音列は小節線で巻き戻さない。
 pub fn bars<A>(p: Pattern<A>, count: int, clock: Transport) -> Result<Score<A>, MusicError> {

@@ -11,12 +11,12 @@ type Result<T, E> =
   | Err(E)
 
 
-type alias PathBuf = { raw: Str }
+type alias PathBuf = { raw: string }
 
 type alias PathError = {
   kind: PathErrorKind,
-  message: Str,
-  path: Option<Str>,
+  message: string,
+  path: Option<string>,
 }
 
 type PathErrorKind =
@@ -27,16 +27,16 @@ type PathErrorKind =
   | UnsupportedPlatform
   | Io
 
-fn path(text: Str) -> Result<PathBuf, PathError> = Ok({ raw: text })
-fn join_path(base: PathBuf, segment: Str) -> Result<PathBuf, PathError> =
+fn path(text: string) -> Result<PathBuf, PathError> = Ok({ raw: text })
+fn join_path(base: PathBuf, segment: string) -> Result<PathBuf, PathError> =
   if segment == "" then Err({ kind: Empty, message: "empty segment", path: Some(base.raw) })
   else Ok({ raw: base.raw + "/" + segment })
 fn parent(path: PathBuf) -> Option<PathBuf> = Some(path)
 fn normalize(path: PathBuf) -> PathBuf = path
-fn is_absolute(path: PathBuf) -> Bool = path.raw.starts_with("/")
-fn glob(pattern: Str) -> Result<List<PathBuf>, PathError> = Ok([{ raw: pattern }])
+fn is_absolute(path: PathBuf) -> bool = path.raw.starts_with("/")
+fn glob(pattern: string) -> Result<List<PathBuf>, PathError> = Ok([{ raw: pattern }])
 
-fn main() -> Result<Bool, PathError> {
+fn main() -> Result<bool, PathError> {
   let base = try path("/srv/app")
   let child = try join_path(base, "config")
   let _ = parent(child)

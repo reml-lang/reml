@@ -4,26 +4,26 @@ use std.parse as Parse
 use std.tools.test as Test
 
 type Expr =
-  | Int(Int)
+  | Int(int)
   | Add(Expr, Expr)
 
 type Ast = {
-  tag: Str,
+  tag: string,
   items: List<Expr>,
 }
 
 type AstMatcher =
   | Any
-  | Exact(Int)
-  | Pattern(Str)
+  | Exact(int)
+  | Pattern(string)
   | List(List<AstMatcher>)
-  | Record(List<(Str, AstMatcher)>)
+  | Record(List<(string, AstMatcher)>)
 
 type DslExpectation =
   | Ast(AstMatcher)
 
 type DslCase = {
-  source: Str,
+  source: string,
   expect: DslExpectation,
 }
 
@@ -32,7 +32,7 @@ fn parser() -> Parser<Ast> {
   Parse.ok(ast)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-test-parser-ast-record-items-list-pattern] start")
   let items = Test.matcher.list([Test.matcher.pattern("Ctor0(Ctor2(1), Ctor2(2))")])
   let matcher = Test.matcher.record([("0", items)])

@@ -2,7 +2,7 @@ module Examples.Native.Intrinsics.Basic
 
 use builtin.std.interop
 
-fn main() -> Str  // effect {native}
+fn main() -> string  // effect {native}
 {
   let value = 144.0
   let root = Native.sqrt_f64(value)

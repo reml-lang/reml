@@ -3,7 +3,7 @@ module Reliability.IoReadExisting
 use std.io as IO
 use std.path as PathApi
 
-fn main() -> Int !{io, io_blocking, mut} {
+fn main() -> int !{io, io_blocking, write} {
   let path = PathApi.from_string("rrcr-existing-text.txt")
   match IO.read_text(path, 16, IO.decode_options_default()) with
   | Ok(text) -> if text == "Reml" then 42 else 2

@@ -20,11 +20,11 @@ pub type ChannelMetricsHandle = {
 pub type Measurement<T> = Measured(T) | Disabled | NoSamples
 
 pub type ChannelMetricsSample = {
-  queue_depth: Int,
-  dropped_messages: Measurement<Int>,
+  queue_depth: int,
+  dropped_messages: Measurement<int>,
   producer_latency_p95: Measurement<Duration>,
   consumer_latency_p95: Measurement<Duration>,
-  throughput_per_sec: Measurement<Float64>,
+  throughput_per_sec: Measurement<f64>,
   observed_at: Timestamp,
 }
 
@@ -35,8 +35,8 @@ fn snapshot_channel_metrics(metrics_handle: ChannelMetricsHandle)
   -> Result<ChannelMetricsSample, AsyncError>                            // `effect {io.async}`
 
 pub type ChannelMetricOptions = {
-  collect_dropped_messages: Bool,
-  collect_producer_latency: Bool,
-  collect_consumer_latency: Bool,
-  collect_throughput: Bool,
+  collect_dropped_messages: bool,
+  collect_producer_latency: bool,
+  collect_consumer_latency: bool,
+  collect_throughput: bool,
 }

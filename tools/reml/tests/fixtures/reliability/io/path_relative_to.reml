@@ -1,6 +1,6 @@
 use std.path as Path
 
-fn relative_is(style: PathStyle, base: Str, target: Str, expected: Str) -> Bool {
+fn relative_is(style: PathStyle, base: string, target: string, expected: string) -> bool {
   match (
     Path.parse_with_style(base, style),
     Path.parse_with_style(target, style),
@@ -15,12 +15,12 @@ fn relative_is(style: PathStyle, base: Str, target: Str, expected: Str) -> Bool 
 
 fn reason_is(
   base_style: PathStyle,
-  base: Str,
+  base: string,
   target_style: PathStyle,
-  target: Str,
+  target: string,
   expected: PathErrorKind,
-  offending: Str,
-) -> Bool {
+  offending: string,
+) -> bool {
   match (Path.parse_with_style(base, base_style), Path.parse_with_style(target, target_style)) with
   | (Ok(from), Ok(to)) ->
     match Path.relative_to(from, to) with
@@ -32,13 +32,13 @@ fn reason_is(
   | _ -> false
 }
 
-fn invalid_path_is_rejected() -> Bool {
+fn invalid_path_is_rejected() -> bool {
   match Path.relative_to(Path.from_string(""), Path.from_string("a")) with
   | Err(error) -> error.kind == PathErrorKind.Empty
   | Ok(_) -> false
 }
 
-fn drive_looking_component_stays_relative() -> Bool {
+fn drive_looking_component_stays_relative() -> bool {
   match (
     Path.parse_with_style("C:/root", PathStyle.Windows),
     Path.parse_with_style("C:/root/D:component", PathStyle.Windows),
@@ -53,7 +53,7 @@ fn drive_looking_component_stays_relative() -> Bool {
   | _ -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let posix = PathStyle.Posix
   let windows = PathStyle.Windows
   let root = PathErrorKind.RootMismatch

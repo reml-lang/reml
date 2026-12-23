@@ -2,7 +2,7 @@ pub type ForeignFunction
 pub type FfiError
 pub type Ownership
 
-pub enum FfiType = Void | Bool
+pub enum FfiType = Void | bool
   | I8 | U8 | I16 | U16 | I32 | U32 | I64 | U64
   | F32 | F64
   | Ptr(FfiType)
@@ -19,28 +19,28 @@ fn const_ptr(inner: FfiType) -> FfiType
 pub type FfiFnSig = {
   params: List<FfiType>,
   returns: FfiType,
-  variadic: Bool,
+  variadic: bool,
 }
 
-pub type FfiStruct = { name: Str, fields: List<FfiField>, repr: FfiRepr }
-pub type FfiField = { name: Str, ty: FfiType }
+pub type FfiStruct = { name: string, fields: List<FfiField>, repr: FfiRepr }
+pub type FfiField = { name: string, ty: FfiType }
 pub enum FfiRepr = C | Transparent | Packed
 
-pub type FfiEnum = { name: Str, repr: FfiIntRepr, variants: List<FfiVariant> }
-pub type FfiVariant = { name: Str, value: Option<Int> }
+pub type FfiEnum = { name: string, repr: FfiIntRepr, variants: List<FfiVariant> }
+pub type FfiVariant = { name: string, value: Option<int> }
 pub enum FfiIntRepr = I8 | U8 | I16 | U16 | I32 | U32 | I64 | U64
 
-pub type FfiLibrary = { name: Str }
+pub type FfiLibrary = { name: string }
 pub type FfiRawFn = { symbol: ForeignFunction, signature: FfiFnSig }
 
 pub type FfiWrapSpec = {
-  name: Str,
-  null_check: Bool,
+  name: string,
+  null_check: bool,
   ownership: Option<Ownership>,
-  error_map: Option<Str>,
+  error_map: Option<string>,
 }
 
-fn fn_sig(params: List<FfiType>, returns: FfiType, variadic: Bool) -> FfiFnSig
-fn bind_library(name: Str) -> Result<FfiLibrary, FfiError>              // `effect {ffi}`
-fn std.interop.c.dsl.ffi_library.bind_fn(name: Str, sig: FfiFnSig) -> Result<FfiRawFn, FfiError> // `effect {ffi, unsafe}`
+fn fn_sig(params: List<FfiType>, returns: FfiType, variadic: bool) -> FfiFnSig
+fn bind_library(name: string) -> Result<FfiLibrary, FfiError>              // `effect {ffi}`
+fn std.interop.c.dsl.ffi_library.bind_fn(name: string, sig: FfiFnSig) -> Result<FfiRawFn, FfiError> // `effect {ffi, unsafe}`
 fn wrap<Args, Ret>(raw: FfiRawFn, spec: FfiWrapSpec) -> Result<fn(Args) -> Result<Ret, FfiError>, FfiError> // `effect {ffi}`

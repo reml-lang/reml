@@ -20,13 +20,13 @@ fn seven_test_only_portable_text_values_have_exact_signatures() {
 use std.text.unicode as Unicode
 use std.text.unicode.grapheme as Grapheme
 
-fn bytes(left: Str, right: Str) -> Bool { Unicode.eq_bytes(left, right) }
-fn scalars(left: Str, right: Str) -> Bool { Unicode.eq_codepoint(left, right) }
-fn width(value: Str) -> Int { Grapheme.display_width(value) }
-fn clusters(value: Str) -> GraphemeSeq { Grapheme.graphemes(value) }
-fn normalized(value: Str) -> Result<Str, UnicodeError> { Unicode.normalize(value, NormalizationForm.Nfc) }
-fn identifier(value: Str) -> Result<Str, UnicodeError> { Unicode.prepare_identifier(value) }
-fn folded(value: Str) -> Result<Str, UnicodeError> { Unicode.to_casefold(value) }
+fn bytes(left: string, right: string) -> bool { Unicode.eq_bytes(left, right) }
+fn scalars(left: string, right: string) -> bool { Unicode.eq_codepoint(left, right) }
+fn width(value: string) -> int { Grapheme.display_width(value) }
+fn clusters(value: string) -> GraphemeSeq { Grapheme.graphemes(value) }
+fn normalized(value: string) -> Result<string, UnicodeError> { Unicode.normalize(value, NormalizationForm.Nfc) }
+fn identifier(value: string) -> Result<string, UnicodeError> { Unicode.prepare_identifier(value) }
+fn folded(value: string) -> Result<string, UnicodeError> { Unicode.to_casefold(value) }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -58,11 +58,11 @@ fn eighth_test_only_portable_text_batch_rejects_invalid_input_types() {
         r#"
 use std.text.unicode as Unicode
 use std.text.unicode.grapheme as Grapheme
-fn bad_eq(value: Str) { let _ = Unicode.eq_bytes(value, 1) }
-fn bad_width(value: Int) { let _ = Grapheme.display_width(value) }
-fn bad_graphemes(value: Bool) { let _ = Grapheme.graphemes(value) }
-fn bad_normalize(value: Str) { let _ = Unicode.normalize(value, 1) }
-fn bad_identifier(value: Int) { let _ = Unicode.prepare_identifier(value) }
+fn bad_eq(value: string) { let _ = Unicode.eq_bytes(value, 1) }
+fn bad_width(value: int) { let _ = Grapheme.display_width(value) }
+fn bad_graphemes(value: bool) { let _ = Grapheme.graphemes(value) }
+fn bad_normalize(value: string) { let _ = Unicode.normalize(value, 1) }
+fn bad_identifier(value: int) { let _ = Unicode.prepare_identifier(value) }
 "#,
     );
     assert!(!report.is_success());

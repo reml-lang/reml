@@ -70,20 +70,13 @@ fn build_match_arm<'src, P, T, E>(
     pattern_for_expr: &P,
     match_tail: T,
     expr: &E,
-    require_bar: bool,
 ) -> impl ChumskyParser<TokenKind, MatchArm, Error = Simple<TokenKind>> + Clone + 'src
 where
     P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
     T: ChumskyParser<TokenKind, MatchTail, Error = Simple<TokenKind>> + Clone + 'src,
     E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
 {
-    let bar = just(TokenKind::Bar);
-    let leading_bar = if require_bar {
-        bar.ignored().boxed()
-    } else {
-        bar.or_not().ignored().boxed()
-    };
-    leading_bar
+    just(TokenKind::Bar)
         .ignore_then(pattern_for_expr.clone())
         .then(match_tail)
         .then_ignore(just(TokenKind::Arrow))
@@ -127,7 +120,7 @@ where
 {
     let match_tail = build_match_tail(lower_ident, expr);
     let with_arms = just(TokenKind::KeywordWith).ignore_then(
-        build_match_arm(pattern_for_expr, match_tail.clone(), expr, false)
+        build_match_arm(pattern_for_expr, match_tail.clone(), expr)
             .repeated()
             .at_least(1),
     );
@@ -143,7 +136,7 @@ where
         ],
         syntax_recovery,
     );
-    let braced_arms = build_match_arm(pattern_for_expr, match_tail, expr, true)
+    let braced_arms = build_match_arm(pattern_for_expr, match_tail, expr)
         .repeated()
         .at_least(1)
         .delimited_by(just(TokenKind::LBrace), close_brace);

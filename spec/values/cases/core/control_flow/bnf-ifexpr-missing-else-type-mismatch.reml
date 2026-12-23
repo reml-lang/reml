@@ -4,12 +4,12 @@ use std.errors
 
 // BNF: IfExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
 // else を省略したまま Int を返そうとしており、Unit 以外の戻り値は許可されない想定の診断例。
-fn choose(flag: Bool) -> Int {
+fn choose(flag: bool) -> int {
   if flag then {
     1
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   choose(true)
 }

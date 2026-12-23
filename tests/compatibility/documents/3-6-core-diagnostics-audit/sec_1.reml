@@ -10,15 +10,15 @@ pub type Path
 pub type Json
 
 pub type Diagnostic = {
-  schema_version: Str,
+  schema_version: string,
   id: Option<Uuid>,
-  message: Str,
+  message: string,
   severity: Severity,
   severity_hint: Option<SeverityHint>,
   domain: Option<DiagnosticDomain>,
-  source_dsl: Option<Str>,
-  code: Option<Str>,
-  codes: List<Str>,
+  source_dsl: Option<string>,
+  code: Option<string>,
+  codes: List<string>,
   primary: Span,
   location: Option<Location>,
   span_trace: List<TraceFrame>,
@@ -29,7 +29,7 @@ pub type Diagnostic = {
   fixits: List<FixIt>,
   expected: Option<ExpectationSummary>,
   recoverability: Recoverability,
-  audit_metadata: Map<Str, Json>,
+  audit_metadata: Map<string, Json>,
   audit: AuditEnvelope,
   timestamp: Timestamp,
 }
@@ -38,28 +38,28 @@ pub enum Severity = Error | Warning | Info | Hint
 
 pub enum SeverityHint = Rollback | Retry | Ignore | Escalate
 
-pub type SpanLabel = { span: Span, message: Option<Str> }
-pub type DiagnosticNote = { label: Str, message: Str, span: Option<Span> }
+pub type SpanLabel = { span: Span, message: Option<string> }
+pub type DiagnosticNote = { label: string, message: string, span: Option<Span> }
 pub type StructuredHint = {
-  id: Str,
-  title: Str,
-  kind: Str,
+  id: string,
+  title: string,
+  kind: string,
   span: Option<Location>,
   payload: Option<Json>,
   actions: List<FixIt>,
 }
 
 pub enum FixIt =
-  | Insert { span: Span, text: Str }
-  | Replace { span: Span, text: Str }
+  | Insert { span: Span, text: string }
+  | Replace { span: Span, text: string }
   | Delete { span: Span }
 
 pub type Location = {
   file: Path,
-  line: Int,
-  column: Int,
-  endLine: Int,
-  endColumn: Int,
+  line: int,
+  column: int,
+  endLine: int,
+  endColumn: int,
 }
 
-pub type TraceFrame = { label: Option<Str>, span: Span }
+pub type TraceFrame = { label: Option<string>, span: Span }

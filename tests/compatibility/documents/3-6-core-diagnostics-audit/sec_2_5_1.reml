@@ -9,13 +9,13 @@ pub type Stage
 
 pub type SupervisorDiagnosticExtension = {
   supervisor_id: Uuid,
-  supervisor_name: Str,
+  supervisor_name: string,
   actor_id: ActorId,
   outcome: SupervisorOutcome,
-  restart_count: UInt16,
+  restart_count: u16,
   strategy: RestartStrategyDigest,
   budget: Option<RestartBudgetDigest>,
-  exhausted: Bool,
+  exhausted: bool,
   stage_required: Option<Stage>,
   stage_actual: Option<Stage>,
 }
@@ -31,6 +31,6 @@ pub type RestartBudgetDigest = {
   max_restarts: NonZeroU16,
   within: Duration,
   cooldown: Duration,
-  restarts_in_window: UInt16,
+  restarts_in_window: u16,
   window_started_at: Timestamp,
 }

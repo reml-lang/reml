@@ -477,7 +477,6 @@ fn recursive_pattern_branches_preserve_binding_order_and_excluded_names() {
         pat(PatternKind::Binding {
             name: id("outer", 7),
             pattern: Box::new(var("inner", 8)),
-            via_at: true,
         }),
         pat(PatternKind::Or {
             variants: vec![var("or1", 9), var("or2", 10)],
@@ -638,7 +637,7 @@ fn all_use_tree_forms_keep_alias_nested_and_glob_early_returns() {
 
 #[test]
 fn repeated_single_segment_import_points_to_both_bindings_and_suggests_an_alias() {
-    let parsed = crate::parser::ParserDriver::parse("use std\nuse std\nfn main() -> Int = 0\n");
+    let parsed = crate::parser::ParserDriver::parse("use std\nuse std\nfn main() -> int = 0\n");
     let conflict = parsed
         .diagnostics
         .iter()

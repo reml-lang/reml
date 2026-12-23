@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.D1.PatternRangeInverted
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let value = 0
   match value with
   | 5..=1 -> 1

@@ -3,18 +3,18 @@ use std.interop.ffi.LibraryOptions as LibraryOptions
 use std.interop.c.dsl as Dsl
 use std.path as Path
 
-fn call_typed() -> Result<Float, FfiError> !{ffi} {
+fn call_typed() -> Result<float, FfiError> !{ffi} {
   let function = try Ffi.bind_verified("cos")
   Ffi.call_verified(function, 0.0)
 }
 
-fn call_dsl() -> Result<Float, FfiError> !{ffi} {
+fn call_dsl() -> Result<float, FfiError> !{ffi} {
   let signature = Dsl.fn_sig([Dsl.double], Dsl.double, false)
   let function = try Dsl.bind_verified("cos", signature)
   Ffi.call_verified(function, 0.0)
 }
 
-fn invalid_signature() -> Bool {
+fn invalid_signature() -> bool {
   let pointer = Dsl.ptr(Dsl.double)
   let signature = Dsl.fn_sig([pointer], Dsl.double, false)
   match Dsl.bind_verified("cos", signature) with
@@ -23,13 +23,13 @@ fn invalid_signature() -> Bool {
   | Ok(_) -> false
 }
 
-fn unknown_symbol() -> Bool {
+fn unknown_symbol() -> bool {
   match Ffi.bind_verified("sinf") with
   | Err(error) -> error.kind == FfiErrorKind.SymbolNotFound
   | Ok(_) -> false
 }
 
-fn denied_dynamic_load() -> Bool {
+fn denied_dynamic_load() -> bool {
   effect {ffi, unsafe} {
     let path = Path.from_string("/usr/lib/libSystem.B.dylib")
     match (Ffi.load(path, LibraryOptions.Local), Dsl.bind_library("m")) with
@@ -40,7 +40,7 @@ fn denied_dynamic_load() -> Bool {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   match (call_typed(), call_dsl()) with
   | (Ok(typed), Ok(dsl)) ->
     if typed == 1.0 && dsl == 1.0 && invalid_signature() && unknown_symbol() then 42 else 1

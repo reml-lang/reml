@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseErrorPartialS1
 
 use std.parse as Parse
 
-fn overflow_parser() -> Parser<Int> {
+fn overflow_parser() -> Parser<int> {
   Parse.fail_error(Parse.numeric_overflow_error(
     "9223372036854775808",
     "-9223372036854775808",
@@ -13,7 +13,7 @@ fn overflow_parser() -> Parser<Int> {
   ))
 }
 
-fn invalid_parser() -> Parser<Float> {
+fn invalid_parser() -> Parser<float> {
   Parse.fail_error(Parse.numeric_parse_error(
     "1e9999",
     "overflow",
@@ -21,11 +21,11 @@ fn invalid_parser() -> Parser<Float> {
   ))
 }
 
-fn plain_parser() -> Parser<Int> {
+fn plain_parser() -> Parser<int> {
   Parse.fail("plain failure")
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let overflow = Parse.run(overflow_parser(), "9223372036854775808", config)
   let invalid = Parse.run(invalid_parser(), "1e9999", config)

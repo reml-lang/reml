@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.D1.PatternRecordBindings
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let value = { x: 1, y: 2 }
   let { x, y: y0 } = value
   x

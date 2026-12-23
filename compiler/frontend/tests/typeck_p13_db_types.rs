@@ -23,15 +23,15 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 #[test]
 fn four_migration_types_enforce_generic_arity() {
     for name in ["BackupHandle", "MigrationCost", "MigrationError"] {
-        let source = format!("fn bad(value: {name}<Int>) -> Int {{ 0 }}");
+        let source = format!("fn bad(value: {name}<int>) -> int {{ 0 }}");
         assert!(
             codes(&check(&source)).contains(&"type.generic_arity_mismatch"),
             "{source}"
         );
     }
     for source in [
-        "fn bad(value: MigrationPlan) -> Int { 0 }",
-        "fn bad(value: MigrationPlan<Int, Str>) -> Int { 0 }",
+        "fn bad(value: MigrationPlan) -> int { 0 }",
+        "fn bad(value: MigrationPlan<int, string>) -> int { 0 }",
     ] {
         assert!(
             codes(&check(source)).contains(&"type.generic_arity_mismatch"),
@@ -46,7 +46,7 @@ fn operation_generated_migration_types_reject_raw_record_literals() {
         "fn bad() -> BackupHandle { {} }",
         "fn bad() -> MigrationCost { {} }",
         "fn bad() -> MigrationError { {} }",
-        "fn bad() -> MigrationPlan<Int> { {} }",
+        "fn bad() -> MigrationPlan<int> { {} }",
     ] {
         assert!(!check(source).violations.is_empty(), "{source}");
     }

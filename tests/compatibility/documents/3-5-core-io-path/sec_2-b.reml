@@ -9,7 +9,7 @@ pub type u64
 
 pub type IoError = {
   kind: IoErrorKind,
-  message: Str,
+  message: string,
   path: Option<Path>,
   context: Option<IoContext>,
 }
@@ -28,10 +28,10 @@ pub enum IoErrorKind =
   | UnsupportedPlatform
 
 pub type IoContext = {
-  operation: Str,
+  operation: string,
   path: Option<Path>,
   capability: Option<CapabilityId>,
-  bytes_processed: Option<UInt64>,
+  bytes_processed: Option<u64>,
   timestamp: Timestamp,
   effects: EffectLabels,
   buffer: Option<BufferStats>,

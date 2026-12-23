@@ -4,16 +4,16 @@ use std.errors
 
 // BNF: PerformExpr / HandleExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
 effect Counter : io {
-  operation next : Unit -> Int
+  operation next : Unit -> int
 }
 
-fn sum_pair() -> Int {
+fn sum_pair() -> int {
   let first = perform Counter.next(())
   let second = perform Counter.next(())
   first + second
 }
 
-fn main() -> Int {
+fn main() -> int {
   handle sum_pair() with
     handler Counter {
       operation next(_unit, resume) {

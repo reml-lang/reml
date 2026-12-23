@@ -3,7 +3,7 @@ use builtin.std.net.http;
 use builtin.std.net.url;
 use builtin.std.text;
 
-fn parse_http_url(text: Str) -> Result<Url, Http.HttpError> {
+fn parse_http_url(text: string) -> Result<Url, Http.HttpError> {
   match std.net.url.parse(text) with
   | Ok(url) -> Ok(url)
   | Err(err) -> Err({
@@ -15,7 +15,7 @@ fn parse_http_url(text: Str) -> Result<Url, Http.HttpError> {
     })
 }
 
-fn get_text(url_text: Str) -> Result<Http.Response, Http.HttpError>  // effect {net}
+fn get_text(url_text: string) -> Result<Http.Response, Http.HttpError>  // effect {net}
 {
   let url = try parse_http_url(url_text);
   let headers = std.collections.map.empty_map();

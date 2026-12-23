@@ -15,7 +15,7 @@ let layout_profile: Lex.LayoutProfile = {
 let layout_space: Parse.Parser<()> =
   Lex.layout(layout_profile)
 
-fn layout_block() -> Parse.Parser<Str> {
+fn layout_block() -> Parse.Parser<string> {
   Parse.autoWhitespace(
     Parse.rule("layout_block",
       Parse.then(
@@ -58,7 +58,7 @@ fn config_without_layout() -> RunConfig {
   RunConfig.builder().finish()
 }
 
-fn sample_source() -> Str {
+fn sample_source() -> string {
   """
 block
   line1
@@ -66,13 +66,13 @@ block
 """
 }
 
-fn run_case(cfg: RunConfig, label: Str) -> Str {
+fn run_case(cfg: RunConfig, label: string) -> string {
   match Parse.run(layout_block(), sample_source(), cfg) with
   | Ok(_) -> format("%s=ok", [label])
   | Err(diag) -> format("%s=err:%s", [label, diag.message])
 }
 
-fn main() -> Str {
+fn main() -> string {
   let with_layout = run_case(config_with_layout(), "with_layout")
   let fallback = run_case(config_without_layout(), "fallback")
   format("%s\n%s", [with_layout, fallback])

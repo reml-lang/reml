@@ -9,7 +9,7 @@ fn build_field_schema() -> Schema<Json> =
 fn build_removed_field_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope", |_builder| ())
 
-fn main() -> Int {
+fn main() -> int {
   let old = build_field_schema()
   let next_schema = build_removed_field_schema()
   let estimated =

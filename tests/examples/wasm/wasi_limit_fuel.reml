@@ -1,13 +1,13 @@
 module Examples.Wasm.WasiLimitFuel
 
-pub fn transform_byte(value: Int) -> Int {
+pub fn transform_byte(value: int) -> int {
   value
 }
 
-fn spin(value: Int) -> Int {
+fn spin(value: int) -> int {
   spin(value + 1)
 }
 
-fn main() -> Int {
+fn main() -> int {
   spin(0)
 }

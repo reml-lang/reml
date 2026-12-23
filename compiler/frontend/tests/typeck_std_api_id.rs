@@ -28,9 +28,9 @@ fn canonical_path_and_import_alias_resolve_to_the_same_std_api_id() {
         r#"
 use std.parse as Parse
 
-fn main() -> Int {
-  let _: Parser<Int> = std.parse.ok(1)
-  let _: Parser<Int> = Parse.ok(2)
+fn main() -> int {
+  let _: Parser<int> = std.parse.ok(1)
+  let _: Parser<int> = Parse.ok(2)
   0
 }
 "#,
@@ -63,8 +63,8 @@ fn main() -> Int {
 fn user_defined_functions_do_not_receive_std_api_ids() {
     let report = typecheck_source(
         r#"
-fn identity(value: Int) -> Int { value }
-fn main() -> Int { identity(1) }
+fn identity(value: int) -> int { value }
+fn main() -> int { identity(1) }
 "#,
     );
     assert!(report.violations.is_empty());
@@ -84,7 +84,7 @@ use std.interop.c
 use std.interop.c.dsl as ffi
 use std.interop.ffi as Typed
 
-fn call(value: Float) -> Result<Float, FfiError> = effect {ffi, unsafe} {
+fn call(value: float) -> Result<float, FfiError> = effect {ffi, unsafe} {
   let lib = try ffi.bind_library("libm")
   let sig = ffi.fn_sig([ffi.double], ffi.double, false)
   let raw = try lib.bind_fn("cos", sig)
@@ -135,7 +135,7 @@ fn config_paths(format: ConfigFormat) -> ConfigCompatibility {
   std.system.config.config_compatibility.stable(format)
 }
 
-fn inspect_paths(scope: ExecutionMetricsScope, children: List<Str>) -> ResourceLimitDigest {
+fn inspect_paths(scope: ExecutionMetricsScope, children: List<string>) -> ResourceLimitDigest {
   let _ = std.system.inspect.execution_metrics_scope.sub_scope(scope, children)
   let _ = std.system.inspect.ExecutionMetricsScope.sub_scope(scope, children)
   let _ = std.system.inspect.execution_metrics_scope.registry(scope)
@@ -144,7 +144,7 @@ fn inspect_paths(scope: ExecutionMetricsScope, children: List<Str>) -> ResourceL
   std.system.inspect.execution_metrics_scope.resolved_limits(scope)
 }
 
-fn plugin_paths(payload: Bytes) -> Result<Bytes, PluginInvokeError> {
+fn plugin_paths(payload: bytes) -> Result<bytes, PluginInvokeError> {
   let _ = std.system.runtime.Plugin.invoke("plugin.demo", "legacy", payload)
   std.system.runtime.plugin.invoke("plugin.demo", "canonical", payload)
 }
@@ -191,7 +191,7 @@ fn plugin_paths(payload: Bytes) -> Result<Bytes, PluginInvokeError> {
 fn canonical_snake_case_and_legacy_pascal_case_grapheme_names_share_std_api_ids() {
     let report = typecheck_source(
         r#"
-fn grapheme_paths(text: Str) -> Int {
+fn grapheme_paths(text: string) -> int {
   let _ = std.text.unicode.grapheme.graphemes(text)
   let _ = std.text.unicode.Grapheme.graphemes(text)
   let _ = std.text.unicode.grapheme.display_width(text)

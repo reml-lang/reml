@@ -1,4 +1,4 @@
-effect Gate : state { operation get : Unit -> Int }
+effect Gate : state { operation get : Unit -> int }
 
 fn main() -> i64 {
   let result = handle perform Gate::get(()) with handler Gate {

@@ -1,11 +1,11 @@
-pub type CapabilityId = Str
-pub type StageRequirement = Int
-pub type StageId = Int
-pub type CapabilityDescriptor = Int
+pub type CapabilityId = string
+pub type StageRequirement = int
+pub type StageId = int
+pub type CapabilityDescriptor = int
 
 pub type CapabilityError = {
   kind: CapabilityErrorKind,
-  message: Str,
+  message: string,
   capability_id: Option<CapabilityId>,
   required_stage: Option<StageRequirement>,
   actual_stage: Option<StageId>,

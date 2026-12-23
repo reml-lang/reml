@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseRunConfigLifecycle
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let baseline = Parse.run_config.default()
   let lex = Parse.lex_profile.new(
     Parse.skip_many(Parse.whitespace()),

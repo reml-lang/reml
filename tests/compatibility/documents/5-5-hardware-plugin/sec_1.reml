@@ -1,8 +1,8 @@
 pub type HardwareCapability = {
   read_cpu_id: fn() -> CpuId,                                 // effect {hardware}
   cpu_features: fn() -> CpuFeatures,                          // effect {hardware}
-  rdtsc: fn() -> Result<UInt64, HardwareError>,                // effect {hardware, time}
-  rdtscp: fn() -> Result<(UInt64, UInt32), HardwareError>,     // effect {hardware, time}
+  rdtsc: fn() -> Result<u64, HardwareError>,                // effect {hardware, time}
+  rdtscp: fn() -> Result<(u64, u32), HardwareError>,     // effect {hardware, time}
   prefetch: fn<T>(Ptr<T>, PrefetchLocality) -> (),            // effect {hardware}
   numa_nodes: fn() -> List<NumaNode>,                         // effect {hardware}
   bind_numa: fn(NumaNode) -> Result<(), HardwareError>,       // effect {hardware, thread}

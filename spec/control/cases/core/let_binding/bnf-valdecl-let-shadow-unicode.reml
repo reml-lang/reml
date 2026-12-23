@@ -6,6 +6,6 @@ use std.errors
 let αβ = 1
 let αβ = αβ + 1
 
-fn main() -> Int {
+fn main() -> int {
   αβ
 }

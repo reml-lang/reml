@@ -5,7 +5,7 @@ use std.encode.schema as Schema
 fn build_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope", |_builder| ())
 
-fn main() -> Int {
+fn main() -> int {
   let _: Schema<Json> = build_schema()
   0
 }

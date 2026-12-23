@@ -1,3 +1,3 @@
 module main
 use root.helper::answer
-fn main() -> Int { answer() - 42 }
+fn main() -> int { answer() - 42 }

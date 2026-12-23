@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.D1.PatternSliceMultipleRest
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let items = [1, 2, 3]
   match items with
   | [head, ..mid, ..tail] -> head

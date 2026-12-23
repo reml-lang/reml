@@ -7,10 +7,10 @@ fn copy_target(value: TargetCapability) -> TargetCapability { let copied = value
 fn copy_stage(value: StageRequirement) -> StageRequirement { let copied = value copied }
 fn copy_capabilities(value: Set<RuntimeCapability>) -> Set<RuntimeCapability> { let copied = value copied }
 
-fn drop_runtime(value: RuntimeCapability) -> Int { let copied = value 0 }
-fn drop_target(value: TargetCapability) -> Int { let copied = value 0 }
-fn drop_stage(value: StageRequirement) -> Int { let copied = value 0 }
-fn drop_capabilities(value: Set<RuntimeCapability>) -> Int { let copied = value 0 }
+fn drop_runtime(value: RuntimeCapability) -> int { let copied = value 0 }
+fn drop_target(value: TargetCapability) -> int { let copied = value 0 }
+fn drop_stage(value: StageRequirement) -> int { let copied = value 0 }
+fn drop_capabilities(value: Set<RuntimeCapability>) -> int { let copied = value 0 }
 
 fn stage_payload(value: StageRequirement) -> StageId {
   match value with
@@ -18,7 +18,7 @@ fn stage_payload(value: StageRequirement) -> StageId {
   | StageRequirement.AtLeast(stage) -> stage
 }
 
-fn main() -> Int {
+fn main() -> int {
   let runtime = copy_runtime("runtime.async")
   let target = copy_target("thread.local")
   let exact = copy_stage(StageRequirement.Exact(StageId.Stable))

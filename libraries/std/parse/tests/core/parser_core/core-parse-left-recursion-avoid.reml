@@ -10,11 +10,11 @@ let sc: Parse.Parser<()> =
   (Lex.spaceOrTabsOrNewlines)
   |> Parse.skip_many
 
-fn sym(text: Str) -> Parse.Parser<()> {
+fn sym(text: string) -> Parse.Parser<()> {
   Lex.symbol(sc, text)
 }
 
-fn integer() -> Parse.Parser<Int> {
+fn integer() -> Parse.Parser<int> {
   Lex.lexeme(sc, Lex.int(10))
     .and_then(|digits|
       match Parse.parse_i64(digits, 10) with
@@ -23,7 +23,7 @@ fn integer() -> Parse.Parser<Int> {
     )
 }
 
-let expr_left_recursion_avoid: Parse.Parser<Int> =
+let expr_left_recursion_avoid: Parse.Parser<int> =
   Parse.rule(
     "expression",
     Parse.expr_builder(
@@ -71,8 +71,8 @@ let expr_left_recursion_avoid: Parse.Parser<Int> =
     )
   )
 
-fn main() -> Str {
+fn main() -> string {
   match Parse.run(expr_left_recursion_avoid, "1 + (2 * )") with
-    Ok(value) -> format("result=%d", [value])
-    Err(diag) -> diag.message
+    | Ok(value) -> format("result=%d", [value])
+    | Err(diag) -> diag.message
 }

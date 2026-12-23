@@ -5,11 +5,11 @@ use std.collections.iter as Iter
 use std.collections.list as List
 use std.collections.map as Map
 
-fn has_count(audit: std.system.audit.AuditEnvelope) -> Bool {
+fn has_count(audit: std.system.audit.AuditEnvelope) -> bool {
   Map.contains_key(audit.metadata, "collector.items_accepted")
 }
 
-fn main() -> Int {
+fn main() -> int {
   let values = List.singleton(9) |> List.push_back(5) |> List.push_back(7)
   let ordered = match Iter.collect_buffer(List.iter(values)) with
     | Ok({ value, audit }) -> {
@@ -18,11 +18,11 @@ fn main() -> Int {
         | _ -> false
       }
     | _ -> false
-  let empty: Iter<Int> = Iter.empty()
+  let empty: Iter<int> = Iter.empty()
   let empty_ok = match Iter.collect_buffer(empty) with
     | Ok({ value, audit }) -> Work.len(value) == 0 && has_count(audit)
     | _ -> false
-  let failed_item: Result<Int, Str> = Err("source item")
+  let failed_item: Result<int, string> = Err("source item")
   let item_ok = match Iter.collect_buffer(Iter.once(failed_item)) with
     | Ok(outcome) -> {
         match Work.pop(outcome.value) with

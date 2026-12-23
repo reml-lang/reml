@@ -4,40 +4,40 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias UnicodeError = { kind: UnicodeErrorKind, message: Str }
+type alias UnicodeError = { kind: UnicodeErrorKind, message: string }
 
 type UnicodeErrorKind =
   | InvalidUtf8
   | UnsupportedScalar
   | UnsupportedLocale
 
-type alias LocaleId = Str
+type alias LocaleId = string
 
 type WidthMode =
   | Narrow
   | Wide
 
-type alias Scalar = Int
+type alias Scalar = int
 
-fn scalar_from_u32(value: Int) -> Result<Scalar, UnicodeError> =
+fn scalar_from_u32(value: int) -> Result<Scalar, UnicodeError> =
   Ok(value)
 
-fn scalar_to_string(value: Scalar) -> Str =
+fn scalar_to_string(value: Scalar) -> string =
   "A"
 
-fn to_upper(string: Str, locale: LocaleId) -> Result<Str, UnicodeError> =
+fn to_upper(string: string, locale: LocaleId) -> Result<string, UnicodeError> =
   Ok(string)
 
-fn to_lower(string: Str, locale: LocaleId) -> Result<Str, UnicodeError> =
+fn to_lower(string: string, locale: LocaleId) -> Result<string, UnicodeError> =
   Ok(string)
 
-fn to_casefold(str: Str) -> Str =
+fn to_casefold(str: string) -> string =
   str
 
-fn width_map(str: Str, mode: WidthMode) -> Result<Str, UnicodeError> =
+fn width_map(str: string, mode: WidthMode) -> Result<string, UnicodeError> =
   Ok(str)
 
-fn main() -> Result<Str, UnicodeError> {
+fn main() -> Result<string, UnicodeError> {
   let _ = scalar_from_u32(65)
   let _ = scalar_to_string(65)
   let _ = to_casefold("Straße")

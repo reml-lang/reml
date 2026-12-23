@@ -12,7 +12,7 @@ fn verify_previous_revision2(
   Runtime.verify_capability_stage(id, requirement)
 }
 
-fn parse_udp_url(text: Str) -> Result<Url, NetError> {
+fn parse_udp_url(text: string) -> Result<Url, NetError> {
   match Url.parse(text) with
   | Ok(url) -> Ok(url)
   | Err(_) -> Err({
@@ -24,7 +24,7 @@ fn parse_udp_url(text: Str) -> Result<Url, NetError> {
     })
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = verify_previous_revision2("net.udp.bind", AtLeast(Stable))
   let url = parse_udp_url("udp://127.0.0.1:19003/")
   match url with

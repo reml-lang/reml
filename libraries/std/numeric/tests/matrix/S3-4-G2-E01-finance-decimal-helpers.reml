@@ -8,19 +8,19 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Decimal = { value: Int }
+type alias Decimal = { value: int }
 
-type alias CurrencyCode = Str
+type alias CurrencyCode = string
 
-type alias NumericError = { message: Str }
+type alias NumericError = { message: string }
 
 fn currency_add(a: Decimal, b: Decimal, currency: CurrencyCode) -> Result<Decimal, NumericError> =
   Ok({ value: a.value + b.value })
 
-fn compound_interest(principal: Decimal, rate: Float, periods: UInt32) -> Result<Decimal, NumericError> =
+fn compound_interest(principal: Decimal, rate: float, periods: u32) -> Result<Decimal, NumericError> =
   Ok(principal)
 
-fn net_present_value(cashflows: Iter<Decimal>, rate: Float) -> Result<Decimal, NumericError> =
+fn net_present_value(cashflows: Iter<Decimal>, rate: float) -> Result<Decimal, NumericError> =
   Ok({ value: 0 })
 
 fn main() -> Result<Decimal, NumericError> {

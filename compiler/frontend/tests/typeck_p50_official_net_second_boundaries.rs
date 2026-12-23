@@ -112,7 +112,7 @@ fn resolved_net_report(consumer: &str) -> bool {
 }
 
 const CONSUMER: &str = r#"use package(OfficialNet).official.net as Net
-fn read(response: Response, limit: UInt) -> () !{net, io.async} { let _body = Net.http.read_body(response, limit);
+fn read(response: Response, limit: uint) -> () !{net, io.async} { let _body = Net.http.read_body(response, limit);
   () }
 fn make_request(method: HttpMethod, url: Url) -> Request { Net.http.request(method, url) }
 fn send(client: Client, request: Request, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} {
@@ -121,8 +121,8 @@ fn send(client: Client, request: Request, options: RequestOptions) -> Result<Res
 }
 fn tls_client(options: TlsClientOptions) -> Result<TlsClient, TlsError> !{security} { Net.tls.client(options) }
 fn tls_close(stream: TlsStream) -> Result<(), TlsError> !{net} { Net.tls.close(stream) }
-fn tls_connect(client: TlsClient, stream: TcpStream, name: Str, deadline: Option<Deadline>) -> Result<TlsStream, TlsError> !{net, security} { Net.tls.connect(client, stream, name, deadline) }
-fn protocol(stream: TlsStream) -> Option<Str> { Net.tls.negotiated_protocol(stream) }
+fn tls_connect(client: TlsClient, stream: TcpStream, name: string, deadline: Option<Deadline>) -> Result<TlsStream, TlsError> !{net, security} { Net.tls.connect(client, stream, name, deadline) }
+fn protocol(stream: TlsStream) -> Option<string> { Net.tls.negotiated_protocol(stream) }
 fn certificate(stream: TlsStream) -> Result<CertificateInfo, TlsError> { Net.tls.peer_certificate(stream) }
 "#;
 

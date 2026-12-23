@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalToolsTestAssertSnapshot
 
 use std.tools.test as Test
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-assert-snapshot] start")
   let outcome = Test.assert_snapshot("std_tools_test_generated_smoke", "alpha")
   let code = match outcome with

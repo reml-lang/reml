@@ -22,7 +22,7 @@ fn count_primes(start: int, stop: int) -> int {
 
 fn total_primes() -> Result<int, ParallelError> {
   let block_size = 500
-  let counts = try (Par.generate(20) with |i| {
+  let counts = try (Par.generate(20) <| |i| {
     count_primes(i * block_size, (i + 1) * block_size)
   })
   var total = 0

@@ -4,7 +4,7 @@ module Runtime.Smoke.AuthoringParsePortableTestEighteenth
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let ascii_lex = Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.ascii_compat())
   let ascii_config = Parse.run_config.with_lex(config, ascii_lex)

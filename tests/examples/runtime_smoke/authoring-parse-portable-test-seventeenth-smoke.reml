@@ -4,7 +4,7 @@ module Runtime.Smoke.AuthoringParsePortableTestSeventeenth
 
 use std.parse as Parse
 
-fn verify_stream() -> Result<Int, StreamAccessError> {
+fn verify_stream() -> Result<int, StreamAccessError> {
   let config = Parse.run_config.default()
   let ascii_lex = Parse.lex_profile.new(Parse.hspace0(), Parse.identifier_profile.ascii_compat())
   let ascii_config = Parse.run_config.with_lex(config, ascii_lex)
@@ -107,7 +107,7 @@ fn verify_stream() -> Result<Int, StreamAccessError> {
   Ok(status)
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_stream() with
   | Ok(status) -> status
   | Err(_) -> 5

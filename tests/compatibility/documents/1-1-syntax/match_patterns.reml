@@ -1,12 +1,12 @@
-fn head_or_zero(xs: List<Int>) -> Int =
+fn head_or_zero(xs: List<int>) -> int =
   match xs with
   | [head, ..tail] -> head
   | [] -> 0
 
-fn band(n: Int) -> Int =
+fn band(n: int) -> int =
   match n with
   | 0 | 1 -> 10
   | 2..=4 -> 20
   | _ -> 0
 
-fn main() -> Int = head_or_zero([22, 99]) + band(3)
+fn main() -> int = head_or_zero([22, 99]) + band(3)

@@ -18,7 +18,7 @@ fn two_canonical_path_functions_use_path_carriers() {
         r#"
 use std.path as PathApi
 
-fn absolute(path: Path) -> Bool { PathApi.is_absolute(path) }
+fn absolute(path: Path) -> bool { PathApi.is_absolute(path) }
 fn normalize(path: Path) -> Result<Path, PathError> { PathApi.normalize_lexically(path) }
 "#,
     );
@@ -29,13 +29,13 @@ fn normalize(path: Path) -> Result<Path, PathError> { PathApi.normalize_lexicall
 fn three_legacy_path_names_keep_distinct_compatibility_signatures() {
     let report = check(
         r#"
-fn absolute(text: Str, style: PathStyle) -> Bool {
+fn absolute(text: string, style: PathStyle) -> bool {
   std.path.is_absolute_str(text, style)
 }
 
 fn normalize_buf(path: PathBuf) -> PathBuf { std.path.normalize(path) }
 
-fn normalize_str(text: Str, style: PathStyle) -> Result<Str, PathError> {
+fn normalize_str(text: string, style: PathStyle) -> Result<string, PathError> {
   std.path.normalize_path_str(text, style)
 }
 "#,
@@ -47,7 +47,7 @@ fn normalize_str(text: Str, style: PathStyle) -> Result<Str, PathError> {
 fn canonical_path_functions_reject_legacy_string_signatures() {
     let report = check(
         r#"
-fn invalid(text: Str, style: PathStyle) -> Bool {
+fn invalid(text: string, style: PathStyle) -> bool {
   std.path.is_absolute(text, style)
 }
 "#,
@@ -71,7 +71,7 @@ fn invalid(path: PathBuf) -> PathBuf {
 fn path_compatibility_functions_are_not_reexported_into_the_prelude() {
     let report = check(
         r#"
-fn invalid(text: Str, style: PathStyle) -> Bool {
+fn invalid(text: string, style: PathStyle) -> bool {
   is_absolute_str(text, style)
 }
 "#,

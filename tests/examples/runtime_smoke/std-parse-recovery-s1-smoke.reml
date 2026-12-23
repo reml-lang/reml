@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseRecoveryS1
 
 use std.parse as Parse
 
-fn unit(text: Str) -> Parser<()> {
+fn unit(text: string) -> Parser<()> {
   Parse.skip_l(Parse.string(text), Parse.ok(()))
 }
 
@@ -14,7 +14,7 @@ fn collect_config() -> RunConfig {
   Parse.run_config.with_recovery(Parse.run_config.default(), profile)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = collect_config()
   println("std.parse recovery checkpoint=many-till")
   let many_till = match Parse.run(

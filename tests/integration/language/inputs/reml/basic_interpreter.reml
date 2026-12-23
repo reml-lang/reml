@@ -6,46 +6,46 @@ use builtin.std.tools.test as Test
 /// 行番号付き BASIC AST を直接実行するサンプル。
 /// LET / PRINT / IF-GOTO / FOR / GOTO / GOSUB / RETURN / DIM / END を扱う。
 type Expr =
-  | Number(Int)
-  | Variable(Str)
-  | ArrayGet(Str, Expr)
+  | Number(int)
+  | Variable(string)
+  | ArrayGet(string, Expr)
   | Binary(Op, Expr, Expr)
 
 type Op = Add | Sub | Mul | Div | Eq | Lt | Le | Gt | Ge
 
 type Stmt =
-  | LetStmt(Str, Expr)
+  | LetStmt(string, Expr)
   | PrintStmt(Expr)
-  | IfGotoStmt(Expr, Int)
-  | ForStmt(Str, Expr, Expr, Expr, Stmts)
-  | GotoStmt(Int)
-  | GosubStmt(Int)
+  | IfGotoStmt(Expr, int)
+  | ForStmt(string, Expr, Expr, Expr, Stmts)
+  | GotoStmt(int)
+  | GosubStmt(int)
   | ReturnStmt
-  | DimStmt(Str, Int)
-  | ArraySetStmt(Str, Expr, Expr)
+  | DimStmt(string, int)
+  | ArraySetStmt(string, Expr, Expr)
   | EndStmt
 
 type Stmts = | SNil | SCons(Stmt, Stmts)
-type Program = | PNil | PCons(Int, Stmt, Program)
-type Values = | VNil | VCons(Int, Values)
-type Stored = | Scalar(Int) | Array(Values)
-type Binding = | Binding(Str, Stored)
+type Program = | PNil | PCons(int, Stmt, Program)
+type Values = | VNil | VCons(int, Values)
+type Stored = | Scalar(int) | Array(Values)
+type Binding = | Binding(string, Stored)
 type Env = | ENil | ECons(Binding, Env)
 type Stack = | StackNil | StackCons(Program, Stack)
-type State = | State(Env, Stack, List<Int>)
-type ExecError = { code: Str }
+type State = | State(Env, Stack, List<int>)
+type ExecError = { code: string }
 
-fn failure(code: Str) -> ExecError = { code: code }
+fn failure(code: string) -> ExecError = { code: code }
 
-fn lookup(env: Env, name: Str) -> Result<Stored, ExecError> {
+fn lookup(env: Env, name: string) -> Result<Stored, ExecError> {
   match env with
   | Env.ENil -> Err(failure("basic.undefined_variable"))
   | ECons(Binding(key, value), rest) -> if key == name then Ok(value) else lookup(rest, name)
 }
 
-fn put(env: Env, name: Str, value: Stored) -> Env = ECons(Binding(name, value), env)
+fn put(env: Env, name: string, value: Stored) -> Env = ECons(Binding(name, value), env)
 
-fn eval(expr: Expr, env: Env) -> Result<Int, ExecError> {
+fn eval(expr: Expr, env: Env) -> Result<int, ExecError> {
   match expr with
   | Number(value) -> Ok(value)
   | Variable(name) ->
@@ -71,7 +71,7 @@ fn eval(expr: Expr, env: Env) -> Result<Int, ExecError> {
       | Ok(rhs) -> apply_op(op, lhs, rhs)
 }
 
-fn apply_op(op: Op, lhs: Int, rhs: Int) -> Result<Int, ExecError> {
+fn apply_op(op: Op, lhs: int, rhs: int) -> Result<int, ExecError> {
   match op with
   | Op.Add -> Ok(lhs + rhs)
   | Op.Sub -> Ok(lhs - rhs)
@@ -84,11 +84,11 @@ fn apply_op(op: Op, lhs: Int, rhs: Int) -> Result<Int, ExecError> {
   | Op.Ge -> Ok(if lhs >= rhs then 1 else 0)
 }
 
-fn repeat_zero(count: Int) -> Values {
+fn repeat_zero(count: int) -> Values {
   if count <= 0 then VNil else VCons(0, repeat_zero(count - 1))
 }
 
-fn array_get(values: Values, index: Int) -> Result<Int, ExecError> {
+fn array_get(values: Values, index: int) -> Result<int, ExecError> {
   if index < 0 then Err(failure("basic.index_out_of_bounds")) else {
     match values with
     | Values.VNil -> Err(failure("basic.index_out_of_bounds"))
@@ -96,7 +96,7 @@ fn array_get(values: Values, index: Int) -> Result<Int, ExecError> {
   }
 }
 
-fn array_set(values: Values, index: Int, new_value: Int) -> Result<Values, ExecError> {
+fn array_set(values: Values, index: int, new_value: int) -> Result<Values, ExecError> {
   if index < 0 then Err(failure("basic.index_out_of_bounds")) else {
     match values with
     | Values.VNil -> Err(failure("basic.index_out_of_bounds"))
@@ -109,16 +109,16 @@ fn array_set(values: Values, index: Int, new_value: Int) -> Result<Values, ExecE
   }
 }
 
-fn find_line(program: Program, target: Int) -> Result<Program, ExecError> {
+fn find_line(program: Program, target: int) -> Result<Program, ExecError> {
   match program with
   | Program.PNil -> Err(failure("basic.undefined_line"))
   | PCons(line, stmt, rest) -> if line == target then Ok(PCons(line, stmt, rest)) else find_line(rest, target)
 }
 
-fn run(program: Program) -> Result<List<Int>, ExecError> =
+fn run(program: Program) -> Result<List<int>, ExecError> =
   execute_program(program, program, State(ENil, StackNil, List.empty()), 1000)
 
-fn execute_program(root: Program, current: Program, state: State, fuel: Int) -> Result<List<Int>, ExecError> {
+fn execute_program(root: Program, current: Program, state: State, fuel: int) -> Result<List<int>, ExecError> {
   if fuel <= 0 then Err(failure("basic.fuel_exhausted")) else {
     match current with
     | Program.PNil -> state_output(state)
@@ -126,11 +126,11 @@ fn execute_program(root: Program, current: Program, state: State, fuel: Int) -> 
   }
 }
 
-fn state_output(state: State) -> Result<List<Int>, ExecError> {
+fn state_output(state: State) -> Result<List<int>, ExecError> {
   match state with | State(_, _, output) -> Ok(output)
 }
 
-fn execute_statement(root: Program, stmt: Stmt, next: Program, state: State, fuel: Int) -> Result<List<Int>, ExecError> {
+fn execute_statement(root: Program, stmt: Stmt, next: Program, state: State, fuel: int) -> Result<List<int>, ExecError> {
   match state with
   | State(env, stack, output) ->
     match stmt with
@@ -191,13 +191,13 @@ fn execute_statement(root: Program, stmt: Stmt, next: Program, state: State, fue
               | Ok(updated) -> execute_program(root, next, State(put(env, name, Array(updated)), stack, output), fuel)
 }
 
-fn jump(root: Program, target: Int, state: State, fuel: Int) -> Result<List<Int>, ExecError> {
+fn jump(root: Program, target: int, state: State, fuel: int) -> Result<List<int>, ExecError> {
   match find_line(root, target) with
   | Err(problem) -> Err(problem)
   | Ok(destination) -> execute_program(root, destination, state, fuel)
 }
 
-fn execute_for(name: Str, current: Int, end: Int, step: Int, body: Stmts, state: State, fuel: Int) -> Result<State, ExecError> {
+fn execute_for(name: string, current: int, end: int, step: int, body: Stmts, state: State, fuel: int) -> Result<State, ExecError> {
   if fuel <= 0 then Err(failure("basic.fuel_exhausted"))
   else if step == 0 then Err(failure("basic.zero_step"))
   else if (step > 0 && current > end) || (step < 0 && current < end) then Ok(state)
@@ -210,7 +210,7 @@ fn execute_for(name: Str, current: Int, end: Int, step: Int, body: Stmts, state:
   }
 }
 
-fn execute_block(stmts: Stmts, state: State, fuel: Int) -> Result<State, ExecError> {
+fn execute_block(stmts: Stmts, state: State, fuel: int) -> Result<State, ExecError> {
   if fuel <= 0 then Err(failure("basic.fuel_exhausted")) else {
     match stmts with
     | Stmts.SNil -> Ok(state)
@@ -245,14 +245,14 @@ fn execute_simple(stmt: Stmt, state: State) -> Result<State, ExecError> {
     | _ -> Err(failure("basic.control_in_loop_body"))
 }
 
-fn outputs_equal(actual: List<Int>, expected: List<Int>) -> Bool {
+fn outputs_equal(actual: List<int>, expected: List<int>) -> bool {
   match List.pop_front(actual) with
   | Option.None -> List.is_empty(expected)
   | Some((value, rest)) -> match List.pop_front(expected) with | Option.None -> false | Some((wanted, tail)) -> value == wanted && outputs_equal(rest, tail)
 }
-fn expect_output(program: Program, expected: List<Int>) -> Bool { match run(program) with | Ok(output) -> outputs_equal(output, expected) | Err(_) -> false }
-fn expect_error(program: Program) -> Bool { match run(program) with | Ok(_) -> false | Err(_) -> true }
-fn one(value: Int) -> List<Int> = List.push_back(List.empty(), value)
+fn expect_output(program: Program, expected: List<int>) -> bool { match run(program) with | Ok(output) -> outputs_equal(output, expected) | Err(_) -> false }
+fn expect_error(program: Program) -> bool { match run(program) with | Ok(_) -> false | Err(_) -> true }
+fn one(value: int) -> List<int> = List.push_back(List.empty(), value)
 
 fn factorial_program() -> Program =
   PCons(10, LetStmt("acc", Number(1)),
@@ -270,7 +270,7 @@ fn array_program() -> Program =
   PCons(10, DimStmt("a", 3), PCons(20, ArraySetStmt("a", Number(1), Number(9)),
   PCons(30, PrintStmt(ArrayGet("a", Number(1))), PCons(40, EndStmt, PNil))))
 
-fn main() -> Int {
+fn main() -> int {
   let passed =
     Test.check(expect_output(factorial_program(), one(120)), "basic factorial case failed") &&
     Test.check(expect_output(goto_program(), one(7)), "basic goto case failed") &&

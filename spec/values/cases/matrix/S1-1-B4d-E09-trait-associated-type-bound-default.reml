@@ -1,13 +1,13 @@
 module Spec.Matrix.S1_1.B4d.TraitAssociatedTypeBoundDefault
 
 trait Show<T> {
-  fn show(value: T) -> Str = "ok"
+  fn show(value: T) -> string = "ok"
 }
 
 trait Boxed {
-  type Item: Show<Int> = Int;
+  type Item: Show<int> = int;
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

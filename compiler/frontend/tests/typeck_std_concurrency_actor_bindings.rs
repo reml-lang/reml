@@ -27,7 +27,7 @@ fn std_concurrency_actor_bindings_are_typechecked() {
         r#"
 use std.concurrency.actor as Actor
 
-fn identity_int_codec() -> Codec<Int, Int> {
+fn identity_int_codec() -> Codec<int, int> {
   "identity"
 }
 
@@ -53,7 +53,7 @@ fn build() -> Result<(), AsyncError> {
   let _: Result<ChannelMetricsHandle, AsyncError> =
     Actor.channel_metrics(receiver, "actor.receiver", opts)
   let _: Future<Result<(), AsyncError>> = Actor.send(sender, 1)
-  let _: Future<Result<Int, AsyncError>> = Actor.receive(receiver)
+  let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
   Ok(())
 }
 "#,
@@ -78,11 +78,11 @@ use std.concurrency.actor as Actor
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn init_state() -> Int {
+fn init_state() -> int {
   0
 }
 
-fn on_message(_message: Int, _state: Int, _ctx: ActorContext) -> Future<()> {
+fn on_message(_message: int, _state: int, _ctx: ActorContext) -> Future<()> {
   Task.future.map(
     Task.sleep_async(Duration.from_millis(1)),
     |_| ()
@@ -91,7 +91,7 @@ fn on_message(_message: Int, _state: Int, _ctx: ActorContext) -> Future<()> {
 
 fn spawn_lane() {
   let system: ActorSystem = Actor.in_memory_system()
-  let _: Result<ActorRef<Int>, AsyncError> =
+  let _: Result<ActorRef<int>, AsyncError> =
     Actor.spawn_actor(system, init_state, on_message)
 }
 "#,
@@ -115,9 +115,9 @@ fn std_concurrency_actor_ask_binding_is_typechecked() {
 use std.concurrency.actor as Actor
 use std.time.duration as Duration
 
-type Request = GetStock(ReplyTo<Int>) | Ignore
+type Request = GetStock(ReplyTo<int>) | Ignore
 
-fn on_message(message: Request, state: Int, _ctx: ActorContext) -> Future<()> {
+fn on_message(message: Request, state: int, _ctx: ActorContext) -> Future<()> {
   async {
     match message with
       | GetStock(reply_to) -> {
@@ -128,7 +128,7 @@ fn on_message(message: Request, state: Int, _ctx: ActorContext) -> Future<()> {
   }
 }
 
-fn ask_lane(target: ActorRef<Request>) -> Future<Result<Int, AsyncError>> {
+fn ask_lane(target: ActorRef<Request>) -> Future<Result<int, AsyncError>> {
   Actor.ask(target, |reply_to| GetStock(reply_to), Duration.from_millis(5))
 }
 "#,
@@ -262,9 +262,9 @@ use std.concurrency.actor as Actor
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn init_state() -> Int { 0 }
+fn init_state() -> int { 0 }
 
-fn on_message(_message: Int, _state: Int, _ctx: ActorContext) -> Future<()> {
+fn on_message(_message: int, _state: int, _ctx: ActorContext) -> Future<()> {
   Task.future.map(
     Task.sleep_async(Duration.from_millis(1)),
     |_| ()
@@ -273,7 +273,7 @@ fn on_message(_message: Int, _state: Int, _ctx: ActorContext) -> Future<()> {
 
 fn main() {
   let system: ActorSystem = Actor.in_memory_system()
-  let spawned: Result<ActorRef<Int>, AsyncError> =
+  let spawned: Result<ActorRef<int>, AsyncError> =
     Actor.spawn_actor(system, init_state, on_message)
   let _ = spawned
 }
@@ -296,7 +296,7 @@ fn actor_core_types_reject_record_literal_construction() {
     for source in [
         r#"fn wrong() -> ActorSystem { {} }"#,
         r#"fn wrong() -> ActorContext { {} }"#,
-        r#"fn wrong() -> ActorRef<Int> { {} }"#,
+        r#"fn wrong() -> ActorRef<int> { {} }"#,
     ] {
         let report = typecheck_source(source);
         assert!(
@@ -312,7 +312,7 @@ fn actor_refs_with_distinct_message_types_are_not_interchangeable() {
         r#"
 use std.concurrency.actor as Actor
 
-fn wrong(target: ActorRef<Str>) {
+fn wrong(target: ActorRef<string>) {
   let _: Future<Result<(), AsyncError>> = Actor.tell(target, 1)
 }
 "#,
@@ -327,7 +327,7 @@ fn wrong(target: ActorRef<Str>) {
 fn channel_metrics_distinguish_label_records_from_opaque_handles() {
     let positive = typecheck_source(
         r#"
-fn label(value: Str) -> ChannelId { value }
+fn label(value: string) -> ChannelId { value }
 
 fn options() -> ChannelMetricOptions {
   {
@@ -338,7 +338,7 @@ fn options() -> ChannelMetricOptions {
   }
 }
 
-fn observe(sample: ChannelMetricsSample) -> Measurement<Int> {
+fn observe(sample: ChannelMetricsSample) -> Measurement<int> {
   sample.dropped_messages
 }
 "#,
@@ -365,18 +365,18 @@ fn observe(sample: ChannelMetricsSample) -> Measurement<Int> {
 #[test]
 fn channel_endpoints_are_opaque_and_preserve_payload_types() {
     for source in [
-        r#"fn wrong() -> DslSender<Int> { { id: "sender" } }"#,
-        r#"fn wrong() -> DslReceiver<Int> { { id: "receiver" } }"#,
+        r#"fn wrong() -> DslSender<int> { { id: "sender" } }"#,
+        r#"fn wrong() -> DslReceiver<int> { { id: "receiver" } }"#,
         r#"
 use std.concurrency.actor as Actor
-fn wrong(sender: DslSender<Str>) {
+fn wrong(sender: DslSender<string>) {
   let _: Future<Result<(), AsyncError>> = Actor.send(sender, 1)
 }
 "#,
         r#"
 use std.concurrency.actor as Actor
-fn wrong(receiver: DslReceiver<Str>) {
-  let _: Future<Result<Int, AsyncError>> = Actor.receive(receiver)
+fn wrong(receiver: DslReceiver<string>) {
+  let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
 }
 "#,
     ] {

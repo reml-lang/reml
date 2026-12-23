@@ -5,7 +5,7 @@ module Runtime.Smoke.AuthoringParsePortableTestTwentyFirst
 use std.parse as Parse
 use std.text as Text
 
-fn owned_rest() -> Result<Bytes, StreamAccessError> {
+fn owned_rest() -> Result<bytes, StreamAccessError> {
   let outcome = Parse.stream.run_stream_v2(
     Parse.string("abc"),
     Parse.stream.feeder("abcREST", false),
@@ -16,7 +16,7 @@ fn owned_rest() -> Result<Bytes, StreamAccessError> {
   | _ -> Err(StreamAccessError.InvalidState)
 }
 
-fn verify_stream() -> Result<Int, StreamAccessError> {
+fn verify_stream() -> Result<int, StreamAccessError> {
   let config_v1 = Parse.stream.config(1024, 1024, 1024, 1024, 16)
   let text_pending_v1 = Parse.stream.run_stream(
     Parse.string("ab"),
@@ -126,7 +126,7 @@ fn verify_stream() -> Result<Int, StreamAccessError> {
   Ok(status)
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_stream() with
   | Ok(status) -> status
   | Err(_) -> 9

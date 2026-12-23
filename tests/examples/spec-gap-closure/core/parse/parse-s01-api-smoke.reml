@@ -2,12 +2,12 @@ module Spec.GapClosure.Std.Parse.S01
 
 use builtin.std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[parse-s01] start")
-  let parser: Parser<Int> = Parse.ok(42)
+  let parser: Parser<int> = Parse.ok(42)
   let cfg: RunConfig = Parse.run_config.default()
-  let result: ParseResult<Int> = Parse.run(parser, "input", cfg)
-  let _partial: ParseResultWithRest<Int> = Parse.run_partial(parser, "input", cfg)
+  let result: ParseResult<int> = Parse.run(parser, "input", cfg)
+  let _partial: ParseResultWithRest<int> = Parse.run_partial(parser, "input", cfg)
   let _ = Parse.diagnostics_first_message(result)
   let _ = println("[parse-s01] run/run_partial done")
   0

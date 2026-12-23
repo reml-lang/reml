@@ -6,4 +6,4 @@ fn blocked(options: ResolveCompatOptions) -> ResolvedConfigCompatibility {
   Config.resolve_compat(options)
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

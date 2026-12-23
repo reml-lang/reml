@@ -44,18 +44,18 @@ use std.collections.list.empty as empty_list
 use std.collections.list.{push_back}
 use std.collections.list as List
 
-fn numbers() -> List<Int> {
-  let values: List<Int> = empty_list()
+fn numbers() -> List<int> {
+  let values: List<int> = empty_list()
   values |> push_back(1)
 }
 
-fn seed() -> List<Int> = empty_list()
+fn seed() -> List<int> = empty_list()
 
-fn once() -> List<Int> = seed() |> push_back(1)
+fn once() -> List<int> = seed() |> push_back(1)
 
-fn direct(values: List<Int>) -> List<Int> = List.push_back(values, 1)
+fn direct(values: List<int>) -> List<int> = List.push_back(values, 1)
 
-fn shortened(values: List<Int>) -> List<Int> = values |> push_back(1)
+fn shortened(values: List<int>) -> List<int> = values |> push_back(1)
 "#;
     let parsed = ParserDriver::parse(source);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -190,11 +190,11 @@ fn pipe_preserves_named_arguments_and_failure_propagation() {
 fn dot_lookup_does_not_fall_back_from_a_value_to_a_namespace() {
     for (source, success) in [
         (
-            "fn main() -> Int { let std = { collections: { list: { len: 42 } } }; std.collections.list.len }",
+            "fn main() -> int { let std = { collections: { list: { len: 42 } } }; std.collections.list.len }",
             true,
         ),
         (
-            "fn main() -> Int { let std = 42; std.collections.list.len(std.collections.list.singleton(3)) }",
+            "fn main() -> int { let std = 42; std.collections.list.len(std.collections.list.singleton(3)) }",
             false,
         ),
     ] {
@@ -224,27 +224,27 @@ fn dot_lookup_does_not_fall_back_from_a_value_to_a_namespace() {
 fn standard_module_import_binds_its_name_without_importing_members() {
     let cases = [
         (
-            "use std.errors\nfn main() -> Int { let ensure = 42; ensure }",
+            "use std.errors\nfn main() -> int { let ensure = 42; ensure }",
             true,
             false,
         ),
         (
-            "use std.errors\nfn main() -> Int { let _ = ensure(true, || \"bad\"); 42 }",
+            "use std.errors\nfn main() -> int { let _ = ensure(true, || \"bad\"); 42 }",
             false,
             false,
         ),
         (
-            "use std.errors\nfn main() -> Int { let _ = errors.ensure(true, || \"bad\"); 42 }",
+            "use std.errors\nfn main() -> int { let _ = errors.ensure(true, || \"bad\"); 42 }",
             true,
             true,
         ),
         (
-            "use std.errors.{ensure}\nfn main() -> Int { let _ = ensure(true, || \"bad\"); 42 }",
+            "use std.errors.{ensure}\nfn main() -> int { let _ = ensure(true, || \"bad\"); 42 }",
             true,
             true,
         ),
         (
-            "fn answer() -> Result<Int, Str> = Ok(42)\nfn main() -> Int = 42",
+            "fn answer() -> Result<int, string> = Ok(42)\nfn main() -> int = 42",
             true,
             false,
         ),
@@ -277,13 +277,13 @@ fn standard_module_import_binds_its_name_without_importing_members() {
 #[test]
 fn qualified_prelude_constructors_use_the_core_mir_identities() {
     let source = r#"
-type Marker = | Some(Str)
+type Marker = | Some(string)
 
-fn option(value: Option<Int>) -> Result<Int, Str> = match value with
+fn option(value: Option<int>) -> Result<int, string> = match value with
   | Option.Some(n) -> Result.Ok(n)
   | Option.None -> Result.Err("missing")
 
-fn main() -> Int {
+fn main() -> int {
   let make = Option.Some
   match option(make(42)) with
   | Result.Ok(n) -> n
@@ -322,19 +322,19 @@ fn qualified_prelude_constructor_errors_preserve_the_owner_and_arity() {
             "type.sum.constructor_arity_mismatch",
         ),
         (
-            "fn f(x: Option<Int>) = match x with | Option.Some(_, _) -> 0 | _ -> 1",
+            "fn f(x: Option<int>) = match x with | Option.Some(_, _) -> 0 | _ -> 1",
             "type.sum.constructor_arity_mismatch",
         ),
         (
-            "fn f(x: Option<Int>) = match x with | Option.None(_) -> 0 | _ -> 1",
+            "fn f(x: Option<int>) = match x with | Option.None(_) -> 0 | _ -> 1",
             "type.sum.constructor_arity_mismatch",
         ),
         (
-            "fn f(x: Option<Int>) = match x with | Result.Ok(_) -> 0 | _ -> 1",
+            "fn f(x: Option<int>) = match x with | Result.Ok(_) -> 0 | _ -> 1",
             "type.mismatch",
         ),
         (
-            "fn f(x: Option<Int>) = match x with | Fake.Option.Some(_) -> 0 | _ -> 1",
+            "fn f(x: Option<int>) = match x with | Fake.Option.Some(_) -> 0 | _ -> 1",
             "language.scope.unresolved_ident",
         ),
         (

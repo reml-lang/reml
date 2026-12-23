@@ -6,11 +6,11 @@ fn canonical_default_method_keeps_sibling_resolution_and_mir_body() {
     let parsed = ParserDriver::parse(
         r#"
 trait Label<T> {
-  fn base(value: T) -> Int64;
-  fn label(value: T) -> Int64 { base(value) }
+  fn base(value: T) -> i64;
+  fn label(value: T) -> i64 { base(value) }
 }
-impl Label<Int64> for Int64 { fn base(value: Int64) -> Int64 = value }
-fn main() -> Int64 { Label.label(42) }
+impl Label<i64> for i64 { fn base(value: i64) -> i64 = value }
+fn main() -> i64 { Label.label(42) }
 "#,
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -28,9 +28,9 @@ fn main() -> Int64 { Label.label(42) }
 fn canonical_explicit_override_preserves_the_selected_body() {
     let parsed = ParserDriver::parse(
         r#"
-trait Label<T> { fn label(value: T) -> Int64 { 1 } }
-impl Label<Int64> for Int64 { fn label(value: Int64) -> Int64 = value }
-fn main() -> Int64 { Label.label(42) }
+trait Label<T> { fn label(value: T) -> i64 { 1 } }
+impl Label<i64> for i64 { fn label(value: i64) -> i64 = value }
+fn main() -> i64 { Label.label(42) }
 "#,
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -65,11 +65,11 @@ fn canonical_default_keeps_local_shadowing_of_associated_const() {
     let parsed = ParserDriver::parse(
         r#"
 trait Label<T> {
-  const offset: Int64 = 7;
-  fn label(value: T) -> Int64 { let offset = value; offset }
+  const offset: i64 = 7;
+  fn label(value: T) -> i64 { let offset = value; offset }
 }
-impl Label<Int64> for Int64 {}
-fn main() -> Int64 { Label.label(42) }
+impl Label<i64> for i64 {}
+fn main() -> i64 { Label.label(42) }
 "#,
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -83,8 +83,8 @@ fn canonical_default_substitutes_self_without_changing_impl_identity() {
     let parsed = ParserDriver::parse(
         r#"
 trait Identity<T> { fn identity(value: Self) -> Self { value } }
-impl Identity<Int64> for Int64 {}
-fn main() -> Int64 { Identity.identity(42) }
+impl Identity<i64> for i64 {}
+fn main() -> i64 { Identity.identity(42) }
 "#,
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);

@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringTimeDynamicPatternLifecycle
 
-fn pattern_text() -> Str {
+fn pattern_text() -> string {
   let format = TimeFormat.Custom("yyyy" + "-MM")
   let copy = format
   match copy with
@@ -9,9 +9,9 @@ fn pattern_text() -> Str {
   | TimeFormat.Custom(pattern) -> pattern
 }
 
-fn identity(input: Str) -> Str { input }
+fn identity(input: string) -> string { input }
 
-fn from_input(input: Str) -> Str {
+fn from_input(input: string) -> string {
   let format = TimeFormat.Custom(input)
   match format with
   | TimeFormat.Rfc3339 -> "rfc3339"
@@ -19,7 +19,7 @@ fn from_input(input: Str) -> Str {
   | TimeFormat.Custom(pattern) -> { pattern }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let text = pattern_text()
   let copy = text
   let returned = identity(copy)

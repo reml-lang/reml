@@ -2,15 +2,15 @@ module Spec.Matrix.S1_2.C5_1.ArrayInference
 
 use std.errors
 
-fn sum(xs: List<Int>) -> Int {
+fn sum(xs: List<int>) -> int {
   let first = xs[0]
   let second = xs[1]
   first + second
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = sum([10, 20, 30])
-  let fixed: [Int; 3] = [1, 2, 3]
+  let fixed: [int; 3] = [1, 2, 3]
   let _ = fixed
   0
 }

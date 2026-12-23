@@ -18,16 +18,16 @@ fn main() -> int {
   let ready = start(initial())
   assert(step(ready, [Action.Right]).basket == 173)
   assert(step(ready, [Action.Left, Action.Right]).basket == 168)
-  assert(step(ready with { basket: 2 }, [Action.Left]).basket == 0)
-  assert(step(ready with { basket: 334 }, [Action.Right]).basket == 336)
+  assert(step({ ..ready, basket: 2 }, [Action.Left]).basket == 0)
+  assert(step({ ..ready, basket: 334 }, [Action.Right]).basket == 336)
   var m = ready
   for i in 0..84 { m = step(m, []) }
   show(m)
   assert(m.score == 1 && m.y == 48)
-  let edge = m with { y: 214, x: m.basket }
+  let edge = { ..m, y: 214, x: m.basket }
   assert(step(edge, []).score == 2)
   for i in 0..3 {
-    m = step(m with { y: 214, x: m.basket + 64 }, [])
+    m = step({ ..m, y: 214, x: m.basket + 64 }, [])
     show(m)
   }
   assert(!m.playing)

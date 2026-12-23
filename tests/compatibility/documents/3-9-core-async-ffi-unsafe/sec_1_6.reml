@@ -2,4 +2,4 @@ pub type Console
 pub type Text
 pub type AsyncError
 
-fn with_console_mock() -> Result<Str, AsyncError>                          // `effect {io.async, audit}`
+fn with_console_mock() -> Result<string, AsyncError>                          // `effect {io.async, audit}`

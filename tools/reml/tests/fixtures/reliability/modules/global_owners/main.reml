@@ -5,10 +5,10 @@ let line = Helper.label_text()
 let pair = (line, 40)
 let mirror = pair
 
-fn show() -> Str { line }
-fn get_pair() -> (Str, Int64) { mirror }
+fn show() -> string { line }
+fn get_pair() -> (string, i64) { mirror }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let first = show()
   let second = Helper.label_text()
   let retrieved = get_pair()

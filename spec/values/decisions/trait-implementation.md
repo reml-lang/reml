@@ -154,7 +154,7 @@ projectionはalias展開後にcanonicalizeし、選択witnessのassociated type 
 表面構文はcolon formを正準とする。
 
 ```reml
-trait Ord<T>: Eq<T>, Show<T> where Hash<T> {
+trait Ord<T>: Eq<T>, Show<T> where T: Hash {
   fn compare(left: T, right: T) -> i64;
 }
 ```

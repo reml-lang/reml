@@ -3,12 +3,12 @@ module Examples.RuntimeSmoke.AuthoringIoBufferedLifecycleSmoke
 use std.io as IO
 use std.errors.result as Errors
 
-fn open_buffered(path: Str, capacity: Int) !{io, io_blocking} {
+fn open_buffered(path: string, capacity: int) !{io, io_blocking} {
   let reader = try IO.reader_open(path)
   Errors.map_error(IO.buffered(reader, capacity), |failure| failure.cause)
 }
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let buffered_result = open_buffered(
     "reports/build-artifacts/stdlib-rebuild-pipeline/std-io-file-copy/runtime-fixture/input.txt",
     0,

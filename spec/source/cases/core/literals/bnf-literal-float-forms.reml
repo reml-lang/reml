@@ -7,6 +7,6 @@ let base = 3.141_592
 let sci = 1.25e-3
 let upper = 2E+2
 
-fn main() -> Float {
+fn main() -> float {
   base + sci + upper
 }

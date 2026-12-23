@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.C3.ValueRestrictionEffectfulLet
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let id = {
     let _ = println("effect")
     |x| x

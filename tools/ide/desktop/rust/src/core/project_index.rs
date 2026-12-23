@@ -1350,12 +1350,12 @@ mod tests {
     #[test]
     fn local_scope_limits_identifier_locations() {
         let content = [
-            "fn first(value: Int) -> Int {",
+            "fn first(value: int) -> int {",
             "  let item = value",
             "  item",
             "}",
             "",
-            "fn second() -> Int {",
+            "fn second() -> int {",
             "  let item = 1",
             "  item",
             "}",
@@ -1383,7 +1383,7 @@ mod tests {
     #[test]
     fn local_let_scope_starts_at_binding_and_stays_in_block() {
         let content = [
-            "fn scoped() -> Int {",
+            "fn scoped() -> int {",
             "  item",
             "  if ready {",
             "    let item = 1",
@@ -1417,9 +1417,9 @@ mod tests {
     #[test]
     fn workspace_scope_excludes_shadowed_local_occurrences() {
         let content = [
-            "fn top() -> Int { 0 }",
-            "fn caller() -> Int { top() }",
-            "fn shadow() -> Int {",
+            "fn top() -> int { 0 }",
+            "fn caller() -> int { top() }",
+            "fn shadow() -> int {",
             "  let top = 1",
             "  top",
             "}",
@@ -1481,8 +1481,8 @@ mod tests {
     fn namespace_filter_splits_import_and_value_occurrences() {
         let content = [
             "use std.text as Text",
-            "fn Text() -> Int { 0 }",
-            "fn run() -> Int {",
+            "fn Text() -> int { 0 }",
+            "fn run() -> int {",
             "  Text.length(\"a\")",
             "  Text()",
             "}",
@@ -1525,7 +1525,7 @@ mod tests {
     #[test]
     fn qualifier_filter_limits_identifier_locations() {
         let content = [
-            "fn run() -> Int {",
+            "fn run() -> int {",
             "  Text.length(\"a\")",
             "  Other.length(\"b\")",
             "  length(\"c\")",
@@ -1553,7 +1553,7 @@ mod tests {
             "type Msg =",
             "  | Ping(Str)",
             "  | Stop",
-            "fn decode(input: Msg) -> Int {",
+            "fn decode(input: Msg) -> int {",
             "  match input with",
             "  | Ping(value) -> value",
             "  | Msg.Stop -> 0",
@@ -1631,7 +1631,7 @@ mod tests {
             "type Shape =",
             "  | Circle(Int)",
             "  | Square",
-            "fn area(input: Shape) -> Int {",
+            "fn area(input: Shape) -> int {",
             "  match input with",
             "  | Circle(radius) ->",
             "      match radius with",
@@ -1755,9 +1755,9 @@ mod tests {
             &path,
             [
                 "module sample.main",
-                "type Result = Ok(Int) | Err(Str)",
-                "fn Ok(value: Int) -> Int { value }",
-                "fn run(value: Int) -> Result {",
+                "type Result = Ok(int) | Err(string)",
+                "fn Ok(value: int) -> int { value }",
+                "fn run(value: int) -> Result {",
                 "  Ok(value)",
                 "}",
             ]
@@ -1812,7 +1812,7 @@ mod tests {
         let main_path = root.join("main.reml");
         std::fs::write(
             &types_path,
-            ["module sample.types", "type Shape = Circle(Int) | Square"].join("\n"),
+            ["module sample.types", "type Shape = Circle(int) | Square"].join("\n"),
         )
         .expect("write types sample");
         std::fs::write(
@@ -1878,7 +1878,7 @@ mod tests {
                 "use benchmark.types as Types",
                 "",
                 "type Item = Value",
-                "fn run() -> Int {",
+                "fn run() -> int {",
                 "  1",
                 "}",
                 "",

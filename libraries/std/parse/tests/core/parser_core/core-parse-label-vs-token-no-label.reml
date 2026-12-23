@@ -4,15 +4,15 @@ use std.parse as Parse
 use std.errors
 
 // ラベル無し: 期待集合は具体トークン中心（Rule ラベルなし）
-fn expr() -> Parse.Parser<Int> {
+fn expr() -> Parse.Parser<int> {
   Parse.expect_int()
     .then(Parse.expect_symbol("+"))
     .then(Parse.expect_int())
     .skip_r(Parse.expect_eof())
 }
 
-fn main() -> Str {
+fn main() -> string {
   match Parse.run(expr(), "1 + )") with
-    Ok(value) -> format("parsed=%d", [value])
-    Err(diag) -> diag.message
+    | Ok(value) -> format("parsed=%d", [value])
+    | Err(diag) -> diag.message
 }

@@ -1,17 +1,17 @@
 // コア：パーサは Input を読み、成功/失敗と残り入力を返す純関数
-type Parser<T> = fn(&mut State) -> Reply<T>
+type Parser<T> = fn(&write State) -> Reply<T>
 
 // 実行結果（consumed/committed の2ビットを明示）
 type Reply<T> =
-  | Ok(value: T, rest: Input, span: Span, consumed: Bool)
-  | Err(error: ParseError, consumed: Bool, committed: Bool)
+  | Ok(value: T, rest: Input, span: Span, consumed: bool)
+  | Err(error: ParseError, consumed: bool, committed: bool)
 
 // ランナーが外部へ返す“エラー不可能”結果（AST + 診断）
 type ParseResult<T> = {
   value: Option<T>,                 // 成功時は値、失敗時は None
   span: Option<Span>,               // 値が存在する場合の全体スパン
   diagnostics: List<Diagnostic>,    // 2.5 で定義される診断の列
-  recovered: Bool,                  // recover 等で補完した場合 true
+  recovered: bool,                  // recover 等で補完した場合 true
   legacy_error: Option<ParseError>  // 互換モード用（cfg.legacy_result=true）
 }
 

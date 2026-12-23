@@ -11,12 +11,12 @@ pub type AuditHandle
 pub type RuntimeCapability
 pub type Path
 
-fn auto_bind(library: LibraryHandle, name: Str, signature: FfiSignature) -> Result<TypedForeignFn, FfiError> // `effect {ffi}`
+fn auto_bind(library: LibraryHandle, name: string, signature: FfiSignature) -> Result<TypedForeignFn, FfiError> // `effect {ffi}`
 fn auto_bind_all(library: LibraryHandle, spec: List<FfiBinding>) -> Result<BoundLibrary, FfiError>               // `effect {ffi}`
 fn call_with_capability(cap: FfiCapability, symbol: ForeignFunction, args: FfiArgs) -> Result<FfiValue, FfiError> // `effect {ffi, security, audit}`
 
 pub type FfiSignature = { params: List<FfiType>, return_type: FfiType }
-pub type FfiBinding   = { name: Str, signature: FfiSignature, conventions: CallingConvention }
+pub type FfiBinding   = { name: string, signature: FfiSignature, conventions: CallingConvention }
 pub type SymbolHandle = { library: LibraryHandle, function: ForeignFunction }
 pub type TypedForeignFn = { call: fn(FfiArgs) -> Result<FfiValue, FfiError>, symbol: ForeignFunction, metadata: FfiBinding }
 pub type FfiCapability = { call_function: fn(SymbolHandle, FfiArgs) -> Result<FfiValue, FfiError>, sandbox: Option<FfiSandbox>, audit: AuditHandle }

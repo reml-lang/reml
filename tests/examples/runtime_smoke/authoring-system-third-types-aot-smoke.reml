@@ -10,7 +10,7 @@ fn copy_resolved(value: ResolvedConfigCompatibility) -> ResolvedConfigCompatibil
   let copied = value
   copied
 }
-fn copy_decoder(value: ArgDecoder<Bool>) -> ArgDecoder<Bool> {
+fn copy_decoder(value: ArgDecoder<bool>) -> ArgDecoder<bool> {
   let copied = value
   copied
 }
@@ -20,7 +20,7 @@ fn copy_error(value: CliError) -> CliError {
 }
 fn options_stage(value: ResolveCompatOptions) -> StageId { value.stage }
 
-fn main() -> Int {
+fn main() -> int {
   let options = copy_options({
     format : ConfigFormat.Json,
     stage : StageId.Stable,

@@ -25,14 +25,14 @@ fn operation_generated_records_allow_field_reads() {
     let report = check(
         r#"
 fn error_kind(value: AsyncError) -> AsyncErrorKind { value.kind }
-fn error_message(value: AsyncError) -> Str { value.message }
+fn error_message(value: AsyncError) -> string { value.message }
 fn error_span(value: AsyncError) -> Option<Span> { value.span }
 fn error_cause(value: AsyncError) -> List<AsyncErrorLink> { value.cause }
-fn error_metadata(value: AsyncError) -> Map<Str, Json> { value.metadata }
+fn error_metadata(value: AsyncError) -> Map<string, Json> { value.metadata }
 fn link_origin(value: AsyncErrorLink) -> AsyncErrorOrigin { value.origin }
 fn normalized_declaration(value: CpuQuotaNormalized) -> CpuQuota { value.declaration }
-fn normalized_slots(value: CpuQuotaNormalized) -> Int { value.scheduler_slots }
-fn normalized_share(value: CpuQuotaNormalized) -> Float { value.share }
+fn normalized_slots(value: CpuQuotaNormalized) -> int { value.scheduler_slots }
+fn normalized_share(value: CpuQuotaNormalized) -> float { value.share }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -41,8 +41,8 @@ fn normalized_share(value: CpuQuotaNormalized) -> Float { value.share }
 #[test]
 fn operation_generated_records_reject_raw_literals() {
     for source in [
-        r#"fn bad(kind: AsyncErrorKind, span: Option<Span>, cause: List<AsyncErrorLink>, metadata: Map<Str, Json>) -> AsyncError { { kind: kind, message: "x", span: span, cause: cause, metadata: metadata } }"#,
-        r#"fn bad(kind: AsyncErrorKind, origin: AsyncErrorOrigin, span: Option<Span>, metadata: Map<Str, Json>) -> AsyncErrorLink { { kind: kind, message: "x", origin: origin, span: span, metadata: metadata } }"#,
+        r#"fn bad(kind: AsyncErrorKind, span: Option<Span>, cause: List<AsyncErrorLink>, metadata: Map<string, Json>) -> AsyncError { { kind: kind, message: "x", span: span, cause: cause, metadata: metadata } }"#,
+        r#"fn bad(kind: AsyncErrorKind, origin: AsyncErrorOrigin, span: Option<Span>, metadata: Map<string, Json>) -> AsyncErrorLink { { kind: kind, message: "x", origin: origin, span: span, metadata: metadata } }"#,
         r#"fn bad(declaration: CpuQuota) -> CpuQuotaNormalized { { declaration: declaration, scheduler_slots: 1, share: 1.0 } }"#,
     ] {
         let report = check(source);
@@ -57,10 +57,10 @@ fn operation_generated_records_reject_raw_literals() {
 #[test]
 fn concurrency_record_fields_are_readonly() {
     for source in [
-        "fn bad(value: AsyncError) !{mut} { value.message =  \"x\" }",
-        "fn bad(value: AsyncErrorLink) !{mut} { value.message =  \"x\" }",
-        "fn bad(value: CpuQuotaNormalized) !{mut} { value.scheduler_slots =  1 }",
-        "fn bad(value: RetryPolicy) !{mut} { value.max_attempts =  1 }",
+        "fn bad(value: AsyncError) !{write} { value.message =  \"x\" }",
+        "fn bad(value: AsyncErrorLink) !{write} { value.message =  \"x\" }",
+        "fn bad(value: CpuQuotaNormalized) !{write} { value.scheduler_slots =  1 }",
+        "fn bad(value: RetryPolicy) !{write} { value.max_attempts =  1 }",
     ] {
         let report = check(source);
         assert!(
@@ -75,13 +75,13 @@ fn concurrency_record_fields_are_readonly() {
 fn retry_policy_allows_readonly_input_construction_and_field_reads() {
     let report = check(
         r#"
-fn retryable(error: AsyncError) -> Bool { true }
-fn policy(max_attempts: UInt32, backoff: BackoffStrategy) -> RetryPolicy {
+fn retryable(error: AsyncError) -> bool { true }
+fn policy(max_attempts: u32, backoff: BackoffStrategy) -> RetryPolicy {
   { max_attempts: max_attempts, backoff: backoff, should_retry: retryable }
 }
-fn attempts(value: RetryPolicy) -> UInt32 { value.max_attempts }
+fn attempts(value: RetryPolicy) -> u32 { value.max_attempts }
 fn backoff(value: RetryPolicy) -> BackoffStrategy { value.backoff }
-fn predicate(value: RetryPolicy) -> fn(AsyncError) -> Bool { value.should_retry }
+fn predicate(value: RetryPolicy) -> fn(AsyncError) -> bool { value.should_retry }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -119,7 +119,7 @@ fn backoff_strategy_distinguishes_tuple_record_and_callback_payloads() {
         r#"
 fn linear(delay: Duration) -> BackoffStrategy { BackoffStrategy.Linear(delay) }
 fn exponential(base: Duration, max: Duration) -> BackoffStrategy { BackoffStrategy.Exponential({ base: base, max: max }) }
-fn custom(next: fn(UInt32) -> Duration) -> BackoffStrategy { BackoffStrategy.Custom(next) }
+fn custom(next: fn(u32) -> Duration) -> BackoffStrategy { BackoffStrategy.Custom(next) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);

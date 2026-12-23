@@ -4,12 +4,12 @@ use reml_frontend::parser::ParserDriver;
 #[test]
 fn public_type_declarations_preserve_bodies_and_classify_structs_and_enums() {
     for (index, source) in [
-        (0, "type Value = Int\n"),
-        (1, "type alias Value = Int;\n"),
-        (2, "type Wrapped = new Int\n"),
+        (0, "type Value = int\n"),
+        (1, "type alias Value = int;\n"),
+        (2, "type Wrapped = new int\n"),
         (
             3,
-            "type Sum = | First | Second(Int) | Third { value: Int }\n",
+            "type Sum = | First | Second(int) | Third { value: int }\n",
         ),
         (4, "@cfg(debug)\npub type Sum<T> = | First | Second(T)\n"),
         (5, "type Abstract<T>\n"),

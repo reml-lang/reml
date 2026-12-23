@@ -10,15 +10,15 @@ type DslExpectation =
   | Ast(AstMatcher)
 
 type DslCase = {
-  source: Str,
+  source: string,
   expect: DslExpectation,
 }
 
-fn parser() -> Parser<Int> {
+fn parser() -> Parser<int> {
   Parse.ok(1)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-test-parser-ast-any] start")
   let expectation = Test.expectation.ast(Test.matcher.any())
   let parser_case = Test.case("ast-any", "ignored", expectation)

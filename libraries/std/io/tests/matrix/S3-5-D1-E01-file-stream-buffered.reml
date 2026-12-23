@@ -10,20 +10,20 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Bytes = List<UInt8>
+type alias Bytes = List<u8>
 
-type alias IoError = { message: Str }
+type alias IoError = { message: string }
 
-type alias Path = { raw: Str }
+type alias Path = { raw: string }
 
 type alias File = {
-  fd: Int,
+  fd: int,
   path: Path,
 }
 
 type alias FileOptions = {
-  append: Bool,
-  truncate: Bool,
+  append: bool,
+  truncate: bool,
   permissions: Option<Permissions>,
 }
 
@@ -33,23 +33,23 @@ type alias Permissions = {
 }
 
 type alias FileMetadata = {
-  size: UInt64,
+  size: u64,
   created: Option<Timestamp>,
   modified: Option<Timestamp>,
   permissions: Permissions,
 }
 
-type UnixMode = UInt32
-type WindowsAttributes = UInt32
-type alias Timestamp = Int64
+type UnixMode = u32
+type WindowsAttributes = u32
+type alias Timestamp = i64
 
 trait Reader {
-  fn read(self: &mut Reader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read};
+  fn read(self: &write Reader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read};
 }
 
 type alias BufferedReader<R> = {
   inner: R,
-  capacity: Int,
+  capacity: int,
 }
 
 fn open(path: Path) -> Result<File, IoError> = Ok({ fd: 1, path })
@@ -61,8 +61,8 @@ fn remove(path: Path) -> Result<(), IoError> = Ok(())
 fn sync_all(file: File) -> Result<(), IoError> = Ok(())
 fn sync_data(file: File) -> Result<(), IoError> = Ok(())
 
-fn buffered<R: Reader>(reader: R, capacity: Int) -> BufferedReader<R> = { inner: reader, capacity }
-fn read_line<R: Reader>(reader: &mut BufferedReader<R>) -> Result<Option<Str>, IoError> = Ok(None)
+fn buffered<R: Reader>(reader: R, capacity: int) -> BufferedReader<R> = { inner: reader, capacity }
+fn read_line<R: Reader>(reader: &write BufferedReader<R>) -> Result<Option<string>, IoError> = Ok(None)
 
 fn main() -> Result<(), IoError> {
   let path = { raw: "notes.txt" }

@@ -18,12 +18,12 @@ let parser_property =
     |> skip_r(Lex.string("!"))
     |> rule_with("unicode_property")
 
-fn is_some<T>(value: Option<T>) -> Bool =
+fn is_some<T>(value: Option<T>) -> bool =
   match value with
     | Some(_) -> true
     | Option.None -> false
 
-fn main() -> Str {
+fn main() -> string {
   let ok =
     is_some(Parse.run(parser_category, "A!", Parse.run_config.default()).value)
       && is_some(Parse.run(parser_script, "漢!", Parse.run_config.default()).value)

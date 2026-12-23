@@ -1,6 +1,6 @@
 module Spec.Matrix.S3_6.A1.DiagnosticBasic
 
-fn main() -> Int {
+fn main() -> int {
   let x = ;
   x
 }

@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Text.S01
 
 use builtin.std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[text-s01] start")
   let value = Text.append("re", "ml")
   let _ = println("[text-s01] append done")

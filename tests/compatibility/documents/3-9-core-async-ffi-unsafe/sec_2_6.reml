@@ -14,7 +14,7 @@ pub type ForeignPtr<T> = {
 }
 
 pub type ForeignBuffer = {
-  span: Span<UInt8>,
+  span: Span<u8>,
   release: Option<FnPtr<(VoidPtr,), ()>>,
   ownership: Ownership,
 }

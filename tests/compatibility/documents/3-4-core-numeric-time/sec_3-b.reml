@@ -2,16 +2,16 @@ pub type Timestamp
 
 pub type TimeError = {
   kind: TimeErrorKind,
-  message: Str,
+  message: string,
   timestamp: Option<Timestamp>,
-  timezone: Option<Str>,
-  format_pattern: Option<Str>,
-  locale: Option<Str>,
+  timezone: Option<string>,
+  format_pattern: Option<string>,
+  locale: Option<string>,
 }
 
 pub enum TimeErrorKind = SystemClockUnavailable | InvalidTimezone | TimeOverflow | InvalidFormat
 
-fn time_error_code(kind: TimeErrorKind) -> Str =
+fn time_error_code(kind: TimeErrorKind) -> string =
   match kind with
   | TimeErrorKind.SystemClockUnavailable -> "TIME_SYSTEM_CLOCK_UNAVAILABLE"
   | TimeErrorKind.InvalidTimezone -> "TIME_INVALID_TIMEZONE"

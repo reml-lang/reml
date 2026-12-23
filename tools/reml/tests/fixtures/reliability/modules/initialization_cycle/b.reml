@@ -1,3 +1,3 @@
 module B
 use package.A as A
-pub const current: Int = A.current
+pub const current: int = A.current

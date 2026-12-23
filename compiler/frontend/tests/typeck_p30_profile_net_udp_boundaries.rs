@@ -14,7 +14,7 @@ fn check(source: &str) -> TypecheckReport {
 
 #[test]
 fn profile_net_udp_does_not_resolve_as_a_compiler_builtin() {
-    let report = check("fn relocated() -> Int { let _ = profile.net.udp.bind(0); 0 }");
+    let report = check("fn relocated() -> int { let _ = profile.net.udp.bind(0); 0 }");
     assert!(!report.violations.is_empty());
 }
 
@@ -24,7 +24,7 @@ fn std_net_udp_preserves_three_compatibility_functions() {
         r#"
 use std.net.socket.udp as Udp
 
-fn retained(url: Url, socket: UdpSocket, bytes: Bytes, peer: SocketAddr) -> Unit {
+fn retained(url: Url, socket: UdpSocket, bytes: bytes, peer: SocketAddr) -> Unit {
   let _ = Udp.bind(url)
   let _ = Udp.send_to(socket, bytes, peer)
   let _ = Udp.recv_from(socket)

@@ -84,6 +84,36 @@ where
     })
 }
 
+/// 本体の `{` が直後に続く `Name` / `Name<..>` をトレイト参照として読みます。
+///
+/// 型の構文解析は `Name {}` をレコードを持つ合併型として読むため、
+/// `where T: Name {}` では本体の波括弧の手前で区切ります。
+pub(super) fn build_trait_reference_before_body<'src, I, T>(
+    qualified_ident: I,
+    type_parser: &T,
+) -> impl ChumskyParser<TokenKind, TraitRef, Error = Simple<TokenKind>> + Clone + 'src
+where
+    I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Clone + 'src,
+    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
+{
+    qualified_ident
+        .then(
+            type_parser
+                .clone()
+                .separated_by(just(TokenKind::Comma))
+                .at_least(1)
+                .allow_trailing()
+                .delimited_by(just(TokenKind::Lt), just(TokenKind::Gt))
+                .or_not(),
+        )
+        .map_with_span(|(name, args), span: Range<usize>| TraitRef {
+            name,
+            args: args.unwrap_or_default(),
+            span: range_to_span(span),
+        })
+        .then_ignore(just(TokenKind::LBrace).rewind())
+}
+
 pub(super) fn build_type_bound<'src, T, R>(
     type_parser: &T,
     trait_reference: &R,
@@ -95,35 +125,14 @@ where
     type_parser
         .clone()
         .then_ignore(just(TokenKind::Colon))
-        .then(
-            trait_reference
-                .clone()
-                .separated_by(just(TokenKind::Comma))
-                .at_least(1),
-        )
+        .then(trait_reference.clone())
         .map_with_span(
-            |(target, bounds), span: Range<usize>| WherePredicate::TypeBound {
+            |(target, bound), span: Range<usize>| WherePredicate::TypeBound {
                 target,
-                bounds,
+                bounds: vec![bound],
                 span: range_to_span(span),
             },
         )
-}
-
-pub(super) fn build_where_predicate<'src, B, R>(
-    type_bound: B,
-    trait_reference: &R,
-) -> impl ChumskyParser<TokenKind, WherePredicate, Error = Simple<TokenKind>> + Clone + 'src
-where
-    B: ChumskyParser<TokenKind, WherePredicate, Error = Simple<TokenKind>> + Clone + 'src,
-    R: ChumskyParser<TokenKind, TraitRef, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    choice((
-        type_bound,
-        trait_reference
-            .clone()
-            .map(|trait_ref| WherePredicate::Trait { trait_ref }),
-    ))
 }
 
 pub(super) fn build_where_clause<'src, P>(

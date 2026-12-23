@@ -6,19 +6,19 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type NonZeroU64 = Int
-type NonZeroU32 = Int
-type NonZeroU16 = Int
+type NonZeroU64 = int
+type NonZeroU32 = int
+type NonZeroU16 = int
 
 type MemoryLimit =
   | Unlimited
   | Absolute { bytes: NonZeroU64 }
-  | Relative { percent_of_physical: Float }
+  | Relative { percent_of_physical: float }
   | Soft { soft_bytes: NonZeroU64, hard_bytes: Option<NonZeroU64> }
 
 type CpuQuota =
   | Unlimited
-  | Fraction { share: Float }
+  | Fraction { share: float }
   | MilliCores(NonZeroU32)
   | FixedCores(NonZeroU16)
 
@@ -31,24 +31,24 @@ type alias MemoryLimitResolved = {
 type alias CpuQuotaNormalized = {
   declaration: CpuQuota,
   scheduler_slots: NonZeroU16,
-  share: Float,
+  share: float,
 }
 
 type ResourceLimitError =
   | ZeroOrNegative
-  | PercentageOutOfRange { min: Float, max: Float }
+  | PercentageOutOfRange { min: float, max: float }
   | MissingBaseline
-  | ExceedsPhysicalMemory { requested: UInt64, available: UInt64 }
-  | SchedulingOverflow { requested: UInt16, available: UInt16 }
+  | ExceedsPhysicalMemory { requested: u64, available: u64 }
+  | SchedulingOverflow { requested: u16, available: u16 }
 
 fn memory_limit_hard(bytes: NonZeroU64) -> MemoryLimit = Absolute { bytes }
 fn memory_limit_mebibytes(mib: NonZeroU64) -> MemoryLimit = Absolute { bytes: mib }
-fn memory_limit_relative(percent: Float) -> Result<MemoryLimit, ResourceLimitError> =
+fn memory_limit_relative(percent: float) -> Result<MemoryLimit, ResourceLimitError> =
   Ok(Relative { percent_of_physical: percent })
 fn memory_limit_resolve(total_physical: Option<NonZeroU64>) -> Result<MemoryLimitResolved, ResourceLimitError> =
   Ok({ declaration: Unlimited, hard_bytes: 1, soft_bytes: None })
 
-fn cpu_quota_fraction(share: Float) -> Result<CpuQuota, ResourceLimitError> =
+fn cpu_quota_fraction(share: float) -> Result<CpuQuota, ResourceLimitError> =
   Ok(Fraction { share })
 fn cpu_quota_milli_cores(mcores: NonZeroU32) -> CpuQuota = MilliCores(mcores)
 fn cpu_quota_cores(cores: NonZeroU16) -> CpuQuota = FixedCores(cores)

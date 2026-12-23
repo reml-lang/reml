@@ -1,4 +1,4 @@
-pub type SyscallId = Str
+pub type SyscallId = string
 pub type SyscallRateLimit
 pub type SecurityError
 pub type SyscallDescriptor
@@ -8,7 +8,7 @@ pub type SyscallPolicy = {
   allowed: Set<SyscallId>,
   denied: Set<SyscallId>,
   rate_limit: Option<SyscallRateLimit>,
-  require_audit: Bool,
+  require_audit: bool,
 }
 
 fn enforce_syscall_policy(desc: SyscallDescriptor, policy: SyscallPolicy) -> Result<(), SecurityError> // `effect {security}`

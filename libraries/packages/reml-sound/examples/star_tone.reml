@@ -16,12 +16,12 @@ fn star(pan: Graph.Control) -> Graph.Graph {
 }
 
 @requires_capability(id: "io.fs.write", stage: "stable")
-fn save(path: string, data: Bytes) -> int {
+fn save(path: string, data: bytes) -> int {
   let options: FileOptions = { append: false, truncate: true, permissions: None }
   if Result.is_ok(IO.write_bytes(Paths.from_string(path), data, options)) then 0 else 8
 }
 
-fn render(s: &mut AudioSession) -> Result<int, AudioError> {
+fn render(s: &write AudioSession) -> Result<int, AudioError> {
   let pan = Graph.pan_control(owner: 1, key: 1, value: -1.0, smoothing: 240)
   let tone = star(pan)
   try let issue = Graph.issue(s, tone)

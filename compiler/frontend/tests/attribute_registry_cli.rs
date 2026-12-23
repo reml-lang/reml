@@ -94,7 +94,7 @@ fn public_cli_rejects_known_attribute_contract_loss() {
             "argument_type_mismatch",
         ),
         (
-            "extern \"C\" { @ownership(\"borrowed\") fn legacy(value: Ptr<Int>) -> Int; }",
+            "extern \"C\" { @ownership(\"borrowed\") fn legacy(value: Ptr<int>) -> int; }",
             "<positional>",
             "legacy_function_level_string_removed",
         ),
@@ -126,7 +126,7 @@ fn retired_proof_attributes_are_rejected_before_mir_emission() {
     for (attribute, declaration) in [
         (
             "invariant",
-            "@invariant(true)\ntype Interval = { start: Int64, end: Int64 }",
+            "@invariant(true)\ntype Interval = { start: i64, end: i64 }",
         ),
         (
             "invariant",
@@ -136,17 +136,17 @@ fn retired_proof_attributes_are_rejected_before_mir_emission() {
             "invariant",
             "@invariant(true)\nenum Interval = Bounds(Int64, Int64)",
         ),
-        ("requires", "@requires(true)\nfn run() -> Int64 = 42"),
-        ("ensures", "@ensures(result == 42)\nfn run() -> Int64 = 42"),
-        ("ghost", "@ghost\nfn run() -> Int64 = 42"),
-        ("lemma", "@lemma\nfn run() -> Bool = true"),
+        ("requires", "@requires(true)\nfn run() -> i64 = 42"),
+        ("ensures", "@ensures(result == 42)\nfn run() -> i64 = 42"),
+        ("ghost", "@ghost\nfn run() -> i64 = 42"),
+        ("lemma", "@lemma\nfn run() -> bool = true"),
         (
             "law",
-            "trait Checked<T> { @law\nfn run(value: T) -> Bool = true }",
+            "trait Checked<T> { @law\nfn run(value: T) -> bool = true }",
         ),
         (
             "decreases",
-            "@decreases(value)\nfn run(value: Int64) -> Int64 = value",
+            "@decreases(value)\nfn run(value: i64) -> i64 = value",
         ),
         (
             "requires",
@@ -195,7 +195,7 @@ fn public_cli_reports_no_alloc_source_and_emits_bound_summary_artifact() {
     let mir_path = dir.path().join("no_alloc.mir.json");
     fs::write(
         &source_path,
-        "@no_alloc\nfn identity(value: Int) -> Int { value }",
+        "@no_alloc\nfn identity(value: int) -> int { value }",
     )
     .expect("source fixture");
     let output = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))
@@ -229,7 +229,7 @@ fn public_cli_reports_no_alloc_source_and_emits_bound_summary_artifact() {
 
 #[test]
 fn no_alloc_reports_implicit_storage_borrow_allocation() {
-    let (status, json) = run_source("@no_alloc\nfn accept(slot: &Slot<Int>) -> Int = 42");
+    let (status, json) = run_source("@no_alloc\nfn accept(slot: &Slot<int>) -> int = 42");
     assert_eq!(status.code(), Some(1), "{json:#}");
     let diagnostic = json["diagnostics"]
         .as_array()
@@ -253,7 +253,7 @@ fn public_cli_emits_structured_ownership_contract() {
   @link_name("transform")
   @ownership(parameter: "input", mode: "borrowed", lifetime: "call", mutability: "const", nullable: false)
   @ownership(result: true, mode: "owned", allocator: "fixture", destructor: "fixture_free", mutability: "mut", nullable: false)
-  fn transform(input: Ptr<Int>) -> Ptr<Int>;
+  fn transform(input: Ptr<int>) -> Ptr<int>;
 }"#,
     )
     .expect("source fixture");

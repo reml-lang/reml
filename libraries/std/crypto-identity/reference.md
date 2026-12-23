@@ -133,7 +133,7 @@ pub enum RandomAlgorithm {
 ```reml
 fn digest(algorithm: DigestAlgorithm, bytes: bytes) -> Result<Digest, CryptoError>
 fn hasher(algorithm: DigestAlgorithm) -> Result<Hasher, CryptoError>
-fn update(hasher: &mut Hasher, bytes: bytes) -> Result<(), CryptoError> !{mut}
+fn update(hasher: &write Hasher, bytes: bytes) -> Result<(), CryptoError> !{write}
 fn finish(hasher: Hasher) -> Result<Digest, CryptoError>
 
 fn format(
@@ -255,9 +255,9 @@ clock を注入できる生成器は将来の別 API であり、この関数へ
 ## 6. Deterministic random API
 
 ```reml
-fn next_u64(rng: &mut Rng) -> uint !{mut}
-fn float(rng: &mut Rng) -> float !{mut}
-fn int(rng: &mut Rng, range: Range<int>) -> Result<int, RangeError> !{mut}
+fn next_u64(rng: &write Rng) -> uint !{write}
+fn float(rng: &write Rng) -> float !{write}
+fn int(rng: &write Rng, range: Range<int>) -> Result<int, RangeError> !{write}
 ```
 
 各 API は、明示的に渡された `Rng` の状態を使う。基本の遷移、浮動小数点値、整数の範囲指定を分けて読む。
@@ -286,10 +286,10 @@ fn int(rng: &mut Rng, range: Range<int>) -> Result<int, RangeError> !{mut}
 
 ```reml
 fn seeded(seed: uint, algorithm: RandomAlgorithm) -> Rng
-fn split(rng: &mut Rng) -> Rng !{mut}
-fn sample<T>(rng: &mut Rng, values: List<T>, count: int) -> Result<List<T>, SampleError> !{mut}
-fn weighted_index(rng: &mut Rng, weights: &int[]) -> Result<int, WeightError> !{mut}
-fn shuffle<T>(rng: &mut Rng, values: &mut Buffer<T>) -> () !{mut, panic}
+fn split(rng: &write Rng) -> Rng !{write}
+fn sample<T>(rng: &write Rng, values: List<T>, count: int) -> Result<List<T>, SampleError> !{write}
+fn weighted_index(rng: &write Rng, weights: &int[]) -> Result<int, WeightError> !{write}
+fn shuffle<T>(rng: &write Rng, values: &write Buffer<T>) -> () !{write, panic}
 ```
 
 **seed と子 owner。** 現行 frontend は default 引数を表現しない。このため、candidate の `algorithm = RandomAlgorithm.Stable` は暗黙に削除せず、明示引数へ補正する。
@@ -364,11 +364,11 @@ rejection sampling により、剰余 bias を避ける。使用後の一時 ent
 | 対象 API | 効果・動作 | 境界 |
 | --- | --- | --- |
 | digest 計算、parse、format、UUID format | 決定的な操作 | I/O や entropy を要求しない。 |
-| Digest API（§3）の `update` | `mut` | 同節の API のうち、`mut` を持つのは `update` だけである。 |
+| Digest API（§3）の `update` | `write` | 同節の API のうち、`write` を持つのは `update` だけである。 |
 | `constant_time_equal` | `security` | 通常の `bytes` equality の代替ではなく、secret 比較入口として使う。 |
 | `v4` | `random` | UUID 生成に entropy を使う。 |
 | `v7` | `random`、`time` | UUID 生成に entropy と時刻を使う。 |
-| 決定的 `std.random` の state 操作（§6・§7） | `mut` | global 状態には触れない。 |
+| 決定的 `std.random` の state 操作（§6・§7） | `write` | global 状態には触れない。 |
 | `seeded` | pure | 明示 seed だけから owner を作る。 |
 | `secure.bytes`、`secure.token` | `random`、`security` | 決定的 `Rng` 状態には触れない。 |
 

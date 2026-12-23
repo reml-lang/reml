@@ -1,6 +1,6 @@
 module Spec.Matrix.S1_1.B3.LineContinuationDelimiters
 
-fn main() -> Int {
+fn main() -> int {
   let grouped = (
     1 +
     2

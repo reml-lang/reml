@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseLimitsLifecycle
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let original = Parse.parse_limits.new(-1, -1, -1, -1, -1)
   let copied = original
   let original_config = Parse.run_config.with_limits(Parse.run_config.default(), original)

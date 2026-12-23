@@ -5,11 +5,11 @@ module Runtime.Smoke.AuthoringParsePortableTestSixteenth
 use std.parse as Parse
 use std.text as Text
 
-fn build_leaf(_self: Parser<Str>) -> Parser<Str> {
+fn build_leaf(_self: Parser<string>) -> Parser<string> {
   Parse.string("leaf")
 }
 
-fn main() -> Int {
+fn main() -> int {
   let limits = Parse.parse_limits.new(4096, 64, 64, 64, 64)
   let base = Parse.run_config.with_limits(Parse.run_config.default(), limits)
   let profile = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 4)
@@ -31,8 +31,8 @@ fn main() -> Int {
     | Some("b") -> true
     | _ -> false
 
-  let finite_max: Option<Int> = Some(2)
-  let unlimited_max: Option<Int> = None
+  let finite_max: Option<int> = Some(2)
+  let unlimited_max: Option<int> = None
   let finite_ok = match Parse.run_partial(Parse.repeat(Parse.string("x"), 1, finite_max), "xx!", config).result.value with
     | Some(_) -> true
     | _ -> false

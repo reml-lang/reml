@@ -66,7 +66,7 @@ fn rejects_retired_clauses_and_keeps_same_named_calls() {
         "decreases(n)",
         "invariant(n >= 0) decreases(n)",
     ] {
-        let source = format!("fn run(n: Int64) {{ while n > 0 {clause} {{ () }} }}");
+        let source = format!("fn run(n: i64) {{ while n > 0 {clause} {{ () }} }}");
         let result = ParserDriver::parse(&source);
         assert!(
             result
@@ -77,7 +77,7 @@ fn rejects_retired_clauses_and_keeps_same_named_calls() {
             result.diagnostics
         );
     }
-    let source = "fn run() { while false invariant(true); decreases(42) }";
+    let source = "fn run() { while false do invariant(true); decreases(42) }";
     let result = ParserDriver::parse(source);
     assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
 }

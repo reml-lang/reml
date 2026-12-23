@@ -525,9 +525,9 @@ Parser<A> ──成功(value: A, 次位置 j)──▶ map変換 ──▶ 成�
   │
   └─ 十進数字の並び
         │
-        ├─ Intへ変換できない ───▶ 値変換の失敗
+        ├─ intへ変換できない ───▶ 値変換の失敗
         │
-        └─ Intへ変換できる
+        └─ intへ変換できる
               │
               ├─ 許可範囲外 ────▶ 業務検査の失敗
               └─ 許可範囲内 ────▶ Port値
@@ -744,11 +744,11 @@ assignmentを日本語で書けば、「識別子の次に等号、その次に�
 完成したASTでは、V04で扱った直和型へ各枝を写してから束ねます。
 
 ```text
-string parser  : Parser<Str>  ─map─▶ Parser<Value>
-integer parser : Parser<Int>  ─map─▶ Parser<Value>
-boolean parser : Parser<Bool> ─map─▶ Parser<Value>
+string parser  : Parser<string>  ─map─▶ Parser<Value>
+integer parser : Parser<int>  ─map─▶ Parser<Value>
+boolean parser : Parser<bool> ─map─▶ Parser<Value>
 
-Value = StringValue(Str) | IntValue(Int) | BoolValue(Bool)
+Value = StringValue(string) | IntValue(int) | BoolValue(bool)
 ```
 
 各枝は違う構文と一時的な値を持っていても、選択へ入る時点では同じ`Value`を返します。下流は「どのparserが成功したか」を外部のflagで推測せず、`Value`の構築子をmatchできます。
@@ -1298,7 +1298,7 @@ Unicode profileの具体的な文字集合、NFC、Bidi制御文字の規則はl
 source:  "a\\nb"
          └─────┘  認識したsource範囲
 
-value:   a + 改行 + b  escape後のStr
+value:   a + 改行 + b  escape後のstring
 ```
 
 現行仕様の`string_lit`はescape後の`string`を返します。applicationが設定値だけを必要とするなら、この値をASTへ入れれば十分です。一方、formatter、構文highlight、正確な書き戻しでは、元のquote種類やescape綴りも必要です。`"a\\nb"`と実際の改行を含む別表記が同じ値になっても、source上の形は同じではありません。
@@ -1601,7 +1601,7 @@ fn main() -> int {
 
 ```text
 service api { host = "127.0.0.1" port = 8080 enabled = true }
-│       │   └──────────── body: List<Str> ───────────────────┘
+│       │   └──────────── body: List<string> ───────────────────┘
 │       └─ service名: "api"
 └─ 固定語の値は捨てる
 
@@ -1622,7 +1622,7 @@ bodyのlistを作ってから捨てるため、このfixtureはsettingsを下流
 | closing braceなしを拒否 | block終端を必須にした |
 | closing brace後の`trailing`を拒否 | documentが`eof`まで要求した |
 
-失敗の有無を一つのBoolへ投影しているため、このfixture単独では各診断codeや主spanを直接観測しません。V12-F001〜F004が、それぞれの失敗経路を固有markerと終了値1で補います。
+失敗の有無を一つのboolへ投影しているため、このfixture単独では各診断codeや主spanを直接観測しません。V12-F001〜F004が、それぞれの失敗経路を固有markerと終了値1で補います。
 
 ### Host言語と教材入力のbraceを分ける
 
@@ -1996,7 +1996,7 @@ V12-B001は、次の型が同時に成立することを固定します。
 let base: Parser<string> = Parse.label("integer", Parse.int10())
 let _: Parser<string> = Parse.attempt(base)
 let _: Parser<string> = Parse.cut(base)
-let _: Parser<(Str, Span)> = Parse.spanned(base)
+let _: Parser<(string, Span)> = Parse.spanned(base)
 ```
 
 これは名前解決、引数、結果型がfrontendの公開面へ接続されている証拠です。加えて専用probeは成功値、byte位置、`consumed`、`committed`、expected集合を通常MIRで観測します。
@@ -2864,9 +2864,9 @@ type Setting = {
 }
 
 enum SettingValue {
-  Number(Int),
-  Text(Str),
-  Flag(Bool),
+  Number(int),
+  Text(string),
+  Flag(bool),
 }
 ```
 
@@ -3770,7 +3770,7 @@ H001〜H010では小さなparserと設計境界を一問ずつ確認し、H011�
 
 ```reml
 enum Value {
-  BoolValue(Bool),
+  BoolValue(bool),
   // 他のvalue kindはH010で統合する
 }
 ```
@@ -3819,12 +3819,12 @@ ident()
 `ident()`が`Parser<string>`、`sym("=")`が`Parser<()>`、`raw_value()`が`Parser<Value>`だとします。一段目の`then_`は両方の成功値を残すため、`Parser<(string, ())>`です。二段目は、その組全体と`Value`を組にします。
 
 ```text
-ident               : Str
+ident               : string
 sym("=")            : ()
-then_(ident, sym)   : (Str, ())
+then_(ident, sym)   : (string, ())
 raw_value           : Value
 then_(then_(...), raw_value)
-                    : ((Str, ()), Value)
+                    : ((string, ()), Value)
 ```
 
 三要素の`(string, (), Value)`に自動で平坦化されるわけではありません。左で作った組が、次の左要素になります。合成の括弧を変えれば型の括弧も変わるため、要素数だけから位置アクセスを決めません。
@@ -3899,7 +3899,7 @@ let document0 = Parse.skip_r(list0, Parse.eof())
 
 ```text
 sym("[")        → ()          左の値を捨てる
-items0 / items1 → List<Int>   この値を残す
+items0 / items1 → List<int>   この値を残す
 sym("]")        → ()          右の値を捨てる
 Parse.eof()     → ()          全消費だけを検査する
 ```
@@ -4478,12 +4478,12 @@ parserが認識した構造を、consumerがもう一度解析しなくてよい
 
 ```text
 Value
-  = StringValue(Str)
-  | IntValue(Int)
-  | BoolValue(Bool)
-  | IntListValue(List<Located<Int>>)
+  = StringValue(string)
+  | IntValue(int)
+  | BoolValue(bool)
+  | IntListValue(List<Located<int>>)
 
-Located<T> = { value: T, span: Span, synthetic: Bool }
+Located<T> = { value: T, span: Span, synthetic: bool }
 ```
 
 list全体にもspanを持たせるなら、`Located<Value>`で外側を包みます。これにより位置は三層になります。

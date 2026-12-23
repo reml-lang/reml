@@ -6,27 +6,27 @@ use builtin.std.tools.test as Test
 
 /// std.parse で PL/0 token を生成し、AST evaluator まで実行する独立版。
 type Token =
-  | Word(Str) | NumberText(Str)
+  | Word(string) | NumberText(string)
   | AssignToken | Semicolon | Dot | LParen | RParen
   | Plus | Minus | Star | Slash
 
-type Expr = | Number(Int) | Variable(Str) | Binary(Op, Expr, Expr)
+type Expr = | Number(int) | Variable(string) | Binary(Op, Expr, Expr)
 type Op = Add | Sub | Mul | Div
-type Stmt = | Assign(Str, Expr) | WhileStmt(Expr, Stmts) | WriteStmt(Expr)
+type Stmt = | Assign(string, Expr) | WhileStmt(Expr, Stmts) | WriteStmt(Expr)
 type Stmts = | SNil | SCons(Stmt, Stmts)
-type Binding = | Binding(Str, Int)
+type Binding = | Binding(string, int)
 type Env = | ENil | ECons(Binding, Env)
-type Runtime = | Runtime(Env, List<Int>)
-type ParseError = { code: Str, start: Int, end: Int }
-type ExecError = { code: Str }
+type Runtime = | Runtime(Env, List<int>)
+type ParseError = { code: string, start: int, end: int }
+type ExecError = { code: string }
 
-fn parse_error(code: Str, start: Int) -> ParseError {
+fn parse_error(code: string, start: int) -> ParseError {
   let end = start + 1
   { code: code, start: start, end: end }
 }
 
 fn sc() -> Parser<()> = Parse.whitespace() |> Parse.skip_many
-fn symbol(text: Str, token: Token) -> Parser<Token> = Parse.symbol(sc(), text).map(|_| token)
+fn symbol(text: string, token: Token) -> Parser<Token> = Parse.symbol(sc(), text).map(|_| token)
 
 fn raw_token() -> Parser<Token> {
   symbol(":=", AssignToken)
@@ -42,7 +42,7 @@ fn raw_token() -> Parser<Token> {
     .or(Parse.token(Parse.identifier(), sc()).map(|pair| Word(pair.0)))
 }
 
-fn tokenize(source: Str) -> Result<List<Token>, ParseError> {
+fn tokenize(source: string) -> Result<List<Token>, ParseError> {
   let parser = Parse.rule("pl0.tokens", sc().skip_l(Parse.many(raw_token())).skip_r(Parse.eof()))
   let result = Parse.run(parser, source, Parse.run_config.default())
   match result.value with
@@ -50,11 +50,11 @@ fn tokenize(source: Str) -> Result<List<Token>, ParseError> {
   | Option.None -> Err(parse_error("pl0.lexical", 0))
 }
 
-fn is_word(token: Token, expected: Str) -> Bool {
+fn is_word(token: Token, expected: string) -> bool {
   match token with | Word(value) -> value == expected | _ -> false
 }
 
-fn parse_program(source: Str) -> Result<Stmts, ParseError> {
+fn parse_program(source: string) -> Result<Stmts, ParseError> {
   match tokenize(source) with
   | Err(problem) -> Err(problem)
   | Ok(tokens) ->
@@ -109,7 +109,7 @@ fn parse_write(tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
   match parse_expr(tokens) with | Ok((expr, rest)) -> Ok((WriteStmt(expr), rest)) | Err(problem) -> Err(problem)
 }
 
-fn parse_assign(name: Str, tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
+fn parse_assign(name: string, tokens: List<Token>) -> Result<(Stmt, List<Token>), ParseError> {
   match List.pop_front(tokens) with
   | Some((Token.AssignToken, rest)) ->
     match parse_expr(rest) with | Ok((expr, tail)) -> Ok((Assign(name, expr), tail)) | Err(problem) -> Err(problem)
@@ -171,14 +171,14 @@ fn parse_factor(tokens: List<Token>) -> Result<(Expr, List<Token>), ParseError> 
   | _ -> Err(parse_error("pl0.expected_expression", 0))
 }
 
-fn lookup(env: Env, name: Str) -> Result<Int, ExecError> {
+fn lookup(env: Env, name: string) -> Result<int, ExecError> {
   match env with
   | Env.ENil -> Err({ code: "pl0.undefined_variable" })
   | ECons(Binding(key, value), rest) -> if key == name then Ok(value) else lookup(rest, name)
 }
-fn put(env: Env, name: Str, value: Int) -> Env = ECons(Binding(name, value), env)
+fn put(env: Env, name: string, value: int) -> Env = ECons(Binding(name, value), env)
 
-fn eval(expr: Expr, env: Env) -> Result<Int, ExecError> {
+fn eval(expr: Expr, env: Env) -> Result<int, ExecError> {
   match expr with
   | Number(value) -> Ok(value)
   | Variable(name) -> lookup(env, name)
@@ -188,13 +188,13 @@ fn eval(expr: Expr, env: Env) -> Result<Int, ExecError> {
     | Ok(lhs) ->
       match eval(right, env) with | Err(problem) -> Err(problem) | Ok(rhs) -> apply_op(op, lhs, rhs)
 }
-fn apply_op(op: Op, lhs: Int, rhs: Int) -> Result<Int, ExecError> {
+fn apply_op(op: Op, lhs: int, rhs: int) -> Result<int, ExecError> {
   match op with
   | Op.Add -> Ok(lhs + rhs) | Op.Sub -> Ok(lhs - rhs) | Op.Mul -> Ok(lhs * rhs)
   | Op.Div -> if rhs == 0 then Err({ code: "pl0.division_by_zero" }) else Ok(lhs / rhs)
 }
 
-fn exec(stmts: Stmts, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+fn exec(stmts: Stmts, runtime: Runtime, fuel: int) -> Result<Runtime, ExecError> {
   if fuel <= 0 then Err({ code: "pl0.fuel_exhausted" }) else {
     match stmts with
     | Stmts.SNil -> Ok(runtime)
@@ -203,7 +203,7 @@ fn exec(stmts: Stmts, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError>
   }
 }
 
-fn exec_stmt(stmt: Stmt, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+fn exec_stmt(stmt: Stmt, runtime: Runtime, fuel: int) -> Result<Runtime, ExecError> {
   match runtime with
   | Runtime(env, output) ->
     match stmt with
@@ -214,7 +214,7 @@ fn exec_stmt(stmt: Stmt, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecErr
     | WhileStmt(cond, body) -> exec_while(cond, body, Runtime(env, output), fuel)
 }
 
-fn exec_while(cond: Expr, body: Stmts, runtime: Runtime, fuel: Int) -> Result<Runtime, ExecError> {
+fn exec_while(cond: Expr, body: Stmts, runtime: Runtime, fuel: int) -> Result<Runtime, ExecError> {
   if fuel <= 0 then Err({ code: "pl0.fuel_exhausted" }) else {
     match runtime with
     | Runtime(env, output) ->
@@ -226,22 +226,22 @@ fn exec_while(cond: Expr, body: Stmts, runtime: Runtime, fuel: Int) -> Result<Ru
   }
 }
 
-fn run(source: Str) -> Result<Runtime, Str> {
+fn run(source: string) -> Result<Runtime, string> {
   match parse_program(source) with
   | Err(_) -> Err("parse_error")
   | Ok(program) -> match exec(program, Runtime(ENil, List.empty()), 100) with | Ok(runtime) -> Ok(runtime) | Err(_) -> Err("runtime_error")
 }
-fn outputs_equal(actual: List<Int>, expected: List<Int>) -> Bool {
+fn outputs_equal(actual: List<int>, expected: List<int>) -> bool {
   match List.pop_front(actual) with
   | Option.None -> List.is_empty(expected)
   | Some((value, actual_rest)) -> match List.pop_front(expected) with | Option.None -> false | Some((wanted, expected_rest)) -> value == wanted && outputs_equal(actual_rest, expected_rest)
 }
-fn expect_output(source: Str, expected: List<Int>) -> Bool { match run(source) with | Ok(Runtime(_, output)) -> outputs_equal(output, expected) | Err(_) -> false }
-fn expect_error(source: Str) -> Bool { match run(source) with | Ok(_) -> false | Err(_) -> true }
-fn list1(a: Int) -> List<Int> = List.push_back(List.empty(), a)
-fn list3(a: Int, b: Int, c: Int) -> List<Int> = List.push_back(List.push_back(list1(a), b), c)
+fn expect_output(source: string, expected: List<int>) -> bool { match run(source) with | Ok(Runtime(_, output)) -> outputs_equal(output, expected) | Err(_) -> false }
+fn expect_error(source: string) -> bool { match run(source) with | Ok(_) -> false | Err(_) -> true }
+fn list1(a: int) -> List<int> = List.push_back(List.empty(), a)
+fn list3(a: int, b: int, c: int) -> List<int> = List.push_back(List.push_back(list1(a), b), c)
 
-fn main() -> Int {
+fn main() -> int {
   let passed =
     Test.check(expect_output("begin x := 3; while x do begin write x; x := x - 1 end end.", list3(3, 2, 1)), "pl0 combinator loop case failed") &&
     Test.check(expect_output("begin x := 2 + 3 * 4; write x end.", list1(14)), "pl0 combinator precedence case failed") &&

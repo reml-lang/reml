@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalPlatformPosixProcessKill
 
 use std.collections.list as List
 
-fn main() -> Int {
+fn main() -> int {
   match std.platform.posix.process.spawn_handle("/bin/sleep", List.push_back(List.empty(), "5")) with
     | Ok(child) -> match std.platform.posix.process.kill(child) with
       | Ok(_) -> 0

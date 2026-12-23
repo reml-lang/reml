@@ -2,9 +2,9 @@ pub type Path
 
 pub type FfiError = {
   kind: FfiErrorKind,
-  message: Str,
+  message: string,
   library_path: Option<Path>,
-  symbol_name: Option<Str>,
+  symbol_name: Option<string>,
 }
 
 pub enum FfiErrorKind = LibraryNotFound

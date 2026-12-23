@@ -6,51 +6,51 @@ use builtin.std.text as Text
 use builtin.std.tools.test as Test
 
 /// std.parseで行token streamを作り、Markdown block/inline ASTを構築する版。
-type Inline = | Plain(Str) | Strong(Str) | Emphasis(Str) | Link(Str, Str)
-type Block = | Heading(Int, List<Inline>) | Paragraph(List<Inline>) | Bullet(List<Inline>) | CodeBlock(Str, Str)
-type ParseError = { code: Str, start: Int, end: Int }
+type Inline = | Plain(string) | Strong(string) | Emphasis(string) | Link(string, string)
+type Block = | Heading(int, List<Inline>) | Paragraph(List<Inline>) | Bullet(List<Inline>) | CodeBlock(string, string)
+type ParseError = { code: string, start: int, end: int }
 
-fn error(code: Str, start: Int, end: Int) -> ParseError = { code: code, start: start, end: end }
+fn error(code: string, start: int, end: int) -> ParseError = { code: code, start: start, end: end }
 
-fn read_line(source: Str, index: Int, acc: Str) -> (Str, Int) {
+fn read_line(source: string, index: int, acc: string) -> (string, int) {
   if index >= Text.len(source) then (acc, index) else {
     let ch = Text.char_at(source, index)
     if ch == '\n' then (acc, increment(index))
     else read_line(source, index + 1, Text.append(acc, Text.from_char(ch)))
   }
 }
-fn increment(value: Int) -> Int = value + 1
+fn increment(value: int) -> int = value + 1
 
-fn combinator_word() -> Parser<Str> = Parse.rule("markdown.inline_word", Parse.identifier())
-fn expect_word(source: Str, expected: Str) -> Bool {
+fn combinator_word() -> Parser<string> = Parse.rule("markdown.inline_word", Parse.identifier())
+fn expect_word(source: string, expected: string) -> bool {
   let result = Parse.run(combinator_word(), source, Parse.run_config.default())
   match result.value with | Some(value) -> value == expected | Option.None -> false
 }
 
-fn scalar_slice(text: Str, start: Int, end: Int) -> Str = scalar_slice_at(text, start, end, Text.empty())
-fn scalar_slice_at(text: Str, index: Int, end: Int, acc: Str) -> Str {
+fn scalar_slice(text: string, start: int, end: int) -> string = scalar_slice_at(text, start, end, Text.empty())
+fn scalar_slice_at(text: string, index: int, end: int, acc: string) -> string {
   if index >= end || index >= Text.len(text) then acc
   else scalar_slice_at(text, index + 1, end, Text.append(acc, Text.from_char(Text.char_at(text, index))))
 }
 
-fn count_prefix(line: Str, ch: Char, index: Int) -> Int {
+fn count_prefix(line: string, ch: char, index: int) -> int {
   if index < Text.len(line) && Text.char_at(line, index) == ch then count_prefix(line, ch, index + 1)
   else index
 }
 
-fn find_char(text: Str, target: Char, index: Int) -> Int {
+fn find_char(text: string, target: char, index: int) -> int {
   if index >= Text.len(text) then -1
   else if Text.char_at(text, index) == target then index
   else find_char(text, target, index + 1)
 }
 
-fn find_pair(text: Str, first: Char, second: Char, index: Int) -> Int {
+fn find_pair(text: string, first: char, second: char, index: int) -> int {
   if index + 1 >= Text.len(text) then -1
   else if Text.char_at(text, index) == first && Text.char_at(text, index + 1) == second then index
   else find_pair(text, first, second, index + 1)
 }
 
-fn next_special(text: Str, index: Int) -> Int {
+fn next_special(text: string, index: int) -> int {
   if index >= Text.len(text) then index
   else {
     let ch = Text.char_at(text, index)
@@ -58,10 +58,10 @@ fn next_special(text: Str, index: Int) -> Int {
   }
 }
 
-fn parse_inlines(text: Str, line: Int) -> Result<List<Inline>, ParseError> =
+fn parse_inlines(text: string, line: int) -> Result<List<Inline>, ParseError> =
   parse_inlines_at(text, line, 0, List.empty())
 
-fn parse_inlines_at(text: Str, line: Int, index: Int, acc: List<Inline>) -> Result<List<Inline>, ParseError> {
+fn parse_inlines_at(text: string, line: int, index: int, acc: List<Inline>) -> Result<List<Inline>, ParseError> {
   if index >= Text.len(text) then Ok(acc)
   else if index + 1 < Text.len(text) && Text.char_at(text, index) == '*' && Text.char_at(text, index + 1) == '*' then {
     let close = find_pair(text, '*', '*', index + 2)
@@ -92,11 +92,11 @@ fn parse_inlines_at(text: Str, line: Int, index: Int, acc: List<Inline>) -> Resu
   }
 }
 
-fn parse_markdown(source: Str) -> Result<List<Block>, ParseError> {
+fn parse_markdown(source: string) -> Result<List<Block>, ParseError> {
   parse_source_blocks(source, 0, List.empty())
 }
 
-fn parse_source_blocks(source: Str, index: Int, blocks: List<Block>) -> Result<List<Block>, ParseError> {
+fn parse_source_blocks(source: string, index: int, blocks: List<Block>) -> Result<List<Block>, ParseError> {
   if index >= Text.len(source) then Ok(blocks) else {
     let (line, next_offset) = read_line(source, index, Text.empty())
     if Text.len(line) == 0 then parse_source_blocks(source, next_offset, blocks)
@@ -116,7 +116,7 @@ fn parse_source_blocks(source: Str, index: Int, blocks: List<Block>) -> Result<L
   }
 }
 
-fn parse_source_code(source: Str, index: Int, start: Int, lang: Str, code: Str, blocks: List<Block>) -> Result<List<Block>, ParseError> {
+fn parse_source_code(source: string, index: int, start: int, lang: string, code: string, blocks: List<Block>) -> Result<List<Block>, ParseError> {
   if index >= Text.len(source) then Err(error("markdown.unclosed_code_block", start, Text.len(source))) else {
     let (line, next_offset) = read_line(source, index, Text.empty())
     if line == "```" then parse_source_blocks(source, next_offset, List.push_back(blocks, CodeBlock(lang, code)))
@@ -127,39 +127,39 @@ fn parse_source_code(source: Str, index: Int, start: Int, lang: Str, code: Str, 
   }
 }
 
-fn inline_weight(items: List<Inline>) -> Int {
+fn inline_weight(items: List<Inline>) -> int {
   match List.pop_front(items) with
   | Option.None -> 0
   | Some((item, rest)) -> inline_item_weight(item) + inline_weight(rest)
 }
-fn inline_item_weight(item: Inline) -> Int {
+fn inline_item_weight(item: Inline) -> int {
   match item with | Plain(_) -> 1 | Strong(_) -> 2 | Emphasis(_) -> 2 | Link(_, _) -> 3
 }
-fn block_weight(block: Block) -> Int {
+fn block_weight(block: Block) -> int {
   match block with
   | Heading(level, items) -> level + inline_weight(items)
   | Paragraph(items) -> 1 + inline_weight(items)
   | Bullet(items) -> 2 + inline_weight(items)
   | CodeBlock(_, _) -> 4
 }
-fn document_weight(blocks: List<Block>) -> Int {
+fn document_weight(blocks: List<Block>) -> int {
   match List.pop_front(blocks) with
   | Option.None -> 0
   | Some((block, rest)) -> block_weight(block) + document_weight(rest)
 }
 
-fn expect_error(source: Str, code: Str, start: Int, end: Int) -> Bool {
+fn expect_error(source: string, code: string, start: int, end: int) -> bool {
   match parse_markdown(source) with
   | Ok(_) -> false
   | Err(problem) -> problem.code == code && problem.start == start && problem.end == end
 }
-fn debug_parse(source: Str) -> Int {
+fn debug_parse(source: string) -> int {
   match parse_markdown(source) with
   | Ok(blocks) -> document_weight(blocks)
   | Err(_) -> -1
 }
 
-fn main() -> Int {
+fn main() -> int {
   let normal = "# 日本語 **Reml**\n- [仕様](https://example.test)\n```reml\nlet x = 1\n```\n"
   if debug_parse(normal) != 13 then Test.fail("markdown combinator normal case 1 failed")
   else if debug_parse("paragraph *em*\n") != 4 then Test.fail("markdown combinator normal case 2 failed")

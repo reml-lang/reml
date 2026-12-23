@@ -235,12 +235,12 @@ module internal.resource
 pub enum MemoryLimit =
   | Unlimited
   | Absolute { bytes: NonZeroU64 }
-  | Relative { share: Float, basis: MemoryBasis }
+  | Relative { share: float, basis: MemoryBasis }
   | Soft { soft_bytes: NonZeroU64, hard_bytes: Option<NonZeroU64> }
 
 pub enum CpuQuota =
   | Unlimited
-  | Fraction { share: Float }
+  | Fraction { share: float }
   | MilliCores(NonZeroU32)
   | FixedCores(NonZeroU16)
 
@@ -253,15 +253,15 @@ pub type MemoryLimitResolved = {
 pub type CpuQuotaNormalized = {
   declaration: CpuQuota,
   scheduler_slots: NonZeroU16,
-  share: Float,
+  share: float,
 }
 
 pub enum ResourceLimitError =
   | ZeroOrNegative
-  | PercentageOutOfRange { min: Float, max: Float }
+  | PercentageOutOfRange { min: float, max: float }
   | MissingBaseline
-  | ExceedsPhysicalMemory { requested: UInt64, available: UInt64 }
-  | SchedulingOverflow { requested: UInt16, available: UInt16 }
+  | ExceedsPhysicalMemory { requested: u64, available: u64 }
+  | SchedulingOverflow { requested: u16, available: u16 }
 ```
 
 ### 9.3 正規化 API
@@ -271,13 +271,13 @@ pub enum ResourceLimitError =
 ```reml
 fn MemoryLimit.hard(bytes: NonZeroU64) -> MemoryLimit
 fn MemoryLimit.mebibytes(mib: NonZeroU64) -> MemoryLimit
-fn MemoryLimit.relative(percent: Float) -> Result<MemoryLimit, ResourceLimitError>
-fn MemoryLimit.relative_effective(share: Float) -> Result<MemoryLimit, ResourceLimitError>
+fn MemoryLimit.relative(percent: float) -> Result<MemoryLimit, ResourceLimitError>
+fn MemoryLimit.relative_effective(share: float) -> Result<MemoryLimit, ResourceLimitError>
 fn MemoryLimit.resolve(total_physical: Option<NonZeroU64>) -> Result<MemoryLimitResolved, ResourceLimitError>
 
 fn MemoryLimit.resolve_with_baselines(baselines: MemoryBaselines) -> Result<MemoryLimitResolved, ResourceLimitError>
 
-fn CpuQuota.fraction(share: Float) -> Result<CpuQuota, ResourceLimitError>
+fn CpuQuota.fraction(share: float) -> Result<CpuQuota, ResourceLimitError>
 fn CpuQuota.milli_cores(mcores: NonZeroU32) -> CpuQuota
 fn CpuQuota.cores(cores: NonZeroU16) -> CpuQuota
 fn CpuQuota.normalize(logical_cores: NonZeroU16, scheduler_parallelism: NonZeroU16) -> Result<CpuQuotaNormalized, ResourceLimitError>

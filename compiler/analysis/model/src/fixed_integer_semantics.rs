@@ -60,7 +60,7 @@ impl FixedIntegerArrayType {
     pub fn borrow_from_type_token(token: &str) -> Option<(Self, bool)> {
         let target = token.trim().strip_prefix('&')?;
         let (target, mutable) = target
-            .strip_prefix("mut ")
+            .strip_prefix("write ")
             .map_or((target, false), |ty| (ty, true));
         Some((Self::from_type_token(target)?, mutable))
     }
@@ -89,7 +89,7 @@ impl FixedIntegerMatrixType {
     pub fn borrow_from_type_token(token: &str) -> Option<(Self, bool)> {
         let target = token.trim().strip_prefix('&')?;
         let (target, mutable) = target
-            .strip_prefix("mut ")
+            .strip_prefix("write ")
             .map_or((target, false), |ty| (ty, true));
         Some((Self::from_type_token(target)?, mutable))
     }
@@ -133,7 +133,7 @@ impl FixedScalarArrayType {
     pub fn borrow_from_type_token(token: &str) -> Option<(Self, bool)> {
         let target = token.trim().strip_prefix('&')?;
         let (target, mutable) = target
-            .strip_prefix("mut ")
+            .strip_prefix("write ")
             .map_or((target, false), |ty| (ty, true));
         Some((Self::from_type_token(target)?, mutable))
     }
@@ -143,7 +143,7 @@ impl FixedScalarArrayType {
 pub fn integer_slice_borrow(token: &str) -> Option<(FixedIntegerType, bool)> {
     let target = token.trim().strip_prefix('&')?.trim_start();
     let (target, mutable) = target
-        .strip_prefix("mut ")
+        .strip_prefix("write ")
         .map_or((target, false), |ty| (ty, true));
     let element =
         FixedIntegerType::from_type_token(target.trim().strip_prefix('[')?.strip_suffix(']')?)?;

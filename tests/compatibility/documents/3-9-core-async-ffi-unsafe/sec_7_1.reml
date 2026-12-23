@@ -8,5 +8,5 @@ fn with_async_limits<T>(limits: AsyncLimits, future: Future<T>) -> Future<Result
 pub type AsyncLimits = {
   execution_timeout: Option<Duration>,
   memory_limit: Option<MemorySize>,
-  concurrent_tasks_limit: Option<Int>,
+  concurrent_tasks_limit: Option<int>,
 }

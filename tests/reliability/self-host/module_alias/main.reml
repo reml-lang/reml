@@ -1,3 +1,3 @@
 module main
 use root.helper as helper
-fn main() -> Int { helper::answer() - 42 }
+fn main() -> int { helper::answer() - 42 }

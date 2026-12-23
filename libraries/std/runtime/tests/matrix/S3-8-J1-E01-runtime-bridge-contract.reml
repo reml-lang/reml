@@ -7,8 +7,8 @@ type Option<T> =
 
 type Set<T> = List<T>
 
-type CapabilityId = Str
-type EffectTag = Str
+type CapabilityId = string
+type EffectTag = string
 
 type StageId =
   | Experimental
@@ -19,13 +19,13 @@ type StageRequirement =
   | Exact(StageId)
   | AtLeast(StageId)
 
-type RuntimeBridgeId = Str
+type RuntimeBridgeId = string
 
 type RuntimeBridgeAuditSpec = {
-  audit_domain: Str,
-  mandatory_events: Set<Str>,
-  requires_audit_effect: Bool,
-  rollout_checklist: List<Str>,
+  audit_domain: string,
+  mandatory_events: Set<string>,
+  requires_audit_effect: bool,
+  rollout_checklist: List<string>,
 }
 
 type RuntimeBridgeDescriptor = {
@@ -33,10 +33,10 @@ type RuntimeBridgeDescriptor = {
   stage: StageId,
   required_capabilities: Set<CapabilityId>,
   required_effects: Set<EffectTag>,
-  target_profiles: Set<Str>,
-  reload: Option<Str>,
+  target_profiles: Set<string>,
+  reload: Option<string>,
   audit: RuntimeBridgeAuditSpec,
-  manifest_path: Option<Str>,
+  manifest_path: Option<string>,
 }
 
 type RuntimeBridgeError =

@@ -32,7 +32,7 @@ def generate(mode, count):
     if mode == "dsl":
         return "".join(f"setting_{i:08d} = enabled;\n" for i in range(count)).encode()
     return ("module Benchmark.ParserPerformance\n\n" + "".join(
-        f"fn sample_{i:08d}(input: Int) -> Int {{\n"
+        f"fn sample_{i:08d}(input: int) -> int {{\n"
         "  let adjusted = input + 17\n"
         "  if adjusted > 20 then adjusted else 20\n"
         "}\n\n"

@@ -4,7 +4,6 @@
 //! diagnostics, and LSP can refer to the same identity.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
@@ -205,24 +204,26 @@ pub fn registry() -> CanonicalLanguageProfile {
 
 /// 解決済みの基本型を、ソースに書く正準名で表示する。
 pub fn builtin_type_source_name(label: &str) -> Option<&'static str> {
-    static SOURCE_NAMES: OnceLock<BTreeMap<String, String>> = OnceLock::new();
-    SOURCE_NAMES
-        .get_or_init(|| {
-            registry()
-                .compact_projection()
-                .entries
-                .into_iter()
-                .filter(|entry| entry.role == SemanticRole::BuiltinTypeName)
-                .flat_map(|entry| {
-                    entry
-                        .aliases
-                        .into_iter()
-                        .map(move |alias| (alias.spelling, entry.canonical_spelling.clone()))
-                })
-                .collect()
-        })
-        .get(label)
-        .map(String::as_str)
+    Some(match label {
+        "Int8" => "i8",
+        "Int16" => "i16",
+        "Int32" => "i32",
+        "Int64" => "i64",
+        "UInt8" => "u8",
+        "UInt16" => "u16",
+        "UInt32" => "u32",
+        "UInt64" => "u64",
+        "Float32" => "f32",
+        "Float64" => "f64",
+        "Int" => "int",
+        "UInt" => "uint",
+        "Float" => "float",
+        "Bool" => "bool",
+        "Char" => "char",
+        "Str" => "string",
+        "Bytes" => "bytes",
+        _ => return None,
+    })
 }
 
 impl CanonicalLanguageProfile {
@@ -753,7 +754,8 @@ mod tests {
         assert!(first.contains("\"canonicalSpelling\":\"string\""));
 
         let human = profile.human_projection();
-        assert!(human.contains("| `type.str` | `BuiltinTypeName` | `string` | Str |"));
+        assert!(human.contains("| `type.str` | `BuiltinTypeName` | `string` |"));
+        assert!(profile.aliases.iter().all(|alias| !alias.id.starts_with("compat.type.")));
         assert!(human
             .contains("| `syntax.lambda.expression-body` | `LambdaBodySeparator` | `=` | => |"));
         // 既存の構文や用途付き型の登録は過去のスナップショットと照合する。
@@ -767,6 +769,19 @@ mod tests {
                 )
             })
             .filter_map(|alias| alias.redirect_id.as_deref())
+            // 旧型名を廃止した行は、旧スナップショットと正準名が異なる。
+            .chain(
+                profile
+                    .entries
+                    .iter()
+                    .filter(|entry| {
+                        entry.role == SemanticRole::BuiltinTypeName
+                            && entry
+                                .canonical_spelling
+                                .starts_with(|ch: char| ch.is_ascii_lowercase())
+                    })
+                    .map(|entry| entry.id.as_str()),
+            )
             .collect::<BTreeSet<_>>();
         let unaffected_rows = |text: &str| {
             text.lines()

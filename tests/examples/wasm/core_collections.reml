@@ -3,7 +3,7 @@ module Examples.Wasm.CoreCollections
 use std.collections.list as List
 
 // Core Wasmゲストで配列・タプルを作り、リストの先頭と残りを取り出す。
-fn main() -> Int {
+fn main() -> int {
   let _tuple = (1, 2)
   let _array = [3, 4, 5]
   let list = List.singleton(7)

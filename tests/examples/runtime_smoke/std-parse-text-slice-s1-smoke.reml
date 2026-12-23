@@ -2,11 +2,11 @@ module Runtime.Smoke.StdParseTextSliceS1
 
 use std.parse as Parse
 
-fn is_ab(ch: Char) -> Bool {
+fn is_ab(ch: char) -> bool {
   ch == 'a' || ch == 'b'
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let take_consumes = match Parse.run(Parse.skip_l(Parse.take(2), Parse.string("z")), "abz", config).value with
     | Some("z") -> true

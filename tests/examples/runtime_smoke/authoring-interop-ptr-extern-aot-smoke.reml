@@ -5,16 +5,16 @@ extern "C" {
   @link_name("reml_p13_ptr_allocate")
   @callconv("c")
   @ownership(result: true, mode: "owned", allocator: "p13-ptr-fixture", destructor: "reml_p13_ptr_release", mutability: "const", nullable: false)
-  fn allocate_ptr() -> Ptr<Int64>;
+  fn allocate_ptr() -> Ptr<i64>;
 
   @target("arm64-apple-darwin")
   @link_name("reml_p13_ptr_release")
   @callconv("c")
   @ownership(parameter: "pointer", mode: "transferred", allocator: "p13-ptr-fixture", destructor: "reml_p13_ptr_release", mutability: "const", nullable: false)
-  fn release_ptr(pointer: Ptr<Int64>) -> Int64;
+  fn release_ptr(pointer: Ptr<i64>) -> i64;
 }
 
-pub fn main() -> Int64 {
+pub fn main() -> i64 {
   let pointer = allocate_ptr();
   let copied = pointer;
   release_ptr(copied)

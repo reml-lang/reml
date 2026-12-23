@@ -17,14 +17,14 @@ fn check(source: &str) -> TypecheckReport {
 fn eight_environment_and_process_apis_accept_complete_signatures() {
     let report = check(
         r#"
-fn cache(app: Str) -> Result<Path, EnvError> !{runtime} { std.system.env.cache_dir(app) }
-fn config(app: Str) -> Result<Path, EnvError> !{runtime} { std.system.env.config_dir(app) }
+fn cache(app: string) -> Result<Path, EnvError> !{runtime} { std.system.env.cache_dir(app) }
+fn config(app: string) -> Result<Path, EnvError> !{runtime} { std.system.env.config_dir(app) }
 fn cwd() -> Result<Path, EnvError> !{runtime} { std.system.env.current_dir() }
 fn exe() -> Result<Path, EnvError> !{runtime} { std.system.env.current_exe() }
-fn env(name: Str) -> Result<Option<Str>, EnvError> !{runtime} { std.system.env.get(name) }
+fn env(name: string) -> Result<Option<string>, EnvError> !{runtime} { std.system.env.get(name) }
 fn home() -> Result<Option<Path>, EnvError> !{runtime} { std.system.env.home_dir() }
 fn temp() -> Result<Path, EnvError> !{runtime} { std.system.env.temp_dir() }
-fn arg(command: Command, value: Str) -> Command { std.system.process.arg(command, value) }
+fn arg(command: Command, value: string) -> Command { std.system.process.arg(command, value) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);

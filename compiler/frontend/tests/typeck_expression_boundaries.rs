@@ -5,7 +5,7 @@ use reml_frontend::typeck::{TypecheckConfig, TypecheckDriver};
 
 #[test]
 fn rec_effect_and_set_keep_types_diagnostics_and_artifacts() {
-    let parsed = ParserDriver::parse("fn boundary(value: Int64) { value }");
+    let parsed = ParserDriver::parse("fn boundary(value: i64) { value }");
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let template = parsed.value.unwrap();
     let span = template.functions[0].body.span;

@@ -2,10 +2,10 @@ module examples.ffi.bindgen.minimal.wrapper.counter_wrapper
 
 use root.examples.ffi.bindgen.minimal.generated.counter_bindings as Bindings
 
-pub fn next_value() -> Int32 {
+pub fn next_value() -> i32 {
   Bindings.counter_next()
 }
 
-pub fn reset(value: Int32) -> () {
+pub fn reset(value: i32) -> () {
   Bindings.counter_reset(value)
 }

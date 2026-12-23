@@ -2,8 +2,8 @@ module Spec.Matrix.S1_2.C7.ReferenceMismatch
 
 use std.errors
 
-fn main() -> Int {
-  let value: &Int = 1
+fn main() -> int {
+  let value: &int = 1
   let _ = value
   0
 }

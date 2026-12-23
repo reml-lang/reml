@@ -2,7 +2,7 @@ module StdParse.G3.CorePositionRepeat
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let parser = Parse.position()
     .then(Parse.repeat(Parse.string("a"), 2, Some(3)))
     .skip_r(Parse.eof())

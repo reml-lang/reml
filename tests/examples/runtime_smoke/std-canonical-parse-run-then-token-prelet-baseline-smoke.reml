@@ -8,17 +8,17 @@ let sc =
     .or(Parse.comment_block("/*", "*/", true))
     |> Parse.skip_many
 
-fn kw(text: Str) -> Parser<()> {
+fn kw(text: string) -> Parser<()> {
   Parse.keyword(sc, text)
 }
 
-fn let_number_token() -> Parser<((), (Str, Span))> {
+fn let_number_token() -> Parser<((), (string, Span))> {
   let lhs = kw("let")
   let rhs = Parse.token(Parse.int10(), sc)
   lhs.then(rhs)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-then-token-prelet-baseline] start")
   let input = "let 42"
   let result = Parse.run(let_number_token(), input, Parse.run_config.default())

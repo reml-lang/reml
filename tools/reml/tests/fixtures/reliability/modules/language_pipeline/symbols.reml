@@ -3,13 +3,13 @@ module Symbols
 use std.collections.list as List
 use std.text as Text
 
-fn count_names(names: List<Str>, count: Int) -> Int {
+fn count_names(names: List<string>, count: int) -> int {
   match List.pop_front(names) with
   | Option.None -> count
   | Some((_, rest)) -> count_names(rest, count + 1)
 }
 
-pub fn build(source: Str) -> Int {
+pub fn build(source: string) -> int {
   if Text.len(source) > 10 {
     let names = List.push_front(List.push_front(List.empty(), "挨拶"), "合計")
     count_names(names, 0)

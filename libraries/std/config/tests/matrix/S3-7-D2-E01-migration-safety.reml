@@ -19,4 +19,4 @@ fn verify_migration_json(
 ) -> Result<(), ValidationError> =
   Migration.verify_migration(old_data, new_data, schema)
 
-fn main() -> Int = 0
+fn main() -> int = 0

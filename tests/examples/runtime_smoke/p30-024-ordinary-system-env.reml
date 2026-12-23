@@ -1,6 +1,6 @@
 module Examples.RuntimeSmoke.P30024OrdinarySystemEnv
 
-fn main() -> Int {
+fn main() -> int {
   match std.system.env.get("REML_P30_024_ENV") with
   | Ok(Some(value)) -> if value == "owned-value" { 0 } else { 1 }
   | Ok(Option.None) -> 2

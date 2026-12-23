@@ -1,4 +1,4 @@
-fn start(program: Str, args: List<Str>) -> Result<ProcessHandle, ProcessError> {
+fn start(program: string, args: List<string>) -> Result<ProcessHandle, ProcessError> {
   let command = std.system.process.args(
     std.system.process.command(std.path.from_string(program)),
     std.collections.list.to_iter(args),
@@ -7,7 +7,7 @@ fn start(program: Str, args: List<Str>) -> Result<ProcessHandle, ProcessError> {
   std.platform.system.process.spawn(command, options)
 }
 
-fn timeout_then_stop(child: ProcessHandle) -> Int64 {
+fn timeout_then_stop(child: ProcessHandle) -> i64 {
   let timeout = Some(std.time.duration.from_millis(0))
   match std.platform.system.process.wait(child, timeout) with
   | Ok(_) -> 11
@@ -26,7 +26,7 @@ fn timeout_then_stop(child: ProcessHandle) -> Int64 {
     | _ -> 15
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   match start("/usr/bin/true", std.collections.list.empty()) with
   | Err(_) -> 1
   | Ok(natural) -> match std.platform.system.process.wait(natural, None) with

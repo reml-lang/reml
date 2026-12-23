@@ -5,9 +5,9 @@ use reml_frontend::typeck::{TypecheckConfig, TypecheckDriver};
 #[test]
 fn capture_stages_keep_shadowing_types_and_mutable_rejection() {
     let sources = [
-        ("fn normal(value: Int64) -> Int64 { let f = |arg| value + arg; f(2) }", true),
-        ("fn apply(f: (Int64) -> Int64, value: Int64) -> Int64 { f(value) }\nfn expected(value: Int64) -> Int64 { apply(|arg| value + arg, 2) }", true),
-        ("fn shadow(value: Int64) -> Int64 { let f = |value| value + 1; f(2) }", true),
+        ("fn normal(value: i64) -> i64 { let f = |arg| value + arg; f(2) }", true),
+        ("fn apply(f: (i64) -> i64, value: i64) -> i64 { f(value) }\nfn expected(value: i64) -> i64 { apply(|arg| value + arg, 2) }", true),
+        ("fn shadow(value: i64) -> i64 { let f = |value| value + 1; f(2) }", true),
         ("fn invalid() { var value = 0; let f = |arg| { value =  arg; value }; async move { value =  1; value } }", false),
     ];
     let mut actual = Vec::new();

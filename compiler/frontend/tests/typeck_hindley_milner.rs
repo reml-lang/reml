@@ -28,7 +28,7 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 #[test]
 fn tuple_pattern_rejects_known_arity_mismatch() {
     let report = typecheck_source(
-        "fn main() -> Int {\n  let (first, second, third) = (1, 2)\n  first + second + third\n}",
+        "fn main() -> int {\n  let (first, second, third) = (1, 2)\n  first + second + third\n}",
     );
     assert!(report
         .violations
@@ -39,7 +39,7 @@ fn tuple_pattern_rejects_known_arity_mismatch() {
 #[test]
 fn tuple_pattern_propagates_nested_element_types() {
     let report = typecheck_source(
-        "fn main() -> Int {\n  let ((width, height), scale) = ((1080, \"1920\"), 2)\n  width + height + scale\n}",
+        "fn main() -> int {\n  let ((width, height), scale) = ((1080, \"1920\"), 2)\n  width + height + scale\n}",
     );
     assert!(report
         .violations
@@ -50,7 +50,7 @@ fn tuple_pattern_propagates_nested_element_types() {
 #[test]
 fn tuple_pattern_accepts_matching_nested_shape_and_wildcard() {
     let report = typecheck_source(
-        "fn main() -> Int {\n  let ((width, _), scale) = ((1080, \"1920\"), 2)\n  width + scale\n}",
+        "fn main() -> int {\n  let ((width, _), scale) = ((1080, \"1920\"), 2)\n  width + scale\n}",
     );
     assert!(
         report.violations.is_empty(),
@@ -67,12 +67,12 @@ fn canonical_nested_match_list_helper_source() -> String {
     [
         "use std.collections.list as List",
         "use std.collections.map as Map",
-        "type Diagnostic = { message: Str }",
-        "type Entry = { name: Str }",
-        "fn empty_diagnostic(message: Str) -> Diagnostic {",
+        "type Diagnostic = { message: string }",
+        "type Entry = { name: string }",
+        "fn empty_diagnostic(message: string) -> Diagnostic {",
         "  Diagnostic { message: message }",
         "}",
-        "fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic> {",
+        "fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnostic> {",
         "  match expected_name with",
         "  | Some(name) ->",
         "    if entry.name == name {",
@@ -82,7 +82,7 @@ fn canonical_nested_match_list_helper_source() -> String {
         "    }",
         "  | Option.None -> None",
         "}",
-        "fn collect_validation_error(expected_map: Map<Str, Str>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {",
+        "fn collect_validation_error(expected_map: Map<string, string>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {",
         "  match Map.get(expected_map, entry.name) with",
         "  | Some(name) ->",
         "    match validate_entry(entry, Some(name)) with",
@@ -90,7 +90,7 @@ fn canonical_nested_match_list_helper_source() -> String {
         "    | Option.None -> acc",
         "  | Option.None -> acc",
         "}",
-        "fn collect_validation_errors(expected_map: Map<Str, Str>, entries: List<Entry>) -> List<Diagnostic> {",
+        "fn collect_validation_errors(expected_map: Map<string, string>, entries: List<Entry>) -> List<Diagnostic> {",
         "  List.fold(entries, List.empty(), |acc, entry| {",
         "    collect_validation_error(expected_map, acc, entry)",
         "  })",
@@ -103,12 +103,12 @@ fn canonical_nested_match_over_map_get_source() -> String {
     [
         "use std.collections.list as List",
         "use std.collections.map as Map",
-        "type Diagnostic = { message: Str }",
-        "type Entry = { name: Str }",
-        "fn empty_diagnostic(message: Str) -> Diagnostic {",
+        "type Diagnostic = { message: string }",
+        "type Entry = { name: string }",
+        "fn empty_diagnostic(message: string) -> Diagnostic {",
         "  Diagnostic { message: message }",
         "}",
-        "fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic> {",
+        "fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnostic> {",
         "  match expected_name with",
         "  | Some(name) ->",
         "    if entry.name == name {",
@@ -118,7 +118,7 @@ fn canonical_nested_match_over_map_get_source() -> String {
         "    }",
         "  | Option.None -> None",
         "}",
-        "fn collect(expected_map: Map<Str, Str>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {",
+        "fn collect(expected_map: Map<string, string>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {",
         "  match Map.get(expected_map, entry.name) with",
         "  | Some(name) ->",
         "    match validate_entry(entry, Some(name)) with",
@@ -134,8 +134,8 @@ fn recursive_reml_type_with_box_source() -> String {
     [
         "use std.collections as Collections",
         "type GraphQLType =",
-        "  | GraphqlScalar(Str)",
-        "  | GraphqlObject(Str)",
+        "  | GraphqlScalar(string)",
+        "  | GraphqlObject(string)",
         "  | GraphqlList(Box<GraphQLType>)",
         "  | GraphqlNonNull(Box<GraphQLType>)",
         "type RemlType =",
@@ -144,7 +144,7 @@ fn recursive_reml_type_with_box_source() -> String {
         "  | TyRecord",
         "  | TyValue",
         "  | TyList(Box<RemlType>)",
-        "fn scalar_name_to_reml(name: Str) -> RemlType {",
+        "fn scalar_name_to_reml(name: string) -> RemlType {",
         "  match name with",
         "  | \"Int\" -> TyInt",
         "  | \"String\" -> TyStr",
@@ -157,7 +157,7 @@ fn recursive_reml_type_with_box_source() -> String {
         "  | GraphqlList(inner_type) -> TyList(Box.of(graphql_type_to_reml(Box.unbox(inner_type))))",
         "  | GraphqlNonNull(inner_type) -> graphql_type_to_reml(Box.unbox(inner_type))",
         "}",
-        "fn type_to_string(ty: RemlType) -> Str {",
+        "fn type_to_string(ty: RemlType) -> string {",
         "  match ty with",
         "  | RemlType.TyInt -> \"Int\"",
         "  | RemlType.TyStr -> \"Str\"",
@@ -189,7 +189,7 @@ fn hindley_milner_collects_binary_constraints() {
 #[test]
 fn hindley_milner_flags_non_bool_condition() {
     let report = typecheck_source(
-        "fn check(flag_bool: Bool, value_int: Int) = if value_int then flag_bool else flag_bool",
+        "fn check(flag_bool: bool, value_int: int) = if value_int then flag_bool else flag_bool",
     );
     assert_eq!(report.functions.len(), 1);
     assert!(
@@ -246,7 +246,7 @@ fn type_alias_expansion_limit_reports_violation() {
     for idx in 0..=32 {
         let _ = writeln!(&mut source, "type alias A{idx} = A{}", idx + 1);
     }
-    let _ = writeln!(&mut source, "type alias A33 = Int");
+    let _ = writeln!(&mut source, "type alias A33 = int");
     let _ = writeln!(&mut source, "fn apply(x: A0) = x");
 
     let report = typecheck_source(&source);
@@ -265,7 +265,7 @@ fn type_alias_expansion_limit_reports_violation() {
 fn type_alias_generics_expands_without_violation() {
     let report = typecheck_source(
         "type alias Id<T> = T\n\
-fn apply(x: Id<Int>) = x",
+fn apply(x: Id<int>) = x",
     );
     assert!(
         report.violations.iter().all(|violation| {
@@ -350,7 +350,7 @@ fn explicit_function_generic_flows_through_nested_payload() {
 
 #[test]
 fn explicit_function_generic_allows_phantom_return_independence() {
-    let report = typecheck_source("fn discard<T>(value: T) -> Int = 1");
+    let report = typecheck_source("fn discard<T>(value: T) -> int = 1");
     assert!(
         report.violations.is_empty(),
         "戻り値に現れない明示型変数も関数scopeで解決される: {:?}",
@@ -365,8 +365,8 @@ fn explicit_function_generic_allows_phantom_return_independence() {
 #[test]
 fn sum_type_constructor_resolves_in_expr() {
     let report = typecheck_source(
-        "type Foo = | Bar(Int) | Baz\n\
-fn make(x: Int) = Bar(x)",
+        "type Foo = | Bar(int) | Baz\n\
+fn make(x: int) = Bar(x)",
     );
     assert_eq!(report.functions.len(), 1);
     assert_eq!(
@@ -391,7 +391,7 @@ fn make() = Add",
 #[test]
 fn qualified_function_call_keeps_path() {
     let report = typecheck_source(
-        "fn Example.Dsl.Object.call(x: Int) = x\n\
+        "fn Example.Dsl.Object.call(x: int) = x\n\
 fn run() = Example.Dsl.Object.call(1)",
     );
     let run = report
@@ -412,7 +412,7 @@ fn run() = Example.Dsl.Object.call(1)",
 #[test]
 fn sum_type_record_payload_constructor_and_match() {
     let report = typecheck_source(
-        "type Person = | Named { name: Str, age: Int } | Anonymous\n\
+        "type Person = | Named { name: string, age: int } | Anonymous\n\
 fn label(p: Person) = match p with\n\
 | Named({ name, age }) -> name\n\
 | Person.Anonymous -> \"anon\"",
@@ -498,7 +498,7 @@ fn audit_envelope() -> Diag.AuditEnvelope {\n\
 fn qualified_param_type_manifest_dsl_entry_resolves() {
     let report = typecheck_source(
         "use std.encode.manifest as Manifest\n\
-fn read_entry(entry: Manifest.DslEntry) -> Str = entry.kind",
+fn read_entry(entry: Manifest.DslEntry) -> string = entry.kind",
     );
     assert!(
         report.violations.is_empty(),
@@ -515,7 +515,7 @@ fn read_entry(entry: Manifest.DslEntry) -> Str = entry.kind",
 fn fully_qualified_interop_resource_opaque_type_resolves_to_contract_identity() {
     let report = typecheck_source(
         "use std.interop.resource as resource\n\
-fn exercise(owned: std.interop.resource.OwnedHandle<Int>) -> Int !{ffi} =\n\
+fn exercise(owned: std.interop.resource.OwnedHandle<int>) -> int !{ffi} =\n\
   match resource.borrow(owned, |_borrowed| Ok(0)) with\n\
   | Err(_) -> 1\n\
   | Ok(value) -> value",
@@ -535,7 +535,7 @@ fn exercise(owned: std.interop.resource.OwnedHandle<Int>) -> Int !{ffi} =\n\
 fn qualified_enum_type_trailing_comma_mode_resolves() {
     let report = typecheck_source(
         "use std.system.config as Config\n\
-fn keep(mode: Config.TrailingCommaMode) -> Int = 0",
+fn keep(mode: Config.TrailingCommaMode) -> int = 0",
     );
     assert!(
         report.violations.is_empty(),
@@ -558,7 +558,7 @@ fn update(\n\
   dup: Config.DuplicateKeyPolicy,\n\
   num: Config.NumberCompatibility,\n\
   trivia: ConfigTriviaProfile,\n\
-  guards: Set<Str>\n\
+  guards: Set<string>\n\
 ) -> Config.ConfigCompatibility {\n\
   ConfigCompatibility {\n\
     trivia: trivia,\n\
@@ -587,7 +587,7 @@ fn diagnostic_helper_bindings_resolve() {
         "use std.errors.diagnostic as Diag\n\
 use std.source.span as Span\n\
 fn make_hint() -> Diag.Hint = Diag.hint_text(\"hint\")\n\
-fn make_id() -> Str = Diag.new_uuid()\n\
+fn make_id() -> string = Diag.new_uuid()\n\
 fn make_span() -> Span = std.parse.span.empty()\n\
 fn emit(diag: Diagnostic) -> () = Diag.emit(diag)",
     );
@@ -678,7 +678,7 @@ fn build() -> Diagnostic =\n\
 #[test]
 fn sum_type_constructor_arity_mismatch_is_reported() {
     let report = typecheck_source(
-        "type Foo = | Bar(Int, Int) | Baz\n\
+        "type Foo = | Bar(int, int) | Baz\n\
 fn bad() = Bar(1)",
     );
     assert!(
@@ -702,7 +702,7 @@ fn bad() = Bar(1)",
 #[test]
 fn branch_return_conflict_suppresses_derived_type_mismatch() {
     let report = typecheck_source(
-        "fn choose_label(enabled: Bool) -> Str {\n\
+        "fn choose_label(enabled: bool) -> string {\n\
            if enabled { \"enabled\" } else { 0 }\n\
          }",
     );
@@ -725,9 +725,9 @@ fn branch_return_conflict_suppresses_derived_type_mismatch() {
 #[test]
 fn conditional_unifies_named_record_alias_with_its_structure() {
     let report = typecheck_source(
-        "type ParseError = { code: Str }\n\
+        "type ParseError = { code: string }\n\
 fn failure() -> ParseError = { code: \"bad\" }\n\
-fn parse(enabled: Bool) -> Result<Int, ParseError> {\n\
+fn parse(enabled: bool) -> Result<int, ParseError> {\n\
   if enabled then Err(failure()) else Err({ code: \"disabled\" })\n\
 }",
     );
@@ -745,7 +745,7 @@ fn parse(enabled: Bool) -> Result<Int, ParseError> {\n\
 #[test]
 fn sum_type_record_payload_constructor_zero_args_is_reported() {
     let report = typecheck_source(
-        "type Person = | Named { name: Str, age: Int } | Anonymous\n\
+        "type Person = | Named { name: string, age: int } | Anonymous\n\
 fn bad() = Named()",
     );
     assert!(
@@ -762,7 +762,7 @@ fn bad() = Named()",
 #[test]
 fn sum_type_record_payload_constructor_two_args_is_reported() {
     let report = typecheck_source(
-        "type Person = | Named { name: Str, age: Int } | Anonymous\n\
+        "type Person = | Named { name: string, age: int } | Anonymous\n\
 fn bad() = Named({ name: \"Ada\", age: 36 }, 1)",
     );
     assert!(
@@ -779,7 +779,7 @@ fn bad() = Named({ name: \"Ada\", age: 36 }, 1)",
 #[test]
 fn sum_type_pattern_arity_mismatch_is_reported() {
     let report = typecheck_source(
-        "type Foo = | Bar(Int, Int) | Baz\n\
+        "type Foo = | Bar(int, int) | Baz\n\
 fn bad(x: Foo) = match x with\n\
 | Bar(_) -> 0\n\
 | Foo.Baz -> 1",
@@ -799,8 +799,8 @@ fn bad(x: Foo) = match x with\n\
 fn loop_inner_match_return_result_tuple_does_not_collapse_to_unknown() {
     let report = typecheck_source(
         "use std.collections.list as List\n\
-type State = { tokens: List<Int> }\n\
-fn advance_items(state: State) -> Result<(Int, State), Int> {\n\
+type State = { tokens: List<int> }\n\
+fn advance_items(state: State) -> Result<(int, State), int> {\n\
   var current: State = state\n\
   loop {\n\
     match List.pop_front(current.tokens) with\n\
@@ -825,7 +825,7 @@ fn advance_items(state: State) -> Result<(Int, State), Int> {\n\
 #[test]
 fn if_branch_return_does_not_conflict_with_unit_else_branch() {
     let report = typecheck_source(
-        "fn read_flag(flag: Bool) -> Result<Int, Int> {\n\
+        "fn read_flag(flag: bool) -> Result<int, int> {\n\
   loop {\n\
     if flag then {\n\
       return Result.ok(1)\n\
@@ -853,7 +853,7 @@ fn list_fold_callback_returning_map_via_match_is_typechecked() {
     let report = typecheck_source(
         "use std.collections.list as List\n\
 use std.collections.map as Map\n\
-fn build(env: Map<Str, Int>, pairs: List<(Str, Int)>) -> Map<Str, Int> {\n\
+fn build(env: Map<string, int>, pairs: List<(string, int)>) -> Map<string, int> {\n\
   List.fold(pairs, env, |acc, pair| {\n\
     match pair with\n\
     | (param, value) -> Map.insert(acc, param, value)\n\
@@ -875,7 +875,7 @@ fn build(env: Map<Str, Int>, pairs: List<(Str, Int)>) -> Map<Str, Int> {\n\
 fn list_any_callback_is_typechecked() {
     let report = typecheck_source(
         "use std.collections.list as List\n\
-fn has_large(xs: List<Int>, threshold: Int) -> Bool {\n\
+fn has_large(xs: List<int>, threshold: int) -> bool {\n\
   List.any(xs, |x| x > threshold)\n\
 }",
     );
@@ -894,7 +894,7 @@ fn has_large(xs: List<Int>, threshold: Int) -> Bool {\n\
 fn map_from_pairs_accepts_array_literal_as_list_argument() {
     let report = typecheck_source(
         "use std.collections.map as Map\n\
-fn build() -> Result<Map<Str, Int>, CollectError> {\n\
+fn build() -> Result<Map<string, int>, CollectError> {\n\
   Map.from_pairs([(\"a\", 1), (\"b\", 2)])\n\
 }",
     );
@@ -912,8 +912,8 @@ fn build() -> Result<Map<Str, Int>, CollectError> {\n\
 #[test]
 fn if_then_block_tail_match_tuple_result_does_not_collapse_to_unknown() {
     let report = typecheck_source(
-        "type Value = | VNumber(Int) | VOther\n\
-fn build(first: Value, second: Value, tail_empty: Bool) -> Result<Value, Str> {\n\
+        "type Value = | VNumber(int) | VOther\n\
+fn build(first: Value, second: Value, tail_empty: bool) -> Result<Value, string> {\n\
   if tail_empty then {\n\
     match (first, second) with\n\
     | (VNumber(lhs), VNumber(rhs)) -> Result.ok(VNumber(lhs + rhs))\n\
@@ -938,15 +938,15 @@ fn build(first: Value, second: Value, tail_empty: Bool) -> Result<Value, Str> {\
 fn recursive_list_helper_returning_list_via_fold_is_typechecked() {
     let report = typecheck_source(
         "use std.collections.list as List\n\
-type GraphQLField = { name: Str }\n\
-type GraphQLType = | GraphqlScalar(Str) | GraphqlObject(Str, List<GraphQLField>)\n\
+type GraphQLField = { name: string }\n\
+type GraphQLType = | GraphqlScalar(string) | GraphqlObject(string, List<GraphQLField>)\n\
 type RemlDslEntry = {\n\
-  name: Str,\n\
-  input_type: Str,\n\
-  output_type: Str,\n\
-  effects: List<Str>,\n\
-  capabilities: List<Str>,\n\
-  stage_bounds: Str,\n\
+  name: string,\n\
+  input_type: string,\n\
+  output_type: string,\n\
+  effects: List<string>,\n\
+  capabilities: List<string>,\n\
+  stage_bounds: string,\n\
 }\n\
 fn graphql_field_to_reml_entry(field: GraphQLField) -> RemlDslEntry {\n\
   RemlDslEntry {\n\
@@ -1001,11 +1001,11 @@ fn sample_signature() -> JsonDslExportSignature {\n\
     extra: Map.empty_map(),\n\
   }\n\
 }\n\
-fn accept_signature(signature: DslExportSignature<Json>) -> Int {\n\
+fn accept_signature(signature: DslExportSignature<Json>) -> int {\n\
   let _ = signature\n\
   0\n\
 }\n\
-fn main() -> Int {\n\
+fn main() -> int {\n\
   accept_signature(sample_signature())\n\
 }",
     );
@@ -1024,8 +1024,8 @@ fn main() -> Int {\n\
 fn recursive_list_helper_returning_list_via_pop_front_is_typechecked() {
     let report = typecheck_source(
         "use std.collections.list as List\n\
-type Item = { name: Str }\n\
-type Entry = { name: Str }\n\
+type Item = { name: string }\n\
+type Entry = { name: string }\n\
 fn entry_from_item(item: Item) -> Entry {\n\
   Entry { name: item.name }\n\
 }\n\
@@ -1054,10 +1054,10 @@ fn validation_result_fold_into_diagnostic_list_is_typechecked() {
     let report = typecheck_source(
         "use std.collections.list as List\n\
 use std.collections.map as Map\n\
-type Diagnostic = { message: Str }\n\
-type Signature = { expected_name: Str }\n\
-type Entry = { name: Str }\n\
-fn validation_diagnostic(message: Str) -> Diagnostic {\n\
+type Diagnostic = { message: string }\n\
+type Signature = { expected_name: string }\n\
+type Entry = { name: string }\n\
+fn validation_diagnostic(message: string) -> Diagnostic {\n\
   Diagnostic { message: message }\n\
 }\n\
 fn validate_entry(entry: Entry, expected_signature: Option<Signature>) -> Result<(), Diagnostic> {\n\
@@ -1070,14 +1070,14 @@ fn validate_entry(entry: Entry, expected_signature: Option<Signature>) -> Result
     }\n\
   | Option.None -> Ok(())\n\
 }\n\
-fn collect_validation_error(expected_signatures: Map<Str, Signature>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {\n\
+fn collect_validation_error(expected_signatures: Map<string, Signature>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {\n\
   let expected_signature = Map.get(expected_signatures, entry.name);\n\
   let validation_result = validate_entry(entry, expected_signature);\n\
   match validation_result with\n\
   | Ok(()) -> acc\n\
   | Err(diagnostic) -> List.push_back(acc, diagnostic)\n\
 }\n\
-fn collect_validation_errors(expected_signatures: Map<Str, Signature>, entries: List<Entry>) -> List<Diagnostic> {\n\
+fn collect_validation_errors(expected_signatures: Map<string, Signature>, entries: List<Entry>) -> List<Diagnostic> {\n\
   List.fold(entries, List.empty(), |acc, entry| {\n\
     collect_validation_error(expected_signatures, acc, entry)\n\
   })\n\
@@ -1112,12 +1112,12 @@ fn canonical_nested_match_returning_list_helper_is_typechecked() {
 #[test]
 fn option_returning_helper_with_record_payload_is_typechecked() {
     let report = typecheck_source(
-        "type Diagnostic = { message: Str }\n\
-type Entry = { name: Str }\n\
-fn empty_diagnostic(message: Str) -> Diagnostic {\n\
+        "type Diagnostic = { message: string }\n\
+type Entry = { name: string }\n\
+fn empty_diagnostic(message: string) -> Diagnostic {\n\
   Diagnostic { message: message }\n\
 }\n\
-fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic> {\n\
+fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnostic> {\n\
   match expected_name with\n\
   | Some(name) ->\n\
     if entry.name == name {\n\
@@ -1143,12 +1143,12 @@ fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic
 fn nested_match_over_option_record_payload_is_typechecked() {
     let report = typecheck_source(
         "use std.collections.list as List\n\
-type Diagnostic = { message: Str }\n\
-type Entry = { name: Str }\n\
-fn empty_diagnostic(message: Str) -> Diagnostic {\n\
+type Diagnostic = { message: string }\n\
+type Entry = { name: string }\n\
+fn empty_diagnostic(message: string) -> Diagnostic {\n\
   Diagnostic { message: message }\n\
 }\n\
-fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic> {\n\
+fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnostic> {\n\
   match expected_name with\n\
   | Some(name) ->\n\
     if entry.name == name {\n\
@@ -1194,8 +1194,8 @@ fn nested_match_over_map_get_and_option_record_payload_is_typechecked() {
 fn match_over_map_get_binds_payload_type() {
     let report = typecheck_source(
         "use std.collections.map as Map\n\
-type Entry = { name: Str }\n\
-fn read(expected_map: Map<Str, Str>, entry: Entry) -> Str {\n\
+type Entry = { name: string }\n\
+fn read(expected_map: Map<string, string>, entry: Entry) -> string {\n\
   match Map.get(expected_map, entry.name) with\n\
   | Some(name) -> name\n\
   | Option.None -> \"\"\n\
@@ -1216,12 +1216,12 @@ fn read(expected_map: Map<Str, Str>, entry: Entry) -> Str {\n\
 fn map_get_payload_flows_into_inner_call_argument() {
     let report = typecheck_source(
         "use std.collections.map as Map\n\
-type Diagnostic = { message: Str }\n\
-type Entry = { name: Str }\n\
-fn empty_diagnostic(message: Str) -> Diagnostic {\n\
+type Diagnostic = { message: string }\n\
+type Entry = { name: string }\n\
+fn empty_diagnostic(message: string) -> Diagnostic {\n\
   Diagnostic { message: message }\n\
 }\n\
-fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic> {\n\
+fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnostic> {\n\
   match expected_name with\n\
   | Some(name) ->\n\
     if entry.name == name {\n\
@@ -1231,7 +1231,7 @@ fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic
     }\n\
   | Option.None -> None\n\
 }\n\
-fn forward(expected_map: Map<Str, Str>, entry: Entry) -> Option<Diagnostic> {\n\
+fn forward(expected_map: Map<string, string>, entry: Entry) -> Option<Diagnostic> {\n\
   match Map.get(expected_map, entry.name) with\n\
   | Some(name) -> validate_entry(entry, Some(name))\n\
   | Option.None -> None\n\

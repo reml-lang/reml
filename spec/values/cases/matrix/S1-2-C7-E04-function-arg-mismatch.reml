@@ -2,8 +2,8 @@ module Spec.Matrix.S1_2.C7.FunctionArgMismatch
 
 use std.errors
 
-fn main() -> Int {
-  let id: (Int) -> Int = |x| x
+fn main() -> int {
+  let id: (int) -> int = |x| x
   let _ = id("hello")
   0
 }

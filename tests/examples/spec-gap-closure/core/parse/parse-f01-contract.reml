@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Parse.F01
 
 use builtin.std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[parse-f01] start")
   let _ = println("[parse-f01] expect type mismatch at Parse.run(\"bad\", \"input\", Parse.run_config.default())")
   let _ = Parse.run("bad", "input", Parse.run_config.default())

@@ -2,10 +2,10 @@ fn enable_profiling(config: ProfilingConfig) -> Result<Profiler, CapabilityError
 fn collect_profile_data(profiler: Profiler) -> ProfileData
 
 pub type ProfilingConfig = {
-  sample_rate: Float,
-  track_allocations: Bool,
-  track_io: Bool,
-  track_capability_calls: Bool,
+  sample_rate: float,
+  track_allocations: bool,
+  track_io: bool,
+  track_capability_calls: bool,
 }
 
 pub type ProfileData = {

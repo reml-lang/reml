@@ -1,8 +1,8 @@
-fn source() -> Int = 40
+fn source() -> int = 40
 
-fn add_two(value: Int) -> Int = value + 2
+fn add_two(value: int) -> int = value + 2
 
-fn graph() -> Result<ExecutionGraph<Unit, Int>, ExecutionGraphDefinitionError> = {
+fn graph() -> Result<ExecutionGraph<Unit, int>, ExecutionGraphDefinitionError> = {
   let (builder, _) = std.concurrency.plan.builder.create()
   let (builder, _, source_output) =
     try std.concurrency.plan.builder.add_source(builder, source)
@@ -23,7 +23,7 @@ fn options() -> PlanRunOptions = {
   resources: std.concurrency.resource.resource_limit_set.new(None, None),
 }
 
-fn main() -> Int =
+fn main() -> int =
   match graph() with
   | Ok(value) ->
     match std.concurrency.plan.run(value, (), options()) with

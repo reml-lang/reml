@@ -98,7 +98,7 @@ fn swedish_collator() -> Result<Collator, LocaleError> {
   | Ok(locale) -> Locale.collator(locale, options())
 }
 
-fn plural_code(category: PluralCategory) -> Int {
+fn plural_code(category: PluralCategory) -> int {
   match category with
   | PluralCategory.Zero -> 10
   | PluralCategory.One -> 10
@@ -108,7 +108,7 @@ fn plural_code(category: PluralCategory) -> Int {
   | PluralCategory.Other -> 10
 }
 
-fn visible_scale(locale: LocaleId) -> Bool {
+fn visible_scale(locale: LocaleId) -> bool {
   let integer: Decimal = { coefficient: 1, scale: 0 }
   let decimal: Decimal = { coefficient: 10, scale: 1 }
   let integer_ok = match Locale.plural_category(locale, integer, PluralKind.Cardinal) with
@@ -120,7 +120,7 @@ fn visible_scale(locale: LocaleId) -> Bool {
   integer_ok && decimal_ok
 }
 
-fn unsupported_locale() -> Bool {
+fn unsupported_locale() -> bool {
   match Locale.parse("qaa") with
   | Err(_) -> false
   | Ok(locale) -> {
@@ -139,20 +139,20 @@ fn unsupported_locale() -> Bool {
   }
 }
 
-fn selected(catalog: MessageCatalog, requested: LocaleId, key: Str, tag: Str, text: Str) -> Bool {
-  let arguments: Map<Str, MessageValue> = Map.empty_map()
+fn selected(catalog: MessageCatalog, requested: LocaleId, key: string, tag: string, text: string) -> bool {
+  let arguments: Map<string, MessageValue> = Map.empty_map()
   match Locale.format_message_with_resolution(catalog, requested, key, arguments) with
   | Err(_) -> false
   | Ok(message) -> message.requested_locale == "fr-CA" && message.resolved_locale == tag && message.text == text
 }
 
-fn check_resolution(fallback: LocaleId, requested: LocaleId) -> Bool {
+fn check_resolution(fallback: LocaleId, requested: LocaleId) -> bool {
   let exact = Map.insert(Map.empty_map(), "title", "Exact")
   let language = Map.insert(Map.insert(Map.empty_map(), "title", "Language title"), "label", "Language label")
   let default_messages = Map.insert(Map.insert(Map.empty_map(), "label", "Default label"), "other", "Default")
   let messages = Map.insert(Map.insert(Map.insert(Map.empty_map(), "fr-CA", exact), "fr", language), "en", default_messages)
   let catalog: MessageCatalog = { default_locale: fallback, messages: messages }
-  let arguments: Map<Str, MessageValue> = Map.empty_map()
+  let arguments: Map<string, MessageValue> = Map.empty_map()
   let missing = match Locale.format_message_with_resolution(catalog, requested, "missing", arguments) with
     | Ok(_) -> false
     | Err(error) -> match error.kind with
@@ -164,21 +164,21 @@ fn check_resolution(fallback: LocaleId, requested: LocaleId) -> Bool {
   missing && exact_ok && language_ok && fallback_ok
 }
 
-fn message_code() -> Int {
+fn message_code() -> int {
   match Locale.parse("ja-JP") with
   | Err(_) -> 11
   | Ok(locale) -> {
     let localized = Map.insert(Map.empty_map(), "items", "ロケール")
     let messages = Map.insert(Map.empty_map(), "ja", localized)
     let catalog: MessageCatalog = { default_locale: locale, messages: messages }
-    let arguments: Map<Str, MessageValue> = Map.empty_map()
+    let arguments: Map<string, MessageValue> = Map.empty_map()
     match Locale.format_message(catalog, locale, "items", arguments) with
     | Err(_) -> 12
     | Ok(message) -> if message == "ロケール" then 0 else 13
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let invalid_ok = match Locale.parse(" bad") with
     | Ok(_) -> false
     | Err(_) -> true
@@ -245,7 +245,7 @@ fn main() -> Int {
         r#"use package(OfficialLocale).official.locale as Locale
 use std.collections.map as Map
 
-fn main() -> Int {
+fn main() -> int {
   match Locale.system() with
   | Err(_) -> 2
   | Ok(requested) -> match Locale.parse("en") with
@@ -253,7 +253,7 @@ fn main() -> Int {
     | Ok(default_locale) -> {
       let strings = Map.insert(Map.empty_map(), "title", "Default")
       let catalog: MessageCatalog = { default_locale: default_locale, messages: Map.insert(Map.empty_map(), "en", strings) }
-      let arguments: Map<Str, MessageValue> = Map.empty_map()
+      let arguments: Map<string, MessageValue> = Map.empty_map()
       match Locale.format_message_with_resolution(catalog, requested, "title", arguments) with
       | Err(_) -> 4
       | Ok(message) -> {

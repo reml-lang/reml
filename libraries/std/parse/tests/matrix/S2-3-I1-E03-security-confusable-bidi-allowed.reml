@@ -2,7 +2,7 @@ module Spec.Matrix.S2_3.I1.SecurityNormalizationSafeMode
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let pаss = 1
   let label = "safe‮text"
   0

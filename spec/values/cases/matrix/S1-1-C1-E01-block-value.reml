@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C1.BlockValue
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let sum = {
     let a = 1
     let b = 2

@@ -29,7 +29,7 @@ fn to_stage(value: StageId) -> Stage { value }
 fn to_stage_id(value: Stage) -> StageId { value }
 fn beta() -> Stage { StageId.Beta }
 fn stable_alias() -> Stage { Stage.Stable }
-fn beta_alias(value: Stage) -> Bool {
+fn beta_alias(value: Stage) -> bool {
   match value with
   | Stage.Beta -> true
   | _ -> false
@@ -37,8 +37,8 @@ fn beta_alias(value: Stage) -> Bool {
 fn experimental_dot() -> StageId { StageId.Experimental }
 fn beta_dot() -> StageId { StageId.Beta }
 fn stable_dot() -> StageId { StageId.Stable }
-fn to_tag(value: Str) -> EffectTag { value }
-fn to_str(value: EffectTag) -> Str { value }
+fn to_tag(value: string) -> EffectTag { value }
+fn to_str(value: EffectTag) -> string { value }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -87,7 +87,7 @@ fn typed_capabilities_have_distinct_opaque_type_identities() {
         "RealTimeCapability",
         "SecurityCapability",
     ] {
-        let raw_int = check(&format!("fn bad(value: Int) -> {name} {{ value }}"));
+        let raw_int = check(&format!("fn bad(value: int) -> {name} {{ value }}"));
         assert!(
             codes(&raw_int).contains(&"type.mismatch"),
             "{name}: {:?}",
@@ -122,7 +122,7 @@ fn capability_stage_source_and_audit_types_are_nongeneric() {
         "AuditEvent",
     ] {
         let source = format!(
-            "use std.system.audit.{{AuditEnvelope}}\nfn bad(value: {name}<Int>) -> Int {{ 0 }}"
+            "use std.system.audit.{{AuditEnvelope}}\nfn bad(value: {name}<int>) -> int {{ 0 }}"
         );
         let report = check(&source);
         assert!(
@@ -139,9 +139,9 @@ fn source_span_and_audit_envelope_support_structural_literals_and_read_only_fiel
         r#"
 use std.system.audit.{AuditEnvelope as Envelope}
 
-fn make_span(start: Int, end: Int) -> SourceSpan { { start, end } }
-fn span_start(value: SourceSpan) -> Int { value.start }
-fn make_envelope(audit_id: Option<Uuid>, change_set: Option<Json>, capability: Option<CapabilityId>, metadata: Map<Str, Json>) -> Envelope {
+fn make_span(start: int, end: int) -> SourceSpan { { start, end } }
+fn span_start(value: SourceSpan) -> int { value.start }
+fn make_envelope(audit_id: Option<Uuid>, change_set: Option<Json>, capability: Option<CapabilityId>, metadata: Map<string, Json>) -> Envelope {
   { audit_id, change_set, capability, metadata }
 }
 fn envelope_id(value: Envelope) -> Option<Uuid> { value.audit_id }
@@ -151,8 +151,8 @@ fn envelope_capability(value: Envelope) -> Option<CapabilityId> { value.capabili
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn bad(value: SourceSpan) !{mut} { value.start =  value.end }",
-        "use std.system.audit.{AuditEnvelope as Envelope}\nfn bad(value: Envelope) !{mut} { value.audit_id = value.audit_id }",
+        "fn bad(value: SourceSpan) !{write} { value.start =  value.end }",
+        "use std.system.audit.{AuditEnvelope as Envelope}\nfn bad(value: Envelope) !{write} { value.audit_id = value.audit_id }",
     ] {
         let report = check(source);
         assert!(
@@ -170,10 +170,10 @@ fn qualified_record_literals_check_the_selected_type() {
 use std.system.audit as Audit
 use std.system.audit.{AuditEnvelope as Envelope}
 
-fn fully_qualified(metadata: Map<Str, Json>) -> Envelope {
+fn fully_qualified(metadata: Map<string, Json>) -> Envelope {
   std.system.audit.AuditEnvelope { audit_id: None, change_set: None, capability: None, metadata }
 }
-fn module_alias(metadata: Map<Str, Json>) -> Audit.AuditEnvelope {
+fn module_alias(metadata: Map<string, Json>) -> Audit.AuditEnvelope {
   Audit.AuditEnvelope { audit_id: None, change_set: None, capability: None, metadata }
 }
 "#,
@@ -182,7 +182,7 @@ fn module_alias(metadata: Map<Str, Json>) -> Audit.AuditEnvelope {
 
     let wrong_namespace = check(
         r#"
-type alias Envelope = { value: Int }
+type alias Envelope = { value: int }
 fn bad() { Unknown.Envelope { value: 42 } }
 "#,
     );
@@ -202,7 +202,7 @@ fn bad() { Unknown.Envelope { value: 42 } }
     );
 
     let nominal =
-        check("struct Point { value: int }\nfn make() -> Int { Point { value: 42 }.value }");
+        check("struct Point { value: int }\nfn make() -> int { Point { value: 42 }.value }");
     assert!(nominal.violations.is_empty(), "{:?}", nominal.violations);
 }
 
@@ -210,8 +210,8 @@ fn bad() { Unknown.Envelope { value: 42 } }
 fn qualified_selection_before_a_control_body_is_an_expression() {
     let report = check(
         r#"
-type alias Gate = { Enabled: Bool }
-fn choose() -> Int {
+type alias Gate = { Enabled: bool }
+fn choose() -> int {
   let gate = Gate { Enabled: false }
   let skip = ()
   while gate.Enabled { skip }
@@ -228,7 +228,7 @@ fn registry_and_audit_context_reject_raw_literals_and_allow_context_field_access
     let projection = check(
         r#"
 fn registry_io(value: CapabilityRegistry) -> IoCapability { value.io }
-fn context_domain(value: AuditContext) -> Str { value.domain }
+fn context_domain(value: AuditContext) -> string { value.domain }
 fn context_sink(value: AuditContext) -> AuditSink { value.sink }
 "#,
     );
@@ -247,7 +247,7 @@ fn context_sink(value: AuditContext) -> AuditSink { value.sink }
     );
 
     let context = check(
-        "fn bad(domain: Str, subject: Str, sink: AuditSink, metadata: Map<Str, Json>) -> AuditContext { { domain, subject, sink, metadata } }",
+        "fn bad(domain: string, subject: string, sink: AuditSink, metadata: Map<string, Json>) -> AuditContext { { domain, subject, sink, metadata } }",
     );
     assert!(
         codes(&context).contains(&"type.mismatch"),
@@ -274,12 +274,12 @@ fn c10() -> AuditEvent { AuditEvent.FiberParked }
 fn c11() -> AuditEvent { AuditEvent.FiberWoken }
 fn c12() -> AuditEvent { AuditEvent.FiberCompleted }
 fn c13() -> AuditEvent { AuditEvent.FiberDropped }
-fn c14(value: Str) -> AuditEvent { AuditEvent.Custom(value) }
+fn c14(value: string) -> AuditEvent { AuditEvent.Custom(value) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
-    let wrong = check("fn bad(value: Int) -> AuditEvent { AuditEvent.Custom(value) }");
+    let wrong = check("fn bad(value: int) -> AuditEvent { AuditEvent.Custom(value) }");
     assert!(
         codes(&wrong).contains(&"type.mismatch"),
         "{:?}",

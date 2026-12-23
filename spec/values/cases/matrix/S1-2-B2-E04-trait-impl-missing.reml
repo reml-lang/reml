@@ -4,11 +4,11 @@ use std.errors
 
 trait Add<A, B, R> { fn add(a: A, b: B) -> R; }
 
-impl Add<Int64, Int64, Int64> for Int64 {
-  fn add(a: Int64, b: Int64) -> Int64 = a + b
+impl Add<i64, i64, i64> for i64 {
+  fn add(a: i64, b: i64) -> i64 = a + b
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let _ = Add.add(true, false)
   0
 }

@@ -2,4 +2,4 @@ module Session.Domain.Session
 
 use package.Session.Platform.Clock
 
-fn main() -> Int = 0
+fn main() -> int = 0

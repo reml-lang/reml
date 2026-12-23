@@ -62,7 +62,6 @@ expression: cases
           io_blocking_calls: 0
           mem: true
           mem_bytes: 28
-          mut: true
           predicate_calls: 0
           rc: false
           rc_ops: 0
@@ -72,6 +71,7 @@ expression: cases
           time_calls: 0
           transfer: false
           unicode: false
+          write: true
         error_key: "\"dup\""
         error_kind: duplicate_key
         kind: map

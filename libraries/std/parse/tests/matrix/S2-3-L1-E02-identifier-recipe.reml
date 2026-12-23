@@ -9,7 +9,7 @@ let sc: Parser<()> =
     .or(Parse.comment_block("/*", "*/", true))
     |> Parse.skip_many
 
-fn kw(text: Str) -> Parser<()> {
+fn kw(text: string) -> Parser<()> {
   Lex.keyword(sc, text)
     |> map_with(|_| ())
 }
@@ -29,7 +29,7 @@ let parser =
     )
   )
 
-fn main() -> Str {
+fn main() -> string {
   let input = "alpha /* gap */"
   let result = Parse.run(parser, input, Parse.run_config.default())
   match result.value with

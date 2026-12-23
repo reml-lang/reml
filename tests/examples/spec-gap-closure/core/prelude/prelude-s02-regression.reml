@@ -2,13 +2,13 @@ module Spec.GapClosure.Std.Prelude.S02
 
 use builtin.std.errors
 
-fn fallback(tag: Str) -> Int =
+fn fallback(tag: string) -> int =
   if tag == "missing" then 10 else 0
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[prelude-s02] start")
-  let none_opt: Option<Int> = None
-  let err_res: Result<Int, Str> = Err("missing")
+  let none_opt: Option<int> = None
+  let err_res: Result<int, string> = Err("missing")
   let _ = println("[prelude-s02] fixtures ready")
 
   let s1 = Option.is_none(none_opt)

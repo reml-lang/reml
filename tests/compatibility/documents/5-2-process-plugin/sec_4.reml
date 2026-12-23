@@ -1,9 +1,9 @@
 pub type ThreadStart = fn(ThreadHandle) -> Result<(), ThreadError>
 
 pub type ThreadOptions = {
-  name: Option<Str>,
+  name: Option<string>,
   stack_size: Option<MemorySize>,
-  detached: Bool,
+  detached: bool,
   priority: Option<ThreadPriority>,
 }
 

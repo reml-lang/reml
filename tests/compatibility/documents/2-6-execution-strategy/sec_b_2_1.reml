@@ -1,18 +1,18 @@
 type RunConfigTarget = {
-  os: Str,
-  family: Str,
-  arch: Str,
-  abi: Option<Str>,            // gnu / msvc / musl 等
-  vendor: Option<Str>,
-  env: Option<Str>,            // 追加ツールチェーン識別子
-  profile_id: Option<Str>,
-  triple: Option<Str>,
-  features: Set<Str>,
-  capabilities: Set<Str>,
+  os: string,
+  family: string,
+  arch: string,
+  abi: Option<string>,            // gnu / msvc / musl 等
+  vendor: Option<string>,
+  env: Option<string>,            // 追加ツールチェーン識別子
+  profile_id: Option<string>,
+  triple: Option<string>,
+  features: Set<string>,
+  capabilities: Set<string>,
   stdlib_version: Option<SemVer>,
-  runtime_revision: Option<Str>,
-  diagnostics: Bool,
-  extra: Map<Str, Str>
+  runtime_revision: Option<string>,
+  diagnostics: bool,
+  extra: Map<string, string>
 }
 
 // RunConfig.extensions["target"] = RunConfigTarget

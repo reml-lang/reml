@@ -1,7 +1,7 @@
 module Spec.Matrix.S1_1.B4a.VarReassign
 
-fn main() -> Int {
-  var total: Int = 1
+fn main() -> int {
+  var total: int = 1
   total = total + 2
   total
 }

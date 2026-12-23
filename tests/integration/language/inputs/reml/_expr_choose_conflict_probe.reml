@@ -3,21 +3,21 @@ module samples.language_impl_samples.expr_choose_conflict_probe
 use builtin.std.errors
 
 effect Choose : choice {
-  operation choose : (Int, Int) -> Int
+  operation choose : (int, int) -> int
 }
 
 type alias Box<T> = T
 
 type Expr =
-  | Lit(Int)
+  | Lit(int)
   | Choose(Box<Expr>, Box<Expr>)
 
-fn eval(expr: Expr) -> Int =
+fn eval(expr: Expr) -> int =
   match expr with
   | Lit(n) -> n
   | Choose(left, right) -> eval(left) + eval(right)
 
-fn main() -> Int {
+fn main() -> int {
   if eval(Choose(Lit(1), Lit(2))) == 3 {
     0
   } else {

@@ -2,11 +2,11 @@ module Runtime.Smoke.AuthoringParserHandleAndThen
 
 use std.parse as Parse
 
-fn next_parser(_value: Str) -> Parser<Str> {
+fn next_parser(_value: string) -> Parser<string> {
   Parse.identifier()
 }
 
-fn main() -> Int {
+fn main() -> int {
   let parser = Parse.int10().and_then(next_parser)
   let result = Parse.run(parser, "42alpha", Parse.run_config.default())
   match result.value with

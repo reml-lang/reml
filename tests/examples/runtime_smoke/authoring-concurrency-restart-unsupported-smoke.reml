@@ -4,4 +4,4 @@ fn unsupported(within: Duration) -> RestartStrategy {
   std.concurrency.task.restart_strategy.permanent(3, within)
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

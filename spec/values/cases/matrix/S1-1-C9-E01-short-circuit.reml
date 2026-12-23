@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C9.ShortCircuit
 
 use std.errors
 
-fn main() -> Bool {
+fn main() -> bool {
   let a = true
   let b = false;
   (a && b) || a

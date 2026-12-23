@@ -1,2 +1,2 @@
 match value with
-| x @ Some(inner) -> inner
+| Some(inner) as x -> inner

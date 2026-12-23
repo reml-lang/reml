@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Runtime.S01
 
 
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[runtime-s01] start")
   let _ = println("[runtime-s01] checkpoint: list runtime capabilities")
   let _ = Runtime.runtime_capabilities()

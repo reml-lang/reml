@@ -4,10 +4,10 @@ use std.errors
 
 trait Chain<T> { fn chain(receiver: T, value: T) -> T; }
 
-impl Chain<Int64> for Int64 {
-  fn chain(receiver: Int64, value: Int64) -> Int64 = receiver + value
+impl Chain<i64> for i64 {
+  fn chain(receiver: i64, value: i64) -> i64 = receiver + value
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   (1).chain(2).chain(3)
 }

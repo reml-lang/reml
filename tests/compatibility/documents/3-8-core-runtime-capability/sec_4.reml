@@ -1,5 +1,5 @@
 pub type MetricsCapability = {
-  emit: fn(MetricPoint<Float>) -> Result<(), CapabilityError>,
+  emit: fn(MetricPoint<float>) -> Result<(), CapabilityError>,
   list: fn() -> Result<List<MetricDescriptor>, CapabilityError>,
 }
 
@@ -10,19 +10,19 @@ pub type AuditCapability = {
 
 pub type ExecutionMetricsScope = new {
   registry: MetricsRegistry,
-  execution_id: Str,
-  pipeline_id: Str,
-  node_path: List<Str>,
+  execution_id: string,
+  pipeline_id: string,
+  node_path: List<string>,
   resolved_limits: ResourceLimitDigest,
   execution_plan: Option<ExecutionPlanDigest>,
 }
 
-fn Runtime::execution_scope(execution_id: Str,
-  pipeline_id: Str,
-  node_path: List<Str>,
+fn Runtime::execution_scope(execution_id: string,
+  pipeline_id: string,
+  node_path: List<string>,
   plan: Option<ExecutionPlan>,
   limits: Option<ResourceLimitSet>) -> Result<ExecutionMetricsScope, CapabilityError>
 
-fn ExecutionMetricsScope::sub_scope(&self, node_path: List<Str>) -> ExecutionMetricsScope
+fn ExecutionMetricsScope::sub_scope(&self, node_path: List<string>) -> ExecutionMetricsScope
 fn ExecutionMetricsScope::registry(&self) -> &MetricsRegistry
 fn ExecutionMetricsScope::resolved_limits(&self) -> &ResourceLimitDigest

@@ -3,7 +3,7 @@ module Spec.Language.Chapter1.ControlFlow.IfExprBlocks
 use std.errors
 
 // BNF: IfExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
-fn label_for(metric: Int) -> Str {
+fn label_for(metric: int) -> string {
   if metric > 50 then {
     let prefix = "phase4"
     prefix + "-stable"
@@ -13,6 +13,6 @@ fn label_for(metric: Int) -> Str {
   }
 }
 
-fn main() -> Str {
+fn main() -> string {
   label_for(72)
 }

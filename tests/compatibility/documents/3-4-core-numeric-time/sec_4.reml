@@ -6,12 +6,12 @@ trait IntoMetricValue {
 }
 
 pub type MetricPoint<T> = {
-  name: Str,
+  name: string,
   value: T,
   timestamp: Timestamp,
-  tags: Map<Str, Str>
+  tags: Map<string, string>
 }
 
-fn metric_point<T: IntoMetricValue>(name: Str, value: T) -> MetricPoint<T> // `@pure`
+fn metric_point<T: IntoMetricValue>(name: string, value: T) -> MetricPoint<T> // `@pure`
 fn attach_audit<T>(mp: MetricPoint<T>, audit_id: Option<Uuid>) -> MetricPoint<T> // `@pure`
-fn emit_metric(mp: MetricPoint<Float>, sink: AuditSink) -> Result<(), Diagnostic> // `effect {audit}`
+fn emit_metric(mp: MetricPoint<float>, sink: AuditSink) -> Result<(), Diagnostic> // `effect {audit}`

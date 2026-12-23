@@ -8,12 +8,12 @@ extern "C" {
   @target("arm64-apple-darwin")
   @link_name("getpid")
   @callconv("aapcs64")
-  fn getpid() -> Int32;
+  fn getpid() -> i32;
 
   @target("arm64-apple-darwin")
   @link_name("getppid")
   @callconv("aapcs64")
-  fn getppid() -> Int32;
+  fn getppid() -> i32;
 }
 
 pub fn print_process_ids() -> () {
@@ -26,7 +26,7 @@ pub fn print_process_ids() -> () {
   print(Str.from_i32(ppid));
 }
 
-pub fn main() -> Int64 {
+pub fn main() -> i64 {
   print_process_ids();
   0
 }

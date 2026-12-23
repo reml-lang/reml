@@ -1,4 +1,4 @@
-  fn choose_value(cond: bool, value: Option<Int64>) -> Int64 {
+  fn choose_value(cond: bool, value: Option<i64>) -> i64 {
     let base = if cond then 1 else 0
 
     match value with

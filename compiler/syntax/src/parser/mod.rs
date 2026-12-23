@@ -863,11 +863,9 @@ fn module_parser<'src>(
     let module_path = choice((module_path_root, module_path_relative));
 
     let mut type_parser = Recursive::declare();
-    let mut bar_parameter_type = Recursive::declare();
     let mut lambda_return_type = Recursive::declare();
 
     let type_parser_for_expr = type_parser.clone();
-    let type_for_bar_parameter = bar_parameter_type.clone();
     let type_for_lambda_return = lambda_return_type.clone();
     let constructor_name = pattern_grammar::build_constructor_name(ident, qualified_tail_ident);
     let pattern = pattern_grammar::build_pattern(source, ident, constructor_name);
@@ -910,6 +908,12 @@ fn module_parser<'src>(
         );
 
         let record_literal = expr_collections::build_record_literal(&record_literal_fields);
+        let record_update = expr_collections::build_record_update(
+            &pattern_for_lambda_param,
+            &type_parser_for_expr,
+            &expr,
+            ident,
+        );
 
         let typed_record_literal = expr_collections::build_typed_record_literal(
             upper_ident,
@@ -952,10 +956,6 @@ fn module_parser<'src>(
         let lambda_param =
             expr_lambdas::build_lambda_parameter(&pattern_for_lambda_param, &type_parser_for_expr);
         let lambda_params = expr_lambdas::build_lambda_parameters(&lambda_param);
-        let bar_param = expr_lambdas::build_lambda_parameter(
-            &pattern_for_lambda_param,
-            &type_for_bar_parameter,
-        );
         let local_param = declaration_parameters::build_parameter(
             &pattern_for_lambda_param,
             &type_parser_for_expr,
@@ -1044,17 +1044,12 @@ fn module_parser<'src>(
         .boxed();
         let fn_lambda_expr =
             expr_lambdas::build_fn_lambda(&lambda_params, &type_for_lambda_return, &fn_lambda_body);
-        let bar_lambda_expr = expr_lambdas::build_bar_lambda(
-            bar_param.clone(),
-            &type_parser_for_expr,
-            &lambda_body_expr,
-        );
-        let trailing_block =
-            expr_lambdas::build_bar_lambda(bar_param, &type_parser_for_expr, &block_expr).boxed();
-
+        let bar_lambda_expr =
+            expr_lambdas::build_bar_lambda(&pattern_for_lambda_param, &lambda_body_expr);
         let test_parser_expr = expr_test_parser::build_test_parser(source, lower_ident, &expr);
 
         let special_atoms = choice((
+            record_update,
             inline_asm_expr,
             llvm_ir_expr,
             test_parser_expr,
@@ -1101,7 +1096,6 @@ fn module_parser<'src>(
             ident_for_expr,
             &expr,
             &qualified_record_literal.clone().or(atom.clone()).boxed(),
-            None,
             statement_line_starts,
         );
         let grouped_with_expr =
@@ -1117,7 +1111,6 @@ fn module_parser<'src>(
                 ident_for_expr,
                 &expr,
                 &atom,
-                Some(trailing_block.clone()),
                 statement_line_starts,
             );
             let unary = expr_unary::build_unary(&call);
@@ -1159,7 +1152,6 @@ fn module_parser<'src>(
                 &loop_body,
             )
             .boxed(),
-            expr_loops::build_while_expr(source, &expr, &expr, &expr).boxed(),
         ))
         .boxed();
         let for_expr = choice((
@@ -1169,7 +1161,6 @@ fn module_parser<'src>(
                 &header_without_qualified_record,
                 &loop_body,
             ),
-            expr_loops::build_for_expr(&pattern_for_expr, &expr, &expr),
         ))
         .boxed();
 
@@ -1209,16 +1200,6 @@ fn module_parser<'src>(
         type_syntax,
     );
     type_parser.define(type_parser_definition);
-    bar_parameter_type.define(type_grammar::build_type_with_boundary(
-        source,
-        ident,
-        lower_ident,
-        qualified_ident,
-        &expr,
-        Some(type_parser.clone()),
-        type_grammar::TypeBoundary::BarParameter,
-        type_syntax,
-    ));
     lambda_return_type.define(type_grammar::build_type_with_boundary(
         source,
         ident,
@@ -1233,7 +1214,7 @@ fn module_parser<'src>(
     let attr_list = attribute_grammar::build_attribute_list(expr.clone(), ident, syntax_recovery);
     let visibility = declaration_leaves::build_visibility();
 
-    let receiver = declaration_leaves::build_borrowed_receiver().map(|(pattern, mutable)| {
+    let receiver = declaration_leaves::build_borrowed_receiver(source).map(|(pattern, mutable)| {
         let annotation = declaration_leaves::receiver_annotation(&pattern, mutable);
         ((pattern, Some(annotation)), None)
     });
@@ -1256,9 +1237,12 @@ fn module_parser<'src>(
     let parse_generics = declaration_generics::build_generics(&generic_params);
     let parse_function_generics = declaration_generics::build_function_generics(&generic_params);
     let trait_reference = declaration_generics::build_trait_reference(&type_parser);
-    let type_bound = declaration_generics::build_type_bound(&type_parser, &trait_reference);
-    let where_predicate = declaration_generics::build_where_predicate(type_bound, &trait_reference);
-    let where_clause = declaration_generics::build_where_clause(&where_predicate);
+    let bound_reference = choice((
+        declaration_generics::build_trait_reference_before_body(qualified_ident, &type_parser),
+        trait_reference.clone(),
+    ));
+    let type_bound = declaration_generics::build_type_bound(&type_parser, &bound_reference);
+    let where_clause = declaration_generics::build_where_clause(&type_bound);
 
     let effect_annotation = declaration_leaves::build_effect_annotation(ident);
 
@@ -1692,10 +1676,10 @@ mod driver {
             },
             Case {
                 source: r#"effect ConsoleLog
-fn emit(msg: Str) = perform ConsoleLog(msg)
+fn emit(msg: string) = perform ConsoleLog(msg)
 fn main() = emit("leak")"#,
                 expected_ast: Some(
-                    "effect ConsoleLog\nfn emit(msg: Str) = perform ConsoleLog var(msg)\nfn main() = call(var(emit))[str(\"leak\")]",
+                    "effect ConsoleLog\nfn emit(msg: string) = perform ConsoleLog var(msg)\nfn main() = call(var(emit))[str(\"leak\")]",
                 ),
                 expected_messages: &[],
             },
@@ -1718,7 +1702,7 @@ fn main() = emit("leak")"#,
         assert_eq!(diag.notes[0].label, "recover.expected_tokens");
         assert_eq!(
             diag.notes[0].message,
-            "ここで`as`、`with`、`!=`、`%`、`&`、`&&`、`(`、`)`、`*`、`**`、`+`、`,`、`-`、`.`、`..`、`/`、`::`、`<`、`<=`、`<|`、`==`、`>`、`>=`、`?`、`[`、`^`、`|`、`|>` または `||`のいずれかが必要です"
+            "ここで`as`、`!=`、`%`、`&`、`&&`、`(`、`)`、`*`、`**`、`+`、`,`、`-`、`.`、`..`、`/`、`::`、`<`、`<=`、`<|`、`==`、`>`、`>=`、`?`、`[`、`^`、`|`、`|>` または `||`のいずれかが必要です"
         );
     }
 
@@ -1749,7 +1733,7 @@ fn main() = emit("leak")"#,
             Some("fn value() = int(65535:base16)")
         );
 
-        let large = ParserDriver::parse("fn value() -> UInt64 = 18446744073709551615");
+        let large = ParserDriver::parse("fn value() -> u64 = 18446744073709551615");
         assert!(large.diagnostics.is_empty(), "{:?}", large.diagnostics);
         let rejected = ParserDriver::parse("fn value() = 18446744073709551616");
         assert!(!rejected.diagnostics.is_empty());
@@ -1859,7 +1843,7 @@ fn demo() = {"fn", "let"}
     #[test]
     fn retired_proof_attributes_are_unknown_in_traits() {
         let rejected = ParserDriver::parse(
-            "module Demo\ntrait Identity<T> {\n  @requires(true)\n  @ensures(result == value)\n  fn identity(value: T) -> T;\n  @law\n  fn identity_law(value: T) -> Bool = value == value\n}",
+            "module Demo\ntrait Identity<T> {\n  @requires(true)\n  @ensures(result == value)\n  fn identity(value: T) -> T;\n  @law\n  fn identity_law(value: T) -> bool = value == value\n}",
         );
         for expected in ["@requires", "@ensures", "@law"] {
             assert!(
@@ -2003,12 +1987,12 @@ mod parse_result_tests {
         [
             "use std.collections.list as List",
             "use std.collections.map as Map",
-            "type Diagnostic = { message: Str }",
-            "type Entry = { name: Str }",
-            "fn empty_diagnostic(message: Str) -> Diagnostic {",
+            "type Diagnostic = { message: string }",
+            "type Entry = { name: string }",
+            "fn empty_diagnostic(message: string) -> Diagnostic {",
             "  Diagnostic { message: message }",
             "}",
-            "fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic> {",
+            "fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnostic> {",
             "  match expected_name with",
             "  | Some(name) ->",
             "    if entry.name == name {",
@@ -2018,7 +2002,7 @@ mod parse_result_tests {
             "    }",
             "  | Option.None -> None",
             "}",
-            "fn collect(expected_map: Map<Str, Str>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {",
+            "fn collect(expected_map: Map<string, string>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {",
             "  match Map.get(expected_map, entry.name) with",
             "  | Some(name) ->",
             "    match validate_entry(entry, Some(name)) with",
@@ -2076,7 +2060,7 @@ fn access_keywords(proc_handle, command, options, sig) {
   let _ = FixtureApi.use(proc_handle, identity)
 }
 
-fn identity_int_codec() -> Codec<Int, Int> {
+fn identity_int_codec() -> Codec<int, int> {
   "identity"
 }
 "#,
@@ -2098,7 +2082,7 @@ fn identity_int_codec() -> Codec<Int, Int> {
             r#"
 use std.concurrency.actor as Actor
 
-fn identity_int_codec() -> Codec<Int, Int> {
+fn identity_int_codec() -> Codec<int, int> {
   "identity"
 }
 
@@ -2241,8 +2225,8 @@ fn read_box(value) {
 type RepeatKind = | ZeroOrMore | OneOrMore
 type AnchorKind = | Start | End
 type Regex =
-  | Literal(Str)
-  | CharClass(Int)
+  | Literal(string)
+  | CharClass(int)
   | Dot
   | Concat(List<Regex>)
   | Alternation(List<Regex>)
@@ -2250,7 +2234,7 @@ type Regex =
   | Group(Regex)
   | Anchor(AnchorKind)
 
-fn check(regex: Regex) -> Bool {
+fn check(regex: Regex) -> bool {
   match regex with
   | Literal(_s) -> true
   | CharClass(_cs) -> true
@@ -2307,7 +2291,7 @@ fn check(regex: Regex) -> Bool {
     fn nested_match_in_block_tail_keeps_outer_match_arms() {
         let result = ParserDriver::parse(
             r#"
-fn collect() -> List<Int> {
+fn collect() -> List<int> {
   match Some(1) with
   | Some(x) ->
     match Some(x) with
@@ -2364,7 +2348,7 @@ fn collect() -> List<Int> {
         let result = ParserDriver::parse(
             r#"
 use std.collections.list as List
-fn collect() -> List<Int> {
+fn collect() -> List<int> {
   match Some(1) with
   | Some(x) ->
     match Some(x) with
@@ -2422,12 +2406,12 @@ fn collect() -> List<Int> {
             r#"
 use std.collections.list as List
 use std.collections.map as Map
-type Diagnostic = { message: Str }
-type Entry = { name: Str }
-fn empty_diagnostic(message: Str) -> Diagnostic {
+type Diagnostic = { message: string }
+type Entry = { name: string }
+fn empty_diagnostic(message: string) -> Diagnostic {
   Diagnostic { message: message }
 }
-fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic> {
+fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnostic> {
   match expected_name with
   | Some(name) ->
     if entry.name == name {
@@ -2437,7 +2421,7 @@ fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic
     }
   | Option.None -> None
 }
-fn collect(expected_map: Map<Str, Str>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {
+fn collect(expected_map: Map<string, string>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {
   match Map.get(expected_map, entry.name) with
   | Some(name) ->
     match validate_entry(entry, Some(name)) with
@@ -2601,12 +2585,12 @@ fn collect(expected_map: Map<Str, Str>, acc: List<Diagnostic>, entry: Entry) -> 
         let raw_fixture = r#"
 use std.collections.list as List
 use std.collections.map as Map
-type Diagnostic = { message: Str }
-type Entry = { name: Str }
-fn empty_diagnostic(message: Str) -> Diagnostic {
+type Diagnostic = { message: string }
+type Entry = { name: string }
+fn empty_diagnostic(message: string) -> Diagnostic {
   Diagnostic { message: message }
 }
-fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic> {
+fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnostic> {
   match expected_name with
   | Some(name) ->
     if entry.name == name {
@@ -2616,7 +2600,7 @@ fn validate_entry(entry: Entry, expected_name: Option<Str>) -> Option<Diagnostic
     }
   | Option.None -> None
 }
-fn collect(expected_map: Map<Str, Str>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {
+fn collect(expected_map: Map<string, string>, acc: List<Diagnostic>, entry: Entry) -> List<Diagnostic> {
   match Map.get(expected_map, entry.name) with
   | Some(name) ->
     match validate_entry(entry, Some(name)) with
@@ -2709,7 +2693,7 @@ fn collect(expected_map: Map<Str, Str>, acc: List<Diagnostic>, entry: Entry) -> 
     #[test]
     fn end_style_nested_match_is_rejected() {
         let result = ParserDriver::parse(
-            "fn collect() -> Int\n\\
+            "fn collect() -> int\n\\
 {\n\\
   match Some(1) with\n\\
     | Some(x) ->\n\\

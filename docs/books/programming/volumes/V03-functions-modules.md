@@ -945,7 +945,7 @@ fn main() -> int {
 処理系の診断には、初学者がまだ学んでいない型変数の表記が現れる場合があります。すべての記号を先に解読しようとせず、まず次の二行を自分で書いてください。
 
 ```text
-宣言が要求する仮引数: pages: Int, minutes: Int   → 2個です
+宣言が要求する仮引数: pages: int, minutes: int   → 2個です
 呼び出しが渡す引数:   72                         → 1個です
 ```
 
@@ -1103,8 +1103,8 @@ let label = summary(79, 80)
 
 | 入力 | 条件 | 選ぶ式 | 末尾式の値 | 関数の結果 |
 |---|---|---|---|---|
-| 96, 80 | `true` | `"steady"` | `"steady": Str` | `"steady": Str` |
-| 79, 80 | `false` | `"slow"` | `"slow": Str` | `"slow": Str` |
+| 96, 80 | `true` | `"steady"` | `"steady": string` | `"steady": string` |
+| 79, 80 | `false` | `"slow"` | `"slow": string` | `"slow": string` |
 
 ### ブロックの値と関数の値を接続する
 
@@ -2097,8 +2097,8 @@ let answer = is_positive(3)
 関数値そのものの型と、呼び出し結果の型を並べると次のようになります。
 
 ```text
-is_positive     : fn(Int) -> Bool
-is_positive(3)  : Bool
+is_positive     : fn(int) -> bool
+is_positive(3)  : bool
 ```
 
 関数値を`bool`が必要な場所でそのまま使うと、呼び出し可能な値と真偽値を混同することになります。反対に、`bool`の結果を関数値が必要な場所へ渡すこともできません。まず式の型が関数型なのか、矢印の右側にある結果型なのかを確認します。
@@ -2147,7 +2147,7 @@ fn reached_default_target(pace: int) -> bool {
 関数値を別の関数へ渡すと、受け取った側は、その関数値を使って処理を実行できます。通常のデータだけでなく、「どの処理を行うか」も引数として渡す形です。判定関数を受け取る`apply`から始めます。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -2169,7 +2169,7 @@ fn is_even(value: int) -> bool {
   value % 2 == 0
 }
 
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -2259,13 +2259,13 @@ let wrong_policy = apply(3, is_even)
 前節の判定関数は、次の型を持ちます。
 
 ```text
-fn(Int) -> Bool
+fn(int) -> bool
 ```
 
 `fn`の直後にある丸括弧は、仮引数型の並びです。この例では`int`が一つなので、呼び出しには整数の引数が一つ必要です。矢印の右側にある`bool`は、一回呼び出した後に得られる結果の型です。
 
 ```text
-fn( Int ) -> Bool
+fn( int ) -> bool
     └入力┘    └出力
 ```
 
@@ -2282,7 +2282,7 @@ fn( Int ) -> Bool
 二つの整数を一度に受け取る関数型は、次のように書きます。
 
 ```text
-fn(Int, Int) -> Bool
+fn(int, int) -> bool
 ```
 
 丸括弧の中に二つの型があるため、一回の呼び出しに二つの引数が必要です。たとえば、ペースが目標以上かを判定する関数に対応します。
@@ -2307,7 +2307,7 @@ fn reached_target(pace: int, target: int) -> bool {
 矢印の右側が別の関数型になることもあります。
 
 ```text
-fn(Int) -> fn(Int) -> Bool
+fn(int) -> fn(int) -> bool
 ```
 
 この型は、一回目の呼び出しで`int`を受け取っても、直ちに`bool`を返すのではありません。一回目の結果として、`fn(int) -> bool`という別の関数値を返します。返された関数値をもう一度呼び出すと、初めて`bool`を得ます。
@@ -2315,7 +2315,7 @@ fn(Int) -> fn(Int) -> Bool
 一回の呼び出し境界ごとに括弧を補って読むと、次の形になります。
 
 ```text
-fn(Int) -> (fn(Int) -> Bool)
+fn(int) -> (fn(int) -> bool)
 ```
 
 | 段階 | 入力 | 結果 |
@@ -2326,7 +2326,7 @@ fn(Int) -> (fn(Int) -> Bool)
 本巻で後に扱う`pace_checker`を、型の読み方だけ先に見ます。
 
 ```text
-pace_checker : fn(Int) -> fn(Int) -> Bool
+pace_checker : fn(int) -> fn(int) -> bool
 ```
 
 一回目に目標値`80`を渡すと、ペースを一つ受け取る判定関数値が返ると読みます。
@@ -2382,7 +2382,7 @@ predicate(value)
 `apply(3, is_positive)`の値の流れを、呼び出し先の解決まで含めて追います。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 
@@ -2558,14 +2558,14 @@ let even = apply(3, is_even)
 ラムダは、名前付きの最上位関数を先に宣言せず、式を書ける場所で関数値を作ります。短い書き方というだけでなく、「後で呼び出せる処理を、ここで値として作ります」という式です。本章の検証用の例では、次の形を使います。
 
 ```reml
-|pace: int| -> bool { pace >= target }
+fn(pace: int) -> bool { pace >= target }
 ```
 
-縦棒、矢印、波括弧には、それぞれ異なる役割があります。
+`fn(...)`、矢印、波括弧には、それぞれ異なる役割があります。型を書かないときは `|pace| pace >= target` の縦棒形式も使えます。
 
 | 構文 | 役割 | この例の意味 |
 |---|---|---|
-| `|pace: int|` | 仮引数の並び | `int`の`pace`を一つ受け取る |
+| `fn(pace: int)` | 仮引数の並び | `int`の`pace`を一つ受け取る |
 | `-> bool` | 戻り値型 | 呼び出し結果が`bool`になる |
 | `{ pace >= target }` | 関数本体 | ペースと目標を比較する |
 
@@ -2577,9 +2577,9 @@ let even = apply(3, is_even)
 
 ```text
 ラムダ式を評価します
-  |pace: Int| -> Bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
                     ↓
-  fn(Int) -> Boolの関数値を得ます
+  fn(int) -> boolの関数値を得ます
                     ↓
   この時点ではpaceの値も比較結果もありません
 ```
@@ -2590,7 +2590,7 @@ let even = apply(3, is_even)
 関数値を96で呼び出します
   pace = 96
   96 >= targetを評価します
-  Boolを返します
+  boolを返します
 ```
 
 作成時と呼び出し時の違いを表にします。
@@ -2607,8 +2607,8 @@ let even = apply(3, is_even)
 目標値を一度受け取り、その目標を使う判定関数値を返す`pace_checker`を考えます。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -2649,7 +2649,7 @@ let answer = reached(96)
 
 ラムダ式を見つけたら、次の四点を記録してください。
 
-1. 縦棒の中で導入する仮引数と型は何か。
+1. 仮引数列で導入する仮引数と型は何か。
 2. 矢印の右にある戻り値型は何か。
 3. 本体はいつ、どの引数で評価されるか。
 4. 本体で使う名前のうち、仮引数でないものは何か。
@@ -2661,8 +2661,8 @@ let answer = reached(96)
 ラムダ本体に現れる名前が、すべてラムダの仮引数とは限りません。名前ごとに、どの宣言や束縛が導入したかを調べます。まず、前節の`pace_checker`をもう一度見ます。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -2670,7 +2670,7 @@ fn pace_checker(target: int) -> fn(Int) -> bool {
 
 | 名前 | どこで導入されるか | ラムダから見た分類 |
 |---|---|---|
-| `pace` | ラムダの縦棒の中 | ラムダ自身の仮引数 |
+| `pace` | ラムダの仮引数列 | ラムダ自身の仮引数 |
 | `target` | 外側の`pace_checker`の仮引数 | 自由変数 |
 
 自由変数とは、ある式の中で使われるものの、その式自身の仮引数や局所束縛としては導入されていない名前です。`target`はラムダの外側にある束縛を参照するため、このラムダにとって自由変数です。
@@ -2700,7 +2700,7 @@ pace_checker全体
 
 ```text
 クロージャ
-├─ 処理: |pace: Int| -> Bool { pace >= target }
+├─ 処理: fn(pace: int) -> bool { pace >= target }
 └─ 環境: target = 80
 ```
 
@@ -2781,8 +2781,8 @@ let strict_result = strict(96)
 `pace_checker(80)`が返すクロージャを、`reached`へ束縛する例を使います。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 
 let reached = pace_checker(80)
@@ -2810,7 +2810,7 @@ let reached = pace_checker(80)
 |---|---|---|
 | 作成元 | `pace_checker(80)` | 外側の関数を呼ぶ時 |
 | 処理 | ラムダ本体`pace >= target` | ラムダ式の定義から分かる |
-| 仮引数 | `|pace: int|` | ラムダ式の定義から分かる |
+| 仮引数 | `fn(pace: int)` | ラムダ式の定義から分かる |
 | 捕捉環境 | 外側の`target`と引数`80` | クロージャを作る時 |
 | 戻り値 | `-> bool` | ラムダ式の型から分かる |
 | 束縛先 | `let reached = ...` | 呼び出す側の束縛時 |
@@ -2888,8 +2888,8 @@ let strict = pace_checker(100)
 `pace_checker`のラムダにある`target`は、ラムダを囲む`pace_checker`の仮引数を参照します。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -2900,7 +2900,7 @@ fn pace_checker(target: int) -> fn(Int) -> bool {
         ↓ targetは見つかりません
 ラムダ内の局所束縛: ありません
         ↓ targetは見つかりません
-外側のpace_checker: target: Intがあります
+外側のpace_checker: target: intがあります
         ↓
 この束縛を捕捉元にします
 ```
@@ -2990,9 +2990,9 @@ fn pace_checker(target: int) -> fn(Int) -> bool {
 `pace_checker`が`target`一つだけを捕捉する場合、契約は比較的明確です。
 
 ```text
-明示的な入力: pace: Int
-捕捉した入力: target: Int
-結果: Bool
+明示的な入力: pace: int
+捕捉した入力: target: int
+結果: bool
 ```
 
 ところが、クロージャが目標、表示文言、単位、利用者設定などを外側から参照すると、見かけ上の仮引数は一つでも、実質的な入力は多くなります。捕捉を隠れた入力として一覧にし、本当に判定方針に必要かを確認します。
@@ -3149,8 +3149,8 @@ V10では並行実行を扱います。複数の処理が同じクロージャ�
 `pace_checker`は目標値を一度受け取り、その目標を使って複数のペースを判定できるクロージャを返します。呼び出す側は「目標80」という方針を先に設定し、後続のコードでは判定したいペースだけを渡せます。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 
 let reached = pace_checker(80)
@@ -3214,7 +3214,7 @@ let answer = apply(96, reached)
 ```text
 target 80
    ↓ pace_checkerがクロージャを作ります
-reached: fn(Int) -> Bool
+reached: fn(int) -> bool
    ↓ applyのpredicateへ渡します
 predicate(96)
    ↓ reachedの本体を実行します
@@ -3273,12 +3273,12 @@ let strict_result = strict(96)
 本巻では、二つの代表例を使います。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -3308,7 +3308,7 @@ predicate(96)
 ```text
 pace_checker本体のラムダ
         ↓ クロージャを作ります
-fn(Int) -> Boolの関数値
+fn(int) -> boolの関数値
         ↓ 戻り値です
 呼び出す側のreached
 ```
@@ -3384,7 +3384,7 @@ V06の反復処理では、コレクションの各要素へ関数値を適用�
 `apply`は、対象の整数値と判定関数値を受け取り、対象値を判定関数へ一回渡し、その`bool`結果を返します。短い本体ですが、責任の境界は明確です。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -3498,8 +3498,8 @@ let answer = apply(96, reached)
 `main`が`pace_checker(80)`を呼び出します。
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -3517,11 +3517,11 @@ fn pace_checker(target: int) -> fn(Int) -> bool {
 この時点で`pace`の値はありません。ラムダはまだ呼び出されておらず、比較結果もありません。`reached`は`true`ではなく、後から`int`を一つ受け取る関数値です。
 
 ```text
-80: Int
+80: int
   ↓ pace_checkerのtargetへ渡します
 target = 80
   ↓ ラムダが自由変数として捕捉します
-reached: fn(Int) -> Bool
+reached: fn(int) -> bool
 ```
 
 ### 捕捉表を中間成果物として固定する
@@ -3544,7 +3544,7 @@ reached: fn(Int) -> Bool
 次に、`apply(96, reached)`を呼び出します。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```
@@ -3663,7 +3663,7 @@ main: answer = true
 module Book.V03.SessionClosure
 
 fn pace_checker(target: int) -> fn(int) -> bool {
-  |pace: int| -> bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
 }
 
 fn apply(value: int, predicate: fn(int) -> bool) -> bool {
@@ -5119,7 +5119,7 @@ fn main() -> int {
 
 ```reml
 fn pace_checker(target: int) -> fn(int) -> bool {
-  |pace: int| -> bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -5138,7 +5138,7 @@ V03-E002の完全ソースは次のとおりです。
 module Book.V03.SessionClosure
 
 fn pace_checker(target: int) -> fn(int) -> bool {
-  |pace: int| -> bool { pace >= target }
+  fn(pace: int) -> bool { pace >= target }
 }
 
 fn apply(value: int, predicate: fn(int) -> bool) -> bool {
@@ -5910,7 +5910,7 @@ V03の`pace_per_hour`は、入力と結果の型を示します。0分以下で0
 `int`は、正、0、負の値を表せます。ページ数や分数が正であるべき領域でも、`int`を受け取る関数は無効値が入る可能性を考えなければなりません。
 
 ```text
-広い型 Int を受けます
+広い型 int を受けます
   ↓
 関数ごとに正数か検証します
   ↓
@@ -5953,9 +5953,9 @@ V03では現在の`int`と`string`の契約を正確に読み、より豊かな�
 同じ型の仮引数が並ぶと、実引数の順序を取り違えても型検査が通る場合があります。コンパイラは二つとも`int`であることを確認できますが、どちらが開始、終了、幅、高さ、ページ数、分数なのかまでは型だけから判断できません。
 
 ```text
-range(start: Int, end: Int)
-resize(width: Int, height: Int)
-pace_per_hour(pages: Int, minutes: Int)
+range(start: int, end: int)
+resize(width: int, height: int)
+pace_per_hour(pages: int, minutes: int)
 ```
 
 どの関数も二つの整数を受け取ります。しかし、順序には領域上の意味があります。
@@ -6005,7 +6005,7 @@ let pace = pace_per_hour(pages, minutes)
 公開APIで取り違えが重大になる、呼出し箇所が多い、同じ型の値が三つ以上並ぶ、単位変換が頻繁に起きるといった場合は、レコードや別の領域型を検討します。
 
 ```text
-Int, Int
+int, int
   ↓ 役割を型へ移します
 ReadingInterval { pages, minutes }
 ```
@@ -6044,7 +6044,7 @@ ReadingInterval { pages, minutes }
 同じ整数0だけでは、呼出し側はこの二つを区別できません。-1のような番兵値を選んでも、将来その値が正常範囲へ入ったり、呼出し側が確認を忘れたりする問題が残ります。
 
 ```text
-Intの0
+intの0
   ├─ 正常な速度0です
   └─ 計算不能の代替値です
 ```
@@ -6112,7 +6112,7 @@ V03の中心例では、`pace_per_hour`、`summary`、`pace_checker`が値を返
 
 ```text
 // minutesは正でなければなりません
-fn pace_per_hour(pages: Int, minutes: Int) -> Int
+fn pace_per_hour(pages: int, minutes: int) -> int
 ```
 
 コメントは読者へ意図を伝えますが、呼出し側が0を渡すことを機械的には防ぎません。呼出し箇所が増えると、各利用者が同じ確認を覚えて実装する必要があります。ある場所では0を拒否し、別の場所では0を既定値へ変えれば、同じ関数の前提が利用者ごとに揺れます。
@@ -6194,8 +6194,8 @@ V03では具体的な強制停止機構を実行例として創作しません�
 ### 目標80を持つ関数値を分解する
 
 ```reml
-fn pace_checker(target: int) -> fn(Int) -> bool {
-  |pace: int| -> bool { pace >= target }
+fn pace_checker(target: int) -> fn(int) -> bool {
+  fn(pace: int) -> bool { pace >= target }
 }
 ```
 
@@ -6338,7 +6338,7 @@ V03-E002の`pace_checker`が捕捉するのは`target: int`一つです。意味
 
 ```text
 捕捉環境
-  ├─ target: Int
+  ├─ target: int
   └─ all_users: 大きな一覧
              └─ 実際に使うのは一件の属性だけです
 ```
@@ -6412,7 +6412,7 @@ V03-E002の`pace_checker`が捕捉するのは`target: int`一つです。意味
 V03-E002の`apply`は、`fn(int) -> bool`を受け取り、一回呼び出して`bool`を返します。
 
 ```reml
-fn apply(value: int, predicate: fn(Int) -> bool) -> bool {
+fn apply(value: int, predicate: fn(int) -> bool) -> bool {
   predicate(value)
 }
 ```

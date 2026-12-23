@@ -4,12 +4,12 @@ use std.io as IO
 use std.path as Paths
 
 @requires_capability(id: "io.fs.write", stage: "stable")
-fn save(wav: Bytes) -> int {
+fn save(wav: bytes) -> int {
   let options: FileOptions = { append: false, truncate: true, permissions: None }
   if Result.is_ok(IO.write_bytes(Paths.from_string("segment.wav"), wav, options)) then 0 else 12
 }
 
-fn exercise(s: &mut AudioSession) -> Result<int, AudioError> {
+fn exercise(s: &write AudioSession) -> Result<int, AudioError> {
   try let first = Sound.open_track(s, "music.wav")
   try let initial = Sound.position(s, first)
   assert(initial.length == 192000 && initial.frame == 0)

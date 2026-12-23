@@ -2,43 +2,43 @@ module Runtime.Smoke.CollectionsTryUnfold
 
 use std.collections.iter as Iter
 
-fn normal(state: Int) -> Result<Option<(Int, Int)>, Str> {
+fn normal(state: int) -> Result<Option<(int, int)>, string> {
   if state >= 3 then Ok(None) else Ok(Some((state, state + 1)))
 }
 
-fn fail(state: Int) -> Result<Option<(Int, Int)>, Str> {
+fn fail(state: int) -> Result<Option<(int, int)>, string> {
   if state >= 3 then Err("original error") else Ok(Some((state, state + 1)))
 }
 
-fn staged(state: Str) -> Result<Option<(Int, Str)>, Str> {
+fn staged(state: string) -> Result<Option<(int, string)>, string> {
   if state == "start" then Ok(Some((6, "done"))) else Ok(None)
 }
 
-fn unit_step(_state: Unit) -> Result<Option<(Int, Unit)>, Str> {
+fn unit_step(_state: Unit) -> Result<Option<(int, Unit)>, string> {
   Err("original error")
 }
 
-fn digits(acc: Int, item: Result<Int, Str>) -> Int {
+fn digits(acc: int, item: Result<int, string>) -> int {
   match item with
     | Ok(value) -> acc * 10 + value
     | Err(error) -> if error == "original error" then acc * 10 + 9 else 99
 }
 
-fn skip_error(result: Result<Int, Str>) -> Iter<Int> {
+fn skip_error(result: Result<int, string>) -> Iter<int> {
   match result with
     | Ok(value) -> Iter.once(value)
     | Err(_) -> Iter.empty()
 }
 
-fn total(acc: Int, value: Int) -> Int { acc + value }
+fn total(acc: int, value: int) -> int { acc + value }
 
-fn propagate(result: Result<Int, Str>) -> Result<Int, Str> {
+fn propagate(result: Result<int, string>) -> Result<int, string> {
   let value = try result
   Ok(Iter.fold(Iter.once(value), 0, total))
 }
 
-fn main() -> Int {
-  let initially_empty: Iter<Result<Int, Str>> = Iter.try_unfold(3, normal)
+fn main() -> int {
+  let initially_empty: Iter<Result<int, string>> = Iter.try_unfold(3, normal)
   let normal_items = Iter.try_unfold(1, normal)
   let immediate_failure = Iter.try_unfold(3, fail)
   let later_failure = Iter.try_unfold(1, fail)

@@ -4993,7 +4993,7 @@
                 "effects": [
                   "io",
                   "read",
-                  "mut",
+                  "write",
                   "panic"
                 ],
                 "openRow": null
@@ -5043,7 +5043,7 @@
               "effects": {
                 "effects": [
                   "io",
-                  "mut"
+                  "write"
                 ],
                 "openRow": null
               },
@@ -5305,7 +5305,7 @@
               "effects": {
                 "effects": [
                   "io",
-                  "mut"
+                  "write"
                 ],
                 "openRow": null
               },
@@ -5347,7 +5347,7 @@
               "effects": {
                 "effects": [
                   "io",
-                  "mut"
+                  "write"
                 ],
                 "openRow": null
               },

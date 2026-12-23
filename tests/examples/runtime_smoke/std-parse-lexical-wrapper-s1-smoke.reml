@@ -3,21 +3,21 @@ module Runtime.Smoke.StdParseLexicalWrapperS1
 use std.collections.list as List
 use std.parse as Parse
 
-fn has_text(result: ParseResult<Str>, expected: Str) -> Bool {
+fn has_text(result: ParseResult<string>, expected: string) -> bool {
   match result.value with | Some(value) -> value == expected | Option.None -> false
 }
 
-fn has_unit(result: ParseResult<Unit>) -> Bool {
+fn has_unit(result: ParseResult<Unit>) -> bool {
   match result.value with | Some(_) -> true | Option.None -> false
 }
 
 fn space() -> Parser<Unit> = Parse.skip_many(Parse.whitespace())
 
-fn pair(start: Str, end: Str) -> CommentPair {
+fn pair(start: string, end: string) -> CommentPair {
   { start: start, end: end, nested: true }
 }
 
-fn trivia_profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
+fn trivia_profile(lines: List<string>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
   {
     block: blocks,
     doc_comment: None,
@@ -27,7 +27,7 @@ fn trivia_profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaPr
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   println("std.parse lexical wrapper checkpoint=profile")
   let lines = List.push_back(List.empty(), "//")

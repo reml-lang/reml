@@ -11,7 +11,7 @@ fn inspect_scope(scope: ExecutionMetricsScope) -> ResourceLimitDigest {
 
 fn build_scope_result() -> Result<ExecutionMetricsScope, CapabilityError> {
   let _: PlatformInfo = Runtime.platform_info();
-  let _: Set<Str> = Runtime.capabilities();
+  let _: Set<string> = Runtime.capabilities();
   Runtime.execution_scope(
     "std_canonical_runtime_execution_scope",
     "runtime_scope",
@@ -21,7 +21,7 @@ fn build_scope_result() -> Result<ExecutionMetricsScope, CapabilityError> {
   )
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = build_scope_result();
   0
 }

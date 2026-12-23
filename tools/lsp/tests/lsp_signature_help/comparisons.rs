@@ -8,45 +8,6 @@ mod original;
 const SOURCE: &str = "fn add(left: I32, right: I32) -> I32 = left\nfn main() = add(1, 2)\n";
 
 #[test]
-fn primitive_signature_display_uses_the_resolved_canonical_name() {
-    for (declaration, expected) in [("", "i32"), ("type alias i32 = u8\n", "Int32")] {
-        let source = format!(
-            "{declaration}fn echo(value: Int32) -> Int32 = value\nfn entry() -> Int32 = echo(42)\n"
-        );
-        let uri = "file:///workspace/primitive_signature.reml";
-        let line = (source.lines().count() - 1) as u32;
-        let entry = source.lines().last().unwrap();
-        let character = (entry.find("echo(").unwrap() + "echo(".len()) as u32;
-        let requests = [
-            json!({"jsonrpc":"2.0","method":"textDocument/didOpen","params":{
-                "textDocument":{"uri":uri,"languageId":"reml","version":1,"text":source}
-            }}),
-            json!({"jsonrpc":"2.0","id":58,"method":"textDocument/signatureHelp","params":{
-                "textDocument":{"uri":uri},"position":{"line":line,"character":character}
-            }}),
-        ];
-        let mut input = Vec::new();
-        for request in requests {
-            write_lsp_frame(&mut input, &serde_json::to_vec(&request).unwrap()).unwrap();
-        }
-        let mut output = Vec::new();
-        run_stdio_server(&mut Cursor::new(input), &mut output).unwrap();
-        let mut output = Cursor::new(output);
-        read_lsp_frame(&mut output).unwrap().unwrap();
-        let frame = read_lsp_frame(&mut output).unwrap().unwrap();
-        let response: Value = serde_json::from_slice(&frame).unwrap();
-        assert_eq!(
-            response["result"]["signatures"][0]["label"],
-            format!("fn echo(value: {expected}) -> {expected}")
-        );
-        assert_eq!(
-            response["result"]["signatures"][0]["parameters"][0]["label"],
-            format!("value: {expected}")
-        );
-    }
-}
-
-#[test]
 fn caller_utf16_unbalanced_delimiters_and_depth_match_original() {
     let texts = [
         "",

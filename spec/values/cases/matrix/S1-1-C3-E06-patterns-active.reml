@@ -2,12 +2,12 @@ module Spec.Matrix.S1_1.C3.PatternsActive
 
 use std.errors
 
-pattern (|Positive|_|)(n: Int) = if n > 0 then Some(n) else None
+pattern (|Positive|_|)(n: int) = if n > 0 then Some(n) else None
 
-fn classify(n: Int) -> Int {
+fn classify(n: int) -> int {
   match n with
   | (|Positive|_|) _ -> 1
   | _ -> 0
 }
 
-fn main() -> Int = classify(2)
+fn main() -> int = classify(2)

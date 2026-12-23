@@ -4,9 +4,9 @@ use std.parse as Parse
 
 let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"keyword_if\",\"token_kind\":7,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"if\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"unicode_identifier\",\"token_kind\":8,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"\\u5909\\u6570\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"number\",\"token_kind\":9,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"42\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D,\u007B\"name\":\"string\",\"token_kind\":10,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"quoted\"\u007D,\"priority\":10,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":8,\"max_pattern_states\":128\u007D\u007D"
 
-fn decode_lexeme(token: TokenView) -> Str = token.lexeme
+fn decode_lexeme(token: TokenView) -> string = token.lexeme
 
-fn main() -> Int {
+fn main() -> int {
   match Parse.lexer_spec.decode(specification) with
     | Ok(lexer) -> {
         let tokens = Parse.tokenize(lexer, "ph6-typed-token", "if")

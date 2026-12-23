@@ -74,11 +74,11 @@ lock 情報と artifact の検証、型・値の登録、package 間の分離を
 fn open<R: Reader>(format: ArchiveFormat, reader: R, limits: ArchiveLimits)
   -> Result<ArchiveReader, ArchiveError> !{io, io.blocking}
 
-fn entries(reader: &mut ArchiveReader)
+fn entries(reader: &write ArchiveReader)
   -> Iter<Result<ArchiveEntryInfo, ArchiveError>> !{io}
 
 fn extract(
-  reader: &mut ArchiveReader,
+  reader: &write ArchiveReader,
   destination: Path,
   policy: ExtractPolicy = { allow_symlinks: false },
 ) -> Result<ExtractReport, ArchiveError> !{io, io.blocking}
@@ -87,21 +87,21 @@ fn close(reader: ArchiveReader) -> Result<(), ArchiveError> !{io}
 
 fn compress<R: Reader, W: Writer>(
   format: Compression,
-  reader: &mut R,
-  writer: &mut W,
+  reader: &write R,
+  writer: &write W,
   limits: ArchiveLimits,
 ) -> Result<CompressionReport, ArchiveError> !{io}
 
 fn decompress<R: Reader, W: Writer>(
   format: Compression,
-  reader: &mut R,
-  writer: &mut W,
+  reader: &write R,
+  writer: &write W,
   limits: ArchiveLimits,
 ) -> Result<CompressionReport, ArchiveError> !{io}
 
 fn create<W: Writer>(
   format: ArchiveFormat,
-  writer: &mut W,
+  writer: &write W,
   entries: Iter<ArchiveEntry>,
   options: CreateOptions,
 ) -> Result<(), ArchiveError> !{io}
@@ -226,14 +226,14 @@ Archive provider の対応範囲は[提供元と対応環境](#提供元と対�
 ```reml
 fn format_media_type(value: MediaType) -> string
 fn multipart(boundary: Boundary) -> MultipartWriter
-fn next_part(reader: &mut MultipartReader)
+fn next_part(reader: &write MultipartReader)
   -> Result<Option<MimePartReader>, MimeError> !{io}
 fn parse_media_type(text: string) -> Result<MediaType, MimeError>
 fn reader<R: Reader>(input: R, boundary: Boundary, limits: MultipartLimits)
   -> MultipartReader
 fn write_part<W: Writer>(
-  writer: &mut MultipartWriter,
-  output: &mut W,
+  writer: &write MultipartWriter,
+  output: &write W,
   part: MimePart,
   limits: MultipartLimits,
 ) -> Result<(), MimeError> !{io}
@@ -275,7 +275,7 @@ media type の正準化は実行台帳F784、multipart の構築・所有権・�
 ### マルチパートの終端処理
 
 ```reml
-fn finish<W: Writer>(writer: MultipartWriter, output: &mut W)
+fn finish<W: Writer>(writer: MultipartWriter, output: &write W)
   -> Result<(), MimeError> !{io}
 ```
 

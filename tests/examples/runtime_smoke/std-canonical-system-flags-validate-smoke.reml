@@ -3,19 +3,19 @@ module Runtime.Smoke.StdCanonicalSystemFlagsValidate
 use std.system.cli as Cli
 use std.collections.list as List
 
-fn decode_text(value: Str) -> Result<Str, CliError> = Ok(value)
+fn decode_text(value: string) -> Result<string, CliError> = Ok(value)
 
 enum Action =
-  | Parse(Str)
-  | Validate(Bool, Str)
-  | Format(Str, Str)
+  | Parse(string)
+  | Validate(bool, string)
+  | Format(string, string)
 
-fn validate_action(value: (Bool, Str)) -> Action {
+fn validate_action(value: (bool, string)) -> Action {
   let (strict, path) = value
   Action.Validate(strict, path)
 }
 
-fn format_action(value: (Str, Str)) -> Action {
+fn format_action(value: (string, string)) -> Action {
   let (input, output) = value
   Action.Format(input, output)
 }
@@ -31,7 +31,7 @@ fn command() -> CliCommand<Action> {
   Cli.command("tool", "process source", Cli.subcommands(commands))
 }
 
-fn main() -> Int {
+fn main() -> int {
   println("[std-canonical-system-flags-validate] start")
   let args = List.push_back(List.push_back(List.singleton("validate"), "--strict"), "sample.reml")
   match Cli.parse(command(), args) with

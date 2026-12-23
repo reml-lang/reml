@@ -2,7 +2,7 @@ use package(NetProfile).profile.net.udp as Udp
 use std.concurrency.task as Task
 use std.time as Clock
 
-fn token(cancelled: Bool) -> Result<Cancellation, AsyncError> {
+fn token(cancelled: bool) -> Result<Cancellation, AsyncError> {
   Task.with_task_scope(|scope| {
     let value = Task.cancellation(scope)
     if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
@@ -10,7 +10,7 @@ fn token(cancelled: Bool) -> Result<Cancellation, AsyncError> {
   })
 }
 
-fn has_error<T>(result: Result<T, NetError>, key: Str) -> Bool {
+fn has_error<T>(result: Result<T, NetError>, key: string) -> bool {
   match result with
   | Err(error) -> error.diagnostic_key == key
   | Ok(_) -> false
@@ -22,31 +22,31 @@ fn drop_only(address: SocketAddress, options: UdpOptions) -> Result<Unit, NetErr
   Ok(())
 }
 
-fn run_udp(address: SocketAddress, live: Cancellation, cancelled: Cancellation, expires: Deadline) -> Result<Bool, NetError> {
+fn run_udp(address: SocketAddress, live: Cancellation, cancelled: Cancellation, expires: Deadline) -> Result<bool, NetError> {
   let options: UdpOptions = {reuse_address: false, broadcast: false}
   let _ = try drop_only(address, options)
   var socket = try Udp.bind(address, options)
   var second = socket
   let payload = std.text.utf8.encode("queued")
   let amount = try Udp.send_to(socket, payload, address, None, live)
-  let before_receive = has_error(Udp.receive_from(second, 16 as UInt, None, cancelled), "profile.net.cancelled")
-  let expired = has_error(Udp.receive_from(second, 16 as UInt, Some(expires), live), "profile.net.deadline_expired")
-  let received = try Udp.receive_from(socket, 16 as UInt, None, live)
+  let before_receive = has_error(Udp.receive_from(second, 16 as uint, None, cancelled), "profile.net.cancelled")
+  let expired = has_error(Udp.receive_from(second, 16 as uint, Some(expires), live), "profile.net.deadline_expired")
+  let received = try Udp.receive_from(socket, 16 as uint, None, live)
   let before_send = has_error(Udp.send_to(second, payload, address, None, cancelled), "profile.net.cancelled")
   let _ = try Udp.close(second)
   let closed = "profile.net.socket.closed"
-  let closed_receive = has_error(Udp.receive_from(socket, 16 as UInt, None, live), closed)
+  let closed_receive = has_error(Udp.receive_from(socket, 16 as uint, None, live), closed)
   let closed_send = has_error(Udp.send_to(second, payload, address, None, live), closed)
   let closed_twice = has_error(Udp.close(socket), closed)
   var reopened = try Udp.bind(address, options)
   let _ = try Udp.send_to(reopened, payload, address, None, live)
-  let second_receive = try Udp.receive_from(reopened, 16 as UInt, None, live)
+  let second_receive = try Udp.receive_from(reopened, 16 as uint, None, live)
   let _ = try Udp.close(reopened)
-  Ok(amount == 6 as UInt && before_receive && expired && before_send && closed_receive && closed_send && closed_twice &&
+  Ok(amount == 6 as uint && before_receive && expired && before_send && closed_receive && closed_send && closed_twice &&
      std.text.utf8.decode_lossy(received.bytes) == "queued" && std.text.utf8.decode_lossy(second_receive.bytes) == "queued")
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   match (std.system.env.get("REML_UDP_ADDRESS"), token(false), token(true), Clock.deadline.after(Clock.duration.from_millis(0))) with
   | (Ok(Option.Some(peer)), Ok(live), Ok(cancelled), Ok(expires)) -> match std.net.addr.parse_socket(peer) with
     | Ok(address) -> match run_udp(address, live, cancelled, expires) with

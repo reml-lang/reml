@@ -14,10 +14,10 @@ pub type Json
 pub type Uuid
 
 pub type ExecutionDiagnosticExtension = {
-  execution_id: Str,
-  node_id: Str,
+  execution_id: string,
+  node_id: string,
   dsl_id: Option<DslId>,
-  depends_on: List<Str>,
+  depends_on: List<string>,
   capabilities: List<CapabilityId>,
   execution_plan: Option<ExecutionPlanDigest>,
   resource_limits: List<ResourceLimitDigest>,
@@ -36,45 +36,45 @@ pub type ExecutionPlanDigest = {
 }
 
 pub type BackpressureWindow = {
-  high_watermark: Option<Int>,
-  low_watermark: Option<Int>,
+  high_watermark: Option<int>,
+  low_watermark: Option<int>,
 }
 
 pub type ResourceLimitDigest = {
   memory: Option<MemoryLimitSnapshot>,
   cpu: Option<CpuQuotaSnapshot>,
-  custom: Map<Str, Json>,
+  custom: Map<string, Json>,
 }
 
 pub type MonitoringDigest = {
-  metrics: List<Str>,
+  metrics: List<string>,
   health_check: Option<HealthCheckDigest>,
   tracing: Option<TracingDigest>,
 }
 
 pub type HealthCheckDigest = {
   interval: Duration,
-  probe: Option<Str>,
+  probe: Option<string>,
 }
 
 pub type TracingDigest = {
   mode: TracingMode,
-  trigger: Option<Str>,
+  trigger: Option<string>,
 }
 
 pub enum TracingMode = Disabled | Conditional | Always
 
 pub type ChannelLinkDigest = {
-  from: Str,
-  to: Str,
-  channel: Str,
-  buffer: Option<Int>,
-  codec: Option<Str>,
+  from: string,
+  to: string,
+  channel: string,
+  buffer: Option<int>,
+  codec: Option<string>,
 }
 
 pub type AuditReference = {
   audit_id: Option<Uuid>,
-  events: List<Str>,
+  events: List<string>,
 }
 
-pub enum ExecutionIssueKind = CapabilityMismatch | ResourceLimit | ExecutionPlan | Channel | Monitoring | Custom(Str)
+pub enum ExecutionIssueKind = CapabilityMismatch | ResourceLimit | ExecutionPlan | Channel | Monitoring | Custom(string)

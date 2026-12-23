@@ -26,8 +26,8 @@ fn samples(canvas: &write Canvas, left: int) -> Result<(), GuiError> !{gui, writ
 fn exercise(win: Window, renderer: GuiRenderer) -> Result<int, GuiError> {
   let selected = try Gui.select_renderer(win, renderer)
   if selected.renderer != renderer then return Ok(11)
-  try Gui.with_frame(win) with |canvas| { samples(canvas, 8) }
-  let sequential = Gui.with_frame(win) with |canvas| {
+  try Gui.with_frame(win) <| |canvas| { samples(canvas, 8) }
+  let sequential = Gui.with_frame(win) <| |canvas| {
     try Draw.fill(canvas, target(), .Red)
     try Draw.text(canvas, Draw.point(0, 20), "無効な寸法", size: 0)
     Draw.fill(canvas, block(171), .Blue)
@@ -35,7 +35,7 @@ fn exercise(win: Window, renderer: GuiRenderer) -> Result<int, GuiError> {
   let first = match sequential with
     | Ok(_) -> return Ok(14)
     | Err(error) -> error.code
-  let failed = Gui.with_frame(win) with |canvas| {
+  let failed = Gui.with_frame(win) <| |canvas| {
     Draw.draw(canvas, [
       .Fill(target(), Color.Red),
       .Text(Draw.point(0, 20), "無効な寸法", 0, Color.White),
@@ -45,8 +45,8 @@ fn exercise(win: Window, renderer: GuiRenderer) -> Result<int, GuiError> {
   match failed with
   | Ok(_) -> return Ok(12)
   | Err(e) -> if e.kind != GuiErrorKind.InvalidOptions || e.code != first then return Ok(13)
-  try Gui.with_frame(win) with |canvas| { samples(canvas, 40) }
-  try Gui.with_frame(win) with |canvas| { Draw.draw(canvas, scene(171, 1)) }
+  try Gui.with_frame(win) <| |canvas| { samples(canvas, 40) }
+  try Gui.with_frame(win) <| |canvas| { Draw.draw(canvas, scene(171, 1)) }
   Ok(0)
 }
 

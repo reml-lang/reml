@@ -3,7 +3,7 @@ module Runtime.Smoke.StdParseStreamState
 use std.parse as Parse
 use std.text as Text
 
-fn is_complete(state: Result<StreamState<Str>, StreamAccessError>, value: Str, rest: Str) -> Bool =
+fn is_complete(state: Result<StreamState<string>, StreamAccessError>, value: string, rest: string) -> bool =
   match state with
   | Ok(StreamState.Complete(parsed, remaining)) ->
     match (parsed.value, Text.utf8.decode(remaining)) with
@@ -11,7 +11,7 @@ fn is_complete(state: Result<StreamState<Str>, StreamAccessError>, value: Str, r
     | _ -> false
   | _ -> false
 
-fn v1_contract() -> Result<Bool, StreamAccessError> {
+fn v1_contract() -> Result<bool, StreamAccessError> {
   let parser = Parse.string("ok")
   let config = Parse.stream.config(64, 64, 64, 64, 16)
   let waiting = Parse.stream.run_stream(parser, Parse.stream.feeder("o", false), config)
@@ -38,7 +38,7 @@ fn v1_contract() -> Result<Bool, StreamAccessError> {
     is_complete(Parse.stream.state(complete), "ok", ""))
 }
 
-fn v2_contract() -> Result<Bool, StreamAccessError> {
+fn v2_contract() -> Result<bool, StreamAccessError> {
   let parser = Parse.string("ok")
   let config = Parse.stream.config_v2(8, 4, 0, 32, false)
   let blocked = Parse.stream.run_stream_v2(parser, Parse.stream.feeder("ok余!", false), config)
@@ -72,7 +72,7 @@ fn v2_contract() -> Result<Bool, StreamAccessError> {
     is_complete(Parse.stream.state_v2(complete), "ok", "é"))
 }
 
-fn main() -> Int {
+fn main() -> int {
   if v1_contract() != Ok(true) then 1
   else if v2_contract() != Ok(true) then 2
   else 0

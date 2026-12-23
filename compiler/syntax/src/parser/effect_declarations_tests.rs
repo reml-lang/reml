@@ -161,26 +161,26 @@ fn effect_declaration_grammar_preserves_operation_names_cuts_and_optional_detail
         "effect IO",
         "@tag effect IO",
         "effect IO:Tag{operation read}",
-        "effect IO:Tag{operation read:Int}",
-        "effect IO:Tag{@tag operation read:Int operation write:Int}",
+        "effect IO:Tag{operation read:int}",
+        "effect IO:Tag{@tag operation read:int operation write:int}",
         "effect IO:Tag{operation spawn operation join operation cancel}",
-        "effect IO:Tag{operation read:Bag<Int>}",
+        "effect IO:Tag{operation read:Bag<int>}",
         "effect IO:Tag{}",
         "effect IO:Tag",
         "effect IO:",
         "effect IO:Tag{operation}",
         "effect IO:Tag{operation read:}",
-        "effect IO:Tag{operation read:Int;}",
+        "effect IO:Tag{operation read:int;}",
         "effect IO:Tag{read:Int}",
         "effect IO{}",
         "effect 1",
         "effect",
         "@tag(1) effect IO:Tag{operation read}",
-        "effect IO:Tag{operation read:(Int,Int)}",
-        "effect IO:Tag{operation read:Int->Int}",
+        "effect IO:Tag{operation read:(int,int)}",
+        "effect IO:Tag{operation read:int->int}",
         "effect IO:Tag{operation read}",
-        "effect あ:Tag{operation あ:Int}",
-        "effect IO:Tag{operation read:Int",
+        "effect あ:Tag{operation あ:int}",
+        "effect IO:Tag{operation read:int",
         "pub effect IO",
     ] {
         let tokens = token_stream(input);
@@ -219,14 +219,14 @@ fn effect_declaration_ast_preserves_metadata_tags_and_empty_operations() {
         "effect IO",
         "@tag effect IO",
         "effect IO:Tag{operation read}",
-        "effect IO:Tag{operation read:Int}",
-        "effect IO:Tag{@tag operation read:Int operation write:Int}",
+        "effect IO:Tag{operation read:int}",
+        "effect IO:Tag{@tag operation read:int operation write:int}",
         "effect IO:Tag{operation spawn operation join operation cancel}",
-        "effect IO:Tag{operation read:Bag<Int>}",
+        "effect IO:Tag{operation read:Bag<int>}",
         "@tag(1) effect IO:Tag{operation read}",
-        "effect IO:Tag{operation read:(Int,Int)}",
-        "effect IO:Tag{operation read:Int->Int}",
-        "effect あ:Tag{operation あ:Int}",
+        "effect IO:Tag{operation read:(int,int)}",
+        "effect IO:Tag{operation read:int->int}",
+        "effect あ:Tag{operation あ:int}",
     ] {
         let tokens = token_stream(input);
         let expected = outcome(input, &tokens, true);
@@ -250,7 +250,7 @@ fn recursive_effect_types_match_legacy_on_fixed_stack_and_in_benchmarks() {
                 assert!(expected.0, "{input}: {expected:?}");
                 assert_eq!(outcome(&input, &tokens, false), expected);
             }
-            let input = "@tag effect IO:Tag{@tag operation read:Bag<Int> operation write:Int}";
+            let input = "@tag effect IO:Tag{@tag operation read:Bag<int> operation write:int}";
             let tokens = token_stream(input);
             let expected = outcome(input, &tokens, true);
             assert!(expected.0);

@@ -4,4 +4,4 @@ fn fetch(request: WebRequest, options: FetchOptions) -> Result<WebResponse, WebE
     Web.fetch(request, options)
 }
 
-fn main() -> Int { 42 }
+fn main() -> int { 42 }

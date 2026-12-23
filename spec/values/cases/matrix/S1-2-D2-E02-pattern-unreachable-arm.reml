@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.D2.PatternUnreachableArm
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let value = true
   match value with
   | _ -> 1

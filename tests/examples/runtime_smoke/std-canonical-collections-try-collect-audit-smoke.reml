@@ -4,22 +4,22 @@ use std.collections.iter as Iter
 use std.collections.list as List
 use std.collections.map as Map
 
-fn sample_outcome(value: Int) -> CollectOutcome<List<Int>> {
-  let items: Iter<Int> = if value == 0 then Iter.empty() else Iter.once(value)
+fn sample_outcome(value: int) -> CollectOutcome<List<int>> {
+  let items: Iter<int> = if value == 0 then Iter.empty() else Iter.once(value)
   match Iter.collect_list(items) with
     | Ok(outcome) -> outcome
     | Err(_) -> sample_outcome(value)
 }
 
-type LocalCollector = new Int
+type LocalCollector = new int
 
-impl Collector<Int, CollectOutcome<List<Int>>> for LocalCollector {
+impl Collector<int, CollectOutcome<List<int>>> for LocalCollector {
   type Error = CollectError
 
   fn create() -> LocalCollector = LocalCollector(0)
-  fn with_capacity(capacity: Int) -> LocalCollector !{mem} = LocalCollector(capacity)
+  fn with_capacity(capacity: int) -> LocalCollector !{mem} = LocalCollector(capacity)
 
-  fn push(self: LocalCollector, value: Int) -> Result<Unit, CollectError> !{mut} {
+  fn push(self: LocalCollector, value: int) -> Result<Unit, CollectError> !{write} {
     if value != 9 then Ok(())
     else {
       let pairs = List.push_front(List.singleton(("dup", 2)), ("dup", 1))
@@ -29,37 +29,37 @@ impl Collector<Int, CollectOutcome<List<Int>>> for LocalCollector {
     }
   }
 
-  fn reserve(self: LocalCollector, additional: Int) -> Result<Unit, CollectError> !{mut, mem} = Ok(())
-  fn finish(self: LocalCollector) -> CollectOutcome<List<Int>> = sample_outcome(42)
-  fn into_inner(self: LocalCollector) -> CollectOutcome<List<Int>> = sample_outcome(42)
+  fn reserve(self: LocalCollector, additional: int) -> Result<Unit, CollectError> !{write, mem} = Ok(())
+  fn finish(self: LocalCollector) -> CollectOutcome<List<int>> = sample_outcome(42)
+  fn into_inner(self: LocalCollector) -> CollectOutcome<List<int>> = sample_outcome(42)
 }
 
 fn collect<C>(
-  items: Iter<Result<Int, Str>>,
+  items: Iter<Result<int, string>>,
   builder: C,
 ) -> Result<
-  CollectOutcome<List<Int>>,
-  CollectFailure<TryCollectError<Str, via(Collector<Int, CollectOutcome<List<Int>>> for C)::Error>>
+  CollectOutcome<List<int>>,
+  CollectFailure<TryCollectError<string, via(Collector<int, CollectOutcome<List<int>>> for C)::Error>>
 >
-where C: Collector<Int, CollectOutcome<List<Int>>> {
+where C: Collector<int, CollectOutcome<List<int>>> {
   Iter.try_collect(items, builder)
 }
 
-fn fail_after_two(state: Int) -> Result<Option<(Int, Int)>, Str> {
+fn fail_after_two(state: int) -> Result<Option<(int, int)>, string> {
   if state < 2 then Ok(Some((state, state + 1))) else Err("source failure")
 }
 
-fn sum(acc: Int, item: Int) -> Int { acc + item }
+fn sum(acc: int, item: int) -> int { acc + item }
 
-fn has_items_accepted(audit: std.system.audit.AuditEnvelope) -> Bool {
+fn has_items_accepted(audit: std.system.audit.AuditEnvelope) -> bool {
   Map.contains_key(audit.metadata, "collector.items_accepted")
 }
 
-fn main() -> Int {
+fn main() -> int {
   let success = match collect(Iter.once(Ok(7)), LocalCollector(42)) with
     | Ok(outcome) -> Iter.fold(List.iter(outcome.value), 0, sum) == 42 && has_items_accepted(outcome.audit)
     | Err(_) -> false
-  let empty: Iter<Result<Int, Str>> = Iter.empty()
+  let empty: Iter<Result<int, string>> = Iter.empty()
   let empty_success = match collect(empty, LocalCollector(0)) with
     | Ok(outcome) -> has_items_accepted(outcome.audit)
     | Err(_) -> false
@@ -81,7 +81,7 @@ fn main() -> Int {
   let simplified = match List.from_iter(Iter.once(7)) with
     | Ok(values) -> Iter.fold(List.iter(values), 0, sum) == 7
     | Err(_) -> false
-  let empty_values: Iter<Int> = Iter.empty()
+  let empty_values: Iter<int> = Iter.empty()
   let simplified_empty = match List.from_iter(empty_values) with
     | Ok(values) -> Iter.fold(List.iter(values), 0, sum) == 0
     | Err(_) -> false

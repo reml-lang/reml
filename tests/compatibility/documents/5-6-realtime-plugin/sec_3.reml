@@ -1,6 +1,6 @@
 pub type RealTimeError = {
   kind: RealTimeErrorKind,
-  message: Str,
+  message: string,
 }
 
 pub enum RealTimeErrorKind = Unsupported | PermissionDenied | InvalidPolicy | TimerOverflow | DeadlineMissed | SelfWait | ClockFailed | WorkerFailed | HandlerFailed | UnknownTimer | InvalidHandler

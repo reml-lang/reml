@@ -149,7 +149,7 @@ fn choose_value(cond: bool, value: Option < i64 >) -> i64 {
 
 ### 束縛と再代入
 
-`let` と `var` は、束縛へ再代入するかどうかで使い分ける。値そのものの更新と束縛先の置換の違いは[可変性と不変性](../../../spec/control/bindings-and-ownership.md#a2-可変性mutとデータの不変性)を参照する。
+`let` と `var` は、束縛へ再代入するかどうかで使い分ける。値そのものの更新と束縛先の置換の違いは[可変性と不変性](../../../spec/control/bindings-and-ownership.md#a2-可変性writeとデータの不変性)を参照する。
 
 - 再代入しない束縛は `let` を既定とし、再代入が必要な場合だけ `var` を使う。
 - 再代入は `=` の前後に空白を入れて書き、1行に複数の再代入を置かない。言語が受理する代入の詳細は[B.4](../../../spec/source/modules.md#b4-宣言の種類)に従う。

@@ -35,8 +35,8 @@ pub enum ResourceLimitError =
   | ZeroOrNegative
   | PercentageOutOfRange { min: Float, max: Float }
   | MissingBaseline
-  | ExceedsPhysicalMemory { requested: UInt64, available: UInt64 }
-  | SchedulingOverflow { requested: UInt16, available: UInt16 }
+  | ExceedsPhysicalMemory { requested: u64, available: u64 }
+  | SchedulingOverflow { requested: u16, available: u16 }
 
 fn MemoryLimit.hard(bytes: NonZeroU64) -> MemoryLimit
 fn MemoryLimit.mebibytes(mib: NonZeroU64) -> MemoryLimit

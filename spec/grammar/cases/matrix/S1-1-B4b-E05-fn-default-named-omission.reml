@@ -1,7 +1,7 @@
 module Spec.Matrix.S1_1.B4b.FnDefaultNamedOmission
 
-fn add(x: Int, y: Int = 1, z: Int = 2) -> Int = x + y + z
+fn add(x: int, y: int = 1, z: int = 2) -> int = x + y + z
 
-fn main() -> Int {
+fn main() -> int {
   add(x: 3, z: 4)
 }

@@ -58,11 +58,11 @@ fn infer(samples: Iter<Json>) -> Result<SchemaRecord<Json>, DataError> {
   Schema.infer_schema(samples)
 }
 
-fn validate(data: Iter<Int>, rules: List<DataQualityRule<Int>>) -> QualityReport {
+fn validate(data: Iter<int>, rules: List<DataQualityRule<int>>) -> QualityReport {
   Schema.validate_data_quality(data, rules)
 }
 
-fn auto_fix(data: Int, rules: List<DataQualityRule<Int>>) -> Result<Int, DataError> {
+fn auto_fix(data: int, rules: List<DataQualityRule<int>>) -> Result<int, DataError> {
   Schema.auto_fix_quality_issues(data, rules)
 }
 
@@ -70,7 +70,7 @@ fn stats_flow(
   stats: ColumnStats,
   baseline: ColumnStats,
   values: Iter<Json>
-) -> Result<List<MetricPoint<Float>>, Diagnostic> {
+) -> Result<List<MetricPoint<float>>, Diagnostic> {
   let updated: ColumnStats = try Schema.update_stats(stats, values)
   let merged: ColumnStats = Schema.merge_stats(updated, baseline)
   Ok(Schema.as_metric(merged))
@@ -103,7 +103,7 @@ fn version<T>(old: Schema<T>, next: Schema<T>) -> Result<SchemaVersion, SchemaVe
   Schema.auto_version_schema(old, next)
 }
 
-fn version_error(value: SchemaVersionError) -> (Str, Str) {
+fn version_error(value: SchemaVersionError) -> (string, string) {
   (value.component, value.version)
 }
 
@@ -180,11 +180,11 @@ fn std_encode_fourth_slice_uses_exact_schema_build_transform_and_stats_signature
         r#"
 use std.encode.schema as Schema
 
-fn build<T>(name: Str) -> Schema<T> {
+fn build<T>(name: string) -> Schema<T> {
   Schema.schema(name, |_builder| ())
 }
 
-fn project<T>(value: Schema<T>, fields: List<Str>) -> Schema<T> {
+fn project<T>(value: Schema<T>, fields: List<string>) -> Schema<T> {
   Schema.project_schema(value, fields)
 }
 
@@ -230,7 +230,7 @@ fn std_encode_fourth_slice_rejects_wrong_transform_and_stats_inputs() {
         r#"
 use std.encode.schema as Schema
 
-fn bad_transform(value: Int, from: Schema<Int>, to: Schema<Str>) -> Result<Str, TransformError> {
+fn bad_transform(value: int, from: Schema<int>, to: Schema<string>) -> Result<string, TransformError> {
   Schema.transform_data("wrong", from, to)
 }
 

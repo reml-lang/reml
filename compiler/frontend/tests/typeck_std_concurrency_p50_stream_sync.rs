@@ -24,11 +24,11 @@ use std.concurrency.stream as Stream
 use std.concurrency.sync as Sync
 
 fn stream_ops(
-  stream: AsyncStream<Int>,
-  sender: Sender<Int>,
+  stream: AsyncStream<int>,
+  sender: Sender<int>,
   cancellation: Cancellation,
 ) -> Result<(), StreamError> {
-  let _: Result<Option<Int>, StreamError> = Stream.next(stream, cancellation)
+  let _: Result<Option<int>, StreamError> = Stream.next(stream, cancellation)
   Stream.pipe(stream, sender, cancellation)
 }
 
@@ -40,19 +40,19 @@ fn barrier() -> Barrier {
   Sync.barrier(2)
 }
 
-fn mutex_ops(mutex: Mutex<Int>, deadline: Option<Deadline>) -> Result<MutexGuard<Int>, LockError> {
+fn mutex_ops(mutex: Mutex<int>, deadline: Option<Deadline>) -> Result<MutexGuard<int>, LockError> {
   Sync.lock(mutex, deadline)
 }
 
-fn make_mutex(value: Int) -> Mutex<Int> {
+fn make_mutex(value: int) -> Mutex<int> {
   Sync.mutex(value)
 }
 
-fn make_once(init: fn() -> Int) -> Once<Int> {
+fn make_once(init: fn() -> int) -> Once<int> {
   Sync.once(init)
 }
 
-fn read(lock: RwLock<Int>, deadline: Option<Deadline>) -> Result<ReadGuard<Int>, LockError> {
+fn read(lock: RwLock<int>, deadline: Option<Deadline>) -> Result<ReadGuard<int>, LockError> {
   Sync.read(lock, deadline)
 }
 "#,

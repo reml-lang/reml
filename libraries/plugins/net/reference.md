@@ -122,7 +122,7 @@ pub fn official.net.http.query(request: Request, name: string, value: string) ->
 ### 送信と応答本文の読み取り
 
 ```reml
-pub fn official.net.http.read_body(response: &mut Response, limit: uint) -> Result<bytes, HttpError> !{net, io.async}
+pub fn official.net.http.read_body(response: &write Response, limit: uint) -> Result<bytes, HttpError> !{net, io.async}
 pub fn official.net.http.request(method: HttpMethod, url: Url) -> Request
 pub fn official.net.http.send(client: Client, request: Request, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async}
 ```

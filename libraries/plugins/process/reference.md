@@ -120,7 +120,7 @@ pub type WaitOptions = {
   timeout: Option<Duration>,
 }
 
-fn wait_with_options(proc_handle: &mut ProcessHandle, options: WaitOptions) -> Result<ExitStatus, ProcessError> !{process, io.blocking, memory}
+fn wait_with_options(proc_handle: &write ProcessHandle, options: WaitOptions) -> Result<ExitStatus, ProcessError> !{process, io.blocking, memory}
 ```
 
 | 条件 | 結果・追加で必要な効果 |

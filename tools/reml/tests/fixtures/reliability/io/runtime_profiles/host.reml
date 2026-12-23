@@ -1,6 +1,6 @@
 use package(HostProfile).profile.host.capability as Host
 
-fn main() -> Int {
+fn main() -> int {
     match std.concurrency.resource.memory_limit.hard(4096) with
     | Ok(memory) -> {
         let limits = { memory: Some(memory), cpu: None, annotations: std.collections.map.empty() }

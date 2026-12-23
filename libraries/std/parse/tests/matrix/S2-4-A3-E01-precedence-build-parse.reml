@@ -3,12 +3,12 @@ module Spec.Matrix.S2_4.A3.PrecedenceBuildParse
 use std.parse as Parse
 use std.parse as Lex
 
-fn sym(s: Str) -> Parser<()> = symbol(space(), s)
+fn sym(s: string) -> Parser<()> = symbol(space(), s)
 
-let int_value: Parser<Int> =
+let int_value: Parser<int> =
   Lex.int(10).map(|_| 0)
 
-let expr: Parser<Int> =
+let expr: Parser<int> =
   precedence(int_value, { operand_label: "expression" })
     .level(|lvl| {
       lvl.infixl(sym("*").map(|_| (|a, b| a * b)))
@@ -18,7 +18,7 @@ let expr: Parser<Int> =
     })
     .build()
 
-fn main() -> Str {
+fn main() -> string {
   let result = Parse.run(expr, "1+2*3", Parse.run_config.default())
   match result.value with
     | Some(_) -> "ok"

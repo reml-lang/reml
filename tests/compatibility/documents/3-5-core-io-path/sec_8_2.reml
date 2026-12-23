@@ -5,7 +5,7 @@ pub type RetryPolicy
 pub type IoOperation<T> = fn() -> Result<T, IoError>
 
 pub type IoPool = {
-  max_concurrent: UInt32,
+  max_concurrent: u32,
   timeout: Duration,
   retry_policy: RetryPolicy,
 }

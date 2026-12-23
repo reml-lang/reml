@@ -3,10 +3,10 @@ module Spec.Language.Chapter1.Match.RangeInclusiveOk
 use std.errors
 
 // 閉区間 `1..=10` の成功例
-fn classify(n: Int) -> Str {
+fn classify(n: int) -> string {
   match n with
     | 1..=10 -> "in-range"
     | _ -> "out-of-range"
 }
 
-fn main() -> Str = classify(7)
+fn main() -> string = classify(7)

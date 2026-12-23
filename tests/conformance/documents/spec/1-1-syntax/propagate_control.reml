@@ -40,7 +40,7 @@ fn run(f: (int) -> Result<int, int>) -> Result<int, int> {
 
 fn callback() -> Result<int, int> =
   Ok(try {
-    let n = run() with |v| {
+    let n = run() <| |v| {
       let r = read(v)
       let x = try r
       Ok(x)

@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalTextDocRunDoctest
 
 use std.text.doc as Doc
 
-fn main() -> Int {
+fn main() -> int {
   let extracted = Doc.extract("/// add\nfn add(a: Int, b: Int) -> Int {{ a + b }}")
 
   match extracted with

@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringCollectionsIterCollectListLifecycle
 use std.collections.iter as Iter
 use std.collections.list as List
 
-fn collect_status(flag: Bool) -> Int {
+fn collect_status(flag: bool) -> int {
   let source = List.range(1, 4)
   let iter = List.iter(source)
   let collected = Iter.collect_list(iter)
@@ -13,7 +13,7 @@ fn collect_status(flag: Bool) -> Int {
     | Err(_) -> 1
 }
 
-fn main() -> Int {
+fn main() -> int {
   let first = collect_status(true)
   let second = collect_status(false)
   println("authoring collections iter collect_list lifecycle=ok")

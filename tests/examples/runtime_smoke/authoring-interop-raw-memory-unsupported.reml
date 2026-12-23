@@ -1,5 +1,5 @@
 module Runtime.Smoke.AuthoringInteropRawMemoryUnsupported
 
-unsafe fn main(ptr: Ptr<Int>) -> Result<Int, UnsafeError> {
+unsafe fn main(ptr: Ptr<int>) -> Result<int, UnsafeError> {
   unsafe std.interop.c.raw.read_unaligned(ptr)
 }

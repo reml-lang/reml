@@ -2,14 +2,14 @@ module Runtime.Smoke.AuthoringParseFirstRecordOwner
 
 use std.collections.list as List
 
-fn profile_ok(profile: ConfigTriviaProfile) -> Bool =
+fn profile_ok(profile: ConfigTriviaProfile) -> bool =
   !profile.hash_inline && !profile.shebang
 
-fn pair(start: Str, end: Str) -> CommentPair {
+fn pair(start: string, end: string) -> CommentPair {
   { start: start, end: end, nested: false }
 }
 
-fn profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
+fn profile(lines: List<string>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
   {
     block: blocks,
     doc_comment: None,
@@ -19,7 +19,7 @@ fn profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let lines = List.push_back(List.empty(), "//")
   let blocks = List.push_back(List.empty(), pair("/*", "*/"))
   if profile_ok(profile(lines, blocks)) then {

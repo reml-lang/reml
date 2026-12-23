@@ -3,10 +3,10 @@ module Spec.Language.Chapter1.Match.RegexOk
 use std.errors
 
 // 正規表現パターンの成功例（全体一致のみ）
-fn parse_digits(input: Str) -> Str {
+fn parse_digits(input: string) -> string {
   match input with
     | r"^\\d+$" as digits -> "digits=" + digits
     | _ -> "no-match"
 }
 
-fn main() -> Str = parse_digits("12345")
+fn main() -> string = parse_digits("12345")

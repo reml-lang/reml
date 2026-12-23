@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParsePortableTestFourthCharacter
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let char_ok = match Parse.run(Parse.char('あ'), "あ", config).value with
     | Some(value) -> value == 'あ'

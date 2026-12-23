@@ -12,7 +12,7 @@ fn verify_gate36(
   Runtime.verify_capability_stage(id, requirement)
 }
 
-fn parse_tcp_url(text: Str) -> Result<Url, NetError> {
+fn parse_tcp_url(text: string) -> Result<Url, NetError> {
   match Url.parse(text) with
   | Ok(url) -> Ok(url)
   | Err(_) -> Err({
@@ -24,7 +24,7 @@ fn parse_tcp_url(text: Str) -> Result<Url, NetError> {
     })
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = verify_gate36("net.tcp.listen", AtLeast(Stable))
   let url = parse_tcp_url("http://127.0.0.1:20003/")
   match url with

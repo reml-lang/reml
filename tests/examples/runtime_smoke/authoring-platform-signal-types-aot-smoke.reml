@@ -14,7 +14,7 @@ fn make_detail(info: SignalInfo) -> SignalDetail {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let info = make_info(15, None)
   let copied_info = info
   let detail = make_detail(copied_info)

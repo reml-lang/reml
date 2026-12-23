@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringPathProviderSemantics
 
 use std.path as Path
 
-fn main() -> Int {
+fn main() -> int {
   let posix = PathStyle.Posix
   let windows = PathStyle.Windows
   let normalized = Path.normalize_path_str("/srv/app/./logs/../cache", posix)

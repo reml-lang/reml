@@ -1,9 +1,9 @@
-fn use_child_after_transfer(child: Child) -> Bool {
+fn use_child_after_transfer(child: Child) -> bool {
   let _ = std.platform.system.process.from_child(child)
   Result.is_ok(std.system.process.try_wait(child))
 }
 
-fn use_platform_after_transfer(process: ProcessHandle) -> Bool {
+fn use_platform_after_transfer(process: ProcessHandle) -> bool {
   let _ = std.platform.system.process.into_child(process)
   Result.is_ok(std.platform.system.process.wait(process, None))
 }
@@ -13,4 +13,4 @@ fn transfer_scoped_child(command: Command) -> Result<ProcessHandle, ChildScopeEr
   std.system.process.with_child(command, duration, duration, |child| std.platform.system.process.from_child(child))
 }
 
-fn main() -> Int64 = 42
+fn main() -> i64 = 42

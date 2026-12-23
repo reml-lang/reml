@@ -4,7 +4,7 @@ type ConfigCompatibility = {
   unquoted_key: KeyPolicy = KeyPolicy.Forbid,
   duplicate_key: DuplicateKeyPolicy = DuplicateKeyPolicy.Error,
   number: NumberCompatibility = NumberCompatibility.Strict,
-  feature_guard: Set<Str> = {},
+  feature_guard: Set<string> = {},
 }
 
 enum TrailingCommaMode = Forbid | Arrays | Objects | ArraysAndObjects

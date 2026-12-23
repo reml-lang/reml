@@ -1,4 +1,4 @@
-  fn readConfig(path: Str) -> Result<Config, Error> = {
+  fn readConfig(path: string) -> Result<Config, Error> = {
     let s  = try readFile(path)       // Result の Err を自動伝播
     try parseConfig(s)
   }

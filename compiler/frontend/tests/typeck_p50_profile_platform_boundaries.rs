@@ -24,8 +24,8 @@ fn resolved_platform_profile() -> (
 module Profile.Platform
 pub trait PlatformHandle {}
 pub trait PortableAdapter<T> {}
-impl PlatformHandle for Int {}
-impl PortableAdapter<Int> for Int {}
+impl PlatformHandle for int {}
+impl PortableAdapter<int> for int {}
 "#,
     );
     let provider_report =
@@ -113,8 +113,8 @@ fn require_capability(id: CapabilityId) -> Result<CapabilityInfo, AvailabilityEr
   Platform.require(id)
 }
 
-fn request_type(request: PlatformRequest<Int>) -> PlatformRequest<Int> { request }
-fn operation_type(operation: PlatformOperation<Str>) -> PlatformOperation<Str> { operation }
+fn request_type(request: PlatformRequest<int>) -> PlatformRequest<int> { request }
+fn operation_type(operation: PlatformOperation<string>) -> PlatformOperation<string> { operation }
 fn error_type(error: PlatformError) -> PlatformError { error }
 "#,
     );

@@ -3,6 +3,6 @@ module Spec.Matrix.S1_1.B2.UseAliasBinding
 
 use std.errors as Prelude
 
-pub fn main() -> Int {
+pub fn main() -> int {
   0
 }

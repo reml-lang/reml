@@ -1,9 +1,9 @@
 module Spec.Matrix.S1_1.B4d.TraitDefaultMethod
 
 trait Show<T> {
-  fn show(value: T) -> Str = "ok"
+  fn show(value: T) -> string = "ok"
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

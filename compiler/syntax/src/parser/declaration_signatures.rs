@@ -12,11 +12,8 @@ type MethodPrefix = ((((bool, bool), Span), TypeAnnot), Ident);
 type SignatureParts<H> = (
     (
         (
-            (
-                ((H, (Vec<Ident>, Vec<WherePredicate>)), (Vec<Param>, bool)),
-                Option<TypeAnnot>,
-            ),
-            Option<EffectAnnotation>,
+            ((H, (Vec<Ident>, Vec<WherePredicate>)), (Vec<Param>, bool)),
+            Option<TypeAnnot>,
         ),
         Vec<WherePredicate>,
     ),
@@ -122,7 +119,6 @@ where
                 .ignore_then(type_parser.clone())
                 .or_not(),
         )
-        .then(effect_annotation.clone().or_not())
         .then(where_clause.clone())
         .then(effect_annotation.clone().or_not())
 }
@@ -195,7 +191,6 @@ fn make_function_signature(
 ) -> FunctionSignature {
     let (value, effect_after_where) = value;
     let (value, mut where_clause) = value;
-    let (value, effect_before_where) = value;
     let (value, ret_type) = value;
     let (value, params_varargs) = value;
     let (value, (generics, mut inline_bounds)) = value;
@@ -204,7 +199,7 @@ fn make_function_signature(
     let (value, qualified_name) = value;
     let ((is_async, is_unsafe), fn_span) = value;
     let (params, varargs) = params_varargs;
-    let effect = effect_after_where.or(effect_before_where);
+    let effect = effect_after_where;
     let signature_span = range_to_span(span);
     let is_qualified = qualified_name.segments.len() > 1;
     let name = qualified_name.to_ident();
@@ -234,7 +229,6 @@ fn make_method_signature(
 ) -> (TypeAnnot, FunctionSignature) {
     let (value, effect_after_where) = value;
     let (value, mut where_clause) = value;
-    let (value, effect_before_where) = value;
     let (value, ret_type) = value;
     let (value, params_varargs) = value;
     let (value, (generics, mut inline_bounds)) = value;
@@ -244,7 +238,7 @@ fn make_method_signature(
     let (value, receiver) = value;
     let ((is_async, is_unsafe), fn_span) = value;
     let (params, varargs) = params_varargs;
-    let effect = effect_after_where.or(effect_before_where);
+    let effect = effect_after_where;
     let signature_span = range_to_span(span);
     let signature = FunctionSignature {
         name,

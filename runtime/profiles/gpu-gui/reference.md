@@ -41,7 +41,7 @@ pub fn open(device: GpuDeviceInfo, limits: DeviceLimits)
 pub fn with_device<T>(device: GpuDeviceInfo, limits: DeviceLimits,
                      body: (&write GpuDevice) -> Result<T, GpuError>)
   -> Result<T, GpuError> !{gpu}
-pub fn submit(device: &mut GpuDevice, commands: CommandBuffer)
+pub fn submit(device: &write GpuDevice, commands: CommandBuffer)
   -> Result<Submission, GpuError> !{gpu}
 pub fn upload(device: &GpuDevice, values: &f32[*])
   -> Result<GpuBuffer<f32>, GpuError> !{gpu, panic}
@@ -52,7 +52,7 @@ pub fn download(device: &GpuDevice, buffer: &GpuBuffer<f32>)
 pub fn affine_into(device: &write GpuDevice, dst: &write GpuBuffer<f32>,
                    src: &GpuBuffer<f32>, scale: f32, offset: f32)
   -> Result<Submission, GpuError> !{gpu}
-pub fn wait(submission: &mut Submission, deadline: Deadline)
+pub fn wait(submission: &write Submission, deadline: Deadline)
   -> Result<(), GpuError> !{gpu}
 pub fn close(device: GpuDevice) -> Result<(), GpuError> !{gpu}
 ```
@@ -213,11 +213,11 @@ clipboardのエラーは `profile.gui.*` のcodeと、`reml-profile-gui` のprof
 デコーダーの操作と型は [`profile.media`](#profilemedia) を参照する。
 
 ```reml
-pub fn window(application: &mut Application, options: &WindowOptions)
+pub fn window(application: &write Application, options: &WindowOptions)
   -> Result<Window, GuiError> !{gui}
 pub fn events(application: &Application)
   -> Result<EventStream<GuiEvent>, GuiError> !{gui}
-pub fn dispatch(application: &mut Application, event: &GuiEvent)
+pub fn dispatch(application: &write Application, event: &GuiEvent)
   -> Result<(), GuiError> !{gui}
 pub fn notify(application: &Application, notification: &Notification)
   -> Result<(), GuiError> !{gui}
@@ -226,7 +226,7 @@ pub fn close(application: Application) -> Result<(), GuiError> !{gui}
 
 **所有権と終了:** 次の表は第1引数の所有権を示す。
 
-共有借用と可変借用は呼出中だけ有効であり、公開型に `&` または `&mut` を記す。可変借用の引数には `var` の束縛を渡せる。
+共有借用と可変借用は呼出中だけ有効であり、公開型に `&` または `&write` を記す。可変借用の引数には `var` の束縛を渡せる。
 
 | 操作 | 第1引数 | 所有権と終了条件 |
 | --- | --- | --- |
@@ -307,7 +307,7 @@ pub fn stop_game(window: &Window) -> Result<(), GuiError> !{gui}
 
 編集を反映したら `set_revision` で非負の本文版を設定する。保留中の要求は窓ごとに一つ。`resolve_close` は通知の窓 ID、世代、要求番号、本文版を照合し、回答を適用した場合に真を返す。古い回答や重複回答は偽。確認中に版が変わっていれば承認せず取り消す。利用者が保持するハンドルから確定済みの窓は操作できない。
 
-`with_frame(window) with |canvas| { … }` の本体は `&write Canvas` を受け取り `Result<T, GuiError>` を返す。呼び出し全体の戻り値は同じ型で、`gui` と本体の効果が必要。Canvas を返す、保存する、非同期処理で捕捉することはできない。`fill` は `PaintRect` の整数フィールド `x`、`y`、`width`、`height`、`argb` を読む。原点は左上、寸法は非負の論理座標、色は乗算前の32ビット ARGB。本体の成功時だけ命令列を提示する。失敗、取消、窓の世代や寸法の変化による失効時には提示しない。コールバックの実行中は C の描画先や所有表のロックを保持しない。
+`with_frame(window) <| |canvas| { … }` の本体は `&write Canvas` を受け取り `Result<T, GuiError>` を返す。呼び出し全体の戻り値は同じ型で、`gui` と本体の効果が必要。Canvas を返す、保存する、非同期処理で捕捉することはできない。`fill` は `PaintRect` の整数フィールド `x`、`y`、`width`、`height`、`argb` を読む。原点は左上、寸法は非負の論理座標、色は乗算前の32ビット ARGB。本体の成功時だけ命令列を提示する。失敗、取消、窓の世代や寸法の変化による失効時には提示しない。コールバックの実行中は C の描画先や所有表のロックを保持しない。
 
 最初の描画前に一度だけ `GuiRenderer.Cpu`、`Gpu`、`Auto` を指定できる。指定を省略した通常の窓は CPU。`GuiSelection.renderer` に実際の方式、`reason` に `requested`、`auto_gpu`、`gpu_unavailable` のいずれかを返す。明示した `Auto` だけが GPU 利用不能時に同じ実窓の CPU を選ぶ。権限拒否や運転中の喪失では切り替えない。描画には `gui` 権限が必要で、汎用 GPU 計算の `gpu` 権限は付与されない。描画機能を組み込まない構成では `ProviderMissing`。仮想提供元は実窓を作らない。
 
@@ -382,7 +382,7 @@ pub fn decoders(format: &MediaFormat)
   -> Result<List<MediaDecoderInfo>, MediaError> !{media}
 pub fn decoder(format: &MediaFormat, options: &DecoderOptions)
   -> Result<MediaDecoder, MediaError> !{media}
-pub fn decode(decoder: &mut MediaDecoder, input: &bytes)
+pub fn decode(decoder: &write MediaDecoder, input: &bytes)
   -> Result<List<MediaFrame>, MediaError> !{media}
 pub fn finish(decoder: MediaDecoder)
   -> Result<List<MediaFrame>, MediaError> !{media}

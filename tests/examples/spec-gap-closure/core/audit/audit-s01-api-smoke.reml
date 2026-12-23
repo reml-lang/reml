@@ -6,7 +6,7 @@ fn emit_audit(diag: Diagnostic, sink: AuditSink) -> Result<(), AuditError> !{aud
   std.system.audit.emit(diag, sink)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[audit-s01] start")
   let _ = println("[audit-s01] canonical emit requires Diagnostic and AuditSink")
   let _ = println("[audit-s01] end")

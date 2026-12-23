@@ -4,7 +4,7 @@ use builtin.std.system.runtime as Runtime
 use builtin.std.text as Text
 use builtin.std.text.bytes as Bytes
 
-fn main() -> Int {
+fn main() -> int {
   let payload = Text.utf8.encode("public-round-trip")
   match Runtime.plugin.invoke(
     "plugin.demo.runtime_smoke",

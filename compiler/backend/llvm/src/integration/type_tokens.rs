@@ -96,7 +96,10 @@ fn split_generic_type(token: &str) -> Option<(&str, &str)> {
 
 fn parse_reference_type(rest: &str) -> RemlType {
     let rest = rest.trim_start();
-    let (mutable, inner) = match rest.strip_prefix("mut") {
+    let (mutable, inner) = match rest
+        .strip_prefix("write")
+        .filter(|after| after.is_empty() || after.starts_with(char::is_whitespace))
+    {
         Some(after_mut) => (true, after_mut.trim_start()),
         None => (false, rest),
     };

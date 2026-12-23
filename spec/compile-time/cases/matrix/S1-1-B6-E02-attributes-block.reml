@@ -1,6 +1,6 @@
 module Spec.Matrix.S1_1.B6.AttributesBlock
 
 @inline
-fn add_one(x: Int) -> Int = { x + 1 }
+fn add_one(x: int) -> int = { x + 1 }
 
-fn main() -> Int = add_one(1)
+fn main() -> int = add_one(1)

@@ -1,2 +1,2 @@
 module helper
-pub fn answer() -> Int { 42 }
+pub fn answer() -> int { 42 }

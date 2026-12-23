@@ -33,11 +33,11 @@ fn ensure_functions_require_lazy_error_thunks_and_generic_results() {
     let source = r#"
 use std.errors as Errors
 
-fn checked(condition: Bool) -> Result<(), Str> {
+fn checked(condition: bool) -> Result<(), string> {
   Errors.ensure(condition, || "failed")
 }
 
-fn present(value: Option<Int>) -> Result<Int, Str> {
+fn present(value: Option<int>) -> Result<int, string> {
   Errors.ensure_not_null(value, || "missing")
 }
 "#;
@@ -49,7 +49,7 @@ fn ensure_rejects_an_eager_error_value() {
     let source = r#"
 use std.errors as Errors
 
-fn invalid(condition: Bool) -> Result<(), Str> {
+fn invalid(condition: bool) -> Result<(), string> {
   Errors.ensure(condition, "eager")
 }
 "#;

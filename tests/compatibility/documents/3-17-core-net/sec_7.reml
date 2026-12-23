@@ -2,9 +2,9 @@ pub type Url
 
 pub type NetError = {
   kind: NetErrorKind,
-  message: Str,
-  diagnostic_key: Str,
-  retryable: Bool,
+  message: string,
+  diagnostic_key: string,
+  retryable: bool,
   url: Option<Url>,
 }
 

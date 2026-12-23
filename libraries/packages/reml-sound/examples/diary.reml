@@ -54,7 +54,7 @@ fn command(event: Events.Notice) -> Action =
       else if key.characters == "c" || key.characters == "C" then Action.Cancel else Action.Idle
   | _ -> .Idle
 
-fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
+fn drive(s: &write AudioSession, win: &Window, events: &EventStream<GuiEvent>,
     automatic: bool) -> Result<int, GuiError> {
   if !automatic {
     let _ = try Low.select_renderer(win, GuiRenderer.Cpu)
@@ -66,7 +66,7 @@ fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
   loop {
     if dirty && !automatic {
       let snapshot = screen
-      try Low.with_frame(win) with |canvas| { draw(canvas, snapshot) }
+      try Low.with_frame(win) <| |canvas| { draw(canvas, snapshot) }
       dirty = false
     }
     var action = Action.Idle
@@ -115,8 +115,8 @@ fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
 }
 
 fn application(automatic: bool) -> int {
-  let result = Sound.with_input(Sound.mono()) with |s| {
-    let shown = Ui.input_window(s, "音日記", (480, 220), automatic) with |session, win, events| {
+  let result = Sound.with_input(Sound.mono()) <| |s| {
+    let shown = Ui.input_window(s, "音日記", (480, 220), automatic) <| |session, win, events| {
       drive(session, win, events, automatic)
     }
     match shown with

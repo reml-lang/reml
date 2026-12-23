@@ -2316,7 +2316,7 @@
           },
           "effects": {
             "effects": [
-              "mut"
+              "write"
             ],
             "openRow": null
           },

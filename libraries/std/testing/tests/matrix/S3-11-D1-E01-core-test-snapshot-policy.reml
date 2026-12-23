@@ -11,16 +11,16 @@ type TestErrorKind =
 
 type TestError = {
   kind: TestErrorKind,
-  message: Str,
+  message: string,
 }
 
 type SnapshotPolicy = {
-  mode: Str,
-  normalize: Bool,
-  max_bytes: Int,
+  mode: string,
+  normalize: bool,
+  max_bytes: int,
 }
 
-fn Test.assert_snapshot_with(policy: SnapshotPolicy, name: Str, value: Str) -> Result<(), TestError> =
+fn Test.assert_snapshot_with(policy: SnapshotPolicy, name: string, value: string) -> Result<(), TestError> =
   if policy.mode == "verify" && name == "std_tools_test_policy" && value == "alpha" then
     Ok(())
   else if policy.mode == "record" then
@@ -28,16 +28,16 @@ fn Test.assert_snapshot_with(policy: SnapshotPolicy, name: Str, value: Str) -> R
   else
     Err({ kind: SnapshotMismatch, message: "snapshot mismatch" })
 
-fn Test.assert_snapshot(name: Str, value: Str) -> Result<(), TestError> {
+fn Test.assert_snapshot(name: string, value: string) -> Result<(), TestError> {
   let policy = { mode: "verify", normalize: true, max_bytes: 1024 }
   Test.assert_snapshot_with(policy, name, value)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let record_policy = { mode: "record", normalize: true, max_bytes: 1024 }
   let _recorded = Test.assert_snapshot_with(record_policy, "std_tools_test_policy", "alpha")
   let verified = Test.assert_snapshot("std_tools_test_policy", "alpha")
   match verified with
-    Ok(_) -> 0
-    Err(_) -> 1
+    | Ok(_) -> 0
+    | Err(_) -> 1
 }

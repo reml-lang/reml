@@ -3,8 +3,8 @@ module Spec.Language.Chapter1.Attributes.CfgGate
 use std.errors
 
 // BNF: Attrs + AttrArgs（docs/spec/1-5-formal-grammar-bnf.md §0）
-fn select_message() -> Str {
-  var message: Str = "disabled"
+fn select_message() -> string {
+  var message: string = "disabled"
 
   @cfg(target: "cli")
   {
@@ -14,6 +14,6 @@ fn select_message() -> Str {
   message
 }
 
-fn main() -> Str {
+fn main() -> string {
   select_message()
 }

@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseLayoutProfile
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let profile: LayoutProfile = {
     indent_token: "<indent>",
     dedent_token: "<dedent>",

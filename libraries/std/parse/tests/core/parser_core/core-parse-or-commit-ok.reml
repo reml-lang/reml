@@ -4,15 +4,15 @@ use std.parse as Parse
 use std.errors
 
 // Chapter 2 §2.2: `or` + `commit` でバックトラック境界を制御
-fn signed_number() -> Parse.Parser<Int> {
+fn signed_number() -> Parse.Parser<int> {
   Parse.or(
     Parse.then(Parse.expect_symbol("+"), Parse.expect_int()),
     Parse.commit(Parse.expect_int())
   )
 }
 
-fn main() -> Str {
+fn main() -> string {
   match Parse.run(signed_number(), "+42") with
-    Ok(value) -> format("parsed=%d", [value])
-    Err(diag) -> diag.message
+    | Ok(value) -> format("parsed=%d", [value])
+    | Err(diag) -> diag.message
 }

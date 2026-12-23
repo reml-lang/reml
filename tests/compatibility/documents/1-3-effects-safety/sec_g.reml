@@ -1,4 +1,4 @@
-fn write(path: Str, bytes: List<UInt8>) -> Result<(), Error> = {
+fn write(path: string, bytes: List<u8>) -> Result<(), Error> = {
   let f = try File.open(path, "wb")
   try f.writeAll(bytes)
   defer f.close()

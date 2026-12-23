@@ -9,15 +9,15 @@ fn build_old_schema() -> Schema<Json> =
 fn build_new_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope#field=trace_id:string:required", |_builder| ())
 
-fn touch_required(before: Bool, after: Bool) -> Int =
+fn touch_required(before: bool, after: bool) -> int =
   0
 
-fn project_required(change: FieldChange<Json>) -> Int = {
+fn project_required(change: FieldChange<Json>) -> int = {
   let _: List<FieldAttribute> = change.attributes
   touch_required(change.previous.required, change.current.required)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let diff = Schema.diff(build_old_schema(), build_new_schema())
   match List.head(diff.modified) with
   | Some(change) -> project_required(change)

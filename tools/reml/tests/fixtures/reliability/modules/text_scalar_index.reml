@@ -1,13 +1,13 @@
 use std.text as Text
 use std.text.string as String
 
-fn seek_semicolon(source: Str, index: Int) -> Int {
+fn seek_semicolon(source: string, index: int) -> int {
   if index >= Text.len(source) then -1
   else if Text.char_at(source, index) == ';' then index
   else seek_semicolon(source, index + 1)
 }
 
-fn main() -> Int {
+fn main() -> int {
   if String.char_at("温;", 1) != ';' then 1
   else if seek_semicolon("温;", 0) != 1 then 2
   else if seek_semicolon("1 + 2 * 3;", 0) != 9 then 3

@@ -1,7 +1,7 @@
 type alias StreamMeta = {
-  consumed_bytes: Int,
-  resume_count: Int,
-  lag_nanos: Option<UInt64>,
-  buffer_fill_ratio: Option<Float32>,
-  memo_bytes: Option<Int>
+  consumed_bytes: int,
+  resume_count: int,
+  lag_nanos: Option<u64>,
+  buffer_fill_ratio: Option<f32>,
+  memo_bytes: Option<int>
 }

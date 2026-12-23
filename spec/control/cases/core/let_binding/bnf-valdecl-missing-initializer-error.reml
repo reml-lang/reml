@@ -4,8 +4,8 @@ use std.errors
 
 // BNF: ValDecl（docs/spec/1-5-formal-grammar-bnf.md §2）
 // `=` 以降を欠落させ、`parser.syntax.expected_tokens` を誘発する。
-let pending_value: Int
+let pending_value: int
 
-fn main() -> Int {
+fn main() -> int {
   pending_value
 }

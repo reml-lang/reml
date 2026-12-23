@@ -43,7 +43,7 @@ pub fn form(request: Request) -> Result<Map<string, List<string>>, InputError>
 pub fn require_one(fields: Map<string, List<string>>, name: string)
   -> Result<string, InputError>
 pub fn json_body(request: Request) -> Result<Json, InputError>
-pub fn read_body(request: &mut Request, limit: int)
+pub fn read_body(request: &write Request, limit: int)
   -> Result<bytes, ServiceError> !{io.async}
 pub fn serve(server: Server, router: Router, shutdown: Shutdown)
   -> Result<ServeReport, ServiceError> !{net, io.async}
@@ -270,15 +270,15 @@ closed または foreign handle を再利用してはならない。
 ```reml
 pub fn controller(options: ShutdownOptions)
   -> Result<ShutdownController, LifecycleError>
-pub fn mark_ready(controller: &mut ShutdownController)
-  -> Result<(), LifecycleError> !{mut}
+pub fn mark_ready(controller: &write ShutdownController)
+  -> Result<(), LifecycleError> !{write}
 pub fn readiness(controller: &ShutdownController) -> Readiness
 pub fn request_shutdown(
-  controller: &mut ShutdownController,
+  controller: &write ShutdownController,
   reason: ShutdownReason,
 ) -> Result<(), LifecycleError> !{io.async}
 pub fn begin_drain(
-  controller: &mut ShutdownController,
+  controller: &write ShutdownController,
   deadline: Deadline,
 ) -> Result<(), LifecycleError> !{io.async}
 pub fn await_stopped(controller: &ShutdownController)
@@ -291,12 +291,12 @@ pub fn events(supervisor: &Supervisor) -> AsyncStream<SupervisorEvent>
 pub fn restart(child: ChildSpec, strategy: RestartStrategy) -> ChildSpec
 pub fn supervisor(options: SupervisorOptions)
   -> Result<Supervisor, SupervisorError>
-pub fn start_child(supervisor: &mut Supervisor, child: ChildSpec)
+pub fn start_child(supervisor: &write Supervisor, child: ChildSpec)
   -> Result<ChildId, SupervisorError> !{io.async}
 pub fn status(supervisor: &Supervisor, child: ChildId)
   -> Result<ChildStatus, SupervisorError>
 pub fn stop_child(
-  supervisor: &mut Supervisor,
+  supervisor: &write Supervisor,
   child: ChildId,
   deadline: Deadline,
 ) -> Result<(), SupervisorError> !{io.async}

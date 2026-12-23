@@ -20,7 +20,7 @@ fn rhythm(bass: Music.Instrument, bell: Music.Instrument) -> Result<Music.Song, 
 }
 
 @requires_capability(id: "io.fs.read", stage: "stable")
-fn read(name: string) -> Result<Bytes, IoError> =
+fn read(name: string) -> Result<bytes, IoError> =
   IO.read_bytes(Paths.from_string(name), 4194304)
 
 fn instrument(pitch: int, pan: float, duration: int) -> Graph.Graph {

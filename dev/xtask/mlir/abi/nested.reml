@@ -1,4 +1,4 @@
-effect Gate : state { operation get : Int -> Int }
+effect Gate : state { operation get : int -> int }
 
 fn main() -> i64 {
   defer { let _ = std.io.println("入口") }

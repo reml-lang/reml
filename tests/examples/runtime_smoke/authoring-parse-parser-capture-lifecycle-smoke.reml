@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseParserCaptureLifecycle
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let suffix = Parse.string("!")
   let parser = Parse.and_then(Parse.string("x"), |_| suffix)
   let result = Parse.run(parser, "x!", Parse.run_config.default())

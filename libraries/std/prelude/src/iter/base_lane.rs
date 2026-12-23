@@ -305,7 +305,7 @@ impl<T> Iter<T> {
             };
         }
         read!(mem, "mem", as_bool);
-        read!(mutating, "mut", as_bool);
+        read!(mutating, "write", as_bool);
         read!(debug, "debug", as_bool);
         read!(async_pending, "async_pending", as_bool);
         read!(audit, "audit", as_bool);
@@ -1127,7 +1127,7 @@ impl EffectSet {
         self.record_time_calls(labels.time_calls);
     }
 
-    /// Whether the set includes a `mut` effect.
+    /// Whether the set includes a `write` effect.
     pub fn contains_mut(self) -> bool {
         self.bits & Self::MUT_BIT != 0
     }

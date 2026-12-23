@@ -171,7 +171,7 @@ fn module_origin_diagnostics_distinguish_redundant_colons_from_import_origins() 
 
 #[test]
 fn path_roles_keep_separator_spans_and_profile_provenance() {
-    let source = "use ::std.text\nfn value_member(value) = value.member\nfn static_item() = Type::item\nfn layout() = type(MemoryLayout<Int>).size\nfn witness() = via(Show for Int)::show\nfn legacy(value: <Int as Show>::Output) = value";
+    let source = "use ::std.text\nfn value_member(value) = value.member\nfn static_item() = Type::item\nfn layout() = type(MemoryLayout<int>).size\nfn witness() = via(Show for int)::show\nfn legacy(value: <int as Show>::Output) = value";
     let result = ParserDriver::parse(source);
     assert_eq!(result.diagnostics.len(), 2, "{:?}", result.diagnostics);
     assert_eq!(
@@ -239,7 +239,7 @@ fn path_roles_keep_separator_spans_and_profile_provenance() {
 
 #[test]
 fn canonical_path_ids_and_supported_migration_alias_ids_exist() {
-    let source = "use root.app\nuse builtin.std\nuse package(Left).api\nuse ::legacy.path\nuse implicit.path\nfn value(x) = x.member\nfn static_item() = Type::item\nfn layout() = type(MemoryLayout<Int>)::size\nfn witness() = via(Show for Int)::show\nfn legacy(value: <Int as Show>::Output) = value";
+    let source = "use root.app\nuse builtin.std\nuse package(Left).api\nuse ::legacy.path\nuse implicit.path\nfn value(x) = x.member\nfn static_item() = Type::item\nfn layout() = type(MemoryLayout<int>)::size\nfn witness() = via(Show for int)::show\nfn legacy(value: <int as Show>::Output) = value";
     let result = ParserDriver::parse(source);
     let profile = CanonicalProfileAdapter::for_consumer(CanonicalProfileConsumer::Parser);
 
@@ -289,8 +289,8 @@ fn canonical_path_ids_and_supported_migration_alias_ids_exist() {
 #[test]
 fn old_type_owner_separator_has_a_precise_fix_and_keeps_witness_and_effect_separators() {
     let source = concat!(
-        "fn layout() = type(MemoryLayout<Int>) /* keep */ ::size\n",
-        "fn invoke() = via(Show for Int)::show\n",
+        "fn layout() = type(MemoryLayout<int>) /* keep */ ::size\n",
+        "fn invoke() = via(Show for int)::show\n",
         "fn perform_op() = perform State::get()\n",
     );
     let parsed = ParserDriver::parse(source);
@@ -323,7 +323,7 @@ fn old_ordinary_separator_is_rejected_in_expressions_types_patterns_and_interpol
     let source = concat!(
         "fn read(value: Example::Token) = Example /* keep */ :: Number(value)\n",
         "fn pick(value) = match value with | Example::Number(n) -> n | _ -> 0\n",
-        "fn invoke() = via(Show for Int)::show(1)\n",
+        "fn invoke() = via(Show for int)::show(1)\n",
         "fn perform_op() = perform Example.Counter::next(Option::Some(1))\n",
         "fn template() = \"{ Option::Some(1) }\"\n",
     );
@@ -358,7 +358,7 @@ fn old_ordinary_separator_is_rejected_in_expressions_types_patterns_and_interpol
 
 #[test]
 fn implicit_imports_are_rejected_independently_of_associated_type_projections() {
-    let source = "use legacy.path\nfn legacy(value: <Int as Show>::Output) = value";
+    let source = "use legacy.path\nfn legacy(value: <int as Show>::Output) = value";
     let parsed = ParserDriver::parse(source);
     let profile = CanonicalProfileAdapter::for_consumer(CanonicalProfileConsumer::Parser);
     let compatibility_ids = parsed

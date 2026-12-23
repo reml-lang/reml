@@ -190,7 +190,7 @@ fn sleep(duration: Duration, cancellation: std.concurrency.Cancellation) -> Resu
 fn sleep_until(deadline: std.concurrency.Deadline, cancellation: std.concurrency.Cancellation) -> Result<(), std.concurrency.AsyncError> !{time, io.async}
 fn timer(interval: Duration) -> Result<Timer, TimeError> effect {time}
 fn testing.fake_clock(start: Instant) -> Result<std.testing.fixture.FakeClock, TimeError>
-fn testing.advance(clock: std.testing.fixture.FakeClock, duration: Duration) -> Result<(), TimeError> effect {mut}
+fn testing.advance(clock: std.testing.fixture.FakeClock, duration: Duration) -> Result<(), TimeError> effect {write}
 ```
 
 | 時計取得API | 提供元と返却型 |

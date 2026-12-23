@@ -17,7 +17,7 @@ fn left_nested_patch() -> Patch<Json> =
     Schema.replace_field_type("trace_id", "String"),
   )
 
-fn main() -> Int {
+fn main() -> int {
   let original = build_schema()
   let patched = Schema.apply_patch(original, left_nested_patch())
   let diff = Schema.diff(build_schema(), patched)

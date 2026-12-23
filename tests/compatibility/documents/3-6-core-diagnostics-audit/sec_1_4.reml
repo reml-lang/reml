@@ -12,4 +12,4 @@ pub enum DiagnosticDomain =
   | Plugin
   | Cli
   | Lsp
-  | Other(Str)
+  | Other(string)

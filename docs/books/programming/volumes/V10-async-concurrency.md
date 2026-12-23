@@ -237,7 +237,7 @@ fn main() -> int {
 }
 ```
 
-`spawn`が要求するのはFutureであり、Intそのものではありません。現行フロントエンドは`type.mismatch`で拒否します。このエラーは初心者の書き間違いに見えますが、重要な意味を持ちます。判断の要点は「値と未完了計算を型で分離すれば、すでに計算済みの値をschedulerへ渡したと誤解することを防げる」です。
+`spawn`が要求するのはFutureであり、intそのものではありません。現行フロントエンドは`type.mismatch`で拒否します。このエラーは初心者の書き間違いに見えますが、重要な意味を持ちます。判断の要点は「値と未完了計算を型で分離すれば、すでに計算済みの値をschedulerへ渡したと誤解することを防げる」です。
 
 #### 対照例を作る
 
@@ -909,7 +909,7 @@ fn main() -> int {
 }
 ```
 
-capacityはIntでありStrではないため`type.mismatch`になります。型がIntでも負数や過大値を許すとは限らず、ドメイン妥当性検査は別に必要です。この境界では、0をrendezvousとして扱うか拒否するか、メモリ予算から上限をどう決めるかもAPI契約に含めます。
+capacityはintでありstringではないため`type.mismatch`になります。型がintでも負数や過大値を許すとは限らず、ドメイン妥当性検査は別に必要です。この境界では、0をrendezvousとして扱うか拒否するか、メモリ予算から上限をどう決めるかもAPI契約に含めます。
 
 #### 失敗から逆算する
 
@@ -1728,7 +1728,7 @@ attackerがcancel直前まで高コストな処理を進めさせるslow request
 
 ### 18.2 フロントエンド registryを読む
 
-Reml 現行フロントエンドのconcurrency registryは、module パス、値名前、schemeを登録します。これはソースコードがどの名前を解決し、どの型へ推論されるかの所有者です。Future.mapの型変数、TaskScope.spawnがFutureを要求すること、channel capacityがIntであることはここから検証できます。
+Reml 現行フロントエンドのconcurrency registryは、module パス、値名前、schemeを登録します。これはソースコードがどの名前を解決し、どの型へ推論されるかの所有者です。Future.mapの型変数、TaskScope.spawnがFutureを要求すること、channel capacityがintであることはここから検証できます。
 
 一方registry entryはruntime 操作の存在を保証しません。公開検査が通って実行が操作未解決になるのはこの境界です。読者は「型検査実装済み」と「実行実装済み」を別列で一覧します。
 
@@ -1746,7 +1746,7 @@ Reml 現行フロントエンドのconcurrency registryは、module パス、値
 
 固定パイプライン報告は、特定のsampleをフロントエンド、MIR、backend、runtime staticlib、リンク、実行まで通した証拠です。「再現コマンド、成果物、終了値があり、単なる設計文書より強い」という関係を押さえてください。ただし、sampleが通らない分岐、エラーパス、callback、generic型までは証明しません。
 
-この境界では「actor spawn 報告ではcallback pointerを評価せずdummy definitionからopaque ハンドルを返すと明記される」と説明できます。この限定を落として「actor callbackが実行できる」と要約すれば誤りになります。ask 報告でもsynchronous Int round tripを仕様のFuture reply全体へ拡大しません。この境界では「報告書の現行契約と乖離欄を読む」と説明できます。
+この境界では「actor spawn 報告ではcallback pointerを評価せずdummy definitionからopaque ハンドルを返すと明記される」と説明できます。この限定を落として「actor callbackが実行できる」と要約すれば誤りになります。ask 報告でもsynchronous int round tripを仕様のFuture reply全体へ拡大しません。この境界では「報告書の現行契約と乖離欄を読む」と説明できます。
 
 #### 失敗から逆算する
 
@@ -1886,7 +1886,7 @@ fn main() -> int {
 }
 ```
 
-現行フロントエンドは、期間を受け取る位置に Int を渡す例を `type.mismatch` で拒否します。判断の要点は「単位付き期間を要求することで、milliseconds か seconds かという曖昧さを減らす」です。期限 API と組み合わせるときも、wall-clock タイムスタンプと期間を混同しません。
+現行フロントエンドは、期間を受け取る位置に int を渡す例を `type.mismatch` で拒否します。判断の要点は「単位付き期間を要求することで、milliseconds か seconds かという曖昧さを減らす」です。期限 API と組み合わせるときも、wall-clock タイムスタンプと期間を混同しません。
 
 compile-fail教材では診断コードを主オラクルにし、全文メッセージへ過度に依存しません。表現改善で文面が変わっても意味境界は維持できます。ソース範囲が引数位置を指すかはreader 査読で確認します。
 

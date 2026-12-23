@@ -24,8 +24,8 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn signal_and_int_have_the_same_type_identity() {
     let report = check(
         r#"
-fn to_signal(value: Int) -> Signal { value }
-fn to_int(value: Signal) -> Int { value }
+fn to_signal(value: int) -> Signal { value }
+fn to_int(value: Signal) -> int { value }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -40,7 +40,7 @@ fn signal_types_are_nongeneric() {
         "SignalError",
         "SignalErrorKind",
     ] {
-        let source = format!("fn bad(value: {name}<Int>) -> Int {{ 0 }}");
+        let source = format!("fn bad(value: {name}<int>) -> int {{ 0 }}");
         let report = check(&source);
         assert!(
             codes(&report).contains(&"type.generic_arity_mismatch"),
@@ -59,18 +59,18 @@ fn make_info(signal: Signal, sender: Option<ProcessId>) -> SignalInfo {
 }
 fn info_signal(value: SignalInfo) -> Signal { value.signal }
 fn info_sender(value: SignalInfo) -> Option<ProcessId> { value.sender }
-fn make_detail(info: SignalInfo, timestamp: Option<Timestamp>, payload: Option<Json>, source_pid: Option<ProcessId>, raw_code: Option<Int>) -> SignalDetail {
+fn make_detail(info: SignalInfo, timestamp: Option<Timestamp>, payload: Option<Json>, source_pid: Option<ProcessId>, raw_code: Option<int>) -> SignalDetail {
   { info: info, timestamp: timestamp, payload: payload, source_pid: source_pid, raw_code: raw_code }
 }
 fn detail_payload(value: SignalDetail) -> Option<Json> { value.payload }
-fn detail_raw_code(value: SignalDetail) -> Option<Int> { value.raw_code }
+fn detail_raw_code(value: SignalDetail) -> Option<int> { value.raw_code }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn bad(value: SignalInfo) !{mut} { value.sender =  value.sender }",
-        "fn bad(value: SignalDetail) !{mut} { value.payload =  value.payload }",
+        "fn bad(value: SignalInfo) !{write} { value.sender =  value.sender }",
+        "fn bad(value: SignalDetail) !{write} { value.payload =  value.payload }",
     ] {
         let report = check(source);
         assert!(
@@ -86,7 +86,7 @@ fn signal_error_exposes_fields_but_rejects_structural_literals() {
     let projection = check(
         r#"
 fn error_kind(value: SignalError) -> SignalErrorKind { value.kind }
-fn error_message(value: SignalError) -> Str { value.message }
+fn error_message(value: SignalError) -> string { value.message }
 "#,
     );
     assert!(
@@ -96,7 +96,7 @@ fn error_message(value: SignalError) -> Str { value.message }
     );
 
     let raw = check(
-        "fn bad(message: Str) -> SignalError { { kind: SignalErrorKind.Unsupported, message: message } }",
+        "fn bad(message: string) -> SignalError { { kind: SignalErrorKind.Unsupported, message: message } }",
     );
     assert!(
         codes(&raw).contains(&"type.mismatch"),

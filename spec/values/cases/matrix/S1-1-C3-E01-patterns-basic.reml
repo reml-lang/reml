@@ -2,20 +2,20 @@ module Spec.Matrix.S1_1.C3.PatternsBasic
 
 use std.errors
 
-type Point = { x: Int, y: Int }
+type Point = { x: int, y: int }
 
-fn sum_pair(value: Option<(Int, Int)>) -> Int {
+fn sum_pair(value: Option<(int, int)>) -> int {
   match value with
-    Some((left, right)) -> left + right
-    Option.None -> 0
+    | Some((left, right)) -> left + right
+    | Option.None -> 0
 }
 
-fn sum_point(point: Point) -> Int {
+fn sum_point(point: Point) -> int {
   match point with
-    { x, y } -> x + y
+    | { x, y } -> x + y
 }
 
-fn main() -> Int {
+fn main() -> int {
   let pair = Some((2, 3))
   let point = { x : 4, y : 5 }
   sum_pair(pair) + sum_point(point)

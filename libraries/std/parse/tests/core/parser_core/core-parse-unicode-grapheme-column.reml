@@ -7,6 +7,6 @@ use std.errors
 //
 // 期待: 失敗箇所は `)`（右項欠落）で、highlight と location.column が崩れない。
 
-fn main() -> Int {
+fn main() -> int {
   ("👩‍💻" +)
 }

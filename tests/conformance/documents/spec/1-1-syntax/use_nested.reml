@@ -2,7 +2,7 @@ module Docs.Spec.Syntax.Examples
 
 use std.collections.{list.{singleton as one, is_empty}, list as List}
 
-fn main() -> Int {
+fn main() -> int {
   let values = one(42)
   if !is_empty(values) {
     match List.pop_front(values) with

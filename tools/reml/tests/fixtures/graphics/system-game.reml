@@ -79,7 +79,7 @@ fn play(child: Window, stream: EventStream<GuiEvent>, automatic: bool) -> Result
       }
     }
     if frame.draw {
-      let _ = try Gui.with_frame(child) with |canvas| { draw(canvas, x, score, paused) }
+      let _ = try Gui.with_frame(child) <| |canvas| { draw(canvas, x, score, paused) }
       frames += 1
       if automatic && paused {
         if score != 0 || frame.running then return Ok(31)

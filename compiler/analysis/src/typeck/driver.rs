@@ -90,6 +90,7 @@ mod returned_callable_effects;
 use returned_callable_effects::{
     ReturnedCallableImports, ReturnedCallableSummary, ReturnedCallables,
 };
+mod removed_type_names;
 mod resume_flow;
 mod retained_callbacks;
 mod route_callbacks;
@@ -3523,6 +3524,7 @@ impl TypecheckDriver {
             trait_solver_telemetry.cache_hits,
         );
 
+        removed_type_names::check(module, &mut violations);
         let status = if violations.iter().all(TypecheckViolation::is_warning) {
             TypecheckStatus::Success
         } else {
@@ -6641,7 +6643,7 @@ fn register_io_resource_trait_impls(
     env.insert_with_surface(
         "reml_std_io_buffered_with_reader_v2",
         Scheme::simple(Type::builtin(BuiltinType::Unknown))
-            .with_effects(["io", "mut"])
+            .with_effects(["io", "write"])
             .with_allocation_summary(reml_mir::MirAllocationSummary::MayAlloc),
         SurfaceMetadata::stdlib(
             "std.io",
@@ -6707,7 +6709,7 @@ fn register_io_resource_trait_impls(
                     Type::app("Result", vec![result, Type::app("IoError", Vec::new())]),
                 ))
                 .with_effects(
-                    ["io", "mut"]
+                    ["io", "write"]
                         .into_iter()
                         .chain((method == "read").then_some("panic")),
                 )
@@ -6794,7 +6796,7 @@ fn register_io_resource_trait_impls(
                     Type::app("Result", vec![result, Type::app("IoError", Vec::new())]),
                 ))
                 .with_effects(
-                    ["io", "mut"]
+                    ["io", "write"]
                         .into_iter()
                         .chain((method == "read").then_some("panic")),
                 )
@@ -10612,8 +10614,8 @@ fn standard_io_effect_decl() -> &'static EffectDecl {
 @effect_realm("runtime.io")
 effect Io : io {
   operation open : (Path, IoOpenMode) -> Result<IoHandle, IoError>
-  operation read : (IoHandle, Int) -> Result<Bytes, IoError>
-  operation write : (IoHandle, Bytes) -> Result<Int, IoError>
+  operation read : (IoHandle, int) -> Result<bytes, IoError>
+  operation write : (IoHandle, bytes) -> Result<int, IoError>
   operation flush : IoHandle -> Result<Unit, IoError>
   operation close : IoHandle -> Result<Unit, IoError>
   operation log : IoLogEvent -> Result<Unit, Diagnostic>
@@ -14969,11 +14971,7 @@ fn bind_pattern_to_env_inner(
         PatternKind::Var(ident) => {
             env.insert_with_flags(ident.name.clone(), scheme.clone(), mutable, false);
         }
-        PatternKind::Binding {
-            name,
-            pattern,
-            via_at: _,
-        } => {
+        PatternKind::Binding { name, pattern } => {
             env.insert_with_flags(name.name.clone(), scheme.clone(), mutable, false);
             bind_pattern_to_env_inner(pattern, scheme, env, var_gen, mutable);
         }
@@ -15433,11 +15431,9 @@ fn lower_typed_pattern(
         PatternKind::Binding {
             name,
             pattern: inner,
-            via_at,
         } => TypedPatternKind::Binding {
             name: name.name.clone(),
             pattern: Box::new(lower_typed_pattern(inner, env, target)),
-            via_at: *via_at,
         },
         PatternKind::Or { variants } => TypedPatternKind::Or {
             variants: variants
@@ -18167,43 +18163,28 @@ impl<'a> TypeAliasResolver<'a> {
         }
     }
 
-    fn record_primitive_reference(
-        &self,
-        name: &Ident,
-        generics: Option<&HashMap<String, TypeVariable>>,
-        alias_args: Option<&HashMap<String, Type>>,
-    ) {
+    fn record_primitive_reference(&self, name: &Ident) {
         if !self.source_annotation
             || !self.stack.is_empty()
             || !self.env.has_editor_type_references()
         {
             return;
         }
-        let legacy =
-            reml_contracts::canonical_language_profile::builtin_type_source_name(&name.name);
-        let Some(canonical) = legacy.or_else(|| {
-            let profile = crate::canonical_profile::CanonicalProfileAdapter::for_consumer(
-                crate::canonical_profile::CanonicalProfileConsumer::Typeck,
-            )
-            .profile();
-            profile.entries.iter().find_map(|entry| {
-                (entry.role
-                    == reml_contracts::canonical_language_profile::SemanticRole::BuiltinTypeName
-                    && entry.canonical_spelling == name.name)
-                    .then_some(entry.canonical_spelling.as_str())
-            })
+        let profile = crate::canonical_profile::CanonicalProfileAdapter::for_consumer(
+            crate::canonical_profile::CanonicalProfileConsumer::Typeck,
+        )
+        .profile();
+        let Some(canonical) = profile.entries.iter().find_map(|entry| {
+            (entry.role == reml_contracts::canonical_language_profile::SemanticRole::BuiltinTypeName
+                && entry.canonical_spelling == name.name)
+                .then_some(entry.canonical_spelling.as_str())
         }) else {
             return;
         };
-        let can_replace = legacy.is_some()
-            && !generics.is_some_and(|bindings| bindings.contains_key(canonical))
-            && !alias_args.is_some_and(|bindings| bindings.contains_key(canonical))
-            && self.lookup_decl(canonical).is_none();
         self.env
             .record_editor_primitive_reference(super::env::EditorPrimitiveReference {
                 span: name.span,
                 canonical,
-                can_replace,
             });
     }
 
@@ -18413,7 +18394,7 @@ fn type_from_annotation_kind_with_generics(
                 return Some(bound.clone());
             }
             if let Some(builtin) = builtin_annotation_type(&name.name) {
-                resolver.record_primitive_reference(name, generics, alias_args);
+                resolver.record_primitive_reference(name);
                 return Some(Type::builtin(builtin));
             }
             if let Some(map) = alias_args {
@@ -18433,7 +18414,7 @@ fn type_from_annotation_kind_with_generics(
             if let Some(builtin) =
                 crate::primitive_names::builtin_label(&name.name).and_then(builtin_annotation_type)
             {
-                resolver.record_primitive_reference(name, generics, alias_args);
+                resolver.record_primitive_reference(name);
                 return Some(Type::builtin(builtin));
             }
             resolver.report_unresolved(name.span, name.name.as_str());
@@ -18666,7 +18647,7 @@ fn type_from_annotation_kind_with_generics(
                 resolver.violations.push(TypecheckViolation::record_field_error(
                     span,
                     CODE,
-                    "`T[]` と `[T]` は借用の対象に使います。借用スライスは `&T[]` または `&mut T[]`、固定長配列は `T[N]`、伸縮可能な Buffer は `T[*]`、リストは `List<T>` と書きます。".into(),
+                    "`T[]` と `[T]` は借用の対象に使います。借用スライスは `&T[]` または `&write T[]`、固定長配列は `T[N]`、伸縮可能な Buffer は `T[*]`、リストは `List<T>` と書きます。".into(),
                 ));
             }
             None
@@ -20494,7 +20475,7 @@ fn declared_effect_names(effect: &Option<EffectAnnotation>) -> Vec<String> {
     let mut effects: Vec<_> = effect
         .iter()
         .flat_map(|annotation| annotation.tags.iter())
-        .map(|tag| normalize_annotation_effect_tag_name(tag.name.as_str()))
+        .map(|tag| normalize_effect_tag_name(tag.name.as_str()))
         .collect();
     reml_analysis_model::effect_row::canonicalize_effect_row(&mut effects);
     effects
@@ -20520,21 +20501,17 @@ fn effect_has_native(effect: &Option<EffectAnnotation>) -> bool {
 
 /// Checks whether the effect annotation contains the given tag.
 fn effect_has_tag(effect: &Option<EffectAnnotation>, tag: &str) -> bool {
-    let expected = normalize_annotation_effect_tag_name(tag);
+    let expected = normalize_effect_tag_name(tag);
     match effect {
         Some(annotation) => annotation
             .tags
             .iter()
-            .any(|entry| normalize_annotation_effect_tag_name(entry.name.as_str()) == expected),
+            .any(|entry| normalize_effect_tag_name(entry.name.as_str()) == expected),
         None => false,
     }
 }
 
-pub(super) fn normalize_annotation_effect_tag_name(tag: &str) -> String {
-    normalize_effect_tag_name(if tag == "write" { "mut" } else { tag })
-}
-
-fn normalize_effect_tag_name(tag: &str) -> String {
+pub(super) fn normalize_effect_tag_name(tag: &str) -> String {
     tag.trim().to_ascii_lowercase().replace('_', ".")
 }
 
@@ -26663,7 +26640,7 @@ fn collect_function_effect_facts_for_body(
 ) -> FunctionEffectFacts {
     let mut facts = FunctionEffectFacts::default();
     if let Some(span) = observable_assignment_span(body) {
-        facts.record_effect("mut", span);
+        facts.record_effect("write", span);
     }
     let captured_perform_sites = collect_typed_captured_perform_sites(body, effect_declarations);
     let (local_references, local_value_sources, returned_callables, enclosing_expressions) =
@@ -27265,7 +27242,7 @@ fn schedule_effect_lambda<'a>(
         .push(call_span);
     if invoked.insert(body.span) {
         if let Some(span) = observable_assignment_span(body) {
-            facts.record_effect("mut", span);
+            facts.record_effect("write", span);
         }
         pending.push(body);
     }

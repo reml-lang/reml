@@ -4,6 +4,6 @@ effect Console : io {
   operation log
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

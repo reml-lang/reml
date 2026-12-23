@@ -10,34 +10,34 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Diagnostic = { message: Str }
+type alias Diagnostic = { message: string }
 
-type alias Uuid = Str
+type alias Uuid = string
 
 type alias Timestamp = {
-  seconds: Int64,
-  nanos: Int32
+  seconds: i64,
+  nanos: i32
 }
 
 type alias Duration = {
-  seconds: Int64,
-  nanos: Int32
+  seconds: i64,
+  nanos: i32
 }
 
-type alias AuditSink = Str
+type alias AuditSink = string
 
 type MetricValue =
-  | FloatValue(Float)
-  | IntValue(Int)
+  | FloatValue(float)
+  | IntValue(int)
   | DurationValue(Duration)
   | TimestampValue(Timestamp)
 
 type alias MetricPoint = {
-  name: Str,
+  name: string,
   value: MetricValue,
   timestamp: Timestamp,
-  tags: Map<Str, Str>,
-  audit_id: Option<Str>
+  tags: Map<string, string>,
+  audit_id: Option<string>
 }
 
 trait IntoMetricValue<T> {
@@ -47,7 +47,7 @@ trait IntoMetricValue<T> {
 fn into_metric_value<T: IntoMetricValue>(value: T) -> MetricValue =
   FloatValue(0.0)
 
-fn metric_point<T: IntoMetricValue>(name: Str, value: T) -> MetricPoint =
+fn metric_point<T: IntoMetricValue>(name: string, value: T) -> MetricPoint =
   {
     name: name,
     value: into_metric_value(value),
@@ -56,7 +56,7 @@ fn metric_point<T: IntoMetricValue>(name: Str, value: T) -> MetricPoint =
     audit_id: None
   }
 
-fn attach_audit(mp: MetricPoint, audit_id: Option<Str>) -> MetricPoint =
+fn attach_audit(mp: MetricPoint, audit_id: Option<string>) -> MetricPoint =
   mp
 
 fn emit_metric(mp: MetricPoint, sink: AuditSink) -> Result<(), Diagnostic> =

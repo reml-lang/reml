@@ -3,27 +3,27 @@ module Runtime.Smoke.StdCanonicalNetAudit
 use std.system.runtime as Runtime
 
 fn reml_runtime_net_http_request_audit(
-  url: Str,
-  method: Str,
-  request_bytes: Int,
-  elapsed_ms: Int
-) -> Int
+  url: string,
+  method: string,
+  request_bytes: int,
+  elapsed_ms: int
+) -> int
 fn reml_runtime_net_http_response_audit(
-  url: Str,
-  status: Int,
-  response_bytes: Int,
-  elapsed_ms: Int
-) -> Int
+  url: string,
+  status: int,
+  response_bytes: int,
+  elapsed_ms: int
+) -> int
 fn reml_runtime_net_udp_send_audit(
-  peer: Str,
-  request_bytes: Int,
-  elapsed_ms: Int
-) -> Int
+  peer: string,
+  request_bytes: int,
+  elapsed_ms: int
+) -> int
 fn reml_runtime_net_udp_receive_audit(
-  peer: Str,
-  response_bytes: Int,
-  elapsed_ms: Int
-) -> Int
+  peer: string,
+  response_bytes: int,
+  elapsed_ms: int
+) -> int
 
 fn verify_gate30(
   id: CapabilityId,
@@ -33,7 +33,7 @@ fn verify_gate30(
   Runtime.verify_capability_stage(id, requirement)
 }
 
-fn emit_gate30_http_request() -> Int {
+fn emit_gate30_http_request() -> int {
   reml_runtime_net_http_request_audit(
     "https://example.com/health",
     "GET",
@@ -42,7 +42,7 @@ fn emit_gate30_http_request() -> Int {
   )
 }
 
-fn emit_gate30_http_response() -> Int {
+fn emit_gate30_http_response() -> int {
   reml_runtime_net_http_response_audit(
     "https://example.com/health",
     200,
@@ -51,15 +51,15 @@ fn emit_gate30_http_response() -> Int {
   )
 }
 
-fn emit_gate30_udp_send() -> Int {
+fn emit_gate30_udp_send() -> int {
   reml_runtime_net_udp_send_audit("127.0.0.1:9000", 4, 3)
 }
 
-fn emit_previous_revision1_udp_receive() -> Int {
+fn emit_previous_revision1_udp_receive() -> int {
   reml_runtime_net_udp_receive_audit("127.0.0.1:9001", 8, 5)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = verify_gate30("net.http.client", AtLeast(Stable))
   let _ = verify_gate30("net.udp.send", AtLeast(Beta))
   let _ = verify_gate30("net.udp.receive", AtLeast(Beta))

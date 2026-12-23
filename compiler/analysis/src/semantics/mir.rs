@@ -1392,15 +1392,12 @@ impl TryFrom<&MirPattern> for SharedPattern {
                     args: project_patterns(args)?,
                 })
             }
-            MirPatternKind::Binding {
-                name,
-                pattern,
-                via_at,
-            } => SharedPatternKind::Tagged(SharedTaggedPatternKind::Binding {
-                name: name.clone(),
-                pattern: Box::new(SharedPattern::try_from(pattern.as_ref())?),
-                via_at: *via_at,
-            }),
+            MirPatternKind::Binding { name, pattern } => {
+                SharedPatternKind::Tagged(SharedTaggedPatternKind::Binding {
+                    name: name.clone(),
+                    pattern: Box::new(SharedPattern::try_from(pattern.as_ref())?),
+                })
+            }
             MirPatternKind::Or { variants } => {
                 SharedPatternKind::Tagged(SharedTaggedPatternKind::Or {
                     variants: project_patterns(variants)?,
@@ -2191,14 +2188,9 @@ fn mir_pattern_from_shared(shared: SharedPattern) -> MirPattern {
                 name,
                 args: args.into_iter().map(mir_pattern_from_shared).collect(),
             },
-            SharedTaggedPatternKind::Binding {
-                name,
-                pattern,
-                via_at,
-            } => MirPatternKind::Binding {
+            SharedTaggedPatternKind::Binding { name, pattern } => MirPatternKind::Binding {
                 name,
                 pattern: Box::new(mir_pattern_from_shared(*pattern)),
-                via_at,
             },
             SharedTaggedPatternKind::Or { variants } => MirPatternKind::Or {
                 variants: variants.into_iter().map(mir_pattern_from_shared).collect(),
@@ -2308,8 +2300,6 @@ pub enum MirPatternKind {
         name: String,
         /// The nested pattern.
         pattern: Box<MirPattern>,
-        /// Whether this uses `@` notation.
-        via_at: bool,
     },
     /// An or-pattern.
     Or {
@@ -3108,7 +3098,7 @@ impl MirExprBuilder {
             },
             typed::TypedExprKind::FieldAccess { target, field } => {
                 let target_type = target.ty.trim_start_matches('&').trim_start();
-                let target_type = target_type.strip_prefix("mut ").unwrap_or(target_type).trim_start();
+                let target_type = target_type.strip_prefix("write ").unwrap_or(target_type).trim_start();
                 let id = self.lower_expr(target);
                 if field.name == "len" && target_type.starts_with('[') && target_type.ends_with(']') {
                     MirExprKind::ArrayLength { target: id }
@@ -4358,14 +4348,9 @@ fn lower_pattern(pattern: &typed::TypedPattern) -> MirPattern {
             name: name.clone(),
             args: args.iter().map(lower_pattern).collect(),
         },
-        typed::TypedPatternKind::Binding {
-            name,
-            pattern,
-            via_at,
-        } => MirPatternKind::Binding {
+        typed::TypedPatternKind::Binding { name, pattern } => MirPatternKind::Binding {
             name: name.clone(),
             pattern: Box::new(lower_pattern(pattern)),
-            via_at: *via_at,
         },
         typed::TypedPatternKind::Or { variants } => MirPatternKind::Or {
             variants: variants.iter().map(lower_pattern).collect(),
@@ -4518,18 +4503,10 @@ fn lower_pattern_for_lowering(pattern: &typed::TypedPattern) -> PatternLowering 
             always_matches: false,
             children: args.iter().map(lower_pattern_for_lowering).collect(),
         },
-        typed::TypedPatternKind::Binding {
-            name,
-            pattern,
-            via_at,
-        } => {
+        typed::TypedPatternKind::Binding { name, pattern } => {
             let child = lower_pattern_for_lowering(pattern);
             PatternLowering {
-                label: if *via_at {
-                    format!("binding(@ {})", name)
-                } else {
-                    format!("binding(as {})", name)
-                },
+                label: format!("binding(as {})", name),
                 miss_on_none: child.miss_on_none,
                 always_matches: child.always_matches,
                 children: vec![child],

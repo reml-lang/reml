@@ -19,7 +19,7 @@ fn three_functions_in_the_canonical_io_namespace_typecheck() {
 use std.io.stream as Stream
 use std.io.fs as Fs
 
-fn copy<R: Reader, W: Writer>(reader: R, writer: W) -> Result<UInt, IoError> !{io, io_blocking} {
+fn copy<R: Reader, W: Writer>(reader: R, writer: W) -> Result<uint, IoError> !{io, io_blocking} {
   std.io.stream.copy(reader, writer)
 }
 
@@ -33,7 +33,7 @@ fn remove(path: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.re
 #[test]
 fn legacy_io_names_are_not_registered() {
     for source in [
-        "fn invalid<R: Reader, W: Writer>(reader: R, writer: W) -> Result<UInt, IoError> !{io, io_blocking} { std.io.copy(reader, writer) }",
+        "fn invalid<R: Reader, W: Writer>(reader: R, writer: W) -> Result<uint, IoError> !{io, io_blocking} { std.io.copy(reader, writer) }",
         "fn invalid(path: Path) -> Result<FileMetadata, IoError> !{io, io_blocking} { std.io.metadata(path) }",
         "fn invalid(path: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.remove(path) }",
     ] {
@@ -48,7 +48,7 @@ fn copy_rejects_types_without_reader_and_writer_implementations() {
         r#"
 use std.io.stream as Stream
 
-fn invalid() -> Result<UInt, IoError> !{io, io_blocking} {
+fn invalid() -> Result<uint, IoError> !{io, io_blocking} {
   Stream.copy(true, false)
 }
 "#,
@@ -65,20 +65,20 @@ fn copy_accepts_user_defined_reader_and_writer_implementations() {
         r#"
 use std.io.stream as Stream
 
-type LocalReader = new Bytes
-type LocalWriter = new Int
+type LocalReader = new bytes
+type LocalWriter = new int
 
 impl Reader for LocalReader {
-  fn read(self: LocalReader, buf: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, mut, panic, read} = Ok(0)
-  fn read_exact(LocalReader(value): LocalReader, size: Int) -> Result<Bytes, IoError> !{io, mut} = Ok(value)
+  fn read(self: LocalReader, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} = Ok(0)
+  fn read_exact(LocalReader(value): LocalReader, size: int) -> Result<bytes, IoError> !{io, write} = Ok(value)
 }
 
 impl Writer for LocalWriter {
-  fn write(self: LocalWriter, buf: Bytes) -> Result<Int, IoError> !{io, mut} = Ok(0)
-  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, mut} = Ok(())
+  fn write(self: LocalWriter, buf: bytes) -> Result<int, IoError> !{io, write} = Ok(0)
+  fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, write} = Ok(())
 }
 
-fn valid(reader: LocalReader, writer: LocalWriter) -> Result<UInt, IoError> !{io, io_blocking} {
+fn valid(reader: LocalReader, writer: LocalWriter) -> Result<uint, IoError> !{io, io_blocking} {
   Stream.copy(reader, writer)
 }
 "#,

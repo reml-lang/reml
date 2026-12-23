@@ -2,11 +2,11 @@ module Runtime.Smoke.P30OrdinaryConcurrencyWithTaskScope
 
 use std.concurrency.task as Task
 
-fn scoped() -> Result<Int, AsyncError> {
+fn scoped() -> Result<int, AsyncError> {
   Task.with_task_scope(|_scope| Ok(42))
 }
 
-fn main() -> Int {
+fn main() -> int {
   match scoped() with
     | Ok(42) -> 0
     | Ok(_) -> 2

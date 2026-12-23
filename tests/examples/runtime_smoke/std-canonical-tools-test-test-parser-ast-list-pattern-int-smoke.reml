@@ -5,15 +5,15 @@ use std.tools.test as Test
 
 type AstMatcher =
   | Any
-  | Exact(Int)
-  | Pattern(Str)
+  | Exact(int)
+  | Pattern(string)
   | List(List<AstMatcher>)
 
 type DslExpectation =
   | Ast(AstMatcher)
 
 type DslCase = {
-  source: Str,
+  source: string,
   expect: DslExpectation,
 }
 
@@ -22,7 +22,7 @@ fn parser() -> Parser<List<int>> {
   Parse.ok(values)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-test-parser-ast-list-pattern-int] start")
   let matcher = Test.matcher.list([Test.matcher.pattern("1")])
   let expectation = Test.expectation.ast(matcher)

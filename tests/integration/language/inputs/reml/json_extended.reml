@@ -8,24 +8,24 @@ use builtin.std.tools.test as Test
 /// 標準 JSON と、line comment / trailing comma を許す拡張 profile の差を検証する。
 type Token =
   | LBrace | RBrace | LBracket | RBracket | Colon | Comma
-  | StringToken(Str) | NumberToken(Str) | WordToken(Str)
+  | StringToken(string) | NumberToken(string) | WordToken(string)
 
-type LocatedToken = | At(Token, Int)
-type ParseError = { code: Str, start: Int, end: Int }
+type LocatedToken = | At(Token, int)
+type ParseError = { code: string, start: int, end: int }
 
-fn error(code: Str, start: Int) -> ParseError {
+fn error(code: string, start: int) -> ParseError {
   let end = start + 1
   { code: code, start: start, end: end }
 }
 
-fn sc(extended: Bool) -> Parser<()> {
+fn sc(extended: bool) -> Parser<()> {
   if extended then Parse.whitespace().or(Parse.comment_line("//")) |> Parse.skip_many
   else Parse.whitespace() |> Parse.skip_many
 }
 
-fn sym(space: Parser<()>, text: Str) -> Parser<()> = Parse.symbol(space, text)
+fn sym(space: Parser<()>, text: string) -> Parser<()> = Parse.symbol(space, text)
 
-fn raw_token(extended: Bool) -> Parser<Token> {
+fn raw_token(extended: bool) -> Parser<Token> {
   let space = sc(extended)
   sym(space, Text.from_char('{')).map(|_| LBrace)
     .or(sym(space, Text.from_char('}')).map(|_| RBrace))
@@ -38,25 +38,25 @@ fn raw_token(extended: Bool) -> Parser<Token> {
     .or(Parse.token(Parse.identifier(), space).map(|pair| WordToken(pair.0)))
 }
 
-fn token_stream(extended: Bool) -> Parser<List<Token>> {
+fn token_stream(extended: bool) -> Parser<List<Token>> {
   let space = sc(extended)
   Parse.rule("json.extended.tokens", space.skip_l(Parse.many(raw_token(extended))).skip_r(Parse.eof()))
 }
 
-fn tokenize(source: Str, extended: Bool) -> Result<List<LocatedToken>, ParseError> {
+fn tokenize(source: string, extended: bool) -> Result<List<LocatedToken>, ParseError> {
   let result = Parse.run(token_stream(extended), source, Parse.run_config.default())
   match result.value with
   | Some(tokens) -> Ok(locate(tokens, 0, List.empty()))
   | Option.None -> Err(error("json.lexical", 0))
 }
 
-fn locate(tokens: List<Token>, index: Int, acc: List<LocatedToken>) -> List<LocatedToken> {
+fn locate(tokens: List<Token>, index: int, acc: List<LocatedToken>) -> List<LocatedToken> {
   match List.pop_front(tokens) with
   | Option.None -> acc
   | Some((token, rest)) -> locate(rest, index + 1, List.push_back(acc, At(token, index)))
 }
 
-fn parse_document(source: Str, extended: Bool) -> Result<Int, ParseError> {
+fn parse_document(source: string, extended: bool) -> Result<int, ParseError> {
   match tokenize(source, extended) with
   | Err(problem) -> Err(problem)
   | Ok(tokens) ->
@@ -68,7 +68,7 @@ fn parse_document(source: Str, extended: Bool) -> Result<Int, ParseError> {
       | Some((At(_, pos), _)) -> Err(error("json.trailing_token", pos))
 }
 
-fn parse_value(tokens: List<LocatedToken>, extended: Bool) -> Result<(Int, List<LocatedToken>), ParseError> {
+fn parse_value(tokens: List<LocatedToken>, extended: bool) -> Result<(int, List<LocatedToken>), ParseError> {
   match List.pop_front(tokens) with
   | Option.None -> Err(error("json.expected_value", 0))
   | Some((At(token, pos), rest)) ->
@@ -83,7 +83,7 @@ fn parse_value(tokens: List<LocatedToken>, extended: Bool) -> Result<(Int, List<
     | _ -> Err(error("json.expected_value", pos))
 }
 
-fn parse_array(tokens: List<LocatedToken>, extended: Bool, after_comma: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+fn parse_array(tokens: List<LocatedToken>, extended: bool, after_comma: bool, weight: int) -> Result<(int, List<LocatedToken>), ParseError> {
   match List.pop_front(tokens) with
   | Option.None -> Err(error("json.expected_array_end", 0))
   | Some((At(token, pos), rest)) ->
@@ -96,7 +96,7 @@ fn parse_array(tokens: List<LocatedToken>, extended: Bool, after_comma: Bool, we
       | Ok((item_weight, after_value)) -> parse_array_separator(after_value, extended, weight + item_weight)
 }
 
-fn parse_array_separator(tokens: List<LocatedToken>, extended: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+fn parse_array_separator(tokens: List<LocatedToken>, extended: bool, weight: int) -> Result<(int, List<LocatedToken>), ParseError> {
   match List.pop_front(tokens) with
   | Option.None -> Err(error("json.expected_array_end", 0))
   | Some((At(token, pos), rest)) ->
@@ -106,7 +106,7 @@ fn parse_array_separator(tokens: List<LocatedToken>, extended: Bool, weight: Int
     | _ -> Err(error("json.expected_array_separator", pos))
 }
 
-fn parse_object(tokens: List<LocatedToken>, extended: Bool, after_comma: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+fn parse_object(tokens: List<LocatedToken>, extended: bool, after_comma: bool, weight: int) -> Result<(int, List<LocatedToken>), ParseError> {
   match List.pop_front(tokens) with
   | Option.None -> Err(error("json.expected_object_end", 0))
   | Some((At(token, pos), rest)) ->
@@ -117,7 +117,7 @@ fn parse_object(tokens: List<LocatedToken>, extended: Bool, after_comma: Bool, w
     | _ -> Err(error("json.expected_member_name", pos))
 }
 
-fn parse_colon(tokens: List<LocatedToken>, extended: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+fn parse_colon(tokens: List<LocatedToken>, extended: bool, weight: int) -> Result<(int, List<LocatedToken>), ParseError> {
   match List.pop_front(tokens) with
   | Option.None -> Err(error("json.expected_colon", 0))
   | Some((At(token, pos), rest)) ->
@@ -129,7 +129,7 @@ fn parse_colon(tokens: List<LocatedToken>, extended: Bool, weight: Int) -> Resul
     | _ -> Err(error("json.expected_colon", pos))
 }
 
-fn parse_object_separator(tokens: List<LocatedToken>, extended: Bool, weight: Int) -> Result<(Int, List<LocatedToken>), ParseError> {
+fn parse_object_separator(tokens: List<LocatedToken>, extended: bool, weight: int) -> Result<(int, List<LocatedToken>), ParseError> {
   match List.pop_front(tokens) with
   | Option.None -> Err(error("json.expected_object_end", 0))
   | Some((At(token, pos), rest)) ->
@@ -139,22 +139,22 @@ fn parse_object_separator(tokens: List<LocatedToken>, extended: Bool, weight: In
     | _ -> Err(error("json.expected_object_separator", pos))
 }
 
-fn expect_weight(source: Str, extended: Bool, expected: Int) -> Bool {
+fn expect_weight(source: string, extended: bool, expected: int) -> bool {
   match parse_document(source, extended) with
   | Ok(weight) -> weight == expected
   | Err(_) -> false
 }
 
-fn expect_error(source: Str, extended: Bool, code: Str) -> Bool {
+fn expect_error(source: string, extended: bool, code: string) -> bool {
   match parse_document(source, extended) with
   | Ok(_) -> false
   | Err(problem) -> problem.code == code && problem.end == problem.start + 1
 }
 
 
-fn braced(body: Str) -> Str = Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
+fn braced(body: string) -> string = Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
 
-fn main() -> Int {
+fn main() -> int {
   let strict_object = braced("\"a\":1")
   let extended_object = braced("\"a\":1,// note\n\"b\":[true,],")
   let missing_colon = braced("\"a\" 1")

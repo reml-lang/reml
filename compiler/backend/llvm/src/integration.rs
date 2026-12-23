@@ -1154,7 +1154,7 @@ fn validate_buffer_io_native_boundary(
     ]
     .map(StdApiId::from_canonical_path);
     let is_storage_loan = |ty: &str, name: &str| {
-        ty.strip_prefix("&mut ")
+        ty.strip_prefix("&write ")
             .or_else(|| ty.strip_prefix('&'))
             .and_then(|ty| ty.split_once('<'))
             .is_some_and(|(constructor, args)| constructor == name && args.ends_with('>'))

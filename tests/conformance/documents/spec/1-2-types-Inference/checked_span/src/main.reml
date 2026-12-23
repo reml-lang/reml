@@ -2,7 +2,7 @@ module main
 
 use package.span as Span
 
-fn main() -> Int64 {
+fn main() -> i64 {
   match Span.make(3, 10) with
   | Err(_) -> 1
   | Ok(original) ->

@@ -1,7 +1,7 @@
 type FlowController = {
   mode: FlowMode,
-  high_watermark: Int,
-  low_watermark: Int,
+  high_watermark: int,
+  low_watermark: int,
   policy: FlowPolicy
 }
 
@@ -11,7 +11,7 @@ type FlowPolicy =
   | Manual { on_demand: fn() -> Demand }
   | Auto { backpressure: BackpressureSpec }
 
-type Demand = { bytes: Int, frames: Int }
+type Demand = { bytes: int, frames: int }
 
 type alias BackpressureSpec = {
   max_lag: Option<Duration>,

@@ -4,7 +4,7 @@ use std.errors
 
 // BNF: HandleExpr（docs/spec/1-5-formal-grammar-bnf.md §4）。`with` を欠落させたエラーケース。
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 fn emit() {

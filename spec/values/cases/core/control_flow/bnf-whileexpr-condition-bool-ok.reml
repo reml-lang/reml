@@ -3,14 +3,14 @@ module Spec.Language.Chapter1.ControlFlow.WhileCondition
 use std.errors
 
 // BNF: WhileExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
-fn countdown(start: Int) -> Int {
-  var current: Int = start
+fn countdown(start: int) -> int {
+  var current: int = start
   while current > 0 {
     current = current - 1
   }
   current
 }
 
-fn main() -> Int {
+fn main() -> int {
   countdown(2)
 }

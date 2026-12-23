@@ -8,15 +8,15 @@ use builtin.std.text as Text
 
 /// ミニ Lisp 評価機。S 式構文を持つ式を解析して評価する。
 type Expr =
-  | Number(Float64)
-  | Symbol(Str)
+  | Number(f64)
+  | Symbol(string)
   | ExprList(List<Expr>)
 
 /// 評価に利用する値表現。
 type Value =
-  | VNumber(Float64)
+  | VNumber(f64)
 
-fn eval(source: Str) -> Result<Value, Str> {
+fn eval(source: string) -> Result<Value, string> {
   let tokens = try tokenize(source)
   match parse_expr(tokens) with
   | Ok((expr, rest)) ->
@@ -28,26 +28,26 @@ fn eval(source: Str) -> Result<Value, Str> {
   | Err(message) -> Err(message)
 }
 
-fn tokenize(source: Str) -> Result<List<Str>, Str> {
+fn tokenize(source: string) -> Result<List<string>, string> {
   let spaced_left = try replace_literal(source, "(", " ( ")
   let spaced = try replace_literal(spaced_left, ")", " ) ")
   let tokens = Text.split_whitespace(spaced)
   Ok(List.filter(tokens, |token| Text.is_empty(token) == false))
 }
 
-fn replace_literal(source: Str, pattern: Str, replacement: Str) -> Result<Str, Str> {
+fn replace_literal(source: string, pattern: string, replacement: string) -> Result<string, string> {
   match Text.replace(source, TextPattern.Literal(pattern), replacement) with
   | Ok(replaced) -> Ok(replaced)
   | Err(_) -> Err("文字列の置換に失敗しました")
 }
 
-fn parse_expr(tokens: List<Str>) -> Result<(Expr, List<Str>), Str> {
+fn parse_expr(tokens: List<string>) -> Result<(Expr, List<string>), string> {
   match List.pop_front(tokens) with
   | Option.None -> Err("入力が空です")
   | Some((token, rest)) -> parse_token(token, rest)
 }
 
-fn parse_token(token: Str, rest: List<Str>) -> Result<(Expr, List<Str>), Str> {
+fn parse_token(token: string, rest: List<string>) -> Result<(Expr, List<string>), string> {
   match token with
   | "(" -> parse_list(rest, List.empty())
   | ")" -> Err("閉じ括弧が余っています")
@@ -58,13 +58,13 @@ fn parse_token(token: Str, rest: List<Str>) -> Result<(Expr, List<Str>), Str> {
   | _ -> parse_number_or_symbol(token, rest)
 }
 
-fn parse_number_or_symbol(token: Str, rest: List<Str>) -> Result<(Expr, List<Str>), Str> {
+fn parse_number_or_symbol(token: string, rest: List<string>) -> Result<(Expr, List<string>), string> {
   match Parse.parse_f64(token) with
   | Ok(number) -> Ok((Number(number), rest))
   | Err(_) -> Ok((Symbol(token), rest))
 }
 
-fn parse_list(tokens: List<Str>, acc: List<Expr>) -> Result<(Expr, List<Str>), Str> {
+fn parse_list(tokens: List<string>, acc: List<Expr>) -> Result<(Expr, List<string>), string> {
   match List.pop_front(tokens) with
   | Option.None -> Err("閉じ括弧が不足しています")
   | Some((token, rest)) ->
@@ -73,31 +73,31 @@ fn parse_list(tokens: List<Str>, acc: List<Expr>) -> Result<(Expr, List<Str>), S
     | _ -> continue_parse_list(token, rest, acc)
 }
 
-fn finish_list(rest: List<Str>, acc: List<Expr>) -> Result<(Expr, List<Str>), Str> {
-  let result: (Expr, List<Str>) = (ExprList(acc), rest)
+fn finish_list(rest: List<string>, acc: List<Expr>) -> Result<(Expr, List<string>), string> {
+  let result: (Expr, List<string>) = (ExprList(acc), rest)
   Ok(result)
 }
 
-fn continue_parse_list(token: Str, rest: List<Str>, acc: List<Expr>) -> Result<(Expr, List<Str>), Str> {
+fn continue_parse_list(token: string, rest: List<string>, acc: List<Expr>) -> Result<(Expr, List<string>), string> {
   match parse_token(token, rest) with
   | Ok((expr, next)) -> parse_list(next, List.push_back(acc, expr))
   | Err(message) -> Err(message)
 }
 
-fn eval_expr(expr: Expr) -> Result<Value, Str> {
+fn eval_expr(expr: Expr) -> Result<Value, string> {
   match expr with
   | Number(n) -> Ok(VNumber(n))
   | Symbol(_) -> Err("シンボル単体は評価できません")
   | ExprList(items) -> eval_list(items)
 }
 
-fn eval_list(items: List<Expr>) -> Result<Value, Str> {
+fn eval_list(items: List<Expr>) -> Result<Value, string> {
   match List.pop_front(items) with
   | Option.None -> Err("空のリストは評価できません")
   | Some((head, rest)) -> eval_call(head, rest)
 }
 
-fn eval_call(head: Expr, rest: List<Expr>) -> Result<Value, Str> {
+fn eval_call(head: Expr, rest: List<Expr>) -> Result<Value, string> {
   match head with
   | Symbol(name) ->
     match List.pop_front(rest) with
@@ -112,7 +112,7 @@ fn eval_call(head: Expr, rest: List<Expr>) -> Result<Value, Str> {
   | _ -> Err("リスト先頭はシンボルである必要があります")
 }
 
-fn eval_two_args(name: Str, lhs_expr: Expr, rhs_expr: Expr) -> Result<Value, Str> {
+fn eval_two_args(name: string, lhs_expr: Expr, rhs_expr: Expr) -> Result<Value, string> {
   match eval_expr(lhs_expr) with
   | Ok(VNumber(lhs)) ->
     match eval_expr(rhs_expr) with
@@ -121,7 +121,7 @@ fn eval_two_args(name: Str, lhs_expr: Expr, rhs_expr: Expr) -> Result<Value, Str
   | Err(message) -> Err(message)
 }
 
-fn eval_binary(name: Str, lhs: Float64, rhs: Float64) -> Result<Value, Str> {
+fn eval_binary(name: string, lhs: f64, rhs: f64) -> Result<Value, string> {
   if name == "+" then {
     Ok(VNumber(lhs + rhs))
   } else if name == "-" then {
@@ -151,7 +151,7 @@ fn run_tests() -> Result<Unit, Diagnostic> {
   Ok(())
 }
 
-fn main() -> Int {
+fn main() -> int {
   match run_tests() with
   | Ok(_) -> {
     let _ = println("mini_lisp result=ok")

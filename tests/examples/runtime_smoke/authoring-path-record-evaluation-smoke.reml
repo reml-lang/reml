@@ -1,14 +1,14 @@
 module Runtime.Smoke.AuthoringPathRecordEvaluation
 
-fn mark(value: Str) -> Str { let _ = println(value); value }
-fn choose(value: { a: Str, z: Str }) -> Str { value.a }
-fn pattern(value: { a: Str, z: Str }) -> Str { let { z, a } = value; a }
-fn nested(value: { count: Int, inner: { a: Str, z: Str } }) -> Str {
+fn mark(value: string) -> string { let _ = println(value); value }
+fn choose(value: { a: string, z: string }) -> string { value.a }
+fn pattern(value: { a: string, z: string }) -> string { let { z, a } = value; a }
+fn nested(value: { count: int, inner: { a: string, z: string } }) -> string {
   let { inner, count } = value
   choose(inner)
 }
 fn returned<T>(value: T) -> Option<T> { Some(value) }
-fn main() -> Int {
+fn main() -> int {
   let borrowed = { z : "unused", a : "first" }
   let value = { z : mark(choose(borrowed)), a : mark("second") }
   let copy = value

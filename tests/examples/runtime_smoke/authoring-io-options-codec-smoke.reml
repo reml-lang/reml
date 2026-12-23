@@ -1,11 +1,11 @@
 module Runtime.Smoke.AuthoringIoOptionsCodec
 use std.io as IO
 
-fn apply_decoder(decoder: (Reader, TextDecodeOptions) -> Result<Str, Diagnostic>, reader: Reader, options: TextDecodeOptions) -> Result<Str, Diagnostic> !{io, io_blocking} {
+fn apply_decoder(decoder: (Reader, TextDecodeOptions) -> Result<string, Diagnostic>, reader: Reader, options: TextDecodeOptions) -> Result<string, Diagnostic> !{io, io_blocking} {
   decoder(reader, options)
 }
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   match IO.reader_open("input.txt") with
   | Err(_) -> 10
   | Ok(reader) -> {

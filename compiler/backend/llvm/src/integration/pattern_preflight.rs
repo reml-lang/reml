@@ -289,7 +289,7 @@ fn required_pattern_fields(
         "tuple" => &["elements"],
         "record" => &["fields", "has_rest"],
         "constructor" => &["name", "args"],
-        "binding" => &["name", "pattern", "via_at"],
+        "binding" => &["name", "pattern"],
         "or" => &["variants"],
         "slice" => &["head", "tail"],
         "range" => &["inclusive"],

@@ -19,7 +19,7 @@ fn eight_test_only_portable_text_values_have_exact_signatures() {
         r#"
 use std.text.pretty as Pretty
 
-fn layout() -> Str {
+fn layout() -> string {
   let hard = Pretty.concat(Pretty.line(), Pretty.softline())
   let nested = Pretty.nest(2, hard)
   Pretty.render(Pretty.group(nested), 80)
@@ -59,7 +59,7 @@ fn portable_pretty_printing_rejects_invalid_input_types() {
     let report = check(
         r#"
 use std.text.pretty as Pretty
-fn bad_concat(value: Str) { let _ = Pretty.concat(value, value) }
+fn bad_concat(value: string) { let _ = Pretty.concat(value, value) }
 fn bad_nest(doc: Doc) { let _ = Pretty.nest(doc, 2) }
 fn bad_render(doc: Doc) { let _ = Pretty.render(80, doc) }
 fn bad_cst(node: CstNode) { let _ = Pretty.cst_doc(node, Pretty.cst_printer()) }

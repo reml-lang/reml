@@ -12,12 +12,12 @@ fn attenuate(level: float, block: Dsp.Block) -> Dsp.Output<float> {
 }
 
 @requires_capability(id: "io.fs.write", stage: "stable")
-fn save(wav: Bytes) -> int {
+fn save(wav: bytes) -> int {
   let options: FileOptions = { append: false, truncate: true, permissions: None }
   if Result.is_ok(IO.write_bytes(Paths.from_string("blocks.wav"), wav, options)) then 0 else 10
 }
 
-fn render(s: &mut AudioSession) -> Result<int, AudioError> {
+fn render(s: &write AudioSession) -> Result<int, AudioError> {
   let input: Dsp.Block = { start: 0, rate: 48000, channels: 2,
     samples: [0.5, -0.25, 0.5, -0.25, 0.5, -0.25, 0.5, -0.25] }
   try let source = Dsp.clip(s, input)
@@ -25,7 +25,7 @@ fn render(s: &mut AudioSession) -> Result<int, AudioError> {
   try let b = Dsp.read(s, source, 2, 127)
   if Dsp.frames(b) != 2 || Dsp.peak(b, Dsp.peak(a)) != 0.5 then return Ok(1)
   if Result.is_ok(Dsp.read(s, source, 0, 4097)) then return Ok(2)
-  if Result.is_ok(Dsp.clip(s, input with { samples: [0.5] })) then return Ok(3)
+  if Result.is_ok(Dsp.clip(s, { ..input, samples: [0.5] })) then return Ok(3)
   try Sound.release(s, source)
   let clock = Dsp.start(1.0)
   match Dsp.process(clock, a, attenuate) with

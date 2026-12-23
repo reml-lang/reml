@@ -1,10 +1,10 @@
-fn first() -> Int !{io} {
+fn first() -> int !{io} {
   println("1")
   1
 }
-fn second() -> Int !{io} {
+fn second() -> int !{io} {
   println("2")
   2
 }
-fn pair(a: Int, b: Int) -> Int = a * 10 + b
-fn main() -> Int !{io} = pair(b: second(), a: first())
+fn pair(a: int, b: int) -> int = a * 10 + b
+fn main() -> int !{io} = pair(b: second(), a: first())

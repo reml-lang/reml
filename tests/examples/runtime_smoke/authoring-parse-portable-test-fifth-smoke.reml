@@ -3,11 +3,11 @@ module Runtime.Smoke.AuthoringParsePortableTestFifth
 use std.collections.list as List
 use std.parse as Parse
 
-fn pair(start: Str, end: Str) -> CommentPair {
+fn pair(start: string, end: string) -> CommentPair {
   { start: start, end: end, nested: true }
 }
 
-fn profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
+fn profile(lines: List<string>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
   {
     block: blocks,
     doc_comment: None,
@@ -17,11 +17,11 @@ fn profile(lines: List<Str>, blocks: List<CommentPair>) -> ConfigTriviaProfile {
   }
 }
 
-fn has_unit(result: ParseResult<Unit>) -> Bool {
+fn has_unit(result: ParseResult<Unit>) -> bool {
   match result.value with | Some(_) -> true | Option.None -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let lines = List.push_back(List.empty(), "//")
   let blocks = List.push_back(List.empty(), pair("/*", "*/"))

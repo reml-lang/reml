@@ -398,33 +398,33 @@ fn type_grammar_preserves_alias_newtype_and_sum_precedence_and_error_spans() {
     for input in [
         "type A",
         "type A<T>",
-        "type A=Int",
-        "pub type A=Int;",
-        "@tag type A=Int",
-        "type alias A=Int",
-        "type A=new Int",
+        "type A=int",
+        "pub type A=int;",
+        "@tag type A=int",
+        "type alias A=int",
+        "type A=new int",
         "type A=| First | Second",
         "type A=First | Second",
         "type A=Only",
         "type A=| Only",
-        "type A=First(Int)|Second",
-        "type A=| First(value:Int)|Second(Int,Int,)",
-        "type A=| First {value:Int=1,..}|Second",
+        "type A=First(int)|Second",
+        "type A=| First(value:int)|Second(int,int,)",
+        "type A=| First {value:int=1,..}|Second",
         "type A=| First {..,..}|Second",
         "type A=| First {}|Second()",
         "type あ<T>=| 一(T)|二",
         "type A=| First {あ:整数}|Second",
-        "type A=Int;",
+        "type A=int;",
         "type alias A",
         "type A=",
         "type A=new",
         "type A=|",
-        "type A=| First(Int",
+        "type A=| First(int",
         "type A=| First {x:",
-        "type A=| First {..,x:Int}",
+        "type A=| First {..,x:int}",
         "type A=| First(value:)",
         "type A=| First |",
-        "type A=| First((Int)) | Second",
+        "type A=| First((int)) | Second",
     ] {
         let tokens = token_stream(input);
         assert_eq!(
@@ -582,9 +582,9 @@ fn type_declaration_ast_preserves_record_order_rest_sum_variants_and_spans() {
     }
     for input in [
         "type A",
-        "type alias A=Int;",
-        "@tag pub type A = new Int",
-        "type A = First(Int) | Second {value:Int,..}",
+        "type alias A=int;",
+        "@tag pub type A = new int",
+        "type A = First(int) | Second {value:int,..}",
     ] {
         let tokens = token_stream(input);
         let expected = outcome(input, &tokens, true);

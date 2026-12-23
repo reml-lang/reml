@@ -4,12 +4,12 @@ use std.errors
 use std.parse as Parse
 use std.parse as Lex
 
-fn is_some<T>(value: Option<T>) -> Bool =
+fn is_some<T>(value: Option<T>) -> bool =
   match value with
     | Some(_) -> true
     | Option.None -> false
 
-fn is_none<T>(value: Option<T>) -> Bool =
+fn is_none<T>(value: Option<T>) -> bool =
   match value with
     | Some(_) -> false
     | Option.None -> true
@@ -70,7 +70,7 @@ let parser_toml =
     )
   )
 
-fn main() -> Str {
+fn main() -> string {
   let strict_input = "{ // comment\n key }"
   let json_input = "#!reml\n{ // comment\n key /* tail */ }"
   let toml_input = "key = value # trailing\n"

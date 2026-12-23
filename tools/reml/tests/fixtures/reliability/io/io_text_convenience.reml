@@ -8,12 +8,12 @@ fn verify() -> Result<bool, IoError> {
   try IO.write_text(path, "alpha\r\n\r\n")
   try IO.append_text(path, "beta")
 
-  let _ = try IO.with_reader(path) with |reader| {
-    IO.with_writer(copied) with |writer| {
+  let _ = try IO.with_reader(path) <| |reader| {
+    IO.with_writer(copied) <| |writer| {
       IO.stream.copy(reader, writer)
     }
   }
-  let (count, joined) = try IO.with_lines(copied) with |lines| {
+  let (count, joined) = try IO.with_lines(copied) <| |lines| {
     var count = 0
     var joined = ""
     for item in lines {
@@ -25,13 +25,13 @@ fn verify() -> Result<bool, IoError> {
   }
 
   let invalid = Paths.from_string("convenience-invalid.txt")
-  let first = try IO.with_lines(invalid) with |lines| {
+  let first = try IO.with_lines(invalid) <| |lines| {
     for item in lines {
       return Ok(try item)
     }
     Ok("")
   }
-  let error = IO.with_lines(invalid) with |lines| {
+  let error = IO.with_lines(invalid) <| |lines| {
     for item in lines {
       let _ = try item
     }

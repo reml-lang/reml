@@ -3,14 +3,14 @@ module Runtime.Smoke.CheckedMathBounds
 use std.math.checked as Checked
 use std.math as Math
 
-fn steps(left: Int, right: Int, divisor: Int) -> Result<Int, ArithmeticError> {
+fn steps(left: int, right: int, divisor: int) -> Result<int, ArithmeticError> {
   let sum = try Checked.add(left, right)
   let difference = try Checked.sub(sum, 1)
   let product = try Checked.mul(difference, 2)
   Checked.div(product, divisor)
 }
 
-fn signed_operations() -> Bool {
+fn signed_operations() -> bool {
   let highest = 9223372036854775807
   let lowest = -9223372036854775807 - 1
   match steps(20, 23, 2) with
@@ -21,30 +21,30 @@ fn signed_operations() -> Bool {
     | _ -> false
 }
 
-fn unsigned_operations() -> Bool {
-  let zero: UInt = 0
-  let one: UInt = 1
-  let two: UInt = 2
-  let highest: UInt = 18446744073709551615
+fn unsigned_operations() -> bool {
+  let zero: uint = 0
+  let one: uint = 1
+  let two: uint = 2
+  let highest: uint = 18446744073709551615
   match (Checked.add(highest, zero), Checked.add(highest, one), Checked.sub(zero, one), Checked.mul(highest, two), Checked.div(highest, zero)) with
     | (Ok(value), Err(ArithmeticError.Overflow), Err(ArithmeticError.Overflow), Err(ArithmeticError.Overflow), Err(ArithmeticError.DivisionByZero)) -> value == highest
     | _ -> false
 }
 
-fn narrow_operations() -> Bool {
-  let negative: Int8 = -2
-  let right: Int8 = 44
-  let signed_max: Int8 = 127
-  let signed_one: Int8 = 1
-  let expected: Int8 = 42
-  let unsigned_max: UInt8 = 255
-  let unsigned_one: UInt8 = 1
+fn narrow_operations() -> bool {
+  let negative: i8 = -2
+  let right: i8 = 44
+  let signed_max: i8 = 127
+  let signed_one: i8 = 1
+  let expected: i8 = 42
+  let unsigned_max: u8 = 255
+  let unsigned_one: u8 = 1
   match (Checked.add(negative, right), Checked.add(signed_max, signed_one), Checked.add(unsigned_max, unsigned_one)) with
     | (Ok(value), Err(ArithmeticError.Overflow), Err(ArithmeticError.Overflow)) -> value == expected
     | _ -> false
 }
 
-fn float_bounds() -> Bool !{panic} {
+fn float_bounds() -> bool !{panic} {
   let nan = 0.0 / 0.0
   let valid = Math.clamp(-1.0, 0.0, 2.0) == 0.0 &&
     Math.clamp(3.0, 0.0, 2.0) == 2.0 &&
@@ -57,7 +57,7 @@ fn float_bounds() -> Bool !{panic} {
     | _ -> false
 }
 
-fn main() -> Int !{panic} {
+fn main() -> int !{panic} {
   if !signed_operations() then 1
   else if !unsigned_operations() then 2
   else if !narrow_operations() then 3

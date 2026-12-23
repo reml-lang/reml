@@ -800,7 +800,7 @@ fn declaration_and_module_body_orders_match_original_and_public_parser_ast() {
             }
         );
     }
-    for source in ["fn f(x: Int) = x", "fn f() = 1 + 2"] {
+    for source in ["fn f(x: int) = x", "fn f() = 1 + 2"] {
         let parsed = crate::parser::ParserDriver::parse(source);
         compare(&parsed.value.expect("公開正常parserのASTを走査"));
     }

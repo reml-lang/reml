@@ -16,7 +16,7 @@ unsafe fn store_unaligned<T: Copy>(ptr: MutPtr<T>, value: T) -> Result<Unit, Uns
   unsafe std.interop.c.raw.write_unaligned(ptr, value)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let ptr = std.interop.c.raw.addr_of(42)
   match promote(ptr) with
   | Err(_) -> 1

@@ -23,7 +23,7 @@ fn errors_second_reaches_darwin_aot_and_wasm_fails_closed() {
 use std.errors.option as ErrorOption
 use std.errors.result as ErrorResult
 
-fn main() -> Int {
+fn main() -> int {
   let mapped = ErrorOption.map(ErrorOption.some(40), |value| value + 2)
   let present = ErrorOption.ok_or(mapped, || "unexpected")
   match ErrorResult.and_then(present, |value| {

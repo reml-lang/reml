@@ -122,19 +122,19 @@ fn stop<T: DbResource>(resource: T) -> Result<(), DbError> {
   Db.close(resource)
 }
 
-fn prepare<C: DbSession>(connection: &mut C, sql: Str) -> Result<Statement, DbError> {
+fn prepare<C: DbSession>(connection: &write C, sql: string) -> Result<Statement, DbError> {
   Db.query.prepare(connection, sql)
 }
 
-fn execute<C: DbSession>(connection: &mut C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> {
+fn execute<C: DbSession>(connection: &write C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> {
   Db.query.execute(connection, statement, deadline)
 }
 
-fn query<C: DbSession>(connection: &mut C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> {
+fn query<C: DbSession>(connection: &write C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> {
   Db.query.query(connection, statement, options)
 }
 
-fn next(rows: &mut RowStream) -> Result<Option<Row>, DbError> {
+fn next(rows: &write RowStream) -> Result<Option<Row>, DbError> {
   Db.query.next(rows)
 }
 
@@ -154,7 +154,7 @@ fn release(connection: PooledConnection) -> Result<(), DbError> {
   Db.release(connection)
 }
 
-fn begin(connection: &mut Connection, options: TransactionOptions) -> Result<Transaction, DbError> {
+fn begin(connection: &write Connection, options: TransactionOptions) -> Result<Transaction, DbError> {
   Db.transaction.begin(connection, options)
 }
 
@@ -166,15 +166,15 @@ fn rollback(transaction: Transaction) -> Result<(), DbError> {
   Db.transaction.rollback(transaction)
 }
 
-fn savepoint(transaction: &mut Transaction, name: Str) -> Result<Savepoint, DbError> {
+fn savepoint(transaction: &write Transaction, name: string) -> Result<Savepoint, DbError> {
   Db.transaction.savepoint(transaction, name)
 }
 
-fn rollback_to(transaction: &mut Transaction, savepoint: Savepoint) -> Result<(), DbError> {
+fn rollback_to(transaction: &write Transaction, savepoint: Savepoint) -> Result<(), DbError> {
   Db.transaction.rollback_to(transaction, savepoint)
 }
 
-fn transact(connection: &mut Connection, options: TransactionOptions) -> Result<Int, DbError> {
+fn transact(connection: &write Connection, options: TransactionOptions) -> Result<int, DbError> {
   Db.transaction.with_transaction(connection, options, |_transaction| Ok(1))
 }
 
@@ -194,11 +194,11 @@ fn migration_verify<T>(old_data: T, new_data: T, schema: Schema<T>) -> Result<()
   Db.migration.verify_migration(old_data, new_data, schema)
 }
 
-fn migration_summary(diff: ChangeSet, format: OutputFormat) -> Str {
+fn migration_summary(diff: ChangeSet, format: OutputFormat) -> string {
   Db.migration.render_summary(diff, format)
 }
 
-fn migration_table(diff: ChangeSet) -> Table<Str, Json> {
+fn migration_table(diff: ChangeSet) -> Table<string, Json> {
   Db.migration.diff_to_table(diff)
 }
 "#,

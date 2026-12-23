@@ -2,7 +2,7 @@ module RuntimeSmoke.P30AdvancedTextCharAtOob
 
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let _ = Text.string.char_at("aé🙂", -1)
   0
 }

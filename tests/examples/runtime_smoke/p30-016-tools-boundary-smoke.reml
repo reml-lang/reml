@@ -4,9 +4,9 @@ use std.collections.list as List
 use std.parse as Parse
 use std.tools.test as Test
 
-fn render(value: Str) -> Str { value }
+fn render(value: string) -> string { value }
 
-fn passed(result: Result<Unit, Diagnostic>) -> Bool {
+fn passed(result: Result<Unit, Diagnostic>) -> bool {
   match result with
     | Ok(_) -> true
     | Err(_) -> false
@@ -20,7 +20,7 @@ fn check_parser() -> Result<Unit, Diagnostic> {
   Test.test_parser(Parse.int10(), List.singleton(parser_case))
 }
 
-fn main() -> Int {
+fn main() -> int {
   println("p30-016 tools boundary=start")
   let equality_ok = passed(Test.assert_eq_case("equal", "same", "same"))
   println("p30-016 tools boundary=after-equality")

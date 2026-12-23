@@ -7,7 +7,7 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type Duration = { millis: Int }
+type Duration = { millis: int }
 
 type AsyncErrorKind =
   | Timeout
@@ -15,18 +15,18 @@ type AsyncErrorKind =
 
 type AsyncError = {
   kind: AsyncErrorKind,
-  message: Str,
+  message: string,
 }
 
-type Context = { waker_id: Str }
+type Context = { waker_id: string }
 
-type SchedulerHandle = { id: Str }
+type SchedulerHandle = { id: string }
 
 type Poll<T> =
   | Ready(T)
   | Pending
 
-type Future<T> = { poll: (&mut Context) -> Poll<T> }
+type Future<T> = { poll: (&write Context) -> Poll<T> }
 
 type Task<T> = {
   future: Future<T>,
@@ -42,10 +42,10 @@ fn block_on<T>(_future: Future<T>) -> Result<T, AsyncError> =
 fn sleep_async(_duration: Duration) -> Future<Unit> =
   { poll: |_| Pending }
 
-fn ready_value() -> Future<Int> =
+fn ready_value() -> Future<int> =
   { poll: |_| Ready(3) }
 
-fn main() -> Result<Int, AsyncError> {
+fn main() -> Result<int, AsyncError> {
   let scheduler = { id: "default" }
   let task = spawn(ready_value(), scheduler)
   let _ = sleep_async({ millis: 10 })

@@ -4,13 +4,13 @@ use std.platform.system.env as Env
 
 
 type PlatformInfo = {
-  os: Str,
-  arch: Str,
-  family: Str,
-  capabilities: List<Str>,
+  os: string,
+  arch: string,
+  family: string,
+  capabilities: List<string>,
 }
 
-type Capability = Str
+type Capability = string
 
 fn Env.platform_info() -> PlatformInfo = {
   os: "macos",
@@ -19,10 +19,10 @@ fn Env.platform_info() -> PlatformInfo = {
   capabilities: ["runtime.async"],
 }
 
-fn Env.has_capability(_cap: Capability) -> Bool =
+fn Env.has_capability(_cap: Capability) -> bool =
   true
 
-fn main() -> Int {
+fn main() -> int {
   let info = Env.platform_info()
   let _ = info.capabilities
   let _ = Env.has_capability("runtime.async")

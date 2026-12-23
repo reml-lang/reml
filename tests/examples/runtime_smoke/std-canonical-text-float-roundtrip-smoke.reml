@@ -2,7 +2,7 @@ module Runtime.Smoke.TextFloatRoundTrip
 
 use std.text.convert as Convert
 
-fn round_trips(value: Float) -> Bool {
+fn round_trips(value: float) -> bool {
   match Convert.parse_float(Convert.format_float(value)) with
     | Ok(parsed) ->
       if value != value then parsed != parsed
@@ -11,7 +11,7 @@ fn round_trips(value: Float) -> Bool {
     | Err(_) -> false
 }
 
-fn finite_round_trips() -> Bool {
+fn finite_round_trips() -> bool {
   match (Convert.parse_float("1.7976931348623157e308"), Convert.parse_float("4.9406564584124654e-324"), Convert.parse_finite_float("-1e-9999")) with
     | (Ok(maximum), Ok(subnormal), Ok(negative_zero)) ->
       round_trips(1.25) && round_trips(0.0) && round_trips(-0.0) &&
@@ -21,20 +21,20 @@ fn finite_round_trips() -> Bool {
     | _ -> false
 }
 
-fn non_finite_round_trips() -> Bool {
+fn non_finite_round_trips() -> bool {
   let nan = 0.0 / 0.0
   let positive_infinity = 1.0 / 0.0
   let negative_infinity = -1.0 / 0.0
   round_trips(nan) && round_trips(positive_infinity) && round_trips(negative_infinity)
 }
 
-fn rejects(result: Result<Float, ParseError>) -> Bool {
+fn rejects(result: Result<float, ParseError>) -> bool {
   match result with
     | Err(_) -> true
     | Ok(_) -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   if !finite_round_trips() then 1
   else if !non_finite_round_trips() then 2
   else if !rejects(Convert.parse_float("1e9999")) then 3

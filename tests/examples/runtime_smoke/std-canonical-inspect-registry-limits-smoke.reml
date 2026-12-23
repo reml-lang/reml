@@ -3,18 +3,18 @@ module Runtime.Smoke.StdCanonicalInspectRegistryLimits
 use std.system.runtime as Runtime
 use std.system.inspect.ExecutionMetricsScope
 
-fn reml_rt_test_inspect_scope_sample_v1(input_mask: Int, node_path_segments: Int) -> ExecutionMetricsScope
+fn reml_rt_test_inspect_scope_sample_v1(input_mask: int, node_path_segments: int) -> ExecutionMetricsScope
 fn reml_runtime_inspect_scope_from_execution_scope(
   scope_result: Result<ExecutionMetricsScope, CapabilityError>
 ) -> ExecutionMetricsScope
 
-fn render_scope_report(scope: ExecutionMetricsScope) -> Int {
+fn render_scope_report(scope: ExecutionMetricsScope) -> int {
   let _: MetricsRegistry = std.system.inspect.execution_metrics_scope.registry(scope)
   let _: ResourceLimitDigest = std.system.inspect.execution_metrics_scope.resolved_limits(scope)
   0
 }
 
-fn run_runtime_entry2() -> Int {
+fn run_runtime_entry2() -> int {
   let scope_result: Result<ExecutionMetricsScope, CapabilityError> = Runtime.execution_scope(
     "std_canonical_inspect_registry_limits",
     "runtime_entry2",
@@ -29,13 +29,13 @@ fn run_runtime_entry2() -> Int {
   let report_scope: ExecutionMetricsScope =
     std.system.inspect.execution_metrics_scope.sub_scope(pipeline_scope, ["limits", "report"])
 
-  let _: Int = render_scope_report(root_scope)
-  let _: Int = render_scope_report(pipeline_scope)
+  let _: int = render_scope_report(root_scope)
+  let _: int = render_scope_report(pipeline_scope)
   let _: MetricsRegistry = std.system.inspect.execution_metrics_scope.registry(report_scope)
   let _: ResourceLimitDigest = std.system.inspect.execution_metrics_scope.resolved_limits(report_scope)
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   run_runtime_entry2()
 }

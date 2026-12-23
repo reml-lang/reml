@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.C7.TupleAccessMismatch
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let value = 1
   let _ = value.0
   0

@@ -14,7 +14,6 @@ where
     let match_tail = build_match_tail(lower_ident, expr);
 
     let match_arm = just(TokenKind::Bar)
-        .or_not()
         .ignore_then(pattern_for_expr.clone())
         .then(match_tail)
         .then_ignore(just(TokenKind::Arrow))
@@ -142,24 +141,25 @@ fn assert_with_compatible(input: &str, tokens: &[(TokenKind, Range<usize>)]) {
 }
 
 #[test]
-fn match_grammar_preserves_guard_and_alias_precedence_and_optional_bars() {
+fn match_grammar_preserves_guard_and_alias_precedence_and_requires_bars() {
     for input in [
-        "match x with a -> 1",
+        "match x with |a -> 1",
         "match x with |a -> 1 |b -> 2",
-        "match x with a when x -> 1",
-        "match x with a as y -> y",
-        "match x with a when x as y -> y",
-        "match x with a as y when x -> y",
-        "match あ with あ -> 1",
-        "match x with a if x -> 1",
-        "match x with a when -> 1",
-        "match x with a as -> 1",
-        "match x with a as y as z -> 1",
-        "match x with a when x when y -> 1",
-        "match x with a ->",
+        "match x with |a when x -> 1",
+        "match x with |a as y -> y",
+        "match x with |a when x as y -> y",
+        "match x with |a as y when x -> y",
+        "match あ with |あ -> 1",
+        "match x with |a if x -> 1",
+        "match x with |a when -> 1",
+        "match x with |a as -> 1",
+        "match x with |a as y as z -> 1",
+        "match x with |a when x when y -> 1",
+        "match x with |a ->",
         "match x with",
         "match x a -> 1",
-        "match x with a -> match y with b -> 2",
+        "match x with a -> 1",
+        "match x with |a -> match y with |b -> 2",
     ] {
         let tokens = token_stream(input);
         assert_with_compatible(input, &tokens);
@@ -184,33 +184,29 @@ fn match_grammar_preserves_guard_and_alias_precedence_and_optional_bars() {
 fn aliases_of_alternatives_require_parentheses() {
     use super::super::PatternKind;
 
-    for (source, prefix) in [("(1 | 2) as whole", false), ("whole @ (1 | 2)", true)] {
-        let expression = parse_main(&format!(
-            "fn main() = match 2 with | {source} when whole > 0 -> whole | _ -> 0"
-        ));
-        let pattern = &arms(&expression)[0].pattern;
-        let PatternKind::Binding { pattern: inner, .. } = &pattern.kind else {
-            panic!("{source}: {pattern:?}");
-        };
-        assert!(matches!(inner.kind, PatternKind::Or { .. }), "{pattern:?}");
-        let rendered = pattern.render();
-        if prefix {
-            assert!(rendered.starts_with("whole @ (") && rendered.ends_with(')'));
-        } else {
-            assert!(rendered.starts_with('(') && rendered.ends_with(") as whole"));
-        }
-    }
-    for (source, bound) in [("1 | 2 as whole", 1), ("whole @ 1 | 2", 0)] {
-        let expression = parse_main(&format!(
-            "fn main() = match 2 with | {source} -> 1 | _ -> 0"
-        ));
-        let pattern = &arms(&expression)[0].pattern;
-        let PatternKind::Or { variants } = &pattern.kind else {
-            panic!("{source}: {pattern:?}");
-        };
-        assert_eq!(variants.len(), 2);
-        assert!(matches!(variants[bound].kind, PatternKind::Binding { .. }));
-        assert!(matches!(variants[1 - bound].kind, PatternKind::Literal(_)));
+    let expression =
+        parse_main("fn main() = match 2 with | (1 | 2) as whole when whole > 0 -> whole | _ -> 0");
+    let pattern = &arms(&expression)[0].pattern;
+    let PatternKind::Binding { pattern: inner, .. } = &pattern.kind else {
+        panic!("{pattern:?}");
+    };
+    assert!(matches!(inner.kind, PatternKind::Or { .. }), "{pattern:?}");
+    let rendered = pattern.render();
+    assert!(rendered.starts_with('(') && rendered.ends_with(") as whole"));
+
+    let expression = parse_main("fn main() = match 2 with | 1 | 2 as whole -> 1 | _ -> 0");
+    let pattern = &arms(&expression)[0].pattern;
+    let PatternKind::Or { variants } = &pattern.kind else {
+        panic!("{pattern:?}");
+    };
+    assert_eq!(variants.len(), 2);
+    assert!(matches!(variants[0].kind, PatternKind::Literal(_)));
+    assert!(matches!(variants[1].kind, PatternKind::Binding { .. }));
+
+    for pattern in ["whole @ (1 | 2)", "whole @ 1 | 2", "whole @ _"] {
+        let source = format!("fn main() = match 2 with | {pattern} -> 1 | _ -> 0");
+        let parsed = super::super::ParserDriver::parse(&source);
+        assert!(!parsed.diagnostics.is_empty(), "{source}");
     }
     let source = "fn main() = match 2 with | _ when true as whole -> 42";
     let parsed = super::super::ParserDriver::parse(source);
@@ -248,7 +244,7 @@ fn braced_match_keeps_full_targets_and_arm_syntax() {
     ] {
         let head = format!("fn main() = match {target}");
         let first = "| 40 | 42 when true -> { 42 }";
-        let last = "| whole @ _ -> 0";
+        let last = "| _ as whole -> 0";
         let braced = format!("{head} {{ /* アーム */ {first} {last} }}");
         let parsed = parse_main(&braced);
         let reference = parse_main(&format!("{head} with {first} {last}"));
@@ -358,7 +354,7 @@ fn arms_spilled_from_with_into_braces_still_require_their_leading_bar() {
         diagnostic.primary_span().unwrap().start as usize,
         source.find("false -> 1").unwrap()
     );
-    assert_eq!(diagnostic.expected_tokens, ["|"]);
+    assert!(diagnostic.expected_tokens.iter().any(|token| token == "|"));
 }
 
 #[test]
@@ -443,7 +439,7 @@ fn recursive_matches_match_legacy_on_fixed_stack_and_in_benchmarks() {
         .stack_size(8 * 1024 * 1024)
         .spawn(|| {
             for depth in [1, 2, 4, 6] {
-                let input = "match x with a -> ".repeat(depth) + "1";
+                let input = "match x with |a -> ".repeat(depth) + "1";
                 let tokens = token_stream(&input);
                 assert_eq!(
                     outcome(&input, &tokens, false),

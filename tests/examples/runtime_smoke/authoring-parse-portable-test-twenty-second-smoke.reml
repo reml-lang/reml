@@ -5,7 +5,7 @@ module Runtime.Smoke.AuthoringParsePortableTestTwentySecond
 use std.parse as Parse
 use std.text as Text
 
-fn owned_v1_result() -> Result<ParseResult<Str>, StreamAccessError> {
+fn owned_v1_result() -> Result<ParseResult<string>, StreamAccessError> {
   let outcome = Parse.stream.run_stream(
     Parse.string("owned-v1"),
     Parse.stream.feeder("owned-v1", true),
@@ -16,7 +16,7 @@ fn owned_v1_result() -> Result<ParseResult<Str>, StreamAccessError> {
   | _ -> Err(StreamAccessError.InvalidState)
 }
 
-fn owned_v2_result() -> Result<ParseResult<Str>, StreamAccessError> {
+fn owned_v2_result() -> Result<ParseResult<string>, StreamAccessError> {
   let outcome = Parse.stream.run_stream_v2(
     Parse.string("owned-v2"),
     Parse.stream.feeder("owned-v2", true),
@@ -27,7 +27,7 @@ fn owned_v2_result() -> Result<ParseResult<Str>, StreamAccessError> {
   | _ -> Err(StreamAccessError.InvalidState)
 }
 
-fn verify_stream() -> Result<Int, StreamAccessError> {
+fn verify_stream() -> Result<int, StreamAccessError> {
   let v1_config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
   let v1_pending = Parse.stream.run_stream(
     Parse.string("open"),
@@ -171,7 +171,7 @@ fn verify_stream() -> Result<Int, StreamAccessError> {
   Ok(status)
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_stream() with
   | Ok(status) -> status
   | Err(_) -> 15

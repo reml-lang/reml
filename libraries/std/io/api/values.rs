@@ -1168,9 +1168,9 @@ fn io_trait_declaration(name: &str) -> TypeDeclarationKind {
         result: TypeExpr::named("Result", vec![result, named("IoError")]),
         effects: EffectSet {
             effects: if suffix == "read" {
-                vec!["io".into(), "read".into(), "mut".into(), "panic".into()]
+                vec!["io".into(), "read".into(), "write".into(), "panic".into()]
             } else {
-                vec!["io".into(), "mut".into()]
+                vec!["io".into(), "write".into()]
             },
             open_row: None,
         },
@@ -1498,7 +1498,7 @@ fn io_signature(path: &str) -> Signature {
         parameters: vec![named("WatchEvent"), named("WatchStop")],
         result: Box::new(unit()),
         effects: EffectSet {
-            effects: vec!["io".into(), "io.blocking".into(), "mut".into()],
+            effects: vec!["io".into(), "io.blocking".into(), "write".into()],
             open_row: None,
         },
     };
@@ -1881,14 +1881,14 @@ fn io_signature(path: &str) -> Signature {
                     "io".into(),
                     "io.blocking".into(),
                     "read".into(),
-                    "mut".into(),
+                    "write".into(),
                     "panic".into(),
                 ],
                 open_row: None,
             }
         } else if path == "std.io.stream.read" {
             EffectSet {
-                effects: vec!["io".into(), "read".into(), "mut".into(), "panic".into()],
+                effects: vec!["io".into(), "read".into(), "write".into(), "panic".into()],
                 open_row: None,
             }
         } else if matches!(
@@ -1900,7 +1900,7 @@ fn io_signature(path: &str) -> Signature {
                 | "std.io.dispatch_watcher"
         ) {
             EffectSet {
-                effects: vec!["io".into(), "io.blocking".into(), "mut".into()],
+                effects: vec!["io".into(), "io.blocking".into(), "write".into()],
                 open_row: None,
             }
         } else if path == "std.io.request_watch_stop" {
@@ -1916,7 +1916,7 @@ fn io_signature(path: &str) -> Signature {
                 | "std.io.stream.write_all"
         ) {
             EffectSet {
-                effects: vec!["io".into(), "mut".into()],
+                effects: vec!["io".into(), "write".into()],
                 open_row: None,
             }
         } else if matches!(
@@ -2312,7 +2312,7 @@ mod tests {
                 .all(|m| m.ownership.parameters[0] == Ownership::BorrowedMut));
             if name == "Reader" {
                 assert_eq!(methods[0].id, "Reader.read");
-                assert_eq!(methods[0].effects.effects, ["io", "read", "mut", "panic"]);
+                assert_eq!(methods[0].effects.effects, ["io", "read", "write", "panic"]);
                 assert_eq!(methods[0].ownership.parameters[1], Ownership::BorrowedMut);
                 assert_eq!(
                     methods[0].parameters[1].ty,
@@ -2689,7 +2689,7 @@ mod tests {
             );
             assert_eq!(
                 signature(path).effects.effects,
-                ["io", "io.blocking", "mut"]
+                ["io", "io.blocking", "write"]
             );
         }
         for path in ["std.io.reader_open", "std.io.writer_create"] {
@@ -2763,9 +2763,9 @@ mod tests {
             assert_eq!(execution.evidence_policy.required_engines, required_engines);
             assert_eq!(signature(path).type_parameters[0].constraints, [constraint]);
             let effects: &[&str] = if path == "std.io.stream.read" {
-                &["io", "read", "mut", "panic"]
+                &["io", "read", "write", "panic"]
             } else {
-                &["io", "mut"]
+                &["io", "write"]
             };
             assert_eq!(signature(path).effects.effects, effects);
             let abi = contract

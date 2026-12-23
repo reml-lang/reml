@@ -40,7 +40,7 @@ let wrong_layout =
     ),
   )
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let indent_ok = match Parse.run_partial(indentation, "  x", config).result.value with
     | Some(_) -> true

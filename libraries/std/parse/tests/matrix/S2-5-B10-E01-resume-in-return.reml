@@ -1,7 +1,7 @@
 module Spec.Matrix.S2_5.B10.ResumeInReturn
 
 effect Console : io {
-  operation log : Str -> Unit
+  operation log : string -> Unit
 }
 
 fn run() -> Unit {
@@ -16,6 +16,6 @@ fn run() -> Unit {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

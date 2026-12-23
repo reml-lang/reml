@@ -7,14 +7,14 @@ pub enum EnvErrorKind =
 
 pub type EnvError = {
   kind: EnvErrorKind,
-  message: Str,
-  key: Option<Str>,
+  message: string,
+  key: Option<string>,
   context: Option<EnvContext>,
 }
 
 pub type PlatformInfo
 
 pub type EnvContext = {
-  operation_name: Str,        // "get", "set", "remove"
+  operation_name: string,        // "get", "set", "remove"
   platform: PlatformInfo,
 }

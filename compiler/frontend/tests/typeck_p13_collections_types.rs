@@ -46,18 +46,18 @@ fn violation_codes(report: &TypecheckReport) -> Vec<&'static str> {
 fn collections_operation_records_expose_canonical_fields() {
     assert_success(
         r#"
-fn outcome_value(value: CollectOutcome<Int>) -> Int { value.value }
-fn outcome_audit(value: CollectOutcome<Int>) -> std.system.audit.AuditEnvelope { value.audit }
+fn outcome_value(value: CollectOutcome<int>) -> int { value.value }
+fn outcome_audit(value: CollectOutcome<int>) -> std.system.audit.AuditEnvelope { value.audit }
 
 fn error_kind(value: CollectError) -> CollectErrorKind { value.kind }
-fn error_message(value: CollectError) -> Str { value.message }
-fn error_detail(value: CollectError) -> Option<Str> { value.detail }
+fn error_message(value: CollectError) -> string { value.message }
+fn error_detail(value: CollectError) -> Option<string> { value.detail }
 fn error_audit(value: CollectError) -> std.system.audit.AuditEnvelope { value.audit }
-fn error_key(value: CollectError) -> Option<Str> { value.key }
-fn error_capability(value: CollectError) -> Option<Str> { value.capability }
+fn error_key(value: CollectError) -> Option<string> { value.key }
+fn error_capability(value: CollectError) -> Option<string> { value.capability }
 
 fn generator_error_kind(value: GeneratorError) -> GeneratorErrorKind { value.kind }
-fn generator_error_message(value: GeneratorError) -> Str { value.message }
+fn generator_error_message(value: GeneratorError) -> string { value.message }
 "#,
     );
 }
@@ -75,13 +75,13 @@ fn unstable_order() -> CollectErrorKind { CollectErrorKind.UnstableOrder }
 fn capability_denied() -> CollectErrorKind { CollectErrorKind.CapabilityDenied }
 fn custom() -> CollectErrorKind { CollectErrorKind.Custom }
 
-fn item_error(value: Str) -> TryCollectError<Str, Int> { TryCollectError.Item(value) }
-fn collector_error(value: Int) -> TryCollectError<Str, Int> { TryCollectError.Collector(value) }
-fn iter_error(value: CollectError) -> TryCollectError<Str, Int> { TryCollectError.Iter(value) }
+fn item_error(value: string) -> TryCollectError<string, int> { TryCollectError.Item(value) }
+fn collector_error(value: int) -> TryCollectError<string, int> { TryCollectError.Collector(value) }
+fn iter_error(value: CollectError) -> TryCollectError<string, int> { TryCollectError.Iter(value) }
 
-fn yielded(value: Int) -> GeneratorState<Int> { GeneratorState.Yielded(value) }
-fn complete() -> GeneratorState<Int> { GeneratorState.Complete }
-fn failed(value: GeneratorError) -> GeneratorState<Int> { GeneratorState.Failed(value) }
+fn yielded(value: int) -> GeneratorState<int> { GeneratorState.Yielded(value) }
+fn complete() -> GeneratorState<int> { GeneratorState.Complete }
+fn failed(value: GeneratorError) -> GeneratorState<int> { GeneratorState.Failed(value) }
 
 fn already_completed() -> GeneratorErrorKind { GeneratorErrorKind.AlreadyCompleted }
 fn invalid_resume() -> GeneratorErrorKind { GeneratorErrorKind.InvalidResume }
@@ -93,7 +93,7 @@ fn unsafe_state() -> GeneratorErrorKind { GeneratorErrorKind.UnsafeGeneratorStat
 
 #[test]
 fn collections_generic_arity_and_constructor_payloads_are_enforced() {
-    let wrong_type_arity = typecheck_source("fn bad(value: GeneratorState<Int, Str>) -> Int = 0");
+    let wrong_type_arity = typecheck_source("fn bad(value: GeneratorState<int, string>) -> int = 0");
     assert!(
         violation_codes(&wrong_type_arity).contains(&"type.generic_arity_mismatch"),
         "GeneratorStateの型引数数不一致を拒否すること: {:?}",
@@ -101,9 +101,9 @@ fn collections_generic_arity_and_constructor_payloads_are_enforced() {
     );
 
     for source in [
-        "fn bad() -> GeneratorState<Int> = GeneratorState.Yielded()",
-        "fn bad() -> GeneratorState<Int> = GeneratorState.Complete(1)",
-        "fn bad() -> TryCollectError<Str, Int> = TryCollectError.Item()",
+        "fn bad() -> GeneratorState<int> = GeneratorState.Yielded()",
+        "fn bad() -> GeneratorState<int> = GeneratorState.Complete(1)",
+        "fn bad() -> TryCollectError<string, int> = TryCollectError.Item()",
         "fn bad() -> CollectErrorKind = CollectErrorKind.OutOfMemory(1)",
     ] {
         let report = typecheck_source(source);
@@ -119,12 +119,12 @@ fn collections_generic_arity_and_constructor_payloads_are_enforced() {
 fn collections_closed_sum_exhaustiveness_is_enforced() {
     for source in [
         r#"
-fn bad(value: GeneratorState<Int>) -> Int =
+fn bad(value: GeneratorState<int>) -> int =
   match value with
   | GeneratorState.Yielded(inner) -> inner
 "#,
         r#"
-fn bad(value: TryCollectError<Str, Int>) -> Int =
+fn bad(value: TryCollectError<string, int>) -> int =
   match value with
   | TryCollectError.Collector(inner) -> inner
 "#,
@@ -141,7 +141,7 @@ fn bad(value: TryCollectError<Str, Int>) -> Int =
 #[test]
 fn operation_generated_records_cannot_be_forged_with_literals() {
     for source in [
-        r#"fn bad(audit: std.system.audit.AuditEnvelope) -> CollectOutcome<Int> { { value: 1, audit } }"#,
+        r#"fn bad(audit: std.system.audit.AuditEnvelope) -> CollectOutcome<int> { { value: 1, audit } }"#,
         r#"fn bad(kind: GeneratorErrorKind) -> GeneratorError { { kind, message: "forged" } }"#,
     ] {
         let report = typecheck_source(source);
@@ -158,20 +158,20 @@ fn standard_collector_trait_can_be_implemented_without_redeclaration() {
     assert_success(
         r#"
 type LocalError = new Diagnostic
-type LocalCollector = new Int
+type LocalCollector = new int
 
 impl IntoDiagnostic<LocalError> for LocalError {
   fn into_diagnostic(LocalError(value): LocalError) -> Diagnostic = value
 }
 
-impl Collector<Int, Int> for LocalCollector {
+impl Collector<int, int> for LocalCollector {
   type Error = LocalError
   fn create() -> LocalCollector = LocalCollector(0)
-  fn with_capacity(capacity: Int) -> LocalCollector !{mem} = LocalCollector(capacity)
-  fn push(self: LocalCollector, value: Int) -> Result<Unit, LocalError> !{mut} = Ok(())
-  fn reserve(self: LocalCollector, additional: Int) -> Result<Unit, LocalError> !{mut, mem} = Ok(())
-  fn finish(self: LocalCollector) -> Int = 0
-  fn into_inner(self: LocalCollector) -> Int = 0
+  fn with_capacity(capacity: int) -> LocalCollector !{mem} = LocalCollector(capacity)
+  fn push(self: LocalCollector, value: int) -> Result<Unit, LocalError> !{write} = Ok(())
+  fn reserve(self: LocalCollector, additional: int) -> Result<Unit, LocalError> !{write, mem} = Ok(())
+  fn finish(self: LocalCollector) -> int = 0
+  fn into_inner(self: LocalCollector) -> int = 0
 }
 "#,
     );
@@ -182,8 +182,8 @@ fn standard_collector_trait_enforces_associated_type_and_methods() {
     for (source, expected) in [
         (
             r#"
-type IncompleteCollector = new Int
-impl Collector<Int, Int> for IncompleteCollector {
+type IncompleteCollector = new int
+impl Collector<int, int> for IncompleteCollector {
   fn create() -> IncompleteCollector = IncompleteCollector(0)
 }
 "#,
@@ -191,12 +191,12 @@ impl Collector<Int, Int> for IncompleteCollector {
         ),
         (
             r#"
-type MissingMethodsCollector = new Int
+type MissingMethodsCollector = new int
 type MissingMethodsError = new Diagnostic
 impl IntoDiagnostic<MissingMethodsError> for MissingMethodsError {
   fn into_diagnostic(MissingMethodsError(value): MissingMethodsError) -> Diagnostic = value
 }
-impl Collector<Int, Int> for MissingMethodsCollector {
+impl Collector<int, int> for MissingMethodsCollector {
   type Error = MissingMethodsError
 }
 "#,
@@ -216,26 +216,26 @@ impl Collector<Int, Int> for MissingMethodsCollector {
 fn iter_and_generator_unique_owners_allow_single_transfer() {
     assert_success(
         r#"
-fn consume_iter(value: Iter<Int>) -> Int = 0
-fn forward_iter(value: Iter<Int>) -> Iter<Int> { value }
+fn consume_iter(value: Iter<int>) -> int = 0
+fn forward_iter(value: Iter<int>) -> Iter<int> { value }
 
-fn valid_call_transfer(value: Iter<Int>) -> Int {
+fn valid_call_transfer(value: Iter<int>) -> int {
   let forwarded = forward_iter(value)
   consume_iter(forwarded)
 }
 
-fn valid_adapter_transfer(value: Iter<Int>) -> Int {
+fn valid_adapter_transfer(value: Iter<int>) -> int {
   let limited = std.collections.iter.take(value, 1)
   consume_iter(limited)
 }
 
-fn valid_exclusive_branch(value: Iter<Int>, flag: Bool) -> Int {
+fn valid_exclusive_branch(value: Iter<int>, flag: bool) -> int {
   if flag then consume_iter(value) else consume_iter(value)
 }
 
-fn valid_return_transfer(value: Iter<Int>) -> Iter<Int> { return value }
+fn valid_return_transfer(value: Iter<int>) -> Iter<int> { return value }
 
-fn valid_generator_transfer(value: Generator<Int>) -> Iter<Int> {
+fn valid_generator_transfer(value: Generator<int>) -> Iter<int> {
   std.collections.iter.from_generator(value)
 }
 "#,
@@ -247,8 +247,8 @@ fn iter_and_generator_unique_owners_reject_reuse_after_transfer() {
     for (source, case) in [
         (
             r#"
-fn consume_iter(value: Iter<Int>) -> Int = 0
-fn invalid(value: Iter<Int>) -> Int {
+fn consume_iter(value: Iter<int>) -> int = 0
+fn invalid(value: Iter<int>) -> int {
   let _ = consume_iter(value)
   consume_iter(value)
 }
@@ -257,8 +257,8 @@ fn invalid(value: Iter<Int>) -> Int {
         ),
         (
             r#"
-fn consume_iter(value: Iter<Int>) -> Int = 0
-fn invalid(value: Iter<Int>) -> Int {
+fn consume_iter(value: Iter<int>) -> int = 0
+fn invalid(value: Iter<int>) -> int {
   let forwarded = value
   let _ = consume_iter(forwarded)
   consume_iter(value)
@@ -268,8 +268,8 @@ fn invalid(value: Iter<Int>) -> Int {
         ),
         (
             r#"
-fn consume_iter(value: Iter<Int>) -> Int = 0
-fn invalid(value: Iter<Int>, flag: Bool) -> Int {
+fn consume_iter(value: Iter<int>) -> int = 0
+fn invalid(value: Iter<int>, flag: bool) -> int {
   let _ = if flag then consume_iter(value) else 0
   consume_iter(value)
 }
@@ -278,7 +278,7 @@ fn invalid(value: Iter<Int>, flag: Bool) -> Int {
         ),
         (
             r#"
-fn invalid(value: Iter<Int>) -> Int {
+fn invalid(value: Iter<int>) -> int {
   let _ = std.collections.iter.take(value, 1)
   let _ = std.collections.iter.collect_list(value)
   0
@@ -288,7 +288,7 @@ fn invalid(value: Iter<Int>) -> Int {
         ),
         (
             r#"
-fn invalid(value: Generator<Int>) -> Int {
+fn invalid(value: Generator<int>) -> int {
   let _ = std.collections.iter.from_generator(value)
   let _ = std.collections.iter.from_generator(value)
   0
@@ -399,9 +399,9 @@ fn inferred_cursor_owners_allow_fresh_and_shadowed_bindings() {
 use std.collections.list as List
 use std.collections.iter as Cursor
 
-fn consume(cursor: Iter<Int>) -> Int = Cursor.fold(cursor, 0, |a: Int, b: Int| { a + b })
+fn consume(cursor: Iter<int>) -> int = Cursor.fold(cursor, 0, fn(a: int, b: int) { a + b })
 
-fn valid(flag: Bool) -> Int {
+fn valid(flag: bool) -> int {
   let cursor = List.singleton(7) |> List.iter()
   let _ = if flag then consume(cursor) else consume(cursor)
   let cursor = List.iter(List.singleton(9))
@@ -413,7 +413,7 @@ fn valid(flag: Bool) -> Int {
   consume(moved)
 }
 
-fn valid_replacement() -> Int {
+fn valid_replacement() -> int {
   var cursor = List.iter(List.singleton(7))
   let _ = consume(cursor)
   cursor =  List.iter(List.singleton(9))
@@ -427,12 +427,12 @@ fn valid_replacement() -> Int {
 fn box_unbox_and_dereference_allow_one_consuming_transfer() {
     assert_success(
         r#"
-fn via_helper(value: Int) -> Int {
+fn via_helper(value: int) -> int {
   let boxed = Box.of(value)
   Box.unbox(boxed)
 }
 
-fn via_deref(boxed: Box<Int>) -> Int { *boxed }
+fn via_deref(boxed: Box<int>) -> int { *boxed }
 "#,
     );
 }
@@ -513,7 +513,7 @@ fn box_unbox_and_dereference_reject_use_after_move() {
     for (source, case) in [
         (
             r#"
-fn invalid(boxed: Box<Int>) -> Int {
+fn invalid(boxed: Box<int>) -> int {
   let _ = Box.unbox(boxed)
   Box.unbox(boxed)
 }
@@ -522,7 +522,7 @@ fn invalid(boxed: Box<Int>) -> Int {
         ),
         (
             r#"
-fn invalid(boxed: Box<Int>) -> Int {
+fn invalid(boxed: Box<int>) -> int {
   let _ = *boxed
   Box.unbox(boxed)
 }

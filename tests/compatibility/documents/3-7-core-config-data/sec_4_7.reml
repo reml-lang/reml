@@ -1,6 +1,6 @@
 pub type DataQualityRule<T> = {
-  name: Str,
-  description: Str,
+  name: string,
+  description: string,
   validator: (T) -> Result<(), QualityViolation>,
   severity: QualitySeverity,
 }

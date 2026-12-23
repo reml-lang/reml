@@ -3,27 +3,27 @@ module Runtime.Smoke.StdParseStreamV2Surface
 use std.parse as Parse
 use std.text as Text
 
-fn unit(text: Str) -> Parser<()> {
+fn unit(text: string) -> Parser<()> {
   Parse.skip_l(Parse.string(text), Parse.ok(()))
 }
 
-fn rest_is(rest: Bytes, expected: Str) -> Bool {
+fn rest_is(rest: bytes, expected: string) -> bool {
   match Text.utf8.decode(rest) with
     | Ok(text) -> text == expected
     | Err(_) -> false
 }
 
-fn is_complete(state: StreamState<Str>) -> Bool =
+fn is_complete(state: StreamState<string>) -> bool =
   match state with
   | StreamState.Complete(_, _) -> true
   | _ -> false
 
-fn is_failed(state: StreamState<Str>) -> Bool =
+fn is_failed(state: StreamState<string>) -> bool =
   match state with
   | StreamState.Failed(parsed) -> Parse.diagnostics_first_message(parsed) != ""
   | _ -> false
 
-fn resume_text_split(initial: Str, more: Str) -> Result<Bool, StreamAccessError> {
+fn resume_text_split(initial: string, more: string) -> Result<bool, StreamAccessError> {
   let pending = Parse.stream.run_stream_v2(
     Parse.string("abc"),
     Parse.stream.feeder(initial, false),
@@ -33,7 +33,7 @@ fn resume_text_split(initial: Str, more: Str) -> Result<Bool, StreamAccessError>
   Ok(is_complete(try Parse.stream.state_v2(resumed)))
 }
 
-fn resume_bytes_split(initial: Bytes, more: Bytes) -> Result<Bool, StreamAccessError> {
+fn resume_bytes_split(initial: bytes, more: bytes) -> Result<bool, StreamAccessError> {
   let pending = Parse.stream.run_stream_v2(
     Parse.bytes.take(3),
     Parse.stream.feeder_bytes(initial, false),
@@ -45,7 +45,7 @@ fn resume_bytes_split(initial: Bytes, more: Bytes) -> Result<Bool, StreamAccessE
   | _ -> Ok(false)
 }
 
-fn resume_crlf_split(initial: Str, more: Str) -> Result<Bool, StreamAccessError> {
+fn resume_crlf_split(initial: string, more: string) -> Result<bool, StreamAccessError> {
   let pending = Parse.stream.run_stream_v2(
     Parse.line_ending(),
     Parse.stream.feeder(initial, false),
@@ -57,7 +57,7 @@ fn resume_crlf_split(initial: Str, more: Str) -> Result<Bool, StreamAccessError>
   | _ -> Ok(false)
 }
 
-fn verify_stream() -> Result<Int, StreamAccessError> {
+fn verify_stream() -> Result<int, StreamAccessError> {
   let parser = Parse.string("ok")
   let config = Parse.stream.config_v2(8388608, 65536, 65536, 1099511627776, false)
   let outcome = Parse.stream.run_stream_v2(
@@ -213,7 +213,7 @@ fn verify_stream() -> Result<Int, StreamAccessError> {
   Ok(status)
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_stream() with
   | Ok(status) -> status
   | Err(_) -> 17

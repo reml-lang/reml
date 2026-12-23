@@ -2,7 +2,7 @@ module Runtime.Smoke.P30ToolsAssertMismatch
 
 use std.tools.test as Test
 
-fn main() -> Int {
+fn main() -> int {
   match Test.assert_eq_case("mismatch", "left", "right") with
     | Ok(_) -> 1
     | Err(_) -> 0

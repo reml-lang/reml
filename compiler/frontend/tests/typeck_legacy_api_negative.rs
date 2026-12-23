@@ -29,9 +29,9 @@ fn assert_unresolved(source: &str) {
 #[test]
 fn legacy_roots_are_unresolved() {
     for source in [
-        "fn main() -> Int { Core.Parse.ok(1) }",
-        "fn main() -> Int { Platform.System.Process.spawn(\"x\") }",
-        "fn main() -> Int { Interop.C.bind_library(\"x\") }",
+        "fn main() -> int { Core.Parse.ok(1) }",
+        "fn main() -> int { Platform.System.Process.spawn(\"x\") }",
+        "fn main() -> int { Interop.C.bind_library(\"x\") }",
     ] {
         assert_unresolved(source);
     }
@@ -40,8 +40,8 @@ fn legacy_roots_are_unresolved() {
 #[test]
 fn legacy_member_and_bare_facade_are_unresolved() {
     for source in [
-        "fn main() -> Int { Parse.charLit(\"x\") }",
-        "fn main() -> Int { TextBuilder__builder() }",
+        "fn main() -> int { Parse.charLit(\"x\") }",
+        "fn main() -> int { TextBuilder__builder() }",
     ] {
         assert_unresolved(source);
     }

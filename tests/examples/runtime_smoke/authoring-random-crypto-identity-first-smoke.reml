@@ -4,7 +4,7 @@ use std.crypto.digest as Crypto
 use std.identity.uuid as Identity
 use std.text as Text
 
-fn main() -> Int !{mut, security} {
+fn main() -> int !{write, security} {
   let expected = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
   let abc = Text.utf8.encode("abc")
   match Crypto.digest(DigestAlgorithm.Sha256, abc) with

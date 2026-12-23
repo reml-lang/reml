@@ -2,7 +2,7 @@ module Examples.Native.LlvmIr.LlvmIrAddI32
 
 @cfg(target_family: "unix")
 @unstable("llvm_ir")
-unsafe fn add_i32(a: Int32, b: Int32) -> Int32 !{native}
+unsafe fn add_i32(a: i32, b: i32) -> i32 !{native}
 {
   unsafe {
     llvm_ir!(i32) {
@@ -12,7 +12,7 @@ unsafe fn add_i32(a: Int32, b: Int32) -> Int32 !{native}
   }
 }
 
-fn main() -> Str !{native}
+fn main() -> string !{native}
 {
   "llvm_ir_add_i32=checked"
   0

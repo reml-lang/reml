@@ -2,13 +2,13 @@ module Spec.Matrix.S1_2.C5_2.RecordInference
 
 use std.errors
 
-type alias Point = { x: Int, y: Int }
+type alias Point = { x: int, y: int }
 
-fn sum(point: Point) -> Int {
+fn sum(point: Point) -> int {
   point.x + point.y
 }
 
-fn main() -> Int {
+fn main() -> int {
   let p: Point = { y: 2, x: 1 }
   let q = { x: 3, y: 4 }
   let _ = sum(q)

@@ -1,10 +1,10 @@
-pub type TemplateSegmentId = UInt32
+pub type TemplateSegmentId = u32
 
 pub type TemplateSegment =
-  | Literal(str: Str)
+  | Literal(str: string)
   | Interpolate(expr: TemplateExpr, filters: List<TemplateFilterId>)
   | Control(block: TemplateBlock, body: List<TemplateSegment>)
-  | Comment(str: Str)
+  | Comment(str: string)
 
 pub type TemplateExpr =
   | Path(IdentPath)
@@ -16,4 +16,4 @@ pub type TemplateBlock =
   | For(bind: Ident, iter: TemplateExpr)
   | Scoped(scope: Ident, params: List<TemplateExpr>)
 
-pub type TemplateLiteral = Str | Bool | Int | Float | Json
+pub type TemplateLiteral = string | bool | int | float | Json

@@ -6,13 +6,13 @@ fn stats_api_smoke(
   stats: ColumnStats,
   baseline: ColumnStats,
   values: Iter<Json>
-) -> Result<List<MetricPoint<Float>>, Diagnostic> {
+) -> Result<List<MetricPoint<float>>, Diagnostic> {
   let updated = try std.encode.schema.update_stats(stats, values)
   let merged = std.encode.schema.merge_stats(updated, baseline)
   Ok(std.encode.schema.as_metric(merged))
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[data-s02] start")
   let _ = println("[data-s02] stats API signature wired")
   let _ = println("[data-s02] end")

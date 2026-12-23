@@ -5,21 +5,21 @@ use std.collections.list as List
 use std.collections.map as Map
 use std.errors.diagnostic as Diagnostics
 
-fn values2(first: Float, second: Float) -> List<Float> {
+fn values2(first: float, second: float) -> List<float> {
   List.push_back(List.singleton(first), second)
 }
 
-fn values3(first: Float, second: Float, third: Float) -> List<Float> {
+fn values3(first: float, second: float, third: float) -> List<float> {
   List.push_back(values2(first, second), third)
 }
 
-fn lookup(map: Map<Float, Float>, at: Float, expected: Float) -> Bool {
+fn lookup(map: Map<float, float>, at: float, expected: float) -> bool {
   match Map.get(map, at) with
     | Some(value) -> value == expected
     | None -> false
 }
 
-fn quantiles_work() -> Bool {
+fn quantiles_work() -> bool {
   let inputs = List.iter(values2(1e308, -1e308))
   let points = List.push_back(values3(1.0, 0.0, 0.5), 0.5)
   match Math.quantiles(inputs, points) with
@@ -27,7 +27,7 @@ fn quantiles_work() -> Bool {
     | Err(_) -> false
 }
 
-fn same_error_kind(actual: StatisticsErrorKind, expected: StatisticsErrorKind) -> Bool {
+fn same_error_kind(actual: StatisticsErrorKind, expected: StatisticsErrorKind) -> bool {
   match (actual, expected) with
     | (StatisticsErrorKind.InsufficientData, StatisticsErrorKind.InsufficientData) -> true
     | (StatisticsErrorKind.InvalidParameter, StatisticsErrorKind.InvalidParameter) -> true
@@ -38,19 +38,19 @@ fn same_error_kind(actual: StatisticsErrorKind, expected: StatisticsErrorKind) -
     | _ -> false
 }
 
-fn quantile_failure(samples: List<Float>, point: Float, expected: StatisticsErrorKind) -> Bool {
+fn quantile_failure(samples: List<float>, point: float, expected: StatisticsErrorKind) -> bool {
   match Math.quantiles(List.iter(samples), List.singleton(point)) with
     | Err(error) -> same_error_kind(error.kind, expected)
     | Ok(_) -> false
 }
 
-fn correlation_failure(left: List<Float>, right: List<Float>, expected: StatisticsErrorKind) -> Bool {
+fn correlation_failure(left: List<float>, right: List<float>, expected: StatisticsErrorKind) -> bool {
   match Math.correlation(List.iter(left), List.iter(right)) with
     | Err(error) -> same_error_kind(error.kind, expected)
     | Ok(_) -> false
 }
 
-fn diagnostic_status() -> Int {
+fn diagnostic_status() -> int {
   match Math.correlation(List.iter(List.singleton(1.0)), List.iter(values2(1.0, 2.0))) with
     | Err(error) -> {
       let diagnostic = Diagnostics.from_error(error)
@@ -68,7 +68,7 @@ fn diagnostic_status() -> Int {
     | Ok(_) -> 16
 }
 
-fn main() -> Int {
+fn main() -> int {
   let samples = values2(1.0, 2.0)
   let single = List.singleton(1.0)
   let nan = 0.0 / 0.0

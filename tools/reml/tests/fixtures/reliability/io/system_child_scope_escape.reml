@@ -1,18 +1,18 @@
 use std.time.duration as Duration
 
-fn escape_through_success(command: Command) -> Result<Child, ChildScopeError<Str>> {
+fn escape_through_success(command: Command) -> Result<Child, ChildScopeError<string>> {
   std.system.process.with_child(command, Duration.from_millis(10), Duration.from_millis(10), |child| Ok(child))
 }
 
-fn escape_through_failure(command: Command) -> Result<Int64, ChildScopeError<Child>> {
+fn escape_through_failure(command: Command) -> Result<i64, ChildScopeError<Child>> {
   std.system.process.with_child(command, Duration.from_millis(10), Duration.from_millis(10), |child| Err(child))
 }
 
-fn callback_effect_exceeds_limit(command: Command) -> Result<Int64, ChildScopeError<Str>> !{process, io.blocking} {
+fn callback_effect_exceeds_limit(command: Command) -> Result<i64, ChildScopeError<string>> !{process, io.blocking} {
   std.system.process.with_child(command, Duration.from_millis(10), Duration.from_millis(10), |_child| {
     let _ = println("本体の効果")
     Ok(42)
   })
 }
 
-fn main() -> Int64 = 42
+fn main() -> i64 = 42

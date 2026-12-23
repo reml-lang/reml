@@ -3861,7 +3861,7 @@ fn match_sum_place(
     for field in fields {
         let Some(item) = values.get(&field.key) else { return Ok(None) };
         if let Some(child) = &field.value {
-            if child.ty.as_deref().is_some_and(|ty| ty.starts_with("&mut ")) {
+            if child.ty.as_deref().is_some_and(|ty| ty.starts_with("&write ")) {
                 if let MirPatternKind::Tagged(MirTaggedPatternKind::Var { name }) = &child.kind {
                     bindings.insert(name.clone(), MirValue::SumPlace(place.field(&field.key)));
                     continue;

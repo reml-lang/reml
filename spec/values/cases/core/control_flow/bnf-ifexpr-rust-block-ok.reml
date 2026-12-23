@@ -3,7 +3,7 @@ module Spec.Language.Chapter1.ControlFlow.IfExprRustBlock
 use std.errors
 
 // BNF: IfExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
-fn compare(a: Int, b: Int) -> Int {
+fn compare(a: int, b: int) -> int {
   if a == b {
     0
   } else if a < b {
@@ -13,6 +13,6 @@ fn compare(a: Int, b: Int) -> Int {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   compare(10, 12)
 }

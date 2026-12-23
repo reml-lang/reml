@@ -1,1 +1,1 @@
-fn sum<T>(xs: List<T>) -> T where Add<T, T, T>, Zero<T> = zero()
+fn sum<T>(xs: List<T>) -> T where T: Add<T, T, T>, T: Zero = zero()

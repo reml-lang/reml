@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.C1.LetGeneralization
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let id = |x| x
   let a = id(1)
   let b = id(true)

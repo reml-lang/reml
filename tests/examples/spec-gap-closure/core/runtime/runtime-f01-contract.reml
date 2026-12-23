@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Runtime.F01
 
 
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[runtime-f01] start")
   let _ = println("[runtime-f01] expect arity mismatch on Runtime.acquire_bridge")
   let _ = Runtime.acquire_bridge()

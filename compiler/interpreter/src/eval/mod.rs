@@ -83,7 +83,7 @@ fn borrow_storage_argument(value: &mut MirValue, ty: &str) -> Result<(), Storage
     if !ty.starts_with('&') {
         return Ok(());
     }
-    let write = ty.starts_with("&mut ");
+    let write = ty.starts_with("&write ");
     match value {
         MirValue::Slot(slot) => *slot = slot.borrow_for_call(write)?,
         MirValue::Buffer(buffer) => *buffer = buffer.borrow_for_call(write)?,
@@ -6083,7 +6083,7 @@ impl<'a> Machine<'a> {
         use reml_analysis_model::fixed_integer_semantics::array_borrow_write;
 
         let mut value = slot.borrow_mut();
-        if expr.ty.starts_with("&mut ") && matches!(&*value, MirValue::Constructor { .. }) {
+        if expr.ty.starts_with("&write ") && matches!(&*value, MirValue::Constructor { .. }) {
             return Ok(MirValue::SumPlace(MirSumPlace::new(slot.clone())));
         }
         if let Some(write) = array_borrow_write(&expr.ty) {

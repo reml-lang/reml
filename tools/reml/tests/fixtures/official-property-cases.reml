@@ -4,7 +4,7 @@ use std.testing as Testing
 
 fn values() { yield 0; yield 18; yield 77; () }
 
-fn check(value: Int) -> Result<Unit, official.testing.TestFailure> {
+fn check(value: int) -> Result<Unit, official.testing.TestFailure> {
   if value == 0 then Ok(())
   else if value == 5 then Err({ code: "fixture.other_failure", message: "別の失敗", diagnostic: Option.None })
   else {
@@ -15,7 +15,7 @@ fn check(value: Int) -> Result<Unit, official.testing.TestFailure> {
   }
 }
 
-fn shrink(value: Int) -> List<Int> {
+fn shrink(value: int) -> List<int> {
   if value == 18 then List.push_back(List.push_back(List.empty(), 12), 10)
   else if value == 12 then List.push_back(List.empty(), 3)
   else if value == 10 then List.push_back(List.push_back(List.empty(), 4), 5)
@@ -66,12 +66,12 @@ fn print_cases(cases: List<official.testing.CaseResult>) -> Unit {
     }
 }
 
-fn main() -> Int {
-  let seed: UInt = 73
-  let three: UInt = 3
-  let five: UInt = 5
-  let size: UInt = 64
-  let zero: UInt = 0
+fn main() -> int {
+  let seed: uint = 73
+  let three: uint = 3
+  let five: uint = 5
+  let size: uint = 64
+  let zero: uint = 0
   let id_prefix = "workspace::std-testing-value-runner.reml::shared_failure"
   let options: PropertyOptions = { seed: seed, cases: three, max_shrinks: five, size_limit: size }
   let policy: official.testing.CasePolicy = {

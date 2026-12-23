@@ -24,7 +24,7 @@ fn fixture_function_signature<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -38,7 +38,7 @@ fn fixture_function_signature<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -171,8 +171,7 @@ fn fixture_before<'src>(
     let trait_reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound =
         super::super::declaration_generics::build_type_bound(&type_parser, &trait_reference);
-    let predicate =
-        super::super::declaration_generics::build_where_predicate(bound, &trait_reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let trait_item_body = choice((
         choice((
@@ -377,8 +376,7 @@ fn fixture_current<'src>(
     let trait_reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound =
         super::super::declaration_generics::build_type_bound(&type_parser, &trait_reference);
-    let predicate =
-        super::super::declaration_generics::build_where_predicate(bound, &trait_reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let trait_item_body = build_trait_item_body(&expr, &block_body_parser);
     let trait_function_item =
@@ -467,18 +465,18 @@ fn trait_grammar_preserves_item_precedence_default_bodies_and_prefix_errors() {
     for input in [
         "trait Empty{}",
         "pub trait T<A>:Parent<A> where A:Eq {fn f(x:A)->A;}",
-        "@tag trait T { @item fn f()=1; const X:Int=1; type A:Eq=Int;}",
+        "@tag trait T { @item fn f()=1; const X:int=1; type A:Eq=int;}",
         "trait T {fn f(){} fn g(); fn h()}",
-        "trait T {const X:Int;type A;}",
+        "trait T {const X:int;type A;}",
         "trait T:Eq,Ord {}",
         "trait T {type A:Eq,Ord;}",
         "trait T {fn あ()=値}",
-        "trait T {fn f()->Int{let x=1;x.new= 1;}}",
+        "trait T {fn f()->int{let x=1;x.new= 1;}}",
         "trait",
         "trait T",
         "trait T{",
         "trait T {const X:}",
-        "trait T {const X:Int=}",
+        "trait T {const X:int=}",
         "trait T {type A=}",
         "trait T {type A:}",
         "trait T {type A:Eq,}",
@@ -526,9 +524,9 @@ fn trait_ast_preserves_fields_and_lists_supertraits_before_where_bounds() {
     for input in [
         "trait Empty{}",
         "pub trait T<A>:Parent<A> where A:Eq {fn f(x:A)->A;}",
-        "@tag trait T { @item fn f()=1 const X:Int=1; type A:Eq=Int;}",
+        "@tag trait T { @item fn f()=1 const X:int=1; type A:Eq=int;}",
         "trait T {fn f(){} fn g(); fn h()}",
-        "@tag pub trait T<A>:Parent<A> where A:Eq {type B:Eq=Int;const X:Int=1;fn f(x:A)->A=x}",
+        "@tag pub trait T<A>:Parent<A> where A:Eq {type B:Eq=int;const X:int=1;fn f(x:A)->A=x}",
     ] {
         let tokens = token_stream(input);
         let expected = outcome(input, &tokens, true);
@@ -536,7 +534,7 @@ fn trait_ast_preserves_fields_and_lists_supertraits_before_where_bounds() {
         assert_eq!(outcome(input, &tokens, false), expected);
     }
     let input =
-        "@tag pub trait T<A>:Parent<A> where A:Eq {type B:Eq=Int;const X:Int=1;fn f(x:A)->A=x}";
+        "@tag pub trait T<A>:Parent<A> where A:Eq {type B:Eq=int;const X:int=1;fn f(x:A)->A=x}";
     let expected = outcome(input, &token_stream(input), false);
     assert_eq!(
         expected.1["kind"]["where_clause"].as_array().unwrap().len(),
@@ -609,7 +607,7 @@ fn trait_ast_preserves_fields_and_lists_supertraits_before_where_bounds() {
 }
 #[test]
 fn recursive_trait_types_and_bodies_match_legacy_on_fixed_stack_and_in_benchmarks() {
-    std::thread::Builder::new().stack_size(8*1024*1024).spawn(||{for depth in [1,2,4,6]{let ty="Ptr<".repeat(depth)+"Int"+&"> ".repeat(depth);let input="trait T {type A=".to_string()+&ty+";fn f()->"+&ty+"="+&"(".repeat(depth)+"1"+&")".repeat(depth)+"}";let tokens=token_stream(&input);let expected=outcome(&input,&tokens,true);assert!(expected.0,"{input}: {expected:?}");assert_eq!(outcome(&input,&tokens,false),expected);}let input="@tag pub trait T<A>:Parent<A> where A:Eq {type B:Eq=Int;const X:Int=1;fn f(x:A)->A=x}";let tokens=token_stream(input);let expected=outcome(input,&tokens,true);assert!(expected.0);let mut a=Vec::new();let mut b=Vec::new();for round in 0..5{for before in [round%2==0,round%2!=0]{let start=std::time::Instant::now();for _ in 0..100{let result=outcome(input,&tokens,before);assert_eq!(result,expected);std::hint::black_box(result);}let n=start.elapsed().as_nanos();if before{a.push(n)}else{b.push(n)}}}eprintln!("trait_declarations fixed iterations100 rounds5 before_ns={a:?} current_ns={b:?}");}).unwrap().join().unwrap();
+    std::thread::Builder::new().stack_size(8*1024*1024).spawn(||{for depth in [1,2,4,6]{let ty="Ptr<".repeat(depth)+"Int"+&"> ".repeat(depth);let input="trait T {type A=".to_string()+&ty+";fn f()->"+&ty+"="+&"(".repeat(depth)+"1"+&")".repeat(depth)+"}";let tokens=token_stream(&input);let expected=outcome(&input,&tokens,true);assert!(expected.0,"{input}: {expected:?}");assert_eq!(outcome(&input,&tokens,false),expected);}let input="@tag pub trait T<A>:Parent<A> where A:Eq {type B:Eq=int;const X:int=1;fn f(x:A)->A=x}";let tokens=token_stream(input);let expected=outcome(input,&tokens,true);assert!(expected.0);let mut a=Vec::new();let mut b=Vec::new();for round in 0..5{for before in [round%2==0,round%2!=0]{let start=std::time::Instant::now();for _ in 0..100{let result=outcome(input,&tokens,before);assert_eq!(result,expected);std::hint::black_box(result);}let n=start.elapsed().as_nanos();if before{a.push(n)}else{b.push(n)}}}eprintln!("trait_declarations fixed iterations100 rounds5 before_ns={a:?} current_ns={b:?}");}).unwrap().join().unwrap();
 }
 
 #[test]

@@ -111,7 +111,7 @@ pub fn register_ref_capability() {
         let descriptor = CapabilityDescriptor::new(
             REF_CAPABILITY_ID,
             StageId::Stable,
-            vec![String::from("mut"), String::from("rc"), String::from("mem")],
+            vec![String::from("write"), String::from("rc"), String::from("mem")],
             CapabilityProvider::RuntimeComponent {
                 name: REF_CAPABILITY_ID.into(),
             },

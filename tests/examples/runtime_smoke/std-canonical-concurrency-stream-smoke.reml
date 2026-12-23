@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalConcurrencyStream
 
 use std.concurrency.resource
 
-fn build() -> AsyncStream<Int> {
+fn build() -> AsyncStream<int> {
   let xs: List<int> = [0, 1, 2]
   let stream = std.concurrency.stream.from_iter(xs)
   let plan: ExecutionPlan = {
@@ -24,7 +24,7 @@ fn build() -> AsyncStream<Int> {
   std.concurrency.stream.with_resource_limits(planned, limits)
 }
 
-fn main() -> Int {
-  let _: AsyncStream<Int> = build()
+fn main() -> int {
+  let _: AsyncStream<int> = build()
   0
 }

@@ -4,6 +4,6 @@ pub type TcpStream
 pub type TcpListener
 
 pub type SocketAddr = {
-  host: Str,
-  port: Int,
+  host: string,
+  port: int,
 }

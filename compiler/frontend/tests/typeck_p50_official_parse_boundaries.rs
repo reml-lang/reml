@@ -112,7 +112,7 @@ const CONSUMER: &str = r#"use package(OfficialParse).official.parse.tooling as T
 fn parse<T>(parser: Parser<T>, document: SourceDocument, options: ToolingParseOptions) -> Result<ToolingParse<T>, ToolingError> { Tooling.parse_document(parser, document, options) }
 fn tree<T>(snapshot: ToolingParse<T>) -> ConcreteSyntaxTree { Tooling.concrete_tree(snapshot) }
 fn diagnostics<T>(snapshot: ToolingParse<T>) -> List<Diagnostic> { Tooling.diagnostics(snapshot) }
-fn publish<T>(snapshot: ToolingParse<T>, warnings: List<LspDiagnostic>, related: List<SourceDocument>) -> Result<Str, ToolingError> { Tooling.encode_publish_diagnostics(snapshot, warnings, related) }
+fn publish<T>(snapshot: ToolingParse<T>, warnings: List<LspDiagnostic>, related: List<SourceDocument>) -> Result<string, ToolingError> { Tooling.encode_publish_diagnostics(snapshot, warnings, related) }
 fn source_map<T>(snapshot: ToolingParse<T>) -> SourceMap { Tooling.source_map(snapshot) }
 fn update<T>(snapshot: ToolingParse<T>, changes: List<TextChange>) -> Result<ToolingParse<T>, ToolingError> { Tooling.update(snapshot, changes) }
 fn literal_inputs() -> (SourceDocument, ToolingParseOptions, TextChange) {

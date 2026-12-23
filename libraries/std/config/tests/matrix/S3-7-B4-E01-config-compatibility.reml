@@ -4,13 +4,13 @@ use std.parse as Parse
 use std.system.config as Config
 use std.collections.set as Set
 
-fn strict_commas(compatibility: ConfigCompatibility) -> Bool {
+fn strict_commas(compatibility: ConfigCompatibility) -> bool {
   match compatibility.trailing_comma with
   | TrailingCommaMode.Forbid -> true
   | _ -> false
 }
 
-fn sparse_layers_resolve() -> Bool {
+fn sparse_layers_resolve() -> bool {
   let empty: ConfigCompatibilityOverrides = {
     trivia: None,
     trailing_comma: None,
@@ -19,13 +19,14 @@ fn sparse_layers_resolve() -> Bool {
     number: None,
     feature_guard: None,
   }
-  let empty_features: Set<Str> = Set.empty_set()
-  let manifest = empty with {
+  let empty_features: Set<string> = Set.empty_set()
+  let manifest = {
+    ..empty,
     trailing_comma: Some(TrailingCommaMode.Arrays),
     feature_guard: Some(Set.insert(empty_features, "json5")),
   }
-  let env = empty with { number: Some(NumberCompatibility.AllowLeadingPlus) }
-  let cli = empty with { duplicate_key: Some(DuplicateKeyPolicy.Error), feature_guard: Some(empty_features) }
+  let env = { ..empty, number: Some(NumberCompatibility.AllowLeadingPlus) }
+  let cli = { ..empty, duplicate_key: Some(DuplicateKeyPolicy.Error), feature_guard: Some(empty_features) }
   let resolved = Config.resolve_compat({
     format: ConfigFormat.Toml,
     stage: StageId.Stable,
@@ -43,7 +44,7 @@ fn sparse_layers_resolve() -> Bool {
   | _ -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let strict = Config.config_compatibility.default()
   let stable = Config.config_compatibility.stable(ConfigFormat.Json)
   let by_stage = Config.compatibility_profile_for_stage(ConfigFormat.Json, Stage.Stable)

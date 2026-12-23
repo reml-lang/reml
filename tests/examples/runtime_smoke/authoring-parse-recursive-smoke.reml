@@ -4,17 +4,17 @@ use std.parse as Parse
 
 fn no_space() -> Parser<Unit> = Parse.ok(())
 
-fn sym(text: Str) -> Parser<Unit> = Parse.symbol(no_space(), text)
+fn sym(text: string) -> Parser<Unit> = Parse.symbol(no_space(), text)
 
-fn number() -> Parser<Str> = Parse.int10()
+fn number() -> Parser<string> = Parse.int10()
 
-fn nested_number() -> Parser<Str> {
+fn nested_number() -> Parser<string> {
   Parse.recursive("nested_number", |self| {
     number().or(sym("(").skip_l(self).skip_r(sym(")")))
   })
 }
 
-fn main() -> Int {
+fn main() -> int {
   let result = Parse.run(nested_number(), "(((42)))", Parse.run_config.default())
   match result.value with
   | Some("42") -> { println("authoring parse recursive=ok"); 0 }

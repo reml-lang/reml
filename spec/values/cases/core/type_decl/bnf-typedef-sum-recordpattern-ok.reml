@@ -3,23 +3,23 @@ module Spec.Language.Chapter1.TypeDecl.SumRecord
 use std.errors
 
 // BNF: TypeDecl / SumType（docs/spec/1-5-formal-grammar-bnf.md §2）
-type PackageVersion = { major: Int, minor: Int, patch: Int }
+type PackageVersion = { major: int, minor: int, patch: int }
 
 type Manifest =
-  | Library({ name: Str, version: PackageVersion, .. })
-  | Tool(Str)
+  | Library({ name: string, version: PackageVersion, .. })
+  | Tool(string)
 
-fn describe(manifest: Manifest) -> Str {
+fn describe(manifest: Manifest) -> string {
   match manifest with
-    Library({ name, version, .. }) ->
+    | Library({ name, version, .. }) ->
       format(
         "%s@%d.%d.%d",
         [name, version.major, version.minor, version.patch]
       )
-    Tool(entry) -> "tool:" + entry
+    | Tool(entry) -> "tool:" + entry
 }
 
-fn main() -> Str {
+fn main() -> string {
   let pkg = Library({
     name = "spec-core",
     version = { major = 1, minor = 5, patch = 0 },

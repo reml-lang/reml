@@ -43,7 +43,7 @@ impl LspServerState {
     }
 }
 fn artifact() -> TraitEnvironmentArtifact {
-    let source = "trait Show<T> { fn show(value: T) -> Int64; }\nimpl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\n";
+    let source = "trait Show<T> { fn show(value: T) -> i64; }\nimpl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\n";
     let config = RunConfig::default();
     let module = ParserDriver::parse_with_options_and_run_config(
         source,

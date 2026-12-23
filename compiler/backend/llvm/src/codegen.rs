@@ -553,7 +553,7 @@ impl CtorRegistry {
         let base_sum = sum_ty.map(|ty| {
             let trimmed = ty.trim();
             let deref = trimmed
-                .strip_prefix("&mut ")
+                .strip_prefix("&write ")
                 .or_else(|| trimmed.strip_prefix('&'))
                 .unwrap_or(trimmed)
                 .trim();
@@ -2359,7 +2359,6 @@ pub enum MirPatternKind {
     Binding {
         name: String,
         pattern: Box<MirPattern>,
-        via_at: bool,
     },
     /// Alternative pattern.
     Or { variants: Vec<MirPattern> },
@@ -7717,14 +7716,12 @@ fn patterns_structurally_equal(a: &MirPattern, b: &MirPattern) -> bool {
             MirPatternKind::Binding {
                 name: a,
                 pattern: a_pat,
-                via_at: a_at,
             },
             MirPatternKind::Binding {
                 name: b,
                 pattern: b_pat,
-                via_at: b_at,
             },
-        ) => a == b && a_at == b_at && patterns_structurally_equal(a_pat, b_pat),
+        ) => a == b && patterns_structurally_equal(a_pat, b_pat),
         (MirPatternKind::Or { variants: a }, MirPatternKind::Or { variants: b }) => {
             a.len() == b.len()
                 && a.iter()
@@ -17307,7 +17304,7 @@ fn is_array_type_token(ty: &str) -> bool {
     let ty = ty.trim();
     let array = ty.strip_prefix('&').map_or(ty, |reference| {
         let reference = reference.trim_start();
-        reference.strip_prefix("mut ").map_or(reference, str::trim_start)
+        reference.strip_prefix("write ").map_or(reference, str::trim_start)
     });
     (array.starts_with('[') && array.ends_with(']'))
         || ty.starts_with("Array<")
@@ -22667,7 +22664,7 @@ fn uses_structural_record_layout(name: &str) -> bool {
 // この場合は宣言順と名前順のどちらでも読める実行時のフィールド名を使う。
 fn needs_named_field_lookup(ty: &str) -> bool {
     let target = ty.strip_prefix('&').unwrap_or(ty);
-    let target = target.strip_prefix("mut ").unwrap_or(target);
+    let target = target.strip_prefix("write ").unwrap_or(target);
     // 通知や更新は利用者がリプレイ用のリテラルとしても作れる。
     matches!(target, "MediaFormat" | "GuiMessage" | "GameFrame" | "GameTick" | "WindowKey")
         || is_audio_abi_record(target)
@@ -29870,7 +29867,7 @@ fn emit_pattern_bindings(
                     .or_else(|| {
                         let ty = args[0].ty.as_deref()?.trim();
                         let inner = ty
-                            .strip_prefix("&mut ")
+                            .strip_prefix("&write ")
                             .or_else(|| ty.strip_prefix('&'))
                             .unwrap_or(ty)
                             .trim();
@@ -30417,10 +30414,8 @@ pub(crate) fn summarize_pattern(pattern: &MirPattern) -> String {
         MirPatternKind::Binding {
             name,
             pattern: inner,
-            via_at,
         } => {
-            let prefix = if *via_at { "@ " } else { "as " };
-            format!("binding({prefix}{name}:{})", summarize_pattern(inner))
+            format!("binding(as {name}:{})", summarize_pattern(inner))
         }
         MirPatternKind::Or { variants } => variants
             .iter()

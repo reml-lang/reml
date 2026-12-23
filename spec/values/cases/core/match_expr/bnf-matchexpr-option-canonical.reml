@@ -3,12 +3,12 @@ module Spec.Language.Chapter1.Match.OptionCase
 use std.errors
 
 // BNF: MatchExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
-fn describe(value: Option<Int>) -> Str {
+fn describe(value: Option<int>) -> string {
   match value with
-    Some(n) -> "value=" + n.to_string()
-    Option.None -> "empty"
+    | Some(n) -> "value=" + n.to_string()
+    | Option.None -> "empty"
 }
 
-fn main() -> Str {
+fn main() -> string {
   describe(Some(42))
 }

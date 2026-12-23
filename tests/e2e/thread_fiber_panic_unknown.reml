@@ -4,15 +4,15 @@ module tooling.e2e.thread_fiber_panic_unknown
 pub type Fiber<T>
 
 effect Thread : fiber {
-  operation spawn_fiber : (fn() -> Int) -> Fiber<Int>
-  operation join_fiber : Fiber<Int> -> Int
+  operation spawn_fiber : (fn() -> int) -> Fiber<int>
+  operation join_fiber : Fiber<int> -> int
 }
 
-fn worker() -> Int {
+fn worker() -> int {
   1
 }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let fiber = perform Thread.spawn_fiber(|| worker())
   let _ = perform Thread.join_fiber(fiber)
   0

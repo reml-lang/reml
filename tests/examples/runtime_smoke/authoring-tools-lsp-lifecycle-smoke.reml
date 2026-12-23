@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringToolsLspLifecycle
 
 use std.tools.lsp as Lsp
 
-fn main() -> Int {
+fn main() -> int {
   let position = Lsp.position(1, 2)
   let position_copy = position
   let range = Lsp.range(1, 2, 3, 4)

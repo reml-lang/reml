@@ -43,9 +43,9 @@ fn attribute_groups_keep_item_order_and_individual_spans() {
     );
     for source in [
         "@[\n tag(\"unit\", \"fast\"),\n timeout(\"2s\"),\n serial(reason: \"時計, ]\"),\n]\ntest adds_values \"合計\" { expect 1 + 1 == 2 }",
-        "extern \"C\" { @[callconv(\"c\"), link_name(\"puts\")] fn puts(x: Int) -> Int; }",
+        "extern \"C\" { @[callconv(\"c\"), link_name(\"puts\")] fn puts(x: int) -> int; }",
         "fn value() = @[cfg(not(feature: \"off\"))] { 1 }",
-        "fn main() -> int = match [20, 22] with | pair@[pure, inline] -> pure + inline | _ -> 0",
+        "fn main() -> int = match [20, 22] with | [pure, inline] as pair -> pure + inline | _ -> 0",
     ] {
         let result = ParserDriver::parse(source);
         assert!(result.diagnostics.is_empty(), "{source}: {:?}", result.diagnostics);
@@ -171,8 +171,8 @@ fn invalid_target_arguments_and_duplicates_are_rejected() {
 #[test]
 fn canonical_names_are_registered_and_retired_aliases_are_rejected() {
     for source in [
-        "extern \"C\" { @link_name(\"puts\") fn puts(x: Int) -> Int; }",
-        "extern \"C\" { @callconv(\"c\") @link_name(\"puts\") fn puts(x: Int) -> Int; }",
+        "extern \"C\" { @link_name(\"puts\") fn puts(x: int) -> int; }",
+        "extern \"C\" { @callconv(\"c\") @link_name(\"puts\") fn puts(x: int) -> int; }",
     ] {
         let result = ParserDriver::parse(source);
         assert!(
@@ -185,8 +185,8 @@ fn canonical_names_are_registered_and_retired_aliases_are_rejected() {
         );
     }
     for source in [
-        "extern \"C\" { @ffi_link_name(\"puts\") fn puts(x: Int) -> Int; }",
-        "extern \"C\" { @calling_convention(\"c\") @link_name(\"puts\") fn puts(x: Int) -> Int; }",
+        "extern \"C\" { @ffi_link_name(\"puts\") fn puts(x: int) -> int; }",
+        "extern \"C\" { @calling_convention(\"c\") @link_name(\"puts\") fn puts(x: int) -> int; }",
     ] {
         assert!(has_code(source, "language.attribute.unknown"));
     }
@@ -277,7 +277,7 @@ fn rust_style_attributes_and_unknown_calling_conventions_are_rejected() {
     );
 
     let invalid_callconv = diagnostic_for_reason(
-        "extern \"C\" { @callconv(\"stdcall\") fn f(x: Int) -> Int; }",
+        "extern \"C\" { @callconv(\"stdcall\") fn f(x: int) -> int; }",
         "argument_type_mismatch",
     );
     assert_eq!(
@@ -292,7 +292,7 @@ fn ownership_v1_is_structural_and_legacy_shape_is_rejected() {
         r#"extern "C" {
           @ownership(parameter: "value", mode: "borrowed", lifetime: "call")
           @ownership(result: true, mode: "owned", allocator: "lib", destructor: "lib_free")
-          fn transform(value: Ptr<Int>) -> Ptr<Int>;
+          fn transform(value: Ptr<int>) -> Ptr<int>;
         }"#,
     );
     assert!(
@@ -306,11 +306,11 @@ fn ownership_v1_is_structural_and_legacy_shape_is_rejected() {
     );
 
     for source in [
-        r#"extern "C" { @ownership("borrowed") fn f(value: Ptr<Int>) -> Int; }"#,
-        r#"extern "C" { @ownership(parameter: "value", result: true, mode: "borrowed") fn f(value: Ptr<Int>) -> Ptr<Int>; }"#,
-        r#"extern "C" { @ownership(result: true, mode: "owned") fn f() -> Ptr<Int>; }"#,
-        r#"extern "C" { @ownership(parameter: "missing", mode: "borrowed") fn f(value: Ptr<Int>) -> Int; }"#,
-        r#"extern "C" { @ownership(parameter: "value", mode: "borrowed") fn f(value: Int) -> Int; }"#,
+        r#"extern "C" { @ownership("borrowed") fn f(value: Ptr<int>) -> int; }"#,
+        r#"extern "C" { @ownership(parameter: "value", result: true, mode: "borrowed") fn f(value: Ptr<int>) -> Ptr<int>; }"#,
+        r#"extern "C" { @ownership(result: true, mode: "owned") fn f() -> Ptr<int>; }"#,
+        r#"extern "C" { @ownership(parameter: "missing", mode: "borrowed") fn f(value: Ptr<int>) -> int; }"#,
+        r#"extern "C" { @ownership(parameter: "value", mode: "borrowed") fn f(value: int) -> int; }"#,
     ] {
         assert!(
             has_code(source, "language.attribute.invalid_arguments"),

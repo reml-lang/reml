@@ -9,37 +9,37 @@ type Result<T, E> =
   | Err(E)
 
 
-type alias Path = Str
+type alias Path = string
 
-type FfiSignature = { name: Str }
+type FfiSignature = { name: string }
 
-type FfiArgs = { raw: List<Str> }
+type FfiArgs = { raw: List<string> }
 
-type FfiValue = { raw: Str }
+type FfiValue = { raw: string }
 
-type FfiError = { message: Str }
+type FfiError = { message: string }
 
-type LibraryHandle = { id: Str }
+type LibraryHandle = { id: string }
 
-type SymbolHandle = { name: Str }
+type SymbolHandle = { name: string }
 
 type FfiSecurity = {
   allowed_libraries: Option<List<Path>>,
-  signature_verification: Bool,
-  sandbox_calls: Bool,
+  signature_verification: bool,
+  sandbox_calls: bool,
 }
 
 type FfiCapability = {
   load_library: (Path, FfiSecurity) -> Result<LibraryHandle, FfiError>,
-  resolve_symbol: (LibraryHandle, Str) -> Result<SymbolHandle, FfiError>,
+  resolve_symbol: (LibraryHandle, string) -> Result<SymbolHandle, FfiError>,
   verify_abi: (SymbolHandle, FfiSignature) -> Result<(), FfiError>,
   call_function: (SymbolHandle, FfiArgs) -> Result<FfiValue, FfiError>,
 }
 
 extern "C" {
-  fn strlen(ptr: Ptr<UInt8>) -> Int;
+  fn strlen(ptr: Ptr<u8>) -> int;
 }
-fn main() -> Int {
+fn main() -> int {
   let _capability = {
     load_library: |path, _security| Ok({ id: path }),
     resolve_symbol: |_lib, name| Ok({ name: name }),

@@ -124,7 +124,7 @@ Phase4 bootstrap plan
 includes parser + runtime
 """
 
-fn main() -> Str {
+fn main() -> string {
   raw_path + " | " + multiline
 }
 ```
@@ -4300,9 +4300,9 @@ recordの内容は、fieldまたはDotDotを同じseparated listで読むため�
 
 fieldは`key: pattern`またはkeyだけを受け取り、valueをOption<Box<Pattern>>にします。keyだけの場合は、shorthand bindingとして後段で解釈できます。なお、このmapがrest位置の重複や順序制約を検査しているわけではなく、複数のDotDotがあってもhas_restがtrueに畳まれ得る点はtest対象になります。
 
-### bindingは`name @ pattern`と`pattern as name`
+### bindingは`pattern as name`
 
-これら2つの表記を同じPatternKind::Bindingにまとめ、`via_at`のboolで区別します。spanはproduction全体のrangeになります。Boxのchildが元のpatternを所有します。source syntaxの差を完全に捨てず、boolで一部保存する例です。
+この表記はPatternKind::Bindingになります。spanはproduction全体のrangeになります。Boxのchildが元のpatternを所有します。
 
 rangeはstart/endをOption<Box<Pattern>>で持ち、DotDotの後にAssignがあればinclusiveをtrueとします。source上の表記は`..=`に相当しますが、lexerではDotDotとAssignの2 tokenになります。startなしやendなしも表せます。
 
@@ -4314,11 +4314,11 @@ bar lambda `|x| body`では、Barがparameter list delimiterでもあります�
 
 これはcontext-sensitiveな曖昧性を、grammar variantを分けて解決する例です。新しいpatternを追加したときは、一般のpatternだけでなくlambda parameterでも許可するかを判断しなければなりません。
 
-### ウォークスルー7――`name @ Some(x) | None`の木
+### ウォークスルー7――`Some(x) as name | None`の木
 
 <!-- walkthrough -->
 
-left alternativeでは、binding parserがname `name`、At、child constructorのSome(x)を読み、Binding nodeを作ります。Barの後はconstructorのNoneになります。最終layerがこれら2つのvariantをPatternKind::Orで包みます。rootのspanは先頭のnameからNoneの末尾までです。
+left alternativeでは、binding parserがchild constructorのSome(x)、`as`、name `name`を読み、Binding nodeを作ります。Barの後はconstructorのNoneになります。最終layerがこれら2つのvariantをPatternKind::Orで包みます。rootのspanは先頭のSomeからNoneの末尾までです。
 
 bindingのchildであるSomeは、constructorのargs VecにVar xを持ちます。Noneもargsが空のConstructorです。patternは値の計算順ではなく、matching alternativeとbinding scopeを表す木になります。
 
@@ -4541,7 +4541,7 @@ flowchart LR
     U --> T["TypeAnnot"]
 ```
 
-referenceはatom自身をoperandにします。`&mut T`はAmpersand、optional mut、atomの順で読み、`TypeKind::Ref { target, mutable }`となります。targetがfull union parserではなくatomであるため、複雑な型をreferenceにするときはdelimiterによるgrouping可否をgrammarから確かめる必要があります。
+referenceはatom自身をoperandにします。`&write T`はAmpersand、任意の文脈語`write`、atomの順で読み、`TypeKind::Ref { target, mutable }`となります。targetがfull union parserではなくatomであるため、複雑な型をreferenceにするときはdelimiterによるgrouping可否をgrammarから確かめる必要があります。
 
 ### 名前型と型適用
 
@@ -4628,7 +4628,7 @@ module parserの後半は、関数、type、struct、enum、trait、impl、effec
 
 ### parameterはpatternから始まる
 
-function parameterは単なる名前ではなくpattern、optional type、optional defaultを持ちます。`&mut self`はreceiver専用parserがVar pattern `self`へ正規化します。通常parameterはblock向けpattern grammarを使うため、destructuring parameterを表現できます。
+function parameterは単なる名前ではなくpattern、optional type、optional defaultを持ちます。`&write self`はreceiver専用parserがVar pattern `self`へ正規化します。通常parameterはblock向けpattern grammarを使うため、destructuring parameterを表現できます。
 
 `Param.span`は現在pattern spanから作られます。default expressionの末尾までparameter全体を覆うとは限りません。このようなspan policyはdiagnostic underlineの粒度に現れます。field名がspanだからといって「構文全体のrange」と思い込まずにconstructorを読みます。
 
@@ -4716,7 +4716,7 @@ collectorは各category内ではpush順を保ちます。しかしeffect、funct
 
 ```reml
 fn first() = 1
-struct Pair { left: Int, right: Int }
+struct Pair { left: int, right: int }
 effect Log { operation write: fn(String) -> Unit }
 ```
 
@@ -4788,7 +4788,7 @@ renderはsnapshot、diagnostic補助、debugging、canonical表示には有用�
 原文を次のようにします。
 
 ```reml
-fn f( x : Int ) = x  // identity
+fn f( x : int ) = x  // identity
 ```
 
 ASTにはfunction名、parameter pattern、type、body identifier、各spanが入ります。したがって「fはInt parameter xを受け、xを返す」ことは読み取れます。sourceが残っていればspanで元断片も切り出せます。
@@ -7512,15 +7512,15 @@ Sliceは表示上`[T]`となる専用variantです。Appの`Slice<T>`とはRust 
 
 ### Ref
 
-Refはtargetとmutable flagを持ちます。Displayはimmutableを`&T`、mutableを`&mut T`とします。unifyはmutabilityが一致しなければtargetを見る前にMismatchにし、一致すればtargetへ降ります。現在のsolverにはsubtypingやmutableからimmutableへのcoercionはありません。
+Refはtargetとmutable flagを持ちます。Displayはimmutableを`&T`、mutableを`&write T`とします。unifyはmutabilityが一致しなければtargetを見る前にMismatchにし、一致すればtargetへ降ります。現在のsolverにはsubtypingやmutableからimmutableへのcoercionはありません。
 
 ### ウォークスルー3――複合型を木として読む
 
 <!-- walkthrough -->
 
-`(&mut Array<'t0>, Bool) -> Result<[Int], 't1>`に相当する内部型を考えます。rootはArrow、parametersは二つです。第一parameterはmutable Refで、そのtargetはApp Array、さらにそのargumentがVar`'t0`です。第二parameterはBuiltin Boolです。resultはApp Resultで、第一argumentはSlice Int、第二argumentはVar`'t1`です。
+`(&write Array<'t0>, Bool) -> Result<[Int], 't1>`に相当する内部型を考えます。rootはArrow、parametersは二つです。第一parameterはmutable Refで、そのtargetはApp Array、さらにそのargumentがVar`'t0`です。第二parameterはBuiltin Boolです。resultはApp Resultで、第一argumentはSlice Int、第二argumentはVar`'t1`です。
 
-substitutionが`'t0 := Str`、`'t1 := Unit`なら、applyはArrowからparameters/resultへ、Refからtargetへ、Appからargumentsへ、Sliceからelementへ再帰します。結果は`(&mut Array<Str>, Bool) -> Result<[Int], Unit>`となります。新variantを追加する時にapply、free variable収集、contains、Display、kind、unifyのどれか一つでも分岐を落とすと、木の一部だけが古い状態で残ります。
+substitutionが`'t0 := Str`、`'t1 := Unit`なら、applyはArrowからparameters/resultへ、Refからtargetへ、Appからargumentsへ、Sliceからelementへ再帰します。結果は`(&write Array<Str>, Bool) -> Result<[Int], Unit>`となります。新variantを追加する時にapply、free variable収集、contains、Display、kind、unifyのどれか一つでも分岐を落とすと、木の一部だけが古い状態で残ります。
 
 ## 5. 表示文字列は便利だが型identityではない
 
@@ -8347,9 +8347,9 @@ mutable captureはunsupported violationを出しつつdraftへmutable=trueで残
 
 <!-- walkthrough -->
 
-`|x: Int| x`ではparameter TypeはfreshではなくIntとなり、envへx:Intをbindします。body identifierもIntです。lambdaは`(Int)->Int`になります。`|x: Int| true`なら`(Int)->Bool`であり、parameter annotationだけではreturnをIntにしません。
+`fn(x: Int) = x`ではparameter TypeはfreshではなくIntとなり、envへx:Intをbindします。body identifierもIntです。lambdaは`(Int)->Int`になります。`fn(x: Int) = true`なら`(Int)->Bool`であり、parameter annotationだけではreturnをIntにしません。
 
-`|x: Int| -> Bool { x }`のようにreturn annotationがBoolでbodyがIntなら、return constraintからMismatch violationがbody spanへ結び付きます。typed draftは残り、finalization時に現在のsubstitutionを反映します。annotation mismatchがparser errorではなくtype violationになる経路です。
+`fn(x: Int) -> Bool { x }`のようにreturn annotationがBoolでbodyがIntなら、return constraintからMismatch violationがbody spanへ結び付きます。typed draftは残り、finalization時に現在のsubstitutionを反映します。annotation mismatchがparser errorではなくtype violationになる経路です。
 
 ### expected signature経路
 
@@ -9488,15 +9488,15 @@ prelude lookupがなくてもidentifier fallbackはSomeへfresh tを作り、`(t
 
 ### E.4 Ref mutabilityとassignment mutability
 
-Ref Typeのmutable flagとBinding.mutableは別の軸です。前者は参照型`&mut T`か、後者は名前自体がvar bindingかを示します。ConstraintSolverはRef同士のmutable一致を見ます。assignment validationはenv Binding flagやtarget形を見ます。
+Ref Typeのmutable flagとBinding.mutableは別の軸です。前者は参照型`&write T`か、後者は名前自体がvar bindingかを示します。ConstraintSolverはRef同士のmutable一致を見ます。assignment validationはenv Binding flagやtarget形を見ます。
 
-`let r: &mut Int = ...`はbinding自体がimmutableでも、rが指す先の参照Typeはmutableであり得ます。`var x: Int`はBindingがmutableですが、TypeはIntでRefではありません。この二つを一つのbooleanとして扱うと、代入と参照coercionの規則を壊します。
+`let r: &write Int = ...`はbinding自体がimmutableでも、rが指す先の参照Typeはmutableであり得ます。`var x: Int`はBindingがmutableですが、TypeはIntでRefではありません。この二つを一つのbooleanとして扱うと、代入と参照coercionの規則を壊します。
 
 #### ウォークスルー45――Ref mismatch
 
 <!-- walkthrough -->
 
-expected `&Int`、actual `&mut Int`をunifyします。両Ref branchへ入りますが、mutableのfalse/trueが異なるため、target Int同士を比較する前にMismatchになります。current solverには、mutable referenceからimmutable referenceへのsubtypingはありません。
+expected `&Int`、actual `&write Int`をunifyします。両Ref branchへ入りますが、mutableのfalse/trueが異なるため、target Int同士を比較する前にMismatchになります。current solverには、mutable referenceからimmutable referenceへのsubtypingはありません。
 
 diagnosticでは元Ref構造がexpected/actualへ残ります。coercionを導入するならsolver equalityへ混ぜるか、unify前のcoercion phaseにするかを設計します。
 
@@ -15238,7 +15238,7 @@ MIR interpreterはdictionary tagをsource名やcandidate順から推測せず、
 説明では、概念を具体化するため次のようなsourceを想定します。
 
 ```reml
-fn main() -> Int {
+fn main() -> int {
   40 + 2
 }
 ```
@@ -17213,7 +17213,7 @@ V10では、コンパイル済み成果物をどのengineへ渡し、実行結�
 題材には、概念上次の関数を使います。
 
 ```reml
-fn classify(x: Int) -> Int {
+fn classify(x: int) -> int {
   let y = if x > 0 { x + 1 } else { 0 }
   match y { 0 => 10, n => n * 2 }
 }
@@ -21735,7 +21735,7 @@ pub fn set(&self, value: T) { unsafe { *self.value.get() = value } }
 
 ### 5.5 EffectfulCell
 
-wrapperはcore Cellと`EffectSet`を持ち、new/get/set/replaceで`mut`や`cell` markerを記録します。effectは値の中身ではなく操作履歴です。`into_parts`はcoreとeffectを分離して後段へ渡します。
+wrapperはcore Cellと`EffectSet`を持ち、new/get/set/replaceで`write`や`cell` markerを記録します。effectは値の中身ではなく操作履歴です。`into_parts`はcoreとeffectを分離して後段へ渡します。
 
 ### 5.6 walkthrough 23: readとwriteのeffect差
 
@@ -21853,7 +21853,7 @@ key 3,1,2の順にTableへinsertし、Table iteration `[3,1,2]`とBTreeMap keys 
 
 ### 6.9 EffectfulTable
 
-wrapperはmutationで`mut`、`to_map`のclone/配置で概算`mem`、CSV loadで`io`/blockingとcapabilityを記録します。core Tableのordering semanticsと観測を分離しており、effectはcontainer equalityに混ざりません。
+wrapperはmutationで`write`、`to_map`のclone/配置で概算`mem`、CSV loadで`io`/blockingとcapabilityを記録します。core Tableのordering semanticsと観測を分離しており、effectはcontainer equalityに混ざりません。
 
 ### 6.10 CSV loadの実装範囲
 

@@ -8,9 +8,9 @@ fn map_values<K, V>(map: Map<K, V>) -> List<V>                 // `@pure`
 // 永続・可変間の変換
 // List から Buffer へは List.to_iter と Buffer.from_iter を使う。
 // Buffer から不変の List へは Buffer.freeze を使う。
-fn map_to_table<K, V>(map: Map<K, V>) -> Table<K, V>           // `effect {mut, mem}`
+fn map_to_table<K, V>(map: Map<K, V>) -> Table<K, V>           // `effect {write, mem}`
 fn table_to_map<K: Ord, V>(table: Table<K, V>) -> Map<K, V>    // `@pure`
 
 // 特殊化された変換
-fn collect_duplicates<T: Ord>(list: List<T>) -> Map<T, Int>  // `@pure`
+fn collect_duplicates<T: Ord>(list: List<T>) -> Map<T, int>  // `@pure`
 fn group_by<T, K: Ord>(list: List<T>, f: (T) -> K) -> Map<K, List<T>> // `@pure`

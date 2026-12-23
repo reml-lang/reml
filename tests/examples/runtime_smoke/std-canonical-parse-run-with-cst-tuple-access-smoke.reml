@@ -4,11 +4,11 @@ use std.parse as Parse
 
 let sc = Parse.whitespace() |> Parse.skip_many
 
-fn number() -> Parser<Str> {
+fn number() -> Parser<string> {
   Parse.token(Parse.int10(), sc).map(|pair| pair.0)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-with-cst-tuple-access] start")
   let input = "42"
   let baseline = Parse.run(number(), input, Parse.run_config.default())

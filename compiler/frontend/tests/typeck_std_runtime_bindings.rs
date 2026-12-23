@@ -30,18 +30,18 @@ use std.system.runtime as Runtime
 fn runtime_profile(
   cap: RuntimeCapability,
   target: TargetCapability
-) -> Result<Str, Diagnostic> {
+) -> Result<string, Diagnostic> {
   let info: PlatformInfo = Runtime.platform_info()
   let _: Set<RuntimeCapability> = Runtime.platform_capabilities()
-  let _: Set<Str> = Runtime.platform_features()
+  let _: Set<string> = Runtime.platform_features()
   let _: Set<RuntimeCapability> = Runtime.runtime_capabilities()
   let _: Option<CapabilityDescriptor> = Runtime.describe(cap)
   let _: Result<(), CapabilityCheckError> = Runtime.check_capability(cap, StageId.Stable, "native")
   let _: Set<TargetCapability> = Runtime.target_capabilities()
-  let _: Bool = Runtime.has_capability(cap)
-  let _: Bool = Runtime.has_target_capability(target)
-  let _: Str = Runtime.capability_name(target)
-  let _: Option<Str> = Runtime.platform_variant()
+  let _: bool = Runtime.has_capability(cap)
+  let _: bool = Runtime.has_target_capability(target)
+  let _: string = Runtime.capability_name(target)
+  let _: Option<string> = Runtime.platform_variant()
   Ok(Runtime.capability_name(target))
 }
 "#,
@@ -65,7 +65,7 @@ fn std_runtime_plugin_invoke_binding_is_typechecked() {
 use std.system.runtime as Runtime
 use std.text as Text
 
-fn invoke_echo() -> Result<Bytes, PluginInvokeError> {
+fn invoke_echo() -> Result<bytes, PluginInvokeError> {
   Runtime.plugin.invoke(
     "plugin.demo.runtime_smoke",
     "plugin.echo",
@@ -92,7 +92,7 @@ fn std_runtime_plugin_invoke_legacy_alias_is_typechecked() {
         r#"
 use std.system.runtime as Runtime
 
-fn invoke_legacy(payload: Bytes) -> Result<Bytes, PluginInvokeError> {
+fn invoke_legacy(payload: bytes) -> Result<bytes, PluginInvokeError> {
   Runtime.Plugin.invoke("plugin.demo", "plugin.echo", payload)
 }
 "#,

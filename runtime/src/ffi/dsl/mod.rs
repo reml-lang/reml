@@ -263,7 +263,10 @@ fn parse_mir_ffi_type(label: &str) -> Result<FfiType, FfiError> {
     }
     if let Some(rest) = trimmed.strip_prefix('&') {
         let rest = rest.trim_start();
-        let (mutable, inner) = match rest.strip_prefix("mut") {
+        let (mutable, inner) = match rest
+            .strip_prefix("write")
+            .filter(|after| after.is_empty() || after.starts_with(char::is_whitespace))
+        {
             Some(after_mut) => (true, after_mut.trim_start()),
             None => (false, rest),
         };
@@ -2157,7 +2160,7 @@ mod tests {
         {
           "name": "printf",
           "calling_conv": "ccc",
-          "args": ["i32", "&mut i64", "[u8]", "string", "()"],
+          "args": ["i32", "&write i64", "[u8]", "string", "()"],
           "return": "i32",
           "variadic": true
         }

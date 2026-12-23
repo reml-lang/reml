@@ -112,14 +112,14 @@ fn resolved_net_report(consumer: &str) -> bool {
 }
 
 const CONSUMER: &str = r#"use package(OfficialNet).official.net as Net
-fn set_body(request: Request, bytes: Bytes) -> Request { Net.http.body(request, bytes) }
+fn set_body(request: Request, bytes: bytes) -> Request { Net.http.body(request, bytes) }
 fn take_stream(response: Response) -> BodyReader { Net.http.body_stream(response) }
 fn make_client(options: ClientOptions) -> Result<Client, HttpError> { Net.http.client(options) }
 fn close_response(response: Response) -> Result<(), HttpError> !{net} { Net.http.close(response) }
 fn fetch(client: Client, url: Url, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} { Net.http.get(client, url, options) }
 fn fetch_json(client: Client, url: Url, options: RequestOptions) -> Result<Json, HttpError> !{net, io.async} { Net.http.get_json(client, url, options) }
-fn set_header(request: Request, name: HeaderName, value: Str) -> Request { Net.http.header(request, name, value) }
-fn add_query(request: Request, name: Str, value: Str) -> Request { Net.http.query(request, name, value) }
+fn set_header(request: Request, name: HeaderName, value: string) -> Request { Net.http.header(request, name, value) }
+fn add_query(request: Request, name: string, value: string) -> Request { Net.http.query(request, name, value) }
 "#;
 
 #[test]

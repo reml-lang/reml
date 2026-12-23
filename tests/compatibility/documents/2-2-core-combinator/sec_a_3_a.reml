@@ -5,7 +5,7 @@ fn recover_with_default<T>(p: Parser<T>, until: Parser<()>, value: T) -> Parser<
 fn recover_until<T>(p: Parser<T>, until: Parser<()>, value: T) -> Parser<T> = todo
 
 // 欠落トークンを補挿し、FixIt を付与して継続（action="insert"）
-fn recover_with_insert<T>(p: Parser<T>, until: Parser<()>, token: Str, value: T) -> Parser<T> = todo
+fn recover_with_insert<T>(p: Parser<T>, until: Parser<()>, token: string, value: T) -> Parser<T> = todo
 
 // 回復ヒントを診断へ添付して継続（action="context"）
-fn recover_with_context<T>(p: Parser<T>, until: Parser<()>, message: Str, value: T) -> Parser<T> = todo
+fn recover_with_context<T>(p: Parser<T>, until: Parser<()>, message: string, value: T) -> Parser<T> = todo

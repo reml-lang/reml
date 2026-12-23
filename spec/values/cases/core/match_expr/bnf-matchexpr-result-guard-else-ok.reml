@@ -4,13 +4,13 @@ use std.errors
 
 // BNF: MatchExpr + MatchGuard（docs/spec/1-5-formal-grammar-bnf.md §4）
 // Result を偶奇のガードとエラー分岐で処理する例
-fn classify(input: Result<Int, Str>) -> Str {
+fn classify(input: Result<int, string>) -> string {
   match input with
-    Ok(n) when n % 2 == 0 -> "even"
-    Ok(n) -> "odd"
-    Err(message) -> "error:" + message
+    | Ok(n) when n % 2 == 0 -> "even"
+    | Ok(n) -> "odd"
+    | Err(message) -> "error:" + message
 }
 
-fn main() -> Str {
+fn main() -> string {
   classify(Ok(12))
 }

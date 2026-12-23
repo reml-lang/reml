@@ -12,6 +12,6 @@ pub type FfiSandbox = {
   memory_limit: MemorySize,
   cpu_time_limit: Duration,
   syscall_whitelist: Option<List<SyscallId>>,
-  network_access: Bool,
+  network_access: bool,
   file_access: FileAccessPolicy,
 }

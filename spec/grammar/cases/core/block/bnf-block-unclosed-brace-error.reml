@@ -4,7 +4,7 @@ use std.errors
 
 // BNF: Block（docs/spec/1-5-formal-grammar-bnf.md §4）
 // 閉じ `}` を欠落させ、ブロック終端の構文エラーを再現する。
-fn invalid_block() -> Int {
+fn invalid_block() -> int {
   {
     let value = 1
     value + 1

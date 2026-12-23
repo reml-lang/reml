@@ -24,16 +24,16 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 #[test]
 fn nine_tools_types_enforce_generic_arity() {
     for source in [
-        "fn bad(value: DslExportSignature) -> Int { 0 }",
-        "fn bad(value: DslExportSignature<Int, Str>) -> Int { 0 }",
-        "fn bad(value: ContextBridge<Int>) -> Int { 0 }",
-        "fn bad(value: DslStageBounds<Int>) -> Int { 0 }",
-        "fn bad(value: OutputFormat<Int>) -> Int { 0 }",
-        "fn bad(value: LspDiagnostic<Int>) -> Int { 0 }",
-        "fn bad(value: LspDiagnosticSeverity<Int>) -> Int { 0 }",
-        "fn bad(value: LspPosition<Int>) -> Int { 0 }",
-        "fn bad(value: LspRange<Int>) -> Int { 0 }",
-        "fn bad(value: LspServer<Int>) -> Int { 0 }",
+        "fn bad(value: DslExportSignature) -> int { 0 }",
+        "fn bad(value: DslExportSignature<int, string>) -> int { 0 }",
+        "fn bad(value: ContextBridge<int>) -> int { 0 }",
+        "fn bad(value: DslStageBounds<int>) -> int { 0 }",
+        "fn bad(value: OutputFormat<int>) -> int { 0 }",
+        "fn bad(value: LspDiagnostic<int>) -> int { 0 }",
+        "fn bad(value: LspDiagnosticSeverity<int>) -> int { 0 }",
+        "fn bad(value: LspPosition<int>) -> int { 0 }",
+        "fn bad(value: LspRange<int>) -> int { 0 }",
+        "fn bad(value: LspServer<int>) -> int { 0 }",
     ] {
         let report = check(source);
         assert!(
@@ -67,14 +67,14 @@ fn signature() -> DslExportSignature<Json> {
   }
 }
 
-fn name(value: DslExportSignature<Json>) -> Str { value.name }
+fn name(value: DslExportSignature<Json>) -> string { value.name }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn bad(value: DslStageBounds) !{mut} { value.current =  None }",
-        "fn bad(value: DslExportSignature<Json>) !{mut} { value.name =  \"x\" }",
+        "fn bad(value: DslStageBounds) !{write} { value.current =  None }",
+        "fn bad(value: DslExportSignature<Json>) !{write} { value.name =  \"x\" }",
     ] {
         let report = check(source);
         assert!(
@@ -104,9 +104,9 @@ fn context_bridge_inherit_is_the_only_public_constructor() {
 use std.tools as Tools
 use std.tools.ContextBridge.{inherit as make_bridge}
 
-fn qualified(keys: List<Str>) -> ContextBridge { Tools.ContextBridge.inherit(keys) }
-fn imported(keys: List<Str>) -> ContextBridge { make_bridge(keys) }
-fn as_value(keys: List<Str>) -> ContextBridge {
+fn qualified(keys: List<string>) -> ContextBridge { Tools.ContextBridge.inherit(keys) }
+fn imported(keys: List<string>) -> ContextBridge { make_bridge(keys) }
+fn as_value(keys: List<string>) -> ContextBridge {
   let make = Tools.ContextBridge.inherit
   make(keys)
 }
@@ -130,7 +130,7 @@ fn as_value(keys: List<Str>) -> ContextBridge {
     }
 
     let legacy =
-        check("fn bridge(keys: List<Str>) -> ContextBridge { ContextBridge.inherit(keys) }");
+        check("fn bridge(keys: List<string>) -> ContextBridge { ContextBridge.inherit(keys) }");
     assert_eq!(codes(&legacy), ["api.deprecated_alias"]);
     assert!(legacy.violations[0]
         .message
@@ -145,7 +145,7 @@ fn as_value(keys: List<Str>) -> ContextBridge {
     for source in [
         "fn bad() -> ContextBridge { {} }",
         "fn bad() -> ContextBridge { std.tools.ContextBridge.custom(0) }",
-        "use std.tools as tools\nfn bad(tools: Int, keys: List<Str>) -> ContextBridge { tools.ContextBridge.inherit(keys) }",
+        "use std.tools as tools\nfn bad(tools: int, keys: List<string>) -> ContextBridge { tools.ContextBridge.inherit(keys) }",
     ] {
         assert!(!check(source).violations.is_empty(), "{source}");
     }
@@ -155,7 +155,7 @@ fn as_value(keys: List<Str>) -> ContextBridge {
 fn output_format_dot_names_cover_all_three_variants() {
     let report = check(
         r#"
-fn inspect(value: OutputFormat) -> Int {
+fn inspect(value: OutputFormat) -> int {
   match value with
   | OutputFormat.Json -> 0
   | OutputFormat.Markdown -> 1
@@ -169,7 +169,7 @@ fn human() -> OutputFormat { OutputFormat.Human }
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     let incomplete =
-        check("fn bad(value: OutputFormat) -> Int { match value with | OutputFormat.Json -> 0 }");
+        check("fn bad(value: OutputFormat) -> int { match value with | OutputFormat.Json -> 0 }");
     assert!(
         codes(&incomplete).contains(&"pattern.exhaustiveness.missing"),
         "{:?}",
@@ -189,7 +189,7 @@ fn lsp_types_require_provider_construction_and_severity_has_four_variants() {
         r#"
 use std.tools.lsp as Lsp
 use std.collections.list as List
-fn publish() -> Str {
+fn publish() -> string {
   let range = Lsp.range(0, 0, 0, 1)
   let values = [
     Lsp.DiagnosticSeverity.Error,

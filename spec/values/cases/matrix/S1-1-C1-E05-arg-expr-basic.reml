@@ -2,9 +2,9 @@ module Spec.Matrix.S1_1.C1.ArgExprBasic
 
 use std.errors
 
-fn add(left: Int, right: Int) -> Int = left + right
+fn add(left: int, right: int) -> int = left + right
 
-fn main() -> Int {
+fn main() -> int {
   let value = add(1 + 2, 3 * 4)
   value
 }

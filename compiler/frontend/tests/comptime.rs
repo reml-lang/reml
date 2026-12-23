@@ -29,7 +29,7 @@ fn recompiles_changed_inputs_and_recovers_from_invalid_cached_values() {
     };
     let source = r#"
 comptime let BASE = 40
-fn main() -> (Int, Bytes) = comptime { (BASE + 2, std.text.utf8.encode("任意")) }
+fn main() -> (int, bytes) = comptime { (BASE + 2, std.text.utf8.encode("任意")) }
 "#;
     let checked = |source: &str, config: &TypecheckConfig| {
         let report = check_with_config(source, config);
@@ -92,7 +92,7 @@ fn main() -> (Int, Bytes) = comptime { (BASE + 2, std.text.utf8.encode("任意")
 fn embeds_the_result_of_a_checked_block_without_runtime_operations() {
     let report = check(
         r#"
-fn main() -> Int = comptime {
+fn main() -> int = comptime {
   let buffer = Buffer([0, 0])
   let view = std.collections.buffer.view(buffer)
   var index = 0
@@ -157,12 +157,12 @@ fn main() -> int { ANSWER }
 fn embeds_frozen_lists_and_rejects_mutable_results() {
     let report = check(
         r#"
-pub let saved: List<Int> = comptime {
+pub let saved: List<int> = comptime {
   let buffer = Buffer([0])
   buffer[0] = 42
   std.collections.buffer.freeze(buffer)
 }
-fn main() -> Int = 0
+fn main() -> int = 0
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -180,7 +180,7 @@ fn main() -> Int = 0
         .exprs
         .iter()
         .all(|expr| expr.std_api_id.is_none()));
-    let rejected = check("let saved = comptime { Slot(1) }\nfn main() -> Int = 0");
+    let rejected = check("let saved = comptime { Slot(1) }\nfn main() -> int = 0");
     assert!(rejected
         .violations
         .iter()
@@ -193,12 +193,12 @@ fn embeds_exact_byte_sequences_without_runtime_conversion() {
         r#"
 use std.text.bytes as ByteOps
 comptime let OCTETS = std.collections.buffer.freeze(Buffer([65, 0, 255, 42]))
-pub comptime let RAW: Bytes = match ByteOps.from_list(OCTETS) with
+pub comptime let RAW: bytes = match ByteOps.from_list(OCTETS) with
   | Ok(value) -> value
   | Err(_) -> std.text.utf8.encode("")
-pub comptime let EMPTY: Bytes = std.text.utf8.encode("")
-pub fn raw() -> Bytes = comptime { RAW }
-pub fn empty() -> Bytes = comptime { EMPTY }
+pub comptime let EMPTY: bytes = std.text.utf8.encode("")
+pub fn raw() -> bytes = comptime { RAW }
+pub fn empty() -> bytes = comptime { EMPTY }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -223,19 +223,19 @@ pub fn empty() -> Bytes = comptime { EMPTY }
 fn rejects_runtime_dependencies_and_reports_evaluation_failures() {
     for (source, code) in [
         (
-            "fn f(runtime: Int) -> Int = comptime { if true then 42 else runtime }",
+            "fn f(runtime: int) -> int = comptime { if true then 42 else runtime }",
             "comptime.runtime_dependency",
         ),
         (
-            "fn main() -> Int = comptime { return 42 }",
+            "fn main() -> int = comptime { return 42 }",
             "comptime.control_escape",
         ),
         (
-            "fn main() -> Int = comptime { let buffer = Buffer([42]); buffer[1] }",
+            "fn main() -> int = comptime { let buffer = Buffer([42]); buffer[1] }",
             "comptime.evaluation_failed",
         ),
         (
-            "fn main() -> Int = comptime { while true { () }; 42 }",
+            "fn main() -> int = comptime { while true { () }; 42 }",
             "comptime.resource_limit",
         ),
     ] {
@@ -272,11 +272,11 @@ fn resolves_named_values_before_signatures_and_infers_fixed_lengths() {
     let report = check(
         r#"
 pub comptime let WIDTH = BASE + 1
-comptime let ROW: [Int; WIDTH] = [40, 42]
-comptime let BASE: Int = 1
-type Row = Int[WIDTH]
+comptime let ROW: [int; WIDTH] = [40, 42]
+comptime let BASE: int = 1
+type Row = int[WIDTH]
 fn second<T>(row: T[WIDTH]) -> T = row[1]
-fn main() -> Int {
+fn main() -> int {
   let row: Row = ROW
   let width = comptime { WIDTH }
   second(row) + width - 2
@@ -305,13 +305,13 @@ fn main() -> Int {
 fn checks_trait_signatures_using_the_evaluated_array_lengths() {
     let source = r#"
 comptime let WIDTH = 2
-trait Measure<T> { fn measure(value: T) -> Int; }
-impl Measure<[Int; WIDTH]> for [Int; WIDTH] {
-  fn measure(value: [Int; 0x02]) -> Int = value[1]
+trait Measure<T> { fn measure(value: T) -> int; }
+impl Measure<[int; WIDTH]> for [int; WIDTH] {
+  fn measure(value: [int; 0x02]) -> int = value[1]
 }
 
-fn main() -> Int {
-  let row: [Int; WIDTH] = [40, 42]
+fn main() -> int {
+  let row: [int; WIDTH] = [40, 42]
   Measure.measure(row)
 }
 "#;
@@ -332,13 +332,13 @@ fn evaluates_the_associated_value_of_the_selected_impl() {
 comptime let ANSWER = Width.WIDTH
 comptime let BASE = 40
 trait Width<T> {
-  comptime let BASE_WIDTH: Int = BASE
-  comptime let WIDTH: Int
+  comptime let BASE_WIDTH: int = BASE
+  comptime let WIDTH: int
 }
-impl Width<Int> for Int {
-  comptime let WIDTH: Int = Width.BASE_WIDTH + 2
+impl Width<int> for int {
+  comptime let WIDTH: int = Width.BASE_WIDTH + 2
 }
-fn main() -> Int = comptime { ANSWER }
+fn main() -> int = comptime { ANSWER }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -358,16 +358,16 @@ fn main() -> Int = comptime { ANSWER }
 fn checks_associated_value_stages_and_cycles() {
     for (source, code) in [
         (
-            "trait Limits<T> { comptime let MAX: Int; }\nimpl Limits<Int> for Int { const MAX: Int = 1; }",
+            "trait Limits<T> { comptime let MAX: int; }\nimpl Limits<int> for int { const MAX: int = 1; }",
             "comptime.associated_stage_mismatch",
         ),
         (
-            "trait Limits<T> { comptime let FIRST: Int; comptime let SECOND: Int; }\n\
-             impl Limits<Int> for Int { comptime let FIRST: Int = Limits.SECOND; comptime let SECOND: Int = Limits.FIRST; }",
+            "trait Limits<T> { comptime let FIRST: int; comptime let SECOND: int; }\n\
+             impl Limits<int> for int { comptime let FIRST: int = Limits.SECOND; comptime let SECOND: int = Limits.FIRST; }",
             "comptime.dependency_cycle",
         ),
         (
-            "let runtime = 42\ntrait Limits<T> { comptime let MAX: Int; }\nimpl Limits<Int> for Int { comptime let MAX: Int = runtime; }",
+            "let runtime = 42\ntrait Limits<T> { comptime let MAX: int; }\nimpl Limits<int> for int { comptime let MAX: int = runtime; }",
             "comptime.runtime_dependency",
         ),
     ] {
@@ -384,14 +384,14 @@ fn checks_associated_value_stages_and_cycles() {
 fn projects_a_concrete_comptime_associated_value_into_an_array_type() {
     let report = check(
         r#"
-trait Width<T> { comptime let WIDTH: Int; }
-impl Width<Int> for Int { comptime let WIDTH: Int = 2; }
-impl Width<Bool> for Bool { comptime let WIDTH: Int = 1; }
-comptime let SAVED: [Int; <Int as Width<Int>>::WIDTH] = [40, 41]
-type Pair = [Int; <Int as Width<Int>>::WIDTH]
-type Single = Int[<Bool as Width<Bool>>::WIDTH]
-fn last(row: Pair, first: Single) -> Int = row[1] + first[0]
-fn main() -> Int = last(SAVED, [1])
+trait Width<T> { comptime let WIDTH: int; }
+impl Width<int> for int { comptime let WIDTH: int = 2; }
+impl Width<bool> for bool { comptime let WIDTH: int = 1; }
+comptime let SAVED: [int; <int as Width<int>>::WIDTH] = [40, 41]
+type Pair = [int; <int as Width<int>>::WIDTH]
+type Single = int[<bool as Width<bool>>::WIDTH]
+fn last(row: Pair, first: Single) -> int = row[1] + first[0]
+fn main() -> int = last(SAVED, [1])
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -408,19 +408,19 @@ fn main() -> Int = last(SAVED, [1])
 fn resolves_implementation_heads_that_depend_on_staged_values() {
     let report = check(
         r#"
-trait Width<T> { comptime let N: Int; }
-trait Count<T> { comptime let N: Int; }
-trait Final<T> { comptime let N: Int; }
-impl Final<[Int; <[Int; 2] as Count<[Int; 2]>>::N]> for [Int; 3] {
-  comptime let N: Int = 2
+trait Width<T> { comptime let N: int; }
+trait Count<T> { comptime let N: int; }
+trait Final<T> { comptime let N: int; }
+impl Final<[int; <[int; 2] as Count<[int; 2]>>::N]> for [int; 3] {
+  comptime let N: int = 2
 }
-impl Count<[Int; <Bool as Width<Bool>>::N]> for [Int; <Bool as Width<Bool>>::N] {
-  comptime let N: Int = 3
+impl Count<[int; <bool as Width<bool>>::N]> for [int; <bool as Width<bool>>::N] {
+  comptime let N: int = 3
 }
-impl Width<Bool> for Bool { comptime let N: Int = 2; }
-type Values = [Int; <[Int; 3] as Final<[Int; 3]>>::N]
-fn answer(values: Values) -> Int = values[1]
-fn main() -> Int = answer([40, 42])
+impl Width<bool> for bool { comptime let N: int = 2; }
+type Values = [int; <[int; 3] as Final<[int; 3]>>::N]
+fn answer(values: Values) -> int = values[1]
+fn main() -> int = answer([40, 42])
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -437,11 +437,11 @@ fn main() -> Int = answer([40, 42])
 fn detects_a_cycle_through_an_implementation_head() {
     let source = r#"
 comptime let WIDTH = Count.N
-trait Count<T> { comptime let N: Int; }
-impl Count<[Int; WIDTH]> for [Int; WIDTH] { comptime let N: Int = 2; }
-fn main() -> Int = 0
+trait Count<T> { comptime let N: int; }
+impl Count<[int; WIDTH]> for [int; WIDTH] { comptime let N: int = 2; }
+fn main() -> int = 0
 "#;
-    for ready in ["", "impl Count<Int> for Int { comptime let N: Int = 2; }\n"] {
+    for ready in ["", "impl Count<int> for int { comptime let N: int = 2; }\n"] {
         let source = source.replace("fn main", &format!("{ready}fn main"));
         let report = check(&source);
         let cycle = report
@@ -449,7 +449,7 @@ fn main() -> Int = 0
             .iter()
             .find(|error| error.code == "comptime.dependency_cycle")
             .unwrap_or_else(|| panic!("{:?}", report.violations));
-        assert!(cycle.message.contains("impl Count<[Int; WIDTH]>"));
+        assert!(cycle.message.contains("impl Count<[int; WIDTH]>"));
         assert!(cycle.notes.iter().any(|note| note.span.is_some()));
     }
 }
@@ -460,18 +460,18 @@ fn detects_a_cycle_through_an_implementation_requirement() {
         r#"
 comptime let WIDTH = Count.N
 trait Ready<T> {}
-impl Ready<[Int; WIDTH]> for [Int; WIDTH] {}
-trait Count<T> { comptime let N: Int; }
-impl Count<[Int; 2]> for [Int; 2] where [Int; 2]: Ready<[Int; 2]> {
-  comptime let N: Int = 2
+impl Ready<[int; WIDTH]> for [int; WIDTH] {}
+trait Count<T> { comptime let N: int; }
+impl Count<[int; 2]> for [int; 2] where [int; 2]: Ready<[int; 2]> {
+  comptime let N: int = 2
 }
-fn main() -> Int = 0
+fn main() -> int = 0
 "#,
     );
     assert!(
         report.violations.iter().any(|error| {
             error.code == "comptime.dependency_cycle"
-                && error.message.contains("impl Ready<[Int; WIDTH]>")
+                && error.message.contains("impl Ready<[int; WIDTH]>")
         }),
         "{:?}",
         report.violations
@@ -482,12 +482,12 @@ fn main() -> Int = 0
 fn resolves_an_explicit_projection_with_a_different_head_still_pending() {
     let report = check(
         r#"
-trait Count<T> { comptime let N: Int; }
-impl Count<Int> for Int { comptime let N: Int = 2; }
-comptime let ROW: [Int; <Int as Count<Int>>::N] = [40, 42]
+trait Count<T> { comptime let N: int; }
+impl Count<int> for int { comptime let N: int = 2; }
+comptime let ROW: [int; <int as Count<int>>::N] = [40, 42]
 comptime let WIDTH = ROW[0] - 38
-impl Count<[Int; WIDTH]> for [Int; WIDTH] { comptime let N: Int = 3; }
-fn main() -> Int = ROW[1]
+impl Count<[int; WIDTH]> for [int; WIDTH] { comptime let N: int = 3; }
+fn main() -> int = ROW[1]
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -501,11 +501,11 @@ fn rejects_cycles_runtime_lengths_and_non_integer_lengths() {
             "comptime.dependency_cycle",
         ),
         (
-            "comptime let ROW: Int[WIDTH] = [42]\ncomptime let WIDTH = ROW[0]",
+            "comptime let ROW: int[WIDTH] = [42]\ncomptime let WIDTH = ROW[0]",
             "comptime.dependency_cycle",
         ),
         (
-            "let runtime = 2\nfn take(xs: Int[runtime]) -> Int = xs[0]",
+            "let runtime = 2\nfn take(xs: int[runtime]) -> int = xs[0]",
             "comptime.length_unresolved",
         ),
         (
@@ -513,19 +513,19 @@ fn rejects_cycles_runtime_lengths_and_non_integer_lengths() {
             "comptime.runtime_dependency",
         ),
         (
-            "comptime let WIDTH = -1\nfn take(xs: Int[WIDTH]) -> Int = xs[0]",
+            "comptime let WIDTH = -1\nfn take(xs: int[WIDTH]) -> int = xs[0]",
             "comptime.length_invalid",
         ),
         (
-            "comptime let WIDTH = true\nfn take(xs: Int[WIDTH]) -> Int = xs[0]",
+            "comptime let WIDTH = true\nfn take(xs: int[WIDTH]) -> int = xs[0]",
             "comptime.length_invalid",
         ),
         (
-            "comptime let WIDTH = 2\nfn take(xs: [Int; WIDTH]) -> Int = xs[0]\nfn main() -> Int = take([1, 2, 3])",
+            "comptime let WIDTH = 2\nfn take(xs: [int; WIDTH]) -> int = xs[0]\nfn main() -> int = take([1, 2, 3])",
             "type.mismatch",
         ),
         (
-            "comptime let width = 2\nfn f(width: Int) -> Int = comptime { width }",
+            "comptime let width = 2\nfn f(width: int) -> int = comptime { width }",
             "comptime.runtime_dependency",
         ),
     ] {
@@ -548,14 +548,14 @@ fn evaluation_is_optional_and_cache_keys_include_the_evaluator_version() {
         }),
         ..Default::default()
     };
-    let source = "fn main() -> Int = comptime { 40 + 2 }";
+    let source = "fn main() -> int = comptime { 40 + 2 }";
     let first = check_with_config(source, &config);
     assert!(first.is_success(), "{:?}", first.violations);
     let entries = || std::fs::read_dir(cache.path()).unwrap().count();
     let initial = entries();
     assert!(initial > 0);
     let mut evaluator = config.comptime_evaluator.take().unwrap();
-    assert!(check_with_config("fn main() -> Int = 42", &config).is_success());
+    assert!(check_with_config("fn main() -> int = 42", &config).is_success());
     let disabled = check_with_config(source, &config);
     assert!(disabled
         .violations

@@ -1,6 +1,6 @@
 use builtin.std.tools.test
 
-fn main() -> Str {
+fn main() -> string {
   let outcome = std.tools.test.assert_snapshot("std_tools_test_basic", "alpha")
   match outcome with
     | Ok(_) -> "snapshot:ok"

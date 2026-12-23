@@ -1,10 +1,10 @@
 type RunArtifactMetadata = {
   target: RunConfigTarget,
-  llvm_triple: Str,
-  data_layout: Str,
-  runtime_revision: Str,
+  llvm_triple: string,
+  data_layout: string,
+  runtime_revision: string,
   stdlib_version: SemVer,
-  emitted_capabilities: Set<Str>,
+  emitted_capabilities: Set<string>,
   timestamp: DateTime,
-  hash: Str
+  hash: string
 }

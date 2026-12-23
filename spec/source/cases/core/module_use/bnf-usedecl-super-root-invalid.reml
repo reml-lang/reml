@@ -4,6 +4,6 @@ module SuperDepth
 use super.std.errors
 
 // BNF: UseDecl（docs/spec/1-5-formal-grammar-bnf.md §1） invalid case
-fn main() -> Str {
+fn main() -> string {
   "super at root should error"
 }

@@ -288,12 +288,12 @@ mod tests {
         let root = tempdir().expect("temp root");
         fs::write(
             root.path().join("main.reml"),
-            "module App.Main\nuse package.Domain.Model as DomainModel\nfn main() -> Int = 0\n",
+            "module App.Main\nuse package.Domain.Model as DomainModel\nfn main() -> int = 0\n",
         )
         .expect("main");
         fs::write(
             root.path().join("model.reml"),
-            "module Domain.Model\ntype Model = Int\n",
+            "module Domain.Model\ntype Model = int\n",
         )
         .expect("model");
         #[cfg(unix)]

@@ -4,9 +4,9 @@ pub type UnsafeError
 fn enable_memory_sanitizer(config: SanitizerConfig) -> Result<(), UnsafeError>  // `effect {unsafe, debug}`
 
 pub type SanitizerConfig = {
-  detect_out_of_bounds: Bool,
-  detect_use_after_free: Bool,
-  detect_double_free: Bool,
-  detect_memory_leaks: Bool,
-  quarantine_freed_memory: Bool,
+  detect_out_of_bounds: bool,
+  detect_use_after_free: bool,
+  detect_double_free: bool,
+  detect_memory_leaks: bool,
+  quarantine_freed_memory: bool,
 }

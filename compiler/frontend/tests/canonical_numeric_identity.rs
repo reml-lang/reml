@@ -29,16 +29,16 @@ fn violation_codes(report: &TypecheckReport) -> Vec<&'static str> {
 fn fixed_width_types_keep_distinct_typed_identities() {
     let report = typecheck(
         r#"
-fn int8_id(value: Int8) -> Int8 = value
-fn int16_id(value: Int16) -> Int16 = value
-fn int32_id(value: Int32) -> Int32 = value
-fn int64_id(value: Int64) -> Int64 = value
-fn uint8_id(value: UInt8) -> UInt8 = value
-fn uint16_id(value: UInt16) -> UInt16 = value
-fn uint32_id(value: UInt32) -> UInt32 = value
-fn uint64_id(value: UInt64) -> UInt64 = value
-fn float32_id(value: Float32) -> Float32 = value
-fn float64_id(value: Float64) -> Float64 = value
+fn int8_id(value: i8) -> i8 = value
+fn int16_id(value: i16) -> i16 = value
+fn int32_id(value: i32) -> i32 = value
+fn int64_id(value: i64) -> i64 = value
+fn uint8_id(value: u8) -> u8 = value
+fn uint16_id(value: u16) -> u16 = value
+fn uint32_id(value: u32) -> u32 = value
+fn uint64_id(value: u64) -> u64 = value
+fn float32_id(value: f32) -> f32 = value
+fn float64_id(value: f64) -> f64 = value
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -94,9 +94,9 @@ fn float64_id(value: Float64) -> Float64 = value
 fn canonical_numeric_aliases_share_one_identity() {
     let report = typecheck(
         r#"
-fn int_alias(value: Int) -> Int64 = value
-fn uint_alias(value: UInt) -> UInt64 = value
-fn float_alias(value: Float) -> Float64 = value
+fn int_alias(value: int) -> i64 = value
+fn uint_alias(value: uint) -> u64 = value
+fn float_alias(value: float) -> f64 = value
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -159,7 +159,6 @@ fn primitive_spelling_uses_the_generic_parameter_at_cast_sites() {
 #[test]
 fn extern_primitive_labels_follow_resolution_and_keep_abi_tokens() {
     for (scope, source_type, abi_type) in [
-        ("", "Int32", "Int32"),
         ("", "i32", "Int32"),
         ("type alias i32 = u8\n", "i32", "UInt8"),
     ] {
@@ -178,9 +177,9 @@ fn extern_primitive_labels_follow_resolution_and_keep_abi_tokens() {
 fn literals_specialize_only_when_the_value_fits() {
     let accepted = typecheck(
         r#"
-fn signed_small() -> Int8 = 127
-fn unsigned_small() -> UInt8 = 255
-fn float_small() -> Float32 = 1.25
+fn signed_small() -> i8 = 127
+fn unsigned_small() -> u8 = 255
+fn float_small() -> f32 = 1.25
 "#,
     );
     assert!(
@@ -190,8 +189,8 @@ fn float_small() -> Float32 = 1.25
     );
 
     for source in [
-        "fn too_large() -> Int8 = 128",
-        "fn negative_unsigned() -> UInt8 = -1",
+        "fn too_large() -> i8 = 128",
+        "fn negative_unsigned() -> u8 = -1",
     ] {
         let rejected = typecheck(source);
         assert!(
@@ -207,8 +206,8 @@ fn float_small() -> Float32 = 1.25
 fn mixed_width_calls_are_rejected_without_implicit_promotion() {
     let report = typecheck(
         r#"
-fn needs_int8(value: Int8) -> Int8 = value
-fn wrong(value: Int16) -> Int8 = needs_int8(value)
+fn needs_int8(value: i8) -> i8 = value
+fn wrong(value: i16) -> i8 = needs_int8(value)
 "#,
     );
     assert!(
@@ -220,8 +219,8 @@ fn wrong(value: Int16) -> Int8 = needs_int8(value)
 
     let alias_report = typecheck(
         r#"
-fn needs_int64(value: Int64) -> Int64 = value
-fn accepted(value: Int) -> Int64 = needs_int64(value)
+fn needs_int64(value: i64) -> i64 = value
+fn accepted(value: int) -> i64 = needs_int64(value)
 "#,
     );
     assert!(
@@ -236,10 +235,10 @@ fn trait_selection_and_method_lookup_distinguish_widths() {
     let report = typecheck(
         r#"
 trait Echo<T> { fn echo(value: T) -> T; }
-impl Echo<Int8> for Int8 { fn echo(value: Int8) -> Int8 = value }
-impl Echo<Int16> for Int16 { fn echo(value: Int16) -> Int16 = value }
-fn via_method(value: Int8) -> Int8 = value.echo()
-fn via_associated(value: Int16) -> Int16 = Echo.echo(value)
+impl Echo<i8> for i8 { fn echo(value: i8) -> i8 = value }
+impl Echo<i16> for i16 { fn echo(value: i16) -> i16 = value }
+fn via_method(value: i8) -> i8 = value.echo()
+fn via_associated(value: i16) -> i16 = Echo.echo(value)
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -254,8 +253,8 @@ fn transparent_alias_impl_heads_are_duplicates() {
     let report = typecheck(
         r#"
 trait Marker<T> {}
-impl Marker<Int> for Int {}
-impl Marker<Int64> for Int64 {}
+impl Marker<int> for int {}
+impl Marker<i64> for i64 {}
 "#,
     );
     assert!(
@@ -304,7 +303,7 @@ fn c_ptr_diff(value: ptrdiff_t) -> ptrdiff_t = value
     let rejected = typecheck(
         r#"
 fn needs_size(value: MemorySize) -> MemorySize = value
-fn wrong(value: Int) -> MemorySize = needs_size(value)
+fn wrong(value: int) -> MemorySize = needs_size(value)
 "#,
     );
     assert!(violation_codes(&rejected).contains(&"type.mismatch"));
@@ -364,9 +363,9 @@ fn convert(value: i32) -> Result<c_int, NumericConversionError> = std.math.conve
 fn memory_layout_associated_values_return_memory_size() {
     let report = typecheck(
         r#"
-fn size() -> MemorySize = type(MemoryLayout<Int>).size
+fn size() -> MemorySize = type(MemoryLayout<int>).size
 fn alignment() -> MemorySize = type ( MemoryLayout< RawPointer > ) . alignment
-fn stride() -> MemorySize = type(MemoryLayout<Float32>) /* keep */ .stride
+fn stride() -> MemorySize = type(MemoryLayout<f32>) /* keep */ .stride
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
@@ -383,18 +382,18 @@ fn platform_role_conversions_require_the_checked_try_from_boundary() {
         r#"
 use std.interop.c.types.{size_t, ptrdiff_t}
 
-fn into_size(value: Int) -> Result<MemorySize, NumericConversionError> = std.math.convert.try_into(value)
-fn into_offset(value: Int) -> Result<MemoryOffset, NumericConversionError> = std.math.convert.try_into(value)
-fn into_address(value: UInt) -> Result<MemoryAddress, NumericConversionError> = std.math.convert.try_into(value)
-fn into_c_size(value: UInt) -> Result<size_t, NumericConversionError> = std.math.convert.try_into(value)
-fn into_c_ptrdiff(value: Int) -> Result<ptrdiff_t, NumericConversionError> = std.math.convert.try_into(value)
-fn size_to_int(value: MemorySize) -> Result<Int, NumericConversionError> = std.math.convert.try_into(value)
+fn into_size(value: int) -> Result<MemorySize, NumericConversionError> = std.math.convert.try_into(value)
+fn into_offset(value: int) -> Result<MemoryOffset, NumericConversionError> = std.math.convert.try_into(value)
+fn into_address(value: uint) -> Result<MemoryAddress, NumericConversionError> = std.math.convert.try_into(value)
+fn into_c_size(value: uint) -> Result<size_t, NumericConversionError> = std.math.convert.try_into(value)
+fn into_c_ptrdiff(value: int) -> Result<ptrdiff_t, NumericConversionError> = std.math.convert.try_into(value)
+fn size_to_int(value: MemorySize) -> Result<int, NumericConversionError> = std.math.convert.try_into(value)
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
     assert!(report.can_publish_mir());
 
-    let implicit = typecheck("fn wrong(value: Int) -> MemorySize = value");
+    let implicit = typecheck("fn wrong(value: int) -> MemorySize = value");
     assert!(violation_codes(&implicit).contains(&"type.mismatch"));
     assert!(!implicit.can_publish_mir());
 }

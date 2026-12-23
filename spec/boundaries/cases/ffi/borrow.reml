@@ -18,7 +18,7 @@ extern "C" {
 unsafe fn main() -> i64 {
   unsafe {
     let reading = Reading { a: 2, value: 1, z: 9 }
-    let changed = reading with { value: 42 }
+    let changed = { ..reading, value: 42 }
     let packet = Packet { tag: 3, samples: [reading, changed] }
     read(std.interop.c.raw.addr_of(reading), std.interop.c.raw.addr_of(packet))
   }

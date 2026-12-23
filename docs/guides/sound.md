@@ -29,7 +29,7 @@ let diary = Sound.record_file("diary.wav", duration: Sound.sec(5))
 
 | 対象 | 移行方法 |
 | --- | --- |
-| A　セッション | 手動で生成と終了を対にしていた範囲を `with_offline`・`with_output`・`with_input` で囲む。`Sound.stereo() with { rate: 44100 }` で一部の設定だけ変更できる |
+| A　セッション | 手動で生成と終了を対にしていた範囲を `with_offline`・`with_output`・`with_input` で囲む。`{ ..Sound.stereo(), rate: 44100 }` で一部の設定だけ変更できる |
 | B　時間・音量 | `Sound.at(format, Sound.ms(i * 200))` で毎回原点から位置を計算する。長さは `Sound.length`。倍率は `Graph.gain`、dB は `Graph.level(Sound.db(-10.0))` |
 | C　保存・試聴 | 一音は `Sound.write_wav`、複数なら `Sound.schedule` と `Sound.write_sequence`。終端が決まる音は `Graph.output_with_tail()`、切り詰める音や連続音は `Graph.output(frames: n)`。音量や無音の埋め方を指定するなら[明示的な試聴](../../libraries/packages/reml-sound/examples/preview.reml)を使う |
 | D　作曲 | 旧 `Music.cycle(values, per_bar, gate)` は `Music.pattern(values, per_bar, gate)` に改名。下の書き方では小節数を変えても発音数や出力長を指定せずに済む |
@@ -54,8 +54,8 @@ Music.song(clock, [Music.part(left, bass), Music.part(right, bell)])
 [セッションの試験](../../tools/reml/tests/fixtures/audio/session.reml)では、セッションを閉じる処理を任せたまま長さと位置を指定する。次の例では4フレームを生成し、次の位置が4になったことを確認できる。
 
 ```reml
-let config = Sound.stereo() with { rate: 44100, voices: 4 }
-try let frames = Sound.with_offline(config) with |s| {
+let config = { ..Sound.stereo(), rate: 44100, voices: 4 }
+try let frames = Sound.with_offline(config) <| |s| {
   try Sound.render_wav(s, Sound.frames(4))
   Sound.next_frame(s)
 }

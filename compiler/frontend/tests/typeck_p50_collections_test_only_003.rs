@@ -18,14 +18,14 @@ fn eight_list_apis_accept_canonical_signatures() {
         r#"
 use std.collections.list as List
 
-fn map(xs: List<Int>) -> List<Str> { List.map(xs, |value| "item") }
-fn pop_back(xs: List<Int>) -> Option<(List<Int>, Int)> { List.pop_back(xs) }
-fn pop_front(xs: List<Int>) -> Option<(Int, List<Int>)> { List.pop_front(xs) }
-fn push_back(xs: List<Int>) -> List<Int> { List.push_back(xs, 3) }
-fn push_front(xs: List<Int>) -> List<Int> { List.push_front(xs, 0) }
-fn range() -> List<Int> { List.range(1, 4) }
-fn reverse(xs: List<Int>) -> List<Int> { List.reverse(xs) }
-fn singleton(value: Str) -> List<Str> { List.singleton(value) }
+fn map(xs: List<int>) -> List<string> { List.map(xs, |value| "item") }
+fn pop_back(xs: List<int>) -> Option<(List<int>, int)> { List.pop_back(xs) }
+fn pop_front(xs: List<int>) -> Option<(int, List<int>)> { List.pop_front(xs) }
+fn push_back(xs: List<int>) -> List<int> { List.push_back(xs, 3) }
+fn push_front(xs: List<int>) -> List<int> { List.push_front(xs, 0) }
+fn range() -> List<int> { List.range(1, 4) }
+fn reverse(xs: List<int>) -> List<int> { List.reverse(xs) }
+fn singleton(value: string) -> List<string> { List.singleton(value) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -36,11 +36,11 @@ fn list_range_checks_bounds_and_list_map_checks_callback_return_type() {
     for source in [
         r#"
 use std.collections.list as List
-fn bad() -> List<Int> { List.range(0, 1.5) }
+fn bad() -> List<int> { List.range(0, 1.5) }
 "#,
         r#"
 use std.collections.list as List
-fn bad(xs: List<Int>) -> List<Int> { List.map(xs, |value| "item") }
+fn bad(xs: List<int>) -> List<int> { List.map(xs, |value| "item") }
 "#,
     ] {
         let report = check(source);

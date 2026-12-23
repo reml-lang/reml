@@ -1,7 +1,7 @@
 pub type UrlError = {
   kind: UrlErrorKind,
-  message: Str,
-  diagnostic_key: Str,
+  message: string,
+  diagnostic_key: string,
 }
 
 pub enum UrlErrorKind =

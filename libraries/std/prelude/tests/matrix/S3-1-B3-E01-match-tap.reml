@@ -6,22 +6,22 @@ type Option<T> =
   | Some(T)
   | None
 
-fn Option.tap_some(value: Option<Int>, f: (Int) -> ()) -> Option<Int> {
+fn Option.tap_some(value: Option<int>, f: (int) -> ()) -> Option<int> {
   match value with
-    Some(v) -> {
+    | Some(v) -> {
       f(v)
       Some(v)
     }
-    Option.None -> None
+    | Option.None -> None
 }
 
-fn Option.unwrap_or_else(value: Option<Int>, default: () -> Int) -> Int {
+fn Option.unwrap_or_else(value: Option<int>, default: () -> int) -> int {
   match value with
-    Some(v) -> v
-    Option.None -> default()
+    | Some(v) -> v
+    | Option.None -> default()
 }
 
-fn main() -> Int {
+fn main() -> int {
   Some(3)
     |> Option.tap_some(|_v| ())
     |> Option.unwrap_or_else(|| 0)

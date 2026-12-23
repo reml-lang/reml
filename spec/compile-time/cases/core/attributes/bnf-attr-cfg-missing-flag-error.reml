@@ -7,6 +7,6 @@ fn hidden() {
   println("never enabled")
 }
 
-fn main() -> Str {
+fn main() -> string {
   "attribute-target-error"
 }

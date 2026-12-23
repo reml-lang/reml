@@ -9,7 +9,7 @@ fn build_old_schema() -> Schema<Json> =
 fn build_changed_field_schema() -> Schema<Json> =
   Schema.schema("AuditEnvelope#field=trace_id:string", |_builder| ())
 
-fn main() -> Int {
+fn main() -> int {
   let old = build_old_schema()
   let next_schema = build_changed_field_schema()
   let estimated =

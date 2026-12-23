@@ -2,9 +2,9 @@ module Spec.Matrix.S1_2.C7.IndexMismatch
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let xs = [1, 2]
-  let value: Bool = xs[0]
+  let value: bool = xs[0]
   let _ = value
   0
 }

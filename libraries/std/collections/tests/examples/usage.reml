@@ -22,7 +22,7 @@ fn stage_history() -> List<string> {
   Work.freeze(events)
 }
 
-fn heartbeat(counter: &mut Slot<int>) -> int {
+fn heartbeat(counter: &write Slot<int>) -> int {
   counter.value = counter.value + 1
   counter.value
 }
@@ -38,8 +38,8 @@ fn snapshot_table() -> Map<string, string> = runtime_trace()
 
 fn share_config_handle() -> Slot<Map<string, string>> {
   let config = match stage_config() with
-    Ok(map) -> map
-    Err(_) -> std.collections.map.empty_map()
+    | Ok(map) -> map
+    | Err(_) -> std.collections.map.empty_map()
   let master = Slot(config)
   SlotOps.share(master)
 }

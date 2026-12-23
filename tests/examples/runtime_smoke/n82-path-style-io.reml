@@ -1,7 +1,7 @@
 use std.io as IO
 use std.path as Path
 
-fn saw_style_error(value: Result<Int, IoError>) -> Bool {
+fn saw_style_error(value: Result<int, IoError>) -> bool {
   match value with
   | Err(error) ->
     match error.kind with
@@ -10,7 +10,7 @@ fn saw_style_error(value: Result<Int, IoError>) -> Bool {
   | Ok(_) -> false
 }
 
-fn main() -> Int !{io, io.blocking} {
+fn main() -> int !{io, io.blocking} {
   let filename = "style-guard.txt"
   let native_is_windows = Path.is_absolute_str("C:/Pictures", PathStyle.Native)
   let foreign_style = if native_is_windows then PathStyle.Posix else PathStyle.Windows

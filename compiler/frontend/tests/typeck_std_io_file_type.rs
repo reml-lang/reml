@@ -49,7 +49,7 @@ fn sync_file(file: File) -> Result<(), IoError> !{io, io_blocking} {
 fn file_cannot_be_constructed_from_records_or_other_resource_types() {
     for source in [
         r#"fn wrong() -> File { {} }"#,
-        r#"fn wrong(fd: Int, path: Path) -> File { { fd: fd, path: path } }"#,
+        r#"fn wrong(fd: int, path: Path) -> File { { fd: fd, path: path } }"#,
         r#"fn wrong(reader: Reader) -> File { reader }"#,
         r#"fn wrong(writer: Writer) -> File { writer }"#,
     ] {

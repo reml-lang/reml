@@ -1,9 +1,9 @@
 extern "C" {
-  fn save_number(value: UInt64) -> ();
-  fn read_number() -> UInt64;
-  fn difference(a: Int32, b: Int32) -> Int32;
-  fn high_bits(value: UInt32) -> UInt32;
-  fn divide_number(a: Float64, b: Float64) -> Float64;
+  fn save_number(value: u64) -> ();
+  fn read_number() -> u64;
+  fn difference(a: i32, b: i32) -> i32;
+  fn high_bits(value: u32) -> u32;
+  fn divide_number(a: f64, b: f64) -> f64;
 }
 
 unsafe fn main() -> i64 {

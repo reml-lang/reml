@@ -20,15 +20,15 @@ fn eight_test_only_portable_text_values_have_exact_signatures() {
 use std.text.string as String
 use std.text.template.filter_registry as FilterRegistry
 
-type TemplateFilterRegistry = { token: Int }
+type TemplateFilterRegistry = { token: int }
 
-fn scalar(value: Str) -> Char { String.char_at(value, 1) }
-fn scalar_len(value: Str) -> Int { String.char_len(value) }
-fn repeated(value: Str) -> Str { String.repeat(value, 2) }
-fn middle(value: Str) -> Str { String.slice_by_scalar(value, 1, 2) }
-fn suffix(value: Str) -> Str { String.slice_from_scalar(value, 1) }
-fn lower(value: Str) -> Str { String.to_lowercase(value) }
-fn upper(value: Str) -> Str { String.to_uppercase(value) }
+fn scalar(value: string) -> char { String.char_at(value, 1) }
+fn scalar_len(value: string) -> int { String.char_len(value) }
+fn repeated(value: string) -> string { String.repeat(value, 2) }
+fn middle(value: string) -> string { String.slice_by_scalar(value, 1, 2) }
+fn suffix(value: string) -> string { String.slice_from_scalar(value, 1) }
+fn lower(value: string) -> string { String.to_lowercase(value) }
+fn upper(value: string) -> string { String.to_uppercase(value) }
 fn registry() -> TemplateFilterRegistry { FilterRegistry.empty() }
 "#,
     );
@@ -61,11 +61,11 @@ fn seventh_test_only_portable_text_batch_rejects_invalid_input_types() {
     let report = check(
         r#"
 use std.text.string as String
-fn bad_char_at(value: Str) { let _ = String.char_at(value, "1") }
-fn bad_char_len(value: Int) { let _ = String.char_len(value) }
-fn bad_repeat(value: Str) { let _ = String.repeat(value, false) }
-fn bad_slice(value: Str) { let _ = String.slice_by_scalar(value, 0, "1") }
-fn bad_case(value: Int) { let _ = String.to_lowercase(value) }
+fn bad_char_at(value: string) { let _ = String.char_at(value, "1") }
+fn bad_char_len(value: int) { let _ = String.char_len(value) }
+fn bad_repeat(value: string) { let _ = String.repeat(value, false) }
+fn bad_slice(value: string) { let _ = String.slice_by_scalar(value, 0, "1") }
+fn bad_case(value: int) { let _ = String.to_lowercase(value) }
 "#,
     );
     assert!(!report.is_success());

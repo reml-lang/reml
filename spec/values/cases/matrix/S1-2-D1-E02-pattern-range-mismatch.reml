@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.D1.PatternRangeMismatch
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let value = true
   match value with
   | 1..=3 -> 1

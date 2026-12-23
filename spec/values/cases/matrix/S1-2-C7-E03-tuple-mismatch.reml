@@ -2,7 +2,7 @@ module Spec.Matrix.S1_2.C7.TupleMismatch
 
 use std.errors
 
-fn main() -> Int {
-  let pair: (Int, Bool) = (1, 2)
+fn main() -> int {
+  let pair: (int, bool) = (1, 2)
   0
 }

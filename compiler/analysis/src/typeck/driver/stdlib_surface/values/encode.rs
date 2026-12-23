@@ -63,7 +63,7 @@ pub(in super::super::super) fn apply_std_encode_codecs(
                 Type::app("CsvReadError", Vec::new()),
             ),
         ))
-        .with_effects(["io", "io.blocking", "mut"]),
+        .with_effects(["io", "io.blocking", "write"]),
     )?;
     registry.register(
         "std.encode.csv.reader",

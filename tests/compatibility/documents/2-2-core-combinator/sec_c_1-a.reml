@@ -1,5 +1,5 @@
 type CstNode = {
-  kind: Str,
+  kind: string,
   children: List<CstChild>,
   trivia_leading: List<Trivia>,
   trivia_trailing: List<Trivia>,
@@ -12,7 +12,7 @@ type CstChild =
 
 type Trivia = {
   kind: TriviaKind,
-  text: Str,
+  text: string,
   span: Span,
 }
 

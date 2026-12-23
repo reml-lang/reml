@@ -18,5 +18,5 @@ pub type DslMetricsApi = {
   register_dsl_metrics: fn(ExecutionMetricsScope, DslId) -> Result<DslMetricsHandle, Diagnostic>, // `effect {trace}`
   record_dsl_success: fn(DslMetricsHandle, Duration) -> (),                                       // `effect {trace}`
   record_dsl_failure: fn(DslMetricsHandle, Diagnostic, Duration) -> (),                           // `effect {trace, audit}`
-  observe_backpressure: fn(DslMetricsHandle, Int) -> (),                                        // `effect {trace}`
+  observe_backpressure: fn(DslMetricsHandle, int) -> (),                                        // `effect {trace}`
 }

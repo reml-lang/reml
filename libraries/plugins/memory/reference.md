@@ -28,7 +28,7 @@
 pub type MemoryCapability = {
   mmap: fn(MmapRequest) -> Result<MappedMemory, MemoryError>,                // effect {memory, unsafe}
   munmap: fn(MappedMemory) -> Result<(), MemoryError>,                       // effect {memory}
-  mprotect: fn(&mut MappedMemory, MemoryProtection) -> Result<(), MemoryError>, // effect {memory, security}
+  mprotect: fn(&write MappedMemory, MemoryProtection) -> Result<(), MemoryError>, // effect {memory, security}
   msync: fn(&MappedMemory, SyncFlags) -> Result<(), MemoryError>,            // effect {memory, io}
   shared_open: fn(SharedMemoryRequest) -> Result<SharedMemory, MemoryError>, // effect {memory, process}
   shared_close: fn(SharedMemory) -> Result<(), MemoryError>,                 // effect {memory}
@@ -131,7 +131,7 @@ pub type SharedMemoryRequest = {
 fn map_file(path: Path, protection: MemoryProtection) -> Result<MappedMemory, MemoryError> // effect {memory, io, unsafe}
 fn map_shared_buffer(name: string, size: uint) -> Result<SharedMemory, MemoryError>          // effect {memory, process, unsafe}
 fn unmap(memory: MappedMemory) -> Result<(), MemoryError>                                  // effect {memory}
-fn remap(memory: &mut MappedMemory, new_len: uint) -> Result<(), MemoryError>             // effect {memory, unsafe}
+fn remap(memory: &write MappedMemory, new_len: uint) -> Result<(), MemoryError>             // effect {memory, unsafe}
 ```
 
 | 操作 | 処理・利用条件 |

@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringParsePortableTestEleventh
 use std.parse as Parse
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let lookahead_ok = match Parse.run(
     Parse.skip_l(Parse.lookahead(Parse.string("a")), Parse.string("a")),

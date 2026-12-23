@@ -1,7 +1,7 @@
 module Profiles.SystemMetal
 use package(GpuProfile).profile.gpu as Gpu
 
-fn submit_and_close(info: GpuDeviceInfo) -> Int {
+fn submit_and_close(info: GpuDeviceInfo) -> int {
   let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
   match Gpu.open(info, limits) with
     | Err(_) -> 4
@@ -28,7 +28,7 @@ fn submit_and_close(info: GpuDeviceInfo) -> Int {
       }
 }
 
-fn main() -> Int {
+fn main() -> int {
   match Gpu.devices() with
     | Ok(infos) -> {
         match std.collections.list.head(infos) with

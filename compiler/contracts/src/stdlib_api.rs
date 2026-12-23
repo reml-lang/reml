@@ -44,7 +44,7 @@ const RETIRED_COLLECTION_OPERATIONS: &[(&str, &str)] = &[
     ),
     (
         "std.collections.ref.borrow_mut",
-        "Ref.borrow_mut は廃止されました。書き込みには &mut Slot<T> を使ってください。",
+        "Ref.borrow_mut は廃止されました。書き込みには &write Slot<T> を使ってください。",
     ),
     (
         "std.collections.vec.new",

@@ -5,20 +5,20 @@ use builtin.std.errors
 // 最小構成: effect / perform / handle / resume / eval を確認する
 
 effect State : state {
-  operation get : Unit -> Int
+  operation get : Unit -> int
 }
 
 effect Except : error {
-  operation raise : Str -> Never
+  operation raise : string -> Never
 }
 
 type Expr =
-  | Lit(Int)
+  | Lit(int)
   | Get
-  | Put(Int)
-  | Fail(Str)
+  | Put(int)
+  | Fail(string)
 
-fn eval(expr: Expr) -> Int =
+fn eval(expr: Expr) -> int =
   match expr with
   | Lit(n) -> n
   | Expr.Get ->
@@ -28,7 +28,7 @@ fn eval(expr: Expr) -> Int =
   | Fail(message) ->
     perform Except.raise(message)
 
-pub fn run(expr: Expr, init_state: Int) -> Result<Int, Str> =
+pub fn run(expr: Expr, init_state: int) -> Result<int, string> =
   handle
     handle eval(expr) with handler State {
       operation get(resume) {
@@ -47,26 +47,26 @@ pub fn run(expr: Expr, init_state: Int) -> Result<Int, Str> =
     }
   }
 
-fn is_ok_value(result: Result<Int, Str>, expected: Int) -> Bool {
+fn is_ok_value(result: Result<int, string>, expected: int) -> bool {
   match result with | Ok(value) -> value == expected | Err(_) -> false
 }
-fn is_error(result: Result<Int, Str>) -> Bool {
+fn is_error(result: Result<int, string>) -> bool {
   match result with | Err(_) -> true | Ok(_) -> false
 }
 
-fn run_state(expr: Expr, init_state: Int) -> Int =
+fn run_state(expr: Expr, init_state: int) -> int =
   handle eval_state(expr) with handler State {
     operation get(resume) { resume(init_state) }
     return value { value }
   }
 
-fn run_except(expr: Expr) -> Result<Int, Str> =
+fn run_except(expr: Expr) -> Result<int, string> =
   handle eval_except(expr) with handler Except {
     operation raise(err, resume) { Err(err) }
     return value { Ok(value) }
   }
 
-fn eval_state(expr: Expr) -> Int {
+fn eval_state(expr: Expr) -> int {
   match expr with
   | Lit(value) -> value
   | Expr.Get -> perform State.get(())
@@ -74,7 +74,7 @@ fn eval_state(expr: Expr) -> Int {
   | Fail(_) -> 0
 }
 
-fn eval_except(expr: Expr) -> Int {
+fn eval_except(expr: Expr) -> int {
   match expr with
   | Fail(message) -> perform Except.raise(message)
   | Lit(value) -> value
@@ -82,7 +82,7 @@ fn eval_except(expr: Expr) -> Int {
   | Put(value) -> value
 }
 
-fn main() -> Int {
+fn main() -> int {
   if run_state(Lit(42), 0) != 42 then 1
   else if run_state(Get, 7) != 7 then 1
   else if run_state(Put(9), 0) != 9 then 1

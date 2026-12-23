@@ -4,9 +4,9 @@ use std.concurrency.actor as Actor
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-type Request = GetStock(ReplyTo<Int>) | Ignore
+type Request = GetStock(ReplyTo<int>) | Ignore
 
-fn on_message(request: Request, stock: Int, _context: ActorContext) -> Future<()> {
+fn on_message(request: Request, stock: int, _context: ActorContext) -> Future<()> {
   async {
     match request with
       | GetStock(reply_to) -> {
@@ -17,7 +17,7 @@ fn on_message(request: Request, stock: Int, _context: ActorContext) -> Future<()
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let system = Actor.in_memory_system()
   match Actor.spawn_actor(system, || 42, on_message) with
     | Ok(target) -> {

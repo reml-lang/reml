@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringInteropSafeDslBindSuccess
 
 use std.interop.c.dsl as ffi
 
-fn main() -> Int =
+fn main() -> int =
   effect {ffi, unsafe} {
     match ffi.bind_library("./runtime/native/build/libreml_ffi_test_fixture.dylib") with
     | Err(_) -> 1

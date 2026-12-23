@@ -22,10 +22,10 @@ fn errors_third_reaches_darwin_aot_and_wasm_fails_closed() {
         r#"module Runtime.Smoke.ErrorsThird
 use std.errors.result as ErrorResult
 
-fn success(value: Int) -> Result<Int, Int> { ErrorResult.ok(value) }
-fn failure(value: Int) -> Result<Int, Int> { ErrorResult.err(value) }
+fn success(value: int) -> Result<int, int> { ErrorResult.ok(value) }
+fn failure(value: int) -> Result<int, int> { ErrorResult.err(value) }
 
-fn main() -> Int {
+fn main() -> int {
   let mapped = ErrorResult.map(success(40), |value| value + 2)
   let skipped_ok = ErrorResult.map(failure(3), |value| panic("map called on Err"))
   let mapped_error = ErrorResult.map_error(failure(2), |error| error + 5)

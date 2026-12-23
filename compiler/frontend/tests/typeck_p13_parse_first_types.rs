@@ -24,21 +24,21 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn comment_pair_and_config_trivia_profile_are_read_only_input_records() {
     let report = check(
         r#"
-fn pair(start: Str, end: Str, nested: Bool) -> CommentPair {
+fn pair(start: string, end: string, nested: bool) -> CommentPair {
   { start: start, end: end, nested: nested }
 }
-fn profile(lines: List<Str>, blocks: List<CommentPair>, doc: Option<Str>) -> ConfigTriviaProfile {
+fn profile(lines: List<string>, blocks: List<CommentPair>, doc: Option<string>) -> ConfigTriviaProfile {
   { line: lines, block: blocks, shebang: true, hash_inline: false, doc_comment: doc }
 }
-fn pair_start(value: CommentPair) -> Str { value.start }
-fn profile_doc(value: ConfigTriviaProfile) -> Option<Str> { value.doc_comment }
+fn pair_start(value: CommentPair) -> string { value.start }
+fn profile_doc(value: ConfigTriviaProfile) -> Option<string> { value.doc_comment }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn bad(value: CommentPair) !{mut} { value.nested =  false }",
-        "fn bad(value: ConfigTriviaProfile) !{mut} { value.shebang =  false }",
+        "fn bad(value: CommentPair) !{write} { value.nested =  false }",
+        "fn bad(value: ConfigTriviaProfile) !{write} { value.shebang =  false }",
     ] {
         let report = check(source);
         assert!(
@@ -53,8 +53,8 @@ fn profile_doc(value: ConfigTriviaProfile) -> Option<Str> { value.doc_comment }
 fn binary_uint_allows_field_access_but_rejects_raw_literal_construction() {
     let projection = check(
         r#"
-fn width(value: BinaryUInt) -> Int { value.bit_width }
-fn bytes(value: BinaryUInt) -> Bytes { value.bytes_be }
+fn width(value: BinaryUInt) -> int { value.bit_width }
+fn bytes(value: BinaryUInt) -> bytes { value.bytes_be }
 "#,
     );
     assert!(
@@ -64,7 +64,7 @@ fn bytes(value: BinaryUInt) -> Bytes { value.bytes_be }
     );
 
     let forged = check(
-        "fn bad(width: Int, bytes: Bytes) -> BinaryUInt { { bit_width: width, bytes_be: bytes } }",
+        "fn bad(width: int, bytes: bytes) -> BinaryUInt { { bit_width: width, bytes_be: bytes } }",
     );
     assert!(
         codes(&forged).contains(&"type.mismatch"),
@@ -78,10 +78,10 @@ fn parse_first_opaque_types_reject_raw_values_and_record_literals() {
     for source in [
         "fn bad() -> DemandHint { 0 }",
         "fn bad() -> Feeder { 0 }",
-        "fn bad() -> Continuation<Int> { 0 }",
-        "fn bad() -> EmbeddedNode<Int> { 0 }",
+        "fn bad() -> Continuation<int> { 0 }",
+        "fn bad() -> EmbeddedNode<int> { 0 }",
         "fn bad() -> DemandHint { {} }",
-        "fn bad() -> EmbeddedNode<Int> { {} }",
+        "fn bad() -> EmbeddedNode<int> { {} }",
     ] {
         let report = check(source);
         assert!(
@@ -96,17 +96,17 @@ fn parse_first_opaque_types_reject_raw_values_and_record_literals() {
 fn continuation_and_embedded_node_require_one_type_argument() {
     let valid = check(
         r#"
-fn continuation(value: Continuation<Int>) -> Continuation<Int> { value }
-fn embedded(value: EmbeddedNode<Str>) -> EmbeddedNode<Str> { value }
+fn continuation(value: Continuation<int>) -> Continuation<int> { value }
+fn embedded(value: EmbeddedNode<string>) -> EmbeddedNode<string> { value }
 "#,
     );
     assert!(valid.violations.is_empty(), "{:?}", valid.violations);
 
     for source in [
         "fn bad(value: Continuation) -> Continuation { value }",
-        "fn bad(value: Continuation<Int, Str>) -> Continuation<Int, Str> { value }",
+        "fn bad(value: Continuation<int, string>) -> Continuation<int, string> { value }",
         "fn bad(value: EmbeddedNode) -> EmbeddedNode { value }",
-        "fn bad(value: EmbeddedNode<Int, Str>) -> EmbeddedNode<Int, Str> { value }",
+        "fn bad(value: EmbeddedNode<int, string>) -> EmbeddedNode<int, string> { value }",
     ] {
         assert!(!check(source).violations.is_empty(), "{source}");
     }
@@ -116,7 +116,7 @@ fn embedded(value: EmbeddedNode<Str>) -> EmbeddedNode<Str> { value }
 fn continuation_rejects_reuse_after_a_direct_move() {
     let report = check(
         r#"
-fn invalid(value: Continuation<Int>) -> Continuation<Int> {
+fn invalid(value: Continuation<int>) -> Continuation<int> {
   let transferred = value
   value
 }
@@ -134,7 +134,7 @@ fn stream_operations_borrow_the_continuation_and_allow_resuming_after_need_more(
     let report = check(
         r#"
 use std.parse as Parse
-fn resume_twice(value: Continuation<Int>, bytes: Bytes) {
+fn resume_twice(value: Continuation<int>, bytes: bytes) {
   let _ = Parse.stream.resume_bytes(value, bytes)
   let _ = Parse.stream.resume_bytes(value, bytes)
 }
@@ -165,8 +165,8 @@ fn copy(value: Feeder) -> Feeder {
 fn embedded_mode_dot_constructors_keep_the_three_mir_identities() {
     let report = check(
         r#"
-fn consume(_mode: EmbeddedMode) -> Int { 0 }
-fn main() -> Int {
+fn consume(_mode: EmbeddedMode) -> int { 0 }
+fn main() -> int {
   let _ = consume(EmbeddedMode.ParallelSafe)
   let _ = consume(EmbeddedMode.SequentialOnly)
   let _ = consume(EmbeddedMode.Exclusive)

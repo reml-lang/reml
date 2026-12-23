@@ -4,19 +4,19 @@ use std as Core
 
 
 type Iter =
-  | Iter(values: List<Int>)
+  | Iter(values: List<int>)
 
-fn Iter.from_list(values: List<Int>) -> Iter = Iter(values)
+fn Iter.from_list(values: List<int>) -> Iter = Iter(values)
 
-fn std.collections.iter.filter(iter: Iter, pred: (Int) -> Bool) -> Iter = iter
+fn std.collections.iter.filter(iter: Iter, pred: (int) -> bool) -> Iter = iter
 
-fn std.collections.iter.map(iter: Iter, f: (Int) -> Int) -> Iter = iter
+fn std.collections.iter.map(iter: Iter, f: (int) -> int) -> Iter = iter
 
-fn std.collections.iter.collect_list(iter: Iter) -> List<Int> =
+fn std.collections.iter.collect_list(iter: Iter) -> List<int> =
   match iter with
-    Iter(values) -> values
+    | Iter(values) -> values
 
-fn main() -> List<Int> {
+fn main() -> List<int> {
   [1, 2, 3, 4,]
     |> Iter.from_list
     |> std.collections.iter.filter(|x| x % 2 == 0)

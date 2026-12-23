@@ -177,7 +177,7 @@ fn fixture_function_signature<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -191,7 +191,7 @@ fn fixture_function_signature<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -226,7 +226,7 @@ fn fixture_method_signature<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -240,7 +240,7 @@ fn fixture_method_signature<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -495,7 +495,7 @@ fn function_and_method_grammar_preserves_metadata_state_and_prefix_errors() {
         let inputs = match mode {
             0 => vec![
                 "fn f()=1",
-                "pub fn f(x:Int)->Int{1;}",
+                "pub fn f(x:int)->int{1;}",
                 "@tag async unsafe fn f<T>(x:T)=x",
                 "fn A.new()=1",
                 "fn f()",
@@ -518,7 +518,7 @@ fn function_and_method_grammar_preserves_metadata_state_and_prefix_errors() {
             ],
             _ => vec![
                 "fn Bag.f()=1",
-                "pub fn Bag<Int>.f(self)->Int{1}",
+                "pub fn Bag<int>.f(self)->int{1}",
                 "@tag async unsafe fn Bag.f<T>(x:T)=x",
                 "fn Bag::new()=1",
                 "fn Bag.f()",
@@ -557,7 +557,7 @@ fn function_and_method_ast_preserves_fields_visibility_attributes_and_state() {
         (0, "@tag pub async unsafe fn f<T>(x:T)->T=x"),
         (0, "fn A.new(){}"),
         (1, "@tag pub fn f<T>(x:T)->T;"),
-        (2, "@tag pub fn Bag<Int>.f(self)->Int{1}"),
+        (2, "@tag pub fn Bag<int>.f(self)->int{1}"),
         (2, "fn Bag::new()=1"),
     ] {
         let tokens = token_stream(input);
@@ -568,5 +568,5 @@ fn function_and_method_ast_preserves_fields_visibility_attributes_and_state() {
 }
 #[test]
 fn recursive_functions_and_methods_match_legacy_on_fixed_stack_and_in_benchmarks() {
-    std::thread::Builder::new().stack_size(8*1024*1024).spawn(||{for depth in [1,2,4,6]{for(mode,prefix)in [(0,"fn f()="),(2,"fn Bag<Int>.f()=")]{let input=prefix.to_string()+&"(".repeat(depth)+"1"+&")".repeat(depth);let tokens=token_stream(&input);let expected=outcome(&input,&tokens,true,mode,true);assert!(expected.0);assert_eq!(outcome(&input,&tokens,false,mode,true),expected);}}let input="@tag pub async unsafe fn Bag<Int>.f<T>(x:T)->T=x";let tokens=token_stream(input);let expected=outcome(input,&tokens,true,2,true);assert!(expected.0);let mut a=Vec::new();let mut b=Vec::new();for round in 0..5{for before in [round%2==0,round%2!=0]{let start=std::time::Instant::now();for _ in 0..100{let result=outcome(input,&tokens,before,2,true);assert_eq!(result,expected);std::hint::black_box(result);}let n=start.elapsed().as_nanos();if before{a.push(n)}else{b.push(n)}}}eprintln!("function_declarations fixed iterations100 rounds5 before_ns={a:?} current_ns={b:?}");}).unwrap().join().unwrap();
+    std::thread::Builder::new().stack_size(8*1024*1024).spawn(||{for depth in [1,2,4,6]{for(mode,prefix)in [(0,"fn f()="),(2,"fn Bag<int>.f()=")]{let input=prefix.to_string()+&"(".repeat(depth)+"1"+&")".repeat(depth);let tokens=token_stream(&input);let expected=outcome(&input,&tokens,true,mode,true);assert!(expected.0);assert_eq!(outcome(&input,&tokens,false,mode,true),expected);}}let input="@tag pub async unsafe fn Bag<int>.f<T>(x:T)->T=x";let tokens=token_stream(input);let expected=outcome(input,&tokens,true,2,true);assert!(expected.0);let mut a=Vec::new();let mut b=Vec::new();for round in 0..5{for before in [round%2==0,round%2!=0]{let start=std::time::Instant::now();for _ in 0..100{let result=outcome(input,&tokens,before,2,true);assert_eq!(result,expected);std::hint::black_box(result);}let n=start.elapsed().as_nanos();if before{a.push(n)}else{b.push(n)}}}eprintln!("function_declarations fixed iterations100 rounds5 before_ns={a:?} current_ns={b:?}");}).unwrap().join().unwrap();
 }

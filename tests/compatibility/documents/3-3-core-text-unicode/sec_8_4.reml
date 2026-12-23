@@ -1,8 +1,8 @@
 pub enum TemplateError =
   | ParseError(Diagnostic)
-  | FilterMissing{name: Str, available: List<Str>}
-  | CapabilityMissing{id: CapabilityId, filter: Str}
-  | RenderPanic{reason: Str, backtrace: Option<TraceId>}
+  | FilterMissing{name: string, available: List<string>}
+  | CapabilityMissing{id: CapabilityId, filter: string}
+  | RenderPanic{reason: string, backtrace: Option<TraceId>}
   | SinkFailed{diagnostic: Diagnostic}
 
 fn to_diagnostic(err: TemplateError, span: Option<Span>) -> Diagnostic

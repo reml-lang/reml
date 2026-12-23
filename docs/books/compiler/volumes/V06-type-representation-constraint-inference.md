@@ -177,15 +177,15 @@ Sliceは表示上`[T]`となる専用variantです。Appの`Slice<T>`とはRust 
 
 ### Ref
 
-Refはtargetとmutable flagを持ちます。Displayはimmutableを`&T`、mutableを`&mut T`とします。unifyはmutabilityが一致しなければtargetを見る前にMismatchにし、一致すればtargetへ降ります。現在のsolverにはsubtypingやmutableからimmutableへのcoercionはありません。
+Refはtargetとmutable flagを持ちます。Displayはimmutableを`&T`、mutableを`&write T`とします。unifyはmutabilityが一致しなければtargetを見る前にMismatchにし、一致すればtargetへ降ります。現在のsolverにはsubtypingやmutableからimmutableへのcoercionはありません。
 
 ### ウォークスルー3――複合型を木として読む
 
 <!-- walkthrough -->
 
-`(&mut Array<'t0>, Bool) -> Result<[Int], 't1>`に相当する内部型を考えます。rootはArrow、parametersは二つです。第一parameterはmutable Refで、そのtargetはApp Array、さらにそのargumentがVar`'t0`です。第二parameterはBuiltin Boolです。resultはApp Resultで、第一argumentはSlice Int、第二argumentはVar`'t1`です。
+`(&write Array<'t0>, Bool) -> Result<[Int], 't1>`に相当する内部型を考えます。rootはArrow、parametersは二つです。第一parameterはmutable Refで、そのtargetはApp Array、さらにそのargumentがVar`'t0`です。第二parameterはBuiltin Boolです。resultはApp Resultで、第一argumentはSlice Int、第二argumentはVar`'t1`です。
 
-substitutionが`'t0 := Str`、`'t1 := Unit`なら、applyはArrowからparameters/resultへ、Refからtargetへ、Appからargumentsへ、Sliceからelementへ再帰します。結果は`(&mut Array<Str>, Bool) -> Result<[Int], Unit>`となります。新variantを追加する時にapply、free variable収集、contains、Display、kind、unifyのどれか一つでも分岐を落とすと、木の一部だけが古い状態で残ります。
+substitutionが`'t0 := Str`、`'t1 := Unit`なら、applyはArrowからparameters/resultへ、Refからtargetへ、Appからargumentsへ、Sliceからelementへ再帰します。結果は`(&write Array<Str>, Bool) -> Result<[Int], Unit>`となります。新variantを追加する時にapply、free variable収集、contains、Display、kind、unifyのどれか一つでも分岐を落とすと、木の一部だけが古い状態で残ります。
 
 ## 5. 表示文字列は便利だが型identityではない
 
@@ -1012,9 +1012,9 @@ mutable captureはunsupported violationを出しつつdraftへmutable=trueで残
 
 <!-- walkthrough -->
 
-`|x: Int| x`ではparameter TypeはfreshではなくIntとなり、envへx:Intをbindします。body identifierもIntです。lambdaは`(Int)->Int`になります。`|x: Int| true`なら`(Int)->Bool`であり、parameter annotationだけではreturnをIntにしません。
+`fn(x: Int) = x`ではparameter TypeはfreshではなくIntとなり、envへx:Intをbindします。body identifierもIntです。lambdaは`(Int)->Int`になります。`fn(x: Int) = true`なら`(Int)->Bool`であり、parameter annotationだけではreturnをIntにしません。
 
-`|x: Int| -> Bool { x }`のようにreturn annotationがBoolでbodyがIntなら、return constraintからMismatch violationがbody spanへ結び付きます。typed draftは残り、finalization時に現在のsubstitutionを反映します。annotation mismatchがparser errorではなくtype violationになる経路です。
+`fn(x: Int) -> Bool { x }`のようにreturn annotationがBoolでbodyがIntなら、return constraintからMismatch violationがbody spanへ結び付きます。typed draftは残り、finalization時に現在のsubstitutionを反映します。annotation mismatchがparser errorではなくtype violationになる経路です。
 
 ### expected signature経路
 
@@ -2153,15 +2153,15 @@ prelude lookupがなくてもidentifier fallbackはSomeへfresh tを作り、`(t
 
 ## E.4 Ref mutabilityとassignment mutability
 
-Ref Typeのmutable flagとBinding.mutableは別の軸です。前者は参照型`&mut T`か、後者は名前自体がvar bindingかを示します。ConstraintSolverはRef同士のmutable一致を見ます。assignment validationはenv Binding flagやtarget形を見ます。
+Ref Typeのmutable flagとBinding.mutableは別の軸です。前者は参照型`&write T`か、後者は名前自体がvar bindingかを示します。ConstraintSolverはRef同士のmutable一致を見ます。assignment validationはenv Binding flagやtarget形を見ます。
 
-`let r: &mut Int = ...`はbinding自体がimmutableでも、rが指す先の参照Typeはmutableであり得ます。`var x: Int`はBindingがmutableですが、TypeはIntでRefではありません。この二つを一つのbooleanとして扱うと、代入と参照coercionの規則を壊します。
+`let r: &write Int = ...`はbinding自体がimmutableでも、rが指す先の参照Typeはmutableであり得ます。`var x: Int`はBindingがmutableですが、TypeはIntでRefではありません。この二つを一つのbooleanとして扱うと、代入と参照coercionの規則を壊します。
 
 ### ウォークスルー45――Ref mismatch
 
 <!-- walkthrough -->
 
-expected `&Int`、actual `&mut Int`をunifyします。両Ref branchへ入りますが、mutableのfalse/trueが異なるため、target Int同士を比較する前にMismatchになります。current solverには、mutable referenceからimmutable referenceへのsubtypingはありません。
+expected `&Int`、actual `&write Int`をunifyします。両Ref branchへ入りますが、mutableのfalse/trueが異なるため、target Int同士を比較する前にMismatchになります。current solverには、mutable referenceからimmutable referenceへのsubtypingはありません。
 
 diagnosticでは元Ref構造がexpected/actualへ残ります。coercionを導入するならsolver equalityへ混ぜるか、unify前のcoercion phaseにするかを設計します。
 

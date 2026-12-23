@@ -1,6 +1,6 @@
 module Runtime.Smoke.MinimalMain
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("ok")
   {
     let x = 1

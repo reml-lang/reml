@@ -1,4 +1,4 @@
-fn read_config(path: Str) -> Result<Config, Error> = {
+fn read_config(path: string) -> Result<Config, Error> = {
   let text = try read_file(path);
   try parse_config(text)
 }

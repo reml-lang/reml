@@ -8,12 +8,12 @@ let parser =
     |> skip_r(Lex.string("!"))
     |> rule_with("char_where")
 
-fn is_some<T>(value: Option<T>) -> Bool =
+fn is_some<T>(value: Option<T>) -> bool =
   match value with
     | Some(_) -> true
     | Option.None -> false
 
-fn main() -> Str {
+fn main() -> string {
   let ok = is_some(Parse.run(parser, "A!", Parse.run_config.default()).value)
   if ok then "ok" else "error"
 }

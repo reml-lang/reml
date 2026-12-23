@@ -16,7 +16,7 @@ fn check(source: &str) -> TypecheckReport {
 fn official_math_does_not_resolve_as_a_compiler_builtin() {
     let report = check(
         r#"
-fn relocated(values: Iter<Float>) -> Option<Float> {
+fn relocated(values: Iter<float>) -> Option<float> {
   official.math.array.mean(values)
 }
 "#,
@@ -32,7 +32,7 @@ fn relocated(values: Iter<Float>) -> Option<Float> {
 fn std_math_statistics_are_available_without_the_official_package() {
     let report = check(
         r#"
-fn statistics(mean_values: Iter<Float>, variance_values: Iter<Float>) -> Result<Float, StatisticsError> {
+fn statistics(mean_values: Iter<float>, variance_values: Iter<float>) -> Result<float, StatisticsError> {
   let variance = try std.math.variance(variance_values)
   let mean = try std.math.mean(mean_values)
   Ok(mean + variance)

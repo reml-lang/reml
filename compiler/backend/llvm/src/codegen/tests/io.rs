@@ -130,7 +130,7 @@ fn io_stream_lowers_to_the_static_witness_callback_abi() {
                 (2, "Int", "size"),
                 (
                     3,
-                    "(LocalReader, &mut Buffer<UInt8>) -> Result<Int, IoError>",
+                    "(LocalReader, &write Buffer<UInt8>) -> Result<Int, IoError>",
                     "read",
                 ),
             ],

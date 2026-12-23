@@ -7,17 +7,17 @@ use builtin.std.errors
 type alias Box<T> = T
 
 type Expr =
-  | Lit(Int)
+  | Lit(int)
   | Add(Box<Expr>, Box<Expr>)
   | Get
 
-fn eval(expr: Expr) -> Int =
+fn eval(expr: Expr) -> int =
   match expr with
   | Lit(n) -> n
   | Add(left, right) -> eval(left) + eval(right)
   | Expr.Get -> 0
 
-fn main() -> Int {
+fn main() -> int {
   let literal = Lit(1)
   let nested = Add(literal, Add(Lit(2), Get))
   if eval(nested) == 3 {

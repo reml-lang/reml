@@ -131,13 +131,13 @@ fn signature(path: &str) -> Signature {
                 ("value", v(), Owned),
             ],
             unit(),
-            &["mem", "mut", "panic"],
+            &["mem", "write", "panic"],
             Copy,
         ),
         TABLE_REMOVE => (
             vec![("table", table(), BorrowedMut), ("key", k(), Owned)],
             TypeExpr::named("Option", vec![v()]),
-            &["mem", "mut", "panic"],
+            &["mem", "write", "panic"],
             Owned,
         ),
         TABLE_ITER => (

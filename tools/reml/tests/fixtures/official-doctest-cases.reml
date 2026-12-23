@@ -11,18 +11,18 @@ fn file_options() -> FileOptions {
   { append: false, truncate: true, permissions: None }
 }
 
-fn failure(code: Str, message: Str) -> official.testing.TestFailure {
+fn failure(code: string, message: string) -> official.testing.TestFailure {
   let diagnostic = Diag.builder(message).with_code(code).finish()
   { code: code, message: message, diagnostic: Some(diagnostic) }
 }
 
-fn decode(bytes: Bytes) -> Str {
+fn decode(bytes: bytes) -> string {
   match Text.utf8.decode(bytes) with
     | Ok(message) -> Text.trim(message)
     | Err(_) -> "invalid UTF-8"
 }
 
-fn evaluate(snapshot: DocTest) -> Result<Str, official.testing.TestFailure> {
+fn evaluate(snapshot: DocTest) -> Result<string, official.testing.TestFailure> {
   let name = "doctest-attempt.reml"
   let target = PathApi.from_string(name)
   match IO.write_text_with_options(target, snapshot.source, file_options()) with
@@ -34,7 +34,7 @@ fn evaluate(snapshot: DocTest) -> Result<Str, official.testing.TestFailure> {
       | Err(_) -> Err(failure("fixture.read_failed", "could not read written source"))
 }
 
-fn evaluate_file(name: Str) -> Result<Str, official.testing.TestFailure> {
+fn evaluate_file(name: string) -> Result<string, official.testing.TestFailure> {
   let command = Process.command(PathApi.from_string("./doctest-reml"))
     |> Process.arg("run")
     |> Process.arg("--engine")
@@ -43,16 +43,16 @@ fn evaluate_file(name: Str) -> Result<Str, official.testing.TestFailure> {
     |> Process.arg("debug")
     |> Process.arg(name)
   let options: OutputOptions = {
-    max_stdout_bytes: 4096 as UInt,
-    max_stderr_bytes: 4096 as UInt,
+    max_stdout_bytes: 4096 as uint,
+    max_stderr_bytes: 4096 as uint,
     timeout: Some(Clock.duration.from_millis(5000))
   }
   match Process.output(command, options) with
     | Err(_) -> Err(failure("fixture.process_failed", "could not evaluate frozen source"))
     | Ok(output) -> match Process.exit_code(output.status) with
       | Some(code) -> {
-        if code == 0 as UInt then Ok(decode(output.stdout))
-        else if code == 42 as UInt then Err(failure("testing.assertion_failed", decode(output.stdout)))
+        if code == 0 as uint then Ok(decode(output.stdout))
+        else if code == 42 as uint then Err(failure("testing.assertion_failed", decode(output.stdout)))
         else Err(failure("fixture.compile_rejected", decode(output.stderr)))
       }
       | Option.None -> Err(failure("fixture.process_terminated", "evaluator was signalled"))
@@ -101,15 +101,15 @@ fn print_cases(cases: List<official.testing.CaseResult>) -> Unit {
     }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let file = PathApi.from_string("doctest.md")
   match Clock.deadline.after(Clock.duration.from_millis(20000)) with
     | Err(_) -> 10
     | Ok(deadline) -> {
       let options: official.testing.TestOptions = {
-        seed: 73 as UInt,
-        case_limit: 16 as UInt,
-        output_byte_limit: 8192 as UInt,
+        seed: 73 as uint,
+        case_limit: 16 as uint,
+        output_byte_limit: 8192 as uint,
         deadline: deadline
       }
       match Docs.discover(List.singleton(file), options) with
@@ -121,8 +121,8 @@ fn main() -> Int {
               let policy: official.testing.CasePolicy = {
                 id_prefix: "workspace::std-testing-value-runner.reml::shared_failure",
                 selected_ids: Option.None,
-                case_limit: 16 as UInt,
-                retries: 0 as UInt
+                case_limit: 16 as uint,
+                retries: 0 as uint
               }
               let report = Docs.run_cases(tests, options, policy, evaluate)
               match report.error with

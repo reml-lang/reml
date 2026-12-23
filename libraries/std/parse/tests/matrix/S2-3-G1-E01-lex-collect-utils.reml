@@ -25,12 +25,12 @@ let parser_grapheme =
     |> skip_r(Lex.string("!"))
     |> rule_with("grapheme")
 
-fn is_some<T>(value: Option<T>) -> Bool =
+fn is_some<T>(value: Option<T>) -> bool =
   match value with
     | Some(_) -> true
     | Option.None -> false
 
-fn main() -> Str {
+fn main() -> string {
   let ok =
     is_some(Parse.run(parser_till, "abcEND", Parse.run_config.default()).value)
       && is_some(Parse.run(parser_take, "abcX", Parse.run_config.default()).value)

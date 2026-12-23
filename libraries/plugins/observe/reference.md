@@ -365,7 +365,7 @@ pub fn official.observe.trace.in_span<T, E>(
 ) -> Result<T, E> !{observe}
 pub fn official.observe.trace.inject(
   context: &TraceContext,
-  carrier: &mut HeaderMap,
+  carrier: &write HeaderMap,
 ) -> Result<(), TraceError>
 ```
 

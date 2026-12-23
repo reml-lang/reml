@@ -721,7 +721,7 @@ LSPは補完候補から両者を除外するが、既に書かれた名前へ�
 
 #### 4.7.2 可変状態とframe条件
 
-値の可変性と書込みの規則は効果・安全性の仕様に従う。 [可変性](../control/bindings-and-ownership.md#a2-可変性mutとデータの不変性)
+値の可変性と書込みの規則は効果・安全性の仕様に従う。 [可変性](../control/bindings-and-ownership.md#a2-可変性writeとデータの不変性)
 
 #### 4.7.3 効果とhandler
 

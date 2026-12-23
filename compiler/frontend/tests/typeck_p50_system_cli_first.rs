@@ -17,14 +17,14 @@ fn check(source: &str) -> TypecheckReport {
 fn eight_cli_apis_accept_complete_signatures_and_two_referenced_types() {
     let report = check(
         r#"
-fn flag() -> ArgDecoder<Bool> { std.system.cli.flag("verbose", "verbose output") }
+fn flag() -> ArgDecoder<bool> { std.system.cli.flag("verbose", "verbose output") }
 fn command<T>(decoder: ArgDecoder<T>) -> CliCommand<T> { std.system.cli.command("tool", "tool help", decoder) }
-fn option<T>(decoder: (Str) -> Result<T, CliError>) -> ArgDecoder<Option<T>> { std.system.cli.option("output", "output path", decoder) }
-fn positional<T>(decoder: (Str) -> Result<T, CliError>) -> ArgDecoder<T> { std.system.cli.positional("input", "input path", decoder) }
+fn option<T>(decoder: (string) -> Result<T, CliError>) -> ArgDecoder<Option<T>> { std.system.cli.option("output", "output path", decoder) }
+fn positional<T>(decoder: (string) -> Result<T, CliError>) -> ArgDecoder<T> { std.system.cli.positional("input", "input path", decoder) }
 fn subcommand<T>(child: CliCommand<T>) -> ArgDecoder<T> { std.system.cli.subcommand("serve", child) }
-fn parse_cli<T>(command: CliCommand<T>, args: List<Str>) -> Result<T, CliError> { std.system.cli.parse(command, args) }
-fn help<T>(command: CliCommand<T>, width: UInt) -> Str { std.system.cli.render_help(command, width) }
-fn dispatch<T>(command: CliCommand<T>, run: (T) -> Result<Int, Diagnostic>) -> Int !{process} { std.system.cli.dispatch(command, run) }
+fn parse_cli<T>(command: CliCommand<T>, args: List<string>) -> Result<T, CliError> { std.system.cli.parse(command, args) }
+fn help<T>(command: CliCommand<T>, width: uint) -> string { std.system.cli.render_help(command, width) }
+fn dispatch<T>(command: CliCommand<T>, run: (T) -> Result<int, Diagnostic>) -> int !{process} { std.system.cli.dispatch(command, run) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -55,7 +55,7 @@ fn dispatch<T>(command: CliCommand<T>, run: (T) -> Result<Int, Diagnostic>) -> I
 fn first_cli_batch_rejects_invalid_types() {
     for source in [
         r#"fn bad(value: ValueDecoder) -> ValueDecoder { value }"#,
-        r#"fn bad(command: CliCommand<Bool>) -> Str { std.system.cli.render_help(command, "80") }"#,
+        r#"fn bad(command: CliCommand<bool>) -> string { std.system.cli.render_help(command, "80") }"#,
         r#"fn bad<T>(decoder: ValueDecoder<T>) -> ArgDecoder<T> { std.system.cli.option("x", "x", decoder) }"#,
     ] {
         let report = check(source);

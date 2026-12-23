@@ -14,7 +14,7 @@ fn worker() -> Unit {
   ()
 }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let fiber = perform Thread.spawn(|| worker())
   let _ = perform Thread.join(fiber)
   0

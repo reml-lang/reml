@@ -1516,7 +1516,7 @@ type ProcessCapability = {
 type MemoryCapability = {
   mmap: fn(MmapRequest) -> Result<MappedMemory, MemoryError>,
   munmap: fn(MappedMemory) -> Result<(), MemoryError>,
-  mprotect: fn(&mut MappedMemory, MemoryProtection) -> Result<(), MemoryError>,
+  mprotect: fn(&write MappedMemory, MemoryProtection) -> Result<(), MemoryError>,
   shared_open: fn(SharedMemoryRequest) -> Result<SharedMemory, MemoryError>,
   msync: fn(&MappedMemory, SyncFlags) -> Result<(), MemoryError>,
 }
@@ -2164,7 +2164,7 @@ fn std.system.process.env(command: Command, key: string, value: string) -> Comma
 fn std.system.process.output(command: Command, options: OutputOptions) -> Result<ProcessOutput, ProcessError> !{process, io.blocking}
 fn std.system.process.spawn(command: Command) -> Result<Child, ProcessError> !{process}
 fn std.system.process.stdio(command: Command, options: StdioOptions) -> Command
-fn std.system.process.terminate(child: &mut Child, grace: Duration) -> Result<ExitStatus, ProcessError> !{process}
+fn std.system.process.terminate(child: &write Child, grace: Duration) -> Result<ExitStatus, ProcessError> !{process}
 ```
 
 **構築と返却値**
@@ -2206,8 +2206,8 @@ type TerminalSize = {
   columns: uint,
 }
 
-fn std.system.process.try_wait(child: &mut Child) -> Result<Option<ExitStatus>, ProcessError> !{process}
-fn std.system.process.wait(child: &mut Child, deadline: Option<Deadline>) -> Result<ExitStatus, ProcessError> !{process, io.blocking}
+fn std.system.process.try_wait(child: &write Child) -> Result<Option<ExitStatus>, ProcessError> !{process}
+fn std.system.process.wait(child: &write Child, deadline: Option<Deadline>) -> Result<ExitStatus, ProcessError> !{process, io.blocking}
 fn std.system.process.exit_code(status: ExitStatus) -> Option<uint>
 fn std.system.process.exit_signal(status: ExitStatus) -> Option<Signal>
 fn std.system.terminal.is_terminal(stream: StandardStream) -> bool !{runtime}

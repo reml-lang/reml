@@ -2,11 +2,11 @@ module Spec.Matrix.S1_1.C3.PatternsRangeOr
 
 use std.errors
 
-fn classify(n: Int) -> Int {
+fn classify(n: int) -> int {
   match n with
   | 0 | 1 -> 10
   | 2..=4 -> 20
   | _ -> 0
 }
 
-fn main() -> Int = classify(3)
+fn main() -> int = classify(3)

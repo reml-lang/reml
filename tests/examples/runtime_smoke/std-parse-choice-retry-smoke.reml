@@ -2,17 +2,17 @@ module Runtime.Smoke.StdParseChoiceRetry
 
 use std.parse as Parse
 
-fn succeeds(parser: Parser<Str>, input: Str, expected: Str) -> Bool =
+fn succeeds(parser: Parser<string>, input: string, expected: string) -> bool =
   match Parse.run(Parse.located(parser), input, Parse.run_config.default()).value with
   | Some(located) -> located.value == expected
   | Option.None -> false
 
-fn fails(parser: Parser<Str>, input: Str) -> Bool =
+fn fails(parser: Parser<string>, input: string) -> bool =
   match Parse.run(Parse.located(parser), input, Parse.run_config.default()).value with
   | Option.None -> true
   | Some(_) -> false
 
-fn verify_retry() -> Result<Int, StreamAccessError> {
+fn verify_retry() -> Result<int, StreamAccessError> {
   let config = Parse.run_config.default()
   let b = Parse.string("b")
   let c = Parse.string("c")
@@ -59,7 +59,7 @@ fn verify_retry() -> Result<Int, StreamAccessError> {
      else 0)
 }
 
-fn main() -> Int =
+fn main() -> int =
   match verify_retry() with
   | Ok(status) -> status
   | Err(_) -> 5

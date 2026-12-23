@@ -14,9 +14,9 @@ use reml_frontend::typeck::{
 };
 
 #[test]
-fn primitive_spellings_keep_trait_implementation_identities() {
-    let mut exports = Vec::new();
-    for (integer, flag, text) in [("Int64", "Bool", "Str"), ("i64", "bool", "string")] {
+fn primitive_type_names_publish_trait_implementations() {
+    let (integer, flag, text) = ("i64", "bool", "string");
+    {
         let input = format!(
             "pub trait Echo<T> {{ fn echo(value: T) -> T; }}\n\
              impl Echo<{integer}> for {integer} {{ fn echo(value: {integer}) -> {integer} = value }}\n\
@@ -43,27 +43,17 @@ fn primitive_spellings_keep_trait_implementation_identities() {
             None,
         )
         .unwrap();
-        exports.push((
-            artifact.impls,
-            report.mir.impls.keys().cloned().collect::<Vec<_>>(),
-            report
-                .mir
-                .dict_refs
-                .iter()
-                .map(|reference| reference.impl_id.clone())
-                .collect::<Vec<_>>(),
-        ));
+        assert_eq!(artifact.impls.len(), 2);
     }
-    assert_eq!(exports[0], exports[1]);
 }
 
 #[test]
 fn links_dependency_impl_code_to_the_consumer_call_symbol() {
     let dependency = ParserDriver::parse(
         r#"
-pub trait External<T> { fn run(value: T) -> Int64; }
-fn dependency_answer() -> Int64 { 42 }
-impl<T> External<T> for T { fn run(value: T) -> Int64 = dependency_answer() }
+pub trait External<T> { fn run(value: T) -> i64; }
+fn dependency_answer() -> i64 { 42 }
+impl<T> External<T> for T { fn run(value: T) -> i64 = dependency_answer() }
 "#,
     );
     let dependency_module = dependency.value.as_ref().expect("dependency module");
@@ -105,7 +95,7 @@ impl<T> External<T> for T { fn run(value: T) -> Int64 = dependency_answer() }
             .as_str()
             .is_some_and(|name| name.contains("dependency_answer"))));
 
-    let consumer = ParserDriver::parse("fn main() -> Int64 { External.run(0) }");
+    let consumer = ParserDriver::parse("fn main() -> i64 { External.run(0) }");
     let output = TypecheckDriver::infer_package_module(
         consumer.value.as_ref(),
         &TypecheckConfig::default(),
@@ -133,7 +123,7 @@ impl<T> External<T> for T { fn run(value: T) -> Int64 = dependency_answer() }
 fn dependency_impl_rechecks_its_immutable_requirement() {
     dependency_impl_rechecks_builtin_requirement(
         TraitIdentity::immutable_marker(),
-        "fn main() -> Int = Score.score(Slot(1))",
+        "fn main() -> int = Score.score(Slot(1))",
     );
 }
 
@@ -142,15 +132,15 @@ fn dependency_impl_rechecks_its_collection_key_requirement() {
     dependency_impl_rechecks_builtin_requirement(
         TraitIdentity::collection_key_marker(),
         "use std.collections.list as List
-         fn main() -> Int = Score.score(List.singleton(1))",
+         fn main() -> int = Score.score(List.singleton(1))",
     );
 }
 
 fn dependency_impl_rechecks_builtin_requirement(marker: TraitIdentity, unsupported: &str) {
     let parsed = ParserDriver::parse(&format!(
-        "pub trait Score<T> {{ fn score(value: T) -> Int; }}
+        "pub trait Score<T> {{ fn score(value: T) -> int; }}
          impl<T> Score<T> for T where T: {} {{
-           fn score(value: T) -> Int = 42
+           fn score(value: T) -> int = 42
          }}",
         marker.declaration_name
     ));
@@ -196,7 +186,7 @@ fn dependency_impl_rechecks_builtin_requirement(marker: TraitIdentity, unsupport
         .unwrap()
         .report
     };
-    let accepted = infer("fn main() -> Int = Score.score(\"値\")");
+    let accepted = infer("fn main() -> int = Score.score(\"値\")");
     assert!(accepted.is_success(), "{:?}", accepted.violations);
     let rejected = infer(unsupported);
     assert!(rejected
@@ -209,7 +199,7 @@ fn dependency_impl_rechecks_builtin_requirement(marker: TraitIdentity, unsupport
 fn lock_aliases_distinguish_same_named_traits_from_different_packages() {
     fn dependency(name: &str, checksum: char, value: i64) -> TraitEnvironmentArtifact {
         let source = format!(
-            "pub trait Same<T> {{ fn run(value: T) -> Int64; }}\nimpl Same<Int64> for Int64 {{ fn run(value: Int64) -> Int64 = {value} }}"
+            "pub trait Same<T> {{ fn run(value: T) -> i64; }}\nimpl Same<i64> for i64 {{ fn run(value: i64) -> i64 = {value} }}"
         );
         let parsed = ParserDriver::parse(&source);
         let module = parsed.value.as_ref().unwrap();
@@ -272,7 +262,7 @@ fn lock_aliases_distinguish_same_named_traits_from_different_packages() {
     let consumer = ParserDriver::parse(
         "use package(Left).packages.left.Same as LeftSame\n\
          use package(Right).packages.right.Same as RightSame\n\
-         fn main() -> Int64 { LeftSame.run(0) + RightSame.run(0) }",
+         fn main() -> i64 { LeftSame.run(0) + RightSame.run(0) }",
     );
     assert!(
         consumer.diagnostics.is_empty(),
@@ -304,7 +294,7 @@ fn lock_aliases_distinguish_same_named_traits_from_different_packages() {
     assert!(selected.iter().any(|identity| identity.contains("left@")));
     assert!(selected.iter().any(|identity| identity.contains("right@")));
 
-    let ambiguous = ParserDriver::parse("fn main() -> Int64 { Same.run(0) }");
+    let ambiguous = ParserDriver::parse("fn main() -> i64 { Same.run(0) }");
     let report = TypecheckDriver::infer_package_module_from_lock(
         ambiguous.value.as_ref(),
         &TypecheckConfig::default(),
@@ -324,13 +314,13 @@ fn lock_aliases_distinguish_same_named_traits_from_different_packages() {
 }
 
 const SOURCE: &str = r#"
-pub trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }
-impl Show<Bool> for Bool { fn show(value: Bool) -> Int64 = if value then 1 else 0 }
-fn show_pair<T, U>(left: T, right: U) -> Int64 where Show<T>, Show<U> {
+pub trait Show<T> { fn show(value: T) -> i64; }
+impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }
+impl Show<bool> for bool { fn show(value: bool) -> i64 = if value then 1 else 0 }
+fn show_pair<T, U>(left: T, right: U) -> i64 where T: Show, U: Show {
   Show.show(left) + Show.show(right)
 }
-fn main() -> Int64 { show_pair(41, true) }
+fn main() -> i64 { show_pair(41, true) }
 "#;
 
 fn package() -> PackageIdentity {
@@ -393,8 +383,8 @@ fn export_round_trip_preserves_proofs_for_two_targets_of_the_same_trait() {
 #[test]
 fn impl_set_hash_is_independent_of_declaration_order() {
     let reversed = SOURCE.replace(
-        "impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\nimpl Show<Bool> for Bool { fn show(value: Bool) -> Int64 = if value then 1 else 0 }",
-        "impl Show<Bool> for Bool { fn show(value: Bool) -> Int64 = if value then 1 else 0 }\nimpl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }",
+        "impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\nimpl Show<bool> for bool { fn show(value: bool) -> i64 = if value then 1 else 0 }",
+        "impl Show<bool> for bool { fn show(value: bool) -> i64 = if value then 1 else 0 }\nimpl Show<i64> for i64 { fn show(value: i64) -> i64 = value }",
     );
     let export = |source: &str| {
         let parsed = ParserDriver::parse(source);
@@ -492,10 +482,10 @@ fn typechecks_a_local_newtype_impl_for_an_imported_marker_trait() {
 
     let consumer = ParserDriver::parse(
         r#"
-type Local = new Int64
+type Local = new i64
 impl Marker<Local> for Local {}
-fn accept<T>(value: T) -> T where Marker<T> { value }
-fn main() -> Int64 { let value = accept(Local(42)); 42 }
+fn accept<T>(value: T) -> T where T: Marker { value }
+fn main() -> i64 { let value = accept(Local(42)); 42 }
 "#,
     );
     let dependency_id = dependency.package.canonical_id();
@@ -535,7 +525,7 @@ fn main() -> Int64 { let value = accept(Local(42)); 42 }
 fn consumer_solver_uses_implementations_from_dependency_artifacts() {
     let dependency_source = r#"
 pub trait Marker<T> {}
-impl Marker<Int64> for Int64 {}
+impl Marker<i64> for i64 {}
 "#;
     let dependency_parsed = ParserDriver::parse(dependency_source);
     let dependency_module = dependency_parsed.value.as_ref().expect("dependency module");
@@ -562,8 +552,8 @@ impl Marker<Int64> for Int64 {}
 
     let consumer = ParserDriver::parse(
         r#"
-fn accept<T>(value: T) -> T where Marker<T> { value }
-fn main() -> Int64 { accept(42) }
+fn accept<T>(value: T) -> T where T: Marker { value }
+fn main() -> i64 { accept(42) }
 "#,
     );
     let output = TypecheckDriver::infer_package_module(
@@ -625,9 +615,9 @@ impl<T> Marker<T> for T {}
 
     let consumer = ParserDriver::parse(
         r#"
-type Local = new Int64
+type Local = new i64
 impl Marker<Local> for Local {}
-fn main() -> Int64 { 42 }
+fn main() -> i64 { 42 }
 "#,
     );
     let error = TypecheckDriver::infer_package_module(
@@ -651,8 +641,8 @@ fn package_api_withholds_trait_artifacts_after_a_type_error() {
     let source = ParserDriver::parse(
         r#"
 trait Marker<T> {}
-fn accept<T>(value: T) -> T where Marker<T> { value }
-fn main() -> Int64 { accept(42) }
+fn accept<T>(value: T) -> T where T: Marker { value }
+fn main() -> i64 { accept(42) }
 "#,
     );
     let output = TypecheckDriver::infer_package_module(
@@ -675,7 +665,7 @@ fn main() -> Int64 { accept(42) }
 
 #[test]
 fn local_impl_and_call_for_an_imported_trait_method_lower_to_mir() {
-    let dependency_source = "pub trait Show<T> { fn show(value: T) -> Int64; }";
+    let dependency_source = "pub trait Show<T> { fn show(value: T) -> i64; }";
     let parsed = ParserDriver::parse(dependency_source);
     let module = parsed.value.as_ref().unwrap();
     let report = TypecheckDriver::infer_module(Some(module), &TypecheckConfig::default());
@@ -699,9 +689,9 @@ fn local_impl_and_call_for_an_imported_trait_method_lower_to_mir() {
     .unwrap();
     let consumer = ParserDriver::parse(
         r#"
-type Local = new Int64
-impl Show<Local> for Local { fn show(value: Local) -> Int64 = 42 }
-fn main() -> Int64 { Show.show(Local(1)) }
+type Local = new i64
+impl Show<Local> for Local { fn show(value: Local) -> i64 = 42 }
+fn main() -> i64 { Show.show(Local(1)) }
 "#,
     );
     let output = TypecheckDriver::infer_package_module(
@@ -728,7 +718,7 @@ fn main() -> Int64 { Show.show(Local(1)) }
 
 #[test]
 fn expected_type_selects_the_canonical_imported_associated_function() {
-    let dependency_source = "pub trait Make<T> { fn make(seed: Int64) -> T; }";
+    let dependency_source = "pub trait Make<T> { fn make(seed: i64) -> T; }";
     let parsed = ParserDriver::parse(dependency_source);
     let module = parsed.value.as_ref().unwrap();
     let report = TypecheckDriver::infer_module(Some(module), &TypecheckConfig::default());
@@ -752,13 +742,13 @@ fn expected_type_selects_the_canonical_imported_associated_function() {
     .unwrap();
     let consumer = ParserDriver::parse(
         r#"
-type LocalBool = new Bool
-type LocalText = new Str
+type LocalBool = new bool
+type LocalText = new string
 impl Make<LocalBool> for LocalBool {
-  fn make(seed: Int64) -> LocalBool = LocalBool(seed > 0)
+  fn make(seed: i64) -> LocalBool = LocalBool(seed > 0)
 }
 impl Make<LocalText> for LocalText {
-  fn make(seed: Int64) -> LocalText = LocalText("fallback")
+  fn make(seed: i64) -> LocalText = LocalText("fallback")
 }
 fn main() -> LocalBool { Make.make(1) }
 "#,
@@ -787,8 +777,8 @@ fn consumer_solver_proves_nested_requirements_of_imported_generic_impls() {
     let dependency_source = r#"
 pub trait Base<T> {}
 pub trait Marker<T> {}
-impl Base<Int64> for Int64 {}
-impl<T> Marker<T> for T where Base<T> {}
+impl Base<i64> for i64 {}
+impl<T> Marker<T> for T where T: Base {}
 "#;
     let parsed = ParserDriver::parse(dependency_source);
     let module = parsed.value.as_ref().unwrap();
@@ -813,8 +803,8 @@ impl<T> Marker<T> for T where Base<T> {}
     .unwrap();
     let consumer = ParserDriver::parse(
         r#"
-fn accept<T>(value: T) -> T where Marker<T> { value }
-fn main() -> Int64 { accept(42) }
+fn accept<T>(value: T) -> T where T: Marker { value }
+fn main() -> i64 { accept(42) }
 "#,
     );
     let output = TypecheckDriver::infer_package_module(
@@ -882,8 +872,8 @@ impl<T> Marker<Alias<T>> for Alias<T> {}
 
     let consumer = ParserDriver::parse(
         r#"
-fn accept<T>(value: T) -> Int64 where Marker<T> { 42 }
-fn main() -> Int64 { accept([1, 2]) }
+fn accept<T>(value: T) -> i64 where T: Marker { 42 }
+fn main() -> i64 { accept([1, 2]) }
 "#,
     );
     let output = TypecheckDriver::infer_package_module(
@@ -909,10 +899,10 @@ fn round_trips_bytes_separately_from_utf8_strings() {
     let provider = ParserDriver::parse(
         r#"
 comptime let OCTETS = std.collections.buffer.freeze(Buffer([65, 0, 255, 42]))
-pub comptime let RAW: Bytes = match std.text.bytes.from_list(OCTETS) with
+pub comptime let RAW: bytes = match std.text.bytes.from_list(OCTETS) with
   | Ok(value) -> value
   | Err(_) -> std.text.utf8.encode("")
-pub comptime let TEXT: Str = "é"
+pub comptime let TEXT: string = "é"
 "#,
     );
     let module = provider.value.as_ref().unwrap();
@@ -951,7 +941,7 @@ pub comptime let TEXT: Str = "é"
         r#"
 use package(bytes_provider).dependency.bytes.RAW as RAW
 pub comptime let FORWARDED = RAW
-fn main() -> Bytes = comptime { FORWARDED }
+fn main() -> bytes = comptime { FORWARDED }
 "#,
     );
     assert!(
@@ -995,13 +985,13 @@ fn imported_comptime_associated_values_distinguish_fixed_array_lengths() {
     let config = TypecheckConfig::default();
     let provider = ParserDriver::parse(
         r#"
-pub trait Width<T> { comptime let N: Int; }
-impl Width<Bool> for Bool { comptime let N: Int = 2; }
-pub trait Count<T> { comptime let N: Int; }
-impl Count<[Int; <Bool as Width<Bool>>::N]> for [Int; <Bool as Width<Bool>>::N] {
-    comptime let N: Int = 2;
+pub trait Width<T> { comptime let N: int; }
+impl Width<bool> for bool { comptime let N: int = 2; }
+pub trait Count<T> { comptime let N: int; }
+impl Count<[int; <bool as Width<bool>>::N]> for [int; <bool as Width<bool>>::N] {
+    comptime let N: int = 2;
 }
-impl Count<[Int; 3]> for [Int; 3] { comptime let N: Int = 3; }
+impl Count<[int; 3]> for [int; 3] { comptime let N: int = 3; }
 "#,
     );
     let module = provider.value.as_ref().unwrap();
@@ -1028,9 +1018,9 @@ impl Count<[Int; 3]> for [Int; 3] { comptime let N: Int = 3; }
 
     let consumer = ParserDriver::parse(
         r#"
-fn main() -> Int {
-    let pair: [Int; <[Int; 2] as Count<[Int; 2]>>::N] = [40, 41]
-    let triple: [Int; <[Int; 3] as Count<[Int; 3]>>::N] = [0, 0, 1]
+fn main() -> int {
+    let pair: [int; <[int; 2] as Count<[int; 2]>>::N] = [40, 41]
+    let triple: [int; <[int; 3] as Count<[int; 3]>>::N] = [0, 0, 1]
     pair[1] + triple[2]
 }
 "#,
@@ -1054,8 +1044,8 @@ fn associated_item_contract_round_trip_preserves_consumer_resolution() {
         r#"
 comptime let BASE = 1
 pub trait Limits<T> {
-    const MAX: Int64 = 7;
-    comptime let WIDTH: Int = BASE + 1;
+    const MAX: i64 = 7;
+    comptime let WIDTH: int = BASE + 1;
     type Item = T;
 }
 "#,
@@ -1106,11 +1096,11 @@ pub trait Limits<T> {
     let consumer = ParserDriver::parse(
         r#"
 comptime let BASE = 8
-type Local = new Int64
+type Local = new i64
 impl Limits<Local> for Local {}
 fn project(value: <Local as Limits<Local>>::Item) -> Local { value }
-fn compiled(row: [Int; <Local as Limits<Local>>::WIDTH]) -> Int { row[1] }
-fn main() -> Int64 { Limits.MAX }
+fn compiled(row: [int; <Local as Limits<Local>>::WIDTH]) -> int { row[1] }
+fn main() -> i64 { Limits.MAX }
 "#,
     );
     let output = TypecheckDriver::infer_package_module(
@@ -1215,14 +1205,14 @@ impl<T> Route<fn<U>(T, U) -> U> for T { type Output = T }
 
     let consumer = ParserDriver::parse(
         r#"
-type Local = new Int64
+type Local = new i64
 fn same(f: <Local as Factory<Local>>::Aliased) -> <Local as Factory<Local>>::Direct = f
 fn route(value: <Local as Route<fn<Renamed>(Local, Renamed) -> Renamed>>::Output) -> Local = value
-fn apply_default(f: <Local as Factory<Local>>::Identity) -> Int64 =
+fn apply_default(f: <Local as Factory<Local>>::Identity) -> i64 =
     if f(true) then f(42) else 0
-fn apply_impl(f: <Local as Factory<Local>>::Output) -> Int64 =
+fn apply_impl(f: <Local as Factory<Local>>::Output) -> i64 =
     if f(true) then f(42) else 0
-fn main() -> Int64 {
+fn main() -> i64 {
     let identity: fn<T>(T) -> T = |value| value
     apply_default(identity) + apply_impl(identity) - 42
 }
@@ -1266,9 +1256,9 @@ pub trait Factory<T> { type Output = fn<A>(A) -> Shape<A> }
         r#"
 module sample.provider
 use package.sample.origin.Factory
-type Shape<A> = Bool
-impl Factory<Int64> for Int64 {}
-fn keep(f: <Int64 as Factory<Int64>>::Output) -> fn<A>(A) -> fn<B>(B) -> (A, B) = f
+type Shape<A> = bool
+impl Factory<i64> for i64 {}
+fn keep(f: <i64 as Factory<i64>>::Output) -> fn<A>(A) -> fn<B>(B) -> (A, B) = f
 "#,
     );
     assert!(origin.diagnostics.is_empty(), "{:?}", origin.diagnostics);
@@ -1310,8 +1300,8 @@ fn keep(f: <Int64 as Factory<Int64>>::Output) -> fn<A>(A) -> fn<B>(B) -> (A, B) 
 fn local_impl_witness_retains_imported_supertrait_requirements() {
     let parsed = ParserDriver::parse(
         r#"
-pub trait Parent<T> { fn parent(value: T) -> Int64; }
-pub trait Child<T>: Parent<T> { fn child(value: T) -> Int64; }
+pub trait Parent<T> { fn parent(value: T) -> i64; }
+pub trait Child<T>: Parent<T> { fn child(value: T) -> i64; }
 "#,
     );
     let module = parsed.value.as_ref().unwrap();
@@ -1336,10 +1326,10 @@ pub trait Child<T>: Parent<T> { fn child(value: T) -> Int64; }
     .unwrap();
     let consumer = ParserDriver::parse(
         r#"
-type Local = new Int64
-impl Parent<Local> for Local { fn parent(value: Local) -> Int64 = 42 }
-impl Child<Local> for Local { fn child(value: Local) -> Int64 = Parent.parent(value) }
-fn main() -> Int64 { Child.child(Local(1)) }
+type Local = new i64
+impl Parent<Local> for Local { fn parent(value: Local) -> i64 = 42 }
+impl Child<Local> for Local { fn child(value: Local) -> i64 = Parent.parent(value) }
+fn main() -> i64 { Child.child(Local(1)) }
 "#,
     );
     let output = TypecheckDriver::infer_package_module(
@@ -1402,7 +1392,7 @@ impl<T> Iterator<T> for T { type Item = T; }
     let consumer = ParserDriver::parse(
         r#"
 fn project<U>(value: <U as Iterator<U>>::Item) -> U { value }
-fn main() -> Int64 { project(42) }
+fn main() -> i64 { project(42) }
 "#,
     );
     let output = TypecheckDriver::infer_package_module(

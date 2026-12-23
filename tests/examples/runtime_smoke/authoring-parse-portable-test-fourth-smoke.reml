@@ -10,13 +10,13 @@ let term = Parse.or(
   ),
 )
 
-fn subtract_values(left: Int, right: Int) -> Int {
+fn subtract_values(left: int, right: int) -> int {
   left - right
 }
 
 let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let left_ok = match Parse.run(Parse.chainl1(term, subtract), "a-b-c", config).value with
     | Some(5) -> true

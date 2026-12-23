@@ -49,7 +49,7 @@ pub(super) fn validate_alternative_bindings(
                 "pattern.alternative.binding_names",
                 "各選択肢は同じ名前を束縛する必要があります。",
                 format!(
-                    "最初の選択肢の束縛 [{}]、この選択肢の束縛 [{}]。選択肢全体に名前を付ける場合は `(p | q) as name` または `name @ (p | q)` と書きます。",
+                    "最初の選択肢の束縛 [{}]、この選択肢の束縛 [{}]。選択肢全体に名前を付ける場合は `(p | q) as name` と書きます。",
                     names(&expected),
                     names(&actual),
                 ),

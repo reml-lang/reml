@@ -7,4 +7,4 @@ pub type FnPtr<Args, Ret>
 pub type VoidPtr = Ptr<Void>
 
 pub type Span<T> = { ptr: NonNullPtr<T>, len: MemorySize }
-pub type TaggedPtr<T> = { raw: Ptr<T>, label: Option<Str> }
+pub type TaggedPtr<T> = { raw: Ptr<T>, label: Option<string> }

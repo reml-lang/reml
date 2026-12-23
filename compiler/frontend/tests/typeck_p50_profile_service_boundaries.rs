@@ -78,8 +78,8 @@ use package(ServiceProfile).profile.service.http as Http
 use package(ServiceProfile).profile.service.form as Form
 fn close(server: Server) -> Result<(), ServiceError> { Http.close(server) }
 fn listen(address: SocketAddress, options: ServerOptions) -> Result<Server, ServiceError> { Http.listen(address, options) }
-fn body(request: &mut Request, limit: UInt) -> Result<Bytes, ServiceError> { Http.read_body(request, limit) }
-fn add(router: Router, method: HttpMethod, pattern: Str, callback: (Request) -> Result<Response, ServiceError>) -> Result<Router, ServiceError> { Http.route(router, method, pattern, callback) }
+fn body(request: &write Request, limit: uint) -> Result<bytes, ServiceError> { Http.read_body(request, limit) }
+fn add(router: Router, method: HttpMethod, pattern: string, callback: (Request) -> Result<Response, ServiceError>) -> Result<Router, ServiceError> { Http.route(router, method, pattern, callback) }
 fn get(callback: (Request) -> Result<Response, ServiceError>) -> Route { Http.get("/", callback) }
 fn post(callback: (Request) -> Result<Response, ServiceError>) -> Route { Http.post("/", callback) }
 fn header(request: Request) -> Option<string> { Http.header(request, "content-type") }
@@ -95,9 +95,9 @@ fn router() -> Router { Http.router() }
 fn serve(server: Server, router: Router, shutdown: Shutdown) -> Result<ServeReport, ServiceError> { Http.serve(server, router, shutdown) }
 fn serve_at(router: Router) -> Result<ServeReport, ServiceError> { Http.serve_at("127.0.0.1:8080", router, max_requests: 3, drain_timeout_ms: 500) }
 fn preset() -> ServerOptions { Http.safe_options() }
-fn validate(status: Int) -> Result<ResponseStatus, ServiceError> { ResponseStatus.from_int(status) }
+fn validate(status: int) -> Result<ResponseStatus, ServiceError> { ResponseStatus.from_int(status) }
 fn created() -> ResponseStatus { ResponseStatus.Created }
-fn text(status: ResponseStatus, value: Str) -> Response { Http.text(status, value) }
+fn text(status: ResponseStatus, value: string) -> Response { Http.text(status, value) }
 fn json<T: JsonEncode>(status: ResponseStatus, value: T) -> Result<Response, ServiceError> { Http.json(status, value) }
 "#,
     );
@@ -165,7 +165,7 @@ fn response_builders_require_validated_statuses() {
     let consumer = ParserDriver::parse(
         r#"
 use package(ServiceProfile).profile.service.http as Http
-fn raw_text(status: Int) -> Response { Http.text(status, "text") }
+fn raw_text(status: int) -> Response { Http.text(status, "text") }
 fn raw_json() -> Result<Response, ServiceError> { Http.json(700, std.encode.json.null()) }
 fn forged() -> ResponseStatus { ResponseStatus.Other(199) }
 "#,
@@ -233,7 +233,7 @@ fn noisy(request: Request) -> Result<Response, ServiceError> { log(); Ok(Http.te
 fn quiet(request: Request) -> Result<Response, ServiceError> { Ok(Http.text(ResponseStatus.Ok, "ok")) }
 fn named(router: Router, method: HttpMethod) -> Result<Router, ServiceError> { Http.route(router, method, "/", noisy) }
 fn inline(router: Router, method: HttpMethod) -> Result<Router, ServiceError> {
-    Http.route(router, method, "/", |request: Request| -> Result<Response, ServiceError> { log(); quiet(request) })
+    Http.route(router, method, "/", fn(request: Request) -> Result<Response, ServiceError> { log(); quiet(request) })
 }
 fn valid(router: Router, method: HttpMethod) -> Result<Router, ServiceError> { Http.route(router, method, "/", quiet) }
 fn named_get() -> Route { Http.get("/", noisy) }
@@ -281,16 +281,16 @@ fn noisy(_request: Request) -> Result<Response, ServiceError> {
     let _ = println("route")
     Ok(Http.text(ResponseStatus.Ok, "ok"))
 }
-fn choose(flag: Bool, callback: (Request) -> Result<Response, ServiceError>) -> (Request) -> Result<Response, ServiceError> {
+fn choose(flag: bool, callback: (Request) -> Result<Response, ServiceError>) -> (Request) -> Result<Response, ServiceError> {
     if flag { callback } else { quiet }
 }
 fn invoke(request: Request, callback: (Request) -> Result<Response, ServiceError>) -> Result<Response, ServiceError> {
     callback(request)
 }
 fn wrap(callback: (Request) -> Result<Response, ServiceError>) -> (Request) -> Result<Response, ServiceError> {
-    |request: Request| { invoke(request, callback) }
+    fn(request: Request) { invoke(request, callback) }
 }
-fn register(router: Router, flag: Bool) -> Result<Router, ServiceError> {
+fn register(router: Router, flag: bool) -> Result<Router, ServiceError> {
     let bundle = { callback: wrap(choose(flag, ROUTE_CALLBACK)) }
     Http.route(router, HttpMethod.Post, "/", bundle.callback)
 }
@@ -398,12 +398,12 @@ fn resolved_artifact_registers_eight_lifecycle_and_supervisor_apis_with_complete
 use package(ServiceProfile).profile.service.lifecycle as Lifecycle
 use package(ServiceProfile).profile.service.supervisor as SupervisorApi
 fn controller(options: ShutdownOptions) -> Result<ShutdownController, LifecycleError> { Lifecycle.controller(options) }
-fn ready(controller: &mut ShutdownController) -> Result<(), LifecycleError> { Lifecycle.mark_ready(controller) }
+fn ready(controller: &write ShutdownController) -> Result<(), LifecycleError> { Lifecycle.mark_ready(controller) }
 fn state(controller: ShutdownController) -> Readiness { Lifecycle.readiness(controller) }
-fn shutdown(controller: &mut ShutdownController, reason: ShutdownReason) -> Result<(), LifecycleError> { Lifecycle.request_shutdown(controller, reason) }
-fn drain(controller: &mut ShutdownController, deadline: Deadline) -> Result<(), LifecycleError> { Lifecycle.begin_drain(controller, deadline) }
+fn shutdown(controller: &write ShutdownController, reason: ShutdownReason) -> Result<(), LifecycleError> { Lifecycle.request_shutdown(controller, reason) }
+fn drain(controller: &write ShutdownController, deadline: Deadline) -> Result<(), LifecycleError> { Lifecycle.begin_drain(controller, deadline) }
 fn stopped(controller: ShutdownController) -> Result<ShutdownReport, LifecycleError> { Lifecycle.await_stopped(controller) }
-fn child(name: Str, start: () -> Result<Worker, WorkerError>) -> Result<ChildSpec, LifecycleError> { SupervisorApi.child(name, start) }
+fn child(name: string, start: () -> Result<Worker, WorkerError>) -> Result<ChildSpec, LifecycleError> { SupervisorApi.child(name, start) }
 fn events(supervisor: Supervisor) -> AsyncStream<SupervisorEvent> { SupervisorApi.events(supervisor) }
 "#,
     );
@@ -487,9 +487,9 @@ fn resolved_artifact_registers_six_more_supervisor_apis_with_complete_signatures
 use package(ServiceProfile).profile.service.supervisor as SupervisorApi
 fn restart(child: ChildSpec, strategy: RestartStrategy) -> ChildSpec { SupervisorApi.restart(child, strategy) }
 fn make(options: SupervisorOptions) -> Result<Supervisor, SupervisorError> { SupervisorApi.supervisor(options) }
-fn start(supervisor: &mut Supervisor, child: ChildSpec) -> Result<ChildId, SupervisorError> { SupervisorApi.start_child(supervisor, child) }
+fn start(supervisor: &write Supervisor, child: ChildSpec) -> Result<ChildId, SupervisorError> { SupervisorApi.start_child(supervisor, child) }
 fn state(supervisor: Supervisor, child: ChildId) -> Result<ChildStatus, SupervisorError> { SupervisorApi.status(supervisor, child) }
-fn stop(supervisor: &mut Supervisor, child: ChildId, deadline: Deadline) -> Result<(), SupervisorError> { SupervisorApi.stop_child(supervisor, child, deadline) }
+fn stop(supervisor: &write Supervisor, child: ChildId, deadline: Deadline) -> Result<(), SupervisorError> { SupervisorApi.stop_child(supervisor, child, deadline) }
 fn shutdown(supervisor: Supervisor, deadline: Deadline) -> Result<SupervisorReport, SupervisorError> { SupervisorApi.shutdown(supervisor, deadline) }
 "#,
     );

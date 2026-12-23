@@ -685,7 +685,7 @@ mod tests {
                 uri: uri.to_string(),
                 language_id: "reml".to_string(),
                 version: 1,
-                text: "pub fn add(x: Int, y: Int) -> Int = x + y\n".to_string(),
+                text: "pub fn add(x: int, y: int) -> int = x + y\n".to_string(),
             },
         });
         let doc_v1 = store.get(uri).unwrap();
@@ -702,7 +702,7 @@ mod tests {
             content_changes: vec![TextDocumentContentChangeEvent {
                 range: None,
                 range_length: None,
-                text: "pub fn add(x: Int, y: Int) -> Int = x + y + 1\n".to_string(),
+                text: "pub fn add(x: int, y: int) -> int = x + y + 1\n".to_string(),
             }],
         });
         let doc_v2 = store.get(uri).unwrap();

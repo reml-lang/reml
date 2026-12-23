@@ -15,63 +15,9 @@ fn response(state: &LspServerState, p: Option<Value>, old: bool) -> Value {
             JsonRpcId::Number(96),
             p,
             &state.documents,
-            &project::ProjectContext::default(),
         )
     };
     serde_json::to_value(r).unwrap()
-}
-
-#[test]
-fn primitive_type_migration_requires_a_resolved_unshadowed_target() {
-    for (source, spelling, replacement) in [
-        (
-            "fn read(/* 😀 */ n: Int32) -> u8 = n as u8\n",
-            "Int32",
-            Some("i32"),
-        ),
-        (
-            "fn read(n: int) -> bool = n as Bool\n",
-            "Bool",
-            Some("bool"),
-        ),
-        (
-            "type alias i32 = u8\nfn read(n: Int32) -> u8 = n as u8\n",
-            "Int32",
-            None,
-        ),
-        ("fn read<i32>(n: Int32, x: i32) -> i32 = x\n", "Int32", None),
-        ("fn read(n: Int32) -> bool = unresolved\n", "Int32", None),
-        ("fn read(n: Int32) -> bool = (\n", "Int32", None),
-    ] {
-        let offset = source.find(spelling).unwrap();
-        let before = &source[..offset];
-        let line = before.bytes().filter(|byte| *byte == b'\n').count() as u32;
-        let character = before.rsplit('\n').next().unwrap().encode_utf16().count() as u32;
-        let cursor = (line, character);
-        let result = response(&state(source), p(cursor, cursor), false);
-        let edits = result["result"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|action| action["kind"] == "quickfix.reml.canonical")
-            .map(|action| &action["edit"]["documentChanges"][0]["edits"][0])
-            .collect::<Vec<_>>();
-        match replacement {
-            Some(replacement) => {
-                assert_eq!(edits.len(), 1, "{source}\n{result}");
-                assert_eq!(edits[0]["newText"], replacement);
-                assert_eq!(
-                    edits[0]["range"]["start"],
-                    json!({"line": line, "character": character})
-                );
-                assert_eq!(
-                    edits[0]["range"]["end"],
-                    json!({"line": line, "character": character + spelling.len() as u32})
-                );
-            }
-            None => assert!(edits.is_empty(), "{source}\n{result}"),
-        }
-    }
 }
 
 /// Drops the token insertions the original offered for every expected token of a parser

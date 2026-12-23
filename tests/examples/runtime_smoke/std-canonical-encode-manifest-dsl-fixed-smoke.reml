@@ -6,7 +6,7 @@ use std.collections.set as Set
 use std.encode.manifest as Manifest
 use std.path as Path
 
-fn compile_only_update_and_iter(manifest: Manifest, signature: DslExportSignature<Json>) -> Int {
+fn compile_only_update_and_iter(manifest: Manifest, signature: DslExportSignature<Json>) -> int {
   let updated = Manifest.update_dsl_signature(manifest, "sample", signature)
   let _ = Manifest.validate_manifest(updated)
   let _ = updated
@@ -22,7 +22,7 @@ fn run_manifest_dsl_lane(path: Path) -> Result<Set<EffectTag>, Diagnostic> !{io,
   Manifest.declared_effects(manifest, "sample")
 }
 
-fn main() -> Int !{io, config} {
+fn main() -> int !{io, config} {
   let path = Path.from_string("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml")
   if Result.is_ok(run_manifest_dsl_lane(path)) then 0 else 1
 }

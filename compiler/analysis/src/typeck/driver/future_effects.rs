@@ -279,7 +279,7 @@ impl<'a> FunctionValues<'a> {
                 let mut facts = analyze_deferred(body, &expressions);
                 if is_lambda {
                     if let Some(span) = observable_assignment_span(body) {
-                        facts.record_effect("mut", span);
+                        facts.record_effect("write", span);
                     }
                 }
                 DeferredBody {

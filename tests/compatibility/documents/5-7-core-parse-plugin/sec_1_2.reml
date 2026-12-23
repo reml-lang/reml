@@ -3,7 +3,7 @@ pub type alias ParserPluginCapability = {
   version: PluginSemVer,
   stage: StageRequirement,         // 要求: 完全一致 Exact / 下限 AtLeast
   effect_scope: Set<EffectTag>,
-  traits: Set<Str>,                // 追加メタデータ（"cut", "telemetry" 等）
+  traits: Set<string>,                // 追加メタデータ（"cut", "telemetry" 等）
   since: Option<PluginSemVer>,
   deprecated: Option<PluginSemVer>,
 }

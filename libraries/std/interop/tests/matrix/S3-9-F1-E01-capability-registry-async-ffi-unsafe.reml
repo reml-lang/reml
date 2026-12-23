@@ -8,74 +8,74 @@ type Option<T> =
   | Some(T)
   | None
 
-type Future<T> = { label: Str }
+type Future<T> = { label: string }
 
-type AsyncRuntime = { id: Str }
+type AsyncRuntime = { id: string }
 
-type TaskHandle<T> = { task_id: Str, value: Option<T> }
+type TaskHandle<T> = { task_id: string, value: Option<T> }
 
-type AsyncMetrics = { pending_tasks: Int }
+type AsyncMetrics = { pending_tasks: int }
 
-type Duration = { millis: Int }
+type Duration = { millis: int }
 
-type CapabilityError = { message: Str }
+type CapabilityError = { message: string }
 
 type AsyncRuntimeConfig = {
-  worker_threads: Option<Int>,
-  max_blocking_threads: Option<Int>,
-  thread_stack_size: Option<Int>,
-  enable_io_driver: Bool,
-  enable_time_driver: Bool,
+  worker_threads: Option<int>,
+  max_blocking_threads: Option<int>,
+  thread_stack_size: Option<int>,
+  enable_io_driver: bool,
+  enable_time_driver: bool,
 }
 
 type AsyncCapability<T> = {
   create_runtime: (AsyncRuntimeConfig) -> Result<AsyncRuntime, CapabilityError>,
   spawn_task: (Future<T>) -> Result<TaskHandle<T>, CapabilityError>,
-  schedule_timer: (Duration, () -> ()) -> Result<Str, CapabilityError>,
+  schedule_timer: (Duration, () -> ()) -> Result<string, CapabilityError>,
   get_metrics: () -> Result<AsyncMetrics, CapabilityError>,
 }
 
-type LibraryHandle = { id: Str }
+type LibraryHandle = { id: string }
 
-type SymbolHandle = { name: Str }
+type SymbolHandle = { name: string }
 
-type FfiSignature = { name: Str }
+type FfiSignature = { name: string }
 
-type FfiArgs = { raw: List<Str> }
+type FfiArgs = { raw: List<string> }
 
-type FfiValue = { raw: Str }
+type FfiValue = { raw: string }
 
-type FfiSecurity = { signature_verification: Bool }
+type FfiSecurity = { signature_verification: bool }
 
 type FfiCapability = {
-  load_library: (Str, FfiSecurity) -> Result<LibraryHandle, CapabilityError>,
-  resolve_symbol: (LibraryHandle, Str) -> Result<SymbolHandle, CapabilityError>,
+  load_library: (string, FfiSecurity) -> Result<LibraryHandle, CapabilityError>,
+  resolve_symbol: (LibraryHandle, string) -> Result<SymbolHandle, CapabilityError>,
   verify_abi: (SymbolHandle, FfiSignature) -> Result<(), CapabilityError>,
   call_function: (SymbolHandle, FfiArgs) -> Result<FfiValue, CapabilityError>,
 }
 
-type MutPtr<T> = { addr: Int }
+type MutPtr<T> = { addr: int }
 
-type NonNullPtr<T> = { addr: Int }
+type NonNullPtr<T> = { addr: int }
 
-type Ptr<T> = { addr: Int }
+type Ptr<T> = { addr: int }
 
-type PointerInfo = { addr: Int, size: Int }
+type PointerInfo = { addr: int, size: int }
 
 type UnsafePolicy = {
-  enable_bounds_checking: Bool,
-  enable_use_after_free_detection: Bool,
-  enable_double_free_detection: Bool,
-  max_allocations: Option<Int>,
-  allocation_size_limit: Option<Int>,
+  enable_bounds_checking: bool,
+  enable_use_after_free_detection: bool,
+  enable_double_free_detection: bool,
+  max_allocations: Option<int>,
+  allocation_size_limit: Option<int>,
 }
 
 type UnsafeCapability = {
   enable_raw_pointers: (UnsafePolicy) -> Result<(), CapabilityError>,
-  allocate_raw: (Int, Int) -> Result<MutPtr<UInt8>, CapabilityError>,
-  deallocate_raw: (MutPtr<UInt8>, Int, Int) -> Result<(), CapabilityError>,
-  track_allocation: (NonNullPtr<UInt8>, Int) -> Result<Str, CapabilityError>,
-  verify_pointer: (Ptr<UInt8>) -> Result<PointerInfo, CapabilityError>,
+  allocate_raw: (int, int) -> Result<MutPtr<u8>, CapabilityError>,
+  deallocate_raw: (MutPtr<u8>, int, int) -> Result<(), CapabilityError>,
+  track_allocation: (NonNullPtr<u8>, int) -> Result<string, CapabilityError>,
+  verify_pointer: (Ptr<u8>) -> Result<PointerInfo, CapabilityError>,
 }
 
 fn main() -> Result<AsyncMetrics, CapabilityError> {

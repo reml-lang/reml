@@ -1,7 +1,7 @@
 module Tests.Sound.Files
 use package(Sound).sound as Sound
 
-fn control(s: &mut AudioSession) -> Result<int, AudioError> {
+fn control(s: &write AudioSession) -> Result<int, AudioError> {
   try let player = Sound.start_file(s, "music.wav")
   try Sound.pause_file(s, player)
   try let paused = Sound.wait_file(s, player)

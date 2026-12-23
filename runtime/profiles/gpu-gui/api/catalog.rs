@@ -941,7 +941,7 @@ fn signature(path: &str) -> Signature {
                 parameter("key", TypeExpr::primitive(PrimitiveType::Int)),
             ],
             result(TypeExpr::primitive(PrimitiveType::Bool), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::Borrowed, Ownership::Owned],
         ),
         "profile.gui.compose" => (
@@ -950,7 +950,7 @@ fn signature(path: &str) -> Signature {
                 parameter("nodes", TypeExpr::named("List", vec![named("GuiNode")])),
             ],
             result(TypeExpr::primitive(PrimitiveType::Unit), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::BorrowedMut, Ownership::Borrowed],
         ),
         "profile.gui.layer" => (
@@ -959,7 +959,7 @@ fn signature(path: &str) -> Signature {
                 parameter("key", TypeExpr::primitive(PrimitiveType::Int)),
             ],
             result(TypeExpr::primitive(PrimitiveType::Unit), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::BorrowedMut, Ownership::Owned],
         ),
         "profile.gui.tree" => (
@@ -968,7 +968,7 @@ fn signature(path: &str) -> Signature {
                 parameter("nodes", TypeExpr::named("List", vec![named("GuiNode")])),
             ],
             result(TypeExpr::primitive(PrimitiveType::Unit), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::Borrowed, Ownership::Borrowed],
         ),
         "profile.gui.controls" => (
@@ -977,7 +977,7 @@ fn signature(path: &str) -> Signature {
                 parameter("items", TypeExpr::named("List", vec![named("GuiControl")])),
             ],
             result(TypeExpr::primitive(PrimitiveType::Unit), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::Borrowed, Ownership::Borrowed],
         ),
         "profile.gui.configure_game" => (
@@ -990,7 +990,7 @@ fn signature(path: &str) -> Signature {
                 ),
             ],
             result(TypeExpr::primitive(PrimitiveType::Unit), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::Borrowed, Ownership::Owned, Ownership::Borrowed],
         ),
         "profile.gui.game_frame" => (
@@ -1019,7 +1019,7 @@ fn signature(path: &str) -> Signature {
                 ),
             ],
             result(TypeExpr::primitive(PrimitiveType::Unit), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::BorrowedMut, Ownership::Borrowed],
         ),
         "profile.gui.fill" => (
@@ -1028,7 +1028,7 @@ fn signature(path: &str) -> Signature {
                 parameter("rect", named("PaintRect")),
             ],
             result(TypeExpr::primitive(PrimitiveType::Unit), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::BorrowedMut, Ownership::Borrowed],
         ),
         "profile.gui.receive" => (
@@ -1074,7 +1074,7 @@ fn signature(path: &str) -> Signature {
                 parameter("revision", TypeExpr::primitive(PrimitiveType::Int)),
             ],
             result(TypeExpr::primitive(PrimitiveType::Unit), named("GuiError")),
-            vec!["gui", "mut"],
+            vec!["gui", "write"],
             vec![Ownership::Borrowed, Ownership::Owned],
         ),
         "profile.gui.window_key" => (

@@ -1,2 +1,2 @@
-  pattern (|IntLit|_|)(src: Str) = parse_int(src) // Option<T> を返す部分パターン
+  pattern (|IntLit|_|)(src: string) = parse_int(src) // Option<T> を返す部分パターン
   pattern (|Normalize|)(x) = normalize(x)             // 常に成功する完全パターン

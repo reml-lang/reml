@@ -2808,7 +2808,7 @@ pub(super) fn scheme_from_signature(
     Ok(scheme)
 }
 
-/// In package contracts, `BorrowedMut` represents `&mut` in a public Reml signature.
+/// In package contracts, `BorrowedMut` represents `&write` in a public Reml signature.
 /// Core standard library contracts historically separate ownership from the source type. Apply
 /// this projection only at official package boundaries enabled by an explicit artifact.
 fn scheme_from_signature_with_ownership(

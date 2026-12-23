@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringConcurrencyStreamUnsupported
 
 use std.concurrency.stream as Stream
 
-fn main() -> Int {
+fn main() -> int {
   let _ = Stream.from_iter([1, 2, 3])
   0
 }

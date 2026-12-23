@@ -41,7 +41,7 @@ fn register_table_csv_capability() {
         let descriptor = CapabilityDescriptor::new(
             CAPABILITY_ID,
             StageId::Stable,
-            vec![String::from("io"), String::from("mut"), String::from("mem")],
+            vec![String::from("io"), String::from("write"), String::from("mem")],
             CapabilityProvider::RuntimeComponent {
                 name: CAPABILITY_ID.into(),
             },
@@ -1061,7 +1061,7 @@ mod tests {
         let labels = table.effect_labels();
         assert!(
             labels.mutating,
-            "Table.new_table は effect {{mut}} を記録する"
+            "Table.new_table は effect {{write}} を記録する"
         );
         assert!(
             !labels.mem,
@@ -1074,7 +1074,7 @@ mod tests {
         let mut table = EffectfulTable::new();
         let _ = table.insert("a", 1);
         let labels = table.effect_labels();
-        assert!(labels.mutating, "Table.insert は effect {{mut}} を記録する");
+        assert!(labels.mutating, "Table.insert は effect {{write}} を記録する");
         assert!(!labels.mem, "Table.insert は effect {{mem}} を記録しない");
     }
 
@@ -1086,7 +1086,7 @@ mod tests {
         let labels = table.effect_labels();
         assert!(
             labels.mutating,
-            "Table.to_map 後も effect {{mut}} は維持される"
+            "Table.to_map 後も effect {{write}} は維持される"
         );
         assert!(labels.mem, "Table.to_map は effect {{mem}} を記録する");
     }

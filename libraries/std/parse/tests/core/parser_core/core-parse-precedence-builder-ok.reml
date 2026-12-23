@@ -8,11 +8,11 @@ let sc: Parse.Parser<()> =
   (Lex.spaceOrTabsOrNewlines)
   |> Parse.skip_many
 
-fn sym(text: Str) -> Parse.Parser<()> {
+fn sym(text: string) -> Parse.Parser<()> {
   Lex.symbol(sc, text)
 }
 
-fn integer() -> Parse.Parser<Int> {
+fn integer() -> Parse.Parser<int> {
   Lex.lexeme(sc, Lex.int(10))
     .and_then(|digits|
       match Parse.parse_i64(digits, 10) with
@@ -44,8 +44,8 @@ let expr_levels: List<ExprLevel> = [
   { prefix: [],
     postfix: [],
     infixl: [
-      sym("*").map(|_| (|a: int, b: int| a * b)),
-      sym("/").map(|_| (|a: int, b: int| a / b)),
+      sym("*").map(|_| (fn(a: int, b: int) = a * b)),
+      sym("/").map(|_| (fn(a: int, b: int) = a / b)),
     ],
     infixr: [],
     infixn: [],
@@ -54,8 +54,8 @@ let expr_levels: List<ExprLevel> = [
   { prefix: [],
     postfix: [],
     infixl: [
-      sym("+").map(|_| (|a: int, b: int| a + b)),
-      sym("-").map(|_| (|a: int, b: int| a - b)),
+      sym("+").map(|_| (fn(a: int, b: int) = a + b)),
+      sym("-").map(|_| (fn(a: int, b: int) = a - b)),
     ],
     infixr: [],
     infixn: [],
@@ -76,7 +76,7 @@ let expr_levels: List<ExprLevel> = [
   },
 ]
 
-let expr_precedence_builder: Parse.Parser<Int> =
+let expr_precedence_builder: Parse.Parser<int> =
   Parse.rule("expr_precedence_builder",
     Parse.expr_builder(
       Parse.choice([
@@ -92,8 +92,8 @@ let expr_precedence_builder: Parse.Parser<Int> =
     )
   )
 
-fn main() -> Str {
+fn main() -> string {
   match Parse.run(expr_precedence_builder, "-1 + 2 * (3 + 4) + (0 ? 10 : 20)") with
-    Ok(value) -> format("result=%d", [value])
-    Err(diag) -> diag.message
+    | Ok(value) -> format("result=%d", [value])
+    | Err(diag) -> diag.message
 }

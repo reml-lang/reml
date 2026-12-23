@@ -2,19 +2,19 @@ module Spec.StdConcurrency.ThreadEffectAudit.SpawnJoinHandlerNestedCurrent
 
 use builtin.std.errors
 
-type Fiber = Int
+type Fiber = int
 
 effect Thread : fiber {
   operation spawn : Unit -> Fiber
-  operation join : Fiber -> Int
+  operation join : Fiber -> int
 }
 
-fn run_thread() -> Int {
+fn run_thread() -> int {
   let fiber = perform Thread::spawn(())
   perform Thread::join(fiber)
 }
 
-fn main() -> Int {
+fn main() -> int {
   handle run_thread() with
     handler Thread {
       operation spawn(_unit, resume) {

@@ -1,23 +1,23 @@
 module Runtime.Smoke.P50MathPortableTestFirst
 
-fn clamp_value(value: Float, lower: Float, upper: Float) -> Float =
+fn clamp_value(value: float, lower: float, upper: float) -> float =
   std.math.clamp(value, lower, upper)
-fn correlation_value(x: Iter<Float>, y: Iter<Float>) -> Result<Float, StatisticsError> =
+fn correlation_value(x: Iter<float>, y: Iter<float>) -> Result<float, StatisticsError> =
   std.math.correlation(x, y)
-fn histogram_value(values: Iter<Float>, buckets: List<HistogramBucket>) -> Result<List<HistogramBucketState>, Diagnostic> =
+fn histogram_value(values: Iter<float>, buckets: List<HistogramBucket>) -> Result<List<HistogramBucketState>, Diagnostic> =
   std.math.histogram(values, buckets)
-fn regression_value(points: Iter<(Float, Float)>) -> Result<LinearModel, StatisticsError> =
+fn regression_value(points: Iter<(float, float)>) -> Result<LinearModel, StatisticsError> =
   std.math.linear_regression(points)
-fn percentile_value(values: Iter<Float>, point: Float) -> Option<Float> =
+fn percentile_value(values: Iter<float>, point: float) -> Option<float> =
   std.math.percentile(values, point)
-fn quantiles_value(values: Iter<Float>, points: List<Float>) -> Result<Map<Float, Float>, StatisticsError> =
+fn quantiles_value(values: Iter<float>, points: List<float>) -> Result<Map<float, float>, StatisticsError> =
   std.math.quantiles(values, points)
-fn rolling_value(window: Int, values: Iter<Float>) -> Iter<Float> =
+fn rolling_value(window: int, values: Iter<float>) -> Iter<float> =
   std.math.rolling_average(window, values)
-fn rounded_value(value: Float, places: Int) -> Float =
+fn rounded_value(value: float, places: int) -> float =
   std.math.round_to(value, places)
 
-fn main() -> Int {
+fn main() -> int {
   if clamp_value(12.0, 0.0, 10.0) != 10.0 { 1 }
   else if rounded_value(12.345, 2) != 12.35 { 2 }
   else { 0 }

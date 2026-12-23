@@ -8,6 +8,6 @@ pub type CapabilityDescriptor = {
 }
 
 pub enum CapabilityProvider = Core
-  | Plugin { package: Str, version: Option<SemVer> }
-  | ExternalBridge { name: Str, version: Option<SemVer> }
-  | RuntimeComponent { name: Str };
+  | Plugin { package: string, version: Option<SemVer> }
+  | ExternalBridge { name: string, version: Option<SemVer> }
+  | RuntimeComponent { name: string };

@@ -178,7 +178,7 @@ impl<'a> FunctionEmitter<'a, '_> {
         let expr = self.expression(id)?;
         if let Some(referent) = expr
             .ty
-            .strip_prefix("&mut ")
+            .strip_prefix("&write ")
             .or_else(|| expr.ty.strip_prefix('&'))
         {
             self.check_expression_contract(expr)?;

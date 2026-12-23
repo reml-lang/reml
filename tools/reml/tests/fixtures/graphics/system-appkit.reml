@@ -1,7 +1,7 @@
 module Profiles.SystemAppKit
 use package(GuiProfile).profile.gui as Gui
 
-fn check_window(app: Application, child: Window) -> Int {
+fn check_window(app: Application, child: Window) -> int {
   match Gui.accessibility(child) with
     | Err(_) -> 13
     | Ok(snapshot) -> {
@@ -16,7 +16,7 @@ fn check_window(app: Application, child: Window) -> Int {
       }
 }
 
-fn check_app(opened: Application) -> Int {
+fn check_app(opened: Application) -> int {
   var app = opened
   let invalid: WindowOptions = { title: "Reml", width: 0, height: 64, visible: false }
   let rejected = match Gui.window(app, invalid) with
@@ -50,7 +50,7 @@ fn check_app(opened: Application) -> Int {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let options: ApplicationOptions = {
     identifier: "dev.reml.fixture.appkit", display_name: "Reml", background: true
   }

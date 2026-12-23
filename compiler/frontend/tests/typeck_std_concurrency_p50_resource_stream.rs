@@ -27,18 +27,18 @@ use std.concurrency.stream.stream_batch as StreamBatchApi
 use std.concurrency.stream.StreamBatch as LegacyStreamBatchApi
 
 fn resource_signatures() {
-  let _: fn(Int) -> Result<MemoryLimit, ResourceLimitError> = MemoryLimitApi.mebibytes
-  let _: fn(Float) -> Result<MemoryLimit, ResourceLimitError> = MemoryLimitApi.relative
-  let _: fn(MemoryLimit, Option<Int>) -> Result<MemoryLimitResolved, ResourceLimitError> = MemoryLimitApi.resolve
+  let _: fn(int) -> Result<MemoryLimit, ResourceLimitError> = MemoryLimitApi.mebibytes
+  let _: fn(float) -> Result<MemoryLimit, ResourceLimitError> = MemoryLimitApi.relative
+  let _: fn(MemoryLimit, Option<int>) -> Result<MemoryLimitResolved, ResourceLimitError> = MemoryLimitApi.resolve
   let _: fn(Option<MemoryLimit>, Option<CpuQuota>) -> ResourceLimitSet = ResourceLimitSetApi.new
 }
 
 fn stream_signatures() {
-  let _: fn([Int]) -> AsyncStream<Int> = Stream.from_iter
-  let _: fn(AsyncStream<Int>, Int, Int) -> Result<StreamBatch<Int>, AsyncError> = Stream.request
-  let _: fn(AsyncStream<Int>) -> Result<(), AsyncError> = Stream.close
-  let _: fn(StreamBatch<Int>) -> Bool = StreamBatchApi.completed
-  let _: fn(StreamBatch<Int>) -> Bool = LegacyStreamBatchApi.completed
+  let _: fn([int]) -> AsyncStream<int> = Stream.from_iter
+  let _: fn(AsyncStream<int>, int, int) -> Result<StreamBatch<int>, AsyncError> = Stream.request
+  let _: fn(AsyncStream<int>) -> Result<(), AsyncError> = Stream.close
+  let _: fn(StreamBatch<int>) -> bool = StreamBatchApi.completed
+  let _: fn(StreamBatch<int>) -> bool = LegacyStreamBatchApi.completed
 }
 "#,
     );

@@ -7,11 +7,11 @@ fn close_socket(socket: UdpSocket) -> Result<(), NetError> !{net} {
   Udp.close(socket)
 }
 
-fn render_url(url: Url) -> Str {
+fn render_url(url: Url) -> string {
   Url.to_text(url)
 }
 
-fn main() -> Int {
+fn main() -> int {
   match Url.parse("HTTP://127.0.0.1:80/health") with
   | Ok(url) -> if render_url(url) == "http://127.0.0.1/health" then 0 else 1
   | Err(_) -> 1

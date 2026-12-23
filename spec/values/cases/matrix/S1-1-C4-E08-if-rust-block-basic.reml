@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C4.IfRustBlockBasic
 
 use std.errors
 
-fn choose(a: Int, b: Int) -> Int {
+fn choose(a: int, b: int) -> int {
   if a == b {
     0
   } else {
@@ -10,6 +10,6 @@ fn choose(a: Int, b: Int) -> Int {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   if choose(3, 3) == 0 then 0 else 1
 }

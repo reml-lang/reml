@@ -1,5 +1,5 @@
 module Spec.Matrix.S1_1.B3.LineContinuationOperatorHeadReject
 
-fn main() -> Int {
+fn main() -> int {
   let total = 1 +
 }

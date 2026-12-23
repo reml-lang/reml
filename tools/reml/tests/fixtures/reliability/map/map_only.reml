@@ -2,7 +2,7 @@ module Reliability.MapOnly
 
 use std.collections.map as Map
 
-fn main() -> Int {
+fn main() -> int {
   let original = Map.insert(Map.empty(), "symbol", 41)
   let updated = Map.insert(original, "symbol", 42)
   match (Map.get(original, "symbol"), Map.get(updated, "symbol")) with

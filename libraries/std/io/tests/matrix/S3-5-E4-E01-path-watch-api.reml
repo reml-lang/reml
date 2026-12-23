@@ -11,9 +11,9 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Path = { raw: Str }
+type alias Path = { raw: string }
 
-type alias Watcher = { id: Int }
+type alias Watcher = { id: int }
 
 type WatchEvent =
   | Created(Path)
@@ -21,12 +21,12 @@ type WatchEvent =
   | Deleted(Path)
 
 type alias WatchLimits = {
-  max_events_per_second: Int,
-  max_depth: Option<Int>,
-  exclude_patterns: List<Str>,
+  max_events_per_second: int,
+  max_depth: Option<int>,
+  exclude_patterns: List<string>,
 }
 
-type alias IoError = { message: Str }
+type alias IoError = { message: string }
 
 fn watch(paths: List<Path>, callback: (WatchEvent) -> ()) -> Result<Watcher, IoError> =
   Ok({ id: 1 })
@@ -39,7 +39,7 @@ fn on_event(event: WatchEvent) -> () = ()
 fn main() -> Result<(), IoError> {
   let paths: List<Path> = [{ raw: "/srv/app" }]
   let _ = try watch(paths, on_event)
-  let exclusions: List<Str> = [".git"]
+  let exclusions: List<string> = [".git"]
   let limits = { max_events_per_second: 120, max_depth: None, exclude_patterns: exclusions }
   let watcher = try watch_with_limits(paths, limits, on_event)
   close_watcher(watcher)

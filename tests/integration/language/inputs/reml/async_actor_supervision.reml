@@ -5,14 +5,14 @@ use builtin.std.tools.test as Test
 /// 有限mailboxと仮想clockを使う決定的なactor supervisionモデル。
 /// worker failureの再起動、capacity、timeout、cancelを実スレッドなしで検証する。
 type SupervisionPlan = {
-  tasks: Int,
-  failing_task: Int,
-  mailbox_capacity: Int,
-  restart_budget: Int,
-  deadline_tick: Int,
-  is_cancelled: Bool,
+  tasks: int,
+  failing_task: int,
+  mailbox_capacity: int,
+  restart_budget: int,
+  deadline_tick: int,
+  is_cancelled: bool,
 }
-type ActorOutcome = | Completed(Int) | InvalidPlan | RestartBudgetExhausted | TimedOut | Cancelled
+type ActorOutcome = | Completed(int) | InvalidPlan | RestartBudgetExhausted | TimedOut | Cancelled
 
 fn supervise(plan: SupervisionPlan) -> ActorOutcome {
   if plan.is_cancelled then Cancelled
@@ -23,23 +23,23 @@ fn supervise(plan: SupervisionPlan) -> ActorOutcome {
   else Completed(100 + plan.tasks)
 }
 
-fn check_restart_budget(tasks: Int, restart_budget: Int, deadline_tick: Int) -> ActorOutcome {
+fn check_restart_budget(tasks: int, restart_budget: int, deadline_tick: int) -> ActorOutcome {
   if restart_budget == 0 then RestartBudgetExhausted
   else if deadline_tick < tasks then TimedOut
   else Completed(100 + tasks)
 }
 
-fn completed(result: ActorOutcome, expected: Int) -> Bool = match result with | Completed(value) -> value == expected | _ -> false
-fn invalid(result: ActorOutcome) -> Bool = match result with | ActorOutcome.InvalidPlan -> true | _ -> false
-fn exhausted(result: ActorOutcome) -> Bool = match result with | ActorOutcome.RestartBudgetExhausted -> true | _ -> false
-fn timed_out(result: ActorOutcome) -> Bool = match result with | ActorOutcome.TimedOut -> true | _ -> false
-fn cancelled(result: ActorOutcome) -> Bool = match result with | ActorOutcome.Cancelled -> true | _ -> false
-fn plan(tasks: Int, failing: Int, capacity: Int, restarts: Int, deadline: Int, cancelled: Bool) -> SupervisionPlan = {
+fn completed(result: ActorOutcome, expected: int) -> bool = match result with | Completed(value) -> value == expected | _ -> false
+fn invalid(result: ActorOutcome) -> bool = match result with | ActorOutcome.InvalidPlan -> true | _ -> false
+fn exhausted(result: ActorOutcome) -> bool = match result with | ActorOutcome.RestartBudgetExhausted -> true | _ -> false
+fn timed_out(result: ActorOutcome) -> bool = match result with | ActorOutcome.TimedOut -> true | _ -> false
+fn cancelled(result: ActorOutcome) -> bool = match result with | ActorOutcome.Cancelled -> true | _ -> false
+fn plan(tasks: int, failing: int, capacity: int, restarts: int, deadline: int, cancelled: bool) -> SupervisionPlan = {
   tasks: tasks, failing_task: failing, mailbox_capacity: capacity, restart_budget: restarts,
   deadline_tick: deadline, is_cancelled: cancelled,
 }
 
-fn main() -> Int {
+fn main() -> int {
   if !completed(supervise(plan(4, 0, 4, 0, 5, false)), 104) then Test.fail("actor normal scheduling failed")
   else if !completed(supervise(plan(4, 2, 4, 1, 5, false)), 104) then Test.fail("actor restart recovery failed")
   else if !invalid(supervise(plan(5, 0, 4, 0, 8, false))) then Test.fail("actor mailbox guard failed")

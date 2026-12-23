@@ -3,20 +3,20 @@ use std.io as IO
 
 type Noise = Aardvark | Zebra
 
-fn noise_tag(value: Noise) -> Int { match value with | Noise.Aardvark -> 0 | Noise.Zebra -> 1 }
+fn noise_tag(value: Noise) -> int { match value with | Noise.Aardvark -> 0 | Noise.Zebra -> 1 }
 
-fn bom(value: BomHandling) -> Int {
+fn bom(value: BomHandling) -> int {
   match value with
   | BomHandling.Auto -> 0
   | BomHandling.Require -> 1
   | BomHandling.Ignore -> 2
 }
-fn invalid(value: InvalidSequenceStrategy) -> Int {
+fn invalid(value: InvalidSequenceStrategy) -> int {
   match value with
   | InvalidSequenceStrategy.Error -> 0
   | InvalidSequenceStrategy.Replace -> 1
 }
-fn main() -> Int {
+fn main() -> int {
   let factory = IO.decode_options_default
   let f = factory()
   let d = IO.decode_options_default()

@@ -212,7 +212,7 @@
   },
   {
     "callee": "reml_slot_set_checked_v1",
-    "callee_type": "(&mut Slot<Int64>, Int64) -> Unit",
+    "callee_type": "(&write Slot<Int64>, Int64) -> Unit",
     "counter": 2,
     "declarations": [
       "declare ptr @reml_box_i64_shared(i64)",

@@ -7,23 +7,23 @@ pub type Timestamp
 pub type Duration
 
 pub enum SignalPayload =
-  | UserData(Int)
-  | RealTime(Int)
-  | Custom(Map<Str, Str>)
+  | UserData(int)
+  | RealTime(int)
+  | Custom(Map<string, string>)
 
 pub type SignalDetail = {
   info: SignalInfo,
   timestamp: Option<Timestamp>,
   payload: Option<SignalPayload>,
   source_pid: Option<ProcessId>,
-  raw_code: Option<Int>,
+  raw_code: Option<int>,
 }
 
 pub enum SignalErrorKind = Unsupported | PermissionDenied | TimedOut | InvalidSignal | RuntimeFailure
 
 pub type SignalError = {
   kind: SignalErrorKind,
-  message: Str,
+  message: string,
 }
 
 fn from_runtime_info(info: SignalInfo) -> SignalDetail

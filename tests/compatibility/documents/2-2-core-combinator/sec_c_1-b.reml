@@ -8,7 +8,7 @@ type ExprOpLevel<A> = {
 
 type ExprBuilderConfig = {
   space: Option<Parser<()>>,
-  operand_label: Option<Str>,
+  operand_label: Option<string>,
   commit_style: ExprCommit = ExprCommit.Preserve,
 }
 

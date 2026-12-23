@@ -19,7 +19,7 @@ let parser =
     )
   )
 
-fn main() -> Str {
+fn main() -> string {
   let input = "ifx"
   let result = Parse.run(parser, input, Parse.run_config.default())
   match result.value with

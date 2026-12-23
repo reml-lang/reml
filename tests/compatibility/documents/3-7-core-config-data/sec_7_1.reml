@@ -1,7 +1,7 @@
 pub type SchemaVersion = {
-  major: UInt32,
-  minor: UInt32,
-  patch: UInt32,
+  major: u32,
+  minor: u32,
+  patch: u32,
   compatibility: CompatibilityLevel,
 }
 

@@ -2,9 +2,9 @@ module Spec.Matrix.S1_1.E1.RecordLiteralPunning
 
 use std.errors
 
-type Point = { x: Int64, y: Int64 }
+type Point = { x: i64, y: i64 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let x = 1
   let y = 2
   let r1 = { x: 10, y : 20, }

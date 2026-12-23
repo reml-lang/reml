@@ -1,5 +1,5 @@
 fn install_shutdown_handler(audit: AuditSink) -> Result<(), SignalError> {
-  let shutdown_handler = |signal: Signal| {
+  let shutdown_handler = fn(signal: Signal) {
     let _ = audit.log(
       "signal.shutdown",
       Map.empty().insert("signal", signal),

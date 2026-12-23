@@ -1,19 +1,19 @@
-pub type DigitalSignature = Str
-pub type CapabilityHandle = Int
+pub type DigitalSignature = string
+pub type CapabilityHandle = int
 pub type Set<T> = List<T>
-pub type EffectTag = Str
-pub type SecurityPolicyRef = Str
-pub type SandboxProfile = Str
-pub type PathPattern = Str
-pub type NetworkPattern = Str
-pub type RuntimeOperation = Str
-pub type SecurityError = Int
+pub type EffectTag = string
+pub type SecurityPolicyRef = string
+pub type SandboxProfile = string
+pub type PathPattern = string
+pub type NetworkPattern = string
+pub type RuntimeOperation = string
+pub type SecurityError = int
 
 pub type CapabilitySecurity = {
   signature: Option<DigitalSignature>,
   permissions: Set<Permission>,
   isolation_level: IsolationLevel,
-  audit_required: Bool,
+  audit_required: bool,
   effect_scope: Set<EffectTag>,
   policy: Option<SecurityPolicyRef>,
   sandbox: Option<SandboxProfile>,

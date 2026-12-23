@@ -4,21 +4,21 @@ use std.parse as Parse
 use std.tools.test as Test
 
 type Ast = {
-  tag: Str,
+  tag: string,
 }
 
 type AstMatcher =
   | Any
-  | Exact(Int)
-  | Pattern(Str)
+  | Exact(int)
+  | Pattern(string)
   | List(List<AstMatcher>)
-  | Record(List<(Str, AstMatcher)>)
+  | Record(List<(string, AstMatcher)>)
 
 type DslExpectation =
   | Ast(AstMatcher)
 
 type DslCase = {
-  source: Str,
+  source: string,
   expect: DslExpectation,
 }
 
@@ -26,7 +26,7 @@ fn parser() -> Parser<Ast> {
   Parse.ok({ tag: "expr" })
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-test-parser-ast-record-tag-only] start")
   let matcher = Test.matcher.record([("0", Test.matcher.pattern("\"expr\""))])
   let expectation = Test.expectation.ast(matcher)

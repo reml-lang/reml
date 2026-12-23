@@ -3,8 +3,8 @@ module Runtime.Smoke.StdCanonicalToolsSyntax
 use std.parse as Parse
 use std.tools.syntax as Syntax
 
-fn main() -> Int {
-  let parser: Parser<Int> = Parse.ok(1)
+fn main() -> int {
+  let parser: Parser<int> = Parse.ok(1)
   let model = Syntax.collect_with_source(parser, "let answer = 1", Parse.run_config.default())
   let _caps = Syntax.standard_capabilities(model)
   let _ = println("[std-canonical-tools-syntax] derive ok")

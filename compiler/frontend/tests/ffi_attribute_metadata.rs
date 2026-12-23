@@ -11,7 +11,7 @@ extern "C" {
   @link_name("native_sum")
   @callconv("aapcs64")
   @ownership(parameter: "left", mode: "borrowed", lifetime: "call")
-  fn sum(left: Ptr<Int>, right: Int, ...) -> Int;
+  fn sum(left: Ptr<int>, right: int, ...) -> int;
 }
 "#,
     );

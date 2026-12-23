@@ -4,7 +4,7 @@ use std.db.migration as Migration
 use std.encode.schema as Schema
 use std.path as Path
 
-fn build_schema() -> Schema<Str> =
+fn build_schema() -> Schema<string> =
   Schema.schema("AuditEnvelope", |_builder| ())
 
 fn build_backup_path() -> Path =
@@ -16,7 +16,7 @@ fn fallback_backup() -> BackupHandle =
 fn unwrap_backup(result: Result<BackupHandle, MigrationError>) -> BackupHandle =
   Result.unwrap_or_else(result, |_error| fallback_backup())
 
-fn main() -> Int {
+fn main() -> int {
   let backup =
     Migration.backup_before_migration(build_schema(), "trace-1", build_backup_path())
   if Result.is_err(backup) then 1 else {

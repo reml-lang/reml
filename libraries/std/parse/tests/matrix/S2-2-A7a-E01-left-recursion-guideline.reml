@@ -4,7 +4,7 @@ use std.parse as Parse
 
 let sc = Parse.ok(())
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   Parse.symbol(sc, text)
 }
 
@@ -22,7 +22,7 @@ let expr =
     Parse.label("expression", Parse.chainl1(term, op_add))
   )
 
-fn main() -> Str {
+fn main() -> string {
   let result = Parse.run(expr, "n+n+n", Parse.run_config.default())
   match result.value with
     | Some(_) -> "ok"

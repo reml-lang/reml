@@ -2,12 +2,12 @@ module Runtime.Smoke.P50EncodeManifestFirstValues
 
 use std.encode.manifest as Manifest
 
-fn compile_manifest_queries(manifest: Manifest) -> Int {
+fn compile_manifest_queries(manifest: Manifest) -> int {
   let _ = Manifest.declared_effects(manifest, "sample")
   let _ = Manifest.iter_dsl(manifest)
   0
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

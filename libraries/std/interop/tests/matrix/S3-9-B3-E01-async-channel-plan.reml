@@ -14,25 +14,25 @@ type Unit =
 
 type alias Map<K, V> = [(K, V)]
 
-type alias Json = Str
+type alias Json = string
 
-type alias DslSender = { id: Str }
+type alias DslSender = { id: string }
 
-type alias DslReceiver = { id: Str }
+type alias DslReceiver = { id: string }
 
 type OverflowPolicy =
   | Drop
   | DropOldest
-  | Buffer(Int)
+  | Buffer(int)
   | Block
 
 type alias Channel = {
   sender: DslSender,
   receiver: DslReceiver,
   codec: {
-    name: Str,
+    name: string,
   },
-  buffer_size: Int,
+  buffer_size: int,
   overflow: OverflowPolicy,
 }
 
@@ -42,12 +42,12 @@ type AsyncErrorKind =
 
 type alias AsyncError = {
   kind: AsyncErrorKind,
-  message: Str,
+  message: string,
 }
 
 type ExecutionStrategy =
   | Serial
-  | Parallel(max_concurrency: Option<Int>)
+  | Parallel(max_concurrency: Option<int>)
   | Streaming
 
 type ErrorPropagationPolicy =
@@ -62,7 +62,7 @@ type SchedulingPolicy =
 type BackpressurePolicy =
   | BpDrop
   | BpDropOldest
-  | BpBuffer(Int)
+  | BpBuffer(int)
   | BpBlock
 
 type alias ExecutionPlan = {
@@ -73,27 +73,27 @@ type alias ExecutionPlan = {
 }
 
 type alias MemoryLimit = {
-  soft_bytes: Int,
-  hard_bytes: Int,
+  soft_bytes: int,
+  hard_bytes: int,
 }
 
-type alias CpuQuota = { max_percent: UInt32 }
+type alias CpuQuota = { max_percent: u32 }
 
 type alias ResourceLimitSet = {
   memory: Option<MemoryLimit>,
   cpu: Option<CpuQuota>,
-  annotations: Map<Str, Json>,
+  annotations: Map<string, Json>,
 }
 
-type alias ExecutionMetricsScope = { scope_id: Str }
+type alias ExecutionMetricsScope = { scope_id: string }
 
-type ChannelId = Str
+type ChannelId = string
 
-type alias GaugeMetric = { name: Str }
+type alias GaugeMetric = { name: string }
 
-type alias CounterMetric = { name: Str }
+type alias CounterMetric = { name: string }
 
-type alias LatencyHistogram = { name: Str }
+type alias LatencyHistogram = { name: string }
 
 type alias ChannelMetricsHandle = {
   queue_depth: GaugeMetric,
@@ -106,26 +106,26 @@ type alias ChannelMetricsHandle = {
 type MatrixMeasurement<T> = MatrixMeasured(T) | MatrixDisabled | MatrixNoSamples
 
 type alias ChannelMetricsSample = {
-  queue_depth: Int,
-  dropped_messages: MatrixMeasurement<Int>,
+  queue_depth: int,
+  dropped_messages: MatrixMeasurement<int>,
   producer_latency_p95: MatrixMeasurement<Duration>,
   consumer_latency_p95: MatrixMeasurement<Duration>,
-  throughput_per_sec: MatrixMeasurement<Float64>,
-  observed_at: Str,
+  throughput_per_sec: MatrixMeasurement<f64>,
+  observed_at: string,
 }
 
 type alias ChannelMetricOptions = {
-  collect_dropped_messages: Bool,
-  collect_producer_latency: Bool,
-  collect_consumer_latency: Bool,
-  collect_throughput: Bool,
+  collect_dropped_messages: bool,
+  collect_producer_latency: bool,
+  collect_consumer_latency: bool,
+  collect_throughput: bool,
 }
 
 fn create_channel(
-  buffer_size: Int,
+  buffer_size: int,
   overflow: OverflowPolicy,
   codec: {
-    name: Str,
+    name: string,
   }
 ) -> Channel {
   let safe_size = if buffer_size == 0 then 1 else buffer_size

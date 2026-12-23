@@ -20,8 +20,8 @@ type alias Input = Reading
 fn offset() -> MemoryOffset = type(MemoryLayout<Input>).offset_of("value")
 
 fn value(reading: Reading) -> u32 {
-  let changed = reading with { value: 42 }
-  match changed with { value, .. } -> value
+  let changed = { ..reading, value: 42 }
+  match changed with | { value, .. } -> value
 }
 "#,
     );

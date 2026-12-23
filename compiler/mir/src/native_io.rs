@@ -208,7 +208,7 @@ impl NativeIoMethod {
                     let ty = arg.ty.split_whitespace().collect::<String>();
                     if writable {
                         matches!(
-                            ty.strip_prefix("&mut").unwrap_or(&ty),
+                            ty.strip_prefix("&write").unwrap_or(&ty),
                             "Buffer<UInt8>" | "Buffer<u8>"
                         )
                     } else {

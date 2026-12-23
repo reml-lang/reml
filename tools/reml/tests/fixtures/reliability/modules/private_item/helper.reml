@@ -1,2 +1,2 @@
 module Helper
-fn answer() -> Int { 42 }
+fn answer() -> int { 42 }

@@ -27,13 +27,13 @@ fn cli_combinators_preserve_result_types() {
         r#"
 use std.system.cli as Cli
 
-fn pair(left: ArgDecoder<Bool>, right: ArgDecoder<Str>) -> ArgDecoder<(Bool, Str)> =
+fn pair(left: ArgDecoder<bool>, right: ArgDecoder<string>) -> ArgDecoder<(bool, string)> =
     Cli.zip(left, right)
 
-fn transform(decoder: ArgDecoder<Bool>) -> ArgDecoder<Str> =
+fn transform(decoder: ArgDecoder<bool>) -> ArgDecoder<string> =
     Cli.map(decoder, |value| if value then "on" else "off")
 
-fn commands(entries: List<CliCommand<Str>>) -> ArgDecoder<Str> =
+fn commands(entries: List<CliCommand<string>>) -> ArgDecoder<string> =
     Cli.subcommands(entries)
 "#,
     );

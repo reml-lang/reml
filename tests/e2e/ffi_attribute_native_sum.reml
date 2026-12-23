@@ -3,7 +3,7 @@ module E2E.FfiAttributeNativeSum
 extern "C" {
   @link_name("native_sum")
   @callconv("c")
-  fn sum(left: Int, right: Int) -> Int;
+  fn sum(left: int, right: int) -> int;
 }
 
-fn main() -> Int = sum(20, 22)
+fn main() -> int = sum(20, 22)

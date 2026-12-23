@@ -245,8 +245,8 @@ fn scoped_audio_sessions() -> Result<()> {
     let probe = r#"
 // 試験ビルドの末尾だけに追加する。
 pub fn check_cleanup() -> int {
-  let bad = mono() with { voices: 0 }
-  let wrong = mono() with { rate: 1 }
+  let bad = { ..mono(), voices: 0 }
+  let wrong = { ..mono(), rate: 1 }
   match offline(bad) with
   | Ok(_) -> 1
   | Err(first) -> match offline(wrong) with
@@ -670,7 +670,7 @@ fn package_calls() -> Result<()> {
     for (name, library, consumer) in [
         (
             "borrow",
-            r#"fn open(app: &mut Application, w: WindowOptions) -> Result<Window, GuiError> = Low.window(app, w)
+            r#"fn open(app: &write Application, w: WindowOptions) -> Result<Window, GuiError> = Low.window(app, w)
 pub fn create() -> Result<(), GuiError> {
   let options: ApplicationOptions = { identifier: "dev.reml.probe", display_name: "試験", background: false }
   var app = try Low.application(options)
@@ -793,7 +793,7 @@ fn editable_rows() -> Result<()> {
     let incoming = try Low.receive(events, 1000)
     if incoming.kind == GuiMessageKind.Empty then panic("操作が届かない {steps}")
     let event: GuiMessage = if steps == 0 && incoming.kind == GuiMessageKind.Activated then
-      incoming with { kind: GuiMessageKind.Edited, code: 4, characters: "変更" }
+      { ..incoming, kind: GuiMessageKind.Edited, code: 4, characters: "変更" }
       else incoming"#,
         )
         .replace(

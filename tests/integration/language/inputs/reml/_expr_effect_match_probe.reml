@@ -5,21 +5,21 @@ use builtin.std.errors
 type alias Box<T> = T
 
 type Expr =
-  | Lit(Int)
+  | Lit(int)
   | Add(Box<Expr>, Box<Expr>)
   | Get
 
 effect State : state {
-  operation get : Unit -> Int
+  operation get : Unit -> int
 }
 
-fn eval(expr: Expr) -> Int =
+fn eval(expr: Expr) -> int =
   match expr with
   | Lit(n) -> n
   | Add(l, r) -> eval(l) + eval(r)
   | Expr.Get -> perform State.get(())
 
-fn run(expr: Expr) -> Int =
+fn run(expr: Expr) -> int =
   handle eval(expr) with handler State {
     operation get(resume) {
       resume(0)
@@ -29,7 +29,7 @@ fn run(expr: Expr) -> Int =
     }
   }
 
-fn main() -> Int {
+fn main() -> int {
   let value = run(Add(Lit(40), Get))
   if value == 40 then { let _ = println("expr_effect_match_probe result=ok"); 0 }
   else { let _ = println("expr_effect_match_probe result=ng"); 1 }

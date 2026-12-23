@@ -1,5 +1,5 @@
-fn make(label: Str) -> (i64) -> i64 {
-  |value: i64| -> i64 {
+fn make(label: string) -> (i64) -> i64 {
+  fn(value: i64) -> i64 {
     let _ = std.io.println(label)
     value + 1
   }

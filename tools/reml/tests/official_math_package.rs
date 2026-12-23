@@ -85,34 +85,34 @@ use package(OfficialMath).official.math as Math
 use package(OfficialMath).official.math.{array as ArrayMath, mean as average}
 use std.collections.list as List
 
-fn twice(value: Float) -> Float = value * 2.0
-fn add(accumulator: Float, value: Float) -> Result<Float, StatsError> = Ok(accumulator + value)
-fn shape3() -> List<UInt> = List.push_back(List.empty(), 3 as UInt)
-fn values3(first: Float, second: Float, third: Float) -> List<Float> =
+fn twice(value: float) -> float = value * 2.0
+fn add(accumulator: float, value: float) -> Result<float, StatsError> = Ok(accumulator + value)
+fn shape3() -> List<uint> = List.push_back(List.empty(), 3 as uint)
+fn values3(first: float, second: float, third: float) -> List<float> =
   List.push_back(List.push_back(List.push_back(List.empty(), first), second), third)
 
-fn array1(first: Float) -> Array<Float> {
-  { shape: List.singleton(1 as UInt), values: List.singleton(first) }
+fn array1(first: float) -> Array<float> {
+  { shape: List.singleton(1 as uint), values: List.singleton(first) }
 }
 
-fn array2(first: Float, second: Float) -> Array<Float> {
-  { shape: List.singleton(2 as UInt), values: List.push_back(List.singleton(first), second) }
+fn array2(first: float, second: float) -> Array<float> {
+  { shape: List.singleton(2 as uint), values: List.push_back(List.singleton(first), second) }
 }
 
-fn statistics_boundaries() -> Int {
+fn statistics_boundaries() -> int {
   let first = array1(4.0)
   let values = array2(1.0, 3.0)
-  let recovering: Array<Float> = {
-    shape: List.singleton(4 as UInt),
+  let recovering: Array<float> = {
+    shape: List.singleton(4 as uint),
     values: List.push_back(values3(-1.35e154, 1.35e154, 0.0), 0.0)
   }
   let nan = 0.0 / 0.0
   let infinity = 1.0 / 0.0
-  let ignore: StatsOptions = { ignore_nan: true, min_count: 1 as UInt }
-  let require_two: StatsOptions = { ignore_nan: true, min_count: 2 as UInt }
-  let strict: StatsOptions = { ignore_nan: false, min_count: 1 as UInt }
-  let population: VarianceOptions = { ignore_nan: false, min_count: 1 as UInt, delta_degrees: 0 as UInt }
-  let sample: VarianceOptions = { ignore_nan: false, min_count: 1 as UInt, delta_degrees: 1 as UInt }
+  let ignore: StatsOptions = { ignore_nan: true, min_count: 1 as uint }
+  let require_two: StatsOptions = { ignore_nan: true, min_count: 2 as uint }
+  let strict: StatsOptions = { ignore_nan: false, min_count: 1 as uint }
+  let population: VarianceOptions = { ignore_nan: false, min_count: 1 as uint, delta_degrees: 0 as uint }
+  let sample: VarianceOptions = { ignore_nan: false, min_count: 1 as uint, delta_degrees: 1 as uint }
   match (Math.variance(first, population), Math.variance(values, population), Math.variance(values, sample)) with
     | (Ok(single), Ok(pop), Ok(samp)) ->
       if single != 0.0 || pop != 1.0 || samp != 2.0 then 31
@@ -134,12 +134,12 @@ fn statistics_boundaries() -> Int {
     | _ -> 37
 }
 
-fn main() -> Int {
-  let values: Array<Float> = { shape: shape3(), values: values3(1.0, 2.0, 3.0) }
-  let other: Array<Float> = { shape: shape3(), values: values3(2.0, 4.0, 6.0) }
-  let stats: StatsOptions = { ignore_nan: false, min_count: 1 as UInt }
-  let variance_options: VarianceOptions = { ignore_nan: false, min_count: 1 as UInt, delta_degrees: 1 as UInt }
-  let reducer: Reducer<Float, Float> = { initial: 0.0, step: add }
+fn main() -> int {
+  let values: Array<float> = { shape: shape3(), values: values3(1.0, 2.0, 3.0) }
+  let other: Array<float> = { shape: shape3(), values: values3(2.0, 4.0, 6.0) }
+  let stats: StatsOptions = { ignore_nan: false, min_count: 1 as uint }
+  let variance_options: VarianceOptions = { ignore_nan: false, min_count: 1 as uint, delta_degrees: 1 as uint }
+  let reducer: Reducer<float, float> = { initial: 0.0, step: add }
   let _ = ArrayMath.broadcast(values, other)
   let _ = Math.map(values, twice)
   let _ = average(values, stats)

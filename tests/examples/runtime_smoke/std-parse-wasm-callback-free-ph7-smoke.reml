@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseWasmCallbackFreePh7
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let success = Parse.run(Parse.many(Parse.identifier()), "alpha", config)
   let failure = Parse.run(Parse.identifier(), "1", config)

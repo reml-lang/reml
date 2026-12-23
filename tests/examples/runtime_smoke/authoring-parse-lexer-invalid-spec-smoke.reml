@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseLexerInvalidSpec
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   match Parse.lexer_spec.decode("\u007B\u007D") with
   | Ok(_) -> { println("authoring parse lexer invalid spec=ng"); 1 }
   | Err(message) -> {

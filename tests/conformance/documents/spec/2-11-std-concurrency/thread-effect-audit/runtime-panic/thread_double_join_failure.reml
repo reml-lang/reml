@@ -2,18 +2,18 @@ module Spec.StdConcurrency.ThreadEffectAudit.DoubleJoinFailure
 
 use builtin.std.errors
 
-type Fiber = Int
+type Fiber = int
 
 effect Thread : fiber {
-  operation spawn : (fn() -> Int) -> Fiber
-  operation join : Fiber -> Int
+  operation spawn : (fn() -> int) -> Fiber
+  operation join : Fiber -> int
 }
 
-fn worker() -> Int {
+fn worker() -> int {
   5
 }
 
-fn main() -> Int {
+fn main() -> int {
   let fiber = perform Thread::spawn(worker)
   let first = perform Thread::join(fiber)
   let _second = perform Thread::join(fiber)

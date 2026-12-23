@@ -6,7 +6,7 @@ use std::{
     process::{Command, Output},
 };
 use tempfile::tempdir;
-const SOURCE: &str = "fn helper() -> Int64 { 1 }\nfn main() -> Int64 { 99 }\ntest first { expect helper() == 1 }\ntest second { require helper() == 1 }";
+const SOURCE: &str = "fn helper() -> i64 { 1 }\nfn main() -> i64 { 99 }\ntest first { expect helper() == 1 }\ntest second { require helper() == 1 }";
 fn run(root: &Path, source: &str, identifier: &str, emit_mir: bool, options: &[&str]) -> Output {
     fs::write(root.join("main.reml"), source).unwrap();
     let mut command = Command::new(env!("CARGO_BIN_EXE_reml_frontend"));

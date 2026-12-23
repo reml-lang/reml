@@ -17,7 +17,7 @@ fn check(source: &str) -> TypecheckReport {
 fn six_random_crypto_and_identity_apis_accept_complete_signatures() {
     let report = check(
         r#"
-fn sample_values<T>(rng: Rng, values: List<T>, count: USize) -> Result<List<T>, SampleError> !{mut} {
+fn sample_values<T>(rng: Rng, values: List<T>, count: USize) -> Result<List<T>, SampleError> !{write} {
   std.random.sample(rng, values, count)
 }
 fn secure_bytes(length: USize) -> Result<SecretBytes, EntropyError> !{random, security} {
@@ -26,9 +26,9 @@ fn secure_bytes(length: USize) -> Result<SecretBytes, EntropyError> !{random, se
 fn secure_token(length: USize, alphabet: TokenAlphabet) -> Result<SecretText, EntropyError> !{random, security} {
   std.random.secure.token(length, alphabet)
 }
-fn seeded(seed: UInt, algorithm: RandomAlgorithm) -> Rng { std.random.seeded(seed, algorithm) }
-fn shuffle_values<T>(rng: Rng, values: &mut Buffer<T>) -> () !{mut, panic} { std.random.shuffle(rng, values) }
-fn split(rng: Rng) -> Rng !{mut} { std.random.split(rng) }
+fn seeded(seed: uint, algorithm: RandomAlgorithm) -> Rng { std.random.seeded(seed, algorithm) }
+fn shuffle_values<T>(rng: Rng, values: &write Buffer<T>) -> () !{write, panic} { std.random.shuffle(rng, values) }
+fn split(rng: Rng) -> Rng !{write} { std.random.split(rng) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -56,12 +56,12 @@ fn split(rng: Rng) -> Rng !{mut} { std.random.split(rng) }
 #[test]
 fn random_crypto_and_identity_apis_reject_invalid_types_and_missing_arguments() {
     for source in [
-        r#"fn bad(rng: Rng, values: List<Int>, count: Str) -> Result<List<Int>, SampleError> !{mut} { std.random.sample(rng, values, count) }"#,
-        r#"fn bad(length: Str) -> Result<SecretBytes, EntropyError> !{random, security} { std.random.secure.bytes(length) }"#,
+        r#"fn bad(rng: Rng, values: List<int>, count: string) -> Result<List<int>, SampleError> !{write} { std.random.sample(rng, values, count) }"#,
+        r#"fn bad(length: string) -> Result<SecretBytes, EntropyError> !{random, security} { std.random.secure.bytes(length) }"#,
         r#"fn bad(length: USize) -> Result<SecretText, EntropyError> !{random, security} { std.random.secure.token(length) }"#,
-        r#"fn bad(seed: UInt) -> Rng { std.random.seeded(seed) }"#,
-        r#"fn bad(rng: Rng, values: Vec<Int>) -> () !{mut, panic} { std.random.shuffle(rng, values) }"#,
-        r#"fn bad(rng: Rng, values: &Buffer<Int>) -> () !{mut, panic} { std.random.shuffle(rng, values) }"#,
+        r#"fn bad(seed: uint) -> Rng { std.random.seeded(seed) }"#,
+        r#"fn bad(rng: Rng, values: Vec<int>) -> () !{write, panic} { std.random.shuffle(rng, values) }"#,
+        r#"fn bad(rng: Rng, values: &Buffer<int>) -> () !{write, panic} { std.random.shuffle(rng, values) }"#,
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "must reject: {source}");

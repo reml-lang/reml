@@ -7,7 +7,7 @@ effect Time : time {
   operation sleep : (Duration, Cancellation) -> Result<(), AsyncError>
 }
 
-fn main() -> Int {
+fn main() -> int {
   let result = Task.with_task_scope(|scope| {
     let cancellation = Task.cancellation(scope)
     let negative = Clock.duration.seconds(-1)

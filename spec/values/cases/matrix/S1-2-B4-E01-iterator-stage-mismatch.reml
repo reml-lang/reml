@@ -7,7 +7,7 @@ type Option<T> =
   | None
 
 effect IterProbe : io {
-  operation probe : Option<Int> -> Unit
+  operation probe : Option<int> -> Unit
 }
 
 fn main() -> Unit {

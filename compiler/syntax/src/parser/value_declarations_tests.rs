@@ -336,7 +336,7 @@ fn value_declarations_preserve_attributes_visibility_const_cuts_and_error_spans(
         } else if mode == 1 {
             vec![
                 "let x=1",
-                "pub let x:Int=1",
+                "pub let x:int=1",
                 "@tag let x=1",
                 "@tag(1) pub let f(x:Int)->Int=1",
                 "let あ:整数=1",
@@ -344,7 +344,7 @@ fn value_declarations_preserve_attributes_visibility_const_cuts_and_error_spans(
                 "let x:",
                 "let x=",
                 "let f(x:)=1",
-                "let x:Int=(1)",
+                "let x:int=(1)",
                 "let =1",
                 "@tag( let x=1",
             ]

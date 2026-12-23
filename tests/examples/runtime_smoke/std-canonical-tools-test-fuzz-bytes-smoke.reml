@@ -3,7 +3,7 @@ module Runtime.Smoke.StdCanonicalToolsTestFuzzBytes
 use std.tools.test as Test
 use std.text.bytes as Bytes
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-fuzz-bytes] start")
   let config = {
     seed : std.text.utf8.encode("seed"),

@@ -7,7 +7,7 @@ use builtin.std.tools.test as Test
 
 /// Pratt法で四則演算・累乗・単項演算を解析する実行可能サンプル。
 type Token =
-  | Number(Int)
+  | Number(int)
   | Plus
   | Minus
   | Star
@@ -17,14 +17,14 @@ type Token =
   | RParen
 
 type Expr =
-  | Num(Int)
+  | Num(int)
   | Binary(BinOp, Expr, Expr)
   | Unary(Expr)
 
 type BinOp = Add | Sub | Mul | Div | Pow
-type ParseError = Str
+type ParseError = string
 
-fn tokenize(source: Str) -> Result<List<Token>, ParseError> {
+fn tokenize(source: string) -> Result<List<Token>, ParseError> {
   let s1 = try replace_literal(source, "(", " ( ")
   let s2 = try replace_literal(s1, ")", " ) ")
   let s3 = try replace_literal(s2, "+", " + ")
@@ -35,13 +35,13 @@ fn tokenize(source: Str) -> Result<List<Token>, ParseError> {
   tokenize_words(Text.split_whitespace(s7), List.empty())
 }
 
-fn replace_literal(source: Str, pattern: Str, replacement: Str) -> Result<Str, ParseError> {
+fn replace_literal(source: string, pattern: string, replacement: string) -> Result<string, ParseError> {
   match Text.replace(source, TextPattern.Literal(pattern), replacement) with
   | Ok(replaced) -> Ok(replaced)
   | Err(_) -> Err("文字列の置換に失敗しました")
 }
 
-fn tokenize_words(words: List<Str>, acc: List<Token>) -> Result<List<Token>, ParseError> {
+fn tokenize_words(words: List<string>, acc: List<Token>) -> Result<List<Token>, ParseError> {
   match List.pop_front(words) with
   | Option.None -> Ok(acc)
   | Some((word, rest)) ->
@@ -50,7 +50,7 @@ fn tokenize_words(words: List<Str>, acc: List<Token>) -> Result<List<Token>, Par
     | Err(message) -> Err(message)
 }
 
-fn token_from_word(word: Str) -> Result<Token, ParseError> {
+fn token_from_word(word: string) -> Result<Token, ParseError> {
   match word with
   | "+" -> Ok(Plus)
   | "-" -> Ok(Minus)
@@ -65,7 +65,7 @@ fn token_from_word(word: Str) -> Result<Token, ParseError> {
     | Err(_) -> Err("整数または演算子が必要です")
 }
 
-fn parse(source: Str) -> Result<Expr, ParseError> {
+fn parse(source: string) -> Result<Expr, ParseError> {
   match tokenize(source) with
   | Err(message) -> Err(message)
   | Ok(tokens) ->
@@ -75,7 +75,7 @@ fn parse(source: Str) -> Result<Expr, ParseError> {
       if List.is_empty(rest) then Ok(expr) else Err("式の末尾に余分なトークンがあります")
 }
 
-fn parse_expr(tokens: List<Token>, min_bp: Int) -> Result<(Expr, List<Token>), ParseError> {
+fn parse_expr(tokens: List<Token>, min_bp: int) -> Result<(Expr, List<Token>), ParseError> {
   match parse_prefix(tokens) with
   | Err(message) -> Err(message)
   | Ok((left, rest)) -> parse_infix(left, rest, min_bp)
@@ -108,7 +108,7 @@ fn parse_parenthesized(tokens: List<Token>) -> Result<(Expr, List<Token>), Parse
     | _ -> Err("閉じ括弧が必要です")
 }
 
-fn infix_power(token: Token) -> Option<(Int, Int, BinOp)> {
+fn infix_power(token: Token) -> Option<(int, int, BinOp)> {
   match token with
   | Token.Plus -> Some((20, 21, Add))
   | Token.Minus -> Some((20, 21, Sub))
@@ -118,7 +118,7 @@ fn infix_power(token: Token) -> Option<(Int, Int, BinOp)> {
   | _ -> None
 }
 
-fn parse_infix(left: Expr, tokens: List<Token>, min_bp: Int) -> Result<(Expr, List<Token>), ParseError> {
+fn parse_infix(left: Expr, tokens: List<Token>, min_bp: int) -> Result<(Expr, List<Token>), ParseError> {
   match List.pop_front(tokens) with
   | Option.None -> Ok((left, tokens))
   | Some((token, rest)) ->
@@ -134,7 +134,7 @@ fn parse_infix(left: Expr, tokens: List<Token>, min_bp: Int) -> Result<(Expr, Li
       }
 }
 
-fn eval(expr: Expr) -> Int {
+fn eval(expr: Expr) -> int {
   match expr with
   | Num(value) -> value
   | Binary(BinOp.Add, left, right) -> eval(left) + eval(right)
@@ -145,24 +145,24 @@ fn eval(expr: Expr) -> Int {
   | Unary(value) -> -eval(value)
 }
 
-fn pow_int(base: Int, exponent: Int) -> Int {
+fn pow_int(base: int, exponent: int) -> int {
   if exponent == 0 then 1 else base * pow_int(base, exponent - 1)
 }
 
-fn expect_value(source: Str, expected: Int) -> Bool {
+fn expect_value(source: string, expected: int) -> bool {
   match parse(source) with
   | Ok(expr) -> eval(expr) == expected
   | Err(_) -> false
 }
 
-fn expect_error(source: Str) -> Bool {
+fn expect_error(source: string) -> bool {
   match parse(source) with
   | Ok(_) -> false
   | Err(_) -> true
 }
 
 
-fn main() -> Int {
+fn main() -> int {
   let passed =
     Test.check(expect_value("2 + 3 * 4", 14), "pratt case 1 failed") &&
     Test.check(expect_value("2 * 3 + 4", 10), "pratt case 2 failed") &&

@@ -323,7 +323,7 @@ pub fn set(&self, value: T) { unsafe { *self.value.get() = value } }
 
 ### 5.5 EffectfulCell
 
-wrapperはcore Cellと`EffectSet`を持ち、new/get/set/replaceで`mut`や`cell` markerを記録します。effectは値の中身ではなく操作履歴です。`into_parts`はcoreとeffectを分離して後段へ渡します。
+wrapperはcore Cellと`EffectSet`を持ち、new/get/set/replaceで`write`や`cell` markerを記録します。effectは値の中身ではなく操作履歴です。`into_parts`はcoreとeffectを分離して後段へ渡します。
 
 ### 5.6 walkthrough 23: readとwriteのeffect差
 
@@ -441,7 +441,7 @@ key 3,1,2の順にTableへinsertし、Table iteration `[3,1,2]`とBTreeMap keys 
 
 ### 6.9 EffectfulTable
 
-wrapperはmutationで`mut`、`to_map`のclone/配置で概算`mem`、CSV loadで`io`/blockingとcapabilityを記録します。core Tableのordering semanticsと観測を分離しており、effectはcontainer equalityに混ざりません。
+wrapperはmutationで`write`、`to_map`のclone/配置で概算`mem`、CSV loadで`io`/blockingとcapabilityを記録します。core Tableのordering semanticsと観測を分離しており、effectはcontainer equalityに混ざりません。
 
 ### 6.10 CSV loadの実装範囲
 

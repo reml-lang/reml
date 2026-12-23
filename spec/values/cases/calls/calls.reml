@@ -17,11 +17,11 @@ fn finish(signal: int, change: (int) -> int, offset: int) -> Result<int, int> {
 }
 
 fn piped(gain: int) -> Result<int, int> =
-  marked(3) |> try envelope(gain: gain) |> finish(offset: 1) with |x| { x * 2 }
+  marked(3) |> try envelope(gain: gain) |> finish(offset: 1, |x| { x * 2 })
 
 fn direct(gain: int) -> Result<int, int> {
   try let value = envelope(marked(3), gain: gain)
-  finish(value, offset: 1) with |x| { x * 2 }
+  finish(value, offset: 1, |x| { x * 2 })
 }
 
 fn number(result: Result<int, int>) -> int =

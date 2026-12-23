@@ -1,6 +1,6 @@
 module Examples.Execution.StringArrayRuntime
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let message = "reml-jit"
   let values = [10, 20, 30]
   let _ = message

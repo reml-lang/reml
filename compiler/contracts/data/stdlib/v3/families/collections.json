@@ -846,7 +846,7 @@
                 },
                 "effects": {
                   "effects": [
-                    "mut"
+                    "write"
                   ],
                   "openRow": null
                 },
@@ -893,7 +893,7 @@
                 },
                 "effects": {
                   "effects": [
-                    "mut",
+                    "write",
                     "mem"
                   ],
                   "openRow": null
@@ -4424,7 +4424,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "mem",
               "panic"
             ],
@@ -4485,7 +4485,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "mem",
               "panic"
             ],
@@ -4624,7 +4624,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "mem",
               "panic"
             ],
@@ -4693,7 +4693,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "panic"
             ],
             "openRow": null
@@ -4818,7 +4818,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "mem",
               "panic"
             ],
@@ -4886,7 +4886,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "panic"
             ],
             "openRow": null
@@ -10311,7 +10311,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "mem",
               "panic"
             ],
@@ -10372,7 +10372,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "mem",
               "panic"
             ],
@@ -11477,7 +11477,7 @@
           },
           "effects": {
             "effects": [
-              "mut",
+              "write",
               "panic"
             ],
             "openRow": null
@@ -11693,7 +11693,7 @@
           "effects": {
             "effects": [
               "mem",
-              "mut",
+              "write",
               "panic"
             ],
             "openRow": null
@@ -12033,7 +12033,7 @@
           "effects": {
             "effects": [
               "mem",
-              "mut",
+              "write",
               "panic"
             ],
             "openRow": null

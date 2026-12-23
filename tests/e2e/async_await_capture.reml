@@ -1,7 +1,7 @@
 module tooling.e2e.async_await_capture
 
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let base = 41
   let task = async { base + 1 }
   await task

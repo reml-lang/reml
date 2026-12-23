@@ -3,16 +3,16 @@ module Spec.Language.Chapter1.TypeDecl.AliasGeneric
 use std.errors
 
 // BNF: TypeDecl / Type alias（docs/spec/1-5-formal-grammar-bnf.md §2）
-type alias PhaseResult<T> = Result<T, Str>
+type alias PhaseResult<T> = Result<T, string>
 
 type alias PhaseMap<K, V> = { key: K, value: V }
 
-fn wrap(value: Int) -> PhaseResult<{ key: Str, value: Int }> {
+fn wrap(value: int) -> PhaseResult<{ key: string, value: int }> {
   Ok({ key : "phase4", value : value })
 }
 
-fn main() -> Str {
+fn main() -> string {
   match wrap(42) with
-    Ok(record) -> record.key
-    Err(msg) -> msg
+    | Ok(record) -> record.key
+    | Err(msg) -> msg
 }

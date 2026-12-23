@@ -217,9 +217,9 @@ fn main() -> int {
 
 `Json.bool`は`bool`を受け取るconstructorです。このコードはその位置へ`int`の`1`を渡しています。入力型が一致しないため、主処理を実行する前の型検査で`type.mismatch`になります。失敗位置はJSON parserでもネットワークでもありません。
 
-ここで型が守るのは「Bool constructorへBoolを渡す」というAPI契約です。`Json.bool(true)`へ直せば、この型誤りは解消します。しかし、型が通ったJSON値が業務上も正しいとは限りません。
+ここで型が守るのは「bool constructorへboolを渡す」というAPI契約です。`Json.bool(true)`へ直せば、この型誤りは解消します。しかし、型が通ったJSON値が業務上も正しいとは限りません。
 
-たとえば`active`項目をJSON stringの`"true"`にした場合、JSON構文としては正しくても、schemaがBoolを要求すればschema validationで拒否します。`active: true`がschemaに合っていても、その利用者に更新権限がなければauthorizationで拒否します。型検査、JSON構文、schema、業務規則、権限は別の停止点です。
+たとえば`active`項目をJSON stringの`"true"`にした場合、JSON構文としては正しくても、schemaがboolを要求すればschema validationで拒否します。`active: true`がschemaに合っていても、その利用者に更新権限がなければauthorizationで拒否します。型検査、JSON構文、schema、業務規則、権限は別の停止点です。
 
 負例を読むときは、単に「失敗した」で終わらせません。どの入力を与え、どの段階で、どの診断コードにより停止し、後段の操作が未実行であるかを確認します。この例では`Json.bool(1)`が入力、型検査が停止段階、`type.mismatch`が観測診断であり、JSON生成と外部操作は実行されません。
 
@@ -832,7 +832,7 @@ fn main() -> int {
 
 `main`は二つの対照例を一度に確かめます。同じ`Timeout`と200msの残り時間でも、idempotentなら`true`、non-idempotentなら`false`です。終了値0は、この関係が成立したことを示します。timeoutというerror名だけではなく、operation semanticsが判断を変える点が焦点です。
 
-decisionをpureにすると、failure、idempotency、remaining deadlineの組合せをtable testにできます。境界値として0ms、負値、正値を並べ、各`Failure` variantとBoolを直積で確認できます。randomなnetwork failureを待たず、policyの分岐漏れを固定入力で再現できます。
+decisionをpureにすると、failure、idempotency、remaining deadlineの組合せをtable testにできます。境界値として0ms、負値、正値を並べ、各`Failure` variantとboolを直積で確認できます。randomなnetwork failureを待たず、policyの分岐漏れを固定入力で再現できます。
 
 ただし、この関数が`true`を返しても、実際のretryを直ちに開始できるとは限りません。この例が表すのは三入力による最小分類です。productionでは、少なくとも次の入力を追加します。
 
@@ -850,7 +850,7 @@ decisionをpureにすると、failure、idempotency、remaining deadlineの組�
 
 実行側は、pure functionが返した判断と、その判断に使った入力snapshotを記録します。後から「なぜretryしたか」を再現でき、policy変更前後の差も比較できます。secretやbody内容を残さず、failure category、idempotency根拠、remaining budget、適用ruleを記録します。
 
-この例はretry policy全体ではなく、判断を値へ閉じ込める最小形です。後続節で待機方法と共有budgetを加え、個別requestのBoolをsystem全体の負荷制御へ接続します。
+この例はretry policy全体ではなく、判断を値へ閉じ込める最小形です。後続節で待機方法と共有budgetを加え、個別requestのboolをsystem全体の負荷制御へ接続します。
 
 ### 9.3 BackoffとJitter
 
@@ -2063,7 +2063,7 @@ retry decisionをpure tableとして設計します。invalid request、connecti
 - 残りdeadlineとglobal retry budget
 - actionと停止理由
 
-actionは`Reject`、`RetryAfter`、`QueryOutcome`、`StopBudget`など、次処理が一意になる語にします。Boolでは不十分です。
+actionは`Reject`、`RetryAfter`、`QueryOutcome`、`StopBudget`など、次処理が一意になる語にします。boolでは不十分です。
 
 invalid requestは停止します。connection refused/503は一時的categoryであり、かつbudget/deadline内の場合だけretryし、hintがdeadline後なら停止します。
 
@@ -2402,7 +2402,7 @@ failure injectorは`point`, `fire_on_attempt`, `times`を持ち、「全体で�
 
 **Result unknown（結果不明）**: callerがtimeoutやconnection lossを観測したものの、remote effectがcommitされたか確定できない状態です。「失敗した」こととは異なります。after-send timeoutでは、同一operation identityによる照会や再送で結果を回収します。
 
-**Retry（再試行）**: failure後にoperationをもう一度試すpolicyです。errorが一時的というだけでは足りず、operation phase、deadline、attempt上限、global budget、backoff、idempotencyを合わせて判断します。actionはBoolでなく停止理由や待機時間を含めます。
+**Retry（再試行）**: failure後にoperationをもう一度試すpolicyです。errorが一時的というだけでは足りず、operation phase、deadline、attempt上限、global budget、backoff、idempotencyを合わせて判断します。actionはboolでなく停止理由や待機時間を含めます。
 
 **Backoff（待機間隔制御）**: retry間隔を増やし、downstreamが回復する時間を確保するpolicyです。jitterは複数clientが同時に再試行する同期を崩します。backoffはretryを安全にするものではなく、安全性は分類、identity、budgetから得ます。
 
@@ -2470,7 +2470,7 @@ decisionには少なくともoperation phase、送信済みの可能性、idempo
 
 多数のclientが同時にretryすると、回復中のdownstreamへさらに負荷を加えるretry stormになります。exponential backoffとjitterは集中を緩和しますが、無制限retryを正当化しません。global token、concurrency上限、circuit状態でfresh requestの容量を守ります。
 
-したがってmetadataはpure decision tableへの入力にし、出力を`RetryAfter`、`QueryOutcome`、`StopBudget`、`StopDeadline`などへ分けます。testでは同じ一時errorに対し、budget有無、key有無、before/after-sendでactionが変わることを確認します。review artifactはerror型のBoolではなく、このtableとbudget ownershipです。
+したがってmetadataはpure decision tableへの入力にし、出力を`RetryAfter`、`QueryOutcome`、`StopBudget`、`StopDeadline`などへ分けます。testでは同じ一時errorに対し、budget有無、key有無、before/after-sendでactionが変わることを確認します。review artifactはerror型のboolではなく、このtableとbudget ownershipです。
 
 ### 23.4 「JSONなら互換」
 
@@ -2735,7 +2735,7 @@ URLをparseできてもnetwork effectは起きていません。TCP connectが�
 
 ### Retryとidempotencyをpolicyにする
 
-retryは`retryable` flagへ従うloopではありません。failure category、operation phase、残りdeadline、attempt上限、global budget、backoff/jitter、server hint、idempotencyを入力とするpolicyです。出力もBoolではなく、`Reject`、`RetryAfter`、`QueryOutcome`、`StopBudget`、`StopDeadline`のように次の処理と停止理由を表します。
+retryは`retryable` flagへ従うloopではありません。failure category、operation phase、残りdeadline、attempt上限、global budget、backoff/jitter、server hint、idempotencyを入力とするpolicyです。出力もboolではなく、`Reject`、`RetryAfter`、`QueryOutcome`、`StopBudget`、`StopDeadline`のように次の処理と停止理由を表します。
 
 idempotency keyは単なるrequest IDではありません。caller scope、canonical payload fingerprint、operation state、保存resultを持つrecordです。conditional insertでsingle ownerを確立し、同じkey・同じpayloadはjoin/replay、同じkey・異なるpayloadはconflictにします。crash recovery、lease takeover、expiryもeffect scopeに合わせて設計します。
 

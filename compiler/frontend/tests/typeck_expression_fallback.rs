@@ -23,7 +23,7 @@ fn existing_fallback_variants_keep_unknown_without_inferencing_their_children() 
         ExprKind::FixityLiteral(FixityKind::Prefix),
         ExprKind::WitnessSelection {
             trait_ref: Box::new(annotation("UnresolvedTrait")),
-            self_type: Box::new(annotation("Int64")),
+            self_type: Box::new(annotation("i64")),
             item: ident("unresolved_item"),
         },
         ExprKind::Defer {

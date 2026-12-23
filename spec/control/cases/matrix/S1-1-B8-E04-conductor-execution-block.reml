@@ -1,11 +1,11 @@
 module Spec.Matrix.S1_1.B8.ConductorExecution
 
-fn parser() -> Int = 1
+fn parser() -> int = 1
 
-fn pipeline() -> ExecutionGraph<Unit, Int> =
+fn pipeline() -> ExecutionGraph<Unit, int> =
   std.concurrency.plan.flow(parser)
 
-fn run_pipeline() -> Result<Int, ExecutionGraphError> =
+fn run_pipeline() -> Result<int, ExecutionGraphError> =
   std.concurrency.plan.run(pipeline(), (), {
     execution: {
       strategy: Serial,
@@ -16,6 +16,6 @@ fn run_pipeline() -> Result<Int, ExecutionGraphError> =
     resources: std.concurrency.resource.resource_limit_set.new(None, None),
   })
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

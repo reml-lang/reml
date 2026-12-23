@@ -9,7 +9,7 @@ fn semantic_query_cli_emits_read_only_one_function_artifact() {
     let source_path = temp.path().join("query.reml");
     fs::write(
         &source_path,
-        "module Fixture.SemanticQuery\npub fn identity(value: Int64) -> Int64 = value\n",
+        "module Fixture.SemanticQuery\npub fn identity(value: i64) -> i64 = value\n",
     )
     .expect("fixture source");
 
@@ -39,7 +39,7 @@ fn semantic_query_cli_emits_read_only_one_function_artifact() {
 fn semantic_query_cli_rejects_unsealed_module_identity() {
     let temp = tempfile::tempdir().expect("tempdir");
     let source_path = temp.path().join("query.reml");
-    fs::write(&source_path, "fn identity(value: Int64) -> Int64 = value\n")
+    fs::write(&source_path, "fn identity(value: i64) -> i64 = value\n")
         .expect("fixture source");
 
     let output = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))

@@ -1,17 +1,17 @@
 module Spec.Matrix.S1_1.B4d.TraitAssociatedTypeMultiBounds
 
 trait Show<T> {
-  fn show(value: T) -> Str = "ok"
+  fn show(value: T) -> string = "ok"
 }
 
 trait Render<T> {
-  fn render(value: T) -> Str = "ok"
+  fn render(value: T) -> string = "ok"
 }
 
 trait Boxed {
-  type Item: Show<Int>, Render<Int>;
+  type Item: Show<int>, Render<int>;
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

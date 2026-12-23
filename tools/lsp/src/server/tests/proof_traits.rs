@@ -59,7 +59,7 @@ fn stdio_server_returns_trait_implementation_locations() {
 
 #[test]
 fn stdio_server_reports_unavailable_dependency_implementation_source_without_location() {
-    let dependency_source = "pub trait Show<T> { fn show(value: T) -> Int64; }\nimpl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\n";
+    let dependency_source = "pub trait Show<T> { fn show(value: T) -> i64; }\nimpl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\n";
     let module = super::super::parse_lsp_module(dependency_source).expect("dependency parse");
     let report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
     assert!(
@@ -104,7 +104,7 @@ fn stdio_server_reports_unavailable_dependency_implementation_source_without_loc
         }
     });
     let source =
-        "use package(Dep).dependency.{Show as Display}\nfn main() -> Int64 { Display.show(42) }\n";
+        "use package(Dep).dependency.{Show as Display}\nfn main() -> i64 { Display.show(42) }\n";
     let did_open = json!({
         "jsonrpc": "2.0",
         "method": "textDocument/didOpen",
@@ -121,7 +121,7 @@ fn stdio_server_reports_unavailable_dependency_implementation_source_without_loc
         "method": "textDocument/implementation",
         "params": {
             "textDocument": {"uri": "file:///workspace/consumer.reml"},
-            "position": {"line": 1, "character": "fn main() -> Int64 { Display.".len() + 1}
+            "position": {"line": 1, "character": "fn main() -> i64 { Display.".len() + 1}
         }
     });
     let exit = json!({"jsonrpc":"2.0", "method":"exit", "params":{}});
@@ -162,7 +162,7 @@ fn stdio_server_reports_unavailable_dependency_implementation_source_without_loc
 
 #[test]
 fn stdio_server_returns_selected_trait_proof_hover() {
-    let source = "trait Show<T> { fn show(value: T) -> Int64; }\nimpl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\nfn main() -> Int64 { Show::show(42) }\n";
+    let source = "trait Show<T> { fn show(value: T) -> i64; }\nimpl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\nfn main() -> i64 { Show::show(42) }\n";
     let did_open = json!({
         "jsonrpc": "2.0",
         "method": "textDocument/didOpen",

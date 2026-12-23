@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseUnicodeS1
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let grapheme = match Parse.run_partial(Parse.grapheme(), "e\u{301}x", config).result.value with
     | Some(value) -> value == "e\u{301}"

@@ -8,7 +8,7 @@ use super::{
 use std::collections::HashMap;
 
 pub(super) fn referent<'a>(ty: &'a str, ssa: &LlvmBuilder) -> Option<&'a str> {
-    let target = ty.strip_prefix("&mut ")?;
+    let target = ty.strip_prefix("&write ")?;
     ssa.is_declared_sum(target.split('<').next()?)
         .then_some(target)
 }
@@ -59,7 +59,7 @@ pub(super) fn bind_fields(
     };
     let mut instrs = Vec::new();
     let ptr = ssa.pointer_type();
-    let record_ty = record.ty.as_deref().and_then(|ty| ty.strip_prefix("&mut "));
+    let record_ty = record.ty.as_deref().and_then(|ty| ty.strip_prefix("&write "));
     for field in fields {
         let Some(child) = &mut field.value else {
             continue;

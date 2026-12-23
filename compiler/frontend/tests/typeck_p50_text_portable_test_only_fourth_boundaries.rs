@@ -20,7 +20,7 @@ fn eight_test_only_portable_text_values_have_exact_signatures() {
 use std.text as Text
 use std.text.doc as TextDoc
 
-fn basics(value: Char, number: Int, text: Str, pattern: TextPattern) -> Bool {
+fn basics(value: char, number: int, text: string, pattern: TextPattern) -> bool {
   let _ = Text.empty()
   let _ = Text.find(text, pattern)
   let _ = Text.from_char(value)
@@ -29,7 +29,7 @@ fn basics(value: Char, number: Int, text: Str, pattern: TextPattern) -> Bool {
   Text.is_empty(text)
 }
 
-fn doctest(source: Str) -> Bool {
+fn doctest(source: string) -> bool {
   match TextDoc.extract(source) with
   | Ok(page) -> match TextDoc.run_doctest(page) with
     | Ok(_) -> true
@@ -37,7 +37,7 @@ fn doctest(source: Str) -> Bool {
   | Err(_) -> false
 }
 
-fn stats(text: Str) -> Bool {
+fn stats(text: string) -> bool {
   match Text.log_grapheme_stats(text) with
   | Ok(value) -> { let _ = value.grapheme_count; true }
   | Err(_) -> false
@@ -74,10 +74,10 @@ fn fourth_test_only_portable_text_batch_rejects_invalid_input_types() {
         r#"
 use std.text as Text
 use std.text.doc as TextDoc
-fn bad_char(value: Str) { let _ = Text.from_char(value) }
-fn bad_find(text: Str) { let _ = Text.find(text, text) }
-fn bad_doc(page: Str) { let _ = TextDoc.run_doctest(page) }
-fn bad_stats(value: Int) { let _ = Text.log_grapheme_stats(value) }
+fn bad_char(value: string) { let _ = Text.from_char(value) }
+fn bad_find(text: string) { let _ = Text.find(text, text) }
+fn bad_doc(page: string) { let _ = TextDoc.run_doctest(page) }
+fn bad_stats(value: int) { let _ = Text.log_grapheme_stats(value) }
 "#,
     );
     assert!(!report.is_success());

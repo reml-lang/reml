@@ -12,11 +12,11 @@ use package.Diagnostics as Diagnostics
 use package.Unicode as Unicode
 use package.Recovery as Recovery
 
-fn fail(code: Str, status: Int) -> Int !{io, io_blocking, mut} {
+fn fail(code: string, status: int) -> int !{io, io_blocking, write} {
   if InputOutput.write_diagnostic(code) then status else 90
 }
 
-fn main() -> Int !{io, io_blocking, mut, panic} {
+fn main() -> int !{io, io_blocking, write, panic} {
   match InputOutput.read_source() with
   | Err(error) -> match error.kind with
     | IoErrorKind.UnsupportedPlatform -> 82

@@ -2,7 +2,7 @@ use package(NetProfile).profile.net.tcp as Tcp
 use std.concurrency.task as Task
 use std.net.socket.tcp as Basic
 
-fn token(cancelled: Bool) -> Result<Cancellation, AsyncError> {
+fn token(cancelled: bool) -> Result<Cancellation, AsyncError> {
   Task.with_task_scope(|scope| {
     let value = Task.cancellation(scope)
     if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
@@ -10,36 +10,36 @@ fn token(cancelled: Bool) -> Result<Cancellation, AsyncError> {
   })
 }
 
-fn has_error<T>(result: Result<T, NetError>, key: Str) -> Bool {
+fn has_error<T>(result: Result<T, NetError>, key: string) -> bool {
   match result with
   | Err(error) -> error.diagnostic_key == key
   | Ok(_) -> false
 }
 
-fn profile_choices(address: SocketAddress, cancellation: Cancellation, cancelled: Cancellation) -> Result<Bool, NetError> {
+fn profile_choices(address: SocketAddress, cancellation: Cancellation, cancelled: Cancellation) -> Result<bool, NetError> {
   let options: ConnectOptions = {deadline: None, cancellation: cancellation}
   var stream = try Tcp.connect(address, options)
   var second = stream
-  let cancelled_before_close = has_error(Tcp.read(stream, 1 as UInt, cancelled), "profile.net.cancelled")
+  let cancelled_before_close = has_error(Tcp.read(stream, 1 as uint, cancelled), "profile.net.cancelled")
   let _ = try Tcp.close(stream)
   let closed = "profile.net.socket.closed"
   let closed_once = has_error(Tcp.close(second), closed)
-  let closed_read = has_error(Tcp.read(stream, 1 as UInt, cancellation), closed)
+  let closed_read = has_error(Tcp.read(stream, 1 as uint, cancellation), closed)
   let closed_write = has_error(Tcp.write(second, std.text.utf8.encode("closed"), cancelled), closed)
   var eof_stream = try Tcp.connect(address, options)
-  let eof = try Tcp.read(eof_stream, 1 as UInt, cancellation)
+  let eof = try Tcp.read(eof_stream, 1 as uint, cancellation)
   let _ = try Tcp.close(eof_stream)
   Ok(cancelled_before_close && closed_once && closed_read && closed_write && std.text.utf8.decode_lossy(eof) == "")
 }
 
-fn legacy_choices(url: Url) -> Result<Bool, NetError> {
+fn legacy_choices(url: Url) -> Result<bool, NetError> {
   let stream = try Basic.connect(url)
   let second = stream
   let _ = try Basic.close(stream)
   Ok(has_error(Basic.close(second), "net.address.invalid") && has_error(Basic.read(stream, 1), "net.tcp.invalid_stream"))
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   match (std.system.env.get("REML_TCP_PEER"), token(false), token(true)) with
   | (Ok(Option.Some(peer)), Ok(cancellation), Ok(cancelled)) ->
     match (std.net.addr.parse_socket(peer), std.net.url.parse("http://" + peer + "/")) with

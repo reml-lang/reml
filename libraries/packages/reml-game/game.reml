@@ -127,7 +127,7 @@ fn drive<M, A>(win: &Window, events: &EventStream<GuiEvent>, initial: M,
     if frame.pending { saved = remember(frame.poll, shown, saved) }
     if frame.draw {
       let current = model
-      try Low.with_frame(win) with |canvas| { draw(canvas, current) }
+      try Low.with_frame(win) <| |canvas| { draw(canvas, current) }
       shown = Some(current)
     }
   }

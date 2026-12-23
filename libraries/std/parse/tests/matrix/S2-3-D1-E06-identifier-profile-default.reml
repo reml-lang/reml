@@ -18,7 +18,7 @@ fn default_config() -> RunConfig {
     .finish()
 }
 
-fn main() -> Str {
+fn main() -> string {
   let input = "α"
   let result = Parse.run(parser, input, default_config())
   match result.value with

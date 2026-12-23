@@ -55,16 +55,16 @@ fn run(args: &[&str]) -> Output {
 #[test]
 fn llvm_aot_mutable_slice_carries_the_array_address_and_length() {
     let source = r#"
-fn write_at(a: &mut [int], i: int, value: int) -> Unit {
+fn write_at(a: &write [int], i: int, value: int) -> Unit {
   a[i] = value;
 }
-fn set_first(a: &mut [int]) -> Unit {
+fn set_first(a: &write [int]) -> Unit {
   if len(a) != 0 { write_at(a, 0, 42); }
 }
-fn apply(f: (&mut [int]) -> Unit, a: &mut [int]) -> Unit {
+fn apply(f: (&write [int]) -> Unit, a: &write [int]) -> Unit {
   f(a);
 }
-fn make(trace: &mut int[*]) -> int[2] {
+fn make(trace: &write int[*]) -> int[2] {
   trace.push(1);
   [4, 5]
 }
@@ -227,7 +227,7 @@ fn run_preserves_the_program_diagnostic_when_stderr_fails() {
     let exit = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args(["run", "--engine", "mir", "--outcome"])
         .arg(&outcome_path)
-        .args(["-c", r#"fn main() -> Int { panic("元の診断") }"#])
+        .args(["-c", r#"fn main() -> int { panic("元の診断") }"#])
         .stderr(Stdio::from(OwnedFd::from(writer)))
         .status()
         .unwrap();
@@ -246,7 +246,7 @@ fn mir_cli_answers_memory_layout_for_the_native_target() {
         "--engine",
         "mir",
         "-c",
-        "fn main() -> MemorySize = type(MemoryLayout<Int64>).stride",
+        "fn main() -> MemorySize = type(MemoryLayout<i64>).stride",
     ]);
     assert_eq!(
         output.status.code(),
@@ -264,22 +264,22 @@ fn mir_cli_evaluates_storage_assignment_operands_in_order() {
         "mir",
         "-c",
         r#"
-fn receiver(trace: &mut Slot<Int>) -> Buffer<Int> {
+fn receiver(trace: &write Slot<int>) -> Buffer<int> {
   trace.value = trace.value * 10 + 1
   Buffer([0])
 }
 
-fn index(trace: &mut Slot<Int>) -> Int {
+fn index(trace: &write Slot<int>) -> int {
   trace.value = trace.value * 10 + 2
   0
 }
 
-fn assigned(trace: &mut Slot<Int>) -> Int {
+fn assigned(trace: &write Slot<int>) -> int {
   trace.value = trace.value * 10 + 3
   trace.value - 81
 }
 
-fn main() -> Int {
+fn main() -> int {
   let trace = Slot(0)
   let buffer = Buffer([0])
   receiver(trace)[index(trace)] = assigned(trace)
@@ -304,12 +304,12 @@ fn mir_cli_runs_deferred_storage_assignment_and_checks_buffer_bounds() {
         "mir",
         "-c",
         r#"
-fn update(slot: &mut Slot<Int>) {
+fn update(slot: &write Slot<int>) {
   defer slot.value = slot.value + 2
   slot.value = 40
 }
 
-fn main() -> Int {
+fn main() -> int {
   let slot = Slot(0)
   update(slot)
   slot.value
@@ -324,7 +324,7 @@ fn main() -> Int {
     );
 
     for index in [-1, 1] {
-        let source = format!("fn main() -> Int {{ let b = Buffer([1]); b[{index}] = 42; b[0] }}");
+        let source = format!("fn main() -> int {{ let b = Buffer([1]); b[{index}] = 42; b[0] }}");
         let output = run(&["run", "--engine", "mir", "-c", &source]);
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert_eq!(output.status.code(), Some(1), "{stderr}");
@@ -340,9 +340,9 @@ fn mir_cli_moves_storage_and_borrows_projected_receivers() {
         "mir",
         "-c",
         r#"
-fn increment(buffer: &mut Buffer<Int>) { buffer[0] = buffer[0] + 1 }
+fn increment(buffer: &write Buffer<int>) { buffer[0] = buffer[0] + 1 }
 
-fn main() -> Int {
+fn main() -> int {
   let original = { buffer: Buffer([40]) }
   let moved = original
   increment(moved.buffer)
@@ -363,7 +363,7 @@ fn main() -> Int {
         "--engine",
         "mir",
         "-c",
-        "fn main() -> Int { let a = Slot(1); let b = a; a.value + b.value }",
+        "fn main() -> int { let a = Slot(1); let b = a; a.value + b.value }",
     ]);
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(1), "{stderr}");
@@ -381,9 +381,9 @@ fn mir_cli_shares_storage_explicitly() {
         "mir",
         "-c",
         r#"
-fn reborrow(slot: &mut Slot<Int>) { slot.value = slot.value + 1 }
+fn reborrow(slot: &write Slot<int>) { slot.value = slot.value + 1 }
 
-fn main() -> Int {
+fn main() -> int {
   let slot = Slot(0)
   let other = std.collections.slot.share(slot)
   reborrow(other)
@@ -416,12 +416,12 @@ fn check_storage_borrow_conflict(engine: &str) {
         .args([
             "--code",
             r#"
-fn update(left: &mut Slot<Int>, right: &Slot<Int>) {
+fn update(left: &write Slot<int>, right: &Slot<int>) {
   let _ = println("呼び出し先")
   left.value = right.value + 1
 }
 
-fn main() -> Int {
+fn main() -> int {
   let slot = Slot(7)
   let shared = std.collections.slot.share(slot)
   defer println(format("{}", slot.value))
@@ -942,19 +942,19 @@ fn mir_cli_reader_read_overwrites_only_the_reported_buffer_prefix() {
             "io.fs.read",
             "--code",
             r#"
-fn read(reader: Reader) -> Result<Bool, IoError> {
-  let marker = 77 as UInt8
-  let empty: Buffer<UInt8> = Buffer([])
+fn read(reader: Reader) -> Result<bool, IoError> {
+  let marker = 77 as u8
+  let empty: Buffer<u8> = Buffer([])
   let buffer = Buffer([marker, marker, marker, marker])
   let initial = try reader.read(empty)
   let count = try reader.read(buffer)
   let end = try reader.read(buffer)
   Ok(initial == 0 && count == 3 && end == 0
-    && buffer[0] == (65 as UInt8) && buffer[1] == (0 as UInt8)
-    && buffer[2] == (255 as UInt8) && buffer[3] == marker)
+    && buffer[0] == (65 as u8) && buffer[1] == (0 as u8)
+    && buffer[2] == (255 as u8) && buffer[3] == marker)
 }
 
-fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
+fn main() -> int !{io, write, io_blocking, mem, panic, read} {
   match std.io.with_reader(std.path.from_string("bytes.bin"), read) with
   | Ok(true) -> 42
   | _ -> 1
@@ -1025,7 +1025,7 @@ fn check_stream_read(engine: &str) {
         std::fs::write(
             &source,
             format!(
-                "{panic_source}\nfn main() -> Int !{{io, io_blocking, read, mut, panic}} {{ {body} }}\n"
+                "{panic_source}\nfn main() -> int !{{io, io_blocking, read, write, panic}} {{ {body} }}\n"
             ),
         )
         .unwrap();
@@ -1070,15 +1070,15 @@ fn storage_loan_drops_when_an_effect_continuation_is_discarded() {
             "-c",
             r#"
 effect StopLoan : state {
-  operation stop : Int -> Unit
+  operation stop : int -> Unit
 }
 
-fn discarded(slot: &mut Slot<Int>) {
+fn discarded(slot: &write Slot<int>) {
   let _ = perform StopLoan.stop(0)
   slot.value = 99
 }
 
-fn main() -> Int {
+fn main() -> int {
   let slot = Slot(7)
   let shared = std.collections.slot.share(slot)
   let _ = handle discarded(slot) with handler StopLoan {
@@ -1112,7 +1112,7 @@ fn check_storage_live_view_and_snapshot(engine: &str) {
 fn freeze<T>(buffer: &Buffer<T>) -> List<T> where T: Immutable =
   std.collections.buffer.freeze(buffer)
 
-fn main() -> Int {
+fn main() -> int {
   var buffer = Buffer([{ label: "前", number: 1 }])
   let view = std.collections.buffer.view(buffer)
   let frozen = freeze(buffer)
@@ -1150,7 +1150,7 @@ fn mir_cli_string_comparison_preserves_the_original_sequence() {
         r#"
 use std.text.unicode as Unicode
 
-fn main() -> Int {
+fn main() -> int {
   let composed = "é"
   let decomposed = "e" + "\u{0301}"
   let different = composed != decomposed
@@ -1188,7 +1188,7 @@ fn export_same_trait_package(
     std::fs::write(
         &source_path,
         format!(
-            "module Packages.{name}\npub trait Same<T> {{ fn run(value: T) -> Int64; }}\nfn answer() -> Int64 {{ {value} }}\nimpl<T> Same<T> for T {{ fn run(value: T) -> Int64 = answer() }}\n"
+            "module Packages.{name}\npub trait Same<T> {{ fn run(value: T) -> i64; }}\nfn answer() -> i64 {{ {value} }}\nimpl<T> Same<T> for T {{ fn run(value: T) -> i64 = answer() }}\n"
         ),
     )
     .expect("write aliased dependency source");
@@ -1390,7 +1390,7 @@ fn profile_samples_the_mir_stack_and_times_dsl_segments() {
     let hot = workspace.path().join("hot.reml");
     std::fs::write(
         &hot,
-        "fn hot() -> Int = {\n  var count = 0\n  while count < 10000 { count = count + 1 }\n  count\n}\nfn main() -> Int = if hot() == 10000 { 0 } else { 1 }\n",
+        "fn hot() -> int = {\n  var count = 0\n  while count < 10000 { count = count + 1 }\n  count\n}\nfn main() -> int = if hot() == 10000 { 0 } else { 1 }\n",
     )
     .unwrap();
     let sampling = workspace.path().join("sampling.json");
@@ -1429,7 +1429,7 @@ fn profile_samples_the_mir_stack_and_times_dsl_segments() {
             "    std.concurrency.plan.flow(source),\n    add_two,",
             "    std.concurrency.plan.then_step(std.concurrency.plan.flow(read_input), parse_input),\n    write_output,",
         )
-        .replace("fn graph()", "fn write_output(value: Int) -> Int = value - 42\n\nfn graph()");
+        .replace("fn graph()", "fn write_output(value: int) -> int = value - 42\n\nfn graph()");
     std::fs::write(&graph, pipeline).unwrap();
     let detailed = workspace.path().join("segments.json");
     let output = run(&[
@@ -1531,35 +1531,6 @@ fn language_profile_and_migration_report_share_canonical_registry() {
         .as_array()
         .expect("occurrences")
         .is_empty());
-}
-
-#[test]
-fn language_migration_reports_primitive_type_candidates_without_unsafe_replacements() {
-    let temp = tempfile::tempdir().expect("移行試験の作業領域");
-    let source = temp.path().join("primitive.reml");
-    let input = concat!(
-        "type alias i32 = u8\n",
-        "fn narrow(value: Int32) -> i32 = value as i32\n",
-        "fn truth(value: int) -> bool = value as Bool\n",
-        "fn text() -> string = \"Int32 Bool\" // Int32\n",
-    );
-    std::fs::write(&source, input).expect("移行試験の入力");
-    let output = run(&["language", "migrate", source.to_str().unwrap()]);
-    assert_eq!(output.status.code(), Some(0));
-    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(report["parseComplete"], true);
-    assert_eq!(report["status"], "migration_required");
-    let occurrences = report["occurrences"].as_array().unwrap();
-    assert_eq!(occurrences.len(), 2, "{report}");
-    for (occurrence, (spelling, entry_id)) in occurrences
-        .iter()
-        .zip([("Int32", "type.int32"), ("Bool", "type.bool")])
-    {
-        assert_eq!(occurrence["spelling"], spelling);
-        assert_eq!(occurrence["canonicalEntryId"], entry_id);
-        assert_eq!(occurrence["fixitSafe"], false);
-        assert!(occurrence["canonicalReplacement"].is_null());
-    }
 }
 
 #[test]
@@ -2183,7 +2154,7 @@ fn first_class_table_case_id_selects_one_advanced_case() {
     let source = temp.path().join("advanced.reml");
     std::fs::write(
         &source,
-        "module Advanced.Cases\nuse std.tools.test as Test\nfn render(value: Str) -> Str { value }\ntest table_cases { let cases: List<{ input: string, expected: string }> = [{ input: \"a\", expected: \"a\" }, { input: \"b\", expected: \"b\" }]; let result = Test.table_test(cases, render); expect true }\n",
+        "module Advanced.Cases\nuse std.tools.test as Test\nfn render(value: string) -> string { value }\ntest table_cases { let cases: List<{ input: string, expected: string }> = [{ input: \"a\", expected: \"a\" }, { input: \"b\", expected: \"b\" }]; let result = Test.table_test(cases, render); expect true }\n",
     )
     .expect("write advanced source");
     let list = run(&[
@@ -2579,7 +2550,7 @@ fn first_class_mir_preserves_typed_assertion_failure_and_allows_recovery() {
         r#"
 use std.testing as Testing
 
-fn checked(value: Bool) -> Result<Unit, std.testing.TestFailure> {
+fn checked(value: bool) -> Result<Unit, std.testing.TestFailure> {
     try Testing.assert(value, "typed helper failure")
     Ok(())
 }
@@ -2843,22 +2814,22 @@ use std.testing.{assert_equal}
 use std.collections.map as Map
 use std.encode.json as Json
 
-type Entry = { id: Int, name: Str }
-trait Eq<T> { fn eq(left: T, right: T) -> Bool !{io}; }
+type Entry = { id: int, name: string }
+trait Eq<T> { fn eq(left: T, right: T) -> bool !{io}; }
 impl Eq<Entry> for Entry {
-  fn eq(left: Entry, right: Entry) -> Bool !{io} {
+  fn eq(left: Entry, right: Entry) -> bool !{io} {
     let _ = println("Eq")
     left.id == right.id
   }
 }
-trait Debug<T> { fn debug(value: T) -> Str !{io}; }
+trait Debug<T> { fn debug(value: T) -> string !{io}; }
 impl Debug<Entry> for Entry {
-  fn debug(value: Entry) -> Str !{io} {
+  fn debug(value: Entry) -> string !{io} {
     let _ = println("Debug")
     value.name
   }
 }
-fn checked<T>(left: T, right: T) -> Result<Unit, std.testing.TestFailure> where Eq<T>, Debug<T> {
+fn checked<T>(left: T, right: T) -> Result<Unit, std.testing.TestFailure> where T: Eq, T: Debug {
   Testing.assert_equal(left, right)
 }
 type EntryCompare = (Entry, Entry) -> Result<Unit, std.testing.TestFailure>
@@ -2970,7 +2941,7 @@ test typed_values {
     expect kept
 }
 test error_payload {
-    let original: Result<Int, Str> = Err("元の値")
+    let original: Result<int, string> = Err("元の値")
     let kept = match Testing.assert_error(original) with
         | Err(_) -> false
         | Ok(payload) -> payload == "元の値"
@@ -3087,10 +3058,10 @@ use std.path as Path
 use std.text as Text
 
 effect StopFile : state {
-  operation stop : Int -> Unit
+  operation stop : int -> Unit
 }
 
-fn read_files() -> Result<Bool, IoError> {
+fn read_files() -> Result<bool, IoError> {
   let first = try Fs.open(Path.from_string("first.txt"))
   defer { let _ = first.read_exact(1) }
   let second = try Stream.open_reader(Path.from_string("second.txt"))
@@ -3099,7 +3070,7 @@ fn read_files() -> Result<Bool, IoError> {
   Ok(false)
 }
 
-fn append_file() -> Result<Bool, IoError> {
+fn append_file() -> Result<bool, IoError> {
   let options = { append : true, truncate : false, permissions : None }
   let file = try Stream.open_writer(Path.from_string("output.txt"), options)
   let count = try file.write(Text.utf8.encode("x"))
@@ -3219,14 +3190,14 @@ fn sink(diag: Diagnostic) -> Result<Unit, AuditError> {
   else Err({ kind : AuditErrorKind.Transport, message : "invalid diagnostic" })
 }
 
-fn deliver() -> Int {
+fn deliver() -> int {
   let emit = Fs.log_io
   match emit("scope", None, Duration.from_millis(1), sink) with
   | Ok(_) -> 40
   | Err(_) -> 1
 }
 
-fn main() -> Int = handle deliver() with handler Io {
+fn main() -> int = handle deliver() with handler Io {
   operation open(_, _, _) { 2 }
   operation read(_, _, _) { 3 }
   operation write(_, _, _) { 4 }
@@ -3281,7 +3252,7 @@ fn read_file(path: Path) -> Result<Unit, IoError> {
   perform Io.close(file)
 }
 
-fn main() -> Int {
+fn main() -> int {
   match Path.resolve_under(Path.from_string($ROOT), Path.from_string($CHILD)) with
   | Err(error) -> if error.reason == $REASON then 19 else 2
   | Ok(path) -> match read_file(path) with
@@ -3381,8 +3352,8 @@ fn standard_io_log_has_the_same_structured_audit_in_mir_and_aot() {
         r#"
 use std.path as Path
 
-fn main() -> Int {
-  let count: UInt64 = 18446744073709551615
+fn main() -> int {
+  let count: u64 = 18446744073709551615
   let event: IoLogEvent = {
     operation : "roundtrip", path : Some(Path.from_string("監査.txt")),
     bytes : Some(count), capability : Some("io.fs.read"),
@@ -3453,9 +3424,9 @@ fn standard_io_close_failure_is_reported_as_a_secondary_diagnostic() {
 use std.path as Path
 use std.io as Fs
 
-fn body(_reader: Reader) -> Result<Int, IoError> = panic("reader callback primary")
+fn body(_reader: Reader) -> Result<int, IoError> = panic("reader callback primary")
 
-fn scoped() -> Result<Int, IoError> {
+fn scoped() -> Result<int, IoError> {
   match perform Io.open(Path.from_string("missing.txt"), IoOpenMode.Read) with
   | Ok(_) -> Ok(1)
   | Err(close_error) -> {
@@ -3476,7 +3447,7 @@ fn scoped() -> Result<Int, IoError> {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   match scoped() with | Ok(value) -> value | Err(_) -> 6
 }
 "#;
@@ -3524,7 +3495,7 @@ fn main() -> Int {
 fn standard_io_effect_rows_follow_the_default_provider_and_handler_body() {
     let direct_open = r#"
 use std.path as Path
-fn main() -> Int !{$EFFECTS} {
+fn main() -> int !{$EFFECTS} {
   let _ = perform Io.open(Path.from_string("synthetic.txt"), IoOpenMode.Read)
   42
 }
@@ -3532,7 +3503,7 @@ fn main() -> Int !{$EFFECTS} {
     let handled_open = r#"
 use std.path as Path
 @pure
-fn main() -> Int !{} =
+fn main() -> int !{} =
   handle (perform Io.open(Path.from_string("synthetic.txt"), IoOpenMode.Read)) with handler Io {
     operation open(path, mode, _) { $HANDLER }
     operation read(_, _, _) { 1 }
@@ -3544,7 +3515,7 @@ fn main() -> Int !{} =
   }
 "#;
     let direct_log = r#"
-fn main() -> Int !{audit} {
+fn main() -> int !{audit} {
   let event: IoLogEvent = {
     operation: "test", path: None, bytes: None, capability: None,
     severity: LogLevel.Info, message: None,
@@ -3964,15 +3935,15 @@ fn architecture_check_distinguishes_pending_searches_from_confirmed_violations()
     let write = |name: &str, text: &str| std::fs::write(root.path().join(name), text).unwrap();
     write(
         "app.reml",
-        "module App.Main\nuse package.Domain.Model as Model\nfn main() -> Int = 0\n",
+        "module App.Main\nuse package.Domain.Model as Model\nfn main() -> int = 0\n",
     );
     write(
         "domain.reml",
-        "module Domain.Model\nfn answer() -> Int = 42\n",
+        "module Domain.Model\nfn answer() -> int = 42\n",
     );
     write(
         "broken.reml",
-        "module App.Broken\nuse package.\nfn main() -> Int = 0\n",
+        "module App.Broken\nuse package.\nfn main() -> int = 0\n",
     );
     let check = || {
         let output = run(&[
@@ -4014,7 +3985,7 @@ fn architecture_check_distinguishes_pending_searches_from_confirmed_violations()
 
     write(
         "broken.reml",
-        "module App.Broken\nuse package.Missing.Target as Missing\nfn main() -> Int = 0\n",
+        "module App.Broken\nuse package.Missing.Target as Missing\nfn main() -> int = 0\n",
     );
     let (_, searched) = check();
     assert_eq!(searched["graph_status"], "complete");
@@ -4026,7 +3997,7 @@ fn architecture_check_distinguishes_pending_searches_from_confirmed_violations()
         "{searched}"
     );
 
-    write("app.reml", "module App.Main\nfn main() -> Int = 0\n");
+    write("app.reml", "module App.Main\nfn main() -> int = 0\n");
     let large = " ".repeat(512 * 1024 + 1);
     write("skipped.reml", &large);
     let (status, incomplete) = check();
@@ -4059,7 +4030,7 @@ fn architecture_check_distinguishes_pending_searches_from_confirmed_violations()
     std::fs::create_dir_all(&deep).unwrap();
     std::fs::write(
         deep.join("target.reml"),
-        "module Missing.Target\nfn main() -> Int = 0\n",
+        "module Missing.Target\nfn main() -> int = 0\n",
     )
     .unwrap();
     let (status, limited) = check();
@@ -4120,7 +4091,7 @@ fn bounded_measurement_excludes_warmup_and_checks_oracle() {
     let directory = tempfile::tempdir().expect("temp directory");
     let tool = fake_internal_tool(directory.path());
     let source = directory.path().join("pass.reml");
-    std::fs::write(&source, "fn main() -> Int { 0 }").expect("source");
+    std::fs::write(&source, "fn main() -> int { 0 }").expect("source");
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args([
             "measure",
@@ -4254,7 +4225,7 @@ fn inline_source_cli_enforces_exclusive_input_contract() {
         "--engine",
         "mir",
         "-c",
-        "fn main() -> Int { 0 }",
+        "fn main() -> int { 0 }",
         "--",
         "arg1",
         "-c",
@@ -4283,7 +4254,7 @@ fn inline_source_temporary_is_removed_on_post_prepare_usage_failure() {
             "--allow-jit-symbol",
             "puts",
             "-c",
-            "fn main() -> Int { 0 }",
+            "fn main() -> int { 0 }",
         ])
         .env("TMPDIR", temporary_root.path())
         .output()
@@ -4336,7 +4307,7 @@ fn engine_inspection_distinguishes_jit_unavailability_causes() {
         );
         let directory = tempfile::tempdir().expect("temp directory");
         let source = directory.path().join("main.reml");
-        std::fs::write(&source, "fn main() -> Int { 0 }").expect("source");
+        std::fs::write(&source, "fn main() -> int { 0 }").expect("source");
         let run_output = run(&[
             "run",
             "--engine",
@@ -4382,7 +4353,7 @@ fn default_native_run_records_the_selection_before_rejecting_a_missing_tool() {
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args(["run", "--outcome-contract-version", "2", "--outcome"])
         .arg(&outcome_path)
-        .args(["-c", "fn main() -> Int64 { 42 }"])
+        .args(["-c", "fn main() -> i64 { 42 }"])
         .env("TMPDIR", directory.path())
         .env("REML_LLC", directory.path().join("missing-llc"))
         .output()
@@ -4461,7 +4432,7 @@ fn wasm_conflicts_and_missing_tools_are_distinct_in_inspect_and_run() {
             cli.args(["--entry", entry]);
         }
         let output = cli
-            .args(["-c", "fn main() -> Int64 { 42 }"])
+            .args(["-c", "fn main() -> i64 { 42 }"])
             .output()
             .unwrap();
         assert_eq!(output.status.code(), Some(status));
@@ -4490,7 +4461,7 @@ fn outcome_v2_preserves_target_host_and_source_identity() {
     let tool = fake_internal_tool(directory.path());
     let source = directory.path().join("pass.reml");
     let outcome = directory.path().join("outcome-v2.json");
-    std::fs::write(&source, "fn main() -> Int { 0 }").expect("source");
+    std::fs::write(&source, "fn main() -> int { 0 }").expect("source");
 
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args([
@@ -4816,7 +4787,7 @@ fn wasm_observe_builds_event_through_a_function_value() {
         "--code",
         r#"
 use std.observability.log as Log
-fn verify(make: (LogLevel, Str) -> Result<LogEvent, LogError>, text: Str) -> Int64 {
+fn verify(make: (LogLevel, string) -> Result<LogEvent, LogError>, text: string) -> i64 {
   match make(LogLevel.Warn, text) {
     | Ok(value) -> match Log.event(value.level, value.message) {
       | Ok(copy) -> match Log.emit(copy) {
@@ -4828,7 +4799,7 @@ fn verify(make: (LogLevel, Str) -> Result<LogEvent, LogError>, text: Str) -> Int
     | Err(_) -> 8
   }
 }
-fn main() -> Int64 = verify(Log.event, "fixture")
+fn main() -> i64 = verify(Log.event, "fixture")
 "#,
     ]);
     assert_eq!(output.status.code(), Some(42), "{:?}", output);
@@ -4849,11 +4820,11 @@ fn wasm_observe_converts_builder_arguments_through_function_values() {
         r#"
 use std.observability.log as Log
 fn verify(
-  field: (LogEvent, Str, UInt) -> Result<LogEvent, LogError>,
-  error: (LogEvent, Str) -> Result<LogEvent, LogError>,
+  field: (LogEvent, string, uint) -> Result<LogEvent, LogError>,
+  error: (LogEvent, string) -> Result<LogEvent, LogError>,
   event: LogEvent
-) -> Int64 {
-  let maximum: UInt = 18446744073709551615
+) -> i64 {
+  let maximum: uint = 18446744073709551615
   match field(event, "count", maximum) {
     | Ok(with_field) -> match error(with_field, "診断") {
       | Ok(with_error) -> match with_error.diagnostic {
@@ -4868,7 +4839,7 @@ fn verify(
     | Err(_) -> 10
   }
 }
-fn main() -> Int64 = match Log.event(LogLevel.Info, "fixture") {
+fn main() -> i64 = match Log.event(LogLevel.Info, "fixture") {
   | Ok(event) -> verify(Log.field, Log.error, event)
   | Err(_) -> 11
 }
@@ -4896,10 +4867,10 @@ impl LogValue<Entry> for Entry {
   fn to_log_value(self: Entry) -> Result<Json, LogError> =
     Err(LogError.InvalidField("fixture.rejected"))
 }
-fn add<T>(event: LogEvent, entry: T) -> Result<LogEvent, LogError> where LogValue<T> {
+fn add<T>(event: LogEvent, entry: T) -> Result<LogEvent, LogError> where T: LogValue {
   Log.field(event, "key", entry)
 }
-fn main() -> Int64 = match Log.event(LogLevel.Info, "fixture") {
+fn main() -> i64 = match Log.event(LogLevel.Info, "fixture") {
   | Ok(event) -> match add(event, true) {
     | Ok(with_flag) -> match add(with_flag, Entry.RejectedValue) {
       | Ok(_) -> 5
@@ -5129,8 +5100,8 @@ fn test_runner_executes_main_and_reports_truthful_counts() {
     let tool = fake_internal_tool(directory.path());
     let pass = directory.path().join("pass.reml");
     let exit_seven = directory.path().join("exit-seven.reml");
-    std::fs::write(&pass, "fn main() -> Int { 0 }").expect("pass source");
-    std::fs::write(&exit_seven, "fn main() -> Int { 7 }").expect("failure source");
+    std::fs::write(&pass, "fn main() -> int { 0 }").expect("pass source");
+    std::fs::write(&exit_seven, "fn main() -> int { 7 }").expect("failure source");
 
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args([
@@ -5176,8 +5147,8 @@ fn test_runner_separates_engine_contract_and_capability_policy() {
     let tool = fake_internal_tool(directory.path());
     let engine_error = directory.path().join("engine-error.reml");
     let capability_denied = directory.path().join("capability-denied.reml");
-    std::fs::write(&engine_error, "fn main() -> Int { 0 }").expect("engine source");
-    std::fs::write(&capability_denied, "fn main() -> Int { 0 }").expect("capability source");
+    std::fs::write(&engine_error, "fn main() -> int { 0 }").expect("engine source");
+    std::fs::write(&capability_denied, "fn main() -> int { 0 }").expect("capability source");
 
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args([
@@ -5211,8 +5182,8 @@ fn compat_mir_events_keep_v1_shape_and_preserve_report_details() {
         temp.path().join("compat.reml"),
         r#"
 use std.tools.test as Test
-fn render(value: Str) -> Str = value
-fn main() -> Int {
+fn render(value: string) -> string = value
+fn main() -> int {
     let result = Test.table_test([{ input: "a", expected: "a" }], render)
     match result with
         | Ok(_) -> 0
@@ -5276,7 +5247,7 @@ fn test_runner_reports_named_assertion_operation_and_reproduction_identity() {
     let source = directory.path().join("check-pass.reml");
     std::fs::write(
         &source,
-        "fn main() -> Bool { Test.check(true, case = \"named-check\") }",
+        "fn main() -> bool { Test.check(true, case = \"named-check\") }",
     )
     .expect("check source");
 
@@ -5989,21 +5960,21 @@ fn mir_resumes_a_source_generator_through_an_outer_handler() {
 @effect_stage("experimental")
 @effect_realm("local")
 effect Counter : state {
-  operation next : Unit -> Int64
+  operation next : Unit -> i64
 }
 
-fn values() -> Generator<Int64> {
+fn values() -> Generator<i64> {
   yield 1
   let value = perform Counter::next(())
   yield value
 }
 
-fn evaluate() -> Int64 {
+fn evaluate() -> i64 {
   let iter = values() |> std.collections.iter.from_generator
-  iter |> std.collections.iter.fold(0, |acc: Int64, value: Int64| { acc + value })
+  iter |> std.collections.iter.fold(0, fn(acc: i64, value: i64) { acc + value })
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   handle evaluate() with
     handler Counter {
       operation next(resume) { resume(41) }
@@ -6032,17 +6003,17 @@ fn mir_resumes_a_handler_after_the_target_return_and_cleanup() {
 @effect_stage("experimental")
 @effect_realm("local")
 effect Counter : state {
-  operation next : Unit -> Int64
+  operation next : Unit -> i64
 }
 
-fn evaluate() -> Int64 {
+fn evaluate() -> i64 {
   defer println("cleanup")
   let value = perform Counter::next(())
   println("target")
   value + 1
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   handle evaluate() with
     handler Counter {
       operation next(resume) {
@@ -6206,10 +6177,10 @@ fn effect_abandon_runs_registered_defers_once_in_both_engines() {
 @effect_stage("experimental")
 @effect_realm("local")
 effect Counter : state {
-  operation next : Unit -> Int64
+  operation next : Unit -> i64
 }
 
-fn inner() -> Int64 {
+fn inner() -> i64 {
   var message = "initial"
   defer println("registered-first")
   defer println(message)
@@ -6219,12 +6190,12 @@ fn inner() -> Int64 {
   value + 1
 }
 
-fn outer() -> Int64 {
+fn outer() -> i64 {
   defer println("outer")
   inner() + 1
 }
 
-fn evaluate(should_resume: Bool) -> Int64 =
+fn evaluate(should_resume: bool) -> i64 =
   handle outer() with
     handler Counter {
       operation next(resume) {
@@ -6234,7 +6205,7 @@ fn evaluate(should_resume: Bool) -> Int64 =
       return value { value }
     }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   defer println("main")
   let _ = evaluate(true)
   evaluate(false)
@@ -6268,15 +6239,15 @@ fn effect_abandon_delivers_the_result_to_the_waiting_operation_clause() {
     let source = r#"
 @effect_stage("experimental")
 @effect_realm("local")
-effect Counter : state { operation next : Bool -> Int64 }
+effect Counter : state { operation next : bool -> i64 }
 
-fn evaluate() -> Int64 {
+fn evaluate() -> i64 {
   defer println("target")
   let _ = perform Counter::next(true)
   perform Counter::next(false)
 }
 
-fn main() -> Int64 =
+fn main() -> i64 =
   handle evaluate() with
     handler Counter {
       operation next(keep_going, resume) {
@@ -6316,18 +6287,18 @@ fn effect_abandon_unwinds_a_waiting_inner_operation_before_the_outer_target() {
     let source = r#"
 @effect_stage("experimental")
 @effect_realm("local")
-effect Outer : state { operation next : Bool -> Int64 }
+effect Outer : state { operation next : bool -> i64 }
 @effect_stage("experimental")
 @effect_realm("local")
-effect Inner : state { operation next : Unit -> Int64 }
+effect Inner : state { operation next : Unit -> i64 }
 
-fn leaf() -> Int64 {
+fn leaf() -> i64 {
   defer println("inner-target")
   let _ = perform Inner::next(())
   perform Outer::next(false)
 }
 
-fn run_inner() -> Int64 =
+fn run_inner() -> i64 =
   handle leaf() with
     handler Inner {
       operation next(resume) {
@@ -6339,13 +6310,13 @@ fn run_inner() -> Int64 =
       return value { value }
     }
 
-fn outer_target() -> Int64 {
+fn outer_target() -> i64 {
   defer println("outer-target")
   let _ = perform Outer::next(true)
   run_inner()
 }
 
-fn main() -> Int64 =
+fn main() -> i64 =
   handle outer_target() with
     handler Outer {
       operation next(keep_going, resume) {
@@ -6511,10 +6482,10 @@ fn public_cli_links_and_runs_dependency_impl_body_in_mir_and_aot() {
     std::fs::write(
         &dependency_source,
         r#"module Packages.External
-pub trait External<T> { fn run(value: T) -> Int64; }
-fn dependency_answer() -> Int64 { 42 }
+pub trait External<T> { fn run(value: T) -> i64; }
+fn dependency_answer() -> i64 { 42 }
 impl<T> External<T> for T {
-  fn run(value: T) -> Int64 = dependency_answer()
+  fn run(value: T) -> i64 = dependency_answer()
 }
 "#,
     )
@@ -6593,7 +6564,7 @@ impl<T> External<T> for T {
         &root_source,
         r#"module Packages.Consumer
 use package(External).Packages.External.External as DependencyTrait
-fn main() -> Int64 { DependencyTrait.run(0) }
+fn main() -> i64 { DependencyTrait.run(0) }
 "#,
     )
     .expect("write consumer source");
@@ -6837,7 +6808,7 @@ fn public_cli_uses_import_aliases_for_same_named_package_traits() {
     let source = temp.path().join("consumer.reml");
     std::fs::write(
         &source,
-        "module Packages.Consumer\nuse package(Left).Packages.left.Same as LeftTrait\nuse package(Right).Packages.right.Same as RightTrait\nfn main() -> Int64 { LeftTrait.run(0) + RightTrait.run(0) }\n",
+        "module Packages.Consumer\nuse package(Left).Packages.left.Same as LeftTrait\nuse package(Right).Packages.right.Same as RightTrait\nfn main() -> i64 { LeftTrait.run(0) + RightTrait.run(0) }\n",
     )
     .expect("write alias consumer");
 
@@ -6869,7 +6840,7 @@ fn public_cli_uses_import_aliases_for_same_named_package_traits() {
 
     std::fs::write(
         &source,
-        "module Packages.Consumer\nfn main() -> Int64 { Same.run(0) }\n",
+        "module Packages.Consumer\nfn main() -> i64 { Same.run(0) }\n",
     )
     .expect("write ambiguous consumer");
     let rejected = run(&[
@@ -6979,27 +6950,27 @@ fn close(connection: Connection) -> Result<(), DbError> {
   Db.close(connection)
 }
 
-fn prepare<C: DbSession>(connection: &mut C, sql: Str) -> Result<Statement, DbError> {
+fn prepare<C: DbSession>(connection: &write C, sql: string) -> Result<Statement, DbError> {
   Db.query.prepare(connection, sql)
 }
 
-fn execute<C: DbSession>(connection: &mut C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> {
+fn execute<C: DbSession>(connection: &write C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> {
   Db.query.execute(connection, statement, deadline)
 }
 
-fn query<C: DbSession>(connection: &mut C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> {
+fn query<C: DbSession>(connection: &write C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> {
   Db.query.query(connection, statement, options)
 }
 
-fn next(rows: &mut RowStream) -> Result<Option<Row>, DbError> {
+fn next(rows: &write RowStream) -> Result<Option<Row>, DbError> {
   Db.query.next(rows)
 }
 
-fn get(row: Row, column: Column) -> Result<Str, DbError> {
+fn get(row: Row, column: Column) -> Result<string, DbError> {
   Db.query.get(row, column)
 }
 
-fn decode(row: Row) -> Result<Str, DbError> {
+fn decode(row: Row) -> Result<string, DbError> {
   Db.query.decode(row)
 }
 
@@ -7011,7 +6982,7 @@ fn release(connection: PooledConnection) -> Result<(), DbError> {
   Db.release(connection)
 }
 
-fn begin(connection: &mut Connection, options: TransactionOptions) -> Result<Transaction, DbError> {
+fn begin(connection: &write Connection, options: TransactionOptions) -> Result<Transaction, DbError> {
   Db.transaction.begin(connection, options)
 }
 
@@ -7023,15 +6994,15 @@ fn rollback(transaction: Transaction) -> Result<(), DbError> {
   Db.transaction.rollback(transaction)
 }
 
-fn savepoint(transaction: &mut Transaction, name: Str) -> Result<Savepoint, DbError> {
+fn savepoint(transaction: &write Transaction, name: string) -> Result<Savepoint, DbError> {
   Db.transaction.savepoint(transaction, name)
 }
 
-fn rollback_to(transaction: &mut Transaction, savepoint: Savepoint) -> Result<(), DbError> {
+fn rollback_to(transaction: &write Transaction, savepoint: Savepoint) -> Result<(), DbError> {
   Db.transaction.rollback_to(transaction, savepoint)
 }
 
-fn transact(connection: &mut Connection, options: TransactionOptions) -> Result<Int, DbError> {
+fn transact(connection: &write Connection, options: TransactionOptions) -> Result<int, DbError> {
   Db.transaction.with_transaction(connection, options, |_transaction| Ok(1))
 }
 
@@ -7051,15 +7022,15 @@ fn migration_verify<T>(old_data: T, new_data: T, schema: Schema<T>) -> Result<()
   Db.migration.verify_migration(old_data, new_data, schema)
 }
 
-fn migration_summary(diff: ChangeSet, format: OutputFormat) -> Str {
+fn migration_summary(diff: ChangeSet, format: OutputFormat) -> string {
   Db.migration.render_summary(diff, format)
 }
 
-fn migration_table(diff: ChangeSet) -> Table<Str, Json> {
+fn migration_table(diff: ChangeSet) -> Table<string, Json> {
   Db.migration.diff_to_table(diff)
 }
 
-fn main() -> Int64 { 0 }
+fn main() -> i64 { 0 }
 "#,
     )
     .expect("write consumer");
@@ -7232,15 +7203,15 @@ use package(Official0).official.archive as Archive
 use package(Official1).official.encode.mime as Mime
 
 fn close(reader: ArchiveReader) -> Result<(), ArchiveError> { Archive.close(reader) }
-fn compress<R: Reader, W: Writer>(format: Compression, reader: &mut R, writer: &mut W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> { Archive.compress(format, reader, writer, limits) }
-fn create<W: Writer>(format: ArchiveFormat, writer: &mut W, entries: Iter<ArchiveEntry>, options: CreateOptions) -> Result<(), ArchiveError> { Archive.create(format, writer, entries, options) }
-fn decompress<R: Reader, W: Writer>(format: Compression, reader: &mut R, writer: &mut W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> { Archive.decompress(format, reader, writer, limits) }
-fn entries(reader: &mut ArchiveReader) -> Iter<Result<ArchiveEntryInfo, ArchiveError>> { Archive.entries(reader) }
-fn extract(reader: &mut ArchiveReader, destination: Path, policy: ExtractPolicy) -> Result<ExtractReport, ArchiveError> { Archive.extract(reader, destination, policy) }
+fn compress<R: Reader, W: Writer>(format: Compression, reader: &write R, writer: &write W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> { Archive.compress(format, reader, writer, limits) }
+fn create<W: Writer>(format: ArchiveFormat, writer: &write W, entries: Iter<ArchiveEntry>, options: CreateOptions) -> Result<(), ArchiveError> { Archive.create(format, writer, entries, options) }
+fn decompress<R: Reader, W: Writer>(format: Compression, reader: &write R, writer: &write W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> { Archive.decompress(format, reader, writer, limits) }
+fn entries(reader: &write ArchiveReader) -> Iter<Result<ArchiveEntryInfo, ArchiveError>> { Archive.entries(reader) }
+fn extract(reader: &write ArchiveReader, destination: Path, policy: ExtractPolicy) -> Result<ExtractReport, ArchiveError> { Archive.extract(reader, destination, policy) }
 fn open<R: Reader>(format: ArchiveFormat, reader: R, limits: ArchiveLimits) -> Result<ArchiveReader, ArchiveError> { Archive.open(format, reader, limits) }
-fn finish<W: Writer>(writer: MultipartWriter, output: &mut W) -> Result<(), MimeError> { Mime.finish(writer, output) }
+fn finish<W: Writer>(writer: MultipartWriter, output: &write W) -> Result<(), MimeError> { Mime.finish(writer, output) }
 
-fn main() -> Int64 { 0 }
+fn main() -> i64 { 0 }
 "#,
     )
     .expect("write consumer");
@@ -7319,7 +7290,7 @@ fn profile_host_resolved_artifact_reaches_aot_without_core_registration() {
     let consumer = temp.path().join("consumer.reml");
     std::fs::write(
         &package_source,
-        "module Profile.Host\npub trait HostMessage {}\nimpl HostMessage for Int {}\n",
+        "module Profile.Host\npub trait HostMessage {}\nimpl HostMessage for int {}\n",
     )
     .expect("write profile host source");
     let identity = PackageIdentity {
@@ -7379,16 +7350,16 @@ fn manifest() -> CapabilityManifest { HostProfile.capability.manifest() }
 fn require_capability(manifest: CapabilityManifest, id: CapabilityId, limits: ResourceLimitSet) -> CapabilityManifest { HostProfile.capability.require(manifest, id, limits) }
 fn instantiate(manifest: CapabilityManifest) -> Result<Host, HostError> { HostProfile.capability.instantiate(manifest) }
 fn query(host: Host, id: CapabilityId) -> CapabilityStatus { HostProfile.capability.query(host, id) }
-fn request(host: &mut Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> { HostProfile.capability.request(host, id) }
-fn revoke(host: &mut Host, grant: CapabilityGrant) -> Result<(), HostError> { HostProfile.capability.revoke(host, grant) }
+fn request(host: &write Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> { HostProfile.capability.request(host, id) }
+fn revoke(host: &write Host, grant: CapabilityGrant) -> Result<(), HostError> { HostProfile.capability.revoke(host, grant) }
 fn shutdown(host: Host) -> Result<(), HostError> { HostProfile.capability.shutdown(host) }
 fn create_loop(options: EventLoopOptions) -> EventLoop { HostProfile.event.create_loop(options) }
-fn post(event_loop: &mut EventLoop, message: Int) -> Result<(), HostError> { HostProfile.event.post(event_loop, message) }
-fn receive(event_loop: &mut EventLoop, cancellation: Cancellation) -> Result<Int, HostError> { HostProfile.event.receive(event_loop, cancellation) }
-fn suspend(event_loop: &mut EventLoop) -> Result<SuspendToken, HostError> { HostProfile.event.suspend(event_loop) }
-fn resume(event_loop: &mut EventLoop, token: SuspendToken) -> Result<(), HostError> { HostProfile.event.resume(event_loop, token) }
+fn post(event_loop: &write EventLoop, message: int) -> Result<(), HostError> { HostProfile.event.post(event_loop, message) }
+fn receive(event_loop: &write EventLoop, cancellation: Cancellation) -> Result<int, HostError> { HostProfile.event.receive(event_loop, cancellation) }
+fn suspend(event_loop: &write EventLoop) -> Result<SuspendToken, HostError> { HostProfile.event.suspend(event_loop) }
+fn resume(event_loop: &write EventLoop, token: SuspendToken) -> Result<(), HostError> { HostProfile.event.resume(event_loop, token) }
 fn terminate(event_loop: EventLoop, deadline: Deadline) -> Result<(), HostError> { HostProfile.event.terminate(event_loop, deadline) }
-fn main() -> Int64 {
+fn main() -> i64 {
   let manifest = HostProfile.capability.manifest()
   let _host = HostProfile.capability.instantiate(manifest)
   0
@@ -7442,7 +7413,7 @@ fn profile_platform_resolved_artifact_reaches_darwin_aot_without_core_registrati
     let consumer = temp.path().join("consumer.reml");
     std::fs::write(
         &package_source,
-        "module Profile.Platform\npub trait PlatformHandle {}\npub trait PortableAdapter<T> {}\nimpl PlatformHandle for Int {}\nimpl PortableAdapter<Int> for Int {}\n",
+        "module Profile.Platform\npub trait PlatformHandle {}\npub trait PortableAdapter<T> {}\nimpl PlatformHandle for int {}\nimpl PortableAdapter<int> for int {}\n",
     )
     .expect("write profile platform source");
     let identity = PackageIdentity {
@@ -7500,7 +7471,7 @@ use package(PlatformProfile).std.platform as Platform
 
 fn capability(id: CapabilityId) -> CapabilityStatus { Platform.capability(id) }
 fn require_capability(id: CapabilityId) -> Result<CapabilityInfo, AvailabilityError> { Platform.require(id) }
-fn main() -> Int64 { 0 }
+fn main() -> i64 { 0 }
 "#,
     )
     .expect("write consumer");
@@ -7608,19 +7579,19 @@ use package(NetProfile).profile.net as Net
 
 fn profile_local_bind(name: LocalSocketName) -> Result<LocalListener, NetError> { Net.local.bind(name) }
 fn profile_local_connect(name: LocalSocketName, deadline: Option<Deadline>) -> Result<LocalStream, NetError> { Net.local.connect(name, deadline) }
-fn profile_tcp_accept(listener: &mut TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> { Net.tcp.accept(listener, cancellation) }
+fn profile_tcp_accept(listener: &write TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> { Net.tcp.accept(listener, cancellation) }
 fn profile_tcp_bind(address: SocketAddress, options: ListenOptions) -> Result<TcpListener, NetError> { Net.tcp.bind(address, options) }
 fn profile_tcp_close(stream: &TcpStream) -> Result<(), NetError> { Net.tcp.close(stream) }
 fn profile_tcp_connect(address: SocketAddress, options: ConnectOptions) -> Result<TcpStream, NetError> { Net.tcp.connect(address, options) }
-fn profile_tcp_read(stream: &mut TcpStream, max_bytes: UInt, cancellation: Cancellation) -> Result<Bytes, NetError> { Net.tcp.read(stream, max_bytes, cancellation) }
-fn profile_tcp_shutdown(stream: &mut TcpStream, direction: ShutdownDirection) -> Result<(), NetError> { Net.tcp.shutdown(stream, direction) }
-fn profile_tcp_write(stream: &mut TcpStream, bytes: Bytes, cancellation: Cancellation) -> Result<UInt, NetError> { Net.tcp.write(stream, bytes, cancellation) }
+fn profile_tcp_read(stream: &write TcpStream, max_bytes: uint, cancellation: Cancellation) -> Result<bytes, NetError> { Net.tcp.read(stream, max_bytes, cancellation) }
+fn profile_tcp_shutdown(stream: &write TcpStream, direction: ShutdownDirection) -> Result<(), NetError> { Net.tcp.shutdown(stream, direction) }
+fn profile_tcp_write(stream: &write TcpStream, bytes: bytes, cancellation: Cancellation) -> Result<uint, NetError> { Net.tcp.write(stream, bytes, cancellation) }
 fn profile_udp_bind(address: SocketAddress, options: UdpOptions) -> Result<UdpSocket, NetError> { Net.udp.bind(address, options) }
 fn profile_udp_close(socket: &UdpSocket) -> Result<(), NetError> { Net.udp.close(socket) }
-fn profile_udp_receive(socket: &mut UdpSocket, limit: UInt, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<Datagram, NetError> { Net.udp.receive_from(socket, limit, deadline, cancellation) }
-fn profile_udp_send(socket: &mut UdpSocket, bytes: Bytes, peer: SocketAddress, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<UInt, NetError> { Net.udp.send_to(socket, bytes, peer, deadline, cancellation) }
+fn profile_udp_receive(socket: &write UdpSocket, limit: uint, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<Datagram, NetError> { Net.udp.receive_from(socket, limit, deadline, cancellation) }
+fn profile_udp_send(socket: &write UdpSocket, bytes: bytes, peer: SocketAddress, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<uint, NetError> { Net.udp.send_to(socket, bytes, peer, deadline, cancellation) }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let name = LocalSocketName { value: "/tmp/reml-profile-net-aot.sock" }
   let _result = Net.local.bind(name)
   0
@@ -7735,30 +7706,30 @@ use package(ServiceProfile).profile.service.supervisor as SupervisorApi
 fn profile_close(server: Server) -> Result<(), ServiceError> { Http.close(server) }
 fn profile_json<T: JsonEncode>(status: ResponseStatus, value: T) -> Result<Response, ServiceError> { Http.json(status, value) }
 fn profile_listen(address: SocketAddress, options: ServerOptions) -> Result<Server, ServiceError> { Http.listen(address, options) }
-fn profile_read_body(request: &mut Request, limit: UInt) -> Result<Bytes, ServiceError> { Http.read_body(request, limit) }
-fn profile_route(router: Router, method: HttpMethod, pattern: Str, callback: (Request) -> Result<Response, ServiceError>) -> Result<Router, ServiceError> { Http.route(router, method, pattern, callback) }
+fn profile_read_body(request: &write Request, limit: uint) -> Result<bytes, ServiceError> { Http.read_body(request, limit) }
+fn profile_route(router: Router, method: HttpMethod, pattern: string, callback: (Request) -> Result<Response, ServiceError>) -> Result<Router, ServiceError> { Http.route(router, method, pattern, callback) }
 fn profile_router() -> Router { Http.router() }
 fn profile_serve(server: Server, router: Router, shutdown: Shutdown) -> Result<ServeReport, ServiceError> { Http.serve(server, router, shutdown) }
-fn profile_text(status: ResponseStatus, value: Str) -> Response { Http.text(status, value) }
+fn profile_text(status: ResponseStatus, value: string) -> Response { Http.text(status, value) }
 fn profile_controller(options: ShutdownOptions) -> Result<ShutdownController, LifecycleError> { Lifecycle.controller(options) }
-fn profile_mark_ready(controller: &mut ShutdownController) -> Result<(), LifecycleError> { Lifecycle.mark_ready(controller) }
+fn profile_mark_ready(controller: &write ShutdownController) -> Result<(), LifecycleError> { Lifecycle.mark_ready(controller) }
 fn profile_readiness(controller: ShutdownController) -> Readiness { Lifecycle.readiness(controller) }
-fn profile_request_shutdown(controller: &mut ShutdownController, reason: ShutdownReason) -> Result<(), LifecycleError> { Lifecycle.request_shutdown(controller, reason) }
-fn profile_begin_drain(controller: &mut ShutdownController, deadline: Deadline) -> Result<(), LifecycleError> { Lifecycle.begin_drain(controller, deadline) }
+fn profile_request_shutdown(controller: &write ShutdownController, reason: ShutdownReason) -> Result<(), LifecycleError> { Lifecycle.request_shutdown(controller, reason) }
+fn profile_begin_drain(controller: &write ShutdownController, deadline: Deadline) -> Result<(), LifecycleError> { Lifecycle.begin_drain(controller, deadline) }
 fn profile_await_stopped(controller: ShutdownController) -> Result<ShutdownReport, LifecycleError> { Lifecycle.await_stopped(controller) }
-fn profile_child(name: Str, start: () -> Result<Worker, WorkerError>) -> Result<ChildSpec, LifecycleError> { SupervisorApi.child(name, start) }
+fn profile_child(name: string, start: () -> Result<Worker, WorkerError>) -> Result<ChildSpec, LifecycleError> { SupervisorApi.child(name, start) }
 fn profile_events(supervisor: Supervisor) -> AsyncStream<SupervisorEvent> { SupervisorApi.events(supervisor) }
 fn profile_restart(child: ChildSpec, strategy: RestartStrategy) -> ChildSpec { SupervisorApi.restart(child, strategy) }
 fn profile_supervisor(options: SupervisorOptions) -> Result<Supervisor, SupervisorError> { SupervisorApi.supervisor(options) }
-fn profile_start_child(supervisor: &mut Supervisor, child: ChildSpec) -> Result<ChildId, SupervisorError> { SupervisorApi.start_child(supervisor, child) }
+fn profile_start_child(supervisor: &write Supervisor, child: ChildSpec) -> Result<ChildId, SupervisorError> { SupervisorApi.start_child(supervisor, child) }
 fn profile_status(supervisor: Supervisor, child: ChildId) -> Result<ChildStatus, SupervisorError> { SupervisorApi.status(supervisor, child) }
-fn profile_stop_child(supervisor: &mut Supervisor, child: ChildId, deadline: Deadline) -> Result<(), SupervisorError> { SupervisorApi.stop_child(supervisor, child, deadline) }
+fn profile_stop_child(supervisor: &write Supervisor, child: ChildId, deadline: Deadline) -> Result<(), SupervisorError> { SupervisorApi.stop_child(supervisor, child, deadline) }
 fn profile_supervisor_shutdown(supervisor: Supervisor, deadline: Deadline) -> Result<SupervisorReport, SupervisorError> { SupervisorApi.shutdown(supervisor, deadline) }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let _router = Http.router()
   let _response = Http.text(ResponseStatus.Ok, "ok")
-  let options = { max_children: 1 as UInt, event_capacity: 2 as UInt, restart_limit: 0 as UInt, max_backoff_ms: 1 as UInt }
+  let options = { max_children: 1 as uint, event_capacity: 2 as uint, restart_limit: 0 as uint, max_backoff_ms: 1 as uint }
   match SupervisorApi.supervisor(options) with
   | Err(_) -> 1
   | Ok(supervisor) -> {
@@ -7817,7 +7788,7 @@ fn profile_web_resolved_artifact_links_all_wrappers_and_runs_clone() {
     let consumer = temp.path().join("consumer.reml");
     std::fs::write(
         &package_source,
-        "module Profile.Web\npub trait StructuredClone {}\nimpl StructuredClone for Int {}\n",
+        "module Profile.Web\npub trait StructuredClone {}\nimpl StructuredClone for int {}\n",
     )
     .expect("write profile web source");
     let identity = PackageIdentity {
@@ -7873,15 +7844,15 @@ fn profile_web_resolved_artifact_links_all_wrappers_and_runs_clone() {
         r#"module Profiles.WebConsumer
 use package(WebProfile).profile.web as Web
 
-fn abort(controller: AbortController, reason: Str) -> () { Web.abort(controller, reason) }
-fn body_stream(response: WebResponse) -> AsyncStream<Bytes> { Web.body_stream(response) }
-fn clone_value(value: Int, limits: CloneLimits) -> Result<Int, WebError> { Web.clone(value, limits) }
+fn abort(controller: AbortController, reason: string) -> () { Web.abort(controller, reason) }
+fn body_stream(response: WebResponse) -> AsyncStream<bytes> { Web.body_stream(response) }
+fn clone_value(value: int, limits: CloneLimits) -> Result<int, WebError> { Web.clone(value, limits) }
 fn fetch(request: WebRequest, options: FetchOptions) -> Result<WebResponse, WebError> { Web.fetch(request, options) }
-fn load(storage: WebStorage, key: Str) -> Result<Option<Int>, WebError> { Web.load(storage, key) }
-fn parse_url(text: Str, base: Option<Url>) -> Result<Url, UrlError> { Web.parse_url(text, base) }
-fn storage(namespace: Str) -> Result<WebStorage, WebError> { Web.storage(namespace) }
-fn store(storage: WebStorage, key: Str, value: Int) -> Result<(), WebError> { Web.store(storage, key, value) }
-fn main() -> Int64 {
+fn load(storage: WebStorage, key: string) -> Result<Option<int>, WebError> { Web.load(storage, key) }
+fn parse_url(text: string, base: Option<Url>) -> Result<Url, UrlError> { Web.parse_url(text, base) }
+fn storage(namespace: string) -> Result<WebStorage, WebError> { Web.storage(namespace) }
+fn store(storage: WebStorage, key: string, value: int) -> Result<(), WebError> { Web.store(storage, key, value) }
+fn main() -> i64 {
   let limits: CloneLimits = { max_depth: 4, max_bytes: 64, max_items: 8 }
   match Web.clone(42, limits) with
   | Ok(_) -> match Web.parse_url("https://example.com/a", None) with

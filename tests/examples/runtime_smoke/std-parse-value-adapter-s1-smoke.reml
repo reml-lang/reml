@@ -2,7 +2,7 @@ module Runtime.Smoke.StdParseValueAdapterS1
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let span = Parse.span(1, 2, 3, 4, 5, 6)
   let span_ok = span.start.byte == 1
     && span.start.line == 2

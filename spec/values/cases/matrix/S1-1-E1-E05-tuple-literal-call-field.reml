@@ -2,11 +2,11 @@ module Spec.Matrix.S1_1.E1.TupleLiteralCallField
 
 use std.errors
 
-type Point = { x: Int64, y: Int64 }
+type Point = { x: i64, y: i64 }
 
-fn id(value: Int64) -> Int64 = value
+fn id(value: i64) -> i64 = value
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let point = Point { x: 1, y: 2 }
   let pair = (id(10), point.x)
   let _ = pair.0

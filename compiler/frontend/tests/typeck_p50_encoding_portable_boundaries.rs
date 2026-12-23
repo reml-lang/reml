@@ -20,12 +20,12 @@ use std.encode.base64 as Base64
 use std.encode.binary as Binary
 use std.encode.csv as Csv
 
-fn decode(text: Str, options: Base64Options) -> Result<Bytes, DecodeError> { Base64.decode(text, options) }
-fn encode(bytes: Bytes, options: Base64Options) -> Str { Base64.encode(bytes, options) }
+fn decode(text: string, options: Base64Options) -> Result<bytes, DecodeError> { Base64.decode(text, options) }
+fn encode(bytes: bytes, options: Base64Options) -> string { Base64.encode(bytes, options) }
 fn read<T>(reader: Reader, endian: Endian) -> Result<T, DecodeError> { Binary.read(reader, endian) }
 fn write<T>(writer: Writer, value: T, endian: Endian) -> Result<Unit, EncodeError> { Binary.write(writer, value, endian) }
 fn csv_reader(reader: Reader, options: CsvOptions) -> CsvReader { Csv.reader(reader, options) }
-fn next(reader: CsvReader) -> Result<Option<List<Str>>, CsvReadError> { Csv.read_record(reader) }
+fn next(reader: CsvReader) -> Result<Option<List<string>>, CsvReadError> { Csv.read_record(reader) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -43,8 +43,8 @@ fn csv_options() -> CsvOptions {
 }
 fn big() -> Endian { Endian.Big }
 fn little() -> Endian { Endian.Little }
-fn decode_code(error: DecodeError) -> Str { error.code }
-fn encode_message(error: EncodeError) -> Str { error.message }
+fn decode_code(error: DecodeError) -> string { error.code }
+fn encode_message(error: EncodeError) -> string { error.message }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);

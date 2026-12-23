@@ -5,8 +5,8 @@ use reml_frontend::typeck::{TypecheckConfig, TypecheckDriver};
 #[test]
 fn witness_carriers_keep_definition_identity_ordinals_and_sealed_hashes() {
     let sources = [
-        "module Witness\nfn choose(flag: Bool) -> Int64 { match flag with | true -> 1 | false -> 2 }",
-        "module Witness\nfn consume() -> Int64 { for value in [1, 2, 3] { value }; 0 }",
+        "module Witness\nfn choose(flag: bool) -> i64 { match flag with | true -> 1 | false -> 2 }",
+        "module Witness\nfn consume() -> i64 { for value in [1, 2, 3] { value }; 0 }",
     ];
     let mut actual = Vec::new();
     for source in sources {

@@ -9,13 +9,13 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias RegexHandle = Int
+type alias RegexHandle = int
 
 type RegexOptions = {
   unicode_profile: UnicodeClassProfile,
   flags: Set<PatternFlag>,
-  literal: Bool,
-  max_ast_nodes: Int,
+  literal: bool,
+  max_ast_nodes: int,
   audit: Option<AuditSink>,
 }
 
@@ -28,22 +28,22 @@ type PatternFlag =
   | Jit
 
 type RegexRunMode = {
-  start_at: Option<Int>,
-  end_at: Option<Int>,
-  find_all: Bool,
-  timeout: Option<Int>,
+  start_at: Option<int>,
+  end_at: Option<int>,
+  find_all: bool,
+  timeout: Option<int>,
 }
 
 type RegexMatch = {
-  spans: List<Option<(Int, Int)>>,
-  captures: List<Option<Str>>,
-  remainder: Option<(Int, Int)>,
+  spans: List<Option<(int, int)>>,
+  captures: List<Option<string>>,
+  remainder: Option<(int, int)>,
   diagnostics: List<Diagnostic>,
 }
 
 type RegexError = {
   kind: RegexErrorKind,
-  message: Str,
+  message: string,
   suggested_profile: Option<UnicodeClassProfile>,
 }
 
@@ -56,32 +56,32 @@ type RegexErrorKind =
   | CapabilityRequired
 
 type UnicodeClassProfile = {
-  version: Str,
-  enabled_sets: Set<Str>,
-  custom_sets: Map<Str, UnicodeSet>,
+  version: string,
+  enabled_sets: Set<string>,
+  custom_sets: Map<string, UnicodeSet>,
 }
 
 type UnicodeSet = {
-  name: Str,
-  ranges: List<(Int, Int)>,
-  description: Option<Str>,
+  name: string,
+  ranges: List<(int, int)>,
+  description: Option<string>,
 }
 
-type alias Diagnostic = Str
+type alias Diagnostic = string
 
-type alias AuditSink = Str
+type alias AuditSink = string
 
 type Option<T> =
   | Some(T)
   | None
 
-fn compile(pat: Str, options: RegexOptions) -> Result<RegexHandle, RegexError> =
+fn compile(pat: string, options: RegexOptions) -> Result<RegexHandle, RegexError> =
   Ok(0)
 
-fn run(rx: RegexHandle, text: Str, mode: RegexRunMode) -> RegexMatch =
+fn run(rx: RegexHandle, text: string, mode: RegexRunMode) -> RegexMatch =
   { spans: [], captures: [], remainder: None, diagnostics: [] }
 
-fn is_match(rx: RegexHandle, text: Str) -> Bool =
+fn is_match(rx: RegexHandle, text: string) -> bool =
   true
 
 fn to_diagnostic(error: RegexError) -> Diagnostic =

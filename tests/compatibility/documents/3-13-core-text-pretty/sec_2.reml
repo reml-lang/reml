@@ -1,13 +1,13 @@
 pub type Doc
 
-fn text(value: Str) -> Doc
+fn text(value: string) -> Doc
 fn line() -> Doc
 fn softline() -> Doc
 fn group(doc: Doc) -> Doc
-fn nest(indent: Int, doc: Doc) -> Doc
+fn nest(indent: int, doc: Doc) -> Doc
 fn concat(left: Doc, right: Doc) -> Doc
 
-fn render(doc: Doc, width: Int) -> Str
+fn render(doc: Doc, width: int) -> string
 
 type CstPrinter
 type CstNode

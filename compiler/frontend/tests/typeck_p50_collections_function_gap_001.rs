@@ -21,31 +21,31 @@ fn eight_collections_apis_accept_canonical_signatures() {
 use std.collections.iter as Iter
 use std.collections.list as List
 
-type LocalCollector = new Int
-impl Collector<Int, CollectOutcome<List<Int>>> for LocalCollector {
+type LocalCollector = new int
+impl Collector<int, CollectOutcome<List<int>>> for LocalCollector {
   type Error = CollectError
   fn create() -> LocalCollector = LocalCollector(0)
-  fn with_capacity(capacity: Int) -> LocalCollector !{mem} = LocalCollector(capacity)
-  fn push(self: LocalCollector, value: Int) -> Result<Unit, CollectError> !{mut} = Ok(())
-  fn reserve(self: LocalCollector, additional: Int) -> Result<Unit, CollectError> !{mut, mem} = Ok(())
-  fn finish(self: LocalCollector) -> CollectOutcome<List<Int>> = Collector.finish(self)
-  fn into_inner(self: LocalCollector) -> CollectOutcome<List<Int>> = Collector.into_inner(self)
+  fn with_capacity(capacity: int) -> LocalCollector !{mem} = LocalCollector(capacity)
+  fn push(self: LocalCollector, value: int) -> Result<Unit, CollectError> !{write} = Ok(())
+  fn reserve(self: LocalCollector, additional: int) -> Result<Unit, CollectError> !{write, mem} = Ok(())
+  fn finish(self: LocalCollector) -> CollectOutcome<List<int>> = Collector.finish(self)
+  fn into_inner(self: LocalCollector) -> CollectOutcome<List<int>> = Collector.into_inner(self)
 }
 
-fn all(xs: Iter<Int>, pred: (Int) -> Bool) -> Bool { Iter.all(xs, pred) }
-fn any(xs: Iter<Int>, pred: (Int) -> Bool) -> Bool { Iter.any(xs, pred) }
-fn find(xs: Iter<Int>, pred: (Int) -> Bool) -> Option<Int> { Iter.find(xs, pred) }
-fn chunks(xs: Iter<Int>) -> Result<Iter<List<Int>>, CollectError> { Iter.chunks(xs, 3) }
-fn windows(xs: Iter<Int>) -> Result<Iter<List<Int>>, CollectError> { Iter.windows(xs, 2) }
+fn all(xs: Iter<int>, pred: (int) -> bool) -> bool { Iter.all(xs, pred) }
+fn any(xs: Iter<int>, pred: (int) -> bool) -> bool { Iter.any(xs, pred) }
+fn find(xs: Iter<int>, pred: (int) -> bool) -> Option<int> { Iter.find(xs, pred) }
+fn chunks(xs: Iter<int>) -> Result<Iter<List<int>>, CollectError> { Iter.chunks(xs, 3) }
+fn windows(xs: Iter<int>) -> Result<Iter<List<int>>, CollectError> { Iter.windows(xs, 2) }
 fn collect<C>(
-  xs: Iter<Int>,
+  xs: Iter<int>,
   builder: C
-) -> Result<CollectOutcome<List<Int>>, CollectError>
-where C: Collector<Int, CollectOutcome<List<Int>>> {
+) -> Result<CollectOutcome<List<int>>, CollectError>
+where C: Collector<int, CollectOutcome<List<int>>> {
   Iter.collect(xs, builder, 128)
 }
-fn from_iter(xs: Iter<Int>) -> Result<List<Int>, CollectError> { List.from_iter(xs) }
-fn insert(xs: List<Int>) -> Result<List<Int>, BoundsError> { List.insert(xs, 0, 42) }
+fn from_iter(xs: Iter<int>) -> Result<List<int>, CollectError> { List.from_iter(xs) }
+fn insert(xs: List<int>) -> Result<List<int>, BoundsError> { List.insert(xs, 0, 42) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -103,9 +103,9 @@ fn bounds_error_has_public_fields_and_a_closed_sum() {
     let report = check(
         r#"
 fn kind(value: BoundsError) -> BoundsErrorKind { value.kind }
-fn index(value: BoundsError) -> Int { value.index }
-fn length(value: BoundsError) -> Int { value.length }
-fn message(value: BoundsError) -> Str { value.message }
+fn index(value: BoundsError) -> int { value.index }
+fn length(value: BoundsError) -> int { value.length }
+fn message(value: BoundsError) -> string { value.message }
 fn negative() -> BoundsErrorKind { BoundsErrorKind.NegativeIndex }
 fn out_of_bounds() -> BoundsErrorKind { BoundsErrorKind.IndexOutOfBounds }
 fn invalid_range() -> BoundsErrorKind { BoundsErrorKind.InvalidRange }
@@ -119,16 +119,16 @@ fn collection_apis_reject_legacy_usize_shapes_and_wrong_return_types() {
     for source in [
         r#"
 use std.collections.iter as Iter
-fn bad(xs: Iter<Int>) -> Iter<List<Int>> { Iter.chunks(xs, 2) }
+fn bad(xs: Iter<int>) -> Iter<List<int>> { Iter.chunks(xs, 2) }
 "#,
         r#"
 use std.collections.list as List
-fn bad(xs: List<Int>) -> Option<List<Int>> { List.insert(xs, 0, 1) }
+fn bad(xs: List<int>) -> Option<List<int>> { List.insert(xs, 0, 1) }
 "#,
         r#"
 use std.collections.iter as Iter
-fn bad<C>(xs: Iter<Int>, builder: C) -> Result<List<Int>, CollectError>
-where C: Collector<Int, CollectOutcome<List<Int>>> {
+fn bad<C>(xs: Iter<int>, builder: C) -> Result<List<int>, CollectError>
+where C: Collector<int, CollectOutcome<List<int>>> {
   Iter.collect(xs, builder, 10)
 }
 "#,
@@ -144,21 +144,21 @@ fn iter_collect_rejects_a_mismatched_collector_error() {
         r#"
 use std.collections.iter as Iter
 type LocalError = new Diagnostic
-type BadCollector = new Int
+type BadCollector = new int
 
 impl IntoDiagnostic<LocalError> for LocalError {
   fn into_diagnostic(LocalError(value): LocalError) -> Diagnostic = value
 }
-impl Collector<Int, CollectOutcome<List<Int>>> for BadCollector {
+impl Collector<int, CollectOutcome<List<int>>> for BadCollector {
   type Error = LocalError
   fn create() -> BadCollector = BadCollector(0)
-  fn with_capacity(capacity: Int) -> BadCollector !{mem} = BadCollector(capacity)
-  fn push(self: BadCollector, value: Int) -> Result<Unit, LocalError> !{mut} = Ok(())
-  fn reserve(self: BadCollector, additional: Int) -> Result<Unit, LocalError> !{mut, mem} = Ok(())
-  fn finish(self: BadCollector) -> CollectOutcome<List<Int>> = Collector.finish(self)
-  fn into_inner(self: BadCollector) -> CollectOutcome<List<Int>> = Collector.into_inner(self)
+  fn with_capacity(capacity: int) -> BadCollector !{mem} = BadCollector(capacity)
+  fn push(self: BadCollector, value: int) -> Result<Unit, LocalError> !{write} = Ok(())
+  fn reserve(self: BadCollector, additional: int) -> Result<Unit, LocalError> !{write, mem} = Ok(())
+  fn finish(self: BadCollector) -> CollectOutcome<List<int>> = Collector.finish(self)
+  fn into_inner(self: BadCollector) -> CollectOutcome<List<int>> = Collector.into_inner(self)
 }
-fn bad(xs: Iter<Int>) -> Result<CollectOutcome<List<Int>>, CollectError> {
+fn bad(xs: Iter<int>) -> Result<CollectOutcome<List<int>>, CollectError> {
   Iter.collect(xs, BadCollector(0), 10)
 }
 "#,

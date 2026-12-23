@@ -76,7 +76,7 @@ fn completion_context_prefix_and_items_match_original() {
     for text in [
         "",
         "Int64",
-        "fn f(x: Str)",
+        "fn f(x: string)",
         "日本😀 name_12\r\n終",
         "\n",
         "😀",
@@ -152,7 +152,7 @@ fn completion_response_and_public_route_match_original() {
     let uri = "file:///workspace/hover.reml";
     let sources = [
         "",
-        "fn f(x: Int64) = x\n",
+        "fn f(x: i64) = x\n",
         "fn broken(\n",
         "@cal",
         "std.math.",

@@ -9,7 +9,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 効果タグ | `@pure`, `effect {mut}`, `effect {read}`, `effect {panic}`, `effect {mem}`, `effect {debug}`, `effect {cell}`, `effect {rc}`, `effect {io}` |
+| 効果タグ | `@pure`, `effect {write}`, `effect {read}`, `effect {panic}`, `effect {mem}`, `effect {debug}`, `effect {cell}`, `effect {rc}`, `effect {io}` |
 | 正準名 | `std.collections` |
 | 移行元 | `Core.Iter`, `Core.Collections.*` |
 | 契約参照モジュール | `std.errors`, `std.text`, `std.system.diagnostics`, `std.errors.diagnostic`, `std.system.audit`, `std.io`, `std.path` |
@@ -104,7 +104,7 @@ fn try_unfold<S, T, E>(state: S, f: (S) -> Result<Option<(T, S)>, E>) -> Iter<Re
 | `Iter.filter` | `fn filter<T>(self: Iter<T>, pred: (T) -> bool) -> Iter<T>` | 条件を満たす要素を残す。 |
 | `Iter.filter_map` | `fn filter_map<T, U>(self: Iter<T>, f: (T) -> Option<U>) -> Iter<U>` | `Option`による変換と要素の選別。 |
 | `Iter.flat_map` | `fn flat_map<T, U>(self: Iter<T>, f: (T) -> Iter<U>) -> Iter<U>` | ネストを展開。 |
-| `Iter.scan` | `fn scan<T, S, U>(self: Iter<T>, state: S, f: (&mut S, T) -> Option<U>) -> Iter<U>` | 状態付き変換。`U`は出力要素の型。 |
+| `Iter.scan` | `fn scan<T, S, U>(self: Iter<T>, state: S, f: (&write S, T) -> Option<U>) -> Iter<U>` | 状態付き変換。`U`は出力要素の型。 |
 | `Iter.take` | `fn take<T>(self: Iter<T>, n: int) -> Iter<T>` | 先頭 n 件。`n <= 0`は空の列を返す。 |
 | `Iter.drop` | `fn drop<T>(self: Iter<T>, n: int) -> Iter<T>` | 先頭 n 件を破棄。`n <= 0`はidentity。 |
 | `Iter.enumerate` | `fn enumerate<T>(self: Iter<T>) -> Iter<(int, T)>` | 0 始まりの添字と元の要素を組にする。 |
@@ -349,8 +349,8 @@ trait Collector<T, C> {
 
   fn create() -> Self
   fn with_capacity(capacity: int) -> Self
-  fn push(self: &mut Self, value: T) -> Result<(), Self.Error>
-  fn reserve(self: &mut Self, additional: int) -> Result<(), Self.Error>
+  fn push(self: &write Self, value: T) -> Result<(), Self.Error>
+  fn reserve(self: &write Self, additional: int) -> Result<(), Self.Error>
   fn finish(self) -> C
   fn into_inner(self) -> C
 }
@@ -478,7 +478,7 @@ API自体の効果、供給元・クロージャから伝わる効果、ハン�
 | 確認する対象 | 方針・契約 |
 | --- | --- |
 | API自体の既定 | `std.collections.iter`の公開APIは`@pure`を既定とする。内部で効果を必要とする操作は、その契約に効果タグを明示する |
-| 確保・更新を伴う操作 | `buffered`、可変collector、外部ハンドラ連携のような操作に`effect {mem}`や`effect {mut}`を明示する。個々の宣言は§4・§5・§5.2を読み合わせる |
+| 確保・更新を伴う操作 | `buffered`、可変collector、外部ハンドラ連携のような操作に`effect {mem}`や`effect {write}`を明示する。個々の宣言は§4・§5・§5.2を読み合わせる |
 | 供給元・クロージャの効果 | 要求される効果タグをAPI契約に従って伝搬する。APIの既定が`@pure`であることだけで、それらの効果が消えるとは扱わない |
 | ハンドラを併用する設計 | クロージャが効果を発生させる場合も、残余効果を空にし、利用側の`@pure`契約を維持できる構成を優先する |
 
@@ -678,7 +678,7 @@ generator本体の契約を必要とする場合に、本節の低レベル説�
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 効果タグ | `@pure`, `effect {mut}`, `effect {mem}`, `effect {cell}`, `effect {rc}` |
+| 効果タグ | `@pure`, `effect {write}`, `effect {mem}`, `effect {cell}`, `effect {rc}` |
 | 正準系列 | `std.collections.*` |
 | 移行元（旧名） | `Core.Collections.*` |
 | 契約参照モジュール | `std.errors`, `std.collections.iter`, `std.text`, `std.errors.diagnostic`, `std.system.audit` |
@@ -747,10 +747,10 @@ Frontendは、生成元や型注釈の有無にかかわらず、消費した束
 | コレクタ | 効果タグ | collector側の失敗 | 備考 |
 | --- | --- | --- | --- |
 | `ListCollector<T>` | `@pure` | なし | 永続リストに構造共有で格納。 |
-| `VecCollector<T>` | `effect {mut, mem}` | `CollectErrorKind.OutOfMemory` | 動的確保失敗を伝播。 |
+| `VecCollector<T>` | `effect {write, mem}` | `CollectErrorKind.OutOfMemory` | 動的確保失敗を伝播。 |
 | `MapCollector<K, V>` | `@pure` | `CollectErrorKind.DuplicateKey` | キー衝突時に衝突キーを返す。 |
 | `SetCollector<T>` | `@pure` | なし | 同値の要素を一件にまとめ、先に受理した値を保持する。 |
-| `TableCollector<K, V>` | `effect {mut}` | `CollectErrorKind.DuplicateKey` | 挿入順を維持する。 |
+| `TableCollector<K, V>` | `effect {write}` | `CollectErrorKind.DuplicateKey` | 挿入順を維持する。 |
 
 `Collector.push`が失敗すると、`Iter.try_collect`全体を短絡させる。この失敗は`TryCollectError.Collector`として伝播し、要素の`Err`や列本体の失敗とは区別する（本章§5.2・§6）。`ListCollector`の「なし」を含め、表のcollector側の失敗と収集処理全体の成功・失敗を混同しない。
 
@@ -763,7 +763,7 @@ Frontendは、生成元や型注釈の有無にかかわらず、消費した束
 | 対象 | 共通方針 |
 | --- | --- |
 | 永続コレクション | 更新前の構造を破壊せず、新しいバージョンを返す |
-| 可変コレクションの更新 | `Buffer` / `Table`のような可変コンテナは`effect {mut}`を要求し、永続更新と区別する |
+| 可変コレクションの更新 | `Buffer` / `Table`のような可変コンテナは`effect {write}`を要求し、永続更新と区別する |
 | `Table`の順序 | 挿入順を保持し、CLI出力や監査ログの再現性を重視する |
 
 性能目標は、`List.push_front`がO(1)、`Map.insert` / `Set.insert`がO(log n)である。ここでnは更新前のコレクションの要素数を表す。計算量の目標と、上表の更新・順序の契約を分けて読む。計測済みの性能や、監査ログが自動発行されることをこの方針だけから保証しない。
@@ -796,7 +796,7 @@ Frontendは、生成元や型注釈の有無にかかわらず、消費した束
 | `Map.from_pairs` | `fn from_pairs<K: Ord, V>(pairs: List<(K, V)>) -> Result<Map<K, V>, CollectError>` | `@pure` | 永続ペア列からの軽量ビルダ |
 | `Set.of_iter` | `fn of_iter<T: Ord>(iter: Iter<T>) -> Result<Set<T>, CollectError>` | `@pure` | 重複要素を正規化して収集 |
 | `Buffer.from_iter` | `fn from_iter<T>(iter: Iter<T>) -> Result<Buffer<T>, CollectError>` | `effect {mem, panic}` | 可変な列へ順に収集 |
-| `Table.collect_from` | `fn collect_from<K, V>(iter: Iter<(K, V)>) -> Result<Table<K, V>, CollectError>` | `effect {mut}` | 挿入順を保って収集 |
+| `Table.collect_from` | `fn collect_from<K, V>(iter: Iter<(K, V)>) -> Result<Table<K, V>, CollectError>` | `effect {write}` | 挿入順を保って収集 |
 
 `Map.from_iter` / `Map.from_pairs` / `collect_map`は、重複キーには `kind` が `CollectErrorKind.DuplicateKey` の `CollectError` を返す。`Map.from_pairs`は、DSLの標準環境やテーブル初期値をペアのリストで構造的に宣言するための入口である。利用者が`Map.insert`を連鎖させる必要はない。
 
@@ -855,7 +855,7 @@ spec-matrixの最小例の参照先は、次の`S3-2-*`系ケースである。
 | --- | --- |
 | デフォルトの連想構造 | ハッシュベースではなく、順序安定性を優先する`Map` / `Set`を採用する |
 | `Table` | 挿入順を保持する作業用コンテナとし、その順序が必要な場面で使う |
-| 格納領域の効果 | `Slot` の読み取りは `read`、格納値の更新は `mut`、共有ハンドルの追加は `rc` で表す |
+| 格納領域の効果 | `Slot` の読み取りは `read`、格納値の更新は `write`、共有ハンドルの追加は `rc` で表す |
 | 明示共有 | 格納領域を共有するときは `Slot.share` を使う。生ポインタを扱う入口は `std.interop.c.raw` にある |
 
 各操作の詳細は型別契約、raw境界は[`std.interop`](../interop/reference.md)を参照する。設計上の役割、個別APIの規則、実装や監査の対応状況を分けて確認する。
@@ -1411,7 +1411,7 @@ fn unique_ids(ids: Iter<string>) -> Result<Set<string>, string> {
 }
 ```
 
-収集結果は永続構造の共有を保ち、`Iter`パイプラインへ追加の`mut`効果を露出しない。この公開契約と、内部の確保・局所更新・監査マーカーは区別する。Rust内部の`Clone` / `Debug` / `Serialize`制約を公開署名へ黙って追加せず、効果・trait・ownerの実装対応はF265・F267で確認する。
+収集結果は永続構造の共有を保ち、`Iter`パイプラインへ追加の`write`効果を露出しない。この公開契約と、内部の確保・局所更新・監査マーカーは区別する。Rust内部の`Clone` / `Debug` / `Serialize`制約を公開署名へ黙って追加せず、効果・trait・ownerの実装対応はF265・F267で確認する。
 
 要素を訪問順に残すなら[Listの契約](reference.md#12-stdcollectionslist)、キー付きデータを挿入順に残すなら[Tableの契約](reference.md#16-stdcollectionstable)、集合性と要素順を使うならSetという役割分担で読む。重複を入力エラーにする用途では、上の検査を適用する。
 
@@ -1447,11 +1447,11 @@ MapとSetのMIR値表現は、キー・要素の安定順序を扱い、入力�
 | 操作と型 | 効果 |
 | --- | --- |
 | `new_table<K, V>() -> Table<K, V>` | `mem`, `panic` |
-| `insert<K: CollectionKey, V>(&mut Table<K, V>, K, V) -> ()` | `mem`, `mut`, `panic` |
-| `remove<K: CollectionKey, V>(&mut Table<K, V>, K) -> Option<V>` | `mem`, `mut`, `panic` |
+| `insert<K: CollectionKey, V>(&write Table<K, V>, K, V) -> ()` | `mem`, `write`, `panic` |
+| `remove<K: CollectionKey, V>(&write Table<K, V>, K) -> Option<V>` | `mem`, `write`, `panic` |
 | `iter<K, V>(&Table<K, V>) -> Iter<(K, V)>`。`K` と `V` に `Immutable` と `Shareable` を要求 | `mem`, `panic`, `read` |
 | `freeze<K, V>(&Table<K, V>) -> Map<K, V>`。`K` に `CollectionKey`、`V` に `Immutable` と `Shareable` を要求 | `mem`, `panic`, `read` |
-| `share<K, V>(table: &mut Table<K, V>) -> Table<K, V>` | `panic`, `rc`。所有ハンドルを渡す |
+| `share<K, V>(table: &write Table<K, V>) -> Table<K, V>` | `panic`, `rc`。所有ハンドルを渡す |
 | `load_csv(Path)`、`load_csv_with_header(Path)` | `io`。両方とも `Result<Table<string, string>, Diagnostic>` を返す |
 
 `insert` は渡されたキーと値の所有権を受け取る。テーブルを更新した後は元のハンドルを使い続ける。旧 `insert` が返した別名を保持していた箇所は、必要に応じて `share` を使う。旧 `to_map` からは `freeze` へ移行する。
@@ -1510,7 +1510,7 @@ fn collect_table<K: CollectionKey, V>(iter: Iter<(K, V)>) -> Result<CollectOutco
 
 **重複キーの区別:** 共通collector表（§11内§6）は、`TableCollector`の収集時の重複を`CollectError`の`DuplicateKey`失敗として扱う。Rustとnativeの収集経路も、既存キーを検出してからTableへ挿入する。直接の`Table.insert`が既存値を置き換える現在の実装とは別の入口である。CSV取り込みは同§5.1の診断契約に従う。
 
-共通collector表の公開効果`mut`と、内部の確保・局所更新・監査マーカーは分けて読む。内部Rustの`Eq / Hash / Clone / Debug`制約をそのまま公開署名へ追加しない。結果のTable、監査情報、失敗情報の保持とconsumerへの投影はF264、効果・handlerとの対応はF267へ接続する。
+共通collector表の公開効果`write`と、内部の確保・局所更新・監査マーカーは分けて読む。内部Rustの`Eq / Hash / Clone / Debug`制約をそのまま公開署名へ追加しない。結果のTable、監査情報、失敗情報の保持とconsumerへの投影はF264、効果・handlerとの対応はF267へ接続する。
 
 **実装範囲:** 正準の `collect_table` は MIR インタープリタと、Table の格納 ABI を提供する Darwin arm64 の LLVM ネイティブ実行で使える。挿入順の観測と重複時の短絡・途中解放は [§5.1.5](#515-collect_table-current-runtime-abi) に従う。旧構築草案との対応はF266、その他の Table 操作と対象別の実行範囲はF282で照合する。
 
@@ -1541,7 +1541,7 @@ CSV 読み込みと反復からの収集は成功結果にテーブルの所有�
 | `Cell.set(cell, value)` | `slot.value = value` |
 | ハンドルの暗黙共有 | `std.collections.slot.share(slot)` で共有ハンドルを増やす |
 
-読み取りは `read`、書き込みは `mut` を持つ。ハンドルを別の束縛に移すときは所有権を移す。共有したい場合は所有ハンドルから `share` を呼ぶ。
+読み取りは `read`、書き込みは `write` を持つ。ハンドルを別の束縛に移すときは所有権を移す。共有したい場合は所有ハンドルから `share` を呼ぶ。
 
 ## 18. `std.collections.ref`
 
@@ -1554,7 +1554,7 @@ CSV 読み込みと反復からの収集は成功結果にテーブルの所有�
 | `Ref.get(reference)` | `Copy` 値は `slot.value`、`Immutable` 値の取得は `Slot.freeze`、対応する所有値の短期借用は `Slot.borrow` |
 | `Ref.set(reference, value)` | `slot.value = value` |
 
-格納場所の更新を行う関数は `&mut Slot<T>` を受け取る。格納された `Slot<U>` を外側の更新後も保持するには、格納前に内側を `share` する。旧 ABI の所有権と解放の検証は 移行前の記録 を参照する。
+格納場所の更新を行う関数は `&write Slot<T>` を受け取る。格納された `Slot<U>` を外側の更新後も保持するには、格納前に内側を `share` する。旧 ABI の所有権と解放の検証は 移行前の記録 を参照する。
 
 ## 19. P30 高度公開境界
 
@@ -1606,11 +1606,11 @@ item、collector、iteratorのいずれかが失敗した時点で収集を停�
 
 `Slot<T>` は `T` を一件、`Buffer<T>` は構築時に渡した順序で `T` の列を保持する。格納先を指す束縛には `let` と `var` のどちらも使える。`var` は束縛全体の置換を許可する。`slot.value = x` と `buffer[i] = x` は格納値を更新する代入文である。通常のレコードのフィールドや現在の動的配列の要素はこの規則の対象外である。
 
-局所の格納位置を別の束縛へ渡す、所有引数へ渡す、返す、または集約値に入れる操作では、所有権を移す。移動した束縛を再使用すると `ownership.unique.use_after_move` になる。普通の読み出し・代入では格納位置を操作の間だけ借りる。関数は引数型 `&Slot<T>`・`&Buffer<T>` で読み取り、`&mut Slot<T>`・`&mut Buffer<T>` で読み書きを要求できる。呼び出し側では `read(slot)` や `update(slot)` のように引数を渡し、仮引数の型に従って借用する。書き込み可能な借用を読み取りの引数へ渡す場合は短時間の読み取り借用として扱う。
+局所の格納位置を別の束縛へ渡す、所有引数へ渡す、返す、または集約値に入れる操作では、所有権を移す。移動した束縛を再使用すると `ownership.unique.use_after_move` になる。普通の読み出し・代入では格納位置を操作の間だけ借りる。関数は引数型 `&Slot<T>`・`&Buffer<T>` で読み取り、`&write Slot<T>`・`&write Buffer<T>` で読み書きを要求できる。呼び出し側では `read(slot)` や `update(slot)` のように引数を渡し、仮引数の型に従って借用する。書き込み可能な借用を読み取りの引数へ渡す場合は短時間の読み取り借用として扱う。
 
 同じ呼び出しで一つの格納位置を書き込み用と別の引数の両方へ借りると `ownership.storage.borrow_conflict` になる。呼び出しの引数を評価する間、先に求めた借用先を移動したり、その束縛全体を再代入したりできない。借用した格納位置を値として返す、他の値に格納する、クロージャや非同期処理に捕捉する使い方は `ownership.storage.borrow_escape` になる。借用した引数がある処理や借用先を確保した引数評価で `await` または `yield` を使うと `ownership.storage.borrow_suspends` になる。
 
-`std.collections.slot.share(slot)` と `std.collections.buffer.share(buffer)` は、元の所有ハンドルを使い続けたまま、同じ格納位置を指す所有ハンドルを一つ増やす。どちらからの書き込みももう一方の読み出しに反映する。`share` には所有ハンドルを渡す。`&T` や `&mut T` の短期借用から所有ハンドルを作る呼び出しは `ownership.storage.share_requires_owner` に該当する。
+`std.collections.slot.share(slot)` と `std.collections.buffer.share(buffer)` は、元の所有ハンドルを使い続けたまま、同じ格納位置を指す所有ハンドルを一つ増やす。どちらからの書き込みももう一方の読み出しに反映する。`share` には所有ハンドルを渡す。`&T` や `&write T` の短期借用から所有ハンドルを作る呼び出しは `ownership.storage.share_requires_owner` に該当する。
 
 借用は引数をすべて評価してから取得する。静的に区別できない別名については、同じ格納位置に対する読み取り借用の重複を許し、書き込み借用を含む重複を実行時に拒否する。書き込み借用から読み取りや書き込みを再借用できる。取得に失敗した場合は呼び出しを開始せず、取得済みの借用を解放してから後始末を行う。公開 MIR と Darwin arm64 の LLVM AOT は、借用が競合すると `execution.program.panic` の詳細 `reason` に `ownership.storage.borrow_conflict` を記録する。借用の取得を伴う呼び出しは `panic` を持つ。借用状態を保持するための確保は [`@no_alloc` の判定](../../../spec/compile-time/attributes.md#44-no_alloc)に含める。
 
@@ -1629,7 +1629,7 @@ item、collector、iteratorのいずれかが失敗した時点で収集を停�
 | `Slot(x)` | `std.collections.slot.new` | `mem` | `T` を一件受け取る |
 | `slot.value` | `std.collections.slot.get` | `read`, `panic` | `T: Copy` |
 | 格納値を短く借りる | `std.collections.slot.borrow` | `read`, `mem`, `panic` | `&Slot<T>` を受け、読み取り借用 `&T` を引数に渡せる |
-| `slot.value = x` | `std.collections.slot.set` | `mut`, `panic` | 右辺の型は `T` |
+| `slot.value = x` | `std.collections.slot.set` | `write`, `panic` | 右辺の型は `T` |
 | `share(slot)` | `std.collections.slot.share` | `rc`, `panic` | 所有ハンドルを渡す |
 | `Slot` の凍結 | `std.collections.slot.freeze` | `read`, `mem`, `panic` | `T: Immutable` と `T: Shareable`、戻り値は `T` |
 | `Buffer([x, y])` | `std.collections.buffer.new` | `mem` | `List<T>` から可変バッファを構築する |
@@ -1640,13 +1640,13 @@ item、collector、iteratorのいずれかが失敗した時点で収集を停�
 | `buffer.read_at(i)` | `std.collections.buffer.read_at` | `read`, `mem`, `panic` | `&Buffer<T>` と整数添字を受け、`T: Immutable` と `T: Shareable` の所有値を返す |
 | キーで最良の要素を選ぶ | `std.collections.buffer.max_by_key(buffer, key)` | `read`, `mem`, `panic` とキー関数の効果 | `&Buffer<T>` と `key: (T) -> K` を受ける。`T: Copy`、`K: Integer`。戻り値は `Option<T>` |
 | 要素を短く借りる | `std.collections.buffer.borrow_at` | `read`, `mem`, `panic` | `&Buffer<T>` と整数添字を受け、読み取り借用 `&T` を引数に渡せる |
-| `buffer[i] = x` | `std.collections.buffer.set` | `mut`, `panic` | 整数添字、右辺の型は `T` |
-| 2要素の交換 | `std.collections.buffer.swap` | `mut`, `panic` | 一つの書き込み借用で両方の整数添字を確認してから交換する |
+| `buffer[i] = x` | `std.collections.buffer.set` | `write`, `panic` | 整数添字、右辺の型は `T` |
+| 2要素の交換 | `std.collections.buffer.swap` | `write`, `panic` | 一つの書き込み借用で両方の整数添字を確認してから交換する |
 | 要素数 | `std.collections.buffer.len` | `read`, `panic` | 戻り値は `int` |
-| 末尾に追加 | `std.collections.buffer.push` | `mut`, `mem`, `panic` | `T` の所有権を受け取り、`Unit` を返す |
-| 末尾から取り出す | `std.collections.buffer.pop` | `mut`, `mem`, `panic` | 空なら `None`。要素があれば所有権を `Some(T)` で返す |
-| 追加分の容量を予約 | `std.collections.buffer.reserve` | `mut`, `mem`, `panic` | 書き込み借用と追加件数の `int` を受け取り、`Result<(), CollectError>` を返す |
-| 余分な容量を減らす | `std.collections.buffer.shrink_to_fit` | `mut`, `mem`, `panic` | 書き込み借用を受け取り、`Result<(), CollectError>` を返す |
+| 末尾に追加 | `std.collections.buffer.push` | `write`, `mem`, `panic` | `T` の所有権を受け取り、`Unit` を返す |
+| 末尾から取り出す | `std.collections.buffer.pop` | `write`, `mem`, `panic` | 空なら `None`。要素があれば所有権を `Some(T)` で返す |
+| 追加分の容量を予約 | `std.collections.buffer.reserve` | `write`, `mem`, `panic` | 書き込み借用と追加件数の `int` を受け取り、`Result<(), CollectError>` を返す |
+| 余分な容量を減らす | `std.collections.buffer.shrink_to_fit` | `write`, `mem`, `panic` | 書き込み借用を受け取り、`Result<(), CollectError>` を返す |
 | `share(buffer)` | `std.collections.buffer.share` | `rc`, `panic` | 所有ハンドルを渡す |
 | `Buffer` の凍結 | `std.collections.buffer.freeze` | `read`, `mem`, `panic` | `T: Immutable` と `T: Shareable`、戻り値は `List<T>` |
 | `ReadView` の生成 | `std.collections.buffer.view` | `rc`, `panic` | 所有する `Buffer<T>` を渡す |

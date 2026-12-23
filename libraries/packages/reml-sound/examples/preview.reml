@@ -4,19 +4,19 @@ use std.io as IO
 use std.path as Paths
 
 @requires_capability(id: "io.fs.read", stage: "stable")
-fn read_sound() -> Result<Bytes, IoError> =
+fn read_sound() -> Result<bytes, IoError> =
   IO.read_bytes(Paths.from_string("preview.wav"), 4194304)
 
-fn listen(session: &mut AudioSession, wav: Bytes) -> Result<(), AudioError> {
+fn listen(session: &write AudioSession, wav: bytes) -> Result<(), AudioError> {
   try let clip = Sound.decode(session, wav)
   try Sound.connect_output(session)
   try let now = Sound.next_frame(session)
-  let options = Sound.cue(now) with { gain: 0.25 }
+  let options = { ..Sound.cue(now), gain: 0.25 }
   try Sound.play(session, clip, options)
   Sound.wait_output(session, Sound.frames(96000))
 }
 
-fn preview(wav: Bytes) -> Result<(), AudioError> {
+fn preview(wav: bytes) -> Result<(), AudioError> {
   let format: AudioFormat = { rate: 48000, channels: 2, voices: 1, buses: 1, clips: 1 }
   try var session = Sound.offline(format)
   let result = listen(session, wav)

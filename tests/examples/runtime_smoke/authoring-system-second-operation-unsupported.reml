@@ -6,4 +6,4 @@ fn blocked(event: AuditEvent, policy: AuditPolicy) -> Option<AuditEvent> !{audit
   Audit.apply_policy(event, policy)
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }

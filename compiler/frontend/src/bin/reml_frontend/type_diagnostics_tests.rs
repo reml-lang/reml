@@ -5,7 +5,7 @@ use reml_frontend::typeck::{TypecheckRecoverHint, TypecheckViolationKind};
 use reml_frontend::{parser::ParserDriver, span::Span};
 
 fn report() -> TypecheckReport {
-    let parsed = ParserDriver::parse("fn main() -> Int64 { missing_name }");
+    let parsed = ParserDriver::parse("fn main() -> i64 { missing_name }");
     let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
     assert!(!report.violations.is_empty());
     report

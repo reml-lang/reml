@@ -8,17 +8,17 @@ fn load_manifest_api(path: Path) -> Result<Manifest, Diagnostic> =
 fn validate_manifest_api(manifest: Manifest) -> Result<(), Diagnostic> =
   Manifest.validate_manifest(manifest)
 
-fn declared_effects_api(manifest: Manifest, dsl: Str) -> Result<Set<EffectTag>, Diagnostic> =
+fn declared_effects_api(manifest: Manifest, dsl: string) -> Result<Set<EffectTag>, Diagnostic> =
   Manifest.declared_effects(manifest, dsl)
 
 fn update_dsl_signature_api(
   manifest: Manifest,
-  dsl: Str,
+  dsl: string,
   signature: DslExportSignature<Json>
 ) -> Manifest =
   Manifest.update_dsl_signature(manifest, dsl, signature)
 
-fn iter_dsl_api(manifest: Manifest) -> Iter<(Str, DslEntry)> =
+fn iter_dsl_api(manifest: Manifest) -> Iter<(string, DslEntry)> =
   Manifest.iter_dsl(manifest)
 
-fn main() -> Int = 0
+fn main() -> int = 0

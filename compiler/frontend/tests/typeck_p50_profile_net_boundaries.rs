@@ -96,19 +96,19 @@ use package(NetProfile).profile.net.udp as Udp
 
 fn local_bind(name: LocalSocketName) -> Result<LocalListener, NetError> { Local.bind(name) }
 fn local_connect(name: LocalSocketName, deadline: Option<Deadline>) -> Result<LocalStream, NetError> { Local.connect(name, deadline) }
-fn accept(listener: &mut TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> { Tcp.accept(listener, cancellation) }
+fn accept(listener: &write TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> { Tcp.accept(listener, cancellation) }
 fn bind(address: SocketAddress, options: ListenOptions) -> Result<TcpListener, NetError> { Tcp.bind(address, options) }
 fn close_stream(stream: &TcpStream) -> Result<(), NetError> { Tcp.close(stream) }
 fn connect(address: SocketAddress, options: ConnectOptions) -> Result<TcpStream, NetError> { Tcp.connect(address, options) }
 fn tcp_local_address(listener: &TcpListener) -> Result<SocketAddress, NetError> { Tcp.local_address(listener) }
-fn read(stream: &mut TcpStream, max_bytes: UInt, cancellation: Cancellation) -> Result<Bytes, NetError> { Tcp.read(stream, max_bytes, cancellation) }
-fn shutdown(stream: &mut TcpStream, direction: ShutdownDirection) -> Result<(), NetError> { Tcp.shutdown(stream, direction) }
-fn write(stream: &mut TcpStream, bytes: Bytes, cancellation: Cancellation) -> Result<UInt, NetError> { Tcp.write(stream, bytes, cancellation) }
+fn read(stream: &write TcpStream, max_bytes: uint, cancellation: Cancellation) -> Result<bytes, NetError> { Tcp.read(stream, max_bytes, cancellation) }
+fn shutdown(stream: &write TcpStream, direction: ShutdownDirection) -> Result<(), NetError> { Tcp.shutdown(stream, direction) }
+fn write(stream: &write TcpStream, bytes: bytes, cancellation: Cancellation) -> Result<uint, NetError> { Tcp.write(stream, bytes, cancellation) }
 fn udp_bind(address: SocketAddress, options: UdpOptions) -> Result<UdpSocket, NetError> { Udp.bind(address, options) }
 fn udp_close(socket: &UdpSocket) -> Result<(), NetError> { Udp.close(socket) }
 fn udp_local_address(socket: &UdpSocket) -> Result<SocketAddress, NetError> { Udp.local_address(socket) }
-fn receive(socket: &mut UdpSocket, limit: UInt, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<Datagram, NetError> { Udp.receive_from(socket, limit, deadline, cancellation) }
-fn send(socket: &mut UdpSocket, bytes: Bytes, peer: SocketAddress, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<UInt, NetError> { Udp.send_to(socket, bytes, peer, deadline, cancellation) }
+fn receive(socket: &write UdpSocket, limit: uint, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<Datagram, NetError> { Udp.receive_from(socket, limit, deadline, cancellation) }
+fn send(socket: &write UdpSocket, bytes: bytes, peer: SocketAddress, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<uint, NetError> { Udp.send_to(socket, bytes, peer, deadline, cancellation) }
 "#,
     );
     assert!(
@@ -251,7 +251,7 @@ fn unrelated_profile_artifacts_do_not_enable_net_apis() {
 fn sealed_socket_resource_requires_a_tcp_handle() {
     let (artifact, lock) = resolved_profile();
     let consumer = ParserDriver::parse(
-        "use package(NetProfile).profile.net.tcp as Tcp\nfn bad(value: Int) -> Result<(), NetError> { Tcp.close(value) }",
+        "use package(NetProfile).profile.net.tcp as Tcp\nfn bad(value: int) -> Result<(), NetError> { Tcp.close(value) }",
     );
     assert!(
         consumer.diagnostics.is_empty(),

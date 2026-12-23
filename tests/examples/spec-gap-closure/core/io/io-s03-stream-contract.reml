@@ -3,7 +3,7 @@ module Spec.GapClosure.Std.Io.S03
 use builtin.std.io
 use std.errors.result as Errors
 
-fn buffered_read_line_contract(reader: Reader) -> Result<Option<Str>, IoError> !{io, io_blocking} {
+fn buffered_read_line_contract(reader: Reader) -> Result<Option<string>, IoError> !{io, io_blocking} {
   let buffered_reader: BufferedReader<Reader> = try Errors.map_error(buffered(reader, 4096), |failure| failure.cause)
   read_line(buffered_reader)
 }
@@ -11,14 +11,14 @@ fn buffered_read_line_contract(reader: Reader) -> Result<Option<Str>, IoError> !
 fn decode_stream_contract(
   reader: Reader,
   options: TextDecodeOptions
-) -> Result<Str, Diagnostic> !{io, io_blocking} {
+) -> Result<string, Diagnostic> !{io, io_blocking} {
   decode_stream(reader, options)
 }
 
 fn encode_stream_contract(
   writer: Writer,
   options: TextEncodeOptions
-) -> Result<Int, Diagnostic> !{io, io_blocking} {
+) -> Result<int, Diagnostic> !{io, io_blocking} {
   std.io.encode_stream(writer, "io-s03", options)
 }
 
@@ -38,7 +38,7 @@ fn run_io_contracts() -> Result<(), IoError> !{io, io_blocking} {
   Ok(())
 }
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let _ = run_io_contracts()
   let _ = println("[io-s03] start")
   let _ = println("[io-s03] buffered/read_line/decode_stream/encode_stream/log_io called from main")

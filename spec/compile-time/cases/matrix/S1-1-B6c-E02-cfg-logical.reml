@@ -1,10 +1,10 @@
 module Spec.Matrix.S1_1.B6c.CfgLogical
 
 @cfg(any(target: "cli", target: "macos-aarch64"))
-fn platform_hint() -> Str {
+fn platform_hint() -> string {
   "ok"
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

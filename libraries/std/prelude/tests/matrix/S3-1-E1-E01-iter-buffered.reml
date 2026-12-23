@@ -4,17 +4,17 @@ use std as Core
 
 
 type Iter =
-  | Iter(values: List<Int>)
+  | Iter(values: List<int>)
 
-fn Iter.from_list(values: List<Int>) -> Iter = Iter(values)
+fn Iter.from_list(values: List<int>) -> Iter = Iter(values)
 
-fn Iter.buffered(iter: Iter, size: Int) -> Iter = iter
+fn Iter.buffered(iter: Iter, size: int) -> Iter = iter
 
-fn std.collections.iter.collect_list(iter: Iter) -> List<Int> =
+fn std.collections.iter.collect_list(iter: Iter) -> List<int> =
   match iter with
-    Iter(values) -> values
+    | Iter(values) -> values
 
-fn main() -> List<Int> {
+fn main() -> List<int> {
   [1, 2, 3, 4,]
     |> Iter.from_list
     |> Iter.buffered(2)

@@ -8,7 +8,7 @@ fn build_schema() -> Schema<Json> =
 fn identity_patch() -> Patch<Json> =
   Schema.identity_patch()
 
-fn main() -> Int {
+fn main() -> int {
   let _: Schema<Json> = Schema.apply_patch(build_schema(), identity_patch())
   0
 }

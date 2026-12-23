@@ -8,7 +8,7 @@ pub type AppConfig
 pub type AuditSink
 pub type Diagnostic
 
-fn load_config(path: Str, audit: AuditSink) -> Result<AppConfig, Diagnostic> {
+fn load_config(path: string, audit: AuditSink) -> Result<AppConfig, Diagnostic> {
   let file_path = try path(path);
   let start = try std.time.now();
 

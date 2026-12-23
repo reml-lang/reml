@@ -20,7 +20,7 @@ unsafe fn main() -> i64 {
   unsafe {
     let signature = Dsl.fn_sig([], Dsl.void, false);
     let first_index: i32 = 0;
-    let notify = || -> () unsafe { stop_timer(first_index) };
+    let notify = fn() -> () = unsafe { stop_timer(first_index) };
     match (bind_fn_ptr(notify, signature, ()), bind_fn_ptr(panic_in_timer, signature, ())) {
       | (Ok(first), Ok(second)) -> {
           let rejected = register_timer(first, -1);

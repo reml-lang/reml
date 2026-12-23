@@ -877,12 +877,12 @@ type DeliveryMethod =
 
 ```text
 Order                                  積
-├─ item_count: Int
+├─ item_count: int
 └─ delivery: DeliveryMethod
    ├─ Pickup                           和の一方
    └─ ShipTo(Address)                  和のもう一方
       └─ Address                       積
-         └─ zone: Int
+         └─ zone: int
 ```
 
 `Order`は`item_count`と`delivery`を同時に持つため、積です。`DeliveryMethod`は`Pickup`または`ShipTo(Address)`の一方を持つため、直和です。`ShipTo`を選んだ場合の内側には、住所項目を同時に持つ`Address`という積があります。
@@ -990,12 +990,12 @@ V04では失敗値の本格的な扱いを先取りせず、「住所が存在�
 
 ```text
 Order                                      積
-├─ item_count: Int
+├─ item_count: int
 └─ delivery: DeliveryMethod                和
    ├─ Pickup
    └─ ShipTo(Address)                      付随データ
       └─ Address                           積
-         ├─ zone: Int
+         ├─ zone: int
          └─ location: Location             和
             ├─ Domestic
             └─ International(CountryCode)
@@ -1256,7 +1256,7 @@ match method with
 ```reml
 type DeliveryDecision =
   | LocalPickup
-  | RouteTo(Int)
+  | RouteTo(int)
 ```
 
 店頭受取なら`LocalPickup`、配送なら`RouteTo(address.zone)`を返せば、二つの分岐はどちらも`DeliveryDecision`型です。違いを失わず、一つの結果型として後段へ渡せます。後段では再びパターン照合し、表示、経路計算、保存などの責務に応じて処理できます。
@@ -1589,7 +1589,7 @@ keep : a -> a
 次に`main`の`keep(42)`を見ます。整数literal `42`は`int`なので、parameterの型`a`へ次の要求が加わります。
 
 ```text
-a = Int
+a = int
 ```
 
 この呼び出しについて`a`が`int`へ統一されると、`keep`の戻り値も同じ`int`になります。よって局所binding `answer`の型は、annotationがなくても`int`です。
@@ -1679,7 +1679,7 @@ errorの表示位置だけを直そうとせず、二つの要求のsourceまで
 最も単純なのは、型変数`a`と具体型`int`の統一です。
 
 ```text
-a = Int
+a = int
 ```
 
 この要求が成立すれば、以降その関係の中に現れる`a`を`int`として扱えます。前節の`keep(42)`では、引数型`a`とinteger literalの型`int`がこの形で統一され、同じ`a`で表した戻り値も`int`になります。
@@ -1687,7 +1687,7 @@ a = Int
 型constructorを含む場合は、まず外側の形を比べ、対応する内側の型を比べます。
 
 ```text
-Envelope<a> = Envelope<Int>
+Envelope<a> = Envelope<int>
 ```
 
 両辺の外側は同じ`Envelope`なので、残る要求は内側の`a = int`です。入れ子が深くても、同じ形を対応づけながら内側へ進むという読み方は変わりません。
@@ -1720,8 +1720,8 @@ unificationによって型変数`a`を`int`へ対応づけたら、その情報�
 
 ```text
 推論前:       a -> a
-substitution: a = Int
-適用後:       Int -> Int
+substitution: a = int
+適用後:       int -> int
 ```
 
 入力側だけを`int`へ変え、戻り値側の`a`を未確定のまま残すことはできません。二つの位置は同じ型変数で結ばれているため、一つの決定が両方へ届きます。型変数の再登場が関係を表す、という6.2節の説明が、ここで実際の更新として現れます。
@@ -1762,7 +1762,7 @@ forall a. a -> a
 
 ```text
 definitionの形: forall a. a -> a
-Intでのcall:    Int -> Int
+intでのcall:    int -> int
 別のcall:       別の具体型 -> 同じ具体型
 ```
 
@@ -1787,7 +1787,7 @@ V04-E003の証拠だけから、同じfixture内のあらゆる別型callまでc
 たとえば、次の戻り値annotationを考えます。
 
 ```text
-fn main() -> Int
+fn main() -> int
 ```
 
 これは`main`のbodyが最終的に`int`になることを要求します。body内の最後の式から`int`が得られれば要求は一致します。`string`が得られれば、annotationの期待と実際の式が衝突します。annotationが実装を自動的に`int`へ変換するわけではありません。
@@ -1879,9 +1879,9 @@ language.inference.return_conflict
 第一の方向は、両branchをlabelへそろえることです。elseも`"disabled"`のような`string`を返します。
 
 ```text
-then:  "ready"    : Str
-else:  "disabled" : Str
-result:             Str
+then:  "ready"    : string
+else:  "disabled" : string
+result:             string
 ```
 
 functionの問いが「現在の状態を表示するlabelは何か」なら、この修正が自然です。戻り値annotation `-> string`も関数名`choose_label`も、その意図と一致します。
@@ -1889,9 +1889,9 @@ functionの問いが「現在の状態を表示するlabelは何か」なら、�
 第二の方向は、両branchを数値codeへそろえることです。then側を数値へ変え、戻り値annotationも`int`にします。
 
 ```text
-then:  1 : Int
-else:  0 : Int
-result:   Int
+then:  1 : int
+else:  0 : int
+result:   int
 ```
 
 functionの問いが「状態をどの機械処理用codeへ変換するか」なら、こちらが適します。ただし関数名もlabelではなくcodeを表す名前へ見直すべきです。型だけを`int`へそろえ、名前とdocumentがlabelのままでは、別の不整合が残ります。
@@ -1900,8 +1900,8 @@ functionの問いが「状態をどの機械処理用codeへ変換するか」�
 
 ```reml
 type LabelDecision =
-  | Ready(Str)
-  | Disabled(Int)
+  | Ready(string)
+  | Disabled(int)
 ```
 
 この設計ではcallerが`Ready`と`Disabled`を`match`し、それぞれのpayloadを扱います。branchの結果型はどちらも`LabelDecision`として統一でき、`string`と`int`の違いはvariantの内側へ保存されます。
@@ -1950,8 +1950,8 @@ V04-F003なら、else branchの`0`からactual `int`を説明できます。expe
 長いgeneric errorでは、型表現全体を一度に理解しようとせず、外側から同じ部分を取り除いていきます。
 
 ```text
-Envelope<Int>
-Envelope<Str>
+Envelope<int>
+Envelope<string>
 ```
 
 この組では、外側の`Envelope`は一致しています。最初の違いはpayloadの`int`と`string`です。したがって、`Envelope`そのものの利用を疑う前に、内側の値を決めた箇所を探します。
@@ -1959,8 +1959,8 @@ Envelope<Str>
 function型でも、対応する位置を比べます。
 
 ```text
-(Int) -> Str
-(Int) -> Int
+(int) -> string
+(int) -> int
 ```
 
 引数型`int`は一致し、違うのは戻り値の`string`と`int`です。callの引数を変更しても、この衝突は解消しません。function body、戻り値annotation、結果の利用箇所を調べる方が直接的です。
@@ -2053,9 +2053,9 @@ apply_label(order, order_label)
 関係する型は、概念上次のとおりです。
 
 ```text
-apply_label : (T, fn(T) -> Int) -> Int
+apply_label : (T, fn(T) -> int) -> int
 order       : Order
-order_label : fn(Order) -> Int
+order_label : fn(Order) -> int
 ```
 
 これをworksheetへ移します。
@@ -2071,7 +2071,7 @@ order_label : fn(Order) -> Int
 次に、第2 argumentにCustomer用functionを渡した場合を考えます。
 
 ```text
-customer_label : fn(Customer) -> Int
+customer_label : fn(Customer) -> int
 ```
 
 worksheetの2行目は次のように変わります。
@@ -2109,8 +2109,8 @@ record literalの型を調べるときは、外側で期待されるrecord type�
 周囲のannotationが`Envelope<int>`なら、外側から`T = int`というconstraintが先に加わります。`payload`へ`int`の値を入れれば要求は一致します。`string`の値を入れれば、次の衝突になります。
 
 ```text
-外側annotation: T = Int
-payload:        T = Str
+外側annotation: T = int
+payload:        T = string
 ```
 
 diagnosticが`payload`の式を指していても、expected `int`の由来はrecord全体の`Envelope<int>`です。field単独の誤りに見えるときも、外側のannotationやcall先signatureまで戻ってください。
@@ -2118,8 +2118,8 @@ diagnosticが`payload`の式を指していても、expected `int`の由来はre
 反対に周囲のannotationがなく、他に`T`を決める要求もなければ、`payload`の値から`T`を推論できる場合があります。
 
 ```text
-payloadがIntなら T = Int
-payloadがStrなら T = Str
+payloadがintなら T = int
+payloadがstringなら T = string
 ```
 
 この違いは、annotationが推論を止めるのではなくconstraintを追加するという6.7節の説明と同じです。外側の要求がある場合はfield由来の要求と統一し、ない場合はfieldが型変数を具体化する手掛かりになります。
@@ -2334,7 +2334,7 @@ type AddressEnvelope = { payload: Address, revision: int }
 概念上、二つの定義の共通部分は次のように表せます。
 
 ```text
-Envelope<T> = { payload: T, revision: Int }
+Envelope<T> = { payload: T, revision: int }
 ```
 
 `T`へ`int`を入れれば`payload: int`の形になり、`Address`を入れれば`payload: Address`の形になります。`revision`はどちらでも`int`のままです。genericが再利用するのは、値そのものではなく、型同士の配置と関係です。
@@ -2379,7 +2379,7 @@ fn main() -> int {
 ```text
 Envelope<T>
 ├─ payload  : T
-└─ revision : Int
+└─ revision : int
 ```
 
 `T`はtype parameterです。`payload`の型だけが利用時の具体型に応じて変わり、`revision`は常に`int`です。`T`という値をfieldへ保存するのではなく、record定義内の型位置を同じparameterで結んでいます。
@@ -2387,15 +2387,15 @@ Envelope<T>
 次にalias宣言を読みます。
 
 ```text
-OrderEnvelope = Envelope<Int>
+OrderEnvelope = Envelope<int>
 ```
 
 ここでは`T = int`として具体化します。その対応をrecord本体へ適用すると、概念上のfield型は次のようになります。
 
 ```text
 OrderEnvelope
-├─ payload  : Int
-└─ revision : Int
+├─ payload  : int
+└─ revision : int
 ```
 
 aliasは新しいfieldを追加せず、`Envelope<int>`という具体化にdomain上の名前を付けます。`OrderEnvelope`を読むcallerは、genericな形のうち注文で使う具体型を名前から確認できます。
@@ -2412,9 +2412,9 @@ aliasは新しいfieldを追加せず、`Envelope<int>`という具体化にdoma
 最後に`main`では、`current(7)`が`OrderEnvelope`を返し、その`.payload`は`int`です。したがって次の減算が成立します。
 
 ```text
-current(7).payload : Int
-7                  : Int
-result             : Int
+current(7).payload : int
+7                  : int
+result             : int
 ```
 
 実行時には`payload`に`7`が入り、`7 - 7`によってexit 0になります。type parameterの具体化と、runtimeで運ばれる値を分けて読むことが大切です。`T = int`は型検査時の関係であり、実行時の`payload = 7`は値のflowです。
@@ -2439,9 +2439,9 @@ type Change<T> = {
 `T`は`before`と`after`の両方に現れます。`Change<int>`として具体化すると、同じsubstitution `T = int`が二つのfieldに適用されます。
 
 ```text
-Change<Int>
-├─ before : Int
-└─ after  : Int
+Change<int>
+├─ before : int
+└─ after  : int
 ```
 
 したがって、`before`だけを`int`、`after`だけを`string`にはできません。両fieldを同じ`T`で結んだこと自体が、「変更前後は同じ種類の値である」というcontractです。
@@ -2528,7 +2528,7 @@ bodyが受け取った値をそのまま返すため、概念的な型関係は`
 一方、V04-C001の`apply_label<T>`はtype parameterを明示し、値と、その値を処理するfunctionを同じ`T`で結びます。概念的な関係は次のとおりです。
 
 ```text
-apply_label<T> : (T, fn(T) -> Int) -> Int
+apply_label<T> : (T, fn(T) -> int) -> int
 ```
 
 第一argumentが`T`を具体化し、第二argumentのfunction inputも同じ`T`でなければなりません。具体的な`int`用や`Order`用のdefinitionを複製せず、二つのargumentの型関係を一箇所に書くのがgeneric functionの価値です。
@@ -2563,7 +2563,7 @@ Remlの型推論を説明するとき、本巻は日常的なgeneric functionを
 ```text
 genericなdefinition
         ↓ callで具体化
-Int -> Int
+int -> int
 ```
 
 callerはgenericなdefinitionを呼び、そのcallで必要な具体型を使います。日常のgeneric recordやfunctionで必要になるのは、多くの場合この形です。
@@ -2610,7 +2610,7 @@ generic functionを、「runtimeで`T`の正体を調べ、`int`ならこの処�
 たとえば`Envelope<T>`は、payloadの型位置を`T`で開いています。
 
 ```text
-Envelope<Int>     ─ payloadはInt
+Envelope<int>     ─ payloadはint
 Envelope<Address> ─ payloadはAddress
 ```
 
@@ -2655,8 +2655,8 @@ generic型のdiagnosticは、type parameterと入れ子が増えるほど長く�
 最初の比較例です。
 
 ```text
-expected: Envelope<Int>
-actual:   Envelope<Str>
+expected: Envelope<int>
+actual:   Envelope<string>
 ```
 
 外側の`Envelope`は一致しています。最初の違いはpayload parameterの`int`と`string`です。したがって、調査対象は`Envelope`のfield構造全体ではなく、payload値を作った式と、payloadに`int`を要求したannotationや利用箇所です。
@@ -2664,7 +2664,7 @@ actual:   Envelope<Str>
 次は外側から違う例です。
 
 ```text
-expected: Envelope<Int>
+expected: Envelope<int>
 actual:   Order
 ```
 
@@ -2673,8 +2673,8 @@ actual:   Order
 type parameterの個数も比較点です。
 
 ```text
-expected: Change<Int>
-actual:   Change<Int, Str>
+expected: Change<int>
+actual:   Change<int, string>
 ```
 
 同じ`Change`という名前が見えても、parameter数が異なります。使用しているtype constructorのarity、importやaliasの参照先、definition自体が想定と同じかを先に確認します。内側の`int`だけが一致していることに引かれて、別の形を同じ型とみなさないでください。
@@ -2689,8 +2689,8 @@ actual:   Change<Int, Str>
 最後の行は、`Change<T>`のように同じtype parameterが複数位置へ現れる場合です。`before`へ`int`を入れると、`T = int`が得られます。その後`after`へ`string`を入れれば、後者のfieldでmismatchが観測されるかもしれません。
 
 ```text
-before : T = Int  ★ 最初の具体化
-after  : T = Str  ← 衝突を観測
+before : T = int  ★ 最初の具体化
+after  : T = string  ← 衝突を観測
 ```
 
 error spanが`after`にあっても、expected `int`の由来は`before`です。原因をafter単独の値として扱わず、同じ`T`で二つのfieldを結んだcontractへ戻ります。
@@ -2752,7 +2752,7 @@ type parameterを追加しても、definition内部のfield、function input/out
 次の概念例を考えます。
 
 ```text
-type Envelope<T> = { revision: Int }
+type Envelope<T> = { revision: int }
 ```
 
 `T`は型名のparameter listにありますが、record本体には現れません。`Envelope<int>`と`Envelope<string>`を見ても、値の構造はどちらも`revision: int`だけです。
@@ -2760,7 +2760,7 @@ type Envelope<T> = { revision: Int }
 通常の`Envelope<T>`なら、`payload: T`から具体型を追えます。
 
 ```text
-payloadが7        -> T = Int
+payloadが7        -> T = int
 payloadがaddress  -> T = Address
 ```
 
@@ -2840,8 +2840,8 @@ generic化は共通shapeを一箇所へ集めますが、それだけでdomain�
 たとえば、次の二つのdomain名を考えます。
 
 ```text
-OrderEnvelope    = Envelope<Int>
-CustomerEnvelope = Envelope<Int>
+OrderEnvelope    = Envelope<int>
+CustomerEnvelope = Envelope<int>
 ```
 
 どちらも同じ`Envelope<int>`のaliasなら、型checker上も交換可能になる可能性があります。名前は注文と顧客を示していても、payloadはどちらも生の`int`です。generic化はEnvelope shapeの重複を減らしましたが、注文IDと顧客IDの違いを型関係へ追加してはいません。
@@ -2853,7 +2853,7 @@ CustomerEnvelopeを作る
         ↓
 OrderEnvelopeを受け取るfunctionへ渡す
         ↓
-同じEnvelope<Int>として通る可能性
+同じEnvelope<int>として通る可能性
 ```
 
 aliasがdomain語彙を読みやすくしても、それが新しいnominalな安全境界を作るかは別の問いです。current言語仕様とfixtureで区別を確認せず、名前だけで安全になったとみなさないでください。
@@ -2890,7 +2890,7 @@ genericな共通型を導入した後、一つの利用型だけが追加field�
 ```text
 Envelope<T> = {
   payload: T,
-  revision: Int,
+  revision: int,
   approval_code: OptionalCode,
 }
 ```
@@ -2976,7 +2976,7 @@ type alias OrderEnvelope = Envelope<int>
 
 ```text
 名前を与える:
-  Envelope<Int> ── alias ──> OrderEnvelope
+  Envelope<int> ── alias ──> OrderEnvelope
 
 新しい境界を作る:
   元の型 ── constructor / wrapper ──> 区別される型
@@ -3002,8 +3002,8 @@ aliasは、nested generic、function型、tuple、長いqualified typeへ名前�
 たとえば次の二つのsignatureは、同じ型構造を指していても、読者へ見せる情報の順番が違います。
 
 ```text
-fn current(value: Int) -> Envelope<Int>
-fn current(value: Int) -> OrderEnvelope
+fn current(value: int) -> Envelope<int>
+fn current(value: int) -> OrderEnvelope
 ```
 
 前者はgenericの具体化を直接見せます。generic APIを学ぶ場所や、payload型をその場で確認したい実装では役立ちます。後者は注文domainでの役割を先に見せます。callerが必要とするのが構造の詳細より「注文のrevision付き値」であるなら、`OrderEnvelope`の方がsignatureを簡潔に読めます。
@@ -3022,7 +3022,7 @@ aliasが特に役立つ状況を、目的から分類します。
 
 単に文字数が減るかだけでなく、同じ名前が複数のsignatureで同じ役割を表すかを見てください。一度しか現れず、元の型表記の方が明確なら、aliasを増やしてもdefinitionへ移動する手間が増えるだけです。反対に、同じ複雑な型が公開境界に何度も現れ、変更理由も共通なら、alias definitionが読み方と変更点の索引になります。
 
-ただし、aliasの名前を見ただけで安全性を推測しないでください。`CustomerId`と`OrderId`がどちらもInt aliasなら、compilerが取り違えを拒否するとは限りません。current compilerで実際の等値性をprobeし、拒否が必要なら別の型構造を選びます。
+ただし、aliasの名前を見ただけで安全性を推測しないでください。`CustomerId`と`OrderId`がどちらもint aliasなら、compilerが取り違えを拒否するとは限りません。current compilerで実際の等値性をprobeし、拒否が必要なら別の型構造を選びます。
 
 採用前には、「この名前が消えたら何が読みにくくなるか」と「この名前があっても何を拒否できないか」に一文ずつ答えます。前者はdocumentation上の価値、後者は型安全性の境界です。両方を記録すれば、aliasへ期待する役割を過不足なく保てます。
 
@@ -3081,7 +3081,7 @@ ItemCount
       ↓ definitionへ移動
 Count
       ↓ definitionへ移動
-Int
+int
 ```
 
 このchainで各段が新しい型境界を作らないなら、型checkerから見た関係はほぼ変わらない一方、読者は三回展開して基礎型へ到達します。名前が増えるほど説明が増えるとは限りません。隣り合う二つの名前が同じ役割を言い換えているだけなら、renameの候補です。
@@ -3109,7 +3109,7 @@ aliasは読む地点で情報を圧縮し、definitionを開いた地点で情�
 aliasは一箇所でrepresentationを差し替えられるため便利ですが、その変更はaliasを使う全箇所へ影響します。`OrderEnvelope = Envelope<int>`を`Envelope<Order>`へ変えれば、payload projectionのconsumerが変わります。
 
 ```text
-type alias OrderEnvelope = Envelope<Int>
+type alias OrderEnvelope = Envelope<int>
                          ↓ 変更
 type alias OrderEnvelope = Envelope<Order>
 ```
@@ -3230,8 +3230,8 @@ alias chainを辿るtool supportがあっても、読者がsignatureから意味
 alias名を変える作業と、alias先の型を変える作業を同時に行うと、compile failureの原因を切り分けにくくなります。まず互換aliasを追加して名前を移行し、consumerが新名へ揃ってからrepresentationを変更する方法があります。
 
 ```text
-段階1: OldName = Envelope<Int>  →  NewName = Envelope<Int>
-段階2: NewName = Envelope<Int>  →  NewName = Envelope<Order>
+段階1: OldName = Envelope<int>  →  NewName = Envelope<int>
+段階2: NewName = Envelope<int>  →  NewName = Envelope<Order>
 ```
 
 段階1では語彙と参照先だけを移し、値の形は保ちます。段階2では名前を固定したままpayload型を変えます。失敗が起きたとき、前者ならimportや参照の移行、後者ならconstructorやconsumerの型契約を中心に調べられます。
@@ -3367,7 +3367,7 @@ recordは次のようにalias definitionの近くへ置けます。
 
 ```text
 Decision: OrderEnvelopeを公開signatureのdomain名として採用する。
-Non-goal: Envelope<Int>との交換を拒否せず、構築validationも追加しない。
+Non-goal: Envelope<int>との交換を拒否せず、構築validationも追加しない。
 Reopen when: payload identity、validation、ownerのいずれかが注文固有になる。
 Evidence: V04-E004のdefinition、check、MIR run。
 ```
@@ -3442,7 +3442,7 @@ Orderを受け取る
   ↓
 item_countを取り出す
   ↓
-Intを返す
+intを返す
 ```
 
 callerは`order_label`という名前から対象と目的を確認でき、bodyでは一つのdomain型だけを追えば済みます。errorが起きても、genericなconstraintやimpl探索を経由せず、argument、field access、return typeへ戻れます。
@@ -3504,12 +3504,12 @@ fn main() -> int {
 }
 ```
 
-`apply_label`はTの値と、TをIntへ変換するfunctionを受け取ります。同じTがvalue位置とlabelerのinput位置に現れるため、別の型用functionを誤って渡せません。call siteではどのpolicyを使うかを明示します。
+`apply_label`はTの値と、Tをintへ変換するfunctionを受け取ります。同じTがvalue位置とlabelerのinput位置に現れるため、別の型用functionを誤って渡せません。call siteではどのpolicyを使うかを明示します。
 
 signatureを位置ごとに分解します。
 
 ```text
-apply_label<T>(value: T, labeler: fn(T) -> Int) -> Int
+apply_label<T>(value: T, labeler: fn(T) -> int) -> int
                └─ T ─────────────┘
 ```
 
@@ -3533,13 +3533,13 @@ order_label(order)
 4
 ```
 
-`apply_label`自身は`Order`のfieldを知りません。具体的な操作は`order_label`が所有し、共通部分は「値を対応するlabelerへ渡してIntを受け取る」というflowだけです。genericなpipelineがdomain詳細へ依存せず、callerが操作を注入します。
+`apply_label`自身は`Order`のfieldを知りません。具体的な操作は`order_label`が所有し、共通部分は「値を対応するlabelerへ渡してintを受け取る」というflowだけです。genericなpipelineがdomain詳細へ依存せず、callerが操作を注入します。
 
 call siteの`apply_label(order, order_label)`には、今回使うpolicyが値の隣に現れます。監査用とUI用の二つのlabelerがあれば、callerが同じ`Order`に対してどちらを使うか選べます。このcall単位の選択可能性がfunction argumentの中心です。
 
 このprogramはpublic check、MIR test、MIR runを通り、exit 0です。trait dispatchへ依存せず、操作の差し替えを実行可能な形で学べます。
 
-直接証明される範囲も限定します。V04-C001が示すのは、明示type parameter `T`、function型argument、`Order`での具体化、間接call、Int結果、選定MIR経路です。任意の高階関数、closure capture、複数のtype parameter、trait dispatchまで成功するとは一般化しません。
+直接証明される範囲も限定します。V04-C001が示すのは、明示type parameter `T`、function型argument、`Order`での具体化、間接call、int結果、選定MIR経路です。任意の高階関数、closure capture、複数のtype parameter、trait dispatchまで成功するとは一般化しません。
 
 読み解くときは次の順に追います。
 
@@ -3577,7 +3577,7 @@ call site
 第三の長所は、operationを受け取るalgorithmが少数なら、trait declarationやimpl coherenceを増やさずに済むことです。必要なsignatureが一行に現れます。
 
 ```text
-labeler: fn(T) -> Int
+labeler: fn(T) -> int
 ```
 
 この一行が、inputは同じ`T`、outputは`int`という局所contractです。contractを理解するために別fileのtrait宣言とimpl一覧を往復する必要がありません。operationを利用するalgorithmが一つか二つなら、この局所性は大きな利点です。
@@ -3676,7 +3676,7 @@ trait宣言は必要なmethod signatureを示し、implは特定型の実装を�
 
 ```text
 Label<T>
-└─ label : T -> Int
+└─ label : T -> int
 ```
 
 `Label<T>`が表すのは、`T`の値を受け取って`int`を返す操作の要求です。trait名は、単なるfunction型`fn(T) -> int`へ「labelとして使う」という意味を与えます。複数のgeneric consumerが同じ操作を要求するとき、この名前が共通の語彙になります。
@@ -3725,7 +3725,7 @@ trait constraintを持つgeneric functionがoperationを呼ぶには、T用の�
 
 ```text
 LabelDictionary<T>
-└─ label : T -> Int
+└─ label : T -> int
 ```
 
 generic consumerは`T`の内部fieldを直接知る代わりに、このoperationを使います。`Order`用dictionaryなら`Order`を受け取るlabel実装へ、別の型用dictionaryならその型の実装へ接続します。
@@ -4184,9 +4184,9 @@ policy数が増えて複数のoperationを一緒に渡すなら、複数のfunct
 
 ```text
 DisplayPolicy<T>
-├─ label   : T -> Int
-├─ summary : T -> Int
-└─ detail  : T -> Int
+├─ label   : T -> int
+├─ summary : T -> int
+└─ detail  : T -> int
 ```
 
 `compactPolicy`と`auditPolicy`のように複数の値を作れば、同じ型に対して異なるoperation集合を選べます。ただし、この構造は説明用です。current Remlでは、generic record、function field、construction、indirect call、MIR runを組み合わせた経路を検証できていません。そのため、runnableな正準codeとして提示しません。
@@ -4580,9 +4580,9 @@ V04-E001の`LooseOrder`を読み、fieldの型を変えずに作れる値を考�
 
 ```text
 LooseOrder
-├─ item_count   : Int
-├─ delivery_kind: Int
-└─ address_zone : Int
+├─ item_count   : int
+├─ delivery_kind: int
+└─ address_zone : int
 ```
 
 すべてのfieldが存在し、値が`int`であることは型から読めます。一方、正の個数、delivery kindのcode集合、店頭受取と住所zoneの関係は型表示だけからは分かりません。
@@ -4603,14 +4603,14 @@ worksheetを埋めます。
 
 表の値は唯一の正解ではありません。自分が置いた規約と一貫し、consumerで起きる誤動作まで説明できることが重要です。
 
-解答では、型が何を保証しているかも書きます。三fieldが存在し、いずれもIntであることは保証します。field名による可読性もあります。不正状態を持つからといって、record全体が無価値なのではありません。recordが解決した問題と、残した問題を分けます。
+解答では、型が何を保証しているかも書きます。三fieldが存在し、いずれもintであることは保証します。field名による可読性もあります。不正状態を持つからといって、record全体が無価値なのではありません。recordが解決した問題と、残した問題を分けます。
 
 ```text
 解決したこと:
   位置だけの値ではなく、三つの名前付きfieldを一緒に運べます。
 
 残ったこと:
-  各Intの値域、codeの意味、field間の排他関係は表現していません。
+  各intの値域、codeの意味、field間の排他関係は表現していません。
 ```
 
 次に、欠けたcontractをどこへ移すか提案します。
@@ -4646,11 +4646,11 @@ Address = region × zone × priority
 
 ```text
 Address
-├─ region   : Str
-├─ zone     : Int
-└─ priority : Bool
+├─ region   : string
+├─ zone     : int
+└─ priority : bool
 
-zone_of : Address -> Int
+zone_of : Address -> int
 ```
 
 sourceでは、type declaration、一つのrecord literal、`address.zone`を返すfunction、結果を確認する`main`を用意します。ここに示した図は構造要件であり、提出するReml codeは自分でpublic checkし、runnableとするならMIR runまで記録してください。
@@ -4714,7 +4714,7 @@ DeliveryMethod
 | `int` payload | 値が局所的で、他の整数と混同しない | 意味上の境界を型名で示しにくい |
 | `LockerId` record | 識別子を独立概念として扱い、将来fieldを足す可能性がある | constructorとprojectionが増える |
 
-「fieldが一つだからrecord」「短いからInt」と機械的に決めてはいけません。値がどの境界を越えるか、別の`int`と取り違える余地があるか、将来の変更をどこへ閉じ込めたいかを書いて選びます。
+「fieldが一つだからrecord」「短いからint」と機械的に決めてはいけません。値がどの境界を越えるか、別の`int`と取り違える余地があるか、将来の変更をどこへ閉じ込めたいかを書いて選びます。
 
 演習手順は次のとおりです。
 
@@ -4836,10 +4836,10 @@ bodyは受け取った`value`をそのまま返します。そのため入力と
 ```text
 answer = keep(42)
 
-42 : Int
-a  := Int
-keep(42) : Int
-answer   : Int
+42 : int
+a  := int
+keep(42) : int
+answer   : int
 ```
 
 ここで`a := int`は、このcallで行うsubstitutionです。definitionそのものを永久に`int -> int`へ書き換える意味ではありません。一般的な型と、一つの利用地点で具体化した型を混同しないでください。
@@ -4870,17 +4870,17 @@ constraintは最後の行から突然生まれるとは限りません。argumen
 次に、`keep(true)`を使う別functionを考えます。
 
 ```text
-Intの利用:  keep(42)   では a := Int
-Boolの利用: keep(true) では a := Bool
+intの利用:  keep(42)   では a := int
+boolの利用: keep(true) では a := bool
 ```
 
-これはpolymorphismを理解するための予測です。current compilerで確かめる場合は、IntとBoolの複数利用を同じfixtureへ入れ、public checkのcommand、exit、diagnosticを記録してください。V04-E003で既に得た証拠が一つのInt callだけなら、そこから複数利用時の一般化まで実証済みとは断定しません。
+これはpolymorphismを理解するための予測です。current compilerで確かめる場合は、intとboolの複数利用を同じfixtureへ入れ、public checkのcommand、exit、diagnosticを記録してください。V04-E003で既に得た証拠が一つのint callだけなら、そこから複数利用時の一般化まで実証済みとは断定しません。
 
-失敗例も一つ作ります。`keep(42)`の結果をBool annotationへ結び付けるなど、`a = int`と`a = bool`を同じcall経路へ要求し、どのconstraintが衝突するかを先に予測します。成功例だけより、型関係の読み違いを見つけやすくなります。
+失敗例も一つ作ります。`keep(42)`の結果をbool annotationへ結び付けるなど、`a = int`と`a = bool`を同じcall経路へ要求し、どのconstraintが衝突するかを先に予測します。成功例だけより、型関係の読み違いを見つけやすくなります。
 
-`a -> a`は「どんな値でもIntへ変えるfunction」ではありません。同じ`a`が入力と出力に現れるため、受け取った型を保つ関係です。また、「すべての値を必ずそのまま返す」という実装全体の意味まで型だけで証明するわけでもありません。ここで読み取れるのは入力型と出力型の一致です。
+`a -> a`は「どんな値でもintへ変えるfunction」ではありません。同じ`a`が入力と出力に現れるため、受け取った型を保つ関係です。また、「すべての値を必ずそのまま返す」という実装全体の意味まで型だけで証明するわけでもありません。ここで読み取れるのは入力型と出力型の一致です。
 
-提出物は、definition時の型、constraint一覧、Int callのsubstitution、周辺式から来る要求、Bool利用の予測、failure予測、実行した場合のcheck記録です。一般形、具体化、実測済み範囲の三つを別々に書いてください。
+提出物は、definition時の型、constraint一覧、int callのsubstitution、周辺式から来る要求、bool利用の予測、failure予測、実行した場合のcheck記録です。一般形、具体化、実測済み範囲の三つを別々に書いてください。
 
 ### 演習6: Branch mismatchをconstraintへ戻す
 
@@ -4889,9 +4889,9 @@ V04-F003をpublic checkし、`language.inference.return_conflict`を「型が違
 対象のfunctionを、まず三つのconstraint sourceへ分解します。
 
 ```text
-choose_label(...) : Str       ── result = Str
-then branch       : "ready"   ── result = Str
-else branch       : 0         ── result = Int
+choose_label(...) : string       ── result = string
+then branch       : "ready"   ── result = string
+else branch       : 0         ── result = int
 ```
 
 同じ`if` expressionの結果には一つの型が必要です。戻り値annotationとthen branchは`string`を要求し、else branchは`int`を要求します。この三本を一本のresultへ結ぶと、`string = int`という満たせないconstraintが現れます。
@@ -4925,7 +4925,7 @@ else branch       : 0         ── result = Int
 ```text
 予測:
   primary = language.inference.return_conflict
-  conflict = Str と Int
+  conflict = string と int
 
 実測:
   command = ...
@@ -4950,8 +4950,8 @@ else branch       : 0         ── result = Int
 最初のmodelは次の形です。
 
 ```text
-OrderEnvelope    = { payload: OrderId,    revision: Int }
-CustomerEnvelope = { payload: CustomerId, revision: Int }
+OrderEnvelope    = { payload: OrderId,    revision: int }
+CustomerEnvelope = { payload: CustomerId, revision: int }
 ```
 
 二recordはfield構造が同じでも、domain上の意味まで同じとは限りません。まずconcrete版をpublic checkし、constructorとconsumerを最低一つずつ用意してください。この時点の成功をrefactor前baselineとして記録します。
@@ -4959,7 +4959,7 @@ CustomerEnvelope = { payload: CustomerId, revision: Int }
 次に、重複した構造だけを型parameterへ移します。
 
 ```text
-Envelope<T> = { payload: T, revision: Int }
+Envelope<T> = { payload: T, revision: int }
 
 OrderEnvelope    = Envelope<OrderId>
 CustomerEnvelope = Envelope<CustomerId>
@@ -5023,8 +5023,8 @@ alias導入前後で、functionが受け取るrepresentation自体は変わら�
 次に、同じrepresentationへ二つの名前を付けます。
 
 ```text
-type OrderRevision = Envelope<Int>
-type CustomerRevision = Envelope<Int>
+type OrderRevision = Envelope<int>
+type CustomerRevision = Envelope<int>
 ```
 
 一方を受け取るfunctionへ他方の値を渡すfailure候補を作ります。実行前に、受理されるか拒否されるかを予測し、理由を記録してください。
@@ -5084,17 +5084,17 @@ V04-C001を基に、同じ`Order`を異なる規則でlabelへ変換します。
 二つのlabelerを用意してください。
 
 ```text
-item_count_label : Order -> Int
-fixed_code_label : Order -> Int
+item_count_label : Order -> int
+fixed_code_label : Order -> int
 
-apply_label : (Order, Order -> Int) -> Int
+apply_label : (Order, Order -> int) -> int
 ```
 
 一つ目は注文の`item_count`を返し、二つ目は固定codeを返します。どちらも入力と出力の型は同じですが、business上の意味は違います。`apply_label`はpolicyの内容を知るのではなく、受け取ったfunctionを対象へ適用する責務だけを持ちます。
 
 ```text
 Order ───────┐
-             ├─ apply_label ── Int
+             ├─ apply_label ── int
 label policy ┘
 ```
 
@@ -5142,7 +5142,7 @@ argumentが二段になった事実だけで失敗とは判定しません。各
 
 ```text
 order : Order                  ── T = Order
-customer_label : Customer -> Int ── T = Customer
+customer_label : Customer -> int ── T = Customer
 
 同じcallでは Order = Customer を要求して衝突
 ```
@@ -5572,7 +5572,7 @@ V04の例では、次の規則が残ります。
 
 ```text
 Order
-├─ item_count : Int
+├─ item_count : int
 └─ delivery   : DeliveryMethod
 
 DeliveryMethod
@@ -5999,7 +5999,7 @@ V04の注文modelでは、少なくとも次の候補がありました。
 | 案 | 現在の判断 | 主な理由 | 再評価する条件 |
 |---|---|---|---|
 | integer kind | domain内部では却下 | tagとpayloadの関係を型で表しにくい | wire format境界で数値tagが必須 |
-| 二つのBool | 却下 | 同時trueなど無効な組合せを作れる | 独立した二条件である要求へ変わる |
+| 二つのbool | 却下 | 同時trueなど無効な組合せを作れる | 独立した二条件である要求へ変わる |
 | optional address | 却下 | Pickupにもaddress fieldが現れる | caseと無関係に住所を保持する要求へ変わる |
 | sum payload | 採用 | 排他的なcaseと固有dataを同時に表す | 外部が自由にcaseを追加するopen集合になる |
 | trait | 条件付き保留 | general dispatchのpublic evidenceが不足 | end-to-end evidenceとcoherence方針が揃う |
@@ -6285,14 +6285,14 @@ review後は、改善したpackageだけを同じreviewerまたは別のreviewer
 
 ```text
 LooseOrder
-  kind: Int
-  zone: Int
+  kind: int
+  zone: int
   ...
 
         ↓ 要求の関係を読み直す
 
 Order
-  item_count: Int
+  item_count: int
   delivery: DeliveryMethod
 
 DeliveryMethod

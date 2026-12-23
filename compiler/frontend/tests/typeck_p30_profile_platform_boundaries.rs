@@ -14,7 +14,7 @@ fn check(source: &str) -> TypecheckReport {
 
 #[test]
 fn std_system_temp_dir_resolves_after_p50_wiring() {
-    let report = check("fn relocated() -> Int { let _ = std.system.env.temp_dir(); 0 }");
+    let report = check("fn relocated() -> int { let _ = std.system.env.temp_dir(); 0 }");
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 }
 
@@ -22,7 +22,7 @@ fn std_system_temp_dir_resolves_after_p50_wiring() {
 fn std_platform_preserves_eight_compatibility_functions() {
     let report = check(
         r#"
-fn retained(command: Command, options: SpawnOptions, proc_handle: ProcessHandle, timeout: Option<Duration>, app: Str, key: Str) -> Unit {
+fn retained(command: Command, options: SpawnOptions, proc_handle: ProcessHandle, timeout: Option<Duration>, app: string, key: string) -> Unit {
   let _ = std.platform.posix.process.spawn(app)
   let _ = std.platform.posix.process.wait(proc_handle)
   let _ = std.platform.system.env.cache_dir(app)

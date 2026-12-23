@@ -19,12 +19,12 @@ fn six_collection_apis_in_slice_008_accept_canonical_signatures() {
 use std.collections.table as Table
 use std.collections.buffer as Work
 
-fn load_csv(path: Path) -> Result<Table<Str, Str>, Diagnostic> { Table.load_csv(path) }
-fn new_table() -> Table<Int, Str> { Table.new_table() }
-fn freeze(table: Table<Int, Str>) -> Map<Int, Str> { Table.freeze(table) }
+fn load_csv(path: Path) -> Result<Table<string, string>, Diagnostic> { Table.load_csv(path) }
+fn new_table() -> Table<int, string> { Table.new_table() }
+fn freeze(table: Table<int, string>) -> Map<int, string> { Table.freeze(table) }
 fn collect_from(iter: Iter<int>) -> Result<Buffer<int>, CollectError> { Work.from_iter(iter) }
 fn new_buffer() -> Buffer<int> { Buffer([]) }
-fn push(buffer: &mut Buffer<int>) -> Unit { Work.push(buffer, 1) }
+fn push(buffer: &write Buffer<int>) -> Unit { Work.push(buffer, 1) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -35,11 +35,11 @@ fn table_freeze_and_buffer_from_iter_check_their_type_relationships() {
     for source in [
         r#"
 use std.collections.table as Table
-fn bad(table: Table<Int, Str>) -> Map<Str, Str> { Table.freeze(table) }
+fn bad(table: Table<int, string>) -> Map<string, string> { Table.freeze(table) }
 "#,
         r#"
 use std.collections.buffer as Work
-fn bad(iter: Iter<Str>) -> Result<Buffer<int>, CollectError> { Work.from_iter(iter) }
+fn bad(iter: Iter<string>) -> Result<Buffer<int>, CollectError> { Work.from_iter(iter) }
 "#,
     ] {
         let report = check(source);

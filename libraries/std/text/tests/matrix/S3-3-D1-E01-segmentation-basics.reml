@@ -1,18 +1,18 @@
 module Spec.Matrix.S3_3.D1.SegmentationBasics
 
 type alias Iter<T> = List<T>
-type alias Grapheme = Str
+type alias Grapheme = string
 
 type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-fn segment_graphemes(str: Str) -> Result<Iter<Grapheme>, Str> = Ok([str])
-fn segment_words(str: Str) -> Iter<Str> = [str]
-fn segment_sentences(str: Str) -> Iter<Str> = [str]
-fn grapheme_display_width(gr: Grapheme) -> Int = 1
+fn segment_graphemes(str: string) -> Result<Iter<Grapheme>, string> = Ok([str])
+fn segment_words(str: string) -> Iter<string> = [str]
+fn segment_sentences(str: string) -> Iter<string> = [str]
+fn grapheme_display_width(gr: Grapheme) -> int = 1
 
-fn main() -> Int {
+fn main() -> int {
   let _ = segment_graphemes("hi")
   let _ = segment_words("hello world")
   let _ = segment_sentences("A. B.")

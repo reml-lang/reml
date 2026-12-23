@@ -4,32 +4,32 @@ use builtin.std.io as IO
 
 /// Algorithm W の検証用に使う型。
 type Ty =
-  | TVar(Int)
+  | TVar(int)
   | TInt
   | TBool
   | TFun(Ty, Ty)
 
 type Expr =
-  | EVar(Str)
-  | EInt(Int)
-  | EBool(Bool)
-  | ELam(Str, Expr)
+  | EVar(string)
+  | EInt(int)
+  | EBool(bool)
+  | ELam(string, Expr)
   | EApp(Expr, Expr)
-  | ELet(Str, Expr, Expr)
+  | ELet(string, Expr, Expr)
   | EIf(Expr, Expr, Expr)
   | EBinOp(BinOp, Expr, Expr)
 
 type BinOp = Add | Sub | Mul | Eq | Lt
 
 /// 外部ライブラリの集合操作に依存せず、推論器自身の再帰ADTも検証する。
-type IntSet = SetNil | SetCons(Int, IntSet)
-type Subst = SubstNil | SubstBind(Int, Ty, Subst)
+type IntSet = SetNil | SetCons(int, IntSet)
+type Subst = SubstNil | SubstBind(int, Ty, Subst)
 type Scheme =
   | Forall(IntSet, Ty)
-type Env = EnvNil | EnvBind(Str, Scheme, Env)
+type Env = EnvNil | EnvBind(string, Scheme, Env)
 type InferState =
-  | State(Int, Subst)
-type InferResult = Inferred(Ty, InferState) | InferenceError(Str)
+  | State(int, Subst)
+type InferResult = Inferred(Ty, InferState) | InferenceError(string)
 type Instantiation =
   | Instantiated(InferState, Subst)
 
@@ -41,13 +41,13 @@ type ExpectedTy =
   | ExpectCompose
   | ExpectApply
 
-fn set_contains(values: IntSet, needle: Int) -> Bool {
+fn set_contains(values: IntSet, needle: int) -> bool {
   match values with
   | IntSet.SetNil -> false
   | SetCons(value, rest) -> if value == needle then true else set_contains(rest, needle)
 }
 
-fn set_add(values: IntSet, value: Int) -> IntSet {
+fn set_add(values: IntSet, value: int) -> IntSet {
   if set_contains(values, value) then values else SetCons(value, values)
 }
 
@@ -85,7 +85,7 @@ fn free_env_tyvars(env: Env) -> IntSet {
   | EnvBind(_, scheme, rest) -> set_union(free_scheme_tyvars(scheme), free_env_tyvars(rest))
 }
 
-fn lookup_subst(subst: Subst, id: Int) -> Option<Ty> {
+fn lookup_subst(subst: Subst, id: int) -> Option<Ty> {
   match subst with
   | Subst.SubstNil -> None
   | SubstBind(key, value, rest) -> if key == id then Some(value) else lookup_subst(rest, id)
@@ -102,7 +102,7 @@ fn apply_ty(subst: Subst, ty: Ty) -> Ty {
   | TFun(param, result) -> TFun(apply_ty(subst, param), apply_ty(subst, result))
 }
 
-fn occurs(id: Int, ty: Ty) -> Bool {
+fn occurs(id: int, ty: Ty) -> bool {
   match ty with
   | TVar(other) -> id == other
   | Ty.TInt -> false
@@ -115,7 +115,7 @@ fn state_subst(state: InferState) -> Subst {
   | State(_, subst) -> subst
 }
 
-fn increment(value: Int) -> Int {
+fn increment(value: int) -> int {
   value + 1
 }
 
@@ -124,7 +124,7 @@ fn fresh(state: InferState) -> (Ty, InferState) {
   | State(next, subst) -> (TVar(next), State(increment(next), subst))
 }
 
-fn bind_var(state: InferState, id: Int, value: Ty) -> InferResult {
+fn bind_var(state: InferState, id: int, value: Ty) -> InferResult {
   let subst = state_subst(state)
   let normalized = apply_ty(subst, value)
   if occurs(id, normalized) then InferenceError("occurs_check")
@@ -155,7 +155,7 @@ fn unify(state: InferState, left: Ty, right: Ty) -> InferResult {
     | _ -> InferenceError("cannot_unify")
 }
 
-fn env_lookup(env: Env, name: Str) -> Option<Scheme> {
+fn env_lookup(env: Env, name: string) -> Option<Scheme> {
   match env with
   | Env.EnvNil -> None
   | EnvBind(key, value, rest) -> if key == name then Some(value) else env_lookup(rest, name)
@@ -265,7 +265,7 @@ fn infer_binop(env: Env, state: InferState, op: BinOp, left: Expr, right: Expr) 
           | _ -> Inferred(TInt, state4)
 }
 
-fn render_ty(ty: Ty) -> Str {
+fn render_ty(ty: Ty) -> string {
   match ty with
   | TVar(_) -> "'t"
   | Ty.TInt -> "Int"
@@ -273,12 +273,12 @@ fn render_ty(ty: Ty) -> Str {
   | TFun(param, result) -> "(" + render_ty(param) + " -> " + render_ty(result) + ")"
 }
 
-fn render_scheme(scheme: Scheme) -> Str {
+fn render_scheme(scheme: Scheme) -> string {
   match scheme with
   | Forall(_, ty) -> render_ty(ty)
 }
 
-fn matches_expected(ty: Ty, expected: ExpectedTy) -> Bool {
+fn matches_expected(ty: Ty, expected: ExpectedTy) -> bool {
   match expected with
   | ExpectedTy.ExpectInt -> match ty with | Ty.TInt -> true | _ -> false
   | ExpectedTy.ExpectBool -> match ty with | Ty.TBool -> true | _ -> false
@@ -288,13 +288,13 @@ fn matches_expected(ty: Ty, expected: ExpectedTy) -> Bool {
   | ExpectedTy.ExpectApply -> matches_apply(ty)
 }
 
-fn matches_identity(ty: Ty) -> Bool {
+fn matches_identity(ty: Ty) -> bool {
   match ty with
   | TFun(param, result) -> match (param, result) with | (TVar(a), TVar(b)) -> a == b | _ -> false
   | _ -> false
 }
 
-fn matches_const(ty: Ty) -> Bool {
+fn matches_const(ty: Ty) -> bool {
   match ty with
   | TFun(first, rest) ->
     match rest with
@@ -303,7 +303,7 @@ fn matches_const(ty: Ty) -> Bool {
   | _ -> false
 }
 
-fn matches_apply(ty: Ty) -> Bool {
+fn matches_apply(ty: Ty) -> bool {
   match ty with
   | TFun(func, rest) ->
     match (func, rest) with
@@ -312,7 +312,7 @@ fn matches_apply(ty: Ty) -> Bool {
   | _ -> false
 }
 
-fn matches_compose(ty: Ty) -> Bool {
+fn matches_compose(ty: Ty) -> bool {
   match ty with
   | TFun(first, tail1) ->
     match tail1 with
@@ -328,19 +328,19 @@ fn matches_compose(ty: Ty) -> Bool {
   | _ -> false
 }
 
-fn same_type_var(left: Ty, right: Ty) -> Bool {
+fn same_type_var(left: Ty, right: Ty) -> bool {
   match (left, right) with
   | (TVar(a), TVar(b)) -> a == b
   | _ -> false
 }
 
-fn infer_top(expr: Expr) -> Result<Scheme, Str> {
+fn infer_top(expr: Expr) -> Result<Scheme, string> {
   match infer(EnvNil, State(0, SubstNil), expr) with
   | InferenceError(message) -> Err(message)
   | Inferred(ty, state) -> Ok(generalize(EnvNil, state, ty))
 }
 
-fn run_success(name: Str, expr: Expr, expected: ExpectedTy) -> Bool {
+fn run_success(name: string, expr: Expr, expected: ExpectedTy) -> bool {
   match infer_top(expr) with
   | Err(message) -> {
     let _ = IO.println("FAIL " + name + " : " + message)
@@ -360,7 +360,7 @@ fn run_success(name: Str, expr: Expr, expected: ExpectedTy) -> Bool {
     }
 }
 
-fn run_error(name: Str, expr: Expr, expected_code: Str) -> Bool {
+fn run_error(name: string, expr: Expr, expected_code: string) -> bool {
   match infer_top(expr) with
   | Ok(scheme) -> {
     let _ = IO.println("FAIL " + name + " : " + render_scheme(scheme))
@@ -376,7 +376,7 @@ fn run_error(name: Str, expr: Expr, expected_code: Str) -> Bool {
     }
 }
 
-fn run_unify_error(name: Str, left: Ty, right: Ty, expected_code: Str) -> Bool {
+fn run_unify_error(name: string, left: Ty, right: Ty, expected_code: string) -> bool {
   match unify(State(2, SubstNil), left, right) with
   | InferenceError(message) ->
     if message == expected_code then {
@@ -392,7 +392,7 @@ fn run_unify_error(name: Str, left: Ty, right: Ty, expected_code: Str) -> Bool {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let t1 = run_success("int", EInt(42), ExpectInt)
   let t2 = run_success("bool", EBool(true), ExpectBool)
   let t3 = run_success("identity", ELam("x", EVar("x")), ExpectIdentity)

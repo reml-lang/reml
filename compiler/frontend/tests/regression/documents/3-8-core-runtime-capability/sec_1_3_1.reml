@@ -1,8 +1,8 @@
 pub opaque type PlatformInfo
 
 pub type RunConfigTarget = {
-  features: Set<Str>,
-  extra: Map<Str, Str>,
+  features: Set<string>,
+  extra: Map<string, string>,
 }
 
 pub type RunConfigExtensions = {
@@ -13,14 +13,14 @@ pub type RunConfig = {
   extensions: RunConfigExtensions,
 }
 
-pub type RuntimeCapability = Str
-pub type TargetCapability = Str
+pub type RuntimeCapability = string
+pub type TargetCapability = string
 
 fn platform_info() -> PlatformInfo = todo
-fn platform_features() -> Set<Str> = todo
+fn platform_features() -> Set<string> = todo
 fn runtime_capabilities() -> Set<RuntimeCapability> = todo
 fn enable_simd_pipeline() -> () = ()
-fn has_target_capability(cap: TargetCapability) -> Bool = todo
+fn has_target_capability(cap: TargetCapability) -> bool = todo
 
 fn apply_platform_defaults(cfg: RunConfig) -> RunConfig {
   let info = platform_info()

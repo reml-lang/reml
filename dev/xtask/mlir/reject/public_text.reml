@@ -1,2 +1,2 @@
-pub fn echo(value: Str) -> Str = value
+pub fn echo(value: string) -> string = value
 fn main() -> i64 = 42

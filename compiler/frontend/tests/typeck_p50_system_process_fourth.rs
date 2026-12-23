@@ -19,12 +19,12 @@ fn five_process_apis_accept_complete_signatures_and_three_types() {
         r#"
 fn try_wait_process(child: Child) -> Result<Option<ExitStatus>, ProcessError> { std.system.process.try_wait(child) }
 fn wait_process(child: Child, deadline: Option<Deadline>) -> Result<ExitStatus, ProcessError> { std.system.process.wait(child, deadline) }
-fn is_terminal(stream: StandardStream) -> Bool { std.system.terminal.is_terminal(stream) }
-fn read_secret(prompt: Str) -> Result<SecretText, TerminalError> { std.system.terminal.read_secret(prompt) }
+fn is_terminal(stream: StandardStream) -> bool { std.system.terminal.is_terminal(stream) }
+fn read_secret(prompt: string) -> Result<SecretText, TerminalError> { std.system.terminal.read_secret(prompt) }
 fn terminal_size(stream: StandardStream) -> Result<TerminalSize, TerminalError> { std.system.terminal.size(stream) }
 fn stdin_stream() -> StandardStream { StandardStream.Stdin }
-fn terminal_error(operation: Str, message: Str, code: Option<Int>) -> TerminalError { { operation: operation, message: message, os_code: code } }
-fn rows(size: TerminalSize) -> UInt { size.rows }
+fn terminal_error(operation: string, message: string, code: Option<int>) -> TerminalError { { operation: operation, message: message, os_code: code } }
+fn rows(size: TerminalSize) -> uint { size.rows }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -53,7 +53,7 @@ fn fourth_process_batch_rejects_draft_defaults_and_invalid_types() {
     for source in [
         r#"fn bad(child: Child) -> Result<ExitStatus, ProcessError> { std.system.process.wait(child) }"#,
         r#"fn bad(child: Child) -> Result<Option<ExitStatus>, ProcessError> { std.system.process.try_wait(1) }"#,
-        r#"fn bad() -> Bool { std.system.terminal.is_terminal(1) }"#,
+        r#"fn bad() -> bool { std.system.terminal.is_terminal(1) }"#,
         r#"fn bad() -> Result<SecretText, TerminalError> { std.system.terminal.read_secret(1) }"#,
         r#"fn bad() -> TerminalSize { { rows: 1 } }"#,
         r#"fn bad() -> TerminalError { { operation: "size", message: "bad", os_code: "1" } }"#,

@@ -2,10 +2,10 @@ module Spec.Matrix.S1_1.D2.PipePlaceholderUnsupported
 
 use std.errors
 
-fn add(x: Int, y: Int) -> Int {
+fn add(x: int, y: int) -> int {
   x + y
 }
 
-fn main() -> Int {
+fn main() -> int {
   1 |> add(_, 2)
 }

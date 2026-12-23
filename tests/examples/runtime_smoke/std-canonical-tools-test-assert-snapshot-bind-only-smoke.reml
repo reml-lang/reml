@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalToolsTestAssertSnapshotBindOnly
 
 use std.tools.test as Test
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-tools-test-assert-snapshot-bind-only] start")
   let _outcome = Test.assert_snapshot("std_tools_test_generated_smoke_bind_only", "alpha")
   let _ = println("[std-canonical-tools-test-assert-snapshot-bind-only] checkpoint: bound")

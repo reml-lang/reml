@@ -1,9 +1,9 @@
-fn shell(script: Str) -> Command {
+fn shell(script: string) -> Command {
   let command = std.system.process.command(std.path.from_string("/bin/sh"))
   std.system.process.arg(std.system.process.arg(command, "-c"), script)
 }
 
-fn options(timeout_ms: Int, collect: Bool) -> WaitOptions {
+fn options(timeout_ms: int, collect: bool) -> WaitOptions {
   {
     check_interval: std.time.duration.from_millis(2),
     collect_output: collect,
@@ -11,7 +11,7 @@ fn options(timeout_ms: Int, collect: Bool) -> WaitOptions {
   }
 }
 
-fn timed_out(result: Result<ExitStatus, ProcessError>) -> Bool {
+fn timed_out(result: Result<ExitStatus, ProcessError>) -> bool {
   match result with
   | Err(error) -> match error.kind with
     | ProcessErrorKind.TimedOut -> true
@@ -19,16 +19,16 @@ fn timed_out(result: Result<ExitStatus, ProcessError>) -> Bool {
   | Ok(_) -> false
 }
 
-fn output_matches(process: ProcessHandle) -> Bool {
+fn output_matches(process: ProcessHandle) -> bool {
   let collected_output = std.platform.system.process.collected_output
   match collected_output(process) with
   | Err(_) -> false
   | Ok(output) -> (std.encode.hex.encode(output.stdout, LetterCase.Lower) == "6f75742d66697273746f75742d6c617374"
     && std.encode.hex.encode(output.stderr, LetterCase.Lower) == "6572722d66697273746572722d6c617374"
-    && std.system.process.exit_code(output.status) == Some(7 as UInt))
+    && std.system.process.exit_code(output.status) == Some(7 as uint))
 }
 
-fn check_retry(process: ProcessHandle) -> Bool {
+fn check_retry(process: ProcessHandle) -> bool {
   let wait = std.platform.system.process.wait_with_options
   if !timed_out(wait(process, options(80, true))) || !timed_out(wait(process, options(0, true))) { false }
   else {
@@ -36,21 +36,21 @@ fn check_retry(process: ProcessHandle) -> Bool {
     | Err(_) -> false
     | Ok(_) -> match wait(process, options(4000, true)) with
       | Err(_) -> false
-      | Ok(status) -> std.system.process.exit_code(status) == Some(7 as UInt) && output_matches(process)
+      | Ok(status) -> std.system.process.exit_code(status) == Some(7 as uint) && output_matches(process)
   }
 }
 
-fn check_limit(process: ProcessHandle) -> Bool {
+fn check_limit(process: ProcessHandle) -> bool {
   match std.platform.system.process.wait_with_options(process, options(4000, true)) with
   | Err(error) -> match error.kind with
     | ProcessErrorKind.SpawnFailed -> match std.platform.system.process.wait_with_options(process, options(4000, false)) with
-      | Ok(status) -> std.system.process.exit_code(status) == Some(23 as UInt)
+      | Ok(status) -> std.system.process.exit_code(status) == Some(23 as uint)
       | Err(_) -> false
     | _ -> false
   | Ok(_) -> false
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let first = shell("printf out-first; printf err-first >&2; attempts=0; while [ ! -e release ]; do attempts=$((attempts + 1)); [ \"$attempts\" -lt 600 ] || exit 91; /bin/sleep 0.01; done; printf out-last; printf err-last >&2; exit 7")
   match std.platform.system.process.spawn_piped(first) with
   | Err(_) -> 1

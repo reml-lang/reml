@@ -1,10 +1,10 @@
 module tooling.e2e.async_await_scheduler_parallel
 
 
-fn pure_future(value: Int) -> Future<Int> =
+fn pure_future(value: int) -> Future<int> =
   async { value }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let a = pure_future(3)
   let b = pure_future(4)
   let c = pure_future(5)

@@ -16,7 +16,7 @@ fn escapes(cx: float, cy: float) -> bool {
 
 fn render_row(width: int, height: int, row: int) -> string {
   let cy = 1.15 - 2.3 * (row as float) / ((height - 1) as float)
-  let line = Text.generate(width) with |col| {
+  let line = Text.generate(width) <| |col| {
     let cx = -2.1 + 2.9 * (col as float) / ((width - 1) as float)
     if escapes(cx, cy) then ' ' else '#'
   }
@@ -26,7 +26,7 @@ fn render_row(width: int, height: int, row: int) -> string {
 }
 
 fn render(width: int, height: int) -> Result<string[*], ParallelError> =
-  Par.generate(height) with |row| {
+  Par.generate(height) <| |row| {
     render_row(width, height, row)
   }
 

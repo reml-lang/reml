@@ -175,7 +175,7 @@ fn main() -> int {
 
 `execution`はプログラム実行の観測です。ここでは`exit_status=0`、標準出力と標準エラーは空文字列です。`termination`は実行がどの終端へ達したかを表します。`exited`は、プログラムが通常の終了経路へ到達したことを示します。これは終了値が必ず0という意味ではありません。終了の種類は`termination`、プログラムが返した値は`exit_status`で別々に読みます。
 
-`counts`はこのcaseの件数、外側の`summary`は報告全体の集計です。`discovered_count=1`と`executed_count=1`から、一件を見つけて一件を実行したと読めます。`assertion_count=0`は、四つのBool条件を独立したassertionとして数えていないことを示します。`operation_count=0`も、このfixtureについて記録された標準操作の件数が0という意味です。`main_executed=true`を打ち消す値ではありません。
+`counts`はこのcaseの件数、外側の`summary`は報告全体の集計です。`discovered_count=1`と`executed_count=1`から、一件を見つけて一件を実行したと読めます。`assertion_count=0`は、四つのbool条件を独立したassertionとして数えていないことを示します。`operation_count=0`も、このfixtureについて記録された標準操作の件数が0という意味です。`main_executed=true`を打ち消す値ではありません。
 
 したがって、この報告からは、ソースコード単位の一件がMIRで実行され、`main`が終了値0へ到達し、テストコマンドがpassと分類したことが分かります。一方、`main`内のどの条件が個別に成功したかまでは分かりません。終了値が1になった場合、比較式と四つの期待値を切り分けるか、caseを分けるか、異なる失敗コードを返すように設計する必要があります。
 
@@ -458,7 +458,7 @@ V08-F002の合格条件は、公開`check`が終了値1となり、診断群に`
 
 | 規則 | 成立する境界 | 成立しない境界 | 観測するsignal | 段階 |
 | --- | --- | --- | --- | --- |
-| 読書時間 | 1、1440 | 0、1441 | Boolまたは`Rejected`理由コード | プログラム実行 |
+| 読書時間 | 1、1440 | 0、1441 | boolまたは`Rejected`理由コード | プログラム実行 |
 | `format`の引数個数 | placeholder数=引数数 | 個数不一致 | 診断コード | frontend検査 |
 | `Result`の`match` | `Ok`と`Err`を処理 | `Err`が欠落 | `pattern.exhaustiveness.missing` | frontend検査 |
 | 不変束縛 | 値を読む | 再代入する | 束縛の診断コード | frontend検査 |
@@ -470,11 +470,11 @@ V08-F002の合格条件は、公開`check`が終了値1となり、診断群に`
 3. 規則の一つ外へ出る最小の反例は何か。
 4. 内外の違いを、どの段階の何で観測するか。
 
-読書時間の行では、境界は数値の区間です。1と1440が内側、0と1441が一つ外にあります。Boolまたは`Rejected`理由コードをプログラム実行で観測します。45、60、90という途中値をいくつ増やしても、0や1441を試さなければ境界規則の証拠にはなりません。
+読書時間の行では、境界は数値の区間です。1と1440が内側、0と1441が一つ外にあります。boolまたは`Rejected`理由コードをプログラム実行で観測します。45、60、90という途中値をいくつ増やしても、0や1441を試さなければ境界規則の証拠にはなりません。
 
 `format`の引数個数は、数値範囲ではなく構文中の二つの個数の関係です。placeholderと引数の数が等しければ成立し、違えばfrontendが診断します。`Result`の網羅性も、実行時の一つの値ではなく、型が持つvariantとpattern集合の関係です。不変束縛の行では、値を読む操作は許され、再代入は束縛規則の境界を越えます。
 
-このように、境界の形は数値、個数、型の可能性、許可された操作などさまざまです。signalもBool、ドメイン理由コード、frontend診断に分かれます。すべてを「終了値1」でまとめると、どの規則の境界を越えたか分かりません。安定した理由コードや診断コードを組み合わせます。
+このように、境界の形は数値、個数、型の可能性、許可された操作などさまざまです。signalもbool、ドメイン理由コード、frontend診断に分かれます。すべてを「終了値1」でまとめると、どの規則の境界を越えたか分かりません。安定した理由コードや診断コードを組み合わせます。
 
 一行が必ず一つのテストになるわけでもありません。四つの数値を一つのfixtureへまとめることも、失敗理由を独立したcaseへ分けることもできます。重要なのは、表の各境界へ少なくとも一つの観測可能なcaseが対応し、空白の境界を把握できることです。
 
@@ -1617,15 +1617,15 @@ security testでは、偽secret、禁止network、cache汚染、HTML payload、�
 
 | Case | fixture | 分類 | 境界 | 主oracle |
 | --- | --- | --- | --- | --- |
-| V08-E001 | `unit_limit.reml` | unit相当 | 純粋な整数境界 | Bool結果、main終了値 |
-| V08-E002 | `integration_report.reml` | integration | 範囲規則とformat | 完全なStr、main終了値 |
+| V08-E001 | `unit_limit.reml` | unit相当 | 純粋な整数境界 | bool結果、main終了値 |
+| V08-E002 | `integration_report.reml` | integration | 範囲規則とformat | 完全なstring、main終了値 |
 | V08-E003 | `negative_policy.reml` | negative unit相当 | domain validation | `Rejected` code、main終了値 |
 | V08-F001 | `return_type_mismatch.reml` | compile-fail | return type | `type.mismatch` |
 | V08-F002 | `non_exhaustive_result.reml` | compile-fail | Result match | `pattern.exhaustiveness.missing` |
 | V08-F003 | `format_argument_count.reml` | compile-fail | format arity | code、span、note 2対1 |
 | V08-F004 | `immutable_fixture.reml` | compile-fail | binding | `language.binding.immutable_assignment` |
 
-E系三件はmanifest上で`check-test-run`として登録されています。2026年8月24日の現行観測では、公開`check`、MIR `test`、MIR `run`のいずれも終了値0です。ただし、一つのsourceを一つのcaseとして実行するため、内部のBool式や文字列比較が独立したassertionとしてreportされるわけではありません。mainの終了値へ集約されたoracleだと理解します。
+E系三件はmanifest上で`check-test-run`として登録されています。2026年8月24日の現行観測では、公開`check`、MIR `test`、MIR `run`のいずれも終了値0です。ただし、一つのsourceを一つのcaseとして実行するため、内部のbool式や文字列比較が独立したassertionとしてreportされるわけではありません。mainの終了値へ集約されたoracleだと理解します。
 
 F系四件は、成功する出力ではなく拒否contractを守ります。F001とF002はprimary code、F003はcodeに加えて主要範囲とplaceholder 2対引数1のnote、F004はcodeと対象bindingを確認済みです。人向けmessage全文や診断件数は、この表から安定契約へ追加しません。
 
@@ -1641,13 +1641,13 @@ minutes規則の単体testでは、受理範囲1〜1440の両端と、その一�
 
 ただし、現行V08-E001はこのminutes規則を直接実装していません。`fits(actual, limit)`へ0、5、6、-1を渡し、0以上5以下という汎用範囲を一つのmainで確認します。公開`check`、MIR `test`、MIR `run`の成功は証拠ですが、sessionの1〜1440や二つのdomain codeまで証明したことにはなりません。
 
-したがって、現状のfixtureは「閉区間のBool判定を実行できる」基礎testとして残し、minutes用にはnamed caseを追加するのが目標です。各caseに入力と、期待する受理値または拒否codeを持たせます。main終了値だけでなく、どのcaseが期待と異なったかをreportできれば、1440側だけが退行した場合にも原因をすぐ示せます。
+したがって、現状のfixtureは「閉区間のbool判定を実行できる」基礎testとして残し、minutes用にはnamed caseを追加するのが目標です。各caseに入力と、期待する受理値または拒否codeを持たせます。main終了値だけでなく、どのcaseが期待と異なったかをreportできれば、1440側だけが退行した場合にも原因をすぐ示せます。
 
-一つのmainへ四つのBool式を`&&`でまとめる形は簡潔ですが、途中結果とassertion件数が見えません。現行のtest reportもsourceを一件として数え、個々の式を独立したassertionにはしません。成熟したrunnerではtable-driven testへ移し、case IDと結果を別々に記録します。
+一つのmainへ四つのbool式を`&&`でまとめる形は簡潔ですが、途中結果とassertion件数が見えません。現行のtest reportもsourceを一件として数え、個々の式を独立したassertionにはしません。成熟したrunnerではtable-driven testへ移し、case IDと結果を別々に記録します。
 
 V08-B002では、`std.tools.test.table_test` を使った表形式テストを公開MIRで実行します。読書時間の境界をさらに詳しく検査するには、負値、0、1、1440、1441を名前付きのケースにして、値と診断コードを個別に観測します。
 
-Int最大値やoverflowは、現在のarithmetic contractをこの章で別途probeしていないため一般には保証しません。追加するなら、minutes domainの範囲拒否と、Int演算自体のoverflow挙動を別のtestへ分けます。
+int最大値やoverflowは、現在のarithmetic contractをこの章で別途probeしていないため一般には保証しません。追加するなら、minutes domainの範囲拒否と、int演算自体のoverflow挙動を別のtestへ分けます。
 
 ### 12.4 integration coverage
 
@@ -1889,7 +1889,7 @@ sourceを削れば行番号とcolumnは動きます。その数値の完全一�
 
 修正直後は、incidentへ直接対応する二つのcaseに対象を絞って検証します。修正済みのpositive sourceに対して`fmt --check`、公開`check`、JSON報告付き`test`、`run`を順に実行します。各commandの結果を独立に記録し、最後の終了値だけで前段の成功を代用しません。
 
-positive caseでは、format結果がrequirements由来の期待Strと完全一致することをprogram内でassertします。`expected=2 actual=1`のように二値を区別し、argument順の入れ替えも検出します。`check`の成功だけでは、main実行や文字列oracleへ到達した証拠になりません。
+positive caseでは、format結果がrequirements由来の期待stringと完全一致することをprogram内でassertします。`expected=2 actual=1`のように二値を区別し、argument順の入れ替えも検出します。`check`の成功だけでは、main実行や文字列oracleへ到達した証拠になりません。
 
 negative側はV08-F003相当のcompile-fail fixtureです。公開`check`が終了値1となり、診断群に`language.format.argument_count_mismatch`が含まれることを確認します。positive修正に合わせてexpected codeを消したり、invalid sourceをvalidへ書き換えたりしません。
 

@@ -1,11 +1,11 @@
 use std.system.runtime.realtime as Realtime
 
-fn failing_body() -> Result<Int64, Str> {
+fn failing_body() -> Result<i64, string> {
   panic("スケジューリング本体のパニック")
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   defer println("外側の後始末")
-  let _ = Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as Int32, failing_body)
+  let _ = Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as i32, failing_body)
   4
 }

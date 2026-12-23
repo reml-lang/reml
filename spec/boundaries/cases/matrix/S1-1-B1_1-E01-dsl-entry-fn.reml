@@ -3,4 +3,4 @@ module Spec.Matrix.S1_1.B1_1.DslEntryFn
 type alias Parser<T> = T
 
 @dsl_export(category: "config")
-pub fn config_dsl() -> Parser<Int> = 0
+pub fn config_dsl() -> Parser<int> = 0

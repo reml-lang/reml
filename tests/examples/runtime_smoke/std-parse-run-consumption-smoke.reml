@@ -2,14 +2,14 @@ module Runtime.Smoke.StdParseRunConsumption
 
 use std.parse as Parse
 
-fn is_prefix(result: ParseResultWithRest<Str>, end: Int) -> Bool {
+fn is_prefix(result: ParseResultWithRest<string>, end: int) -> bool {
   match (result.result.value, result.result.span, result.rest) {
   | (Some("é"), Some(span), Some(_)) -> span.end.byte == end
   | _ -> false
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let parser = Parse.string("é")
   let trivia = Parse.whitespace().or(Parse.comment_line("//")) |> Parse.skip_many

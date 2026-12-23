@@ -5,7 +5,7 @@ use std.net.http as Http
 use std.net.url as Url
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let parsed = Url.parse("http://127.0.0.1:19021/owner")
   match parsed with
   | Ok(url) -> {

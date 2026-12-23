@@ -12,7 +12,7 @@ fn unexpected(_: &int[]) -> int = panic("空または無効な入力から区間
 fn unexpected_index(_: int) -> int = panic("空または無効な件数から要素が作られました")
 
 fn check_values() -> Result<int, ParallelError> {
-  let squares = try (Par.generate(64) with |i| { i * i })
+  let squares = try (Par.generate(64) <| |i| { i * i })
   for i in 0..len(squares) {
     if squares[i] != i * i then return Ok(1)
   }

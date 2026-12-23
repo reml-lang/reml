@@ -24,7 +24,7 @@ pub fn register_table_csv_capability() {
         let descriptor = CapabilityDescriptor::new(
             TABLE_CSV_CAPABILITY_ID,
             StageId::Stable,
-            vec![String::from("io"), String::from("mut"), String::from("mem")],
+            vec![String::from("io"), String::from("write"), String::from("mem")],
             CapabilityProvider::RuntimeComponent {
                 name: TABLE_CSV_CAPABILITY_ID.into(),
             },

@@ -1,11 +1,11 @@
 trait Score<T> {
-  fn score(value: T) -> Int
+  fn score(value: T) -> int
 }
 
-impl Score<Int> for Int {
-  fn score(value: Int) -> Int = value
+impl Score<int> for int {
+  fn score(value: int) -> int = value
 }
 
-fn read_score<T>(value: T) -> Int where Score<T> = Score.score(value)
+fn read_score<T>(value: T) -> int where T: Score = Score.score(value)
 
-fn main() -> Int = read_score(40) + read_score(true)
+fn main() -> int = read_score(40) + read_score(true)

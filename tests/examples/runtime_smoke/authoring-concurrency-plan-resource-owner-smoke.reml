@@ -2,14 +2,14 @@ module Runtime.Smoke.AuthoringConcurrencyPlanResourceOwner
 
 use std.collections.map as Map
 
-fn strategy_code(value: ExecutionStrategy) -> Int {
+fn strategy_code(value: ExecutionStrategy) -> int {
   match value with
   | ExecutionStrategy.Serial -> 0
   | ExecutionStrategy.Parallel(_) -> 1
   | ExecutionStrategy.Streaming -> 2
 }
 
-fn resource_error_code(value: ResourceLimitError) -> Int {
+fn resource_error_code(value: ResourceLimitError) -> int {
   match value with
   | ResourceLimitError.ZeroOrNegative -> 0
   | ResourceLimitError.PercentageOutOfRange(_) -> 1
@@ -18,7 +18,7 @@ fn resource_error_code(value: ResourceLimitError) -> Int {
   | ResourceLimitError.SchedulingOverflow(_) -> 4
 }
 
-fn main() -> Int {
+fn main() -> int {
   let strategy = ExecutionStrategy.Parallel({ max_concurrency : None, })
   let retained_strategy = strategy
   let plan: ExecutionPlan = {

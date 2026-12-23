@@ -128,10 +128,10 @@ fn ty(name: &str) -> TypeAnnot {
             callee: id(callee, span),
             args: vec![ty("Int")],
         }
-    } else if name == "&Int" || name == "&mut Int" {
+    } else if name == "&Int" || name == "&write Int" {
         TypeKind::Ref {
             target: Box::new(ty("Int")),
-            mutable: name == "&mut Int",
+            mutable: name == "&write Int",
         }
     } else {
         TypeKind::Ident {
@@ -235,7 +235,7 @@ fn subject_type_matrix_keeps_full_diagnostics_order_and_ast() {
         Some(ty("NonNullPtr<Int>")),
         Some(ty("Ref<Int>")),
         Some(ty("&Int")),
-        Some(ty("&mut Int")),
+        Some(ty("&write Int")),
     ] {
         for ret in [None, Some(ty("Int")), Some(ty("Ptr<Int>"))] {
             for subject in [None, Some("p"), Some("missing")] {

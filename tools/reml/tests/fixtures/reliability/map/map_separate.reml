@@ -2,7 +2,7 @@ module Reliability.MapSeparate
 
 use std.collections.map as Map
 
-fn main() -> Int {
+fn main() -> int {
   let original = Map.insert(Map.empty(), "symbol", 41)
   let updated = Map.insert(original, "symbol", 42)
   let first = match Map.get(original, "symbol") with

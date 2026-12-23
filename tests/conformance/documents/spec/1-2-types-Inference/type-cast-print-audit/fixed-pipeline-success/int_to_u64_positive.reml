@@ -1,9 +1,9 @@
 module SpecAudit.TypeCastPrint.FixedPipeline.IntToU64Positive
 
-fn main() -> Int {
+fn main() -> int {
   let n = 42
-  let widened = n as UInt64
-  let printed = widened as Int64
+  let widened = n as u64
+  let printed = widened as i64
   let _ = println(format("{}", printed))
   0
 }

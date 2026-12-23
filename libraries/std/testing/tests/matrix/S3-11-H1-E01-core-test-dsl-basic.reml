@@ -13,31 +13,31 @@ type Option<T> =
   | None
 
 type TestError = {
-  message: Str,
+  message: string,
 }
 
-type alias Parser = Str
+type alias Parser = string
 
 type AstMatcher =
-  | Pattern(Str)
+  | Pattern(string)
 
 type ErrorExpectation = {
-  code: Str,
+  code: string,
   at: Option<AtSpec>,
-  message: Option<Str>,
+  message: Option<string>,
 }
 
 type AtSpec =
-  | Offset(Int)
-  | LineCol(line: Int, col: Int)
+  | Offset(int)
+  | LineCol(line: int, col: int)
 
 type DslExpectation =
   | Ast(AstMatcher)
   | Error(ErrorExpectation)
 
 type DslCase = {
-  name: Option<Str>,
-  source: Str,
+  name: Option<string>,
+  source: string,
   expect: DslExpectation,
 }
 
@@ -47,7 +47,7 @@ fn test_parser(parser: Parser, cases: List<DslCase>) -> Result<(), TestError> {
   Ok(())
 }
 
-fn main() -> Int {
+fn main() -> int {
   let parser: Parser = "expr"
   let cases: List<DslCase> = [
     { name: None, source: "1 + 2", expect: Ast(Pattern("Add(Int(1), Int(2))")) },
@@ -55,6 +55,6 @@ fn main() -> Int {
   ]
   let outcome = test_parser(parser, cases)
   match outcome with
-    Ok(_) -> 0
-    Err(_) -> 1
+    | Ok(_) -> 0
+    | Err(_) -> 1
 }

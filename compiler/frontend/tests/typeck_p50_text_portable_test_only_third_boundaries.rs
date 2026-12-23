@@ -21,12 +21,12 @@ use std.text as Text
 use std.text.char as TextChar
 use std.text.doc as TextDoc
 
-fn xid_continue(value: Char) -> Bool { TextChar.is_xid_continue(value) }
-fn xid_start(value: Char) -> Bool { TextChar.is_xid_start(value) }
-fn utf8_len(value: Char) -> Int { TextChar.utf8_len(value) }
-fn char_at(text: Str, index: Int) -> Char { Text.char_at(text, index) }
-fn display_width(text: Str) -> Int { Text.display_width(text) }
-fn render_doc(source: Str) -> Str {
+fn xid_continue(value: char) -> bool { TextChar.is_xid_continue(value) }
+fn xid_start(value: char) -> bool { TextChar.is_xid_start(value) }
+fn utf8_len(value: char) -> int { TextChar.utf8_len(value) }
+fn char_at(text: string, index: int) -> char { Text.char_at(text, index) }
+fn display_width(text: string) -> int { Text.display_width(text) }
+fn render_doc(source: string) -> string {
   match TextDoc.extract(source) with
   | Ok(page) -> {
       let _ = TextDoc.render_html(page)
@@ -67,9 +67,9 @@ fn third_test_only_portable_text_batch_rejects_invalid_input_types() {
 use std.text as Text
 use std.text.char as TextChar
 use std.text.doc as TextDoc
-fn bad_char(value: Str) { let _ = TextChar.utf8_len(value) }
-fn bad_index(text: Str) { let _ = Text.char_at(text, text) }
-fn bad_doc(page: Str) { let _ = TextDoc.render_html(page) }
+fn bad_char(value: string) { let _ = TextChar.utf8_len(value) }
+fn bad_index(text: string) { let _ = Text.char_at(text, text) }
+fn bad_doc(page: string) { let _ = TextDoc.render_html(page) }
 "#,
     );
     assert!(!report.is_success());

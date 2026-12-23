@@ -18,4 +18,4 @@ fn validate_migration_json(old: Schema<Json>, next_schema: Schema<Json>) -> Resu
 fn estimate_migration_cost_json(plan: MigrationPlan<Json>) -> Result<MigrationCost, MigrationError> =
   Migration.estimate_migration_cost(plan)
 
-fn main() -> Int = 0
+fn main() -> int = 0

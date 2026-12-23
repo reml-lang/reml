@@ -4,15 +4,15 @@ use std.parse as Parse
 
 let trailing = Parse.ok(())
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   Parse.symbol(trailing, text)
 }
 
-fn sum_value(_: List<Str>) -> Int {
+fn sum_value(_: List<string>) -> int {
   6
 }
 
-fn main() -> Int {
+fn main() -> int {
   let parser = Parse.sep_by(Parse.int10(), sym("+"))
     .map(sum_value)
     .skip_r(Parse.eof())

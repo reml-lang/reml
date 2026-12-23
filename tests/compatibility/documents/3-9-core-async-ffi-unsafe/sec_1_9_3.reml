@@ -5,8 +5,8 @@ pub type Duration
 pub type Future<T>
 pub type Text
 
-pub enum Message = Greet(Str) | Hello(Str)
+pub enum Message = Greet(string) | Hello(string)
 
 fn spawn_greeter(system: &ActorSystem) -> Result<ActorRef<Message>, AsyncError> // `effect {io.async}`
-fn greet(system: &ActorSystem, greeter: ActorRef<Message>, name: Str, timeout: Duration)
+fn greet(system: &ActorSystem, greeter: ActorRef<Message>, name: string, timeout: Duration)
   -> Future<Result<Message, AsyncError>>                                       // `effect {io.async}`

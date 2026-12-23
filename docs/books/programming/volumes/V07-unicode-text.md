@@ -187,8 +187,8 @@ Remlの仕様は`std.text.unicode.Grapheme`と書記素分割の公開面を定�
 そこで、領域型として`ByteIndex`、`CharIndex`、`GraphemeIndex`、`DisplayColumn`を分けます。内部の表現がどれも`int`であっても、型名が単位を保持します。関数の入力と出力を見るだけで、どの座標を受け取り、どの座標へ変換するかを確認できます。
 
 ```reml
-type ByteIndex = ByteIndex(Int)
-type GraphemeIndex = GraphemeIndex(Int)
+type ByteIndex = ByteIndex(int)
+type GraphemeIndex = GraphemeIndex(int)
 
 fn byte_offset_for_grapheme(text: string, index: GraphemeIndex) -> Option<ByteIndex>
 ```
@@ -1171,7 +1171,7 @@ API名が示す領域境界を守ります。識別子には識別子方針、�
 原文の`string`をどこでも比較できる設計では、正規化やケースフォールドを忘れやすくなります。処理前の原文と処理済みのキーが同じ型なので、引数を取り違えても型検査を通るためです。そこで、決められた生成関数だけが作れる`SearchKey`を用意します。
 
 ```reml
-type SearchKey = SearchKey(Str)
+type SearchKey = SearchKey(string)
 
 fn make_search_key(raw: string) -> Result<SearchKey, UnicodeError> {
   // validate -> NFC -> casefold

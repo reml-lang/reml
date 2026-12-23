@@ -1593,7 +1593,7 @@ mod tests {
     fn compile_failure_does_not_publish_to_the_cache() {
         let root = tempfile::tempdir().unwrap();
         let source = root.path().join("main.reml");
-        fs::write(&source, b"fn main() -> Int { 0 }").unwrap();
+        fs::write(&source, b"fn main() -> int { 0 }").unwrap();
         let cache_root = root.path().join("cache");
         let native = root.path().join("native.a");
         let rust = root.path().join("rust.a");
@@ -1632,8 +1632,8 @@ mod tests {
         let second_directory = tempfile::tempdir().unwrap();
         let first_source = first_directory.path().join("command-line.reml");
         let second_source = second_directory.path().join("command-line.reml");
-        fs::write(&first_source, b"fn main() -> Int { 0 }").unwrap();
-        fs::write(&second_source, b"fn main() -> Int { 0 }").unwrap();
+        fs::write(&first_source, b"fn main() -> int { 0 }").unwrap();
+        fs::write(&second_source, b"fn main() -> int { 0 }").unwrap();
 
         let tool_directory = root.path().join("tools");
         fs::create_dir(&tool_directory).unwrap();
@@ -1665,7 +1665,7 @@ mod tests {
             .key();
         assert_eq!(first_key, second_key);
 
-        fs::write(&second_source, b"fn main() -> Int { 1 }").unwrap();
+        fs::write(&second_source, b"fn main() -> int { 1 }").unwrap();
         let changed_source_key = cache_fingerprint(&second, &toolchain, &SelectedTools::default())
             .unwrap()
             .key();
@@ -1687,8 +1687,8 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let source = root.path().join("main.reml");
         let helper = root.path().join("helper.reml");
-        fs::write(&source, b"module main\nfn main() -> Int { 0 }").unwrap();
-        fs::write(&helper, b"module helper\npub fn answer() -> Int { 41 }").unwrap();
+        fs::write(&source, b"module main\nfn main() -> int { 0 }").unwrap();
+        fs::write(&helper, b"module helper\npub fn answer() -> int { 41 }").unwrap();
         let tool_directory = root.path().join("tools");
         fs::create_dir(&tool_directory).unwrap();
         for name in ["frontend", "backend", "native", "rust"] {
@@ -1709,7 +1709,7 @@ mod tests {
             .unwrap()
             .key();
 
-        fs::write(&helper, b"module helper\npub fn answer() -> Int { 42 }").unwrap();
+        fs::write(&helper, b"module helper\npub fn answer() -> int { 42 }").unwrap();
         let body_changed = cache_fingerprint(&options, &toolchain, &SelectedTools::default())
             .unwrap()
             .key();
@@ -1728,7 +1728,7 @@ mod tests {
     fn keep_artifacts_requires_the_debug_profile() {
         let root = tempfile::tempdir().unwrap();
         let source = root.path().join("main.reml");
-        fs::write(&source, b"fn main() -> Int { 0 }").unwrap();
+        fs::write(&source, b"fn main() -> int { 0 }").unwrap();
         let mut options = options(source, root.path().join("cache"));
         options.keep_artifacts = Some(root.path().join("artifacts"));
         let missing = root.path().join("missing");
@@ -1798,8 +1798,8 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let source = root.path().join("main.reml");
         let helper = root.path().join("helper.reml");
-        fs::write(&source, b"fn main() -> Int { 0 }").unwrap();
-        fs::write(&helper, b"pub fn one() -> Int { 1 }").unwrap();
+        fs::write(&source, b"fn main() -> int { 0 }").unwrap();
+        fs::write(&helper, b"pub fn one() -> int { 1 }").unwrap();
         let cache_root = root.path().join("cache");
         let workspace = root.path().join("work");
         fs::create_dir(&workspace).unwrap();

@@ -47,9 +47,9 @@ fn retired_utf8_conversion_names_are_rejected_in_source() {
 fn normalization_form_dot_constructors_keep_the_four_mir_identities() {
     let report = typecheck_source(
         r#"
-fn consume(_form: NormalizationForm) -> Int { 0 }
+fn consume(_form: NormalizationForm) -> int { 0 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = consume(NormalizationForm.Nfc)
   let _ = consume(NormalizationForm.Nfd)
   let _ = consume(NormalizationForm.Nfkc)
@@ -74,7 +74,7 @@ fn main() -> Int {
 fn text_pattern_dot_is_canonical_in_calls_and_patterns() {
     let report = typecheck_source(
         r#"
-fn main() -> Int {
+fn main() -> int {
   match TextPattern.Literal("reml") with
   | TextPattern.Literal(_) -> 42
   | _ -> 0
@@ -101,16 +101,16 @@ fn main() -> Int {
 fn text_public_readonly_record_fields_are_readable() {
     let report = typecheck_source(
         r#"
-fn grapheme_count(stats: GraphemeStats) -> UInt { stats.grapheme_count }
-fn primary_script(stats: GraphemeStats) -> Str { stats.primary_script }
-fn cache_version(stats: GraphemeStats) -> UInt { stats.cache_version }
-fn string_error_offset(error: StringError) -> Int { error.offset }
-fn string_error_byte(error: StringError) -> UInt { error.byte }
-fn string_error_detail(error: StringError) -> Str { error.detail }
+fn grapheme_count(stats: GraphemeStats) -> uint { stats.grapheme_count }
+fn primary_script(stats: GraphemeStats) -> string { stats.primary_script }
+fn cache_version(stats: GraphemeStats) -> uint { stats.cache_version }
+fn string_error_offset(error: StringError) -> int { error.offset }
+fn string_error_byte(error: StringError) -> uint { error.byte }
+fn string_error_detail(error: StringError) -> string { error.detail }
 fn unicode_error_kind(error: UnicodeError) -> UnicodeErrorKind { error.kind }
-fn unicode_error_message(error: UnicodeError) -> Str { error.message }
-fn unicode_error_offset(error: UnicodeError) -> Option<Int> { error.offset }
-fn unicode_error_phase(error: UnicodeError) -> Str { error.phase }
+fn unicode_error_message(error: UnicodeError) -> string { error.message }
+fn unicode_error_offset(error: UnicodeError) -> Option<int> { error.offset }
+fn unicode_error_phase(error: UnicodeError) -> string { error.phase }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -174,7 +174,7 @@ fn std_text_builder_bindings_are_typechecked() {
         r#"
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let _ = Text.empty()
   let _ = Text.is_empty("")
   let b = Text.builder.new()
@@ -206,7 +206,7 @@ fn text_builder_finish_consumes_unique_owner() {
         r#"
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let builder = Text.builder.new()
   let _ = Text.builder.push_str(builder, "once")
   let _ = Text.builder.finish(builder)
@@ -231,9 +231,9 @@ fn text_builder_cannot_be_copied_through_owned_function_arguments() {
         r#"
 use std.text as Text
 
-fn consume(_builder: TextBuilder) -> Int { 0 }
+fn consume(_builder: TextBuilder) -> int { 0 }
 
-fn main() -> Int {
+fn main() -> int {
   let builder = Text.builder.new()
   let _ = consume(builder)
   let _ = Text.builder.finish(builder)
@@ -276,7 +276,7 @@ use std.text as Text
 use std.text.unicode as Unicode
 use std.text.char
 
-fn normalize(input: Str, use_grapheme: Bool) -> Result<Str, UnicodeError> {
+fn normalize(input: string, use_grapheme: bool) -> Result<string, UnicodeError> {
   let pat =
     if use_grapheme {
       TextPattern.GraphemeSeq(Unicode.grapheme.graphemes("emoji"))
@@ -286,7 +286,7 @@ fn normalize(input: Str, use_grapheme: Bool) -> Result<Str, UnicodeError> {
   Text.replace(input, pat, "x")
 }
 
-fn main() -> Int {
+fn main() -> int {
   let literal = TextPattern.Literal("re")
   let grapheme = TextPattern.GraphemeSeq(Unicode.grapheme.graphemes("emoji"))
   let _ = Text.find("reml", literal)
@@ -302,8 +302,8 @@ fn main() -> Int {
   let _ = Text.char.is_numeric('1')
   let _ = Text.char.is_punctuation('.')
   let _ = Text.char.is_symbol('+')
-  let start: UInt = 0
-  let end: UInt = 2
+  let start: uint = 0
+  let end: uint = 2
   let span: Utf8ByteRange = { start_byte: start, end_byte: end }
   let _ = Text.slice_by_byte("reml", span)
   let _ = Text.slice_from_byte("reml", 1)
@@ -354,9 +354,9 @@ fn main() -> Int {
 fn unicode_error_kind_seven_canonical_constructors_are_typechecked() {
     let report = typecheck_source(
         r#"
-fn consume(_kind: UnicodeErrorKind) -> Int { 0 }
+fn consume(_kind: UnicodeErrorKind) -> int { 0 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = consume(UnicodeErrorKind.InvalidUtf8)
   let _ = consume(UnicodeErrorKind.UnsupportedScalar)
   let _ = consume(UnicodeErrorKind.UnsupportedLocale)
@@ -378,13 +378,13 @@ fn std_text_raw_bytes_constructor_preserves_result_carrier() {
 use std.text.bytes as Bytes
 use std.collections.list as List
 
-fn make_raw() -> Result<Bytes, UnicodeError> {
+fn make_raw() -> Result<bytes, UnicodeError> {
   let tail = List.singleton(111)
   let middle = List.push_front(tail, 128)
   Bytes.from_list(List.push_front(middle, 102))
 }
 
-fn main() -> Int {
+fn main() -> int {
   match make_raw() with
   | Ok(raw) ->
       match std.text.utf8.decode(raw) with
@@ -462,7 +462,7 @@ fn std_text_pretty_extension_bindings_are_typechecked() {
         r#"
 use std.text.pretty as Pretty
 
-fn main() -> Str {
+fn main() -> string {
   let doc =
     Pretty.group(
       Pretty.concat(
@@ -511,7 +511,7 @@ fn std_text_doc_extension_bindings_are_typechecked() {
         r#"
 use std.text.doc as Doc
 
-fn main() -> Str {
+fn main() -> string {
   let source = "/// add\nfn add(a: Int, b: Int) -> Int {{ a + b }}"
   match Doc.extract(source) with
   | Ok(page) -> {
@@ -575,7 +575,7 @@ fn std_text_regex_extension_bindings_are_typechecked() {
         r#"
 use std.text.regex as Regex
 
-fn main() -> Int {
+fn main() -> int {
   let options = Regex.options.default()
   let mode = Regex.run_mode.default()
   match Regex.compile("reml", options) with
@@ -626,9 +626,9 @@ fn std_text_template_extension_bindings_are_typechecked() {
 use std.collections.map as Map
 use std.text.template as Template
 
-fn main() -> Int {
+fn main() -> int {
   let registry = Template.filter_registry.empty()
-  let context: Map<Str, Str> = Map.empty_map()
+  let context: Map<string, string> = Map.empty_map()
   match Template.compile("hello reml", registry) with
   | Ok(program) -> {
       let _ = Template.render_to_string(program, context)

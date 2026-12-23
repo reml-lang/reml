@@ -1,7 +1,7 @@
 pub type MemoryError = {
   kind: MemoryErrorKind,
-  message: Str,
-  os_code: Option<Int>,
+  message: string,
+  os_code: Option<int>,
   stage: Option<MemoryReleaseStage>,
 }
 

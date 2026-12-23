@@ -27,17 +27,17 @@ fn std_math_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
 fn numeric_contract(
-  samples_for_mean: Iter<Float>,
-  samples_for_variance: Iter<Float>,
-  samples_for_percentile: Iter<Float>
-) -> Float {
-  let rounded: Float = std.math.round_to(12.345, 2)
-  let truncated: Float = std.math.truncate_to(12.349, 2)
-  let clamped: Float = std.math.clamp(2.5, 0.0, 2.0)
-  let _: Option<Float> = std.math.z_score(50.0, 40.0, 5.0)
-  let _: Result<Float, StatisticsError> = std.math.mean(samples_for_mean)
-  let _: Result<Float, StatisticsError> = std.math.variance(samples_for_variance)
-  let _: Option<Float> = std.math.percentile(samples_for_percentile, 0.5)
+  samples_for_mean: Iter<float>,
+  samples_for_variance: Iter<float>,
+  samples_for_percentile: Iter<float>
+) -> float {
+  let rounded: float = std.math.round_to(12.345, 2)
+  let truncated: float = std.math.truncate_to(12.349, 2)
+  let clamped: float = std.math.clamp(2.5, 0.0, 2.0)
+  let _: Option<float> = std.math.z_score(50.0, 40.0, 5.0)
+  let _: Result<float, StatisticsError> = std.math.mean(samples_for_mean)
+  let _: Result<float, StatisticsError> = std.math.variance(samples_for_variance)
+  let _: Option<float> = std.math.percentile(samples_for_percentile, 0.5)
   rounded + truncated + clamped
 }
 "#,
@@ -80,9 +80,9 @@ fn std_math_z_score_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
 fn z_score_contract() {
-  let ok: Option<Float> = std.math.z_score(50.0, 40.0, 5.0)
-  let invalid: Option<Float> = std.math.z_score(1.0, 0.0, 0.0)
-  let richer_invalid: Option<Float> = std.math.z_score(1.0, 0.0, 0.0 - 10.0)
+  let ok: Option<float> = std.math.z_score(50.0, 40.0, 5.0)
+  let invalid: Option<float> = std.math.z_score(1.0, 0.0, 0.0)
+  let richer_invalid: Option<float> = std.math.z_score(1.0, 0.0, 0.0 - 10.0)
   let _ = (ok, invalid, richer_invalid)
 }
 "#,
@@ -106,7 +106,7 @@ fn std_math_rolling_average_binding_is_typechecked() {
 use std.collections.iter as Iter
 use std.collections.list as List
 
-fn samples() -> Iter<Float> {
+fn samples() -> Iter<float> {
   List.iter(
     List.push_back(
       List.push_back(
@@ -122,8 +122,8 @@ fn samples() -> Iter<Float> {
 }
 
 fn rolling_average_contract() {
-  let averaged: Iter<Float> = std.math.rolling_average(3, samples())
-  let _: Result<CollectOutcome<List<Float>>, CollectError> = Iter.collect_list(averaged)
+  let averaged: Iter<float> = std.math.rolling_average(3, samples())
+  let _: Result<CollectOutcome<List<float>>, CollectError> = Iter.collect_list(averaged)
 }
 "#,
     );
@@ -145,11 +145,11 @@ fn std_math_quantiles_binding_is_typechecked() {
         r#"
 use std.collections.list as List
 
-fn percentile_points() -> List<Float> {
+fn percentile_points() -> List<float> {
   List.push_back(List.push_back(List.empty(), 0.5), 0.75)
 }
 
-fn quantile_contract(samples: Iter<Float>) {
+fn quantile_contract(samples: Iter<float>) {
   let _ = std.math.quantiles(samples, percentile_points())
 }
 "#,
@@ -172,7 +172,7 @@ fn std_math_histogram_binding_is_typechecked() {
         r#"
 use std.collections.list as List
 
-fn sample_values() -> Iter<Float> {
+fn sample_values() -> Iter<float> {
   List.iter(
     List.push_back(
       List.push_back(List.empty(), 1.0),
@@ -215,7 +215,7 @@ fn std_math_correlation_binding_is_typechecked() {
         r#"
 use std.collections.list as List
 
-fn x_values() -> Iter<Float> {
+fn x_values() -> Iter<float> {
   List.iter(
     List.push_back(
       List.push_back(List.empty(), 1.0),
@@ -224,7 +224,7 @@ fn x_values() -> Iter<Float> {
   )
 }
 
-fn y_values() -> Iter<Float> {
+fn y_values() -> Iter<float> {
   List.iter(
     List.push_back(
       List.push_back(List.empty(), 2.0),
@@ -256,7 +256,7 @@ fn std_math_linear_regression_binding_is_typechecked() {
         r#"
 use std.collections.list as List
 
-fn points() -> Iter<(Float, Float)> {
+fn points() -> Iter<(float, float)> {
   List.iter(
     List.push_back(
       List.push_back(
@@ -290,12 +290,12 @@ fn regression_contract() {
 fn std_math_operation_generated_record_fields_are_readable() {
     let report = typecheck_source(
         r#"
-fn bucket_label(state: HistogramBucketState) -> Str { state.bucket.label }
-fn bucket_count(state: HistogramBucketState) -> UInt { state.count }
-fn bucket_sum(state: HistogramBucketState) -> Option<Float> { state.sum }
-fn model_slope(model: LinearModel) -> Float { model.slope }
-fn model_intercept(model: LinearModel) -> Float { model.intercept }
-fn model_r_squared(model: LinearModel) -> Float { model.r_squared }
+fn bucket_label(state: HistogramBucketState) -> string { state.bucket.label }
+fn bucket_count(state: HistogramBucketState) -> uint { state.count }
+fn bucket_sum(state: HistogramBucketState) -> Option<float> { state.sum }
+fn model_slope(model: LinearModel) -> float { model.slope }
+fn model_intercept(model: LinearModel) -> float { model.intercept }
+fn model_r_squared(model: LinearModel) -> float { model.r_squared }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -435,10 +435,10 @@ fn p50_math_test_first_aot_smoke_is_typechecked() {
 #[test]
 fn first_math_batch_rejects_invalid_argument_types() {
     for source in [
-        "fn invalid() -> Float { std.math.clamp(1, 0.0, 2.0) }",
-        "fn invalid(values: Iter<Float>) { let _ = std.math.percentile(values, true) }",
-        "fn invalid(values: Iter<Float>) { let _ = std.math.rolling_average(1.0, values) }",
-        "fn invalid() -> Float { std.math.round_to(1.0, false) }",
+        "fn invalid() -> float { std.math.clamp(1, 0.0, 2.0) }",
+        "fn invalid(values: Iter<float>) { let _ = std.math.percentile(values, true) }",
+        "fn invalid(values: Iter<float>) { let _ = std.math.rolling_average(1.0, values) }",
+        "fn invalid() -> float { std.math.round_to(1.0, false) }",
     ] {
         let report = typecheck_source(source);
         assert!(
@@ -469,9 +469,9 @@ fn p50_math_test_second_aot_smoke_is_typechecked() {
 #[test]
 fn second_math_batch_rejects_invalid_argument_types() {
     for source in [
-        "fn invalid() -> Float { std.math.truncate_to(1, 2) }",
-        "fn invalid() -> Float { std.math.truncate_to(1.0, 2.0) }",
-        "fn invalid() -> Option<Float> { std.math.z_score(1.0, 0, 1.0) }",
+        "fn invalid() -> float { std.math.truncate_to(1, 2) }",
+        "fn invalid() -> float { std.math.truncate_to(1.0, 2.0) }",
+        "fn invalid() -> Option<float> { std.math.z_score(1.0, 0, 1.0) }",
     ] {
         let report = typecheck_source(source);
         assert!(

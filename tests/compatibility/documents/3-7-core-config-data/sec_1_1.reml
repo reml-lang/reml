@@ -1,7 +1,7 @@
 type Manifest = {
   project: ProjectSection,
   dependencies: Map<PackageName, DependencySpec>,
-  dsl: Map<Str, DslEntry>,
+  dsl: Map<string, DslEntry>,
   build: BuildSection,
   registry: RegistrySection,
 }
@@ -11,7 +11,7 @@ type ProjectSection = {
   version: SemVer,
   authors: List<Contact>,
   license: Option<LicenseId>,
-  description: Option<Str>,
+  description: Option<string>,
 }
 
 type DslEntry = {
@@ -19,22 +19,22 @@ type DslEntry = {
   exports: List<DslExportRef>,
   kind: DslCategory,
   expect_effects: Set<EffectTag>,
-  allow_prerelease: Bool,
+  allow_prerelease: bool,
   capabilities: List<CapabilityId>,
-  summary: Option<Str>,
+  summary: Option<string>,
 }
 
 type DslExportRef = {
-  name: Str,
+  name: string,
   signature: Option<DslExportSignature<Json>>,  // Chapter 1.2 で定義
 }
 
 type BuildSection = {
   target: TargetTriple,
-  features: Set<Str>,
+  features: Set<string>,
   optimize: OptimizeLevel,
-  warnings_as_errors: Bool,
-  profiles: Map<Str, BuildProfile>,
+  warnings_as_errors: bool,
+  profiles: Map<string, BuildProfile>,
 }
 
 type RegistrySection = {

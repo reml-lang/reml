@@ -196,7 +196,7 @@ fn reserved_identifier_literal(token: &Token) -> Option<String> {
 fn is_contextual_keyword_literal(literal: &str) -> bool {
     matches!(
         literal,
-        "mut" | "self" | "operation" | "pattern" | "test" | "expect" | "require"
+        "self" | "operation" | "pattern" | "test" | "expect" | "require"
     )
 }
 
@@ -213,7 +213,6 @@ fn is_reserved_keyword_literal(literal: &str) -> bool {
             | "let"
             | "var"
             | "const"
-            | "mut"
             | "move"
             | "fn"
             | "type"

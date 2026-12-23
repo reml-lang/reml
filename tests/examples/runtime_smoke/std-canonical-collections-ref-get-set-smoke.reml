@@ -10,7 +10,7 @@ fn escaped_slot() -> Slot<int> {
 fn escaped_value() -> string =
   SlotOps.freeze(Slot("retained"))
 
-fn update_borrowed(location: &mut Slot<int>, next: int) -> int {
+fn update_borrowed(location: &write Slot<int>, next: int) -> int {
   location.value = next
   location.value
 }

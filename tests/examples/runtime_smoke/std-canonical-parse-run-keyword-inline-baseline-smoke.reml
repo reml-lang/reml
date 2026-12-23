@@ -12,7 +12,7 @@ fn keyword_parser() {
   Parse.keyword(sc, "let")
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-run-keyword-inline-baseline] start")
   let input = "let 42"
   let baseline = Parse.run_partial(keyword_parser(), input, Parse.run_config.default()).result

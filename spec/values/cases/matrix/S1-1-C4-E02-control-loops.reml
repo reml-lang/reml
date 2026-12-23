@@ -2,8 +2,8 @@ module Spec.Matrix.S1_1.C4.ControlLoops
 
 use std.errors
 
-fn main() -> Int {
-  var acc: Int = 0
+fn main() -> int {
+  var acc: int = 0
   for (left, right) in [(1, 2), (3, 4)] {
     acc = acc + left + right
   }

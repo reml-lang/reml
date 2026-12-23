@@ -2,21 +2,21 @@ module Spec.Matrix.S1_2.B2.NewtypeDistinctTraitImpl
 
 use std.errors
 
-type UserId = new Int64
+type UserId = new i64
 
 trait Tag<A> {
-  fn tag(a: A) -> Int64;
+  fn tag(a: A) -> i64;
 }
 
-impl Tag<Int64> for Int64 {
-  fn tag(a: Int64) -> Int64 = a
+impl Tag<i64> for i64 {
+  fn tag(a: i64) -> i64 = a
 }
 
 impl Tag<UserId> for UserId {
-  fn tag(a: UserId) -> Int64 = 2
+  fn tag(a: UserId) -> i64 = 2
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let id: UserId = UserId(1)
   Tag.tag(id)
 }

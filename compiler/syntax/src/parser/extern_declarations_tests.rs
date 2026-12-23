@@ -99,7 +99,7 @@ fn fixture_extern_signature<'src>(
     let type_parser = fixture_type(source);
     let expr = super::super::scalar_literals::build_int_literal(source);
     let pattern = choice((
-        super::super::declaration_leaves::build_receiver_pattern(),
+        super::super::declaration_leaves::build_receiver_pattern(source),
         super::super::pattern_grammar::build_variable_pattern(lower),
     ));
     let param =
@@ -111,7 +111,7 @@ fn fixture_extern_signature<'src>(
         super::super::declaration_generics::build_function_generics(&generic);
     let reference = super::super::declaration_generics::build_trait_reference(&type_parser);
     let bound = super::super::declaration_generics::build_type_bound(&type_parser, &reference);
-    let predicate = super::super::declaration_generics::build_where_predicate(bound, &reference);
+    let predicate = bound;
     let where_clause = super::super::declaration_generics::build_where_clause(&predicate);
     let effect_annotation = super::super::declaration_leaves::build_effect_annotation(ident);
     let async_flag = super::super::declaration_leaves::build_async_flag();
@@ -219,8 +219,8 @@ fn outcome(input: &str, tokens: &[(TokenKind, Range<usize>)], before: bool) -> O
 fn extern_grammar_preserves_single_and_block_forms_semicolons_and_errors() {
     for input in [
         "extern \"C\" fn f();",
-        "pub extern \"C\" pub fn f(x:Int)->Int;",
-        "extern \"C\" {fn a();fn b(x:Int,...)->Int;}",
+        "pub extern \"C\" pub fn f(x:int)->int;",
+        "extern \"C\" {fn a();fn b(x:int,...)->int;}",
         "@tag extern \"C\" { @mark pub unsafe fn f();}",
         "extern \"\" fn f();",
         "extern \"日\\n本\" fn あ();",
@@ -233,7 +233,7 @@ fn extern_grammar_preserves_single_and_block_forms_semicolons_and_errors() {
         "extern \"C\" fn f(x:);",
         "extern \"C\" fn f(x,);",
         "extern \"C\" fn f(...);",
-        "extern \"C\" fn f(x:Int,...);",
+        "extern \"C\" fn f(x:int,...);",
         "extern \"C\" {fn f();};",
         "extern \"C\" { fn f(); fn }",
         "extern 1 fn f();",
@@ -272,8 +272,8 @@ fn extern_grammar_preserves_single_and_block_forms_semicolons_and_errors() {
 fn extern_ast_preserves_abi_metadata_visibility_and_varargs() {
     for input in [
         "extern \"C\" fn f();",
-        "pub extern \"C\" pub fn f(x:Int)->Int;",
-        "extern \"C\" {fn a();fn b(x:Int,...)->Int;}",
+        "pub extern \"C\" pub fn f(x:int)->int;",
+        "extern \"C\" {fn a();fn b(x:int,...)->int;}",
         "@tag extern \"C\" { @mark pub unsafe fn f();}",
         "extern \"日\\n本\" fn あ();",
     ] {
@@ -297,7 +297,7 @@ fn recursive_extern_types_match_legacy_on_fixed_stack_and_in_benchmarks() {
                 assert_eq!(outcome(&input, &tokens, false), expected);
             }
             let input =
-                "@tag pub extern \"C\" {@mark pub unsafe fn f(x:Ptr<Int>,y:Int,...)->Int;fn g();}";
+                "@tag pub extern \"C\" {@mark pub unsafe fn f(x:Ptr<int>,y:int,...)->int;fn g();}";
             let tokens = token_stream(input);
             let expected = outcome(input, &tokens, true);
             assert!(expected.0);

@@ -4,6 +4,6 @@ pub enum PluginError =
   | IncompatibleCore { required: SemVerRange, actual: SemVer }
   | BundleInstallFailed { failed_at: PluginId, cause: Box<PluginError> }
   | SignatureMismatch { plugin: PluginId }
-  | VerificationFailed { policy: VerificationPolicy, reason: Str }
-  | RegistrarError { operation: Str, cause: Diagnostic }
+  | VerificationFailed { policy: VerificationPolicy, reason: string }
+  | RegistrarError { operation: string, cause: Diagnostic }
   | IO { path: Path, cause: IOError }

@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseI64Lifecycle
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let parsed = Parse.parse_i64("42", 10)
   let parsed_alias = parsed
   let invalid = Parse.parse_i64("not-an-int", 10)

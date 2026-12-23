@@ -1,8 +1,8 @@
 module SpecAudit.TypeCastPrint.BytesToChar
 
-fn main() -> Int {
+fn main() -> int {
   let bytes = std.text.utf8.encode("A")
-  let ch = bytes as Char
+  let ch = bytes as char
   let _ = ch
   0
 }

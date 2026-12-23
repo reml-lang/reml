@@ -3,9 +3,9 @@ module Spec.GapClosure.Std.Collections.S01
 use builtin.std.collections.iter as Iter
 use builtin.std.collections.list as List
 
-fn add(acc: Int, x: Int) -> Int = acc + x
+fn add(acc: int, x: int) -> int = acc + x
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[collections-s01] start")
   let values = List.empty()
     |> List.push_front(2)

@@ -4,12 +4,12 @@ use builtin.std.tools.test as Test
 
 /// default < file < env < CLI の決定的config mergeとauditを検証する。
 type Source = | Default | File | Environment | CommandLine
-type Config = { port: Int, host: Str, source: Source }
-type ConfigInputs = { file_port: Int, env_port: Int, cli_port: Int, allow_env: Bool }
-type LoadedConfig = { config: Config, audit_count: Int }
+type Config = { port: int, host: string, source: Source }
+type ConfigInputs = { file_port: int, env_port: int, cli_port: int, allow_env: bool }
+type LoadedConfig = { config: Config, audit_count: int }
 type LoadOutcome = | Loaded(LoadedConfig) | InvalidPort | UnknownKey | CapabilityDenied
 
-fn loaded(port: Int, source: Source, audit_count: Int) -> LoadOutcome =
+fn loaded(port: int, source: Source, audit_count: int) -> LoadOutcome =
   Loaded({ config: { port: port, host: "127.0.0.1", source: source }, audit_count: audit_count })
 
 fn load(inputs: ConfigInputs) -> LoadOutcome {
@@ -21,17 +21,17 @@ fn load(inputs: ConfigInputs) -> LoadOutcome {
   else loaded(8080, Default, 1)
 }
 
-fn expect_loaded(result: LoadOutcome, port: Int, audit_count: Int) -> Bool {
+fn expect_loaded(result: LoadOutcome, port: int, audit_count: int) -> bool {
   match result with
   | Loaded(value) -> value.config.port == port && value.audit_count == audit_count
   | _ -> false
 }
-fn is_invalid(result: LoadOutcome) -> Bool = match result with | LoadOutcome.InvalidPort -> true | _ -> false
-fn is_denied(result: LoadOutcome) -> Bool = match result with | LoadOutcome.CapabilityDenied -> true | _ -> false
-fn inputs(file: Int, env: Int, cli: Int, allowed: Bool) -> ConfigInputs =
+fn is_invalid(result: LoadOutcome) -> bool = match result with | LoadOutcome.InvalidPort -> true | _ -> false
+fn is_denied(result: LoadOutcome) -> bool = match result with | LoadOutcome.CapabilityDenied -> true | _ -> false
+fn inputs(file: int, env: int, cli: int, allowed: bool) -> ConfigInputs =
   { file_port: file, env_port: env, cli_port: cli, allow_env: allowed }
 
-fn main() -> Int {
+fn main() -> int {
   if !expect_loaded(load(inputs(9000, 9100, 9200, true)), 9200, 4) then Test.fail("config precedence failed")
   else if !expect_loaded(load(inputs(9000, 0, 0, false)), 9000, 2) then Test.fail("config file fallback failed")
   else if !is_invalid(load(inputs(-1, 0, 0, false))) then Test.fail("config invalid port failed")

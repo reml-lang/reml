@@ -1,26 +1,26 @@
-pub type SchedulerHandle = Int
+pub type SchedulerHandle = int
 pub type Future<T> = T
-pub type Any = Int
-pub type TaskMetrics = Int
-pub type Uuid = Str
-pub type ActorId = Int
+pub type Any = int
+pub type TaskMetrics = int
+pub type Uuid = string
+pub type ActorId = int
 pub type MailboxHandle<T> = T
-pub type CapabilityError = Int
-pub type TransportHandle = Int
-pub type NodeId = Int
-pub type ExitStatus = Int
-pub type AsyncTracingHooks = Int
+pub type CapabilityError = int
+pub type TransportHandle = int
+pub type NodeId = int
+pub type ExitStatus = int
+pub type AsyncTracingHooks = int
 
 pub type AsyncCapability = {
   scheduler: SchedulerHandle,
   spawn_task: fn(Future<Any>) -> TaskHandle,
-  supports_mailbox: fn() -> Bool,
+  supports_mailbox: fn() -> bool,
   tracing: Option<AsyncTracingHooks>,
 }
 
 pub type TaskHandle = {
   id: Uuid,
-  cancel: fn() -> Bool,
+  cancel: fn() -> bool,
   metrics: TaskMetrics,
 }
 
@@ -31,7 +31,7 @@ pub type ActorRuntimeCapability<Message> = {
 }
 
 pub type MailboxConfig = {
-  capacity: Int,
+  capacity: int,
   overflow: OverflowPolicy,
   priority: Option<PriorityPolicy>,
 }
@@ -43,10 +43,10 @@ pub type ActorDiagnosticsHooks = {
 }
 
 pub type MailboxStats = {
-  pending: Int,
-  dropped: Int,
-  high_watermark: Int,
+  pending: int,
+  dropped: int,
+  high_watermark: int,
 }
 
 pub enum OverflowPolicy = DropNew | DropOld
-pub enum PriorityPolicy = FIFO | Priority { levels: Int }
+pub enum PriorityPolicy = FIFO | Priority { levels: int }

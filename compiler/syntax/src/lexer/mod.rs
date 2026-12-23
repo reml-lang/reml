@@ -128,8 +128,6 @@ enum RawToken {
     KeywordConst,
     #[token("comptime")]
     KeywordComptime,
-    #[token("mut")]
-    KeywordMut,
     #[token("move")]
     KeywordMove,
     #[token("fn")]
@@ -646,9 +644,6 @@ fn lex_source_impl(text: &str, options: LexerOptions, stop_on_error: bool) -> Le
             }
             Ok(RawToken::KeywordComptime) => {
                 push_keyword(&mut tokens, span, TokenKind::KeywordComptime, "comptime")
-            }
-            Ok(RawToken::KeywordMut) => {
-                push_keyword(&mut tokens, span, TokenKind::KeywordMut, "mut")
             }
             Ok(RawToken::KeywordMove) => {
                 push_keyword(&mut tokens, span, TokenKind::KeywordMove, "move")

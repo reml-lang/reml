@@ -1,12 +1,12 @@
 use std.io as IO
 
-type CustomReader = new Int
+type CustomReader = new int
 
 impl Reader for CustomReader {
-  fn read(CustomReader(mode): CustomReader, buffer: &mut Buffer<UInt8>) -> Result<Int, IoError> !{io, read, mut, panic} {
+  fn read(CustomReader(mode): CustomReader, buffer: &write Buffer<u8>) -> Result<int, IoError> !{io, read, write, panic} {
     if mode == 1 then {
       if std.collections.buffer.len(buffer) == 0 then return Ok(0)
-      buffer[0] = 255 as UInt8
+      buffer[0] = 255 as u8
       Ok(1)
     } else if mode == 3 then panic("独自 Reader の読み取り")
     else if mode == 4 then match forwarded(CustomReader(2), 1) with
@@ -15,20 +15,20 @@ impl Reader for CustomReader {
     else Ok(mode)
   }
 
-  fn read_exact(self: CustomReader, size: Int) -> Result<Bytes, IoError> !{io, mut} =
+  fn read_exact(self: CustomReader, size: int) -> Result<bytes, IoError> !{io, write} =
     Ok(std.text.utf8.encode(""))
 }
 
-fn forwarded<R: Reader>(reader: R, limit: UInt) -> Result<Bytes, IoError> !{io, read, mut, panic} =
+fn forwarded<R: Reader>(reader: R, limit: uint) -> Result<bytes, IoError> !{io, read, write, panic} =
   IO.stream.read(reader, limit)
 
 fn read_into<R: Reader>(reader: R, buffer: &write u8[*]) -> Result<int, IoError> !{io, read, write, panic} =
   reader.read_into(buffer)
 
-fn read_up_to<R: Reader>(reader: R, size: uint) -> Result<bytes, IoError> !{io, read, mut, panic} =
+fn read_up_to<R: Reader>(reader: R, size: uint) -> Result<bytes, IoError> !{io, read, write, panic} =
   reader.read_up_to(size)
 
-fn read_file(reader: Reader) -> Result<Bool, IoError> !{io, read, mut, panic, mem} {
+fn read_file(reader: Reader) -> Result<bool, IoError> !{io, read, write, panic, mem} {
   let empty = try reader.read_up_to(0)
   let blank: u8[*] = [*]
   let blank_count = try reader.read_into(blank)
@@ -42,18 +42,18 @@ fn read_file(reader: Reader) -> Result<Bool, IoError> !{io, read, mut, panic, me
       buffer[0] == (0 as u8) && buffer[1] == (255 as u8))
 }
 
-fn invalid_count(result: Result<Bytes, IoError>) -> Bool =
+fn invalid_count(result: Result<bytes, IoError>) -> bool =
   match result with
   | Err(error) -> match error.kind with | IoErrorKind.InvalidInput -> true | _ -> false
   | Ok(_) -> false
 
-fn bounded() -> Bool {
+fn bounded() -> bool {
   match read_up_to(CustomReader(3), 1048577) with
   | Err(error) -> match error.kind with | IoErrorKind.LimitExceeded -> true | _ -> false
   | Ok(_) -> false
 }
 
-fn propagates_reader_error() -> Bool {
+fn propagates_reader_error() -> bool {
   let buffer: u8[*] = [91, *]
   let into = read_into(CustomReader(4), buffer)
   let up_to = read_up_to(CustomReader(4), 1)
@@ -64,7 +64,7 @@ fn propagates_reader_error() -> Bool {
   | _ -> false
 }
 
-fn custom() -> Bool !{io, read, mut, panic, mem} {
+fn custom() -> bool !{io, read, write, panic, mem} {
   let single = std.text.bytes.from_list(std.collections.list.singleton(255))
   let buffer: u8[*] = [91, 92, *]
   let count = read_into(CustomReader(1), buffer)
@@ -76,14 +76,14 @@ fn custom() -> Bool !{io, read, mut, panic, mem} {
   | _ -> false
 }
 
-fn fixed_width_buffer() -> Bool {
-  let buffer = Buffer([0 as UInt32])
+fn fixed_width_buffer() -> bool {
+  let buffer = Buffer([0 as u32])
   let initial = buffer[0]
-  buffer[0] = 4294967295 as UInt32
-  initial == (0 as UInt32) && buffer[0] == (4294967295 as UInt32)
+  buffer[0] = 4294967295 as u32
+  initial == (0 as u32) && buffer[0] == (4294967295 as u32)
 }
 
-fn main() -> Int !{io, io_blocking, mut, panic, mem, read} {
+fn main() -> int !{io, io_blocking, write, panic, mem, read} {
   let file_ok = match IO.with_reader(std.path.from_string("bytes.bin"), read_file) with | Ok(true) -> true | _ -> false
   if file_ok && custom() && fixed_width_buffer() && bounded() && propagates_reader_error() &&
       invalid_count(forwarded(CustomReader(2), 1)) && invalid_count(read_up_to(CustomReader(-1), 1))

@@ -3,7 +3,7 @@ module Spec.Language.Chapter1.ControlFlow.IfExprElseOmitted
 use std.errors
 
 // BNF: IfExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
-fn main(flag: Bool) -> Int {
+fn main(flag: bool) -> int {
   var count = 0
   if flag {
     count = count + 1

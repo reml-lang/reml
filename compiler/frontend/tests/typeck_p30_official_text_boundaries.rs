@@ -36,11 +36,11 @@ use std.collections.map as Map
 use std.text.regex as Regex
 use std.text.template as Template
 
-fn retained() -> Int {
+fn retained() -> int {
   let options = Regex.options.default()
   let mode = Regex.run_mode.default()
   let registry = Template.filter_registry.empty()
-  let context: Map<Str, Str> = Map.empty_map()
+  let context: Map<string, string> = Map.empty_map()
   match Regex.compile("reml", options) with
   | Ok(rx) -> {
       let _ = Regex.is_match(rx, "hello reml")

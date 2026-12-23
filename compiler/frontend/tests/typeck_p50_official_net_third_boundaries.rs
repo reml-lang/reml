@@ -110,13 +110,13 @@ fn resolved_net_report(consumer: &str) -> bool {
 }
 
 const CONSUMER: &str = r#"use package(OfficialNet).official.net as Net
-fn text(value: Str) -> Message { Message.Text(value) }
-fn binary(value: Bytes) -> Message { Message.Binary(value) }
+fn text(value: string) -> Message { Message.Text(value) }
+fn binary(value: bytes) -> Message { Message.Binary(value) }
 fn connect(url: Url, options: WebSocketOptions) -> Result<WebSocket, WebSocketError> { Net.websocket.connect(url, options) }
 fn send(socket: WebSocket, message: Message, cancellation: Cancellation) -> Result<(), WebSocketError> { Net.websocket.send(socket, message, cancellation) }
 fn receive(socket: WebSocket, cancellation: Cancellation) -> Result<Option<Message>, WebSocketError> { Net.websocket.receive(socket, cancellation) }
-fn ping(socket: WebSocket, payload: Bytes) -> Result<(), WebSocketError> { Net.websocket.ping(socket, payload) }
-fn close(socket: WebSocket, code: CloseCode, reason: Str) -> Result<(), WebSocketError> { Net.websocket.close(socket, code, reason) }
+fn ping(socket: WebSocket, payload: bytes) -> Result<(), WebSocketError> { Net.websocket.ping(socket, payload) }
+fn close(socket: WebSocket, code: CloseCode, reason: string) -> Result<(), WebSocketError> { Net.websocket.close(socket, code, reason) }
 fn upgrade(request: Request, options: WebSocketOptions) -> Result<(Response, WebSocket), WebSocketError> { Net.websocket.upgrade(request, options) }
 "#;
 

@@ -85,7 +85,6 @@ fn dispatch_request(request: JsonRpcRequest, state: &mut LspServerState) -> Disp
                 request.id,
                 request.params,
                 &state.documents,
-                &state.project,
             ))])
         }
         "textDocument/signatureHelp" => {
@@ -93,7 +92,6 @@ fn dispatch_request(request: JsonRpcRequest, state: &mut LspServerState) -> Disp
                 request.id,
                 request.params,
                 &state.documents,
-                &state.project,
             ))])
         }
         "workspace/executeCommand" => DispatchOutcome::Outbound(vec![response_to_value(

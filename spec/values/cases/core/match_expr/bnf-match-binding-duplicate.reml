@@ -3,10 +3,10 @@ module Spec.Language.Chapter1.Match.BindingDuplicate
 use std.errors
 
 // 診断: pattern.binding.duplicate_name（同名束縛を `@` と直接束縛で重複）
-fn describe(value: Option<Int>) -> Str {
+fn describe(value: Option<int>) -> string {
   match value with
-    | num @ Some(num) -> "dup=" + num.to_string()
+    | Some(num) as num -> "dup=" + num.to_string()
     | Option.None -> "none"
 }
 
-fn main() -> Str = describe(Some(1))
+fn main() -> string = describe(Some(1))

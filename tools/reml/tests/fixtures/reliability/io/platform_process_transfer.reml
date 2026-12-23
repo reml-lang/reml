@@ -1,6 +1,6 @@
 fn timeout() -> Duration = std.time.duration.from_millis(0)
 
-fn check_legacy_state(child: ProcessHandle) -> Int64 {
+fn check_legacy_state(child: ProcessHandle) -> i64 {
   if std.platform.posix.process.wait(child) != 0 { 19 }
   else {
     let into_child = std.platform.system.process.into_child
@@ -13,7 +13,7 @@ fn check_legacy_state(child: ProcessHandle) -> Int64 {
   }
 }
 
-fn check_cached(child: Child) -> Int64 {
+fn check_cached(child: Child) -> i64 {
   match std.system.process.wait(child, None) with
   | Err(_) -> 13
   | Ok(cached) -> match std.system.process.exit_signal(cached) with
@@ -27,7 +27,7 @@ fn check_cached(child: Child) -> Int64 {
     | _ -> 17
 }
 
-fn check_standard(child: Child) -> Int64 {
+fn check_standard(child: Child) -> i64 {
   match std.time.deadline.after(timeout()) with
   | Err(_) -> 7
   | Ok(deadline) -> match std.system.process.wait(child, Some(deadline)) with
@@ -41,7 +41,7 @@ fn check_standard(child: Child) -> Int64 {
       | _ -> 11
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let command = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "15")
   let options: SpawnOptions = { stdin: None, stdout: None, stderr: None, detach: false }
   match std.platform.system.process.spawn(command, options) with

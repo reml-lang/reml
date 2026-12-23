@@ -4,7 +4,7 @@ pub type Duration
 pub type AsyncError
 
 pub type Future<T> = {
-  poll: fn(&mut Context) -> Poll<T>,
+  poll: fn(&write Context) -> Poll<T>,
 }
 
 pub enum Poll<T> = Ready(T) | Pending

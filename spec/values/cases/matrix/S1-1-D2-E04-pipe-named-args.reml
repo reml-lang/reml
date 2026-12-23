@@ -2,10 +2,10 @@ module Spec.Matrix.S1_1.D2.PipeNamedArgs
 
 use std.errors
 
-fn sum3(x: Int, a: Int, b: Int) -> Int {
+fn sum3(x: int, a: int, b: int) -> int {
   x + a + b
 }
 
-fn main() -> Int {
+fn main() -> int {
   1 |> sum3(a: 2, b: 3)
 }

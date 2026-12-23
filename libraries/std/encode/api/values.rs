@@ -1336,7 +1336,7 @@ fn signature(path: &str) -> Option<Signature> {
         result,
         effects: if path == "std.encode.csv.read_record" {
             EffectSet {
-                effects: vec!["io".into(), "io.blocking".into(), "mut".into()],
+                effects: vec!["io".into(), "io.blocking".into(), "write".into()],
                 open_row: None,
             }
         } else if matches!(

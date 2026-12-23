@@ -5,7 +5,7 @@ use std.errors
 // BNF: ValDecl（docs/spec/1-5-formal-grammar-bnf.md §2）
 let greeting_prefix = "hello "
 
-fn main() -> Str {
+fn main() -> string {
   let suffix = "Reml"
   greeting_prefix + suffix
 }

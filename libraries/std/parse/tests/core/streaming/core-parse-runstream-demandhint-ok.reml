@@ -3,14 +3,14 @@ module Spec.Language.Chapter2.Streaming.DemandHint
 use std.parse as Parse
 use std.errors
 
-fn digits() -> Parse.Parser<List<Int>> {
+fn digits() -> Parse.Parser<List<int>> {
   Parse.repeat(Parse.expect_digit())
 }
 
-fn main() -> Str {
+fn main() -> string {
   let feeder = Parse.StreamFeeder.from_chunks(["12", "34"])
   let result = Parse.run_stream(digits(), feeder, Parse.DemandHint.More)
   match result with
-    Ok(values) -> format("stream=%d", [values.len()])
-    Err(diag) -> diag.message
+    | Ok(values) -> format("stream=%d", [values.len()])
+    | Err(diag) -> diag.message
 }

@@ -2,6 +2,6 @@ module MutualA
 
 use package.MutualB as MutualB
 
-pub fn ping(value: Int) -> Int {
+pub fn ping(value: int) -> int {
   if value == 0 { 0 } else { 1 + MutualB.pong(value - 1) }
 }

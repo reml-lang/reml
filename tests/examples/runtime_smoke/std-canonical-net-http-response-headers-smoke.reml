@@ -14,7 +14,7 @@ fn verify_runtime_abi6(
   Runtime.verify_capability_stage(id, requirement)
 }
 
-fn parse_http_url(text: Str) -> Result<Url, HttpError> {
+fn parse_http_url(text: string) -> Result<Url, HttpError> {
   match Url.parse(text) with
   | Ok(url) -> Ok(url)
   | Err(_) -> Err({
@@ -26,7 +26,7 @@ fn parse_http_url(text: Str) -> Result<Url, HttpError> {
     })
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = verify_runtime_abi6("net.http.client", AtLeast(Stable))
   match parse_http_url("http://127.0.0.1:18080/health?x=1#frag") with
   | Ok(parsed) -> {

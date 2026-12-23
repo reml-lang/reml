@@ -1,5 +1,5 @@
 module Session.Domain.Session
 
-type SessionId = Int
+type SessionId = int
 
-fn valid_session_id(value: SessionId) -> Bool = value >= 0
+fn valid_session_id(value: SessionId) -> bool = value >= 0

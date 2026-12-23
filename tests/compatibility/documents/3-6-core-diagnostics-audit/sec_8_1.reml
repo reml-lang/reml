@@ -8,8 +8,8 @@ pub type BridgeDiagnostic = {
   id: RuntimeBridgeId,
   stage_required: Option<StageRequirement>,
   stage_actual: Option<StageId>,
-  target_requested: Option<Str>,
-  target_detected: Option<Str>,
+  target_requested: Option<string>,
+  target_detected: Option<string>,
   manifest_path: Option<Path>,
-  checklist_missing: List<Str>,
+  checklist_missing: List<string>,
 }

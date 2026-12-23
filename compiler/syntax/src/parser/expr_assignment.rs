@@ -148,8 +148,7 @@ where
     let binding_or_field = build_assign_target(ident, ident_expr, separator);
     let paren_expr = super::expr_primitives::build_parenthesized_expression(expr, syntax_recovery);
     let receiver = ident_expr.or(paren_expr);
-    let postfix =
-        super::expr_postfix::build_postfix(source, ident, expr, &receiver, None, line_starts);
+    let postfix = super::expr_postfix::build_postfix(source, ident, expr, &receiver, line_starts);
     let deref = just(TokenKind::Star)
         .ignore_then(ident_expr)
         .map_with_span(|expr, span| Expr {

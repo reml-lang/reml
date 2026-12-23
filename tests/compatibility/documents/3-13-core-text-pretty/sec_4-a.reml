@@ -1,6 +1,6 @@
 use builtin.std.text.Pretty
 
-fn main() -> Str {
+fn main() -> string {
   let doc = Pretty.group(
     Pretty.concat(
       Pretty.text("let"),

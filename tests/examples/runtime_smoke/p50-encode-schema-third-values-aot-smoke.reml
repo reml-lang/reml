@@ -31,7 +31,7 @@ fn compile_infer(samples: Iter<Json>) -> Result<Schema<Json>, DataError> {
   Schema.infer_schema(samples)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let identity: Patch<Json> = Schema.identity_patch()
   let _combined: Patch<Json> = Schema.combine_patches(identity, Schema.identity_patch())
   let inferred: Result<Schema<Json>, DataError> =

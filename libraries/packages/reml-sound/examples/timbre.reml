@@ -31,17 +31,17 @@ fn shift(p: Graph.Param, key: string) -> Graph.Param {
   let direction = if key == "a" then -1.0 else if key == "d" then 1.0 else 0.0
   let x = p.value + direction * p.step
   let value = if x < p.low then p.low else if x > p.high then p.high else x
-  p with { value }
+  { ..p, value }
 }
 
-fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
+fn drive(s: &write AudioSession, win: &Window, events: &EventStream<GuiEvent>,
     automatic: bool) -> Result<int, AudioError> {
   if !automatic && !Result.is_ok(Low.select_renderer(win, GuiRenderer.Cpu)) then return Ok(4)
   let pan = Graph.pan_control(owner: 1, key: 1, value: -1.0, smoothing: 240)
   var p = pan.param
   var dirty = true
   loop {
-    let tone = sound(pan with { param: p })
+    let tone = sound({ ..pan, param: p })
     try let now = Sound.next_frame(s)
     try let voice = Graph.play(s, tone, now.index)
     var sent = 0
@@ -56,7 +56,7 @@ fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
       }
       if dirty && !automatic {
         let snapshot = p
-        let painted = Low.with_frame(win) with |canvas| { draw(canvas, snapshot) }
+        let painted = Low.with_frame(win) <| |canvas| { draw(canvas, snapshot) }
         if !Result.is_ok(painted) then return Ok(5)
         dirty = false
       }
@@ -90,8 +90,8 @@ fn drive(s: &mut AudioSession, win: &Window, events: &EventStream<GuiEvent>,
 }
 
 fn application(automatic: bool) -> int {
-  let result = Sound.with_output(Sound.stereo()) with |s| {
-    let shown = Ui.window(s, "星の定位", (480, 220), automatic) with |session, win, events| {
+  let result = Sound.with_output(Sound.stereo()) <| |s| {
+    let shown = Ui.window(s, "星の定位", (480, 220), automatic) <| |session, win, events| {
       match drive(session, win, events, automatic) with
       | Err(e) -> { let _ = println(e.code); Ok(3) }
       | Ok(code) -> Ok(code)

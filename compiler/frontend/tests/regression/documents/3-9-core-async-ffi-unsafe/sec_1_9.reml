@@ -15,10 +15,10 @@ pub type Future<T>
 pub type ExitStatus
 
 pub type ActorId = Uuid
-pub type NodeId = Str
+pub type NodeId = string
 
 pub type MailboxHandle<Message> = {
-  capacity: Int,
+  capacity: int,
   overflow: OverflowPolicy,
   enqueue: fn(Message) -> Result<(), AsyncError>,
   metrics: MailboxStats,
@@ -37,8 +37,8 @@ pub type ActorSystem = {
 }
 
 pub type ActorSystemConfig = {
-  mailbox_high_watermark: Int,
-  mailbox_low_watermark: Int,
+  mailbox_high_watermark: int,
+  mailbox_low_watermark: int,
   ask_timeout: Duration,
 }
 

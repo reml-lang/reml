@@ -5,17 +5,17 @@ use std.path as PathApi
 
 fn options() -> FileOptions = { append: false, truncate: true, permissions: None }
 
-pub fn read_source() -> Result<Str, IoError> !{io, io_blocking, mut} {
+pub fn read_source() -> Result<string, IoError> !{io, io_blocking, write} {
   IO.read_text(PathApi.from_string("rrcr-language-input.txt"), 4096, IO.decode_options_default())
 }
 
-pub fn write_output(text: Str) -> Bool !{io, io_blocking, mut} {
+pub fn write_output(text: string) -> bool !{io, io_blocking, write} {
   match IO.write_text_with_options(PathApi.from_string("rrcr-language-output.txt"), text, options()) with
   | Ok(_) -> true
   | Err(_) -> false
 }
 
-pub fn write_diagnostic(text: Str) -> Bool !{io, io_blocking, mut} {
+pub fn write_diagnostic(text: string) -> bool !{io, io_blocking, write} {
   match IO.write_text_with_options(PathApi.from_string("rrcr-language-diagnostics.txt"), text, options()) with
   | Ok(_) -> true
   | Err(_) -> false

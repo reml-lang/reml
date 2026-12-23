@@ -1,22 +1,22 @@
 module Spec.Matrix.S1_1.B4a.DeclVariety
 
 let answer = 42
-var total: Int = 0
+var total: int = 0
 
-type Ptr = new Int
+type Ptr = new int
 type alias Bytes = Ptr
-type UserId = new Int
+type UserId = new int
 
 trait Show<T> {
-  fn show(value: T) -> Str;
+  fn show(value: T) -> string;
 }
 
-impl Show<Int> for Int {
-  fn show(value: Int) -> Str = "ok"
+impl Show<int> for int {
+  fn show(value: int) -> string = "ok"
 }
 
-extern "C" fn puts(ptr: Ptr) -> Int;
+extern "C" fn puts(ptr: Ptr) -> int;
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

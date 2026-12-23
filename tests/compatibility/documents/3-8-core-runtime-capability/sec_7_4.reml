@@ -2,7 +2,7 @@ pub type CapabilityBridgeRecord = {
   id: CapabilityId,
   stage: StageRequirement,
   effect_scope: Set<EffectTag>,
-  aliases: List<Str>,
+  aliases: List<string>,
 }
 
 pub type CapabilityBridgeManifest = {

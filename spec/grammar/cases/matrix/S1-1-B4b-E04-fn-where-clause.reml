@@ -1,11 +1,11 @@
 module Spec.Matrix.S1_1.B4b.FnWhereClause
 
 trait Show<T> {
-  fn show(value: T) -> Str = "ok"
+  fn show(value: T) -> string = "ok"
 }
 
 fn id<T>(value: T) -> T where T: Show<T> = value
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

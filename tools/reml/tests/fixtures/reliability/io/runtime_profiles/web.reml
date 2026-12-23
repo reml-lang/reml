@@ -3,13 +3,13 @@ use std.concurrency.task as Task
 use std.concurrency.stream as Stream
 use std.time as Clock
 
-fn read_batch(batch: StreamBatch<Bytes>) -> Int {
+fn read_batch(batch: StreamBatch<bytes>) -> int {
     match std.collections.list.head(Stream.stream_batch.items(batch)) with
     | Some(body) -> process_payload(body)
     | None -> 8
 }
 
-fn fetch(cancellation: Cancellation) -> Int {
+fn fetch(cancellation: Cancellation) -> int {
     match (Web.parse_url("https://fixture.invalid/data", None), Clock.deadline.after(Clock.duration.from_millis(1000))) with
     | (Ok(url), Ok(deadline)) -> {
         let request = { body: std.text.utf8.encode("storage"), headers: std.collections.map.empty(), method: "GET", url: url }
@@ -28,7 +28,7 @@ fn fetch(cancellation: Cancellation) -> Int {
     | _ -> 2
 }
 
-fn main() -> Int {
+fn main() -> int {
     match Task.with_task_scope(|scope| Ok(fetch(Task.cancellation(scope)))) with
     | Ok(status) -> status
     | Err(_) -> 1

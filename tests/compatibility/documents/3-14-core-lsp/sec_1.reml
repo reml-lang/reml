@@ -1,4 +1,4 @@
-pub type Position = { line: Int, character: Int }
+pub type Position = { line: int, character: int }
 pub type Range = { start: Position, end: Position }
 
 pub enum DiagnosticSeverity = Error | Warning | Information | Hint
@@ -6,15 +6,15 @@ pub enum DiagnosticSeverity = Error | Warning | Information | Hint
 pub type LspDiagnostic = {
   range: Range,
   severity: DiagnosticSeverity,
-  message: Str,
-  code: Option<Str>,
+  message: string,
+  code: Option<string>,
 }
 
 pub type JsonRpcMessage = {
-  method: Str,
-  params: Map<Str, Str>,
+  method: string,
+  params: Map<string, string>,
 }
 
-pub type LspError = { kind: LspErrorKind, message: Str }
+pub type LspError = { kind: LspErrorKind, message: string }
 
 pub enum LspErrorKind = DecodeFailed | UnsupportedMethod

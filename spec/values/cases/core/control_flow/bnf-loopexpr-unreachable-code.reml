@@ -4,7 +4,7 @@ use std.errors
 
 // BNF: LoopExpr（docs/spec/1-5-formal-grammar-bnf.md §4）
 // break 後に到達不能コードが続いていることを明示する診断用シナリオ。
-fn compute_once() -> Int {
+fn compute_once() -> int {
   loop {
     break 10
     let ghost = 20 // ← 解析では到達しない行として報告される想定
@@ -12,6 +12,6 @@ fn compute_once() -> Int {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   compute_once()
 }

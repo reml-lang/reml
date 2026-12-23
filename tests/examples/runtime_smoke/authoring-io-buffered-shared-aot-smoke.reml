@@ -3,18 +3,18 @@ module Examples.RuntimeSmoke.AuthoringIoBufferedSharedAot
 use std.io as IO
 use std.errors.result as Errors
 
-fn open_shared(path: Str) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking} {
+fn open_shared(path: string) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking} {
   let reader: Reader = try IO.reader_open(path)
   Errors.map_error(IO.buffered(reader, 4096), |failure| failure.cause)
 }
 
-fn verify_lines(path: Str) -> Result<Int, IoError> !{io, io_blocking, mut, panic, read} {
+fn verify_lines(path: string) -> Result<int, IoError> !{io, io_blocking, write, panic, read} {
   let buffered_reader: BufferedReader<Reader> = try open_shared(path)
   let buffered_copy = buffered_reader
-  let first: Option<Str> = try IO.read_line(buffered_copy)
-  let second: Option<Str> = try IO.read_line(buffered_copy)
-  let third: Option<Str> = try IO.read_line(buffered_copy)
-  let eof: Option<Str> = try IO.read_line(buffered_copy)
+  let first: Option<string> = try IO.read_line(buffered_copy)
+  let second: Option<string> = try IO.read_line(buffered_copy)
+  let third: Option<string> = try IO.read_line(buffered_copy)
+  let eof: Option<string> = try IO.read_line(buffered_copy)
   let first_ok = match first with | Some(text) -> text == "alpha" | Option.None -> false
   let second_ok = match second with | Some(text) -> text == "" | Option.None -> false
   let third_ok = match third with | Some(text) -> text == "omega" | Option.None -> false
@@ -22,7 +22,7 @@ fn verify_lines(path: Str) -> Result<Int, IoError> !{io, io_blocking, mut, panic
   if first_ok && second_ok && third_ok && eof_ok then Ok(0) else Ok(1)
 }
 
-fn main() -> Int !{io, io_blocking, mut, panic, read} {
+fn main() -> int !{io, io_blocking, write, panic, read} {
   let path = "lines.txt"
   match verify_lines(path) with
     | Ok(0) -> {

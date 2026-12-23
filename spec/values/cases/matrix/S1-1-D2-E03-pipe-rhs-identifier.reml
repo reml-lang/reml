@@ -2,10 +2,10 @@ module Spec.Matrix.S1_1.D2.PipeRhsIdentifier
 
 use std.errors
 
-fn inc(x: Int) -> Int {
+fn inc(x: int) -> int {
   x + 1
 }
 
-fn main() -> Int {
+fn main() -> int {
   4 |> inc
 }

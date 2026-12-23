@@ -2,7 +2,7 @@ module Examples.RuntimeSmoke.P50SystemProcessFourthAotSmoke
 
 fn no_deadline() -> Option<Deadline> = None
 
-fn terminal_checks() -> Int {
+fn terminal_checks() -> int {
   if std.system.terminal.is_terminal(StandardStream.Stdout) {
     match std.system.terminal.size(StandardStream.Stdout) with
     | Err(_) -> 5
@@ -18,7 +18,7 @@ fn terminal_checks() -> Int {
   }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let command = std.system.process.command(std.path.from_string("/bin/sh"))
   let child_command = std.system.process.args(
     command,

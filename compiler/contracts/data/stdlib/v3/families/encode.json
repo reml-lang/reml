@@ -4248,7 +4248,7 @@
             "effects": [
               "io",
               "io.blocking",
-              "mut"
+              "write"
             ],
             "openRow": null
           },

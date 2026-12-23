@@ -64,11 +64,11 @@ fn profile.system.signal.close(
   subscription: SignalSubscription
 ) -> Result<(), SignalError> !{signal}
 fn profile.system.signal.receive(
-  subscription: &mut SignalSubscription,
+  subscription: &write SignalSubscription,
   cancellation: Cancellation
 ) -> Result<SignalEvent, SignalError> !{signal, io.async}
 fn profile.system.signal.restore(
-  subscription: &mut SignalSubscription,
+  subscription: &write SignalSubscription,
   signal: Signal
 ) -> Result<(), SignalError> !{signal}
 fn profile.system.signal.subscribe(

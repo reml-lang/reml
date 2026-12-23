@@ -3,10 +3,10 @@ module Spec.Language.Chapter1.Match.RangeBoundInverted
 use std.errors
 
 // 診断: pattern.range.bound_inverted（下限 > 上限）
-fn classify(n: Int) -> Str {
+fn classify(n: int) -> string {
   match n with
     | 10..1 -> "invalid"
     | _ -> "other"
 }
 
-fn main() -> Str = classify(3)
+fn main() -> string = classify(3)

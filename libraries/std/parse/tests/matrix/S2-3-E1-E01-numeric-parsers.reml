@@ -24,7 +24,7 @@ let parser =
     |> map_with(|_| ())
     |> rule_with("root")
 
-fn main() -> Str {
+fn main() -> string {
   let input = "42 7 3.14"
   let result = Parse.run(parser, input, Parse.run_config.default())
   match result.value with

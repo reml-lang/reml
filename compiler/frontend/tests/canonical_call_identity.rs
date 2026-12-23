@@ -25,9 +25,9 @@ fn typecheck(source: &str) -> TypecheckReport {
 fn trait_source(call: &str) -> String {
     format!(
         r#"
-trait Show<T> {{ fn show(value: T) -> Int64; }}
-impl Show<Int64> for Int64 {{ fn show(value: Int64) -> Int64 = value }}
-fn main() -> Int64 {{ {call} }}
+trait Show<T> {{ fn show(value: T) -> i64; }}
+impl Show<i64> for i64 {{ fn show(value: i64) -> i64 = value }}
+fn main() -> i64 {{ {call} }}
 "#
     )
 }
@@ -35,7 +35,7 @@ fn main() -> Int64 {{ {call} }}
 #[test]
 fn shorthand_and_full_witness_share_dispatch_identity_and_evaluation_plan() {
     let shorthand = typecheck(&trait_source("Show.show(42)"));
-    let explicit = typecheck(&trait_source("via(Show<Int64> for Int64)::show(42)"));
+    let explicit = typecheck(&trait_source("via(Show<i64> for i64)::show(42)"));
     assert!(shorthand.is_success(), "{:?}", shorthand.violations);
     assert!(explicit.is_success(), "{:?}", explicit.violations);
     let shorthand_call = shorthand
@@ -113,9 +113,9 @@ fn dot_resolves_trait_methods_and_the_legacy_separator_is_rejected() {
 fn inherent_receiver_identity_records_one_evaluation_and_source_order() {
     let report = typecheck(
         r#"
-type Counter = new Int64
-impl Counter { fn value(counter: Counter, delta: Int64) -> Int64 = delta }
-fn read(counter: Counter) -> Int64 { counter.value(2) }
+type Counter = new i64
+impl Counter { fn value(counter: Counter, delta: i64) -> i64 = delta }
+fn read(counter: Counter) -> i64 { counter.value(2) }
 "#,
     );
     assert!(report.is_success(), "{:?}", report.violations);
@@ -138,14 +138,14 @@ fn read(counter: Counter) -> Int64 { counter.value(2) }
 #[test]
 fn receiver_and_unbound_inherent_spelling_share_def_id_and_evaluation_plan() {
     let declarations = r#"
-type Counter = new Int64
-impl Counter { fn value(counter: Counter) -> Int64 = 42 }
+type Counter = new i64
+impl Counter { fn value(counter: Counter) -> i64 = 42 }
 "#;
     let receiver = typecheck(&format!(
-        "{declarations}\nfn read(counter: Counter) -> Int64 {{ counter.value() }}"
+        "{declarations}\nfn read(counter: Counter) -> i64 {{ counter.value() }}"
     ));
     let unbound = typecheck(&format!(
-        "{declarations}\nfn read(counter: Counter) -> Int64 {{ Counter.value(counter) }}"
+        "{declarations}\nfn read(counter: Counter) -> i64 {{ Counter.value(counter) }}"
     ));
     assert!(receiver.is_success(), "{:?}", receiver.violations);
     assert!(unbound.is_success(), "{:?}", unbound.violations);
@@ -166,8 +166,8 @@ impl Counter { fn value(counter: Counter) -> Int64 = 42 }
 
 #[test]
 fn equivalent_integer_type_names_do_not_change_test_discovery_identity() {
-    let canonical_source = "test width { let value: Int64 = 1; expect value == 1 }";
-    let compatibility_source = "test width { let value: Int = 1; expect value == 1 }";
+    let canonical_source = "test width { let value: i64 = 1; expect value == 1 }";
+    let compatibility_source = "test width { let value: int = 1; expect value == 1 }";
     let canonical = typecheck(canonical_source);
     let compatibility = typecheck(compatibility_source);
     for report in [&canonical, &compatibility] {
@@ -241,10 +241,10 @@ fn semantic_edit_rejects_stale_source_document_lock_and_profile() {
 #[test]
 fn package_compilation_binds_local_dispatch_to_canonical_package_id() {
     let source = r#"
-type Item = new Int64
-trait Show<T> { fn show(value: T) -> Int64; }
-impl Show<Item> for Item { fn show(value: Item) -> Int64 = 42 }
-fn main(value: Item) -> Int64 { Show.show(value) }
+type Item = new i64
+trait Show<T> { fn show(value: T) -> i64; }
+impl Show<Item> for Item { fn show(value: Item) -> i64 = 42 }
+fn main(value: Item) -> i64 { Show.show(value) }
 "#;
     let parsed = ParserDriver::parse(source);
     assert!(parsed.value.is_some(), "{:?}", parsed.diagnostics);

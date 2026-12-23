@@ -1,4 +1,4 @@
-let number: Parser<Either<Int64,Float64>> =
+let number: Parser<Either<i64,f64>> =
   lexeme(sc,
     float().map(|s| Right(try parseF64(s)))
     .or(std.parse.int_auto().andThen(|(r,d)| ok(Left(try parseI64(d, r)))))

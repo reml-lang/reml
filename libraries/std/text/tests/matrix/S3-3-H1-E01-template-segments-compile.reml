@@ -1,68 +1,68 @@
 module Spec.Matrix.S3_3.H1.TemplateSegmentsCompile
 
 
-type alias TemplateSegmentId = Int
+type alias TemplateSegmentId = int
 
 type TemplateSegment =
-  | Literal(Str)
+  | Literal(string)
   | Interpolate(TemplateExpr, List<TemplateFilterId>)
   | Control(TemplateBlock, List<TemplateSegment>)
-  | Comment(Str)
+  | Comment(string)
 
 type TemplateExpr =
-  | Path(Str)
+  | Path(string)
   | Literal(TemplateLiteral)
-  | Call(Str, List<TemplateExpr>)
+  | Call(string, List<TemplateExpr>)
 
 type TemplateBlock =
   | If(TemplateExpr, Option<List<TemplateSegment>>)
   | For(Ident, TemplateExpr)
   | Scoped(Ident, List<TemplateExpr>)
 
-type alias TemplateLiteral = Str
+type alias TemplateLiteral = string
 
-type alias TemplateFilterId = Int
+type alias TemplateFilterId = int
 
 type alias TemplateProgram = List<TemplateSegment>
 
-type alias Value = Str
+type alias Value = string
 
-type alias TemplateContext = List<(Str, Value)>
+type alias TemplateContext = List<(string, Value)>
 
-type alias TemplateRenderCtx = Str
+type alias TemplateRenderCtx = string
 
-type alias Chunk = Str
+type alias Chunk = string
 
 // placeholder error model for compile/render
 
-type alias TemplateError = Str
+type alias TemplateError = string
 
 type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias TemplateFilterRegistry = { count: Int }
+type alias TemplateFilterRegistry = { count: int }
 
 type alias TemplateSink = (Chunk) -> Result<(), TemplateError>
 
 type EscapePolicy =
   | HtmlStrict
   | Text
-  | Custom((Str) -> Result<Str, TemplateError>)
+  | Custom((string) -> Result<string, TemplateError>)
 
-fn compile(template: Str, registry: TemplateFilterRegistry) -> Result<TemplateProgram, TemplateError> =
+fn compile(template: string, registry: TemplateFilterRegistry) -> Result<TemplateProgram, TemplateError> =
   Ok([])
 
 fn render(program: TemplateProgram, context: TemplateContext, sink: TemplateSink) -> Result<(), TemplateError> =
   Ok(())
 
-fn render_to_string(program: TemplateProgram, context: TemplateContext) -> Result<Str, TemplateError> =
+fn render_to_string(program: TemplateProgram, context: TemplateContext) -> Result<string, TemplateError> =
   Ok("")
 
 fn with_escape_policy(program: TemplateProgram, policy: EscapePolicy) -> TemplateProgram =
   program
 
-type alias Ident = Str
+type alias Ident = string
 
 type Option<T> =
   | Some(T)

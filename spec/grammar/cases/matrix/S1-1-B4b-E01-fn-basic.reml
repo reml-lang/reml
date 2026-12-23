@@ -2,10 +2,10 @@ module Spec.Matrix.S1_1.B4b.FnBasic
 
 use std.errors
 
-fn add(a: Int, b: Int) -> Int {
+fn add(a: int, b: int) -> int {
   a + b
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

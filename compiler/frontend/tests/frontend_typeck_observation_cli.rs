@@ -38,7 +38,7 @@ fn metrics_and_registry_mirror_dualwrite_and_keep_labels_without_mir_output() {
     let root = tempdir().unwrap();
     let output = run(
         root.path(),
-        "fn first() -> Int64 { 1 }\nfn second() -> Int64 { first() }",
+        "fn first() -> i64 { 1 }\nfn second() -> i64 { first() }",
         &[],
     );
     assert!(
@@ -66,7 +66,7 @@ fn metrics_and_registry_mirror_dualwrite_and_keep_labels_without_mir_output() {
 #[test]
 fn type_error_still_publishes_observation_and_dualwrite_payloads() {
     let root = tempdir().unwrap();
-    let output = run(root.path(), "fn main() -> Int64 { missing_name }", &[]);
+    let output = run(root.path(), "fn main() -> i64 { missing_name }", &[]);
     assert_eq!(output.status.code(), Some(1));
     assert!(output.stderr.is_empty());
     let envelope: Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -90,7 +90,7 @@ fn type_error_still_publishes_observation_and_dualwrite_payloads() {
 #[test]
 fn residual_capability_rejection_has_equal_extension_and_audit_payloads() {
     let root = tempdir().unwrap();
-    let output = run(root.path(), "fn source() -> Int !{audit} = 1\nfn make() -> ExecutionGraph<Unit, Int> = std.concurrency.plan.flow(source)\nfn execute(options: PlanRunOptions) -> Result<Int, ExecutionGraphError> = std.concurrency.plan.run(make(), (), options)", &["--effect-stage", "beta"]);
+    let output = run(root.path(), "fn source() -> int !{audit} = 1\nfn make() -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(source)\nfn execute(options: PlanRunOptions) -> Result<int, ExecutionGraphError> = std.concurrency.plan.run(make(), (), options)", &["--effect-stage", "beta"]);
     assert_eq!(output.status.code(), Some(1));
     let metrics = read(root.path(), "metrics.json");
     let residual = &metrics["extensions"]["effects"]["residual"];

@@ -3,14 +3,14 @@ module Runtime.Smoke.AuthoringFlagsBuilderLifecycle
 use std.system.cli as Cli
 use std.collections.list as List
 
-fn nested_command() -> CliCommand<Bool> {
+fn nested_command() -> CliCommand<bool> {
   let decoder = Cli.flag("verbose", "show details")
   let decoder_copy = decoder
   let child = Cli.command("check", "check input", decoder_copy)
   Cli.command("example", "nested command", Cli.subcommand("check", child))
 }
 
-fn main() -> Int {
+fn main() -> int {
   let command = nested_command()
   let command_copy = command
   let verbose = List.push_back(List.singleton("check"), "--verbose")

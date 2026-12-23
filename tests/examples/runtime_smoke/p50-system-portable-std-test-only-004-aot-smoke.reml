@@ -4,9 +4,9 @@ use std.collections.set as Set
 use std.system.runtime as Runtime
 use std.text as Text
 
-fn reml_rt_test_register_bridge_sample_v1() -> Bool
+fn reml_rt_test_register_bridge_sample_v1() -> bool
 
-fn main() -> Int {
+fn main() -> int {
   let info: PlatformInfo = Runtime.platform_info()
   let info_copy = info
   let features = Runtime.platform_features()

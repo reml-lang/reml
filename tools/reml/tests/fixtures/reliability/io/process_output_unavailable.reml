@@ -1,4 +1,4 @@
-fn main() -> Int64 {
+fn main() -> i64 {
   let command = std.system.process.arg(std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sh")), "-c"), "exit 7")
   let opts: SpawnOptions = {stdin: None, stdout: None, stderr: None, detach: false}
   let wait: WaitOptions = {check_interval: std.time.duration.from_millis(2), collect_output: true, timeout: None}
@@ -9,7 +9,7 @@ fn main() -> Int64 {
     | Ok(_) -> 2
     | Err(error) -> match std.platform.system.process.wait_with_options(process, plain) with
       | Err(_) -> 3
-      | Ok(status) -> if std.system.process.exit_code(status) != Some(7 as UInt) { 4 }
+      | Ok(status) -> if std.system.process.exit_code(status) != Some(7 as uint) { 4 }
         else {
           match error.kind with
           | ProcessErrorKind.Unsupported -> 42

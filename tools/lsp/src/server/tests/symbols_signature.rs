@@ -7,7 +7,7 @@ fn record_update_shorthand_rename_preserves_field_keys() {
     use crate::lsp::session::DocumentStore;
 
     let uri = "file:///workspace/update.reml";
-    let source = "fn main() -> int { let pan = 3; let a = { pan, gain: 5 }; (a with { pan }).pan }";
+    let source = "fn main() -> int { let pan = 3; let a = { pan, gain: 5 }; ({ ..a, pan }).pan }";
     let mut documents = DocumentStore::new();
     documents.apply_did_open(
         serde_json::from_value(json!({
@@ -58,8 +58,8 @@ fn external_argument_labels_have_separate_rename_and_completion() {
     use crate::lsp::session::DocumentStore;
 
     let uri = "file:///workspace/argument_labels.reml";
-    let declaration = "fn compute(amount n: Int, twice size: Int = n * 2) -> Int = n + size";
-    let call = "fn main() -> Int = compute(amount: 14)";
+    let declaration = "fn compute(amount n: int, twice size: int = n * 2) -> int = n + size";
+    let call = "fn main() -> int = compute(amount: 14)";
     let source = format!("{declaration}\n{call}\n");
     let mut documents = DocumentStore::new();
     documents.apply_did_open(
@@ -87,7 +87,7 @@ fn external_argument_labels_have_separate_rename_and_completion() {
     assert_eq!(changes.len(), 2);
     assert_eq!(changes[0]["range"]["start"]["line"], 0);
     assert_eq!(changes[1]["range"]["start"]["line"], 1);
-    let internal = rename(0, declaration.find("n: Int").unwrap(), "count");
+    let internal = rename(0, declaration.find("n: int").unwrap(), "count");
     let changes = internal["changes"][uri].as_array().expect("内部名の改名");
     assert_eq!(changes.len(), 3);
     assert!(changes
@@ -99,7 +99,7 @@ fn external_argument_labels_have_separate_rename_and_completion() {
         "position":{"line":1, "character":call_position},
     }));
     let signature =
-        build_signature_help_response(JsonRpcId::Number(2), params.clone(), &documents, &project)
+        build_signature_help_response(JsonRpcId::Number(2), params.clone(), &documents)
             .result
             .unwrap();
     assert_eq!(
@@ -127,7 +127,7 @@ fn external_argument_labels_have_separate_rename_and_completion() {
     );
 
     let unfinished_uri = "file:///workspace/unfinished_argument_label.reml";
-    let unfinished = format!("{declaration}\nfn main() -> Int = compute(am)\n");
+    let unfinished = format!("{declaration}\nfn main() -> int = compute(am)\n");
     documents.apply_did_open(
         serde_json::from_value(json!({
             "textDocument": {

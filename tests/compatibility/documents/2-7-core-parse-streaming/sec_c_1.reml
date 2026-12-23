@@ -6,11 +6,11 @@ type Continuation<T> = {
 }
 
 type alias ContinuationMeta = {
-  commit_watermark: Int,
+  commit_watermark: int,
   buffered: Input,
   resume_hint: Option<DemandHint>,
   expected_tokens: Set<Expectation>,
   last_checkpoint: Option<Span>,
-  trace_label: Option<Str>,
-  resume_lineage: List<Str>
+  trace_label: Option<string>,
+  resume_lineage: List<string>
 }

@@ -71,9 +71,9 @@ fn retired_type_spellings_are_rejected_without_compatibility_quick_fix() {
             .all(|diagnostic| diagnostic["code"] != "language.canonical.compatibility_spelling"));
     }
     for source in [
-        "module workspace.canonical\nfn identity(value: Str) = value\n",
-        "module workspace.canonical\ntype String = Int64\nfn identity(value: String) -> Int64 = value\n",
-        "module workspace.canonical\ntype Text = Int64\nfn identity(value: Text) -> Int64 = value\n",
+        "module workspace.canonical\nfn identity(value: string) = value\n",
+        "module workspace.canonical\ntype String = i64\nfn identity(value: String) -> i64 = value\n",
+        "module workspace.canonical\ntype Text = i64\nfn identity(value: Text) -> i64 = value\n",
     ] {
         let module = super::super::parse_lsp_module(source).expect("正準型または利用者宣言型");
         let report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
@@ -112,7 +112,7 @@ fn attribute_completion_and_hover_are_registry_driven() {
             uri: "file:///workspace/attributes.reml".into(),
             language_id: Some("reml".into()),
             version: 1,
-            text: format!("extern \"C\" {{ @{attribute}(\"c\") fn foreign() -> Int64; }}\n"),
+            text: format!("extern \"C\" {{ @{attribute}(\"c\") fn foreign() -> i64; }}\n"),
             last_saved_version: None,
             syntax_limits: Default::default(),
         };

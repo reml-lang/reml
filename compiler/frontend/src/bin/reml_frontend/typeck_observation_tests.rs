@@ -12,7 +12,7 @@ use reml_frontend::{
 };
 use serde_json::{json, Map, Value};
 fn infer_report() -> TypecheckReport {
-    let parsed = ParserDriver::parse("fn first() -> Int64 { 1 }\nfn second() -> Int64 { 2 }");
+    let parsed = ParserDriver::parse("fn first() -> i64 { 1 }\nfn second() -> i64 { 2 }");
     let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
     assert!(report.is_success());
     report
@@ -74,7 +74,7 @@ fn metrics_borrow_report_and_keep_stage_and_empty_residual_shape() {
 #[test]
 fn residuals_preserve_duplicate_unknown_order_and_replace_non_object_effects() {
     let mut report = infer_report();
-    let invalid = ParserDriver::parse("fn main() -> Int64 { missing_name }");
+    let invalid = ParserDriver::parse("fn main() -> i64 { missing_name }");
     let failed = TypecheckDriver::infer_module(invalid.value.as_ref(), &TypecheckConfig::default());
     let original = failed.violations.first().unwrap().clone();
     report.violations.push(original.clone());

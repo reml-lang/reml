@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Prelude.F01
 
 use builtin.std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[prelude-f01] start")
   let _ = println("[prelude-f01] expect type mismatch at Result.match")
   let _ = Result.match(Err("boom"), |v| v, || 0)

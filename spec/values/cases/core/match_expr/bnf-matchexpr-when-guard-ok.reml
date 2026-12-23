@@ -3,13 +3,13 @@ module Spec.Language.Chapter1.Match.Guard
 use std.errors
 
 // BNF: MatchExpr + PatternGuards（docs/spec/1-5-formal-grammar-bnf.md §4）
-fn describe(value: Option<Int>) -> Str {
+fn describe(value: Option<int>) -> string {
   match value with
-    Some(x) as large when x > 10 -> "large=" + large.to_string()
-    Some(x) -> "small=" + x.to_string()
-    Option.None -> "none"
+    | Some(x) as large when x > 10 -> "large=" + large.to_string()
+    | Some(x) -> "small=" + x.to_string()
+    | Option.None -> "none"
 }
 
-fn main() -> Str {
+fn main() -> string {
   describe(Some(27))
 }

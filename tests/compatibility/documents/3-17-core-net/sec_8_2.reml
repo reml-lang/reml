@@ -5,7 +5,7 @@ use builtin.std.net.socket.udp;
 use builtin.std.net.url;
 use builtin.std.text;
 
-fn parse_udp_url(text: Str) -> Result<Url, Net.NetError> {
+fn parse_udp_url(text: string) -> Result<Url, Net.NetError> {
   match std.net.url.parse(text) with
   | Ok(url) -> Ok(url)
   | Err(err) -> Err({
@@ -17,7 +17,7 @@ fn parse_udp_url(text: Str) -> Result<Url, Net.NetError> {
     })
 }
 
-fn send_ping() -> Result<Int, Net.NetError>  // effect {net}
+fn send_ping() -> Result<int, Net.NetError>  // effect {net}
 {
   let bind_url = try parse_udp_url("udp://0.0.0.0:0/");
   let socket = try std.net.socket.udp.bind(bind_url);

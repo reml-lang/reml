@@ -14,13 +14,13 @@ fn node(kind: int, width: int, height: int, grow: int) -> GuiNode =
 
 pub fn Text<M>(label: string, key: int = 0, width: int = 0, height: int = 38, grow: int = 0) -> View<M> {
   let base = node(0, width, height, grow)
-  { nodes: [{ node: base with { key: key, label: label }, action: None, change: Ignore }] }
+  { nodes: [{ node: { ..base, key: key, label: label }, action: None, change: Ignore }] }
 }
 
 pub fn Button<M>(label: string, on_press: M, enabled: bool = true, key: int = 0,
     width: int = 96, height: int = 38, grow: int = 0) -> View<M> {
   let base = node(1, width, height, grow)
-  { nodes: [{ node: base with { key: key, label: label, enabled: enabled }, action: Some(on_press), change: Ignore }] }
+  { nodes: [{ node: { ..base, key: key, label: label, enabled: enabled }, action: Some(on_press), change: Ignore }] }
 }
 
 pub fn Spacer<M>(width: int = 0, height: int = 0, grow: int = 1) -> View<M> =
@@ -33,7 +33,8 @@ fn group<M>(kind: int, children: List<View<M>>, width: int, height: int, padding
     | .Start -> 0
     | .Center -> 1
     | .End -> 2
-  let layout = base with {
+  let layout = {
+    ..base,
     key: key, children: len(children), padding: padding, gap: gap, align: mode, offset: offset
   }
   { nodes: [
@@ -57,18 +58,18 @@ pub fn Stack<M>(children: List<View<M>>, padding: int = 0, width: int = 0,
 pub fn TextField<M>(text: string, key: int, on_change: (string) -> M,
     width: int = 0, height: int = 38, grow: int = 0) -> View<M> {
   let base = node(7, width, height, grow)
-  { nodes: [{ node: base with { key: key, label: text }, action: None, change: Listen(on_change) }] }
+  { nodes: [{ node: { ..base, key: key, label: text }, action: None, change: Listen(on_change) }] }
 }
 
 pub fn Image<M>(picture: PaintImage, alt: string, key: int, grow: int = 0) -> View<M> {
   let base = node(8, picture.width * picture.scale, picture.height * picture.scale, grow)
-  { nodes: [{ node: base with { key: key, label: alt }, action: None, change: Picture(picture) }] }
+  { nodes: [{ node: { ..base, key: key, label: alt }, action: None, change: Picture(picture) }] }
 }
 
 pub fn CanvasView<M>(draw: Painter, alt: string, key: int, width: int, height: int,
     grow: int = 0) -> View<M> {
   let base = node(9, width, height, grow)
-  { nodes: [{ node: base with { key: key, label: alt }, action: None, change: Custom(draw) }] }
+  { nodes: [{ node: { ..base, key: key, label: alt }, action: None, change: Custom(draw) }] }
 }
 
 pub fn Scroll<M>(children: List<View<M>>, height: int, key: int, offset: int = 0, gap: int = 0,
@@ -82,7 +83,7 @@ fn controls<M>(items: View<M>) -> List<GuiNode> {
   [for item in items.nodes -> {
     let part = item.node
     if part.kind <= 1 { position += 1 }
-    if part.kind <= 1 then part with { key: key_at(part.key, position) } else part
+    if part.kind <= 1 then { ..part, key: key_at(part.key, position) } else part
   }]
 }
 
@@ -129,7 +130,7 @@ fn paint<M>(canvas: &write Canvas, items: View<M>) -> Result<(), GuiError> {
 pub fn present<M>(win: &Window, items: View<M>) -> Result<(), GuiError> {
   for item in items.nodes {
     if item.node.kind >= 8 {
-      return Low.with_frame(win) with |canvas| { paint(canvas, items) }
+      return Low.with_frame(win) <| |canvas| { paint(canvas, items) }
     }
   }
   Low.tree(win, controls(items))

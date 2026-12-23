@@ -3,9 +3,9 @@ module Reliability.MutualRecursiveParser
 use std.parse as Parse
 
 fn no_space() -> Parser<Unit> = Parse.ok(())
-fn sym(text: Str) -> Parser<Unit> = Parse.symbol(no_space(), text)
+fn sym(text: string) -> Parser<Unit> = Parse.symbol(no_space(), text)
 
-fn grammar() -> Parser<Str> {
+fn grammar() -> Parser<string> {
   Parse.recursive("expr", |expr| {
     let type_parser = Parse.recursive("type", |type_self| {
       Parse.string("T")
@@ -16,7 +16,7 @@ fn grammar() -> Parser<Str> {
   })
 }
 
-fn main() -> Int {
+fn main() -> int {
   let result = Parse.run(grammar(), "(<[x]>)", Parse.run_config.default())
   match result.value with
   | Some("x") -> 0

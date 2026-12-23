@@ -88,27 +88,27 @@ fn fetch(artifact: ArtifactRef, options: FetchOptions) -> Result<DownloadedArtif
 fn offline(cache: PackageCache, identity: ArtifactIdentity) -> Result<Option<CachedArtifact>, PackageError> { Fetch.find_offline(cache, identity) }
 fn offline_with_evidence(cache: PackageCache, identity: ArtifactIdentity, policy: OfflineCachePolicy) -> Result<OfflineCacheHit, PackageError> { Fetch.find_offline_with_evidence(cache, identity, policy) }
 fn store(cache: PackageCache, artifact: VerifiedArtifact) -> Result<CachedArtifact, PackageError> { Fetch.store(cache, artifact) }
-fn store_with_evidence(cache: PackageCache, artifact: VerifiedArtifact, evidence: Str) -> Result<CachedArtifact, PackageError> { Fetch.store_with_evidence(cache, artifact, evidence) }
+fn store_with_evidence(cache: PackageCache, artifact: VerifiedArtifact, evidence: string) -> Result<CachedArtifact, PackageError> { Fetch.store_with_evidence(cache, artifact, evidence) }
 fn verify(artifact: DownloadedArtifact, expected: ArtifactIdentity) -> Result<VerifiedArtifact, PackageError> { Fetch.verify(artifact, expected) }
-fn index_from_json(snapshot: Str) -> Result<PackageIndex, PackageError> { Package.index_from_json(snapshot) }
-fn lock_from_json(document: Str) -> Result<Lockfile, PackageError> { Package.lock_from_json(document) }
-fn lock_json(lockfile: Lockfile) -> Result<Str, PackageError> { Package.lock_json(lockfile) }
+fn index_from_json(snapshot: string) -> Result<PackageIndex, PackageError> { Package.index_from_json(snapshot) }
+fn lock_from_json(document: string) -> Result<Lockfile, PackageError> { Package.lock_from_json(document) }
+fn lock_json(lockfile: Lockfile) -> Result<string, PackageError> { Package.lock_json(lockfile) }
 fn lock_value(resolution: PackageResolution) -> Lockfile { Package.lock(resolution) }
 fn manifest(path: Path) -> Result<PackageManifest, PackageError> { Package.read_manifest(path) }
 fn resolve(manifest: ValidatedManifest, index: PackageIndex, policy: ResolvePolicy) -> Result<PackageResolution, PackageError> { Package.resolve(manifest, index, policy) }
-fn resolve_with_lock(manifest: ValidatedManifest, index: PackageIndex, previous: Lockfile, policy: ResolvePolicy, permit: Bool) -> Result<PackageResolution, PackageError> { Package.resolve_with_lock(manifest, index, previous, policy, permit) }
+fn resolve_with_lock(manifest: ValidatedManifest, index: PackageIndex, previous: Lockfile, policy: ResolvePolicy, permit: bool) -> Result<PackageResolution, PackageError> { Package.resolve_with_lock(manifest, index, previous, policy, permit) }
 fn update(lockfile: Lockfile, request: UpdateRequest, index: PackageIndex, policy: ResolvePolicy) -> Result<Lockfile, PackageError> { Package.update(lockfile, request, index, policy) }
 fn validate(manifest: PackageManifest, profile: PackageProfileId, policy: ManifestValidationPolicy) -> Result<ValidatedManifest, PackageError> { Package.validate(manifest, profile, policy) }
 fn verify_profile(lockfile: Lockfile, profile: PackageProfileId) -> Result<Unit, PackageError> { Package.verify_profile(lockfile, profile) }
 fn write_lockfile(store: LockfileStore, path: Path, lockfile: Lockfile, options: LockfileWriteOptions) -> Result<Unit, PackageError> { Package.write_lockfile(store, path, lockfile, options) }
 fn advisories(lockfile: Lockfile, database: AdvisoryDatabase) -> Result<List<Advisory>, PackageError> { Security.advisories(lockfile, database) }
-fn deprecate(authority: RegistryAuthority, release: PackageRelease, message: Str, options: RegistryMutationOptions) -> Result<Unit, PackageError> { Security.deprecate(authority, release, message, options) }
-fn mutation_result(authority: RegistryAuthority, release: PackageRelease, key: Str) -> Result<Option<RegistryMutationReceipt>, PackageError> { Security.mutation_result(authority, release, key) }
+fn deprecate(authority: RegistryAuthority, release: PackageRelease, message: string, options: RegistryMutationOptions) -> Result<Unit, PackageError> { Security.deprecate(authority, release, message, options) }
+fn mutation_result(authority: RegistryAuthority, release: PackageRelease, key: string) -> Result<Option<RegistryMutationReceipt>, PackageError> { Security.mutation_result(authority, release, key) }
 fn minimum_safe_version(package: PackageName, requirement: VersionReq, database: AdvisoryDatabase) -> Result<PackageVersion, PackageError> { Security.minimum_safe_version(package, requirement, database) }
 fn promote(authority: RegistryAuthority, release: PackageRelease, channel: ReleaseChannel, options: RegistryMutationOptions) -> Result<Unit, PackageError> { Security.promote(authority, release, channel, options) }
 fn restore(authority: RegistryAuthority, release: PackageRelease, options: RegistryMutationOptions) -> Result<Unit, PackageError> { Security.restore(authority, release, options) }
 fn provenance(artifact: VerifiedArtifact, policy: TrustPolicy) -> Result<Provenance, PackageError> { Security.verify_provenance(artifact, policy) }
-fn yank(authority: RegistryAuthority, release: PackageRelease, reason: Str, options: RegistryMutationOptions) -> Result<Unit, PackageError> { Security.yank(authority, release, reason, options) }
+fn yank(authority: RegistryAuthority, release: PackageRelease, reason: string, options: RegistryMutationOptions) -> Result<Unit, PackageError> { Security.yank(authority, release, reason, options) }
 "#,
     );
     assert!(
@@ -205,7 +205,7 @@ fn resolve_and_registry_mutation_require_explicit_policy_options() {
     let (artifact, lock) = resolved_profile();
     for source in [
         "use package(PackageProfile).profile.package as Package\nfn bad(manifest: ValidatedManifest, index: PackageIndex) -> Result<PackageResolution, PackageError> { Package.resolve(manifest, index) }",
-        "use package(PackageProfile).profile.package.security as Security\nfn bad(authority: RegistryAuthority, release: PackageRelease, message: Str) -> Result<Unit, PackageError> { Security.deprecate(authority, release, message) }",
+        "use package(PackageProfile).profile.package.security as Security\nfn bad(authority: RegistryAuthority, release: PackageRelease, message: string) -> Result<Unit, PackageError> { Security.deprecate(authority, release, message) }",
     ] {
         let consumer = ParserDriver::parse(source);
         assert!(consumer.diagnostics.is_empty(), "{:?}", consumer.diagnostics);

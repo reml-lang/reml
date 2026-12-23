@@ -162,7 +162,7 @@ fn postfix_arrays_expand_before_references_arrows_and_unions() {
 type alias Cube = u16[2][3][4]
 type alias Grouped = (u16[3])[4]
 type alias Shared = &u16[4]
-type alias Mutable = &mut u16[4]
+type alias Mutable = &write u16[4]
 type alias References = (&u16)[4]
 type alias Rows = &[u16[4]]
 type alias Pointer = Ptr<u16[4]>
@@ -175,7 +175,7 @@ type alias Union = u16[4] | u32
 type alias Cube = [[[u16; 4]; 3]; 2]
 type alias Grouped = [[u16; 3]; 4]
 type alias Shared = &[u16; 4]
-type alias Mutable = &mut [u16; 4]
+type alias Mutable = &write [u16; 4]
 type alias References = [&u16; 4]
 type alias Rows = &[[u16; 4]]
 type alias Pointer = Ptr<[u16; 4]>
@@ -228,11 +228,11 @@ fn out_of_bounds() -> int = updated(-1)
 fn mir_fixed_integer_array_borrows_see_the_callers_slot() {
     let report = typecheck_source(
         r#"
-fn set_second(values: &mut int[2], number: int) {
+fn set_second(values: &write int[2], number: int) {
   values[1] = number
 }
 fn first(values: &int[2]) -> int { values[0] }
-fn reborrow(values: &mut int[2]) {
+fn reborrow(values: &write int[2]) {
   let number = first(values) + 39
   set_second(values, number)
 }
@@ -264,7 +264,7 @@ fn main() -> int {
 fn fixed_integer_array_borrows_reject_aliasing_read_only_writes_and_escape() {
     let report = typecheck_source(
         r#"
-fn transfer(to: &mut int[2], from: &int[2]) { to[0] = from[1] }
+fn transfer(to: &write int[2], from: &int[2]) { to[0] = from[1] }
 fn conflict() {
   var values = [1, 2]
   transfer(values, values)
@@ -301,7 +301,7 @@ fn empty(value: u16[0]) -> [u16; 0] = value
 fn main() -> int {
   let values: u16[3][4] = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 42]]
   let same: [[u16; 4]; 3] = grid(values)
-  let identity = |value: u16[4]| -> u16[4] { value }
+  let identity = fn(value: u16[4]) -> u16[4] { value }
   let last: [u16; 4] = identity(row(same[2]))
   if last[3] == 42 { 42 } else { 1 }
 }
@@ -350,8 +350,8 @@ fn postfix_slice_types_match_the_bracketed_forms_in_mir() {
         r#"
 fn count(values: &int[]) -> int = len(values)
 fn count_bracketed(values: &[int]) -> int = len(values)
-fn fill(values: &mut int[]) -> Unit { values[0] = 42; }
-fn fill_bracketed(values: &mut [int]) -> Unit { values[0] = 42; }
+fn fill(values: &write int[]) -> Unit { values[0] = 42; }
+fn fill_bracketed(values: &write [int]) -> Unit { values[0] = 42; }
 fn count_rows(rows: &int[][3]) -> int = len(rows)
 fn count_rows_bracketed(rows: &[int[3]]) -> int = len(rows)
 fn count_rows_grouped(rows: &(int[3])[]) -> int = len(rows)
@@ -361,8 +361,8 @@ fn count_rows_grouped(rows: &(int[3])[]) -> int = len(rows)
     for (name, expected) in [
         ("count", "&[i64]"),
         ("count_bracketed", "&[i64]"),
-        ("fill", "&mut [i64]"),
-        ("fill_bracketed", "&mut [i64]"),
+        ("fill", "&write [i64]"),
+        ("fill_bracketed", "&write [i64]"),
         ("count_rows", "&[[i64; 3]]"),
         ("count_rows_bracketed", "&[[i64; 3]]"),
         ("count_rows_grouped", "&[[i64; 3]]"),
@@ -404,8 +404,8 @@ fn write_borrows_and_effect_annotations_share_the_existing_mir_contract() {
 type alias write = int
 fn shared(a: &write[3]) -> int = len(a)
 fn replace(a: &write int[]) -> Unit !{write} { a[0] = 42; }
-fn bracketed(a: &write [int]) -> Unit !{mut, write} { a[0] = 42; }
-fn legacy(a: &mut int[]) -> Unit !{mut} { a[0] = 42; }
+fn bracketed(a: &write [int]) -> Unit !{write} { a[0] = 42; }
+fn legacy(a: &write int[]) -> Unit !{write} { a[0] = 42; }
 fn read_into<R: Reader>(reader: R, dst: &write u8[*]) -> Result<int, IoError> !{io, read, write, panic} {
   reader.read_into(dst)
 }
@@ -431,14 +431,14 @@ fn main() -> int {
     assert_eq!(mir("shared").params[0].ty, "&[i64; 3]");
     for name in ["replace", "bracketed", "legacy"] {
         let function = mir(name);
-        assert_eq!(function.params[0].ty, "&mut [i64]");
-        assert_eq!(function.declared_effects, ["mut"]);
-        assert_eq!(function.call_effects.as_ref().unwrap().effects, ["mut"]);
+        assert_eq!(function.params[0].ty, "&write [i64]");
+        assert_eq!(function.declared_effects, ["write"]);
+        assert_eq!(function.call_effects.as_ref().unwrap().effects, ["write"]);
     }
-    assert_eq!(mir("read_into").params[1].ty, "&mut Buffer<u8>");
+    assert_eq!(mir("read_into").params[1].ty, "&write Buffer<u8>");
     assert_eq!(
         mir("read_into").declared_effects,
-        ["mut", "io", "panic", "read"]
+        ["write", "io", "panic", "read"]
     );
     assert!(mir("length").effects.is_empty());
 
@@ -486,12 +486,12 @@ fn trait_effect_contracts_accept_both_write_and_mut() {
         r#"
 type Marker = new int
 trait Change {
-  fn old_form(self: Self, a: &mut int[]) -> Unit !{mut};
+  fn old_form(self: Self, a: &write int[]) -> Unit !{write};
   fn new_form(self: Self, a: &write int[]) -> Unit !{write};
 }
 impl Change for Marker {
   fn old_form(self: Marker, a: &write int[]) -> Unit !{write} { a[0] = 42; }
-  fn new_form(self: Marker, a: &mut int[]) -> Unit !{mut} { a[0] = 42; }
+  fn new_form(self: Marker, a: &write int[]) -> Unit !{write} { a[0] = 42; }
 }
 "#,
     );
@@ -594,7 +594,7 @@ fn one_mutable_slice_sort_updates_arrays_of_different_lengths() {
 fn length_preserves_argument_evaluation_and_tracks_buffer_size() {
     let report = typecheck_source(
         r#"
-fn make(trace: &mut int[*]) -> int[2] {
+fn make(trace: &write int[*]) -> int[2] {
   trace.push(1);
   [4, 5]
 }
@@ -625,19 +625,19 @@ fn main() -> int {
 fn mutable_integer_slice_requires_an_exclusive_compatible_borrow() {
     for (source, code) in [
         (
-            "fn use_it(a: &mut [int]) -> int = len(a)\nfn bad() { let a = [1]; use_it(a) }",
+            "fn use_it(a: &write [int]) -> int = len(a)\nfn bad() { let a = [1]; use_it(a) }",
             "ownership.borrow.mutable_local_required",
         ),
         (
-            "fn use_it(a: &mut [int], b: &mut [int]) -> int = len(a) + len(b)\nfn bad() { var a = [1]; use_it(a, a) }",
+            "fn use_it(a: &write [int], b: &write [int]) -> int = len(a) + len(b)\nfn bad() { var a = [1]; use_it(a, a) }",
             "ownership.storage.borrow_conflict",
         ),
         (
-            "fn use_it(a: &mut [i32]) -> int = len(a)\nfn bad() { var a: int[1] = [1]; use_it(a) }",
+            "fn use_it(a: &write [i32]) -> int = len(a)\nfn bad() { var a: int[1] = [1]; use_it(a) }",
             "type.mismatch",
         ),
         (
-            "fn bad(a: &mut [int]) -> &mut [int] = a",
+            "fn bad(a: &write [int]) -> &write [int] = a",
             "ownership.storage.borrow_escape",
         ),
     ] {
@@ -654,11 +654,11 @@ fn mutable_integer_slice_requires_an_exclusive_compatible_borrow() {
 fn shuffle_method_uses_the_same_random_source_and_evaluates_the_receiver_first() {
     let report = typecheck_source(
         r#"
-fn receiver(trace: &mut int[*]) -> int[*] {
+fn receiver(trace: &write int[*]) -> int[*] {
   trace.push(1);
   [3, 1, 2, *]
 }
-fn random_source(trace: &mut int[*]) -> Rng {
+fn random_source(trace: &write int[*]) -> Rng {
   trace.push(2);
   std.random.seeded(42, RandomAlgorithm.Stable)
 }

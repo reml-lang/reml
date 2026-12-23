@@ -4,11 +4,11 @@ use std.parse as Parse
 
 let sc: Parser<()> = ok(())
 
-fn sym(text: Str) -> Parser<()> {
+fn sym(text: string) -> Parser<()> {
   symbol(sc, text)
 }
 
-fn term() -> Parser<Int> {
+fn term() -> Parser<int> {
   choice([
     map(sym("1"), |_| 1),
     map(sym("2"), |_| 2),
@@ -16,7 +16,7 @@ fn term() -> Parser<Int> {
   ])
 }
 
-fn op_add() -> Parser<(Int, Int) -> Int> {
+fn op_add() -> Parser<(int, int) -> int> {
   sym("+").map(|_| (|a, b| a + b))
 }
 
@@ -39,7 +39,7 @@ fn run_config() -> RunConfig {
     .finish()
 }
 
-fn main() -> Str {
+fn main() -> string {
   let input = "1+2+3"
   let result = Parse.run(expr, input, run_config())
   match result.value with

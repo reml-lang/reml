@@ -3,5 +3,5 @@ pub type IoError
 trait Reader {}
 
 type BufferedReader<R: Reader>
-fn buffered<R: Reader>(reader: R, capacity: Int) -> BufferedReader<R> // `effect {mem}`
-fn read_line<R: Reader>(reader: &mut BufferedReader<R>) -> Result<Option<Str>, IoError> // `effect {io, io.blocking}`
+fn buffered<R: Reader>(reader: R, capacity: int) -> BufferedReader<R> // `effect {mem}`
+fn read_line<R: Reader>(reader: &write BufferedReader<R>) -> Result<Option<string>, IoError> // `effect {io, io.blocking}`

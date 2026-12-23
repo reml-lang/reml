@@ -20,20 +20,20 @@ use std.concurrency.task as TaskApi
 use std.time.duration as Duration
 
 fn signatures(
-  future: Future<Int>,
-  second: Future<Int>,
+  future: Future<int>,
+  second: Future<int>,
   scope: TaskScope,
   strategy: RestartStrategy,
   scheduler: SchedulerHandle
 ) {
   let _: Result<RestartStrategy, AsyncError> = TaskApi.restart_strategy.permanent(3, Duration.from_millis(50))
   let _: Future<()> = TaskApi.sleep_async(Duration.from_millis(1))
-  let _: Task<Int> = TaskApi.spawn(future)
-  let _: Result<Task<Int>, AsyncError> = TaskApi.spawn_supervised(second, strategy, scheduler)
+  let _: Task<int> = TaskApi.spawn(future)
+  let _: Result<Task<int>, AsyncError> = TaskApi.spawn_supervised(second, strategy, scheduler)
   let _: Task<()> = TaskApi.task_scope.spawn(scope, TaskApi.sleep_async(Duration.from_millis(1)))
   let _: Result<(), AsyncError> = TaskApi.task_scope.join_all(scope)
   let _: Result<(), AsyncError> = TaskApi.task_scope.cancel_all(scope, None)
-  let _: Future<Result<Int, AsyncError>> = TaskApi.timeout(TaskApi.future.map(TaskApi.sleep_async(Duration.from_millis(1)), |_| 1), Duration.from_millis(5))
+  let _: Future<Result<int, AsyncError>> = TaskApi.timeout(TaskApi.future.map(TaskApi.sleep_async(Duration.from_millis(1)), |_| 1), Duration.from_millis(5))
 }
 "#,
     );
@@ -49,7 +49,7 @@ use std.time.duration as Duration
 
 fn wrong(strategy: RestartStrategy, scheduler: SchedulerHandle) {
   let _: RestartStrategy = TaskApi.restart_strategy.permanent(3, Duration.from_millis(50))
-  let _: Result<Task<Int>, Str> = TaskApi.spawn_supervised(42, strategy, scheduler)
+  let _: Result<Task<int>, string> = TaskApi.spawn_supervised(42, strategy, scheduler)
 }
 "#,
     );

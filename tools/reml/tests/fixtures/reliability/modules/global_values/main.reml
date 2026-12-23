@@ -2,10 +2,10 @@ module Main
 use package.Helper as Helper
 use package.Middle.result as imported
 
-const base: Int64 = 1
+const base: i64 = 1
 let total = imported + Helper.twice
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let own = base
   let base = 40
   if total == 42 && own == 1 && Helper.base == base { total } else { 1 }

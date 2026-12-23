@@ -11,29 +11,29 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Diagnostic = { message: Str }
+type alias Diagnostic = { message: string }
 
-type alias Uuid = Str
+type alias Uuid = string
 
-type alias AuditSink = Str
+type alias AuditSink = string
 
-type alias Duration = { seconds: Int64, nanos: Int32 }
+type alias Duration = { seconds: i64, nanos: i32 }
 
-type alias Timestamp = { seconds: Int64, nanos: Int32 }
+type alias Timestamp = { seconds: i64, nanos: i32 }
 
-type alias QuantilePoint = Float
+type alias QuantilePoint = float
 
 type MetricValue =
-  | FloatValue(Float)
+  | FloatValue(float)
   | DurationValue(Duration)
   | TimestampValue(Timestamp)
 
 type alias MetricPoint = {
-  name: Str,
+  name: string,
   value: MetricValue,
   timestamp: Timestamp,
-  tags: Map<Str, Str>,
-  audit_id: Option<Str>
+  tags: Map<string, string>,
+  audit_id: Option<string>
 }
 
 fn std.collections.iter.map<T, U>(iter: Iter<T>, f: (T) -> U) -> Iter<U> = []
@@ -45,16 +45,16 @@ fn Option.unwrap_or<T>(value: Option<T>, default: T) -> T =
   | Some(v) -> v
   | Option.None -> default
 
-fn duration_to_ms(d: Duration) -> Float = 0.0
+fn duration_to_ms(d: Duration) -> float = 0.0
 
-fn mean(iter: Iter<Float>) -> Option<Float> = None
+fn mean(iter: Iter<float>) -> Option<float> = None
 
-fn quantiles(iter: Iter<Float>, points: List<Float>) -> Result<Map<QuantilePoint, Float>, Diagnostic> =
+fn quantiles(iter: Iter<float>, points: List<float>) -> Result<Map<QuantilePoint, float>, Diagnostic> =
   Ok([])
 
-fn map_get(map: Map<QuantilePoint, Float>, key: QuantilePoint) -> Float = 0.0
+fn map_get(map: Map<QuantilePoint, float>, key: QuantilePoint) -> float = 0.0
 
-fn metric_point(name: Str, value: Float) -> MetricPoint =
+fn metric_point(name: string, value: float) -> MetricPoint =
   {
     name: name,
     value: FloatValue(value),

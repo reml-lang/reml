@@ -4,12 +4,12 @@ effect Time : time {
   operation instant_now : Unit -> Result<Instant, TimeError>
 }
 
-fn read_monotonic() -> Int {
+fn read_monotonic() -> int {
   let _ = perform Time.instant_now(())
   0
 }
 
-fn main() -> Int =
+fn main() -> int =
   handle read_monotonic() with handler Time {
     operation instant_now(resume) {
       let completed = resume(std.time.instant_now())

@@ -17,8 +17,8 @@ fn json_stream_exposes_four_values_and_two_types() {
     let source = r#"use std.encode.json as JsonCodec
 fn encoder<T: JsonEncode>(options: JsonWriteOptions) -> JsonEncoder<T> { JsonCodec.encoder(options) }
 fn parse_json(text: Text, limits: JsonLimits) -> Result<Json, DecodeError> { JsonCodec.parse(text, limits) }
-fn read_json<T: JsonDecode, R: Reader>(reader: &mut R, options: JsonDecodeOptions) -> Result<T, DecodeError> !{io} { JsonCodec.read(reader, options) }
-fn write_json<T: JsonEncode, W: Writer>(writer: &mut W, value: T, options: JsonWriteOptions) -> Result<(), EncodeError> !{io} { JsonCodec.write(writer, value, options) }
+fn read_json<T: JsonDecode, R: Reader>(reader: &write R, options: JsonDecodeOptions) -> Result<T, DecodeError> !{io} { JsonCodec.read(reader, options) }
+fn write_json<T: JsonEncode, W: Writer>(writer: &write W, value: T, options: JsonWriteOptions) -> Result<(), EncodeError> !{io} { JsonCodec.write(writer, value, options) }
 fn limits() -> JsonLimits { { max_depth = 32, max_input_bytes = 4096 } }
 "#;
     assert!(succeeds(source));

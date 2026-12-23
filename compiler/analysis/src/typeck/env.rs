@@ -63,7 +63,6 @@ pub(super) struct EditorConstructorMember {
 pub struct EditorPrimitiveReference {
     pub span: Span,
     pub canonical: &'static str,
-    pub can_replace: bool,
 }
 
 #[derive(Debug, Default)]

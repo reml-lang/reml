@@ -1,17 +1,17 @@
 use std.path as Path
 
-fn exists(path: Path) -> Result<Bool, IoError> !{io, io.blocking} {
+fn exists(path: Path) -> Result<bool, IoError> !{io, io.blocking} {
   let present = try Path.exists(path)
   Ok(present)
 }
 
-fn confirms(text: Str, expected: Bool) -> Bool !{io, io.blocking} {
+fn confirms(text: string, expected: bool) -> bool !{io, io.blocking} {
   match exists(Path.from_string(text)) with
   | Ok(present) -> present == expected
   | Err(_) -> false
 }
 
-fn invalid(path: Path) -> Bool !{io, io.blocking} {
+fn invalid(path: Path) -> bool !{io, io.blocking} {
   match exists(path) with
   | Err(error) ->
     match (error.kind, error.operation) with
@@ -20,13 +20,13 @@ fn invalid(path: Path) -> Bool !{io, io.blocking} {
   | Ok(_) -> false
 }
 
-fn invalid_style() -> Bool !{io, io.blocking} {
+fn invalid_style() -> bool !{io, io.blocking} {
   match Path.parse_with_style("exists-file.txt", PathStyle.Windows) with
   | Ok(foreign) -> invalid(foreign)
   | Err(_) -> false
 }
 
-fn main() -> Int !{io, io.blocking} {
+fn main() -> int !{io, io.blocking} {
   if !confirms("exists-file.txt", true) then 1
   else if !confirms("exists-dir", true) then 2
   else if !confirms("exists-absent.txt", false) then 3

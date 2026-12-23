@@ -10,18 +10,18 @@ trait Zero<T> {
   fn zero() -> T;
 }
 
-impl Add<Int64, Int64, Int64> for Int64 {
-  fn add(a: Int64, b: Int64) -> Int64 = a + b
+impl Add<i64, i64, i64> for i64 {
+  fn add(a: i64, b: i64) -> i64 = a + b
 }
 
-impl Zero<Int64> for Int64 {
-  fn zero() -> Int64 = 0
+impl Zero<i64> for i64 {
+  fn zero() -> i64 = 0
 }
 
-fn sum(a: Int64, b: Int64) -> Int64 where Add<Int64, Int64, Int64>, Zero<Int64> {
+fn sum(a: i64, b: i64) -> i64 where i64: Add<i64, i64, i64>, i64: Zero {
   Add.add(a, b)
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   sum(40, 2)
 }

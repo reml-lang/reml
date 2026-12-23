@@ -602,7 +602,7 @@ mod tests {
         .unwrap();
         fs::write(
             root.join("src/bin/main.reml"),
-            "module main\nfn main() -> Int { 0 }",
+            "module main\nfn main() -> int { 0 }",
         )
         .unwrap();
         fs::write(root.join("src/z.reml"), "module z").unwrap();

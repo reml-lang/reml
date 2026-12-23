@@ -5,13 +5,13 @@ type Result<T, E> =
   | Ok(T)
   | Err(E)
 
-type alias Diagnostic = Str
+type alias Diagnostic = string
 
-type alias ChangeSet = { summary: Str }
+type alias ChangeSet = { summary: string }
 
-type alias Schema<T> = { name: Str }
+type alias Schema<T> = { name: string }
 
-type alias AuditSink = { id: Str }
+type alias AuditSink = { id: string }
 
 type Severity =
   | Info
@@ -22,16 +22,16 @@ type OutputFormat =
   | Json
   | Markdown
 
-type alias AppConfig = { name: Str }
+type alias AppConfig = { name: string }
 
-type alias AuditEnvelope = { id: Str }
+type alias AuditEnvelope = { id: string }
 
 fn compare<T>(old: T, next: T, schema: Schema<T>) -> Result<(), ChangeSet> = Ok(())
-fn diff_to_table(diff: ChangeSet) -> List<(Str, Str)> = []
-fn render_summary(diff: ChangeSet, fmt: OutputFormat) -> Str = ""
+fn diff_to_table(diff: ChangeSet) -> List<(string, string)> = []
+fn render_summary(diff: ChangeSet, fmt: OutputFormat) -> string = ""
 fn emit(diag: Diagnostic, audit: AuditSink) -> Result<(), Diagnostic> = Ok(())
 fn from_change(change: ChangeSet) -> AuditEnvelope = { id: "audit" }
-fn println(message: Str) -> () = ()
+fn println(message: string) -> () = ()
 
 fn review_config(
   old: AppConfig,
@@ -51,4 +51,4 @@ fn review_config(
     }
 
 
-fn main() -> Int = 0
+fn main() -> int = 0

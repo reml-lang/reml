@@ -515,7 +515,7 @@ fn declaration_handler_operations_keep_order_and_return_entries_are_excluded() {
             .collect::<Vec<_>>(),
         vec![1, 3]
     );
-    for source in ["fn f(x: Int) = rec f", "fn plain() = 1"] {
+    for source in ["fn f(x: int) = rec f", "fn plain() = 1"] {
         let parsed = crate::parser::ParserDriver::parse(source);
         let value = parsed.value.expect("公開parserの正常関数を保持");
         assert!(compare(&value).is_empty(), "{source}");

@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringTimeCompoundStringLifecycle
 
-fn main() -> Int {
+fn main() -> int {
   let joined = ("a" + "b") + ("c" + "d")
   let _ = println(joined)
   let _ = println(("a" + "b") + ("c" + "d"))

@@ -1,7 +1,7 @@
 pub type LspDeriveEnvelope = {
-  format: Str,    // "lsp-derive"
-  version: Int,   // 1
-  source: Str,
+  format: string,    // "lsp-derive"
+  version: int,   // 1
+  source: string,
   capabilities: LspDeriveCapabilities,
   completions: List<CompletionItem>,
   outline: List<OutlineNode>,
@@ -10,8 +10,8 @@ pub type LspDeriveEnvelope = {
 }
 
 pub type LspDeriveCapabilities = {
-  completion: Bool,
-  outline: Bool,
-  semantic_tokens: Bool,
-  hover: Bool,
+  completion: bool,
+  outline: bool,
+  semantic_tokens: bool,
+  hover: bool,
 }

@@ -8,4 +8,4 @@ fn panic_until<T>(p: Parser<T>, sync: Parser<()>, value: T) -> Parser<T> = todo
 fn panic_block<T>(p: Parser<T>, open: Parser<()>, close: Parser<()>, value: T) -> Parser<T> = todo
 
 // recover_with_insert の別名（欠落トークン補挿）
-fn recover_missing<T>(p: Parser<T>, sync: Parser<()>, token: Str, value: T) -> Parser<T> = todo
+fn recover_missing<T>(p: Parser<T>, sync: Parser<()>, token: string, value: T) -> Parser<T> = todo

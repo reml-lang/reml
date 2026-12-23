@@ -1,4 +1,4 @@
 fn main() -> int =
   match Some(42) with
-  | whole @ Some(inner) -> inner
+  | Some(inner) as whole -> inner
   | Option.None -> 0

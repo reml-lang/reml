@@ -3,7 +3,7 @@ module Runtime.Smoke.P30025OrdinaryTextCanonical
 use std.collections.iter as Iter
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let chars = Text.unicode.chars("A🙂é")
   let parts = Text.split("a🙂🙂b", "🙂")
   let scalar_parts = Text.split("a🙂", "")

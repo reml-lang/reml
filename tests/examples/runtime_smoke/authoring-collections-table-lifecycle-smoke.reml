@@ -21,7 +21,7 @@ fn early_table(flag: bool) -> Table<string, int> {
   table
 }
 
-fn main() -> Int {
+fn main() -> int {
   let table = build_table()
   let moved = table
   let shared = Table.share(moved)

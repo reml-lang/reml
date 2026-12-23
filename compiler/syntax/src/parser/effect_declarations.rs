@@ -96,7 +96,7 @@ where
         .ignore_then(ident)
         .then(
             just(TokenKind::Colon)
-                .ignore_then(ident)
+                .ignore_then(ident.try_map(super::declaration_leaves::reject_mut_effect))
                 .then(effect_body.clone())
                 .or_not(),
         )

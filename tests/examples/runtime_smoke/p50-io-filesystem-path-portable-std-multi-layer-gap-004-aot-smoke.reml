@@ -4,7 +4,7 @@ use std.io as IO
 use std.path as PathApi
 use std.collections.list as List
 
-fn check_path(path_buf: PathBuf, absolute: Path) -> Bool {
+fn check_path(path_buf: PathBuf, absolute: Path) -> bool {
   let components = PathApi.components(path_buf)
   let extension_ok = Option.is_some(PathApi.extension(path_buf))
   let filename_ok = Option.is_some(PathApi.filename(path_buf))
@@ -20,7 +20,7 @@ fn check_path(path_buf: PathBuf, absolute: Path) -> Bool {
     && normalize_ok
 }
 
-fn main() -> Int !{io, io_blocking, mut} {
+fn main() -> int !{io, io_blocking, write} {
   let output: Path = PathApi.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-004/runtime-fixture/output.txt")
   let absolute: Path = PathApi.from_string("/srv/app/config/data.json")
   let options: FileOptions = { append : false, truncate : true, permissions : None }

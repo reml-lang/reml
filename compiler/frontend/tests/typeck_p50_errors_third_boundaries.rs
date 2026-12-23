@@ -17,16 +17,16 @@ fn six_signatures_in_the_canonical_result_namespace_typecheck() {
     let source = r#"
 use std.errors.result as ErrorResult
 
-fn succeeded(value: Str) -> Result<Str, Int> { ErrorResult.ok(value) }
-fn is_success(value: Result<Str, Int>) -> Bool { ErrorResult.is_ok(value) }
-fn is_failure(value: Result<Str, Int>) -> Bool { ErrorResult.is_err(value) }
-fn mapped(value: Result<Str, Int>) -> Result<Str, Int> {
+fn succeeded(value: string) -> Result<string, int> { ErrorResult.ok(value) }
+fn is_success(value: Result<string, int>) -> bool { ErrorResult.is_ok(value) }
+fn is_failure(value: Result<string, int>) -> bool { ErrorResult.is_err(value) }
+fn mapped(value: Result<string, int>) -> Result<string, int> {
   ErrorResult.map(value, |item| item)
 }
-fn mapped_error(value: Result<Str, Int>) -> Result<Str, Str> {
+fn mapped_error(value: Result<string, int>) -> Result<string, string> {
   ErrorResult.map_error(value, |error| "converted")
 }
-fn defaulted(value: Result<Str, Int>) -> Str {
+fn defaulted(value: Result<string, int>) -> string {
   ErrorResult.unwrap_or(value, "fallback")
 }
 "#;
@@ -38,7 +38,7 @@ fn map_error_requires_the_callback_to_return_the_target_error_type() {
     let source = r#"
 use std.errors.result as ErrorResult
 
-fn invalid(value: Result<Str, Int>) -> Result<Str, Str> {
+fn invalid(value: Result<string, int>) -> Result<string, string> {
   ErrorResult.map_error(value, |error| error + 1)
 }
 "#;
@@ -48,7 +48,7 @@ fn invalid(value: Result<Str, Int>) -> Result<Str, Str> {
 #[test]
 fn prelude_preserves_the_map_err_compatibility_spelling() {
     let source = r#"
-fn compatible(value: Result<Str, Int>) -> Result<Str, Str> {
+fn compatible(value: Result<string, int>) -> Result<string, string> {
   Result.map_err(value, |error| "converted")
 }
 "#;

@@ -3,10 +3,10 @@ module Spec.Language.Chapter1.Match.RegexUnsupportedTarget
 use std.errors
 
 // 診断: pattern.regex.unsupported_target（非文字列ターゲットへの適用）
-fn parse_value(n: Int) -> Str {
+fn parse_value(n: int) -> string {
   match n with
     | r"^\\d+$" as digits -> "digits=" + digits
     | _ -> "fallback"
 }
 
-fn main() -> Str = parse_value(42)
+fn main() -> string = parse_value(42)

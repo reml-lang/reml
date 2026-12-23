@@ -1,7 +1,7 @@
 # ケース別doctestの実行対照
 
 ```reml
-fn main() -> Int { let _ = println("evaluated"); 0 }
+fn main() -> int { let _ = println("evaluated"); 0 }
 ```
 
 ```reml
@@ -11,7 +11,7 @@ fn main( {{
 
 ```reml
 use std.testing as Testing
-fn main() -> Int {
+fn main() -> int {
   match Testing.assert_equal("given", "expected") with
     | Ok(_) -> 0
     | Err(failure) -> { let _ = println(failure.message); 42 }
@@ -23,5 +23,5 @@ fn main( {{
 ```
 
 ```reml
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 ```

@@ -6,7 +6,7 @@ fn sync() -> Parser<()> {
   Parse.string(";").map(|_| ())
 }
 
-fn main() -> Int {
+fn main() -> int {
   let recovery = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 8)
   let config = Parse.run_config.with_recovery(Parse.run_config.default(), recovery)
   let single = Parse.run_partial(

@@ -20,11 +20,11 @@ fn copy_envelope(value: AuditEnvelope) -> AuditEnvelope { let copied = value cop
 fn copy_context(value: AuditContext) -> AuditContext { let copied = value copied }
 fn copy_event(value: AuditEvent) -> AuditEvent { let copied = value copied }
 
-fn make_span(start: Int, end: Int) -> SourceSpan {
+fn make_span(start: int, end: int) -> SourceSpan {
   { start : start, end : end }
 }
 
-fn main() -> Int {
+fn main() -> int {
   let span = make_span(7, 19)
   let copied_span = span
   let event = AuditEvent.Custom("p13-028-e4")

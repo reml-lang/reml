@@ -17,7 +17,6 @@ pub(super) fn is_reml_keyword(word: &str) -> bool {
             | "let"
             | "match"
             | "module"
-            | "mut"
             | "pub"
             | "return"
             | "struct"

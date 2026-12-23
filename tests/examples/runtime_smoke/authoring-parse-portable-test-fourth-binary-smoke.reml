@@ -3,7 +3,7 @@ module Runtime.Smoke.AuthoringParsePortableTestFourthBinary
 use std.parse as Parse
 use std.text as Text
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let wide_result = Parse.run_bytes(
     Parse.bytes.varint_wide(10),

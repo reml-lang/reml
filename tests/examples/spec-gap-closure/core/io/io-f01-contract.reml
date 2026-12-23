@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Io.F01
 
 use builtin.std.io
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[io-f01] start")
   let _ = println("[io-f01] expect arity mismatch at std.io.log_io(\"bad\")")
   let _ = std.io.log_io("bad")

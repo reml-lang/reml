@@ -3,13 +3,13 @@ module Spec.Matrix.S1_1.E2.AdtConstructors
 use std.errors
 
 type OptionI64 =
-  | Some(Int64)
+  | Some(i64)
   | None
 
 type User =
-  | User { name: Str, age: Int64 }
+  | User { name: string, age: i64 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let a = Some(10)
   let b = None
   let u = User({ name : "Ada", age : 36 })

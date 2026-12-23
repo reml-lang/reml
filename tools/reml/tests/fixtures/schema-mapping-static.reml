@@ -5,13 +5,13 @@ use std.encode.schema as Schema
 use std.parse as Parse
 use std.text as Text
 
-type User = { user_id: Str }
-type Id = { id: Int }
+type User = { user_id: string }
+type Id = { id: int }
 
-fn read(user: User) -> Result<Json, Str> =
+fn read(user: User) -> Result<Json, string> =
   Ok(Json.object(Map.from_list(List.singleton(("user_id", Json.string(user.user_id))))))
 
-fn convert(value: Json) -> Result<Json, Str> {
+fn convert(value: Json) -> Result<Json, string> {
   match Text.split_once(Json.stringify(Some(value)), "\"") with
     | Some(("", tail)) ->
         match Text.split_once(tail, "\"") with
@@ -23,7 +23,7 @@ fn convert(value: Json) -> Result<Json, Str> {
     | _ -> Err("文字列が必要です")
 }
 
-fn write(value: Json) -> Result<Id, Str> {
+fn write(value: Json) -> Result<Id, string> {
   match Text.split_once(Json.stringify(Some(value)), "\"id\":") with
     | Some((r"{", tail)) ->
         match Text.split_once(tail, r"}") with
@@ -40,7 +40,7 @@ fn prepare(source: Schema<User>, target: Schema<Id>) -> Result<ValidatedMapping<
   Schema.prepare_mapping(source, target, { description: "user_id -> id" }, List.singleton(conversion), read, write)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let source: Schema<User> = Schema.schema("User#field=user_id:string", |_builder| ())
   let target: Schema<Id> = Schema.schema("Id#field=id:int", |_builder| ())
   match prepare(source, target) with

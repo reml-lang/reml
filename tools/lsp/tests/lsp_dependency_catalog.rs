@@ -25,7 +25,7 @@ mod dependency_catalog;
 mod original;
 
 fn artifact() -> TraitEnvironmentArtifact {
-    let source = "pub trait Show<T> { fn show(value: T) -> Int64; }\nimpl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\n";
+    let source = "pub trait Show<T> { fn show(value: T) -> i64; }\nimpl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\n";
     let config = RunConfig::default();
     let module = ParserDriver::parse_with_options_and_run_config(
         source,
@@ -132,8 +132,8 @@ fn failed_initialize_keeps_existing_dependency_catalog_for_implementation() {
     fs::write(file.path(), artifact().to_canonical_json().unwrap()).unwrap();
     let uri = "file:///workspace/consumer.reml";
     let source =
-        "use package(Dep).dependency.{Show as Display}\nfn main() -> Int64 { Display.show(42) }\n";
-    let character = "fn main() -> Int64 { Display.".len() + 1;
+        "use package(Dep).dependency.{Show as Display}\nfn main() -> i64 { Display.show(42) }\n";
+    let character = "fn main() -> i64 { Display.".len() + 1;
     let mut messages = vec![
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"initializationOptions":{"reml":{"traitArtifacts":[{"alias":"Dep","path":file.path()}]}}}}),
         json!({"jsonrpc":"2.0","id":2,"method":"initialize","params":{"initializationOptions":{"reml":{"traitArtifacts":[{"alias":"Other","path":file.path()},{"alias":"Other","path":file.path()}]}}}}),
@@ -141,14 +141,14 @@ fn failed_initialize_keeps_existing_dependency_catalog_for_implementation() {
         json!({"jsonrpc":"2.0","id":3,"method":"textDocument/implementation","params":{"textDocument":{"uri":uri},"position":{"line":1,"character":character}}}),
     ];
     let namespace_source =
-        "use package(Dep).dependency as Api\nfn main() -> Int64 { Api.Show.show(42) }\n";
+        "use package(Dep).dependency as Api\nfn main() -> i64 { Api.Show.show(42) }\n";
     let wrong_module_source = concat!(
         "use package(Dep).unrelated as Api\n",
-        "trait Show<T> { fn show(value: T) -> Int64; }\n",
-        "impl Show<Int64> for Int64 { fn show(value: Int64) -> Int64 = value }\n",
-        "fn main() -> Int64 { Api.Show.show(42) }\n",
+        "trait Show<T> { fn show(value: T) -> i64; }\n",
+        "impl Show<i64> for i64 { fn show(value: i64) -> i64 = value }\n",
+        "fn main() -> i64 { Api.Show.show(42) }\n",
     );
-    let unimported_source = "fn main() -> Int64 { Dep.Show.show(42) }\n";
+    let unimported_source = "fn main() -> i64 { Dep.Show.show(42) }\n";
     for (index, text) in [namespace_source, wrong_module_source, unimported_source]
         .into_iter()
         .enumerate()

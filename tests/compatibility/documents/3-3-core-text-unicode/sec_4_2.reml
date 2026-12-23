@@ -1,7 +1,7 @@
-enum TextPattern = Literal(Str) | GraphemeSeq(List<Grapheme>) | Regex(RegexHandle)
+enum TextPattern = Literal(string) | GraphemeSeq(List<Grapheme>) | Regex(RegexHandle)
 
 type RegexHandle
 
-fn find(str: Str, pat: TextPattern) -> Option<ByteIndex>         // `effect {regex}`
-fn find_grapheme(str: Str, pat: TextPattern) -> Option<GraphemeIndex> // `effect {regex}`
-fn replace(str: Str, pat: TextPattern, replacement: Str) -> Result<Str, UnicodeError> // `effect {unicode, mem}`
+fn find(str: string, pat: TextPattern) -> Option<ByteIndex>         // `effect {regex}`
+fn find_grapheme(str: string, pat: TextPattern) -> Option<GraphemeIndex> // `effect {regex}`
+fn replace(str: string, pat: TextPattern, replacement: string) -> Result<string, UnicodeError> // `effect {unicode, mem}`

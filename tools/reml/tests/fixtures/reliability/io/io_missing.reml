@@ -3,7 +3,7 @@ module Reliability.IoMissing
 use std.io as IO
 use std.path as PathApi
 
-fn main() -> Int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking} {
   let path = PathApi.from_string("rrcr-does-not-exist.txt")
   match IO.read_text(path, 16, IO.decode_options_default()) with
   | Ok(_) -> 31

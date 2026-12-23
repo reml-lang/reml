@@ -10,7 +10,7 @@ fn read_instant() -> Result<Instant, TimeError> !{time} {
   Time.instant_now()
 }
 
-fn main() -> Int !{time} {
+fn main() -> int !{time} {
   match read_wall() with
   | Err(_) -> 1
   | Ok(_) -> match read_instant() with

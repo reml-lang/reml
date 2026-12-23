@@ -1,6 +1,6 @@
 module SpecAudit.TypeCastPrint.InterpolatedStringBasic
 
-fn main() -> Int {
+fn main() -> int {
   let name = "Reml"
   let s = "hello {name}"
   0

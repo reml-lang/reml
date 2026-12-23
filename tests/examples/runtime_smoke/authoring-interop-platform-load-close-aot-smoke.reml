@@ -4,7 +4,7 @@ use std.interop.ffi as interop
 use std.interop.ffi.LibraryOptions as LibraryOptions
 use std.path as path
 
-fn main() -> Int =
+fn main() -> int =
   effect {ffi, unsafe} {
     match interop.load(
       path.from_string("/usr/lib/libSystem.B.dylib"),

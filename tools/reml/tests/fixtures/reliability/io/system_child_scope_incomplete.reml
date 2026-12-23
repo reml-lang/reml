@@ -1,11 +1,11 @@
-fn shell(script: Str) -> Command {
+fn shell(script: string) -> Command {
   let command = std.system.process.command(std.path.from_string("/bin/sh"))
   std.system.process.arg(std.system.process.arg(command, "-c"), script)
 }
 
-fn body_failure(_child: Child) -> Result<Int64, Str> = Err("後始末より先に発生した失敗")
+fn body_failure(_child: Child) -> Result<i64, string> = Err("後始末より先に発生した失敗")
 
-fn observe_reaping() -> Int64 {
+fn observe_reaping() -> i64 {
   let observer = shell(": > finish; i=0; while [ ! -s pid ] || [ ! -e finished ] || /bin/kill -0 \"$(cat pid)\" 2>/dev/null; do i=$((i+1)); [ \"$i\" -lt 300 ] || exit 1; /bin/sleep 0.01; done; : > reaped")
   match std.system.process.spawn(observer) with
   | Err(_) -> 2
@@ -14,7 +14,7 @@ fn observe_reaping() -> Int64 {
     | Ok(_) -> 42
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
   let child = shell("printf '%s\\n' \"$$\" > pid; i=0; while [ ! -e finish ]; do i=$((i+1)); [ \"$i\" -lt 300 ] || exit 1; /bin/sleep 0.01; done; : > finished")
   let wait = std.time.duration.from_millis(2000)
   let cleanup = std.time.duration.from_millis(0)

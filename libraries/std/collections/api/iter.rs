@@ -297,14 +297,14 @@ fn collector_trait_declaration() -> TypeDeclarationKind {
                 "Collector.push",
                 vec![("self", variable("Self")), ("value", variable("T"))],
                 result(unit(), variable("Error")),
-                &["mut"],
+                &["write"],
                 vec![Ownership::BorrowedMut, Ownership::Owned],
             ),
             method(
                 "Collector.reserve",
                 vec![("self", variable("Self")), ("additional", int())],
                 result(unit(), variable("Error")),
-                &["mut", "mem"],
+                &["write", "mem"],
                 vec![Ownership::BorrowedMut, Ownership::Copy],
             ),
             method(

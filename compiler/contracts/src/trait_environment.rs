@@ -3773,7 +3773,7 @@ mod tests {
                     kind: "method".into(),
                     parameter_defaults: BTreeMap::new(),
                     name: "show".into(),
-                    signature: "fn(T) -> Int".into(),
+                    signature: "fn(T) -> int".into(),
                     has_default: false,
                     associated_contract: None,
                 }],

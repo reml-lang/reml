@@ -15,7 +15,6 @@ pub(super) type RecursiveType<'src> = Recursive<'src, TokenKind, TypeAnnot, Simp
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum TypeBoundary {
     General,
-    BarParameter,
     FunctionBody,
 }
 
@@ -196,17 +195,11 @@ where
             arrow_type.clone().map(|ty| TypeUnionVariant::Type { ty }),
         ));
 
-        if boundary == TypeBoundary::BarParameter {
-            union_variant
-                .map_with_span(|variant, span: Range<usize>| make_union_type(vec![variant], span))
-                .boxed()
-        } else {
-            union_variant
-                .separated_by(just(TokenKind::Bar))
-                .at_least(1)
-                .map_with_span(|variants, span: Range<usize>| make_union_type(variants, span))
-                .boxed()
-        }
+        union_variant
+            .separated_by(just(TokenKind::Bar))
+            .at_least(1)
+            .map_with_span(|variants, span: Range<usize>| make_union_type(variants, span))
+            .boxed()
     })
 }
 
@@ -784,12 +777,9 @@ where
         })
         .ignore_then(atom.clone())
         .map(|target| (true, target));
-    let legacy_target = just(TokenKind::KeywordMut)
-        .or_not()
-        .then(atom.clone())
-        .map(|(mut_kw, target)| (mut_kw.is_some(), target));
+    let read_target = atom.clone().map(|target| (false, target));
     just(TokenKind::Ampersand)
-        .ignore_then(write_target.or(legacy_target).cut())
+        .ignore_then(write_target.or(read_target).cut())
         .map_with_span(|(mutable, target), span: Range<usize>| TypeAnnot {
             span: range_to_span(span),
             kind: TypeKind::Ref {

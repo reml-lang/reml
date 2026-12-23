@@ -1,7 +1,7 @@
 use std.collections.buffer as Work
 use std.io as Io
 
-fn change(element: &Slot<int>, writer: &mut Buffer<Slot<int>>) -> int {
+fn change(element: &Slot<int>, writer: &write Buffer<Slot<int>>) -> int {
   Work.push(writer, Slot(5))
   element.value
 }

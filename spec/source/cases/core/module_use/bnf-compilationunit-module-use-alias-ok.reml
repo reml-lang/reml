@@ -4,7 +4,7 @@ use std.errors as Prelude
 use std.parse.{op, bytes.{u8, u16_be}}
 
 // BNF: CompilationUnit / UseDecl（docs/spec/1-5-formal-grammar-bnf.md §1）
-fn describe_imports() -> Str {
+fn describe_imports() -> string {
   format(
     "module=%s | use=%s",
     [
@@ -14,6 +14,6 @@ fn describe_imports() -> Str {
   )
 }
 
-fn main() -> Str {
+fn main() -> string {
   describe_imports()
 }

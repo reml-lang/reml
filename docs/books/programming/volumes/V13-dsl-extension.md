@@ -656,14 +656,14 @@ DSLの公開入口がグラフを返す場合は、公開名、入力と出力�
 ```reml
 module Book.V13.ConductorCycle
 
-fn stage() -> Int = 1
+fn stage() -> int = 1
 
 conductor pipeline {
-  source: Int = stage() |> depends_on([transform])
-  transform: Int = stage() |> depends_on([source])
+  source: int = stage() |> depends_on([transform])
+  transform: int = stage() |> depends_on([source])
 }
 
-fn main() -> Int { 0 }
+fn main() -> int { 0 }
 ```
 
 <!-- book-example: V13-F003 -->
@@ -672,7 +672,7 @@ module Book.V13.ConductorUnknownTarget
 
 fn stage() -> int = 1
 
-conductor pipeline { source: Int := stage() }
+conductor pipeline { source: int := stage() }
 
 @conductor_contract_target("missing")
 fn contract() -> ConductorCapabilityContract = {
@@ -1030,7 +1030,7 @@ V13-F004は`type.mismatch`で拒否されます。これは第一の防壁です
 3. descriptorによるproviderと要求Stageの確認
 4. runtime policyによる現在profileでの利用許可の確認
 
-`has_capability`の`true`は、このうち現在registryから見える能力の存在を示します。呼び出し側が特定Stageやeffect scopeを要求するなら、契約を単純なBoolだけに縮めず、起動時のrequirements検証やdescriptor照合へ進みます。観測面、登録面、利用許可面を分けることで、「名前は見えたが、必要な条件では使えない」という失敗を説明できます。
+`has_capability`の`true`は、このうち現在registryから見える能力の存在を示します。呼び出し側が特定Stageやeffect scopeを要求するなら、契約を単純なboolだけに縮めず、起動時のrequirements検証やdescriptor照合へ進みます。観測面、登録面、利用許可面を分けることで、「名前は見えたが、必要な条件では使えない」という失敗を説明できます。
 
 ## 17. 静的検査と動的拡張
 
@@ -1753,7 +1753,7 @@ Compile-time requirement、provider解決、runtime policy、sandbox import、�
 
 #### 5. 署名を安全性の証明と誤解する
 
-署名はbytesとpublisher identityの関係を検証します。信頼済みpublisherのartifactにも、bug、過剰権限、無限loop、古いschemaはあり得ます。署名成功を「安全」というBool値に縮約すると、後続の防御が失われます。
+署名はbytesとpublisher identityの関係を検証します。信頼済みpublisherのartifactにも、bug、過剰権限、無限loop、古いschemaはあり得ます。署名成功を「安全」というbool値に縮約すると、後続の防御が失われます。
 
 Digest、signature、publisher/revocation、capability policy、sandbox、resource limit、ABI/schema validation、runtime monitoringを別の層に分けます。Testには、署名済みだが`unsafe` approvalがない場合、署名済みだがdigestが不一致の場合、署名済みだがmemory上限を超過する場合を含めます。ある層のpassを他層の証拠には使いません。
 
@@ -2616,7 +2616,7 @@ Domain validatorへ本物のregistryを接続すると、graph不変条件のtes
 
 Policy testも暗号実装を通さず、署名・digest検査済みを表す`VerifiedArtifact`を入力にします。ここで確認するのはprofile、capability、approvalのdecisionです。一方signature verifierのtestでは、固定key、正しい署名、一byte改変、未知鍵、失効鍵が本体です。同じ「署名済み」という言葉でも、境界によってfakeにする側が逆になります。
 
-Doubleが保証する前提は型とbuilder名に表します。任意のBoolを`verified = true`として渡すより、必要なidentityを持つ`VerifiedArtifactFixture`を使えば、policy testが前段保証に依存していることが見えます。ただしfixture型を作っただけで実際の暗号検査を証明したとは書きません。
+Doubleが保証する前提は型とbuilder名に表します。任意のboolを`verified = true`として渡すより、必要なidentityを持つ`VerifiedArtifactFixture`を使えば、policy testが前段保証に依存していることが見えます。ただしfixture型を作っただけで実際の暗号検査を証明したとは書きません。
 
 ### 一fixtureへ一つの失敗を置く
 

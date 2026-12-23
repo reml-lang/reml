@@ -6,7 +6,7 @@ let sc =
   Parse.whitespace()
     .or(Parse.comment_line("//"))
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-generated-sc-whitespace-or-line-startup] start")
   let _ = sc
   let _ = println("[std-canonical-parse-generated-sc-whitespace-or-line-startup] end")

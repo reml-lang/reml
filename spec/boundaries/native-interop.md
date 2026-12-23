@@ -141,8 +141,8 @@ pub struct Reading {
 
 fn corrected_value() -> u32 {
   let original = Reading { value: 40, kind: 1 }
-  let corrected = original with { value: 42 }
-  match corrected with { value, .. } -> value
+  let corrected = { ..original, value: 42 }
+  match corrected with | { value, .. } -> value
 }
 ```
 
@@ -275,7 +275,7 @@ macOS arm64 の LLVM AOT では、C 互換構造体 `S` への `Ptr<S>` を、`m
 
 macOS arm64 の LLVM AOT では、固定幅スカラーのポインタまたはスライスを、その長さを表す `size_t` 引数と組み合わせられる。`@ownership` の `length` は長さ引数の宣言名を指す。`unit` の既定は `"elements"` で、`"bytes"` も指定できる。`empty: "null"` は長さゼロで NULL を渡し、`"non_null"` は有効で整列した非 NULL アドレスを使う。既定の `"reject"` はゼロ長を拒否する。正の長さでは非 NULL、整列、同一の生存領域内の範囲、読み取り可能な初期化済み区間を検査する。幅の換算や範囲の検査に失敗すると、C を呼ぶ前に `E7201` で panic する。 [Reml と C の領域対照](cases/ffi/bounded-borrow.reml)
 
-`[T; N]` は `&[T]` 引数に渡せる。借用側は `.len` で要素数を得て、添字でスライスの範囲内を読める。C に渡すときは、`length` が示す要求範囲を初期化済みの C 配置に展開する。`extern "C"` の `&mut [T]` は `var` で宣言した固定長配列を排他的に貸し出す。同じ変数を同じ呼び出しで重複して貸すことはできない。正常復帰時に、各配列の要求範囲へ C の変更を書き戻す。C への一時領域の貸し出しは呼び出しの終了まで続く。 [共有スライスの対照](cases/ffi/shared-array-view.reml) · [可変配列の対照](cases/ffi/mutable-array-borrow.reml)
+`[T; N]` は `&[T]` 引数に渡せる。借用側は `.len` で要素数を得て、添字でスライスの範囲内を読める。C に渡すときは、`length` が示す要求範囲を初期化済みの C 配置に展開する。`extern "C"` の `&write [T]` は `var` で宣言した固定長配列を排他的に貸し出す。同じ変数を同じ呼び出しで重複して貸すことはできない。正常復帰時に、各配列の要求範囲へ C の変更を書き戻す。C への一時領域の貸し出しは呼び出しの終了まで続く。 [共有スライスの対照](cases/ffi/shared-array-view.reml) · [可変配列の対照](cases/ffi/mutable-array-borrow.reml)
 
 正の固定長 `N` と固定幅 C スカラー `T` を用いる `&[T[N]]`（`&[[T; N]]`）と `Ptr<T[N]>`（`Ptr<[T; N]>`）は、読み取り専用の C の配列へのポインタ `const T (*)[N]` に対応する。`unit: "elements"` で指定する長さは行数であり、行間隔は `N × sizeof(T)` である。`addr_of` に 1 行の `T[N]` を渡すと、その 1 行を指すポインタを得る。`T **` はポインタの配列として別の署名を持つ。 [多次元配列の対照](cases/ffi/c-row-borrow.reml)
 

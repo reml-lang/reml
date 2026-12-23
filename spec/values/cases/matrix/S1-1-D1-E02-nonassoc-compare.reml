@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.D1.NonAssocCompare
 
 use std.errors
 
-fn main() -> Bool {
+fn main() -> bool {
   let ok = 1 < 2 < 3
   ok
 }

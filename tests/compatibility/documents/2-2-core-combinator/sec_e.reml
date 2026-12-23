@@ -2,21 +2,21 @@ use builtin.std.parse
 use builtin.std.parse
 
 let sc = Lex.spaceOrTabsOrNewlines |> Lex.skipMany
-fn sym(s: Str) -> Parser<()> = symbol(sc, s)
+fn sym(s: string) -> Parser<()> = symbol(sc, s)
 let int    = lexeme(sc, std.parse.int(10))
 
-let expr: Parser<Int64> = rule("expr", chainl1(term, addOp))
-let term: Parser<Int64> = rule("term", chainl1(factor, mulOp))
+let expr: Parser<i64> = rule("expr", chainl1(term, addOp))
+let term: Parser<i64> = rule("term", chainl1(factor, mulOp))
 
-let addOp: Parser<(Int64,Int64)->Int64> =
+let addOp: Parser<(i64,i64)->i64> =
   (sym("+").map(|_| (|a,b| a+b)))
   .or(sym("-").map(|_| (|a,b| a-b)))
 
-let mulOp: Parser<(Int64,Int64)->Int64> =
+let mulOp: Parser<(i64,i64)->i64> =
   (sym("*").map(|_| (|a,b| a*b)))
   .or(sym("/").map(|_| (|a,b| a/b)))
 
-let factor: Parser<Int64> = rule("factor",
+let factor: Parser<i64> = rule("factor",
   (sym("(").then(cut(expr)).then(sym(")")).map(|(_,v,_)| v))   // 括弧に cut
     .or(sym("-").then(factor).map(|(_,x)| 0 - x))               // 単項 -
     .or(int)

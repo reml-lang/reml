@@ -11,7 +11,7 @@ type alias StreamDriver<T, Sink> = {
 type StreamDiagnosticHook = fn(StreamEvent) -> ()
 
 type StreamEvent =
-  | Progress { consumed: Int, produced: Int, lap: Duration }
+  | Progress { consumed: int, produced: int, lap: Duration }
   | Pending { reason: PendingReason, meta: ContinuationMeta }
   | StreamEventError { diagnostic: ParseError, continuation: Option<ContinuationMeta> }
 

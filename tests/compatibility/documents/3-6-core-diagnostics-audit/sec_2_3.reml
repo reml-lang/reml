@@ -1,14 +1,14 @@
 pub type Severity
 pub type DiagnosticDomain
 
-type DiagnosticCatalog = Map<Str, DiagnosticTemplate>
+type DiagnosticCatalog = Map<string, DiagnosticTemplate>
 
 type DiagnosticTemplate = {
-  default_message: Str,
+  default_message: string,
   default_severity: Severity,
   default_domain: DiagnosticDomain,
-  docs_url: Option<Str>,
+  docs_url: Option<string>,
 }
 
-fn register_catalog(namespace: Str, catalog: DiagnosticCatalog)
-fn resolve_catalog(namespace: Str) -> Option<DiagnosticCatalog>
+fn register_catalog(namespace: string, catalog: DiagnosticCatalog)
+fn resolve_catalog(namespace: string) -> Option<DiagnosticCatalog>

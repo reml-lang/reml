@@ -102,7 +102,7 @@ fn unsupported_engine_rejects_typed_graph_before_node_execution() {
 #[test]
 fn public_mir_entry_releases_graph_resources_on_node_failure_and_cancel() {
     let baseline = std::fs::read_to_string(fixture()).unwrap();
-    let failed_source = baseline.replace("fn source() -> Int = 40", "fn source() -> Int = 1 / 0");
+    let failed_source = baseline.replace("fn source() -> int = 40", "fn source() -> int = 1 / 0");
     let failed =
         compile_program(&failed_source).run("main", Vec::new(), InterpreterOptions::default());
     assert_eq!(failed.value.as_deref(), Some("1"));
@@ -113,8 +113,8 @@ fn public_mir_entry_releases_graph_resources_on_node_failure_and_cancel() {
         .any(|event| event.status == "failed"));
 
     let cancelled_source = baseline.replace(
-        "fn source() -> Int = 40",
-        "fn source() -> Int = {\n  let value = 40\n  value\n}",
+        "fn source() -> int = 40",
+        "fn source() -> int = {\n  let value = 40\n  value\n}",
     );
     let program = compile_program(&cancelled_source);
     let mut options = InterpreterOptions::default();

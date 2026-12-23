@@ -2,7 +2,7 @@ module Examples.RuntimeSmoke.P30023OrdinaryPathCanonical
 
 use std.path as PathApi
 
-fn main() -> Int {
+fn main() -> int {
   let absolute: Path = PathApi.from_string("/tmp/./canonical/../logs")
   if !PathApi.is_absolute(absolute) {
     1

@@ -10,7 +10,7 @@ fn verify_gate9(
   Runtime.verify_capability_stage(id, requirement)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = verify_gate9("memory.buffered_io", AtLeast(Beta))
   0
 }

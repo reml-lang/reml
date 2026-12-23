@@ -2,7 +2,7 @@ module Runtime.Smoke.StdCanonicalParseGeneratedKwStartup
 
 use std.parse as Parse
 
-fn kw(text: Str) -> Parser<()> {
+fn kw(text: string) -> Parser<()> {
   Parse.keyword(
     Parse.whitespace()
       .or(Parse.comment_line("//"))
@@ -12,7 +12,7 @@ fn kw(text: Str) -> Parser<()> {
   )
 }
 
-fn main() -> Int {
+fn main() -> int {
   let _ = println("[std-canonical-parse-generated-kw-startup] start")
   let _ = kw
   let _ = println("[std-canonical-parse-generated-kw-startup] end")

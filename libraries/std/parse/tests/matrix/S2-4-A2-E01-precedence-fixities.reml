@@ -4,11 +4,11 @@ use std.parse as Parse
 use std.parse as Lex
 
 let sc = Lex.spaceOrTabsOrNewlines |> Parse.skip_many
-fn sym(s: Str) -> Parser<()> = Lex.symbol(sc, s)
+fn sym(s: string) -> Parser<()> = Lex.symbol(sc, s)
 
-let atom: Parser<Int> = ok(1)
+let atom: Parser<int> = ok(1)
 
-fn build_expr() -> Parser<Int> {
+fn build_expr() -> Parser<int> {
   precedence(atom, { operand_label: "expression", space: sc })
     .level(|lvl| {
       lvl.postfix(sym("!").map(|_| (|a| a)))
@@ -36,6 +36,6 @@ fn build_expr() -> Parser<Int> {
     .build()
 }
 
-fn main() -> Str {
+fn main() -> string {
   "ok"
 }

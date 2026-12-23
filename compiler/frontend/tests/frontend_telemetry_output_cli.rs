@@ -9,7 +9,7 @@ use tempfile::tempdir;
 fn run(root: &Path, options: &[&str]) -> Output {
     fs::write(
         root.join("main.reml"),
-        "fn first() -> Int64 { 1 }\nfn second() -> Int64 { first() }",
+        "fn first() -> i64 { 1 }\nfn second() -> i64 { first() }",
     )
     .unwrap();
     Command::new(env!("CARGO_BIN_EXE_reml_frontend"))

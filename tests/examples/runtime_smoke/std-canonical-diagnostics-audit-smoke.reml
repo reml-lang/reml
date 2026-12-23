@@ -12,7 +12,7 @@ fn build_runtime_abi_diagnostic() -> Diagnostic {
 
 fn emit_runtime_abi_audit() !{audit} = Audit.emit("runtime_abi.audit.bridge")
 
-fn main() -> Int {
+fn main() -> int {
   let _diag = build_runtime_abi_diagnostic()
   let _ = println("[std-canonical-diagnostics-audit] built diagnostic")
   let _ = emit_runtime_abi_audit()

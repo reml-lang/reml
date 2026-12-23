@@ -5,19 +5,19 @@ use std.collections.list as List
 use std.collections.map as Map
 use std.collections.table as Table
 
-fn append_key(order: Int, pair: (Int, Int)) -> Int {
+fn append_key(order: int, pair: (int, int)) -> int {
   order * 10 + pair.0
 }
 
-fn append_value(order: Int, pair: (Int, Int)) -> Int {
+fn append_value(order: int, pair: (int, int)) -> int {
   order * 10 + pair.1
 }
 
-fn list_keys(pairs: List<(Int, Int)>) -> Int {
+fn list_keys(pairs: List<(int, int)>) -> int {
   Iter.fold(List.iter(pairs), 0, append_key)
 }
 
-fn main() -> Int {
+fn main() -> int {
   let table = Table.new_table()
   Table.insert(table, 2, 2)
   Table.insert(table, 1, 1)

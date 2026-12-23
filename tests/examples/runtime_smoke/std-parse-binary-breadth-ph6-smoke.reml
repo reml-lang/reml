@@ -3,25 +3,25 @@ module Runtime.Smoke.StdParseBinaryBreadthPh6
 use std.parse as Parse
 use std.text as Text
 
-fn int_value_is(result: ParseResult<Int>, expected: Int) -> Bool {
+fn int_value_is(result: ParseResult<int>, expected: int) -> bool {
   match result.value with
     | Some(value) -> value == expected
     | Option.None -> false
 }
 
-fn has_bytes(result: ParseResult<Bytes>) -> Bool {
+fn has_bytes(result: ParseResult<bytes>) -> bool {
   match result.value with
     | Some(_) -> true
     | Option.None -> false
 }
 
-fn bytes_text_is(value: Bytes, expected: Str) -> Bool {
+fn bytes_text_is(value: bytes, expected: string) -> bool {
   match Text.utf8.decode(value) with
     | Ok(text) -> text == expected
     | Err(_) -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let signed_ok = int_value_is(
     Parse.run_bytes(Parse.bytes.signed(1, "big"), Text.utf8.encode("A"), config),

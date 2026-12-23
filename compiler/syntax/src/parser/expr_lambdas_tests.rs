@@ -71,24 +71,26 @@ fn fixture_before<'src>(
                 },
             });
 
-        let bar_lambda_params = lambda_param
+        let bar_param = pattern_for_lambda_param.clone().map(|pattern| Param {
+            external_label: None,
+            span: pattern.span,
+            pattern,
+            type_annotation: None,
+            default: None,
+        });
+        let bar_lambda_params = bar_param
             .separated_by(just(TokenKind::Comma))
             .allow_trailing()
             .or_not()
             .map(|params| params.unwrap_or_default());
 
         let bar_lambda_empty = just(TokenKind::LogicalOr)
-            .ignore_then(
-                just(TokenKind::Arrow)
-                    .ignore_then(type_parser_for_expr.clone().cut())
-                    .or_not(),
-            )
-            .then(lambda_body_expr.clone())
-            .map_with_span(|(ret_type, body), span: Range<usize>| Expr {
+            .ignore_then(lambda_body_expr.clone())
+            .map_with_span(|body, span: Range<usize>| Expr {
                 span: range_to_span(span),
                 kind: ExprKind::Lambda {
                     params: Vec::new(),
-                    ret_type,
+                    ret_type: None,
                     body: Box::new(body),
                 },
             });
@@ -96,17 +98,12 @@ fn fixture_before<'src>(
         let bar_lambda_expr = just(TokenKind::Bar)
             .ignore_then(bar_lambda_params)
             .then_ignore(just(TokenKind::Bar))
-            .then(
-                just(TokenKind::Arrow)
-                    .ignore_then(type_parser_for_expr.clone().cut())
-                    .or_not(),
-            )
             .then(lambda_body_expr.clone())
-            .map_with_span(|((params, ret_type), body), span: Range<usize>| Expr {
+            .map_with_span(|(params, body), span: Range<usize>| Expr {
                 span: range_to_span(span),
                 kind: ExprKind::Lambda {
                     params,
-                    ret_type,
+                    ret_type: None,
                     body: Box::new(body),
                 },
             });
@@ -153,8 +150,7 @@ fn fixture_current<'src>(
         .boxed();
         let fn_lambda_expr =
             build_fn_lambda(&lambda_params, &type_parser_for_expr, &fn_lambda_body);
-        let bar_lambda_expr =
-            build_bar_lambda(lambda_param, &type_parser_for_expr, &lambda_body_expr);
+        let bar_lambda_expr = build_bar_lambda(&pattern_for_lambda_param, &lambda_body_expr);
         choice((
             bar_lambda_expr,
             fn_lambda_expr,
@@ -230,10 +226,10 @@ fn lambda_grammar_supports_canonical_bodies_and_type_boundaries() {
         "fn() -> () {}",
         "fn() -> () = {}",
         "fn() -> Unit {}",
-        "|x: int, y: int| x + y",
-        "|x: int,| x",
-        "|(x, y): (int, int)| x + y",
-        "|x: fn(int) -> int| x(20)",
+        "|x, y| x + y",
+        "|x,| x",
+        "|(x, y)| x + y",
+        "|| { 1 }",
     ] {
         let source = format!("fn main() = {body}");
         let parsed = super::super::ParserDriver::parse(source.as_str());
@@ -254,7 +250,11 @@ fn unadopted_lambda_syntax_is_rejected() {
     for body in [
         "fn(x: int = 1) = x",
         "fn(x = 1) => x",
-        "|x: int = 1| x",
+        "|x = 1| x",
+        "|x: int, y: int| x + y",
+        "|(x, y): (int, int)| x + y",
+        "|x| -> int { x }",
+        "|| -> int { 1 }",
         "fn(x: int): int = x",
         "x => x",
         "fn(label x: int) = x",
@@ -294,11 +294,11 @@ fn retired_arrow_diagnostic_repairs_only_lambda_bodies() {
 fn lambda_ast_preserves_empty_parameters_return_type_body_and_spans() {
     for input in [
         "fn() = 1",
-        "fn(x:Int,y,) -> Int = {x}",
+        "fn(x:int,y,) -> int = {x}",
         "fn((a,b),_) = a",
         "|| 1",
-        "|| -> Int {1}",
-        "|x:Int,y,| -> Int {x}",
+        "|| {1}",
+        "|x,y,| {x}",
     ] {
         let tokens = token_stream(input);
         let expected = outcome(input, &tokens, true);
@@ -369,7 +369,7 @@ fn recursive_lambdas_match_legacy_on_fixed_stack_and_in_benchmarks() {
                 assert!(expected.0);
                 assert_eq!(outcome(&input, &tokens, false), expected, "depth {depth}");
             }
-            let input = "fn(x:Int,y,) -> Int = {|z| z}";
+            let input = "fn(x:int,y,) -> int = {|z| z}";
             let tokens = token_stream(input);
             let expected = outcome(input, &tokens, true);
             assert!(expected.0);

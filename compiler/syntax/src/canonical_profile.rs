@@ -132,9 +132,9 @@ mod tests {
         assert_eq!(
             adapter.canonicalize_warning_alias_tokens(
                 SemanticRole::BuiltinTypeName,
-                "fn(String, List<Text>) -> Str"
+                "fn(String, List<Text>) -> string"
             ),
-            "fn(String, List<Text>) -> Str"
+            "fn(String, List<Text>) -> string"
         );
         assert_eq!(
             adapter.canonicalize_warning_alias_tokens(SemanticRole::BuiltinTypeName, "List<i8>"),

@@ -1,11 +1,11 @@
 module Examples.Wasm.CoreAdt
 
 type Token =
-  | Number(Int)
-  | Text(Str)
+  | Number(int)
+  | Text(string)
 
 // constructor / payload / pattern matchのportable runtime smoke。
-fn main() -> Int {
+fn main() -> int {
   match Number(9) with
     | Number(value) -> value
     | Text(_) -> 0

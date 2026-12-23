@@ -3,9 +3,9 @@ module Spec.Matrix.S1_1.B4d.ImplItemVarDecl
 type Tray<T> = | Tray(T)
 
 impl<T> Tray<T> {
-  var count: Int = 0
+  var count: int = 0
 }
 
-fn main() -> Int {
+fn main() -> int {
   0
 }

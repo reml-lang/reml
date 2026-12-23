@@ -1,23 +1,23 @@
 pub type Url = {
-  scheme: Str,
+  scheme: string,
   authority: UrlAuthority,
-  path: Str,
-  query: Option<Str>,
-  fragment: Option<Str>,
+  path: string,
+  query: Option<string>,
+  fragment: Option<string>,
 }
 
 pub type UrlAuthority = {
-  user_info: Option<Str>,
-  host: Str,
-  port: Option<Int>,
+  user_info: Option<string>,
+  host: string,
+  port: Option<int>,
 }
 
 pub type UrlParts = {
-  scheme: Str,
-  user_info: Option<Str>,
-  host: Str,
-  port: Option<Int>,
-  path: Str,
-  query: Option<Str>,
-  fragment: Option<Str>,
+  scheme: string,
+  user_info: Option<string>,
+  host: string,
+  port: Option<int>,
+  path: string,
+  query: Option<string>,
+  fragment: Option<string>,
 }

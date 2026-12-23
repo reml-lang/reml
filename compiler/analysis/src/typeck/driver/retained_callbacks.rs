@@ -30,7 +30,7 @@ impl Requirement {
     pub(super) fn allows(self, effect: &str) -> bool {
         match self {
             Self::PureFilter => false,
-            Self::Watcher => matches!(effect, "io" | "io.blocking" | "mut"),
+            Self::Watcher => matches!(effect, "io" | "io.blocking" | "write"),
             Self::Parallel => matches!(effect, "mem" | "read" | "panic"),
         }
     }
@@ -155,7 +155,7 @@ pub(super) fn check(
                         }
                         let facts = lambda_facts(body, owner, refs, sources, &expressions);
                         if (requirement == Requirement::Parallel && facts.parallel_state_unproved)
-                            || (!requirement.allows("mut")
+                            || (!requirement.allows("write")
                                 && observable_assignment_span(body).is_some())
                             || facts
                                 .direct

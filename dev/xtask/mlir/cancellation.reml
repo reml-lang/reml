@@ -1,14 +1,14 @@
 use std.concurrency.task as Task
 
-fn mark(path: Str) !{io, io.blocking} {
+fn mark(path: string) !{io, io.blocking} {
   let _ = std.io.with_writer(std.path.from_string(path), |_writer| Ok(()))
 }
 
-fn started(path: Str) -> bool !{io, io.blocking} {
+fn started(path: string) -> bool !{io, io.blocking} {
   Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
 }
 
-fn spin(path: Str) -> i64 {
+fn spin(path: string) -> i64 {
   defer {
     var cleanup: i64 = 0
     while cleanup < 2 { cleanup = cleanup + 1 }
@@ -27,12 +27,12 @@ fn spin(path: Str) -> i64 {
   0
 }
 
-fn invoke(callback: (Str) -> i64, path: Str) -> i64 {
+fn invoke(callback: (string) -> i64, path: string) -> i64 {
   defer { let _ = std.io.println("間接呼び出しの後始末") }
   callback(path)
 }
 
-fn cancel_running(indirect: bool, path: Str) -> bool {
+fn cancel_running(indirect: bool, path: string) -> bool {
   let task = spawn async {
     if indirect { invoke(spin, path) } else { spin(path) }
   }

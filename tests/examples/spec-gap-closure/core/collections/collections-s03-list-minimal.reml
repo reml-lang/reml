@@ -2,7 +2,7 @@ module Spec.GapClosure.Std.Collections.S03
 
 use builtin.std.collections.list as List
 
-fn main() -> Int {
+fn main() -> int {
   let values = List.empty()
     |> List.push_front(2)
     |> List.push_front(1)

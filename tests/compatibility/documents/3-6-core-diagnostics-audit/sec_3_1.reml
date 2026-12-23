@@ -1,6 +1,6 @@
 pub type AuditError = {
   kind: AuditErrorKind,
-  message: Str,
+  message: string,
 }
 
 pub enum AuditErrorKind = Transport | Encoding | PolicyViolation

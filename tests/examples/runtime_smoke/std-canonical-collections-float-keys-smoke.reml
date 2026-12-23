@@ -6,13 +6,13 @@ use std.collections.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 
-fn first_nan() -> Float { 0.0 / 0.0 }
-fn second_nan() -> Float {
+fn first_nan() -> float { 0.0 / 0.0 }
+fn second_nan() -> float {
   let inf = 1.0 / 0.0
   inf - inf
 }
 
-fn order_digit(order: Int, value: Float) -> Int {
+fn order_digit(order: int, value: float) -> int {
   let digit = if value != value then 6
     else if value < -1.0 then 1
     else if value < 0.0 then 2
@@ -22,11 +22,11 @@ fn order_digit(order: Int, value: Float) -> Int {
   order * 10 + digit
 }
 
-fn zero_sign(acc: Int, value: Float) -> Int {
+fn zero_sign(acc: int, value: float) -> int {
   acc * 10 + (if 1.0 / value < 0.0 then 2 else 1)
 }
 
-fn collected_zero(first: Float, second: Float, sign: Int) -> Bool {
+fn collected_zero(first: float, second: float, sign: int) -> bool {
   let items = List.push_front(List.singleton(second), first)
   match Iter.collect_set(List.iter(items)) with
     | Ok(result) -> {
@@ -37,7 +37,7 @@ fn collected_zero(first: Float, second: Float, sign: Int) -> Bool {
     | Err(_) -> false
 }
 
-fn set_order(nan: Float, other_nan: Float) -> Bool {
+fn set_order(nan: float, other_nan: float) -> bool {
   let items = List.singleton(nan)
     |> List.push_front(1.0 / 0.0)
     |> List.push_front(1.0)
@@ -51,11 +51,11 @@ fn set_order(nan: Float, other_nan: Float) -> Bool {
     | Err(_) -> false
 }
 
-fn pair_keys(order: Int, entry: (Float, Int)) -> Int {
+fn pair_keys(order: int, entry: (float, int)) -> int {
   order_digit(order, entry.0)
 }
 
-fn maps_agree(nan: Float, other_nan: Float) -> Bool {
+fn maps_agree(nan: float, other_nan: float) -> bool {
   let pairs = List.singleton((nan, 60))
     |> List.push_front((1.0 / 0.0, 50))
     |> List.push_front((1.0, 40))
@@ -73,7 +73,7 @@ fn maps_agree(nan: Float, other_nan: Float) -> Bool {
     }
 }
 
-fn collection_rejects_duplicate(first: Float, second: Float) -> Bool {
+fn collection_rejects_duplicate(first: float, second: float) -> bool {
   let pairs = List.push_front(List.singleton((second, 2)), (first, 1))
   let map_rejects = match Iter.collect_map(List.iter(pairs)) with
     | Err(error) -> match error.kind with
@@ -88,7 +88,7 @@ fn collection_rejects_duplicate(first: Float, second: Float) -> Bool {
   map_rejects && table_rejects
 }
 
-fn table_keys(nan: Float, other_nan: Float) -> Bool {
+fn table_keys(nan: float, other_nan: float) -> bool {
   let table = Table.new_table()
   Table.insert(table, nan, 10)
   Table.insert(table, 0.0, 20)
@@ -107,7 +107,7 @@ fn table_keys(nan: Float, other_nan: Float) -> Bool {
     Iter.fold(Table.iter(table), 0, pair_keys) == 3
 }
 
-fn main() -> Int {
+fn main() -> int {
   let nan = first_nan()
   let other_nan = second_nan()
   if nan == nan || other_nan == nan || 0.0 != -0.0 then 11

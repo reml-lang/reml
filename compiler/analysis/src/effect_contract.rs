@@ -264,7 +264,7 @@ pub fn lower_handler_completeness(
                     visit_typed_expr(body, &mut |expression| match &expression.kind {
                         TypedExprKind::Handle { .. } => nested = true,
                         TypedExprKind::Resume { value } => {
-                            resume_value_types.push(value.ty.clone())
+                            resume_value_types.push(source_type_label(&value.ty))
                         }
                         _ => {}
                     });
@@ -277,7 +277,7 @@ pub fn lower_handler_completeness(
                         handler_parameter_types: params
                             .iter()
                             .take(params.len().saturating_sub(1))
-                            .map(|param| param.ty.clone())
+                            .map(|param| source_type_label(&param.ty))
                             .collect(),
                         resume_value_types,
                         has_resume_binder: !params.is_empty(),
@@ -530,6 +530,28 @@ pub fn validate_current_effect_contract(
     Ok(())
 }
 
+/// Rewrites internal builtin labels such as `Int` to the source spelling `int`,
+/// so that checked handler types compare equal to the declared operation types.
+fn source_type_label(label: &str) -> String {
+    let mut output = String::new();
+    let mut start = 0;
+    let push_word = |word: &str, output: &mut String| {
+        output.push_str(
+            reml_contracts::canonical_language_profile::builtin_type_source_name(word)
+                .unwrap_or(word),
+        );
+    };
+    for (index, ch) in label.char_indices() {
+        if !(ch.is_alphanumeric() || ch == '_') {
+            push_word(&label[start..index], &mut output);
+            output.push(ch);
+            start = index + ch.len_utf8();
+        }
+    }
+    push_word(&label[start..], &mut output);
+    output
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -582,7 +604,7 @@ mod tests {
 
     #[test]
     fn typed_failure_and_panic_are_classified_as_distinct_outcome_sites() {
-        let source = "module Demo\nfn fail(flag: Bool) -> Result<Int, Bool> { if flag { Err(true) } else { panic(\"boom\") } }";
+        let source = "module Demo\nfn fail(flag: bool) -> Result<int, bool> { if flag { Err(true) } else { panic(\"boom\") } }";
         let report = compile(source);
         let query = build_function_query(&report, "fail", source).unwrap();
         let effect = lower_effect_contract(&report, &query).unwrap();
@@ -599,7 +621,7 @@ mod tests {
 
     #[test]
     fn no_panic_is_verified_and_a_modified_outcome_is_rejected() {
-        let source = "module Demo\n@no_panic\nfn safe(value: Int) -> Int = value";
+        let source = "module Demo\n@no_panic\nfn safe(value: int) -> int = value";
         let report = compile(source);
         let query = build_function_query(&report, "safe", source).unwrap();
         let effect = lower_effect_contract(&report, &query).unwrap();
@@ -616,7 +638,7 @@ mod tests {
 
     #[test]
     fn lowering_preserves_effect_operations_from_typed_ast_to_mir() {
-        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Counter : state {\n  operation next : Unit -> Int\n  operation reset : Int -> Unit\n}\nfn value() -> Int = 1";
+        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Counter : state {\n  operation next : Unit -> int\n  operation reset : int -> Unit\n}\nfn value() -> int = 1";
         let parsed = ParserDriver::parse(source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let config = TypecheckConfig::builder()
@@ -634,8 +656,8 @@ mod tests {
             vec!["next", "reset"]
         );
         assert_eq!(typed.operations[0].parameter_types, vec!["Unit"]);
-        assert_eq!(typed.operations[0].return_type.as_deref(), Some("Int"));
-        assert_eq!(typed.operations[1].parameter_types, vec!["Int"]);
+        assert_eq!(typed.operations[0].return_type.as_deref(), Some("int"));
+        assert_eq!(typed.operations[1].parameter_types, vec!["int"]);
         assert_eq!(typed.operations[1].return_type.as_deref(), Some("Unit"));
         // MIR also carries the standard `Io` effect so handlers can name it; keep the user
         // declaration intact and treat the rest as stdlib provenance.
@@ -650,7 +672,7 @@ mod tests {
 
     #[test]
     fn handler_completeness_is_sealed_from_operation_declarations_and_typed_mir() {
-        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Console : state {\n  operation log : Str -> Unit\n}\nfn logged() -> Unit =\n  handle perform Console.log(\"hello\") with handler Console {\n    operation log(message, resume) { resume(()) }\n    return value { value }\n  }";
+        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Console : state {\n  operation log : string -> Unit\n}\nfn logged() -> Unit =\n  handle perform Console.log(\"hello\") with handler Console {\n    operation log(message, resume) { resume(()) }\n    return value { value }\n  }";
         let report = compile_effects(source);
         let query = build_function_query(&report, "logged", source).unwrap();
         let effect = lower_effect_contract(&report, &query).unwrap();
@@ -658,7 +680,7 @@ mod tests {
         assert_eq!(artifact.handlers.len(), 1);
         assert_eq!(
             artifact.handlers[0].bindings[0].handler_parameter_types,
-            vec!["Str"]
+            vec!["string"]
         );
         assert_eq!(
             artifact.handlers[0].bindings[0].resume_value_types,
@@ -669,7 +691,7 @@ mod tests {
 
     #[test]
     fn current_authority_rejects_a_modified_handler_artifact() {
-        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Counter : state { operation get : Unit -> Int }\nfn read() -> Int = handle perform Counter.get(()) with handler Counter { operation get(resume) { resume(1) } return value { value } }";
+        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Counter : state { operation get : Unit -> int }\nfn read() -> int = handle perform Counter.get(()) with handler Counter { operation get(resume) { resume(1) } return value { value } }";
         let report = compile_effects(source);
         let query = build_function_query(&report, "read", source).unwrap();
         let effect = lower_effect_contract(&report, &query).unwrap();
@@ -683,7 +705,7 @@ mod tests {
 
     #[test]
     fn type_checker_rejects_handler_signature_and_resume_type_mismatches() {
-        let missing_resume = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Counter : state { operation get : Unit -> Int }\nfn read() -> Int = handle perform Counter.get(()) with handler Counter { operation get() { 1 } return value { value } }";
+        let missing_resume = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Counter : state { operation get : Unit -> int }\nfn read() -> int = handle perform Counter.get(()) with handler Counter { operation get() { 1 } return value { value } }";
         let parsed = ParserDriver::parse(missing_resume);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let config = TypecheckConfig::builder()
@@ -695,7 +717,7 @@ mod tests {
             .iter()
             .any(|violation| { violation.code == "effects.handler.operation_signature_mismatch" }));
 
-        let wrong_resume = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Console : state { operation log : Str -> Unit }\nfn logged() -> Unit = handle perform Console.log(\"hello\") with handler Console { operation log(message, resume) { resume(1) } return value { value } }";
+        let wrong_resume = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Console : state { operation log : string -> Unit }\nfn logged() -> Unit = handle perform Console.log(\"hello\") with handler Console { operation log(message, resume) { resume(1) } return value { value } }";
         let parsed = ParserDriver::parse(wrong_resume);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &config);
@@ -707,7 +729,7 @@ mod tests {
 
     #[test]
     fn handler_residuals_distinguish_captured_effects_from_clause_effects() {
-        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Console : state { operation log : Str -> Unit }\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Audit : state { operation record : Str -> Unit }\nfn logged() -> Unit = handle perform Console.log(\"hello\") with handler Console { operation log(message, resume) { perform Audit.record(message); resume(()) } return value { value } }";
+        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Console : state { operation log : string -> Unit }\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Audit : state { operation record : string -> Unit }\nfn logged() -> Unit = handle perform Console.log(\"hello\") with handler Console { operation log(message, resume) { perform Audit.record(message); resume(()) } return value { value } }";
         let report = compile_effects(source);
         let query = build_function_query(&report, "logged", source).unwrap();
         let effect = lower_effect_contract(&report, &query).unwrap();
@@ -733,7 +755,7 @@ mod tests {
 
     #[test]
     fn reperforming_the_same_operation_in_a_clause_preserves_the_function_effect() {
-        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Console : state { operation log : Str -> Unit }\nfn logged() -> Unit = handle perform Console.log(\"hello\") with handler Console { operation log(message, resume) { perform Console.log(message); resume(()) } return value { value } }";
+        let source = "module Demo\n@effect_stage(\"experimental\")\n@effect_realm(\"local\")\neffect Console : state { operation log : string -> Unit }\nfn logged() -> Unit = handle perform Console.log(\"hello\") with handler Console { operation log(message, resume) { perform Console.log(message); resume(()) } return value { value } }";
         let report = compile_effects(source);
         assert_eq!(
             report.typed_module.functions[0].effects,

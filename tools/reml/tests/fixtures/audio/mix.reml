@@ -10,7 +10,7 @@ fn identify(key: Layer) -> int =
 
 fn message(notice: AudioNotice) -> int = notice.frame
 
-fn scene(session: &mut AudioSession) -> Result<int, AudioError> {
+fn scene(session: &write AudioSession) -> Result<int, AudioError> {
   try let blank = Sound.render_wav(session, Sound.frames(16))
   try let clip = Sound.decode(session, blank.wav)
   let music = Sound.looping(Layer.Music, clip, 0, Sound.frames(4))

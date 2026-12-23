@@ -7,7 +7,7 @@ pub type FfiSignature
 pub type CompiledWrapper
 
 // 関数呼び出しのキャッシュ
-fn cache_ffi_function(foreign_fn: ForeignFunction, cache_size: Int) -> CachedForeignFunction
+fn cache_ffi_function(foreign_fn: ForeignFunction, cache_size: int) -> CachedForeignFunction
 fn batch_ffi_calls(calls: List<FfiCall>) -> Result<List<FfiValue>, FfiError>
 
 // JIT コンパイルされた FFI ラッパー

@@ -25,21 +25,21 @@ fn slot_roundtrip(value: int) -> int {
 }
 
 fn drop_filter_flat_map(
-  xs: Iter<Int>,
-  xss: Iter<Iter<Int>>,
-  count: Int
-) -> Iter<Int> {
+  xs: Iter<int>,
+  xss: Iter<Iter<int>>,
+  count: int
+) -> Iter<int> {
   let dropped = Iter.drop(xs, count)
   let filtered = Iter.filter(dropped, |value| value > 0)
   let flattened = Iter.flat_map(xss, |inner| inner)
   Iter.zip(filtered, flattened) |> Iter.map(|pair| pair.0 + pair.1)
 }
 
-fn sum(xs: Iter<Int>) -> Int {
+fn sum(xs: Iter<int>) -> int {
   Iter.fold(xs, 0, |acc, value| acc + value)
 }
 
-fn generated(generator: Generator<Int>) -> Iter<Int> {
+fn generated(generator: Generator<int>) -> Iter<int> {
   Iter.from_generator(generator)
 }
 "#,
@@ -55,7 +55,7 @@ fn bad() -> string { Slot("not copy").value }
 "#,
         r#"
 use std.collections.iter as Iter
-fn bad(xs: Iter<Int>) -> Iter<Int> { Iter.drop(xs, 1.5) }
+fn bad(xs: Iter<int>) -> Iter<int> { Iter.drop(xs, 1.5) }
 "#,
     ] {
         let report = check(source);

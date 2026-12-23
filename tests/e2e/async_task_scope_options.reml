@@ -2,18 +2,18 @@ module tooling.e2e.async_task_scope_options
 
 use std.concurrency.task as Async
 
-extern "C" fn reml_async_sleep_ms(ms: Int) -> Int;
-extern "C" fn reml_async_sleep_ms_cancelable(ms: Int, token: Ptr<UInt8>) -> Int;
-extern "C" fn reml_async_cancel_token_new() -> Ptr<UInt8>;
-extern "C" fn reml_async_cancel_token_free(token: Ptr<UInt8>) -> Int;
-extern "C" fn reml_async_task_bind_cancel_token(task: Task<Int>, token: Ptr<UInt8>) -> Int;
+extern "C" fn reml_async_sleep_ms(ms: int) -> int;
+extern "C" fn reml_async_sleep_ms_cancelable(ms: int, token: Ptr<u8>) -> int;
+extern "C" fn reml_async_cancel_token_new() -> Ptr<u8>;
+extern "C" fn reml_async_cancel_token_free(token: Ptr<u8>) -> int;
+extern "C" fn reml_async_task_bind_cancel_token(task: Task<int>, token: Ptr<u8>) -> int;
 
 fn scope_with_options(
-  join_timeout_ms: Int,
-  cancel_on_timeout: Bool,
-  origin: Str,
-  token: Ptr<UInt8>
-) -> Int {
+  join_timeout_ms: int,
+  cancel_on_timeout: bool,
+  origin: string,
+  token: Ptr<u8>
+) -> int {
   match Async.with_task_scope_options({
     join_timeout: Some({ seconds: 0, nanos: 1000000 }),
     cancel_on_timeout: cancel_on_timeout,
@@ -35,7 +35,7 @@ fn scope_with_options(
     | Err(_e) -> 0
 }
 
-pub fn main() -> Int {
+pub fn main() -> int {
   let token = reml_async_cancel_token_new()
   let first = scope_with_options(5, false, "e2e.task_scope.leak", token)
   let second = scope_with_options(1, true, "e2e.task_scope.cancel", token)

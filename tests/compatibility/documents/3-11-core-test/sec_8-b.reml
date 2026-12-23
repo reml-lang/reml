@@ -1,6 +1,6 @@
 use std.tools.test as Test
 
-fn main() -> Str {
+fn main() -> string {
   let cases: List<{ input: string, expected: string }> = [
     { input: "alpha", expected: "alpha" },
     { input: "beta", expected: "beta" },

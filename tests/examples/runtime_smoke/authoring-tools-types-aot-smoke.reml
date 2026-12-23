@@ -5,14 +5,14 @@ use std.tools.lsp as Lsp
 fn keep_context(value: ContextBridge) -> ContextBridge { value }
 fn keep_signature(value: DslExportSignature<Json>) -> DslExportSignature<Json> { value }
 fn keep_bounds(value: DslStageBounds) -> DslStageBounds { value }
-fn format_code(value: OutputFormat) -> Int {
+fn format_code(value: OutputFormat) -> int {
   match value with
   | OutputFormat.Json -> 0
   | OutputFormat.Markdown -> 1
   | OutputFormat.Human -> 2
 }
 
-fn main() -> Int {
+fn main() -> int {
   let position = Lsp.position(1, 2)
   let position_copy = position
   let range = Lsp.range(1, 2, 3, 4)

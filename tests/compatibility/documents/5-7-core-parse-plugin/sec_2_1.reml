@@ -7,8 +7,8 @@ pub type alias ParserPlugin = {
 
 pub type alias PluginRegistrar = {
   register_capability: fn(ParserPluginCapability) -> Result<(), PluginError>,
-  register_parser: fn(Str, Parser) -> Result<(), PluginError>,
-  register_schema: fn(Str, Schema) -> Result<(), PluginError>,
+  register_parser: fn(string, Parser) -> Result<(), PluginError>,
+  register_schema: fn(string, Schema) -> Result<(), PluginError>,
   register_diagnostic: fn(DiagnosticDescriptor) -> Result<(), PluginError>,
   with_audit: fn(fn(AuditContext) -> Result<(), PluginError>) -> Result<(), PluginError>,
 }

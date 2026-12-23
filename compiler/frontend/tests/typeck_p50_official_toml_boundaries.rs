@@ -87,7 +87,7 @@ fn resolved_encode_report(consumer: &str) -> bool {
 #[test]
 fn official_toml_is_unregistered_without_a_resolved_package() {
     let source = r#"use package(OfficialEncode).official.encode.toml as Toml
-fn decode<T: TomlDecode>(text: Str, options: TomlOptions) -> Result<T, DecodeError> { Toml.decode(text, options) }
+fn decode<T: TomlDecode>(text: string, options: TomlOptions) -> Result<T, DecodeError> { Toml.decode(text, options) }
 "#;
     let report = TypecheckDriver::infer_module(Some(&parse(source)), &TypecheckConfig::default());
     assert!(!report.is_success());
@@ -96,10 +96,10 @@ fn decode<T: TomlDecode>(text: Str, options: TomlOptions) -> Result<T, DecodeErr
 #[test]
 fn resolved_encode_package_enables_toml_types_and_two_values() {
     let source = r#"use package(OfficialEncode).official.encode.toml as Toml
-fn decode<T: TomlDecode>(text: Str, options: TomlOptions) -> Result<T, DecodeError> { Toml.decode(text, options) }
-fn encode<T: TomlEncode>(value: T) -> Result<Str, EncodeError> { Toml.encode(value) }
-fn decode_json(text: Str, options: TomlOptions) -> Result<Json, DecodeError> { Toml.decode(text, options) }
-fn encode_json(value: Json) -> Result<Str, EncodeError> { Toml.encode(value) }
+fn decode<T: TomlDecode>(text: string, options: TomlOptions) -> Result<T, DecodeError> { Toml.decode(text, options) }
+fn encode<T: TomlEncode>(value: T) -> Result<string, EncodeError> { Toml.encode(value) }
+fn decode_json(text: string, options: TomlOptions) -> Result<Json, DecodeError> { Toml.decode(text, options) }
+fn encode_json(value: Json) -> Result<string, EncodeError> { Toml.encode(value) }
 fn options() -> TomlOptions { { max_input_bytes: 4096, max_output_bytes: 4096, max_depth: 32, reject_duplicate_keys: true } }
 "#;
     assert!(resolved_encode_report(source));
@@ -108,7 +108,7 @@ fn options() -> TomlOptions { { max_input_bytes: 4096, max_output_bytes: 4096, m
 #[test]
 fn official_toml_rejects_incorrect_types() {
     let source = r#"use package(OfficialEncode).official.encode.toml as Toml
-fn bad(text: Str, options: TomlOptions) -> Result<Str, EncodeError> { Toml.encode(text, options) }
+fn bad(text: string, options: TomlOptions) -> Result<string, EncodeError> { Toml.encode(text, options) }
 "#;
     assert!(!resolved_encode_report(source));
 }

@@ -24,8 +24,8 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn ffi_args_and_span_uint8_have_the_same_type_identity() {
     let report = check(
         r#"
-fn to_args(value: Span<UInt8>) -> FfiArgs { value }
-fn to_span(value: FfiArgs) -> Span<UInt8> { value }
+fn to_args(value: Span<u8>) -> FfiArgs { value }
+fn to_span(value: FfiArgs) -> Span<u8> { value }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -35,18 +35,18 @@ fn to_span(value: FfiArgs) -> Span<UInt8> { value }
 fn ffi_error_exposes_four_read_only_fields() {
     let report = check(
         r#"
-fn make_error(kind: FfiErrorKind, message: Str, library_path: Option<Path>, symbol_name: Option<Str>) -> FfiError {
+fn make_error(kind: FfiErrorKind, message: string, library_path: Option<Path>, symbol_name: Option<string>) -> FfiError {
   { kind: kind, message: message, library_path: library_path, symbol_name: symbol_name }
 }
 fn kind(error: FfiError) -> FfiErrorKind { error.kind }
-fn message(error: FfiError) -> Str { error.message }
+fn message(error: FfiError) -> string { error.message }
 fn library_path(error: FfiError) -> Option<Path> { error.library_path }
-fn symbol_name(error: FfiError) -> Option<Str> { error.symbol_name }
+fn symbol_name(error: FfiError) -> Option<string> { error.symbol_name }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
-    let readonly = check("fn bad(value: FfiError) !{mut} { value.message =  value.message }");
+    let readonly = check("fn bad(value: FfiError) !{write} { value.message =  value.message }");
     assert!(
         codes(&readonly).contains(&"language.record.immutable_assignment"),
         "{:?}",
@@ -90,7 +90,7 @@ fn opaque_interop_types_reject_raw_values_record_literals_and_field_access() {
                 report.violations
             );
         }
-        let source = format!("fn bad(value: {name}) -> Int {{ value.address }}");
+        let source = format!("fn bad(value: {name}) -> int {{ value.address }}");
         let report = check(&source);
         assert!(
             codes(&report).contains(&"language.scope.unresolved_ident"),
@@ -103,8 +103,8 @@ fn opaque_interop_types_reject_raw_values_record_literals_and_field_access() {
 #[test]
 fn const_ptr_enforces_generic_arity() {
     for source in [
-        "fn bad(value: ConstPtr) -> Int { 0 }",
-        "fn bad(value: ConstPtr<Int, Str>) -> Int { 0 }",
+        "fn bad(value: ConstPtr) -> int { 0 }",
+        "fn bad(value: ConstPtr<int, string>) -> int { 0 }",
     ] {
         let report = check(source);
         assert!(
@@ -119,7 +119,7 @@ fn const_ptr_enforces_generic_arity() {
 fn generic_raw_functions_preserve_quantified_layout_variables_and_copy_dictionaries_in_mir() {
     let report = check(
         r#"
-fn aligned<T: Copy>(ptr: Ptr<T>) -> Bool {
+fn aligned<T: Copy>(ptr: Ptr<T>) -> bool {
   std.interop.c.raw.check_alignment(ptr)
 }
 "#,
@@ -147,8 +147,8 @@ fn concrete_generic_function_values_preserve_the_instantiated_function_type_in_m
     let report = check(
         r#"
 fn identity<T: Copy>(value: T) -> T { value }
-fn apply(value: Int) -> Int {
-  let f: fn(Int) -> Int = identity
+fn apply(value: int) -> int {
+  let f: fn(int) -> int = identity
   f(value)
 }
 "#,

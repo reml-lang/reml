@@ -39,7 +39,7 @@ fn only_the_resolved_host_profile_artifact_enables_fourteen_apis() {
         r#"
 module Profile.Host
 pub trait HostMessage {}
-impl HostMessage for Int {}
+impl HostMessage for int {}
 "#,
     );
     let provider_report =
@@ -111,11 +111,11 @@ fn query_detail(host: Host, id: CapabilityId) -> CapabilityStatusDetail {
   Capability.query_detail(host, id)
 }
 
-fn request(host: &mut Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> {
+fn request(host: &write Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> {
   Capability.request(host, id)
 }
 
-fn revoke(host: &mut Host, grant: CapabilityGrant) -> Result<(), HostError> {
+fn revoke(host: &write Host, grant: CapabilityGrant) -> Result<(), HostError> {
   Capability.revoke(host, grant)
 }
 
@@ -127,19 +127,19 @@ fn create_loop(options: EventLoopOptions) -> EventLoop {
   HostEvent.create_loop(options)
 }
 
-fn post(event_loop: &mut EventLoop, message: Int) -> Result<(), HostError> {
+fn post(event_loop: &write EventLoop, message: int) -> Result<(), HostError> {
   HostEvent.post(event_loop, message)
 }
 
-fn receive(event_loop: &mut EventLoop, cancellation: Cancellation) -> Result<Int, HostError> {
+fn receive(event_loop: &write EventLoop, cancellation: Cancellation) -> Result<int, HostError> {
   HostEvent.receive(event_loop, cancellation)
 }
 
-fn suspend(event_loop: &mut EventLoop) -> Result<SuspendToken, HostError> {
+fn suspend(event_loop: &write EventLoop) -> Result<SuspendToken, HostError> {
   HostEvent.suspend(event_loop)
 }
 
-fn resume(event_loop: &mut EventLoop, token: SuspendToken) -> Result<(), HostError> {
+fn resume(event_loop: &write EventLoop, token: SuspendToken) -> Result<(), HostError> {
   HostEvent.resume(event_loop, token)
 }
 

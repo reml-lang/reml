@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.C6.BlockShadowing
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let outer = 1
   let inner = { let outer = 2; outer + 1 }
   outer + inner

@@ -1,6 +1,6 @@
 use std.encode.schema as Schema
 
-fn result(old: Schema<Int>, next: Schema<Int>) -> Int {
+fn result(old: Schema<int>, next: Schema<int>) -> int {
   match Schema.auto_version_schema(old, next) with
     | Ok(version) -> {
         let _ = Schema.check_compatibility(version, version)
@@ -13,10 +13,10 @@ fn result(old: Schema<Int>, next: Schema<Int>) -> Int {
       }
 }
 
-fn main() -> Int {
-  let old: Schema<Int> = Schema.schema("Config#field=host:string", |_builder| ())
-  let optional: Schema<Int> = Schema.schema("Config#field=host:string,field=port:int:optional", |_builder| ())
-  let required: Schema<Int> = Schema.schema("Config#field=host:string,field=port:int", |_builder| ())
-  let annotated: Schema<Int> = Schema.schema("Config#field=host:string:desc=Connection", |_builder| ())
+fn main() -> int {
+  let old: Schema<int> = Schema.schema("Config#field=host:string", |_builder| ())
+  let optional: Schema<int> = Schema.schema("Config#field=host:string,field=port:int:optional", |_builder| ())
+  let required: Schema<int> = Schema.schema("Config#field=host:string,field=port:int", |_builder| ())
+  let annotated: Schema<int> = Schema.schema("Config#field=host:string:desc=Connection", |_builder| ())
   result(old, old) + result(old, optional) + result(old, required) + result(old, annotated)
 }

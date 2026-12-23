@@ -286,18 +286,25 @@ fn source_hover(
     }
     if let Some(hover) =
         build_resolved_canonical_profile_hover(source, line, character, |start, end, spelling| {
-            let (project, documents, uri) = project?;
-            let parsed = documents.get(uri)?.parse();
+            let Some((project, documents, uri)) = project else {
+                return false;
+            };
+            let Some(document) = documents.get(uri) else {
+                return false;
+            };
+            let parsed = document.parse();
             if !parsed.syntax_accepted() {
-                return None;
+                return false;
             }
-            let symbols =
-                project.inspect_local_symbols(documents, uri, &parsed, source, spelling)?;
+            let Some(symbols) =
+                project.inspect_local_symbols(documents, uri, &parsed, source, spelling)
+            else {
+                return false;
+            };
             let mut references = symbols.primitive_references.iter().filter(|reference| {
                 reference.span.start as usize == start && reference.span.end as usize == end
             });
-            let reference = references.next()?;
-            references.next().is_none().then_some(reference.can_replace)
+            references.next().is_some() && references.next().is_none()
         })
     {
         return Some(hover);

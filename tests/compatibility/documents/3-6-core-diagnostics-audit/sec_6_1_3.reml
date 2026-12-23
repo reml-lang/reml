@@ -6,42 +6,42 @@ pub type ConfigDiagnosticExtension = {
   source: ConfigSource,
   manifest_path: Option<Path>,
   key_path: List<ConfigKeySegment>,
-  profile: Option<Str>,
+  profile: Option<string>,
   compatibility: Option<ConfigCompatibilityDigest>,
   feature_guard: Option<FeatureGuardDigest>,
-  schema: Option<Str>,
+  schema: Option<string>,
   diff: Option<ConfigDiffSummary>,
   snapshot: Option<Json>,
 }
 
-pub enum ConfigSource = Manifest | Env | Cli | Runtime | Generated | Custom(Str)
+pub enum ConfigSource = Manifest | Env | Cli | Runtime | Generated | Custom(string)
 
 pub type ConfigKeySegment = {
-  key: Str,
-  index: Option<Int>,
+  key: string,
+  index: Option<int>,
 }
 
 pub type ConfigCompatibilityDigest = {
-  format: Str,
-  profile: Str,
+  format: string,
+  profile: string,
   stage: Stage,
 }
 
 pub type FeatureGuardDigest = {
-  feature: Str,
+  feature: string,
   expected_stage: Stage,
   actual_stage: Stage,
-  cfg_condition: Option<Str>,
+  cfg_condition: Option<string>,
 }
 
 pub type ConfigDiffSummary = {
-  missing: List<Str>,
-  unexpected: List<Str>,
+  missing: List<string>,
+  unexpected: List<string>,
   changed: List<ChangedValue>,
 }
 
 pub type ChangedValue = {
-  key: Str,
+  key: string,
   before: Option<Json>,
   after: Option<Json>,
 }

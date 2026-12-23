@@ -2,7 +2,7 @@ module Spec.Matrix.S1_1.A3.BidiIdentReject
 
 use std.errors
 
-fn main() -> Int {
+fn main() -> int {
   let ab‮cd = 1
   0
 }

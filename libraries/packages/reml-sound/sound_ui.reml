@@ -5,18 +5,18 @@ use package(Events).events as Events
 use package(Sound).sound as Sound
 
 // セッションは窓ごとに一つ。窓を閉じる前に出力と監視を解除する。
-pub fn window(s: &mut AudioSession, title: string, size: (int, int), background: bool,
-    drive: (&mut AudioSession, &Window, &EventStream<GuiEvent>) -> Result<int, GuiError>)
+pub fn window(s: &write AudioSession, title: string, size: (int, int), background: bool,
+    drive: (&write AudioSession, &Window, &EventStream<GuiEvent>) -> Result<int, GuiError>)
     -> Result<int, GuiError> =
   run_window(s, title, size, background, true, drive)
 
-pub fn input_window(s: &mut AudioSession, title: string, size: (int, int), background: bool,
-    drive: (&mut AudioSession, &Window, &EventStream<GuiEvent>) -> Result<int, GuiError>)
+pub fn input_window(s: &write AudioSession, title: string, size: (int, int), background: bool,
+    drive: (&write AudioSession, &Window, &EventStream<GuiEvent>) -> Result<int, GuiError>)
     -> Result<int, GuiError> =
   run_window(s, title, size, background, false, drive)
 
-fn run_window(s: &mut AudioSession, title: string, size: (int, int), background: bool, output: bool,
-    drive: (&mut AudioSession, &Window, &EventStream<GuiEvent>) -> Result<int, GuiError>)
+fn run_window(s: &write AudioSession, title: string, size: (int, int), background: bool, output: bool,
+    drive: (&write AudioSession, &Window, &EventStream<GuiEvent>) -> Result<int, GuiError>)
     -> Result<int, GuiError> {
   let (width, height) = size
   let config: ApplicationOptions = { identifier: "dev.reml.sound", display_name: title, background }
@@ -39,7 +39,7 @@ fn run_window(s: &mut AudioSession, title: string, size: (int, int), background:
     }
 }
 
-pub fn drain(s: &mut AudioSession) -> Result<List<AudioNotice>, AudioError> {
+pub fn drain(s: &write AudioSession) -> Result<List<AudioNotice>, AudioError> {
   var items: List<AudioNotice> = []
   loop {
     try let next = Sound.poll(s)
@@ -49,7 +49,7 @@ pub fn drain(s: &mut AudioSession) -> Result<List<AudioNotice>, AudioError> {
   }
 }
 
-pub fn feed(s: &mut AudioSession, win: &Window, count: int, threshold: int)
+pub fn feed(s: &write AudioSession, win: &Window, count: int, threshold: int)
     -> Result<int, AudioError> {
   try let sent = Sound.pump(s, Sound.frames(count))
   try Audio.wake_at_remaining(s, win, threshold)
@@ -57,7 +57,7 @@ pub fn feed(s: &mut AudioSession, win: &Window, count: int, threshold: int)
 }
 
 // 固定更新の指示とは独立に、待機解除で退出音の残りを送る。
-pub fn advance(s: &mut AudioSession, win: &Window, playing: bool, tail: int)
+pub fn advance(s: &write AudioSession, win: &Window, playing: bool, tail: int)
     -> Result<int, AudioError> {
   try drain(s)
   if !playing && tail <= 0 then return Ok(0)
@@ -66,7 +66,7 @@ pub fn advance(s: &mut AudioSession, win: &Window, playing: bool, tail: int)
   Ok(if playing then 0 else tail - sent)
 }
 
-pub fn remaining(s: &mut AudioSession, win: &Window, count: int) -> Result<int, AudioError> {
+pub fn remaining(s: &write AudioSession, win: &Window, count: int) -> Result<int, AudioError> {
   try let sent = feed(s, win, count, if count > 4096 then 1024 else 0)
   Ok(count - sent)
 }

@@ -33,7 +33,7 @@ impl Show<i64> for i64 {
   fn show(value: i64) -> string = "Int64"
 }
 
-fn render<T>(value: T) -> string where Show<T> {
+fn render<T>(value: T) -> string where T: Show {
   Show.show(value)
 }
 
@@ -201,14 +201,14 @@ impl Score<bool> for bool {
   fn score(value: bool) -> int = if value then 2 else 0
 }
 
-fn read_score<T>(value: T) -> int where Score<T> = Score.score(value)
+fn read_score<T>(value: T) -> int where T: Score = Score.score(value)
 
 fn main() -> int = read_score(40) + read_score(true)
 ```
 
 [where_values.reml](../../tests/conformance/documents/spec/1-2-types-Inference/where_values.reml)は本文と同一で、構文・型検査と補助MIR実行で結果42を確認しました。
 
-一引数の要求`where Trait<T>`と`where T: Trait`は同じobligationへ正規化します。この例の`where Score<T>`を`where T: Score`と書いた対照例でも結果は42でした。
+
 
 組み込み制約 `T: Immutable` は、型検査器が値の表現を調べて判定します。関数の要求やトレイト実装の前提条件に使えます。パッケージ成果物では組み込みの識別子を持つ前提条件として保存し、利用側が型引数を具体化して判定します。この制約は実行時の辞書を持ちません。ソースとパッケージ成果物では、`Immutable` 自体の宣言・実装を拒否します。 [不変性と凍結の契約](../../libraries/std/collections/reference.md#20-slot-と-buffer-の試験提供)
 

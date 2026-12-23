@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringIoDynamicTraitScope
 use std.io as IO
 use std.path as Path
 
-fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
+fn main() -> int !{io, write, io_blocking, mem, panic, read} {
   let src: Path = Path.from_string("input.txt")
   let dst: Path = Path.from_string("dynamic-scoped-output.txt")
   match IO.reader_open("input.txt") with
@@ -14,7 +14,7 @@ fn main() -> Int !{io, mut, io_blocking, mem, panic, read} {
       let reader_invalid = match IO.with_reader(src, |reader| Ok(reader)) with
         | Err(_) -> false
         | Ok(reader) -> {
-          let buffer: Buffer<UInt8> = Buffer([])
+          let buffer: Buffer<u8> = Buffer([])
           Result.is_err(reader.read(buffer)) && Result.is_err(reader.read_exact(0))
         }
       let writer_invalid = match IO.with_writer(dst, |writer| Ok(writer)) with

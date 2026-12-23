@@ -3,11 +3,11 @@ use std.concurrency.task as Task
 use std.net.addr as Addr
 use std.system.env as Env
 
-fn marker_exists(path: Str) -> Bool !{io, io.blocking} {
+fn marker_exists(path: string) -> bool !{io, io.blocking} {
     Result.is_ok(std.io.with_reader(std.path.from_string(path), |_| Ok(())))
 }
 
-fn mark_ready() -> Bool !{io, io.blocking} {
+fn mark_ready() -> bool !{io, io.blocking} {
     Result.is_ok(std.io.with_writer(std.path.from_string("ready"), |_| Ok(())))
 }
 
@@ -21,7 +21,7 @@ fn large_response(_request: Request) -> Result<Response, ServiceError> {
     Ok(Http.text(ResponseStatus.Ok, std.text.string.repeat("x", 8388608)))
 }
 
-fn report_exit(outcome: Result<ServeReport, ServiceError>) -> Int64 {
+fn report_exit(outcome: Result<ServeReport, ServiceError>) -> i64 {
     match outcome with
     | Err(error) -> {
         let _ = println(error.code)
@@ -33,32 +33,32 @@ fn report_exit(outcome: Result<ServeReport, ServiceError>) -> Int64 {
         let reason = match report.reason with
         | ServeReason.RequestLimitReached -> "request_limit"
         | ServeReason.ShutdownRequested -> "shutdown"
-        let _ = println(std.text.convert.format_int(report.accepted as Int64))
-        let _ = println(std.text.convert.format_int(report.served as Int64))
-        let _ = println(std.text.convert.format_int(report.rejected as Int64))
+        let _ = println(std.text.convert.format_int(report.accepted as i64))
+        let _ = println(std.text.convert.format_int(report.served as i64))
+        let _ = println(std.text.convert.format_int(report.rejected as i64))
         let _ = println(reason)
         let _ = println(if report.forced { "forced" } else { "drained" })
         42
     }
 }
 
-fn serve(address: SocketAddress, mode: Str, scope: TaskScope) -> Int64 {
-    let connection_limit = if mode == "limits" { 2 as UInt } else { 1 as UInt }
+fn serve(address: SocketAddress, mode: string, scope: TaskScope) -> i64 {
+    let connection_limit = if mode == "limits" { 2 as uint } else { 1 as uint }
     let options: ServerOptions = {
         max_connections: connection_limit,
-        max_header_bytes: 128 as UInt,
-        max_body_bytes: 4 as UInt,
-        read_timeout_ms: 500 as UInt,
+        max_header_bytes: 128 as uint,
+        max_body_bytes: 4 as uint,
+        read_timeout_ms: 500 as uint,
     }
     let is_bounded = mode == "quota" || mode == "limits" || mode == "invalid"
-    let request_limit: Option<UInt> =
-        if mode == "invalid" { Some(0 as UInt) }
-        else if is_bounded { Some(2 as UInt) }
+    let request_limit: Option<uint> =
+        if mode == "invalid" { Some(0 as uint) }
+        else if is_bounded { Some(2 as uint) }
         else { None }
     let shutdown: Shutdown = {
         max_requests: request_limit,
         cancellation: Task.cancellation(scope),
-        drain_timeout_ms: if mode == "force" || mode == "force-write" { 100 as UInt } else { 300 as UInt },
+        drain_timeout_ms: if mode == "force" || mode == "force-write" { 100 as uint } else { 300 as uint },
     }
     let callback = if mode == "force-write" { large_response } else { echo }
     match (Http.listen(address, options), Http.route(Http.router(), HttpMethod.Post, "/echo", callback)) with
@@ -79,14 +79,14 @@ fn serve(address: SocketAddress, mode: Str, scope: TaskScope) -> Int64 {
     | _ -> 5
 }
 
-fn correct_preset(options: ServerOptions) -> Bool {
-    options.max_connections == 16 as UInt &&
-    options.max_header_bytes == 16384 as UInt &&
-    options.max_body_bytes == 1048576 as UInt &&
-    options.read_timeout_ms == 5000 as UInt
+fn correct_preset(options: ServerOptions) -> bool {
+    options.max_connections == 16 as uint &&
+    options.max_header_bytes == 16384 as uint &&
+    options.max_body_bytes == 1048576 as uint &&
+    options.read_timeout_ms == 5000 as uint
 }
 
-fn main() -> Int64 {
+fn main() -> i64 {
     match (Env.get("REML_SERVICE_ADDRESS"), Env.get("REML_SERVICE_MODE")) with
     | (Ok(Option.Some(address)), Ok(Option.Some(mode))) -> {
         if !correct_preset(Http.safe_options()) { 6 }

@@ -1,9 +1,9 @@
 // 主要エンコーディング間の変換
-fn to_utf16(text: Str) -> Result<Vec<UInt16>, UnicodeError>        // `effect {mem, unicode}`
-fn from_utf16(data: &[UInt16]) -> Result<Str, UnicodeError>     // `effect {mem, unicode}`
-fn to_latin1(text: Str) -> Result<Vec<UInt8>, UnicodeError>        // `effect {mem, unicode}`
-fn from_latin1(data: &[UInt8]) -> Str                          // `effect {mem}`
+fn to_utf16(text: string) -> Result<Vec<u16>, UnicodeError>        // `effect {mem, unicode}`
+fn from_utf16(data: &[u16]) -> Result<string, UnicodeError>     // `effect {mem, unicode}`
+fn to_latin1(text: string) -> Result<Vec<u8>, UnicodeError>        // `effect {mem, unicode}`
+fn from_latin1(data: &[u8]) -> string                          // `effect {mem}`
 
 // ベース64 エンコーディング
-fn to_base64(data: &[UInt8]) -> Str                            // `effect {mem}`
-fn from_base64(text: Str) -> Result<Vec<UInt8>, DecodeError>       // `effect {mem}`
+fn to_base64(data: &[u8]) -> string                            // `effect {mem}`
+fn from_base64(text: string) -> Result<Vec<u8>, DecodeError>       // `effect {mem}`

@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseParserAggregateLifecycle
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let parser = Parse.string("x")
   let aggregate = (parser, 7)
   let extracted = aggregate.0

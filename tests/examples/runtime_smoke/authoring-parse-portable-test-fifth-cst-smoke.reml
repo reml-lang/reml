@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParsePortableTestFifthCst
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let config = Parse.run_config.default()
   let owned_ok = match std.parse.cst.run_with_cst(Parse.string("node"), "node", config).value with
     | Some(output) -> output.ast == "node"

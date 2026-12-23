@@ -1,10 +1,10 @@
 extern "C" {
   @link_name("llabs")
   @callconv("c")
-  fn magnitude(value: Int64) -> Int64;
+  fn magnitude(value: i64) -> i64;
 }
 
-unsafe fn main() -> Int64 {
+unsafe fn main() -> i64 {
   unsafe {
     if magnitude(-4294967338) == 4294967338 { 42 } else { 1 }
   }

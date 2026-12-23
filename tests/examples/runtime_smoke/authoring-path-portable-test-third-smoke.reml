@@ -5,13 +5,13 @@ module Runtime.Smoke.AuthoringPathPortableTestThird
 
 use std.path as Path
 
-fn confirms(path: Path, expected: Bool) -> Bool !{io, io.blocking} {
+fn confirms(path: Path, expected: bool) -> bool !{io, io.blocking} {
   match Path.exists(path) with
   | Ok(present) -> present == expected
   | Err(_) -> false
 }
 
-fn main() -> Int {
+fn main() -> int {
   let root = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-path-portable-std-test-only-003/runtime-fixture"
   let plain = Path.from_string(root + "/plain.txt")
   let missing = Path.from_string(root + "/missing.txt")

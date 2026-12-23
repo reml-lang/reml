@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringParseParserIdProfileAot
 
 use std.parse as Parse
 
-fn main() -> Int {
+fn main() -> int {
   let space = Parse.space()
   let id: ParserId = space.space_id()
   let copied: ParserId = id

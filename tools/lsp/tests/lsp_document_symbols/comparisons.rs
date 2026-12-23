@@ -12,11 +12,11 @@ const BASIC:&str="module samples.symbols\n\ntype Expr = Number | Symbol\n\nstruc
 fn sources() -> [&'static str; 8] {
     [
  BASIC,
- "let variable = 1\nvar mutable = 2\nconst fixed: Int64 = 3\ntype Alias = Int64\nenum Tag = Left | Right\n",
+ "let variable = 1\nvar mutable = 2\nconst fixed: i64 = 3\ntype Alias = i64\nenum Tag = Left | Right\n",
  "module Sample.Core {\n macro build(value) { value }\n actor spec Greeter(name) { name }\n let value = 1\n fn child() = 1\n}\n",
- "trait Show<T> {\n type Item\n const N: Int64\n fn show(self) -> Int64\n}\nimpl Show<Int64> for Int64 { fn show(self) -> Int64 { 1 } }\n",
- "extern \"C\" { fn external() -> Int64; }\nfn regular() = 1\n",
- "effect Console : io { operation print : Str -> Unit }\npattern (|Positive|_|)(n: Int) = if n > 0 then Some(n) else None\n",
+ "trait Show<T> {\n type Item\n const N: i64\n fn show(self) -> i64\n}\nimpl Show<i64> for i64 { fn show(self) -> i64 { 1 } }\n",
+ "extern \"C\" { fn external() -> i64; }\nfn regular() = 1\n",
+ "effect Console : io { operation print : string -> Unit }\npattern (|Positive|_|)(n: int) = if n > 0 then Some(n) else None\n",
  "// 日本😀\r\nfn unicode() = 1\r\n",
  "fn broken("
 ]

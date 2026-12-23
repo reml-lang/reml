@@ -114,7 +114,7 @@ fn or<A>(p: Parser<A>, q: Parser<A>) -> Parser<A>
 | `map` | Aの成功値をcallbackでBへ変換し、`Parser<B>`を返す。失敗を通常のB値へ変える操作ではなく、callbackや所有権の詳細は[`std.parse`](parse/reference.md) §8.1.7に従う。 |
 | `or` | 二つの枝は同じ成功値型Aを持つ。左が`consumed=false`かつ`committed=false`の空失敗のときだけ右を試す。左が失敗すれば常に右を実行するという意味ではない。 |
 
-以前の`type Parser<T> = fn(&mut State) -> Reply<T>`は、状態を渡す実装の考え方を示すモデルだった。
+以前の`type Parser<T> = fn(&write State) -> Reply<T>`は、状態を渡す実装の考え方を示すモデルだった。
 
 現在の公開Parserのalias定義としては使わない。
 

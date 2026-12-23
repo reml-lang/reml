@@ -1,7 +1,7 @@
 //! Shared mutable references provided by `Ref` and its effect-tracking wrapper, `EffectfulRef`.
 //!
 //! Provides a common `RwLock`-based borrowing API for runtime use.
-//! `EffectfulRef` tracks the `mem`, `mut`, and `rc` effects for reference operations.
+//! `EffectfulRef` tracks the `mem`, `write`, and `rc` effects for reference operations.
 
 use std::{
     cell::Cell as EffectCell,
@@ -29,7 +29,7 @@ const CORE_COLLECTIONS_REF_CAPABILITY: &str = "collections.ref";
 /// Stage requirement for `collections.ref`.
 const REF_STAGE_REQUIREMENT: StageRequirement = StageRequirement::Exact(StageId::Stable);
 /// Effect tags required by `collections.ref`.
-const REF_REQUIRED_EFFECTS: [&str; 3] = ["mem", "mut", "rc"];
+const REF_REQUIRED_EFFECTS: [&str; 3] = ["mem", "write", "rc"];
 /// Cell caching the capability validation result for reuse.
 static REF_CAPABILITY_STAGE: OnceCell<Result<StageId, CapabilityError>> = OnceCell::new();
 
@@ -464,7 +464,7 @@ mod tests {
         assert!(labels.rc, "Ref.clone / borrow は effect {{rc}} を記録する");
         assert!(
             labels.mutating,
-            "Ref.borrow_mut は effect {{mut}} を記録する"
+            "Ref.borrow_mut は effect {{write}} を記録する"
         );
     }
 

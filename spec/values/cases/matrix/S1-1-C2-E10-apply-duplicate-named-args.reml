@@ -2,8 +2,8 @@ module Spec.Matrix.S1_1.C2.ApplyDuplicateNamedArgs
 
 use std.errors
 
-fn add(a: Int, b: Int) -> Int = a + b
+fn add(a: int, b: int) -> int = a + b
 
-fn main() -> Int {
+fn main() -> int {
   add(a: 1, a: 2)
 }
