@@ -22,6 +22,7 @@ where
             |((pattern, (guard, used_if, alias)), body), span: Range<usize>| {
                 let guard_used_if = guard.as_ref().is_some() && used_if;
                 MatchArm {
+                    requires_exit: false,
                     pattern,
                     guard,
                     guard_used_if,
@@ -409,6 +410,7 @@ fn match_arm_ast_preserves_guard_form_alias_and_span() {
                     let span = 1..15;
                     let guard_used_if = guard.as_ref().is_some() && used_if;
                     MatchArm {
+                        requires_exit: false,
                         pattern,
                         guard,
                         guard_used_if,

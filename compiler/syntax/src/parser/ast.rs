@@ -1937,6 +1937,9 @@ pub struct MatchArm {
     /// The alias bound with `as`, if any.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub alias: Option<Ident>,
+    /// `let ... else` の `else` 側。本体は通常の完了をせず、制御を抜ける必要がある。
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub requires_exit: bool,
     /// Span of the entire arm.
     pub span: Span,
 }

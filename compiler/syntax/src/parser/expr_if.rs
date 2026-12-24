@@ -108,38 +108,46 @@ where
         .then(target.clone())
         .then(block.clone())
         .then(else_branch.or_not())
-        .map_with_span(
-            |(((pattern, target), body), fallback), span: Range<usize>| {
-                let end = Span::new(body.span.end, body.span.end);
-                let fallback = fallback.unwrap_or_else(|| {
-                    Expr::literal(
-                        Literal {
-                            value: LiteralKind::Unit,
-                        },
-                        end,
-                    )
-                });
-                let first_span = Span::new(pattern.span.start, body.span.end);
-                let fallback_span = fallback.span;
-                Expr {
-                    span: range_to_span(span),
-                    kind: ExprKind::Match {
-                        target: Box::new(target),
-                        arms: vec![
-                            unguarded_arm(pattern, body, first_span),
-                            unguarded_arm(
-                                Pattern {
-                                    span: fallback_span,
-                                    kind: PatternKind::Wildcard,
-                                },
-                                fallback,
-                                fallback_span,
-                            ),
-                        ],
-                    },
-                }
+        .map_with_span(|(((pattern, target), body), fallback), span: Range<usize>| {
+            make_if_let_expr(pattern, target, body, fallback, range_to_span(span))
+        })
+}
+
+fn make_if_let_expr(
+    pattern: Pattern,
+    target: Expr,
+    body: Expr,
+    fallback: Option<Expr>,
+    span: Span,
+) -> Expr {
+    let end = Span::new(body.span.end, body.span.end);
+    let fallback = fallback.unwrap_or_else(|| {
+        Expr::literal(
+            Literal {
+                value: LiteralKind::Unit,
             },
+            end,
         )
+    });
+    let first_span = Span::new(pattern.span.start, body.span.end);
+    let fallback_span = fallback.span;
+    Expr {
+        span,
+        kind: ExprKind::Match {
+            target: Box::new(target),
+            arms: vec![
+                unguarded_arm(pattern, body, first_span),
+                unguarded_arm(
+                    Pattern {
+                        span: fallback_span,
+                        kind: PatternKind::Wildcard,
+                    },
+                    fallback,
+                    fallback_span,
+                ),
+            ],
+        },
+    }
 }
 
 fn unguarded_arm(pattern: Pattern, body: Expr, span: Span) -> MatchArm {
@@ -150,7 +158,32 @@ fn unguarded_arm(pattern: Pattern, body: Expr, span: Span) -> MatchArm {
         guard: None,
         guard_used_if: false,
         alias: None,
+        requires_exit: false,
     }
+}
+
+/// `if let パターン = 式 then 式 [else 式]`。波括弧形式と同じ照合に展開する。
+fn build_if_let_then<'src, P, E, S>(
+    pattern: &P,
+    expr: &E,
+    else_branch: S,
+) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
+where
+    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
+    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
+    S: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
+{
+    just(TokenKind::KeywordIf)
+        .ignore_then(just(TokenKind::KeywordLet))
+        .ignore_then(pattern.clone())
+        .then_ignore(just(TokenKind::Assign))
+        .then(expr.clone())
+        .then_ignore(just(TokenKind::KeywordThen))
+        .then(expr.clone())
+        .then(else_branch.or_not())
+        .map_with_span(|(((pattern, target), body), fallback), span: Range<usize>| {
+            make_if_let_expr(pattern, target, body, fallback, range_to_span(span))
+        })
 }
 
 pub(super) fn build_if_expr<'src, E, B, H, P>(
@@ -169,6 +202,7 @@ where
         let if_head = build_if_head(expr);
 
         let then_style_else = build_then_style_else(expr);
+        let then_style_else_for_let = build_then_style_else(expr);
         let block_style_else = build_block_style_else(block_expr, &if_expr);
 
         let if_then_expr = build_if_then(&if_head, expr, then_style_else);
@@ -183,7 +217,14 @@ where
             build_if_let(pattern, fallback_condition, block_expr, block_style_else),
         );
 
-        choice((if_let.boxed(), if_then_expr.boxed(), if_block_expr.boxed()))
+        let if_let_then = build_if_let_then(pattern, expr, then_style_else_for_let);
+
+        choice((
+            if_let_then.boxed(),
+            if_let.boxed(),
+            if_then_expr.boxed(),
+            if_block_expr.boxed(),
+        ))
     })
 }
 

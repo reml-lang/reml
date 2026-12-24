@@ -482,6 +482,7 @@ fn compound_expression_branches_keep_event_order_and_excluded_children() {
                 kind: ExprKind::Match {
                     target: Box::new(a.clone()),
                     arms: vec![MatchArm {
+                        requires_exit: false,
                         pattern: Pattern {
                             kind: PatternKind::Wildcard,
                             span,

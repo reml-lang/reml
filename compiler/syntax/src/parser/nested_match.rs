@@ -20,7 +20,9 @@ impl MatchSource<'_> {
     fn is_if_let(&self, span: Span) -> bool {
         let index = self.tokens.partition_point(|token| token.span.start < span.start);
         self.tokens.get(index).is_some_and(|token| {
-            token.span.start == span.start && token.kind == TokenKind::KeywordIf
+            // `let ... else` から作った照合も、書かれた枝を持たないので組み替えない。
+            token.span.start == span.start
+                && matches!(token.kind, TokenKind::KeywordIf | TokenKind::KeywordLet)
         })
     }
 
@@ -427,6 +429,7 @@ mod tests {
             body,
             alias: None,
             span,
+            requires_exit: false,
         }
     }
 

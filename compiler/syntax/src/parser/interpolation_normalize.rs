@@ -693,6 +693,7 @@ fn mixed() = "例\u{7B}{42}\u{7D}""#,
                     kind: ExprKind::Match {
                         target: Box::new(child.clone()),
                         arms: vec![MatchArm {
+                            requires_exit: false,
                             pattern: Pattern {
                                 kind: PatternKind::Wildcard,
                                 span,

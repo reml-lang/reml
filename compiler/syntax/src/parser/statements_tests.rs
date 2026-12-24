@@ -408,7 +408,13 @@ fn statement_branches_match_baseline_ast_and_construction_benchmarks() {
             extra.push((TokenKind::Unknown, input.len()..input.len()));
             let rejected = parse(input, &extra, true);
             assert!(!rejected.2.is_empty());
-            assert_eq!(parse(input, &extra, false), rejected);
+            // `let` の後は `else` も続けられるため、期待されるトークンに増えた分だけを除く。
+            let mut current_rejected = parse(input, &extra, false);
+            for error in &mut current_rejected.2 {
+                assert!(error.2.iter().any(|token| token == "Some(KeywordElse)"), "{error:?}");
+                error.2.retain(|token| token != "Some(KeywordElse)");
+            }
+            assert_eq!(current_rejected, rejected);
             eprintln!("PTSR_AFFECTED_EXTRA {}", serde_json::json!({"fixture":"current-statement","old":rejected}));
             let cases: serde_json::Value = serde_json::from_str(r####"[{"case":"normal","source":"let f()->Int=1","valid":true},{"case":"invalid","source":"defer x= ","valid":false},{"case":"long","source":"require ((((((((値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値値))))))))","valid":true}]"####).unwrap();
             for case in cases.as_array().unwrap() {

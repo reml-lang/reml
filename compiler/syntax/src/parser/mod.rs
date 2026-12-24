@@ -58,6 +58,7 @@ mod expr_jumps;
 mod expr_lambdas;
 mod expr_llvm_ir;
 mod expr_loops;
+mod let_else;
 mod expr_match;
 mod expr_owners;
 mod expr_perform;

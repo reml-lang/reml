@@ -502,11 +502,14 @@ BlockElems      ::= { Stmt StmtSep } [Stmt]
 StmtSep         ::= LineBreak | ";" { ";" }
 
 Stmt            ::= ValBinding
+                  | LetElseStmt
                   | ("try" | "keep") ("let" | "var") Pattern [":" Type] "=" Expr
                   | AssignStmt
                   | DeferStmt
                   | ReturnStmt
                   | Expr
+
+LetElseStmt     ::= "let" Pattern [":" Type] "=" Expr "else" (Block | Expr)
 
 ReturnStmt      ::= "return" Expr
 
@@ -514,6 +517,15 @@ LValue          ::= PostfixExpr | "*" Ident
 ```
 
 `LineBreak` による文の区切りと式の継続は[文の終端（セミコロンと改行）](../source/source-text.md#b3-文の終端セミコロンと改行)に従います。閉じ波括弧直前の改行は、末尾式を閉じる空白として扱います。明示的な `;` で終えた式の値は捨てます。最後の `Stmt` が `;` のない式なら、その値がブロックの値になります。
+
+`LetElseStmt` は、右辺を一度評価してパターンを照合します。一致した束縛は、同じブロックの後続の文で使います。不一致なら `else` の後ろを評価します。一つの式で抜ける場合はそのまま書き、複数の文を書く場合はブロックにします。`else` の後ろは `return`、`break`、`continue`、`panic` などで、すべての経路が処理を抜ける必要があります。通常の完了ができる場合は `language.let_else.must_diverge` です。ブロック内の文にだけ書けます。`var`、`try let`、`keep let` とモジュール直下の束縛には付けられません。右辺が `else` を持たない `if` で終わる場合、後ろの `else` はその `if` に属します。
+
+```reml
+fn first_or_zero(value: Option<int>) -> int {
+  let Some(number) = value else return 0
+  number
+}
+```
 
 `ReturnStmt` は、現在の関数から `Expr` の値を返して早期脱出する形です。内側のブロックだけから抜ける操作ではありません。
 
@@ -723,11 +735,14 @@ fieldの値の評価順とABIの格納順は別です。
 **条件分岐。** `if`には、`then`を使う形とブロックを使う形があります。どちらも[制御構文](../values/expressions.md#syntax-control-flow)の正式な構文です。
 
 ```ebnf
-IfExpr          ::= IfThenExpr | IfBlockExpr | IfLetExpr
+IfExpr          ::= IfThenExpr | IfBlockExpr | IfLetExpr | IfLetThenExpr
 IfThenExpr      ::= "if" Expr "then" Expr ["else" Expr]
 IfBlockExpr     ::= "if" Expr Block ["else" (Block | IfExpr)]
 IfLetExpr       ::= "if" "let" Pattern "=" Expr Block ["else" (Block | IfExpr)]
+IfLetThenExpr   ::= "if" "let" Pattern "=" Expr "then" Expr ["else" Expr]
 ```
+
+値を一つの式で選ぶときは `then` の形式、枝に複数の文を書くときはブロックの形式を使います。条件が真偽値の場合も、パターンの照合の場合も、同じ2形式です。
 
 条件は `bool` で、評価した条件が選ぶ枝だけを実行します。通常の値を返す枝同士は結果型を整合させます。
 

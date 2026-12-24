@@ -515,6 +515,29 @@ impl TypecheckViolation {
         }
     }
 
+    /// `let ... else` の `else` が通常の完了をできる場合の診断。
+    pub(in crate::typeck::driver) fn let_else_falls_through(span: Span) -> Self {
+        Self {
+            kind: TypecheckViolationKind::ControlFlowUnreachable,
+            code: "language.let_else.must_diverge",
+            message: "`let ... else` の `else` は、すべての経路で処理を抜ける必要があります。"
+                .to_string(),
+            span: Some(span),
+            notes: vec![ViolationNote::plain(
+                "`return`、`break`、`continue`、`panic` などで終えてください。",
+            )],
+            capability: None,
+            function: None,
+            expected: None,
+            recover: None,
+            iterator_stage: None,
+            capability_mismatch: None,
+            pattern_missing_variants: None,
+            pattern_missing_ranges: None,
+            pattern_range: None,
+        }
+    }
+
     /// Builds a diagnostic for unreachable code.
     pub(in crate::typeck::driver) fn control_flow_unreachable(span: Span) -> Self {
         Self {

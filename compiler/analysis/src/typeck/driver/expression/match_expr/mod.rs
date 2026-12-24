@@ -2,6 +2,7 @@
 use super::super::{
     algebraic_place, analyze_match_exhaustiveness, bind_pattern_to_env_with_type,
     check_bool_condition, constrain_unresolved_target_from_pattern, detect_duplicate_bindings,
+    expand_type_aliases, expr_exits_control_flow, StmtKind,
     infer_expr_with_state, lower_typed_pattern, make_typed, pattern_referent, typed,
     typed_match_coverage, validate_pattern_against_type, Expr, ExprKind, InferState, MatchArm,
     Pattern, PatternKind, Scheme, Type, TypeDeclKind, TypeEnv, TypecheckViolation,
@@ -66,9 +67,20 @@ pub(in crate::typeck::driver) fn infer(
                 body: body_result,
                 body_had_violations,
                 excluded_pattern,
-            } = infer_arm(arm, &target_result.ty, expected, &mut dicts, state, implicit_else);
+            } = infer_arm(
+                arm,
+                &target_result.ty,
+                expected.filter(|_| !arm.requires_exit),
+                &mut dicts,
+                state,
+                implicit_else,
+            );
             has_excluded_pattern |= excluded_pattern;
-            arm_types.observe(&arm.body, &body_result, body_had_violations, state);
+            if arm.requires_exit {
+                check_leaves(&arm.body, &body_result, state);
+            } else {
+                arm_types.observe(&arm.body, &body_result, body_had_violations, state);
+            }
             dicts.extend(body_result.dict_ref_ids.clone());
             typed_arms.push(TypedMatchArmDraft {
                 pattern: lower_typed_pattern(&arm.pattern, state.env, Some(&target_ty)),
@@ -106,6 +118,40 @@ pub(in crate::typeck::driver) fn infer(
             ty,
             dicts,
         )
+    }
+}
+
+/// `let ... else` の `else` 側は束縛の後に続けられないため、すべての経路が抜ける必要がある。
+fn check_leaves(body: &Expr, result: &TypedExprDraft, state: &mut InferState<'_, '_>) {
+    let ty = state.solver.substitution().apply(&result.ty);
+    if always_leaves(body)
+        || expand_type_aliases(&ty, state.env, state.violations).is_never()
+    {
+        return;
+    }
+    state
+        .violations
+        .push(TypecheckViolation::let_else_falls_through(body.span()));
+}
+
+fn always_leaves(expr: &Expr) -> bool {
+    if expr_exits_control_flow(expr) {
+        return true;
+    }
+    match &expr.kind {
+        ExprKind::Continue => true,
+        ExprKind::Block { statements, .. } => statements.iter().any(|statement| {
+            matches!(&statement.kind, StmtKind::Expr { expr } if always_leaves(expr))
+        }),
+        ExprKind::IfElse {
+            then_branch,
+            else_branch: Some(else_branch),
+            ..
+        } => always_leaves(then_branch) && always_leaves(else_branch),
+        ExprKind::Match { arms, .. } => {
+            !arms.is_empty() && arms.iter().all(|arm| always_leaves(&arm.body))
+        }
+        _ => false,
     }
 }
 

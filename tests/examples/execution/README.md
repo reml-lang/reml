@@ -22,9 +22,9 @@ reml run --engine llvm_jit --jit-isolation in_process --inherit-env --capability
 短い単一source unitは、fixture fileを作らず`-c`または同義の`--code`で実行できる。inline sourceもfile inputと同じfrontend・typed MIR・engine契約を通り、`--`以降はprogram argumentsとして保持される。
 
 ```sh
-reml run --engine mir -c 'fn main() -> Int { 0 }'
-reml run --engine aot --code 'fn main() -> Int { 0 }'
-reml run --engine mir -c 'fn main() -> Int { 0 }' -- arg1 -c
+reml run --engine mir -c 'fn main() -> int { 0 }'
+reml run --engine aot --code 'fn main() -> int { 0 }'
+reml run --engine mir -c 'fn main() -> int { 0 }' -- arg1 -c
 ```
 
 inline sourceの公開identityは`<command-line>`であり、outcomeには本文ではなくSHA-256を記録する。長いsource、複数module、package依存を持つprogramには従来どおりfileまたはprojectを使用する。詳細は[`reml` current guide](../../../docs/guides/tooling/reml-cli-current.ja.md#sourceの実行)を参照。

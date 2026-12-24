@@ -1,0 +1,4 @@
+fn main() -> int {
+  let Some(number) = Some(1) else { 0 }
+  number
+}

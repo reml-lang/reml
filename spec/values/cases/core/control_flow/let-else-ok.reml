@@ -1,0 +1,25 @@
+// let ... else と if let の then 形式。失敗がなければ 0 で終わる。
+fn pick(value: Option<int>) -> int {
+  let Some(number): Option<int> = value else { return 100 }
+  return number
+}
+
+fn total() -> int {
+  var sum = 0
+  for item in [1, -1, 2] do {
+    let Some(number) = if item > 0 then Some(item) else None else continue
+    sum += number
+  }
+  sum
+}
+
+fn last(value: Option<int>) -> () {
+  let Some(_) = value else return ()
+}
+
+fn short(value: Option<int>) -> int = if let Some(number) = value then number else 0
+
+fn main() -> int {
+  last(None)
+  if pick(Some(1)) + pick(None) == 101 && total() == 3 && short(Some(5)) == 5 then 0 else 1
+}

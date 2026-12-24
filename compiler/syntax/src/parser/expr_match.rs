@@ -104,6 +104,7 @@ fn make_match_arm(
         alias,
         body,
         span: range_to_span(span),
+        requires_exit: false,
     }
 }
 

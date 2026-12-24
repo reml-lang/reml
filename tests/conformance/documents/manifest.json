@@ -113,8 +113,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/active_patterns.reml",
       "source_path": "spec/values/patterns.md",
       "source_status": "current_source_matched",
-      "source_block_start": 371,
-      "source_block_end": 376,
+      "source_block_start": 374,
+      "source_block_end": 379,
       "content_sha256": "43483c9a9c71f2dab326755cb9d6940ec157166fcabcca0c32b2a1c408534cd4",
       "test_owners": [
         "dev/ci/native-aot/verify-macos.py"
@@ -271,8 +271,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/control_match_braced.reml",
       "source_path": "spec/values/patterns.md",
       "source_status": "current_source_matched",
-      "source_block_start": 202,
-      "source_block_end": 208,
+      "source_block_start": 205,
+      "source_block_end": 211,
       "content_sha256": "6fcf7b13989f90165f36e4d5c951463c75c2455e98b071715c3588124f1087e0",
       "test_owners": [],
       "validation_level": "parse"
@@ -283,8 +283,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/control_match.reml",
       "source_path": "spec/values/patterns.md",
       "source_status": "current_source_matched",
-      "source_block_start": 185,
-      "source_block_end": 194,
+      "source_block_start": 188,
+      "source_block_end": 197,
       "content_sha256": "1f97289bbefe81043c75cdc7b4ebc01c985ef6636e95eb7ff61cfaafdf8940a1",
       "test_owners": [],
       "validation_level": "parse"
@@ -1465,8 +1465,8 @@
       "path": "tests/conformance/documents/spec/1-2-types-Inference/pattern_values.reml",
       "source_path": "spec/values/patterns.md",
       "source_status": "current_source_matched",
-      "source_block_start": 284,
-      "source_block_end": 297,
+      "source_block_start": 287,
+      "source_block_end": 300,
       "content_sha256": "0d68e66fbef6c400f65af3cc8047c0b93e66b1399b9004a8a6954a775be2d2de",
       "test_owners": [],
       "validation_level": "parse"

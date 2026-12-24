@@ -248,7 +248,21 @@ where
 
     let require_stmt = build_require_statement(&expr);
 
+    let expr_for_else = expr.clone();
+
     let expr_stmt = build_expression_statement(expr);
+
+    let decl_stmt = decl_stmt
+        .then(
+            just(TokenKind::KeywordElse)
+                .ignore_then(expr_for_else.cut())
+                .or_not(),
+        )
+        .try_map(|(statement, else_block), range| match else_block {
+            Some(else_block) => super::let_else::lower(statement, else_block)
+                .map_err(|message| Simple::custom(range, message)),
+            None => Ok(statement),
+        });
 
     choice((
         decl_stmt,

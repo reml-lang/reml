@@ -30,7 +30,7 @@ where
                     ));
                 }
             }
-            (stmts, range_to_span(span))
+            (super::let_else::nest(stmts), range_to_span(span))
         })
 }
 

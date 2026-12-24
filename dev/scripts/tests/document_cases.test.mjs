@@ -15,7 +15,8 @@ test("旧 ID の共有は一度の解析で照合し、期待値のない入力�
     const rows = read(root.slice(0, -1) + ".json");
     assert.equal(target.size, rows.length);
     assert.deepEqual(new Set(rows.map((row) => root + row.id)), target);
-    assert.ok(rows.every((row) => Boolean(row.aliases.length) === (purpose === "compatibility")));
+    // 互換の文書例は別名がなくてもよい。回帰の文書例は別名を持たない。
+    assert.ok(rows.every((row) => purpose === "compatibility" || row.aliases.length === 0));
   }
 });
 

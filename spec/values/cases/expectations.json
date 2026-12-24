@@ -5,6 +5,8 @@
   {"input": "core/active_patterns/bnf-activepattern-guard-ok.reml", "rule": "patterns", "outcome": "accept"},
   {"input": "core/active_patterns/bnf-activepattern-partial-ok.reml", "rule": "patterns", "outcome": "accept"},
   {"input": "core/active_patterns/bnf-activepattern-return-contract-error.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.active.return_contract_invalid"},
+  {"input": "core/control_flow/let-else-falls-through-error.reml", "rule": "expressions", "outcome": "reject", "code": "language.let_else.must_diverge"},
+  {"input": "core/control_flow/let-else-ok.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": []},
   {"input": "core/control_flow/bnf-ifexpr-blocks-ok.reml", "rule": "expressions", "outcome": "accept"},
   {"input": "core/control_flow/bnf-loopexpr-break-value-ok.reml", "rule": "expressions", "outcome": "accept"},
   {"input": "core/control_flow/bnf-whileexpr-condition-bool-ok.reml", "rule": "expressions", "outcome": "accept"},

@@ -644,6 +644,7 @@ mod tests {
                     kind: ExprKind::Match {
                         target: Box::new(child.clone()),
                         arms: vec![MatchArm {
+                            requires_exit: false,
                             pattern: Pattern {
                                 kind: PatternKind::Wildcard,
                                 span,
