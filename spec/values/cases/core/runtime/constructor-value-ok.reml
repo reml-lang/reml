@@ -1,0 +1,10 @@
+type Msg = Celsius(int) | Pair(int, int)
+
+fn apply(f: (int) -> Msg, value: int) -> Msg = f(value)
+
+fn main() -> int {
+  let pair = Msg.Pair
+  let first = match apply(.Celsius, 40) with | .Celsius(n) -> n | .Pair(a, _) -> a
+  let second = match pair(1, 2) with | .Pair(a, b) -> a + b | .Celsius(n) -> n
+  first + second
+}

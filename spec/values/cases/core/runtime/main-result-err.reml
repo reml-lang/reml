@@ -1,0 +1,6 @@
+fn fail() -> Result<int, string> = Err("failed")
+
+fn main() -> Result<(), string> {
+  try let _ = fail()
+  Ok(())
+}

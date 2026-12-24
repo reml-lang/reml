@@ -474,10 +474,21 @@ pub(in crate::typeck::driver) fn inherent_receiver_symbol(
             return Ok(Some(exact));
         }
     }
-    let Type::App { constructor, .. } = ty else {
+    let Type::App { constructor, arguments } = ty else {
         return Ok(None);
     };
-    let prefix = format!("impl__{constructor}<");
+    // 別のモジュールの型は `module.Type`。公開された固有メソッドは同じモジュール名で登録される。
+    let imported = constructor.rsplit_once('.');
+    if let Some((module, name)) = imported.filter(|_| arguments.is_empty()) {
+        let symbol = format!("{module}.impl__{name}__{method}");
+        if env.lookup(&symbol).is_some() {
+            return Ok(Some(symbol));
+        }
+    }
+    let prefix = match imported {
+        Some((module, name)) => format!("{module}.impl__{name}<"),
+        None => format!("impl__{constructor}<"),
+    };
     let suffix = format!(">__{method}");
     let mut matches = env
         .inherent_item_symbols()

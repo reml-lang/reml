@@ -9,7 +9,7 @@ use super::{
     SourceReexports, TypeEnv, TypecheckReport,
 };
 use crate::parser::ast::{
-    Decl, DeclKind, Ident, TypeArrayLength, TypeArrayLengthKind, TypeDecl, TypeDeclBody, Visibility,
+    Decl, DeclKind, Ident, ImplItem, TypeArrayLength, TypeArrayLengthKind, TypeDecl, TypeDeclBody, Visibility,
 };
 use crate::typeck::trait_artifact::{
     normalize_declaration_array_lengths, rewrite_trait_array_lengths,
@@ -24,6 +24,8 @@ pub(in crate::typeck::driver) struct SourceTypeDeclarations {
     named_lengths: Vec<usize>,
     length_names: Vec<BTreeSet<String>>,
     hidden_names: HashMap<String, String>,
+    /// 公開された固有の `prop`。取り込み先で呼び出しと区別するために使う。
+    props: Vec<(String, String)>,
     pub(super) visible: Vec<HashMap<String, String>>,
     pub(super) definition_names: Vec<HashMap<String, String>>,
 }
@@ -134,7 +136,30 @@ impl SourceTypeDeclarations {
             length_names.push(referenced_lengths);
             definition_names.push(names);
         }
+        let props = modules
+            .iter()
+            .flat_map(|source| {
+                source.module.decls.iter().filter_map(|decl| match &decl.kind {
+                    DeclKind::Impl(implementation) if implementation.trait_ref.is_none() => {
+                        Some((source.module_path, implementation))
+                    }
+                    _ => None,
+                })
+            })
+            .flat_map(|(module_path, implementation)| {
+                let target = implementation.target.render();
+                let base = target.split('<').next().unwrap_or(&target);
+                let owner = super::super::props::imported_key(&format!("{module_path}.{base}"));
+                implementation.items.iter().filter_map(move |item| match item {
+                    ImplItem::Function(function) if function.is_prop => {
+                        Some((owner.clone(), function.name.name.clone()))
+                    }
+                    _ => None,
+                })
+            })
+            .collect();
         Self {
+            props,
             declarations,
             named_lengths,
             length_names,
@@ -150,6 +175,9 @@ impl SourceTypeDeclarations {
         resolved_lengths: Option<&HashMap<String, i64>>,
     ) {
         register_scoped_type_decls(&self.declarations, env);
+        for (owner, name) in &self.props {
+            env.insert_prop(owner, name);
+        }
         if let Some(lengths) = resolved_lengths {
             for &index in &self.named_lengths {
                 let mut declaration = self.declarations[index].clone();

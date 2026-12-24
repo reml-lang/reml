@@ -119,7 +119,13 @@ fn check_property_use(
             typed::QualifiedCallKind::TypeMethod | typed::QualifiedCallKind::TraitMethod
         );
         let (owner, name) = (call.owner.as_deref()?, call.name.as_deref()?);
-        (method && state.env.is_prop(owner, name)).then(|| name.to_owned())
+        let property = match call.kind {
+            typed::QualifiedCallKind::TypeMethod => {
+                super::super::props::is_inherent_prop(state.env, owner, name)
+            }
+            _ => state.env.is_prop(owner, name),
+        };
+        (method && property).then(|| name.to_owned())
     });
     match property {
         Some(name) if !is_member_access => state.violations.push(TypecheckViolation::property(

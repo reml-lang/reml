@@ -64,19 +64,12 @@ pub(super) fn infer_with_receiver(
                 if core_constructors::lookup(state.env, qualified)
                     .is_some_and(|core| std::ptr::eq(core, binding))
                 {
-                    return core_constructors::value(expr, binding, ty);
+                    return core_constructors::value(expr, binding, ty, false);
                 }
-                return make_typed(
-                    expr,
-                    TypedExprKindDraft::Identifier {
-                        ident: Ident {
-                            name: binding.name.clone(),
-                            span: expr.span,
-                        },
-                    },
-                    ty,
-                    Vec::new(),
-                );
+                let newtype = state.env.lookup_type_decl(&binding.parent).is_some_and(|decl| {
+                    matches!(decl.kind, super::super::TypeDeclKind::Newtype)
+                });
+                return core_constructors::value(expr, binding, ty, newtype);
             }
         }
         if let Some(member) = unresolved_std_namespace_member(expr, state.env) {
@@ -188,6 +181,30 @@ pub(super) fn infer_with_receiver(
                 };
                 let typed = make_typed(expr, kind, ty, Vec::new());
                 return attach_std_api_id(typed, state.env, canonical.as_str());
+            }
+        }
+        // 型名だけの式には型がないので、解決できないメンバーをここで拒否する。
+        if let ExprKind::Identifier(owner) = &target.kind {
+            if !value_member
+                && state.env.lookup(&owner.name).is_none()
+                && state.env.lookup_type_decl(&owner.name).is_some()
+                && state
+                    .env
+                    .lookup(&format!("{}.{}", owner.name, field.name))
+                    .is_none()
+            {
+                state
+                    .violations
+                    .push(TypecheckViolation::value_unresolved_ident(
+                        field.span,
+                        &format!("{}.{}", owner.name, field.name),
+                    ));
+                return make_typed(
+                    expr,
+                    TypedExprKindDraft::Unknown,
+                    state.var_gen.fresh_type(),
+                    Vec::new(),
+                );
             }
         }
         let mut target_result = receiver.unwrap_or_else(|| infer_expr_with_state(target, state));

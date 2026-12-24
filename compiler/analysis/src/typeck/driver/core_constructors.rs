@@ -77,7 +77,13 @@ pub(super) fn written_leaf(path: &str) -> &str {
 }
 
 /// Represents a constructor value as an ordinary captureless function.
-pub(super) fn value(expr: &Expr, binding: &TypeConstructorBinding, ty: Type) -> TypedExprDraft {
+/// A newtype constructor has no runtime wrapper, so its function returns the payload.
+pub(super) fn value(
+    expr: &Expr,
+    binding: &TypeConstructorBinding,
+    ty: Type,
+    newtype: bool,
+) -> TypedExprDraft {
     let identifier = |name: &str, ty: Type| {
         make_typed(
             expr,
@@ -98,37 +104,46 @@ pub(super) fn value(expr: &Expr, binding: &TypeConstructorBinding, ty: Type) -> 
     else {
         return callee;
     };
-    let [parameter] = parameters.as_slice() else {
-        return callee;
+    let params = parameters
+        .iter()
+        .enumerate()
+        .map(|(index, parameter)| ParamBinding {
+            display: format!("__reml_constructor_payload{index}"),
+            pattern: None,
+            span: expr.span,
+            ty: parameter.clone(),
+            annotation: None,
+        })
+        .collect::<Vec<_>>();
+    let mut args = params
+        .iter()
+        .map(|param| identifier(&param.display, param.ty.clone()))
+        .collect::<Vec<_>>();
+    let body = if newtype && args.len() == 1 {
+        args.remove(0)
+    } else {
+        make_typed(
+            expr,
+            TypedExprKindDraft::Call {
+                callee: Box::new(callee),
+                args,
+                qualified: None,
+                extern_binding: None,
+                resolved_function: None,
+                invoked_latent_effects: Vec::new(),
+                invocation_types: Vec::new(),
+                evaluation_order: Vec::new(),
+                is_constructor: true,
+            },
+            result.as_ref().clone(),
+            Vec::new(),
+        )
     };
-    let payload = "__reml_constructor_payload";
-    let body = make_typed(
-        expr,
-        TypedExprKindDraft::Call {
-            callee: Box::new(callee),
-            args: vec![identifier(payload, parameter.clone())],
-            qualified: None,
-            extern_binding: None,
-            resolved_function: None,
-            invoked_latent_effects: Vec::new(),
-            invocation_types: Vec::new(),
-            evaluation_order: Vec::new(),
-            is_constructor: true,
-        },
-        result.as_ref().clone(),
-        Vec::new(),
-    );
     make_typed(
         expr,
         TypedExprKindDraft::Lambda {
             layout_parameters: Vec::new(),
-            params: vec![ParamBinding {
-                display: payload.into(),
-                pattern: None,
-                span: expr.span,
-                ty: parameter.clone(),
-                annotation: None,
-            }],
+            params,
             return_annotation: None,
             body: Box::new(body),
             captures: Vec::new(),

@@ -1524,6 +1524,10 @@ impl TypecheckDriver {
         for (name, origin) in source_imports.builtin_reexports.into_iter().flatten() {
             module_env.import_value_alias(origin, name.clone());
         }
+        let imported_allocation_names = imported_allocation_bindings
+            .iter()
+            .map(|imported| imported.public_name.clone())
+            .collect::<Vec<_>>();
         for imported in imported_allocation_bindings {
             let mut scheme = imported.scheme.clone();
             scheme.allocation_summary = imported.function.allocation_summary;
@@ -1556,6 +1560,17 @@ impl TypecheckDriver {
                 module_env.insert_semantic_definition(name, scheme.clone(), definition.clone());
             } else {
                 module_env.insert(name.clone(), scheme.clone());
+            }
+        }
+        for name in source_imports
+            .function_signatures
+            .into_iter()
+            .flat_map(|signatures| signatures.keys())
+            .chain(source_imports.values.into_iter().flat_map(|values| values.keys()))
+            .chain(imported_allocation_names.iter())
+        {
+            if name.contains(".impl__") {
+                module_env.insert_inherent_symbol(name.clone());
             }
         }
         for (name, (scheme, surface)) in source_imports.extern_signatures.into_iter().flatten() {
@@ -5899,8 +5914,23 @@ fn collect_impl_specs(
             methods,
             span: Some(impl_decl.span),
         };
-        if impls.insert(impl_id.clone(), entry).is_some() {
-            duplicates.push(impl_id);
+        match impls.entry(impl_id.clone()) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(entry);
+            }
+            // 固有の `impl` は同じ型に分けて書けるため、1件にまとめる。
+            std::collections::btree_map::Entry::Occupied(mut slot)
+                if entry.trait_name.is_none() && slot.get().trait_name.is_none() =>
+            {
+                let spec: &mut mir::MirImplSpec = slot.get_mut();
+                spec.associated_types.extend(entry.associated_types);
+                spec.associated_consts.extend(entry.associated_consts);
+                spec.methods.extend(entry.methods);
+            }
+            std::collections::btree_map::Entry::Occupied(mut slot) => {
+                slot.insert(entry);
+                duplicates.push(impl_id);
+            }
         }
     }
     if let Some(snapshot) = imported_snapshot {

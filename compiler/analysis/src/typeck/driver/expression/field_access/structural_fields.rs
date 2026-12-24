@@ -177,6 +177,24 @@ pub(super) fn result_type(
             ));
             Type::builtin(BuiltinType::Unknown)
         }
-        _ => var_gen.fresh_type(),
+        _ => {
+            // 組込みの集合・選択型にはフィールドがない。未知の名前をここで拒否する。
+            let storage = super::super::super::pattern_referent(&target_ty);
+            let fieldless = match storage {
+                Type::FixedArray { .. } | Type::Slice { .. } => true,
+                Type::App { constructor, .. } => matches!(
+                    constructor.as_str(),
+                    "List" | "Option" | "Result" | "Map" | "Set"
+                ),
+                _ => false,
+            };
+            if fieldless {
+                violations.push(TypecheckViolation::value_unresolved_ident(
+                    field.span,
+                    format!("{}.{}", storage.label(), field.name).as_str(),
+                ));
+            }
+            var_gen.fresh_type()
+        }
     }
 }

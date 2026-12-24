@@ -1,0 +1,14 @@
+struct Counter { value: int }
+
+impl Counter {
+  fn twice(&self) -> int = self.value * 2
+}
+
+impl Counter {
+  fn next(&self) -> int = self.value + 1
+}
+
+fn main() -> int {
+  let counter = Counter { value: 5 }
+  counter.twice() + counter.next()
+}

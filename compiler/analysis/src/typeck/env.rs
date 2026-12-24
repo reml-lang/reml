@@ -1763,6 +1763,10 @@ impl TypeEnv {
         self.insert(symbol, scheme);
     }
 
+    pub(crate) fn insert_inherent_symbol(&mut self, symbol: String) {
+        self.inherent_items.insert(symbol);
+    }
+
     pub(crate) fn insert_prop(&mut self, owner: &str, name: &str) {
         self.props
             .insert((prop_owner_key(owner).to_owned(), name.to_owned()));

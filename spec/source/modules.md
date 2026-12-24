@@ -124,7 +124,7 @@ pub use std.errors
 pub fn main() -> int = 0
 ```
 
-通常の CLI 起動では、`main` が `int` を返した場合はその値を終了コードとして使い、`string` を返した場合はその文字列を表示して終了コード `0` を返します。実行方式ごとの投影は[実行モード](../../compiler/execution/reference/execution-modes.md)を参照してください。
+通常の CLI 起動では、`main` が `int` を返した場合はその値を終了コードとして使い、`string` を返した場合はその文字列を表示して終了コード `0` を返します。`Result<T, E>` を返した場合、`Ok` は終了コード `0` です。`Err` は `error: main returned Err` を標準エラーに出力して終了コード `1` を返し、`E` が `string` ならその内容も続けて出力します。実行方式ごとの投影は[実行モード](../../compiler/execution/reference/execution-modes.md)を参照してください。
 
 ### インポートの種類と依存パッケージ
 

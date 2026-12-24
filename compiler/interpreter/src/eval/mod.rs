@@ -1,3 +1,4 @@
+use crate::operations::adt_payload;
 use super::*;
 use crate::value::channel::ChannelDirection;
 use crate::value::storage::StorageError;
@@ -958,6 +959,27 @@ impl<'a> Machine<'a> {
             .and_then(|()| self.invoke_entry(entry, args));
         let result = self.drive_scheduler(result.map(Flow::Continue));
         let result = Self::value_from_flow(result);
+        // `main` が `Err` を返した実行は失敗にする。
+        let main_error = match &result {
+            Ok(value)
+                if entry == "main"
+                    && self
+                        .program
+                        .entry_return_type(entry)
+                        .is_some_and(|ty| ty.starts_with("Result<")) =>
+            {
+                adt_payload(value, "Err")
+            }
+            _ => None,
+        };
+        if let Some(error) = &main_error {
+            let detail = match error {
+                Some(MirValue::String(text)) => format!(":\n{text}"),
+                _ => String::new(),
+            };
+            self.stderr
+                .extend_from_slice(format!("error: main returned Err{detail}\n").as_bytes());
+        }
         let (value, lexer_observation, cst_observation, exit_status, diagnostic) = match result {
             Ok(value) => {
                 let lexer_observation = lexer_output_observation(&value);
@@ -973,7 +995,11 @@ impl<'a> Machine<'a> {
                     Some(value.display()),
                     lexer_observation,
                     cst_observation,
-                    if diagnostic.is_some() { Some(1) } else { exit },
+                    if diagnostic.is_some() || main_error.is_some() {
+                        Some(1)
+                    } else {
+                        exit
+                    },
                     diagnostic,
                 )
             }

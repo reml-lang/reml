@@ -36,7 +36,7 @@ pub(in crate::typeck::driver) fn infer(
             .flatten()
         {
             let ty = constructor_type_from_binding(core, var_gen, env, violations);
-            return core_constructors::value(expr, core, solver.substitution().apply(&ty));
+            return core_constructors::value(expr, core, solver.substitution().apply(&ty), false);
         }
         let mut ty = match binding {
             Some(binding) => {
@@ -78,7 +78,15 @@ pub(in crate::typeck::driver) fn infer(
                             other,
                             env.lookup_type_constructor_surface(other),
                         );
-                        constructor_type_from_binding(binding, var_gen, env, violations)
+                        let ty = constructor_type_from_binding(binding, var_gen, env, violations);
+                        if matches!(ty, Type::Arrow { .. }) {
+                            let newtype = env.lookup_type_decl(&binding.parent).is_some_and(|decl| {
+                                matches!(decl.kind, super::super::TypeDeclKind::Newtype)
+                            });
+                            let ty = solver.substitution().apply(&ty);
+                            return core_constructors::value(expr, binding, ty, newtype);
+                        }
+                        ty
                     } else if env.lookup_type_decl(other).is_some() {
                         Type::builtin(BuiltinType::Unknown)
                     } else {

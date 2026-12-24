@@ -4392,6 +4392,14 @@ impl CodegenContext {
                 );
                 self.module_decls.borrow_mut().insert(decl);
             }
+            // `Result` を返す `main` は、`Err` のとき報告して終了コード 1 にする。
+            let result_status = (!self.target_machine.is_wasm())
+                .then(|| mir.return_type_token.as_deref())
+                .flatten()
+                .filter(|token| token.trim_start().starts_with("Result<"))
+                .map(|token| {
+                    emit_main_result_status(token, &self.llvm_shared_context())
+                });
             let wrapper = if self.target_machine.is_wasm() {
                 build_core_reactor_wrapper(
                     llvm_name,
@@ -4404,6 +4412,7 @@ impl CodegenContext {
                     llvm_name,
                     &ret_ty,
                     should_print,
+                    result_status,
                     &self.plugin_bootstrap_json,
                     self.capture_c_borrow_grant,
                     self.capture_launch_capabilities,
@@ -6987,10 +6996,46 @@ fn launch_capability_guards(
 }
 
 /// Generates a wrapper compatible with the C ABI for `main`.
+/// Defines the helper that turns the `Result` returned by `main` into an exit status.
+fn emit_main_result_status(token: &str, shared: &LlvmSharedContext) -> String {
+    let mut ssa = LlvmBuilder::new(shared, "__reml_main_result_status");
+    let symbol = "@__reml_main_result_status".to_string();
+    let pointer = ssa.pointer_type();
+    let bool_ty = ssa.bool_type();
+    let string_ty = ssa.string_type();
+    let error_is_string = extract_generic_args_from(token, "Result")
+        .and_then(|args| args.get(1).map(|arg| arg.trim().to_ascii_lowercase()))
+        .is_some_and(|arg| arg == "string" || arg == "str");
+    register_ctor_check_decl(&mut ssa, "Err");
+    register_line_output_decl(&mut ssa, INTRINSIC_EPRINTLN_STR);
+    let message = if error_is_string {
+        "error: main returned Err:"
+    } else {
+        "error: main returned Err"
+    };
+    let (global, length) = ssa.intern_string_literal(message);
+    let mut report = format!(
+        "  %report = call {pointer} {INTRINSIC_EPRINTLN_STR}({string_ty} {{ {pointer} {global}, i64 {length} }})\n"
+    );
+    if error_is_string {
+        ssa.register_decl(format!("declare {pointer} @reml_adt_payload({pointer})"));
+        register_unbox_decl(&mut ssa, INTRINSIC_UNBOX_STRING, &string_ty);
+        report.push_str(&format!(
+            "  %payload = call {pointer} @reml_adt_payload({pointer} %value)\n  %text = call {string_ty} {INTRINSIC_UNBOX_STRING}({pointer} %payload)\n  %detail = call {pointer} {INTRINSIC_EPRINTLN_STR}({string_ty} %text)\n"
+        ));
+    }
+    ssa.register_decl(format!(
+        "define i32 {symbol}({pointer} %value) {{\nentry:\n  %is_err = call {bool_ty} {}({pointer} %value)\n  br {bool_ty} %is_err, label %failed, label %passed\nfailed:\n{report}  ret i32 1\npassed:\n  ret i32 0\n}}",
+        intrinsic_is_ctor("Err")
+    ));
+    symbol
+}
+
 fn build_c_main_wrapper(
     impl_name: &str,
     ret_ty: &str,
     should_print: bool,
+    result_status: Option<String>,
     plugin_bootstrap_json: &[String],
     capture_c_borrow_grant: bool,
     capture_launch_capabilities: bool,
@@ -7185,7 +7230,16 @@ fn build_c_main_wrapper(
             callee: sanitize_llvm_global(impl_name),
             args: Vec::new(),
         });
-        if ret_ty == "i64" {
+        if let Some(status) = result_status {
+            let exit_code = "%exit_code".to_string();
+            exit_instrs.push(LlvmInstr::Call {
+                result: Some(exit_code.clone()),
+                ret_ty: "i32".into(),
+                callee: status,
+                args: vec![(ret_ty.into(), result.clone())],
+            });
+            exit_value = format!("i32 {exit_code}");
+        } else if ret_ty == "i64" {
             let exit_code = "%exit_code".to_string();
             exit_instrs.push(LlvmInstr::Raw(format!(
                 "{exit_code} = trunc i64 {result} to i32"

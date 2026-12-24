@@ -32,6 +32,22 @@ pub(super) fn register_trait(declaration: &TraitDecl, env: &mut TypeEnv) {
     }
 }
 
+/// 別のモジュールの型の `prop` を記録する鍵。型名の修飾を落とす処理にかからない形にし、
+/// 同じ名前の型を持つモジュール同士を区別する。
+pub(super) fn imported_key(owner: &str) -> String {
+    owner.split('<').next().unwrap_or(owner).replace('.', "/")
+}
+
+/// 固有の型の `prop` かを調べる。`module.Type` は取り込んだ宣言を見る。
+pub(super) fn is_inherent_prop(env: &TypeEnv, owner: &str, name: &str) -> bool {
+    let base = owner.split('<').next().unwrap_or(owner);
+    if base.contains('.') {
+        env.is_prop(&imported_key(base), name)
+    } else {
+        env.is_prop(owner, name)
+    }
+}
+
 /// フィールドでない `value.name` が、受け手の型の `prop` を指すか調べる。
 pub(super) fn is_receiver_prop(
     receiver: &Type,
@@ -55,7 +71,7 @@ pub(super) fn is_receiver_prop(
         expression::call::inherent_receiver_symbol(state.env, receiver, name),
         Ok(Some(_))
     ) {
-        return state.env.is_prop(&label, name);
+        return is_inherent_prop(state.env, &label, name);
     }
     let (candidates, _, _) = resolve_trait_method_by_name(
         state.context.trait_method_impls,
