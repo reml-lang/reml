@@ -750,6 +750,30 @@ impl TypecheckViolation {
         }
     }
 
+    /// `prop` の宣言や参照の誤り。
+    pub(in crate::typeck::driver) fn property(
+        span: Span,
+        code: &'static str,
+        message: String,
+    ) -> Self {
+        Self {
+            kind: TypecheckViolationKind::TraitMethodAmbiguous,
+            code,
+            message,
+            span: Some(span),
+            notes: Vec::new(),
+            capability: None,
+            function: None,
+            expected: None,
+            recover: None,
+            iterator_stage: None,
+            capability_mismatch: None,
+            pattern_missing_variants: None,
+            pattern_missing_ranges: None,
+            pattern_range: None,
+        }
+    }
+
     pub(in crate::typeck::driver) fn field_method_ambiguous(
         span: Span,
         member: &str,

@@ -117,7 +117,7 @@ where
         .map(attach_method_attributes)
 }
 
-fn make_function(
+pub(super) fn make_function(
     visibility: Visibility,
     signature: FunctionSignature,
     body: Expr,
@@ -135,6 +135,7 @@ fn make_function(
         effect: signature.effect.clone(),
         is_async: signature.is_async,
         is_unsafe: signature.is_unsafe,
+        is_prop: signature.is_prop,
         span: function_span,
         attrs: Vec::new(),
     }

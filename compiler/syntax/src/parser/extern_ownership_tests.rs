@@ -194,6 +194,7 @@ fn item(params: Vec<Param>, ret_type: Option<TypeAnnot>, attrs: Vec<Attribute>) 
             effect: None,
             is_async: false,
             is_unsafe: false,
+            is_prop: false,
             span,
         },
     }

@@ -182,6 +182,7 @@ impl ImplMethod<'_> {
                 effect: function.effect.clone(),
                 is_async: function.is_async,
                 is_unsafe: function.is_unsafe,
+                is_prop: function.is_prop,
                 span: function.span,
             }
             .render(),

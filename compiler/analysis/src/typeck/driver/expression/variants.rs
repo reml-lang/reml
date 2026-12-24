@@ -166,6 +166,7 @@ pub(in crate::typeck::driver) fn default_functions(
                     effect: None,
                     is_async: false,
                     is_unsafe: false,
+                    is_prop: false,
                     span: default.span,
                     attrs: Vec::new(),
                 });

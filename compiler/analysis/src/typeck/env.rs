@@ -1598,6 +1598,8 @@ pub struct TypeEnv {
     comptime_cache: Option<Rc<super::driver::ComptimeCache>>,
     pub(super) comptime_evaluator: Option<super::ComptimeEvaluator>,
     inherent_items: Shared<HashSet<String>>,
+    /// 算出プロパティの（固有implの型名かトレイト名, 名前）。
+    props: Shared<HashSet<(String, String)>>,
     active_patterns: Shared<IndexMap<String, (Type, Type, bool)>>,
     binding_surfaces: Shared<IndexMap<String, SurfaceMetadata>>,
     imported_names: Shared<HashSet<String>>,
@@ -1639,6 +1641,7 @@ impl TypeEnv {
             comptime_cache: None,
             comptime_evaluator: super::driver::default_evaluator(),
             inherent_items: Shared::default(),
+            props: Shared::default(),
             active_patterns: Shared::default(),
             binding_surfaces: Shared::default(),
             imported_names: Shared::default(),
@@ -1758,6 +1761,37 @@ impl TypeEnv {
             self.inherent_items.insert(symbol.clone());
         }
         self.insert(symbol, scheme);
+    }
+
+    pub(crate) fn insert_prop(&mut self, owner: &str, name: &str) {
+        self.props
+            .insert((prop_owner_key(owner).to_owned(), name.to_owned()));
+    }
+
+    pub(crate) fn is_prop(&self, owner: &str, name: &str) -> bool {
+        self.props
+            .contains(&(prop_owner_key(owner).to_owned(), name.to_owned()))
+            || self
+                .parent
+                .as_deref()
+                .is_some_and(|parent| parent.is_prop(owner, name))
+    }
+
+    /// 存在しないフィールドの診断に添える、算出プロパティの案内。
+    pub(crate) fn prop_field_hint(&self, name: &str) -> &'static str {
+        if self.has_prop_named(name) {
+            "（同じ名前の算出プロパティはフィールドではないため、ここには書けません）"
+        } else {
+            ""
+        }
+    }
+
+    pub(crate) fn has_prop_named(&self, name: &str) -> bool {
+        self.props.iter().any(|(_, prop)| prop == name)
+            || self
+                .parent
+                .as_deref()
+                .is_some_and(|parent| parent.has_prop_named(name))
     }
 
     pub(crate) fn is_inherent_item(&self, symbol: &str) -> bool {
@@ -2751,6 +2785,7 @@ impl TypeEnv {
             comptime_cache: self.comptime_cache.clone(),
             comptime_evaluator: self.comptime_evaluator,
             inherent_items: Shared::default(),
+            props: Shared::default(),
             active_patterns: Shared::default(),
             binding_surfaces: Shared::default(),
             imported_names: Shared::default(),
@@ -3053,4 +3088,10 @@ mod tests {
         assert!(env.lookup_source("internal.text_builder.builder").is_none());
         assert!(env.lookup_source("internal.text_builder.builder").is_none());
     }
+}
+
+/// 型引数とモジュール修飾を除いた名前で所有者を比べる。
+fn prop_owner_key(owner: &str) -> &str {
+    let base = owner.split('<').next().unwrap_or(owner);
+    base.rsplit(['.', ':']).next().unwrap_or(base)
 }

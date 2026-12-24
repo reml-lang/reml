@@ -1,6 +1,8 @@
 [
   {"input": "calls/calls.reml", "rule": "expressions", "outcome": "accept", "effects": {"marked": ["io"], "scale": []}, "exit": 0, "stdout": ["入力 3", "後段 9", "入力 3", "後段 9", "入力 3", "入力 3"]},
   {"input": "calls/string-methods.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": []},
+  {"input": "core/prop/prop-impure-error.reml", "rule": "traits", "outcome": "reject", "code": "effects.contract.mismatch"},
+  {"input": "core/prop/prop-ok.reml", "rule": "traits", "outcome": "accept", "exit": 50, "stdout": []},
   {"input": "calls/units.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": []},
   {"input": "core/active_patterns/bnf-activepattern-guard-ok.reml", "rule": "patterns", "outcome": "accept"},
   {"input": "core/active_patterns/bnf-activepattern-partial-ok.reml", "rule": "patterns", "outcome": "accept"},

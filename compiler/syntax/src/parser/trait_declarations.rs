@@ -155,17 +155,20 @@ where
         .map_with_span(make_trait_type)
 }
 
-pub(super) fn build_trait_item<'src, T, C, F>(
+pub(super) fn build_trait_item<'src, P, T, C, F>(
+    trait_prop: P,
     trait_associated_type: T,
     trait_associated_const: C,
     trait_function_item: F,
 ) -> impl ChumskyParser<TokenKind, TraitItem, Error = Simple<TokenKind>> + Clone + 'src
 where
+    P: ChumskyParser<TokenKind, TraitItem, Error = Simple<TokenKind>> + Clone + 'src,
     T: ChumskyParser<TokenKind, TraitItem, Error = Simple<TokenKind>> + Clone + 'src,
     C: ChumskyParser<TokenKind, TraitItem, Error = Simple<TokenKind>> + Clone + 'src,
     F: ChumskyParser<TokenKind, TraitItem, Error = Simple<TokenKind>> + Clone + 'src,
 {
     choice((
+        trait_prop,
         trait_associated_type,
         trait_associated_const,
         trait_function_item,

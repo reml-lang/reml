@@ -1,0 +1,10 @@
+struct Rect { width: int }
+
+impl Rect {
+  prop noisy: int {
+    let _ = println("read")
+    self.width
+  }
+}
+
+fn main() -> int = Rect { width: 1 }.noisy

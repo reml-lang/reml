@@ -492,3 +492,40 @@ MVPで列挙する主な型と対応は次のとおりです。これは全型�
 ---
 
 [この分野の適合例と期待値](cases/README.md)から受理・拒否の条件や試験の実行方法を確認できます。
+
+<a name="computed_property"></a>
+
+## 算出プロパティ
+
+`prop` は、値から計算して得る読み取り専用の項目です。本体は `&self` を受け取り、`self` でフィールドやほかの項目を読みます。
+
+```reml
+struct Rect { width: int, height: int }
+
+trait HasArea {
+  prop area: int
+  prop double: int = self.area * 2
+}
+
+impl HasArea for Rect {
+  prop area: int = self.width * self.height
+}
+
+impl Rect {
+  prop half: int { self.width / 2 }
+}
+
+fn main() -> int {
+  let rect = Rect { width: 4, height: 3 }
+  rect.area + rect.double + rect.half
+}
+```
+
+- `rect.area` のように `()` を付けずに参照します。`rect.area()` は `language.prop.called` です。
+- 本体の効果の上限は `!{}` です。入出力、`unsafe`、外への書き込み、効果が分からない呼び出しは拒否します。`panic` しないことや、計算が軽いことは保証しません。
+- 固有の `impl` は、そのモジュールで定義した名前付きの型に書きます。`type alias` のレコードには定義できません。
+- 同じ型で、フィールドやメソッドと同じ名前は使えません（`language.prop.name_conflict`）。
+- `trait` が `prop` で要求した項目は `prop` で、`fn` で要求した項目は `fn` で実装します（`language.prop.kind_mismatch`）。
+- フィールドではないため、値の構築、パターンでの分解、`value.{ ... }` での更新には書けません。
+- 所有権の規則は `fn name(&self) -> T` と同じです。
+

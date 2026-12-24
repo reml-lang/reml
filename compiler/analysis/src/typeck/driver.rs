@@ -54,6 +54,7 @@ use crate::parser::ast::{
 use crate::semantics::{mir, typed};
 use crate::span::Span;
 
+mod props;
 mod algebraic_place;
 mod binding_patterns;
 mod c_structs;
@@ -1730,6 +1731,10 @@ impl TypecheckDriver {
             &mut var_gen,
             &mut violations,
         );
+        for declaration in imported_traits.iter() {
+            props::register_trait(declaration, &mut module_env);
+        }
+        props::register(&module.decls, &mut module_env);
         register_impl_method_decls(
             &module.decls,
             &mut module_env,
@@ -1876,6 +1881,7 @@ impl TypecheckDriver {
             source_imports.source_types,
         ));
         violations.extend(detect_inherent_impl_ownership(module));
+        violations.extend(props::validate(module, &imported_traits));
         violations.extend(detect_unconstrained_impl_generics(module));
         violations.extend(detect_duplicate_impls(module, &module_env));
 
@@ -15131,7 +15137,11 @@ fn bind_pattern_to_env_with_type_inner(
                                 violations.push(TypecheckViolation::record_field_error(
                                     field.key.span,
                                     "type.record.pattern.unknown_field",
-                                    format!("recordにfield `{}` はありません", field.key.name),
+                                    format!(
+                                        "recordにfield `{}` はありません{}",
+                                        field.key.name,
+                                        env.prop_field_hint(&field.key.name)
+                                    ),
                                 ));
                             }
                             var_gen.fresh_type()
@@ -17111,7 +17121,11 @@ fn validate_pattern_against_type(
                     violations.push(TypecheckViolation::record_field_error(
                         field.key.span,
                         "type.record.pattern.unknown_field",
-                        format!("recordにfield `{}` はありません", field.key.name),
+                        format!(
+                            "recordにfield `{}` はありません{}",
+                            field.key.name,
+                            env.prop_field_hint(&field.key.name)
+                        ),
                     ));
                 }
                 if let Some(value) = &field.value {
@@ -27068,6 +27082,12 @@ fn collect_function_effect_facts_for_body(
             let callee_name = match &callee.kind {
                 _ if local_references
                     .is_some_and(|references| references.contains(&callee.span)) => None,
+                // 固有メソッドは、`型.名前` ではなく解決済みの実装の名前で効果を引く。
+                typed::TypedExprKind::Identifier { ident }
+                    if ident.name.starts_with("impl__") && local_names.contains(&ident.name) =>
+                {
+                    Some(ident.name.clone())
+                }
                 typed::TypedExprKind::Identifier { ident }
                     if env
                         .lookup_surface_metadata(&ident.name)

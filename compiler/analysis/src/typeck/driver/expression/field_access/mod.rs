@@ -308,6 +308,12 @@ pub(super) fn infer_with_receiver(
                 Vec::new(),
             );
         }
+        if !static_access
+            && state.env.has_prop_named(&field.name)
+            && super::super::props::is_receiver_prop(&target_ty, &field.name, state)
+        {
+            return super::call::infer_property(expr, target_result, state);
+        }
         let private_zoned_local = field.name == "local"
             && matches!(&target_ty, Type::App { constructor, .. } if constructor.as_str() == "ZonedDateTime")
             && state

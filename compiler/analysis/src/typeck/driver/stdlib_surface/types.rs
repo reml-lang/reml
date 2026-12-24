@@ -765,6 +765,7 @@ fn build_stdlib_trait_declarations() -> Vec<TraitDecl> {
                             }),
                             is_async: false,
                             is_unsafe: false,
+                            is_prop: false,
                             span,
                         }),
                         default_body: None,

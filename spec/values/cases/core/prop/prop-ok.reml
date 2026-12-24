@@ -1,0 +1,21 @@
+struct Rect { width: int, height: int }
+
+trait HasArea {
+  prop area: int
+  prop double: int = self.area * 2
+}
+
+impl HasArea for Rect {
+  prop area: int = self.width * self.height
+}
+
+impl Rect {
+  prop half: int { self.width / 2 }
+}
+
+fn generic<T>(value: T) -> int where T: HasArea = value.area
+
+fn main() -> int {
+  let rect = Rect { width: 4, height: 3 }
+  rect.half + rect.area + rect.double + generic(rect)
+}

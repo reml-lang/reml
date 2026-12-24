@@ -219,6 +219,7 @@ fn make_function_signature(
         effect,
         is_async,
         is_unsafe,
+        is_prop: false,
         span: Span::new(fn_span.start.min(signature_span.start), signature_span.end),
     }
 }
@@ -251,6 +252,7 @@ fn make_method_signature(
         effect,
         is_async,
         is_unsafe,
+        is_prop: false,
         span: Span::new(fn_span.start.min(signature_span.start), signature_span.end),
     };
     (receiver, signature)

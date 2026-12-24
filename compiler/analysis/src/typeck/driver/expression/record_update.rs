@@ -73,7 +73,10 @@ pub(in crate::typeck::driver) fn infer(
                 .push(TypecheckViolation::record_field_error(
                     field.key.span,
                     "type.record.update.unknown_field",
-                    format!("元のレコードにフィールド `{name}` はありません"),
+                    format!(
+                        "元のレコードにフィールド `{name}` はありません{}",
+                        state.env.prop_field_hint(name)
+                    ),
                 ));
             continue;
         };

@@ -203,6 +203,7 @@ fn parameter_default_function(
         effect: None,
         is_async: false,
         is_unsafe: signature.is_unsafe,
+        is_prop: false,
         span,
         attrs: Vec::new(),
     }
@@ -412,6 +413,7 @@ fn default_function_for_impl(
         effect: signature.effect.clone(),
         is_async: signature.is_async,
         is_unsafe: signature.is_unsafe,
+        is_prop: signature.is_prop,
         span: item.span,
         attrs: item.attrs.clone(),
     }

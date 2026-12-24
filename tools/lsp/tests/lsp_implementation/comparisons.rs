@@ -103,6 +103,7 @@ fn trait_query_impl_items_spans_order_and_allocations_match_original() {
                     effect: None,
                     is_async: false,
                     is_unsafe: false,
+                    is_prop: false,
                     span: f.span,
                 },
             })));

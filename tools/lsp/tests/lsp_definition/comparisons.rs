@@ -32,6 +32,7 @@ fn signature(name: &str, offset: u32) -> FunctionSignature {
         effect: None,
         is_async: false,
         is_unsafe: false,
+        is_prop: false,
         span: Span::new(offset, offset + 1),
     }
 }

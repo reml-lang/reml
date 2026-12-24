@@ -29,6 +29,7 @@ pub(super) fn resolve(
     expanded_args: &mut Vec<Expr>,
     typed_args: &mut Vec<Box<TypedExprDraft>>,
     explicit_witness: (Option<Type>, Vec<Type>),
+    member: Option<Box<TypedExprDraft>>,
     state: &mut InferState<'_, '_>,
 ) -> DispatchOutcome {
     let CallSyntax {
@@ -62,7 +63,7 @@ pub(super) fn resolve(
             },
         );
     } else if let Some(receiver) = receiver_method_call.as_ref() {
-        resolve_receiver(expr, callee, receiver, typed_args, &mut outcome, state);
+        resolve_receiver(expr, callee, receiver, typed_args, &mut outcome, member, state);
     } else {
         resolve_qualified(
             expr,
@@ -109,8 +110,17 @@ fn resolve_method(
         context,
     } = state;
     let (_, method_name, method_span) = method_call;
+    // `prop` は `&self` の中からも読むため、参照の受け手は参照先で解決する。
+    let property = env.has_prop_named(method_name);
+    let receiver_type = |ty: Type| {
+        if property {
+            super::super::super::pattern_referent(&ty).clone()
+        } else {
+            ty
+        }
+    };
     if let Some(first_arg) = typed_args.first() {
-        let receiver = solver.substitution().apply(&first_arg.ty);
+        let receiver = receiver_type(solver.substitution().apply(&first_arg.ty));
         if resolve_generic_method(
             &receiver, method_name, *method_span, outcome,
             MethodState { env, solver, violations, context },
@@ -127,7 +137,7 @@ fn resolve_method(
         ..
     } = outcome;
     if let Some(first_arg) = typed_args.first() {
-        let resolved = solver.substitution().apply(&first_arg.ty);
+        let resolved = receiver_type(solver.substitution().apply(&first_arg.ty));
         if let Some(target_label) = impl_target_label_from_type(&resolved) {
             let (candidates, blocked, traits) = resolve_trait_method_by_name(
                 context.trait_method_impls,
@@ -254,6 +264,7 @@ fn resolve_receiver(
     receiver_method_call: &(Expr, String, Span),
     typed_args: &mut Vec<Box<TypedExprDraft>>,
     outcome: &mut DispatchOutcome,
+    member: Option<Box<TypedExprDraft>>,
     state: &mut InferState<'_, '_>,
 ) {
     let (receiver_expr, method_name, method_span) = receiver_method_call;
@@ -262,7 +273,8 @@ fn resolve_receiver(
     }
     // Box the inferred receiver at each link in a method chain so the recursive frames
     // fit on the normal stack even for deep builder chains.
-    let mut receiver_result = infer_expr_boxed(receiver_expr, state);
+    let mut receiver_result =
+        member.unwrap_or_else(|| infer_expr_boxed(receiver_expr, state));
     let resolved = state.solver.substitution().apply(&receiver_result.ty);
     if resolve_generic_method(
         &resolved, method_name, *method_span, outcome,

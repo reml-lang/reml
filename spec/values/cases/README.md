@@ -29,6 +29,8 @@ python3 dev/examples/check_conformance.py --area values
 | [型推論](../type-inference.md) | [bnf-inference-let-generalization-ok](core/type_inference/bnf-inference-let-generalization-ok.reml) | 受理 |
 | [型推論](../type-inference.md) | [bnf-inference-value-restriction-error](core/type_inference/bnf-inference-value-restriction-error.reml) | 拒否 `language.inference.value_restriction` |
 | [型推論](../type-inference.md) | [bnf-fndecl-return-inference-error](core/type_inference/bnf-fndecl-return-inference-error.reml) | 拒否 `language.inference.return_conflict` |
+| [トレイト](../traits.md) | [prop-ok](core/prop/prop-ok.reml) | 受理、終了値 50 |
+| [トレイト](../traits.md) | [prop-impure-error](core/prop/prop-impure-error.reml) | 拒否 `effects.contract.mismatch` |
 
 [旧 ID との対応表](../../../tests/conformance/cases.json)には、値・式・型に移した旧基本例と規則別の入力 176 件を記録しています。表にない例は処理系の回帰確認用です。標準出力や規則上の根拠がない場合は未判定として扱います。
 

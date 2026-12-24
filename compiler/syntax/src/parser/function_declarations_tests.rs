@@ -39,6 +39,7 @@ where
                 effect: signature.effect.clone(),
                 is_async: signature.is_async,
                 is_unsafe: signature.is_unsafe,
+                is_prop: false,
                 span: function_span,
                 attrs: Vec::new(),
             }
@@ -114,6 +115,7 @@ where
                     effect: signature.effect.clone(),
                     is_async: signature.is_async,
                     is_unsafe: signature.is_unsafe,
+                    is_prop: false,
                     span: function_span,
                     attrs: Vec::new(),
                 };

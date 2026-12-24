@@ -2731,6 +2731,7 @@ fn export_trait_parameter_default_functions(
                 effect: None,
                 is_async: false,
                 is_unsafe: function.is_unsafe,
+                is_prop: false,
                 span: function.span,
             };
             let scheme = checked.scheme_id.and_then(|id| typed.schemes.get(id));

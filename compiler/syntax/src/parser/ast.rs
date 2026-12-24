@@ -954,6 +954,9 @@ pub struct FunctionSignature {
     /// Whether the function is marked `unsafe`.
     #[serde(default, skip_serializing_if = "is_false")]
     pub is_unsafe: bool,
+    /// 算出プロパティ `prop` として宣言したか。
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub is_prop: bool,
     /// Span of the entire signature.
     pub span: Span,
 }
@@ -2707,6 +2710,9 @@ pub struct Function {
     /// Whether the function is marked `unsafe`.
     #[serde(default, skip_serializing_if = "is_false")]
     pub is_unsafe: bool,
+    /// 算出プロパティ `prop` として宣言したか。
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub is_prop: bool,
     /// Span of the entire definition.
     pub span: Span,
     /// Attributes attached to the function.

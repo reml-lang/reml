@@ -326,8 +326,10 @@ StructField     ::= Ident ":" Type
 ```ebnf
 TraitDecl       ::= "trait" Ident [GenericParams] [":" TraitRef { "," TraitRef }] [WhereClause] TraitBody
 TraitBody       ::= "{" TraitItem* "}"
-TraitItem       ::= Attrs? (TraitFnItem | AssociatedConstDecl | AssociatedTypeDecl)
+TraitItem       ::= Attrs? (TraitFnItem | TraitPropItem | AssociatedConstDecl | AssociatedTypeDecl)
 TraitFnItem     ::= FnSignature ["=" Expr | Block] [";"]
+TraitPropItem   ::= "prop" Ident ":" Type [PropBody] [";"]
+PropBody        ::= "=" Expr | Block
 AssociatedConstDecl ::= AssociatedValueHead Ident ":" Type ["=" Expr] [";"]
 AssociatedValueHead ::= "const" | "comptime" "let"
 AssociatedTypeDecl ::= "type" Ident [":" TraitRef { "," TraitRef }] ["=" Type] [";"]
@@ -336,7 +338,8 @@ ImplDecl        ::= "impl" [GenericParams] ImplHead [WhereClause] ImplBody
 ImplHead        ::= TraitRef "for" Type | Type
 TraitRef        ::= NamePath [GenericArgs]
 ImplBody        ::= "{" ImplItem* "}"
-ImplItem        ::= Attrs? (["pub"] FnDecl [";"] | ValDecl | AssociatedConstImpl | AssociatedTypeImpl)
+ImplItem        ::= Attrs? (["pub"] FnDecl [";"] | ImplPropItem | ValDecl | AssociatedConstImpl | AssociatedTypeImpl)
+ImplPropItem    ::= ["pub"] "prop" Ident ":" Type PropBody [";"]
 AssociatedConstImpl ::= AssociatedValueHead Ident ":" Type "=" Expr [";"]
 AssociatedTypeImpl ::= "type" Ident "=" Type [";"]
 ```
@@ -350,6 +353,8 @@ traitの項目は、要求する関数、関連定数、関連型です。関数
 `impl TraitRef for Type` はtrait要求を満たす実装、`impl Type` は型の固有実装です。固有implを置けるのは、所有条件を満たす同一moduleのnominal型です。
 
 primitive型、構造型、型aliasに対して同じ形で固有implを許す規則ではありません。`pub fn`を置く場合の可視性は[可視性と `use` が導入するシンボル（名前制約）](../source/modules.md#b2-可視性と-use-が導入するシンボル名前制約)に従います。
+
+**算出プロパティ。** `prop 名前: 型` は、引数のない読み取り専用の値を `trait` と `impl` で宣言します。`prop` はこの位置だけの語で、ほかの場所では通常の名前に使えます。`値.名前` で参照し、`()` は付けません。規則は[算出プロパティ](../values/traits.md#computed_property)を参照してください。
 
 必要な項目の欠落・重複・余分な項目、signatureと型の不一致、implの重複、supertraitや関連型boundは意味検査の対象です。`TraitBody` / `ImplBody` が空を表せても、任意の要求を省略してよいわけではありません。既定項目やmarker traitの条件を含め、[関連項目と上位トレイト](../values/traits.md#関連項目と上位トレイト)の規則に従います。
 

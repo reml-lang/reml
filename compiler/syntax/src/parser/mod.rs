@@ -75,6 +75,7 @@ mod function_bodies;
 mod function_declarations;
 mod identifiers;
 mod impl_declarations;
+mod prop_declarations;
 mod initial_diagnostics;
 mod interpolation_normalize;
 use interpolation_normalize::{
@@ -1418,7 +1419,16 @@ fn module_parser<'src>(
         trait_declarations::build_trait_type_raw(ident, trait_assoc_bounds, trait_assoc_default);
     let trait_associated_type =
         trait_declarations::build_trait_type(&attr_list, trait_associated_type_raw);
+    let trait_prop = prop_declarations::build_trait_prop(
+        &attr_list,
+        source,
+        ident,
+        &type_parser,
+        &expr,
+        &block_body_parser,
+    );
     let trait_item = trait_declarations::build_trait_item(
+        trait_prop,
         trait_associated_type,
         trait_associated_const,
         trait_function_item,
@@ -1441,8 +1451,18 @@ fn module_parser<'src>(
             &attr_list,
             &impl_comptime,
         ));
+    let impl_prop = prop_declarations::build_impl_prop(
+        &attr_list,
+        &visibility,
+        source,
+        ident,
+        &type_parser,
+        &expr,
+        &block_body_parser,
+    );
+    let impl_function = impl_prop.or(function.clone()).boxed();
     let impl_item = impl_declarations::build_impl_item(
-        &function,
+        &impl_function,
         &impl_const,
         &type_decl,
         &let_decl,

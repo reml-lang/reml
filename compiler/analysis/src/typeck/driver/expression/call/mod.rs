@@ -25,7 +25,8 @@ mod parameters;
 mod signature;
 mod syntax;
 
-pub(super) use dispatch::inherent_receiver_symbol;
+pub(in crate::typeck::driver) use dispatch::inherent_receiver_symbol;
+use super::super::typed;
 
 const CALLBACK_BIND: super::super::StdApiId =
     super::super::StdApiId::from_canonical_path(reml_mir::c_scalar::C_CALLBACK_BIND);
@@ -37,7 +38,7 @@ pub(in crate::typeck::driver) fn infer(
     expected: Option<&Type>,
     state: &mut InferState<'_, '_>,
 ) -> TypedExprDraft {
-    infer_call(expr, false, None, None, expected, state)
+    infer_call(expr, false, None, None, expected, None, state)
 }
 
 pub(super) fn infer_with_pipe(
@@ -46,7 +47,7 @@ pub(super) fn infer_with_pipe(
     backward: Option<(&Expr, Span)>,
     state: &mut InferState<'_, '_>,
 ) -> TypedExprDraft {
-    infer_call(expr, from_pipe, backward, None, None, state)
+    infer_call(expr, from_pipe, backward, None, None, None, state)
 }
 
 /// 型を確認済みの受け手を標準の格納操作の第1引数に渡す。
@@ -66,6 +67,7 @@ pub(super) fn infer_storage_call(
         false,
         None,
         Some(Box::new(receiver)),
+        None,
         None,
         state,
     )
@@ -99,6 +101,55 @@ pub(super) fn infer_into_iter_call(
         None,
         Some(Box::new(receiver)),
         None,
+        None,
+        state,
+    )
+}
+
+/// `prop` は `()` を付けずに参照し、メソッドは `()` を付けて呼ぶ。
+fn check_property_use(
+    callee: &Expr,
+    call: Option<&typed::QualifiedCall>,
+    is_member_access: bool,
+    state: &mut InferState<'_, '_>,
+) {
+    let property = call.and_then(|call| {
+        let method = matches!(
+            call.kind,
+            typed::QualifiedCallKind::TypeMethod | typed::QualifiedCallKind::TraitMethod
+        );
+        let (owner, name) = (call.owner.as_deref()?, call.name.as_deref()?);
+        (method && state.env.is_prop(owner, name)).then(|| name.to_owned())
+    });
+    match property {
+        Some(name) if !is_member_access => state.violations.push(TypecheckViolation::property(
+            callee.span(),
+            "language.prop.called",
+            format!("`{name}` は算出プロパティです。`()` を付けずに `値.{name}` と書いてください。"),
+        )),
+        None if is_member_access => state.violations.push(TypecheckViolation::property(
+            callee.span(),
+            "language.prop.unresolved",
+            "この値の型では、算出プロパティを一つに決められません。".to_owned(),
+        )),
+        _ => {}
+    }
+}
+
+/// `value.name` を、受け手を推論し直さずに引数なしのメソッド呼び出しとして扱う。
+pub(super) fn infer_property(
+    access: &Expr,
+    receiver: TypedExprDraft,
+    state: &mut InferState<'_, '_>,
+) -> TypedExprDraft {
+    let call = Expr::call(access.clone(), Vec::new(), access.span);
+    infer_call(
+        &call,
+        false,
+        None,
+        None,
+        None,
+        Some(Box::new(receiver)),
         state,
     )
 }
@@ -109,6 +160,7 @@ fn infer_call(
     backward: Option<(&Expr, Span)>,
     receiver: Option<Box<TypedExprDraft>>,
     expected: Option<&Type>,
+    mut member: Option<Box<TypedExprDraft>>,
     state: &mut InferState<'_, '_>,
 ) -> TypedExprDraft {
     let ExprKind::Call { callee, args } = &expr.kind else {
@@ -218,13 +270,18 @@ fn infer_call(
         .as_ref()
         .or(receiver_method_call.as_ref())
         .map(|(value, _, _)| value.clone());
+    let is_member_access = member.is_some();
     let mut receiver = receiver;
     let mut implicit_receiver = None;
     let early_dispatch = receiver_expr.map(|receiver_expr| {
         let mut receiver_args = Vec::new();
         let mut typed_receiver = Vec::new();
         if method_call.is_some() {
-            typed_receiver.push(super::super::infer_expr_boxed(&receiver_expr, state));
+            typed_receiver.push(
+                member
+                    .take()
+                    .unwrap_or_else(|| super::super::infer_expr_boxed(&receiver_expr, state)),
+            );
             receiver_args.push(receiver_expr.clone());
         }
         let outcome = dispatch::resolve(
@@ -239,6 +296,7 @@ fn infer_call(
             &mut receiver_args,
             &mut typed_receiver,
             (None, Vec::new()),
+            member.take(),
             state,
         );
         if let Some(typed_receiver) = typed_receiver.pop() {
@@ -428,9 +486,13 @@ fn infer_call(
             &mut expanded_args,
             &mut typed_args,
             explicit_witness,
+            None,
             state,
         )
     });
+    if !trait_resolution_failed {
+        check_property_use(callee, qualified_call.as_ref(), is_member_access, state);
+    }
     let callee_expr = desugared_callee.as_ref().unwrap_or(callee);
     let signature::CallSignature {
         mut callee_result,

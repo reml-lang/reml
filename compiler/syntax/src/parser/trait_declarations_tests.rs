@@ -388,7 +388,9 @@ fn fixture_current<'src>(
     let trait_associated_type_raw =
         build_trait_type_raw(ident, trait_assoc_bounds, trait_assoc_default);
     let trait_associated_type = build_trait_type(&attr_list, trait_associated_type_raw);
+    // 旧い解析器との比較には算出プロパティを含めない。
     let trait_item = build_trait_item(
+        chumsky::primitive::filter(|_: &TokenKind| false).map(|_| unreachable!()),
         trait_associated_type,
         trait_associated_const,
         trait_function_item,
@@ -592,6 +594,7 @@ fn trait_ast_preserves_fields_and_lists_supertraits_before_where_bounds() {
         effect: None,
         is_async: true,
         is_unsafe: true,
+        is_prop: false,
         span,
     };
     let function_parts = ((vec![], signature), Some(Expr::identifier(name.clone())));

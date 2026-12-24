@@ -19,7 +19,7 @@ pub(super) fn infer_print(
     };
     let formatted = Expr::call(callee("std.text.format"), args.to_vec(), span);
     let print = Expr::call(callee("std.io.print"), vec![formatted], span);
-    super::infer_call(&print, false, None, None, None, state)
+    super::infer_call(&print, false, None, None, None, None, state)
 }
 pub(super) fn infer(expr: &Expr, args: &[Expr], state: &mut InferState<'_, '_>) -> TypedExprDraft {
     if args.is_empty() {
