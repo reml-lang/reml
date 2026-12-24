@@ -1899,6 +1899,7 @@ impl TypecheckDriver {
         violations.extend(props::validate(module, &imported_traits));
         violations.extend(detect_unconstrained_impl_generics(module));
         violations.extend(detect_duplicate_impls(module, &module_env));
+        violations.extend(detect_duplicate_inherent_methods(module, &module_env));
 
         let mut local_references = HashMap::new();
         let mut local_value_sources = HashMap::new();
@@ -23968,6 +23969,48 @@ fn detect_orphan_impls(
         }
     }
     violations
+}
+
+/// 固有の `impl` は分けて書けるため、同じ型の同じ名前を全体で調べる。
+fn detect_duplicate_inherent_methods(module: &Module, env: &TypeEnv) -> Vec<TypecheckViolation> {
+    let mut seen = HashSet::new();
+    let mut duplicates = Vec::new();
+    for decl in &module.decls {
+        let DeclKind::Impl(impl_decl) = &decl.kind else {
+            continue;
+        };
+        if impl_decl.trait_ref.is_some() {
+            continue;
+        }
+        for item in &impl_decl.items {
+            // `prop` の重複は `language.prop.name_conflict` で報告する。
+            let name = match item {
+                ImplItem::Function(function) if !function.is_prop => &function.name,
+                ImplItem::Decl(item) => match &item.kind {
+                    DeclKind::Fn { signature } => &signature.name,
+                    _ => continue,
+                },
+                _ => continue,
+            };
+            // 特殊化した型ごとの定義は別の記号になる。型の解決の指摘は呼び出し元が別に出す。
+            let symbol = impl_method_function_name(
+                None,
+                &impl_decl.target,
+                &impl_decl.generics,
+                &name.name,
+                env,
+                &mut Vec::new(),
+            );
+            if !seen.insert(symbol) {
+                duplicates.push(TypecheckViolation::inherent_method_duplicate(
+                    name.span,
+                    &impl_decl.target.render(),
+                    &name.name,
+                ));
+            }
+        }
+    }
+    duplicates
 }
 
 /// Detects duplicate implementations.

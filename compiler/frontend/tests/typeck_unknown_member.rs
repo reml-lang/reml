@@ -59,3 +59,22 @@ fn unknown_names_after_a_type_name_are_rejected() {
         );
     }
 }
+
+#[test]
+fn duplicate_inherent_methods_are_rejected() {
+    let code = "language.impl.method_duplicate";
+    for source in [
+        "struct R { a: int }\nimpl R {\n  fn x(&self) -> int = 1\n  fn x(&self) -> int = 2\n}\n",
+        "struct R { a: int }\nimpl R { fn make() -> int = 1 }\nimpl R { fn make() -> int = 2 }\n",
+    ] {
+        assert_eq!(
+            codes(source).iter().filter(|found| *found == &code).count(),
+            1,
+            "{source}: {:?}",
+            codes(source)
+        );
+    }
+    let distinct = "type H<T> = | H(T)\nimpl H<int> { fn get(&self) -> int = 1 }\nimpl H<string> { fn get(&self) -> int = 2 }\n";
+    assert!(!codes(distinct).contains(&code), "{:?}", codes(distinct));
+}
+

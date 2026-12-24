@@ -33,6 +33,7 @@ python3 dev/examples/check_conformance.py --area values
 | [式と評価](../expressions.md) | [main-result-err](core/runtime/main-result-err.reml) | 受理、終了値 1 |
 | [式と評価](../expressions.md) | [unknown-member-error](core/runtime/unknown-member-error.reml) | 拒否 `language.scope.unresolved_ident` |
 | [トレイト](../traits.md) | [split-impl-ok](core/runtime/split-impl-ok.reml) | 受理、終了値 16 |
+| [トレイト](../traits.md) | [inherent-method-duplicate-error](core/runtime/inherent-method-duplicate-error.reml) | 拒否 `language.impl.method_duplicate` |
 | [トレイト](../traits.md) | [prop-ok](core/prop/prop-ok.reml) | 受理、終了値 50 |
 | [トレイト](../traits.md) | [prop-impure-error](core/prop/prop-impure-error.reml) | 拒否 `effects.contract.mismatch` |
 
