@@ -13,18 +13,17 @@ fn initial() -> Model = {
 
 fn update(m: Model, msg: Msg) -> Model =
   match msg with
-  | .Edit(id, text) -> { ..m, rows: [for note in m.rows ->
-      if note.id == id then { ..note, text: text } else note] }
-  | .Remove(id) -> { ..m, rows: [for note in m.rows -> when note.id != id then note] }
-  | .Add -> {
-      ..m,
+  | .Edit(id, text) -> m.{ rows: [for note in m.rows ->
+      if note.id == id then note.{ text: text } else note] }
+  | .Remove(id) -> m.{ rows: [for note in m.rows -> when note.id != id then note] }
+  | .Add -> m.{
       rows: [{ id: m.next, text: "" }, for note in m.rows -> note], next: m.next + 1
     }
-  | .Filter -> { ..m, filled: !m.filled }
+  | .Filter -> m.{ filled: !m.filled }
   | .Rotate -> {
       if len(m.rows) < 2 then return m
       let first = m.rows[0]
-      { ..m, rows: [for note in m.rows -> when note.id != first.id then note, first] }
+      m.{ rows: [for note in m.rows -> when note.id != first.id then note, first] }
     }
 
 fn row(note: Note) -> View<Msg> {

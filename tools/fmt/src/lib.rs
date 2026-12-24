@@ -287,7 +287,7 @@ fn format_selected_token_gaps(
     let mut previous = None;
     let mut follows_write_modifier = false;
     let mut follows_inclusive_range = false;
-    let mut follows_spread = false;
+    let mut in_use_stmt = false;
     let mut import_brace_depth = 0usize;
     let mut type_owners = paths
         .iter()
@@ -339,6 +339,13 @@ fn format_selected_token_gaps(
         while let Some(span) = type_owners.next_if(|span| (span.start as usize) < cursor) {
             type_owner_end = type_owner_end.max(span.end as usize);
         }
+        if import_brace_depth == 0 && (gap.contains('\n') || previous == Some(TokenKind::Semicolon))
+        {
+            in_use_stmt = false;
+        }
+        if token.kind == TokenKind::KeywordUse {
+            in_use_stmt = true;
+        }
         let compact_import_gap = import_brace_depth > 0
             && (previous == Some(TokenKind::LBrace) || token.kind == TokenKind::RBrace)
             && gap.bytes().all(|byte| matches!(byte, b' ' | b'\t'));
@@ -358,8 +365,6 @@ fn format_selected_token_gaps(
         {
             // 区切りを詰めると、可変借用が `write` 型への読み取り借用に変わり得る。
             output.push(' ');
-        } else if follows_spread && gap.bytes().all(|byte| matches!(byte, b' ' | b'\t')) {
-            // `{..base` の `..` は範囲演算子ではないので、元の値を離さない。
         } else if !compact_import_gap {
             let previous_operator = if follows_inclusive_range {
                 Some(TokenKind::DotDot)
@@ -371,7 +376,7 @@ fn format_selected_token_gaps(
         after_group = outer_item && token.kind == TokenKind::RBracket;
         output.push_str(&source[start..end]);
         cursor = end;
-        if token.kind == TokenKind::LBrace && previous == Some(TokenKind::Dot) {
+        if token.kind == TokenKind::LBrace && previous == Some(TokenKind::Dot) && in_use_stmt {
             import_brace_depth += 1;
         } else if token.kind == TokenKind::RBrace && import_brace_depth > 0 {
             import_brace_depth -= 1;
@@ -379,7 +384,6 @@ fn format_selected_token_gaps(
         follows_write_modifier = previous == Some(TokenKind::Ampersand)
             && token.kind == TokenKind::Identifier
             && &source[start..end] == "write";
-        follows_spread = token.kind == TokenKind::DotDot && previous == Some(TokenKind::LBrace);
         follows_inclusive_range =
             previous == Some(TokenKind::DotDot) && token.kind == TokenKind::Assign;
         previous = Some(token.kind);
@@ -716,12 +720,17 @@ fn main() -> int {
     }
 
     #[test]
-    fn record_update_keeps_the_base_next_to_the_spread() {
-        let source = "fn f(p: Point) -> Point = {  .. p , x:1 }\n";
+    fn record_update_formats_dot_brace_without_compacting_fields() {
+        let source = "use std.collections.{list.{empty}}\nfn f(p: Point) -> Point = p . { x:1, y:2 }\n";
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved, "{outcome:?}");
         assert!(
-            outcome.formatted.contains("{ ..p, x: 1 }"),
+            outcome.formatted.contains("use std.collections.{list.{empty}}"),
+            "{}",
+            outcome.formatted
+        );
+        assert!(
+            outcome.formatted.contains("p.{ x: 1, y: 2 }"),
             "{}",
             outcome.formatted
         );

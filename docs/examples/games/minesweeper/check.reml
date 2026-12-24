@@ -34,7 +34,7 @@ fn main() -> int {
   assert(mines == 10)
 
   // 同じ初手から、地雷を開く場合と安全なマスだけを開く場合を試す。
-  let lost = press({ ..first, cursor: target }, .Open)
+  let lost = press(first.{ cursor: target }, .Open)
   assert(lost.phase == Phase.Lost)
   assert(List.len(press(lost, .Open).opened) == 0)
   let _ = println("地雷 {mines} 個　地雷を開くと終了")
@@ -42,7 +42,7 @@ fn main() -> int {
   var m = press(press(first, .Left), .Flag)
   for i in 0..64 {
     if m.phase == Phase.Playing && m.clues[i] >= 0 {
-      m = press({ ..m, cursor: i }, .Open)
+      m = press(m.{ cursor: i }, .Open)
     }
   }
   let n = List.len(m.opened)

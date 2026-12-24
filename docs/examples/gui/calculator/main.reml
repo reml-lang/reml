@@ -21,7 +21,7 @@ fn enter(m: Model, digit: string) -> Model {
   if Str.len(text) >= 12 then return m
   if digit == "." && Str.contains(text, ".") then return m
   let display = if text == "0" && digit != "." then digit else "{text}{digit}"
-  { ..m, display: display, fresh: false }
+  m.{ display: display, fresh: false }
 }
 
 // 次の演算子を押した時点で、保留していた計算を済ませる。
@@ -29,16 +29,16 @@ fn calculate(m: Model, next: string) -> Model {
   if m.fresh && m.op != "" {
     // 右の数を入力する前なら、演算子だけを訂正できる。
     if next == "" then return m
-    return { ..m, op: next }
+    return m.{ op: next }
   }
 
   let text =
     if Str.ends_with(m.display, ".") then "{m.display}0" else m.display
   let right = match Convert.parse_finite_float(text) with
     | Ok(n) -> n
-    | Err(_) -> return { ..m, error: "数値を読み取れません" }
+    | Err(_) -> return m.{ error: "数値を読み取れません" }
   if m.op == "÷" && right == 0.0 then
-    return { ..m, error: "0 では割れません" }
+    return m.{ error: "0 では割れません" }
   let value = match m.op with
     | "+" -> m.left + right
     | "−" -> m.left - right
@@ -46,7 +46,7 @@ fn calculate(m: Model, next: string) -> Model {
     | "÷" -> m.left / right
     | _ -> right
   if !Math.is_finite(value) then
-    return { ..m, error: "計算範囲を超えました" }
+    return m.{ error: "計算範囲を超えました" }
   {
     display: Convert.format_float(value), left: value, op: next,
     fresh: true, error: ""

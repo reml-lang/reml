@@ -25,7 +25,7 @@ fn render(s: &write AudioSession) -> Result<int, AudioError> {
   try let b = Dsp.read(s, source, 2, 127)
   if Dsp.frames(b) != 2 || Dsp.peak(b, Dsp.peak(a)) != 0.5 then return Ok(1)
   if Result.is_ok(Dsp.read(s, source, 0, 4097)) then return Ok(2)
-  if Result.is_ok(Dsp.clip(s, { ..input, samples: [0.5] })) then return Ok(3)
+  if Result.is_ok(Dsp.clip(s, input.{ samples: [0.5] })) then return Ok(3)
   try Sound.release(s, source)
   let clock = Dsp.start(1.0)
   match Dsp.process(clock, a, attenuate) with

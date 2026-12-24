@@ -32,11 +32,11 @@ pub fn process<S>(p: Processor<S>, block: Block, apply: (S, Block) -> Output<S>)
   let result = apply(p.state, block)
   if len(result.samples) != len(block.samples) then return None
   let next = start(result.state, block.start + count)
-  Some({ next, block: { ..block, samples: result.samples } })
+  Some({ next, block: block.{ samples: result.samples } })
 }
 
 pub fn gain(block: Block, scale: float) -> Block =
-  { ..block, samples: [for value in block.samples -> value * scale] }
+  block.{ samples: [for value in block.samples -> value * scale] }
 
 pub fn fade_in(block: Block, length: int) -> Block {
   if length <= 0 || block.channels <= 0 then return block
@@ -45,7 +45,7 @@ pub fn fade_in(block: Block, length: int) -> Block {
     if frame >= length then block.samples[i]
     else block.samples[i] * (frame as float) / (length as float)
   }]
-  { ..block, samples }
+  block.{ samples }
 }
 
 // 先に全区間の最大値を求めてから、すべての区間に同じ倍率を使う。

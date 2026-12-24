@@ -46,7 +46,7 @@ fn update(m: Model, input: Game.Input<Action>,
   if m.phase != Phase.Playing {
     if Game.pressed(input, Action.Start) {
       let ready = initial()
-      return { ..ready, phase: Phase.Playing }
+      return ready.{ phase: Phase.Playing }
     }
     return m
   }
@@ -57,13 +57,13 @@ fn update(m: Model, input: Game.Input<Action>,
   // 横に進んで隣の行に抜ける場合も壁に当たる。
   if next < 0 || next >= 192 || (direction == -1 && head % 16 == 0) ||
       (direction == 1 && head % 16 == 15) then
-    return { ..m, phase: Phase.Lost }
+    return m.{ phase: Phase.Lost }
 
   // 食べないときは、同じ一歩で空く尾のマスに進める。
   let eats = next == m.food
   let keep = List.len(m.body) - (if eats then 0 else 1)
   let rest = [for i in 0..keep -> m.body[i]]
-  if occupied(rest, next) then return { ..m, phase: Phase.Lost }
+  if occupied(rest, next) then return m.{ phase: Phase.Lost }
   let body = [next, for part in rest -> part]
   let food = if eats then next_food(body) else m.food
   { body, direction, food,

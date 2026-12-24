@@ -36,7 +36,7 @@ pub fn branch(input: Signal) -> Input =
 
 pub fn envelope(input: Signal, shape: Shape) -> Signal {
   let gain = node(input.owner, 1, len(input.nodes), fixed(shape.level))
-  add(input, { ..gain, first: shape.attack, second: shape.release_at, third: shape.end_at })
+  add(input, gain.{ first: shape.attack, second: shape.release_at, third: shape.end_at })
 }
 
 pub fn gain(input: Signal, scale: float) -> Signal =
@@ -54,12 +54,12 @@ pub fn pan(input: Signal, position: Position) -> Signal =
 // 過去の分岐点と現在の信号を重ねる。別のグラフの分岐点は準備時に拒否する。
 pub fn mix(input: Signal, other: Input) -> Signal {
   let merge = node(other.owner, 6, len(input.nodes), fixed(0.0))
-  add(input, { ..merge, other: other.index })
+  add(input, merge.{ other: other.index })
 }
 
 pub fn taps(input: Signal, every: int, count: int, decay: float, alternate: bool = false) -> Signal {
   let delay = node(input.owner, 7, len(input.nodes), fixed(decay))
-  add(input, { ..delay, first: every, second: count, third: if alternate then 1 else 0 })
+  add(input, delay.{ first: every, second: count, third: if alternate then 1 else 0 })
 }
 
 pub fn output(input: Signal, frames: int) -> Graph =
@@ -143,7 +143,7 @@ fn operation(target: Control) -> int =
 pub fn controlled(input: Signal, target: Control) -> Signal {
   let owner = if target.key <= 0 || target.smoothing < 0 then 0 else target.owner
   let n = node(owner, operation(target), len(input.nodes), target.param)
-  add(input, { ..n, key: target.key })
+  add(input, n.{ key: target.key })
 }
 
 pub fn ramp(s: &write AudioSession, voice: &AudioVoice, target: Control, to: float, duration: RampLength)

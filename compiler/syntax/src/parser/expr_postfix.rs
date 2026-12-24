@@ -3,7 +3,7 @@
 use super::token_driver::continuation_token;
 use super::{
     range_to_span, span_union, CutParserExt, Expr, ExprKind, Ident, Literal, LiteralKind, Param,
-    Pattern, PatternKind, Span, Stmt, StmtKind, TokenKind,
+    Pattern, PatternKind, RecordField, Span, Stmt, StmtKind, TokenKind,
 };
 use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
@@ -14,6 +14,7 @@ enum Postfix {
     Field { name: Ident, static_access: bool },
     TupleIndex(u32, Span),
     Index(Expr, Span),
+    RecordUpdate(Vec<RecordField>, Span),
 }
 
 fn invalid_call_placeholder(
@@ -147,10 +148,11 @@ where
         .map_with_span(|index, span: Range<usize>| Postfix::Index(index, range_to_span(span)))
 }
 
-fn build_postfix_suffix<'src, C, X, T, F>(
+fn build_postfix_suffix<'src, C, X, T, U, F>(
     call_args: C,
     index_access: X,
     tuple_index: T,
+    record_update: U,
     field_ident: F,
     line_starts: &'src [usize],
 ) -> impl ChumskyParser<TokenKind, Postfix, Error = Simple<TokenKind>> + Clone + 'src
@@ -158,6 +160,7 @@ where
     C: ChumskyParser<TokenKind, (Vec<Expr>, Span), Error = Simple<TokenKind>> + Clone + 'src,
     X: ChumskyParser<TokenKind, Postfix, Error = Simple<TokenKind>> + Clone + 'src,
     T: ChumskyParser<TokenKind, Postfix, Error = Simple<TokenKind>> + Clone + 'src,
+    U: ChumskyParser<TokenKind, Postfix, Error = Simple<TokenKind>> + Clone + 'src,
     F: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Clone + 'src,
 {
     let separator = choice((
@@ -168,6 +171,7 @@ where
         call_args.map(|(args, span)| Postfix::Call(args, span)),
         index_access,
         tuple_index,
+        record_update,
         separator
             .then(field_ident)
             .map(|(static_access, name)| Postfix::Field {
@@ -203,6 +207,16 @@ fn fold_postfix(acc: Expr, postfix: Postfix) -> Expr {
         }
         Postfix::TupleIndex(index, span) => fold_tuple_index(acc, index, span),
         Postfix::Index(index, span) => fold_index(acc, index, span),
+        Postfix::RecordUpdate(fields, span) => {
+            let combined = span_union(acc.span(), span);
+            Expr {
+                span: combined,
+                kind: ExprKind::RecordUpdate {
+                    target: Box::new(acc),
+                    fields,
+                },
+            }
+        }
     }
 }
 
@@ -340,6 +354,31 @@ where
     E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
     A: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
 {
+    let no_record_update = empty().try_map(|_, span| Err(Simple::custom(span, "")));
+    build_postfix_with_record_update(
+        source,
+        ident_for_expr,
+        expr,
+        atom,
+        &no_record_update,
+        line_starts,
+    )
+}
+
+pub(super) fn build_postfix_with_record_update<'src, I, E, A, R>(
+    source: &'src str,
+    ident_for_expr: I,
+    expr: &E,
+    atom: &A,
+    record_update_fields: &R,
+    line_starts: &'src [usize],
+) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
+where
+    I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
+    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
+    A: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
+    R: ChumskyParser<TokenKind, Vec<RecordField>, Error = Simple<TokenKind>> + Clone + 'src,
+{
     let named_call_arg = build_named_call_argument(ident_for_expr, expr);
 
     let call_args = build_call_arguments(named_call_arg, expr, line_starts);
@@ -349,10 +388,17 @@ where
 
     let index_access = build_index_access(expr, line_starts);
 
+    let record_update = just(TokenKind::Dot)
+        .ignore_then(record_update_fields.clone())
+        .map_with_span(|fields, span: Range<usize>| {
+            Postfix::RecordUpdate(fields, range_to_span(span))
+        });
+
     let postfix = build_postfix_suffix(
         call_args,
         index_access,
         tuple_index,
+        record_update,
         field_ident,
         line_starts,
     );

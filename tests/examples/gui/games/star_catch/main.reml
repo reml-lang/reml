@@ -21,13 +21,13 @@ fn update(m: Model, input: Game.Input<Action>, display: Display<Model>) -> Model
   if !m.playing {
     if Game.pressed(input, Action.Start) {
       let ready = initial()
-      return { ..ready, playing: true }
+      return ready.{ playing: true }
     }
     return m
   }
   let basket = move_basket(m.basket, input)
   let y = m.y + (if m.score < 5 then 2 else 3)
-  if y < 216 then return { ..m, basket: basket, y: y }
+  if y < 216 then return m.{ basket: basket, y: y }
 
   // 星の中心がかごの高さに達した更新で、一度だけ判定する。
   let caught = basket <= m.x && m.x < basket + 64

@@ -237,6 +237,16 @@ fn before_fold_postfix(base: Expr, postfixes: Vec<Postfix>) -> Expr {
                     },
                 }
             }
+            Postfix::RecordUpdate(fields, span) => {
+                let combined = span_union(acc.span(), span);
+                Expr {
+                    span: combined,
+                    kind: ExprKind::RecordUpdate {
+                        target: Box::new(acc),
+                        fields,
+                    },
+                }
+            }
         })
 }
 
@@ -506,14 +516,19 @@ fn recursive_postfix_expressions_match_legacy_on_fixed_stack_and_in_benchmarks()
 }
 
 #[test]
-fn record_update_uses_a_spread_and_with_is_not_a_postfix() {
+fn record_update_uses_dot_brace_and_rejects_legacy_forms() {
     for (source, accepted) in [
-        ("fn f() = { ..p, x: 1 }", true),
-        ("fn f() = { ..make(), x, y: 2, }", true),
-        ("fn f() = { ..p, x: 1 }.x", true),
-        ("fn f() = { let q = { ..p, x: 1 }; q }", true),
+        ("fn f() = p.{ x: 1 }", true),
+        ("fn f() = make().{ x, y: 2, }", true),
+        ("fn f() = p.{ x: 1 }.x", true),
+        ("fn f() = p.{ x: 1 }.{ y: 2 }", true),
+        ("fn f() = p\n  .{ x: 1 }", true),
+        ("fn f() = { let q = p.{ x: 1 }; q }", true),
+        ("fn f() = (try get()).{ x: 1 }", true),
         ("fn f() = run() <| |x| { x }", true),
         ("fn f() = run() <| || { 1 }", true),
+        ("fn f() = p.{}", false),
+        ("fn f() = { ..p, x: 1 }", false),
         ("fn f() = { ..p }", false),
         ("fn f() = { x: 1, ..p }", false),
         ("fn f() = p with { x: 1 }", false),

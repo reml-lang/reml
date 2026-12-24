@@ -389,9 +389,9 @@ fn destructuring_keeps_shared_slot_types_monomorphic() {
 #[test]
 fn record_update_and_record_match_survive_formatting() {
     for source in [
-        "fn main()->int{let x=40;let a={x:0,y:1};let b={ ..a, x,y:2, };b.x+b.y}",
+        "fn main()->int{let x=40;let a={x:0,y:1};let b=a.{ x,y:2, };b.x+b.y}",
         "fn main()->int{let x=42;match { ..{x:0}, x } with | {x: value} -> value}",
-        "fn main()->int{let original={x:0,y:2};var current=original;current={ ..current, x:40, }; current.x+original.x+current.y}",
+        "fn main()->int{let original={x:0,y:2};var current=original;current=current.{ x:40, }; current.x+original.x+current.y}",
         "fn main() -> int = match { ..{x: 0}, x: 42 } with | {x: value} as whole when value > 0 -> whole.x | _ -> 0",
         "fn main() -> int = (match {x: 42} with | {x: _, ..} -> 42)",
     ] {
@@ -416,7 +416,7 @@ fn record_update_rejects_invalid_fields_and_hidden_representation() {
         ("fn main() { let x = 1; { ..{x: 0}, x, x: 2 } }", "type.record.update.duplicate_field"),
         ("fn main() { let x = true; { ..{x: 0}, x } }", "type.mismatch"),
         (
-            "fn main() { let nanos = 0; { ..std.time.duration.from_millis(1), nanos } }",
+            "fn main() { let nanos = 0; std.time.duration.from_millis(1).{ nanos } }",
             "type.record.update.not_record",
         ),
         (
@@ -424,7 +424,7 @@ fn record_update_rejects_invalid_fields_and_hidden_representation() {
             "type.record.update.not_record",
         ),
         (
-            "type Wrapped = new {x: int}\nfn update(value: Wrapped) -> Wrapped = { ..value, x: 0 }",
+            "type Wrapped = new {x: int}\nfn update(value: Wrapped) -> Wrapped = value.{ x: 0 }",
             "type.record.update.not_record",
         ),
         (

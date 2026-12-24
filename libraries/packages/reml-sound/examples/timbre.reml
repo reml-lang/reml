@@ -31,7 +31,7 @@ fn shift(p: Graph.Param, key: string) -> Graph.Param {
   let direction = if key == "a" then -1.0 else if key == "d" then 1.0 else 0.0
   let x = p.value + direction * p.step
   let value = if x < p.low then p.low else if x > p.high then p.high else x
-  { ..p, value }
+  p.{ value }
 }
 
 fn drive(s: &write AudioSession, win: &Window, events: &EventStream<GuiEvent>,
@@ -41,7 +41,7 @@ fn drive(s: &write AudioSession, win: &Window, events: &EventStream<GuiEvent>,
   var p = pan.param
   var dirty = true
   loop {
-    let tone = sound({ ..pan, param: p })
+    let tone = sound(pan.{ param: p })
     try let now = Sound.next_frame(s)
     try let voice = Graph.play(s, tone, now.index)
     var sent = 0

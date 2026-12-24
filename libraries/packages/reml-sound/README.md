@@ -7,7 +7,7 @@
 ```reml
 let at = Sound.frame(63)
 let pan = -0.5
-let options = { ..Sound.cue(at), pan, gain: 0.75 }
+let options = Sound.cue(at).{ pan, gain: 0.75 }
 try let voice = Sound.play(session, clip, options)
 ```
 
@@ -16,7 +16,7 @@ try let voice = Sound.play(session, clip, options)
 ## セッションを使う範囲
 
 ```reml
-let format = { ..Sound.stereo(), rate: 44100, voices: 4 }
+let format = Sound.stereo().{ rate: 44100, voices: 4 }
 let result = Sound.with_offline(format) <| |s| {
   try Sound.render_wav(s, Sound.frames(64))
   Sound.next_frame(s)

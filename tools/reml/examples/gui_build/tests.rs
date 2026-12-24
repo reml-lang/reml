@@ -245,8 +245,8 @@ fn scoped_audio_sessions() -> Result<()> {
     let probe = r#"
 // 試験ビルドの末尾だけに追加する。
 pub fn check_cleanup() -> int {
-  let bad = { ..mono(), voices: 0 }
-  let wrong = { ..mono(), rate: 1 }
+  let bad = mono().{ voices: 0 }
+  let wrong = mono().{ rate: 1 }
   match offline(bad) with
   | Ok(_) -> 1
   | Err(first) -> match offline(wrong) with
@@ -793,7 +793,7 @@ fn editable_rows() -> Result<()> {
     let incoming = try Low.receive(events, 1000)
     if incoming.kind == GuiMessageKind.Empty then panic("操作が届かない {steps}")
     let event: GuiMessage = if steps == 0 && incoming.kind == GuiMessageKind.Activated then
-      { ..incoming, kind: GuiMessageKind.Edited, code: 4, characters: "変更" }
+      incoming.{ kind: GuiMessageKind.Edited, code: 4, characters: "変更" }
       else incoming"#,
         )
         .replace(

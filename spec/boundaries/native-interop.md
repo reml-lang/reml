@@ -141,7 +141,7 @@ pub struct Reading {
 
 fn corrected_value() -> u32 {
   let original = Reading { value: 40, kind: 1 }
-  let corrected = { ..original, value: 42 }
+  let corrected = original.{ value: 42 }
   match corrected with | { value, .. } -> value
 }
 ```

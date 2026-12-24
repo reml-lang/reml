@@ -26,7 +26,7 @@ fn update(m: Model, input: Game.Input<Action>, display: Display<Model>) -> Model
     }
   }
   if m.shots == 5 then return m
-  { ..m, x: (m.x + 2 + m.shots) % 369 }
+  m.{ x: (m.x + 2 + m.shots) % 369 }
 }
 
 fn draw(canvas: &write Canvas, m: Model) -> Result<(), GuiError> {

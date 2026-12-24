@@ -2,6 +2,6 @@ fn main() -> int {
   let original = { x: 0, y: 2 }
   var current = original
   let x = 40
-  current = { ..current, x }
+  current = current.{ x }
   if original.x == 0 then current.x + current.y else 0
 }

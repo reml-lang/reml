@@ -9,8 +9,8 @@ fn insert(tree: Tree, key: int) -> Tree =
   | .Empty -> .Node { value: key }
   | .Node(node) ->
     match compare(key, node.value) {
-    | .Less -> .Node({ ..node, left: insert(node.left, key) })
-    | .Greater -> .Node({ ..node, right: insert(node.right, key) })
+    | .Less -> .Node(node.{ left: insert(node.left, key) })
+    | .Greater -> .Node(node.{ right: insert(node.right, key) })
     | .Equal -> tree
     }
 

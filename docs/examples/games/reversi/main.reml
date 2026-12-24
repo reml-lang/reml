@@ -91,7 +91,7 @@ fn update(m: Model, input: Game.Input<Action>,
   if m.turn == 0 then return m
   if Game.pressed(input, Action.Place) then return place(m)
   let cursor = move_cursor(m.cursor, input)
-  { ..m, cursor: cursor }
+  m.{ cursor: cursor }
 }
 
 fn count(board: List<int>, stone: int) -> int {

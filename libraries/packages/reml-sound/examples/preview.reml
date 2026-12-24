@@ -11,7 +11,7 @@ fn listen(session: &write AudioSession, wav: bytes) -> Result<(), AudioError> {
   try let clip = Sound.decode(session, wav)
   try Sound.connect_output(session)
   try let now = Sound.next_frame(session)
-  let options = { ..Sound.cue(now), gain: 0.25 }
+  let options = Sound.cue(now).{ gain: 0.25 }
   try Sound.play(session, clip, options)
   Sound.wait_output(session, Sound.frames(96000))
 }

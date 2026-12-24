@@ -17,12 +17,12 @@ fn main() -> int {
   assert(points(180) == 2 && points(188) == 2)
   assert(points(208) == 1 && points(209) == 0)
   let zero = initial()
-  let seen = { ..zero, x: 188 }
-  var m = shoot({ ..zero, x: 190 }, seen)
+  let seen = zero.{ x: 188 }
+  var m = shoot(zero.{ x: 190 }, seen)
   show(m)
   assert(shoot(m, seen).shots == 1)
   for x in [120, 160, 184, 204] {
-    m = shoot(m, { ..m, x: x })
+    m = shoot(m, m.{ x: x })
     show(m)
   }
   assert(m.x == 204)

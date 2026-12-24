@@ -1753,9 +1753,9 @@ fn mark(name: string, value: int) -> int {
 }
 fn main() -> int {
   let pan = 4
-  let changed = { ..base(), z: mark("先", 9), pan, a: mark("後", 2) }
+  let changed = base().{ z: mark("先", 9), pan, a: mark("後", 2) }
   assert(changed.a == 2 && changed.z == 9 && changed.pan == pan)
-  assert(({ ..changed, pan }).pan == ({ ..changed, pan: pan }).pan)
+  assert(changed.{ pan }.pan == changed.{ pan: pan }.pan)
   let twice = actions(2, false)
   assert(len(twice) == 3 && twice[2] == Action.Duck(.Music))
   assert(twice[0] == twice[1])

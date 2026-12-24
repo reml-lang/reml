@@ -7,7 +7,7 @@ struct Reading {
 fn main() -> i64 {
   let value = Reading { a: 2, value: 42, z: 9 }
   let layout = std.interop.c.struct.repr_c(value)
-  let observed = { ..layout, size: layout.align }
+  let observed = layout.{ size: layout.align }
   match (std.interop.c.struct.validate_layout(value, layout),
          std.interop.c.struct.validate_layout(value, observed)) with
     | (Ok(_), Err(_)) ->

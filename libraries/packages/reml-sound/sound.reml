@@ -148,7 +148,7 @@ pub fn close(session: AudioSession) -> Result<(), AudioError> =
 pub fn stereo() -> AudioFormat =
   { rate: 48000, channels: 2, voices: 32, buses: 2, clips: 16 }
 
-pub fn mono() -> AudioFormat = { ..stereo(), channels: 1 }
+pub fn mono() -> AudioFormat = stereo().{ channels: 1 }
 
 pub type SessionError = InvalidFormat | Open(AudioError) | Body(AudioError)
   | Close(AudioError) | Both(AudioError, AudioError)
@@ -398,7 +398,7 @@ pub fn bus<K>(layout: Buses<K>, key: K) -> Result<Bus<K>, BusError> {
   Err(.UnknownBus)
 }
 
-pub fn on_bus<K>(options: Cue, bus: Bus<K>) -> Cue = { ..options, bus: bus.index }
+pub fn on_bus<K>(options: Cue, bus: Bus<K>) -> Cue = options.{ bus: bus.index }
 
 pub fn layer<A, K>(key: A, clip: Clip, bus: Bus<K>, exit_fade: FrameCount) -> Loop<A> =
   looping(key, clip, bus.index, exit_fade)

@@ -52,7 +52,7 @@ fn load(s: &write AudioSession, instrument: Instrument) -> Result<Loaded, AudioE
 fn schedule(s: &write AudioSession, sound: Loaded, hit: Hit) -> Result<int, AudioError> =
   match sound with
   | .Source(clip, gain, pan) -> {
-      let cue = { ..Sound.cue(Sound.frame(hit.at)), gain, pan }
+      let cue = Sound.cue(Sound.frame(hit.at)).{ gain, pan }
       try let voice = Sound.play(s, clip, cue)
       try Sound.stop(s, voice, Sound.frame(hit.stop))
       Ok(hit.stop)
@@ -136,7 +136,7 @@ fn render(s: &write AudioSession, music: Song, destination: Option<string>, trac
 }
 
 fn audio_format(song: Song) -> AudioFormat =
-  { ..Sound.stereo(), rate: song.rate, voices: 256, clips: len(song.lines) }
+  Sound.stereo().{ rate: song.rate, voices: 256, clips: len(song.lines) }
 
 pub fn play(song: Song, trace: (bool, int) -> () = |on, at| ()) -> Result<Report, Sound.SessionError> =
   Sound.with_output(audio_format(song)) <| |s| { render(s, song, None, trace) }

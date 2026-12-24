@@ -495,7 +495,7 @@ fn packaged_c_structs_keep_one_declaration_and_its_layout_order() {
     fs::write(
         root.join("provider.reml"),
         "module provider\npub struct Reading { z: u8, value: u32, a: u8 }\n\
-         pub fn change(value: Reading) -> Reading = { ..value, value: 42 }",
+         pub fn change(value: Reading) -> Reading = value.{ value: 42 }",
     )
     .unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))

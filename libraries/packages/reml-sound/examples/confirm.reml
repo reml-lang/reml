@@ -21,12 +21,12 @@ fn update(m: Model, msg: Msg) -> Player.Change<Model, Msg> =
       if m.busy then return { model: m, command: .Idle }
       let command = Player.play(m.clip, gain: 0.25, length: Sound.frames(3600),
         on_end: Msg.Finished, on_cancel: Msg.Cancelled, on_error: failed)
-      { model: { ..m, count: m.count + 1, busy: true }, command }
+      { model: m.{ count: m.count + 1, busy: true }, command }
     }
   | .Cancel -> { model: m, command: .Cancel }
-  | .Finished -> { model: { ..m, busy: false, status: "完了" }, command: .Idle }
-  | .Cancelled -> { model: { ..m, busy: false, status: "取消" }, command: .Idle }
-  | .Failed(code) -> { model: { ..m, busy: false, status: code }, command: .Idle }
+  | .Finished -> { model: m.{ busy: false, status: "完了" }, command: .Idle }
+  | .Cancelled -> { model: m.{ busy: false, status: "取消" }, command: .Idle }
+  | .Failed(code) -> { model: m.{ busy: false, status: code }, command: .Idle }
 
 fn view(m: Model) -> View<Msg> = Column([
   Text("確定した回数は {m.count} 回です  {m.status}"),

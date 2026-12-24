@@ -909,7 +909,7 @@ fn module_parser<'src>(
         );
 
         let record_literal = expr_collections::build_record_literal(&record_literal_fields);
-        let record_update = expr_collections::build_record_update(
+        let record_update_fields = expr_collections::build_record_update_fields(
             &pattern_for_lambda_param,
             &type_parser_for_expr,
             &expr,
@@ -1050,7 +1050,6 @@ fn module_parser<'src>(
         let test_parser_expr = expr_test_parser::build_test_parser(source, lower_ident, &expr);
 
         let special_atoms = choice((
-            record_update,
             inline_asm_expr,
             llvm_ir_expr,
             test_parser_expr,
@@ -1092,11 +1091,12 @@ fn module_parser<'src>(
 
         let atom = choice((special_atoms, control_atoms, value_atoms)).boxed();
         // ヘッダーは後置式まで解析し、`as` を型変換に取り込まず束縛名へつなぐ。
-        let grouped_with_call = expr_postfix::build_postfix(
+        let grouped_with_call = expr_postfix::build_postfix_with_record_update(
             source,
             ident_for_expr,
             &expr,
             &qualified_record_literal.clone().or(atom.clone()).boxed(),
+            &record_update_fields,
             statement_line_starts,
         );
         let grouped_with_expr =
@@ -1107,11 +1107,12 @@ fn module_parser<'src>(
             expr_match::build_match_arm_start(lower_ident, &pattern_for_expr, statement_line_starts)
                 .boxed();
         let build_pipe_expr = |atom| {
-            let call = expr_postfix::build_postfix(
+            let call = expr_postfix::build_postfix_with_record_update(
                 source,
                 ident_for_expr,
                 &expr,
                 &atom,
+                &record_update_fields,
                 statement_line_starts,
             );
             let unary = expr_unary::build_unary(&call);

@@ -20,13 +20,12 @@ fn sparse_layers_resolve() -> bool {
     feature_guard: None,
   }
   let empty_features: Set<string> = Set.empty_set()
-  let manifest = {
-    ..empty,
+  let manifest = empty.{
     trailing_comma: Some(TrailingCommaMode.Arrays),
     feature_guard: Some(Set.insert(empty_features, "json5")),
   }
-  let env = { ..empty, number: Some(NumberCompatibility.AllowLeadingPlus) }
-  let cli = { ..empty, duplicate_key: Some(DuplicateKeyPolicy.Error), feature_guard: Some(empty_features) }
+  let env = empty.{ number: Some(NumberCompatibility.AllowLeadingPlus) }
+  let cli = empty.{ duplicate_key: Some(DuplicateKeyPolicy.Error), feature_guard: Some(empty_features) }
   let resolved = Config.resolve_compat({
     format: ConfigFormat.Toml,
     stage: StageId.Stable,

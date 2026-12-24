@@ -27,8 +27,7 @@ fn fit_line(points: List<Point>, initial: Line, rate: float, steps: int) -> Opti
   for _ in 0..steps {
     // 両方の勾配を同じ直線から求めてから更新する。
     let (slope_sum, intercept_sum) = gradient_sums(points, line)
-    line = {
-      ..line,
+    line = line.{
       slope: line.slope - step * slope_sum,
       intercept: line.intercept - step * intercept_sum,
     }

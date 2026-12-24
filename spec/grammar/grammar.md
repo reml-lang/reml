@@ -622,6 +622,7 @@ TryExpr         ::= "try" Block | "try" UnaryExpr
 PostfixExpr     ::= Primary { PostfixOp }
 PostfixOp       ::= "." MemberIdent
                   | "." IntLiteral
+                  | "." "{" UpdateField { "," UpdateField } [","] "}"
                   | "[" Expr "]"
                   | "(" Args? ")"
 MemberIdent     ::= Ident | "match"
@@ -634,7 +635,6 @@ Primary         ::= Literal
                   | "(" Expr ")"
                   | TupleLiteral
                   | RecordLiteral
-                  | RecordUpdate
                   | TypedRecordLiteral
                   | ArrayLiteral
                   | Lambda
@@ -663,7 +663,6 @@ TypedRecordLiteral ::= UpperIdent RecordLiteral
                      | Ident "." { MemberIdent "." } UpperIdent RecordLiteral
                      | ContextualConstructor RecordLiteral
 FieldInit       ::= Ident [ ":" Expr ]
-RecordUpdate    ::= "{" ".." Expr "," UpdateField { "," UpdateField } [","] "}"
 UpdateField     ::= Ident [":" Expr]
 ArrayLiteral    ::= "[" [ListItem { "," ListItem } [","]] "]"
                   | "[" [Expr { "," Expr } ","] "*" "]"
@@ -711,7 +710,7 @@ ListItem        ::= "when" Expr "then" ListItem
 | `()` | 単位値です。[リテラル & 字句要素](#7-リテラル--字句要素)の `UnitLiteral` で定義します |
 | `(expr)` / `TupleLiteral` | 前者は括弧付きの式、後者は2要素以上のtupleです。末尾コンマを付けても `(expr,)` は許可しません |
 | `RecordLiteral` / `TypedRecordLiteral` | fieldの値を `name: expr`、既存の同名束縛を使う省略形を `name` と書きます。型名を前置する場合は、その定義とfieldの契約へ照合します |
-| `RecordUpdate` | 先頭の `..` に元の式を書き、続けて一つ以上の `name: expr` または `name` を指定します。`name` は `name: name` と同じです。指定した既存フィールドを置き換えた新しい値を作ります |
+| `RecordUpdate` | 後置の `.{` の内側に一つ以上の `name: expr` または `name` を指定します。`name` は `name: name` と同じです。指定した既存フィールドを置き換えた新しい値を作ります。前置の `try` / `!` / `-` より強く結合するため、対象がそれらの式のときは `(try get()).{ a: 0 }` のように括弧を付けます |
 | `ArrayLiteral` | 0要素以上です。要素型を揃えます。生成節を含むときは `List` になります。末尾の単独の `*` は `Buffer` を指定し、各要素には通常の式だけを許します |
 
 `ListItem` の最初の2形式を[生成節](../values/expressions.md#list-items)と呼びます。生成節は要素の位置だけに書けます。`for` の反復元に続く `->` は生成節を導き、`do` や本体ブロックは通常の `ForExpr` を導きます。内側の `match` のガードとアームはその式の一部です。

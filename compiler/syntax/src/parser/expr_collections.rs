@@ -274,13 +274,13 @@ where
         .then_ignore(just(TokenKind::RBrace))
 }
 
-/// `{ ..base, field: value }`。元の値を先に評価し、指定した項目だけを置き換える。
-pub(super) fn build_record_update<'src, P, T, E, I>(
+/// `.{ field: value }` の波括弧部分。項目は一つ以上、省略形と末尾コンマを許す。
+pub(super) fn build_record_update_fields<'src, P, T, E, I>(
     pattern_for_lambda_param: &P,
     type_parser_for_expr: &T,
     expr: &E,
     ident: I,
-) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
+) -> impl ChumskyParser<TokenKind, Vec<RecordField>, Error = Simple<TokenKind>> + Clone + 'src
 where
     P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
     T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
@@ -290,23 +290,14 @@ where
     let field = build_record_field(pattern_for_lambda_param, type_parser_for_expr, expr, ident);
 
     just(TokenKind::LBrace)
-        .ignore_then(just(TokenKind::DotDot))
-        .ignore_then(expr.clone())
-        .then_ignore(just(TokenKind::Comma))
-        .then(
+        .ignore_then(
             field
                 .separated_by(just(TokenKind::Comma))
                 .at_least(1)
-                .allow_trailing(),
+                .allow_trailing()
+                .cut(),
         )
-        .then_ignore(just(TokenKind::RBrace))
-        .map_with_span(|(target, fields), span: Range<usize>| Expr {
-            span: range_to_span(span),
-            kind: ExprKind::RecordUpdate {
-                target: Box::new(target),
-                fields,
-            },
-        })
+        .then_ignore(just(TokenKind::RBrace).cut())
 }
 
 pub(super) fn build_record_literal<'src, F>(

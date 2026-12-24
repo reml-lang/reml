@@ -7,7 +7,7 @@ fn record_update_shorthand_rename_preserves_field_keys() {
     use crate::lsp::session::DocumentStore;
 
     let uri = "file:///workspace/update.reml";
-    let source = "fn main() -> int { let pan = 3; let a = { pan, gain: 5 }; ({ ..a, pan }).pan }";
+    let source = "fn main() -> int { let pan = 3; let a = { pan, gain: 5 }; a.{ pan }.pan }";
     let mut documents = DocumentStore::new();
     documents.apply_did_open(
         serde_json::from_value(json!({
