@@ -38,7 +38,7 @@ export PATH="$PWD/tools/reml/target/debug:$PATH"
 `-c` に短いプログラムを渡します。`mir` は、型検査を終えた中間表現を読み取って実行する方式です。
 
 ```bash
-reml run --engine mir -c 'fn main() -> Int { let _ = println("hello"); 0 }'
+reml run --engine mir -c 'fn main() -> int { let _ = println("hello"); 0 }'
 ```
 
 `hello` と表示されれば成功です。次は[設定ファイルを読む例](../examples/parsing/settings_file/README.md)を実行します。

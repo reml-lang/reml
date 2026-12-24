@@ -38,7 +38,7 @@ These commands assume Cargo's default output directories. In a new terminal, ret
 Pass a short program to `-c`. The `mir` engine interprets the intermediate representation after type checking.
 
 ```bash
-reml run --engine mir -c 'fn main() -> Int { let _ = println("hello"); 0 }'
+reml run --engine mir -c 'fn main() -> int { let _ = println("hello"); 0 }'
 ```
 
 You should see `hello`. Next, try [reading a configuration file](../examples/parsing/settings_file/README.md). The output shows the theme, font size, and wrapping settings with their types in Japanese.

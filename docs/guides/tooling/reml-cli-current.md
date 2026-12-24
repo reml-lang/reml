@@ -9,7 +9,7 @@ Follow [Getting started](../../site/getting-started.md) to set up `reml`. Run th
 Pass a short program with `-c` or `--code`. In Bash, Zsh, and PowerShell, enclose the entire program in single quotes.
 
 ```sh
-reml run --engine mir -c 'fn main() -> Int { let _ = println("hello"); 0 }'
+reml run --engine mir -c 'fn main() -> int { let _ = println("hello"); 0 }'
 ```
 
 Arguments after `--` go to the program. Avoid putting secrets on the command line because your shell may record them in its history. Diagnostics identify inline input as `<command-line>`.

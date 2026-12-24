@@ -11,7 +11,7 @@
 短いプログラムは `-c` または `--code` で渡せます。Bash、Zsh、PowerShell では、コード全体を一重引用符で囲みます。
 
 ```sh
-reml run --engine mir -c 'fn main() -> Int { let _ = println("hello"); 0 }'
+reml run --engine mir -c 'fn main() -> int { let _ = println("hello"); 0 }'
 ```
 
 `--` より後の引数はプログラムに渡ります。コマンドラインはシェルの履歴などに残るため、秘密情報を直接書かないでください。診断ではこの入力を `<command-line>` と表示します。

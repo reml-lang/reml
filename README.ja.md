@@ -17,7 +17,7 @@ cargo build --locked --manifest-path compiler/frontend/Cargo.toml --bin reml_fro
 cargo build --locked --manifest-path tools/reml/Cargo.toml --bin reml
 export REML_FRONTEND="$PWD/compiler/frontend/target/debug/reml_frontend"
 export PATH="$PWD/tools/reml/target/debug:$PATH"
-reml run --engine mir -c 'fn main() -> Int { let _ = println("hello"); 0 }'
+reml run --engine mir -c 'fn main() -> int { let _ = println("hello"); 0 }'
 ```
 
 `hello` と表示され、終了値が 0 なら成功です。`CARGO_TARGET_DIR` を共通の出力先にしている場合、二つの実行ファイルはその下の `debug/` にあります。

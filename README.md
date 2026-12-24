@@ -17,7 +17,7 @@ cargo build --locked --manifest-path compiler/frontend/Cargo.toml --bin reml_fro
 cargo build --locked --manifest-path tools/reml/Cargo.toml --bin reml
 export REML_FRONTEND="$PWD/compiler/frontend/target/debug/reml_frontend"
 export PATH="$PWD/tools/reml/target/debug:$PATH"
-reml run --engine mir -c 'fn main() -> Int { let _ = println("hello"); 0 }'
+reml run --engine mir -c 'fn main() -> int { let _ = println("hello"); 0 }'
 ```
 
 The program should print `hello` and exit with status 0. If you set a shared `CARGO_TARGET_DIR`, both binaries are in its `debug/` directory.

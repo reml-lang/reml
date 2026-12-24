@@ -41,7 +41,7 @@ export REML_CLI="$work/bin/reml"
 export REML_FRONTEND="$work/bin/reml_frontend" REML_BACKEND="$work/bin/reml_backend"
 export REML_RUNTIME_PATH="$work/lib/libreml_runtime_native.a"
 export REML_RUST_RUNTIME_PATH="$work/lib/libreml_runtime_rust.a"
-"$REML_CLI" run --engine mir -c 'fn main() -> Int { 0 }'
+"$REML_CLI" run --engine mir -c 'fn main() -> int { 0 }'
 ```
 
 [配布検査](../../../tests/distribution/README.md)で CLI とデバッガを起動し、[比較試験](../../xtask/mlir/README.md)の5例それぞれで3条件が期待値と一致し、保存した結果の再判定にも成功することを確認する。最後の AOT 試験は通常の試験から除外されるので、実行件数が1件であることも確認する。
