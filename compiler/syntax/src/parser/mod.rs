@@ -1013,7 +1013,8 @@ fn module_parser<'src>(
 
         let unsafe_expr = expr_blocks::build_unsafe_expr(&attr_list, &block_expr);
 
-        let effect_block_expr = expr_effect_blocks::build_effect_block(source, &block_expr);
+        let effect_block_expr =
+            expr_effect_blocks::build_effect_expr(source, ident, &block_expr, &expr);
 
         let match_expr =
             expr_match::build_match(lower_ident, &pattern_for_expr, &expr, syntax_recovery);

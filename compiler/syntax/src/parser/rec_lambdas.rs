@@ -99,7 +99,7 @@ fn walk_expr(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
         ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. } => walk_expr(body, diagnostics),
         ExprKind::Block {
             statements, defers, ..

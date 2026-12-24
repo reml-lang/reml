@@ -893,7 +893,7 @@ fn prune_expr(
         | ExprKind::Unsafe { body }
         | ExprKind::Loop { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. } => prune_expr(body, env, errors, provenance),
         ExprKind::Call { callee, args } => {
             prune_expr(callee, env, errors, provenance);

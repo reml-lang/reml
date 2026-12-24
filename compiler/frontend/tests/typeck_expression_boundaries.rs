@@ -52,6 +52,7 @@ fn rec_effect_and_set_keep_types_diagnostics_and_artifacts() {
         ),
         (
             ExprKind::EffectBlock {
+                tags: Vec::new(),
                 body: Box::new(reference("value")),
             },
             true,

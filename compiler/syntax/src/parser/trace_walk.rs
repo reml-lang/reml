@@ -193,7 +193,7 @@ fn record_expr_trace_events(expr: &Expr, events: &mut Vec<ParserTraceEvent>) {
         | ExprKind::Loop { body: target }
         | ExprKind::Unsafe { body: target }
         | ExprKind::Defer { body: target }
-        | ExprKind::EffectBlock { body: target }
+        | ExprKind::EffectBlock { body: target, .. }
         | ExprKind::Async { body: target, .. } => {
             record_expr_trace_events(target, events);
         }

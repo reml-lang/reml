@@ -582,7 +582,7 @@ fn qualify_trait_item_references(
         | ExprKind::AsCast { expr: body, .. }
         | ExprKind::Propagate { expr: body, .. }
         | ExprKind::Loop { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. }
         | ExprKind::Await { expr: body }
         | ExprKind::Yield { expr: body }

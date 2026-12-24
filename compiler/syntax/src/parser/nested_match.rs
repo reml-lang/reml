@@ -198,7 +198,7 @@ fn normalize_expr_nested_match_arms(expr: &mut Expr, source: &mut MatchSource<'_
         | ExprKind::Loop { body: value }
         | ExprKind::Unsafe { body: value }
         | ExprKind::Defer { body: value }
-        | ExprKind::EffectBlock { body: value }
+        | ExprKind::EffectBlock { body: value, .. }
         | ExprKind::Async { body: value, .. }
         | ExprKind::Unary { expr: value, .. }
         | ExprKind::AsCast { expr: value, .. }

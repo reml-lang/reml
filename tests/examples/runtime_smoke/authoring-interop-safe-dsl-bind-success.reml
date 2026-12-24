@@ -2,17 +2,16 @@ module Runtime.Smoke.AuthoringInteropSafeDslBindSuccess
 
 use std.interop.c.dsl as ffi
 
-fn main() -> int =
-  effect {ffi, unsafe} {
-    match ffi.bind_library("./runtime/native/build/libreml_ffi_test_fixture.dylib") with
-    | Err(_) -> 1
-    | Ok(library) -> {
-        let signature = ffi.fn_sig([ffi.double], ffi.double, false)
-        match ffi.ffi_library.bind_fn(library, "reml_ffi_test_sentinel", signature) with
-        | Err(_) -> 2
-        | Ok(native_fn) ->
-            match native_fn(5.0) with
-            | Err(_) -> 3
-            | Ok(value) -> if value == 32.0 then 0 else 4
-      }
-  }
+fn main() -> int {
+  match ffi.bind_library("./runtime/native/build/libreml_ffi_test_fixture.dylib") with
+  | Err(_) -> 1
+  | Ok(library) -> {
+      let signature = ffi.fn_sig([ffi.double], ffi.double, false)
+      match ffi.ffi_library.bind_fn(library, "reml_ffi_test_sentinel", signature) with
+      | Err(_) -> 2
+      | Ok(native_fn) ->
+          match native_fn(5.0) with
+          | Err(_) -> 3
+          | Ok(value) -> if value == 32.0 then 0 else 4
+    }
+}

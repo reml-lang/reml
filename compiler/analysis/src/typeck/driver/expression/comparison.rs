@@ -713,7 +713,7 @@ pub(in crate::typeck::driver) fn specialize_value_references(
         }
         | Loop { body: target }
         | Lambda { body: target, .. }
-        | EffectBlock { body: target }
+        | EffectBlock { body: target, .. }
         | Async { body: target, .. }
         | Unsafe { body: target } => visit(target),
         PerformCall { call } => visit(&mut call.argument),

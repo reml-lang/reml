@@ -1,0 +1,13 @@
+fn double(value: int) -> int = value + value
+
+fn main() -> int !{io} {
+  var count = 0
+  let base = effect {} double(10) + 1
+  effect {write} {
+    count += base
+  }
+  effect {io} {
+    let _ = println("checked")
+  }
+  count * 2
+}

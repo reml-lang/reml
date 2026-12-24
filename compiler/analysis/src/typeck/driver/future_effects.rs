@@ -497,7 +497,7 @@ impl<'a> FunctionValues<'a> {
             ExprKind::Block { tail, .. } => tail
                 .as_deref()
                 .map_or_else(FutureEffectRow::default, |tail| self.value(tail, state)),
-            ExprKind::EffectBlock { body }
+            ExprKind::EffectBlock { body, .. }
             | ExprKind::Unsafe { body }
             | ExprKind::Rec { target: body, .. } => self.value(body, state),
             ExprKind::Return { value } => value
@@ -833,7 +833,8 @@ impl<'a> Analysis<'a> {
         indices: &HashMap<String, usize>,
         call_rows: &[BTreeSet<String>],
         unresolved: &[bool],
-    ) -> Vec<FutureSummary> {
+        ranges: &[(usize, usize)],
+    ) -> (Vec<FutureSummary>, HashSet<usize>) {
         let state = Rows {
             indices,
             summaries: &self.summaries,
@@ -843,14 +844,30 @@ impl<'a> Analysis<'a> {
             returned_callables: self.returned_callables,
             local_argument: None,
         };
-        for (context, facts) in self.contexts.iter().zip(facts) {
+        for (context, facts) in self.contexts.iter().zip(facts.iter_mut()) {
             for (site, row) in context.invoked(facts, &state) {
                 for effect in &row.effects {
                     facts.record_effect(effect, site);
                 }
             }
         }
-        self.summaries
+        // `effect {…}` の範囲は、それを含む関数の値の流れを使って待機の効果を解決する。
+        let mut unproved = HashSet::new();
+        for &(index, function) in ranges {
+            let Some(context) = self.contexts.get(function) else {
+                unproved.insert(index);
+                continue;
+            };
+            for (site, row) in context.invoked(&facts[index], &state) {
+                if row.unresolved || row.depends_on_parameters() {
+                    unproved.insert(index);
+                }
+                for effect in &row.effects {
+                    facts[index].record_effect(effect, site);
+                }
+            }
+        }
+        (self.summaries, unproved)
     }
 }
 

@@ -465,7 +465,7 @@ fn visit_expr(
             visit!(end);
         }
         ExprKind::Loop { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body } => visit!(body),

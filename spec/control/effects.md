@@ -122,6 +122,29 @@ fn main() -> i64 !{io} {
 - `@no_panic` はpanic不在を要求する。未知の呼出し先を安全と仮定せず、不在を証明できない場合も拒否する。現行の主な診断は `effects.contract.no_panic` である。
 - 純粋性の契約 `@pure` や、Capability/Stageの条件は、それぞれの境界で検査する。禁止条件をすべて一つの診断へまとめない。
 
+<a name="effect_limit_expression"></a>
+
+**効果の上限を指定する式。** 関数の中の一部だけに上限を付ける場合は、`effect {タグ} 式` または `effect {タグ} { ... }` と書きます。署名と型の注釈は `!{...}`、式とブロックは `effect {...}` です。
+
+```reml
+fn main() -> int !{io} {
+  let total = effect {} 20 + 22
+  effect {io} {
+    let _ = println("合計を確かめました")
+  }
+  total
+}
+```
+
+- 範囲で起きる効果と呼び出し先が公開する効果が、タグの集合に含まれない場合は `effects.contract.mismatch` です。呼び先の効果を確定できない場合は `effects.contract.unproven` です。
+- 外側の関数の上限は変わりません。範囲に書いたタグが関数の注釈より広くても、実際に起きた効果は関数の上限で検査します。
+- `var` の更新は範囲を基準にします。範囲の中で宣言した `var` は自由に更新でき、外側の `var` の更新には `write` が必要です。
+- 範囲の中の `handle` が捕捉した操作は数えません。外側の `handle` が捕捉する操作は数えます。
+- クロージャや Future は、作るだけでは数えません。範囲の中で呼ぶ、または `await` する場合に数えます。
+- 値はそのまま式の値になり、`return`、`break`、`try` は範囲を通り抜けます。
+
+配列の添字や除算は `panic` に数えず、文字列の連結も制限しません。`effect {}` は、panic しないことやメモリを確保しないことの保証ではありません。
+
 **DSLの効果境界。** [DSL エクスポートの効果境界](../boundaries/dsl.md#dsl_export_effects)は、`@dsl_export` の潜在効果が `allows_effects` の部分集合であることを要求し、省略時の許可集合を空とする。
 
 そこで定める違反は `E1303`、ExecutionGraphのnode callableの潜在効果との不一致は `E1304` である。

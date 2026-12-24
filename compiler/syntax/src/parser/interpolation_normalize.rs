@@ -134,7 +134,7 @@ fn normalize_expr_string_interpolation(expr: &mut Expr, diagnostics: &mut Interp
         | ExprKind::Loop { body: value }
         | ExprKind::Unsafe { body: value }
         | ExprKind::Defer { body: value }
-        | ExprKind::EffectBlock { body: value }
+        | ExprKind::EffectBlock { body: value, .. }
         | ExprKind::Async { body: value, .. }
         | ExprKind::Await { expr: value }
         | ExprKind::Yield { expr: value }

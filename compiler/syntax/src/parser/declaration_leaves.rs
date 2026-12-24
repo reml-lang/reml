@@ -82,9 +82,10 @@ pub(super) fn reject_mut_effect(
     }
 }
 
-pub(super) fn build_effect_annotation<'src, P>(
+/// `{ タグ, ... }` を読む。効果注釈と `effect {…}` で同じ規則を使う。
+pub(super) fn build_effect_tag_list<'src, P>(
     ident: P,
-) -> impl ChumskyParser<TokenKind, EffectAnnotation, Error = Simple<TokenKind>> + Clone + 'src
+) -> impl ChumskyParser<TokenKind, Vec<Ident>, Error = Simple<TokenKind>> + Clone + 'src
 where
     P: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
 {
@@ -108,16 +109,25 @@ where
             head
         })
         .try_map(reject_mut_effect);
+    delimited_with_cut(
+        TokenKind::LBrace,
+        tag.cut()
+            .separated_by(just(TokenKind::Comma))
+            .allow_trailing()
+            .or_not()
+            .map(|tags| tags.unwrap_or_default()),
+        TokenKind::RBrace,
+    )
+}
+
+pub(super) fn build_effect_annotation<'src, P>(
+    ident: P,
+) -> impl ChumskyParser<TokenKind, EffectAnnotation, Error = Simple<TokenKind>> + Clone + 'src
+where
+    P: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
+{
     just(TokenKind::Not)
-        .ignore_then(delimited_with_cut(
-            TokenKind::LBrace,
-            tag.cut()
-                .separated_by(just(TokenKind::Comma))
-                .allow_trailing()
-                .or_not()
-                .map(|tags| tags.unwrap_or_default()),
-            TokenKind::RBrace,
-        ))
+        .ignore_then(build_effect_tag_list(ident))
         .map_with_span(|tags, span: Range<usize>| EffectAnnotation {
             tags,
             span: range_to_span(span),

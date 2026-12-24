@@ -103,7 +103,7 @@ fn seal_match_coverage_in_expr(
             }
         }
         typed::TypedExprKind::Lambda { body, .. }
-        | typed::TypedExprKind::EffectBlock { body }
+        | typed::TypedExprKind::EffectBlock { body, .. }
         | typed::TypedExprKind::Async { body, .. }
         | typed::TypedExprKind::Unsafe { body } => {
             seal_match_coverage_in_expr(body, owner, ordinal)?;

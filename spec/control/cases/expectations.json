@@ -7,6 +7,8 @@
   {"input": "buffer/buffer-iteration-conflict.reml", "rule": "bindings-and-ownership", "outcome": "accept"},
   {"input": "core/effect_handlers/bnf-handleexpr-missing-with.reml", "rule": "effects", "outcome": "reject", "code": "effects.handler.missing_with"},
   {"input": "core/effects/bnf-attr-pure-perform-error.reml", "rule": "effects", "outcome": "reject", "code": "effects.purity.violated", "experimental_effects": true},
+  {"input": "core/effects/effect-limit-exceeded-error.reml", "rule": "effects", "outcome": "reject", "code": "effects.contract.mismatch"},
+  {"input": "core/effects/effect-limit-ok.reml", "rule": "effects", "outcome": "accept", "exit": 42, "stdout": ["checked"]},
   {"input": "core/let_binding/bnf-valdecl-let-simple-ok.reml", "rule": "bindings-and-ownership", "outcome": "accept"},
   {"input": "matrix/S1-1-B4a-E04-var-reassign.reml", "rule": "bindings-and-ownership", "outcome": "accept"},
   {"input": "matrix/S1-1-B8-E01-conductor-basic.reml", "rule": "suspended-computation", "outcome": "accept"},

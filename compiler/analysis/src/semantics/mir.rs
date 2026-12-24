@@ -3212,7 +3212,7 @@ impl MirExprBuilder {
                 target: self.lower_expr(target),
                 handler: lower_handler_decl(handler, self),
             },
-            typed::TypedExprKind::EffectBlock { body } => MirExprKind::EffectBlock {
+            typed::TypedExprKind::EffectBlock { body, .. } => MirExprKind::EffectBlock {
                 body: self.lower_expr(body),
             },
             typed::TypedExprKind::Async {
@@ -4781,7 +4781,7 @@ fn collect_match_lowerings_from_expr(
                 collect_match_lowerings_from_expr(input, owner, plans);
             }
         }
-        typed::TypedExprKind::EffectBlock { body }
+        typed::TypedExprKind::EffectBlock { body, .. }
         | typed::TypedExprKind::Loop { body }
         | typed::TypedExprKind::Async { body, .. }
         | typed::TypedExprKind::Unsafe { body } => {

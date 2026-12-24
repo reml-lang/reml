@@ -1663,7 +1663,10 @@ pub enum ExprKind {
     },
     /// An effect block expression.
     EffectBlock {
-        /// The block body.
+        /// The upper bound written as `effect {tags}`.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        tags: Vec<Ident>,
+        /// The restricted expression or block.
         body: Box<Expr>,
     },
     /// An async block expression.
@@ -4045,7 +4048,10 @@ impl Expr {
                     .unwrap_or_else(|| "unit".to_string())
             ),
             ExprKind::Continue => "continue".to_string(),
-            ExprKind::EffectBlock { body } => format!("effect {}", body.render()),
+            ExprKind::EffectBlock { tags, body } => {
+                let tags: Vec<_> = tags.iter().map(|tag| tag.name.as_str()).collect();
+                format!("effect {{{}}} {}", tags.join(", "), body.render())
+            }
             ExprKind::Async { body, is_move } => {
                 if *is_move {
                     format!("async move {}", body.render())

@@ -63,7 +63,7 @@ pub fn resource_close_panic(owner: OwnedHandle<i64>) -> i64 !{ffi, io} {
 pub fn resource_register_and_close(
   raw: ForeignPtr<i64>,
   release: (ForeignPtr<i64>) -> (),
-) -> i64 = effect {unsafe, ffi} {
+) -> i64 {
   match Resource.owned(raw, release) with
   | Err(_) -> 40
   | Ok(owner) -> match Resource.close(owner) with

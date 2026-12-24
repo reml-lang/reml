@@ -1,7 +1,7 @@
 module Runtime.Smoke.AuthoringInteropSafeCoreBindFailure
 
 fn main() -> int =
-  effect {ffi} {
+  effect {ffi, unsafe} {
     match std.interop.c.bind_library("/definitely/missing/reml-safe-core-library") with
     | Err(_) -> 0
     | Ok(_) -> 1

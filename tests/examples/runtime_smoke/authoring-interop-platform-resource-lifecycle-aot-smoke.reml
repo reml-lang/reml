@@ -33,11 +33,10 @@ fn transfer_owned(
 fn register_owned(
   raw: std.interop.c.memory.ForeignPtr<int>,
   release_fn: (std.interop.c.memory.ForeignPtr<int>) -> ()
-) -> int =
-  effect {unsafe} {
-    match resource.owned(raw, release_fn) with
-    | Ok(_) -> 0
-    | Err(_) -> 1
-  }
+) -> int {
+  match resource.owned(raw, release_fn) with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}
 
 fn main() -> int = 0

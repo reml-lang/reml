@@ -63,7 +63,7 @@ fn inspect_cfg_expr(
         | ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. }
         | ExprKind::AsCast { expr: body, .. }
         | ExprKind::Return {

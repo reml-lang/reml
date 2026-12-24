@@ -813,8 +813,11 @@ pub enum TypedExprKind {
     },
     /// An effect block.
     EffectBlock {
-        /// The block body.
+        /// The restricted expression or block.
         body: Box<TypedExpr>,
+        /// The normalized upper bound of `effect {tags}`.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        bound: Vec<String>,
     },
     /// An async expression.
     Async {

@@ -645,6 +645,7 @@ Primary         ::= Literal
                   | LoopExpr
                   | LoopControlExpr
                   | UnsafeBlock
+                  | EffectExpr
                   | InlineAsmExpr
                   | LlvmIrExpr
                   | Block
@@ -806,6 +807,14 @@ UnsafeBlock     ::= Attrs? "unsafe" Block
 属性の対象・引数は1.9に従います。`Attrs?`と内側の `Block` が属性の形を持つだけでは、任意の属性の重複やunsafeへの付与を許可しません。
 
 `unsafe` の直後が `{` のときは `UnsafeBlock` を使います。前置形は単項式を囲みます。外側の `unsafe` はラムダ本体に引き継ぎません。通常の関数の本体に書いた `unsafe` は効果として推論します。 [呼び出し契約](../boundaries/native-interop.md#c7-特権ブロック-unsafe)
+
+**効果の上限を指定する式。** `effect {タグ} 式` と `effect {タグ} { ... }` は、その範囲で起きる効果を列挙したタグに制限します。
+
+```ebnf
+EffectExpr      ::= "effect" "{" EffectTags? "}" (Block | Expr)
+```
+
+本体は `}` と同じ行で始めます。`{` で始まるブロックは対応する `}` で終わり、それ以外は右側の式全体が本体です。`unsafe` や `try` のような前置の式とは異なり、`effect {} a() + b()` は `a()` と `b()` の両方を対象にします。代入は文なので、波括弧なしには書けません。`effect` の次が名前の場合は、効果の宣言です。検査の規則は[効果の上限を指定する式](../control/effects.md#effect_limit_expression)を参照してください。
 
 **native式の利用条件。** `inline_asm` と `llvm_ir!` の正式対応範囲は言語仕様の対応表に従います。 [対応表](../boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)
 

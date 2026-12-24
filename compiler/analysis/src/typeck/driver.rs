@@ -3815,7 +3815,7 @@ fn collect_experimental_effect_syntax_in_expr(
         | ExprKind::Yield { expr: body }
         | ExprKind::Spawn { expr: body }
         | ExprKind::Join { expr: body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body } => {
@@ -8781,8 +8781,9 @@ fn rewrite_expr_for_dict_dispatch(
             target: Box::new(rewrite_expr_for_dict_dispatch(target, dict_params)),
             handler: rewrite_handler_for_dict_dispatch(handler, dict_params),
         },
-        typed::TypedExprKind::EffectBlock { body } => typed::TypedExprKind::EffectBlock {
+        typed::TypedExprKind::EffectBlock { body, bound } => typed::TypedExprKind::EffectBlock {
             body: Box::new(rewrite_expr_for_dict_dispatch(body, dict_params)),
+            bound: bound.clone(),
         },
         typed::TypedExprKind::For {
             pattern,
@@ -9280,8 +9281,9 @@ fn rewrite_expr_add_dict_args(
             target: Box::new(rewrite_expr_add_dict_args(target, dict_function_map)),
             handler: rewrite_handler_add_dict_args(handler, dict_function_map),
         },
-        typed::TypedExprKind::EffectBlock { body } => typed::TypedExprKind::EffectBlock {
+        typed::TypedExprKind::EffectBlock { body, bound } => typed::TypedExprKind::EffectBlock {
             body: Box::new(rewrite_expr_add_dict_args(body, dict_function_map)),
+            bound: bound.clone(),
         },
         typed::TypedExprKind::For {
             pattern,
@@ -12422,7 +12424,7 @@ fn visit_expr_for_opbuilder(
         | ExprKind::Loop { body }
         | ExprKind::Defer { body }
         | ExprKind::Assign { value: body, .. }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. } => visit_expr_for_opbuilder(body, tracker, violations),
         ExprKind::Await { expr }
         | ExprKind::Yield { expr }
@@ -16079,7 +16081,7 @@ fn collect_function_bindings(params: &[Param], body: &Expr) -> HashSet<String> {
             ExprKind::Loop { body } | ExprKind::Unsafe { body } | ExprKind::Defer { body } => {
                 walk_expr(body, bindings)
             }
-            ExprKind::EffectBlock { body } | ExprKind::Async { body, .. } => {
+            ExprKind::EffectBlock { body, .. } | ExprKind::Async { body, .. } => {
                 walk_expr(body, bindings)
             }
             ExprKind::Handle { handle } => {
@@ -19634,6 +19636,7 @@ enum TypedExprKindDraft {
     },
     EffectBlock {
         body: Box<TypedExprDraft>,
+        bound: Vec<String>,
     },
     Async {
         body: Box<TypedExprDraft>,
@@ -19808,7 +19811,7 @@ fn attach_handler_identity(expr: &mut TypedExprDraft, handler: &HandlerDecl) {
         | TypedExprKindDraft::AsCast { expr: target, .. }
         | TypedExprKindDraft::Propagate { expr: target }
         | TypedExprKindDraft::Resume { value: target }
-        | TypedExprKindDraft::EffectBlock { body: target }
+        | TypedExprKindDraft::EffectBlock { body: target, .. }
         | TypedExprKindDraft::Async { body: target, .. }
         | TypedExprKindDraft::Await { expr: target }
         | TypedExprKindDraft::Yield { expr: target }
@@ -21289,8 +21292,9 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             target: Box::new(finalize_typed_expr(*target, substitution)),
             handler: finalize_typed_handler_decl(handler, substitution),
         },
-        TypedExprKindDraft::EffectBlock { body } => typed::TypedExprKind::EffectBlock {
+        TypedExprKindDraft::EffectBlock { body, bound } => typed::TypedExprKind::EffectBlock {
             body: Box::new(finalize_typed_expr(*body, substitution)),
+            bound,
         },
         TypedExprKindDraft::Async {
             body,
@@ -24593,7 +24597,7 @@ fn walk_native_escape_expr(
         | ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. } => {
             walk_native_escape_expr(body, context, violations);
         }
@@ -24985,7 +24989,7 @@ fn visit_expr(expr: &Expr, visitor: &mut impl FnMut(&Expr)) {
         | ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. } => visit_expr(body, visitor),
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             visit_expr(left, visitor);
@@ -25247,7 +25251,7 @@ fn collect_perform_effects(expr: &Expr, usages: &mut Vec<EffectUsage>) {
         ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. } => {
             collect_perform_effects(body, usages);
         }
@@ -25830,6 +25834,64 @@ fn invoked_result_facts<'a>(
 }
 
 /// 公開する効果を固定点まで伝播し、効果注釈の上限と安全属性を検査する。
+/// `effect {タグ}` で囲んだ一つの範囲。
+struct EffectLimit<'a> {
+    owner: &'a str,
+    /// 範囲を含む関数の添字。関数以外の本体では `None`。
+    function: Option<usize>,
+    span: Span,
+    body: &'a typed::TypedExpr,
+    bound: &'a [String],
+    expressions: HashMap<Span, &'a typed::TypedExpr>,
+}
+
+/// ラムダや `async` の中も含め、すべての本体から `effect {タグ}` を集める。
+fn collect_effect_limits(module: &typed::TypedModule) -> Vec<EffectLimit<'_>> {
+    let bodies = module
+        .functions
+        .iter()
+        .enumerate()
+        .map(|(index, function)| (function.name.as_str(), Some(index), &function.body))
+        .chain(
+            module
+                .active_patterns
+                .iter()
+                .map(|pattern| (pattern.name.as_str(), None, &pattern.body)),
+        )
+        .chain(
+            module
+                .module_bindings
+                .iter()
+                .map(|binding| (binding.name.as_str(), None, &binding.value)),
+        )
+        .chain(
+            module
+                .tests
+                .iter()
+                .map(|test| (test.identifier.as_str(), None, &test.body)),
+        );
+    let mut limits = Vec::new();
+    for (owner, function, root) in bodies {
+        let mut expressions = HashMap::new();
+        let mut found = Vec::new();
+        visit_typed_expr(root, &mut |expr| {
+            expressions.entry(expr.span).or_insert(expr);
+            if let typed::TypedExprKind::EffectBlock { body, bound } = &expr.kind {
+                found.push((expr.span, body.as_ref(), bound.as_slice()));
+            }
+        });
+        limits.extend(found.into_iter().map(|(span, body, bound)| EffectLimit {
+            owner,
+            function,
+            span,
+            body,
+            bound,
+            expressions: expressions.clone(),
+        }));
+    }
+    limits
+}
+
 fn apply_function_effect_contracts(
     source: &Module,
     typed_module: &mut typed::TypedModule,
@@ -25971,6 +26033,30 @@ fn apply_function_effect_contracts(
             .iter()
             .map(|(_, facts)| facts.clone()),
     );
+    // `effect {タグ}` の中身は、呼び出されない補助関数と同じ形で効果を推論する。
+    let limit_start = facts.len();
+    let mut limits = Vec::new();
+    facts.extend(collect_effect_limits(typed_module).into_iter().map(|limit| {
+        limits.push((
+            limit.owner.to_owned(),
+            limit.function,
+            limit.span,
+            limit.bound.to_vec(),
+        ));
+        collect_function_effect_facts_for_body(
+            limit.body,
+            &local_names,
+            env,
+            limit.owner,
+            effect_declarations,
+            FunctionEffectBody::Immediate {
+                local_references: local_references.get(limit.owner),
+                local_value_sources: local_value_sources.get(limit.owner),
+                returned_callables: &returned_callables,
+                enclosing_expressions: Some(&limit.expressions),
+            },
+        )
+    }));
     let mut future_analysis = future_effects::Analysis::new(
         &typed_module.functions,
         local_value_sources,
@@ -26094,7 +26180,24 @@ fn apply_function_effect_contracts(
         }
     }
 
-    let future_summaries = future_analysis.finish(&mut facts, &indices, &rows, &has_unknown_callee);
+    // 関数の外にある範囲には値の流れがないため、待機を含む場合は未確定にする。
+    let limit_contexts: Vec<(usize, usize)> = limits
+        .iter()
+        .enumerate()
+        .map(|(offset, (_, function, ..))| (limit_start + offset, function.unwrap_or(usize::MAX)))
+        .filter(|&(index, function)| {
+            function != usize::MAX
+                || !facts[index].future_polls.is_empty()
+                || !facts[index].imported_future_calls.is_empty()
+        })
+        .collect();
+    let (future_summaries, unproved_limits) = future_analysis.finish(
+        &mut facts,
+        &indices,
+        &rows,
+        &has_unknown_callee,
+        &limit_contexts,
+    );
     for test in &mut typed_module.tests {
         let facts = collect_function_effect_facts_for_body(
             &test.body,
@@ -26154,6 +26257,33 @@ fn apply_function_effect_contracts(
         })
         .collect();
     let mut violations = Vec::new();
+    for (offset, (owner, _, span, limit_bound)) in limits.iter().enumerate() {
+        let span = *span;
+        let index = limit_start + offset;
+        let facts_in_limit = &facts[index];
+        let unproved = has_unknown_callee[index] || unproved_limits.contains(&index);
+        let bound: BTreeSet<String> = limit_bound.iter().cloned().collect();
+        let sites = facts_in_limit.effect_sites(&rows, &indices, &bound, span);
+        if let Some((first, other)) = sites.split_first() {
+            violations.push(TypecheckViolation::effect_limit_exceeded(
+                span,
+                owner,
+                limit_bound,
+                first,
+                other,
+            ));
+        } else if unproved {
+            violations.push(TypecheckViolation::effect_contract(
+                span,
+                owner,
+                "effects.contract.unproven",
+                format!(
+                    "呼び出し先の効果が不明なため、`effect {{{}}}` の上限内か確認できません",
+                    limit_bound.join(", ")
+                ),
+            ));
+        }
+    }
     let pure_patterns: HashSet<_> = source
         .active_patterns
         .iter()
@@ -27595,7 +27725,7 @@ fn push_typed_expr_children<'a>(
         }
         typed::TypedExprKind::AsCast { expr, .. }
         | typed::TypedExprKind::Rec { target: expr, .. }
-        | typed::TypedExprKind::EffectBlock { body: expr }
+        | typed::TypedExprKind::EffectBlock { body: expr, .. }
         | typed::TypedExprKind::Unsafe { body: expr }
         | typed::TypedExprKind::Propagate { expr }
         | typed::TypedExprKind::Return { value: Some(expr) }
@@ -27843,7 +27973,7 @@ fn walk_typed_expr_for_must_await(
         }
         typed::TypedExprKind::Lambda { body, .. }
         | typed::TypedExprKind::Rec { target: body, .. }
-        | typed::TypedExprKind::EffectBlock { body }
+        | typed::TypedExprKind::EffectBlock { body, .. }
         | typed::TypedExprKind::Async { body, .. }
         | typed::TypedExprKind::Unsafe { body }
         | typed::TypedExprKind::Propagate { expr: body }

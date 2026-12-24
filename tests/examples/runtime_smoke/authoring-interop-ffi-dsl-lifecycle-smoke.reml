@@ -3,32 +3,31 @@ module Runtime.Smoke.AuthoringInteropFfiDslLifecycle
 use std.interop.c as c_ffi
 use std.interop.c.dsl as ffi
 
-fn main() -> int =
-  effect {ffi, unsafe} {
-    let safe_opened = c_ffi.bind_library("libm")
-    match safe_opened with
-    | Err(_) -> 1
-    | Ok(safe_library) -> {
-        let safe_alias = safe_library
-        let opened = ffi.bind_library("libm")
-        match opened with
-        | Err(_) -> 2
-        | Ok(library) -> {
-            let library_alias = library
-            let parameter_type = ffi.double
-            let return_type = ffi.double
-            let parameter_types: List<ffi.FfiType> = [parameter_type]
-            let signature = ffi.fn_sig(parameter_types, return_type, false)
-            let signature_alias = signature
-            let bound = library_alias.bind_fn("cos", signature_alias)
-            match bound with
-            | Err(_) -> 3
-            | Ok(raw) -> {
-                let called = raw(0.0)
-                match called with
-                | Err(_) -> 4
-                | Ok(value) -> if value == 1.0 && safe_alias == safe_library then 0 else 5
-              }
-          }
-      }
-  }
+fn main() -> int {
+  let safe_opened = c_ffi.bind_library("libm")
+  match safe_opened with
+  | Err(_) -> 1
+  | Ok(safe_library) -> {
+      let safe_alias = safe_library
+      let opened = ffi.bind_library("libm")
+      match opened with
+      | Err(_) -> 2
+      | Ok(library) -> {
+          let library_alias = library
+          let parameter_type = ffi.double
+          let return_type = ffi.double
+          let parameter_types: List<ffi.FfiType> = [parameter_type]
+          let signature = ffi.fn_sig(parameter_types, return_type, false)
+          let signature_alias = signature
+          let bound = library_alias.bind_fn("cos", signature_alias)
+          match bound with
+          | Err(_) -> 3
+          | Ok(raw) -> {
+              let called = raw(0.0)
+              match called with
+              | Err(_) -> 4
+              | Ok(value) -> if value == 1.0 && safe_alias == safe_library then 0 else 5
+            }
+        }
+    }
+}

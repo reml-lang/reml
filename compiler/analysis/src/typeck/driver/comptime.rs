@@ -367,7 +367,7 @@ pub(super) fn materialize_expr(
         | Expr::FieldAccess { target: expr, .. }
         | Expr::TupleAccess { target: expr, .. }
         | Expr::Rec { target: expr, .. }
-        | Expr::EffectBlock { body: expr }
+        | Expr::EffectBlock { body: expr, .. }
         | Expr::Unsafe { body: expr }
         | Expr::Async { body: expr, .. }
         | Expr::Lambda { body: expr, .. }

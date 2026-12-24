@@ -246,7 +246,9 @@ where
                     _ => &last,
                 };
                 if !matches!(&target.kind, ExprKind::Call { .. }) {
-                    let message = if matches!(&target.kind, ExprKind::Unsafe { .. }) {
+                    let message = if matches!(&target.kind, ExprKind::EffectBlock { .. }) {
+                        "逆向きパイプの呼び出しを制限するには `effect {…} (f() <| x)` と書いてください"
+                    } else if matches!(&target.kind, ExprKind::Unsafe { .. }) {
                         "逆向きパイプの呼び出しを囲むには `unsafe (f() <| x)` と書いてください"
                     } else {
                         "逆向きパイプの左側には括弧付きの呼び出しが必要です"

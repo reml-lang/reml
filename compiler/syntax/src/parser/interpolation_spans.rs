@@ -27,7 +27,7 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Fn(Span) -> Span) {
         | ExprKind::Loop { body: value }
         | ExprKind::Unsafe { body: value }
         | ExprKind::Defer { body: value }
-        | ExprKind::EffectBlock { body: value }
+        | ExprKind::EffectBlock { body: value, .. }
         | ExprKind::Async { body: value, .. }
         | ExprKind::Await { expr: value }
         | ExprKind::Yield { expr: value }

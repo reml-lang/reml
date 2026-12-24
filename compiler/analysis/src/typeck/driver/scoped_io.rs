@@ -1181,7 +1181,7 @@ impl<'a> Checker<'a, '_> {
                 });
                 Value::default()
             }
-            Kind::EffectBlock { body } | Kind::Unsafe { body } => {
+            Kind::EffectBlock { body, .. } | Kind::Unsafe { body } => {
                 self.expression(module, body, env, returned)
             }
             _ => {

@@ -1,0 +1,8 @@
+fn report() -> int !{io} {
+  println("called")
+  1
+}
+
+fn main() -> int !{io} {
+  effect {} report()
+}

@@ -63,6 +63,43 @@ impl TypecheckViolation {
         ));
         violation
     }
+    /// `effect {タグ}` で指定した上限を、その中の処理が超えた場合の診断。
+    pub(in crate::typeck::driver) fn effect_limit_exceeded(
+        limit: Span,
+        owner: &str,
+        declared: &[String],
+        first: &EffectLimitSite<'_>,
+        other: &[EffectLimitSite<'_>],
+    ) -> Self {
+        let bound = declared.join(", ");
+        let required = first.required.join(", ");
+        let excess = first.excess.join(", ");
+        let mut violation = Self::effect_contract(
+            first.span,
+            owner,
+            "effects.contract.mismatch",
+            format!(
+                "この処理に必要な効果 `!{{{required}}}` は `effect {{{bound}}}` の上限を超えています（超過 `{excess}`）。"
+            ),
+        );
+        let sites = std::iter::once(first).chain(other).collect::<Vec<_>>();
+        let mut note = ViolationNote::with_extension(
+            format!("ここで上限 `effect {{{bound}}}` を指定しています。"),
+            "effects.contract.limit",
+            serde_json::json!({ "declared_upper_bound": declared, "annotation": limit, "sites": sites }),
+        );
+        note.span = Some(limit);
+        violation.notes.push(note);
+        violation.notes.extend(other.iter().map(|site| {
+            let mut note = ViolationNote::plain(site.message());
+            note.span = Some(site.span);
+            note
+        }));
+        violation.notes.push(ViolationNote::plain(
+            "上限を広げるか、超える効果が発生する処理を範囲の外へ移してください。".to_string(),
+        ));
+        violation
+    }
     /// Builds a diagnostic for an unhandled residual effect.
     pub(in crate::typeck::driver) fn residual_leak(
         span: Option<Span>,

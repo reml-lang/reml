@@ -342,7 +342,7 @@ fn detect_lambda_captures(
             ExprKind::Loop { body } | ExprKind::Unsafe { body } | ExprKind::Defer { body } => {
                 walk_expr(body, state)
             }
-            ExprKind::EffectBlock { body } | ExprKind::Async { body, .. } => walk_expr(body, state),
+            ExprKind::EffectBlock { body, .. } | ExprKind::Async { body, .. } => walk_expr(body, state),
             ExprKind::Break { value: None }
             | ExprKind::Return { value: None }
             | ExprKind::Continue
