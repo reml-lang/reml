@@ -1,6 +1,6 @@
 //! Direct text matching and nested delimiter scanning. Each scan owns its cursor and nesting state.
 
-use crate::text_support::case_fold;
+use crate::text_support::{case_fold, identifier_length};
 use crate::{CallbackHost, DiagnosticCause, Evaluator, ExecutionInput, PlanValue, Reply};
 use std::borrow::Cow;
 
@@ -68,6 +68,74 @@ impl<H: CallbackHost> Evaluator<'_, H> {
             start,
             cursor,
         )
+    }
+
+    /// The text from `start` to the end of the current input window.
+    fn remaining_text(&self, start: usize) -> Option<&str> {
+        match &self.input {
+            ExecutionInput::Text(input) => Some(&input[start..self.end_cursor()]),
+            ExecutionInput::Bytes(_) | ExecutionInput::Tokens { .. } => None,
+        }
+    }
+
+    pub(super) fn eval_identifier(&self, start: usize) -> Reply {
+        let Some(rest) = self.remaining_text(start) else {
+            return self.resource("parse.plan.input_kind_mismatch", start);
+        };
+        match identifier_length(rest) {
+            Some(length) => {
+                let value = PlanValue::Text(rest[..length].into());
+                Reply::success(value, start, start + length)
+            }
+            None => Reply::failure(
+                self.diagnostic(Cow::Borrowed("identifier"), start),
+                start,
+                start,
+            ),
+        }
+    }
+
+    pub(super) fn eval_line_comment(&self, prefix: &str, start: usize) -> Reply {
+        let Some(rest) = self.remaining_text(start) else {
+            return self.resource("parse.plan.input_kind_mismatch", start);
+        };
+        let Some(body) = rest.strip_prefix(prefix) else {
+            return Reply::failure(
+                self.diagnostic(Cow::Owned(prefix.to_owned()), start),
+                start,
+                start,
+            );
+        };
+        let body = body.find('\n').map_or(body.len(), |offset| offset + 1);
+        Reply::success(PlanValue::Unit, start, start + prefix.len() + body)
+    }
+
+    pub(super) fn eval_block_comment(&self, open: &str, close: &str, start: usize) -> Reply {
+        let Some(rest) = self.remaining_text(start) else {
+            return self.resource("parse.plan.input_kind_mismatch", start);
+        };
+        let Some(body) = rest.strip_prefix(open) else {
+            return Reply::failure(
+                self.diagnostic(Cow::Owned(open.to_owned()), start),
+                start,
+                start,
+            );
+        };
+        match body.find(close) {
+            Some(offset) => Reply::success(
+                PlanValue::Unit,
+                start,
+                start + open.len() + offset + close.len(),
+            ),
+            None => {
+                let end = start + rest.len();
+                Reply::failure(
+                    self.diagnostic(Cow::Owned(close.to_owned()), end),
+                    start,
+                    end,
+                )
+            }
+        }
     }
 
     pub(super) fn eval_case_insensitive_literal(&self, text: &str, start: usize) -> Reply {

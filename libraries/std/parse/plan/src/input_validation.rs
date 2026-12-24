@@ -48,7 +48,10 @@ fn required_input_kind(node: &PlanNode) -> Option<InputKind> {
         | PlanNode::Float
         | PlanNode::IntegerAuto
         | PlanNode::StringLiteral { .. }
-        | PlanNode::CharLiteral => Some(InputKind::Text),
+        | PlanNode::CharLiteral
+        | PlanNode::Identifier
+        | PlanNode::LineComment { .. }
+        | PlanNode::BlockComment { .. } => Some(InputKind::Text),
         PlanNode::ByteAny
         | PlanNode::ByteLiteral { .. }
         | PlanNode::ByteRange { .. }

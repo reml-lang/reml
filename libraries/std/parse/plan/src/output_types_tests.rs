@@ -30,7 +30,10 @@ mod before {
         let kind = match &plan.nodes[node] {
             PlanNode::RuleRef { .. } => ValueKind::Any,
             PlanNode::Literal { .. } | PlanNode::CaseInsensitiveLiteral { .. } => ValueKind::Text,
-            PlanNode::NestedDelimited { .. } => ValueKind::Unit,
+            PlanNode::NestedDelimited { .. }
+            | PlanNode::LineComment { .. }
+            | PlanNode::BlockComment { .. } => ValueKind::Unit,
+            PlanNode::Identifier => ValueKind::Text,
             PlanNode::ByteAny | PlanNode::ByteLiteral { .. } | PlanNode::ByteRange { .. } => {
                 ValueKind::Int
             }

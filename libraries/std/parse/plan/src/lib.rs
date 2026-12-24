@@ -131,7 +131,7 @@ mod literal_scan;
 
 mod text_support;
 use text_support::literal_recovery_label;
-pub use text_support::{parse_unsigned_text, UnsignedTextError};
+pub use text_support::{identifier_length, parse_unsigned_text, UnsignedTextError};
 
 mod callback;
 pub use callback::{CallbackError, CallbackHost, RejectCallbacks};

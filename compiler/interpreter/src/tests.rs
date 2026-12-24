@@ -2670,3 +2670,100 @@ fn p30_system_typed_cli_matching_recognizes_the_registered_flag() {
         Ok(Invocation::Flag(true))
     ));
 }
+
+fn left_chain(term: ParserValue) -> ParserValue {
+    ParserValue::Chain {
+        term: Box::new(term),
+        operator: Box::new(ParserValue::Literal("+".into())),
+        associativity: ChainAssociativity::Left,
+    }
+}
+
+fn skip_left(left: ParserValue, right: ParserValue) -> ParserValue {
+    ParserValue::SkipL(Box::new(left), Box::new(right))
+}
+
+#[test]
+fn public_mir_operator_parsers_run_beside_identifiers_comments_and_nested_recursion() {
+    let program = program(serde_json::json!({"body":0,"exprs":[
+        {"id":0,"ty":"i64","kind":{"kind":"literal","value":{"kind":"int","value":0,"raw":"0","base":"base10"}}}
+    ]}));
+    let mut machine = Machine::new(&program, InterpreterOptions::default());
+    let cell = Rc::new(RefCell::new(None));
+    let group = skip_left(
+        ParserValue::Literal("(".into()),
+        ParserValue::SkipR(
+            Box::new(ParserValue::Recursive(cell.clone())),
+            Box::new(ParserValue::Literal(")".into())),
+        ),
+    );
+    *cell.borrow_mut() = Some(Box::new(left_chain(ParserValue::Or(
+        Box::new(ParserValue::Identifier),
+        Box::new(group),
+    ))));
+    let block_comment = ParserValue::CommentBlock {
+        open: "/*".into(),
+        close: "*/".into(),
+        nested: false,
+    };
+    let cases = [
+        (left_chain(ParserValue::Identifier), "値_1"),
+        (
+            skip_left(
+                ParserValue::CommentLine("//".into()),
+                left_chain(ParserValue::Int10),
+            ),
+            "// note\n1",
+        ),
+        (skip_left(block_comment, left_chain(ParserValue::Int10)), "/* a */1"),
+        (
+            skip_left(
+                ParserValue::Literal(">".into()),
+                ParserValue::Recursive(cell.clone()),
+            ),
+            ">((x))",
+        ),
+    ];
+    for (parser, source) in cases {
+        let reply = machine
+            .run_parser_reply_configured(&parser, source, &[], true)
+            .unwrap_or_else(|error| panic!("{source:?}: {error:?}"));
+        assert!(reply.is_success(), "{source:?}: {reply:?}");
+        assert_eq!(reply.offset, source.len(), "{source:?}");
+    }
+}
+
+#[test]
+fn public_mir_identifier_and_comment_plans_match_the_reference() {
+    let program = program(serde_json::json!({"body":0,"exprs":[
+        {"id":0,"ty":"i64","kind":{"kind":"literal","value":{"kind":"int","value":0,"raw":"0","base":"base10"}}}
+    ]}));
+    let mut machine = Machine::new(&program, InterpreterOptions::default());
+    let line = ParserValue::CommentLine("//".into());
+    let block = ParserValue::CommentBlock {
+        open: "/*".into(),
+        close: "*/".into(),
+        nested: false,
+    };
+    let cases = [
+        (ParserValue::Identifier, ["_a1 b", "値段+", "1a", ""]),
+        (line, ["// x\ny", "// x", "//", "/ x"]),
+        (block, ["/* a */b", "/**/", "/* /* */ */", "* a"]),
+    ];
+    for (parser, sources) in cases {
+        for source in sources {
+            let reference = machine.parse_parser_reply(&parser, source).unwrap();
+            let plan = mir_parser_to_plan(&parser, &mut 0)
+                .unwrap()
+                .expect("lexical parser must lower to a canonical plan");
+            let canonical = machine
+                .execute_public_parser_plan(plan, source, &[])
+                .unwrap();
+            assert_eq!(canonical.value, reference.value, "value drift: {source:?}");
+            assert_eq!(
+                canonical.offset, reference.offset,
+                "offset drift: {source:?}"
+            );
+        }
+    }
+}

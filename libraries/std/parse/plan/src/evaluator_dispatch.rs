@@ -47,6 +47,11 @@ impl<H: CallbackHost> Evaluator<'_, H> {
             PlanNode::NestedDelimited { open, close } => {
                 self.eval_nested_delimited(open, close, start)
             }
+            PlanNode::Identifier => self.eval_identifier(start),
+            PlanNode::LineComment { prefix } => self.eval_line_comment(prefix, start),
+            PlanNode::BlockComment { open, close } => {
+                self.eval_block_comment(open, close, start)
+            }
             PlanNode::CaseInsensitiveLiteral { text } => {
                 self.eval_case_insensitive_literal(text, start)
             }

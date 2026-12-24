@@ -34,9 +34,9 @@ source mapのspanはplanを生成したReml source上のbyte offsetであり、p
 
 ## 3. Node、value、callback
 
-v1 node operationは次の61種である。
+v1 node operationは次の64種である。
 
-`attempt`, `byte_any`, `byte_literal`, `byte_range`, `boundary`, `case_insensitive_literal`, `char_literal`, `char_set`, `chain`, `choice`, `column`, `commit`, `constant`, `context`, `cut`, `eof`, `fail`, `float`, `forbid_bidi_controls`, `grapheme`, `indent`, `integer`, `integer_auto`, `item`, `label`, `literal`, `length_prefixed`, `line_ending`, `layout`, `layout_token`, `lookahead`, `map`, `many_till`, `not_followed_by`, `optional`, `peek`, `position`, `recover_default`, `recover_block`, `repeat`, `satisfy`, `separated`, `skip_left`, `skip_right`, `string_literal`, `sync_to`, `then`, `take_bytes`, `take_codepoints`, `take_text`, `take_while`, `till`, `token_any`, `token_kind`, `token_lexeme`, `token_position`, `unicode_class`, `unsigned`, `value`, `whitespace`, `remaining_bytes`
+`attempt`, `byte_any`, `byte_literal`, `byte_range`, `boundary`, `case_insensitive_literal`, `char_literal`, `char_set`, `chain`, `choice`, `column`, `commit`, `constant`, `context`, `cut`, `eof`, `fail`, `float`, `forbid_bidi_controls`, `grapheme`, `identifier`, `line_comment`, `block_comment`, `indent`, `integer`, `integer_auto`, `item`, `label`, `literal`, `length_prefixed`, `line_ending`, `layout`, `layout_token`, `lookahead`, `map`, `many_till`, `not_followed_by`, `optional`, `peek`, `position`, `recover_default`, `recover_block`, `repeat`, `satisfy`, `separated`, `skip_left`, `skip_right`, `string_literal`, `sync_to`, `then`, `take_bytes`, `take_codepoints`, `take_text`, `take_while`, `till`, `token_any`, `token_kind`, `token_lexeme`, `token_position`, `unicode_class`, `unsigned`, `value`, `whitespace`, `remaining_bytes`
 
 `unknown` はwire上の正規operationではなく、将来tagをdecodeしてverifierで `parse.plan.unknown_operation` にするfail-closed carrierである。
 

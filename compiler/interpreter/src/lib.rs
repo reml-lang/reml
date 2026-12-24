@@ -1174,6 +1174,18 @@ fn mir_parser_to_plan_inner(
             open: open.clone(),
             close: close.clone(),
         }),
+        ParserValue::Identifier => primitive_mir_parser_plan(PlanNode::Identifier),
+        ParserValue::CommentLine(prefix) => primitive_mir_parser_plan(PlanNode::LineComment {
+            prefix: prefix.clone(),
+        }),
+        ParserValue::CommentBlock {
+            open,
+            close,
+            nested: false,
+        } => primitive_mir_parser_plan(PlanNode::BlockComment {
+            open: open.clone(),
+            close: close.clone(),
+        }),
         ParserValue::CharLiteral => primitive_mir_parser_plan(PlanNode::CharLiteral),
         ParserValue::Or(left, right) => {
             let (Some(left), Some(right)) = (
@@ -1621,9 +1633,6 @@ fn mir_parser_to_plan_inner(
         ParserValue::Recursive(_)
         | ParserValue::DoNotation(_)
         | ParserValue::Located(_)
-        | ParserValue::Identifier
-        | ParserValue::CommentLine(_)
-        | ParserValue::CommentBlock { .. }
         | ParserValue::Spanned(_)
         | ParserValue::AndThen(_, _)
         | ParserValue::AndThenFunction(_, _) => return Ok(None),
@@ -1631,20 +1640,33 @@ fn mir_parser_to_plan_inner(
     Ok(Some(plan))
 }
 
+/// Converts a parser that contains `recursive` parsers into a plan with a rule table.
+///
+/// A recursive root is its own entry rule. Otherwise the root becomes one more rule.
 fn mir_recursive_parser_to_rule_plan(
     parser: &ParserValue,
     next_callback: &mut u64,
 ) -> Result<Option<MirRuleParserPlan>, PlanCallbackError> {
-    let ParserValue::Recursive(cell) = parser else {
-        return Ok(None);
-    };
     let state = RefCell::new(MirRuleBuildState::default());
-    let Some(_) = mir_parser_to_plan_inner(parser, next_callback, Some(&state))? else {
+    let Some(root) = mir_parser_to_plan_inner(parser, next_callback, Some(&state))? else {
         return Ok(None);
     };
-    let state = state.into_inner();
-    let Some(entry_rule) = state.ids.get(&(Rc::as_ptr(cell) as usize)).copied() else {
+    let mut state = state.into_inner();
+    if state.ids.is_empty() {
         return Ok(None);
+    }
+    let entry_rule = match parser {
+        ParserValue::Recursive(cell) => {
+            let Some(rule) = state.ids.get(&(Rc::as_ptr(cell) as usize)).copied() else {
+                return Ok(None);
+            };
+            rule
+        }
+        _ => {
+            let rule = PlanRuleId(u32::try_from(state.ids.len() + 1).unwrap_or(u32::MAX));
+            state.bodies.push((rule, root));
+            rule
+        }
     };
     let mut callbacks = BTreeMap::new();
     let mut rules = Vec::with_capacity(state.bodies.len());

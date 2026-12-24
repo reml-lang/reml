@@ -82,6 +82,9 @@ fn shift_node(node: &mut PlanNode, node_offset: u32, constant_offset: u32) {
         PlanNode::RuleRef { .. }
         | PlanNode::Literal { .. }
         | PlanNode::NestedDelimited { .. }
+        | PlanNode::Identifier
+        | PlanNode::LineComment { .. }
+        | PlanNode::BlockComment { .. }
         | PlanNode::CaseInsensitiveLiteral { .. }
         | PlanNode::ByteAny
         | PlanNode::ByteLiteral { .. }

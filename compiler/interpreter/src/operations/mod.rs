@@ -3556,16 +3556,7 @@ pub(super) fn mir_normalize_snapshot(value: &str) -> String {
 }
 
 pub(super) fn parse_identifier(source: &str) -> Option<(String, usize)> {
-    let mut chars = source.char_indices();
-    let (_, first) = chars.next()?;
-    if first != '_' && !first.is_alphabetic() {
-        return None;
-    }
-    let end = chars
-        .take_while(|(_, ch)| *ch == '_' || ch.is_alphanumeric())
-        .map(|(offset, ch)| offset + ch.len_utf8())
-        .last()
-        .unwrap_or(first.len_utf8());
+    let end = reml_parse_plan::identifier_length(source)?;
     Some((source[..end].to_owned(), end))
 }
 

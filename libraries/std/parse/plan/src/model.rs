@@ -110,6 +110,17 @@ pub enum PlanNode {
         open: String,
         close: String,
     },
+    /// A name: a letter or `_`, followed by letters, digits, or `_`.
+    Identifier,
+    /// A comment from `prefix` through the next newline or the end of input.
+    LineComment {
+        prefix: String,
+    },
+    /// A comment from `open` through the first `close`, without nesting.
+    BlockComment {
+        open: String,
+        close: String,
+    },
     CaseInsensitiveLiteral {
         text: String,
     },
@@ -567,6 +578,9 @@ impl PlanNode {
             Self::RuleRef { .. }
             | Self::Literal { .. }
             | Self::NestedDelimited { .. }
+            | Self::Identifier
+            | Self::LineComment { .. }
+            | Self::BlockComment { .. }
             | Self::CaseInsensitiveLiteral { .. }
             | Self::ByteAny
             | Self::ByteLiteral { .. }
@@ -626,6 +640,9 @@ impl PlanNode {
             Self::RuleRef { .. } => "rule_ref",
             Self::Literal { .. } => "literal",
             Self::NestedDelimited { .. } => "nested_delimited",
+            Self::Identifier => "identifier",
+            Self::LineComment { .. } => "line_comment",
+            Self::BlockComment { .. } => "block_comment",
             Self::CaseInsensitiveLiteral { .. } => "case_insensitive_literal",
             Self::ByteAny => "byte_any",
             Self::ByteLiteral { .. } => "byte_literal",

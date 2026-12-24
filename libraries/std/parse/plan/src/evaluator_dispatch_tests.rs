@@ -26,6 +26,11 @@ fn before_eval_inner<H: CallbackHost>(
         PlanNode::NestedDelimited { open, close } => {
             evaluator.eval_nested_delimited(open, close, start)
         }
+        PlanNode::Identifier => evaluator.eval_identifier(start),
+        PlanNode::LineComment { prefix } => evaluator.eval_line_comment(prefix, start),
+        PlanNode::BlockComment { open, close } => {
+            evaluator.eval_block_comment(open, close, start)
+        }
         PlanNode::CaseInsensitiveLiteral { text } => {
             evaluator.eval_case_insensitive_literal(text, start)
         }

@@ -123,6 +123,9 @@ mod before {
             | PlanNode::IntegerAuto
             | PlanNode::StringLiteral { .. }
             | PlanNode::CharLiteral
+            | PlanNode::Identifier
+            | PlanNode::LineComment { .. }
+            | PlanNode::BlockComment { .. }
             | PlanNode::Position
             | PlanNode::Commit
             | PlanNode::Value { .. }

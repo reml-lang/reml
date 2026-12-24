@@ -7027,7 +7027,7 @@ impl<'a> Machine<'a> {
         )
     }
 
-    fn run_parser_reply_configured(
+    pub(super) fn run_parser_reply_configured(
         &mut self,
         parser: &ParserValue,
         source: &str,

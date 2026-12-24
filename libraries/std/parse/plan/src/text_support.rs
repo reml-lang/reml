@@ -73,3 +73,19 @@ pub(super) fn case_fold(input: &str) -> String {
     }
     folded
 }
+
+/// The byte length of the name at the start of `source`, if there is one.
+pub fn identifier_length(source: &str) -> Option<usize> {
+    let mut chars = source.char_indices();
+    let (_, first) = chars.next()?;
+    if first != '_' && !first.is_alphabetic() {
+        return None;
+    }
+    Some(
+        chars
+            .take_while(|(_, ch)| *ch == '_' || ch.is_alphanumeric())
+            .map(|(offset, ch)| offset + ch.len_utf8())
+            .last()
+            .unwrap_or(first.len_utf8()),
+    )
+}

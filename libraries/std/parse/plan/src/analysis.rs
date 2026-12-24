@@ -342,6 +342,16 @@ fn infer(
         PlanNode::NestedDelimited { open, .. } => {
             literal_facts(open, FirstAtom::TextLiteral { text: open.clone() })
         }
+        PlanNode::Identifier => first(
+            Facts::known(AnalysisTruth::No, AnalysisTruth::Yes),
+            FirstAtom::AnyText,
+        ),
+        PlanNode::LineComment { prefix } => {
+            literal_facts(prefix, FirstAtom::TextLiteral { text: prefix.clone() })
+        }
+        PlanNode::BlockComment { open, .. } => {
+            literal_facts(open, FirstAtom::TextLiteral { text: open.clone() })
+        }
         PlanNode::ByteAny => first(
             Facts::known(AnalysisTruth::No, AnalysisTruth::Yes),
             FirstAtom::AnyByte,
