@@ -83,7 +83,7 @@ mod original {
                 | ExprKind::Loop { body }
                 | ExprKind::Unsafe { body }
                 | ExprKind::Defer { body }
-                | ExprKind::EffectBlock { body }
+                | ExprKind::EffectBlock { body, .. }
                 | ExprKind::Async { body, .. } => record(body, diagnostics),
                 ExprKind::AsCast { expr: inner, .. } => record(inner, diagnostics),
                 ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {

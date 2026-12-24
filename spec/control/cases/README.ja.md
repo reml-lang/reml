@@ -25,6 +25,8 @@ cargo xtask test spec/control
 | [効果と Capability](../effects.md) | [S1-1-B5-E01-effect-decl-basic](matrix/S1-1-B5-E01-effect-decl-basic.reml) | 受理 |
 | [効果と Capability](../effects.md) | [bnf-handleexpr-missing-with](core/effect_handlers/bnf-handleexpr-missing-with.reml) | 拒否 `effects.handler.missing_with` |
 | [効果と Capability](../effects.md) | [bnf-attr-pure-perform-error](core/effects/bnf-attr-pure-perform-error.reml) | 拒否 `effects.purity.violated` |
+| [効果と Capability](../effects.md) | [effect-limit-ok](core/effects/effect-limit-ok.reml) | 受理、終了値 42 |
+| [効果と Capability](../effects.md) | [effect-limit-exceeded-error](core/effects/effect-limit-exceeded-error.reml) | 拒否 `effects.contract.mismatch` |
 | [失敗と後始末](../failure-and-cleanup.md) | [block-current](try/block-current.reml) | 警告 `migration.try_block.intermediate`、終了値 11 |
 | [失敗と後始末](../failure-and-cleanup.md) | [block-expanded](try/block-expanded.reml) | 受理、終了値 42 |
 | [失敗と後始末](../failure-and-cleanup.md) | [loop-result](try/loop-result.reml) | 受理、終了値 42 |

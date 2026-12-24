@@ -127,7 +127,7 @@ mod original {
                 | ExprKind::Loop { body }
                 | ExprKind::Unsafe { body }
                 | ExprKind::Defer { body }
-                | ExprKind::EffectBlock { body }
+                | ExprKind::EffectBlock { body, .. }
                 | ExprKind::Async { body, .. } => inspect_expr(body, diagnostics),
                 ExprKind::AsCast { expr: inner, .. } => inspect_expr(inner, diagnostics),
                 ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {

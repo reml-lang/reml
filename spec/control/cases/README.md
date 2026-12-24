@@ -25,6 +25,8 @@ Use `cargo xtask test spec/effects` to focus on effect declarations, operations,
 | [Effects and capabilities](../effects.md) | [S1-1-B5-E01-effect-decl-basic](matrix/S1-1-B5-E01-effect-decl-basic.reml) | Accept |
 | [Effects and capabilities](../effects.md) | [bnf-handleexpr-missing-with](core/effect_handlers/bnf-handleexpr-missing-with.reml) | Reject with `effects.handler.missing_with` |
 | [Effects and capabilities](../effects.md) | [bnf-attr-pure-perform-error](core/effects/bnf-attr-pure-perform-error.reml) | Reject with `effects.purity.violated` |
+| [Effects and capabilities](../effects.md) | [effect-limit-ok](core/effects/effect-limit-ok.reml) | Accept, exit value 42 |
+| [Effects and capabilities](../effects.md) | [effect-limit-exceeded-error](core/effects/effect-limit-exceeded-error.reml) | Reject with `effects.contract.mismatch` |
 | [Failure and cleanup](../failure-and-cleanup.md) | [block-current](try/block-current.reml) | Warn with `migration.try_block.intermediate`, exit 11 |
 | [Failure and cleanup](../failure-and-cleanup.md) | [block-expanded](try/block-expanded.reml) | Accept, exit 42 |
 | [Failure and cleanup](../failure-and-cleanup.md) | [loop-result](try/loop-result.reml) | Accept, exit 42 |

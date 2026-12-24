@@ -36,11 +36,11 @@ class ConformanceTest(unittest.TestCase):
         legacy = {row["path"]: row for row in cases}
         effects = set(select_paths("effects", legacy, rules))
         self.assertLess(effects, set(select_paths("control", legacy, rules)))
-        self.assertEqual(effects, set(select_paths("effects", legacy, {})))
+        self.assertEqual(effects & legacy.keys(), set(select_paths("effects", legacy, {})))
         self.assertEqual({"accept", "reject"}, {rules[p]["outcome"] for p in effects if p in rules})
         self.assertTrue(any("/matrix/" in p and p not in rules for p in effects))
         self.assertTrue(any("/core/effects/" in p for p in effects))
-        self.assertTrue(all(legacy[p]["rule"] == "effects" for p in effects))
+        self.assertTrue(all((rules.get(p) or legacy[p])["rule"] == "effects" for p in effects))
 
     def test_warning_is_not_a_rejection(self):
         case = {"outcome": "warning", "code": "migration.try_block.intermediate"}
