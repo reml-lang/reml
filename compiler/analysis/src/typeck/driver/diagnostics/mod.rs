@@ -153,6 +153,7 @@ pub enum TypecheckViolationKind {
     FormatTypeMismatch,
     RecursionInfinite,
     PurityViolation,
+    FunctionDuplicate,
     ImplDuplicate,
     ImplOverlap,
     ImplUnconstrainedGeneric,

@@ -6,6 +6,7 @@
 
 - MIR 実行で、`op.precedence` などの演算子パーサーを `identifier`、`comment_line`、入れ子にしない `comment_block`、内側の `recursive` と組み合わせると `parse.plan.required` になるのを直しました。
 - 型名に続く存在しない名前（`List.zzz` など）を、型検査で拒否するようにしました。
+- 同じ名前のトップレベル関数を2回定義すると、型検査で拒否するようにしました（`language.function.duplicate`）。
 - 同じ型の固有メソッドを同じ名前で2回定義すると、型検査で拒否するようにしました（`language.impl.method_duplicate`）。
 - 同じ型の固有の `impl` を分けて書いたときに、AOT でビルドできないのを直しました。
 - パッケージの別のモジュールで定義した型の、公開された固有メソッドと `prop` を呼べるようにしました。

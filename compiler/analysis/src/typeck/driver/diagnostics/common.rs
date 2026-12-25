@@ -132,6 +132,7 @@ impl TypecheckViolation {
             | TypecheckViolationKind::ImportedNameRebinding
             | TypecheckViolationKind::CastInvalidTarget
             | TypecheckViolationKind::CastUnsupportedConversion
+            | TypecheckViolationKind::FunctionDuplicate
             | TypecheckViolationKind::ImplDuplicate
             | TypecheckViolationKind::ImplOverlap
             | TypecheckViolationKind::ImplUnconstrainedGeneric

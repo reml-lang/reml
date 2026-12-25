@@ -1393,9 +1393,6 @@ impl TypecheckDriver {
         );
         register_builtin_marker_traits(&mut module_env);
         register_prelude_value_bindings(&mut module_env, &mut var_gen);
-        // Keep the cached stdlib value tables immutable in the parent scope so
-        // subsequent module-local inserts do not trigger `Rc::make_mut` clones.
-        module_env = module_env.enter_scope();
         if has_official_db_package {
             stdlib_surface::values::apply_official_db_package_contract(
                 &mut module_env,
@@ -1898,6 +1895,7 @@ impl TypecheckDriver {
         violations.extend(detect_inherent_impl_ownership(module));
         violations.extend(props::validate(module, &imported_traits));
         violations.extend(detect_unconstrained_impl_generics(module));
+        violations.extend(detect_duplicate_functions(module));
         violations.extend(detect_duplicate_impls(module, &module_env));
         violations.extend(detect_duplicate_inherent_methods(module, &module_env));
 
@@ -23969,6 +23967,19 @@ fn detect_orphan_impls(
         }
     }
     violations
+}
+
+/// トップレベル関数は引数が違っても同じ名前で定義できない。`@cfg` で除いた定義は含まれない。
+fn detect_duplicate_functions(module: &Module) -> Vec<TypecheckViolation> {
+    let mut seen = HashSet::new();
+    module
+        .functions
+        .iter()
+        .filter(|function| !seen.insert(function.name.name.as_str()))
+        .map(|function| {
+            TypecheckViolation::function_duplicate(function.name.span, &function.name.name)
+        })
+        .collect()
 }
 
 /// 固有の `impl` は分けて書けるため、同じ型の同じ名前を全体で調べる。

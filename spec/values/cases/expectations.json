@@ -5,6 +5,7 @@
   {"input": "core/prop/prop-ok.reml", "rule": "traits", "outcome": "accept", "exit": 50, "stdout": []},
   {"input": "core/runtime/constructor-value-ok.reml", "rule": "expressions", "outcome": "accept", "exit": 43, "stdout": []},
   {"input": "core/runtime/main-result-err.reml", "rule": "expressions", "outcome": "accept", "exit": 1, "stdout": []},
+  {"input": "core/runtime/function-duplicate-error.reml", "rule": "expressions", "outcome": "reject", "code": "language.function.duplicate"},
   {"input": "core/runtime/split-impl-ok.reml", "rule": "traits", "outcome": "accept", "exit": 16, "stdout": []},
   {"input": "core/runtime/inherent-method-duplicate-error.reml", "rule": "traits", "outcome": "reject", "code": "language.impl.method_duplicate"},
   {"input": "core/runtime/unknown-member-error.reml", "rule": "expressions", "outcome": "reject", "code": "language.scope.unresolved_ident"},

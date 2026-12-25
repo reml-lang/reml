@@ -751,6 +751,25 @@ impl TypecheckViolation {
     }
 
     /// `prop` の宣言や参照の誤り。
+    pub(in crate::typeck::driver) fn function_duplicate(span: Span, name: &str) -> Self {
+        Self {
+            kind: TypecheckViolationKind::FunctionDuplicate,
+            code: "language.function.duplicate",
+            message: format!("関数 `{name}` が重複しています。"),
+            span: Some(span),
+            notes: Vec::new(),
+            capability: None,
+            function: None,
+            expected: None,
+            recover: None,
+            iterator_stage: None,
+            capability_mismatch: None,
+            pattern_missing_variants: None,
+            pattern_missing_ranges: None,
+            pattern_range: None,
+        }
+    }
+
     pub(in crate::typeck::driver) fn inherent_method_duplicate(span: Span, owner: &str, name: &str) -> Self {
         Self {
             kind: TypecheckViolationKind::TraitImplMethodDuplicate,

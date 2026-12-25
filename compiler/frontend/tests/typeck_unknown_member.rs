@@ -78,3 +78,20 @@ fn duplicate_inherent_methods_are_rejected() {
     assert!(!codes(distinct).contains(&code), "{:?}", codes(distinct));
 }
 
+#[test]
+fn duplicate_top_level_functions_are_rejected() {
+    let code = "language.function.duplicate";
+    for source in [
+        "fn x() -> int = 1\nfn x() -> int = 2\n",
+        "fn x() -> int = 1\nfn x(a: int) -> int = a\n",
+    ] {
+        assert_eq!(
+            codes(source).iter().filter(|found| *found == &code).count(),
+            1,
+            "{source}: {:?}",
+            codes(source)
+        );
+    }
+    let method = "struct R { a: int }\nimpl R { fn x(&self) -> int = 1 }\nfn x() -> int = 2\n";
+    assert!(!codes(method).contains(&code), "{:?}", codes(method));
+}

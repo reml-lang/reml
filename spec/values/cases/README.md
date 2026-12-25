@@ -32,6 +32,7 @@ python3 dev/examples/check_conformance.py --area values
 | [式と評価](../expressions.md) | [constructor-value-ok](core/runtime/constructor-value-ok.reml) | 受理、終了値 43 |
 | [式と評価](../expressions.md) | [main-result-err](core/runtime/main-result-err.reml) | 受理、終了値 1 |
 | [式と評価](../expressions.md) | [unknown-member-error](core/runtime/unknown-member-error.reml) | 拒否 `language.scope.unresolved_ident` |
+| [式と評価](../expressions.md) | [function-duplicate-error](core/runtime/function-duplicate-error.reml) | 拒否 `language.function.duplicate` |
 | [トレイト](../traits.md) | [split-impl-ok](core/runtime/split-impl-ok.reml) | 受理、終了値 16 |
 | [トレイト](../traits.md) | [inherent-method-duplicate-error](core/runtime/inherent-method-duplicate-error.reml) | 拒否 `language.impl.method_duplicate` |
 | [トレイト](../traits.md) | [prop-ok](core/prop/prop-ok.reml) | 受理、終了値 50 |
