@@ -3,6 +3,9 @@ use std::ffi::{c_void, CString};
 use reml_runtime::parse_ffi::reml_string_t;
 use reml_runtime::test::{assert_snapshot_with, take_test_diagnostics, SnapshotPolicy};
 
+#[path = "../src/test_threads.rs"]
+mod test_threads;
+
 const RESULT_TAG_OK: i32 = 0;
 const RESULT_TAG_ERR: i32 = 1;
 

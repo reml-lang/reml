@@ -6,6 +6,9 @@ use reml_runtime as _;
 use std::ffi::{c_char, c_void, CString};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+#[path = "../src/test_threads.rs"]
+mod test_threads;
+
 #[repr(C)]
 pub struct reml_resume_frame_t {
     _private: [u8; 0],

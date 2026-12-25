@@ -637,6 +637,8 @@ pub use numeric_legacy_abi::{
     std_u002Emath_u002Equantiles, std_u002Emath_u002Erolling_average, std_u002Emath_u002Eround_to,
     std_u002Emath_u002Etruncate_to, std_u002Emath_u002Evariance, std_u002Emath_u002Ez_score,
 };
+#[cfg(test)]
+mod test_threads;
 mod collections_iter_owner;
 mod numeric_iter_abi;
 mod numeric_payload_abi;
