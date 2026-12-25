@@ -458,6 +458,31 @@ void reml_source_metadata_register_variant(
     reml_source_metadata_register(value, REML_SOURCE_METADATA_ADT, identity, length, arity);
 }
 
+/*
+ * A nullary constructor of a source type has no payload, so one object per constructor is enough.
+ * The object cannot be shared by tag alone: it carries the identity of its type, which structural
+ * comparison reads. The caller owns one slot per constructor. A very high reference count keeps
+ * `dec_ref` from freeing the published object.
+ */
+void* reml_adt_nullary_variant_init(
+    void** slot, int32_t tag, const char* identity, int64_t length
+) {
+    void* made = reml_adt_new(tag, NULL);
+    reml_source_metadata_register_variant(made, identity, length, 0);
+    reml_object_header_t* header = (reml_object_header_t*)made - 1;
+    reml_atomic_u32_store(&header->refcount, 0x40000000u, memory_order_relaxed);
+    void* published = NULL;
+    if (__atomic_compare_exchange_n(
+            slot, &published, made, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE
+        )) {
+        return made;
+    }
+    // Another thread published first. Release the object built here.
+    reml_atomic_u32_store(&header->refcount, 1u, memory_order_relaxed);
+    dec_ref(made);
+    return published;
+}
+
 void reml_source_metadata_register_record(
     void* value,
     const char* field_schema,

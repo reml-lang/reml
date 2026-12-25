@@ -215,7 +215,6 @@ pub(super) fn lower_operands(
         return Some((blocks, llvm_blocks, operand, terminated));
     }
     if ssa.panic_propagation
-        && !can_elide_tail_panic_check(expr, expr_map, ssa)
         && (matches!(
             expr.kind,
             MirExprKind::Call { .. } | MirExprKind::Identifier { .. }
@@ -642,9 +641,11 @@ pub(super) fn scope_releases(
     releases
 }
 
-/// Tail-position direct calls do not need a post-call TLS panic check when there
+/// Tail-position calls do not need a post-call TLS panic check when there
 /// are no pending cleanups, defers, or owned bindings to release on panic.
-fn can_elide_tail_panic_check(
+/// The caller must still lower the call as panic-propagating, and must have no
+/// instruction left that consumes the result of the call.
+pub(super) fn can_elide_tail_panic_check(
     expr: &MirExpr,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &LlvmBuilder,

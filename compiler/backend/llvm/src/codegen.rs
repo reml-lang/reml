@@ -5053,7 +5053,6 @@ fn inline_hot_runtime_decls(decls: &mut Vec<String>) {
         {
             let mut decls = self.module_decls.borrow_mut();
             decls.insert(format!("declare {ptr_ty} @reml_adt_new(i32, {ptr_ty})"));
-            decls.insert(format!("declare {ptr_ty} @reml_adt_nullary_shared(i32)"));
             decls.insert(format!(
                 "declare {bool_ty} @reml_is_ctor_tag({ptr_ty}, i32)"
             ));
@@ -5065,9 +5064,18 @@ fn inline_hot_runtime_decls(decls: &mut Vec<String>) {
                     .variant_layouts
                     .get(name)
                     .filter(|_| !ssa.is_wasm_target());
-                if matches!(layout, Some((_, 0))) && *tag >= 0 && *tag < 32 {
+                if let Some((identity, 0)) = layout {
+                    let (metadata_global, metadata_len) = ssa.intern_string_literal(identity);
+                    let slot = format!("@reml.nullary.{}", ctor_symbol.trim_start_matches('@'));
                     decls.insert(format!(
-                        "define {ptr_ty} @{ctor_symbol}({ptr_ty} %payload) {{\nentry:\n  %adt = call {ptr_ty} @reml_adt_nullary_shared(i32 {tag})\n  ret {ptr_ty} %adt\n}}"
+                        "declare {ptr_ty} @reml_adt_nullary_variant_init({ptr_ty}, i32, {ptr_ty}, i64)"
+                    ));
+                    self.module_globals
+                        .borrow_mut()
+                        .insert(format!("{slot} = internal global {ptr_ty} null, align 8"));
+                    decls.insert(format!(
+                        "define {ptr_ty} @{ctor_symbol}({ptr_ty} %payload) {{\nentry:\n  %cached = load atomic {ptr_ty}, {ptr_ty} {slot} acquire, align 8\n  %missing = icmp eq {ptr_ty} %cached, null\n  br i1 %missing, label %init, label %ready\nready:\n  ret {ptr_ty} %cached\ninit:\n  %source_name = getelementptr inbounds [{} x i8], {ptr_ty} {metadata_global}, i64 0, i64 0\n  %adt = call {ptr_ty} @reml_adt_nullary_variant_init({ptr_ty} {slot}, i32 {tag}, {ptr_ty} %source_name, i64 {metadata_len})\n  ret {ptr_ty} %adt\n}}",
+                        metadata_len + 1
                     ));
                 } else {
                     let (register, metadata, extra_type, extra_arg) = match layout {
@@ -9460,7 +9468,7 @@ fn lower_entry_expr_to_blocks(
             );
         }
     }
-    ssa.non_escaping_allocs = Rc::new(escape_analysis::compute_non_escaping_allocs(exprs, body));
+    ssa.non_escaping_allocs = Rc::new(escape_analysis::compute_non_escaping_allocs(exprs));
     ssa.has_effect_scope = exprs.iter().any(|expr| {
         matches!(
             expr.kind,

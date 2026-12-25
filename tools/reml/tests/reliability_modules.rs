@@ -2719,3 +2719,35 @@ fn parallel_cpu_quota_is_applied_to_each_engine() {
         assert_eq!(audit["applied_scheduler_slots"].as_u64(), Some(expected));
     }
 }
+
+#[test]
+fn records_that_outlive_their_function_stay_valid_on_mir_and_aot() {
+    let directory = tempfile::tempdir().expect("レコードの寿命の試験領域");
+    let source = directory.path().join("record_alias.reml");
+    std::fs::write(
+        &source,
+        r#"
+fn read(value: { a: int }) -> int = value.a
+fn make() -> { a: int } {
+  let first = { a: 42 }
+  let second = first
+  second
+}
+fn main() -> int {
+  let kept = make()
+  let other = read({ a: 7 })
+  let local = { a: 1 }
+  kept.a + other + local.a - 8
+}
+"#,
+    )
+    .expect("レコードの寿命の入力を書き込む");
+    for engine in ["mir", "aot"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+            .args(["run", "--engine", engine, "--profile", "debug"])
+            .arg(&source)
+            .output()
+            .expect("レコードの寿命の入力を実行する");
+        assert_eq!(output.status.code(), Some(42), "{engine}: {output:?}");
+    }
+}

@@ -777,6 +777,18 @@ pub(super) fn emit_checked_blocks(
             diverges,
         );
     };
+    // 呼び出しの後に結果を使う命令があると、パニック時の無効な値を読む。
+    if checkpoint == result.instrs.len()
+        && explicit_return::can_elide_tail_panic_check(expr, expr_map, ssa)
+    {
+        let blocks = vec![success(label, result.instrs)];
+        return (
+            summary(&blocks),
+            blocks,
+            (!diverges).then_some((result.operand, result.ty)),
+            diverges,
+        );
+    }
     let continued = format!("{label}.call_ok");
     let failed = format!("{label}.panic");
     let rest = result.instrs.split_off(checkpoint);

@@ -1306,6 +1306,26 @@ static uint64_t reml_table_key_hash(uintptr_t key, int depth) {
             size_t len = s.length > 0 ? (size_t)s.length : 0;
             return reml_table_hash_bytes(s.data, len, seed);
         }
+        case REML_TAG_ARRAY: {
+            // A Bytes key is stored either as a string or as an array of byte values, and the
+            // two compare equal, so hash an array of bytes like the string with the same content.
+            // A plain string uses seed 1: reml_path_has_native_style is true for it.
+            const reml_array_t* array = (const reml_array_t*)ptr;
+            uint64_t hash = 0xcbf29ce484222325ULL ^ 1ULL;
+            for (int64_t i = 0; i < array->len; ++i) {
+                void* item = array->items[i];
+                if (item == NULL || reml_get_type_tag(item) != REML_TAG_INT) {
+                    return reml_table_mix64(tag);
+                }
+                int64_t byte = reml_unbox_i64(item);
+                if (byte < 0 || byte > UINT8_MAX) {
+                    return reml_table_mix64(tag);
+                }
+                hash ^= (uint8_t)byte;
+                hash *= 0x100000001b3ULL;
+            }
+            return reml_table_mix64(hash);
+        }
         case REML_TAG_TUPLE: {
             const reml_tuple_t* tuple = (const reml_tuple_t*)ptr;
             uint64_t acc = reml_table_mix64((uint64_t)tuple->len);

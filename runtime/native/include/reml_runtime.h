@@ -2569,6 +2569,11 @@ void* reml_adt_new(int32_t tag, void* payload);
 /** Returns a shared payload-less ADT for tags 0..2 (never freed), or a new one for other tags. */
 void* reml_adt_nullary_shared(int32_t tag);
 
+/** Creates the object for one nullary source constructor, publishes it in `slot`, and returns it. */
+void* reml_adt_nullary_variant_init(
+    void** slot, int32_t tag, const char* identity, int64_t length
+);
+
 /** Removes `key` from `map_ptr` in O(log n), returning a new Map and optional removed value. */
 void* reml_map_remove(void* map_ptr, uintptr_t key, void** removed_out);
 
