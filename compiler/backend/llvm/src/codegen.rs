@@ -17405,6 +17405,10 @@ fn is_standard_record_type_token(token: &str) -> bool {
 /// Opaque handles, functions, and raw pointers keep comparing by address, because the runtime
 /// cannot read a type tag from them.
 fn has_structural_equality(ty: &str, registry: &CtorRegistry) -> bool {
+    // Scalar arrays are plain memory without a type tag, and `fixed_array` compares them.
+    if is_array_type_token(ty) {
+        return fixed_array::access_layout(ty).is_none();
+    }
     let ty = ty.trim();
     let ty = ty
         .strip_prefix("&write ")
@@ -21586,6 +21590,13 @@ fn emit_bool_expr(
                 let fixed_integer = lhs_expr_ty.and_then(FixedIntegerType::from_type_token);
                 let mut lhs = emit_value_expr(*left, expr_map, ssa);
                 let mut rhs = emit_value_expr(*right, expr_map, ssa);
+                if matches!(operator.as_str(), "==" | "!=") {
+                    let types = (lhs_expr_ty, rhs_expr_ty);
+                    match fixed_array::equality((lhs, rhs), types, operator == "!=", ssa) {
+                        Ok(comparison) => return comparison,
+                        Err(operands) => (lhs, rhs) = operands,
+                    }
+                }
                 let mut char_cleanup = Vec::new();
                 if is_char_compare {
                     char_cleanup.extend(release_borrowed_call_temporary(

@@ -246,6 +246,115 @@ pub(super) fn box_value(value: EmittedValue, shape: Shape, ssa: &mut LlvmBuilder
     }
 }
 
+/// Returns the address of a comparison operand's elements.
+fn compared_elements(value: EmittedValue, shape: Shape, ssa: &mut LlvmBuilder) -> EmittedValue {
+    let array = if value.ty == ssa.pointer_type() {
+        unbox_value(value, shape, ssa)
+    } else {
+        value
+    };
+    materialize(array, ssa)
+}
+
+/// Compares two scalar arrays by element. Returns the operands when the types are not such arrays.
+/// The type checker rejects comparisons of borrowed scalar arrays.
+#[expect(
+    clippy::result_large_err,
+    reason = "the operands go back to the caller unchanged"
+)]
+pub(super) fn equality(
+    operands: (EmittedValue, EmittedValue),
+    types: (Option<&str>, Option<&str>),
+    negated: bool,
+    ssa: &mut LlvmBuilder,
+) -> Result<(String, Vec<LlvmInstr>), (EmittedValue, EmittedValue)> {
+    let (Some(left_ty), Some(right_ty)) = types else {
+        return Err(operands);
+    };
+    let Some(shape) = owned_shape(left_ty).filter(|left| owned_shape(right_ty) == Some(*left))
+    else {
+        return Err(operands);
+    };
+    let left = compared_elements(operands.0, shape, ssa);
+    let right = compared_elements(operands.1, shape, ssa);
+    let mut instrs = left.instrs;
+    instrs.extend(right.instrs);
+    let bool_ty = ssa.bool_type();
+    let equal_slot = ssa.new_tmp("arrays_equal_addr");
+    instrs.push(ssa.scoped_stack_slot(equal_slot.clone(), bool_ty.clone()));
+    instrs.push(LlvmInstr::Store {
+        ty: bool_ty.clone(),
+        ptr: equal_slot.clone(),
+        value: "true".into(),
+    });
+    if shape.length != 0 {
+        let element_ty = element_type(shape);
+        each_array_index(shape.length, &mut instrs, ssa, |index, instrs, ssa| {
+            let [lhs, rhs] = [&left.operand, &right.operand].map(|array| {
+                let ptr = element_address(array, index, shape, instrs, ssa);
+                let element = ssa.new_tmp("compared_elem");
+                instrs.push(LlvmInstr::Load {
+                    result: element.clone(),
+                    ty: element_ty.clone(),
+                    ptr,
+                });
+                element
+            });
+            let same = ssa.new_tmp("elements_equal");
+            let ty = element_ty.clone();
+            instrs.push(match shape.element {
+                FixedArrayElement::Integer(_) => LlvmInstr::Icmp {
+                    result: same.clone(),
+                    pred: "eq".into(),
+                    ty,
+                    lhs,
+                    rhs,
+                },
+                FixedArrayElement::Float64 => LlvmInstr::Fcmp {
+                    result: same.clone(),
+                    pred: "oeq".into(),
+                    ty,
+                    lhs,
+                    rhs,
+                },
+            });
+            let before = ssa.new_tmp("arrays_equal_before");
+            instrs.push(LlvmInstr::Load {
+                result: before.clone(),
+                ty: bool_ty.clone(),
+                ptr: equal_slot.clone(),
+            });
+            let after = ssa.new_tmp("arrays_equal_after");
+            instrs.push(LlvmInstr::Raw(format!(
+                "{after} = and {bool_ty} {before}, {same}"
+            )));
+            instrs.push(LlvmInstr::Store {
+                ty: bool_ty.clone(),
+                ptr: equal_slot.clone(),
+                value: after,
+            });
+        });
+    }
+    let equal = ssa.new_tmp("arrays_equal");
+    instrs.push(LlvmInstr::Load {
+        result: equal.clone(),
+        ty: bool_ty.clone(),
+        ptr: equal_slot,
+    });
+    if !negated {
+        return Ok((equal, instrs));
+    }
+    let different = ssa.new_tmp("arrays_different");
+    instrs.push(LlvmInstr::Icmp {
+        result: different.clone(),
+        pred: "eq".into(),
+        ty: bool_ty,
+        lhs: equal,
+        rhs: "false".into(),
+    });
+    Ok((different, instrs))
+}
+
 fn boxed_element_address(
     items: &str,
     index: &str,
