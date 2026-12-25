@@ -99,6 +99,3 @@ fn collect<T>(input: &mut Input, rest: &Input, values: &mut Vec<T>, value: T) {
     *input = rest.clone();
     values.push(value);
 }
-
-#[cfg(test)]
-mod tests;

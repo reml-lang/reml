@@ -127,11 +127,3 @@ fn read_metadata(path: Path) -> Result<FileMetadata, IoError> !{io, io_blocking}
             .collect::<Vec<_>>()
     );
 }
-
-#[test]
-fn copy_byte_count_and_metadata_size_share_the_builtin_uint_type() {
-    let report = typecheck_source(include_str!(
-        "../../../tests/examples/runtime_smoke/authoring-io-copy-metadata-lifecycle-smoke.reml"
-    ));
-    assert!(report.violations.is_empty(), "{:?}", report.violations);
-}

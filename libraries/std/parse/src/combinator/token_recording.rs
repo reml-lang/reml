@@ -95,6 +95,3 @@ pub(super) fn cst(
         builder.push_token(CstToken { kind, text, span });
     }
 }
-
-#[cfg(test)]
-mod tests;

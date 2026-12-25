@@ -310,9 +310,6 @@ use runtime_plans::{
 };
 
 #[cfg(test)]
-mod value_display_tests;
-
-#[cfg(test)]
 mod callback_host_tests;
 
 #[cfg(test)]
@@ -332,6 +329,8 @@ use plan_value_projection::{materialize_runtime_plan_result_value, runtime_plan_
 mod value_display;
 use value_display::source_metadata;
 
+#[cfg(test)]
+mod native_parser_behavior_tests;
 #[cfg(test)]
 mod plan_value_projection_tests;
 
@@ -651,10 +650,3 @@ mod canonical_execution_differential_tests;
 #[cfg(test)]
 #[path = "ffi/tests/declarative_lexer_abi_tests.rs"]
 mod declarative_lexer_abi_tests;
-
-#[cfg(test)]
-#[path = "ffi/trim_token_tests.rs"]
-mod trim_token_tests;
-
-#[cfg(test)]
-mod thin_carriers_tests;

@@ -55,6 +55,3 @@ fn limit(recover: &Map<String, Value>, key: &str) -> Option<usize> {
         .and_then(Value::as_u64)
         .and_then(|value| usize::try_from(value).ok())
 }
-
-#[cfg(test)]
-mod tests;

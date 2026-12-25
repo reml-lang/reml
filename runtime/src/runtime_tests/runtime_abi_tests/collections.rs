@@ -1,7 +1,8 @@
 //! Tests collection results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn collections_slot_arc_retains_its_value_until_replaced() {
+#[test]
+fn collections_slot_arc_retains_its_value_until_replaced() {
     use crate::buffer_abi::{
         reml_slot_get_checked_v1, reml_slot_new_checked_v1, reml_slot_set_checked_v1,
     };
@@ -24,7 +25,8 @@ pub(super) fn collections_slot_arc_retains_its_value_until_replaced() {
     }
 }
 
-pub(super) fn collections_list_head_returns_owned_elements_from_lists_and_arrays() {
+#[test]
+fn collections_list_head_returns_owned_elements_from_lists_and_arrays() {
     let list_value = unsafe { reml_box_i64(41) };
     let list = unsafe { super::super::List_u002Epush_front(std::ptr::null_mut(), list_value) };
     unsafe { crate::dec_ref(list_value) };
@@ -45,7 +47,8 @@ pub(super) fn collections_list_head_returns_owned_elements_from_lists_and_arrays
     assert!(super::super::reml_runtime_list_head(std::ptr::null_mut()).is_null());
 }
 
-pub(super) fn collections_slot_arc_shares_ownership_and_updates_after_share() {
+#[test]
+fn collections_slot_arc_shares_ownership_and_updates_after_share() {
     use crate::buffer_abi::{
         reml_slot_get_checked_v1, reml_slot_new_checked_v1, reml_slot_set_checked_v1,
         reml_slot_share_checked_v1,
@@ -72,7 +75,8 @@ pub(super) fn collections_slot_arc_shares_ownership_and_updates_after_share() {
     }
 }
 
-pub(super) fn collections_table_load_csv_bridge_supports_compiled_smoke_first_lane() {
+#[test]
+fn collections_table_load_csv_bridge_supports_compiled_smoke_first_lane() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let fixture_dir = repo_root.join(
             "reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-smoke/runtime-fixture",
@@ -107,7 +111,8 @@ pub(super) fn collections_table_load_csv_bridge_supports_compiled_smoke_first_la
     }
 }
 
-pub(super) fn collections_table_load_csv_bridge_surfaces_guard_diagnostic_for_missing_path() {
+#[test]
+fn collections_table_load_csv_bridge_surfaces_guard_diagnostic_for_missing_path() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let missing = repo_root.join(
             "reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-invalid-smoke/runtime-fixture/missing.csv",

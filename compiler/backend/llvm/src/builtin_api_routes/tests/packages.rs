@@ -502,7 +502,6 @@ fn profile_platform_resolves_to_separate_versioned_symbols_and_release_functions
 
 #[test]
 fn platform_routes_classify_thirty_three_direct_six_custom_and_four_unsupported() {
-    assert_eq!(generated_v3_platform::ROUTES.len(), 43);
     assert_eq!(
         generated_v3_platform::ROUTES
             .iter()

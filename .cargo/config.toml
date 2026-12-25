@@ -19,3 +19,14 @@ rustflags = ["-C", "link-arg=-fuse-ld=lld"]
 [target.x86_64-apple-darwin]
 # Intel macOS でも同じ linker 設定を適用する。
 rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+
+# 開発ビルドでも、ハッシュ計算と JSON の読み書きは最適化する。`reml test` は実行ファイルの
+# SHA-256 を、`reml run` は契約と MIR の JSON を毎回読むため、未最適化では試験時間を支配する。
+[profile.dev.package]
+sha2 = { opt-level = 3 }
+digest = { opt-level = 3 }
+block-buffer = { opt-level = 3 }
+serde = { opt-level = 3 }
+serde_core = { opt-level = 3 }
+serde_json = { opt-level = 3 }
+memchr = { opt-level = 3 }

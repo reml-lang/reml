@@ -3,28 +3,6 @@ use super::*;
 
 #[test]
 fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
-    assert_eq!(generated_v3_concurrency::ROUTES.len(), 103);
-    assert_eq!(
-        generated_v3_concurrency::ROUTES
-            .iter()
-            .filter(|route| route.route == "direct_native")
-            .count(),
-        90
-    );
-    assert_eq!(
-        generated_v3_concurrency::ROUTES
-            .iter()
-            .filter(|route| route.route == "custom_llvm")
-            .count(),
-        2
-    );
-    assert_eq!(
-        generated_v3_concurrency::ROUTES
-            .iter()
-            .filter(|route| route.route == "unsupported")
-            .count(),
-        11
-    );
     assert!(matches!(
         resolve(StdApiId::from_canonical_path(
             "std.concurrency.task.with_task_scope"

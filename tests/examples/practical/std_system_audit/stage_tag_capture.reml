@@ -5,8 +5,8 @@ use std.errors.diagnostic as Diag
 use std.system.diagnostics as SysDiag
 use std.json as Json
 
-fn build_envelope() -> AuditEnvelope {
-  AuditEnvelope {
+fn build_envelope() -> std.system.audit.AuditEnvelope {
+  std.system.audit.AuditEnvelope {
     audit_id: None,
     change_set: None,
     capability: None,

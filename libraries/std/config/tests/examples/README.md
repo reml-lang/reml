@@ -12,7 +12,7 @@
    `dsl.audit_bridge.exports[*].signature.stage_bounds` や `capabilities` が `@dsl_export` のメタデータと一致していることを確認できます。
 2. マニフェスト API のテストを実行 (`toml v0.5.11` の checksum 問題で失敗する場合は `runtime/Cargo.lock` の再取得が必要です):
    ```bash
-   cargo test manifest --test manifest --manifest-path runtime/Cargo.toml
+   cargo test --test api manifest:: --manifest-path runtime/Cargo.toml
    ```
    `update_dsl_signature_records_stage_bounds` が `expect_effects_stage` を `stage_bounds.current` に投影していることを検証します。
 

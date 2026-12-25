@@ -1966,7 +1966,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-arena-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2071,7 +2071,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-load-close-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2176,7 +2176,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-symbol-call-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2281,7 +2281,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-load-close-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2386,7 +2386,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-load-close-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2491,7 +2491,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-load-close-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2596,7 +2596,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-marshal-unmarshal-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2701,7 +2701,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-symbol-call-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2806,7 +2806,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-marshal-unmarshal-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -2911,7 +2911,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-resource-borrow-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -3016,7 +3016,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -3121,7 +3121,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -3226,7 +3226,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -3331,7 +3331,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
           ],
           "requiredEngines": [
@@ -3436,7 +3436,7 @@
           "fixtures": [
             "runtime/native/tests/test_std_interop_c_dsl.c",
             "runtime/src/ffi/platform.rs",
-            "tools/reml/tests/stdlib_interop_platform_arena.rs",
+            "tools/reml/tests/runtime_samples.rs",
             "tests/examples/runtime_smoke/authoring-interop-platform-resource-lifecycle-aot-smoke.reml"
           ],
           "requiredEngines": [

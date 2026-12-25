@@ -191,7 +191,3 @@ fn decode_tagged_operator(value: PlanValue) -> Option<(ChainAssociativity, PlanV
     };
     Some((ChainAssociativity::from_operator_tag(*tag)?, callable))
 }
-
-#[cfg(test)]
-#[path = "operator_chain_tests.rs"]
-mod tests;

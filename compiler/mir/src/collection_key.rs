@@ -132,6 +132,14 @@ impl CollectionKeyLayout {
         .then_some(layout)
     }
 
+    /// Leaves the comparison to the tags that the values carry.
+    pub fn plain() -> Self {
+        Self {
+            version: LAYOUT_VERSION,
+            nodes: vec![KeyNode::Plain],
+        }
+    }
+
     pub fn for_type(ty: &str, records: &RecordKeyTypes, sums: &[MirSumType]) -> Option<Self> {
         let mut builder = LayoutBuilder {
             records,

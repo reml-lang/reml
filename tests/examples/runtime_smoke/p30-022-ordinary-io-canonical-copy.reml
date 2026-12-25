@@ -5,8 +5,8 @@ use std.io.stream as Stream
 use std.path as Path
 
 fn main() -> int !{io, io_blocking} {
-  let src: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p05-e02f-io-scoped-resource/source.txt")
-  let dst: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p30-022-ordinary-public-io/copied.txt")
+  let src: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p30-022-ordinary-public-io/runtime-fixture/source.txt")
+  let dst: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p30-022-ordinary-public-io/runtime-fixture/copied.txt")
   let copied = IO.with_reader(src, |reader| {
     IO.with_writer(dst, |writer| Stream.copy(reader, writer))
   })

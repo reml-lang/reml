@@ -1,0 +1,19 @@
+module Runtime.Smoke.IoStreamUserReader
+
+use std.io as IO
+use std.text as Text
+
+type Source = new int
+
+impl Reader for Source {
+  fn read(self: Source, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} { Ok(0) }
+  fn read_exact(self: Source, size: int) -> Result<bytes, IoError> !{io, write} {
+    Ok(Text.utf8.encode("Reml"))
+  }
+}
+
+fn main() -> int !{io, io_blocking, write, panic, read} {
+  let exact = Result.is_ok(IO.stream.read_exact(Source(0), 4))
+  let short = Result.is_err(IO.stream.read_exact(Source(0), 5))
+  if exact && short then 0 else 1
+}

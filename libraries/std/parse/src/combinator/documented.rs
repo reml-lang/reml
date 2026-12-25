@@ -14,6 +14,3 @@ pub(super) fn build<T: Clone + Send + Sync + 'static>(parser: Parser<T>, doc: St
 pub(super) fn update(registry: &mut ParseMetaRegistry, id: ParserId, doc: String) {
     registry.update_doc(id, doc);
 }
-
-#[cfg(test)]
-mod tests;

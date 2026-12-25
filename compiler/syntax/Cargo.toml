@@ -8,7 +8,6 @@ publish = false
 [lib]
 name = "reml_syntax"
 path = "src/lib.rs"
-doctest = false
 
 [dependencies]
 sha2 = "0.10"

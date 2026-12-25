@@ -8,9 +8,6 @@ use reml_runtime::runtime::unsafe_ops::{
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-#[path = "../src/test_threads.rs"]
-mod test_threads;
-
 #[test]
 fn require_non_null_rejects_null_pointer() {
     let err = require_non_null::<u8>(Ptr::null()).expect_err("null must fail");

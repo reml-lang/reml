@@ -257,7 +257,3 @@ fn make_method_signature(
     };
     (receiver, signature)
 }
-
-#[cfg(test)]
-#[path = "declaration_signatures_tests.rs"]
-mod tests;

@@ -3,7 +3,7 @@
   "description": "担当ごとの入口。個々の入力・期待値と処理系の試験は examples_audit の routes.json と参照一覧から調べる。",
   "owners": [
     { "id": "documented-arrays", "roots": ["spec/values/cases/arrays/", "libraries/std/collections/tests/examples/fixed_map.reml"], "minimum_validation": "run", "command": "cargo test --locked --manifest-path tools/reml/Cargo.toml --test documented_arrays" },
-    { "id": "numeric-time", "roots": ["runtime/tests/golden/numeric_time/"], "minimum_validation": "schema", "command": "cargo test --locked --manifest-path runtime/Cargo.toml --features numeric,time --test iter_numeric_props --test time_props" },
+    { "id": "numeric-time", "roots": ["runtime/tests/golden/numeric_time/"], "minimum_validation": "schema", "command": "cargo test --locked --manifest-path runtime/Cargo.toml --features numeric,time --test api -- iter_numeric_props:: time_props::" },
     { "id": "programming-book", "roots": ["docs/books/programming/examples/"], "minimum_validation": "run", "command": "node dev/book_examples/check.mjs --check --reml-bin tools/reml/target/debug/reml" },
     { "id": "examples-audit", "roots": ["tests/examples/catalog.json", "tests/examples/suites.json", "tests/examples/locations.json"], "minimum_validation": "schema", "command": "node dev/scripts/examples_audit/audit.mjs --check" },
     { "id": "examples-index", "roots": ["tests/examples/README.md"], "minimum_validation": "render", "command": "node dev/scripts/docs_link_integrity/check.mjs --check" },
@@ -30,7 +30,7 @@
     { "id": "schema-validator", "roots": ["tests/examples/schema/"], "minimum_validation": "schema", "command": "node dev/scripts/spec_audit/validate-schemas.mjs" },
     { "id": "std-io-suite", "roots": ["tests/examples/practical/std_io/file_copy/"], "minimum_validation": "run", "command": "dev/examples/run_examples.sh --suite std_io" },
     { "id": "std-path-suite", "roots": ["tests/examples/practical/std_path/security_check/"], "minimum_validation": "run", "command": "dev/examples/run_examples.sh --suite std_path" },
-    { "id": "std-text-golden", "roots": ["libraries/std/text/tests/examples/"], "minimum_validation": "run", "command": "cargo test --locked --manifest-path runtime/Cargo.toml --features unicode_full --test text_stream --test unicode_case_width" },
+    { "id": "std-text-golden", "roots": ["libraries/std/text/tests/examples/"], "minimum_validation": "run", "command": "cargo test --locked --manifest-path runtime/Cargo.toml --features unicode_full --test api -- text_stream:: unicode_case_width::" },
     { "id": "std-collections", "roots": ["libraries/std/collections/tests/examples/"], "minimum_validation": "typecheck", "command": "node dev/scripts/api_naming_audit/audit.mjs --check" },
     { "id": "dsl-paradigm", "roots": ["libraries/std/parse/tests/dsl_paradigm/"], "minimum_validation": "typecheck", "command": "cargo run --locked --manifest-path compiler/frontend/Cargo.toml --bin reml_corpus_audit -- libraries/std/parse/tests/dsl_paradigm" },
     { "id": "effects-research", "roots": ["tests/integration/effects/"], "minimum_validation": "typecheck", "command": "python3 dev/examples/check_conformance.py --area control --mode rules" },

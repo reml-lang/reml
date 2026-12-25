@@ -319,7 +319,3 @@ fn build_named_rule(
         None => parser_into_ptr(parser),
     }
 }
-
-#[cfg(test)]
-#[path = "recursive_parser_tests.rs"]
-mod tests;

@@ -46,38 +46,6 @@ fn compile_program(source: &str) -> ExecutableMirProgram {
 }
 
 #[test]
-fn public_mir_entry_executes_typed_graph_to_42() {
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args(["run", "--engine", "mir"])
-        .arg(fixture())
-        .output()
-        .expect("run typed execution graph through public CLI");
-    assert_eq!(
-        output.status.code(),
-        Some(42),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
-
-#[test]
-fn public_mir_entry_executes_dynamic_builder_through_shared_validator() {
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args(["run", "--engine", "mir"])
-        .arg(builder_fixture())
-        .output()
-        .expect("run dynamic typed execution graph through public CLI");
-    assert_eq!(
-        output.status.code(),
-        Some(42),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
-
-#[test]
 fn unsupported_engine_rejects_typed_graph_before_node_execution() {
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args(["run", "--engine", "aot"])

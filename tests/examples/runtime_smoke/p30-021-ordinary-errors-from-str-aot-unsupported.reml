@@ -1,5 +1,0 @@
-use std.errors.diagnostic as Diag
-
-fn main() -> Diagnostic {
-  Diag.from_str("owned diagnostic message")
-}

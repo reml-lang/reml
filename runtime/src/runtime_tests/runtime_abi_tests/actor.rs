@@ -1,7 +1,8 @@
 //! Tests actor results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn actor_channel_bridge_supports_compiled_smoke_first_lane() {
+#[test]
+fn actor_channel_bridge_supports_compiled_smoke_first_lane() {
     let codec = crate::parse::ffi::reml_string_t {
         data: "identity".as_ptr(),
         length: "identity".len() as i64,
@@ -44,7 +45,8 @@ pub(super) fn actor_channel_bridge_supports_compiled_smoke_first_lane() {
     assert!(super::super::reml_std_concurrency_channel_release(channel));
 }
 
-pub(super) fn actor_channel_bridge_enforces_capacity_and_codec() {
+#[test]
+fn actor_channel_bridge_enforces_capacity_and_codec() {
     let codec = crate::parse::ffi::reml_string_t {
         data: "identity".as_ptr(),
         length: "identity".len() as i64,
@@ -67,7 +69,8 @@ pub(super) fn actor_channel_bridge_enforces_capacity_and_codec() {
     assert!(super::super::reml_std_concurrency_channel_release(channel));
 }
 
-pub(super) fn p50_actor_channel_shares_typed_endpoints_and_six_field_metrics() {
+#[test]
+fn p50_actor_channel_shares_typed_endpoints_and_six_field_metrics() {
     use crate::{reml_adt_payload, reml_is_ctor_tag};
     use reml_contracts::channel_metrics::{MEASURED_TAG, NO_SAMPLES_TAG};
 
@@ -131,7 +134,8 @@ pub(super) fn p50_actor_channel_shares_typed_endpoints_and_six_field_metrics() {
     }
 }
 
-pub(super) fn actor_channel_metrics_bridge_supports_compiled_smoke_followup_lane() {
+#[test]
+fn actor_channel_metrics_bridge_supports_compiled_smoke_followup_lane() {
     let codec = crate::parse::ffi::reml_string_t {
         data: "identity".as_ptr(),
         length: "identity".len() as i64,
@@ -205,7 +209,8 @@ pub(super) fn actor_channel_metrics_bridge_supports_compiled_smoke_followup_lane
     assert!(super::super::reml_std_concurrency_channel_release(channel));
 }
 
-pub(super) fn actor_channel_metrics_report_a_stale_handle_after_release() {
+#[test]
+fn actor_channel_metrics_report_a_stale_handle_after_release() {
     let codec = crate::parse::ffi::reml_string_t {
         data: "identity".as_ptr(),
         length: "identity".len() as i64,

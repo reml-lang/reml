@@ -16,7 +16,7 @@
 
 ```sh
 cargo test --locked -p reml_contracts --test jit_runtime_symbol_providers
-cargo test --locked --manifest-path runtime/Cargo.toml --test abi_symbol_contract
+cargo test --locked --manifest-path runtime/Cargo.toml --test api abi_symbol_contract::
 cargo test --locked --manifest-path runtime/Cargo.toml --lib -- profile_gpu:: profile_gui:: profile_media:: profile_service::
 ```
 

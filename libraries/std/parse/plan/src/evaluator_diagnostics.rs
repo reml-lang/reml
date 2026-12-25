@@ -122,7 +122,3 @@ fn dynamic_callback_diagnostic(error: CallbackError, span: ByteSpan) -> PlanDiag
         fix: None,
     }
 }
-
-#[cfg(test)]
-#[path = "evaluator_diagnostics_tests.rs"]
-mod tests;

@@ -191,7 +191,3 @@ fn attach_embedding(
         }
     }
 }
-
-#[cfg(test)]
-#[path = "guard_projection_tests.rs"]
-mod tests;

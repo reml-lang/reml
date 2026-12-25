@@ -250,7 +250,3 @@ fn check_multiplicity(
         }
     }
 }
-
-#[cfg(test)]
-#[path = "registered_attributes_tests.rs"]
-mod tests;

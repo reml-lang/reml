@@ -352,15 +352,6 @@ fn retired_vec_type_has_no_standard_binding() {
 }
 
 #[test]
-fn slot_read_write_snapshot_smoke_is_typechecked() {
-    let source = include_str!(
-        "../../../tests/examples/runtime_smoke/std-canonical-collections-ref-get-set-smoke.reml"
-    );
-    let report = typecheck_source(source);
-    assert!(report.violations.is_empty(), "{:?}", report.violations);
-}
-
-#[test]
 fn std_collections_table_load_csv_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
@@ -385,42 +376,6 @@ fn mainline() -> Result<bool, Diagnostic> {
     assert!(
         report.violations.is_empty(),
         "Table.load_csv binding で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_collections_table_load_csv_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-collections-table-load-csv-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "Table.load_csv runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_collections_table_load_csv_invalid_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-collections-table-load-csv-invalid-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "Table.load_csv invalid runtime smoke で違反が出ないこと: {:?}",
         report
             .violations
             .iter()

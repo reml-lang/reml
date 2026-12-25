@@ -304,7 +304,3 @@ fn visit(
     visited.insert(node);
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "verification_tests.rs"]
-mod tests;

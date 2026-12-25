@@ -1,0 +1,21 @@
+module Runtime.Smoke.ErrorsFirst
+use std.errors.availability as Availability
+use std.errors.diagnostic as Diag
+
+fn main() -> int !{runtime, io} {
+  let denied = Availability.denied("runtime.async", DenialReason.PolicyDenied)
+  let unavailable = Availability.unavailable("missing.p50.capability", UnavailableReason.ProviderMissing)
+  let unsupported = Availability.unsupported("runtime.async", "wasm32-wasip2")
+  let _ = denied
+  let _ = unavailable
+  let _ = unsupported
+  match Availability.require("runtime.async") with
+  | Err(_) -> 2
+  | Ok(_) -> {
+      let redacted = Diag.redact(Diag.from_error("secret detail"), RedactionPolicy.Strict)
+      let combined = Diag.with_cause(redacted, Diag.from_error("root cause"))
+      let rendered = Diag.render(combined, DiagnosticStyle.Compact)
+      let _ = println(rendered)
+      if rendered == "errors.from_str: [redacted]" then 0 else 3
+    }
+}

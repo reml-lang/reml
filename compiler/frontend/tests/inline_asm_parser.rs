@@ -25,7 +25,7 @@ fn any_expr(expr: &Expr, predicate: &mut impl FnMut(&Expr) -> bool) -> bool {
         | ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body }
+        | ExprKind::EffectBlock { body, .. }
         | ExprKind::Async { body, .. } => any_expr(body, predicate),
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             any_expr(left, predicate) || any_expr(right, predicate)

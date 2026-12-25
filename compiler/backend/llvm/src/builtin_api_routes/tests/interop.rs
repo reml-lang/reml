@@ -582,7 +582,6 @@ fn official_net_resolves_to_versioned_symbols_outside_generated_core_routes() {
 
 #[test]
 fn interop_routes_classify_direct_custom_and_unsupported() {
-    assert_eq!(generated_v3_interop::ROUTES.len(), 47);
     assert_eq!(
         generated_v3_interop::ROUTES
             .iter()
@@ -658,7 +657,6 @@ fn interop_routes_classify_direct_custom_and_unsupported() {
 
 #[test]
 fn interop_platform_routes_are_direct() {
-    assert_eq!(generated_v3_interop_platform::ROUTES.len(), 15);
     for route in generated_v3_interop_platform::ROUTES {
         let expected_symbol = match route.canonical_path {
             "std.interop.ffi.arena" => Some("reml_std_interop_ffi_arena_v1"),

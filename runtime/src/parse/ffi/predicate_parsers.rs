@@ -220,7 +220,3 @@ fn finish_required_prefix(
         rest,
     }
 }
-
-#[cfg(test)]
-#[path = "predicate_parsers_tests.rs"]
-mod tests;

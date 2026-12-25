@@ -26,7 +26,7 @@ fn safe_dsl_canonical_signatures_keep_descriptors_separate_from_ffi_execution() 
         r#"
 fn pointer(ty: FfiType) -> FfiType { std.interop.c.dsl.ptr(ty) }
 fn const_pointer(ty: FfiType) -> FfiType { std.interop.c.dsl.const_ptr(ty) }
-fn signature(params: [FfiType], returns: FfiType) -> FfiFnSig {
+fn signature(params: List<FfiType>, returns: FfiType) -> FfiFnSig {
   std.interop.c.dsl.fn_sig(params, returns, false)
 }
 fn open(name: string) -> Result<FfiLibrary, FfiError> !{ffi, unsafe} {

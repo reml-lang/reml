@@ -1,0 +1,16 @@
+module Runtime.Smoke.TextCharClassification
+
+use std.text.char as Char
+
+// Each check returns its own number, so the exit code names the first failure.
+fn main() -> int {
+  if !Char.is_alphabetic('é') || !Char.is_alphabetic('語') || Char.is_alphabetic('1') then { return 1 }
+  if !Char.is_digit('7') || Char.is_digit('a') || Char.is_digit('½') then { return 2 }
+  if !Char.is_numeric('½') || Char.is_numeric('x') then { return 3 }
+  if !Char.is_punctuation('!') || Char.is_punctuation('+') then { return 4 }
+  if !Char.is_symbol('+') || Char.is_symbol('!') then { return 5 }
+  if !Char.is_xid_start('a') || Char.is_xid_start('1') then { return 6 }
+  if !Char.is_xid_continue('1') || Char.is_xid_continue('-') then { return 7 }
+  if Char.utf8_len('a') != 1 || Char.utf8_len('é') != 2 || Char.utf8_len('語') != 3 || Char.utf8_len('😀') != 4 then { return 8 }
+  0
+}

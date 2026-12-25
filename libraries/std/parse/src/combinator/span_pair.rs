@@ -41,6 +41,3 @@ fn restore(input: &mut Input, rest: &Input) {
 fn pair<T>(value: T, span: &Span) -> (T, Span) {
     (value, span.clone())
 }
-
-#[cfg(test)]
-mod tests;

@@ -1,7 +1,8 @@
 //! Tests JSON results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn encode_json_scalar_direct_abi_is_typed_and_fail_closed() {
+#[test]
+fn encode_json_scalar_direct_abi_is_typed_and_fail_closed() {
     let null = super::super::reml_std_encode_json_null_v1();
     assert_eq!(stringify_runtime_json(null), "null");
 
@@ -40,7 +41,8 @@ pub(super) fn encode_json_scalar_direct_abi_is_typed_and_fail_closed() {
     }
 }
 
-pub(super) fn encode_json_collections_clone_children_and_stabilize_object_order() {
+#[test]
+fn encode_json_collections_clone_children_and_stabilize_object_order() {
     let first_input = boxed_string_value("first");
     let first = super::super::reml_std_encode_json_string_v1(first_input);
     let second_input = unsafe { reml_box_i64(2) };
@@ -81,7 +83,8 @@ pub(super) fn encode_json_collections_clone_children_and_stabilize_object_order(
     }
 }
 
-pub(super) fn encode_json_collection_rejects_invalid_child_without_consuming_input() {
+#[test]
+fn encode_json_collection_rejects_invalid_child_without_consuming_input() {
     let invalid_child = boxed_string_value("not-json");
     let mut fields = [invalid_child];
     let array_input = unsafe { reml_array_from(1, fields.as_mut_ptr()) };

@@ -786,7 +786,3 @@ pub extern "C" fn reml_parse_chainr1(
     };
     parser_into_ptr(term.chainr1(op_parser))
 }
-
-#[cfg(test)]
-#[path = "operator_builder_tests.rs"]
-mod tests;

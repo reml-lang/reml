@@ -1,6 +1,9 @@
+use tempfile::tempdir;
+
 use reml_runtime::platform::{
     mac::{cocoa, darwin},
     posix::{
+        libc::LibCFile,
         process,
         signal::{self, PosixSignal},
     },
@@ -58,4 +61,25 @@ fn platform_error_fields_are_populated() {
     assert_eq!(err.api, "std.platform.posix.process.spawn");
     assert!(err.code.is_none());
     assert!(!err.message.is_empty());
+}
+
+#[cfg(unix)]
+#[test]
+fn posix_libc_read_write_roundtrip() {
+    let dir = tempdir().expect("tempdir should be created");
+    let file_path = dir.path().join("platform-layering-phase-d.txt");
+    let text = b"platform-posix-libc-roundtrip";
+
+    let path = file_path.to_string_lossy();
+    let mut writer =
+        LibCFile::open_write(path.as_ref(), true).expect("open_write should succeed on unix");
+    writer.write_all(text).expect("write_all should succeed");
+    writer.close().expect("close should succeed");
+
+    let mut reader = LibCFile::open_read(path.as_ref()).expect("open_read should succeed on unix");
+    let mut buffer = vec![0_u8; text.len() + 8];
+    let read = reader.read(&mut buffer).expect("read should succeed");
+    reader.close().expect("close should succeed");
+
+    assert_eq!(&buffer[..read], text);
 }

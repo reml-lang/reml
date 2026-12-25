@@ -228,7 +228,3 @@ impl<H: CallbackHost> Evaluator<'_, H> {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "evaluator_dispatch_tests.rs"]
-mod tests;

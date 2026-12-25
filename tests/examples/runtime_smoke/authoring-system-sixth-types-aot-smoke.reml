@@ -2,15 +2,15 @@ module Runtime.Smoke.AuthoringSystemSixthTypesAot
 
 use std.system.runtime as Runtime
 
-fn copy_runtime(value: RuntimeCapability) -> RuntimeCapability { let copied = value copied }
-fn copy_target(value: TargetCapability) -> TargetCapability { let copied = value copied }
-fn copy_stage(value: StageRequirement) -> StageRequirement { let copied = value copied }
-fn copy_capabilities(value: Set<RuntimeCapability>) -> Set<RuntimeCapability> { let copied = value copied }
+fn copy_runtime(value: RuntimeCapability) -> RuntimeCapability { let copied = value; copied }
+fn copy_target(value: TargetCapability) -> TargetCapability { let copied = value; copied }
+fn copy_stage(value: StageRequirement) -> StageRequirement { let copied = value; copied }
+fn copy_capabilities(value: Set<RuntimeCapability>) -> Set<RuntimeCapability> { let copied = value; copied }
 
-fn drop_runtime(value: RuntimeCapability) -> int { let copied = value 0 }
-fn drop_target(value: TargetCapability) -> int { let copied = value 0 }
-fn drop_stage(value: StageRequirement) -> int { let copied = value 0 }
-fn drop_capabilities(value: Set<RuntimeCapability>) -> int { let copied = value 0 }
+fn drop_runtime(value: RuntimeCapability) -> int { let copied = value; 0 }
+fn drop_target(value: TargetCapability) -> int { let copied = value; 0 }
+fn drop_stage(value: StageRequirement) -> int { let copied = value; 0 }
+fn drop_capabilities(value: Set<RuntimeCapability>) -> int { let copied = value; 0 }
 
 fn stage_payload(value: StageRequirement) -> StageId {
   match value with

@@ -65,7 +65,3 @@ fn attach_module_attributes((attrs, mut decl): (Vec<Attribute>, Decl)) -> Decl {
     }
     decl
 }
-
-#[cfg(test)]
-#[path = "module_blocks_tests.rs"]
-mod tests;

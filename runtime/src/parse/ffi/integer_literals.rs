@@ -203,7 +203,3 @@ fn parse_auto_integer(state: &mut ParseState) -> Reply<ParseValue> {
         rest,
     }
 }
-
-#[cfg(test)]
-#[path = "integer_literals_tests.rs"]
-mod tests;

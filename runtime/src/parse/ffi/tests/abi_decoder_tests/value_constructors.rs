@@ -1,7 +1,8 @@
 //! Existing value constructor outputs, rejection rules, and ownership.
 use super::*;
 
-pub(super) fn explicit_parse_value_constructors_have_stable_shapes() {
+#[test]
+fn explicit_parse_value_constructors_have_stable_shapes() {
     let span_value = super::super::reml_parse_span_new(2, 1, 3, 5, 1, 6);
     let span = span_from_value(span_value).expect("valid span");
     assert_eq!(span.start.byte, 2);

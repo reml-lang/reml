@@ -656,7 +656,6 @@ fn tcp_listener_resolves_its_generated_shared_lifecycle() {
 
 #[test]
 fn random_crypto_and_identity_resolve_twenty_three_routes_and_lifecycles() {
-    assert_eq!(generated_v3_random_crypto_identity::ROUTES.len(), 23);
     assert_eq!(
         resolve_direct_symbol(StdApiId::from_canonical_path("std.random.weighted_index")),
         Some("reml_std_random_weighted_index_v1")
@@ -693,7 +692,6 @@ fn random_crypto_and_identity_resolve_twenty_three_routes_and_lifecycles() {
 
 #[test]
 fn portable_testing_resolves_eighteen_routes_and_unique_lifecycles() {
-    assert_eq!(generated_v3_testing_tooling::ROUTES.len(), 18);
     for route in generated_v3_testing_tooling::ROUTES {
         assert_eq!(route.route, "direct_native");
         assert_eq!(

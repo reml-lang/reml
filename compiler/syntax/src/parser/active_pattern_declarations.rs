@@ -72,7 +72,3 @@ fn make_active_pattern_declaration(
         visibility,
     }
 }
-
-#[cfg(test)]
-#[path = "active_pattern_declarations_tests.rs"]
-mod tests;

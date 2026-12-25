@@ -1,19 +1,15 @@
 //! Builds fixed record, list, and map layouts and connects legacy inputs to statistics.
 use super::collections_map_abi::runtime_map_insert_owned_local;
-#[cfg(feature = "numeric")]
 use super::numeric_iter_abi::runtime_collect_histogram_bucket_list;
 use super::numeric_iter_abi::{runtime_collect_float_list, runtime_float_iter_from_runtime_input};
-#[cfg(feature = "numeric")]
 use super::numeric_legacy_abi::runtime_option_float_payload;
-use super::{dec_ref, reml_box_float, reml_record_from, Map_u002Eempty_map};
 #[cfg(feature = "numeric")]
+use super::reml_tuple_from;
 use super::{
-    reml_box_i64, reml_tuple_from, runtime_box_string, runtime_list_push_back_owned_local,
-    List_u002Eempty,
+    dec_ref, reml_box_float, reml_box_i64, reml_record_from, runtime_box_string, Map_u002Eempty_map,
 };
 use std::ffi::c_void;
 
-#[cfg(feature = "numeric")]
 unsafe fn runtime_build_histogram_bucket_payload(
     bucket: &crate::numeric::HistogramBucket,
 ) -> *mut c_void {
@@ -23,7 +19,6 @@ unsafe fn runtime_build_histogram_bucket_payload(
     unsafe { numeric_record_from_owned_fields([label, min, max]) }
 }
 
-#[cfg(feature = "numeric")]
 pub(super) unsafe fn runtime_build_histogram_state_payload(
     state: &crate::numeric::HistogramBucketState,
 ) -> *mut c_void {
@@ -33,7 +28,6 @@ pub(super) unsafe fn runtime_build_histogram_state_payload(
     unsafe { numeric_record_from_owned_fields([bucket, count, sum]) }
 }
 
-#[cfg(feature = "numeric")]
 unsafe fn runtime_build_histogram_state_list_payload(
     states: crate::prelude::collectors::List<crate::numeric::HistogramBucketState>,
 ) -> *mut c_void {
@@ -70,7 +64,6 @@ pub(super) unsafe fn runtime_quantiles_payload_from_runtime_inputs(
     Ok(unsafe { quantile_entries_payload(quantiles.into_map()) })
 }
 
-#[cfg(feature = "numeric")]
 pub(super) unsafe fn runtime_histogram_payload_from_runtime_inputs(
     values: *mut c_void,
     buckets: *mut c_void,
@@ -119,7 +112,7 @@ pub(super) unsafe fn runtime_build_quantile_pair_payload(point: f64, value: f64)
     tuple
 }
 
-#[cfg(all(test, feature = "numeric"))]
+#[cfg(test)]
 mod numeric_payload_boundary_tests {
     use super::*;
     use crate::{

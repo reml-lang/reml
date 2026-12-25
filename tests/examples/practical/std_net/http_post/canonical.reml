@@ -1,26 +1,12 @@
 module Examples.Practical.StdNet.HttpPost
 
 // role: current practical representative for Url.parse + Http.client/request POST
-use std.errors;
 use std.collections.map as Map
 use std.net.http as Http
 use std.net.url as Url
 use std.text as Text
 
-fn parse_http_url(text: string) -> Result<Url, HttpError> {
-  match Url.parse(text) with
-  | Ok(url) -> Ok(url)
-  | Err(_) -> Err({
-      kind: HttpErrorKind.InvalidUrl,
-      message: "invalid url",
-      diagnostic_key: "net.http.invalid_url",
-      status: None,
-      cause: None,
-    })
-}
-
-fn post_text(url_text: string) -> Result<Response, HttpError> {  // effect {net}
-  let url = try parse_http_url(url_text);
+fn post_text(url: Url) -> Result<Response, HttpError> {  // effect {net}
   let headers = Map.empty_map();
   let client = Http.client({
     timeout_ms: Some(1500),
@@ -38,7 +24,10 @@ fn post_text(url_text: string) -> Result<Response, HttpError> {  // effect {net}
   Http.request(client, request)
 }
 
-fn main() -> Result<(), HttpError> {  // effect {net}
-  let _ = try post_text("http://127.0.0.1:18080/submit?x=1#frag");
-  Ok(())
+fn main() -> Result<(), string> {  // effect {net}
+  match Url.parse("http://127.0.0.1:18080/submit?x=1#frag") with
+  | Ok(url) -> match post_text(url) with
+    | Ok(_) -> Ok(())
+    | Err(error) -> Err(error.diagnostic_key)
+  | Err(error) -> Err(error.diagnostic_key)
 }

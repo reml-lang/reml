@@ -1,0 +1,17 @@
+module Runtime.Smoke.ErrorsSecond
+use std.errors.option as ErrorOption
+use std.errors.result as ErrorResult
+
+fn main() -> int {
+  let mapped = ErrorOption.map(ErrorOption.some(40), |value| value + 2)
+  let present = ErrorOption.ok_or(mapped, || "unexpected")
+  match ErrorResult.and_then(present, |value| {
+    if value == 42 then ErrorResult.err("done") else ErrorResult.err("bad")
+  }) with
+  | Ok(_) -> 2
+  | Err(message) -> {
+      match ErrorOption.ok_or(ErrorOption.none(), || "missing") with
+      | Ok(_) -> 3
+      | Err(absent) -> if message == "done" && absent == "missing" then 0 else 4
+    }
+}

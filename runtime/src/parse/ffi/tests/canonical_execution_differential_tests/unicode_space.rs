@@ -1,7 +1,8 @@
 //! Existing Unicode whitespace outputs, rejection cases, and ownership.
 use super::*;
 
-pub(super) fn p50_parse_test_only_026_preserves_trace_trim_and_unicode_vspace_shared_plans() {
+#[test]
+fn p50_parse_test_only_026_preserves_trace_trim_and_unicode_vspace_shared_plans() {
     let literal_text = string_arg("x");
     let literal = reml_std_parse_string_v1(&literal_text);
     let traced = reml_parse_trace(literal);
@@ -116,7 +117,8 @@ pub(super) fn p50_parse_test_only_026_preserves_trace_trim_and_unicode_vspace_sh
     reml_parse_parser_release(vspace);
 }
 
-pub(super) fn p50_parse_test_only_019_whitespace_batches_match_shared_plan_boundaries() {
+#[test]
+fn p50_parse_test_only_019_whitespace_batches_match_shared_plan_boundaries() {
     let parser = reml_std_parse_whitespace_v1();
     let handle = runtime_plan_from_ptr(parser).expect("whitespace shared plan");
     assert!(handle.plan().nodes.iter().any(|node| matches!(

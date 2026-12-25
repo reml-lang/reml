@@ -2,5 +2,5 @@ module Left
 pub enum Flag = | Active(i64) | Idle
 pub fn make(value: i64) -> Flag { Active(value) }
 pub fn score(value: Flag) -> i64 {
-  match value { | Active(n) -> n | Idle -> 0 }
+  match value { | Active(n) -> n | .Idle -> 0 }
 }

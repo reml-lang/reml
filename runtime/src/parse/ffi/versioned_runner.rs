@@ -44,6 +44,3 @@ fn result_envelope(result: reml_parse_result_t) -> reml_parse_result_v2_t {
         diagnostic_count,
     }
 }
-#[cfg(test)]
-#[path = "versioned_runner_tests.rs"]
-mod tests;

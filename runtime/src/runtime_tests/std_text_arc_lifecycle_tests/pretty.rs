@@ -1,7 +1,8 @@
 //! Tests pretty-printing results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn pretty_bridge_returns_managed_doc_and_printer_owners() {
+#[test]
+fn pretty_bridge_returns_managed_doc_and_printer_owners() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
     let doc_releases = TEXT_DOC_OWNER_RELEASES.load(Ordering::SeqCst);
     let printer_releases = TEXT_CST_PRINTER_OWNER_RELEASES.load(Ordering::SeqCst);
@@ -46,7 +47,8 @@ pub(super) fn pretty_bridge_returns_managed_doc_and_printer_owners() {
     );
 }
 
-pub(super) fn portable_text_test_only_fifth_checks_pretty_layout_and_borrowing() {
+#[test]
+fn portable_text_test_only_fifth_checks_pretty_layout_and_borrowing() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
     let left = runtime_pretty_doc_owner(crate::text::text("a"));
     let right = runtime_pretty_doc_owner(crate::text::text("b"));
@@ -94,7 +96,8 @@ pub(super) fn portable_text_test_only_fifth_checks_pretty_layout_and_borrowing()
     }
 }
 
-pub(super) fn pretty_bridge_rejects_mismatched_text_owners_without_reinterpreting_payloads() {
+#[test]
+fn pretty_bridge_rejects_mismatched_text_owners_without_reinterpreting_payloads() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
     let doc = Pretty_u002Etext(crate::parse::ffi::reml_string_t {
         data: "doc".as_ptr(),

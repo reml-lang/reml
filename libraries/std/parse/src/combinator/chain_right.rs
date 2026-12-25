@@ -183,6 +183,3 @@ fn finish<T>(
         rest: current_input,
     }
 }
-
-#[cfg(test)]
-mod tests;

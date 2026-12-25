@@ -393,11 +393,6 @@ fn forwarded(reader: Reader) -> Result<bytes, IoError> { generic(reader) }
 
 #[test]
 fn concrete_io_trait_calls_use_the_selected_implementation_effects() {
-    let source =
-        include_str!("../../../tests/examples/runtime_smoke/authoring-io-user-trait-dispatch-smoke.reml");
-    let report = check(source);
-    assert!(report.violations.is_empty(), "{:?}", report.violations);
-
     let report = check(
         r#"
 type LocalWriter = new int
@@ -425,14 +420,6 @@ fn restricted(writer: LocalWriter) -> Result<Unit, IoError> !{io} { writer.flush
         "{:?}",
         report.violations
     );
-}
-
-#[test]
-fn buffered_callback_selects_reader_over_a_same_named_method() {
-    let report = check(include_str!(
-        "../../../tests/examples/runtime_smoke/authoring-io-user-reader-buffered-smoke.reml"
-    ));
-    assert!(report.violations.is_empty(), "{:?}", report.violations);
 }
 
 #[test]

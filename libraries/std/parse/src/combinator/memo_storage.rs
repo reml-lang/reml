@@ -150,7 +150,3 @@ fn read_memo_value<T: Clone + Send + Sync + 'static>(entry: &MemoEntry) -> Optio
 fn exceeded_memo_limit(table: &MemoTable, key: MemoKey, limit: Option<usize>) -> Option<usize> {
     limit.filter(|limit| table.len() >= *limit && !table.contains_key(&key))
 }
-
-#[cfg(test)]
-#[path = "memo_storage_tests.rs"]
-mod tests;

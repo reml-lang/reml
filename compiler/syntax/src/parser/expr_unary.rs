@@ -244,7 +244,3 @@ where
         },
     )
 }
-
-#[cfg(test)]
-#[path = "expr_unary_tests.rs"]
-mod tests;

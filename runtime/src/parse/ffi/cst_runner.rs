@@ -199,6 +199,3 @@ fn source_child(token: CstToken, span: Span, complete_line: bool) -> CstChild {
         crate::parse::CstChild::Token(token)
     }
 }
-#[cfg(test)]
-#[path = "cst_runner_tests.rs"]
-mod tests;

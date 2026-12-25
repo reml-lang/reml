@@ -301,7 +301,3 @@ fn lower_supertraits(
     lowered_supertraits.append(where_clause);
     lowered_supertraits
 }
-
-#[cfg(test)]
-#[path = "trait_declarations_tests.rs"]
-mod tests;

@@ -27,7 +27,7 @@ committed failureもcollect recoveryの対象にし、同期parserが空成功�
 | `recovery_limit.reml` | `max_diagnostics=0`ではvalue Noneかつrecovered false |
 | `recovery_no_progress.reml` | empty-success同期parserと欠落同期tokenを回復成功へ昇格しない |
 
-内部test `rppeth_recovery_replyはactionとsyncとlimitを保持する`はdefault/skip/insert/context、sync token、offset 2、FixIt入力、limit 0を直接固定する。`cargo test --manifest-path runtime/Cargo.toml --test parse_combinator recover`の既存10件はmax recovery、max resync byte、committed failure、context noteを引き続きowner証拠とする。
+内部test `rppeth_recovery_replyはactionとsyncとlimitを保持する`はdefault/skip/insert/context、sync token、offset 2、FixIt入力、limit 0を直接固定する。`cargo test --manifest-path runtime/Cargo.toml --test api parse_combinator::recover`の既存10件はmax recovery、max resync byte、committed failure、context noteを引き続きowner証拠とする。
 
 ## 公開設定境界
 

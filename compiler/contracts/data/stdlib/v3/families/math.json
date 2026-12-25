@@ -5452,7 +5452,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/math_scalars.reml"
           ],
@@ -5556,7 +5556,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -5659,7 +5659,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -5762,7 +5762,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -5865,7 +5865,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -5968,7 +5968,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/modular_arithmetic.reml"
           ],
@@ -6100,7 +6100,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml"
           ],
@@ -6230,7 +6230,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml"
           ],
@@ -6362,7 +6362,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml"
           ],
@@ -6494,7 +6494,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml"
           ],
@@ -6624,7 +6624,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml"
           ],
@@ -6754,7 +6754,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml"
           ],
@@ -6884,7 +6884,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml"
           ],
@@ -7016,7 +7016,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml"
           ],
@@ -7059,7 +7059,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "P50-math-portable-std-test-only-001-C2",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -8098,7 +8098,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -8205,7 +8205,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -8247,7 +8247,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "N50 statistics boundaries",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -8426,7 +8426,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/complex_numbers.reml"
           ],
@@ -8532,7 +8532,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/segmented_sieve_features.reml"
           ],
@@ -8638,7 +8638,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -8680,7 +8680,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "P50-math-portable-std-test-only-001-C2",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -8748,9 +8748,7 @@
               }
             }
           ],
-          "requiredFeatures": [
-            "numeric"
-          ]
+          "requiredFeatures": []
         },
         "evidencePolicy": {
           "fixtures": [
@@ -8858,7 +8856,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/math_scalars.reml"
           ],
@@ -8901,7 +8899,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "P50-math-portable-std-test-only-001-C2",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -9080,7 +9078,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -9187,7 +9185,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/segmented_sieve_features.reml"
           ],
@@ -9230,7 +9228,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "N51 sequential statistics",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -9411,7 +9409,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/segmented_sieve_features.reml"
           ],
@@ -9517,7 +9515,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/modular_arithmetic.reml"
           ],
@@ -9623,7 +9621,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/modular_arithmetic.reml"
           ],
@@ -9666,7 +9664,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "P50-math-portable-std-test-only-001-C2",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -9734,9 +9732,7 @@
               }
             }
           ],
-          "requiredFeatures": [
-            "numeric"
-          ]
+          "requiredFeatures": []
         },
         "evidencePolicy": {
           "fixtures": [
@@ -9849,7 +9845,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -9891,7 +9887,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "N50 statistics boundaries",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -10007,7 +10003,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "P50-math-portable-std-test-only-001-C2",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -10075,9 +10071,7 @@
               }
             }
           ],
-          "requiredFeatures": [
-            "numeric"
-          ]
+          "requiredFeatures": []
         },
         "evidencePolicy": {
           "fixtures": [
@@ -10125,7 +10119,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "P50-math-portable-std-test-only-001-C2",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -10193,9 +10187,7 @@
               }
             }
           ],
-          "requiredFeatures": [
-            "numeric"
-          ]
+          "requiredFeatures": []
         },
         "evidencePolicy": {
           "fixtures": [
@@ -10307,7 +10299,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -10413,7 +10405,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -10519,7 +10511,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -10624,7 +10616,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/complex_numbers.reml"
           ],
@@ -10730,7 +10722,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs",
             "tools/reml/tests/fixtures/reliability/modules/text_generation.reml"
           ],
@@ -10836,7 +10828,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -10878,7 +10870,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "P50-math-portable-std-test-only-002-C2",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -10946,9 +10938,7 @@
               }
             }
           ],
-          "requiredFeatures": [
-            "numeric"
-          ]
+          "requiredFeatures": []
         },
         "evidencePolicy": {
           "fixtures": [
@@ -10996,7 +10986,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "N51 sequential statistics",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -11176,7 +11166,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_math.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/numeric/checked_convert.rs"
           ],
           "requiredEngines": [
@@ -11218,7 +11208,7 @@
                 "reason": "current statistics contract evidence",
                 "owner": "P50-math-portable-std-test-only-002-C2",
                 "evidence": [
-                  "runtime/tests/std_math_surface_contract.rs"
+                  "runtime/src/numeric_checked_abi.rs"
                 ],
                 "reopenCondition": "statistics provider or target matrix changes"
               }
@@ -11286,9 +11276,7 @@
               }
             }
           ],
-          "requiredFeatures": [
-            "numeric"
-          ]
+          "requiredFeatures": []
         },
         "evidencePolicy": {
           "fixtures": [
@@ -13905,9 +13893,7 @@
           {
             "artifact": "rust_staticlib",
             "target": "native",
-            "featureCondition": [
-              "numeric"
-            ],
+            "featureCondition": [],
             "symbol": "std_u002Emath_u002Ehistogram",
             "role": "canonical",
             "strength": "strong_rust",
@@ -14710,9 +14696,7 @@
           {
             "artifact": "rust_staticlib",
             "target": "native",
-            "featureCondition": [
-              "numeric"
-            ],
+            "featureCondition": [],
             "symbol": "std_u002Emath_u002Epercentile",
             "role": "canonical",
             "strength": "strong_rust",
@@ -15014,9 +14998,7 @@
           {
             "artifact": "rust_staticlib",
             "target": "native",
-            "featureCondition": [
-              "numeric"
-            ],
+            "featureCondition": [],
             "symbol": "std_u002Emath_u002Erolling_average",
             "role": "canonical",
             "strength": "strong_rust",
@@ -15071,9 +15053,7 @@
           {
             "artifact": "rust_staticlib",
             "target": "native",
-            "featureCondition": [
-              "numeric"
-            ],
+            "featureCondition": [],
             "symbol": "std_u002Emath_u002Eround_to",
             "role": "canonical",
             "strength": "strong_rust",
@@ -15667,9 +15647,7 @@
           {
             "artifact": "rust_staticlib",
             "target": "native",
-            "featureCondition": [
-              "numeric"
-            ],
+            "featureCondition": [],
             "symbol": "std_u002Emath_u002Etruncate_to",
             "role": "canonical",
             "strength": "strong_rust",
@@ -15907,9 +15885,7 @@
           {
             "artifact": "rust_staticlib",
             "target": "native",
-            "featureCondition": [
-              "numeric"
-            ],
+            "featureCondition": [],
             "symbol": "std_u002Emath_u002Ez_score",
             "role": "canonical",
             "strength": "strong_rust",

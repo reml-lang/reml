@@ -107,6 +107,3 @@ pub(super) fn position_value(position: lexer::SourcePosition) -> PlanValue {
         ("line".into(), PlanValue::Int(position.line as i64)),
     ]))
 }
-#[cfg(test)]
-#[path = "execution_input_tests.rs"]
-mod tests;

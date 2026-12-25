@@ -1,9 +1,7 @@
 module Examples.Practical.StdPath.SecurityCheck
 
-use std.errors;
 use std.collections.list as List
 use std.path as Path
-use std.system.diagnostics as Diagnostics
 
 type SecurityReport = new {
   requested: PathBuf,
@@ -11,17 +9,17 @@ type SecurityReport = new {
   is_symlink: bool,
 }
 
-fn ensure_workspace_path(raw: string, root: PathBuf, policy: SecurityPolicy) -> Result<SecurityReport, Diagnostic> {
+fn ensure_workspace_path(raw: string, root: PathBuf, policy: SecurityPolicy) -> Result<SecurityReport, string> {
   match Path.path(raw) with
     | Ok(requested) -> {
-      let normalized = Path.normalize(requested.clone())
+      let normalized = Path.normalize(requested)
 
-      match Path.validate_path(normalized.clone(), policy) with
+      match Path.validate_path(normalized, policy) with
         | Ok(_) -> {
           println("validate_path ok")
-          match Path.sandbox_path(normalized.clone(), root) with
+          match Path.sandbox_path(normalized, root) with
             | Ok(sandboxed) -> {
-              match Path.is_safe_symlink(sandboxed.clone()) with
+              match Path.is_safe_symlink(sandboxed) with
                 | Ok(flag) -> {
                   let report = SecurityReport({
                     requested : normalized,
@@ -30,19 +28,19 @@ fn ensure_workspace_path(raw: string, root: PathBuf, policy: SecurityPolicy) -> 
                   })
                   Ok(report)
                 }
-                | Err(io_err) -> Err(io_err.into_diagnostic())
+                | Err(io_err) -> Err(io_err.message)
             }
-            | Err(err) -> Err(err.into_diagnostic())
+            | Err(err) -> Err(err.message)
         }
         | Err(err) -> {
           println("validate_path error")
-          Err(err.into_diagnostic())
+          Err(err.message)
         }
     }
-    | Err(err) -> Err(err.into_diagnostic())
+    | Err(err) -> Err(err.message)
 }
 
-fn main() -> Result<SecurityReport, Diagnostic> {
+fn main() -> Result<SecurityReport, string> {
   match Path.path("/srv/app") with
     | Ok(policy_root) -> {
       let policy: SecurityPolicy = {
@@ -52,7 +50,7 @@ fn main() -> Result<SecurityReport, Diagnostic> {
       }
       match Path.path("/srv/app/tmp") with
         | Ok(sandbox_root) -> ensure_workspace_path("secret.txt", sandbox_root, policy)
-        | Err(err) -> Err(err.into_diagnostic())
+        | Err(err) -> Err(err.message)
     }
-    | Err(err) -> Err(err.into_diagnostic())
+    | Err(err) -> Err(err.message)
 }

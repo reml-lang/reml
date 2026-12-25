@@ -4,6 +4,9 @@ name = "reml_runtime"
 version = "0.1.0"
 edition = "2021"
 publish = false
+# 統合試験は下の [[test]] だけを実行する。新しいファイルは tests/groups/ に加える。
+# 単独で残すのは、スナップショット名がファイル名に依存する試験や、自分自身を子プロセスとして起動する試験。
+autotests = false
 
 [lib]
 path = "src/lib.rs"
@@ -129,11 +132,65 @@ static_assertions = "1.1"
 wat = "1.0.68"
 
 [[test]]
+name = "api"
+path = "tests/groups/api.rs"
+
+[[test]]
+name = "native_abi"
+path = "tests/groups/native_abi.rs"
+
+[[test]]
+name = "audio_processor"
+path = "tests/audio_processor.rs"
+
+[[test]]
+name = "audit_helpers_contract"
+path = "tests/audit_helpers_contract.rs"
+
+[[test]]
+name = "config_compat"
+path = "tests/config_compat.rs"
+
+[[test]]
+name = "io_diagnostics"
+path = "tests/io_diagnostics.rs"
+
+[[test]]
+name = "manifest_validation"
+path = "tests/manifest_validation.rs"
+
+[[test]]
+name = "plugin_bridge"
+path = "tests/plugin_bridge.rs"
+
+[[test]]
+name = "resume_frame_invalid_resume"
+path = "tests/resume_frame_invalid_resume.rs"
+
+[[test]]
+name = "system_api"
+path = "tests/system_api.rs"
+
+[[test]]
+name = "test_groups"
+path = "tests/test_groups.rs"
+
+[[test]]
+name = "thread_fiber_stage_mismatch"
+path = "tests/thread_fiber_stage_mismatch.rs"
+
+[[test]]
+name = "unhandled_operation"
+path = "tests/unhandled_operation.rs"
+
+[[test]]
 name = "gui_frame_gpu"
+path = "tests/gui_frame_gpu.rs"
 harness = false
 
 [[test]]
 name = "gui_events"
+path = "tests/gui_events.rs"
 harness = false
 
 [[bench]]

@@ -1,0 +1,20 @@
+module Runtime.Smoke.RecursiveRecordAlias
+
+pub type alias Node = { next: Option<Node>, size: int }
+pub type alias Same = { next: Option<Same>, size: int }
+pub type alias Cache<T> = { size: int, value: T, grow: fn(Cache<T>) -> int }
+
+fn length(node: Node) -> int = match node.next with | Some(rest) -> 1 + length(rest) | .None -> 1
+fn same_length(node: Same) -> int = length(node)
+fn plus(cache: Cache<int>) -> int { cache.size + cache.value }
+fn make() -> Cache<int> { { size: 1, value: 2, grow: plus } }
+
+fn main() -> int {
+  let tail: Node = { next: None, size: 1 }
+  let head: Node = { next: Some(tail), size: 2 }
+  let cache = make()
+  if length(head) != 2 { 1 }
+  else if same_length({ next: None, size: 3 }) != 1 { 2 }
+  else if cache.grow(cache) != 3 { 3 }
+  else { 0 }
+}

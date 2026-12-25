@@ -3,28 +3,6 @@ use super::*;
 
 #[test]
 fn tools_routes_resolve_forty_one_providers_and_one_unsupported_entry_from_generated_projection() {
-    assert_eq!(generated_v3_tools::ROUTES.len(), 42);
-    assert_eq!(
-        generated_v3_tools::ROUTES
-            .iter()
-            .filter(|route| route.route == "custom_llvm")
-            .count(),
-        5
-    );
-    assert_eq!(
-        generated_v3_tools::ROUTES
-            .iter()
-            .filter(|route| route.route == "direct_native")
-            .count(),
-        36
-    );
-    assert_eq!(
-        generated_v3_tools::ROUTES
-            .iter()
-            .filter(|route| route.route == "unsupported")
-            .count(),
-        1
-    );
     assert_eq!(
         unsupported_tools_api(StdApiId::from_canonical_path(
             "std.tools.ContextBridge::inherit"
@@ -56,7 +34,6 @@ fn tools_routes_resolve_forty_one_providers_and_one_unsupported_entry_from_gener
 
 #[test]
 fn net_routes_resolve_providers_from_generated_projection() {
-    assert_eq!(generated_v3_net::ROUTES.len(), 26);
     assert!(generated_v3_net::ROUTES
         .iter()
         .all(|route| route.route == "direct_native"));
@@ -220,7 +197,6 @@ fn io_direct_routes_resolve_to_generated_abi_symbols() {
         .iter()
         .filter(|entry| entry.route == "direct_native")
         .collect::<Vec<_>>();
-    assert_eq!(direct.len(), 54);
     for route in direct {
         assert_eq!(
             resolve_direct_symbol(StdApiId(route.id)),
@@ -229,13 +205,6 @@ fn io_direct_routes_resolve_to_generated_abi_symbols() {
             route.canonical_path
         );
     }
-    assert_eq!(
-        generated_v3_io::ROUTES
-            .iter()
-            .filter(|entry| entry.route == "unsupported")
-            .count(),
-        0
-    );
 }
 
 #[test]

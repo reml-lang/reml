@@ -1,7 +1,8 @@
 //! Existing list ABI outputs, rejection rules, and ownership.
 use super::*;
 
-pub(super) fn linked_list_decoder_preserves_order() {
+#[test]
+fn linked_list_decoder_preserves_order() {
     let mut first_value = 1_u8;
     let mut second_value = 2_u8;
     let mut second = reml_list_node_t {
@@ -24,7 +25,8 @@ pub(super) fn linked_list_decoder_preserves_order() {
     );
 }
 
-pub(super) fn linked_list_decoder_rejects_self_cycle() {
+#[test]
+fn linked_list_decoder_rejects_self_cycle() {
     let mut node = reml_list_node_t {
         head: std::ptr::null_mut(),
         tail: std::ptr::null_mut(),
@@ -36,7 +38,8 @@ pub(super) fn linked_list_decoder_rejects_self_cycle() {
     assert_eq!(result, Err(ListDecodeError::Cycle));
 }
 
-pub(super) fn linked_list_decoder_rejects_multi_node_cycle() {
+#[test]
+fn linked_list_decoder_rejects_multi_node_cycle() {
     let mut first = reml_list_node_t {
         head: std::ptr::null_mut(),
         tail: std::ptr::null_mut(),
@@ -52,7 +55,8 @@ pub(super) fn linked_list_decoder_rejects_multi_node_cycle() {
     assert_eq!(result, Err(ListDecodeError::Cycle));
 }
 
-pub(super) fn linked_list_decoder_rejects_node_limit_overrun() {
+#[test]
+fn linked_list_decoder_rejects_node_limit_overrun() {
     let mut third = reml_list_node_t {
         head: std::ptr::null_mut(),
         tail: std::ptr::null_mut(),

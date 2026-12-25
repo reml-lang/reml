@@ -101,7 +101,3 @@ pub(super) fn string_from_value(value: *mut c_void) -> Option<String> {
         .ok()
         .map(|text| text.into_owned())
 }
-
-#[cfg(test)]
-#[path = "native_strings_tests.rs"]
-mod tests;

@@ -81,7 +81,3 @@ fn make_witness_owner_selection(
         span: range_to_span(span),
     }
 }
-
-#[cfg(test)]
-#[path = "expr_owners_tests.rs"]
-mod tests;

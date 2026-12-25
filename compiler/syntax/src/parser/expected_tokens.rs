@@ -141,7 +141,3 @@ fn punctuation_kind_expectations(kind: &TokenKind) -> Vec<ExpectedToken> {
         _ => Vec::new(),
     }
 }
-
-#[cfg(test)]
-#[path = "expected_tokens_tests.rs"]
-mod tests;

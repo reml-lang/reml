@@ -155,7 +155,3 @@ fn finish_first_grapheme(
         rest,
     }
 }
-
-#[cfg(test)]
-#[path = "input_slices_tests.rs"]
-mod tests;

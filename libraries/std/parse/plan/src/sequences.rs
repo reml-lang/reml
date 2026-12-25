@@ -57,7 +57,3 @@ impl<H: CallbackHost> Evaluator<'_, H> {
         right
     }
 }
-
-#[cfg(test)]
-#[path = "sequences_tests.rs"]
-mod tests;

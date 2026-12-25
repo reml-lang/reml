@@ -1,7 +1,8 @@
 //! Existing value projection outputs, rejection cases, and ownership.
 use super::*;
 
-pub(super) fn optional_string_projects_to_nullable_native_value() {
+#[test]
+fn optional_string_projects_to_nullable_native_value() {
     let text = string_arg("a");
     let literal = reml_std_parse_string_v1(&text);
     let parser = reml_parse_opt(literal);
@@ -32,7 +33,8 @@ pub(super) fn optional_string_projects_to_nullable_native_value() {
     reml_parse_parser_release(parser);
 }
 
-pub(super) fn registered_unknown_node_rejects_without_silent_legacy_fallback() {
+#[test]
+fn registered_unknown_node_rejects_without_silent_legacy_fallback() {
     let parser = reml_parse_ok();
     register_runtime_plan(parser, primitive_runtime_plan(PlanNode::Unknown));
     let result = run_registered_plan(parser, "", &RunConfig::default())

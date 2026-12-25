@@ -765,7 +765,7 @@ fn direct_execution(path: &&str) -> ExecutionContractV3 {
             fixtures: vec![
                 "runtime/native/tests/test_std_interop_c_dsl.c".into(),
                 "runtime/src/ffi/platform.rs".into(),
-                "tools/reml/tests/stdlib_interop_platform_arena.rs".into(),
+                "tools/reml/tests/runtime_samples.rs".into(),
                 authoring_fixture.into(),
             ],
             required_engines: vec![Engine::DirectRuntime, Engine::LlvmAot],

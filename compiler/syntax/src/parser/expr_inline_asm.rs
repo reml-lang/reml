@@ -266,7 +266,3 @@ fn make_inline_asm_expr(
         }),
     }
 }
-
-#[cfg(test)]
-#[path = "expr_inline_asm_tests.rs"]
-mod tests;

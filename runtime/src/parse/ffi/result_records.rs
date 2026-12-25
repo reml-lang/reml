@@ -144,6 +144,3 @@ pub(super) fn make_partial_result_record(
     }
     record
 }
-#[cfg(test)]
-#[path = "result_records_tests.rs"]
-mod tests;

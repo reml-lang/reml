@@ -7,7 +7,7 @@ use std.collections.list as List
 fn lookup(table: &Table<int, int>, key: int) -> int =
   match Map.get(Work.freeze(table), key) with
     | Some(value) -> value
-    | None -> -1
+    | .None -> -1
 
 fn put(table: &write Table<int, int>, key: int, value: int) -> Unit =
   Work.insert(table, key, value)
@@ -24,7 +24,7 @@ fn take_owned() -> bool {
   put_owned(table)
   match Work.remove(table, 1) with
     | Some(value) -> { value.value = 42; value.value == 42 }
-    | None -> false
+    | .None -> false
 }
 
 fn put_owned(table: &write Table<int, Slot<int>>) -> Unit =
@@ -50,6 +50,6 @@ fn main() -> int {
   put(shared, 2, 42)
   let old = match Map.get(saved, 2) with
     | Some(value) -> value
-    | None -> -1
+    | .None -> -1
   if old == 30 && lookup(table, 2) == 42 && nested() && take_owned() && collection() then 42 else 1
 }

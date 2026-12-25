@@ -312,7 +312,3 @@ fn append_timeout_issue(attr: &Attribute, issues: &mut Vec<AttributeArgumentIssu
         });
     }
 }
-
-#[cfg(test)]
-#[path = "attribute_arguments_tests.rs"]
-mod tests;

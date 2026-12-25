@@ -145,6 +145,3 @@ fn callback_runtime_plan(
     mapped_plan.insert_callback(identity, callback);
     mapped_plan
 }
-#[cfg(test)]
-#[path = "callback_parsers_tests.rs"]
-mod tests;

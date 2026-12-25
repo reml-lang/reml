@@ -123,7 +123,3 @@ impl<H: CallbackHost> Evaluator<'_, H> {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "rule_calls_tests.rs"]
-mod tests;

@@ -55,7 +55,7 @@ fn main() -> int {
   for (radius, samples) in [(0.5, 32), (1.0, 32), (1.7, 96), (2.0, 64), (3.5, 48)] {
     match count_zeros(coefficients, radius, samples) with
     | Some(count) -> { let _ = printf("半径 {:.1} の零点数 = {}\n", radius, count) }
-    | None -> { let _ = printf("半径 {:.1} の零点数は判定できません\n", radius) }
+    | .None -> { let _ = printf("半径 {:.1} の零点数は判定できません\n", radius) }
   }
   0
 }

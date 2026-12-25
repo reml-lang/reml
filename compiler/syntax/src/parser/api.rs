@@ -407,12 +407,12 @@ impl<'src> State<'src> {
 /// # use reml_syntax::parser::api::{Reply, ParseError};
 /// # use reml_syntax::diagnostic::ExpectedToken;
 /// # use reml_syntax::span::Span;
-/// let ok = Reply::Ok {
+/// let ok: Reply<i32> = Reply::Ok {
 ///     value: 42,
 ///     span: Span::new(0, 2),
 ///     consumed: true,
 /// };
-/// let err = Reply::Err {
+/// let err: Reply<i32> = Reply::Err {
 ///     error: Box::new(ParseError::new(Span::new(0, 1), vec![ExpectedToken::eof()])),
 ///     consumed: false,
 ///     committed: false,

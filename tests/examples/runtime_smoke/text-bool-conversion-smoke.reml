@@ -1,0 +1,19 @@
+module Runtime.Smoke.TextBoolConversion
+
+use std.text.convert as Convert
+
+fn rejected(text: string) -> bool = match Convert.parse_bool(text) with
+  | Ok(_) -> false
+  | Err(_) -> true
+
+fn main() -> int {
+  if Convert.format_bool(true) != "true" || Convert.format_bool(false) != "false" then { return 1 }
+  match Convert.parse_bool("true") with
+  | Ok(true) -> ()
+  | _ -> { return 2 }
+  match Convert.parse_bool("false") with
+  | Ok(false) -> ()
+  | _ -> { return 3 }
+  if !rejected("True") || !rejected("") || !rejected(" true") || !rejected("1") then { return 4 }
+  0
+}

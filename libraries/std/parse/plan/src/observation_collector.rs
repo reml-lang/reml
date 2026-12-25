@@ -60,7 +60,3 @@ pub(super) fn observe_rule_timing(name: &str, elapsed_nanos: u128) {
         observer.record_rule_timing(name, elapsed_nanos);
     });
 }
-
-#[cfg(test)]
-#[path = "observation_collector_tests.rs"]
-mod tests;

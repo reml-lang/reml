@@ -399,7 +399,3 @@ fn record_target_profiles(target_ext: &Value, allowed: &mut HashSet<String>) {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "cfg_diagnostics_tests.rs"]
-mod tests;

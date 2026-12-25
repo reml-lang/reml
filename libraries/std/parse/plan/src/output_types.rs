@@ -193,7 +193,3 @@ fn select_choice_kind(selected: &mut ValueKind, current: ValueKind) -> Result<()
     }
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "output_types_tests.rs"]
-mod tests;

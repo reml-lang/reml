@@ -1,24 +1,24 @@
 module Runtime.Smoke.AuthoringSystemFirstTypesAot
 
-fn copy_registry(value: CapabilityRegistry) -> CapabilityRegistry { let copied = value copied }
-fn copy_gc(value: GcCapability) -> GcCapability { let copied = value copied }
-fn copy_io(value: IoCapability) -> IoCapability { let copied = value copied }
-fn copy_async(value: AsyncCapability) -> AsyncCapability { let copied = value copied }
-fn copy_fiber(value: FiberCapability) -> FiberCapability { let copied = value copied }
-fn copy_actor(value: ActorRuntimeCapability) -> ActorRuntimeCapability { let copied = value copied }
-fn copy_audit(value: AuditCapability) -> AuditCapability { let copied = value copied }
-fn copy_metrics(value: MetricsCapability) -> MetricsCapability { let copied = value copied }
-fn copy_plugin(value: PluginCapability) -> PluginCapability { let copied = value copied }
-fn copy_system(value: SyscallCapability) -> SyscallCapability { let copied = value copied }
-fn copy_process(value: ProcessCapability) -> ProcessCapability { let copied = value copied }
-fn copy_memory(value: MemoryCapability) -> MemoryCapability { let copied = value copied }
-fn copy_signal(value: SignalCapability) -> SignalCapability { let copied = value copied }
-fn copy_hardware(value: HardwareCapability) -> HardwareCapability { let copied = value copied }
-fn copy_realtime(value: RealTimeCapability) -> RealTimeCapability { let copied = value copied }
-fn copy_security(value: SecurityCapability) -> SecurityCapability { let copied = value copied }
-fn copy_envelope(value: AuditEnvelope) -> AuditEnvelope { let copied = value copied }
-fn copy_context(value: AuditContext) -> AuditContext { let copied = value copied }
-fn copy_event(value: AuditEvent) -> AuditEvent { let copied = value copied }
+fn copy_registry(value: CapabilityRegistry) -> CapabilityRegistry { let copied = value; copied }
+fn copy_gc(value: GcCapability) -> GcCapability { let copied = value; copied }
+fn copy_io(value: IoCapability) -> IoCapability { let copied = value; copied }
+fn copy_async(value: AsyncCapability) -> AsyncCapability { let copied = value; copied }
+fn copy_fiber(value: FiberCapability) -> FiberCapability { let copied = value; copied }
+fn copy_actor(value: ActorRuntimeCapability) -> ActorRuntimeCapability { let copied = value; copied }
+fn copy_audit(value: AuditCapability) -> AuditCapability { let copied = value; copied }
+fn copy_metrics(value: MetricsCapability) -> MetricsCapability { let copied = value; copied }
+fn copy_plugin(value: PluginCapability) -> PluginCapability { let copied = value; copied }
+fn copy_system(value: SyscallCapability) -> SyscallCapability { let copied = value; copied }
+fn copy_process(value: ProcessCapability) -> ProcessCapability { let copied = value; copied }
+fn copy_memory(value: MemoryCapability) -> MemoryCapability { let copied = value; copied }
+fn copy_signal(value: SignalCapability) -> SignalCapability { let copied = value; copied }
+fn copy_hardware(value: HardwareCapability) -> HardwareCapability { let copied = value; copied }
+fn copy_realtime(value: RealTimeCapability) -> RealTimeCapability { let copied = value; copied }
+fn copy_security(value: SecurityCapability) -> SecurityCapability { let copied = value; copied }
+fn copy_envelope(value: AuditEnvelope) -> AuditEnvelope { let copied = value; copied }
+fn copy_context(value: AuditContext) -> AuditContext { let copied = value; copied }
+fn copy_event(value: AuditEvent) -> AuditEvent { let copied = value; copied }
 
 fn make_span(start: int, end: int) -> SourceSpan {
   { start : start, end : end }

@@ -67,7 +67,7 @@ fn maps_agree(nan: float, other_nan: float) -> bool {
     | Ok(result) -> {
       let found = match Map.get(result.value, other_nan) with
         | Some(value) -> value == 60
-        | None -> false
+        | .None -> false
       found && Map.contains_key(result.value, -0.0) &&
         Iter.fold(List.iter(Map.to_list(result.value)), 0, pair_keys) == 123456
     }
@@ -99,10 +99,10 @@ fn table_keys(nan: float, other_nan: float) -> bool {
   let sorted = Iter.fold(List.iter(Map.to_list(map)), 0, pair_keys)
   let nan_result = match Map.get(map, second_nan()) with
     | Some(value) -> value == 30
-    | None -> false
+    | .None -> false
   let deleted = match Table.remove(table, second_nan()) with
     | Some(value) -> value == 30
-    | None -> false
+    | .None -> false
   before == 63 && sorted == 36 && nan_result && deleted &&
     Iter.fold(Table.iter(table), 0, pair_keys) == 3
 }

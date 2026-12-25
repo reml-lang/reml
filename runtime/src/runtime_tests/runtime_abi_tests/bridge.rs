@@ -1,7 +1,8 @@
 //! Tests bridge results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn bridge_abi_bridge_shims_roundtrip_registry_state() {
+#[test]
+fn bridge_abi_bridge_shims_roundtrip_registry_state() {
     let _guard = RuntimeBridgeRegistry::test_lock()
         .lock()
         .expect("RuntimeBridgeRegistry test lock poisoned");

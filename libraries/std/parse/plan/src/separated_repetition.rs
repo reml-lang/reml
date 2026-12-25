@@ -117,7 +117,3 @@ impl<H: CallbackHost> Evaluator<'_, H> {
         aggregate
     }
 }
-
-#[cfg(test)]
-#[path = "separated_repetition_tests.rs"]
-mod tests;

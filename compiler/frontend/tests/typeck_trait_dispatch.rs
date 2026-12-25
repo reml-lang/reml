@@ -372,7 +372,7 @@ impl Iterator<i64> for i64 {
 fn foreign_primitive_inherent_impl_is_rejected_at_ownership_check() {
     let report = typecheck(
         r#"
-impl Int64 { fn identity(value: i64) -> i64 = value }
+impl i64 { fn identity(value: i64) -> i64 = value }
 fn main() -> i64 { 42.identity() }
 "#,
     );

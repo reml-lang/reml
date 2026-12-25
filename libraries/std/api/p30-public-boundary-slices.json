@@ -103,7 +103,7 @@
         "C1-contract-projection": [
           "docs/spec/2-10-std-system.md",
           "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
-          "compiler/frontend/tests/typeck_p30_internal_system_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-001-internal-implementation-system-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -166,7 +166,7 @@
         "C1-contract-projection": [
           "docs/spec/2-10-std-system.md",
           "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
-          "compiler/frontend/tests/typeck_p30_internal_system_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-002-internal-implementation-system-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -322,14 +322,14 @@
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/official-package-owners.json",
           "docs/spec/2-4-std-math.md",
-          "compiler/frontend/tests/typeck_p30_official_math_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-projection-evidence.json"
         ],
         "C2-runtime-availability": [
           "compiler/backend/llvm/src/generated/stdlib_v3/math.rs",
           "runtime/src/stdlib/generated/v3/math.rs",
           "runtime/src/lib.rs",
-          "runtime/tests/std_math_surface_contract.rs",
+          "runtime/src/numeric_checked_abi.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-004-official-package-math-availability-evidence.json"
         ],
         "C3-closure": [
@@ -394,7 +394,7 @@
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/official-package-owners.json",
           "docs/spec/2-9-std-net.md",
-          "compiler/frontend/tests/typeck_p30_official_net_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-005-official-package-net-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -486,7 +486,7 @@
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/official-package-owners.json",
           "docs/spec/2-3-std-text.md",
-          "compiler/frontend/tests/typeck_p30_official_text_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-006-official-package-text-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -554,7 +554,7 @@
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/official-package-owners.json",
           "docs/spec/2-16-std-tools.md",
-          "compiler/frontend/tests/typeck_p30_official_tools_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-007-official-package-tools-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -644,7 +644,7 @@
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/products/runtime-profile.json",
           "docs/spec/2-9-std-net.md",
-          "compiler/frontend/tests/typeck_p30_profile_net_tcp_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-008-platform-profile-net-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -719,7 +719,7 @@
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/products/runtime-profile.json",
           "docs/spec/2-9-std-net.md",
-          "compiler/frontend/tests/typeck_p30_profile_net_udp_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-009-platform-profile-net-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -811,7 +811,7 @@
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
           "docs/spec/2-15-std-platform.md",
-          "compiler/frontend/tests/typeck_p30_profile_platform_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-010-platform-profile-platform-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -879,7 +879,7 @@
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
           "compiler/contracts/data/stdlib/v3/families/collections.json",
           "docs/spec/2-2-std-collections.md",
-          "compiler/frontend/tests/typeck_p30_advanced_collections_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-011-advanced-public-collections-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -950,7 +950,7 @@
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
           "compiler/contracts/data/stdlib/v3/families/concurrency.json",
           "docs/spec/2-11-std-concurrency.md",
-          "compiler/frontend/tests/typeck_p30_advanced_concurrency_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-012-advanced-public-concurrency-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -1020,7 +1020,7 @@
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
           "compiler/contracts/data/stdlib/v3/families/errors.json",
           "docs/spec/2-1-std-errors.md",
-          "compiler/frontend/tests/typeck_p30_advanced_errors_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-013-advanced-public-errors-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -1099,7 +1099,7 @@
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
           "compiler/contracts/data/stdlib/v3/families/system.json",
           "docs/spec/2-10-std-system.md",
-          "compiler/frontend/tests/typeck_p30_advanced_system_boundaries.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-014-advanced-public-system-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -1177,7 +1177,7 @@
         "C1-contract-projection": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-projection-evidence.json",
           "docs/spec/2-3-std-text.md",
-          "compiler/frontend/tests/typeck_p30_advanced_text_boundaries.rs"
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
         ],
         "C2-runtime-availability": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-015-advanced-public-text-availability-evidence.json",
@@ -1251,7 +1251,7 @@
         "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-projection-evidence.json",
         "docs/spec/2-16-std-tools.md",
         "compiler/frontend/src/typeck/driver/stdlib_surface/values/tools.rs",
-        "compiler/frontend/tests/typeck_p30_advanced_tools_boundaries.rs"
+        "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       ],
         "C2-runtime-availability": [
         "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-016-advanced-public-tools-availability-evidence.json",
@@ -1341,7 +1341,7 @@
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
           "compiler/contracts/data/stdlib/v3/families/collections.json",
           "docs/spec/2-2-std-collections.md",
-          "compiler/frontend/tests/typeck_p30_ordinary_collections_forwarders.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-017-ordinary-public-collections-projection-evidence.json"
         ],
         "C2-runtime-availability": [
@@ -1416,7 +1416,7 @@
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-018-ordinary-public-collections-projection-evidence.json",
           "compiler/contracts/src/stdlib/v3/collections_map_set_catalog.rs",
           "compiler/contracts/data/stdlib/v3/families/collections.json",
-          "compiler/frontend/tests/typeck_p30_ordinary_collections_empty_forwarders.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/spec/2-2-std-collections.md"
         ],
         "C2-runtime-availability": [
@@ -1491,7 +1491,7 @@
           "compiler/contracts/data/stdlib/logical/compatibility-catalog.json",
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
-          "compiler/frontend/tests/typeck_p30_ordinary_concurrency_canonical_names.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/spec/2-11-std-concurrency.md"
         ],
         "C2-runtime-availability": [
@@ -1565,13 +1565,12 @@
           "compiler/contracts/data/stdlib/logical/candidate-decision-index.json",
           "compiler/contracts/data/stdlib/logical/logical-physical-edges.json",
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
-          "compiler/frontend/tests/typeck_p30_ordinary_encode_json_string.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/spec/2-12-std-encode.md"
         ],
         "C2-runtime-availability": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-020-ordinary-public-encode-availability-evidence.json",
           "tests/examples/runtime_smoke/p30-020-ordinary-encode-json-string.reml",
-          "tests/examples/runtime_smoke/p30-020-ordinary-encode-json-string-aot-unsupported.reml",
           "reports/build-artifacts/stdlib-rebuild-pipeline/p30-020-ordinary-public-encode/mir-json-string-outcome.json",
           "reports/build-artifacts/stdlib-rebuild-pipeline/p30-020-ordinary-public-encode/aot-json-string-unsupported-outcome.json",
           "compiler/interpreter/src/lib.rs",
@@ -1634,13 +1633,12 @@
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-projection-evidence.json",
           "docs/plans/reml-stdlib-public-boundary-workbench-20260903/data/boundary-decisions.csv",
           "compiler/contracts/data/stdlib/logical/products/portable-std.json",
-          "compiler/frontend/tests/typeck_p30_ordinary_errors_from_error.rs",
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
           "docs/spec/2-1-std-errors.md"
         ],
         "C2-runtime-availability": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-021-ordinary-public-errors-availability-evidence.json",
           "tests/examples/runtime_smoke/p30-021-ordinary-errors-from-error.reml",
-          "tests/examples/runtime_smoke/p30-021-ordinary-errors-from-str-aot-unsupported.reml",
           "reports/build-artifacts/stdlib-rebuild-pipeline/p30-021-ordinary-public-errors/mir-from-error-outcome.json",
           "reports/build-artifacts/stdlib-rebuild-pipeline/p30-021-ordinary-public-errors/aot-from-str-unsupported-outcome.json",
           "compiler/interpreter/src/lib.rs",
@@ -1714,7 +1712,7 @@
           "compiler/contracts/src/stdlib/v3/io_catalog.rs",
           "compiler/contracts/data/stdlib/v3/families/io.json",
           "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
-          "compiler/frontend/tests/typeck_p30_ordinary_io_forwarders.rs"
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
         ],
         "C2-runtime-availability": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-availability-evidence.json",
@@ -1725,9 +1723,7 @@
           "runtime/src/lib.rs",
           "runtime/src/stdlib/io/abi.rs",
           "runtime/native/src/std_io_exports.c",
-          "tests/examples/runtime_smoke/p30-022-ordinary-io-canonical-copy.reml",
-          "tests/examples/runtime_smoke/p30-022-ordinary-io-canonical-metadata.reml",
-          "tests/examples/runtime_smoke/p30-022-ordinary-io-remove-unsupported.reml"
+          "tests/examples/runtime_smoke/p30-022-ordinary-io-canonical-copy.reml"
         ],
         "C3-closure": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-022-ordinary-public-io-closure-evidence.json",
@@ -1797,7 +1793,7 @@
           "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs",
           "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
           "compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/path.rs",
-          "compiler/frontend/tests/typeck_p30_ordinary_path_forwarders.rs"
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
         ],
         "C2-runtime-availability": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-023-ordinary-public-path-availability-evidence.json",
@@ -1882,7 +1878,7 @@
           "compiler/contracts/data/stdlib/v3/families/system.json",
           "compiler/frontend/src/typeck/driver/stdlib_surface/values/flags_cli.rs",
           "compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
-          "compiler/frontend/tests/typeck_p30_ordinary_system_forwarders.rs"
+          "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
         ],
         "C2-runtime-availability": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-024-ordinary-public-system-availability-evidence.json",

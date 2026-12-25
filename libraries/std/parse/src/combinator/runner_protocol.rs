@@ -16,6 +16,3 @@ fn collect_extension(mut ext: Map<String, Value>) -> Map<String, Value> {
     }
     ext
 }
-
-#[cfg(test)]
-mod tests;

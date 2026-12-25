@@ -4,12 +4,12 @@ use std.parse as Parse
 
 fn main() -> int {
   let span = Parse.span(1, 2, 3, 4, 5, 6)
-  let span_ok = span.start.byte == 1
-    && span.start.line == 2
-    && span.start.column == 3
-    && span.end.byte == 4
-    && span.end.line == 5
-    && span.end.column == 6
+  let span_ok = span.start.byte == 1 &&
+    span.start.line == 2 &&
+    span.start.column == 3 &&
+    span.end.byte == 4 &&
+    span.end.line == 5 &&
+    span.end.column == 6
   let config = Parse.run_config.builder()
     .with_extension("production-hardening", 1)
     .finish()

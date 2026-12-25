@@ -406,57 +406,6 @@ fn main() -> int {
 }
 
 #[test]
-fn std_text_gap_closure_sample_s03_typechecks() {
-    let source = fs::read_to_string(
-        "../../tests/examples/spec-gap-closure/core/text/text-s03-builder-search.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "text-s03-builder-search.reml で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_text_base_text_practical_sample_is_typechecked() {
-    let source = fs::read_to_string("../../tests/examples/practical/std_text/base_text/canonical.reml")
-        .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std_text base_text practical representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_text_unicode_practical_sample_is_typechecked() {
-    let source =
-        fs::read_to_string("../../tests/examples/practical/std_text/unicode/grapheme_nfc_mix.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std_text unicode practical representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn std_text_pretty_extension_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
@@ -487,25 +436,6 @@ fn main() -> string {
 }
 
 #[test]
-fn std_text_pretty_render_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-text-pretty-render-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-
-    assert!(
-        report.violations.is_empty(),
-        "Text.pretty render runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn std_text_doc_extension_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
@@ -527,40 +457,6 @@ fn main() -> string {
     assert!(
         report.violations.is_empty(),
         "Text.doc extension binding で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_text_doc_practical_sample_is_typechecked() {
-    let source = fs::read_to_string("../../tests/examples/practical/std_text_doc/basic_generate_ok.reml")
-        .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std_text doc practical representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_text_doc_run_doctest_runtime_smoke_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-text-doc-run-doctest-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "Text.doc run_doctest runtime smoke で違反が出ないこと: {:?}",
         report
             .violations
             .iter()
@@ -604,22 +500,6 @@ fn main() -> int {
 }
 
 #[test]
-fn std_text_regex_practical_sample_is_typechecked() {
-    let source = fs::read_to_string("../../tests/examples/practical/std_text/regex/canonical.reml")
-        .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std_text regex practical representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn std_text_template_extension_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
@@ -645,22 +525,6 @@ fn main() -> int {
     assert!(
         report.violations.is_empty(),
         "Text.template extension binding で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_text_template_practical_sample_is_typechecked() {
-    let source = fs::read_to_string("../../tests/examples/practical/std_text/template/canonical.reml")
-        .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std_text template practical representative で違反が出ないこと: {:?}",
         report
             .violations
             .iter()

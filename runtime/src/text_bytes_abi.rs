@@ -408,7 +408,3 @@ mod text_bytes_boundary_tests {
         );
     }
 }
-
-#[cfg(test)]
-#[path = "text_bytes_consumer_tests.rs"]
-mod text_bytes_consumer_tests;

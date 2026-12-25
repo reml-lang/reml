@@ -8,7 +8,8 @@ fn run_prefix(
     super::super::partial_runner::run_partial_success(parser, &string_arg(input), std::ptr::null())
 }
 
-pub(super) fn p50_parse_test_only_001_and_then_retains_callback_and_invokes_it_once() {
+#[test]
+fn p50_parse_test_only_001_and_then_retains_callback_and_invokes_it_once() {
     let first = reml_std_parse_string_v1(&string_arg("a"));
     let callback = unsafe {
         super::super::reml_closure_new(
@@ -47,7 +48,8 @@ pub(super) fn p50_parse_test_only_001_and_then_retains_callback_and_invokes_it_o
     reml_parse_parser_release(parser);
 }
 
-pub(super) fn p50_parse_test_only_004_preserves_callback_carriers_and_failures() {
+#[test]
+fn p50_parse_test_only_004_preserves_callback_carriers_and_failures() {
     use std::ffi::c_void;
 
     static PREDICATE_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -357,7 +359,8 @@ pub(super) fn p50_parse_test_only_004_preserves_callback_carriers_and_failures()
     }
 }
 
-pub(super) fn p50_parse_test_only_024_take_while_and_till_retain_callbacks_and_shared_plans() {
+#[test]
+fn p50_parse_test_only_024_take_while_and_till_retain_callbacks_and_shared_plans() {
     use std::ffi::c_void;
 
     static CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);

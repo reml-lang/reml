@@ -145,7 +145,3 @@ pub(super) fn build_unit_literal_pattern(
             }),
         })
 }
-
-#[cfg(test)]
-#[path = "pattern_literals_tests.rs"]
-mod tests;

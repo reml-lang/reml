@@ -94,7 +94,3 @@ fn make_actor_spec_declaration(
         }),
     }
 }
-
-#[cfg(test)]
-#[path = "named_block_declarations_tests.rs"]
-mod tests;

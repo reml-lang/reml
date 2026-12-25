@@ -198,7 +198,3 @@ fn parse_expected_unit(state: &mut ParseState, literal: ExpectedLiteral<'_>) -> 
         rest,
     }
 }
-
-#[cfg(test)]
-#[path = "text_literals_tests.rs"]
-mod tests;

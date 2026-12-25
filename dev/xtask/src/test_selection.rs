@@ -733,7 +733,7 @@ fn print_failures(failures: &[Failure]) {
 }
 
 /// 既知のコンパイル失敗を除いて `cargo test` の引数を組み立てる。
-/// 文書内の例は1件ずつ別のプロセスで動くので、直列のクレートでも分けて並列に実行する。
+/// 文書内の例は互いに状態を共有しないので、直列のクレートでも分けて並列に実行する。
 fn invocations(
     item: &Crate,
     selected: Option<&BTreeSet<String>>,
@@ -784,6 +784,10 @@ fn cargo_test(
         // 対象の見出しは標準エラー、結果は標準出力に出るため、順序を保って一つにまとめる。
         .stderr(writer.try_clone()?)
         .stdout(writer);
+    #[cfg(unix)]
+    if env::var_os("RUSTDOC").is_none() {
+        command.env("RUSTDOC", root.join("dev/xtask/rustdoc-merged.sh"));
+    }
     let documentation = arguments.iter().any(|argument| argument == "--doc");
     if SERIAL.contains(&name) && !documentation && env::var_os("RUST_TEST_THREADS").is_none() {
         command.env("RUST_TEST_THREADS", "1");

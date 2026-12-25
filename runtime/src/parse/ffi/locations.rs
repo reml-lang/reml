@@ -130,6 +130,3 @@ pub extern "C" fn reml_parse_location_merge(item: *mut c_void, span: *mut c_void
     let merged = merged_span(original, other);
     finish_merged(item, merged)
 }
-#[cfg(test)]
-#[path = "locations_tests.rs"]
-mod tests;

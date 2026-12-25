@@ -43,24 +43,6 @@ fn utf16_len(value: string) -> int {
 }
 
 #[test]
-fn std_platform_mac_foundation_nsstring_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-platform-mac-foundation-nsstring-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.platform.mac.cocoa.foundation nsstring runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn std_platform_posix_process_spawn_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
@@ -119,78 +101,6 @@ fn kill_sleep() -> Result<Unit, ProcessError> {
     assert!(
         report.violations.is_empty(),
         "std.platform.posix.process.kill binding で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_platform_posix_process_spawn_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-platform-posix-process-spawn-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.platform.posix.process.spawn runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_platform_posix_process_wait_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-platform-posix-process-wait-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.platform.posix.process.wait runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_platform_posix_process_kill_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-platform-posix-process-kill-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.platform.posix.process.kill runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_platform_system_daemon_fail_closed_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-platform-system-daemon-fail-closed-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.platform.system.daemon.daemonize runtime smoke で違反が出ないこと: {:?}",
         report
             .violations
             .iter()

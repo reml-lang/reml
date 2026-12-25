@@ -59,6 +59,3 @@ fn accepted<T>(
         span,
     }
 }
-
-#[cfg(test)]
-mod tests;

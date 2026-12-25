@@ -89,7 +89,3 @@ pub extern "C" fn reml_parse_keyword_with(
     let text = string_from_ptr(_text);
     keyword_for_space(_space, text)
 }
-
-#[cfg(test)]
-#[path = "space_tokens_tests.rs"]
-mod tests;

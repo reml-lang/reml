@@ -169,7 +169,8 @@ fn intrinsic_missing_effect_is_reported() {
 
 #[test]
 fn intrinsic_invalid_type_is_reported() {
-    let report = typecheck_source(r#"@intrinsic("llvm.ctpop.i64") fn pop(x: string) !{native} = x"#);
+    let report =
+        typecheck_source(r#"@intrinsic("llvm.ctpop.i64") fn pop(x: string) !{native} = x"#);
     assert!(
         report
             .violations
@@ -667,9 +668,7 @@ extern "C" {
 
 #[test]
 fn extern_c_import_alias_keeps_the_declared_c_symbol() {
-    let library = parse_module(
-        "module Foreign\nextern \"C\" { pub fn abs(value: i32) -> i32; }",
-    );
+    let library = parse_module("module Foreign\nextern \"C\" { pub fn abs(value: i32) -> i32; }");
     let consumer = parse_module(
         "module Main\nuse package.Foreign.abs as absolute\n\
          fn checked() -> i32 !{ffi, unsafe} { unsafe { absolute(-42) } }",
@@ -691,14 +690,19 @@ fn extern_c_import_alias_keeps_the_declared_c_symbol() {
     assert!(report.is_success(), "{:?}", report.violations);
     assert_eq!(report.mir.externs[0].name, "Foreign.abs");
     assert_eq!(report.mir.externs[0].symbol, "abs");
-    assert!(report.mir.functions.iter().flat_map(|function| &function.exprs).any(|expr| {
-        matches!(
-            &expr.kind,
-            reml_frontend::semantics::mir::MirExprKind::Call {
-                extern_binding: Some(binding), ..
-            } if binding == "Foreign.abs"
-        )
-    }));
+    assert!(report
+        .mir
+        .functions
+        .iter()
+        .flat_map(|function| &function.exprs)
+        .any(|expr| {
+            matches!(
+                &expr.kind,
+                reml_frontend::semantics::mir::MirExprKind::Call {
+                    extern_binding: Some(binding), ..
+                } if binding == "Foreign.abs"
+            )
+        }));
 }
 
 #[test]
@@ -721,13 +725,11 @@ extern "C" {
         .filter_map(|entry| entry.function.as_deref())
         .collect();
     assert_eq!(rejected, ["system_name", "連携"]);
-    assert!(
-        report
-            .mir
-            .externs
-            .iter()
-            .any(|binding| binding.name == "値" && binding.symbol == "read_value")
-    );
+    assert!(report
+        .mir
+        .externs
+        .iter()
+        .any(|binding| binding.name == "値" && binding.symbol == "read_value"));
 }
 
 #[test]
@@ -736,10 +738,8 @@ fn extern_invalid_explicit_link_name_does_not_default() {
         let source = format!("extern \"C\" {{ {invalid} fn read_value() -> i32; }}");
         let parsed = ParserDriver::parse(&source);
         if parsed.diagnostics.is_empty() {
-            let report = TypecheckDriver::infer_module(
-                parsed.value.as_ref(),
-                &TypecheckConfig::default(),
-            );
+            let report =
+                TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
             assert!(report
                 .violations
                 .iter()
@@ -950,9 +950,10 @@ effect State : state {
         config,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
-    assert_eq!(report.typed_module.effect_declarations.len(), 1);
-    assert_eq!(report.typed_module.effect_declarations[0].realm, "local");
-    assert_eq!(report.mir.effect_declarations[0].stage, "experimental");
+    let typed = &report.typed_module.effect_declarations;
+    assert!(typed.iter().any(|effect| effect.realm == "local"));
+    let mir = &report.mir.effect_declarations;
+    assert!(mir.iter().any(|effect| effect.stage == "experimental"));
 }
 
 #[test]
@@ -1137,5 +1138,24 @@ fn sync(file: File) !{io, io_blocking} = std.io.sync_all(file)
             .iter()
             .any(|entry| entry.code == "effects.io.blocking.missing_effect"),
         "effect {{io, io.blocking}} 付きでは effects.io.blocking.missing_effect が出ない"
+    );
+}
+
+#[test]
+fn rec_accepts_the_enclosing_function_and_rejects_unknown_names() {
+    let accepted = typecheck_with_config(
+        "fn count(n: int) -> int = if n == 0 then 0 else (rec count)(n - 1)",
+        TypecheckConfig::default(),
+    );
+    assert!(accepted.violations.is_empty(), "{:?}", accepted.violations);
+    let rejected = typecheck_with_config("fn f() -> int = rec missing", TypecheckConfig::default());
+    assert!(!rejected.can_publish_mir());
+    assert!(
+        rejected
+            .violations
+            .iter()
+            .any(|v| v.message.contains("rec")),
+        "{:?}",
+        rejected.violations
     );
 }

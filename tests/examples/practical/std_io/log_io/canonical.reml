@@ -2,12 +2,16 @@ module Examples.Practical.StdIo.LogIO
 
 // role: log_io practical representative for std.io audit/diagnostics bridge
 use std.io as IO
+use std.path as Path
+use std.time.duration as Duration
 
-fn emit_io_log(path: string) -> () !{io, io_blocking} {
-  IO.log_io("config.load", path, 7, ())
+fn audit_sink(_diagnostic: Diagnostic) -> Result<(), AuditError> = Ok(())
+
+fn emit_io_log(path: string) -> Result<(), Diagnostic> !{io, io_blocking, audit} {
+  IO.log_io("config.load", Some(Path.from_string(path)), Duration.from_millis(7), audit_sink)
 }
 
-fn main() -> int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking, audit} {
   let path = "reports/build-artifacts/stdlib-rebuild-pipeline/core-io-log-bridge/runtime-fixture/config.toml"
   let _ = emit_io_log(path)
   0

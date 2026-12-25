@@ -94,6 +94,3 @@ fn token_decode_plan(shared: RuntimePlanHandle, decoder: *mut c_void) -> Runtime
     plan.insert_callback(identity, OwnedClosurePtr::from_borrowed(decoder));
     plan
 }
-#[cfg(test)]
-#[path = "token_parsers_tests.rs"]
-mod tests;

@@ -1,7 +1,8 @@
 //! Tests configuration results, rejection, and ownership.
 use super::*;
 
-pub(super) fn config_parse_yaml_stream_accepts_valid_fixture_and_rejects_invalid_fixture() {
+#[test]
+fn config_parse_yaml_stream_accepts_valid_fixture_and_rejects_invalid_fixture() {
     let fixture_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/config");
     let valid_fixture = fixture_root.join("config.yaml");
     let invalid_fixture = fixture_root.join("config.invalid.yaml");
@@ -282,7 +283,8 @@ pub(super) fn config_parse_yaml_stream_accepts_valid_fixture_and_rejects_invalid
     assert_eq!(diff.len, 0, "invalid config extension diff should be empty");
 }
 
-pub(super) fn config_runtime_api_bridge_confirms_runtime_api_connectivity_and_apply_diff_oracle() {
+#[test]
+fn config_runtime_api_bridge_confirms_runtime_api_connectivity_and_apply_diff_oracle() {
     // This oracle keeps two responsibilities separate:
     // representative-level API connectivity and apply_diff semantics ownership.
     let valid_fixture =
@@ -350,7 +352,8 @@ pub(super) fn config_runtime_api_bridge_confirms_runtime_api_connectivity_and_ap
     );
 }
 
-pub(super) fn config_runtime_api_validate_rejects_invalid_fixture_value() {
+#[test]
+fn config_runtime_api_validate_rejects_invalid_fixture_value() {
     // Validation failure stays a runtime oracle concern, not a representative concern.
     let schema = build_schema_value("AppConfig");
     let invalid = build_runtime_config_value("", true, Some(1.5), None);

@@ -751,30 +751,32 @@ mod tools_execution_boundary_tests {
     #[test]
     fn tools_execution_snapshot_verifies_existing_files_without_writes() {
         use crate::test::TestErrorKind;
-        let root = tempfile::tempdir().unwrap();
-        let path = root.path().join("known.snap");
+        // Snapshot roots must not contain symbolic links, but the default macOS directory does.
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        let path = root.join("known.snap");
         std::fs::write(&path, "alpha\r\n").unwrap();
-        assert!(verify_file_snapshot(root.path(), "known", "alpha").is_ok());
+        assert!(verify_file_snapshot(&root, "known", "alpha").is_ok());
         assert_eq!(
-            verify_file_snapshot(root.path(), "known", "beta")
+            verify_file_snapshot(&root, "known", "beta")
                 .unwrap_err()
                 .kind,
             TestErrorKind::SnapshotMismatch
         );
         assert_eq!(
-            verify_file_snapshot(root.path(), "missing", "alpha")
+            verify_file_snapshot(&root, "missing", "alpha")
                 .unwrap_err()
                 .kind,
             TestErrorKind::SnapshotMissing
         );
         assert_eq!(
-            verify_file_snapshot(root.path(), "../known", "alpha")
+            verify_file_snapshot(&root, "../known", "alpha")
                 .unwrap_err()
                 .kind,
             TestErrorKind::HarnessFailure
         );
         assert_eq!(std::fs::read(&path).unwrap(), b"alpha\r\n");
-        assert!(!root.path().join("missing.snap").exists());
+        assert!(!root.join("missing.snap").exists());
     }
 
     #[test]

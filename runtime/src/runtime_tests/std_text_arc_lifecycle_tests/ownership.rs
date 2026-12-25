@@ -1,7 +1,8 @@
 //! Tests text owner results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn text_opaque_values_share_foreign_owners_and_release_on_last_drop() {
+#[test]
+fn text_opaque_values_share_foreign_owners_and_release_on_last_drop() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
     let source = crate::text::Str::from("A🙂");
     let sequence = crate::text::segment_graphemes(&source).expect("sequence");
@@ -51,7 +52,8 @@ pub(super) fn text_opaque_values_share_foreign_owners_and_release_on_last_drop()
     }
 }
 
-pub(super) fn text_owned_graph_negative_paths_keep_codes_stable_and_release_all_owners() {
+#[test]
+fn text_owned_graph_negative_paths_keep_codes_stable_and_release_all_owners() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
     let live_before = text_carrier_abi::test_live_payload_count();
 

@@ -88,7 +88,3 @@ fn map_callback_diagnostic(
         fix: None,
     }
 }
-
-#[cfg(test)]
-#[path = "callback_maps_tests.rs"]
-mod tests;

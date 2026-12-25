@@ -207,7 +207,3 @@ fn block_recovery_diagnostic(
     });
     diagnostic
 }
-
-#[cfg(test)]
-#[path = "recovery_block_tests.rs"]
-mod tests;

@@ -99,7 +99,3 @@ fn make_extern_declaration(
         },
     }
 }
-
-#[cfg(test)]
-#[path = "extern_declarations_tests.rs"]
-mod tests;

@@ -1,7 +1,8 @@
 //! Tests platform results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn runtime_platform_capability_shims_use_public_set_and_fail_closed_inputs() {
+#[test]
+fn runtime_platform_capability_shims_use_public_set_and_fail_closed_inputs() {
     let known = RuntimeAbiString {
         data: c"clock.monotonic".as_ptr().cast(),
         length: 15,
@@ -76,7 +77,8 @@ pub(super) fn runtime_platform_capability_shims_use_public_set_and_fail_closed_i
     }
 }
 
-pub(super) fn inspect_abi_platform_info_shim_returns_platform_handle() {
+#[test]
+fn inspect_abi_platform_info_shim_returns_platform_handle() {
     let info = reml_runtime_platform_info();
     assert!(!info.is_null());
     let info_ref = unsafe { &*(info as *const InspectAbiPlatformInfoHandle) };
@@ -85,7 +87,8 @@ pub(super) fn inspect_abi_platform_info_shim_returns_platform_handle() {
     unsafe { reml_runtime_platform_info_release(info) };
 }
 
-pub(super) fn metadata_handles_are_shared_owners() {
+#[test]
+fn metadata_handles_are_shared_owners() {
     let info = reml_runtime_platform_info();
     let borrowed = std::mem::ManuallyDrop::new(unsafe {
         std::sync::Arc::from_raw(info as *const InspectAbiPlatformInfoHandle)
@@ -111,7 +114,8 @@ pub(super) fn metadata_handles_are_shared_owners() {
 }
 
 #[cfg(target_os = "macos")]
-pub(super) fn platform_mac_foundation_nsstring_bridge_counts_utf16_units() {
+#[test]
+fn platform_mac_foundation_nsstring_bridge_counts_utf16_units() {
     let value = "A🙂";
     let len = unsafe {
         std_u002Eplatform_u002Emac_u002Ecocoa_u002Efoundation_u002Ensstring_utf16_len(

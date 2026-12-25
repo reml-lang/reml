@@ -1,7 +1,8 @@
 //! Existing runner outputs, rejection cases, and ownership.
 use super::*;
 
-pub(super) fn both_run_entries_reject_wrong_input_kind_with_same_stable_code() {
+#[test]
+fn both_run_entries_reject_wrong_input_kind_with_same_stable_code() {
     let text_parser = reml_std_parse_string_v1(&string_arg("a"));
     let bytes = unsafe { crate::net_box_bytes(b"a") };
     let text_as_bytes = super::super::reml_parse_run_bytes(text_parser, bytes, std::ptr::null());
@@ -23,7 +24,8 @@ pub(super) fn both_run_entries_reject_wrong_input_kind_with_same_stable_code() {
     reml_parse_parser_release(byte_parser);
 }
 
-pub(super) fn canonical_run_enforces_eof_like_reference_execution() {
+#[test]
+fn canonical_run_enforces_eof_like_reference_execution() {
     let text = string_arg("a");
     let parser = reml_std_parse_string_v1(&text);
     let config = RunConfig {

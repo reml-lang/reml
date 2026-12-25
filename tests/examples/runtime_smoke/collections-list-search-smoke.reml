@@ -1,0 +1,22 @@
+module Runtime.Smoke.CollectionsListSearch
+
+use std.collections.list as List
+
+fn main() -> int {
+  let no_items: List<int> = []
+  let values: List<int> = [10, 20, 30]
+  match List.find_index(values, |value| value > 15) with
+  | Some(1) -> ()
+  | _ -> { return 1 }
+  match List.find_index(values, |value| value > 99) with
+  | .None -> ()
+  | _ -> { return 2 }
+  match List.pop_back(values) with
+  | Some((rest, last)) -> { if List.length(rest) != 2 || last != 30 then { return 3 } }
+  | .None -> { return 4 }
+  match List.pop_back(no_items) with
+  | .None -> ()
+  | Some(_) -> { return 5 }
+  if List.length(values) != 3 then { return 6 }
+  0
+}

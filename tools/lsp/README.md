@@ -8,7 +8,7 @@ Configure [your editor](../../docs/guides/lsp/lsp-integration.md) to start `reml
 | --- | --- |
 | JSON-RPC and sessions | [Frames](src/frame.rs), [responses](src/protocol.rs), [document state](src/session.rs) |
 | Diagnostics, definitions, completion, and rename | [Request handling](src/server.rs), [project sources](src/server/project.rs) |
-| Standard API information | [Completion and hover](src/server/standard_api.rs), [checking signatures against declarations](../../libraries/std/parse/README.md), [comparing candidates and allocations](tests/lsp_standard_api.rs) |
+| Standard API information | [Completion and hover](src/server/standard_api.rs), [checking signatures against declarations](../../libraries/std/parse/README.md), [comparing candidates and allocations](tests/public_protocol.rs) |
 | Formatting | [LSP edit ranges](src/server/formatting.rs), [shared formatter](../fmt/README.md) |
 | Defaults | [Configuration file](config/default.json), [loader](../../compiler/frontend/src/bin/reml_frontend/lsp_settings.rs) |
 
@@ -24,7 +24,7 @@ Run the full suite or focus on document loading and transport.
 
 ```sh
 cargo xtask test tools/lsp
-cargo test --locked --manifest-path tools/lsp/Cargo.toml --test lsp_document_source --test lsp_transport
+cargo test --locked --manifest-path tools/lsp/Cargo.toml --test public_protocol --test lsp_dispatch_documents
 ```
 
 If the suite runs slowly, optimize the test build with `CARGO_PROFILE_TEST_OPT_LEVEL=1 cargo xtask test tools/lsp`.

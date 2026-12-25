@@ -105,15 +105,15 @@ fn main() -> int {
   if magic_ok then println("std.parse binary magic=ok") else println("std.parse binary magic=ng")
   if crc_ok then println("std.parse binary crc32=ok") else println("std.parse binary crc32=ng")
   if crc_present then println("std.parse binary crc32_present=ok") else println("std.parse binary crc32_present=ng")
-  let ok = signed_ok
-    && wide_ok
-    && fields_ok
-    && pattern_ok
-    && varint_ok
-    && varint_wide_ok
-    && zigzag_ok
-    && magic_ok
-    && crc_ok
+  let ok = signed_ok &&
+    wide_ok &&
+    fields_ok &&
+    pattern_ok &&
+    varint_ok &&
+    varint_wide_ok &&
+    zigzag_ok &&
+    magic_ok &&
+    crc_ok
   if ok
   then { println("std.parse binary breadth=ok"); 0 }
   else { println("std.parse binary breadth=ng"); 1 }

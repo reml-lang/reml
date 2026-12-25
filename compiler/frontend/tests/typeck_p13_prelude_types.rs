@@ -182,7 +182,7 @@ fn newtype_literal_constructors_preserve_nominal_identity() {
         "fn convert() -> i64 { let wrapped: UserId = UserId(42); wrapped }",
         "fn convert() -> (i64, bool) = (UserId(42), true)",
     ] {
-        let report = typecheck_source(&format!("type UserId = new Int64\n{expression}"));
+        let report = typecheck_source(&format!("type UserId = new i64\n{expression}"));
         assert!(
             violation_codes(&report).contains(&"type.mismatch"),
             "{expression}: {:?}",
@@ -249,8 +249,8 @@ fn option_and_result_constructor_arities_are_enforced() {
     for source in [
         "fn bad() -> Option<int> = Some()",
         "fn bad() -> Option<int> = None(1)",
-        "fn bad() -> Result<int, String> = Ok()",
-        "fn bad() -> Result<int, String> = Err()",
+        "fn bad() -> Result<int, string> = Ok()",
+        "fn bad() -> Result<int, string> = Err()",
     ] {
         let report = typecheck_source(source);
         assert!(
@@ -270,7 +270,7 @@ fn bad(value: Option<int>) -> int =
   | Some(inner) -> inner
 "#,
         r#"
-fn bad(value: Result<int, String>) -> int =
+fn bad(value: Result<int, string>) -> int =
   match value with
   | Ok(inner) -> inner
 "#,

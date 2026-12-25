@@ -128,7 +128,3 @@ fn skip_recovery_diagnostic(
     });
     recovered_diagnostic
 }
-
-#[cfg(test)]
-#[path = "recovery_actions_tests.rs"]
-mod tests;

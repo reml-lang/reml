@@ -52,22 +52,12 @@ pub(in crate::codegen) fn emit(
         args: call_args,
     });
     release_borrowed_boxes(borrowed_boxed_temporaries, &mut instrs, ssa);
-    let result = if matches!(
-        kind,
-        BuiltinCallKind::ConfigCompare
-            | BuiltinCallKind::ConfigApplyDiff
-            | BuiltinCallKind::ConfigDecodePatch
-    ) {
-        let converted = emit_io_diagnostic_result_conversion(&result, false, ssa);
-        instrs.extend(converted.instrs);
-        instrs.push(release_inline_arc(result, ssa));
-        converted.operand
-    } else {
-        result
-    };
+    let converted = emit_io_diagnostic_result_conversion(&result, false, ssa);
+    instrs.extend(converted.instrs);
+    instrs.push(release_inline_arc(result, ssa));
     Some(EmittedValue {
         ty: ret_ty,
-        operand: result,
+        operand: converted.operand,
         instrs,
     })
 }

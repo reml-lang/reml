@@ -170,7 +170,3 @@ fn make_function_declaration(
         kind: DeclKind::Fn { signature },
     }
 }
-
-#[cfg(test)]
-#[path = "function_declarations_tests.rs"]
-mod tests;

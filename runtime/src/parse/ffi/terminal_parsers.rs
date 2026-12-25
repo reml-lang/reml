@@ -152,10 +152,3 @@ pub extern "C" fn reml_parse_fail_with_expectations(
     });
     parser_into_ptr(parser)
 }
-#[cfg(test)]
-#[path = "expected_failure_tests.rs"]
-mod expected_failure_tests;
-
-#[cfg(test)]
-#[path = "terminal_parsers_tests.rs"]
-mod tests;

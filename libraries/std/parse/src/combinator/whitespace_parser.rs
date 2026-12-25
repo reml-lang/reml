@@ -81,6 +81,3 @@ fn empty_reply(start: Input) -> Reply<()> {
         rest: start,
     }
 }
-
-#[cfg(test)]
-mod tests;

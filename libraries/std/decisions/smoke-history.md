@@ -18,11 +18,11 @@
 | 確認項目 | 入力または当時の対象 | 記録された出力名 |
 | --- | --- | --- |
 | 変更なし | [std-canonical-db-migration-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml) | `20260409-std-db-migration-smoke-summary-report.md` |
-| フィールド追加 | [std-canonical-db-migration-added-field-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-db-migration-added-field-smoke.reml) | `20260409-std-db-migration-added-field-smoke-summary-report.md` |
-| フィールド削除 | [std-canonical-db-migration-removed-field-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-db-migration-removed-field-smoke.reml) | `20260409-std-db-migration-removed-field-smoke-summary-report.md` |
-| 型変更 | [std-canonical-db-migration-changed-field-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-db-migration-changed-field-smoke.reml) | `20260411-std-db-migration-changed-field-smoke-summary-report.md` |
-| 移行結果の照合 | [std-canonical-db-migration-verify-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-db-migration-verify-smoke.reml)・[失敗例](../../../tests/examples/runtime_smoke/std-canonical-db-migration-verify-mismatch-smoke.reml) | `20260411-std-db-migration-verify-smoke-summary-report.md` |
-| バックアップと復元 | [std-canonical-db-migration-backup-rollback-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-db-migration-backup-rollback-smoke.reml)・[失敗例](../../../tests/examples/runtime_smoke/std-canonical-db-migration-backup-invalid-smoke.reml) | `20260411-std-db-migration-backup-rollback-smoke-summary-report.md` |
+| フィールド追加 | `std-canonical-db-migration-added-field-smoke.reml` | `20260409-std-db-migration-added-field-smoke-summary-report.md` |
+| フィールド削除 | `std-canonical-db-migration-removed-field-smoke.reml` | `20260409-std-db-migration-removed-field-smoke-summary-report.md` |
+| 型変更 | `std-canonical-db-migration-changed-field-smoke.reml` | `20260411-std-db-migration-changed-field-smoke-summary-report.md` |
+| 移行結果の照合 | `std-canonical-db-migration-verify-smoke.reml`・失敗例 | `20260411-std-db-migration-verify-smoke-summary-report.md` |
+| バックアップと復元 | `std-canonical-db-migration-backup-rollback-smoke.reml`・[失敗例](../../../tests/examples/runtime_smoke/std-canonical-db-migration-backup-invalid-smoke.reml) | `20260411-std-db-migration-backup-rollback-smoke-summary-report.md` |
 
 ## std.encode
 
@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | スキーマ構築 | [std-canonical-encode-schema-build-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-encode-schema-build-smoke.reml) | `20260409-std-encode-schema-build-smoke-summary-report.md` |
 | フィールド追加の計画 | [std-canonical-encode-schema-plan-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-encode-schema-plan-smoke.reml) | `20260409-std-encode-schema-plan-smoke-summary-report.md` |
-| 記述変更の差分 | [std-canonical-encode-schema-diff-description-projection-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-encode-schema-diff-description-projection-smoke.reml) | `20260410-std-encode-schema-diff-changed-attribute-projection-smoke-summary-report.md` |
+| 記述変更の差分 | `std-canonical-encode-schema-diff-description-projection-smoke.reml` | `20260410-std-encode-schema-diff-changed-attribute-projection-smoke-summary-report.md` |
 | 競合する記述変更の適用 | [std-canonical-encode-schema-apply-set-description-conflict-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-encode-schema-apply-set-description-conflict-smoke.reml) | `20260411-std-encode-schema-apply-set-description-conflict-smoke-summary-report.md` |
 
 ## std.text

@@ -170,6 +170,3 @@ fn finish<T>(
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -985,6 +985,7 @@ impl FunctionSignature {
     ///     effect: None,
     ///     is_async: false,
     ///     is_unsafe: false,
+    ///     is_prop: false,
     ///     span,
     /// };
     /// assert_eq!(signature.binding_key(), "foo");
@@ -1019,6 +1020,7 @@ impl FunctionSignature {
     ///     effect: None,
     ///     is_async: false,
     ///     is_unsafe: false,
+    ///     is_prop: false,
     ///     span,
     /// };
     /// assert_eq!(signature.render(), "fn foo()");
@@ -2744,6 +2746,7 @@ impl Function {
     ///     effect: None,
     ///     is_async: false,
     ///     is_unsafe: false,
+    ///     is_prop: false,
     ///     span,
     ///     attrs: Vec::new(),
     /// };
@@ -2780,6 +2783,7 @@ impl Function {
     ///     effect: None,
     ///     is_async: false,
     ///     is_unsafe: false,
+    ///     is_prop: false,
     ///     span,
     ///     attrs: Vec::new(),
     /// };

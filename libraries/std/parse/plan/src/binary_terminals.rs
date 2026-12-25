@@ -88,7 +88,3 @@ fn finish_binary_failure(mut diagnostic: PlanDiagnostic, code: &str, offset: usi
     reply.resource_limited = code.ends_with("limit_exceeded");
     reply
 }
-
-#[cfg(test)]
-#[path = "binary_terminals_tests.rs"]
-mod tests;

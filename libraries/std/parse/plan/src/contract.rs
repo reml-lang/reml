@@ -259,7 +259,3 @@ fn validate_public_lowerings(
     }
     Ok(())
 }
-
-#[cfg(test)]
-#[path = "contract_tests.rs"]
-mod tests;

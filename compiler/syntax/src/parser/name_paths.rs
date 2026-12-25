@@ -104,7 +104,3 @@ where
         )
         .map(|(first, rest)| merge_dotted_ident(first, rest))
 }
-
-#[cfg(test)]
-#[path = "name_paths_tests.rs"]
-mod tests;

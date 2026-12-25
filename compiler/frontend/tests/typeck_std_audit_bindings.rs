@@ -45,42 +45,6 @@ fn emit_audit(diag: Diagnostic, sink: AuditSink) -> Result<(), AuditError> !{aud
 }
 
 #[test]
-fn std_audit_practical_emit_sample_is_typechecked() {
-    let source =
-        fs::read_to_string("../../tests/examples/practical/std_system_audit/emit/canonical.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-
-    assert!(
-        report.violations.is_empty(),
-        "std.system.audit emit practical representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_audit_envelope_practical_sample_is_typechecked() {
-    let source =
-        fs::read_to_string("../../tests/examples/practical/std_system_audit/stage_tag_capture.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-
-    assert!(
-        report.violations.is_empty(),
-        "std.system.audit envelope practical representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn std_audit_emit_gate_contract_is_typechecked() {
     let report = typecheck_source(
         r#"

@@ -32,7 +32,3 @@ fn missing_operation_signature(span: Span) -> FrontendDiagnostic {
 
     diagnostic
 }
-
-#[cfg(test)]
-#[path = "effect_operations_tests.rs"]
-mod tests;

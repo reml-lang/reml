@@ -1,7 +1,8 @@
 //! Tests collector results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn p50_list_from_iter_and_insert_return_typed_results() {
+#[test]
+fn p50_list_from_iter_and_insert_return_typed_results() {
     let one = unsafe { reml_box_i64(1) };
     let three = unsafe { reml_box_i64(3) };
     let mut list = unsafe { List_u002Eempty() };
@@ -49,7 +50,8 @@ pub(super) fn p50_list_from_iter_and_insert_return_typed_results() {
     }
 }
 
-pub(super) fn p50_iter_chunks_and_windows_return_nested_lists_and_typed_errors() {
+#[test]
+fn p50_iter_chunks_and_windows_return_nested_lists_and_typed_errors() {
     let mut list = unsafe { List_u002Eempty() };
     for value in 1..=5 {
         let boxed = unsafe { reml_box_i64(value) };
@@ -97,7 +99,8 @@ pub(super) fn p50_iter_chunks_and_windows_return_nested_lists_and_typed_errors()
     }
 }
 
-pub(super) fn p50_iter_collect_callback_abi_preserves_limit_error_and_short_circuit() {
+#[test]
+fn p50_iter_collect_callback_abi_preserves_limit_error_and_short_circuit() {
     unsafe fn list_and_iter() -> (*mut c_void, *mut c_void) {
         let mut list = unsafe { List_u002Eempty() };
         for value in 1..=3 {
@@ -176,7 +179,8 @@ pub(super) fn p50_iter_collect_callback_abi_preserves_limit_error_and_short_circ
     }
 }
 
-pub(super) fn p50_iter_try_collect_separates_item_and_collector_errors_and_short_circuits() {
+#[test]
+fn p50_iter_try_collect_separates_item_and_collector_errors_and_short_circuits() {
     let push = unsafe {
         reml_closure_new(
             std::ptr::null_mut(),
@@ -258,7 +262,8 @@ pub(super) fn p50_iter_try_collect_separates_item_and_collector_errors_and_short
     }
 }
 
-pub(super) fn p50_compatibility_collectors_preserve_container_and_duplicate_key_contracts() {
+#[test]
+fn p50_compatibility_collectors_preserve_container_and_duplicate_key_contracts() {
     unsafe fn integer_list(values: &[i64]) -> *mut c_void {
         let mut list = unsafe { List_u002Eempty() };
         for value in values {

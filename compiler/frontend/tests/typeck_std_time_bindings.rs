@@ -133,59 +133,6 @@ fn time_error_hides_internal_metadata() {
 }
 
 #[test]
-fn time_format_aliases_preserve_payload_types() {
-    for (variant, arguments) in [("Rfc3339", ""), ("Unix", ""), ("Custom", "(\"yyyy\")")] {
-        let canonical = format!("TimeFormat.{variant}");
-        for spelling in [variant, canonical.as_str()] {
-            let source = format!(
-                "fn value() -> TimeFormat = {spelling}{arguments}\n\
-                 fn check(value: TimeFormat) -> int {{\n\
-                   match value {{ | {spelling}{arguments} -> 42 | _ -> 7 }}\n\
-                 }}"
-            );
-            let report = typecheck_source(&source);
-            let expected_warnings = if spelling == canonical { 0 } else { 2 };
-            assert_eq!(
-                report.violations.len(),
-                expected_warnings,
-                "{source}: {:?}",
-                report.violations
-            );
-            assert!(report.can_publish_mir());
-            for warning in report.violations {
-                assert_eq!(warning.code, "api.deprecated_alias");
-                assert!(warning.message.contains(&canonical));
-                let span = warning.span.expect("互換表記の位置");
-                assert_eq!(&source[span.start as usize..span.end as usize], spelling);
-            }
-        }
-
-        let legacy = ParserDriver::parse(&format!(
-            "fn value() -> TimeFormat = TimeFormat::{variant}{arguments}\n\
-             fn check(value: TimeFormat) -> int {{\n\
-               match value {{ | TimeFormat::{variant}{arguments} -> 42 | _ -> 7 }}\n\
-             }}"
-        ));
-        assert_eq!(
-            legacy
-                .diagnostics
-                .iter()
-                .filter(|diagnostic| {
-                    diagnostic.code.as_deref() == Some("language.path.legacy_selection_separator")
-                })
-                .count(),
-            2,
-            "{:?}",
-            legacy.diagnostics
-        );
-    }
-    for spelling in ["Custom", "TimeFormat.Custom"] {
-        let invalid = typecheck_source(&format!("fn value() -> TimeFormat = {spelling}(123)"));
-        assert!(invalid.violations.iter().any(|v| v.code == "type.mismatch"));
-    }
-}
-
-#[test]
 fn user_declarations_and_import_renames_do_not_trigger_time_alias_warnings() {
     let report = typecheck_source(
         r#"

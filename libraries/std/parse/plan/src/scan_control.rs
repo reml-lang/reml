@@ -79,7 +79,3 @@ impl<H: CallbackHost> Evaluator<'_, H> {
         synchronized
     }
 }
-
-#[cfg(test)]
-#[path = "scan_control_tests.rs"]
-mod tests;

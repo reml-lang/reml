@@ -80,6 +80,3 @@ fn run_prefix_with_config(
 fn configured_limits(limits: *const c_void) -> *mut reml_parse_run_config_t {
     reml_parse_run_config_with_limits(reml_parse_run_config_default(), limits)
 }
-#[cfg(test)]
-#[path = "portable_runner_tests.rs"]
-mod tests;

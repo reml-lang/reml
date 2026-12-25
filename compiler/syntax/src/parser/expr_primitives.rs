@@ -67,7 +67,3 @@ where
             statement
         })
 }
-
-#[cfg(test)]
-#[path = "expr_primitives_tests.rs"]
-mod tests;

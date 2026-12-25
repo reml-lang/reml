@@ -16,8 +16,8 @@ use common::{parse_example_module, repo_root};
 
 #[test]
 fn checked_factory_result_is_generalized_without_repeating_the_call() {
-    use reml_mir::MirFactoryLayout;
     use reml_frontend::semantics::mir::MirExprKind;
+    use reml_mir::MirFactoryLayout;
 
     for factory in [
         "fn factory<T>() -> fn(T) -> T = |value| value",
@@ -304,17 +304,29 @@ fn returned_callable_effects_follow_captured_immutable_functions() {
 #[test]
 fn returned_callable_effects_remain_unproven_for_opaque_values() {
     for (factory, main) in [
-        ("fn factory(source: fn(i64) -> i64) -> fn(i64) -> i64 !{} = |value| source(value)",
-         "let call = factory(|value| value); call(42)"),
-        ("fn factory() -> fn(i64) -> i64 !{} = |value| value",
-         "var call = factory(); call = |value| { println(\"dynamic\"); value }; call(42)"),
+        (
+            "fn factory(source: fn(i64) -> i64) -> fn(i64) -> i64 !{} = |value| source(value)",
+            "let call = factory(|value| value); call(42)",
+        ),
+        (
+            "fn factory() -> fn(i64) -> i64 !{} = |value| value",
+            "var call = factory(); call = |value| { println(\"dynamic\"); value }; call(42)",
+        ),
     ] {
         let source = format!("{factory}\nfn main() -> i64 !{{}} {{ {main} }}");
         let parsed = ParserDriver::parse(&source);
-        assert!(parsed.diagnostics.is_empty(), "{source}: {:?}", parsed.diagnostics);
+        assert!(
+            parsed.diagnostics.is_empty(),
+            "{source}: {:?}",
+            parsed.diagnostics
+        );
         let report =
             TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
-        assert!(has_violation(&report, "effects.contract.unproven"), "{source}: {:?}", report.violations);
+        assert!(
+            has_violation(&report, "effects.contract.unproven"),
+            "{source}: {:?}",
+            report.violations
+        );
         assert!(!report.can_publish_mir(), "{source}");
     }
 }
@@ -390,9 +402,9 @@ fn destructuring_keeps_shared_slot_types_monomorphic() {
 fn record_update_and_record_match_survive_formatting() {
     for source in [
         "fn main()->int{let x=40;let a={x:0,y:1};let b=a.{ x,y:2, };b.x+b.y}",
-        "fn main()->int{let x=42;match { ..{x:0}, x } with | {x: value} -> value}",
+        "fn main()->int{let x=42;match {x:0}.{ x } with | {x: value} -> value}",
         "fn main()->int{let original={x:0,y:2};var current=original;current=current.{ x:40, }; current.x+original.x+current.y}",
-        "fn main() -> int = match { ..{x: 0}, x: 42 } with | {x: value} as whole when value > 0 -> whole.x | _ -> 0",
+        "fn main() -> int = match {x: 0}.{ x: 42 } with | {x: value} as whole when value > 0 -> whole.x | _ -> 0",
         "fn main() -> int = (match {x: 42} with | {x: _, ..} -> 42)",
     ] {
         let formatted = reml_fmt::format_document_text(source);
@@ -411,16 +423,25 @@ fn record_update_and_record_match_survive_formatting() {
 #[test]
 fn record_update_rejects_invalid_fields_and_hidden_representation() {
     for (source, code) in [
-        ("fn main() = { ..{x: 0}, x }", "language.scope.unresolved_ident"),
-        ("fn main() { let y = 1; { ..{x: 0}, y } }", "type.record.update.unknown_field"),
-        ("fn main() { let x = 1; { ..{x: 0}, x, x: 2 } }", "type.record.update.duplicate_field"),
-        ("fn main() { let x = true; { ..{x: 0}, x } }", "type.mismatch"),
+        (
+            "fn main() = {x: 0}.{ x }",
+            "language.scope.unresolved_ident",
+        ),
+        (
+            "fn main() { let y = 1; {x: 0}.{ y } }",
+            "type.record.update.unknown_field",
+        ),
+        (
+            "fn main() { let x = 1; {x: 0}.{ x, x: 2 } }",
+            "type.record.update.duplicate_field",
+        ),
+        ("fn main() { let x = true; {x: 0}.{ x } }", "type.mismatch"),
         (
             "fn main() { let nanos = 0; std.time.duration.from_millis(1).{ nanos } }",
             "type.record.update.not_record",
         ),
         (
-            "fn main() -> int = { ..42, x: 1 }",
+            "fn main() -> int = (42).{ x: 1 }",
             "type.record.update.not_record",
         ),
         (
@@ -428,16 +449,16 @@ fn record_update_rejects_invalid_fields_and_hidden_representation() {
             "type.record.update.not_record",
         ),
         (
-            "fn main() = { ..{x: 42}, unknown: 1 }",
+            "fn main() = {x: 42}.{ unknown: 1 }",
             "type.record.update.unknown_field",
         ),
         (
-            "fn main() = { ..{x: 42}, x: 1, x: 2 }",
+            "fn main() = {x: 42}.{ x: 1, x: 2 }",
             "type.record.update.duplicate_field",
         ),
-        ("fn main() = { ..{x: 42}, x: true }", "type.mismatch"),
+        ("fn main() = {x: 42}.{ x: true }", "type.mismatch"),
         (
-            "fn main() -> {x: int} !{} = { ..{x: 0}, x: { println(\"update\"); 42 } }",
+            "fn main() -> {x: int} !{} = {x: 0}.{ x: { let _ = println(\"update\"); 42 } }",
             "effects.contract.mismatch",
         ),
     ] {
@@ -874,7 +895,8 @@ fn no_alloc_checks_text_growth_from_string_addition() {
         (r#""" + right"#, false),
         (r#"left + """#, false),
     ] {
-        let source = format!("@no_alloc\nfn combine_parts(left: string, right: string) -> string = {body}");
+        let source =
+            format!("@no_alloc\nfn combine_parts(left: string, right: string) -> string = {body}");
         let parsed = ParserDriver::parse(&source);
         assert!(
             parsed.diagnostics.is_empty(),
@@ -978,7 +1000,10 @@ fn dsl_export_checks_the_resolved_type_and_effectful_calls() {
             "pub const entry: Int = 42",
             Some("dsl.export.type_mismatch"),
         ),
-        ("pub fn entry() -> Parser<string> = factory()", Some("E1303")),
+        (
+            "pub fn entry() -> Parser<string> = factory()",
+            Some("E1303"),
+        ),
         ("pub const entry: Parser<string> = factory()", Some("E1303")),
     ] {
         let source = format!("{prefix}{declaration}");
@@ -1441,8 +1466,7 @@ fn reassignment_checks_the_right_hand_side_in_statements_and_deferred_statements
         ("x = 40", None),
         ("defer x = 40", None),
     ] {
-        let source =
-            format!("fn main() -> int {{ var x: i8 = 1; {assignment}; (x as int) + 2 }}");
+        let source = format!("fn main() -> int {{ var x: i8 = 1; {assignment}; (x as int) + 2 }}");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let report =
@@ -1760,14 +1784,25 @@ fn ch1_text_010_rejects_format_argument_count_mismatch() {
 #[test]
 fn printf_reuses_the_format_literal_and_argument_checks() {
     for (body, code) in [
-        (r#"printf("{} {}", 42)"#, "language.format.argument_count_mismatch"),
+        (
+            r#"printf("{} {}", 42)"#,
+            "language.format.argument_count_mismatch",
+        ),
         (r#"printf("{:x}", "text")"#, "language.format.type_mismatch"),
-        (r#"let template = r"{}"; printf(template, 42)"#, "language.format.literal_required"),
+        (
+            r#"let template = r"{}"; printf(template, 42)"#,
+            "language.format.literal_required",
+        ),
     ] {
         let parsed = ParserDriver::parse(&format!("fn emit() {{ {body} }}"));
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
-        let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
-        assert!(has_violation(&report, code), "{body}: {:?}", report.violations);
+        let report =
+            TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
+        assert!(
+            has_violation(&report, code),
+            "{body}: {:?}",
+            report.violations
+        );
     }
 }
 
@@ -3285,7 +3320,7 @@ fn expr_contains_array(expr: &Expr) -> bool {
         | ExprKind::Unsafe { body: inner }
         | ExprKind::Defer { body: inner } => expr_contains_array(inner),
         ExprKind::Handle { handle } => expr_contains_array(&handle.target),
-        ExprKind::EffectBlock { body } => expr_contains_array(body),
+        ExprKind::EffectBlock { body, .. } => expr_contains_array(body),
         ExprKind::Async { body, .. } => expr_contains_array(body),
         ExprKind::Await { expr: inner }
         | ExprKind::Yield { expr: inner }
@@ -3453,6 +3488,7 @@ fn build_function(body: Expr, attrs: Vec<Attribute>) -> Function {
         effect: None,
         is_async: false,
         is_unsafe: false,
+        is_prop: false,
         span: dummy_span(),
         attrs,
     }

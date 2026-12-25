@@ -1,7 +1,8 @@
 //! Tests parser results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn text_and_parse_facades_cover_mini_lisp_inputs() {
+#[test]
+fn text_and_parse_facades_cover_mini_lisp_inputs() {
     #[repr(C)]
     struct RuntimeRecord {
         field_count: i64,
@@ -38,7 +39,8 @@ pub(super) fn text_and_parse_facades_cover_mini_lisp_inputs() {
     }
 }
 
-pub(super) fn std_parse_many_returns_list_compatible_value() {
+#[test]
+fn std_parse_many_returns_list_compatible_value() {
     let sc = crate::parse::ffi::reml_std_parse_whitespace_v1();
     let identifier = crate::parse::ffi::reml_std_parse_identifier_v1();
     let lexeme = crate::parse::ffi::reml_parse_lexeme(sc, identifier);
@@ -62,7 +64,8 @@ pub(super) fn std_parse_many_returns_list_compatible_value() {
     crate::parse::ffi::reml_parse_parser_release(parser);
 }
 
-pub(super) fn std_parse_run_value_survives_list_pop_front_for_mini_lisp_tokens() {
+#[test]
+fn std_parse_run_value_survives_list_pop_front_for_mini_lisp_tokens() {
     let spaces = crate::parse::ffi::reml_std_parse_whitespace_v1();
     let sc = crate::parse::ffi::reml_std_parse_skip_many_v1(spaces);
 

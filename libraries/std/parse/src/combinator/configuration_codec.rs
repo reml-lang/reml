@@ -85,6 +85,3 @@ fn layout_flags(obj: &Map<String, Value>, offside_slot: &mut bool, mixed_slot: &
         *mixed_slot = mixed;
     }
 }
-
-#[cfg(test)]
-mod tests;

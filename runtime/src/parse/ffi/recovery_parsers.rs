@@ -427,6 +427,3 @@ fn register_recovery(
         _ => parser_into_ptr(parser),
     }
 }
-#[cfg(test)]
-#[path = "recovery_parsers_tests.rs"]
-mod tests;

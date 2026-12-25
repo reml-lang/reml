@@ -68,7 +68,3 @@ fn scan_varint(
         start + usize::from(max_bytes) - 1,
     ))
 }
-
-#[cfg(test)]
-#[path = "binary_varint_tests.rs"]
-mod tests;

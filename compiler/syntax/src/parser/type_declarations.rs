@@ -387,7 +387,3 @@ where
     let type_decl_raw = build_combined_declarations(type_alias_decl_raw, type_decl_raw).boxed();
     super::value_declarations::build_attributed_declaration(attr_list, &type_decl_raw)
 }
-
-#[cfg(test)]
-#[path = "type_declarations_tests.rs"]
-mod tests;

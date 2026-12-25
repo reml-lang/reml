@@ -556,7 +556,3 @@ fn parse_use_item_nested(
     }
     Some(())
 }
-
-#[cfg(test)]
-#[path = "prefix_tests.rs"]
-mod tests;

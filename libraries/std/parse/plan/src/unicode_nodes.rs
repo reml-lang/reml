@@ -84,7 +84,3 @@ fn unicode_range_matches(ranges: &[lexer::ScalarRange], scalar: u32) -> bool {
         })
         .is_ok()
 }
-
-#[cfg(test)]
-#[path = "unicode_nodes_tests.rs"]
-mod tests;

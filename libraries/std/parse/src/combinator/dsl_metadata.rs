@@ -114,7 +114,3 @@ fn append_audit_metadata(
     );
     audit_metadata.insert("dsl.embedding.span".into(), span_payload);
 }
-
-#[cfg(test)]
-#[path = "dsl_metadata_tests.rs"]
-mod tests;

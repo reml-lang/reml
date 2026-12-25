@@ -60,10 +60,16 @@ fn random_crypto_and_identity_apis_reject_invalid_types_and_missing_arguments() 
         r#"fn bad(length: string) -> Result<SecretBytes, EntropyError> !{random, security} { std.random.secure.bytes(length) }"#,
         r#"fn bad(length: USize) -> Result<SecretText, EntropyError> !{random, security} { std.random.secure.token(length) }"#,
         r#"fn bad(seed: uint) -> Rng { std.random.seeded(seed) }"#,
-        r#"fn bad(rng: Rng, values: Vec<int>) -> () !{write, panic} { std.random.shuffle(rng, values) }"#,
+        r#"fn bad(rng: Rng, values: List<int>) -> () !{write, panic} { std.random.shuffle(rng, values) }"#,
         r#"fn bad(rng: Rng, values: &Buffer<int>) -> () !{write, panic} { std.random.shuffle(rng, values) }"#,
     ] {
         let report = check(source);
-        assert!(!report.violations.is_empty(), "must reject: {source}");
+        let codes: Vec<_> = report.violations.iter().map(|item| item.code).collect();
+        assert_eq!(
+            codes,
+            ["type.mismatch"],
+            "{source}: {:?}",
+            report.violations
+        );
     }
 }

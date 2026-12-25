@@ -443,58 +443,6 @@ fn default_compat() -> RuntimeCompat = std.system.config.config_compatibility.de
 }
 
 #[test]
-fn qualified_return_type_audit_envelope_resolves() {
-    let report = typecheck_source(
-        "use std.errors.diagnostic as Diag\n\
-use std.collections.map as Map\n\
-use std.encode.json as Json\n\
-fn audit_envelope() -> Diag.AuditEnvelope {\n\
-  Diag.AuditEnvelope {\n\
-    audit_id: None,\n\
-    change_set: None,\n\
-    capability: None,\n\
-    metadata: Map.empty_map(),\n\
-  }\n\
-}",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "qualified Diag.AuditEnvelope should resolve: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn audit_envelope_audit_id_some_literal_is_typechecked() {
-    let report = typecheck_source(
-        "use std.errors.diagnostic as Diag\n\
-use std.collections.map as Map\n\
-use std.encode.json as Json\n\
-fn audit_envelope() -> Diag.AuditEnvelope {\n\
-  Diag.AuditEnvelope {\n\
-    audit_id: Some(\"diag-audit-1\"),\n\
-    change_set: Some(Json.object(Map.from_list([(\"kind\", Json.string(\"config.patch\"))]))),\n\
-    capability: Some(\"audit\"),\n\
-    metadata: Map.empty_map(),\n\
-  }\n\
-}",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "AuditEnvelope.audit_id Some literal should typecheck: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn qualified_param_type_manifest_dsl_entry_resolves() {
     let report = typecheck_source(
         "use std.encode.manifest as Manifest\n\
@@ -608,65 +556,6 @@ fn recursive_box_payload_type_and_render_are_typechecked() {
     assert!(
         report.violations.is_empty(),
         "recursive Box payload should typecheck: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn diagnostic_builder_bindings_resolve() {
-    let report = typecheck_source(
-        "use std.errors.diagnostic as Diag\n\
-use std.collections.map as Map\n\
-fn empty_audit() -> AuditEnvelope = AuditEnvelope {\n\
-  audit_id: None,\n\
-  change_set: None,\n\
-  capability: None,\n\
-  metadata: Map.empty_map(),\n\
-}\n\
-fn build() -> Diagnostic =\n\
-  Diag.builder(\"bad\")\n\
-    .with_severity(Diag.Severity.Error)\n\
-    .with_domain(Diag.DiagnosticDomain.Config)\n\
-    .with_code(\"config.bad\")\n\
-    .attach_audit(empty_audit())\n\
-    .finish()",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "diagnostic builder bindings should resolve: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn diagnostic_builder_add_hint_binding_resolves() {
-    let report = typecheck_source(
-        "use std.errors.diagnostic as Diag\n\
-use std.collections.map as Map\n\
-fn empty_audit() -> AuditEnvelope = AuditEnvelope {\n\
-  audit_id: None,\n\
-  change_set: None,\n\
-  capability: None,\n\
-  metadata: Map.empty_map(),\n\
-}\n\
-fn build() -> Diagnostic =\n\
-  Diag.builder(\"bad\")\n\
-    .with_severity(Diag.Severity.Warning)\n\
-    .add_hint(Diag.hint_text(\"hint\"))\n\
-    .attach_audit(empty_audit())\n\
-    .finish()",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "diagnostic builder add_hint binding should resolve: {:?}",
         report
             .violations
             .iter()

@@ -174,6 +174,8 @@ pub fn verify(plan: &ParserPlan, limits: &VerifyLimits) -> Result<(), PlanDiagno
 }
 
 #[cfg(test)]
+mod node_behavior_tests;
+#[cfg(test)]
 mod tests {
     use super::*;
     use proptest::prelude::*;
@@ -2961,6 +2963,3 @@ mod tests {
         }
     }
 }
-
-#[cfg(test)]
-mod value_leaves_tests;

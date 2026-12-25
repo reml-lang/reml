@@ -54,7 +54,7 @@ pub const VALUES: &[&str] = &[
 ];
 
 const FRONTEND_EVIDENCE: &str = "compiler/frontend/tests/typeck_std_math_bindings.rs";
-const RUNTIME_EVIDENCE: &str = "runtime/tests/std_math_surface_contract.rs";
+const RUNTIME_EVIDENCE: &str = "runtime/src/numeric_checked_abi.rs";
 const CHECKED_BOUNDS_FIXTURE: &str =
     "tests/examples/runtime_smoke/std-canonical-math-checked-bounds-smoke.reml";
 const WASM_CORE_PROVIDER: &str = "runtime/wasm/portable_core.c";
@@ -490,7 +490,7 @@ fn statistics_execution(entry: &StatisticsValue) -> ExecutionContractV3 {
                     reopen_condition: "statistics native provider changes".into(),
                 },
             }],
-            required_features: statistics_native_features(entry),
+            required_features: Vec::new(),
         },
         evidence_policy: EvidencePolicy {
             fixtures: vec![FRONTEND_EVIDENCE.into(), fixture.into()],
@@ -515,21 +515,6 @@ fn statistics_execution(entry: &StatisticsValue) -> ExecutionContractV3 {
     }
 }
 
-fn statistics_native_features(entry: &StatisticsValue) -> Vec<String> {
-    if matches!(
-        entry.path,
-        "std.math.correlation"
-            | "std.math.quantiles"
-            | "std.math.linear_regression"
-            | "std.math.mean"
-            | "std.math.variance"
-    ) {
-        Vec::new()
-    } else {
-        vec!["numeric".into()]
-    }
-}
-
 fn statistics_abi(entry: &StatisticsValue) -> ArtifactAbiContractV3 {
     let feature_condition = vec!["numeric".into()];
     ArtifactAbiContractV3 {
@@ -547,7 +532,7 @@ fn statistics_abi(entry: &StatisticsValue) -> ArtifactAbiContractV3 {
             ArtifactProvider {
                 artifact: ArtifactKind::RustStaticlib,
                 target: "native".into(),
-                feature_condition: statistics_native_features(entry),
+                feature_condition: Vec::new(),
                 symbol: entry.symbol.into(),
                 role: ProviderRole::Canonical,
                 strength: ArtifactProviderStrength::StrongRust,
@@ -931,7 +916,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
         _ => None,
     };
     let mut fixtures = vec![
-        "compiler/frontend/tests/typeck_p50_portable_math.rs".into(),
+        "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs".into(),
         "runtime/src/numeric/checked_convert.rs".into(),
     ];
     if let Some(fixture) = mir_fixture {

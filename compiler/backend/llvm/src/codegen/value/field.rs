@@ -5,7 +5,7 @@ use super::super::{
     emit_io_metadata_field_access, emit_native_callback_layout, emit_native_io_result_conversion,
     emit_native_service_handler, emit_official_parse_descriptor_bundle,
     emit_parse_result_owner_call, emit_profile_net_descriptor_bundle,
-    emit_profile_platform_descriptor_bundle, emit_string_literal_ptr, emit_testing_report_format,
+    emit_profile_platform_descriptor_bundle, emit_string_literal_ptr, emit_enum_tag_argument,
     emit_url_field_access, emit_value_expr, ensure_call_arg_pointer, ensure_char_value,
     ensure_record_field_pointer, extract_local_name_from_summary, infer_expr_source_type,
     instantiated_function_type, intrinsic_unbox_for_type, is_char_type_token,
@@ -451,10 +451,9 @@ fn prepare_factory_arguments(
             instrs.extend(converted.instrs);
             temporary_args.push(converted.operand.clone());
             converted.operand
-        } else if symbol == "reml_std_testing_render_v2" && index == 1 {
-            let format = emit_testing_report_format(&value, wrapper);
-            instrs.extend(format.instrs);
-            format.operand
+        } else if let Some(tag) = emit_enum_tag_argument(symbol, index, &value, wrapper) {
+            instrs.extend(tag.instrs);
+            tag.operand
         } else if arg_ty != &wrapper.pointer_type() {
             let unbox =
                 intrinsic_unbox_for_type(arg_ty, wrapper).expect("explicit closure scalar ABI");

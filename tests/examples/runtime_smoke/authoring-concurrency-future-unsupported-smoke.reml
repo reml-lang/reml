@@ -1,8 +1,0 @@
-module Runtime.Smoke.AuthoringConcurrencyFutureUnsupported
-
-use std.time.duration as Duration
-
-fn main() -> int {
-  let _ = std.concurrency.task.sleep_async(Duration.from_millis(1))
-  0
-}

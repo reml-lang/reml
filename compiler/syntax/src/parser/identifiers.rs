@@ -134,7 +134,3 @@ where
         }),
     ))
 }
-
-#[cfg(test)]
-#[path = "identifiers_tests.rs"]
-mod tests;

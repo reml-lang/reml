@@ -287,6 +287,3 @@ fn missing<T>(
         committed: any_committed,
     }
 }
-
-#[cfg(test)]
-mod tests;

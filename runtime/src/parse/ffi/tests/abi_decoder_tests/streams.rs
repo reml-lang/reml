@@ -1,7 +1,8 @@
 //! Existing streaming ABI outputs, rejection rules, and ownership.
 use super::*;
 
-pub(super) fn unavailable_streaming_runtime_fails_closed_with_capability_diagnostic() {
+#[test]
+fn unavailable_streaming_runtime_fails_closed_with_capability_diagnostic() {
     let run = reml_parse_run_stream(
         std::ptr::null_mut(),
         std::ptr::null_mut(),
@@ -33,7 +34,8 @@ pub(super) fn unavailable_streaming_runtime_fails_closed_with_capability_diagnos
     reml_parse_error_release(versioned.diagnostics.cast());
 }
 
-pub(super) fn canonical_streaming_handles_all_splits_finish_cancel_and_stale_handles() {
+#[test]
+fn canonical_streaming_handles_all_splits_finish_cancel_and_stale_handles() {
     let literal = reml_string_t {
         data: b"abc".as_ptr(),
         length: 3,
@@ -116,7 +118,8 @@ pub(super) fn canonical_streaming_handles_all_splits_finish_cancel_and_stale_han
     assert!(reml_parse_stream_continuation_release(continuation));
 }
 
-pub(super) fn p50_parse_test_only_020_validates_config_and_copies_feeder_input() {
+#[test]
+fn p50_parse_test_only_020_validates_config_and_copies_feeder_input() {
     assert!(reml_parse_stream_config(0, 64, 64, 64, 8).is_null());
     assert!(reml_parse_stream_config(64, 65, 64, 64, 8).is_null());
     assert!(reml_parse_stream_config_v2(0, 64, 0, 1024, false).is_null());
@@ -168,7 +171,8 @@ pub(super) fn p50_parse_test_only_020_validates_config_and_copies_feeder_input()
     }
 }
 
-pub(super) fn p50_parse_test_only_021_preserves_resume_modes_and_v2_queries() {
+#[test]
+fn p50_parse_test_only_021_preserves_resume_modes_and_v2_queries() {
     let text_parser = reml_std_parse_string_v1(&reml_string_t {
         data: b"ab".as_ptr(),
         length: 2,
@@ -268,7 +272,8 @@ pub(super) fn p50_parse_test_only_021_preserves_resume_modes_and_v2_queries() {
     reml_parse_parser_release(v2_parser);
 }
 
-pub(super) fn stream_v2_returns_early_remainder_and_reclaims_discarded_state() {
+#[test]
+fn stream_v2_returns_early_remainder_and_reclaims_discarded_state() {
     let literal = reml_string_t {
         data: b"abc".as_ptr(),
         length: 3,
@@ -361,7 +366,8 @@ pub(super) fn stream_v2_returns_early_remainder_and_reclaims_discarded_state() {
     reml_parse_parser_release(repeated);
 }
 
-pub(super) fn stream_v2_preserves_bounded_recovery_and_diagnostic_excerpts() {
+#[test]
+fn stream_v2_preserves_bounded_recovery_and_diagnostic_excerpts() {
     let expected = reml_std_parse_string_v1(&reml_string_t {
         data: b"abc".as_ptr(),
         length: 3,
@@ -420,7 +426,8 @@ pub(super) fn stream_v2_preserves_bounded_recovery_and_diagnostic_excerpts() {
     }
 }
 
-pub(super) fn stream_v2_exposes_snapshots_and_unavailable_excerpts() {
+#[test]
+fn stream_v2_exposes_snapshots_and_unavailable_excerpts() {
     let record = reml_std_parse_string_v1(&reml_string_t {
         data: b"abcd".as_ptr(),
         length: 4,
@@ -499,7 +506,8 @@ pub(super) fn stream_v2_exposes_snapshots_and_unavailable_excerpts() {
     }
 }
 
-pub(super) fn canonical_binary_handles_endian_tlv_truncation_and_all_stream_splits() {
+#[test]
+fn canonical_binary_handles_endian_tlv_truncation_and_all_stream_splits() {
     let be = reml_parse_bytes_u16_be();
     let be_input = unsafe { crate::net_box_bytes(&[0x12, 0x34]) };
     let be_result = reml_parse_run_bytes(be, be_input, std::ptr::null());
@@ -561,7 +569,8 @@ pub(super) fn canonical_binary_handles_endian_tlv_truncation_and_all_stream_spli
     }
 }
 
-pub(super) fn canonical_streaming_cancel_race_has_one_terminal_transition() {
+#[test]
+fn canonical_streaming_cancel_race_has_one_terminal_transition() {
     let literal = reml_string_t {
         data: b"abc".as_ptr(),
         length: 3,
@@ -595,7 +604,8 @@ pub(super) fn canonical_streaming_cancel_race_has_one_terminal_transition() {
     assert!(reml_parse_stream_continuation_release(continuation));
 }
 
-pub(super) fn stream_carriers_release_shared_feeders_and_unique_continuations_safely() {
+#[test]
+fn stream_carriers_release_shared_feeders_and_unique_continuations_safely() {
     let config = reml_parse_stream_config(64, 64, 64, 64, 8);
     unsafe { super::super::reml_parse_stream_config_retain(config) };
     assert!(super::super::reml_parse_stream_config_release(config));
@@ -647,7 +657,8 @@ pub(super) fn stream_carriers_release_shared_feeders_and_unique_continuations_sa
     reml_parse_parser_release(parser);
 }
 
-pub(super) fn last_pending_outcome_drop_reclaims_unclaimed_sessions() {
+#[test]
+fn last_pending_outcome_drop_reclaims_unclaimed_sessions() {
     let parser = reml_std_parse_string_v1(&reml_string_t {
         data: b"abc".as_ptr(),
         length: 3,

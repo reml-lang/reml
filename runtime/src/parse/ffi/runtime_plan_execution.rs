@@ -232,7 +232,3 @@ pub(super) fn runtime_observation_limits(
         execution_limits(config),
     )
 }
-
-#[cfg(test)]
-#[path = "runtime_plan_execution_tests.rs"]
-mod tests;

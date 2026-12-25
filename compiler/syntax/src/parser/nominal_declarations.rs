@@ -290,7 +290,3 @@ where
         super::value_declarations::build_attributed_declaration(attr_list, &enum_decl_raw);
     (struct_decl, enum_decl)
 }
-
-#[cfg(test)]
-#[path = "nominal_declarations_tests.rs"]
-mod tests;

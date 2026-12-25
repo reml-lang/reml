@@ -6,9 +6,9 @@ use std.path as PathApi
 fn check(root: Path, child: Path, absolute_child: Path) -> bool {
   let resolved = PathApi.resolve_under(root, child)
   let rejected_absolute = PathApi.resolve_under(root, absolute_child)
-  Result.is_ok(resolved)
-    && Result.is_err(rejected_absolute)
-    && Result.is_err(PathApi.parse(""))
+  Result.is_ok(resolved) &&
+    Result.is_err(rejected_absolute) &&
+    Result.is_err(PathApi.parse(""))
 }
 
 fn main() -> int !{io, io_blocking, write} {

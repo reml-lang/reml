@@ -8,7 +8,8 @@ fn run_prefix(
     super::super::partial_runner::run_partial_success(parser, &string_arg(input), std::ptr::null())
 }
 
-pub(super) fn p50_parse_test_only_006_preserves_commit_lexical_and_callback_ownership() {
+#[test]
+fn p50_parse_test_only_006_preserves_commit_lexical_and_callback_ownership() {
     fn run_text(
         parser: *mut super::super::reml_parse_parser_t,
         input: &str,
@@ -157,7 +158,8 @@ pub(super) fn p50_parse_test_only_006_preserves_commit_lexical_and_callback_owne
     }
 }
 
-pub(super) fn p50_parse_test_only_007_preserves_failure_unicode_and_lexical_ownership() {
+#[test]
+fn p50_parse_test_only_007_preserves_failure_unicode_and_lexical_ownership() {
     fn run_text(
         parser: *mut super::super::reml_parse_parser_t,
         input: &str,
@@ -324,7 +326,8 @@ pub(super) fn p50_parse_test_only_007_preserves_failure_unicode_and_lexical_owne
     }
 }
 
-pub(super) fn p50_parse_test_only_009_preserves_tuple_keyword_label_and_layout_ownership() {
+#[test]
+fn p50_parse_test_only_009_preserves_tuple_keyword_label_and_layout_ownership() {
     fn run_text(
         parser: *mut super::super::reml_parse_parser_t,
         input: &str,
@@ -477,7 +480,8 @@ pub(super) fn p50_parse_test_only_009_preserves_tuple_keyword_label_and_layout_o
     }
 }
 
-pub(super) fn p50_parse_test_only_010_preserves_lexeme_line_ending_and_located_ownership() {
+#[test]
+fn p50_parse_test_only_010_preserves_lexeme_line_ending_and_located_ownership() {
     fn run_text(
         parser: *mut super::super::reml_parse_parser_t,
         input: &str,

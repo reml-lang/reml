@@ -68,7 +68,3 @@ impl Reply {
         self.diagnostics.append(&mut suffix.diagnostics);
     }
 }
-
-#[cfg(test)]
-#[path = "reply_tests.rs"]
-mod tests;

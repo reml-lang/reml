@@ -1,0 +1,30 @@
+module Runtime.Smoke.TimeDeadlineAndTimestamp
+
+use std.time as Time
+use std.time.deadline as DeadlineApi
+
+fn shifted() -> Result<int, TimeError> !{time} {
+  try let start = Time.now()
+  try let five = Time.duration(5, TimeUnit.Seconds)
+  try let _ = Time.add_timestamp(start, five)
+  Ok(0)
+}
+
+fn deadlines() -> Result<int, TimeError> !{time} {
+  try let minute = Time.duration(60, TimeUnit.Seconds)
+  try let none = Time.duration(0, TimeUnit.Seconds)
+  try let pending = DeadlineApi.after(minute)
+  try let reached = DeadlineApi.after(none)
+  try let pending_expired = DeadlineApi.has_expired(pending)
+  try let reached_expired = DeadlineApi.has_expired(reached)
+  Ok(if !pending_expired && reached_expired then 0 else 2)
+}
+
+fn main() -> int !{time} {
+  match shifted() with
+  | Err(_) -> 3
+  | Ok(0) -> match deadlines() with
+    | Err(_) -> 4
+    | Ok(code) -> code
+  | Ok(code) -> code
+}

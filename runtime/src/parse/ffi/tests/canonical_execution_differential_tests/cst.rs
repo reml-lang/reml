@@ -1,7 +1,8 @@
 //! Existing CST outputs, rejection cases, and ownership.
 use super::*;
 
-pub(super) fn lossless_cst_preserves_complete_lines_and_trailing_padding_byte_for_byte() {
+#[test]
+fn lossless_cst_preserves_complete_lines_and_trailing_padding_byte_for_byte() {
     fn count(node: &crate::parse::CstNode) -> usize {
         1 + node
             .children

@@ -9,7 +9,7 @@ fn describe_imports() -> string {
     "module=%s | use=%s",
     [
       "spec_core.match_guard",
-      "std.parse.{op, bytes.{u8, u16_be}}"
+      r"std.parse.{op, bytes.{u8, u16_be}}"
     ]
   )
 }

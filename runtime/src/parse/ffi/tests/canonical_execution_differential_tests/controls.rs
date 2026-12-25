@@ -1,7 +1,8 @@
 //! Existing parser control outputs, rejection cases, and ownership.
 use super::*;
 
-pub(super) fn repeat_validates_none_sentinel_and_finite_bounds_and_preserves_shared_plan() {
+#[test]
+fn repeat_validates_none_sentinel_and_finite_bounds_and_preserves_shared_plan() {
     assert_eq!(
         super::super::reml_parse_repeat_max_option_to_i64(std::ptr::null_mut()),
         -1
@@ -59,7 +60,8 @@ pub(super) fn repeat_validates_none_sentinel_and_finite_bounds_and_preserves_sha
     reml_parse_parser_release(empty);
 }
 
-pub(super) fn primitive_repetition_control_and_utf8_match_reference_execution() {
+#[test]
+fn primitive_repetition_control_and_utf8_match_reference_execution() {
     let utf8 = "あ";
     let utf8_arg = string_arg(utf8);
     let literal = reml_std_parse_string_v1(&utf8_arg);
@@ -90,7 +92,8 @@ pub(super) fn primitive_repetition_control_and_utf8_match_reference_execution() 
     }
 }
 
-pub(super) fn p50_parse_test_only_001_attempt_bol_and_between_preserve_boundary_semantics() {
+#[test]
+fn p50_parse_test_only_001_attempt_bol_and_between_preserve_boundary_semantics() {
     let a = reml_std_parse_string_v1(&string_arg("a"));
     let b = reml_std_parse_string_v1(&string_arg("b"));
     let sequence = reml_parse_then(a, b);
@@ -163,7 +166,8 @@ pub(super) fn p50_parse_test_only_001_attempt_bol_and_between_preserve_boundary_
     }
 }
 
-pub(super) fn between_lowers_to_shared_plan_and_preserves_middle_value() {
+#[test]
+fn between_lowers_to_shared_plan_and_preserves_middle_value() {
     let open_text = string_arg("(");
     let close_text = string_arg(")");
     let open = reml_std_parse_string_v1(&open_text);

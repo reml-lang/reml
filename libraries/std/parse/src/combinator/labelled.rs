@@ -50,6 +50,3 @@ fn rewrite(error: &mut ParseError, label: &String) {
         error.expected_tokens.push(label.clone());
     }
 }
-
-#[cfg(test)]
-mod tests;

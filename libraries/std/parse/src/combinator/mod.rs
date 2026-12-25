@@ -44,6 +44,8 @@ mod chain_left;
 mod chain_right;
 #[cfg(test)]
 mod choice_construction_tests;
+#[cfg(test)]
+mod combinator_behavior_tests;
 mod commit_point;
 mod configuration_codec;
 mod constant_failure;
@@ -90,8 +92,6 @@ mod profile_observation;
 #[path = "../../../../../runtime/hosts/io/src/parse_profile.rs"]
 mod profile_output;
 #[cfg(test)]
-mod projection_delegate_tests;
-#[cfg(test)]
 mod public_wrapper_tests;
 mod recover_configuration;
 mod recovery;
@@ -114,8 +114,6 @@ mod symbol_parser;
 mod synchronization;
 mod till;
 mod token_recording;
-#[cfg(test)]
-mod trace_delegate_tests;
 mod value_transformation;
 mod whitespace_parser;
 

@@ -1,7 +1,8 @@
 //! Tests inspection results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn inspect_abi_runtime_inspect_shims_return_semantic_handles() {
+#[test]
+fn inspect_abi_runtime_inspect_shims_return_semantic_handles() {
     let info = reml_runtime_platform_info();
     let caps = reml_runtime_runtime_capabilities();
     let nested =
@@ -53,7 +54,8 @@ pub(super) fn inspect_abi_runtime_inspect_shims_return_semantic_handles() {
     unsafe { crate::reml_runtime_metrics_registry_release(registry) };
 }
 
-pub(super) fn p50_system_inspect_record_adapter_preserves_identity_and_path() {
+#[test]
+fn p50_system_inspect_record_adapter_preserves_identity_and_path() {
     unsafe {
         let registry = reml_runtime_execution_metrics_registry(std::ptr::null_mut());
         let execution = runtime_box_string("execution-a");
@@ -114,7 +116,8 @@ pub(super) fn p50_system_inspect_record_adapter_preserves_identity_and_path() {
     }
 }
 
-pub(super) fn p50_system_runtime_capability_name_returns_an_owned_string_alias() {
+#[test]
+fn p50_system_runtime_capability_name_returns_an_owned_string_alias() {
     unsafe {
         let text = "target.wasi";
         let capability = RuntimeAbiString {
@@ -145,7 +148,8 @@ pub(super) fn p50_system_runtime_capability_name_returns_an_owned_string_alias()
     }
 }
 
-pub(super) fn runtime_scope_execution_scope_shim_reflects_input_presence() {
+#[test]
+fn runtime_scope_execution_scope_shim_reflects_input_presence() {
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope = reml_runtime_execution_scope(
         marker,
@@ -166,7 +170,8 @@ pub(super) fn runtime_scope_execution_scope_shim_reflects_input_presence() {
     assert!(!scope.value.has_limits);
 }
 
-pub(super) fn inspect_scope_scope_sample_returns_nested_metrics_scope() {
+#[test]
+fn inspect_scope_scope_sample_returns_nested_metrics_scope() {
     let scope = reml_rt_test_inspect_scope_sample_v1(0b00111, 4);
     assert!(!scope.is_null());
     let scope = unsafe { Box::from_raw(scope as *mut InspectAbiExecutionMetricsScopeHandle) };
@@ -179,7 +184,8 @@ pub(super) fn inspect_scope_scope_sample_returns_nested_metrics_scope() {
     assert!(!scope.value.has_limits);
 }
 
-pub(super) fn inspect_payload_helpers_reflect_scope_metrics_in_payload_strings() {
+#[test]
+fn inspect_payload_helpers_reflect_scope_metrics_in_payload_strings() {
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result = reml_runtime_execution_scope(
         marker,
@@ -212,7 +218,8 @@ pub(super) fn inspect_payload_helpers_reflect_scope_metrics_in_payload_strings()
     let _ = unsafe { Box::from_raw(adapted as *mut InspectAbiExecutionMetricsScopeHandle) };
 }
 
-pub(super) fn inspect_capability_helpers_decode_capability_and_requirement_from_scope() {
+#[test]
+fn inspect_capability_helpers_decode_capability_and_requirement_from_scope() {
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result =
         reml_runtime_execution_scope(marker, marker, marker, std::ptr::null_mut(), marker);
@@ -238,7 +245,8 @@ pub(super) fn inspect_capability_helpers_decode_capability_and_requirement_from_
     let _ = unsafe { Box::from_raw(nested as *mut InspectAbiExecutionMetricsScopeHandle) };
 }
 
-pub(super) fn inspect_contract_inspect_contract_seed_reflects_scope_view() {
+#[test]
+fn inspect_contract_inspect_contract_seed_reflects_scope_view() {
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result =
         reml_runtime_execution_scope(marker, marker, marker, std::ptr::null_mut(), marker);
@@ -252,7 +260,8 @@ pub(super) fn inspect_contract_inspect_contract_seed_reflects_scope_view() {
     let _ = unsafe { Box::from_raw(nested as *mut InspectAbiExecutionMetricsScopeHandle) };
 }
 
-pub(super) fn inspect_bridge_contract_inspect_bridge_and_contract_helpers_reflect_scope_view() {
+#[test]
+fn inspect_bridge_contract_inspect_bridge_and_contract_helpers_reflect_scope_view() {
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result =
         reml_runtime_execution_scope(marker, marker, marker, std::ptr::null_mut(), marker);
@@ -292,7 +301,8 @@ pub(super) fn inspect_bridge_contract_inspect_bridge_and_contract_helpers_reflec
     let _ = unsafe { Box::from_raw(contract_ptr as *mut ContractAbiRequirementSetHandle) };
 }
 
-pub(super) fn inspect_payload_runtime_helpers_build_payloads_from_scope() {
+#[test]
+fn inspect_payload_runtime_helpers_build_payloads_from_scope() {
     let _ = take_runtime_abi_diagnostics();
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result = reml_runtime_execution_scope(
@@ -304,10 +314,11 @@ pub(super) fn inspect_payload_runtime_helpers_build_payloads_from_scope() {
     );
     let adapted = reml_runtime_inspect_scope_from_execution_scope(scope_result);
 
-    let diagnostic_count_before = take_runtime_abi_diagnostics().len();
+    // Taking the records empties them, so exactly the next one must be observed.
+    let _ = take_runtime_abi_diagnostics();
     let _ = reml_rt_test_emit_inspect_diagnostic_v1(adapted);
     let diagnostics = take_runtime_abi_diagnostics();
-    assert!(diagnostics.len() >= diagnostic_count_before.saturating_add(1));
+    assert_eq!(diagnostics.len(), 1);
     let diagnostic = diagnostics
         .last()
         .expect("inspect_payload diagnostic should be captured");
@@ -323,10 +334,10 @@ pub(super) fn inspect_payload_runtime_helpers_build_payloads_from_scope() {
     );
     assert_eq!(diagnostic.notes.len(), 1);
 
-    let before = crate::audit::take_runtime_abi_audit_events().len();
+    let _ = crate::audit::take_runtime_abi_audit_events();
     let _ = reml_rt_test_emit_inspect_audit_v1(adapted);
     let after_events = crate::audit::take_runtime_abi_audit_events();
-    assert!(after_events.len() >= before.saturating_add(1));
+    assert_eq!(after_events.len(), 1);
     assert!(after_events
             .iter()
             .any(|event| matches!(event.event_kind(), Some(kind) if kind.starts_with("inspect_payload.inspect.audit.depth1."))));

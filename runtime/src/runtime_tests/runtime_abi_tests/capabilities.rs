@@ -1,7 +1,8 @@
 //! Tests capability results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn capability_abi_verify_capability_shims_return_guard_handles() {
+#[test]
+fn capability_abi_verify_capability_shims_return_guard_handles() {
     unsafe extern "C" {
         fn reml_box_string(value: crate::parse::ffi::reml_string_t) -> *mut c_void;
     }
@@ -42,7 +43,8 @@ pub(super) fn capability_abi_verify_capability_shims_return_guard_handles() {
     assert!(verified_stage.error().is_none());
 }
 
-pub(super) fn contract_abi_verify_requirement_set_shim_succeeds_for_sample_contract() {
+#[test]
+fn contract_abi_verify_requirement_set_shim_succeeds_for_sample_contract() {
     let contract = reml_rt_test_requirement_set_sample_v1(10);
     let verified = reml_runtime_verify_requirement_set(contract);
     assert!(!verified.is_null());
@@ -51,7 +53,8 @@ pub(super) fn contract_abi_verify_requirement_set_shim_succeeds_for_sample_contr
     assert!(verified.error().is_none());
 }
 
-pub(super) fn contract_abi_list_singleton_returns_non_null_list_handle() {
+#[test]
+fn contract_abi_list_singleton_returns_non_null_list_handle() {
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let list = reml_runtime_list_singleton(marker);
     assert!(!list.is_null());
@@ -59,7 +62,8 @@ pub(super) fn contract_abi_list_singleton_returns_non_null_list_handle() {
     assert_eq!(list.item, marker);
 }
 
-pub(super) fn contract_abi_contract_sample_returns_non_null_handle() {
+#[test]
+fn contract_abi_contract_sample_returns_non_null_handle() {
     let contract = reml_rt_test_requirement_set_sample_v1(10);
     assert!(!contract.is_null());
     let contract = unsafe { Box::from_raw(contract as *mut ContractAbiRequirementSetHandle) };
@@ -72,7 +76,8 @@ pub(super) fn contract_abi_contract_sample_returns_non_null_handle() {
     );
 }
 
-pub(super) fn contract_abi_verify_requirement_set_shim_reflects_input_contract() {
+#[test]
+fn contract_abi_verify_requirement_set_shim_reflects_input_contract() {
     let contract = Box::into_raw(Box::new(ContractAbiRequirementSetHandle {
         seed: 11,
         contract: crate::capability::CapabilityRequirementSet::new(vec![

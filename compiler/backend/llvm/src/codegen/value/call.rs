@@ -12,7 +12,7 @@ use super::super::{
     emit_native_service_handler, emit_official_parse_descriptor_bundle, emit_parse_method_call,
     emit_profile_net_descriptor_bundle, emit_profile_platform_descriptor_bundle,
     emit_raw_string_owner_call, emit_string_literal_ptr, emit_string_literal_value,
-    emit_string_method_call, emit_testing_report_format, emit_typed_tuple, emit_value_expr,
+    emit_string_method_call, emit_enum_tag_argument, emit_typed_tuple, emit_value_expr,
     ensure_call_arg_pointer, ensure_char_value, ensure_tuple_element_pointer,
     ensure_typed_call_arg_pointer, expr_binding_requires_managed_retain,
     extract_local_name_from_summary, function_parameter_type_tokens, infer_call_return_type,
@@ -2105,6 +2105,7 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
             | "reml_std_io_println"
             | "reml_std_io_eprintln"
             | "reml_std_testing_render_v2"
+            | "reml_std_time_duration_v1"
     ) || call_name.starts_with("reml_official_testing_")
     {
         native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
@@ -2591,11 +2592,10 @@ fn prepare_scalar_argument(
     let arg_source_ty = argument.source_ty;
     let mut value = argument.value;
     let borrowed_raw_string_operand = argument.borrowed_raw_string_operand;
-    if call_name == "reml_std_testing_render_v2" && index == 1 {
-        let format = emit_testing_report_format(&value.operand, ssa);
+    if let Some(tag) = emit_enum_tag_argument(call_name, index, &value.operand, ssa) {
         prepared.instrs.extend(value.instrs);
-        prepared.instrs.extend(format.instrs);
-        prepared.call_args.push((arg_ty, format.operand));
+        prepared.instrs.extend(tag.instrs);
+        prepared.call_args.push((arg_ty, tag.operand));
         prepared
             .borrowed_temporaries
             .push((argument.id, value.operand, false));

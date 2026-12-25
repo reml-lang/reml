@@ -65,7 +65,3 @@ pub(super) fn record_field_count(record: *mut c_void) -> i64 {
     let record = record as *const reml_record_t;
     record_payload_count(record)
 }
-
-#[cfg(test)]
-#[path = "native_values_tests.rs"]
-mod tests;

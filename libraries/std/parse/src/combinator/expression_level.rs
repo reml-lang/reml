@@ -149,6 +149,3 @@ pub(super) fn choose<T: Clone + Send + Sync + 'static>(ops: &[Parser<T>]) -> Opt
         _ => Some(choice(ops.to_vec())),
     }
 }
-
-#[cfg(test)]
-mod tests;

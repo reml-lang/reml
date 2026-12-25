@@ -46,20 +46,36 @@ fn retired_token_spellings_are_rejected() {
 
 #[test]
 fn retired_builtin_type_spellings_do_not_publish_mir() {
-    for name in [
-        "String", "Text", "i8", "I64", "u32", "U16", "f32", "F64", "usize",
-    ] {
+    let check = |name: &str| {
         let source = format!("fn f(x: {name}) -> {name} = x");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.value.is_some(), "{source}: {:?}", parsed.diagnostics);
-        let report = reml_frontend::typeck::TypecheckDriver::infer_module(
+        reml_frontend::typeck::TypecheckDriver::infer_module(
             parsed.value.as_ref(),
             &reml_frontend::typeck::TypecheckConfig::default(),
-        );
+        )
+    };
+    for name in [
+        "Int", "UInt", "Float", "Bool", "Str", "String", "Text", "Int8", "UInt32", "Float64",
+        "I64", "U16", "F64", "isize", "usize",
+    ] {
+        let report = check(name);
+        assert!(!report.can_publish_mir(), "{name}");
         assert!(
-            !report.can_publish_mir(),
-            "retired type spelling must not publish MIR: {source}"
+            report
+                .violations
+                .iter()
+                .all(|violation| violation.code == "type.unresolved_ident"),
+            "{name}: {:?}",
+            report.violations
         );
+    }
+    for name in [
+        "int", "uint", "float", "bool", "string", "i8", "i16", "i32", "i64", "u8", "u16", "u32",
+        "u64", "f32", "f64",
+    ] {
+        let report = check(name);
+        assert!(report.can_publish_mir(), "{name}: {:?}", report.violations);
     }
 }
 

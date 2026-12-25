@@ -51,3 +51,5 @@ mod symbols_signature;
 mod formatting_commands;
 
 mod proof_traits;
+
+mod internal_functions;

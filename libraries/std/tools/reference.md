@@ -125,7 +125,7 @@ parser metadata からの derive、syntax tree 解析、manifest / export signat
 
 **実装・検証記録（2026-04-09）。**
 
-当時のfrontend側のownerは [typeck_std_tools_syntax_bindings.rs](../../../compiler/frontend/tests/typeck_std_tools_syntax_bindings.rs) と [std_tools_syntax_practical_samples.rs](../../../compiler/frontend/tests/std_tools_syntax_practical_samples.rs)、practical representativeは [auto_derive_basic.reml](../../../tests/examples/practical/std_tools_syntax/auto_derive_basic.reml) である。fixed pipelineの契約は、次の2つのlaneに分けて読む。
+当時のfrontend側のownerは [typeck_std_tools_syntax_bindings.rs](../../../compiler/frontend/tests/typeck_std_tools_syntax_bindings.rs) と [example_sources.rs](../../../compiler/frontend/tests/example_sources.rs)、practical representativeは [auto_derive_basic.reml](../../../tests/examples/practical/std_tools_syntax/auto_derive_basic.reml) である。fixed pipelineの契約は、次の2つのlaneに分けて読む。
 
 | lane | 確認する接続 | 代表例 |
 | --- | --- | --- |
@@ -353,7 +353,7 @@ DTOの型・位置の単位と失敗変換、consumerが保持する診断情報
 
 | 確認時点と範囲 | owner・代表例・証跡 |
 | --- | --- |
-| 2026-04-04 frontend | ownerは[typeck_std_tools_lsp_bindings.rs](../../../compiler/frontend/tests/typeck_std_tools_lsp_bindings.rs)と[std_tools_lsp_practical_samples.rs](../../../compiler/frontend/tests/std_tools_lsp_practical_samples.rs)。[basic_diagnostics_ok.reml](../../../tests/examples/practical/std_tools_lsp/basic_diagnostics_ok.reml)を`range` / `diagnostic` / `encode_publish` / `DiagnosticSeverity::*`の最小代表として読む |
+| 2026-04-04 frontend | ownerは[typeck_std_tools_lsp_bindings.rs](../../../compiler/frontend/tests/typeck_std_tools_lsp_bindings.rs)と[example_sources.rs](../../../compiler/frontend/tests/example_sources.rs)。[basic_diagnostics_ok.reml](../../../tests/examples/practical/std_tools_lsp/basic_diagnostics_ok.reml)を`range` / `diagnostic` / `encode_publish` / `DiagnosticSeverity::*`の最小代表として読む |
 | 2026-04-09 fixed pipeline | ownerは[std-canonical-tools-lsp-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-tools-lsp-smoke.reml)。当時のcurrent contractは`Lsp.range` / `Lsp.DiagnosticSeverity::Warning` / `Lsp.diagnostic` / `Lsp.encode_publish`の最小閉路とし、当時の出力名は[LSP 診断の符号化の記録](../decisions/smoke-history.md#stdtools)を参照する |
 
 これらの日付付き記録と、現在のsourceから構築した処理系による検証は区別する。

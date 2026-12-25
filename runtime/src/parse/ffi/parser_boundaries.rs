@@ -294,7 +294,3 @@ pub extern "C" fn reml_parse_delimited(
     let parser = combinator::delimited(a, b, c);
     register_between(parser, shared_a, shared_b, shared_c)
 }
-
-#[cfg(test)]
-#[path = "parser_boundaries_tests.rs"]
-mod tests;

@@ -104,7 +104,3 @@ impl ParseState {
         self.cst_builder = snapshot.cst_builder.clone();
     }
 }
-
-#[cfg(test)]
-#[path = "state_snapshot_tests.rs"]
-mod tests;

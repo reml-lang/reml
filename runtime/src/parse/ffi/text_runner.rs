@@ -151,6 +151,3 @@ fn log_legacy_value_tag(value: *mut c_void) {
         eprintln!("[reml_parse_run] value ptr={:?} tag={}", value, tag);
     }
 }
-#[cfg(test)]
-#[path = "text_runner_tests.rs"]
-mod tests;

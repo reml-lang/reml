@@ -162,6 +162,3 @@ fn unary_plan_node(operation: UnaryOperation, child: NodeId) -> PlanNode {
         },
     }
 }
-#[cfg(test)]
-#[path = "unary_controls_tests.rs"]
-mod tests;

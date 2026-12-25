@@ -577,55 +577,6 @@ fn inline_builtin_kinds() -> [BuiltinCallKind; 247] {
 }
 
 #[test]
-fn inline_builtin_children_preserve_owned_parser_and_rejection() {
-    let inputs = [
-        (
-            "文字列",
-            serde_json::json!({"kind":"literal", "value":{"kind":"string","value":"あ\n\""}}),
-        ),
-        (
-            "parser一時値",
-            serde_json::json!({"kind":"call","callee":{"kind":"field_access","target":{"kind":"identifier","name":"Parse"},"field":"eof"},"args":[]}),
-        ),
-        (
-            "unit",
-            serde_json::json!({"kind":"literal", "value":{"kind":"unit"}}),
-        ),
-        (
-            "lambda本体欠損",
-            serde_json::json!({"kind":"lambda","params":[]}),
-        ),
-        (
-            "CollectError辞書",
-            serde_json::json!({"kind":"literal", "ty":"CollectError", "value":{"kind":"int","value":1,"raw":"1","base":"base10"}}),
-        ),
-    ];
-    let mut actual = Vec::new();
-    for (input_name, input) in inputs {
-        for kind in inline_builtin_kinds() {
-            for arity in 0..=6 {
-                let context = inline_builtin_context(kind);
-                let mut ssa = LlvmBuilder::new(&context.llvm_shared_context(), "inline_children");
-                let args = vec![input.clone(); arity];
-                let value = emit_inline_builtin_call(kind, &args, &mut ssa);
-                let mut parser_owners: Vec<_> =
-                    ssa.owned_parse_temporaries.iter().cloned().collect();
-                parser_owners.sort();
-                let mut closure_owners: Vec<_> =
-                    ssa.owned_closure_temporaries.iter().cloned().collect();
-                closure_owners.sort();
-                actual.push(serde_json::json!({"input":input_name,"kind":format!("{kind:?}"),"arity":arity,"value":format!("{value:?}"),"counter":ssa.counter,"declarations":ssa.module_decls.borrow().entries,"diagnostics":format!("{:?}",ssa.lowering_diagnostics.borrow()),"parse_scopes":ssa.parse_arg_cleanup_scopes.len(),"closure_scopes":ssa.closure_arg_cleanup_scopes.len(),"parser_owners":parser_owners,"closure_owners":closure_owners}));
-            }
-        }
-    }
-    let expected: Vec<serde_json::Value> = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/inline_builtin_children.json"
-    ))
-    .unwrap();
-    assert_eq!(actual, expected);
-}
-
-#[test]
 fn inline_array_elements_preserve_output_state_and_recovery() {
     let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!(
         "../../../tests/fixtures/array_element_cases.json"

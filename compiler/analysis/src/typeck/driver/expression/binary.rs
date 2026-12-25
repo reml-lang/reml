@@ -1,8 +1,9 @@
 //! Infers binary expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
     coerce_numeric_literal, combine_numeric_types, expand_type_aliases, infer_expr_with_expected,
-    infer_expr_with_state, make_typed, read_borrowed_string, unify_with_span, BinaryOp, BuiltinType, Constraint, Expr,
-    ExprKind, InferState, StdApiId, Type, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
+    infer_expr_with_state, lookup_type_decl_with_qualified_fallback, make_typed,
+    read_borrowed_string, unify_with_span, BinaryOp, BuiltinType, Constraint, Expr, ExprKind,
+    InferState, Span, StdApiId, Type, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
 use reml_contracts::float_math::complex::{
     Operation as ComplexOperation, TYPE_NAME as COMPLEX_TYPE,
@@ -141,6 +142,23 @@ pub(in crate::typeck::driver) fn infer(
                 state,
             ) {
                 return comparison;
+            }
+            // Lowering compares records by their fields, and it does not know a source declaration.
+            // Standard records keep their names, which select the native field order.
+            for operand in [&mut left_result, &mut right_result] {
+                let operand_ty = state.solver.substitution().apply(&operand.ty);
+                let Type::App { constructor, .. } = &operand_ty else {
+                    continue;
+                };
+                let declared_in_source =
+                    lookup_type_decl_with_qualified_fallback(state.env, constructor)
+                        .is_some_and(|declaration| declaration.span != Span::default());
+                if declared_in_source {
+                    let shape = expand_type_aliases(&operand_ty, state.env, state.violations);
+                    if matches!(shape, Type::Record { .. }) {
+                        operand.ty = shape;
+                    }
+                }
             }
         }
         if matches!(operator, BinaryOp::And | BinaryOp::Or) {

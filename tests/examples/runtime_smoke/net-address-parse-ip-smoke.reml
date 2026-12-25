@@ -1,0 +1,13 @@
+module Runtime.Smoke.NetAddressParseIp
+
+use std.net.addr as Addr
+
+fn accepted(text: string) -> bool = match Addr.parse_ip(text) with
+  | Ok(_) -> true
+  | Err(_) -> false
+
+fn main() -> int {
+  if !accepted("127.0.0.1") || !accepted("::1") || !accepted("2001:db8::ff00:42:8329") then { return 1 }
+  if accepted("256.0.0.1") || accepted("1.2.3") || accepted("") || accepted("localhost") || accepted("127.0.0.1:80") then { return 2 }
+  0
+}

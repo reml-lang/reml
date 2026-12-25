@@ -100,7 +100,3 @@ fn make_llvm_ir_expr(
         }),
     }
 }
-
-#[cfg(test)]
-#[path = "expr_llvm_ir_tests.rs"]
-mod tests;

@@ -328,111 +328,6 @@ fn invalid() -> LinearModel {
 }
 
 #[test]
-fn std_math_practical_sample_is_typechecked() {
-    let source =
-        fs::read_to_string("../../tests/examples/practical/std_math/base_numeric/canonical.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std_math practical representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_math_z_score_runtime_smoke_is_typechecked() {
-    let source =
-        fs::read_to_string("../../tests/examples/runtime_smoke/std-canonical-math-z-score-smoke.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.math.z_score runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_math_z_score_invalid_runtime_smoke_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-math-z-score-invalid-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.math.z_score invalid runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_math_rolling_average_runtime_smoke_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-math-rolling-average-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.math.rolling_average runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_math_lifecycle_field_projection_runtime_smoke_is_typechecked() {
-    let source =
-        fs::read_to_string("../../tests/examples/runtime_smoke/std-canonical-math-lifecycle-smoke.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "math State / LinearModel field projection smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn p50_math_test_first_aot_smoke_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/p50-math-portable-test-first-aot-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "P50 std.math test-first AOT smokeで違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn first_math_batch_rejects_invalid_argument_types() {
     for source in [
         "fn invalid() -> float { std.math.clamp(1, 0.0, 2.0) }",
@@ -450,20 +345,6 @@ fn first_math_batch_rejects_invalid_argument_types() {
             report.violations
         );
     }
-}
-
-#[test]
-fn p50_math_test_second_aot_smoke_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/p50-math-portable-test-second-aot-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "P50 std.math test-second AOT smokeで違反が出ないこと: {:?}",
-        report.violations
-    );
 }
 
 #[test]

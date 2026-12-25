@@ -1,7 +1,8 @@
 //! Tests list results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn list_facade_exports_cover_basic_sequence_ops() {
+#[test]
+fn list_facade_exports_cover_basic_sequence_ops() {
     let mut list = unsafe { List_u002Eempty() };
     assert!(reml_runtime_list_is_empty(list));
 
@@ -23,7 +24,8 @@ pub(super) fn list_facade_exports_cover_basic_sequence_ops() {
     assert_eq!(reml_runtime_list_length(zipped), 3);
 }
 
-pub(super) fn p50_list_any_and_contains_short_circuit_on_first_match() {
+#[test]
+fn p50_list_any_and_contains_short_circuit_on_first_match() {
     let mut list = unsafe { List_u002Eempty() };
     for value in 1..=4 {
         let boxed = unsafe { reml_box_i64(value) };
@@ -51,7 +53,8 @@ pub(super) fn p50_list_any_and_contains_short_circuit_on_first_match() {
     }
 }
 
-pub(super) fn p50_list_transforms_preserve_tuple_order_and_persistent_ownership() {
+#[test]
+fn p50_list_transforms_preserve_tuple_order_and_persistent_ownership() {
     let mut input = unsafe { List_u002Eempty() };
     for value in 1..=3 {
         let boxed = unsafe { reml_box_i64(value) };
@@ -112,7 +115,8 @@ pub(super) fn p50_list_transforms_preserve_tuple_order_and_persistent_ownership(
     }
 }
 
-pub(super) fn p50_list_seventh_preserves_generic_closures_option_ownership_and_null_unit() {
+#[test]
+fn p50_list_seventh_preserves_generic_closures_option_ownership_and_null_unit() {
     let mut input = unsafe { List_u002Eempty() };
     for value in 1..=4 {
         let boxed = unsafe { reml_box_i64(value) };
@@ -181,7 +185,8 @@ pub(super) fn p50_list_seventh_preserves_generic_closures_option_ownership_and_n
     }
 }
 
-pub(super) fn p50_second_list_map_routes_preserve_order_bounds_and_persistent_owners() {
+#[test]
+fn p50_second_list_map_routes_preserve_order_bounds_and_persistent_owners() {
     unsafe fn integer_list(values: &[i64]) -> *mut c_void {
         let mut list = unsafe { List_u002Eempty() };
         for value in values {

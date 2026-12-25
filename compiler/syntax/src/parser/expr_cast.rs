@@ -126,7 +126,3 @@ where
             }
         })
 }
-
-#[cfg(test)]
-#[path = "expr_cast_tests.rs"]
-mod tests;

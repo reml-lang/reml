@@ -1,7 +1,8 @@
 //! Builds built-in method types and constraints for ordinary fields independently of recursion, dictionary, and loop state.
 use super::super::super::{
-    unify_with_span, BuiltinType, Constraint, ConstraintSolver, FunctionStats, Ident, Type,
-    TypeEnv, TypeVarGen, TypecheckMetrics, TypecheckViolation, TypedExprDraft,
+    lookup_type_decl_with_qualified_fallback, unify_with_span, BuiltinType, Constraint,
+    ConstraintSolver, FunctionStats, Ident, Type, TypeDeclKind, TypeEnv, TypeVarGen,
+    TypecheckMetrics, TypecheckViolation, TypedExprDraft,
 };
 pub(super) struct StructuralFieldState<'a> {
     pub(super) env: &'a TypeEnv,
@@ -182,10 +183,17 @@ pub(super) fn result_type(
             let storage = super::super::super::pattern_referent(&target_ty);
             let fieldless = match storage {
                 Type::FixedArray { .. } | Type::Slice { .. } => true,
-                Type::App { constructor, .. } => matches!(
-                    constructor.as_str(),
-                    "List" | "Option" | "Result" | "Map" | "Set"
-                ),
+                Type::App { constructor, .. } => {
+                    matches!(
+                        constructor.as_str(),
+                        "List" | "Option" | "Result" | "Map" | "Set"
+                    ) || lookup_type_decl_with_qualified_fallback(env, constructor)
+                        // An opaque type publishes operations, never its fields.
+                        // Parser combinators are resolved as methods after this step.
+                        .is_some_and(|binding| {
+                            binding.kind == TypeDeclKind::Opaque && binding.name != "Parser"
+                        })
+                }
                 _ => false,
             };
             if fieldless {

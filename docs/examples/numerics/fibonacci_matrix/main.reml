@@ -44,7 +44,7 @@ fn main() -> int {
   for n in [0, 1, 2, 10, 20, 50, 92, 93] {
     match fibonacci(n) with
     | Some(value) -> { let _ = println("F({n}) = {value}") }
-    | None -> { let _ = println("F({n}) は int の計算範囲外です") }
+    | .None -> { let _ = println("F({n}) は int の計算範囲外です") }
   }
   0
 }

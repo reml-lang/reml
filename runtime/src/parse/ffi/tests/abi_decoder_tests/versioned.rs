@@ -1,7 +1,8 @@
 //! Existing versioned ABI outputs, rejection rules, and ownership.
 use super::*;
 
-pub(super) fn versioned_run_distinguishes_null_parser_from_invalid_utf8() {
+#[test]
+fn versioned_run_distinguishes_null_parser_from_invalid_utf8() {
     let valid = reml_string_t {
         data: b"x".as_ptr(),
         length: 1,

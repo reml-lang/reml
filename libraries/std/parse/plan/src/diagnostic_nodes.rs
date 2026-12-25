@@ -64,7 +64,3 @@ fn prepend_context(diagnostics: &mut [PlanDiagnostic], name: &str, max_depth: us
         diagnostic.context.truncate(max_depth);
     }
 }
-
-#[cfg(test)]
-#[path = "diagnostic_nodes_tests.rs"]
-mod tests;

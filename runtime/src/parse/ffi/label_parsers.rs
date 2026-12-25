@@ -62,6 +62,3 @@ fn register_labeled_parser(
         None => parser_into_ptr(parser),
     }
 }
-#[cfg(test)]
-#[path = "label_parsers_tests.rs"]
-mod tests;

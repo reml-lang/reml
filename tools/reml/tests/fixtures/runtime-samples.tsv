@@ -1,0 +1,155 @@
+# Samples that do not exit with 0 on both engines: name, MIR result, AOT result, note.
+# A result is an exit code or the `execution.` diagnostic code that stopped the run.
+# Remove a row once both engines exit with 0; correct it when an operation becomes supported.
+# `defect` marks behaviour that must change, not behaviour to preserve.
+authoring-collections-iter-collect-list-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-collections-list-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-collections-ref-get-unique-invalid	1	1	rejected by the type checker
+authoring-db-migration-types-aot-smoke	execution.mir.operation_unsupported	0
+authoring-encode-hex-json-smoke	execution.mir.operation_unsupported	0
+authoring-encode-json-stream-smoke	execution.mir.operation_unsupported	0
+authoring-encode-json-stringify-smoke	execution.mir.operation_unsupported	0
+authoring-errors-availability-smoke	execution.mir.operation_unsupported	0
+authoring-errors-diagnostic-builder-smoke	execution.mir.operation_unsupported	0
+authoring-errors-guards-and-setters-smoke	execution.mir.operation_unsupported	0
+authoring-errors-option-result-smoke	execution.mir.operation_unsupported	0
+authoring-errors-result-smoke	execution.mir.operation_unsupported	0
+authoring-interop-ffi-error-aot-smoke	execution.mir.operation_unsupported	0
+authoring-interop-ffi-signature-aot-smoke	execution.mir.operation_unsupported	0
+authoring-interop-platform-arena-aot-smoke	execution.mir.operation_unsupported	0
+authoring-interop-platform-load-close-aot-smoke	execution.mir.operation_unsupported	0
+authoring-interop-platform-marshal-unmarshal-aot-smoke	execution.mir.operation_unsupported	0
+authoring-interop-platform-resource-borrow-aot-smoke	execution.mir.operation_unsupported	0
+authoring-interop-platform-resource-lifecycle-aot-smoke	execution.mir.operation_unsupported	0
+authoring-interop-platform-symbol-call-aot-smoke	execution.mir.operation_unsupported	0
+authoring-interop-raw-handle-guards-smoke	execution.mir.operation_unsupported	0
+authoring-interop-raw-remaining-smoke	execution.mir.operation_unsupported	0
+authoring-interop-safe-core-bind-failure	execution.mir.operation_unsupported	0
+authoring-interop-safe-dsl-descriptor-success	execution.mir.operation_unsupported	0
+authoring-io-dynamic-trait-scope-smoke	1	1	rejected by the type checker
+authoring-io-text-options-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-iter-lazy-adapters-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-list-head-owner-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-net-http-client-owner-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-net-http-error-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-net-url-aux-lifecycle-smoke	30	0	defect: MIR reports a different diagnostic_key for an empty scheme
+authoring-parse-opbuilder-invalid-aot-smoke	1	0	defect: MIR stops at the invalid fixity that AOT reports as a value
+authoring-parse-parser-capture-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-parse-parser-id-profile-aot-smoke	execution.mir.type_contract_missing	0	defect: MIR cannot read the ParserId profile
+authoring-parse-portable-test-eighth-smoke	1	0	defect: MIR ignores the identifier profile
+authoring-parse-portable-test-fifth-smoke	execution.mir.type_contract_missing	0	defect: MIR rejects config_trivia arguments
+authoring-parse-portable-test-first-smoke	execution.mir.operation_unsupported	0
+authoring-parse-portable-test-ninth-smoke	1	0	defect: MIR keyword boundaries differ
+authoring-parse-portable-test-sixteenth-smoke	execution.mir.type_contract_missing	0	defect: MIR rejects recursive arguments
+authoring-parse-portable-test-twenty-fifth-smoke	1	0	defect: MIR rejects a token kind that AOT accepts
+authoring-parse-portable-test-twenty-fourth-smoke	execution.mir.type_contract_missing	0	defect: MIR cannot read a parser result field
+authoring-parse-portable-test-twenty-third-smoke	5	0	defect: MIR take differs from AOT
+authoring-path-portable-test-second-smoke	execution.mir.operation_unsupported	0
+authoring-path-portable-test-third-smoke	execution.mir.operation_unsupported	0
+authoring-path-provider-semantics-smoke	execution.mir.operation_unsupported	0
+authoring-platform-portable-test-first-smoke	execution.mir.operation_unsupported	0
+authoring-platform-portable-test-second-smoke	execution.mir.operation_unsupported	0
+authoring-platform-process-types-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-platform-signal-operation-unsupported	execution.mir.operation_unsupported	0
+authoring-random-crypto-identity-first-smoke	execution.mir.operation_unsupported	0
+authoring-random-crypto-identity-second-smoke	execution.mir.operation_unsupported	0
+authoring-random-crypto-identity-third-smoke	execution.mir.operation_unsupported	0
+authoring-runtime-metadata-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-system-fifth-operation-unsupported	1	1	rejected by the type checker
+authoring-system-fifth-types-aot-smoke	execution.mir.operation_unsupported	0
+authoring-system-first-operation-unsupported	execution.mir.operation_unsupported	0
+authoring-system-fourth-operation-unsupported	1	1	rejected by the type checker
+authoring-system-second-operation-unsupported	execution.mir.operation_unsupported	0
+authoring-system-sixth-operation-unsupported	execution.mir.operation_unsupported	0
+authoring-system-sixth-types-aot-smoke	execution.mir.operation_unsupported	0
+authoring-system-third-operation-unsupported	execution.mir.operation_unsupported	0
+authoring-text-builder-pattern-error-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-text-unicode-owned-boundary-smoke	execution.mir.operation_unsupported	0
+authoring-time-unsupported-routes	execution.mir.operation_unsupported	0
+authoring-time-zone-lifecycle-smoke	execution.mir.operation_unsupported	0
+authoring-tools-types-aot-smoke	execution.mir.operation_unsupported	execution.aot.backend_failed	AOT has no std.tools.lsp.server provider
+collections-list-search-smoke	execution.mir.operation_unsupported	0
+collections-set-algebra-smoke	execution.mir.operation_unsupported	0
+config-load-diagnostic-smoke	execution.mir.operation_unsupported	0
+diagnostic-builder-bindings-smoke	execution.mir.operation_unsupported	0
+language-immutable-box-owner-smoke	42	42	succeeds with 42
+language-list-sequence-literal-smoke	42	42	succeeds with 42
+n82-path-style	42	42	succeeds with 42
+n82-path-style-io	42	42	succeeds with 42
+net-address-parse-ip-smoke	execution.mir.operation_unsupported	0
+p30-014-system-apply-policy-unsupported	execution.mir.operation_unsupported	0
+p30-014-system-inspect-aot-smoke	execution.mir.operation_unsupported	0
+p30-015-text-string-char-at-oob	execution.mir.index_out_of_bounds	execution.program.panic	panics by design
+p30-015-text-string-slice-from-oob	execution.mir.index_out_of_bounds	execution.program.panic	panics by design
+p30-017-ordinary-collections-mir-success	0	execution.aot.backend_failed	AOT has no std.collections.map.contains provider
+p30-024-ordinary-system-cli-default-argv	1	1	the flag is absent
+p50-encode-manifest-first-values-aot-smoke	execution.mir.operation_unsupported	0
+p50-encode-schema-fifth-values-aot-smoke	execution.mir.operation_unsupported	7	succeeds with 7
+p50-encode-schema-fourth-values-aot-smoke	execution.mir.operation_unsupported	7	succeeds with 7
+p50-encode-schema-second-values-aot-smoke	execution.mir.operation_unsupported	0
+p50-encode-schema-third-values-aot-smoke	execution.mir.operation_unsupported	0
+p50-io-filesystem-path-portable-std-multi-layer-gap-001-aot-smoke	execution.mir.operation_unsupported	0
+p50-io-filesystem-path-portable-std-multi-layer-gap-002-aot-smoke	execution.mir.operation_unsupported	0
+p50-io-filesystem-path-portable-std-multi-layer-gap-002-read-stdin-wasm-smoke	execution.mir.operation_unsupported	0
+p50-io-filesystem-path-portable-std-multi-layer-gap-003-aot-smoke	execution.mir.operation_unresolved	0
+p50-io-portable-std-test-only-001-aot-smoke	execution.mir.operation_unsupported	0
+p50-io-portable-std-test-only-002-aot-smoke	execution.mir.operation_unsupported	0
+p50-math-portable-first-aot-smoke	execution.mir.operation_unsupported	0
+p50-math-portable-second-aot-smoke	execution.mir.operation_unsupported	0
+p50-math-portable-test-first-aot-smoke	execution.mir.operation_unsupported	0
+p50-math-portable-third-aot-smoke	execution.mir.operation_unsupported	0
+p50-net-portable-second-aot-smoke	execution.mir.operation_unsupported	0
+p50-net-portable-test-first-aot-smoke	execution.mir.operation_unsupported	0
+p50-observability-portable-first-aot-smoke	execution.mir.operation_unsupported	0
+p50-system-env-process-second-aot-smoke	execution.mir.operation_unsupported	2	no cache directory in the empty environment
+p50-system-portable-std-test-only-001-aot-smoke	execution.mir.operation_unsupported	0
+p50-system-portable-std-test-only-002-aot-smoke	execution.mir.operation_unsupported	0
+p50-system-portable-std-test-only-003-aot-smoke	execution.mir.operation_unsupported	0
+p50-system-portable-std-test-only-004-aot-smoke	execution.mir.operation_unsupported	0
+p50-system-portable-std-test-only-005-aot-smoke	execution.mir.operation_unsupported	0
+p50-system-process-cli-first-aot-smoke	execution.mir.operation_unsupported	0
+p50-system-process-fourth-aot-smoke	execution.mir.operation_unsupported	0
+p50-system-process-third-aot-smoke	execution.mir.operation_unsupported	0
+std-canonical-collections-bytes-keys-smoke	42	42	succeeds with 42
+std-canonical-config-load-invalid-smoke	execution.mir.operation_unsupported	0
+std-canonical-db-migration-backup-invalid-smoke	execution.mir.operation_unsupported	0
+std-canonical-db-migration-diff-table-smoke	execution.mir.operation_unsupported	0
+std-canonical-db-migration-smoke	execution.mir.operation_unsupported	1	closed without experimental_migration
+std-canonical-db-migration-summary-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-manifest-dsl-fixed-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-manifest-load-validate-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-portable-codecs-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-apply-conflicting-required-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-apply-left-nested-four-item-combine-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-apply-patch-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-apply-replace-field-type-conflict-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-apply-set-description-conflict-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-apply-set-required-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-diff-changed-projection-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-diff-smoke	execution.mir.operation_unsupported	0
+std-canonical-encode-schema-plan-smoke	execution.mir.operation_unsupported	0
+std-canonical-math-lifecycle-smoke	execution.mir.operation_unsupported	0
+std-canonical-math-rolling-average-smoke	execution.mir.operation_unsupported	0
+std-canonical-platform-mac-foundation-nsstring-smoke	execution.mir.operation_unsupported	0
+std-canonical-platform-posix-process-kill-smoke	execution.mir.operation_unsupported	0
+std-canonical-platform-posix-process-spawn-smoke	execution.mir.operation_unsupported	0
+std-canonical-platform-posix-process-wait-smoke	execution.mir.operation_unsupported	0
+std-canonical-platform-system-daemon-fail-closed-smoke	execution.mir.operation_unsupported	0
+std-canonical-text-doc-run-doctest-smoke	execution.mir.operation_unsupported	0
+std-canonical-text-pretty-render-smoke	execution.mir.operation_unsupported	0
+std-canonical-time-cancellable-wait	1	1	rejected without --experimental-effects
+std-canonical-tools-lsp-smoke	1	1	defect: named arguments of standard functions are rejected
+std-canonical-tools-syntax-apply-smoke	execution.mir.operation_unsupported	execution.aot.backend_failed	AOT has no std.tools.lsp.server provider
+std-canonical-tools-syntax-smoke	execution.mir.operation_unsupported	0
+std-concurrency-task-race-index-smoke	42	42	succeeds with 42
+std-parse-green-cst-g8-smoke	1	1	defect: recover_until yields no value after an integer failure
+std-parse-lexical-wrapper-s1-smoke	execution.mir.type_contract_missing	0	defect: MIR rejects config_trivia arguments
+std-parse-run-consumption-smoke	42	42	succeeds with 42
+std-parse-stream-bytes-smoke	42	42	succeeds with 42
+std-text-checked-byte-slices	42	42	succeeds with 42
+std-text-utf8-canonical-smoke	42	42	succeeds with 42
+text-bool-conversion-smoke	execution.mir.operation_unsupported	0
+text-char-classification-smoke	execution.mir.operation_unsupported	0
+time-deadline-and-timestamp-smoke	execution.mir.operation_unsupported	0
+typed-execution-graph	42	execution.engine.unsupported	AOT does not run typed graphs
+typed-execution-graph-builder	42	execution.engine.unsupported	AOT does not run typed graphs

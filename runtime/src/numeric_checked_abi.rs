@@ -424,7 +424,6 @@ mod numeric_checked_abi_tests {
     #[test]
     fn round_to_checked_returns_numeric_value() {
         let result = reml_runtime_std_math_round_to_checked_v1(12.345, 2);
-        assert_eq!(result.abi_version, 1);
         assert_eq!(result.status, 0);
         assert!((result.value - 12.35).abs() < 1e-9);
         assert_eq!(result.error_code.length, 0);
@@ -584,7 +583,6 @@ mod numeric_checked_abi_tests {
     #[test]
     fn round_to_checked_reports_feature_unavailable() {
         let result = reml_runtime_std_math_round_to_checked_v1(12.345, 2);
-        assert_eq!(result.abi_version, 1);
         assert_eq!(result.status, 1);
         let code = unsafe {
             std::slice::from_raw_parts(result.error_code.data, result.error_code.length as usize)

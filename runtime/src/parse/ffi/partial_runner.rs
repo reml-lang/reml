@@ -104,7 +104,3 @@ pub(super) fn run_partial_success(
         diagnostics: std::ptr::null_mut(),
     }
 }
-
-#[cfg(test)]
-#[path = "partial_runner_tests.rs"]
-mod tests;

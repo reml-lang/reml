@@ -7,7 +7,7 @@ use super::schema_abi::{
 };
 use super::{
     config_string_from_value, dec_ref, ok_result, reml_adt_payload, reml_get_type_tag,
-    reml_is_ctor_tag, reml_result_err_payload, reml_result_ok_payload, reml_std_io_read_line,
+    reml_is_ctor_tag, reml_result_err_payload, reml_result_ok_payload, reml_std_io_read_line_v2,
     runtime_config_unit_payload, REML_TAG_ADT, RESULT_TAG_OK,
 };
 use serde_json::Value;
@@ -126,7 +126,7 @@ fn runtime_config_read_buffered(reader: *mut c_void) -> Result<String, &'static 
     let reader = buffered_reader_value(reader)?;
     let mut body = String::new();
     loop {
-        let line = unsafe { reml_std_io_read_line(reader) };
+        let line = unsafe { reml_std_io_read_line_v2(reader) };
         match unsafe { buffered_line_text(line) } {
             Err(reason) => {
                 if !line.is_null() {

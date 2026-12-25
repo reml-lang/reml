@@ -2559,25 +2559,6 @@ mod tests {
     }
 
     #[test]
-    fn generated_outputsは同じ入力からbyte一致する() {
-        let root = repository_root().expect("repository root");
-        let first = generated_outputs(&root, Path::new(DEFAULT_INVENTORY)).expect("first render");
-        let second = generated_outputs(&root, Path::new(DEFAULT_INVENTORY)).expect("second render");
-        assert_eq!(first, second);
-        assert!(!first.is_empty());
-        assert_eq!(
-            first
-                .iter()
-                .map(|output| output.path.as_path())
-                .collect::<BTreeSet<_>>()
-                .len(),
-            first.len(),
-            "生成先pathは一意であること"
-        );
-        assert!(first.iter().all(|output| output.content.ends_with('\n')));
-    }
-
-    #[test]
     fn v3_hook_registryは必要なadapterとfallbackを全件登録する() {
         let contract = authored_contract();
         let shards = build_v3_family_shards(&contract).expect("family shards");

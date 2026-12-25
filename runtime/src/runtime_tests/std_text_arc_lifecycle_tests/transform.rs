@@ -1,7 +1,8 @@
 //! Tests text transformation results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn split_whitespace_returns_strings_owned_independently_of_the_input() {
+#[test]
+fn split_whitespace_returns_strings_owned_independently_of_the_input() {
     let words = reml_runtime_std_text_split_whitespace(crate::parse::ffi::reml_string_t {
         data: "alpha beta".as_ptr(),
         length: "alpha beta".len() as i64,
@@ -26,7 +27,8 @@ pub(super) fn split_whitespace_returns_strings_owned_independently_of_the_input(
     assert!(unsafe { runtime_collect_ptr_list(empty) }.is_empty());
 }
 
-pub(super) fn ordinary_text_lists_and_iterators_own_the_same_unicode_sequence_independently() {
+#[test]
+fn ordinary_text_lists_and_iterators_own_the_same_unicode_sequence_independently() {
     let input = crate::parse::ffi::reml_string_t {
         data: "A🙂e\u{301}".as_ptr(),
         length: "A🙂e\u{301}".len() as i64,
@@ -54,7 +56,8 @@ pub(super) fn ordinary_text_lists_and_iterators_own_the_same_unicode_sequence_in
     unsafe { dec_ref(iter) };
 }
 
-pub(super) fn ordinary_text_splitting_trimming_and_case_respect_unicode_boundaries() {
+#[test]
+fn ordinary_text_splitting_trimming_and_case_respect_unicode_boundaries() {
     let source = crate::parse::ffi::reml_string_t {
         data: "a🙂🙂b".as_ptr(),
         length: "a🙂🙂b".len() as i64,
@@ -104,7 +107,8 @@ pub(super) fn ordinary_text_splitting_trimming_and_case_respect_unicode_boundari
     unsafe { reml_string_release(upper) };
 }
 
-pub(super) fn portable_text_test_only_fourth_checks_search_transform_documents_and_statistics() {
+#[test]
+fn portable_text_test_only_fourth_checks_search_transform_documents_and_statistics() {
     let text_value = "A🙂B";
     let text = crate::parse::ffi::reml_string_t {
         data: text_value.as_ptr(),
@@ -161,7 +165,8 @@ pub(super) fn portable_text_test_only_fourth_checks_search_transform_documents_a
     }
 }
 
-pub(super) fn portable_text_test_only_sixth_checks_string_results_and_predicate_short_circuiting() {
+#[test]
+fn portable_text_test_only_sixth_checks_string_results_and_predicate_short_circuiting() {
     let abi = |value: &'static str| crate::parse::ffi::reml_string_t {
         data: value.as_ptr(),
         length: value.len() as i64,

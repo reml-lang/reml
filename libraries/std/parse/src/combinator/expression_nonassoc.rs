@@ -51,6 +51,3 @@ fn guard<T: Clone + Send + Sync + 'static>(
         .not_followed_by()
         .map(move |_| value.clone())
 }
-
-#[cfg(test)]
-mod tests;

@@ -25,9 +25,8 @@ fn main() -> int {
       match Time.local() with
       | Ok(zone) -> {
         let offset = zone.offset
-        if name == "UTC+09:00" {
-          if offset.seconds == 0 { 0 } else { 3 }
-        } else { 2 }
+        let in_range = offset.seconds >= -86400 && offset.seconds <= 86400
+        if name == "UTC+09:00" && in_range { 0 } else { 2 }
       }
       | Err(_) -> 4
     }

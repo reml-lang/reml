@@ -34129,7 +34129,7 @@ fn main() -> int {
 
 #### 利用者定義のReaderとスコープ
 
-読み取り処理そのものを試すには、ファイルを開く処理を呼び出し元へ置き、読み手を引数にします。`tests/examples/runtime_smoke/authoring-io-user-reader-buffered-smoke.reml` は利用者定義の型をバッファ付きの読み手へ渡す例です。`tests/examples/runtime_smoke/authoring-io-dynamic-trait-scope-smoke.reml` は動的traitを介して読み手と書き手を使う例です。どちらも、読み取りや書き込みの処理と、資源が有効な範囲をたどって読めます。
+読み取り処理そのものを試すには、ファイルを開く処理を呼び出し元へ置き、読み手を引数にします。`tests/examples/runtime_smoke/authoring-io-user-reader-buffered-smoke.reml` は利用者定義の型をバッファ付きの読み手へ渡す例です。`tests/examples/runtime_smoke/authoring-io-dynamic-trait-scope-smoke.reml` は、読み手と書き手をコールバックの外へ返そうとする例です。資源が有効な範囲を越えるので、型検査で拒否されます。
 
 ### 5. 効果と能力を境界にする
 

@@ -1,8 +1,8 @@
 module Spec.GapClosure.Plugin.InvokeSmoke
 
-use builtin.std.system.runtime as Runtime
-use builtin.std.text as Text
-use builtin.std.text.bytes as Bytes
+use std.system.runtime as Runtime
+use std.text as Text
+use std.text.bytes as Bytes
 
 fn main() -> int {
   let payload = Text.utf8.encode("public-round-trip")

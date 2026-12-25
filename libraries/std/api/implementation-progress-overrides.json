@@ -230,7 +230,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/src/prelude/iter/ffi.rs;runtime/native/src/std_collections_exports.c;runtime/native/src/std_collections_iter_exports.c",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_001.rs;runtime/src/lib.rs;runtime/src/prelude/iter/ffi.rs;runtime/native/tests/test_std_collections_p50_fourth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/src/prelude/iter/ffi.rs;runtime/native/tests/test_std_collections_p50_fourth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-001-first-judgment.md"
       },
@@ -269,7 +269,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/src/prelude/iter/ffi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_002.rs;runtime/src/lib.rs;runtime/src/prelude/iter/ffi.rs;runtime/native/tests/test_std_collections_p50_fifth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/src/prelude/iter/ffi.rs;runtime/native/tests/test_std_collections_p50_fifth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-002-first-judgment.md"
       },
@@ -309,7 +309,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/native/src/std_collections_iter_exports.c",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_003.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_sixth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_sixth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-003-first-judgment.md"
       },
@@ -349,7 +349,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/native/src/std_collections_iter_exports.c",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_004.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_seventh_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_seventh_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-004-first-judgment.md"
       },
@@ -389,7 +389,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/native/src/std_collections_exports.c",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_005.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_eighth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_eighth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-005-first-judgment.md"
       },
@@ -429,7 +429,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/native/src/std_collections_exports.c",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_006.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_ninth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_ninth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-006-first-judgment.md"
       },
@@ -469,7 +469,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/native/src/std_collections_exports.c",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_007.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_tenth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_tenth_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-007-first-judgment.md"
       },
@@ -507,7 +507,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/native/src/std_collections_exports.c",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_008.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_eleventh_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_eleventh_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-008-first-judgment.md"
       },
@@ -587,7 +587,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_try_stream.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_second_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_second_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-multi-layer-gap-002-first-judgment.md"
       },
@@ -660,7 +660,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_yield.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_fifth_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_fifth_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-multi-layer-gap-004-first-judgment.md"
       },
@@ -1215,7 +1215,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/diagnostics/errors_api.rs;runtime/src/diagnostics/diagnostic_api.rs;runtime/src/abi.rs;runtime/native/src/std_system_diagnostics_exports.c",
-        "test_owner": "compiler/contracts/src/stdlib/v3/errors_catalog.rs;compiler/contracts/src/stdlib/v3/declaration_catalog/errors.rs;compiler/frontend/tests/typeck_p13_errors_types.rs;runtime/src/diagnostics/errors_api.rs;runtime/src/diagnostics/diagnostic_api.rs;runtime/src/abi.rs;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/validate_diagnostic_schema.py;tests/examples/runtime_smoke/std-canonical-inspect-diagnostics-audit-smoke.reml",
+        "test_owner": "compiler/contracts/src/stdlib/v3/errors_catalog.rs;compiler/contracts/src/stdlib/v3/declaration_catalog/errors.rs;compiler/frontend/tests/typeck_p13_errors_types.rs;runtime/src/diagnostics/errors_api.rs;runtime/src/diagnostics/diagnostic_api.rs;runtime/src/abi.rs;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/validate_diagnostic_schema.py",
         "last_verified": "2026-09-05",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-002-errors-reopen-judgment.md"
       },
@@ -1661,7 +1661,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/runtime/std_concurrency_runtime.rs;runtime/src/lib.rs;runtime/native/src/refcount.c",
-        "test_owner": "compiler/contracts/src/stdlib/v3/concurrency_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_concurrency_types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/async_runtime.rs;tests/examples/runtime_smoke/authoring-concurrency-type-owner-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_concurrency_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/concurrency_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/async_runtime.rs;tests/examples/runtime_smoke/authoring-concurrency-type-owner-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_concurrency_aot.py",
         "last_verified": "2026-09-06",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-014-concurrency-reopen-judgment.md"
       },
@@ -1701,7 +1701,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/runtime/std_concurrency_runtime.rs;runtime/src/lib.rs;runtime/native/src/refcount.c",
-        "test_owner": "compiler/contracts/src/stdlib/v3/concurrency_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_concurrency_plan_resource_types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/async_runtime.rs;tests/examples/runtime_smoke/authoring-concurrency-plan-resource-owner-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_concurrency_plan_resource_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/concurrency_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/async_runtime.rs;tests/examples/runtime_smoke/authoring-concurrency-plan-resource-owner-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_concurrency_plan_resource_aot.py",
         "last_verified": "2026-09-06",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md"
       },
@@ -1740,7 +1740,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/runtime/std_concurrency_runtime.rs;runtime/native/src/intrinsics.c",
-        "test_owner": "compiler/contracts/src/stdlib/v3/concurrency_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_concurrency_task_scope_types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/async_runtime.rs;tests/examples/runtime_smoke/authoring-concurrency-task-scope-owner-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_concurrency_task_scope_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/concurrency_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/async_runtime.rs;tests/examples/runtime_smoke/authoring-concurrency-task-scope-owner-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_concurrency_task_scope_aot.py",
         "last_verified": "2026-09-07",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-016-concurrency-reopen-judgment.md"
       },
@@ -1822,7 +1822,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/parse/ffi.rs;runtime/src/parse/combinator.rs;runtime/src/parse/lexer.rs",
-        "test_owner": "compiler/contracts/src/stdlib/v3/declaration_catalog/parse.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_parse_second_types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/parse/ffi.rs;runtime/src/parse/combinator.rs;tests/examples/runtime_smoke/authoring-parse-lexer-owner-aot-smoke.reml;tests/examples/runtime_smoke/authoring-parse-lex-diagnostic-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_parse_second_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/declaration_catalog/parse.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/parse/ffi.rs;runtime/src/parse/combinator.rs;tests/examples/runtime_smoke/authoring-parse-lexer-owner-aot-smoke.reml;tests/examples/runtime_smoke/authoring-parse-lex-diagnostic-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_parse_second_aot.py",
         "last_verified": "2026-09-07",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-018-parse-reopen-judgment.md"
       },
@@ -1863,7 +1863,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/parse/ffi.rs;runtime/src/parse/combinator.rs;runtime/native/src/intrinsics.c",
-        "test_owner": "compiler/contracts/src/stdlib/v3/declaration_catalog/parse.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_parse_third_types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/parse/ffi.rs;runtime/src/parse/combinator.rs;tests/examples/runtime_smoke/authoring-parse-result-partial-owner-aot-smoke.reml;tests/examples/runtime_smoke/authoring-parse-opbuilder-persistent-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_parse_third_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/declaration_catalog/parse.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/parse/ffi.rs;runtime/src/parse/combinator.rs;tests/examples/runtime_smoke/authoring-parse-result-partial-owner-aot-smoke.reml;tests/examples/runtime_smoke/authoring-parse-opbuilder-persistent-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_parse_third_aot.py",
         "last_verified": "2026-09-07",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-019-parse-reopen-judgment.md"
       },
@@ -1942,7 +1942,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/data/quality_stats.rs;runtime/src/data/schema.rs;runtime/src/config/manifest_bridge.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/contracts/src/stdlib/v3/encode_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_encode_first_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/data/quality_stats.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-encode-quality-severity-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_encode_first_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/encode_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/data/quality_stats.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-encode-quality-severity-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_encode_first_aot.py",
         "last_verified": "2026-09-07",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
       },
@@ -1979,7 +1979,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/data/quality_stats.rs;runtime/src/data/schema.rs;runtime/src/config/manifest_bridge.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/contracts/src/stdlib/v3/encode_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_encode_first_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/data/quality_stats.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-encode-quality-severity-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_encode_first_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/encode_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/data/quality_stats.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-encode-quality-severity-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_encode_first_aot.py",
         "last_verified": "2026-09-07",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-021-encode-reopen-judgment.md"
       },
@@ -2020,7 +2020,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/src/data/json.rs;runtime/src/data/quality_stats.rs;runtime/src/config/manifest_bridge.rs",
-        "test_owner": "compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_encode_second_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-encode-second-type-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_encode_second_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-encode-second-type-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_encode_second_aot.py",
         "last_verified": "2026-09-07",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-022-encode-reopen-judgment.md"
       },
@@ -2137,7 +2137,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/ffi/mod.rs;runtime/src/ffi/dsl/mod.rs;runtime/src/runtime/unsafe_ops.rs",
-        "test_owner": "compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_interop_second_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/ffi/dsl/mod.rs;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_interop_second_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/ffi/dsl/mod.rs;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_interop_second_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-025-interop-reopen-judgment.md"
       },
@@ -2208,7 +2208,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/runtime/signal.rs;runtime/src/system/signal.rs;runtime/src/system/signal_lane.rs;runtime/src/system/audit.rs",
-        "test_owner": "compiler/contracts/src/stdlib/v3/platform_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_platform_signal_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/system_api.rs;tests/examples/runtime_smoke/authoring-platform-signal-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-platform-signal-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_platform_signal_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/platform_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/system_api.rs;tests/examples/runtime_smoke/authoring-platform-signal-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-platform-signal-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_platform_signal_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-027-platform-reopen-judgment.md"
       },
@@ -2242,7 +2242,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/runtime/signal.rs;runtime/src/system/signal.rs;runtime/src/system/signal_lane.rs;runtime/src/system/audit.rs",
-        "test_owner": "compiler/contracts/src/stdlib/v3/platform_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/frontend/tests/typeck_p13_platform_signal_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/system_api.rs;tests/examples/runtime_smoke/authoring-platform-signal-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-platform-signal-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_platform_signal_aot.py",
+        "test_owner": "compiler/contracts/src/stdlib/v3/platform_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/system_api.rs;tests/examples/runtime_smoke/authoring-platform-signal-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-platform-signal-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_platform_signal_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-027-platform-reopen-judgment.md"
       },
@@ -2420,7 +2420,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/audit/mod.rs;runtime/src/config/compat.rs;runtime/src/config/facade.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_second_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_second.rs;tests/examples/runtime_smoke/authoring-system-second-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-second-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_second_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_second.rs;tests/examples/runtime_smoke/authoring-system-second-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-second-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_second_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-029-system-reopen-judgment.md"
       },
@@ -2456,7 +2456,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/audit/mod.rs;runtime/src/config/compat.rs;runtime/src/config/facade.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_second_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_second.rs;tests/examples/runtime_smoke/authoring-system-second-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-second-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_second_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_second.rs;tests/examples/runtime_smoke/authoring-system-second-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-second-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_second_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-029-system-reopen-judgment.md"
       },
@@ -2510,7 +2510,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/audit/mod.rs;runtime/src/config/compat.rs;runtime/src/config/facade.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_second_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_second.rs;tests/examples/runtime_smoke/authoring-system-second-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-second-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_second_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_second.rs;tests/examples/runtime_smoke/authoring-system-second-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-second-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_second_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-029-system-reopen-judgment.md"
       },
@@ -2551,7 +2551,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/config/compat.rs;runtime/src/cli/mod.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_third_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_third.rs;tests/examples/runtime_smoke/authoring-system-third-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-third-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_third_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_third.rs;tests/examples/runtime_smoke/authoring-system-third-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-third-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_third_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-030-system-reopen-judgment.md"
       },
@@ -2598,7 +2598,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/config/compat.rs;runtime/src/cli/mod.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_third_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_third.rs;tests/examples/runtime_smoke/authoring-system-third-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-third-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_third_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_third.rs;tests/examples/runtime_smoke/authoring-system-third-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-third-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_third_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-030-system-reopen-judgment.md"
       },
@@ -2774,7 +2774,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/capability/contract.rs;runtime/src/runtime/bridge.rs;runtime/src/runtime/plugin.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_fifth_types.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_fifth.rs;tests/examples/runtime_smoke/authoring-system-fifth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-fifth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_fifth_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_fifth.rs;tests/examples/runtime_smoke/authoring-system-fifth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-fifth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_fifth_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-032-system-reopen-judgment.md"
       },
@@ -2810,7 +2810,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/capability/contract.rs;runtime/src/runtime/bridge.rs;runtime/src/runtime/plugin.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_fifth_types.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_fifth.rs;tests/examples/runtime_smoke/authoring-system-fifth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-fifth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_fifth_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_fifth.rs;tests/examples/runtime_smoke/authoring-system-fifth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-fifth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_fifth_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-032-system-reopen-judgment.md"
       },
@@ -2851,7 +2851,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/capability/contract.rs;runtime/src/runtime/bridge.rs;runtime/src/runtime/plugin.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_fifth_types.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_fifth.rs;tests/examples/runtime_smoke/authoring-system-fifth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-fifth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_fifth_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;runtime/tests/p13_system_fifth.rs;tests/examples/runtime_smoke/authoring-system-fifth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-fifth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_fifth_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-032-system-reopen-judgment.md"
       },
@@ -2887,7 +2887,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/stage.rs;runtime/src/runtime/capability_probe_lane.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_sixth_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/p13_system_sixth.rs;tests/examples/runtime_smoke/authoring-system-sixth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-sixth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_sixth_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/p13_system_sixth.rs;tests/examples/runtime_smoke/authoring-system-sixth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-sixth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_sixth_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-033-system-reopen-judgment.md"
       },
@@ -2922,7 +2922,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/stage.rs;runtime/src/runtime/capability_probe_lane.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_system_sixth_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/p13_system_sixth.rs;tests/examples/runtime_smoke/authoring-system-sixth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-sixth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_sixth_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/p13_system_sixth.rs;tests/examples/runtime_smoke/authoring-system-sixth-types-aot-smoke.reml;tests/examples/runtime_smoke/authoring-system-sixth-operation-unsupported.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_system_sixth_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-033-system-reopen-judgment.md"
       },
@@ -2959,7 +2959,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/config/migration.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_db_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-db-migration-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_db_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-db-migration-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_db_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-034-db-reopen-judgment.md"
       },
@@ -2993,7 +2993,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/config/migration.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_db_types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-db-migration-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_db_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-db-migration-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_db_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-034-db-reopen-judgment.md"
       },
@@ -3034,7 +3034,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/tools.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_tools_types.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-tools-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_tools_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-tools-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_tools_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-035-tools-reopen-judgment.md"
       },
@@ -3068,7 +3068,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/tools.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_tools_types.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-tools-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_tools_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-tools-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_tools_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-035-tools-reopen-judgment.md"
       },
@@ -3104,7 +3104,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/tools.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_tools_types.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-tools-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_tools_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-tools-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_tools_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-035-tools-reopen-judgment.md"
       },
@@ -3142,7 +3142,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/tools.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p13_tools_types.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-tools-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_tools_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/authoring-tools-types-aot-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_tools_aot.py",
         "last_verified": "2026-09-08",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-035-tools-reopen-judgment.md"
       },
@@ -3383,7 +3383,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs;runtime/src/prelude/iter/ffi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_collections_test_only_002.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_fifth_contract.c;compiler/backend/llvm/src/codegen.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_fifth_contract.c;compiler/backend/llvm/src/codegen.rs",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-collections-portable-std-test-only-002-first-judgment.md"
       },
@@ -3548,7 +3548,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/json.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/lib.rs;runtime/src/data/json.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p30_ordinary_encode_json_string.rs;compiler/frontend/tests/typeck_std_system_config_bindings.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p50_encode_first_values_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/tests/typeck_std_system_config_bindings.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p50_encode_first_values_aot.py",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encode-portable-std-test-only-001-first-judgment.md"
       },
@@ -3742,7 +3742,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_actor_signatures.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_sixth_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_sixth_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-003-first-judgment.md"
       },
@@ -3782,7 +3782,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_actor_resource.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_seventh_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_seventh_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-001-first-judgment.md"
       },
@@ -3821,7 +3821,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_resource_stream.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_eighth_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_eighth_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-005-first-judgment.md"
       },
@@ -3854,7 +3854,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_resource_stream.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_eighth_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_eighth_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-005-first-judgment.md"
       },
@@ -3891,7 +3891,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_stream_task.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-006-first-judgment.md"
       },
@@ -3925,7 +3925,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_stream_task.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-006-first-judgment.md"
       },
@@ -3958,7 +3958,7 @@
           "windows": "not-audited"
         },
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_stream_task.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
         "last_verified": "2026-09-10",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-006-first-judgment.md"
       },
@@ -4363,7 +4363,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/json.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/lib.rs;runtime/src/data/json.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p30_ordinary_encode_json_string.rs;compiler/frontend/tests/typeck_std_system_config_bindings.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p50_encode_first_values_aot.py",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/tests/typeck_std_system_config_bindings.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p50_encode_first_values_aot.py",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encode-portable-std-test-only-001-first-judgment.md"
       },
@@ -4581,7 +4581,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/encode.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/encode_codec.rs;runtime/src/abi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_encoding_portable_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/encode_codec.rs;compiler/execution/tests/stdlib_encode_portable_codecs.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/encode_codec.rs;compiler/execution/tests/stdlib_encode_portable_codecs.rs",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-001-first-judgment.md"
       },
@@ -4624,7 +4624,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/encode.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/encode_codec.rs;runtime/src/abi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_encoding_portable_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/encode_codec.rs;compiler/execution/tests/stdlib_encode_portable_second.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/encode_codec.rs;compiler/execution/tests/stdlib_encode_portable_second.rs",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-003-first-judgment.md"
       },
@@ -4704,7 +4704,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/encode.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/encode_codec.rs;runtime/src/abi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_json_stream_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/encode_codec.rs;compiler/execution/tests/stdlib_encode_json_stream.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/encode_codec.rs;compiler/execution/tests/stdlib_encode_json_stream.rs",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-005-first-judgment.md"
       },
@@ -4742,7 +4742,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/json.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/encode_codec.rs;runtime/src/abi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_json_stringify_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/encode_codec.rs;compiler/execution/tests/stdlib_encode_json_stringify.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/encode_codec.rs;compiler/execution/tests/stdlib_encode_json_stringify.rs",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-test-only-001-first-judgment.md"
       },
@@ -4787,7 +4787,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/errors_api.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_errors_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/errors_api.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_errors_first.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/errors_api.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_errors_first.rs",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-errors-portable-std-multi-layer-gap-001-first-judgment.md"
       },
@@ -4875,7 +4875,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_errors_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_errors_third.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_errors_third.rs",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-errors-portable-std-multi-layer-gap-003-first-judgment.md"
       },
@@ -4961,7 +4961,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/diagnostics/diagnostic_api.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_errors_test_only_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/diagnostics/diagnostic_api.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_errors_guards_and_setters.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/diagnostics/diagnostic_api.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_errors_guards_and_setters.rs",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-errors-portable-std-test-only-002-first-judgment.md"
       },
@@ -5003,7 +5003,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/diagnostics/diagnostic_api.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_errors_test_only_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/diagnostics/diagnostic_api.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_errors_guards_and_setters.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/diagnostics/diagnostic_api.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_errors_guards_and_setters.rs",
         "last_verified": "2026-09-11",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-errors-portable-std-test-only-002-first-judgment.md"
       },
@@ -6179,7 +6179,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/numeric/checked_convert.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_portable_math.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/numeric/checked_convert.rs;tests/examples/runtime_smoke/p50-math-portable-first-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/numeric/checked_convert.rs;tests/examples/runtime_smoke/p50-math-portable-first-aot-smoke.reml",
         "last_verified": "2026-09-12",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-portable-std-multi-layer-gap-004-architecture-decision.md"
       },
@@ -6224,7 +6224,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/numeric/checked_convert.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_portable_math.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/numeric/checked_convert.rs;tests/examples/runtime_smoke/p50-math-portable-second-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/numeric/checked_convert.rs;tests/examples/runtime_smoke/p50-math-portable-second-aot-smoke.reml",
         "last_verified": "2026-09-12",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-portable-std-multi-layer-gap-001-architecture-decision.md"
       },
@@ -6265,7 +6265,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/numeric/checked_convert.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_portable_math.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/numeric/checked_convert.rs;tests/examples/runtime_smoke/p50-math-portable-third-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/numeric/checked_convert.rs;tests/examples/runtime_smoke/p50-math-portable-third-aot-smoke.reml",
         "last_verified": "2026-09-12",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-math-portable-std-multi-layer-gap-003-architecture-decision.md"
       },
@@ -6391,7 +6391,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/net.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_portable_net.rs;tests/examples/runtime_smoke/p50-net-portable-test-first-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;tests/examples/runtime_smoke/p50-net-portable-test-first-aot-smoke.reml",
         "last_verified": "2026-09-12",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-net-portable-std-test-only-001-architecture-decision.md"
       },
@@ -6568,7 +6568,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_portable_net_second.rs;tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml",
         "last_verified": "2026-09-12",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-network-portable-std-multi-layer-gap-001-architecture-decision.md"
       },
@@ -6608,7 +6608,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/net.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_portable_net_url.rs;tests/examples/runtime_smoke/p50-net-portable-url-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;tests/examples/runtime_smoke/p50-net-portable-url-aot-smoke.reml",
         "last_verified": "2026-09-12",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-network-portable-std-test-only-001-architecture-decision.md"
       },
@@ -6870,7 +6870,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/observability/logging.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_portable_observability.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/observability/logging.rs;tests/examples/runtime_smoke/p50-observability-portable-first-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/observability/logging.rs;tests/examples/runtime_smoke/p50-observability-portable-first-aot-smoke.reml",
         "last_verified": "2026-09-13",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-observability-portable-std-multi-layer-gap-001-architecture-decision.md"
       },
@@ -8588,7 +8588,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/system_process.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/lib.rs;runtime/src/stdlib/platform/abi.rs;runtime/src/system/env_lane.rs;runtime/src/system/signal.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_platform_portable_test_only_002.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_platform_portable_test_second.rs;tests/examples/runtime_smoke/authoring-platform-portable-test-second-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;compiler/execution/tests/stdlib_platform_portable_test_second.rs;tests/examples/runtime_smoke/authoring-platform-portable-test-second-smoke.reml",
         "last_verified": "2026-09-16",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-platform-portable-std-test-only-002-architecture-decision.md"
       },
@@ -8633,7 +8633,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/random-crypto-identity.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/generated/stdlib_v3/random-crypto-identity.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs;runtime/src/stdlib/random_crypto_identity/abi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_random_crypto_identity_first.rs;runtime/src/crypto_digest.rs;tests/examples/runtime_smoke/authoring-random-crypto-identity-first-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/crypto_digest.rs;tests/examples/runtime_smoke/authoring-random-crypto-identity-first-smoke.reml",
         "last_verified": "2026-09-16",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-random-crypto-identity-portable-std-multi-layer-gap-001-first-judgment.md"
       },
@@ -8678,7 +8678,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/random-crypto-identity.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/generated/stdlib_v3/random-crypto-identity.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/crypto_digest.rs;runtime/src/stdlib/random_crypto_identity/abi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_random_crypto_identity_second.rs;runtime/src/crypto_digest.rs;tests/examples/runtime_smoke/authoring-random-crypto-identity-second-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/crypto_digest.rs;tests/examples/runtime_smoke/authoring-random-crypto-identity-second-smoke.reml",
         "last_verified": "2026-09-16",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-random-crypto-identity-portable-std-multi-layer-gap-002-first-judgment.md"
       },
@@ -8888,7 +8888,7 @@
         "contract_owner": "compiler/contracts/data/stdlib/v3/families/system.json",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p30_internal_system_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/src/runtime_bridge_abi.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/src/runtime_bridge_abi.rs",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-internal-test-only-001-first-judgment.md",
         "runtime_owner": "runtime/src/runtime;runtime/src/runtime_bridge_abi.rs;runtime/src/lib.rs",
@@ -8930,7 +8930,7 @@
         "contract_owner": "compiler/contracts/data/stdlib/v3/families/system.json",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p30_internal_system_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/src/runtime_bridge_abi.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/src/runtime_bridge_abi.rs",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-internal-test-only-001-first-judgment.md",
         "runtime_owner": "N/A: contract route declares no native runtime provider",
@@ -8970,7 +8970,7 @@
         "contract_owner": "compiler/contracts/data/stdlib/v3/families/system.json",
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p30_internal_system_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/src/runtime_bridge_abi.rs",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/src/runtime_bridge_abi.rs",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-internal-test-only-002-first-judgment.md",
         "runtime_owner": "runtime/src/runtime;runtime/src/runtime_bridge_abi.rs;runtime/src/lib.rs",
@@ -9022,7 +9022,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/audit/mod.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_system_portable_test_only_001.rs;tests/examples/runtime_smoke/p50-system-portable-std-test-only-001-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;tests/examples/runtime_smoke/p50-system-portable-std-test-only-001-aot-smoke.reml",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-portable-std-test-only-001-architecture-decision.md"
       },
@@ -9066,7 +9066,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/audit/mod.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_system_portable_test_only_001.rs;tests/examples/runtime_smoke/p50-system-portable-std-test-only-001-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;tests/examples/runtime_smoke/p50-system-portable-std-test-only-001-aot-smoke.reml",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-portable-std-test-only-001-architecture-decision.md"
       },
@@ -9105,7 +9105,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/audit/mod.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_system_portable_test_only_001.rs;tests/examples/runtime_smoke/p50-system-portable-std-test-only-001-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;tests/examples/runtime_smoke/p50-system-portable-std-test-only-001-aot-smoke.reml",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-portable-std-test-only-001-architecture-decision.md"
       },
@@ -9443,7 +9443,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/flags_cli.rs",
         "backend_owner": "compiler/backend/llvm/src/generated/stdlib_v3/system.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/contracts/src/stdlib/v3/system_flags_catalog.rs;compiler/frontend/tests/typeck_p50_system_cli_first.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
+        "test_owner": "compiler/contracts/src/stdlib/v3/system_flags_catalog.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-process-cli-portable-std-multi-layer-gap-001-first-judgment.md"
       },
@@ -9489,7 +9489,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
         "backend_owner": "compiler/backend/llvm/src/generated/stdlib_v3/system.rs;compiler/backend/llvm/src/codegen/builtin_api_routes.rs",
         "runtime_owner": "runtime/src/system/env_lane.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_system_env_process_second.rs;runtime/src/lib.rs;runtime/src/system/env_lane.rs;tests/examples/runtime_smoke/p50-system-env-process-second-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;runtime/src/system/env_lane.rs;tests/examples/runtime_smoke/p50-system-env-process-second-aot-smoke.reml",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-process-cli-portable-std-multi-layer-gap-002-first-judgment.md"
       },
@@ -9535,7 +9535,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
         "backend_owner": "compiler/backend/llvm/src/generated/stdlib_v3/system.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/system/process.rs;runtime/src/system/process_lane.rs;runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_system_process_third.rs;runtime/src/lib.rs;compiler/backend/llvm/src/codegen.rs;tests/examples/runtime_smoke/p50-system-process-third-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;compiler/backend/llvm/src/codegen.rs;tests/examples/runtime_smoke/p50-system-process-third-aot-smoke.reml",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-process-cli-portable-std-multi-layer-gap-003-first-judgment.md"
       },
@@ -9578,7 +9578,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/system_config.rs",
         "backend_owner": "compiler/backend/llvm/src/generated/stdlib_v3/system.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_system_process_fourth.rs;runtime/src/lib.rs;compiler/backend/llvm/src/codegen.rs;tests/examples/runtime_smoke/p50-system-process-fourth-aot-smoke.reml",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;runtime/src/lib.rs;compiler/backend/llvm/src/codegen.rs;tests/examples/runtime_smoke/p50-system-process-fourth-aot-smoke.reml",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-process-cli-portable-std-multi-layer-gap-004-first-judgment.md"
       },
@@ -9897,7 +9897,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs;runtime/src/parse/ffi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_conversion_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_conversion_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-multi-layer-gap-001-first-judgment.md"
       },
@@ -9944,7 +9944,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs;runtime/src/parse/ffi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_second_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_second_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-multi-layer-gap-002-first-judgment.md"
       },
@@ -9988,7 +9988,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs;runtime/src/parse/ffi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_third_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_third_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-multi-layer-gap-003-first-judgment.md"
       },
@@ -10035,7 +10035,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs;runtime/src/parse/ffi.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_first_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_first_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-001-first-judgment.md"
       },
@@ -10082,7 +10082,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_second_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_second_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-002-first-judgment.md"
       },
@@ -10129,7 +10129,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_third_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_third_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-003-first-judgment.md"
       },
@@ -10176,7 +10176,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_fourth_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_fourth_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_fourth_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-004-first-judgment.md"
       },
@@ -10223,7 +10223,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_fifth_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_fifth_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_fifth_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-005-first-judgment.md"
       },
@@ -10270,7 +10270,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_sixth_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_sixth_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_sixth_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-006-first-judgment.md"
       },
@@ -10314,7 +10314,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_seventh_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_seventh_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_seventh_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-007-first-judgment.md"
       },
@@ -10356,7 +10356,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_seventh_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_seventh_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_seventh_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-007-first-judgment.md"
       },
@@ -10397,7 +10397,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_eighth_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_eighth_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_eighth_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-008-first-judgment.md"
       },
@@ -10441,7 +10441,7 @@
         "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/text.rs;compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/frontend/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
         "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/generated/stdlib_v3/text.rs",
         "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/frontend/tests/typeck_p50_text_portable_test_only_eighth_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_eighth_fixture.c",
+        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/text_portable_test_only_eighth_fixture.c",
         "last_verified": "2026-09-17",
         "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-text-portable-std-test-only-008-first-judgment.md"
       },

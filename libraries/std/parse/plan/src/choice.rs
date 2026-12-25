@@ -50,7 +50,3 @@ fn merge_choice_failure(farthest: &mut Option<Reply>, reply: Reply, max_expected
         _ => *farthest = Some(reply),
     }
 }
-
-#[cfg(test)]
-#[path = "choice_tests.rs"]
-mod tests;

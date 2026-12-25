@@ -9,7 +9,8 @@ fn run_prefix(
     super::super::partial_runner::run_partial_success(parser, &string_arg(input), config)
 }
 
-pub(super) fn p50_parse_test_only_005_preserves_unit_profile_cst_ownership_and_failures() {
+#[test]
+fn p50_parse_test_only_005_preserves_unit_profile_cst_ownership_and_failures() {
     fn run_text(
         parser: *mut super::super::reml_parse_parser_t,
         input: &str,
@@ -152,7 +153,8 @@ pub(super) fn p50_parse_test_only_005_preserves_unit_profile_cst_ownership_and_f
     }
 }
 
-pub(super) fn p50_parse_test_only_008_eight_values_preserve_profile_indent_and_integer_ownership() {
+#[test]
+fn p50_parse_test_only_008_eight_values_preserve_profile_indent_and_integer_ownership() {
     fn run_text(
         parser: *mut super::super::reml_parse_parser_t,
         input: &str,

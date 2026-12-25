@@ -219,7 +219,3 @@ fn make_attribute(name: Ident, args: Option<(Vec<Expr>, Option<Span>)>) -> Attri
         span: Span::new(span_start, span_end),
     }
 }
-
-#[cfg(test)]
-#[path = "attribute_grammar_tests.rs"]
-mod tests;

@@ -1,7 +1,7 @@
 module Examples.RuntimeSmoke.P50SystemEnvProcessSecondAotSmoke
 
 fn command(program: Path, args: List<string>, cwd: Option<Path>, env: Option<Map<string, string>>) -> Command {
-  { program: program, args: args, cwd: cwd, env: env }
+  { program: program, args: args, cwd: cwd, env: env, stdio: None }
 }
 
 fn main() -> int !{runtime} {

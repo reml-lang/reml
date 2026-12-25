@@ -1,7 +1,8 @@
 //! Tests Unicode results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn display_width_measures_unicode_columns_instead_of_utf8_bytes() {
+#[test]
+fn display_width_measures_unicode_columns_instead_of_utf8_bytes() {
     assert_eq!(
         reml_runtime_std_text_display_width(crate::parse::ffi::reml_string_t {
             data: "A🙂".as_ptr(),
@@ -11,7 +12,8 @@ pub(super) fn display_width_measures_unicode_columns_instead_of_utf8_bytes() {
     );
 }
 
-pub(super) fn portable_text_test_only_third_checks_scalar_width_and_document_ownership() {
+#[test]
+fn portable_text_test_only_third_checks_scalar_width_and_document_ownership() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
     let boxed = |value: char| unsafe { reml_box_char(value as u32) };
     let latin = boxed('A');
@@ -100,7 +102,8 @@ pub(super) fn portable_text_test_only_third_checks_scalar_width_and_document_own
     }
 }
 
-pub(super) fn portable_text_test_only_seventh_checks_scalar_case_and_registry_ownership() {
+#[test]
+fn portable_text_test_only_seventh_checks_scalar_case_and_registry_ownership() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
     let registry_releases = TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES.load(Ordering::SeqCst);
     let abi = |value: &'static str| crate::parse::ffi::reml_string_t {
@@ -158,7 +161,8 @@ pub(super) fn portable_text_test_only_seventh_checks_scalar_case_and_registry_ow
     );
 }
 
-pub(super) fn portable_text_test_only_eighth_checks_unicode_semantics_and_ownership() {
+#[test]
+fn portable_text_test_only_eighth_checks_unicode_semantics_and_ownership() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
     let sequence_releases = TEXT_GRAPHEME_SEQ_OWNER_RELEASES.load(Ordering::SeqCst);
     let abi = |value: &'static str| crate::parse::ffi::reml_string_t {

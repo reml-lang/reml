@@ -23,12 +23,12 @@ fn len(xs: List<int>) -> int { List.len(xs) }
 fn remove(xs: List<int>, index: int) -> Result<(int, List<int>), BoundsError> { List.remove(xs, index) }
 fn slice(xs: List<int>, range: Range<int>) -> Result<List<int>, BoundsError> { List.slice(xs, range) }
 fn to_iter(xs: List<int>) -> Iter<int> { List.to_iter(xs) }
-fn keys(xs: Map<int, String>) -> Iter<int> { Map.keys(xs) }
-fn merge(left: Map<int, String>, right: Map<int, String>) -> Map<int, String> {
+fn keys(xs: Map<int, string>) -> Iter<int> { Map.keys(xs) }
+fn merge(left: Map<int, string>, right: Map<int, string>) -> Map<int, string> {
   Map.merge(left, right, |base, delta| base)
 }
-fn remove_key(xs: Map<int, String>) -> (Option<String>, Map<int, String>) { Map.remove(xs, 1) }
-fn values(xs: Map<int, String>) -> Iter<String> { Map.values(xs) }
+fn remove_key(xs: Map<int, string>) -> (Option<string>, Map<int, string>) { Map.remove(xs, 1) }
+fn values(xs: Map<int, string>) -> Iter<string> { Map.values(xs) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -43,11 +43,11 @@ fn bad(xs: List<int>) -> Option<(int, List<int>)> { List.remove(xs, 0) }
 "#,
         r#"
 use std.collections.map as Map
-fn bad(xs: Map<int, String>) -> List<int> { Map.keys(xs) }
+fn bad(xs: Map<int, string>) -> List<int> { Map.keys(xs) }
 "#,
         r#"
 use std.collections.map as Map
-fn bad(left: Map<int, String>, right: Map<int, String>) -> Map<int, String> {
+fn bad(left: Map<int, string>, right: Map<int, string>) -> Map<int, string> {
   Map.merge(left, right, |key, base, delta| base)
 }
 "#,

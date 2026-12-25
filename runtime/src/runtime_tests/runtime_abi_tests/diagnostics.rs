@@ -1,7 +1,8 @@
 //! Tests diagnostic results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn runtime_abi_default_checked_diagnostic_handle_lifecycle() {
+#[test]
+fn runtime_abi_default_checked_diagnostic_handle_lifecycle() {
     let message = "default checked diagnostic";
     let builder = reml_runtime_diagnostics_builder_checked_v1(RuntimeAbiString {
         data: message.as_ptr().cast(),
@@ -16,7 +17,8 @@ pub(super) fn runtime_abi_default_checked_diagnostic_handle_lifecycle() {
     );
 }
 
-pub(super) fn runtime_abi_default_build_diag_shim_builds_guard_diagnostic() {
+#[test]
+fn runtime_abi_default_build_diag_shim_builds_guard_diagnostic() {
     let _ = take_runtime_abi_diagnostics();
     let builder = reml_runtime_diag_builder(RuntimeAbiString {
         data: "runtime_abi message".as_ptr() as *const i8,
@@ -55,7 +57,8 @@ pub(super) fn runtime_abi_default_build_diag_shim_builds_guard_diagnostic() {
     assert_eq!(captured[0].message, "runtime_abi message");
 }
 
-pub(super) fn runtime_abi_attach_audit_shim_records_richer_audit_subset() {
+#[test]
+fn runtime_abi_attach_audit_shim_records_richer_audit_subset() {
     let _ = take_runtime_abi_diagnostics();
     let builder = reml_runtime_diag_builder(RuntimeAbiString {
         data: "attach audit bridge".as_ptr() as *const i8,
@@ -271,7 +274,8 @@ pub(super) fn runtime_abi_attach_audit_shim_records_richer_audit_subset() {
     );
 }
 
-pub(super) fn failure_payload_inspect_payload_helpers_reflect_failure_scope_view() {
+#[test]
+fn failure_payload_inspect_payload_helpers_reflect_failure_scope_view() {
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result =
         reml_runtime_execution_scope(marker, marker, marker, std::ptr::null_mut(), marker);
@@ -302,7 +306,8 @@ pub(super) fn failure_payload_inspect_payload_helpers_reflect_failure_scope_view
     let _ = unsafe { Box::from_raw(failure as *mut InspectAbiExecutionMetricsScopeHandle) };
 }
 
-pub(super) fn last_observation_last_emit_helpers_reflect_recorded_emit_result() {
+#[test]
+fn last_observation_last_emit_helpers_reflect_recorded_emit_result() {
     GATE14_DIAGNOSTIC_EMITS.lock().unwrap().clear();
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result =
@@ -379,7 +384,8 @@ pub(super) fn last_observation_last_emit_helpers_reflect_recorded_emit_result() 
     let _ = unsafe { Box::from_raw(payload as *mut InspectAbiExecutionMetricsScopeHandle) };
 }
 
-pub(super) fn observed_facade_observed_facade_helpers_preserve_payload_observation_flow() {
+#[test]
+fn observed_facade_observed_facade_helpers_preserve_payload_observation_flow() {
     GATE14_DIAGNOSTIC_EMITS.lock().unwrap().clear();
     let _ = crate::audit::take_runtime_abi_audit_events();
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
@@ -474,7 +480,8 @@ pub(super) fn observed_facade_observed_facade_helpers_preserve_payload_observati
     let _ = unsafe { Box::from_raw(observation as *mut InspectAbiExecutionMetricsScopeHandle) };
 }
 
-pub(super) fn inspect_diagnostic_build_diagnostic_returns_scope_aware_diagnostic() {
+#[test]
+fn inspect_diagnostic_build_diagnostic_returns_scope_aware_diagnostic() {
     let _ = take_runtime_abi_diagnostics();
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result = reml_runtime_execution_scope(
@@ -499,7 +506,8 @@ pub(super) fn inspect_diagnostic_build_diagnostic_returns_scope_aware_diagnostic
     let _ = unsafe { Box::from_raw(adapted as *mut InspectAbiExecutionMetricsScopeHandle) };
 }
 
-pub(super) fn inspect_diagnostic_diag_emit_records_emitted_diagnostic() {
+#[test]
+fn inspect_diagnostic_diag_emit_records_emitted_diagnostic() {
     GATE14_DIAGNOSTIC_EMITS.lock().unwrap().clear();
     let marker = &mut 0_i32 as *mut i32 as *mut c_void;
     let scope_result = reml_runtime_execution_scope(

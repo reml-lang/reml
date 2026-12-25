@@ -2555,6 +2555,14 @@ void* std_u002Eparse_u002Eparse_i64_v2(reml_string_t value, int64_t radix);
  */
 void* parse_int(reml_string_t value);
 
+/** Internal representation of an ADT constructor tag and payload. */
+typedef struct {
+    /** Tag identifying the constructor. */
+    int32_t tag;
+    /** Payload associated with the constructor. */
+    void* payload;
+} reml_adt_t;
+
 /**
  * @brief Creates an ADT with the given tag and payload.
  *

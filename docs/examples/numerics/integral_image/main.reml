@@ -59,7 +59,7 @@ fn main() -> int {
   ] {
     match rectangle_sum(image, top_left, bottom_right) with
     | Some(sum) -> { let _ = println("{label} = {sum}") }
-    | None -> { let _ = println("{label} = 無効") }
+    | .None -> { let _ = println("{label} = 無効") }
   }
   0
 }

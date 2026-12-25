@@ -139,7 +139,3 @@ fn observed_limits(
 ) -> BTreeMap<String, crate::public_limits::ResolvedLimit> {
     crate::basic_execution::effective_execution_limits(plan, limits).public_limit_report()
 }
-
-#[cfg(test)]
-#[path = "observed_execution_tests.rs"]
-mod tests;

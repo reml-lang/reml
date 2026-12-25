@@ -410,7 +410,3 @@ pub fn execute_rule_plan<H: CallbackHost>(
         entry,
     )
 }
-
-#[cfg(test)]
-#[path = "basic_execution_tests.rs"]
-mod tests;

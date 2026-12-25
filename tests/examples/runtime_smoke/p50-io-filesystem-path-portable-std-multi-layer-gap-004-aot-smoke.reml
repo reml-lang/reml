@@ -11,13 +11,13 @@ fn check_path(path_buf: PathBuf, absolute: Path) -> bool {
   let parent_ok = Option.is_some(PathApi.parent(path_buf))
   let join_ok = Result.is_ok(PathApi.join(path_buf, "child.txt"))
   let normalize_ok = Result.is_ok(PathApi.normalize_lexically(absolute))
-  List.length(components) == 5
-    && extension_ok
-    && filename_ok
-    && parent_ok
-    && PathApi.is_absolute(absolute)
-    && join_ok
-    && normalize_ok
+  List.length(components) == 5 &&
+    extension_ok &&
+    filename_ok &&
+    parent_ok &&
+    PathApi.is_absolute(absolute) &&
+    join_ok &&
+    normalize_ok
 }
 
 fn main() -> int !{io, io_blocking, write} {

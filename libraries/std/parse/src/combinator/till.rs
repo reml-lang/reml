@@ -169,6 +169,3 @@ fn advance<T>(
     values.push(value);
     *any_committed = *any_committed || committed;
 }
-
-#[cfg(test)]
-mod tests;

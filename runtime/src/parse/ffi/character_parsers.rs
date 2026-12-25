@@ -142,10 +142,6 @@ fn read_peek(state: &mut ParseState) -> Reply<ParseValue> {
     }
 }
 
-#[cfg(test)]
-#[path = "character_parsers_tests.rs"]
-mod tests;
-
 fn missing_set_character(position: InputPosition, membership: SetMembership) -> Reply<ParseValue> {
     let message = match membership {
         SetMembership::Include => "oneOf: 入力がありません",

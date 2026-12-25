@@ -29,7 +29,7 @@ fn open_file(path: Path) -> Result<File, IoError> !{io, io_blocking} {
   std.io.open(path)
 }
 
-fn sync_file(file: File) -> Result<(), IoError> !{io, io_blocking} {
+fn sync_file(file: File) -> Result<(), IoError> !{write, io, io_blocking} {
   std.io.sync_all(file)
 }
 "#,

@@ -105,6 +105,3 @@ fn record_token(builder: &mut Option<CstBuilder>, value: &str, span: &Span) {
         });
     }
 }
-
-#[cfg(test)]
-mod tests;

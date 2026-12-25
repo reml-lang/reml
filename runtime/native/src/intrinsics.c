@@ -33,12 +33,6 @@ typedef struct {
     void* builder;
 } reml_op_level_t;
 
-/** Internal representation of an ADT constructor tag and payload. */
-typedef struct {
-    int32_t tag;
-    void* payload;
-} reml_adt_t;
-
 extern void reml_op_level_add_prefix(void* builder, void* parser);
 extern void reml_op_level_add_postfix(void* builder, void* parser);
 extern void reml_op_level_add_infixl(void* builder, void* parser);

@@ -101,7 +101,3 @@ impl RetainedEstimator {
             );
     }
 }
-
-#[cfg(test)]
-#[path = "retained_allocations_tests.rs"]
-mod tests;

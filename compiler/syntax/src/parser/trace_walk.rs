@@ -424,7 +424,3 @@ fn record_actor_spec(actor_spec: &ActorSpecDecl, events: &mut Vec<ParserTraceEve
     }
     record_expr_trace_events(&actor_spec.body, events);
 }
-
-#[cfg(test)]
-#[path = "trace_walk_tests.rs"]
-mod tests;

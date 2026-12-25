@@ -67,6 +67,3 @@ fn initial_layout_stack(profile: &Option<LayoutProfile>) -> Vec<usize> {
     }
     stack
 }
-
-#[cfg(test)]
-mod tests;

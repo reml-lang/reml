@@ -1,7 +1,8 @@
 //! Existing recursion outputs, rejection cases, and ownership.
 use super::*;
 
-pub(super) fn both_rule_entries_store_context_in_shared_plans() {
+#[test]
+fn both_rule_entries_store_context_in_shared_plans() {
     let literal_text = string_arg("value");
     let name = string_arg("primary");
     let literal = reml_std_parse_string_v1(&literal_text);
@@ -19,7 +20,8 @@ pub(super) fn both_rule_entries_store_context_in_shared_plans() {
     reml_parse_parser_release(literal);
 }
 
-pub(super) fn recursive_builder_runs_once_and_installs_completed_plan_in_placeholder() {
+#[test]
+fn recursive_builder_runs_once_and_installs_completed_plan_in_placeholder() {
     P50_RECURSIVE_BUILD_CALLS.store(0, std::sync::atomic::Ordering::SeqCst);
     let builder = unsafe {
         super::super::reml_closure_new(
@@ -48,7 +50,8 @@ pub(super) fn recursive_builder_runs_once_and_installs_completed_plan_in_placeho
     reml_parse_parser_release(parser);
 }
 
-pub(super) fn recursive_self_reference_executes_rule_plan_with_depth_budget() {
+#[test]
+fn recursive_self_reference_executes_rule_plan_with_depth_budget() {
     let builder = unsafe {
         super::super::reml_closure_new(
             std::ptr::null_mut(),

@@ -1606,6 +1606,8 @@ pub(crate) mod socket_runtime_tests {
             expected,
             "tcp listen success oracle drifted"
         );
+        // Free the port for the bind failure test.
+        unsafe { crate::dec_ref(payload) };
     }
     #[test]
     fn net_bridge_tcp_listen_bind_failed_matches_failure_oracle() {

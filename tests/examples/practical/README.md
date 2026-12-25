@@ -4,7 +4,6 @@ Phase 4 のシナリオマトリクスで「実務投入」「監査ログ付き
 
 - `std_io/file_copy/`: `std.io.*` + `std.path.*` の Reader/Writer、Sandbox、監査ログの組み合わせ
 - `std_path/security_check/`: SecurityPolicy による拒否と診断 (`path.security.*`) の固定化
-- `std_system_config/audit_bridge/`: bridge 系 practical sample。`@dsl_export` で Runtime Bridge を登録し、Manifest ダンプと Stage 整合性を確認する
 - `std_system_config/config_load/`: `std.system.config.parse_yaml_stream` を使う config load practical representative
 - `std_system_config/runtime_api/`: `std.system.config.load / validate / compare / apply_diff` を使う runtime API representative
 - `std_encode/schema/`: `std.encode.schema` の `schema` / `infer_schema` / quality / stats を使う最小 practical representative
@@ -51,7 +50,7 @@ live test/guide 導線は `tests/examples/practical/std_io/` / `tests/examples/p
 
 `tests/examples/practical` は canonical sample スイートです。`canonical.reml` を持つ系列は、`docs/guides` から優先的に参照してよい実務代表例として扱います。
 
-`std_system_config/audit_bridge/` は DSL export / capability registry の bridge 系 practical sample として扱います。`std_system_config/config_load/` は config load 実務面の practical representative、`std_system_config/runtime_api/` は runtime API representative であり、runtime fixture や manifest representative とは混在させません。
+`std_system_config/config_load/` は config load 実務面の practical representative、`std_system_config/runtime_api/` は runtime API representative であり、runtime fixture や manifest representative とは混在させません。
 
 `std.system.cli` の例は、フラグと位置引数、二つの位置引数を持つサブコマンド、異なる引数を持つ複数のサブコマンドを扱います。 [フラグと位置引数](std_system_flags/parse_flags/basic_ok.reml) [formatコマンド](std_system_flags/format/basic_ok.reml) [複数サブコマンド](std_system_flags/validate/basic_ok.reml)
 
@@ -73,9 +72,9 @@ static discoveryとstable ID再実行の第一級test最小例です。通常の
 
 `std_text_doc/` は `std.text.doc` extension cluster の execution-confirmed practical representative です。[basic_generate_ok.reml](std_text_doc/basic_generate_ok.reml) を `extract` / `render_markdown` / `render_html` / `run_doctest` の最小 representative として扱い、`std.text.pretty` lane とは分けて読みます。fixed pipeline artifact は `reports/build-artifacts/stdlib-rebuild-pipeline/std-text-doc-smoke` を正本とします。
 
-`std_tools_syntax/` は `std.tools.syntax` の current frontend practical representative です。[auto_derive_basic.reml](std_tools_syntax/auto_derive_basic.reml) を `collect_with_source` / `standard_capabilities` / `apply_standard_capabilities` の最小 representative として扱い、`std.tools.lsp` の transport helper や `embedded_dsl/` の `Lsp.server` representative とは分けて読みます。2026-04-09 時点では frontend owner を [typeck_std_tools_syntax_bindings.rs](../../../compiler/frontend/tests/typeck_std_tools_syntax_bindings.rs) と [std_tools_syntax_practical_samples.rs](../../../compiler/frontend/tests/std_tools_syntax_practical_samples.rs) に固定してよい段階です。
+`std_tools_syntax/` は `std.tools.syntax` の current frontend practical representative です。[auto_derive_basic.reml](std_tools_syntax/auto_derive_basic.reml) を `collect_with_source` / `standard_capabilities` / `apply_standard_capabilities` の最小 representative として扱い、`std.tools.lsp` の transport helper や `embedded_dsl/` の `Lsp.server` representative とは分けて読みます。2026-04-09 時点では frontend owner を [typeck_std_tools_syntax_bindings.rs](../../../compiler/frontend/tests/typeck_std_tools_syntax_bindings.rs) と [example_sources.rs](../../../compiler/frontend/tests/example_sources.rs) に固定してよい段階です。
 
-`std_tools_test/` は `std.tools.test` の current frontend practical representative 群です。[basic_ok.reml](std_tools_test/snapshot/basic_ok.reml) を snapshot representative、[basic_ok.reml](std_tools_test/table/basic_ok.reml) を table representative、[basic_ok.reml](std_tools_test/fuzz/basic_ok.reml) を fuzz representative、[error_expectation_basic.reml](std_tools_test/dsl/error_expectation_basic.reml)、[ast_matcher_basic.reml](std_tools_test/dsl/ast_matcher_basic.reml)、[golden_case_basic.reml](std_tools_test/dsl/golden_case_basic.reml) を parser test DSL representative として扱います。owner は [typeck_std_tools_test_bindings.rs](../../../compiler/frontend/tests/typeck_std_tools_test_bindings.rs) と [std_tools_test_practical_samples.rs](../../../compiler/frontend/tests/std_tools_test_practical_samples.rs) に置きます。
+`std_tools_test/` は `std.tools.test` の current frontend practical representative 群です。[basic_ok.reml](std_tools_test/snapshot/basic_ok.reml) を snapshot representative、[basic_ok.reml](std_tools_test/table/basic_ok.reml) を table representative、[basic_ok.reml](std_tools_test/fuzz/basic_ok.reml) を fuzz representative、[error_expectation_basic.reml](std_tools_test/dsl/error_expectation_basic.reml)、[ast_matcher_basic.reml](std_tools_test/dsl/ast_matcher_basic.reml)、[golden_case_basic.reml](std_tools_test/dsl/golden_case_basic.reml) を parser test DSL representative として扱います。owner は [typeck_std_tools_test_bindings.rs](../../../compiler/frontend/tests/typeck_std_tools_test_bindings.rs) と [example_sources.rs](../../../compiler/frontend/tests/example_sources.rs) に置きます。
 
 `std_tools_lsp/` は `std.tools.lsp` の current frontend practical representative です。[basic_diagnostics_ok.reml](std_tools_lsp/basic_diagnostics_ok.reml) を `range` / `diagnostic` / `encode_publish` / `DiagnosticSeverity::*` の最小 representative として扱い、`embedded_dsl/` の `Lsp.server` representative とは分けて読みます。
 
@@ -85,7 +84,7 @@ static discoveryとstable ID再実行の第一級test最小例です。通常の
 
 以上により、`std.text` extension cluster は 2026-04-04 時点で `pretty` / `doc` / `regex` / `template` の 4 lane すべてが execution-confirmed です。今後戻る場合は、既存 lane を reopen するのではなく richer extension surface を別 lane として切ります。
 
-`std_collections/first_gate/` は `std.collections` first gate の execution-confirmed practical representative です。[canonical.reml](std_collections/first_gate/canonical.reml) を `Iter` の最小 pipeline と `List` / `Map` / `Set` basics を束ねる representative として扱い、fixed pipeline artifact は `reports/build-artifacts/stdlib-rebuild-pipeline/std-collections-first-gate-smoke` を正本とします。historical な `tests/examples/spec-gap-closure/core/collections/*.reml` や [usage.reml](../../../libraries/std/collections/tests/examples/usage.reml) とは分けて読みます。
+`std_collections/first_gate/` は `std.collections` first gate の execution-confirmed practical representative です。[canonical.reml](std_collections/first_gate/canonical.reml) を `Iter` の最小 pipeline と `List` / `Map` / `Set` basics を束ねる representative として扱い、fixed pipeline artifact は `reports/build-artifacts/stdlib-rebuild-pipeline/std-collections-first-gate-smoke` を正本とします。
 
 `std_collections/extension_lane/` は `std.collections` の `Table / Cell / Ref / Box` extension lane practical representative です。[canonical.reml](std_collections/extension_lane/canonical.reml) を success representative として扱い、`Table` / `Cell` / `Ref` は extension lane owner、`Box` は plain `Box.of` / `Box.unbox` helper として読む current truth に揃えます。2026-04-03 時点で `reports/build-artifacts/stdlib-rebuild-pipeline/std-collections-extension-lane-smoke` により fixed pipeline 実証まで完了しており、`std.collections` extension cluster は close 判定済みです。
 

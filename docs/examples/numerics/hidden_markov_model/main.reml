@@ -4,13 +4,13 @@ use std.collections.iter as Iter
 fn best_predecessor(scores: &float[2], transition: float[2][2], to: int) -> (int, float) {
   match Iter.max_with_key(Iter.range(0, len(scores)), |from| scores[from] * transition[from][to]) with
   | Some(best) -> best
-  | None -> panic("状態が空です")
+  | .None -> panic("状態が空です")
 }
 
 fn best_state(scores: &float[2]) -> (int, float) {
   match Iter.max_with_key(Iter.range(0, len(scores)), |state| scores[state]) with
   | Some(best) -> best
-  | None -> panic("状態が空です")
+  | .None -> panic("状態が空です")
 }
 
 fn viterbi(observations: &int[]) -> Result<(int[*], float), CollectError> {

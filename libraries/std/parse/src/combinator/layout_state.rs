@@ -172,6 +172,3 @@ pub(super) fn scan_indent(input: &str, allow_mixed_tabs: bool) -> (usize, bool, 
     let width = spaces + tabs;
     (width, mixed, consumed_bytes)
 }
-
-#[cfg(test)]
-mod tests;

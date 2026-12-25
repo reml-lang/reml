@@ -1,13 +1,5 @@
 #include "../include/reml_runtime.h"
 
-/** Internal representation of an ADT constructor tag and payload. */
-typedef struct {
-    /** Tag identifying the constructor. */
-    int32_t tag;
-    /** Payload associated with the constructor. */
-    void* payload;
-} reml_adt_t;
-
 /**
  * @brief Creates an ADT from a constructor tag and payload.
  *

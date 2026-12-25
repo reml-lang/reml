@@ -33,8 +33,6 @@ use attribute_arguments::{
 mod attribute_diagnostics;
 use attribute_diagnostics::collect_attribute_diagnostics;
 mod attribute_grammar;
-#[cfg(test)]
-use attribute_grammar::build_attribute_parser;
 mod binding_declarations;
 mod declaration_generics;
 mod declaration_leaves;
@@ -461,9 +459,9 @@ impl ParserDriver {
     /// # Examples
     ///
     /// ```
-    /// # use reml_syntax::parser::{ParserDriver, StreamingStateConfig};
+    /// # use reml_syntax::parser::ParserDriver;
     /// let source = "fn answer() = 42";
-    /// let parsed = ParserDriver::parse_with_config(source, StreamingStateConfig::default());
+    /// let parsed = ParserDriver::parse_with_config(source, Default::default());
     /// assert!(parsed.ast.is_some());
     /// ```
     pub fn parse_with_config(source: &str, config: StreamingStateConfig) -> ParsedModule {
@@ -1922,6 +1920,9 @@ fn demo() = {"fn", "let"}
         assert_eq!(diagnostics.len(), 2);
     }
 }
+
+#[cfg(test)]
+mod diagnostic_behavior_tests;
 
 #[cfg(test)]
 mod parser_option_tests {

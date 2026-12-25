@@ -14,6 +14,3 @@ pub(super) fn build<T: Clone + Send + Sync + 'static>(message: String) -> Parser
 fn diagnostic(message: String, input: &Input) -> ParseError {
     ParseError::new(message, input.position())
 }
-
-#[cfg(test)]
-mod tests;

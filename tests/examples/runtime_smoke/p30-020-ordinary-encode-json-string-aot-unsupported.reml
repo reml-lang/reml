@@ -1,5 +1,0 @@
-use std.encode.json as Json
-
-fn main() -> Json {
-  Json.string("owned-json-text")
-}

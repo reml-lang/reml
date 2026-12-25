@@ -228,7 +228,3 @@ fn walk_block(statements: &[Stmt], defers: &[Expr], diagnostics: &mut Vec<Fronte
         walk_expr(defer, diagnostics);
     }
 }
-
-#[cfg(test)]
-#[path = "rec_lambdas_tests.rs"]
-mod tests;

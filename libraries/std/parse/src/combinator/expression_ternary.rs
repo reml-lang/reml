@@ -157,6 +157,3 @@ fn apply<T: Clone + Send + Sync + 'static>(
 ) -> T {
     (**build)((**cond_shared).clone(), t_val, f_val)
 }
-
-#[cfg(test)]
-mod tests;

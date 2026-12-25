@@ -81,6 +81,3 @@ fn array_nodes_from_value(array: *mut reml_array_t) -> Result<Vec<*mut c_void>, 
         .map(|items| items.to_vec())
         .map_err(|_| ListDecodeError::InvalidArray)
 }
-#[cfg(test)]
-#[path = "native_lists_tests.rs"]
-mod tests;

@@ -81,7 +81,7 @@
     "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs": "89752d696ad38b764ebea6ad3c509728cd54003c8e7e579ed90204e5e49e4101",
     "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs": "8265a18bd6fa08e493edbace123368e62d362f4f2e9f118b861c8c2713f14bfa",
     "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/path.rs": "b598e47a13512734565f6bd4cc97186fc3dd18e53a9237016d4f1ea4890a9afd",
-    "compiler/frontend/tests/typeck_p30_ordinary_path_forwarders.rs": "48ef5b30d44e2c6bdc1409d7905807fe8758dc63ab7ffafda798763cd4bd49a2"
+    "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs": "48ef5b30d44e2c6bdc1409d7905807fe8758dc63ab7ffafda798763cd4bd49a2"
   },
   "checks": {
     "boundaryValidation": "PASS (existing validated decision source)",

@@ -36,9 +36,9 @@ fn record_and_stop(event: WatchEvent, stop: WatchStop) -> Unit !{io, io.blocking
   | WatchEvent.Modified(path) -> record_change(path)
   | WatchEvent.Deleted(path) -> record_change(path)
   | WatchEvent.RescanRequired(paths) -> {
-    match (List.length(paths), List.head(paths)) with
-    | (1, Some(root)) -> record("rescan", Path.to_string(root))
-    | _ -> record("rescan", "wrong-rescan-scope")
+    if List.length(paths) == 1 then
+      for root in paths { record("rescan", Path.to_string(root)) }
+    else record("rescan", "wrong-rescan-scope")
     false
   }
   if recovered || !marker_exists("recover") then

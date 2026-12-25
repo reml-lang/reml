@@ -415,7 +415,7 @@ fn exports_nested_generic_impl_heads_as_structured_types() {
     let parsed = ParserDriver::parse(
         r#"
 pub trait Marker<T> {}
-impl<T> Marker<T> for (T, [T]) {}
+impl<T> Marker<T> for (T, T[2]) {}
 "#,
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -448,7 +448,7 @@ impl<T> Marker<T> for (T, [T]) {}
             && matches!(
                 &arguments[1],
                 CanonicalTypePattern::Structural { shape, arguments, .. }
-                    if shape == "slice"
+                    if shape == "array"
                         && matches!(arguments[0], CanonicalTypePattern::Generic { index: 0 })
             )
     ));
@@ -838,7 +838,7 @@ fn dependency_solver_uses_structured_impl_heads_with_expanded_aliases() {
     let parsed = ParserDriver::parse(
         r#"
 pub trait Marker<T> {}
-type Alias<T> = [T]
+type Alias<T> = T[2]
 impl<T> Marker<Alias<T>> for Alias<T> {}
 "#,
     );
@@ -866,7 +866,7 @@ impl<T> Marker<Alias<T>> for Alias<T> {}
     assert!(matches!(
         &dependency.impls[0].input_patterns[0],
         CanonicalTypePattern::Structural { shape, arguments, .. }
-            if shape == "slice"
+            if shape == "array"
                 && matches!(arguments[0], CanonicalTypePattern::Generic { index: 0 })
     ));
 

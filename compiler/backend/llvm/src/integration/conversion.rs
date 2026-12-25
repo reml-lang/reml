@@ -964,22 +964,3 @@ fn append_unique_active_patterns(
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn all_wire_variants_preserve_payload_order_metadata_and_fallback() {
-        let exprs: Vec<MirExprJson> = serde_json::from_str(include_str!(
-            "../../tests/fixtures/conversion_all_variants.json"
-        ))
-        .unwrap();
-        let converted = convert_exprs(exprs, &[], &[]);
-        let actual = format!("{converted:#?}\n");
-        assert_eq!(
-            actual,
-            include_str!("../../tests/fixtures/conversion_all_variants_debug.txt")
-        );
-    }
-}

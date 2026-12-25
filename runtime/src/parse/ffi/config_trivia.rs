@@ -440,7 +440,3 @@ fn parse_config_symbol(state: &mut ParseState, text: &str) -> Reply<super::Parse
         }
     }
 }
-
-#[cfg(test)]
-#[path = "config_trivia_tests.rs"]
-mod tests;

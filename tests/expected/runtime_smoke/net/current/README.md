@@ -2,14 +2,11 @@
 
 このディレクトリには、2026-03-29 時点で current 実装から再現できる `net.*` source-level audit representative の oracle を置く。
 
-- representative:
-  [std-canonical-net-audit-smoke.reml](../../../../examples/runtime_smoke/std-canonical-net-audit-smoke.reml)
-- fixed pipeline の source は representative 本体で確認する
 - event payload の正本は runtime helper test が読むこの fixture に寄せる
 
 `timestamp` や `audit_id` は runtime 生成値なので oracle には含めない。ここでは次の current truth だけを固定する。
 
-HTTP cluster の owner は `runtime/front oracle -> source representative -> audit owner -> practical owner -> fixed pipeline owner` の順で読む。current README は runtime/front oracle の正本であり、source owner / practical owner / fixed pipeline owner の選び方は [std-net-basics.md](../../../../../docs/guides/runtime/std-net-basics.md) と [tests/examples/practical/std_net/README.md](../../../../examples/practical/std_net/README.md) を参照する。
+利用例は [std-net-basics.md](../../../../../docs/guides/runtime/std-net-basics.md) と [std.net の実用例](../../../../examples/practical/std_net/README.md) を参照する。
 
 - `event.kind`
 - `event.domain`

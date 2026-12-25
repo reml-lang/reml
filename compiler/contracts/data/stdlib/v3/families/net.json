@@ -4048,7 +4048,7 @@
                 "reason": "current exact Rust providerを確認",
                 "owner": "P50-network-portable-std-multi-layer-gap-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net_second.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -4132,7 +4132,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net_second.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml"
           ],
@@ -4164,7 +4164,7 @@
                 "reason": "current exact Rust providerを確認",
                 "owner": "P50-network-portable-std-multi-layer-gap-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net_second.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -4248,7 +4248,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net_second.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml"
           ],
@@ -4280,7 +4280,7 @@
                 "reason": "current exact Rust providerを確認",
                 "owner": "P50-network-portable-std-multi-layer-gap-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net_second.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -4364,7 +4364,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net_second.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml"
           ],
@@ -4720,7 +4720,7 @@
                 "reason": "current exact Rust providerを確認",
                 "owner": "P50-network-portable-std-multi-layer-gap-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net_second.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -4804,7 +4804,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net_second.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml"
           ],
@@ -4938,7 +4938,7 @@
                 "reason": "current exact Rust providerを確認",
                 "owner": "P50-network-portable-std-multi-layer-gap-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net_second.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -5022,7 +5022,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net_second.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml"
           ],
@@ -5720,7 +5720,7 @@
                 "reason": "P50 net test-first contractとnative lifecycleを実装・検証済み",
                 "owner": "P50-net-portable-std-test-only-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -5804,7 +5804,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-test-first-aot-smoke.reml"
           ],
@@ -5984,7 +5984,7 @@
                 "reason": "P50 URL parse/build complete signature, native lifecycle, and target boundary verified",
                 "owner": "P50-network-portable-std-test-only-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net_url.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -6068,7 +6068,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net_url.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-url-aot-smoke.reml"
           ],
@@ -6100,7 +6100,7 @@
                 "reason": "P50 URL parse/build complete signature, native lifecycle, and target boundary verified",
                 "owner": "P50-network-portable-std-test-only-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net_url.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -6184,7 +6184,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net_url.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-url-aot-smoke.reml"
           ],
@@ -6216,7 +6216,7 @@
                 "reason": "current exact Rust providerを確認",
                 "owner": "P50-network-portable-std-multi-layer-gap-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net_second.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -6300,7 +6300,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net_second.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml"
           ],
@@ -6332,7 +6332,7 @@
                 "reason": "P50 net test-first contractとnative lifecycleを実装・検証済み",
                 "owner": "P50-net-portable-std-test-only-001-C2",
                 "evidence": [
-                  "compiler/frontend/tests/typeck_p50_portable_net.rs"
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
                 ],
                 "reopenCondition": "provider/target capability変更"
               }
@@ -6416,7 +6416,7 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/frontend/tests/typeck_p50_portable_net.rs",
+            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
             "runtime/src/lib.rs",
             "tests/examples/runtime_smoke/p50-net-portable-test-first-aot-smoke.reml"
           ],

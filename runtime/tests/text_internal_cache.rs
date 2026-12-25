@@ -9,9 +9,6 @@ use reml_runtime::text::{
 use serde::Serialize;
 use serde_json::{json, Map as JsonMap, Value};
 
-#[path = "../src/test_threads.rs"]
-mod test_threads;
-
 #[derive(Clone, Copy)]
 enum LocaleProfile {
     Single,

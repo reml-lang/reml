@@ -269,7 +269,3 @@ fn parse_line_ending(state: &mut ParseState) -> Reply<ParseValue> {
         rest,
     }
 }
-
-#[cfg(test)]
-#[path = "whitespace_parsers_tests.rs"]
-mod tests;

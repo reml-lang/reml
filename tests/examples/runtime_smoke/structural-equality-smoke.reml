@@ -1,0 +1,26 @@
+module Runtime.Smoke.StructuralEquality
+
+use std.errors.diagnostic as Diag
+
+type Mode = On | Off
+type Entry = { id: int, tags: List<string>, note: Option<string>, mode: Mode }
+
+fn entry(id: int) -> Entry { { id: id, tags: ["a"], note: Some("x"), mode: On } }
+fn same(left: Entry, right: Entry) -> bool { left == right }
+fn pair(id: int) -> (int, string) { (id, "x") }
+fn options(id: int) -> List<Option<int>> { [Some(id), None] }
+fn numbers(value: float) -> List<float> { [value] }
+
+fn main() -> int {
+  let first = Diag.from_error("shared")
+  let second = Diag.from_error("shared")
+  let other = Diag.from_error("other")
+  let nan = 0.0 / 0.0
+  if !same(entry(1), entry(1)) || same(entry(1), entry(2)) { 1 }
+  else if pair(1) != pair(1) || pair(1) == pair(2) { 2 }
+  else if options(1) != options(1) || options(1) == options(2) { 3 }
+  else if numbers(1.0) != numbers(1.0) || numbers(nan) == numbers(nan) { 4 }
+  else if first != second || first == other { 5 }
+  else if first.severity != second.severity || first.timestamp != second.timestamp { 6 }
+  else { 0 }
+}

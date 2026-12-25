@@ -156,7 +156,3 @@ fn scan_block_comment_end(remaining: &str, start: &str, end: &str, nested: bool)
         Some(idx)
     }
 }
-
-#[cfg(test)]
-#[path = "comment_parsers_tests.rs"]
-mod tests;

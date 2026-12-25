@@ -1,7 +1,8 @@
 //! Existing recovery outputs, rejection cases, and ownership.
 use super::*;
 
-pub(super) fn recovery_helpers_store_canonical_strategies_in_shared_plans() {
+#[test]
+fn recovery_helpers_store_canonical_strategies_in_shared_plans() {
     let expected = string_arg("value");
     let token = string_arg(";");
     let fallback = box_string_from_str("fallback").0;
@@ -72,7 +73,8 @@ pub(super) fn recovery_helpers_store_canonical_strategies_in_shared_plans() {
     unsafe { dec_ref(fallback) };
 }
 
-pub(super) fn structured_recovery_preserves_default_value_and_full_native_diagnostic() {
+#[test]
+fn structured_recovery_preserves_default_value_and_full_native_diagnostic() {
     let digits = reml_std_parse_int10_v1();
     let semicolon_text = string_arg(";");
     let semicolon = reml_std_parse_string_v1(&semicolon_text);
@@ -106,7 +108,8 @@ pub(super) fn structured_recovery_preserves_default_value_and_full_native_diagno
     }
 }
 
-pub(super) fn native_result_sidecar_preserves_all_recovery_diagnostics() {
+#[test]
+fn native_result_sidecar_preserves_all_recovery_diagnostics() {
     let semicolon_text = string_arg(";");
     let first_digits = reml_std_parse_int10_v1();
     let first_sync = reml_std_parse_string_v1(&semicolon_text);

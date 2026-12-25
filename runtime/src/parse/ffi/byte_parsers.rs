@@ -287,6 +287,3 @@ fn bounded_varint_max(max_bytes: i64) -> Option<u8> {
     }
     Some(max_bytes)
 }
-#[cfg(test)]
-#[path = "byte_parsers_tests.rs"]
-mod tests;

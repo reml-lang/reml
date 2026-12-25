@@ -16,7 +16,7 @@ fn values3(first: float, second: float, third: float) -> List<float> {
 fn lookup(map: Map<float, float>, at: float, expected: float) -> bool {
   match Map.get(map, at) with
     | Some(value) -> value == expected
-    | None -> false
+    | .None -> false
 }
 
 fn quantiles_work() -> bool {
@@ -61,9 +61,9 @@ fn diagnostic_status() -> int {
           else {
             match Map.get(diagnostic.audit_metadata, "numeric.statistics.kind") with
               | Some(_) -> 0
-              | None -> 15
+              | .None -> 15
           }
-        | None -> 12
+        | .None -> 12
     }
     | Ok(_) -> 16
 }

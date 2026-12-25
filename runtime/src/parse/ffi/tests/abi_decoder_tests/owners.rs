@@ -1,7 +1,8 @@
 //! Existing result ownership, rejection, and value projections.
 use super::*;
 
-pub(super) fn ok_retains_borrowed_input_and_returns_an_independent_owner_per_run() {
+#[test]
+fn ok_retains_borrowed_input_and_returns_an_independent_owner_per_run() {
     let input = box_string_from_str("captured");
     let parser = reml_parse_ok_value(input.ptr());
     assert!(!parser.is_null());
@@ -22,14 +23,16 @@ pub(super) fn ok_retains_borrowed_input_and_returns_an_independent_owner_per_run
     assert!(reml_parse_ok_value(std::ptr::null_mut()).is_null());
 }
 
-pub(super) fn owned_parse_string_has_matching_release() {
+#[test]
+fn owned_parse_string_has_matching_release() {
     let value = string_value_from_str("diagnostic");
     assert!(!value.data.is_null());
     assert!(reml_parse_string_release(value));
     assert!(!reml_parse_string_release(value));
 }
 
-pub(super) fn parse_result_aliases_share_nested_owners_and_span_until_last_release() {
+#[test]
+fn parse_result_aliases_share_nested_owners_and_span_until_last_release() {
     let value = box_string_from_str("value").ptr();
     let diagnostics = parse_error_into_ptr(ParseError::new(
         "diagnostic",

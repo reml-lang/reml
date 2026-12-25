@@ -203,7 +203,3 @@ pub(super) fn runtime_plan_diagnostic_code(code: &str) -> &'static str {
         _ => "parse.plan.failure",
     }
 }
-
-#[cfg(test)]
-#[path = "plan_result_projection_tests.rs"]
-mod tests;

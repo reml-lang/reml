@@ -1,7 +1,8 @@
 //! Tests byte sequence results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn portable_text_second_checks_owned_iteration_and_unicode_errors() {
+#[test]
+fn portable_text_second_checks_owned_iteration_and_unicode_errors() {
     let iter_releases_before = RUNTIME_ITER_VALUE_RELEASES.load(Ordering::SeqCst);
     let items =
         runtime_box_iter_values_owned(vec![unsafe { runtime_box_string("alpha") }, unsafe {
@@ -94,7 +95,8 @@ pub(super) fn portable_text_second_checks_owned_iteration_and_unicode_errors() {
     );
 }
 
-pub(super) fn portable_text_test_only_first_checks_builders_and_byte_boundaries() {
+#[test]
+fn portable_text_test_only_first_checks_builders_and_byte_boundaries() {
     let left = crate::parse::ffi::reml_string_t {
         data: "Re".as_ptr(),
         length: 2,
@@ -164,7 +166,8 @@ pub(super) fn portable_text_test_only_first_checks_builders_and_byte_boundaries(
     }
 }
 
-pub(super) fn portable_text_test_only_second_checks_byte_copies_and_unicode_categories() {
+#[test]
+fn portable_text_test_only_second_checks_byte_copies_and_unicode_categories() {
     let mut source = b"abc".to_vec();
     let bytes = reml_runtime_std_text_utf8_encode_v1(crate::parse::ffi::reml_string_t {
         data: source.as_ptr(),

@@ -164,7 +164,3 @@ fn make_const_declaration(
         },
     }
 }
-
-#[cfg(test)]
-#[path = "value_declarations_tests.rs"]
-mod tests;

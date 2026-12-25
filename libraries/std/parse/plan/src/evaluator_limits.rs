@@ -56,7 +56,3 @@ fn step_failure(
         None
     }
 }
-
-#[cfg(test)]
-#[path = "evaluator_limits_tests.rs"]
-mod tests;

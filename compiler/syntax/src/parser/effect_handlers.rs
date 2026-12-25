@@ -265,7 +265,3 @@ fn record_decl(decl: &Decl, diagnostics: &mut Vec<FrontendDiagnostic>) {
         _ => {}
     }
 }
-
-#[cfg(test)]
-#[path = "effect_handlers_tests.rs"]
-mod tests;

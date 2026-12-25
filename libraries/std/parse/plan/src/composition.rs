@@ -276,7 +276,3 @@ fn append_eof_check(nodes: &mut Vec<PlanNode>, body: NodeId) -> NodeId {
     });
     root
 }
-
-#[cfg(test)]
-#[path = "composition_tests.rs"]
-mod tests;

@@ -9,7 +9,8 @@ fn decode_validation_error(result: *mut c_void) -> (String, String) {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_validate_bridge_surfaces_added_field_step() {
+#[test]
+fn migration_validate_bridge_surfaces_added_field_step() {
     let old = build_schema_value("AuditEnvelope");
     let new = build_schema_value("AuditEnvelope#field=trace_id");
 
@@ -34,7 +35,8 @@ pub(super) fn migration_validate_bridge_surfaces_added_field_step() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_validate_bridge_surfaces_removed_field_step() {
+#[test]
+fn migration_validate_bridge_surfaces_removed_field_step() {
     let old = build_schema_value("AuditEnvelope#field=trace_id");
     let new = build_schema_value("AuditEnvelope");
 
@@ -59,7 +61,8 @@ pub(super) fn migration_validate_bridge_surfaces_removed_field_step() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_validate_bridge_surfaces_changed_field_step() {
+#[test]
+fn migration_validate_bridge_surfaces_changed_field_step() {
     let old = build_schema_value("AuditEnvelope#field=trace_id:int");
     let new = build_schema_value("AuditEnvelope#field=trace_id:string");
 
@@ -99,7 +102,8 @@ pub(super) fn migration_validate_bridge_surfaces_changed_field_step() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_validate_bridge_surfaces_required_changed_step() {
+#[test]
+fn migration_validate_bridge_surfaces_required_changed_step() {
     let old = build_schema_value("AuditEnvelope#field=trace_id:string:required=false");
     let new = build_schema_value("AuditEnvelope#field=trace_id:string:required");
 
@@ -138,7 +142,8 @@ pub(super) fn migration_validate_bridge_surfaces_required_changed_step() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_validate_bridge_surfaces_name_mismatch() {
+#[test]
+fn migration_validate_bridge_surfaces_name_mismatch() {
     let old = build_schema_value("AuditEnvelope");
     let new = build_schema_value("AuditEnvelopeV2");
 
@@ -151,7 +156,8 @@ pub(super) fn migration_validate_bridge_surfaces_name_mismatch() {
 }
 
 #[cfg(not(feature = "experimental_migration"))]
-pub(super) fn migration_validate_bridge_requires_feature_flag() {
+#[test]
+fn migration_validate_bridge_requires_feature_flag() {
     let old = build_schema_value("AuditEnvelope");
     let new = build_schema_value("AuditEnvelope");
 
@@ -164,7 +170,8 @@ pub(super) fn migration_validate_bridge_requires_feature_flag() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_estimate_bridge_consumes_validate_plan_handle() {
+#[test]
+fn migration_estimate_bridge_consumes_validate_plan_handle() {
     let old = build_schema_value("AuditEnvelope");
     let new = build_schema_value("AuditEnvelope");
 
@@ -197,7 +204,8 @@ pub(super) fn migration_estimate_bridge_consumes_validate_plan_handle() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_unique_payloads_follow_outer_result_last_drop() {
+#[test]
+fn migration_unique_payloads_follow_outer_result_last_drop() {
     let plan_releases_before =
         super::super::MIGRATION_PLAN_RELEASES.load(super::super::Ordering::SeqCst);
     let cost_releases_before =
@@ -290,7 +298,8 @@ pub(super) fn migration_unique_payloads_follow_outer_result_last_drop() {
     );
 }
 
-pub(super) fn migration_render_summary_bridge_renders_markdown_from_change_set() {
+#[test]
+fn migration_render_summary_bridge_renders_markdown_from_change_set() {
     let old = build_schema_value("AuditEnvelope#field=trace_id:int");
     let new = build_schema_value("AuditEnvelope#field=trace_id:string");
     let diff = super::super::reml_runtime_data_plan(old, new);
@@ -310,7 +319,8 @@ pub(super) fn migration_render_summary_bridge_renders_markdown_from_change_set()
     );
 }
 
-pub(super) fn migration_diff_to_table_bridge_exposes_changed_field_key_via_map() {
+#[test]
+fn migration_diff_to_table_bridge_exposes_changed_field_key_via_map() {
     let old = boxed_string_value("AuditEnvelope#field=trace_id:int");
     let new = boxed_string_value("AuditEnvelope#field=trace_id:string");
     let diff = super::super::reml_runtime_data_plan(old, new);
@@ -371,7 +381,8 @@ pub(super) fn migration_diff_to_table_bridge_exposes_changed_field_key_via_map()
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_verify_bridge_accepts_equal_string_payloads() {
+#[test]
+fn migration_verify_bridge_accepts_equal_string_payloads() {
     let schema = boxed_string_value("AuditEnvelope");
     let result = unsafe {
         Migration_u002Everify_migration(
@@ -405,7 +416,8 @@ pub(super) fn migration_verify_bridge_accepts_equal_string_payloads() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_verify_bridge_surfaces_mismatch_error() {
+#[test]
+fn migration_verify_bridge_surfaces_mismatch_error() {
     let schema = boxed_string_value("AuditEnvelope");
     let result = unsafe {
         Migration_u002Everify_migration(
@@ -447,7 +459,8 @@ pub(super) fn migration_verify_bridge_surfaces_mismatch_error() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_backup_bridge_round_trips_string_payload() {
+#[test]
+fn migration_backup_bridge_round_trips_string_payload() {
     let schema = boxed_string_value("AuditEnvelope");
     let path = boxed_path_value("/tmp/audit-envelope.backup");
     let backup = unsafe {
@@ -489,7 +502,8 @@ pub(super) fn migration_backup_bridge_round_trips_string_payload() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_backup_bridge_requires_non_empty_path() {
+#[test]
+fn migration_backup_bridge_requires_non_empty_path() {
     let schema = boxed_string_value("AuditEnvelope");
     let path = boxed_path_value("");
     let result = unsafe {
@@ -515,7 +529,8 @@ pub(super) fn migration_backup_bridge_requires_non_empty_path() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_rollback_bridge_rejects_null_handle() {
+#[test]
+fn migration_rollback_bridge_rejects_null_handle() {
     let result = unsafe { Migration_u002Erollback_migration(std::ptr::null_mut()) };
     let (code, message) = decode_migration_error(result);
     assert!(
@@ -526,7 +541,8 @@ pub(super) fn migration_rollback_bridge_rejects_null_handle() {
 }
 
 #[cfg(not(feature = "experimental_migration"))]
-pub(super) fn migration_estimate_bridge_requires_feature_flag() {
+#[test]
+fn migration_estimate_bridge_requires_feature_flag() {
     let result = unsafe { Migration_u002Eestimate_migration_cost(std::ptr::null_mut()) };
     let (code, message) = decode_migration_error(result);
     assert!(
@@ -536,7 +552,8 @@ pub(super) fn migration_estimate_bridge_requires_feature_flag() {
 }
 
 #[cfg(not(feature = "experimental_migration"))]
-pub(super) fn migration_verify_bridge_requires_feature_flag() {
+#[test]
+fn migration_verify_bridge_requires_feature_flag() {
     let schema = build_schema_value("AuditEnvelope");
     let result = unsafe {
         Migration_u002Everify_migration(
@@ -559,7 +576,8 @@ pub(super) fn migration_verify_bridge_requires_feature_flag() {
 }
 
 #[cfg(not(feature = "experimental_migration"))]
-pub(super) fn migration_backup_bridge_requires_feature_flag() {
+#[test]
+fn migration_backup_bridge_requires_feature_flag() {
     let result = unsafe {
         Migration_u002Ebackup_before_migration(
             build_schema_value("AuditEnvelope"),
@@ -578,7 +596,8 @@ pub(super) fn migration_backup_bridge_requires_feature_flag() {
 }
 
 #[cfg(not(feature = "experimental_migration"))]
-pub(super) fn migration_rollback_bridge_requires_feature_flag() {
+#[test]
+fn migration_rollback_bridge_requires_feature_flag() {
     let result = unsafe { Migration_u002Erollback_migration(std::ptr::null_mut()) };
     let (code, message) = decode_migration_error(result);
     assert!(

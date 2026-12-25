@@ -141,7 +141,3 @@ where
             span: range_to_span(span),
         })
 }
-
-#[cfg(test)]
-#[path = "binding_declarations_tests.rs"]
-mod tests;

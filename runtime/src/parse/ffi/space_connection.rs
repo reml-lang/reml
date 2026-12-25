@@ -236,7 +236,3 @@ pub extern "C" fn reml_std_parse_token_v1(
     let lexeme = combinator::lexeme(Some(space), combinator::spanned(parser));
     parser_into_ptr(lexeme.map(|(value, span)| token_value(value, span)))
 }
-
-#[cfg(test)]
-#[path = "space_connection_tests.rs"]
-mod tests;

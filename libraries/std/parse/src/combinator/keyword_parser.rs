@@ -143,6 +143,3 @@ fn parse_tail(
         rest: tail_input,
     }
 }
-
-#[cfg(test)]
-mod tests;

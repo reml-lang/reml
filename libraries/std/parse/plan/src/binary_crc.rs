@@ -52,7 +52,3 @@ fn checksum_crc32(payload: &[u8]) -> u32 {
     }
     !crc
 }
-
-#[cfg(test)]
-#[path = "binary_crc_tests.rs"]
-mod tests;

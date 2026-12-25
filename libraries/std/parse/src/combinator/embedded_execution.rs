@@ -313,11 +313,3 @@ where
         reply
     })
 }
-
-#[cfg(test)]
-#[path = "embedded_execution_tests.rs"]
-mod tests;
-
-#[cfg(test)]
-#[path = "parent_wrapper_tests.rs"]
-mod parent_wrapper_tests;

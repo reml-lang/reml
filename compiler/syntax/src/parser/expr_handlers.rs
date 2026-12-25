@@ -210,7 +210,3 @@ where
             make_handle_expr(target, with_present, handler, span)
         })
 }
-
-#[cfg(test)]
-#[path = "expr_handlers_tests.rs"]
-mod tests;

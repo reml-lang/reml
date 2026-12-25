@@ -167,10 +167,11 @@ pub unsafe extern "C" fn reml_adt_value_eq(
     let Some(layout) = cached_layout(bytes) else {
         return 0;
     };
-    i32::from(
-        unsafe { layout_compare(&layout, 0, left, right, Comparison::ValueEquality) }
-            == Some(Ordering::Equal),
-    )
+    let mode = Comparison::ValueEquality;
+    // Records and variants built by the runtime have no source names to match with the layout.
+    let order = unsafe { layout_compare(&layout, 0, left, right, mode) }
+        .unwrap_or_else(|| unsafe { plain_compare(left as usize, right as usize, mode) });
+    i32::from(order == Ordering::Equal)
 }
 
 /// Reml の CollectionKey 順序を Ordering のコンストラクタへ変換する。

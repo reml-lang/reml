@@ -5,6 +5,7 @@ use super::{
     reml_unbox_i64, string_from_value, ParseValue, REML_TAG_ADT, REML_TAG_ARRAY, REML_TAG_BOOL,
     REML_TAG_CHAR, REML_TAG_FLOAT, REML_TAG_INT, REML_TAG_RECORD, REML_TAG_STRING, REML_TAG_TUPLE,
 };
+use crate::REML_TAG_LIST;
 use std::{ffi::c_void, fmt};
 
 pub(super) fn source_metadata(value: *mut c_void, adt: bool) -> Option<String> {
@@ -47,6 +48,7 @@ impl fmt::Debug for ParseValue {
                 None => write!(f, "\"\""),
             },
             REML_TAG_ARRAY => format_array(self.0, f),
+            REML_TAG_LIST => format_items(&list_items(self.0), f),
             REML_TAG_RECORD => format_record(self.0, f),
             REML_TAG_TUPLE => format_tuple(self.0, f),
             REML_TAG_ADT => format_adt(self.0, f),
@@ -75,6 +77,14 @@ impl PartialEq for ParseValue {
             REML_TAG_CHAR => unsafe { reml_unbox_char(self.0) == reml_unbox_char(other.0) },
             REML_TAG_STRING => string_from_value(self.0) == string_from_value(other.0),
             REML_TAG_ARRAY | REML_TAG_TUPLE => equal_array(self.0, other.0),
+            REML_TAG_LIST => {
+                let (left, right) = (list_items(self.0), list_items(other.0));
+                left.len() == right.len()
+                    && left
+                        .into_iter()
+                        .zip(right)
+                        .all(|(left, right)| ParseValue(left) == ParseValue(right))
+            }
             REML_TAG_RECORD => equal_record(self.0, other.0),
             REML_TAG_ADT => equal_adt(self.0, other.0),
             _ => false,
@@ -82,14 +92,25 @@ impl PartialEq for ParseValue {
     }
 }
 
+/// Borrows the elements of a list. The list keeps owning them.
+fn list_items(value: *mut c_void) -> Vec<*mut c_void> {
+    unsafe { crate::runtime_collect_ptr_list(value) }
+}
+
 fn format_array(value: *mut c_void, f: &mut fmt::Formatter<'_>) -> fmt::Result {
     let array = unsafe { &*(value as *const reml_array_t) };
+    let items = (0..array.len.max(0) as usize)
+        .map(|index| unsafe { *array.items.add(index) })
+        .collect::<Vec<_>>();
+    format_items(&items, f)
+}
+
+fn format_items(items: &[*mut c_void], f: &mut fmt::Formatter<'_>) -> fmt::Result {
     write!(f, "[")?;
-    for index in 0..array.len.max(0) as usize {
+    for (index, &item) in items.iter().enumerate() {
         if index > 0 {
             write!(f, ", ")?;
         }
-        let item = unsafe { *array.items.add(index) };
         write!(f, "{:?}", ParseValue(item))?;
     }
     write!(f, "]")
@@ -177,4 +198,27 @@ fn equal_adt(left: *mut c_void, right: *mut c_void) -> bool {
     let lhs = unsafe { &*(left as *const reml_adt_t) };
     let rhs = unsafe { &*(right as *const reml_adt_t) };
     lhs.tag == rhs.tag && ParseValue(lhs.payload) == ParseValue(rhs.payload)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ParseValue;
+    use crate::{dec_ref, reml_box_i64, runtime_owned_list};
+
+    fn list(values: &[i64]) -> ParseValue {
+        let items = values.iter().map(|&value| unsafe { reml_box_i64(value) });
+        ParseValue(unsafe { runtime_owned_list(items.collect()) })
+    }
+
+    #[test]
+    fn lists_compare_and_print_by_element() {
+        let values = [list(&[1, 2]), list(&[1, 2]), list(&[1, 3]), list(&[1])];
+        assert!(values[0] == values[1]);
+        assert!(values[0] != values[2]);
+        assert!(values[0] != values[3]);
+        assert_eq!(format!("{:?}", values[0]), "[1, 2]");
+        for value in values {
+            unsafe { dec_ref(value.0) };
+        }
+    }
 }

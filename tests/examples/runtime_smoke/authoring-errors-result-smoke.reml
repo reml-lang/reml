@@ -1,0 +1,19 @@
+module Runtime.Smoke.ErrorsThird
+use std.errors.result as ErrorResult
+
+fn success(value: int) -> Result<int, int> { ErrorResult.ok(value) }
+fn failure(value: int) -> Result<int, int> { ErrorResult.err(value) }
+
+fn main() -> int {
+  let mapped = ErrorResult.map(success(40), |value| value + 2)
+  let skipped_ok = ErrorResult.map(failure(3), |value| panic("map called on Err"))
+  let mapped_error = ErrorResult.map_error(failure(2), |error| error + 5)
+  let skipped_error = ErrorResult.map_error(success(9), |error| panic("map_error called on Ok"))
+  let ok_flag = ErrorResult.is_ok(mapped)
+  let err_flag = ErrorResult.is_err(mapped_error)
+  let value = ErrorResult.unwrap_or(mapped, 0)
+  let fallback = ErrorResult.unwrap_or(mapped_error, 7)
+  let skipped_ok_value = ErrorResult.unwrap_or(skipped_ok, 3)
+  let skipped_error_value = ErrorResult.unwrap_or(skipped_error, 0)
+  if ok_flag && err_flag && value == 42 && fallback == 7 && skipped_ok_value == 3 && skipped_error_value == 9 then 0 else 1
+}

@@ -183,7 +183,3 @@ fn record_parse_error_context(context: &mut Vec<String>, summary: &ExpectedToken
         }
     }
 }
-
-#[cfg(test)]
-#[path = "expected_diagnostics_tests.rs"]
-mod tests;

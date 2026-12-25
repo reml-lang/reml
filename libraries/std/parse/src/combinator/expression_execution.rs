@@ -86,6 +86,3 @@ fn assemble<T: Clone + Send + Sync + 'static>(
     }
     parser
 }
-
-#[cfg(test)]
-mod tests;

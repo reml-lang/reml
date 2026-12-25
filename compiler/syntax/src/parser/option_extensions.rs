@@ -21,7 +21,3 @@ fn extension_string<'a>(extension: Option<&'a Value>, key: &str) -> Option<&'a s
         .and_then(|map| map.get(key))
         .and_then(|value| value.as_str())
 }
-
-#[cfg(test)]
-#[path = "option_extensions_tests.rs"]
-mod tests;

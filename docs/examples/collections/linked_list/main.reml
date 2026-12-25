@@ -19,7 +19,7 @@ impl<T> IntoIter for Chain<T> {
     Iter.unfold(self, |rest| {
       match rest with
       | Cons({ value, next }) -> Some((value, next))
-      | Nil -> None
+      | .Nil -> None
     })
 }
 

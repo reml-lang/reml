@@ -1128,7 +1128,7 @@ unsafe extern "C" {
         -> i32;
 
     fn reml_runtime_io_copy_resources(reader: *mut c_void, writer: *mut c_void) -> *mut c_void;
-    fn reml_std_io_read_line(buffered_reader: *mut c_void) -> *mut c_void;
+    fn reml_std_io_read_line_v2(buffered_reader: *mut c_void) -> *mut c_void;
 }
 
 #[cfg(test)]

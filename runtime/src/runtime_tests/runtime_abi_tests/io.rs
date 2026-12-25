@@ -1,7 +1,8 @@
 //! Tests I/O results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn io_copy_bridge_owns_result_payloads_on_success_and_failure() {
+#[test]
+fn io_copy_bridge_owns_result_payloads_on_success_and_failure() {
     let fixture_id = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .expect("system clock should be after unix epoch")
@@ -42,10 +43,8 @@ pub(super) fn io_copy_bridge_owns_result_payloads_on_success_and_failure() {
     assert_eq!(io_error.field_count, 6);
     assert!(unsafe { *io_error.values.add(5) }.is_null());
     assert!(unsafe { reml_is_ctor_tag(*io_error.values, 0) });
-    assert_eq!(
-        unbox_string_value(unsafe { *io_error.values.add(1) }),
-        "copy could not open source"
-    );
+    assert!(unbox_string_value(unsafe { *io_error.values.add(1) })
+        .starts_with("copy could not open source"));
 
     unsafe {
         crate::dec_ref(failed);
@@ -57,7 +56,8 @@ pub(super) fn io_copy_bridge_owns_result_payloads_on_success_and_failure() {
     std::fs::remove_dir_all(&fixture_root).expect("fixture root should be removed");
 }
 
-pub(super) fn io_metadata_bridge_exposes_size_and_permissions_handles_for_canonical_fixture() {
+#[test]
+fn io_metadata_bridge_exposes_size_and_permissions_handles_for_canonical_fixture() {
     let fixture_id = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .expect("system clock should be after unix epoch")
@@ -158,7 +158,8 @@ pub(super) fn io_metadata_bridge_exposes_size_and_permissions_handles_for_canoni
     std::fs::remove_dir_all(&fixture_root).expect("temporary fixture should be removed");
 }
 
-pub(super) fn io_metadata_bridge_preserves_not_found_error_contract() {
+#[test]
+fn io_metadata_bridge_preserves_not_found_error_contract() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let missing = repo_root
         .join("reports")

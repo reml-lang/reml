@@ -62,6 +62,3 @@ fn restore_owned(input: &mut Input, start: Input) {
 fn restore_copy(input: &mut Input, source: &Input) {
     *input = source.clone();
 }
-
-#[cfg(test)]
-mod tests;

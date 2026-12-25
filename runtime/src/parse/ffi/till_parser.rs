@@ -105,6 +105,3 @@ fn restore_missing_terminator(
         committed: false,
     }
 }
-#[cfg(test)]
-#[path = "till_parser_tests.rs"]
-mod tests;

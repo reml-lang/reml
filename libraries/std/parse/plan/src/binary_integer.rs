@@ -98,7 +98,3 @@ pub(super) fn binary_uint_value(value: u64) -> PlanValue {
         ("bytes_be".into(), PlanValue::Bytes(bytes)),
     ]))
 }
-
-#[cfg(test)]
-#[path = "binary_integer_tests.rs"]
-mod tests;

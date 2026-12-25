@@ -64,7 +64,3 @@ fn finish_many_till(
     aggregate.consumed |= offset > start;
     aggregate
 }
-
-#[cfg(test)]
-#[path = "terminated_repetition_tests.rs"]
-mod tests;

@@ -78,7 +78,3 @@ fn required_input_kind(node: &PlanNode) -> Option<InputKind> {
         _ => None,
     }
 }
-
-#[cfg(test)]
-#[path = "input_validation_tests.rs"]
-mod tests;

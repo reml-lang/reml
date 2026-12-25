@@ -252,7 +252,3 @@ fn failed_decoded_value(error: CallbackError) -> (PlanValue, PlanValue) {
         },
     )
 }
-
-#[cfg(test)]
-#[path = "token_nodes_tests.rs"]
-mod tests;

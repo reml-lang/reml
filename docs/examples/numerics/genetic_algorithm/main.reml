@@ -18,7 +18,7 @@ fn fitter(a: u16, b: u16) -> u16 =
 fn best_in(population: &u16[*]) -> u16 =
   match Buffer.max_by_key(population, fitness) with
   | Some(gene) -> gene
-  | None -> panic("集団が空です")
+  | .None -> panic("集団が空です")
 
 // 2個体を復元抽出し、適応度の高い方を親にする。
 fn select_parent(population: &u16[*], draw: uint) -> u16 {

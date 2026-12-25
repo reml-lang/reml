@@ -30,8 +30,3 @@ pub use localization::LocalizationKey;
 #[cfg(test)]
 mod input_tests;
 pub mod publish;
-#[cfg(test)]
-extern crate self as reml_lsp;
-#[cfg(test)]
-#[path = "../tests/lsp_hover/suite.rs"]
-mod lsp_regression_tests;

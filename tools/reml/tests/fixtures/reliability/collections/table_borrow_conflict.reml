@@ -4,7 +4,7 @@ use std.collections.map as Map
 fn inspect(table: &Table<int, int>) -> int =
   match Map.get(Work.freeze(table), 0) with
     | Some(value) -> value
-    | None -> -1
+    | .None -> -1
 
 fn overlap(reader: &Table<int, int>, writer: &write Table<int, int>) -> Unit {
   let _ = inspect(reader)

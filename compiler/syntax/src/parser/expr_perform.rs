@@ -63,7 +63,3 @@ fn build_effect_argument_expr(mut args: Vec<Expr>, span: Span) -> Expr {
         ),
     }
 }
-
-#[cfg(test)]
-#[path = "expr_perform_tests.rs"]
-mod tests;

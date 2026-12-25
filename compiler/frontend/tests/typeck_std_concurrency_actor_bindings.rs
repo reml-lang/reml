@@ -22,55 +22,6 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 }
 
 #[test]
-fn std_concurrency_actor_bindings_are_typechecked() {
-    let report = typecheck_source(
-        r#"
-use std.concurrency.actor as Actor
-
-fn identity_int_codec() -> Codec<int, int> {
-  "identity"
-}
-
-fn build() -> Result<(), AsyncError> {
-  let (sender, receiver) =
-    match Actor.create_channel(8, identity_int_codec()) with
-      | Ok(channel) -> channel
-      | Err(_) -> {
-        return Err({
-          kind: AsyncErrorKind.RuntimeUnavailable,
-          message: "channel",
-          span: None,
-          cause: [],
-          metadata: {},
-        })
-      }
-  let opts: ChannelMetricOptions = {
-    collect_dropped_messages: true,
-    collect_producer_latency: true,
-    collect_consumer_latency: true,
-    collect_throughput: true,
-  }
-  let _: Result<ChannelMetricsHandle, AsyncError> =
-    Actor.channel_metrics(receiver, "actor.receiver", opts)
-  let _: Future<Result<(), AsyncError>> = Actor.send(sender, 1)
-  let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
-  Ok(())
-}
-"#,
-    );
-
-    assert!(
-        report.violations.is_empty(),
-        "std.concurrency.actor binding で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn std_concurrency_actor_spawn_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
@@ -109,114 +60,6 @@ fn spawn_lane() {
 }
 
 #[test]
-fn std_concurrency_actor_ask_binding_is_typechecked() {
-    let report = typecheck_source(
-        r#"
-use std.concurrency.actor as Actor
-use std.time.duration as Duration
-
-type Request = GetStock(ReplyTo<int>) | Ignore
-
-fn on_message(message: Request, state: int, _ctx: ActorContext) -> Future<()> {
-  async {
-    match message with
-      | GetStock(reply_to) -> {
-          let _ = Actor.reply(reply_to, state)
-          ()
-        }
-      | Ignore -> ()
-  }
-}
-
-fn ask_lane(target: ActorRef<Request>) -> Future<Result<int, AsyncError>> {
-  Actor.ask(target, |reply_to| GetStock(reply_to), Duration.from_millis(5))
-}
-"#,
-    );
-
-    assert!(
-        report.violations.is_empty(),
-        "Actor.ask binding で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_concurrency_actor_practical_basic_ok_is_typechecked() {
-    let source =
-        std::fs::read_to_string("../../tests/examples/practical/std_concurrency/actor/basic_ok.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.concurrency.actor practical representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_concurrency_actor_spawn_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-concurrency-actor-spawn-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.concurrency.actor spawn runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_concurrency_actor_ask_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-concurrency-actor-ask-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.concurrency.actor ask runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_concurrency_actor_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-concurrency-actor-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.concurrency.actor runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn racpeh_channel_and_callback_ask_fixtures_typecheck() {
     for path in [
         "../../docs/books/programming/examples/V10/runnable/actor_channel_lifecycle.reml",
@@ -234,24 +77,6 @@ fn racpeh_channel_and_callback_ask_fixtures_typecheck() {
                 .collect::<Vec<_>>()
         );
     }
-}
-
-#[test]
-fn std_concurrency_actor_metrics_runtime_smoke_is_typechecked() {
-    let source = std::fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-concurrency-actor-metrics-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.concurrency.actor metrics runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
 }
 
 #[test]

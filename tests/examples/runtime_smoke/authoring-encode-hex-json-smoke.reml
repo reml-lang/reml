@@ -1,0 +1,24 @@
+module Runtime.Smoke.PortableEncodingSecond
+use std.encode.hex as Hex
+use std.encode.json as JsonCodec
+use std.text as Text
+
+fn decode_json(text: string, options: JsonDecodeOptions) -> Result<Json, DecodeError> { JsonCodec.decode(text, options) }
+fn encode_json(value: Json, options: JsonWriteOptions) -> Result<string, EncodeError> { JsonCodec.encode(value, options) }
+fn new_decoder(options: JsonDecodeOptions) -> JsonDecoder<Json> { JsonCodec.decoder(options) }
+
+fn main() -> int {
+  let decode_options = { max_input_bytes: 4096, max_depth: 32, reject_duplicate_keys: true }
+  let write_options = { pretty: false, sort_keys: true, max_output_bytes: 4096 }
+  let _decoder = new_decoder(decode_options)
+  let encoded_hex = Hex.encode(Text.utf8.encode("Reml"), LetterCase.Upper)
+  let _ = println(encoded_hex)
+  match decode_json("[2,1]", decode_options) with
+  | Err(_) -> 2
+  | Ok(value) -> match encode_json(value, write_options) with
+    | Err(_) -> 3
+    | Ok(encoded_json) -> {
+      let _ = println(encoded_json)
+      if encoded_hex == "52656D6C" then if encoded_json == "[2,1]" then 0 else 5 else 4
+    }
+}

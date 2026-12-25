@@ -1,7 +1,8 @@
 //! Existing observation ABI outputs, rejection rules, and ownership.
 use super::*;
 
-pub(super) fn observe_abi_returns_bounded_text_and_bytes_reports() {
+#[test]
+fn observe_abi_returns_bounded_text_and_bytes_reports() {
     let literal = reml_std_parse_string_v1(&reml_string_t {
         data: b"ab".as_ptr(),
         length: 2,
@@ -42,7 +43,8 @@ pub(super) fn observe_abi_returns_bounded_text_and_bytes_reports() {
     reml_parse_parser_release(binary);
 }
 
-pub(super) fn observe_abi_preserves_composed_whitespace_and_discard_repeat_plans() {
+#[test]
+fn observe_abi_preserves_composed_whitespace_and_discard_repeat_plans() {
     let open = reml_std_parse_string_v1(&string_arg("[0"));
     let separator = reml_std_parse_string_v1(&string_arg(",0"));
     let separators = reml_std_parse_skip_many_v1(separator);

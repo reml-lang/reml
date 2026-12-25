@@ -82,6 +82,3 @@ fn choose_layout(
         AutoWhitespaceStrategy::NoLexBridge => None,
     }
 }
-
-#[cfg(test)]
-mod tests;

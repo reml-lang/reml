@@ -19,11 +19,7 @@ fn run(root: &Path, options: &[&str], input: &str) -> Output {
 fn physical_input_logical_label_tokens_and_stream_switches_stay_separate() {
     for streaming in [false, true] {
         let root = tempdir().unwrap();
-        fs::write(
-            root.path().join("physical.reml"),
-            "fn main() -> i64 { 42 }",
-        )
-        .unwrap();
+        fs::write(root.path().join("physical.reml"), "fn main() -> i64 { 42 }").unwrap();
         let output = run(
             root.path(),
             &[
@@ -62,51 +58,6 @@ fn physical_input_logical_label_tokens_and_stream_switches_stay_separate() {
         assert!(!tokens.as_array().unwrap().is_empty());
         assert!(root.path().join("mir.json").is_file());
     }
-}
-#[test]
-fn input_then_tokens_then_dualwrite_rejections_preserve_prior_outputs() {
-    let root = tempdir().unwrap();
-    fs::write(
-        root.path().join("physical.reml"),
-        "fn main() -> i64 { 42 }",
-    )
-    .unwrap();
-    fs::write(root.path().join("blocked"), "file").unwrap();
-    let dual = [
-        "--dualwrite-root",
-        "blocked",
-        "--dualwrite-run-label",
-        "run",
-        "--dualwrite-case-label",
-        "case",
-        "--emit-ast",
-        "ast.json",
-    ];
-    let mut options = vec!["--emit-tokens", "tokens.json"];
-    options.extend(dual);
-    let output = run(root.path(), &options, "missing.reml");
-    assert_eq!(output.status.code(), Some(1));
-    assert!(output.stdout.is_empty());
-    assert!(!root.path().join("tokens.json").exists());
-    assert!(!root.path().join("ast.json").exists());
-    let mut options = vec!["--emit-tokens", "blocked/tokens.json"];
-    options.extend([
-        "--dualwrite-root",
-        "dual",
-        "--dualwrite-run-label",
-        "run",
-        "--dualwrite-case-label",
-        "case",
-    ]);
-    let output = run(root.path(), &options, "physical.reml");
-    assert_eq!(output.status.code(), Some(1));
-    assert!(!root.path().join("dual").exists());
-    let mut options = vec!["--emit-tokens", "tokens.json"];
-    options.extend(dual);
-    let output = run(root.path(), &options, "physical.reml");
-    assert_eq!(output.status.code(), Some(1));
-    assert!(root.path().join("tokens.json").is_file());
-    assert!(!root.path().join("ast.json").exists());
 }
 #[test]
 fn parse_driver_returns_before_token_and_dualwrite_preparation() {

@@ -160,7 +160,3 @@ fn make_test_declaration(
         }),
     }
 }
-
-#[cfg(test)]
-#[path = "test_declarations_tests.rs"]
-mod tests;

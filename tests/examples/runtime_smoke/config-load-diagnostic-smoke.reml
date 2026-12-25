@@ -1,0 +1,15 @@
+module Runtime.Smoke.ConfigLoadDiagnostic
+
+use std.encode.schema as Schema
+use std.path as Path
+use std.system.config as Config
+
+fn main() -> int !{io, io_blocking, config, write} {
+  let schema: Schema<int> = Schema.schema("Missing", |_builder| ())
+  match Config.load(Path.from_string("missing-config-file.yaml"), schema) with
+  | Ok(_) -> 1
+  | Err(error) -> {
+    let _ = println(error.message)
+    if error.message == "" { 2 } else if error.code == None { 3 } else { 0 }
+  }
+}

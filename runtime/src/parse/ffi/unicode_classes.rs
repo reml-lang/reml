@@ -302,7 +302,3 @@ fn unknown_unicode_fail_node(kind: &'static str, name: String, plan_message: Str
         }),
     }
 }
-
-#[cfg(test)]
-#[path = "unicode_classes_tests.rs"]
-mod tests;

@@ -58,6 +58,3 @@ fn configured_parser(parser_id: ParserId, ascii_only: bool) -> Parser<()> {
         whitespace_parser::optional(state, ascii_only)
     })
 }
-
-#[cfg(test)]
-mod tests;

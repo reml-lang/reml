@@ -22,9 +22,9 @@ fn main() -> int !{io, io_blocking} {
   let input: Path = Path.from_string(input_text)
 
   IO.print("p50-io-second-aot")
-  let bytes_ok = Result.is_ok(IO.read_bytes(input, 6))
-  let text_ok = Result.is_ok(IO.read_text(input, 6, IO.decode_options_default()))
-  let walk_ok = Result.is_ok(IO.fs.walk(root, 2, 3))
+  let bytes_ok = Result.is_ok(IO.read_bytes(input, 64))
+  let text_ok = Result.is_ok(IO.read_text(input, 64, IO.decode_options_default()))
+  let walk_ok = Result.is_ok(IO.fs.walk(root, 2, 16))
   let stdin_ok = Result.is_ok(IO.read_stdin(5))
   let temp_ok = close_temp(IO.fs.temp_dir("reml-p50-"))
   let close_ok = close_file(IO.open(input))

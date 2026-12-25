@@ -1,7 +1,8 @@
 //! Tests stream decoding results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn portable_text_third_preserves_chunk_and_terminal_boundaries() {
+#[test]
+fn portable_text_third_preserves_chunk_and_terminal_boundaries() {
     let invalid = unsafe { net_box_bytes(&[b'a', 0xff, b'b']) };
     let lossy = reml_runtime_std_text_utf8_decode_lossy_v1(invalid);
     assert_eq!(unsafe { runtime_string_from_abi(lossy) }, "a�b");
@@ -64,7 +65,8 @@ pub(super) fn portable_text_third_preserves_chunk_and_terminal_boundaries() {
     }
 }
 
-pub(super) fn portable_text_third_treats_invalid_sequences_and_limit_errors_as_terminal() {
+#[test]
+fn portable_text_third_treats_invalid_sequences_and_limit_errors_as_terminal() {
     unsafe fn decoder(output: i64, chunk: i64) -> (*mut c_void, *mut c_void) {
         let output_limit = unsafe { reml_box_i64(output) };
         let chunk_limit = unsafe { reml_box_i64(chunk) };

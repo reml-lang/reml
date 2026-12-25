@@ -35,6 +35,3 @@ fn expected(input: &Input) -> ParseError {
     ParseError::new("入力の終端を期待しました", input.position())
         .with_expected_tokens([String::from("<eof>")])
 }
-
-#[cfg(test)]
-mod tests;

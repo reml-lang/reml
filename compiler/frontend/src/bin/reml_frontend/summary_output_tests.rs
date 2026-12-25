@@ -79,8 +79,8 @@ fn summary_keeps_raw_command_filter_counts_and_detached_values() {
 }
 #[test]
 fn nested_binding_replacement_keeps_initial_order_and_ignores_function_bodies() {
-    let mut module = module("let one = embedded_dsl(dsl_id = \"old\")\nlet two = embedded_dsl(dsl_id = \"two\")\nfn ignored() { embedded_dsl(dsl_id = \"function-body\") }");
-    let nested = self::module("module Inner\nlet one = embedded_dsl(dsl_id = \"replacement\", lsp = Some(server))\nlet three = embedded_dsl(dsl_id = \"three\")");
+    let mut module = module("let one = embedded_dsl(dsl_id: \"old\")\nlet two = embedded_dsl(dsl_id: \"two\")\nfn ignored() { embedded_dsl(dsl_id: \"function-body\") }");
+    let nested = self::module("module Inner\nlet one = embedded_dsl(dsl_id: \"replacement\", lsp: Some(server))\nlet three = embedded_dsl(dsl_id: \"three\")");
     // Use a hand-built AST to pin nested module search boundaries independently of parsing.
     let mut wrapper = module.decls[0].clone();
     wrapper.kind = DeclKind::Module(ModuleDecl {
@@ -114,7 +114,7 @@ fn nested_binding_replacement_keeps_initial_order_and_ignores_function_bodies() 
 }
 #[test]
 fn repeated_arguments_replace_values_and_invalid_last_id_rejects_record() {
-    let module=module("let valid = embedded_dsl(dsl_id = \"first\", dsl_id = \"last\", mode = EmbeddedMode::Safe, mode = 1, lsp = Some(server), lsp = None)\nlet invalid = embedded_dsl(dsl_id = \"first\", dsl_id = 7)\nlet missing = embedded_dsl(mode = Plain)\nlet other = other(dsl_id = \"ignored\")");
+    let module=module("let valid = embedded_dsl(dsl_id: \"first\", dsl_id: \"last\", mode: EmbeddedMode.Safe, mode: 1, lsp: Some(server), lsp: None)\nlet invalid = embedded_dsl(dsl_id: \"first\", dsl_id: 7)\nlet missing = embedded_dsl(mode: Plain)\nlet other = other(dsl_id: \"ignored\")");
     let embeddings = collect_cli_dsl_embeddings(Some(&module));
     assert_eq!(embeddings.len(), 1);
     assert_eq!(embeddings[0].dsl_id, "last");
@@ -125,14 +125,13 @@ fn repeated_arguments_replace_values_and_invalid_last_id_rejects_record() {
 fn mode_forms_keep_field_static_chain_identifier_and_rejection_rules() {
     for (expression, expected) in [
         ("EmbeddedMode.Inline", Some("Inline")),
-        ("EmbeddedMode::ParallelSafe", Some("ParallelSafe")),
+        ("EmbeddedMode.ParallelSafe", Some("ParallelSafe")),
         ("Plain", Some("Plain")),
         ("Other.Field", None),
         ("1", None),
-        ("self.EmbeddedMode::Safe", None),
     ] {
         let module = module(&format!(
-            "let one = embedded_dsl(dsl_id = \"x\", mode = {expression})"
+            "let one = embedded_dsl(dsl_id: \"x\", mode: {expression})"
         ));
         let embeddings = collect_cli_dsl_embeddings(Some(&module));
         assert_eq!(embeddings.len(), 1);

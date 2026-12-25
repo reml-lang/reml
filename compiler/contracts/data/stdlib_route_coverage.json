@@ -69,7 +69,7 @@
       "runtime": "supported",
       "llvm": "supported",
       "runtimeSymbol": "reml_std_system_diagnostics_emit",
-      "fixture": "tests/examples/spec-gap-closure/core/diagnostics/diagnostics-s01-api-smoke.reml",
+      "fixture": "tests/examples/runtime_smoke/p50-system-portable-std-test-only-002-aot-smoke.reml",
       "frontendEvidence": "compiler/analysis/src/typeck/driver/stdlib_surface/values/diagnostics_audit.rs",
       "mirEvidence": "compiler/interpreter/src/lib.rs::rtdtih_selected_route_coverage",
       "runtimeEvidence": "runtime/tests/std_system_diagnostics_exports.rs::std_system_diagnostics_emit_facade_accepts_boxed_string_payload",

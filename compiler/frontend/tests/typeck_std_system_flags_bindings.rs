@@ -39,30 +39,3 @@ fn commands(entries: List<CliCommand<string>>) -> ArgDecoder<string> =
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 }
-
-#[test]
-fn typed_cli_examples_are_typechecked() {
-    for source in [
-        include_str!("../../../tests/examples/runtime_smoke/std-canonical-system-flags-parse-smoke.reml"),
-        include_str!(
-            "../../../tests/examples/runtime_smoke/std-canonical-system-flags-command-smoke.reml"
-        ),
-        include_str!(
-            "../../../tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-        ),
-        include_str!(
-            "../../../tests/examples/runtime_smoke/p50-system-portable-std-test-only-003-aot-smoke.reml"
-        ),
-    ] {
-        let report = typecheck_source(source);
-        assert!(
-            report.violations.is_empty(),
-            "{source}: {:?}",
-            report
-                .violations
-                .iter()
-                .map(|v| format!("{}:{}", v.code, v.message))
-                .collect::<Vec<_>>(),
-        );
-    }
-}

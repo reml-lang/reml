@@ -13,5 +13,3 @@ fn reply(input: &Input) -> Reply<()> {
         rest: input.clone(),
     }
 }
-#[cfg(test)]
-mod tests;

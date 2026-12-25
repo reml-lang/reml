@@ -47,6 +47,3 @@ fn apply<T: Clone + Send + Sync + 'static>(
         .fold(core.clone(), |acc, f| (**f)(acc));
     posts.into_iter().fold(with_prefix, |acc, f| (*f)(acc))
 }
-
-#[cfg(test)]
-mod tests;

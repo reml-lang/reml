@@ -116,6 +116,3 @@ pub extern "C" fn reml_parse_parse_u64(value: *const reml_string_t, radix: i64) 
 #[cfg(test)]
 #[path = "parse_u64_tests.rs"]
 mod integer_tests;
-#[cfg(test)]
-#[path = "numeric_errors_tests.rs"]
-mod tests;

@@ -27,7 +27,7 @@ fn reason_is(
     | Err(error) ->
       match error.path with
       | Some(path) -> error.kind == expected && path == offending && error.message != ""
-      | None -> false
+      | .None -> false
     | Ok(_) -> false
   | _ -> false
 }

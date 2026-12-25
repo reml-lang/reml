@@ -2,7 +2,17 @@ use super::*;
 
 unsafe extern "C" {
     fn reml_std_io_open(path: *mut c_void) -> *mut c_void;
-    fn reml_std_io_buffered(reader: *mut c_void, capacity: i64) -> *mut c_void;
+    fn reml_std_io_buffered_with_reader_v3(
+        reader: *mut c_void,
+        capacity: i64,
+        read: *mut c_void,
+    ) -> *mut c_void;
+    fn reml_closure_new(environment: *mut c_void, entry: *mut c_void) -> *mut c_void;
+    fn reml_closure__reml_std_io_file_reader_read_buffer_v2(
+        environment: *mut c_void,
+        argc: i64,
+        argv: *mut *mut c_void,
+    ) -> *mut c_void;
 }
 
 #[test]
@@ -116,7 +126,15 @@ fn load_validate_and_parse_stream_share_schema_type_identity() {
     let opened = unsafe { reml_std_io_open(path) };
     assert!(unsafe { reml_is_ctor_tag(opened, RESULT_TAG_OK) });
     let reader = unsafe { reml_adt_payload(opened) };
-    let buffered = unsafe { reml_std_io_buffered(reader, 4096) };
+    // Generated code builds the reader this way.
+    let read = unsafe {
+        reml_closure_new(
+            std::ptr::null_mut(),
+            reml_closure__reml_std_io_file_reader_read_buffer_v2 as *mut c_void,
+        )
+    };
+    let buffered = unsafe { reml_std_io_buffered_with_reader_v3(reader, 4096, read) };
+    unsafe { dec_ref(read) };
     assert!(unsafe { reml_is_ctor_tag(buffered, RESULT_TAG_OK) });
     let reader = unsafe { reml_adt_payload(buffered) };
     let parsed = reml_runtime_config_parse_yaml_stream(reader, schema, type_id);

@@ -120,7 +120,3 @@ fn scan_float_exponent(remaining: &str, mut idx: usize) -> Result<usize, FloatSc
 
     Ok(idx)
 }
-
-#[cfg(test)]
-#[path = "floating_literals_tests.rs"]
-mod tests;

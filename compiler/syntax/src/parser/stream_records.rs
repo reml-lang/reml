@@ -151,7 +151,3 @@ fn store_and_warm_packrat(
         let _ = streaming_state.lookup_packrat(parser_id, range.clone());
     }
 }
-
-#[cfg(test)]
-#[path = "stream_records_tests.rs"]
-mod tests;

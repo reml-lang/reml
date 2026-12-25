@@ -149,7 +149,3 @@ pub(super) fn build_unsafe_flag(
         .or_not()
         .map(|flag| flag.unwrap_or(false))
 }
-
-#[cfg(test)]
-#[path = "declaration_leaves_tests.rs"]
-mod tests;

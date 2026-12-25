@@ -519,7 +519,3 @@ fn scan_multiline_end(remaining: &str) -> Result<usize, LiteralFailure> {
         consumed: true,
     })
 }
-
-#[cfg(test)]
-#[path = "literal_parsers_tests.rs"]
-mod tests;

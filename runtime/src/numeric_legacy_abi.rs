@@ -1,15 +1,12 @@
 //! Legacy math feature fallbacks, borrowed inputs, statistics, and result and option construction.
-#[cfg(feature = "numeric")]
 use super::numeric_iter_abi::runtime_box_float_iter;
 use super::numeric_iter_abi::{
     runtime_float_iter_from_runtime_input, runtime_float_pair_iter_from_runtime_input,
 };
-#[cfg(feature = "numeric")]
 use super::numeric_payload_abi::runtime_histogram_payload_from_runtime_inputs;
 use super::numeric_payload_abi::{
     runtime_build_linear_model_payload, runtime_quantiles_payload_from_runtime_inputs,
 };
-#[cfg(feature = "numeric")]
 use super::runtime_build_guard_diagnostic_payload;
 use super::{ok_result, reml_result_err_payload};
 use super::{reml_box_float, reml_get_type_tag, reml_unbox_float, REML_TAG_FLOAT};
@@ -25,7 +22,6 @@ pub(super) fn runtime_option_float_payload(value: Option<f64>) -> *mut c_void {
     })
 }
 
-#[cfg(feature = "numeric")]
 #[allow(non_snake_case)]
 pub extern "C" fn std_u002Emath_u002Ehistogram(
     values: *mut c_void,
@@ -37,15 +33,6 @@ pub extern "C" fn std_u002Emath_u002Ehistogram(
             reml_result_err_payload(runtime_build_guard_diagnostic_payload(&diagnostic))
         },
     }
-}
-
-#[cfg(not(feature = "numeric"))]
-#[allow(non_snake_case)]
-pub extern "C" fn std_u002Emath_u002Ehistogram(
-    _values: *mut c_void,
-    _buckets: *mut c_void,
-) -> *mut c_void {
-    std::ptr::null_mut()
 }
 
 #[allow(non_snake_case)]
@@ -168,7 +155,6 @@ pub extern "C" fn std_u002Emath_u002Emean(values: *mut c_void) -> *mut c_void {
     statistics_moments(values, "std.math.mean", Moments::mean)
 }
 
-#[cfg(feature = "numeric")]
 #[allow(non_snake_case)]
 pub extern "C" fn std_u002Emath_u002Erolling_average(
     window: i64,
@@ -187,21 +173,11 @@ pub extern "C" fn std_u002Emath_u002Erolling_average(
     }
 }
 
-#[cfg(not(feature = "numeric"))]
-#[allow(non_snake_case)]
-pub extern "C" fn std_u002Emath_u002Erolling_average(
-    _window: i64,
-    _values: *mut c_void,
-) -> *mut c_void {
-    std::ptr::null_mut()
-}
-
 #[allow(non_snake_case)]
 pub extern "C" fn std_u002Emath_u002Evariance(values: *mut c_void) -> *mut c_void {
     statistics_moments(values, "std.math.variance", Moments::variance)
 }
 
-#[cfg(feature = "numeric")]
 #[allow(non_snake_case)]
 pub extern "C" fn std_u002Emath_u002Epercentile(
     values: *mut c_void,
@@ -211,15 +187,6 @@ pub extern "C" fn std_u002Emath_u002Epercentile(
         Ok(iter) => runtime_option_float_payload(crate::numeric::percentile(iter, percentile)),
         Err(_) => std::ptr::null_mut(),
     }
-}
-
-#[cfg(not(feature = "numeric"))]
-#[allow(non_snake_case)]
-pub extern "C" fn std_u002Emath_u002Epercentile(
-    _values: *mut c_void,
-    _percentile: f64,
-) -> *mut c_void {
-    std::ptr::null_mut()
 }
 
 #[allow(non_snake_case)]
@@ -260,7 +227,7 @@ fn statistics_error_payload(error: crate::numeric::StatisticsError) -> *mut c_vo
     }
 }
 
-#[cfg(all(test, feature = "numeric"))]
+#[cfg(test)]
 mod std_math_arc_lifecycle_tests {
     use super::*;
     use crate::{
@@ -484,19 +451,6 @@ mod legacy_math_boundary_tests {
         assert!(std_u002Emath_u002Ez_score(f64::MAX, 0.0, 0.5).is_null());
         unsafe { dec_ref(single) };
         unsafe { dec_ref(pair) };
-    }
-
-    #[cfg(not(feature = "numeric"))]
-    #[test]
-    fn disabled_extended_numeric_operations_return_null() {
-        let nil = std::ptr::null_mut();
-        for output in [
-            std_u002Emath_u002Ehistogram(nil, nil),
-            std_u002Emath_u002Erolling_average(-1, nil),
-            std_u002Emath_u002Epercentile(nil, 0.5),
-        ] {
-            assert!(output.is_null());
-        }
     }
 
     #[test]

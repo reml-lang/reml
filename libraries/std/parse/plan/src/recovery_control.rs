@@ -283,7 +283,3 @@ fn delimiter_recovery_sync(
         None
     }
 }
-
-#[cfg(test)]
-#[path = "recovery_control_tests.rs"]
-mod tests;

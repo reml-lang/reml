@@ -1,0 +1,22 @@
+module Runtime.Smoke.RecordScalarAliasField
+
+type alias Name = string
+type alias Count = int
+type alias Names = List<Name>
+type Entry = { id: Name, count: Count, names: Names }
+
+fn name(entry: Entry) -> Name { entry.id }
+fn bound_name(entry: Entry) -> Name { let { id, count, names } = entry
+  id }
+fn count(entry: Entry) -> Count { entry.count }
+fn choose(entry: Entry, stored: bool) -> Name { if stored { entry.id } else { "other" } }
+
+fn main() -> int {
+  let entry = Entry { id: "stored", count: 3, names: ["stored"] }
+  if name(entry) != "stored" { 1 }
+  else if bound_name(entry) != "stored" { 2 }
+  else if count(entry) != 3 { 3 }
+  else if choose(entry, true) != "stored" { 4 }
+  else if choose(entry, false) != "other" { 5 }
+  else { 0 }
+}

@@ -1257,7 +1257,7 @@ fn plugin_artifact_selection_reports_distribution_and_compatibility_per_artifact
             "native_os_mismatch",
             "native_abi_mismatch",
             "native_approval_required",
-            "native_unsupported",
+            "native_profile_required",
         ] {
             assert!(reasons.contains(&json!(format!("plugin.artifact.{reason}"))));
         }

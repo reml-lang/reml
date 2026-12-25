@@ -1,7 +1,0 @@
-module Runtime.Smoke.AuthoringConcurrencyStreamBatchUnsupported
-
-fn unsupported(batch: StreamBatch<int>) -> int {
-  std.concurrency.stream.stream_batch.pending(batch)
-}
-
-fn main() -> int { 0 }

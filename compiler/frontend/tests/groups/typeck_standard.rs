@@ -8,26 +8,14 @@ mod typeck_std_audit_bindings;
 mod typeck_std_collections_bindings;
 #[path = "../typeck_std_concurrency_actor_bindings.rs"]
 mod typeck_std_concurrency_actor_bindings;
-#[path = "../typeck_std_concurrency_p50_actor_resource.rs"]
-mod typeck_std_concurrency_p50_actor_resource;
-#[path = "../typeck_std_concurrency_p50_actor_signatures.rs"]
-mod typeck_std_concurrency_p50_actor_signatures;
 #[path = "../typeck_std_concurrency_p50_atomic_channel.rs"]
 mod typeck_std_concurrency_p50_atomic_channel;
-#[path = "../typeck_std_concurrency_p50_resource_stream.rs"]
-mod typeck_std_concurrency_p50_resource_stream;
 #[path = "../typeck_std_concurrency_p50_stream_sync.rs"]
 mod typeck_std_concurrency_p50_stream_sync;
-#[path = "../typeck_std_concurrency_p50_stream_task.rs"]
-mod typeck_std_concurrency_p50_stream_task;
 #[path = "../typeck_std_concurrency_p50_sync_task.rs"]
 mod typeck_std_concurrency_p50_sync_task;
 #[path = "../typeck_std_concurrency_p50_task_lifecycle.rs"]
 mod typeck_std_concurrency_p50_task_lifecycle;
-#[path = "../typeck_std_concurrency_p50_try_stream.rs"]
-mod typeck_std_concurrency_p50_try_stream;
-#[path = "../typeck_std_concurrency_p50_yield.rs"]
-mod typeck_std_concurrency_p50_yield;
 #[path = "../typeck_std_concurrency_stream_bindings.rs"]
 mod typeck_std_concurrency_stream_bindings;
 #[path = "../typeck_std_concurrency_task_bindings.rs"]

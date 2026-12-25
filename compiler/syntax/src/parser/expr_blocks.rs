@@ -103,7 +103,3 @@ fn merge_unsafe_attrs(leading_attrs: Vec<Attribute>, body: Expr) -> Expr {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "expr_blocks_tests.rs"]
-mod tests;

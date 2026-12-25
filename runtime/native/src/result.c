@@ -11,12 +11,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** @brief Minimal ADT payload representation for Result and Option. */
-typedef struct {
-    int32_t tag;
-    void* payload;
-} reml_adt_t;
-
 /** @brief Result constructor tags. */
 enum {
     REML_RESULT_TAG_OK = 0,

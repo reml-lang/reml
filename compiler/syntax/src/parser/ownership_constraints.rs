@@ -188,7 +188,3 @@ impl OwnershipIssueSink<'_> {
         });
     }
 }
-
-#[cfg(test)]
-#[path = "ownership_constraints_tests.rs"]
-mod tests;

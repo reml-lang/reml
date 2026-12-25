@@ -2,26 +2,14 @@
 
 #[path = "../typeck_array_literal.rs"]
 mod typeck_array_literal;
-#[path = "../typeck_authoring_parse_bindings.rs"]
-mod typeck_authoring_parse_bindings;
-#[path = "../typeck_block_stages.rs"]
-mod typeck_block_stages;
 #[path = "../typeck_c_struct.rs"]
 mod typeck_c_struct;
-#[path = "../typeck_call_stages.rs"]
-mod typeck_call_stages;
-#[path = "../typeck_capture_stages.rs"]
-mod typeck_capture_stages;
-#[path = "../typeck_concurrent_expressions.rs"]
-mod typeck_concurrent_expressions;
 #[path = "../typeck_effect_limit.rs"]
 mod typeck_effect_limit;
 #[path = "../typeck_error.rs"]
 mod typeck_error;
 #[path = "../typeck_exhaustiveness.rs"]
 mod typeck_exhaustiveness;
-#[path = "../typeck_expression_boundaries.rs"]
-mod typeck_expression_boundaries;
 #[path = "../typeck_expression_fallback.rs"]
 mod typeck_expression_fallback;
 #[path = "../typeck_future_effects.rs"]
@@ -50,5 +38,3 @@ mod typeck_trait_dispatch;
 mod typeck_unknown_member;
 #[path = "../typeck_unsafe.rs"]
 mod typeck_unsafe;
-#[path = "../typeck_witness_sealing.rs"]
-mod typeck_witness_sealing;

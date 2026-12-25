@@ -54,7 +54,7 @@ fn main() -> int {
       let _ = println(error.message)
       1
     }
-  | None -> {
+  | .None -> {
     let _ = println("データ点がありません")
     1
   }

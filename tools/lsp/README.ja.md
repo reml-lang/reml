@@ -8,7 +8,7 @@
 | --- | --- |
 | JSON-RPC の読み書きとセッション | [フレーム](src/frame.rs)、[応答](src/protocol.rs)、[文書状態](src/session.rs) |
 | 診断、定義、補完、リネーム | [リクエスト処理](src/server.rs)、[プロジェクトのソース](src/server/project.rs) |
-| 標準 API の表示 | [補完とホバー](src/server/standard_api.rs)、[宣言から署名を確認する手順](../../libraries/std/parse/README.md)、[候補と割り当て量の比較](tests/lsp_standard_api.rs) |
+| 標準 API の表示 | [補完とホバー](src/server/standard_api.rs)、[宣言から署名を確認する手順](../../libraries/std/parse/README.md)、[候補と割り当て量の比較](tests/public_protocol.rs) |
 | 整形 | [LSP の編集範囲](src/server/formatting.rs)、[共通の整形](../fmt/README.ja.md) |
 | 既定の設定 | [設定ファイル](config/default.json)、[読み込み](../../compiler/frontend/src/bin/reml_frontend/lsp_settings.rs) |
 
@@ -24,7 +24,7 @@ cargo run --locked --manifest-path tools/lsp/Cargo.toml --bin reml-lsp
 
 ```sh
 cargo xtask test tools/lsp
-cargo test --locked --manifest-path tools/lsp/Cargo.toml --test lsp_document_source --test lsp_transport
+cargo test --locked --manifest-path tools/lsp/Cargo.toml --test public_protocol --test lsp_dispatch_documents
 ```
 
 試験に時間がかかる場合は `CARGO_PROFILE_TEST_OPT_LEVEL=1 cargo xtask test tools/lsp` で試験用ビルドを最適化できます。

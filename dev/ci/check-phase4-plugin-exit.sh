@@ -23,7 +23,7 @@ rg -q 'plugin\.resolve\.source|plugin\.resolve\.legacy_format|plugin\.failure_cl
 status=0
 cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test command_line plugin_cli_contract:: || status=1
 cargo test --locked --manifest-path runtime/Cargo.toml --no-fail-fast \
-  --test plugin_action_contract --test plugin_loader --test plugin_manager --test audit_capability || status=1
+  --test api -- plugin_action_contract:: plugin_loader:: plugin_manager:: audit_capability:: || status=1
 cargo test --locked --manifest-path runtime/Cargo.toml --lib audit::tests::plugin_ || status=1
 cargo test --locked --manifest-path runtime/Cargo.toml --features wasm_plugin_host --test plugin_wasm_bridge || status=1
 cargo test --locked --manifest-path compiler/backend/llvm/Cargo.toml --test plugin_metadata_passthrough || status=1

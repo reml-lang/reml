@@ -1,5 +1,0 @@
-{
-  "diagnostic_key": "net.url.missing_authority",
-  "kind": "MissingAuthority",
-  "message": "missing url authority"
-}

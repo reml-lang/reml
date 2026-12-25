@@ -72,7 +72,3 @@ where
             },
         })
 }
-
-#[cfg(test)]
-#[path = "expr_jumps_tests.rs"]
-mod tests;

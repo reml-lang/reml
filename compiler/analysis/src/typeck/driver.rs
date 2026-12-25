@@ -14405,15 +14405,20 @@ fn declared_record_field_type(
     let field = fields
         .iter()
         .find(|candidate| candidate.label.name == field_name)?;
+    // Other aliases are transparent, as in signatures; a kept name would hide a scalar from lowering.
+    let keeps_name = |name: &str| {
+        lookup_type_decl_with_qualified_fallback(env, name).is_some_and(|declaration| {
+            !matches!(
+                declaration.body.as_ref(),
+                Some(TypeDeclBody::Alias { ty }) if !matches!(ty.kind, TypeKind::Record { .. })
+            )
+        })
+    };
     match &field.ty.kind {
-        TypeKind::Ident { name }
-            if lookup_type_decl_with_qualified_fallback(env, name.name.as_str()).is_some() =>
-        {
+        TypeKind::Ident { name } if keeps_name(name.name.as_str()) => {
             Some(Type::app(name.name.clone(), Vec::new()))
         }
-        TypeKind::App { callee, args }
-            if lookup_type_decl_with_qualified_fallback(env, callee.name.as_str()).is_some() =>
-        {
+        TypeKind::App { callee, args } if keeps_name(callee.name.as_str()) => {
             let resolved_args = args
                 .iter()
                 .map(|argument| {
@@ -14542,7 +14547,10 @@ fn expand_type_aliases_with_resolver(ty: &Type, resolver: &mut TypeAliasResolver
             if let Some(binding) = resolver.env.lookup_type_decl(constructor.as_str()) {
                 if binding.kind == TypeDeclKind::Alias {
                     if let Some(TypeDeclBody::Alias { ty: alias_ty }) = binding.body.as_ref() {
-                        if binding.generics.len() == resolved_args.len() {
+                        // A named record may refer to itself. The inner reference keeps its name.
+                        let recursive_record = matches!(alias_ty.kind, TypeKind::Record { .. })
+                            && resolver.stack.iter().any(|entry| entry == constructor.as_str());
+                        if binding.generics.len() == resolved_args.len() && !recursive_record {
                             let ident = Ident {
                                 name: constructor.to_string(),
                                 span: Span::default(),
@@ -14562,8 +14570,11 @@ fn expand_type_aliases_with_resolver(ty: &Type, resolver: &mut TypeAliasResolver
                                     resolver,
                                 )
                                 .unwrap_or_else(|| Type::builtin(BuiltinType::Unknown));
+                                // Stay on the stack: the body of a recursive record names this alias again.
+                                let expanded =
+                                    expand_type_aliases_with_resolver(&resolved, resolver);
                                 resolver.exit_alias();
-                                return expand_type_aliases_with_resolver(&resolved, resolver);
+                                return expanded;
                             }
                         }
                     }
@@ -14738,6 +14749,16 @@ fn unify_with_span_inner(
         }
     }
     if let Err(error) = solver.unify(expected.clone(), actual.clone()) {
+        if matches!(error, ConstraintSolverError::Mismatch(_, _))
+            && is_same_recursive_type(
+                &solver.substitution().apply(&expected),
+                &solver.substitution().apply(&actual),
+                env,
+                &mut Vec::new(),
+            )
+        {
+            return;
+        }
         let note = match error {
             ConstraintSolverError::Occurs(var, ty) => Some(format!(
                 "型変数 {var} が {} に出現するため unify できません",
@@ -14753,6 +14774,94 @@ fn unify_with_span_inner(
         violations.push(TypecheckViolation::type_mismatch(
             span, expected, actual, note,
         ));
+    }
+}
+
+/// Compares types that unroll the same recursive record alias to different depths.
+///
+/// A pair already under comparison is assumed equal, so the walk ends at the point of recursion.
+fn is_same_recursive_type(
+    left: &Type,
+    right: &Type,
+    env: &TypeEnv,
+    assumed: &mut Vec<(Type, Type)>,
+) -> bool {
+    /// Bounds aliases whose arguments grow at every step.
+    const MAX_UNROLLED_PAIRS: usize = 64;
+
+    if left == right || assumed.iter().any(|(l, r)| l == left && r == right) {
+        return true;
+    }
+    match (left, right) {
+        (Type::Record { fields: left }, Type::Record { fields: right }) => {
+            left.len() == right.len()
+                && left.iter().zip(right.iter()).all(|((name, l), (other, r))| {
+                    name == other && is_same_recursive_type(l, r, env, assumed)
+                })
+        }
+        (
+            Type::Arrow {
+                parameters: left,
+                result: left_result,
+                requires_unsafe: left_safety,
+                ..
+            },
+            Type::Arrow {
+                parameters: right,
+                result: right_result,
+                requires_unsafe: right_safety,
+                ..
+            },
+        ) => {
+            left_safety == right_safety
+                && left.len() == right.len()
+                && left
+                    .iter()
+                    .zip(right.iter())
+                    .all(|(l, r)| is_same_recursive_type(l, r, env, assumed))
+                && is_same_recursive_type(left_result, right_result, env, assumed)
+        }
+        (
+            Type::App {
+                constructor: left,
+                arguments: left_args,
+            },
+            Type::App {
+                constructor: right,
+                arguments: right_args,
+            },
+        ) if left == right => {
+            left_args.len() == right_args.len()
+                && left_args
+                    .iter()
+                    .zip(right_args.iter())
+                    .all(|(l, r)| is_same_recursive_type(l, r, env, assumed))
+        }
+        (
+            Type::Ref {
+                target: left,
+                mutable: left_mutable,
+            },
+            Type::Ref {
+                target: right,
+                mutable: right_mutable,
+            },
+        ) => left_mutable == right_mutable && is_same_recursive_type(left, right, env, assumed),
+        (Type::Slice { element: left }, Type::Slice { element: right }) => {
+            is_same_recursive_type(left, right, env, assumed)
+        }
+        (Type::App { .. }, _) | (_, Type::App { .. }) if assumed.len() < MAX_UNROLLED_PAIRS => {
+            let (unrolled_left, unrolled_right) = (
+                expand_type_aliases(left, env, &mut Vec::new()),
+                expand_type_aliases(right, env, &mut Vec::new()),
+            );
+            if &unrolled_left == left && &unrolled_right == right {
+                return false;
+            }
+            assumed.push((left.clone(), right.clone()));
+            is_same_recursive_type(&unrolled_left, &unrolled_right, env, assumed)
+        }
+        _ => false,
     }
 }
 
@@ -26999,6 +27108,8 @@ fn collect_function_effect_facts_for_body(
             if matches!(operator.as_str(), "==" | "!=") && left.ty == right.ty
                 && (left.ty.starts_with("Option<") || left.ty.starts_with("Result<")
                     || left.ty == "IoErrorKind"
+                    || left.ty.starts_with('{')
+                    || ["Tuple<", "List<", "Map<", "Set<"].iter().any(|name| left.ty.starts_with(name))
                     || env.lookup_type_decl(&left.ty).is_some_and(|decl| decl.kind == TypeDeclKind::Sum)) =>
         {
             facts.allocation_sources.push(allocation_fact(

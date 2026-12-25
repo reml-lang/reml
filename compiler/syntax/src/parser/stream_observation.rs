@@ -16,7 +16,3 @@ pub(super) fn capture(
     let packrat_snapshot = state.packrat_snapshot();
     (packrat_cache, span_trace, stream_metrics, packrat_snapshot)
 }
-
-#[cfg(test)]
-#[path = "stream_observation_tests.rs"]
-mod tests;

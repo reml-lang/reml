@@ -15,6 +15,3 @@ pub(super) fn named_id(name: &str) -> ParserId {
     // Add one to avoid zero.
     ParserId::from_raw(raw.wrapping_add(1))
 }
-
-#[cfg(test)]
-mod tests;

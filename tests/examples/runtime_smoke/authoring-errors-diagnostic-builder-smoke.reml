@@ -1,0 +1,24 @@
+module Runtime.Smoke.ErrorsDiagnosticBuilder
+use std.collections.map as Map
+use std.errors.diagnostic as Diag
+use std.text as Text
+
+fn empty_audit() -> AuditEnvelope = AuditEnvelope {
+  audit_id: None,
+  change_set: None,
+  capability: None,
+  metadata: Map.empty_map(),
+}
+
+fn main() -> int {
+  let uuid = Diag.new_uuid()
+  let spare = Diag.builder("scope release")
+  let diagnostic =
+    Diag.builder("canonical diagnostic")
+      .with_code("errors.canonical")
+      .add_hint(Diag.hint_text("check input"))
+      .attach_audit(empty_audit())
+      .finish()
+  Diag.emit(diagnostic)
+  if Text.byte_len(uuid) == 36 then 0 else 1
+}

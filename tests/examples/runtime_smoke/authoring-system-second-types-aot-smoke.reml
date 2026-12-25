@@ -1,11 +1,11 @@
 module Runtime.Smoke.AuthoringSystemSecondTypesAot
 
-fn copy_policy(value: AuditPolicy) -> AuditPolicy { let copied = value copied }
-fn copy_sink(value: AuditSink) -> AuditSink { let copied = value copied }
-fn copy_error(value: AuditError) -> AuditError { let copied = value copied }
-fn copy_layer(value: CompatibilityLayer) -> CompatibilityLayer { let copied = value copied }
-fn copy_compatibility(value: ConfigCompatibility) -> ConfigCompatibility { let copied = value copied }
-fn make_policy(level: AuditLevel, include_patterns: List<string>, exclude_patterns: List<string>, retention_days: Option<uint>, anonymize_pii: bool) -> AuditPolicy {
+fn copy_policy(value: AuditPolicy) -> AuditPolicy { let copied = value; copied }
+fn copy_sink(value: AuditSink) -> AuditSink { let copied = value; copied }
+fn copy_error(value: AuditError) -> AuditError { let copied = value; copied }
+fn copy_layer(value: CompatibilityLayer) -> CompatibilityLayer { let copied = value; copied }
+fn copy_compatibility(value: ConfigCompatibility) -> ConfigCompatibility { let copied = value; copied }
+fn make_policy(level: AuditLevel, include_patterns: List<string>, exclude_patterns: List<string>, retention_days: Option<u32>, anonymize_pii: bool) -> AuditPolicy {
   {
     level : level,
     include_patterns : include_patterns,

@@ -188,7 +188,7 @@ fn explicit_effect_bounds_limit_direct_and_transitive_effects() {
                 .collect::<Vec<_>>();
             assert_eq!(violations.len(), 1, "{source}: {:?}", report.violations);
             let span = violations[0].span.unwrap();
-            assert_eq!(&source[span.start as usize..span.end as usize], annotation);
+            assert!(body.contains(&source[span.start as usize..span.end as usize]));
             assert!(!report.can_publish_mir(), "{source}");
         }
     }

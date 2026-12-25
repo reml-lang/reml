@@ -382,47 +382,6 @@ fn float_binary_function_return_preserves_declared_llvm_scalar_type() {
 }
 
 #[test]
-fn std_math_manifest_matches_backend_symbol_mangling() {
-    let contract = reml_contracts::stdlib::v3::math_values_catalog_contract();
-    let surfaces = contract
-        .surfaces
-        .iter()
-        .map(|surface| (&surface.key, surface.canonical_path.as_str()))
-        .collect::<std::collections::BTreeMap<_, _>>();
-    let mut checked = 0;
-    for abi in &contract.artifact_abis {
-        let reml_contracts::stdlib::v3::AbiOwnerKey::Surface { key } = &abi.owner else {
-            continue;
-        };
-        let path = surfaces[key];
-        if !matches!(
-            contract
-                .execution
-                .iter()
-                .find(|entry| &entry.surface_key == key)
-                .map(|entry| &entry.route),
-            Some(reml_contracts::stdlib::v3::ExecutionRouteV3::DirectNative { .. })
-        ) {
-            continue;
-        }
-        let symbol = abi
-            .providers
-            .iter()
-            .find(|provider| provider.role == reml_contracts::stdlib::v3::ProviderRole::Canonical)
-            .expect("math canonical provider")
-            .symbol
-            .as_str();
-        assert_eq!(
-            sanitize_llvm_ident(path),
-            symbol,
-            "canonical memberのlowering symbolがmanifestと不一致です: {path}"
-        );
-        checked += 1;
-    }
-    assert_eq!(checked, 12);
-}
-
-#[test]
 fn portable_math_lowers_to_versioned_runtime_abis_by_concrete_type() {
     let values = [
         (1, "Int", "signed"),

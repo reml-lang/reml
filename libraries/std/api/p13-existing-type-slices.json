@@ -2052,7 +2052,7 @@
       "checkpointEvidence": {
         "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-entry-audit.json",
         "E1-reference-semantics": "compiler/contracts/src/stdlib/v3/encode_catalog.rs",
-        "E2-frontend": "compiler/frontend/tests/typeck_p13_encode_first_types.rs",
+        "E2-frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs",
         "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-provider-owner.json",
         "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-aot-target.json",
         "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-021-encode-closure-evidence.json"
@@ -2869,7 +2869,7 @@
       "checkpointEvidence": {
         "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-entry-audit.json",
         "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-evidence.json",
-        "E2-frontend": "compiler/frontend/tests/typeck_p13_db_types.rs",
+        "E2-frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs",
         "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-provider-owner.json",
         "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-aot-target.json",
         "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-034-db-closure-evidence.json"
@@ -2915,7 +2915,7 @@
       "checkpointEvidence": {
         "E0-entry": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-entry-audit.json",
         "E1-reference-semantics": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-evidence.json",
-        "E2-frontend": "compiler/frontend/tests/typeck_p13_tools_types.rs",
+        "E2-frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs",
         "E3-provider-owner": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-provider-owner.json",
         "E4-aot-target": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-aot-target.json",
         "E5-closure": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-035-tools-closure-evidence.json"

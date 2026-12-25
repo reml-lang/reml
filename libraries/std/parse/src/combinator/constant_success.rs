@@ -16,6 +16,3 @@ fn accepted<T: Clone>(value: &T, input: &Input) -> Reply<T> {
         rest: input.clone(),
     }
 }
-
-#[cfg(test)]
-mod tests;

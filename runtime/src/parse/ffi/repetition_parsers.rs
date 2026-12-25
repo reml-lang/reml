@@ -271,7 +271,3 @@ pub extern "C" fn reml_parse_repeat_max_option_to_i64(value: *mut c_void) -> i64
         -2
     }
 }
-
-#[cfg(test)]
-#[path = "repetition_parsers_tests.rs"]
-mod tests;

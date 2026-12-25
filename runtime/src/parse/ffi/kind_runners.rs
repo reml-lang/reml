@@ -189,6 +189,3 @@ fn encode_observation(observed: Result<ObservedExecution, serde_json::Error>) ->
         r#"{"schema":"reml.std-parse-observation/1","error":"parse.observe.serialization_failed"}"#.into()
     }))
 }
-#[cfg(test)]
-#[path = "kind_runners_tests.rs"]
-mod tests;

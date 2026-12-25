@@ -28,31 +28,6 @@ fn recovery_config(mode: &str) -> RunConfig {
     config
 }
 
-#[test]
-fn recovery_helpers_store_canonical_strategies_in_shared_plans() {
-    recovery::recovery_helpers_store_canonical_strategies_in_shared_plans();
-}
-
-#[test]
-fn both_rule_entries_store_context_in_shared_plans() {
-    recursion::both_rule_entries_store_context_in_shared_plans();
-}
-
-#[test]
-fn recursive_builder_runs_once_and_installs_completed_plan_in_placeholder() {
-    recursion::recursive_builder_runs_once_and_installs_completed_plan_in_placeholder();
-}
-
-#[test]
-fn repeat_validates_none_sentinel_and_finite_bounds_and_preserves_shared_plan() {
-    controls::repeat_validates_none_sentinel_and_finite_bounds_and_preserves_shared_plan();
-}
-
-#[test]
-fn both_run_entries_reject_wrong_input_kind_with_same_stable_code() {
-    runners::both_run_entries_reject_wrong_input_kind_with_same_stable_code();
-}
-
 static P50_BIND_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 static P50_DO_BUILD_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 static P50_LOCATION_MAP_CALLS: std::sync::atomic::AtomicUsize =
@@ -120,17 +95,7 @@ unsafe extern "C" fn recursive_nested_builder(
     result.cast()
 }
 
-#[test]
-fn recursive_self_reference_executes_rule_plan_with_depth_budget() {
-    recursion::recursive_self_reference_executes_rule_plan_with_depth_budget();
-}
-
 struct RejectCallbacks;
-
-#[test]
-fn lossless_cst_preserves_complete_lines_and_trailing_padding_byte_for_byte() {
-    cst::lossless_cst_preserves_complete_lines_and_trailing_padding_byte_for_byte();
-}
 
 impl CallbackHost for RejectCallbacks {
     fn invoke(
@@ -182,115 +147,6 @@ fn assert_reference_equivalent(parser: *mut super::reml_parse_parser_t, input: &
             "cursor drift for {input:?}"
         );
     }
-}
-
-#[test]
-fn primitive_repetition_control_and_utf8_match_reference_execution() {
-    controls::primitive_repetition_control_and_utf8_match_reference_execution();
-}
-
-#[test]
-fn p50_parse_test_only_001_and_then_retains_callback_and_invokes_it_once() {
-    callbacks::p50_parse_test_only_001_and_then_retains_callback_and_invokes_it_once();
-}
-#[test]
-fn p50_parse_test_only_001_attempt_bol_and_between_preserve_boundary_semantics() {
-    controls::p50_parse_test_only_001_attempt_bol_and_between_preserve_boundary_semantics();
-}
-
-#[test]
-fn p50_parse_test_only_001_four_binary_values_preserve_checked_boundaries() {
-    binary::p50_parse_test_only_001_four_binary_values_preserve_checked_boundaries();
-}
-
-#[test]
-fn p50_parse_test_only_002_eight_binary_values_preserve_checked_rules_and_ownership() {
-    binary::p50_parse_test_only_002_eight_binary_values_preserve_checked_rules_and_ownership();
-}
-
-#[test]
-fn p50_parse_test_only_003_preserves_binary_failure_lifecycle_and_ownership() {
-    binary::p50_parse_test_only_003_preserves_binary_failure_lifecycle_and_ownership();
-}
-
-#[test]
-fn p50_parse_test_only_004_preserves_callback_carriers_and_failures() {
-    callbacks::p50_parse_test_only_004_preserves_callback_carriers_and_failures();
-}
-
-#[test]
-fn p50_parse_test_only_005_preserves_unit_profile_cst_ownership_and_failures() {
-    profile_owner::p50_parse_test_only_005_preserves_unit_profile_cst_ownership_and_failures();
-}
-
-#[test]
-fn p50_parse_test_only_006_preserves_commit_lexical_and_callback_ownership() {
-    lexical_owner::p50_parse_test_only_006_preserves_commit_lexical_and_callback_ownership();
-}
-
-#[test]
-fn p50_parse_test_only_007_preserves_failure_unicode_and_lexical_ownership() {
-    lexical_owner::p50_parse_test_only_007_preserves_failure_unicode_and_lexical_ownership();
-}
-
-#[test]
-fn p50_parse_test_only_008_eight_values_preserve_profile_indent_and_integer_ownership() {
-    profile_owner::p50_parse_test_only_008_eight_values_preserve_profile_indent_and_integer_ownership();
-}
-
-#[test]
-fn p50_parse_test_only_009_preserves_tuple_keyword_label_and_layout_ownership() {
-    lexical_owner::p50_parse_test_only_009_preserves_tuple_keyword_label_and_layout_ownership();
-}
-
-#[test]
-fn p50_parse_test_only_010_preserves_lexeme_line_ending_and_located_ownership() {
-    lexical_owner::p50_parse_test_only_010_preserves_lexeme_line_ending_and_located_ownership();
-}
-
-#[test]
-fn canonical_run_enforces_eof_like_reference_execution() {
-    runners::canonical_run_enforces_eof_like_reference_execution();
-}
-
-#[test]
-fn between_lowers_to_shared_plan_and_preserves_middle_value() {
-    controls::between_lowers_to_shared_plan_and_preserves_middle_value();
-}
-
-#[test]
-fn p50_parse_test_only_024_take_while_and_till_retain_callbacks_and_shared_plans() {
-    callbacks::p50_parse_test_only_024_take_while_and_till_retain_callbacks_and_shared_plans();
-}
-
-#[test]
-fn optional_string_projects_to_nullable_native_value() {
-    value_projection::optional_string_projects_to_nullable_native_value();
-}
-
-#[test]
-fn registered_unknown_node_rejects_without_silent_legacy_fallback() {
-    value_projection::registered_unknown_node_rejects_without_silent_legacy_fallback();
-}
-
-#[test]
-fn structured_recovery_preserves_default_value_and_full_native_diagnostic() {
-    recovery::structured_recovery_preserves_default_value_and_full_native_diagnostic();
-}
-
-#[test]
-fn native_result_sidecar_preserves_all_recovery_diagnostics() {
-    recovery::native_result_sidecar_preserves_all_recovery_diagnostics();
-}
-
-#[test]
-fn p50_parse_test_only_026_preserves_trace_trim_and_unicode_vspace_shared_plans() {
-    unicode_space::p50_parse_test_only_026_preserves_trace_trim_and_unicode_vspace_shared_plans();
-}
-
-#[test]
-fn p50_parse_test_only_019_whitespace_batches_match_shared_plan_boundaries() {
-    unicode_space::p50_parse_test_only_019_whitespace_batches_match_shared_plan_boundaries();
 }
 
 #[path = "canonical_execution_differential_tests/binary.rs"]

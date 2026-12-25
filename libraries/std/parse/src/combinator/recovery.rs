@@ -262,9 +262,6 @@ fn charge(bytes: &mut usize, limit: Option<usize>, advance: usize) -> bool {
 #[cfg(test)]
 mod tests;
 
-#[cfg(test)]
-mod entries_tests;
-
 // Selects the panic entry point's Skip payload without borrowing a child parser or State.
 pub(super) fn panic_sync<T: Clone + Send + Sync + 'static>(
     term: Parser<T>,

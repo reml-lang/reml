@@ -223,7 +223,3 @@ fn cases_to_list_expr(cases: Vec<Expr>, span: Span) -> Expr {
     }
     list_expr
 }
-
-#[cfg(test)]
-#[path = "expr_test_parser_tests.rs"]
-mod tests;

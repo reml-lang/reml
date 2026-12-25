@@ -49,6 +49,3 @@ fn boundary_failure(message: &str, start_input: &Input) -> Reply<ParseValue> {
         committed: false,
     }
 }
-#[cfg(test)]
-#[path = "line_boundaries_tests.rs"]
-mod tests;

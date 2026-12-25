@@ -4,7 +4,6 @@
 
 - representative owner:
   `runtime/src/lib.rs` の `net_bridge_*` runtime test
-- HTTP cluster の owner は `runtime/front oracle -> source representative -> audit owner -> practical owner -> fixed pipeline owner` の順で読む。failure README は runtime/front oracle の failure 面の正本であり、source-level failure owner は [std-canonical-net-http-response-invalid-smoke.reml](../../../../../examples/runtime_smoke/std-canonical-net-http-response-invalid-smoke.reml) と [std-canonical-net-http-response-header-strict-invalid-smoke.reml](../../../../../examples/runtime_smoke/std-canonical-net-http-response-header-strict-invalid-smoke.reml) が担う。
 - current scope:
   - `Url.parse` unsupported scheme
   - `Url.parse` missing authority

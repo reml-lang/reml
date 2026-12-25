@@ -261,7 +261,81 @@ static int reml_variant_key_compare(void* lhs, void* rhs, key_comparison_t compa
     return reml_compare_collection_values(left_payload, right_payload, comparison);
 }
 
+static bool reml_value_equal(void* lhs, void* rhs) {
+    return reml_compare_collection_values((uintptr_t)lhs, (uintptr_t)rhs, REML_VALUE_EQUALITY) == 0;
+}
+
+static bool reml_items_equal(void* const* lhs, void* const* rhs, int64_t count) {
+    for (int64_t i = 0; i < count; ++i) {
+        if (!reml_value_equal(lhs[i], rhs[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/*
+ * Compares the contents of two values with the same tag when source metadata cannot decide.
+ * Records and variants that the runtime builds carry no names, so their static type fixes the order
+ * of the fields and the tags. Values with identity, such as closures and references, compare by address.
+ */
+static bool reml_contents_equal(void* lhs, void* rhs, uint32_t tag) {
+    switch (tag) {
+        case REML_TAG_RECORD: {
+            const reml_record_t* left = lhs;
+            const reml_record_t* right = rhs;
+            return left->field_count == right->field_count
+                && reml_items_equal(left->values, right->values, left->field_count);
+        }
+        case REML_TAG_ADT:
+            return ((const reml_adt_t*)lhs)->tag == ((const reml_adt_t*)rhs)->tag
+                && reml_value_equal(reml_adt_payload(lhs), reml_adt_payload(rhs));
+        case REML_TAG_ARRAY: {
+            const reml_array_t* left = lhs;
+            const reml_array_t* right = rhs;
+            return left->len == right->len && reml_items_equal(left->items, right->items, left->len);
+        }
+        case REML_TAG_LIST: {
+            const reml_list_node_t* left = lhs;
+            const reml_list_node_t* right = rhs;
+            while (left != NULL && right != NULL && left != right) {
+                if (!reml_value_equal(left->head, right->head)) {
+                    return false;
+                }
+                left = left->tail;
+                right = right->tail;
+            }
+            return left == right;
+        }
+        case REML_TAG_SET: {
+            const reml_set_t* left = lhs;
+            const reml_set_t* right = rhs;
+            return left->len == right->len
+                && (left->len == 0
+                    || reml_items_equal(reml_set_items(lhs), reml_set_items(rhs), left->len));
+        }
+        case REML_TAG_MAP: {
+            const reml_map_entry_t* left = reml_map_entries(lhs);
+            const reml_map_entry_t* right = reml_map_entries(rhs);
+            while (left != NULL && right != NULL) {
+                if (!reml_value_equal((void*)left->key, (void*)right->key)
+                    || !reml_value_equal((void*)left->value, (void*)right->value)) {
+                    return false;
+                }
+                left = left->next;
+                right = right->next;
+            }
+            return left == right;
+        }
+        default:
+            return reml_collection_value_compare((uintptr_t)lhs, (uintptr_t)rhs) == 0;
+    }
+}
+
 static int reml_compare_collection_values(uintptr_t lhs, uintptr_t rhs, key_comparison_t comparison) {
+    if (comparison == REML_VALUE_EQUALITY && (lhs == 0 || rhs == 0)) {
+        return lhs != rhs;
+    }
     uint32_t tag = reml_get_type_tag((void*)lhs);
     if (tag != reml_get_type_tag((void*)rhs)) {
         return comparison == REML_KEY_ORDER ? reml_collection_value_compare(lhs, rhs) : 1;
@@ -278,6 +352,18 @@ static int reml_compare_collection_values(uintptr_t lhs, uintptr_t rhs, key_comp
             return (left_nan > right_nan) - (left_nan < right_nan);
         }
         return (left > right) - (left < right);
+    }
+    if (comparison == REML_VALUE_EQUALITY && tag != REML_TAG_TUPLE) {
+        reml_string_t schema;
+        reml_source_variant_t variant;
+        bool named = tag == REML_TAG_RECORD
+            ? reml_source_metadata_record((void*)lhs, &schema)
+                && reml_source_metadata_record((void*)rhs, &schema)
+            : tag == REML_TAG_ADT && reml_source_metadata_variant((void*)lhs, &variant)
+                && reml_source_metadata_variant((void*)rhs, &variant);
+        if (!named) {
+            return !reml_contents_equal((void*)lhs, (void*)rhs, tag);
+        }
     }
     if (tag == REML_TAG_RECORD) {
         return reml_record_key_compare((void*)lhs, (void*)rhs, comparison);

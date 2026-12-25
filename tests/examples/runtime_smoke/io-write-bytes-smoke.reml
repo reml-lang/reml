@@ -1,0 +1,16 @@
+module Runtime.Smoke.IoWriteBytes
+
+use std.io as IO
+use std.path as Path
+use std.text as Text
+
+fn main() -> int !{io, io_blocking, write, read, panic} {
+  let path: Path = Path.from_string("written.bin")
+  let options: FileOptions = { append: false, truncate: true, permissions: None }
+  let text = "Reml 日本\n"
+  match IO.write_bytes(path, Text.utf8.encode(text), options) with
+  | Err(_) -> 1
+  | Ok(_) -> match IO.read_text(path, 64, IO.decode_options_default()) with
+    | Err(_) -> 2
+    | Ok(actual) -> if actual == text then 0 else 3
+}

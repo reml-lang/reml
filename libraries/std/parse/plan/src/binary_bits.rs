@@ -85,7 +85,3 @@ fn decode_fields(input: &[u8], widths: &[u8], order: BitOrder) -> Vec<PlanValue>
 fn bit_pattern_mismatches(input: &[u8], pattern: &[u8], width: u8, order: BitOrder) -> bool {
     (0..usize::from(width)).any(|bit| bit_at(input, bit, order) != bit_at(pattern, bit, order))
 }
-
-#[cfg(test)]
-#[path = "binary_bits_tests.rs"]
-mod tests;

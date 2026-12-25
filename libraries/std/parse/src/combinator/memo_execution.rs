@@ -307,7 +307,3 @@ impl<T: Clone + Send + Sync + 'static> Parser<T> {
         reply
     }
 }
-
-#[cfg(test)]
-#[path = "memo_execution_tests.rs"]
-mod tests;

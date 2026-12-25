@@ -37,6 +37,3 @@ where
 fn restore_copy(input: &mut Input, rest: &Input) {
     *input = rest.clone();
 }
-
-#[cfg(test)]
-mod tests;

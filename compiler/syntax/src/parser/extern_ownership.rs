@@ -186,7 +186,3 @@ fn inspect_subject(
     }
     check_subject_duplicate(attr.span, subject, subjects, diagnostics);
 }
-
-#[cfg(test)]
-#[path = "extern_ownership_tests.rs"]
-mod tests;

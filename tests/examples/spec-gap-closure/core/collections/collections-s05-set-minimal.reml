@@ -1,9 +1,0 @@
-module Spec.GapClosure.Std.Collections.S05
-
-use builtin.std.collections.set as Set
-
-fn main() -> int {
-  let set0 = Set.empty_set()
-  let set1 = Set.insert(set0, 10)
-  if Set.contains(set1, 10) && Set.len(set1) == 1 then 0 else 1
-}

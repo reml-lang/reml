@@ -1,7 +1,8 @@
 //! Existing numeric ABI outputs, rejection rules, and ownership.
 use super::*;
 
-pub(super) fn numeric_error_preserves_radix_and_span_without_silent_correction() {
+#[test]
+fn numeric_error_preserves_radix_and_span_without_silent_correction() {
     let span = super::super::make_span(2, 1, 3, 5, 1, 6);
     let error = reml_std_parse_numeric_overflow_error_v1(
         &string_arg("999"),
@@ -42,7 +43,8 @@ pub(super) fn numeric_error_preserves_radix_and_span_without_silent_correction()
     unsafe { dec_ref(span) };
 }
 
-pub(super) fn explicit_parse_diagnostics_numeric_and_normalization_are_lossless() {
+#[test]
+fn explicit_parse_diagnostics_numeric_and_normalization_are_lossless() {
     let first = box_string_from_str("identifier");
     let second = box_string_from_str("number");
     let expected = unsafe {

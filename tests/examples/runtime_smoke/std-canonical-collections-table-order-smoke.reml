@@ -31,11 +31,11 @@ fn main() -> int {
 
   let removed = match Table.remove(table, 1) with
     | Some(value) -> value
-    | None -> 0
+    | .None -> 0
   let remaining_keys = Iter.fold(Table.iter(table), 0, append_key)
   let missing = match Table.remove(table, 1) with
     | Some(_) -> false
-    | None -> true
+    | .None -> true
   Table.insert(table, 1, 9)
   let reinserted_keys = Iter.fold(Table.iter(table), 0, append_key)
 

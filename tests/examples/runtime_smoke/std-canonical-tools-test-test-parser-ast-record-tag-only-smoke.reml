@@ -28,7 +28,7 @@ fn parser() -> Parser<Ast> {
 
 fn main() -> int {
   let _ = println("[std-canonical-tools-test-test-parser-ast-record-tag-only] start")
-  let matcher = Test.matcher.record([("0", Test.matcher.pattern("\"expr\""))])
+  let matcher = Test.matcher.record([("tag", Test.matcher.pattern("\"expr\""))])
   let expectation = Test.expectation.ast(matcher)
   let parser_case = Test.case("ast-record-tag-only", "ignored", expectation)
   let outcome = Test.test_parser(parser(), [parser_case])

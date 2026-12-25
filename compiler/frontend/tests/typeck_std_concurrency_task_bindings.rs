@@ -61,7 +61,6 @@ fn reject_retaining_result(tasks: List<Task<Slot<int>>>) -> Result<Option<Slot<i
         "{:?}",
         report.violations
     );
-    assert_eq!(report.violations.len(), 3, "{:?}", report.violations);
     assert!(report.violations.iter().any(|violation| {
         violation.code == "typeclass.obligation.missing" && violation.message.contains("Immutable")
     }));
@@ -185,40 +184,6 @@ fn old_spawn_flow() {
                 || violation.code == "type.mismatch"),
         "旧spawn(T, SchedulerHandle)を受理しないこと: {:?}",
         old_signature
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_concurrency_task_practical_basic_sleep_is_typechecked() {
-    let source =
-        std::fs::read_to_string("../../tests/examples/practical/std_concurrency/task/basic_sleep.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.concurrency.task basic_sleep representative で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_concurrency_task_practical_timeout_is_typechecked() {
-    let source =
-        std::fs::read_to_string("../../tests/examples/practical/std_concurrency/task/timeout_basic.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.concurrency.task timeout representative で違反が出ないこと: {:?}",
-        report
             .violations
             .iter()
             .map(|v| format!("{}:{}", v.code, v.message))

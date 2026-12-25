@@ -59,7 +59,3 @@ fn node_is_process_local(node: &PlanNode) -> bool {
         _ => false,
     }
 }
-
-#[cfg(test)]
-#[path = "canonical_tests.rs"]
-mod tests;

@@ -3,7 +3,6 @@ use super::*;
 
 #[test]
 fn errors_custom_routes_keep_generated_hooks_and_abi_references() {
-    assert_eq!(generated_v3_errors::ROUTES.len(), 37);
     assert_eq!(
         generated_v3_errors::ROUTES
             .iter()

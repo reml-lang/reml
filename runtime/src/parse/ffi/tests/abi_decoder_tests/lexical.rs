@@ -1,7 +1,8 @@
 //! Existing lexical ABI outputs, rejection rules, and ownership.
 use super::*;
 
-pub(super) fn string_lit_decoder_returns_text_and_decodes_escapes() {
+#[test]
+fn string_lit_decoder_returns_text_and_decodes_escapes() {
     assert_eq!(decode_string_literal_body("plain"), Ok("plain".into()));
     assert_eq!(
         decode_string_literal_body(r#"line\n\u{3042}"#),
@@ -10,7 +11,8 @@ pub(super) fn string_lit_decoder_returns_text_and_decodes_escapes() {
     assert!(decode_string_literal_body(r#"bad\q"#).is_err());
 }
 
-pub(super) fn take_and_raw_hash_reject_negative_counts_and_return_text_for_zero() {
+#[test]
+fn take_and_raw_hash_reject_negative_counts_and_return_text_for_zero() {
     let config = RunConfig::default();
     assert_eq!(dedent_multiline_body("  a\n    b\n"), "a\n  b\n");
 
@@ -63,7 +65,8 @@ pub(super) fn take_and_raw_hash_reject_negative_counts_and_return_text_for_zero(
     reml_parse_parser_release(missing_space);
 }
 
-pub(super) fn string_decoder_keeps_legacy_empty_fallback_for_invalid_length() {
+#[test]
+fn string_decoder_keeps_legacy_empty_fallback_for_invalid_length() {
     let negative = reml_string_t {
         data: std::ptr::null(),
         length: -1,
@@ -71,7 +74,8 @@ pub(super) fn string_decoder_keeps_legacy_empty_fallback_for_invalid_length() {
     assert_eq!(string_from_ptr(&negative), "");
 }
 
-pub(super) fn string_decoder_decodes_valid_utf8_through_common_adapter() {
+#[test]
+fn string_decoder_decodes_valid_utf8_through_common_adapter() {
     let value = "parse adapter";
     let input = reml_string_t {
         data: value.as_ptr(),
@@ -80,7 +84,8 @@ pub(super) fn string_decoder_decodes_valid_utf8_through_common_adapter() {
     assert_eq!(string_from_ptr(&input), value);
 }
 
-pub(super) fn explicit_parse_literal_routes_preserve_value_and_failure_semantics() {
+#[test]
+fn explicit_parse_literal_routes_preserve_value_and_failure_semantics() {
     let char_parser = reml_parse_char('λ' as u32);
     let parsed = run(
         &parser_from_ptr(char_parser).expect("char parser"),
@@ -148,7 +153,8 @@ pub(super) fn explicit_parse_literal_routes_preserve_value_and_failure_semantics
     reml_parse_parser_release(case_parser);
 }
 
-pub(super) fn one_of_and_none_of_return_scalars_and_map_rejects_invalid_callbacks() {
+#[test]
+fn one_of_and_none_of_return_scalars_and_map_rejects_invalid_callbacks() {
     let included = string_arg("λa");
     let one_of = reml_std_parse_one_of_v1(&included);
     let parsed = run(
@@ -236,7 +242,8 @@ pub(super) fn one_of_and_none_of_return_scalars_and_map_rejects_invalid_callback
     reml_parse_parser_release(one_of);
 }
 
-pub(super) fn peek_returns_unconsumed_unicode_scalar_and_none_at_eof() {
+#[test]
+fn peek_returns_unconsumed_unicode_scalar_and_none_at_eof() {
     let parser_ptr = reml_std_parse_peek_v1();
     let parser = parser_from_ptr(parser_ptr).expect("peek parser");
 

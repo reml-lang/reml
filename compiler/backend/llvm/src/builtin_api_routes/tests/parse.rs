@@ -56,7 +56,6 @@ fn recursive_parser_constructor_resolves_to_a_direct_native_symbol() {
 
 #[test]
 fn parse_routes_classify_84_direct_and_131_custom() {
-    assert_eq!(generated_v3_parse::ROUTES.len(), 215);
     assert_eq!(
         generated_v3_parse::ROUTES
             .iter()

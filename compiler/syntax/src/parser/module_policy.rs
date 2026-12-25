@@ -150,7 +150,3 @@ fn build_top_level_expr_diagnostic(span: Option<Span>) -> FrontendDiagnostic {
     ));
     diagnostic
 }
-
-#[cfg(test)]
-#[path = "module_policy_tests.rs"]
-mod tests;

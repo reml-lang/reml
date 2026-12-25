@@ -105,6 +105,3 @@ fn remaining<T: Clone + Send + Sync + 'static>(
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

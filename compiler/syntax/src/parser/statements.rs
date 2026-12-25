@@ -273,7 +273,3 @@ where
         expr_stmt,
     ))
 }
-
-#[cfg(test)]
-#[path = "statements_tests.rs"]
-mod tests;

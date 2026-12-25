@@ -349,7 +349,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
     } else if is_p50_url_test(path) {
         (
             vec![
-                EngineAvailability { engine: Engine::Frontend, availability: supported("compiler/frontend/tests/typeck_p50_portable_net_url.rs") },
+                EngineAvailability { engine: Engine::Frontend, availability: supported("compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs") },
                 EngineAvailability { engine: Engine::PublicMir, availability: supported("tests/examples/runtime_smoke/p50-net-portable-url-aot-smoke.reml") },
                 EngineAvailability { engine: Engine::LlvmAot, availability: supported("compiler/backend/llvm/src/builtin_api_routes.rs") },
                 EngineAvailability { engine: Engine::DirectRuntime, availability: supported("runtime/src/lib.rs") },
@@ -360,7 +360,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
                 TargetAvailability { target: "wasm32-wasip2".into(), availability: unsupported("runtime/build.rs") },
             ],
             vec![
-                "compiler/frontend/tests/typeck_p50_portable_net_url.rs".into(),
+                "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs".into(),
                 "runtime/src/lib.rs".into(),
                 "tests/examples/runtime_smoke/p50-net-portable-url-aot-smoke.reml".into(),
             ],
@@ -369,7 +369,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
     } else if is_p50_portable_first(path) {
         (
             vec![
-                EngineAvailability { engine: Engine::Frontend, availability: supported("compiler/frontend/tests/typeck_p50_portable_net_second.rs") },
+                EngineAvailability { engine: Engine::Frontend, availability: supported("compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs") },
                 EngineAvailability { engine: Engine::PublicMir, availability: supported("tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml") },
                 EngineAvailability { engine: Engine::LlvmAot, availability: supported("compiler/backend/llvm/src/builtin_api_routes.rs") },
                 EngineAvailability { engine: Engine::DirectRuntime, availability: supported("runtime/src/lib.rs") },
@@ -380,7 +380,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
                 TargetAvailability { target: "wasm32-wasip2".into(), availability: unsupported("runtime/build.rs") },
             ],
             vec![
-                "compiler/frontend/tests/typeck_p50_portable_net_second.rs".into(),
+                "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs".into(),
                 "runtime/src/lib.rs".into(),
                 "tests/examples/runtime_smoke/p50-net-portable-second-aot-smoke.reml".into(),
             ],
@@ -391,7 +391,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
             vec![
                 EngineAvailability {
                     engine: Engine::Frontend,
-                    availability: supported("compiler/frontend/tests/typeck_p50_portable_net.rs"),
+                    availability: supported("compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"),
                 },
                 EngineAvailability {
                     engine: Engine::PublicMir,
@@ -421,7 +421,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
                 },
             ],
             vec![
-                "compiler/frontend/tests/typeck_p50_portable_net.rs".into(),
+                "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs".into(),
                 "runtime/src/lib.rs".into(),
                 "tests/examples/runtime_smoke/p50-net-portable-test-first-aot-smoke.reml".into(),
             ],

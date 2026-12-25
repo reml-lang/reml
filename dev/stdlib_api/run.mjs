@@ -330,7 +330,7 @@ function baseCommands() {
     const frontendFamilyCommands = {
       parse: [
         ["cargo", "test", "--manifest-path", "compiler/frontend/Cargo.toml", "--test", "typeck_std_parse_bindings"],
-        ["cargo", "test", "--manifest-path", "compiler/frontend/Cargo.toml", "--test", "std_parse_practical_samples"],
+        ["cargo", "test", "--manifest-path", "compiler/frontend/Cargo.toml", "--test", "standard_samples", "example_sources"],
       ],
     };
     const scopedFrontendCommands = frontendFamilyCommands[family] ?? [

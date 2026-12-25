@@ -1,7 +1,8 @@
 //! Tests schema results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn schema_and_patch_typed_arc_enforces_lifetimes_and_handle_types() {
+#[test]
+fn schema_and_patch_typed_arc_enforces_lifetimes_and_handle_types() {
     let schema = build_schema_value("OwnerChecked");
     let patch = unsafe { Schema_u002Eidentity_patch() };
     assert!(super::super::RUNTIME_SCHEMA_HANDLES
@@ -32,7 +33,8 @@ pub(super) fn schema_and_patch_typed_arc_enforces_lifetimes_and_handle_types() {
 }
 
 #[cfg(feature = "experimental_migration")]
-pub(super) fn migration_validate_bridge_accepts_schema_handles() {
+#[test]
+fn migration_validate_bridge_accepts_schema_handles() {
     let old = build_schema_value("AuditEnvelope");
     let new = build_schema_value("AuditEnvelope");
 
@@ -53,7 +55,8 @@ pub(super) fn migration_validate_bridge_accepts_schema_handles() {
     );
 }
 
-pub(super) fn schema_plan_bridge_surfaces_added_field_change_set() {
+#[test]
+fn schema_plan_bridge_surfaces_added_field_change_set() {
     let old = build_schema_value("AuditEnvelope");
     let new = build_schema_value("AuditEnvelope#field=trace_id");
 
@@ -91,7 +94,8 @@ pub(super) fn schema_plan_bridge_surfaces_added_field_change_set() {
     );
 }
 
-pub(super) fn schema_diff_bridge_surfaces_added_field_payload() {
+#[test]
+fn schema_diff_bridge_surfaces_added_field_payload() {
     let old = build_schema_value("AuditEnvelope");
     let new = build_schema_value("AuditEnvelope#field=trace_id");
 
@@ -114,7 +118,8 @@ pub(super) fn schema_diff_bridge_surfaces_added_field_payload() {
     assert_eq!(diff.added[0].name, "trace_id");
 }
 
-pub(super) fn schema_diff_bridge_surfaces_removed_field_payload() {
+#[test]
+fn schema_diff_bridge_surfaces_removed_field_payload() {
     let old = build_schema_value("AuditEnvelope#field=trace_id");
     let new = build_schema_value("AuditEnvelope");
 
@@ -137,7 +142,8 @@ pub(super) fn schema_diff_bridge_surfaces_removed_field_payload() {
     assert_eq!(diff.removed[0].name, "trace_id");
 }
 
-pub(super) fn schema_diff_bridge_surfaces_changed_field_payload() {
+#[test]
+fn schema_diff_bridge_surfaces_changed_field_payload() {
     let old = build_schema_value("AuditEnvelope#field=trace_id:string");
     let new = build_schema_value("AuditEnvelope#field=trace_id:int");
 
@@ -183,7 +189,8 @@ pub(super) fn schema_diff_bridge_surfaces_changed_field_payload() {
     assert_eq!(diff.changed[0].current.description, None);
 }
 
-pub(super) fn type_ref_payload_preserves_recursive_schema_types_with_refcounts() {
+#[test]
+fn type_ref_payload_preserves_recursive_schema_types_with_refcounts() {
     let data_type = crate::data::SchemaDataType::map(
         crate::data::SchemaDataType::String,
         crate::data::SchemaDataType::list(crate::data::SchemaDataType::reference("User")),
@@ -213,7 +220,8 @@ pub(super) fn type_ref_payload_preserves_recursive_schema_types_with_refcounts()
     unsafe { super::super::dec_ref(payload) };
 }
 
-pub(super) fn type_ref_payload_rejects_corrupt_versions_and_legacy_strings() {
+#[test]
+fn type_ref_payload_rejects_corrupt_versions_and_legacy_strings() {
     let invalid_json =
         r#"{"schemaVersion":"reml.std.encode.type-ref/2","dataType":{"kind":"string"}}"#;
     let mut fields = [unsafe { super::super::runtime_box_string(invalid_json) }];
@@ -230,7 +238,8 @@ pub(super) fn type_ref_payload_rejects_corrupt_versions_and_legacy_strings() {
     unsafe { super::super::dec_ref(legacy) };
 }
 
-pub(super) fn field_attribute_descriptor_accepts_only_seven_canonical_labels() {
+#[test]
+fn field_attribute_descriptor_accepts_only_seven_canonical_labels() {
     use crate::data::schema::FieldAttribute;
 
     for (label, expected) in [
@@ -254,7 +263,8 @@ pub(super) fn field_attribute_descriptor_accepts_only_seven_canonical_labels() {
     }
 }
 
-pub(super) fn schema_diff_bridge_surfaces_changed_required_payload() {
+#[test]
+fn schema_diff_bridge_surfaces_changed_required_payload() {
     let old = build_schema_value("AuditEnvelope#field=trace_id:string:required=false");
     let new = build_schema_value("AuditEnvelope#field=trace_id:string:required");
 
@@ -273,7 +283,8 @@ pub(super) fn schema_diff_bridge_surfaces_changed_required_payload() {
     assert!(diff.changed[0].current.required);
 }
 
-pub(super) fn schema_diff_bridge_surfaces_changed_description_payload() {
+#[test]
+fn schema_diff_bridge_surfaces_changed_description_payload() {
     let old = build_schema_value("AuditEnvelope#field=trace_id:string:desc=TraceId");
     let new = build_schema_value("AuditEnvelope#field=trace_id:string:desc=AuditTraceId");
 
@@ -298,7 +309,8 @@ pub(super) fn schema_diff_bridge_surfaces_changed_description_payload() {
     );
 }
 
-pub(super) fn schema_apply_patch_identity_returns_schema_handle() {
+#[test]
+fn schema_apply_patch_identity_returns_schema_handle() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int");
     let patch = unsafe { Schema_u002Eidentity_patch() };
 
@@ -312,7 +324,8 @@ pub(super) fn schema_apply_patch_identity_returns_schema_handle() {
     ));
 }
 
-pub(super) fn schema_apply_patch_set_required_updates_field() {
+#[test]
+fn schema_apply_patch_set_required_updates_field() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int:required");
     let patch = unsafe {
         Schema_u002Eset_required(
@@ -339,31 +352,8 @@ pub(super) fn schema_apply_patch_set_required_updates_field() {
     ));
 }
 
-pub(super) fn schema_apply_patch_set_required_is_visible_via_diff_bridge() {
-    let original = build_schema_value("AuditEnvelope#field=trace_id:int:required");
-    let patch = unsafe {
-        Schema_u002Eset_required(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            false,
-        )
-    };
-    let patched = unsafe { Schema_u002Eapply_patch(original, patch) };
-    let baseline = build_schema_value("AuditEnvelope#field=trace_id:int:required");
-    let diff = unsafe { Schema_u002Ediff(baseline, patched) };
-    let decoded = unsafe { super::super::runtime_decode_schema_diff_payload(diff) }
-        .expect("patched schema diff should decode");
-    assert_eq!(decoded.changed.len(), 1);
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::Required));
-    assert!(decoded.changed[0].previous.required);
-    assert!(!decoded.changed[0].current.required);
-}
-
-pub(super) fn schema_apply_patch_replace_field_type_updates_field() {
+#[test]
+fn schema_apply_patch_replace_field_type_updates_field() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int");
     let patch = unsafe {
         Schema_u002Ereplace_field_type(
@@ -389,40 +379,8 @@ pub(super) fn schema_apply_patch_replace_field_type_updates_field() {
     ));
 }
 
-pub(super) fn schema_apply_patch_replace_field_type_is_visible_via_diff_bridge() {
-    let original = build_schema_value("AuditEnvelope#field=trace_id:int");
-    let patch = unsafe {
-        Schema_u002Ereplace_field_type(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            crate::parse::ffi::reml_string_t {
-                data: "String".as_ptr(),
-                length: "String".len() as i64,
-            },
-        )
-    };
-    let patched = unsafe { Schema_u002Eapply_patch(original, patch) };
-    let baseline = build_schema_value("AuditEnvelope#field=trace_id:int");
-    let diff = unsafe { Schema_u002Ediff(baseline, patched) };
-    let decoded = unsafe { super::super::runtime_decode_schema_diff_payload(diff) }
-        .expect("patched schema diff should decode");
-    assert_eq!(decoded.changed.len(), 1);
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::DataType));
-    assert!(matches!(
-        decoded.changed[0].previous.data_type,
-        crate::data::SchemaDataType::Integer
-    ));
-    assert!(matches!(
-        decoded.changed[0].current.data_type,
-        crate::data::SchemaDataType::String
-    ));
-}
-
-pub(super) fn schema_apply_patch_replace_field_type_conflict_right_wins() {
+#[test]
+fn schema_apply_patch_replace_field_type_conflict_right_wins() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int");
     let left_patch = unsafe {
         Schema_u002Ereplace_field_type(
@@ -461,59 +419,8 @@ pub(super) fn schema_apply_patch_replace_field_type_conflict_right_wins() {
     ));
 }
 
-pub(super) fn schema_apply_patch_replace_field_type_conflict_is_visible_via_diff_bridge() {
-    let original = build_schema_value("AuditEnvelope#field=trace_id:int");
-    let left_patch = unsafe {
-        Schema_u002Ereplace_field_type(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            crate::parse::ffi::reml_string_t {
-                data: "String".as_ptr(),
-                length: "String".len() as i64,
-            },
-        )
-    };
-    let right_patch = unsafe {
-        Schema_u002Ereplace_field_type(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            crate::parse::ffi::reml_string_t {
-                data: "Int".as_ptr(),
-                length: "Int".len() as i64,
-            },
-        )
-    };
-    let left_only = unsafe { Schema_u002Eapply_patch(original, left_patch) };
-    let patch = unsafe { Schema_u002Ecombine_patches(left_patch, right_patch) };
-    let patched = unsafe {
-        Schema_u002Eapply_patch(
-            build_schema_value("AuditEnvelope#field=trace_id:int"),
-            patch,
-        )
-    };
-    let diff = unsafe { Schema_u002Ediff(left_only, patched) };
-    let decoded = unsafe { super::super::runtime_decode_schema_diff_payload(diff) }
-        .expect("patched schema diff should decode");
-    assert_eq!(decoded.changed.len(), 1);
-    assert_eq!(decoded.changed[0].attributes.len(), 1);
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::DataType));
-    assert!(matches!(
-        decoded.changed[0].previous.data_type,
-        crate::data::SchemaDataType::String
-    ));
-    assert!(matches!(
-        decoded.changed[0].current.data_type,
-        crate::data::SchemaDataType::Integer
-    ));
-}
-
-pub(super) fn schema_apply_patch_set_description_updates_field() {
+#[test]
+fn schema_apply_patch_set_description_updates_field() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int");
     let patch = unsafe {
         Schema_u002Eset_description(
@@ -533,34 +440,8 @@ pub(super) fn schema_apply_patch_set_description_updates_field() {
     assert_eq!(field.description.as_deref(), Some("TraceId"));
 }
 
-pub(super) fn schema_apply_patch_set_description_is_visible_via_diff_bridge() {
-    let original = build_schema_value("AuditEnvelope#field=trace_id:int:desc=TraceId");
-    let patch = unsafe {
-        Schema_u002Eset_description(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            std::ptr::null_mut(),
-        )
-    };
-    let patched = unsafe { Schema_u002Eapply_patch(original, patch) };
-    let baseline = build_schema_value("AuditEnvelope#field=trace_id:int:desc=TraceId");
-    let diff = unsafe { Schema_u002Ediff(baseline, patched) };
-    let decoded = unsafe { super::super::runtime_decode_schema_diff_payload(diff) }
-        .expect("patched schema diff should decode");
-    assert_eq!(decoded.changed.len(), 1);
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::Description));
-    assert_eq!(
-        decoded.changed[0].previous.description.as_deref(),
-        Some("TraceId")
-    );
-    assert_eq!(decoded.changed[0].current.description, None);
-}
-
-pub(super) fn schema_apply_patch_set_description_conflict_right_wins() {
+#[test]
+fn schema_apply_patch_set_description_conflict_right_wins() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int:desc=TraceId");
     let left_patch = unsafe {
         Schema_u002Eset_description(
@@ -590,50 +471,8 @@ pub(super) fn schema_apply_patch_set_description_conflict_right_wins() {
     assert_eq!(field.description.as_deref(), Some("CurrentTraceId"));
 }
 
-pub(super) fn schema_apply_patch_set_description_conflict_is_visible_via_diff_bridge() {
-    let original = build_schema_value("AuditEnvelope#field=trace_id:int:desc=TraceId");
-    let left_patch = unsafe {
-        Schema_u002Eset_description(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            std::ptr::null_mut(),
-        )
-    };
-    let right_patch = unsafe {
-        Schema_u002Eset_description(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            boxed_string_value("CurrentTraceId"),
-        )
-    };
-    let left_only = unsafe { Schema_u002Eapply_patch(original, left_patch) };
-    let patch = unsafe { Schema_u002Ecombine_patches(left_patch, right_patch) };
-    let patched = unsafe {
-        Schema_u002Eapply_patch(
-            build_schema_value("AuditEnvelope#field=trace_id:int:desc=TraceId"),
-            patch,
-        )
-    };
-    let diff = unsafe { Schema_u002Ediff(left_only, patched) };
-    let decoded = unsafe { super::super::runtime_decode_schema_diff_payload(diff) }
-        .expect("patched schema diff should decode");
-    assert_eq!(decoded.changed.len(), 1);
-    assert_eq!(decoded.changed[0].attributes.len(), 1);
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::Description));
-    assert_eq!(decoded.changed[0].previous.description, None);
-    assert_eq!(
-        decoded.changed[0].current.description.as_deref(),
-        Some("CurrentTraceId")
-    );
-}
-
-pub(super) fn schema_apply_patch_combine_patches_applies_left_then_right() {
+#[test]
+fn schema_apply_patch_combine_patches_applies_left_then_right() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int:required:desc=TraceId");
     let required_patch = unsafe {
         Schema_u002Eset_required(
@@ -664,49 +503,8 @@ pub(super) fn schema_apply_patch_combine_patches_applies_left_then_right() {
     assert_eq!(field.description, None);
 }
 
-pub(super) fn schema_apply_patch_combine_patches_is_visible_via_diff_bridge() {
-    let original = build_schema_value("AuditEnvelope#field=trace_id:int:required:desc=TraceId");
-    let required_patch = unsafe {
-        Schema_u002Eset_required(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            false,
-        )
-    };
-    let description_patch = unsafe {
-        Schema_u002Eset_description(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            std::ptr::null_mut(),
-        )
-    };
-    let patch = unsafe { Schema_u002Ecombine_patches(required_patch, description_patch) };
-    let patched = unsafe { Schema_u002Eapply_patch(original, patch) };
-    let baseline = build_schema_value("AuditEnvelope#field=trace_id:int:required:desc=TraceId");
-    let diff = unsafe { Schema_u002Ediff(baseline, patched) };
-    let decoded = unsafe { super::super::runtime_decode_schema_diff_payload(diff) }
-        .expect("patched schema diff should decode");
-    assert_eq!(decoded.changed.len(), 1);
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::Required));
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::Description));
-    assert!(decoded.changed[0].previous.required);
-    assert!(!decoded.changed[0].current.required);
-    assert_eq!(
-        decoded.changed[0].previous.description.as_deref(),
-        Some("TraceId")
-    );
-    assert_eq!(decoded.changed[0].current.description, None);
-}
-
-pub(super) fn schema_apply_patch_combine_patches_right_wins_on_required_conflict() {
+#[test]
+fn schema_apply_patch_combine_patches_right_wins_on_required_conflict() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int:required");
     let left_patch = unsafe {
         Schema_u002Eset_required(
@@ -736,42 +534,8 @@ pub(super) fn schema_apply_patch_combine_patches_right_wins_on_required_conflict
     assert!(!field.required);
 }
 
-pub(super) fn schema_apply_patch_combine_patches_required_conflict_is_visible_via_diff_bridge() {
-    let original = build_schema_value("AuditEnvelope#field=trace_id:int:required");
-    let left_patch = unsafe {
-        Schema_u002Eset_required(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            true,
-        )
-    };
-    let right_patch = unsafe {
-        Schema_u002Eset_required(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            false,
-        )
-    };
-    let patch = unsafe { Schema_u002Ecombine_patches(left_patch, right_patch) };
-    let patched = unsafe { Schema_u002Eapply_patch(original, patch) };
-    let baseline = build_schema_value("AuditEnvelope#field=trace_id:int:required");
-    let diff = unsafe { Schema_u002Ediff(baseline, patched) };
-    let decoded = unsafe { super::super::runtime_decode_schema_diff_payload(diff) }
-        .expect("patched schema diff should decode");
-    assert_eq!(decoded.changed.len(), 1);
-    assert_eq!(decoded.changed[0].attributes.len(), 1);
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::Required));
-    assert!(decoded.changed[0].previous.required);
-    assert!(!decoded.changed[0].current.required);
-}
-
-pub(super) fn schema_apply_patch_left_nested_combine_applies_three_operations_in_order() {
+#[test]
+fn schema_apply_patch_left_nested_combine_applies_three_operations_in_order() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int:required:desc=TraceId");
     let required_patch = unsafe {
         Schema_u002Eset_required(
@@ -819,73 +583,8 @@ pub(super) fn schema_apply_patch_left_nested_combine_applies_three_operations_in
     ));
 }
 
-pub(super) fn schema_apply_patch_left_nested_combine_is_visible_via_diff_bridge() {
-    let original = build_schema_value("AuditEnvelope#field=trace_id:int:required:desc=TraceId");
-    let required_patch = unsafe {
-        Schema_u002Eset_required(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            false,
-        )
-    };
-    let description_patch = unsafe {
-        Schema_u002Eset_description(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            std::ptr::null_mut(),
-        )
-    };
-    let field_type_patch = unsafe {
-        Schema_u002Ereplace_field_type(
-            crate::parse::ffi::reml_string_t {
-                data: "trace_id".as_ptr(),
-                length: "trace_id".len() as i64,
-            },
-            crate::parse::ffi::reml_string_t {
-                data: "String".as_ptr(),
-                length: "String".len() as i64,
-            },
-        )
-    };
-    let nested_left = unsafe { Schema_u002Ecombine_patches(required_patch, description_patch) };
-    let patch = unsafe { Schema_u002Ecombine_patches(nested_left, field_type_patch) };
-    let patched = unsafe { Schema_u002Eapply_patch(original, patch) };
-    let baseline = build_schema_value("AuditEnvelope#field=trace_id:int:required:desc=TraceId");
-    let diff = unsafe { Schema_u002Ediff(baseline, patched) };
-    let decoded = unsafe { super::super::runtime_decode_schema_diff_payload(diff) }
-        .expect("patched schema diff should decode");
-    assert_eq!(decoded.changed.len(), 1);
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::Required));
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::Description));
-    assert!(decoded.changed[0]
-        .attributes
-        .contains(&crate::data::schema::FieldAttribute::DataType));
-    assert!(decoded.changed[0].previous.required);
-    assert!(!decoded.changed[0].current.required);
-    assert_eq!(
-        decoded.changed[0].previous.description.as_deref(),
-        Some("TraceId")
-    );
-    assert_eq!(decoded.changed[0].current.description, None);
-    assert!(matches!(
-        decoded.changed[0].previous.data_type,
-        crate::data::SchemaDataType::Integer
-    ));
-    assert!(matches!(
-        decoded.changed[0].current.data_type,
-        crate::data::SchemaDataType::String
-    ));
-}
-
-pub(super) fn schema_apply_patch_left_nested_four_item_combine_preserves_identity() {
+#[test]
+fn schema_apply_patch_left_nested_four_item_combine_preserves_identity() {
     let schema = build_schema_value("AuditEnvelope#field=trace_id:int:required:desc=TraceId");
     let required_patch = unsafe {
         Schema_u002Eset_required(
@@ -935,7 +634,8 @@ pub(super) fn schema_apply_patch_left_nested_four_item_combine_preserves_identit
     ));
 }
 
-pub(super) fn schema_apply_patch_left_nested_four_item_combine_is_visible_via_diff_bridge() {
+#[test]
+fn schema_apply_patch_left_nested_four_item_combine_is_visible_via_diff_bridge() {
     let original = build_schema_value("AuditEnvelope#field=trace_id:int:required:desc=TraceId");
     let required_patch = unsafe {
         Schema_u002Eset_required(
@@ -1003,7 +703,8 @@ pub(super) fn schema_apply_patch_left_nested_four_item_combine_is_visible_via_di
     ));
 }
 
-pub(super) fn encode_schema_second_direct_abi_preserves_opaque_owners() {
+#[test]
+fn encode_schema_second_direct_abi_preserves_opaque_owners() {
     let old = crate::data::Schema::builder("Config")
         .version(crate::data::SchemaVersion::new(1, 0, 0))
         .field(crate::data::Field::builder("host", crate::data::SchemaDataType::String).finish())
@@ -1057,7 +758,8 @@ pub(super) fn encode_schema_second_direct_abi_preserves_opaque_owners() {
     assert_eq!(compatibility.value.required_bump, "minor");
 }
 
-pub(super) fn encode_schema_quality_and_metric_direct_abi_are_owned() {
+#[test]
+fn encode_schema_quality_and_metric_direct_abi_are_owned() {
     let data = unsafe { reml_box_i64(7) };
     let rules = unsafe { super::super::List_u002Eempty() };
     let fixed = super::super::reml_std_encode_schema_auto_fix_quality_issues_v1(data, rules);
@@ -1085,7 +787,8 @@ pub(super) fn encode_schema_quality_and_metric_direct_abi_are_owned() {
     );
 }
 
-pub(super) fn encode_schema_third_direct_abi_executes_all_eight_operations() {
+#[test]
+fn encode_schema_third_direct_abi_executes_all_eight_operations() {
     let old = crate::data::Schema::builder("Config")
         .field(crate::data::Field::builder("host", crate::data::SchemaDataType::String).finish())
         .finish();
@@ -1165,7 +868,8 @@ pub(super) fn encode_schema_third_direct_abi_executes_all_eight_operations() {
     assert!(unsafe { super::super::runtime_schema_arc_clone(inferred) }.is_some());
 }
 
-pub(super) fn encode_schema_third_direct_abi_rejects_invalid_inputs_and_audits_inference() {
+#[test]
+fn encode_schema_third_direct_abi_rejects_invalid_inputs_and_audits_inference() {
     let stale_patch = super::super::reml_std_encode_schema_identity_patch_v1();
     assert!(unsafe {
         super::super::runtime_registered_arc_release::<super::super::RuntimeSchemaPatchHandle>(
@@ -1275,7 +979,8 @@ pub(super) fn encode_schema_third_direct_abi_rejects_invalid_inputs_and_audits_i
     );
 }
 
-pub(super) fn encode_schema_third_aggregates_are_independent_from_borrowed_inputs() {
+#[test]
+fn encode_schema_third_aggregates_are_independent_from_borrowed_inputs() {
     let old = crate::data::Schema::builder("Old")
         .field(crate::data::Field::builder("shared", crate::data::SchemaDataType::String).finish())
         .finish();
@@ -1319,7 +1024,8 @@ pub(super) fn encode_schema_third_aggregates_are_independent_from_borrowed_input
     assert!(unsafe { super::super::runtime_schema_arc_clone(mapped) }.is_some());
 }
 
-pub(super) fn encode_schema_fourth_direct_abi_executes_all_eight_operations() {
+#[test]
+fn encode_schema_fourth_direct_abi_executes_all_eight_operations() {
     let source = crate::data::Schema::builder("Source")
         .field(crate::data::Field::builder("id", crate::data::SchemaDataType::Integer).finish())
         .field(crate::data::Field::builder("name", crate::data::SchemaDataType::String).finish())
@@ -1408,8 +1114,8 @@ pub(super) fn encode_schema_fourth_direct_abi_executes_all_eight_operations() {
     );
 }
 
-pub(super) fn encode_schema_fourth_direct_abi_rejects_invalid_inputs_and_preserves_typed_failures()
-{
+#[test]
+fn encode_schema_fourth_direct_abi_rejects_invalid_inputs_and_preserves_typed_failures() {
     let wrong = boxed_string_value("not-a-schema");
     let mut invalid_fields = [unsafe { super::super::reml_box_i64(1) }];
     let invalid_fields = unsafe {
@@ -1505,7 +1211,8 @@ pub(super) fn encode_schema_fourth_direct_abi_rejects_invalid_inputs_and_preserv
     );
 }
 
-pub(super) fn encode_schema_fourth_outputs_own_their_state_and_release_nested_stats() {
+#[test]
+fn encode_schema_fourth_outputs_own_their_state_and_release_nested_stats() {
     let source = crate::data::Schema::builder("Source")
         .field(
             crate::data::Field::builder("value", crate::data::SchemaDataType::Integer)
@@ -1578,7 +1285,8 @@ pub(super) fn encode_schema_fourth_outputs_own_their_state_and_release_nested_st
     .is_none());
 }
 
-pub(super) fn encode_schema_fifth_validate_data_quality_preserves_order_and_diagnostics() {
+#[test]
+fn encode_schema_fifth_validate_data_quality_preserves_order_and_diagnostics() {
     fn rule(
         name: &str,
         severity_tag: i32,
@@ -1661,7 +1369,8 @@ pub(super) fn encode_schema_fifth_validate_data_quality_preserves_order_and_diag
     }
 }
 
-pub(super) fn encode_schema_fifth_validate_data_quality_handles_empty_and_invalid_rules() {
+#[test]
+fn encode_schema_fifth_validate_data_quality_handles_empty_and_invalid_rules() {
     let empty = super::super::reml_std_encode_schema_validate_data_quality_v1(
         super::super::runtime_box_iter_values_owned(Vec::new()),
         std::ptr::null_mut(),

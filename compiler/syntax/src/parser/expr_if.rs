@@ -227,7 +227,3 @@ where
         ))
     })
 }
-
-#[cfg(test)]
-#[path = "expr_if_tests.rs"]
-mod tests;

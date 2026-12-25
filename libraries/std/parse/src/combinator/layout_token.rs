@@ -77,6 +77,3 @@ fn rejected(expected: &str, position: InputPosition, reason: Rejection) -> Reply
         committed: false,
     }
 }
-
-#[cfg(test)]
-mod tests;

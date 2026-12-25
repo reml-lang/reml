@@ -13,10 +13,10 @@ fn main() -> int {
   let compatibility_set = Set.empty_set()
     |> Set.insert(7)
 
-  if Map.contains_key(canonical_map, 7)
-    && Map.contains_key(compatibility_map, 7)
-    && Set.contains(canonical_set, 7)
-    && Set.contains(compatibility_set, 7)
+  if Map.contains_key(canonical_map, 7) &&
+    Map.contains_key(compatibility_map, 7) &&
+    Set.contains(canonical_set, 7) &&
+    Set.contains(compatibility_set, 7)
   then 0
   else 1
 }

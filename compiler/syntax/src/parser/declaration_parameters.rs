@@ -209,7 +209,3 @@ where
         TokenKind::RParen,
     )
 }
-
-#[cfg(test)]
-#[path = "declaration_parameters_tests.rs"]
-mod tests;

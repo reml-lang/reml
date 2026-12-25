@@ -1,0 +1,22 @@
+module Runtime.Smoke.CollectionsSetAlgebra
+
+use std.collections.list as List
+use std.collections.set as Set
+
+fn main() -> int {
+  let left_items: List<int> = [1, 2, 3]
+  let right_items: List<int> = [3, 4]
+  let no_items: List<int> = []
+  let left = Set.from_list(left_items)
+  let right = Set.from_list(right_items)
+  let empty = Set.from_list(no_items)
+  let union = Set.union(left, right)
+  let common = Set.intersection(left, right)
+  if List.length(Set.to_list(union)) != 4 || !Set.contains(union, 1) || !Set.contains(union, 4) then { return 1 }
+  if List.length(Set.to_list(common)) != 1 || !Set.contains(common, 3) then { return 2 }
+  if List.length(Set.to_list(Set.intersection(left, empty))) != 0 then { return 3 }
+  if List.length(Set.to_list(Set.union(left, empty))) != 3 then { return 4 }
+  // The operands stay usable and unchanged.
+  if List.length(Set.to_list(left)) != 3 || List.length(Set.to_list(right)) != 2 then { return 5 }
+  0
+}

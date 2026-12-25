@@ -66,6 +66,3 @@ pub(super) fn to_json(profile: &ParserProfile) -> Value {
         "memo_entries": profile.memo_entries,
     })
 }
-
-#[cfg(test)]
-mod tests;

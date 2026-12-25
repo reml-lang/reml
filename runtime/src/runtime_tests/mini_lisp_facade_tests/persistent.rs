@@ -1,7 +1,8 @@
 //! Tests persistent collection results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn list_arc_keeps_shared_tail_and_iterator_alive() {
+#[test]
+fn list_arc_keeps_shared_tail_and_iterator_alive() {
     let first = unsafe { reml_box_i64(10) };
     let second = unsafe { reml_box_i64(20) };
     let left = unsafe { List_u002Epush_front(std::ptr::null_mut(), first) };
@@ -29,7 +30,8 @@ pub(super) fn list_arc_keeps_shared_tail_and_iterator_alive() {
     unsafe { dec_ref(iter) };
 }
 
-pub(super) fn map_arc_preserves_persistent_updates_and_lifetime_after_list_conversion() {
+#[test]
+fn map_arc_preserves_persistent_updates_and_lifetime_after_list_conversion() {
     let key_two = unsafe { reml_box_i64(2) };
     let value_two = unsafe { reml_box_i64(10) };
     let mut fields_two = [key_two, value_two];
@@ -107,7 +109,8 @@ pub(super) fn map_arc_preserves_persistent_updates_and_lifetime_after_list_conve
     unsafe { dec_ref(updated_list) };
 }
 
-pub(super) fn set_arc_preserves_value_equality_persistent_updates_and_deterministic_order() {
+#[test]
+fn set_arc_preserves_value_equality_persistent_updates_and_deterministic_order() {
     let two = unsafe { reml_box_i64(2) };
     let one = unsafe { reml_box_i64(1) };
     let mut original = Set_u002Eempty_set();
@@ -139,7 +142,8 @@ pub(super) fn set_arc_preserves_value_equality_persistent_updates_and_determinis
     unsafe { dec_ref(list) };
 }
 
-pub(super) fn p50_collections_eighth_preserves_stable_sort_zip_and_generic_map_ownership() {
+#[test]
+fn p50_collections_eighth_preserves_stable_sort_zip_and_generic_map_ownership() {
     unsafe fn integer_list(values: &[i64]) -> *mut c_void {
         let mut list = unsafe { List_u002Eempty() };
         for value in values {
@@ -306,7 +310,8 @@ pub(super) fn p50_collections_eighth_preserves_stable_sort_zip_and_generic_map_o
     }
 }
 
-pub(super) fn p50_collections_ninth_preserves_map_ref_set_value_equality_and_ownership() {
+#[test]
+fn p50_collections_ninth_preserves_map_ref_set_value_equality_and_ownership() {
     let empty = unsafe { Map_u002Eempty_map() };
     let key_two = unsafe { reml_box_i64(2) };
     let value_twenty = unsafe { reml_box_i64(20) };
@@ -346,7 +351,8 @@ pub(super) fn p50_collections_ninth_preserves_map_ref_set_value_equality_and_own
     }
 }
 
-pub(super) fn p50_collections_tenth_preserves_persistent_set_and_table_updates() {
+#[test]
+fn p50_collections_tenth_preserves_persistent_set_and_table_updates() {
     unsafe extern "C" {
         fn reml_option_payload(option: *mut c_void) -> *mut c_void;
     }
@@ -412,7 +418,8 @@ pub(super) fn p50_collections_tenth_preserves_persistent_set_and_table_updates()
     }
 }
 
-pub(super) fn p50_collections_eleventh_preserves_iter_order_and_ownership_in_buffer_from_iter() {
+#[test]
+fn p50_collections_eleventh_preserves_iter_order_and_ownership_in_buffer_from_iter() {
     use crate::buffer_abi::{
         reml_buffer_from_iter_checked_v1, reml_buffer_get_checked_v1, reml_buffer_len_checked_v1,
     };

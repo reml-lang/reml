@@ -1,7 +1,8 @@
 //! Tests manifest results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn manifest_load_validate_bridge_accepts_canonical_fixture() {
+#[test]
+fn manifest_load_validate_bridge_accepts_canonical_fixture() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let manifest_path =
         repo_root.join("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml");
@@ -37,8 +38,9 @@ pub(super) fn manifest_load_validate_bridge_accepts_canonical_fixture() {
         loaded_manifest
             .manifest_path()
             .map(|path| {
-                path.to_string_lossy()
-                    .ends_with("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml")
+                path.to_string_lossy().ends_with(
+                    "spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml",
+                )
             })
             .unwrap_or(false),
         "loaded manifest should preserve canonical fixture path"
@@ -51,7 +53,8 @@ pub(super) fn manifest_load_validate_bridge_accepts_canonical_fixture() {
     );
 }
 
-pub(super) fn manifest_validate_bridge_rejects_null_handle() {
+#[test]
+fn manifest_validate_bridge_rejects_null_handle() {
     let validated = unsafe { Manifest_u002Evalidate_manifest(std::ptr::null_mut()) };
     assert!(
         unsafe { reml_is_ctor_Err(validated) },
@@ -66,7 +69,8 @@ pub(super) fn manifest_validate_bridge_rejects_null_handle() {
     );
 }
 
-pub(super) fn manifest_declared_effects_bridge_accepts_sample_dsl() {
+#[test]
+fn manifest_declared_effects_bridge_accepts_sample_dsl() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let manifest_path =
         repo_root.join("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml");
@@ -94,7 +98,8 @@ pub(super) fn manifest_declared_effects_bridge_accepts_sample_dsl() {
         );
 }
 
-pub(super) fn manifest_update_signature_and_iter_dsl_bridge_preserve_fixed_lane() {
+#[test]
+fn manifest_update_signature_and_iter_dsl_bridge_preserve_fixed_lane() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let manifest_path =
         repo_root.join("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml");
@@ -165,7 +170,8 @@ pub(super) fn manifest_update_signature_and_iter_dsl_bridge_preserve_fixed_lane(
     );
 }
 
-pub(super) fn manifest_compiled_signature_constructor_survives_fixed_lane() {
+#[test]
+fn manifest_compiled_signature_constructor_survives_fixed_lane() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let manifest_path =
         repo_root.join("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml");
@@ -198,7 +204,8 @@ pub(super) fn manifest_compiled_signature_constructor_survives_fixed_lane() {
         );
 }
 
-pub(super) fn encode_manifest_second_direct_abi_updates_typed_snapshot() {
+#[test]
+fn encode_manifest_second_direct_abi_updates_typed_snapshot() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let manifest_path =
         repo_root.join("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml");
@@ -229,7 +236,8 @@ pub(super) fn encode_manifest_second_direct_abi_updates_typed_snapshot() {
     assert_eq!(stored["allows_effects"], serde_json::json!(["config"]));
 }
 
-pub(super) fn manifest_compiled_smoke_lane_survives_tuple_get_boundary() {
+#[test]
+fn manifest_compiled_smoke_lane_survives_tuple_get_boundary() {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let manifest_path =
         repo_root.join("spec/boundaries/cases/matrix/S1-1-B1_1-E06-dsl-export-manifest/reml.toml");

@@ -1,16 +1,15 @@
 //! Reads checked and legacy numeric iterators and builds result iterators for `std.math`.
+use super::collections_iter_owner::runtime_box_iter_values;
+#[cfg(feature = "numeric")]
+use super::collections_iter_owner::with_checked_iter_values;
 #[cfg(all(test, feature = "numeric"))]
 use super::collections_iter_owner::{legacy_list_iter_view, LegacyListIterView};
 #[cfg(feature = "numeric")]
-use super::collections_iter_owner::{runtime_box_iter_values, with_checked_iter_values};
-#[cfg(feature = "numeric")]
+use super::{abi, REML_TAG_RECORD, REML_TAG_STRING};
 use super::{
-    abi, reml_box_float, reml_field_access, reml_unbox_string, runtime_string_from_abi,
-    REML_TAG_RECORD, REML_TAG_STRING,
-};
-use super::{
-    reml_get_type_tag, reml_tuple_get, reml_unbox_float, runtime_iter_values_from_input,
-    REML_TAG_FLOAT, REML_TAG_TUPLE,
+    reml_box_float, reml_field_access, reml_get_type_tag, reml_tuple_get, reml_unbox_float,
+    reml_unbox_string, runtime_iter_values_from_input, runtime_string_from_abi, REML_TAG_FLOAT,
+    REML_TAG_TUPLE,
 };
 use std::ffi::c_void;
 
@@ -24,7 +23,6 @@ pub(super) unsafe fn runtime_collect_float_list(list_ptr: *mut c_void) -> Vec<f6
     values
 }
 
-#[cfg(feature = "numeric")]
 pub(super) fn runtime_box_float_iter(values: impl IntoIterator<Item = f64>) -> *mut c_void {
     let values = values
         .into_iter()
@@ -95,7 +93,6 @@ unsafe fn runtime_collect_float_pair_list(
     Ok(values)
 }
 
-#[cfg(feature = "numeric")]
 pub(super) unsafe fn runtime_collect_histogram_bucket_list(
     list_ptr: *mut c_void,
 ) -> Result<Vec<crate::numeric::HistogramBucket>, crate::numeric::StatisticsError> {
@@ -226,7 +223,6 @@ unsafe fn legacy_float_pair(
     }))
 }
 
-#[cfg(feature = "numeric")]
 unsafe fn legacy_histogram_bucket(
     bucket_value: *mut c_void,
 ) -> Result<crate::numeric::HistogramBucket, crate::numeric::StatisticsError> {

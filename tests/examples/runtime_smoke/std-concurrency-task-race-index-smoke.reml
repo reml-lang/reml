@@ -18,7 +18,7 @@ fn main() -> int {
         let slot = try Task.join_task(winner)
         Ok(if first == 0 && again == 0 then Slots.get(slot) else 2)
       }
-      | None -> Ok(3)
+      | .None -> Ok(3)
   })
   match outcome with
     | Ok(code) -> code

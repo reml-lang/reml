@@ -1,29 +1,19 @@
 module Examples.Practical.StdNet.TcpListenerClose
 
 // role: current practical representative for TcpListener.close
-use std as Core
 use std.net.socket.tcp as Tcp
 use std.net.socket.tcp.listener as TcpListener
 use std.net.url as Url
 
-fn parse_tcp_url(text: string) -> Result<Url, NetError> {
-  match Url.parse(text) with
-  | Ok(url) -> Ok(url)
-  | Err(_) -> Err({
-      kind: NetErrorKind.InvalidAddress,
-      message: "invalid address",
-      diagnostic_key: "net.address.invalid",
-      retryable: false,
-      url: None,
-    })
-}
-
-fn close_listener_once() -> Result<(), NetError> {  // effect {net}
-  let url = try parse_tcp_url("http://127.0.0.1:20005/");
+fn close_listener_once(url: Url) -> Result<(), NetError> {  // effect {net}
   let listener = try Tcp.listen(url);
   TcpListener.close(listener)
 }
 
-fn main() -> Result<(), NetError> {  // effect {net}
-  close_listener_once()
+fn main() -> Result<(), string> {  // effect {net}
+  match Url.parse("http://127.0.0.1:20005/") with
+  | Ok(url) -> match close_listener_once(url) with
+    | Ok(_) -> Ok(())
+    | Err(error) -> Err(error.diagnostic_key)
+  | Err(error) -> Err(error.diagnostic_key)
 }

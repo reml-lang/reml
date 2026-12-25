@@ -44,6 +44,3 @@ fn copy<T: Clone>(value: &T) -> T {
 fn rewind(input: &mut Input, start_input: Input) {
     *input = start_input;
 }
-
-#[cfg(test)]
-mod tests;

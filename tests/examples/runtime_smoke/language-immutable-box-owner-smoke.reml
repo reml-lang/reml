@@ -13,7 +13,8 @@ fn total(tree: Tree) -> int =
 
 fn main() -> int {
   let tree = immutable_value(Fork(Box.of(Leaf(20)), Box.of(Leaf(22))))
-  let items = immutable_value([Box.of(Leaf(20)), Box.of(Leaf(22))])
+  let boxes: List<Box<Tree>> = [Box.of(Leaf(20)), Box.of(Leaf(22))]
+  let items = immutable_value(boxes)
   let count = List.len(items)
   var sum = 0
   for item in items {

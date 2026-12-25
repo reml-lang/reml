@@ -172,10 +172,6 @@ if [[ "${SUITE}" == "spec_core" || "${SUITE}" == "practical" || "${SUITE}" == "p
   python3 "${ROOT}/dev/examples/run_phase4_suite.py" \
     --suite "${SUITE}" \
     --root "${ROOT}"
-  if [[ "${SUITE}" == "platform_layer" ]]; then
-    cargo test --manifest-path "${ROOT}/runtime/Cargo.toml" --test platform_layering_phase_f -- --nocapture
-    cargo test --manifest-path "${ROOT}/runtime/Cargo.toml" --test platform_layering_phase_h_e2e -- --nocapture
-  fi
   exit $?
 fi
 

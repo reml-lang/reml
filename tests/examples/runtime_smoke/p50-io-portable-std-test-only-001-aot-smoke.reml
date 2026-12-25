@@ -27,12 +27,12 @@ fn main() -> int !{io, io_blocking, write, audit} {
   let encoded_ok = match IO.writer_create(encoded_text) with
     | Err(_) -> false
     | Ok(writer) -> Result.is_ok(IO.encode_stream(writer, "Reml IO", IO.encode_options_default()))
-  if Result.is_ok(opened)
-    && Result.is_ok(created_file)
-    && Result.is_ok(audit)
-    && buffered_ok
-    && decoded_ok
-    && encoded_ok
+  if Result.is_ok(opened) &&
+    Result.is_ok(created_file) &&
+    Result.is_ok(audit) &&
+    buffered_ok &&
+    decoded_ok &&
+    encoded_ok
   then 0
   else 1
 }

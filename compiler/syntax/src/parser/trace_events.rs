@@ -132,7 +132,3 @@ impl ParserTraceEvent {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "trace_events_tests.rs"]
-mod tests;

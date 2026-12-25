@@ -136,7 +136,3 @@ pub extern "C" fn reml_parse_warn_confusable(value: *const reml_string_t) -> *mu
     }
     std::ptr::null_mut()
 }
-
-#[cfg(test)]
-#[path = "unicode_security_tests.rs"]
-mod tests;

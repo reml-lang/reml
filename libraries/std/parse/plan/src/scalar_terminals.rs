@@ -132,7 +132,3 @@ fn integer_range_failure(input: &str, start: usize, end: usize) -> Reply {
         end,
     )
 }
-
-#[cfg(test)]
-#[path = "scalar_terminals_tests.rs"]
-mod tests;

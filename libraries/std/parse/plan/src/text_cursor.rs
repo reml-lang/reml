@@ -178,7 +178,3 @@ fn scan_codepoints(input: &str, start: usize, count: u32) -> (usize, u32) {
     }
     (end, seen)
 }
-
-#[cfg(test)]
-#[path = "text_cursor_tests.rs"]
-mod tests;

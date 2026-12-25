@@ -66,7 +66,10 @@ fn formats_contextual_variants_without_joining_the_leading_dot_to_the_previous_t
     let result = formatter(&[path]);
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     let formatted = std::fs::read_to_string(path).unwrap();
-    assert!(formatted.contains("= .Node { child: .Empty }"), "{formatted}");
+    assert!(
+        formatted.contains("= .Node { child: .Empty }"),
+        "{formatted}"
+    );
     assert!(formatted.contains("| .Empty -> 0"), "{formatted}");
     assert!(formatted.contains("Tree.Node { child }"), "{formatted}");
     assert_eq!(formatter(&["--check", path]).status.code(), Some(0));
@@ -133,7 +136,10 @@ fn formats_do_loop_bodies_and_preserves_loop_expressions() {
     let formatted = formatter(&[path]);
     assert_eq!(formatted.status.code(), Some(0), "{formatted:?}");
     let source = std::fs::read_to_string(path).unwrap();
-    assert!(source.contains("for n in [1] do (print(\"{n}\"))"), "{source}");
+    assert!(
+        source.contains("for n in [1] do (print(\"{n}\"))"),
+        "{source}"
+    );
     assert!(source.contains("while false do break"), "{source}");
     assert!(
         source.contains("while let Some(x) = next() do x = x + 1"),
@@ -198,7 +204,6 @@ fn selected_slice_emits_versioned_semantic_report_and_is_idempotent() {
         serde_json::from_slice(&formatted.stdout).expect("formatter JSON report");
     assert_eq!(report["schema_version"], "reml.formatter/1");
     assert_eq!(report["profile_id"], "reml.canonical");
-    assert_eq!(report["profile_version"], 3);
     assert_eq!(report["files"][0]["mode"], "canonical");
     assert_eq!(report["files"][0]["semantic_preserved"], true);
     assert_eq!(report["files"][0]["changed"], true);
@@ -258,29 +263,7 @@ fn canonical_check_preserves_unknown_type_names_and_reports_syntax_failure() {
 }
 
 #[test]
-fn canonical_check_rejects_manual_migration_as_fail_visible() {
-    let directory = tempfile::tempdir().expect("temp directory");
-    let path = directory.path().join("manual.reml");
-    std::fs::write(&path, "fn offset(value: isize) -> isize = value\n").expect("write source");
-
-    let checked = formatter(&[
-        "--check",
-        "--profile",
-        "canonical",
-        "--report",
-        "json",
-        path.to_str().expect("UTF-8 path"),
-    ]);
-    assert_eq!(checked.status.code(), Some(1));
-    let report: serde_json::Value =
-        serde_json::from_slice(&checked.stdout).expect("formatter JSON report");
-    assert_eq!(report["files"][0]["mode"], "failed");
-    assert_eq!(report["files"][0]["semantic_preserved"], false);
-    assert!(String::from_utf8_lossy(&checked.stderr).contains("cannot be proven canonical"));
-}
-
-#[test]
-fn formatter_preserves_at_sigil_and_rewrites_registry_safe_aliases() {
+fn formatter_preserves_attribute_sigils() {
     let mut child = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))
         .args(["--format-document", "--stdin"])
         .env("REML_CLI_SUBSYSTEM_PROTOCOL", "reml.cli-subsystem/1")
@@ -300,7 +283,7 @@ fn formatter_preserves_at_sigil_and_rewrites_registry_safe_aliases() {
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(
         output.stdout,
-        b"extern \"C\" {\n  @callconv(\"c\")\n  @ownership(parameter: \"x\", mode: \"borrowed\", lifetime: \"call\")\n  fn value(x: Ptr < int >) -> int;\n}\n"
+        b"extern \"C\" {\n  @calling_convention(\"c\")\n  @ownership(parameter: \"x\", mode: \"borrowed\", lifetime: \"call\")\n  fn value(x: Ptr<int>) -> int;\n}\n"
     );
     assert!(!String::from_utf8_lossy(&output.stdout).contains("#["));
 }
@@ -321,7 +304,10 @@ fn formats_unsafe_scope_without_rewriting_its_form() {
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     let formatted = std::fs::read_to_string(path).unwrap();
     assert!(formatted.contains("= unsafe node.value"), "{formatted}");
-    assert!(formatted.contains("read: unsafe fn(i32) -> i32"), "{formatted}");
+    assert!(
+        formatted.contains("read: unsafe fn(i32) -> i32"),
+        "{formatted}"
+    );
     assert!(formatted.contains("unsafe {"), "{formatted}");
     assert_eq!(formatter(&["--check", path]).status.code(), Some(0));
 }

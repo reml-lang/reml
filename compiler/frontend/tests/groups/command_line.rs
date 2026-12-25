@@ -24,8 +24,6 @@ mod frontend_parse_driver_arguments;
 mod frontend_parse_driver_mode_cli;
 #[path = "../frontend_parser_output_cli.rs"]
 mod frontend_parser_output_cli;
-#[path = "../frontend_semantic_query_arguments.rs"]
-mod frontend_semantic_query_arguments;
 #[path = "../frontend_source_modules_cli.rs"]
 mod frontend_source_modules_cli;
 #[path = "../frontend_telemetry_output_cli.rs"]

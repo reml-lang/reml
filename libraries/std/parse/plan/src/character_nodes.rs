@@ -149,7 +149,3 @@ impl<H: CallbackHost> Evaluator<'_, H> {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "character_nodes_tests.rs"]
-mod tests;

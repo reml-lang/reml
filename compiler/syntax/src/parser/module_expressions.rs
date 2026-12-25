@@ -37,7 +37,3 @@ where
         .then_ignore(just(TokenKind::Semicolon).repeated())
         .map(ModuleItem::Expr)
 }
-
-#[cfg(test)]
-#[path = "module_expressions_tests.rs"]
-mod tests;

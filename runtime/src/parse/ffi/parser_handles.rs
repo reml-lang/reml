@@ -58,7 +58,3 @@ pub extern "C" fn reml_parse_parser_release(_parser: *mut reml_parse_parser_t) {
         release_owned_parser(_parser, handle);
     }
 }
-
-#[cfg(test)]
-#[path = "parser_handles_tests.rs"]
-mod tests;

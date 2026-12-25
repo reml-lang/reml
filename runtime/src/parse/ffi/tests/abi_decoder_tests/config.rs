@@ -1,7 +1,8 @@
 //! Tests configuration results, rejection, and ownership.
 use super::*;
 
-pub(super) fn run_config_builder_stores_limit_extension_in_shared_plan_budget() {
+#[test]
+fn run_config_builder_stores_limit_extension_in_shared_plan_budget() {
     let mut config = RunConfig::default();
     let value = unsafe { super::super::reml_box_i64(42) };
     super::super::apply_run_config_extension(&mut config, "limits.max_steps", value);
@@ -12,7 +13,8 @@ pub(super) fn run_config_builder_stores_limit_extension_in_shared_plan_budget() 
     unsafe { dec_ref(value) };
 }
 
-pub(super) fn run_config_builder_borrows_input_and_returns_independent_snapshot() {
+#[test]
+fn run_config_builder_borrows_input_and_returns_independent_snapshot() {
     let base = reml_parse_run_config_builder();
     assert!(!base.is_null());
     let with_extension = field_ptr(base, 1);

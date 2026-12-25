@@ -123,7 +123,3 @@ impl MemoMarkTrace<'_> {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "left_recursion_state_tests.rs"]
-mod tests;

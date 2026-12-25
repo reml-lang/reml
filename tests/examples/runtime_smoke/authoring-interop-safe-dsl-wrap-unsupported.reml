@@ -1,9 +1,0 @@
-module Runtime.Smoke.AuthoringInteropSafeDslWrapUnsupported
-
-use std.interop.c.dsl as ffi
-
-fn rejected(native_fn: FfiRawFn, options: FfiWrapSpec) -> Result<FfiWrappedFn, FfiError> !{ffi} {
-  ffi.wrap(native_fn, options)
-}
-
-fn main() -> int { 0 }

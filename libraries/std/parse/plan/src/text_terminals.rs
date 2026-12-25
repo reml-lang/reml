@@ -220,7 +220,3 @@ fn scan_case_folded_prefix(
     }
     (matched, end)
 }
-
-#[cfg(test)]
-#[path = "text_terminals_tests.rs"]
-mod tests;

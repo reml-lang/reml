@@ -16,7 +16,7 @@ fn representative(order: int, value: Key) -> int {
   let field = value.1
   let sign = match field.probe with
     | Some(probe) -> if 1.0 / probe < 0.0 then 2 else 1
-    | None -> 0
+    | .None -> 0
   order * 10 + sign
 }
 
@@ -65,10 +65,10 @@ fn table_nested(nan: float, other_nan: float) -> bool {
   let mapped = Table.freeze(table)
   let before = match Map.get(mapped, key(other_nan, 1)) with
     | Some(value) -> value == 9
-    | None -> false
+    | .None -> false
   let removed = match Table.remove(table, key(nan, 1)) with
     | Some(value) -> value == 9
-    | None -> false
+    | .None -> false
   before && removed && !Map.contains_key(Table.freeze(table), key(other_nan, 1))
 }
 

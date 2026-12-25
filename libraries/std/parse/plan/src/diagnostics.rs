@@ -288,7 +288,3 @@ fn diagnostic_line(diagnostic: &PlanDiagnostic) -> String {
     append_context(&mut line, &diagnostic.context);
     line
 }
-
-#[cfg(test)]
-#[path = "diagnostics_tests.rs"]
-mod tests;

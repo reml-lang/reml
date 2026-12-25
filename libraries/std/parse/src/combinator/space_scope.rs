@@ -22,6 +22,3 @@ fn install(slot: &mut Option<Parser<()>>, space: &Parser<()>) -> Option<Parser<(
 fn restore(slot: &mut Option<Parser<()>>, previous: Option<Parser<()>>) {
     *slot = previous;
 }
-
-#[cfg(test)]
-mod tests;

@@ -49,6 +49,3 @@ fn ternaries<T: Clone + Send + Sync + 'static>(
         ops.to_vec()
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -1,0 +1,15 @@
+module Runtime.Smoke.JsonStringify
+use std.encode.json as JsonCodec
+
+fn main() -> int {
+  let none_text = JsonCodec.stringify(None)
+  let limits = { max_depth: 32, max_input_bytes: 4096 }
+  match JsonCodec.parse("[2,1]", limits) with
+  | Err(_) -> 2
+  | Ok(value) -> {
+      let some_text = JsonCodec.stringify(Some(value))
+      let _ = println(none_text)
+      let _ = println(some_text)
+      if none_text == "null" && some_text == "[2,1]" then 0 else 3
+    }
+}

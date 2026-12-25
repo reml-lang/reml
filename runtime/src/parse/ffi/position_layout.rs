@@ -173,6 +173,3 @@ fn profile_has_token(profile: &combinator::LayoutProfile, text: &str) -> bool {
         ]
         .contains(&text)
 }
-#[cfg(test)]
-#[path = "position_layout_tests.rs"]
-mod tests;

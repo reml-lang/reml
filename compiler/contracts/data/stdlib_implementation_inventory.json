@@ -41,9 +41,9 @@
     "backendCustomLlvm": 258,
     "backendUnclassified": 32,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 829,
-    "runtimeNativeCObserved": 102,
-    "runtimeNativeHeaderObserved": 94,
+    "runtimeRustObserved": 804,
+    "runtimeNativeCObserved": 125,
+    "runtimeNativeHeaderObserved": 97,
     "findings": 32
   },
   "entries": [
@@ -36404,18 +36404,20 @@
           "reml_std_collections_array_map_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/array_abi.rs"
-          ]
+          "status": "missing_expected",
+          "evidence": []
         },
         "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/array.c"
+          ]
         },
         "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
+          "status": "observed",
+          "evidence": [
+            "runtime/native/include/reml_runtime.h"
+          ]
         }
       }
     },
@@ -38680,14 +38682,14 @@
           "List_u002Ehead"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/collections_list_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_collections_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -38758,14 +38760,14 @@
           "std_u002Ecollections_u002Elist_u002Eis_empty"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/collections_list_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_collections_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -38838,14 +38840,13 @@
           "reml_std_collections_list_len"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/collections_list_abi.rs"
-          ]
+          "status": "missing_expected",
+          "evidence": []
         },
         "nativeC": {
           "status": "observed",
           "evidence": [
+            "runtime/native/src/std_collections_exports.c",
             "runtime/native/src/std_collections_iter_exports.c",
             "runtime/native/src/std_interop_c_dsl_exports.c"
           ]
@@ -38880,14 +38881,14 @@
           "std_u002Ecollections_u002Elist_u002Elength"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/collections_list_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_collections_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -39001,18 +39002,20 @@
           "std_u002Ecollections_u002Elist_u002Epop_front"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/collections_list_abi.rs"
-          ]
+          "status": "missing_expected",
+          "evidence": []
         },
         "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_collections_exports.c"
+          ]
         },
         "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
+          "status": "observed",
+          "evidence": [
+            "runtime/native/include/reml_runtime.h"
+          ]
         }
       }
     },
@@ -39124,18 +39127,20 @@
           "List_u002Erange"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/collections_list_abi.rs"
-          ]
+          "status": "missing_expected",
+          "evidence": []
         },
         "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_collections_exports.c"
+          ]
         },
         "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
+          "status": "observed",
+          "evidence": [
+            "runtime/native/include/reml_runtime.h"
+          ]
         }
       }
     },
@@ -39241,14 +39246,13 @@
           "reml_std_collections_list_singleton"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/collections_list_abi.rs"
-          ]
+          "status": "missing_expected",
+          "evidence": []
         },
         "nativeC": {
           "status": "observed",
           "evidence": [
+            "runtime/native/src/std_collections_exports.c",
             "runtime/native/src/std_collections_iter_exports.c"
           ]
         },
@@ -41727,14 +41731,14 @@
           "reml_std_concurrency_atomic_compare_exchange"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/concurrency_atomic_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_concurrency_atomic_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "observed",
@@ -41768,14 +41772,14 @@
           "reml_std_concurrency_atomic_load"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/concurrency_atomic_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_concurrency_atomic_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "observed",
@@ -48918,14 +48922,14 @@
           "reml_std_errors_ensure_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -48958,14 +48962,14 @@
           "reml_std_errors_ensure_not_null_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -48998,14 +49002,14 @@
           "reml_std_errors_option_and_then_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49038,14 +49042,14 @@
           "reml_std_errors_option_map_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49078,14 +49082,14 @@
           "reml_std_errors_option_none_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49118,14 +49122,14 @@
           "reml_std_errors_option_ok_or_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49158,14 +49162,14 @@
           "reml_std_errors_option_some_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49198,14 +49202,14 @@
           "reml_std_errors_result_and_then_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49238,14 +49242,14 @@
           "reml_std_errors_result_err_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49278,14 +49282,14 @@
           "reml_std_errors_result_is_err_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49318,14 +49322,14 @@
           "reml_std_errors_result_is_ok_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49358,14 +49362,14 @@
           "reml_std_errors_result_map_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49398,14 +49402,14 @@
           "reml_std_errors_result_map_error_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49438,14 +49442,14 @@
           "reml_std_errors_result_ok_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -49478,14 +49482,14 @@
           "reml_std_errors_result_unwrap_or_v1"
         ],
         "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/errors_adt_abi.rs"
-          ]
-        },
-        "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_errors_adt_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",

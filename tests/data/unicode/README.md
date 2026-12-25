@@ -23,6 +23,6 @@
 ```sh
 (cd tests/data/unicode && shasum -a 256 -c SHA256SUMS)
 cargo test --locked --manifest-path runtime/Cargo.toml --features unicode_full \
-  --test grapheme_conformance --test normalization_conformance \
-  --test unicode_case_width --test unicode_width_mapping
+  --test api -- grapheme_conformance:: normalization_conformance:: \
+  unicode_case_width:: unicode_width_mapping::
 ```

@@ -106,7 +106,3 @@ pub(super) fn committed(start: usize) -> Reply {
     reply.committed = true;
     reply
 }
-
-#[cfg(test)]
-#[path = "backtracking_tests.rs"]
-mod tests;

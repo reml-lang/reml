@@ -1,0 +1,21 @@
+module Runtime.Smoke.DiagnosticBuilderBindings
+
+use std.errors.diagnostic as Diag
+use std.parse.span as Span
+
+// Every setter consumes the builder, so each binding must release nothing.
+fn build(classified: bool) -> string {
+  let base = Diag.builder("mismatch")
+  let coded = Diag.with_code(base, "app.config")
+  let hinted = Diag.add_hint(coded, "check the file")
+  let severe = Diag.with_severity(hinted, Severity.Warning)
+  let located = Diag.with_span(severe, Span.empty())
+  let finished =
+    if classified { Diag.finish(Diag.with_domain(located, DiagnosticDomain.Config)) }
+    else { Diag.finish(located) }
+  finished.message
+}
+
+fn main() -> int {
+  if build(true) == "mismatch" && build(false) == "mismatch" then 0 else 1
+}

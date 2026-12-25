@@ -1,7 +1,0 @@
-module Runtime.Smoke.StdCanonicalParseGeneratedPrintlnOnly
-
-fn main() -> int {
-  let _ = println("[std-canonical-parse-generated-println-only] start")
-  let _ = println("[std-canonical-parse-generated-println-only] end")
-  0
-}

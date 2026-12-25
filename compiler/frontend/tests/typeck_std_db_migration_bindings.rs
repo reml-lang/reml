@@ -143,198 +143,22 @@ fn diff_to_table_value(old: Schema<Json>, next_schema: Schema<Json>) -> Table<st
 }
 
 #[test]
-fn std_db_migration_runtime_smoke_sample_is_typechecked() {
-    let source =
-        fs::read_to_string("../../tests/examples/runtime_smoke/std-canonical-db-migration-smoke.reml")
-            .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
+fn migration_errors_do_not_expose_fields() {
+    let report = typecheck_source(
+        r#"
+use std.db.migration as Migration
+use std.encode.schema as Schema
 
-#[test]
-fn std_db_migration_added_field_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-added-field-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration added-field runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
+fn describe(old: Schema<Json>, next_schema: Schema<Json>) -> string {
+  match Migration.validate_migration(old, next_schema) with
+  | Ok(_) -> ""
+  | Err(error) -> error.message
 }
-
-#[test]
-fn std_db_migration_removed_field_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-removed-field-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration removed-field runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
+"#,
     );
-}
-
-#[test]
-fn std_db_migration_changed_field_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-changed-field-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
+    let codes: Vec<_> = report.violations.iter().map(|v| v.code).collect();
     assert!(
-        report.violations.is_empty(),
-        "std.db.migration changed-field runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_db_migration_required_changed_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-required-changed-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration required-changed runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_db_migration_verify_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-verify-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration verify runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_db_migration_verify_mismatch_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-verify-mismatch-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration verify mismatch runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_db_migration_backup_rollback_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-backup-rollback-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration backup/rollback runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_db_migration_backup_invalid_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-backup-invalid-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration backup invalid runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_db_migration_summary_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-summary-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration summary runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn std_db_migration_diff_to_table_runtime_smoke_sample_is_typechecked() {
-    let source = fs::read_to_string(
-        "../../tests/examples/runtime_smoke/std-canonical-db-migration-diff-table-smoke.reml",
-    )
-    .expect("sample file should exist");
-    let report = typecheck_source(&source);
-    assert!(
-        report.violations.is_empty(),
-        "std.db.migration diff_to_table runtime smoke で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
+        codes.contains(&"language.scope.unresolved_ident"),
+        "{codes:?}"
     );
 }

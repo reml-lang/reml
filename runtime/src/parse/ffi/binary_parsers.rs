@@ -269,7 +269,3 @@ unsafe fn choice_from_array(
 #[cfg(test)]
 #[path = "choice_parsers_tests.rs"]
 mod choice_tests;
-
-#[cfg(test)]
-#[path = "binary_parsers_tests.rs"]
-mod tests;

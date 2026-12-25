@@ -20,11 +20,11 @@ fn main() -> int {
               | Err(error) ->
                   match error.kind with
                   | PathErrorKind.Empty ->
-                      if value == "/srv/app/cache"
-                         && joined_value == "/srv/cache"
-                         && rendered == "a\\c"
-                         && Path.is_absolute_str("C:\\Windows", windows)
-                         && error.path == None
+                      if value == "/srv/app/cache" &&
+                         joined_value == "/srv/cache" &&
+                         rendered == "a\\c" &&
+                         Path.is_absolute_str("C:\\Windows", windows) &&
+                         error.path == None
                       then 0 else 1
                   | _ -> 2
               | Ok(_) -> 3

@@ -128,10 +128,3 @@ pub extern "C" fn reml_parse_span_new(
 pub extern "C" fn reml_parse_span_empty() -> *mut c_void {
     make_span(0, 1, 1, 0, 1, 1)
 }
-
-#[cfg(test)]
-#[path = "span_entry_tests.rs"]
-mod entry_tests;
-#[cfg(test)]
-#[path = "span_codec_tests.rs"]
-mod tests;

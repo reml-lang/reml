@@ -19,5 +19,5 @@ Separate tests check the CLI exit status and standard output and the range of te
 
 ```sh
 cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test command_line formatter_cli_contract::
-cargo test --locked --manifest-path tools/lsp/Cargo.toml --test lsp_formatting
+cargo test --locked --manifest-path tools/lsp/Cargo.toml formatting
 ```

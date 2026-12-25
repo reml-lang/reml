@@ -2083,7 +2083,7 @@ static void* reml_io_bytes_view(void* value, reml_string_t* bytes, char** storag
             return NULL;
         }
     }
-    return reml_io_error_result("io.invalid_input", "write expects valid Bytes");
+    return reml_io_error_result("io.invalid_input", "expected valid Bytes");
 }
 
 typedef enum {
@@ -3095,9 +3095,16 @@ REML_WEAK void* reml_std_io_stream_read_exact_v1(
         if (result != NULL) dec_ref(result);
         return reml_io_error_result("io.invalid_input", "Reader.read_exact returned a malformed Result");
     }
-    void* bytes = reml_ctor_payload_Ok(result);
-    if (bytes == NULL || reml_get_type_tag(bytes) != REML_TAG_STRING ||
-        reml_unbox_string(bytes).length != size) {
+    /* A user Reader may return Bytes as an array of octets, as Text.utf8.encode does. */
+    reml_string_t bytes;
+    char* storage = NULL;
+    void* failure = reml_io_bytes_view(reml_ctor_payload_Ok(result), &bytes, &storage);
+    if (storage != NULL) mem_free(storage);
+    if (failure != NULL) {
+        dec_ref(result);
+        return failure;
+    }
+    if (bytes.length != size) {
         dec_ref(result);
         return reml_io_error_result("io.invalid_input", "Reader.read_exact returned the wrong byte count");
     }
@@ -3741,15 +3748,14 @@ REML_WEAK void* reml_std_io_stream_open_writer(void* path, void* options) {
 }
 
 REML_WEAK void* reml_std_io_write_bytes(void* path, void* bytes, void* options) {
-    if (bytes == NULL || reml_get_type_tag(bytes) != REML_TAG_STRING) {
-        return reml_io_file_error_result("io.invalid_input", "Write", path, "write_bytes expects Bytes");
-    }
-    reml_string_t input = reml_unbox_string(bytes);
-    if (input.length < 0 || (input.length > 0 && input.data == NULL)) {
-        return reml_io_file_error_result("io.invalid_input", "Write", path, "write_bytes received invalid Bytes");
-    }
+    /* Bytes is a string payload or an array of octets; the array form is copied into storage. */
+    reml_string_t input;
+    char* storage = NULL;
+    void* failure = reml_io_bytes_view(bytes, &input, &storage);
+    if (failure != NULL) return failure;
     void* open_result = reml_io_create_direct(path, options);
     if (open_result == NULL || !reml_is_ctor_Ok(open_result)) {
+        if (storage != NULL) mem_free(storage);
         return open_result == NULL
             ? reml_io_error_result("io.invalid_input", "write_bytes open returned null")
             : open_result;
@@ -3759,6 +3765,7 @@ REML_WEAK void* reml_std_io_write_bytes(void* path, void* bytes, void* options) 
     reml_io_file_t* output = reml_io_file_payload(owner_ptr, &borrowed);
     if (output == NULL) {
         if (owner_ptr != NULL) dec_ref(owner_ptr);
+        if (storage != NULL) mem_free(storage);
         return reml_io_error_result("io.invalid_input", "write_bytes received a closed File");
     }
     size_t offset = 0U;
@@ -3771,6 +3778,7 @@ REML_WEAK void* reml_std_io_write_bytes(void* path, void* bytes, void* options) 
         }
         offset += count;
     }
+    if (storage != NULL) mem_free(storage);
     int flush_errno = 0;
     if (offset == (size_t)input.length && reml_io_file_flush(output) != 0) {
         flush_errno = errno;

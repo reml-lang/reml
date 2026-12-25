@@ -5,13 +5,12 @@ version = "0.0.0"
 edition = "2021"
 publish = false
 # 統合試験は下の [[test]] だけを実行する。新しいファイルは tests/groups/ に加える。
-# 単独で残すのは、スナップショット名がファイル名に依存する試験と、まだコンパイルできない試験。
+# 単独で残すのは、スナップショット名がファイル名に依存する試験や、実行ファイルを分ける試験。
 autotests = false
 
 [lib]
 name = "reml_frontend"
 path = "src/lib.rs"
-doctest = false
 
 [[bin]]
 name = "reml_frontend"
@@ -54,16 +53,8 @@ name = "cli"
 path = "tests/cli.rs"
 
 [[test]]
-name = "config_cli_lsp_regression"
-path = "tests/config_cli_lsp_regression.rs"
-
-[[test]]
 name = "dsl_export_descriptor_contract"
 path = "tests/dsl_export_descriptor_contract.rs"
-
-[[test]]
-name = "e2e_algebraic_effects"
-path = "tests/e2e_algebraic_effects.rs"
 
 [[test]]
 name = "inline_asm_parser"

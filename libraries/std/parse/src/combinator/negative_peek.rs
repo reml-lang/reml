@@ -55,6 +55,3 @@ fn denied(position: InputPosition) -> ParseError {
 fn irreversible(consumed: bool, committed: bool) -> bool {
     consumed || committed
 }
-
-#[cfg(test)]
-mod tests;

@@ -351,7 +351,3 @@ fn collect_rule_first(
         _ => *unknown = true,
     }
 }
-
-#[cfg(test)]
-#[path = "rule_analysis_tests.rs"]
-mod tests;

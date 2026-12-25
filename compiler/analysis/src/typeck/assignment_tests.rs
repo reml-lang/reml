@@ -1,23 +1,38 @@
 #[test]
-fn array_elements_do_not_become_assignable_through_mutable_bindings() {
+fn only_local_mutable_fixed_arrays_accept_element_assignment() {
     use crate::parser::ParserDriver;
     use crate::typeck::{TypecheckConfig, TypecheckDriver};
 
-    for declaration in ["let", "var"] {
-        let source = format!("fn probe() {{ {declaration} xs = [1, 2]; xs[0] = 9; () }}");
+    for (body, code) in [
+        ("var xs = [1, 2]; xs[0] = 9;", None),
+        ("var xs = [1.0, 2.0]; xs[1] = 9.0;", None),
+        ("var xs = [[1, 2], [3, 4]]; xs[1][0] = 9;", None),
+        (
+            "let xs = [1, 2]; xs[0] = 9;",
+            Some("language.collection.immutable_assignment"),
+        ),
+        (
+            "let xs = [[1, 2], [3, 4]]; xs[1][0] = 9;",
+            Some("language.collection.immutable_assignment"),
+        ),
+        (
+            "var xs = [\"a\", \"b\"]; xs[0] = \"c\";",
+            Some("language.collection.immutable_assignment"),
+        ),
+        (
+            "var xs = [1, 2]; xs[2] = 9;",
+            Some("language.collection.index_out_of_bounds"),
+        ),
+        ("var xs = [1, 2]; xs[0] = true;", Some("type.mismatch")),
+    ] {
+        let source = format!("fn probe() {{ {body} () }}");
         let result = ParserDriver::parse(&source);
         assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
         let report =
             TypecheckDriver::infer_module(result.value.as_ref(), &TypecheckConfig::default());
-        assert!(!report.can_publish_mir());
-        assert!(
-            report
-                .violations
-                .iter()
-                .any(|violation| { violation.code == "language.collection.immutable_assignment" }),
-            "{source}: {:?}",
-            report.violations
-        );
+        let codes: Vec<_> = report.violations.iter().map(|item| item.code).collect();
+        assert_eq!(codes, Vec::from_iter(code), "{source}");
+        assert_eq!(report.can_publish_mir(), code.is_none(), "{source}");
     }
 }
 
@@ -41,16 +56,32 @@ fn mutable_storage_uses_the_receiver_type_instead_of_binding_mutability() {
         }",
     );
     assert!(accepted.can_publish_mir(), "{:?}", accepted.violations);
-    for source in [
-        "fn probe() { let slot = Slot(1); slot.value = true; () }",
-        "fn probe() { let buffer = Buffer([1]); buffer[0] = true; () }",
-        "fn probe() { var record = { value: 1 }; record.value = 42; () }",
-        "fn probe(slot: Slot<string>) -> string = slot.value",
-        "fn probe(buffer: Buffer<int>) { buffer[false] = 42; () }",
+    for (source, code) in [
+        (
+            "fn probe() { let slot = Slot(1); slot.value = true; () }",
+            "type.mismatch",
+        ),
+        (
+            "fn probe() { let buffer = Buffer([1]); buffer[0] = true; () }",
+            "type.mismatch",
+        ),
+        (
+            "fn probe() { var record = { value: 1 }; record.value = 42; () }",
+            "language.record.immutable_assignment",
+        ),
+        (
+            "fn probe(slot: Slot<string>) -> string = slot.value",
+            "typeclass.obligation.missing",
+        ),
+        (
+            "fn probe(buffer: Buffer<int>) { buffer[false] = 42; () }",
+            "type.mismatch",
+        ),
     ] {
         let rejected = report(source);
+        assert!(!rejected.can_publish_mir(), "{source}");
         assert!(
-            !rejected.can_publish_mir(),
+            rejected.violations.iter().any(|item| item.code == code),
             "{source}: {:?}",
             rejected.violations
         );
@@ -156,7 +187,7 @@ fn snapshots_require_structurally_immutable_values() {
     };
     let accepted = report(
         "type Chain<T> = Link(T, Chain<T>) | End
-         fn freeze<T>(slot: &Slot<T>) -> T where T: Immutable = std.collections.slot.freeze(slot)
+         fn freeze<T>(slot: &Slot<T>) -> T where T: Immutable, T: Shareable = std.collections.slot.freeze(slot)
          fn tree(slot: &Slot<Chain<string>>) -> Chain<string> = freeze(slot)
          fn record(buffer: &Buffer<{ name: string }>) -> List<{ name: string }> =
            std.collections.buffer.freeze(buffer)
@@ -178,10 +209,6 @@ fn snapshots_require_structurally_immutable_values() {
         ),
         (
             "fn freeze<T>(slot: &Slot<T>) -> T = std.collections.slot.freeze(slot)",
-            "typeclass.obligation.missing",
-        ),
-        (
-            "fn freeze(slot: &Slot<bytes>) -> bytes = std.collections.slot.freeze(slot)",
             "typeclass.obligation.missing",
         ),
         (

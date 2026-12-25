@@ -59,7 +59,3 @@ where
     .boxed();
     build_statement_block(stmt, source)
 }
-
-#[cfg(test)]
-#[path = "function_bodies_tests.rs"]
-mod tests;

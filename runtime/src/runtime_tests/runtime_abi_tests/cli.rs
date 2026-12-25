@@ -1,7 +1,8 @@
 //! Tests CLI results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn std_system_flags_bridge_supports_compiled_parse_flags_smoke() {
+#[test]
+fn std_system_flags_bridge_supports_compiled_parse_flags_smoke() {
     let builder = unsafe { Flags_u002Ebuilder() };
     let builder = unsafe {
         CliBuilder_u002Eflag(
@@ -67,7 +68,8 @@ pub(super) fn std_system_flags_bridge_supports_compiled_parse_flags_smoke() {
     assert_eq!(input, "input.reml");
 }
 
-pub(super) fn std_system_flags_bridge_supports_compiled_command_smoke() {
+#[test]
+fn std_system_flags_bridge_supports_compiled_command_smoke() {
     let child = unsafe { Flags_u002Ebuilder() };
     let child = unsafe {
         CliBuilder_u002Earg(
@@ -149,7 +151,8 @@ pub(super) fn std_system_flags_bridge_supports_compiled_command_smoke() {
     assert_eq!(output, "out.reml");
 }
 
-pub(super) fn std_system_flags_bridge_supports_compiled_validate_smoke() {
+#[test]
+fn std_system_flags_bridge_supports_compiled_validate_smoke() {
     let parse = unsafe { Flags_u002Ebuilder() };
     let parse = unsafe {
         CliBuilder_u002Earg(

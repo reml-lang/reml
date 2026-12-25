@@ -1,7 +1,8 @@
 //! Tests iterator results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn iter_facade_exports_cover_direct_transform_ops() {
+#[test]
+fn iter_facade_exports_cover_direct_transform_ops() {
     let mut list = unsafe { List_u002Eempty() };
     list = unsafe { List_u002Epush_back(list, reml_box_i64(1)) };
     list = unsafe { List_u002Epush_back(list, reml_box_i64(2)) };
@@ -33,7 +34,8 @@ pub(super) fn iter_facade_exports_cover_direct_transform_ops() {
     );
 }
 
-pub(super) fn p50_iter_flat_map_calls_once_per_outer_element_and_transfers_inner_owner() {
+#[test]
+fn p50_iter_flat_map_calls_once_per_outer_element_and_transfers_inner_owner() {
     let outer_values = vec![unsafe { reml_box_i64(1) }, unsafe { reml_box_i64(2) }];
     let outer = runtime_box_iter_values_owned(outer_values);
     let closure =
@@ -58,7 +60,8 @@ pub(super) fn p50_iter_flat_map_calls_once_per_outer_element_and_transfers_inner
     }
 }
 
-pub(super) fn p50_try_fold_keeps_generic_state_and_short_circuits_on_first_error() {
+#[test]
+fn p50_try_fold_keeps_generic_state_and_short_circuits_on_first_error() {
     let closure =
         unsafe { reml_closure_new(std::ptr::null_mut(), p50_try_fold_callback as *mut c_void) };
     let init = unsafe { reml_box_i64(10) };

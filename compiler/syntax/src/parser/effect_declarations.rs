@@ -121,7 +121,3 @@ fn attach_effect_attributes((attrs, mut effect): (Vec<Attribute>, EffectDecl)) -
     effect.attrs = attrs;
     effect
 }
-
-#[cfg(test)]
-#[path = "effect_declarations_tests.rs"]
-mod tests;

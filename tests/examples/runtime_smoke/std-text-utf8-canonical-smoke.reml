@@ -16,7 +16,7 @@ fn strict_failure(encoded: bytes) -> bool =
       match error.offset with
         | Some(position) -> error.kind == UnicodeErrorKind.InvalidUtf8 &&
           position == 1 && error.phase == "std.text.utf8.decode"
-        | None -> false
+        | .None -> false
     }
     | Ok(_) -> false
 

@@ -2,18 +2,19 @@ module Examples.Practical.StdIo.TextEncode
 
 // role: text stream encode practical representative for std.io writer_create/encode_options_default/encode_stream
 use std.io as IO
+use std.errors.result as Errors
 
-fn create_writer(path: string) -> Result<Writer, IoError> !{io, io_blocking} {
+fn create_writer(path: string) -> Result<Writer, IoError> !{io, io_blocking, write} {
   IO.writer_create(path)
 }
 
-fn encode_text(path: string) -> Result<int, Diagnostic> !{io, io_blocking} {
-  let writer: Writer = try create_writer(path)
+fn encode_text(path: string) -> Result<int, string> !{io, io_blocking, write} {
+  let writer: Writer = try Errors.map_error(create_writer(path), |failure| failure.message)
   let options: TextEncodeOptions = IO.encode_options_default()
-  IO.encode_stream(writer, "Reml", options)
+  Errors.map_error(IO.encode_stream(writer, "Reml", options), |failure| failure.message)
 }
 
-fn main() -> int !{io, io_blocking} {
+fn main() -> int !{io, io_blocking, write} {
   let path = "reports/build-artifacts/stdlib-rebuild-pipeline/core-io-text-encode/runtime-fixture/output.txt"
   let _encoded = encode_text(path)
   0

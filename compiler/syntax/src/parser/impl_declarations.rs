@@ -244,7 +244,3 @@ fn attach_impl_attributes((attrs, mut decl): (Vec<Attribute>, Decl)) -> Decl {
     }
     decl
 }
-
-#[cfg(test)]
-#[path = "impl_declarations_tests.rs"]
-mod tests;

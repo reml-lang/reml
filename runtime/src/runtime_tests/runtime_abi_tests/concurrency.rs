@@ -1,7 +1,8 @@
 //! Tests concurrency results, rejection behavior, and ownership.
 use super::*;
 
-pub(super) fn p50_atomic_and_bounded_channel_preserve_ownership_and_state() {
+#[test]
+fn p50_atomic_and_bounded_channel_preserve_ownership_and_state() {
     unsafe {
         let relaxed = reml_adt_new(0, std::ptr::null_mut());
         let acquire = reml_adt_new(1, std::ptr::null_mut());
@@ -104,7 +105,8 @@ pub(super) fn p50_atomic_and_bounded_channel_preserve_ownership_and_state() {
     }
 }
 
-pub(super) fn p50_try_channel_and_stream_preserve_the_ownership_graph() {
+#[test]
+fn p50_try_channel_and_stream_preserve_the_ownership_graph() {
     unsafe extern "C" {
         fn reml_closure_new(env: *mut c_void, code_ptr: *mut c_void) -> *mut c_void;
     }
@@ -188,7 +190,8 @@ pub(super) fn p50_try_channel_and_stream_preserve_the_ownership_graph() {
     }
 }
 
-pub(super) fn p50_resource_helpers_and_finite_batch_streams_execute() {
+#[test]
+fn p50_resource_helpers_and_finite_batch_streams_execute() {
     unsafe {
         let memory_result = super::super::reml_std_concurrency_resource_memory_limit_mebibytes(2);
         let memory = decode_ok_payload(memory_result);
@@ -260,7 +263,8 @@ pub(super) fn p50_resource_helpers_and_finite_batch_streams_execute() {
     }
 }
 
-pub(super) fn p50_stream_projection_policy_preserves_task_ownership() {
+#[test]
+fn p50_stream_projection_policy_preserves_task_ownership() {
     unsafe extern "C" {
         fn reml_closure_new(env: *mut c_void, code_ptr: *mut c_void) -> *mut c_void;
     }
@@ -351,7 +355,8 @@ pub(super) fn p50_stream_projection_policy_preserves_task_ownership() {
     }
 }
 
-pub(super) fn p50_stream_next_pipeline_and_sync_guards_execute() {
+#[test]
+fn p50_stream_next_pipeline_and_sync_guards_execute() {
     static ONCE_CALLS: super::super::AtomicUsize = super::super::AtomicUsize::new(0);
     unsafe extern "C" {
         fn reml_closure_new(env: *mut c_void, code_ptr: *mut c_void) -> *mut c_void;
@@ -464,7 +469,8 @@ pub(super) fn p50_stream_next_pipeline_and_sync_guards_execute() {
     }
 }
 
-pub(super) fn p50_sync_producers_and_task_controls_execute() {
+#[test]
+fn p50_sync_producers_and_task_controls_execute() {
     unsafe extern "C" {
         fn reml_closure_new(env: *mut c_void, code_ptr: *mut c_void) -> *mut c_void;
     }
@@ -617,7 +623,8 @@ pub(super) fn p50_sync_producers_and_task_controls_execute() {
     }
 }
 
-pub(super) fn p50_resource_values_validate_ranges_and_retain_nested_owners() {
+#[test]
+fn p50_resource_values_validate_ranges_and_retain_nested_owners() {
     unsafe {
         let cores = super::super::reml_std_concurrency_resource_cpu_quota_cores(2);
         let quota = decode_ok_payload(cores);
@@ -661,7 +668,8 @@ pub(super) fn p50_resource_values_validate_ranges_and_retain_nested_owners() {
     }
 }
 
-pub(super) fn std_concurrency_stream_bridge_fails_closed_until_state_owner_is_connected() {
+#[test]
+fn std_concurrency_stream_bridge_fails_closed_until_state_owner_is_connected() {
     let list = super::super::reml_runtime_list_range(0, 3);
     assert!(!list.is_null(), "List.range should produce a handle");
 
@@ -696,7 +704,8 @@ pub(super) fn std_concurrency_stream_bridge_fails_closed_until_state_owner_is_co
     );
 }
 
-pub(super) fn std_concurrency_future_ffi_fails_closed_instead_of_dropping_mapper() {
+#[test]
+fn std_concurrency_future_ffi_fails_closed_instead_of_dropping_mapper() {
     let duration = unsafe { reml_box_i64(1) };
     let sleep = super::super::reml_runtime_task_sleep_async(duration);
     assert!(

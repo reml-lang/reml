@@ -98,6 +98,3 @@ fn ternary<T: Clone + Send + Sync + 'static>(ops: &[TernaryOp<T>]) -> ExprOpLeve
         ternary: ops.to_vec(),
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -2,23 +2,23 @@ module Runtime.Smoke.AuthoringSystemFifthTypesAot
 
 use std.system.runtime as Runtime
 
-fn copy_contract(value: CapabilityRequirementSet) -> CapabilityRequirementSet { let copied = value copied }
-fn copy_requirement(value: CapabilityRequirement) -> CapabilityRequirement { let copied = value copied }
-fn copy_platform(value: PlatformInfo) -> PlatformInfo { let copied = value copied }
-fn copy_plugin_error(value: PluginInvokeError) -> PluginInvokeError { let copied = value copied }
-fn copy_descriptor(value: RuntimeBridgeDescriptor) -> RuntimeBridgeDescriptor { let copied = value copied }
-fn copy_bridge_error(value: RuntimeBridgeError) -> RuntimeBridgeError { let copied = value copied }
-fn copy_handle(value: RuntimeBridgeHandle) -> RuntimeBridgeHandle { let copied = value copied }
-fn copy_audit(value: RuntimeBridgeAuditSpec) -> RuntimeBridgeAuditSpec { let copied = value copied }
+fn copy_contract(value: CapabilityRequirementSet) -> CapabilityRequirementSet { let copied = value; copied }
+fn copy_requirement(value: CapabilityRequirement) -> CapabilityRequirement { let copied = value; copied }
+fn copy_platform(value: PlatformInfo) -> PlatformInfo { let copied = value; copied }
+fn copy_plugin_error(value: PluginInvokeError) -> PluginInvokeError { let copied = value; copied }
+fn copy_descriptor(value: RuntimeBridgeDescriptor) -> RuntimeBridgeDescriptor { let copied = value; copied }
+fn copy_bridge_error(value: RuntimeBridgeError) -> RuntimeBridgeError { let copied = value; copied }
+fn copy_handle(value: RuntimeBridgeHandle) -> RuntimeBridgeHandle { let copied = value; copied }
+fn copy_audit(value: RuntimeBridgeAuditSpec) -> RuntimeBridgeAuditSpec { let copied = value; copied }
 
-fn drop_contract(value: CapabilityRequirementSet) -> int { let copied = value 0 }
-fn drop_requirement(value: CapabilityRequirement) -> int { let copied = value 0 }
-fn drop_platform(value: PlatformInfo) -> int { let copied = value 0 }
-fn drop_plugin_error(value: PluginInvokeError) -> int { let copied = value 0 }
-fn drop_descriptor(value: RuntimeBridgeDescriptor) -> int { let copied = value 0 }
-fn drop_bridge_error(value: RuntimeBridgeError) -> int { let copied = value 0 }
-fn drop_handle(value: RuntimeBridgeHandle) -> int { let copied = value 0 }
-fn drop_audit(value: RuntimeBridgeAuditSpec) -> int { let copied = value 0 }
+fn drop_contract(value: CapabilityRequirementSet) -> int { let copied = value; 0 }
+fn drop_requirement(value: CapabilityRequirement) -> int { let copied = value; 0 }
+fn drop_platform(value: PlatformInfo) -> int { let copied = value; 0 }
+fn drop_plugin_error(value: PluginInvokeError) -> int { let copied = value; 0 }
+fn drop_descriptor(value: RuntimeBridgeDescriptor) -> int { let copied = value; 0 }
+fn drop_bridge_error(value: RuntimeBridgeError) -> int { let copied = value; 0 }
+fn drop_handle(value: RuntimeBridgeHandle) -> int { let copied = value; 0 }
+fn drop_audit(value: RuntimeBridgeAuditSpec) -> int { let copied = value; 0 }
 
 fn contract_path(value: CapabilityRequirementSet) -> Option<Path> { value.manifest_path }
 fn requirement_effects(value: CapabilityRequirement) -> Set<EffectTag> { value.declared_effects }

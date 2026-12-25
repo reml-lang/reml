@@ -233,7 +233,3 @@ fn visit_rule(
     visited.insert(rule);
     false
 }
-
-#[cfg(test)]
-#[path = "rule_verification_tests.rs"]
-mod tests;

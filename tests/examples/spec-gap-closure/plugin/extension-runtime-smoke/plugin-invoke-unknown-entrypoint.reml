@@ -1,7 +1,7 @@
 module Spec.GapClosure.Plugin.InvokeUnknownEntrypoint
 
-use builtin.std.system.runtime as Runtime
-use builtin.std.text as Text
+use std.system.runtime as Runtime
+use std.text as Text
 
 fn main() -> int {
   let payload = Text.utf8.encode("must-not-run")

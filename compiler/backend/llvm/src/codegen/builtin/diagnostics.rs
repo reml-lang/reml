@@ -1,9 +1,10 @@
 //! Lowers diagnostic and audit builtins while preserving type, dictionary, record, and borrowing boundaries.
 use super::super::{
-    emit_array_element_expr, emit_pointer_direct_call, emit_value_expr, ensure_call_arg_pointer,
-    ensure_string_value, register_direct_call_decl, release_borrowed_call_temporary,
-    release_inline_arc, sanitize_llvm_ident, unwrap_inline_node, BuiltinCallKind, EmittedValue,
-    LlvmBuilder, LlvmInstr, MirExpr, MirExprId, RecordBoundaryConversion,
+    emit_array_element_expr, emit_consumed_diagnostic_builder, emit_pointer_direct_call,
+    emit_value_expr, ensure_call_arg_pointer, ensure_string_value, register_direct_call_decl,
+    release_borrowed_call_temporary, release_inline_arc, sanitize_llvm_ident, unwrap_inline_node,
+    BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
+    RecordBoundaryConversion,
 };
 use std::collections::HashMap;
 
@@ -52,7 +53,7 @@ pub(in crate::codegen) fn diagnostic_with_code(
     if args.len() != 2 {
         return None;
     }
-    let builder = ensure_call_arg_pointer(emit_value_expr(args[0], expr_map, ssa), ssa);
+    let builder = emit_consumed_diagnostic_builder(args[0], expr_map, ssa);
     let code = ensure_string_value(
         emit_value_expr(args[1], expr_map, ssa),
         ssa,
@@ -97,7 +98,7 @@ pub(in crate::codegen) fn diagnostic_add_hint(
     if args.len() != 2 {
         return None;
     }
-    let builder = ensure_call_arg_pointer(emit_value_expr(args[0], expr_map, ssa), ssa);
+    let builder = emit_consumed_diagnostic_builder(args[0], expr_map, ssa);
     let hint = ensure_string_value(
         emit_value_expr(args[1], expr_map, ssa),
         ssa,
@@ -142,7 +143,7 @@ pub(in crate::codegen) fn diagnostic_attach_audit(
     if args.len() != 2 {
         return None;
     }
-    let builder = ensure_call_arg_pointer(emit_value_expr(args[0], expr_map, ssa), ssa);
+    let builder = emit_consumed_diagnostic_builder(args[0], expr_map, ssa);
     let audit = ensure_call_arg_pointer(emit_value_expr(args[1], expr_map, ssa), ssa);
     let mut instrs = builder.instrs;
     instrs.extend(audit.instrs);
@@ -319,7 +320,7 @@ pub(in crate::codegen) fn diagnostic_finish(
     if args.len() != 1 {
         return None;
     }
-    let builder = emit_value_expr(args[0], expr_map, ssa);
+    let builder = emit_consumed_diagnostic_builder(args[0], expr_map, ssa);
     Some(finish_diagnostic(builder, ssa))
 }
 

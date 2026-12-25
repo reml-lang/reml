@@ -112,7 +112,3 @@ where
             (ModulePath::Relative { head, segments }, range_to_span(span))
         })
 }
-
-#[cfg(test)]
-#[path = "module_paths_tests.rs"]
-mod tests;

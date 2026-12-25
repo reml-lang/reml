@@ -1,7 +1,8 @@
 //! Existing binary parser outputs, rejection cases, and ownership.
 use super::*;
 
-pub(super) fn p50_parse_test_only_001_four_binary_values_preserve_checked_boundaries() {
+#[test]
+fn p50_parse_test_only_001_four_binary_values_preserve_checked_boundaries() {
     fn run_bytes(
         parser: *mut super::super::reml_parse_parser_t,
         input: &[u8],
@@ -85,7 +86,8 @@ pub(super) fn p50_parse_test_only_001_four_binary_values_preserve_checked_bounda
     }
 }
 
-pub(super) fn p50_parse_test_only_002_eight_binary_values_preserve_checked_rules_and_ownership() {
+#[test]
+fn p50_parse_test_only_002_eight_binary_values_preserve_checked_rules_and_ownership() {
     fn run_bytes(
         parser: *mut super::super::reml_parse_parser_t,
         input: &[u8],
@@ -253,7 +255,8 @@ pub(super) fn p50_parse_test_only_002_eight_binary_values_preserve_checked_rules
     }
 }
 
-pub(super) fn p50_parse_test_only_003_preserves_binary_failure_lifecycle_and_ownership() {
+#[test]
+fn p50_parse_test_only_003_preserves_binary_failure_lifecycle_and_ownership() {
     fn run_bytes(
         parser: *mut super::super::reml_parse_parser_t,
         input: &[u8],

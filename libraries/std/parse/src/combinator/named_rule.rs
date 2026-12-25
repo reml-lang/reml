@@ -42,6 +42,3 @@ pub(super) fn exit(stack: &mut Vec<ParserId>, id: ParserId) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

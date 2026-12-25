@@ -23,10 +23,11 @@ use crate::type_mapping::{RemlType, TypeLayout, TypeMappingContext};
 use crate::unstable::{
     native_unstable_enabled, parse_unstable_attribute, UnstableKind, UnstableStatus, UnstableUse,
 };
-use reml_api_ids::{RuntimeCallId, StdApiId};
 use reml_analysis_model::fixed_integer_semantics::FixedIntegerType;
+use reml_api_ids::{RuntimeCallId, StdApiId};
 use reml_mir::c_scalar::{
-    foreign_pointer_argument, CIntegerType, CObjectPointer, COwnedPointer, CParameterType, C_PTRDIFF_T, C_SIZE_T,
+    foreign_pointer_argument, CIntegerType, CObjectPointer, COwnedPointer, CParameterType,
+    C_PTRDIFF_T, C_SIZE_T,
 };
 use reml_mir::{
     integer_literal_value, CapabilityStage, MirFactoryLayout, MirRecordField, MirSumType,
@@ -34,17 +35,17 @@ use reml_mir::{
 
 mod algebraic_place;
 mod builtin;
-mod effect_defer;
 pub(crate) mod c_structs;
+mod effect_defer;
 mod escape_analysis;
 mod explicit_return;
 mod generic_instances;
 pub(crate) use generic_instances::omit_unused_factory_layouts;
+mod fixed_array;
 mod inline_value;
 mod ir;
-mod panic_flow;
-mod fixed_array;
 mod matrix_place;
+mod panic_flow;
 mod storage_loans;
 mod value;
 mod win64_abi;
@@ -567,11 +568,12 @@ impl CtorRegistry {
         for sum in &self.key_sums {
             let sum_short = sum.name.rsplit('.').next().unwrap_or(&sum.name);
             let name_matches = match base_sum {
-                Some(target) if target != "Unknown" && target != "__reml_opaque_user_ctor_payload" => {
+                Some(target)
+                    if target != "Unknown" && target != "__reml_opaque_user_ctor_payload" =>
+                {
                     sum.name == target || sum_short == target
                 }
-                _ => owner_prefix
-                    .is_some_and(|owner| sum.name == owner || sum_short == owner),
+                _ => owner_prefix.is_some_and(|owner| sum.name == owner || sum_short == owner),
             };
             if base_sum.is_some() && !name_matches {
                 continue;
@@ -694,7 +696,9 @@ fn native_artifact_shape(symbol: &str) -> Option<&'static reml_contracts::stdlib
             .chain(reml_contracts::stdlib::v3::profile_web_catalog_contract().artifact_abis)
         {
             for provider in abi.providers {
-                shapes.entry(provider.symbol).or_insert_with(|| abi.shape.clone());
+                shapes
+                    .entry(provider.symbol)
+                    .or_insert_with(|| abi.shape.clone());
             }
         }
         shapes
@@ -810,8 +814,8 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
                 scalar: AbiScalar::I64 | AbiScalar::U64 | AbiScalar::Usize,
             } => Some("i64".into()),
             AbiType::Scalar {
-                scalar: AbiScalar::U32,
-            } if symbol == "reml_std_testing_render_v2" => Some("i32".into()),
+                scalar: AbiScalar::I32 | AbiScalar::U32,
+            } if takes_enum_tag(symbol) => Some("i32".into()),
             AbiType::Scalar {
                 scalar: AbiScalar::Bool,
             } => Some(ssa.bool_type()),
@@ -979,6 +983,60 @@ fn native_parameter_ownership(symbol: &str) -> Option<Vec<reml_contracts::stdlib
 ///
 /// Plans conversion only for arguments and results with explicit pointer carriers in the physical ABI.
 /// Opaque and foreign carriers and type variables pass through. Only positions containing records return `Some`.
+/// The contracts consulted while planning native calls. Each one is built once and shared.
+#[derive(Clone, Copy)]
+enum BoundaryCatalog {
+    Authored,
+    OfficialDb,
+    OfficialLocale,
+    OfficialTime,
+    OfficialMath,
+    OfficialNet,
+    OfficialParse,
+    OfficialText,
+    OfficialTesting,
+    ProfileService,
+    ProfileNet,
+    ProfileGui,
+}
+
+impl BoundaryCatalog {
+    const BASE: [Self; 7] = [
+        Self::Authored,
+        Self::OfficialDb,
+        Self::OfficialLocale,
+        Self::OfficialTime,
+        Self::OfficialMath,
+        Self::OfficialNet,
+        Self::OfficialParse,
+    ];
+
+    fn contract(self) -> &'static reml_contracts::stdlib::v3::StdlibContractV3 {
+        use reml_contracts::stdlib::v3;
+        use std::sync::LazyLock;
+        macro_rules! shared {
+            ($build:path) => {{
+                static CONTRACT: LazyLock<v3::StdlibContractV3> = LazyLock::new($build);
+                &CONTRACT
+            }};
+        }
+        match self {
+            Self::Authored => v3::authored_contract_ref(),
+            Self::OfficialDb => shared!(v3::official_db_catalog_contract),
+            Self::OfficialLocale => shared!(v3::official_locale_catalog_contract),
+            Self::OfficialTime => shared!(v3::official_time_catalog_contract),
+            Self::OfficialMath => shared!(v3::official_math_catalog_contract),
+            Self::OfficialNet => shared!(v3::official_net_catalog_contract),
+            Self::OfficialParse => shared!(v3::official_parse_catalog_contract),
+            Self::OfficialText => shared!(v3::official_text_catalog_contract),
+            Self::OfficialTesting => shared!(v3::official_testing_catalog_contract),
+            Self::ProfileService => shared!(v3::profile_service_catalog_contract),
+            Self::ProfileNet => shared!(v3::profile_net_catalog_contract),
+            Self::ProfileGui => shared!(v3::profile_gui_catalog_contract),
+        }
+    }
+}
+
 fn native_record_boundary_plan(symbol: &str) -> Option<NativeRecordBoundaryPlan> {
     // The plan depends only on the symbol and the static contracts; merging every catalog
     // contract for each call dominated native code generation.
@@ -1008,77 +1066,36 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
         symbol,
         PROFILE_TCP_CONNECT_SYMBOL | "reml_profile_net_udp_bind_v1"
     );
-    let mut contract = reml_contracts::stdlib::v3::authored_contract_ref().clone();
-    let package = reml_contracts::stdlib::v3::official_db_catalog_contract();
-    contract.surfaces.extend(package.surfaces);
-    contract.frontend.extend(package.frontend);
-    contract.execution.extend(package.execution);
-    contract.artifact_abis.extend(package.artifact_abis);
-    let package = reml_contracts::stdlib::v3::official_locale_catalog_contract();
-    contract.surfaces.extend(package.surfaces);
-    contract.frontend.extend(package.frontend);
-    contract.execution.extend(package.execution);
-    contract.artifact_abis.extend(package.artifact_abis);
-    let package = reml_contracts::stdlib::v3::official_time_catalog_contract();
-    contract.surfaces.extend(package.surfaces);
-    contract.frontend.extend(package.frontend);
-    contract.execution.extend(package.execution);
-    contract.artifact_abis.extend(package.artifact_abis);
-    let package = reml_contracts::stdlib::v3::official_math_catalog_contract();
-    contract.surfaces.extend(package.surfaces);
-    contract.frontend.extend(package.frontend);
-    contract.execution.extend(package.execution);
-    contract.artifact_abis.extend(package.artifact_abis);
-    let package = reml_contracts::stdlib::v3::official_net_catalog_contract();
-    contract.surfaces.extend(package.surfaces);
-    contract.frontend.extend(package.frontend);
-    contract.execution.extend(package.execution);
-    contract.artifact_abis.extend(package.artifact_abis);
-    let package = reml_contracts::stdlib::v3::official_parse_catalog_contract();
-    contract.surfaces.extend(package.surfaces);
-    contract.frontend.extend(package.frontend);
-    contract.execution.extend(package.execution);
-    contract.artifact_abis.extend(package.artifact_abis);
-    if official_text {
-        let package = reml_contracts::stdlib::v3::official_text_catalog_contract();
-        contract.frontend.extend(package.frontend);
-        contract.artifact_abis.extend(package.artifact_abis);
-    }
-    if official_testing {
-        let package = reml_contracts::stdlib::v3::official_testing_catalog_contract();
-        contract.frontend.extend(package.frontend);
-        contract.artifact_abis.extend(package.artifact_abis);
-    }
-    if profile_service_record {
-        let package = reml_contracts::stdlib::v3::profile_service_catalog_contract();
-        contract.frontend.extend(package.frontend);
-        contract.artifact_abis.extend(package.artifact_abis);
-    }
-    if profile_address_options {
-        let package = reml_contracts::stdlib::v3::profile_net_catalog_contract();
-        contract.frontend.extend(package.frontend);
-        contract.artifact_abis.extend(package.artifact_abis);
-    }
     // GUI 独自のエラーと異なり、clipboard の失敗型は std.errors の
     // AvailabilityError。公開側のフィールド順に変換する。
-    if symbol == "reml_profile_gui_clipboard_v1" {
-        let package = reml_contracts::stdlib::v3::profile_gui_catalog_contract();
-        contract.frontend.extend(package.frontend);
-        contract.artifact_abis.extend(package.artifact_abis);
-    }
-    let abi = contract.artifact_abis.iter().find(|abi| {
-        abi.providers
-            .iter()
-            .any(|provider| provider.symbol == symbol)
-    })?;
+    let catalogs = BoundaryCatalog::BASE
+        .iter()
+        .chain(official_text.then_some(&BoundaryCatalog::OfficialText))
+        .chain(official_testing.then_some(&BoundaryCatalog::OfficialTesting))
+        .chain(profile_service_record.then_some(&BoundaryCatalog::ProfileService))
+        .chain(profile_address_options.then_some(&BoundaryCatalog::ProfileNet))
+        .chain((symbol == "reml_profile_gui_clipboard_v1").then_some(&BoundaryCatalog::ProfileGui))
+        .map(|catalog| catalog.contract())
+        .collect::<Vec<_>>();
+    let abi = catalogs
+        .iter()
+        .flat_map(|contract| &contract.artifact_abis)
+        .find(|abi| {
+            abi.providers
+                .iter()
+                .any(|provider| provider.symbol == symbol)
+        })?;
     let AbiOwnerKey::Surface { key } = &abi.owner else {
         return None;
     };
-    let signature = contract.frontend.iter().find_map(|frontend| {
-        (frontend.surface_key == *key)
-            .then_some(frontend.signature.as_ref())
-            .flatten()
-    })?;
+    let signature = catalogs
+        .iter()
+        .flat_map(|contract| &contract.frontend)
+        .find_map(|frontend| {
+            (frontend.surface_key == *key)
+                .then_some(frontend.signature.as_ref())
+                .flatten()
+        })?;
     let plan_type = if official_text {
         RecordBoundaryConversion::for_official_text_type
     } else if official_testing {
@@ -1210,18 +1227,13 @@ fn authored_artifact_provider_uncached(symbol: &str) -> bool {
     if native_artifact_shape(symbol).is_none() {
         return false;
     }
-    reml_contracts::stdlib::v3::authored_contract_ref()
-        .artifact_abis
+    BoundaryCatalog::BASE
         .iter()
-        .cloned()
-        .chain(reml_contracts::stdlib::v3::official_db_catalog_contract().artifact_abis)
-        .chain(reml_contracts::stdlib::v3::official_locale_catalog_contract().artifact_abis)
-        .chain(reml_contracts::stdlib::v3::official_time_catalog_contract().artifact_abis)
-        .chain(reml_contracts::stdlib::v3::official_math_catalog_contract().artifact_abis)
-        .chain(reml_contracts::stdlib::v3::official_net_catalog_contract().artifact_abis)
-        .chain(reml_contracts::stdlib::v3::official_parse_catalog_contract().artifact_abis)
-        .chain(reml_contracts::stdlib::v3::official_testing_catalog_contract().artifact_abis)
-        .chain(reml_contracts::stdlib::v3::official_text_catalog_contract().artifact_abis)
+        .chain([
+            &BoundaryCatalog::OfficialTesting,
+            &BoundaryCatalog::OfficialText,
+        ])
+        .flat_map(|catalog| &catalog.contract().artifact_abis)
         .any(|abi| {
             abi.providers
                 .iter()
@@ -2793,8 +2805,7 @@ struct LlvmBuilder {
     /// Pre-erasure source type tokens for function parameters.
     function_param_type_tokens: Rc<HashMap<String, Vec<String>>>,
     /// Generic target layout requirements for each function.
-    function_layout_requirements:
-        Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
+    function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     /// Function return types.
     function_return_types: Rc<HashMap<String, String>>,
     logging_witnesses: Rc<LoggingWitnesses>,
@@ -2861,8 +2872,7 @@ struct LlvmSharedContext {
     function_signatures: Rc<HashMap<String, Vec<String>>>,
     active_signatures: Rc<HashMap<String, ActivePatternSignature>>,
     function_param_type_tokens: Rc<HashMap<String, Vec<String>>>,
-    function_layout_requirements:
-        Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
+    function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     /// Function return types.
     function_return_types: Rc<HashMap<String, String>>,
     logging_witnesses: Rc<LoggingWitnesses>,
@@ -3442,6 +3452,7 @@ impl LlvmBuilder {
                 .source_ty
                 .as_deref()
                 .is_some_and(|ty| self.ctor_registry.owns_sync(ty));
+            let is_diagnostic_builder = binding.source_ty.as_deref() == Some("DiagnosticBuilder");
             let is_unique = owns_sync
                 || is_storage
                 || binding
@@ -3450,7 +3461,9 @@ impl LlvmBuilder {
                     .and_then(builtin_api_routes::resolve_type_lifecycle)
                     .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer());
             if is_unique {
-                if (owns_sync || is_file || is_storage) && binding.value_operand.is_none() {
+                if (owns_sync || is_file || is_storage || is_diagnostic_builder)
+                    && binding.value_operand.is_none()
+                {
                     // Preserve the owner on paths that do not execute the move.
                     instrs.push(LlvmInstr::Store {
                         ty: binding.ty.clone(),
@@ -3519,7 +3532,10 @@ impl LlvmBuilder {
     fn record_field_index(&self, ty: &str, field: &str) -> Option<usize> {
         if let Some((_, fields)) = self.type_mapping.c_struct(ty) {
             return fields.iter().any(|member| member.name == field).then(|| {
-                fields.iter().filter(|member| member.name.as_str() < field).count()
+                fields
+                    .iter()
+                    .filter(|member| member.name.as_str() < field)
+                    .count()
             });
         }
         if let Some(layout) = self.record_layouts.get(ty) {
@@ -3695,8 +3711,7 @@ pub struct CodegenContext {
     function_signatures: Rc<HashMap<String, Vec<String>>>,
     active_signatures: Rc<HashMap<String, ActivePatternSignature>>,
     function_param_type_tokens: Rc<HashMap<String, Vec<String>>>,
-    function_layout_requirements:
-        Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
+    function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     function_return_types: Rc<HashMap<String, String>>,
     logging_witnesses: Rc<LoggingWitnesses>,
     generic_instances: Rc<RefCell<generic_instances::GenericInstances>>,
@@ -3709,9 +3724,11 @@ impl CodegenContext {
         declarations: &[reml_contracts::target_layout::c_struct::CStructDeclaration],
     ) {
         if let Err(error) = self.type_mapping.register_c_structs(declarations) {
-            self.lowering_diagnostics.borrow_mut().push(LoweringDiagnostic::from_legacy_todo(
-                format!("backend.mir.c_struct.invalid_layout: {error}"),
-            ));
+            self.lowering_diagnostics
+                .borrow_mut()
+                .push(LoweringDiagnostic::from_legacy_todo(format!(
+                    "backend.mir.c_struct.invalid_layout: {error}"
+                )));
         }
     }
 
@@ -4397,9 +4414,7 @@ impl CodegenContext {
                 .then(|| mir.return_type_token.as_deref())
                 .flatten()
                 .filter(|token| token.trim_start().starts_with("Result<"))
-                .map(|token| {
-                    emit_main_result_status(token, &self.llvm_shared_context())
-                });
+                .map(|token| emit_main_result_status(token, &self.llvm_shared_context()));
             let wrapper = if self.target_machine.is_wasm() {
                 build_core_reactor_wrapper(
                     llvm_name,
@@ -4747,9 +4762,7 @@ impl CodegenContext {
             let (mut cycle_instrs, cycle_args) = if wasm {
                 (Vec::new(), Vec::new())
             } else {
-                use reml_mir::{
-                    module_initialization_reentry, MODULE_INITIALIZATION_CYCLE,
-                };
+                use reml_mir::{module_initialization_reentry, MODULE_INITIALIZATION_CYCLE};
                 let message = format!(
                     "{MODULE_INITIALIZATION_CYCLE}: {}",
                     module_initialization_reentry(binding_name)
@@ -5018,28 +5031,28 @@ impl CodegenContext {
         self.drain_inline_lambda_functions();
     }
 
-/// Replaces hot runtime ABI declarations with `available_externally` definitions so LLVM
-/// can inline tag checks, ADT payload loads, and integer unboxing into hot loops.
-fn inline_hot_runtime_decls(decls: &mut Vec<String>) {
-    let mut needs_panic_raise = false;
-    let has_panic_raise = decls
-        .iter()
-        .any(|entry| entry.contains("@reml_panic_raise("));
-    for entry in decls.iter_mut() {
-        if entry == "declare i1 @reml_is_ctor_tag(ptr, i32)" {
-            *entry = "define available_externally i1 @reml_is_ctor_tag(ptr %p, i32 %tag) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %ret_false, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_adt = icmp eq i32 %masked, 8\n  br i1 %is_adt, label %check_tag, label %ret_false\ncheck_tag:\n  %ctor_tag = load i32, ptr %p, align 4\n  %matched = icmp eq i32 %ctor_tag, %tag\n  ret i1 %matched\nret_false:\n  ret i1 false\n}".into();
-        } else if entry == "declare ptr @reml_adt_payload(ptr)" {
-            needs_panic_raise = true;
-            *entry = "define available_externally ptr @reml_adt_payload(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %ret_null, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_adt = icmp eq i32 %masked, 8\n  br i1 %is_adt, label %load_payload, label %bad_tag\nload_payload:\n  %payload_ptr = getelementptr inbounds i8, ptr %p, i64 8\n  %payload = load ptr, ptr %payload_ptr, align 8\n  ret ptr %payload\nret_null:\n  ret ptr null\nbad_tag:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret ptr null\n}".into();
-        } else if entry == "declare i64 @reml_unbox_i64(ptr)" {
-            needs_panic_raise = true;
-            *entry = "define available_externally i64 @reml_unbox_i64(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %bad, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_int = icmp eq i32 %masked, 1\n  br i1 %is_int, label %load_val, label %bad\nload_val:\n  %val = load i64, ptr %p, align 8\n  ret i64 %val\nbad:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret i64 0\n}".into();
+    /// Replaces hot runtime ABI declarations with `available_externally` definitions so LLVM
+    /// can inline tag checks, ADT payload loads, and integer unboxing into hot loops.
+    fn inline_hot_runtime_decls(decls: &mut Vec<String>) {
+        let mut needs_panic_raise = false;
+        let has_panic_raise = decls
+            .iter()
+            .any(|entry| entry.contains("@reml_panic_raise("));
+        for entry in decls.iter_mut() {
+            if entry == "declare i1 @reml_is_ctor_tag(ptr, i32)" {
+                *entry = "define available_externally i1 @reml_is_ctor_tag(ptr %p, i32 %tag) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %ret_false, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_adt = icmp eq i32 %masked, 8\n  br i1 %is_adt, label %check_tag, label %ret_false\ncheck_tag:\n  %ctor_tag = load i32, ptr %p, align 4\n  %matched = icmp eq i32 %ctor_tag, %tag\n  ret i1 %matched\nret_false:\n  ret i1 false\n}".into();
+            } else if entry == "declare ptr @reml_adt_payload(ptr)" {
+                needs_panic_raise = true;
+                *entry = "define available_externally ptr @reml_adt_payload(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %ret_null, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_adt = icmp eq i32 %masked, 8\n  br i1 %is_adt, label %load_payload, label %bad_tag\nload_payload:\n  %payload_ptr = getelementptr inbounds i8, ptr %p, i64 8\n  %payload = load ptr, ptr %payload_ptr, align 8\n  ret ptr %payload\nret_null:\n  ret ptr null\nbad_tag:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret ptr null\n}".into();
+            } else if entry == "declare i64 @reml_unbox_i64(ptr)" {
+                needs_panic_raise = true;
+                *entry = "define available_externally i64 @reml_unbox_i64(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %bad, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_int = icmp eq i32 %masked, 1\n  br i1 %is_int, label %load_val, label %bad\nload_val:\n  %val = load i64, ptr %p, align 8\n  ret i64 %val\nbad:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret i64 0\n}".into();
+            }
+        }
+        if needs_panic_raise && !has_panic_raise {
+            decls.insert(0, "declare void @reml_panic_raise(ptr, i64)".into());
         }
     }
-    if needs_panic_raise && !has_panic_raise {
-        decls.insert(0, "declare void @reml_panic_raise(ptr, i64)".into());
-    }
-}
 
     /// Declares helper functions and intrinsics for constructors.
     fn emit_ctor_helpers(&mut self) {
@@ -5382,53 +5395,53 @@ fn build_lambda_function(
             let local_ptr = ssa.new_tmp(&format!("{}_addr", param.name));
             let binding_ty = map_type_token_to_llvm(&param.ty, &ssa)
                 .unwrap_or_else(|| normalize_llvm_type_name(&param.ty, &ssa));
-            let (stored_ty, stored_value) =
-                if let Some(shape) = fixed_array::owned_shape(&param.ty) {
-                    let value = fixed_array::unbox_value(
-                        EmittedValue {
-                            instrs: Vec::new(),
-                            ty: ssa.pointer_type(),
-                            operand: arg_value,
-                        },
-                        shape,
-                        &mut ssa,
-                    );
-                    instrs.extend(value.instrs);
-                    (value.ty, value.operand)
-                } else if binding_ty == crate::type_mapping::INTEGER_SLICE_LLVM_TYPE {
-                    let slice = fixed_array::load_slice_argument(arg_value, &mut instrs, &mut ssa);
-                    (binding_ty.clone(), slice)
-                } else if requires_numeric_unboxing(&binding_ty, Some(&param.ty)) {
-                    let value = coerce_numeric_scalar(
-                        EmittedValue {
-                            instrs: Vec::new(),
-                            ty: ssa.pointer_type(),
-                            operand: arg_value,
-                        },
-                        &binding_ty,
-                        false,
-                        &mut ssa,
-                        "lambda parameter",
-                    );
-                    instrs.extend(value.instrs);
-                    (binding_ty.clone(), value.operand)
-                } else if let Some(unbox) = intrinsic_unbox_for_type(&binding_ty, &ssa) {
-                    register_unbox_decl(&mut ssa, unbox, &binding_ty);
-                    let unboxed = ssa.new_tmp("arg_unbox");
-                    instrs.push(LlvmInstr::Comment(format!(
-                        "lambda arg {} unbox",
-                        param.name
-                    )));
-                    instrs.push(LlvmInstr::Call {
-                        result: Some(unboxed.clone()),
-                        ret_ty: binding_ty.clone(),
-                        callee: unbox.into(),
-                        args: vec![(ssa.pointer_type(), arg_value)],
-                    });
-                    (binding_ty.clone(), unboxed)
-                } else {
-                    (ssa.pointer_type(), arg_value)
-                };
+            let (stored_ty, stored_value) = if let Some(shape) = fixed_array::owned_shape(&param.ty)
+            {
+                let value = fixed_array::unbox_value(
+                    EmittedValue {
+                        instrs: Vec::new(),
+                        ty: ssa.pointer_type(),
+                        operand: arg_value,
+                    },
+                    shape,
+                    &mut ssa,
+                );
+                instrs.extend(value.instrs);
+                (value.ty, value.operand)
+            } else if binding_ty == crate::type_mapping::INTEGER_SLICE_LLVM_TYPE {
+                let slice = fixed_array::load_slice_argument(arg_value, &mut instrs, &mut ssa);
+                (binding_ty.clone(), slice)
+            } else if requires_numeric_unboxing(&binding_ty, Some(&param.ty)) {
+                let value = coerce_numeric_scalar(
+                    EmittedValue {
+                        instrs: Vec::new(),
+                        ty: ssa.pointer_type(),
+                        operand: arg_value,
+                    },
+                    &binding_ty,
+                    false,
+                    &mut ssa,
+                    "lambda parameter",
+                );
+                instrs.extend(value.instrs);
+                (binding_ty.clone(), value.operand)
+            } else if let Some(unbox) = intrinsic_unbox_for_type(&binding_ty, &ssa) {
+                register_unbox_decl(&mut ssa, unbox, &binding_ty);
+                let unboxed = ssa.new_tmp("arg_unbox");
+                instrs.push(LlvmInstr::Comment(format!(
+                    "lambda arg {} unbox",
+                    param.name
+                )));
+                instrs.push(LlvmInstr::Call {
+                    result: Some(unboxed.clone()),
+                    ret_ty: binding_ty.clone(),
+                    callee: unbox.into(),
+                    args: vec![(ssa.pointer_type(), arg_value)],
+                });
+                (binding_ty.clone(), unboxed)
+            } else {
+                (ssa.pointer_type(), arg_value)
+            };
             instrs.push(LlvmInstr::Alloca {
                 result: local_ptr.clone(),
                 ty: binding_ty.clone(),
@@ -6175,11 +6188,14 @@ fn emit_lambda_env_tuple(
                     ],
                 });
                 temporary_foreign_owners.push(owner.clone());
-                values.push((EmittedValue {
-                    ty: ssa.pointer_type(),
-                    operand: owner,
-                    instrs,
-                }, None));
+                values.push((
+                    EmittedValue {
+                        ty: ssa.pointer_type(),
+                        operand: owner,
+                        instrs,
+                    },
+                    None,
+                ));
             } else {
                 values.push(lambda_capture_arg(value, &capture.ty, ssa));
             }
@@ -6213,11 +6229,14 @@ fn emit_lambda_env_tuple(
                     },
                 ];
                 temporary_foreign_owners.push(owner.clone());
-                values.push((EmittedValue {
-                    ty: ssa.pointer_type(),
-                    operand: owner,
-                    instrs,
-                }, None));
+                values.push((
+                    EmittedValue {
+                        ty: ssa.pointer_type(),
+                        operand: owner,
+                        instrs,
+                    },
+                    None,
+                ));
             } else {
                 values.push(lambda_capture_arg(value, &capture.ty, ssa));
             }
@@ -6232,21 +6251,27 @@ fn emit_lambda_env_tuple(
                 capture.name
             ),
         );
-        values.push((EmittedValue {
-            ty: ssa.pointer_type(),
-            operand: "null".into(),
-            instrs: vec![LlvmInstr::Comment(format!(
-                "lambda capture {} missing -> null",
-                capture.name
-            ))],
-        }, None));
+        values.push((
+            EmittedValue {
+                ty: ssa.pointer_type(),
+                operand: "null".into(),
+                instrs: vec![LlvmInstr::Comment(format!(
+                    "lambda capture {} missing -> null",
+                    capture.name
+                ))],
+            },
+            None,
+        ));
     }
     if capture_creator_layouts {
-        values.push((EmittedValue {
-            ty: ssa.pointer_type(),
-            operand: "%__reml_layouts".into(),
-            instrs: Vec::new(),
-        }, None));
+        values.push((
+            EmittedValue {
+                ty: ssa.pointer_type(),
+                operand: "%__reml_layouts".into(),
+                instrs: Vec::new(),
+            },
+            None,
+        ));
     }
     let mut env = emit_boxed_sequence_from_args(values, INTRINSIC_TUPLE_FROM, ssa);
     if !temporary_foreign_owners.is_empty() {
@@ -6373,9 +6398,14 @@ fn bind_lambda_env_captures(
             let address = ssa.new_tmp("borrowed_capture_array");
             instrs.extend(bits.instrs);
             instrs.push(LlvmInstr::Raw(format!(
-                "{address} = inttoptr i64 {} to {pointer}", bits.operand
+                "{address} = inttoptr i64 {} to {pointer}",
+                bits.operand
             )));
-            EmittedValue { ty: pointer, operand: address, instrs: Vec::new() }
+            EmittedValue {
+                ty: pointer,
+                operand: address,
+                instrs: Vec::new(),
+            }
         } else if is_parse_parser_type_token(&capture.ty) {
             register_foreign_owner_decls(ssa);
             let payload = ssa.new_tmp("lambda_parse_capture");
@@ -6709,7 +6739,11 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
         let arg_token = mir.param_type_tokens.get(index).map(String::as_str);
         let arg_operand = if let Some(shape) = arg_token.and_then(fixed_array::owned_shape) {
             let value = fixed_array::unbox_value(
-                EmittedValue { ty: ssa.pointer_type(), operand: arg_value, instrs: Vec::new() },
+                EmittedValue {
+                    ty: ssa.pointer_type(),
+                    operand: arg_value,
+                    instrs: Vec::new(),
+                },
                 shape,
                 &mut ssa,
             );
@@ -7091,21 +7125,22 @@ fn build_c_main_wrapper(
             (symbol.to_owned(), Vec::new())
         } else {
             use reml_contracts::stdlib::v3::{
-                AUDIO_CONFORMANCE_MASK, AUDIO_SYSTEM_MASK, SYSTEM_AUDIO_LAUNCH_SYMBOL,
-                GPU_SYSTEM_MASK, GUI_SYSTEM_MASK, MEDIA_SYSTEM_MASK, SYSTEM_GRAPHICS_LAUNCH_SYMBOL,
+                AUDIO_CONFORMANCE_MASK, AUDIO_SYSTEM_MASK, GPU_SYSTEM_MASK, GUI_SYSTEM_MASK,
+                MEDIA_SYSTEM_MASK, SYSTEM_AUDIO_LAUNCH_SYMBOL, SYSTEM_GRAPHICS_LAUNCH_SYMBOL,
                 SYSTEM_GUI_LAUNCH_SYMBOL, SYSTEM_MEDIA_LAUNCH_SYMBOL,
             };
-            let symbol = if graphics_provider_mask & (AUDIO_SYSTEM_MASK | AUDIO_CONFORMANCE_MASK) != 0 {
-                format!("@{SYSTEM_AUDIO_LAUNCH_SYMBOL}")
-            } else if graphics_provider_mask & GUI_SYSTEM_MASK != 0 {
-                format!("@{SYSTEM_GUI_LAUNCH_SYMBOL}")
-            } else if graphics_provider_mask & MEDIA_SYSTEM_MASK != 0 {
-                format!("@{SYSTEM_MEDIA_LAUNCH_SYMBOL}")
-            } else if graphics_provider_mask & GPU_SYSTEM_MASK != 0 {
-                format!("@{SYSTEM_GRAPHICS_LAUNCH_SYMBOL}")
-            } else {
-                "@reml_capture_graphics_launch_v1".into()
-            };
+            let symbol =
+                if graphics_provider_mask & (AUDIO_SYSTEM_MASK | AUDIO_CONFORMANCE_MASK) != 0 {
+                    format!("@{SYSTEM_AUDIO_LAUNCH_SYMBOL}")
+                } else if graphics_provider_mask & GUI_SYSTEM_MASK != 0 {
+                    format!("@{SYSTEM_GUI_LAUNCH_SYMBOL}")
+                } else if graphics_provider_mask & MEDIA_SYSTEM_MASK != 0 {
+                    format!("@{SYSTEM_MEDIA_LAUNCH_SYMBOL}")
+                } else if graphics_provider_mask & GPU_SYSTEM_MASK != 0 {
+                    format!("@{SYSTEM_GRAPHICS_LAUNCH_SYMBOL}")
+                } else {
+                    "@reml_capture_graphics_launch_v1".into()
+                };
             ssa.register_decl(format!("declare i64 {symbol}(i64)"));
             (
                 symbol,
@@ -8966,9 +9001,9 @@ fn lower_single_match_to_llvm_blocks(
         &mut target_setup_instrs,
     );
     let mut target_value = emit_value_expr(*target, expr_map, ssa);
-    let write_place = expr_map.get(target).and_then(|expr| {
-        algebraic_place::load_match_target(&mut target_value, &expr.ty, ssa)
-    });
+    let write_place = expr_map
+        .get(target)
+        .and_then(|expr| algebraic_place::load_match_target(&mut target_value, &expr.ty, ssa));
     let target_operand = target_value.operand.clone();
     let mut target_instrs = target_setup_instrs;
     target_instrs.extend(target_value.instrs);
@@ -12865,9 +12900,9 @@ fn lower_match_to_operand_blocks(
         }
     };
     let target_reml_ty = infer_expr_source_type(*target, expr_map, ssa);
-    let write_place = expr_map.get(target).and_then(|expr| {
-        algebraic_place::load_match_target(&mut target_value, &expr.ty, ssa)
-    });
+    let write_place = expr_map
+        .get(target)
+        .and_then(|expr| algebraic_place::load_match_target(&mut target_value, &expr.ty, ssa));
     let owns_target = move_sync_component(*target, &mut target_value, expr_map, ssa);
     let EmittedValue {
         operand: target_operand,
@@ -15575,7 +15610,10 @@ fn uses_collection_value_ptr_abi(call_name: &str) -> bool {
 fn uses_owned_boxed_closure_result_abi(call_name: &str) -> bool {
     matches!(
         call_name,
-        "Result.match" | "Result::match" | "Result_u002Ematch" | "reml_std_collections_list_fold"
+        "Result.match"
+            | "Result::match"
+            | "Result_u002Ematch"
+            | "reml_std_collections_list_fold"
             | "reml_std_collections_array_map_v1"
     ) || storage_loans::returns_boxed_element(call_name)
 }
@@ -17362,11 +17400,55 @@ fn is_standard_record_type_token(token: &str) -> bool {
     })
 }
 
+/// Checks whether values of the type are managed objects that the runtime can compare by content.
+///
+/// Opaque handles, functions, and raw pointers keep comparing by address, because the runtime
+/// cannot read a type tag from them.
+fn has_structural_equality(ty: &str, registry: &CtorRegistry) -> bool {
+    let ty = ty.trim();
+    let ty = ty
+        .strip_prefix("&write ")
+        .or_else(|| ty.strip_prefix('&'))
+        .unwrap_or(ty)
+        .trim();
+    let base = ty.split_once('<').map_or(ty, |(base, _)| base);
+    (ty.starts_with('{') && ty.ends_with('}'))
+        || matches!(base, "Tuple" | "List" | "Map" | "Set" | "Json" | "Timestamp")
+        || registry.key_records.contains_key(ty)
+        || registry.sum_types.contains(base)
+        || is_standard_sum_type_token(ty)
+        || is_standard_record_type_token(ty)
+}
+
+/// Returns the layout for comparing two operands by value, or nothing when they compare by address.
+fn value_equality_layout(
+    lhs: &str,
+    rhs: &str,
+    registry: &CtorRegistry,
+) -> Option<reml_mir::collection_key::CollectionKeyLayout> {
+    use reml_mir::collection_key::CollectionKeyLayout;
+    if lhs == rhs {
+        let (records, sums) = (&registry.key_records, &registry.key_sums);
+        if let Some(layout) = CollectionKeyLayout::for_adt_equality(lhs, records, sums) {
+            return Some(layout);
+        }
+        return has_structural_equality(lhs, registry).then(|| {
+            CollectionKeyLayout::for_type(lhs, records, sums)
+                .unwrap_or_else(CollectionKeyLayout::plain)
+        });
+    }
+    // A record keeps its name on one side and its fields on the other after an annotation.
+    (has_structural_equality(lhs, registry) && has_structural_equality(rhs, registry))
+        .then(CollectionKeyLayout::plain)
+}
+
 fn is_array_type_token(ty: &str) -> bool {
     let ty = ty.trim();
     let array = ty.strip_prefix('&').map_or(ty, |reference| {
         let reference = reference.trim_start();
-        reference.strip_prefix("write ").map_or(reference, str::trim_start)
+        reference
+            .strip_prefix("write ")
+            .map_or(reference, str::trim_start)
     });
     (array.starts_with('[') && array.ends_with(']'))
         || ty.starts_with("Array<")
@@ -18227,7 +18309,11 @@ fn emit_raw_addr_of_call(
         return None;
     };
     let arg_expr = expr_map.get(arg)?;
-    if let Some(layout) = ssa.type_mapping.c_struct(&arg_expr.ty).map(|(layout, _)| layout.value) {
+    if let Some(layout) = ssa
+        .type_mapping
+        .c_struct(&arg_expr.ty)
+        .map(|(layout, _)| layout.value)
+    {
         let prepared = c_structs::prepare_address(*arg, &arg_expr.ty, layout, expr_map, ssa);
         return Some(register_raw_address(prepared, ssa));
     }
@@ -18240,16 +18326,31 @@ fn emit_raw_addr_of_call(
                 None => array,
             };
             let (handle, owner, registration) = value::call::register_array_argument(
-                &array.operand, &length.to_string(), scalar, None, 0, false, ssa,
+                &array.operand,
+                &length.to_string(),
+                scalar,
+                None,
+                0,
+                false,
+                ssa,
             );
             let mut instrs = array.instrs;
             instrs.extend(registration);
             if inline.is_some() {
                 instrs.push(release_inline_arc(array.operand, ssa));
             } else {
-                instrs.extend(release_borrowed_call_temporary(*arg, &array.operand, expr_map, ssa));
+                instrs.extend(release_borrowed_call_temporary(
+                    *arg,
+                    &array.operand,
+                    expr_map,
+                    ssa,
+                ));
             }
-            let mut value = EmittedValue { ty: ssa.pointer_type(), operand: handle, instrs };
+            let mut value = EmittedValue {
+                ty: ssa.pointer_type(),
+                operand: handle,
+                instrs,
+            };
             track_raw_address_owner(&mut value, owner, ssa);
             return Some(value);
         }
@@ -18503,11 +18604,14 @@ fn register_raw_address_with_owner(
         },
     ]);
     instrs.extend(cleanup);
-    (EmittedValue {
-        ty: ptr_ty,
-        operand: handle,
-        instrs,
-    }, owner)
+    (
+        EmittedValue {
+            ty: ptr_ty,
+            operand: handle,
+            instrs,
+        },
+        owner,
+    )
 }
 
 fn raw_pointer_pointee_type(token: &str) -> Option<String> {
@@ -19167,9 +19271,10 @@ fn emit_generic_layout_bundle(
                 let formal = formals.and_then(|types| types.get(i));
                 let bound = signature.as_ref().and_then(|(types, _)| types.get(i));
                 if let (Some(formal), Some(bound)) = (formal, bound) {
-                    if let (Some((a, xs)), Some((b, ys))) =
-                        (split_generic_type_token(formal), split_generic_type_token(bound))
-                    {
+                    if let (Some((a, xs)), Some((b, ys))) = (
+                        split_generic_type_token(formal),
+                        split_generic_type_token(bound),
+                    ) {
                         if a == b && xs.len() == ys.len() {
                             return Some(bound.clone());
                         }
@@ -19358,8 +19463,8 @@ fn emit_layout_bundle(
         }
         let layout = concrete_layout_from_type_token(token, &ssa.type_mapping);
         let carrier_kind = raw_carrier_kind_from_type_token(token, ssa);
-        let boxed_tuple = split_generic_type_token(token)
-            .is_some_and(|(constructor, _)| constructor == "Tuple");
+        let boxed_tuple =
+            split_generic_type_token(token).is_some_and(|(constructor, _)| constructor == "Tuple");
         let permits_boxed_carrier = use_kind == LayoutBundleUse::Invocation
             || (use_kind == LayoutBundleUse::Forward && (!copyable || boxed_tuple));
         if permits_boxed_carrier && (layout.is_none() || carrier_kind.is_none()) {
@@ -20000,7 +20105,9 @@ fn expr_binding_requires_managed_retain(
     {
         return false;
     }
-    if is_c_struct_layout_description(expr) || expr.std_api_id.and_then(ffi_descriptor_provider).is_some() {
+    if is_c_struct_layout_description(expr)
+        || expr.std_api_id.and_then(ffi_descriptor_provider).is_some()
+    {
         // 配置記述と FfiType の定数は、新しく確保した値を返す。
         return false;
     }
@@ -20221,6 +20328,23 @@ fn move_sync_component(
     value.ty == ssa.pointer_type()
         && ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || storage_loans::is_owner(ty))
         && !prepare_binding_ownership(id, ty, expr_map, ssa, &mut value.instrs)
+}
+
+/// Evaluates a diagnostic builder that the callee consumes, so its local no longer releases it.
+fn emit_consumed_diagnostic_builder(
+    expr_id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let mut builder = ensure_call_arg_pointer(emit_value_expr(expr_id, expr_map, ssa), ssa);
+    prepare_binding_ownership(
+        expr_id,
+        Some("DiagnosticBuilder"),
+        expr_map,
+        ssa,
+        &mut builder.instrs,
+    );
+    builder
 }
 
 fn direct_local_name(
@@ -21089,7 +21213,10 @@ fn assign_target_operand(
     ssa: &mut LlvmBuilder,
 ) -> Vec<LlvmInstr> {
     let (operand, ty) = value;
-    if let Some(source_ty) = expr_map.get(&target_id).and_then(|expr| algebraic_place::referent(&expr.ty, ssa)) {
+    if let Some(source_ty) = expr_map
+        .get(&target_id)
+        .and_then(|expr| algebraic_place::referent(&expr.ty, ssa))
+    {
         if let Some((place, _)) = target_operand {
             return algebraic_place::store(place, value_id, operand, source_ty, expr_map, ssa);
         }
@@ -21101,14 +21228,31 @@ fn assign_target_operand(
         .filter(|binding| binding.ty == ty)
         .filter(|binding| {
             ty == ssa.pointer_type()
-                && binding.source_ty.as_deref().is_some_and(storage_loans::is_owner)
+                && binding
+                    .source_ty
+                    .as_deref()
+                    .is_some_and(storage_loans::is_owner)
                 && ssa.return_scopes.iter().any(|scope| {
-                    scope.io_owner_defers.iter().any(|(slot, _)| slot == &binding.ptr)
+                    scope
+                        .io_owner_defers
+                        .iter()
+                        .any(|(slot, _)| slot == &binding.ptr)
                 })
         })
     {
-        if prepare_binding_ownership(value_id, binding.source_ty.as_deref(), expr_map, ssa, &mut instrs) {
-            instrs.extend(emit_managed_value_retain(&operand, &ty, binding.source_ty.as_deref(), ssa));
+        if prepare_binding_ownership(
+            value_id,
+            binding.source_ty.as_deref(),
+            expr_map,
+            ssa,
+            &mut instrs,
+        ) {
+            instrs.extend(emit_managed_value_retain(
+                &operand,
+                &ty,
+                binding.source_ty.as_deref(),
+                ssa,
+            ));
         }
         // 移動元を空にしてから古い所有値を解放する。次の反復でも同じスロットを使う。
         let old = ssa.new_tmp("storage_assign_old");
@@ -21126,12 +21270,11 @@ fn assign_target_operand(
         .filter(|binding| binding.ty == ty)
         .filter(|binding| {
             is_string
-                || ty == ssa.pointer_type() && binding
-                    .source_ty
-                    .as_deref()
-                    .is_some_and(|ty| {
+                || ty == ssa.pointer_type()
+                    && binding.source_ty.as_deref().is_some_and(|ty| {
                         fixed_array::shape(ty).is_none()
-                            && (ssa.is_inline_owned_aggregate(ty) || is_persistent_collection_type(ty))
+                            && (ssa.is_inline_owned_aggregate(ty)
+                                || is_persistent_collection_type(ty))
                     })
         })
     {
@@ -21629,17 +21772,11 @@ fn emit_bool_expr(
                     && matches!(operator.as_str(), "==" | "!=")
                     && lhs.ty == ssa.pointer_type()
                     && rhs.ty == ssa.pointer_type()
-                    && lhs_expr_ty == rhs_expr_ty
                 {
-                    use reml_mir::collection_key::CollectionKeyLayout;
-                    let registry = &ssa.ctor_registry;
-                    if let Some(layout) = lhs_expr_ty.and_then(|ty| {
-                        CollectionKeyLayout::for_adt_equality(
-                            ty,
-                            &registry.key_records,
-                            &registry.key_sums,
-                        )
-                    }) {
+                    let layout = lhs_expr_ty
+                        .zip(rhs_expr_ty)
+                        .and_then(|(lhs, rhs)| value_equality_layout(lhs, rhs, &ssa.ctor_registry));
+                    if let Some(layout) = layout {
                         let layout =
                             serde_json::to_string(&layout).expect("MIR ADT layout serialization");
                         let (data, layout_instrs) = emit_string_literal_ptr(&layout, ssa);
@@ -22194,7 +22331,10 @@ fn emit_value_expr_unlocated(
             if array.ty == crate::type_mapping::INTEGER_SLICE_LLVM_TYPE {
                 return fixed_array::slice_length(array, ssa);
             }
-            if let Some(shape) = expr_map.get(target).and_then(|expr| fixed_array::shape(&expr.ty)) {
+            if let Some(shape) = expr_map
+                .get(target)
+                .and_then(|expr| fixed_array::shape(&expr.ty))
+            {
                 return EmittedValue {
                     ty: "i64".into(),
                     operand: shape.length.to_string(),
@@ -22205,7 +22345,8 @@ fn emit_value_expr_unlocated(
             let list = expr_map
                 .get(target)
                 .is_some_and(|expr| is_list_type_token(&expr.ty));
-            let length = if let Some(length) = expr_map.get(target)
+            let length = if let Some(length) = expr_map
+                .get(target)
                 .and_then(|expr| fixed_array::type_length(&expr.ty))
             {
                 length.to_string()
@@ -22728,37 +22869,48 @@ fn needs_named_field_lookup(ty: &str) -> bool {
     let target = ty.strip_prefix('&').unwrap_or(ty);
     let target = target.strip_prefix("write ").unwrap_or(target);
     // 通知や更新は利用者がリプレイ用のリテラルとしても作れる。
-    matches!(target, "MediaFormat" | "GuiMessage" | "GameFrame" | "GameTick" | "WindowKey")
-        || is_audio_abi_record(target)
+    matches!(
+        target,
+        "MediaFormat" | "GuiMessage" | "GameFrame" | "GameTick" | "WindowKey"
+    ) || is_audio_abi_record(target)
         || (target.starts_with('{') && ty.starts_with('&'))
 }
 
 fn is_audio_abi_record(name: &str) -> bool {
     matches!(
         name.strip_prefix("profile.audio.").unwrap_or(name),
-        "AudioRender" | "AudioNotice" | "AudioError" | "AudioPosition" | "AudioLevel"
-            | "AudioTakeResult" | "AudioSavedTake" | "AudioGap" | "AudioRange" | "AudioBlock"
+        "AudioRender"
+            | "AudioNotice"
+            | "AudioError"
+            | "AudioPosition"
+            | "AudioLevel"
+            | "AudioTakeResult"
+            | "AudioSavedTake"
+            | "AudioGap"
+            | "AudioRange"
+            | "AudioBlock"
     )
 }
 
 // プロファイルの値レコードは runtime_owned_record で確保する。
 // match で Result から取り出した値を引き継ぐときにも同じ ARC 規則を使う。
 fn is_graphics_abi_record(name: &str) -> bool {
-    is_audio_abi_record(name) || matches!(
-        name,
-        "AccessibilityTree"
-            | "GuiMessage"
-            | "GameFrame"
-            | "GameTick"
-            | "GuiSelection"
-            | "WindowKey"
-            | "GpuDeviceInfo"
-            | "GpuError"
-            | "GuiError"
-            | "MediaDecoderInfo"
-            | "MediaError"
-            | "MediaFrame"
-    )
+    is_audio_abi_record(name)
+        || matches!(
+            name,
+            "AccessibilityTree"
+                | "GuiMessage"
+                | "GameFrame"
+                | "GameTick"
+                | "GuiSelection"
+                | "WindowKey"
+                | "GpuDeviceInfo"
+                | "GpuError"
+                | "GuiError"
+                | "MediaDecoderInfo"
+                | "MediaError"
+                | "MediaFrame"
+        )
 }
 
 /// Public functions and resource method bridges that return a native IoError.
@@ -22842,8 +22994,13 @@ fn native_source_callback_symbol(symbol: &str) -> &str {
 
 fn native_result_callback_error(symbol: &str, index: usize) -> Option<&'static str> {
     match (symbol, index) {
-        ("reml_std_io_with_reader" | "reml_std_io_with_writer" | "reml_std_io_with_lines_v1"
-            | "reml_std_io_fs_with_atomic_writer_v1", 1)
+        (
+            "reml_std_io_with_reader"
+            | "reml_std_io_with_writer"
+            | "reml_std_io_with_lines_v1"
+            | "reml_std_io_fs_with_atomic_writer_v1",
+            1,
+        )
         | ("reml_std_io_buffered_with_reader_v1" | "reml_std_io_buffered_with_reader_v3", 2) => {
             Some("IoError")
         }
@@ -23036,16 +23193,45 @@ fn emit_native_callback_layout(
     }
 }
 
-fn emit_testing_report_format(operand: &str, ssa: &mut LlvmBuilder) -> EmittedValue {
+/// The native functions that receive a public enum as its integer tag, with the argument position,
+/// the enum, and its constructors.
+const ENUM_TAG_ARGUMENTS: [(&str, usize, &str, &[&str]); 2] = [
+    (
+        "reml_std_testing_render_v2",
+        1,
+        "ReportFormat",
+        &["Human", "Json"],
+    ),
+    (
+        "reml_std_time_duration_v1",
+        1,
+        "TimeUnit",
+        &["Seconds", "Milliseconds", "Microseconds", "Nanoseconds"],
+    ),
+];
+
+fn takes_enum_tag(symbol: &str) -> bool {
+    ENUM_TAG_ARGUMENTS.iter().any(|entry| entry.0 == symbol)
+}
+
+/// Converts an enum value to the tag expected by `symbol`, when that argument is passed as a tag.
+fn emit_enum_tag_argument(
+    symbol: &str,
+    index: usize,
+    operand: &str,
+    ssa: &mut LlvmBuilder,
+) -> Option<EmittedValue> {
+    let (_, _, owner, variants) = ENUM_TAG_ARGUMENTS
+        .iter()
+        .find(|entry| entry.0 == symbol && entry.1 == index)?;
     let ptr = ssa.pointer_type();
     let boolean = ssa.bool_type();
     let mut instrs = Vec::new();
     ssa.register_decl(format!("declare {boolean} @reml_is_ctor_tag({ptr}, i32)"));
     let mut fallback = "-1".to_string();
-    for variant in ["Human", "Json"] {
-        let tag =
-            standard_enum_ctor_tag("ReportFormat", variant).expect("公開 ReportFormat の ABI tag");
-        let matches = ssa.new_tmp("report_format_matches");
+    for variant in *variants {
+        let tag = standard_enum_ctor_tag(owner, variant).expect("公開 enum の ABI tag");
+        let matches = ssa.new_tmp("enum_tag_matches");
         instrs.push(LlvmInstr::Call {
             result: Some(matches.clone()),
             ret_ty: boolean.clone(),
@@ -23055,17 +23241,17 @@ fn emit_testing_report_format(operand: &str, ssa: &mut LlvmBuilder) -> EmittedVa
                 ("i32".into(), tag.to_string()),
             ],
         });
-        let value = ssa.new_tmp("report_format_tag");
+        let value = ssa.new_tmp("enum_tag");
         instrs.push(LlvmInstr::Raw(format!(
             "{value} = select {boolean} {matches}, i32 {tag}, i32 {fallback}"
         )));
         fallback = value;
     }
-    EmittedValue {
+    Some(EmittedValue {
         ty: "i32".into(),
         operand: fallback,
         instrs,
-    }
+    })
 }
 
 /// Adapts the versioned HTTP callback ABI to structural Request and Response values.
@@ -23166,9 +23352,7 @@ const PROFILE_SERVICE_RECORD_TYPES: &[&str] = &[
 
 impl RecordBoundaryConversion {
     fn for_type(ty: &str) -> Option<Self> {
-        use reml_contracts::stdlib::v3::{
-            SurfaceDeclaration, TypeDeclarationKind,
-        };
+        use reml_contracts::stdlib::v3::{SurfaceDeclaration, TypeDeclarationKind};
         let outer_args = |name: &str| {
             ty.trim()
                 .strip_prefix(name)
@@ -23228,17 +23412,16 @@ impl RecordBoundaryConversion {
         if nominal_name == reml_contracts::float_math::complex::TYPE_NAME {
             return None;
         }
-        let (canonical_path, declaration) =
-            reml_contracts::stdlib::v3::authored_contract_ref()
-                .surfaces
-                .iter()
-                .find_map(|surface| {
-                    if surface.canonical_path != nominal_name {
-                        return None;
-                    }
-                    matches!(surface.declaration, SurfaceDeclaration::Type(_))
-                        .then(|| (surface.canonical_path.clone(), surface.declaration.clone()))
-                })?;
+        let (canonical_path, declaration) = reml_contracts::stdlib::v3::authored_contract_ref()
+            .surfaces
+            .iter()
+            .find_map(|surface| {
+                if surface.canonical_path != nominal_name {
+                    return None;
+                }
+                matches!(surface.declaration, SurfaceDeclaration::Type(_))
+                    .then(|| (surface.canonical_path.clone(), surface.declaration.clone()))
+            })?;
         match declaration {
             SurfaceDeclaration::Type(declaration) => match declaration.declaration {
                 TypeDeclarationKind::Record { .. } => Some(Self::Record(canonical_path)),
@@ -23254,9 +23437,7 @@ impl RecordBoundaryConversion {
         if let Some(plan) = Self::for_type(ty) {
             return Some(plan);
         }
-        use reml_contracts::stdlib::v3::{
-            SurfaceDeclaration, TypeDeclarationKind,
-        };
+        use reml_contracts::stdlib::v3::{SurfaceDeclaration, TypeDeclarationKind};
         let actual = labeled_record_fields(ty)?
             .into_iter()
             .map(|(name, ty)| (name, normalize_boundary_type_text(&ty)))
@@ -23264,7 +23445,9 @@ impl RecordBoundaryConversion {
         let mut matches = reml_contracts::stdlib::v3::authored_contract_ref()
             .surfaces
             .iter()
-            .filter(|surface| surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME)
+            .filter(|surface| {
+                surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME
+            })
             .filter_map(|surface| {
                 let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
                     return None;
@@ -23760,9 +23943,7 @@ fn is_official_time_record(name: &str) -> bool {
 /// authored record when its field names and types identify exactly one record whose native layout
 /// differs from the structural one, so the runtime still receives its declared layout.
 fn authored_record_for_structural_type(ty: &str) -> Option<String> {
-    use reml_contracts::stdlib::v3::{
-        RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
-    };
+    use reml_contracts::stdlib::v3::{RecordLayout, SurfaceDeclaration, TypeDeclarationKind};
     if !ty.starts_with('{') {
         return None;
     }
@@ -23832,7 +24013,9 @@ fn emit_record_layout_leaf_conversion(
     } else if PROFILE_SERVICE_RECORD_TYPES.contains(&name) {
         profile_service_catalog_contract().surfaces
     } else {
-        reml_contracts::stdlib::v3::authored_contract_ref().surfaces.clone()
+        reml_contracts::stdlib::v3::authored_contract_ref()
+            .surfaces
+            .clone()
     };
     let declaration = surfaces
         .into_iter()
@@ -24035,11 +24218,15 @@ fn collect_record_layouts(functions: &[MirFunction]) -> HashMap<String, Vec<Stri
     // 名前順の仮配置よりランタイムが使う宣言順を優先する。
     for (name, fields) in collect_stdlib_record_layouts() {
         let abi = is_graphics_abi_record(&name);
-        layouts.entry(name).and_modify(|keys| {
-            if abi && keys.len() == fields.len() && fields.iter().all(|key| keys.contains(key)) {
-                keys.clone_from(&fields);
-            }
-        }).or_insert(fields);
+        layouts
+            .entry(name)
+            .and_modify(|keys| {
+                if abi && keys.len() == fields.len() && fields.iter().all(|key| keys.contains(key))
+                {
+                    keys.clone_from(&fields);
+                }
+            })
+            .or_insert(fields);
     }
     layouts
         .entry("RunConfigBuilder".to_string())
@@ -24071,7 +24258,9 @@ fn collect_record_layouts(functions: &[MirFunction]) -> HashMap<String, Vec<Stri
 fn collect_stdlib_record_layouts() -> HashMap<String, Vec<String>> {
     // Built from static contracts only; computing it merges a dozen catalogs.
     static LAYOUTS: std::sync::OnceLock<HashMap<String, Vec<String>>> = std::sync::OnceLock::new();
-    LAYOUTS.get_or_init(collect_stdlib_record_layouts_uncached).clone()
+    LAYOUTS
+        .get_or_init(collect_stdlib_record_layouts_uncached)
+        .clone()
 }
 
 fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
@@ -24080,9 +24269,10 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
         official_encode_catalog_contract, official_locale_catalog_contract,
         official_math_catalog_contract, official_parse_catalog_contract,
         official_testing_catalog_contract, official_text_catalog_contract,
-        official_time_catalog_contract, profile_gpu_catalog_contract, profile_gui_catalog_contract,
-        profile_audio_catalog_contract, profile_host_catalog_contract, profile_media_catalog_contract,
-        profile_service_catalog_contract, RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
+        official_time_catalog_contract, profile_audio_catalog_contract,
+        profile_gpu_catalog_contract, profile_gui_catalog_contract, profile_host_catalog_contract,
+        profile_media_catalog_contract, profile_service_catalog_contract, RecordLayout,
+        SurfaceDeclaration, TypeDeclarationKind,
     };
 
     let mut layouts = HashMap::new();
@@ -24438,9 +24628,10 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
     ) {
         use reml_contracts::stdlib::v3::{
             interop_declarations_catalog_contract, official_archive_catalog_contract,
-            profile_gpu_catalog_contract, profile_gui_catalog_contract,
-            profile_audio_catalog_contract, profile_host_catalog_contract, profile_media_catalog_contract,
-            profile_service_catalog_contract, profile_web_catalog_contract, SurfaceDeclaration,
+            profile_audio_catalog_contract, profile_gpu_catalog_contract,
+            profile_gui_catalog_contract, profile_host_catalog_contract,
+            profile_media_catalog_contract, profile_service_catalog_contract,
+            profile_web_catalog_contract, SurfaceDeclaration,
         };
         let path = format!("{time_owner}::{ctor}");
         let contract = match time_owner {
@@ -24450,7 +24641,9 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
             "GuiErrorKind" | "GuiEvent" | "GuiMessageKind" | "GuiRenderer" => {
                 profile_gui_catalog_contract()
             }
-            "AudioErrorKind" | "AudioEventKind" | "AudioTakeReason" => profile_audio_catalog_contract(),
+            "AudioErrorKind" | "AudioEventKind" | "AudioTakeReason" => {
+                profile_audio_catalog_contract()
+            }
             "MediaErrorKind" => profile_media_catalog_contract(),
             "FfiErrorKind" => interop_declarations_catalog_contract(),
             "ResponseStatus" | "ServeReason" | "ServiceErrorKind" => {
@@ -25461,7 +25654,15 @@ fn emit_record_literal_value_from_fields(
         });
     }
 
-    finish_record(evaluated, type_name, false, instrs, temporary_fields, None, ssa)
+    finish_record(
+        evaluated,
+        type_name,
+        false,
+        instrs,
+        temporary_fields,
+        None,
+        ssa,
+    )
 }
 
 fn emit_typed_record(
@@ -25475,6 +25676,7 @@ fn emit_typed_record(
     let mut instrs = Vec::new();
     let mut temporary_fields = Vec::new();
     let mut cleanup = Vec::new();
+    let on_stack = record_uses_stack(fields.len(), type_name, non_escaping, ssa);
     for (index, field) in fields.iter().enumerate() {
         let mut value = emit_value_expr(field.value, expr_map, ssa);
         let source_ty = expr_map.get(&field.value).map(|expr| expr.ty.as_str());
@@ -25496,12 +25698,17 @@ fn emit_typed_record(
             ));
             temporary_fields.push(value.operand.clone());
         } else {
-            cleanup.extend(release_borrowed_call_temporary(
-                field.value,
-                &value.operand,
-                expr_map,
-                ssa,
-            ));
+            let release =
+                release_borrowed_call_temporary(field.value, &value.operand, expr_map, ssa);
+            // A stack record does not retain its fields, so they must live as long as the record.
+            let releases_reference = release.iter().any(|instr| {
+                matches!(instr, LlvmInstr::Call { callee, .. } if callee == INTRINSIC_DEC_REF)
+            });
+            if on_stack && releases_reference {
+                temporary_fields.push(value.operand.clone());
+            } else {
+                cleanup.extend(release);
+            }
         }
         if source_ty.is_some_and(is_parse_parser_type_token) && value.operand != "null" {
             value = wrap_parse_element(value, ssa);
@@ -25541,6 +25748,20 @@ fn emit_typed_record(
     record
 }
 
+/// Decides whether a record literal lives in the current frame instead of the managed heap.
+fn record_uses_stack(
+    field_count: usize,
+    type_name: Option<&str>,
+    non_escaping: bool,
+    ssa: &LlvmBuilder,
+) -> bool {
+    non_escaping
+        && type_name.is_none_or(|name| ssa.type_mapping.c_struct(name).is_none())
+        && (1..=12).contains(&field_count)
+        && !ssa.is_wasm_target()
+        && !ssa.return_scopes.is_empty()
+}
+
 fn finish_record(
     mut sorted: Vec<RecordFieldValue>,
     type_name: Option<&str>,
@@ -25576,14 +25797,11 @@ fn finish_record(
     }
 
     let c_struct = type_name.and_then(|name| {
-        ssa.type_mapping.c_struct(name).map(|(layout, _)| (name, layout.value))
+        ssa.type_mapping
+            .c_struct(name)
+            .map(|(layout, _)| (name, layout.value))
     });
-    let stack_record = non_escaping
-        && c_struct.is_none()
-        && !sorted.is_empty()
-        && sorted.len() <= 12
-        && !ssa.is_wasm_target()
-        && !ssa.return_scopes.is_empty();
+    let stack_record = record_uses_stack(sorted.len(), type_name, non_escaping, ssa);
 
     let (result, defer_field_releases) = if stack_record {
         let field_count = sorted.len();
@@ -26957,7 +27175,8 @@ fn normalize_boxed_number(
     source_ty: Option<&str>,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
-    if let Some(integer) = source_ty.and_then(|token| boxed_integer_type(token, &ssa.type_mapping)) {
+    if let Some(integer) = source_ty.and_then(|token| boxed_integer_type(token, &ssa.type_mapping))
+    {
         coerce_numeric_scalar(value, "i64", !integer.signed, ssa, "integer boxing")
     } else if value.ty == "float" {
         coerce_numeric_scalar(value, "double", false, ssa, "float boxing")
@@ -27590,7 +27809,10 @@ fn emit_string_literal_value(value: &str, ssa: &mut LlvmBuilder) -> EmittedValue
 }
 
 fn emit_c_string_literal_value(text: &str, ssa: &mut LlvmBuilder) -> EmittedValue {
-    if text.contains('\0') || ssa.is_wasm_target() || ssa.type_mapping.data_layout().pointer_size_bits(0) != 64 {
+    if text.contains('\0')
+        || ssa.is_wasm_target()
+        || ssa.type_mapping.data_layout().pointer_size_bits(0) != 64
+    {
         return emit_literal_diagnostic_error_value(ssa, "c_string", None);
     }
     let (address, mut instrs) = emit_string_literal_ptr(text, ssa);
@@ -27602,9 +27824,16 @@ fn emit_c_string_literal_value(text: &str, ssa: &mut LlvmBuilder) -> EmittedValu
         result: Some(result.clone()),
         ret_ty: pointer.clone(),
         callee: symbol.into(),
-        args: vec![(pointer.clone(), address), ("i64".into(), text.len().to_string())],
+        args: vec![
+            (pointer.clone(), address),
+            ("i64".into(), text.len().to_string()),
+        ],
     });
-    EmittedValue { ty: pointer, operand: result, instrs }
+    EmittedValue {
+        ty: pointer,
+        operand: result,
+        instrs,
+    }
 }
 
 fn emit_bytes_literal_value(bytes: &[u8], ssa: &mut LlvmBuilder) -> EmittedValue {
@@ -27770,9 +27999,10 @@ fn emit_range_pattern_cond(
     } else {
         operand_ty
     };
-    let sign = if character || source_ty
-        .and_then(FixedIntegerType::from_type_token)
-        .is_some_and(|integer| !integer.signed)
+    let sign = if character
+        || source_ty
+            .and_then(FixedIntegerType::from_type_token)
+            .is_some_and(|integer| !integer.signed)
     {
         'u'
     } else {
@@ -28529,7 +28759,10 @@ fn emit_slice_pattern_cond(
         let (value, value_ty) = if let Some(shape) = inline {
             fixed_array::extract_element(target, position, shape, &mut instrs, ssa)
         } else {
-            (emit_slice_element(target, &length, position, list, &mut instrs, ssa), ssa.pointer_type())
+            (
+                emit_slice_element(target, &length, position, list, &mut instrs, ssa),
+                ssa.pointer_type(),
+            )
         };
         let (test, child_instrs) = emit_nested_pattern_cond(
             ssa,
@@ -29855,7 +30088,11 @@ fn emit_pattern_bindings(
             let mut instrs = Vec::new();
             let indices = match_record_indices(fields, target_reml_ty, ssa);
             for (field, (index, known_layout)) in fields.iter().zip(indices) {
-                if field.value.as_ref().is_some_and(|value| matches!(value.kind, MirPatternKind::Wildcard)) {
+                if field
+                    .value
+                    .as_ref()
+                    .is_some_and(|value| matches!(value.kind, MirPatternKind::Wildcard))
+                {
                     continue;
                 }
                 let (field_value, field_instrs) =
@@ -30004,7 +30241,17 @@ fn emit_pattern_bindings(
                 let (operand, operand_ty) = if let Some(shape) = inline {
                     fixed_array::extract_element(target_operand, position, shape, &mut instrs, ssa)
                 } else {
-                    (emit_slice_element(target_operand, &length, position, list, &mut instrs, ssa), ptr_ty.clone())
+                    (
+                        emit_slice_element(
+                            target_operand,
+                            &length,
+                            position,
+                            list,
+                            &mut instrs,
+                            ssa,
+                        ),
+                        ptr_ty.clone(),
+                    )
                 };
                 instrs.extend(emit_pattern_bindings(
                     item,
@@ -30020,8 +30267,14 @@ fn emit_pattern_bindings(
             if let Some(name) = slice.rest.as_ref().and_then(|rest| rest.binding.as_deref()) {
                 let boxed = inline.map(|shape| {
                     let boxed = fixed_array::box_value(
-                        EmittedValue { ty: target_ty.into(), operand: target_operand.into(), instrs: Vec::new() },
-                        target_reml_ty.and_then(fixed_array::owned_shape).unwrap_or(shape),
+                        EmittedValue {
+                            ty: target_ty.into(),
+                            operand: target_operand.into(),
+                            instrs: Vec::new(),
+                        },
+                        target_reml_ty
+                            .and_then(fixed_array::owned_shape)
+                            .unwrap_or(shape),
                         ssa,
                     );
                     instrs.extend(boxed.instrs);
@@ -30039,7 +30292,10 @@ fn emit_pattern_bindings(
                     ret_ty: ptr_ty.clone(),
                     callee: callee.into(),
                     args: vec![
-                        (ptr_ty.clone(), boxed.as_deref().unwrap_or(target_operand).into()),
+                        (
+                            ptr_ty.clone(),
+                            boxed.as_deref().unwrap_or(target_operand).into(),
+                        ),
                         ("i64".into(), slice.head.len().to_string()),
                         ("i64".into(), slice.tail.len().to_string()),
                     ],
