@@ -354,7 +354,7 @@ export REML_GUI_RESKIA_SOURCE_DIR="$work/skia" REML_GUI_RESKIA_BUILD_DIR="$work/
 unset REML_GUI_EGL REML_GUI_ANGLE_INCLUDE_DIR
 make -C runtime/native runtime
 cargo test --locked --manifest-path compiler/backend/llvm/Cargo.toml --test backend_cli --no-run
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_p50_profile_gpu_gui_boundaries --no-run
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_p50_profile_gpu_gui_boundaries:: --no-run
 sh libraries/native/tests/run-link-linux.sh link
 sh libraries/native/tests/run-wayland.sh --client aot --seat sh libraries/native/tests/run-link-linux.sh aot
 ```

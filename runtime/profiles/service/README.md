@@ -7,5 +7,5 @@ HTTP サービスの要求、応答、資源の上限を扱う。
 [検査の選び方](../README.md)に従い、まず機器を使わずに公開する型と権限を確認する。
 
 ```sh
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_p50_profile_service_boundaries
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_p50_profile_service_boundaries::
 ```

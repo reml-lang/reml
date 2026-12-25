@@ -85,7 +85,7 @@ if [[ "${SUITE}" == "native" ]]; then
     fi
   done
 
-  cargo test --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --test native_embedding_mir
+  cargo test --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --test language native_embedding_mir::
   cargo test --manifest-path "${ROOT}/compiler/backend/llvm/Cargo.toml" \
     --features native-unstable --test backend_cli compiles_links_and_runs -- --nocapture
   cargo test --manifest-path "${ROOT}/compiler/backend/llvm/Cargo.toml" \

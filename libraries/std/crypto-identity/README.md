@@ -7,5 +7,5 @@ std.random、std.crypto、std.identity の生成・変換に使う権限と失�
 [生成と検査の手順](../README.md)に従い、必要な場合は次の試験を実行する。
 
 ```sh
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_p50_random_crypto_identity_first
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_p50_random_crypto_identity_first::
 ```

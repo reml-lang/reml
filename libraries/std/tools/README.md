@@ -7,5 +7,5 @@ LSP、構文木、ツール向けの試験 API を宣言する。サーバーそ
 [生成と検査の手順](../README.md)に従い、必要な場合は次の試験を実行する。
 
 ```sh
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test std_tools_lsp_practical_samples
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test standard_samples std_tools_lsp_practical_samples::
 ```

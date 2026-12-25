@@ -28,7 +28,7 @@ cargo test --locked --manifest-path libraries/std/parse/plan/Cargo.toml
 cargo xtask parse-evidence check
 cargo test --locked --manifest-path compiler/contracts/Cargo.toml --lib -- std_parse_availability
 cargo test --locked --manifest-path tools/lsp/Cargo.toml --lib -- std_parse_completion_and_hover_expose_generated_availability
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_p50_parse_portable_boundaries -- parse_test_only_slice_16
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable -- parse_test_only_slice_16
 cargo xtask structure-check
 ```
 

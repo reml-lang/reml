@@ -18,6 +18,6 @@ printf 'fn answer() = 42\n' | cargo run --locked --manifest-path tools/fmt/Cargo
 Separate tests check the CLI exit status and standard output and the range of text replaced by the language server.
 
 ```sh
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test formatter_cli_contract
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test command_line formatter_cli_contract::
 cargo test --locked --manifest-path tools/lsp/Cargo.toml --test lsp_formatting
 ```

@@ -53,7 +53,7 @@ cargo xtask test spec/effects
 cargo xtask test spec/control
 cargo xtask test tests/parity
 REML_DISTRIBUTION_DIR="$work" cargo xtask distribution check
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test propagation_scope
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test language propagation_scope::
 cargo test --locked --manifest-path tools/reml/Cargo.toml --test propagation_scope --test documented_arrays
 cargo test --locked --manifest-path tools/reml/Cargo.toml --test propagation_scope -- --ignored --exact propagation_aot
 if [[ $1 == distribution ]]; then exit 0; fi

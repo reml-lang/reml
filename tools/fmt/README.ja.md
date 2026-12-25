@@ -18,6 +18,6 @@ printf 'fn answer() = 42\n' | cargo run --locked --manifest-path tools/fmt/Cargo
 CLI の終了コードと標準出力、LSP が置き換える範囲は個別に検査します。
 
 ```sh
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test formatter_cli_contract
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test command_line formatter_cli_contract::
 cargo test --locked --manifest-path tools/lsp/Cargo.toml --test lsp_formatting
 ```

@@ -7,5 +7,5 @@
 [生成と検査の手順](../README.md)に従い、必要な場合は次の試験を実行する。
 
 ```sh
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_p50_portable_observability
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_p50_portable_observability::
 ```

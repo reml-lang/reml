@@ -21,7 +21,7 @@ rg -q 'plugin\.resolve\.source|plugin\.resolve\.legacy_format|plugin\.failure_cl
 
 # 配布経路別の検査は各テストターゲットに含まれる。失敗しても他の結果を残す。
 status=0
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test plugin_cli_contract || status=1
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test command_line plugin_cli_contract:: || status=1
 cargo test --locked --manifest-path runtime/Cargo.toml --no-fail-fast \
   --test plugin_action_contract --test plugin_loader --test plugin_manager --test audit_capability || status=1
 cargo test --locked --manifest-path runtime/Cargo.toml --lib audit::tests::plugin_ || status=1

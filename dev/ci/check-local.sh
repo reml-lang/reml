@@ -55,7 +55,7 @@ case "${1:---help}" in
     cargo run --locked --manifest-path compiler/frontend/Cargo.toml --bin remlc -- config lint \
       --manifest libraries/std/config/tests/examples/cli/reml.toml \
       --schema libraries/std/config/tests/examples/cli/schema.json --format json
-    cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_std_parse_bindings
+    cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_standard typeck_std_parse_bindings::
     ;;
   examples)
     status=0

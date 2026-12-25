@@ -5,6 +5,6 @@
 [利用例](../../../tests/examples/practical/std_math/) · [適合例](tests/matrix/) · [期待値](tests/expected/) · [数値型の試験](../../../compiler/frontend/tests/canonical_numeric_identity.rs) · [生成と検査](../README.md)
 
 ```sh
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test canonical_numeric_identity
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test language canonical_numeric_identity::
 cargo test --locked --manifest-path runtime/Cargo.toml --lib -- numeric::
 ```

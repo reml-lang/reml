@@ -36,7 +36,7 @@ Other conformance targets include `spec/source`, `spec/grammar`, `spec/values`, 
 
 Add `--list` to print the selection without running it. If only one integration test changed, only that test is selected. For inputs outside a crate, the command looks for readers through paths written in Rust sources. It can miss paths assembled at run time, so run `all` before sharing work or overnight.
 
-The command first builds the runtimes and executables it needs. On Apple Silicon Macs it uses the [setup script](../toolchains/setup-macos-toolchain.sh) environment unless `LLVM_CONFIG` is set. On Windows, prepare the executables yourself. Logs for each crate go to `test-logs/` in the xtask output directory. Tests in `runtime` share process-wide state, so they run on one thread while the other crates run in parallel.
+The command first builds the runtimes and executables it needs. On Apple Silicon Macs it uses the [setup script](../toolchains/setup-macos-toolchain.sh) environment unless `LLVM_CONFIG` is set. On Windows, prepare the executables yourself. Logs for each crate go to `test-logs/` in the xtask output directory. Tests in `runtime` share process-wide state, so they run on one thread, except for documentation examples, while the other crates run in parallel.
 
 The exit status is nonzero only for failures missing from the [known failures](data/known_failures.tsv). Tests that now pass are reported so you can remove them from the list. Each line has the crate, target, and test name, separated by tabs. The test name `(build)` marks a target that does not compile and is skipped. `(abnormal)` marks a target that exited without reporting results. Do not add entries just to let new failures through.
 

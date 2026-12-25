@@ -26,7 +26,7 @@ const EXCLUDED: &[&str] = &[
     "tools/ide/native/shim",
 ];
 
-/// 試験がプロセス全体の状態を共有するため、統合試験も含めて直列で実行するクレート。
+/// 試験がプロセス全体の状態を共有するため、文書内の例を除いて直列で実行するクレート。
 const SERIAL: &[&str] = &["runtime"];
 
 /// 1スレッドで長く動くクレート。xtask は1件の試験が時間の大半を占める。
@@ -55,8 +55,23 @@ struct Crate {
     /// 開発用の依存。利用側の試験にだけ影響する。
     dev_dependencies: BTreeSet<String>,
     integration_tests: BTreeSet<String>,
+    /// `tests/` からの相対パス（拡張子なし）と、そのファイルを読み込む統合試験。
+    grouped_tests: BTreeMap<String, String>,
     has_library: bool,
     own_lock: bool,
+}
+
+impl Crate {
+    /// `tests/` からの相対パスを、それを実行する統合試験に対応付ける。
+    fn test_target(&self, path: &str) -> Option<&str> {
+        let path = path.strip_suffix(".rs").unwrap_or(path);
+        let top = path.split('/').next().unwrap_or(path);
+        self.grouped_tests
+            .get(path)
+            .or_else(|| self.grouped_tests.get(top))
+            .or_else(|| self.integration_tests.get(top))
+            .map(String::as_str)
+    }
 }
 
 type Crates = BTreeMap<String, Crate>;
@@ -183,6 +198,7 @@ fn load_crates(root: &Path) -> Result<Crates> {
                 .extend(extra.iter().map(|path| path.to_string()));
         }
         item.integration_tests = integration_tests(&directory, &document)?;
+        item.grouped_tests = grouped_tests(&directory, &document)?;
         crates.insert(name.to_owned(), item);
     }
     Ok(crates)
@@ -217,6 +233,31 @@ fn integration_tests(directory: &Path, document: &toml::Value) -> Result<BTreeSe
         }
     }
     Ok(names)
+}
+
+/// 複数の試験ファイルを `#[path = "..."]` で読み込む統合試験から、対応表を作る。
+fn grouped_tests(directory: &Path, document: &toml::Value) -> Result<BTreeMap<String, String>> {
+    let mut files = BTreeMap::new();
+    let targets = document.get("test").and_then(toml::Value::as_array);
+    for target in targets.into_iter().flatten() {
+        let field = |key| target.get(key).and_then(toml::Value::as_str);
+        let (Some(name), Some(path)) = (field("name"), field("path")) else {
+            continue;
+        };
+        let parent = path.rsplit_once('/').map_or("", |(parent, _)| parent);
+        let source = fs::read_to_string(directory.join(path))?;
+        let modules = source
+            .lines()
+            .filter_map(|line| line.strip_prefix("#[path = \"")?.strip_suffix("\"]"))
+            .filter_map(|module| normalize(parent, module));
+        for file in modules.chain([path.to_owned()]) {
+            if let Some(file) = file.strip_prefix("tests/") {
+                let file = file.strip_suffix(".rs").unwrap_or(file);
+                files.insert(file.to_owned(), name.to_owned());
+            }
+        }
+    }
+    Ok(files)
 }
 
 /// 変更の影響を受けるクレートを返す。開発用の依存は、そこから先へは伝えない。
@@ -355,14 +396,13 @@ fn select(
         if let Some(name) = owner(crates, path) {
             let inner = &path[name.len() + 1..];
             if let Some(rest) = inner.strip_prefix("tests/") {
-                let target = rest.split('/').next().unwrap_or(rest);
-                let target = target.strip_suffix(".rs").unwrap_or(target);
-                if crates[name].integration_tests.contains(target) {
+                if let Some(target) = crates[name].test_target(rest) {
                     single.push((name.to_owned(), target.to_owned()));
+                    found = true;
                 } else if !inner.ends_with(".rs") || rest.contains('/') {
                     whole.insert(name.to_owned());
+                    found = true;
                 }
-                found = true;
             } else if inner == "Cargo.lock"
                 || inner.starts_with("benches/")
                 || inner.starts_with("examples/")
@@ -446,15 +486,10 @@ impl References {
         let inner = &file[name.len() + 1..];
         let (source, unit_tests) = split_unit_tests(source);
         let reference = match inner.strip_prefix("tests/") {
-            Some(rest) => {
-                let target = rest.split('/').next().unwrap_or(rest);
-                let target = target.strip_suffix(".rs").unwrap_or(target);
-                if item.integration_tests.contains(target) {
-                    Reference::Target(name.into(), target.into())
-                } else {
-                    Reference::Tests(name.into())
-                }
-            }
+            Some(rest) => match item.test_target(rest) {
+                Some(target) => Reference::Target(name.into(), target.into()),
+                None => Reference::Tests(name.into()),
+            },
             None if inner.contains("test") => Reference::Tests(name.into()),
             None => Reference::Source(name.into()),
         };
@@ -639,7 +674,8 @@ impl Run<'_> {
             .filter(|(_, _, test)| test == BUILD_FAILURE)
             .filter_map(|(_, target, _)| target.strip_prefix("--test "))
             .collect();
-        let invocations = invocations(&self.crates[name], selected, &broken);
+        let serial = SERIAL.contains(&name);
+        let invocations = invocations(&self.crates[name], selected, &broken, serial);
         if invocations.is_empty() {
             println!("{name}: 既知のコンパイル失敗だけなので省略しました。");
             return Ok(Default::default());
@@ -697,12 +733,14 @@ fn print_failures(failures: &[Failure]) {
 }
 
 /// 既知のコンパイル失敗を除いて `cargo test` の引数を組み立てる。
+/// 文書内の例は1件ずつ別のプロセスで動くので、直列のクレートでも分けて並列に実行する。
 fn invocations(
     item: &Crate,
     selected: Option<&BTreeSet<String>>,
     broken: &BTreeSet<&str>,
+    serial: bool,
 ) -> Vec<Vec<String>> {
-    if selected.is_none() && broken.is_empty() {
+    if selected.is_none() && broken.is_empty() && !serial {
         return vec![Vec::new()];
     }
     let mut arguments: Vec<String> = selected
@@ -746,7 +784,8 @@ fn cargo_test(
         // 対象の見出しは標準エラー、結果は標準出力に出るため、順序を保って一つにまとめる。
         .stderr(writer.try_clone()?)
         .stdout(writer);
-    if SERIAL.contains(&name) && env::var_os("RUST_TEST_THREADS").is_none() {
+    let documentation = arguments.iter().any(|argument| argument == "--doc");
+    if SERIAL.contains(&name) && !documentation && env::var_os("RUST_TEST_THREADS").is_none() {
         command.env("RUST_TEST_THREADS", "1");
     }
     let mut child = command.spawn()?;
@@ -950,6 +989,7 @@ mod tests {
             dependencies: dependencies.iter().map(|name| name.to_string()).collect(),
             dev_dependencies: dev.iter().map(|name| name.to_string()).collect(),
             integration_tests: tests.iter().map(|name| name.to_string()).collect(),
+            grouped_tests: BTreeMap::new(),
             has_library: true,
             own_lock: false,
         };
@@ -1014,6 +1054,26 @@ mod tests {
         assert_eq!(jobs("lib/a/tests/basic.rs", false), ["lib/a:basic"]);
         assert_eq!(jobs("lib/a/tests/common/mod.rs", false), ["lib/a"]);
         assert_eq!(jobs("lib/a/tests/deleted.rs", false), [""; 0]);
+    }
+
+    #[test]
+    fn まとめた試験は読み込む側を選ぶ() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("tests/groups")).unwrap();
+        fs::write(
+            root.path().join("tests/groups/all.rs"),
+            "#[path = \"../one.rs\"]\nmod one;\n",
+        )
+        .unwrap();
+        let document =
+            toml::from_str("[[test]]\nname = \"all\"\npath = \"tests/groups/all.rs\"").unwrap();
+        let item = Crate {
+            grouped_tests: grouped_tests(root.path(), &document).unwrap(),
+            ..Crate::default()
+        };
+        assert_eq!(item.test_target("one.rs"), Some("all"));
+        assert_eq!(item.test_target("groups/all.rs"), Some("all"));
+        assert_eq!(item.test_target("two.rs"), None);
     }
 
     #[test]
@@ -1121,19 +1181,27 @@ error: 3 targets failed:"#,
         let crates = crates();
         let item = &crates["lib/a"];
         assert_eq!(
-            invocations(item, None, &BTreeSet::new()),
+            invocations(item, None, &BTreeSet::new(), false),
             [Vec::<String>::new()]
         );
         assert_eq!(
-            invocations(item, None, &["basic"].into()),
+            invocations(item, None, &["basic"].into(), false),
             [vec!["--bins", "--examples", "--lib"], vec!["--doc"]]
         );
         let selected = BTreeSet::from(["basic".to_owned()]);
         assert_eq!(
-            invocations(item, Some(&selected), &BTreeSet::new()),
+            invocations(item, Some(&selected), &BTreeSet::new(), false),
             [vec!["--test", "basic"]]
         );
-        assert!(invocations(item, Some(&selected), &["basic"].into()).is_empty());
+        assert!(invocations(item, Some(&selected), &["basic"].into(), false).is_empty());
+        // 直列のクレートでは、文書内の例を分ける。
+        assert_eq!(
+            invocations(item, None, &BTreeSet::new(), true),
+            [
+                vec!["--test", "basic", "--bins", "--examples", "--lib"],
+                vec!["--doc"]
+            ]
+        );
     }
 
     #[test]

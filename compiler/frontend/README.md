@@ -36,6 +36,16 @@ macOSで標準リンカのassertionが発生する場合は、リポジトリの
 RUSTFLAGS="-C link-arg=-fuse-ld=lld" RUSTDOCFLAGS="-C link-arg=-fuse-ld=lld" cargo test --manifest-path compiler/frontend/Cargo.toml --doc
 ```
 
+### 統合試験の追加
+
+`tests/` の試験ファイルは、実行ファイルの数を抑えるために `tests/groups/` の7つにまとめています。新しいファイルは、内容の近いまとまりに `#[path = "../ファイル名.rs"]` と `mod` で加えます。加え忘れは `test_groups` の試験が検出します。1つのファイルだけを実行するときは、まとまりとファイル名を指定します。
+
+```bash
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_core typeck_error::
+```
+
+スナップショット名はファイル名に依存するので、`insta` を使う試験は `Cargo.toml` の `[[test]]` に単独で登録します。
+
 ### オプション
 - `--features schema`: JSON Schema を出力するための補助を有効化
 

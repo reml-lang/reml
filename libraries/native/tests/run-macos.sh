@@ -87,4 +87,4 @@ cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_fram
 REML_TEST_GUI_EVENTS=1 cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_events
 # フロントエンドの型検査は GUI をリンクせずに行う。
 without_gui_sdk
-cargo test --offline --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_p50_profile_gpu_gui_boundaries
+cargo test --offline --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_p50_profile_gpu_gui_boundaries::

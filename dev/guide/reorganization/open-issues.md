@@ -27,11 +27,11 @@ Rust 試験は `cargo test --locked --manifest-path compiler/frontend/Cargo.toml
 | [標準型と構築子](../../../compiler/analysis/src/typeck/driver/stdlib_surface/types.rs)の5件 | 型の期待数と現行数は encode 43→50、system.config 10→14、system.flags 17→14、system.runtime 24→31。構築子は interop 12→23。system.runtime の構築子も45→64。現行宣言と個々の型・構築子を照合する |
 | [標準の値と関数](../../../compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs)の7件 | 固定数と現行数は concurrency 87→106、encode 52→56、interop 50→62、io 41→60、path 23→27、system.runtime 27→28。数学関数の登録段階を一律に `base_value` とする検査は `complex.*` と `is_finite` の `dependent_value` に対応していない。各宣言の登録段階、別名と署名も検査する |
 
-[標準解析の統合試験](../../../compiler/frontend/tests/typeck_std_parse_bindings.rs)は `cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_std_parse_bindings` で実行する。`authoring_parse_cst_ownership_smoke_is_typechecked`、`precedence_builder_supports_persistent_copies_and_multiple_builds`、`std_parse_precedence_builder_closure_dsl_is_typechecked` は `effects.contract.must_use` が発生する。結果の扱いを用例ごとに確認する。`println_import_forms_share_the_canonical_contract` は `()` と `Result<(), IoError>` の差を確認する。
+[標準解析の統合試験](../../../compiler/frontend/tests/typeck_std_parse_bindings.rs)は `cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_standard typeck_std_parse_bindings::` で実行する。`authoring_parse_cst_ownership_smoke_is_typechecked`、`precedence_builder_supports_persistent_copies_and_multiple_builds`、`std_parse_precedence_builder_closure_dsl_is_typechecked` は `effects.contract.must_use` が発生する。結果の扱いを用例ごとに確認する。`println_import_forms_share_the_canonical_contract` は `()` と `Result<(), IoError>` の差を確認する。
 
 ## 開発環境の分離時に追加で確認した問題
 
-`cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test plugin_cli_contract` の `plugin_artifact_selection_reports_distribution_and_compatibility_per_artifact` は、分離前と独立した2つの配置で拒否理由の検査に失敗した。試験用の成果物ごとに期待した理由と出力された理由を照合する。導入キャッシュを作り直す操作とは別に判定する。
+`cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test command_line plugin_cli_contract::` の `plugin_artifact_selection_reports_distribution_and_compatibility_per_artifact` は、分離前と独立した2つの配置で拒否理由の検査に失敗した。試験用の成果物ごとに期待した理由と出力された理由を照合する。導入キャッシュを作り直す操作とは別に判定する。
 
 ## 公開前に保守担当が確認すること
 

@@ -21,7 +21,7 @@ python3 dev/examples/check_conformance.py --mode legacy --report reports/conform
 python3 dev/examples/check_conformance.py --baseline reports/conformance/before.json --report reports/conformance/after.json
 ```
 
-`dev/examples/run_examples.sh --suite spec_core` は[シナリオ表](../scenarios/phase4-scenario-matrix.csv)で指定した用例を確認する。フロントエンド固有の確認は `cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test spec_core --test spec_core_attr` を実行する。旧 import などの負例を一般向けの教材に転用しない。
+`dev/examples/run_examples.sh --suite spec_core` は[シナリオ表](../scenarios/phase4-scenario-matrix.csv)で指定した用例を確認する。フロントエンド固有の確認は `cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test spec_core` と、同じコマンドの対象を `--test language spec_core_attr::` に替えたものを実行する。旧 import などの負例を一般向けの教材に転用しない。
 
 ## 期待値の更新
 

@@ -32,7 +32,7 @@
 
 ```sh
 cargo xtask structure-check
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test propagation_scope
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test language propagation_scope::
 cargo test --locked --manifest-path compiler/frontend/Cargo.toml --lib -- lsp::server::propagation
 cargo test --locked --manifest-path tools/reml/Cargo.toml --test propagation_scope
 node dev/scripts/docs_link_integrity/check.mjs --check
