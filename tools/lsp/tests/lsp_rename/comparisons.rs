@@ -118,6 +118,8 @@ fn workspace_edits_and_location_namespace_defaults_match_original() {
         ]
         .iter(),
     ) {
+        // 初回だけ行う共有データの初期化を、割り当ての計測から外す。
+        original::rename_location_namespace(&state, location);
         let (before, a) = measured(|| original::rename_location_namespace(&state, location));
         let (after, b) = measured(|| rename::rename_location_namespace(&state.documents, location));
         assert_eq!(format!("{after:?}"), format!("{before:?}"));
