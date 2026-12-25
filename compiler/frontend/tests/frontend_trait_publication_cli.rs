@@ -932,7 +932,7 @@ fn published_source_set_keeps_module_identity_and_defaults() {
             "module lib.alpha\n",
             "pub use package.lib.beta.{answer as other, value as other_value}\n",
             "pub use package.lib.rules.Score as Rating\n",
-            "let seed = 33\npub const value: Int = seed\n",
+            "let seed = 33\npub const value: int = seed\n",
             "pub fn answer() -> int = internal()\nfn internal() -> int = seed\n",
         ),
     )
@@ -965,7 +965,7 @@ fn published_source_set_keeps_module_identity_and_defaults() {
             "pub fn answer(value: int = 2) -> int = internal(value)\n",
             "pub fn point({x, y}: {x: int, y: int}, weight offset: int = 0, total: int = x + y + offset) -> int = total\n",
             "pub fn scored<T>(value: T, result: int = Rules.Score.score(points: value)) ",
-            "-> Int where T: Rules.Score = result\n",
+            "-> int where T: Rules.Score = result\n",
             "fn internal(value: int) -> int = value + seed - 2\n",
         ),
     )
@@ -1005,10 +1005,10 @@ fn published_source_set_keeps_module_identity_and_defaults() {
     );
     assert!(environment.public_functions[1]
         .signature
-        .contains("value: Int = 2"));
+        .contains("value: int = 2"));
     let point = &environment.public_functions[2];
-    assert!(point.signature.contains("_: {x: Int, y: Int}"));
-    assert!(point.signature.contains("weight offset: Int = 0"));
+    assert!(point.signature.contains("_: {x: int, y: int}"));
+    assert!(point.signature.contains("weight offset: int = 0"));
     assert_eq!(point.default_inputs[&2], [0, 1]);
     let scored = &environment.public_functions[3];
     assert!(scored.signature.contains("where T: Rules.Score"));
