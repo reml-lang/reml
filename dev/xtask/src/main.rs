@@ -23,6 +23,7 @@ mod parse_evidence;
 mod stdlib_contract;
 mod structure_check;
 mod target_usage;
+mod test_selection;
 mod workflow;
 
 fn main() {
@@ -72,6 +73,7 @@ fn run() -> Result<(), Box<dyn Error>> {
 fn print_usage() {
     eprintln!("  check");
     eprintln!("  test <spec/分野|libraries/std/parse|tests/parity|tools/fmt|tools/lsp|compiler/analysis|tests/compatibility/documents|compiler/frontend/tests/regression/documents>");
+    eprintln!("  {}", test_selection::USAGE);
     eprintln!("  docs <check|build|test>");
     eprintln!("  distribution check");
     eprintln!("usage: cargo xtask <subcommand>");

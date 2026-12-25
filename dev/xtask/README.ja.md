@@ -25,6 +25,21 @@
 
 適合例は `spec/control` のほか `spec/source`、`spec/grammar`、`spec/values`、`spec/boundaries`、`spec/compile-time` を選べます。規則だけの変更でも関連する入力が選択されます。未登録の対象、試験 0 件、必須ツールが見つからない場合は失敗します。
 
+### 変更箇所から試験を選ぶ {#select-tests}
+
+| コマンド | 実行する試験 |
+| --- | --- |
+| `cargo xtask test changed` | 未コミットの変更と未追跡のファイルから、変更したクレートと、それに依存するクレート |
+| `cargo xtask test changed --direct` | 変更したクレートだけ。編集中の確認に使う |
+| `cargo xtask test changed --base main` | `main` から分かれた後のコミットも含める。プッシュ前の確認に使う |
+| `cargo xtask test all` | 専用の準備が要るものを除く全クレート |
+
+`--list` を付けると、試験を実行せずに対象だけを表示します。統合試験を1つだけ変えたときは、その試験だけを選びます。クレートの外にある入力は、Rust のソースに書かれたパスから読む側を探します。実行時に組み立てたパスは見つからないことがあるので、共有前や夜間には `all` を実行してください。
+
+必要なランタイムと実行ファイルは先にビルドします。Apple Silicon の macOS では、`LLVM_CONFIG` が未設定なら[導入スクリプト](../toolchains/setup-macos-toolchain.sh)の設定を使います。Windows では実行ファイルを自分で用意してください。クレートごとのログは xtask の出力先の `test-logs/` に置きます。`runtime` は試験がプロセス全体の状態を共有するので1スレッドで動かし、その間にほかのクレートを並列で進めます。
+
+終了値が非ゼロになるのは、[既知の失敗](data/known_failures.tsv)にない失敗があるときです。直した試験は「成功するようになった試験」として表示されるので、一覧から外してください。一覧はタブ区切りで、クレート、対象、試験名の順に書きます。試験名の `(build)` はコンパイルできない対象で、実行を省きます。`(abnormal)` は結果を出さずに終了した対象です。新しい失敗を通すために一覧へ追加しないでください。
+
 ### 実行ファイルの準備
 
 [導入手順](../../README.ja.md)に沿って `reml_frontend` と `reml` を用意します。探索先は `CARGO_TARGET_DIR/debug`、未設定なら各クレートの `target/debug` です。別の場所を使う場合は `REML_FRONTEND` と `REML_CLI` に絶対パスを指定します。

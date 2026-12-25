@@ -264,6 +264,9 @@ pub(super) fn run(root: &Path, action: &str, args: &[String]) -> Result<()> {
             cargo_test(root, "既定の試験", &[])
         }
         ("docs", [operation]) => docs(root, operation),
+        ("test", [mode, rest @ ..]) if matches!(mode.as_str(), "changed" | "all") => {
+            crate::test_selection::run(root, mode, rest)
+        }
         ("test", [target]) => match target.as_str() {
             "libraries/std/parse" => parse(root),
             "tests/parity" => crate::parity::run(root),

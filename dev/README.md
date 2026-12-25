@@ -12,6 +12,7 @@ Run commands from the repository root. For implementation changes, run the basic
 | --- | --- |
 | [Pre-submission review](ci/README.md) | `bash dev/ci/check-local.sh review`, `bash dev/ci/check-local.sh --help` |
 | [Basic checks](xtask/README.md) | `cargo xtask check` |
+| [Tests affected by your changes](xtask/README.md#select-tests) | `cargo xtask test changed`, `cargo xtask test all` |
 | Language rules, conformance, and standard library | `cargo xtask test spec/effects`, `cargo xtask test libraries/std/parse` |
 | Engine parity and distribution | `cargo xtask test tests/parity`, `cargo xtask distribution check` |
 | Documentation, books, and website | `cargo xtask docs check`, `cargo xtask docs build` |

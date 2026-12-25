@@ -12,6 +12,7 @@
 | --- | --- |
 | [共有前の検査](ci/README.ja.md) | `bash dev/ci/check-local.sh review`、`bash dev/ci/check-local.sh --help` |
 | [基本検査](xtask/README.ja.md) | `cargo xtask check` |
+| [変更箇所に関係する試験](xtask/README.ja.md#select-tests) | `cargo xtask test changed`、`cargo xtask test all` |
 | 規則と適合例、標準ライブラリ | `cargo xtask test spec/effects`、`cargo xtask test libraries/std/parse` |
 | 方式間の比較と配布 | `cargo xtask test tests/parity`、`cargo xtask distribution check` |
 | 文書・書籍・サイト | `cargo xtask docs check`、`cargo xtask docs build` |
