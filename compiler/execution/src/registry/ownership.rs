@@ -289,18 +289,48 @@ fn write_index(root: &Path, index: &RegistryIndex) -> Result<(), String> {
     Ok(())
 }
 
+/// Holds the registry lock until it is dropped.
+///
+/// Closing the file is not enough: a process that another thread is starting holds a copy of the
+/// descriptor for a moment, and the copy would keep the lock.
+struct RegistryLock(fs::File);
+
+impl RegistryLock {
+    fn exclusive(root: &Path) -> Result<Self, String> {
+        Self::acquire(root, true, fs::File::try_lock)
+    }
+
+    fn shared(root: &Path) -> Result<Self, String> {
+        Self::acquire(root, false, fs::File::try_lock_shared)
+    }
+
+    fn acquire(
+        root: &Path,
+        write: bool,
+        lock: impl FnOnce(&fs::File) -> Result<(), fs::TryLockError>,
+    ) -> Result<Self, String> {
+        let file = OpenOptions::new()
+            .read(true)
+            .write(write)
+            .open(root.join(".registry.lock"))
+            .map_err(|error| format!("registry.directory.invalid: {error}"))?;
+        lock(&file).map_err(|error| format!("registry.transaction.conflict: {error}"))?;
+        Ok(Self(file))
+    }
+}
+
+impl Drop for RegistryLock {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
+
 fn edit<T>(
     root: &Path,
     token: &str,
     update: impl FnOnce(&mut RegistryIndex, &Policy, &str) -> Result<T, String>,
 ) -> Result<T, String> {
-    let lock = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .open(root.join(".registry.lock"))
-        .map_err(|error| format!("registry.directory.invalid: {error}"))?;
-    lock.try_lock()
-        .map_err(|error| format!("registry.transaction.conflict: {error}"))?;
+    let _lock = RegistryLock::exclusive(root)?;
     let policy = read_policy(root)?;
     let actor = policy.authenticate(token)?;
     let mut index = RegistryIndex::read(root)?;
@@ -804,4 +834,24 @@ fn unix_now() -> Result<u64, String> {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs())
         .map_err(|error| format!("registry.clock.invalid: {error}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dropped_registry_lock_is_free_while_a_copy_of_its_descriptor_is_open() {
+        let root = tempfile::tempdir().unwrap();
+        fs::write(root.path().join(".registry.lock"), "").unwrap();
+        let lock = RegistryLock::exclusive(root.path()).unwrap();
+        let copy = lock.0.try_clone().unwrap();
+        assert!(RegistryLock::shared(root.path()).is_err());
+        drop(lock);
+        let readers = [(); 2].map(|()| RegistryLock::shared(root.path()).unwrap());
+        assert!(RegistryLock::exclusive(root.path()).is_err());
+        drop(readers);
+        assert!(RegistryLock::exclusive(root.path()).is_ok());
+        drop(copy);
+    }
 }

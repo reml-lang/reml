@@ -848,7 +848,10 @@ fn publication_resumes_partial_upload_and_reuses_the_verified_object_for_a_new_v
                         let conflict =
                             append_registry_upload(&server_root, &registry_url, token, key, &wrong)
                                 .unwrap_err();
-                        assert!(conflict.contains("registry.upload.chunk_conflict"));
+                        assert!(
+                            conflict.contains("registry.upload.chunk_conflict"),
+                            "{conflict}"
+                        );
                         let index: Value = serde_json::from_slice(
                             &fs::read(server_root.join("index.json")).unwrap(),
                         )

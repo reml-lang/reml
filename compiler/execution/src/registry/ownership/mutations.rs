@@ -126,10 +126,7 @@ pub fn lookup(
 ) -> Result<Option<MutationReceipt>, String> {
     let (package, version) = release_identity(release)?;
     validate_key(key)?;
-    let lock = fs::File::open(root.join(".registry.lock"))
-        .map_err(|error| format!("registry.directory.invalid: {error}"))?;
-    lock.try_lock_shared()
-        .map_err(|error| format!("registry.transaction.conflict: {error}"))?;
+    let _lock = super::RegistryLock::shared(root)?;
     let policy = super::read_policy(root)?;
     let actor = policy.authenticate(token)?;
     let index = RegistryIndex::read(root)?;
