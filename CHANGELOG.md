@@ -4,6 +4,7 @@
 
 ## 未リリース
 
+- `Schema.diff` の変更内容を `List.head` や `List.get` で取り出すと、`Shareable` を証明できないとして型検査で拒否されるのを直しました。`TypeRef<T>` は `Immutable` と `Shareable` を満たします。
 - MIR 実行で、`op.precedence` などの演算子パーサーを `identifier`、`comment_line`、入れ子にしない `comment_block`、内側の `recursive` と組み合わせると `parse.plan.required` になるのを直しました。
 - 型名に続く存在しない名前（`List.zzz` など）を、型検査で拒否するようにしました。
 - 同じ名前のトップレベル関数を2回定義すると、型検査で拒否するようにしました（`language.function.duplicate`）。

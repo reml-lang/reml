@@ -236,9 +236,11 @@ impl Proof<'_> {
                 | (Guarantee::Immutable, "Box") => {
                     return arguments.iter().all(|ty| self.check(ty));
                 }
-                (Guarantee::Immutable | Guarantee::Shareable, "Grapheme" | "Json" | "Ordering") => {
-                    return true
-                }
+                // `TypeRef<T>` は型記述を持つ読み取り専用の値で、`T` の値は持たない。
+                (
+                    Guarantee::Immutable | Guarantee::Shareable,
+                    "Grapheme" | "Json" | "Ordering" | "TypeRef",
+                ) => return true,
                 _ => {}
             }
         }

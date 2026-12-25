@@ -154,7 +154,7 @@ fn map<T, U>(from: Schema<T>, to: Schema<U>) -> Result<Schema<U>, MappingError> 
   Schema.map_schema(from, to, mapping)
 }
 
-fn merge(left: ColumnStats, right: ColumnStats) -> ColumnStats {
+fn merge_stats(left: ColumnStats, right: ColumnStats) -> ColumnStats {
   Schema.merge_stats(left, right)
 }
 
